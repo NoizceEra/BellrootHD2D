@@ -63,5 +63,24 @@ func _run() -> void:
 			push_error("VISUAL_FAIL: completed trail recollection marker " + region)
 			quit(1)
 			return
-	print("VISUAL_PASS: staged clues, revisitable markers, event props and restored decorations")
+	if game.fieldwork_nodes.size() != 2:
+		push_error("VISUAL_FAIL: missing regional care sites")
+		quit(1)
+		return
+	for region in Moments.FIELDWORK:
+		var site: Node3D = game.fieldwork_nodes[region]
+		game.player.global_position = site.position
+		if not site.visible or game.town.nearby() != "" or Moments.near_fieldwork(game.player.global_position, game.flags) != region:
+			push_error("VISUAL_FAIL: regional care site activation " + region)
+			quit(1)
+			return
+		game.flags.community_gatherings["field_" + region] = 2
+	game.update_world()
+	for region in Moments.FIELDWORK:
+		var site: Node3D = game.fieldwork_nodes[region]
+		if not site.get_node("Celebration_2").visible or site.get_node("Celebration_3").visible:
+			push_error("VISUAL_FAIL: restored fieldwork decoration stages " + region)
+			quit(1)
+			return
+	print("VISUAL_PASS: clues, recollections, village props and regional care decorations")
 	quit(0)

@@ -20,6 +20,17 @@ After completing each three-clue trail, its final violet monument stays visible 
 
 Dedicated smoke checks cover unfinished-trail secrecy, range limits, completed-only access, repeat-read save immutability, and unaffected village gathering resources. Scene-level smoke checks the final markers are visible and show the recollection symbol after all clues are found.
 
+## Third slice: recovered-trail stewardship
+
+The GDD's stewardship loop now has two optional local activities, rather than expanding to a new kingdom before the existing regions are meaningful:
+
+- **Fogwood — Wayfarer's Lantern Care:** return to the first clue site after completing Footsteps That Return, contribute 2 Gale Feathers, receive 30 XP and 3 Fogwood resonance.
+- **Weeping Roots — Witness Reed Garden:** return to the first clue site after completing The Drowned Calendar, contribute 2 Bark, receive 30 XP and 3 Weeping Roots resonance.
+
+Both are self-funded, repeatable, and tracked via `community_gatherings.field_<region>` in existing saves. Each of the first three contributions reveals another visible, nonblocking ribbon at the site. The site is completely hidden before completing the regional investigation. The regional Field Notes display care participation after unlocking. The two routines never alter established weather, quest gates, Cloudgrove's choice or multiplayer state.
+
+Verification: `tools/fieldwork_smoke.gd` checks the region, trail gate, reach, repeated paid contributions, exhausted-material refusal and bad IDs. `tools/world_visual_smoke.gd` checks the two revealed sites and persistence-driven decoration stages. Automated tests do not substitute for a hands-on gameplay walkthrough.
+
 ## Following slices
 
 - Regional daily ambient routines and community responses to three-stage restoration.

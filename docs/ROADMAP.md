@@ -39,3 +39,8 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 - Reactions update upon completing all three stages, without spoiling hidden discoveries or asserting a canonical timeline.
 - This first slice uses existing save keys; no migration, new quest gate, multiplayer persistence or fixed-weather changes.
 - Milestone 12's further environmental consequences, ambient routines, and interactive dialogue QA remain planned (see [MILESTONE_12](MILESTONE_12.md)).
+
+### Pass 12 subsequent implementation — region care work
+- Both three-stage historical investigations now unlock optional resource-funded fieldwork at the first clue site. Fogwood players help rehang trail lanterns using Gale Feathers; Weeping Roots players shelter disputed records with Bark.
+- Three visible decoration stages persist from the existing `community_gatherings` save dictionary, with XP and local Resonance paid only after materials are consumed.
+- Dedicated pure-logic smoke, scene activation/decoration smoke, and full Godot regression gates; manual web/mobile inspection remains pending. See [Milestone 12](MILESTONE_12.md).
