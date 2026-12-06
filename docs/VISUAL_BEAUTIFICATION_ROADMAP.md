@@ -14,6 +14,9 @@ Bellroot is a living illustrated fantasy field guide: hand-crafted HD-2D silhoue
 ## Field-Journal interface direction (owner-approved reference)
 See [Field-Journal UI GDD](FIELD_JOURNAL_UI_GDD.md) for original wood/plaque, parchment, ribbon, notes, mobile layout and phased integration plan. UI-FJ01–UI-FJ03 begin the live HUD and inventory/journal/wardrobe reskin; UI-FJ04–UI-FJ06 remain planned and require visual/device QA.
 
+## Owl peoples concept art (art only)
+The original 3D-rendered owl NPC art pack is documented at [OWL_SPECIES_ART.md](OWL_SPECIES_ART.md). Two independent owl silhouettes (archivist and wayfinder), each with work/rain/festival outfits, have 80x80 x 15 x 8 hero-compatible sheets and 48x48 portraits. This art does not add playable owl origins, NPC spawns, quests or approved owl civilization lore; those are separate future decisions.
+
 ## Milestone schedule
 | ID | Priority | Scope | Deliverables and acceptance |
 | --- | --- | --- | --- |
