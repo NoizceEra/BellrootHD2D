@@ -15,6 +15,7 @@ const Paths := preload("res://scripts/paths.gd")
 const Lore := preload("res://scripts/lore.gd")
 const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
+const SkySecrets := preload("res://scripts/sky_secrets.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -446,6 +447,9 @@ func _talk() -> void:
 	var response: String = Community.reaction(game.flags, npc)
 	if response != "":
 		_text(col, response, 14, Color("a8eac9"), 440.0)
+	var sky_response: String = SkySecrets.keeper_response(game.flags, npc)
+	if sky_response != "":
+		_text(col, sky_response, 14, Color("bde8ff"), 440.0)
 	if Lore.VOICES.has(npc):
 		var testimony: Array = Lore.voice(npc)
 		if npc in game.flags.testimonies:
@@ -651,6 +655,14 @@ func _journal() -> void:
 			_text(body, "%s — %s" % [Heritage.SITES[id].name, state], 14, Color("bfe8c0"), 520.0)
 			if state == "Restored":
 				_text(body, Community.description(game.flags, id), 13, Color("f4ead4"), 520.0)
+		if region == "Cloudgrove":
+			var echoes: Array = SkySecrets.discovered(game.flags)
+			hud.divider(body)
+			hud._heading(body, "Sky Echoes  %d/%d" % [echoes.size(), SkySecrets.SITES.size()], 18, Color("ffd84a"))
+			_text(body, "Search the five sky districts for small glowing records. Accounts may contradict each other.", 13, Color("c8c0e0"), 520.0)
+			for id in echoes:
+				_text(body, SkySecrets.SITES[id].name, 15, Color("bfe8c0"), 520.0)
+				_text(body, SkySecrets.SITES[id].record, 13, Color("f4ead4"), 520.0)
 		hud.divider(body)
 		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
 		for id in game.flags.testimonies:

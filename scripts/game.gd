@@ -27,6 +27,7 @@ const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
 const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
 const Online := preload("res://scripts/online.gd")
+const SkySecrets := preload("res://scripts/sky_secrets.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -86,6 +87,7 @@ var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
 var heritage_nodes := {}
+var sky_secret_nodes := {}
 var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
@@ -158,6 +160,8 @@ func setup(w: Node3D, p: Node3D) -> void:
 		item_nodes[it.id] = _item_node(it)
 	for id in Heritage.SITES:
 		heritage_nodes[id] = _heritage_marker(id)
+	for id in SkySecrets.SITES:
+		sky_secret_nodes[id] = _sky_secret_marker(id)
 	for id in Data.GUARDIANS:
 		var g: Dictionary = Data.GUARDIANS[id]
 		guardians[id] = _spawn(id, g.at, g.level)
@@ -258,6 +262,8 @@ func tower_open() -> bool:
 func update_world() -> void:
 	Cloudgrove.apply(world, flags.sky)
 	update_heritage()
+	for id in sky_secret_nodes:
+		sky_secret_nodes[id].visible = not SkySecrets.claimed(flags, id)
 	world.set_gate("log", flags.branch)
 	world.set_gate("tower", tower_open())
 	world.stream_water.visible = flags.warden
@@ -867,6 +873,9 @@ func nearby_prompt() -> String:
 		return town.prompt()
 	if heritage_prompt() != "":
 		return heritage_prompt()
+	var echo: String = SkySecrets.nearby(player.global_position, flags)
+	if echo != "":
+		return "[E]  Examine " + SkySecrets.SITES[echo].name
 	if Interiors.prompt(self) != "":
 		return Interiors.prompt(self)
 	return ""
@@ -888,6 +897,8 @@ func interact() -> void:
 	if town.interact():
 		return
 	if interact_heritage():
+		return
+	if collect_sky_secret():
 		return
 	if Interiors.interact(self):
 		return
@@ -1439,3 +1450,53 @@ func add_resonance(zone: String, amount: int) -> void:
 	if Lore.resonance_state(old) != Lore.resonance_state(now):
 		hud.toast("%s is now %s" % [zone, Lore.resonance_state(now)])
 	save_game()
+
+## Small non-colliding, discoverable environmental records in the sky kingdom.
+func _sky_secret_marker(id: String) -> Node3D:
+	var site: Dictionary = SkySecrets.SITES[id]
+	var node := Node3D.new()
+	node.position = site.at
+	world.add_child(node)
+	var bulb := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.32
+	mesh.height = 0.64
+	bulb.mesh = mesh
+	bulb.position.y = 0.6
+	bulb.material_override = combat.glow(Color("9ce9e0"), 0.8)
+	node.add_child(bulb)
+	var rim := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.4
+	torus.outer_radius = 0.54
+	rim.mesh = torus
+	rim.position.y = 0.15
+	rim.material_override = combat.glow(Color("ffe5a2"), 0.7)
+	node.add_child(rim)
+	var label := Label3D.new()
+	label.text = "?"
+	label.position.y = 1.65
+	label.font_size = 65
+	label.pixel_size = 0.006
+	label.outline_size = 12
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.modulate = Color("fff0c5")
+	node.add_child(label)
+	return node
+
+## Discover once; recording a disputed memory never resolves the Tree's history.
+func collect_sky_secret() -> bool:
+	var id: String = SkySecrets.nearby(player.global_position, flags)
+	if id == "":
+		return false
+	var record: Dictionary = SkySecrets.discover(flags, id)
+	if record.is_empty():
+		return false
+	Items.add(flags, record.item, 1)
+	player.gain_xp(int(record.xp))
+	sfx.play("quest")
+	hud.show_dialog(record.name, record.record + "\n\nFound: " + Items.ITEMS[record.item].name + "  |  +%d XP\nRecorded in Field Notes." % int(record.xp))
+	if sky_secret_nodes.has(id):
+		sky_secret_nodes[id].visible = false
+	save_game()
+	return true

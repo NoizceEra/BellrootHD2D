@@ -1192,6 +1192,22 @@ func run() -> void:
 		for point in route.get("points", []):
 			cloud_walks_valid = cloud_walks_valid and cg_sky.walkable(point.x, point.z)
 	check(cloud_walks_valid, "five Cloudgrove residents have fully walkable daily routes")
+	var echoes = load("res://scripts/sky_secrets.gd")
+	check(echoes.SITES.size() == 5 and echoes.valid_positions(), "five disputed sky records are on walkable Cloudgrove islands")
+	var echo_flags := {"chests": []}
+	var echo_unique := true
+	for id in echoes.SITES:
+		var site: Dictionary = echoes.SITES[id]
+		echo_unique = echo_unique and echoes.nearby(site.at, echo_flags) == id
+		echo_unique = echo_unique and not echoes.discover(echo_flags, id).is_empty()
+		echo_unique = echo_unique and echoes.nearby(site.at, echo_flags) == ""
+		echo_unique = echo_unique and echoes.discover(echo_flags, id).is_empty()
+	check(echo_unique and echoes.discovered(echo_flags).size() == 5, "sky records can be found once, persist and cannot pay twice")
+	check(["luma", "bellin", "finch", "aster", "mira"].all(func(id): return echoes.keeper_response(echo_flags, id) != ""), "five sky keepers acknowledge recovered local histories")
+	check(echoes.keeper_response({"chests": []}, "mira") == "", "sky keepers do not spoil undiscovered histories")
+	check(echoes.discovered({"chests": []}).is_empty() and echoes.discovered({}).is_empty(), "new saves and old saves hide undiscovered sky histories")
+	check(game.sky_secret_nodes.size() == 5 and game.sky_secret_nodes.keys().all(func(id): return is_instance_valid(game.sky_secret_nodes[id])), "each sky record has a visible in-world marker")
+
 
 	var cg_quests8: Array = ["cg_nursery", "cg_silks", "cg_routes", "cg_bellhouse", "cg_stargap"]
 	check(cg_quests8.all(func(q): return Items.QUESTS.has(q) and Items.NPCS.has(Items.QUESTS[q].giver)), "five new Cloudgrove quest givers have registered quests")
