@@ -30,7 +30,7 @@ func _run() -> void:
     if not touch._controls_blocked() or touch.finger_down(8, point):
         _fail("game controls pass through the inventory")
         return
-    touch.release()
+    await process_frame
     if game.player.touch_input != Vector2.ZERO or touch.stick_finger != -1:
         _fail("joystick not released while menu opens")
         return
