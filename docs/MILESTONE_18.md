@@ -9,9 +9,9 @@ The kiln's charcoal, a double-stamped tool and a buried cooling plan support com
 - No new playable races, no changed regional weather, no requirement to complete this story for the main quest, no new lore conclusion about the Great Bell.
 
 ## Required release gates
-- [ ] Dedicated native Godot region smoke: geographical coordinates, ordered evidence, no duplicate rewards, JSON round-trip, NPC reveal and finite commission
-- [ ] Existing `world_moments_smoke.gd` and `world_visual_smoke.gd` pass with additional regional markers
-- [ ] Full 439+ native Godot regression suite with exit code zero
+- [x] Dedicated native Godot region smoke PASS exit 0: geography, ordered evidence, persistence, NPC reveal, finite paid kiln commission
+- [x] `world_moments_smoke.gd` and `world_visual_smoke.gd` PASS exit 0
+- [x] Full native Godot regression 445 PASS / 0 FAIL / exit 0
 - [ ] In-game camera/walkability/nearby NPC and dungeon entrances checked manually
 - [ ] WebGL browser preview READY and actual physical iOS/Android QA with M15 save/touch/context stability
 - [ ] Owner GDD narrative/art acceptance before production merge
