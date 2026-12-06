@@ -93,3 +93,6 @@ Three sequential optional clues question why a small local bell fails to make a 
 
 ## M21 in-progress first slice — Professions — Field Journal pilots
 Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale Feathers to prepare a Shore Meal), Weeping Roots herbalism (two Rootbark and one Mist Drop for a Tonic), Amber Fields archiving (one Feather and one Bark for twenty Chimes), and Emberdeep artisan work (two Pith and one Feather for Ember Resin). Each pays only after consuming supplies; each records repeat counts in an optional professions save dictionary. No time gate, new playable race, or server state. This is a field-work pilot, not a complete fishing minigame or visual gathering system. [MILESTONE_21.md](MILESTONE_21.md) records tests and unmet release gates.
+
+## M22 active first-clear dungeons (December 6, 2026)
+Each finite guardian run still pays repeatable tier gear; the first completion of each finite dungeon additionally grants a small material cache once, tracked by existing flags.dungeons. This does not change the endless Belfry, region weather, guardian lore or story flags. See MILESTONE_22.md; actual mobile WebGL release gate remains.

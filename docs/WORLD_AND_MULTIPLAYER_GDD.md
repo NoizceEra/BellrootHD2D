@@ -114,3 +114,6 @@ Three optional level-42 historical markers in The Silent Root and two evidence-g
 
 ## M21 scope — Professions — Field Journal pilots
 Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale Feathers to prepare a Shore Meal), Weeping Roots herbalism (two Rootbark and one Mist Drop for a Tonic), Amber Fields archiving (one Feather and one Bark for twenty Chimes), and Emberdeep artisan work (two Pith and one Feather for Ember Resin). Each pays only after consuming supplies; each records repeat counts in an optional professions save dictionary. No time gate, new playable race, or server state. This is a field-work pilot, not a complete fishing minigame or visual gathering system. Strictly solo; no networking or world state/quest-canon modifications beyond existing save-backed local interactions. M15 hardware QA remains a prerequisite.
+
+## M22 finite dungeon first-clear contract
+Six finite dungeons grant a nonrepeatable biome material cache once on the first guardian clear using existing dungeons completed counts; subsequent clears still pay the normal gear and Chimes loop. No new server/raid/state authority, no altered guardian origin or weather. MILESTONE_22.md tracks native and physical QA.

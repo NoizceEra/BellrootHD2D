@@ -11,6 +11,16 @@ const EXIT := CENTRE + Vector3(-7.5, 0, 5.5)
 const Encounters := preload("res://scripts/dungeon_encounters.gd")
 enum { HAZARD_REST, HAZARD_WARNING, HAZARD_FLASH }
 const BOSSES := ["boss", "fogwarden", "rimewarden", "stormwarden"]
+## Finite dungeon guardians award their ordinary tier gear on each clear.
+## One additional material cache is awarded only on the first completed run.
+const FIRST_CLEAR_BONUSES := {
+	"sunken": {"bark": 3}, "vault": {"pith": 3},
+	"caverns": {"mist": 3}, "forge": {"spark": 3},
+	"undercroft": {"feather": 3}, "deep": {"shard": 2}
+}
+
+static func first_clear_bonus(which: String, previous_clears: int) -> Dictionary:
+	return FIRST_CLEAR_BONUSES.get(which, {}).duplicate() if previous_clears == 0 else {}
 
 var game: Node
 var id := "belfry"
@@ -158,7 +168,12 @@ func _reward() -> void:
 	if id == "belfry":
 		game.flags.belfry = maxi(int(game.flags.belfry), floor_no)
 	elif final_floor():
-		game.flags.dungeons[id] = int(game.flags.dungeons.get(id, 0)) + 1
+		var previous_clears: int = int(game.flags.dungeons.get(id, 0))
+		for material in first_clear_bonus(id, previous_clears):
+			var amount: int = int(FIRST_CLEAR_BONUSES[id][material])
+			Items.add(game.flags, material, amount)
+			got += "   First-clear: +%d %s" % [amount, Items.ITEMS[material].name]
+		game.flags.dungeons[id] = previous_clears + 1
 		if id == "undercroft":
 			game.town.gain_rep(60)
 	game.sfx.play("level")
