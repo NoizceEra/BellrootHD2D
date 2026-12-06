@@ -27,6 +27,11 @@ var cell_root: Node3D
 var authoritative_tick := 0
 var acknowledged_input := -1
 var joined_cell := ""
+var applied_look := ""
+var equipment_check_clock := 0.0
+var status_panel: CanvasLayer
+var status_label: Label
+var last_server_event := "Awaiting Chorus"
 const TRAINING_CELL := "chimecross-training-v1"
 
 ## Cosmetic-only presentation of locally equipped gear, never gameplay authority.
@@ -35,13 +40,15 @@ func _equipped_look() -> String:
 	if game == null or game.player == null:
 		return "look:robe0.hood.staff0"
 	var player: Node = game.player
-	if not player.has_method("look_id") or not player.has_method("weapon_item") or not player.has_method("armour_item"):
+	if not player.has_method("look_id"):
 		return "look:robe0.hood.staff0"
 	var current: String = str(player.look_id())
 	if current.begins_with("look:"):
 		var parts: PackedStringArray = current.trim_prefix("look:").split(".")
 		if parts.size() >= 3:
 			return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
+	if not player.has_method("weapon_item") or not player.has_method("armour_item"):
+		return "look:robe0.hood.staff0"
 	var item_data: Dictionary = load("res://scripts/items.gd").ITEMS
 	var kit_data: Dictionary = load("res://scripts/skills.gd").KITS
 	var weapon_id: String = str(player.weapon_item())
@@ -111,6 +118,13 @@ func disconnect_online(notify_player := true) -> void:
 	join_sent = false
 	connect_elapsed = 0.0
 	peer_id = ""
+	applied_look = ""
+	equipment_check_clock = 0.0
+	last_server_event = "Awaiting Chorus"
+	if is_instance_valid(status_panel):
+		status_panel.queue_free()
+	status_panel = null
+	status_label = null
 	seq = 0
 	tick = 0.0
 	players.clear()
@@ -169,6 +183,14 @@ func _process(delta: float) -> void:
 			_receive(value)
 	if not connected:
 		return
+	equipment_check_clock += delta
+	if equipment_check_clock >= 0.65:
+		equipment_check_clock = 0.0
+		var new_look: String = _equipped_look()
+		if new_look != applied_look:
+			_send({"type": "appearance", "look": new_look})
+			applied_look = new_look
+	_refresh_status()
 	if is_instance_valid(self_avatar) and game != null:
 		var camera: Camera3D = get_viewport().get_camera_3d()
 		if camera != null:
@@ -199,6 +221,8 @@ func _receive(data: Dictionary) -> void:
 				connecting = false
 				connected = true
 				_enter_online_preview()
+				applied_look = _equipped_look()
+				_build_status()
 				_notify("Online room joined (separate server combat preview)")
 		"snapshot":
 			_update_entities(data)
@@ -208,6 +232,7 @@ func _receive(data: Dictionary) -> void:
 				_pulse_effect(str(data.get("player_id", "")))
 				_notify("Bell Pulse struck %d Discords" % int(data.get("hits", 0)))
 			else:
+				last_server_event = event_name.replace("_", " ").capitalize()
 				_notify("Server Chorus: %s, wave %s" % [event_name, str(data.get("phase", ""))])
 		"error":
 			_notify("Online server: " + str(data.get("code", "error")))
@@ -242,6 +267,8 @@ func _update_entities(data: Dictionary) -> void:
 			if not is_instance_valid(self_avatar):
 				self_avatar = _visual(str(entry.get("name", "Bellkeeper")), str(entry.get("class_id", "bellstaff")), false, str(entry.get("look", "")))
 			self_avatar.apply_snapshot(entry)
+			if str(entry.get("look", "")) != "":
+				applied_look = str(entry.get("look", ""))
 			continue
 		visible_ids[id] = true
 		if not ghosts.has(id):
@@ -363,3 +390,38 @@ func _pulse_effect(caster_id: String) -> void:
 	pulse_tween.tween_property(material, "albedo_color:a", 0.0, 0.48)
 	pulse_tween.set_parallel(false)
 	pulse_tween.tween_callback(ring.queue_free)
+
+func _build_status() -> void:
+	if is_instance_valid(status_panel):
+		status_panel.queue_free()
+	status_panel = CanvasLayer.new()
+	status_panel.name = "Bellroot Online Status"
+	status_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(status_panel)
+	var backdrop := PanelContainer.new()
+	backdrop.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	backdrop.position = Vector2(12, 12)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_panel.add_child(backdrop)
+	status_label = Label.new()
+	status_label.add_theme_color_override("font_color", Color("f4e9c9"))
+	status_label.add_theme_font_size_override("font_size", 15)
+	status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.add_child(status_label)
+	_refresh_status()
+
+func _refresh_status() -> void:
+	if not is_instance_valid(status_label):
+		return
+	var hp_text := "--"
+	if players.has(peer_id):
+		var me: Dictionary = players[peer_id]
+		hp_text = "%d/%d" % [int(me.get("hp", 0)), int(me.get("max_hp", 100))]
+	var event_kind: String = str(event_state.get("status", "idle")).capitalize()
+	var phase_number: int = int(event_state.get("phase", -1)) + 1
+	var peer_count: int = players.size()
+	status_label.text = "BELLROOT  ·  ONLINE PREVIEW\n" + (
+		"Chorus: %s · Wave %d/3\n" % [event_kind, clampi(phase_number, 0, 3)] +
+		"Bellkeepers: %d/4  ·  HP: %s\n" % [peer_count, hp_text] +
+		"F4 Pulse · F5 Revive · F6 Attack · F7 Chorus · F8 Leave"
+	)

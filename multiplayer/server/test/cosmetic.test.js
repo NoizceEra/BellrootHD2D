@@ -56,3 +56,29 @@ test("malformed or unavailable weapon appearance falls back to safe known assets
     await new Promise(r => setTimeout(r, 35));
   }
 });
+
+test("connected players can change equipped appearances without reconnecting", async t => {
+  const app = createApp({port:0,host:"127.0.0.1"});
+  const address = await app.start();
+  t.after(() => app.close());
+  const url = "ws://127.0.0.1:" + address.port + "/ws";
+  const a = await connect(url);
+  const b = await connect(url);
+  t.after(() => {a.close();b.close();});
+  const aReady = read(a, m => m.type === "snapshot" && m.players.length === 1);
+  a.send(JSON.stringify({type:"join",room:"outfits",name:"FrogA",class_id:"bellstaff"}));
+  const first = await aReady;
+  const aId = first.players[0].id;
+  const bReady = read(b, m => m.type === "snapshot" && m.players.length === 2);
+  b.send(JSON.stringify({type:"join",room:"outfits",name:"FrogB",class_id:"blades"}));
+  await bReady;
+  const update = read(b, m => m.type === "snapshot" &&
+    m.players.some(p=>p.id===aId && p.look==="look:boughwarden.boughcap.staff4"));
+  a.send(JSON.stringify({type:"appearance",look:"look:boughwarden.boughcap.staff4"}));
+  await update;
+  const invalid = read(a, m => m.type==="error" && m.code==="invalid_appearance");
+  a.send(JSON.stringify({type:"appearance",look:"look:robe0.none.staff999"}));
+  await invalid;
+  const badState = await read(b, m => m.type==="snapshot" && m.players.length===2);
+  assert.equal(badState.players.find(p=>p.id===aId).look,"look:boughwarden.boughcap.staff4");
+});

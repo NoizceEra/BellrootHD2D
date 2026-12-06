@@ -69,6 +69,13 @@ func _frame(dir: int, col: int) -> Texture2D:
 	return frames[key]
 
 func apply_snapshot(data: Dictionary) -> void:
+	if not enemy:
+		var appearance: String = str(data.get("look", look_id))
+		if appearance != look_id:
+			look_id = appearance if appearance.begins_with("look:") else ""
+			# Update immediately even when the character is standing still.
+			if sheet != null:
+				sprite.texture = _frame(facing, 0)
 	target_position = Vector3(
 		clampf(float(data.get("x", 0.0)), -30.0, 30.0),
 		0.0,

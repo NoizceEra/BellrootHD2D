@@ -255,6 +255,23 @@ function handleMessage(ws, raw, rooms) {
   const player = client.player;
   const room = client.room;
   if (!player || !room) return safeSend(ws, { type: "error", code: "join_required" });
+  if (msg.type === "appearance") {
+    // Cosmetic-only hot swap. Never modifies items or class combat.
+    if (!Object.prototype.hasOwnProperty.call(msg, "look") ||
+        typeof msg.look !== "string" || msg.look.length > 80) {
+      return safeSend(ws, { type: "error", code: "invalid_appearance" });
+    }
+    const safe = sanitizeLook(msg.look, player.class_id);
+    if (safe !== msg.look) return safeSend(ws, { type: "error", code: "invalid_appearance" });
+    if (room.timeMs - (player.lastAppearanceAt ?? -Infinity) < 500)
+      return safeSend(ws, { type: "error", code: "appearance_cooldown" });
+    if (player.look !== safe) {
+      player.look = safe;
+      player.lastAppearanceAt = room.timeMs;
+      sendRoom(room, roomSnapshot(room));
+    }
+    return;
+  }
   if (msg.type === "input") {
     if (!Number.isSafeInteger(msg.seq) || msg.seq <= player.seq ||
         !finite(msg.dx) || !finite(msg.dz) || Math.abs(msg.dx) > 1 || Math.abs(msg.dz) > 1) {
