@@ -34,6 +34,10 @@ def check() -> None:
         options_match = re.search(r'"' + slot + r'":\s*\{([^}]*)\}', options_block)
         assert options_match is not None, f"V03 missing slot options: {slot}"
         assert value == "" or f'"{value}":' in options_match.group(1), f"V03 bad preset: {slot}={value}"
+        if value:
+            for suffix in ("", "_d"):
+                texture = ROOT / f"art/field_wardrobe/cast_{value}{suffix}.png"
+                assert texture.is_file(), f"V03 missing wardrobe texture: {texture.name}"
 
     main = source("scripts/main.gd")
     assert "region_arrivals" in main and "game.hud.banner(zone" in main, "V07 arrival chapter missing"
