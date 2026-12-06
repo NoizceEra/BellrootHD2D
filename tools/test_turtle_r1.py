@@ -33,7 +33,7 @@ for kind in ("bracken","talla"):
     assert turn.size==(320,80)
 npc_source=(ROOT/"scripts/items.gd").read_text(encoding="utf-8")
 for key in ("bracken","talla"):
-    assert f'"{key}": {{"name":' in npc_source and f'"sheet": "turtle_{key}"' in npc_source, f"NPC missing: {key}"
+    assert f'"{key}": {{"name":' not in npc_source, f"Unapproved turtle NPC introduced: {key}"
 for old in ("turtle_orra_work","turtle_hesh_work"):
     assert f'"sheet": "{old}"' in npc_source, f"Existing Reedmarsh turtle lost: {old}"
 assert (ROOT/"art/turtles/turtle_r1_model_review.png").is_file()

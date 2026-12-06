@@ -1,6 +1,6 @@
 # TURTLE-R1 — Production Turtle Sprite Sheets (Reedmarsh)
 
-Status: Implemented from original Bellroot Blender geometry; runtime verification pending.
+Status: Original Blender art complete, **art-only staging**. Bracken/Talla NPC registration intentionally withdrawn pending species approval and native Godot QA.
 Assets: art/heroes/turtle_bracken.png, art/heroes/turtle_talla.png
 Technical source: tools/render_turtle_r1.py (uses render_heroes.py).
 Comparison: art/turtles/turtle_r1_model_review.png
@@ -14,7 +14,7 @@ Replace conceptual image-only turtle direction with genuine 3D Blender character
 - One 1200×640 RGBA sheet per turtle, 8 distinct world-facing directions, 15 frames per direction (idle 4, walk 6, action 4, hurt 1).
 - Fully physical 3D shell/body/props: rear and side angles rotate real meshes rather than mirroring a portrait.
 - Two 48×48 transparent character portraits for possible dialogue use.
-- NPC data in scripts/items.gd adds both Reedmarsh locals with neutral, optional dialogue. Orra/Hesh and their crossing narrative remain unchanged.
+- Bracken/Talla are NOT registered or spawned until art approval. Existing Orra/Hesh remain registered; their crossing narrative stays unchanged.
 - Neither turtle is playable, equipped by the player, added to party, or used to unlock a new race.
 
 ## Reproduction
@@ -33,7 +33,7 @@ python tools/validate_species_sheet.py art/heroes/turtle_bracken.png art/heroes/
 3. Nonidentical directional alpha silhouettes and animated walk/idle frames.
 4. Both 48px portraits have nonempty alpha.
 5. Frog, owl and existing Orra/Hesh assets remain unchanged.
-6. NPC entries have valid sheet filenames and distinct Reedmarsh positions.
+6. New NPCs must remain unregistered until approval; Orra/Hesh sheets and NPC entries stay intact.
 7. Native Godot import/render and web/mobile testing are still required before claiming a verified live encounter.
 
 ## Follow-up

@@ -9,7 +9,7 @@
 - [x] Render 8 directions × 15 frames × 80 pixels for Bracken.
 - [x] Render 8 directions × 15 frames × 80 pixels for Talla.
 - [x] Build 48-pixel portraits and 4-view review boards from actual PNGs.
-- [x] Add conservative optional Reedmarsh NPC entries while preserving Orra/Hesh and all quests.
+- [x] Keep Bracken/Talla art-only and unspawned until owner approval; preserve existing Orra/Hesh NPC entries and quests.
 - [x] Run static image validation for frames, dimensions, alpha and directional/animation changes.
 - [ ] Run native Godot import in the integrated branch and test NPC locations and dialogue.
 - [ ] Run game in browser with latest export, including mobile/layout checks.
