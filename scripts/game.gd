@@ -1,0 +1,1091 @@
+extends Node
+## Rules: party, enemies, targeting, story, gathering, crafting, saving, respawn.
+
+const Data := preload("res://scripts/data.gd")
+const Skills := preload("res://scripts/skills.gd")
+const Hero := preload("res://scripts/hero.gd")
+const Unit := preload("res://scripts/unit.gd")
+const Ally := preload("res://scripts/ally.gd")
+const Enemy := preload("res://scripts/enemy.gd")
+const Combat := preload("res://scripts/combat.gd")
+const Hud := preload("res://scripts/hud.gd")
+const Sfx := preload("res://scripts/sfx.gd")
+const Weather := preload("res://scripts/weather.gd")
+const Chorling := preload("res://scripts/chorling.gd")
+const Murmur := preload("res://scripts/murmur.gd")
+const Town := preload("res://scripts/town.gd")
+const Mastery := preload("res://scripts/mastery.gd")
+const Dungeon := preload("res://scripts/dungeon.gd")
+const Zones := preload("res://scripts/zones.gd")
+const Interiors := preload("res://scripts/interiors.gd")
+const Cloudgrove := preload("res://scripts/cloudgrove.gd")
+const Look := preload("res://scripts/look.gd")
+const Items := preload("res://scripts/items.gd")
+## Saves from before the five callings.
+const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
+
+const HOME := Vector3(0.6, 0, 1.8)
+const BOSS_AT := Vector3(55, 0, 1)
+const WORKBENCH := Vector3(-8, 0, -1.6)
+## Waystones are remembered when touched. Travel itself will come from an NPC or an item.
+const WAYSTONES := {
+	"Chimecross": Vector3(-3.4, 0, 5.2), "Orchard Boughs": Vector3(24.5, 0, -2.4), "Tower Gate": Vector3(39.5, 0, 4.6),
+	"Weeping Roots": Vector3(24.5, 0, 33), "Fogwood": Vector3(24.5, 0, -33), "Rimeshelf": Vector3(-9, 0, -34), "Storm Crown": Vector3(83, 0, 3.5),
+	"Reedmarsh": Vector3(135, 0, -37.8), "Amber Fields": Vector3(135, 0, 34.2), "Glasswater Shore": Vector3(195, 0, -37.8),
+	"Emberdeep": Vector3(195, 0, 34.2), "Starfall Heights": Vector3(255, 0, -37.8), "The Silent Root": Vector3(255, 0, 34.2),
+}
+## Enemies in these regions start at a higher level.
+const ZONE_LEVEL := {"Chimecross": 1, "Orchard Boughs": 1, "Weeping Roots": 3, "Fogwood": 5, "Rimeshelf": 6, "Bell Tower": 5, "Storm Crown": 8,
+	"Reedmarsh": 12, "Amber Fields": 17, "Glasswater Shore": 22, "Emberdeep": 28, "Starfall Heights": 34, "The Silent Root": 42}
+## kind, x, z, elite
+const SPAWNS := [
+	["imp", 13, -3], ["imp", 16, 4], ["imp", 19, -5], ["imp", 27, -3], ["imp", 31, 6], ["bat", 24, -11], ["bat", 29, 10], ["golem", 36, -8], ["golem", 34, 15, true],
+	["golem", 14, 31], ["imp", 29, 40], ["beetle", 36, 31], ["beetle", 47, 40], ["golem", 55, 33], ["imp", 62, 41], ["golem", 48, 30, true],
+	["wisp", 13, -33], ["wisp", 30, -31], ["bat", 38, -39], ["wisp", 46, -34], ["bat", 55, -43], ["wisp", 63, -31], ["wisp", 28, -43, true],
+	["golem", -4, -31], ["wisp", -16, -33], ["wisp", 3, -33], ["golem", -19, -46, true],
+	["beetle", 85, -10], ["beetle", 94, 8], ["bat", 88, 18], ["golem", 99, -22], ["beetle", 97, 36], ["bat", 84, -34], ["golem", 96, -14, true],
+	["snarl", 34, 7], ["snarl", 20, 42], ["snarl", 66, 33], ["knell", 40, -42], ["knell", 69, -29],
+	["shrill", -18, -37], ["shrill", 90, 26], ["shrill", 106, -27], ["knell", 105, 6], ["snarl", 95, -34],
+]
+## World items.
+const ITEMS := [
+	{"id": "wood1", "type": "wood", "pos": Vector3(15, 0, -6)}, {"id": "wood2", "type": "wood", "pos": Vector3(26, 0, 7)},
+	{"id": "wood3", "type": "wood", "pos": Vector3(35, 0, -3)},
+	{"id": "silver1", "type": "silver", "pos": Vector3(22, 0, -41)}, {"id": "silver2", "type": "silver", "pos": Vector3(-14, 0, -42)},
+	{"id": "dew", "type": "dew", "pos": Vector3(-16, 0, 12)},
+	{"id": "north", "type": "sluice", "pos": Vector3(93, 0, -18)}, {"id": "south", "type": "sluice", "pos": Vector3(52, 0, 40)},
+	{"id": "winch", "type": "winch", "pos": Vector3(9.8, 0, 21.6)},
+	{"id": "cache", "type": "cache", "pos": Vector3(40, 0, 43)},
+]
+const RECRUIT_SPOTS := [Vector3(-3.0, 0, 1.8), Vector3(2.6, 0, 3.0), Vector3(-0.2, 0, -2.4), Vector3(-3.2, 0, -2.2), Vector3(3.6, 0, 0.4), Vector3(-1.6, 0, 3.6), Vector3(1.4, 0, 4.4)]
+
+var world: Node3D
+var player: Node3D
+var combat: Node3D
+var hud: CanvasLayer
+var sfx: Node
+var allies: Array = []
+var enemies: Array = []
+var dungeon: Node
+var villager := Sprite3D.new()
+var target: Node3D
+var boss: Node3D
+## Story, inventory and world progress. Everything here is saved.
+var flags := {}
+var chorlings := {}
+var town: Node
+var guardians := {}
+var item_nodes := {}
+var waystones: Array = ["Chimecross"]
+var death_timer := 0.0
+var trauma := 0.0
+var started := false
+var save_path := "user://save.json"
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0}
+
+func setup(w: Node3D, p: Node3D) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	world = w
+	player = p
+	flags = fresh_flags()
+	sfx = Sfx.new()
+	add_child(sfx)
+	combat = Combat.new()
+	combat.game = self
+	combat.process_mode = Node.PROCESS_MODE_PAUSABLE
+	world.add_child(combat)
+	var mark := TorusMesh.new()
+	mark.inner_radius = 0.42
+	mark.outer_radius = 0.52
+	var mi := MeshInstance3D.new()
+	mi.mesh = mark
+	mi.material_override = combat.glow(Color.WHITE, 1.4)
+	mi.scale.y = 0.2
+	mi.position.y = 0.06
+	player.add_child(mi)
+	player.died.connect(_on_player_died)
+	Unit.setup_sprite(villager, Hero.sheet_frame("sage", 0, 0))
+	villager.pixel_size = Hero.PIXEL
+	villager.offset = Vector2(0, Hero.CELL / 2.0 - Hero.FEET)
+	villager.position = Vector3(2.8, 0, -1.4)
+	world.add_child(villager)
+	_label3d(Vector3(2.8, 2.1, -1.4), "Elder Wren", Color("ffe9a8"))
+	_label3d(Vector3(-8, 2.9, -2.2), "Treehouse workbench", Color("bfe8c0"))
+	for i in SPAWNS.size():
+		var e: Array = SPAWNS[i]
+		var at := Vector3(e[1], 0, e[2])
+		var foe := _spawn(e[0], at, ZONE_LEVEL[zone_at(at)])
+		if e.size() > 3:
+			foe.make_elite()
+		elif i % 2 == 0:       # every other creature has a packmate
+			var beside := at + Vector3(2.0, 0, 1.4)
+			if zone_at(beside) == zone_at(at):
+				_spawn(e[0], beside, ZONE_LEVEL[zone_at(at)])
+	for zone in Zones.LIST:
+		for i in Zones.SPOTS.size():
+			var foe := _spawn(zone.foes[i % zone.foes.size()], Zones.spawn_at(zone, i), Zones.spawn_level(zone, i))
+			foe.title = "%s %s" % [zone.prefix, foe.title]
+			foe.base_tint = zone.tint
+			if i == Zones.ELDER:
+				foe.make_elite()
+	for f in Cloudgrove.FOES:
+		var sky_foe := _spawn(f[0], Cloudgrove.CENTRE + Vector3(f[1], 0, f[2]), f[3])
+		sky_foe.title = "Cloud %s" % sky_foe.title
+		sky_foe.base_tint = Color(0.85, 1.0, 1.35)
+	boss = _spawn("boss", BOSS_AT, 4)
+	for it in ITEMS:
+		item_nodes[it.id] = _item_node(it)
+	for id in Data.GUARDIANS:
+		var g: Dictionary = Data.GUARDIANS[id]
+		guardians[id] = _spawn(id, g.at, g.level)
+		_label3d(g.at + Vector3(0, 4.2, -1.0), g.bell, Color("ffd84a"))
+	for id in Data.CHORLINGS:
+		var c := Chorling.new()
+		c.game = self
+		c.id = id
+		c.process_mode = Node.PROCESS_MODE_PAUSABLE
+		world.add_child(c)
+		chorlings[id] = c
+	for i in Data.MURMURS.size():
+		var m := Murmur.new()
+		m.game = self
+		m.index = i
+		m.position = Data.MURMURS[i]
+		m.process_mode = Node.PROCESS_MODE_PAUSABLE
+		world.add_child(m)
+	_make_allies()
+	town = Town.new()
+	town.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(town)
+	town.setup(self)
+	dungeon = Dungeon.new()
+	dungeon.game = self
+	dungeon.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(dungeon)
+	for id in Interiors.LIST:
+		_label3d(Interiors.LIST[id].door + Vector3(0, 2.0, 0.1), Interiors.LIST[id].name, Color("ffe9a8"))
+	for id in Zones.DUNGEONS:
+		var d: Dictionary = Zones.DUNGEONS[id]
+		_label3d(d.door + Vector3(0, 2.7, 0), d.name if id == "belfry" else "%s  Lv%d" % [d.name, d.level], d.color.lightened(0.5))
+	_label3d(Dungeon.STAIR + Vector3(0, 2.4, 0), "Stair up", Color("ffe9a8"))
+	_label3d(Dungeon.EXIT + Vector3(0, 2.0, 0), "Way out", Color("bfe8c0"))
+	hud = Hud.new()
+	hud.game = self
+	add_child(hud)
+	hud.build()
+	update_world()
+
+static func fresh_flags() -> Dictionary:
+	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
+		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false}
+
+func _item_node(it: Dictionary) -> Node3D:
+	var n := Node3D.new()
+	n.position = it.pos
+	world.add_child(n)
+	var look: Array = {"wood": [Color("c07a3a"), Vector3(0.7, 0.28, 0.3), "Resonant Wood"], "silver": [Color("cfe6ff"), Vector3(0.28, 0.6, 0.28), "Cloudsilver"],
+		"dew": [Color("ff6a9a"), Vector3(0.5, 0.5, 0.5), "Dewberry bush"], "sluice": [Color("a07a52"), Vector3(1.5, 1.0, 0.4), "Choked sluice"],
+		"winch": [Color("a0a0b0"), Vector3(0.4, 0.7, 0.4), "Winch"], "cache": [Color("7ac8ff"), Vector3(0.8, 0.45, 0.6), "Hidden spring"]}[it.type]
+	var model: String = {"wood": "logs", "silver": "silver_ore", "dew": "dewbush", "sluice": "sluice", "winch": "winch", "cache": "chest"}[it.type]
+	var prop: Node3D = (load("res://art/models/%s.glb" % model) as PackedScene).instantiate()
+	n.add_child(prop)
+	var shine := OmniLight3D.new()
+	shine.light_color = look[0]
+	shine.light_energy = 0.8
+	shine.omni_range = 2.5
+	shine.position = Vector3(0, 1.0, 0.5)
+	n.add_child(shine)
+	var label := Label3D.new()
+	label.text = look[2]
+	label.modulate = look[0].lightened(0.4)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 30
+	label.outline_size = 10
+	label.pixel_size = 0.006
+	label.position.y = look[1].y + (1.15 if it.type == "sluice" else 0.8)
+	n.add_child(label)
+	return n
+
+func item_available(it: Dictionary) -> bool:
+	match it.type:
+		"dew":
+			return flags.dew == 0 and flags.chorlings.size() < Data.CHORLINGS.size()
+		"sluice":
+			return not it.id in flags.sluices
+		"winch":
+			return not flags.branch
+		"cache":
+			# only Drizzlet can find it
+			return flags.companion == "drizzlet" and not flags.cache and player.global_position.distance_to(it.pos) < 7.0
+	return not it.id in flags.taken
+
+func tower_open() -> bool:
+	return flags.warden or (flags.rain_bell and flags.sluices.size() >= 2)
+
+## Gates, items, stream and waterwheel follow the story flags.
+func update_world() -> void:
+	Cloudgrove.apply(world, flags.sky)
+	world.set_gate("log", flags.branch)
+	world.set_gate("tower", tower_open())
+	world.stream_water.visible = flags.warden
+	world.wheel_speed = 1.1 if flags.warden else 0.0
+	for it in ITEMS:
+		item_nodes[it.id].visible = item_available(it)
+
+func can_craft_rain() -> bool:
+	return not flags.rain_bell and flags.wood >= Data.RAIN_BELL.wood and flags.silver >= Data.RAIN_BELL.silver
+
+func craft_rain_bell() -> bool:
+	if not can_craft_rain():
+		return false
+	flags.wood -= Data.RAIN_BELL.wood
+	flags.silver -= Data.RAIN_BELL.silver
+	flags.rain_bell = true
+	sfx.play("bell")
+	hud.banner("Rain Bell crafted", "It will answer at the tower gate")
+	update_world()
+	save_game()
+	return true
+
+func gather_murmur(i: int) -> bool:
+	if i in flags.murmurs:
+		return false
+	flags.murmurs.append(i)
+	var n: int = flags.murmurs.size()
+	var at: Vector3 = Data.MURMURS[i]
+	combat.burst(at + Vector3(0, 0.8, 0), Color("bfe8ff"), 40, 3.0)
+	combat.ring(at, 1.6, Color("fff4be"))
+	sfx.play("bell")
+	player.gain_xp(25)
+	if Data.MURMUR_REWARDS.has(n):
+		player.refresh_stats()
+		hud.banner("%d Murmurs gathered" % n, Data.MURMUR_REWARDS[n].text)
+		hud.rebuild_hotbar()
+	else:
+		hud.toast("A Murmur joins your song  (%d/%d)" % [n, Data.MURMURS.size()])
+	save_game()
+	return true
+
+## The wild Chorling within reach, or "".
+func wild_chorling() -> String:
+	for id in chorlings:
+		if not id in flags.chorlings and player.global_position.distance_to(chorlings[id].global_position) < 2.2:
+			return id
+	return ""
+
+func befriend() -> bool:
+	var id := wild_chorling()
+	if id == "" or flags.dew < 1:
+		return false
+	flags.dew -= 1
+	flags.chorlings.append(id)
+	flags.companion = id
+	sfx.play("level")
+	hud.banner("%s joins you" % Data.CHORLINGS[id].name, Data.CHORLINGS[id].tip)
+	save_game()
+	return true
+
+func swap_chorling() -> void:
+	var own: Array = flags.chorlings
+	if own.size() < 2:
+		return
+	flags.companion = own[(own.find(flags.companion) + 1) % own.size()]
+	chorlings[flags.companion].global_position = player.global_position + Vector3(0.9, 0, 0.7)
+	sfx.play("ui")
+	hud.toast("%s: %s" % [Data.CHORLINGS[flags.companion].name, Data.CHORLINGS[flags.companion].tip])
+	save_game()
+
+func chorling_speed() -> float:
+	return 1.2 if flags.companion == "puffernote" else 1.0
+
+func chorling_aggro() -> float:
+	return 0.5 if flags.companion == "hushcap" else 1.0
+
+## Picks up or works one world item.
+func use_item(it: Dictionary) -> void:
+	match it.type:
+		"wood", "silver", "dew":
+			flags[it.type] += 1
+			say("+1 %s" % Data.MATERIALS[it.type])
+			if it.type != "dew":
+				flags.taken.append(it.id)
+		"sluice":
+			flags.sluices.append(it.id)
+			say("The sluice groans open.  (%d/2)" % flags.sluices.size())
+			if flags.sluices.size() == 2:
+				hud.banner("The channels are clear", "Water can flow again")
+		"winch":
+			flags.branch = true
+			say("The fallen bough swings down across the stream.")
+		"cache":
+			flags.cache = true
+			flags.silver += 2
+			hud.banner("Drizzlet found a hidden spring", "+2 Cloudsilver  +200 XP")
+			player.gain_xp(200)
+	sfx.play("quest")
+	update_world()
+	save_game()
+
+func nearby_item() -> Dictionary:
+	for it in ITEMS:
+		if player.global_position.distance_to(it.pos) < 1.9 and item_available(it):
+			return it
+	return {}
+
+func _label3d(at: Vector3, text: String, c: Color) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.modulate = c
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.font_size = 36
+	l.outline_size = 10
+	l.pixel_size = 0.006
+	l.position = at
+	world.add_child(l)
+
+static func zone_at(p: Vector3) -> String:
+	return Weather.zone_at(p)
+
+func in_combat() -> bool:
+	return enemies.any(func(e): return e.alive and e.target != null and e.global_position.distance_to(player.global_position) < 14.0)
+
+
+## The seed-pod between Lotte and Cloudgrove. Going up costs Chimes and needs some experience; coming down is free.
+func sky_ferry(up: bool) -> bool:
+	if not player.alive or town.nearby() != ("hopper" if up else "gale"):
+		return false
+	if in_combat():
+		return _deny("Cannot travel while in combat")
+	if up:
+		if player.level < Cloudgrove.LEVEL:
+			return _deny("Reach level %d first" % Cloudgrove.LEVEL)
+		if flags.coins < Cloudgrove.FEE:
+			return _deny("Not enough Chimes")
+		flags.coins -= Cloudgrove.FEE
+		dungeon._move(Cloudgrove.landing())
+		say("The seed-pod climbs into the clouds.")
+	else:
+		dungeon._move(Items.NPCS.hopper.at + Vector3(0.4, 0, 1.2))
+		say("The seed-pod sets you down in Chimecross.")
+	sfx.play("quest")
+	save_game()
+	return true
+
+## Skipper Lotte's fee grows with how dangerous the far end is.
+func ferry_fee(stone: String) -> int:
+	return 10 + 3 * int(ZONE_LEVEL.get(zone_at(WAYSTONES[stone]), 1))
+
+## Where she can take you: every waystone you have visited, apart from the one beside her.
+func ferry_stops() -> Array:
+	return WAYSTONES.keys().filter(func(stone): return stone != "Chimecross" and stone in waystones)
+
+## One way, paid in Chimes, and only from beside her.
+func ferry(stone: String) -> bool:
+	if not stone in ferry_stops() or not player.alive or town.nearby() != "hopper":
+		return false
+	if in_combat():
+		return _deny("Cannot travel while in combat")
+	var fee := ferry_fee(stone)
+	if flags.coins < fee:
+		return _deny("Not enough Chimes")
+	flags.coins -= fee
+	dungeon._move(WAYSTONES[stone] + Vector3(0, 0, 1.2))
+	say("Skipper Lotte hops you to %s for %d Chimes." % [stone, fee])
+	sfx.play("quest")
+	save_game()
+	return true
+
+func _spawn(kind: String, at: Vector3, lvl: int) -> Node3D:
+	var e := Enemy.new()
+	e.game = self
+	e.process_mode = Node.PROCESS_MODE_PAUSABLE
+	world.add_child(e)
+	e.init(kind, at, lvl)
+	e.died.connect(_on_enemy_died)
+	enemies.append(e)
+	return e
+
+## Every class the player did not pick waits in the square to be recruited.
+func _make_allies() -> void:
+	for a in allies:
+		a.queue_free()
+	allies.clear()
+	var i := 0
+	for id in Data.CLASSES:
+		if id == player.class_id:
+			continue
+		var a := Ally.new()
+		a.game = self
+		a.process_mode = Node.PROCESS_MODE_PAUSABLE
+		world.add_child(a)
+		a.init(id, RECRUIT_SPOTS[i])
+		allies.append(a)
+		i += 1
+
+func choose_class(id: String) -> void:
+	player.set_class(id)
+	player.shield = 0.0
+	player.cooldowns = [0.0, 0.0, 0.0, 0.0]
+	target = null
+	_make_allies()
+	started = true
+	hud.close_menus()
+	hud.rebuild_hotbar()
+	say("You are %s, the %s." % [player.title, Data.CLASSES[id].title])
+
+func new_game(id: String) -> void:
+	dungeon.leave(false)
+	player.level = 1
+	player.xp = 0
+	flags = fresh_flags()
+	waystones = ["Chimecross"]
+	player.builds = {}
+	player.charged = false
+	player.alive = true
+	player.global_position = HOME
+	for e in enemies:
+		e.reset()
+	for c in chorlings.values():
+		c.position = Data.CHORLINGS[c.id].spot
+	choose_class(id)
+	ensure_gear()
+	update_world()
+	hud.banner("Chimecross", "The wheel has stopped. Talk to Elder Wren.")
+
+## Every frog wears a weapon and armour. Older saves get their calling's set, or the type they had chosen.
+func ensure_gear() -> void:
+	var kit: Dictionary = Skills.KITS[player.class_id]
+	var b: Dictionary = player.build()
+	for slot in ["weapon", "armour"]:
+		if not flags.gear.has(slot):
+			flags.gear[slot] = "%s_%s0" % [slot.left(1), b.get(slot, kit[slot])]
+		b.erase(slot)
+	for key in ["outfit", "hat"]:
+		var allowed: Dictionary = Look.OUTFITS if key == "outfit" else Look.HATS.merged(Look.SET_HATS)
+		if flags.look.has(key) and not allowed.has(flags.look[key]):
+			flags.look.erase(key)
+	flags.look.erase("weapon")
+	player.refresh_stats()
+	hud.rebuild_hotbar()
+
+## Every build change goes through here so stats, hotbar and save stay in step.
+func change_build(change: Callable) -> bool:
+	if in_combat():
+		return _deny("Cannot change your build in combat")
+	var before: Array = player.build().loadout.duplicate()
+	if not change.call():
+		sfx.play("deny")
+		return false
+	player.refresh_stats()
+	for i in 4:
+		if player.build().loadout[i] != before[i]:
+			# a freshly slotted ability starts on cooldown, so swapping cannot dodge cooldowns
+			player.cooldowns[i] = player.ability(i).cd if started else 0.0
+	hud.rebuild_hotbar()
+	sfx.play("ui")
+	save_game()
+	return true
+
+func respec() -> bool:
+	return change_build(func():
+		var keep: Array = player.build().loadout
+		var fresh := Skills.blank()
+		var old: Dictionary = player.builds.get(player.class_id, {})
+		for key in ["attrs", "path", "path2", "granted"]:
+			if old.has(key):
+				fresh[key] = old[key]
+		# forgotten skills leave their slot to an unused one from the starting kit
+		for i in 4:
+			if ":" in keep[i] and not keep[i] in fresh.get("granted", []):
+				for n in 4:
+					if not str(n) in keep:
+						keep[i] = str(n)
+						break
+		fresh.loadout = keep
+		player.builds[player.class_id] = fresh
+		return true)
+
+# ---------- reclassing ----------
+
+const RECLASS_FEE := 1000
+const ROSTER_MAX := 4      # saved classes besides the one being played
+
+## The class being played, as it will be kept.
+func record() -> Dictionary:
+	return {"class": player.class_id, "level": player.level, "xp": player.xp, "build": player.build().duplicate(true),
+		"mastery": flags.mastery.duplicate(), "weapon": player.weapon_item(), "armour": player.armour_item()}
+
+## Every advancement held by this save: id -> calling.
+func earned_classes() -> Dictionary:
+	var out := {}
+	var kept: Array = flags.get("roster", []).map(func(r): return [r["class"], r.build])
+	kept.append([player.class_id, player.build()])
+	for entry in kept:
+		for slot in ["path", "path2"]:
+			var id: String = entry[1].get(slot, "")
+			if id != "":
+				out[id] = entry[0]
+	return out
+
+func _can_change_class() -> bool:
+	if in_combat():
+		return _deny("Not during combat")
+	if dungeon.inside():
+		return _deny("Leave the Belfry first")
+	return true
+
+## Why a reclass is refused, or "".
+func reclass_block() -> String:
+	if player.build().get("path", "") == "":
+		return "Take an advancement first"
+	if flags.roster.size() >= ROSTER_MAX:
+		return "All %d saved class places are full" % ROSTER_MAX
+	if flags.coins < RECLASS_FEE:
+		return "Needs %d Chimes" % RECLASS_FEE
+	return ""
+
+## Pays the fee, keeps the present class, and starts the chosen calling afresh at level 1.
+func reclass(cls: String) -> bool:
+	if reclass_block() != "" or not Data.CLASSES.has(cls) or not _can_change_class():
+		return false
+	var kept := record()
+	flags.coins -= RECLASS_FEE
+	flags.roster.append(kept)
+	var kit: Dictionary = Skills.KITS[cls]
+	_become({"class": cls, "level": 1, "xp": 0, "build": {}, "mastery": {}, "weapon": "w_%s0" % kit.weapon, "armour": "a_%s0" % kit.armour}, true)
+	hud.banner("A new beginning", "%s, level 1. Your old class is kept." % Data.CLASSES[cls].title)
+	return true
+
+## Returns to a saved class, keeping the present one in its place.
+func switch_class(i: int) -> bool:
+	if i < 0 or i >= flags.roster.size() or not _can_change_class():
+		return false
+	var next: Dictionary = flags.roster[i]
+	flags.roster[i] = record()
+	_become(next, false)
+	hud.banner("Welcome back", "%s, level %d" % [Data.CLASSES[next["class"]].title, player.level])
+	return true
+
+func _become(r: Dictionary, fresh: bool) -> void:
+	var party: Array = allies.filter(func(a): return a.recruited).map(func(a): return a.class_id)
+	player.level = int(r.level)
+	player.xp = int(r.xp)
+	player.builds = {} if r.build.is_empty() else {r["class"]: r.build.duplicate(true)}
+	flags.mastery = r.mastery.duplicate()
+	for slot in ["weapon", "armour"]:
+		var want: String = r[slot]
+		if flags.gear.get(slot, "") == want:
+			continue
+		if fresh and Items.count(flags, want) < 1:
+			Items.add(flags, want, 1)
+		Items.equip(flags, want)      # a sold piece just leaves the present one on
+	flags.look.erase("hat")
+	flags.look.erase("outfit")
+	choose_class(r["class"])
+	ensure_gear()
+	player.hp = player.max_hp
+	player.mana = player.max_mana
+	for a in allies:
+		a.recruited = a.class_id in party
+		if a.recruited:
+			a.global_position = player.global_position + Vector3(-1.5, 0, 0.5)
+	_reslot()
+	hud.portrait.texture = Hero.portrait(player.look_id())
+	save_game()
+
+func input_locked() -> bool:
+	return not started or hud.blocking()
+
+func frogs() -> Array:
+	return [player] + allies.filter(func(a): return a.recruited)
+
+func party_count() -> int:
+	return frogs().size() - 1
+
+func enemies_near(at: Vector3) -> Array:
+	return enemies.filter(func(e): return absf(e.global_position.x - at.x) < 3.0 and absf(e.global_position.z - at.z) < 3.0)
+
+func most_wounded() -> Node:
+	var best: Node = null
+	for f in frogs():
+		if f.alive and (best == null or f.hp / f.max_hp < best.hp / best.max_hp):
+			best = f
+	return best
+
+func say(text: String) -> void:
+	hud.add_line(text)
+
+func shake(amount: float) -> void:
+	if options.shake:
+		trauma = minf(0.5, maxf(trauma, amount))
+
+func on_player_hurt() -> void:
+	sfx.play("hurt")
+	shake(0.15)
+	hud.hurt_flash()
+
+func on_level_up() -> void:
+	for a in allies:
+		a.match_level(true)
+	sfx.play("level")
+	combat.ring(player.global_position, 3.0, Color("ffd84a"), 0.7)
+	combat.burst(player.global_position + Vector3(0, 1, 0), Color("ffd84a"), 50, 4.0)
+	var unlocked := ""
+	for i in Skills.EXTRA_LEVELS.size():
+		if player.level == Skills.EXTRA_LEVELS[i]:
+			unlocked = "  -  new ability: %s" % Skills.EXTRAS[player.class_id][i].name
+	if player.level == Skills.MOD_LEVEL:
+		unlocked = "  -  ability modifiers unlocked"
+	hud.banner("Level %d" % player.level, "Skill point gained, press K%s" % unlocked)
+	save_game()
+	if player.level in [Skills.Paths.LEVEL, Skills.Paths.LEVEL2]:
+		hud.banner("A new path opens", "Open Skills, then Paths, to choose an advanced class")
+		say("An advancement is open to you. The choice is for good, so look before you take it.")
+
+func float_text(at: Vector3, text: String, c: Color, size := 1.0) -> void:
+	if not options.numbers:
+		return
+	var l := Label3D.new()
+	l.text = text
+	l.modulate = c
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.render_priority = 10
+	l.font_size = int(50 * size)
+	l.outline_size = 14
+	l.pixel_size = 0.006
+	world.add_child(l)
+	l.global_position = at + Vector3(randf_range(-0.45, 0.45), 0.2, 0)
+	var tw := l.create_tween()
+	tw.tween_property(l, "position:y", l.position.y + 1.1, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(l.queue_free)
+
+func nearest_foe(reach: float) -> Node3D:
+	var best: Node3D = null
+	var d := reach
+	for e in enemies:
+		var dist: float = e.global_position.distance_to(player.global_position)
+		if e.alive and dist <= d:
+			best = e
+			d = dist
+	return best
+
+func cycle_target() -> void:
+	var near := enemies.filter(func(e): return e.alive and e.global_position.distance_to(player.global_position) < 15.0)
+	near.sort_custom(func(a, b): return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
+	target = null if near.is_empty() else near[(near.find(target) + 1) % near.size()]
+	sfx.play("ui")
+
+## Allies only join fights the player or an enemy has already started.
+func ally_target() -> Node3D:
+	if target != null and target.alive and target.target != null:
+		return target
+	for e in enemies:
+		if e.alive and e.target != null:
+			return e
+	return null
+
+func _deny(text: String) -> bool:
+	hud.toast(text)
+	sfx.play("deny")
+	return false
+
+func cast_slot(i: int) -> bool:
+	if input_locked() or not player.can_act():
+		return false
+	var c: Dictionary = Data.CLASSES[player.class_id]
+	var a: Dictionary = player.ability(i)
+	if player.cooldowns[i] > 0.0:
+		return false
+	if player.mana < a.cost:
+		return _deny("Not enough %s" % c.resource.to_lower())
+	if a.has("range"):
+		var reach: float = a.range * Weather.range_mult(player.local_weather(), a)
+		var bad: bool = target == null or not target.alive or player.global_position.distance_to(target.global_position) > reach + target.sprite_scale * 0.5
+		if bad:
+			var found := nearest_foe(reach + 0.5)
+			if found == null:
+				return _deny("No target in range")
+			target = found
+		player.face(target.global_position - player.global_position)
+	player.mana -= a.cost
+	player.cooldowns[i] = a.cd
+	combat.cast(player, a, target)
+	return true
+
+func _on_enemy_died(e: Node) -> void:
+	e.dying = 0.5
+	e.plate.text = ""
+	e.respawn = 1e9 if e.has_meta("belfry") else 25.0
+	sfx.play("die")
+	combat.burst(e.global_position + Vector3(0, 0.6, 0), Data.COLORS[e.element], 40, 3.5)
+	say("%s defeated  +%d XP" % [e.title, e.xp])
+	if target == e:
+		target = null
+	if e.has_meta("belfry"):      # echoes restore no bells
+		pass
+	elif e == boss:
+		shake(0.5)
+		flags.warden = true
+		hud.banner("The Parched Warden rings true again", "Rain returns to Chimecross")
+		update_world()
+		save_game()
+	elif e.is_guardian():
+		shake(0.5)
+		if not e.kind in flags.bells_restored:
+			flags.bells_restored.append(e.kind)
+		hud.banner("%s restored" % Data.GUARDIANS[e.kind].bell, "%d of %d bells ring again" % [flags.bells_restored.size(), Data.GUARDIANS.size()])
+		save_game()
+	elif flags.talked:
+		flags.kills += 1
+	town.on_kill(e)
+	var held: String = player.weapon()
+	if Mastery.gain(flags, held, e.xp):
+		player.refresh_stats()
+		hud.banner("%s proficiency %d" % [Skills.WEAPONS[held].name, Mastery.rank(flags, held)], "+%d%% damage with it" % roundi(Mastery.bonus(flags, held, "power") * 100.0))
+	player.gain_xp(e.xp)
+
+func _on_player_died(_p: Node) -> void:
+	death_timer = 3.0
+	sfx.play("die")
+	hud.banner("Knocked out", "You will wake in Chimecross")
+
+func _item_pos(id: String) -> Vector3:
+	for it in ITEMS:
+		if it.id == id:
+			return it.pos
+	return Vector3.ZERO
+
+## [title, objective, world position of the objective]. Derived from the flags, so any order works.
+func quest_info() -> Array:
+	if dungeon != null and dungeon.inside():
+		return dungeon.objective()
+	var f := flags
+	if f.done:
+		if f.bells_restored.size() < Data.GUARDIANS.size():
+			for id in Data.GUARDIANS:
+				if not id in f.bells_restored:
+					return ["The Other Bells", "Restore bells  %d/%d\nNext: %s" % [f.bells_restored.size(), Data.GUARDIANS.size(), zone_at(Data.GUARDIANS[id].at)], Data.GUARDIANS[id].at]
+		if not f.chorus:
+			return ["The Chorus", "Return to Elder Wren", villager.position]
+		return ["Chimecross Rings Again", "Explore freely", villager.position]
+	if f.warden:
+		return ["Homecoming", "Return to Elder Wren", villager.position]
+	if not f.talked:
+		return ["The Stopped Wheel", "Talk to Elder Wren", villager.position]
+	if f.kills < 4:
+		return ["Into the Boughs", "Calm restless creatures  %d/4" % f.kills, Vector3(15, 0, 0)]
+	if not f.rain_bell:
+		if can_craft_rain():
+			return ["Bellsmithing", "Craft the Rain Bell at the treehouse", WORKBENCH]
+		var goal := _item_pos("silver1")
+		for id in ["silver2", "silver1", "wood3", "wood2", "wood1"]:
+			var wanted: bool = f.wood < 3 if id.begins_with("wood") else f.silver < 2
+			if wanted and not id in f.taken:
+				goal = _item_pos(id)
+		return ["Bellsmithing", "Wood %d/3 (orchard)\nCloudsilver %d/2 (Fogwood, Rimeshelf)" % [f.wood, f.silver], goal]
+	if f.sluices.size() < 2:
+		var where := "Weeping Roots" if not "south" in f.sluices else "Storm Crown"
+		return ["Water Routes", "Open the sluices  %d/2\nNext: %s" % [f.sluices.size(), where], _item_pos("south" if not "south" in f.sluices else "north")]
+	return ["The Bell Tower", "Silence the drought", BOSS_AT]
+
+func nearby_prompt() -> String:
+	if input_locked():
+		return ""
+	if dungeon.inside() or dungeon.prompt() != "":
+		return dungeon.prompt()
+	var it := nearby_item()
+	if not it.is_empty():
+		return "[E]  " + {"wood": "Gather Resonant Wood", "silver": "Gather Cloudsilver", "dew": "Pick a Dewberry",
+			"sluice": "Clear the sluice", "winch": "Turn the winch", "cache": "Dig where Drizzlet points"}[it.type]
+	if player.global_position.distance_to(WORKBENCH) < 2.2:
+		if flags.rain_bell:
+			return "The workbench smells of fresh shavings"
+		return "[E]  Craft the Rain Bell" if can_craft_rain() else "Rain Bell needs 3 Resonant Wood, 2 Cloudsilver"
+	var wild := wild_chorling()
+	if wild != "":
+		return "[E]  Offer a Dewberry" if flags.dew > 0 else "The %s sniffs for a Dewberry" % Data.CHORLINGS[wild].name
+	for a in allies:
+		if a.global_position.distance_to(player.global_position) < 1.8:
+			var c: Dictionary = Data.CLASSES[a.class_id]
+			if a.recruited:
+				if player.global_position.x <= 6.0:
+					return "[E]  Dismiss %s" % a.title
+				continue
+			return "[E]  Recruit %s the %s (%s)" % [a.title, c.title, c.role] if party_count() < Data.PARTY_SIZE else "Party full (%d)" % Data.PARTY_SIZE
+	if villager.global_position.distance_to(player.global_position) < 2.2:
+		return "[E]  Talk to Elder Wren"
+	if town.nearby() != "":
+		return town.prompt()
+	if Interiors.prompt(self) != "":
+		return Interiors.prompt(self)
+	return ""
+
+func interact() -> void:
+	if hud.dialog_panel.visible:
+		hud.dialog_panel.visible = false
+		return
+	if dungeon.interact() or dungeon.inside():
+		return
+	var it := nearby_item()
+	if not it.is_empty():
+		use_item(it)
+		return
+	if player.global_position.distance_to(WORKBENCH) < 2.2 and craft_rain_bell():
+		return
+	if befriend():
+		return
+	if town.interact():
+		return
+	if Interiors.interact(self):
+		return
+	var wren_near: bool = villager.global_position.distance_to(player.global_position) <= 2.2
+	for a in allies:
+		if a.global_position.distance_to(player.global_position) < 1.8:
+			if not a.recruited and party_count() < Data.PARTY_SIZE:
+				a.recruited = true
+				a.hp = a.max_hp
+				say("%s joined your party." % a.title)
+			elif a.recruited and player.global_position.x <= 6.0 and not wren_near:
+				a.recruited = false
+				a.global_position = a.home
+				say("%s waits in the square." % a.title)
+			else:
+				continue
+			_reslot()
+			sfx.play("quest")
+			save_game()
+			return
+	if not wren_near:
+		return
+	var text := ""
+	if not flags.talked:
+		flags.talked = true
+		sfx.play("quest")
+		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream, and take companions with you."
+		save_game()
+	elif flags.warden and not flags.done:
+		flags.done = true
+		player.gain_xp(600)
+		sfx.play("quest")
+		text = "Hear that? The wheel. You gave Chimecross its rain back.  (+600 XP)"
+		save_game()
+	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
+		flags.chorus = true
+		player.gain_xp(1500)
+		sfx.play("quest")
+		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP)"
+		save_game()
+	elif flags.chorus:
+		text = "Listen to them. Rest, Bellkeeper, you have earned it."
+	elif flags.done:
+		text = "Hear the gaps? Three more bells are cracked: in the Fogwood, on the Rimeshelf and on the Storm Crown. Each has a guardian. Take a Chorling with you."
+	elif not flags.rain_bell:
+		text = "A Rain Bell needs resonant wood from the orchard and cloudsilver from the cold places: the Fogwood to the north-east, the Rimeshelf to the north-west. Forge it on your treehouse bench."
+	elif flags.sluices.size() < 2:
+		text = "Rain is no use with the sluices choked. One lies south in the Weeping Roots, one far east on the Storm Crown."
+	else:
+		text = "The Warden holds the tower. Your Rain Bell will open the gate. If you can, bring a dewberry to the Drizzlet in the Weeping Roots first."
+	hud.show_dialog("Elder Wren", text)
+
+func _reslot() -> void:
+	var n := 0
+	for a in allies:
+		if a.recruited:
+			a.slot = n
+			n += 1
+
+func respawn_player() -> void:
+	dungeon.leave(false)
+	player.alive = true
+	player.hp = player.max_hp
+	player.mana = player.max_mana
+	player.global_position = HOME
+	target = null
+	for e in enemies:
+		if e.alive:
+			e.reset()
+	for a in allies:
+		if a.recruited:
+			a.revive(1.0)
+			a.global_position = HOME + Vector3(-1.5, 0, a.slot - 1)
+	say("You wake up in the village square.")
+
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path)
+
+func save_game() -> void:
+	if not started:
+		return
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	if f == null:
+		return
+	var pos: Vector3 = player.global_position if player.alive else HOME
+	if dungeon.inside():      # a reload starts at the door
+		pos = dungeon.info().door + Vector3(0, 0, 1.4)
+	if Interiors.at(pos) != "":
+		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
+	f.store_string(JSON.stringify({"class": player.class_id, "level": player.level, "xp": player.xp, "flags": flags,
+		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
+		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options}))
+
+func load_game() -> bool:
+	if not has_save():
+		return false
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if not d is Dictionary:
+		return false
+	d["class"] = OLD_CLASSES.get(d.get("class", ""), d.get("class", ""))
+	if not Data.CLASSES.has(d["class"]):
+		return false
+	dungeon.leave(false)
+	d["party"] = d.get("party", []).map(func(id): return OLD_CLASSES.get(id, id))
+	player.level = clampi(int(d.level), 1, Skills.LEVEL_CAP)
+	player.xp = int(d.xp)
+	player.alive = true
+	options.merge(d.get("options", {}), true)
+	apply_options()
+	player.builds = d.get("builds", {})
+	choose_class(d["class"])
+	flags = fresh_flags()
+	flags.merge(d.get("flags", {}), true)
+	flags.murmurs = flags.murmurs.map(func(i): return int(i))      # JSON gives floats
+	flags.coins = int(flags.coins)
+	flags.bounty = int(flags.bounty)
+	flags.belfry = int(flags.belfry)
+	flags.sky_rep = int(flags.sky_rep)
+	for id in flags.dungeons:
+		flags.dungeons[id] = int(flags.dungeons[id])
+	for r in flags.roster:
+		r.level = int(r.level)
+		r.xp = int(r.xp)
+		for id in r.mastery:
+			r.mastery[id] = int(r.mastery[id])
+	for id in flags.bag:
+		flags.bag[id] = int(flags.bag[id])
+	for id in flags.mastery:
+		flags.mastery[id] = int(flags.mastery[id])
+	for q in flags.quests:
+		flags.quests[q].n = int(flags.quests[q].n)
+	ensure_gear()
+	player.refresh_stats()
+	player.hp = player.max_hp
+	for key in ["kills", "wood", "silver", "dew"]:
+		flags[key] = int(flags[key])
+	waystones = d.get("waystones", ["Chimecross"])
+	for e in enemies:
+		e.reset()
+	# saves from before there were several Chorlings
+	if flags.get("drizzlet", false) and not "drizzlet" in flags.chorlings:
+		flags.chorlings.append("drizzlet")
+		flags.companion = "drizzlet"
+	flags.erase("drizzlet")
+	var fallen: Array = flags.bells_restored.duplicate()
+	if flags.warden:
+		fallen.append("boss")
+	for e in enemies:
+		if e.kind in fallen:
+			e.alive = false
+			e.visible = false
+	update_world()
+	player.global_position = Vector3(d.pos[0], 0, d.pos[1])
+	for a in allies:
+		a.recruited = a.class_id in d.party
+		if a.recruited:
+			a.global_position = player.global_position + Vector3(-1.5, 0, 0.5)
+	_reslot()
+	player.refresh_stats()
+	player.hp = player.max_hp
+	hud.banner("Welcome back", "%s, level %d" % [player.title, player.level])
+	return true
+
+func apply_options() -> void:
+	sfx.set_volume(options.volume)
+	sfx.set_music(options.music)
+	if hud != null and hud.touch != null:
+		hud.touch.apply_mode()
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		hud.refresh(delta)
+		return
+	trauma = maxf(0.0, trauma - delta * 1.2)
+	# Elder Wren breathes and turns to whoever is close
+	var to: Vector3 = player.global_position - villager.position
+	var look := Pixel.dir_from(Vector2(to.x, to.z)) if to.length() < 3.5 else 0
+	villager.texture = Hero.sheet_frame("sage", look, int(Time.get_ticks_msec() / 330) % 4)
+	if target != null and not target.alive:
+		target = null
+	for it in ITEMS:
+		item_nodes[it.id].visible = item_available(it)
+	player.sprite.rotation.z = 0.0 if player.alive else PI / 2.0
+	if started and player.alive:
+		for stone in WAYSTONES:
+			if not stone in waystones and player.global_position.distance_to(WAYSTONES[stone]) < 3.0:
+				waystones.append(stone)
+				sfx.play("quest")
+				hud.banner("Waystone attuned", stone)
+				save_game()
+	if started and not player.alive:
+		death_timer -= delta
+		if death_timer <= 0.0:
+			respawn_player()
+	hud.refresh(delta)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k: Key = event.physical_keycode
+		if k == KEY_ESCAPE:
+			hud.escape()
+		elif started and (k == KEY_Q or k == KEY_E) and hud.flip_menu(-1 if k == KEY_Q else 1):
+			pass
+		elif started and k == KEY_O:
+			hud.open_menu("options")
+		elif started and k == KEY_K:
+			hud.toggle_skills()
+		elif not started or get_tree().paused:
+			return
+		elif k == KEY_I or k == KEY_B:
+			hud.windows.toggle("bag")
+		elif k == KEY_V:
+			hud.windows.toggle("wardrobe")
+		elif k == KEY_J:
+			hud.windows.toggle("journal")
+		elif k == KEY_R:
+			town.quick(0)
+		elif k == KEY_F:
+			town.quick(1)
+		elif k == KEY_G:
+			town.quick(2)
+		elif k == KEY_M:
+			hud.toggle_map()
+		elif k == KEY_H:
+			hud.toggle_help()
+		elif k == KEY_E:
+			interact()
+		elif k == KEY_Q:
+			swap_chorling()
+		elif k >= KEY_1 and k <= KEY_4:
+			cast_slot(k - KEY_1)
+		elif k == KEY_TAB:
+			cycle_target()
+		elif k == KEY_SPACE:
+			player.dodge()
+	elif started and not get_tree().paused and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		# a finger on a touch button also arrives as a click; it is not a target pick
+		if not (hud.touch.visible and hud.touch.covers(event.position)):
+			pick_target(event.position)
+
+func pick_target(at: Vector2) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var best := 80.0
+	for e in enemies:
+		if e.alive:
+			var d := cam.unproject_position(e.global_position + Vector3(0, 0.7 * e.sprite_scale, 0)).distance_to(at)
+			if d < best:
+				best = d
+				target = e
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_game()

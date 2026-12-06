@@ -1,0 +1,197 @@
+extends RefCounted
+## Buildings you can walk into. Each room sits far south of the map; its door stands out in the world.
+
+const SPACING := 30.0
+const ROOM_Z := 170.0
+const W := 12.0
+const D := 9.0
+
+## kind decides the furniture. "house" means a new cabin is built at the door; village rooms use houses already there.
+const LIST := {
+	"inn": {"name": "The Drowsy Lily", "kind": "inn", "door": Vector3(-13.5, 0, -0.5)},
+	"store": {"name": "Bramble's Storeroom", "kind": "store", "door": Vector3(-15.0, 0, 9.4)},
+	"smithy": {"name": "Tansy's Smithy", "kind": "smithy", "door": Vector3(-5.0, 0, -10.9)},
+	"brewery": {"name": "Puddle's Brewhouse", "kind": "brewery", "door": Vector3(-2.6, 0, -4.4)},
+	"mill": {"name": "The Mill House", "kind": "mill", "door": Vector3(2.4, 0, -3.9)},
+	"lodge_marsh": {"name": "Reedmarsh Lodge", "kind": "lodge", "door": Vector3(127, 0, -39), "chimes": 60, "house": true},
+	"lodge_amber": {"name": "Amber Lodge", "kind": "lodge", "door": Vector3(127, 0, 33), "chimes": 90, "house": true},
+	"lodge_glass": {"name": "Glasswater Lodge", "kind": "lodge", "door": Vector3(187, 0, -39), "chimes": 120, "house": true},
+	"lodge_ember": {"name": "Emberdeep Lodge", "kind": "lodge", "door": Vector3(187, 0, 33), "chimes": 160, "house": true},
+	"lodge_star": {"name": "Starfall Lodge", "kind": "lodge", "door": Vector3(247, 0, -39), "chimes": 200, "house": true},
+	"lodge_root": {"name": "Last Lantern Lodge", "kind": "lodge", "door": Vector3(247, 0, 33), "chimes": 260, "house": true},
+	"throne": {"name": "The Skyhall", "kind": "hall", "door": Vector3(30, 0, -198.6)},
+	"guild": {"name": "Windwrights' Guild", "kind": "guild", "door": Vector3(21, 0, -177.4)},
+	"perch": {"name": "The Perch Inn", "kind": "inn", "door": Vector3(39, 0, -177.4)},
+	"reeve": {"name": "Reeve's Cottage", "kind": "home", "door": Vector3(-1, 0, -176.5)},
+	"netmender": {"name": "Netmender's Cottage", "kind": "home", "door": Vector3(6, 0, -176.5)},
+}
+
+static func centre(id: String) -> Vector3:
+	return Vector3(SPACING * LIST.keys().find(id), 0, ROOM_Z)
+
+static func entry_spot(id: String) -> Vector3:
+	return centre(id) + Vector3(0, 0, D / 2.0 - 1.4)
+
+static func rest_spot(id: String) -> Vector3:
+	return centre(id) + Vector3(-W / 2.0 + 2.2, 0, -D / 2.0 + 2.6)
+
+static func chest_spot(id: String) -> Vector3:
+	return centre(id) + Vector3(W / 2.0 - 1.6, 0, -D / 2.0 + 1.8)
+
+## The room holding this point, or "".
+static func at(p: Vector3) -> String:
+	if p.z < ROOM_Z - D:
+		return ""
+	var i := roundi(p.x / SPACING)
+	return LIST.keys()[i] if i >= 0 and i < LIST.size() else ""
+
+static func named(name: String) -> bool:
+	return LIST.values().any(func(r): return r.name == name)
+
+static func _can_rest(id: String) -> bool:
+	return LIST[id].kind in ["inn", "lodge"]
+
+## What E does here: ["enter"|"leave"|"rest"|"chest", room id], or [].
+static func action(game: Node) -> Array:
+	var p: Vector3 = game.player.global_position
+	var inside := at(p)
+	if inside == "":
+		for id in LIST:
+			if p.distance_to(LIST[id].door) < 1.5:
+				return ["enter", id]
+		return []
+	if p.distance_to(entry_spot(inside)) < 1.8:
+		return ["leave", inside]
+	if _can_rest(inside) and p.distance_to(rest_spot(inside)) < 2.0:
+		return ["rest", inside]
+	if LIST[inside].has("chimes") and not inside in game.flags.chests and p.distance_to(chest_spot(inside)) < 1.8:
+		return ["chest", inside]
+	return []
+
+static func prompt(game: Node) -> String:
+	var a := action(game)
+	if a.is_empty():
+		return ""
+	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest"}[a[0]]
+
+static func interact(game: Node) -> bool:
+	var a := action(game)
+	if a.is_empty():
+		return false
+	var id: String = a[1]
+	match a[0]:
+		"enter":
+			if game.in_combat():
+				game._deny("Cannot go in while in combat")
+				return true
+			game.dungeon._move(entry_spot(id) + Vector3(0, 0, -0.6))
+		"leave":
+			game.dungeon._move(LIST[id].door + Vector3(0, 0, 0.7))
+		"rest":
+			for f in game.frogs():
+				f.alive = true
+				f.hp = f.max_hp
+			game.player.mana = game.player.max_mana
+			game.say("You rest. The party is restored.")
+		"chest":
+			game.flags.chests.append(id)
+			game.flags.coins += LIST[id].chimes
+			game.say("The chest holds %d Chimes." % LIST[id].chimes)
+	game.sfx.play("quest")
+	game.save_game()
+	return true
+
+# ---------- building ----------
+
+static func build(world: Node) -> void:
+	for id in LIST:
+		var r: Dictionary = LIST[id]
+		if r.has("house"):
+			world._house(r.door + Vector3(0, 0, -1.9), 3.2, 2.6, 2.4, world.mats.plaster, world.mats.roof_red)
+		# a lit doormat marks every way in
+		world._box(r.door + Vector3(0, 0.03, -0.3), Vector3(1.1, 0.05, 0.6), world._glow(Color("ffcf5e"), 0.8))
+		_room(world, id)
+
+static func _room(world: Node, id: String) -> void:
+	var c := centre(id)
+	var m: Dictionary = world.mats
+	var kind: String = LIST[id].kind
+	world._box(c + Vector3(0, -0.5, 0), Vector3(W, 1, D), m.wood)
+	world._box(c + Vector3(0, 1.4, -D / 2.0 - 0.25), Vector3(W + 1.0, 2.8, 0.5), m.plaster, true)
+	for side in [-1.0, 1.0]:
+		world._box(c + Vector3(side * (W / 2.0 + 0.25), 0.9, 0), Vector3(0.5, 1.8, D), m.brick, true)
+		world._box(c + Vector3(side * (W / 4.0 + 0.7), 0.15, D / 2.0 + 0.2), Vector3(W / 2.0 - 1.4, 0.3, 0.4), m.brick)
+	world._collider(c + Vector3(0, 1, D / 2.0 + 0.2), Vector3(W, 2, 0.4))
+	for x in [-3.5, 0.0, 3.5]:
+		world._box(c + Vector3(x, 1.7, -D / 2.0 + 0.02), Vector3(0.9, 0.8, 0.06), m.window)
+	world._box(c + Vector3(0, 0.03, D / 2.0 - 0.7), Vector3(1.6, 0.05, 0.9), world._glow(Color("5ad08a"), 0.9))
+	world._box(c + Vector3(0, 0.02, 0.3), Vector3(4.2, 0.03, 2.6), m.roof_blue if kind == "lodge" else m.roof_red)      # rug
+	for x in [-3.4, 3.4]:
+		world._light(c + Vector3(x, 2.4, 0.4), Color("ffbe70"), 1.7, 7.5, false)
+	# shelves along the back wall
+	for x in [-1.8, 1.8]:
+		world._box(c + Vector3(x, 1.0, -D / 2.0 + 0.3), Vector3(1.3, 0.12, 0.45), m.wood)
+		for n in 4:
+			world._box(c + Vector3(x - 0.45 + n * 0.3, 1.22, -D / 2.0 + 0.3), Vector3(0.18, 0.3, 0.18), world._glow([Color("e0506a"), Color("50a0e0"), Color("e0c050"), Color("60c080")][n], 0.5))
+	match kind:
+		"inn", "lodge":
+			for n in (3 if kind == "inn" else 1):
+				var bed := c + Vector3(-W / 2.0 + 1.1 + n * 1.5, 0, -D / 2.0 + 1.5)
+				world._box(bed + Vector3(0, 0.25, 0), Vector3(1.1, 0.5, 2.0), m.wood, true)
+				world._box(bed + Vector3(0, 0.55, 0.15), Vector3(1.0, 0.14, 1.5), m.roof_blue)
+				world._box(bed + Vector3(0, 0.6, -0.75), Vector3(0.8, 0.18, 0.4), m.plaster)
+			_table(world, c + Vector3(2.6, 0, 1.2))
+		"store":
+			world._box(c + Vector3(1.6, 0.5, -1.4), Vector3(3.4, 1.0, 0.8), m.wood, true)
+			for p in [Vector3(-4.8, 0.4, -3.2), Vector3(-4.0, 0.4, -3.4), Vector3(-4.6, 1.2, -3.3), Vector3(4.9, 0.4, -3.2), Vector3(4.9, 0.4, 1.8)]:
+				world._box(c + p, Vector3(0.75, 0.75, 0.75), m.wood, true)
+		"smithy":
+			world._box(c + Vector3(-3.8, 0.7, -3.2), Vector3(2.2, 1.4, 1.4), m.stone, true)
+			world._box(c + Vector3(-3.8, 0.7, -2.45), Vector3(0.9, 0.6, 0.1), world._glow(Color("ff7020"), 3.0))
+			world._box(c + Vector3(-1.2, 0.4, -1.2), Vector3(0.5, 0.8, 0.5), m.wood, true)
+			world._box(c + Vector3(-1.2, 0.92, -1.2), Vector3(1.0, 0.24, 0.45), m.stone)
+			_table(world, c + Vector3(3.6, 0, -1.6))
+		"brewery":
+			for x in [-3.8, -1.9]:
+				world._cyl(c + Vector3(x, 0.55, -3.0), 0.75, 0.65, 1.1, m.stone, 12)
+				world._cyl(c + Vector3(x, 1.12, -3.0), 0.6, 0.6, 0.04, world._glow(Color("60e0b0"), 1.6), 12)
+				world._collider(c + Vector3(x, 0.5, -3.0), Vector3(1.4, 1, 1.4))
+			for z in [-1.6, 0.2, 2.0]:
+				world._cyl(c + Vector3(5.1, 0.55, z), 0.5, 0.5, 1.1, m.wood, 10)
+				world._collider(c + Vector3(5.1, 0.5, z), Vector3(1.0, 1, 1.0))
+		"hall":
+			world._box(c + Vector3(0, 0.15, -3.3), Vector3(3.2, 0.3, 1.8), m.stone)
+			world._box(c + Vector3(0, 1.1, -3.9), Vector3(1.4, 2.0, 0.4), world._glow(Color("ffd36a"), 0.6), true)
+			for x in [-4.4, 4.4]:
+				for z in [-2.6, 0.8]:
+					world._cyl(c + Vector3(x, 1.3, z), 0.35, 0.4, 2.6, m.plaster, 10)
+					world._collider(c + Vector3(x, 0.5, z), Vector3(0.8, 1, 0.8))
+				world._box(c + Vector3(x * 0.55, 1.9, -D / 2.0 + 0.1), Vector3(0.7, 1.6, 0.06), world._glow(Color("5a8cff"), 0.8))
+		"guild":
+			_table(world, c + Vector3(-3.0, 0, -1.8))
+			_table(world, c + Vector3(3.0, 0, -1.8))
+			for p in [Vector3(-5.0, 0.4, -3.4), Vector3(5.0, 0.4, -3.4), Vector3(5.0, 0.4, 1.6)]:
+				world._box(c + p, Vector3(0.75, 0.75, 0.75), m.wood, true)
+		"home":
+			var cot := c + Vector3(-4.6, 0, -3.0)
+			world._box(cot + Vector3(0, 0.25, 0), Vector3(1.1, 0.5, 2.0), m.wood, true)
+			world._box(cot + Vector3(0, 0.55, 0.15), Vector3(1.0, 0.14, 1.5), m.roof_blue)
+			_table(world, c + Vector3(2.8, 0, -1.2))
+		"mill":
+			world._cyl(c + Vector3(-3.4, 0.3, -2.2), 1.2, 1.3, 0.6, m.stone, 14)
+			world._cyl(c + Vector3(-3.4, 0.75, -2.2), 1.0, 1.0, 0.3, m.stone, 14)
+			world._cyl(c + Vector3(-3.4, 1.8, -2.2), 0.12, 0.12, 2.0, m.wood, 6)
+			world._collider(c + Vector3(-3.4, 0.5, -2.2), Vector3(2.4, 1, 2.4))
+			for p in [Vector3(3.8, 0.35, -3.2), Vector3(4.6, 0.35, -2.7), Vector3(4.2, 0.9, -3.1)]:
+				world._box(c + p, Vector3(0.8, 0.65, 0.6), m.plaster, true)
+	if LIST[id].has("chimes"):
+		var at_chest := chest_spot(id) + Vector3(0, 0, -0.7)
+		world._box(at_chest + Vector3(0, 0.3, 0), Vector3(0.9, 0.55, 0.6), m.wood, true)
+		world._box(at_chest + Vector3(0, 0.62, 0), Vector3(0.95, 0.14, 0.65), world._glow(Color("ffcf5e"), 1.2))
+
+static func _table(world: Node, at: Vector3) -> void:
+	world._box(at + Vector3(0, 0.7, 0), Vector3(1.6, 0.12, 1.0), world.mats.wood)
+	for x in [-0.65, 0.65]:
+		world._box(at + Vector3(x, 0.35, 0), Vector3(0.12, 0.7, 0.8), world.mats.wood)
+	world._box(at + Vector3(0.1, 0.9, 0), Vector3(0.22, 0.28, 0.22), world._glow(Color("ffe29a"), 1.4))
+	world._collider(at + Vector3(0, 0.5, 0), Vector3(1.6, 1, 1.0))

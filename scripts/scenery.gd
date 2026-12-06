@@ -1,0 +1,365 @@
+extends RefCounted
+## Dresses every region: instanced flora, solid trees, landmarks and glowing details.
+## Models come from tools/build_scenery.py.
+
+const Data := preload("res://scripts/data.gd")
+const Zones := preload("res://scripts/zones.gd")
+const Lite := preload("res://scripts/lite.gd")
+const Biome := preload("res://scripts/biome.gd")
+
+var world: Node3D
+var rng := RandomNumberGenerator.new()
+var meshes := {}
+## Points that solid scenery must leave open (items, spawns, creatures, waystones).
+var keep: Array[Vector3] = []
+
+func build(w: Node3D, important: Array) -> void:
+	world = w
+	rng.seed = 77
+	keep.assign(important)
+	Biome.trees.clear()
+	_backdrop()
+	_chimecross()
+	_orchard()
+	_roots()
+	_fogwood()
+	_rimeshelf()
+	_storm()
+	_tower_yard()
+	_far_reaches()
+
+func mesh_of(id: String) -> Mesh:
+	if not meshes.has(id):
+		var n: Node = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
+		var found: Array = n.find_children("*", "MeshInstance3D", true, false)
+		meshes[id] = (found[0] as MeshInstance3D).mesh
+		n.free()
+		if (meshes[id] as Mesh).get_aabb().end.y > 1.6:
+			see_through(meshes[id])
+	return meshes[id]
+
+## Tall things dither away when they come between the camera and the party (about 19 units off).
+static func see_through(mesh: Mesh) -> void:
+	for i in mesh.get_surface_count():
+		var m := mesh.surface_get_material(i) as BaseMaterial3D
+		if m != null:
+			m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+			m.distance_fade_min_distance = 14.0
+			m.distance_fade_max_distance = 18.0
+
+## Roads, the river and the village square stay walkable.
+func walkway(at: Vector3, margin := 0.0) -> bool:
+	if Biome.road_distance(Vector2(at.x, at.z)) < 1.4 + margin or absf(at.x - Biome.river_x(at.z)) < 1.4 + margin:
+		return true
+	if absf(at.z - 1.2) < 1.5 + margin and at.x > -13.0 and at.x < 8.0:
+		return true
+	return at.x > -5.0 - margin and at.x < 5.5 + margin and at.z > -4.0 - margin and at.z < 5.0 + margin
+
+## Tall things just south of a road would hide the party from the camera.
+func hides_road(at: Vector3, height: float) -> bool:
+	if height < 1.6:
+		return false
+	for z in [Biome.road_z(at.x, -1.0), Biome.middle_z(at.x), Biome.road_z(at.x, 1.0)]:
+		if at.z > z and at.z < z + height * 1.7:
+			return true
+	return false
+
+func _open(at: Vector3, radius: float) -> bool:
+	for p in keep:
+		if Vector2(p.x - at.x, p.z - at.z).length() < radius:
+			return false
+	return true
+
+func _tower_ground(at: Vector3) -> bool:
+	return at.x > 40.5 and at.x < 69.5 and absf(at.z) < 19.5
+
+## Low plants: many instances, no collision, no shadow.
+func flora(id: String, count: int, area: Rect2, lo := 0.8, hi := 1.4) -> void:
+	if Lite.on():
+		count = int(count * 0.35)
+	var spots: Array[Transform3D] = []
+	var tries := 0
+	while spots.size() < count and tries < count * 8:
+		tries += 1
+		var at := Vector3(rng.randf_range(area.position.x, area.end.x), 0, rng.randf_range(area.position.y, area.end.y))
+		if walkway(at, -0.4) or _tower_ground(at):
+			continue
+		spots.append(_xform(at, rng.randf_range(lo, hi)))
+	_instances(id, spots, false)
+
+## Trees and boulders: scattered in clumps, solid, never over a path or something you need to reach.
+func grove(id: String, count: int, area: Rect2, lo: float, hi: float, block: float) -> void:
+	var spots: Array[Transform3D] = []
+	var tries := 0
+	var height: float = mesh_of(id).get_aabb().end.y
+	while spots.size() < count and tries < count * 30:
+		tries += 1
+		var at := Vector3(rng.randf_range(area.position.x, area.end.x), 0, rng.randf_range(area.position.y, area.end.y))
+		var s := rng.randf_range(lo, hi)
+		if walkway(at, 0.8) or _tower_ground(at) or hides_road(at, height * s) or not _open(at, 2.2 + block):
+			continue
+		keep.append(at)
+		spots.append(_xform(at, s))
+		_chart(id, at)
+		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block) * s)
+	_instances(id, spots, true)
+
+## Notes a tree for the world map, in its land's colour.
+func _chart(id: String, at: Vector3) -> void:
+	if id.ends_with("tree") or id == "willow":
+		Biome.trees.append([at, Color(Biome.entry(at.x, at.z)[6]).darkened(0.45)])
+
+func _xform(at: Vector3, s: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, rng.randf_range(-0.45, 0.45)).scaled(Vector3.ONE * s), at)
+
+func _instances(id: String, spots: Array, shadows: bool) -> void:
+	var patches := {}
+	for t in spots:
+		var key := Vector2i(floori(t.origin.x / 24.0), floori(t.origin.z / 25.0))
+		if not patches.has(key):
+			patches[key] = []
+		patches[key].append(t)
+	for key in patches:
+		var centre := Vector3((key.x + 0.5) * 24.0, 0, (key.y + 0.5) * 25.0)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh_of(id)
+		mm.instance_count = patches[key].size()
+		for i in patches[key].size():
+			var t: Transform3D = patches[key][i]
+			t.origin -= centre
+			mm.set_instance_transform(i, t)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.position = centre
+		if not shadows or Lite.on():
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world.add_child(mmi)
+
+## One placed landmark.
+func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh_of(id)
+	mi.position = at
+	mi.scale = Vector3.ONE * s
+	mi.rotation.y = yaw
+	world.add_child(mi)
+	if block > 0.0:
+		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block))
+		keep.append(at)
+	return mi
+
+## An arch over a road that runs north to south; its feet stay clear of the path.
+func gateway(at: Vector3, s := 1.0) -> void:
+	landmark("root_arch", at, s)
+	for x in [-2.0, 2.0]:
+		world._collider(at + Vector3(x * s, 0.5, 0), Vector3(0.7, 1, 0.7))
+
+func _glowing(id: String, at: Vector3, color: Color, energy := 1.4, reach := 4.5, s := 1.0, block := 0.6) -> void:
+	landmark(id, at, s, 0.0, block)
+	world._light(at + Vector3(0, 1.4 * s, 0.5), color, energy, reach, false)
+
+func pond(at: Vector3, radius: float) -> void:
+	# the water itself is painted into the ground (Biome.PONDS)
+	var pads: Array[Transform3D] = []
+	for i in int(radius * 3.0):
+		var a := rng.randf_range(0.0, TAU)
+		var d := rng.randf_range(0.0, radius * 0.7)
+		pads.append(_xform(at + Vector3(cos(a) * d, 0.04, sin(a) * d), rng.randf_range(0.6, 1.0)))
+	_instances("lilypad", pads, false)
+	keep.append(at)
+
+## The Bellroot itself, seen beyond the northern edge, and its roots at the village.
+func _backdrop() -> void:
+	for t in [[4.0, -62.0, 1.5], [62.0, -66.0, 1.2], [104.0, -60.0, 0.9]]:
+		landmark("great_trunk", Vector3(t[0], -1.0, t[1]), t[2])
+	landmark("great_trunk", Vector3(-20.5, -0.5, -20.5), 0.5, 0.3, 4.0)
+	world._light(Vector3(-19, 3.0, -17), Color("ffd07a"), 1.6, 8.0, false)
+	# a meadow shelf under the far trunks so they do not float
+	world._box(Vector3(133, -0.6, -62), Vector3(330, 1, 24), world._mat(Pixel.noise_tex(Color("33485a"), "", 62), 0.3))
+
+## Home: blossom, flower beds, lantern strings and a mill pond.
+func _chimecross() -> void:
+	var area := Rect2(-23, -24, 29, 48)
+	grove("blossom_tree", 16, Rect2(-23, -24, 28, 12), 0.8, 1.15, 0.7)
+	grove("blossom_tree", 9, Rect2(-23, 5, 13, 19), 0.7, 1.0, 0.7)
+	grove("mossy_rock", 8, area, 0.6, 1.0, 1.0)
+	flora("flowers_pink", 140, area)
+	flora("flowers_gold", 90, area)
+	flora("flowers_blue", 70, area)
+	flora("fern", 90, area)
+	pond(Vector3(-11, 0, 18), 2.8)
+	for at in [Vector3(-8.5, 0, 3.4), Vector3(0.0, 0, -9.5)]:
+		landmark("lantern_string", at, 1.0)
+		for x in [-2.0, 2.0]:
+			world._collider(at + Vector3(x, 0.5, 0), Vector3(0.3, 1, 0.3))
+		world._light(at + Vector3(0, 2.0, 0.4), Color("ffc98a"), 1.2, 4.5, false)
+
+## Warm farmland: golden and fruit boughs, a windmill, drifts of flowers.
+func _orchard() -> void:
+	var area := Rect2(9, -19.5, 32, 39)
+	landmark("windmill", Vector3(36.5, 0, -17.0), 1.15, -0.3, 2.4)
+	grove("gold_tree", 14, area, 0.75, 1.1, 0.7)
+	grove("blossom_tree", 5, area, 0.7, 0.95, 0.7)
+	grove("mossy_rock", 6, area, 0.6, 0.9, 1.0)
+	flora("flowers_gold", 260, area, 0.9, 1.6)
+	flora("flowers_pink", 70, area)
+	flora("fern", 90, area)
+	pond(Vector3(13, 0, 9), 2.0)
+	for at in [Vector3(16, 0, -2.6), Vector3(28.5, 0, -8)]:
+		landmark("lantern_string", at, 0.9, 0.0, 0.0)
+
+## Glowing fungal wetland under willows, laced with sap pools and root arches.
+func _roots() -> void:
+	var area := Rect2(-23, 25.5, 98, 24)
+	gateway(Vector3(22, 0, 24.5), 1.2)
+	gateway(Vector3(22, 0, 44.0), 1.0)
+	for p in [[-15, 31, 2.6], [4, 44, 3.2], [31, 45, 2.4], [44, 28, 3.0], [68, 33, 2.6], [-2, 29, 1.8]]:
+		pond(Vector3(p[0], 0, p[1]), p[2])
+	grove("willow", 22, area, 0.75, 1.15, 0.8)
+	grove("shroom_violet", 16, area, 0.7, 1.5, 0.7)
+	grove("shroom_teal", 14, area, 0.7, 1.4, 0.7)
+	grove("shroom_amber", 8, area, 0.8, 1.2, 0.6)
+	flora("shroom_teal", 90, area, 0.18, 0.38)
+	flora("shroom_violet", 90, area, 0.18, 0.38)
+	flora("fern", 420, area, 0.9, 1.8)
+	flora("flowers_blue", 150, area)
+	for at in [Vector3(-12, 0, 33), Vector3(17, 0, 40), Vector3(35, 0, 32), Vector3(58, 0, 40), Vector3(71, 0, 29)]:
+		world._light(at + Vector3(0, 1.6, 0), Color("68ffd0"), 1.3, 7.0, false)
+
+## A hush of pale willows, spirit lanterns and violet mushrooms.
+func _fogwood() -> void:
+	var area := Rect2(9, -49.5, 66, 29)
+	gateway(Vector3(22, 0, -22.0), 1.1)
+	for at in [Vector3(19.5, 0, -33.8), Vector3(24.8, 0, -38.2), Vector3(35, 0, -34), Vector3(44, 0, -38.4), Vector3(53, 0, -33.8), Vector3(61, 0, -38.2), Vector3(72, 0, -34), Vector3(57, 0, -45), Vector3(70, 0, -41)]:
+		_glowing("spirit_lantern", at, Color("9ae8ff"), 1.3, 5.0)
+	grove("willow", 14, area, 0.8, 1.2, 0.8)
+	grove("shroom_violet", 12, area, 0.8, 1.8, 0.7)
+	grove("mossy_rock", 12, area, 0.7, 1.3, 1.0)
+	flora("fern", 170, area, 0.8, 1.4)
+	flora("flowers_blue", 160, area)
+	flora("shroom_violet", 80, area, 0.15, 0.3)
+	pond(Vector3(48, 0, -45), 2.8)
+
+## Snow shelf: silver-blue trees, crystal spires and frozen pools.
+func _rimeshelf() -> void:
+	var area := Rect2(-23, -49.5, 29, 23.5)
+	grove("snow_tree", 20, area, 0.7, 1.15, 0.7)
+	grove("ice_spire", 18, area, 0.6, 1.5, 1.0)
+	flora("ice_spire", 90, area, 0.12, 0.3)
+	flora("flowers_blue", 60, area, 0.7, 1.1)
+	var ice := StandardMaterial3D.new()
+	ice.albedo_color = Color("9cd0f0")
+	ice.roughness = 0.05
+	ice.metallic = 0.4
+	for p in [[-14, -30, 2.4], [-5, -41, 1.8], [2, -29, 1.6]]:
+		world._cyl(Vector3(p[0], 0.02, p[1]), p[2], p[2], 0.02, ice, 16)
+	for at in [Vector3(-17, 0, -38), Vector3(-6, 0, -29), Vector3(3, 0, -40)]:
+		_glowing("ice_spire", at, Color("8ad8ff"), 1.6, 6.0, 1.6, 1.4)
+
+## Observatories, lightning rods and rocks the storm holds aloft.
+func _storm() -> void:
+	var area := Rect2(77, -49.5, 32, 99)
+	landmark("observatory", Vector3(102, 0, -39), 1.4, -0.4, 5.0)
+	landmark("observatory", Vector3(104, 0, 17), 1.0, -0.5, 3.6)
+	for at in [Vector3(77.8, 0, -24), Vector3(82.4, 0, -12), Vector3(77.8, 0, 12), Vector3(82.4, 0, 24), Vector3(90, 0, -4), Vector3(103, 0, -6), Vector3(92, 0, 44)]:
+		_glowing("storm_rod", at, Color("ffe35a"), 1.2, 5.0)
+	for p in [[87, -26, 1.0], [106, -20, 1.4], [94, 18, 0.8], [107, 40, 1.2], [86, 40, 0.9], [98, -44, 1.1], [91, -38, 0.7]]:
+		var rock := landmark("float_rock", Vector3(p[0], p[2] * 0.4, p[1]), p[2], 0.0, 1.2)
+		var tw := rock.create_tween().set_loops()
+		tw.tween_property(rock, "position:y", rock.position.y + 0.45, rng.randf_range(1.8, 2.8)).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(rock, "position:y", rock.position.y, rng.randf_range(1.8, 2.8)).set_trans(Tween.TRANS_SINE)
+	grove("mossy_rock", 20, area, 0.7, 1.5, 1.0)
+	grove("shroom_amber", 8, area, 0.6, 1.1, 0.6)
+	flora("flowers_gold", 130, area, 0.7, 1.1)
+	flora("flowers_blue", 130, area, 0.7, 1.1)
+	flora("fern", 110, area, 0.7, 1.1)
+
+## Parched gardens around the tower, waiting for rain.
+func _tower_yard() -> void:
+	for at in [Vector3(44.5, 0, -15), Vector3(65, 0, -15), Vector3(44.5, 0, 15.5), Vector3(65, 0, 15.5)]:
+		_glowing("spirit_lantern", at, Color("ffc070"), 1.2, 5.0, 1.2)
+	for at in [Vector3(49, 0, -13), Vector3(61, 0, -13), Vector3(49, 0, 13), Vector3(61, 0, 13)]:
+		landmark("gold_tree", at, 0.8, 0.0, 0.7)
+
+## Each far zone is dressed from its own list of trees, plants and lights.
+func _far_reaches() -> void:
+	_organic()
+	for zone in Zones.LIST:
+		_zone_lights(zone)
+
+func _zone_lights(zone: Dictionary) -> void:
+	for off in [Vector2(12, 14), Vector2(36, 12), Vector2(24, 30), Vector2(50, 36)]:
+		world._light(Vector3(zone.at.x + off.x, 1.8, zone.at.y + off.y), zone.light, 1.2, 7.0, false)
+
+## Groves and clearings instead of an even sprinkle, thinning out across borders into the neighbours.
+func _organic() -> void:
+	for zone in Zones.LIST:
+		var area := Zones.rect(zone).grow(5.0).intersection(Biome.WORLD.grow(-0.8))
+		for id in zone.trees:
+			var big: bool = id in ["willow", "gold_tree", "snow_tree", "dead_tree"]
+			_stand(id, 30 if big else 14, area, zone.name, 0.55 if id == "root_arch" else 0.65, 0.8 if id == "root_arch" else 1.2, 0.8 if big else 1.0)
+		for id in zone.flora:
+			var small: bool = id in ["crystals", "ice_spire", "shroom_violet", "shroom_amber"]
+			_drift(id, 30 if id == "lilypad" else (90 if small else 190), area, zone.name, 0.15 if small else 0.8, 0.35 if small else 1.4)
+	# reeds round every bank
+	var reeds: Array[Transform3D] = []
+	for w in Biome.PONDS:
+		for n in int(w.z * 4.0):
+			var turn := rng.randf() * TAU
+			var at: Vector3 = Vector3(w.x, 0, w.y) + Vector3(cos(turn), 0, sin(turn)) * (w.z + rng.randf_range(0.1, 0.9))
+			if not walkway(at):
+				reeds.append(_xform(at, rng.randf_range(0.7, 1.1)))
+	for i in 150:
+		var z := rng.randf_range(-49.0, 49.0)
+		var at := Vector3(Biome.river_x(z) + rng.randf_range(1.2, 1.9) * (1.0 if rng.randf() > 0.5 else -1.0), 0, z)
+		if Biome.road_distance(Vector2(at.x, at.z)) > 1.2 and (absf(at.z) > 8.0 or at.x > 8.0):
+			reeds.append(_xform(at, rng.randf_range(0.5, 0.9)))
+	_instances("fern", reeds, false)
+	for w in Biome.PONDS.slice(0, 4):
+		pond(Vector3(w.x, 0, w.y), w.z * 0.7)
+
+## How much of a land grows here: all at home, a little just across the border.
+func _belongs(at: Vector3, land: String) -> float:
+	if Biome.land(at) == land:
+		return 1.0
+	for off in [Vector3(5, 0, 0), Vector3(-5, 0, 0), Vector3(0, 0, 5), Vector3(0, 0, -5)]:
+		if Biome.land(at + off) == land:
+			return 0.25
+	return 0.0
+
+func _stand(id: String, count: int, area: Rect2, land: String, lo: float, hi: float, block: float) -> void:
+	var spots: Array[Transform3D] = []
+	var tries := 0
+	var height: float = mesh_of(id).get_aabb().end.y
+	while spots.size() < count and tries < count * 60:
+		tries += 1
+		var at := Vector3(rng.randf_range(area.position.x, area.end.x), 0, rng.randf_range(area.position.y, area.end.y))
+		var s := rng.randf_range(lo, hi)
+		var thick := Biome.noise(at.x * 0.8 + land.length() * 90.0, at.z * 0.8) > 0.12      # inside a grove
+		if walkway(at, 0.8) or Biome.water_distance(Vector2(at.x, at.z)) < 0.8 or hides_road(at, height * s) or not _open(at, (1.0 if thick else 2.2) + block):
+			continue
+		if rng.randf() > _belongs(at, land) * (1.0 if thick else 0.06):
+			continue
+		keep.append(at)
+		spots.append(_xform(at, s))
+		_chart(id, at)
+		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block) * s)
+	_instances(id, spots, true)
+
+func _drift(id: String, count: int, area: Rect2, land: String, lo: float, hi: float) -> void:
+	if Lite.on():
+		count = int(count * 0.35)
+	var spots: Array[Transform3D] = []
+	var tries := 0
+	while spots.size() < count and tries < count * 20:
+		tries += 1
+		var at := Vector3(rng.randf_range(area.position.x, area.end.x), 0, rng.randf_range(area.position.y, area.end.y))
+		var wet := Biome.water_distance(Vector2(at.x, at.z))
+		if walkway(at, -0.3) or (wet < 0.2 and id != "lilypad") or (id == "lilypad" and wet > -0.3):
+			continue
+		var thick := Biome.noise(at.x * 1.9 + id.hash() % 100, at.z * 1.9) > 0.18
+		if rng.randf() > _belongs(at, land) * (1.0 if thick else 0.08):
+			continue
+		spots.append(_xform(at, rng.randf_range(lo, hi)))
+	_instances(id, spots, false)

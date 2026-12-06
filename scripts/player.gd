@@ -1,0 +1,235 @@
+extends "res://scripts/hero.gd"
+
+const Mastery := preload("res://scripts/mastery.gd")
+const Paths := preload("res://scripts/paths.gd")
+const Skills := preload("res://scripts/skills.gd")
+const Items := preload("res://scripts/items.gd")
+
+const SPEED := 4.0
+
+var forced_input := Vector2.ZERO
+var touch_input := Vector2.ZERO
+var mana := 100.0
+var max_mana := 100.0
+var cooldowns := [0.0, 0.0, 0.0, 0.0]
+var dodge_cd := 0.0
+var dodge_time := 0.0
+var dodge_dir := Vector3.ZERO
+var since_hurt := 99.0
+var level := 1
+var xp := 0
+var builds := {}
+var second_wind_cd := 0.0
+## Clapper Blades: a perfect dodge doubles the next damaging skill.
+var charged := false
+## Thunder Cordial time left.
+var buff_time := 0.0
+## Close-range hits store up to five chimes that strengthen the next heal or shield.
+var chimes := 0
+
+func _ready() -> void:
+	apply_class("bellstaff")
+	build_hero()
+
+func set_class(id: String) -> void:
+	apply_class(id)
+	second_wind_cd = 0.0
+	charged = false
+	buff_time = 0.0
+	chimes = 0
+	refresh_stats()
+	hp = max_hp
+	mana = max_mana
+
+## The saved build for the current class.
+func build() -> Dictionary:
+	if not builds.has(class_id):
+		builds[class_id] = Skills.blank()
+		builds[class_id].attrs = Skills.KITS[class_id].attrs.duplicate()
+	return builds[class_id]
+
+func ability(slot: int) -> Dictionary:
+	return scaled(build().loadout[slot])
+
+## A skill as this frog casts it: ranks and talents, then attributes, weapon, armour and gear.
+func scaled(id: String) -> Dictionary:
+	var a: Dictionary = Skills.effective(class_id, build(), id)
+	var school := Skills.school(a)
+	var mult := 1.0 + 0.04 * attr(school)
+	if Skills.WEAPONS[weapon()].suits == school:
+		mult += Skills.MATCH_BONUS
+	for key in ["dmg", "amount"]:
+		if a.has(key):
+			a[key] *= mult if key == "dmg" or school == "spirit" else 1.0 + 0.04 * attr("spirit")
+	a.school = school
+	a.cost = roundi(a.cost * (1.0 - bonus("cost")))
+	a.cd *= (1.0 - bonus("haste")) * (1.0 - minf(0.3, 0.01 * attr("agility")))
+	return a
+
+func attr(id: String) -> int:
+	return Skills.attr(build(), id)
+
+## The worn item, or the calling's starting one.
+func weapon_item() -> String:
+	var id: String = game.flags.gear.get("weapon", "") if game != null else ""
+	return id if id != "" else "w_%s0" % Skills.KITS[class_id].weapon
+
+func armour_item() -> String:
+	var id: String = game.flags.gear.get("armour", "") if game != null else ""
+	return id if id != "" else "a_%s0" % Skills.KITS[class_id].armour
+
+func weapon() -> String:
+	return Items.ITEMS[weapon_item()].type
+
+func armour() -> String:
+	return Items.ITEMS[armour_item()].type
+
+## The accessories shown: the current class by default, any earned one, or none. Purely cosmetic.
+func regalia() -> Array:
+	if game == null:
+		return []
+	var choice: String = game.flags.get("look", {}).get("regalia", "")
+	if choice == "none":
+		return []
+	if choice != "":
+		var earned: Dictionary = game.earned_classes()
+		if earned.has(choice):
+			return Paths.regalia(earned[choice], choice)
+	var now := path()
+	return [] if now.is_empty() else Paths.regalia(class_id, now.id)
+
+## The calling's own sprite while it wears its starting gear; layered once anything changes.
+func look_id() -> String:
+	var wardrobe: Dictionary = game.flags.get("look", {}) if game != null else {}
+	var kit: Dictionary = Skills.KITS[class_id]
+	var extra := regalia()
+	if wardrobe.is_empty() and extra.is_empty() and weapon_item() == "w_%s0" % kit.weapon and armour_item() == "a_%s0" % kit.armour:
+		return class_id
+	var outfit: String = wardrobe.get("outfit", Items.ITEMS[armour_item()].art)
+	var hat: String = wardrobe.get("hat", Items.ITEMS[armour_item()].get("hat", kit.hat))
+	var dye: String = wardrobe.get("dye", "")
+	var Sky = preload("res://scripts/cloudgrove.gd")
+	if Sky.DYES.has(dye):
+		outfit += "~" + Sky.DYES[dye][1]
+		if hat != "none":
+			hat += "~" + Sky.DYES[dye][1]
+	return Look.id_of({"outfit": outfit, "hat": hat, "weapon": Items.ITEMS[weapon_item()].art, "regalia": extra})
+
+func frame_tex(dir: int, col: int) -> Texture2D:
+	return sheet_frame(look_id(), dir, col)
+
+## Sum of one kind of bonus from Murmurs, worn gear and cordials.
+func bonus(key: String) -> float:
+	var total: float = Skills.ARMOUR[armour()].get(key, 0.0) + Skills.WEAPONS[weapon()].get(key, 0.0)
+	if key == "power" and buff_time > 0.0:
+		total += 0.2
+	if game != null:
+		total += Items.gear_bonus(game.flags, key) + Mastery.bonus(game.flags, weapon(), key)
+		total += Paths.bonus(class_id, build(), key)
+		for need in Data.MURMUR_REWARDS:
+			if game.flags.get("murmurs", []).size() >= need:
+				total += Data.MURMUR_REWARDS[need].get(key, 0.0)
+	return minf(total, Items.CAPS.get(key, 1.0))
+
+## The highest advanced class taken, or {}.
+func path() -> Dictionary:
+	return Paths.current(class_id, build())
+
+func talent(id: String) -> int:
+	return Skills.talent(build(), id)
+
+func refresh_stats() -> void:
+	max_hp = roundf((Skills.BASE_HP + (level - 1) * 15.0) * (1.0 + 0.1 * talent("vigor")) * (1.0 + 0.04 * attr("vigor")) * (1.0 + bonus("hp")))
+	max_mana = 100.0 + (level - 1) * 6.0 + 3.0 * attr("spirit")
+	hp = minf(hp, max_hp)
+	mana = minf(mana, max_mana)
+
+func power() -> float:
+	return (1.0 + (level - 1) * 0.1) * (1.0 + 0.08 * talent("power")) * (1.0 + bonus("power"))
+
+func xp_needed() -> int:
+	return 60 + level * 60
+
+func gain_xp(amount: int) -> void:
+	if level >= Skills.LEVEL_CAP:
+		return
+	xp += amount
+	while level < Skills.LEVEL_CAP and xp >= xp_needed():
+		xp -= xp_needed()
+		level += 1
+		refresh_stats()
+		hp = max_hp
+		mana = max_mana
+		game.on_level_up()
+	if level >= Skills.LEVEL_CAP:
+		xp = 0
+
+func cheat_death() -> bool:
+	if talent("second_wind") == 0 or second_wind_cd > 0.0:
+		return false
+	second_wind_cd = 60.0
+	hp = max_hp * 0.3
+	game.say("Second Wind!")
+	game.combat.ring(global_position, 1.6, Color("ffd84a"))
+	return true
+
+func on_hurt(source: Node) -> void:
+	since_hurt = 0.0
+	if source != null:
+		game.on_player_hurt()
+
+func take_damage(amount: float, source_element: String, source: Node = null) -> float:
+	if dodge_time > 0.0:
+		game.float_text(global_position + Vector3(0, 1.6, 0), "dodge", Color.WHITE)
+		if class_id == "blades" and source != null and not charged:
+			charged = true
+			game.float_text(global_position + Vector3(0, 2.1, 0), "CHARGED", Color("ffe34a"), 1.3)
+			game.combat.ring(global_position, 1.3, Color("ffe34a"))
+		return 0.0
+	return super.take_damage(amount * (1.0 - 0.06 * talent("ward")) * (1.0 - bonus("ward")), source_element, source)
+
+func dodge() -> void:
+	if dodge_cd > 0.0 or not can_act():
+		return
+	dodge_cd = 0.7 if talent("fleet") > 0 else 1.4
+	dodge_time = 0.25
+	var v := Vector3(velocity.x, 0, velocity.z)
+	dodge_dir = v.normalized() if v.length() > 0.1 else facing_vector()
+	game.sfx.play("dash")
+
+func _physics_process(delta: float) -> void:
+	for i in 4:
+		cooldowns[i] = maxf(0.0, cooldowns[i] - delta)
+	dodge_cd = maxf(0.0, dodge_cd - delta)
+	dodge_time = maxf(0.0, dodge_time - delta)
+	since_hurt += delta
+	buff_time = maxf(0.0, buff_time - delta)
+	second_wind_cd = maxf(0.0, second_wind_cd - delta)
+	tick_statuses(delta)
+	if not alive:
+		return
+	mana = minf(max_mana, mana + 7.0 * (1.0 + 0.2 * talent("focus")) * delta)
+	if since_hurt > 5.0:
+		hp = minf(max_hp, hp + max_hp * 0.05 * delta)
+	var input := forced_input
+	if input == Vector2.ZERO and not game.input_locked():
+		var x := float(_held(KEY_D, KEY_RIGHT)) - float(_held(KEY_A, KEY_LEFT))
+		var y := float(_held(KEY_S, KEY_DOWN)) - float(_held(KEY_W, KEY_UP))
+		input = Vector2(x, y)
+		if input == Vector2.ZERO:
+			input = touch_input
+	input = input.limit_length(1.0)
+	var run := 1.55 if Input.is_physical_key_pressed(KEY_SHIFT) or touch_input.length() > 0.98 else 1.0
+	velocity = Vector3(input.x, 0, input.y) * SPEED * run * speed_mult() * (1.2 if talent("fleet") > 0 else 1.0) * game.chorling_speed() * (1.0 + bonus("speed"))
+	if not can_act():
+		velocity = Vector3.ZERO
+	if dodge_time > 0.0:
+		velocity = dodge_dir * 11.0
+	move_and_slide()
+	position.y = 0.0
+	if input != Vector2.ZERO:
+		face(Vector3(input.x, 0, input.y))
+	animate(delta, input != Vector2.ZERO, 8.0 * run)
+
+func _held(a: Key, b: Key) -> bool:
+	return Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b)

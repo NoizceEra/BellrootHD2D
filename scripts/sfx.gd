@@ -1,0 +1,105 @@
+extends Node
+## Synthesised sound effects and a quiet ambient loop. No audio files.
+
+const RATE := 22050
+var volume := 0.7
+var music_on := true
+var streams := {}
+var players: Array[AudioStreamPlayer] = []
+var music := AudioStreamPlayer.new()
+var next := 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in 10:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		players.append(p)
+	streams = {
+		"cast": _tone(520, 880, 0.14, 0.25, 0.0), "arrow": _tone(900, 300, 0.1, 0.1, 0.5),
+		"strike": _tone(300, 90, 0.12, 0.2, 0.7), "hit": _tone(220, 70, 0.1, 0.3, 0.45),
+		"hurt": _tone(160, 60, 0.18, 0.35, 0.3), "boom": _tone(120, 35, 0.45, 0.5, 0.6),
+		"heal": _tone(440, 1050, 0.35, 0.22, 0.0), "shield": _tone(300, 600, 0.3, 0.22, 0.05),
+		"dash": _tone(200, 700, 0.14, 0.15, 0.4), "die": _tone(400, 60, 0.35, 0.3, 0.2),
+		"level": _notes([523, 659, 784, 1047], 0.11, 0.25), "quest": _notes([659, 784, 988], 0.14, 0.22),
+		"ui": _tone(660, 700, 0.05, 0.2, 0.0), "bell": _bell(392.0, 1.4, 0.3), "deny": _tone(180, 150, 0.1, 0.2, 0.0),
+	}
+	add_child(music)
+	music.stream = _ambient()
+	_apply()
+	music.play()
+
+func _wav(samples: PackedFloat32Array, loop := false) -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(samples.size() * 2)
+	for i in samples.size():
+		data.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 32000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.data = data
+	if loop:
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_end = samples.size()
+	return w
+
+func _tone(f0: float, f1: float, dur: float, amp: float, noise: float) -> AudioStreamWAV:
+	var n := int(dur * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(f0)
+	for i in n:
+		var t := float(i) / n
+		phase += TAU * lerpf(f0, f1, t) / RATE
+		out[i] = (sin(phase) * (1.0 - noise) + rng.randf_range(-1, 1) * noise) * amp * (1.0 - t) * minf(1.0, i / 80.0)
+	return _wav(out)
+
+func _notes(freqs: Array, each: float, amp: float) -> AudioStreamWAV:
+	var out := PackedFloat32Array()
+	for f in freqs:
+		for i in int(each * RATE):
+			var t: float = i / (each * RATE)
+			out.append(sin(TAU * f * i / RATE) * amp * (1.0 - t) * minf(1.0, i / 80.0))
+	return _wav(out)
+
+## Struck-bell partials with a slow decay.
+func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
+	var out := PackedFloat32Array()
+	for i in int(dur * RATE):
+		var t := float(i) / RATE
+		var v := sin(TAU * freq * t) + 0.55 * sin(TAU * freq * 2.76 * t) * exp(-t * 2.0) + 0.35 * sin(TAU * freq * 5.4 * t) * exp(-t * 5.0)
+		out.append(v * amp * 0.55 * exp(-t * 2.8) * minf(1.0, i / 60.0))
+	return _wav(out)
+
+func _ambient() -> AudioStreamWAV:
+	var melody := [220.0, 261.6, 329.6, 392.0, 329.6, 261.6, 196.0, 246.9]
+	var out := PackedFloat32Array()
+	var each := int(1.2 * RATE)
+	for k in melody.size():
+		for i in each:
+			var t := float(i) / each
+			var env := sin(PI * t)
+			var pad := sin(TAU * 110.0 * (k * each + i) / RATE) * 0.05
+			out.append(pad + sin(TAU * melody[k] * i / RATE) * 0.07 * env + sin(TAU * melody[k] * 2.0 * i / RATE) * 0.015 * env)
+	return _wav(out, true)
+
+func _apply() -> void:
+	music.volume_db = linear_to_db(maxf(0.0001, volume if music_on else 0.0))
+
+func set_volume(v: float) -> void:
+	volume = v
+	_apply()
+
+func set_music(on: bool) -> void:
+	music_on = on
+	_apply()
+
+func play(name: String) -> void:
+	var p := players[next]
+	next = (next + 1) % players.size()
+	p.stream = streams[name]
+	p.volume_db = linear_to_db(maxf(0.0001, volume))
+	p.pitch_scale = randf_range(0.94, 1.06)
+	p.play()

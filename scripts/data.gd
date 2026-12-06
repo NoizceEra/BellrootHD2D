@@ -1,0 +1,122 @@
+## All balance numbers live here.
+
+const WEAK_MULT := 1.6
+const RESIST_MULT := 0.5
+const SHATTER_MULT := 1.5
+const PARTY_SIZE := 3
+
+const COLORS := {
+	"fire": Color("ff6a2a"), "ice": Color("7fd8ff"), "lightning": Color("ffe34a"), "earth": Color("b8d65a"),
+	"steel": Color("c8d4e8"), "wind": Color("6ae8b0"), "holy": Color("ffe9a8"), "none": Color("d9d2ff"),
+}
+
+## Display names for the five Bellkeeper elements.
+const ELEMENT_NAMES := {"holy": "Clear", "wind": "Wind", "lightning": "Thunder", "steel": "Echo", "ice": "Frost"}
+
+## One calling per Bellkeeper weapon family.
+const CLASSES := {
+	"bellstaff": {"name": "Lumi", "title": "Bellstaff Keeper", "role": "Healer", "hp": 110, "resource": "Breath", "element": "holy", "robe": Color("c8b878"),
+		"blurb": "Rings healing peals and plants resonance bells.",
+		"abilities": [
+			{"name": "Chime Strike", "kind": "bolt", "dmg": 16, "cost": 5, "cd": 0.8, "range": 11.0, "tip": "A note of clear light."},
+			{"name": "Mending Peal", "kind": "heal", "amount": 45, "cost": 18, "cd": 4.0, "tip": "Heals the most wounded frog."},
+			{"name": "Resonance Point", "kind": "resonance", "dmg": 10, "amount": 9, "cost": 28, "cd": 12.0, "radius": 3.2, "ticks": 6, "tip": "Plant a bell that harms foes and mends friends."},
+			{"name": "Clear Chorus", "kind": "party_heal", "amount": 32, "cost": 32, "cd": 12.0, "tip": "Heals everyone, revives the fallen."},
+		]},
+	"bow": {"name": "Fern", "title": "Resonance Bow", "role": "Damage", "hp": 105, "resource": "Focus", "element": "wind", "robe": Color("2a6a44"),
+		"blurb": "Longest reach. Shots ricochet between foes.",
+		"abilities": [
+			{"name": "Ricochet Shot", "kind": "chain", "style": "arrow", "dmg": 15, "cost": 3, "cd": 0.75, "range": 14.0, "jumps": 2, "tip": "Bounces on to a second foe."},
+			{"name": "Volley", "kind": "blast", "style": "arrow", "dmg": 15, "cost": 24, "cd": 9.0, "range": 13.0, "radius": 3.0, "delay": 0.4, "ticks": 4, "tip": "Rain of arrows."},
+			{"name": "Piercing Gale", "kind": "chain", "style": "arrow", "dmg": 34, "cost": 20, "cd": 6.0, "range": 14.0, "jumps": 4, "tip": "Sings through a line of foes."},
+			{"name": "Tumble", "kind": "dash", "distance": 4.0, "cost": 8, "cd": 3.0, "tip": "Roll forward."},
+		]},
+	"blades": {"name": "Zappa", "title": "Clapper Blades", "role": "Damage", "hp": 115, "resource": "Tempo", "element": "lightning", "robe": Color("5c368c"),
+		"blurb": "Fast and close. A perfect dodge charges your next skill.",
+		"abilities": [
+			{"name": "Twin Clap", "kind": "strike", "dmg": 15, "cost": 3, "cd": 0.45, "range": 2.4, "tip": "Two quick cuts."},
+			{"name": "Clapper Flurry", "kind": "nova", "dmg": 28, "cost": 18, "cd": 6.0, "radius": 2.9, "tip": "Spin through nearby foes."},
+			{"name": "Thunder Rush", "kind": "charge", "dmg": 30, "cost": 18, "cd": 7.0, "range": 8.0, "status": "stun", "dur": 1.2, "tip": "Flash to a foe and jolt it."},
+			{"name": "Quickstep", "kind": "dash", "distance": 4.0, "cost": 8, "cd": 2.5, "tip": "Blink forward."},
+		]},
+	"hammer": {"name": "Bram", "title": "Chime Hammer", "role": "Tank", "hp": 170, "resource": "Stamina", "element": "steel", "robe": Color("96283e"),
+		"blurb": "Shockwaves, broken armour and unshakable guard.",
+		"abilities": [
+			{"name": "Toll", "kind": "strike", "dmg": 24, "cost": 5, "cd": 1.0, "range": 2.5, "tip": "A heavy ringing blow."},
+			{"name": "Shockwave", "kind": "nova", "dmg": 28, "cost": 20, "cd": 7.0, "radius": 3.5, "status": "stun", "dur": 1.2, "tip": "The ground rings around you."},
+			{"name": "Sunder", "kind": "strike", "dmg": 36, "cost": 16, "cd": 6.0, "range": 2.6, "status": "break", "dur": 6.0, "tip": "Breaks armour: the foe takes 30% more."},
+			{"name": "Bulwark", "kind": "shield", "amount": 70, "cost": 22, "cd": 12.0, "taunt": 7.0, "tip": "Shield up and taunt nearby foes."},
+		]},
+	"windhook": {"name": "Pip", "title": "Windhook", "role": "Control", "hp": 125, "resource": "Gust", "element": "ice", "robe": Color("26789c"),
+		"blurb": "Yanks foes together and leaps into the middle.",
+		"abilities": [
+			{"name": "Hook Lash", "kind": "strike", "dmg": 17, "cost": 4, "cd": 0.7, "range": 3.6, "tip": "A long swipe of the hook."},
+			{"name": "Gale Yank", "kind": "pull", "dmg": 20, "cost": 18, "cd": 7.0, "radius": 6.5, "status": "slow", "dur": 3.0, "tip": "Drags small foes to your feet."},
+			{"name": "Skyfall", "kind": "leap", "dmg": 36, "distance": 5.0, "cost": 22, "cd": 8.0, "radius": 2.8, "status": "stun", "dur": 1.2, "tip": "Launch forward and crash down."},
+			{"name": "Updraft", "kind": "shield", "amount": 45, "cost": 18, "cd": 10.0, "tip": "Wind turns blows aside."},
+		]},
+}
+
+## Foragers swarm, Wardens guard, Drummers harry, Flyers dart.
+## Discords are creatures the broken song has twisted; each follows its own unstable rule.
+## Health and damage multipliers by level. Past 10 they bend upward so fights do not get easier.
+static func foe_hp_mult(level: int, guardian := false) -> float:
+	return (1.0 + 0.32 * (level - 1)) * (1.0 + (0.01 if guardian else 0.04) * maxi(0, level - 10))
+
+static func foe_dmg_mult(level: int) -> float:
+	return (1.0 + 0.14 * (level - 1)) * (1.0 + 0.03 * maxi(0, level - 10))
+
+const ENEMIES := {
+	"imp": {"name": "Pith Forager", "element": "fire", "weak": "ice", "hp": 70, "dmg": 8, "speed": 2.6, "xp": 30, "size": 1.0, "fly": 0.0},
+	"golem": {"name": "Root Warden", "element": "earth", "weak": "lightning", "hp": 150, "dmg": 13, "speed": 1.6, "xp": 50, "size": 1.35, "fly": 0.0},
+	"beetle": {"name": "Storm Drummer", "element": "lightning", "weak": "steel", "hp": 90, "dmg": 9, "speed": 2.8, "xp": 40, "size": 1.0, "fly": 0.0},
+	"bat": {"name": "Gale Flutterer", "element": "none", "weak": "wind", "hp": 50, "dmg": 7, "speed": 3.6, "xp": 28, "size": 0.85, "fly": 0.6},
+	"wisp": {"name": "Mist Echo", "element": "ice", "weak": "holy", "hp": 70, "dmg": 9, "speed": 2.2, "xp": 36, "size": 0.95, "fly": 0.35},
+	"snarl": {"name": "Snarl", "discord": true, "element": "earth", "weak": "steel", "hp": 130, "dmg": 11, "speed": 2.4, "xp": 60, "size": 1.15, "fly": 0.0, "rule": "Burrows and bursts up beside you."},
+	"shrill": {"name": "Shrill", "discord": true, "element": "none", "weak": "wind", "hp": 100, "dmg": 9, "speed": 2.9, "xp": 62, "size": 1.05, "fly": 0.55, "rule": "Its screech slows every frog nearby."},
+	"knell": {"name": "Knell", "discord": true, "element": "none", "weak": "holy", "hp": 190, "dmg": 12, "speed": 1.5, "xp": 75, "size": 1.4, "fly": 0.0, "rule": "Its toll wears down anyone who stands close."},
+	"boss": {"name": "The Parched Warden", "guardian": true, "element": "earth", "weak": "ice", "hp": 1200, "dmg": 18, "speed": 1.7, "xp": 400, "size": 2.4, "fly": 0.0},
+	"fogwarden": {"name": "The Veiled Chime", "guardian": true, "element": "none", "weak": "holy", "hp": 1100, "dmg": 18, "speed": 1.9, "xp": 600, "size": 2.3, "fly": 0.0},
+	"rimewarden": {"name": "The Frozen Peal", "guardian": true, "element": "ice", "weak": "steel", "hp": 1200, "dmg": 19, "speed": 1.5, "xp": 650, "size": 2.4, "fly": 0.0},
+	"stormwarden": {"name": "The Thunder Toll", "guardian": true, "element": "lightning", "weak": "wind", "hp": 1400, "dmg": 20, "speed": 2.0, "xp": 800, "size": 2.5, "fly": 0.0},
+}
+
+## Where each regional bell hangs, and how hard its guardian is.
+const GUARDIANS := {
+	"fogwarden": {"at": Vector3(65, 0, -43), "level": 6, "bell": "Fog Bell"},
+	"rimewarden": {"at": Vector3(-2, 0, -46), "level": 7, "bell": "Rime Bell"},
+	"stormwarden": {"at": Vector3(101, 0, 33), "level": 9, "bell": "Storm Bell"},
+}
+
+## Every Chorling is won with a Dewberry; you walk with one at a time (Q).
+const CHORLINGS := {
+	"drizzlet": {"name": "Drizzlet", "spot": Vector3(20, 0, 32), "color": Color("9ad8ff"), "tip": "Soaks foes, finds hidden water"},
+	"puffernote": {"name": "Puffernote", "spot": Vector3(30, 0, -13), "color": Color("b8f0d0"), "tip": "You move 20% faster"},
+	"mossbell": {"name": "Mossbell", "spot": Vector3(-9, 0, 38), "color": Color("c8e07a"), "tip": "Mends the most wounded frog"},
+	"hushcap": {"name": "Hushcap", "spot": Vector3(38, 0, -28), "color": Color("c8b0ff"), "tip": "Creatures notice you later"},
+	"cindersong": {"name": "Cindersong", "spot": Vector3(-12, 0, -29), "color": Color("ffb066"), "tip": "Pecks foes with quick sparks of fire"},
+	"knockroot": {"name": "Knockroot", "spot": Vector3(52, 0, 27), "color": Color("e0b888"), "tip": "Knocks foes silly and cracks their armour"},
+	"thundersnoot": {"name": "Thundersnoot", "spot": Vector3(92, 0, -20), "color": Color("ffe86a"), "tip": "Slow, mighty thunder sneezes"},
+	"glimmermoth": {"name": "Glimmermoth", "spot": Vector3(14, 0, -16), "color": Color("e0c8ff"), "tip": "Lights up foes so they take more damage"},
+}
+
+## Murmurs: shy fragments of the broken weather-song, tucked away across the map.
+const MURMURS := [
+	Vector3(-20, 0, 10), Vector3(-17, 0, -15), Vector3(1, 0, 19), Vector3(-9, 0, 21),
+	Vector3(17, 0, 12), Vector3(38, 0, -8), Vector3(12, 0, -12), Vector3(31, 0, 18),
+	Vector3(-18, 0, 44), Vector3(4, 0, 40), Vector3(38, 0, 47), Vector3(70, 0, 44),
+	Vector3(15, 0, -47), Vector3(41, 0, -23), Vector3(68, 0, -47),
+	Vector3(-21, 0, -28), Vector3(-10, 0, -48), Vector3(4, 0, -47),
+	Vector3(107, 0, -46), Vector3(85, 0, -3), Vector3(108, 0, 8), Vector3(86, 0, 46),
+	Vector3(64, 0, -14), Vector3(46, 0, 14),
+]
+## Count needed -> reward text and effect.
+const MURMUR_REWARDS := {
+	6: {"text": "The song steadies you: +20% health", "hp": 0.2},
+	12: {"text": "The song quickens you: abilities cost 20% less", "cost": 0.2},
+	18: {"text": "The song sharpens you: +15% damage", "power": 0.15},
+	24: {"text": "Every Murmur sings with you: skills recharge 15% faster", "haste": 0.15},
+}
+
+const MATERIALS := {"wood": "Resonant Wood", "silver": "Cloudsilver", "dew": "Dewberry"}
+const RAIN_BELL := {"wood": 3, "silver": 2}

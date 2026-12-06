@@ -1,0 +1,406 @@
+## Items, recipes, shops, townsfolk, quests and the inventory rules. Everything lives in game.flags.
+
+const Skills := preload("res://scripts/skills.gd")
+
+const STORY_ITEMS := ["wood", "silver", "dew"]       # kept as their own flags for the story
+const SLOTS := {"weapon": "Weapon", "armour": "Armour", "head": "Head", "gloves": "Gloves", "boots": "Boots",
+	"cloak": "Cloak", "amulet": "Amulet", "ring": "Ring", "charm": "Charm", "bell": "Bell"}
+const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59aff"), Color("ffa850"), Color("ff6a6a")]
+
+## kind: material, use or gear. "value" is the shop price; selling pays 40%.
+const ITEMS := {
+	"wood": {"name": "Resonant Wood", "kind": "story", "icon": "wood", "rarity": 1, "value": 0, "desc": "Hums when tapped. Needed for the Rain Bell."},
+	"silver": {"name": "Cloudsilver", "kind": "story", "icon": "silver", "rarity": 2, "value": 0, "desc": "Cold as high air. Needed for the Rain Bell."},
+	"dew": {"name": "Dewberry", "kind": "story", "icon": "dew", "rarity": 1, "value": 0, "desc": "A Chorling cannot resist one."},
+	"pith": {"name": "Ember Pith", "kind": "material", "icon": "pith", "rarity": 0, "value": 12, "desc": "Warm core of a Pith Forager."},
+	"bark": {"name": "Rootbark", "kind": "material", "icon": "bark", "rarity": 0, "value": 14, "desc": "Tough plating from a Root Warden."},
+	"spark": {"name": "Drumspark", "kind": "material", "icon": "spark", "rarity": 0, "value": 16, "desc": "A crackle caught from a Storm Drummer."},
+	"feather": {"name": "Gale Feather", "kind": "material", "icon": "feather", "rarity": 0, "value": 10, "desc": "Never quite settles."},
+	"mist": {"name": "Mist Drop", "kind": "material", "icon": "mist", "rarity": 0, "value": 15, "desc": "What an Echo leaves behind."},
+	"shard": {"name": "Discord Shard", "kind": "material", "icon": "shard", "rarity": 2, "value": 40, "desc": "A splinter of the broken song."},
+	"potion_red": {"name": "Berry Tonic", "kind": "use", "icon": "potion_red", "rarity": 0, "value": 25, "heal": 0.45, "desc": "Restores 45% health."},
+	"potion_blue": {"name": "Breath Draught", "kind": "use", "icon": "potion_blue", "rarity": 0, "value": 25, "mana": 0.6, "desc": "Restores 60% of your resource."},
+	"stew": {"name": "Hearth Stew", "kind": "use", "icon": "stew", "rarity": 1, "value": 55, "heal": 1.0, "mana": 1.0, "desc": "Restores everything."},
+	"tonic": {"name": "Thunder Cordial", "kind": "use", "icon": "tonic", "rarity": 1, "value": 60, "buff": 60.0, "desc": "+20% damage for a minute."},
+	"bell_0": {"name": "Copper Bell", "kind": "gear", "slot": "bell", "icon": "bell_0", "rarity": 1, "value": 150, "stats": {"power": 0.08}},
+	"bell_1": {"name": "Silverpeal Bell", "kind": "gear", "slot": "bell", "icon": "bell_1", "rarity": 2, "value": 480, "stats": {"power": 0.12}},
+	"bell_2": {"name": "Chorus Bell", "kind": "gear", "slot": "bell", "icon": "bell_2", "rarity": 3, "value": 1200, "stats": {"power": 0.18}},
+	"cloak_0": {"name": "Reedweave Cloak", "kind": "gear", "slot": "cloak", "icon": "cloak_0", "rarity": 1, "value": 120, "stats": {"hp": 0.1}},
+	"cloak_1": {"name": "Mistwarden Cloak", "kind": "gear", "slot": "cloak", "icon": "cloak_1", "rarity": 2, "value": 380, "stats": {"hp": 0.14, "ward": 0.04}},
+	"cloak_2": {"name": "Rootsong Mantle", "kind": "gear", "slot": "cloak", "icon": "cloak_2", "rarity": 3, "value": 1000, "stats": {"hp": 0.2, "ward": 0.08}},
+	"charm_0": {"name": "Leaf Charm", "kind": "gear", "slot": "charm", "icon": "charm_0", "rarity": 1, "value": 140, "stats": {"haste": 0.08}},
+	"charm_1": {"name": "Tide Charm", "kind": "gear", "slot": "charm", "icon": "charm_1", "rarity": 2, "value": 420, "stats": {"cost": 0.18}},
+	"charm_2": {"name": "Discord Heart", "kind": "gear", "slot": "charm", "icon": "charm_2", "rarity": 3, "value": 900, "stats": {"power": 0.08, "speed": 0.12, "haste": 0.08}},
+	"w_staff0": {"name": "Bell Staff", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 0, "art": "staff0", "icon": "staff0", "rarity": 0, "value": 90, "stats": {}},
+	"w_staff1": {"name": "Silverpeal Staff", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 1, "art": "staff1", "icon": "staff1", "rarity": 2, "value": 420, "stats": {"power": 0.1}},
+	"w_staff2": {"name": "Chorus Staff", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 2, "art": "staff2", "icon": "staff2", "rarity": 3, "value": 1300, "stats": {"power": 0.2}},
+	"w_sword0": {"name": "Chime Blade", "kind": "gear", "slot": "weapon", "type": "sword", "tier": 0, "art": "sword0", "icon": "sword0", "rarity": 0, "value": 90, "stats": {}},
+	"w_sword1": {"name": "Silverpeal Blade", "kind": "gear", "slot": "weapon", "type": "sword", "tier": 1, "art": "sword1", "icon": "sword1", "rarity": 2, "value": 420, "stats": {"power": 0.1}},
+	"w_sword2": {"name": "Chorus Blade", "kind": "gear", "slot": "weapon", "type": "sword", "tier": 2, "art": "sword2", "icon": "sword2", "rarity": 3, "value": 1300, "stats": {"power": 0.2}},
+	"w_bow0": {"name": "Resonance Bow", "kind": "gear", "slot": "weapon", "type": "bow", "tier": 0, "art": "bow0", "icon": "bow0", "rarity": 0, "value": 90, "stats": {}},
+	"w_bow1": {"name": "Silverpeal Bow", "kind": "gear", "slot": "weapon", "type": "bow", "tier": 1, "art": "bow1", "icon": "bow1", "rarity": 2, "value": 420, "stats": {"power": 0.1}},
+	"w_bow2": {"name": "Chorus Bow", "kind": "gear", "slot": "weapon", "type": "bow", "tier": 2, "art": "bow2", "icon": "bow2", "rarity": 3, "value": 1300, "stats": {"power": 0.2}},
+	"w_hammer0": {"name": "Chime Hammer", "kind": "gear", "slot": "weapon", "type": "hammer", "tier": 0, "art": "hammer0", "icon": "hammer0", "rarity": 0, "value": 90, "stats": {}},
+	"w_hammer1": {"name": "Silverpeal Hammer", "kind": "gear", "slot": "weapon", "type": "hammer", "tier": 1, "art": "hammer1", "icon": "hammer1", "rarity": 2, "value": 420, "stats": {"power": 0.1}},
+	"w_hammer2": {"name": "Chorus Hammer", "kind": "gear", "slot": "weapon", "type": "hammer", "tier": 2, "art": "hammer2", "icon": "hammer2", "rarity": 3, "value": 1300, "stats": {"power": 0.2}},
+	"w_hook0": {"name": "Windhook", "kind": "gear", "slot": "weapon", "type": "hook", "tier": 0, "art": "hook0", "icon": "hook0", "rarity": 0, "value": 90, "stats": {}},
+	"w_hook1": {"name": "Silverpeal Hook", "kind": "gear", "slot": "weapon", "type": "hook", "tier": 1, "art": "hook1", "icon": "hook1", "rarity": 2, "value": 420, "stats": {"power": 0.1}},
+	"w_hook2": {"name": "Chorus Hook", "kind": "gear", "slot": "weapon", "type": "hook", "tier": 2, "art": "hook2", "icon": "hook2", "rarity": 3, "value": 1300, "stats": {"power": 0.2}},
+	"a_light0": {"name": "Cloth Robe", "kind": "gear", "slot": "armour", "type": "light", "tier": 0, "art": "robe0", "icon": "robe0", "rarity": 0, "value": 90, "stats": {}},
+	"a_light1": {"name": "Mistweave Robe", "kind": "gear", "slot": "armour", "type": "light", "tier": 1, "art": "robe1", "icon": "robe1", "rarity": 2, "value": 420, "stats": {"hp": 0.08}},
+	"a_light2": {"name": "Chorus Vestment", "kind": "gear", "slot": "armour", "type": "light", "tier": 2, "art": "robe2", "icon": "robe2", "rarity": 3, "value": 1300, "stats": {"hp": 0.16, "ward": 0.04}},
+	"a_medium0": {"name": "Leather Jerkin", "kind": "gear", "slot": "armour", "type": "medium", "tier": 0, "art": "leather0", "icon": "leather0", "rarity": 0, "value": 90, "stats": {}},
+	"a_medium1": {"name": "Rootbark Jerkin", "kind": "gear", "slot": "armour", "type": "medium", "tier": 1, "art": "leather1", "icon": "leather1", "rarity": 2, "value": 420, "stats": {"hp": 0.08}},
+	"a_medium2": {"name": "Chorus Leathers", "kind": "gear", "slot": "armour", "type": "medium", "tier": 2, "art": "leather2", "icon": "leather2", "rarity": 3, "value": 1300, "stats": {"hp": 0.16, "ward": 0.04}},
+	"a_heavy0": {"name": "Plate Armour", "kind": "gear", "slot": "armour", "type": "heavy", "tier": 0, "art": "plate0", "icon": "plate0", "rarity": 0, "value": 90, "stats": {}},
+	"a_heavy1": {"name": "Silverpeal Plate", "kind": "gear", "slot": "armour", "type": "heavy", "tier": 1, "art": "plate1", "icon": "plate1", "rarity": 2, "value": 420, "stats": {"hp": 0.08}},
+	"a_heavy2": {"name": "Chorus Plate", "kind": "gear", "slot": "armour", "type": "heavy", "tier": 2, "art": "plate2", "icon": "plate2", "rarity": 3, "value": 1300, "stats": {"hp": 0.16, "ward": 0.04}},
+	"head_0": {"name": "Reed Circlet", "kind": "gear", "slot": "head", "tier": 0, "icon": "head_0", "rarity": 1, "value": 110, "stats": {"crit": 0.03}},
+	"head_1": {"name": "Silverpeal Circlet", "kind": "gear", "slot": "head", "tier": 1, "icon": "head_1", "rarity": 2, "value": 400, "stats": {"crit": 0.05, "hp": 0.04}},
+	"head_2": {"name": "Chorus Crown", "kind": "gear", "slot": "head", "tier": 2, "icon": "head_2", "rarity": 3, "value": 1100, "stats": {"crit": 0.08, "hp": 0.04}},
+	"gloves_0": {"name": "Reedwrap Gloves", "kind": "gear", "slot": "gloves", "tier": 0, "icon": "gloves_0", "rarity": 1, "value": 110, "stats": {"haste": 0.03}},
+	"gloves_1": {"name": "Silverpeal Grips", "kind": "gear", "slot": "gloves", "tier": 1, "icon": "gloves_1", "rarity": 2, "value": 400, "stats": {"haste": 0.05, "power": 0.03}},
+	"gloves_2": {"name": "Chorus Gauntlets", "kind": "gear", "slot": "gloves", "tier": 2, "icon": "gloves_2", "rarity": 3, "value": 1100, "stats": {"haste": 0.08, "power": 0.06}},
+	"boots_0": {"name": "Marsh Boots", "kind": "gear", "slot": "boots", "tier": 0, "icon": "boots_0", "rarity": 1, "value": 110, "stats": {"speed": 0.04}},
+	"boots_1": {"name": "Silverpeal Striders", "kind": "gear", "slot": "boots", "tier": 1, "icon": "boots_1", "rarity": 2, "value": 400, "stats": {"speed": 0.07, "hp": 0.03}},
+	"boots_2": {"name": "Chorus Treads", "kind": "gear", "slot": "boots", "tier": 2, "icon": "boots_2", "rarity": 3, "value": 1100, "stats": {"speed": 0.1, "hp": 0.04}},
+	"ring_0": {"name": "Copper Band", "kind": "gear", "slot": "ring", "tier": 0, "icon": "ring_0", "rarity": 1, "value": 110, "stats": {"power": 0.03}},
+	"ring_1": {"name": "Silverpeal Ring", "kind": "gear", "slot": "ring", "tier": 1, "icon": "ring_1", "rarity": 2, "value": 400, "stats": {"power": 0.05, "crit": 0.03}},
+	"ring_2": {"name": "Chorus Signet", "kind": "gear", "slot": "ring", "tier": 2, "icon": "ring_2", "rarity": 3, "value": 1100, "stats": {"power": 0.08, "crit": 0.05}},
+	"amulet_0": {"name": "Pebble Pendant", "kind": "gear", "slot": "amulet", "tier": 0, "icon": "amulet_0", "rarity": 1, "value": 110, "stats": {"cost": 0.05}},
+	"amulet_1": {"name": "Silverpeal Pendant", "kind": "gear", "slot": "amulet", "tier": 1, "icon": "amulet_1", "rarity": 2, "value": 400, "stats": {"cost": 0.09, "ward": 0.03}},
+	"amulet_2": {"name": "Chorus Locket", "kind": "gear", "slot": "amulet", "tier": 2, "icon": "amulet_2", "rarity": 3, "value": 1100, "stats": {"cost": 0.14, "ward": 0.03}},
+	"home_chime": {"name": "Homeward Chime", "kind": "use", "icon": "bell_0", "rarity": 2, "value": 40, "home": true, "desc": "Ring it out of combat to return to Chimecross. Used up."},
+	"bell_3": {"name": "Starforged Bell", "kind": "gear", "tier": 3, "slot": "bell", "icon": "bell_2", "rarity": 4, "value": 2600, "stats": {"power": 0.234}},
+	"cloak_3": {"name": "Starforged Mantle", "kind": "gear", "tier": 3, "slot": "cloak", "icon": "cloak_2", "rarity": 4, "value": 2600, "stats": {"hp": 0.26, "ward": 0.104}},
+	"charm_3": {"name": "Starforged Heart", "kind": "gear", "tier": 3, "slot": "charm", "icon": "charm_2", "rarity": 4, "value": 2600, "stats": {"power": 0.104, "speed": 0.156, "haste": 0.104}},
+	"w_staff3": {"name": "Starforged Staff", "kind": "gear", "tier": 3, "slot": "weapon", "type": "staff", "art": "staff2", "icon": "staff2", "rarity": 4, "value": 2600, "stats": {"power": 0.26}},
+	"w_sword3": {"name": "Starforged Blade", "kind": "gear", "tier": 3, "slot": "weapon", "type": "sword", "art": "sword2", "icon": "sword2", "rarity": 4, "value": 2600, "stats": {"power": 0.26}},
+	"w_bow3": {"name": "Starforged Bow", "kind": "gear", "tier": 3, "slot": "weapon", "type": "bow", "art": "bow2", "icon": "bow2", "rarity": 4, "value": 2600, "stats": {"power": 0.26}},
+	"w_hammer3": {"name": "Starforged Hammer", "kind": "gear", "tier": 3, "slot": "weapon", "type": "hammer", "art": "hammer2", "icon": "hammer2", "rarity": 4, "value": 2600, "stats": {"power": 0.26}},
+	"w_hook3": {"name": "Starforged Hook", "kind": "gear", "tier": 3, "slot": "weapon", "type": "hook", "art": "hook2", "icon": "hook2", "rarity": 4, "value": 2600, "stats": {"power": 0.26}},
+	"a_light3": {"name": "Starforged Vestment", "kind": "gear", "tier": 3, "slot": "armour", "type": "light", "art": "robe2", "icon": "robe2", "rarity": 4, "value": 2600, "stats": {"hp": 0.208, "ward": 0.052}},
+	"a_medium3": {"name": "Starforged Leathers", "kind": "gear", "tier": 3, "slot": "armour", "type": "medium", "art": "leather2", "icon": "leather2", "rarity": 4, "value": 2600, "stats": {"hp": 0.208, "ward": 0.052}},
+	"a_heavy3": {"name": "Starforged Plate", "kind": "gear", "tier": 3, "slot": "armour", "type": "heavy", "art": "plate2", "icon": "plate2", "rarity": 4, "value": 2600, "stats": {"hp": 0.208, "ward": 0.052}},
+	"head_3": {"name": "Starforged Crown", "kind": "gear", "tier": 3, "slot": "head", "icon": "head_2", "rarity": 4, "value": 2600, "stats": {"crit": 0.104, "hp": 0.052}},
+	"gloves_3": {"name": "Starforged Gauntlets", "kind": "gear", "tier": 3, "slot": "gloves", "icon": "gloves_2", "rarity": 4, "value": 2600, "stats": {"haste": 0.104, "power": 0.078}},
+	"boots_3": {"name": "Starforged Treads", "kind": "gear", "tier": 3, "slot": "boots", "icon": "boots_2", "rarity": 4, "value": 2600, "stats": {"speed": 0.13, "hp": 0.052}},
+	"ring_3": {"name": "Starforged Signet", "kind": "gear", "tier": 3, "slot": "ring", "icon": "ring_2", "rarity": 4, "value": 2600, "stats": {"power": 0.104, "crit": 0.065}},
+	"amulet_3": {"name": "Starforged Locket", "kind": "gear", "tier": 3, "slot": "amulet", "icon": "amulet_2", "rarity": 4, "value": 2600, "stats": {"cost": 0.182, "ward": 0.039}},
+	"bell_4": {"name": "Rootborn Bell", "kind": "gear", "tier": 4, "slot": "bell", "icon": "bell_2", "rarity": 5, "value": 5000, "stats": {"power": 0.288}},
+	"cloak_4": {"name": "Rootborn Mantle", "kind": "gear", "tier": 4, "slot": "cloak", "icon": "cloak_2", "rarity": 5, "value": 5000, "stats": {"hp": 0.32, "ward": 0.128}},
+	"charm_4": {"name": "Rootborn Heart", "kind": "gear", "tier": 4, "slot": "charm", "icon": "charm_2", "rarity": 5, "value": 5000, "stats": {"power": 0.128, "speed": 0.192, "haste": 0.128}},
+	"w_staff4": {"name": "Rootborn Staff", "kind": "gear", "tier": 4, "slot": "weapon", "type": "staff", "art": "staff2", "icon": "staff2", "rarity": 5, "value": 5000, "stats": {"power": 0.32}},
+	"w_sword4": {"name": "Rootborn Blade", "kind": "gear", "tier": 4, "slot": "weapon", "type": "sword", "art": "sword2", "icon": "sword2", "rarity": 5, "value": 5000, "stats": {"power": 0.32}},
+	"w_bow4": {"name": "Rootborn Bow", "kind": "gear", "tier": 4, "slot": "weapon", "type": "bow", "art": "bow2", "icon": "bow2", "rarity": 5, "value": 5000, "stats": {"power": 0.32}},
+	"w_hammer4": {"name": "Rootborn Hammer", "kind": "gear", "tier": 4, "slot": "weapon", "type": "hammer", "art": "hammer2", "icon": "hammer2", "rarity": 5, "value": 5000, "stats": {"power": 0.32}},
+	"w_hook4": {"name": "Rootborn Hook", "kind": "gear", "tier": 4, "slot": "weapon", "type": "hook", "art": "hook2", "icon": "hook2", "rarity": 5, "value": 5000, "stats": {"power": 0.32}},
+	"a_light4": {"name": "Rootborn Vestment", "kind": "gear", "tier": 4, "slot": "armour", "type": "light", "art": "robe2", "icon": "robe2", "rarity": 5, "value": 5000, "stats": {"hp": 0.256, "ward": 0.064}},
+	"a_medium4": {"name": "Rootborn Leathers", "kind": "gear", "tier": 4, "slot": "armour", "type": "medium", "art": "leather2", "icon": "leather2", "rarity": 5, "value": 5000, "stats": {"hp": 0.256, "ward": 0.064}},
+	"a_heavy4": {"name": "Rootborn Plate", "kind": "gear", "tier": 4, "slot": "armour", "type": "heavy", "art": "plate2", "icon": "plate2", "rarity": 5, "value": 5000, "stats": {"hp": 0.256, "ward": 0.064}},
+	"head_4": {"name": "Rootborn Crown", "kind": "gear", "tier": 4, "slot": "head", "icon": "head_2", "rarity": 5, "value": 5000, "stats": {"crit": 0.128, "hp": 0.064}},
+	"gloves_4": {"name": "Rootborn Gauntlets", "kind": "gear", "tier": 4, "slot": "gloves", "icon": "gloves_2", "rarity": 5, "value": 5000, "stats": {"haste": 0.128, "power": 0.096}},
+	"boots_4": {"name": "Rootborn Treads", "kind": "gear", "tier": 4, "slot": "boots", "icon": "boots_2", "rarity": 5, "value": 5000, "stats": {"speed": 0.16, "hp": 0.064}},
+	"ring_4": {"name": "Rootborn Signet", "kind": "gear", "tier": 4, "slot": "ring", "icon": "ring_2", "rarity": 5, "value": 5000, "stats": {"power": 0.128, "crit": 0.08}},
+	"amulet_4": {"name": "Rootborn Locket", "kind": "gear", "tier": 4, "slot": "amulet", "icon": "amulet_2", "rarity": 5, "value": 5000, "stats": {"cost": 0.224, "ward": 0.048}},
+	# Skywrought: level 8 gear sold by Zephyra in Cloudgrove
+	"w_sky_staff": {"name": "Nimbus Staff", "kind": "gear", "slot": "weapon", "type": "staff", "art": "staff3", "icon": "staff3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "haste": 0.05}},
+	"w_sky_sword": {"name": "Zephyr Edge", "kind": "gear", "slot": "weapon", "type": "sword", "art": "sword3", "icon": "sword3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "crit": 0.05}},
+	"w_sky_bow": {"name": "Galewing Bow", "kind": "gear", "slot": "weapon", "type": "bow", "art": "bow3", "icon": "bow3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "speed": 0.05}},
+	"w_sky_hammer": {"name": "Thunderhead Maul", "kind": "gear", "slot": "weapon", "type": "hammer", "art": "hammer3", "icon": "hammer3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "hp": 0.05}},
+	"w_sky_hook": {"name": "Skyreel Hook", "kind": "gear", "slot": "weapon", "type": "hook", "art": "hook3", "icon": "hook3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "cost": 0.08}},
+	"a_sky_robe": {"name": "Skyweaver Robe", "kind": "gear", "slot": "armour", "type": "light", "art": "sky_robe", "icon": "sky_robe", "rarity": 2, "value": 800, "req": 8, "hat": "skyhalo", "stats": {"hp": 0.12, "ward": 0.02, "cost": 0.08}},
+	"a_sky_ranger": {"name": "Galefeather Mantle", "kind": "gear", "slot": "armour", "type": "medium", "art": "sky_ranger", "icon": "sky_ranger", "rarity": 2, "value": 800, "req": 8, "hat": "skyfeather", "stats": {"hp": 0.12, "ward": 0.02, "speed": 0.06}},
+	"a_sky_dancer": {"name": "Stormdancer Garb", "kind": "gear", "slot": "armour", "type": "medium", "art": "sky_dancer", "icon": "sky_dancer", "rarity": 2, "value": 800, "req": 8, "hat": "skymask", "stats": {"hp": 0.12, "ward": 0.02, "crit": 0.05}},
+	"a_sky_rider": {"name": "Windrider Harness", "kind": "gear", "slot": "armour", "type": "medium", "art": "sky_rider", "icon": "sky_rider", "rarity": 2, "value": 800, "req": 8, "hat": "skygoggles", "stats": {"hp": 0.12, "ward": 0.02, "haste": 0.05}},
+	"a_sky_plate": {"name": "Bastion Cloudplate", "kind": "gear", "slot": "armour", "type": "heavy", "art": "sky_plate", "icon": "sky_plate", "rarity": 2, "value": 800, "req": 8, "hat": "skybastion", "stats": {"hp": 0.14, "ward": 0.06}},
+}
+
+const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted", "haste": "faster recharge", "cost": "cheaper skills", "speed": "move speed", "crit": "critical chance"}
+
+## [station, result, count, {ingredients}, coin fee]
+const RECIPES := [
+	["cauldron", "potion_red", 2, {"pith": 2}, 0],
+	["cauldron", "potion_blue", 2, {"mist": 2}, 0],
+	["cauldron", "tonic", 1, {"spark": 2, "feather": 1}, 10],
+	["cauldron", "stew", 1, {"pith": 1, "bark": 1, "feather": 1}, 5],
+	["forge", "bell_0", 1, {"bark": 4}, 40],
+	["forge", "cloak_0", 1, {"feather": 4}, 30],
+	["forge", "charm_0", 1, {"feather": 3, "bark": 3}, 40],
+	["forge", "bell_1", 1, {"bell_0": 1, "spark": 5}, 120],
+	["forge", "cloak_1", 1, {"cloak_0": 1, "mist": 5}, 100],
+	["forge", "charm_1", 1, {"mist": 4, "spark": 4}, 120],
+	["forge", "bell_2", 1, {"bell_1": 1, "shard": 6}, 400],
+	["forge", "cloak_2", 1, {"cloak_1": 1, "shard": 5, "bark": 4}, 350],
+	["forge", "charm_2", 1, {"shard": 8}, 300],
+	["forge", "head_0", 1, {"feather": 3}, 30],
+	["forge", "head_1", 1, {"head_0": 1, "feather": 5}, 100],
+	["forge", "head_2", 1, {"head_1": 1, "shard": 5, "feather": 4}, 350],
+	["forge", "gloves_0", 1, {"spark": 3}, 30],
+	["forge", "gloves_1", 1, {"gloves_0": 1, "spark": 5}, 100],
+	["forge", "gloves_2", 1, {"gloves_1": 1, "shard": 5, "spark": 4}, 350],
+	["forge", "boots_0", 1, {"bark": 3}, 30],
+	["forge", "boots_1", 1, {"boots_0": 1, "bark": 5}, 100],
+	["forge", "boots_2", 1, {"boots_1": 1, "shard": 5, "bark": 4}, 350],
+	["forge", "ring_0", 1, {"mist": 3}, 30],
+	["forge", "ring_1", 1, {"ring_0": 1, "mist": 5}, 100],
+	["forge", "ring_2", 1, {"ring_1": 1, "shard": 5, "mist": 4}, 350],
+	["forge", "amulet_0", 1, {"mist": 3}, 30],
+	["forge", "amulet_1", 1, {"amulet_0": 1, "mist": 5}, 100],
+	["forge", "amulet_2", 1, {"amulet_1": 1, "shard": 5, "mist": 4}, 350],
+	["forge", "w_staff1", 1, {"w_staff0": 1, "mist": 5}, 100],
+	["forge", "w_staff2", 1, {"w_staff1": 1, "shard": 5, "mist": 5}, 350],
+	["forge", "w_sword1", 1, {"w_sword0": 1, "spark": 5}, 100],
+	["forge", "w_sword2", 1, {"w_sword1": 1, "shard": 5, "spark": 5}, 350],
+	["forge", "w_bow1", 1, {"w_bow0": 1, "feather": 5}, 100],
+	["forge", "w_bow2", 1, {"w_bow1": 1, "shard": 5, "feather": 5}, 350],
+	["forge", "w_hammer1", 1, {"w_hammer0": 1, "bark": 5}, 100],
+	["forge", "w_hammer2", 1, {"w_hammer1": 1, "shard": 5, "bark": 5}, 350],
+	["forge", "w_hook1", 1, {"w_hook0": 1, "mist": 5}, 100],
+	["forge", "w_hook2", 1, {"w_hook1": 1, "shard": 5, "mist": 5}, 350],
+	["forge", "a_light1", 1, {"a_light0": 1, "mist": 5}, 100],
+	["forge", "a_light2", 1, {"a_light1": 1, "shard": 5, "mist": 5}, 350],
+	["forge", "a_medium1", 1, {"a_medium0": 1, "feather": 5}, 100],
+	["forge", "a_medium2", 1, {"a_medium1": 1, "shard": 5, "feather": 5}, 350],
+	["forge", "a_heavy1", 1, {"a_heavy0": 1, "bark": 5}, 100],
+	["forge", "a_heavy2", 1, {"a_heavy1": 1, "shard": 5, "bark": 5}, 350],
+	["forge", "bell_3", 1, {"bell_2": 1, "shard": 8}, 900],
+	["forge", "cloak_3", 1, {"cloak_2": 1, "shard": 8}, 900],
+	["forge", "charm_3", 1, {"charm_2": 1, "shard": 8}, 900],
+	["forge", "w_staff3", 1, {"w_staff2": 1, "shard": 8}, 900],
+	["forge", "w_sword3", 1, {"w_sword2": 1, "shard": 8}, 900],
+	["forge", "w_bow3", 1, {"w_bow2": 1, "shard": 8}, 900],
+	["forge", "w_hammer3", 1, {"w_hammer2": 1, "shard": 8}, 900],
+	["forge", "w_hook3", 1, {"w_hook2": 1, "shard": 8}, 900],
+	["forge", "a_light3", 1, {"a_light2": 1, "shard": 8}, 900],
+	["forge", "a_medium3", 1, {"a_medium2": 1, "shard": 8}, 900],
+	["forge", "a_heavy3", 1, {"a_heavy2": 1, "shard": 8}, 900],
+	["forge", "head_3", 1, {"head_2": 1, "shard": 8}, 900],
+	["forge", "gloves_3", 1, {"gloves_2": 1, "shard": 8}, 900],
+	["forge", "boots_3", 1, {"boots_2": 1, "shard": 8}, 900],
+	["forge", "ring_3", 1, {"ring_2": 1, "shard": 8}, 900],
+	["forge", "amulet_3", 1, {"amulet_2": 1, "shard": 8}, 900],
+	["forge", "bell_4", 1, {"bell_3": 1, "shard": 12}, 2000],
+	["forge", "cloak_4", 1, {"cloak_3": 1, "shard": 12}, 2000],
+	["forge", "charm_4", 1, {"charm_3": 1, "shard": 12}, 2000],
+	["forge", "w_staff4", 1, {"w_staff3": 1, "shard": 12}, 2000],
+	["forge", "w_sword4", 1, {"w_sword3": 1, "shard": 12}, 2000],
+	["forge", "w_bow4", 1, {"w_bow3": 1, "shard": 12}, 2000],
+	["forge", "w_hammer4", 1, {"w_hammer3": 1, "shard": 12}, 2000],
+	["forge", "w_hook4", 1, {"w_hook3": 1, "shard": 12}, 2000],
+	["forge", "a_light4", 1, {"a_light3": 1, "shard": 12}, 2000],
+	["forge", "a_medium4", 1, {"a_medium3": 1, "shard": 12}, 2000],
+	["forge", "a_heavy4", 1, {"a_heavy3": 1, "shard": 12}, 2000],
+	["forge", "head_4", 1, {"head_3": 1, "shard": 12}, 2000],
+	["forge", "gloves_4", 1, {"gloves_3": 1, "shard": 12}, 2000],
+	["forge", "boots_4", 1, {"boots_3": 1, "shard": 12}, 2000],
+	["forge", "ring_4", 1, {"ring_3": 1, "shard": 12}, 2000],
+	["forge", "amulet_4", 1, {"amulet_3": 1, "shard": 12}, 2000],
+]
+
+const SHOPS := {
+	"sky": ["w_sky_staff", "w_sky_sword", "w_sky_bow", "w_sky_hammer", "w_sky_hook", "a_sky_robe", "a_sky_ranger", "a_sky_dancer", "a_sky_rider", "a_sky_plate"],
+	"general": ["potion_red", "potion_blue", "stew", "tonic", "home_chime"],
+	"smith": ["bell_0", "cloak_0", "charm_0", "head_0", "gloves_0", "boots_0", "ring_0", "amulet_0", "w_staff0", "w_sword0", "w_bow0", "w_hammer0", "w_hook0", "a_light0", "a_medium0", "a_heavy0"],
+	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
+}
+
+const DROPS := {"imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
+
+## prop: model beside them. station: crafting they offer. shop: stock list id.
+const NPCS := {
+	"bramble": {"name": "Bramble", "title": "Merchant", "sheet": "merchant", "at": Vector3(-8.0, 0, 6.8), "prop": "stall", "prop_at": Vector3(-9.8, 0, 6.2), "shop": "general",
+		"line": "Tonics, stews, a bit of luck in a bottle. Look before you buy!"},
+	"tansy": {"name": "Tansy", "title": "Bellsmith", "sheet": "smith", "at": Vector3(-4.2, 0, 8.4), "prop": "forge", "prop_at": Vector3(-5.9, 0, 8.0), "shop": "smith", "station": "forge",
+		"line": "Bring me bark and spark and I will give you something that rings true."},
+	"puddle": {"name": "Old Puddle", "title": "Brewer", "sheet": "brewer", "at": Vector3(-9.0, 0, 11.4), "prop": "cauldron", "prop_at": Vector3(-10.5, 0, 11.0), "station": "cauldron",
+		"line": "Mind the bubbles. Anything you gather, I can probably boil."},
+	"hopper": {"name": "Skipper Lotte", "title": "Wayfarer", "sheet": "lamplighter", "at": Vector3(-5.8, 0, 5.0), "travel": true,
+		"line": "Any waystone you have stood beside, I can hop you to. For a fee. Walking back is free."},
+	"marigold": {"name": "Marigold", "title": "Innkeeper", "sheet": "brewer", "at": Vector3(2.4, 0, 169.4),
+		"line": "Beds are free for Bellkeepers. Just do not drip on the quilts."},
+	"sorrel": {"name": "Sorrel", "title": "Clerk", "sheet": "merchant", "at": Vector3(31.6, 0, 167.4), "shop": "general",
+		"line": "Bramble takes the sunshine, I take the stockroom. Same prices."},
+	"flint": {"name": "Flint", "title": "Apprentice", "sheet": "smith", "at": Vector3(61.0, 0, 169.4), "shop": "smith", "station": "forge",
+		"line": "Tansy lets me use the big forge when the outside one is busy."},
+	"nettle": {"name": "Nettle", "title": "Brewhand", "sheet": "gatherer", "at": Vector3(90.8, 0, 169.4), "station": "cauldron",
+		"line": "Old Puddle says never taste the green one. I tasted the green one."},
+	"miller": {"name": "Miller Oat", "title": "Miller", "sheet": "farmer", "at": Vector3(121.0, 0, 170.4),
+		"line": "No wind, no water, no flour. Ring the sky awake and this stone turns again."},
+	# ---------- Cloudgrove ----------
+	"gale": {"name": "Pilot Gale", "title": "Seed-pod Pilot", "sheet": "lamplighter", "tint": Color(0.75, 0.9, 1.25), "at": Vector3(33.0, 0, -154.0), "travel": true,
+		"line": "Welcome to Cloudgrove. Mind the edges. When you want the ground again, I will take you."},
+	"brisa": {"name": "Brisa", "title": "Sky Trader", "sheet": "merchant", "tint": Color(0.85, 0.95, 1.3), "at": Vector3(23.5, 0, -170.5), "shop": "general",
+		"line": "Ground goods, sky prices. Kidding. Same prices. Mostly."},
+	"guard_n1": {"name": "Sir Wren Aloft", "title": "Skyguard", "sheet": "look:skyguard.skyhelm.lance0", "at": Vector3(27.4, 0, -197.2),
+		"line": "The Regent receives visitors. Wipe your feet; clouds get everywhere."},
+	"guard_n2": {"name": "Dame Corvel", "title": "Skyguard", "sheet": "look:skyguard.skyhelm.lance0", "at": Vector3(32.6, 0, -197.2),
+		"line": "I swore to guard the Skyhall. Which way it floats is above my rank."},
+	"guard_s1": {"name": "Sir Tumble", "title": "Skyguard", "sheet": "look:skyguard.skyhelm.lance0", "at": Vector3(26.5, 0, -158.5),
+		"line": "Landing watch. Nobody has fallen on my shift. Today."},
+	"guard_s2": {"name": "Dame Halloran", "title": "Skyguard", "sheet": "look:skyguard.skyhelm.lance0", "at": Vector3(33.0, 0, -158.5),
+		"line": "New face. Keep to the bridges and we will get along."},
+	"hale": {"name": "Captain Hale", "title": "Skyguard Captain", "after_line": {"tie": "Half the guard grumbles, but we sleep without watching the horizon.", "free": "New sails, new patrols. I have never been so busy or so pleased."}, "sheet": "look:skyguard.skycaptain.lance0", "at": Vector3(33.5, 0, -193.0),
+		"line": "The Regent is inside. Half my guard wants the tether tied again. The other half would cut the rope themselves."},
+	"pip": {"name": "Pip", "title": "Chime-watcher", "sheet": "gatherer", "tint": Color(1.2, 0.9, 1.15), "at": Vector3(55.0, 0, -171.0),
+		"line": "The wind chimes used to answer the bells below. Now they only talk to each other."},
+	"osier": {"name": "Osier", "title": "Elder", "sheet": "farmer", "tint": Color(0.9, 1.05, 1.15), "after_line": {"tie": "My grandchildren climbed down yesterday. They touched bark.", "free": "Perhaps home is the thing you keep choosing."}, "at": Vector3(2.0, 0, -170.0),
+		"line": "We drifted off when the song broke. My grandchildren have never touched bark."},
+	"aurel": {"name": "Regent Aurel", "title": "Regent of Cloudgrove", "sheet": "sage", "after_line": {"tie": "The tethers hold. For the first time in my life I can feel the tree under us.", "free": "We fly by our own song now. The tree will have to visit as a friend."}, "tint": Color(0.85, 0.9, 1.35), "at": Vector3(330.0, 0, 168.6),
+		"line": "Bellkeeper. The trunk calls us home, and many here do not wish to answer. I have not yet decided. Walk my city first."},
+	"zephyra": {"name": "Zephyra", "title": "Guildmaster", "sheet": "smith", "tint": Color(1.15, 0.95, 1.25), "at": Vector3(360.0, 0, 169.0), "shop": "sky", "station": "forge",
+		"line": "Skywrought arms and armour, for any keeper of level eight. If we ever re-tie the branch, it will be our rope."},
+	"cirro": {"name": "Cirro", "title": "Innkeeper", "sheet": "brewer", "tint": Color(0.85, 1.0, 1.3), "at": Vector3(392.4, 0, 169.4), "station": "cauldron",
+		"line": "Beds by the window sway a little. Guests either love it or sleep on the floor."},
+	"tamsin": {"name": "Reeve Tamsin", "title": "Village Reeve", "after_line": {"tie": "Bark under the rope, soil in the carts. The village eats well.", "free": "We chose to float. The Regent owes us better nets, and knows it."}, "sheet": "farmer", "tint": Color(1.1, 1.1, 0.85), "at": Vector3(421.0, 0, 169.4),
+		"line": "Netters' Rest feeds the capital. Nobody up there asks us whether we want to be tied down again."},
+	"sedge": {"name": "Sedge", "title": "Netmender", "sheet": "gatherer", "tint": Color(0.8, 1.15, 1.2), "at": Vector3(451.0, 0, 169.4),
+		"line": "I net seeds out of the clouds. Lean years lately. The wind brings less every season."},
+	"board": {"name": "Notice Board", "title": "Bounties", "sheet": "", "at": Vector3(-1.0, 0, 7.4), "prop": "noticeboard", "prop_at": Vector3(-1.0, 0, 7.4),
+		"line": "Notices flutter in the breeze. The town pays for a quieter wild."},
+	"barley": {"name": "Barley", "title": "Orchard Keeper", "sheet": "farmer", "at": Vector3(11.2, 0, 3.8),
+		"line": "These boughs fed all of Chimecross once. Now the Foragers help themselves."},
+	"morel": {"name": "Morel", "title": "Gatherer", "sheet": "gatherer", "at": Vector3(18.0, 0, 38.6),
+		"line": "The caps glow brighter after rain. So does my mood."},
+	"wick": {"name": "Wick", "title": "Lamplighter", "sheet": "lamplighter", "at": Vector3(19.0, 0, -38.8),
+		"line": "Keep to the lanterns. The fog forgets who walks in it."},
+	"frost": {"name": "Hoarwen", "title": "Hermit", "sheet": "hermit", "at": Vector3(-11.8, 0, -37.8),
+		"line": "Hush. If you listen, the snow still remembers the old peal."},
+	"cog": {"name": "Cog", "title": "Storm Tinker", "sheet": "tinker", "at": Vector3(83.2, 0, 7.0), "prop": "stall", "prop_at": Vector3(85.4, 0, 6.4), "shop": "tinker", "station": "forge",
+		"line": "Every thunderclap is free power, if you are quick. Care to trade?"},
+}
+
+## kind "kill" counts defeats of `target`; "bring" takes materials on hand-in.
+const QUESTS := {
+	# Cloudgrove. "sky": only foes of the sky count. "after": quests that must be finished first. "rep": standing earned.
+	"cg_watch": {"giver": "hale", "name": "Clear the Skyway", "kind": "kill", "target": "bat", "count": 5, "sky": true, "rep": 100, "coins": 140, "xp": 340, "reward": {"potion_red": 3},
+		"ask": "Flutterers have taken the west island. Clear five, across the village bridge and north."},
+	"cg_chimes": {"giver": "pip", "name": "Quiet the Chimes", "kind": "kill", "target": "wisp", "count": 5, "sky": true, "rep": 100, "coins": 140, "xp": 340, "reward": {"potion_blue": 3},
+		"ask": "Mist Echoes swallow the chime songs. Five of them, past the wind garden."},
+	"cg_nets": {"giver": "tamsin", "name": "Mend the Nets", "kind": "bring", "target": "feather", "count": 4, "rep": 80, "coins": 120, "xp": 260, "reward": {"stew": 2},
+		"ask": "Four Gale Feathers will weight our nets again."},
+	"cg_seed": {"giver": "sedge", "name": "Drops for the Seedbeds", "kind": "bring", "target": "mist", "count": 4, "rep": 80, "coins": 120, "xp": 260, "reward": {"tonic": 2},
+		"ask": "The seedbeds are dry. Four Mist Drops, if you can."},
+	"cg_anchor": {"giver": "aurel", "name": "The Anchor Below", "kind": "kill", "target": "rimewarden", "count": 1, "sky": true, "after": ["cg_watch", "cg_chimes"], "rep": 150, "coins": 400, "xp": 700, "reward": {"shard": 4},
+		"ask": "Something sits on our old anchor in the Skyroot Undercroft, under the palace court. Wake it, and still it. Then we decide what Cloudgrove is."},
+	"stall": {"giver": "bramble", "name": "Stock the Stall", "kind": "bring", "target": "pith", "count": 5, "coins": 80, "xp": 150, "reward": {"stew": 2},
+		"ask": "My shelves are bare. Five Ember Pith would see me through the week."},
+	"metal": {"giver": "tansy", "name": "Songs in the Bark", "kind": "bring", "target": "bark", "count": 4, "coins": 20, "xp": 150, "reward": {"bell_0": 1},
+		"ask": "Four pieces of Rootbark and your first bell is on me."},
+	"tea": {"giver": "puddle", "name": "Feather Tea", "kind": "bring", "target": "feather", "count": 4, "coins": 40, "xp": 150, "reward": {"potion_blue": 4},
+		"ask": "Four Gale Feathers, please. For tea. Do not ask."},
+	"pests": {"giver": "barley", "name": "Pests in the Orchard", "kind": "kill", "target": "imp", "count": 5, "coins": 90, "xp": 220, "reward": {"potion_red": 3},
+		"ask": "Send five Pith Foragers packing before they strip the boughs."},
+	"medicine": {"giver": "morel", "name": "Mushroom Medicine", "kind": "bring", "target": "bark", "count": 6, "coins": 120, "xp": 260, "reward": {"tonic": 2},
+		"ask": "Six Rootbark to steep with the glowcaps."},
+	"lanterns": {"giver": "wick", "name": "Relight the Way", "kind": "bring", "target": "mist", "count": 6, "coins": 90, "xp": 320, "reward": {"charm_0": 1},
+		"ask": "My lanterns drink Mist Drops. Six will light the whole road."},
+	"hush": {"giver": "frost", "name": "A Quieter Mountain", "kind": "kill", "target": "wisp", "count": 6, "coins": 100, "xp": 380, "reward": {"cloak_1": 1},
+		"ask": "Six Mist Echoes drown out the snow. Quiet them."},
+	"salvage": {"giver": "cog", "name": "Static Salvage", "kind": "kill", "target": "beetle", "count": 6, "coins": 260, "xp": 460, "reward": {"spark": 5},
+		"ask": "Six Storm Drummers. I want to hear them stop."},
+}
+
+## The board offers these in turn, forever.
+const BOUNTIES := [
+	{"name": "Bounty: Discords", "kind": "kill", "target": "discord", "count": 3, "coins": 180, "xp": 300, "reward": {}},
+	{"name": "Bounty: Root Wardens", "kind": "kill", "target": "golem", "count": 5, "coins": 140, "xp": 250, "reward": {}},
+	{"name": "Bounty: Gale Flutterers", "kind": "kill", "target": "bat", "count": 4, "coins": 90, "xp": 180, "reward": {"feather": 3}},
+]
+
+static func count(flags: Dictionary, id: String) -> int:
+	if id in STORY_ITEMS:
+		return int(flags[id])
+	return int(flags.bag.get(id, 0))
+
+static func add(flags: Dictionary, id: String, n: int) -> void:
+	if id in STORY_ITEMS:
+		flags[id] = maxi(0, int(flags[id]) + n)
+		return
+	var left := count(flags, id) + n
+	if left > 0:
+		flags.bag[id] = left
+	else:
+		flags.bag.erase(id)
+
+static func category(id: String) -> String:
+	var slot: String = ITEMS[id].get("slot", "")
+	return {"weapon": "Weapons", "armour": "Armour", "head": "Armour", "gloves": "Armour", "boots": "Armour", "": "Supplies"}.get(slot, "Trinkets")
+
+## Everything of one slot that is worn or in the bag.
+static func owned(flags: Dictionary, slot: String) -> Array:
+	return ITEMS.keys().filter(func(id): return ITEMS[id].get("slot", "") == slot and (flags.gear.get(slot, "") == id or count(flags, id) > 0))
+
+static func sell_price(id: String) -> int:
+	return int(ITEMS[id].value * 0.4)
+
+static func describe(id: String) -> String:
+	var it: Dictionary = ITEMS[id]
+	if it.kind != "gear":
+		return it.desc
+	var parts: Array = []
+	if it.slot == "weapon":
+		parts.append(Skills.WEAPONS[it.type].tip.trim_suffix("."))
+	elif it.slot == "armour":
+		parts.append(Skills.ARMOUR[it.type].tip.trim_suffix("."))
+	for key in it.stats:
+		parts.append("+%d%% %s" % [roundi(it.stats[key] * 100.0), STAT_NAMES[key]])
+	if it.has("req"):
+		parts.push_front("Level %d" % it.req)
+	return "%s slot: %s" % [SLOTS[it.slot], ", ".join(parts)]
+
+## No stack of gear, songs and talents goes past these.
+const CAPS := {"power": 0.8, "hp": 0.7, "ward": 0.4, "haste": 0.3, "cost": 0.35, "speed": 0.3, "crit": 0.4}
+
+static func gear_bonus(flags: Dictionary, key: String) -> float:
+	var total := 0.0
+	for id in flags.get("gear", {}).values():
+		total += ITEMS[id].stats.get(key, 0.0)
+	return total
+
+## Wears `id` from the bag; whatever was in that slot goes back.
+## What wearing `id` would change against the piece now in its slot.
+static func compare(flags: Dictionary, id: String) -> Dictionary:
+	var worn: String = flags.gear.get(ITEMS[id].slot, "")
+	var old: Dictionary = ITEMS[worn].stats if worn != "" else {}
+	var diff := {}
+	for key in ITEMS[id].stats.keys() + old.keys():
+		var d: float = ITEMS[id].stats.get(key, 0.0) - old.get(key, 0.0)
+		if absf(d) > 0.0001:
+			diff[key] = d
+	return diff
+
+static func equip(flags: Dictionary, id: String) -> bool:
+	if count(flags, id) < 1 or ITEMS[id].kind != "gear":
+		return false
+	var slot: String = ITEMS[id].slot
+	var old: String = flags.gear.get(slot, "")
+	add(flags, id, -1)
+	flags.gear[slot] = id
+	if old != "":
+		add(flags, old, 1)
+	return true
+
+static func unequip(flags: Dictionary, slot: String) -> bool:
+	if not flags.gear.has(slot):
+		return false
+	add(flags, flags.gear[slot], 1)
+	flags.gear.erase(slot)
+	return true
+
+static func can_craft(flags: Dictionary, recipe: Array) -> bool:
+	if flags.coins < recipe[4]:
+		return false
+	for id in recipe[3]:
+		if count(flags, id) < recipe[3][id]:
+			return false
+	return true
+
+static func craft(flags: Dictionary, recipe: Array) -> bool:
+	if not can_craft(flags, recipe):
+		return false
+	for id in recipe[3]:
+		add(flags, id, -recipe[3][id])
+	flags.coins -= recipe[4]
+	add(flags, recipe[1], recipe[2])
+	return true

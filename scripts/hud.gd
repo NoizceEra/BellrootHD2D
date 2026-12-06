@@ -1,0 +1,1034 @@
+extends CanvasLayer
+
+const Data := preload("res://scripts/data.gd")
+const SkillPanel := preload("res://scripts/skill_panel.gd")
+const Hero := preload("res://scripts/hero.gd")
+const Minimap := preload("res://scripts/minimap.gd")
+const Weather := preload("res://scripts/weather.gd")
+const Items := preload("res://scripts/items.gd")
+const Windows := preload("res://scripts/windows.gd")
+const Touch := preload("res://scripts/touch.gd")
+## id, label, key
+const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["options", "Options", "O"]]
+const GOLD := Color("c89a3a")
+const INK := Color(0.055, 0.045, 0.095, 0.92)
+const PARCH_INK := Color("3a2410")
+const CREAM := Color("ffeec2")
+
+var body_font := _serif(500)
+var title_font := _serif(700)
+
+var game: Node
+var root := Control.new()
+var hud_root := Control.new()
+var portrait: TextureRect
+var me_name: Label
+var hp_bar: Dictionary
+var mp_bar: Dictionary
+var xp_bar: Dictionary
+var me_status: Label
+var party_frames: Array = []
+var quest_title: Label
+var quest_text: Label
+var zone_label: Label
+var minimap: Control
+var bigmap: Control
+var log_label: Label
+var lines: Array = []
+var target_panel: PanelContainer
+var target_name: Label
+var target_info: Label
+var target_bar: Dictionary
+var slots: Array = []
+var hotbar: HBoxContainer
+var dodge_label: Label
+var tooltip: PanelContainer
+var tooltip_label: Label
+var prompt: Label
+var toast_label: Label
+var banner_box: VBoxContainer
+var banner_title: Label
+var banner_sub: Label
+var help_panel: PanelContainer
+var skill_panel: PanelContainer
+var windows: PanelContainer
+var touch: Control
+var left_box: VBoxContainer
+var right_box: VBoxContainer
+var dock: PanelContainer
+var corner_box: VBoxContainer
+var select_cards: Array = []
+var nav_current := ""
+var map_close: Button
+var dimmer: ColorRect
+var turn_card: ColorRect
+var coin_label: Label
+var level_label: Label
+var quick_slots: Array = []
+var points_label: Label
+var weather_title: Label
+var weather_tip: Label
+var bag_label: Label
+var dialog_panel: PanelContainer
+var dialog_name: Label
+var dialog_label: Label
+var title_screen: Control
+var select_panel: Control
+var pause_menu: Control
+var vignette: ColorRect
+var continue_button: Button
+var hurt := 0.0
+var toast_time := 0.0
+var banner_time := 0.0
+var zone := ""
+
+static func _serif(weight: int) -> SystemFont:
+	var f := SystemFont.new()
+	f.font_names = PackedStringArray(["Book Antiqua", "Palatino Linotype", "Constantia", "Georgia", "serif"])
+	f.font_weight = weight
+	return f
+
+## An ornate nine-patch frame from art/ui.
+func _frame(name: String, margin := 12.0) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = load("res://art/ui/%s.png" % name)
+	s.set_texture_margin_all(22 if name in ["panel", "parchment"] else 20)
+	s.set_content_margin_all(margin)
+	return s
+
+## A label in the display face.
+func _heading(parent: Node, text: String, size: int, color := CREAM) -> Label:
+	var l := _label(parent, text, size, color)
+	l.add_theme_font_override("font", title_font)
+	return l
+
+## Dark ink for labels that sit on parchment.
+func _ink(l: Label, color := PARCH_INK) -> Label:
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_constant_override("outline_size", 0)
+	return l
+
+func _style(c: Color, border := Color(0, 0, 0, 0), margin := 8.0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = c
+	s.border_color = border
+	s.set_border_width_all(2 if border.a > 0 else 0)
+	s.set_corner_radius_all(5)
+	s.set_content_margin_all(margin)
+	if border.a > 0:
+		s.shadow_color = Color(0, 0, 0, 0.45)
+		s.shadow_size = 5
+	return s
+
+func _panel(margin := 10.0, frame := "panel") -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _frame(frame, maxf(margin, 11.0)))
+	return p
+
+func _label(parent: Node, text := "", size := 15, color := Color.WHITE) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if parent != null:
+		parent.add_child(l)
+	return l
+
+## A glossy bar with a number written on it. `tone` names an art/ui/bar_*.png fill.
+func _bar(parent: Node, tone: String, w: float, h: float, text_size := 12) -> Dictionary:
+	var b := ProgressBar.new()
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(w, h)
+	var back := StyleBoxTexture.new()
+	back.texture = load("res://art/ui/bar_back.png")
+	back.set_texture_margin_all(3)
+	var fill := StyleBoxTexture.new()
+	fill.texture = load("res://art/ui/bar_%s.png" % tone)
+	fill.set_texture_margin_all(2)
+	b.add_theme_stylebox_override("background", back)
+	b.add_theme_stylebox_override("fill", fill)
+	b.add_theme_font_size_override("font_size", 1)
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(b)
+	var l := _label(b, "", text_size)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return {"bar": b, "text": l}
+
+## An icon from art/icons.
+func picture(name: String, px: float) -> TextureRect:
+	var t := _face(px, px)
+	t.texture = load("res://art/icons/%s.png" % name)
+	t.size = Vector2(px, px)
+	return t
+
+## A gold rule with a diamond in the middle.
+func divider(parent: Node) -> void:
+	var r := HBoxContainer.new()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 3:
+		if i == 1:
+			var holder := Control.new()      # a drawn diamond; browser fonts lack the glyph
+			holder.custom_minimum_size = Vector2(14, 12)
+			holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var gem := ColorRect.new()
+			gem.color = Color("e8b84a")
+			gem.size = Vector2(7, 7)
+			gem.position = Vector2(7, 1)
+			gem.rotation = PI / 4.0
+			gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			holder.add_child(gem)
+			r.add_child(holder)
+			continue
+		var line := ColorRect.new()
+		line.color = Color("a97c30")
+		line.custom_minimum_size = Vector2(20, 2)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.add_child(line)
+	parent.add_child(r)
+
+## A texture laid over its parent, ignoring the mouse.
+func _overlay(parent: Node, name: String, rect: Rect2) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load("res://art/ui/%s.png" % name)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.position = rect.position
+	t.size = rect.size
+	parent.add_child(t)
+	return t
+
+func _set_bar(d: Dictionary, value: float, maximum: float, text := "") -> void:
+	d.bar.max_value = maximum
+	d.bar.value = value
+	d.text.text = text
+
+## Anchors a control to a screen point (0..1) and grows it inward.
+func _pin(c: Control, ax: float, ay: float, offset: Vector2) -> void:
+	hud_root.add_child(c)
+	c.anchor_left = ax
+	c.anchor_right = ax
+	c.anchor_top = ay
+	c.anchor_bottom = ay
+	c.grow_horizontal = Control.GROW_DIRECTION_END if ax == 0.0 else (Control.GROW_DIRECTION_BEGIN if ax == 1.0 else Control.GROW_DIRECTION_BOTH)
+	c.grow_vertical = Control.GROW_DIRECTION_END if ay == 0.0 else (Control.GROW_DIRECTION_BEGIN if ay == 1.0 else Control.GROW_DIRECTION_BOTH)
+	c.offset_left = offset.x
+	c.offset_right = offset.x
+	c.offset_top = offset.y
+	c.offset_bottom = offset.y
+
+func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(w, 42)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_stylebox_override("normal", _frame("button", 8))
+	b.add_theme_stylebox_override("hover", _frame("button_hover", 8))
+	b.add_theme_stylebox_override("pressed", _frame("button_pressed", 8))
+	b.add_theme_stylebox_override("disabled", _frame("button_off", 8))
+	b.add_theme_color_override("font_color", CREAM)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.pressed.connect(func():
+		game.sfx.play("ui")
+		action.call())
+	if parent != null:
+		parent.add_child(b)
+	return b
+
+func build() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var theme := Theme.new()
+	theme.default_font = body_font
+	root.theme = theme
+	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette = ColorRect.new()
+	var shader := Shader.new()
+	shader.code = "shader_type canvas_item; uniform float strength = 0.0; void fragment(){ float d = distance(UV, vec2(0.5)); COLOR = vec4(0.8, 0.02, 0.02, smoothstep(0.3, 0.75, d) * strength); }"
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	vignette.material = mat
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(vignette)
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(hud_root)
+	hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_frames()
+	_build_right()
+	_build_bottom()
+	_build_overlays()
+	_build_title()
+	touch = Touch.new()
+	touch.hud = self
+	touch.game = game
+	root.add_child(touch)
+	root.move_child(touch, hud_root.get_index() + 1)
+	# phone browsers cannot be locked to landscape, so ask
+	turn_card = ColorRect.new()
+	turn_card.color = Color(0.05, 0.03, 0.1, 0.96)
+	root.add_child(turn_card)
+	turn_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var ask := _heading(turn_card, "Turn your phone sideways", 34, Color("ffe08a"))
+	ask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ask.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	turn_card.visible = false
+	rebuild_hotbar()
+	hud_root.visible = false
+
+func _face(w: float, h: float) -> TextureRect:
+	var t := TextureRect.new()
+	t.custom_minimum_size = Vector2(w, h)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+func _build_frames() -> void:
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 6)
+	var me := _panel(14)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	me.add_child(row)
+	var medal := Control.new()
+	medal.custom_minimum_size = Vector2(78, 78)
+	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(medal)
+	_overlay(medal, "disc", Rect2(0, 0, 78, 78))
+	portrait = _face(58, 64)
+	portrait.position = Vector2(10, 7)
+	portrait.size = Vector2(58, 64)
+	medal.add_child(portrait)
+	_overlay(medal, "ring_face", Rect2(0, 0, 78, 78))
+	level_label = _heading(medal, "1", 17, Color("ffe08a"))
+	level_label.position = Vector2(56, 54)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	row.add_child(v)
+	me_name = _heading(v, "", 19)
+	hp_bar = _bar(v, "red", 230, 21, 13)
+	mp_bar = _bar(v, "blue", 230, 18, 12)
+	me_status = _label(v, "", 12, Color("ffd84a"))
+	left.add_child(me)
+	for i in Data.PARTY_SIZE:
+		var p := _panel(9)
+		p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		p.add_child(h)
+		var face := _face(32, 36)
+		h.add_child(face)
+		var pv := VBoxContainer.new()
+		pv.add_theme_constant_override("separation", 1)
+		h.add_child(pv)
+		var n := _label(pv, "", 13)
+		party_frames.append({"panel": p, "face": face, "name": n, "hp": _bar(pv, "green", 160, 14, 10)})
+		left.add_child(p)
+	_pin(left, 0.0, 0.0, Vector2(10, 8))
+	left_box = left
+	target_panel = _panel(12)
+	var tv := VBoxContainer.new()
+	target_panel.add_child(tv)
+	target_name = _heading(tv, "", 19)
+	target_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	target_bar = _bar(tv, "enemy", 340, 20)
+	target_info = _label(tv, "", 13)
+	target_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pin(target_panel, 0.5, 0.0, Vector2(0, 8))
+
+func _build_right() -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	# round minimap in a gold ring
+	var dial := Control.new()
+	dial.custom_minimum_size = Vector2(190, 190)
+	dial.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var lens := Panel.new()
+	var round_box := StyleBoxFlat.new()
+	round_box.bg_color = Color.BLACK
+	round_box.set_corner_radius_all(90)
+	round_box.corner_detail = 24
+	lens.add_theme_stylebox_override("panel", round_box)
+	lens.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	lens.position = Vector2(8, 8)
+	lens.size = Vector2(174, 174)
+	dial.add_child(lens)
+	minimap = Minimap.new()
+	minimap.game = game
+	minimap.size = Vector2(174, 174)
+	lens.add_child(minimap)
+	_overlay(dial, "ring_map", Rect2(0, 0, 190, 190))
+	v.add_child(dial)
+	var plaque := _panel(10)
+	plaque.size_flags_horizontal = Control.SIZE_SHRINK_END
+	plaque.custom_minimum_size = Vector2(230, 0)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 0)
+	plaque.add_child(pv)
+	zone_label = _heading(pv, "Chimecross", 17, Color("ffe08a"))
+	zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	weather_title = _label(pv, "", 13)
+	weather_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	weather_tip = _label(pv, "", 11, Color("d8d4ea"))
+	weather_tip.custom_minimum_size = Vector2(206, 0)
+	weather_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	weather_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(plaque)
+	var q := _panel(16, "parchment")
+	q.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var qv := VBoxContainer.new()
+	qv.add_theme_constant_override("separation", 2)
+	q.add_child(qv)
+	quest_title = _ink(_heading(qv, "", 17), Color("7a2a14"))
+	quest_text = _ink(_label(qv, "", 14))
+	quest_text.custom_minimum_size = Vector2(206, 0)
+	quest_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bag_label = _ink(_label(qv, "", 12), Color("2a5a2a"))
+	bag_label.custom_minimum_size = Vector2(206, 0)
+	bag_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(q)
+	_pin(v, 1.0, 0.0, Vector2(-10, 8))
+	right_box = v
+
+## A square action slot: icon, cooldown shade, key cap and a small number.
+func _action_slot(key: String, px: float) -> Dictionary:
+	var p := Panel.new()
+	p.custom_minimum_size = Vector2(px, px)
+	p.size_flags_vertical = Control.SIZE_SHRINK_END
+	p.add_theme_stylebox_override("panel", _frame("slot", 0))
+	var ic := _face(px - 18, px - 18)
+	ic.position = Vector2(9, 8)
+	ic.size = Vector2(px - 18, px - 18)
+	p.add_child(ic)
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0, 0.06, 0.74)
+	shade.position = Vector2(4, 4)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(shade)
+	var cap := _heading(p, key, 14, Color("ffe08a"))
+	cap.position = Vector2(7, 2)
+	var number := _label(p, "", 13, Color("cfe0ff"))
+	number.position = Vector2(px - 28, px - 22)
+	var cool := _label(p, "", 22)
+	cool.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cool.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cool.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px}
+
+func _build_bottom() -> void:
+	dock = _panel(12)
+	var dv := VBoxContainer.new()
+	dv.add_theme_constant_override("separation", 5)
+	dock.add_child(dv)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	dv.add_child(row)
+	hotbar = HBoxContainer.new()
+	hotbar.add_theme_constant_override("separation", 5)
+	row.add_child(hotbar)
+	var gap := VSeparator.new()
+	gap.add_theme_constant_override("separation", 10)
+	row.add_child(gap)
+	for i in 3:
+		var s := _action_slot(["R", "F", "G"][i], 56.0)
+		s.icon.texture = load("res://art/icons/%s.png" % ["potion_red", "potion_blue", "tonic"][i])
+		s.panel.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				game.town.quick(i))
+		row.add_child(s.panel)
+		quick_slots.append(s)
+	xp_bar = _bar(dv, "gold", 420, 15, 10)
+	_pin(dock, 0.5, 1.0, Vector2(0, -4))
+
+	var corner := VBoxContainer.new()
+	corner_box = corner
+	corner.add_theme_constant_override("separation", 4)
+	var purse := _panel(10)
+	purse.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var coins := HBoxContainer.new()
+	purse.add_child(coins)
+	coins.add_child(picture("coin", 24))
+	coin_label = _heading(coins, "0", 18, Color("ffd84a"))
+	corner.add_child(purse)
+	dodge_label = _label(corner, "", 13)
+	dodge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var menu := GridContainer.new()
+	menu.columns = 3
+	menu.add_theme_constant_override("h_separation", 3)
+	menu.add_theme_constant_override("v_separation", 3)
+	corner.add_child(menu)
+	for entry in [["Bag  I", func(): open_menu("bag")], ["Hero", func(): open_menu("hero")], ["Journal  J", func(): open_menu("journal")], ["Skills  K", func(): open_menu("skills")], ["Map  M", func(): open_menu("map")], ["Menu", func(): set_paused(true)]]:
+		var b := _button(menu, entry[0], entry[1], 62.0)
+		b.custom_minimum_size.y = 34
+		b.add_theme_font_size_override("font_size", 13)
+	_pin(corner, 1.0, 1.0, Vector2(-8, -6))
+
+	log_label = _label(null, "", 13, Color("e4dcf4"))
+	_pin(log_label, 0.0, 1.0, Vector2(14, -12))
+	prompt = _heading(null, "", 20, Color("ffe9a8"))
+	_pin(prompt, 0.5, 1.0, Vector2(0, -146))
+	toast_label = _label(null, "", 17, Color("ff8a6a"))
+	_pin(toast_label, 0.5, 1.0, Vector2(0, -176))
+	tooltip = _panel(14)
+	tooltip_label = _label(tooltip, "", 14)
+	_pin(tooltip, 0.5, 1.0, Vector2(0, -118))
+	tooltip.visible = false
+
+func _build_overlays() -> void:
+	banner_box = VBoxContainer.new()
+	banner_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner_title = _heading(banner_box, "", 40)
+	banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	divider(banner_box)
+	banner_sub = _label(banner_box, "", 17)
+	banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pin(banner_box, 0.5, 0.27, Vector2.ZERO)
+	banner_box.modulate.a = 0.0
+	dialog_panel = _panel(20, "parchment")
+	var dv := VBoxContainer.new()
+	dialog_panel.add_child(dv)
+	dialog_name = _ink(_heading(dv, "", 21), Color("7a2a14"))
+	dialog_label = _ink(_label(dv, "", 17))
+	dialog_label.custom_minimum_size = Vector2(640, 0)
+	dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(dv, "Continue  [E]", func(): dialog_panel.visible = false, 160.0).size_flags_horizontal = Control.SIZE_SHRINK_END
+	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
+	dialog_panel.visible = false
+	help_panel = _panel(22)
+	_label(help_panel, "CONTROLS\n\nWASD / arrows    move\nI J K M V O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\n1 - 4    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nR F G    drink potions\nEsc    close / pause\nTouch: left stick moves, buttons on the right act, tap a foe to target.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
+	help_panel.visible = false
+	help_panel.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			help_panel.visible = false)
+	dimmer = ColorRect.new()
+	dimmer.color = Color(0.02, 0.01, 0.06, 0.55)
+	dimmer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.add_child(dimmer)
+	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dimmer.visible = false
+	hud_root.move_child(dimmer, help_panel.get_index())
+	bigmap = Minimap.new()
+	bigmap.game = game
+	bigmap.whole = true
+	bigmap.font = title_font
+	bigmap.custom_minimum_size = Vector2(900, 287)
+	_pin(bigmap, 0.5, 0.5, Vector2(0, -88))
+	bigmap.visible = false
+	map_close = _button(null, "X", func(): _show_map(false), 56.0)
+	_pin(map_close, 0.5, 0.0, Vector2(262, 14))
+	map_close.visible = false
+	points_label = _label(null, "", 16, Color("ffd84a"))
+	_pin(points_label, 0.5, 1.0, Vector2(0, -120))
+	windows = Windows.new()
+	windows.hud = self
+	windows.game = game
+	windows.add_theme_stylebox_override("panel", _frame("panel", 22))
+	_pin(windows, 0.5, 0.5, Vector2.ZERO)
+	skill_panel = SkillPanel.new()
+	skill_panel.hud = self
+	skill_panel.game = game
+	skill_panel.add_theme_stylebox_override("panel", _frame("panel", 22))
+	_pin(skill_panel, 0.5, 0.5, Vector2.ZERO)
+	skill_panel.visible = false
+
+func _screen(alpha: float) -> VBoxContainer:
+	var c := Control.new()
+	root.add_child(c)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.01, 0.05, alpha)
+	c.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	c.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	center.add_child(v)
+	v.set_meta("screen", c)
+	return v
+
+func _centre_text(parent: Node, text: String, size: int, color := Color.WHITE) -> void:
+	_label(parent, text, size, color).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+func _build_title() -> void:
+	var v := _screen(1.0)
+	title_screen = v.get_meta("screen")
+	var art := TextureRect.new()
+	art.texture = preload("res://art/title.png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.modulate = Color(0.72, 0.68, 0.82)
+	title_screen.add_child(art)
+	title_screen.move_child(art, 1)
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var motes := CPUParticles2D.new()
+	motes.amount = 70
+	motes.lifetime = 9.0
+	motes.preprocess = 9.0
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.emission_rect_extents = Vector2(800, 400)
+	motes.position = Vector2(640, 420)
+	motes.gravity = Vector2(2, -7)
+	motes.initial_velocity_min = 3.0
+	motes.initial_velocity_max = 18.0
+	motes.spread = 180.0
+	motes.scale_amount_min = 2.0
+	motes.scale_amount_max = 4.0
+	motes.color = Color(1.0, 0.9, 0.55, 0.75)
+	title_screen.add_child(motes)
+	title_screen.move_child(motes, 2)
+	(v.get_parent() as Control).anchor_right = 0.5
+	var card := _panel(30)
+	v.add_child(card)
+	var menu := VBoxContainer.new()
+	menu.add_theme_constant_override("separation", 10)
+	card.add_child(menu)
+	var name_label := _heading(menu, "Bellroot", 78, Color("ffe08a"))
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_color_override("font_outline_color", Color("4a2408"))
+	name_label.add_theme_constant_override("outline_size", 12)
+	divider(menu)
+	_centre_text(menu, "The Bellkeepers of Chimecross", 20, CREAM)
+	continue_button = _button(menu, "Continue", func(): game.load_game())
+	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	continue_button.disabled = not game.has_save()
+	_button(menu, "New Journey", func(): show_select()).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if not OS.has_feature("web"):
+		_button(menu, "Quit", func(): get_tree().quit()).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_build_select()
+	_build_pause()
+
+func _build_select() -> void:
+	var sv := _screen(0.86)
+	select_panel = sv.get_meta("screen")
+	_heading(sv, "Choose your calling", 36, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_centre_text(sv, "A starting kit: weapon, armour and skills can all be changed later", 16, CREAM)
+	var grid := HBoxContainer.new()
+	grid.add_theme_constant_override("separation", 8)
+	sv.add_child(grid)
+	for id in Data.CLASSES:
+		var c: Dictionary = Data.CLASSES[id]
+		var el: String = c.element
+		var b := _button(grid, "", func(): game.new_game(id), 236.0)
+		b.custom_minimum_size = Vector2(236, 350)
+		b.clip_contents = true
+		select_cards.append(b)
+		var cv := VBoxContainer.new()
+		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(cv)
+		cv.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		cv.offset_left = 14
+		cv.offset_right = -14
+		cv.offset_top = 14
+		cv.offset_bottom = -14
+		var pic := _face(200, 130)
+		pic.texture = Hero.portrait(id)
+		cv.add_child(pic)
+		var lines_: Array = [[c.title, 19, CREAM, true], ["%s the %s" % [c.name, c.role], 14, Data.COLORS[el], false],
+			["%s  |  %s, %s armour" % [Data.ELEMENT_NAMES[el], SkillPanel.Skills.WEAPONS[SkillPanel.Skills.KITS[id].weapon].name, SkillPanel.Skills.ARMOUR[SkillPanel.Skills.KITS[id].armour].name.to_lower()], 11, Color.WHITE, false], [c.blurb, 13, Color("d8d0ee"), false]]
+		for line in lines_:
+			var l := _heading(cv, line[0], line[1], line[2]) if line[3] else _label(cv, line[0], line[1], line[2])
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var icons := HBoxContainer.new()
+		icons.alignment = BoxContainer.ALIGNMENT_CENTER
+		icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cv.add_child(icons)
+		for a in c.abilities:
+			icons.add_child(_icon(a, el, 34))
+	_button(sv, "Back", func(): select_panel.visible = false, 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	select_panel.visible = false
+
+func _build_pause() -> void:
+	var outer := _screen(0.65)
+	pause_menu = outer.get_meta("screen")
+	var card := _panel(26)
+	outer.add_child(card)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 10)
+	card.add_child(pv)
+	_heading(pv, "Paused", 34, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button(pv, "Resume", func(): set_paused(false))
+	_button(pv, "Options", func():
+		set_paused(false)
+		open_menu("options"))
+	_button(pv, "Save game", func():
+		game.save_game()
+		set_paused(false)
+		toast("Game saved"))
+	_label(pv, "Volume", 14)
+	var vol := HSlider.new()
+	vol.max_value = 1.0
+	vol.step = 0.05
+	vol.value = game.options.volume
+	vol.custom_minimum_size = Vector2(260, 20)
+	vol.value_changed.connect(func(x):
+		game.options.volume = x
+		game.apply_options())
+	pv.add_child(vol)
+	for opt in [["music", "Music"], ["shake", "Screen shake"], ["numbers", "Damage numbers"]]:
+		var cb := CheckButton.new()
+		cb.text = opt[1]
+		cb.button_pressed = game.options[opt[0]]
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.toggled.connect(func(on):
+			game.options[opt[0]] = on
+			game.apply_options())
+		pv.add_child(cb)
+	if not OS.has_feature("web"):
+		_button(pv, "Save and quit", func():
+			game.save_game()
+			get_tree().quit())
+	pause_menu.visible = false
+
+func _skill_kind(a: Dictionary) -> String:
+	return "arrow" if a.get("style", "") == "arrow" and a.kind in ["bolt", "chain"] else a.kind
+
+func _icon(a: Dictionary, element: String, px: float) -> TextureRect:
+	var t := picture("k_" + _skill_kind(a), px)
+	t.modulate = Data.COLORS[element].lightened(0.25)
+	return t
+
+func rebuild_hotbar() -> void:
+	for s in slots:
+		hotbar.remove_child(s.panel)
+		s.panel.queue_free()
+	slots.clear()
+	var c: Dictionary = Data.CLASSES[game.player.class_id]
+	for i in 4:
+		var a: Dictionary = game.player.ability(i)
+		var s := _action_slot(str(i + 1), 74.0)
+		s.icon.texture = load("res://art/icons/k_%s.png" % _skill_kind(a))
+		s.icon.modulate = Data.COLORS[a.element].lightened(0.25)
+		s.number.text = str(a.cost)
+		s.panel.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				game.cast_slot(i))
+		s.panel.mouse_entered.connect(func():
+			tooltip_label.text = "%s\n%s%s\nCost %d %s    Cooldown %.1fs" % [a.name, a.tip, "\n%s: %s" % [SkillPanel.Skills.MODS[a.mod].name, SkillPanel.Skills.MODS[a.mod].tip] if a.mod != "" else "", a.cost, c.resource, a.cd]
+			tooltip.visible = true)
+		s.panel.mouse_exited.connect(func(): tooltip.visible = false)
+		hotbar.add_child(s.panel)
+		slots.append(s)
+	portrait.texture = Hero.portrait(game.player.look_id())
+
+## Closes the other pop-ups when one opens.
+func close_overlays() -> void:
+	help_panel.visible = false
+	tooltip.visible = false
+	_show_map(false)
+
+func show_select() -> void:
+	select_panel.visible = true
+	_size_cards()
+
+## The five calling cards share whatever width the screen has.
+func _size_cards() -> void:
+	var w := clampf((root.get_viewport_rect().size.x - 60.0) / 5.0 - 8.0, 168.0, 236.0)
+	for b in select_cards:
+		b.custom_minimum_size.x = w
+
+## Shows as much of `body` as the screen can hold; the rest scrolls.
+func fit(scroll: ScrollContainer, body: Control) -> void:
+	var want := body.get_combined_minimum_size()
+	var room := root.get_viewport_rect().size - Vector2(60, 56)
+	var over := Vector2(14.0 if want.y > room.y else 0.0, 14.0 if want.x > room.x else 0.0)
+	scroll.custom_minimum_size = Vector2(minf(want.x + over.x, room.x), minf(want.y + over.y, room.y))
+	var panel: Control = scroll.get_parent()
+	panel.size = Vector2.ZERO
+	panel.offset_left = 0
+	panel.offset_right = 0
+	panel.offset_top = 0
+	panel.offset_bottom = 0
+
+# ---------- the tabbed game menu ----------
+
+func nav_bar(parent: Node, current: String) -> void:
+	nav_current = current
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 3)
+	parent.add_child(r)
+	for entry in MENU:
+		var text: String = entry[1] if touch.active or entry[2] == "" else "%s  %s" % [entry[1], entry[2]]
+		var b := _button(r, text, func(): open_menu(entry[0]), 112.0)
+		b.custom_minimum_size.y = 40
+		b.add_theme_font_size_override("font_size", 14)
+		if entry[0] == current:
+			b.add_theme_stylebox_override("normal", _frame("button_pressed", 8))
+	var x := _button(r, "X", close_menu_pages, 44.0)
+	x.custom_minimum_size.y = 40
+
+func close_menu_pages() -> void:
+	if skill_panel.visible:
+		toggle_skills()
+	windows.close()
+	_show_map(false)
+
+func open_menu(id: String) -> void:
+	if not game.started or pause_menu.visible:
+		return
+	if id == "skills" or id == "hero":
+		if not skill_panel.visible:
+			toggle_skills()
+		skill_panel.show_tab(2 if id == "hero" else 0)
+		return
+	if skill_panel.visible:
+		toggle_skills()
+	if id == "map":
+		windows.close()
+		_show_map(true)
+		help_panel.visible = false
+	else:
+		windows.open(id)
+
+## Steps along the menu while a page of it is open.
+func flip_menu(step: int) -> bool:
+	if not (skill_panel.visible or bigmap.visible or (windows.visible and windows.npc == "")):
+		return false
+	var ids: Array = MENU.map(func(e): return e[0])
+	var now: String = "map" if bigmap.visible else (windows.mode if windows.visible else nav_current)
+	open_menu(ids[posmod(ids.find(now) + step, ids.size())])
+	return true
+
+## Rearranges the screen for fingers or for mouse and keys.
+func apply_layout() -> void:
+	var on: bool = touch.active
+	get_window().content_scale_factor = float(game.options.ui) * (1.2 if on else 1.0)
+	dock.visible = not on
+	corner_box.visible = not on
+	log_label.visible = not on
+	weather_tip.visible = not on
+	left_box.scale = Vector2.ONE * (0.8 if on else 1.0)
+	right_box.scale = Vector2.ONE * (0.78 if on else 1.0)
+	help_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_size_cards()
+
+func close_menus() -> void:
+	title_screen.visible = false
+	select_panel.visible = false
+	dialog_panel.visible = false
+	help_panel.visible = false
+	bigmap.visible = false
+	skill_panel.visible = false
+	windows.close()
+	set_paused(false)
+	hud_root.visible = true
+
+func blocking() -> bool:
+	return title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
+
+func set_paused(on: bool) -> void:
+	pause_menu.visible = on
+	get_tree().paused = on
+
+func escape() -> void:
+	if skill_panel.visible:
+		toggle_skills()
+	elif select_panel.visible:
+		select_panel.visible = false
+	elif title_screen.visible:
+		return
+	elif windows.visible:
+		windows.close()
+	elif dialog_panel.visible or help_panel.visible or bigmap.visible:
+		dialog_panel.visible = false
+		help_panel.visible = false
+		_show_map(false)
+	else:
+		set_paused(not pause_menu.visible)
+
+func toggle_skills() -> void:
+	if pause_menu.visible:
+		return
+	if skill_panel.visible:
+		skill_panel.visible = false
+		get_tree().paused = false
+		return
+	help_panel.visible = false
+	dialog_panel.visible = false
+	windows.close()
+	_show_map(false)
+	tooltip.visible = false
+	skill_panel.open()
+	get_tree().paused = true
+
+func _show_map(on: bool) -> void:
+	bigmap.visible = on
+	map_close.visible = on
+	if not on:
+		return
+	var view := root.get_viewport_rect().size
+	var shape := Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
+	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 150.0) / shape)
+	bigmap.custom_minimum_size = Vector2(wide, wide * shape)
+	bigmap.size = bigmap.custom_minimum_size
+	bigmap.offset_top = 0
+	bigmap.offset_bottom = 0
+	map_close.offset_left = bigmap.custom_minimum_size.x / 2.0 + 36
+	map_close.offset_right = map_close.offset_left
+
+func toggle_map() -> void:
+	if skill_panel.visible:
+		return
+	windows.close()
+	_show_map(not bigmap.visible)
+	help_panel.visible = false
+
+func toggle_help() -> void:
+	help_panel.visible = not help_panel.visible
+	_show_map(false)
+
+func show_dialog(who: String, text: String) -> void:
+	dialog_name.text = who
+	dialog_label.text = text
+	dialog_panel.visible = true
+
+func add_line(text: String) -> void:
+	lines.append({"text": text, "age": 0.0})
+	if lines.size() > 5:
+		lines.pop_front()
+
+func toast(text: String) -> void:
+	toast_label.text = text
+	toast_time = 1.4
+
+func banner(title: String, sub: String) -> void:
+	banner_title.text = title
+	banner_sub.text = sub
+	banner_time = 3.0
+
+func _refresh_weather() -> void:
+	var w: Dictionary = Weather.INFO[game.player.local_weather()]
+	weather_title.text = w.name
+	weather_title.add_theme_color_override("font_color", w.color)
+	var f: Dictionary = game.flags
+	var extra := "Murmurs %d/%d" % [f.murmurs.size(), Data.MURMURS.size()]
+	if f.companion != "":
+		extra += "\n%s walks with you%s" % [Data.CHORLINGS[f.companion].name, " (Q)" if f.chorlings.size() > 1 else ""]
+	weather_tip.text = "%s\n%s" % [w.tip, extra]
+
+func hurt_flash() -> void:
+	hurt = 0.55
+
+func zone_at(p: Vector3) -> String:
+	return game.zone_at(p)
+
+func refresh(delta: float) -> void:
+	var view := root.get_viewport_rect().size
+	turn_card.visible = touch.active and view.y > view.x
+	var p: Node = game.player
+	hurt = maxf(0.0, hurt - delta * 1.8)
+	var low := 0.0
+	if game.started and p.alive and p.hp < p.max_hp * 0.3:
+		low = 0.35 + sin(Time.get_ticks_msec() / 180.0) * 0.12
+	vignette.material.set_shader_parameter("strength", maxf(hurt, low))
+	touch.visible = touch.active and game.started and not (blocking() or windows.visible or bigmap.visible or help_panel.visible)
+	if not game.started:
+		return
+	dimmer.visible = windows.visible or skill_panel.visible or bigmap.visible or help_panel.visible
+	right_box.pivot_offset = Vector2(right_box.size.x, 0)
+	var c: Dictionary = Data.CLASSES[p.class_id]
+	me_name.text = c.name
+	level_label.text = str(p.level)
+	coin_label.text = str(game.flags.coins)
+	me_name.add_theme_color_override("font_color", Data.COLORS[p.element])
+	_set_bar(hp_bar, p.hp, p.max_hp, "%d / %d%s" % [ceili(p.hp), int(p.max_hp), "   +%d" % ceili(p.shield) if p.shield > 0 else ""])
+	_set_bar(mp_bar, p.mana, p.max_mana, "%s %d" % [c.resource, int(p.mana)])
+	me_status.text = "  ".join(p.statuses.keys())
+	me_status.visible = me_status.text != ""
+	if p.level >= SkillPanel.Skills.LEVEL_CAP:
+		_set_bar(xp_bar, 1, 1, "Level %d  -  maximum" % p.level)
+	else:
+		_set_bar(xp_bar, p.xp, p.xp_needed(), "XP %d / %d" % [p.xp, p.xp_needed()])
+	var free: int = SkillPanel.Skills.points(p.build(), p.level)
+	points_label.text = "%d skill point%s  -  %s" % [free, "" if free == 1 else "s", "open the menu" if touch.active else "press K"] if free > 0 and prompt.text == "" and not blocking() and not bigmap.visible and not windows.visible and not help_panel.visible else ""
+	_refresh_weather()
+	var party: Array = game.allies.filter(func(a): return a.recruited)
+	for i in party_frames.size():
+		var f: Dictionary = party_frames[i]
+		f.panel.visible = i < party.size()
+		if i < party.size():
+			var a: Node = party[i]
+			f.face.texture = Hero.portrait(a.class_id)
+			f.name.text = "%s  Lv%d  -  %s" % [a.title, a.level, Data.CLASSES[a.class_id].role]
+			_set_bar(f.hp, a.hp if a.alive else 0.0, a.max_hp, ("%d" % ceili(a.hp)) if a.alive else "DOWN")
+	var q: Array = game.quest_info()
+	quest_title.text = q[0]
+	var dist := Vector2(q[2].x - p.global_position.x, q[2].z - p.global_position.z).length()
+	quest_text.text = "%s\n%d paces away" % [q[1], int(dist)]
+	var side: Array = game.town.active_quests().map(func(id): return "%s%s" % ["(done) " if game.town.can_finish(id) else "", game.town.objective(id)])
+	bag_label.text = "\n".join(side)
+	bag_label.visible = not side.is_empty()
+	var t: Node = game.target
+	target_panel.visible = t != null
+	if t != null:
+		target_name.text = "%s   Lv %d" % [t.title, t.level]
+		_set_bar(target_bar, t.hp, t.max_hp, "%d / %d" % [ceili(t.hp), int(t.max_hp)])
+		var info := "Weak: %s" % Data.ELEMENT_NAMES.get(t.weak, t.weak.capitalize())
+		if t.has_method("is_discord") and t.is_discord():
+			info = "%s\n%s" % [Data.ENEMIES[t.kind].rule, info]
+		if t.element != "none":
+			info += "    Resists: %s" % Data.ELEMENT_NAMES.get(t.element, t.element.capitalize())
+		if not t.statuses.is_empty():
+			info += "    [%s]" % ", ".join(t.statuses.keys())
+		target_info.text = info
+		target_info.add_theme_color_override("font_color", Data.COLORS.get(t.weak, Color.WHITE))
+	for i in slots.size():
+		var a: Dictionary = p.ability(i)
+		var s: Dictionary = slots[i]
+		var left: float = p.cooldowns[i]
+		s.cool.text = ("%d" % ceili(left)) if left > 0.05 else ""
+		s.shade.size = Vector2(s.px - 8.0, (s.px - 8.0) * clampf(left / a.cd, 0.0, 1.0))
+		var state: String = "ready" if p.mana >= a.cost else "poor"
+		if s.style != state:
+			s.style = state
+			s.panel.add_theme_stylebox_override("panel", _frame("slot" if state == "ready" else "slot_off", 0))
+	for i in 3:
+		var ids: Array = [["potion_red", "stew"], ["potion_blue", "stew"], ["tonic"]][i]
+		var have := 0
+		for id in ids:
+			have += Items.count(game.flags, id)
+		var s: Dictionary = quick_slots[i]
+		s.number.text = str(have)
+		s.icon.modulate.a = 1.0 if have > 0 else 0.3
+		s.shade.size = Vector2(s.px - 8.0, (s.px - 8.0) * clampf(game.town.use_cd / 5.0, 0.0, 1.0))
+	dodge_label.text = "Space  dodge " + ("ready" if p.dodge_cd <= 0.0 else "%.1f" % p.dodge_cd)
+	prompt.text = "" if windows.visible else game.nearby_prompt()
+	if touch.active:
+		prompt.text = prompt.text.replace("[E]  ", "")
+	toast_time -= delta
+	toast_label.visible = toast_time > 0.0
+	banner_time -= delta
+	banner_box.modulate.a = clampf(banner_time, 0.0, 1.0)
+	var shown: Array = []
+	for line in lines:
+		line.age += delta
+		if line.age < 9.0:
+			shown.append(line.text)
+	log_label.text = "\n".join(shown)
+	var z := zone_at(p.global_position)
+	if z != zone:
+		if zone != "" and not blocking():
+			var lv: int = game.ZONE_LEVEL.get(z, 0)
+			banner(z, Weather.INFO[p.local_weather()].name + ("   -   level %d" % lv if lv > 1 else ""))
+		zone = z
+		zone_label.text = z
+	minimap.queue_redraw()
+	if bigmap.visible:
+		bigmap.queue_redraw()

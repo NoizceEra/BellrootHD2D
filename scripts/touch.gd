@@ -1,0 +1,192 @@
+extends Control
+## On-screen stick and buttons. Handles every finger itself so moving and casting work together.
+
+const Data := preload("res://scripts/data.gd")
+const Items := preload("res://scripts/items.gd")
+const STICK := 78.0
+
+var hud: CanvasLayer
+var game: Node
+var active := false
+var seen_finger := false
+var stick_finger := -1
+var stick_home := Vector2.ZERO
+var stick_at := Vector2.ZERO
+var held := {}        # finger -> button id
+var art := {}
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	process_mode = PROCESS_MODE_ALWAYS
+	visibility_changed.connect(release)
+	apply_mode()
+
+## "auto" shows the controls on phones, or from the first finger until a key is pressed.
+func apply_mode() -> void:
+	var mode: String = game.options.touch
+	active = mode == "on" or (mode == "auto" and (on_phone() or seen_finger))
+	if not active:
+		release()
+	hud.apply_layout()
+
+## A native phone build or a phone browser.
+func on_phone() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+func release() -> void:
+	stick_finger = -1
+	held.clear()
+	if game != null and game.player != null:
+		game.player.touch_input = Vector2.ZERO
+
+## id -> [centre, radius] in screen units, anchored to the corners.
+func buttons() -> Dictionary:
+	var s := size
+	var main := s - Vector2(88, 88)
+	var out := {
+		"a0": [main, 56.0],
+		"a1": [main + Vector2(-122, 22), 41.0],
+		"a2": [main + Vector2(-96, -84), 41.0],
+		"a3": [main + Vector2(6, -126), 41.0],
+		"dodge": [main + Vector2(-218, 34), 34.0],
+		"target": [main + Vector2(-190, -52), 30.0],
+		"menu": [Vector2(s.x - 190, 40), 30.0],
+	}
+	for i in 3:
+		out["q%d" % i] = [Vector2(s.x / 2.0 - 70.0 + i * 70.0, s.y - 46.0), 30.0]
+	if game.nearby_prompt() != "":
+		out["use"] = [main + Vector2(-44, -200), 40.0]
+	return out
+
+func button_at(at: Vector2) -> String:
+	for id in buttons():
+		var b: Array = buttons()[id]
+		if at.distance_to(b[0]) <= b[1] + 8.0:
+			return id
+	return ""
+
+func _stick_zone(at: Vector2) -> bool:
+	return at.x < size.x * 0.36 and at.y > size.y * 0.42
+
+func covers(at: Vector2) -> bool:
+	return button_at(at) != "" or _stick_zone(at)
+
+func press(id: String) -> void:
+	if id.begins_with("a"):
+		game.cast_slot(int(id.substr(1)))
+	elif id.begins_with("q"):
+		game.town.quick(int(id.substr(1)))
+	elif id == "dodge":
+		game.player.dodge()
+	elif id == "target":
+		game.cycle_target()
+	elif id == "use":
+		game.interact()
+	elif id == "menu":
+		hud.open_menu("bag")
+
+func finger_down(finger: int, at: Vector2) -> bool:
+	var id := button_at(at)
+	if id != "":
+		held[finger] = id
+		press(id)
+		return true
+	if stick_finger < 0 and _stick_zone(at):
+		stick_finger = finger
+		stick_home = at.clamp(Vector2(STICK + 12, STICK + 12), size - Vector2(STICK + 12, STICK + 12))
+		finger_move(finger, at)
+		return true
+	return false
+
+func finger_move(finger: int, at: Vector2) -> void:
+	if finger != stick_finger:
+		return
+	stick_at = (at - stick_home).limit_length(STICK)
+	var push := stick_at / STICK
+	game.player.touch_input = Vector2.ZERO if push.length() < 0.18 else push
+
+func finger_up(finger: int) -> void:
+	held.erase(finger)
+	if finger == stick_finger:
+		stick_finger = -1
+		game.player.touch_input = Vector2.ZERO
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and not seen_finger:
+			seen_finger = true
+			apply_mode()
+		if not event.pressed:
+			finger_up(event.index)
+		elif is_visible_in_tree():
+			# the first finger also clicks, which picks targets; later fingers do not
+			if not finger_down(event.index, event.position) and event.index > 0:
+				game.pick_target(event.position)
+	elif event is InputEventScreenDrag:
+		finger_move(event.index, event.position)
+	elif event is InputEventKey and event.pressed and seen_finger and game.options.touch == "auto" and not on_phone():
+		seen_finger = false
+		apply_mode()
+
+func _process(_delta: float) -> void:
+	if visible:
+		queue_redraw()
+
+func _icon(name: String) -> Texture2D:
+	if not art.has(name):
+		art[name] = load("res://art/icons/%s.png" % name)
+	return art[name]
+
+func _text(at: Vector2, text: String, px: int, color := Color.WHITE) -> void:
+	var font: Font = hud.title_font
+	var where := at - Vector2(100, -px * 0.35)
+	draw_string_outline(font, where, text, HORIZONTAL_ALIGNMENT_CENTER, 200, px, 5, Color.BLACK)
+	draw_string(font, where, text, HORIZONTAL_ALIGNMENT_CENTER, 200, px, color)
+
+func _disc(id: String, b: Array, cooling := 0.0) -> void:
+	var down: bool = id in held.values()
+	draw_circle(b[0], b[1], Color(0.09, 0.06, 0.15, 0.82 if down else 0.62))
+	draw_arc(b[0], b[1], 0, TAU, 40, Color("ffe08a") if down else Color("c89a3a"), 3.0, true)
+	if cooling > 0.0:
+		draw_arc(b[0], b[1] - 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(cooling, 0.0, 1.0), 40, Color(0.75, 0.8, 1.0, 0.8), 6.0, true)
+
+func _picture(name: String, at: Vector2, px: float, tint := Color.WHITE) -> void:
+	draw_texture_rect(_icon(name), Rect2(at - Vector2(px, px) / 2.0, Vector2(px, px)), false, tint)
+
+func _draw() -> void:
+	var p: Node = game.player
+	var all := buttons()
+	for i in 4:
+		var id := "a%d" % i
+		var a: Dictionary = p.ability(i)
+		_disc(id, all[id], p.cooldowns[i] / a.cd)
+		var tint: Color = Data.COLORS[a.element].lightened(0.25)
+		tint.a = 1.0 if p.mana >= a.cost and p.cooldowns[i] <= 0.0 else 0.4
+		_picture("k_" + hud._skill_kind(a), all[id][0], all[id][1] * 1.15, tint)
+		if p.cooldowns[i] > 0.05:
+			_text(all[id][0], "%d" % ceili(p.cooldowns[i]), 24)
+	for i in 3:
+		var id := "q%d" % i
+		var have := 0
+		for item in [["potion_red", "stew"], ["potion_blue", "stew"], ["tonic"]][i]:
+			have += Items.count(game.flags, item)
+		_disc(id, all[id], game.town.use_cd / 5.0)
+		_picture(["potion_red", "potion_blue", "tonic"][i], all[id][0], 38.0, Color(1, 1, 1, 1.0 if have > 0 else 0.3))
+		_text(all[id][0] + Vector2(20, 18), str(have), 14, Color("cfe0ff"))
+	_disc("dodge", all.dodge, p.dodge_cd / 1.4)
+	_text(all.dodge[0], "Dodge", 15)
+	_disc("target", all.target)
+	_text(all.target[0], "Foe", 15)
+	_disc("menu", all.menu)
+	for y in [-9.0, 0.0, 9.0]:
+		draw_line(all.menu[0] + Vector2(-12, y), all.menu[0] + Vector2(12, y), Color("ffe08a"), 3.0)
+	if all.has("use"):
+		_disc("use", all.use)
+		_text(all.use[0], "Use", 18, Color("ffe9a8"))
+	# the stick rests low on the left until a thumb lands
+	var home := stick_home if stick_finger >= 0 else Vector2(118, size.y - 118)
+	draw_circle(home, STICK, Color(0.09, 0.06, 0.15, 0.35))
+	draw_arc(home, STICK, 0, TAU, 48, Color(0.78, 0.6, 0.23, 0.8), 3.0, true)
+	draw_circle(home + (stick_at if stick_finger >= 0 else Vector2.ZERO), 32.0, Color(1.0, 0.88, 0.54, 0.75))
+	_text(Vector2(size.x / 2.0, size.y - 92.0), "%d Chimes" % game.flags.coins, 14, Color("ffd84a"))
