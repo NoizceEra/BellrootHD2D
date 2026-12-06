@@ -9,7 +9,19 @@ const { WebSocketServer, WebSocket } = require("ws");
 const TICK_MS = 100;
 const MAX_PLAYERS = 4;
 const SPEED = 4;
-const ARENA = 30;
+// A dedicated deterministic training cell, deliberately separate from Bellroot's
+// offline map. Obstacles use simple x/z rectangles, identical for every room.
+const ARENA = 12;
+const CELL_ID = "chimecross-training-v1";
+const WALLS = Object.freeze([
+  { x: -4, z: 0, hx: 0.6, hz: 3 },
+  { x: 4, z: 0, hx: 0.6, hz: 3 },
+  { x: 0, z: 5, hx: 2.5, hz: 0.6 }
+]);
+const ACTOR_RADIUS = 0.28;
+const PULSE_RADIUS = 4.5;
+const PULSE_DAMAGE = 14;
+const PULSE_COOLDOWN = 3000;
 const PLAYER_MAX_HP = 100;
 const ENEMY_SPEED = 1.5;
 const ENEMY_AGGRO_RANGE = 12;
@@ -27,6 +39,26 @@ const CLASS_ATTACKS = Object.freeze({
   sage: { damage: 9, range: 7, cooldown_ms: 650 }
 });
 
+function collides(x, z) {
+  if (Math.abs(x) > ARENA - ACTOR_RADIUS || Math.abs(z) > ARENA - ACTOR_RADIUS) return true;
+  return WALLS.some(w => Math.abs(x - w.x) < w.hx + ACTOR_RADIUS &&
+    Math.abs(z - w.z) < w.hz + ACTOR_RADIUS);
+}
+function moveActor(actor, dx, dz) {
+  // Swept substeps prevent crossing thin walls on low-FPS simulation spikes.
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.15));
+  for (let i = 0; i < steps; i++) {
+    const nx = actor.x + dx / steps;
+    if (!collides(nx, actor.z)) actor.x = nx;
+    const nz = actor.z + dz / steps;
+    if (!collides(actor.x, nz)) actor.z = nz;
+  }
+}
+function checkWaveClear(room) {
+  if (room.event.status !== "active" || !room.event.enemies.every(e => e.hp <= 0)) return;
+  room.event.status = "ready";
+  sendRoom(room, { type: "event", name: "wave_clear", phase: room.event.phase });
+}
 function finite(v) {
   return typeof v === "number" && Number.isFinite(v);
 }
@@ -36,8 +68,10 @@ function safeSend(ws, value) {
 function roomSnapshot(room) {
   return {
     type: "snapshot",
-    players: [...room.players.values()].map(({ id, x, z, name, class_id, hp, max_hp, alive }) =>
-      ({ id, x, z, name, class_id, hp, max_hp, alive })),
+    tick: room.timeMs / TICK_MS,
+    cell: CELL_ID,
+    players: [...room.players.values()].map(({ id, x, z, name, class_id, hp, max_hp, alive, seq }) =>
+      ({ id, x, z, name, class_id, hp, max_hp, alive, ack_seq: seq })),
     event: {
       status: room.event.status,
       phase: room.event.phase,
@@ -57,7 +91,7 @@ function spawnWave(room, phase) {
   room.event.phase = phase;
   room.event.status = "active";
   room.event.enemies = Array.from({ length: count }, (_, n) => ({
-    id: randomUUID(), x: 3 + n * 0.5, z: n % 2 ? 2 : -2,
+    id: randomUUID(), x: 1.5 + n * 0.5, z: n % 2 ? 2 : -2,
     hp: maxHp, max_hp: maxHp, kind: "discordling",
     facing_x: -1, facing_z: 0, lastAttack: -Infinity
   }));
@@ -98,9 +132,8 @@ function updateEnemies(room) {
     }
     if (distance > ENEMY_ATTACK_RANGE) {
       const step = Math.min(ENEMY_SPEED * TICK_MS / 1000, distance - ENEMY_ATTACK_RANGE);
-      enemy.x = Math.max(-ARENA, Math.min(ARENA, enemy.x + enemy.facing_x * step));
-      enemy.z = Math.max(-ARENA, Math.min(ARENA, enemy.z + enemy.facing_z * step));
-      distance -= step;
+      moveActor(enemy, enemy.facing_x * step, enemy.facing_z * step);
+      distance = Math.hypot(target.x - enemy.x, target.z - enemy.z);
     }
     if (distance <= ENEMY_ATTACK_RANGE && room.timeMs - enemy.lastAttack >= ENEMY_ATTACK_COOLDOWN_MS) {
       enemy.lastAttack = room.timeMs;
@@ -128,6 +161,8 @@ function handleMessage(ws, raw, rooms) {
   }
   if (!msg || typeof msg !== "object" || Array.isArray(msg)) return;
   if (msg.type === "join") {
+    if (msg.cell !== undefined && msg.cell !== CELL_ID)
+      return safeSend(ws, { type: "error", code: "content_mismatch" });
     if (client.player) return safeSend(ws, { type: "error", code: "already_joined" });
     const roomId = msg.room;
     if (typeof roomId !== "string" || !/^[a-z0-9_-]{1,24}$/.test(roomId) ||
@@ -144,12 +179,13 @@ function handleMessage(ws, raw, rooms) {
     const player = {
       id: randomUUID(), x: 0, z: 0, name: msg.name, class_id: msg.class_id,
       hp: PLAYER_MAX_HP, max_hp: PLAYER_MAX_HP, alive: true,
-      dx: 0, dz: 0, seq: -1, lastAttack: -Infinity, ws
+      dx: 0, dz: 0, seq: -1, lastAttack: -Infinity, lastPulse: -Infinity, ws
     };
     client.player = player;
     client.room = room;
     room.players.set(player.id, player);
-    safeSend(ws, { type: "welcome", id: player.id, room: roomId, tick_ms: TICK_MS });
+    safeSend(ws, { type: "welcome", id: player.id, room: roomId, tick_ms: TICK_MS,
+      cell: CELL_ID, bounds: ARENA, walls: WALLS });
     sendRoom(room, roomSnapshot(room));
     return;
   }
@@ -190,6 +226,22 @@ function handleMessage(ws, raw, rooms) {
     } else safeSend(ws, { type: "error", code: "action_unavailable" });
     return;
   }
+  if (msg.type === "ability") {
+    // First online Bellroot-inspired ability: a fixed-radius bell pulse.
+    // Damage, cooldown, and targets are determined only by the server.
+    if (msg.name !== "bell_pulse" || !player.alive || room.event.status !== "active" ||
+        room.timeMs - player.lastPulse < PULSE_COOLDOWN) return;
+    player.lastPulse = room.timeMs;
+    let hits = 0;
+    for (const enemy of room.event.enemies) {
+      if (enemy.hp <= 0 || Math.hypot(enemy.x - player.x, enemy.z - player.z) > PULSE_RADIUS) continue;
+      enemy.hp = Math.max(0, enemy.hp - PULSE_DAMAGE);
+      hits++;
+    }
+    sendRoom(room, { type: "event", name: "bell_pulse", player_id: player.id, hits });
+    checkWaveClear(room);
+    return;
+  }
   if (msg.type === "attack") {
     if (!player.alive || room.event.status !== "active" || typeof msg.target_id !== "string") return;
     const enemy = room.event.enemies.find(e => e.id === msg.target_id && e.hp > 0);
@@ -198,10 +250,7 @@ function handleMessage(ws, raw, rooms) {
         Math.hypot(player.x - enemy.x, player.z - enemy.z) > attack.range) return;
     player.lastAttack = room.timeMs;
     enemy.hp = Math.max(0, enemy.hp - attack.damage);
-    if (room.event.enemies.every(e => e.hp === 0)) {
-      room.event.status = "ready";
-      sendRoom(room, { type: "event", name: "wave_clear", phase: room.event.phase });
-    }
+    checkWaveClear(room);
   }
 }
 function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" } = {}) {
@@ -234,8 +283,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
       room.timeMs += TICK_MS;
       for (const p of room.players.values()) {
         if (!p.alive) continue;
-        p.x = Math.max(-ARENA, Math.min(ARENA, p.x + p.dx * SPEED * TICK_MS / 1000));
-        p.z = Math.max(-ARENA, Math.min(ARENA, p.z + p.dz * SPEED * TICK_MS / 1000));
+        moveActor(p, p.dx * SPEED * TICK_MS / 1000, p.dz * SPEED * TICK_MS / 1000);
       }
       updateEnemies(room);
       sendRoom(room, roomSnapshot(room));

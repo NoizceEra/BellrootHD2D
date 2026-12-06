@@ -1368,6 +1368,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			online.attack_echo()
 		elif started and k == KEY_F5:
 			online.respawn_online()
+		elif started and k == KEY_F4:
+			online.bell_pulse()
 		elif started and (k == KEY_Q or k == KEY_E) and hud.flip_menu(-1 if k == KEY_Q else 1):
 			pass
 		elif started and k == KEY_O:

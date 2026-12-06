@@ -23,6 +23,11 @@ var ghosts := {}
 var echoes := {}
 var self_avatar: Node3D
 var previous_pause := false
+var cell_root: Node3D
+var authoritative_tick := 0
+var acknowledged_input := -1
+var joined_cell := ""
+const TRAINING_CELL := "chimecross-training-v1"
 
 func _url() -> String:
 	var from_env: String = OS.get_environment("BELLROOT_MULTIPLAYER_URL")
@@ -87,6 +92,12 @@ func disconnect_online(notify_player := true) -> void:
 	event_state.clear()
 	if is_instance_valid(self_avatar):
 		self_avatar.queue_free()
+	if is_instance_valid(cell_root):
+		cell_root.queue_free()
+	cell_root = null
+	joined_cell = ""
+	authoritative_tick = 0
+	acknowledged_input = -1
 	self_avatar = null
 	if was_active:
 		_leave_online_preview()
@@ -123,7 +134,7 @@ func _process(delta: float) -> void:
 	if ready == WebSocketPeer.STATE_OPEN and connecting and not join_sent:
 		join_sent = true
 		var cls: String = game.player.class_id if game != null and game.player != null else "bellstaff"
-		_send({"type": "join", "room": room, "name": "Bellkeeper", "class_id": cls})
+		_send({"type": "join", "room": room, "name": "Bellkeeper", "class_id": cls, "cell": TRAINING_CELL})
 	if ready != WebSocketPeer.STATE_OPEN:
 		return
 	while socket.get_available_packet_count() > 0:
@@ -152,7 +163,13 @@ func _receive(data: Dictionary) -> void:
 	match str(data.get("type", "")):
 		"welcome":
 			if data.get("id", "") is String and not str(data.id).is_empty():
+				if data.get("cell", TRAINING_CELL) != TRAINING_CELL:
+					_notify("Online map version mismatch")
+					disconnect_online(false)
+					return
 				peer_id = str(data.id)
+				joined_cell = str(data.get("cell", TRAINING_CELL))
+				_build_cell(data)
 				connecting = false
 				connected = true
 				_enter_online_preview()
@@ -171,6 +188,11 @@ func _visual(name: String, kind: String, is_enemy := false) -> Node3D:
 	return actor
 
 func _update_entities(data: Dictionary) -> void:
+	if data.has("cell") and data.cell != TRAINING_CELL:
+		_notify("Online snapshot map mismatch")
+		disconnect_online(false)
+		return
+	authoritative_tick = maxi(authoritative_tick, int(data.get("tick", 0)))
 	if not data.get("players", null) is Array or not data.get("event", null) is Dictionary:
 		return
 	players.clear()
@@ -185,6 +207,7 @@ func _update_entities(data: Dictionary) -> void:
 			continue
 		players[id] = entry
 		if id == peer_id:
+			acknowledged_input = maxi(acknowledged_input, int(entry.get("ack_seq", -1)))
 			if not is_instance_valid(self_avatar):
 				self_avatar = _visual(str(entry.get("name", "Bellkeeper")), str(entry.get("class_id", "bellstaff")))
 			self_avatar.apply_snapshot(entry)
@@ -245,3 +268,39 @@ func attack_echo() -> void:
 func respawn_online() -> void:
 	if connected and players.has(peer_id) and not bool(players[peer_id].get("alive", true)):
 		_send({"type": "action", "name": "respawn"})
+
+func bell_pulse() -> void:
+	if connected:
+		_send({"type": "ability", "name": "bell_pulse"})
+
+func _cell_block(at: Vector3, dimensions: Vector3, tint: Color) -> void:
+	var part := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	part.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.85
+	part.material_override = material
+	part.position = at
+	cell_root.add_child(part)
+
+func _build_cell(data: Dictionary) -> void:
+	if cell_root != null:
+		cell_root.queue_free()
+	cell_root = Node3D.new()
+	cell_root.name = "Training Cell - Server Geometry Preview"
+	add_child(cell_root)
+	var size: float = clampf(float(data.get("bounds", 12.0)), 2.0, 12.0)
+	_cell_block(Vector3(0, -0.25, 0), Vector3(size * 2.0, 0.25, size * 2.0), Color("547547"))
+	for entry in data.get("walls", []):
+		if not entry is Dictionary:
+			continue
+		var x: float = clampf(float(entry.get("x", 0.0)), -size, size)
+		var z: float = clampf(float(entry.get("z", 0.0)), -size, size)
+		var hx: float = clampf(float(entry.get("hx", 0.0)), 0.1, size)
+		var hz: float = clampf(float(entry.get("hz", 0.0)), 0.1, size)
+		_cell_block(Vector3(x, 0.65, z), Vector3(hx * 2.0, 1.3, hz * 2.0), Color("8b785d"))
+	for b in [-size, size]:
+		_cell_block(Vector3(b, 0.3, 0), Vector3(0.25, 0.6, size * 2.0), Color("827762"))
+		_cell_block(Vector3(0, 0.3, b), Vector3(size * 2.0, 0.6, 0.25), Color("827762"))
