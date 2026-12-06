@@ -36,9 +36,18 @@ func on_phone() -> bool:
 
 func release() -> void:
 	stick_finger = -1
+	stick_at = Vector2.ZERO
 	held.clear()
 	if game != null and game.player != null:
 		game.player.touch_input = Vector2.ZERO
+
+## Block world controls while UI owns the screen; never cast through a menu.
+func _controls_blocked() -> bool:
+	return game == null or not game.started or get_tree().paused or hud.blocking() or hud.windows.visible or hud.bigmap.visible
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		release()
 
 ## id -> [centre, radius] in screen units, anchored to the corners.
 func buttons() -> Dictionary:
@@ -70,7 +79,7 @@ func _stick_zone(at: Vector2) -> bool:
 	return at.x < size.x * 0.36 and at.y > size.y * 0.42
 
 func covers(at: Vector2) -> bool:
-	return button_at(at) != "" or _stick_zone(at)
+	return active and (_controls_blocked() or button_at(at) != "" or _stick_zone(at))
 
 func press(id: String) -> void:
 	if id.begins_with("a"):
@@ -87,6 +96,8 @@ func press(id: String) -> void:
 		hud.open_menu("bag")
 
 func finger_down(finger: int, at: Vector2) -> bool:
+	if not active or _controls_blocked():
+		return false
 	var id := button_at(at)
 	if id != "":
 		held[finger] = id
@@ -100,7 +111,9 @@ func finger_down(finger: int, at: Vector2) -> bool:
 	return false
 
 func finger_move(finger: int, at: Vector2) -> void:
-	if finger != stick_finger:
+	if finger != stick_finger or _controls_blocked():
+		release()
+		return
 		return
 	stick_at = (at - stick_home).limit_length(STICK)
 	var push := stick_at / STICK
@@ -113,6 +126,9 @@ func finger_up(finger: int) -> void:
 		game.player.touch_input = Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
+	if _controls_blocked():
+		release()
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed and not seen_finger:
 			seen_finger = true
@@ -155,6 +171,8 @@ func _picture(name: String, at: Vector2, px: float, tint := Color.WHITE) -> void
 	draw_texture_rect(_icon(name), Rect2(at - Vector2(px, px) / 2.0, Vector2(px, px)), false, tint)
 
 func _draw() -> void:
+	if _controls_blocked():
+		return
 	var p: Node = game.player
 	var all := buttons()
 	for i in 4:
