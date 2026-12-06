@@ -22,6 +22,11 @@ const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Look := preload("res://scripts/look.gd")
 const Items := preload("res://scripts/items.gd")
+const Lore := preload("res://scripts/lore.gd")
+const Heritage := preload("res://scripts/heritage.gd")
+const Community := preload("res://scripts/community.gd")
+const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
+const Online := preload("res://scripts/online.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -80,6 +85,13 @@ var item_nodes := {}
 var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
+var heritage_nodes := {}
+var chorus_active := ""
+var chorus_phase := -1
+var chorus_foes: Array = []
+var online
+var last_discovery_zone := "Chimecross"
+
 var started := false
 var save_path := "user://save.json"
 const DEFAULT_UI_SKIN := "storybook"
@@ -144,6 +156,8 @@ func setup(w: Node3D, p: Node3D) -> void:
 	boss = _spawn("boss", BOSS_AT, 4)
 	for it in ITEMS:
 		item_nodes[it.id] = _item_node(it)
+	for id in Heritage.SITES:
+		heritage_nodes[id] = _heritage_marker(id)
 	for id in Data.GUARDIANS:
 		var g: Dictionary = Data.GUARDIANS[id]
 		guardians[id] = _spawn(id, g.at, g.level)
@@ -183,11 +197,19 @@ func setup(w: Node3D, p: Node3D) -> void:
 	add_child(hud)
 	hud.build()
 	apply_options()
+	# Optional F8 developer preview, never auto-connects or changes solo saves.
+	online = Online.new()
+	online.game = self
+	online.process_mode = Node.PROCESS_MODE_ALWAYS
+	world.add_child(online)
 	update_world()
 
 static func fresh_flags() -> Dictionary:
 	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
-		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "bank": {}, "bank_chimes": 0, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false}
+		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "bank": {}, "bank_chimes": 0, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
+		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
+		"inspected_sites": [], "restored_sites": [], "community_tiers": {},
+		"community_gatherings": {}, "chorus_encounters": {}}
 
 func _item_node(it: Dictionary) -> Node3D:
 	var n := Node3D.new()
@@ -235,6 +257,7 @@ func tower_open() -> bool:
 ## Gates, items, stream and waterwheel follow the story flags.
 func update_world() -> void:
 	Cloudgrove.apply(world, flags.sky)
+	update_heritage()
 	world.set_gate("log", flags.branch)
 	world.set_gate("tower", tower_open())
 	world.stream_water.visible = flags.warden
@@ -842,6 +865,8 @@ func nearby_prompt() -> String:
 		return "[E]  Talk to Elder Wren"
 	if town.nearby() != "":
 		return town.prompt()
+	if heritage_prompt() != "":
+		return heritage_prompt()
 	if Interiors.prompt(self) != "":
 		return Interiors.prompt(self)
 	return ""
@@ -861,6 +886,8 @@ func interact() -> void:
 	if befriend():
 		return
 	if town.interact():
+		return
+	if interact_heritage():
 		return
 	if Interiors.interact(self):
 		return
@@ -1048,6 +1075,10 @@ func _process(delta: float) -> void:
 		item_nodes[it.id].visible = item_available(it)
 	player.sprite.rotation.z = 0.0 if player.alive else PI / 2.0
 	if started and player.alive:
+		var current_zone: String = zone_at(player.global_position)
+		if current_zone != last_discovery_zone:
+			last_discovery_zone = current_zone
+			discover_region(current_zone)
 		for stone in WAYSTONES:
 			if not stone in waystones and player.global_position.distance_to(WAYSTONES[stone]) < 3.0:
 				waystones.append(stone)
@@ -1063,8 +1094,16 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k: Key = event.physical_keycode
+		if started and online != null and online.connected and online.chat_typing():
+			if k == KEY_ESCAPE:
+				online.close_chat()
+			return
 		if k == KEY_ESCAPE:
 			hud.escape()
+		elif started and k == KEY_F8:
+			online.toggle()
+		elif started and k == KEY_F9:
+			online.toggle_chat()
 		elif started and (k == KEY_Q or k == KEY_E) and hud.flip_menu(-1 if k == KEY_Q else 1):
 			pass
 		elif started and k == KEY_O:
@@ -1117,3 +1156,286 @@ func pick_target(at: Vector2) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_game()
+
+
+func _heritage_marker(id: String) -> Node3D:
+	var data: Dictionary = Heritage.SITES[id]
+	var root := Node3D.new()
+	root.position = data.at
+	world.add_child(root)
+	var plinth := MeshInstance3D.new()
+	var base := CylinderMesh.new()
+	base.top_radius = 0.55
+	base.bottom_radius = 0.7
+	base.height = 0.35
+	plinth.mesh = base
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color("67665f")
+	stone.roughness = 1.0
+	plinth.material_override = stone
+	plinth.position.y = 0.18
+	root.add_child(plinth)
+	var sigil := MeshInstance3D.new()
+	var shape := PrismMesh.new()
+	shape.size = Vector3(0.6, 1.0, 0.38)
+	sigil.mesh = shape
+	var gem := StandardMaterial3D.new()
+	gem.albedo_color = data.color
+	gem.emission_enabled = true
+	gem.emission = data.color
+	gem.emission_energy_multiplier = 0.3
+	sigil.material_override = gem
+	sigil.position.y = 0.85
+	root.add_child(sigil)
+	var glow := OmniLight3D.new()
+	glow.light_color = data.color
+	glow.light_energy = 0.4
+	glow.omni_range = 2.8
+	glow.position.y = 1.1
+	root.add_child(glow)
+	var caption := Label3D.new()
+	caption.text = data.name
+	caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	caption.modulate = Color("ffdd98")
+	caption.font_size = 32
+	caption.outline_size = 12
+	caption.pixel_size = 0.006
+	caption.position.y = 2.0
+	root.add_child(caption)
+	root.set_meta("sigil", sigil)
+	root.set_meta("light", glow)
+	root.set_meta("caption", caption)
+	# Three lightweight community additions appear only when the player funds them.
+	# No physics collision, no edits to existing roads or fixed weather.
+	var additions: Array = []
+	for phase in 3:
+		var group := Node3D.new()
+		root.add_child(group)
+		var ornament := MeshInstance3D.new()
+		if phase == 0:
+			var bed := CylinderMesh.new()
+			bed.top_radius = 0.38
+			bed.bottom_radius = 0.5
+			bed.height = 0.28
+			ornament.mesh = bed
+			group.position = Vector3(-1.45, 0.21, -0.5)
+		elif phase == 1:
+			var stand := CylinderMesh.new()
+			stand.top_radius = 0.09
+			stand.bottom_radius = 0.17
+			stand.height = 1.25
+			ornament.mesh = stand
+			group.position = Vector3(1.45, 0.65, -0.55)
+		else:
+			var banner := PrismMesh.new()
+			banner.size = Vector3(0.55, 1.15, 0.14)
+			ornament.mesh = banner
+			group.position = Vector3(-0.6, 0.75, -1.5)
+		var finish := StandardMaterial3D.new()
+		finish.albedo_color = data.color if phase != 0 else Color("6b9951")
+		finish.roughness = 0.75
+		ornament.material_override = finish
+		group.add_child(ornament)
+		group.visible = false
+		additions.append(group)
+	root.set_meta("community_additions", additions)
+	return root
+
+func update_heritage() -> void:
+	for id in heritage_nodes:
+		var mark: Node3D = heritage_nodes[id]
+		var state: String = Heritage.site_state(flags, id)
+		var sigil: MeshInstance3D = mark.get_meta("sigil")
+		var glow: OmniLight3D = mark.get_meta("light")
+		var caption: Label3D = mark.get_meta("caption")
+		var active: bool = state == "Restored"
+		var mat: StandardMaterial3D = sigil.material_override
+		mat.emission_energy_multiplier = 2.4 if active else (0.8 if state == "Discovered" else 0.3)
+		glow.light_energy = 1.8 if active else (0.8 if state == "Discovered" else 0.4)
+		caption.text = Heritage.SITES[id].name + ("  [restored]" if active else "")
+		caption.modulate = Color("a8ffd3") if active else Color("ffdd98")
+		var funded: int = Community.tier(flags, id)
+		var additions: Array = mark.get_meta("community_additions")
+		for phase in additions.size():
+			(additions[phase] as Node3D).visible = active and phase < funded
+
+func chorus_party_ids() -> Array:
+	var ids: Array = [player.class_id]
+	for a in allies:
+		if a.recruited and a.alive:
+			ids.append(a.class_id)
+	return ids
+
+func chorus_remaining() -> int:
+	return chorus_foes.filter(func(e): return is_instance_valid(e) and e.alive).size()
+
+func chorus_prompt(id: String) -> String:
+	if not ChorusEncounter.eligible(flags, id):
+		return ""
+	if chorus_active != "" and chorus_active != id:
+		return "A Chorus is underway elsewhere"
+	if chorus_active == id:
+		if chorus_remaining() > 0:
+			return "Clear the Discords (%d remaining)" % chorus_remaining()
+		return "[E]  Answer the Chorus (%d/%d)" % [chorus_phase + 1, ChorusEncounter.MAX_WAVES]
+	return "[E]  Begin the Chorus encounter"
+
+func chorus_advance(id: String) -> bool:
+	if not ChorusEncounter.eligible(flags, id) or (chorus_active != "" and chorus_active != id):
+		return false
+	if chorus_active == "":
+		chorus_active = id
+		chorus_phase = -1
+	if chorus_remaining() > 0:
+		hud.toast("Quiet the Discords before answering.")
+		return true
+	# Remove finished event enemies so repeated encounters do not accumulate nodes.
+	for e in chorus_foes:
+		if is_instance_valid(e):
+			enemies.erase(e)
+			if target == e:
+				target = null
+			e.queue_free()
+	chorus_foes.clear()
+	chorus_phase += 1
+	if chorus_phase >= ChorusEncounter.MAX_WAVES:
+		var result: Dictionary = ChorusEncounter.completion(flags, id, chorus_party_ids())
+		add_resonance(Heritage.SITES[id].zone, int(result.resonance))
+		player.gain_xp(int(result.xp))
+		hud.banner("Chorus complete", "%d XP  +%d resonance" % [int(result.xp), int(result.resonance)])
+		sfx.play("bell")
+		chorus_active = ""
+		chorus_phase = -1
+		chorus_foes.clear()
+		save_game()
+		return true
+	chorus_foes.clear()
+	var at: Vector3 = Heritage.SITES[id].at
+	var kinds: Array = ChorusEncounter.WAVE_KINDS
+	var number: int = ChorusEncounter.wave_count(chorus_phase, party_count())
+	for n in number:
+		var angle: float = float(n) * TAU / float(number)
+		var offset := Vector3(cos(angle) * 4.2, 0, sin(angle) * 4.2)
+		var foe := _spawn(kinds[chorus_phase], at + offset, maxi(2, ZONE_LEVEL.get(Heritage.SITES[id].zone, 2)))
+		foe.title = "Chorus Discord " + foe.title
+		foe.set_meta("chorus_event", true)
+		foe.respawn = 1e9
+		chorus_foes.append(foe)
+	sfx.play("bell")
+	hud.banner(ChorusEncounter.WAVE_NAMES[chorus_phase], "Quiet %d Discords, then return to the monument" % number)
+	return true
+
+func community_gathering(id: String) -> bool:
+	if not Community.ready(flags, id) or Community.tier(flags, id) < Community.MAX_TIER:
+		return false
+	if chorus_active != "":
+		hud.toast("Finish the active Chorus encounter first.")
+		return false
+	var result: Dictionary = Community.contribute(flags, id)
+	if result.is_empty():
+		hud.toast("The gathering needs %d %s" % [Community.cost(flags, id), Items.ITEMS[Community.material(id)].name])
+		return false
+	add_resonance(Heritage.SITES[id].zone, int(result.resonance))
+	player.gain_xp(int(result.xp))
+	hud.banner("Community Chorus", "The neighbors gather.  +%d XP" % int(result.xp))
+	sfx.play("bell")
+	save_game()
+	return true
+
+func chorus_cancel() -> void:
+	if chorus_active == "":
+		return
+	for e in chorus_foes:
+		if is_instance_valid(e):
+			enemies.erase(e)
+			e.queue_free()
+	chorus_foes.clear()
+	chorus_active = ""
+	chorus_phase = -1
+
+func heritage_prompt() -> String:
+	var id: String = Heritage.site_at(player.global_position)
+	if id == "":
+		return ""
+	var state: String = Heritage.site_state(flags, id)
+	var data: Dictionary = Heritage.SITES[id]
+	if state == "Unknown":
+		return "[E]  Examine " + data.name
+	if state == "Restored":
+		if Community.tier(flags, id) == Community.MAX_TIER:
+			return chorus_prompt(id)
+		var stage: int = Community.tier(flags, id)
+		var cost: int = Community.cost(flags, id)
+		var item: String = Items.ITEMS[Community.material(id)].name
+		return "[E]  %s (%d %s)" % ["Host a Community Chorus" if stage == Community.MAX_TIER else "Build local community works", cost, item]
+	return "[E]  Restore %s (%d %s)" % [data.name, data.count, Items.ITEMS[data.material].name]
+
+func interact_heritage() -> bool:
+	var id: String = Heritage.site_at(player.global_position)
+	if id == "":
+		return false
+	var data: Dictionary = Heritage.SITES[id]
+	var state: String = Heritage.site_state(flags, id)
+	if state == "Unknown":
+		flags.inspected_sites.append(id)
+		discover_region(data.zone)
+		hud.show_dialog(data.name, data.record)
+		sfx.play("quest")
+		update_heritage()
+		save_game()
+	elif state == "Discovered":
+		if Heritage.restore(flags, id):
+			add_resonance(data.zone, 20)
+			player.gain_xp(125)
+			hud.banner(data.name + " restored", "The local song settles.  +125 XP")
+			combat.ring(data.at, 2.2, data.color)
+			sfx.play("bell")
+			update_heritage()
+			save_game()
+		else:
+			hud.toast("Needs %d %s to repair" % [data.count, Items.ITEMS[data.material].name])
+	else:
+		if Community.tier(flags, id) == Community.MAX_TIER:
+			return chorus_advance(id)
+		var progress: Dictionary = Community.contribute(flags, id)
+		if progress.is_empty():
+			hud.toast("Community needs %d %s" % [Community.cost(flags, id), Items.ITEMS[Community.material(id)].name])
+		else:
+			add_resonance(data.zone, int(progress.resonance))
+			player.gain_xp(int(progress.xp))
+			sfx.play("bell")
+			combat.ring(data.at, 2.2, data.color)
+			hud.banner(str(progress.title), "+%d XP  -  neighbors join the song" % int(progress.xp))
+			update_heritage()
+			save_game()
+	return true
+
+func discover_region(zone: String) -> bool:
+	if not Lore.NOTES.has(zone) or zone in flags.discovered_regions:
+		return false
+	flags.discovered_regions.append(zone)
+	sfx.play("quest")
+	hud.banner("New region: %s" % zone, "A field note was added to your journal (J)")
+	save_game()
+	return true
+
+func record_testimony(id: String) -> bool:
+	if not Lore.VOICES.has(id) or id in flags.testimonies:
+		return false
+	flags.testimonies.append(id)
+	sfx.play("quest")
+	hud.toast("An oral history was recorded in your journal")
+	save_game()
+	return true
+
+func add_resonance(zone: String, amount: int) -> void:
+	if amount <= 0 or not Lore.NOTES.has(zone):
+		return
+	var old: int = Lore.resonance(flags, zone)
+	var now: int = mini(100, old + amount)
+	if now == old:
+		return
+	flags.regional_resonance[zone] = now
+	if Lore.resonance_state(old) != Lore.resonance_state(now):
+		hud.toast("%s is now %s" % [zone, Lore.resonance_state(now)])
+	save_game()

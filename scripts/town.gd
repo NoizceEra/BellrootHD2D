@@ -222,6 +222,8 @@ func finish(q: String) -> bool:
 	game.player.gain_xp(d.xp)
 	if d.has("rep"):
 		gain_rep(d.rep)
+	if d.has("region"):
+		game.add_resonance(d.region, 12)
 	game.save_game()
 	return true
 

@@ -1,0 +1,13 @@
+# Optional, manual-deployment blueprint. Review service plan and costs before applying.
+services:
+  - type: web
+    name: bellroot-multiplayer-prototype
+    runtime: node
+    rootDir: multiplayer/server
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
