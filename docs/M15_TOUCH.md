@@ -11,3 +11,6 @@
 - tools/visual_ui_smoke.gd checks compact mode, menu interaction and field notes.
 - Full 439-test regression and real-device touchscreen play remain required before milestone completion.
 - Native headless success does not prove the game can handle browser WebGL context loss; physical Android and iOS sessions are still an M15 release gate.
+
+## Compact landscape layout
+At viewports narrower than 800 logical pixels, combat targets and the joystick use smaller, rebalanced radii; quick items move away from the clustered bottom-right buttons. The 640x360 Godot scene smoke checks every drawn touch-circle pair for overlap, including an interaction button when present. This remains native simulation; a physical orientation, notch/safe-area and real finger test must be completed separately.
