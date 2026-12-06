@@ -13,6 +13,7 @@ const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
+const Heritage := preload("res://scripts/heritage.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
 
 var game: Node
@@ -402,6 +403,8 @@ func _scenery() -> void:
 	for it in Game.ITEMS:
 		important.append(it.pos)
 	important.append_array(Game.WAYSTONES.values())
+	for site in Heritage.SITES.values():
+		important.append(site.at)
 	for zone in Zones.LIST:
 		for i in zone.foes.size():
 			important.append(Zones.spawn_at(zone, i))
