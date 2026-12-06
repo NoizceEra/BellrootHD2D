@@ -11,7 +11,7 @@ A crooked sky track, mismatched shadows and a crater with no verified fragment p
 ## Required release gates
 - [x] Dedicated native Godot region smoke: geography, ordered evidence, no duplicate rewards, JSON round-trip, Lyra/Fen reveal and finite commission; PASS exit 0
 - [x] Existing `world_moments_smoke.gd` PASS on six trails; `world_visual_smoke.gd` PASS on integrated scenes
-- [ ] Full 439+ native Godot regression suite with exit code zero
+- [x] Full integrated native Godot selftest, including M18+M19 and existing game: **447 PASS, zero FAIL, exit 0**
 - [ ] In-game camera/walkability/nearby NPC and dungeon entrances checked manually
 - [ ] WebGL browser preview READY and actual physical iOS/Android QA with M15 save/touch/context stability
 - [ ] Owner GDD narrative/art acceptance before production merge
