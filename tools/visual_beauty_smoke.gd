@@ -27,5 +27,25 @@ func _initialize() -> void:
         push_error("V02_FAIL: foliage must offer still and shader paths")
         quit(1)
         return
-    print("VISUAL_BEAUTY_SMOKE_PASS: six grades, lite fallback and both foliage materials")
+    var holder := Node3D.new()
+    var zone: Dictionary = {"at": Vector2(110, -50)}
+    var seed := RandomNumberGenerator.new()
+    seed.seed = 81634
+    Vistas._scatter_blooms(holder, zone, Vistas.ACCENTS["Reedmarsh"], true, seed)
+    var blooms: MultiMeshInstance3D = holder.get_node_or_null("MeadowBlooms")
+    if blooms == null or blooms.multimesh.instance_count != 16 or holder.get_child_count() != 1:
+        push_error("V02_FAIL: lite blooms must remain one 16-instance decorative draw surface")
+        quit(1)
+        return
+    holder.free()
+    for zone_name in Vistas.ACCENTS:
+        var zone_detail := Node3D.new()
+        var region := {"name": zone_name, "at": Vector2(110, -50)}
+        Vistas._details(zone_detail, region, true)
+        if zone_detail.get_child_count() != 1:
+            push_error("V02_FAIL: lite scenic detail missing in " + zone_name)
+            quit(1)
+            return
+        zone_detail.free()
+    print("VISUAL_BEAUTY_SMOKE_PASS: six grades, lite fallback, wind materials, bloom budget and scenic details")
     quit(0)

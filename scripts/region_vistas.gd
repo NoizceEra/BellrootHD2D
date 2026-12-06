@@ -42,6 +42,47 @@ void fragment() {
     mat.shader = shader
     return mat
 
+## A separate shared material for petals/reeds. No per-instance shaders or lights.
+static func _petal_material() -> StandardMaterial3D:
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color.WHITE
+    mat.vertex_color_use_as_albedo = true
+    mat.roughness = 0.9
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    return mat
+
+## Cluster silhouettes are decorative meshes only: no shadows, physics or AI.
+## Reuses one MultiMesh draw surface for all 6 territories.
+static func _scatter_blooms(holder: Node3D, zone: Dictionary, colors: Array, lite: bool, seed: RandomNumberGenerator) -> void:
+    var petals := PrismMesh.new()
+    petals.size = Vector3(0.18, 0.13, 0.28)
+    petals.material = _petal_material()
+    var instances := MultiMesh.new()
+    instances.transform_format = MultiMesh.TRANSFORM_3D
+    instances.use_colors = true
+    instances.mesh = petals
+    var count := 16 if lite else 64
+    instances.instance_count = count
+    var anchor := Vector3(float(zone.at.x), 0.0, float(zone.at.y))
+    for i in count:
+        var x := seed.randf_range(5.0, Zones.WIDTH - 5.0)
+        var z := seed.randf_range(5.0, Zones.DEPTH - 5.0)
+        var world_z := anchor.z + z
+        # Road/belfry access and important encounter sight lines remain open.
+        var safe := absf(world_z - Zones.road_z(zone)) > 5.5
+        var size := seed.randf_range(0.55, 1.0) if safe else 0.12
+        var basis := Basis(Vector3.UP, seed.randf_range(-PI, PI))
+        basis = basis.scaled(Vector3.ONE * size)
+        instances.set_instance_transform(i, Transform3D(basis, Vector3(anchor.x + x, 0.08 * size, world_z)))
+        var accent: Color = colors[(i + 1) % colors.size()]
+        instances.set_instance_color(i, accent.lightened(0.12))
+    var layer := MultiMeshInstance3D.new()
+    layer.name = "MeadowBlooms"
+    layer.multimesh = instances
+    layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    layer.visibility_range_end = 28.0 if lite else 56.0
+    holder.add_child(layer)
+
 static func _stone_material(color: Color) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
@@ -97,12 +138,41 @@ static func build(host: Node3D, lite: bool) -> void:
         meadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         meadow.visibility_range_end = 36.0 if lite else 80.0
         holder.add_child(meadow)
+        _scatter_blooms(holder, zone, colors, lite, seed)
+        _details(holder, zone, lite)
 
         # A nonblocking scenic model announces the biome without obstructing roads.
         var center: Vector3 = Vector3(anchor.x + Zones.WIDTH * 0.5, 0.0, anchor.z + Zones.DEPTH * 0.48)
         _landmark(holder, zone_name, center, colors, lite)
         # The established model is the region's readable landmark. No
         # extra blocking rock cluster is placed on the player's sightline.
+
+## Scenic clusters use existing Bellroot meshes and avoid quest landmarks.
+## Keeping them far from roads prevents collisions or NPC occlusion.
+static func _details(holder: Node3D, zone: Dictionary, lite: bool) -> void:
+    var palette := {
+        "Reedmarsh": ["lilypad", "fern"],
+        "Amber Fields": ["flowers_gold", "dewbush"],
+        "Glasswater Shore": ["flowers_blue", "crystals"],
+        "Emberdeep": ["shroom_amber", "mossy_rock"],
+        "Starfall Heights": ["shroom_violet", "crystals"],
+        "The Silent Root": ["shroom_violet", "mossy_rock"]
+    }
+    var ids: Array = palette.get(str(zone.name), [])
+    var anchor := Vector3(float(zone.at.x), 0.0, float(zone.at.y))
+    for i in range(1 if lite else 3):
+        var asset_id: String = str(ids[i % ids.size()])
+        var scene: PackedScene = load("res://art/models/%s.glb" % asset_id)
+        if scene == null:
+            continue
+        var model: Node3D = scene.instantiate()
+        model.name = "ScenicDetail_%d" % i
+        var x := 11.0 + float(i) * 18.0
+        var z := 10.0 if i % 2 == 0 else 15.0
+        model.position = anchor + Vector3(x, 0, z)
+        model.rotation.y = float(i) * 1.31
+        model.scale = Vector3.ONE * (0.46 if lite else 0.65)
+        holder.add_child(model)
 
 ## An established HD-2D model gives each region a deliberate silhouette.
 ## The landmark is scenic, never a new quest marker or movement barrier.
