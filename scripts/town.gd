@@ -191,6 +191,8 @@ func interact() -> bool:
 func quest_of(npc: String) -> String:
 	if npc == "board":
 		return "bounty"
+	if npc == "ilex" and WorldMoments.clue_count(game.flags, "amber") < 3:
+		return ""
 	for q in Items.QUESTS:
 		if Items.QUESTS[q].giver == npc and not game.flags.quests.get(q, {}).get("done", false) \
 				and Items.QUESTS[q].get("after", []).all(func(p): return game.flags.quests.get(p, {}).get("done", false)):

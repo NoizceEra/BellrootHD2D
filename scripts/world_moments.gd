@@ -169,6 +169,8 @@ static func check_crossing(flags: Dictionary) -> Dictionary:
 ## First-contact cast are neighbors, not selectable races.
 static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
 	match npc:
+		"ilex": return clue_count(flags, "amber") >= 1
+		"bram": return clue_count(flags, "amber") >= 2
 		"orra": return marsh_reply_claimed(flags)
 		"hesh": return crossing_checked(flags)
 	return true
@@ -224,6 +226,13 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 ## A completed trail remains a local interpretation, not definitive chronology.
 static func witness_response(flags: Dictionary, npc: String) -> String:
 	var region := ""
+	if npc == "ilex" or npc == "bram":
+		var found: int = clue_count(flags, "amber")
+		if found == 0 or (npc == "bram" and found < 2):
+			return ""
+		if npc == "ilex":
+			return "The rootlet might be dormant, but I have no proof." if found == 3 else "That resin sealed the seed without crushing it. I want a second record before naming it alive."
+		return "Three marks still do not make a living root. Preserve the specimen before guessing its age." if found == 3 else "I have split dead branches with the same markings. There may be no seed here to wake."
 	if npc == "wick":
 		region = "fogwood"
 	elif npc == "morel":

@@ -24,3 +24,8 @@ Each clue uses the existing Trail/Field Notes system, one-time chests and famili
 - Full integrated Godot 439+ regression, preview READY and explicit release approval.
 
 Owner lore review: do not claim the seed predates the Bell or was revived; the records contain competing explanations rather than definitive cosmology.
+
+### Second slice: living Amber Fields witnesses and local commission
+- Ilex, a naturalist in farmer colors, and Bram, a salvage worker in tinker clothing, appear as named talkable NPCs only after the first and second recorded clues respectively. Their statements change after all three records, never claiming a definitive origin or revived seed.
+- Ilex offers the optional single-completion **Preserve the Evidence** field commission only after all three records: 5 real Rootbark consumed for one Tonic, 180 Chimes and 300 XP. The existing quest completion flag prevents claiming twice.
+- `tools/m16_npc_smoke.gd`: verifies region coordinates, staged reveal, no unseen testimony, quest unlock, real materials and repeat-reward denial. Native Godot smoke PASS. Physical playability and full post-change regression still required.
