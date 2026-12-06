@@ -428,7 +428,9 @@ func run() -> void:
 		game.interact()
 	var talk := func():
 		game.hud.dialog_panel.visible = false
-		p.global_position = game.villager.global_position + Vector3(0, 0, 1)
+		# Approach Elder Wren from the north. Mina's nearby lantern route can
+		# otherwise intercept the interaction when her walk crosses the south side.
+		p.global_position = game.villager.global_position + Vector3(0, 0, -1)
 		game.interact()
 		game.hud.dialog_panel.visible = false
 	talk.call()

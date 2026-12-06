@@ -1,5 +1,5 @@
 # Milestone 13 — Reedmarsh: First Signs of an Older Calendar
-Status: first exploration slice on a stacked draft branch, not production.
+Status: release candidate. Frog/toad player identity preserved; three-stage investigation and two turtle NPCs integrated. Production merge pending final regression and deployment verification.
 
 ## Narrative purpose
 The GDD calls for gradual introductions to other communities and incompatible systems of remembering history. Reedmarsh is already a level-12 wetland on the main map. Before new species art or a full cultural quest arc ships, a single shell-shaped **Reedmark Tally** hints that some marsh travelers count recurring floods and flowering reeds rather than numbered Bell years.
@@ -38,4 +38,4 @@ QA: dedicated NPC smoke verifies discovery gates, actor positioning, all six war
 - Before production merge: full test suite, desktop/windowed and small-viewport inspection, browser preview verification, and regression review.
 - Keep shared multiplayer state, guilds and public MMO claims outside this milestone until server authority is verified.
 
-Milestone 13 is **not complete**; this commit delivers only its first discoverable artifact.
+Release scope: Reedmarsh's first-contact story, Orra and Hesh as stationary NPCs, three outfit variants each and origin-compatible sprite layouts. True eight-way bespoke animation, wearable equipment rigging, and optional playable races are future scope, not required for this NPC-first milestone. Real-device mobile WebGL verification remains a separate platform QA item.
