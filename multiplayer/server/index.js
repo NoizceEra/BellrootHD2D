@@ -44,6 +44,32 @@ function collides(x, z) {
   return WALLS.some(w => Math.abs(x - w.x) < w.hx + ACTOR_RADIUS &&
     Math.abs(z - w.z) < w.hz + ACTOR_RADIUS);
 }
+// Reject shots through walls. Slab intersection is evaluated against the
+// authored rectangles inflated slightly to avoid edge-grazing exploits.
+function lineOfSight(ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az;
+  for (const wall of WALLS) {
+    const minX = wall.x - wall.hx - 0.05;
+    const maxX = wall.x + wall.hx + 0.05;
+    const minZ = wall.z - wall.hz - 0.05;
+    const maxZ = wall.z + wall.hz + 0.05;
+    let enter = 0, exit = 1;
+    let missed = false;
+    for (const [p, d, min, max] of [[ax, dx, minX, maxX], [az, dz, minZ, maxZ]]) {
+      if (Math.abs(d) < 1e-9) {
+        if (p < min || p > max) { missed = true; break; }
+      } else {
+        const t1 = (min - p) / d, t2 = (max - p) / d;
+        enter = Math.max(enter, Math.min(t1, t2));
+        exit = Math.min(exit, Math.max(t1, t2));
+        if (enter > exit) { missed = true; break; }
+      }
+    }
+    if (!missed && enter <= exit) return false;
+  }
+  return true;
+}
+
 function moveActor(actor, dx, dz) {
   // Swept substeps prevent crossing thin walls on low-FPS simulation spikes.
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.15));
@@ -132,10 +158,19 @@ function updateEnemies(room) {
     }
     if (distance > ENEMY_ATTACK_RANGE) {
       const step = Math.min(ENEMY_SPEED * TICK_MS / 1000, distance - ENEMY_ATTACK_RANGE);
+      const beforeX = enemy.x, beforeZ = enemy.z;
       moveActor(enemy, enemy.facing_x * step, enemy.facing_z * step);
+      // Slide along a blocked wall instead of pressing against it forever.
+      // A deterministic tangent also avoids jitter at sharp obstacle corners.
+      if (Math.hypot(enemy.x - beforeX, enemy.z - beforeZ) < step * 0.2) {
+        const clockwise = (enemy.x + enemy.z) >= 0;
+        const tx = clockwise ? -enemy.facing_z : enemy.facing_z;
+        const tz = clockwise ? enemy.facing_x : -enemy.facing_x;
+        moveActor(enemy, tx * step, tz * step);
+      }
       distance = Math.hypot(target.x - enemy.x, target.z - enemy.z);
     }
-    if (distance <= ENEMY_ATTACK_RANGE && room.timeMs - enemy.lastAttack >= ENEMY_ATTACK_COOLDOWN_MS) {
+    if (distance <= ENEMY_ATTACK_RANGE && lineOfSight(enemy.x, enemy.z, target.x, target.z) && room.timeMs - enemy.lastAttack >= ENEMY_ATTACK_COOLDOWN_MS) {
       enemy.lastAttack = room.timeMs;
       target.hp = Math.max(0, target.hp - ENEMY_ATTACK_DAMAGE);
       if (target.hp === 0) {
@@ -234,7 +269,8 @@ function handleMessage(ws, raw, rooms) {
     player.lastPulse = room.timeMs;
     let hits = 0;
     for (const enemy of room.event.enemies) {
-      if (enemy.hp <= 0 || Math.hypot(enemy.x - player.x, enemy.z - player.z) > PULSE_RADIUS) continue;
+      if (enemy.hp <= 0 || Math.hypot(enemy.x - player.x, enemy.z - player.z) > PULSE_RADIUS ||
+          !lineOfSight(player.x, player.z, enemy.x, enemy.z)) continue;
       enemy.hp = Math.max(0, enemy.hp - PULSE_DAMAGE);
       hits++;
     }
@@ -247,7 +283,8 @@ function handleMessage(ws, raw, rooms) {
     const enemy = room.event.enemies.find(e => e.id === msg.target_id && e.hp > 0);
     const attack = CLASS_ATTACKS[player.class_id];
     if (!enemy || room.timeMs - player.lastAttack < attack.cooldown_ms ||
-        Math.hypot(player.x - enemy.x, player.z - enemy.z) > attack.range) return;
+        Math.hypot(player.x - enemy.x, player.z - enemy.z) > attack.range ||
+        !lineOfSight(player.x, player.z, enemy.x, enemy.z)) return;
     player.lastAttack = room.timeMs;
     enemy.hp = Math.max(0, enemy.hp - attack.damage);
     checkWaveClear(room);
@@ -315,4 +352,4 @@ if (require.main === module) {
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
 }
-module.exports = { createApp };
+module.exports = { createApp, geometry: { lineOfSight, moveActor, collides } };

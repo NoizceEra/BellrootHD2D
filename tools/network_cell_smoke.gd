@@ -67,5 +67,12 @@ func _run() -> void:
 		quit(1)
 		return
 	print("CELL_SMOKE_PASS: Godot Bell Pulse reduced server-owned enemy HP")
+	var rings: Array = client.find_children("Network Bell Pulse", "MeshInstance3D", true, false)
+	if rings.is_empty():
+		push_error("CELL_SMOKE_FAIL: server Bell Pulse did not create visible ring")
+		client.disconnect_online(false)
+		quit(1)
+		return
+	print("CELL_SMOKE_PASS: server Bell Pulse created visible ring")
 	client.disconnect_online(false)
 	quit(0)

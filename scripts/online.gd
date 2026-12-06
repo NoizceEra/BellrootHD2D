@@ -177,7 +177,12 @@ func _receive(data: Dictionary) -> void:
 		"snapshot":
 			_update_entities(data)
 		"event":
-			_notify("Server Chorus: %s, wave %s" % [str(data.get("name", "")), str(data.get("phase", ""))])
+			var event_name: String = str(data.get("name", ""))
+			if event_name == "bell_pulse":
+				_pulse_effect(str(data.get("player_id", "")))
+				_notify("Bell Pulse struck %d Discords" % int(data.get("hits", 0)))
+			else:
+				_notify("Server Chorus: %s, wave %s" % [event_name, str(data.get("phase", ""))])
 		"error":
 			_notify("Online server: " + str(data.get("code", "error")))
 
@@ -304,3 +309,31 @@ func _build_cell(data: Dictionary) -> void:
 	for b in [-size, size]:
 		_cell_block(Vector3(b, 0.3, 0), Vector3(0.25, 0.6, size * 2.0), Color("827762"))
 		_cell_block(Vector3(0, 0.3, b), Vector3(size * 2.0, 0.6, 0.25), Color("827762"))
+
+func _pulse_effect(caster_id: String) -> void:
+	var caster: Node3D
+	if caster_id == peer_id:
+		caster = self_avatar
+	elif ghosts.has(caster_id):
+		caster = ghosts[caster_id]
+	if not is_instance_valid(caster):
+		return
+	var ring := MeshInstance3D.new()
+	ring.name = "Network Bell Pulse"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.8
+	torus.outer_radius = 1.05
+	ring.mesh = torus
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(1.0, 0.85, 0.48, 0.85)
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material_override = material
+	ring.position = caster.position + Vector3(0, 0.22, 0)
+	add_child(ring)
+	var pulse_tween := create_tween()
+	pulse_tween.set_parallel()
+	pulse_tween.tween_property(ring, "scale", Vector3(4.5, 1.0, 4.5), 0.48)
+	pulse_tween.tween_property(material, "albedo_color:a", 0.0, 0.48)
+	pulse_tween.set_parallel(false)
+	pulse_tween.tween_callback(ring.queue_free)
