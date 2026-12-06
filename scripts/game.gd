@@ -25,6 +25,7 @@ const Lore := preload("res://scripts/lore.gd")
 const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
 const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
+const Online := preload("res://scripts/online.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -84,6 +85,7 @@ var heritage_nodes := {}
 var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
+var online: Node3D
 var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
@@ -184,6 +186,10 @@ func setup(w: Node3D, p: Node3D) -> void:
 	hud.game = self
 	add_child(hud)
 	hud.build()
+	# Never connects without a deliberate F8 developer action.
+	online = Online.new()
+	online.game = self
+	world.add_child(online)
 	update_world()
 
 static func fresh_flags() -> Dictionary:
@@ -701,6 +707,8 @@ func choose_class(id: String) -> void:
 	say("You are %s, the %s." % [player.title, Data.CLASSES[id].title])
 
 func new_game(id: String) -> void:
+	if online != null:
+		online.disconnect_online()
 	chorus_cancel()
 	last_discovery_zone = ""
 	dungeon.leave(false)
@@ -1204,6 +1212,8 @@ func save_game() -> void:
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options}))
 
 func load_game() -> bool:
+	if online != null:
+		online.disconnect_online()
 	chorus_cancel()
 	last_discovery_zone = ""
 	if not has_save():
@@ -1349,6 +1359,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var k: Key = event.physical_keycode
 		if k == KEY_ESCAPE:
 			hud.escape()
+		elif started and k == KEY_F8:
+			online.toggle()
+		elif started and k == KEY_F7:
+			online.event_action()
+		elif started and k == KEY_F6:
+			online.attack_echo()
 		elif started and (k == KEY_Q or k == KEY_E) and hud.flip_menu(-1 if k == KEY_Q else 1):
 			pass
 		elif started and k == KEY_O:
