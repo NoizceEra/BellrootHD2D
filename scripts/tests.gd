@@ -659,7 +659,8 @@ func run() -> void:
 		town.on_kill(discord)
 	check(Items.count(f, "shard") == 3 and town.finish("bounty") and f.bounty == 1 and not f.quests.has("bounty"), "bounties repeat with a new target")
 	for id in Items.NPCS:
-		p.global_position = Items.NPCS[id].at + Vector3(0, 0, 1.0)
+		# Patrols can move after the world starts; greet their actual position.
+		p.global_position = town.npc_position(id) + Vector3(0, 0, 1.0)
 		check(town.nearby() == id, "can reach " + id)
 	p.global_position = Items.NPCS.tansy.at + Vector3(0, 0, 1.0)
 	for mode in ["bag", "journal"]:
@@ -1184,6 +1185,14 @@ func run() -> void:
 		print("unreachable in Cloudgrove: ", cg_cut_off)
 	check(cg_goals.size() == 24 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
 	check(["luma", "finch", "mira", "bellin", "aster"].all(func(n): return cg_sky.walkable(cg_people[n].at.x, cg_people[n].at.z)), "five new Cloudgrove townsfolk stand on walkable islands")
+	var cloud_walks_valid := true
+	for id in ["luma", "bellin", "finch", "aster", "mira"]:
+		var route: Dictionary = game.town.WALKS.get(id, {})
+		cloud_walks_valid = cloud_walks_valid and route.has("points") and route.has("speed")
+		for point in route.get("points", []):
+			cloud_walks_valid = cloud_walks_valid and cg_sky.walkable(point.x, point.z)
+	check(cloud_walks_valid, "five Cloudgrove residents have fully walkable daily routes")
+
 	var cg_quests8: Array = ["cg_nursery", "cg_silks", "cg_routes", "cg_bellhouse", "cg_stargap"]
 	check(cg_quests8.all(func(q): return Items.QUESTS.has(q) and Items.NPCS.has(Items.QUESTS[q].giver)), "five new Cloudgrove quest givers have registered quests")
 	check(["dewdrift", "kitefen", "driftglass"].all(func(id): return cg_rooms2.FINDS.has(id) and cg_rooms2.gather_spot(id, 0).distance_to(cg_rooms2.gather_spot(id, 1)) > 2.0), "three Cloudgrove interiors have paired discoverable caches")

@@ -22,6 +22,18 @@ const WALKS := {
 		"speed": 0.81, "start": 1.45, "rests": [2.6, 3.4, 1.7, 1.9],
 		"points": [Vector3(-9.5, 0, 1.9), Vector3(-9.8, 0, 3.4), Vector3(-7.5, 0, 3.7)]
 	},
+	# Cloudgrove's newest residents keep short, predictable walks on their
+	# own connected island. They stop in place for player interactions.
+	"luma": {"speed": 0.72, "start": 1.1, "rests": [2.5, 2.1, 2.9],
+		"points": [Vector3(-24.0, 0, -169.0), Vector3(-22.0, 0, -168.0)]},
+	"bellin": {"speed": 0.69, "start": 2.2, "rests": [2.0, 3.0, 1.8],
+		"points": [Vector3(81.0, 0, -169.0), Vector3(85.0, 0, -171.0)]},
+	"finch": {"speed": 0.84, "start": 1.7, "rests": [1.7, 2.1, 2.9],
+		"points": [Vector3(35.0, 0, -138.0), Vector3(32.0, 0, -139.0)]},
+	"aster": {"speed": 0.61, "start": 3.4, "rests": [3.0, 2.6, 2.2],
+		"points": [Vector3(25.0, 0, -215.0), Vector3(32.0, 0, -215.0)]},
+	"mira": {"speed": 0.66, "start": 1.6, "rests": [2.8, 1.9, 2.5],
+		"points": [Vector3(103.0, 0, -169.0), Vector3(105.0, 0, -172.0)]},
 }
 
 var game: Node
