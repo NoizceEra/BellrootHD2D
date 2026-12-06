@@ -1305,14 +1305,14 @@ func run() -> void:
 	check(game.chorus_prompt(relic_id).contains("Begin"), "completed community prompts combat challenge")
 	check(game.chorus_advance(relic_id) and game.chorus_phase == 0 and game.chorus_remaining() > 0, "first Discord wave begins")
 	check(game.chorus_advance(relic_id) and game.chorus_phase == 0, "cannot advance until the current wave is cleared")
-	for foe in game.chorus_foes:
-		foe.alive = false
+	for chorus_enemy in game.chorus_foes:
+		chorus_enemy.alive = false
 	check(game.chorus_advance(relic_id) and game.chorus_phase == 1 and game.chorus_remaining() > 0, "second wave follows first")
-	for foe in game.chorus_foes:
-		foe.alive = false
+	for chorus_enemy in game.chorus_foes:
+		chorus_enemy.alive = false
 	check(game.chorus_advance(relic_id) and game.chorus_phase == 2 and game.chorus_remaining() > 0, "third wave follows second")
-	for foe in game.chorus_foes:
-		foe.alive = false
+	for chorus_enemy in game.chorus_foes:
+		chorus_enemy.alive = false
 	check(game.chorus_advance(relic_id) and game.chorus_active == "" and game.chorus_foes.is_empty(), "cleared third wave completes and cleans up")
 	check(int(game.flags.chorus_encounters.get(relic_id, 0)) == 1, "combat Chorus records its first clear once")
 	game.save_game()
