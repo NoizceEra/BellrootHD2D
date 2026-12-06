@@ -23,6 +23,7 @@ const Look := preload("res://scripts/look.gd")
 const Items := preload("res://scripts/items.gd")
 const Lore := preload("res://scripts/lore.gd")
 const Heritage := preload("res://scripts/heritage.gd")
+const Community := preload("res://scripts/community.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -185,7 +186,7 @@ static func fresh_flags() -> Dictionary:
 	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
 		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
 		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
-		"inspected_sites": [], "restored_sites": []}
+		"inspected_sites": [], "restored_sites": [], "community_tiers": {}, "community_gatherings": {}}
 
 ## A visible, non-blocking monument in the world. No changes to roads or fixed weather.
 func _heritage_marker(id: String) -> Node3D:
@@ -235,6 +236,40 @@ func _heritage_marker(id: String) -> Node3D:
 	root.set_meta("sigil", sigil)
 	root.set_meta("light", glow)
 	root.set_meta("caption", caption)
+	# Three lightweight community additions appear only when the player funds them.
+	# No physics collision, no edits to existing roads or fixed weather.
+	var additions: Array = []
+	for phase in 3:
+		var group := Node3D.new()
+		root.add_child(group)
+		var ornament := MeshInstance3D.new()
+		if phase == 0:
+			var bed := CylinderMesh.new()
+			bed.top_radius = 0.38
+			bed.bottom_radius = 0.5
+			bed.height = 0.28
+			ornament.mesh = bed
+			group.position = Vector3(-1.45, 0.21, -0.5)
+		elif phase == 1:
+			var stand := CylinderMesh.new()
+			stand.top_radius = 0.09
+			stand.bottom_radius = 0.17
+			stand.height = 1.25
+			ornament.mesh = stand
+			group.position = Vector3(1.45, 0.65, -0.55)
+		else:
+			var banner := PrismMesh.new()
+			banner.size = Vector3(0.55, 1.15, 0.14)
+			ornament.mesh = banner
+			group.position = Vector3(-0.6, 0.75, -1.5)
+		var finish := StandardMaterial3D.new()
+		finish.albedo_color = data.color if phase != 0 else Color("6b9951")
+		finish.roughness = 0.75
+		ornament.material_override = finish
+		group.add_child(ornament)
+		group.visible = false
+		additions.append(group)
+	root.set_meta("community_additions", additions)
 	return root
 
 func update_heritage() -> void:
@@ -250,6 +285,10 @@ func update_heritage() -> void:
 		glow.light_energy = 1.8 if active else (0.8 if state == "Discovered" else 0.4)
 		caption.text = Heritage.SITES[id].name + ("  [restored]" if active else "")
 		caption.modulate = Color("a8ffd3") if active else Color("ffdd98")
+		var funded: int = Community.tier(flags, id)
+		var additions: Array = mark.get_meta("community_additions")
+		for phase in additions.size():
+			(additions[phase] as Node3D).visible = active and phase < funded
 
 func heritage_prompt() -> String:
 	var id: String = Heritage.site_at(player.global_position)
@@ -260,7 +299,10 @@ func heritage_prompt() -> String:
 	if state == "Unknown":
 		return "[E]  Examine " + data.name
 	if state == "Restored":
-		return data.name + " — the song is steady"
+		var stage: int = Community.tier(flags, id)
+		var cost: int = Community.cost(flags, id)
+		var item: String = Items.ITEMS[Community.material(id)].name
+		return "[E]  %s (%d %s)" % ["Host a Community Chorus" if stage == Community.MAX_TIER else "Build local community works", cost, item]
 	return "[E]  Restore %s (%d %s)" % [data.name, data.count, Items.ITEMS[data.material].name]
 
 func interact_heritage() -> bool:
@@ -288,7 +330,17 @@ func interact_heritage() -> bool:
 		else:
 			hud.toast("Needs %d %s to repair" % [data.count, Items.ITEMS[data.material].name])
 	else:
-		hud.toast("This monument has been restored")
+		var progress: Dictionary = Community.contribute(flags, id)
+		if progress.is_empty():
+			hud.toast("Community needs %d %s" % [Community.cost(flags, id), Items.ITEMS[Community.material(id)].name])
+		else:
+			add_resonance(data.zone, int(progress.resonance))
+			player.gain_xp(int(progress.xp))
+			sfx.play("bell")
+			combat.ring(data.at, 2.2, data.color)
+			hud.banner(str(progress.title), "+%d XP  -  neighbors join the song" % int(progress.xp))
+			update_heritage()
+			save_game()
 	return true
 
 func _item_node(it: Dictionary) -> Node3D:
