@@ -435,6 +435,12 @@ func _talk() -> void:
 			_button(col, pick[1], func():
 				if game.town.choose_sky(pick[0]):
 					close(), 220.0)
+	for id in Community.WORKS:
+		if Community.WORKS[id].npc == npc and Community.tier(game.flags, id) == Community.MAX_TIER:
+			hud.divider(col)
+			hud._heading(col, "Community Chorus", 17, Color("a8eac9"))
+			_text(col, "Bring %d %s for a peaceful gathering, or return to the monument to face a three-wave Chorus encounter." % [Community.cost(game.flags, id), Items.ITEMS[Community.material(id)].name], 14, Color("f4ead4"), 440.0)
+			_button(col, "Host community gathering", func(): game.community_gathering(id), 250.0, Community.can_contribute(game.flags, id))
 	var q: String = game.town.quest_of(npc)
 	if q != "":
 		var d: Dictionary = game.town.quest_data(q)
@@ -582,7 +588,9 @@ func _journal() -> void:
 						_text(body, Community.description(game.flags, id), 13, Color("f4ead4"), 520.0)
 						_text(body, "Contribution: %d %s" % [Community.cost(game.flags, id), Items.ITEMS[Community.material(id)].name], 13, Color("c8c0e0"), 520.0)
 						if stage == Community.MAX_TIER:
-							_text(body, "Chorus gatherings hosted: %d" % int(game.flags.community_gatherings.get(id, 0)), 13, Color("bfe8c0"), 520.0)
+							_text(body, "Peaceful gatherings hosted: %d" % int(game.flags.community_gatherings.get(id, 0)), 13, Color("bfe8c0"), 520.0)
+							_text(body, "Combat Chorus encounters cleared: %d" % int(game.flags.chorus_encounters.get(id, 0)), 13, Color("bfe8c0"), 520.0)
+							_text(body, "Talk to the local keeper to host a gathering, or use the monument to fight a three-wave encounter. Solo or with AI allies.", 13, Color("c8c0e0"), 520.0)
 		hud.divider(body)
 		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
 		var heard := 0
