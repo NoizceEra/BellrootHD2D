@@ -1,6 +1,8 @@
 extends RefCounted
 ## Buildings you can walk into. Each room sits far south of the map; its door stands out in the world.
 
+const LodgeLife := preload("res://scripts/lodge_life.gd")
+
 const SPACING := 30.0
 const ROOM_Z := 170.0
 const W := 12.0
@@ -51,7 +53,17 @@ static func named(name: String) -> bool:
 static func _can_rest(id: String) -> bool:
 	return LIST[id].kind in ["inn", "lodge"]
 
-## What E does here: ["enter"|"leave"|"rest"|"chest", room id], or [].
+static func counter_spot(id: String) -> Vector3:
+	return centre(id) + LodgeLife.COUNTER_OFFSET
+
+static func active_lodge_counter(game: Node) -> String:
+	var p: Vector3 = game.player.global_position
+	var id := at(p)
+	if LodgeLife.LODGES.has(id) and p.distance_to(counter_spot(id)) < LodgeLife.COUNTER_REACH:
+		return id
+	return ""
+
+## What E does here: ["enter"|"leave"|"rest"|"chest"|"lodge", room id], or [].
 static func action(game: Node) -> Array:
 	var p: Vector3 = game.player.global_position
 	var inside := at(p)
@@ -66,12 +78,16 @@ static func action(game: Node) -> Array:
 		return ["rest", inside]
 	if LIST[inside].has("chimes") and not inside in game.flags.chests and p.distance_to(chest_spot(inside)) < 1.8:
 		return ["chest", inside]
+	if LodgeLife.LODGES.has(inside) and p.distance_to(counter_spot(inside)) < LodgeLife.COUNTER_REACH:
+		return ["lodge", inside]
 	return []
 
 static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0] == "lodge":
+		return "[E]  Talk to %s" % LodgeLife.LODGES[a[1]].keeper
 	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest"}[a[0]]
 
 static func interact(game: Node) -> bool:
@@ -80,6 +96,10 @@ static func interact(game: Node) -> bool:
 		return false
 	var id: String = a[1]
 	match a[0]:
+		"lodge":
+			game.sfx.play("ui")
+			game.hud.windows.open("lodge")
+			return true
 		"enter":
 			if game.in_combat():
 				game._deny("Cannot go in while in combat")
@@ -109,7 +129,10 @@ static func build(world: Node) -> void:
 		if r.has("house"):
 			world._house(r.door + Vector3(0, 0, -1.9), 3.2, 2.6, 2.4, world.mats.plaster, world.mats.roof_red)
 		# a lit doormat marks every way in
-		world._box(r.door + Vector3(0, 0.03, -0.3), Vector3(1.1, 0.05, 0.6), world._glow(Color("ffcf5e"), 0.8))
+		var accent: Color = LodgeLife.LODGES[id].accent if LodgeLife.LODGES.has(id) else Color("ffcf5e")
+		world._box(r.door + Vector3(0, 0.03, -0.3), Vector3(1.1, 0.05, 0.6), world._glow(accent, 0.8))
+		if LodgeLife.LODGES.has(id):
+			world._box(r.door + Vector3(1.02, 1.45, -0.27), Vector3(0.20, 0.32, 0.18), world._glow(accent, 1.25))
 		_room(world, id)
 
 static func _room(world: Node, id: String) -> void:
@@ -141,6 +164,8 @@ static func _room(world: Node, id: String) -> void:
 				world._box(bed + Vector3(0, 0.55, 0.15), Vector3(1.0, 0.14, 1.5), m.roof_blue)
 				world._box(bed + Vector3(0, 0.6, -0.75), Vector3(0.8, 0.18, 0.4), m.plaster)
 			_table(world, c + Vector3(2.6, 0, 1.2))
+			if kind == "lodge":
+				LodgeLife.furnish(world, id, c)
 		"store":
 			world._box(c + Vector3(1.6, 0.5, -1.4), Vector3(3.4, 1.0, 0.8), m.wood, true)
 			for p in [Vector3(-4.8, 0.4, -3.2), Vector3(-4.0, 0.4, -3.4), Vector3(-4.6, 1.2, -3.3), Vector3(4.9, 0.4, -3.2), Vector3(4.9, 0.4, 1.8)]:

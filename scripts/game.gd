@@ -132,6 +132,12 @@ func setup(w: Node3D, p: Node3D) -> void:
 		var sky_foe := _spawn(f[0], Cloudgrove.CENTRE + Vector3(f[1], 0, f[2]), f[3])
 		sky_foe.title = "Cloud %s" % sky_foe.title
 		sky_foe.base_tint = Color(0.85, 1.0, 1.35)
+		var style: Dictionary = Cloudgrove.foe_style(f)
+		if not style.is_empty():
+			sky_foe.title = style.title
+			sky_foe.base_tint = style.tint
+			if style.elite:
+				sky_foe.make_elite()
 	boss = _spawn("boss", BOSS_AT, 4)
 	for it in ITEMS:
 		item_nodes[it.id] = _item_node(it)

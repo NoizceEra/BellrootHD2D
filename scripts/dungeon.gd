@@ -8,7 +8,8 @@ const CENTRE := Vector3(0, 0, 110)                       # the Belfry's arena
 const DOOR := Vector3(5.2, 0, 4.2)                       # and its entrance in Chimecross
 const STAIR := CENTRE + Vector3(0, 0, -6.5)
 const EXIT := CENTRE + Vector3(-7.5, 0, 5.5)
-const DISCORDS := ["snarl", "shrill", "knell"]
+const Encounters := preload("res://scripts/dungeon_encounters.gd")
+enum { HAZARD_REST, HAZARD_WARNING, HAZARD_FLASH }
 const BOSSES := ["boss", "fogwarden", "rimewarden", "stormwarden"]
 
 var game: Node
@@ -16,6 +17,11 @@ var id := "belfry"
 var floor_no := 0        # 0 while outside
 var foes: Array = []
 var cleared := false
+var encounter: Dictionary = {}
+var hazard_phase := HAZARD_REST
+var hazard_time := 0.0
+var hazard_origin := Vector3.ZERO
+var hazard_marker: Node3D
 
 func inside() -> bool:
 	return floor_no > 0
@@ -67,34 +73,80 @@ func floor_level(n: int) -> int:
 
 func build_floor(n: int) -> void:
 	_clear_foes()
+	_reset_hazard()
 	floor_no = n
 	cleared = false
 	var boss_floor: bool = n % 5 == 0 if id == "belfry" else n >= info().floors
-	var kinds: Array = []
+	var lineup: Array
 	if boss_floor:
-		kinds.append(BOSSES[(n / 5 - 1) % BOSSES.size()] if id == "belfry" else info().boss)
+		encounter = {}
+		var guardian: String = BOSSES[(n / 5 - 1) % BOSSES.size()] if id == "belfry" else info().boss
+		lineup = [{"kind": guardian, "spot": Vector2(0, -2.0)}]
 	else:
-		for i in mini(7, 3 + n / 3 if id == "belfry" else 3 + n):
-			kinds.append(DISCORDS.pick_random() if n > 2 and i == 0 else info().foes.pick_random())
-	for i in kinds.size():
-		var x := (i - (kinds.size() - 1) / 2.0) * 2.4
-		var foe: Node3D = game._spawn(kinds[i], centre() + Vector3(x, 0, -2.0 - (i % 2) * 1.5), floor_level(n))
+		var count := mini(7, 3 + n / 3 if id == "belfry" else 3 + n)
+		encounter = Encounters.make_plan(id, n, info().foes, count)
+		lineup = encounter.foes
+		hazard_time = Encounters.FIRST_DELAY
+	for i in lineup.size():
+		var entry: Dictionary = lineup[i]
+		var spot: Vector2 = entry.spot
+		var foe: Node3D = game._spawn(entry.kind, centre() + Vector3(spot.x, 0, spot.y), floor_level(n))
 		foe.set_meta("belfry", true)      # an echo: it never respawns and restores no bell
 		var elite_floor: bool = n % 5 == 4 if id == "belfry" else n == info().floors - 1
-		if not boss_floor and elite_floor and i == kinds.size() - 1:
+		if not boss_floor and elite_floor and i == lineup.size() - 1:
 			foe.make_elite()
 		foes.append(foe)
-	game.hud.banner("%s  -  floor %d" % [info().name, n], "A guardian echo wakes" if boss_floor else "%d foes" % foes.size())
+	var introduction: String = "A guardian echo wakes" if boss_floor else "%s: %s" % [encounter.name, encounter.tip]
+	game.hud.banner("%s  -  floor %d" % [info().name, n], introduction)
 
 func remaining() -> int:
 	return foes.filter(func(f): return f.alive).size()
 
-func _process(_delta: float) -> void:
-	if inside() and not cleared and not get_tree().paused and remaining() == 0:
+func _process(delta: float) -> void:
+	if not inside() or cleared or get_tree().paused:
+		return
+	if remaining() == 0:
 		_reward()
+	elif game.player.alive and encounter.get("hazard", "") != "":
+		_tick_hazard(delta)
+
+func _tick_hazard(delta: float) -> void:
+	hazard_time -= delta
+	if hazard_time > 0.0:
+		return
+	var kind: String = encounter.hazard
+	match hazard_phase:
+		HAZARD_REST:
+			hazard_origin = Encounters.mark(kind, centre(), game.player.global_position)
+			hazard_marker = Encounters.visual(kind)
+			hazard_marker.position = hazard_origin
+			game.world.add_child(hazard_marker)
+			game.sfx.play("bell")
+			hazard_phase = HAZARD_WARNING
+			hazard_time = Encounters.WARNING_SECONDS
+		HAZARD_WARNING:
+			Encounters.flash(hazard_marker)
+			# These glyphs threaten the player, not companions who can't read them.
+			if Encounters.contains(kind, hazard_origin, game.player.global_position):
+				var pressure := minf(5.0 + floor_level(floor_no) * 0.8, game.player.max_hp * 0.16)
+				game.player.take_damage(pressure, "none")
+			hazard_phase = HAZARD_FLASH
+			hazard_time = Encounters.FLASH_SECONDS
+		HAZARD_FLASH:
+			_reset_hazard()
+			hazard_time = Encounters.REPEAT_DELAY
+
+func _reset_hazard() -> void:
+	if is_instance_valid(hazard_marker):
+		hazard_marker.hide()
+		hazard_marker.queue_free()
+	hazard_marker = null
+	hazard_time = 0.0
+	hazard_phase = HAZARD_REST
 
 func _reward() -> void:
 	cleared = true
+	_reset_hazard()
 	var coins: int = 12 * floor_no if id == "belfry" else (6 + info().level) * floor_no
 	game.flags.coins += coins
 	var got := "+%d Chimes" % coins
@@ -142,6 +194,8 @@ func leave(home := true) -> void:
 	if not inside():
 		return
 	_clear_foes()
+	_reset_hazard()
+	encounter = {}
 	floor_no = 0
 	if home:
 		_move(info().door + Vector3(0, 0, 1.4))
@@ -195,4 +249,10 @@ func objective() -> Array:
 		if f.alive:
 			target = f.global_position
 			break
-	return [title, "Foes remaining: %d\n%s" % [remaining(), note], target]
+	var advice := ""
+	if not encounter.is_empty():
+		if hazard_phase == HAZARD_WARNING:
+			advice = "\nLane marked: step sideways!" if encounter.hazard == "lanes" else "\nRune locked: leave the circle!"
+		else:
+			advice = "\n%s: %s" % [encounter.name, encounter.tip]
+	return [title, "Foes remaining: %d\n%s%s" % [remaining(), note, advice], target]

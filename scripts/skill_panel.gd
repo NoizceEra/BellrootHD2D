@@ -11,7 +11,9 @@ const Look := preload("res://scripts/look.gd")
 const Hero := preload("res://scripts/hero.gd")
 
 const TALENT_ICONS := {"power": "k_strike", "precision": "k_arrow", "execute": "k_blast", "vigor": "k_heal", "ward": "k_shield",
-	"second_wind": "k_party_heal", "focus": "k_resonance", "haste": "k_chain", "fleet": "k_dash"}
+	"second_wind": "k_party_heal", "focus": "k_resonance", "haste": "k_chain", "fleet": "k_dash",
+	"disciplined_force": "k_strike", "wide_pressure": "k_blast", "deep_wells": "k_resonance",
+	"field_aid": "k_party_heal", "far_signal": "k_arrow", "quick_footwork": "k_dash"}
 const PATH_TONES := {"Fury": Color("ff8a5a"), "Guard": Color("8ab4ff"), "Flow": Color("6ae8b0")}
 
 var hud: CanvasLayer
@@ -169,27 +171,44 @@ func _abilities(build: Dictionary, level: int) -> void:
 		var t := _ability_tile(bar, build.loadout[slot], 56.0, build, level)
 		hud._heading(t, str(slot + 1), 13, Color("ffe08a")).position = Vector2(5, 0)
 	hud.divider(list)
+	var grid := _skill_grid(list)
+	for i in 6:
+		var id := str(i) if kit == "" else "%s:%d" % [kit, i]
+		_ability_cell(grid, cls, id, build, level)
+	if kit == "":
+		var advanced := Paths.earned_skills(cls, build)
+		if not advanced.is_empty():
+			hud.divider(list)
+			hud._heading(list, "Advancement Skills", 16, Color("ffe9a8"))
+			var path_grid := _skill_grid(list)
+			for id in advanced:
+				_ability_cell(path_grid, cls, id, build, level)
+		elif level >= Paths.LEVEL:
+			_text(list, "Choose a path to unlock its two skills.", 13, Color("a8a4bc"), 366.0)
+	_ability_detail(_col(cols, 470.0, 4), build, level)
+
+func _skill_grid(parent: Node) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 4)
-	list.add_child(grid)
-	for i in 6:
-		var id := str(i) if kit == "" else "%s:%d" % [kit, i]
-		var a := Skills.base(cls, id)
-		var slot: int = build.loadout.find(id)
-		var cell := _col(grid, 121.0, 1)
-		var t := _ability_tile(cell, id, 62.0, build, level)
-		t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		if slot >= 0:
-			hud._heading(t, str(slot + 1), 13, Color("ffe08a")).position = Vector2(5, 0)
-		_text(cell, a.name, 12).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if level < Skills.unlock_level(id) or not Skills.knows(build, id):
-			var why := "Level %d" % Skills.unlock_level(id) if level < Skills.unlock_level(id) else "Not learned"
-			_text(cell, why, 11, Color("ff9a7a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		else:
-			Graphs.pips(cell, int(build.ranks.get(id, 0)), Skills.MAX_RANK).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_ability_detail(_col(cols, 470.0, 4), build, level)
+	parent.add_child(grid)
+	return grid
+
+func _ability_cell(grid: GridContainer, cls: String, id: String, build: Dictionary, level: int) -> void:
+	var a := Skills.base(cls, id)
+	var slot: int = build.loadout.find(id)
+	var cell := _col(grid, 121.0, 1)
+	var t := _ability_tile(cell, id, 62.0, build, level)
+	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if slot >= 0:
+		hud._heading(t, str(slot + 1), 13, Color("ffe08a")).position = Vector2(5, 0)
+	_text(cell, a.name, 12, Color.WHITE, 121.0).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if level < Skills.unlock_level(id) or not Skills.knows(build, id):
+		var why := "Level %d" % Skills.unlock_level(id) if level < Skills.unlock_level(id) else "Not learned"
+		_text(cell, why, 11, Color("ff9a7a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		Graphs.pips(cell, int(build.ranks.get(id, 0)), Skills.MAX_RANK).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 ## One labelled bar; `next` previews the upgrade.
 func _stat(parent: Node, label: String, value: float, most: float, tone: Color, next := -1.0, unit := "") -> void:
@@ -284,7 +303,7 @@ func _talents(build: Dictionary, level: int) -> void:
 			var t: Dictionary = Skills.TALENTS[id]
 			if t.path != path:
 				continue
-			var open_now: bool = spent >= t.need
+			var open_now: bool = spent >= t.need and level >= int(t.get("level", 1))
 			if not first:
 				_link(col, open_now, tone)
 			first = false
@@ -300,6 +319,9 @@ func _talents(build: Dictionary, level: int) -> void:
 	var r := _row(side, 8)
 	_text(r, "Rank %d / %d" % [have, sel.max], 13, Color("c8c4dc"))
 	Graphs.pips(r, have, sel.max)
+	var required_level: int = sel.get("level", 1)
+	if level < required_level:
+		_text(side, "Unlocks at level %d." % required_level, 13, Color("ff9a7a"), 290.0)
 	if Skills.path_points(build, sel.path) < sel.need:
 		_text(side, "Needs %d points in %s." % [sel.need, sel.path], 13, Color("ff9a7a"), 290.0)
 		Graphs.meter(side, float(Skills.path_points(build, sel.path)) / sel.need, PATH_TONES[sel.path], 260.0, 10.0)
@@ -309,7 +331,7 @@ func _talents(build: Dictionary, level: int) -> void:
 	for path in Skills.PATHS:
 		var row := _row(side, 8)
 		_text(row, path, 13, PATH_TONES[path]).custom_minimum_size.x = 52
-		Graphs.meter(row, Skills.path_points(build, path) / 7.0, PATH_TONES[path], 180.0, 10.0)
+		Graphs.meter(row, float(Skills.path_points(build, path)) / maxf(1.0, Skills.path_capacity(path)), PATH_TONES[path], 180.0, 10.0)
 		_text(row, str(Skills.path_points(build, path)), 13)
 
 # ---------- advanced classes ----------
@@ -348,10 +370,10 @@ func _paths(build: Dictionary, level: int) -> void:
 		_path_card(_col(cols, 290.0, 3), cls, build, level, path)
 	var foot := _row(body, 8)
 	if chosen != "" and not open_list.is_empty():
-		var id := Paths.skill_id(cls, chosen)
-		_text(foot, "%s - slot" % Paths.find(cls, chosen).skill.name, 12).custom_minimum_size.x = 200
-		for slot in 4:
-			_btn(foot, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 42.0, true, build.loadout[slot] == id)
+		_btn(foot, "Manage earned skills", func():
+			picked = Paths.skill_id(cls, chosen)
+			kit = ""
+			show_tab(0), 230.0)
 	if chosen != "" or not game.flags.roster.is_empty():
 		_btn(foot, "Reclass and saved classes", func():
 			reclassing = true
@@ -376,18 +398,23 @@ func _path_card(col: VBoxContainer, cls: String, build: Dictionary, level: int, 
 			_text(col, "%s  %d / %d" % entry, 12, Color("8ae89a") if ok else Color("ff9a7a"))
 			Graphs.meter(col, float(entry[1]) / entry[2], Color("8ae89a") if ok else Color("e8b84a"), 280.0, 9.0)
 	_text(col, Paths.describe_bonus(path), 12, Color("9ac4ff"), 290.0)
-	var skill := _row(col, 8)
-	_tile(skill, 48.0, "k_" + hud._skill_kind(path.skill), Data.COLORS[Data.CLASSES[cls].element].lightened(0.25), func(): pass, false, not taken)
-	var about := _col(skill, 220.0, 0)
-	hud._heading(about, path.skill.name, 13, Color("ffe9a8"))
-	_text(about, path.skill.tip, 11, Color.WHITE, 220.0)
-	if taken:
-		var id := Paths.skill_id(cls, path.id)
-		if Paths.options(cls, build).is_empty():
+	for id in Paths.skill_ids(cls, path.id):
+		var ability := Skills.base(cls, id)
+		var skill := _row(col, 8)
+		_tile(skill, 48.0, "k_" + hud._skill_kind(ability), Data.COLORS[Data.CLASSES[cls].element].lightened(0.25), func():
+			if taken:
+				picked = id
+				kit = ""
+				show_tab(0), false, not taken)
+		var about := _col(skill, 220.0, 0)
+		hud._heading(about, ability.name, 13, Color("ffe9a8"))
+		_text(about, ability.tip, 11, Color.WHITE, 220.0)
+		if taken:
 			var slots := _row(col, 6)
 			_text(slots, "Slot", 12).custom_minimum_size.x = 40
 			for slot in 4:
 				_btn(slots, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 42.0, true, build.loadout[slot] == id)
+	if taken:
 		return
 	if path.has("then"):
 		_text(col, "Later: %s or %s" % [path.then[0].name, path.then[1].name], 11, Color("a8a4bc"))

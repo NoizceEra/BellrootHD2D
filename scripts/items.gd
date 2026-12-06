@@ -18,10 +18,17 @@ const ITEMS := {
 	"feather": {"name": "Gale Feather", "kind": "material", "icon": "feather", "rarity": 0, "value": 10, "desc": "Never quite settles."},
 	"mist": {"name": "Mist Drop", "kind": "material", "icon": "mist", "rarity": 0, "value": 15, "desc": "What an Echo leaves behind."},
 	"shard": {"name": "Discord Shard", "kind": "material", "icon": "shard", "rarity": 2, "value": 40, "desc": "A splinter of the broken song."},
+	"ember_resin": {"name": "Ember Resin", "kind": "material", "icon": "pith", "rarity": 1, "value": 16, "refined": true, "desc": "Pith Forager cores strained through Gale Feathers. Used in ember salve and staffwork."},
+	"mire_salts": {"name": "Mire Salts", "kind": "material", "icon": "mist", "rarity": 1, "value": 18, "refined": true, "desc": "Echo mist settled on Root Warden bark. Binds protective brews and Marshguard armour."},
+	"stormglass": {"name": "Stormglass", "kind": "material", "icon": "shard", "rarity": 2, "value": 28, "refined": true, "desc": "Storm Drummer sparks set inside a Discord Shard. Holds a charge for brewers and bellsmiths."},
 	"potion_red": {"name": "Berry Tonic", "kind": "use", "icon": "potion_red", "rarity": 0, "value": 25, "heal": 0.45, "desc": "Restores 45% health."},
 	"potion_blue": {"name": "Breath Draught", "kind": "use", "icon": "potion_blue", "rarity": 0, "value": 25, "mana": 0.6, "desc": "Restores 60% of your resource."},
 	"stew": {"name": "Hearth Stew", "kind": "use", "icon": "stew", "rarity": 1, "value": 55, "heal": 1.0, "mana": 1.0, "desc": "Restores everything."},
 	"tonic": {"name": "Thunder Cordial", "kind": "use", "icon": "tonic", "rarity": 1, "value": 60, "buff": 60.0, "desc": "+20% damage for a minute."},
+	"ember_salve": {"name": "Ember Salve", "kind": "use", "icon": "potion_red", "rarity": 2, "value": 32, "heal": 0.7, "cleanse": ["burn"], "desc": "Restores 70% health and puts out burning."},
+	"windwake_draught": {"name": "Windwake Draught", "kind": "use", "icon": "potion_blue", "rarity": 2, "value": 34, "mana": 0.9, "cleanse": ["slow"], "desc": "Restores 90% of your resource and clears slowing effects."},
+	"rootguard_decoction": {"name": "Rootguard Decoction", "kind": "use", "icon": "stew", "rarity": 2, "value": 55, "shield": 0.3, "desc": "Grants a shield equal to 30% of max health. Does not stack with existing shields."},
+	"stormsong_reserve": {"name": "Stormsong Reserve", "kind": "use", "icon": "tonic", "rarity": 2, "value": 80, "buff": 90.0, "desc": "+20% damage for 90 seconds. Does not stack with other cordials."},
 	"bell_0": {"name": "Copper Bell", "kind": "gear", "slot": "bell", "icon": "bell_0", "rarity": 1, "value": 150, "stats": {"power": 0.08}},
 	"bell_1": {"name": "Silverpeal Bell", "kind": "gear", "slot": "bell", "icon": "bell_1", "rarity": 2, "value": 480, "stats": {"power": 0.12}},
 	"bell_2": {"name": "Chorus Bell", "kind": "gear", "slot": "bell", "icon": "bell_2", "rarity": 3, "value": 1200, "stats": {"power": 0.18}},
@@ -114,6 +121,10 @@ const ITEMS := {
 	"a_sky_dancer": {"name": "Stormdancer Garb", "kind": "gear", "slot": "armour", "type": "medium", "art": "sky_dancer", "icon": "sky_dancer", "rarity": 2, "value": 800, "req": 8, "hat": "skymask", "stats": {"hp": 0.12, "ward": 0.02, "crit": 0.05}},
 	"a_sky_rider": {"name": "Windrider Harness", "kind": "gear", "slot": "armour", "type": "medium", "art": "sky_rider", "icon": "sky_rider", "rarity": 2, "value": 800, "req": 8, "hat": "skygoggles", "stats": {"hp": 0.12, "ward": 0.02, "haste": 0.05}},
 	"a_sky_plate": {"name": "Bastion Cloudplate", "kind": "gear", "slot": "armour", "type": "heavy", "art": "sky_plate", "icon": "sky_plate", "rarity": 2, "value": 800, "req": 8, "hat": "skybastion", "stats": {"hp": 0.14, "ward": 0.06}},
+	# Refined-drop sidegrades favor sustain, mobility and aggressive spell cycling.
+	"w_emberreed": {"name": "Emberreed Staff", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 1, "art": "staff1", "icon": "staff1", "rarity": 2, "value": 320, "req": 5, "stats": {"power": 0.07, "cost": 0.06}},
+	"a_marshguard": {"name": "Marshguard Jack", "kind": "gear", "slot": "armour", "type": "medium", "tier": 1, "art": "leather1", "icon": "leather1", "rarity": 2, "value": 340, "req": 6, "stats": {"hp": 0.06, "speed": 0.04}},
+	"charm_stormglass": {"name": "Stormglass Charm", "kind": "gear", "slot": "charm", "tier": 1, "icon": "charm_1", "rarity": 2, "value": 400, "req": 8, "stats": {"haste": 0.08, "crit": 0.03}},
 }
 
 const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted", "haste": "faster recharge", "cost": "cheaper skills", "speed": "move speed", "crit": "critical chance"}
@@ -124,6 +135,16 @@ const RECIPES := [
 	["cauldron", "potion_blue", 2, {"mist": 2}, 0],
 	["cauldron", "tonic", 1, {"spark": 2, "feather": 1}, 10],
 	["cauldron", "stew", 1, {"pith": 1, "bark": 1, "feather": 1}, 5],
+	["cauldron", "ember_resin", 2, {"pith": 2, "feather": 1}, 4],
+	["cauldron", "mire_salts", 2, {"mist": 2, "bark": 1}, 3],
+	["cauldron", "stormglass", 2, {"spark": 2, "shard": 1}, 8],
+	["cauldron", "ember_salve", 2, {"ember_resin": 2, "pith": 2}, 6],
+	["cauldron", "windwake_draught", 2, {"mire_salts": 2, "feather": 2}, 6],
+	["cauldron", "rootguard_decoction", 1, {"mire_salts": 1, "bark": 3}, 10],
+	["cauldron", "stormsong_reserve", 1, {"stormglass": 1, "spark": 2, "feather": 1}, 12],
+	["forge", "w_emberreed", 1, {"w_staff0": 1, "ember_resin": 2, "pith": 3}, 100],
+	["forge", "a_marshguard", 1, {"a_medium0": 1, "mire_salts": 2, "bark": 3}, 100],
+	["forge", "charm_stormglass", 1, {"charm_0": 1, "stormglass": 2, "spark": 3}, 120],
 	["forge", "bell_0", 1, {"bark": 4}, 40],
 	["forge", "cloak_0", 1, {"feather": 4}, 30],
 	["forge", "charm_0", 1, {"feather": 3, "bark": 3}, 40],
@@ -207,14 +228,21 @@ const SHOPS := {
 
 const DROPS := {"imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
 
+const SALVAGE_BASE := {
+	"staff": "mist", "sword": "spark", "bow": "feather", "hammer": "bark", "hook": "mist",
+	"light": "mist", "medium": "feather", "heavy": "bark",
+	"head": "feather", "gloves": "spark", "boots": "bark", "cloak": "feather",
+	"amulet": "mist", "ring": "mist", "charm": "mist", "bell": "bark",
+}
+
 ## prop: model beside them. station: crafting they offer. shop: stock list id.
 const NPCS := {
 	"bramble": {"name": "Bramble", "title": "Merchant", "sheet": "merchant", "at": Vector3(-8.0, 0, 6.8), "prop": "stall", "prop_at": Vector3(-9.8, 0, 6.2), "shop": "general",
 		"line": "Tonics, stews, and stories from beyond our boughs. Some travelers count the ages differently. Look before you buy!"},
 	"tansy": {"name": "Tansy", "title": "Bellsmith", "sheet": "smith", "at": Vector3(-4.2, 0, 8.4), "prop": "forge", "prop_at": Vector3(-5.9, 0, 8.0), "shop": "smith", "station": "forge",
-		"line": "Bring me bark and spark and I will make something that rings true. The small bells can help us even while the Great Bell is broken."},
+		"line": "Bring me bark and spark and I will make something that rings true. Spare gear can be broken down for a little material, but it will not come back whole."},
 	"puddle": {"name": "Old Puddle", "title": "Brewer", "sheet": "brewer", "at": Vector3(-9.0, 0, 11.4), "prop": "cauldron", "prop_at": Vector3(-10.5, 0, 11.0), "station": "cauldron",
-		"line": "Mind the bubbles. Old Puddle says every age leaves something behind. Anything you gather, I can probably boil."},
+		"line": "Mind the bubbles. Pith makes resin, mist settles into salts, and a spark caught in a shard makes stormglass. A good brew starts with the right base."},
 	"hopper": {"name": "Skipper Lotte", "title": "Wayfarer", "sheet": "lamplighter", "at": Vector3(-5.8, 0, 5.0), "travel": true,
 		"line": "Any waystone you have stood beside, I can hop you to. For a fee. Walking back is free."},
 	"marigold": {"name": "Marigold", "title": "Innkeeper", "sheet": "brewer", "at": Vector3(2.4, 0, 169.4),
@@ -389,7 +417,7 @@ static func unequip(flags: Dictionary, slot: String) -> bool:
 	return true
 
 static func can_craft(flags: Dictionary, recipe: Array) -> bool:
-	if flags.coins < recipe[4]:
+	if recipe not in RECIPES or flags.coins < recipe[4]:
 		return false
 	for id in recipe[3]:
 		if count(flags, id) < recipe[3][id]:
@@ -404,3 +432,41 @@ static func craft(flags: Dictionary, recipe: Array) -> bool:
 	flags.coins -= recipe[4]
 	add(flags, recipe[1], recipe[2])
 	return true
+
+## Show what one spare piece recovers. No fee, lower-tier gear, or refined
+## reagent is refunded; crafted pieces return only a fraction of their raw inputs.
+static func salvage_yield(id: String) -> Dictionary:
+	var item: Dictionary = ITEMS.get(id, {})
+	if item.get("kind", "") != "gear" or item.get("quest", false) or item.get("bound", false):
+		return {}
+	for recipe in RECIPES:
+		if recipe[0] != "forge" or recipe[1] != id:
+			continue
+		var returns := {}
+		for material in recipe[3]:
+			if material not in DROPS.values():
+				continue
+			var recovered := floori(float(recipe[3][material]) / 3.0)
+			if recovered > 0:
+				returns[material] = recovered
+		return returns
+	# Starter and shop-only gear still break down by their construction.
+	var base: String = SALVAGE_BASE.get(item.get("type", item.slot), "")
+	return {base: 1} if base != "" else {}
+
+static func can_dismantle(flags: Dictionary, id: String) -> bool:
+	# Equipped items live exclusively in flags.gear, not the bag. A spare of
+	# the same item ID is safe: only the bag stack is ever decremented.
+	return int(flags.bag.get(id, 0)) > 0 and not salvage_yield(id).is_empty()
+
+static func dismantle_ids(flags: Dictionary) -> Array:
+	return ITEMS.keys().filter(func(id): return can_dismantle(flags, id))
+
+static func dismantle(flags: Dictionary, id: String) -> Dictionary:
+	var returns := salvage_yield(id)
+	if returns.is_empty() or count(flags, id) < 1:
+		return {}
+	add(flags, id, -1)
+	for material in returns:
+		add(flags, material, returns[material])
+	return returns

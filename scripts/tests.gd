@@ -24,8 +24,74 @@ func walk(from: Vector3, input: Vector2, seconds: float) -> Vector3:
 	p.forced_input = Vector2.ZERO
 	return p.position
 
+func progression_depth_checks() -> void:
+	var Paths = preload("res://scripts/paths.gd")
+	var Items = preload("res://scripts/items.gd")
+	var Encounters = preload("res://scripts/dungeon_encounters.gd")
+	var Lodges = preload("res://scripts/lodge_life.gd")
+	var Interiors = preload("res://scripts/interiors.gd")
+	var Cloud = preload("res://scripts/cloudgrove.gd")
+	var branched := 0
+	var unlocked_ok := true
+	for cls: String in Paths.LIST:
+		for first in Paths.LIST[cls]:
+			var first_build := {"attrs": {first.attr: 45}}
+			unlocked_ok = Paths.take(cls, first_build, 16, first.id) and Paths.earned_skills(cls, first_build).size() == 2 and unlocked_ok
+			for later in first.then:
+				var branch: Dictionary = first_build.duplicate(true)
+				branch.attrs[later.attr] = 45
+				unlocked_ok = not Paths.meets(cls, branch, 39, later.id) and Paths.take(cls, branch, 40, later.id) and Paths.earned_skills(cls, branch).size() == 4 and unlocked_ok
+				branched += 1
+	check(unlocked_ok and branched == 30, "both advancements grant two skills on all 30 complete class paths")
+	var plans := {}
+	for floor_no in range(1, 9):
+		var plan: Dictionary = Encounters.make_plan("belfry", floor_no, ["imp", "golem", "bat", "beetle", "wisp"], 7)
+		plans[plan.profile] = true
+	check(plans.size() == 4, "Belfry rotates four different encounter formations")
+	check(Encounters.contains("runes", Vector3.ZERO, Vector3.ONE) and not Encounters.contains("runes", Vector3.ZERO, Vector3(5, 0, 0)), "dungeon telegraphs define dodgeable safe space")
+	var p: Node = game.player
+	p.global_position = Items.NPCS.tansy.at
+	Items.add(game.flags, "w_staff1", 1)
+	var raw_yield: Dictionary = Items.salvage_yield("w_staff1")
+	var counts := {}
+	for id in raw_yield:
+		counts[id] = Items.count(game.flags, id)
+	var staff_before: int = Items.count(game.flags, "w_staff1")
+	var saved_gear: Dictionary = game.flags.gear.duplicate(true)
+	game.hud.windows.open("salvage", "tansy")
+	var salvaged: bool = game.town.dismantle("w_staff1")
+	var correct := salvaged and not raw_yield.is_empty() and Items.count(game.flags, "w_staff1") == staff_before - 1
+	for id in raw_yield:
+		correct = correct and Items.count(game.flags, id) == counts[id] + raw_yield[id]
+	check(correct and game.flags.gear == saved_gear, "forge dismantling consumes only a spare and returns exactly the previewed materials")
+	game.hud.windows.close()
+	var resin: Array = Items.RECIPES.filter(func(recipe): return recipe[1] == "ember_resin")[0]
+	for id in resin[3]:
+		Items.add(game.flags, id, resin[3][id])
+		counts[id] = Items.count(game.flags, id)
+	var resin_before: int = Items.count(game.flags, "ember_resin")
+	game.flags.coins += resin[4]
+	p.global_position = Items.NPCS.puddle.at
+	var brewed: bool = game.town.craft(resin)
+	for id in resin[3]:
+		brewed = brewed and Items.count(game.flags, id) == counts[id] - int(resin[3][id])
+	check(brewed and Items.count(game.flags, "ember_resin") == resin_before + int(resin[2]), "brewing turns monster drops into a refined material")
+	var lodge := "lodge_marsh"
+	p.global_position = Interiors.counter_spot(lodge)
+	check(Lodges.LODGES.size() == 6 and Interiors.active_lodge_counter(game) == lodge, "all six lodges have counters and the Marsh lodge counter is reachable")
+	game.interact()
+	check(game.hud.windows.visible and game.hud.windows.mode == "lodge", "talking to a lodge keeper opens the real service panel")
+	game.flags.erase(Lodges.DONE_KEY)
+	Items.add(game.flags, "bark", 3)
+	check(Lodges.fulfill(game, lodge) and not Lodges.fulfill(game, lodge), "regional lodge commissions pay once")
+	game.hud.windows.close()
+	var sky: Vector3 = Cloud.CENTRE
+	check(Cloud.walkable(sky.x + 27.0, sky.z - 46.0) and Cloud.walkable(sky.x + 28.0, sky.z - 61.0) and not Cloud.walkable(sky.x + 23.0, sky.z - 46.0), "Cloudgrove's Galecrest Verge has a walkable bridge with safe edges")
+
+
 func run() -> void:
-	game.save_path = "user://test_save.json"
+	var qa_save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	game.save_path = qa_save_root.path_join("progression_test_save.json") if not qa_save_root.is_empty() else "user://test_save.json"
 	game.new_game("bellstaff")
 	var p: Node = game.player
 	for e in game.enemies:
@@ -1218,6 +1284,7 @@ func run() -> void:
 	game.hud.toggle_skills()
 	check(world.get_tree().paused and game.input_locked(), "skill screen pauses the game")
 	game.hud.toggle_skills()
+	progression_depth_checks()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("selftest failures: ", fails)
 	world.get_tree().quit(1 if fails else 0)

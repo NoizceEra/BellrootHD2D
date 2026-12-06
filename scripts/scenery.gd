@@ -19,6 +19,7 @@ func build(w: Node3D, important: Array) -> void:
 	keep.assign(important)
 	Biome.trees.clear()
 	_backdrop()
+	_forest_rim()
 	_chimecross()
 	_orchard()
 	_roots()
@@ -177,6 +178,48 @@ func _backdrop() -> void:
 	world._light(Vector3(-19, 3.0, -17), Color("ffd07a"), 1.6, 8.0, false)
 	# a meadow shelf under the far trunks so they do not float
 	world._box(Vector3(133, -0.6, -62), Vector3(330, 1, 24), world._mat(Pixel.noise_tex(Color("33485a"), "", 62), 0.3))
+
+## Ancient trees outside the ground world's existing collision edge. Their roots
+## frame the map without blocking the roads, and the backdrop borrows the same
+## chunked MultiMeshes and camera fade as the rest of the forest.
+func _forest_rim() -> void:
+	var r := Biome.WORLD
+	var dense := not Lite.on()
+	var edge_rng := RandomNumberGenerator.new()
+	edge_rng.seed = 6043
+	var trunks: Array[Transform3D] = []
+	var leaves := {"snow_tree": [], "willow": [], "blossom_tree": [], "gold_tree": []}
+	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	var spacing := 17.0 if dense else 24.0
+	for side in 4:
+		var a: Vector2 = corners[side]
+		var b: Vector2 = corners[(side + 1) % 4]
+		var direction := (b - a).normalized()
+		var outside := Vector2(direction.y, -direction.x)
+		var segments := ceili(a.distance_to(b) / spacing)
+		for j in segments:
+			var along := a.lerp(b, (float(j) + 0.5) / segments)
+			along += direction * edge_rng.randf_range(-2.0, 2.0)
+			# The southern giants sit behind the camera even at the playable edge.
+			var distance := 24.0 if side == 2 else 12.0
+			var at := along + outside * (distance + edge_rng.randf_range(-1.0, 2.0))
+			if side == 0 and [Vector2(4, -62), Vector2(62, -66), Vector2(104, -60)].any(func(t): return t.distance_to(at) < 10.5):
+				continue # preserve the three original Bellroot landmark silhouettes
+			var scale := edge_rng.randf_range(0.72, 1.12)
+			trunks.append(Transform3D(Basis(Vector3.UP, edge_rng.randf_range(-PI, PI)).scaled(Vector3.ONE * scale), Vector3(at.x, -1.08, at.y)))
+			# Short vegetation defines the nearer rim, not a foreground wall.
+			var leaf: String = ["snow_tree" if along.x < 12.0 else "willow", "willow", "gold_tree", "blossom_tree"][side]
+			var grove_at := along + outside * (5.4 + edge_rng.randf_range(-0.6, 1.8))
+			var canopy := edge_rng.randf_range(1.16, 1.72)
+			leaves[leaf].append(Transform3D(Basis(Vector3.UP, edge_rng.randf_range(-PI, PI)).scaled(Vector3.ONE * canopy), Vector3(grove_at.x, -0.82, grove_at.y)))
+	_instances("great_trunk", trunks, false)
+	for leaf in leaves:
+		_instances(leaf, leaves[leaf], false)
+	# Lower non-colliding terrain shelves ground the roots outside the painted map.
+	var shelf: Material = world._mat(Pixel.noise_tex(Color("33485a"), "", 62), 0.3)
+	world._box(Vector3(r.get_center().x, -1.1, r.end.y + 16.0), Vector3(r.size.x + 56.0, 1, 34.0), shelf)
+	for x in [r.position.x - 12.0, r.end.x + 12.0]:
+		world._box(Vector3(x, -1.1, r.get_center().y), Vector3(26.0, 1, r.size.y + 1.0), shelf)
 
 ## Home: blossom, flower beds, lantern strings and a mill pond.
 func _chimecross() -> void:

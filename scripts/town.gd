@@ -252,7 +252,23 @@ func craft(recipe: Array) -> bool:
 	if not Items.craft(game.flags, recipe):
 		return game._deny("Missing ingredients")
 	game.sfx.play("bell")
-	game.say("Crafted %s x%d" % [Items.ITEMS[recipe[1]].name, recipe[2]])
+	var item: Dictionary = Items.ITEMS[recipe[1]]
+	var action := "Forged" if recipe[0] == "forge" else ("Refined" if item.get("refined", false) else "Brewed")
+	game.say("%s %s x%d" % [action, item.name, recipe[2]])
+	game.save_game()
+	return true
+
+func dismantle(id: String) -> bool:
+	if game.in_combat():
+		return game._deny("Cannot dismantle gear in combat")
+	var recovered := Items.dismantle(game.flags, id)
+	if recovered.is_empty():
+		return game._deny("Only spare gear in your bag can be dismantled")
+	var materials := PackedStringArray()
+	for material in recovered:
+		materials.append("%s x%d" % [Items.ITEMS[material].name, recovered[material]])
+	game.sfx.play("bell")
+	game.say("Dismantled %s: %s" % [Items.ITEMS[id].name, ", ".join(materials)])
 	game.save_game()
 	return true
 
@@ -279,6 +295,8 @@ func use(id: String) -> bool:
 		return _go_home(id)
 	if use_cd > 0.0:
 		return game._deny("Wait a moment")
+	if it.has("shield") and p.shield >= p.max_hp * it.shield:
+		return game._deny("Your current shield is already stronger")
 	use_cd = 5.0
 	Items.add(game.flags, id, -1)
 	if it.has("heal"):
@@ -286,7 +304,13 @@ func use(id: String) -> bool:
 	if it.has("mana"):
 		p.mana = minf(p.max_mana, p.mana + p.max_mana * it.mana)
 	if it.has("buff"):
-		p.buff_time = it.buff
+		p.buff_time = maxf(p.buff_time, it.buff)
+	if it.has("shield"):
+		p.shield = maxf(p.shield, p.max_hp * it.shield)
+	for status in it.get("cleanse", []):
+		p.statuses.erase(status)
+		if status == "burn":
+			p.burn_tick = 0.0
 	game.combat.ring(p.global_position, 1.2, Color("7dff8a"))
 	game.sfx.play("heal")
 	game.say("Used %s" % it.name)

@@ -14,13 +14,31 @@ const ISLES := [
 	Rect2(-36, -14, 16, 18),  # Netters' Rest village
 	Rect2(20, -14, 16, 18),   # wind garden
 ]
+## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
+const FRONTIER := Rect2(16, -74, 26, 24)
+const FRONTIER_BRIDGE := Rect2(24, -50, 6, 8)
+const FRONTIER_NAME := "Galecrest Verge"
 const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4), Rect2(14, -7, 6, 4),
-	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6)]
+	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE]
 ## The wild islands, north of the village and of the garden.
-const WILDS := [Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22)]
-## kind, x, z (relative to CENTRE), level
+const WILDS := [Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22), FRONTIER]
+## kind, x, z (relative to CENTRE), level; optional [title, tint, elite].
+## Frontier names/art tint are local variants of the existing enemy behaviours.
 const FOES := [["bat", -33, -29, 9], ["bat", -23, -31, 9], ["wisp", -31, -35, 10], ["bat", -20, -37, 10], ["wisp", -34, -39, 11], ["shrill", -26, -39, 11], ["golem", -20, -27, 10],
-	["wisp", 21, -29, 10], ["wisp", 33, -31, 10], ["bat", 25, -35, 11], ["golem", 34, -37, 11], ["bat", 19, -38, 11], ["knell", 29, -39, 12], ["wisp", 36, -27, 10]]
+	["wisp", 21, -29, 10], ["wisp", 33, -31, 10], ["bat", 25, -35, 11], ["golem", 34, -37, 11], ["bat", 19, -38, 11], ["knell", 29, -39, 12], ["wisp", 36, -27, 10],
+	["bat", 20, -58, 12, ["Galecrest Kiter", Color(0.7, 1.1, 1.45), false]],
+	["wisp", 35, -58, 12, ["Beacon Wisp", Color(0.85, 0.9, 1.65), false]],
+	["shrill", 21, -67, 13, ["Squallcaller", Color(0.8, 0.95, 1.4), false]],
+	["golem", 36, -65, 13, ["Broken Wind Sentinel", Color(0.8, 1.1, 1.3), false]],
+	["snarl", 28, -68, 13, ["Cloudburrow", Color(0.8, 0.9, 1.25), false]],
+	["knell", 36.5, -70.5, 14, ["Galecrest Tollkeeper", Color(0.85, 1.0, 1.6), true]]]
+
+static func foe_style(row: Array) -> Dictionary:
+	if row.size() < 5:
+		return {}
+	var style: Array = row[4]
+	return {"title": style[0], "tint": style[1], "elite": style[2]}
+
 ## Reputation needed for each title.
 const RANKS := [[0, "Visitor"], [100, "Friend of the Grove"], [300, "Windwright"], [500, "Skyfriend"]]
 ## Dyes tint outfit and hat, for any class. [name, colour, reputation, story choice needed]
@@ -54,7 +72,12 @@ static func rects() -> Array:
 	return (ISLES + WILDS + BRIDGES).map(func(r): return Rect2(r.position + Vector2(CENTRE.x, CENTRE.z), r.size))
 
 static func walkable(x: float, z: float) -> bool:
-	return rects().any(func(r): return r.has_point(Vector2(x, z)))
+	var local := Vector2(x - CENTRE.x, z - CENTRE.z)
+	for islands in [ISLES, WILDS, BRIDGES]:
+		for area: Rect2 in islands:
+			if area.has_point(local):
+				return true
+	return false
 
 static func build(world: Node) -> void:
 	var m: Dictionary = world.mats
@@ -73,9 +96,10 @@ static func build(world: Node) -> void:
 		rock.scale = Vector3(r.size.x, 1.0, r.size.y)
 		rock.scale *= Vector3(0.9, 1.0, 0.9)
 	var wild: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("6c8aa8"), "", 34))
+	var verge: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("7386b4"), "", 43))
 	for r in WILDS:
 		var mid: Vector2 = r.get_center()
-		world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), wild)
+		world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), verge if r == FRONTIER else wild)
 		var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
 		rock.scale = Vector3(r.size.x * 0.9, 1.0, r.size.y * 0.9)
 	for p in [Vector2(-36, -23), Vector2(-17, -33), Vector2(-28, -41), Vector2(37, -22), Vector2(17, -33), Vector2(24, -41), Vector2(-17, -23), Vector2(37, -40)]:
@@ -105,6 +129,7 @@ static func build(world: Node) -> void:
 	world._box(at.call(0, 0.02, 15), Vector3(5, 0.04, 8), m.cobble)
 
 	_rails(world, gold)
+	_frontier(world, gold)
 
 	# the palace, with two towers behind the Skyhall door
 	_house(world, at.call(0, 0, -30.9), 8.0, 3.4, 3.6, white, blue, gold)
@@ -205,28 +230,101 @@ static func _story(world: Node, gold: Material, white: Material) -> void:
 			n.add_to_group("cg_free")
 			n.visible = false
 
-## Posts, and an invisible wall wherever ground meets open sky.
+## Edge rectangles share openings exactly. Merge contiguous 1-unit edge cells
+## into long colliders, then batch both parts of the ornamental rails.
 static func _rails(world: Node, gold: Material) -> void:
 	var all := rects()
 	var bounds: Rect2 = all[0]
-	for r in all:
-		bounds = bounds.merge(r)
+	for area in all:
+		bounds = bounds.merge(area)
+	var directions := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
+	var runs := {}
+	var posts: Array[Vector3] = []
 	for ix in range(int(bounds.position.x), int(bounds.end.x)):
 		for iz in range(int(bounds.position.y), int(bounds.end.y)):
 			var c := Vector2(ix + 0.5, iz + 0.5)
 			if not walkable(c.x, c.y):
 				continue
-			for dir in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			for side in directions.size():
+				var dir: Vector2 = directions[side]
 				var next: Vector2 = c + dir
 				if walkable(next.x, next.y):
 					continue
-				var edge: Vector2 = c + dir * 0.9
-				var wide := Vector3(0.8, 2, 1.04) if dir.x != 0.0 else Vector3(1.04, 2, 0.8)
-				world._collider(Vector3(edge.x, 1, edge.y), wide)
+				var line := Vector2i(side, ix if dir.x != 0.0 else iz)
+				if not runs.has(line):
+					runs[line] = []
+				runs[line].append(iz if dir.x != 0.0 else ix)
 				if (ix + iz) % 2 == 0:
-					var post: Vector2 = c + dir * 0.45
-					world._box(Vector3(post.x, 0.35, post.y), Vector3(0.14, 0.7, 0.14), world.mats.wood)
-					world._box(Vector3(post.x, 0.75, post.y), Vector3(0.18, 0.1, 0.18), gold)
+					var at: Vector2 = c + dir * 0.45
+					posts.append(Vector3(at.x, 0.35, at.y))
+	for line: Vector2i in runs:
+		var cells: Array = runs[line]
+		cells.sort()
+		var first: int = cells[0]
+		var last := first
+		for i in range(1, cells.size()):
+			var cell: int = cells[i]
+			if cell != last + 1:
+				_edge_span(world, directions[line.x], line.y, first, last)
+				first = cell
+			last = cell
+		_edge_span(world, directions[line.x], line.y, first, last)
+	_rail_mesh(world, posts, Vector3(0.14, 0.7, 0.14), world.mats.wood, 0.0)
+	_rail_mesh(world, posts, Vector3(0.18, 0.1, 0.18), gold, 0.4)
+
+static func _edge_span(world: Node, dir: Vector2, inside: int, first: int, last: int) -> void:
+	var normal := float(inside) + 0.5 + (dir.x if dir.x != 0.0 else dir.y) * 0.9
+	var along := float(first + last) * 0.5 + 0.5
+	var length := float(last - first + 1) + 0.04
+	if dir.x != 0.0:
+		world._collider(Vector3(normal, 1, along), Vector3(0.8, 2, length))
+	else:
+		world._collider(Vector3(along, 1, normal), Vector3(length, 2, 0.8))
+
+static func _rail_mesh(world: Node, posts: Array[Vector3], size: Vector3, mat: Material, lift: float) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = mat
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = posts.size()
+	for i in posts.size():
+		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, posts[i] + Vector3.UP * lift))
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = batch
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(node)
+
+## Landmark hints and sparse dressing leave the bridge approach and central run open.
+static func _frontier(world: Node, gold: Material) -> void:
+	var stone: Material = world.mats.stone
+	var glow: Material = world._glow(Color("8fbfff"), 0.65)
+	for p in [Vector2(18, -54), Vector2(40, -54), Vector2(17.5, -70), Vector2(40.5, -71)]:
+		_tree(world, CENTRE + Vector3(p.x, 0, p.y), Color("a4a5dc"))
+	for p in [Vector2(19, -61), Vector2(38, -62), Vector2(23, -72)]:
+		var at := CENTRE + Vector3(p.x, 0.58, p.y)
+		world._cyl(at, 0.22, 0.82, 1.16, stone, 7)
+		world._collider(at, Vector3(1.25, 1.16, 1.25))
+	var drum := CENTRE + Vector3(29, 0, -72)
+	world._cyl(drum + Vector3(0, 0.2, 0), 1.4, 1.55, 0.4, stone, 10)
+	world._cyl(drum + Vector3(0, 0.48, 0), 1.1, 1.22, 0.15, glow, 10)
+	world._cyl(drum + Vector3(0, 1.15, 0), 0.48, 0.62, 1.38, stone, 8)
+	world._cyl(drum + Vector3(0, 1.87, 0), 0.57, 0.57, 0.12, gold, 8)
+	world._collider(drum + Vector3(0, 0.55, 0), Vector3(2.7, 1.1, 2.7))
+	for x in [24.4, 29.6]:
+		var at := CENTRE + Vector3(x, 0, -49.3)
+		world._cyl(at + Vector3(0, 0.9, 0), 0.11, 0.16, 1.8, stone, 7)
+		world._cyl(at + Vector3(0, 1.87, 0), 0.21, 0.24, 0.16, glow, 7)
+	var sign := Label3D.new()
+	sign.position = CENTRE + Vector3(27, 2.35, -49.3)
+	sign.text = FRONTIER_NAME + "\nWilds  ·  Lv 12–14"
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.font_size = 39
+	sign.outline_size = 10
+	sign.pixel_size = 0.007
+	sign.modulate = Color("c4d7ff")
+	world.add_child(sign)
 
 static func _house(world: Node, pos: Vector3, w: float, d: float, h: float, wall: Material, roof: Material, gold: Material) -> void:
 	world._box(pos + Vector3(0, h / 2.0, 0), Vector3(w, h, d), wall)

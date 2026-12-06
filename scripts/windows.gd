@@ -3,6 +3,8 @@ extends PanelContainer
 
 const Data := preload("res://scripts/data.gd")
 const Items := preload("res://scripts/items.gd")
+const LodgeLife := preload("res://scripts/lodge_life.gd")
+const Interiors := preload("res://scripts/interiors.gd")
 const Look := preload("res://scripts/look.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Graphs := preload("res://scripts/graphs.gd")
@@ -64,6 +66,9 @@ func _process(_delta: float) -> void:
 		return
 	if mode in ["wardrobe", "bag"] and is_instance_valid(preview):
 		_animate_preview()
+	if mode == "lodge" and Interiors.active_lodge_counter(game) == "":
+		close()
+		return
 	# walking away ends the conversation
 	if npc != "" and game.player.global_position.distance_to(Items.NPCS[npc].at) > 4.0:
 		close()
@@ -78,7 +83,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -97,6 +102,8 @@ func redraw() -> void:
 		"travel": _ferry()
 		"shop": _shop()
 		"craft": _craft()
+		"salvage": _salvage()
+		"lodge": LodgeLife.draw_panel(self, Interiors.active_lodge_counter.bind(game))
 		"journal": _journal()
 		"wardrobe": _wardrobe()
 		"options": _options()
@@ -510,6 +517,8 @@ func _craft() -> void:
 	var recipes: Array = Items.RECIPES.filter(func(r): return r[0] == station)
 	var tabs := _row(body, 8)
 	_button(tabs, "Back", func(): open("talk", npc), 100.0)
+	if station == "forge":
+		_button(tabs, "Dismantle equipment", func(): open("salvage", npc), 164.0)
 	for recipe in _paged(recipes):
 		var it: Dictionary = Items.ITEMS[recipe[1]]
 		var r := _row(body, 10)
@@ -526,6 +535,33 @@ func _craft() -> void:
 		_coins(r, recipe[4], 14)
 		_button(r, "Craft", func(): game.town.craft(recipe), 90.0, Items.can_craft(game.flags, recipe))
 	info = _text(body, "", 13, Color("c8c0e0"), 560.0)
+
+func _salvage() -> void:
+	var nav := _row(body, 8)
+	_button(nav, "Back to forge", func(): open("craft", npc), 140.0)
+	_text(body, "Take apart a spare weapon, armor piece, or accessory for materials. The item is consumed; worn gear and quest items stay safe.", 14, Color("f4ead4"), 510.0)
+	var eligible: Array = Items.dismantle_ids(game.flags)
+	if eligible.is_empty():
+		_text(body, "No spare equipment to dismantle.", 15, Color("c8c0e0"), 510.0)
+		return
+	if selected not in eligible:
+		selected = ""
+	for key in _paged(eligible):
+		var id: String = key
+		var row := _row(body, 8)
+		_slot(row, id, Items.count(game.flags, id), func(): selected = id)
+		_text(row, Items.ITEMS[id].name, 15, Items.RARITY[Items.ITEMS[id].rarity], 210.0)
+		_button(row, "Preview", func(): selected = id, 100.0, selected != id)
+	if selected == "":
+		return
+	var pick := selected
+	var materials: Dictionary = Items.salvage_yield(pick)
+	var finds := PackedStringArray()
+	for key in materials:
+		finds.append("%s ×%d" % [Items.ITEMS[key].name, materials[key]])
+	hud.divider(body)
+	_text(body, "Dismantling 1 %s returns %s." % [Items.ITEMS[pick].name, ", ".join(finds)], 15, Color("bfe8c0"), 510.0)
+	_button(body, "Dismantle one", func(): game.town.dismantle(pick), 160.0, Items.can_dismantle(game.flags, pick))
 
 func _journal() -> void:
 	var tabs := _row(body, 8)

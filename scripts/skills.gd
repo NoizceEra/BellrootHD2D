@@ -1,4 +1,4 @@
-## Build rules: six abilities per class (equip four), ranks, one modifier each, and three talent paths.
+## Build rules: six starting-kit abilities, skills from two advancements (equip four), ranks, modifiers, and talents.
 ## A build is {"loadout": [4 ability ids], "ranks": {id: 0-3}, "mods": {id: mod}, "talents": {name: rank}}.
 ## Ability ids are strings "0".."5" for the starting kit, or "kit:n" for one learned from another kit.
 ## A build may also hold "learned" ids and "attrs" points. Weapon and armour are items (items.gd).
@@ -63,6 +63,12 @@ const TALENTS := {
 	"focus": {"path": "Flow", "name": "Focus", "max": 3, "need": 0, "tip": "+20% resource regeneration per rank."},
 	"haste": {"path": "Flow", "name": "Haste", "max": 3, "need": 2, "tip": "-7% cooldowns per rank."},
 	"fleet": {"path": "Flow", "name": "Fleet Foot", "max": 1, "need": 4, "tip": "+20% move speed, dodge twice as often."},
+	"disciplined_force": {"path": "Fury", "name": "Disciplined Force", "max": 3, "need": 4, "level": 16, "tip": "+5% damage per rank for single-target strikes, charges and bolts."},
+	"wide_pressure": {"path": "Fury", "name": "Wide Pressure", "max": 2, "need": 7, "level": 40, "tip": "+8% damage per rank for area and chain abilities."},
+	"deep_wells": {"path": "Guard", "name": "Deep Wells", "max": 3, "need": 4, "level": 16, "tip": "+8% healing and shield strength per rank. Also strengthens healing bells."},
+	"field_aid": {"path": "Guard", "name": "Field Aid", "max": 2, "need": 7, "level": 40, "tip": "-7% cost per rank for heals, shields and healing bells."},
+	"far_signal": {"path": "Flow", "name": "Far Signal", "max": 3, "need": 4, "level": 16, "tip": "+6% cast range per rank for bolts, blasts and chain skills."},
+	"quick_footwork": {"path": "Flow", "name": "Quick Footwork", "max": 2, "need": 7, "level": 40, "tip": "-8% cooldown per rank for dashes, charges, pulls and leaps."},
 }
 
 ## ---- starting kits, weapons, armour and attributes ----
@@ -124,6 +130,8 @@ static func add_attr(build: Dictionary, level: int, id: String, n: int) -> bool:
 
 ## Which attribute a skill scales from.
 static func school(a: Dictionary) -> String:
+	if ATTRS.has(a.get("scales", "")):
+		return a.scales
 	if a.get("style", "") == "arrow" or a.kind == "dash":
 		return "agility"
 	return "might" if a.kind in ["strike", "charge", "nova", "pull", "leap"] else "spirit"
@@ -132,30 +140,47 @@ static func origin(cls: String, id: String) -> String:
 	return id.get_slice(":", 0) if ":" in id else cls
 
 static func index(id: String) -> int:
-	return int(id.get_slice(":", 1) if ":" in id else id)
+	var key := id.get_slice(":", 1) if ":" in id else id
+	return int(key) if key.is_valid_int() else -1
 
 static func base(cls: String, id: String) -> Dictionary:
 	var from := origin(cls, id)
 	var i := index(id)
+	if i < 0 or not KITS.has(from):
+		return {}
 	if i >= Paths.FIRST:
 		return Paths.skill(from, i)
 	return Data.CLASSES[from].abilities[i] if i < 4 else EXTRAS[from][i - 4]
 
 static func unlock_level(id: String) -> int:
 	var i := index(id)
+	if i < 0 or i >= Paths.END_INDEX:
+		return LEVEL_CAP + 1
 	if i >= Paths.FIRST:
-		return Paths.LEVEL if i < Paths.SECOND else Paths.LEVEL2
+		return Paths.unlock_level(i)
 	if ":" in id:
 		return LEARN_LEVEL if i < 4 else EXTRA_LEVELS[1]
 	return 1 if i < 4 else EXTRA_LEVELS[i - 4]
 
 static func knows(build: Dictionary, id: String) -> bool:
-	return not ":" in id or id in build.get("learned", []) or id in build.get("granted", [])
+	var i := index(id)
+	if i < 0 or i >= Paths.END_INDEX:
+		return false
+	if ":" not in id:
+		return i < Paths.FIRST
+	var cls := origin("", id)
+	if not KITS.has(cls):
+		return false
+	if i >= Paths.FIRST:
+		# Ancient saves recorded only the old signature. Derive both skills
+		# from permanent selected paths, with the old grant as a fallback.
+		return id in build.get("granted", []) or id in Paths.earned_skills(cls, build)
+	return id in build.get("learned", [])
 
-## Learning another kit's skill costs one skill point.
+## Learning another kit's ordinary skill costs one point. Path skills cannot cross-learn.
 static func can_learn(build: Dictionary, level: int, id: String) -> bool:
-	# signature skills come only from taking a path
-	return index(id) < Paths.FIRST and not knows(build, id) and level >= unlock_level(id) and points(build, level) > 0
+	var i := index(id)
+	return ":" in id and KITS.has(origin("", id)) and i >= 0 and i < Paths.FIRST and not knows(build, id) and level >= unlock_level(id) and points(build, level) > 0
 
 static func learn(build: Dictionary, level: int, id: String) -> bool:
 	if not can_learn(build, level, id):
@@ -183,7 +208,7 @@ static func talent(build: Dictionary, id: String) -> int:
 static func path_points(build: Dictionary, path: String) -> int:
 	var n := 0
 	for id in build.talents:
-		if TALENTS[id].path == path:
+		if TALENTS.has(id) and TALENTS[id].path == path:
 			n += int(build.talents[id])
 	return n
 
@@ -206,8 +231,17 @@ static func set_mod(build: Dictionary, level: int, cls: String, id: String, mod:
 	return true
 
 static func can_talent(build: Dictionary, level: int, id: String) -> bool:
+	if not TALENTS.has(id):
+		return false
 	var t: Dictionary = TALENTS[id]
-	return points(build, level) > 0 and talent(build, id) < t.max and path_points(build, t.path) >= t.need
+	return level >= int(t.get("level", 1)) and points(build, level) > 0 and talent(build, id) < t.max and path_points(build, t.path) >= t.need
+
+static func path_capacity(path: String) -> int:
+	var result := 0
+	for entry in TALENTS.values():
+		if entry.path == path:
+			result += int(entry.max)
+	return result
 
 static func add_talent(build: Dictionary, level: int, id: String) -> bool:
 	if not can_talent(build, level, id):
@@ -219,6 +253,13 @@ static func add_talent(build: Dictionary, level: int, id: String) -> bool:
 static func equip(build: Dictionary, level: int, id: String, slot: int) -> bool:
 	if not knows(build, id) or level < unlock_level(id) or slot < 0 or slot > 3:
 		return false
+	# Legacy saves have only old signature records. Preserve a newly
+	# equipped derived skill through the existing respec/migration path.
+	if index(id) >= Paths.FIRST:
+		if not build.has("granted"):
+			build.granted = []
+		if not id in build.granted:
+			build.granted.append(id)
 	var other: int = build.loadout.find(id)
 	if other >= 0:
 		build.loadout[other] = build.loadout[slot]
@@ -259,5 +300,18 @@ static func effective(cls: String, build: Dictionary, id: String) -> Dictionary:
 			a.cost *= 1.3
 		"long":
 			a.distance *= 1.6
+	var kind: String = a.kind
+	if kind in ["strike", "charge", "bolt"]:
+		a.dmg *= 1.0 + 0.05 * talent(build, "disciplined_force")
+	elif kind in ["nova", "blast", "chain", "pull", "leap", "resonance"]:
+		a.dmg *= 1.0 + 0.08 * talent(build, "wide_pressure")
+	if kind in ["heal", "party_heal", "shield", "party_shield", "resonance"]:
+		if a.has("amount"):
+			a.amount *= 1.0 + 0.08 * talent(build, "deep_wells")
+		a.cost *= 1.0 - 0.07 * talent(build, "field_aid")
+	if kind in ["bolt", "blast", "chain"] and a.has("range"):
+		a.range *= 1.0 + 0.06 * talent(build, "far_signal")
+	if kind in ["dash", "charge", "pull", "leap"]:
+		a.cd *= 1.0 - 0.08 * talent(build, "quick_footwork")
 	a.cost = roundi(a.cost)
 	return a

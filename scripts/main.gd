@@ -68,12 +68,15 @@ func _ready() -> void:
 	_actors()
 	_particles()
 	_camera()
+	var args := OS.get_cmdline_user_args()
 	game = Game.new()
+	var playtest_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if "--progression-playtest" in args and not playtest_root.is_empty():
+		game.save_path = playtest_root.path_join("progression_playtest.json")
 	player.game = game
 	add_child(game)
 	game.setup(self, player)
 	player.set_physics_process(true)
-	var args := OS.get_cmdline_user_args()
 	if "--bake" in args:
 		Biome.bake()
 		print("baked")
@@ -782,6 +785,11 @@ func _screenshot(path: String) -> void:
 			(n as Label3D).modulate.a = 0.0
 	if "--village" in args:
 		_party(Vector3(0.6, 0, 2.2), [])
+	if "--galecrest" in args:
+		_party(Cloudgrove.CENTRE + Vector3(28, 0, -57), [])
+	if "--lodge-counter" in args:
+		_party(Interiors.counter_spot("lodge_marsh"), [])
+		game.hud.windows.open("lodge")
 	if "--skills" in args:
 		game.player.level = 9
 		game.player.refresh_stats()
