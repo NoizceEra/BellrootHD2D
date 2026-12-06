@@ -140,6 +140,7 @@ static func build(host: Node3D, lite: bool) -> void:
         holder.add_child(meadow)
         _scatter_blooms(holder, zone, colors, lite, seed)
         _details(holder, zone, lite)
+        _architecture(holder, zone, lite)
 
         # A nonblocking scenic model announces the biome without obstructing roads.
         var center: Vector3 = Vector3(anchor.x + Zones.WIDTH * 0.5, 0.0, anchor.z + Zones.DEPTH * 0.48)
@@ -173,6 +174,34 @@ static func _details(holder: Node3D, zone: Dictionary, lite: bool) -> void:
         model.rotation.y = float(i) * 1.31
         model.scale = Vector3.ONE * (0.46 if lite else 0.65)
         holder.add_child(model)
+
+## Small region-coded architectural silhouettes using existing Bellroot art.
+## Decorative only: no collision shapes, travel edges, lore or map data.
+static func _architecture(holder: Node3D, zone: Dictionary, lite: bool) -> void:
+    var sets := {
+        "Reedmarsh": ["arch", "lantern_string"],
+        "Amber Fields": ["stall", "windmill"],
+        "Glasswater Shore": ["arch", "observatory"],
+        "Emberdeep": ["forge", "winch"],
+        "Starfall Heights": ["observatory", "storm_rod"],
+        "The Silent Root": ["root_arch", "statue"]
+    }
+    var ids: Array = sets.get(str(zone.name), [])
+    if ids.is_empty():
+        return
+    var anchor := Vector3(float(zone.at.x), 0.0, float(zone.at.y))
+    for i in range(1 if lite else 2):
+        var asset := str(ids[i])
+        var scene := load("res://art/models/%s.glb" % asset) as PackedScene
+        if scene == null:
+            continue
+        var detail := scene.instantiate() as Node3D
+        detail.name = "CulturalSilhouette_%d" % i
+        # North-edge scenic display; away from road_z and mapped dungeon doors.
+        detail.position = anchor + Vector3(9.0 + i * 42.0, 0.0, 3.5)
+        detail.scale = Vector3.ONE * (0.33 if lite else 0.44)
+        detail.rotation.y = 0.35 + float(i) * 1.9
+        holder.add_child(detail)
 
 ## An established HD-2D model gives each region a deliberate silhouette.
 ## The landmark is scenic, never a new quest marker or movement barrier.
