@@ -28,7 +28,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M19 | ACTIVE (first slice) | Starfall Heights — The Falling Measure: three staged sky records, Lyra/Fen NPC witnesses and finite survey commission | MILESTONE_19.md; full integration regression, manual walkability and mobile gates |
 | M20 | ACTIVE (first slice) | Silent Root: The Interval Without an Echo, Nima/Kell's disputed measurements and a finite preservation commission | MILESTONE_20.md: native regression, mobile/late-game navigation and lore acceptance |
 | M21 | ACTIVE (pilot) | Professions: four resource-funded region-locked Field Journal actions | See MILESTONE_21.md; inventory/serialization checks, native journal QA and actual mobile release gate |
-| M22 | PLANNED | Dungeon identity and guardian upgrades across finite Far Reaches dungeons | Biome-specific routes and hazards, separate first-clear/repeat reward contracts |
+| M22 | ACTIVE (first slice) | Finite dungeons: first-clear biome cache without removing repeatable gear rewards | MILESTONE_22.md; six one-time material reward tests, native 449 PASS, mobile review pending |
 | M23 | PLANNED | Party/Chorling combat, accessibility and high-level tuning | Solo-viable encounters, 5 free-mix callings, 8 scalable companions and balanced rewards |
 | M24 | PLANNED | First-game climax, Cloudgrove callback and open mystery hook | Owner-approved narrative outcome, intact regional choices, satisfying local resolution |
 | M25 | PLANNED | Solo beta/release candidate, save migrations, accessibility and packaging | No severe regressions, desktop and mobile actual playthroughs, tested recovery and publishing checklist |
