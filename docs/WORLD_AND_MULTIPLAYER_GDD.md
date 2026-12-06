@@ -117,3 +117,6 @@ Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale 
 
 ## M22 finite dungeon first-clear contract
 Six finite dungeons grant a nonrepeatable biome material cache once on the first guardian clear using existing dungeons completed counts; subsequent clears still pay the normal gear and Chimes loop. No new server/raid/state authority, no altered guardian origin or weather. MILESTONE_22.md tracks native and physical QA.
+
+## M23 local companion combat-state feedback
+When the frog keeper levels, existing allies grow maximum health without an unintended free full heal. Displayed HP percent and DOWN duration help distinguish injured companions. Existing party slots, skill systems and 8 Chorlings are unchanged; no server state is introduced. MILESTONE_23.md tracks native and mobile QA.

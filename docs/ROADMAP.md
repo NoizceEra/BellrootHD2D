@@ -96,3 +96,6 @@ Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale 
 
 ## M22 active first-clear dungeons (December 6, 2026)
 Each finite guardian run still pays repeatable tier gear; the first completion of each finite dungeon additionally grants a small material cache once, tracked by existing flags.dungeons. This does not change the endless Belfry, region weather, guardian lore or story flags. See MILESTONE_22.md; actual mobile WebGL release gate remains.
+
+## M23 ally scaling and health clarity pilot
+All recruited companions preserve their current health percentage when levels synchronize instead of being fully healed. The overhead companion label shows a health percentage or downed countdown; explicit revives still work. This does not change the five callings, solo viability, combat kits or eight companion roster. See MILESTONE_23.md; mobile and accessibility testing remain outstanding.

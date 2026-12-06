@@ -26,8 +26,12 @@ func init(id: String, at: Vector3) -> void:
 ## Health and damage grow as a player's would, including what attribute points would have added.
 func match_level(refill := false) -> void:
 	level = game.player.level if game.player != null else 1
+	var old_max: float = max_hp
+	var old_hp: float = hp
 	max_hp = roundf((Data.CLASSES[class_id].hp + (level - 1) * 15.0) * (1.0 + 0.02 * (level - 1)))
-	hp = max_hp if refill else minf(hp, max_hp)
+	# Never heal an injured ally to full merely because the player leveled.
+	# Scale the same HP fraction onto the higher ceiling; preserve downed HP=0.
+	hp = max_hp if refill else (clampf(old_hp / old_max, 0.0, 1.0) * max_hp if old_max > 0.0 else minf(old_hp, max_hp))
 
 func power() -> float:
 	return (1.0 + (level - 1) * 0.1) * (1.0 + 0.025 * (level - 1))
@@ -36,8 +40,9 @@ func _physics_process(delta: float) -> void:
 	tick_statuses(delta)
 	var c: Dictionary = Data.CLASSES[class_id]
 	if level != game.player.level:
-		match_level(true)
-	plate.text = "Lv%d" % level if recruited else "%s - %s  Lv%d" % [title, c.title, level]
+		match_level(false)
+	var hp_pct: int = roundi(clampf(hp / maxf(1.0, max_hp), 0.0, 1.0) * 100.0)
+	plate.text = ("Lv%d  %d%% HP" % [level, hp_pct] if alive else "DOWN  %.0fs" % maxf(0.0, 14.0 - down_time)) if recruited else "%s - %s  Lv%d" % [title, c.title, level]
 	plate.modulate = Data.COLORS[element]
 	plate.visible = recruited or global_position.distance_to(game.player.global_position) < 4.0
 	if not recruited:
