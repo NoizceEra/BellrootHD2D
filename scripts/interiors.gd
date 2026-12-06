@@ -41,6 +41,20 @@ const INSCRIPTIONS := {
 	"driftglass": "A shipping ledger lists gifts sent to roots and gifts kept aloft. Both columns are marked debts of kinship."
 }
 
+# Two one-time gathering nooks per district. Existing save flags.chests
+# records that the discovery was taken; no new save format is needed.
+const FINDS := {
+	"dewdrift": ["sky_dew", "A sprouting seed bobs above the nursery tray."],
+	"kitefen": ["kite_silk", "A spool of windwoven silk unfurls beneath the bench."],
+	"driftglass": ["driftglass", "A forgotten route-shard shimmers behind a ledger."]
+}
+
+static func gather_spot(id: String, n: int) -> Vector3:
+	return centre(id) + Vector3(-2.5 if n == 0 else 2.5, 0, 0.8)
+
+static func gather_key(id: String, n: int) -> String:
+	return "cloud_find_%s_%d" % [id, n]
+
 static func inspect_spot(id: String) -> Vector3:
 	return centre(id) + Vector3(0, 0, -1.3)
 
@@ -82,6 +96,10 @@ static func action(game: Node) -> Array:
 		return ["leave", inside]
 	if _can_rest(inside) and p.distance_to(rest_spot(inside)) < 2.0:
 		return ["rest", inside]
+	if FINDS.has(inside):
+		for n in 2:
+			if not gather_key(inside, n) in game.flags.chests and p.distance_to(gather_spot(inside, n)) < 1.2:
+				return ["gather", inside, n]
 	if INSCRIPTIONS.has(inside) and p.distance_to(inspect_spot(inside)) < 1.55:
 		return ["inspect", inside]
 	if LIST[inside].has("chimes") and not inside in game.flags.chests and p.distance_to(chest_spot(inside)) < 1.8:
@@ -92,7 +110,7 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
-	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest", "inspect": "[E]  Read the local records"}[a[0]]
+	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest", "inspect": "[E]  Read the local records", "gather": "[E]  Gather a Cloudgrove discovery"}[a[0]]
 
 static func interact(game: Node) -> bool:
 	var a := action(game)
@@ -109,6 +127,14 @@ static func interact(game: Node) -> bool:
 			game.dungeon._move(LIST[id].door + Vector3(0, 0, 0.7))
 		"inspect":
 			game.say(INSCRIPTIONS[id])
+		"gather":
+			var n: int = int(a[2])
+			var key: String = gather_key(id, n)
+			if not game.flags.chests.has(key):
+				game.flags.chests.append(key)
+				var material_id: String = FINDS[id][0]
+				load("res://scripts/items.gd").add(game.flags, material_id, 1)
+				game.say("%s  (+1 %s)" % [FINDS[id][1], load("res://scripts/items.gd").ITEMS[material_id].name])
 		"rest":
 			for f in game.frogs():
 				f.alive = true
@@ -245,6 +271,11 @@ static func _room(world: Node, id: String) -> void:
 			world._collider(c + Vector3(-3.4, 0.5, -2.2), Vector3(2.4, 1, 2.4))
 			for p in [Vector3(3.8, 0.35, -3.2), Vector3(4.6, 0.35, -2.7), Vector3(4.2, 0.9, -3.1)]:
 				world._box(c + p, Vector3(0.8, 0.65, 0.6), m.plaster, true)
+	if FINDS.has(id):
+		for n in 2:
+			var found_at: Vector3 = gather_spot(id, n)
+			world._box(found_at + Vector3(0, 0.19, 0), Vector3(0.85, 0.34, 0.7), m.wood)
+			world._box(found_at + Vector3(0, 0.42, 0), Vector3(0.42, 0.13, 0.4), world._glow(Color("9fdff4") if id == "driftglass" else Color("b6e6ae"), 0.8))
 	if LIST[id].has("chimes"):
 		var at_chest := chest_spot(id) + Vector3(0, 0, -0.7)
 		world._box(at_chest + Vector3(0, 0.3, 0), Vector3(0.9, 0.55, 0.6), m.wood, true)
