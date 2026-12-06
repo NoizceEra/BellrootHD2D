@@ -16,6 +16,7 @@ var seq := 0
 var tick := 0.0
 var url := ""
 var room := "chimecross"
+var chat_display_name := ""
 var players := {}
 var enemies := {}
 var event_state := {}
@@ -31,6 +32,15 @@ var applied_look := ""
 var equipment_check_clock := 0.0
 var status_panel: CanvasLayer
 var status_label: Label
+var chat_layer: CanvasLayer
+var chat_panel: PanelContainer
+var chat_input: LineEdit
+var chat_feed: RichTextLabel
+var chat_switch: Button
+var chat_messages: Array = []
+var chat_channel := "room"
+var noticeboard: Dictionary = {}
+var noticeboard_label: Label3D
 var last_server_event := "Awaiting Chorus"
 const TRAINING_CELL := "chimecross-training-v1"
 
@@ -121,6 +131,16 @@ func disconnect_online(notify_player := true) -> void:
 	applied_look = ""
 	equipment_check_clock = 0.0
 	last_server_event = "Awaiting Chorus"
+	if is_instance_valid(chat_layer):
+		chat_layer.queue_free()
+	chat_layer = null
+	chat_panel = null
+	chat_input = null
+	chat_feed = null
+	chat_switch = null
+	chat_messages.clear()
+	noticeboard.clear()
+	chat_channel = "room"
 	if is_instance_valid(status_panel):
 		status_panel.queue_free()
 	status_panel = null
@@ -135,6 +155,7 @@ func disconnect_online(notify_player := true) -> void:
 	if is_instance_valid(cell_root):
 		cell_root.queue_free()
 	cell_root = null
+	noticeboard_label = null
 	joined_cell = ""
 	authoritative_tick = 0
 	acknowledged_input = -1
@@ -174,7 +195,9 @@ func _process(delta: float) -> void:
 	if ready == WebSocketPeer.STATE_OPEN and connecting and not join_sent:
 		join_sent = true
 		var cls: String = game.player.class_id if game != null and game.player != null else "bellstaff"
-		_send({"type": "join", "room": room, "name": "Bellkeeper", "class_id": cls, "cell": TRAINING_CELL, "look": _equipped_look()})
+		if chat_display_name.is_empty():
+			chat_display_name = "Bellkeeper %03d" % randi_range(100, 999)
+		_send({"type": "join", "room": room, "name": chat_display_name, "class_id": cls, "cell": TRAINING_CELL, "look": _equipped_look()})
 	if ready != WebSocketPeer.STATE_OPEN:
 		return
 	while socket.get_available_packet_count() > 0:
@@ -200,9 +223,10 @@ func _process(delta: float) -> void:
 	tick += delta
 	if tick >= SERVER_TICK:
 		tick = 0.0
+		var typing: bool = chat_typing()
 		var d := Vector2(
-			float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
-			float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
+			float(not typing and (Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))) - float(not typing and (Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))),
+			float(not typing and (Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))) - float(not typing and (Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
 		).normalized()
 		seq += 1
 		_send({"type": "input", "seq": seq, "dx": d.x, "dz": d.y})
@@ -223,9 +247,18 @@ func _receive(data: Dictionary) -> void:
 				_enter_online_preview()
 				applied_look = _equipped_look()
 				_build_status()
+				_build_chat()
 				_notify("Online room joined (separate server combat preview)")
 		"snapshot":
 			_update_entities(data)
+		"chat":
+			_chat_receive(data)
+		"chat_history":
+			var history: Variant = data.get("messages", [])
+			if history is Array:
+				for entry in history:
+					if entry is Dictionary:
+						_chat_receive(entry)
 		"event":
 			var event_name: String = str(data.get("name", ""))
 			if event_name == "bell_pulse":
@@ -279,6 +312,12 @@ func _update_entities(data: Dictionary) -> void:
 			ghosts[id].queue_free()
 			ghosts.erase(id)
 	event_state = data.event
+	if data.get("noticeboard", null) is Dictionary:
+		noticeboard = data.noticeboard
+		if is_instance_valid(noticeboard_label):
+			noticeboard_label.text = "Chimecross Noticeboard  %d/%d" % [int(noticeboard.get("progress", 0)), int(noticeboard.get("goal", 3))]
+			if bool(noticeboard.get("complete", false)):
+				noticeboard_label.text = "Chorus complete - thank you, Bellkeepers!"
 	enemies.clear()
 	var active_ids := {}
 	var units: Variant = event_state.get("enemies", [])
@@ -362,6 +401,16 @@ func _build_cell(data: Dictionary) -> void:
 	for b in [-size, size]:
 		_cell_block(Vector3(b, 0.3, 0), Vector3(0.25, 0.6, size * 2.0), Color("827762"))
 		_cell_block(Vector3(0, 0.3, b), Vector3(size * 2.0, 0.6, 0.25), Color("827762"))
+	# Render-only marker for the shared training-cell objective.
+	_cell_block(Vector3(0, 1.05, -1.5), Vector3(2.0, 1.4, 0.16), Color("89714c"))
+	noticeboard_label = Label3D.new()
+	noticeboard_label.name = "Chimecross Community Noticeboard"
+	noticeboard_label.text = "Chimecross Noticeboard - F3 to help"
+	noticeboard_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	noticeboard_label.font_size = 28
+	noticeboard_label.pixel_size = 0.008
+	noticeboard_label.position = Vector3(0, 2.18, -1.5)
+	cell_root.add_child(noticeboard_label)
 
 func _pulse_effect(caster_id: String) -> void:
 	var caster: Node3D
@@ -423,5 +472,153 @@ func _refresh_status() -> void:
 	status_label.text = "BELLROOT  ·  ONLINE PREVIEW\n" + (
 		"Chorus: %s · Wave %d/3\n" % [event_kind, clampi(phase_number, 0, 3)] +
 		"Bellkeepers: %d/4  ·  HP: %s\n" % [peer_count, hp_text] +
-		"F4 Pulse · F5 Revive · F6 Attack · F7 Chorus · F8 Leave"
+		"F3 Board · F4 Pulse · F5 Revive · F6 Attack · F7 Chorus\n" +
+		"F8 Leave · F9 Chat · Board %d/%d" % [int(noticeboard.get("progress", 0)), int(noticeboard.get("goal", 3))]
 	)
+
+## The offline game is intentionally paused in online preview. Handle hotkeys
+## on this PROCESS_MODE_ALWAYS node so F3-F9 still work while connected.
+func _input(event: InputEvent) -> void:
+	if not connected or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var code: Key = event.physical_keycode
+	var handled := true
+	match code:
+		KEY_F3:
+			interact_noticeboard()
+		KEY_F4:
+			bell_pulse()
+		KEY_F5:
+			respawn_online()
+		KEY_F6:
+			attack_echo()
+		KEY_F7:
+			event_action()
+		KEY_F8:
+			disconnect_online()
+		KEY_F9:
+			toggle_chat()
+		KEY_ESCAPE:
+			if chat_typing():
+				close_chat()
+			else:
+				handled = false
+		_:
+			handled = false
+	if handled:
+		get_viewport().set_input_as_handled()
+
+func chat_typing() -> bool:
+	return is_instance_valid(chat_input) and chat_input.has_focus()
+
+func toggle_chat() -> void:
+	if not connected:
+		return
+	if not is_instance_valid(chat_layer):
+		_build_chat()
+	if chat_typing():
+		chat_input.release_focus()
+	else:
+		chat_panel.show()
+		chat_input.grab_focus()
+
+func close_chat() -> void:
+	if is_instance_valid(chat_input):
+		chat_input.release_focus()
+
+func _build_chat() -> void:
+	if is_instance_valid(chat_layer):
+		chat_layer.queue_free()
+	chat_layer = CanvasLayer.new()
+	chat_layer.name = "Bellroot Shared Chat"
+	chat_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(chat_layer)
+	var anchor := Control.new()
+	anchor.set_anchors_preset(Control.PRESET_FULL_RECT)
+	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chat_layer.add_child(anchor)
+	chat_panel = PanelContainer.new()
+	chat_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	chat_panel.offset_left = 16
+	chat_panel.offset_right = 405
+	chat_panel.offset_top = -264
+	chat_panel.offset_bottom = -16
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.14, 0.19, 0.21, 0.86)
+	style.border_color = Color("b9ac80")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(10)
+	chat_panel.add_theme_stylebox_override("panel", style)
+	anchor.add_child(chat_panel)
+	var contents := VBoxContainer.new()
+	contents.add_theme_constant_override("separation", 5)
+	chat_panel.add_child(contents)
+	var header := HBoxContainer.new()
+	contents.add_child(header)
+	var title := Label.new()
+	title.text = "Bellkeepers' Chorus"
+	title.add_theme_color_override("font_color", Color("f3e0ac"))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	chat_switch = Button.new()
+	chat_switch.text = "Room"
+	chat_switch.pressed.connect(_chat_switch_channel)
+	header.add_child(chat_switch)
+	chat_feed = RichTextLabel.new()
+	chat_feed.bbcode_enabled = false
+	chat_feed.scroll_following = true
+	chat_feed.fit_content = false
+	chat_feed.custom_minimum_size.y = 155
+	chat_feed.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	chat_feed.add_theme_color_override("default_color", Color("e5eacb"))
+	contents.add_child(chat_feed)
+	chat_input = LineEdit.new()
+	chat_input.max_length = 180
+	chat_input.placeholder_text = "Press F9 to chat; Enter sends"
+	chat_input.text_submitted.connect(_chat_submit)
+	contents.add_child(chat_input)
+	_chat_redraw()
+
+func _chat_switch_channel() -> void:
+	chat_channel = "world" if chat_channel == "room" else "room"
+	if is_instance_valid(chat_switch):
+		chat_switch.text = "World" if chat_channel == "world" else "Room"
+	_chat_redraw()
+
+func _chat_submit(message: String) -> void:
+	if not connected or message.strip_edges().is_empty():
+		return
+	_send({"type": "chat", "channel": chat_channel, "text": message.substr(0, 180)})
+	chat_input.clear()
+	chat_input.release_focus()
+
+func _chat_receive(entry: Dictionary) -> void:
+	var channel: String = str(entry.get("channel", "room"))
+	if channel not in ["room", "world", "system"]:
+		return
+	var sender: String = str(entry.get("sender", "Bellkeeper")).substr(0, 22)
+	var content: String = str(entry.get("text", "")).replace("\n", " ").replace("\r", " ").substr(0, 180)
+	if content.is_empty():
+		return
+	chat_messages.append({"channel": channel, "sender": sender, "text": content})
+	if chat_messages.size() > 50:
+		chat_messages.pop_front()
+	_chat_redraw()
+
+func _chat_redraw() -> void:
+	if not is_instance_valid(chat_feed):
+		return
+	var lines: PackedStringArray = []
+	for entry in chat_messages:
+		if entry.channel != chat_channel and entry.channel != "system":
+			continue
+		var mark: String = "[World] " if entry.channel == "world" else ("[System] " if entry.channel == "system" else "")
+		lines.append(mark + str(entry.sender) + ": " + str(entry.text))
+	if lines.size() > 20:
+		lines = lines.slice(lines.size() - 20)
+	chat_feed.text = "\n".join(lines)
+
+func interact_noticeboard() -> void:
+	if connected and not chat_typing():
+		_send({"type": "interact", "target": "noticeboard"})

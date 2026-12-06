@@ -1358,8 +1358,16 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k: Key = event.physical_keycode
+		if started and online.connected and online.chat_typing():
+			if k == KEY_ESCAPE:
+				online.close_chat()
+			return
 		if k == KEY_ESCAPE:
 			hud.escape()
+		elif started and k == KEY_F9:
+			online.toggle_chat()
+		elif started and k == KEY_F3:
+			online.interact_noticeboard()
 		elif started and k == KEY_F8:
 			online.toggle()
 		elif started and k == KEY_F7:

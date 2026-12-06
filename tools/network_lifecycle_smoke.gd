@@ -34,6 +34,18 @@ func _run() -> void:
 				quit(1)
 				return
 			print("LIFECYCLE_SMOKE_PASS: online session freezes isolated solo gameplay")
+			var f9 := InputEventKey.new()
+			f9.pressed = true
+			f9.physical_keycode = KEY_F9
+			Input.parse_input_event(f9)
+			await process_frame
+			if not net.chat_typing():
+				push_error("LIFECYCLE_SMOKE_FAIL: F9 chat hotkey did not work while solo simulation paused")
+				net.disconnect_online(false)
+				quit(1)
+				return
+			print("LIFECYCLE_SMOKE_PASS: F9 chat works during paused online preview")
+			net.close_chat()
 			net.disconnect_online(false)
 			if paused != original_pause or not p.visible or not p.is_physics_processing() or net.connected:
 				push_error("LIFECYCLE_SMOKE_FAIL: solo state not restored on disconnect")

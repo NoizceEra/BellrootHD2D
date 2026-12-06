@@ -28,6 +28,11 @@ const ENEMY_AGGRO_RANGE = 12;
 const ENEMY_ATTACK_RANGE = 1.25;
 const ENEMY_ATTACK_COOLDOWN_MS = 1000;
 const ENEMY_ATTACK_DAMAGE = 5;
+const CHAT_LIMIT = 30;
+const CHAT_COOLDOWN_MS = 1000;
+const CHAT_MAX_CHARACTERS = 180;
+const NOTICEBOARD_RANGE = 3;
+const NOTICEBOARD_GOAL = 3;
 const CLASSES = new Set(["bellstaff", "bow", "blades", "hammer", "windhook", "sage"]);
 // Render-only outfit metadata; not inventory or ownership validation.
 // Restrict layer IDs to assets that actually exist to avoid forcing invalid Godot loads.
@@ -116,7 +121,34 @@ function finite(v) {
   return typeof v === "number" && Number.isFinite(v);
 }
 function safeSend(ws, value) {
-  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(value));
+  if (ws.readyState !== WebSocket.OPEN) return;
+  try { ws.send(JSON.stringify(value)); } catch {}
+}
+function remember(history, message) {
+  history.push(message);
+  if (history.length > CHAT_LIMIT) history.splice(0, history.length - CHAT_LIMIT);
+}
+function sanitizeChat(text) {
+  if (typeof text !== "string") return null;
+  // Strip HTML-like markup, controls/formatting characters, and unsafe delimiters.
+  // Array.from counts Unicode code points rather than UTF-16 code units.
+  const clean = text.normalize("NFKC")
+    .replace(/<[^>]*>/gu, "")
+    .replace(/[<>&]/gu, "")
+    .replace(/[\p{Cc}\p{Cf}]/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+  if (!clean) return null;
+  return Array.from(clean).slice(0, CHAT_MAX_CHARACTERS).join("").trim() || null;
+}
+function playerChat(player, channel, text, time) {
+  return { type: "chat", channel, sender: player.name, player_id: player.id, text, time };
+}
+function systemChat(text, time = Date.now()) {
+  return { type: "chat", channel: "system", sender: "server", player_id: null, text, time };
+}
+function sendWorld(rooms, value) {
+  for (const room of rooms.values()) sendRoom(room, value);
 }
 function roomSnapshot(room) {
   return {
@@ -132,6 +164,12 @@ function roomSnapshot(room) {
         ({ id, x, z, hp, max_hp, kind, facing_x, facing_z }) =>
           ({ id, x, z, hp, max_hp, kind, facing_x, facing_z })
       )
+    },
+    noticeboard: {
+      id: "noticeboard", x: 0, z: 0,
+      goal: room.noticeboard.goal,
+      progress: room.noticeboard.progress,
+      complete: room.noticeboard.complete
     }
   };
 }
@@ -209,7 +247,7 @@ function updateEnemies(room) {
     }
   }
 }
-function handleMessage(ws, raw, rooms) {
+function handleMessage(ws, raw, rooms, worldHistory) {
   const client = ws.bellroot;
   if (!client) return;
   const now = Date.now();
@@ -234,7 +272,12 @@ function handleMessage(ws, raw, rooms) {
     }
     let room = rooms.get(roomId);
     if (!room) {
-      room = { id: roomId, players: new Map(), timeMs: 0, event: { status: "idle", phase: -1, enemies: [] } };
+      room = {
+        id: roomId, players: new Map(), timeMs: 0,
+        event: { status: "idle", phase: -1, enemies: [] },
+        chatHistory: [],
+        noticeboard: { goal: NOTICEBOARD_GOAL, progress: 0, complete: false, contributors: new Set() }
+      };
       rooms.set(roomId, room);
     }
     if (room.players.size >= MAX_PLAYERS) return safeSend(ws, { type: "error", code: "room_full" });
@@ -249,12 +292,60 @@ function handleMessage(ws, raw, rooms) {
     room.players.set(player.id, player);
     safeSend(ws, { type: "welcome", id: player.id, room: roomId, tick_ms: TICK_MS,
       cell: CELL_ID, bounds: ARENA, walls: WALLS });
+    safeSend(ws, { type: "chat_history", channel: "world", messages: worldHistory.slice() });
+    safeSend(ws, { type: "chat_history", channel: "room", messages: room.chatHistory.slice() });
     sendRoom(room, roomSnapshot(room));
     return;
   }
   const player = client.player;
   const room = client.room;
   if (!player || !room) return safeSend(ws, { type: "error", code: "join_required" });
+  if (msg.type === "chat") {
+    if (Object.prototype.hasOwnProperty.call(msg, "sender") ||
+        Object.prototype.hasOwnProperty.call(msg, "player_id")) {
+      return safeSend(ws, { type: "error", code: "spoofed_identity" });
+    }
+    if (msg.channel !== "world" && msg.channel !== "room")
+      return safeSend(ws, { type: "error", code: "invalid_chat" });
+    const text = sanitizeChat(msg.text);
+    if (!text) return safeSend(ws, { type: "error", code: "invalid_chat" });
+    if (now - client.lastChatAt < CHAT_COOLDOWN_MS)
+      return safeSend(ws, { type: "error", code: "chat_rate_limit" });
+    client.lastChatAt = now;
+    const chat = playerChat(player, msg.channel, text, now);
+    if (msg.channel === "world") {
+      remember(worldHistory, chat);
+      sendWorld(rooms, chat);
+    } else {
+      remember(room.chatHistory, chat);
+      sendRoom(room, chat);
+    }
+    return;
+  }
+  if (msg.type === "interact") {
+    if (msg.target !== "noticeboard")
+      return safeSend(ws, { type: "error", code: "invalid_interaction" });
+    if (Math.hypot(player.x, player.z) > NOTICEBOARD_RANGE)
+      return safeSend(ws, { type: "error", code: "too_far" });
+    if (room.noticeboard.contributors.has(player.id))
+      return safeSend(ws, { type: "error", code: "already_contributed" });
+    if (room.noticeboard.complete)
+      return safeSend(ws, { type: "error", code: "interaction_complete" });
+    room.noticeboard.contributors.add(player.id);
+    room.noticeboard.progress++;
+    sendRoom(room, { type: "event", name: "noticeboard_contribution", player_id: player.id,
+      progress: room.noticeboard.progress, goal: room.noticeboard.goal });
+    if (room.noticeboard.progress >= room.noticeboard.goal) {
+      room.noticeboard.complete = true;
+      sendRoom(room, { type: "event", name: "noticeboard_complete",
+        progress: room.noticeboard.progress, goal: room.noticeboard.goal });
+      const notice = systemChat("The Chimecross training noticeboard is complete.");
+      remember(room.chatHistory, notice);
+      sendRoom(room, notice);
+    }
+    sendRoom(room, roomSnapshot(room));
+    return;
+  }
   if (msg.type === "appearance") {
     // Cosmetic-only hot swap. Never modifies items or class combat.
     if (!Object.prototype.hasOwnProperty.call(msg, "look") ||
@@ -339,6 +430,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
   // State belongs to this listener. Keeping it process-global leaks players and
   // encounter authority between independently-created app instances (including tests).
   const rooms = new Map();
+  const worldHistory = [];
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
@@ -349,8 +441,11 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
   });
   const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2048, perMessageDeflate: false });
   wss.on("connection", ws => {
-    ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0 };
-    ws.on("message", raw => handleMessage(ws, raw, rooms));
+    ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0, lastChatAt: -Infinity };
+    ws.on("message", raw => {
+      try { handleMessage(ws, raw, rooms, worldHistory); }
+      catch { safeSend(ws, { type: "error", code: "server_error" }); }
+    });
     ws.on("close", () => {
       const { player, room } = ws.bellroot || {};
       if (!player || !room) return;
@@ -386,6 +481,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
       await new Promise(resolve => wss.close(resolve));
       await new Promise(resolve => server.close(resolve));
       rooms.clear();
+      worldHistory.length = 0;
     }
   };
 }
