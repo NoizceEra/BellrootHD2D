@@ -91,6 +91,7 @@ var heritage_nodes := {}
 var sky_secret_nodes := {}
 var world_moment_nodes := {}
 var village_event_nodes := {}
+var fieldwork_nodes := {}
 var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
@@ -172,6 +173,9 @@ func setup(w: Node3D, p: Node3D) -> void:
 	for id in WorldMoments.EVENTS:
 		village_event_nodes[id] = _story_marker(WorldMoments.EVENTS[id].at, Color("f4d28e"), "!")
 		_install_gathering_scenery(village_event_nodes[id])
+	for region in WorldMoments.FIELDWORK:
+		fieldwork_nodes[region] = _story_marker(WorldMoments.FIELDWORK[region].at, Color("9de6bd"), "+")
+		_install_gathering_scenery(fieldwork_nodes[region])
 	for id in Data.GUARDIANS:
 		var g: Dictionary = Data.GUARDIANS[id]
 		guardians[id] = _spawn(id, g.at, g.level)
@@ -277,7 +281,18 @@ func update_world() -> void:
 	for region in WorldMoments.TRAILS:
 		var active: int = WorldMoments.clue_count(flags, region)
 		for i in WorldMoments.TRAILS[region].steps.size():
-			world_moment_nodes[WorldMoments.clue_key(region, i)].visible = i == active
+			var marker: Node3D = world_moment_nodes[WorldMoments.clue_key(region, i)]
+			var completed: bool = active == WorldMoments.TRAILS[region].steps.size()
+			marker.visible = i == active or (completed and i == active - 1)
+			if completed and i == active - 1:
+				var sign: Label3D = marker.get_child(2) as Label3D
+				sign.text = "*"
+	for region in fieldwork_nodes:
+		fieldwork_nodes[region].visible = WorldMoments.fieldwork_unlocked(flags, region)
+		for stage in 3:
+			var pennant: Node = fieldwork_nodes[region].get_node_or_null("Celebration_%d" % (stage + 1))
+			if pennant != null:
+				pennant.visible = WorldMoments.fieldwork_count(flags, region) > stage
 	for id in village_event_nodes:
 		for stage in 3:
 			var pennant: Node = village_event_nodes[id].get_node_or_null("Celebration_%d" % (stage + 1))
@@ -884,6 +899,13 @@ func nearby_prompt() -> String:
 	var fragment: Array = WorldMoments.near_clue(player.global_position, flags)
 	if not fragment.is_empty():
 		return "[E]  Examine " + WorldMoments.TRAILS[fragment[0]].steps[fragment[1]].name
+	var remembered: String = WorldMoments.near_recollection(player.global_position, flags)
+	if remembered != "":
+		return "[E]  Revisit " + WorldMoments.TRAILS[remembered].title
+	var field: String = WorldMoments.near_fieldwork(player.global_position, flags)
+	if field != "":
+		var care: Dictionary = WorldMoments.FIELDWORK[field]
+		return "[E]  %s (%d %s)" % [care.name, int(care.cost), Items.ITEMS[care.item].name]
 	var gathering: String = WorldMoments.near_event(player.global_position)
 	if gathering != "":
 		var work: Dictionary = WorldMoments.EVENTS[gathering]
@@ -1589,6 +1611,29 @@ func interact_world_moment() -> bool:
 		sfx.play("quest")
 		hud.show_dialog(found.name, found.record + "\n\nRecovered: %s  |  +25 XP\nRecorded in Field Notes." % Items.ITEMS[found.item].name)
 		update_world()
+		save_game()
+		return true
+	var remembered: String = WorldMoments.near_recollection(player.global_position, flags)
+	if remembered != "":
+		var reflection: Dictionary = WorldMoments.recollection(remembered, flags)
+		if reflection.is_empty():
+			return false
+		hud.show_dialog(reflection.title, reflection.record + "\n\nA recovered testimony. No new reward.")
+		return true
+	var field: String = WorldMoments.near_fieldwork(player.global_position, flags)
+	if field != "":
+		var care: Dictionary = WorldMoments.FIELDWORK[field]
+		if not WorldMoments.fieldwork_available(flags, field):
+			hud.show_dialog(care.name, "Bring %d %s to care for this recovered trail." % [int(care.cost), Items.ITEMS[care.item].name])
+			return true
+		var result: Dictionary = WorldMoments.contribute_fieldwork(flags, field)
+		if result.is_empty():
+			return false
+		player.gain_xp(int(result.xp))
+		add_resonance(result.zone, int(result.resonance))
+		update_world()
+		sfx.play("quest")
+		hud.show_dialog(result.name, result.record + "\n\n+%d XP, +%d regional resonance. Contributions: %d" % [int(result.xp), int(result.resonance), WorldMoments.fieldwork_count(flags, field)])
 		save_game()
 		return true
 	var id: String = WorldMoments.near_event(player.global_position)

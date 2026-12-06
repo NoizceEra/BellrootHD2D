@@ -40,6 +40,21 @@ const EVENTS := {
 	}
 }
 
+## Optional player-funded care work appears where a completed history trail began.
+## Uses existing save fields and normal materials; no offline decay or daily check-in.
+const FIELDWORK := {
+	"fogwood": {
+		"name": "Wayfarer's Lantern Care", "zone": "Fogwood", "at": Vector3(38, 0, -31),
+		"item": "feather", "cost": 2, "xp": 30, "resonance": 3,
+		"record": "Neighbors rehang a trail lantern without erasing either traveler's account. The road feels cared for, not explained."
+	},
+	"roots": {
+		"name": "Witness Reed Garden", "zone": "Weeping Roots", "at": Vector3(25, 0, 30),
+		"item": "bark", "cost": 2, "xp": 30, "resonance": 3,
+		"record": "Local caretakers shelter the old rain marks with living reeds. The dates remain disputed, but the record will survive another storm."
+	}
+}
+
 static func clue_key(region: String, index: int) -> String:
 	return "clue_%s_%d" % [region, index]
 
@@ -76,6 +91,44 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 	flags.chests.append(clue_key(region, index))
 	return step
 
+## Regional witnesses respond only to evidence the player has actually recovered.
+## A completed trail remains a local interpretation, not definitive chronology.
+static func witness_response(flags: Dictionary, npc: String) -> String:
+	var region := ""
+	if npc == "wick":
+		region = "fogwood"
+	elif npc == "morel":
+		region = "roots"
+	else:
+		return ""
+	var found := clue_count(flags, region)
+	if found == 0:
+		return ""
+	if region == "fogwood":
+		if found < 3:
+			return "Wick recognizes the mark you found, but asks you to look further down the old path before drawing conclusions."
+		return "Wick has heard both versions of the returning footsteps. Neither account proves the road changed; both travelers deserve to be heard."
+	if found < 3:
+		return "Morel knows the rain-counting marks. There may be another record downstream, and the dates are not yet clear."
+	return "Morel has compared the three drowned records. The dates disagree, though floods can move stones as easily as stories."
+
+## A completed trail leaves a quiet, revisitable testimony marker.
+## Re-reading a record is always free and never grants another reward.
+static func near_recollection(position: Vector3, flags: Dictionary, reach: float = 1.65) -> String:
+	for region in TRAILS:
+		var steps: Array = TRAILS[region].steps
+		if clue_count(flags, region) == steps.size() and position.distance_to(steps[-1].at) <= reach:
+			return region
+	return ""
+
+static func recollection(region: String, flags: Dictionary) -> Dictionary:
+	if not TRAILS.has(region):
+		return {}
+	var steps: Array = TRAILS[region].steps
+	if clue_count(flags, region) != steps.size():
+		return {}
+	return {"title": str(TRAILS[region].title), "record": str(steps[-1].record)}
+
 static func near_event(position: Vector3, reach: float = 1.9) -> String:
 	for id in EVENTS:
 		if position.distance_to(EVENTS[id].at) <= reach:
@@ -102,6 +155,35 @@ static func hold_event(flags: Dictionary, id: String) -> Dictionary:
 	flags.community_gatherings[key] = event_count(flags, id) + 1
 	return event
 
+static func fieldwork_count(flags: Dictionary, region: String) -> int:
+	return int(flags.get("community_gatherings", {}).get("field_" + region, 0)) if FIELDWORK.has(region) else 0
+
+static func fieldwork_unlocked(flags: Dictionary, region: String) -> bool:
+	return FIELDWORK.has(region) and clue_count(flags, region) == TRAILS[region].steps.size()
+
+static func near_fieldwork(position: Vector3, flags: Dictionary, reach: float = 1.9) -> String:
+	for region in FIELDWORK:
+		if fieldwork_unlocked(flags, region) and position.distance_to(FIELDWORK[region].at) <= reach:
+			return region
+	return ""
+
+static func fieldwork_available(flags: Dictionary, region: String) -> bool:
+	return fieldwork_unlocked(flags, region) and int(flags.get("bag", {}).get(FIELDWORK[region].item, 0)) >= int(FIELDWORK[region].cost)
+
+static func contribute_fieldwork(flags: Dictionary, region: String) -> Dictionary:
+	if not fieldwork_available(flags, region):
+		return {}
+	var site: Dictionary = FIELDWORK[region]
+	var amount: int = int(site.cost)
+	flags.bag[site.item] = int(flags.bag.get(site.item, 0)) - amount
+	if flags.bag[site.item] <= 0:
+		flags.bag.erase(site.item)
+	if not flags.has("community_gatherings"):
+		flags.community_gatherings = {}
+	var key := "field_" + region
+	flags.community_gatherings[key] = fieldwork_count(flags, region) + 1
+	return site
+
 static func valid_sites() -> bool:
 	# Geographic conditions are checked separately by the game's collision/walkability tests.
 	for region in TRAILS:
@@ -110,6 +192,9 @@ static func valid_sites() -> bool:
 			if Weather.zone_at(step.at) != expected:
 				return false
 	for e in EVENTS.values():
+		if Weather.zone_at(e.at) != e.zone:
+			return false
+	for e in FIELDWORK.values():
 		if Weather.zone_at(e.at) != e.zone:
 			return false
 	return true

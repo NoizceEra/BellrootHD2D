@@ -451,6 +451,9 @@ func _talk() -> void:
 	var sky_response: String = SkySecrets.keeper_response(game.flags, npc)
 	if sky_response != "":
 		_text(col, sky_response, 14, Color("bde8ff"), 440.0)
+	var witness_response: String = WorldMoments.witness_response(game.flags, npc)
+	if witness_response != "":
+		_text(col, witness_response, 14, Color("d5b8ef"), 440.0)
 	if Lore.VOICES.has(npc):
 		var testimony: Array = Lore.voice(npc)
 		if npc in game.flags.testimonies:
@@ -674,6 +677,9 @@ func _journal() -> void:
 			_text(body, "Follow the violet clues in order. Each record belongs to its witness, not to a settled history.", 13, Color("c8c0e0"), 520.0)
 			for i in found_count:
 				_text(body, str(trail.steps[i].name) + ": " + str(trail.steps[i].record), 13, Color("f4ead4"), 520.0)
+			if WorldMoments.fieldwork_unlocked(game.flags, region_id):
+				var care: Dictionary = WorldMoments.FIELDWORK[region_id]
+				_text(body, "%s: %d contributions (return to the first clue site)" % [care.name, WorldMoments.fieldwork_count(game.flags, region_id)], 14, Color("a8eac9"), 520.0)
 		for event_id in WorldMoments.EVENTS:
 			if WorldMoments.EVENTS[event_id].zone != region:
 				continue

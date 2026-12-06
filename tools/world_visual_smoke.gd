@@ -52,5 +52,35 @@ func _run() -> void:
 		push_error("VISUAL_FAIL: cliffhanger marker progression")
 		quit(1)
 		return
-	print("VISUAL_PASS: six staged clues, two event markers, and restored visible decorations")
+	for region in Moments.TRAILS:
+		var last: int = Moments.TRAILS[region].steps.size() - 1
+		for i in range(0 if region == "roots" else 1, last + 1):
+			Moments.take_clue(game.flags, region, i)
+		game.update_world()
+		var final_marker: Node3D = game.world_moment_nodes[Moments.clue_key(region, last)]
+		var caption: Label3D = final_marker.get_child(2) as Label3D
+		if not final_marker.visible or caption.text != "*" or Moments.near_recollection(Moments.TRAILS[region].steps[last].at, game.flags) != region:
+			push_error("VISUAL_FAIL: completed trail recollection marker " + region)
+			quit(1)
+			return
+	if game.fieldwork_nodes.size() != 2:
+		push_error("VISUAL_FAIL: missing regional care sites")
+		quit(1)
+		return
+	for region in Moments.FIELDWORK:
+		var site: Node3D = game.fieldwork_nodes[region]
+		game.player.global_position = site.position
+		if not site.visible or game.town.nearby() != "" or Moments.near_fieldwork(game.player.global_position, game.flags) != region:
+			push_error("VISUAL_FAIL: regional care site activation " + region)
+			quit(1)
+			return
+		game.flags.community_gatherings["field_" + region] = 2
+	game.update_world()
+	for region in Moments.FIELDWORK:
+		var site: Node3D = game.fieldwork_nodes[region]
+		if not site.get_node("Celebration_2").visible or site.get_node("Celebration_3").visible:
+			push_error("VISUAL_FAIL: restored fieldwork decoration stages " + region)
+			quit(1)
+			return
+	print("VISUAL_PASS: clues, recollections, village props and regional care decorations")
 	quit(0)
