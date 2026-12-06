@@ -138,6 +138,9 @@ func _storybook_band() -> void:
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var heading: String = {"bag": "ADVENTURER'S SATCHEL", "journal": "TRAVELLER'S MANUSCRIPT", "wardrobe": "FIELD WARDROBE"}.get(mode, "")
 	hud._ink(hud._heading(copy, heading, 16), Color("36513a"))
+	var note: String = {"bag": "Supplies & keepsakes  /  Pack light, wander far", "journal": "Witness accounts  /  Unfinished histories", "wardrobe": "Equipment & appearance  /  The journey leaves its mark"}.get(mode, "")
+	var note_label: Label = hud._ink(hud._label(copy, note, 12), Color("62704d"))
+	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(band)
 
 ## Shrinks to the content and grows evenly from the middle of the screen.
