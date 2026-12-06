@@ -6,6 +6,7 @@ const Weather := preload("res://scripts/weather.gd")
 const Lore := preload("res://scripts/lore.gd")
 const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
+const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
 const Items := preload("res://scripts/items.gd")
 
 var world: Node3D
@@ -1294,6 +1295,32 @@ func run() -> void:
 	game.flags.community_tiers = {}
 	game.flags.community_gatherings = {}
 	check(game.load_game() and Community.tier(game.flags, relic_id) == Community.MAX_TIER and int(game.flags.community_gatherings.get(relic_id, 0)) == 1, "community projects and Chorus gatherings survive saving and loading")
+	# Solo-compatible combat Chorus with distinct party roles and no free clears.
+	check(ChorusEncounter.eligible(game.flags, relic_id), "restored community unlocks a combat Chorus")
+	check(not ChorusEncounter.eligible(game.fresh_flags(), relic_id), "fresh characters cannot skip straight to a combat Chorus")
+	check(ChorusEncounter.wave_count(0, 0) == 1 and ChorusEncounter.wave_count(2, 2) == 4, "combat wave sizes scale with companions")
+	check(ChorusEncounter.harmony_bonus(["bellstaff"]) == 0, "solo Bellkeepers receive no arbitrary role penalty")
+	check(ChorusEncounter.harmony_bonus(["bellstaff", "hammer", "bow"]) == 8, "diverse groups earn a modest Chorus harmony bonus")
+	p.global_position = monument.at
+	check(game.chorus_prompt(relic_id).contains("Begin"), "completed community prompts combat challenge")
+	check(game.chorus_advance(relic_id) and game.chorus_phase == 0 and game.chorus_remaining() > 0, "first Discord wave begins")
+	check(game.chorus_advance(relic_id) and game.chorus_phase == 0, "cannot advance until the current wave is cleared")
+	for foe in game.chorus_foes:
+		foe.alive = false
+	check(game.chorus_advance(relic_id) and game.chorus_phase == 1 and game.chorus_remaining() > 0, "second wave follows first")
+	for foe in game.chorus_foes:
+		foe.alive = false
+	check(game.chorus_advance(relic_id) and game.chorus_phase == 2 and game.chorus_remaining() > 0, "third wave follows second")
+	for foe in game.chorus_foes:
+		foe.alive = false
+	check(game.chorus_advance(relic_id) and game.chorus_active == "" and game.chorus_foes.is_empty(), "cleared third wave completes and cleans up")
+	check(int(game.flags.chorus_encounters.get(relic_id, 0)) == 1, "combat Chorus records its first clear once")
+	game.save_game()
+	game.flags.chorus_encounters.clear()
+	check(game.load_game() and int(game.flags.chorus_encounters.get(relic_id, 0)) == 1, "combat Chorus clears survive save and load")
+	check(game.chorus_advance(relic_id) and game.chorus_remaining() > 0, "repeatable combat Chorus begins again")
+	game.chorus_cancel()
+	check(game.chorus_active == "" and game.chorus_foes.is_empty() and int(game.flags.chorus_encounters.get(relic_id, 0)) == 1, "abandoning challenge earns no extra clear")
 	game.flags = previous_flags
 	game.update_heritage()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
