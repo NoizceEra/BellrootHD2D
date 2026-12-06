@@ -29,6 +29,33 @@ const ENEMY_ATTACK_RANGE = 1.25;
 const ENEMY_ATTACK_COOLDOWN_MS = 1000;
 const ENEMY_ATTACK_DAMAGE = 5;
 const CLASSES = new Set(["bellstaff", "bow", "blades", "hammer", "windhook", "sage"]);
+// Render-only outfit metadata; not inventory or ownership validation.
+// Restrict layer IDs to assets that actually exist to avoid forcing invalid Godot loads.
+const OUTFITS = new Set([
+  "robe0", "robe1", "robe2", "leather0", "leather1", "leather2",
+  "plate0", "plate1", "plate2", "boughwarden",
+  "sky_robe", "sky_ranger", "sky_dancer", "sky_rider", "sky_plate"
+]);
+const HATS = new Set([
+  "none", "hood", "wizard", "helm", "skyhalo", "skyfeather",
+  "skymask", "skygoggles", "skybastion", "boughcap"
+]);
+const WEAPONS = /^(?:staff[0-4]|sword[0-3]|hook[0-3]|bow[0-3]|hammer[0-3]|lance0)$/;
+const DEFAULT_LOOK = Object.freeze({
+  bellstaff: "look:robe0.hood.staff0",
+  bow: "look:leather0.none.bow0",
+  blades: "look:leather0.none.sword0",
+  hammer: "look:plate0.helm.hammer0",
+  windhook: "look:leather0.none.hook0",
+  sage: "look:robe0.hood.staff0"
+});
+function sanitizeLook(look, classId) {
+  if (typeof look !== "string" || look.length > 80) return DEFAULT_LOOK[classId];
+  const parts = look.match(/^look:([a-z0-9_]+)\.([a-z0-9_]+)\.([a-z0-9_]+)$/);
+  if (!parts || !OUTFITS.has(parts[1]) || !HATS.has(parts[2]) ||
+      !WEAPONS.test(parts[3])) return DEFAULT_LOOK[classId];
+  return look;
+}
 const CLASS_ATTACKS = Object.freeze({
   // Bellstaff preserves the V1 prototype's attack contract.
   bellstaff: { damage: 10, range: 6, cooldown_ms: 400 },
@@ -96,8 +123,8 @@ function roomSnapshot(room) {
     type: "snapshot",
     tick: room.timeMs / TICK_MS,
     cell: CELL_ID,
-    players: [...room.players.values()].map(({ id, x, z, name, class_id, hp, max_hp, alive, seq }) =>
-      ({ id, x, z, name, class_id, hp, max_hp, alive, ack_seq: seq })),
+    players: [...room.players.values()].map(({ id, x, z, name, class_id, look, hp, max_hp, alive, seq }) =>
+      ({ id, x, z, name, class_id, look, hp, max_hp, alive, ack_seq: seq })),
     event: {
       status: room.event.status,
       phase: room.event.phase,
@@ -213,6 +240,7 @@ function handleMessage(ws, raw, rooms) {
     if (room.players.size >= MAX_PLAYERS) return safeSend(ws, { type: "error", code: "room_full" });
     const player = {
       id: randomUUID(), x: 0, z: 0, name: msg.name, class_id: msg.class_id,
+      look: sanitizeLook(msg.look, msg.class_id),
       hp: PLAYER_MAX_HP, max_hp: PLAYER_MAX_HP, alive: true,
       dx: 0, dz: 0, seq: -1, lastAttack: -Infinity, lastPulse: -Infinity, ws
     };

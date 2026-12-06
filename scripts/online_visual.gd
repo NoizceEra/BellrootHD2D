@@ -3,6 +3,8 @@ extends Node3D
 ## Render-only, with no collision, local inventory, or gameplay authority.
 const HERO_IDS := ["bellstaff", "bow", "blades", "hammer", "windhook", "sage"]
 const ENEMY_IDS := ["imp", "wisp", "golem"]
+const Look := preload("res://scripts/look.gd")
+var look_id := ""
 
 var sprite := Sprite3D.new()
 var plate := Label3D.new()
@@ -21,9 +23,10 @@ var max_hp := 100
 var alive := true
 var label_name := "Bellkeeper"
 
-func configure(name: String, kind: String, is_enemy := false) -> void:
+func configure(name: String, kind: String, is_enemy := false, appearance := "") -> void:
 	label_name = name
 	enemy = is_enemy
+	look_id = appearance if not is_enemy and appearance.begins_with("look:") else ""
 	var id: String = kind if kind in (ENEMY_IDS if enemy else HERO_IDS) else ("imp" if enemy else "bellstaff")
 	var source: String = "res://art/%s/%s.png" % ["enemies" if enemy else "heroes", id]
 	sheet = load(source) as Texture2D
@@ -55,6 +58,8 @@ func configure(name: String, kind: String, is_enemy := false) -> void:
 	_render_health()
 
 func _frame(dir: int, col: int) -> Texture2D:
+	if not look_id.is_empty():
+		return Look.frame(look_id, dir, col)
 	var key: String = "%d/%d" % [dir, col]
 	if not frames.has(key):
 		var tex := AtlasTexture.new()

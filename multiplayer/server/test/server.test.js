@@ -114,7 +114,7 @@ test("combat health, defeat and respawn remain server authoritative", async t =>
   const joined = await i.wait(m => m.type === "snapshot" && m.players.some(p => p.id === welcome.id));
   assert.deepEqual(
     joined.players.find(p => p.id === welcome.id),
-    { id: welcome.id, x: 0, z: 0, name: "Tank", class_id: "hammer", hp: 100, max_hp: 100, alive: true, ack_seq: -1 }
+    { id: welcome.id, x: 0, z: 0, name: "Tank", class_id: "hammer", look: "look:plate0.helm.hammer0", hp: 100, max_hp: 100, alive: true, ack_seq: -1 }
   );
 
   send(ws, { type: "action", name: "start", hp: 999999 });

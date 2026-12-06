@@ -29,6 +29,32 @@ var acknowledged_input := -1
 var joined_cell := ""
 const TRAINING_CELL := "chimecross-training-v1"
 
+## Cosmetic-only presentation of locally equipped gear, never gameplay authority.
+## Send three known layer names: network players must not request arbitrary asset paths.
+func _equipped_look() -> String:
+	if game == null or game.player == null:
+		return "look:robe0.hood.staff0"
+	var player: Node = game.player
+	if not player.has_method("look_id") or not player.has_method("weapon_item") or not player.has_method("armour_item"):
+		return "look:robe0.hood.staff0"
+	var current: String = str(player.look_id())
+	if current.begins_with("look:"):
+		var parts: PackedStringArray = current.trim_prefix("look:").split(".")
+		if parts.size() >= 3:
+			return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
+	var item_data: Dictionary = load("res://scripts/items.gd").ITEMS
+	var kit_data: Dictionary = load("res://scripts/skills.gd").KITS
+	var weapon_id: String = str(player.weapon_item())
+	var armour_id: String = str(player.armour_item())
+	if not item_data.has(weapon_id) or not item_data.has(armour_id):
+		return "look:robe0.hood.staff0"
+	var kit: Dictionary = kit_data.get(player.class_id, {})
+	var armour: Dictionary = item_data[armour_id]
+	var outfit: String = str(armour.get("art", "robe0"))
+	var hat: String = str(armour.get("hat", kit.get("hat", "none")))
+	var weapon: String = str(item_data[weapon_id].get("art", "staff0"))
+	return "look:%s.%s.%s" % [outfit, hat, weapon]
+
 func _url() -> String:
 	var from_env: String = OS.get_environment("BELLROOT_MULTIPLAYER_URL")
 	for arg in OS.get_cmdline_user_args():
@@ -134,7 +160,7 @@ func _process(delta: float) -> void:
 	if ready == WebSocketPeer.STATE_OPEN and connecting and not join_sent:
 		join_sent = true
 		var cls: String = game.player.class_id if game != null and game.player != null else "bellstaff"
-		_send({"type": "join", "room": room, "name": "Bellkeeper", "class_id": cls, "cell": TRAINING_CELL})
+		_send({"type": "join", "room": room, "name": "Bellkeeper", "class_id": cls, "cell": TRAINING_CELL, "look": _equipped_look()})
 	if ready != WebSocketPeer.STATE_OPEN:
 		return
 	while socket.get_available_packet_count() > 0:
@@ -186,9 +212,9 @@ func _receive(data: Dictionary) -> void:
 		"error":
 			_notify("Online server: " + str(data.get("code", "error")))
 
-func _visual(name: String, kind: String, is_enemy := false) -> Node3D:
+func _visual(name: String, kind: String, is_enemy := false, look_id := "") -> Node3D:
 	var actor: Node3D = Visual.new()
-	actor.configure(name, kind, is_enemy)
+	actor.configure(name, kind, is_enemy, look_id)
 	add_child(actor)
 	return actor
 
@@ -214,12 +240,12 @@ func _update_entities(data: Dictionary) -> void:
 		if id == peer_id:
 			acknowledged_input = maxi(acknowledged_input, int(entry.get("ack_seq", -1)))
 			if not is_instance_valid(self_avatar):
-				self_avatar = _visual(str(entry.get("name", "Bellkeeper")), str(entry.get("class_id", "bellstaff")))
+				self_avatar = _visual(str(entry.get("name", "Bellkeeper")), str(entry.get("class_id", "bellstaff")), false, str(entry.get("look", "")))
 			self_avatar.apply_snapshot(entry)
 			continue
 		visible_ids[id] = true
 		if not ghosts.has(id):
-			ghosts[id] = _visual(str(entry.get("name", "Bellkeeper")), str(entry.get("class_id", "bellstaff")))
+			ghosts[id] = _visual(str(entry.get("name", "Bellkeeper")), str(entry.get("class_id", "bellstaff")), false, str(entry.get("look", "")))
 		ghosts[id].apply_snapshot(entry)
 	for id in ghosts.keys():
 		if not visible_ids.has(id):
