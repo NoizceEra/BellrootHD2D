@@ -106,7 +106,7 @@ var started := false
 var save_path := "user://save.json"
 const DEFAULT_UI_SKIN := "storybook"
 
-var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN}
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false}
 
 func setup(w: Node3D, p: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -1149,6 +1149,7 @@ func apply_options() -> void:
 	if hud != null and hud.touch != null:
 		hud.touch.apply_mode()
 		hud.apply_ui_skin(str(options.get("ui_skin", DEFAULT_UI_SKIN)))
+		hud.apply_layout()
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
@@ -1610,6 +1611,21 @@ func _story_marker(position: Vector3, color: Color, symbol: String) -> Node3D:
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.modulate = Color("fff1c8")
 	node.add_child(sign)
+	# The image symbol sits in front of the monument; the Label3D remains as
+	# a stable semantic/state child for saved clue trails and older tests.
+	var kind := "care" if symbol == "+" else ("lore" if symbol == "?" or symbol == "*" else "quest")
+	var icon_path := "res://art/storybook/marker_%s.png" % kind
+	if ResourceLoader.exists(icon_path, "Texture2D"):
+		var glyph := Sprite3D.new()
+		glyph.name = "InkedMarker"
+		glyph.texture = load(icon_path)
+		glyph.pixel_size = 0.025
+		glyph.position.y = 1.16
+		glyph.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		glyph.shaded = false
+		glyph.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		node.add_child(glyph)
+		sign.visible = false
 	return node
 
 ## A modest visible keepsake for each village gathering, up to three ribbons.
