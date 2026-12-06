@@ -18,6 +18,14 @@ This branch implements an initial playable slice of [NARRATIVE_GDD](NARRATIVE_GD
 - Completing Barley's follow-up regional quest awards the armor; Tansy can sell the staff and the forge can craft it.
 - tools/make_boughwarden.py is a reproducible Pillow-based asset generator.
 
+## Third milestone: communities that respond to restoration
+- Each of the five restored historical monuments unlocks a **three-stage community work**. Contribute existing regional materials to create visible, non-colliding garden/stone, lantern and banner additions around the monument.
+- Barley, Morel, Wick, Hoarwen and Cog now react to the completed stages with distinct dialogue. Their claims do not resolve the world's chronology.
+- The Journal shows the current stage, the next material cost and number of completed Chorus gatherings.
+- Finishing all three stages unlocks a **repeatable single-player Community Chorus** that consumes more materials, awards modest experience and boosts local resonance. The constructed state and gathering counts persist across saves. There is no daily-login requirement.
+- All community changes affect local resonance and scenery only; fixed regional weather, existing roads, story gates and Cloudgrove politics are unchanged. No simulated online users or shared server state.
+- Regression checks added for locked projects, costs, staged decoration visibility, dialogue, repeatable cost enforcement and save/load.
+
 ## Intentional guardrails
 - No changes to fixed regional weather, player-controlled weather, core story sequence, quests already present, classes, skill IDs, save locations or Cloudgrove's irreversible political choice.
 - Earlier saves gain new values through fresh_flags merge.
