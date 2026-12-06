@@ -76,6 +76,27 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 	flags.chests.append(clue_key(region, index))
 	return step
 
+## Regional witnesses respond only to evidence the player has actually recovered.
+## A completed trail remains a local interpretation, not definitive chronology.
+static func witness_response(flags: Dictionary, npc: String) -> String:
+	var region := ""
+	if npc == "wick":
+		region = "fogwood"
+	elif npc == "morel":
+		region = "roots"
+	else:
+		return ""
+	var found := clue_count(flags, region)
+	if found == 0:
+		return ""
+	if region == "fogwood":
+		if found < 3:
+			return "Wick recognizes the mark you found, but asks you to look further down the old path before drawing conclusions."
+		return "Wick has heard both versions of the returning footsteps. Neither account proves the road changed; both travelers deserve to be heard."
+	if found < 3:
+		return "Morel knows the rain-counting marks. There may be another record downstream, and the dates are not yet clear."
+	return "Morel has compared the three drowned records. The dates disagree, though floods can move stones as easily as stories."
+
 static func near_event(position: Vector3, reach: float = 1.9) -> String:
 	for id in EVENTS:
 		if position.distance_to(EVENTS[id].at) <= reach:

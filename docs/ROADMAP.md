@@ -25,7 +25,7 @@ This status board implements the direction in [Narrative GDD](NARRATIVE_GDD.md),
 ## Guardrails
 Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's irreversible political choice, and solo-compatible progression. Do not define who made the Great Bell, why it fractured, or whether different kingdoms literally occupy different ages. Later online world state needs server authority and abuse prevention.
 
-## Pass 11 — optional village events and history trails (draft PR #4)
+## Pass 11 — optional village events and history trails (merged via PR #4, 6 Dec 2026)
 - Fogwood: **Footsteps That Return**, three sequential Violet Echo objects near the original path. Journal records become visible only after inspecting each one.
 - Weeping Roots: **The Drowned Calendar**, three sequential clues near the rain-washed old stones. Every clue gives one existing material and 25 XP, recorded once via the current chest/save keys.
 - Chimecross: **Lantern-Mending Circle**, a repeatable peaceful gathering that consumes two Gale Feathers, grants 35 XP and four local resonance.
@@ -33,3 +33,9 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 - Six violet clue markers and two gold gathering markers are non-colliding storybook environmental props. Field Notes show only previously discovered clues and hosted gathering counts.
 - These are offline, per-save interactions, not synchronized festivals or server-authoritative multiplayer events; they never change fixed weather, main quest gates, or Cloudgrove's tie/free decision. Exact circumstances of the historical clues remain ambiguous.
 - Release gate: run syntax checks, isolated interaction smoke, full Godot selftest and visual/gameplay QA; do not automatically publish draft work.
+
+## Pass 12 — Regional witnesses and reactions (first slice in development)
+- Fogwood's Wick and Weeping Roots' Morel offer new, region-specific testimony only after the player has found a relevant clue.
+- Reactions update upon completing all three stages, without spoiling hidden discoveries or asserting a canonical timeline.
+- This first slice uses existing save keys; no migration, new quest gate, multiplayer persistence or fixed-weather changes.
+- Milestone 12's further environmental consequences, ambient routines, and interactive dialogue QA remain planned (see [MILESTONE_12](MILESTONE_12.md)).

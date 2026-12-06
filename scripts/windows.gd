@@ -451,6 +451,9 @@ func _talk() -> void:
 	var sky_response: String = SkySecrets.keeper_response(game.flags, npc)
 	if sky_response != "":
 		_text(col, sky_response, 14, Color("bde8ff"), 440.0)
+	var witness_response: String = WorldMoments.witness_response(game.flags, npc)
+	if witness_response != "":
+		_text(col, witness_response, 14, Color("d5b8ef"), 440.0)
 	if Lore.VOICES.has(npc):
 		var testimony: Array = Lore.voice(npc)
 		if npc in game.flags.testimonies:
