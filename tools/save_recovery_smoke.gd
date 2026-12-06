@@ -27,6 +27,11 @@ func _initialize() -> void:
         push_error("SAVE_FAIL recovery did not restore prior checkpoint")
         quit(1)
         return
+    for invalid in [{"class": "bellstaff", "flags": {}, "level": null, "xp": 0, "pos": [1, 2]}, {"class": "bellstaff", "flags": {}, "level": 2, "xp": {}, "pos": [1, 2]}, {"class": "bellstaff", "flags": {}, "level": 2, "xp": 0, "pos": ["bad", null]}]:
+        if Store.valid(invalid) or Store.write(path, invalid):
+            push_error("SAVE_FAIL invalid numeric field accepted")
+            quit(1)
+            return
     if Store.write(path, {"flags": {}}):
         push_error("SAVE_FAIL incomplete save accepted")
         quit(1)

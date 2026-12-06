@@ -9,7 +9,22 @@ static func valid(data: Variant) -> bool:
     for key in ["class", "flags", "level", "xp", "pos"]:
         if not data.has(key):
             return false
-    return data["class"] is String and data["flags"] is Dictionary and data["pos"] is Array and (data["pos"] as Array).size() >= 2
+    if not data["class"] is String or str(data["class"]).is_empty() or not data["flags"] is Dictionary:
+        return false
+    if not data["level"] is int and not data["level"] is float:
+        return false
+    if not data["xp"] is int and not data["xp"] is float:
+        return false
+    if int(data["level"]) < 1 or int(data["xp"]) < 0:
+        return false
+    if not data["pos"] is Array or (data["pos"] as Array).size() != 2:
+        return false
+    for coord in data["pos"]:
+        if not coord is int and not coord is float:
+            return false
+        if not is_finite(float(coord)):
+            return false
+    return true
 
 static func _parse(path: String) -> Variant:
     if not FileAccess.file_exists(path):
