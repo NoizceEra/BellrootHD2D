@@ -18,6 +18,7 @@ const Community := preload("res://scripts/community.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const Professions := preload("res://scripts/professions.gd")
+const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -137,7 +138,7 @@ func _storybook_band() -> void:
 	var copy := _col(line, 0.0, 2)
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var heading: String = {"bag": "ADVENTURER'S SATCHEL", "journal": "TRAVELLER'S MANUSCRIPT", "wardrobe": "FIELD WARDROBE"}.get(mode, "")
-	hud._ink(hud._heading(copy, heading, 16), Color("36513a"))
+	FieldJournalUI.plaque(copy, heading, hud.title_font, FieldJournalUI.MOSS)
 	var note: String = {"bag": "Supplies & keepsakes  /  Pack light, wander far", "journal": "Witness accounts  /  Unfinished histories", "wardrobe": "Equipment & appearance  /  The journey leaves its mark"}.get(mode, "")
 	var note_label: Label = hud._ink(hud._label(copy, note, 12), Color("62704d"))
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -290,6 +291,7 @@ func _bag() -> void:
 	var cols: BoxContainer = _col(body, 0.0, 14) if compact else _row(body, 16)
 	# ---- what the frog is wearing, either side of its portrait ----
 	var doll := _col(cols, 0.0, 6)
+	FieldJournalUI.plaque(doll, "EQUIPPED  /  FIELD GEAR", hud.title_font, FieldJournalUI.AMBER)
 	var around := _row(doll, 6)
 	var slot_ids: Array = Items.SLOTS.keys()
 	var left := _col(around, 0.0, 4)
@@ -308,6 +310,7 @@ func _bag() -> void:
 
 	# ---- the satchel ----
 	var mid := _col(cols, 0.0, 6)
+	FieldJournalUI.plaque(mid, "SATCHEL  /  SUPPLIES", hud.title_font, FieldJournalUI.TEAL)
 	var tabs := _row(mid, 3)
 	for f in FILTERS:
 		_button(tabs, f, func():
@@ -328,7 +331,9 @@ func _bag() -> void:
 		_cell(grid, id, Items.count(game.flags, id) if id != "" else 0)
 	_button(mid, "Sort: %s" % sort, func(): sort = SORTS[(SORTS.find(sort) + 1) % SORTS.size()], 160.0)
 
-	_detail(_col(cols, 260.0, 4))
+	var detail_col := _col(cols, 260.0, 4)
+	FieldJournalUI.plaque(detail_col, "ITEM NOTES", hud.title_font, FieldJournalUI.CORAL)
+	_detail(detail_col)
 
 ## One compared number: name, before/after bar, and the change.
 func _change(side: Node, label: String, value: float, next: float, tone: Color, text: String) -> void:
@@ -677,6 +682,7 @@ func _salvage() -> void:
 	_button(body, "Dismantle one", func(): game.town.dismantle(pick), 160.0, Items.can_dismantle(game.flags, pick))
 
 func _journal() -> void:
+	FieldJournalUI.tag(body, "MANUSCRIPT  /  QUESTS & TESTIMONY", FieldJournalUI.MOSS, hud.title_font)
 	var tabs := _row(body, 8)
 	_button(tabs, "Story & Quests", func(): tab = 0, 180.0, tab != 0)
 	_button(tabs, "Field Notes", func(): tab = 1, 180.0, tab != 1)
@@ -817,6 +823,7 @@ func _animate_preview() -> void:
 	preview.texture = Hero.sheet_frame(game.player.look_id(), dir, col)
 
 func _wardrobe() -> void:
+	FieldJournalUI.tag(body, "DRESSING BOARD  /  REGIONAL OUTFITS", FieldJournalUI.TEAL, hud.title_font)
 	var tabs := _row(body, 6)
 	_button(tabs, "Field Styles", func(): tab = 0, 125.0, tab != 0)
 	_button(tabs, "Classic Wardrobe", func(): tab = 1, 150.0, tab != 1)
@@ -863,6 +870,7 @@ func _field_wardrobe() -> void:
 	var text_width := 437.0 if field_layout <= 1 else (290.0 if field_layout == 2 else 225.0)
 	var item_width := 142.0 if field_layout == 2 else 150.0
 	var slot_width := 105.0 if field_layout <= 1 else 91.0
+	FieldJournalUI.plaque(right, "GARMENTS & TRAVEL GEAR", hud.title_font, FieldJournalUI.AMBER)
 	hud._heading(right, "Mix and match", 17)
 	var slots := _field_grid(right, slot_cols)
 	for key in FieldWardrobe.SLOTS:

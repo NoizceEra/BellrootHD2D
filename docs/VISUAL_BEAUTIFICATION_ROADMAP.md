@@ -11,6 +11,9 @@ Bellroot is a living illustrated fantasy field guide: hand-crafted HD-2D silhoue
 - Keep text/HUD legible at 1280×720 and narrow mobile 926×428, provide reduced-motion and lite fallbacks, cap draw calls/particles, measure frame time.
 - Each pass: Godot parse/import and dedicated visual regression, full selftest, native desktop screenshots, browser WebGL and physical phone QA before production. No automatic production release.
 
+## Field-Journal interface direction (owner-approved reference)
+See [Field-Journal UI GDD](FIELD_JOURNAL_UI_GDD.md) for original wood/plaque, parchment, ribbon, notes, mobile layout and phased integration plan. UI-FJ01–UI-FJ03 begin the live HUD and inventory/journal/wardrobe reskin; UI-FJ04–UI-FJ06 remain planned and require visual/device QA.
+
 ## Milestone schedule
 | ID | Priority | Scope | Deliverables and acceptance |
 | --- | --- | --- | --- |

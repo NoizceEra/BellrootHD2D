@@ -8,6 +8,7 @@ const Weather := preload("res://scripts/weather.gd")
 const Items := preload("res://scripts/items.gd")
 const Windows := preload("res://scripts/windows.gd")
 const Touch := preload("res://scripts/touch.gd")
+const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 ## id, label, key
 const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["options", "Options", "O"]]
 const GOLD := Color("c89a3a")
@@ -152,6 +153,8 @@ func _button_skin(b: Button) -> void:
 	else:
 		b.remove_theme_color_override("font_pressed_color")
 		b.remove_theme_color_override("font_disabled_color")
+	if b.has_meta("ui_selected_ribbon"):
+		b.add_theme_color_override("font_color", Color("fff4dc"))
 	if b.has_meta("ui_menu_icon"):
 		b.icon = _art(str(b.get_meta("ui_menu_icon")), "nav") if light else null
 
@@ -450,6 +453,7 @@ func _build_frames() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
 	row.add_child(v)
+	FieldJournalUI.plaque(v, "BELLKEEPER", title_font, FieldJournalUI.MOSS)
 	me_name = _heading(v, "", 19)
 	hp_bar = _bar(v, "red", 230, 21, 13)
 	mp_bar = _bar(v, "blue", 230, 18, 12)
@@ -510,6 +514,7 @@ func _build_right() -> void:
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 0)
 	plaque.add_child(pv)
+	FieldJournalUI.plaque(pv, "WAYFINDER", title_font, FieldJournalUI.TEAL)
 	zone_label = _heading(pv, "Chimecross", 17, Color("ffe08a"))
 	zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	weather_title = _label(pv, "", 13)
@@ -524,6 +529,7 @@ func _build_right() -> void:
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 2)
 	q.add_child(qv)
+	FieldJournalUI.plaque(qv, "FIELD NOTES", title_font, FieldJournalUI.MOSS)
 	quest_title = _ink(_heading(qv, "", 17), Color("7a2a14"))
 	quest_text = _ink(_label(qv, "", 14))
 	quest_text.custom_minimum_size = Vector2(206, 0)
@@ -565,6 +571,7 @@ func _build_bottom() -> void:
 	var dv := VBoxContainer.new()
 	dv.add_theme_constant_override("separation", 5)
 	dock.add_child(dv)
+	FieldJournalUI.tag(dv, "TRAVEL BELT  /  SKILLS & TONICS", FieldJournalUI.AMBER, title_font)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	dv.add_child(row)
@@ -628,6 +635,7 @@ func _build_bottom() -> void:
 func _build_overlays() -> void:
 	banner_box = VBoxContainer.new()
 	banner_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	FieldJournalUI.plaque(banner_box, "CHAPTER  /  FIELD RECORD", title_font, FieldJournalUI.TEAL)
 	banner_title = _heading(banner_box, "", 40)
 	banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	divider(banner_box)
@@ -926,7 +934,10 @@ func nav_bar(parent: Node, current: String) -> void:
 		b.set_meta("ui_menu_icon", entry[0])
 		_button_skin(b)
 		if entry[0] == current:
-			b.add_theme_stylebox_override("normal", _frame("button_pressed", 8))
+			# A colored ribbon tab marks selection without relying on color alone.
+			b.add_theme_stylebox_override("normal", FieldJournalUI.ribbon(FieldJournalUI.TEAL, 8))
+			b.set_meta("ui_selected_ribbon", true)
+			b.add_theme_color_override("font_color", Color("fff4dc"))
 	var x := _button(r, "X", close_menu_pages, 44.0)
 	x.custom_minimum_size.y = 40
 
