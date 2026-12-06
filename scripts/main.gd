@@ -15,6 +15,7 @@ const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
+const RegionVistas := preload("res://scripts/region_vistas.gd")
 
 var game: Node
 var tests: RefCounted
@@ -62,6 +63,7 @@ func _ready() -> void:
 	_village()
 	preload("res://scripts/chimecross_walls.gd").build(self)
 	_regions()
+	RegionVistas.build(self, Lite.on())
 	_tower()
 	_belfry()
 	Cloudgrove.build(self)
@@ -241,8 +243,8 @@ func _environment() -> void:
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.08
 	env.glow_hdr_threshold = 1.0
-	env.ssao_enabled = true
-	env.volumetric_fog_enabled = true
+	env.ssao_enabled = not Lite.on()
+	env.volumetric_fog_enabled = not Lite.on() and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	env.volumetric_fog_density = 0.008
 	env.volumetric_fog_albedo = Color("8f93c4")
 	env.adjustment_enabled = true
@@ -335,9 +337,10 @@ func _water(z0: float, z1: float) -> MeshInstance3D:
 		var a := Vector3(Biome.river_x(z), 0, z)
 		var b := Vector3(Biome.river_x(next), 0, next)
 		var side := Vector3(1.05, 0, 0)
-		for v in [a - side, a + side, b + side, a - side, b + side, b - side]:
+		for pair in [[a - side, 0.0], [a + side, 1.0], [b + side, 1.0], [a - side, 0.0], [b + side, 1.0], [b - side, 0.0]]:
+			var v: Vector3 = pair[0]
 			st.set_normal(Vector3.UP)
-			st.set_uv(Vector2((v.x - 6.5) / 2.0, (v.z - z0) / (z1 - z0)))
+			st.set_uv(Vector2(float(pair[1]), (v.z - z0) / (z1 - z0)))
 			st.add_vertex(v)
 		z = next
 	return _mesh(st.commit(), Vector3(0, -0.22, 0), mats.water)
@@ -610,7 +613,7 @@ func _actors() -> void:
 
 func _particles() -> void:
 	var p := GPUParticles3D.new()
-	p.amount = 320
+	p.amount = 100 if Lite.on() else 320
 	p.local_coords = false
 	p.lifetime = 7.0
 	p.preprocess = 7.0
@@ -634,9 +637,9 @@ func _particles() -> void:
 	p.position = Vector3(0, 1.6, 0)
 	add_child(p)
 	fireflies = p
-	rain = _weather_particles(900, Vector2(0.025, 0.45), Vector3(-1.0, -13, 0), Color(0.75, 0.85, 1.0, 0.55))
-	gusts = _weather_particles(120, Vector2(0.55, 0.035), Vector3(9, -0.3, 0), Color(0.8, 1.0, 0.85, 0.5))
-	snow = _weather_particles(500, Vector2(0.06, 0.06), Vector3(0.5, -2.2, 0), Color(0.95, 0.97, 1.0, 0.85))
+	rain = _weather_particles(320 if Lite.on() else 900, Vector2(0.025, 0.45), Vector3(-1.0, -13, 0), Color(0.75, 0.85, 1.0, 0.55))
+	gusts = _weather_particles(45 if Lite.on() else 120, Vector2(0.55, 0.035), Vector3(9, -0.3, 0), Color(0.8, 1.0, 0.85, 0.5))
+	snow = _weather_particles(180 if Lite.on() else 500, Vector2(0.06, 0.06), Vector3(0.5, -2.2, 0), Color(0.95, 0.97, 1.0, 0.85))
 	snow.lifetime = 4.0
 	snow.preprocess = 4.0
 
