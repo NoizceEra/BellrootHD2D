@@ -19,9 +19,9 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 |---|---|---|---|
 | M11 | SHIPPED | Cloudgrove routines, 5 Sky Echoes, Fogwood/Roots clues, gatherings | Saved evidence, one-time rewards, tested and deployed |
 | M12 | SHIPPED | Wick/Morel dialogue, recollections, regional stewardship | 437 regressions; production READY at 5543fc2 |
-| M13 | MERGED / DEPLOYING | Reedmarsh three-stage contact, Orra/Hesh NPCs, 3 outfits each | PR #6 merged at 70589b8; 439 regressions and native QA passed; production READY and real mobile WebGL not yet confirmed |
-| M14 | ACTIVE | Three-step safe-passage restoration after crossing; material sinks, ribbons, local journal | Story gate, range, material exhaustion, saved count, no extra rewards, full regression and render |
-| M15 | PLANNED | Mobile/WebGL stability and desktop release hardening | 30-minute physical-device sessions, reproducible frame/performance and save tests, no context loss on tested phones |
+| M13 | SHIPPED | Reedmarsh three-stage contact, Orra/Hesh NPCs, 3 outfits each | PR #6 merged at 70589b8; production READY, mobile WebGL still unverified |
+| M14 | SHIPPED | Three-step safe-passage restoration after crossing; material sinks, ribbons, local journal | PR #8 merged 1e052dd; 439 tests, production release at f69103a includes M14 |
+| M15 | ACTIVE | Save checkpoint recovery, touch input isolation, rendering budgets, actual mobile/WebGL verification | See MILESTONE_15.md; 30-minute physical-phone sessions remain unverified |
 | M16 | PLANNED | Amber Fields: level-17 preservation and naturalist investigation | Three-step local plot, local character dissent, biome asset and loot validation |
 | M17 | PLANNED | Glasswater Shore: level-22 reflection records and coastal witnesses | Discovered-only history, no imposed universal timeline, zone and visual tests |
 | M18 | PLANNED | Emberdeep: level-28 buried crafts and survival records | Real crafting ingredients, salvage sinks, first-clear and repeat reward checks |
