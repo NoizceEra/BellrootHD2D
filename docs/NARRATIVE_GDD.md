@@ -103,3 +103,19 @@ Next narrative decisions: confirm the official name of the Great Tree; decide ho
 Repository: https://github.com/NoizceEra/BellrootHD2D
 
 Reviewed repository documents: README.md, AGENTS.md, docs/DECISIONS.md; initial upload completed at commit 81d116b4fd05082ff50bdde0694bfd08aabc7621. Narrative direction is based on the owner's conversation approving the Tree, chronology, successive worlds and expandable species. No game code or repository files were changed in producing this document.
+
+## The Fragmented Histories
+Owner-approved narrative principle: civilizations may interpret ages differently and possess unequal awareness of other kingdoms. Distinguish universal truth (established writer-side facts), cultural history (collective records and beliefs), and personal belief (individual testimony and dissent). The four-age framework is a working chronology, not necessarily a universally accepted calendar. Some peoples may know neighboring realms, others may be isolated or unaware of the Tree or Bell itself. Contradictory accounts may reflect incomplete records, cultural interpretation or actual chronological displacement; do not automatically treat every contradiction as literal truth.
+
+Working cultural examples (not species-wide traits or finalized canon):
+- Frogs and toads: the Fourth Age and the Bell's harmony; primarily local knowledge.
+- Salamanders: cycles of destruction and renewal; possible knowledge of buried civilizations.
+- Mice: history measured by invention; possible trade links across kingdoms.
+- Owls: historical records that suggest additional ages; extensive but incomplete knowledge.
+- Beetles: traditions of continuity from the earliest world; possible isolation and knowledge of forgotten peoples.
+- Turtles: long natural cycles rather than bell rings; memories of kingdoms others consider mythical.
+- Foxes: skepticism toward established chronology; exploration of distant realms.
+
+Reveal these differences through travelers, trade, diplomacy, disputed maps, artifacts, archives and NPC testimony. Progress from the familiar homeland to other kingdoms, forgotten worlds, fractured ages and eventually the Beyond. Track each kingdom's calendar, historical claims, evidence, awareness of other peoples and internal disagreements separately. Preserve player discovery and avoid exposition dumps.
+
+Open mysteries: whether different kingdoms literally experience different ages, whether a Fifth Age exists, and whether repairing the Great Bell would separate civilizations brought together by the Fracture. These are potential long-term conflicts, not established outcomes. The Fracture may threaten the world while also enabling new relationships. Do not settle these questions without owner approval.
