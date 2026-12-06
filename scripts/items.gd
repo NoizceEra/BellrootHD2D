@@ -299,6 +299,19 @@ const QUESTS := {
 		"ask": "Six Mist Echoes drown out the snow. Quiet them."},
 	"salvage": {"giver": "cog", "name": "Static Salvage", "kind": "kill", "target": "beetle", "count": 6, "coins": 260, "xp": 460, "reward": {"spark": 5},
 		"ask": "Six Storm Drummers. I want to hear them stop."},
+	# Regional worldbuilding follow-ups. Each deepens an established NPC's original quest.
+	"orchard_roots": {"giver": "barley", "name": "The Orchard Remembers", "kind": "bring", "target": "bark", "count": 4, "after": ["pests"], "region": "Orchard Boughs", "coins": 120, "xp": 230, "reward": {"potion_red": 2},
+		"ask": "The boughs have begun to crowd each other. Four pieces of Rootbark may show us which roots still know the old rhythm. My grandmother said orchards once rested between harvests."},
+	"roots_stones": {"giver": "morel", "name": "Stones Beneath the Rain", "kind": "bring", "target": "mist", "count": 4, "after": ["medicine"], "region": "Weeping Roots", "coins": 140, "xp": 300, "reward": {"potion_blue": 2},
+		"ask": "Old carved stones have surfaced where the rain washed the roots away. Bring four Mist Drops to reveal the markings. One traveler swore the writing belonged to a world long gone."},
+	"fog_voices": {"giver": "wick", "name": "Names in the Fog", "kind": "kill", "target": "wisp", "count": 5, "after": ["lanterns"], "region": "Fogwood", "coins": 170, "xp": 370, "reward": {"charm_0": 1},
+		"ask": "The Mist Echoes keep drowning out the path bells. Quiet five and listen for the voices. Travelers disagree about when these roads were built."},
+	"rime_echo": {"giver": "frost", "name": "The Frozen Peal", "kind": "bring", "target": "mist", "count": 5, "after": ["hush"], "region": "Rimeshelf", "coins": 190, "xp": 420, "reward": {"cloak_1": 1},
+		"ask": "Bring five Mist Drops to the ice. I will see whether it holds the sound of an older bell. Perhaps the mountain remembers another age, or perhaps it only echoes us."},
+	"storm_bough": {"giver": "cog", "name": "A Branch in the Storm", "kind": "bring", "target": "spark", "count": 5, "after": ["salvage"], "region": "Storm Crown", "coins": 230, "xp": 490, "reward": {"tonic": 2},
+		"ask": "Five Drumsparks will power my skyglass. Last storm I saw what looked like a city on a distant branch. Others say it was only lightning."},
+	"sky_accounts": {"giver": "pip", "name": "Two Songs, One Branch", "kind": "bring", "target": "feather", "count": 4, "after": ["cg_chimes"], "region": "Cloudgrove", "rep": 80, "coins": 170, "xp": 380, "reward": {"potion_blue": 2},
+		"ask": "Four Gale Feathers will help me tune the chimes. The ground's histories call our branch a loss; our elders remember a choice. Perhaps both have forgotten something."},
 }
 
 ## The board offers these in turn, forever.
