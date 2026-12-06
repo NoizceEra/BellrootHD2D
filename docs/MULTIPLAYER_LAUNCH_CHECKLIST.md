@@ -7,7 +7,7 @@ This is a **prototype-readiness** checklist, not a production launch checklist. 
 Run from PowerShell. Use Godot **4.7.2 stable console**. Set `$Godot` to the real executable on the test machine; the command deliberately fails rather than silently using another version.
 
 ```powershell
-$Repo = 'D:\tmp\bellroot-agent-review'
+$Repo = (Resolve-Path '.').Path
 $Godot = 'D:\path\to\Godot_v4.7.2-stable_win64_console.exe'
 if (-not (Test-Path -LiteralPath $Godot)) { throw "Set `$Godot to the installed Godot 4.7.2 console executable" }
 Set-Location -LiteralPath $Repo
@@ -16,7 +16,7 @@ git branch --show-current
 git status --short
 ```
 
-Expected branch: `feature/multiplayer-review`. Confirm the Godot output starts with `4.7.2` and do not continue from another checkout.
+Expected branch: `feature/multiplayer-foundation` (or an isolated QA branch with the same content). Confirm the Godot output starts with `4.7.2` and do not continue from another checkout.
 
 ### Deterministic Node install and server tests
 
@@ -27,7 +27,7 @@ npm test
 Pop-Location
 ```
 
-Expected: two Node tests pass. This covers health, room isolation, bounded direction-based marker movement, encounter phases, disconnect cleanup, selected invalid join/input cases, and a restartable encounter. It is not a load, authentication, origin, fuzz, persistence, reconnect, or real-game simulation test.
+Expected: four Node tests pass, including independent room-server isolation and malformed-message rate limiting. This covers health, room isolation, bounded direction-based marker movement, encounter phases, disconnect cleanup, selected invalid join/input cases, and a restartable encounter. It is not a load, authentication, origin, fuzz, persistence, reconnect, or real-game simulation test.
 
 ### Offline Godot regression suite
 

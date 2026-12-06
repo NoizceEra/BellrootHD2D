@@ -4,7 +4,7 @@
 
 This branch contains an isolated networking **prototype**, not online Bellroot gameplay, a multiplayer vertical slice, or MMO infrastructure. Offline play remains the product behavior and networking is opt-in with F8.
 
-The strongest accurate claim is: two Godot clients can join one in-memory Node room and display server-fed movement and encounter markers. The prototype does **not** replicate Bellroot's actual game simulation.
+The strongest accurate claim is: Godot can join an in-memory Node room and receive server-fed state; separate Node test clients can join the same room. The prototype does **not** replicate Bellroot's actual game simulation.
 
 In particular:
 

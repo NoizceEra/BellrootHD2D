@@ -4,3 +4,6 @@
 build/
 .env.*
 .claude/
+
+# Dependencies for the multiplayer Node server
+multiplayer/server/node_modules/
