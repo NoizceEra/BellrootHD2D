@@ -156,7 +156,7 @@ func _input(event: InputEvent) -> void:
 			finger_up(event.index)
 		elif is_visible_in_tree():
 			# the first finger also clicks, which picks targets; later fingers do not
-			if not finger_down(event.index, event.position) and event.index > 0:
+			if not finger_down(event.index, event.position) and event.index == 0:
 				game.pick_target(event.position)
 	elif event is InputEventScreenDrag:
 		finger_move(event.index, event.position)
@@ -165,6 +165,8 @@ func _input(event: InputEvent) -> void:
 		apply_mode()
 
 func _process(_delta: float) -> void:
+	if _controls_blocked() and (stick_finger >= 0 or not held.is_empty()):
+		release()
 	if visible:
 		queue_redraw()
 
