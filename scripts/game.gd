@@ -1071,11 +1071,38 @@ func save_game() -> void:
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options}))
 
+func _valid_save_structure(d: Dictionary) -> bool:
+	# Keep migration of older, sparse saves working; validate only values used directly.
+	if not d.get("class", null) is String:
+		return false
+	if not d.get("level", null) is float and not d.get("level", null) is int:
+		return false
+	if not d.get("xp", null) is float and not d.get("xp", null) is int:
+		return false
+	var pos: Variant = d.get("pos", null)
+	if not pos is Array or pos.size() != 2:
+		return false
+	for component in pos:
+		if not component is float and not component is int:
+			return false
+		if not is_finite(float(component)):
+			return false
+	for key in ["flags", "builds", "options"]:
+		if not d.get(key, {}) is Dictionary:
+			return false
+	for key in ["party", "waystones"]:
+		if not d.get(key, []) is Array:
+			return false
+	return true
+
 func load_game() -> bool:
 	if not has_save():
 		return false
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not d is Dictionary:
+		return false
+	# Reject damaged or partially written saves before changing live game state.
+	if not _valid_save_structure(d):
 		return false
 	d["class"] = OLD_CLASSES.get(d.get("class", ""), d.get("class", ""))
 	if not Data.CLASSES.has(d["class"]):
