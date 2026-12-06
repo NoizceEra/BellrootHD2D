@@ -34,3 +34,6 @@ Two independent Codex coding-agent sessions were launched on dedicated performan
 - [ ] Actual iOS and Android WebGL extended session, tab/background recovery, orientation, storage persistence, context-loss reproduction and FPS measurements.
 - [ ] A final release-candidate decision, mobile signoff, Vercel preview readiness, and production publishing.
 The integrated testing branch includes the source changes from draft PRs #11, #12 and #13, without changing the live production release. Do not merge it separately in addition to those three PRs: the branch is a single preview/QA checkpoint.
+
+## Independent subagent review follow-up (December 6, 2026)
+Two read-only Codex QA/design subagents inspected the M15 and M17 branches. An M15 QA review found four concrete issues and they were addressed on independent PR branches: strict numeric save field validation; frame-driven modal release of held joystick input; primary-finger target tap detection; and preserving full graphics for desktop touchscreen browsers. Dedicated save/touch/lite smoke tests pass with those revisions, including release without another touch event. The final combined Godot regression and browser-preview/hardware sessions are release gates, not substitutes for one another. M17 research was incorporated into a separate stacked storyline with region coordinates independently validated by tests.
