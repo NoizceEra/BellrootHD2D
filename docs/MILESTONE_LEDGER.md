@@ -19,7 +19,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 |---|---|---|---|
 | M11 | SHIPPED | Cloudgrove routines, 5 Sky Echoes, Fogwood/Roots clues, gatherings | Saved evidence, one-time rewards, tested and deployed |
 | M12 | SHIPPED | Wick/Morel dialogue, recollections, regional stewardship | 437 regressions; production READY at 5543fc2 |
-| M13 | READY | Reedmarsh three-stage contact, Orra/Hesh NPCs, 3 outfits each | 439 regressions, in-scene/native QA passed; latest preview and true mobile WebGL pending |
+| M13 | MERGED / DEPLOYING | Reedmarsh three-stage contact, Orra/Hesh NPCs, 3 outfits each | PR #6 merged at 70589b8; 439 regressions and native QA passed; production READY and real mobile WebGL not yet confirmed |
 | M14 | ACTIVE | Three-step safe-passage restoration after crossing; material sinks, ribbons, local journal | Story gate, range, material exhaustion, saved count, no extra rewards, full regression and render |
 | M15 | PLANNED | Mobile/WebGL stability and desktop release hardening | 30-minute physical-device sessions, reproducible frame/performance and save tests, no context loss on tested phones |
 | M16 | PLANNED | Amber Fields: level-17 preservation and naturalist investigation | Three-step local plot, local character dissent, biome asset and loot validation |

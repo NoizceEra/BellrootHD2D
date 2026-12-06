@@ -8,7 +8,7 @@ The authoritative sequential queue is [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md)
 
 - **M11:** SHIPPED after PR #4, production verified earlier.
 - **M12:** SHIPPED after PR #5 merge 5543fc2, Vercel production READY.
-- **M13:** READY, [PR #6](https://github.com/NoizceEra/BellrootHD2D/pull/6), last native regression 439 PASS/0 FAIL and staged NPC art tests passed; latest preview/physical mobile checks pending.
+- **M13:** MERGED / DEPLOYING, [PR #6](https://github.com/NoizceEra/BellrootHD2D/pull/6) merged at 70589b8; 439 PASS/0 FAIL, native visual tests passed, production build and physical mobile QA pending.
 - **M14:** ACTIVE in branch feature/milestone14-reedmarsh-stewardship, first optional, finite Reedmarsh repair project after a three-stage investigation.
 - **M15-M25:** PLANNED gated solo release path; lore/art expansions remain proposals until implementation and owner review.
 - **M26-M32:** CONDITIONAL only; multiplayer server authority, moderation and operations must be established before public claims.
