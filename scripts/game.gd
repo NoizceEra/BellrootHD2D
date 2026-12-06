@@ -324,6 +324,14 @@ func chorus_advance(id: String) -> bool:
 	if chorus_remaining() > 0:
 		hud.toast("Quiet the Discords before answering.")
 		return true
+	# Remove finished event enemies so repeated encounters do not accumulate nodes.
+	for e in chorus_foes:
+		if is_instance_valid(e):
+			enemies.erase(e)
+			if target == e:
+				target = null
+			e.queue_free()
+	chorus_foes.clear()
 	chorus_phase += 1
 	if chorus_phase >= ChorusEncounter.MAX_WAVES:
 		var result: Dictionary = ChorusEncounter.completion(flags, id, chorus_party_ids())
