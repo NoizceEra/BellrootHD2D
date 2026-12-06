@@ -5,6 +5,7 @@ const Data := preload("res://scripts/data.gd")
 const Items := preload("res://scripts/items.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Unit := preload("res://scripts/unit.gd")
+const WorldMoments := preload("res://scripts/world_moments.gd")
 
 const REACH := 2.1
 ## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
@@ -66,6 +67,11 @@ func setup(g: Node) -> void:
 		var high := 2.35 if n.sheet != "" else 2.6
 		names[id] = _label(n.at + Vector3(0, high - 0.25, 0), "%s\n<%s>" % [n.name, n.title], Color("c8ffd0"), 42)
 		marks[id] = _label(n.at + Vector3(0, high + 0.35, 0), "", Color("ffd84a"), 90)
+		var available: bool = WorldMoments.marsh_npc_available(game.flags, id)
+		if sprites.has(id):
+			sprites[id].visible = available
+		names[id].visible = available
+		marks[id].visible = available
 		if WALKS.has(id) and sprites.has(id):
 			var route: Dictionary = WALKS[id]
 			var points: Array = [n.at]
@@ -93,6 +99,12 @@ func _process(delta: float) -> void:
 	var player_at: Vector3 = game.player.global_position
 	var windows: Node = game.hud.windows
 	for id in sprites:
+		var available: bool = WorldMoments.marsh_npc_available(game.flags, id)
+		sprites[id].visible = available
+		names[id].visible = available
+		marks[id].visible = available
+		if not available:
+			continue
 		var actor: Sprite3D = sprites[id]
 		var step := Vector3.ZERO
 		if game.started and walks.has(id):
@@ -151,6 +163,8 @@ func nearby() -> String:
 	var best := ""
 	var nearest := REACH * REACH
 	for id in Items.NPCS:
+		if not WorldMoments.marsh_npc_available(game.flags, id):
+			continue
 		var dist := at.distance_squared_to(npc_position(id))
 		if dist < nearest:
 			nearest = dist

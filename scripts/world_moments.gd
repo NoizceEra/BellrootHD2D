@@ -119,6 +119,20 @@ static func check_crossing(flags: Dictionary) -> Dictionary:
 	flags.chests.append(MARSH_CROSSING_KEY)
 	return MARSH_CROSSING
 
+## First-contact cast are neighbors, not selectable races.
+static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
+	match npc:
+		"orra": return marsh_reply_claimed(flags)
+		"hesh": return crossing_checked(flags)
+	return true
+
+static func marsh_npc_response(flags: Dictionary, npc: String) -> String:
+	if npc == "orra" and marsh_npc_available(flags, npc):
+		return "The side reeds still show our crossing. Thanks for checking it yourself." if crossing_checked(flags) else "Hesh and I disagree about the old chart. Please check the crossing before trusting either of us."
+	if npc == "hesh" and marsh_npc_available(flags, npc):
+		return "Orra's reeds helped today. I won't discard my measurements, and I hope she won't discard hers."
+	return ""
+
 static func clue_key(region: String, index: int) -> String:
 	return "clue_%s_%d" % [region, index]
 

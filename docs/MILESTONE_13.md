@@ -24,11 +24,18 @@ The chart's request for practical help is now actionable: after finding Orra and
 
 No turtle character sprites, animations, outfits, species selection or first-person turtle storyline are shipped by this exploration slice. Live NPC first contact remains dependent on approved art and in-game visual tests.
 
+## Fourth slice — NPC-first turtle art and in-person contact
+
+Orra and Hesh now appear as full NPCs in Reedmarsh, not playable characters. Orra appears after reading their correspondence; Hesh appears after inspecting the crossing. Both provide story-aware dialogue through the existing Storybook conversation UI. NPC visibility, names, interaction radius and conversation text are gated by saved discoveries, so unintroduced characters do not show up or intercept the player's interaction. The player stays a frog/toad Bellkeeper.
+
+The art pipeline includes distinct generated concept portrait sources for Orra and Hesh and six portrait-derived sprite sheets: work, rain and festival attire for each. Every sheet follows the current 80x80 cell, 15 column, eight-row animation layout and passes the sprite layout validator. This first NPC animation pass uses mirrored and bobbed 3/4-view portraits, *not* independently drawn eight-way turnarounds or custom combat actions. The characters remain stationary NPCs; production-quality all-direction animation and garment occlusion would require further art work before making them playable.
+
+QA: dedicated NPC smoke verifies discovery gates, actor positioning, all six wardrobe sheet frames, dialogue and JSON save restoration; native Windows Godot Vulkan screenshot captures verify both the world scene and the Storybook dialogue at 1280x720 and 926x428. Headless scene tests verify nonblocking interaction landmarks. Full regression must pass again before merging.
+
 ## Next full milestone requirements
-- Establish a named turtle traveler or Reedmarsh household with polished upright turtle sprites and multiple outfit variations; compare to existing frog sprite quality and avoid an unstyled placeholder.
-- Introduce an optional first-contact quest based on a practical marsh problem (wayfinding, reed-garden care, or flood records), not a lore exposition monologue.
-- Add a second local voice who disagrees with the traveler on dates or tradition, plus clue-based journal entries.
-- Verify traversal, safe NPC and marker positions, touch/mobile legibility, story gate independence, save persistence, no duplicated rewards, and lore review.
+- The first-contact investigation, in-world turtle NPCs, three outfit variants each and two different cultural perspectives have been implemented.
+- Remaining art polish for later passes: independently drawn 8-direction locomotion/combat frames, varied poses and equipment occlusion, required before any playable-race feature.
+- Before production merge: full test suite, desktop/windowed and small-viewport inspection, browser preview verification, and regression review.
 - Keep shared multiplayer state, guilds and public MMO claims outside this milestone until server authority is verified.
 
 Milestone 13 is **not complete**; this commit delivers only its first discoverable artifact.
