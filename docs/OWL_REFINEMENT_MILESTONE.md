@@ -1,6 +1,6 @@
 # OWL-R2 — Deep Owl Species Art Refinement Milestone
 
-Status: PLANNED — approved art direction, not implemented art changes
+Status: FIRST R2 ART PASS IMPLEMENTED — generated and validated; owner visual approval and in-game/mobile QA remain outstanding. See [build report](OWL_R2_BUILD_REPORT.md).
 Created: 2026-12-06
 Parent: [OWL_SPECIES_ART.md](OWL_SPECIES_ART.md) | [Visual Beautification Roadmap](VISUAL_BEAUTIFICATION_ROADMAP.md)
 Deliverables checklist: [OWL_REFINEMENT_TASKS.md](OWL_REFINEMENT_TASKS.md)

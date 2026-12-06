@@ -32,6 +32,9 @@ python tools/build_owl_variant_previews.py
 python tools/validate_species_sheet.py art/heroes/owl_archivist.png art/heroes/owl_wayfinder.png art/heroes/owl_archivist_rain.png art/heroes/owl_wayfinder_rain.png art/heroes/owl_archivist_festival.png art/heroes/owl_wayfinder_festival.png
 ```
 
+## Refined owl art (R2)
+The R2 pass improves owl facial discs, feather and beak shapes, work/rain/festival silhouettes, props and idle blink, and regenerates all six hero sheets and portraits. Review [before/after and source-art QA report](OWL_R2_BUILD_REPORT.md). Owl NPCs remain unspawned and unapproved.
+
 ## Future implementation acceptance
 - Present these sheets for owner visual approval and choose **characters**, roles, regional homes and differing testimonies separately from the art pack.
 - For stationary NPCs, reuse normal `Hero.portrait`, `Hero.sheet_frame` and the 80×80 billboard rendering contract. No race selector or playable owl handling.
