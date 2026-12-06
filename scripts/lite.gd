@@ -8,8 +8,9 @@ static func on() -> bool:
 		return true
 	if OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile"):
 		return true
-	# Some mobile browsers omit platform-specific web export feature tags.
-	return OS.has_feature("web") and DisplayServer.is_touchscreen_available()
+	# A desktop touchscreen is not a phone: never downgrade desktop WebGL
+	# solely for having touch hardware. Mobile export tags/--lite opt in.
+	return false
 
 ## Every global weather particle system uses the same bounded lite profile.
 static func particles(full: int, lite_count: int) -> int:
