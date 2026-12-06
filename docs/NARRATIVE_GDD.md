@@ -50,7 +50,7 @@ Frogs and toads are the initial playable identity. Their societies include farme
 
 **Discords:** Unstable entities whose presence disrupts harmony. Some may be corrupted local life; others may be displaced from another age or realm. They are not universally evil. The current Snarl, Shrill and Knell remain valid enemy types. Combat, calming and investigation can coexist; do not promise universal pacification mechanics.
 
-**Future species:** Salamanders, mice, owls, beetles, moths, turtles and foxes are optional examples, not confirmed races. Each new species should have its own culture, homeland and relationship to the Bell. Avoid treating species as inherently good or evil or binding every individual to one class.
+**Future species:** Salamanders, mice, owls, beetles, turtles and foxes are optional examples, not confirmed races. Each new species should have its own culture, homeland and relationship to the Bell. Avoid treating species as inherently good or evil or binding every individual to one class.
 
 ## 5. First game: player-facing narrative
 The player needs only four facts at the start: they are a Bellkeeper; their home is part of a Great Tree; the Bell has cracked; strange creatures and weather threaten the realm. The deeper chronology is revealed gradually.
