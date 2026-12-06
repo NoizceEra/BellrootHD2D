@@ -126,3 +126,8 @@ Correction to the note above: weather stays central, but it is now a property of
 - "Appropriate level range" was read as Cloudgrove's: level 8 and up. Other level bands have no new sets yet.
 - Shop only: no `tier` key, so these never drop at random. Level is enforced on wearing, not buying.
 - Art is five outfit and five hat layers plus five third-tier weapons, rendered by `tools/render_layers.py` (`POSE=<name>` renders one pose).
+
+## 2026-12-06 — playable perspectives held at frog/toad
+- Owner decision: do not expand playable species during Reedmarsh development. Frog and toad Bellkeepers remain the only implemented player origins. Turtle cultures enter first as NPCs, correspondence and optional local tasks. No race-select UI, alternate save fields, racial stat bonuses or server entitlement rules.
+- Future playable races remain a separate, unapproved possibility. Keep new species' visual language compatible with the game's existing animation framework where feasible, without allowing optional future MMORPG scope to derail the frog-centered main campaign.
+- Reedmarsh introduces Orra and Hesh as independent turtle NPCs with opposing practical interpretations of old flood records. The three-stage investigation can be finished solo and does not settle the Fracture's origin.

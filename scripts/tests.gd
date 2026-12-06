@@ -428,7 +428,9 @@ func run() -> void:
 		game.interact()
 	var talk := func():
 		game.hud.dialog_panel.visible = false
-		p.global_position = game.villager.global_position + Vector3(0, 0, 1)
+		# Approach Elder Wren from the north. Mina's nearby lantern route can
+		# otherwise intercept the interaction when her walk crosses the south side.
+		p.global_position = game.villager.global_position + Vector3(0, 0, -1)
 		game.interact()
 		game.hud.dialog_panel.visible = false
 	talk.call()
@@ -661,7 +663,8 @@ func run() -> void:
 	for id in Items.NPCS:
 		# Patrols can move after the world starts; greet their actual position.
 		p.global_position = town.npc_position(id) + Vector3(0, 0, 1.0)
-		check(town.nearby() == id, "can reach " + id)
+		var unlocked: bool = preload("res://scripts/world_moments.gd").marsh_npc_available(f, id)
+		check(town.nearby() == (id if unlocked else ""), ("can reach " if unlocked else "locked NPC hidden: ") + id)
 	p.global_position = Items.NPCS.tansy.at + Vector3(0, 0, 1.0)
 	for mode in ["bag", "journal"]:
 		game.hud.windows.open(mode)

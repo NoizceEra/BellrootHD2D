@@ -55,6 +55,84 @@ const FIELDWORK := {
 	}
 }
 
+## Optional first sign of a wider marsh culture. Provenance remains uncertain.
+const MARSH_RECORD := {
+	"name": "The Reedmark Tally", "zone": "Reedmarsh", "at": Vector3(125, 0, -36),
+	"item": "bark", "xp": 25,
+	"record": "Beneath wet reeds lies a shell-shaped slate marked with flood levels and bloom cycles, but no numbered bell years. A traveling hand has added: 'Count what returns, not only what passes.' No signature survives."
+}
+const MARSH_RECORD_KEY := "marsh_reedmark_tally"
+## A follow-up letter introduces individual turtle voices without premature character art.
+const MARSH_REPLY := {
+	"name": "Two Hands on One Map", "zone": "Reedmarsh", "at": Vector3(145, 0, -36),
+	"item": "mist", "xp": 25,
+	"record": "A folded marsh chart bears two signatures. Orra, a turtle ferry guide, maps crossings by the reeds returning after each flood. Hesh, a turtle surveyor, warns that old cycles cannot predict tomorrow's water. Their argument is practical, not a verdict on the Great Bell. Both ask travelers to check the bridge before relying on either chart."
+}
+const MARSH_REPLY_KEY := "marsh_two_hands_map"
+## Small practical follow-up: check today's crossing instead of resolving the old argument.
+const MARSH_CROSSING := {
+	"name": "Check the Reedmarsh Crossing", "zone": "Reedmarsh", "at": Vector3(158, 0, -36),
+	"xp": 35,
+	"record": "The approach planks are sound, but the waterline is higher than the older chart predicted. Orra's reed signs mark a usable side path; Hesh's bridge measurements caution against the central span. Both observations help travelers choose a safer crossing today."
+}
+const MARSH_CROSSING_KEY := "marsh_crossing_checked"
+
+static func marsh_record_claimed(flags: Dictionary) -> bool:
+	return MARSH_RECORD_KEY in flags.get("chests", [])
+
+static func near_marsh_record(position: Vector3, flags: Dictionary, reach: float = 1.65) -> bool:
+	return not marsh_record_claimed(flags) and position.distance_to(MARSH_RECORD.at) <= reach
+
+static func claim_marsh_record(flags: Dictionary) -> Dictionary:
+	if marsh_record_claimed(flags):
+		return {}
+	if not flags.has("chests"):
+		flags.chests = []
+	flags.chests.append(MARSH_RECORD_KEY)
+	return MARSH_RECORD
+
+static func marsh_reply_claimed(flags: Dictionary) -> bool:
+	return MARSH_REPLY_KEY in flags.get("chests", [])
+
+static func near_marsh_reply(position: Vector3, flags: Dictionary, reach: float = 1.65) -> bool:
+	return marsh_record_claimed(flags) and not marsh_reply_claimed(flags) and position.distance_to(MARSH_REPLY.at) <= reach
+
+static func claim_marsh_reply(flags: Dictionary) -> Dictionary:
+	if not marsh_record_claimed(flags) or marsh_reply_claimed(flags):
+		return {}
+	if not flags.has("chests"):
+		flags.chests = []
+	flags.chests.append(MARSH_REPLY_KEY)
+	return MARSH_REPLY
+
+static func crossing_checked(flags: Dictionary) -> bool:
+	return MARSH_CROSSING_KEY in flags.get("chests", [])
+
+static func near_crossing(position: Vector3, flags: Dictionary, reach: float = 1.7) -> bool:
+	return marsh_reply_claimed(flags) and not crossing_checked(flags) and position.distance_to(MARSH_CROSSING.at) <= reach
+
+static func check_crossing(flags: Dictionary) -> Dictionary:
+	if not marsh_reply_claimed(flags) or crossing_checked(flags):
+		return {}
+	if not flags.has("chests"):
+		flags.chests = []
+	flags.chests.append(MARSH_CROSSING_KEY)
+	return MARSH_CROSSING
+
+## First-contact cast are neighbors, not selectable races.
+static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
+	match npc:
+		"orra": return marsh_reply_claimed(flags)
+		"hesh": return crossing_checked(flags)
+	return true
+
+static func marsh_npc_response(flags: Dictionary, npc: String) -> String:
+	if npc == "orra" and marsh_npc_available(flags, npc):
+		return "The side reeds still show our crossing. Thanks for checking it yourself." if crossing_checked(flags) else "Hesh and I disagree about the old chart. Please check the crossing before trusting either of us."
+	if npc == "hesh" and marsh_npc_available(flags, npc):
+		return "Orra's reeds helped today. I won't discard my measurements, and I hope she won't discard hers."
+	return ""
+
 static func clue_key(region: String, index: int) -> String:
 	return "clue_%s_%d" % [region, index]
 
@@ -197,4 +275,6 @@ static func valid_sites() -> bool:
 	for e in FIELDWORK.values():
 		if Weather.zone_at(e.at) != e.zone:
 			return false
+	if Weather.zone_at(MARSH_RECORD.at) != MARSH_RECORD.zone or Weather.zone_at(MARSH_REPLY.at) != MARSH_REPLY.zone or Weather.zone_at(MARSH_CROSSING.at) != MARSH_CROSSING.zone:
+		return false
 	return true

@@ -451,6 +451,9 @@ func _talk() -> void:
 	var sky_response: String = SkySecrets.keeper_response(game.flags, npc)
 	if sky_response != "":
 		_text(col, sky_response, 14, Color("bde8ff"), 440.0)
+	var marsh_response: String = WorldMoments.marsh_npc_response(game.flags, npc)
+	if marsh_response != "":
+		_text(col, marsh_response, 14, Color("d6ecd5"), 440.0)
 	var witness_response: String = WorldMoments.witness_response(game.flags, npc)
 	if witness_response != "":
 		_text(col, witness_response, 14, Color("d5b8ef"), 440.0)
@@ -667,6 +670,15 @@ func _journal() -> void:
 			for id in echoes:
 				_text(body, SkySecrets.SITES[id].name, 15, Color("bfe8c0"), 520.0)
 				_text(body, SkySecrets.SITES[id].record, 13, Color("f4ead4"), 520.0)
+		if region == "Reedmarsh" and WorldMoments.marsh_record_claimed(game.flags):
+			hud.divider(body)
+			hud._heading(body, WorldMoments.MARSH_RECORD.name, 18, Color("a8eac9"))
+			_text(body, WorldMoments.MARSH_RECORD.record, 13, Color("f4ead4"), 520.0)
+			if WorldMoments.marsh_reply_claimed(game.flags):
+				hud._heading(body, WorldMoments.MARSH_REPLY.name, 17, Color("e6bb91"))
+				_text(body, WorldMoments.MARSH_REPLY.record, 13, Color("f4ead4"), 520.0)
+				if WorldMoments.crossing_checked(game.flags):
+					_text(body, WorldMoments.MARSH_CROSSING.name + ": " + WorldMoments.MARSH_CROSSING.record, 13, Color("b9d8f2"), 520.0)
 		for region_id in WorldMoments.TRAILS:
 			var trail: Dictionary = WorldMoments.TRAILS[region_id]
 			if region != trail.zone:
