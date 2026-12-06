@@ -91,11 +91,26 @@ func _run() -> void:
 		push_error("VISUAL_FAIL: Reedmark interaction location")
 		quit(1)
 		return
-	Moments.claim_marsh_record(game.flags)
-	game.update_world()
-	if game.marsh_record_node.visible:
-		push_error("VISUAL_FAIL: claimed Reedmark site did not disappear")
+	if not is_instance_valid(game.marsh_reply_node) or game.marsh_reply_node.visible:
+		push_error("VISUAL_FAIL: letter shown before Reedmark")
 		quit(1)
 		return
-	print("VISUAL_PASS: regional care decorations, history markers and Reedmark discovery")
+	Moments.claim_marsh_record(game.flags)
+	game.update_world()
+	if game.marsh_record_node.visible or not game.marsh_reply_node.visible:
+		push_error("VISUAL_FAIL: Reedmark did not reveal correspondence")
+		quit(1)
+		return
+	game.player.global_position = Moments.MARSH_REPLY.at
+	if game.town.nearby() != "" or not Moments.near_marsh_reply(game.player.global_position, game.flags):
+		push_error("VISUAL_FAIL: correspondence site blocked")
+		quit(1)
+		return
+	Moments.claim_marsh_reply(game.flags)
+	game.update_world()
+	if game.marsh_reply_node.visible:
+		push_error("VISUAL_FAIL: claimed correspondence still visible")
+		quit(1)
+		return
+	print("VISUAL_PASS: restored environments and two-stage Reedmarsh encounter")
 	quit(0)

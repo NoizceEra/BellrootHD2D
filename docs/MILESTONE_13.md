@@ -12,6 +12,12 @@ This is a *discovered artifact*, not a living turtle NPC or definitive evidence 
 - A discover-only Reedmarsh Field Notes entry. No premature species reveal, new class, timeline answer, forced storyline, or changes to regional rain.
 - Pure test for actual region, range, one-time claim and serialized save reload; scene test for marker placement and removal after discovery.
 
+## Second slice — Two Hands on One Map
+
+After recovering the Reedmark Tally, a second small chart marker becomes available farther east on the Reedmarsh trail. Its discovered-only correspondence introduces **Orra**, a turtle ferry guide who keeps seasonal flood notes, and **Hesh**, a turtle surveyor who disputes how reliably those patterns can predict the next crossing. They disagree as individuals rather than standing for a single species-wide belief. This offers two perspectives without prematurely implementing turtle NPC sprites. The chart grants one Mist and 25 XP once, using the same save-compatible chest collection. Both discoveries appear in the Reedmarsh Field Notes only after being found.
+
+Playable races remain an open design decision; see [PLAYABLE_SPECIES_STRATEGY.md](PLAYABLE_SPECIES_STRATEGY.md). Build the character art to be origin-ready but do not enable species selection, alter main quest narration, or commit to unlock rules.
+
 ## Next full milestone requirements
 - Establish a named turtle traveler or Reedmarsh household with polished upright turtle sprites and multiple outfit variations; compare to existing frog sprite quality and avoid an unstyled placeholder.
 - Introduce an optional first-contact quest based on a practical marsh problem (wayfinding, reed-garden care, or flood records), not a lore exposition monologue.

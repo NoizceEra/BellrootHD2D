@@ -671,6 +671,9 @@ func _journal() -> void:
 			hud.divider(body)
 			hud._heading(body, WorldMoments.MARSH_RECORD.name, 18, Color("a8eac9"))
 			_text(body, WorldMoments.MARSH_RECORD.record, 13, Color("f4ead4"), 520.0)
+			if WorldMoments.marsh_reply_claimed(game.flags):
+				hud._heading(body, WorldMoments.MARSH_REPLY.name, 17, Color("e6bb91"))
+				_text(body, WorldMoments.MARSH_REPLY.record, 13, Color("f4ead4"), 520.0)
 		for region_id in WorldMoments.TRAILS:
 			var trail: Dictionary = WorldMoments.TRAILS[region_id]
 			if region != trail.zone:

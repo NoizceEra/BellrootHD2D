@@ -62,6 +62,13 @@ const MARSH_RECORD := {
 	"record": "Beneath wet reeds lies a shell-shaped slate marked with flood levels and bloom cycles, but no numbered bell years. A traveling hand has added: 'Count what returns, not only what passes.' No signature survives."
 }
 const MARSH_RECORD_KEY := "marsh_reedmark_tally"
+## A follow-up letter introduces individual turtle voices without premature character art.
+const MARSH_REPLY := {
+	"name": "Two Hands on One Map", "zone": "Reedmarsh", "at": Vector3(145, 0, -36),
+	"item": "mist", "xp": 25,
+	"record": "A folded marsh chart bears two signatures. Orra, a turtle ferry guide, maps crossings by the reeds returning after each flood. Hesh, a turtle surveyor, warns that old cycles cannot predict tomorrow's water. Their argument is practical, not a verdict on the Great Bell. Both ask travelers to check the bridge before relying on either chart."
+}
+const MARSH_REPLY_KEY := "marsh_two_hands_map"
 
 static func marsh_record_claimed(flags: Dictionary) -> bool:
 	return MARSH_RECORD_KEY in flags.get("chests", [])
@@ -76,6 +83,20 @@ static func claim_marsh_record(flags: Dictionary) -> Dictionary:
 		flags.chests = []
 	flags.chests.append(MARSH_RECORD_KEY)
 	return MARSH_RECORD
+
+static func marsh_reply_claimed(flags: Dictionary) -> bool:
+	return MARSH_REPLY_KEY in flags.get("chests", [])
+
+static func near_marsh_reply(position: Vector3, flags: Dictionary, reach: float = 1.65) -> bool:
+	return marsh_record_claimed(flags) and not marsh_reply_claimed(flags) and position.distance_to(MARSH_REPLY.at) <= reach
+
+static func claim_marsh_reply(flags: Dictionary) -> Dictionary:
+	if not marsh_record_claimed(flags) or marsh_reply_claimed(flags):
+		return {}
+	if not flags.has("chests"):
+		flags.chests = []
+	flags.chests.append(MARSH_REPLY_KEY)
+	return MARSH_REPLY
 
 static func clue_key(region: String, index: int) -> String:
 	return "clue_%s_%d" % [region, index]
@@ -219,6 +240,6 @@ static func valid_sites() -> bool:
 	for e in FIELDWORK.values():
 		if Weather.zone_at(e.at) != e.zone:
 			return false
-	if Weather.zone_at(MARSH_RECORD.at) != MARSH_RECORD.zone:
+	if Weather.zone_at(MARSH_RECORD.at) != MARSH_RECORD.zone or Weather.zone_at(MARSH_REPLY.at) != MARSH_REPLY.zone:
 		return false
 	return true
