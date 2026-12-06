@@ -20,7 +20,20 @@ const PRESETS := {
 	"Weeping Roots": {"top": "reedmantle", "pants": "reed-trousers", "feet": "mudstep-boots",
 		"head": "", "face": "", "mouth": "", "staff": "tidebell-staff"},
 	"Fogwood": {"top": "mistward-mantle", "pants": "dusk-trousers", "feet": "lantern-treads",
-		"head": "mistcap", "face": "", "mouth": "", "staff": "foxfire-staff"}
+		"head": "mistcap", "face": "", "mouth": "", "staff": "foxfire-staff"},
+	# Far Reaches field outfits remix existing original layers; no new gear stats.
+	"Reedmarsh": {"top": "reedmantle", "pants": "reed-trousers", "feet": "mudstep-boots",
+		"head": "hushwood-hood", "face": "", "mouth": "reed-whistle", "staff": "tidebell-staff"},
+	"Amber Fields": {"top": "barkplate", "pants": "orchard-breeches", "feet": "acorn-boots",
+		"head": "acorn-circlet", "face": "brass-spectacles", "mouth": "", "staff": "rootbound-staff"},
+	"Glasswater Shore": {"top": "mistward-mantle", "pants": "dusk-trousers", "feet": "lantern-treads",
+		"head": "mistcap", "face": "porcelain-mask", "mouth": "", "staff": "tidebell-staff"},
+	"Emberdeep": {"top": "barkplate", "pants": "dusk-trousers", "feet": "lantern-treads",
+		"head": "bellward-greathelm", "face": "", "mouth": "", "staff": "foxfire-staff"},
+	"Starfall Heights": {"top": "mistward-mantle", "pants": "orchard-breeches", "feet": "acorn-boots",
+		"head": "acorn-circlet", "face": "brass-spectacles", "mouth": "", "staff": "foxfire-staff"},
+	"The Silent Root": {"top": "reedmantle", "pants": "dusk-trousers", "feet": "mudstep-boots",
+		"head": "hushwood-hood", "face": "", "mouth": "", "staff": "rootbound-staff"}
 }
 
 static func is_closed_head(key: String) -> bool:
