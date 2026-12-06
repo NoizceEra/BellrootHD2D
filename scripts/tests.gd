@@ -3,6 +3,8 @@
 const Data := preload("res://scripts/data.gd")
 const Skills := preload("res://scripts/skills.gd")
 const Weather := preload("res://scripts/weather.gd")
+const Lore := preload("res://scripts/lore.gd")
+const Items := preload("res://scripts/items.gd")
 
 var world: Node3D
 var game: Node
@@ -1218,6 +1220,26 @@ func run() -> void:
 	game.hud.toggle_skills()
 	check(world.get_tree().paused and game.input_locked(), "skill screen pauses the game")
 	game.hud.toggle_skills()
+	# Narrative/living-world progression remains local, save-compatible and optional.
+	var previous_flags: Dictionary = game.flags.duplicate(true)
+	game.flags = game.fresh_flags()
+	check(game.flags.discovered_regions == ["Chimecross"], "new Bellkeepers know only their home region")
+	check(game.discover_region("Fogwood") and "Fogwood" in game.flags.discovered_regions, "visiting a region records it")
+	check(not game.discover_region("Fogwood"), "regional discovery cannot be claimed twice")
+	check(not game.discover_region("An Unknown Age"), "unmapped regions cannot reveal field notes")
+	check(game.record_testimony("wick") and "wick" in game.flags.testimonies, "townsfolk's oral history is recorded")
+	check(not game.record_testimony("wick"), "oral histories are recorded once")
+	check(not game.record_testimony("missing_npc"), "unknown testimony cannot be claimed")
+	check(Lore.note("Fogwood").size() == 2 and Lore.voice("wick").size() == 2, "regional and oral history entries are present")
+	check(Lore.resonance(game.flags, "Fogwood") == 50, "region starts with neutral resonance")
+	game.add_resonance("Fogwood", 30)
+	check(Lore.resonance(game.flags, "Fogwood") == 80 and Lore.resonance_state(80) == "Harmonious", "restoration contributes to local harmony")
+	game.add_resonance("Fogwood", 100)
+	check(Lore.resonance(game.flags, "Fogwood") == 100, "local resonance caps at 100")
+	game.flags.quests["pests"] = {"n": 5, "done": true}
+	check(game.town.quest_of("barley") == "orchard_roots", "regional follow-up quest unlocks after its original")
+	check(Items.QUESTS["sky_accounts"].after == ["cg_chimes"], "Cloudgrove oral histories follow its original chimes quest")
+	game.flags = previous_flags
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("selftest failures: ", fails)
 	world.get_tree().quit(1 if fails else 0)
