@@ -1,0 +1,63 @@
+# Bellroot: Milestone Ledger and Release Gates
+Version 1.0 | December 6, 2026 | Engineering plan, not automatic canon approval
+
+Canonical forward-looking queue. Read with ROADMAP.md, NARRATIVE_GDD.md, WORLD_AND_MULTIPLAYER_GDD.md, DECISIONS.md, and the Master GDD when available. Established frog/toad protagonists, Cloudgrove choice, local quest gates, and fixed regional weather remain unchanged.
+
+## Status meanings
+- SHIPPED: merged to main and production Vercel READY, not merely a successful PR.
+- READY: code and core automated tests pass, release checks pending.
+- ACTIVE: work underway on a feature branch.
+- PLANNED: proposed sequential scope, not a release-date or lore commitment.
+- CONDITIONAL: owner decision, server operations and budget required.
+Track every milestone via docs/MILESTONE_NN.md, linked PR, tests, deferred items, production SHA, and dated status changes.
+
+## Sequencing
+M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) -> M25 (solo release candidate). M26-M32 are conditional online expansion, not a promised MMO launch. Parallel art/narrative/test work is allowed; merge feature branches sequentially when dependency checks pass.
+
+## Main solo-game milestone queue
+| ID | Status | Deliverable | Must pass before merge |
+|---|---|---|---|
+| M11 | SHIPPED | Cloudgrove routines, 5 Sky Echoes, Fogwood/Roots clues, gatherings | Saved evidence, one-time rewards, tested and deployed |
+| M12 | SHIPPED | Wick/Morel dialogue, recollections, regional stewardship | 437 regressions; production READY at 5543fc2 |
+| M13 | READY | Reedmarsh three-stage contact, Orra/Hesh NPCs, 3 outfits each | 439 regressions, in-scene/native QA passed; latest preview and true mobile WebGL pending |
+| M14 | ACTIVE | Three-step safe-passage restoration after crossing; material sinks, ribbons, local journal | Story gate, range, material exhaustion, saved count, no extra rewards, full regression and render |
+| M15 | PLANNED | Mobile/WebGL stability and desktop release hardening | 30-minute physical-device sessions, reproducible frame/performance and save tests, no context loss on tested phones |
+| M16 | PLANNED | Amber Fields: level-17 preservation and naturalist investigation | Three-step local plot, local character dissent, biome asset and loot validation |
+| M17 | PLANNED | Glasswater Shore: level-22 reflection records and coastal witnesses | Discovered-only history, no imposed universal timeline, zone and visual tests |
+| M18 | PLANNED | Emberdeep: level-28 buried crafts and survival records | Real crafting ingredients, salvage sinks, first-clear and repeat reward checks |
+| M19 | PLANNED | Starfall Heights: level-34 sky-object evidence expedition | Safe traversal, two disagreeing witnesses, unresolved source of objects |
+| M20 | PLANNED | Silent Root: level-42 resonance absence mystery | Late-game navigation, no irreversible progression gate or prematurely fixed cosmology |
+| M21 | PLANNED | Professions pilots: angling, herbalist, archivist, artisan | Existing inventory integration, balanced sinks, optional play and saved progress |
+| M22 | PLANNED | Dungeon identity and guardian upgrades across finite Far Reaches dungeons | Biome-specific routes and hazards, separate first-clear/repeat reward contracts |
+| M23 | PLANNED | Party/Chorling combat, accessibility and high-level tuning | Solo-viable encounters, 5 free-mix callings, 8 scalable companions and balanced rewards |
+| M24 | PLANNED | First-game climax, Cloudgrove callback and open mystery hook | Owner-approved narrative outcome, intact regional choices, satisfying local resolution |
+| M25 | PLANNED | Solo beta/release candidate, save migrations, accessibility and packaging | No severe regressions, desktop and mobile actual playthroughs, tested recovery and publishing checklist |
+
+## Conditional hosted multiplayer, not currently public MMO
+| ID | Status | Objective and gate |
+|---|---|---|
+| M26 | CONDITIONAL | Owner approves co-op scope, cost, identity/privacy model and threat assessment after M25 |
+| M27 | CONDITIONAL | Server-authoritative room/session transport, validated identity, reconnect and termination |
+| M28 | CONDITIONAL | Server-validated combat, inventories, reward provenance and anti-dupe / lag testing |
+| M29 | CONDITIONAL | Bounded replicated Resonance Events, global stewardship without weather control or griefing |
+| M30 | CONDITIONAL | Bellkeeper Orders/Bellhalls, moderation, reports, mute, safe chat and privacy |
+| M31 | CONDITIONAL | Private multiplayer alpha, load tests, operational dashboards and rollback drills |
+| M32 | CONDITIONAL | Owner-gated wider online release, operations budget and launch criteria |
+
+## Optional independent backlog, NOT authorized
+Additional playable races or turtle unlocks, account-wide species unlocks, player housing ownership, unrestricted trading, future kingdoms, additional protagonist campaigns, definitive answers to Great Bell cosmology, live raid schedules, or monetization. Approval requires separate GDD decisions and tests. Turtles are NPCs; frog/toad protagonists only for now.
+
+## Parallel responsibilities (not a claim of spawned agents)
+Gameplay/world: quest gates, rewards, items, collision, save migrations.
+Narrative/art: individual cultural voices, ambiguity, animation and wardrobe, owner lore review.
+QA/platform: dedicated scripts, 439+ regression, native capture, physical mobile WebGL, performance.
+Release/infrastructure: PR graph, preview build, production readiness, rollback, server security.
+This chat has no confirmed actual subagent-spawn tool. These are parallel workstreams for a future agent runtime or collaborators.
+
+## Definition of done on every milestone
+1. Update ROADMAP.md and the relevant GDD, with scope, dependencies, risks, and owner decision points.
+2. Pass dedicated new-game/save/reload/duplicate-reward tests and complete Godot regression (zero failures).
+3. Check fresh assets/import, scene geometry/interactions, HUD/mobile view and story correctness.
+4. Stage only intentional source/assets/docs, check git whitespace, link PR and verified preview.
+5. Merge in order after requirements pass. Confirm production deployment READY and record commit SHA.
+6. Do not call an untested platform supported or a local multiplayer prototype a public MMO.

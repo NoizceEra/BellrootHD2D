@@ -95,6 +95,7 @@ var fieldwork_nodes := {}
 var marsh_record_node: Node3D
 var marsh_reply_node: Node3D
 var marsh_crossing_node: Node3D
+var marsh_care_node: Node3D
 var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
@@ -182,6 +183,8 @@ func setup(w: Node3D, p: Node3D) -> void:
 	marsh_record_node = _story_marker(WorldMoments.MARSH_RECORD.at, Color("a3d8bb"), "?")
 	marsh_reply_node = _story_marker(WorldMoments.MARSH_REPLY.at, Color("e6bb91"), "!")
 	marsh_crossing_node = _story_marker(WorldMoments.MARSH_CROSSING.at, Color("b9d8f2"), "!")
+	marsh_care_node = _story_marker(WorldMoments.MARSH_CARE.at, Color("a8dfc0"), "+")
+	_install_gathering_scenery(marsh_care_node)
 	for id in Data.GUARDIANS:
 		var g: Dictionary = Data.GUARDIANS[id]
 		guardians[id] = _spawn(id, g.at, g.level)
@@ -305,6 +308,12 @@ func update_world() -> void:
 		marsh_reply_node.visible = WorldMoments.marsh_record_claimed(flags) and not WorldMoments.marsh_reply_claimed(flags)
 	if is_instance_valid(marsh_crossing_node):
 		marsh_crossing_node.visible = WorldMoments.marsh_reply_claimed(flags) and not WorldMoments.crossing_checked(flags)
+	if is_instance_valid(marsh_care_node):
+		marsh_care_node.visible = WorldMoments.marsh_care_unlocked(flags)
+		for stage in 3:
+			var ribbon: Node = marsh_care_node.get_node_or_null("Celebration_%d" % (stage + 1))
+			if ribbon != null:
+				ribbon.visible = WorldMoments.marsh_care_count(flags) > stage
 	for id in village_event_nodes:
 		for stage in 3:
 			var pennant: Node = village_event_nodes[id].get_node_or_null("Celebration_%d" % (stage + 1))
@@ -911,6 +920,8 @@ func nearby_prompt() -> String:
 		return "[E]  Read the folded marsh chart"
 	if WorldMoments.near_crossing(player.global_position, flags):
 		return "[E]  Inspect the Reedmarsh crossing"
+	if WorldMoments.near_marsh_care(player.global_position, flags):
+		return "[E]  View restored crossing" if WorldMoments.marsh_care_count(flags) >= 3 else "[E]  Help mark the safe passage (1 Bark, 1 Mist)"
 	var echo: String = SkySecrets.nearby(player.global_position, flags)
 	if echo != "":
 		return "[E]  Examine " + SkySecrets.SITES[echo].name
@@ -1617,6 +1628,24 @@ func _install_gathering_scenery(root: Node3D) -> void:
 ## Clue trails are discovered in order. One-time personal history and materials;
 ## festivals are repeatable only by spending normal inventory materials.
 func interact_world_moment() -> bool:
+	if WorldMoments.near_marsh_care(player.global_position, flags):
+		var activity: Dictionary = WorldMoments.MARSH_CARE
+		if WorldMoments.marsh_care_count(flags) >= int(activity.stages):
+			hud.show_dialog(activity.name, "The crossing markers are restored. Orra and Hesh continue checking them together. No further materials are needed.")
+			return true
+		if not WorldMoments.marsh_care_available(flags):
+			hud.show_dialog(activity.name, "Bring 1 Bark and 1 Mist Drop for each repair. Participation is optional.")
+			return true
+		var completed: Dictionary = WorldMoments.contribute_marsh_care(flags)
+		if completed.is_empty():
+			return false
+		player.gain_xp(int(completed.xp))
+		add_resonance(completed.zone, int(completed.resonance))
+		update_world()
+		sfx.play("quest")
+		hud.show_dialog(completed.name, completed.record + "\n\n+%d XP, +%d regional resonance. Repairs: %d/%d" % [int(completed.xp), int(completed.resonance), WorldMoments.marsh_care_count(flags), int(completed.stages)])
+		save_game()
+		return true
 	if WorldMoments.near_crossing(player.global_position, flags):
 		var inspection: Dictionary = WorldMoments.check_crossing(flags)
 		if inspection.is_empty():
