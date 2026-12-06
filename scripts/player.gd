@@ -3,6 +3,7 @@ extends "res://scripts/hero.gd"
 const Mastery := preload("res://scripts/mastery.gd")
 const Paths := preload("res://scripts/paths.gd")
 const Skills := preload("res://scripts/skills.gd")
+const FieldWardrobe := preload("res://scripts/field_wardrobe.gd")
 const Items := preload("res://scripts/items.gd")
 
 const SPEED := 4.0
@@ -103,7 +104,10 @@ func look_id() -> String:
 	var wardrobe: Dictionary = game.flags.get("look", {}) if game != null else {}
 	var kit: Dictionary = Skills.KITS[class_id]
 	var extra := regalia()
-	if wardrobe.is_empty() and extra.is_empty() and weapon_item() == "w_%s0" % kit.weapon and armour_item() == "a_%s0" % kit.armour:
+	var weapon_art: String = Items.ITEMS[weapon_item()].art
+	var field_style := FieldWardrobe.encode(wardrobe, weapon_art.left(-1) == "staff")
+	var has_classic_style := not wardrobe.is_empty() and not (wardrobe.size() == 1 and wardrobe.has(FieldWardrobe.KEY))
+	if not has_classic_style and field_style == "" and extra.is_empty() and weapon_item() == "w_%s0" % kit.weapon and armour_item() == "a_%s0" % kit.armour:
 		return class_id
 	var outfit: String = wardrobe.get("outfit", Items.ITEMS[armour_item()].art)
 	var hat: String = wardrobe.get("hat", Items.ITEMS[armour_item()].get("hat", kit.hat))
@@ -113,7 +117,8 @@ func look_id() -> String:
 		outfit += "~" + Sky.DYES[dye][1]
 		if hat != "none":
 			hat += "~" + Sky.DYES[dye][1]
-	return Look.id_of({"outfit": outfit, "hat": hat, "weapon": Items.ITEMS[weapon_item()].art, "regalia": extra})
+	return Look.id_of({"outfit": outfit, "hat": hat, "weapon": weapon_art,
+		"regalia": extra, "field": field_style})
 
 func frame_tex(dir: int, col: int) -> Texture2D:
 	return sheet_frame(look_id(), dir, col)

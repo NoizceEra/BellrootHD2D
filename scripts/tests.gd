@@ -24,8 +24,51 @@ func walk(from: Vector3, input: Vector2, seconds: float) -> Vector3:
 	p.forced_input = Vector2.ZERO
 	return p.position
 
+func field_wardrobe_checks() -> void:
+	var Wardrobe = preload("res://scripts/field_wardrobe.gd")
+	var Compositor = preload("res://scripts/look.gd")
+	game.new_game("bellstaff")
+	var windows: Node = game.hud.windows
+	windows.open("wardrobe")
+	var original_gear: Dictionary = game.flags.gear.duplicate(true)
+	var original_stats := [game.player.max_hp, game.player.max_mana]
+	check(Wardrobe.read(game.flags.look).values().all(func(key): return key == ""), "old looks have empty Field Styles")
+	windows.field_preset("Weeping Roots")
+	windows.wear_field("face", "brass-spectacles")
+	windows.wear_field("mouth", "grass-blade")
+	windows.wear_field("head", "hollow-harvest")
+	var decorated: Dictionary = Wardrobe.read(game.flags.look)
+	check(decorated.top == "reedmantle" and decorated.pants == "reed-trousers" and decorated.feet == "mudstep-boots" and decorated.staff == "tidebell-staff", "Field Styles preset equips four independent layers")
+	check(game.flags.gear == original_gear and [game.player.max_hp, game.player.max_mana] == original_stats, "Field Styles are cosmetic")
+	var closed: Image = Compositor.compose(game.player.look_id(), 1, 5)
+	windows.wear_field("face", "")
+	windows.wear_field("mouth", "")
+	check(closed.get_data() == Compositor.compose(game.player.look_id(), 1, 5).get_data(), "closed headwear conceals face and mouth sprite layers")
+	windows.wear_field("face", "brass-spectacles")
+	windows.wear_field("mouth", "grass-blade")
+	game.flags.look = {}
+	check(game.load_game() and Wardrobe.read(game.flags.look) == decorated, "Field Styles autosave and survive reload")
+	windows.wear_field("head", "")
+	var open_face: Image = Compositor.compose(game.player.look_id(), 1, 5)
+	windows.wear_field("mouth", "")
+	check(open_face.get_data() != Compositor.compose(game.player.look_id(), 1, 5).get_data(), "removing the helmet reveals saved mouth art")
+	var pieces := 0
+	var sheets_ok := true
+	for slot: String in Wardrobe.SLOTS:
+		for key: String in Wardrobe.OPTIONS[slot]:
+			pieces += 1
+			for pose: String in (["cast"] if slot == "staff" else ["cast", "heavy", "melee", "shoot"]):
+				var stem := "res://art/field_wardrobe/%s_%s" % [pose, key]
+				sheets_ok = sheets_ok and ResourceLoader.exists(stem + ".png") and ResourceLoader.exists(stem + "_d.png")
+	check(pieces == 22 and sheets_ok, "all 22 Field Styles have color-depth sheets for their weapon poses")
+	windows.field_preset("")
+	check(not game.flags.look.has(Wardrobe.KEY), "clearing Field Styles preserves the classic look store")
+	windows.close()
+
+
 func run() -> void:
-	game.save_path = "user://test_save.json"
+	var qa_save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	game.save_path = qa_save_root.path_join("test_save.json") if not qa_save_root.is_empty() else "user://test_save.json"
 	game.new_game("bellstaff")
 	var p: Node = game.player
 	for e in game.enemies:
@@ -1218,6 +1261,7 @@ func run() -> void:
 	game.hud.toggle_skills()
 	check(world.get_tree().paused and game.input_locked(), "skill screen pauses the game")
 	game.hud.toggle_skills()
+	field_wardrobe_checks()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("selftest failures: ", fails)
 	world.get_tree().quit(1 if fails else 0)
