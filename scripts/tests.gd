@@ -1068,6 +1068,15 @@ func run() -> void:
 				for dir in [0, 4]:
 					all_draw = all_draw and Fit.compose("look:%s.%s.%s" % [it.art, it.hat, weapon], dir, 11).get_used_rect().size.y > 30
 	check(all_draw, "every new armour draws with every new weapon")
+	var bough_equipment: Array = ["a_boughwarden", "w_boughstaff"]
+	check(bough_equipment.all(func(id): return ResourceLoader.exists("res://art/icons/%s.png" % Wares.ITEMS[id].icon)), "Boughwarden equipment has matching new icons")
+	var bough_layers := true
+	for weapon in ["staff0", "staff4", "sword0", "hook0", "hammer0", "bow0"]:
+		for dir in [0, 2, 4, 6]:
+			bough_layers = bough_layers and Fit.compose("look:boughwarden.boughcap.%s" % weapon, dir, 11).get_used_rect().size.y > 30
+	check(bough_layers, "Boughwarden armour and helm render with every weapon family")
+	check(Fit.compose("look:boughwarden.boughcap.staff4", 0, 0).get_used_rect().size.y > 30, "Boughwarden staff and armor compose together")
+
 	var keep_flags: Dictionary = game.flags.duplicate(true)
 	var keep_level: int = game.player.level
 	for e in game.enemies:
