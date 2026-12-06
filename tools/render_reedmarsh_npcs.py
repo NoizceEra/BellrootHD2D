@@ -49,7 +49,8 @@ def frame(portrait, direction, col):
 for species in ("orra","hesh"):
     original=Image.open(SRC / f"{species}_portrait.png").convert("RGBA")
     for variant in ("work","rain","festival"):
-        picture=outfit(original,variant,species)
+        source = SRC / f"{species}_{variant}_portrait.png"
+        picture = Image.open(source).convert("RGBA") if source.is_file() else outfit(original,variant,species)
         sheet=Image.new("RGBA",(CELL*COLS,CELL*ROWS))
         for row in range(ROWS):
             for col in range(COLS):
