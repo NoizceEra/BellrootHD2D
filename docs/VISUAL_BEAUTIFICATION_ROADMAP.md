@@ -17,6 +17,8 @@ See [Field-Journal UI GDD](FIELD_JOURNAL_UI_GDD.md) for original wood/plaque, pa
 ## Owl peoples concept art (art only)
 The original 3D-rendered owl NPC art pack is documented at [OWL_SPECIES_ART.md](OWL_SPECIES_ART.md). Two independent owl silhouettes (archivist and wayfinder), each with work/rain/festival outfits, have 80x80 x 15 x 8 hero-compatible sheets and 48x48 portraits. This art does not add playable owl origins, NPC spawns, quests or approved owl civilization lore; those are separate future decisions.
 
+**OWL-R2 deeper refinement (planned):** [Milestone specification](OWL_REFINEMENT_MILESTONE.md) and [exact implementation checklist](OWL_REFINEMENT_TASKS.md). Wave A is species silhouette/face/feathers; Wave B is work/rain/festival geometry and props; Wave C is animation/portraits; Wave D is validation, review and optional later NPC approval. No R2 art changes are marked complete by creating this plan.
+
 ## Milestone schedule
 | ID | Priority | Scope | Deliverables and acceptance |
 | --- | --- | --- | --- |
