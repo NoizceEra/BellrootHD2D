@@ -19,6 +19,9 @@ The original 3D-rendered owl NPC art pack is documented at [OWL_SPECIES_ART.md](
 
 **OWL-R2 deeper refinement (planned):** [Milestone specification](OWL_REFINEMENT_MILESTONE.md) and [exact implementation checklist](OWL_REFINEMENT_TASKS.md). Wave A is species silhouette/face/feathers; Wave B is work/rain/festival geometry and props; Wave C is animation/portraits; Wave D is validation, review and optional later NPC approval. R2 art wave now implemented and asset-validated; [see completed-art build report](OWL_R2_BUILD_REPORT.md). Owner visual approval, native Godot preview and actual mobile QA remain pending.
 
+## TURTLE-R1 production NPC art (Blender)
+[Production milestone](TURTLE_R1_PRODUCTION.md) and [task checklist](TURTLE_R1_TASKS.md). Bracken and Talla have original rigged 3D turtle bodies, real eight-direction 15-frame sprite sheets, and new portraits; optional Reedmarsh NPC entries added without replacing Orra/Hesh. Godot in-world and browser QA pending.
+
 ## Milestone schedule
 | ID | Priority | Scope | Deliverables and acceptance |
 | --- | --- | --- | --- |
