@@ -77,6 +77,42 @@ const MARSH_CROSSING := {
 }
 const MARSH_CROSSING_KEY := "marsh_crossing_checked"
 
+## Reedmarsh chapter aftermath: small, finite repairs, no recurring attendance obligation.
+const MARSH_CARE := {
+	"name": "Mark the Safe Passage", "zone": "Reedmarsh", "at": Vector3(164, 0, -36),
+	"materials": {"bark": 1, "mist": 1}, "stages": 3, "xp": 20, "resonance": 2,
+	"record": "Orra offers reed markers while Hesh checks each plank. They disagree about the old waterline, yet everyone can see a safer approach today."
+}
+
+static func marsh_care_count(flags: Dictionary) -> int:
+	return maxi(0, mini(int(MARSH_CARE.stages), int(flags.get("community_gatherings", {}).get("marsh_care", 0))))
+
+static func marsh_care_unlocked(flags: Dictionary) -> bool:
+	return crossing_checked(flags)
+
+static func near_marsh_care(position: Vector3, flags: Dictionary, reach: float = 1.9) -> bool:
+	return marsh_care_unlocked(flags) and position.distance_to(MARSH_CARE.at) <= reach
+
+static func marsh_care_available(flags: Dictionary) -> bool:
+	if not marsh_care_unlocked(flags) or marsh_care_count(flags) >= int(MARSH_CARE.stages):
+		return false
+	for item in MARSH_CARE.materials:
+		if int(flags.get("bag", {}).get(item, 0)) < int(MARSH_CARE.materials[item]):
+			return false
+	return true
+
+static func contribute_marsh_care(flags: Dictionary) -> Dictionary:
+	if not marsh_care_available(flags):
+		return {}
+	for item in MARSH_CARE.materials:
+		flags.bag[item] = int(flags.bag[item]) - int(MARSH_CARE.materials[item])
+		if flags.bag[item] <= 0:
+			flags.bag.erase(item)
+	if not flags.has("community_gatherings"):
+		flags.community_gatherings = {}
+	flags.community_gatherings["marsh_care"] = marsh_care_count(flags) + 1
+	return MARSH_CARE
+
 static func marsh_record_claimed(flags: Dictionary) -> bool:
 	return MARSH_RECORD_KEY in flags.get("chests", [])
 
@@ -128,8 +164,12 @@ static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
 
 static func marsh_npc_response(flags: Dictionary, npc: String) -> String:
 	if npc == "orra" and marsh_npc_available(flags, npc):
+		if marsh_care_count(flags) >= 3:
+			return "The last reed marker is secure. Thanks for helping Hesh and me give this crossing a safer path."
 		return "The side reeds still show our crossing. Thanks for checking it yourself." if crossing_checked(flags) else "Hesh and I disagree about the old chart. Please check the crossing before trusting either of us."
 	if npc == "hesh" and marsh_npc_available(flags, npc):
+		if marsh_care_count(flags) >= 3:
+			return "The crossing has good marks and tested planks now. Orra's local observations remain part of the record."
 		return "Orra's reeds helped today. I won't discard my measurements, and I hope she won't discard hers."
 	return ""
 
@@ -275,6 +315,6 @@ static func valid_sites() -> bool:
 	for e in FIELDWORK.values():
 		if Weather.zone_at(e.at) != e.zone:
 			return false
-	if Weather.zone_at(MARSH_RECORD.at) != MARSH_RECORD.zone or Weather.zone_at(MARSH_REPLY.at) != MARSH_REPLY.zone or Weather.zone_at(MARSH_CROSSING.at) != MARSH_CROSSING.zone:
+	if Weather.zone_at(MARSH_RECORD.at) != MARSH_RECORD.zone or Weather.zone_at(MARSH_REPLY.at) != MARSH_REPLY.zone or Weather.zone_at(MARSH_CROSSING.at) != MARSH_CROSSING.zone or Weather.zone_at(MARSH_CARE.at) != MARSH_CARE.zone:
 		return false
 	return true

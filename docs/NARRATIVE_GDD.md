@@ -119,3 +119,16 @@ Working cultural examples (not species-wide traits or finalized canon):
 Reveal these differences through travelers, trade, diplomacy, disputed maps, artifacts, archives and NPC testimony. Progress from the familiar homeland to other kingdoms, forgotten worlds, fractured ages and eventually the Beyond. Track each kingdom's calendar, historical claims, evidence, awareness of other peoples and internal disagreements separately. Preserve player discovery and avoid exposition dumps.
 
 Open mysteries: whether different kingdoms literally experience different ages, whether a Fifth Age exists, and whether repairing the Great Bell would separate civilizations brought together by the Fracture. These are potential long-term conflicts, not established outcomes. The Fracture may threaten the world while also enabling new relationships. Do not settle these questions without owner approval.
+
+## Production sequencing appendix — December 6, 2026
+The implementation backlog and acceptance gates now live in [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md), mirrored in [ROADMAP.md](ROADMAP.md). This appendix is a *planning bridge*, not authorization to canonize the four ages or settle the Fracture.
+
+- M11-M14: nearby, personal history and stewardship; the player remains a frog/toad Bellkeeper. M13 introduces Orra and Hesh as distinct turtle NPCs; M14 is a finite local Reedmarsh bridge-maintenance project, not a playable turtle unlock.
+- M15: prioritize verified mobile WebGL performance and readability before substantially expanding the art/overworld budget.
+- M16-M20: introduce Amber Fields, Glasswater Shore, Emberdeep, Starfall Heights and Silent Root by concrete local disputes, practical tasks and evidence rather than cosmological lectures. Each has its own witness, disagreement, optional record and unresolved clue; no region reveals the Bell's creator as fact.
+- M21-M23: professions and dungeons must use existing equipment/economy and free-mix class rules, preserve solo-completable progression and companion accessibility.
+- M24: first game's ending requires a separate owner-approved treatment. A satisfying Bellkeeper home resolution may coexist with an unresolved wider Fracture, and Cloudgrove's tie/free political choice must be respected. No final resolution has been selected.
+- M25: only describe a solo release candidate after robust save, desktop, physical-mobile and story QA.
+- M26-M32: optional server-backed multiplayer remains explicitly conditional; do not rewrite the solo campaign into a persistent MMO merely because a prototype exists.
+
+Narrative acceptance: no species is universally assigned one philosophy; frog/toad-only playable identity persists for now. Distinguish recovered evidence, individual belief and writer-side truth in all journal and NPC text. Date and owner-review any irrevocable canon changes.

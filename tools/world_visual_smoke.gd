@@ -127,5 +127,19 @@ func _run() -> void:
 		push_error("VISUAL_FAIL: inspected crossing still visible")
 		quit(1)
 		return
-	print("VISUAL_PASS: restored environments and three-stage Reedmarsh inspection")
+	var care: Node3D = game.marsh_care_node
+	if not care.visible or not Moments.near_marsh_care(Moments.MARSH_CARE.at, game.flags) or game.town.nearby() != "":
+		push_error("VISUAL_FAIL: safe passage activity invisible or blocked")
+		quit(1)
+		return
+	for stage in 3:
+		game.flags.community_gatherings["marsh_care"] = stage + 1
+		game.update_world()
+		for i in 3:
+			var ribbon: Node3D = care.get_node("Celebration_%d" % (i + 1))
+			if ribbon.visible != (i <= stage):
+				push_error("VISUAL_FAIL: safe passage restoration stage")
+				quit(1)
+				return
+	print("VISUAL_PASS: regional history, NPC-adjacent safe passage care and persistent ribbons")
 	quit(0)

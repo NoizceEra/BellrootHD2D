@@ -3,7 +3,17 @@ Updated December 6, 2026 — working implementation status, not new canon.
 
 This status board implements the direction in [Narrative GDD](NARRATIVE_GDD.md), [Regional, Multiplayer & Living World GDD](WORLD_AND_MULTIPLAYER_GDD.md) and [Decision Log](DECISIONS.md). Owner-approved decisions supersede this board. The separate Master GDD should be checked before locking new world lore.
 
-## Current production baseline — PR #3
+## Current state and long-range milestone ledger (updated 6 Dec 2026)
+The authoritative sequential queue is [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md), with M11-M25 for a complete solo RPG and M26-M32 as **conditional multiplayer** only. For each milestone the ledger includes dependency, status, scope and acceptance gate. The earlier pass notes below are historical snapshots, not the current release board.
+
+- **M11:** SHIPPED after PR #4, production verified earlier.
+- **M12:** SHIPPED after PR #5 merge 5543fc2, Vercel production READY.
+- **M13:** MERGED / DEPLOYING, [PR #6](https://github.com/NoizceEra/BellrootHD2D/pull/6) merged at 70589b8; 439 PASS/0 FAIL, native visual tests passed, production build and physical mobile QA pending.
+- **M14:** ACTIVE in branch feature/milestone14-reedmarsh-stewardship, first optional, finite Reedmarsh repair project after a three-stage investigation.
+- **M15-M25:** PLANNED gated solo release path; lore/art expansions remain proposals until implementation and owner review.
+- **M26-M32:** CONDITIONAL only; multiplayer server authority, moderation and operations must be established before public claims.
+
+## Historical baseline — PR #3
 - The Chimecross/Great Tree solo narrative, five free-mix callings, equipment, eight Chorlings, exploration, dungeons and Storybook HUD.
 - Cloudgrove's ferry, districts and buildings, regional quests, five restorative monuments, communal projects and solo Chorus combat.
 - An *opt-in development multiplayer prototype* with authoritative server tests; **not a hosted public multiplayer service**. Static Vercel production currently serves the single-player game.

@@ -679,6 +679,7 @@ func _journal() -> void:
 				_text(body, WorldMoments.MARSH_REPLY.record, 13, Color("f4ead4"), 520.0)
 				if WorldMoments.crossing_checked(game.flags):
 					_text(body, WorldMoments.MARSH_CROSSING.name + ": " + WorldMoments.MARSH_CROSSING.record, 13, Color("b9d8f2"), 520.0)
+					_text(body, "Safe Passage Care: %d/3 repairs (1 Bark + 1 Mist each). Optional, never expires." % WorldMoments.marsh_care_count(game.flags), 14, Color("a8eac9"), 520.0)
 		for region_id in WorldMoments.TRAILS:
 			var trail: Dictionary = WorldMoments.TRAILS[region_id]
 			if region != trail.zone:

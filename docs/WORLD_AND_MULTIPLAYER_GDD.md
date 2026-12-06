@@ -79,3 +79,14 @@ Working cultural examples (not species-wide traits or finalized canon):
 Reveal these differences through travelers, trade, diplomacy, disputed maps, artifacts, archives and NPC testimony. Progress from the familiar homeland to other kingdoms, forgotten worlds, fractured ages and eventually the Beyond. Track each kingdom's calendar, historical claims, evidence, awareness of other peoples and internal disagreements separately. Preserve player discovery and avoid exposition dumps.
 
 Open mysteries: whether different kingdoms literally experience different ages, whether a Fifth Age exists, and whether repairing the Great Bell would separate civilizations brought together by the Fracture. These are potential long-term conflicts, not established outcomes. The Fracture may threaten the world while also enabling new relationships. Do not settle these questions without owner approval.
+
+## Implementation and operations appendix — December 6, 2026
+The sequential engineering ledger is [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md) and the live status index is [ROADMAP.md](ROADMAP.md). The ID sequence is an engineering plan rather than a promise of multiplayer or specific delivery dates.
+
+- M14 adds finite, per-save Reedmarsh crossing care after M13's story. Contributions consume ordinary inventory, update visible props and local resonance, then stop at three; no repeat farming, mandatory daily participation, server/shared persistence or changes to fixed rain.
+- M15 is a platform-quality gate for mobile/web rendering, save recovery, controls and UI. Do not let content growth outrun the user's previously reported mobile WebGL context-loss issue.
+- M16-M20 add existing higher-level regional identity in order: Amber Fields (17), Glasswater Shore (22), Emberdeep (28), Starfall Heights (34), Silent Root (42). Inspect current zone coordinates and dungeons before any authored map changes.
+- M21-M22 mature noncombat professions and finite dungeon design without unchecked item inflation; M23 tests free-mix combat and Chorlings; M24-M25 close the solo game's narrative and shipping QA.
+- M26-M32 are optional and strictly gated: agree scope/operational costs, secure identity, server-authoritative state, anti-duplication rewards, bounded Resonance events, moderation, closed load/abuse testing, then separately authorize wider release. The present opt-in network prototype is not a hosted public MMO.
+
+Every milestone: dedicated deterministic tests, existing regression at zero failures, reproducible save/load, scene/visual QA and appropriate real-device testing, PR and Vercel verification, explicit production-ready SHA. Preserve local weather, Cloudgrove choice, NPC autonomy, noncompulsory play and solo core-story access. Guild and player-origin systems remain unapproved future scope.
