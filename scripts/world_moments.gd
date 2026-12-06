@@ -36,6 +36,17 @@ const TRAILS := {
 			{"name": "The Rootlet Beneath the Resin", "at": Vector3(158, 0, 12), "item": "mist",
 			 "record": "A fine rootlet bends toward a mineral seam, but stops at the amber's edge. Ilex describes dormancy. Bram points to mineral staining. Neither has shown that the seed can grow again."}
 		]
+	},
+	"glasswater": {
+		"zone": "Glasswater Shore", "title": "The Shore That Keeps Two Faces",
+		"steps": [
+			{"name": "The Paired Shore Marks", "at": Vector3(178, 0, -28), "item": "mist",
+			 "record": "Neri, a local shore archivist, records a landing post reflected twice in the ice: one image shows a bright rope, the other a frayed cord. She cannot say which image was first."},
+			{"name": "The Glazier's Sounding", "at": Vector3(206, 0, -20), "item": "feather",
+			 "record": "Venn, a glazier who repairs winter panes, notes that a flawed sheet can double a single mark. Neri replies that one of the reflected ropes has a knot that does not exist on the post."},
+			{"name": "The Broken Lookout", "at": Vector3(222, 0, -8), "item": "mist",
+			 "record": "Two sketches of the same overlook disagree about the shoreline posts. Neri keeps both as witness accounts; Venn refuses to call glass a window into another age. Neither knows why the details differ."}
+		]
 	}
 }
 const EVENTS := {

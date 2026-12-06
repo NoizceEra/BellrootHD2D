@@ -135,3 +135,6 @@ Narrative acceptance: no species is universally assigned one philosophy; frog/to
 
 ## M16 Amber Fields evidence — The Kept Seed (December 2026)
 Amber resin records are optional evidence from two named *individuals*, not universal opinions of a species. Naturalist Ilex considers the unsprouted seed dormant, while salvage worker Bram finds comparable patterning in dead wood and considers the apparent rootlet mineral staining. Three environmental sites show their observations in sequence; none verifies a prehistoric age, rebirth, or the Great Bell's origin. First slice adds saved records and Field Notes only; dialog-capable NPCs, a resin-craft commission and an owner-approved local resolution remain future M16 acceptance work. See [MILESTONE_16.md](MILESTONE_16.md).
+
+## M17 Glasswater Shore story evidence (December 2026)
+The Shore That Keeps Two Faces is a three-step optional dispute between Neri's shoreline archive and Venn's glazier interpretation. An apparent duplicate reflection has mismatched details, but is not proof of another age, a portal, or the Great Bell's cause. Neither witness represents an entire species. All three accounts are saved as one-time discoveries; a final recollection is free to revisit. Future talkable characters and chart-care activity require distinct M17 acceptance tests. See MILESTONE_17.md.
