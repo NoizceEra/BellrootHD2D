@@ -58,6 +58,17 @@ const TRAILS := {
 			{"name": "The Buried Workbench", "at": Vector3(221, 0, 13), "item": "pith",
 			 "record": "Beneath ash rests a careful plan for cooling the kiln safely. Both witnesses agree that someone adapted to survive here. Neither can date the plan or prove the first maker returned."}
 		]
+	},
+	"starfall": {
+		"zone": "Starfall Heights", "title": "The Falling Measure",
+		"steps": [
+			{"name": "The Tilted Sky Dial", "at": Vector3(239, 0, -27), "item": "spark",
+			 "record": "Lyra, a sky surveyor, notes a bright object followed a crooked path behind the ridgeline. Fen, a chart maker, says the lens may have bent its image. No fragment has been identified."},
+			{"name": "The Unmatched Shadow", "at": Vector3(259, 0, -22), "item": "feather",
+			 "record": "Two sketches mark different shadows beneath the same evening light. Lyra suspects an object passed overhead; Fen suspects a drifting cloud or a faulty time mark."},
+			{"name": "The Quiet Crater Rim", "at": Vector3(280, 0, -10), "item": "spark",
+			 "record": "A shallow basin holds ordinary stone dust but no confirmed fallen object. The expedition can preserve both survey records; neither witness has established what crossed the sky."}
+		]
 	}
 }
 const EVENTS := {
@@ -191,6 +202,8 @@ static func check_crossing(flags: Dictionary) -> Dictionary:
 ## First-contact cast are neighbors, not selectable races.
 static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
 	match npc:
+		"lyra": return clue_count(flags, "starfall") >= 1
+		"fen": return clue_count(flags, "starfall") >= 2
 		"cinder": return clue_count(flags, "emberdeep") >= 1
 		"ashen": return clue_count(flags, "emberdeep") >= 2
 		"neri": return clue_count(flags, "glasswater") >= 1
@@ -252,6 +265,13 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 ## A completed trail remains a local interpretation, not definitive chronology.
 static func witness_response(flags: Dictionary, npc: String) -> String:
 	var region := ""
+	if npc == "lyra" or npc == "fen":
+		var found: int = clue_count(flags, "starfall")
+		if found == 0 or (npc == "fen" and found < 2):
+			return ""
+		if npc == "lyra":
+			return "I mapped the light, not its maker. Both charts belong in the record." if found == 3 else "The path bent oddly; perhaps my angle was wrong, but I wrote it down."
+		return "I have found no confirmed sky fragment. The survey matters without a conclusion." if found == 3 else "A lens, a cloud, an uncertain time mark—those remain possible."
 	if npc == "cinder" or npc == "ashen":
 		var found: int = clue_count(flags, "emberdeep")
 		if found == 0 or (npc == "ashen" and found < 2):

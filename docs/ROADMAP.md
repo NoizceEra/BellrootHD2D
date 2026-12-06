@@ -84,3 +84,6 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 
 ### M18 active parallel implementation (Dec 6, 2026)
 Emberdeep — The Furnace Ledger: three optional environment records, named disagreement, staged NPC interaction, and a finite Bank the Kiln resource sink. See [MILESTONE_18.md](MILESTONE_18.md). This is gated by M15 mobile reliability and upstream M16/M17 merges; does not change main storyline or settled cosmology.
+
+### M19 Starfall Heights active first slice (December 6, 2026)
+- The Falling Measure: three optional sky-evidence records, surveyor Lyra and chart-maker Fen's incompatible observations and an optional finite Preserve the Sky Survey quest. Requires five Sparks, pays three Blue Potions, 340 Chimes and 520 XP once. No confirmed sky object provenance, new playable species, new fixed weather behavior or main quest lock. See MILESTONE_19.md; M15 actual-mobile QA still outstanding.
