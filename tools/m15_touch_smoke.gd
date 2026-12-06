@@ -44,5 +44,15 @@ func _run() -> void:
     if touch.stick_finger != -1:
         _fail("focus loss leaves movement held")
         return
-    print("TOUCH_PASS: joystick, input blocking, pause and focus release")
+    touch.size = Vector2(640, 360)
+    var controls: Dictionary = touch.buttons()
+    var ids: Array = controls.keys()
+    for i in ids.size():
+        for j in range(i + 1, ids.size()):
+            var a: Array = controls[ids[i]]
+            var b: Array = controls[ids[j]]
+            if (a[0] as Vector2).distance_to(b[0]) < float(a[1]) + float(b[1]):
+                _fail("compact touchscreen targets overlap: %s / %s" % [ids[i], ids[j]])
+                return
+    print("TOUCH_PASS: joystick, input blocking, pause, focus release and 640px nonoverlapping controls")
     quit(0)

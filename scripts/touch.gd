@@ -49,23 +49,40 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		release()
 
+func _stick_radius() -> float:
+	return 64.0 if size.x < 800.0 else STICK
+
 ## id -> [centre, radius] in screen units, anchored to the corners.
 func buttons() -> Dictionary:
 	var s := size
-	var main := s - Vector2(88, 88)
-	var out := {
-		"a0": [main, 56.0],
-		"a1": [main + Vector2(-122, 22), 41.0],
-		"a2": [main + Vector2(-96, -84), 41.0],
-		"a3": [main + Vector2(6, -126), 41.0],
-		"dodge": [main + Vector2(-218, 34), 34.0],
-		"target": [main + Vector2(-190, -52), 30.0],
-		"menu": [Vector2(s.x - 190, 40), 30.0],
-	}
+	var compact: bool = s.x < 800.0
+	var main := s - (Vector2(75, 83) if compact else Vector2(88, 88))
+	var out := {}
+	if compact:
+		out = {
+			"a0": [main, 48.0],
+			"a1": [main + Vector2(-108, 18), 38.0],
+			"a2": [main + Vector2(-77, -85), 38.0],
+			"a3": [main + Vector2(-4, -131), 38.0],
+			"dodge": [main + Vector2(-190, 35), 32.0],
+			"target": [main + Vector2(-181, -59), 30.0],
+			"menu": [Vector2(s.x - 50, 42), 28.0],
+		}
+	else:
+		out = {
+			"a0": [main, 56.0],
+			"a1": [main + Vector2(-122, 22), 41.0],
+			"a2": [main + Vector2(-96, -84), 41.0],
+			"a3": [main + Vector2(6, -126), 41.0],
+			"dodge": [main + Vector2(-218, 34), 34.0],
+			"target": [main + Vector2(-190, -52), 30.0],
+			"menu": [Vector2(s.x - 190, 40), 30.0],
+		}
 	for i in 3:
-		out["q%d" % i] = [Vector2(s.x / 2.0 - 70.0 + i * 70.0, s.y - 46.0), 30.0]
+		var pos: Vector2 = Vector2(s.x / 2.0 - 60.0 + i * 60.0, 132.0) if compact else Vector2(s.x / 2.0 - 70.0 + i * 70.0, s.y - 46.0)
+		out["q%d" % i] = [pos, 26.0 if compact else 30.0]
 	if game.nearby_prompt() != "":
-		out["use"] = [main + Vector2(-44, -200), 40.0]
+		out["use"] = [main + (Vector2(-125, -198) if compact else Vector2(-44, -200)), 34.0 if compact else 40.0]
 	return out
 
 func button_at(at: Vector2) -> String:
@@ -105,7 +122,8 @@ func finger_down(finger: int, at: Vector2) -> bool:
 		return true
 	if stick_finger < 0 and _stick_zone(at):
 		stick_finger = finger
-		stick_home = at.clamp(Vector2(STICK + 12, STICK + 12), size - Vector2(STICK + 12, STICK + 12))
+		var r: float = _stick_radius()
+		stick_home = at.clamp(Vector2(r + 12, r + 12), size - Vector2(r + 12, r + 12))
 		finger_move(finger, at)
 		return true
 	return false
@@ -115,8 +133,9 @@ func finger_move(finger: int, at: Vector2) -> void:
 		release()
 		return
 		return
-	stick_at = (at - stick_home).limit_length(STICK)
-	var push := stick_at / STICK
+	var r: float = _stick_radius()
+	stick_at = (at - stick_home).limit_length(r)
+	var push := stick_at / r
 	game.player.touch_input = Vector2.ZERO if push.length() < 0.18 else push
 
 func finger_up(finger: int) -> void:
@@ -203,8 +222,9 @@ func _draw() -> void:
 		_disc("use", all.use)
 		_text(all.use[0], "Use", 18, Color("ffe9a8"))
 	# the stick rests low on the left until a thumb lands
-	var home := stick_home if stick_finger >= 0 else Vector2(118, size.y - 118)
-	draw_circle(home, STICK, Color(0.09, 0.06, 0.15, 0.35))
-	draw_arc(home, STICK, 0, TAU, 48, Color(0.78, 0.6, 0.23, 0.8), 3.0, true)
+	var radius: float = _stick_radius()
+	var home := stick_home if stick_finger >= 0 else (Vector2(92, size.y - 92) if size.x < 800.0 else Vector2(118, size.y - 118))
+	draw_circle(home, radius, Color(0.09, 0.06, 0.15, 0.35))
+	draw_arc(home, radius, 0, TAU, 48, Color(0.78, 0.6, 0.23, 0.8), 3.0, true)
 	draw_circle(home + (stick_at if stick_finger >= 0 else Vector2.ZERO), 32.0, Color(1.0, 0.88, 0.54, 0.75))
 	_text(Vector2(size.x / 2.0, size.y - 92.0), "%d Chimes" % game.flags.coins, 14, Color("ffd84a"))
