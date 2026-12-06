@@ -1,0 +1,205 @@
+extends Node3D
+## OPTIONAL online developer preview. Does not replace the offline player, quests or saves.
+## F8 connects/disconnects; F7 starts/advances server encounter; F6 attacks closest server echo.
+## Server remains authoritative for network player and enemy positions.
+const SERVER_TICK := 0.1
+var game: Node
+var socket: WebSocketPeer = WebSocketPeer.new()
+var connecting := false
+var connected := false
+var peer_id := ""
+var seq := 0
+var tick := 0.0
+var url := ""
+var room := "chimecross"
+var players := {}
+var enemies := {}
+var event_state := {}
+var ghosts := {}
+var echoes := {}
+
+func _url() -> String:
+	var from_env: String = OS.get_environment("BELLROOT_MULTIPLAYER_URL")
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--mp-url="):
+			return arg.trim_prefix("--mp-url=")
+	return from_env if from_env != "" else "ws://127.0.0.1:3000/ws"
+
+func _notify(message: String) -> void:
+	if game != null and game.hud != null:
+		game.hud.toast(message)
+	else:
+		print("[Bellroot Online] ", message)
+
+func toggle() -> void:
+	if connected or connecting:
+		disconnect_online()
+		return
+	url = _url()
+	if not (url.begins_with("ws://") or url.begins_with("wss://")):
+		_notify("Online URL must begin ws:// or wss://")
+		return
+	socket = WebSocketPeer.new()
+	if socket.connect_to_url(url) != OK:
+		_notify("Could not open the online connection")
+		return
+	connecting = true
+	_notify("Connecting to the online prototype ...")
+
+func disconnect_online() -> void:
+	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		socket.close(1000, "Player left")
+	socket = WebSocketPeer.new()
+	connecting = false
+	connected = false
+	peer_id = ""
+	players.clear()
+	enemies.clear()
+	event_state.clear()
+	for n in ghosts.values():
+		n.queue_free()
+	for n in echoes.values():
+		n.queue_free()
+	ghosts.clear()
+	echoes.clear()
+	_notify("Online preview disconnected; solo game remains available")
+
+func _send(value: Dictionary) -> void:
+	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		socket.send_text(JSON.stringify(value))
+
+func _process(delta: float) -> void:
+	if not connecting and not connected:
+		return
+	socket.poll()
+	var ready := socket.get_ready_state()
+	if ready == WebSocketPeer.STATE_CLOSED:
+		disconnect_online()
+		return
+	if ready == WebSocketPeer.STATE_OPEN and connecting and not connected:
+		connecting = false
+		var cls: String = game.player.class_id if game != null and game.player != null else "bellstaff"
+		_send({"type": "join", "room": room, "name": "Bellkeeper", "class_id": cls})
+	if ready != WebSocketPeer.STATE_OPEN:
+		return
+	while socket.get_available_packet_count() > 0:
+		var value: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
+		if value is Dictionary:
+			_receive(value)
+	if not connected:
+		return
+	tick += delta
+	if tick >= SERVER_TICK:
+		tick = 0.0
+		var d := Vector2(
+			float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
+			float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
+		).normalized()
+		seq += 1
+		_send({"type": "input", "seq": seq, "dx": d.x, "dz": d.y})
+
+func _receive(data: Dictionary) -> void:
+	match str(data.get("type", "")):
+		"welcome":
+			if data.get("id", "") is String:
+				peer_id = str(data.id)
+				connected = true
+				_notify("Online room joined (developer preview)")
+		"snapshot":
+			_update_entities(data)
+		"event":
+			_notify("Server Chorus: %s, wave %s" % [str(data.get("name", "")), str(data.get("phase", ""))])
+		"error":
+			_notify("Online server: " + str(data.get("code", "error")))
+
+func _marker(name: String, color: Color, is_enemy := false) -> Node3D:
+	var root := Node3D.new()
+	var model := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.36 if not is_enemy else 0.28
+	sphere.height = 0.75 if not is_enemy else 0.56
+	model.mesh = sphere
+	model.position.y = 0.4
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	model.material_override = material
+	root.add_child(model)
+	var title := Label3D.new()
+	title.text = name
+	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	title.position.y = 1.4
+	title.font_size = 28
+	title.pixel_size = 0.007
+	title.outline_size = 8
+	root.add_child(title)
+	add_child(root)
+	return root
+
+func _update_entities(data: Dictionary) -> void:
+	if not data.get("players", null) is Array or not data.get("event", null) is Dictionary:
+		return
+	players.clear()
+	var visible_ids := {}
+	for entry in data.players:
+		if not entry is Dictionary or not entry.get("id", "") is String:
+			continue
+		var id: String = str(entry.id)
+		if not entry.get("x", null) is float and not entry.get("x", null) is int:
+			continue
+		if not entry.get("z", null) is float and not entry.get("z", null) is int:
+			continue
+		players[id] = entry
+		if id == peer_id:
+			continue
+		visible_ids[id] = true
+		if not ghosts.has(id):
+			ghosts[id] = _marker(str(entry.get("name", "Bellkeeper")), Color("68caf2"))
+		ghosts[id].position = Vector3(clampf(float(entry.x), -30, 30), 0, clampf(float(entry.z), -30, 30))
+	for id in ghosts.keys():
+		if not visible_ids.has(id):
+			ghosts[id].queue_free()
+			ghosts.erase(id)
+	event_state = data.event
+	enemies.clear()
+	var active_ids := {}
+	var units: Variant = event_state.get("enemies", [])
+	if units is Array:
+		for entry in units:
+			if not entry is Dictionary or not entry.get("id", "") is String:
+				continue
+			if not (entry.get("x", null) is float or entry.get("x", null) is int) or not (entry.get("z", null) is float or entry.get("z", null) is int):
+				continue
+			var id: String = str(entry.id)
+			enemies[id] = entry
+			active_ids[id] = true
+			if not echoes.has(id):
+				echoes[id] = _marker("Discord echo", Color("ec6767"), true)
+			echoes[id].position = Vector3(clampf(float(entry.x), -30, 30), 0, clampf(float(entry.z), -30, 30))
+	for id in echoes.keys():
+		if not active_ids.has(id):
+			echoes[id].queue_free()
+			echoes.erase(id)
+
+func event_action() -> void:
+	if not connected:
+		return
+	var state: String = str(event_state.get("status", "idle"))
+	_send({"type": "action", "name": "next" if state == "ready" else "start"})
+
+func attack_echo() -> void:
+	if not connected or enemies.is_empty():
+		return
+	var self_pos := Vector2.ZERO
+	if players.has(peer_id):
+		self_pos = Vector2(float(players[peer_id].x), float(players[peer_id].z))
+	var nearest: String = ""
+	var distance := INF
+	for id in enemies:
+		var e: Dictionary = enemies[id]
+		var d: float = self_pos.distance_to(Vector2(float(e.x), float(e.z)))
+		if d < distance:
+			distance = d
+			nearest = id
+	if nearest != "":
+		_send({"type": "attack", "target_id": nearest})
