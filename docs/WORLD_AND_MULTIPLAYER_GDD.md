@@ -1,0 +1,65 @@
+# Bellroot — Regional, Multiplayer & Living World GDD
+Version 1.0 | December 2026
+
+Companion to [NARRATIVE_GDD.md](NARRATIVE_GDD.md).
+
+## 1. Vision and status
+Build deeper before building wider. Bellroot begins with frog and toad Bellkeepers protecting their homeland, then gradually reveals other species, kingdoms and interpretations of existence within, beneath, above and beyond the Great Tree. Harmony means different notes learning to coexist, not universal conformity. The owner endorses this direction and the regional, fellowship and living-world proposals. Specific content, terminology, balance and implementation remain subject to review. This document does not authorize gameplay rewrites.
+
+## 2. Fellowship and multiplayer
+Bellkeepers traditionally combine their abilities to confront disturbances beyond the capacity of one individual. A party is a Chorus; a guild is a Bellkeeper Order; a raid may be called a Grand Chorus; a guild headquarters a Bellhall; shared disturbances Resonance Events. These are working terms. Preserve free-mix builds and the five existing callings. Complementary combat, healing, protection and support should reward cooperation without mandatory rigid roles. Solo players retain access to the core narrative. Co-op expeditions, shared encounters and later guild projects give fellowship a practical purpose. Use individual participation rewards and fair loot allocation; avoid mandatory daily attendance.
+
+## 3. Regional stories
+These proposed stories build on existing geography, fixed weather and progression. Preserve current quests and mechanics unless explicitly approved.
+
+| Region | Theme and conflict | Expansion opportunities |
+|---|---|---|
+| Chimecross | Community; drought and strange wildlife threaten the Bellkeepers' home | Bellhall, housing, festivals, market, local characters |
+| Orchard Boughs | Unbalanced growth; ancient seeds and rapid growth threaten orchards | Farming, herbalism, guardian, overgrown ruins |
+| Weeping Roots | Memory; rain exposes drowned structures and impossible inscriptions | Fishing, archaeology, flooded temples |
+| Fogwood | Lost history; travelers encounter vanished settlements and conflicting memories | Missing-person quests, hidden paths, Veiled Chime lore |
+| Rimeshelf | Suspended time; older life awakens beneath ice | Excavation, ancient equipment, Frozen Peal lore |
+| Storm Crown | Realm collision; lightning reveals another kingdom | Sky artifacts, Thunder Toll lore, Cloudgrove connections |
+| Bell Tower | Faith; restoring a local bell reveals a greater disturbance | Archives, Parched Warden, Bellkeeper history |
+| Reedmarsh (12) | A submerged settlement from an earlier age resurfaces | Wetland expeditions and salvage |
+| Amber Fields (17) | Preserved ancient life emerges from amber | Naturalist research and ancient flora |
+| Glasswater Shore (22) | Reflections reveal conflicting histories | Reflection mysteries and coastal exploration |
+| Emberdeep (28) | Evidence of a civilization surviving the Sundering | Forging, excavation, buried settlements |
+| Starfall Heights (34) | Objects arrive from beyond known branches | Sky expeditions and unfamiliar artifacts |
+| Silent Root (42) | A place apparently beyond the Bell's resonance | Late-game investigation; leave cosmic answers unresolved |
+
+Cloudgrove (level 8) introduces a different political philosophy: freedom versus the perceived constraints of harmony. Preserve its existing choice to re-tie the branch or stay free. Neither outcome is inherently evil. The proposal that its separation was deliberate remains a story option, not settled history.
+
+For each region develop local history, inhabitants, central conflict, named NPCs, quest chain, guardian, resources, repeatable activities, cooperative encounter and a clue to the wider mythology. Each region answers one question and raises another.
+
+## 4. Kingdoms and species
+Frogs and toads are the initial playable peoples. Other species should be discovered gradually through travelers, artifacts, settlements, diplomatic contact and later playable origins. Potential civilizations: salamanders (transformation and renewal), mice (ingenuity and invention), owls (knowledge and historical inquiry), beetles (preservation), moths (transcendence), turtles (patience and natural cycles), foxes (independence). These are examples of cultural philosophies, never biological destinies. Multiple kingdoms may share a species, and individuals may dissent. Do not equate species with morality, class or political allegiance.
+
+Each kingdom needs a homeland, history, governance, relationship with the Tree and Bell, economy, internal disagreements, external relationships and distinct visual identity. Some may worship the Bell, reject its authority, understand it differently or never have heard it. First contact should broaden the player's worldview rather than simply unlock a new enemy faction. Future playable species should have meaningful origins and access to flexible builds. No additional species or release dates are committed.
+
+## 5. Dungeons and historical echoes
+Repeatable encounters can represent recurring echoes of events displaced by fractured chronology. Not every enemy is a historical echo; ordinary wildlife and local conflicts remain important. Hollow Belfry can reveal Bellkeeper history through increasingly strange echoes. Flooded, amber, glass, forge, deep-root and skyroot dungeon themes can explore lost settlements, preserved life, overlapping histories, vanished technology and Cloudgrove's connection to the Tree. Verify exact dungeon names and current layouts before implementing narrative changes. Keep first-clear story milestones distinct from repeatable rewards.
+
+## 6. Regional Resonance
+Proposed dynamic regional activity layer, separate from fixed regional weather. Harmonious regions support festivals, flourishing wildlife and rare companions; unstable regions offer unusual resources and investigations; fractured regions reveal historical echoes and powerful cooperative encounters. Players contribute through quests, shrine restoration, combat and professions. No state should permanently deny core story access or punish players for logging off. Avoid incentivizing deliberate sabotage for rare rewards. Start with local scripted events, then evaluate shared server-authoritative regional states, bounded event cycles, contribution tracking and level-appropriate rewards. Exact thresholds and cadence are undecided.
+
+## 7. Professions and economy
+Proposed professions: herbalist, alchemist, bellsmith, angler, cook, naturalist, archivist, artisan and gardener. Build on existing gathering, crafting, shops and inventory. Noncombat contributions should support expeditions, community projects, discoveries and cosmetics. Later trading should use server-validated transactions, item provenance, currency sinks and safeguards against duplication. Avoid committing to a fully player-driven economy before multiplayer foundations are tested.
+
+## 8. Player loop
+Explore disturbances; prepare equipment and supplies; optionally form a Chorus; resolve encounters or community needs; earn progression and discoveries; return to settlements and choose the next adventure. Give high-level players reasons to revisit early regions through optional scaled encounters, reputation, collections and social activities without trivializing new-player content.
+
+## 9. Production sequence
+1. Deepen existing regions with quests, NPCs and environmental storytelling.
+2. Expand settlement activities, professions and repeatable content.
+3. Prototype Chorus combat and encounter mechanics locally; evaluate NPC-assisted testing.
+4. Implement small online co-op with server-authoritative combat, progression, inventory and shared rewards.
+5. Expand toward persistent social spaces, guilds, trade and regional events after networking and persistence are validated.
+6. Introduce additional kingdoms and playable species as content and production capacity allow.
+
+Current project is offline; multiplayer, guilds and shared resonance are design proposals, not shipped features. Do not promise MMO scale before load testing, persistence, moderation and security are established.
+
+## 10. Canon and guardrails
+The Tree is existence; the Bell is chronology. Keep the opening accessible and reveal deeper history gradually. Preserve existing regional weather, skill IDs, free-mix builds, quest progression and Cloudgrove choice. Do not settle the Great Bell's creator, cause of the Fracture or nature of the Unrung without owner approval. Respect the original cultural inspirations without directly adapting sacred traditions. Reconcile with the Master GDD and DECISIONS.md before implementation. The separate Google Drive Master GDD has not been reviewed for this document.
+
+Every world has a song. Every age has an echo.
