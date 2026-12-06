@@ -1,5 +1,12 @@
 ## Stacks body, outfit, hat and weapon layers into one frame, nearest pixel wins, then outlines it.
-## A look id is "look:<outfit>.<hat>.<weapon>". Frames are built on first use and cached.
+## Existing look IDs retain their format; Field Wardrobe selections append a suffix.
+
+const FieldWardrobe := preload("res://scripts/field_wardrobe.gd")
+const FIELD_DIR := "res://art/field_wardrobe/"
+const CLASSIC_DIR := "res://art/layers/"
+const IMAGE_CAP := 40
+const FRAME_CAP := 384
+const HEAD_REGALIA := ["crown", "antlers", "halo", "veil"]
 
 const CELL := 80
 const OUTFITS := {"robe0": "Cloth Robe", "robe1": "Mistweave Robe", "robe2": "Chorus Vestment",
@@ -22,28 +29,86 @@ static func id_of(look: Dictionary) -> String:
 	var id := "look:%s.%s.%s" % [look.outfit, look.hat, look.weapon]
 	for piece in look.get("regalia", []):
 		id += "." + piece      # "crown~ffcc00": a pale layer and its tint
+	var field: String = look.get("field", "")
+	if field != "":
+		id += "|" + field
 	return id
 
-static func _image(name: String) -> Image:
-	if not _images.has(name):
-		if _images.size() > 40:      # sheets are large; keep only recent ones
-			_images.clear()
-		var img: Image = (load("res://art/layers/%s.png" % name) as Texture2D).get_image()
-		if img.is_compressed():
-			img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		_images[name] = img
-	return _images[name]
+static func _image(stem: String) -> Image:
+	if _images.has(stem):
+		return _images[stem]
+	var path := stem + ".png"
+	if not ResourceLoader.exists(path, "Texture2D"):
+		return null
+	var texture := ResourceLoader.load(path, "Texture2D") as Texture2D
+	if texture == null:
+		return null
+	var img := texture.get_image()
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed() and img.decompress() != OK:
+		return null
+	img.convert(Image.FORMAT_RGBA8)
+	if _images.size() >= IMAGE_CAP:
+		_images.erase(_images.keys().front())
+	_images[stem] = img
+	return img
+
+static func _field_layer(pose: String, key: String) -> String:
+	if key == "":
+		return ""
+	var stem := FIELD_DIR + "%s_%s" % [pose, key]
+	var colour := _image(stem)
+	var depth := _image(stem + "_d")
+	if colour == null or depth == null:
+		return ""
+	if colour.get_size() != Vector2i(CELL * 15, CELL * 8) or depth.get_size() != colour.get_size():
+		return ""
+	return stem
+
+static func _classic_layer(pose: String, entry: String) -> String:
+	return CLASSIC_DIR + pose + "_" + entry
+
+static func _layer_entries(parts: PackedStringArray, pose: String, field: Dictionary) -> Array[String]:
+	var entries: Array[String] = []
+	var head := _field_layer(pose, field.get("head", ""))
+	var closed := head != "" and FieldWardrobe.is_closed_head(field.get("head", ""))
+	var body := _field_layer(pose, "covered-body-base") if closed else ""
+	# Full-cover art only replaces the face if both textures have been imported.
+	if closed and body == "":
+		head = ""
+		closed = false
+	entries.append(body if closed else _classic_layer(pose, "body"))
+	var top := _field_layer(pose, field.get("top", ""))
+	entries.append(top if top != "" else _classic_layer(pose, parts[0]))
+	for slot in ["pants", "feet"]:
+		var extra := _field_layer(pose, field.get(slot, ""))
+		if extra != "":
+			entries.append(extra)
+	if head != "":
+		entries.append(head)
+	elif parts[1].get_slice("~", 0) != "none":
+		entries.append(_classic_layer(pose, parts[1]))
+	for i in range(3, parts.size()):
+		if not closed or parts[i].get_slice("~", 0) not in HEAD_REGALIA:
+			entries.append(_classic_layer(pose, parts[i]))
+	if not closed:
+		for slot in ["face", "mouth"]:
+			var extra := _field_layer(pose, field.get(slot, ""))
+			if extra != "":
+				entries.append(extra)
+	var staff := _field_layer(pose, field.get("staff", "")) if pose == "cast" else ""
+	entries.append(staff if staff != "" else _classic_layer(pose, parts[2]))
+	return entries
 
 static func compose(id: String, dir: int, col: int) -> Image:
-	var parts := id.trim_prefix("look:").split(".")
-	var pose: String = POSES[parts[2].left(-1)]
-	var names: Array = ["body", parts[0]]
-	if parts[1] != "none":
-		names.append(parts[1])
-	for i in range(3, parts.size()):
-		names.append(parts[i])
-	names.append(parts[2])
+	var sections := id.trim_prefix("look:").split("|", true, 1)
+	var parts := sections[0].split(".")
+	if parts.size() < 3 or dir < 0 or dir >= 8 or col < 0 or col >= 15:
+		return Image.create_empty(CELL, CELL, false, Image.FORMAT_RGBA8)
+	var pose: String = POSES.get(parts[2].left(-1), "cast")
+	var field := FieldWardrobe.decode(sections[1]) if sections.size() > 1 else {}
+	var names := _layer_entries(parts, pose, field)
 	var region := Rect2i(col * CELL, dir * CELL, CELL, CELL)
 	var out := PackedByteArray()
 	out.resize(CELL * CELL * 4)
@@ -51,10 +116,16 @@ static func compose(id: String, dir: int, col: int) -> Image:
 	near.resize(CELL * CELL)
 	near.fill(255)
 	for entry in names:
-		var part: String = entry.get_slice("~", 0)
+		var stem := entry.get_slice("~", 0)
 		var tint := Color(entry.get_slice("~", 1)) if "~" in entry else Color.WHITE
-		var colour: PackedByteArray = _image("%s_%s" % [pose, part]).get_region(region).get_data()
-		var depth: PackedByteArray = _image("%s_%s_d" % [pose, part]).get_region(region).get_data()
+		var atlas := _image(stem)
+		var depth_atlas := _image(stem + "_d")
+		if atlas == null or depth_atlas == null:
+			continue
+		if not Rect2i(Vector2i.ZERO, atlas.get_size()).encloses(region) or not Rect2i(Vector2i.ZERO, depth_atlas.get_size()).encloses(region):
+			continue
+		var colour := atlas.get_region(region).get_data()
+		var depth := depth_atlas.get_region(region).get_data()
 		for p in CELL * CELL:
 			var i := p * 4
 			# later layers win ties, so clothes sit over skin
@@ -77,5 +148,7 @@ static func compose(id: String, dir: int, col: int) -> Image:
 static func frame(id: String, dir: int, col: int) -> Texture2D:
 	var key := "%s/%d/%d" % [id, dir, col]
 	if not _frames.has(key):
+		if _frames.size() >= FRAME_CAP:
+			_frames.erase(_frames.keys().front())
 		_frames[key] = ImageTexture.create_from_image(compose(id, dir, col))
 	return _frames[key]

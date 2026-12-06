@@ -72,8 +72,11 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	game = Game.new()
 	var playtest_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
-	if "--chimecross-playtest" in args and not playtest_root.is_empty():
-		game.save_path = playtest_root.path_join("chimecross_playtest.json")
+	if not playtest_root.is_empty():
+		if "--chimecross-playtest" in args:
+			game.save_path = playtest_root.path_join("chimecross_playtest.json")
+		elif "--field-playtest" in args:
+			game.save_path = playtest_root.path_join("wardrobe_playtest.json")
 	player.game = game
 	add_child(game)
 	game.setup(self, player)
@@ -88,6 +91,16 @@ func _ready() -> void:
 		game.save_path = "user://balance_save.json"
 		preload("res://scripts/balance.gd").run(game)
 		get_tree().quit()
+	if "--field-wardrobe-test" in args:
+		var save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+		game.save_path = save_root.path_join("field_smoke.json") if not save_root.is_empty() else "user://field_smoke.json"
+		tests = Tests.new()
+		tests.world = self
+		tests.game = game
+		tests.field_wardrobe_checks()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
+		print("field wardrobe failures: ", tests.fails)
+		get_tree().quit(1 if tests.fails else 0)
 	if "--selftest" in args:
 		tests = Tests.new()
 		tests.world = self
@@ -927,9 +940,21 @@ func _screenshot(path: String) -> void:
 		game.flags.bag = {"w_sword0": 1, "w_hammer1": 1, "spark": 8, "bark": 9, "shard": 6, "mist": 3}
 		_party(Items.NPCS.tansy.at + Vector3(0.4, 0, 1.2), [])
 		game.hud.windows.open("craft", "tansy")
-	if "--wardrobe" in args:
+	if "--field-wardrobe" in args or "--field-look" in args:
 		_party(Vector3(0.6, 0, 3.0), [])
 		game.hud.windows.open("wardrobe")
+		game.hud.windows.field_preset("Orchard Boughs")
+		game.hud.windows.wear_field("face", "brass-spectacles")
+		game.hud.windows.wear_field("mouth", "grass-blade")
+		if "--field-pumpkin" in args:
+			game.hud.windows.wear_field("head", "hollow-harvest")
+		game.hud.windows.field_slot = "head" if "--field-pumpkin" in args else "mouth"
+		game.hud.windows.redraw()
+		if "--field-look" in args:
+			game.hud.windows.close()
+	if "--wardrobe" in args:
+		_party(Vector3(0.6, 0, 3.0), [])
+		game.hud.windows.open("wardrobe", "", 1)
 		game.flags.bag = {"a_heavy2": 1, "a_medium1": 1}
 		game.hud.windows.wear("outfit", "plate2")
 		game.hud.windows.wear("hat", "wizard")
