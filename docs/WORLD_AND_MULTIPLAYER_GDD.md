@@ -108,3 +108,6 @@ Three ordered optional `Emberdeep` evidence markers, no terrain collider, no wea
 
 ## M19 optional Starfall evidence
 Three one-time Starfall Heights trail sites and two evidence-gated NPCs use existing WorldMoments chest keys, the existing quest ledger and inventory. The optional Preserve the Sky Survey material sink removes five Sparks once; it never changes region weather, travel, multiplayer/server state or playable origin. Validate path approach and first-clear/repeat contracts per MILESTONE_19.md.
+
+## M20 optional Silent Root measurements
+Three optional level-42 historical markers in The Silent Root and two evidence-gated NPCs use existing WorldMoments clue keys and one-time Items quest state. Five Mist Drops fund the nonrepeatable Keep the Quiet Ledger commission. No new collision, weather control, player origin, account system or world server state; remain strictly solo. MILESTONE_20.md tracks tests and mobile release gates.

@@ -26,7 +26,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M17 | ACTIVE (first slice) | Glasswater Shore: The Shore That Keeps Two Faces, three sequential reflections and two disputed accounts | MILESTONE_17.md; actual witness actors, shore restoration work, zone/visual QA and mobile gate outstanding |
 | M18 | ACTIVE (first slice) | Emberdeep — The Furnace Ledger: three ordered records and Cinder and Ashen NPCs | MILESTONE_18.md; real Bank the Kiln material sink, world smoke, full regression, manual/mobile gates |
 | M19 | ACTIVE (first slice) | Starfall Heights — The Falling Measure: three staged sky records, Lyra/Fen NPC witnesses and finite survey commission | MILESTONE_19.md; full integration regression, manual walkability and mobile gates |
-| M20 | PLANNED | Silent Root: level-42 resonance absence mystery | Late-game navigation, no irreversible progression gate or prematurely fixed cosmology |
+| M20 | ACTIVE (first slice) | Silent Root: The Interval Without an Echo, Nima/Kell's disputed measurements and a finite preservation commission | MILESTONE_20.md: native regression, mobile/late-game navigation and lore acceptance |
 | M21 | PLANNED | Professions pilots: angling, herbalist, archivist, artisan | Existing inventory integration, balanced sinks, optional play and saved progress |
 | M22 | PLANNED | Dungeon identity and guardian upgrades across finite Far Reaches dungeons | Biome-specific routes and hazards, separate first-clear/repeat reward contracts |
 | M23 | PLANNED | Party/Chorling combat, accessibility and high-level tuning | Solo-viable encounters, 5 free-mix callings, 8 scalable companions and balanced rewards |

@@ -87,3 +87,6 @@ Emberdeep — The Furnace Ledger: three optional environment records, named disa
 
 ### M19 Starfall Heights active first slice (December 6, 2026)
 - The Falling Measure: three optional sky-evidence records, surveyor Lyra and chart-maker Fen's incompatible observations and an optional finite Preserve the Sky Survey quest. Requires five Sparks, pays three Blue Potions, 340 Chimes and 520 XP once. No confirmed sky object provenance, new playable species, new fixed weather behavior or main quest lock. See MILESTONE_19.md; M15 actual-mobile QA still outstanding.
+
+### M20 Silent Root evidence first slice (December 6, 2026)
+Three sequential optional clues question why a small local bell fails to make a tone; Nima/Kell observe the phenomena differently. A finite Keep the Quiet Ledger quest preserves both observations. This is not an explanation for the Great Bell or a mandatory late-game gate. See MILESTONE_20.md; M15 real mobile WebGL and M16–M19 release dependencies remain.
