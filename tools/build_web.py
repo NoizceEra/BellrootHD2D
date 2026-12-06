@@ -1,0 +1,105 @@
+"""Build Bellroot's static web export locally or on Vercel."""
+import hashlib
+import io
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import urllib.request
+import zipfile
+
+VERSION = "4.7.2"
+RELEASE = f"https://github.com/godotengine/godot-builds/releases/download/{VERSION}-stable"
+PREFIX = f"Godot_v{VERSION}-stable"
+PROJECT = Path(__file__).resolve().parents[1]
+ARCHIVE_SIZE = 1281349702
+SHA256 = {
+    "web_nothreads_debug.zip": "08962aefef811b603541d7951ac67ef00413aad2d978855183c28adee98f626a",
+    "web_nothreads_release.zip": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0",
+    f"{PREFIX}_linux.x86_64.zip": "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4",
+}
+
+
+def checked(filename, data):
+    if hashlib.sha256(data).hexdigest() != SHA256[filename]:
+        raise OSError(f"Unexpected checksum for {filename}")
+    return data
+
+
+class RemoteTemplates(io.RawIOBase):
+    """Read only ZIP directory and selected members, not the 1.28 GB archive."""
+    def __init__(self):
+        self.position = 0
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.position
+
+    def seek(self, offset, whence=0):
+        if whence == 0:
+            self.position = offset
+        elif whence == 1:
+            self.position += offset
+        elif whence == 2:
+            self.position = ARCHIVE_SIZE + offset
+        if self.position < 0:
+            raise OSError("Negative ZIP offset")
+        return self.position
+
+    def read(self, size=-1):
+        start = self.position
+        end = min(start + size, ARCHIVE_SIZE) if size >= 0 else ARCHIVE_SIZE
+        if end <= start:
+            return b""
+        wanted = f"bytes {start}-{end - 1}/{ARCHIVE_SIZE}"
+        url = f"{RELEASE}/{PREFIX}_export_templates.tpz?range={start}-{end - 1}"
+        request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end - 1}"})
+        with urllib.request.urlopen(request, timeout=90) as response:
+            if response.status != 206 or response.headers.get("Content-Range") != wanted:
+                raise OSError("Godot template server did not honor the requested byte range")
+            data = response.read()
+        if len(data) != end - start:
+            raise OSError("Godot template range was truncated")
+        self.position = end
+        return data
+
+
+def main():
+    cache = PROJECT / ".godot" / "web_toolchain"
+    cache.mkdir(parents=True, exist_ok=True)
+    data_home = (Path(os.environ["APPDATA"]) if os.name == "nt" else
+                 Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")))
+    templates = data_home / ("Godot" if os.name == "nt" else "godot") / "export_templates" / f"{VERSION}.stable"
+    templates.mkdir(parents=True, exist_ok=True)
+    names = [f"web_nothreads_{mode}.zip" for mode in ("debug", "release")]
+    if any(not (templates / name).is_file() for name in names):
+        with zipfile.ZipFile(RemoteTemplates()) as archive:
+            for name in names:
+                if not (templates / name).is_file():
+                    temp = cache / name
+                    temp.write_bytes(checked(name, archive.read(f"templates/{name}")))
+                    shutil.copyfile(temp, templates / name)
+    godot = os.environ.get("BELLROOT_GODOT")
+    if godot is None:
+        name = f"{PREFIX}_linux.x86_64"
+        executable = cache / name
+        if not executable.is_file():
+            zipped = cache / f"{name}.zip"
+            urllib.request.urlretrieve(f"{RELEASE}/{name}.zip", zipped)
+            with zipfile.ZipFile(io.BytesIO(checked(zipped.name, zipped.read_bytes()))) as archive:
+                executable.write_bytes(archive.read(name))
+            executable.chmod(0o755)
+        godot = str(executable)
+    output = PROJECT / "build" / "web"
+    output.mkdir(parents=True, exist_ok=True)
+    subprocess.run([godot, "--headless", "--path", str(PROJECT), "--export-release",
+                    "Web", str(output / "index.html")], check=True)
+    for filename in ("index.html", "index.js", "index.wasm", "index.pck"):
+        if not (output / filename).is_file() or not (output / filename).stat().st_size:
+            raise RuntimeError(f"Godot did not produce {filename}")
+
+
+if __name__ == "__main__":
+    main()
