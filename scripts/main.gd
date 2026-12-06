@@ -10,6 +10,7 @@ const Items := preload("res://scripts/items.gd")
 const Scenery := preload("res://scripts/scenery.gd")
 const Zones := preload("res://scripts/zones.gd")
 const Interiors := preload("res://scripts/interiors.gd")
+const Skills := preload("res://scripts/skills.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_environment()
 	_ground()
 	_village()
+	preload("res://scripts/chimecross_walls.gd").build(self)
 	_regions()
 	_tower()
 	_belfry()
@@ -71,12 +73,28 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	game = Game.new()
 	var playtest_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
-	if "--progression-playtest" in args and not playtest_root.is_empty():
-		game.save_path = playtest_root.path_join("progression_playtest.json")
+	if not playtest_root.is_empty():
+		if "--chimecross-playtest" in args:
+			game.save_path = playtest_root.path_join("chimecross_playtest.json")
+		elif "--field-playtest" in args:
+			game.save_path = playtest_root.path_join("wardrobe_playtest.json")
+		elif "--preview-level50" in args:
+			game.save_path = playtest_root.path_join("level50_preview.json")
+		elif "--progression-playtest" in args:
+			game.save_path = playtest_root.path_join("progression_playtest.json")
 	player.game = game
 	add_child(game)
 	game.setup(self, player)
 	player.set_physics_process(true)
+	if "--preview-level50" in args and not playtest_root.is_empty() and not game.has_save():
+		game.new_game("bellstaff")
+		player.level = Skills.LEVEL_CAP
+		player.xp = 0
+		player.refresh_stats()
+		player.hp = player.max_hp
+		player.mana = player.max_mana
+		game.save_game()
+		game.hud.toast("Level 50 preview. Press K for skills, talents, and advancements.")
 	if "--bake" in args:
 		Biome.bake()
 		print("baked")
@@ -87,6 +105,16 @@ func _ready() -> void:
 		game.save_path = "user://balance_save.json"
 		preload("res://scripts/balance.gd").run(game)
 		get_tree().quit()
+	if "--field-wardrobe-test" in args:
+		var save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+		game.save_path = save_root.path_join("field_smoke.json") if not save_root.is_empty() else "user://field_smoke.json"
+		tests = Tests.new()
+		tests.world = self
+		tests.game = game
+		tests.field_wardrobe_checks()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
+		print("field wardrobe failures: ", tests.fails)
+		get_tree().quit(1 if tests.fails else 0)
 	if "--selftest" in args:
 		tests = Tests.new()
 		tests.world = self
@@ -736,7 +764,8 @@ func _party(at: Vector3, ids: Array) -> void:
 
 func _screenshot(path: String) -> void:
 	var args := OS.get_cmdline_user_args()
-	game.save_path = "user://shot_save.json"
+	var qa_save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	game.save_path = qa_save_root.path_join("town_shot_save.json") if not qa_save_root.is_empty() else "user://shot_save.json"
 	var wait := 1.5
 	if not "--title" in args:
 		if "--select" in args:
@@ -790,6 +819,20 @@ func _screenshot(path: String) -> void:
 	if "--lodge-counter" in args:
 		_party(Interiors.counter_spot("lodge_marsh"), [])
 		game.hud.windows.open("lodge")
+	if "--chimecross-gate" in args:
+		_party(Vector3(1.2, 0, 1.2), [])
+	if "--chimecross-bank" in args or "--chimecross-tamer" in args:
+		var who := "ledger" if "--chimecross-bank" in args else "reed-tamer"
+		_party(Items.NPCS[who].at + Vector3(0.4, 0, 1.2), [])
+		if who == "ledger":
+			game.flags.bag["bark"] = 6
+			game.flags.bag["mist"] = 3
+			game.hud.windows.open("bank", who)
+		else:
+			game.flags.chorlings = ["drizzlet", "mossbell", "puffernote"]
+			game.select_chorling("mossbell")
+			game.hud.windows.open("tamer", who)
+
 	if "--skills" in args:
 		game.player.level = 9
 		game.player.refresh_stats()
@@ -916,9 +959,21 @@ func _screenshot(path: String) -> void:
 		game.flags.bag = {"w_sword0": 1, "w_hammer1": 1, "spark": 8, "bark": 9, "shard": 6, "mist": 3}
 		_party(Items.NPCS.tansy.at + Vector3(0.4, 0, 1.2), [])
 		game.hud.windows.open("craft", "tansy")
-	if "--wardrobe" in args:
+	if "--field-wardrobe" in args or "--field-look" in args:
 		_party(Vector3(0.6, 0, 3.0), [])
 		game.hud.windows.open("wardrobe")
+		game.hud.windows.field_preset("Orchard Boughs")
+		game.hud.windows.wear_field("face", "brass-spectacles")
+		game.hud.windows.wear_field("mouth", "grass-blade")
+		if "--field-pumpkin" in args:
+			game.hud.windows.wear_field("head", "hollow-harvest")
+		game.hud.windows.field_slot = "head" if "--field-pumpkin" in args else "mouth"
+		game.hud.windows.redraw()
+		if "--field-look" in args:
+			game.hud.windows.close()
+	if "--wardrobe" in args:
+		_party(Vector3(0.6, 0, 3.0), [])
+		game.hud.windows.open("wardrobe", "", 1)
 		game.flags.bag = {"a_heavy2": 1, "a_medium1": 1}
 		game.hud.windows.wear("outfit", "plate2")
 		game.hud.windows.wear("hat", "wizard")

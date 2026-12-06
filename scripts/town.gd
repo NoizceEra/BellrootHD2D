@@ -7,10 +7,28 @@ const Hero := preload("res://scripts/hero.gd")
 const Unit := preload("res://scripts/unit.gd")
 
 const REACH := 2.1
+## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
+## stay where players expect to find them; roamers have different paces and rests.
+const WALKS := {
+	"market-runner": {
+		"speed": 1.15, "start": 0.35, "rests": [0.8, 1.8, 0.7, 1.4],
+		"points": [Vector3(-5.35, 0, 2.0), Vector3(-5.35, 0, 3.10), Vector3(-3.10, 0, 3.10)]
+	},
+	"lantern-keeper": {
+		"speed": 0.92, "start": 2.1, "rests": [1.6, 2.7, 1.4, 2.3],
+		"points": [Vector3(4.65, 0, 1.4), Vector3(4.45, 0, 2.55), Vector3(2.55, 0, 2.25)]
+	},
+	"street-gardener": {
+		"speed": 0.81, "start": 1.45, "rests": [2.6, 3.4, 1.7, 1.9],
+		"points": [Vector3(-9.5, 0, 1.9), Vector3(-9.8, 0, 3.4), Vector3(-7.5, 0, 3.7)]
+	},
+}
 
 var game: Node
 var sprites := {}
+var names := {}
 var marks := {}
+var walks := {}
 var use_cd := 0.0
 
 func setup(g: Node) -> void:
@@ -34,8 +52,13 @@ func setup(g: Node) -> void:
 			game.world.add_child(s)
 			sprites[id] = s
 		var high := 2.35 if n.sheet != "" else 2.6
-		_label(n.at + Vector3(0, high - 0.25, 0), "%s\n<%s>" % [n.name, n.title], Color("c8ffd0"), 42)
+		names[id] = _label(n.at + Vector3(0, high - 0.25, 0), "%s\n<%s>" % [n.name, n.title], Color("c8ffd0"), 42)
 		marks[id] = _label(n.at + Vector3(0, high + 0.35, 0), "", Color("ffd84a"), 90)
+		if WALKS.has(id) and sprites.has(id):
+			var route: Dictionary = WALKS[id]
+			var points: Array = [n.at]
+			points.append_array(route.points)
+			walks[id] = {"points": points, "next": 1, "rest": route.start, "dir": 0}
 
 func _label(at: Vector3, text: String, color: Color, size: int) -> Label3D:
 	var l := Label3D.new()
@@ -54,12 +77,53 @@ func _process(delta: float) -> void:
 		return
 	use_cd = maxf(0.0, use_cd - delta)
 	var frame := int(Time.get_ticks_msec() / 330)
+	var walk_frame := 4 + int(Time.get_ticks_msec() / 110) % 6
+	var player_at: Vector3 = game.player.global_position
+	var windows: Node = game.hud.windows
 	for id in sprites:
-		var to: Vector3 = game.player.global_position - sprites[id].position
-		var look := Pixel.dir_from(Vector2(to.x, to.z)) if to.length() < 3.5 else 0
-		sprites[id].texture = Hero.sheet_frame(Items.NPCS[id].sheet, look, (frame + id.length()) % 4)
+		var actor: Sprite3D = sprites[id]
+		var step := Vector3.ZERO
+		if game.started and walks.has(id):
+			var speaking: bool = windows.visible and windows.npc == id
+			step = _walk_step(id, actor, delta, speaking)
+		var to := player_at - actor.global_position
+		var face := 0
+		if step.length_squared() > 0.000001:
+			face = Pixel.dir_from(Vector2(step.x, step.z))
+			walks[id].dir = face
+		elif to.length_squared() < 12.25:
+			face = Pixel.dir_from(Vector2(to.x, to.z))
+		elif walks.has(id):
+			face = walks[id].dir
+		var col: int = walk_frame if step.length_squared() > 0.000001 else (frame + id.length()) % 4
+		actor.texture = Hero.sheet_frame(Items.NPCS[id].sheet, face, col)
+		if walks.has(id):
+			names[id].global_position = actor.global_position + Vector3(0, 2.1, 0)
+			marks[id].global_position = actor.global_position + Vector3(0, 2.7, 0)
 	for id in marks:
 		marks[id].text = marker(id)
+
+## The route stops in place while the player is reading, trading or crafting with its actor.
+func _walk_step(id: String, actor: Sprite3D, delta: float, speaking: bool) -> Vector3:
+	if speaking:
+		return Vector3.ZERO
+	var state: Dictionary = walks[id]
+	if state.rest > 0.0:
+		state.rest = maxf(0.0, state.rest - delta)
+		return Vector3.ZERO
+	var dest: Vector3 = state.points[state.next]
+	var before := actor.global_position
+	actor.global_position = before.move_toward(dest, float(WALKS[id].speed) * delta)
+	if actor.global_position.distance_squared_to(dest) < 0.0001:
+		state.rest = WALKS[id].rests[state.next]
+		state.next = (state.next + 1) % state.points.size()
+	return actor.global_position - before
+
+## Search/interaction and the panel's walk-away check share the actor's actual position.
+func npc_position(id: String) -> Vector3:
+	if sprites.has(id):
+		return sprites[id].global_position
+	return Items.NPCS[id].at if Items.NPCS.has(id) else Vector3.ZERO
 
 ## "?" when something can be handed in, "!" when there is a new quest.
 func marker(npc: String) -> String:
@@ -71,10 +135,15 @@ func marker(npc: String) -> String:
 	return "?" if can_finish(q) else ""
 
 func nearby() -> String:
+	var at: Vector3 = game.player.global_position
+	var best := ""
+	var nearest := REACH * REACH
 	for id in Items.NPCS:
-		if game.player.global_position.distance_to(Items.NPCS[id].at) < REACH:
-			return id
-	return ""
+		var dist := at.distance_squared_to(npc_position(id))
+		if dist < nearest:
+			nearest = dist
+			best = id
+	return best
 
 func prompt() -> String:
 	var id := nearby()

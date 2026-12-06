@@ -5,7 +5,10 @@ const Data := preload("res://scripts/data.gd")
 const Items := preload("res://scripts/items.gd")
 const LodgeLife := preload("res://scripts/lodge_life.gd")
 const Interiors := preload("res://scripts/interiors.gd")
+const BankPanel := preload("res://scripts/bank_panel.gd")
+const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
 const Look := preload("res://scripts/look.gd")
+const FieldWardrobe := preload("res://scripts/field_wardrobe.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Graphs := preload("res://scripts/graphs.gd")
 const Paths := preload("res://scripts/paths.gd")
@@ -26,6 +29,8 @@ var body := VBoxContainer.new()
 var info: Label
 var preview: TextureRect
 var stamp := ""
+var field_slot := "top"
+var field_layout := -1
 
 func _ready() -> void:
 	add_child(scroll_box)
@@ -33,7 +38,10 @@ func _ready() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	get_viewport().size_changed.connect(func():
 		if visible:
-			_recentre.call_deferred())
+			if mode == "wardrobe" and tab == 0 and field_layout != _field_layout_mode():
+				redraw.call_deferred()
+			else:
+				_recentre.call_deferred())
 	body.add_theme_constant_override("separation", 10)
 	visible = false
 
@@ -70,16 +78,16 @@ func _process(_delta: float) -> void:
 		close()
 		return
 	# walking away ends the conversation
-	if npc != "" and game.player.global_position.distance_to(Items.NPCS[npc].at) > 4.0:
+	if npc != "" and game.player.global_position.distance_to(game.town.npc_position(npc)) > 4.0:
 		close()
 		return
 	# loot or coins changed while open
-	var now := "%s|%s|%d" % [game.flags.bag, game.flags.gear, game.flags.coins]
+	var now := "%s|%s|%d|%s|%s|%s" % [game.flags.bag, game.flags.gear, game.flags.coins, game.flags.get("bank", {}), game.flags.get("bank_chimes", 0), game.flags.companion]
 	if now != stamp:
 		redraw()
 
 func redraw() -> void:
-	stamp = "%s|%s|%d" % [game.flags.bag, game.flags.gear, game.flags.coins]
+	stamp = "%s|%s|%d|%s|%s|%s" % [game.flags.bag, game.flags.gear, game.flags.coins, game.flags.get("bank", {}), game.flags.get("bank_chimes", 0), game.flags.companion]
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
@@ -104,6 +112,8 @@ func redraw() -> void:
 		"craft": _craft()
 		"salvage": _salvage()
 		"lodge": LodgeLife.draw_panel(self, Interiors.active_lodge_counter.bind(game))
+		"bank": BankPanel.build(self)
+		"tamer": _tamer()
 		"journal": _journal()
 		"wardrobe": _wardrobe()
 		"options": _options()
@@ -456,7 +466,44 @@ func _talk() -> void:
 		_button(actions, "Travel", func(): open("travel", npc), 150.0)
 	if n.has("station"):
 		_button(actions, "Forge" if n.station == "forge" else "Brew", func(): open("craft", npc), 150.0)
+	if n.get("bank", false):
+		_button(actions, "Open item bank", func(): open("bank", npc), 170.0)
+	if n.get("tamer", false):
+		_button(actions, "Chorling companions", func(): open("tamer", npc), 190.0)
 	_button(actions, "Farewell", close, 150.0)
+
+func _tamer() -> void:
+	_text(body, "Befriend a wild Chorling with one Dewberry. Reed can call any befriended Chorling to your side.", 15, Color("f4ead4"), 400.0)
+	var active: String = game.flags.companion
+	var active_name: String = ChorlingProfiles.info(active).get("name", "None")
+	var owned: Array = game.flags.chorlings
+	_text(body, "Befriended: %d / %d    •    Following: %s" % [owned.size(), Data.CHORLINGS.size(), active_name], 14, Color("bfe8c0"), 400.0)
+	if not Data.CHORLINGS.has(selected):
+		selected = active if Data.CHORLINGS.has(active) else "drizzlet"
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 5)
+	body.add_child(grid)
+	for key in Data.CHORLINGS:
+		var id: String = key
+		var label: String = ChorlingProfiles.info(id).get("name", id)
+		if id == active:
+			label += "  •  Active"
+		elif id in owned:
+			label += "  •  Befriended"
+		_button(grid, label, func(): selected = id, 190.0, selected != id)
+	var profile: Dictionary = ChorlingProfiles.info(selected)
+	hud.divider(body)
+	hud._heading(body, "%s  /  %s" % [profile.name, profile.role], 19, Color("ffd84a"))
+	_text(body, "%s: %s" % [profile.skill, profile.active], 15, Color("f4ead4"), 390.0)
+	_text(body, "Passive: %s" % profile.passive, 15, Color("bfe8c0"), 390.0)
+	if selected not in owned:
+		_text(body, "Reed’s tip: %s" % profile.clue, 14, Color("d8d0ee"), 390.0)
+	var row := _row(body, 8)
+	_button(row, "Follow me", func(): game.select_chorling(selected), 130.0, selected in owned and selected != active)
+	_button(row, "Let rest", func(): game.select_chorling(""), 110.0, active != "")
+	_button(row, "Back", func(): open("talk", npc), 95.0)
 
 func _ferry() -> void:
 	_button(_row(body, 8), "Back", func(): open("talk", npc), 100.0)
@@ -602,6 +649,14 @@ func plain_look() -> void:
 	game.flags.look = {}
 	_wore()
 
+func wear_field(slot: String, id: String) -> void:
+	if FieldWardrobe.set_slot(game.flags.look, slot, id):
+		_wore()
+
+func field_preset(name: String) -> void:
+	if FieldWardrobe.set_preset(game.flags.look, name):
+		_wore()
+
 func _wore() -> void:
 	hud.portrait.texture = Hero.portrait(game.player.look_id())
 	game.save_game()
@@ -611,11 +666,96 @@ func _animate_preview() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var step := fmod(t, 3.0)
 	var col := int(t * 10.0) % 6 + 4
+	var dir := int(t / 3.0) % 8
 	if step > 2.4:
 		col = 10 + mini(3, int((step - 2.4) / 0.15))
-	preview.texture = Hero.sheet_frame(game.player.look_id(), int(t / 3.0) % 8, col)
+	# Hold a readable angle while comparing small face and mouth details.
+	if mode == "wardrobe" and tab == 0 and field_slot in ["head", "face", "mouth"]:
+		dir = 1
+		col = int(t * 4.0) % 4
+	preview.texture = Hero.sheet_frame(game.player.look_id(), dir, col)
 
 func _wardrobe() -> void:
+	var tabs := _row(body, 6)
+	_button(tabs, "Field Styles", func(): tab = 0, 125.0, tab != 0)
+	_button(tabs, "Classic Wardrobe", func(): tab = 1, 150.0, tab != 1)
+	if tab == 0:
+		_field_wardrobe()
+	else:
+		_classic_wardrobe()
+
+func _field_layout_mode() -> int:
+	var width := get_viewport_rect().size.x
+	if width < 350.0:
+		return 3
+	if width < 515.0:
+		return 2
+	return 1 if width < 760.0 else 0
+
+func _field_grid(parent: Node, columns: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 5)
+	parent.add_child(grid)
+	return grid
+
+func _field_wardrobe() -> void:
+	field_layout = _field_layout_mode()
+	var compact := field_layout > 0
+	var right: VBoxContainer
+	if compact:
+		preview = hud._face(136, 136)
+		preview.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		body.add_child(preview)
+		right = body
+	else:
+		var cols := _row(body, 18)
+		preview = hud._face(224, 224)
+		preview.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		cols.add_child(preview)
+		right = _col(cols, 0.0, 7)
+	_animate_preview()
+	var field: Dictionary = FieldWardrobe.read(game.flags.look)
+	var slot_cols := 4 if field_layout <= 1 else (3 if field_layout == 2 else 2)
+	var item_cols := 3 if field_layout <= 1 else (2 if field_layout == 2 else 1)
+	var text_width := 437.0 if field_layout <= 1 else (290.0 if field_layout == 2 else 225.0)
+	var item_width := 142.0 if field_layout == 2 else 150.0
+	var slot_width := 105.0 if field_layout <= 1 else 91.0
+	hud._heading(right, "Mix and match", 17)
+	var slots := _field_grid(right, slot_cols)
+	for key in FieldWardrobe.SLOTS:
+		var slot: String = key
+		_button(slots, FieldWardrobe.SLOT_LABELS[slot], func(): field_slot = slot, slot_width, field_slot != slot)
+	var slot_name: String = FieldWardrobe.SLOT_LABELS[field_slot]
+	var choices: Dictionary = FieldWardrobe.OPTIONS[field_slot]
+	var current: String = field.get(field_slot, "")
+	var blank := "Use classic" if field_slot in ["top", "head", "staff"] else "None"
+	var current_name: String = choices.get(current, blank)
+	_text(right, "%s: %s" % [slot_name, current_name], 16, Color("ffe08a"), text_width)
+	if field_slot in ["face", "mouth"] and FieldWardrobe.is_closed_head(field.get("head", "")):
+		_text(right, "Hidden by closed headgear. Your choice is kept.", 13, Color("c8c0e0"), text_width)
+	elif field_slot == "staff":
+		var staff_hint := "A cosmetic skin for your equipped staff."
+		if game.player.weapon() != "staff":
+			staff_hint = "Saved now; shown only when you equip a staff."
+		_text(right, staff_hint, 13, Color("c8c0e0"), text_width)
+	var styles := _field_grid(right, item_cols)
+	_button(styles, blank, func(): wear_field(field_slot, ""), item_width, current != "")
+	for key in choices:
+		var id: String = key
+		_button(styles, choices[id], func(): wear_field(field_slot, id), item_width, id != current)
+	hud.divider(right)
+	hud._heading(right, "Regional sets", 17)
+	_text(right, "A preset replaces all Field Styles. Classic choices and stats stay unchanged.", 13, Color("c8c0e0"), text_width)
+	var presets := _field_grid(right, item_cols)
+	for key in FieldWardrobe.PRESETS:
+		var name: String = key
+		_button(presets, name, func(): field_preset(name), item_width)
+	var has_field := not field.values().all(func(choice): return choice == "")
+	_button(right, "Clear Field Styles", func(): field_preset(""), 170.0, has_field)
+
+func _classic_wardrobe() -> void:
 	var cols := _row(body, 18)
 	preview = hud._face(240, 240)
 	cols.add_child(preview)

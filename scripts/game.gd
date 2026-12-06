@@ -12,6 +12,7 @@ const Hud := preload("res://scripts/hud.gd")
 const Sfx := preload("res://scripts/sfx.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Chorling := preload("res://scripts/chorling.gd")
+const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
 const Murmur := preload("res://scripts/murmur.gd")
 const Town := preload("res://scripts/town.gd")
 const Mastery := preload("res://scripts/mastery.gd")
@@ -183,7 +184,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 
 static func fresh_flags() -> Dictionary:
 	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
-		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false}
+		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "bank": {}, "bank_chimes": 0, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false}
 
 func _item_node(it: Dictionary) -> Node3D:
 	var n := Node3D.new()
@@ -286,26 +287,41 @@ func befriend() -> bool:
 	flags.dew -= 1
 	flags.chorlings.append(id)
 	flags.companion = id
+	player.refresh_stats()
 	sfx.play("level")
 	hud.banner("%s joins you" % Data.CHORLINGS[id].name, Data.CHORLINGS[id].tip)
 	save_game()
 	return true
 
-func swap_chorling() -> void:
-	var own: Array = flags.chorlings
-	if own.size() < 2:
-		return
-	flags.companion = own[(own.find(flags.companion) + 1) % own.size()]
-	chorlings[flags.companion].global_position = player.global_position + Vector3(0.9, 0, 0.7)
+func select_chorling(id: String) -> bool:
+	if id != "" and (id not in flags.chorlings or not chorlings.has(id)):
+		return false
+	if flags.companion == id:
+		return true
+	flags.companion = id
+	if id != "":
+		chorlings[id].global_position = player.global_position + Vector3(0.9, 0, 0.7)
+		chorlings[id].act_cd = 2.0
+	player.refresh_stats()
 	sfx.play("ui")
-	hud.toast("%s: %s" % [Data.CHORLINGS[flags.companion].name, Data.CHORLINGS[flags.companion].tip])
+	hud.toast("Companion resting in Chimecross" if id == "" else "%s is following you" % Data.CHORLINGS[id].name)
 	save_game()
+	return true
+
+func swap_chorling() -> void:
+	var own: Array = flags.chorlings.filter(func(id): return chorlings.has(id))
+	if own.is_empty() or (own.size() == 1 and flags.companion == own[0]):
+		return
+	select_chorling(own[(own.find(flags.companion) + 1) % own.size()])
+
+func chorling_bonus(key: String) -> float:
+	return ChorlingProfiles.bonus(flags, key)
 
 func chorling_speed() -> float:
-	return 1.2 if flags.companion == "puffernote" else 1.0
+	return ChorlingProfiles.speed(flags)
 
 func chorling_aggro() -> float:
-	return 0.5 if flags.companion == "hushcap" else 1.0
+	return ChorlingProfiles.aggro(flags)
 
 ## Picks up or works one world item.
 func use_item(it: Dictionary) -> void:
