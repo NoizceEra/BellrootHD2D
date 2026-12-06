@@ -360,6 +360,23 @@ func chorus_advance(id: String) -> bool:
 	hud.banner(ChorusEncounter.WAVE_NAMES[chorus_phase], "Quiet %d Discords, then return to the monument" % number)
 	return true
 
+func community_gathering(id: String) -> bool:
+	if not Community.ready(flags, id) or Community.tier(flags, id) < Community.MAX_TIER:
+		return false
+	if chorus_active != "":
+		hud.toast("Finish the active Chorus encounter first.")
+		return false
+	var result: Dictionary = Community.contribute(flags, id)
+	if result.is_empty():
+		hud.toast("The gathering needs %d %s" % [Community.cost(flags, id), Items.ITEMS[Community.material(id)].name])
+		return false
+	add_resonance(Heritage.SITES[id].zone, int(result.resonance))
+	player.gain_xp(int(result.xp))
+	hud.banner("Community Chorus", "The neighbors gather.  +%d XP" % int(result.xp))
+	sfx.play("bell")
+	save_game()
+	return true
+
 func chorus_cancel() -> void:
 	if chorus_active == "":
 		return
