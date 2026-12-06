@@ -747,8 +747,8 @@ func _update_weather(delta: float) -> void:
 		# A restrained chapter card on first arrival, using the existing HUD.
 		# Do not interrupt active quest banners or reveal undiscovered lore.
 		if not far.is_empty() and clock > 3.0 and not region_arrivals.has(zone):
-			region_arrivals[zone] = true
 			if is_instance_valid(game.hud) and game.hud.banner_time <= 0.0:
+				region_arrivals[zone] = true
 				game.hud.banner(zone, "FIELD CHAPTER  /  LEVEL %d" % int(far.level))
 		var c: Color = far.mote if not far.is_empty() else MOTES.get(zone, Color("c49cff"))
 		mote_mat.albedo_color = c

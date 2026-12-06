@@ -166,6 +166,9 @@ func _hit(caster: Node, foe: Node, a: Dictionary, k: float) -> void:
 		if randf() < 0.08 * caster.talent("precision") + 0.01 * caster.attr("agility") + caster.bonus("crit"):
 			amount *= 1.75
 			game.float_text(foe.global_position + Vector3(0, 2.0, 0), "CRIT", Color("ffd84a"), 1.3)
+			# Single short-lived golden outline improves critical readability.
+			# Use the same inexpensive mesh on desktop and Lite; no new lights.
+			ring(foe.global_position, 0.75, Color("ffd84a"), 0.22)
 	var dealt: float = foe.take_damage(amount, a.get("element", caster.element), caster)
 	if a.get("mod", "") == "leech" and caster.alive:
 		caster.heal(dealt * 0.35)

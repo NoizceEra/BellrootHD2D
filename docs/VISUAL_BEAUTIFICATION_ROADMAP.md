@@ -39,3 +39,11 @@ Bellroot is a living illustrated fantasy field guide: hand-crafted HD-2D silhoue
 ### Wave B - V04 first slice
 - Added compact parchment chapter bands to inventory, journal and wardrobe using existing navigation artwork. No inventory, quest or equipment logic changed.
 - V03 remains planned. Native layout, mobile and screenshot QA pending; source only.
+
+### Direct ChatGPT / Remote Desktop visual implementation (2026-12-06)
+- V03 first slice: six optional Far Reaches Field Wardrobe outfits remix existing full-frame color/depth sprites, without changing equipment statistics, classes or save keys.
+- V05 first slice: a short golden critical-hit ring improves readability; Lite particle budget capped at nine and slash meshes at four, with no changes to damage calculations.
+- V06 first slice: two nonblocking existing-model architectural silhouettes per region (one on Lite), away from principal roads.
+- V07 first slice: session-only first-entry chapter banners for Far Reaches zones. Existing quest banner takes priority; no narrative gates or persistent tracking.
+- V09 source integration checks: tools/check_visual_wave.py checks presets, texture pairs, regional scenic models, and visual hooks. This is a STATIC gate, not a Godot render or actual WebGL/phone test.
+- Production release requires native Godot parse/regression, browser WebGL checks and player review; currently native Godot executable not available at the inspected workstation paths.
