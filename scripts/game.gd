@@ -538,7 +538,8 @@ func new_game(id: String) -> void:
 	choose_class(id)
 	ensure_gear()
 	update_world()
-	hud.banner("Chimecross", "The wheel has stopped. Talk to Elder Wren.")
+	var next_step := "The wheel has stopped. Walk to Elder Wren, then tap the hand icon." if hud.touch.active else "The wheel has stopped. Walk to Elder Wren and press E to talk."
+	hud.banner("Chimecross", next_step)
 
 ## Every frog wears a weapon and armour. Older saves get their calling's set, or the type they had chosen.
 func ensure_gear() -> void:

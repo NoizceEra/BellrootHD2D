@@ -74,6 +74,9 @@ var dialog_name: Label
 var dialog_label: Label
 var title_screen: Control
 var select_panel: Control
+var replace_save_panel: Control
+var replace_save_back: Button
+var pending_calling := ""
 var pause_menu: Control
 var vignette: ColorRect
 var continue_button: Button
@@ -722,6 +725,7 @@ func _build_title() -> void:
 	if not OS.has_feature("web"):
 		_button(menu, "Quit", func(): get_tree().quit()).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_build_select()
+	_build_replace_save()
 	_build_pause()
 
 func _build_select() -> void:
@@ -735,7 +739,7 @@ func _build_select() -> void:
 	for id in Data.CLASSES:
 		var c: Dictionary = Data.CLASSES[id]
 		var el: String = c.element
-		var b := _button(grid, "", func(): game.new_game(id), 236.0)
+		var b := _button(grid, "", func(): select_calling(id), 236.0)
 		b.custom_minimum_size = Vector2(236, 350)
 		b.clip_contents = true
 		select_cards.append(b)
@@ -764,6 +768,47 @@ func _build_select() -> void:
 			icons.add_child(_icon(a, el, 34))
 	_button(sv, "Back", func(): select_panel.visible = false, 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	select_panel.visible = false
+
+func _build_replace_save() -> void:
+	var outer := _screen(0.84)
+	replace_save_panel = outer.get_meta("screen")
+	var card := _panel(26)
+	outer.add_child(card)
+	var actions := VBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	card.add_child(actions)
+	_heading(actions, "Replace your current journey?", 30, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var copy := _label(actions, "Bellroot keeps one journey on this device. Your next save will replace the one you already have.", 16, CREAM)
+	copy.custom_minimum_size = Vector2(330, 0)
+	copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	replace_save_back = _button(actions, "Keep my save", func(): resolve_new_journey(false))
+	# Safe action receives keyboard focus, never the destructive choice.
+	_button(actions, "Start a new journey", func(): resolve_new_journey(true))
+	replace_save_panel.visible = false
+
+func select_calling(id: String) -> void:
+	if not Data.CLASSES.has(id) or not select_panel.visible:
+		return
+	if not game.has_save():
+		game.new_game(id)
+		return
+	pending_calling = id
+	select_panel.visible = false
+	replace_save_panel.visible = true
+	replace_save_back.focus_mode = Control.FOCUS_ALL
+	replace_save_back.grab_focus()
+
+func resolve_new_journey(start_new: bool) -> void:
+	if not replace_save_panel.visible or pending_calling.is_empty():
+		return
+	var choice := pending_calling
+	pending_calling = ""
+	replace_save_panel.visible = false
+	if start_new:
+		game.new_game(choice)
+	else:
+		show_select()
 
 func _build_pause() -> void:
 	var outer := _screen(0.65)
@@ -940,6 +985,8 @@ func apply_layout() -> void:
 func close_menus() -> void:
 	title_screen.visible = false
 	select_panel.visible = false
+	replace_save_panel.visible = false
+	pending_calling = ""
 	dialog_panel.visible = false
 	help_panel.visible = false
 	bigmap.visible = false
@@ -958,6 +1005,8 @@ func set_paused(on: bool) -> void:
 func escape() -> void:
 	if skill_panel.visible:
 		toggle_skills()
+	elif replace_save_panel.visible:
+		resolve_new_journey(false)
 	elif select_panel.visible:
 		select_panel.visible = false
 	elif title_screen.visible:
