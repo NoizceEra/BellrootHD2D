@@ -10,10 +10,10 @@ The level-22 Glasswater Shore preserves incompatible reflections without resolvi
 - This branch is based on the completed *M16 feature implementation*; production main currently excludes both milestones. Keep PR #14 and M15 upstream release gates intact.
 
 ## Verification
-- [ ] M17 dedicated sequential/geography/JSON/duplicate smoke
-- [ ] Common world moments smoke
-- [ ] Actual scene visual smoke
-- [ ] Full 439+ Godot selftest
+- [x] M17 dedicated sequential/geography/JSON/duplicate smoke: PASS
+- [x] Common world moments smoke: PASS
+- [x] Actual scene visual smoke: PASS, exit 0
+- [x] Full native Godot selftest after Neri/Venn/commission: 439 PASS, 0 FAIL, exit 0
 - [ ] Walkable approaches and physical mobile WebGL QA
 
 ## Remaining M17 work
