@@ -1,0 +1,115 @@
+extends RefCounted
+## Local optional environmental interactions; never changes regional weather or main quest flags.
+## Disputed histories are clues, not definitive cosmology.
+const Weather := preload("res://scripts/weather.gd")
+
+const TRAILS := {
+	"fogwood": {
+		"zone": "Fogwood", "title": "Footsteps That Return",
+		"steps": [
+			{"name": "The Lantern Without Ash", "at": Vector3(38, 0, -31), "item": "mist",
+			 "record": "An unburned lantern bears two travelers' marks. One recalls meeting the keeper at dawn; the other says that same morning never came."},
+			{"name": "The Fork of Two Names", "at": Vector3(51, 0, -37), "item": "feather",
+			 "record": "A direction board bears yesterday's route under an older name. A scratched reply asks whether the road moved or only the people drawing it."},
+			{"name": "The Wayfarer's Return", "at": Vector3(61, 0, -31), "item": "mist",
+			 "record": "A worn bootprint points toward Chimecross on both sides of a stone. Wick insists no traveler walked both ways at once; the mist may simply hide two different feet."}
+		]
+	},
+	"roots": {
+		"zone": "Weeping Roots", "title": "The Drowned Calendar",
+		"steps": [
+			{"name": "The Rain-Counting Bowl", "at": Vector3(25, 0, 30), "item": "mist",
+			 "record": "A stone bowl measures storms, not seasons. Its latest notch is carved beneath an apparently older wall."},
+			{"name": "The Sunken Doorframe", "at": Vector3(42, 0, 37), "item": "bark",
+			 "record": "A lintel submerged in rootwater is marked OPEN, though no house stands around it. Morel wonders if the doorway was carried here by a flood."},
+			{"name": "The Witness Reed", "at": Vector3(54, 0, 34), "item": "mist",
+			 "record": "A reed mat holds two dates written by different hands. Both describe the same spring. Neither says which came first."}
+		]
+	}
+}
+const EVENTS := {
+	"home": {
+		"name": "Lantern-Mending Circle", "zone": "Chimecross", "at": Vector3(2.0, 0, 10.0),
+		"item": "feather", "cost": 2, "xp": 35, "resonance": 4,
+		"record": "Neighbors patch wind-torn lantern ribbons together. Different hands tie different knots, but the square grows brighter."
+	},
+	"cloudgrove": {
+		"name": "Sky-Kite Gathering", "zone": "Cloudgrove", "at": Vector3(25, 0, -168),
+		"item": "kite_silk", "cost": 2, "xp": 45, "resonance": 4,
+		"record": "Windwrights share sky-kites: some with tethers to the Tree, others without. Every kite still needs someone to catch it."
+	}
+}
+
+static func clue_key(region: String, index: int) -> String:
+	return "clue_%s_%d" % [region, index]
+
+static func clue_count(flags: Dictionary, region: String) -> int:
+	if not TRAILS.has(region):
+		return 0
+	var n := 0
+	for i in TRAILS[region].steps.size():
+		if clue_key(region, i) in flags.get("chests", []):
+			n += 1
+	return n
+
+static func next_clue(flags: Dictionary, region: String) -> Dictionary:
+	if not TRAILS.has(region):
+		return {}
+	var i := clue_count(flags, region)
+	if i >= TRAILS[region].steps.size():
+		return {}
+	return TRAILS[region].steps[i]
+
+static func near_clue(position: Vector3, flags: Dictionary, reach: float = 1.65) -> Array:
+	for region in TRAILS:
+		var step := next_clue(flags, region)
+		if not step.is_empty() and position.distance_to(step.at) <= reach:
+			return [region, clue_count(flags, region)]
+	return []
+
+static func take_clue(flags: Dictionary, region: String, index: int) -> Dictionary:
+	if not TRAILS.has(region) or index != clue_count(flags, region) or index >= TRAILS[region].steps.size():
+		return {}
+	var step: Dictionary = TRAILS[region].steps[index]
+	if not flags.has("chests"):
+		flags.chests = []
+	flags.chests.append(clue_key(region, index))
+	return step
+
+static func near_event(position: Vector3, reach: float = 1.9) -> String:
+	for id in EVENTS:
+		if position.distance_to(EVENTS[id].at) <= reach:
+			return id
+	return ""
+
+static func event_count(flags: Dictionary, id: String) -> int:
+	return int(flags.get("community_gatherings", {}).get("village_" + id, 0))
+
+static func event_available(flags: Dictionary, id: String) -> bool:
+	return EVENTS.has(id) and int(flags.get("bag", {}).get(EVENTS[id].item, 0)) >= int(EVENTS[id].cost)
+
+static func hold_event(flags: Dictionary, id: String) -> Dictionary:
+	if not event_available(flags, id):
+		return {}
+	var event: Dictionary = EVENTS[id]
+	var amount: int = int(event.cost)
+	flags.bag[event.item] = int(flags.bag.get(event.item, 0)) - amount
+	if flags.bag[event.item] <= 0:
+		flags.bag.erase(event.item)
+	if not flags.has("community_gatherings"):
+		flags.community_gatherings = {}
+	var key := "village_" + id
+	flags.community_gatherings[key] = event_count(flags, id) + 1
+	return event
+
+static func valid_sites() -> bool:
+	# Geographic conditions are checked separately by the game's collision/walkability tests.
+	for region in TRAILS:
+		var expected: String = TRAILS[region].zone
+		for step in TRAILS[region].steps:
+			if Weather.zone_at(step.at) != expected:
+				return false
+	for e in EVENTS.values():
+		if Weather.zone_at(e.at) != e.zone:
+			return false
+	return true

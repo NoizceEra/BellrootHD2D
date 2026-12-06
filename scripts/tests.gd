@@ -1207,6 +1207,33 @@ func run() -> void:
 	check(echoes.keeper_response({"chests": []}, "mira") == "", "sky keepers do not spoil undiscovered histories")
 	check(echoes.discovered({"chests": []}).is_empty() and echoes.discovered({}).is_empty(), "new saves and old saves hide undiscovered sky histories")
 	check(game.sky_secret_nodes.size() == 5 and game.sky_secret_nodes.keys().all(func(id): return is_instance_valid(game.sky_secret_nodes[id])), "each sky record has a visible in-world marker")
+	var moments = load("res://scripts/world_moments.gd")
+	check(moments.valid_sites(), "historical clue trails and village events belong to their authored regions")
+	var trace_flags: Dictionary = {"chests": [], "bag": {"feather": 4, "kite_silk": 4}, "community_gatherings": {}}
+	var trace_ok := true
+	for key in moments.TRAILS:
+		var steps: Array = moments.TRAILS[key].steps
+		trace_ok = trace_ok and moments.clue_count(trace_flags, key) == 0
+		for index in steps.size():
+			var near: Array = moments.near_clue(steps[index].at, trace_flags)
+			trace_ok = trace_ok and near == [key, index]
+			trace_ok = trace_ok and not moments.take_clue(trace_flags, key, index).is_empty()
+			trace_ok = trace_ok and moments.take_clue(trace_flags, key, index).is_empty()
+		trace_ok = trace_ok and moments.clue_count(trace_flags, key) == steps.size()
+	check(trace_ok, "Fogwood and Weeping Roots clue trails reveal in order and never reward twice")
+	var events_ok := true
+	for event_id in moments.EVENTS:
+		events_ok = events_ok and moments.near_event(moments.EVENTS[event_id].at) == event_id
+		events_ok = events_ok and not moments.hold_event(trace_flags, event_id).is_empty()
+		events_ok = events_ok and moments.event_count(trace_flags, event_id) == 1
+		events_ok = events_ok and moments.event_available(trace_flags, event_id)
+		events_ok = events_ok and not moments.hold_event(trace_flags, event_id).is_empty()
+		events_ok = events_ok and moments.event_count(trace_flags, event_id) == 2
+		events_ok = events_ok and not moments.event_available(trace_flags, event_id)
+		events_ok = events_ok and moments.hold_event(trace_flags, event_id).is_empty()
+	check(events_ok, "village gatherings consume resources, repeat when funded and cannot give free rewards")
+	check(game.world_moment_nodes.size() == 6 and game.village_event_nodes.size() == 2, "six clues and two gatherings render in-world interaction scenery")
+
 
 
 	var cg_quests8: Array = ["cg_nursery", "cg_silks", "cg_routes", "cg_bellhouse", "cg_stargap"]

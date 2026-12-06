@@ -24,3 +24,12 @@ This status board implements the direction in [Narrative GDD](NARRATIVE_GDD.md),
 
 ## Guardrails
 Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's irreversible political choice, and solo-compatible progression. Do not define who made the Great Bell, why it fractured, or whether different kingdoms literally occupy different ages. Later online world state needs server authority and abuse prevention.
+
+## Pass 11 — optional village events and history trails (draft PR #4)
+- Fogwood: **Footsteps That Return**, three sequential Violet Echo objects near the original path. Journal records become visible only after inspecting each one.
+- Weeping Roots: **The Drowned Calendar**, three sequential clues near the rain-washed old stones. Every clue gives one existing material and 25 XP, recorded once via the current chest/save keys.
+- Chimecross: **Lantern-Mending Circle**, a repeatable peaceful gathering that consumes two Gale Feathers, grants 35 XP and four local resonance.
+- Cloudgrove: **Sky-Kite Gathering**, a repeatable shared-culture-themed solo event consuming two Kitefen Silk, granting 45 XP and four regional resonance.
+- Six violet clue markers and two gold gathering markers are non-colliding storybook environmental props. Field Notes show only previously discovered clues and hosted gathering counts.
+- These are offline, per-save interactions, not synchronized festivals or server-authoritative multiplayer events; they never change fixed weather, main quest gates, or Cloudgrove's tie/free decision. Exact circumstances of the historical clues remain ambiguous.
+- Release gate: run syntax checks, isolated interaction smoke, full Godot selftest and visual/gameplay QA; do not automatically publish draft work.
