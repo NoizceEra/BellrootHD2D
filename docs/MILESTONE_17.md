@@ -18,3 +18,9 @@ The level-22 Glasswater Shore preserves incompatible reflections without resolvi
 
 ## Remaining M17 work
 Add two genuinely talkable distinct character actors with evidence-dependent responses, a small repeat-free shore chart preservation task, visual representation of two reflections, polished readable Field Journal and region balance. Owner review before claiming a complete chapter. Do not turn glass reflections into settled cosmology or playable turtle unlocks.
+
+## Second implemented slice: living witnesses and chart preservation
+- Archivist **Neri** (merchant portrait) appears after the first Glasswater clue, while glazier **Venn** (tinker portrait) appears after the second. Each responds according to the evidence found, including after all three. They remain independent NPC witnesses.
+- Once the entire trail is recovered, Neri offers a one-time optional **Keep Both Shore Charts** commission. Five actual Mist Drops are removed from inventory for two Blue Potions, 210 Chimes and 380 XP. The original town quest state prevents duplicate payouts or repeats.
+- `tools/m17_npc_smoke.gd`: checks distinct NPC placement in the correct zone, staged visible dialogue, no early quest leak, actual cost and second-payout refusal. Headless Godot PASS.
+- This does not make the reflection mystery definitive; improved environmental art, physical walkability, mobile browser QA and full regression on the final source remain separate acceptance gates.

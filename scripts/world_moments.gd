@@ -180,6 +180,8 @@ static func check_crossing(flags: Dictionary) -> Dictionary:
 ## First-contact cast are neighbors, not selectable races.
 static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
 	match npc:
+		"neri": return clue_count(flags, "glasswater") >= 1
+		"venn": return clue_count(flags, "glasswater") >= 2
 		"ilex": return clue_count(flags, "amber") >= 1
 		"bram": return clue_count(flags, "amber") >= 2
 		"orra": return marsh_reply_claimed(flags)
@@ -237,6 +239,13 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 ## A completed trail remains a local interpretation, not definitive chronology.
 static func witness_response(flags: Dictionary, npc: String) -> String:
 	var region := ""
+	if npc == "neri" or npc == "venn":
+		var found: int = clue_count(flags, "glasswater")
+		if found == 0 or (npc == "venn" and found < 2):
+			return ""
+		if npc == "neri":
+			return "I have three incompatible sketches. None deserves to be erased." if found == 3 else "The post reflects twice. I will preserve both observations until we can compare the knot."
+		return "The glass could double a post, but not explain every differing knot. I will keep checking." if found == 3 else "I have repaired enough ice panes to distrust their apparent doubles."
 	if npc == "ilex" or npc == "bram":
 		var found: int = clue_count(flags, "amber")
 		if found == 0 or (npc == "bram" and found < 2):
