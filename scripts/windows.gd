@@ -24,6 +24,7 @@ var body := VBoxContainer.new()
 var info: Label
 var preview: TextureRect
 var stamp := ""
+var field_zone := ""
 
 func _ready() -> void:
 	add_child(scroll_box)
@@ -417,6 +418,12 @@ func _talk() -> void:
 		row.add_child(face)
 	var col := _col(row, 440.0, 10)
 	_text(col, n.get("after_line", {}).get(game.flags.sky, n.line), 16, Color("f4ead4"), 440.0)
+	if Lore.VOICES.has(npc):
+		var testimony: Array = Lore.voice(npc)
+		if npc in game.flags.testimonies:
+			_text(col, testimony[1], 14, Color("c8c0e0"), 440.0)
+		else:
+			_button(col, "Ask about the ages", func(): game.record_testimony(npc), 200.0)
 	if npc == "aurel" and game.flags.sky == "" and game.flags.quests.get("cg_anchor", {}).get("done", false):
 		_text(col, "The anchor is free. Do we tie Cloudgrove to the tree again, or fly on our own? This cannot be undone.", 15, Color("ffd84a"), 440.0)
 		for pick in [["tie", "Re-tie the branch"], ["free", "Stay free"]]:
@@ -532,15 +539,42 @@ func _journal() -> void:
 	_button(tabs, "Story & Quests", func(): tab = 0, 180.0, tab != 0)
 	_button(tabs, "Field Notes", func(): tab = 1, 180.0, tab != 1)
 	if tab == 1:
-		var region: String = game.zone_at(game.player.global_position)
-		var entry: Array = Lore.note(region)
-		hud._heading(body, region, 19, Color("ffd84a"))
+		var visited: Array = game.flags.discovered_regions
+		var here: String = game.zone_at(game.player.global_position)
+		if not field_zone in visited:
+			field_zone = here if here in visited else "Chimecross"
+		_text(body, "Places discovered: %d / %d" % [visited.size(), Lore.NOTES.size()], 14, Color("bfe8c0"))
+		var choices := GridContainer.new()
+		choices.columns = 3
+		choices.add_theme_constant_override("h_separation", 6)
+		choices.add_theme_constant_override("v_separation", 6)
+		body.add_child(choices)
+		for zone in visited:
+			_button(choices, zone, func(): field_zone = zone, 165.0, field_zone != zone)
+		var entry: Array = Lore.note(field_zone)
+		hud.divider(body)
+		hud._heading(body, field_zone, 19, Color("ffd84a"))
 		_text(body, entry[0], 16, Color("bfe8c0"), 520.0)
 		_text(body, entry[1], 15, Color("f4ead4"), 520.0)
+		var stability: int = Lore.resonance(game.flags, field_zone)
+		_text(body, "Local resonance: %d/100  -  %s" % [stability, Lore.resonance_state(stability)], 14, Color("bfe8c0"))
+		_text(body, "Helping local people and quieting Discords restores harmony here. This does not change the weather.", 13, Color("c8c0e0"), 520.0)
+		hud.divider(body)
+		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
+		var heard := 0
+		for id in game.flags.testimonies:
+			var account: Array = Lore.voice(id)
+			if not account.is_empty():
+				heard += 1
+				_text(body, account[0], 15, Color("ffe08a"))
+				_text(body, account[1], 13, Color("f4ead4"), 520.0)
+		if heard == 0:
+			_text(body, "No stories collected. Ask townsfolk about the ages to hear their accounts.", 14, Color("c8c0e0"), 520.0)
 		hud.divider(body)
 		hud._heading(body, "The Bellkeeper's Primer", 18, Color("ffd84a"))
 		_text(body, "We were taught that the Great Tree holds our world, and the Bell gives its passing ages a rhythm. Yet even our elders disagree about what came before. A repaired bell can help a village without answering every question about the Great Bell.", 15, Color("f4ead4"), 520.0)
 		_text(body, "Different places keep different stories. Ask, listen, and leave room for what you do not yet know.", 14, Color("c8c0e0"), 520.0)
+		_text(body, "Bellkeeper Choruses travel together because no single note can carry every task. Your recruited companions are AI allies; online parties are not available yet.", 13, Color("c8c0e0"), 520.0)
 		return
 	var story: Array = game.quest_info()
 	hud._heading(body, "Story:  %s" % story[0], 18, Color("ffd84a"))
