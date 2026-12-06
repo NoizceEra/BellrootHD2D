@@ -1,0 +1,408 @@
+extends Node3D
+const Weather := preload("res://scripts/weather.gd")
+## Spell resolution and visual effects.
+
+const Data := preload("res://scripts/data.gd")
+const PixelFX := preload("res://scripts/pixelfx.gd")
+
+## pixelfx sprite-sheet effects per element (art/vfx). The first sheet that exists wins.
+const SKILL_FX := {
+	"fire": ["fire/fireball", "fire/flame-pillar", "fire/fire-ring"],
+	"ice": ["ice/frost-nova", "ice/ice-spikes", "ice/snowflake-burst"],
+	"lightning": ["lightning/thunderclap", "lightning/chain-lightning", "lightning/zap-hit"],
+	"steel": ["impacts/hit-spark", "melee/sword-slash", "nature/quake"],
+	"wind": ["nature/tornado", "nature/leaf-storm"],
+	"earth": ["nature/quake", "nature/earth-spike"],
+	"holy": ["holy/smite", "holy/sunburst", "holy/feather-burst"],
+	"none": ["arcane/mana-burst", "arcane/arcane-orb"],
+}
+
+var game: Node
+
+## One billboarded pixelfx sheet per cast. Silent when the sheet set is missing.
+func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D) -> void:
+	if not is_instance_valid(caster):
+		return
+	var kind: String = a.get("kind", "")
+	var element: String = a.get("element", caster.element)
+	var id := ""
+	match kind:
+		"heal", "party_heal":
+			id = PixelFX.pick(["holy/heal/heal", "holy/heal-aoe"])
+		"shield", "party_shield":
+			id = PixelFX.pick(["holy/divine-shield", "holy/blessing"])
+		"resonance":
+			id = PixelFX.pick(["holy/blessing", "holy/halo"])
+		_:
+			id = PixelFX.pick(SKILL_FX.get(element, []))
+	if id.is_empty():
+		return
+	var at: Vector3 = caster.global_position + Vector3(0, 0.2, 0)
+	if is_instance_valid(foe) and kind in ["bolt", "nova", "chain", "strike", "pull", "slash", "leap"]:
+		at = foe.global_position + Vector3(0, 0.2, 0)
+	var fx := PixelFX.spawn(self, id, at, {"height": 2.6, "additive": true})
+	if fx != null:
+		fx.auto_free()
+
+func glow(c: Color, energy := 2.5, alpha := 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(c, alpha)
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = energy
+	if alpha < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return m
+
+func _mi(mesh: Mesh, at: Vector3, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	add_child(mi)
+	mi.global_position = at
+	return mi
+
+func _expire(node: Node, t: float) -> void:
+	var tw := node.create_tween()
+	tw.tween_interval(t)
+	tw.tween_callback(node.queue_free)
+
+func light_flash(at: Vector3, c: Color, energy := 4.0, t := 0.25) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = c
+	l.light_energy = energy
+	l.omni_range = 6.0
+	add_child(l)
+	l.global_position = at
+	var tw := l.create_tween()
+	tw.tween_property(l, "light_energy", 0.0, t)
+	tw.tween_callback(l.queue_free)
+
+func burst(at: Vector3, c: Color, count := 24, spread := 2.5) -> void:
+	var p := CPUParticles3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * 0.09
+	box.material = glow(c, 3.0)
+	p.mesh = box
+	p.amount = count
+	p.lifetime = 0.55
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.direction = Vector3.UP
+	p.spread = 180.0
+	p.initial_velocity_min = spread * 0.5
+	p.initial_velocity_max = spread
+	p.gravity = Vector3(0, -5, 0)
+	add_child(p)
+	p.global_position = at
+	p.emitting = true
+	_expire(p, 1.0)
+
+func ring(at: Vector3, radius: float, c: Color, t := 0.45) -> void:
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.85
+	torus.outer_radius = 1.0
+	var r := _mi(torus, at + Vector3(0, 0.12, 0), glow(c, 3.0))
+	r.scale = Vector3(0.2, 0.3, 0.2)
+	var tw := r.create_tween()
+	tw.tween_property(r, "scale", Vector3(radius, 0.3, radius), t)
+	tw.tween_callback(r.queue_free)
+
+func marker(at: Vector3, radius: float, c: Color, t: float) -> void:
+	var disc := CylinderMesh.new()
+	disc.top_radius = radius
+	disc.bottom_radius = radius
+	disc.height = 0.03
+	_expire(_mi(disc, at + Vector3(0, 0.08, 0), glow(c, 1.0, 0.35)), t)
+
+func zap(a: Vector3, b: Vector3, c: Color) -> void:
+	var prev := a
+	for i in range(1, 7):
+		var nxt := a.lerp(b, i / 6.0)
+		if i < 6:
+			nxt += Vector3(randf_range(-0.25, 0.25), randf_range(-0.25, 0.25), randf_range(-0.25, 0.25))
+		var seg := BoxMesh.new()
+		seg.size = Vector3(0.06, 0.06, maxf(0.01, prev.distance_to(nxt)))
+		var mi := _mi(seg, (prev + nxt) / 2.0, glow(c, 5.0))
+		if prev.distance_to(nxt) > 0.02:
+			mi.look_at(nxt, Vector3.RIGHT if absf((nxt - prev).normalized().y) > 0.98 else Vector3.UP)
+		_expire(mi, 0.14)
+		prev = nxt
+	light_flash(b, c, 4.0, 0.2)
+
+func slash(at: Vector3, dir: Vector3, c: Color) -> void:
+	for i in 7:
+		var ang := (i - 3) * 0.28
+		var box := BoxMesh.new()
+		box.size = Vector3(0.14, 0.07, 0.14)
+		_expire(_mi(box, at + dir.rotated(Vector3.UP, ang) * 1.1, glow(c, 4.0)), 0.08 + i * 0.018)
+
+func _arrow(from: Vector3, to: Vector3, c: Color) -> MeshInstance3D:
+	var shaft := BoxMesh.new()
+	shaft.size = Vector3(0.06, 0.06, 0.7)
+	var mi := _mi(shaft, from, glow(c, 2.0))
+	if from.distance_to(to) > 0.1:
+		mi.look_at(to, Vector3.RIGHT if absf((to - from).normalized().y) > 0.98 else Vector3.UP)
+	return mi
+
+func foes_in(at: Vector3, radius: float) -> Array:
+	return game.enemies.filter(func(e): return e.alive and Vector2(e.global_position.x - at.x, e.global_position.z - at.z).length() <= radius + (e.sprite_scale - 1.0) * 0.4)
+
+func _hit(caster: Node, foe: Node, a: Dictionary, k: float) -> void:
+	if not is_instance_valid(caster) or not is_instance_valid(foe) or not foe.alive:
+		return
+	var amount: float = a.dmg * k
+	if caster == game.player:
+		if caster.talent("execute") > 0 and foe.hp < foe.max_hp * 0.3:
+			amount *= 1.4
+		if a.get("school", "") == "might":
+			caster.chimes = mini(5, caster.chimes + 1)
+		if randf() < 0.08 * caster.talent("precision") + 0.01 * caster.attr("agility") + caster.bonus("crit"):
+			amount *= 1.75
+			game.float_text(foe.global_position + Vector3(0, 2.0, 0), "CRIT", Color("ffd84a"), 1.3)
+	var dealt: float = foe.take_damage(amount, a.get("element", caster.element), caster)
+	if a.get("mod", "") == "leech" and caster.alive:
+		caster.heal(dealt * 0.35)
+	game.sfx.play("hit")
+	var push: Vector3 = foe.global_position - caster.global_position
+	push.y = 0
+	if foe.alive and foe.sprite_scale < 1.3 and foe.can_process():
+		foe.move_and_collide(push.normalized() * 0.18)
+	if a.has("status"):
+		foe.apply_status(a.status, a.dur)
+
+## Casts ability `a` from `caster`. `foe` may be null for self-centred spells.
+func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
+	var element: String = a.get("element", caster.element)
+	var c: Color = Data.COLORS[element]
+	var k: float = strength * caster.power()
+	if caster == game.player and caster.chimes > 0 and a.kind in ["heal", "party_heal", "shield", "party_shield"]:
+		k *= 1.0 + 0.1 * caster.chimes
+		game.float_text(caster.global_position + Vector3(0, 2.1, 0), "CHIMES x%d" % caster.chimes, Color("ffe9a8"), 1.2)
+		caster.chimes = 0
+	if caster == game.player and caster.charged and a.has("dmg"):
+		caster.charged = false
+		k *= 2.0
+		burst(caster.global_position + Vector3(0, 1, 0), c, 40, 4.0)
+	var from := caster.global_position + Vector3(0, 0.9, 0)
+	var arrow: bool = a.get("style", "") == "arrow"
+	caster.attack_pose = 0.36
+	var sounds := {"strike": "strike", "charge": "dash", "dash": "dash", "heal": "heal", "party_heal": "heal",
+		"shield": "shield", "party_shield": "shield", "nova": "boom", "resonance": "bell", "pull": "dash", "leap": "dash"}
+	game.sfx.play("arrow" if arrow else sounds.get(a.kind, "cast"))
+	match a.kind:
+		"bolt":
+			var dest := foe.global_position + Vector3(0, 0.6, 0)
+			var orb: MeshInstance3D
+			if arrow:
+				orb = _arrow(from, dest, c)
+			else:
+				var s := SphereMesh.new()
+				s.radius = 0.17
+				s.height = 0.34
+				orb = _mi(s, from, glow(c, 4.0))
+				var light := OmniLight3D.new()
+				light.light_color = c
+				light.omni_range = 3.0
+				orb.add_child(light)
+			var tw := orb.create_tween()
+			tw.tween_property(orb, "global_position", dest, from.distance_to(dest) / (24.0 if arrow else 16.0))
+			tw.tween_callback(func():
+				burst(dest, c, 14)
+				_hit(caster, foe, a, k)
+				if a.get("mod", "") == "splinter":
+					var extra := foes_in(dest, 4.0).filter(func(e): return e != foe)
+					for e in extra.slice(0, 2):
+						zap(dest, e.global_position + Vector3(0, 0.6, 0), c)
+						_hit(caster, e, a, k * 0.5)
+				orb.queue_free())
+		"strike":
+			var dir := (foe.global_position - caster.global_position).normalized()
+			slash(from, dir, c)
+			burst(foe.global_position + Vector3(0, 0.7, 0), c, 12)
+			for e in _melee_targets(foe, a):
+				_hit(caster, e, a, k)
+		"charge":
+			var to := foe.global_position - caster.global_position
+			to.y = 0
+			burst(from, c, 20)
+			caster.move_and_collide(to.normalized() * maxf(0.0, to.length() - 1.0))
+			ring(foe.global_position, 1.4, c, 0.3)
+			for e in _melee_targets(foe, a):
+				_hit(caster, e, a, k)
+		"nova":
+			ring(caster.global_position, a.radius, c)
+			burst(from, c, 50, 4.5)
+			light_flash(from, c, 5.0, 0.4)
+			game.shake(0.12)
+			for e in foes_in(caster.global_position, a.radius):
+				_hit(caster, e, a, k)
+		"blast":
+			var at := foe.global_position
+			var ticks: int = a.get("ticks", 1)
+			marker(at, a.radius, c, a.delay + ticks * 0.5)
+			if not arrow and element == "steel":
+				var s := SphereMesh.new()
+				s.radius = 0.6
+				s.height = 1.2
+				s.radial_segments = 8
+				s.rings = 4
+				var rock := _mi(s, at + Vector3(-2, 7, 0), glow(c, 0.8))
+				var tw := rock.create_tween()
+				tw.tween_property(rock, "global_position", at + Vector3(0, 0.4, 0), a.delay).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+				tw.tween_callback(rock.queue_free)
+			var seq := create_tween()
+			seq.tween_interval(a.delay)
+			for i in ticks:
+				seq.tween_callback(func():
+					burst(at + Vector3(0, 0.4, 0), c, 30, 4.0)
+					ring(at, a.radius, c, 0.3)
+					light_flash(at + Vector3(0, 1, 0), c, 5.0, 0.35)
+					game.sfx.play("arrow" if arrow else "boom")
+					game.shake(0.18)
+					if arrow:
+						for n in 9:
+							var spot := at + Vector3(randf_range(-a.radius, a.radius) * 0.7, 0.2, randf_range(-a.radius, a.radius) * 0.7)
+							var shaft := _arrow(spot + Vector3(-1, 4, 0), spot, c)
+							var fall := shaft.create_tween()
+							fall.tween_property(shaft, "global_position", spot, 0.18)
+							fall.tween_callback(shaft.queue_free)
+					elif element == "lightning":
+						zap(at + Vector3(0, 7, 0), at, c)
+					elif element == "ice":
+						burst(at + Vector3(0, 2.5, 0), Color.WHITE, 30, 3.0)
+					for e in foes_in(at, a.radius):
+						_hit(caster, e, a, k))
+				seq.tween_interval(0.5)
+		"chain":
+			var hit: Array = []
+			var cur: Node3D = foe
+			var src := from
+			while cur != null and hit.size() < a.jumps:
+				var pos := cur.global_position + Vector3(0, 0.6, 0)
+				if arrow:
+					_expire(_arrow((src + pos) / 2.0, pos, c), 0.2)
+				zap(src, pos, c)
+				hit.append(cur)
+				_hit(caster, cur, a, k * pow(0.8, hit.size() - 1))
+				src = pos
+				var nxt: Node3D = null
+				for e in foes_in(pos, 5.0):
+					if not e in hit and (nxt == null or pos.distance_to(e.global_position) < pos.distance_to(nxt.global_position)):
+						nxt = e
+				cur = nxt
+		"heal":
+			var who: Node3D = caster
+			if element == "holy" and game.most_wounded() != null:
+				who = game.most_wounded()
+			_heal(who, a.amount * k)
+		"party_heal":
+			ring(caster.global_position, 4.0, c)
+			for f in game.frogs():
+				if not f.alive and f != game.player:
+					f.revive(0.3)
+				_heal(f, a.amount * k)
+		"shield":
+			caster.shield = a.amount * k
+			ring(caster.global_position, 1.2, c)
+			burst(from, c, 20, 1.5)
+			if a.has("taunt"):
+				ring(caster.global_position, a.taunt, Color("ff5a5a"))
+				for e in foes_in(caster.global_position, a.taunt):
+					e.target = caster
+					e.taunt = 4.0
+		"party_shield":
+			for f in game.frogs():
+				if f.alive:
+					f.shield = a.amount * k
+					ring(f.global_position, 1.0, c)
+		"resonance":
+			_resonance(caster, a, k)
+		"pull":
+			ring(caster.global_position, a.radius, c)
+			for e in foes_in(caster.global_position, a.radius):
+				var to: Vector3 = caster.global_position - e.global_position
+				to.y = 0
+				zap(from, e.global_position + Vector3(0, 0.6, 0), c)
+				if e.sprite_scale < 1.6 and e.can_process():
+					e.move_and_collide(to.normalized() * maxf(0.0, to.length() - 1.2))
+				_hit(caster, e, a, k)
+		"leap":
+			var ahead: Vector3 = caster.facing_vector()
+			burst(from, c, 24)
+			caster.move_and_collide(ahead * a.distance)
+			if a.get("mod", "") == "guarded":
+				caster.shield = maxf(caster.shield, 35.0 * k)
+			var hop: Tween = caster.create_tween()
+			hop.tween_property(caster.sprite, "position:y", 1.3, 0.12)
+			hop.tween_property(caster.sprite, "position:y", 0.0, 0.14)
+			ring(caster.global_position, a.radius, c)
+			burst(caster.global_position + Vector3(0, 0.3, 0), c, 50, 5.0)
+			light_flash(caster.global_position + Vector3(0, 1, 0), c, 5.0, 0.35)
+			game.shake(0.2)
+			for e in foes_in(caster.global_position, a.radius):
+				_hit(caster, e, a, k)
+		"dash":
+			var dir: Vector3 = caster.facing_vector()
+			burst(from, c, 20)
+			caster.move_and_collide(dir * a.distance)
+			if a.get("mod", "") == "guarded":
+				caster.shield = maxf(caster.shield, 35.0 * k)
+			zap(from, caster.global_position + Vector3(0, 0.9, 0), c)
+	skill_fx(caster, a, foe)
+
+## A planted bell that pulses: harm to foes, mending to frogs.
+func _resonance(caster: Node3D, a: Dictionary, k: float) -> void:
+	var at := caster.global_position
+	var c: Color = Data.COLORS[a.get("element", caster.element)]
+	var bell: Node3D = preload("res://art/models/bell_post.glb").instantiate()
+	add_child(bell)
+	bell.global_position = at + Vector3(0, 0, -0.5)
+	bell.scale = Vector3.ONE * 0.45
+	marker(at, a.radius, c, a.ticks)
+	var seq := bell.create_tween()
+	for i in int(a.ticks):
+		seq.tween_callback(func():
+			if not is_instance_valid(caster):
+				return
+			ring(at, a.radius, c, 0.5)
+			for e in foes_in(at, a.radius):
+				_hit(caster, e, a, k)
+			for f in game.frogs():
+				if f.alive and f.global_position.distance_to(at) <= a.radius and f.hp < f.max_hp:
+					_heal(f, a.amount * k))
+		seq.tween_interval(1.0)
+	seq.tween_callback(bell.queue_free)
+
+func _melee_targets(foe: Node3D, a: Dictionary) -> Array:
+	if a.get("mod", "") != "cleave":
+		return [foe]
+	var near := foes_in(foe.global_position, 2.4)
+	if not foe in near:
+		near.append(foe)
+	return near
+
+func _heal(who: Node3D, amount: float) -> void:
+	if not who.alive:
+		return
+	amount *= Weather.heal_mult(who.local_weather())
+	who.heal(amount)
+	ring(who.global_position, 1.1, Color("7dff8a"))
+	burst(who.global_position + Vector3(0, 0.5, 0), Color("7dff8a"), 12, 1.5)
+	game.float_text(who.global_position + Vector3(0, 1.6, 0), "+%d" % int(amount), Color("7dff8a"))
+
+func enemy_slam(src: Node, at: Vector3, radius: float, dmg: float, delay: float) -> void:
+	marker(at, radius, Color("ff2a2a"), delay)
+	var tw := create_tween()
+	tw.tween_interval(delay)
+	tw.tween_callback(func():
+		if not src.alive:
+			return
+		ring(at, radius, Color("ff5a2a"), 0.3)
+		burst(at, Color("7a5a35"), 60, 5.0)
+		game.sfx.play("boom")
+		game.shake(0.35)
+		for f in game.frogs():
+			if f.alive and Vector2(f.global_position.x - at.x, f.global_position.z - at.z).length() <= radius:
+				f.take_damage(dmg, "none", src))

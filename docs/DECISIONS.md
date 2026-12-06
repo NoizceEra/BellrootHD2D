@@ -1,0 +1,128 @@
+# Bellroot decision log (supplements the Master GDD in Google Drive)
+
+| Date | Decision | Supersedes (GDD 13 Nov 2026) | Reason |
+|---|---|---|---|
+| 4 Dec 2026 | Bellroot grows out of the Frog Diorama codebase and art pipeline | "Clean-slate: no code or content from earlier games" | Owner choice: keep the HD-2D look and working combat |
+| 4 Dec 2026 | Client is Godot 4.7, desktop first | TypeScript + Phaser, web first | The chosen visual style is built in Godot |
+| 4 Dec 2026 | Presentation is HD-2D (pixel sprites in a 3D world) | Top-down layered 2D | Owner choice |
+| 4 Dec 2026 | Bellkeepers are frogs | Customizable humanoid-style character | Owner choice; customization options still to be designed |
+
+Unchanged: weather is the defining mechanic; modes (solo, co-op, MMO) and their order; MMO work waits for
+the solo slice; server authority when online play begins. Online play is NOT built.
+| 4 Dec 2026 | Weather is fixed per region of a larger map | Player-switched weather via bell chords | Owner disliked a switching system |
+
+Correction to the note above: weather stays central, but it is now a property of places. Bell chords are not planned.
+
+## 2026-12-04: lush regions, callings, creatures, fantasy UI
+- Each region has its own flora, landmarks, ground colours and drifting motes (`scripts/scenery.gd`).
+- Seven classic classes replaced by five callings, one per GDD weapon family. Old saves migrate.
+- Murmurs are not in the GDD. Defined here as fragments of the broken weather-song: 24 hidden collectibles with passive rewards.
+- Discords follow the GDD description (distorted creatures with unstable rules).
+- All eight GDD Chorlings are in.
+
+## 2026-12-04: MMO-style systems, still single-player
+- Owner asked to treat the game as an MMORPG: NPCs, shops, crafting, inventory.
+- Built locally: townsfolk, shops, two crafting stations, gear in three slots, loot, Chimes, quests and bounties.
+- Online play is still not built; it needs a server (GDD: server authority) and stays after the solo slice.
+- NPC names, items, prices and quests are our additions, not from the GDD.
+
+## 2026-12-04: modular avatars and free-mix builds
+- Owner wants visible equipment and builds mixed freely (for example a healer with melee stats and light clothes).
+- Direction: any skill with any weapon, matching pairs get a bonus; attributes and armour weight; classes become starting kits.
+- Step 1 built: layered avatar prototype (appearance only). Steps 2 (build rework) and 3 (gear content and balance) are not built.
+
+## 2026-12-04: free-mix builds implemented
+- Classes became starting kits; weapon, armour weight, attributes and learned skills are free.
+- Flat base health for all callings; the old per-calling health now applies only to companions.
+- Existing saves load unchanged in skill ids; they get unspent attribute points.
+- Not built: weapon and armour items in loot or shops, hammer and hook weapon art, balance.
+
+## 2026-12-04: weapons and armour are items
+- 5 weapon types and 3 armour weights, 3 tiers each, all with their own avatar layers.
+- Bought, forged or dropped; the old free weapon and armour choice is gone. Older saves receive their set.
+- Layer sheets from the prototype are archived in 50-archive/2026-12-04-bellroot-layers-v1.
+- Prices, drop rates and stats are untuned.
+
+## 2026-12-04: touch layout, tabbed menu, ten slots
+- Touch controls read fingers directly (scripts/touch.gd) so moving and casting work together.
+- Interface scales 1.2x in touch mode; menu pages scroll when the screen is too small.
+- Five stat-only slots added. Prices and stats untuned.
+- Not built: phone export, real-device testing, notch safe areas, controller support.
+
+## 2026-12-04: web first, then stores
+- Owner: deploy to Vercel for now; later Steam, the Apple App Store or a downloadable app. Android build deferred.
+- Web export uses the Compatibility renderer (no volumetric fog or depth blur); lighting is scaled down for it. Not yet exported: needs Godot web export templates. System serif fonts will not be available in a browser.
+
+## 2026-12-04: the Hollow Belfry
+- Repeatable scaling dungeon as the first endgame loop. Rewards and scaling untuned.
+
+## 2026-12-04: balance pass, proficiency, graphical stat pages
+
+- Foes grow faster per level (health +32%, damage +14%) and stacked bonuses are capped, because late gear made fights trivial. The numbers come from a simulation table, not from hand play.
+- Late overworld zones are still easy: zone levels stop at 8.
+- Proficiency belongs to the weapon type, never to a calling, so free build mixing stays intact.
+- Charts are drawn in code (`scripts/graphs.gd`); no special glyphs, so the web build renders them.
+
+## 2026-12-04: advanced classes
+
+- Fifteen paths, three per calling, at level 8 with 12 points in the path's attribute (`scripts/paths.gd`).
+- The path follows the stats: its bonuses sleep if the attribute drops, and switching is free out of combat.
+- Signature skills stay learned after switching, so builds can mix a calling's three signatures.
+- No change to looks yet, and companions do not take paths. Numbers are untuned by hand play.
+
+## 2026-12-04: two permanent advancement tiers (replaces the level 8 paths)
+
+- Owner's call: first advancement at 16, second at 40 with two choices each; picks are final; a paid reclass restarts progress and keeps the old class; frogs must look different.
+- Chosen here, open to change: fee 1000 Chimes, four saved places, free return to a saved class, level cap 50, attribute needs 20 and 45, skill respec stays free.
+- Overworld zones still top out around level 9, so the climb to 40 is mostly the Hollow Belfry. New higher zones are needed.
+
+## 2026-12-05: Far Reaches, dungeons, companion levels
+
+- Owner's call: a larger map with more zones and dungeons to grind and explore; companions scale with the player who recruited them.
+- Chosen here, open to change: six zones (levels 12 to 42), five finite dungeons, levels and rewards in `scripts/zones.gd` and `scripts/dungeon.gd`.
+- All dungeons reuse the Belfry's room. No new gear tier above tier 2. Looks are deferred by the owner.
+- Untuned by hand play. The balance table says fights get easier from 14 to 44.
+
+## 2026-12-05: organic land, first slice
+
+- Owner asked for a less blocky map and approved a slice: Reedmarsh and the Amber Fields.
+- `scripts/biome.gd` holds border, roads, ponds; ground shader, scenery, weather and map read from it. No new dependencies.
+- Ground stays flat; ponds are walkable. Neighbouring regions are still rectangles until the owner approves the look.
+
+## 2026-12-05: organic land everywhere, fast travel removed
+
+- Owner's calls: apply the organic style to the whole map with a winding river; remove fast travel, which will later come from an NPC or a bought/held item.
+- `scripts/biome.gd` now covers the whole overworld and the painted map (coast, mountains, curved names).
+- Waystones stay in the world and are still remembered when touched, so the future travel feature can use them.
+- Still straight: the walled Bell Tower yard, the village cobbles, Rimeshelf's round frozen pools.
+- Not measured on web: map textures are generated at run time (about 1.4 s on this desktop).
+
+## 2026-12-05: travel NPC
+
+- Owner approved a Chimecross NPC who charges Chimes to reach visited waystones.
+- Chosen here, open to change: name Skipper Lotte, fee 10 + 3 x region level, one way, reuses the lamplighter sprite.
+
+## 2026-12-05: light graphics for phones
+
+- Owner report: "WebGL context lost" on mobile, even after reload.
+- Measured (desktop, web renderer, starting view): 414 MB texture memory and about 3,300 to 3,500 draw calls. With `--lite`: 141 MB, 241 to 666 draw calls.
+- Phones now get: no MSAA, shadows, glow, depth blur or weather sheets; 70% 3D resolution; nearby lights only; fewer plants; half-size monster sheets.
+- Map textures are baked into `art/baked` (`-- --bake`). Plants are batched in patches for every platform.
+- Not yet verified on a real phone.
+
+## Interiors, density and tuning
+
+- Interiors are rooms placed off the map (z = 170), the same trick the dungeons use, so there is no scene loading. Saving indoors stores the door position.
+- Past level 10, foe health and damage bend upward (hp +4% and damage +3% per level on top of the linear curve). Guardians get only +1% health so boss fights do not drag.
+
+## Cloudgrove, step 1
+
+- User chose Cloudgrove (the doc's drifted branch) as the second kingdom.
+- Built as islands off the map (z = -170), reached by seed-pod, so it adds nothing to the ground map. Edges are invisible walls generated from the island rects.
+- Step 2 built: quests, choice, reputation, wild islands, dungeon. Local looks are dyes (tints of existing layers); new cloaks and hats would need new art.
+
+## Skyguard and Skywrought gear
+
+- "Appropriate level range" was read as Cloudgrove's: level 8 and up. Other level bands have no new sets yet.
+- Shop only: no `tier` key, so these never drop at random. Level is enforced on wearing, not buying.
+- Art is five outfit and five hat layers plus five third-tier weapons, rendered by `tools/render_layers.py` (`POSE=<name>` renders one pose).

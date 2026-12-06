@@ -1,0 +1,258 @@
+extends RefCounted
+## Cloudgrove: the sky kingdom that drifted from the trunk. It sits far north of the map and is reached by seed-pod.
+
+const CENTRE := Vector3(30, 0, -170)
+const NAME := "Cloudgrove"
+const LEVEL := 8       # needed to ride up
+const FEE := 40
+
+## Walkable ground, relative to CENTRE, in whole units. Rects touch but never overlap.
+const ISLES := [
+	Rect2(-6, 10, 12, 10),    # landing
+	Rect2(-14, -14, 28, 18),  # market
+	Rect2(-11, -34, 22, 14),  # palace court
+	Rect2(-36, -14, 16, 18),  # Netters' Rest village
+	Rect2(20, -14, 16, 18),   # wind garden
+]
+const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4), Rect2(14, -7, 6, 4),
+	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6)]
+## The wild islands, north of the village and of the garden.
+const WILDS := [Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22)]
+## kind, x, z (relative to CENTRE), level
+const FOES := [["bat", -33, -29, 9], ["bat", -23, -31, 9], ["wisp", -31, -35, 10], ["bat", -20, -37, 10], ["wisp", -34, -39, 11], ["shrill", -26, -39, 11], ["golem", -20, -27, 10],
+	["wisp", 21, -29, 10], ["wisp", 33, -31, 10], ["bat", 25, -35, 11], ["golem", 34, -37, 11], ["bat", 19, -38, 11], ["knell", 29, -39, 12], ["wisp", 36, -27, 10]]
+## Reputation needed for each title.
+const RANKS := [[0, "Visitor"], [100, "Friend of the Grove"], [300, "Windwright"], [500, "Skyfriend"]]
+## Dyes tint outfit and hat, for any class. [name, colour, reputation, story choice needed]
+const DYES := {"skyweave": ["Skyweave", "96ccff", 100, ""], "mistmint": ["Mistmint", "a0ffd8", 300, ""],
+	"rootbound": ["Rootbound", "e8d870", 400, "tie"], "unbound": ["Unbound", "c8a0ff", 400, "free"]}
+
+static func rank(rep: int) -> String:
+	var name := ""
+	for r in RANKS:
+		if rep >= r[0]:
+			name = r[1]
+	return name
+
+static func dye_open(id: String, flags: Dictionary) -> bool:
+	var d: Array = DYES[id]
+	return int(flags.sky_rep) >= d[2] and (d[3] == "" or flags.sky == d[3])
+
+## Shows what the story choice built.
+static func apply(world: Node, choice: String) -> void:
+	for side in ["tie", "free"]:
+		for n in world.get_tree().get_nodes_in_group("cg_" + side):
+			n.visible = choice == side
+
+static func holds(p: Vector3) -> bool:
+	return p.z < -110.0
+
+static func landing() -> Vector3:
+	return CENTRE + Vector3(0, 0, 15)
+
+static func rects() -> Array:
+	return (ISLES + WILDS + BRIDGES).map(func(r): return Rect2(r.position + Vector2(CENTRE.x, CENTRE.z), r.size))
+
+static func walkable(x: float, z: float) -> bool:
+	return rects().any(func(r): return r.has_point(Vector2(x, z)))
+
+static func build(world: Node) -> void:
+	var m: Dictionary = world.mats
+	var grass: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("7fb89a"), "", 31))
+	var white: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("dfe4ee"), "brick", 32), 0.7)
+	var blue: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("3f6fb0"), "roof", 33), 0.9)
+	var gold: Material = world._glow(Color("ffd36a"), 0.7)
+	var cloud: Material = world._glow(Color("cfd8f2"), 0.25)
+	var at := func(x: float, y: float, z: float) -> Vector3: return CENTRE + Vector3(x, y, z)
+
+	# ground, rock underneath, and a cloud sea far below
+	for r in ISLES:
+		var mid: Vector2 = r.get_center()
+		world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), grass)
+		var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
+		rock.scale = Vector3(r.size.x, 1.0, r.size.y)
+		rock.scale *= Vector3(0.9, 1.0, 0.9)
+	var wild: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("6c8aa8"), "", 34))
+	for r in WILDS:
+		var mid: Vector2 = r.get_center()
+		world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), wild)
+		var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
+		rock.scale = Vector3(r.size.x * 0.9, 1.0, r.size.y * 0.9)
+	for p in [Vector2(-36, -23), Vector2(-17, -33), Vector2(-28, -41), Vector2(37, -22), Vector2(17, -33), Vector2(24, -41), Vector2(-17, -23), Vector2(37, -40)]:
+		_tree(world, at.call(p.x, 0, p.y), Color("8fa8d8"))
+	for p in [Vector2(-29, -27), Vector2(-35, -36), Vector2(28, -27), Vector2(22, -34)]:       # broken sky stones
+		world._cyl(at.call(p.x, 0.55, p.y), 0.35, 0.75, 1.1, m.stone, 6)
+		world._collider(at.call(p.x, 0.5, p.y), Vector3(1.1, 1, 1.1))
+	_rim(world)
+	_story(world, gold, white)
+	for r in BRIDGES:
+		var mid: Vector2 = r.get_center()
+		world._box(at.call(mid.x, -0.15, mid.y), Vector3(r.size.x, 0.3, r.size.y), m.wood)
+	world._box(at.call(0, -16, -8), Vector3(220, 0.1, 160), world._glow(Color("8fa0d0"), 0.3))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 808
+	for i in 70:
+		var puff := SphereMesh.new()
+		puff.radius = rng.randf_range(2.0, 6.0)
+		puff.height = puff.radius * 0.7
+		puff.radial_segments = 10
+		puff.rings = 5
+		world._mesh(puff, at.call(rng.randf_range(-70, 70), rng.randf_range(-14, -9), rng.randf_range(-60, 40)), cloud)
+
+	# paved ways
+	world._box(at.call(0, 0.02, -4), Vector3(5, 0.04, 36), m.cobble)
+	world._box(at.call(0, 0.025, -5), Vector3(66, 0.04, 3), m.cobble)
+	world._box(at.call(0, 0.02, 15), Vector3(5, 0.04, 8), m.cobble)
+
+	_rails(world, gold)
+
+	# the palace, with two towers behind the Skyhall door
+	_house(world, at.call(0, 0, -30.9), 8.0, 3.4, 3.6, white, blue, gold)
+	for side in [-1.0, 1.0]:
+		_tower(world, at.call(side * 6.0, 0, -30.9), 6.0, white, blue, gold)
+		world._box(at.call(side * 2.2, 1.9, -29.1), Vector3(0.6, 1.8, 0.08), world._glow(Color("5a8cff"), 0.9))
+	_house(world, at.call(-9, 0, -9.5), 4.2, 3.0, 2.8, white, blue, gold)      # guild
+	_house(world, at.call(9, 0, -9.5), 4.2, 3.0, 2.8, white, blue, gold)       # inn
+	_house(world, at.call(-31, 0, -8.4), 3.2, 2.6, 2.2, m.plaster, blue, gold)  # village homes
+	_house(world, at.call(-24, 0, -8.4), 3.2, 2.6, 2.2, m.plaster, blue, gold)
+	for corner in [Vector2(-12.6, -12.6), Vector2(12.6, -12.6)]:
+		_tower(world, at.call(corner.x, 0, corner.y), 3.6, white, blue, gold)
+
+	# fountain, banners and lamps
+	world._cyl(at.call(6.5, 0.3, 0), 1.5, 1.7, 0.6, white, 14)
+	world._cyl(at.call(6.5, 0.65, 0), 1.2, 1.2, 0.06, world._glow(Color("70d0ff"), 1.2), 14)
+	world._collider(at.call(6.5, 0.5, 0), Vector3(3.0, 1, 3.0))
+	for p in [Vector2(-3.2, 2), Vector2(3.2, 2), Vector2(-3.2, -12), Vector2(3.2, -12), Vector2(-3.2, -22), Vector2(3.2, -22), Vector2(-28, -3), Vector2(28, -3), Vector2(3.2, 12)]:
+		world._cyl(at.call(p.x, 1.0, p.y), 0.07, 0.09, 2.0, m.wood, 6)
+		world._box(at.call(p.x, 2.15, p.y), Vector3(0.3, 0.35, 0.3), world._glow(Color("9fe8ff"), 2.0))
+		world._collider(at.call(p.x, 0.5, p.y), Vector3(0.2, 1, 0.2))
+		world._light(at.call(p.x, 2.1, p.y + 0.2), Color("9fd8ff"), 1.0, 6.0, false)
+
+	# wind garden and village trees
+	for p in [Vector2(23, -11), Vector2(28, -12), Vector2(33, -11), Vector2(33, 1), Vector2(23, 1), Vector2(-34, -12), Vector2(-34, 1), Vector2(-21.5, 1.5), Vector2(-12, 1.5), Vector2(-9, -32), Vector2(9, -32)]:
+		_tree(world, at.call(p.x, 0, p.y), Color("f0a8d0") if p.x > 20.0 else Color("a8e0c8"))
+	for i in 3:       # chimes that sing in the wind
+		var x := 25.0 + i * 3.0
+		world._cyl(at.call(x, 1.1, -3), 0.08, 0.08, 2.2, m.wood, 6)
+		world._cyl(at.call(x, 2.1, -3), 0.12, 0.35, 0.5, gold, 8)
+		world._collider(at.call(x, 0.5, -3), Vector3(0.3, 1, 0.3))
+	# the seed-pod moored at the landing
+	var pod := SphereMesh.new()
+	pod.radius = 1.4
+	pod.height = 2.2
+	world._mesh(pod, at.call(5.0, 1.3, 18.0), m.wood)
+	world._collider(at.call(5.0, 0.5, 18.0), Vector3(2.2, 1, 2.2))
+
+## A fluffy bank of cloud hugging every island. One MultiMesh, so it costs a single draw.
+static func _rim(world: Node) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 909
+	var step := 2 if preload("res://scripts/lite.gd").on() else 1
+	var spots: Array = []
+	for local in ISLES + WILDS:
+		var r := Rect2(local.position + Vector2(CENTRE.x, CENTRE.z), local.size)
+		var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+		for side in 4:
+			var from: Vector2 = corners[side]
+			var along: Vector2 = corners[(side + 1) % 4] - from
+			var out := Vector2(along.y, -along.x).normalized()
+			for i in range(0, int(along.length()) + 1, step):
+				for layer in 2:
+					var size := rng.randf_range(0.7, 1.15) * (1.0 if layer == 0 else 1.4) * (1.2 if step == 2 else 1.0)
+					var p: Vector2 = from + along.normalized() * (i + rng.randf_range(-0.3, 0.3)) + out * (size * 0.75 + layer * 0.9)
+					# never over ground someone can stand on
+					if walkable(p.x, p.y) or walkable(p.x - out.x * size, p.y - out.y * size) and not r.grow(0.1).has_point(p - out * size):
+						continue
+					spots.append(Transform3D(Basis().scaled(Vector3(size, size * 0.55, size)), Vector3(p.x, -0.8 - layer * 0.6 + rng.randf_range(-0.15, 0.15), p.y)))
+	var ball := SphereMesh.new()
+	ball.radius = 1.0
+	ball.height = 2.0
+	ball.radial_segments = 10
+	ball.rings = 5
+	var soft := StandardMaterial3D.new()
+	soft.albedo_color = Color("f4f6ff")
+	soft.emission_enabled = true
+	soft.emission = Color("8c9ad0")
+	soft.emission_energy_multiplier = 0.35
+	soft.roughness = 1.0
+	ball.material = soft
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = ball
+	many.instance_count = spots.size()
+	for i in spots.size():
+		many.set_instance_transform(i, spots[i])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(node)
+
+## Both endings are built hidden; apply() shows the chosen one.
+static func _story(world: Node, gold: Material, white: Material) -> void:
+	var braid: Material = world._glow(Color("c89838"), 0.2)
+	for side in [-5.4, 5.4]:      # re-tied: golden tethers run down toward the trunk
+		var rope: MeshInstance3D = world._cyl(CENTRE + Vector3(side, -5.6, 23.6), 0.14, 0.14, 14.0, braid, 8)
+		rope.rotation_degrees.x = -32.0
+		var knot: MeshInstance3D = world._cyl(CENTRE + Vector3(side, 0.35, 19.7), 0.14, 0.2, 0.8, braid, 8)
+		for n in [rope, knot]:
+			n.add_to_group("cg_tie")
+			n.visible = false
+	var violet: Material = world._glow(Color("b88cff"), 0.8)
+	for p in [Vector2(-12.5, 2.0), Vector2(12.5, 2.0), Vector2(-9.5, -21.5), Vector2(9.5, -21.5), Vector2(-5.5, 11.0), Vector2(4.2, 11.0)]:      # free: tall sails
+		var mast: MeshInstance3D = world._cyl(CENTRE + Vector3(p.x, 2.0, p.y), 0.09, 0.12, 4.0, white, 6)
+		var sail: MeshInstance3D = world._box(CENTRE + Vector3(p.x + 0.7, 3.0, p.y), Vector3(1.3, 1.7, 0.06), violet)
+		for n in [mast, sail]:
+			n.add_to_group("cg_free")
+			n.visible = false
+
+## Posts, and an invisible wall wherever ground meets open sky.
+static func _rails(world: Node, gold: Material) -> void:
+	var all := rects()
+	var bounds: Rect2 = all[0]
+	for r in all:
+		bounds = bounds.merge(r)
+	for ix in range(int(bounds.position.x), int(bounds.end.x)):
+		for iz in range(int(bounds.position.y), int(bounds.end.y)):
+			var c := Vector2(ix + 0.5, iz + 0.5)
+			if not walkable(c.x, c.y):
+				continue
+			for dir in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				var next: Vector2 = c + dir
+				if walkable(next.x, next.y):
+					continue
+				var edge: Vector2 = c + dir * 0.9
+				var wide := Vector3(0.8, 2, 1.04) if dir.x != 0.0 else Vector3(1.04, 2, 0.8)
+				world._collider(Vector3(edge.x, 1, edge.y), wide)
+				if (ix + iz) % 2 == 0:
+					var post: Vector2 = c + dir * 0.45
+					world._box(Vector3(post.x, 0.35, post.y), Vector3(0.14, 0.7, 0.14), world.mats.wood)
+					world._box(Vector3(post.x, 0.75, post.y), Vector3(0.18, 0.1, 0.18), gold)
+
+static func _house(world: Node, pos: Vector3, w: float, d: float, h: float, wall: Material, roof: Material, gold: Material) -> void:
+	world._box(pos + Vector3(0, h / 2.0, 0), Vector3(w, h, d), wall)
+	world._collider(pos + Vector3(0, 1, 0), Vector3(w, 2, d))
+	var prism := PrismMesh.new()
+	prism.size = Vector3(w + 0.7, 1.3, d + 0.6)
+	world._mesh(prism, pos + Vector3(0, h + 0.65, 0), roof)
+	world._box(pos + Vector3(0, h + 0.05, d / 2.0 + 0.05), Vector3(w + 0.3, 0.16, 0.12), gold)
+	world._box(pos + Vector3(0, 0.7, d / 2.0 + 0.04), Vector3(0.85, 1.4, 0.08), world.mats.wood)
+	for side in [-1.0, 1.0]:
+		world._box(pos + Vector3(side * w * 0.3, 1.3, d / 2.0 + 0.04), Vector3(0.6, 0.7, 0.08), world.mats.window)
+
+static func _tower(world: Node, pos: Vector3, h: float, wall: Material, roof: Material, gold: Material) -> void:
+	world._cyl(pos + Vector3(0, h / 2.0, 0), 0.9, 1.05, h, wall, 10)
+	world._cyl(pos + Vector3(0, h + 0.9, 0), 0.0, 1.35, 1.8, roof, 10)
+	world._cyl(pos + Vector3(0, h + 2.0, 0), 0.12, 0.12, 0.35, gold, 6)
+	world._box(pos + Vector3(0, h * 0.7, 0.96), Vector3(0.35, 0.6, 0.1), world.mats.window)
+	world._collider(pos + Vector3(0, 1, 0), Vector3(1.9, 2, 1.9))
+
+static func _tree(world: Node, pos: Vector3, c: Color) -> void:
+	world._cyl(pos + Vector3(0, 0.8, 0), 0.14, 0.22, 1.6, world.mats.wood, 6)
+	for part in [[Vector3(0, 2.0, 0), 0.95], [Vector3(-0.5, 1.7, 0.2), 0.6], [Vector3(0.55, 1.75, 0), 0.65]]:
+		var ball := SphereMesh.new()
+		ball.radius = part[1]
+		ball.height = part[1] * 1.5
+		ball.radial_segments = 8
+		ball.rings = 4
+		world._mesh(ball, pos + part[0], world._glow(c, 0.15))
+	world._collider(pos + Vector3(0, 0.5, 0), Vector3(0.5, 1, 0.5))
