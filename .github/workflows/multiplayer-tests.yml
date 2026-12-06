@@ -1,0 +1,27 @@
+name: Bellroot Multiplayer Prototype
+
+on:
+  push:
+    paths:
+      - 'multiplayer/server/**'
+      - '.github/workflows/multiplayer-tests.yml'
+  pull_request:
+    paths:
+      - 'multiplayer/server/**'
+      - '.github/workflows/multiplayer-tests.yml'
+
+jobs:
+  authoritative-server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: multiplayer/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'multiplayer/server/package-lock.json'
+      - run: npm ci --ignore-scripts
+      - run: npm test
