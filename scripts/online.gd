@@ -4,6 +4,7 @@ extends Node3D
 ## Server remains authoritative for network player and enemy positions.
 const SERVER_TICK := 0.1
 const CONNECT_TIMEOUT := 8.0
+const Visual := preload("res://scripts/online_visual.gd")
 var game: Node
 var socket: WebSocketPeer = WebSocketPeer.new()
 var connecting := false
@@ -20,6 +21,8 @@ var enemies := {}
 var event_state := {}
 var ghosts := {}
 var echoes := {}
+var self_avatar: Node3D
+var previous_pause := false
 
 func _url() -> String:
 	var from_env: String = OS.get_environment("BELLROOT_MULTIPLAYER_URL")
@@ -51,6 +54,22 @@ func toggle() -> void:
 	connect_elapsed = 0.0
 	_notify("Connecting to the online prototype ...")
 
+func _enter_online_preview() -> void:
+	if game == null or game.player == null:
+		return
+	previous_pause = get_tree().paused
+	game.player.visible = false
+	game.player.set_physics_process(false)
+	# Freeze offline AI/quest physics; keep this opt-in preview detached from saves.
+	get_tree().paused = true
+
+func _leave_online_preview() -> void:
+	if game == null or game.player == null:
+		return
+	game.player.visible = true
+	game.player.set_physics_process(true)
+	get_tree().paused = previous_pause
+
 func disconnect_online(notify_player := true) -> void:
 	var was_active := connected or connecting
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
@@ -66,6 +85,11 @@ func disconnect_online(notify_player := true) -> void:
 	players.clear()
 	enemies.clear()
 	event_state.clear()
+	if is_instance_valid(self_avatar):
+		self_avatar.queue_free()
+	self_avatar = null
+	if was_active:
+		_leave_online_preview()
 	for n in ghosts.values():
 		n.queue_free()
 	for n in echoes.values():
@@ -108,6 +132,12 @@ func _process(delta: float) -> void:
 			_receive(value)
 	if not connected:
 		return
+	if is_instance_valid(self_avatar) and game != null:
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		if camera != null:
+			var anchor: Vector3 = self_avatar.global_position
+			camera.global_position = camera.global_position.lerp(anchor + Vector3(0, 9.5, 17.0), 1.0 - exp(-6.0 * delta))
+			camera.look_at(anchor + Vector3(0, 0.8, -0.6))
 	tick += delta
 	if tick >= SERVER_TICK:
 		tick = 0.0
@@ -125,7 +155,8 @@ func _receive(data: Dictionary) -> void:
 				peer_id = str(data.id)
 				connecting = false
 				connected = true
-				_notify("Online room joined (developer preview)")
+				_enter_online_preview()
+				_notify("Online room joined (separate server combat preview)")
 		"snapshot":
 			_update_entities(data)
 		"event":
@@ -133,29 +164,11 @@ func _receive(data: Dictionary) -> void:
 		"error":
 			_notify("Online server: " + str(data.get("code", "error")))
 
-func _marker(name: String, color: Color, is_enemy := false) -> Node3D:
-	var root := Node3D.new()
-	var model := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.36 if not is_enemy else 0.28
-	sphere.height = 0.75 if not is_enemy else 0.56
-	model.mesh = sphere
-	model.position.y = 0.4
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	model.material_override = material
-	root.add_child(model)
-	var title := Label3D.new()
-	title.text = name
-	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	title.position.y = 1.4
-	title.font_size = 28
-	title.pixel_size = 0.007
-	title.outline_size = 8
-	root.add_child(title)
-	add_child(root)
-	return root
+func _visual(name: String, kind: String, is_enemy := false) -> Node3D:
+	var actor: Node3D = Visual.new()
+	actor.configure(name, kind, is_enemy)
+	add_child(actor)
+	return actor
 
 func _update_entities(data: Dictionary) -> void:
 	if not data.get("players", null) is Array or not data.get("event", null) is Dictionary:
@@ -172,11 +185,14 @@ func _update_entities(data: Dictionary) -> void:
 			continue
 		players[id] = entry
 		if id == peer_id:
+			if not is_instance_valid(self_avatar):
+				self_avatar = _visual(str(entry.get("name", "Bellkeeper")), str(entry.get("class_id", "bellstaff")))
+			self_avatar.apply_snapshot(entry)
 			continue
 		visible_ids[id] = true
 		if not ghosts.has(id):
-			ghosts[id] = _marker(str(entry.get("name", "Bellkeeper")), Color("68caf2"))
-		ghosts[id].position = Vector3(clampf(float(entry.x), -30, 30), 0, clampf(float(entry.z), -30, 30))
+			ghosts[id] = _visual(str(entry.get("name", "Bellkeeper")), str(entry.get("class_id", "bellstaff")))
+		ghosts[id].apply_snapshot(entry)
 	for id in ghosts.keys():
 		if not visible_ids.has(id):
 			ghosts[id].queue_free()
@@ -195,8 +211,8 @@ func _update_entities(data: Dictionary) -> void:
 			enemies[id] = entry
 			active_ids[id] = true
 			if not echoes.has(id):
-				echoes[id] = _marker("Discord echo", Color("ec6767"), true)
-			echoes[id].position = Vector3(clampf(float(entry.x), -30, 30), 0, clampf(float(entry.z), -30, 30))
+				echoes[id] = _visual("Discord echo", str(entry.get("kind", "imp")), true)
+			echoes[id].apply_snapshot(entry)
 	for id in echoes.keys():
 		if not active_ids.has(id):
 			echoes[id].queue_free()
@@ -224,3 +240,8 @@ func attack_echo() -> void:
 			nearest = id
 	if nearest != "":
 		_send({"type": "attack", "target_id": nearest})
+
+
+func respawn_online() -> void:
+	if connected and players.has(peer_id) and not bool(players[peer_id].get("alive", true)):
+		_send({"type": "action", "name": "respawn"})

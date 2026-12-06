@@ -189,6 +189,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	# Never connects without a deliberate F8 developer action.
 	online = Online.new()
 	online.game = self
+	online.process_mode = Node.PROCESS_MODE_ALWAYS
 	world.add_child(online)
 	update_world()
 
@@ -1365,6 +1366,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			online.event_action()
 		elif started and k == KEY_F6:
 			online.attack_echo()
+		elif started and k == KEY_F5:
+			online.respawn_online()
 		elif started and (k == KEY_Q or k == KEY_E) and hud.flip_menu(-1 if k == KEY_Q else 1):
 			pass
 		elif started and k == KEY_O:
