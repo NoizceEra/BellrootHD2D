@@ -15,6 +15,8 @@ const Paths := preload("res://scripts/paths.gd")
 const Lore := preload("res://scripts/lore.gd")
 const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
+const SkySecrets := preload("res://scripts/sky_secrets.gd")
+const WorldMoments := preload("res://scripts/world_moments.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -446,6 +448,9 @@ func _talk() -> void:
 	var response: String = Community.reaction(game.flags, npc)
 	if response != "":
 		_text(col, response, 14, Color("a8eac9"), 440.0)
+	var sky_response: String = SkySecrets.keeper_response(game.flags, npc)
+	if sky_response != "":
+		_text(col, sky_response, 14, Color("bde8ff"), 440.0)
 	if Lore.VOICES.has(npc):
 		var testimony: Array = Lore.voice(npc)
 		if npc in game.flags.testimonies:
@@ -651,6 +656,29 @@ func _journal() -> void:
 			_text(body, "%s — %s" % [Heritage.SITES[id].name, state], 14, Color("bfe8c0"), 520.0)
 			if state == "Restored":
 				_text(body, Community.description(game.flags, id), 13, Color("f4ead4"), 520.0)
+		if region == "Cloudgrove":
+			var echoes: Array = SkySecrets.discovered(game.flags)
+			hud.divider(body)
+			hud._heading(body, "Sky Echoes  %d/%d" % [echoes.size(), SkySecrets.SITES.size()], 18, Color("ffd84a"))
+			_text(body, "Search the five sky districts for small glowing records. Accounts may contradict each other.", 13, Color("c8c0e0"), 520.0)
+			for id in echoes:
+				_text(body, SkySecrets.SITES[id].name, 15, Color("bfe8c0"), 520.0)
+				_text(body, SkySecrets.SITES[id].record, 13, Color("f4ead4"), 520.0)
+		for region_id in WorldMoments.TRAILS:
+			var trail: Dictionary = WorldMoments.TRAILS[region_id]
+			if region != trail.zone:
+				continue
+			var found_count: int = WorldMoments.clue_count(game.flags, region_id)
+			hud.divider(body)
+			hud._heading(body, "%s  %d/%d" % [trail.title, found_count, trail.steps.size()], 18, Color("ffd84a"))
+			_text(body, "Follow the violet clues in order. Each record belongs to its witness, not to a settled history.", 13, Color("c8c0e0"), 520.0)
+			for i in found_count:
+				_text(body, str(trail.steps[i].name) + ": " + str(trail.steps[i].record), 13, Color("f4ead4"), 520.0)
+		for event_id in WorldMoments.EVENTS:
+			if WorldMoments.EVENTS[event_id].zone != region:
+				continue
+			hud.divider(body)
+			_text(body, "%s: %d gathering(s) hosted" % [WorldMoments.EVENTS[event_id].name, WorldMoments.event_count(game.flags, event_id)], 14, Color("bfe8c0"))
 		hud.divider(body)
 		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
 		for id in game.flags.testimonies:

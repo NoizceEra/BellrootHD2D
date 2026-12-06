@@ -1,0 +1,35 @@
+# Bellroot Development Roadmap
+Updated December 6, 2026 — working implementation status, not new canon.
+
+This status board implements the direction in [Narrative GDD](NARRATIVE_GDD.md), [Regional, Multiplayer & Living World GDD](WORLD_AND_MULTIPLAYER_GDD.md) and [Decision Log](DECISIONS.md). Owner-approved decisions supersede this board. The separate Master GDD should be checked before locking new world lore.
+
+## Current production baseline — PR #3
+- The Chimecross/Great Tree solo narrative, five free-mix callings, equipment, eight Chorlings, exploration, dungeons and Storybook HUD.
+- Cloudgrove's ferry, districts and buildings, regional quests, five restorative monuments, communal projects and solo Chorus combat.
+- An *opt-in development multiplayer prototype* with authoritative server tests; **not a hosted public multiplayer service**. Static Vercel production currently serves the single-player game.
+- Production code and web export are built from `main` at merge `d3d200f`.
+
+## Pass 9–10 — in progress, Draft PR #4
+1. **Living citizens:** five Cloudgrove quest givers have island-safe routes, different rests/speeds, moving labels and interaction pauses. Regression and patrol smoke tests.
+2. **Sky Echoes:** five discoverable environmental records, one for each new inhabited sky district, with small existing-material and XP rewards. Persistent one-time claims and discovered-only Field Notes. Five keeper NPCs respond to recovered records. No new regional weather or main-story gate.
+3. **Story objective:** contrast local calendars, flight routes, observations and trade records while leaving the origin of the Bell and Cloudgrove's tie/free outcome unresolved. Local testimony is not absolute historical truth.
+4. **Release gate:** complete full Godot selftest and manual in-engine visual/interaction check before merging. No production deployment from a draft branch.
+
+## Next suggested rounds (not implemented)
+- **Regional living world:** limited optional village errands, shared garden construction reactions, environmental changes that do not interfere with current quests.
+- **Ambient mysteries:** short clue trails in Fogwood and Weeping Roots, multiple NPC perspectives, and journal tracking after discovery.
+- **Playable polish:** visual/camera QA for new sky markers, NPC routes, collision boundaries, Storybook journal readability and mobile sizing.
+- **Networking hardening:** isolated authoritative small-party tests, identity/rate limits, inventory/reward persistence design and controlled server staging *before* public multiplayer.
+- **Long-horizon expansion:** develop civilizations and cultural histories only after verifying art, lore, regions, economy and story pacing; never assume a single species shares one viewpoint.
+
+## Guardrails
+Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's irreversible political choice, and solo-compatible progression. Do not define who made the Great Bell, why it fractured, or whether different kingdoms literally occupy different ages. Later online world state needs server authority and abuse prevention.
+
+## Pass 11 — optional village events and history trails (draft PR #4)
+- Fogwood: **Footsteps That Return**, three sequential Violet Echo objects near the original path. Journal records become visible only after inspecting each one.
+- Weeping Roots: **The Drowned Calendar**, three sequential clues near the rain-washed old stones. Every clue gives one existing material and 25 XP, recorded once via the current chest/save keys.
+- Chimecross: **Lantern-Mending Circle**, a repeatable peaceful gathering that consumes two Gale Feathers, grants 35 XP and four local resonance.
+- Cloudgrove: **Sky-Kite Gathering**, a repeatable shared-culture-themed solo event consuming two Kitefen Silk, granting 45 XP and four regional resonance.
+- Six violet clue markers and two gold gathering markers are non-colliding storybook environmental props. Field Notes show only previously discovered clues and hosted gathering counts.
+- These are offline, per-save interactions, not synchronized festivals or server-authoritative multiplayer events; they never change fixed weather, main quest gates, or Cloudgrove's tie/free decision. Exact circumstances of the historical clues remain ambiguous.
+- Release gate: run syntax checks, isolated interaction smoke, full Godot selftest and visual/gameplay QA; do not automatically publish draft work.

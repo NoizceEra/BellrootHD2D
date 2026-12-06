@@ -808,7 +808,7 @@ func _screenshot(path: String) -> void:
 			game.hud.banner_time = 0.0
 	var spots := {"--orchard": Vector3(20, 0, 1.5), "--roots": Vector3(20, 0, 34.5), "--fogwood": Vector3(30, 0, -34), "--rime": Vector3(-6, 0, -35),
 		"--storm": Vector3(88, 0, 2), "--boss": Vector3(52, 0, 2.5), "--fogboss": Vector3(61, 0, -41), "--rimeboss": Vector3(-6, 0, -44), "--stormboss": Vector3(97, 0, 34),
-		"--chorling": Vector3(18, 0, 33), "--fight": Vector3(18, 0, 1), "--wheel": Vector3(3.5, 0, 0.0)}
+		"--chorling": Vector3(18, 0, 33), "--fog-trail": Vector3(38, 0, -31), "--roots-trail": Vector3(25, 0, 30), "--sky-echo": Vector3(83, 0, -173), "--festival": Vector3(2.0, 0, 10.0), "--fight": Vector3(18, 0, 1), "--wheel": Vector3(3.5, 0, 0.0)}
 	for flag in spots:
 		if flag in args:
 			_party(spots[flag], ["bow", "blades", "windhook"])

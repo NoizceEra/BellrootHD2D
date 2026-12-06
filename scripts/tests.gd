@@ -659,7 +659,8 @@ func run() -> void:
 		town.on_kill(discord)
 	check(Items.count(f, "shard") == 3 and town.finish("bounty") and f.bounty == 1 and not f.quests.has("bounty"), "bounties repeat with a new target")
 	for id in Items.NPCS:
-		p.global_position = Items.NPCS[id].at + Vector3(0, 0, 1.0)
+		# Patrols can move after the world starts; greet their actual position.
+		p.global_position = town.npc_position(id) + Vector3(0, 0, 1.0)
 		check(town.nearby() == id, "can reach " + id)
 	p.global_position = Items.NPCS.tansy.at + Vector3(0, 0, 1.0)
 	for mode in ["bag", "journal"]:
@@ -1184,6 +1185,57 @@ func run() -> void:
 		print("unreachable in Cloudgrove: ", cg_cut_off)
 	check(cg_goals.size() == 24 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
 	check(["luma", "finch", "mira", "bellin", "aster"].all(func(n): return cg_sky.walkable(cg_people[n].at.x, cg_people[n].at.z)), "five new Cloudgrove townsfolk stand on walkable islands")
+	var cloud_walks_valid := true
+	for id in ["luma", "bellin", "finch", "aster", "mira"]:
+		var route: Dictionary = game.town.WALKS.get(id, {})
+		cloud_walks_valid = cloud_walks_valid and route.has("points") and route.has("speed")
+		for point in route.get("points", []):
+			cloud_walks_valid = cloud_walks_valid and cg_sky.walkable(point.x, point.z)
+	check(cloud_walks_valid, "five Cloudgrove residents have fully walkable daily routes")
+	var echoes = load("res://scripts/sky_secrets.gd")
+	check(echoes.SITES.size() == 5 and echoes.valid_positions(), "five disputed sky records are on walkable Cloudgrove islands")
+	var echo_flags := {"chests": []}
+	var echo_unique := true
+	for id in echoes.SITES:
+		var site: Dictionary = echoes.SITES[id]
+		echo_unique = echo_unique and echoes.nearby(site.at, echo_flags) == id
+		echo_unique = echo_unique and not echoes.discover(echo_flags, id).is_empty()
+		echo_unique = echo_unique and echoes.nearby(site.at, echo_flags) == ""
+		echo_unique = echo_unique and echoes.discover(echo_flags, id).is_empty()
+	check(echo_unique and echoes.discovered(echo_flags).size() == 5, "sky records can be found once, persist and cannot pay twice")
+	check(["luma", "bellin", "finch", "aster", "mira"].all(func(id): return echoes.keeper_response(echo_flags, id) != ""), "five sky keepers acknowledge recovered local histories")
+	check(echoes.keeper_response({"chests": []}, "mira") == "", "sky keepers do not spoil undiscovered histories")
+	check(echoes.discovered({"chests": []}).is_empty() and echoes.discovered({}).is_empty(), "new saves and old saves hide undiscovered sky histories")
+	check(game.sky_secret_nodes.size() == 5 and game.sky_secret_nodes.keys().all(func(id): return is_instance_valid(game.sky_secret_nodes[id])), "each sky record has a visible in-world marker")
+	var moments = load("res://scripts/world_moments.gd")
+	check(moments.valid_sites(), "historical clue trails and village events belong to their authored regions")
+	var trace_flags: Dictionary = {"chests": [], "bag": {"feather": 4, "kite_silk": 4}, "community_gatherings": {}}
+	var trace_ok := true
+	for key in moments.TRAILS:
+		var steps: Array = moments.TRAILS[key].steps
+		trace_ok = trace_ok and moments.clue_count(trace_flags, key) == 0
+		for index in steps.size():
+			var near: Array = moments.near_clue(steps[index].at, trace_flags)
+			trace_ok = trace_ok and near == [key, index]
+			trace_ok = trace_ok and not moments.take_clue(trace_flags, key, index).is_empty()
+			trace_ok = trace_ok and moments.take_clue(trace_flags, key, index).is_empty()
+		trace_ok = trace_ok and moments.clue_count(trace_flags, key) == steps.size()
+	check(trace_ok, "Fogwood and Weeping Roots clue trails reveal in order and never reward twice")
+	var events_ok := true
+	for event_id in moments.EVENTS:
+		events_ok = events_ok and moments.near_event(moments.EVENTS[event_id].at) == event_id
+		events_ok = events_ok and not moments.hold_event(trace_flags, event_id).is_empty()
+		events_ok = events_ok and moments.event_count(trace_flags, event_id) == 1
+		events_ok = events_ok and moments.event_available(trace_flags, event_id)
+		events_ok = events_ok and not moments.hold_event(trace_flags, event_id).is_empty()
+		events_ok = events_ok and moments.event_count(trace_flags, event_id) == 2
+		events_ok = events_ok and not moments.event_available(trace_flags, event_id)
+		events_ok = events_ok and moments.hold_event(trace_flags, event_id).is_empty()
+	check(events_ok, "village gatherings consume resources, repeat when funded and cannot give free rewards")
+	check(game.world_moment_nodes.size() == 6 and game.village_event_nodes.size() == 2, "six clues and two gatherings render in-world interaction scenery")
+
+
+
 	var cg_quests8: Array = ["cg_nursery", "cg_silks", "cg_routes", "cg_bellhouse", "cg_stargap"]
 	check(cg_quests8.all(func(q): return Items.QUESTS.has(q) and Items.NPCS.has(Items.QUESTS[q].giver)), "five new Cloudgrove quest givers have registered quests")
 	check(["dewdrift", "kitefen", "driftglass"].all(func(id): return cg_rooms2.FINDS.has(id) and cg_rooms2.gather_spot(id, 0).distance_to(cg_rooms2.gather_spot(id, 1)) > 2.0), "three Cloudgrove interiors have paired discoverable caches")

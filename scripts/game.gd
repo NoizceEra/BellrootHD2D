@@ -27,6 +27,8 @@ const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
 const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
 const Online := preload("res://scripts/online.gd")
+const SkySecrets := preload("res://scripts/sky_secrets.gd")
+const WorldMoments := preload("res://scripts/world_moments.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -86,6 +88,9 @@ var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
 var heritage_nodes := {}
+var sky_secret_nodes := {}
+var world_moment_nodes := {}
+var village_event_nodes := {}
 var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
@@ -158,6 +163,15 @@ func setup(w: Node3D, p: Node3D) -> void:
 		item_nodes[it.id] = _item_node(it)
 	for id in Heritage.SITES:
 		heritage_nodes[id] = _heritage_marker(id)
+	for id in SkySecrets.SITES:
+		sky_secret_nodes[id] = _sky_secret_marker(id)
+	for region in WorldMoments.TRAILS:
+		for i in WorldMoments.TRAILS[region].steps.size():
+			var key: String = WorldMoments.clue_key(region, i)
+			world_moment_nodes[key] = _story_marker(WorldMoments.TRAILS[region].steps[i].at, Color("c4a0f9"), "?")
+	for id in WorldMoments.EVENTS:
+		village_event_nodes[id] = _story_marker(WorldMoments.EVENTS[id].at, Color("f4d28e"), "!")
+		_install_gathering_scenery(village_event_nodes[id])
 	for id in Data.GUARDIANS:
 		var g: Dictionary = Data.GUARDIANS[id]
 		guardians[id] = _spawn(id, g.at, g.level)
@@ -258,6 +272,17 @@ func tower_open() -> bool:
 func update_world() -> void:
 	Cloudgrove.apply(world, flags.sky)
 	update_heritage()
+	for id in sky_secret_nodes:
+		sky_secret_nodes[id].visible = not SkySecrets.claimed(flags, id)
+	for region in WorldMoments.TRAILS:
+		var active: int = WorldMoments.clue_count(flags, region)
+		for i in WorldMoments.TRAILS[region].steps.size():
+			world_moment_nodes[WorldMoments.clue_key(region, i)].visible = i == active
+	for id in village_event_nodes:
+		for stage in 3:
+			var pennant: Node = village_event_nodes[id].get_node_or_null("Celebration_%d" % (stage + 1))
+			if pennant != null:
+				pennant.visible = WorldMoments.event_count(flags, id) > stage
 	world.set_gate("log", flags.branch)
 	world.set_gate("tower", tower_open())
 	world.stream_water.visible = flags.warden
@@ -853,6 +878,16 @@ func nearby_prompt() -> String:
 	var wild := wild_chorling()
 	if wild != "":
 		return "[E]  Offer a Dewberry" if flags.dew > 0 else "The %s sniffs for a Dewberry" % Data.CHORLINGS[wild].name
+	var echo: String = SkySecrets.nearby(player.global_position, flags)
+	if echo != "":
+		return "[E]  Examine " + SkySecrets.SITES[echo].name
+	var fragment: Array = WorldMoments.near_clue(player.global_position, flags)
+	if not fragment.is_empty():
+		return "[E]  Examine " + WorldMoments.TRAILS[fragment[0]].steps[fragment[1]].name
+	var gathering: String = WorldMoments.near_event(player.global_position)
+	if gathering != "":
+		var work: Dictionary = WorldMoments.EVENTS[gathering]
+		return "[E]  %s (%d %s)" % [work.name, int(work.cost), Items.ITEMS[work.item].name]
 	for a in allies:
 		if a.global_position.distance_to(player.global_position) < 1.8:
 			var c: Dictionary = Data.CLASSES[a.class_id]
@@ -888,6 +923,10 @@ func interact() -> void:
 	if town.interact():
 		return
 	if interact_heritage():
+		return
+	if collect_sky_secret():
+		return
+	if interact_world_moment():
 		return
 	if Interiors.interact(self):
 		return
@@ -1439,3 +1478,134 @@ func add_resonance(zone: String, amount: int) -> void:
 	if Lore.resonance_state(old) != Lore.resonance_state(now):
 		hud.toast("%s is now %s" % [zone, Lore.resonance_state(now)])
 	save_game()
+
+## Small non-colliding, discoverable environmental records in the sky kingdom.
+func _sky_secret_marker(id: String) -> Node3D:
+	var site: Dictionary = SkySecrets.SITES[id]
+	var node := Node3D.new()
+	node.position = site.at
+	world.add_child(node)
+	var bulb := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.32
+	mesh.height = 0.64
+	bulb.mesh = mesh
+	bulb.position.y = 0.6
+	bulb.material_override = combat.glow(Color("9ce9e0"), 0.8)
+	node.add_child(bulb)
+	var rim := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.4
+	torus.outer_radius = 0.54
+	rim.mesh = torus
+	rim.position.y = 0.15
+	rim.material_override = combat.glow(Color("ffe5a2"), 0.7)
+	node.add_child(rim)
+	var label := Label3D.new()
+	label.text = "?"
+	label.position.y = 1.65
+	label.font_size = 65
+	label.pixel_size = 0.006
+	label.outline_size = 12
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.modulate = Color("fff0c5")
+	node.add_child(label)
+	return node
+
+## Discover once; recording a disputed memory never resolves the Tree's history.
+func collect_sky_secret() -> bool:
+	var id: String = SkySecrets.nearby(player.global_position, flags)
+	if id == "":
+		return false
+	var record: Dictionary = SkySecrets.discover(flags, id)
+	if record.is_empty():
+		return false
+	Items.add(flags, record.item, 1)
+	player.gain_xp(int(record.xp))
+	sfx.play("quest")
+	hud.show_dialog(record.name, record.record + "\n\nFound: " + Items.ITEMS[record.item].name + "  |  +%d XP\nRecorded in Field Notes." % int(record.xp))
+	if sky_secret_nodes.has(id):
+		sky_secret_nodes[id].visible = false
+	save_game()
+	return true
+
+## Reusable small, non-colliding story marker for optional clues and gatherings.
+func _story_marker(position: Vector3, color: Color, symbol: String) -> Node3D:
+	var node := Node3D.new()
+	node.position = position
+	world.add_child(node)
+	var pedestal := MeshInstance3D.new()
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = 0.3
+	cylinder.bottom_radius = 0.43
+	cylinder.height = 0.32
+	pedestal.mesh = cylinder
+	pedestal.position.y = 0.15
+	pedestal.material_override = combat.glow(color.darkened(0.35), 0.35)
+	node.add_child(pedestal)
+	var lamp := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.25
+	sphere.height = 0.5
+	lamp.mesh = sphere
+	lamp.position.y = 0.52
+	lamp.material_override = combat.glow(color, 0.75)
+	node.add_child(lamp)
+	var sign := Label3D.new()
+	sign.text = symbol
+	sign.position.y = 1.25
+	sign.font_size = 48
+	sign.pixel_size = 0.007
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.modulate = Color("fff1c8")
+	node.add_child(sign)
+	return node
+
+## A modest visible keepsake for each village gathering, up to three ribbons.
+## These never obstruct a road and are rebuilt from the saved event counts.
+func _install_gathering_scenery(root: Node3D) -> void:
+	for stage in 3:
+		var flag := MeshInstance3D.new()
+		flag.name = "Celebration_%d" % (stage + 1)
+		var cloth := BoxMesh.new()
+		cloth.size = Vector3(0.44, 0.16, 0.055)
+		flag.mesh = cloth
+		flag.position = Vector3(-0.8 + stage * 0.8, 1.65 + stage % 2 * 0.25, -0.2)
+		flag.material_override = combat.glow([Color("a7e5d3"), Color("f4c9e0"), Color("d0c0f9")][stage], 0.35)
+		root.add_child(flag)
+
+## Clue trails are discovered in order. One-time personal history and materials;
+## festivals are repeatable only by spending normal inventory materials.
+func interact_world_moment() -> bool:
+	var fragment: Array = WorldMoments.near_clue(player.global_position, flags)
+	if not fragment.is_empty():
+		var region: String = fragment[0]
+		var index: int = int(fragment[1])
+		var found: Dictionary = WorldMoments.take_clue(flags, region, index)
+		if found.is_empty():
+			return false
+		Items.add(flags, found.item, 1)
+		player.gain_xp(25)
+		sfx.play("quest")
+		hud.show_dialog(found.name, found.record + "\n\nRecovered: %s  |  +25 XP\nRecorded in Field Notes." % Items.ITEMS[found.item].name)
+		update_world()
+		save_game()
+		return true
+	var id: String = WorldMoments.near_event(player.global_position)
+	if id == "":
+		return false
+	var event: Dictionary = WorldMoments.EVENTS[id]
+	if not WorldMoments.event_available(flags, id):
+		hud.show_dialog(event.name, "The gathering needs %d %s. Bring materials and join when ready." % [int(event.cost), Items.ITEMS[event.item].name])
+		return true
+	var result: Dictionary = WorldMoments.hold_event(flags, id)
+	if result.is_empty():
+		return false
+	player.gain_xp(int(result.xp))
+	add_resonance(result.zone, int(result.resonance))
+	update_world()
+	sfx.play("quest")
+	hud.show_dialog(result.name, result.record + "\n\n+%d XP, +%d regional resonance. Gatherings hosted: %d" % [
+		int(result.xp), int(result.resonance), WorldMoments.event_count(flags, id)])
+	save_game()
+	return true
