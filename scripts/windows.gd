@@ -7,6 +7,7 @@ const Look := preload("res://scripts/look.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Graphs := preload("res://scripts/graphs.gd")
 const Paths := preload("res://scripts/paths.gd")
+const Lore := preload("res://scripts/lore.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -527,6 +528,20 @@ func _craft() -> void:
 	info = _text(body, "", 13, Color("c8c0e0"), 560.0)
 
 func _journal() -> void:
+	var tabs := _row(body, 8)
+	_button(tabs, "Story & Quests", func(): tab = 0, 180.0, tab != 0)
+	_button(tabs, "Field Notes", func(): tab = 1, 180.0, tab != 1)
+	if tab == 1:
+		var region: String = game.zone_at(game.player.global_position)
+		var entry: Array = Lore.note(region)
+		hud._heading(body, region, 19, Color("ffd84a"))
+		_text(body, entry[0], 16, Color("bfe8c0"), 520.0)
+		_text(body, entry[1], 15, Color("f4ead4"), 520.0)
+		hud.divider(body)
+		hud._heading(body, "The Bellkeeper's Primer", 18, Color("ffd84a"))
+		_text(body, "We were taught that the Great Tree holds our world, and the Bell gives its passing ages a rhythm. Yet even our elders disagree about what came before. A repaired bell can help a village without answering every question about the Great Bell.", 15, Color("f4ead4"), 520.0)
+		_text(body, "Different places keep different stories. Ask, listen, and leave room for what you do not yet know.", 14, Color("c8c0e0"), 520.0)
+		return
 	var story: Array = game.quest_info()
 	hud._heading(body, "Story:  %s" % story[0], 18, Color("ffd84a"))
 	_text(body, story[1], 14, Color("f4ead4"), 520.0)
