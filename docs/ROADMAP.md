@@ -44,3 +44,8 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 - Both three-stage historical investigations now unlock optional resource-funded fieldwork at the first clue site. Fogwood players help rehang trail lanterns using Gale Feathers; Weeping Roots players shelter disputed records with Bark.
 - Three visible decoration stages persist from the existing `community_gatherings` save dictionary, with XP and local Resonance paid only after materials are consumed.
 - Dedicated pure-logic smoke, scene activation/decoration smoke, and full Godot regression gates; manual web/mobile inspection remains pending. See [Milestone 12](MILESTONE_12.md).
+
+## Pass 13 — Reedmarsh first signs (initial draft slice)
+- A one-time Reedmark Tally in Reedmarsh offers an optional 25 XP / Bark discovery and unlocks a Field Notes record about a conflicting system of marsh flood and bloom reckoning.
+- No turtle NPC, new species art, or certainty about the artifact's origins is implied. Future first contact with upright turtles should be a character-led, culturally diverse quest with matching art quality, after GDD review.
+- The first slice uses the existing `chests` save flag and keeps fixed weather and main-story progression untouched. See [MILESTONE_13](MILESTONE_13.md).

@@ -82,5 +82,20 @@ func _run() -> void:
 			push_error("VISUAL_FAIL: restored fieldwork decoration stages " + region)
 			quit(1)
 			return
-	print("VISUAL_PASS: clues, recollections, village props and regional care decorations")
+	if not is_instance_valid(game.marsh_record_node) or not game.marsh_record_node.visible:
+		push_error("VISUAL_FAIL: missing fresh Reedmark site")
+		quit(1)
+		return
+	game.player.global_position = Moments.MARSH_RECORD.at
+	if not Moments.near_marsh_record(game.player.global_position, game.flags) or game.town.nearby() != "":
+		push_error("VISUAL_FAIL: Reedmark interaction location")
+		quit(1)
+		return
+	Moments.claim_marsh_record(game.flags)
+	game.update_world()
+	if game.marsh_record_node.visible:
+		push_error("VISUAL_FAIL: claimed Reedmark site did not disappear")
+		quit(1)
+		return
+	print("VISUAL_PASS: regional care decorations, history markers and Reedmark discovery")
 	quit(0)

@@ -667,6 +667,10 @@ func _journal() -> void:
 			for id in echoes:
 				_text(body, SkySecrets.SITES[id].name, 15, Color("bfe8c0"), 520.0)
 				_text(body, SkySecrets.SITES[id].record, 13, Color("f4ead4"), 520.0)
+		if region == "Reedmarsh" and WorldMoments.marsh_record_claimed(game.flags):
+			hud.divider(body)
+			hud._heading(body, WorldMoments.MARSH_RECORD.name, 18, Color("a8eac9"))
+			_text(body, WorldMoments.MARSH_RECORD.record, 13, Color("f4ead4"), 520.0)
 		for region_id in WorldMoments.TRAILS:
 			var trail: Dictionary = WorldMoments.TRAILS[region_id]
 			if region != trail.zone:

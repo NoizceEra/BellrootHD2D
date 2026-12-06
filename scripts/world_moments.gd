@@ -55,6 +55,28 @@ const FIELDWORK := {
 	}
 }
 
+## Optional first sign of a wider marsh culture. Provenance remains uncertain.
+const MARSH_RECORD := {
+	"name": "The Reedmark Tally", "zone": "Reedmarsh", "at": Vector3(125, 0, -36),
+	"item": "bark", "xp": 25,
+	"record": "Beneath wet reeds lies a shell-shaped slate marked with flood levels and bloom cycles, but no numbered bell years. A traveling hand has added: 'Count what returns, not only what passes.' No signature survives."
+}
+const MARSH_RECORD_KEY := "marsh_reedmark_tally"
+
+static func marsh_record_claimed(flags: Dictionary) -> bool:
+	return MARSH_RECORD_KEY in flags.get("chests", [])
+
+static func near_marsh_record(position: Vector3, flags: Dictionary, reach: float = 1.65) -> bool:
+	return not marsh_record_claimed(flags) and position.distance_to(MARSH_RECORD.at) <= reach
+
+static func claim_marsh_record(flags: Dictionary) -> Dictionary:
+	if marsh_record_claimed(flags):
+		return {}
+	if not flags.has("chests"):
+		flags.chests = []
+	flags.chests.append(MARSH_RECORD_KEY)
+	return MARSH_RECORD
+
 static func clue_key(region: String, index: int) -> String:
 	return "clue_%s_%d" % [region, index]
 
@@ -197,4 +219,6 @@ static func valid_sites() -> bool:
 	for e in FIELDWORK.values():
 		if Weather.zone_at(e.at) != e.zone:
 			return false
+	if Weather.zone_at(MARSH_RECORD.at) != MARSH_RECORD.zone:
+		return false
 	return true

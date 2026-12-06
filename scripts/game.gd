@@ -92,6 +92,7 @@ var sky_secret_nodes := {}
 var world_moment_nodes := {}
 var village_event_nodes := {}
 var fieldwork_nodes := {}
+var marsh_record_node: Node3D
 var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
@@ -176,6 +177,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	for region in WorldMoments.FIELDWORK:
 		fieldwork_nodes[region] = _story_marker(WorldMoments.FIELDWORK[region].at, Color("9de6bd"), "+")
 		_install_gathering_scenery(fieldwork_nodes[region])
+	marsh_record_node = _story_marker(WorldMoments.MARSH_RECORD.at, Color("a3d8bb"), "?")
 	for id in Data.GUARDIANS:
 		var g: Dictionary = Data.GUARDIANS[id]
 		guardians[id] = _spawn(id, g.at, g.level)
@@ -293,6 +295,8 @@ func update_world() -> void:
 			var pennant: Node = fieldwork_nodes[region].get_node_or_null("Celebration_%d" % (stage + 1))
 			if pennant != null:
 				pennant.visible = WorldMoments.fieldwork_count(flags, region) > stage
+	if is_instance_valid(marsh_record_node):
+		marsh_record_node.visible = not WorldMoments.marsh_record_claimed(flags)
 	for id in village_event_nodes:
 		for stage in 3:
 			var pennant: Node = village_event_nodes[id].get_node_or_null("Celebration_%d" % (stage + 1))
@@ -893,6 +897,8 @@ func nearby_prompt() -> String:
 	var wild := wild_chorling()
 	if wild != "":
 		return "[E]  Offer a Dewberry" if flags.dew > 0 else "The %s sniffs for a Dewberry" % Data.CHORLINGS[wild].name
+	if WorldMoments.near_marsh_record(player.global_position, flags):
+		return "[E]  Examine the Reedmark Tally"
 	var echo: String = SkySecrets.nearby(player.global_position, flags)
 	if echo != "":
 		return "[E]  Examine " + SkySecrets.SITES[echo].name
@@ -1599,6 +1605,17 @@ func _install_gathering_scenery(root: Node3D) -> void:
 ## Clue trails are discovered in order. One-time personal history and materials;
 ## festivals are repeatable only by spending normal inventory materials.
 func interact_world_moment() -> bool:
+	if WorldMoments.near_marsh_record(player.global_position, flags):
+		var record: Dictionary = WorldMoments.claim_marsh_record(flags)
+		if record.is_empty():
+			return false
+		Items.add(flags, record.item, 1)
+		player.gain_xp(int(record.xp))
+		sfx.play("quest")
+		hud.show_dialog(record.name, record.record + "\n\nRecovered: %s  |  +%d XP\nRecorded in Field Notes." % [Items.ITEMS[record.item].name, int(record.xp)])
+		update_world()
+		save_game()
+		return true
 	var fragment: Array = WorldMoments.near_clue(player.global_position, flags)
 	if not fragment.is_empty():
 		var region: String = fragment[0]
