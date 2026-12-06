@@ -419,7 +419,7 @@ func _options() -> void:
 		_button(skins, style.capitalize(), func():
 			o.ui_skin = style
 			game.apply_options()
-			game.save_game(), 120.0, str(o.get("ui_skin", "classic")) != style)
+			game.save_game(), 120.0, str(o.ui_skin) != style)
 	var row := _row(body, 8)
 	_button(row, "Save game", func():
 		game.save_game()

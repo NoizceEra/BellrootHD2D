@@ -73,8 +73,6 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	game = Game.new()
 	var playtest_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
-	if "--storybook-preview" in args:
-		game.options.ui_skin = "storybook"
 	if not playtest_root.is_empty():
 		if "--storybook-preview" in args:
 			game.save_path = playtest_root.path_join("storybook_preview.json")
@@ -113,9 +111,7 @@ func _ready() -> void:
 		var qa_dir := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 		game.save_path = qa_dir.path_join("storybook_test.json") if not qa_dir.is_empty() else "user://storybook_test.json"
 		game.new_game("bellstaff")
-		var checks := true
-		game.options.ui_skin = "storybook"
-		game.apply_options()
+		var checks: bool = game.options.ui_skin == "storybook" and game.hud.ui_skin == "storybook"
 		game.hud.windows.open("wardrobe")
 		checks = checks and game.hud.ui_skin == "storybook"
 		checks = checks and game.hud.windows.get_theme_stylebox("panel").texture.resource_path == "res://art/storybook/panel.png"
@@ -129,6 +125,15 @@ func _ready() -> void:
 		var classic_sample: TextureRect = game.hud.picture("coin", 24)
 		checks = checks and classic_sample.texture.resource_path == "res://art/icons/coin.png"
 		classic_sample.free()
+		checks = checks and game.load_game() and game.hud.ui_skin == "storybook"
+		game.options.ui_skin = "classic"
+		game.save_game()
+		game.options.ui_skin = "storybook"
+		game.apply_options()
+		checks = checks and game.load_game() and game.hud.ui_skin == "classic"
+		game.options.erase("ui_skin")
+		game.save_game()
+		game.options.ui_skin = "classic"
 		checks = checks and game.load_game() and game.hud.ui_skin == "storybook"
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 		print("Storybook UI smoke: ", "PASS" if checks else "FAIL")

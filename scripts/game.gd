@@ -82,7 +82,9 @@ var death_timer := 0.0
 var trauma := 0.0
 var started := false
 var save_path := "user://save.json"
-var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": "classic"}
+const DEFAULT_UI_SKIN := "storybook"
+
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN}
 
 func setup(w: Node3D, p: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -966,6 +968,8 @@ func load_game() -> bool:
 	player.level = clampi(int(d.level), 1, Skills.LEVEL_CAP)
 	player.xp = int(d.xp)
 	player.alive = true
+	# Saves made before interface styles inherit the current default.
+	options.ui_skin = DEFAULT_UI_SKIN
 	options.merge(d.get("options", {}), true)
 	apply_options()
 	player.builds = d.get("builds", {})
@@ -1027,7 +1031,7 @@ func apply_options() -> void:
 	sfx.set_music(options.music)
 	if hud != null and hud.touch != null:
 		hud.touch.apply_mode()
-		hud.apply_ui_skin(str(options.get("ui_skin", "classic")))
+		hud.apply_ui_skin(str(options.get("ui_skin", DEFAULT_UI_SKIN)))
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
