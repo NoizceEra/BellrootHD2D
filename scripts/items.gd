@@ -31,6 +31,8 @@ const ITEMS := {
 	"charm_0": {"name": "Leaf Charm", "kind": "gear", "slot": "charm", "icon": "charm_0", "rarity": 1, "value": 140, "stats": {"haste": 0.08}},
 	"charm_1": {"name": "Tide Charm", "kind": "gear", "slot": "charm", "icon": "charm_1", "rarity": 2, "value": 420, "stats": {"cost": 0.18}},
 	"charm_2": {"name": "Discord Heart", "kind": "gear", "slot": "charm", "icon": "charm_2", "rarity": 3, "value": 900, "stats": {"power": 0.08, "speed": 0.12, "haste": 0.08}},
+	"w_boughstaff": {"name": "Boughwarden Staff", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 1, "art": "staff4", "icon": "boughstaff", "rarity": 2, "value": 560, "stats": {"power": 0.08, "haste": 0.04}},
+	"a_boughwarden": {"name": "Boughwarden Barkmail", "kind": "gear", "slot": "armour", "type": "medium", "tier": 1, "art": "boughwarden", "hat": "boughcap", "icon": "boughwarden", "rarity": 2, "value": 580, "stats": {"hp": 0.10, "ward": 0.03}},
 	"w_staff0": {"name": "Bell Staff", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 0, "art": "staff0", "icon": "staff0", "rarity": 0, "value": 90, "stats": {}},
 	"w_staff1": {"name": "Silverpeal Staff", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 1, "art": "staff1", "icon": "staff1", "rarity": 2, "value": 420, "stats": {"power": 0.1}},
 	"w_staff2": {"name": "Chorus Staff", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 2, "art": "staff2", "icon": "staff2", "rarity": 3, "value": 1300, "stats": {"power": 0.2}},
@@ -125,6 +127,7 @@ const RECIPES := [
 	["cauldron", "tonic", 1, {"spark": 2, "feather": 1}, 10],
 	["cauldron", "stew", 1, {"pith": 1, "bark": 1, "feather": 1}, 5],
 	["forge", "bell_0", 1, {"bark": 4}, 40],
+	["forge", "w_boughstaff", 1, {"bark": 4, "feather": 2}, 100],
 	["forge", "cloak_0", 1, {"feather": 4}, 30],
 	["forge", "charm_0", 1, {"feather": 3, "bark": 3}, 40],
 	["forge", "bell_1", 1, {"bell_0": 1, "spark": 5}, 120],
@@ -201,7 +204,7 @@ const RECIPES := [
 const SHOPS := {
 	"sky": ["w_sky_staff", "w_sky_sword", "w_sky_bow", "w_sky_hammer", "w_sky_hook", "a_sky_robe", "a_sky_ranger", "a_sky_dancer", "a_sky_rider", "a_sky_plate"],
 	"general": ["potion_red", "potion_blue", "stew", "tonic", "home_chime"],
-	"smith": ["bell_0", "cloak_0", "charm_0", "head_0", "gloves_0", "boots_0", "ring_0", "amulet_0", "w_staff0", "w_sword0", "w_bow0", "w_hammer0", "w_hook0", "a_light0", "a_medium0", "a_heavy0"],
+	"smith": ["w_boughstaff", "bell_0", "cloak_0", "charm_0", "head_0", "gloves_0", "boots_0", "ring_0", "amulet_0", "w_staff0", "w_sword0", "w_bow0", "w_hammer0", "w_hook0", "a_light0", "a_medium0", "a_heavy0"],
 	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
@@ -300,7 +303,7 @@ const QUESTS := {
 	"salvage": {"giver": "cog", "name": "Static Salvage", "kind": "kill", "target": "beetle", "count": 6, "coins": 260, "xp": 460, "reward": {"spark": 5},
 		"ask": "Six Storm Drummers. I want to hear them stop."},
 	# Regional worldbuilding follow-ups. Each deepens an established NPC's original quest.
-	"orchard_roots": {"giver": "barley", "name": "The Orchard Remembers", "kind": "bring", "target": "bark", "count": 4, "after": ["pests"], "region": "Orchard Boughs", "coins": 120, "xp": 230, "reward": {"potion_red": 2},
+	"orchard_roots": {"giver": "barley", "name": "The Orchard Remembers", "kind": "bring", "target": "bark", "count": 4, "after": ["pests"], "region": "Orchard Boughs", "coins": 120, "xp": 230, "reward": {"a_boughwarden": 1},
 		"ask": "The boughs have begun to crowd each other. Four pieces of Rootbark may show us which roots still know the old rhythm. My grandmother said orchards once rested between harvests."},
 	"roots_stones": {"giver": "morel", "name": "Stones Beneath the Rain", "kind": "bring", "target": "mist", "count": 4, "after": ["medicine"], "region": "Weeping Roots", "coins": 140, "xp": 300, "reward": {"potion_blue": 2},
 		"ask": "Old carved stones have surfaced where the rain washed the roots away. Bring four Mist Drops to reveal the markings. One traveler swore the writing belonged to a world long gone."},
