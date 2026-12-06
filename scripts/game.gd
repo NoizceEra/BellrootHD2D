@@ -24,6 +24,7 @@ const Items := preload("res://scripts/items.gd")
 const Lore := preload("res://scripts/lore.gd")
 const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
+const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -80,6 +81,9 @@ var town: Node
 var guardians := {}
 var item_nodes := {}
 var heritage_nodes := {}
+var chorus_active := ""
+var chorus_phase := -1
+var chorus_foes: Array = []
 var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
@@ -186,7 +190,7 @@ static func fresh_flags() -> Dictionary:
 	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
 		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
 		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
-		"inspected_sites": [], "restored_sites": [], "community_tiers": {}, "community_gatherings": {}}
+		"inspected_sites": [], "restored_sites": [], "community_tiers": {}, "community_gatherings": {}, "chorus_encounters": {}}
 
 ## A visible, non-blocking monument in the world. No changes to roads or fixed weather.
 func _heritage_marker(id: String) -> Node3D:
@@ -290,6 +294,75 @@ func update_heritage() -> void:
 		for phase in additions.size():
 			(additions[phase] as Node3D).visible = active and phase < funded
 
+func chorus_party_ids() -> Array:
+	var ids: Array = [player.class_id]
+	for a in allies:
+		if a.recruited and a.alive:
+			ids.append(a.class_id)
+	return ids
+
+func chorus_remaining() -> int:
+	return chorus_foes.filter(func(e): return is_instance_valid(e) and e.alive).size()
+
+func chorus_prompt(id: String) -> String:
+	if not ChorusEncounter.eligible(flags, id):
+		return ""
+	if chorus_active != "" and chorus_active != id:
+		return "A Chorus is underway elsewhere"
+	if chorus_active == id:
+		if chorus_remaining() > 0:
+			return "Clear the Discords (%d remaining)" % chorus_remaining()
+		return "[E]  Answer the Chorus (%d/%d)" % [chorus_phase + 1, ChorusEncounter.MAX_WAVES]
+	return "[E]  Begin the Chorus encounter"
+
+func chorus_advance(id: String) -> bool:
+	if not ChorusEncounter.eligible(flags, id) or (chorus_active != "" and chorus_active != id):
+		return false
+	if chorus_active == "":
+		chorus_active = id
+		chorus_phase = -1
+	if chorus_remaining() > 0:
+		hud.toast("Quiet the Discords before answering.")
+		return true
+	chorus_phase += 1
+	if chorus_phase >= ChorusEncounter.MAX_WAVES:
+		var result: Dictionary = ChorusEncounter.completion(flags, id, chorus_party_ids())
+		add_resonance(Heritage.SITES[id].zone, int(result.resonance))
+		player.gain_xp(int(result.xp))
+		hud.banner("Chorus complete", "%d XP  +%d resonance" % [int(result.xp), int(result.resonance)])
+		sfx.play("bell")
+		chorus_active = ""
+		chorus_phase = -1
+		chorus_foes.clear()
+		save_game()
+		return true
+	chorus_foes.clear()
+	var at: Vector3 = Heritage.SITES[id].at
+	var kinds: Array = ChorusEncounter.WAVE_KINDS
+	var number: int = ChorusEncounter.wave_count(chorus_phase, party_count())
+	for n in number:
+		var angle: float = float(n) * TAU / float(number)
+		var offset := Vector3(cos(angle) * 4.2, 0, sin(angle) * 4.2)
+		var foe := _spawn(kinds[chorus_phase], at + offset, maxi(2, ZONE_LEVEL.get(Heritage.SITES[id].zone, 2)))
+		foe.title = "Chorus Discord " + foe.title
+		foe.set_meta("chorus_event", true)
+		foe.respawn = 1e9
+		chorus_foes.append(foe)
+	sfx.play("bell")
+	hud.banner(ChorusEncounter.WAVE_NAMES[chorus_phase], "Quiet %d Discords, then return to the monument" % number)
+	return true
+
+func chorus_cancel() -> void:
+	if chorus_active == "":
+		return
+	for e in chorus_foes:
+		if is_instance_valid(e):
+			enemies.erase(e)
+			e.queue_free()
+	chorus_foes.clear()
+	chorus_active = ""
+	chorus_phase = -1
+
 func heritage_prompt() -> String:
 	var id: String = Heritage.site_at(player.global_position)
 	if id == "":
@@ -299,6 +372,8 @@ func heritage_prompt() -> String:
 	if state == "Unknown":
 		return "[E]  Examine " + data.name
 	if state == "Restored":
+		if Community.tier(flags, id) == Community.MAX_TIER:
+			return chorus_prompt(id)
 		var stage: int = Community.tier(flags, id)
 		var cost: int = Community.cost(flags, id)
 		var item: String = Items.ITEMS[Community.material(id)].name
@@ -330,6 +405,8 @@ func interact_heritage() -> bool:
 		else:
 			hud.toast("Needs %d %s to repair" % [data.count, Items.ITEMS[data.material].name])
 	else:
+		if Community.tier(flags, id) == Community.MAX_TIER:
+			return chorus_advance(id)
 		var progress: Dictionary = Community.contribute(flags, id)
 		if progress.is_empty():
 			hud.toast("Community needs %d %s" % [Community.cost(flags, id), Items.ITEMS[Community.material(id)].name])
@@ -599,6 +676,7 @@ func choose_class(id: String) -> void:
 	say("You are %s, the %s." % [player.title, Data.CLASSES[id].title])
 
 func new_game(id: String) -> void:
+	chorus_cancel()
 	last_discovery_zone = ""
 	dungeon.leave(false)
 	player.level = 1
@@ -882,13 +960,13 @@ func cast_slot(i: int) -> bool:
 func _on_enemy_died(e: Node) -> void:
 	e.dying = 0.5
 	e.plate.text = ""
-	e.respawn = 1e9 if e.has_meta("belfry") else 25.0
+	e.respawn = 1e9 if e.has_meta("belfry") or e.has_meta("chorus_event") else 25.0
 	sfx.play("die")
 	combat.burst(e.global_position + Vector3(0, 0.6, 0), Data.COLORS[e.element], 40, 3.5)
 	say("%s defeated  +%d XP" % [e.title, e.xp])
 	if target == e:
 		target = null
-	if e.has_meta("belfry"):      # echoes restore no bells
+	if e.has_meta("belfry") or e.has_meta("chorus_event"):      # events restore no story bells
 		pass
 	elif e == boss:
 		shake(0.5)
@@ -1066,6 +1144,7 @@ func _reslot() -> void:
 			n += 1
 
 func respawn_player() -> void:
+	chorus_cancel()
 	dungeon.leave(false)
 	player.alive = true
 	player.hp = player.max_hp
@@ -1100,6 +1179,7 @@ func save_game() -> void:
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options}))
 
 func load_game() -> bool:
+	chorus_cancel()
 	last_discovery_zone = ""
 	if not has_save():
 		return false
