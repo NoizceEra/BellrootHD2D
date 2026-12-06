@@ -122,7 +122,14 @@ func _draw() -> void:
 	draw_arc(m, 7.0 + sin(Time.get_ticks_msec() / 200.0) * 2.0, 0, TAU, 16, Color("ffd84a"), 2.0)
 	_dot(game.player.global_position, Color.WHITE, 4.5)
 	if whole:
+		# Inked travel-chart border and corner marks; only the presentation changes.
 		draw_rect(Rect2(Vector2.ZERO, size), Color("c89a3a"), false, 3.0)
+		var stroke := Color("e4c58b", 0.68)
+		for corner in [Vector2(9, 9), Vector2(size.x - 9, 9), Vector2(9, size.y - 9), size - Vector2(9, 9)]:
+			var hx := -1.0 if corner.x > size.x * 0.5 else 1.0
+			var hy := -1.0 if corner.y > size.y * 0.5 else 1.0
+			draw_line(corner, corner + Vector2(hx * 18.0, 0), stroke, 1.5)
+			draw_line(corner, corner + Vector2(0, hy * 18.0), stroke, 1.5)
 		var names: Array = [["Chimecross", -8, -9], ["Rimeshelf", -8, -38], ["Orchard", 25, -8], ["Bell Tower", 59, 11], ["Fogwood", 45, -34], ["Weeping Roots", 42, 41], ["Storm Crown", 93, -12]]
 		for zone in Zones.LIST:
 			names.append(["%s %d" % [zone.name, zone.level], zone.at.x + 30.0, zone.at.y + 25.0])
