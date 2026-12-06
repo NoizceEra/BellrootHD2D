@@ -111,3 +111,6 @@ Three one-time Starfall Heights trail sites and two evidence-gated NPCs use exis
 
 ## M20 optional Silent Root measurements
 Three optional level-42 historical markers in The Silent Root and two evidence-gated NPCs use existing WorldMoments clue keys and one-time Items quest state. Five Mist Drops fund the nonrepeatable Keep the Quiet Ledger commission. No new collision, weather control, player origin, account system or world server state; remain strictly solo. MILESTONE_20.md tracks tests and mobile release gates.
+
+## M21 scope — Professions — Field Journal pilots
+Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale Feathers to prepare a Shore Meal), Weeping Roots herbalism (two Rootbark and one Mist Drop for a Tonic), Amber Fields archiving (one Feather and one Bark for twenty Chimes), and Emberdeep artisan work (two Pith and one Feather for Ember Resin). Each pays only after consuming supplies; each records repeat counts in an optional professions save dictionary. No time gate, new playable race, or server state. This is a field-work pilot, not a complete fishing minigame or visual gathering system. Strictly solo; no networking or world state/quest-canon modifications beyond existing save-backed local interactions. M15 hardware QA remains a prerequisite.

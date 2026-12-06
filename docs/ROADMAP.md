@@ -90,3 +90,6 @@ Emberdeep — The Furnace Ledger: three optional environment records, named disa
 
 ### M20 Silent Root evidence first slice (December 6, 2026)
 Three sequential optional clues question why a small local bell fails to make a tone; Nima/Kell observe the phenomena differently. A finite Keep the Quiet Ledger quest preserves both observations. This is not an explanation for the Great Bell or a mandatory late-game gate. See MILESTONE_20.md; M15 real mobile WebGL and M16–M19 release dependencies remain.
+
+## M21 in-progress first slice — Professions — Field Journal pilots
+Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale Feathers to prepare a Shore Meal), Weeping Roots herbalism (two Rootbark and one Mist Drop for a Tonic), Amber Fields archiving (one Feather and one Bark for twenty Chimes), and Emberdeep artisan work (two Pith and one Feather for Ember Resin). Each pays only after consuming supplies; each records repeat counts in an optional professions save dictionary. No time gate, new playable race, or server state. This is a field-work pilot, not a complete fishing minigame or visual gathering system. [MILESTONE_21.md](MILESTONE_21.md) records tests and unmet release gates.
