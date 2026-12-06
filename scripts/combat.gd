@@ -4,6 +4,7 @@ const Weather := preload("res://scripts/weather.gd")
 
 const Data := preload("res://scripts/data.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
+const Lite := preload("res://scripts/lite.gd")
 
 ## pixelfx sprite-sheet effects per element (art/vfx). The first sheet that exists wins.
 const SKILL_FX := {
@@ -80,6 +81,8 @@ func light_flash(at: Vector3, c: Color, energy := 4.0, t := 0.25) -> void:
 	tw.tween_callback(l.queue_free)
 
 func burst(at: Vector3, c: Color, count := 24, spread := 2.5) -> void:
+	# Decorative-only particle budget: keep impact readability on mobile WebGL.
+	count = mini(count, 9 if Lite.on() else 30)
 	var p := CPUParticles3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * 0.09
@@ -132,8 +135,10 @@ func zap(a: Vector3, b: Vector3, c: Color) -> void:
 	light_flash(b, c, 4.0, 0.2)
 
 func slash(at: Vector3, dir: Vector3, c: Color) -> void:
-	for i in 7:
-		var ang := (i - 3) * 0.28
+	# Lite mode uses fewer transient meshes and keeps the slash silhouette readable.
+	var segments := 4 if Lite.on() else 7
+	for i in segments:
+		var ang := (float(i) - float(segments - 1) * 0.5) * (1.68 / float(segments - 1))
 		var box := BoxMesh.new()
 		box.size = Vector3(0.14, 0.07, 0.14)
 		_expire(_mi(box, at + dir.rotated(Vector3.UP, ang) * 1.1, glow(c, 4.0)), 0.08 + i * 0.018)
