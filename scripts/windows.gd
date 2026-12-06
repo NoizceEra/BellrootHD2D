@@ -674,6 +674,8 @@ func _journal() -> void:
 			if WorldMoments.marsh_reply_claimed(game.flags):
 				hud._heading(body, WorldMoments.MARSH_REPLY.name, 17, Color("e6bb91"))
 				_text(body, WorldMoments.MARSH_REPLY.record, 13, Color("f4ead4"), 520.0)
+				if WorldMoments.crossing_checked(game.flags):
+					_text(body, WorldMoments.MARSH_CROSSING.name + ": " + WorldMoments.MARSH_CROSSING.record, 13, Color("b9d8f2"), 520.0)
 		for region_id in WorldMoments.TRAILS:
 			var trail: Dictionary = WorldMoments.TRAILS[region_id]
 			if region != trail.zone:

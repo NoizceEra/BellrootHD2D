@@ -69,6 +69,13 @@ const MARSH_REPLY := {
 	"record": "A folded marsh chart bears two signatures. Orra, a turtle ferry guide, maps crossings by the reeds returning after each flood. Hesh, a turtle surveyor, warns that old cycles cannot predict tomorrow's water. Their argument is practical, not a verdict on the Great Bell. Both ask travelers to check the bridge before relying on either chart."
 }
 const MARSH_REPLY_KEY := "marsh_two_hands_map"
+## Small practical follow-up: check today's crossing instead of resolving the old argument.
+const MARSH_CROSSING := {
+	"name": "Check the Reedmarsh Crossing", "zone": "Reedmarsh", "at": Vector3(158, 0, -36),
+	"xp": 35,
+	"record": "The approach planks are sound, but the waterline is higher than the older chart predicted. Orra's reed signs mark a usable side path; Hesh's bridge measurements caution against the central span. Both observations help travelers choose a safer crossing today."
+}
+const MARSH_CROSSING_KEY := "marsh_crossing_checked"
 
 static func marsh_record_claimed(flags: Dictionary) -> bool:
 	return MARSH_RECORD_KEY in flags.get("chests", [])
@@ -97,6 +104,20 @@ static func claim_marsh_reply(flags: Dictionary) -> Dictionary:
 		flags.chests = []
 	flags.chests.append(MARSH_REPLY_KEY)
 	return MARSH_REPLY
+
+static func crossing_checked(flags: Dictionary) -> bool:
+	return MARSH_CROSSING_KEY in flags.get("chests", [])
+
+static func near_crossing(position: Vector3, flags: Dictionary, reach: float = 1.7) -> bool:
+	return marsh_reply_claimed(flags) and not crossing_checked(flags) and position.distance_to(MARSH_CROSSING.at) <= reach
+
+static func check_crossing(flags: Dictionary) -> Dictionary:
+	if not marsh_reply_claimed(flags) or crossing_checked(flags):
+		return {}
+	if not flags.has("chests"):
+		flags.chests = []
+	flags.chests.append(MARSH_CROSSING_KEY)
+	return MARSH_CROSSING
 
 static func clue_key(region: String, index: int) -> String:
 	return "clue_%s_%d" % [region, index]
@@ -240,6 +261,6 @@ static func valid_sites() -> bool:
 	for e in FIELDWORK.values():
 		if Weather.zone_at(e.at) != e.zone:
 			return false
-	if Weather.zone_at(MARSH_RECORD.at) != MARSH_RECORD.zone or Weather.zone_at(MARSH_REPLY.at) != MARSH_REPLY.zone:
+	if Weather.zone_at(MARSH_RECORD.at) != MARSH_RECORD.zone or Weather.zone_at(MARSH_REPLY.at) != MARSH_REPLY.zone or Weather.zone_at(MARSH_CROSSING.at) != MARSH_CROSSING.zone:
 		return false
 	return true

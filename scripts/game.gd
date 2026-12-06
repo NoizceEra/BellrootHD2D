@@ -94,6 +94,7 @@ var village_event_nodes := {}
 var fieldwork_nodes := {}
 var marsh_record_node: Node3D
 var marsh_reply_node: Node3D
+var marsh_crossing_node: Node3D
 var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
@@ -180,6 +181,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 		_install_gathering_scenery(fieldwork_nodes[region])
 	marsh_record_node = _story_marker(WorldMoments.MARSH_RECORD.at, Color("a3d8bb"), "?")
 	marsh_reply_node = _story_marker(WorldMoments.MARSH_REPLY.at, Color("e6bb91"), "!")
+	marsh_crossing_node = _story_marker(WorldMoments.MARSH_CROSSING.at, Color("b9d8f2"), "!")
 	for id in Data.GUARDIANS:
 		var g: Dictionary = Data.GUARDIANS[id]
 		guardians[id] = _spawn(id, g.at, g.level)
@@ -301,6 +303,8 @@ func update_world() -> void:
 		marsh_record_node.visible = not WorldMoments.marsh_record_claimed(flags)
 	if is_instance_valid(marsh_reply_node):
 		marsh_reply_node.visible = WorldMoments.marsh_record_claimed(flags) and not WorldMoments.marsh_reply_claimed(flags)
+	if is_instance_valid(marsh_crossing_node):
+		marsh_crossing_node.visible = WorldMoments.marsh_reply_claimed(flags) and not WorldMoments.crossing_checked(flags)
 	for id in village_event_nodes:
 		for stage in 3:
 			var pennant: Node = village_event_nodes[id].get_node_or_null("Celebration_%d" % (stage + 1))
@@ -905,6 +909,8 @@ func nearby_prompt() -> String:
 		return "[E]  Examine the Reedmark Tally"
 	if WorldMoments.near_marsh_reply(player.global_position, flags):
 		return "[E]  Read the folded marsh chart"
+	if WorldMoments.near_crossing(player.global_position, flags):
+		return "[E]  Inspect the Reedmarsh crossing"
 	var echo: String = SkySecrets.nearby(player.global_position, flags)
 	if echo != "":
 		return "[E]  Examine " + SkySecrets.SITES[echo].name
@@ -1611,6 +1617,16 @@ func _install_gathering_scenery(root: Node3D) -> void:
 ## Clue trails are discovered in order. One-time personal history and materials;
 ## festivals are repeatable only by spending normal inventory materials.
 func interact_world_moment() -> bool:
+	if WorldMoments.near_crossing(player.global_position, flags):
+		var inspection: Dictionary = WorldMoments.check_crossing(flags)
+		if inspection.is_empty():
+			return false
+		player.gain_xp(int(inspection.xp))
+		sfx.play("quest")
+		hud.show_dialog(inspection.name, inspection.record + "\n\n+%d XP. Recorded in Field Notes." % int(inspection.xp))
+		update_world()
+		save_game()
+		return true
 	if WorldMoments.near_marsh_reply(player.global_position, flags):
 		var letter: Dictionary = WorldMoments.claim_marsh_reply(flags)
 		if letter.is_empty():

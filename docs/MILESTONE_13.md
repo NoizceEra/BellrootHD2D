@@ -18,6 +18,12 @@ After recovering the Reedmark Tally, a second small chart marker becomes availab
 
 Playable races remain an open design decision; see [PLAYABLE_SPECIES_STRATEGY.md](PLAYABLE_SPECIES_STRATEGY.md). Build the character art to be origin-ready but do not enable species selection, alter main quest narration, or commit to unlock rules.
 
+## Third slice — A crossing worth checking
+
+The chart's request for practical help is now actionable: after finding Orra and Hesh's conflicting route notes, players can inspect a nearby Reedmarsh crossing. The resulting local report respects both observers' contributions and never resolves their disagreement into a single official chronology. It grants 35 XP once, adds a discovered-only Field Notes entry, and uses the current save-compatible chest keys. The staged interaction site appears only after the correspondence is read and disappears once checked. It does not open or close roads, change water physics, weather, multiplayer identity, or the main campaign.
+
+No turtle character sprites, animations, outfits, species selection or first-person turtle storyline are shipped by this exploration slice. Live NPC first contact remains dependent on approved art and in-game visual tests.
+
 ## Next full milestone requirements
 - Establish a named turtle traveler or Reedmarsh household with polished upright turtle sprites and multiple outfit variations; compare to existing frog sprite quality and avoid an unstyled placeholder.
 - Introduce an optional first-contact quest based on a practical marsh problem (wayfinding, reed-garden care, or flood records), not a lore exposition monologue.

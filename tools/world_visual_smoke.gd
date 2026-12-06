@@ -106,11 +106,26 @@ func _run() -> void:
 		push_error("VISUAL_FAIL: correspondence site blocked")
 		quit(1)
 		return
-	Moments.claim_marsh_reply(game.flags)
-	game.update_world()
-	if game.marsh_reply_node.visible:
-		push_error("VISUAL_FAIL: claimed correspondence still visible")
+	if not is_instance_valid(game.marsh_crossing_node) or game.marsh_crossing_node.visible:
+		push_error("VISUAL_FAIL: crossing shown before correspondence")
 		quit(1)
 		return
-	print("VISUAL_PASS: restored environments and two-stage Reedmarsh encounter")
+	Moments.claim_marsh_reply(game.flags)
+	game.update_world()
+	if game.marsh_reply_node.visible or not game.marsh_crossing_node.visible:
+		push_error("VISUAL_FAIL: crossing not unlocked after correspondence")
+		quit(1)
+		return
+	game.player.global_position = Moments.MARSH_CROSSING.at
+	if game.town.nearby() != "" or not Moments.near_crossing(game.player.global_position, game.flags):
+		push_error("VISUAL_FAIL: crossing interaction blocked")
+		quit(1)
+		return
+	Moments.check_crossing(game.flags)
+	game.update_world()
+	if game.marsh_crossing_node.visible:
+		push_error("VISUAL_FAIL: inspected crossing still visible")
+		quit(1)
+		return
+	print("VISUAL_PASS: restored environments and three-stage Reedmarsh inspection")
 	quit(0)
