@@ -97,6 +97,23 @@ static func witness_response(flags: Dictionary, npc: String) -> String:
 		return "Morel knows the rain-counting marks. There may be another record downstream, and the dates are not yet clear."
 	return "Morel has compared the three drowned records. The dates disagree, though floods can move stones as easily as stories."
 
+## A completed trail leaves a quiet, revisitable testimony marker.
+## Re-reading a record is always free and never grants another reward.
+static func near_recollection(position: Vector3, flags: Dictionary, reach: float = 1.65) -> String:
+	for region in TRAILS:
+		var steps: Array = TRAILS[region].steps
+		if clue_count(flags, region) == steps.size() and position.distance_to(steps[-1].at) <= reach:
+			return region
+	return ""
+
+static func recollection(region: String, flags: Dictionary) -> Dictionary:
+	if not TRAILS.has(region):
+		return {}
+	var steps: Array = TRAILS[region].steps
+	if clue_count(flags, region) != steps.size():
+		return {}
+	return {"title": str(TRAILS[region].title), "record": str(steps[-1].record)}
+
 static func near_event(position: Vector3, reach: float = 1.9) -> String:
 	for id in EVENTS:
 		if position.distance_to(EVENTS[id].at) <= reach:

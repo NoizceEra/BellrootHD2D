@@ -13,6 +13,11 @@ func _initialize() -> void:
 	for region in Moments.TRAILS:
 		var early_response := ""
 		var trail: Dictionary = Moments.TRAILS[region]
+		var ending: Vector3 = trail.steps[-1].at
+		if Moments.near_recollection(ending, flags) != "" or not Moments.recollection(region, flags).is_empty():
+			push_error("MOMENTS_FAIL: incomplete recollection revealed in " + region)
+			quit(1)
+			return
 		for i in trail.steps.size():
 			var step: Dictionary = trail.steps[i]
 			if Weather.zone_at(step.at) != trail.zone:
@@ -38,7 +43,25 @@ func _initialize() -> void:
 				push_error("MOMENTS_FAIL: witness reaction missing or leaked for " + region)
 				quit(1)
 				return
-		print("MOMENTS_PASS: three sequential clues, witness reactions and private persistence for " + trail.title)
+		if Moments.near_recollection(ending, flags) != region or Moments.recollection(region, flags).get("title", "") != trail.title:
+			push_error("MOMENTS_FAIL: completed recollection not available for " + region)
+			quit(1)
+			return
+		var before_revisit: Dictionary = flags.duplicate(true)
+		for repeat in 2:
+			if Moments.recollection(region, flags).get("record", "") == "":
+				push_error("MOMENTS_FAIL: saved trail can't be reread for " + region)
+				quit(1)
+				return
+		if flags != before_revisit:
+			push_error("MOMENTS_FAIL: rereading a trail mutated player save for " + region)
+			quit(1)
+			return
+		if Moments.near_recollection(ending + Vector3(10, 0, 0), flags) != "" or not Moments.recollection("unknown", flags).is_empty():
+			push_error("MOMENTS_FAIL: recollection reaches beyond its location or unknown region")
+			quit(1)
+			return
+		print("MOMENTS_PASS: sequential clues, regional witnesses and safe recollection for " + trail.title)
 	for id in Moments.EVENTS:
 		var event: Dictionary = Moments.EVENTS[id]
 		if Weather.zone_at(event.at) != event.zone:

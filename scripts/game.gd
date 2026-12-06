@@ -277,7 +277,12 @@ func update_world() -> void:
 	for region in WorldMoments.TRAILS:
 		var active: int = WorldMoments.clue_count(flags, region)
 		for i in WorldMoments.TRAILS[region].steps.size():
-			world_moment_nodes[WorldMoments.clue_key(region, i)].visible = i == active
+			var marker: Node3D = world_moment_nodes[WorldMoments.clue_key(region, i)]
+			var completed: bool = active == WorldMoments.TRAILS[region].steps.size()
+			marker.visible = i == active or (completed and i == active - 1)
+			if completed and i == active - 1:
+				var sign: Label3D = marker.get_child(2) as Label3D
+				sign.text = "*"
 	for id in village_event_nodes:
 		for stage in 3:
 			var pennant: Node = village_event_nodes[id].get_node_or_null("Celebration_%d" % (stage + 1))
@@ -884,6 +889,9 @@ func nearby_prompt() -> String:
 	var fragment: Array = WorldMoments.near_clue(player.global_position, flags)
 	if not fragment.is_empty():
 		return "[E]  Examine " + WorldMoments.TRAILS[fragment[0]].steps[fragment[1]].name
+	var remembered: String = WorldMoments.near_recollection(player.global_position, flags)
+	if remembered != "":
+		return "[E]  Revisit " + WorldMoments.TRAILS[remembered].title
 	var gathering: String = WorldMoments.near_event(player.global_position)
 	if gathering != "":
 		var work: Dictionary = WorldMoments.EVENTS[gathering]
@@ -1590,6 +1598,13 @@ func interact_world_moment() -> bool:
 		hud.show_dialog(found.name, found.record + "\n\nRecovered: %s  |  +25 XP\nRecorded in Field Notes." % Items.ITEMS[found.item].name)
 		update_world()
 		save_game()
+		return true
+	var remembered: String = WorldMoments.near_recollection(player.global_position, flags)
+	if remembered != "":
+		var reflection: Dictionary = WorldMoments.recollection(remembered, flags)
+		if reflection.is_empty():
+			return false
+		hud.show_dialog(reflection.title, reflection.record + "\n\nA recovered testimony. No new reward.")
 		return true
 	var id: String = WorldMoments.near_event(player.global_position)
 	if id == "":

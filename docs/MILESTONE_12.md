@@ -14,6 +14,12 @@ This builds on Milestone 11's saved discovery flags without adding save fields, 
 - Run the complete built-in `-- --selftest` regression suite.
 - Inspect Wick and Morel dialogue in-game, including the Storybook presentation and small-window readability, before merging.
 
+## Second slice: revisitable memories
+
+After completing each three-clue trail, its final violet monument stays visible as a small `*` recollection marker. Pressing E near it rereads the final recovered testimony in a Storybook dialog, without rewards, flags, inventory use or save writes. The final clue does not remain interactable as a reward source and unfinished trails still advance normally. Region-local data in existing saved `chests` entries drives visibility; no migration is needed.
+
+Dedicated smoke checks cover unfinished-trail secrecy, range limits, completed-only access, repeat-read save immutability, and unaffected village gathering resources. Scene-level smoke checks the final markers are visible and show the recollection symbol after all clues are found.
+
 ## Following slices
 
 - Regional daily ambient routines and community responses to three-stage restoration.

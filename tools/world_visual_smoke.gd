@@ -52,5 +52,16 @@ func _run() -> void:
 		push_error("VISUAL_FAIL: cliffhanger marker progression")
 		quit(1)
 		return
-	print("VISUAL_PASS: six staged clues, two event markers, and restored visible decorations")
+	for region in Moments.TRAILS:
+		var last: int = Moments.TRAILS[region].steps.size() - 1
+		for i in range(0 if region == "roots" else 1, last + 1):
+			Moments.take_clue(game.flags, region, i)
+		game.update_world()
+		var final_marker: Node3D = game.world_moment_nodes[Moments.clue_key(region, last)]
+		var caption: Label3D = final_marker.get_child(2) as Label3D
+		if not final_marker.visible or caption.text != "*" or Moments.near_recollection(Moments.TRAILS[region].steps[last].at, game.flags) != region:
+			push_error("VISUAL_FAIL: completed trail recollection marker " + region)
+			quit(1)
+			return
+	print("VISUAL_PASS: staged clues, revisitable markers, event props and restored decorations")
 	quit(0)
