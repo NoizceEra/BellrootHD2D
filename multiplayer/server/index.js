@@ -11,7 +11,6 @@ const MAX_PLAYERS = 4;
 const SPEED = 4;
 const ARENA = 30;
 const CLASSES = new Set(["bellstaff", "bow", "blades", "hammer", "windhook", "sage"]);
-const ROOMS = new Map();
 
 function finite(v) {
   return typeof v === "number" && Number.isFinite(v);
@@ -42,9 +41,12 @@ function spawnWave(room, phase) {
   }));
   sendRoom(room, { type: "event", name: "wave", phase });
 }
-function handleMessage(ws, raw) {
+function handleMessage(ws, raw, rooms) {
   const client = ws.bellroot;
   if (!client) return;
+  const now = Date.now();
+  if (now - client.rateWindow >= 1000) { client.rateWindow = now; client.rateCount = 0; }
+  if (++client.rateCount > 50) return ws.close(1008, "Rate limit");
   let msg;
   try {
     msg = JSON.parse(raw.toString());
@@ -52,9 +54,6 @@ function handleMessage(ws, raw) {
     return safeSend(ws, { type: "error", code: "invalid_json" });
   }
   if (!msg || typeof msg !== "object" || Array.isArray(msg)) return;
-  const now = Date.now();
-  if (now - client.rateWindow >= 1000) { client.rateWindow = now; client.rateCount = 0; }
-  if (++client.rateCount > 50) return ws.close(1008, "Rate limit");
   if (msg.type === "join") {
     if (client.player) return safeSend(ws, { type: "error", code: "already_joined" });
     const roomId = msg.room;
@@ -63,10 +62,10 @@ function handleMessage(ws, raw) {
         !/^[a-zA-Z0-9 _-]+$/.test(msg.name) || !CLASSES.has(msg.class_id)) {
       return safeSend(ws, { type: "error", code: "invalid_join" });
     }
-    let room = ROOMS.get(roomId);
+    let room = rooms.get(roomId);
     if (!room) {
       room = { id: roomId, players: new Map(), event: { status: "idle", phase: -1, enemies: [] } };
-      ROOMS.set(roomId, room);
+      rooms.set(roomId, room);
     }
     if (room.players.size >= MAX_PLAYERS) return safeSend(ws, { type: "error", code: "room_full" });
     const player = { id: randomUUID(), x: 0, z: 0, name: msg.name, class_id: msg.class_id, dx: 0, dz: 0, seq: -1, lastAttack: 0, ws };
@@ -116,10 +115,13 @@ function handleMessage(ws, raw) {
   }
 }
 function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" } = {}) {
+  // State belongs to this listener. Keeping it process-global leaks players and
+  // encounter authority between independently-created app instances (including tests).
+  const rooms = new Map();
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-      return res.end(JSON.stringify({ status: "ok", version: 1, rooms: ROOMS.size }));
+      return res.end(JSON.stringify({ status: "ok", version: 1, rooms: rooms.size }));
     }
     res.writeHead(404);
     res.end("Not found");
@@ -127,18 +129,18 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
   const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2048, perMessageDeflate: false });
   wss.on("connection", ws => {
     ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0 };
-    ws.on("message", raw => handleMessage(ws, raw));
+    ws.on("message", raw => handleMessage(ws, raw, rooms));
     ws.on("close", () => {
       const { player, room } = ws.bellroot || {};
       if (!player || !room) return;
       room.players.delete(player.id);
-      if (room.players.size === 0) ROOMS.delete(room.id);
+      if (room.players.size === 0) rooms.delete(room.id);
       else sendRoom(room, roomSnapshot(room));
     });
     ws.on("error", () => {});
   });
   const timer = setInterval(() => {
-    for (const room of ROOMS.values()) {
+    for (const room of rooms.values()) {
       for (const p of room.players.values()) {
         p.x = Math.max(-ARENA, Math.min(ARENA, p.x + p.dx * SPEED * TICK_MS / 1000));
         p.z = Math.max(-ARENA, Math.min(ARENA, p.z + p.dz * SPEED * TICK_MS / 1000));
@@ -160,7 +162,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
       for (const client of wss.clients) client.terminate();
       await new Promise(resolve => wss.close(resolve));
       await new Promise(resolve => server.close(resolve));
-      ROOMS.clear();
+      rooms.clear();
     }
   };
 }

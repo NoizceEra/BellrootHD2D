@@ -96,3 +96,39 @@ test("invalid joins and inputs cannot bypass server authority", async t => {
   send(ws, { type: "input", seq: 1, dx: 5, dz: 0 });
   await i.wait(m => m.type === "error" && m.code === "invalid_input");
 });
+
+test("independent server instances do not share room authority", async t => {
+  const appA = createApp({ port: 0, host: "127.0.0.1" });
+  const appB = createApp({ port: 0, host: "127.0.0.1" });
+  const addrA = await appA.start();
+  const addrB = await appB.start();
+  t.after(async () => { await appA.close(); await appB.close(); });
+
+  const a = await connect("ws://127.0.0.1:" + addrA.port + "/ws");
+  const b = await connect("ws://127.0.0.1:" + addrB.port + "/ws");
+  t.after(() => { a.close(); b.close(); });
+  const ia = inbox(a), ib = inbox(b);
+  send(a, { type: "join", room: "same-name", name: "A", class_id: "bow" });
+  send(b, { type: "join", room: "same-name", name: "B", class_id: "bow" });
+
+  const snapA = await ia.wait(m => m.type === "snapshot" && m.players.length === 1);
+  const snapB = await ib.wait(m => m.type === "snapshot" && m.players.length === 1);
+  assert.equal(snapA.players[0].name, "A");
+  assert.equal(snapB.players[0].name, "B");
+  const healthA = await (await fetch("http://127.0.0.1:" + addrA.port + "/health")).json();
+  const healthB = await (await fetch("http://127.0.0.1:" + addrB.port + "/health")).json();
+  assert.equal(healthA.rooms, 1);
+  assert.equal(healthB.rooms, 1);
+});
+
+test("malformed messages are covered by the connection rate limit", async t => {
+  const app = createApp({ port: 0, host: "127.0.0.1" });
+  const addr = await app.start();
+  t.after(() => app.close());
+  const ws = await connect("ws://127.0.0.1:" + addr.port + "/ws");
+  t.after(() => ws.close());
+  const closed = new Promise(resolve => ws.once("close", code => resolve(code)));
+
+  for (let n = 0; n < 51; n++) ws.send("{");
+  assert.equal(await closed, 1008);
+});
