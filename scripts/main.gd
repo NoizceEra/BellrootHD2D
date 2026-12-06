@@ -535,7 +535,7 @@ func _tufts() -> void:
 	blade.height = 0.26
 	blade.radial_segments = 4
 	blade.rings = 1
-	for set_ in [[blade, mats.leaf, 600 if Lite.on() else 2600]]:
+	for set_ in [[blade, mats.leaf, Lite.particles(2600, 600)]]:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = set_[0]
@@ -613,7 +613,7 @@ func _actors() -> void:
 
 func _particles() -> void:
 	var p := GPUParticles3D.new()
-	p.amount = 100 if Lite.on() else 320
+	p.amount = Lite.particles(320, 100)
 	p.local_coords = false
 	p.lifetime = 7.0
 	p.preprocess = 7.0
@@ -637,9 +637,9 @@ func _particles() -> void:
 	p.position = Vector3(0, 1.6, 0)
 	add_child(p)
 	fireflies = p
-	rain = _weather_particles(320 if Lite.on() else 900, Vector2(0.025, 0.45), Vector3(-1.0, -13, 0), Color(0.75, 0.85, 1.0, 0.55))
-	gusts = _weather_particles(45 if Lite.on() else 120, Vector2(0.55, 0.035), Vector3(9, -0.3, 0), Color(0.8, 1.0, 0.85, 0.5))
-	snow = _weather_particles(180 if Lite.on() else 500, Vector2(0.06, 0.06), Vector3(0.5, -2.2, 0), Color(0.95, 0.97, 1.0, 0.85))
+	rain = _weather_particles(Lite.particles(900, 320), Vector2(0.025, 0.45), Vector3(-1.0, -13, 0), Color(0.75, 0.85, 1.0, 0.55))
+	gusts = _weather_particles(Lite.particles(120, 45), Vector2(0.55, 0.035), Vector3(9, -0.3, 0), Color(0.8, 1.0, 0.85, 0.5))
+	snow = _weather_particles(Lite.particles(500, 180), Vector2(0.06, 0.06), Vector3(0.5, -2.2, 0), Color(0.95, 0.97, 1.0, 0.85))
 	snow.lifetime = 4.0
 	snow.preprocess = 4.0
 
