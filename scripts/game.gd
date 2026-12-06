@@ -21,6 +21,7 @@ const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Look := preload("res://scripts/look.gd")
 const Items := preload("res://scripts/items.gd")
+const Lore := preload("res://scripts/lore.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -80,6 +81,7 @@ var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
 var started := false
+var last_discovery_zone := ""
 var save_path := "user://save.json"
 var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0}
 
@@ -177,7 +179,8 @@ func setup(w: Node3D, p: Node3D) -> void:
 
 static func fresh_flags() -> Dictionary:
 	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
-		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false}
+		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
+		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {}}
 
 func _item_node(it: Dictionary) -> Node3D:
 	var n := Node3D.new()
@@ -434,6 +437,7 @@ func choose_class(id: String) -> void:
 	say("You are %s, the %s." % [player.title, Data.CLASSES[id].title])
 
 func new_game(id: String) -> void:
+	last_discovery_zone = ""
 	dungeon.leave(false)
 	player.level = 1
 	player.xp = 0
@@ -930,6 +934,7 @@ func save_game() -> void:
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options}))
 
 func load_game() -> bool:
+	last_discovery_zone = ""
 	if not has_save():
 		return false
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
@@ -1005,6 +1010,38 @@ func apply_options() -> void:
 	if hud != null and hud.touch != null:
 		hud.touch.apply_mode()
 
+
+## Record discoveries in the player's existing save; avoid revealing unexplored regions.
+func discover_region(zone: String) -> bool:
+	if not Lore.NOTES.has(zone) or zone in flags.discovered_regions:
+		return false
+	flags.discovered_regions.append(zone)
+	sfx.play("quest")
+	hud.banner("New region: %s" % zone, "A field note was added to your journal (J)")
+	save_game()
+	return true
+
+func record_testimony(id: String) -> bool:
+	if not Lore.VOICES.has(id) or id in flags.testimonies:
+		return false
+	flags.testimonies.append(id)
+	sfx.play("quest")
+	hud.toast("An oral history was recorded in your journal")
+	save_game()
+	return true
+
+func add_resonance(zone: String, amount: int) -> void:
+	if amount <= 0 or not Lore.NOTES.has(zone):
+		return
+	var old: int = Lore.resonance(flags, zone)
+	var now: int = mini(100, old + amount)
+	if now == old:
+		return
+	flags.regional_resonance[zone] = now
+	if Lore.resonance_state(old) != Lore.resonance_state(now):
+		hud.toast("%s is now %s" % [zone, Lore.resonance_state(now)])
+	save_game()
+
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		hud.refresh(delta)
@@ -1020,6 +1057,10 @@ func _process(delta: float) -> void:
 		item_nodes[it.id].visible = item_available(it)
 	player.sprite.rotation.z = 0.0 if player.alive else PI / 2.0
 	if started and player.alive:
+		var current_zone: String = zone_at(player.global_position)
+		if current_zone != last_discovery_zone:
+			last_discovery_zone = current_zone
+			discover_region(current_zone)
 		for stone in WAYSTONES:
 			if not stone in waystones and player.global_position.distance_to(WAYSTONES[stone]) < 3.0:
 				waystones.append(stone)
