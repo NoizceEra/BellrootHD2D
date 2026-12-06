@@ -22,6 +22,7 @@ const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Look := preload("res://scripts/look.gd")
 const Items := preload("res://scripts/items.gd")
 const Lore := preload("res://scripts/lore.gd")
+const Heritage := preload("res://scripts/heritage.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -77,6 +78,7 @@ var chorlings := {}
 var town: Node
 var guardians := {}
 var item_nodes := {}
+var heritage_nodes := {}
 var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
@@ -137,6 +139,8 @@ func setup(w: Node3D, p: Node3D) -> void:
 	boss = _spawn("boss", BOSS_AT, 4)
 	for it in ITEMS:
 		item_nodes[it.id] = _item_node(it)
+	for id in Heritage.SITES:
+		heritage_nodes[id] = _heritage_marker(id)
 	for id in Data.GUARDIANS:
 		var g: Dictionary = Data.GUARDIANS[id]
 		guardians[id] = _spawn(id, g.at, g.level)
@@ -180,7 +184,112 @@ func setup(w: Node3D, p: Node3D) -> void:
 static func fresh_flags() -> Dictionary:
 	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
 		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
-		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {}}
+		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
+		"inspected_sites": [], "restored_sites": []}
+
+## A visible, non-blocking monument in the world. No changes to roads or fixed weather.
+func _heritage_marker(id: String) -> Node3D:
+	var data: Dictionary = Heritage.SITES[id]
+	var root := Node3D.new()
+	root.position = data.at
+	world.add_child(root)
+	var plinth := MeshInstance3D.new()
+	var base := CylinderMesh.new()
+	base.top_radius = 0.55
+	base.bottom_radius = 0.7
+	base.height = 0.35
+	plinth.mesh = base
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color("67665f")
+	stone.roughness = 1.0
+	plinth.material_override = stone
+	plinth.position.y = 0.18
+	root.add_child(plinth)
+	var sigil := MeshInstance3D.new()
+	var shape := PrismMesh.new()
+	shape.size = Vector3(0.6, 1.0, 0.38)
+	sigil.mesh = shape
+	var gem := StandardMaterial3D.new()
+	gem.albedo_color = data.color
+	gem.emission_enabled = true
+	gem.emission = data.color
+	gem.emission_energy_multiplier = 0.3
+	sigil.material_override = gem
+	sigil.position.y = 0.85
+	root.add_child(sigil)
+	var glow := OmniLight3D.new()
+	glow.light_color = data.color
+	glow.light_energy = 0.4
+	glow.omni_range = 2.8
+	glow.position.y = 1.1
+	root.add_child(glow)
+	var caption := Label3D.new()
+	caption.text = data.name
+	caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	caption.modulate = Color("ffdd98")
+	caption.font_size = 32
+	caption.outline_size = 12
+	caption.pixel_size = 0.006
+	caption.position.y = 2.0
+	root.add_child(caption)
+	root.set_meta("sigil", sigil)
+	root.set_meta("light", glow)
+	root.set_meta("caption", caption)
+	return root
+
+func update_heritage() -> void:
+	for id in heritage_nodes:
+		var mark: Node3D = heritage_nodes[id]
+		var state: String = Heritage.site_state(flags, id)
+		var sigil: MeshInstance3D = mark.get_meta("sigil")
+		var glow: OmniLight3D = mark.get_meta("light")
+		var caption: Label3D = mark.get_meta("caption")
+		var active: bool = state == "Restored"
+		var mat: StandardMaterial3D = sigil.material_override
+		mat.emission_energy_multiplier = 2.4 if active else (0.8 if state == "Discovered" else 0.3)
+		glow.light_energy = 1.8 if active else (0.8 if state == "Discovered" else 0.4)
+		caption.text = Heritage.SITES[id].name + ("  [restored]" if active else "")
+		caption.modulate = Color("a8ffd3") if active else Color("ffdd98")
+
+func heritage_prompt() -> String:
+	var id: String = Heritage.site_at(player.global_position)
+	if id == "":
+		return ""
+	var state: String = Heritage.site_state(flags, id)
+	var data: Dictionary = Heritage.SITES[id]
+	if state == "Unknown":
+		return "[E]  Examine " + data.name
+	if state == "Restored":
+		return data.name + " — the song is steady"
+	return "[E]  Restore %s (%d %s)" % [data.name, data.count, Items.ITEMS[data.material].name]
+
+func interact_heritage() -> bool:
+	var id: String = Heritage.site_at(player.global_position)
+	if id == "":
+		return false
+	var data: Dictionary = Heritage.SITES[id]
+	var state: String = Heritage.site_state(flags, id)
+	if state == "Unknown":
+		flags.inspected_sites.append(id)
+		discover_region(data.zone)
+		hud.show_dialog(data.name, data.record)
+		sfx.play("quest")
+		update_heritage()
+		save_game()
+	elif state == "Discovered":
+		if Heritage.restore(flags, id):
+			add_resonance(data.zone, 20)
+			player.gain_xp(125)
+			hud.banner(data.name + " restored", "The local song settles.  +125 XP")
+			combat.ring(data.at, 2.2, data.color)
+			sfx.play("bell")
+			update_heritage()
+			save_game()
+		else:
+			hud.toast("Needs %d %s to repair" % [data.count, Items.ITEMS[data.material].name])
+	else:
+		hud.toast("This monument has been restored")
+	return true
 
 func _item_node(it: Dictionary) -> Node3D:
 	var n := Node3D.new()
@@ -234,6 +343,7 @@ func update_world() -> void:
 	world.wheel_speed = 1.1 if flags.warden else 0.0
 	for it in ITEMS:
 		item_nodes[it.id].visible = item_available(it)
+	update_heritage()
 
 func can_craft_rain() -> bool:
 	return not flags.rain_bell and flags.wood >= Data.RAIN_BELL.wood and flags.silver >= Data.RAIN_BELL.silver
@@ -821,6 +931,8 @@ func nearby_prompt() -> String:
 		return "[E]  Talk to Elder Wren"
 	if town.nearby() != "":
 		return town.prompt()
+	if heritage_prompt() != "":
+		return heritage_prompt()
 	if Interiors.prompt(self) != "":
 		return Interiors.prompt(self)
 	return ""
@@ -840,6 +952,8 @@ func interact() -> void:
 	if befriend():
 		return
 	if town.interact():
+		return
+	if interact_heritage():
 		return
 	if Interiors.interact(self):
 		return
