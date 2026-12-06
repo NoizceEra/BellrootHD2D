@@ -4,6 +4,7 @@ const Data := preload("res://scripts/data.gd")
 const Skills := preload("res://scripts/skills.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Lore := preload("res://scripts/lore.gd")
+const Heritage := preload("res://scripts/heritage.gd")
 const Items := preload("res://scripts/items.gd")
 
 var world: Node3D
@@ -1239,7 +1240,26 @@ func run() -> void:
 	game.flags.quests["pests"] = {"n": 5, "done": true}
 	check(game.town.quest_of("barley") == "orchard_roots", "regional follow-up quest unlocks after its original")
 	check(Items.QUESTS["sky_accounts"].after == ["cg_chimes"], "Cloudgrove oral histories follow its original chimes quest")
+	# Monuments can be inspected for free and repaired only with region materials.
+	for id in Heritage.SITES:
+		var monument: Dictionary = Heritage.SITES[id]
+		check(game.zone_at(monument.at) == monument.zone, "%s stands in its intended region" % id)
+		check(Heritage.site_at(monument.at) == id, "%s has a reachable inspection prompt" % id)
+	var relic_id := "orchard_marker"
+	var monument: Dictionary = Heritage.SITES[relic_id]
+	p.global_position = monument.at
+	check(not Heritage.can_restore(game.flags, relic_id), "historical sites require inspection before repair")
+	check(game.interact_heritage() and relic_id in game.flags.inspected_sites, "interacting records a historical site")
+	check(not Heritage.can_restore(game.flags, relic_id), "restoration needs region materials")
+	Items.add(game.flags, monument.material, int(monument.count))
+	var before_xp: int = p.xp
+	check(game.interact_heritage() and relic_id in game.flags.restored_sites, "monument restoration consumes gathered resources")
+	check(Items.count(game.flags, monument.material) == 0, "restoration does not duplicate resources")
+	check(Lore.resonance(game.flags, monument.zone) >= 70, "monument restoration improves local resonance")
+	check(Heritage.site_state(game.flags, relic_id) == "Restored", "restored monuments have a persistent state")
+	check(not Heritage.restore(game.flags, relic_id), "a monument cannot be repaired for rewards twice")
 	game.flags = previous_flags
+	game.update_heritage()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("selftest failures: ", fails)
 	world.get_tree().quit(1 if fails else 0)
