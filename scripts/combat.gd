@@ -206,16 +206,20 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				light.light_color = c
 				light.omni_range = 3.0
 				orb.add_child(light)
+			var source_ref: WeakRef = weakref(caster)
+			var target_ref: WeakRef = weakref(foe)
 			var tw := orb.create_tween()
 			tw.tween_property(orb, "global_position", dest, from.distance_to(dest) / (24.0 if arrow else 16.0))
 			tw.tween_callback(func():
+				var source: Node = source_ref.get_ref()
+				var target: Node = target_ref.get_ref()
 				burst(dest, c, 14)
-				_hit(caster, foe, a, k)
+				_hit(source, target, a, k)
 				if a.get("mod", "") == "splinter":
-					var extra := foes_in(dest, 4.0).filter(func(e): return e != foe)
+					var extra := foes_in(dest, 4.0).filter(func(e): return e != target)
 					for e in extra.slice(0, 2):
 						zap(dest, e.global_position + Vector3(0, 0.6, 0), c)
-						_hit(caster, e, a, k * 0.5)
+						_hit(source, e, a, k * 0.5)
 				orb.queue_free())
 		"strike":
 			var dir := (foe.global_position - caster.global_position).normalized()
@@ -252,10 +256,14 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				var tw := rock.create_tween()
 				tw.tween_property(rock, "global_position", at + Vector3(0, 0.4, 0), a.delay).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 				tw.tween_callback(rock.queue_free)
+			var source_ref: WeakRef = weakref(caster)
 			var seq := create_tween()
 			seq.tween_interval(a.delay)
 			for i in ticks:
 				seq.tween_callback(func():
+					var source: Node = source_ref.get_ref()
+					if source == null:
+						return
 					burst(at + Vector3(0, 0.4, 0), c, 30, 4.0)
 					ring(at, a.radius, c, 0.3)
 					light_flash(at + Vector3(0, 1, 0), c, 5.0, 0.35)
@@ -273,7 +281,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 					elif element == "ice":
 						burst(at + Vector3(0, 2.5, 0), Color.WHITE, 30, 3.0)
 					for e in foes_in(at, a.radius):
-						_hit(caster, e, a, k))
+						_hit(source, e, a, k))
 				seq.tween_interval(0.5)
 		"chain":
 			var hit: Array = []
@@ -361,14 +369,16 @@ func _resonance(caster: Node3D, a: Dictionary, k: float) -> void:
 	bell.global_position = at + Vector3(0, 0, -0.5)
 	bell.scale = Vector3.ONE * 0.45
 	marker(at, a.radius, c, a.ticks)
+	var source_ref: WeakRef = weakref(caster)
 	var seq := bell.create_tween()
 	for i in int(a.ticks):
 		seq.tween_callback(func():
-			if not is_instance_valid(caster):
+			var source: Node = source_ref.get_ref()
+			if source == null:
 				return
 			ring(at, a.radius, c, 0.5)
 			for e in foes_in(at, a.radius):
-				_hit(caster, e, a, k)
+				_hit(source, e, a, k)
 			for f in game.frogs():
 				if f.alive and f.global_position.distance_to(at) <= a.radius and f.hp < f.max_hp:
 					_heal(f, a.amount * k))
@@ -394,10 +404,12 @@ func _heal(who: Node3D, amount: float) -> void:
 
 func enemy_slam(src: Node, at: Vector3, radius: float, dmg: float, delay: float) -> void:
 	marker(at, radius, Color("ff2a2a"), delay)
+	var source_ref: WeakRef = weakref(src)
 	var tw := create_tween()
 	tw.tween_interval(delay)
 	tw.tween_callback(func():
-		if not src.alive:
+		var source: Node = source_ref.get_ref()
+		if source == null or not source.alive:
 			return
 		ring(at, radius, Color("ff5a2a"), 0.3)
 		burst(at, Color("7a5a35"), 60, 5.0)
@@ -405,4 +417,4 @@ func enemy_slam(src: Node, at: Vector3, radius: float, dmg: float, delay: float)
 		game.shake(0.35)
 		for f in game.frogs():
 			if f.alive and Vector2(f.global_position.x - at.x, f.global_position.z - at.z).length() <= radius:
-				f.take_damage(dmg, "none", src))
+				f.take_damage(dmg, "none", source))
