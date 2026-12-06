@@ -1,0 +1,6 @@
+.godot/
+.env
+*.key
+build/
+.env.*
+.claude/
