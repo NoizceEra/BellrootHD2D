@@ -138,3 +138,6 @@ Amber resin records are optional evidence from two named *individuals*, not univ
 
 ## M17 Glasswater Shore story evidence (December 2026)
 The Shore That Keeps Two Faces is a three-step optional dispute between Neri's shoreline archive and Venn's glazier interpretation. An apparent duplicate reflection has mismatched details, but is not proof of another age, a portal, or the Great Bell's cause. Neither witness represents an entire species. All three accounts are saved as one-time discoveries; a final recollection is free to revisit. Future talkable characters and chart-care activity require distinct M17 acceptance tests. See MILESTONE_17.md.
+
+## M18: Emberdeep — The Furnace Ledger (December 2026)
+The kiln's charcoal, a double-stamped tool and a buried cooling plan support competing explanations of how craftwork survived drought, not claims of ancient resurrection. Cinder and Ashen are individuals whose interpretations differ, not a species-wide truth. The three stage record and finite local commission remain optional. No statement identifies the Bell's creators or grants a new playable species. See MILESTONE_18.md.

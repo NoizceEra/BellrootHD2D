@@ -81,3 +81,6 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 
 ### M17 Glasswater first slice — active, not released
 - Separate feature/m17-glasswater branch stacked on M16: three evidence markers with Neri/Venn disagreement, optional Field Notes and save-persistent one-time records. MILESTONE_17.md lists required NPC voice/commission and QA before release. M15 remains the platform gate.
+
+### M18 active parallel implementation (Dec 6, 2026)
+Emberdeep — The Furnace Ledger: three optional environment records, named disagreement, staged NPC interaction, and a finite Bank the Kiln resource sink. See [MILESTONE_18.md](MILESTONE_18.md). This is gated by M15 mobile reliability and upstream M16/M17 merges; does not change main storyline or settled cosmology.
