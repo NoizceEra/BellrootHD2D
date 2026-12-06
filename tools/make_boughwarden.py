@@ -33,12 +33,16 @@ def tint(src: Path, dst: Path, mode: str) -> None:
                     r,g,b = (round(c*255) for c in colorsys.hsv_to_rgb(h,s,v))
             elif mode == "helm":
                 h,s,v = colorsys.rgb_to_hsv(r/255,g/255,b/255)
-                if v < .18:
+                if v < .16:
                     continue
-                if .03 < h < .22 and s > .20:
-                    h = .10 if v < .55 else .23
-                    s = min(1,max(.45,s))
-                    r,g,b = (round(c*255) for c in colorsys.hsv_to_rgb(h,s,v))
+                # All colored helmet panels, including the old pink crest,
+                # become acorn-brown with a green leaf accent.
+                if .23 < h < .48 and s > .26:
+                    h,s = .29, max(.50,s)
+                else:
+                    h,s = .085, max(.52,s*.80)
+                    v = min(1.0, v*.88)
+                r,g,b = (round(c*255) for c in colorsys.hsv_to_rgb(h,min(s,.90),v))
             elif mode == "staff":
                 h,s,v = colorsys.rgb_to_hsv(r/255,g/255,b/255)
                 if v < .18:
