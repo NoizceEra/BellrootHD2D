@@ -1,0 +1,30 @@
+# Bellroot Living World — Implementation Milestone 1
+
+This branch implements an initial playable slice of [NARRATIVE_GDD](NARRATIVE_GDD.md) and [WORLD_AND_MULTIPLAYER_GDD](WORLD_AND_MULTIPLAYER_GDD.md). It is **not a completed MMO**.
+
+## Shipped in this branch
+- The existing Journal now lists **discovered** regions instead of displaying all regions on day one.
+- First entry is Chimecross; walking into supported regions unlocks a Field Note, displayed in the Journal. Region discovery is saved.
+- Nine existing NPCs offer optional **oral histories** that can be collected once. Their conflicting historical claims are deliberately not settled as canon.
+- Six regional follow-up quests build on existing town quests: Orchard Boughs, Weeping Roots, Fogwood, Rimeshelf, Storm Crown and Cloudgrove. Uses existing gathering, combat, rewards and quest tracker.
+- Each region has a **local, single-player Resonance value** (50 initially, 0–100), displayed in the journal. Regional lore quests add 12 and non-dungeon Discord victories add 2 in that region. At 75+, the region is labeled Harmonious. Currently the meter is informational, not persistent multiplayer world-state.
+- Existing AI allies continue to provide solo fellowship; the Journal explains Bellkeeper Choruses as story terminology.
+
+## Intentional guardrails
+- No changes to fixed regional weather, player-controlled weather, core story sequence, quests already present, classes, skill IDs, save locations or Cloudgrove's irreversible political choice.
+- Earlier saves gain new values through fresh_flags merge.
+- No new playable species, turtle sprite imports, player housing, player-driven economy, guilds, matchmaking, network persistence or shared regional events.
+- No claim that repairing the Great Bell resolves the chronology; cultural histories remain conflicting perspectives.
+- Resonance only increases for now. Dynamic world consequences, contribution balancing and cycling events require additional design and server work. There is no player incentive to sabotage a region.
+
+## Verification
+- Source files parse using gdtoolkit gdparse (4.5.0) in an isolated validation folder.
+- Regression checks added to scripts/tests.gd for discoveries, testimonies, resonance and follow-up quest unlocks.
+- **The full Godot selftest and visual gameplay verification have not been run** because no Godot executable or complete validated game checkout was available in the connected PC environment at the time of this commit. Treat this branch as needing engine validation before merging.
+
+## Suggested next milestones
+1. Run Godot 4.7.2 selftest, resolve runtime issues, review UI layout, then merge.
+2. Add one explorable historical site or event to each core region, with a short local NPC story and meaningful environmental change.
+3. Prototype restorative regional community activities, festivals and shared objectives locally.
+4. Design authoritative networking, persistence and matchmaking for **small-party online co-op**, then expand to guilds and persistent shared regional states only after testable server milestones.
+5. Introduce other species through verified art, visitors and their settlements before deciding playable origin mechanics.
