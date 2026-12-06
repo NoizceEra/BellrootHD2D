@@ -74,3 +74,7 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 - `feature/environment-vistas` adds bank-foam river shading with normalized shore UV, six zone-specific nonblocking model landmarks, efficient regional foliage palettes and lite/mobile atmosphere budgets.
 - Test and exact scope tracked in [ENVIRONMENT_OVERHAUL.md](ENVIRONMENT_OVERHAUL.md). These are visual upgrades, not new gameplay gates, weather controls or playable races.
 - Merge order: M14 PR #8, visual UI PR #9, environment PR #10 (actual PR number assigned on creation). Confirm 439+ tests, native screenshots, preview READY and production READY before calling shipped. Physical mobile WebGL remains a separately tracked release gate.
+
+### Milestone 16 started — The Kept Seed (December 6, 2026)
+- Branch feature/m16-amber-history introduces an optional three-evidence trail in Amber Fields with Ilex's preservation claim and Bram's skeptical salvage interpretation. Existing weather, travel and the unresolved Bell cosmology are unchanged. [MILESTONE_16.md](MILESTONE_16.md) tracks the NPC dialogue, crafting, QA and mobile dependencies still outstanding.
+- M15 remains ACTIVE for save/touch/lite-platform reliability; M16 is a separate, stacked-planning track and not an approved production merge until platform gates are satisfied.

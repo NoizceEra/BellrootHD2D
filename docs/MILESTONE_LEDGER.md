@@ -22,7 +22,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M13 | MERGED / DEPLOYING | Reedmarsh three-stage contact, Orra/Hesh NPCs, 3 outfits each | PR #6 merged at 70589b8; 439 regressions and native QA passed; production READY and real mobile WebGL not yet confirmed |
 | M14 | ACTIVE | Three-step safe-passage restoration after crossing; material sinks, ribbons, local journal | Story gate, range, material exhaustion, saved count, no extra rewards, full regression and render |
 | M15 | PLANNED | Mobile/WebGL stability and desktop release hardening | 30-minute physical-device sessions, reproducible frame/performance and save tests, no context loss on tested phones |
-| M16 | PLANNED | Amber Fields: level-17 preservation and naturalist investigation | Three-step local plot, local character dissent, biome asset and loot validation |
+| M16 | ACTIVE (first slice) | Amber Fields: The Kept Seed, three sequential records with Ilex/Bram conflicting viewpoints | MILESTONE_16.md; native scene, talkable witnesses, resin-craft commission, platform QA remain |
 | M17 | PLANNED | Glasswater Shore: level-22 reflection records and coastal witnesses | Discovered-only history, no imposed universal timeline, zone and visual tests |
 | M18 | PLANNED | Emberdeep: level-28 buried crafts and survival records | Real crafting ingredients, salvage sinks, first-clear and repeat reward checks |
 | M19 | PLANNED | Starfall Heights: level-34 sky-object evidence expedition | Safe traversal, two disagreeing witnesses, unresolved source of objects |

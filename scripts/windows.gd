@@ -706,7 +706,7 @@ func _journal() -> void:
 			var found_count: int = WorldMoments.clue_count(game.flags, region_id)
 			hud.divider(body)
 			hud._heading(body, "%s  %d/%d" % [trail.title, found_count, trail.steps.size()], 18, Color("ffd84a"))
-			_text(body, "Follow the violet clues in order. Each record belongs to its witness, not to a settled history.", 13, Color("c8c0e0"), 520.0)
+			_text(body, "Follow the marked clues in order. Each record is an account, not settled history.", 13, Color("c8c0e0"), 520.0)
 			for i in found_count:
 				_text(body, str(trail.steps[i].name) + ": " + str(trail.steps[i].record), 13, Color("f4ead4"), 520.0)
 			if WorldMoments.fieldwork_unlocked(game.flags, region_id):

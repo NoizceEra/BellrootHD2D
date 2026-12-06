@@ -132,3 +132,6 @@ The implementation backlog and acceptance gates now live in [MILESTONE_LEDGER.md
 - M26-M32: optional server-backed multiplayer remains explicitly conditional; do not rewrite the solo campaign into a persistent MMO merely because a prototype exists.
 
 Narrative acceptance: no species is universally assigned one philosophy; frog/toad-only playable identity persists for now. Distinguish recovered evidence, individual belief and writer-side truth in all journal and NPC text. Date and owner-review any irrevocable canon changes.
+
+## M16 Amber Fields evidence — The Kept Seed (December 2026)
+Amber resin records are optional evidence from two named *individuals*, not universal opinions of a species. Naturalist Ilex considers the unsprouted seed dormant, while salvage worker Bram finds comparable patterning in dead wood and considers the apparent rootlet mineral staining. Three environmental sites show their observations in sequence; none verifies a prehistoric age, rebirth, or the Great Bell's origin. First slice adds saved records and Field Notes only; dialog-capable NPCs, a resin-craft commission and an owner-approved local resolution remain future M16 acceptance work. See [MILESTONE_16.md](MILESTONE_16.md).

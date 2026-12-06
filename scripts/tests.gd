@@ -1235,7 +1235,10 @@ func run() -> void:
 		events_ok = events_ok and not moments.event_available(trace_flags, event_id)
 		events_ok = events_ok and moments.hold_event(trace_flags, event_id).is_empty()
 	check(events_ok, "village gatherings consume resources, repeat when funded and cannot give free rewards")
-	check(game.world_moment_nodes.size() == 6 and game.village_event_nodes.size() == 2, "six clues and two gatherings render in-world interaction scenery")
+	var total_trail_clues := 0
+	for trail in moments.TRAILS.values():
+		total_trail_clues += trail.steps.size()
+	check(game.world_moment_nodes.size() == total_trail_clues and game.village_event_nodes.size() == 2, "regional clues and two gatherings render in-world interaction scenery")
 
 
 

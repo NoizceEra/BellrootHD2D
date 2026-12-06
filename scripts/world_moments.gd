@@ -25,6 +25,17 @@ const TRAILS := {
 			{"name": "The Witness Reed", "at": Vector3(54, 0, 34), "item": "mist",
 			 "record": "A reed mat holds two dates written by different hands. Both describe the same spring. Neither says which came first."}
 		]
+	},
+	"amber": {
+		"zone": "Amber Fields", "title": "The Kept Seed",
+		"steps": [
+			{"name": "The Honeyed Seed", "at": Vector3(121, 0, 14), "item": "bark",
+			 "record": "A seed sealed in amber bears the field mark of Ilex, a local naturalist. Its skin is unbroken, yet no shoot has taken hold. The mark gives no age or date."},
+			{"name": "Bram's Salvage Cut", "at": Vector3(140, 0, 13), "item": "feather",
+			 "record": "Bram, a salvage worker, split a fallen branch and found a matching pattern inside the resin. Bram calls it an imprint left by dead wood; Ilex sees a seed that might be waiting."},
+			{"name": "The Rootlet Beneath the Resin", "at": Vector3(158, 0, 12), "item": "mist",
+			 "record": "A fine rootlet bends toward a mineral seam, but stops at the amber's edge. Ilex describes dormancy. Bram points to mineral staining. Neither has shown that the seed can grow again."}
+		]
 	}
 }
 const EVENTS := {

@@ -32,14 +32,14 @@ func _initialize() -> void:
 				push_error("MOMENTS_FAIL: duplicate clue reward " + str(step.name))
 				quit(1)
 				return
-			var witness: String = "wick" if region == "fogwood" else "morel"
-			if i == 0:
+			var witness: String = {"fogwood": "wick", "roots": "morel"}.get(region, "")
+			if i == 0 and witness != "":
 				early_response = Moments.witness_response(flags, witness)
-			if i == 2 and Moments.witness_response(flags, witness) == early_response:
+			if i == 2 and witness != "" and Moments.witness_response(flags, witness) == early_response:
 				push_error("MOMENTS_FAIL: final witness reaction did not evolve for " + region)
 				quit(1)
 				return
-			if Moments.witness_response(flags, witness) == "" or Moments.witness_response(flags, "barley") != "":
+			if (witness != "" and Moments.witness_response(flags, witness) == "") or Moments.witness_response(flags, "barley") != "":
 				push_error("MOMENTS_FAIL: witness reaction missing or leaked for " + region)
 				quit(1)
 				return
@@ -78,5 +78,5 @@ func _initialize() -> void:
 			quit(1)
 			return
 		print("MOMENTS_PASS: paid, repeatable gathering " + event.name)
-	print("MOMENTS_PASS: two lore trails and two gatherings validated")
+	print("MOMENTS_PASS: regional lore trails and two gatherings validated")
 	quit(0)
