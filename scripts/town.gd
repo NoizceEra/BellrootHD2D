@@ -153,6 +153,8 @@ func finish(q: String) -> bool:
 	game.player.gain_xp(d.xp)
 	if d.has("rep"):
 		gain_rep(d.rep)
+	if d.has("region"):
+		game.add_resonance(d.region, 12)
 	game.save_game()
 	return true
 
@@ -189,6 +191,8 @@ func on_kill(e: Node) -> void:
 			continue
 		if d.kind == "kill" and (e.kind == d.target or (d.target == "discord" and e.is_discord())):
 			game.flags.quests[q].n = int(game.flags.quests[q].n) + 1
+	if e.is_discord() and not game.dungeon.inside():
+		game.add_resonance(game.zone_at(e.global_position), 2)
 	var coins: int = maxi(1, int(e.xp * 0.25))
 	game.flags.coins += coins
 	game.float_text(e.global_position + Vector3(0, 1.4, 0), "+%d Chimes" % coins, Color("ffd84a"), 0.8)
