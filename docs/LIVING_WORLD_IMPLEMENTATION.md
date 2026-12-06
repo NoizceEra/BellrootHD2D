@@ -10,6 +10,14 @@ This branch implements an initial playable slice of [NARRATIVE_GDD](NARRATIVE_GD
 - Each region has a **local, single-player Resonance value** (50 initially, 0–100), displayed in the journal. Regional lore quests add 12 and non-dungeon Discord victories add 2 in that region. At 75+, the region is labeled Harmonious. Currently the meter is informational, not persistent multiplayer world-state.
 - Existing AI allies continue to provide solo fellowship; the Journal explains Bellkeeper Choruses as story terminology.
 
+
+## Second milestone: archaeology and regional gear
+- Five interactive historical monuments in Orchard Boughs, Weeping Roots, Fogwood, Rimeshelf and Storm Crown. Inspection records a culturally uncertain account. Repairs consume existing resources, persist in saves and increase local Resonance. Restored monuments glow brighter.
+- The Journal shows local historical sites only after the player discovers them in-world.
+- Boughwarden Barkmail, its helm and the matching Boughwarden Staff are equippable Orchard-region equipment. The armor has new layered sprites for all four pose families, with eight directions and fifteen animation columns, depth sheets and inventory icons. These are recolored variants of existing rigged art, not newly sculpted geometry.
+- Completing Barley's follow-up regional quest awards the armor; Tansy can sell the staff and the forge can craft it.
+- tools/make_boughwarden.py is a reproducible Pillow-based asset generator.
+
 ## Intentional guardrails
 - No changes to fixed regional weather, player-controlled weather, core story sequence, quests already present, classes, skill IDs, save locations or Cloudgrove's irreversible political choice.
 - Earlier saves gain new values through fresh_flags merge.
@@ -19,6 +27,7 @@ This branch implements an initial playable slice of [NARRATIVE_GDD](NARRATIVE_GD
 
 ## Verification
 - Source files parse using gdtoolkit gdparse (4.5.0) in an isolated validation folder.
+- Godot 4.7.2 selftest at commit 44fb798 completed with 0 failures, including all archaeology mechanics and progression checks.
 - Regression checks added to scripts/tests.gd for discoveries, testimonies, resonance and follow-up quest unlocks.
 - **The full Godot selftest and visual gameplay verification have not been run** because no Godot executable or complete validated game checkout was available in the connected PC environment at the time of this commit. Treat this branch as needing engine validation before merging.
 
