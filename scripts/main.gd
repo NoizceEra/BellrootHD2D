@@ -73,8 +73,12 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	game = Game.new()
 	var playtest_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if "--storybook-preview" in args:
+		game.options.ui_skin = "storybook"
 	if not playtest_root.is_empty():
-		if "--chimecross-playtest" in args:
+		if "--storybook-preview" in args:
+			game.save_path = playtest_root.path_join("storybook_preview.json")
+		elif "--chimecross-playtest" in args:
 			game.save_path = playtest_root.path_join("chimecross_playtest.json")
 		elif "--field-playtest" in args:
 			game.save_path = playtest_root.path_join("wardrobe_playtest.json")
@@ -105,6 +109,30 @@ func _ready() -> void:
 		game.save_path = "user://balance_save.json"
 		preload("res://scripts/balance.gd").run(game)
 		get_tree().quit()
+	if "--storybook-ui-test" in args:
+		var qa_dir := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+		game.save_path = qa_dir.path_join("storybook_test.json") if not qa_dir.is_empty() else "user://storybook_test.json"
+		game.new_game("bellstaff")
+		var checks := true
+		game.options.ui_skin = "storybook"
+		game.apply_options()
+		game.hud.windows.open("wardrobe")
+		checks = checks and game.hud.ui_skin == "storybook"
+		checks = checks and game.hud.windows.get_theme_stylebox("panel").texture.resource_path == "res://art/storybook/panel.png"
+		var storybook_sample: TextureRect = game.hud.picture("coin", 24)
+		checks = checks and storybook_sample.texture.resource_path == "res://art/storybook/icon_coin.png"
+		storybook_sample.free()
+		game.save_game()
+		game.options.ui_skin = "classic"
+		game.apply_options()
+		checks = checks and game.hud.windows.get_theme_stylebox("panel").texture.resource_path == "res://art/ui/panel.png"
+		var classic_sample: TextureRect = game.hud.picture("coin", 24)
+		checks = checks and classic_sample.texture.resource_path == "res://art/icons/coin.png"
+		classic_sample.free()
+		checks = checks and game.load_game() and game.hud.ui_skin == "storybook"
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
+		print("Storybook UI smoke: ", "PASS" if checks else "FAIL")
+		get_tree().quit(0 if checks else 1)
 	if "--field-wardrobe-test" in args:
 		var save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 		game.save_path = save_root.path_join("field_smoke.json") if not save_root.is_empty() else "user://field_smoke.json"

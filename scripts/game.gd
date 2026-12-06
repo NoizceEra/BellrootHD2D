@@ -82,7 +82,7 @@ var death_timer := 0.0
 var trauma := 0.0
 var started := false
 var save_path := "user://save.json"
-var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0}
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": "classic"}
 
 func setup(w: Node3D, p: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -180,6 +180,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	hud.game = self
 	add_child(hud)
 	hud.build()
+	apply_options()
 	update_world()
 
 static func fresh_flags() -> Dictionary:
@@ -1026,6 +1027,7 @@ func apply_options() -> void:
 	sfx.set_music(options.music)
 	if hud != null and hud.touch != null:
 		hud.touch.apply_mode()
+		hud.apply_ui_skin(str(options.get("ui_skin", "classic")))
 
 func _process(delta: float) -> void:
 	if get_tree().paused:

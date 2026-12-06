@@ -81,6 +81,103 @@ var hurt := 0.0
 var toast_time := 0.0
 var banner_time := 0.0
 var zone := ""
+var ui_skin := "classic"
+var _skin_textures: Dictionary = {}
+
+func _art(name: String, family := "frame") -> Texture2D:
+	var suffix := name if family == "frame" else "%s_%s" % [family, name]
+	var fresh := "res://art/storybook/%s.png" % suffix
+	var old := "res://art/%s/%s.png" % ["icons" if family == "icon" else "ui", name]
+	var key := ui_skin + "|" + family + "|" + name
+	if not _skin_textures.has(key):
+		var selected := fresh if ui_skin == "storybook" and ResourceLoader.exists(fresh, "Texture2D") else old
+		_skin_textures[key] = load(selected) if ResourceLoader.exists(selected, "Texture2D") else null
+	return _skin_textures[key]
+
+func _set_art(t: TextureRect, name: String, family := "icon") -> void:
+	t.set_meta("ui_art", [name, family])
+	t.texture = _art(name, family)
+
+func _light_ink(c: Color) -> Color:
+	if c.v < 0.42:
+		return c
+	if c.s < 0.18:
+		return Color("304538")
+	return Color.from_hsv(c.h, clampf(c.s, 0.24, 0.72), 0.35, c.a)
+
+func _light_surface(control: Node) -> bool:
+	var p := control.get_parent()
+	while p != null and p != root:
+		if p is PanelContainer or p is Panel:
+			var box: StyleBox = p.get_theme_stylebox("panel")
+			if box != null and box.has_meta("ui_frame"):
+				return true
+		p = p.get_parent()
+	return false
+
+func _apply_label_ink(l: Label) -> void:
+	var c: Color = l.get_meta("ui_ink", Color.WHITE)
+	var plain: bool = l.get_meta("ui_plain_ink", false)
+	var light := ui_skin == "storybook" and _light_surface(l)
+	l.add_theme_color_override("font_color", _light_ink(c) if light and not plain else c)
+	l.add_theme_constant_override("outline_size", 0 if plain or light else 4)
+
+func _label_ink(l: Label, c: Color) -> void:
+	l.set_meta("ui_ink", c)
+	_apply_label_ink(l)
+
+func _button_skin(b: Button) -> void:
+	var light := ui_skin == "storybook"
+	b.add_theme_color_override("font_color", Color("304b39") if light else CREAM)
+	b.add_theme_color_override("font_hover_color", Color("254133") if light else Color.WHITE)
+	if light:
+		b.add_theme_color_override("font_pressed_color", Color("254133"))
+		b.add_theme_color_override("font_disabled_color", Color("5d6955"))
+	else:
+		b.remove_theme_color_override("font_pressed_color")
+		b.remove_theme_color_override("font_disabled_color")
+	if b.has_meta("ui_menu_icon"):
+		b.icon = _art(str(b.get_meta("ui_menu_icon")), "nav") if light else null
+
+func _skin_tree(n: Node) -> void:
+	if n is Control:
+		var states: Array[String] = []
+		if n is PanelContainer or n is Panel:
+			states = ["panel"]
+		elif n is Button:
+			states = ["normal", "hover", "pressed", "disabled"]
+		elif n is ProgressBar:
+			states = ["background", "fill"]
+		for state in states:
+			if n.has_theme_stylebox_override(state):
+				var box := n.get_theme_stylebox(state) as StyleBoxTexture
+				if box != null and box.has_meta("ui_frame"):
+					box.texture = _art(str(box.get_meta("ui_frame")))
+		if n is Label and n.has_meta("ui_ink"):
+			_apply_label_ink(n)
+		if n is Button and n.has_meta("ui_button"):
+			_button_skin(n)
+		if n is TextureRect and n.has_meta("ui_art"):
+			var art: Array = n.get_meta("ui_art")
+			n.texture = _art(art[0], art[1])
+		if n is TextureRect and n.has_meta("ui_skill_light"):
+			n.modulate = Color.WHITE if ui_skin == "storybook" and ResourceLoader.exists("res://art/storybook/icon_%s.png" % str(n.get_meta("ui_art")[0]), "Texture2D") else n.get_meta("ui_skill_light")
+		if n is ColorRect and n.has_meta("ui_rule"):
+			n.color = Color("a4b48d") if ui_skin == "storybook" else n.get_meta("ui_rule")
+		if n is TextureRect and n.has_meta("ui_sprig"):
+			n.visible = ui_skin == "storybook"
+		if n is ColorRect and n.has_meta("ui_diamond"):
+			n.visible = ui_skin != "storybook"
+	for child in n.get_children():
+		_skin_tree(child)
+
+func apply_ui_skin(value: String) -> void:
+	value = "storybook" if value == "storybook" else "classic"
+	if value == ui_skin:
+		return
+	ui_skin = value
+	_skin_tree(root)
+
 
 static func _serif(weight: int) -> SystemFont:
 	var f := SystemFont.new()
@@ -91,7 +188,8 @@ static func _serif(weight: int) -> SystemFont:
 ## An ornate nine-patch frame from art/ui.
 func _frame(name: String, margin := 12.0) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = load("res://art/ui/%s.png" % name)
+	s.set_meta("ui_frame", name)
+	s.texture = _art(name)
 	s.set_texture_margin_all(22 if name in ["panel", "parchment"] else 20)
 	s.set_content_margin_all(margin)
 	return s
@@ -104,8 +202,8 @@ func _heading(parent: Node, text: String, size: int, color := CREAM) -> Label:
 
 ## Dark ink for labels that sit on parchment.
 func _ink(l: Label, color := PARCH_INK) -> Label:
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_constant_override("outline_size", 0)
+	l.set_meta("ui_plain_ink", true)
+	_label_ink(l, color)
 	return l
 
 func _style(c: Color, border := Color(0, 0, 0, 0), margin := 8.0) -> StyleBoxFlat:
@@ -135,6 +233,7 @@ func _label(parent: Node, text := "", size := 15, color := Color.WHITE) -> Label
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if parent != null:
 		parent.add_child(l)
+	_label_ink(l, color)
 	return l
 
 ## A glossy bar with a number written on it. `tone` names an art/ui/bar_*.png fill.
@@ -143,10 +242,12 @@ func _bar(parent: Node, tone: String, w: float, h: float, text_size := 12) -> Di
 	b.show_percentage = false
 	b.custom_minimum_size = Vector2(w, h)
 	var back := StyleBoxTexture.new()
-	back.texture = load("res://art/ui/bar_back.png")
+	back.set_meta("ui_frame", "bar_back")
+	back.texture = _art("bar_back")
 	back.set_texture_margin_all(3)
 	var fill := StyleBoxTexture.new()
-	fill.texture = load("res://art/ui/bar_%s.png" % tone)
+	fill.set_meta("ui_frame", "bar_" + tone)
+	fill.texture = _art("bar_" + tone)
 	fill.set_texture_margin_all(2)
 	b.add_theme_stylebox_override("background", back)
 	b.add_theme_stylebox_override("fill", fill)
@@ -162,7 +263,7 @@ func _bar(parent: Node, tone: String, w: float, h: float, text_size := 12) -> Di
 ## An icon from art/icons.
 func picture(name: String, px: float) -> TextureRect:
 	var t := _face(px, px)
-	t.texture = load("res://art/icons/%s.png" % name)
+	_set_art(t, name)
 	t.size = Vector2(px, px)
 	return t
 
@@ -181,11 +282,20 @@ func divider(parent: Node) -> void:
 			gem.position = Vector2(7, 1)
 			gem.rotation = PI / 4.0
 			gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			gem.set_meta("ui_diamond", true)
+			gem.visible = ui_skin != "storybook"
 			holder.add_child(gem)
+			var sprig := _face(13, 13)
+			sprig.texture = load("res://art/storybook/nav_sprig.png")
+			sprig.size = Vector2(13, 13)
+			sprig.set_meta("ui_sprig", true)
+			sprig.visible = ui_skin == "storybook"
+			holder.add_child(sprig)
 			r.add_child(holder)
 			continue
 		var line := ColorRect.new()
-		line.color = Color("a97c30")
+		line.set_meta("ui_rule", Color("a97c30"))
+		line.color = Color("a4b48d") if ui_skin == "storybook" else Color("a97c30")
 		line.custom_minimum_size = Vector2(20, 2)
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -196,7 +306,7 @@ func divider(parent: Node) -> void:
 ## A texture laid over its parent, ignoring the mouse.
 func _overlay(parent: Node, name: String, rect: Rect2) -> TextureRect:
 	var t := TextureRect.new()
-	t.texture = load("res://art/ui/%s.png" % name)
+	_set_art(t, name, "frame")
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -233,8 +343,8 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 	b.add_theme_stylebox_override("hover", _frame("button_hover", 8))
 	b.add_theme_stylebox_override("pressed", _frame("button_pressed", 8))
 	b.add_theme_stylebox_override("disabled", _frame("button_off", 8))
-	b.add_theme_color_override("font_color", CREAM)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.set_meta("ui_button", true)
+	_button_skin(b)
 	b.pressed.connect(func():
 		game.sfx.play("ui")
 		action.call())
@@ -443,7 +553,7 @@ func _build_bottom() -> void:
 	row.add_child(gap)
 	for i in 3:
 		var s := _action_slot(["R", "F", "G"][i], 56.0)
-		s.icon.texture = load("res://art/icons/%s.png" % ["potion_red", "potion_blue", "tonic"][i])
+		_set_art(s.icon, ["potion_red", "potion_blue", "tonic"][i])
 		s.panel.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 				game.town.quick(i))
@@ -702,8 +812,13 @@ func _skill_kind(a: Dictionary) -> String:
 
 func _icon(a: Dictionary, element: String, px: float) -> TextureRect:
 	var t := picture("k_" + _skill_kind(a), px)
-	t.modulate = Data.COLORS[element].lightened(0.25)
+	_skill_tint(t, "k_" + _skill_kind(a), element)
 	return t
+
+func _skill_tint(t: TextureRect, icon: String, element: String) -> void:
+	var tint: Color = Data.COLORS[element].lightened(0.25)
+	t.set_meta("ui_skill_light", tint)
+	t.modulate = Color.WHITE if ui_skin == "storybook" and ResourceLoader.exists("res://art/storybook/icon_%s.png" % icon, "Texture2D") else tint
 
 func rebuild_hotbar() -> void:
 	for s in slots:
@@ -714,8 +829,8 @@ func rebuild_hotbar() -> void:
 	for i in 4:
 		var a: Dictionary = game.player.ability(i)
 		var s := _action_slot(str(i + 1), 74.0)
-		s.icon.texture = load("res://art/icons/k_%s.png" % _skill_kind(a))
-		s.icon.modulate = Data.COLORS[a.element].lightened(0.25)
+		_set_art(s.icon, "k_" + _skill_kind(a))
+		_skill_tint(s.icon, "k_" + _skill_kind(a), a.element)
 		s.number.text = str(a.cost)
 		s.panel.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -769,6 +884,9 @@ func nav_bar(parent: Node, current: String) -> void:
 		var b := _button(r, text, func(): open_menu(entry[0]), 112.0)
 		b.custom_minimum_size.y = 40
 		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_constant_override("icon_max_width", 17)
+		b.set_meta("ui_menu_icon", entry[0])
+		_button_skin(b)
 		if entry[0] == current:
 			b.add_theme_stylebox_override("normal", _frame("button_pressed", 8))
 	var x := _button(r, "X", close_menu_pages, 44.0)
@@ -916,7 +1034,7 @@ func banner(title: String, sub: String) -> void:
 func _refresh_weather() -> void:
 	var w: Dictionary = Weather.INFO[game.player.local_weather()]
 	weather_title.text = w.name
-	weather_title.add_theme_color_override("font_color", w.color)
+	_label_ink(weather_title, w.color)
 	var f: Dictionary = game.flags
 	var extra := "Murmurs %d/%d" % [f.murmurs.size(), Data.MURMURS.size()]
 	if f.companion != "":
@@ -947,7 +1065,7 @@ func refresh(delta: float) -> void:
 	me_name.text = c.name
 	level_label.text = str(p.level)
 	coin_label.text = str(game.flags.coins)
-	me_name.add_theme_color_override("font_color", Data.COLORS[p.element])
+	_label_ink(me_name, Data.COLORS[p.element])
 	_set_bar(hp_bar, p.hp, p.max_hp, "%d / %d%s" % [ceili(p.hp), int(p.max_hp), "   +%d" % ceili(p.shield) if p.shield > 0 else ""])
 	_set_bar(mp_bar, p.mana, p.max_mana, "%s %d" % [c.resource, int(p.mana)])
 	me_status.text = "  ".join(p.statuses.keys())
@@ -988,7 +1106,7 @@ func refresh(delta: float) -> void:
 		if not t.statuses.is_empty():
 			info += "    [%s]" % ", ".join(t.statuses.keys())
 		target_info.text = info
-		target_info.add_theme_color_override("font_color", Data.COLORS.get(t.weak, Color.WHITE))
+		_label_ink(target_info, Data.COLORS.get(t.weak, Color.WHITE))
 	for i in slots.size():
 		var a: Dictionary = p.ability(i)
 		var s: Dictionary = slots[i]

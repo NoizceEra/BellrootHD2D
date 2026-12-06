@@ -413,6 +413,13 @@ func _options() -> void:
 		_button(sizes, entry[0], func():
 			o.ui = entry[1]
 			game.apply_options(), 106.0, not is_equal_approx(float(o.ui), entry[1]))
+	_text(grid, "Interface style", 15)
+	var skins := _row(grid, 4)
+	for style in ["classic", "storybook"]:
+		_button(skins, style.capitalize(), func():
+			o.ui_skin = style
+			game.apply_options()
+			game.save_game(), 120.0, str(o.get("ui_skin", "classic")) != style)
 	var row := _row(body, 8)
 	_button(row, "Save game", func():
 		game.save_game()
