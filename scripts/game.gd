@@ -85,7 +85,7 @@ var heritage_nodes := {}
 var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
-var online: Node3D
+var online
 var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
