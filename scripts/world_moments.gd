@@ -47,6 +47,17 @@ const TRAILS := {
 			{"name": "The Broken Lookout", "at": Vector3(222, 0, -8), "item": "mist",
 			 "record": "Two sketches of the same overlook disagree about the shoreline posts. Neri keeps both as witness accounts; Venn refuses to call glass a window into another age. Neither knows why the details differ."}
 		]
+	},
+	"emberdeep": {
+		"zone": "Emberdeep", "title": "The Furnace Ledger",
+		"steps": [
+			{"name": "The Cold Kiln Seal", "at": Vector3(180, 0, 13), "item": "pith",
+			 "record": "A sealed kiln holds charcoal but no recent fire. Cinder, a forge mender, says the workers kept their craft alive through the drought; Ashen, a scrap reader, sees only an abandoned furnace."},
+			{"name": "The Recast Tool", "at": Vector3(198, 0, 21), "item": "bark",
+			 "record": "A repaired tool bears two maker's stamps, one pressed over the other. Cinder calls it a hand-me-down; Ashen says the second mark could be a salvager's inventory code."},
+			{"name": "The Buried Workbench", "at": Vector3(221, 0, 13), "item": "pith",
+			 "record": "Beneath ash rests a careful plan for cooling the kiln safely. Both witnesses agree that someone adapted to survive here. Neither can date the plan or prove the first maker returned."}
+		]
 	}
 }
 const EVENTS := {
@@ -180,6 +191,8 @@ static func check_crossing(flags: Dictionary) -> Dictionary:
 ## First-contact cast are neighbors, not selectable races.
 static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
 	match npc:
+		"cinder": return clue_count(flags, "emberdeep") >= 1
+		"ashen": return clue_count(flags, "emberdeep") >= 2
 		"neri": return clue_count(flags, "glasswater") >= 1
 		"venn": return clue_count(flags, "glasswater") >= 2
 		"ilex": return clue_count(flags, "amber") >= 1
@@ -239,6 +252,13 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 ## A completed trail remains a local interpretation, not definitive chronology.
 static func witness_response(flags: Dictionary, npc: String) -> String:
 	var region := ""
+	if npc == "cinder" or npc == "ashen":
+		var found: int = clue_count(flags, "emberdeep")
+		if found == 0 or (npc == "ashen" and found < 2):
+			return ""
+		if npc == "cinder":
+			return "A careful cooling plan deserves protection, whether its maker survived or not." if found == 3 else "The sealed kiln might be evidence of workers who kept adapting. I cannot date it."
+		return "We know the tool was reused; a second stamp does not name its first owner." if found == 3 else "The mark could be a salvage tally. I would not call it a maker's signature yet."
 	if npc == "neri" or npc == "venn":
 		var found: int = clue_count(flags, "glasswater")
 		if found == 0 or (npc == "venn" and found < 2):

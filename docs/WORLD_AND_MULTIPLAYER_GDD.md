@@ -102,3 +102,6 @@ A three-stage optional evidence trail at x121/140/158, z14/13/12 adds no new zon
 
 ## M17 Glasswater Shore first discovery slice
 Glasswater Shore receives three bounded shore-site records under existing WorldMoments trail and chest save keys. No new weather, raytrace reflection renderer, traversal blockers, or multiplayer scope. New ice-cyan markers use familiar nonblocking scenery; sites must be confirmed reachable and readable with low-spec WebGL. Full story acceptance is tracked in MILESTONE_17.md.
+
+## M18 regional implementation scope
+Three ordered optional `Emberdeep` evidence markers, no terrain collider, no weather control, no multiplayer progression or new save schema. Existing `WorldMoments` and `Items.QUESTS` grant each first-clear and commission reward once. Bank the Kiln pays only after consuming 5 Ember Pith. The required final QA and mobile/solo-release gates remain in MILESTONE_18.md.
