@@ -209,6 +209,16 @@ const DROPS := {"imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feath
 
 ## prop: model beside them. station: crafting they offer. shop: stock list id.
 const NPCS := {
+	"ledger": {"name": "Ledger", "title": "Chimecross Banker", "sheet": "merchant", "tint": Color(0.87, 0.92, 1.15), "at": Vector3(-11.0, 0, 4.4), "bank": true,
+		"line": "Your pack is for the road, Bellkeeper. Leave spare equipment and supplies in your own chest. They will be here when you return."},
+	"reed-tamer": {"name": "Reed", "title": "Chorling Tamer", "sheet": "gatherer", "tint": Color(1.08, 0.98, 0.83), "at": Vector3(3.35, 0, 5.05), "tamer": true,
+		"line": "A Chorling won't follow a whistle it doesn't know. Bring a Dewberry to one in the wild. Once you have its trust, come here to choose a companion for the road."},
+	"market-runner": {"name": "Copper", "title": "Market Runner", "sheet": "gatherer", "tint": Color(1.17, 0.89, 0.79), "at": Vector3(-3.4, 0, 2.0),
+		"line": "Bramble sends me across the square twice for every note he writes. The town would run faster if he wrote both things at once."},
+	"lantern-keeper": {"name": "Mina", "title": "Lantern Keeper", "sheet": "lamplighter", "at": Vector3(3.0, 0, 1.4),
+		"line": "I keep the lamps so you can see the gates before the fog sees you."},
+	"street-gardener": {"name": "Fern", "title": "Street Gardener", "sheet": "farmer", "tint": Color(0.92, 1.1, 0.9), "at": Vector3(-7.2, 0, 2.0),
+		"line": "Some roots push through the wall stones. I mend the wall and let the roots stay."},
 	"bramble": {"name": "Bramble", "title": "Merchant", "sheet": "merchant", "at": Vector3(-8.0, 0, 6.8), "prop": "stall", "prop_at": Vector3(-9.8, 0, 6.2), "shop": "general",
 		"line": "Tonics, stews, and stories from beyond our boughs. Some travelers count the ages differently. Look before you buy!"},
 	"tansy": {"name": "Tansy", "title": "Bellsmith", "sheet": "smith", "at": Vector3(-4.2, 0, 8.4), "prop": "forge", "prop_at": Vector3(-5.9, 0, 8.0), "shop": "smith", "station": "forge",

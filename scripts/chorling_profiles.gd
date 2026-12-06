@@ -1,0 +1,61 @@
+## Tamer reference and bonuses. The existing Data entry owns each critter's
+## name, sprite identifier, color, and wild spawn; this table owns its kit.
+const Data := preload("res://scripts/data.gd")
+
+const PROFILES := {
+	"drizzlet": {"role": "Ranged control", "skill": "Rain Spit",
+		"active": "Spits an icy water jet at an engaged foe, dealing damage and slowing it.",
+		"passive": "Flowing Breath: skills cost 6% less.",
+		"clue": "Look for it near the muddy paths in the western Weeping Roots.", "stat": "cost", "amount": 0.06},
+	"puffernote": {"role": "Mobility support", "skill": "Gust Guard",
+		"active": "Puffs a small wind shield around you after a hit, while enemies are nearby.",
+		"passive": "Tailwind: move 20% faster.",
+		"clue": "Find it in Orchard Boughs, north of the path east from Chimecross.", "stat": "chorling_speed", "amount": 0.2},
+	"mossbell": {"role": "Party healer", "skill": "Mossmend",
+		"active": "Heals the living party member with the lowest percentage of health.",
+		"passive": "Rooted Heart: 8% more maximum health.",
+		"clue": "Search the western side of Weeping Roots, southwest of Drizzlet.", "stat": "hp", "amount": 0.08},
+	"hushcap": {"role": "Stealth and peel", "skill": "Hushing Spores",
+		"active": "Briefly staggers up to three engaged foes close to you without dealing damage.",
+		"passive": "Quiet Steps: enemies notice the party at half their normal distance.",
+		"clue": "Look in the Fogwood, northeast of Chimecross across the stream.", "stat": "chorling_aggro", "amount": -0.5},
+	"cindersong": {"role": "Sustained offense", "skill": "Ember Peck",
+		"active": "Pecks engaged foes with frequent bursts of fire.",
+		"passive": "Kindled Note: 5% more skill power.",
+		"clue": "Find it on the northwestern trails of Rimeshelf.", "stat": "power", "amount": 0.05},
+	"knockroot": {"role": "Defense and armor break", "skill": "Rootknock",
+		"active": "A heavy blow stuns one foe and makes it take more damage for a short time.",
+		"passive": "Bark Guard: 6% additional damage resistance.",
+		"clue": "Search the eastern Weeping Roots, beyond its center paths.", "stat": "ward", "amount": 0.06},
+	"thundersnoot": {"role": "Burst offense", "skill": "Thunder Sneeze",
+		"active": "Calls a strong lightning strike on a long cooldown.",
+		"passive": "Quick Spark: skill cooldowns are 5% shorter.",
+		"clue": "Look for it in the northern Storm Crown past the eastern roads.", "stat": "haste", "amount": 0.05},
+	"glimmermoth": {"role": "Area exposure", "skill": "Glimmer Dust",
+		"active": "Reveals weaknesses in a group of nearby foes so they take more damage.",
+		"passive": "Keen Light: 4 percentage points of additional critical chance.",
+		"clue": "Search the orchard's northwestern edge, not far past Chimecross.", "stat": "crit", "amount": 0.04},
+}
+
+static func info(id: String) -> Dictionary:
+	if not PROFILES.has(id):
+		return {}
+	var profile: Dictionary = PROFILES[id].duplicate()
+	profile.name = Data.CHORLINGS[id].name
+	profile.color = Data.CHORLINGS[id].color
+	return profile
+
+## Only the active *befriended* companion applies a bonus.
+static func bonus(flags: Dictionary, key: String) -> float:
+	var id: Variant = flags.get("companion", "")
+	var owned: Variant = flags.get("chorlings", [])
+	if not (id is String and owned is Array and id in owned and PROFILES.has(id)):
+		return 0.0
+	var profile: Dictionary = PROFILES[id]
+	return profile.amount if profile.stat == key else 0.0
+
+static func speed(flags: Dictionary) -> float:
+	return 1.0 + bonus(flags, "chorling_speed")
+
+static func aggro(flags: Dictionary) -> float:
+	return 1.0 + bonus(flags, "chorling_aggro")

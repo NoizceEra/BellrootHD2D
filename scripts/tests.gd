@@ -24,8 +24,79 @@ func walk(from: Vector3, input: Vector2, seconds: float) -> Vector3:
 	p.forced_input = Vector2.ZERO
 	return p.position
 
+func chimecross_checks() -> void:
+	var Items = preload("res://scripts/items.gd")
+	var Bank = preload("res://scripts/bank.gd")
+	var Profiles = preload("res://scripts/chorling_profiles.gd")
+	game.flags.bank = {}
+	game.flags.bank_chimes = 0
+	game.flags.chorlings = []
+	game.flags.companion = ""
+	game.player.refresh_stats()
+	var p: Node = game.player
+	var town: Node = game.town
+	var windows: Node = game.hud.windows
+	var start: Vector3 = town.npc_position("market-runner")
+	var moved := false
+	for i in 8:
+		await wait(0.5)
+		moved = moved or town.npc_position("market-runner").distance_to(start) > 0.6
+	check(moved, "Chimecross pedestrians walk a real route")
+	var at: Vector3 = town.npc_position("market-runner")
+	p.global_position = at
+	check(town.interact() and windows.visible and windows.npc == "market-runner", "walking NPC can be greeted at its current position")
+	await wait(1.0)
+	check(windows.visible and town.npc_position("market-runner").distance_to(at) < 0.06, "townsfolk stop to talk")
+	windows.close()
+	var resumed := false
+	for i in 10:
+		await wait(0.5)
+		resumed = resumed or town.npc_position("market-runner").distance_to(at) > 0.3
+	check(resumed, "townsfolk resume their route after a conversation")
+	check(town.npc_position("ledger") == Items.NPCS.ledger.at, "the banker remains at the counter")
+	p.global_position = Items.NPCS.ledger.at
+	check(town.interact() and windows.npc == "ledger", "Ledger gives access to the personal item bank")
+	windows.open("bank", "ledger")
+	var wallet: int = game.flags.coins
+	var old_bark: int = Items.count(game.flags, "bark")
+	Items.add(game.flags, "bark", 7)
+	check(Bank.deposit(game.flags, "bark", 4) and Bank.stored(game.flags, "bark") == 4 and Items.count(game.flags, "bark") == old_bark + 3, "bank deposit transfers a stack without loss")
+	check(not Bank.withdraw(game.flags, "bark", 9) and Bank.stored(game.flags, "bark") == 4, "bank rejects impossible transfers atomically")
+	game.save_game()
+	game.flags.bank = {}
+	check(game.load_game() and Bank.stored(game.flags, "bark") == 4, "personal bank persists across reloads")
+	check(Bank.withdraw(game.flags, "bark", 2) and Bank.stored(game.flags, "bark") == 2 and Items.count(game.flags, "bark") == old_bark + 5 and game.flags.coins == wallet, "bank withdrawal restores items without changing Chimes")
+	check(Bank.deposit_chimes(game.flags, 7) and Bank.chimes_stored(game.flags) == 7 and game.flags.coins == wallet - 7, "Chimes can be deposited without taking an item slot")
+	check(not Bank.withdraw_chimes(game.flags, 8) and Bank.chimes_stored(game.flags) == 7, "Chimes cannot be overdrawn")
+	game.save_game()
+	game.flags.bank_chimes = 0
+	check(game.load_game() and Bank.chimes_stored(game.flags) == 7, "stored Chimes survive reload")
+	check(Bank.withdraw_chimes(game.flags, 7) and game.flags.coins == wallet and Bank.chimes_stored(game.flags) == 0, "withdrawing Chimes conserves the full balance")
+	windows.close()
+	p.global_position = Items.NPCS["reed-tamer"].at
+	check(town.interact() and windows.npc == "reed-tamer", "Reed is reachable in Chimecross")
+	windows.open("tamer", "reed-tamer")
+	var skills := {}
+	var pros := {}
+	for id: String in Data.CHORLINGS:
+		var card: Dictionary = Profiles.info(id)
+		skills[card.skill] = true
+		pros[card.passive] = true
+	check(skills.size() == Data.CHORLINGS.size() and pros.size() == skills.size(), "every Chorling has a distinct named skill and passive")
+	check(not game.select_chorling("drizzlet"), "the tamer does not grant an unbefriended Chorling")
+	game.flags.chorlings = ["mossbell", "puffernote"]
+	var hp_base: float = p.max_hp
+	check(game.select_chorling("mossbell") and p.max_hp > hp_base, "Mossbell grants a real maximum-health passive")
+	check(game.select_chorling("puffernote") and is_equal_approx(game.chorling_speed(), 1.2), "Puffernote grants its movement passive")
+	game.flags.companion = ""
+	check(game.load_game() and game.flags.companion == "puffernote", "active companion persists across reloads")
+	check(game.select_chorling("") and is_equal_approx(game.chorling_speed(), 1.0), "dismissing a companion withdraws its passive")
+	windows.close()
+
+
 func run() -> void:
-	game.save_path = "user://test_save.json"
+	var qa_save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	game.save_path = qa_save_root.path_join("town_test_save.json") if not qa_save_root.is_empty() else "user://test_save.json"
 	game.new_game("bellstaff")
 	var p: Node = game.player
 	for e in game.enemies:
@@ -35,6 +106,7 @@ func run() -> void:
 	check((await walk(Vector3(-1.6, 0, 1.5), Vector2.UP, 2.0)).z > -0.4, "bell post blocks")
 	check((await walk(Vector3(5.0, 0, -1.0), Vector2.RIGHT, 2.0)).x < 6.5, "stream blocks")
 	check((await walk(Vector3(5.0, 0, 1.2), Vector2.RIGHT, 3.0)).x > 14.0, "bridge leads into the orchard")
+	check((await walk(Vector3(2.8, 0, 8.0), Vector2.RIGHT, 1.0)).x < 4.6, "Chimecross wall blocks movement outside an open gate")
 	check((await walk(Vector3(5.0, 0, -36), Vector2.RIGHT, 2.0)).x > 9.0, "northern bridge crosses the stream")
 	check((await walk(Vector3(5.0, 0, 36), Vector2.RIGHT, 2.0)).x > 9.0, "southern bridge crosses the stream")
 	check((await walk(Vector3(22, 0, -16), Vector2.UP, 2.5)).z < -22.0, "road leads north into the Fogwood")
@@ -1218,6 +1290,7 @@ func run() -> void:
 	game.hud.toggle_skills()
 	check(world.get_tree().paused and game.input_locked(), "skill screen pauses the game")
 	game.hud.toggle_skills()
+	await chimecross_checks()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("selftest failures: ", fails)
 	world.get_tree().quit(1 if fails else 0)

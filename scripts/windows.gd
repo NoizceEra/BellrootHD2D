@@ -3,6 +3,8 @@ extends PanelContainer
 
 const Data := preload("res://scripts/data.gd")
 const Items := preload("res://scripts/items.gd")
+const BankPanel := preload("res://scripts/bank_panel.gd")
+const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
 const Look := preload("res://scripts/look.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Graphs := preload("res://scripts/graphs.gd")
@@ -65,16 +67,16 @@ func _process(_delta: float) -> void:
 	if mode in ["wardrobe", "bag"] and is_instance_valid(preview):
 		_animate_preview()
 	# walking away ends the conversation
-	if npc != "" and game.player.global_position.distance_to(Items.NPCS[npc].at) > 4.0:
+	if npc != "" and game.player.global_position.distance_to(game.town.npc_position(npc)) > 4.0:
 		close()
 		return
 	# loot or coins changed while open
-	var now := "%s|%s|%d" % [game.flags.bag, game.flags.gear, game.flags.coins]
+	var now := "%s|%s|%d|%s|%s|%s" % [game.flags.bag, game.flags.gear, game.flags.coins, game.flags.get("bank", {}), game.flags.get("bank_chimes", 0), game.flags.companion]
 	if now != stamp:
 		redraw()
 
 func redraw() -> void:
-	stamp = "%s|%s|%d" % [game.flags.bag, game.flags.gear, game.flags.coins]
+	stamp = "%s|%s|%d|%s|%s|%s" % [game.flags.bag, game.flags.gear, game.flags.coins, game.flags.get("bank", {}), game.flags.get("bank_chimes", 0), game.flags.companion]
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
@@ -97,6 +99,8 @@ func redraw() -> void:
 		"travel": _ferry()
 		"shop": _shop()
 		"craft": _craft()
+		"bank": BankPanel.build(self)
+		"tamer": _tamer()
 		"journal": _journal()
 		"wardrobe": _wardrobe()
 		"options": _options()
@@ -449,7 +453,44 @@ func _talk() -> void:
 		_button(actions, "Travel", func(): open("travel", npc), 150.0)
 	if n.has("station"):
 		_button(actions, "Forge" if n.station == "forge" else "Brew", func(): open("craft", npc), 150.0)
+	if n.get("bank", false):
+		_button(actions, "Open item bank", func(): open("bank", npc), 170.0)
+	if n.get("tamer", false):
+		_button(actions, "Chorling companions", func(): open("tamer", npc), 190.0)
 	_button(actions, "Farewell", close, 150.0)
+
+func _tamer() -> void:
+	_text(body, "Befriend a wild Chorling with one Dewberry. Reed can call any befriended Chorling to your side.", 15, Color("f4ead4"), 400.0)
+	var active: String = game.flags.companion
+	var active_name: String = ChorlingProfiles.info(active).get("name", "None")
+	var owned: Array = game.flags.chorlings
+	_text(body, "Befriended: %d / %d    •    Following: %s" % [owned.size(), Data.CHORLINGS.size(), active_name], 14, Color("bfe8c0"), 400.0)
+	if not Data.CHORLINGS.has(selected):
+		selected = active if Data.CHORLINGS.has(active) else "drizzlet"
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 5)
+	body.add_child(grid)
+	for key in Data.CHORLINGS:
+		var id: String = key
+		var label: String = ChorlingProfiles.info(id).get("name", id)
+		if id == active:
+			label += "  •  Active"
+		elif id in owned:
+			label += "  •  Befriended"
+		_button(grid, label, func(): selected = id, 190.0, selected != id)
+	var profile: Dictionary = ChorlingProfiles.info(selected)
+	hud.divider(body)
+	hud._heading(body, "%s  /  %s" % [profile.name, profile.role], 19, Color("ffd84a"))
+	_text(body, "%s: %s" % [profile.skill, profile.active], 15, Color("f4ead4"), 390.0)
+	_text(body, "Passive: %s" % profile.passive, 15, Color("bfe8c0"), 390.0)
+	if selected not in owned:
+		_text(body, "Reed’s tip: %s" % profile.clue, 14, Color("d8d0ee"), 390.0)
+	var row := _row(body, 8)
+	_button(row, "Follow me", func(): game.select_chorling(selected), 130.0, selected in owned and selected != active)
+	_button(row, "Let rest", func(): game.select_chorling(""), 110.0, active != "")
+	_button(row, "Back", func(): open("talk", npc), 95.0)
 
 func _ferry() -> void:
 	_button(_row(body, 8), "Back", func(): open("talk", npc), 100.0)

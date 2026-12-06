@@ -124,6 +124,7 @@ func bonus(key: String) -> float:
 	if key == "power" and buff_time > 0.0:
 		total += 0.2
 	if game != null:
+		total += game.chorling_bonus(key)
 		total += Items.gear_bonus(game.flags, key) + Mastery.bonus(game.flags, weapon(), key)
 		total += Paths.bonus(class_id, build(), key)
 		for need in Data.MURMUR_REWARDS:

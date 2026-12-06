@@ -59,6 +59,7 @@ func _ready() -> void:
 	_environment()
 	_ground()
 	_village()
+	preload("res://scripts/chimecross_walls.gd").build(self)
 	_regions()
 	_tower()
 	_belfry()
@@ -68,12 +69,15 @@ func _ready() -> void:
 	_actors()
 	_particles()
 	_camera()
+	var args := OS.get_cmdline_user_args()
 	game = Game.new()
+	var playtest_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if "--chimecross-playtest" in args and not playtest_root.is_empty():
+		game.save_path = playtest_root.path_join("chimecross_playtest.json")
 	player.game = game
 	add_child(game)
 	game.setup(self, player)
 	player.set_physics_process(true)
-	var args := OS.get_cmdline_user_args()
 	if "--bake" in args:
 		Biome.bake()
 		print("baked")
@@ -733,7 +737,8 @@ func _party(at: Vector3, ids: Array) -> void:
 
 func _screenshot(path: String) -> void:
 	var args := OS.get_cmdline_user_args()
-	game.save_path = "user://shot_save.json"
+	var qa_save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	game.save_path = qa_save_root.path_join("town_shot_save.json") if not qa_save_root.is_empty() else "user://shot_save.json"
 	var wait := 1.5
 	if not "--title" in args:
 		if "--select" in args:
@@ -782,6 +787,20 @@ func _screenshot(path: String) -> void:
 			(n as Label3D).modulate.a = 0.0
 	if "--village" in args:
 		_party(Vector3(0.6, 0, 2.2), [])
+	if "--chimecross-gate" in args:
+		_party(Vector3(1.2, 0, 1.2), [])
+	if "--chimecross-bank" in args or "--chimecross-tamer" in args:
+		var who := "ledger" if "--chimecross-bank" in args else "reed-tamer"
+		_party(Items.NPCS[who].at + Vector3(0.4, 0, 1.2), [])
+		if who == "ledger":
+			game.flags.bag["bark"] = 6
+			game.flags.bag["mist"] = 3
+			game.hud.windows.open("bank", who)
+		else:
+			game.flags.chorlings = ["drizzlet", "mossbell", "puffernote"]
+			game.select_chorling("mossbell")
+			game.hud.windows.open("tamer", who)
+
 	if "--skills" in args:
 		game.player.level = 9
 		game.player.refresh_stats()

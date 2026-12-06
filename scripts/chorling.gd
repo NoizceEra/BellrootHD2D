@@ -55,12 +55,16 @@ func _process(delta: float) -> void:
 	sprite.texture = Enemy.frame_of(id, Pixel.dir_from(Vector2(look.x, look.z)), col)
 	sprite.position.y = absf(sin(anim * 4.0)) * 0.12
 
-## Puffernote and Hushcap work passively (see game.gd); the others act on their own timers.
+## The active companion only helps the living frog party. Skills have distinct cooldowns.
 func _help(delta: float) -> void:
 	act_cd -= delta
-	if act_cd > 0.0:
+	if act_cd > 0.0 or not game.player.alive:
 		return
-	if id == "drizzlet":
+	if id == "puffernote":
+		_gust_guard()
+	elif id == "hushcap":
+		_hushing_spores()
+	elif id == "drizzlet":
 		var foe: Node3D = game.ally_target()
 		if foe != null and foe.global_position.distance_to(global_position) < 9.0:
 			act_cd = 4.0
@@ -100,3 +104,31 @@ func _help(delta: float) -> void:
 				for e in game.combat.foes_in(foe.global_position, 4.0):
 					e.apply_status("break", 4.0)
 					game.combat.burst(e.global_position + Vector3(0, 1.0, 0), Color("e0c8ff"), 14, 1.5)
+
+## A small, non-stacking barrier. Only trigger after damage in a nearby fight.
+func _gust_guard() -> void:
+	var player: Node3D = game.player
+	if player.since_hurt > 3.5 or player.hp >= player.max_hp or player.shield > 0.0:
+		return
+	var foes: Array = game.combat.foes_in(player.global_position, 6.0)
+	if not foes.any(func(foe): return foe.target != null):
+		return
+	act_cd = 10.0
+	player.shield = minf(20.0, 8.0 + 0.24 * player.level)
+	game.combat.ring(player.global_position, 1.1, Color("9fe6c0"), 0.55)
+	game.combat.burst(player.global_position + Vector3(0, 0.65, 0), Color("d7fff0"), 10, 1.2)
+
+## No damage and no aggro: this only buys breathing room once enemies engage.
+func _hushing_spores() -> void:
+	var player: Node3D = game.player
+	var foes: Array = game.combat.foes_in(player.global_position, 3.8).filter(func(foe): return foe.target != null)
+	if foes.is_empty():
+		return
+	foes.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
+	act_cd = 9.0
+	game.combat.ring(player.global_position, 3.8, Color("c8b0ff"), 0.6)
+	for i in mini(3, foes.size()):
+		var foe: Node3D = foes[i]
+		foe.apply_status("stun", 0.7)
+		game.combat.burst(foe.global_position + Vector3(0, 0.65, 0), Color("c8b0ff"), 10, 1.1)
