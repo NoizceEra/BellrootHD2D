@@ -139,3 +139,14 @@ Required exit gates for that architectural milestone:
 7. No durable loot ships until persistence, idempotency, migrations, backup/restore, audit and rollback gates pass.
 
 Only after this cell works should Bellroot port additional skills, enemy types, map cells, party systems and rewards. That sequence converts one verified slice of local PvE into trusted online simulation without pretending the entire single-player game has already become a server-authoritative world.
+
+
+## Local integration verification (completed)
+
+- Node.js `npm test`: **6 tests passed, 0 failed**. Includes legacy two-player room protocol, validation, authority isolation, malformed-message throttling, HP/defeat/respawn and wave-gating checks.
+- Godot 4.7.2 `--headless --path . -- --selftest`: **446 PASS, 0 FAIL**, exit code 0, after adding optional network visual and offline pause handling.
+- `tools/network_pair_smoke.gd`: both native clients join the same room, display an actual Bellroot frog sprite, receive synchronized movement, and remove the peer on disconnect.
+- `tools/network_combat_smoke.gd`: a Godot attack lowers server-owned enemy HP; server-controlled enemy attacks lower player HP.
+- `tools/network_lifecycle_smoke.gd`: entering an online preview freezes/hides the local offline player; disconnect restores visibility, physics processing and previous pause state.
+- The server was tested **locally only**. No Render resource or deployment, public matchmaking, durable character state, authentication, or actual synchronized solo-game PvE has been implemented.
+- Full manual two-separate-game-window visual review and adversarial/load/security assessment are **still outstanding**. These tests do not authorize production deployment.
