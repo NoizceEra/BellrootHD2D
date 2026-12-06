@@ -14,6 +14,16 @@ const GOLD := Color("c89a3a")
 const INK := Color(0.055, 0.045, 0.095, 0.92)
 const PARCH_INK := Color("3a2410")
 const CREAM := Color("ffeec2")
+## In-world region identity expressed through the UI, not a weather override.
+const REGION_ACCENTS := {
+	"Chimecross": Color("dba25a"), "Cloudgrove": Color("9fc9e3"),
+	"Fogwood": Color("be9bd9"), "Weeping Roots": Color("8fc7ae"),
+	"Reedmarsh": Color("8ebfa4"), "Orchard Boughs": Color("b5c879"),
+	"Rimeshelf": Color("b9d9df"), "Storm Crown": Color("edc77f"),
+	"Bell Tower": Color("e3ae72"), "Amber Fields": Color("e4bd70"),
+	"Glasswater Shore": Color("a4d3db"), "Emberdeep": Color("df997a"),
+	"Starfall Heights": Color("aab7ed"), "Silent Root": Color("ac9ab9")
+}
 
 var body_font := _serif(500)
 var title_font := _serif(700)
@@ -33,6 +43,7 @@ var quest_text: Label
 var zone_label: Label
 var minimap: Control
 var bigmap: Control
+var map_legend: PanelContainer
 var log_label: Label
 var lines: Array = []
 var target_panel: PanelContainer
@@ -45,7 +56,9 @@ var dodge_label: Label
 var tooltip: PanelContainer
 var tooltip_label: Label
 var prompt: Label
+var prompt_panel: PanelContainer
 var toast_label: Label
+var toast_panel: PanelContainer
 var banner_box: VBoxContainer
 var banner_title: Label
 var banner_sub: Label
@@ -129,7 +142,10 @@ func _label_ink(l: Label, c: Color) -> void:
 func _button_skin(b: Button) -> void:
 	var light := ui_skin == "storybook"
 	b.add_theme_color_override("font_color", Color("304b39") if light else CREAM)
-	b.add_theme_color_override("font_hover_color", Color("254133") if light else Color.WHITE)
+	b.add_theme_color_override("font_hover_color", Color("1f392d") if light else Color("fff4d4"))
+	b.add_theme_color_override("font_focus_color", Color("193628") if light else Color("fff6c8"))
+	b.add_theme_color_override("font_outline_color", Color("f8edcb") if light else Color("2f1a0d"))
+	b.add_theme_constant_override("outline_size", 1 if light else 2)
 	if light:
 		b.add_theme_color_override("font_pressed_color", Color("254133"))
 		b.add_theme_color_override("font_disabled_color", Color("5d6955"))
@@ -337,12 +353,19 @@ func _pin(c: Control, ax: float, ay: float, offset: Vector2) -> void:
 func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(w, 42)
-	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(w, 46)
+	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_stylebox_override("normal", _frame("button", 8))
 	b.add_theme_stylebox_override("hover", _frame("button_hover", 8))
 	b.add_theme_stylebox_override("pressed", _frame("button_pressed", 8))
 	b.add_theme_stylebox_override("disabled", _frame("button_off", 8))
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color(0, 0, 0, 0)
+	focus.border_color = Color("f4ce78")
+	focus.set_border_width_all(3)
+	focus.set_corner_radius_all(9)
+	focus.set_expand_margin_all(3)
+	b.add_theme_stylebox_override("focus", focus)
 	b.set_meta("ui_button", true)
 	_button_skin(b)
 	b.pressed.connect(func():
@@ -587,10 +610,16 @@ func _build_bottom() -> void:
 
 	log_label = _label(null, "", 13, Color("e4dcf4"))
 	_pin(log_label, 0.0, 1.0, Vector2(14, -12))
-	prompt = _heading(null, "", 20, Color("ffe9a8"))
-	_pin(prompt, 0.5, 1.0, Vector2(0, -146))
-	toast_label = _label(null, "", 17, Color("ff8a6a"))
-	_pin(toast_label, 0.5, 1.0, Vector2(0, -176))
+	prompt_panel = _panel(11)
+	prompt = _heading(prompt_panel, "", 19, Color("ffe9a8"))
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pin(prompt_panel, 0.5, 1.0, Vector2(0, -146))
+	prompt_panel.visible = false
+	toast_panel = _panel(12, "parchment")
+	toast_label = _ink(_label(toast_panel, "", 16, Color("ab432a")), Color("a33f2b"))
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pin(toast_panel, 0.5, 1.0, Vector2(0, -185))
+	toast_panel.visible = false
 	tooltip = _panel(14)
 	tooltip_label = _label(tooltip, "", 14)
 	_pin(tooltip, 0.5, 1.0, Vector2(0, -118))
@@ -611,7 +640,8 @@ func _build_overlays() -> void:
 	dialog_panel.add_child(dv)
 	dialog_name = _ink(_heading(dv, "", 21), Color("7a2a14"))
 	dialog_label = _ink(_label(dv, "", 17))
-	dialog_label.custom_minimum_size = Vector2(640, 0)
+	dialog_label.custom_minimum_size = Vector2(570, 0)
+	dialog_label.add_theme_font_size_override("font_size", 18)
 	dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_button(dv, "Continue  [E]", func(): dialog_panel.visible = false, 160.0).size_flags_horizontal = Control.SIZE_SHRINK_END
 	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
@@ -637,6 +667,11 @@ func _build_overlays() -> void:
 	bigmap.custom_minimum_size = Vector2(900, 287)
 	_pin(bigmap, 0.5, 0.5, Vector2(0, -88))
 	bigmap.visible = false
+	map_legend = _panel(10, "parchment")
+	var note := _ink(_label(map_legend, "TRAVEL CHART  /  Follow roads, bells and remembered waystones", 13), Color("3b513c"))
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pin(map_legend, 0.5, 0.5, Vector2(0, 132))
+	map_legend.visible = false
 	map_close = _button(null, "X", func(): _show_map(false), 56.0)
 	_pin(map_close, 0.5, 0.0, Vector2(262, 14))
 	map_close.visible = false
@@ -688,7 +723,7 @@ func _build_title() -> void:
 	title_screen.move_child(art, 1)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var motes := CPUParticles2D.new()
-	motes.amount = 70
+	motes.amount = 22 if OS.has_feature("web") else 52
 	motes.lifetime = 9.0
 	motes.preprocess = 9.0
 	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -714,6 +749,7 @@ func _build_title() -> void:
 	name_label.add_theme_color_override("font_outline_color", Color("4a2408"))
 	name_label.add_theme_constant_override("outline_size", 12)
 	divider(menu)
+	_centre_text(menu, "A Bellkeeper's Tale", 17, Color("e7c990"))
 	_centre_text(menu, "The Bellkeepers of Chimecross", 20, CREAM)
 	continue_button = _button(menu, "Continue", func(): game.load_game())
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -773,7 +809,9 @@ func _build_pause() -> void:
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 10)
 	card.add_child(pv)
-	_heading(pv, "Paused", 34, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_heading(pv, "Bellkeeper's Rest", 34, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_centre_text(pv, "Your journey waits here.", 15, Color("e6d5b1"))
+	divider(pv)
 	_button(pv, "Resume", func(): set_paused(false))
 	_button(pv, "Options", func():
 		set_paused(false)
@@ -882,8 +920,8 @@ func nav_bar(parent: Node, current: String) -> void:
 	for entry in MENU:
 		var text: String = entry[1] if touch.active or entry[2] == "" else "%s  %s" % [entry[1], entry[2]]
 		var b := _button(r, text, func(): open_menu(entry[0]), 112.0)
-		b.custom_minimum_size.y = 40
-		b.add_theme_font_size_override("font_size", 14)
+		b.custom_minimum_size.y = 44
+		b.add_theme_font_size_override("font_size", 15)
 		b.add_theme_constant_override("icon_max_width", 17)
 		b.set_meta("ui_menu_icon", entry[0])
 		_button_skin(b)
@@ -927,13 +965,14 @@ func flip_menu(step: int) -> bool:
 ## Rearranges the screen for fingers or for mouse and keys.
 func apply_layout() -> void:
 	var on: bool = touch.active
-	get_window().content_scale_factor = float(game.options.ui) * (1.2 if on else 1.0)
+	var narrow: bool = root.get_viewport_rect().size.x < 1140.0 or bool(game.options.get("compact_hud", false))
+	get_window().content_scale_factor = float(game.options.ui) * (1.15 if on else 1.0)
 	dock.visible = not on
 	corner_box.visible = not on
-	log_label.visible = not on
-	weather_tip.visible = not on
-	left_box.scale = Vector2.ONE * (0.8 if on else 1.0)
-	right_box.scale = Vector2.ONE * (0.78 if on else 1.0)
+	log_label.visible = not on and not narrow
+	weather_tip.visible = not on and not narrow
+	left_box.scale = Vector2.ONE * (0.78 if on else (0.86 if narrow else 1.0))
+	right_box.scale = Vector2.ONE * (0.72 if on else (0.81 if narrow else 1.0))
 	help_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_size_cards()
 
@@ -989,6 +1028,7 @@ func toggle_skills() -> void:
 func _show_map(on: bool) -> void:
 	bigmap.visible = on
 	map_close.visible = on
+	map_legend.visible = on
 	if not on:
 		return
 	var view := root.get_viewport_rect().size
@@ -1130,8 +1170,9 @@ func refresh(delta: float) -> void:
 	prompt.text = "" if windows.visible else game.nearby_prompt()
 	if touch.active:
 		prompt.text = prompt.text.replace("[E]  ", "")
+	prompt_panel.visible = prompt.text != "" and not blocking()
 	toast_time -= delta
-	toast_label.visible = toast_time > 0.0
+	toast_panel.visible = toast_time > 0.0
 	banner_time -= delta
 	banner_box.modulate.a = clampf(banner_time, 0.0, 1.0)
 	var shown: Array = []
@@ -1147,6 +1188,7 @@ func refresh(delta: float) -> void:
 			banner(z, Weather.INFO[p.local_weather()].name + ("   -   level %d" % lv if lv > 1 else ""))
 		zone = z
 		zone_label.text = z
+		_label_ink(zone_label, REGION_ACCENTS.get(z, CREAM))
 	minimap.queue_redraw()
 	if bigmap.visible:
 		bigmap.queue_redraw()

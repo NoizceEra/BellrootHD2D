@@ -145,7 +145,8 @@ func _col(parent: Node, width := 0.0, gap := 6) -> VBoxContainer:
 	return c
 
 func _text(parent: Node, text: String, size := 15, color := Color("f4ead4"), width := 0.0) -> Label:
-	var l: Label = hud._label(parent, text, size, color)
+	var minimum_readable: int = 14 if mode in ["journal", "talk", "options"] else 12
+	var l: Label = hud._label(parent, text, maxi(size, minimum_readable), color)
 	if width > 0.0:
 		l.custom_minimum_size.x = width
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -156,7 +157,7 @@ func _button(parent: Node, text: String, action: Callable, width: float, enabled
 		action.call()
 		if visible:
 			redraw.call_deferred(), width)
-	b.custom_minimum_size.y = 34
+	b.custom_minimum_size.y = 44
 	b.add_theme_font_size_override("font_size", 15)
 	b.disabled = not enabled
 	return b
@@ -170,7 +171,7 @@ func _coins(parent: Node, amount: int, size := 15) -> void:
 func _slot(parent: Node, id: String, amount: int, action: Callable) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(58, 58)
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	var color: Color = Items.RARITY[Items.ITEMS[id].rarity] if id != "" else Color("5a4a78")
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(state, hud._frame("slot_hover" if state == "hover" else "slot", 4))
@@ -265,13 +266,14 @@ func act(id: String) -> void:
 		game.town.use(id)
 
 func _bag() -> void:
-	var cols := _row(body, 16)
+	var compact: bool = get_viewport_rect().size.x < 1030.0
+	var cols: BoxContainer = _col(body, 0.0, 14) if compact else _row(body, 16)
 	# ---- what the frog is wearing, either side of its portrait ----
 	var doll := _col(cols, 0.0, 6)
 	var around := _row(doll, 6)
 	var slot_ids: Array = Items.SLOTS.keys()
 	var left := _col(around, 0.0, 4)
-	preview = hud._face(120, 150)
+	preview = hud._face(136, 172)
 	preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	around.add_child(preview)
 	var right_side := _col(around, 0.0, 4)
@@ -280,7 +282,7 @@ func _bag() -> void:
 		_cell(left if i < 5 else right_side, game.flags.gear.get(slot, ""), 1, Items.SLOTS[slot])
 	_animate_preview()
 	var p: Node = game.player
-	var big := _row(doll, 14)
+	var big := _row(doll, 12)
 	hud._heading(big, "%d HP" % p.max_hp, 18, Color("ff7a86"))
 	hud._heading(big, "x%.2f dmg" % p.power(), 18, Color("ffb07a"))
 
@@ -292,16 +294,16 @@ func _bag() -> void:
 			filter = f
 			selected = "", 66.0, f != filter).add_theme_font_size_override("font_size", 13)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(350, 5 * 62)
+	scroll.custom_minimum_size = Vector2(265 if compact else 350, 4 * 62 if compact else 5 * 62)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	mid.add_child(scroll)
 	var grid := GridContainer.new()
-	grid.columns = 5
+	grid.columns = 4 if compact else 5
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 4)
 	scroll.add_child(grid)
 	var ids := bag_items()
-	for i in maxi(25, ids.size()):
+	for i in maxi(16 if compact else 25, ids.size()):
 		var id: String = ids[i] if i < ids.size() else ""
 		_cell(grid, id, Items.count(game.flags, id) if id != "" else 0)
 	_button(mid, "Sort: %s" % sort, func(): sort = SORTS[(SORTS.find(sort) + 1) % SORTS.size()], 160.0)
@@ -342,7 +344,7 @@ func _detail(side: VBoxContainer) -> void:
 	var title := _text(head, it.name, 15, Items.RARITY[it.rarity])
 	title.custom_minimum_size.x = 150
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var about := _text(side, Items.describe(id), 12, Color("e0d8f4"))
+	var about := _text(side, Items.describe(id), 14, Color("e0d8f4"))
 	about.custom_minimum_size.x = 260
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var after := {}
@@ -417,6 +419,11 @@ func _options() -> void:
 		_button(sizes, entry[0], func():
 			o.ui = entry[1]
 			game.apply_options(), 106.0, not is_equal_approx(float(o.ui), entry[1]))
+	_text(grid, "Compact HUD", 15)
+	_button(grid, "On" if bool(o.get("compact_hud", false)) else "Off", func():
+		o.compact_hud = not bool(o.get("compact_hud", false))
+		game.apply_options()
+		game.save_game(), 110.0)
 	_text(grid, "Interface style", 15)
 	var skins := _row(grid, 4)
 	for style in ["classic", "storybook"]:
@@ -439,6 +446,10 @@ func _options() -> void:
 func _talk() -> void:
 	var n: Dictionary = Items.NPCS[npc]
 	var row := _row(body, 14)
+	var parchment_card: PanelContainer = hud._panel(9, "parchment")
+	body.add_child(parchment_card)
+	var role_label: Label = hud._ink(hud._heading(parchment_card, n.name + "  /  " + n.title, 15), Color("395b3d"))
+	role_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if n.sheet != "":
 		var face: TextureRect = hud._face(100, 110)
 		face.texture = preload("res://scripts/hero.gd").portrait(n.sheet)
@@ -651,10 +662,18 @@ func _journal() -> void:
 	_button(tabs, "Field Notes", func(): tab = 1, 180.0, tab != 1)
 	if tab == 1:
 		var region: String = game.zone_at(game.player.global_position)
+		var book_band: PanelContainer = hud._panel(13, "parchment")
+		var title_row := _row(book_band, 8)
+		var tab_icon: TextureRect = hud.picture("journal", 34)
+		tab_icon.texture = hud._art("journal", "nav")
+		title_row.add_child(tab_icon)
+		hud._ink(hud._heading(title_row, "FIELD JOURNAL  /  " + region.to_upper(), 18), Color("36513a"))
+		body.add_child(book_band)
 		var entry: Array = Lore.note(region)
 		hud._heading(body, region, 19, Color("ffd84a"))
 		_text(body, entry[0], 16, Color("bfe8c0"), 520.0)
 		_text(body, entry[1], 15, Color("f4ead4"), 520.0)
+		_text(body, "Evidence is recorded as discovered; contradictory accounts are not settled history.", 12, Color("bdadce"), 520.0)
 		var song: int = Lore.resonance(game.flags, region)
 		_text(body, "Local resonance: %d/100 · %s" % [song, Lore.resonance_state(song)], 14, Color("bfe8c0"))
 		for id in Heritage.for_region(region):
@@ -668,7 +687,7 @@ func _journal() -> void:
 			hud._heading(body, "Sky Echoes  %d/%d" % [echoes.size(), SkySecrets.SITES.size()], 18, Color("ffd84a"))
 			_text(body, "Search the five sky districts for small glowing records. Accounts may contradict each other.", 13, Color("c8c0e0"), 520.0)
 			for id in echoes:
-				_text(body, SkySecrets.SITES[id].name, 15, Color("bfe8c0"), 520.0)
+				_text(body, "Recovered testimony: " + SkySecrets.SITES[id].name, 15, Color("bfe8c0"), 520.0)
 				_text(body, SkySecrets.SITES[id].record, 13, Color("f4ead4"), 520.0)
 		if region == "Reedmarsh" and WorldMoments.marsh_record_claimed(game.flags):
 			hud.divider(body)

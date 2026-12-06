@@ -64,3 +64,8 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 - A staged three-part discovery now introduces Orra and Hesh as separate turtle NPC personalities after their correspondence and crossing investigation, while keeping frog/toad player identity unchanged.
 - Workwear, rainwear and festival sheets for both are available as stationary NPC art; no playable-race system, cross-species gear rendering or custom combat turnaround is shipped.
 - Automated region/claim/NPC visibility/serialized-save and six-sheet animation checks are included. Native 1280x720 and 926x428 Vulkan screenshots verify presentation; real-device mobile WebGL remains a distinct future QA gate.
+
+## Visual Foundation Gate — between M14 and M15 (Dec 6, 2026)
+- Branch feature/visual-overhaul, stacked on M14: storybook nine-patch button states with keyboard focus, icon pack, parchment menus, compact HUD option, responsive inventory, Field Journal hierarchy, travel-chart legend, regional accent labels and pictographic world story markers.
+- Visual design and QA checklist: [VISUAL_OVERHAUL.md](VISUAL_OVERHAUL.md). Full regression, Vercel preview, browser and real-device WebGL QA are release gates; do not assume all visual content is final.
+- Further large art milestones: environment/water/lighting overhaul, bespoke 8-way NPC animation, combat VFX tuning and complete mobile accessibility are still independent items, not silently marked shipped.
