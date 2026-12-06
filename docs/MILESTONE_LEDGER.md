@@ -19,9 +19,9 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 |---|---|---|---|
 | M11 | SHIPPED | Cloudgrove routines, 5 Sky Echoes, Fogwood/Roots clues, gatherings | Saved evidence, one-time rewards, tested and deployed |
 | M12 | SHIPPED | Wick/Morel dialogue, recollections, regional stewardship | 437 regressions; production READY at 5543fc2 |
-| M13 | MERGED / DEPLOYING | Reedmarsh three-stage contact, Orra/Hesh NPCs, 3 outfits each | PR #6 merged at 70589b8; 439 regressions and native QA passed; production READY and real mobile WebGL not yet confirmed |
-| M14 | ACTIVE | Three-step safe-passage restoration after crossing; material sinks, ribbons, local journal | Story gate, range, material exhaustion, saved count, no extra rewards, full regression and render |
-| M15 | PLANNED | Mobile/WebGL stability and desktop release hardening | 30-minute physical-device sessions, reproducible frame/performance and save tests, no context loss on tested phones |
+| M13 | SHIPPED | Reedmarsh three-stage contact, Orra/Hesh NPCs, three outfits each | PR #6 merged; included in production, native QA passed; physical mobile WebGL still unverified |
+| M14 | SHIPPED | Three-step safe-passage restoration, real materials and ribbons | PR #8 merged, live with visual and environmental releases; native tests passed |
+| M15 | ACTIVE (draft PRs #11-13) | Validated save backups, touch focus/joystick safety, lite particle budgets | 439 native integrated tests PASS; hardware iOS/Android session, IndexedDB/context loss and final preview release gate outstanding |
 | M16 | ACTIVE (first slice) | Amber Fields: The Kept Seed, three sequential records with Ilex/Bram conflicting viewpoints | MILESTONE_16.md; native scene, talkable witnesses, resin-craft commission, platform QA remain |
 | M17 | ACTIVE (first slice) | Glasswater Shore: The Shore That Keeps Two Faces, three sequential reflections and two disputed accounts | MILESTONE_17.md; actual witness actors, shore restoration work, zone/visual QA and mobile gate outstanding |
 | M18 | ACTIVE (first slice) | Emberdeep — The Furnace Ledger: three ordered records and Cinder and Ashen NPCs | MILESTONE_18.md; real Bank the Kiln material sink, world smoke, full regression, manual/mobile gates |
