@@ -9,6 +9,7 @@ const Graphs := preload("res://scripts/graphs.gd")
 const Paths := preload("res://scripts/paths.gd")
 const Lore := preload("res://scripts/lore.gd")
 const Heritage := preload("res://scripts/heritage.gd")
+const Community := preload("res://scripts/community.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -419,6 +420,9 @@ func _talk() -> void:
 		row.add_child(face)
 	var col := _col(row, 440.0, 10)
 	_text(col, n.get("after_line", {}).get(game.flags.sky, n.line), 16, Color("f4ead4"), 440.0)
+	var response: String = Community.reaction(game.flags, npc)
+	if response != "":
+		_text(col, response, 14, Color("a8eac9"), 440.0)
 	if Lore.VOICES.has(npc):
 		var testimony: Array = Lore.voice(npc)
 		if npc in game.flags.testimonies:
@@ -572,6 +576,13 @@ func _journal() -> void:
 					_text(body, Heritage.SITES[id].record, 13, Color("f4ead4"), 520.0)
 					if state != "Restored":
 						_text(body, "Return to the monument with %d %s to restore it." % [Heritage.SITES[id].count, Items.ITEMS[Heritage.SITES[id].material].name], 13, Color("c8c0e0"), 520.0)
+					else:
+						var stage: int = Community.tier(game.flags, id)
+						_text(body, "%s — Community works %d/%d" % [Community.WORKS[id].name, stage, Community.MAX_TIER], 14, Color("bfe8c0"), 520.0)
+						_text(body, Community.description(game.flags, id), 13, Color("f4ead4"), 520.0)
+						_text(body, "Contribution: %d %s" % [Community.cost(game.flags, id), Items.ITEMS[Community.material(id)].name], 13, Color("c8c0e0"), 520.0)
+						if stage == Community.MAX_TIER:
+							_text(body, "Chorus gatherings hosted: %d" % int(game.flags.community_gatherings.get(id, 0)), 13, Color("bfe8c0"), 520.0)
 		hud.divider(body)
 		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
 		var heard := 0
