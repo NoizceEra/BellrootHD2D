@@ -69,3 +69,8 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 - Branch feature/visual-overhaul, stacked on M14: storybook nine-patch button states with keyboard focus, icon pack, parchment menus, compact HUD option, responsive inventory, Field Journal hierarchy, travel-chart legend, regional accent labels and pictographic world story markers.
 - Visual design and QA checklist: [VISUAL_OVERHAUL.md](VISUAL_OVERHAUL.md). Full regression, Vercel preview, browser and real-device WebGL QA are release gates; do not assume all visual content is final.
 - Further large art milestones: environment/water/lighting overhaul, bespoke 8-way NPC animation, combat VFX tuning and complete mobile accessibility are still independent items, not silently marked shipped.
+
+### Visual environment release candidate — after PR #9 (December 6, 2026)
+- `feature/environment-vistas` adds bank-foam river shading with normalized shore UV, six zone-specific nonblocking model landmarks, efficient regional foliage palettes and lite/mobile atmosphere budgets.
+- Test and exact scope tracked in [ENVIRONMENT_OVERHAUL.md](ENVIRONMENT_OVERHAUL.md). These are visual upgrades, not new gameplay gates, weather controls or playable races.
+- Merge order: M14 PR #8, visual UI PR #9, environment PR #10 (actual PR number assigned on creation). Confirm 439+ tests, native screenshots, preview READY and production READY before calling shipped. Physical mobile WebGL remains a separately tracked release gate.
