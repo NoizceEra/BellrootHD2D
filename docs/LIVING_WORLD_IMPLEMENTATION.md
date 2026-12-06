@@ -25,6 +25,7 @@ This branch implements an initial playable slice of [NARRATIVE_GDD](NARRATIVE_GD
 - Finishing all three stages unlocks a **repeatable single-player Community Chorus** that consumes more materials, awards modest experience and boosts local resonance. The constructed state and gathering counts persist across saves. There is no daily-login requirement.
 - All community changes affect local resonance and scenery only; fixed regional weather, existing roads, story gates and Cloudgrove politics are unchanged. No simulated online users or shared server state.
 - Regression checks added for locked projects, costs, staged decoration visibility, dialogue, repeatable cost enforcement and save/load.
+- Godot 4.7.2 full selftest of the community milestone: **431 PASS, 0 FAIL**, including visible stage checks, NPC reactions and save/load persistence.
 
 ## Intentional guardrails
 - No changes to fixed regional weather, player-controlled weather, core story sequence, quests already present, classes, skill IDs, save locations or Cloudgrove's irreversible political choice.
