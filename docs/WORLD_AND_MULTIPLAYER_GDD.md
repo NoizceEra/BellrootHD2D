@@ -96,3 +96,27 @@ The current visual-refresh branch is tracked in [VISUAL_OVERHAUL.md](VISUAL_OVER
 
 ## Visual environment iteration — December 2026
 The optional environmental art pass after the storybook UI milestone is described in [ENVIRONMENT_OVERHAUL.md](ENVIRONMENT_OVERHAUL.md). Keep Bellroot's hand-painted HD-2D terrain and region-specific fixed weather. Water may receive animated shallow/deep color, shoreline foam and reflections that do not use screen/depth textures or physically alter crossing routes. Region-specific vegetation colors, nondestructive landmarks and scalable particle counts provide depth without changing interaction gates or collision. Lite/mobile clients must receive lower GPU particle counts, reduced foliage and safe fog/SSAO settings. The physical mobile WebGL stability gate remains mandatory before a general mobile release claim. The frog/toad protagonist, turtle NPC identity, lore disagreements and irreversible Cloudgrove choice are unchanged.
+
+## M16 Amber Fields implementation slice (December 2026)
+A three-stage optional evidence trail at x121/140/158, z14/13/12 adds no new zone gates, creature mechanics, climate changes or public server state. Existing WorldMoments saves its one-time clue keys under chests and renders successive marked sites as player evidence is discovered. Completion permits rereading the final account without another item or XP grant. M16 must retain level-17 navigation and ensure the future herbarium/resin commission spends real materials without dupes. See [MILESTONE_16.md](MILESTONE_16.md). M15 physical mobile QA remains a prerequisite for shipping a mobile build.
+
+## M17 Glasswater Shore first discovery slice
+Glasswater Shore receives three bounded shore-site records under existing WorldMoments trail and chest save keys. No new weather, raytrace reflection renderer, traversal blockers, or multiplayer scope. New ice-cyan markers use familiar nonblocking scenery; sites must be confirmed reachable and readable with low-spec WebGL. Full story acceptance is tracked in MILESTONE_17.md.
+
+## M18 regional implementation scope
+Three ordered optional `Emberdeep` evidence markers, no terrain collider, no weather control, no multiplayer progression or new save schema. Existing `WorldMoments` and `Items.QUESTS` grant each first-clear and commission reward once. Bank the Kiln pays only after consuming 5 Ember Pith. The required final QA and mobile/solo-release gates remain in MILESTONE_18.md.
+
+## M19 optional Starfall evidence
+Three one-time Starfall Heights trail sites and two evidence-gated NPCs use existing WorldMoments chest keys, the existing quest ledger and inventory. The optional Preserve the Sky Survey material sink removes five Sparks once; it never changes region weather, travel, multiplayer/server state or playable origin. Validate path approach and first-clear/repeat contracts per MILESTONE_19.md.
+
+## M20 optional Silent Root measurements
+Three optional level-42 historical markers in The Silent Root and two evidence-gated NPCs use existing WorldMoments clue keys and one-time Items quest state. Five Mist Drops fund the nonrepeatable Keep the Quiet Ledger commission. No new collision, weather control, player origin, account system or world server state; remain strictly solo. MILESTONE_20.md tracks tests and mobile release gates.
+
+## M21 scope — Professions — Field Journal pilots
+Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale Feathers to prepare a Shore Meal), Weeping Roots herbalism (two Rootbark and one Mist Drop for a Tonic), Amber Fields archiving (one Feather and one Bark for twenty Chimes), and Emberdeep artisan work (two Pith and one Feather for Ember Resin). Each pays only after consuming supplies; each records repeat counts in an optional professions save dictionary. No time gate, new playable race, or server state. This is a field-work pilot, not a complete fishing minigame or visual gathering system. Strictly solo; no networking or world state/quest-canon modifications beyond existing save-backed local interactions. M15 hardware QA remains a prerequisite.
+
+## M22 finite dungeon first-clear contract
+Six finite dungeons grant a nonrepeatable biome material cache once on the first guardian clear using existing dungeons completed counts; subsequent clears still pay the normal gear and Chimes loop. No new server/raid/state authority, no altered guardian origin or weather. MILESTONE_22.md tracks native and physical QA.
+
+## M23 local companion combat-state feedback
+When the frog keeper levels, existing allies grow maximum health without an unintended free full heal. Displayed HP percent and DOWN duration help distinguish injured companions. Existing party slots, skill systems and 8 Chorlings are unchanged; no server state is introduced. MILESTONE_23.md tracks native and mobile QA.

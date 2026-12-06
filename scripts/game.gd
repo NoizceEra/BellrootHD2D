@@ -173,7 +173,8 @@ func setup(w: Node3D, p: Node3D) -> void:
 	for region in WorldMoments.TRAILS:
 		for i in WorldMoments.TRAILS[region].steps.size():
 			var key: String = WorldMoments.clue_key(region, i)
-			world_moment_nodes[key] = _story_marker(WorldMoments.TRAILS[region].steps[i].at, Color("c4a0f9"), "?")
+			var ink: Color = {"amber": Color("e9c478"), "glasswater": Color("8de8f7"), "emberdeep": Color("fa976b"), "starfall": Color("c1b0ff"), "silent_root": Color("c0aabf")}.get(region, Color("c4a0f9"))
+			world_moment_nodes[key] = _story_marker(WorldMoments.TRAILS[region].steps[i].at, ink, "?")
 	for id in WorldMoments.EVENTS:
 		village_event_nodes[id] = _story_marker(WorldMoments.EVENTS[id].at, Color("f4d28e"), "!")
 		_install_gathering_scenery(village_event_nodes[id])

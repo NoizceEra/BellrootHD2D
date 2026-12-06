@@ -25,6 +25,61 @@ const TRAILS := {
 			{"name": "The Witness Reed", "at": Vector3(54, 0, 34), "item": "mist",
 			 "record": "A reed mat holds two dates written by different hands. Both describe the same spring. Neither says which came first."}
 		]
+	},
+	"amber": {
+		"zone": "Amber Fields", "title": "The Kept Seed",
+		"steps": [
+			{"name": "The Honeyed Seed", "at": Vector3(121, 0, 14), "item": "bark",
+			 "record": "A seed sealed in amber bears the field mark of Ilex, a local naturalist. Its skin is unbroken, yet no shoot has taken hold. The mark gives no age or date."},
+			{"name": "Bram's Salvage Cut", "at": Vector3(140, 0, 13), "item": "feather",
+			 "record": "Bram, a salvage worker, split a fallen branch and found a matching pattern inside the resin. Bram calls it an imprint left by dead wood; Ilex sees a seed that might be waiting."},
+			{"name": "The Rootlet Beneath the Resin", "at": Vector3(158, 0, 12), "item": "mist",
+			 "record": "A fine rootlet bends toward a mineral seam, but stops at the amber's edge. Ilex describes dormancy. Bram points to mineral staining. Neither has shown that the seed can grow again."}
+		]
+	},
+	"glasswater": {
+		"zone": "Glasswater Shore", "title": "The Shore That Keeps Two Faces",
+		"steps": [
+			{"name": "The Paired Shore Marks", "at": Vector3(178, 0, -28), "item": "mist",
+			 "record": "Neri, a local shore archivist, records a landing post reflected twice in the ice: one image shows a bright rope, the other a frayed cord. She cannot say which image was first."},
+			{"name": "The Glazier's Sounding", "at": Vector3(206, 0, -20), "item": "feather",
+			 "record": "Venn, a glazier who repairs winter panes, notes that a flawed sheet can double a single mark. Neri replies that one of the reflected ropes has a knot that does not exist on the post."},
+			{"name": "The Broken Lookout", "at": Vector3(222, 0, -8), "item": "mist",
+			 "record": "Two sketches of the same overlook disagree about the shoreline posts. Neri keeps both as witness accounts; Venn refuses to call glass a window into another age. Neither knows why the details differ."}
+		]
+	},
+	"emberdeep": {
+		"zone": "Emberdeep", "title": "The Furnace Ledger",
+		"steps": [
+			{"name": "The Cold Kiln Seal", "at": Vector3(180, 0, 13), "item": "pith",
+			 "record": "A sealed kiln holds charcoal but no recent fire. Cinder, a forge mender, says the workers kept their craft alive through the drought; Ashen, a scrap reader, sees only an abandoned furnace."},
+			{"name": "The Recast Tool", "at": Vector3(198, 0, 21), "item": "bark",
+			 "record": "A repaired tool bears two maker's stamps, one pressed over the other. Cinder calls it a hand-me-down; Ashen says the second mark could be a salvager's inventory code."},
+			{"name": "The Buried Workbench", "at": Vector3(221, 0, 13), "item": "pith",
+			 "record": "Beneath ash rests a careful plan for cooling the kiln safely. Both witnesses agree that someone adapted to survive here. Neither can date the plan or prove the first maker returned."}
+		]
+	},
+	"starfall": {
+		"zone": "Starfall Heights", "title": "The Falling Measure",
+		"steps": [
+			{"name": "The Tilted Sky Dial", "at": Vector3(239, 0, -27), "item": "spark",
+			 "record": "Lyra, a sky surveyor, notes a bright object followed a crooked path behind the ridgeline. Fen, a chart maker, says the lens may have bent its image. No fragment has been identified."},
+			{"name": "The Unmatched Shadow", "at": Vector3(259, 0, -22), "item": "feather",
+			 "record": "Two sketches mark different shadows beneath the same evening light. Lyra suspects an object passed overhead; Fen suspects a drifting cloud or a faulty time mark."},
+			{"name": "The Quiet Crater Rim", "at": Vector3(280, 0, -10), "item": "spark",
+			 "record": "A shallow basin holds ordinary stone dust but no confirmed fallen object. The expedition can preserve both survey records; neither witness has established what crossed the sky."}
+		]
+	},
+	"silent_root": {
+		"zone": "The Silent Root", "title": "The Interval Without an Echo",
+		"steps": [
+			{"name": "The Bell Without Tone", "at": Vector3(239, 0, 14), "item": "mist",
+			 "record": "Nima, a local listening keeper, hangs a small bell at the rootline. It moves but gives no tone. Nima suspects the chamber swallows sound; Kell asks whether the clapper is worn."},
+			{"name": "The Quiet Measuring Rod", "at": Vector3(259, 0, 19), "item": "bark",
+			 "record": "Kell, a resonance technician, measured a tremor at the stone floor but none on the suspended rod. Nima heard a deep vibration through the roots. Their measurements cannot be directly compared."},
+			{"name": "The Unanswered Chime", "at": Vector3(280, 0, 12), "item": "mist",
+			 "record": "A final test leaves two records: a faint mark on Kell's instrument and silence in Nima's listening bowl. No observation proves the Bell has stopped, or explains what silence means here."}
+		]
 	}
 }
 const EVENTS := {
@@ -158,6 +213,16 @@ static func check_crossing(flags: Dictionary) -> Dictionary:
 ## First-contact cast are neighbors, not selectable races.
 static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
 	match npc:
+		"nima": return clue_count(flags, "silent_root") >= 1
+		"kell": return clue_count(flags, "silent_root") >= 2
+		"lyra": return clue_count(flags, "starfall") >= 1
+		"fen": return clue_count(flags, "starfall") >= 2
+		"cinder": return clue_count(flags, "emberdeep") >= 1
+		"ashen": return clue_count(flags, "emberdeep") >= 2
+		"neri": return clue_count(flags, "glasswater") >= 1
+		"venn": return clue_count(flags, "glasswater") >= 2
+		"ilex": return clue_count(flags, "amber") >= 1
+		"bram": return clue_count(flags, "amber") >= 2
 		"orra": return marsh_reply_claimed(flags)
 		"hesh": return crossing_checked(flags)
 	return true
@@ -213,6 +278,41 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 ## A completed trail remains a local interpretation, not definitive chronology.
 static func witness_response(flags: Dictionary, npc: String) -> String:
 	var region := ""
+	if npc == "nima" or npc == "kell":
+		var found: int = clue_count(flags, "silent_root")
+		if found == 0 or (npc == "kell" and found < 2):
+			return ""
+		if npc == "nima":
+			return "My bowl was quiet. I will not declare that the Bell itself has gone silent." if found == 3 else "The clapper moved. I felt its motion more than heard a tone."
+		return "I recorded the floor tremor, not an absence of the Bell. Preserve the instrument marks." if found == 3 else "The rod recorded nothing. That is a limitation of the measurement."
+	if npc == "lyra" or npc == "fen":
+		var found: int = clue_count(flags, "starfall")
+		if found == 0 or (npc == "fen" and found < 2):
+			return ""
+		if npc == "lyra":
+			return "I mapped the light, not its maker. Both charts belong in the record." if found == 3 else "The path bent oddly; perhaps my angle was wrong, but I wrote it down."
+		return "I have found no confirmed sky fragment. The survey matters without a conclusion." if found == 3 else "A lens, a cloud, an uncertain time mark—those remain possible."
+	if npc == "cinder" or npc == "ashen":
+		var found: int = clue_count(flags, "emberdeep")
+		if found == 0 or (npc == "ashen" and found < 2):
+			return ""
+		if npc == "cinder":
+			return "A careful cooling plan deserves protection, whether its maker survived or not." if found == 3 else "The sealed kiln might be evidence of workers who kept adapting. I cannot date it."
+		return "We know the tool was reused; a second stamp does not name its first owner." if found == 3 else "The mark could be a salvage tally. I would not call it a maker's signature yet."
+	if npc == "neri" or npc == "venn":
+		var found: int = clue_count(flags, "glasswater")
+		if found == 0 or (npc == "venn" and found < 2):
+			return ""
+		if npc == "neri":
+			return "I have three incompatible sketches. None deserves to be erased." if found == 3 else "The post reflects twice. I will preserve both observations until we can compare the knot."
+		return "The glass could double a post, but not explain every differing knot. I will keep checking." if found == 3 else "I have repaired enough ice panes to distrust their apparent doubles."
+	if npc == "ilex" or npc == "bram":
+		var found: int = clue_count(flags, "amber")
+		if found == 0 or (npc == "bram" and found < 2):
+			return ""
+		if npc == "ilex":
+			return "The rootlet might be dormant, but I have no proof." if found == 3 else "That resin sealed the seed without crushing it. I want a second record before naming it alive."
+		return "Three marks still do not make a living root. Preserve the specimen before guessing its age." if found == 3 else "I have split dead branches with the same markings. There may be no seed here to wake."
 	if npc == "wick":
 		region = "fogwood"
 	elif npc == "morel":

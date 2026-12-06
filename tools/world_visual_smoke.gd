@@ -10,7 +10,10 @@ func _run() -> void:
 	root.add_child(world)
 	await process_frame
 	var game: Node = world.game
-	if game == null or game.world_moment_nodes.size() != 6 or game.village_event_nodes.size() != 2:
+	var total_clues: int = 0
+	for trail in Moments.TRAILS.values():
+		total_clues += trail.steps.size()
+	if game == null or game.world_moment_nodes.size() != total_clues or game.village_event_nodes.size() != 2:
 		push_error("VISUAL_FAIL: missing story scenery nodes")
 		quit(1)
 		return
@@ -54,7 +57,7 @@ func _run() -> void:
 		return
 	for region in Moments.TRAILS:
 		var last: int = Moments.TRAILS[region].steps.size() - 1
-		for i in range(0 if region == "roots" else 1, last + 1):
+		for i in range(1 if region == "fogwood" else 0, last + 1):
 			Moments.take_clue(game.flags, region, i)
 		game.update_world()
 		var final_marker: Node3D = game.world_moment_nodes[Moments.clue_key(region, last)]

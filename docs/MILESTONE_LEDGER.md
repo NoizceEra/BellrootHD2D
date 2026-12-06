@@ -19,17 +19,17 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 |---|---|---|---|
 | M11 | SHIPPED | Cloudgrove routines, 5 Sky Echoes, Fogwood/Roots clues, gatherings | Saved evidence, one-time rewards, tested and deployed |
 | M12 | SHIPPED | Wick/Morel dialogue, recollections, regional stewardship | 437 regressions; production READY at 5543fc2 |
-| M13 | MERGED / DEPLOYING | Reedmarsh three-stage contact, Orra/Hesh NPCs, 3 outfits each | PR #6 merged at 70589b8; 439 regressions and native QA passed; production READY and real mobile WebGL not yet confirmed |
-| M14 | ACTIVE | Three-step safe-passage restoration after crossing; material sinks, ribbons, local journal | Story gate, range, material exhaustion, saved count, no extra rewards, full regression and render |
-| M15 | PLANNED | Mobile/WebGL stability and desktop release hardening | 30-minute physical-device sessions, reproducible frame/performance and save tests, no context loss on tested phones |
-| M16 | PLANNED | Amber Fields: level-17 preservation and naturalist investigation | Three-step local plot, local character dissent, biome asset and loot validation |
-| M17 | PLANNED | Glasswater Shore: level-22 reflection records and coastal witnesses | Discovered-only history, no imposed universal timeline, zone and visual tests |
-| M18 | PLANNED | Emberdeep: level-28 buried crafts and survival records | Real crafting ingredients, salvage sinks, first-clear and repeat reward checks |
-| M19 | PLANNED | Starfall Heights: level-34 sky-object evidence expedition | Safe traversal, two disagreeing witnesses, unresolved source of objects |
-| M20 | PLANNED | Silent Root: level-42 resonance absence mystery | Late-game navigation, no irreversible progression gate or prematurely fixed cosmology |
-| M21 | PLANNED | Professions pilots: angling, herbalist, archivist, artisan | Existing inventory integration, balanced sinks, optional play and saved progress |
-| M22 | PLANNED | Dungeon identity and guardian upgrades across finite Far Reaches dungeons | Biome-specific routes and hazards, separate first-clear/repeat reward contracts |
-| M23 | PLANNED | Party/Chorling combat, accessibility and high-level tuning | Solo-viable encounters, 5 free-mix callings, 8 scalable companions and balanced rewards |
+| M13 | SHIPPED | Reedmarsh three-stage contact, Orra/Hesh NPCs, three outfits each | PR #6 merged; included in production, native QA passed; physical mobile WebGL still unverified |
+| M14 | SHIPPED | Three-step safe-passage restoration, real materials and ribbons | PR #8 merged, live with visual and environmental releases; native tests passed |
+| M15 | ACTIVE (draft PRs #11-13) | Validated save backups, touch focus/joystick safety, lite particle budgets | 439 native integrated tests PASS; hardware iOS/Android session, IndexedDB/context loss and final preview release gate outstanding |
+| M16 | ACTIVE (first slice) | Amber Fields: The Kept Seed, three sequential records with Ilex/Bram conflicting viewpoints | MILESTONE_16.md; native scene, talkable witnesses, resin-craft commission, platform QA remain |
+| M17 | ACTIVE (first slice) | Glasswater Shore: The Shore That Keeps Two Faces, three sequential reflections and two disputed accounts | MILESTONE_17.md; actual witness actors, shore restoration work, zone/visual QA and mobile gate outstanding |
+| M18 | ACTIVE (first slice) | Emberdeep — The Furnace Ledger: three ordered records and Cinder and Ashen NPCs | MILESTONE_18.md; real Bank the Kiln material sink, world smoke, full regression, manual/mobile gates |
+| M19 | ACTIVE (first slice) | Starfall Heights — The Falling Measure: three staged sky records, Lyra/Fen NPC witnesses and finite survey commission | MILESTONE_19.md; full integration regression, manual walkability and mobile gates |
+| M20 | ACTIVE (first slice) | Silent Root: The Interval Without an Echo, Nima/Kell's disputed measurements and a finite preservation commission | MILESTONE_20.md: native regression, mobile/late-game navigation and lore acceptance |
+| M21 | ACTIVE (pilot) | Professions: four resource-funded region-locked Field Journal actions | See MILESTONE_21.md; inventory/serialization checks, native journal QA and actual mobile release gate |
+| M22 | ACTIVE (first slice) | Finite dungeons: first-clear biome cache without removing repeatable gear rewards | MILESTONE_22.md; six one-time material reward tests, native 449 PASS, mobile review pending |
+| M23 | ACTIVE (first slice) | Party scaling preserves injured HP ratios and downed state; overhead ally health indicators | MILESTONE_23.md; five calling tests and full native 449 PASS, physical readability/party QA outstanding |
 | M24 | PLANNED | First-game climax, Cloudgrove callback and open mystery hook | Owner-approved narrative outcome, intact regional choices, satisfying local resolution |
 | M25 | PLANNED | Solo beta/release candidate, save migrations, accessibility and packaging | No severe regressions, desktop and mobile actual playthroughs, tested recovery and publishing checklist |
 

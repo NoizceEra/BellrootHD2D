@@ -10,9 +10,9 @@ The authoritative sequential queue is [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md)
 
 - **M11:** SHIPPED after PR #4, production verified earlier.
 - **M12:** SHIPPED after PR #5 merge 5543fc2, Vercel production READY.
-- **M13:** MERGED / DEPLOYING, [PR #6](https://github.com/NoizceEra/BellrootHD2D/pull/6) merged at 70589b8; 439 PASS/0 FAIL, native visual tests passed, production build and physical mobile QA pending.
-- **M14:** ACTIVE in branch feature/milestone14-reedmarsh-stewardship, first optional, finite Reedmarsh repair project after a three-stage investigation.
-- **M15-M25:** PLANNED gated solo release path; lore/art expansions remain proposals until implementation and owner review.
+- **M13:** SHIPPED, PR #6 merged at 70589b8, native visual QA and tests passed, included in live release; physical mobile WebGL unverified.
+- **M14:** SHIPPED, PR #8 merged; finite Reedmarsh passage restoration and saved material sinks included in production.
+- **M15:** ACTIVE with three reviewed draft PRs #11-13 and 439 integrated native PASS; real mobile iOS/Android WebGL remains a release blocker. **M16–M20:** implemented in sequential draft PRs #14–18, awaiting manual mobile and art/narrative approval. **M21–M25:** planned solo milestones. M26+ multiplayer remains conditional on owner approval.
 - **M26-M32:** CONDITIONAL only; multiplayer server authority, moderation and operations must be established before public claims.
 
 ## Historical baseline — PR #3
@@ -76,3 +76,28 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 - `feature/environment-vistas` adds bank-foam river shading with normalized shore UV, six zone-specific nonblocking model landmarks, efficient regional foliage palettes and lite/mobile atmosphere budgets.
 - Test and exact scope tracked in [ENVIRONMENT_OVERHAUL.md](ENVIRONMENT_OVERHAUL.md). These are visual upgrades, not new gameplay gates, weather controls or playable races.
 - Merge order: M14 PR #8, visual UI PR #9, environment PR #10 (actual PR number assigned on creation). Confirm 439+ tests, native screenshots, preview READY and production READY before calling shipped. Physical mobile WebGL remains a separately tracked release gate.
+
+### Milestone 16 started — The Kept Seed (December 6, 2026)
+- Branch feature/m16-amber-history introduces an optional three-evidence trail in Amber Fields with Ilex's preservation claim and Bram's skeptical salvage interpretation. Existing weather, travel and the unresolved Bell cosmology are unchanged. [MILESTONE_16.md](MILESTONE_16.md) tracks the NPC dialogue, crafting, QA and mobile dependencies still outstanding.
+- M15 remains ACTIVE for save/touch/lite-platform reliability; M16 is a separate, stacked-planning track and not an approved production merge until platform gates are satisfied.
+
+### M17 Glasswater first slice — active, not released
+- Separate feature/m17-glasswater branch stacked on M16: three evidence markers with Neri/Venn disagreement, optional Field Notes and save-persistent one-time records. MILESTONE_17.md lists required NPC voice/commission and QA before release. M15 remains the platform gate.
+
+### M18 active parallel implementation (Dec 6, 2026)
+Emberdeep — The Furnace Ledger: three optional environment records, named disagreement, staged NPC interaction, and a finite Bank the Kiln resource sink. See [MILESTONE_18.md](MILESTONE_18.md). This is gated by M15 mobile reliability and upstream M16/M17 merges; does not change main storyline or settled cosmology.
+
+### M19 Starfall Heights active first slice (December 6, 2026)
+- The Falling Measure: three optional sky-evidence records, surveyor Lyra and chart-maker Fen's incompatible observations and an optional finite Preserve the Sky Survey quest. Requires five Sparks, pays three Blue Potions, 340 Chimes and 520 XP once. No confirmed sky object provenance, new playable species, new fixed weather behavior or main quest lock. See MILESTONE_19.md; M15 actual-mobile QA still outstanding.
+
+### M20 Silent Root evidence first slice (December 6, 2026)
+Three sequential optional clues question why a small local bell fails to make a tone; Nima/Kell observe the phenomena differently. A finite Keep the Quiet Ledger quest preserves both observations. This is not an explanation for the Great Bell or a mandatory late-game gate. See MILESTONE_20.md; M15 real mobile WebGL and M16–M19 release dependencies remain.
+
+## M21 in-progress first slice — Professions — Field Journal pilots
+Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale Feathers to prepare a Shore Meal), Weeping Roots herbalism (two Rootbark and one Mist Drop for a Tonic), Amber Fields archiving (one Feather and one Bark for twenty Chimes), and Emberdeep artisan work (two Pith and one Feather for Ember Resin). Each pays only after consuming supplies; each records repeat counts in an optional professions save dictionary. No time gate, new playable race, or server state. This is a field-work pilot, not a complete fishing minigame or visual gathering system. [MILESTONE_21.md](MILESTONE_21.md) records tests and unmet release gates.
+
+## M22 active first-clear dungeons (December 6, 2026)
+Each finite guardian run still pays repeatable tier gear; the first completion of each finite dungeon additionally grants a small material cache once, tracked by existing flags.dungeons. This does not change the endless Belfry, region weather, guardian lore or story flags. See MILESTONE_22.md; actual mobile WebGL release gate remains.
+
+## M23 ally scaling and health clarity pilot
+All recruited companions preserve their current health percentage when levels synchronize instead of being fully healed. The overhead companion label shows a health percentage or downed countdown; explicit revives still work. This does not change the five callings, solo viability, combat kits or eight companion roster. See MILESTONE_23.md; mobile and accessibility testing remain outstanding.

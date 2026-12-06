@@ -17,6 +17,7 @@ const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
+const Professions := preload("res://scripts/professions.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -706,7 +707,7 @@ func _journal() -> void:
 			var found_count: int = WorldMoments.clue_count(game.flags, region_id)
 			hud.divider(body)
 			hud._heading(body, "%s  %d/%d" % [trail.title, found_count, trail.steps.size()], 18, Color("ffd84a"))
-			_text(body, "Follow the violet clues in order. Each record belongs to its witness, not to a settled history.", 13, Color("c8c0e0"), 520.0)
+			_text(body, "Follow the marked clues in order. Each record is an account, not settled history.", 13, Color("c8c0e0"), 520.0)
 			for i in found_count:
 				_text(body, str(trail.steps[i].name) + ": " + str(trail.steps[i].record), 13, Color("f4ead4"), 520.0)
 			if WorldMoments.fieldwork_unlocked(game.flags, region_id):
@@ -717,6 +718,18 @@ func _journal() -> void:
 				continue
 			hud.divider(body)
 			_text(body, "%s: %d gathering(s) hosted" % [WorldMoments.EVENTS[event_id].name, WorldMoments.event_count(game.flags, event_id)], 14, Color("bfe8c0"))
+		var field_jobs: Array = Professions.for_region(region)
+		if not field_jobs.is_empty():
+			hud.divider(body)
+			hud._heading(body, "Local Field Professions", 18, Color("ffd84a"))
+			_text(body, "Optional craft and gathering pilots use actual inventory supplies. No daily timer or repeatable free reward.", 13, Color("c8c0e0"), 520.0)
+			for job_id in field_jobs:
+				var work: Dictionary = Professions.ACTIONS[job_id]
+				var materials := PackedStringArray()
+				for material in work.cost:
+					materials.append("%s %s" % [work.cost[material], Items.ITEMS[material].name])
+				_text(body, "%s  |  Completed %d\n%s  |  Cost: %s" % [work.name, Professions.count(game.flags, job_id), work.note, ", ".join(materials)], 13, Color("bfe8c0"), 520.0)
+				_button(body, "Practice " + str(job_id).capitalize(), practice_profession.bind(job_id), 260.0, Professions.can_do(game.flags, region, job_id))
 		hud.divider(body)
 		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
 		for id in game.flags.testimonies:
@@ -743,6 +756,12 @@ func _journal() -> void:
 	var done: int = game.flags.quests.values().filter(func(v): return v.get("done", false)).size()
 	_text(body, "Quests finished %d/%d      Bounties %d\nChorlings %d/%d      Murmurs %d/%d      Bells %d/%d" % [done, Items.QUESTS.size(), game.flags.bounty,
 		game.flags.chorlings.size(), Data.CHORLINGS.size(), game.flags.murmurs.size(), Data.MURMURS.size(), game.flags.bells_restored.size(), Data.GUARDIANS.size()], 14, Color("bfe8c0"))
+
+func practice_profession(id: String) -> void:
+	var region: String = game.zone_at(game.player.global_position)
+	if Professions.perform(game.flags, region, id):
+		game.save_game()
+		game.hud.banner("Field profession", "%s practiced (%d)" % [Professions.ACTIONS[id].name, Professions.count(game.flags, id)])
 
 func wear(part: String, id: String) -> void:
 	game.flags.look[part] = id

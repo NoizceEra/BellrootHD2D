@@ -132,3 +132,18 @@ The implementation backlog and acceptance gates now live in [MILESTONE_LEDGER.md
 - M26-M32: optional server-backed multiplayer remains explicitly conditional; do not rewrite the solo campaign into a persistent MMO merely because a prototype exists.
 
 Narrative acceptance: no species is universally assigned one philosophy; frog/toad-only playable identity persists for now. Distinguish recovered evidence, individual belief and writer-side truth in all journal and NPC text. Date and owner-review any irrevocable canon changes.
+
+## M16 Amber Fields evidence — The Kept Seed (December 2026)
+Amber resin records are optional evidence from two named *individuals*, not universal opinions of a species. Naturalist Ilex considers the unsprouted seed dormant, while salvage worker Bram finds comparable patterning in dead wood and considers the apparent rootlet mineral staining. Three environmental sites show their observations in sequence; none verifies a prehistoric age, rebirth, or the Great Bell's origin. First slice adds saved records and Field Notes only; dialog-capable NPCs, a resin-craft commission and an owner-approved local resolution remain future M16 acceptance work. See [MILESTONE_16.md](MILESTONE_16.md).
+
+## M17 Glasswater Shore story evidence (December 2026)
+The Shore That Keeps Two Faces is a three-step optional dispute between Neri's shoreline archive and Venn's glazier interpretation. An apparent duplicate reflection has mismatched details, but is not proof of another age, a portal, or the Great Bell's cause. Neither witness represents an entire species. All three accounts are saved as one-time discoveries; a final recollection is free to revisit. Future talkable characters and chart-care activity require distinct M17 acceptance tests. See MILESTONE_17.md.
+
+## M18: Emberdeep — The Furnace Ledger (December 2026)
+The kiln's charcoal, a double-stamped tool and a buried cooling plan support competing explanations of how craftwork survived drought, not claims of ancient resurrection. Cinder and Ashen are individuals whose interpretations differ, not a species-wide truth. The three stage record and finite local commission remain optional. No statement identifies the Bell's creators or grants a new playable species. See MILESTONE_18.md.
+
+## M19 Starfall Heights: The Falling Measure
+Surveyor Lyra records a crooked sky track while chart-maker Fen suggests observational distortion. A basin with no confirmed fragment and two inconsistent shadows preserve rather than settle the dispute. Neither witness knows the origin of the light; both are individuals and not representatives of a species. All three clues and the optional records-preservation commission are finite. See MILESTONE_19.md.
+
+## M20 Silent Root — The Interval Without an Echo
+Nima hears no tone despite a moving small bell; Kell's instruments record inconsistent tremors. These observations do not prove that the Great Bell is silent, that time has stopped, or that any particular being is responsible. Three optional environmental records and the local paid ledger commission preserve an unresolved question. Nima/Kell speak as individuals, not as universal voices of a species. See MILESTONE_20.md.
