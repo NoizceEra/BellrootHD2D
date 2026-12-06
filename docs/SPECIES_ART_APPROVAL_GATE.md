@@ -37,4 +37,4 @@ The existing frog/toad protagonists and established Reedmarsh turtle NPCs Orra a
 
 ## Definition of done
 
-A species is visually ready when its actual rendered sheets, animations, approved style variations, portraits, normal-sized review and in-engine preview have been reviewed together and signed off. A species is *world ready* only after its lore and NPC implementation are separately approved. 
+A species is visually ready when its actual rendered sheets, animations, approved style variations, portraits, normal-sized review and in-engine preview have been reviewed together and signed off. A species is *world ready* only after its lore and NPC implementation are separately approved.
