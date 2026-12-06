@@ -27,6 +27,14 @@ This branch implements an initial playable slice of [NARRATIVE_GDD](NARRATIVE_GD
 - Regression checks added for locked projects, costs, staged decoration visibility, dialogue, repeatable cost enforcement and save/load.
 - Godot 4.7.2 full selftest of the community milestone: **431 PASS, 0 FAIL**, including visible stage checks, NPC reactions and save/load persistence.
 
+## Fourth milestone: Chorus encounters (offline combat prototype)
+- Completed community sites now host **three-wave regional Resonance Encounters**, triggered by interacting with the monument. Fight summoned Discord enemies, return after each cleared wave, and conclude with the Unison.
+- Enemy count scales with the size of the recruited AI party. A mix of support, guard and striker roles earns a small bonus on completion, but all stages remain achievable solo.
+- Encounters are repeatable, reward XP and local resonance, and record successful clears in `chorus_encounters`. Unfinished encounters are transient: respawning, reloading or beginning a new game cancels the encounter without awarding a clear.
+- **Peaceful Community Chorus gatherings remain available** through the local keeper's NPC dialog. The monument's primary interaction is now for the combat encounter when its three community works are completed. The Journal shows both activities and their counts.
+- These are **offline encounters using AI allies**, not online parties, guild raids, matchmaking or server events. Neither repair nor victory determines the objective truth about the Great Bell.
+- Tests cover unlocks, wave scaling, solo compatibility, per-wave gating, completion, save persistence, replay and cancellation.
+
 ## Intentional guardrails
 - No changes to fixed regional weather, player-controlled weather, core story sequence, quests already present, classes, skill IDs, save locations or Cloudgrove's irreversible political choice.
 - Earlier saves gain new values through fresh_flags merge.
