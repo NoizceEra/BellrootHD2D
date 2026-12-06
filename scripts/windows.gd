@@ -8,6 +8,7 @@ const Hero := preload("res://scripts/hero.gd")
 const Graphs := preload("res://scripts/graphs.gd")
 const Paths := preload("res://scripts/paths.gd")
 const Lore := preload("res://scripts/lore.gd")
+const Heritage := preload("res://scripts/heritage.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -558,7 +559,19 @@ func _journal() -> void:
 		_text(body, entry[1], 15, Color("f4ead4"), 520.0)
 		var stability: int = Lore.resonance(game.flags, field_zone)
 		_text(body, "Local resonance: %d/100  -  %s" % [stability, Lore.resonance_state(stability)], 14, Color("bfe8c0"))
-		_text(body, "Helping local people and quieting Discords restores harmony here. This does not change the weather.", 13, Color("c8c0e0"), 520.0)
+		_text(body, "Helping local people, quieting Discords and restoring old monuments raises the local song. This does not change the weather.", 13, Color("c8c0e0"), 520.0)
+		var relics: Array = Heritage.for_region(field_zone)
+		if not relics.is_empty():
+			hud._heading(body, "Historical Sites", 17, Color("ffd84a"))
+			for id in relics:
+				var state: String = Heritage.site_state(game.flags, id)
+				if state == "Unknown":
+					_text(body, "Unexplored landmark", 14, Color("c8c0e0"), 520.0)
+				else:
+					_text(body, "%s  -  %s" % [Heritage.SITES[id].name, state], 15, Color("bfe8c0"), 520.0)
+					_text(body, Heritage.SITES[id].record, 13, Color("f4ead4"), 520.0)
+					if state != "Restored":
+						_text(body, "Return to the monument with %d %s to restore it." % [Heritage.SITES[id].count, Items.ITEMS[Heritage.SITES[id].material].name], 13, Color("c8c0e0"), 520.0)
 		hud.divider(body)
 		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
 		var heard := 0
