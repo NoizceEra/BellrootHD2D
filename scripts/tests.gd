@@ -1008,7 +1008,13 @@ func run() -> void:
 			cg_cut_off.append(id)
 	if not cg_cut_off.is_empty():
 		print("unreachable in Cloudgrove: ", cg_cut_off)
-	check(cg_goals.size() == 14 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
+	check(cg_goals.size() == 19 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
+	var sky_new_rooms := ["dewdrift", "cloudbell", "kitefen", "zephyr", "driftglass"]
+	var sky_inspections := true
+	for room_id in sky_new_rooms:
+		game.player.global_position = cg_rooms2.inspect_spot(room_id)
+		sky_inspections = sky_inspections and cg_rooms2.action(game) == ["inspect", room_id]
+	check(sky_inspections, "five new Cloudgrove interiors have readable local lore")
 	check([["aurel", "throne"], ["zephyra", "guild"], ["cirro", "perch"], ["tamsin", "reeve"], ["sedge", "netmender"]].all(func(p): return cg_rooms2.at(cg_people[p[0]].at) == p[1]), "each Cloudgrove keeper stands indoors")
 	game.player.global_position = cg_people.gale.at + Vector3(0, 0, 1.2)
 	check(game.sky_ferry(false) and game.zone_at(game.player.global_position) == "Chimecross", "the pod brings you home free")

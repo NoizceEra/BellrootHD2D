@@ -24,7 +24,25 @@ const LIST := {
 	"perch": {"name": "The Perch Inn", "kind": "inn", "door": Vector3(39, 0, -177.4)},
 	"reeve": {"name": "Reeve's Cottage", "kind": "home", "door": Vector3(-1, 0, -176.5)},
 	"netmender": {"name": "Netmender's Cottage", "kind": "home", "door": Vector3(6, 0, -176.5)},
+	"dewdrift": {"name": "Dewdrift Conservatory", "kind": "greenhouse", "door": Vector3(-20, 0, -176.5)},
+	"cloudbell": {"name": "Cloudbell Bellhouse", "kind": "bellhouse", "door": Vector3(80, 0, -176.5)},
+	"kitefen": {"name": "Kitefen Atelier", "kind": "atelier", "door": Vector3(30, 0, -138.5)},
+	"zephyr": {"name": "Zephyr Observatory", "kind": "observatory", "door": Vector3(30, 0, -219)},
+	"driftglass": {"name": "Driftglass Archive", "kind": "archive", "door": Vector3(102, 0, -176.5)},
 }
+
+## Small optional discoveries inside the new Cloudgrove rooms.
+## Competing interpretations remain competing interpretations, not canon answers.
+const INSCRIPTIONS := {
+	"dewdrift": "An old grower's journal: When the branch lifted, the gardens still followed the bells below. Some say that proves the Tree never let go.",
+	"cloudbell": "The bellmaker's notes describe tones that arrive before the wind. Is it an echo, a warning, or a song someone has not yet sung?",
+	"kitefen": "A windwright sketch labels the same current two ways: THE FREEDOM WIND and THE HOMECOMING WAY. Neither name has been crossed out.",
+	"zephyr": "A star chart sets Cloudgrove's first recorded drift beside a missing year. The astronomer wrote: Do not mistake the silence for an absence.",
+	"driftglass": "A shipping ledger lists gifts sent to roots and gifts kept aloft. Both columns are marked debts of kinship."
+}
+
+static func inspect_spot(id: String) -> Vector3:
+	return centre(id) + Vector3(0, 0, -1.3)
 
 static func centre(id: String) -> Vector3:
 	return Vector3(SPACING * LIST.keys().find(id), 0, ROOM_Z)
@@ -64,6 +82,8 @@ static func action(game: Node) -> Array:
 		return ["leave", inside]
 	if _can_rest(inside) and p.distance_to(rest_spot(inside)) < 2.0:
 		return ["rest", inside]
+	if INSCRIPTIONS.has(inside) and p.distance_to(inspect_spot(inside)) < 1.55:
+		return ["inspect", inside]
 	if LIST[inside].has("chimes") and not inside in game.flags.chests and p.distance_to(chest_spot(inside)) < 1.8:
 		return ["chest", inside]
 	return []
@@ -72,7 +92,7 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
-	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest"}[a[0]]
+	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest", "inspect": "[E]  Read the local records"}[a[0]]
 
 static func interact(game: Node) -> bool:
 	var a := action(game)
@@ -87,6 +107,8 @@ static func interact(game: Node) -> bool:
 			game.dungeon._move(entry_spot(id) + Vector3(0, 0, -0.6))
 		"leave":
 			game.dungeon._move(LIST[id].door + Vector3(0, 0, 0.7))
+		"inspect":
+			game.say(INSCRIPTIONS[id])
 		"rest":
 			for f in game.frogs():
 				f.alive = true
@@ -177,6 +199,45 @@ static func _room(world: Node, id: String) -> void:
 			world._box(cot + Vector3(0, 0.25, 0), Vector3(1.1, 0.5, 2.0), m.wood, true)
 			world._box(cot + Vector3(0, 0.55, 0.15), Vector3(1.0, 0.14, 1.5), m.roof_blue)
 			_table(world, c + Vector3(2.8, 0, -1.2))
+		"greenhouse":
+			# Terraced beds and gentle bioluminescent shoots.
+			for x in [-4.8, 4.8]:
+				for z in [-2.5, 0.2, 2.4]:
+					world._box(c + Vector3(x, 0.4, z), Vector3(1.2, 0.65, 1.3), m.wood)
+					for p in [-0.28, 0.28]:
+						world._cyl(c + Vector3(x + p, 0.95, z), 0.18, 0.25, 0.5, world._glow(Color("97ddb9"), 0.7), 6)
+			world._box(c + Vector3(0, 2.3, -3.9), Vector3(3.8, 0.35, 0.2), world._glow(Color("c1efbd"), 0.9))
+		"bellhouse":
+			# Instruments of sky-craft and a central tuning plinth.
+			for x in [-3.8, 3.8]:
+				world._cyl(c + Vector3(x, 1.3, -1.5), 0.14, 0.14, 2.6, m.wood, 6)
+				world._cyl(c + Vector3(x, 2.05, -1.5), 0.45, 0.65, 0.75, world._glow(Color("f7d47a"), 0.65), 10)
+			world._box(c + Vector3(0, 0.45, -3.35), Vector3(2.5, 0.9, 0.9), m.stone)
+			world._box(c + Vector3(0, 1.15, -3.35), Vector3(1.7, 0.5, 0.65), m.roof_blue)
+		"atelier":
+			# Kite diagrams, finished sails, and a pair of workbenches.
+			for x in [-3.9, 3.9]:
+				_table(world, c + Vector3(x, 0, -1.8))
+				for y in [1.3, 2.0]:
+					world._box(c + Vector3(x * 0.7, y, -4.15), Vector3(1.2, 0.45, 0.05), world._glow(Color("c8b1ff") if x < 0 else Color("9fdfe8"), 0.5))
+			for x in [-3.6, 3.6]:
+				world._box(c + Vector3(x, 1.6, 3.45), Vector3(1.5, 2.2, 0.06), m.roof_blue)
+		"observatory":
+			# A brass sky-lens, radial star disks and hanging charts.
+			world._cyl(c + Vector3(3.7, 0.55, -1.7), 1.0, 1.0, 1.1, m.stone, 12)
+			world._cyl(c + Vector3(3.7, 1.55, -1.7), 0.3, 0.46, 0.7, world._glow(Color("a5d4ff"), 0.7), 12)
+			for x in [-3.7, -2.2]:
+				world._cyl(c + Vector3(x, 0.65, -2.8), 0.4, 0.55, 1.25, m.wood, 9)
+			world._box(c + Vector3(-2.6, 2.0, -4.1), Vector3(3.1, 1.4, 0.08), m.roof_blue)
+		"archive":
+			# Sky ledgers, old routes, stacked books and a navigator's globe.
+			for x in [-4.5, 4.5]:
+				for z in [-2.7, -0.8, 1.2]:
+					world._box(c + Vector3(x, 1.2, z), Vector3(1.0, 1.9, 1.1), m.wood)
+					for y in [0.6, 1.15, 1.7]:
+						world._box(c + Vector3(x, y, z + 0.58), Vector3(0.75, 0.3, 0.12), world._glow(Color("b1c6dc"), 0.25))
+			world._cyl(c + Vector3(3, 0.65, -3), 0.8, 0.8, 1.2, m.stone, 10)
+			world._cyl(c + Vector3(3, 1.55, -3), 0.5, 0.5, 0.3, world._glow(Color("b7e0ff"), 0.8), 10)
 		"mill":
 			world._cyl(c + Vector3(-3.4, 0.3, -2.2), 1.2, 1.3, 0.6, m.stone, 14)
 			world._cyl(c + Vector3(-3.4, 0.75, -2.2), 1.0, 1.0, 0.3, m.stone, 14)

@@ -15,15 +15,22 @@ const ISLES := [
 	Rect2(20, -14, 16, 18),   # wind garden
 	Rect2(-58, -11, 16, 14), # Dewdrift Nursery, west of Netters' Rest
 	Rect2(42, -11, 16, 14),  # Cloudbell Overlook, east of the Wind Garden
+	Rect2(-9, 26, 18, 13),   # Kitefen Terraces above the seed-pod landing
+	Rect2(-11, -56, 22, 14), # Zephyr Observatory beyond the palace
+	Rect2(64, -11, 16, 14),  # Driftglass Quay beyond Cloudbell Overlook
 ]
 const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4), Rect2(14, -7, 6, 4),
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6),
-	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4)]
+	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
+	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
+	Rect2(-52, -22, 4, 11)]
 ## The wild islands, north of the village and of the garden.
-const WILDS := [Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22)]
+const WILDS := [Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
+	Rect2(-60, -38, 18, 16)] # Whisperfen's wind-carved outer wilds
 ## kind, x, z (relative to CENTRE), level
 const FOES := [["bat", -33, -29, 9], ["bat", -23, -31, 9], ["wisp", -31, -35, 10], ["bat", -20, -37, 10], ["wisp", -34, -39, 11], ["shrill", -26, -39, 11], ["golem", -20, -27, 10],
-	["wisp", 21, -29, 10], ["wisp", 33, -31, 10], ["bat", 25, -35, 11], ["golem", 34, -37, 11], ["bat", 19, -38, 11], ["knell", 29, -39, 12], ["wisp", 36, -27, 10]]
+	["wisp", 21, -29, 10], ["wisp", 33, -31, 10], ["bat", 25, -35, 11], ["golem", 34, -37, 11], ["bat", 19, -38, 11], ["knell", 29, -39, 12], ["wisp", 36, -27, 10],
+	["bat", -54, -26, 9], ["wisp", -57, -34, 10], ["shrill", -46, -33, 11]]
 ## Reputation needed for each title.
 const RANKS := [[0, "Visitor"], [100, "Friend of the Grove"], [300, "Windwright"], [500, "Skyfriend"]]
 ## Dyes tint outfit and hat, for any class. [name, colour, reputation, story choice needed]
@@ -125,6 +132,7 @@ static func build(world: Node) -> void:
 	# Land and wood bridges are included in rects()/walkable() and edge rails.
 	_cloudbell_overlook(world, at, white, blue, gold)
 	_dewdrift_nursery(world, at, grass, gold)
+	_new_districts(world, at, grass, white, blue, gold)
 
 	# fountain, banners and lamps
 	world._cyl(at.call(6.5, 0.3, 0), 1.5, 1.7, 0.6, white, 14)
@@ -154,7 +162,7 @@ static func build(world: Node) -> void:
 ## Two open-air civic places, deliberately outside the contested royal court.
 ## They keep Cloudgrove's differing views of the Great Bell unresolved.
 static func _cloudbell_overlook(world: Node, at: Callable, stone: Material, roof: Material, glow: Material) -> void:
-	var base: Vector3 = at.call(50.0, 0.0, -4.0)
+	var base: Vector3 = at.call(50.0, 0.0, -1.0)
 	world._cyl(base + Vector3(0, 0.25, 0), 3.4, 3.4, 0.5, stone, 12)
 	for side in [-2.1, 2.1]:
 		world._cyl(base + Vector3(side, 1.2, -2.0), 0.18, 0.18, 2.4, world.mats.wood, 6)
@@ -168,13 +176,58 @@ static func _cloudbell_overlook(world: Node, at: Callable, stone: Material, roof
 static func _dewdrift_nursery(world: Node, at: Callable, grass: Material, glow: Material) -> void:
 	var base: Vector3 = at.call(-50.0, 0.0, -4.0)
 	world._box(base + Vector3(0, 0.08, 0), Vector3(8, 0.12, 5), grass)
-	for x in [-3.0, 0.0, 3.0]:
+	for x in [-3.0, 3.0]:
 		for z in [-1.6, 1.6]:
 			world._cyl(base + Vector3(x, 0.35, z), 0.35, 0.5, 0.65, world.mats.wood, 7)
 			world._cyl(base + Vector3(x, 0.8, z), 0.32, 0.45, 0.22, glow, 7)
 	_tree(world, at.call(-55.0, 0, -9.0), Color("aedcb8"))
 	_tree(world, at.call(-45.0, 0, -9.0), Color("e8b8cc"))
 	_landmark_label(world, base + Vector3(0, 2.5, 0), "Dewdrift Nursery")
+
+## Each added district is reached on foot by bridge from the original kingdom.
+## Doors are built as part of Interiors.build; the matching exteriors stay here.
+static func _new_districts(world: Node, at: Callable, grass: Material, white: Material, blue: Material, gold: Material) -> void:
+	var m: Dictionary = world.mats
+	# Kitefen Terraces: a wind-swept artisans' walk above the landing.
+	world._box(at.call(0, 0.025, 27), Vector3(3.4, 0.05, 15), m.cobble)
+	_house(world, at.call(0, 0, 30), 5.2, 3.0, 3.0, white, blue, gold)
+	for x in [-6.3, 6.3]:
+		for z in [28.0, 36.0]:
+			_tree(world, at.call(x, 0, z), Color("a8d6eb"))
+			world._cyl(at.call(x * 0.86, 1.5, z), 0.08, 0.08, 3.0, m.wood, 6)
+			world._box(at.call(x * 0.86, 3.0, z), Vector3(0.45, 0.6, 0.15), world._glow(Color("e4c0ff"), 1.0))
+	_landmark_label(world, at.call(0, 2.7, 37), "Kitefen Terraces")
+
+	# The Zephyr Observatory stands beyond the palace court, not above its roof.
+	world._box(at.call(0, 0.025, -44), Vector3(3.5, 0.05, 15), m.cobble)
+	_house(world, at.call(0, 0, -51), 7.2, 4.0, 3.7, white, blue, gold)
+	for x in [-8.0, 8.0]:
+		_tower(world, at.call(x, 0, -50), 4.2, white, blue, gold)
+	world._cyl(at.call(0, 5.15, -51), 1.6, 1.6, 0.22, gold, 12)
+	_landmark_label(world, at.call(0, 3, -44.5), "Zephyr Observatory")
+	for x in [-8.0, 8.0]:
+		_tree(world, at.call(x, 0, -43.5), Color("bfccff"))
+
+	# Driftglass Quay is the last inhabited platform before the open sky.
+	world._box(at.call(68.0, 0.022, -4), Vector3(17, 0.04, 2.6), m.cobble)
+	_house(world, at.call(72, 0, -8), 6.0, 3.0, 3.2, white, blue, gold)
+	for x in [67.0, 76.5]:
+		world._cyl(at.call(x, 1.4, -1), 0.11, 0.11, 2.8, m.wood, 7)
+		world._box(at.call(x, 3, -1), Vector3(0.4, 0.6, 0.4), world._glow(Color("a8e8ff"), 1.0))
+	_tree(world, at.call(77.0, 0, -9), Color("f0c5e5"))
+	_landmark_label(world, at.call(71, 2.4, 1), "Driftglass Quay")
+
+	# Whisperfen: an exposed, naturally hostile branch of the floating wilds.
+	for point in [Vector2(-57, -25), Vector2(-45, -27), Vector2(-57, -35), Vector2(-46, -36)]:
+		_tree(world, at.call(point.x, 0, point.y), Color("829bb9"))
+	for point in [Vector2(-53, -31), Vector2(-48, -35), Vector2(-56, -29)]:
+		world._cyl(at.call(point.x, 0.5, point.y), 0.5, 0.7, 1.0, m.stone, 7)
+		world._collider(at.call(point.x, 0.5, point.y), Vector3(1.2, 1.0, 1.2))
+	_landmark_label(world, at.call(-50, 2.7, -24), "Whisperfen Wilds")
+
+	# Existing western/eastern hubs receive genuinely enterable buildings.
+	_house(world, at.call(-50, 0, -8), 6.0, 3.0, 2.9, m.plaster, blue, gold)
+	_house(world, at.call(50, 0, -8), 5.5, 3.0, 3.2, white, blue, gold)
 
 static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 	var sign := Label3D.new()
