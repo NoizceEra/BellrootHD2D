@@ -7,7 +7,7 @@ Keep Chimecross's primary campaign in a frog/toad Bellkeeper perspective. Introd
 The two concepts are separate: a character's physical species is not the story perspective. A frog who visits Reedmarsh discovers turtle customs; a future turtle-origin player already knows them, so introductory NPC dialogue and journal notes must adapt. Equivalent gameplay progression should not depend on a species choice.
 
 ## Engine requirements before playable species
-- Existing sprites use 80x80 cells, eight directional rows and fifteen animation columns: idle 0-3, walking 4-9, attacks 10-13, hurt 14.
+- Existing sprites use 80x80 cells, eight directional rows and fifteen animation columns: idle 0-3, walking 4-9, attacks 10-13, hurt 14. Validate future turtle animations with: python tools/validate_species_sheet.py art/heroes/<future_turtle_sheet>.png. This checks frame dimensions and nonempty directional poses, not art quality or gear alignment.
 - Build species art on the same movement and gear-compatible silhouette contract or explicitly implement an adapter. Don't ship beautiful portraits without compatible walk/combat frames.
 - Species should not lock class, weapon, attribute, equipment weight or spell mix. Body appearance and cultural origin can differ, while broad progression remains available.
 - Future save migration, only if approved: separate origin_id, species_id, and body_visual_id fields; existing saves default to frog Chimecross origin. No fields are added in this draft.
