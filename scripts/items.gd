@@ -210,11 +210,11 @@ const DROPS := {"imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feath
 ## prop: model beside them. station: crafting they offer. shop: stock list id.
 const NPCS := {
 	"bramble": {"name": "Bramble", "title": "Merchant", "sheet": "merchant", "at": Vector3(-8.0, 0, 6.8), "prop": "stall", "prop_at": Vector3(-9.8, 0, 6.2), "shop": "general",
-		"line": "Tonics, stews, a bit of luck in a bottle. Look before you buy!"},
+		"line": "Tonics, stews, and stories from beyond our boughs. Some travelers count the ages differently. Look before you buy!"},
 	"tansy": {"name": "Tansy", "title": "Bellsmith", "sheet": "smith", "at": Vector3(-4.2, 0, 8.4), "prop": "forge", "prop_at": Vector3(-5.9, 0, 8.0), "shop": "smith", "station": "forge",
-		"line": "Bring me bark and spark and I will give you something that rings true."},
+		"line": "Bring me bark and spark and I will make something that rings true. The small bells can help us even while the Great Bell is broken."},
 	"puddle": {"name": "Old Puddle", "title": "Brewer", "sheet": "brewer", "at": Vector3(-9.0, 0, 11.4), "prop": "cauldron", "prop_at": Vector3(-10.5, 0, 11.0), "station": "cauldron",
-		"line": "Mind the bubbles. Anything you gather, I can probably boil."},
+		"line": "Mind the bubbles. Old Puddle says every age leaves something behind. Anything you gather, I can probably boil."},
 	"hopper": {"name": "Skipper Lotte", "title": "Wayfarer", "sheet": "lamplighter", "at": Vector3(-5.8, 0, 5.0), "travel": true,
 		"line": "Any waystone you have stood beside, I can hop you to. For a fee. Walking back is free."},
 	"marigold": {"name": "Marigold", "title": "Innkeeper", "sheet": "brewer", "at": Vector3(2.4, 0, 169.4),
@@ -229,7 +229,7 @@ const NPCS := {
 		"line": "No wind, no water, no flour. Ring the sky awake and this stone turns again."},
 	# ---------- Cloudgrove ----------
 	"gale": {"name": "Pilot Gale", "title": "Seed-pod Pilot", "sheet": "lamplighter", "tint": Color(0.75, 0.9, 1.25), "at": Vector3(33.0, 0, -154.0), "travel": true,
-		"line": "Welcome to Cloudgrove. Mind the edges. When you want the ground again, I will take you."},
+		"line": "Welcome to Cloudgrove. We remember the branch differently up here. Mind the edges; I can take you down when you are ready."},
 	"brisa": {"name": "Brisa", "title": "Sky Trader", "sheet": "merchant", "tint": Color(0.85, 0.95, 1.3), "at": Vector3(23.5, 0, -170.5), "shop": "general",
 		"line": "Ground goods, sky prices. Kidding. Same prices. Mostly."},
 	"guard_n1": {"name": "Sir Wren Aloft", "title": "Skyguard", "sheet": "look:skyguard.skyhelm.lance0", "at": Vector3(27.4, 0, -197.2),
