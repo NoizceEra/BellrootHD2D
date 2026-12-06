@@ -29,10 +29,11 @@ This branch implements an initial playable slice of [NARRATIVE_GDD](NARRATIVE_GD
 - Source files parse using gdtoolkit gdparse (4.5.0) in an isolated validation folder.
 - Godot 4.7.2 selftest at commit 44fb798 completed with 0 failures, including all archaeology mechanics and progression checks.
 - Regression checks added to scripts/tests.gd for discoveries, testimonies, resonance and follow-up quest unlocks.
-- **The full Godot selftest and visual gameplay verification have not been run** because no Godot executable or complete validated game checkout was available in the connected PC environment at the time of this commit. Treat this branch as needing engine validation before merging.
+- The full Godot 4.7.2 selftest on the updated equipment branch passed: **407 PASS / 0 FAIL**. It includes item icons, four-pose Boughwarden outfit composition across weapon families, field histories and monument restoration.
+- A Godot-generated player sprite preview has been inspected. An interactive camera/UI smoke test can be performed before release.
 
 ## Suggested next milestones
-1. Run Godot 4.7.2 selftest, resolve runtime issues, review UI layout, then merge.
+1. Complete an interactive camera/UI smoke test, then merge the tested changes.
 2. Add one explorable historical site or event to each core region, with a short local NPC story and meaningful environmental change.
 3. Prototype restorative regional community activities, festivals and shared objectives locally.
 4. Design authoritative networking, persistence and matchmaking for **small-party online co-op**, then expand to guilds and persistent shared regional states only after testable server milestones.
