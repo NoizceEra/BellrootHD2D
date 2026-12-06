@@ -38,7 +38,7 @@ function spawnWave(room, phase) {
   room.event.phase = phase;
   room.event.status = "active";
   room.event.enemies = Array.from({ length: count }, (_, n) => ({
-    id: randomUUID(), x: 4 + n * 1.4, z: n % 2 ? 2 : -2, hp: 20 + phase * 10
+    id: randomUUID(), x: 3 + n * 0.5, z: n % 2 ? 2 : -2, hp: 20 + phase * 10
   }));
   sendRoom(room, { type: "event", name: "wave", phase });
 }
