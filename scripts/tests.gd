@@ -5,6 +5,7 @@ const Skills := preload("res://scripts/skills.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Lore := preload("res://scripts/lore.gd")
 const Heritage := preload("res://scripts/heritage.gd")
+const Community := preload("res://scripts/community.gd")
 const Items := preload("res://scripts/items.gd")
 
 var world: Node3D
@@ -1267,6 +1268,32 @@ func run() -> void:
 	check(Lore.resonance(game.flags, monument.zone) >= 70, "monument restoration improves local resonance")
 	check(Heritage.site_state(game.flags, relic_id) == "Restored", "restored monuments have a persistent state")
 	check(not Heritage.restore(game.flags, relic_id), "a monument cannot be repaired for rewards twice")
+	# Living community works require a restored monument and consume real materials.
+	check(not Community.ready(game.fresh_flags(), relic_id), "community projects remain closed before monument repair")
+	check(Community.ready(game.flags, relic_id) and Community.tier(game.flags, relic_id) == 0, "restored sites unlock three local works")
+	check(not Community.can_contribute(game.flags, relic_id), "community cannot build without supplies")
+	for step in Community.MAX_TIER:
+		var needed: int = Community.cost(game.flags, relic_id)
+		Items.add(game.flags, Community.material(relic_id), needed)
+		check(Community.can_contribute(game.flags, relic_id), "each community stage checks material requirements")
+		var result: Dictionary = Community.contribute(game.flags, relic_id)
+		check(not result.is_empty() and int(result.xp) == 50, "each one-time stage gives its expected XP reward")
+		check(Community.tier(game.flags, relic_id) == step + 1, "community construction advances exactly one stage")
+		check(Items.count(game.flags, Community.material(relic_id)) == 0, "community contributions do not duplicate materials")
+		game.update_heritage()
+		var display_parts: Array = game.heritage_nodes[relic_id].get_meta("community_additions")
+		check((display_parts[step] as Node3D).visible, "each community stage appears in the game world")
+	check(Community.reaction(game.flags, "barley") != "" and Community.reaction(game.flags, "frost") == "", "local NPCs respond to their own community projects only")
+	check(Community.cost(game.flags, relic_id) == 6, "finished sites require a larger contribution for Chorus gatherings")
+	Items.add(game.flags, Community.material(relic_id), 6)
+	var chorus_result: Dictionary = Community.contribute(game.flags, relic_id)
+	check(bool(chorus_result.get("gathering", false)) and int(chorus_result.xp) == 15, "repeatable Chorus gatherings award small XP")
+	check(Community.tier(game.flags, relic_id) == Community.MAX_TIER and int(game.flags.community_gatherings.get(relic_id, 0)) == 1, "Chorus gatherings do not advance the build tier")
+	check(not Community.can_contribute(game.flags, relic_id), "no free repeatable Chorus rewards")
+	game.save_game()
+	game.flags.community_tiers = {}
+	game.flags.community_gatherings = {}
+	check(game.load_game() and Community.tier(game.flags, relic_id) == Community.MAX_TIER and int(game.flags.community_gatherings.get(relic_id, 0)) == 1, "community projects and Chorus gatherings survive saving and loading")
 	game.flags = previous_flags
 	game.update_heritage()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
