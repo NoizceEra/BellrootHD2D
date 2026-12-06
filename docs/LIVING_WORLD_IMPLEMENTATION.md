@@ -34,6 +34,7 @@ This branch implements an initial playable slice of [NARRATIVE_GDD](NARRATIVE_GD
 - **Peaceful Community Chorus gatherings remain available** through the local keeper's NPC dialog. The monument's primary interaction is now for the combat encounter when its three community works are completed. The Journal shows both activities and their counts.
 - These are **offline encounters using AI allies**, not online parties, guild raids, matchmaking or server events. Neither repair nor victory determines the objective truth about the Great Bell.
 - Tests cover unlocks, wave scaling, solo compatibility, per-wave gating, completion, save persistence, replay and cancellation.
+- Godot 4.7.2 full selftest on the completed fourth milestone: **446 PASS / 0 FAIL**. This verifies encounter state and rewards using simulated defeated event enemies; an interactive combat/camera smoke test is still recommended before release.
 
 ## Intentional guardrails
 - No changes to fixed regional weather, player-controlled weather, core story sequence, quests already present, classes, skill IDs, save locations or Cloudgrove's irreversible political choice.
