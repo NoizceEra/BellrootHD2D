@@ -78,3 +78,6 @@ Keep fixed regional weather, existing save keys and quest gates, Cloudgrove's ir
 ### Milestone 16 started — The Kept Seed (December 6, 2026)
 - Branch feature/m16-amber-history introduces an optional three-evidence trail in Amber Fields with Ilex's preservation claim and Bram's skeptical salvage interpretation. Existing weather, travel and the unresolved Bell cosmology are unchanged. [MILESTONE_16.md](MILESTONE_16.md) tracks the NPC dialogue, crafting, QA and mobile dependencies still outstanding.
 - M15 remains ACTIVE for save/touch/lite-platform reliability; M16 is a separate, stacked-planning track and not an approved production merge until platform gates are satisfied.
+
+### M17 Glasswater first slice — active, not released
+- Separate feature/m17-glasswater branch stacked on M16: three evidence markers with Neri/Venn disagreement, optional Field Notes and save-persistent one-time records. MILESTONE_17.md lists required NPC voice/commission and QA before release. M15 remains the platform gate.

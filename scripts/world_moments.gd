@@ -36,6 +36,17 @@ const TRAILS := {
 			{"name": "The Rootlet Beneath the Resin", "at": Vector3(158, 0, 12), "item": "mist",
 			 "record": "A fine rootlet bends toward a mineral seam, but stops at the amber's edge. Ilex describes dormancy. Bram points to mineral staining. Neither has shown that the seed can grow again."}
 		]
+	},
+	"glasswater": {
+		"zone": "Glasswater Shore", "title": "The Shore That Keeps Two Faces",
+		"steps": [
+			{"name": "The Paired Shore Marks", "at": Vector3(178, 0, -28), "item": "mist",
+			 "record": "Neri, a local shore archivist, records a landing post reflected twice in the ice: one image shows a bright rope, the other a frayed cord. She cannot say which image was first."},
+			{"name": "The Glazier's Sounding", "at": Vector3(206, 0, -20), "item": "feather",
+			 "record": "Venn, a glazier who repairs winter panes, notes that a flawed sheet can double a single mark. Neri replies that one of the reflected ropes has a knot that does not exist on the post."},
+			{"name": "The Broken Lookout", "at": Vector3(222, 0, -8), "item": "mist",
+			 "record": "Two sketches of the same overlook disagree about the shoreline posts. Neri keeps both as witness accounts; Venn refuses to call glass a window into another age. Neither knows why the details differ."}
+		]
 	}
 }
 const EVENTS := {
@@ -169,6 +180,8 @@ static func check_crossing(flags: Dictionary) -> Dictionary:
 ## First-contact cast are neighbors, not selectable races.
 static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
 	match npc:
+		"neri": return clue_count(flags, "glasswater") >= 1
+		"venn": return clue_count(flags, "glasswater") >= 2
 		"ilex": return clue_count(flags, "amber") >= 1
 		"bram": return clue_count(flags, "amber") >= 2
 		"orra": return marsh_reply_claimed(flags)
@@ -226,6 +239,13 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 ## A completed trail remains a local interpretation, not definitive chronology.
 static func witness_response(flags: Dictionary, npc: String) -> String:
 	var region := ""
+	if npc == "neri" or npc == "venn":
+		var found: int = clue_count(flags, "glasswater")
+		if found == 0 or (npc == "venn" and found < 2):
+			return ""
+		if npc == "neri":
+			return "I have three incompatible sketches. None deserves to be erased." if found == 3 else "The post reflects twice. I will preserve both observations until we can compare the knot."
+		return "The glass could double a post, but not explain every differing knot. I will keep checking." if found == 3 else "I have repaired enough ice panes to distrust their apparent doubles."
 	if npc == "ilex" or npc == "bram":
 		var found: int = clue_count(flags, "amber")
 		if found == 0 or (npc == "bram" and found < 2):

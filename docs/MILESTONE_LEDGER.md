@@ -23,7 +23,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M14 | ACTIVE | Three-step safe-passage restoration after crossing; material sinks, ribbons, local journal | Story gate, range, material exhaustion, saved count, no extra rewards, full regression and render |
 | M15 | PLANNED | Mobile/WebGL stability and desktop release hardening | 30-minute physical-device sessions, reproducible frame/performance and save tests, no context loss on tested phones |
 | M16 | ACTIVE (first slice) | Amber Fields: The Kept Seed, three sequential records with Ilex/Bram conflicting viewpoints | MILESTONE_16.md; native scene, talkable witnesses, resin-craft commission, platform QA remain |
-| M17 | PLANNED | Glasswater Shore: level-22 reflection records and coastal witnesses | Discovered-only history, no imposed universal timeline, zone and visual tests |
+| M17 | ACTIVE (first slice) | Glasswater Shore: The Shore That Keeps Two Faces, three sequential reflections and two disputed accounts | MILESTONE_17.md; actual witness actors, shore restoration work, zone/visual QA and mobile gate outstanding |
 | M18 | PLANNED | Emberdeep: level-28 buried crafts and survival records | Real crafting ingredients, salvage sinks, first-clear and repeat reward checks |
 | M19 | PLANNED | Starfall Heights: level-34 sky-object evidence expedition | Safe traversal, two disagreeing witnesses, unresolved source of objects |
 | M20 | PLANNED | Silent Root: level-42 resonance absence mystery | Late-game navigation, no irreversible progression gate or prematurely fixed cosmology |

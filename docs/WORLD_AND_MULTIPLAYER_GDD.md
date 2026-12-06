@@ -99,3 +99,6 @@ The optional environmental art pass after the storybook UI milestone is describe
 
 ## M16 Amber Fields implementation slice (December 2026)
 A three-stage optional evidence trail at x121/140/158, z14/13/12 adds no new zone gates, creature mechanics, climate changes or public server state. Existing WorldMoments saves its one-time clue keys under chests and renders successive marked sites as player evidence is discovered. Completion permits rereading the final account without another item or XP grant. M16 must retain level-17 navigation and ensure the future herbarium/resin commission spends real materials without dupes. See [MILESTONE_16.md](MILESTONE_16.md). M15 physical mobile QA remains a prerequisite for shipping a mobile build.
+
+## M17 Glasswater Shore first discovery slice
+Glasswater Shore receives three bounded shore-site records under existing WorldMoments trail and chest save keys. No new weather, raytrace reflection renderer, traversal blockers, or multiplayer scope. New ice-cyan markers use familiar nonblocking scenery; sites must be confirmed reachable and readable with low-spec WebGL. Full story acceptance is tracked in MILESTONE_17.md.
