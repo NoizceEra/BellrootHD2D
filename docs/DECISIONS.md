@@ -1,5 +1,8 @@
 # Bellroot decision log (supplements the Master GDD in Google Drive)
 
+## 6 December 2026 — Visual beauty direction
+Owner requested an expanded storybook/HD-2D visual overhaul with atmospheric region identity, lush environmental motion, crafted equipment artwork, refined parchment interface, punchy readable combat, cultural architecture, cinematic discovery and illustrated cartography. Track the nine scoped visual milestones V01–V09 in [VISUAL_BEAUTIFICATION_ROADMAP.md](VISUAL_BEAUTIFICATION_ROADMAP.md). This approval is **art direction**, not authorization to canonize mysteries, add playable turtles or release untested WebGL changes.
+
 | Date | Decision | Supersedes (GDD 13 Nov 2026) | Reason |
 |---|---|---|---|
 | 4 Dec 2026 | Bellroot grows out of the Frog Diorama codebase and art pipeline | "Clean-slate: no code or content from earlier games" | Owner choice: keep the HD-2D look and working combat |

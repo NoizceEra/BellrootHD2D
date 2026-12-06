@@ -1,4 +1,6 @@
 # Bellroot: Storybook Visual Overhaul
+
+**Follow-on art direction and release gates:** [V01–V09 Visual Beautification](VISUAL_BEAUTIFICATION_ROADMAP.md).
 Version 1.0 — December 6, 2026
 Status: active VISUAL foundation release candidate (separate branch / QA gates).
 

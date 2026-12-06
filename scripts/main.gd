@@ -16,6 +16,7 @@ const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
+const VisualGrade := preload("res://scripts/visual_grade.gd")
 
 var game: Node
 var tests: RefCounted
@@ -736,6 +737,8 @@ func _update_weather(delta: float) -> void:
 	if Lite.on():
 		_near_lights()
 	var zone := Weather.zone_at(player.position)
+	# Cosmetic, gradually blended grading never changes the local weather.
+	VisualGrade.apply(env, zone, Lite.on(), delta)
 	if zone != mote_zone:
 		mote_zone = zone
 		var far := Zones.named(zone)

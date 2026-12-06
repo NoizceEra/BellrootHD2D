@@ -1,4 +1,6 @@
 # Bellroot Development Roadmap
+
+**Visual art-production roadmap:** [V01–V09 Visual Beautification](VISUAL_BEAUTIFICATION_ROADMAP.md). These are separate art/visual milestones coordinated with the solo RPG M-series; do not confuse visual release gates with finished gameplay milestones.
 Updated December 6, 2026 — working implementation status, not new canon.
 
 This status board implements the direction in [Narrative GDD](NARRATIVE_GDD.md), [Regional, Multiplayer & Living World GDD](WORLD_AND_MULTIPLAYER_GDD.md) and [Decision Log](DECISIONS.md). Owner-approved decisions supersede this board. The separate Master GDD should be checked before locking new world lore.

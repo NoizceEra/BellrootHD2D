@@ -21,6 +21,27 @@ static func _flora_material() -> StandardMaterial3D:
     mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     return mat
 
+## Wind only bends the upper grass tips. A single shader draws all blades;
+## mobile/lite keeps the existing still StandardMaterial3D for reliability.
+static func _wind_flora_material() -> ShaderMaterial:
+    var shader := Shader.new()
+    shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+void vertex() {
+    float tip = clamp((VERTEX.y + 0.275) / 0.55, 0.0, 1.0);
+    float gust = sin(TIME * 1.2 + float(INSTANCE_ID) * 0.71 + VERTEX.z * 0.9);
+    VERTEX.x += gust * 0.055 * tip;
+}
+void fragment() {
+    ALBEDO = COLOR.rgb;
+    ROUGHNESS = 0.96;
+}
+"""
+    var mat := ShaderMaterial.new()
+    mat.shader = shader
+    return mat
+
 static func _stone_material(color: Color) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
@@ -36,7 +57,7 @@ static func build(host: Node3D, lite: bool) -> void:
     grass.height = 0.55
     grass.radial_segments = 4
     grass.rings = 1
-    var grass_material := _flora_material()
+    var grass_material: Material = _flora_material() if lite else _wind_flora_material()
     grass.material = grass_material
     for zone in Zones.LIST:
         var zone_name: String = str(zone.name)
