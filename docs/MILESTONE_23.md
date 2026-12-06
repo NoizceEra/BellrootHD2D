@@ -19,3 +19,11 @@ This branch begins at M20 and will be integrated sequentially after earlier PRs.
 - [x] m23_ally_smoke.gd PASS across all five callings; 50% injured state and downed state preserved.
 - [x] Full Godot 4.7.2 -- --selftest: **449 PASS / 0 FAIL / exit 0** on this independent M23 branch.
 - [ ] Physical mobile WebGL, player-handled UX/interaction and final merged integration checks remain open.
+
+## Final stacked integration checkpoint (M21 -> M22 -> M23)
+- [x] Integrated M21 Field Journal UI smoke: PASS, exit 0.
+- [x] Integrated M22 six-dungeon first/repeat smoke: PASS, exit 0 (nonfatal ObjectDB cleanup warning).
+- [x] Integrated M23 all-five-callings injury/refill smoke: PASS, exit 0 (nonfatal rendering cleanup warning).
+- [x] Full integrated Godot 4.7.2 regression: **449 PASS / 0 FAIL / exit 0**.
+- [ ] Physical iOS/Android WebGL game sessions, accessible overhead HP label review, full profession gathering animations and M15 release gate.
+- This is source-level integration only. The live game remains unchanged, and the three PRs are draft.
