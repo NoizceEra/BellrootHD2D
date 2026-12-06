@@ -30,9 +30,10 @@ def check() -> None:
     # Verify every Field Wardrobe preset references a declared art layer key.
     options_block = wardrobe.split("const OPTIONS :=", 1)[1].split("const CLOSED_HEADS", 1)[0]
     presets_block = wardrobe.split("const PRESETS :=", 1)[1].split("static func is_closed_head", 1)[0]
-    choices = set(re.findall(r'"([^"]+)":\s*"([^"]+)"', options_block))
     for slot, value in re.findall(r'"(top|pants|feet|head|face|mouth|staff)":\s*"([^"]*)"', presets_block):
-        assert value == "" or (slot, value) in choices, f"V03 bad preset: {slot}={value}"
+        options_match = re.search(r'"' + slot + r'":\s*\{([^}]*)\}', options_block)
+        assert options_match is not None, f"V03 missing slot options: {slot}"
+        assert value == "" or f'"{value}":' in options_match.group(1), f"V03 bad preset: {slot}={value}"
 
     main = source("scripts/main.gd")
     assert "region_arrivals" in main and "game.hud.banner(zone" in main, "V07 arrival chapter missing"
