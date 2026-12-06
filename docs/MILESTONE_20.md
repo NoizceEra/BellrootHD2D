@@ -10,11 +10,11 @@ Three sequential late-game level-42 observations ask why a small instrument make
 Nima (listening keeper) and Kell (resonance technician) are local NPC individuals with opposing interpretations. Each becomes visible only after evidence discovery; final dialogue stays uncertain. The optional Keep the Quiet Ledger commission unlocks after all three and consumes five real Mist Drops once for two Tonics, 380 Chimes and 560 XP. No new boss, cosmic conclusion, forced late-game gate or playable species.
 
 ## Acceptance
-- [ ] Godot import and tools/m20_smoke.gd test geography, sequential first-clear clues, staged NPCs, material sink, duplicate refusal and JSON persistence
-- [ ] world_moments_smoke.gd validates all seven ordered history trails
-- [ ] world_visual_smoke.gd validates scene markers and saved state
-- [ ] Full integrated Godot regression zero failures with M18 and M19 included
-- [ ] Owner-reviewed manual late-game walkability, desktop/mobile camera visibility and lore
+- [x] Godot import EXIT 0 and tools/m20_smoke.gd PASS: region, ordered first-clear clues, staged NPCs, real paid item sink, duplicate refusal and JSON persistence
+- [x] world_moments_smoke.gd PASS, seven ordered regional history trails
+- [x] world_visual_smoke.gd PASS, in-world markers and saved state
+- [x] Full integrated Godot 4.7.2 regression including M18, M19 and M20: **449 PASS, zero FAIL, exit 0**
+- [ ] Owner-reviewed manual late-game movement, mobile camera and lore (native Vulkan 1280x720 screenshot QA for M18/M19/M20 via tools/milestone_vista_capture.gd succeeded; screenshots do not prove walkability)
 - [ ] M15 physical Android/iOS WebGL context-loss/storage QA, browser preview READY
 
 ## Dependency
