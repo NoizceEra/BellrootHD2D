@@ -1,0 +1,496 @@
+"use strict";
+
+// Bellroot's first online vertical slice: authoritative movement and a tiny
+// three-wave encounter. Not connected to offline quest or save authority.
+const http = require("node:http");
+const { randomUUID } = require("node:crypto");
+const { WebSocketServer, WebSocket } = require("ws");
+
+const TICK_MS = 100;
+const MAX_PLAYERS = 4;
+const SPEED = 4;
+// A dedicated deterministic training cell, deliberately separate from Bellroot's
+// offline map. Obstacles use simple x/z rectangles, identical for every room.
+const ARENA = 12;
+const CELL_ID = "chimecross-training-v1";
+const WALLS = Object.freeze([
+  { x: -4, z: 0, hx: 0.6, hz: 3 },
+  { x: 4, z: 0, hx: 0.6, hz: 3 },
+  { x: 0, z: 5, hx: 2.5, hz: 0.6 }
+]);
+const ACTOR_RADIUS = 0.28;
+const PULSE_RADIUS = 4.5;
+const PULSE_DAMAGE = 14;
+const PULSE_COOLDOWN = 3000;
+const PLAYER_MAX_HP = 100;
+const ENEMY_SPEED = 1.5;
+const ENEMY_AGGRO_RANGE = 12;
+const ENEMY_ATTACK_RANGE = 1.25;
+const ENEMY_ATTACK_COOLDOWN_MS = 1000;
+const ENEMY_ATTACK_DAMAGE = 5;
+const CHAT_LIMIT = 30;
+const CHAT_COOLDOWN_MS = 1000;
+const CHAT_MAX_CHARACTERS = 180;
+const NOTICEBOARD_RANGE = 3;
+const NOTICEBOARD_GOAL = 3;
+const CLASSES = new Set(["bellstaff", "bow", "blades", "hammer", "windhook", "sage"]);
+// Render-only outfit metadata; not inventory or ownership validation.
+// Restrict layer IDs to assets that actually exist to avoid forcing invalid Godot loads.
+const OUTFITS = new Set([
+  "robe0", "robe1", "robe2", "leather0", "leather1", "leather2",
+  "plate0", "plate1", "plate2", "boughwarden",
+  "sky_robe", "sky_ranger", "sky_dancer", "sky_rider", "sky_plate"
+]);
+const HATS = new Set([
+  "none", "hood", "wizard", "helm", "skyhalo", "skyfeather",
+  "skymask", "skygoggles", "skybastion", "boughcap"
+]);
+const WEAPONS = /^(?:staff[0-4]|sword[0-3]|hook[0-3]|bow[0-3]|hammer[0-3]|lance0)$/;
+const DEFAULT_LOOK = Object.freeze({
+  bellstaff: "look:robe0.hood.staff0",
+  bow: "look:leather0.none.bow0",
+  blades: "look:leather0.none.sword0",
+  hammer: "look:plate0.helm.hammer0",
+  windhook: "look:leather0.none.hook0",
+  sage: "look:robe0.hood.staff0"
+});
+function sanitizeLook(look, classId) {
+  if (typeof look !== "string" || look.length > 80) return DEFAULT_LOOK[classId];
+  const parts = look.match(/^look:([a-z0-9_]+)\.([a-z0-9_]+)\.([a-z0-9_]+)$/);
+  if (!parts || !OUTFITS.has(parts[1]) || !HATS.has(parts[2]) ||
+      !WEAPONS.test(parts[3])) return DEFAULT_LOOK[classId];
+  return look;
+}
+const CLASS_ATTACKS = Object.freeze({
+  // Bellstaff preserves the V1 prototype's attack contract.
+  bellstaff: { damage: 10, range: 6, cooldown_ms: 400 },
+  bow: { damage: 8, range: 9, cooldown_ms: 550 },
+  blades: { damage: 14, range: 2.2, cooldown_ms: 350 },
+  hammer: { damage: 18, range: 2.8, cooldown_ms: 800 },
+  windhook: { damage: 11, range: 5.5, cooldown_ms: 500 },
+  sage: { damage: 9, range: 7, cooldown_ms: 650 }
+});
+
+function collides(x, z) {
+  if (Math.abs(x) > ARENA - ACTOR_RADIUS || Math.abs(z) > ARENA - ACTOR_RADIUS) return true;
+  return WALLS.some(w => Math.abs(x - w.x) < w.hx + ACTOR_RADIUS &&
+    Math.abs(z - w.z) < w.hz + ACTOR_RADIUS);
+}
+// Reject shots through walls. Slab intersection is evaluated against the
+// authored rectangles inflated slightly to avoid edge-grazing exploits.
+function lineOfSight(ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az;
+  for (const wall of WALLS) {
+    const minX = wall.x - wall.hx - 0.05;
+    const maxX = wall.x + wall.hx + 0.05;
+    const minZ = wall.z - wall.hz - 0.05;
+    const maxZ = wall.z + wall.hz + 0.05;
+    let enter = 0, exit = 1;
+    let missed = false;
+    for (const [p, d, min, max] of [[ax, dx, minX, maxX], [az, dz, minZ, maxZ]]) {
+      if (Math.abs(d) < 1e-9) {
+        if (p < min || p > max) { missed = true; break; }
+      } else {
+        const t1 = (min - p) / d, t2 = (max - p) / d;
+        enter = Math.max(enter, Math.min(t1, t2));
+        exit = Math.min(exit, Math.max(t1, t2));
+        if (enter > exit) { missed = true; break; }
+      }
+    }
+    if (!missed && enter <= exit) return false;
+  }
+  return true;
+}
+
+function moveActor(actor, dx, dz) {
+  // Swept substeps prevent crossing thin walls on low-FPS simulation spikes.
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.15));
+  for (let i = 0; i < steps; i++) {
+    const nx = actor.x + dx / steps;
+    if (!collides(nx, actor.z)) actor.x = nx;
+    const nz = actor.z + dz / steps;
+    if (!collides(actor.x, nz)) actor.z = nz;
+  }
+}
+function checkWaveClear(room) {
+  if (room.event.status !== "active" || !room.event.enemies.every(e => e.hp <= 0)) return;
+  room.event.status = "ready";
+  sendRoom(room, { type: "event", name: "wave_clear", phase: room.event.phase });
+}
+function finite(v) {
+  return typeof v === "number" && Number.isFinite(v);
+}
+function safeSend(ws, value) {
+  if (ws.readyState !== WebSocket.OPEN) return;
+  try { ws.send(JSON.stringify(value)); } catch {}
+}
+function remember(history, message) {
+  history.push(message);
+  if (history.length > CHAT_LIMIT) history.splice(0, history.length - CHAT_LIMIT);
+}
+function sanitizeChat(text) {
+  if (typeof text !== "string") return null;
+  // Strip HTML-like markup, controls/formatting characters, and unsafe delimiters.
+  // Array.from counts Unicode code points rather than UTF-16 code units.
+  const clean = text.normalize("NFKC")
+    .replace(/<[^>]*>/gu, "")
+    .replace(/[<>&]/gu, "")
+    .replace(/[\p{Cc}\p{Cf}]/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+  if (!clean) return null;
+  return Array.from(clean).slice(0, CHAT_MAX_CHARACTERS).join("").trim() || null;
+}
+function playerChat(player, channel, text, time) {
+  return { type: "chat", channel, sender: player.name, player_id: player.id, text, time };
+}
+function systemChat(text, time = Date.now()) {
+  return { type: "chat", channel: "system", sender: "server", player_id: null, text, time };
+}
+function sendWorld(rooms, value) {
+  for (const room of rooms.values()) sendRoom(room, value);
+}
+function roomSnapshot(room) {
+  return {
+    type: "snapshot",
+    tick: room.timeMs / TICK_MS,
+    cell: CELL_ID,
+    players: [...room.players.values()].map(({ id, x, z, name, class_id, look, hp, max_hp, alive, seq }) =>
+      ({ id, x, z, name, class_id, look, hp, max_hp, alive, ack_seq: seq })),
+    event: {
+      status: room.event.status,
+      phase: room.event.phase,
+      enemies: room.event.enemies.filter(e => e.hp > 0).map(
+        ({ id, x, z, hp, max_hp, kind, facing_x, facing_z }) =>
+          ({ id, x, z, hp, max_hp, kind, facing_x, facing_z })
+      )
+    },
+    noticeboard: {
+      id: "noticeboard", x: 0, z: 0,
+      goal: room.noticeboard.goal,
+      progress: room.noticeboard.progress,
+      complete: room.noticeboard.complete
+    }
+  };
+}
+function sendRoom(room, value) {
+  for (const peer of room.players.values()) safeSend(peer.ws, value);
+}
+function spawnWave(room, phase) {
+  const count = Math.min(4, 1 + Math.floor(phase / 2) + Math.min(2, Math.max(0, room.players.size - 1)));
+  const maxHp = 20 + phase * 10;
+  room.event.phase = phase;
+  room.event.status = "active";
+  room.event.enemies = Array.from({ length: count }, (_, n) => ({
+    id: randomUUID(), x: 1.5 + n * 0.5, z: n % 2 ? 2 : -2,
+    hp: maxHp, max_hp: maxHp, kind: "discordling",
+    facing_x: -1, facing_z: 0, lastAttack: -Infinity
+  }));
+  sendRoom(room, { type: "event", name: "wave", phase });
+}
+function safeRespawnPoint(room) {
+  const candidates = [
+    { x: 0, z: 0 },
+    { x: -ARENA + 2, z: -ARENA + 2 },
+    { x: -ARENA + 2, z: ARENA - 2 },
+    { x: ARENA - 2, z: -ARENA + 2 },
+    { x: ARENA - 2, z: ARENA - 2 }
+  ];
+  const enemies = room.event.enemies.filter(enemy => enemy.hp > 0);
+  if (enemies.length === 0) return candidates[0];
+  return candidates.reduce((best, candidate) => {
+    const clearance = Math.min(...enemies.map(enemy => Math.hypot(candidate.x - enemy.x, candidate.z - enemy.z)));
+    return clearance > best.clearance ? { ...candidate, clearance } : best;
+  }, { ...candidates[0], clearance: -Infinity });
+}
+function updateEnemies(room) {
+  if (room.event.status !== "active") return;
+  for (const enemy of room.event.enemies) {
+    if (enemy.hp <= 0) continue;
+    const living = [...room.players.values()].filter(player => player.alive);
+    if (living.length === 0) return;
+    let target = living[0];
+    let distance = Math.hypot(target.x - enemy.x, target.z - enemy.z);
+    for (let n = 1; n < living.length; n++) {
+      const candidate = living[n];
+      const candidateDistance = Math.hypot(candidate.x - enemy.x, candidate.z - enemy.z);
+      if (candidateDistance < distance) { target = candidate; distance = candidateDistance; }
+    }
+    if (distance > ENEMY_AGGRO_RANGE) continue;
+    if (distance > 0) {
+      enemy.facing_x = (target.x - enemy.x) / distance;
+      enemy.facing_z = (target.z - enemy.z) / distance;
+    }
+    if (distance > ENEMY_ATTACK_RANGE) {
+      const step = Math.min(ENEMY_SPEED * TICK_MS / 1000, distance - ENEMY_ATTACK_RANGE);
+      const beforeX = enemy.x, beforeZ = enemy.z;
+      moveActor(enemy, enemy.facing_x * step, enemy.facing_z * step);
+      // Slide along a blocked wall instead of pressing against it forever.
+      // A deterministic tangent also avoids jitter at sharp obstacle corners.
+      if (Math.hypot(enemy.x - beforeX, enemy.z - beforeZ) < step * 0.2) {
+        const clockwise = (enemy.x + enemy.z) >= 0;
+        const tx = clockwise ? -enemy.facing_z : enemy.facing_z;
+        const tz = clockwise ? enemy.facing_x : -enemy.facing_x;
+        moveActor(enemy, tx * step, tz * step);
+      }
+      distance = Math.hypot(target.x - enemy.x, target.z - enemy.z);
+    }
+    if (distance <= ENEMY_ATTACK_RANGE && lineOfSight(enemy.x, enemy.z, target.x, target.z) && room.timeMs - enemy.lastAttack >= ENEMY_ATTACK_COOLDOWN_MS) {
+      enemy.lastAttack = room.timeMs;
+      target.hp = Math.max(0, target.hp - ENEMY_ATTACK_DAMAGE);
+      if (target.hp === 0) {
+        target.alive = false;
+        target.dx = 0;
+        target.dz = 0;
+        sendRoom(room, { type: "event", name: "player_defeated", player_id: target.id });
+      }
+    }
+  }
+}
+function handleMessage(ws, raw, rooms, worldHistory) {
+  const client = ws.bellroot;
+  if (!client) return;
+  const now = Date.now();
+  if (now - client.rateWindow >= 1000) { client.rateWindow = now; client.rateCount = 0; }
+  if (++client.rateCount > 50) return ws.close(1008, "Rate limit");
+  let msg;
+  try {
+    msg = JSON.parse(raw.toString());
+  } catch {
+    return safeSend(ws, { type: "error", code: "invalid_json" });
+  }
+  if (!msg || typeof msg !== "object" || Array.isArray(msg)) return;
+  if (msg.type === "join") {
+    if (msg.cell !== undefined && msg.cell !== CELL_ID)
+      return safeSend(ws, { type: "error", code: "content_mismatch" });
+    if (client.player) return safeSend(ws, { type: "error", code: "already_joined" });
+    const roomId = msg.room;
+    if (typeof roomId !== "string" || !/^[a-z0-9_-]{1,24}$/.test(roomId) ||
+        typeof msg.name !== "string" || msg.name.length < 1 || msg.name.length > 20 ||
+        !/^[a-zA-Z0-9 _-]+$/.test(msg.name) || !CLASSES.has(msg.class_id)) {
+      return safeSend(ws, { type: "error", code: "invalid_join" });
+    }
+    let room = rooms.get(roomId);
+    if (!room) {
+      room = {
+        id: roomId, players: new Map(), timeMs: 0,
+        event: { status: "idle", phase: -1, enemies: [] },
+        chatHistory: [],
+        noticeboard: { goal: NOTICEBOARD_GOAL, progress: 0, complete: false, contributors: new Set() }
+      };
+      rooms.set(roomId, room);
+    }
+    if (room.players.size >= MAX_PLAYERS) return safeSend(ws, { type: "error", code: "room_full" });
+    const player = {
+      id: randomUUID(), x: 0, z: 0, name: msg.name, class_id: msg.class_id,
+      look: sanitizeLook(msg.look, msg.class_id),
+      hp: PLAYER_MAX_HP, max_hp: PLAYER_MAX_HP, alive: true,
+      dx: 0, dz: 0, seq: -1, lastAttack: -Infinity, lastPulse: -Infinity, ws
+    };
+    client.player = player;
+    client.room = room;
+    room.players.set(player.id, player);
+    safeSend(ws, { type: "welcome", id: player.id, room: roomId, tick_ms: TICK_MS,
+      cell: CELL_ID, bounds: ARENA, walls: WALLS });
+    safeSend(ws, { type: "chat_history", channel: "world", messages: worldHistory.slice() });
+    safeSend(ws, { type: "chat_history", channel: "room", messages: room.chatHistory.slice() });
+    sendRoom(room, roomSnapshot(room));
+    return;
+  }
+  const player = client.player;
+  const room = client.room;
+  if (!player || !room) return safeSend(ws, { type: "error", code: "join_required" });
+  if (msg.type === "chat") {
+    if (Object.prototype.hasOwnProperty.call(msg, "sender") ||
+        Object.prototype.hasOwnProperty.call(msg, "player_id")) {
+      return safeSend(ws, { type: "error", code: "spoofed_identity" });
+    }
+    if (msg.channel !== "world" && msg.channel !== "room")
+      return safeSend(ws, { type: "error", code: "invalid_chat" });
+    const text = sanitizeChat(msg.text);
+    if (!text) return safeSend(ws, { type: "error", code: "invalid_chat" });
+    if (now - client.lastChatAt < CHAT_COOLDOWN_MS)
+      return safeSend(ws, { type: "error", code: "chat_rate_limit" });
+    client.lastChatAt = now;
+    const chat = playerChat(player, msg.channel, text, now);
+    if (msg.channel === "world") {
+      remember(worldHistory, chat);
+      sendWorld(rooms, chat);
+    } else {
+      remember(room.chatHistory, chat);
+      sendRoom(room, chat);
+    }
+    return;
+  }
+  if (msg.type === "interact") {
+    if (msg.target !== "noticeboard")
+      return safeSend(ws, { type: "error", code: "invalid_interaction" });
+    if (Math.hypot(player.x, player.z) > NOTICEBOARD_RANGE)
+      return safeSend(ws, { type: "error", code: "too_far" });
+    if (room.noticeboard.contributors.has(player.id))
+      return safeSend(ws, { type: "error", code: "already_contributed" });
+    if (room.noticeboard.complete)
+      return safeSend(ws, { type: "error", code: "interaction_complete" });
+    room.noticeboard.contributors.add(player.id);
+    room.noticeboard.progress++;
+    sendRoom(room, { type: "event", name: "noticeboard_contribution", player_id: player.id,
+      progress: room.noticeboard.progress, goal: room.noticeboard.goal });
+    if (room.noticeboard.progress >= room.noticeboard.goal) {
+      room.noticeboard.complete = true;
+      sendRoom(room, { type: "event", name: "noticeboard_complete",
+        progress: room.noticeboard.progress, goal: room.noticeboard.goal });
+      const notice = systemChat("The Chimecross training noticeboard is complete.");
+      remember(room.chatHistory, notice);
+      sendRoom(room, notice);
+    }
+    sendRoom(room, roomSnapshot(room));
+    return;
+  }
+  if (msg.type === "appearance") {
+    // Cosmetic-only hot swap. Never modifies items or class combat.
+    if (!Object.prototype.hasOwnProperty.call(msg, "look") ||
+        typeof msg.look !== "string" || msg.look.length > 80) {
+      return safeSend(ws, { type: "error", code: "invalid_appearance" });
+    }
+    const safe = sanitizeLook(msg.look, player.class_id);
+    if (safe !== msg.look) return safeSend(ws, { type: "error", code: "invalid_appearance" });
+    if (room.timeMs - (player.lastAppearanceAt ?? -Infinity) < 500)
+      return safeSend(ws, { type: "error", code: "appearance_cooldown" });
+    if (player.look !== safe) {
+      player.look = safe;
+      player.lastAppearanceAt = room.timeMs;
+      sendRoom(room, roomSnapshot(room));
+    }
+    return;
+  }
+  if (msg.type === "input") {
+    if (!Number.isSafeInteger(msg.seq) || msg.seq <= player.seq ||
+        !finite(msg.dx) || !finite(msg.dz) || Math.abs(msg.dx) > 1 || Math.abs(msg.dz) > 1) {
+      return safeSend(ws, { type: "error", code: "invalid_input" });
+    }
+    const length = Math.hypot(msg.dx, msg.dz);
+    player.dx = length > 1 ? msg.dx / length : msg.dx;
+    player.dz = length > 1 ? msg.dz / length : msg.dz;
+    player.seq = msg.seq;
+    if (!player.alive) { player.dx = 0; player.dz = 0; }
+    return;
+  }
+  if (msg.type === "action") {
+    if (msg.name === "start" && ["idle", "complete"].includes(room.event.status)) {
+      spawnWave(room, 0);
+    } else if (msg.name === "next" && room.event.status === "ready") {
+      if (room.event.phase >= 2) {
+        room.event.status = "complete";
+        room.event.enemies = [];
+        sendRoom(room, { type: "event", name: "complete", phase: 2 });
+      } else spawnWave(room, room.event.phase + 1);
+    } else if (msg.name === "respawn" && !player.alive) {
+      const spawn = safeRespawnPoint(room);
+      player.x = spawn.x;
+      player.z = spawn.z;
+      player.hp = player.max_hp;
+      player.alive = true;
+      player.dx = 0;
+      player.dz = 0;
+      player.lastAttack = room.timeMs;
+      sendRoom(room, { type: "event", name: "player_respawned", player_id: player.id });
+    } else safeSend(ws, { type: "error", code: "action_unavailable" });
+    return;
+  }
+  if (msg.type === "ability") {
+    // First online Bellroot-inspired ability: a fixed-radius bell pulse.
+    // Damage, cooldown, and targets are determined only by the server.
+    if (msg.name !== "bell_pulse" || !player.alive || room.event.status !== "active" ||
+        room.timeMs - player.lastPulse < PULSE_COOLDOWN) return;
+    player.lastPulse = room.timeMs;
+    let hits = 0;
+    for (const enemy of room.event.enemies) {
+      if (enemy.hp <= 0 || Math.hypot(enemy.x - player.x, enemy.z - player.z) > PULSE_RADIUS ||
+          !lineOfSight(player.x, player.z, enemy.x, enemy.z)) continue;
+      enemy.hp = Math.max(0, enemy.hp - PULSE_DAMAGE);
+      hits++;
+    }
+    sendRoom(room, { type: "event", name: "bell_pulse", player_id: player.id, hits });
+    checkWaveClear(room);
+    return;
+  }
+  if (msg.type === "attack") {
+    if (!player.alive || room.event.status !== "active" || typeof msg.target_id !== "string") return;
+    const enemy = room.event.enemies.find(e => e.id === msg.target_id && e.hp > 0);
+    const attack = CLASS_ATTACKS[player.class_id];
+    if (!enemy || room.timeMs - player.lastAttack < attack.cooldown_ms ||
+        Math.hypot(player.x - enemy.x, player.z - enemy.z) > attack.range ||
+        !lineOfSight(player.x, player.z, enemy.x, enemy.z)) return;
+    player.lastAttack = room.timeMs;
+    enemy.hp = Math.max(0, enemy.hp - attack.damage);
+    checkWaveClear(room);
+  }
+}
+function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" } = {}) {
+  // State belongs to this listener. Keeping it process-global leaks players and
+  // encounter authority between independently-created app instances (including tests).
+  const rooms = new Map();
+  const worldHistory = [];
+  const server = http.createServer((req, res) => {
+    if (req.method === "GET" && req.url === "/health") {
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify({ status: "ok", version: 1, rooms: rooms.size }));
+    }
+    res.writeHead(404);
+    res.end("Not found");
+  });
+  const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2048, perMessageDeflate: false });
+  wss.on("connection", ws => {
+    ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0, lastChatAt: -Infinity };
+    ws.on("message", raw => {
+      try { handleMessage(ws, raw, rooms, worldHistory); }
+      catch { safeSend(ws, { type: "error", code: "server_error" }); }
+    });
+    ws.on("close", () => {
+      const { player, room } = ws.bellroot || {};
+      if (!player || !room) return;
+      room.players.delete(player.id);
+      if (room.players.size === 0) rooms.delete(room.id);
+      else sendRoom(room, roomSnapshot(room));
+    });
+    ws.on("error", () => {});
+  });
+  const timer = setInterval(() => {
+    for (const room of rooms.values()) {
+      room.timeMs += TICK_MS;
+      for (const p of room.players.values()) {
+        if (!p.alive) continue;
+        moveActor(p, p.dx * SPEED * TICK_MS / 1000, p.dz * SPEED * TICK_MS / 1000);
+      }
+      updateEnemies(room);
+      sendRoom(room, roomSnapshot(room));
+    }
+  }, TICK_MS);
+  return {
+    server, wss,
+    async start() {
+      await new Promise((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(port, host, resolve);
+      });
+      return server.address();
+    },
+    async close() {
+      clearInterval(timer);
+      for (const client of wss.clients) client.terminate();
+      await new Promise(resolve => wss.close(resolve));
+      await new Promise(resolve => server.close(resolve));
+      rooms.clear();
+      worldHistory.length = 0;
+    }
+  };
+}
+if (require.main === module) {
+  const app = createApp();
+  app.start().then(addr => console.log("Bellroot prototype listening on", addr.port))
+    .catch(err => { console.error(err); process.exitCode = 1; });
+  const stop = async () => { await app.close(); process.exit(); };
+  process.on("SIGTERM", stop);
+  process.on("SIGINT", stop);
+}
+module.exports = { createApp, geometry: { lineOfSight, moveActor, collides } };

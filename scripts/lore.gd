@@ -19,3 +19,30 @@ const NOTES := {
 
 static func note(zone: String) -> Array:
 	return NOTES.get(zone, ["An unwritten path", "There is more here to learn. Listen to the people who call this place home."])
+
+## Oral histories are testimony, not objective cosmology. Discover them through conversations.
+const VOICES := {
+	"bramble": ["A trader's calendar", "Bramble says distant traders use a different count of the ages. He has seen their coins, but has never visited their homeland."],
+	"tansy": ["The bellsmith's doubt", "Tansy says small bells can hold a tune even when the Great Bell cannot. She does not know whether the old song was always the right one."],
+	"barley": ["The orchard's memory", "Barley remembers harvests that rested between seasons. His grandmother claimed the Tree once gave fruit for a full year without sleeping."],
+	"morel": ["The rain below", "Morel found a worked stone beneath the roots. The marks resemble no letters taught in Chimecross, although an old traveler claimed to recognize them."],
+	"wick": ["Missing footsteps", "Wick keeps lanterns burning for travelers who cannot recall when they entered Fogwood. Some insist the paths are older than the village."],
+	"frost": ["The frozen peal", "Hoarwen believes a sound can remain in ice long after the bell that made it is gone. Others say the mountain only echoes familiar things."],
+	"cog": ["Thunder between branches", "Cog claims a flash revealed buildings on a distant bough. He is building an instrument to distinguish lightning from impossible sights."],
+	"pip": ["A different song", "Pip says Cloudgrove remembers the branch's separation as a choice. Some travelers from below call it a calamity. Neither account convinces everyone."],
+	"aurel": ["The regent's question", "Aurel says belonging to the Great Tree should not require every branch to follow the same tune. Some of Cloudgrove's own people disagree."],
+}
+
+static func voice(id: String) -> Array:
+	return VOICES.get(id, [])
+
+## This is a local, single-player prototype: no shared server or weather changes.
+static func resonance(flags: Dictionary, zone: String) -> int:
+	return clampi(int(flags.get("regional_resonance", {}).get(zone, 50)), 0, 100)
+
+static func resonance_state(value: int) -> String:
+	if value >= 75:
+		return "Harmonious"
+	if value >= 40:
+		return "Unsteady"
+	return "Fractured"

@@ -13,6 +13,8 @@ const Hero := preload("res://scripts/hero.gd")
 const Graphs := preload("res://scripts/graphs.gd")
 const Paths := preload("res://scripts/paths.gd")
 const Lore := preload("res://scripts/lore.gd")
+const Heritage := preload("res://scripts/heritage.gd")
+const Community := preload("res://scripts/community.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -441,6 +443,21 @@ func _talk() -> void:
 		row.add_child(face)
 	var col := _col(row, 440.0, 10)
 	_text(col, n.get("after_line", {}).get(game.flags.sky, n.line), 16, Color("f4ead4"), 440.0)
+	var response: String = Community.reaction(game.flags, npc)
+	if response != "":
+		_text(col, response, 14, Color("a8eac9"), 440.0)
+	if Lore.VOICES.has(npc):
+		var testimony: Array = Lore.voice(npc)
+		if npc in game.flags.testimonies:
+			_text(col, testimony[1], 14, Color("c8c0e0"), 440.0)
+		else:
+			_button(col, "Ask about the ages", func(): game.record_testimony(npc), 200.0)
+	for id in Community.WORKS:
+		if Community.WORKS[id].npc == npc and Community.tier(game.flags, id) == Community.MAX_TIER:
+			hud.divider(col)
+			hud._heading(col, "Community Chorus", 17, Color("a8eac9"))
+			_text(col, Community.description(game.flags, id), 13, Color("f4ead4"), 440.0)
+			_button(col, "Host community gathering", func(): game.community_gathering(id), 250.0, Community.can_contribute(game.flags, id))
 	if npc == "aurel" and game.flags.sky == "" and game.flags.quests.get("cg_anchor", {}).get("done", false):
 		_text(col, "The anchor is free. Do we tie Cloudgrove to the tree again, or fly on our own? This cannot be undone.", 15, Color("ffd84a"), 440.0)
 		for pick in [["tie", "Re-tie the branch"], ["free", "Stay free"]]:
@@ -627,6 +644,19 @@ func _journal() -> void:
 		hud._heading(body, region, 19, Color("ffd84a"))
 		_text(body, entry[0], 16, Color("bfe8c0"), 520.0)
 		_text(body, entry[1], 15, Color("f4ead4"), 520.0)
+		var song: int = Lore.resonance(game.flags, region)
+		_text(body, "Local resonance: %d/100 · %s" % [song, Lore.resonance_state(song)], 14, Color("bfe8c0"))
+		for id in Heritage.for_region(region):
+			var state: String = Heritage.site_state(game.flags, id)
+			_text(body, "%s — %s" % [Heritage.SITES[id].name, state], 14, Color("bfe8c0"), 520.0)
+			if state == "Restored":
+				_text(body, Community.description(game.flags, id), 13, Color("f4ead4"), 520.0)
+		hud.divider(body)
+		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
+		for id in game.flags.testimonies:
+			var account: Array = Lore.voice(id)
+			if not account.is_empty():
+				_text(body, account[0] + ": " + account[1], 13, Color("f4ead4"), 520.0)
 		hud.divider(body)
 		hud._heading(body, "The Bellkeeper's Primer", 18, Color("ffd84a"))
 		_text(body, "We were taught that the Great Tree holds our world, and the Bell gives its passing ages a rhythm. Yet even our elders disagree about what came before. A repaired bell can help a village without answering every question about the Great Bell.", 15, Color("f4ead4"), 520.0)
