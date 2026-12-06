@@ -105,3 +105,6 @@ Glasswater Shore receives three bounded shore-site records under existing WorldM
 
 ## M18 regional implementation scope
 Three ordered optional `Emberdeep` evidence markers, no terrain collider, no weather control, no multiplayer progression or new save schema. Existing `WorldMoments` and `Items.QUESTS` grant each first-clear and commission reward once. Bank the Kiln pays only after consuming 5 Ember Pith. The required final QA and mobile/solo-release gates remain in MILESTONE_18.md.
+
+## M19 optional Starfall evidence
+Three one-time Starfall Heights trail sites and two evidence-gated NPCs use existing WorldMoments chest keys, the existing quest ledger and inventory. The optional Preserve the Sky Survey material sink removes five Sparks once; it never changes region weather, travel, multiplayer/server state or playable origin. Validate path approach and first-clear/repeat contracts per MILESTONE_19.md.

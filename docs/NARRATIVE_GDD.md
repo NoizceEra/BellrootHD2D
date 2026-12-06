@@ -141,3 +141,6 @@ The Shore That Keeps Two Faces is a three-step optional dispute between Neri's s
 
 ## M18: Emberdeep — The Furnace Ledger (December 2026)
 The kiln's charcoal, a double-stamped tool and a buried cooling plan support competing explanations of how craftwork survived drought, not claims of ancient resurrection. Cinder and Ashen are individuals whose interpretations differ, not a species-wide truth. The three stage record and finite local commission remain optional. No statement identifies the Bell's creators or grants a new playable species. See MILESTONE_18.md.
+
+## M19 Starfall Heights: The Falling Measure
+Surveyor Lyra records a crooked sky track while chart-maker Fen suggests observational distortion. A basin with no confirmed fragment and two inconsistent shadows preserve rather than settle the dispute. Neither witness knows the origin of the light; both are individuals and not representatives of a species. All three clues and the optional records-preservation commission are finite. See MILESTONE_19.md.

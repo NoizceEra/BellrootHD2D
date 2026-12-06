@@ -25,7 +25,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M16 | ACTIVE (first slice) | Amber Fields: The Kept Seed, three sequential records with Ilex/Bram conflicting viewpoints | MILESTONE_16.md; native scene, talkable witnesses, resin-craft commission, platform QA remain |
 | M17 | ACTIVE (first slice) | Glasswater Shore: The Shore That Keeps Two Faces, three sequential reflections and two disputed accounts | MILESTONE_17.md; actual witness actors, shore restoration work, zone/visual QA and mobile gate outstanding |
 | M18 | ACTIVE (first slice) | Emberdeep — The Furnace Ledger: three ordered records and Cinder and Ashen NPCs | MILESTONE_18.md; real Bank the Kiln material sink, world smoke, full regression, manual/mobile gates |
-| M19 | PLANNED | Starfall Heights: level-34 sky-object evidence expedition | Safe traversal, two disagreeing witnesses, unresolved source of objects |
+| M19 | ACTIVE (first slice) | Starfall Heights — The Falling Measure: three staged sky records, Lyra/Fen NPC witnesses and finite survey commission | MILESTONE_19.md; full integration regression, manual walkability and mobile gates |
 | M20 | PLANNED | Silent Root: level-42 resonance absence mystery | Late-game navigation, no irreversible progression gate or prematurely fixed cosmology |
 | M21 | PLANNED | Professions pilots: angling, herbalist, archivist, artisan | Existing inventory integration, balanced sinks, optional play and saved progress |
 | M22 | PLANNED | Dungeon identity and guardian upgrades across finite Far Reaches dungeons | Biome-specific routes and hazards, separate first-clear/repeat reward contracts |
