@@ -3,10 +3,13 @@ extends Node3D
 ## F8 connects/disconnects; F7 starts/advances server encounter; F6 attacks closest server echo.
 ## Server remains authoritative for network player and enemy positions.
 const SERVER_TICK := 0.1
+const CONNECT_TIMEOUT := 8.0
 var game: Node
 var socket: WebSocketPeer = WebSocketPeer.new()
 var connecting := false
 var connected := false
+var join_sent := false
+var connect_elapsed := 0.0
 var peer_id := ""
 var seq := 0
 var tick := 0.0
@@ -44,15 +47,22 @@ func toggle() -> void:
 		_notify("Could not open the online connection")
 		return
 	connecting = true
+	join_sent = false
+	connect_elapsed = 0.0
 	_notify("Connecting to the online prototype ...")
 
-func disconnect_online() -> void:
+func disconnect_online(notify_player := true) -> void:
+	var was_active := connected or connecting
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.close(1000, "Player left")
 	socket = WebSocketPeer.new()
 	connecting = false
 	connected = false
+	join_sent = false
+	connect_elapsed = 0.0
 	peer_id = ""
+	seq = 0
+	tick = 0.0
 	players.clear()
 	enemies.clear()
 	event_state.clear()
@@ -62,7 +72,11 @@ func disconnect_online() -> void:
 		n.queue_free()
 	ghosts.clear()
 	echoes.clear()
-	_notify("Online preview disconnected; solo game remains available")
+	if notify_player and was_active:
+		_notify("Online preview disconnected; solo game remains available")
+
+func _exit_tree() -> void:
+	disconnect_online(false)
 
 func _send(value: Dictionary) -> void:
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
@@ -76,8 +90,14 @@ func _process(delta: float) -> void:
 	if ready == WebSocketPeer.STATE_CLOSED:
 		disconnect_online()
 		return
-	if ready == WebSocketPeer.STATE_OPEN and connecting and not connected:
-		connecting = false
+	if connecting:
+		connect_elapsed += delta
+		if connect_elapsed >= CONNECT_TIMEOUT:
+			_notify("Online connection timed out; solo game remains available")
+			disconnect_online(false)
+			return
+	if ready == WebSocketPeer.STATE_OPEN and connecting and not join_sent:
+		join_sent = true
 		var cls: String = game.player.class_id if game != null and game.player != null else "bellstaff"
 		_send({"type": "join", "room": room, "name": "Bellkeeper", "class_id": cls})
 	if ready != WebSocketPeer.STATE_OPEN:
@@ -101,8 +121,9 @@ func _process(delta: float) -> void:
 func _receive(data: Dictionary) -> void:
 	match str(data.get("type", "")):
 		"welcome":
-			if data.get("id", "") is String:
+			if data.get("id", "") is String and not str(data.id).is_empty():
 				peer_id = str(data.id)
+				connecting = false
 				connected = true
 				_notify("Online room joined (developer preview)")
 		"snapshot":
