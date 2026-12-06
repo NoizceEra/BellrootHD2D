@@ -29,6 +29,7 @@ const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
 const Online := preload("res://scripts/online.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
+const SaveStore := preload("res://scripts/save_store.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -1055,27 +1056,26 @@ func respawn_player() -> void:
 	say("You wake up in the village square.")
 
 func has_save() -> bool:
-	return FileAccess.file_exists(save_path)
+	return SaveStore.available(save_path)
 
 func save_game() -> void:
 	if not started:
-		return
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	if f == null:
 		return
 	var pos: Vector3 = player.global_position if player.alive else HOME
 	if dungeon.inside():      # a reload starts at the door
 		pos = dungeon.info().door + Vector3(0, 0, 1.4)
 	if Interiors.at(pos) != "":
 		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
-	f.store_string(JSON.stringify({"class": player.class_id, "level": player.level, "xp": player.xp, "flags": flags,
+	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": flags,
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
-		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options}))
+		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options}
+	if not SaveStore.write(save_path, payload):
+		push_warning("Bellroot save could not be committed; previous checkpoint retained")
 
 func load_game() -> bool:
 	if not has_save():
 		return false
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	var d: Variant = SaveStore.read(save_path)
 	if not d is Dictionary:
 		return false
 	d["class"] = OLD_CLASSES.get(d.get("class", ""), d.get("class", ""))
