@@ -35,7 +35,15 @@ func _run() -> void:
         _fail("joystick not released while menu opens")
         return
     hud.windows.close()
+    if not touch.finger_down(9, point):
+        _fail("joystick could not be reacquired after menu")
+        return
+    touch.finger_move(9, point + Vector2(50, 0))
     hud.set_paused(true)
+    await process_frame
+    if game.player.touch_input != Vector2.ZERO or touch.stick_finger != -1:
+        _fail("pause leaves movement held without further input")
+        return
     if not touch._controls_blocked() or touch.finger_down(8, point):
         _fail("game controls active during pause")
         return
