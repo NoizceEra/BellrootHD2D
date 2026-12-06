@@ -35,3 +35,7 @@ Bellroot is a living illustrated fantasy field guide: hand-crafted HD-2D silhoue
 - V02: `scripts/region_vistas.gd` adds a shared time-based vertex wind shader to existing decorative MultiMesh grass only on full-quality rendering; Lite devices retain the static material. A second single-draw bloom layer adds 64 colorful clusters per region (16 on Lite), alongside three small existing-asset scenic props per region (one on Lite). These props are decorative, nonblocking and placed away from roads; original weather, save schema, encounters and NPCs remain unchanged.
 - `tools/visual_beauty_smoke.gd` exercises each palette, lite fallback and both material paths.
 - Validation recorded: `git diff --check` clean; native Godot parse/import, smoke, full selftest, screenshots and WebGL/manual checks **not yet run** because no usable Godot executable was found at the checked paths. V01/V02 remain ACTIVE, not shipped.
+
+### Wave B - V04 first slice
+- Added compact parchment chapter bands to inventory, journal and wardrobe using existing navigation artwork. No inventory, quest or equipment logic changed.
+- V03 remains planned. Native layout, mobile and screenshot QA pending; source only.

@@ -109,6 +109,8 @@ func redraw() -> void:
 	if npc != "":
 		_button(head, "X", close, 40.0)
 	hud.divider(body)
+	if mode in ["bag", "journal", "wardrobe"]:
+		_storybook_band()
 	match mode:
 		"bag": _bag()
 		"talk": _talk()
@@ -123,6 +125,20 @@ func redraw() -> void:
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
+
+## A compact illustrated chapter band, using existing original navigation art.
+func _storybook_band() -> void:
+	var band: PanelContainer = hud._panel(10, "parchment")
+	var line := _row(band, 10)
+	var art_key: String = {"bag": "bag", "journal": "journal", "wardrobe": "wardrobe"}.get(mode, "journal")
+	var emblem: TextureRect = hud.picture(art_key, 32)
+	emblem.texture = hud._art(art_key, "nav")
+	line.add_child(emblem)
+	var copy := _col(line, 0.0, 2)
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var heading: String = {"bag": "ADVENTURER'S SATCHEL", "journal": "TRAVELLER'S MANUSCRIPT", "wardrobe": "FIELD WARDROBE"}.get(mode, "")
+	hud._ink(hud._heading(copy, heading, 16), Color("36513a"))
+	body.add_child(band)
 
 ## Shrinks to the content and grows evenly from the middle of the screen.
 func _recentre() -> void:
