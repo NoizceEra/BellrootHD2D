@@ -31,6 +31,8 @@ var clock := 0.0
 var fireflies: GPUParticles3D
 var mote_mat: StandardMaterial3D
 var mote_zone := ""
+## Session-only discovery presentation; never alters saved progression.
+var region_arrivals := {}
 ## Petals at home, golden pollen, teal spores, violet wisps, frost glitter, sparks.
 const MOTES := {"Chimecross": Color("ffb6d4"), "Orchard Boughs": Color("ffd86a"), "Weeping Roots": Color("6affd0"),
 	"Fogwood": Color("c4a8ff"), "Rimeshelf": Color("d8f0ff"), "Storm Crown": Color("ffe35a"), "Bell Tower": Color("ffb060"), "Hollow Belfry": Color("c49cff")}
@@ -742,6 +744,12 @@ func _update_weather(delta: float) -> void:
 	if zone != mote_zone:
 		mote_zone = zone
 		var far := Zones.named(zone)
+		# A restrained chapter card on first arrival, using the existing HUD.
+		# Do not interrupt active quest banners or reveal undiscovered lore.
+		if not far.is_empty() and clock > 3.0 and not region_arrivals.has(zone):
+			region_arrivals[zone] = true
+			if is_instance_valid(game.hud) and game.hud.banner_time <= 0.0:
+				game.hud.banner(zone, "FIELD CHAPTER  /  LEVEL %d" % int(far.level))
 		var c: Color = far.mote if not far.is_empty() else MOTES.get(zone, Color("c49cff"))
 		mote_mat.albedo_color = c
 		mote_mat.emission = c
