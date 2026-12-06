@@ -23,3 +23,14 @@ M14 Reedmarsh and visual/environmental polish PRs #8–#10 merged. The productio
 
 ## Subagent access
 Two independent Codex coding-agent sessions were launched on dedicated performance and touch worktrees. The host denied their write operations despite the requested workspace-write mode; no agent-created code was accepted. Direct implementation continues under scoped file ownership and tests.
+
+## Verified native integration checkpoint — December 6, 2026
+- [x] Save recovery focus smoke: PASS; validated primary, .bak fallback and invalid/incomplete payload rejection.
+- [x] Touch focus smoke: PASS; movement release, modal gating, focus-loss release, and nonoverlapping controls at 640x360.
+- [x] Lite budgets: PASS under normal, --lite and --low-spec.
+- [x] Environment scene with lite + GL compatibility: PASS.
+- [x] First combined source integration: 439 PASS / 0 FAIL.
+- [x] Final combined source integration after responsive touch update: 439 PASS / 0 FAIL, native Godot exit 0.
+- [ ] Actual iOS and Android WebGL extended session, tab/background recovery, orientation, storage persistence, context-loss reproduction and FPS measurements.
+- [ ] A final release-candidate decision, mobile signoff, Vercel preview readiness, and production publishing.
+The integrated testing branch includes the source changes from draft PRs #11, #12 and #13, without changing the live production release. Do not merge it separately in addition to those three PRs: the branch is a single preview/QA checkpoint.
