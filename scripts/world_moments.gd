@@ -69,6 +69,17 @@ const TRAILS := {
 			{"name": "The Quiet Crater Rim", "at": Vector3(280, 0, -10), "item": "spark",
 			 "record": "A shallow basin holds ordinary stone dust but no confirmed fallen object. The expedition can preserve both survey records; neither witness has established what crossed the sky."}
 		]
+	},
+	"silent_root": {
+		"zone": "The Silent Root", "title": "The Interval Without an Echo",
+		"steps": [
+			{"name": "The Bell Without Tone", "at": Vector3(239, 0, 14), "item": "mist",
+			 "record": "Nima, a local listening keeper, hangs a small bell at the rootline. It moves but gives no tone. Nima suspects the chamber swallows sound; Kell asks whether the clapper is worn."},
+			{"name": "The Quiet Measuring Rod", "at": Vector3(259, 0, 19), "item": "bark",
+			 "record": "Kell, a resonance technician, measured a tremor at the stone floor but none on the suspended rod. Nima heard a deep vibration through the roots. Their measurements cannot be directly compared."},
+			{"name": "The Unanswered Chime", "at": Vector3(280, 0, 12), "item": "mist",
+			 "record": "A final test leaves two records: a faint mark on Kell's instrument and silence in Nima's listening bowl. No observation proves the Bell has stopped, or explains what silence means here."}
+		]
 	}
 }
 const EVENTS := {
@@ -202,6 +213,8 @@ static func check_crossing(flags: Dictionary) -> Dictionary:
 ## First-contact cast are neighbors, not selectable races.
 static func marsh_npc_available(flags: Dictionary, npc: String) -> bool:
 	match npc:
+		"nima": return clue_count(flags, "silent_root") >= 1
+		"kell": return clue_count(flags, "silent_root") >= 2
 		"lyra": return clue_count(flags, "starfall") >= 1
 		"fen": return clue_count(flags, "starfall") >= 2
 		"cinder": return clue_count(flags, "emberdeep") >= 1
@@ -265,6 +278,13 @@ static func take_clue(flags: Dictionary, region: String, index: int) -> Dictiona
 ## A completed trail remains a local interpretation, not definitive chronology.
 static func witness_response(flags: Dictionary, npc: String) -> String:
 	var region := ""
+	if npc == "nima" or npc == "kell":
+		var found: int = clue_count(flags, "silent_root")
+		if found == 0 or (npc == "kell" and found < 2):
+			return ""
+		if npc == "nima":
+			return "My bowl was quiet. I will not declare that the Bell itself has gone silent." if found == 3 else "The clapper moved. I felt its motion more than heard a tone."
+		return "I recorded the floor tremor, not an absence of the Bell. Preserve the instrument marks." if found == 3 else "The rod recorded nothing. That is a limitation of the measurement."
 	if npc == "lyra" or npc == "fen":
 		var found: int = clue_count(flags, "starfall")
 		if found == 0 or (npc == "fen" and found < 2):

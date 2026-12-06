@@ -8,9 +8,9 @@ The authoritative sequential queue is [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md)
 
 - **M11:** SHIPPED after PR #4, production verified earlier.
 - **M12:** SHIPPED after PR #5 merge 5543fc2, Vercel production READY.
-- **M13:** MERGED / DEPLOYING, [PR #6](https://github.com/NoizceEra/BellrootHD2D/pull/6) merged at 70589b8; 439 PASS/0 FAIL, native visual tests passed, production build and physical mobile QA pending.
-- **M14:** ACTIVE in branch feature/milestone14-reedmarsh-stewardship, first optional, finite Reedmarsh repair project after a three-stage investigation.
-- **M15-M25:** PLANNED gated solo release path; lore/art expansions remain proposals until implementation and owner review.
+- **M13:** SHIPPED, PR #6 merged at 70589b8, native visual QA and tests passed, included in live release; physical mobile WebGL unverified.
+- **M14:** SHIPPED, PR #8 merged; finite Reedmarsh passage restoration and saved material sinks included in production.
+- **M15:** ACTIVE with three reviewed draft PRs #11-13 and 439 integrated native PASS; real mobile iOS/Android WebGL remains a release blocker. **M16–M20:** implemented in sequential draft PRs #14–18, awaiting manual mobile and art/narrative approval. **M21–M25:** planned solo milestones. M26+ multiplayer remains conditional on owner approval.
 - **M26-M32:** CONDITIONAL only; multiplayer server authority, moderation and operations must be established before public claims.
 
 ## Historical baseline — PR #3
@@ -87,3 +87,6 @@ Emberdeep — The Furnace Ledger: three optional environment records, named disa
 
 ### M19 Starfall Heights active first slice (December 6, 2026)
 - The Falling Measure: three optional sky-evidence records, surveyor Lyra and chart-maker Fen's incompatible observations and an optional finite Preserve the Sky Survey quest. Requires five Sparks, pays three Blue Potions, 340 Chimes and 520 XP once. No confirmed sky object provenance, new playable species, new fixed weather behavior or main quest lock. See MILESTONE_19.md; M15 actual-mobile QA still outstanding.
+
+### M20 Silent Root evidence first slice (December 6, 2026)
+Three sequential optional clues question why a small local bell fails to make a tone; Nima/Kell observe the phenomena differently. A finite Keep the Quiet Ledger quest preserves both observations. This is not an explanation for the Great Bell or a mandatory late-game gate. See MILESTONE_20.md; M15 real mobile WebGL and M16–M19 release dependencies remain.

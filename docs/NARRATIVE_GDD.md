@@ -144,3 +144,6 @@ The kiln's charcoal, a double-stamped tool and a buried cooling plan support com
 
 ## M19 Starfall Heights: The Falling Measure
 Surveyor Lyra records a crooked sky track while chart-maker Fen suggests observational distortion. A basin with no confirmed fragment and two inconsistent shadows preserve rather than settle the dispute. Neither witness knows the origin of the light; both are individuals and not representatives of a species. All three clues and the optional records-preservation commission are finite. See MILESTONE_19.md.
+
+## M20 Silent Root — The Interval Without an Echo
+Nima hears no tone despite a moving small bell; Kell's instruments record inconsistent tremors. These observations do not prove that the Great Bell is silent, that time has stopped, or that any particular being is responsible. Three optional environmental records and the local paid ledger commission preserve an unresolved question. Nima/Kell speak as individuals, not as universal voices of a species. See MILESTONE_20.md.
