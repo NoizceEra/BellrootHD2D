@@ -49,6 +49,7 @@ func configure(name: String, kind: String, is_enemy := false, appearance := "") 
 	sprite.offset = Vector2(0.0, cell * (0.5 - (9.0 / (96.0 if enemy else 80.0))))
 	add_child(sprite)
 	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	plate.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	plate.no_depth_test = true
 	plate.font_size = 27
 	plate.outline_size = 9

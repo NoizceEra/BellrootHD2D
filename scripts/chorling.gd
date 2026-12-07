@@ -17,6 +17,7 @@ func _ready() -> void:
 	sprite.offset = Vector2(0, 96 * 0.5 - 9)
 	add_child(sprite)
 	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	plate.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	plate.font_size = 30
 	plate.outline_size = 10
 	plate.pixel_size = 0.006

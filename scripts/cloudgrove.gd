@@ -256,6 +256,7 @@ static func _new_districts(world: Node, at: Callable, grass: Material, white: Ma
 
 static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 	var sign := Label3D.new()
+	sign.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	sign.text = words
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.font_size = 36
@@ -413,6 +414,7 @@ static func _frontier(world: Node, gold: Material) -> void:
 		world._cyl(at + Vector3(0, 0.9, 0), 0.11, 0.16, 1.8, stone, 7)
 		world._cyl(at + Vector3(0, 1.87, 0), 0.21, 0.24, 0.16, glow, 7)
 	var sign := Label3D.new()
+	sign.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	sign.position = CENTRE + Vector3(27, 2.35, -49.3)
 	sign.text = FRONTIER_NAME + "\nWilds  ·  Lv 12–14"
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED

@@ -16,6 +16,8 @@
 
 **Combat-depth enhancement (separate from M-series numbering):** [Original five-calling wave](COMBAT_DEPTH_ALL_TIERS.md) delivered 15 calling-specific tier traits, 45 advancement identities and 90 existing advanced skills. The subsequent [C01–C12 Combat & Calling Expansion](COMBAT_EXPANSION_C01_C12.md) builds on that baseline: 220 abilities, 210 paid traits, 45 advancements with four actions each, branch-exclusive talents, skill/status reactions, layered sprite VFX and skill UI. Targeted class/progression/persistence tests pass. C07 weapon combo-chain deepening, C08 unique animation art, C09 unique audio, C10 icon polish, C11 balance and C12 device/production certification remain separate acceptance items. **No combat work independently certifies M1–M25.**
 
+**Briarhand typography integration (storybook polish):** [Briarhand in-game font and licensing guide](../art/fonts/README.md) describes the actual Regular/Bold font resources, HUD/skill/dialog/menu/world-label usage, native QA and design provenance. This builds on the existing parchment and root/flower art direction without changing skill IDs, gameplay or M1–M25 acceptance. Desktop and physical mobile typography signoff remain separate visual checks.
+
 **Visual art-production roadmap:** [V01–V09 Visual Beautification](VISUAL_BEAUTIFICATION_ROADMAP.md). These are separate art/visual milestones coordinated with the solo RPG M-series; do not confuse visual release gates with finished gameplay milestones.
 Updated December 6, 2026 — working implementation status, not new canon.
 

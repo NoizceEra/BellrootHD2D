@@ -4,7 +4,8 @@ extends Control
 var game: Node
 var span := 36.0
 var whole := false
-var font: Font = ThemeDB.fallback_font
+## Briarhand keeps regional map lettering consistent with the storybook HUD.
+var font: Font = preload("res://art/fonts/Briarhand-Bold.ttf")
 const Zones := preload("res://scripts/zones.gd")
 const Biome := preload("res://scripts/biome.gd")
 const Interiors := preload("res://scripts/interiors.gd")

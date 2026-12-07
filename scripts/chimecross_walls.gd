@@ -78,6 +78,7 @@ static func _gate(world: Node, batches: Dictionary, center: Vector3, tangent: Ve
 	_block(batches, "metal", center + Vector3.UP * 2.28, Vector3(0.30, 0.16, 0.27), tangent)
 	_block(batches, "metal", center + Vector3.UP * 2.19, Vector3(0.41, 0.08, 0.34), tangent)
 	var badge := Label3D.new()
+	badge.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	badge.position = center + Vector3.UP * 2.98
 	badge.text = title
 	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED

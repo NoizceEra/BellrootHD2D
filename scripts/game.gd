@@ -258,6 +258,7 @@ func _item_node(it: Dictionary) -> Node3D:
 	shine.position = Vector3(0, 1.0, 0.5)
 	n.add_child(shine)
 	var label := Label3D.new()
+	label.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	label.text = look[2]
 	label.modulate = look[0].lightened(0.4)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -446,6 +447,7 @@ func nearby_item() -> Dictionary:
 
 func _label3d(at: Vector3, text: String, c: Color) -> void:
 	var l := Label3D.new()
+	l.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	l.text = text
 	l.modulate = c
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -758,6 +760,7 @@ func float_text(at: Vector3, text: String, c: Color, size := 1.0) -> void:
 	if not options.numbers:
 		return
 	var l := Label3D.new()
+	l.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	l.text = text
 	l.modulate = c
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1295,6 +1298,7 @@ func _heritage_marker(id: String) -> Node3D:
 	glow.position.y = 1.1
 	root.add_child(glow)
 	var caption := Label3D.new()
+	caption.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	caption.text = data.name
 	caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	caption.modulate = Color("ffdd98")
@@ -1564,6 +1568,7 @@ func _sky_secret_marker(id: String) -> Node3D:
 	rim.material_override = combat.glow(Color("ffe5a2"), 0.7)
 	node.add_child(rim)
 	var label := Label3D.new()
+	label.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	label.text = "?"
 	label.position.y = 1.65
 	label.font_size = 65
@@ -1614,6 +1619,7 @@ func _story_marker(position: Vector3, color: Color, symbol: String) -> Node3D:
 	lamp.material_override = combat.glow(color, 0.75)
 	node.add_child(lamp)
 	var sign := Label3D.new()
+	sign.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	sign.text = symbol
 	sign.position.y = 1.25
 	sign.font_size = 48

@@ -26,8 +26,10 @@ const REGION_ACCENTS := {
 	"Starfall Heights": Color("aab7ed"), "Silent Root": Color("ac9ab9")
 }
 
-var body_font := _serif(500)
-var title_font := _serif(700)
+## Briarhand is Bellroot’s native storybook face (see art/fonts/OFL.txt).
+## Text and display weights share the same family across desktop and mobile.
+var body_font: Font = preload("res://art/fonts/Briarhand-Regular.ttf")
+var title_font: Font = preload("res://art/fonts/Briarhand-Bold.ttf")
 
 var game: Node
 var root := Control.new()
@@ -247,6 +249,7 @@ func _panel(margin := 10.0, frame := "panel") -> PanelContainer:
 func _label(parent: Node, text := "", size := 15, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = text
+	l.add_theme_font_override("font", body_font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -358,6 +361,7 @@ func _pin(c: Control, ax: float, ay: float, offset: Vector2) -> void:
 func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.add_theme_font_override("font", body_font)
 	b.custom_minimum_size = Vector2(w, 46)
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_stylebox_override("normal", _frame("button", 8))
@@ -382,6 +386,9 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 
 func build() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Glyph fallback keeps symbols, non-English labels and accessibility text legible.
+	body_font.fallbacks = [ThemeDB.fallback_font]
+	title_font.fallbacks = [body_font, ThemeDB.fallback_font]
 	var theme := Theme.new()
 	theme.default_font = body_font
 	root.theme = theme

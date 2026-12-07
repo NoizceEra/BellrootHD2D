@@ -408,6 +408,7 @@ func _build_cell(data: Dictionary) -> void:
 	# Render-only marker for the shared training-cell objective.
 	_cell_block(Vector3(0, 1.05, -1.5), Vector3(2.0, 1.4, 0.16), Color("89714c"))
 	noticeboard_label = Label3D.new()
+	noticeboard_label.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	noticeboard_label.name = "Chimecross Community Noticeboard"
 	noticeboard_label.text = "Chimecross Noticeboard - F3 to help"
 	noticeboard_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
