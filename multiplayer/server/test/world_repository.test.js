@@ -67,3 +67,24 @@ test("verified character handles reserve system and staff names",async()=>{
  await assert.rejects(repository.createCharacter(account,"System","sage"),/invalid_character/);
  await repository.close();
 });
+
+test("defeat progression, inventory and level-ups commit atomically with replay receipts",async()=>{
+ const {repository}=setup();
+ const account=await repository.ensureAccount("https://id.test","progression-owner");
+ const char=await repository.createCharacter(account,"LeafFrog","hammer");
+ const mutation="0f5b96e0-d824-4145-a914-e54ed48f092a";
+ const first=await repository.applyEarnedReward({accountId:account,
+  characterId:char.character_id,mutationId:mutation,xp:125,coins:6,items:{sentinel_leaf:1},quests:{grove_vigil:1}});
+ assert.equal(Number(first.level),2);
+ assert.equal(Number(first.xp),5);
+ assert.equal(first.inventory.sentinel_leaf,1);
+ assert.equal(first.quests.grove_vigil,1);
+ const again=await repository.applyEarnedReward({accountId:account,
+  characterId:char.character_id,mutationId:mutation,xp:125,coins:6,items:{sentinel_leaf:1},quests:{grove_vigil:1}});
+ assert.equal(again.duplicate,true);
+ const state=await repository.progressionForAccount(account,char.character_id);
+ assert.deepEqual(state,{level:2,xp:5,coins:6,inventory:{sentinel_leaf:1},quests:{grove_vigil:1}});
+ await assert.rejects(repository.applyEarnedReward({accountId:account,characterId:char.character_id,
+  mutationId:"93b08b32-9871-4a63-93b6-accb920b9686",items:{staff_of_power:1}}),/invalid_reward/);
+ await repository.close();
+});

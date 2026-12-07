@@ -1,0 +1,101 @@
+extends CanvasLayer
+## Session trial rewards are deliberately separate from locally saved RPG stats.
+## Only configured verified characters display server-backed persistence.
+var panel: PanelContainer
+var heading: Label
+var stats: Label
+var xp_bar: ProgressBar
+var inventory: Label
+var quest: Label
+var scope_label: Label
+var event_label: Label
+var reward_tween: Tween
+
+func _ready() -> void:
+	layer = 21
+	panel = PanelContainer.new()
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.anchor_top = 0.0
+	panel.anchor_bottom = 0.0
+	panel.offset_left = -300.0
+	panel.offset_right = -16.0
+	panel.offset_top = 14.0
+	panel.offset_bottom = 178.0
+	if get_viewport().get_visible_rect().size.x < 620.0:
+		panel.offset_left = -265.0
+		panel.offset_right = -8.0
+		panel.offset_top = 83.0
+		panel.offset_bottom = 253.0
+	var parchment := StyleBoxFlat.new()
+	parchment.bg_color = Color(0.12, 0.16, 0.15, 0.93)
+	parchment.border_color = Color(0.72, 0.58, 0.34, 0.90)
+	parchment.set_border_width_all(2)
+	parchment.set_corner_radius_all(8)
+	parchment.set_content_margin_all(10)
+	panel.add_theme_stylebox_override("panel", parchment)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 3)
+	panel.add_child(v)
+	heading = Label.new()
+	heading.text = "✦  SHARED GROVE TRIALS"
+	heading.add_theme_font_size_override("font_size", 14)
+	heading.add_theme_color_override("font_color", Color("eecf8a"))
+	v.add_child(heading)
+	stats = Label.new()
+	stats.text = "Loading shared-world rewards…"
+	v.add_child(stats)
+	xp_bar = ProgressBar.new()
+	xp_bar.show_percentage = false
+	xp_bar.custom_minimum_size = Vector2(0.0, 8.0)
+	v.add_child(xp_bar)
+	inventory = Label.new()
+	inventory.text = "Sentinel Leaves: 0"
+	v.add_child(inventory)
+	quest = Label.new()
+	quest.text = "Grove Vigil  ·  0 / 5 Sentinel victories"
+	v.add_child(quest)
+	scope_label = Label.new()
+	scope_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	scope_label.add_theme_font_size_override("font_size", 10)
+	v.add_child(scope_label)
+	event_label = Label.new()
+	event_label.text = ""
+	event_label.add_theme_color_override("font_color", Color("e9bf68"))
+	event_label.add_theme_font_size_override("font_size", 12)
+	v.add_child(event_label)
+
+func apply_state(data: Dictionary) -> void:
+	if stats == null:
+		return
+	var level := maxi(1, int(data.get("level", 1)))
+	var xp := maxi(0, int(data.get("xp", 0)))
+	var coins := maxi(0, int(data.get("coins", 0)))
+	var needed := maxi(1, int(data.get("next_level_xp", 60 + level * 60)))
+	stats.text = "Level %d   ·   %d / %d XP   ·   %d Bells" % [level, xp, needed, coins]
+	xp_bar.max_value = needed
+	xp_bar.value = xp
+	var owned: Dictionary = data.get("inventory", {})
+	inventory.text = "Sentinel Leaves  ✦  %d" % int(owned.get("sentinel_leaf", 0))
+	var quests: Dictionary = data.get("quests", {})
+	var victories := clampi(int(quests.get("grove_vigil", 0)), 0, 5)
+	quest.text = "Grove Vigil  ✦  Complete!" if victories >= 5 else "Grove Vigil  ·  %d / 5 victories" % victories
+	var persisted := str(data.get("scope", "")) == "verified_character"
+	scope_label.text = "SERVER-SAVED  ·  Verified character" if persisted else "SESSION-ONLY  ·  Trial rewards reset on disconnect"
+	scope_label.add_theme_color_override("font_color",
+		Color("9de0a2") if persisted else Color("e5b17c"))
+
+func show_reward(data: Dictionary) -> void:
+	if event_label == null:
+		return
+	var earned: Dictionary = data.get("earned", {})
+	event_label.text = "+%d XP   ·   +%d Bells   ·   +1 Sentinel Leaf" % [
+		int(earned.get("xp", 0)), int(earned.get("coins", 0))]
+	if reward_tween != null and reward_tween.is_running():
+		reward_tween.kill()
+	event_label.modulate = Color(1, 0.9, 0.58, 1)
+	reward_tween = create_tween()
+	reward_tween.tween_property(event_label, "modulate:a", 0.25, 5.0)

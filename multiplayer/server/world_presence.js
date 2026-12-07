@@ -9,6 +9,7 @@ const { TICK_MS,SPAWN,normalizeIntent,advance }=require("./world_movement");
 const { createWorldSocial }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
 const { createWorldParties }=require("./world_parties");
+const { createWorldProgression }=require("./world_progression");
 const CAPACITY=24, MAX_PAYLOAD=9216, MAX_COORD=5000, MAX_SPEED=24;
 const CLASSES=new Set(["bellstaff","bow","blades","hammer","windhook","sage"]);
 const AOI_RADIUS=28, AOI_EXIT=34;
@@ -29,7 +30,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function near(a,b,radius=AOI_RADIUS){return Math.hypot(a.x-b.x,a.z-b.z)<=radius}
  function occupants(of){return [...peers.values()].filter(p=>activeWorld(p)&&p!==of&&near(of,p)).map(summary)}
  const social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld});
- const encounter=createWorldEncounter({send:emit,peers});
+ const progression=createWorldProgression({send:emit,peers,repository});
+ const encounter=createWorldEncounter({send:emit,peers,
+  onDefeat:(contributors,revision)=>progression.awardDefeat(contributors,revision)});
  const parties=createWorldParties({send:emit,peers,near});
  function syncAOI(ws,peer){
   if(!activeWorld(peer))return;
@@ -119,7 +122,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:CAPACITY,players:[summary(peer),...occupants(peer)],
-      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
+      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1","shared_progression_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     emit(ws,welcome);
@@ -129,6 +132,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      social.onJoin(ws,peer);
      encounter.onJoin(ws);
     }
+    progression.onJoin(ws,peer);
     if(peer.accountId && repository){
       try {emit(ws,{type:"account_ready",characters:await repository.listCharacters(peer.accountId)})}
       catch {emit(ws,{type:"error",code:"account_storage_unavailable"})}
@@ -168,6 +172,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        peer.mode="input_v1";peer.x=savedX;peer.z=savedZ;
        peer.dx=0;peer.dz=0;peer.seq=-1;peer.lastIntentAt=0;peer.lastSaved=Date.now();
        emit(ws,{type:"character_selected",character:char});
+       await progression.onCharacterSelected(ws,peer);
        social.onJoin(ws,peer);
        encounter.onJoin(ws);
        moveNotice(ws,peer);

@@ -76,3 +76,13 @@ progress{display:block;width:100%;max-width:24rem;margin:1.25rem auto .3rem;acce
 .world-entry input{display:block;width:100%;min-height:49px;padding:.65rem .8rem;color:#fff5dd;background:#0c1916;border:1px solid #94ae80;border-radius:9px;font:700 1.05rem Briarhand,Georgia,serif}
 .world-entry input:focus-visible{outline:3px solid #e6d799;outline-offset:3px}
 .world-entry p{font:400 .83rem/1.5 Arial,sans-serif;color:#d5ddc8;margin:.75rem .1rem .05rem}
+
+/* Optional shared Sentinel preview: explicit, accessible and never auto-enrolled. */
+.world-entry .grove-trial-choice{display:flex;align-items:center;gap:.8rem;margin:1rem 0 .3rem;padding:.78rem .85rem;cursor:pointer;border:1px solid #d5b8757c;border-radius:10px;background:#22271f;color:#f6dba3;letter-spacing:normal;font-family:Briarhand,Georgia,serif;font-size:1rem}
+.world-entry .grove-trial-choice:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+.world-entry .grove-trial-choice input{appearance:auto;flex:0 0 auto;width:20px;height:20px;min-height:20px;margin:0;accent-color:#d2a85f;cursor:pointer}
+.world-entry .grove-trial-choice span{display:block;min-width:0}
+.world-entry .grove-trial-choice strong{display:block;font-weight:700;font-size:1.05rem}
+.world-entry .grove-trial-choice small{display:block;font:400 .8rem/1.45 Arial,sans-serif;color:#e1e1c4}
+.world-entry .grove-trial-help{margin:.4rem .3rem 0;font:400 .76rem/1.5 Arial,sans-serif;color:#d6d2b5}
+@media(max-width:32rem){.world-entry .grove-trial-choice{padding:.65rem}.world-entry .grove-trial-choice strong{font-size:.96rem}}

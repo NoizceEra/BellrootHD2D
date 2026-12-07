@@ -17,14 +17,28 @@ func _ready() -> void:
 	panel.anchor_bottom = 1.0
 	panel.offset_left = 16.0
 	panel.offset_right = 280.0
-	panel.offset_top = -160.0
+	panel.offset_top = -184.0
 	panel.offset_bottom = -16.0
+	if get_viewport().get_visible_rect().size.x < 620.0:
+		panel.offset_left = 8.0
+		panel.offset_right = 254.0
+		panel.offset_top = -267.0
+		panel.offset_bottom = -82.0
+	var parchment := StyleBoxFlat.new()
+	parchment.bg_color = Color(0.12, 0.16, 0.15, 0.94)
+	parchment.border_color = Color(0.72, 0.58, 0.34, 0.90)
+	parchment.set_border_width_all(2)
+	parchment.set_corner_radius_all(8)
+	parchment.set_content_margin_all(9)
+	panel.add_theme_stylebox_override("panel", parchment)
 	add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	panel.add_child(v)
 	var title_label := Label.new()
-	title_label.text = "GROVE SENTINEL  /  SHARED EVENT"
+	title_label.text = "✦  GROVE SENTINEL  /  SHARED EVENT"
+	title_label.add_theme_color_override("font_color", Color("eecf8a"))
+	title_label.add_theme_font_size_override("font_size", 13)
 	v.add_child(title_label)
 	hp_label = Label.new()
 	hp_label.text = "Waiting for the shared-world server..."
@@ -40,7 +54,7 @@ func _ready() -> void:
 	strike.pressed.connect(func(): strike_requested.emit())
 	v.add_child(strike)
 	status = Label.new()
-	status.text = "Experimental: combat rewards unavailable"
+	status.text = "Defeat rewards: 30 XP, 6 Bells, Sentinel Leaf"
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(status)
 	hit_label = Label.new()
@@ -74,4 +88,4 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	elif not player_near:
 		status.text = "Approach the Sentinel to participate"
 	else:
-		status.text = "Server validates range, cooldown, damage and HP"
+		status.text = "Defeat: 30 trial XP, 6 Bells, leaf + Grove Vigil"

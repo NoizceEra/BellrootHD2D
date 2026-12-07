@@ -40,7 +40,13 @@ $GODOT_HEAD_INCLUDE
     <div class="world-entry" aria-label="Adventurer identity">
       <label for="player-name">YOUR ADVENTURER NAME</label>
       <input id="player-name" name="player-name" type="text" inputmode="text" autocomplete="nickname" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{2,20}" placeholder="Choose a name" aria-describedby="world-status">
-      <p id="world-status" role="status">Shared-world presence is being rolled out. Your quests and inventory currently save on this device; this display name is not a permanent account.</p>
+      <p id="world-status" role="status">The world is shared by default. Your story quests, inventory and main character progress currently save on this device.</p>
+      <label class="grove-trial-choice" for="grove-trials">
+        <input id="grove-trials" type="checkbox" aria-describedby="grove-trial-help">
+        <span><strong>Explore the Grove Sentinel trial</strong>
+        <small>Experimental shared combat with server-controlled movement</small></span>
+      </label>
+      <p id="grove-trial-help" class="grove-trial-help">Optional preview: earned Sentinel Leaves, Bells and trial XP reset when this connection ends. These are separate from your locally saved adventure; movement may feel different.</p>
     </div>
     <div class="actions">
       <button id="play" class="play" type="button">Enter Bellroot <span aria-hidden="true">→</span></button>
@@ -49,14 +55,14 @@ $GODOT_HEAD_INCLUDE
     <nav class="social-links" aria-label="Follow Bellroot"><a href="https://x.com/Bellroot_Fun" target="_blank" rel="noopener noreferrer" data-track="x">Follow on X ↗</a><a href="https://www.tiktok.com/@bellroot_fun" target="_blank" rel="noopener noreferrer" data-track="tiktok">TikTok ↗</a><a href="#about-bellroot">Discover Bellroot ↓</a></nav>
     <div class="notes" aria-label="Before you begin">
       <p><strong>Find your way</strong><span>WASD to move · E to interact · 1–4 for skills. Touch controls appear on mobile; landscape is recommended.</span></p>
-      <p><strong>Your journey stays with you</strong><span>Progress is saved in this browser on this device. Private browsing or clearing site data may erase your save.</span></p>
+      <p><strong>Your journey stays with you</strong><span>Your story progress saves on this device. Shared Grove trial rewards are temporary until verified cloud accounts launch.</span></p>
     </div>
     <section id="about-bellroot" class="discovery" aria-label="About Bellroot">
       <p class="section-eyebrow">A WORLD BENEATH THE BRANCHES</p>
       <h2>Discover the world of Bellroot</h2>
       <div class="discovery-grid"><article><img src="/cloudgrove-discover.webp" width="640" height="438" loading="lazy" alt="Painted fantasy landscape of Cloudgrove"><h3>Explore living places</h3><p>Travel through places like Chimecross and Cloudgrove and follow the mysteries of the World Tree.</p></article><article><img src="/chimecross-discover.webp" width="640" height="438" loading="lazy" alt="Painted fantasy landscape of Chimecross"><h3>Choose your calling</h3><p>Develop skills and discover your preferred playstyle as the adventure takes shape.</p></article></div>
       <p class="community-invite">Be part of the story as it grows. Join the <a href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord-footer">Bellroot Discord community ↗</a> for development notes, discoveries and playtest feedback.</p>
-      <p class="alpha-disclaimer">Bellroot is being developed as a shared world. Multiplayer presence is an early, limited layer; combat, quests, inventories and account persistence are not yet synchronized across players. Local progress remains available.</p>
+      <p class="alpha-disclaimer">Shared-world presence is available; the Grove Sentinel trial offers experimental server-owned combat, separate from the main adventure. Local story progression remains on this device. Permanent accounts, synchronized story inventory and quests are still in development.</p>
     </section>
     <noscript><p class="noscript">Enable JavaScript to play Bellroot in your browser.</p></noscript>
   </div>
@@ -110,6 +116,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
       const args = ['--world-url=' + worldEndpoint, '--world-name=' + name];
+      if (by('grove-trials').checked) args.push('--world-movement=input_v1');
       await engine.startGame({canvas, args, onProgress(current, total) {
         if (total > 0) {
           progress.max = total;

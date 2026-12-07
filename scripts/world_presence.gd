@@ -5,6 +5,7 @@ const Visual := preload("res://scripts/online_visual.gd")
 const ChatUI := preload("res://scripts/world_chat_ui.gd")
 const EncounterUI := preload("res://scripts/world_encounter_ui.gd")
 const ConnectionUI := preload("res://scripts/world_connection_ui.gd")
+const ProgressUI := preload("res://scripts/world_progression_ui.gd")
 const HOSTED_TIMEOUT := 90.0
 var game: Node
 var socket := WebSocketPeer.new()
@@ -21,6 +22,7 @@ var guest_session := ""
 var chat_ui: CanvasLayer
 var encounter_ui: CanvasLayer
 var connection_ui: CanvasLayer
+var progression_ui: CanvasLayer
 var encounter_state: Dictionary = {}
 var peer_names: Dictionary = {}
 var pending_party_invite := ""
@@ -165,6 +167,12 @@ func _refresh_social_status() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_status(peers.size(), party_member_count)
 
+func _attach_progression() -> void:
+	if progression_ui != null and is_instance_valid(progression_ui):
+		return
+	progression_ui = ProgressUI.new()
+	add_child(progression_ui)
+
 func _attach_encounter() -> void:
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		return
@@ -211,6 +219,9 @@ func _clear() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.queue_free()
 		chat_ui = null
+	if progression_ui != null and is_instance_valid(progression_ui):
+		progression_ui.queue_free()
+		progression_ui = null
 	socket = WebSocketPeer.new()
 
 func _exit_tree() -> void:
@@ -311,6 +322,17 @@ func _receive(data: Dictionary) -> void:
 				if current.distance_to(server_pos) > 1.75:
 					var y: float = game.player.global_position.y
 					game.player.global_position = Vector3(server_pos.x, y, server_pos.y)
+		"progression_state":
+			_attach_progression()
+			if progression_ui != null and is_instance_valid(progression_ui):
+				progression_ui.apply_state(data)
+		"progression_reward":
+			_attach_progression()
+			if progression_ui != null and is_instance_valid(progression_ui):
+				progression_ui.show_reward(data)
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var earned: Dictionary = data.get("earned", {})
+				chat_ui.show_notice("Shared Grove: +%d XP, +%d Bells, +1 Sentinel Leaf" % [int(earned.get("xp", 0)), int(earned.get("coins", 0))])
 		"encounter_state":
 			encounter_state = data.duplicate()
 		"encounter_hit":
@@ -379,7 +401,9 @@ func _receive(data: Dictionary) -> void:
 					retry_join["movement_protocol"] = "input_v1"
 				_send(retry_join)
 			else:
-				if chat_ui != null and is_instance_valid(chat_ui) and code.begins_with("chat_"):
+				if code == "progression_save_unavailable":
+					_warn("Shared reward could not be saved. No reward was granted.")
+				elif chat_ui != null and is_instance_valid(chat_ui) and code.begins_with("chat_"):
 					chat_ui.show_notice("Message not sent: " + code)
 				else:
 					_warn("Shared world: " + code)

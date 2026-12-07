@@ -17,6 +17,17 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
 
+## SW04/SW05 shared Grove progression and polish
+- [x] Server-owned Grove Sentinel defeat/contributor reward: 30 XP, 6 Bells, 1 Sentinel Leaf, +1 Grove Vigil objective (maximum 5)
+- [x] Account repository updates character XP/level, currency, inventory and quest in a transaction with idempotent server-minted receipt
+- [x] Guest shared trial rewards are session-only, explicitly distinguished from local story saves and durable account rewards
+- [x] Experimental server-controlled input path exposed as an **opt-in** on the unified website; default shared world unaffected
+- [x] New parchment-inspired HUD shows shared reward, inventory leaf, quest count and persistence scope
+- [ ] Real public OIDC sign-in, backed-up permanent database, recovery, account migration/deletion and full synchronized RPG quests/inventory/gear are open
+- [ ] Real simultaneous two-browser Godot movement and mobile acceptance remain open
+
+See [Shared Grove progression checkpoint](SHARED_WORLD_PROGRESSION_WAVE_2026_12_07.md).
+
 ## SW02 authenticated character ownership hardening
 - [x] Optional verified account sessions are forcibly input_v1 and cannot move, attack or chat until choosing an owned character
 - [x] Unselected account names stay invisible in nearby world roster; selected characters appear once without duplicate avatars

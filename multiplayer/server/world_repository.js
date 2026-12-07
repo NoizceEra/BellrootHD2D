@@ -5,6 +5,17 @@ const { randomUUID } = require("node:crypto");
 const CLASSES = new Set(["bellstaff","bow","blades","hammer","windhook","sage"]);
 const NAME = /^[A-Za-z0-9_]{2,20}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const REWARD_ITEM="sentinel_leaf";
+const REWARD_QUEST="grove_vigil";
+const MAX_LEVEL=50; // Match the shipped Godot Skills.LEVEL_CAP
+function advanceXp(level,xp,earned){
+ let currentLevel=Number(level),currentXp=Number(xp)+earned;
+ while(currentLevel<MAX_LEVEL&&currentXp>=60+currentLevel*60){
+  currentXp-=60+currentLevel*60;currentLevel++;
+ }
+ if(currentLevel>=MAX_LEVEL)currentXp=0;
+ return {level:currentLevel,xp:currentXp};
+}
 function createWorldRepository(pool){
  if(!pool||typeof pool.connect!=="function")throw Error("pool required");
  async function tx(work){
@@ -66,26 +77,54 @@ function createWorldRepository(pool){
   const result=await pool.query("UPDATE player_characters SET pos_x=$3,pos_z=$4,region_id=$5,revision=revision+1,updated_at=now() WHERE account_id=$1 AND character_id=$2 RETURNING revision",[accountId,characterId,x,z,regionId]);
   return result.rows.length===1;
  }
+ async function progressionForAccount(accountId,characterId){
+  const character=await characterForAccount(accountId,characterId);
+  if(!character)return null;
+  const inventory=await pool.query("SELECT item_id,quantity FROM character_inventory WHERE character_id=$1 ORDER BY item_id",[characterId]);
+  const quests=await pool.query("SELECT quest_id,stage FROM character_quests WHERE character_id=$1",[characterId]);
+  return {level:Number(character.level),xp:Number(character.xp),coins:Number(character.coins),
+   inventory:Object.fromEntries(inventory.rows.map(row=>[row.item_id,Number(row.quantity)])),
+   quests:Object.fromEntries(quests.rows.map(row=>[row.quest_id,Number(row.stage)]))};
+ }
  // Internal-only operation; never exposed as a client message or HTTP endpoint.
- async function applyEarnedReward({accountId,characterId,mutationId,coins=0,xp=0}){
+ async function applyEarnedReward({accountId,characterId,mutationId,coins=0,xp=0,items={},quests={}}){
   checkId(accountId);checkId(characterId);checkId(mutationId);
-  if(!Number.isSafeInteger(coins)||coins<0||coins>10000||!Number.isSafeInteger(xp)||xp<0||xp>10000)
+  if(!Number.isSafeInteger(coins)||coins<0||coins>10000||!Number.isSafeInteger(xp)||xp<0||xp>10000||
+    !items||typeof items!=="object"||Array.isArray(items)||
+    Object.keys(items).some(id=>id!==REWARD_ITEM||!Number.isSafeInteger(items[id])||items[id]<1||items[id]>10)||
+    !quests||typeof quests!=="object"||Array.isArray(quests)||
+    Object.keys(quests).some(id=>id!==REWARD_QUEST||quests[id]!==1))
     throw Error("invalid_reward");
   return tx(async client=>{
-   const locked=await client.query("SELECT revision,coins,xp FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
+   const locked=await client.query("SELECT revision,level,coins,xp FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
    if(!locked.rows[0])throw Error("character_not_found");
    const duplicate=await client.query("SELECT character_id,result FROM mutation_receipts WHERE mutation_id=$1",[mutationId]);
    if(duplicate.rows[0]){
     if(duplicate.rows[0].character_id!==characterId)throw Error("mutation_conflict");
     return {...duplicate.rows[0].result,duplicate:true};
    }
-   const updated=await client.query("UPDATE player_characters SET coins=coins+$3,xp=xp+$4,revision=revision+1,updated_at=now() WHERE account_id=$1 AND character_id=$2 RETURNING coins,xp,revision",[accountId,characterId,coins,xp]);
-   const receipt={coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision)};
+   const previous=locked.rows[0];
+   const next=advanceXp(previous.level,previous.xp,xp);
+   const updated=await client.query("UPDATE player_characters SET coins=coins+$3,level=$4,xp=$5,revision=revision+1,updated_at=now() WHERE account_id=$1 AND character_id=$2 RETURNING level,coins,xp,revision",[accountId,characterId,coins,next.level,next.xp]);
+   const inventory={};
+   for(const [itemId,qty]of Object.entries(items)){
+    const item=await client.query("INSERT INTO character_inventory(character_id,item_id,quantity) VALUES($1,$2,$3) ON CONFLICT(character_id,item_id) DO UPDATE SET quantity=character_inventory.quantity+EXCLUDED.quantity RETURNING quantity",[characterId,itemId,qty]);
+    inventory[itemId]=Number(item.rows[0].quantity);
+   }
+   const questProgress={};
+   for(const [questId,delta]of Object.entries(quests)){
+    const existing=await client.query("SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[characterId,questId]);
+    const stage=Math.min(5,Number(existing.rows[0]?.stage||0)+delta);
+    if(existing.rows[0])await client.query("UPDATE character_quests SET stage=$3 WHERE character_id=$1 AND quest_id=$2",[characterId,questId,stage]);
+    else await client.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,$3)",[characterId,questId,stage]);
+    questProgress[questId]=stage;
+   }
+   const receipt={level:Number(updated.rows[0].level),coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision),inventory,quests:questProgress};
    await client.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,'server_reward',$3,$4)",[mutationId,characterId,updated.rows[0].revision,JSON.stringify(receipt)]);
    return receipt;
   });
  }
- return {ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,applyEarnedReward,close:()=>pool.end()};
+ return {ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,close:()=>pool.end()};
 }
 function makePostgresRepository(connectionString){
  if(typeof connectionString!=="string"||!/^postgres(ql)?:\/\//.test(connectionString))throw Error("Postgres URL required");
@@ -93,4 +132,4 @@ function makePostgresRepository(connectionString){
  const pool=new Pool({connectionString,max:4,idleTimeoutMillis:15000,connectionTimeoutMillis:5000});
  return createWorldRepository(pool);
 }
-module.exports={createWorldRepository,makePostgresRepository};
+module.exports={createWorldRepository,makePostgresRepository,advanceXp,REWARD_ITEM,REWARD_QUEST};
