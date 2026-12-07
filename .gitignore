@@ -5,4 +5,5 @@ build/
 .env.*
 .claude/
 multiplayer/server/node_modules/
+discord-bot/node_modules/
 .vercel
