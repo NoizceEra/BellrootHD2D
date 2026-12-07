@@ -23,7 +23,7 @@
 ## Web build / broad regression
 - Full native Godot 4.7.2 `-- --selftest` on the current clean checkout: **PASS, exit 0, `selftest failures: 0`**. All regression sections completed.
 - Fresh Godot 4.7.2 Web release export: **PASS, exit 0**, generated `index.html`, `index.js`, `index.wasm` (~39.5 MB) and `index.pck` (~49.4 MB). The Web export log included existing Orra/Hesh game sheets and no unapproved Bracken, Talla, owl or Orra/Hesh candidate sheet names. This verifies packaging and export-filter selection, not gameplay inside a browser.
-- Local static HTTP server returned **HTTP 200** for `index.html`. Automated Microsoft Edge headless screenshot/gameplay did not complete on this remote Windows run; do not treat this as a browser pass.
+- Local static HTTP server returned **HTTP 200** for `index.html`; Microsoft Edge headless loaded the actual Godot Web game and produced a **1280×720 title-screen screenshot** (see [browser title evidence](images/pre_m24_web_title.png)). This verifies visual startup on desktop Edge, NOT in-game interaction, mobile input, persistence or complete browser stability.
 - Browser game-play session, IndexedDB durability across tabs, input after browser focus loss, actual mobile device performance, screenshots, accessibility review: **NOT VERIFIED** by these tests.
 
 ## Release-art boundary
