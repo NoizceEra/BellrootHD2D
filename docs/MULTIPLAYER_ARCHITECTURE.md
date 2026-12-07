@@ -1,5 +1,7 @@
 # Bellroot multiplayer networking foundation (experimental)
 
+**Hosted alpha update — December 7, 2026:** An invitation-gated isolated training-room service is deployed on Render at `wss://bellroot-coop-alpha.onrender.com/ws`. Consult [private alpha operation and boundaries](MULTIPLAYER_PRIVATE_ALPHA.md). Older text below documenting that the historical foundation branch was not publicly deployed is contextual, not the current hosting status; **full Bellroot world multiplayer remains unimplemented**.
+
 **December 7, 2026 verified checkpoint:** [Server hosting decision and repeatable local two-client evidence](MULTIPLAYER_SERVER_DECISION_2026_12_07.md). The server has a transport-level ping/pong heartbeat to remove silent peers; **18 Node tests** and local native Godot paired-client tests pass. The authoritative scene remains an isolated training cell, and no public Bellroot service has been deployed.
 
 ## Status and nonproduction boundary

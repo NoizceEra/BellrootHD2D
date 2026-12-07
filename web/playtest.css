@@ -39,3 +39,16 @@ progress{display:block;width:100%;max-width:24rem;margin:1.25rem auto .3rem;acce
 @media(max-width:40rem){#landing{padding:1.5rem 1.05rem}.cover{background:linear-gradient(180deg,#111722ce,#111722dc 52%,#10171bed),url(playtest-cover.webp) center/cover no-repeat}.brand-mark{gap:.8rem}.brand-caption{font-size:.73rem}.notes{grid-template-columns:1fr;gap:1rem;padding-top:1.15rem}.actions{margin-bottom:1.65rem}.story{margin-bottom:1.35rem}}
 @media(max-height:35rem) and (min-width:40rem){#landing{padding:1rem}.inner{padding:.3rem 0}.notes{padding-top:.6rem}.actions{margin-bottom:1rem}h1{font-size:clamp(3.6rem,8vw,6rem)}.lead{font-size:1.45rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Opt-in private training-room entry is intentionally subordinate to the solo Play CTA. */
+.private-alpha{max-width:33rem;margin:-.6rem auto 1.7rem;padding:.1rem .8rem .75rem;border-bottom:1px solid #cbb38572;color:var(--muted);font-size:.93rem}
+.private-alpha summary{cursor:pointer;color:var(--gold);font-weight:700;list-style-position:inside;padding:.4rem 0;min-height:35px}
+.private-alpha summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.private-alpha[open]{background:#1b1b25c7;border:1px solid #ac926786;border-radius:12px;padding:.6rem 1.25rem 1.1rem}
+.private-alpha p{margin:.35rem auto .7rem}
+.alpha-fields{display:grid;grid-template-columns:1fr;gap:.45rem;text-align:left}
+.alpha-fields label{font-weight:700;color:var(--gold)}
+.alpha-fields input{font:inherit;width:100%;background:#111723;color:#fff0d1;border:1px solid #b99b70;border-radius:8px;padding:.6rem .75rem;min-height:44px}
+.alpha-fields input:focus-visible{outline:3px solid #fff4c9;outline-offset:2px}
+.alpha-fields button{justify-self:center;margin-top:.45rem}
+.private-alpha .alpha-note{font-size:.83rem;margin-top:.75rem}

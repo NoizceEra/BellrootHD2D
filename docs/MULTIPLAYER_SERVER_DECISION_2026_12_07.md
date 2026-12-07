@@ -1,5 +1,7 @@
 # Bellroot Multiplayer Hosting Decision — December 7, 2026
 
+**Implementation update:** Hosting decision enacted: the dedicated Render Free Web Service [bellroot-coop-alpha](https://dashboard.render.com/web/srv-dcbd3fk9v7es738d5e10) is live and invite-gated. See [private alpha implementation](MULTIPLAYER_PRIVATE_ALPHA.md). The initial review's “not deployed” notes below refer to the prior checkpoint and are no longer current.
+
 **Decision:** keep the existing Node.js + `ws` prototype and Godot 4.7.2 `WebSocketPeer` client for an **invite-only training-cell alpha**. Prefer **one Render Web Service** when public hosting is authorized and the blockers below are addressed. Do **not** treat the prototype as synchronized Bellroot gameplay or a public MMO.
 
 **Canonical branch:** `main`, starting from commit `f241847`; no parallel feature branches are needed for this planning/hardening pass.

@@ -4,6 +4,8 @@ extends Node3D
 ## Server remains authoritative for network player and enemy positions.
 const SERVER_TICK := 0.1
 const CONNECT_TIMEOUT := 8.0
+## Render Free instances may need tens of seconds to wake after idle.
+const HOSTED_CONNECT_TIMEOUT := 90.0
 const Visual := preload("res://scripts/online_visual.gd")
 var game: Node
 var socket: WebSocketPeer = WebSocketPeer.new()
@@ -126,7 +128,7 @@ func toggle() -> void:
 	connecting = true
 	join_sent = false
 	connect_elapsed = 0.0
-	_notify("Connecting to the online prototype ...")
+	_notify("Waking private alpha server ..." if url.begins_with("wss://") else "Connecting to the online prototype ...")
 
 func _enter_online_preview() -> void:
 	if game == null or game.player == null:
@@ -214,7 +216,8 @@ func _process(delta: float) -> void:
 		return
 	if connecting:
 		connect_elapsed += delta
-		if connect_elapsed >= CONNECT_TIMEOUT:
+		var max_wait: float = HOSTED_CONNECT_TIMEOUT if url.begins_with("wss://") else CONNECT_TIMEOUT
+		if connect_elapsed >= max_wait:
 			_notify("Online connection timed out; solo game remains available")
 			disconnect_online(false)
 			return
