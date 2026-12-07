@@ -27,8 +27,11 @@ const REGION_ACCENTS := {
 	"Starfall Heights": Color("aab7ed"), "Silent Root": Color("ac9ab9")
 }
 
+const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
+
 var body_font := _serif(500)
 var title_font := _serif(700)
+var briarhand := FontVariation.new()
 
 var game: Node
 var root := Control.new()
@@ -180,6 +183,8 @@ func _skin_tree(n: Node) -> void:
 					box.texture = _art(frame)
 					if frame in PAPER_FRAMES:
 						box.set_texture_margin_all(32 if ui_skin == "storybook" else 22)
+		if n is Label and n.has_meta("briarhand_title"):
+			_apply_display_font(n)
 		if n is Label and n.has_meta("ui_ink"):
 			_apply_label_ink(n)
 		if n is Button and n.has_meta("ui_button"):
@@ -225,8 +230,15 @@ func _frame(name: String, margin := 12.0) -> StyleBoxTexture:
 ## A label in the display face.
 func _heading(parent: Node, text: String, size: int, color := CREAM) -> Label:
 	var l := _label(parent, text, size, color)
-	l.add_theme_font_override("font", title_font)
+	if size >= 24:
+		l.set_meta("briarhand_title", true)
+		_apply_display_font(l)
+	else:
+		l.add_theme_font_override("font", title_font)
 	return l
+
+func _apply_display_font(label: Label) -> void:
+	label.add_theme_font_override("font", briarhand if ui_skin == "storybook" else title_font)
 
 ## Dark ink for labels that sit on parchment.
 func _ink(l: Label, color := PARCH_INK) -> Label:
@@ -388,6 +400,8 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 	return b
 
 func build() -> void:
+	briarhand.base_font = BRIARHAND
+	briarhand.fallbacks = [title_font]
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var theme := Theme.new()
 	theme.default_font = body_font

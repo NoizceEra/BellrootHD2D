@@ -765,6 +765,9 @@ func float_text(at: Vector3, text: String, c: Color, size := 1.0) -> void:
 	l.render_priority = 10
 	l.font_size = int(50 * size)
 	l.outline_size = 14
+	if hud != null and hud.ui_skin == "storybook":
+		l.font = hud.briarhand
+		l.outline_size = maxi(5, roundi(8.0 * size))
 	l.pixel_size = 0.006
 	world.add_child(l)
 	l.global_position = at + Vector3(randf_range(-0.45, 0.45), 0.2, 0)
