@@ -743,6 +743,21 @@ func run() -> void:
 				var img: Image = Look.compose("look:%s.none.%s%d" % [o, kind, t], 0, 0)
 				drawn += 1 if img.get_used_rect().size.y > 30 else 0
 	check(drawn == Look.OUTFITS.size() * 15, "every outfit and weapon draws")
+	# R1 species layers (art-only): every outfit, hat and tool draws, mixes differ, and no species NPC is registered
+	var sp_look = preload("res://scripts/species_look.gd")
+	var sp_seen := {}
+	var sp_ok := true
+	for sp_name in sp_look.CATALOG:
+		var sp_kit: Array = sp_look.CATALOG[sp_name]
+		for sp_i in 3:
+			var sp_id: String = sp_look.id_of(sp_name, sp_kit[1][sp_i], sp_kit[2][sp_i], sp_kit[3][sp_i])
+			var sp_img: Image = sp_look.compose(sp_id, 0, 0)
+			sp_ok = sp_ok and sp_look.is_valid(sp_id) and sp_img.get_used_rect().size.y > 30
+			sp_seen[hash(sp_img.get_data())] = true
+		sp_ok = sp_ok and sp_look.compose(sp_look.id_of(sp_name, "none", "none", "none"), 4, 9).get_used_rect().size.y > 30
+	check(sp_ok and sp_seen.size() == 12, "four species draw 12 distinct dressed looks, bare body included")
+	check(not sp_look.is_valid("species:fox.nonsense.cap.wand") and sp_look.compose("species:ghost.a.b.c", 0, 0).get_used_rect().size.y == 0, "unknown species looks draw nothing")
+	check(preload("res://scripts/hero.gd").sheet_frame(sp_look.default_id("beetle"), 2, 5) != null and not Items.NPCS.has("rowan") and not Items.NPCS.has("brindle"), "species frames load through the hero sheet path and are not NPCs")
 	var bare: PackedByteArray = Look.compose("look:robe0.none.staff0", 0, 0).get_data()
 	check(bare != Look.compose("look:plate0.none.staff0", 0, 0).get_data(), "armour weights look different")
 	check(bare != Look.compose("look:robe2.none.staff0", 0, 0).get_data(), "armour tiers look different")

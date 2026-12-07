@@ -3,7 +3,8 @@ Each species gets a body layer, three outfit layers and three hat layers. Every 
 Layers are rendered with the bare body as a *holdout*: the body still hides the parts of a garment that sit behind it,
 but only the garment's own pixels are written. Stacking body, outfit, hat in that order is then occlusion-correct.
 Layers carry no outline; tools/build_species_looks.py composites them and outlines the result once.
-Usage: blender -b --factory-startup -P tools/render_species_layers.py -- [--preview] [rowan tuck marl brindle]
+Usage: blender -b --factory-startup -P tools/render_species_layers.py -- [--preview] [--tools] [rowan tuck marl brindle]
+(--tools renders only the carried-tool layers)
 """
 import os, sys, math, tempfile
 import bpy, numpy as np
@@ -169,11 +170,61 @@ def bee_petals(R):
         t = math.tau * i / 8; a.ball(h, (math.sin(t) * .22, -.02 - math.cos(t) * .2, .64), (.1, .05, .06), (255, 176, 206) if i % 2 else (255, 214, 232))
     a.ball(h, (0, -.02, .7), (.09, .09, .06), (255, 220, 120), True)
 
+
+# ---- TOOLS (carried weapons; they hang off an arm pivot so they swing with the attack frames) ------------------------------
+WOOD = (186, 140, 90)
+def hand(R, i=1, tilt=.6):
+    """Tools are tilted outward about the hand so the big chibi head does not hide them. Returns (parent, side)."""
+    arm = R["arms"][i]; sg = -1 if i == 0 else 1
+    g = a.pivot(arm, (sg * .1, -.1, -.22)); g.rotation_euler = (0, sg * tilt, 0)
+    h = a.pivot(g, (-sg * .1, .1, .22))
+    return h, sg
+def fox_wand(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .1, -.1, -.3), (sg * .14, -.13, .26), .024, WOOD)
+    a.ball(arm, (sg * .14, -.13, .34), (.08, .05, .08), GLOW, True)
+    for r in (0, math.pi / 2): a.box(arm, (sg * .14, -.13, .34), (.2, .03, .03), GOLD, (0, 0, r))
+def fox_sword(R):
+    arm, sg = hand(R); a.box(arm, (sg * .11, -.12, .08), (.05, .025, .4), SILVER, (0, 0, 0)); a.cone(arm, (sg * .11, -.12, .31), .03, .0, .1, SILVER)
+    a.box(arm, (sg * .1, -.1, -.14), (.2, .045, .04), GOLD); a.rod(arm, (sg * .1, -.1, -.14), (sg * .1, -.1, -.28), .026, BROWN); a.ball(arm, (sg * .1, -.1, -.3), (.04, .04, .04), GOLD)
+def fox_crook(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .1, -.1, -.3), (sg * .13, -.12, .36), .024, WOOD)
+    pts = [(sg * .13, -.12, .36), (sg * .19, -.12, .46), (sg * .27, -.12, .46), (sg * .31, -.12, .38), (sg * .27, -.12, .32)]
+    for p, q in zip(pts, pts[1:]): a.rod(arm, p, q, .024, WOOD)
+    a.ball(arm, (sg * .27, -.12, .27), (.045, .045, .06), GLOW, True)
+def mouse_wrench(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .1, -.1, -.28), (sg * .12, -.12, .26), .034, SILVER); a.ball(arm, (sg * .12, -.12, .32), (.1, .05, .09), SILVER); a.ball(arm, (sg * .12, -.12, .36), (.045, .06, .045), (90, 90, 100))
+def mouse_needle(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .1, -.1, -.26), (sg * .12, -.12, .38), .016, SILVER); a.cone(arm, (sg * .12, -.12, .43), .02, .0, .08, SILVER)
+    a.cone(arm, (sg * .1, -.1, -.1), .1, .08, .03, BRASS); a.ball(arm, (sg * .1, -.1, -.28), (.045, .045, .045), PINK)
+    a.ball(arm, (sg * .22, -.12, .02), (.05, .03, .05), PINK, True)
+def mouse_mallet(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .1, -.1, -.3), (sg * .12, -.12, .24), .03, WOOD); a.box(arm, (sg * .12, -.12, .32), (.22, .14, .14), (166, 116, 70))
+    for x in (-.09, .09): a.box(arm, (sg * .12 + x, -.12, .32), (.03, .15, .15), BRASS)
+def sal_lantern(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .14, -.2, -.28), (sg * .16, -.2, .42), .028, BROWN); a.rod(arm, (sg * .16, -.2, .42), (sg * .06, -.2, .5), .024, BROWN)
+    a.box(arm, (sg * .05, -.2, .38), (.13, .13, .16), (120, 96, 80)); a.ball(arm, (sg * .05, -.2, .38), (.07, .07, .085), GLOW, True)
+def sal_trident(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .1, -.1, -.3), (sg * .13, -.12, .34), .026, (120, 190, 200))
+    for x in (-.1, 0, .1): a.cone(arm, (sg * .13 + x, -.12, .46), .03, .0, .16, SILVER)
+    a.box(arm, (sg * .13, -.12, .36), (.26, .035, .035), SILVER)
+def sal_flute(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .08, -.1, -.14), (sg * .2, -.15, .3), .03, (140, 210, 150))
+    for k in range(3): a.ball(arm, (sg * (.11 + .035 * k), -.145, -.06 + .12 * k), (.02, .02, .02), (50, 70, 50))
+    for x, z in ((.3, .4), (.38, .5)): a.ball(arm, (sg * x, -.15, z), (.05, .035, .05), GLOW, True)
+def bee_trowel(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .12, -.1, -.26), (sg * .14, -.12, .12), .03, BROWN); a.box(arm, (sg * .14, -.12, .24), (.1, .03, .18), SILVER)
+def bee_spear(R):
+    arm, sg = hand(R); a.rod(arm, (sg * .1, -.1, -.34), (sg * .13, -.12, .5), .026, WOOD); a.cone(arm, (sg * .13, -.12, .62), .06, .0, .2, SILVER)
+    a.ball(arm, (sg * .13, -.12, .46), (.05, .05, .07), (214, 70, 80))
+def bee_buckler(R):
+    arm, sg = hand(R, 0, 0.0); a.cone(arm, (sg * .12, -.2, -.12), .24, .24, .05, (190, 200, 214), (math.pi / 2, 0, 0))
+    a.cone(arm, (sg * .12, -.25, -.12), .16, .16, .03, (214, 70, 80), (math.pi / 2, 0, 0)); a.ball(arm, (sg * .12, -.28, -.12), (.06, .04, .06), GOLD)
+
 LAYERS = {
-    "rowan": [("outfit", "courier", fox_courier), ("outfit", "woodland", fox_woodland), ("outfit", "festival", fox_festival), ("hat", "cap", fox_cap), ("hat", "flowers", fox_flowers), ("hat", "circlet", fox_circlet)],
-    "tuck": [("outfit", "tinker", mouse_tinker), ("outfit", "baker", mouse_baker), ("outfit", "squire", mouse_squire), ("hat", "goggles", mouse_goggles), ("hat", "toque", mouse_toque), ("hat", "acorn", mouse_acorn)],
-    "marl": [("outfit", "leaf", sal_leaf), ("outfit", "star", sal_star), ("outfit", "shell", sal_shell), ("hat", "lily", sal_lily), ("hat", "tiara", sal_tiara), ("hat", "mushroom", sal_mushroom)],
-    "brindle": [("outfit", "garden", bee_garden), ("outfit", "knight", bee_knight), ("outfit", "herald", bee_herald), ("hat", "straw", bee_straw), ("hat", "helm", bee_helm), ("hat", "petals", bee_petals)],
+    "rowan": [("outfit", "courier", fox_courier), ("outfit", "woodland", fox_woodland), ("outfit", "festival", fox_festival), ("hat", "cap", fox_cap), ("hat", "flowers", fox_flowers), ("hat", "circlet", fox_circlet), ("tool", "wand", fox_wand), ("tool", "sword", fox_sword), ("tool", "crook", fox_crook)],
+    "tuck": [("outfit", "tinker", mouse_tinker), ("outfit", "baker", mouse_baker), ("outfit", "squire", mouse_squire), ("hat", "goggles", mouse_goggles), ("hat", "toque", mouse_toque), ("hat", "acorn", mouse_acorn), ("tool", "wrench", mouse_wrench), ("tool", "needle", mouse_needle), ("tool", "mallet", mouse_mallet)],
+    "marl": [("outfit", "leaf", sal_leaf), ("outfit", "star", sal_star), ("outfit", "shell", sal_shell), ("hat", "lily", sal_lily), ("hat", "tiara", sal_tiara), ("hat", "mushroom", sal_mushroom), ("tool", "lantern", sal_lantern), ("tool", "trident", sal_trident), ("tool", "flute", sal_flute)],
+    "brindle": [("outfit", "garden", bee_garden), ("outfit", "knight", bee_knight), ("outfit", "herald", bee_herald), ("hat", "straw", bee_straw), ("hat", "helm", bee_helm), ("hat", "petals", bee_petals), ("tool", "trowel", bee_trowel), ("tool", "spear", bee_spear), ("tool", "buckler", bee_buckler)],
 }
 
 def holdout_material():
@@ -185,7 +236,7 @@ def holdout_material():
 def meshes():
     return {o for o in bpy.data.objects if o.type == "MESH"}
 
-def render_species(name, preview):
+def render_species(name, preview, tools_only=False):
     species = s.BUILD[name]
     sc = a.setup_scene(); sc.render.image_settings.file_format = "PNG"
     rig = s.build(species, False)
@@ -195,7 +246,7 @@ def render_species(name, preview):
     hold = holdout_material(); original = {o: o.data.materials[0] for o in body}
     temp = os.path.join(tempfile.gettempdir(), "bellroot_species_layer.png")
     sc.render.filepath = temp
-    keys = [("body", "body")] + [(k, v) for k, v, _ in LAYERS[name]]
+    keys = ([] if tools_only else [("body", "body")]) + [(k, v) for k, v, _ in LAYERS[name] if not tools_only or k == "tool"]
     sheets = {k: np.zeros((640, 1200, 4), np.float32) for k in keys}
     dirs = (0, 4) if preview else range(8); cols = (0,) if preview else range(15)
     for d in dirs:
@@ -220,4 +271,4 @@ def render_species(name, preview):
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    for n in [n for n in s.BUILD if n in args] or list(s.BUILD): render_species(n, "--preview" in args)
+    for n in [n for n in s.BUILD if n in args] or list(s.BUILD): render_species(n, "--preview" in args, "--tools" in args)

@@ -12,10 +12,13 @@ const PIXEL := 0.025
 const FEET := 9
 static var _frames := {}
 const Look := preload("res://scripts/look.gd")
+const SpeciesLook := preload("res://scripts/species_look.gd")
 
 static func sheet_frame(id: String, dir: int, col: int) -> Texture2D:
 	if id.begins_with("look:"):
 		return Look.frame(id, dir, col)
+	if id.begins_with("species:"):
+		return SpeciesLook.frame(id, dir, col)
 	var key := "%s/%d/%d" % [id, dir, col]
 	if not _frames.has(key):
 		var t := AtlasTexture.new()
@@ -29,7 +32,7 @@ static func portrait(id: String) -> AtlasTexture:
 	var key := id + "/portrait"
 	if not _frames.has(key):
 		var t := AtlasTexture.new()
-		t.atlas = Look.frame(id, 0, 0) if id.begins_with("look:") else load("res://art/heroes/%s.png" % id)
+		t.atlas = Look.frame(id, 0, 0) if id.begins_with("look:") else (SpeciesLook.frame(id, 0, 0) if id.begins_with("species:") else load("res://art/heroes/%s.png" % id))
 		t.region = Rect2(8, 2, 64, 72)
 		_frames[key] = t
 	return _frames[key]

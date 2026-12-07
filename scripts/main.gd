@@ -1,6 +1,9 @@
 extends Node3D
 ## Builds Bellroot's first region in code: Chimecross and the lower Orchard Boughs.
 
+const SpeciesLook := preload("res://scripts/species_look.gd")
+const Hero := preload("res://scripts/hero.gd")
+const Unit := preload("res://scripts/unit.gd")
 const Player := preload("res://scripts/player.gd")
 const Game := preload("res://scripts/game.gd")
 const Tests := preload("res://scripts/tests.gd")
@@ -861,6 +864,21 @@ func _screenshot(path: String) -> void:
 			(n as Label3D).modulate.a = 0.0
 	if "--village" in args:
 		_party(Vector3(0.6, 0, 2.2), [])
+	if "--species-preview" in args:
+		# Art-only review: the four R1 species dressed in two different kits. These are plain sprites, not NPCs.
+		_party(Vector3(0.6, 0, 2.2), [])
+		var species_at := player.position
+		var column := 0
+		for species in SpeciesLook.CATALOG:
+			var kit: Array = SpeciesLook.CATALOG[species]
+			for row in 2:
+				var sprite := Sprite3D.new()
+				Unit.setup_sprite(sprite, SpeciesLook.frame(SpeciesLook.id_of(species, kit[1][row], kit[2][row], kit[3][row]), 0, 0))
+				sprite.pixel_size = Hero.PIXEL
+				sprite.offset = Vector2(0, Hero.CELL / 2.0 - Hero.FEET)
+				sprite.position = species_at + Vector3(-3.0 + column * 2.0, 0, -1.2 + row * 2.2)
+				game.world.add_child(sprite)
+			column += 1
 	if "--galecrest" in args:
 		_party(Cloudgrove.CENTRE + Vector3(28, 0, -57), [])
 	if "--lodge-counter" in args:
