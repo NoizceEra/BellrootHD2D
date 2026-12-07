@@ -22,6 +22,9 @@ The original 3D-rendered owl NPC art pack is documented at [OWL_SPECIES_ART.md](
 ## TURTLE-R1 production NPC art (Blender)
 [Production milestone](TURTLE_R1_PRODUCTION.md) and [task checklist](TURTLE_R1_TASKS.md). Bracken and Talla have original rigged 3D turtle bodies, real eight-direction 15-frame sprite sheets, and new portraits; Bracken/Talla NPC registration withdrawn pending the species approval gate; existing Orra/Hesh remain. Godot in-world and browser QA pending. See [Species Art Approval Gate](SPECIES_ART_APPROVAL_GATE.md).
 
+## Current multi-species scale review (development-only)
+[Species and story build wave](CURRENT_BUILD_WAVE_SPECIES_AND_STORY.md) now generates an actual 80px frog / Orra turtle / Bracken / Talla / Archivist / Wayfinder comparison image from the existing game atlases. The existing Orra/Hesh sprite style needs careful production remaking without changing their quest/dialogue identity. New turtle and owl archetypes remain art-only pending review.
+
 ## Milestone schedule
 | ID | Priority | Scope | Deliverables and acceptance |
 | --- | --- | --- | --- |
