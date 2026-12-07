@@ -1,5 +1,6 @@
 # Milestone 21: Professions — Field Journal pilots
-Status: ACTIVE — first implementation slice, unmerged. December 6, 2026.
+Status: MERGED PILOT / NATIVE TARGETED PASS; broader profession features and mobile review open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 
 ## Implemented
 Four optional, region-locked Field Journal actions: Reedmarsh angling (two Gale Feathers to prepare a Shore Meal), Weeping Roots herbalism (two Rootbark and one Mist Drop for a Tonic), Amber Fields archiving (one Feather and one Bark for twenty Chimes), and Emberdeep artisan work (two Pith and one Feather for Ember Resin). Each pays only after consuming supplies; each records repeat counts in an optional professions save dictionary. No time gate, new playable race, or server state. This is a field-work pilot, not a complete fishing minigame or visual gathering system.

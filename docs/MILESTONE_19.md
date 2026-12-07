@@ -1,5 +1,6 @@
 # Starfall Heights — The Falling Measure
-Status: ACTIVE DEVELOPMENT (December 6, 2026). This feature branch is **not merged to production**.
+Status: MERGED FIRST SLICE / NATIVE TARGETED PASS; content and mobile review open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 
 ## Story and implementation
 A crooked sky track, mismatched shadows and a crater with no verified fragment preserve two readings—an object overhead versus imperfect viewing and time marks—without identifying its source.

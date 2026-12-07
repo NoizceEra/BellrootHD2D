@@ -1,5 +1,6 @@
 # Milestone 23: Party — Injury-preserving ally scaling and HP feedback
-Status: ACTIVE — first implementation slice, unmerged. December 6, 2026.
+Status: MERGED FIRST SLICE / NATIVE TARGETED PASS; party HUD/device review open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 
 ## Implemented
 When a player gains levels, recruited companions preserve their existing health fraction instead of receiving a free full heal; downed allies remain downed, and explicit refills still work. Companion overhead labels expose HP percentage or downed countdown. Five callings, eight Chorlings, party limit, class mix rules and combat abilities are unchanged.

@@ -1,5 +1,6 @@
 # Emberdeep — The Furnace Ledger
-Status: ACTIVE DEVELOPMENT (December 6, 2026). This feature branch is **not merged to production**.
+Status: MERGED FIRST SLICE / NATIVE TARGETED PASS; content and mobile review open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 
 ## Story and implementation
 The kiln's charcoal, a double-stamped tool and a buried cooling plan support competing explanations of how craftwork survived drought, not claims of ancient resurrection.

@@ -1,5 +1,6 @@
 # Milestone 22: Dungeons — Finite first-clear caches
-Status: ACTIVE — first implementation slice, unmerged. December 6, 2026.
+Status: MERGED FIRST SLICE / NATIVE TARGETED PASS; dungeon balance and mobile review open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 
 ## Implemented
 Existing dungeon guardian and repeatable random tier-gear behavior remains intact. Six finite dungeon IDs now award a modest biome-appropriate material cache only on their first recorded completion (Bark, Pith, Mist, Spark, Feather or Shard). Uses existing flags.dungeons clear counts with no save migration. Hollow Belfry continues its unlimited floor loop without finite-caches.

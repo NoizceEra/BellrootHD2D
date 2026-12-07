@@ -1,5 +1,6 @@
 # Milestone 17 — Glasswater Shore: The Shore That Keeps Two Faces
-Date: December 6, 2026. Status: ACTIVE FIRST SLICE, not a release.
+Date: December 6, 2026. Status: MERGED FIRST SLICE / NATIVE TARGETED PASS; native visuals and mobile review open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 
 ## Narrative
 The level-22 Glasswater Shore preserves incompatible reflections without resolving their cause. Neri, a local shore archivist, records two differing images of a mooring post. Venn, a glazier, suspects an optical flaw; a knot shown in one reflection, absent on the real post, keeps the disagreement unresolved. Neither testimony proves a duplicated age, a portal, a lost people, or the truth about the Great Bell.

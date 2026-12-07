@@ -39,7 +39,14 @@ func _initialize() -> void:
             push_error("M23_FAIL: explicit refill broken " + class_id)
             quit(1)
             return
+        # This SceneTree smoke never enters build_body(), so the Unit's
+        # detached Sprite3D/Label3D and the stub player are not node children.
+        # Release them explicitly to avoid false-positive renderer/ObjectDB leaks.
+        ally.sprite.free()
+        ally.plate.free()
         ally.free()
+        game.player.free()
+        game.free()
         print("M23_PASS: " + class_id)
     print("M23_COMBAT_PASS: every class preserves injuries, downed status and explicit refill")
     quit(0)

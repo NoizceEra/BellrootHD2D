@@ -1,6 +1,7 @@
 # Milestone 15 — Platform Reliability, Touch and Save Recovery
 Last updated: December 6, 2026
-Status: ACTIVE — not yet production.
+Status: MERGED / NATIVE TARGETED PASS; real-device WebGL and browser recovery still open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 
 ## Release baseline
 M14 Reedmarsh and visual/environmental polish PRs #8–#10 merged. The production Bellroot deployment for commit f69103a was READY. Frog/toad playable identity, turtle NPCs, regional weather, Cloudgrove choice and saved story flags remain unchanged.

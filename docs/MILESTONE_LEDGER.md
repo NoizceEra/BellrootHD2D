@@ -1,6 +1,8 @@
 # Bellroot: Milestone Ledger and Release Gates
 Version 1.1 | December 6, 2026 | Engineering status reconciled with main, not automatic canon approval
-Current checkpoint: [ROADMAP_STATUS_AUDIT_2026_12_06.md](ROADMAP_STATUS_AUDIT_2026_12_06.md). Historical native test counts are not fresh combined-main validation.
+Current **pre-M24 engineering checkpoint**: [PRE_M24_GATE_REPORT.md](PRE_M24_GATE_REPORT.md) records targeted M15–M23 tests, the native regression and Web export, plus remaining hardware/approval gates.
+
+Historical checkpoint: [ROADMAP_STATUS_AUDIT_2026_12_06.md](ROADMAP_STATUS_AUDIT_2026_12_06.md). Historical native test counts are not fresh combined-main validation.
 
 Canonical forward-looking queue. Read with ROADMAP.md, NARRATIVE_GDD.md, WORLD_AND_MULTIPLAYER_GDD.md, DECISIONS.md, and the Master GDD when available. Established frog/toad protagonists, Cloudgrove choice, local quest gates, and fixed regional weather remain unchanged.
 
@@ -23,15 +25,15 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M12 | SHIPPED | Wick/Morel dialogue, recollections, regional stewardship | 437 regressions; production READY at 5543fc2 |
 | M13 | SHIPPED | Reedmarsh three-stage contact, Orra/Hesh NPCs, three outfits each | PR #6 merged; included in production, native QA passed; physical mobile WebGL still unverified |
 | M14 | SHIPPED | Three-step safe-passage restoration, real materials and ribbons | PR #8 merged, live with visual and environmental releases; native tests passed |
-| M15 | MERGED / QA OPEN | Validated save backups, touch focus/joystick safety, lite particle budgets | Source first slices on main; combined native/IndexedDB/context-loss and iOS/Android touch QA remain |
-| M16 | MERGED FIRST SLICE / QA OPEN | Amber Fields: The Kept Seed; three records, Ilex/Bram disagreement | In-world scene, regional progression and platform checks pending |
-| M17 | MERGED FIRST SLICE / QA OPEN | Glasswater Shore: The Shore That Keeps Two Faces | Witness/shore restoration, environment and mobile gates pending |
-| M18 | MERGED FIRST SLICE / QA OPEN | Emberdeep: The Furnace Ledger and finite kiln upkeep | Resource sinks, native/full regression and mobile QA pending |
-| M19 | MERGED FIRST SLICE / QA OPEN | Starfall Heights: The Falling Measure and survey commission | Solo walkthrough, finite rewards and mobile QA pending |
-| M20 | MERGED FIRST SLICE / QA OPEN | Silent Root: The Interval Without an Echo and quiet ledger | Native/late-game navigation, story and mobile QA pending |
-| M21 | MERGED PILOT / QA OPEN | Four resource-funded region-locked Field Journal professions | Save/serialization, economy, native journal and mobile UI acceptance pending |
-| M22 | MERGED FIRST SLICE / QA OPEN | First-clear finite dungeon biome caches preserving repeatable drops | Duplicates, integrated native regression and mobile checks pending |
-| M23 | MERGED FIRST SLICE / QA OPEN | Companion HP-ratio preservation, overhead health and downed state | Calling regression, overhead accessibility and actual mobile party QA pending |
+| M15 | MERGED / NATIVE PASS; DEVICE QA OPEN | Validated save backups, touch focus/joystick safety, lite particle budgets | Source merged and native gate PASS; IndexedDB/context-loss and physical iOS/Android touch QA remain |
+| M16 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Amber Fields: The Kept Seed; three records, Ilex/Bram disagreement | Native story/NPC tests PASS; visual walkthrough and physical mobile QA pending |
+| M17 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Glasswater Shore: The Shore That Keeps Two Faces | Native story/NPC tests PASS; shore visual walkthrough and mobile QA pending |
+| M18 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Emberdeep: The Furnace Ledger and finite kiln upkeep | Paid commission and full native regression PASS; balancing and mobile QA pending |
+| M19 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Starfall Heights: The Falling Measure and survey commission | One-time rewards and native regression PASS; visual route review and mobile QA pending |
+| M20 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Silent Root: The Interval Without an Echo and quiet ledger | Native narrative and regression PASS; late-game visual route and mobile QA pending |
+| M21 | MERGED PILOT / NATIVE PASS; DEVICE QA OPEN | Four resource-funded region-locked Field Journal professions | Save/serialization, economy, native journal and mobile UI acceptance pending |
+| M22 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | First-clear finite dungeon biome caches preserving repeatable drops | Duplicate/first-clear logic and native regression PASS; balancing and mobile QA pending |
+| M23 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Companion HP-ratio preservation, overhead health and downed state | Five-callings native regression PASS; overhead accessibility and mobile party QA pending |
 | M24 | PREPARATORY JOURNAL SLICE / CLIMAX PLANNED | Cross-region Converging Accounts displays only discovered records; first-game climax and Cloudgrove callback not implemented | Owner-approved ending, gameplay, save and native/mobile QA pending; see CURRENT_BUILD_WAVE_SPECIES_AND_STORY.md |
 | M25 | PARTIAL MERGED / RELEASE GATE OPEN | Offline save-fixture checker; full solo beta/release still pending | Godot 4.7.2 main-derived selftest completed with zero failures on Dec 6; Python save fixtures passed; representative legacy/current saves, recovery, physical mobile and publishing pending |
 

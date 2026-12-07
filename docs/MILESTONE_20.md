@@ -1,5 +1,6 @@
 # Milestone 20 — The Silent Root: The Interval Without an Echo
-Status: ACTIVE DEVELOPMENT, not production. December 6, 2026.
+Status: MERGED FIRST SLICE / NATIVE TARGETED PASS; content and mobile review open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 
 ## Optional chapter
 Three sequential late-game level-42 observations ask why a small instrument makes no sound near the Silent Root, without claiming the Great Bell is absent or time has stopped.

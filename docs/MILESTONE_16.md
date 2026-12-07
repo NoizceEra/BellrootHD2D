@@ -1,5 +1,6 @@
 # Milestone 16 — Amber Fields Preservation Mystery
-Status: ACTIVE FIRST SLICE, not finished. Updated December 6, 2026.
+Status: MERGED FIRST SLICE / NATIVE TARGETED PASS; native visuals and mobile review open (December 6, 2026).
+**Current main integration note:** This status supersedes historical branch/PR wording below. Native focused checks verified; full release and physical mobile gates remain separate. See [Pre-M24 Gate Report](PRE_M24_GATE_REPORT.md).
 Dependency: M15's native save/touch/performance fixes and the physical mobile QA gate remain unresolved. This separate branch starts independent optional story content but must not bypass that release policy.
 
 ## Player experience: The Kept Seed
