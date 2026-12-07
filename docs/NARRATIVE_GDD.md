@@ -99,6 +99,10 @@ For future writers and development agents:
 
 Next narrative decisions: confirm the official name of the Great Tree; decide how local bells relate to the Great Bell; establish what Elder Wren knows; define the first game's ending and its unresolved hook; approve the four age names; determine whether the Unrung is a realm, condition or both.
 
+## M24 story convergence workstream (not approved canon)
+
+A proposed first-game ending structure now lives in [M24 Story Convergence Treatment](M24_STORY_CONVERGENCE_TREATMENT.md). It ties M16–M20's individual disputed records to a practical Chimecross restoration, retains Cloudgrove's existing tie/free branch, and leaves the Great Bell's origin and chronology unresolved. This is narrative planning only: **no ending quest, new owl/turtle NPC, or final cosmological revelation is authorized or implemented**. Owner approval and Master GDD reconciliation are required before coding M24.
+
 ## Reference baseline
 Repository: https://github.com/NoizceEra/BellrootHD2D
 

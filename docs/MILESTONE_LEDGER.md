@@ -1,11 +1,13 @@
 # Bellroot: Milestone Ledger and Release Gates
-Version 1.0 | December 6, 2026 | Engineering plan, not automatic canon approval
+Version 1.1 | December 6, 2026 | Engineering status reconciled with main, not automatic canon approval
+Current checkpoint: [ROADMAP_STATUS_AUDIT_2026_12_06.md](ROADMAP_STATUS_AUDIT_2026_12_06.md). Historical native test counts are not fresh combined-main validation.
 
 Canonical forward-looking queue. Read with ROADMAP.md, NARRATIVE_GDD.md, WORLD_AND_MULTIPLAYER_GDD.md, DECISIONS.md, and the Master GDD when available. Established frog/toad protagonists, Cloudgrove choice, local quest gates, and fixed regional weather remain unchanged.
 
 ## Status meanings
 - SHIPPED: merged to main and production Vercel READY, not merely a successful PR.
 - READY: code and core automated tests pass, release checks pending.
+- MERGED / QA OPEN: source landed on main; combined native, browser, and physical device gates are still unverified.
 - ACTIVE: work underway on a feature branch.
 - PLANNED: proposed sequential scope, not a release-date or lore commitment.
 - CONDITIONAL: owner decision, server operations and budget required.
@@ -21,17 +23,17 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M12 | SHIPPED | Wick/Morel dialogue, recollections, regional stewardship | 437 regressions; production READY at 5543fc2 |
 | M13 | SHIPPED | Reedmarsh three-stage contact, Orra/Hesh NPCs, three outfits each | PR #6 merged; included in production, native QA passed; physical mobile WebGL still unverified |
 | M14 | SHIPPED | Three-step safe-passage restoration, real materials and ribbons | PR #8 merged, live with visual and environmental releases; native tests passed |
-| M15 | ACTIVE (draft PRs #11-13) | Validated save backups, touch focus/joystick safety, lite particle budgets | 439 native integrated tests PASS; hardware iOS/Android session, IndexedDB/context loss and final preview release gate outstanding |
-| M16 | ACTIVE (first slice) | Amber Fields: The Kept Seed, three sequential records with Ilex/Bram conflicting viewpoints | MILESTONE_16.md; native scene, talkable witnesses, resin-craft commission, platform QA remain |
-| M17 | ACTIVE (first slice) | Glasswater Shore: The Shore That Keeps Two Faces, three sequential reflections and two disputed accounts | MILESTONE_17.md; actual witness actors, shore restoration work, zone/visual QA and mobile gate outstanding |
-| M18 | ACTIVE (first slice) | Emberdeep — The Furnace Ledger: three ordered records and Cinder and Ashen NPCs | MILESTONE_18.md; real Bank the Kiln material sink, world smoke, full regression, manual/mobile gates |
-| M19 | ACTIVE (first slice) | Starfall Heights — The Falling Measure: three staged sky records, Lyra/Fen NPC witnesses and finite survey commission | MILESTONE_19.md; full integration regression, manual walkability and mobile gates |
-| M20 | ACTIVE (first slice) | Silent Root: The Interval Without an Echo, Nima/Kell's disputed measurements and a finite preservation commission | MILESTONE_20.md: native regression, mobile/late-game navigation and lore acceptance |
-| M21 | ACTIVE (pilot) | Professions: four resource-funded region-locked Field Journal actions | See MILESTONE_21.md; inventory/serialization checks, native journal QA and actual mobile release gate |
-| M22 | ACTIVE (first slice) | Finite dungeons: first-clear biome cache without removing repeatable gear rewards | MILESTONE_22.md; six one-time material reward tests, native 449 PASS, mobile review pending |
-| M23 | ACTIVE (first slice) | Party scaling preserves injured HP ratios and downed state; overhead ally health indicators | MILESTONE_23.md; five calling tests and full native 449 PASS, physical readability/party QA outstanding |
-| M24 | PLANNED | First-game climax, Cloudgrove callback and open mystery hook | Owner-approved narrative outcome, intact regional choices, satisfying local resolution |
-| M25 | PLANNED | Solo beta/release candidate, save migrations, accessibility and packaging | No severe regressions, desktop and mobile actual playthroughs, tested recovery and publishing checklist |
+| M15 | MERGED / QA OPEN | Validated save backups, touch focus/joystick safety, lite particle budgets | Source first slices on main; combined native/IndexedDB/context-loss and iOS/Android touch QA remain |
+| M16 | MERGED FIRST SLICE / QA OPEN | Amber Fields: The Kept Seed; three records, Ilex/Bram disagreement | In-world scene, regional progression and platform checks pending |
+| M17 | MERGED FIRST SLICE / QA OPEN | Glasswater Shore: The Shore That Keeps Two Faces | Witness/shore restoration, environment and mobile gates pending |
+| M18 | MERGED FIRST SLICE / QA OPEN | Emberdeep: The Furnace Ledger and finite kiln upkeep | Resource sinks, native/full regression and mobile QA pending |
+| M19 | MERGED FIRST SLICE / QA OPEN | Starfall Heights: The Falling Measure and survey commission | Solo walkthrough, finite rewards and mobile QA pending |
+| M20 | MERGED FIRST SLICE / QA OPEN | Silent Root: The Interval Without an Echo and quiet ledger | Native/late-game navigation, story and mobile QA pending |
+| M21 | MERGED PILOT / QA OPEN | Four resource-funded region-locked Field Journal professions | Save/serialization, economy, native journal and mobile UI acceptance pending |
+| M22 | MERGED FIRST SLICE / QA OPEN | First-clear finite dungeon biome caches preserving repeatable drops | Duplicates, integrated native regression and mobile checks pending |
+| M23 | MERGED FIRST SLICE / QA OPEN | Companion HP-ratio preservation, overhead health and downed state | Calling regression, overhead accessibility and actual mobile party QA pending |
+| M24 | PLANNED | First-game climax and Cloudgrove callback | Candidate treatment in M24_STORY_CONVERGENCE_TREATMENT.md; owner's final outcome and implementation pending |
+| M25 | PARTIAL MERGED / RELEASE GATE OPEN | Offline save-fixture checker; full solo beta/release still pending | Python six tests passed; representative legacy/current saves, Godot recovery, device runs and publishing pending |
 
 ## Conditional hosted multiplayer, not currently public MMO
 | ID | Status | Objective and gate |
