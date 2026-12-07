@@ -87,6 +87,8 @@ var dialog_panel: PanelContainer
 var dialog_name: Label
 var dialog_label: Label
 var title_screen: Control
+var title_center: CenterContainer
+var calling_scroll: ScrollContainer
 var select_panel: Control
 var pause_menu: Control
 var vignette: ColorRect
@@ -413,7 +415,7 @@ func build() -> void:
 	turn_card.color = Color(0.05, 0.03, 0.1, 0.96)
 	root.add_child(turn_card)
 	turn_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var ask := _heading(turn_card, "Turn your phone sideways", 34, Color("ffe08a"))
+	var ask := _heading(turn_card, "Rotate to landscape", 27, Color("ffe08a"))
 	ask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ask.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -421,6 +423,8 @@ func build() -> void:
 	turn_card.visible = false
 	rebuild_hotbar()
 	hud_root.visible = false
+	# Orientation/window changes also update the logical mobile UI canvas.
+	get_viewport().size_changed.connect(func(): apply_layout.call_deferred())
 
 func _face(w: float, h: float) -> TextureRect:
 	var t := TextureRect.new()
@@ -746,7 +750,8 @@ func _build_title() -> void:
 	motes.color = Color(1.0, 0.9, 0.55, 0.75)
 	title_screen.add_child(motes)
 	title_screen.move_child(motes, 2)
-	(v.get_parent() as Control).anchor_right = 0.5
+	title_center = v.get_parent() as CenterContainer
+	title_center.anchor_right = 0.5
 	var card := _panel(30)
 	v.add_child(card)
 	var menu := VBoxContainer.new()
@@ -772,10 +777,18 @@ func _build_select() -> void:
 	var sv := _screen(0.86)
 	select_panel = sv.get_meta("screen")
 	_heading(sv, "Choose your calling", 36, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centre_text(sv, "A starting kit: weapon, armour and skills can all be changed later", 16, CREAM)
+	var subtitle := _label(sv, "A starting kit: weapon, armour and skills can all be changed later", 16, CREAM)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	calling_scroll = ScrollContainer.new()
+	calling_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	calling_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	calling_scroll.scroll_deadzone = 8
+	sv.add_child(calling_scroll)
 	var grid := HBoxContainer.new()
 	grid.add_theme_constant_override("separation", 8)
-	sv.add_child(grid)
+	calling_scroll.add_child(grid)
 	for id in Data.CLASSES:
 		var c: Dictionary = Data.CLASSES[id]
 		var el: String = c.element
@@ -901,9 +914,13 @@ func show_select() -> void:
 
 ## The five calling cards share whatever width the screen has.
 func _size_cards() -> void:
-	var w := clampf((root.get_viewport_rect().size.x - 60.0) / 5.0 - 8.0, 168.0, 236.0)
+	var screen_w: float = root.size.x
+	var compact: bool = screen_w < 850.0
+	var w: float = 220.0 if compact else clampf((screen_w - 60.0) / 5.0 - 8.0, 168.0, 236.0)
 	for b in select_cards:
 		b.custom_minimum_size.x = w
+	if is_instance_valid(calling_scroll):
+		calling_scroll.custom_minimum_size = Vector2(maxf(260.0, minf(screen_w - 80.0, 360.0)), 360.0)
 
 ## Shows as much of `body` as the screen can hold; the rest scrolls.
 func fit(scroll: ScrollContainer, body: Control) -> void:
@@ -974,9 +991,26 @@ func flip_menu(step: int) -> bool:
 	return true
 
 ## Rearranges the screen for fingers or for mouse and keys.
+## Match logical UI width to a real narrow screen, not always the 1280px desktop baseline.
+## The 3D world and quest logic remain unchanged; desktop keeps its original scale.
+static func _design_size(window_size: Vector2i) -> Vector2i:
+	if window_size.x <= 480:
+		return Vector2i(480, 720)
+	if window_size.x < 800:
+		return Vector2i(640, 720)
+	if window_size.x < 1140 and window_size.y < 650:
+		return Vector2i(960, 720)
+	return Vector2i(1280, 720)
+
 func apply_layout() -> void:
+	var physical: Vector2i = DisplayServer.window_get_size()
+	var desired: Vector2i = _design_size(physical)
+	if get_window().content_scale_size != desired:
+		get_window().content_scale_size = desired
 	var on: bool = touch.active
-	var narrow: bool = root.get_viewport_rect().size.x < 1140.0 or bool(game.options.get("compact_hud", false))
+	var narrow: bool = physical.x < 1140 or bool(game.options.get("compact_hud", false))
+	if is_instance_valid(title_center):
+		title_center.anchor_right = 1.0 if physical.x < physical.y and physical.x < 800 else 0.5
 	get_window().content_scale_factor = float(game.options.ui) * (1.15 if on else 1.0)
 	dock.visible = not on
 	corner_box.visible = not on
@@ -1100,7 +1134,8 @@ func zone_at(p: Vector3) -> String:
 
 func refresh(delta: float) -> void:
 	var view := root.get_viewport_rect().size
-	turn_card.visible = touch.active and view.y > view.x
+	# Title/character selection work in portrait; ask for landscape only during gameplay.
+	turn_card.visible = touch.active and game.started and view.y > view.x
 	var p: Node = game.player
 	hurt = maxf(0.0, hurt - delta * 1.8)
 	var low := 0.0

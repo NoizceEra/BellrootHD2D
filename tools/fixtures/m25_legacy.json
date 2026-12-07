@@ -1,0 +1,80 @@
+{
+  "class": "priest",
+  "flags": {
+    "bag": {
+      "potion_blue": 1.0,
+      "potion_red": 2.0
+    },
+    "bank": {},
+    "bank_chimes": 0.0,
+    "belfry": 0.0,
+    "bells_restored": [],
+    "bounty": 0.0,
+    "branch": false,
+    "cache": false,
+    "chests": [],
+    "chorlings": [],
+    "chorus": false,
+    "coins": 40.0,
+    "companion": "",
+    "dew": 0.0,
+    "discovered_regions": [
+      "Chimecross"
+    ],
+    "done": false,
+    "gear": {
+      "armour": "a_light0",
+      "weapon": "w_staff0"
+    },
+    "inspected_sites": [],
+    "kills": 0.0,
+    "mastery": {},
+    "murmurs": [],
+    "rain_bell": false,
+    "restored_sites": [],
+    "roster": [
+      {
+        "armour": "a_light0",
+        "build": {
+          "attrs": {
+            "spirit": 4.0,
+            "vigor": 1.0
+          },
+          "learned": [],
+          "loadout": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "mods": {},
+          "ranks": {},
+          "talents": {}
+        },
+        "class": "bellstaff",
+        "level": 1.0,
+        "mastery": {},
+        "weapon": "w_staff0",
+        "xp": 0.0
+      }
+    ],
+    "silver": 0.0,
+    "sky": "",
+    "sky_rep": 0.0,
+    "sluices": [],
+    "taken": [],
+    "talked": false,
+    "testimonies": [],
+    "warden": false,
+    "wood": 0.0
+  },
+  "level": 1.0,
+  "pos": [
+    0.600000023841858,
+    1.79999995231628
+  ],
+  "waystones": [
+    "Chimecross"
+  ],
+  "xp": 0.0
+}

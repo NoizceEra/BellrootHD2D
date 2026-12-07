@@ -35,7 +35,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M22 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | First-clear finite dungeon biome caches preserving repeatable drops | Duplicate/first-clear logic and native regression PASS; balancing and mobile QA pending |
 | M23 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Companion HP-ratio preservation, overhead health and downed state | Five-callings native regression PASS; overhead accessibility and mobile party QA pending |
 | M24 | FIRST PLAYABLE SLICE / NATIVE PASS; DEVICE QA OPEN | Chimecross lantern-crossing climax, three-Discord watch, four-Rootbark repair, visible braces, finite rewards and saved Cloudgrove callback | [Milestone 24](MILESTONE_24.md); focused smoke and Godot regression passed; final Web, device and owner story/visual approval tracked separately |
-| M25 | PARTIAL MERGED / RELEASE GATE OPEN | Offline save-fixture checker; full solo beta/release still pending | Godot 4.7.2 main-derived selftest completed with zero failures on Dec 6; Python save fixtures passed; representative legacy/current saves, recovery, physical mobile and publishing pending |
+| M25 | RELEASE-CANDIDATE ENGINEERING / DEVICE & PRODUCTION GATES OPEN | Stronger Godot/Python matching save contract, actual current/legacy/M24 fixtures, portable save/recovery smoke, desktop/mobile-viewport QA, responsive menus, SHA-256 package audit and manual CI workflow | [M25 release gate](MILESTONE_25.md): local native/Web tests must pass; real phone, durable browser sessions, owner approval and public production SHA remain unverified |
 
 ## Conditional hosted multiplayer, not currently public MMO
 | ID | Status | Objective and gate |

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""M25 desktop/mobile-viewport browser boot smoke for an already built Web export.
+
+No deployment or real mobile device is implied. Starts a localhost HTTP server,
+boots the actual Godot Web package in an installed Chromium browser, records
+screenshots, browser console/network failures, WebGL and IndexedDB availability.
+"""
+import argparse
+import base64
+import functools
+import hashlib
+import http.server
+import json
+import logging
+import statistics
+import threading
+import time
+from pathlib import Path
+
+from PIL import Image, ImageStat
+from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout
+
+PROJECT = Path(__file__).resolve().parents[1]
+DEFAULT_WEB = PROJECT / "build" / "web"
+DEFAULT_OUT = PROJECT / "build" / "qa"
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        logging.debug(fmt, *args)
+
+
+def boot(browser, url, out, name, viewport, mobile=False, budget=65):
+    context = browser.new_context(
+        viewport={"width": viewport[0], "height": viewport[1]},
+        device_scale_factor=1,
+        is_mobile=mobile,
+        has_touch=mobile,
+    )
+    page = context.new_page()
+    errors, bad_requests = [], []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text[:600]) if m.type == "error" else None)
+    page.on("requestfailed", lambda r: bad_requests.append(r.url + ": " + str(r.failure)))
+    began = time.monotonic()
+    page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    page.wait_for_selector("canvas", timeout=30000)
+    page.wait_for_function(
+        """() => { const c=document.querySelector('canvas');return c && c.width > 0 && c.height > 0; }""",
+        timeout=30000,
+    )
+    # Godot can show a loading screen while the large WASM/PCK is initializing.
+    page.wait_for_timeout(int(budget * 1000))
+    path = out / f"{name}.png"
+    # CDP screenshot avoids Playwright's font-ready wait, which can time out
+    # while Godot's Web canvas is already rendering.
+    cdp = context.new_cdp_session(page)
+    png = cdp.send("Page.captureScreenshot", {
+        "format": "png", "captureBeyondViewport": False,
+    })
+    path.write_bytes(base64.b64decode(png["data"]))
+    pixels = Image.open(path).convert("RGB")
+    stddev = ImageStat.Stat(pixels).stddev
+    status = page.evaluate(
+        """async () => ({
+            canvasCount: document.querySelectorAll('canvas').length,
+            canvasSize: (()=>{const c=document.querySelector('canvas');return [c.width,c.height]})(),
+            webgl2: Boolean(document.createElement('canvas').getContext('webgl2')),
+            indexedDB: typeof indexedDB !== 'undefined',
+            dbs: typeof indexedDB !== 'undefined' && indexedDB.databases
+                ? (await indexedDB.databases()).map(d=>d.name).filter(Boolean) : [],
+            title: document.title,
+            visibility: document.visibilityState
+        })"""
+    )
+    elapsed = round(time.monotonic() - began, 1)
+    result = {
+        "viewport": f"{viewport[0]}x{viewport[1]}",
+        "mobile_emulation": mobile,
+        "elapsed_seconds": elapsed,
+        "image": str(path),
+        "image_stddev_rgb": [round(x, 1) for x in stddev],
+        "page_errors": errors[:20],
+        "failed_requests": bad_requests[:20],
+        **status,
+    }
+    context.close()
+    if not status["webgl2"] or min(stddev) < 10:
+        raise RuntimeError(f"{name}: WebGL/color-image boot did not pass: {result}")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--web", type=Path, default=DEFAULT_WEB)
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--edge", type=Path,
+                        default=Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"))
+    parser.add_argument("--boot-seconds", type=int, default=55)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    for name in ("index.html", "index.js", "index.wasm", "index.pck"):
+        if not (args.web / name).is_file():
+            raise RuntimeError(f"missing Web export: {name}")
+    handler = functools.partial(QuietHandler, directory=str(args.web))
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with sync_playwright() as p:
+            kwargs = {"headless": True, "args": [
+                "--enable-unsafe-swiftshader", "--use-angle=swiftshader",
+                "--disable-extensions", "--no-first-run",
+            ]}
+            if args.edge.exists():
+                kwargs["executable_path"] = str(args.edge)
+            browser = p.chromium.launch(**kwargs)
+            try:
+                url = f"http://127.0.0.1:{httpd.server_address[1]}/index.html"
+                results = {}
+                results["desktop"] = boot(browser, url, args.out, "m25_desktop",
+                                          (1280, 720), budget=args.boot_seconds)
+                results["mobile_viewport"] = boot(browser, url, args.out,
+                                                  "m25_chromium_mobile_viewport",
+                                                  (390, 844), mobile=True,
+                                                  budget=args.boot_seconds)
+                (args.out / "m25_browser_results.json").write_text(
+                    json.dumps(results, indent=2), encoding="utf-8"
+                )
+                for name, result in results.items():
+                    print(f"M25_BROWSER_PASS {name}: {result['viewport']} "
+                          f"WebGL2={result['webgl2']} IndexedDB={result['indexedDB']} "
+                          f"databases={result['dbs']} errors={len(result['page_errors'])} "
+                          f"requests_failed={len(result['failed_requests'])} "
+                          f"render_variance={result['image_stddev_rgb']}")
+            finally:
+                browser.close()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+if __name__ == "__main__":
+    main()

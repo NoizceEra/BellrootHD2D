@@ -1,52 +1,196 @@
 #!/usr/bin/env python3
-"""Bellroot M25: validate JSON save fixtures before release."""
+"""M25: read-only validation of actual Bellroot save.json snapshots.
+
+Keeps the same required/optional contract as scripts/save_store.gd. Unknown
+optional keys survive future versions; malformed known fields never pass.
+"""
 import argparse
 import json
 import math
 from pathlib import Path
 
-KNOWN_CLASSES = {"staff", "bow", "blades", "hammer", "hook", "priest", "archer", "knight", "mage", "rogue", "warrior"}
-REQUIRED = {"class", "level", "xp", "pos"}
-OPTIONAL_TYPES = {"flags": dict, "builds": dict, "options": dict, "party": list, "waystones": list}
+KNOWN_CLASSES = {
+    "bellstaff", "bow", "blades", "hammer", "windhook",
+    "priest", "fire", "archer", "lightning", "knight", "earth", "ice",
+}
+REQUIRED = {"class", "flags", "level", "xp", "pos"}
+FLAG_OBJECTS = {
+    "bag", "bank", "gear", "look", "quests", "mastery", "dungeons",
+    "regional_resonance", "community_tiers", "community_gatherings",
+    "chorus_encounters",
+}
+FLAG_ARRAYS = {
+    "taken", "sluices", "chorlings", "bells_restored", "murmurs",
+    "roster", "chests", "discovered_regions", "testimonies",
+    "inspected_sites", "restored_sites",
+}
+FLAG_COUNTERS = {
+    "coins", "bounty", "belfry", "sky_rep", "kills",
+    "wood", "silver", "dew", "bank_chimes",
+}
+FLAG_BOOLEANS = {"talked", "rain_bell", "branch", "chorus", "cache", "warden", "done"}
+FLAG_STRINGS = {"companion", "sky"}
+COUNT_MAPS = {
+    "bag", "bank", "mastery", "dungeons",
+    "regional_resonance", "community_tiers", "community_gatherings", "chorus_encounters",
+}
+STRING_LISTS = FLAG_ARRAYS - {"murmurs", "roster"}
+
+
+def whole(value, minimum=0):
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and math.isfinite(value)
+        and value >= minimum
+        and float(value).is_integer()
+    )
+
 
 def check_save(data):
     issues = []
     if not isinstance(data, dict):
         return ["save root must be a JSON object"]
-    for name in REQUIRED - data.keys():
+    for name in sorted(REQUIRED - data.keys()):
         issues.append(f"missing required field: {name}")
-    role = data.get("class")
-    if not isinstance(role, str) or not role.strip():
-        issues.append("class must be a nonempty string")
-    for field in ("level", "xp"):
-        value = data.get(field)
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-            issues.append(f"{field} must be a finite number")
-        elif value < (1 if field == "level" else 0) or int(value) != value:
-            issues.append(f"{field} must be a nonnegative integer (level >= 1)")
+    if data.get("class") not in KNOWN_CLASSES:
+        issues.append("class must be a supported Bellroot or legacy class")
+    if not whole(data.get("level"), 1):
+        issues.append("level must be a finite positive integer")
+    if not whole(data.get("xp")):
+        issues.append("xp must be a finite nonnegative integer")
     pos = data.get("pos")
     if not isinstance(pos, list) or len(pos) != 2 or any(
-        isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in pos
+        isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+        for v in pos
     ):
         issues.append("pos must contain two finite coordinates")
-    for field, typ in OPTIONAL_TYPES.items():
-        if field in data and not isinstance(data[field], typ):
-            issues.append(f"{field} must be {typ.__name__}")
+
     for field in ("party", "waystones"):
-        values = data.get(field, [])
+        if field in data and (not isinstance(data[field], list)
+                              or any(not isinstance(v, str) for v in data[field])):
+            issues.append(f"{field} must be a string list")
+    if "builds" in data and (
+        not isinstance(data["builds"], dict)
+        or any(not isinstance(k, str) or not isinstance(v, dict)
+               for k, v in data["builds"].items())
+    ):
+        issues.append("builds must map string class IDs to objects")
+    options = data.get("options", {})
+    if not isinstance(options, dict):
+        issues.append("options must be an object")
+    else:
+        for field in ("music", "shake", "numbers", "compact_hud"):
+            if field in options and not isinstance(options[field], bool):
+                issues.append(f"options.{field} must be boolean")
+        for field in ("volume", "ui"):
+            if field in options and (
+                isinstance(options[field], bool)
+                or not isinstance(options[field], (int, float))
+                or not math.isfinite(options[field])
+                or options[field] < 0
+            ):
+                issues.append(f"options.{field} must be finite and nonnegative")
+        for field in ("touch", "ui_skin"):
+            if field in options and not isinstance(options[field], str):
+                issues.append(f"options.{field} must be text")
+
+    flags = data.get("flags")
+    if not isinstance(flags, dict):
+        issues.append("flags must be an object")
+        return issues
+    for field in sorted(FLAG_OBJECTS):
+        if field in flags and not isinstance(flags[field], dict):
+            issues.append(f"flags.{field} must be an object")
+    for field in sorted(FLAG_ARRAYS):
+        if field in flags and not isinstance(flags[field], list):
+            issues.append(f"flags.{field} must be an array")
+    for field in sorted(FLAG_COUNTERS):
+        if field in flags and not whole(flags[field]):
+            issues.append(f"flags.{field} must be a nonnegative integer")
+    for field in sorted(FLAG_BOOLEANS):
+        if field in flags and not isinstance(flags[field], bool):
+            issues.append(f"flags.{field} must be boolean")
+    for field in sorted(FLAG_STRINGS):
+        if field in flags and not isinstance(flags[field], str):
+            issues.append(f"flags.{field} must be text")
+    if isinstance(flags.get("sky", ""), str) and flags.get("sky", "") not in ("", "tie", "free"):
+        issues.append("flags.sky must be unset, tie, or free")
+    for field in sorted(COUNT_MAPS):
+        mapping = flags.get(field, {})
+        if isinstance(mapping, dict) and any(
+            not isinstance(k, str) or not whole(v) for k, v in mapping.items()
+        ):
+            issues.append(f"flags.{field} must map text keys to nonnegative integers")
+    gear = flags.get("gear", {})
+    if isinstance(gear, dict) and any(
+        not isinstance(k, str) or not isinstance(v, str) for k, v in gear.items()
+    ):
+        issues.append("flags.gear must map text keys to text values")
+    look = flags.get("look", {})
+    if isinstance(look, dict):
+        for key, value in look.items():
+            if not isinstance(key, str):
+                issues.append("flags.look keys must be text")
+            elif key == "field_wardrobe":
+                if not isinstance(value, dict) or any(
+                    not isinstance(slot, str) or not isinstance(item, str)
+                    for slot, item in value.items()
+                ):
+                    issues.append("flags.look.field_wardrobe must map slots to text")
+            elif not isinstance(value, str):
+                issues.append(f"flags.look.{key} must be text")
+    for field in sorted(STRING_LISTS):
+        values = flags.get(field, [])
         if isinstance(values, list) and any(not isinstance(v, str) for v in values):
-            issues.append(f"{field} entries must be strings")
+            issues.append(f"flags.{field} entries must be strings")
+    murmurs = flags.get("murmurs", [])
+    if isinstance(murmurs, list) and any(not whole(v) for v in murmurs):
+        issues.append("flags.murmurs entries must be nonnegative integers")
+    roster = flags.get("roster", [])
+    if isinstance(roster, list):
+        for index, member in enumerate(roster):
+            if not isinstance(member, dict):
+                issues.append(f"flags.roster[{index}] must be an object")
+                continue
+            if member.get("class") not in KNOWN_CLASSES:
+                issues.append(f"flags.roster[{index}].class must be supported")
+            for field in ("level", "xp"):
+                if field not in member or not whole(member[field], 1 if field == "level" else 0):
+                    issues.append(f"flags.roster[{index}].{field} must be a valid integer")
+            if not isinstance(member.get("build"), dict):
+                issues.append(f"flags.roster[{index}].build must be an object")
+            mastery = member.get("mastery")
+            if not isinstance(mastery, dict) or any(
+                not isinstance(k, str) or not whole(v) for k, v in mastery.items()
+            ):
+                issues.append(f"flags.roster[{index}].mastery must be a count map")
+            for field in ("weapon", "armour"):
+                if not isinstance(member.get(field), str):
+                    issues.append(f"flags.roster[{index}].{field} must be text")
+    quests = flags.get("quests", {})
+    if isinstance(quests, dict):
+        for name, quest in quests.items():
+            if not isinstance(name, str) or not isinstance(quest, dict):
+                issues.append(f"flags.quests[{name!r}] must be an object")
+                continue
+            if "n" not in quest or not whole(quest["n"]):
+                issues.append(f"flags.quests[{name!r}].n must be a nonnegative integer")
+            if "done" not in quest or not isinstance(quest["done"], bool):
+                issues.append(f"flags.quests[{name!r}].done must be boolean")
     return issues
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", type=Path, help="JSON fixtures to validate (never modified)")
+    parser.add_argument("files", nargs="+", type=Path,
+                        help="JSON fixtures to validate (never modified)")
     args = parser.parse_args()
     failed = False
     for path in args.files:
         try:
             issues = check_save(json.loads(path.read_text(encoding="utf-8")))
-        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
             issues = [f"unreadable or invalid JSON: {exc}"]
         if issues:
             failed = True
@@ -54,6 +198,7 @@ def main():
         else:
             print(f"PASS {path}")
     return 1 if failed else 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

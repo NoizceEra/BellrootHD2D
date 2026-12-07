@@ -1,90 +1,217 @@
 extends RefCounted
-## Safe JSON save transaction. A valid previous save remains recoverable if a
-## browser tab is closed between replacing the primary file and final rename.
-## No network, multiplayer or account storage: user:// and IndexedDB only.
+## Solo release save contract. Keep older optional flags optional, but reject
+## broken known fields *before* game.load_game mutates player/world state.
+## All storage is local user:// (IndexedDB on Web), never an account server.
+
+const CLASSES := ["bellstaff", "bow", "blades", "hammer", "windhook",
+	"priest", "fire", "archer", "lightning", "knight", "earth", "ice"]
+const FLAG_OBJECTS := ["bag", "bank", "gear", "look", "quests", "mastery", "dungeons",
+	"regional_resonance", "community_tiers", "community_gatherings",
+	"chorus_encounters"]
+const FLAG_ARRAYS := ["taken", "sluices", "chorlings", "bells_restored", "murmurs",
+	"roster", "chests", "discovered_regions", "testimonies", "inspected_sites",
+	"restored_sites"]
+const FLAG_COUNTERS := ["coins", "bounty", "belfry", "sky_rep", "kills", "wood",
+	"silver", "dew", "bank_chimes"]
+const FLAG_BOOLEANS := ["talked", "rain_bell", "branch", "chorus", "cache",
+	"warden", "done"]
+const FLAG_STRINGS := ["companion", "sky"]
+
+static func _whole(value: Variant, minimum: int = 0) -> bool:
+	if not value is int and not value is float:
+		return false
+	var number := float(value)
+	return is_finite(number) and number >= float(minimum) and floor(number) == number
+
+static func _nonnegative_map(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	for key in data:
+		if not key is String or not _whole(data[key]):
+			return false
+	return true
+
+static func _text_list(data: Variant) -> bool:
+	if not data is Array:
+		return false
+	for entry in data:
+		if not entry is String:
+			return false
+	return true
 
 static func valid(data: Variant) -> bool:
-    if not data is Dictionary:
-        return false
-    for key in ["class", "flags", "level", "xp", "pos"]:
-        if not data.has(key):
-            return false
-    if not data["class"] is String or str(data["class"]).is_empty() or not data["flags"] is Dictionary:
-        return false
-    if not data["level"] is int and not data["level"] is float:
-        return false
-    if not data["xp"] is int and not data["xp"] is float:
-        return false
-    if int(data["level"]) < 1 or int(data["xp"]) < 0:
-        return false
-    if not data["pos"] is Array or (data["pos"] as Array).size() != 2:
-        return false
-    for coord in data["pos"]:
-        if not coord is int and not coord is float:
-            return false
-        if not is_finite(float(coord)):
-            return false
-    return true
+	if not data is Dictionary:
+		return false
+	for key in ["class", "flags", "level", "xp", "pos"]:
+		if not data.has(key):
+			return false
+	if not data["class"] is String or not str(data["class"]) in CLASSES:
+		return false
+	if not _whole(data["level"], 1) or not _whole(data["xp"]):
+		return false
+	if not data["pos"] is Array or (data["pos"] as Array).size() != 2:
+		return false
+	for coord in data["pos"]:
+		if not (coord is int or coord is float) or not is_finite(float(coord)):
+			return false
+	for field in ["party", "waystones"]:
+		if data.has(field) and not _text_list(data[field]):
+			return false
+	if data.has("builds"):
+		if not data["builds"] is Dictionary:
+			return false
+		for id in data["builds"]:
+			if not id is String or not data["builds"][id] is Dictionary:
+				return false
+	if data.has("options"):
+		if not data["options"] is Dictionary:
+			return false
+		var opts: Dictionary = data["options"]
+		for id in ["music", "shake", "numbers", "compact_hud"]:
+			if opts.has(id) and not opts[id] is bool:
+				return false
+		for id in ["volume", "ui"]:
+			if opts.has(id) and (not (opts[id] is int or opts[id] is float)
+					or not is_finite(float(opts[id])) or float(opts[id]) < 0.0):
+				return false
+		for id in ["touch", "ui_skin"]:
+			if opts.has(id) and not opts[id] is String:
+				return false
+	var flags: Variant = data["flags"]
+	if not flags is Dictionary:
+		return false
+	for id in FLAG_OBJECTS:
+		if flags.has(id) and not flags[id] is Dictionary:
+			return false
+	for id in FLAG_ARRAYS:
+		if flags.has(id) and not flags[id] is Array:
+			return false
+	for id in FLAG_COUNTERS:
+		if flags.has(id) and not _whole(flags[id]):
+			return false
+	for id in FLAG_BOOLEANS:
+		if flags.has(id) and not flags[id] is bool:
+			return false
+	for id in FLAG_STRINGS:
+		if flags.has(id) and not flags[id] is String:
+			return false
+	if flags.has("sky") and str(flags["sky"]) not in ["", "tie", "free"]:
+		return false
+	for id in ["bag", "bank", "mastery", "dungeons", "regional_resonance", "community_tiers",
+			"community_gatherings", "chorus_encounters"]:
+		if flags.has(id) and not _nonnegative_map(flags[id]):
+			return false
+	if flags.has("gear"):
+		for key in flags["gear"]:
+			if not key is String or not flags["gear"][key] is String:
+				return false
+	if flags.has("look"):
+		for key in flags["look"]:
+			if not key is String:
+				return false
+			var choice: Variant = flags["look"][key]
+			if key == "field_wardrobe":
+				if not choice is Dictionary:
+					return false
+				for slot in choice:
+					if not slot is String or not choice[slot] is String:
+						return false
+			elif not choice is String:
+				return false
+	for id in ["taken", "sluices", "chorlings", "bells_restored", "chests",
+			"discovered_regions", "testimonies", "inspected_sites", "restored_sites"]:
+		if flags.has(id) and not _text_list(flags[id]):
+			return false
+	if flags.has("murmurs"):
+		for item in flags["murmurs"]:
+			if not _whole(item):
+				return false
+	if flags.has("roster"):
+		for member in flags["roster"]:
+			if not member is Dictionary:
+				return false
+			if not member.has("class") or str(member["class"]) not in CLASSES:
+				return false
+			if not member.has("level") or not _whole(member["level"], 1):
+				return false
+			if not member.has("xp") or not _whole(member["xp"]):
+				return false
+			if not member.has("build") or not member["build"] is Dictionary:
+				return false
+			if not member.has("mastery") or not _nonnegative_map(member["mastery"]):
+				return false
+			for id in ["weapon", "armour"]:
+				if not member.has(id) or not member[id] is String:
+					return false
+	if flags.has("quests"):
+		for id in flags["quests"]:
+			var quest: Variant = flags["quests"][id]
+			if not id is String or not quest is Dictionary:
+				return false
+			if not quest.has("n") or not _whole(quest["n"]):
+				return false
+			if not quest.has("done") or not quest["done"] is bool:
+				return false
+	return true
 
 static func _parse(path: String) -> Variant:
-    if not FileAccess.file_exists(path):
-        return null
-    var parser := JSON.new()
-    if parser.parse(FileAccess.get_file_as_string(path)) != OK:
-        return null
-    return parser.get_data()
+	if not FileAccess.file_exists(path):
+		return null
+	var parser := JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(path)) != OK:
+		return null
+	return parser.get_data()
 
 static func available(path: String) -> bool:
-    return not read(path).is_empty()
+	return not read(path).is_empty()
 
 static func read(path: String) -> Dictionary:
-    for candidate in [path, path + ".bak"]:
-        if not FileAccess.file_exists(candidate):
-            continue
-        var parsed: Variant = _parse(candidate)
-        if valid(parsed):
-            return parsed
-    return {}
+	for candidate in [path, path + ".bak"]:
+		if not FileAccess.file_exists(candidate):
+			continue
+		var parsed: Variant = _parse(candidate)
+		if valid(parsed):
+			return parsed
+	return {}
 
 static func write(path: String, data: Dictionary) -> bool:
-    if not valid(data):
-        return false
-    var json: String = JSON.stringify(data)
-    var tmp: String = path + ".tmp"
-    var backup: String = path + ".bak"
-    var next: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
-    if next == null:
-        return false
-    next.store_string(json)
-    next.flush()
-    next.close()
-    var parsed: Variant = _parse(tmp)
-    if not valid(parsed):
-        DirAccess.remove_absolute(tmp)
-        return false
+	if not valid(data):
+		return false
+	var json: String = JSON.stringify(data)
+	var tmp: String = path + ".tmp"
+	var backup: String = path + ".bak"
+	var next: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
+	if next == null:
+		return false
+	next.store_string(json)
+	next.flush()
+	next.close()
+	var parsed: Variant = _parse(tmp)
+	if not valid(parsed):
+		DirAccess.remove_absolute(tmp)
+		return false
 
-    # Save a known-good primary before touching it. Never replace backup with
-    # an already-corrupted primary file.
-    if FileAccess.file_exists(path):
-        var current: Variant = _parse(path)
-        if valid(current):
-            var previous: FileAccess = FileAccess.open(backup + ".tmp", FileAccess.WRITE)
-            if previous == null:
-                DirAccess.remove_absolute(tmp)
-                return false
-            previous.store_string(FileAccess.get_file_as_string(path))
-            previous.flush()
-            previous.close()
-            if FileAccess.file_exists(backup) and DirAccess.remove_absolute(backup) != OK:
-                DirAccess.remove_absolute(tmp)
-                return false
-            if DirAccess.rename_absolute(backup + ".tmp", backup) != OK:
-                DirAccess.remove_absolute(tmp)
-                return false
-        if DirAccess.remove_absolute(path) != OK:
-            DirAccess.remove_absolute(tmp)
-            return false
-    if DirAccess.rename_absolute(tmp, path) != OK:
-        # The backup survives this failure and is read by available/read.
-        return false
-    return true
+	# Back up only a known-good primary, never an invalid or interrupted save.
+	if FileAccess.file_exists(path):
+		var current: Variant = _parse(path)
+		if valid(current):
+			var previous: FileAccess = FileAccess.open(backup + ".tmp", FileAccess.WRITE)
+			if previous == null:
+				DirAccess.remove_absolute(tmp)
+				return false
+			previous.store_string(FileAccess.get_file_as_string(path))
+			previous.flush()
+			previous.close()
+			if FileAccess.file_exists(backup) and DirAccess.remove_absolute(backup) != OK:
+				DirAccess.remove_absolute(tmp)
+				return false
+			if DirAccess.rename_absolute(backup + ".tmp", backup) != OK:
+				DirAccess.remove_absolute(tmp)
+				return false
+		if DirAccess.remove_absolute(path) != OK:
+			DirAccess.remove_absolute(tmp)
+			return false
+	if DirAccess.rename_absolute(tmp, path) != OK:
+		# A preserved valid backup is still recoverable.
+		return false
+	return true

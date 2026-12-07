@@ -1,0 +1,125 @@
+{
+  "builds": {
+    "bellstaff": {
+      "attrs": {
+        "spirit": 4.0,
+        "vigor": 1.0
+      },
+      "learned": [],
+      "loadout": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "mods": {},
+      "ranks": {},
+      "talents": {}
+    }
+  },
+  "class": "bellstaff",
+  "flags": {
+    "bag": {
+      "potion_blue": 1.0,
+      "potion_red": 2.0
+    },
+    "bank": {},
+    "bank_chimes": 0.0,
+    "belfry": 0.0,
+    "bells_restored": [],
+    "bounty": 0.0,
+    "branch": false,
+    "cache": false,
+    "chests": [],
+    "chorlings": [],
+    "chorus": true,
+    "chorus_encounters": {},
+    "coins": 40.0,
+    "community_gatherings": {},
+    "community_tiers": {},
+    "companion": "",
+    "dew": 0.0,
+    "discovered_regions": [
+      "Chimecross"
+    ],
+    "done": true,
+    "dungeons": {},
+    "gear": {
+      "armour": "a_light0",
+      "weapon": "w_staff0"
+    },
+    "inspected_sites": [],
+    "kills": 0.0,
+    "look": {},
+    "mastery": {},
+    "murmurs": [],
+    "quests": {
+      "m24_lantern": {
+        "done": true,
+        "n": 0.0
+      },
+      "m24_watch": {
+        "done": true,
+        "n": 3.0
+      }
+    },
+    "rain_bell": false,
+    "regional_resonance": {},
+    "restored_sites": [],
+    "roster": [
+      {
+        "armour": "a_light0",
+        "build": {
+          "attrs": {
+            "spirit": 4.0,
+            "vigor": 1.0
+          },
+          "learned": [],
+          "loadout": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "mods": {},
+          "ranks": {},
+          "talents": {}
+        },
+        "class": "bellstaff",
+        "level": 1.0,
+        "mastery": {},
+        "weapon": "w_staff0",
+        "xp": 0.0
+      }
+    ],
+    "silver": 0.0,
+    "sky": "tie",
+    "sky_rep": 0.0,
+    "sluices": [],
+    "taken": [],
+    "talked": false,
+    "testimonies": [],
+    "warden": false,
+    "wood": 0.0
+  },
+  "level": 1.0,
+  "options": {
+    "compact_hud": false,
+    "music": true,
+    "numbers": true,
+    "shake": true,
+    "touch": "auto",
+    "ui": 1.0,
+    "ui_skin": "storybook",
+    "volume": 0.7
+  },
+  "party": [],
+  "pos": [
+    0.600000023841858,
+    1.79999995231628
+  ],
+  "waystones": [
+    "Chimecross"
+  ],
+  "xp": 0.0
+}

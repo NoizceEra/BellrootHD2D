@@ -1,0 +1,66 @@
+name: M25 Solo Release Candidate
+
+# Manual RC builds avoid consuming Vercel build quota. Download the validated
+# static Web package from this workflow's artifact; public promotion stays manual.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m25-solo-release-candidate
+  cancel-in-progress: false
+
+jobs:
+  validate-and-package:
+    name: Validate saves, native gameplay and Web export
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validate save checker
+        run: python3 -m unittest discover -s tools -p test_check_save_fixtures.py -v
+
+      - name: Validate real generated release fixtures
+        run: |
+          python3 tools/check_save_fixtures.py \
+            tools/fixtures/m25_current.json \
+            tools/fixtures/m25_legacy.json \
+            tools/fixtures/m25_m24_finale.json
+
+      - name: Build Godot 4.7.2 Web package with pinned toolchain
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python3 tools/build_web.py
+
+      - name: Validate save/reload and legacy migration in Godot
+        run: |
+          .godot/web_toolchain/Godot_v4.7.2-stable_linux.x86_64 \
+            --headless --path . --script res://tools/m25_save_contract_smoke.gd
+
+      - name: Full native regression, zero failures required
+        shell: bash
+        run: |
+          set -euo pipefail
+          .godot/web_toolchain/Godot_v4.7.2-stable_linux.x86_64 \
+            --headless --path . -- --selftest 2>&1 | tee build/m25-native-selftest.log
+          grep -q "selftest failures: 0" build/m25-native-selftest.log
+
+      - name: Audit package integrity and commit SHA
+        run: python3 tools/m25_package_audit.py --web build/web --max-mib 110
+
+      - name: Upload reproducible Web release candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bellroot-m25-web-${{ github.sha }}
+          path: |
+            build/web/**
+            build/m25-native-selftest.log
+          if-no-files-found: error
+          retention-days: 21
+          compression-level: 6
