@@ -1,4 +1,6 @@
 # Bellroot: Milestone Ledger and Release Gates
+
+**Continuation marker — 2026-12-07:** Mainline merged progress, updated scope/acceptance distinctions and the next U01–U07 implementation queue are recorded in [UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md](UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md). Icon Style v2 is a proposal awaiting owner approval, **not a finished milestone**. The single-branch rule is to continue from the latest `origin/main`; this marker does not certify unresolved M1–M10 provenance or mobile/browser gates.
 Version 1.1 | December 6, 2026 | Engineering status reconciled with main, not automatic canon approval
 **Dedicated audit goal ACTIVE:** [Bellroot M1–M25 verification and hardening](GOAL_M1_M25_CERTIFICATION.md), [GitHub issue #23](https://github.com/NoizceEra/BellrootHD2D/issues/23). Milestone-level **CERTIFIED** means all relevant requirements, current-main native regression, playable interaction, applicable browser/physical-device tests, and owner signoff have evidence. Historical SHIPPED does not automatically imply this deeper certification.
 
