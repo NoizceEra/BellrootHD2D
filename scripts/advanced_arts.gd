@@ -110,4 +110,11 @@ static func _make(name: String, kind: String, cls: String, level: int, stage: in
 		a["dur"] = 2.4 if high else 1.8
 	if cls == "bow" and kind in ["bolt", "chain", "blast"]:
 		a["style"] = "arrow"
+	var details: Array[String] = []
+	for key in ["dmg", "amount", "radius", "range", "distance", "jumps", "ticks"]:
+		if a.has(key):
+			details.append("%s: %s" % [{"dmg": "Damage", "amount": "Healing / ward", "radius": "Radius", "range": "Reach", "distance": "Travel", "jumps": "Targets", "ticks": "Pulses"}[key], str(a[key])])
+	if a.has("status"):
+		details.append("%s for %ss" % [str(a.status).capitalize(), str(a.dur)])
+	a.tip = "%s. %s." % [name, "; ".join(details)]
 	return a

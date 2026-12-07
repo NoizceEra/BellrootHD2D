@@ -3,6 +3,7 @@ extends Control
 
 const Data := preload("res://scripts/data.gd")
 const Items := preload("res://scripts/items.gd")
+const SkillArt := preload("res://scripts/skill_art.gd")
 const STICK := 78.0
 
 var hud: CanvasLayer
@@ -80,14 +81,15 @@ func buttons() -> Dictionary:
 		}
 	for i in 3:
 		var pos: Vector2 = Vector2(s.x / 2.0 - 60.0 + i * 60.0, 132.0) if compact else Vector2(s.x / 2.0 - 70.0 + i * 70.0, s.y - 46.0)
-		out["q%d" % i] = [pos, 26.0 if compact else 30.0]
+		out["q%d" % i] = [pos, 28.0 if compact else 30.0]
 	if game.nearby_prompt() != "":
 		out["use"] = [main + (Vector2(-125, -198) if compact else Vector2(-44, -200)), 34.0 if compact else 40.0]
 	return out
 
 func button_at(at: Vector2) -> String:
-	for id in buttons():
-		var b: Array = buttons()[id]
+	var layout := buttons()
+	for id in layout:
+		var b: Array = layout[id]
 		if at.distance_to(b[0]) <= b[1] + 8.0:
 			return id
 	return ""
@@ -172,7 +174,8 @@ func _process(_delta: float) -> void:
 
 func _icon(name: String) -> Texture2D:
 	if not art.has(name):
-		art[name] = load("res://art/icons/%s.png" % name)
+		var fresh := "res://art/storybook/icon_%s.png" % name
+		art[name] = load(fresh) if ResourceLoader.exists(fresh, "Texture2D") else load("res://art/icons/%s.png" % name)
 	return art[name]
 
 func _text(at: Vector2, text: String, px: int, color := Color.WHITE) -> void:
@@ -195,6 +198,7 @@ func _draw() -> void:
 	if _controls_blocked():
 		return
 	var p: Node = game.player
+	var build: Dictionary = p.build()
 	var all := buttons()
 	for i in 4:
 		var id := "a%d" % i
@@ -202,7 +206,8 @@ func _draw() -> void:
 		_disc(id, all[id], p.cooldowns[i] / a.cd)
 		var tint: Color = Data.COLORS[a.element].lightened(0.25)
 		tint.a = 1.0 if p.mana >= a.cost and p.cooldowns[i] <= 0.0 else 0.4
-		_picture("k_" + hud._skill_kind(a), all[id][0], all[id][1] * 1.15, tint)
+		var skill_name := SkillArt.key(p.class_id, str(build.loadout[i]))
+		_picture(skill_name, all[id][0], all[id][1] * 1.15, Color(1, 1, 1, tint.a))
 		if p.cooldowns[i] > 0.05:
 			_text(all[id][0], "%d" % ceili(p.cooldowns[i]), 24)
 	for i in 3:

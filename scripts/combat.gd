@@ -304,7 +304,13 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 					burst(at + Vector3(0, 0.4, 0), c, 30, 4.0)
 					ring(at, a.radius, c, 0.3)
 					light_flash(at + Vector3(0, 1, 0), c, 5.0, 0.35)
-					game.sfx.play("arrow" if arrow else "boom")
+					game.sfx.play("arrow" if arrow else CallingVFX.impact_sound(element, "blast"))
+					# Sustain the elemental field on every actual damage pulse, not just cast.
+					var field_id: String = CallingVFX.resolved(str(source.get("class_id")), int(a.get("fx_tier", 0)), "blast")
+					if not Lite.on() and not field_id.is_empty():
+						var field := PixelFX.spawn(self, field_id, at, {"height": minf(a.radius * 1.5, 7.0), "alpha": 0.65, "additive": true})
+						if field != null:
+							field.auto_free()
 					game.shake(0.18)
 					if arrow:
 						for n in 9:

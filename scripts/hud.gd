@@ -99,6 +99,7 @@ var hurt := 0.0
 var toast_time := 0.0
 var banner_time := 0.0
 var zone := ""
+const SkillArt := preload("res://scripts/skill_art.gd")
 var ui_skin := "classic"
 var _skin_textures: Dictionary = {}
 
@@ -108,7 +109,7 @@ func _art(name: String, family := "frame") -> Texture2D:
 	var old := "res://art/%s/%s.png" % ["icons" if family == "icon" else "ui", name]
 	var key := ui_skin + "|" + family + "|" + name
 	if not _skin_textures.has(key):
-		var selected := fresh if ui_skin == "storybook" and ResourceLoader.exists(fresh, "Texture2D") else old
+		var selected := fresh if (name.begins_with("skill_") or ui_skin == "storybook") and ResourceLoader.exists(fresh, "Texture2D") else old
 		_skin_textures[key] = load(selected) if ResourceLoader.exists(selected, "Texture2D") else null
 	return _skin_textures[key]
 
@@ -184,7 +185,7 @@ func _skin_tree(n: Node) -> void:
 			var art: Array = n.get_meta("ui_art")
 			n.texture = _art(art[0], art[1])
 		if n is TextureRect and n.has_meta("ui_skill_light"):
-			n.modulate = Color.WHITE if ui_skin == "storybook" and ResourceLoader.exists("res://art/storybook/icon_%s.png" % str(n.get_meta("ui_art")[0]), "Texture2D") else n.get_meta("ui_skill_light")
+			n.modulate = Color.WHITE if (ui_skin == "storybook" or str(n.get_meta("ui_art")[0]).begins_with("skill_")) and ResourceLoader.exists("res://art/storybook/icon_%s.png" % str(n.get_meta("ui_art")[0]), "Texture2D") else n.get_meta("ui_skill_light")
 		if n is ColorRect and n.has_meta("ui_rule"):
 			n.color = Color("a4b48d") if ui_skin == "storybook" else n.get_meta("ui_rule")
 		if n is TextureRect and n.has_meta("ui_sprig"):
@@ -884,7 +885,7 @@ func _icon(a: Dictionary, element: String, px: float) -> TextureRect:
 func _skill_tint(t: TextureRect, icon: String, element: String) -> void:
 	var tint: Color = Data.COLORS[element].lightened(0.25)
 	t.set_meta("ui_skill_light", tint)
-	t.modulate = Color.WHITE if ui_skin == "storybook" and ResourceLoader.exists("res://art/storybook/icon_%s.png" % icon, "Texture2D") else tint
+	t.modulate = Color.WHITE if (icon.begins_with("skill_") or ui_skin == "storybook") and ResourceLoader.exists("res://art/storybook/icon_%s.png" % icon, "Texture2D") else tint
 
 func rebuild_hotbar() -> void:
 	for s in slots:
@@ -895,8 +896,9 @@ func rebuild_hotbar() -> void:
 	for i in 4:
 		var a: Dictionary = game.player.ability(i)
 		var s := _action_slot(str(i + 1), 74.0)
-		_set_art(s.icon, "k_" + _skill_kind(a))
-		_skill_tint(s.icon, "k_" + _skill_kind(a), a.element)
+		var skill_name: String = SkillArt.key(game.player.class_id, str(game.player.build().loadout[i]))
+		_set_art(s.icon, skill_name)
+		_skill_tint(s.icon, skill_name, a.element)
 		s.number.text = str(a.cost)
 		s.panel.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -949,12 +951,15 @@ func nav_bar(parent: Node, current: String) -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 3)
 	parent.add_child(r)
+	var compact: bool = root.get_viewport_rect().size.x < 850.0
+	var tab_width: float = clampf((root.get_viewport_rect().size.x - 130.0) / float(MENU.size()), 44.0, 112.0) if compact else 112.0
+	var short_names := {"bag": "Bag", "hero": "Hero", "skills": "Skills", "journal": "Notes", "map": "Map", "wardrobe": "Wear", "options": "Opts"}
 	for entry in MENU:
-		var text: String = entry[1] if touch.active or entry[2] == "" else "%s  %s" % [entry[1], entry[2]]
-		var b := _button(r, text, func(): open_menu(entry[0]), 112.0)
+		var text: String = str(short_names[entry[0]]) if compact else (entry[1] if touch.active or entry[2] == "" else "%s  %s" % [entry[1], entry[2]])
+		var b := _button(r, text, func(): open_menu(entry[0]), tab_width)
 		b.custom_minimum_size.y = 44
-		b.add_theme_font_size_override("font_size", 15)
-		b.add_theme_constant_override("icon_max_width", 17)
+		b.add_theme_font_size_override("font_size", 13 if compact else 15)
+		b.add_theme_constant_override("icon_max_width", 11 if compact else 17)
 		b.set_meta("ui_menu_icon", entry[0])
 		_button_skin(b)
 		if entry[0] == current:

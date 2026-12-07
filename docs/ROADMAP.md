@@ -18,6 +18,8 @@
 
 **Briarhand typography integration (storybook polish):** [Briarhand in-game font and licensing guide](../art/fonts/README.md) describes the actual Regular/Bold font resources, HUD/skill/dialog/menu/world-label usage, native QA and design provenance. This builds on the existing parchment and root/flower art direction without changing skill IDs, gameplay or M1–M25 acceptance. Desktop and physical mobile typography signoff remain separate visual checks.
 
+**Combat polish Round 3 (feature-branch verification):** [Ability identities, persistent spell VFX, responsive mobile Skills pages](COMBAT_POLISH_WAVE_03.md) and [220-skill static combat balance audit](COMBAT_BALANCE_ROUND3.md) document the pixel icon atlas, deterministic asset generation, runtime checks and release limitations. This advances C08/C10 presentation and initial C11 numerical QA, but does not complete bespoke animations, individual hand-painted art, real encounter tuning or physical phone acceptance.
+
 **Visual art-production roadmap:** [V01–V09 Visual Beautification](VISUAL_BEAUTIFICATION_ROADMAP.md). These are separate art/visual milestones coordinated with the solo RPG M-series; do not confuse visual release gates with finished gameplay milestones.
 Updated December 6, 2026 — working implementation status, not new canon.
 
