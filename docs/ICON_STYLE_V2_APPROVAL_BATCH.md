@@ -1,5 +1,5 @@
 # Icon Style v2 — Ten-Ability Approval Batch
-**Status:** candidate set identified, first **AI-illustrated concept sheet** generated in this chat (five columns × two rows). No v2 game textures have been overwritten. Date: 2026-12-07.
+**Status:** ten AI-generated concept icons cropped to original-size 64×64 PNGs and staged for owner review in `docs/images/icon_style_v2_candidates/`. No v2 game textures have been overwritten. Date: 2026-12-07.
 
 This sample intentionally covers ten distinct semantic shapes with **two per calling**: a signature attack/control and a support or elemental counterpart. The sample art is a directional concept, not a final export-quality set.
 
@@ -16,7 +16,7 @@ This sample intentionally covers ten distinct semantic shapes with **two per cal
 | 9, bottom fourth | Windhook | 0 | Hook Lash | striking hook | curved silver hook + swept turquoise arc |
 | 10, bottom fifth | Windhook | 5 | Frost Cyclone | area frost | one curling ice gust + small snowflake |
 
-The original-vs-current comparison is checked into the repository as [ten-skill comparison board](images/icon_v2_baseline_comparison.png), generated reproducibly from the historical Git textures by `tools/build_icon_v2_comparison.py`. The concept sheet generated in this conversation is **not automatically a repository file** and should not be represented as installed assets. The sample can be revised and handed off as ten separate 64×64 PNGs once visual direction is accepted.
+The [three-way comparison board](images/icon_v2_three_way_comparison.png) shows the original procedural, currently live detailed, and proposed simplified V2 visuals side by side. It is generated from the historical Git textures and ten review-only PNGs by `tools/build_icon_v2_comparison.py`. These candidates are **not active game art** and do not represent ten independent commissioned paintings; they were cropped from one AI-generated concept sheet and resized to 64×64.
 
 ## Comparison rubric (five-point scales)
 Evaluate every candidate next to the same ability's two current assets, using actual `art/storybook/icon_skill_<calling>_<id>.png` and `docs/images/illustrated_skill_icons_50_preview.png`:

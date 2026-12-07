@@ -30,7 +30,7 @@
 ### U02 — Icon v2 vocabulary (NOW; awaiting art signoff)
 - [Style specification](ICON_STYLE_V2.md): single strong subject, one effect cue, three-tone silhouette, limited color, modest border and no in-icon text.
 - [Ten-icon approval batch](ICON_STYLE_V2_APPROVAL_BATCH.md): two each Bellstaff, Bow, Blades, Hammer, Windhook.
-- Acceptance: owner inspects v2 concept against original and Batch 01 in real slots at 64, 40, 32 and 24px, records approval/revision. **Do not overwrite game icons until approved.**
+- Acceptance: owner inspects [the ten live-baseline-vs-v2 prototypes](images/icon_v2_three_way_comparison.png) in real slots at 64, 40, 32 and 24px, records approval/revision. **Do not overwrite game icons until approved.**
 
 ### U03 — Icon pipeline & controlled rollout (AFTER U02 APPROVAL)
 - Import first ten **source-quality individual illustrations**; match against real skill ID/name; store pixel digests; compare before/after.
@@ -61,5 +61,5 @@
 ## Decision log
 - **Accepted:** simpler midpoint between generic glyphs and elaborate miniature paintings; keep original game's simple storybook style.
 - **Accepted:** prefer a single `main` development lane and written continuation receipts over frequent ad-hoc branches.
-- **Proposed / not accepted as game art yet:** Icon Style v2 concept sheet and first ten visual candidates.
+- **Proposed / not accepted as game art yet:** ten actual 64px Icon Style v2 review images and a three-way comparison board staged under `docs/images/`, not swapped into the running game.
 - **Still open:** final v2 asset appearance, full 220-icon repaint order, mobile browser certification, content owner signoff.

@@ -22,11 +22,11 @@ The original 220 glyph-based skill icons are readable but insufficiently express
 - Generic UI emoji, gradients, ornate bevel, tiny in-icon lettering, near-identical art for unrelated mechanics.
 
 ## Approval and implementation gate
-A ten-icon **concept study** was generated for review in the conversation; see the [candidate list](ICON_STYLE_V2_APPROVAL_BATCH.md) and [original-vs-current baseline comparison](images/icon_v2_baseline_comparison.png). This is visual exploration, **not a checked-in game replacement**. Compare side-by-side with original procedural and Batch 01 illuminated icons in the real Skills/HUD at 64/40/32px. Record owner verdict (accept/revise/reject) and rank semantic legibility, class consistency, silhouette, style match and accessibility, each 1–5. Any candidate scoring below 4 for silhouette/semantic accuracy needs rework. Obtain owner approval before replacing original game texture paths.
+A ten-icon **concept study** was generated, converted into ten 64×64 PNG candidates, and staged in the repository under `docs/images/icon_style_v2_candidates/`. See the [candidate list](ICON_STYLE_V2_APPROVAL_BATCH.md) and [three-way comparison](images/icon_v2_three_way_comparison.png). This is visual exploration: **no v2 candidate is installed in `art/storybook/` or used by the game**. Compare side-by-side with original procedural and Batch 01 illuminated icons in the real Skills/HUD at 64/40/32px. Record owner verdict (accept/revise/reject) and rank semantic legibility, class consistency, silhouette, style match and accessibility, each 1–5. Any candidate scoring below 4 for silhouette/semantic accuracy needs rework. Obtain owner approval before replacing original game texture paths.
 
 Upon acceptance, store **individual verified icon PNGs** in the repository with stable `icon_skill_<calling>_<id>.png` IDs, update the manifest and generator protection, run `tools/illustrated_icon_smoke.gd`, `tools/skill_identity_mobile_smoke.gd`, full native selftest, web export, real browser and mobile QA. Preserve saves and progression. Hand-painted art should **not** be redrawn procedurally when the generator runs.
 
 ## Status vocabulary
 - **Integrated baseline:** 50 richly illustrated + 170 procedural assets, 220 unique icons; tested, merged to `main`.
-- **Style v2 concept:** proposed and awaiting approval; user-visible comparison concept generated in ChatGPT, not yet imported into `main`.
+- **Style v2 concept:** ten individual review-only 64×64 PNGs and three-way comparison committed to `main`; owner art approval pending. No game runtime replacement.
 - **Rollout:** 0/220 Style v2 replacements approved or shipped. Do not mark otherwise.

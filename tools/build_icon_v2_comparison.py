@@ -57,3 +57,58 @@ for n,(label,cls,sid,name) in enumerate(items):
 OUT.parent.mkdir(parents=True,exist_ok=True)
 canvas.save(OUT,optimize=True)
 print("ICON_V2_COMPARISON_PASS:",len(items),"abilities",OUT,OUT.stat().st_size,"bytes")
+
+# Three-way owner review sheet. Candidate art remains outside art/storybook.
+candidate_dir=ROOT/"docs/images/icon_style_v2_candidates"
+if all((candidate_dir/f"icon_v2_{cls}_{sid}.png").is_file() for _,cls,sid,_ in items):
+    W3,H3=1320,690
+    tri=Image.new("RGB",(W3,H3),(224,210,178))
+    dd=ImageDraw.Draw(tri)
+    dd.text((20,7),"BELLROOT  |  ICON V2  |  THREE-WAY APPROVAL COMPARISON",font=head,fill=(56,43,30))
+    dd.text((20,39),"Original procedural / Batch 01 detailed / V2 simplified prototype. V2 is REVIEW ONLY and is not in-game.",font=small,fill=(91,68,45))
+    for n,(label,cls,sid,name) in enumerate(items):
+        col=n%5; row=n//5
+        x=10+col*263; y=75+row*305
+        dd.rounded_rectangle((x,y,x+252,y+290),radius=7,fill=(69,58,47),outline=(158,115,69),width=2)
+        dd.text((x+10,y+8),label,font=med,fill=(249,218,151))
+        dd.text((x+10,y+32),name+f"  ID {sid}",font=small,fill=(239,229,203))
+        path=f"art/storybook/icon_skill_{cls}_{sid}.png"
+        old=subprocess.run(["git","-C",str(ROOT),"show",f"{BASE}:{path}"],capture_output=True,check=True).stdout
+        source_paths=(io.BytesIO(old),ROOT/path,candidate_dir/f"icon_v2_{cls}_{sid}.png")
+        for j,source in enumerate(source_paths):
+            with Image.open(source) as im:
+                assert im.size==(64,64),source
+                icon=im.convert("RGBA").resize((74,74),Image.Resampling.NEAREST)
+            tri.paste(icon,(x+7+j*80,y+63),icon)
+        for j,caption in enumerate(("OLD","CURRENT","V2 TEST")):
+            dd.text((x+7+j*80,y+145),caption,font=small,fill=(244,218,166))
+        dd.line((x+10,y+170,x+242,y+170),fill=(147,115,74))
+        for j,line in enumerate(("One action silhouette","One effect cue","Reduced internal detail","Candidate: not active")):
+            dd.text((x+11,y+183+j*22),line,font=small,fill=(244,231,205))
+    three=ROOT/"docs/images/icon_v2_three_way_comparison.png"
+    tri.save(three,optimize=True)
+    print("ICON_V2_THREE_WAY_COMPARISON_PASS",len(items),"samples",three,three.stat().st_size,"bytes")
+else:
+    print("ICON_V2_THREE_WAY_COMPARISON_SKIPPED: one or more candidate PNGs missing")
+
+if all((candidate_dir/f"icon_v2_{cls}_{sid}.png").is_file() for _,cls,sid,_ in items):
+    import hashlib
+    manifest={
+        "version": 1,
+        "status": "review_only_not_game_runtime",
+        "source": "AI-generated 5x2 concept sheet; ten crops resized to 64x64 RGB PNG",
+        "approved": False,
+        "skill_icons": [
+            {
+                "calling": cls,
+                "skill_id": sid,
+                "name": name,
+                "file": f"docs/images/icon_style_v2_candidates/icon_v2_{cls}_{sid}.png",
+                "sha256": hashlib.sha256((candidate_dir/f"icon_v2_{cls}_{sid}.png").read_bytes()).hexdigest(),
+            }
+            for _,cls,sid,name in items
+        ],
+    }
+    mpath=ROOT/"tools/icon_v2_candidate_manifest.json"
+    mpath.write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
+    print("ICON_V2_REVIEW_MANIFEST_PASS:",len(manifest["skill_icons"]),"candidate digests",mpath)

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "status": "review_only_not_game_runtime",
+  "source": "AI-generated 5x2 concept sheet; ten crops resized to 64x64 RGB PNG",
+  "approved": false,
+  "skill_icons": [
+    {
+      "calling": "bellstaff",
+      "skill_id": 0,
+      "name": "Chime Strike",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_bellstaff_0.png",
+      "sha256": "be855e0ff35617707a60ff2d866d6fb31115d01e635cf27d9514b7df5d20d679"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 1,
+      "name": "Mending Peal",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_bellstaff_1.png",
+      "sha256": "031ac9d0ae156bc95d177bcf714a517f63ddcd062b6725e98b9a92556f1d65fb"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 0,
+      "name": "Ricochet Shot",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_bow_0.png",
+      "sha256": "b7403d535667e6d8afef2efeefbb41b30b96ef227a15d13b8581b7c61ee53525"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 4,
+      "name": "Sleet Arrow",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_bow_4.png",
+      "sha256": "334d9cf2036c1e50b1f708f7604528aeec7bd6eaa3bfe2c537a06fef19a37b8e"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 0,
+      "name": "Twin Clap",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_blades_0.png",
+      "sha256": "0f67ed0fd6547eb87dcc23fb30637f617da9c6cdae8e0a0697ae35232050fa3d"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 2,
+      "name": "Thunder Rush",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_blades_2.png",
+      "sha256": "433d9dcf1357c110e12b4e6b3fe9321ff62616c7ae043482ef43e6c1bc13df03"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 1,
+      "name": "Shockwave",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_hammer_1.png",
+      "sha256": "a1295eccbb56aba318a551d0b34aa424d42f3687164f8778aae175ef517970ed"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 3,
+      "name": "Bulwark",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_hammer_3.png",
+      "sha256": "ec0b16239cf266e7fb76da88554a4d7b5f407e854bc473331458fbd3b335f577"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 0,
+      "name": "Hook Lash",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_windhook_0.png",
+      "sha256": "ffe09bf0e42770450caf82c6ea0649d8876ce20f29d7c708b7c8417d59c28079"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 5,
+      "name": "Frost Cyclone",
+      "file": "docs/images/icon_style_v2_candidates/icon_v2_windhook_5.png",
+      "sha256": "978db203631c40c8c4f6e21b7f542000819c76122fe3d8ddb9eb5b606bc3aa39"
+    }
+  ]
+}
