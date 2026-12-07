@@ -7,6 +7,7 @@ var stats: Label
 var xp_bar: ProgressBar
 var inventory: Label
 var quest: Label
+var quest_bar: ProgressBar
 var scope_label: Label
 var event_label: Label
 var reward_tween: Tween
@@ -58,6 +59,12 @@ func _ready() -> void:
 	quest = Label.new()
 	quest.text = "Grove Vigil  ·  0 / 5 Sentinel victories"
 	v.add_child(quest)
+	quest_bar = ProgressBar.new()
+	quest_bar.max_value = 5
+	quest_bar.value = 0
+	quest_bar.show_percentage = false
+	quest_bar.custom_minimum_size = Vector2(0, 6)
+	v.add_child(quest_bar)
 	scope_label = Label.new()
 	scope_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scope_label.add_theme_font_size_override("font_size", 10)
@@ -83,6 +90,8 @@ func apply_state(data: Dictionary) -> void:
 	var quests: Dictionary = data.get("quests", {})
 	var victories := clampi(int(quests.get("grove_vigil", 0)), 0, 5)
 	quest.text = "Grove Vigil  ✦  Complete!" if victories >= 5 else "Grove Vigil  ·  %d / 5 victories" % victories
+	quest_bar.value = victories
+	quest.add_theme_color_override("font_color", Color("a7e5af") if victories >= 5 else Color("e2d0a6"))
 	var persisted := str(data.get("scope", "")) == "verified_character"
 	scope_label.text = "SERVER-SAVED  ·  Verified character" if persisted else "SESSION-ONLY  ·  Trial rewards reset on disconnect"
 	scope_label.add_theme_color_override("font_color",

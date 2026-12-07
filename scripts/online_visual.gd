@@ -19,6 +19,7 @@ var initialized := false
 var facing := 0
 var anim_clock := 0.0
 var moving := false
+var last_snapshot_msec := 0
 var hp := 100
 var max_hp := 100
 var alive := true
@@ -92,6 +93,9 @@ func apply_snapshot(data: Dictionary) -> void:
 	if moving:
 		facing = wrapi(int(round(atan2(direction.x, direction.z) / (PI / 4.0))), 0, 8)
 	previous_target = target_position
+	last_snapshot_msec = Time.get_ticks_msec()
+	if position.distance_to(target_position) > 8.0:
+		position = target_position
 	hp = maxi(0, int(data.get("hp", hp)))
 	max_hp = maxi(1, int(data.get("max_hp", max_hp)))
 	alive = hp > 0 if enemy else bool(data.get("alive", hp > 0))
@@ -106,6 +110,9 @@ func _process(delta: float) -> void:
 	if not initialized or sheet == null:
 		return
 	position = position.lerp(target_position, 1.0 - exp(-13.0 * delta))
+	# Keep distant avatars from endlessly running after their last network update.
+	if Time.get_ticks_msec() - last_snapshot_msec > 450:
+		moving = false
 	anim_clock += delta * (8.0 if moving else 3.0)
 	var col := 4 + int(anim_clock) % 6 if moving else int(anim_clock) % 4
 	sprite.texture = _frame(facing, col)

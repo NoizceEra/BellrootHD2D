@@ -163,6 +163,7 @@ See [[Change Journal]] for new activities.
                  "SHARED_WORLD_CHIMECROSS_COLLISION_2026_12_07.md",
                  "SHARED_WORLD_AUTHORITY_BOUNDARY_2026_12_07.md",
                  "SHARED_WORLD_PROGRESSION_WAVE_2026_12_07.md",
+                 "M26_LIVING_GROVE_INTEGRATION_2026_12_07.md",
                  "DOMAIN_ROUTING_2026_12_07.md","M15_PERFORMANCE.md","MILESTONE_25_SAVE_VALIDATION.md",
                  "UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md","SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md", "SHARED_WORLD_ROADMAP.md"]
     put(VAULT/"03 - Engineering and Operations"/"Engineering Index.md",

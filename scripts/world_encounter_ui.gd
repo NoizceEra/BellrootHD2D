@@ -67,7 +67,8 @@ func show_hit(data: Dictionary) -> void:
 		return
 	var actor := str(data.get("source_name", "Adventurer"))
 	var damage := int(data.get("damage", 0))
-	hit_label.text = "%s struck for %d damage!" % [actor, damage]
+	var ability := str(data.get("ability_name", ""))
+	hit_label.text = "%s cast %s · %d damage!" % [actor, ability, damage] if str(data.get("action", "")) == "skill" else "%s struck for %d damage!" % [actor, damage]
 	if bool(data.get("defeated", false)):
 		hit_label.text += " Sentinel defeated!"
 	bar.modulate = Color(1.0, 0.57, 0.48)
@@ -88,4 +89,11 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	elif not player_near:
 		status.text = "Approach the Sentinel to participate"
 	else:
-		status.text = "Defeat: 30 trial XP, 6 Bells, leaf + Grove Vigil"
+		match str(data.get("phase", "steady")):
+			"stirring":
+				status.text = "The Sentinel stirs — its bells begin to resonate!"
+			"rumbling":
+				status.text = "The Sentinel rumbles! Together, bring it down!"
+			_:
+				status.text = "Defeat: 30 trial XP, 6 Bells, leaf + Grove Vigil"
+	bar.modulate = Color("f4a76b") if str(data.get("phase", "")) == "rumbling" else Color.WHITE

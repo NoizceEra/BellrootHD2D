@@ -122,7 +122,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:CAPACITY,players:[summary(peer),...occupants(peer)],
-      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1","shared_progression_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
+      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1","shared_progression_v1","shared_skill_cast_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     emit(ws,welcome);
@@ -141,11 +141,11 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     } finally {peer.joining=false;}
    }
    if(peer.accountId&&repository&&!peer.characterId&&
-      ["input","position","encounter_strike","chat","party_invite","party_accept"].includes(msg.type)){
+      ["input","position","encounter_strike","encounter_skill","chat","party_invite","party_accept"].includes(msg.type)){
     emit(ws,{type:"error",code:"character_selection_required"});return;
    }
    if(["chat","chat_mute","chat_report"].includes(msg.type) && social.handle(ws,peer,msg))return;
-   if(msg.type==="encounter_strike" && encounter.handle(ws,peer,msg))return;
+   if(["encounter_strike","encounter_skill"].includes(msg.type) && encounter.handle(ws,peer,msg))return;
    if(["party_invite","party_accept","party_leave"].includes(msg.type) && parties.handle(ws,peer,msg))return;
    if(msg.type==="character_create" || msg.type==="character_select"){
     if(!repository || !peer.accountId){emit(ws,{type:"error",code:"account_required"});return}

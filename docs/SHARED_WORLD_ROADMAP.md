@@ -17,6 +17,15 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
 
+## M26 Living Grove integration increment
+- [x] Initial bridge from local starting-kit damaging spell casts to server-validated shared Sentinel skill slots
+- [x] Server-defined per-class slot allowance, cooldown, damage, source ability names and visual boss phases
+- [x] Smooth client reconciliation for small input_v1 position errors, remote idle animation correction and quest-progress bar
+- [ ] Browser-to-browser Godot acceptance, full mana/loadout/talent authority and all-regions movement still **OPEN**
+- [ ] Production front-end delivery must be verified by matching Vercel SHA; previous quota failure remains unresolved
+
+See [M26 Living Grove integration checkpoint](M26_LIVING_GROVE_INTEGRATION_2026_12_07.md).
+
 ## SW04/SW05 shared Grove progression and polish
 - [x] Server-owned Grove Sentinel defeat/contributor reward: 30 XP, 6 Bells, 1 Sentinel Leaf, +1 Grove Vigil objective (maximum 5)
 - [x] Account repository updates character XP/level, currency, inventory and quest in a transaction with idempotent server-minted receipt

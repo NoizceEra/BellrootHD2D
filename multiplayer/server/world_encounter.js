@@ -5,28 +5,51 @@
 const POSITION=Object.freeze({x:5,z:4});
 const MAX_HP=180, RESPAWN_MS=25000, STRIKE_RANGE=4.5, COOLDOWN_MS=1100;
 const CLASS_DAMAGE=Object.freeze({bellstaff:13,bow:12,blades:11,hammer:17,windhook:12,sage:14});
+// Experimental shared-cast slot tiers are server-owned, never client damage.
+// Loadout ranks/talents are not synchronized yet; only the slot is accepted.
+const SKILL_MULTIPLIER=Object.freeze([1,1.2,1.4,1.65]);
+// Starting-kit damage slots and conservative actual spell cooldowns (ms).
+// Heal/shield/dash skills are intentionally NOT attack requests.
+const SKILL_NAMES=Object.freeze({
+ bellstaff:["Chime Strike",null,"Resonance Point",null],
+ bow:["Ricochet Shot","Volley","Piercing Gale",null],
+ blades:["Twin Clap","Clapper Flurry","Thunder Rush",null],
+ hammer:["Toll","Shockwave","Sunder",null],
+ windhook:["Hook Lash","Gale Yank","Skyfall",null],
+ sage:["Chime Strike",null,null,null]
+});
+const SKILL_COOLDOWNS=Object.freeze({
+ bellstaff:[1100,null,12000,null],bow:[1100,9000,6000,null],
+ blades:[1100,6000,7000,null],hammer:[1100,7000,6000,null],
+ windhook:[1100,7000,8000,null],sage:[1100,null,null,null]
+});
 function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
  let hp=MAX_HP,downUntil=0,revision=0;
- const lastHit=new Map(),contributors=new Map();
+ const lastHit=new Map(),lastSkill=new Map(),contributors=new Map();
  function state(){
   const now=clock();
   return {type:"encounter_state",id:"grove_sentinel",name:"Grove Sentinel",
     x:POSITION.x,z:POSITION.z,hp,max_hp:MAX_HP,revision,
-    active:hp>0,respawn_at:hp<=0?downUntil:0};
+    active:hp>0,respawn_at:hp<=0?downUntil:0,
+    phase:hp<=0?"resting":hp<=60?"rumbling":hp<=120?"stirring":"steady"};
  }
  function broadcast(){const snapshot=state();for(const [ws,p]of peers)if(p.joined)send(ws,snapshot)}
  function onJoin(ws){send(ws,state())}
  function update(){
   if(hp===0 && downUntil>0 && clock()>=downUntil){
-   hp=MAX_HP;downUntil=0;revision++;lastHit.clear();contributors.clear();broadcast();
+   hp=MAX_HP;downUntil=0;revision++;lastHit.clear();lastSkill.clear();contributors.clear();broadcast();
   }
  }
  function handle(ws,peer,msg){
-  if(msg.type!=="encounter_strike")return false;
+  const skill=msg.type==="encounter_skill";
+  if(msg.type!=="encounter_strike"&&!skill)return false;
   if(!peer.joined||peer.mode!=="input_v1"){
    send(ws,{type:"error",code:"encounter_requires_server_movement"});return true;
   }
-  if(msg.target_id!=="grove_sentinel"||msg.ability!==undefined||msg.damage!==undefined){
+  const slot=msg.slot;
+  if(msg.target_id!=="grove_sentinel"||msg.ability!==undefined||msg.damage!==undefined||
+     (skill? !Number.isInteger(slot)||slot<0||slot>3||
+      !SKILL_COOLDOWNS[peer.classId]?.[slot] : slot!==undefined)){
    send(ws,{type:"error",code:"invalid_encounter_action"});return true;
   }
   update();
@@ -35,11 +58,14 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
    send(ws,{type:"error",code:"encounter_out_of_range"});return true;
   }
   const now=clock();
-  if(now-(lastHit.get(peer.id)??-Infinity)<COOLDOWN_MS){
+  const cooldown=skill?SKILL_COOLDOWNS[peer.classId][slot]:COOLDOWN_MS;
+  if(now-(lastHit.get(peer.id)??-Infinity)<COOLDOWN_MS||
+     (skill&&now-(lastSkill.get(peer.id+":"+slot)??-Infinity)<cooldown)){
    send(ws,{type:"error",code:"encounter_cooldown"});return true;
   }
   lastHit.set(peer.id,now);
-  const damage=CLASS_DAMAGE[peer.classId]||10;
+  if(skill)lastSkill.set(peer.id+":"+slot,now);
+  const damage=skill?Math.round((CLASS_DAMAGE[peer.classId]||10)*SKILL_MULTIPLIER[slot]):CLASS_DAMAGE[peer.classId]||10;
   const previous=contributors.get(peer.id);
   const sameCharacter=previous&&previous.characterId===(peer.characterId||null)&&
    previous.accountId===(peer.accountId||null);
@@ -50,7 +76,10 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
   if(hp===0)downUntil=now+RESPAWN_MS;
   broadcast();
   const hit={type:"encounter_hit",id:"grove_sentinel",source_id:peer.id,
-    source_name:peer.name,damage,remaining_hp:hp,revision,defeated:hp===0};
+    source_name:peer.name,damage,remaining_hp:hp,revision,defeated:hp===0,
+    action:skill?"skill":"strike",slot:skill?slot:null,
+    ability_name:skill?SKILL_NAMES[peer.classId]?.[slot]||"Shared Art":null,
+    source_calling:peer.classId};
   for(const [targetWs,target] of peers)if(target.joined)send(targetWs,hit);
   if(hp===0&&onDefeat){
    const eligible=new Map(contributors);

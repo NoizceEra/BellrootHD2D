@@ -30,6 +30,8 @@ var party_member_count := 0
 var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
+var shared_skills_enabled := false
+var position_correction := Vector2.ZERO
 var reconnect_attempts := 0
 var retry_remaining := -1.0
 const MAX_RECONNECT_ATTEMPTS := 3
@@ -173,6 +175,15 @@ func _attach_progression() -> void:
 	progression_ui = ProgressUI.new()
 	add_child(progression_ui)
 
+func shared_skill_cast(slot: int) -> void:
+	if not connected or not server_input_mode or not shared_skills_enabled or slot < 0 or slot > 3:
+		return
+	if encounter_state.is_empty() or int(encounter_state.get("hp", 0)) <= 0:
+		return
+	var center := Vector2(float(encounter_state.get("x", 5.0)), float(encounter_state.get("z", 4.0)))
+	if last_server_position.distance_to(center) <= 4.5:
+		_send({"type":"encounter_skill","target_id":"grove_sentinel","slot":slot})
+
 func _attach_encounter() -> void:
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		return
@@ -213,6 +224,8 @@ func _clear() -> void:
 	pending_party_invite = ""
 	party_member_count = 0
 	encounter_state.clear()
+	shared_skills_enabled = false
+	last_server_position = Vector2.ZERO
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		encounter_ui.queue_free()
 		encounter_ui = null
@@ -274,6 +287,13 @@ func _process(delta: float) -> void:
 		var p: Vector3 = game.player.global_position
 		var target := Vector2(float(encounter_state.get("x", 5.0)), float(encounter_state.get("z", 4.0)))
 		encounter_ui.apply_state(encounter_state, server_input_mode, Vector2(p.x,p.z).distance_to(target) <= 4.5)
+	if connected and server_input_mode and game != null and game.player != null:
+		var current_xy := Vector2(game.player.global_position.x, game.player.global_position.z)
+		var gap := current_xy.distance_to(last_server_position)
+		if gap > 0.15 and gap <= 1.75:
+			var smooth := clampf(delta * 3.5, 0.0, 0.25)
+			var corrected := current_xy.lerp(last_server_position, smooth)
+			game.player.global_position = Vector3(corrected.x, game.player.global_position.y, corrected.y)
 	if connected and game != null and game.player != null:
 		send_elapsed += delta
 		if send_elapsed >= 0.2:
@@ -300,8 +320,10 @@ func _receive(data: Dictionary) -> void:
 			if "shared_encounter_v1" in data.get("features", []):
 				_attach_encounter()
 			server_input_mode = str(data.get("movement_protocol", "legacy")) == "input_v1"
+			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
+				last_server_position = Vector2(float(spawn.get("x", 0.6)), float(spawn.get("z", 1.8)))
 				var p: Vector3 = game.player.global_position
 				game.player.global_position = Vector3(float(spawn.get("x", 0.6)), p.y, float(spawn.get("z", 1.8)))
 			reconnect_attempts = 0
@@ -338,6 +360,9 @@ func _receive(data: Dictionary) -> void:
 		"encounter_hit":
 			if encounter_ui != null and is_instance_valid(encounter_ui):
 				encounter_ui.show_hit(data)
+			if bool(data.get("action", "") == "skill") and game != null and game.combat != null:
+				var center := Vector3(float(encounter_state.get("x", 5.0)), 0.65, float(encounter_state.get("z", 4.0)))
+				game.combat.ring(center, 1.3, Color("efcf86"))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.add_message("Grove Sentinel", "%s struck for %d damage%s" % [str(data.get("source_name", "Adventurer")), int(data.get("damage", 0)), " — defeated!" if bool(data.get("defeated", false)) else ""], "event")
 		"party_invite":

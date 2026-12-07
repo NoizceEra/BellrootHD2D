@@ -865,6 +865,9 @@ func cast_slot(i: int) -> bool:
 	player.mana -= a.cost
 	player.cooldowns[i] = a.cd
 	combat.cast(player, a, target)
+	# The shared trial receives only the slot; server alone calculates damage.
+	if a.has("dmg") and str(player.build().loadout[i]) == str(i) and shared_presence != null and is_instance_valid(shared_presence):
+		shared_presence.shared_skill_cast(i)
 	return true
 
 func _on_enemy_died(e: Node) -> void:
