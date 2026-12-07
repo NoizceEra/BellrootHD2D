@@ -17,6 +17,14 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
 
+## SW03 connection and collision reliability increment
+- [x] Server-owned AABB collision kernel with anti-tunneling, wall sliding, diagonal speed normalization and stale-input checks (54/54 tests on this wave)
+- [x] Godot connection status overlay for connecting, connected, reconnecting and offline states
+- [ ] Export and verify **actual** Godot authored blockers; server production blocker list remains empty until map authority is grounded
+- [ ] Complete real two-browser movement collision, server transition and reconciliation QA
+
+See [connection and collision checkpoint](SHARED_WORLD_CONNECTION_AND_COLLISION_2026_12_07.md).
+
 ## Latest multiplayer UX wave — party privacy and combat feedback
 - [x] Server-owned party chat routing with no cross-party delivery or join-history leakage; tested across independent WebSocket clients
 - [x] Shared Sentinel hit notifications with server-computed damage, remaining health, attacker and defeat flag

@@ -159,6 +159,7 @@ See [[Change Journal]] for new activities.
                  "SHARED_WORLD_CHAT_AND_DATABASE_FOUNDATION_2026_12_07.md",
                  "SHARED_WORLD_COMBAT_SOCIAL_WAVE_2026_12_07.md",
                  "SHARED_WORLD_PARTY_CHAT_AND_COMBAT_FEEDBACK_2026_12_07.md",
+                 "SHARED_WORLD_CONNECTION_AND_COLLISION_2026_12_07.md",
                  "DOMAIN_ROUTING_2026_12_07.md","M15_PERFORMANCE.md","MILESTONE_25_SAVE_VALIDATION.md",
                  "UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md","SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md", "SHARED_WORLD_ROADMAP.md"]
     put(VAULT/"03 - Engineering and Operations"/"Engineering Index.md",

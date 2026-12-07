@@ -4,6 +4,7 @@ extends Node3D
 const Visual := preload("res://scripts/online_visual.gd")
 const ChatUI := preload("res://scripts/world_chat_ui.gd")
 const EncounterUI := preload("res://scripts/world_encounter_ui.gd")
+const ConnectionUI := preload("res://scripts/world_connection_ui.gd")
 const HOSTED_TIMEOUT := 90.0
 var game: Node
 var socket := WebSocketPeer.new()
@@ -19,6 +20,7 @@ var peers := {}
 var guest_session := ""
 var chat_ui: CanvasLayer
 var encounter_ui: CanvasLayer
+var connection_ui: CanvasLayer
 var encounter_state: Dictionary = {}
 var peer_names: Dictionary = {}
 var pending_party_invite := ""
@@ -30,12 +32,18 @@ var reconnect_attempts := 0
 var retry_remaining := -1.0
 const MAX_RECONNECT_ATTEMPTS := 3
 
+func _set_link(state: String, detail: String) -> void:
+	if connection_ui != null and is_instance_valid(connection_ui):
+		connection_ui.update_state(state, detail)
+
 func _retry_later() -> void:
 	if reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
+		_set_link("offline", "Local progress is safe; reopen to retry")
 		_warn("World connection offline. Your local progress is safe; retry by reopening the game.")
 		return
 	retry_remaining = 2.0 * pow(2.0, reconnect_attempts)
 	reconnect_attempts += 1
+	_set_link("reconnecting", "Retry %d of %d" % [reconnect_attempts, MAX_RECONNECT_ATTEMPTS])
 const SESSION_FILE := "user://bellroot_world_guest.json"
 
 func _restore_guest() -> void:
@@ -83,6 +91,10 @@ func activate() -> void:
 		return
 	if not endpoint.begins_with("wss://") and not endpoint.begins_with("ws://"):
 		return
+	if connection_ui == null or not is_instance_valid(connection_ui):
+		connection_ui = ConnectionUI.new()
+		add_child(connection_ui)
+	_set_link("connecting", "Establishing shared-world connection")
 	_restore_guest()
 	server_input_mode = _arg("world-movement") == "input_v1"
 	input_sequence = 0
@@ -91,6 +103,7 @@ func activate() -> void:
 		identity = "Bellkeeper_%03d" % randi_range(100, 999)
 	socket = WebSocketPeer.new()
 	if socket.connect_to_url(endpoint) != OK:
+		_set_link("offline", "Could not connect to the world")
 		_warn("Could not reach shared-world service")
 		return
 	connecting = true
@@ -147,6 +160,8 @@ func _submit_chat(channel: String, message: String) -> void:
 	_send({"type":"chat","channel":channel,"text":message})
 
 func _refresh_social_status() -> void:
+	if connected:
+		_set_link("connected", "Adventurers nearby: %d" % peers.size())
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_status(peers.size(), party_member_count)
 
@@ -202,6 +217,9 @@ func _exit_tree() -> void:
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.close(1000, "Leaving Bellroot")
 	_clear()
+	if connection_ui != null and is_instance_valid(connection_ui):
+		connection_ui.queue_free()
+		connection_ui = null
 
 func _process(delta: float) -> void:
 	if retry_remaining >= 0.0:
@@ -283,6 +301,7 @@ func _receive(data: Dictionary) -> void:
 				if entry is Dictionary:
 					_presence(entry)
 			_refresh_social_status()
+			_set_link("connected", "Adventurers nearby: %d" % peers.size())
 			_warn("Connected: other adventurers can now appear in the world")
 		"position_ack":
 			if server_input_mode and game != null and game.player != null:
