@@ -32,7 +32,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M21 | MERGED PILOT / QA OPEN | Four resource-funded region-locked Field Journal professions | Save/serialization, economy, native journal and mobile UI acceptance pending |
 | M22 | MERGED FIRST SLICE / QA OPEN | First-clear finite dungeon biome caches preserving repeatable drops | Duplicates, integrated native regression and mobile checks pending |
 | M23 | MERGED FIRST SLICE / QA OPEN | Companion HP-ratio preservation, overhead health and downed state | Calling regression, overhead accessibility and actual mobile party QA pending |
-| M24 | PLANNED | First-game climax and Cloudgrove callback | Candidate treatment in M24_STORY_CONVERGENCE_TREATMENT.md; owner's final outcome and implementation pending |
+| M24 | PREPARATORY JOURNAL SLICE / CLIMAX PLANNED | Cross-region Converging Accounts displays only discovered records; first-game climax and Cloudgrove callback not implemented | Owner-approved ending, gameplay, save and native/mobile QA pending; see CURRENT_BUILD_WAVE_SPECIES_AND_STORY.md |
 | M25 | PARTIAL MERGED / RELEASE GATE OPEN | Offline save-fixture checker; full solo beta/release still pending | Python six tests passed; representative legacy/current saves, Godot recovery, device runs and publishing pending |
 
 ## Conditional hosted multiplayer, not currently public MMO

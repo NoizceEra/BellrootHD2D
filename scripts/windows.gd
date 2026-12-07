@@ -17,6 +17,7 @@ const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
+const StoryConvergence := preload("res://scripts/story_convergence.gd")
 const Professions := preload("res://scripts/professions.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 
@@ -762,6 +763,15 @@ func _journal() -> void:
 			if not account.is_empty():
 				_text(body, account[0] + ": " + account[1], 13, Color("f4ead4"), 520.0)
 		hud.divider(body)
+		var recovered_accounts: Array[Dictionary] = StoryConvergence.notes(game.flags)
+		if not recovered_accounts.is_empty():
+			hud.divider(body)
+			hud._heading(body, "Converging Accounts", 18, Color("ffd84a"))
+			_text(body, StoryConvergence.introduction(), 14, Color("e8d7bf"), 520.0)
+			for account in recovered_accounts:
+				_text(body, "%s  (%d/%d recovered)" % [account.title, account.found, account.total], 15, Color("bfe8c0"), 520.0)
+				for record in account.observations:
+					_text(body, str(record.name) + ": " + str(record.record), 13, Color("f4ead4"), 520.0)
 		hud._heading(body, "The Bellkeeper's Primer", 18, Color("ffd84a"))
 		_text(body, "We were taught that the Great Tree holds our world, and the Bell gives its passing ages a rhythm. Yet even our elders disagree about what came before. A repaired bell can help a village without answering every question about the Great Bell.", 15, Color("f4ead4"), 520.0)
 		_text(body, "Different places keep different stories. Ask, listen, and leave room for what you do not yet know.", 14, Color("c8c0e0"), 520.0)
