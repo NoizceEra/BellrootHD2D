@@ -1,4 +1,4 @@
-"""Validate the generated Godot shell on desktop and on a phone-sized viewport."""
+"""Validate Bellroot's centered Briarhand landing page and real Godot browser launch."""
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -14,54 +14,64 @@ class Quiet(SimpleHTTPRequestHandler):
 
 def verify(url, output, engine_only=False):
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome", args=["--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        browser = p.chromium.launch(channel="chrome", args=["--enable-webgl", "--use-gl=angle",
+                                   "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         desktop = browser.new_context(viewport={"width": 1280, "height": 720})
         page = desktop.new_page()
         requests, errors = [], []
-        page.on("request", lambda r: requests.append(r.url))
-        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda request: requests.append(request.url))
+        page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url, wait_until="domcontentloaded", timeout=90000)
         page.get_by_role("heading", name="Bellroot", exact=True).wait_for()
-        page.wait_for_timeout(600)
+        page.evaluate("document.fonts.ready")
+        assert page.get_by_role("button", name="Play Bellroot").count() == 1
+        assert page.get_by_text("Explore the World Tree.").count() == 1
+        assert page.get_by_text("Hear the song of an age.").count() == 1
+        assert page.locator("video, #trailer, #trailer-toggle, footer").count() == 0
+        assert "Founding Playtest" not in page.title()
+        assert page.get_by_text("Leave playtest feedback").count() == 0
+        assert page.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily.includes('Briarhand')")
+        assert page.evaluate("document.fonts.check('700 32px Briarhand')")
+        assert page.evaluate("document.fonts.check('400 18px Briarhand')")
+        assert page.evaluate("getComputedStyle(document.querySelector('#landing')).textAlign") == "center"
+        assert page.evaluate("""(() => {
+          const rect = document.querySelector('.inner').getBoundingClientRect();
+          return Math.abs((rect.left+rect.right)/2 - innerWidth/2) < 3;
+        })()""")
         assert not any(x.endswith((".pck", ".wasm", ".mp4")) for x in requests), requests
-        print("PASS no game or trailer payload requested before Play or Watch", flush=True)
+        print("PASS centered Briarhand homepage, new World Tree copy, one CTA, no trailer or founding playtest", flush=True)
         page.screenshot(path=str(output / "desktop.png"))
-        watch = page.get_by_role("button", name="Watch trailer")
-        watch.click()
-        page.wait_for_function("document.querySelector('video').readyState >= 2")
-        assert page.evaluate("document.querySelector('video').duration") > 10
-        watch.click()
-        assert page.evaluate("document.querySelector('video').paused")
-        print("PASS tagged trailer plays on demand and stops when closed", flush=True)
         play = page.get_by_role("button", name="Play Bellroot")
         play.focus()
         page.keyboard.press("Enter")
         page.wait_for_function("document.getElementById('landing').hidden", timeout=15000)
+        page.get_by_role("heading", name="Opening Bellroot").wait_for(timeout=15000)
+        assert page.locator("#status video").count() == 0
         page.wait_for_function("document.getElementById('status').hidden", timeout=150000)
-        page.wait_for_timeout(1600)
+        page.wait_for_timeout(1200)
         assert page.evaluate("document.activeElement.id") == "canvas"
         assert page.evaluate("document.querySelector('canvas').width") > 500
         assert not errors, errors
-        print("PASS keyboard launches the actual Godot web game and focuses its canvas", flush=True)
+        print("PASS keyboard launches actual Godot game, focused canvas, lightweight loading screen", flush=True)
         page.screenshot(path=str(output / "godot-title.png"))
         if engine_only:
+            browser.close()
             return
         mobile = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True,
                                      device_scale_factor=2, has_touch=True)
         tap = mobile.new_page()
         tap.goto(url, wait_until="domcontentloaded", timeout=90000)
-        tap.get_by_role("heading", name="Bellroot").wait_for()
+        tap.get_by_role("heading", name="Bellroot", exact=True).wait_for()
+        tap.evaluate("document.fonts.ready")
         assert tap.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert tap.get_by_role("button", name="Play Bellroot").bounding_box()["height"] >= 44
+        assert tap.locator("video, #trailer, #trailer-toggle, footer").count() == 0
         tap.screenshot(path=str(output / "phone.png"), full_page=True)
-        tap.get_by_role("button", name="Watch trailer").tap()
-        tap.wait_for_function("document.querySelector('video').readyState >= 2")
-        assert tap.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        tap.get_by_role("button", name="Watch trailer").tap()
         tap.get_by_role("button", name="Play Bellroot").tap()
         tap.wait_for_function("document.getElementById('landing').hidden", timeout=10000)
         tap.wait_for_function("document.getElementById('status').hidden", timeout=150000)
-        print("PASS phone-sized layout has no overflow; touch opens trailer and starts Godot", flush=True)
+        assert tap.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS phone-sized centered layout; touch launches actual game without overflow", flush=True)
         browser.close()
 
 

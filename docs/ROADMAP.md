@@ -1,5 +1,7 @@
 # Bellroot Development Roadmap
 
+**Homepage refinement (December 7, 2026):** [Centered World Tree landing page, Briarhand type, one Play button, old trailer/playtest copy removed, lightweight loading screen](HOMEPAGE_WORLD_TREE_REFRESH.md). Web release/browser smoke and deploy checks remain independently verifiable; removing the founding-playtest label does not itself certify production or mobile devices.
+
 **Icon Style V2 full ability art integration (December 7, 2026):** [220 completed source-backed V2 skill textures, five calling contact sheets, stable names/IDs and overwrite safeguards](ICON_STYLE_V2_IMPLEMENTATION.md). All five callings now have **44 original illustrated textures each** (50 base + 170 advancement), preserving save compatibility. Source-art replacement is complete; visual refinement and mobile/browser release acceptance remain open.
 
 **Current continuation checkpoint (December 7, 2026):** [Unified mainline progress, remaining QA gates and U01–U07 next wave](UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md). **Icon Style v2** is a proposed, simpler storybook-emblem direction; see the [art rules](ICON_STYLE_V2.md), [ten-icon candidate approval batch](ICON_STYLE_V2_APPROVAL_BATCH.md), and [real historical versus current icon comparison](images/icon_v2_baseline_comparison.png). The ten-image V2 proof of concept was approved and has since expanded to 220 installed textures; older conceptual notes are historical. **One working branch: `main`.** Historical status snapshots below may predate the latest consolidation.

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bellroot | Founding Playtest</title>
-<meta name="description" content="A storybook RPG about tiny frog adventurers in a world held together by bells. Play Bellroot's early solo build in your browser.">
+<title>Bellroot | Explore the World Tree</title>
+<meta name="description" content="Explore the World Tree and hear the song of an age. Begin your journey through Bellroot, a storybook fantasy RPG.">
 <meta name="theme-color" content="#171c25">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Bellroot | Founding Playtest">
-<meta property="og:description" content="Step into Chimecross and play the early storybook RPG.">
+<meta property="og:title" content="Bellroot | Explore the World Tree">
+<meta property="og:description" content="Explore the World Tree. Hear the song of an age.">
 <meta property="og:image" content="https://bellroot-hd2d.vercel.app/playtest-cover.webp">
 <link rel="stylesheet" href="playtest.css">
 $GODOT_HEAD_INCLUDE
@@ -17,34 +17,33 @@ $GODOT_HEAD_INCLUDE
 <main id="landing">
   <div class="cover" aria-hidden="true"></div>
   <div class="inner">
-    <header class="eyebrow"><span class="seal" aria-hidden="true">♢</span> FOUNDING PLAYTEST</header>
+    <header class="brand-mark" aria-label="Bellroot">
+      <span class="brand-ornament" aria-hidden="true">✦</span>
+      <span class="brand-caption">A STORYBOOK ADVENTURE</span>
+      <span class="brand-ornament" aria-hidden="true">✦</span>
+    </header>
     <h1>Bellroot</h1>
-    <p class="lead">Tiny frog adventurers. A world held together by bells.</p>
-    <p class="story">Start in Chimecross, where the village wheel has stopped. Pick a calling, follow the old paths, and find out what the bells remember.</p>
+    <p class="lead">Explore the World Tree.<br>Hear the song of an age.</p>
+    <p class="story">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling, and follow the paths of a world waiting to be heard.</p>
     <div class="actions">
       <button id="play" class="play" type="button">Play Bellroot <span aria-hidden="true">→</span></button>
-      <button id="trailer-toggle" class="watch" type="button" aria-expanded="false" aria-controls="trailer">Watch trailer <span class="length">0:11</span></button>
     </div>
-    <section id="trailer" class="trailer" aria-label="Bellroot trailer" hidden>
-      <video id="film" width="960" height="540" controls playsinline preload="none" poster="playtest-cover.webp" aria-label="Bellroot gameplay trailer"></video>
-      <p>Chimecross, Reedmarsh, and Cloudgrove. Actual gameplay with music and no dialogue.</p>
-    </section>
-    <div class="notes">
-      <p><strong>Getting started</strong><br>Keyboard: WASD to move, E to talk, 1–4 for skills. On touch, use the on-screen controls; landscape works best.</p>
-      <p><strong>Early solo build</strong><br>Saves stay in this browser on this device. Clearing site data or playing privately can lose progress. No account needed.</p>
+    <div class="notes" aria-label="Before you begin">
+      <p><strong>Find your way</strong><span>WASD to move · E to interact · 1–4 for skills. Touch controls appear on mobile; landscape is recommended.</span></p>
+      <p><strong>Your journey stays with you</strong><span>Progress is saved in this browser on this device. Private browsing or clearing site data may erase your save.</span></p>
     </div>
-    <footer><a href="https://github.com/NoizceEra/BellrootHD2D/issues/new?title=Playtest%3A%20&amp;body=Device%20and%20browser%3A%0A%0AWhat%20happened%3A%0A%0AWhat%20you%20expected%3A%0A" target="_blank" rel="noopener noreferrer">Leave playtest feedback <span aria-hidden="true">↗</span></a></footer>
-    <noscript><p>Enable JavaScript to play Bellroot in your browser.</p></noscript>
+    <noscript><p class="noscript">Enable JavaScript to play Bellroot in your browser.</p></noscript>
   </div>
 </main>
 <canvas id="canvas" aria-label="Bellroot game" tabindex="0" hidden>Your browser does not support the game canvas.</canvas>
-<section id="status" class="status" hidden>
+<section id="status" class="status" aria-label="Bellroot loading screen" hidden>
   <div class="status-card">
-    <p class="eyebrow">CHIMECROSS AWAITS</p>
+    <span class="status-symbol" aria-hidden="true">✦</span>
+    <p class="eyebrow">THE WORLD TREE CALLS</p>
     <h2 id="status-title">Opening Bellroot</h2>
-    <p id="status-message" role="status" aria-live="polite">Preparing the first download. This may take a moment.</p>
+    <p id="status-message" role="status" aria-live="polite">Preparing your journey beneath the branches…</p>
     <progress id="status-progress" aria-label="Game download progress"></progress>
-    <button id="retry" class="play" type="button" hidden>Back to the playtest page</button>
+    <button id="retry" class="play" type="button" hidden>Back to Bellroot</button>
   </div>
 </section>
 <script src="$GODOT_URL" defer></script>
@@ -54,23 +53,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const threaded = $GODOT_THREADS_ENABLED;
   const by = id => document.getElementById(id);
   const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
-  const clip = by('film'), trailer = by('trailer'), toggle = by('trailer-toggle');
   let launching = false, announced = -1;
-  toggle.addEventListener('click', () => {
-    const opening = trailer.hidden;
-    trailer.hidden = !opening;
-    toggle.setAttribute('aria-expanded', String(opening));
-    if (opening) {
-      if (!clip.getAttribute('src')) clip.src = 'bellroot-trailer.mp4';
-      const playing = clip.play();
-      if (playing) playing.catch(() => {});
-    } else clip.pause();
-  });
   by('retry').addEventListener('click', () => window.location.reload());
   const fail = detail => {
     console.error(detail);
     by('status-title').textContent = 'Could not open Bellroot';
-    by('status-message').textContent = 'Try reloading in a regular browser tab with hardware acceleration on. If the problem continues, let us know which device and browser you used.';
+    by('status-message').textContent = 'Try reloading in a regular browser tab with hardware acceleration enabled. If the problem continues, check your device and browser settings.';
     progress.hidden = true;
     by('retry').hidden = false;
     by('retry').focus();
@@ -78,7 +66,7 @@ window.addEventListener('DOMContentLoaded', () => {
   by('play').addEventListener('click', async () => {
     if (launching) return;
     launching = true;
-    clip.pause();
+    by('play').disabled = true;
     landing.hidden = true;
     canvas.hidden = false;
     status.hidden = false;
@@ -94,7 +82,7 @@ window.addEventListener('DOMContentLoaded', () => {
           const step = Math.floor((current / total) * 10);
           if (step !== announced) {
             announced = step;
-            by('status-message').textContent = step >= 10 ? 'Setting the bells in place…' : 'Downloading the game… ' + Math.min(99, step * 10) + '%';
+            by('status-message').textContent = step >= 10 ? 'Setting the bells in place…' : 'Preparing your journey… ' + Math.min(99, step * 10) + '%';
           }
         } else progress.removeAttribute('value');
       }});

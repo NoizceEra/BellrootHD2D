@@ -98,8 +98,13 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     subprocess.run([godot, "--headless", "--path", str(PROJECT), "--export-release",
                     "Web", str(output / "index.html")], check=True)
-    for name in ("playtest.css", "playtest-cover.webp", "bellroot-trailer.mp4"):
+    # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
+    # Reserve the video in web/ for a future X/Discord edit, not the landing page.
+    for name in ("playtest.css", "playtest-cover.webp"):
         shutil.copyfile(PROJECT / "web" / name, output / name)
+    for name in ("Briarhand-Regular.ttf", "Briarhand-Bold.ttf"):
+        shutil.copyfile(PROJECT / "art" / "fonts" / name, output / name)
+    (output / "bellroot-trailer.mp4").unlink(missing_ok=True)
     revision = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         try:
