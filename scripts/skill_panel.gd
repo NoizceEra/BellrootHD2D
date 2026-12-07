@@ -8,6 +8,7 @@ const Graphs := preload("res://scripts/graphs.gd")
 const Mastery := preload("res://scripts/mastery.gd")
 const Paths := preload("res://scripts/paths.gd")
 const CallingTraits := preload("res://scripts/calling_traits.gd")
+const BranchMastery := preload("res://scripts/branch_mastery.gd")
 const Look := preload("res://scripts/look.gd")
 const Hero := preload("res://scripts/hero.gd")
 
@@ -173,7 +174,10 @@ func _abilities(build: Dictionary, level: int) -> void:
 		hud._heading(t, str(slot + 1), 13, Color("ffe08a")).position = Vector2(5, 0)
 	hud.divider(list)
 	var grid := _skill_grid(list)
-	for i in 6:
+	var basic_ids: Array = [0, 1, 2, 3, 4, 5]
+	if kit == "":
+		basic_ids.append_array([Paths.EXTRA_BASE_FIRST, Paths.EXTRA_BASE_FIRST + 1])
+	for i in basic_ids:
 		var id := str(i) if kit == "" else "%s:%d" % [kit, i]
 		_ability_cell(grid, cls, id, build, level)
 	if kit == "":
@@ -185,7 +189,7 @@ func _abilities(build: Dictionary, level: int) -> void:
 			for id in advanced:
 				_ability_cell(path_grid, cls, id, build, level)
 		elif level >= Paths.LEVEL:
-			_text(list, "Choose a path to unlock its two skills.", 13, Color("a8a4bc"), 366.0)
+			_text(list, "Choose a path to unlock its four skills.", 13, Color("a8a4bc"), 366.0)
 	_ability_detail(_col(cols, 470.0, 4), build, level)
 
 func _skill_grid(parent: Node) -> GridContainer:
@@ -313,7 +317,7 @@ func _talents(build: Dictionary, level: int) -> void:
 			Graphs.pips(col, Skills.talent(build, id), t.max).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			_text(col, t.name, 12, Color.WHITE if open_now else Color("8a84a0")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var side := _col(cols, 290.0, 8)
-	var sel: Dictionary = Skills.TALENTS.get(talent, CallingTraits.get_trait(talent))
+	var sel: Dictionary = Skills.TALENTS.get(talent, CallingTraits.get_trait(talent) if not CallingTraits.get_trait(talent).is_empty() else BranchMastery.get_trait(talent))
 	if sel.is_empty():
 		talent = "power"
 		sel = Skills.TALENTS[talent]
@@ -326,11 +330,14 @@ func _talents(build: Dictionary, level: int) -> void:
 	var required_level: int = sel.get("level", 1)
 	if level < required_level:
 		_text(side, "Unlocks at level %d." % required_level, 13, Color("ff9a7a"), 290.0)
-	if Skills.path_points(build, sel.path) < sel.need:
-		_text(side, "Needs %d points in %s." % [sel.need, sel.path], 13, Color("ff9a7a"), 290.0)
-		Graphs.meter(side, float(Skills.path_points(build, sel.path)) / sel.need, PATH_TONES[sel.path], 260.0, 10.0)
+	var path_requirement: int = int(sel.get("need", 0))
+	if path_requirement > 0 and Skills.path_points(build, sel.path) < path_requirement:
+		_text(side, "Needs %d points in %s." % [path_requirement, sel.path], 13, Color("ff9a7a"), 290.0)
+		Graphs.meter(side, float(Skills.path_points(build, sel.path)) / path_requirement, PATH_TONES[sel.path], 260.0, 10.0)
 	if sel.has("class") and not CallingTraits.is_unlocked(game.player.class_id, build, level, talent):
 		_text(side, "Requires your level-%d advancement choice." % int(sel.level), 13, Color("ff9a7a"), 290.0)
+	if sel.has("branch") and not BranchMastery.is_unlocked(game.player.class_id, build, level, talent):
+		_text(side, "Requires this advancement branch and level %d." % int(sel.level), 13, Color("ff9a7a"), 290.0)
 	_btn(side, "Add point", func(): _apply(func(): return Skills.add_talent(build, level, talent, game.player.class_id)), 220.0, Skills.can_talent(build, level, talent, game.player.class_id))
 	hud.divider(side)
 	hud._heading(side, "Calling Traits", 17, Color("ffe08a"))
@@ -342,6 +349,12 @@ func _talents(build: Dictionary, level: int) -> void:
 		trait_button.add_theme_color_override("font_hover_color", Color("153b33"))
 		trait_button.add_theme_color_override("font_pressed_color", Color("163528"))
 		trait_button.add_theme_color_override("font_disabled_color", Color("626359"))
+	hud.divider(side)
+	hud._heading(side, "Advancement Masteries", 17, Color("ffe08a"))
+	for branch_trait in BranchMastery.all_for(game.player.class_id, build):
+		var branch_id: String = str(branch_trait.id)
+		var title: String = "%s - Lv %d (%d/%d)" % [branch_trait.name, branch_trait.level, Skills.talent(build, branch_id), branch_trait.max]
+		_btn(side, title, func(): tap_talent(branch_id), 285.0, BranchMastery.is_unlocked(game.player.class_id, build, level, branch_id), talent == branch_id)
 	hud.divider(side)
 	_text(side, "Points by path", 13, Color("c8c4dc"))
 	for path in Skills.PATHS:

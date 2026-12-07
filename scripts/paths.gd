@@ -1,4 +1,5 @@
 extends RefCounted
+const AdvancedArts := preload("res://scripts/advanced_arts.gd")
 ## Advanced classes. First advancement at level 16 (three per calling), second at 40 (two per first).
 ## The choice is permanent; only a paid reclass starts another.
 ## LIST originated in the class generator; hand-authored companion skills below are not generated.
@@ -14,7 +15,10 @@ const SECOND := 9
 ## The second skill on each branch mirrors 6..14 at 15..23. Never renumber saved abilities.
 const COMPANION_FIRST := 15
 const COMPANION_SECOND := 18
-const END_INDEX := 24
+## New abilities append after the original 0..23 persistent skill IDs.
+const EXTRA_BASE_FIRST := 24
+const EXTRA_ADVANCEMENT_FIRST := 26
+const END_INDEX := 44
 
 const LIST := {
 	"bellstaff": [
@@ -321,6 +325,9 @@ static func skill_ids(cls: String, id: String) -> Array[String]:
 	if skill_index(cls, id) >= FIRST:
 		ids.append(skill_id(cls, id))
 		ids.append(companion_id(cls, id))
+		var branch_index: int = skill_index(cls, id) - FIRST
+		for art_slot in 2:
+			ids.append("%s:%d" % [cls, EXTRA_ADVANCEMENT_FIRST + branch_index * 2 + art_slot])
 	return ids
 
 static func earned_skills(cls: String, build: Dictionary) -> Array[String]:
@@ -332,11 +339,23 @@ static func earned_skills(cls: String, build: Dictionary) -> Array[String]:
 	return ids
 
 static func unlock_level(i: int) -> int:
+	if i >= EXTRA_ADVANCEMENT_FIRST:
+		return LEVEL if i < EXTRA_ADVANCEMENT_FIRST + 6 else LEVEL2
 	return LEVEL if (i < SECOND or i >= COMPANION_FIRST and i < COMPANION_SECOND) else LEVEL2
 
 static func skill(cls: String, i: int) -> Dictionary:
 	if not LIST.has(cls) or i < FIRST or i >= END_INDEX:
 		return {}
+	if i >= EXTRA_ADVANCEMENT_FIRST:
+		@warning_ignore("integer_division")
+		var ordinal: int = (i - EXTRA_ADVANCEMENT_FIRST) / 2
+		var branch: Dictionary
+		if ordinal < 3:
+			branch = LIST[cls][ordinal]
+		else:
+			@warning_ignore("integer_division")
+			branch = LIST[cls][(ordinal - 3) / 2].then[(ordinal - 3) % 2]
+		return AdvancedArts.branch_art(cls, branch, (i - EXTRA_ADVANCEMENT_FIRST) % 2, unlock_level(i))
 	var companion := i >= COMPANION_FIRST
 	var original := i - (COMPANION_FIRST - FIRST) if companion else i
 	var path: Dictionary

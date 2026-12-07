@@ -50,7 +50,8 @@ func _run() -> void:
 		if not game.load_game():
 			fail(cls + ": save reload failed")
 			return
-		for trait_entry in Traits.all_for(cls):
+		for tier_index in 3:
+			var trait_entry: Dictionary = Traits.all_for(cls)[tier_index]
 			if Skills.talent(game.player.build(), str(trait_entry.id)) != 1:
 				fail(cls + ": tier talent was lost on reload")
 				return

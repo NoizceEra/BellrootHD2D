@@ -20,7 +20,7 @@ func _run() -> void:
 	var skill_count := 0
 	for cls in Data.CLASSES:
 		var traits: Array = Traits.all_for(cls)
-		if traits.size() != 3:
+		if traits.size() != 6:
 			fail(cls + ": expected three tier traits")
 			return
 		var build: Dictionary = Skills.blank()

@@ -36,13 +36,13 @@ func progression_depth_checks() -> void:
 	for cls: String in Paths.LIST:
 		for first in Paths.LIST[cls]:
 			var first_build := {"attrs": {first.attr: 45}}
-			unlocked_ok = Paths.take(cls, first_build, 16, first.id) and Paths.earned_skills(cls, first_build).size() == 2 and unlocked_ok
+			unlocked_ok = Paths.take(cls, first_build, 16, first.id) and Paths.earned_skills(cls, first_build).size() == 4 and unlocked_ok
 			for later in first.then:
 				var branch: Dictionary = first_build.duplicate(true)
 				branch.attrs[later.attr] = 45
-				unlocked_ok = not Paths.meets(cls, branch, 39, later.id) and Paths.take(cls, branch, 40, later.id) and Paths.earned_skills(cls, branch).size() == 4 and unlocked_ok
+				unlocked_ok = not Paths.meets(cls, branch, 39, later.id) and Paths.take(cls, branch, 40, later.id) and Paths.earned_skills(cls, branch).size() == 8 and unlocked_ok
 				branched += 1
-	check(unlocked_ok and branched == 30, "both advancements grant two skills on all 30 complete class paths")
+	check(unlocked_ok and branched == 30, "both advancements grant four skills on all 30 complete class paths")
 	var plans := {}
 	for floor_no in range(1, 9):
 		var plan: Dictionary = Encounters.make_plan("belfry", floor_no, ["imp", "golem", "bat", "beetle", "wisp"], 7)
