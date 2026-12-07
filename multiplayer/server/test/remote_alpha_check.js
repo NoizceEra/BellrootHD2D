@@ -10,7 +10,7 @@ if (!/^wss:\/\/[a-z0-9.-]+\/ws$/.test(endpoint || "") || !key || key.length < 32
   console.error("Set BELLROOT_REMOTE_ALPHA_URL and BELLROOT_ALPHA_SIGNING_KEY to run remote smoke.");
   process.exit(2);
 }
-function connect(origin = 'https://bellroot-hd2d.vercel.app') {
+function connect(origin = 'https://www.bellroot.fun') {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(endpoint, { handshakeTimeout: 12000, origin });
     const timeout = setTimeout(() => reject(new Error("remote WebSocket handshake timed out")), 18000);
@@ -59,7 +59,11 @@ const join = (ticket, name) => ({type:"join",room:"chimecross",name,class_id:"be
     try { const unauthorized = await connect("https://evil.example"); unauthorized.terminate(); }
     catch (error) { rejectedBadOrigin = /403/.test(String(error.message)); }
     assert(rejectedBadOrigin, "browser origin allowlist must reject unapproved sites");
-    console.log("REMOTE_ALPHA_ORIGIN_PASS: unapproved browser origin rejected");
+    const apex = await connect("https://bellroot.fun");
+    apex.terminate();
+    const legacy = await connect("https://bellroot-hd2d.vercel.app");
+    legacy.terminate();
+    console.log("REMOTE_ALPHA_ORIGIN_PASS: www, apex and legacy browser origins accepted; unapproved origin rejected");
     const seq=1;
     a.send(JSON.stringify({type:"input",seq,dx:1,dz:0}));
     await ib.until(m=>m.type==="snapshot"&&m.players?.some(p=>p.id===wa.id&&p.x>0.1));

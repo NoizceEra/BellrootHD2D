@@ -1,5 +1,7 @@
 # Bellroot Development Roadmap
 
+**Domain-routing checkpoint (December 7, 2026):** [Bellroot.fun Vercel attachments, verified Render multiplayer Origins and external registrar DNS / TLS remaining steps](DOMAIN_ROUTING_2026_12_07.md). Do not mark public DNS/TLS as healthy merely because project domain ownership is verified.
+
 **Private multiplayer alpha (December 7, 2026):** [Signed room invitation gate, Node hosted service plan, Godot private alpha entry, and release limitations](MULTIPLAYER_PRIVATE_ALPHA.md). No production character progression or original world simulation is synchronized yet. Multiplayer remains opt-in.
 
 **Multiplayer server decision (December 7, 2026):** [Validated two-client training-room prototype, Render hosting choice, heartbeat hardening and the MP-01–MP-07 server roadmap](MULTIPLAYER_SERVER_DECISION_2026_12_07.md). This is local experimental co-op, **not** a production multiplayer world. Authentication, Web WSS onboarding, trusted world simulation, persistence and remote-device acceptance remain blocking.

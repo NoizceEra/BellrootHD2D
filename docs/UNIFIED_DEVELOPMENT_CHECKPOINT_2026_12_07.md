@@ -1,5 +1,7 @@
 # Unified Development Checkpoint & Next Wave
 
+**Domain wiring update:** [Bellroot.fun website and hosted multiplayer DNS/SSL checkpoint](DOMAIN_ROUTING_2026_12_07.md). The branded browser origins are enabled in Render; registrar DNS and certificate verification remain distinct acceptance gates.
+
 **Updated December 7:** Owner-approved Icon Style V2 is now implemented for **all 220 abilities** (44 per calling), with source hashes and original art retained; qualitative icon refinement still open. See [ICON_STYLE_V2_IMPLEMENTATION.md](ICON_STYLE_V2_IMPLEMENTATION.md). New full combined native selftest: **462 passes, zero failures**; Web release export and native screenshot verified. Physical browsers and production SHA remain independent release gates.
 **Date:** December 7, 2026 (Mountain). **Working branch:** `main` only. **Validated starting commit:** `9581843` from `origin/main`. **Purpose:** a single canonical continuation record after December 6's multiple integrated conversations.
 
