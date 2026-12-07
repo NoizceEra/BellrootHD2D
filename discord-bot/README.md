@@ -47,7 +47,7 @@ node bot.js
 
 The bot will attempt command registration and channel creation when it joins the official server. If already installed, it runs setup on startup. If Discord reports insufficient permissions, inspect the invite's permission settings and rerun `node setup.js` after correcting permissions. To register slash commands explicitly, run `node register.js`.
 
-A running Windows process provides bot availability only while the machine is online. Discord Gateway service on Render Free is **not** an always-on option because that service may sleep; use a separately authorized always-on worker or paid service for 24/7 operation. The multiplayer service remains independent.
+The authorized Windows machine has a Bellroot Assistant shortcut in the current user's Startup folder, launching `start-bot.ps1` on sign-in. The bot is running locally as of the initial setup check; it will only stay online while that computer is awake, connected to Discord and the process is alive. The shortcut can be removed from the Windows Startup folder if no longer wanted. A running Windows process provides bot availability only while the machine is online. Discord Gateway service on Render Free is **not** an always-on option because that service may sleep; use a separately authorized always-on worker or paid service for 24/7 operation. The multiplayer service remains independent.
 
 ## Safety and scope
 
