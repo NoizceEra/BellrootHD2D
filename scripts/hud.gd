@@ -27,11 +27,13 @@ const REGION_ACCENTS := {
 	"Starfall Heights": Color("aab7ed"), "Silent Root": Color("ac9ab9")
 }
 
+const BELLSTRIKE := preload("res://art/fonts/BellrootBellstrike.ttf")
 const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
 
 var body_font := _serif(500)
 var title_font := _serif(700)
 var briarhand := FontVariation.new()
+var bellstrike := FontVariation.new()
 
 var game: Node
 var root := Control.new()
@@ -402,6 +404,8 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 func build() -> void:
 	briarhand.base_font = BRIARHAND
 	briarhand.fallbacks = [title_font]
+	bellstrike.base_font = BELLSTRIKE
+	bellstrike.fallbacks = [ThemeDB.fallback_font]
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var theme := Theme.new()
 	theme.default_font = body_font

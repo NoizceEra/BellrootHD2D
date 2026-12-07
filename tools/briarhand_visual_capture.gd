@@ -59,19 +59,32 @@ func _run() -> void:
 	await _settle()
 	seed(100)
 	var position: Vector3 = game.player.global_position
-	game.float_text(position + Vector3(-1.05, 1.85, 0), "CRIT", Color("ffd84a"), 1.3)
-	game.float_text(position + Vector3(1.05, 1.85, 0), "+86", Color("7dff8a"))
+	game.float_text(position + Vector3(-2.3, 2.2, 0), "124", Color("fff0da"))
+	game.float_text(position + Vector3(-0.3, 1.87, 0), "CRIT", Color("ffd84a"), 1.3)
+	var crit := world.get_child(world.get_child_count() - 1) as Label3D
+	if not _check(crit != null and crit.font == hud.bellstrike and crit.scale.x > 1.0, "Bellstrike critical emphasis"):
+		quit(1)
+		return
+	game.float_text(position + Vector3(1.77, 2.35, 0), "+86", Color("7dff8a"))
+	game.float_text(position + Vector3(3.7, 1.6, 0), "dodge", Color.WHITE)
 	var combat := world.get_child(world.get_child_count() - 1) as Label3D
-	if not _check(combat != null and combat.font == hud.briarhand, "Storybook combat font") or not await _capture(dir, "Bellroot_Briarhand_Combat"):
+	if not _check(combat != null and combat.font == hud.bellstrike, "Storybook combat font") or not await _capture(dir, "Bellroot_Bellstrike_Combat"):
 		quit(1)
 		return
 	hud.apply_ui_skin("classic")
 	game.float_text(position + Vector3(0, 1, 0), "14", Color.WHITE)
 	var classic := world.get_child(world.get_child_count() - 1) as Label3D
-	if not _check(classic != null and classic.font != hud.briarhand and classic.outline_size == 14, "Classic combat remains unchanged"):
+	if not _check(classic != null and classic.font != hud.bellstrike and classic.outline_size == 14, "Classic combat remains unchanged"):
 		quit(1)
 		return
 	hud.apply_ui_skin("storybook")
+	game.options.numbers = false
+	var before_count := world.get_child_count()
+	game.float_text(position, "999", Color.WHITE)
+	if not _check(before_count == world.get_child_count(), "Combat numbers opt-out"):
+		quit(1)
+		return
+	game.options.numbers = true
 	hud.banner_time = 0.0
 	hud.windows.open("journal", "", 1)
 	await _settle()
