@@ -9,6 +9,12 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"pealpetal": {"name": "Pealpetal", "kind": "material", "icon": "pealpetal", "rarity": 1, "value": 10, "desc": "Soft pink petals from a Pealbud. They hum against a cookpot."},
+	"wickthread": {"name": "Rainwick Thread", "kind": "material", "icon": "wickthread", "rarity": 1, "value": 13, "desc": "Braided root fibre that channels rain away from the light."},
+	"echo_knot": {"name": "Echo Knot", "kind": "material", "icon": "echo_knot", "rarity": 1, "value": 18, "desc": "A small wooden knot with one note trapped in the grain."},
+	"budbell_tea": {"name": "Budbell Tea", "kind": "use", "icon": "budbell_tea", "rarity": 1, "value": 27, "heal": 0.28, "mana": 0.26, "desc": "Restores 28% health and 26% of your resource."},
+	"rainwick_wrap": {"name": "Rainwick Wrap", "kind": "gear", "slot": "cloak", "tier": 0, "req": 3, "icon": "rainwick_wrap", "rarity": 1, "value": 132, "stats": {"hp": 0.055, "ward": 0.024}, "desc": "A small woven cloak that trades some health for damage resistance."},
+	"whisper_bell": {"name": "Whisper Bell", "kind": "gear", "slot": "bell", "tier": 1, "req": 5, "icon": "whisper_bell", "rarity": 2, "value": 260, "stats": {"haste": 0.04, "cost": 0.055}, "desc": "A wooden bell that favors faster recharge and cheaper skills over raw damage."},
 	"kiln_pepper": {"name": "Kiln Pepper", "kind": "material", "icon": "kiln_pepper", "rarity": 1, "value": 31, "desc": "A red seed roasted inside a Kilnback's plates. Emberdeep cooks brew it for the forge shift."},
 	"star_silk": {"name": "Starspool Silk", "kind": "material", "icon": "star_silk", "rarity": 2, "value": 39, "desc": "A strand so light it pulls upward. From Starfall Heights."},
 	"hush_pollen": {"name": "Hush Pollen", "kind": "material", "icon": "hush_pollen", "rarity": 2, "value": 47, "desc": "Rose-violet dust from the Silent Root. Its hush makes a fine lining for a mantle."},
@@ -146,6 +152,9 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["cauldron", "budbell_tea", 1, {"pealpetal": 2}, 3],
+	["forge", "rainwick_wrap", 1, {"wickthread": 3, "bark": 1}, 28],
+	["forge", "whisper_bell", 1, {"echo_knot": 3, "mist": 2}, 55],
 	["cauldron", "kilnwake", 1, {"kiln_pepper": 2, "pith": 1}, 12],
 	["forge", "starweft_treads", 1, {"star_silk": 3, "feather": 3, "shard": 2}, 320],
 	["forge", "hushbloom_mantle", 1, {"hush_pollen": 3, "mist": 3, "shard": 3}, 460],
@@ -252,7 +261,7 @@ const SHOPS := {
 	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
-const DROPS := {"kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
+const DROPS := {"pealbud": "pealpetal", "rainwick": "wickthread", "echoburl": "echo_knot", "kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
 
 const SALVAGE_BASE := {
 	"staff": "mist", "sword": "spark", "bow": "feather", "hammer": "bark", "hook": "mist",

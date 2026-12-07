@@ -266,6 +266,9 @@ func _physics_process(delta: float) -> void:
 ## Rootwild attacks use readable ground shapes. The same frozen footprint is used for
 ## the warning and the hit test; re-aiming during a tell would make dodging unfair.
 const WILD_ATTACKS := {
+	"pealbud": {"shape": "cross", "reach": 3.4, "width": 3.6, "band": 0.53, "wind": 1.16, "recovery": 5.4, "damage": 0.82, "color": Color("ffd88d"), "status": "", "duration": 0.0},
+	"rainwick": {"shape": "rails", "reach": 4.7, "min_reach": 1.2, "width": 5.2, "gap": 1.08, "band": 0.51, "wind": 1.23, "recovery": 5.8, "damage": 0.77, "color": Color("93e2dc"), "status": "slow", "duration": 1.25},
+	"echoburl": {"shape": "crown", "reach": 3.8, "width": 4.15, "arc": 2.15, "wind": 1.10, "recovery": 5.4, "damage": 0.85, "color": Color("c9bcff"), "status": "break", "duration": 1.35},
 	"kilnback": {"shape": "fan", "reach": 4.7, "width": 4.95, "arc": 0.63, "wind": 1.05, "recovery": 5.4, "damage": 0.87, "color": Color("ff9a68"), "status": "burn", "duration": 2.1},
 	"starspool": {"shape": "annulus", "reach": 3.85, "min_reach": 1.55, "width": 4.05, "inner": 1.45, "wind": 1.06, "recovery": 5.45, "damage": 0.84, "color": Color("d0c3fb"), "status": "slow", "duration": 1.8},
 	"hushbloom": {"shape": "lobes", "reach": 5.0, "width": 1.28, "gap": 3.0, "wind": 1.0, "recovery": 5.3, "damage": 0.83, "color": Color("f3b1d7"), "status": "break", "duration": 1.8},
@@ -296,6 +299,9 @@ func _wild_begin(at: Vector3) -> void:
 	wild_at = global_position
 	var dir2 := Vector2(at.x - wild_at.x, at.z - wild_at.z)
 	wild_dir = Vector2.RIGHT if dir2.length_squared() < 0.01 else dir2.normalized()
+	if kind == "rainwick":
+		# Put the quarry in one of the two streams, not in the safe seam.
+		wild_dir = wild_dir.rotated(asin(clampf(w.gap / maxf(dir2.length(), 1.2), 0.0, 0.85)))
 	if kind == "rimehare" or kind == "hushbloom":
 		wild_at = at
 	elif kind == "lanternsnail":
@@ -335,8 +341,14 @@ func _wild_contains(at: Vector3) -> bool:
 		return along >= 0.0 and along <= w.reach and absf(p.cross(wild_dir)) <= w.width
 	var d2 := p.length_squared()
 	var width2: float = w.width * w.width
+	var along := p.dot(wild_dir)
+	var across := p.dot(Vector2(-wild_dir.y, wild_dir.x))
 	match w.get("shape", ""):
-		"fan":
+		"cross":
+			return (absf(along) <= w.width and absf(across) <= w.band) or (absf(across) <= w.width and absf(along) <= w.band)
+		"rails":
+			return along >= 0.0 and along <= w.width and absf(absf(across) - w.gap) <= w.band
+		"fan", "crown":
 			return d2 <= width2 and (d2 < 0.001 or p.normalized().dot(wild_dir) >= cos(w.arc))
 		"annulus":
 			return d2 >= w.inner * w.inner and d2 <= width2
@@ -356,6 +368,20 @@ func _wild_resolve() -> void:
 	elif kind == "kilnback":
 		for i in range(1, 4):
 			game.combat.burst(_wild_point_for_wind(w.width * i / 4.0) + Vector3.UP * 0.35, w.color, 8, 2.2)
+	elif kind in ["pealbud", "rainwick", "echoburl"]:
+		var side := Vector3(-wild_dir.y, 0, wild_dir.x)
+		var roll: Array[Vector3] = []
+		match w.shape:
+			"cross":
+				roll = [_wild_point_for_wind(w.width * 0.66), _wild_point_for_wind(-w.width * 0.66),
+					wild_at + side * w.width * 0.66, wild_at - side * w.width * 0.66]
+			"rails":
+				roll = [_wild_point_for_wind(w.width * 0.40) - side * w.gap, _wild_point_for_wind(w.width * 0.78) - side * w.gap,
+					_wild_point_for_wind(w.width * 0.40) + side * w.gap, _wild_point_for_wind(w.width * 0.78) + side * w.gap]
+			_:
+				roll = [_wild_point_for_wind(w.width * 0.68), wild_at + side * w.width * 0.73, wild_at - side * w.width * 0.73]
+		for spot in roll:
+			game.combat.burst(spot + Vector3.UP * 0.27, w.color, 7, 1.35)
 	elif kind == "starspool":
 		for i in range(6):
 			var angle := i * TAU / 6.0
@@ -386,12 +412,32 @@ func _wild_region_mesh(spec: Dictionary) -> ImmediateMesh:
 		_wild_arc(mesh, second, 0.0, outer, 0.0, TAU)
 	elif shape == "annulus":
 		_wild_arc(mesh, Vector3.ZERO, float(spec.inner), outer, 0.0, TAU)
-	elif shape == "fan":
+	elif shape == "cross":
+		var band: float = spec.band
+		_wild_strip(mesh, Vector2(-outer, -band), Vector2(-band, band))
+		_wild_strip(mesh, Vector2(-band, -outer), Vector2(band, outer))
+		_wild_strip(mesh, Vector2(band, -band), Vector2(outer, band))
+	elif shape == "rails":
+		var gap: float = spec.gap
+		var band: float = spec.band
+		for side in [-gap, gap]:
+			_wild_strip(mesh, Vector2(0, side - band), Vector2(outer, side + band))
+	elif shape in ["fan", "crown"]:
 		var angle := wild_dir.angle()
 		var half := float(spec.arc)
 		_wild_arc(mesh, Vector3.ZERO, 0.0, outer, angle - half, angle + half)
 	mesh.surface_end()
 	return mesh
+
+func _wild_strip(mesh: ImmediateMesh, lo: Vector2, hi: Vector2) -> void:
+	var f := Vector3(wild_dir.x, 0, wild_dir.y)
+	var s := Vector3(-wild_dir.y, 0, wild_dir.x)
+	var a := f * lo.x + s * lo.y
+	var b := f * hi.x + s * lo.y
+	var c := f * hi.x + s * hi.y
+	var d := f * lo.x + s * hi.y
+	for pos in [a, b, c, a, c, d]:
+		mesh.surface_add_vertex(pos)
 
 func _wild_arc(mesh: ImmediateMesh, centre: Vector3, inner: float, outer: float, start: float, finish: float) -> void:
 	for k in range(32):

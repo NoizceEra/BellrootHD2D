@@ -67,6 +67,9 @@ static func foe_dmg_mult(level: int) -> float:
 	return (1.0 + 0.14 * (level - 1)) * (1.0 + 0.03 * maxi(0, level - 10))
 
 const ENEMIES := {
+	"pealbud": {"name": "Pealbud", "element": "earth", "weak": "wind", "hp": 62, "dmg": 7, "speed": 2.1, "xp": 28, "size": 1.18, "fly": 0.0, "wild": true, "feet_padding": 20.2, "rule": "Its bell sends sound in a cross. The diagonals stay quiet."},
+	"rainwick": {"name": "Rainwick Sprout", "element": "ice", "weak": "lightning", "hp": 77, "dmg": 7, "speed": 1.85, "xp": 33, "size": 1.17, "fly": 0.0, "wild": true, "feet_padding": 21.3, "rule": "Its leaf pours rain into two lanes. The strip between them is dry."},
+	"echoburl": {"name": "Echo Burl", "element": "none", "weak": "fire", "hp": 102, "dmg": 9, "speed": 1.8, "xp": 43, "size": 1.39, "fly": 0.0, "wild": true, "feet_padding": 22.1, "rule": "Its antlers ring almost all the way around. Get behind it."},
 	"kilnback": {"name": "Kilnback Salamander", "element": "fire", "weak": "ice", "hp": 116, "dmg": 10, "speed": 2.45, "xp": 52, "size": 1.46, "fly": 0.0, "wild": true, "feet_padding": 26.3, "rule": "Its back plates glow before it breathes fire. Slip around the fan."},
 	"starspool": {"name": "Starspool Spider", "element": "wind", "weak": "holy", "hp": 103, "dmg": 9, "speed": 2.50, "xp": 51, "size": 1.52, "fly": 0.0, "wild": true, "feet_padding": 18.4, "rule": "Spins a ring of silk. Step into the clear centre or outside the web."},
 	"hushbloom": {"name": "Hushbloom Mimic", "element": "none", "weak": "fire", "hp": 120, "dmg": 8, "speed": 1.85, "xp": 54, "size": 1.46, "fly": 0.0, "wild": true, "feet_padding": 18.0, "rule": "Marks two places for pollen bursts. Move sideways out of both circles."},

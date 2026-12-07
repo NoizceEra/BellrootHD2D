@@ -57,6 +57,12 @@ const SPAWNS := [
 	["snarl", 34, 7], ["snarl", 20, 42], ["snarl", 66, 33], ["knell", 40, -42], ["knell", 69, -29],
 	["shrill", -18, -37], ["shrill", 90, 26], ["shrill", 106, -27], ["knell", 105, 6], ["snarl", 95, -34],
 ]
+## Critters that grew out of lost bells, old roots and trapped echoes.
+const WAKING_TREE := [
+	["pealbud", Vector3(17, 0, -13)], ["pealbud", Vector3(29, 0, -13)], ["pealbud", Vector3(34, 0, 11)],
+	["rainwick", Vector3(16, 0, 28)], ["rainwick", Vector3(26, 0, 39)], ["rainwick", Vector3(45, 0, 43)],
+	["echoburl", Vector3(17, 0, -28)], ["echoburl", Vector3(34, 0, -26)], ["echoburl", Vector3(50, 0, -39)],
+]
 ## World items.
 const ITEMS := [
 	{"id": "wood1", "type": "wood", "pos": Vector3(15, 0, -6)}, {"id": "wood2", "type": "wood", "pos": Vector3(26, 0, 7)},
@@ -148,6 +154,8 @@ func setup(w: Node3D, p: Node3D) -> void:
 			var beside := at + Vector3(2.0, 0, 1.4)
 			if zone_at(beside) == zone_at(at):
 				_spawn(e[0], beside, ZONE_LEVEL[zone_at(at)])
+	for f in WAKING_TREE:
+		_spawn(f[0], f[1], ZONE_LEVEL[zone_at(f[1])])
 	for zone in Zones.LIST:
 		for i in Zones.SPOTS.size():
 			var foe := _spawn(Zones.foe_at(zone, i), Zones.spawn_at(zone, i), Zones.spawn_level(zone, i))

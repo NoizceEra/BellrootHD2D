@@ -294,6 +294,38 @@ def draw(name, p):
             for j in range(3):
                 g=ball(p,(side*(.17+j*.058),-.215,-.13+j*.15),(.072,.055,.109),(204,149,188))
                 g.rotation_euler.y=side*.66
+    elif name == "pealpetal":
+        for i in range(5):
+            ang=i*math.tau/5
+            g=ball(p,(math.cos(ang)*.20,0,math.sin(ang)*.20),(.105,.073,.177),(230,129,167))
+            g.rotation_euler.y=math.pi/2-ang
+        ball(p,(0,-.046,0),(.111,.064,.109),(255,215,112),True)
+    elif name == "wickthread":
+        for i in range(3):
+            ring(p,(116+24*i,195+12*i,173),.23,.045,-.13+.10*i)
+        for a,b in [((-.10,-.04,-.21),(.31,-.073,.268)),((.13,0,-.25),(-.30,-.04,.229))]:
+            rod(p,a,b,.032,CREAM)
+        ball(p,(.30,-.081,.28),(.061,.05,.08),ICE)
+    elif name == "echo_knot":
+        for i in range(4):
+            ring(p,[(110,78,75),(173,130,102),(208,172,132),(209,186,235)][i],.32-.064*i,.035,0.007*i)
+        ball(p,(.025,-.02,.033),(.038,.06,.043),CREAM,True)
+        cone(p,(-.274,0,.20),.06,.015,.20,LEAF,(0,-.55,0))
+    elif name == "budbell_tea":
+        bottle(p,(208,116,152))
+        for i in range(3):
+            g=ball(p,(-.095+.097*i,-.282,-.15+.042*(i%2)),(.065,.024,.084),(255,212,188))
+            g.rotation_euler.y=(i-1)*.59
+    elif name == "rainwick_wrap":
+        cloak(p,(71,159,146),(183,224,187))
+        for s in (-1,1):
+            for y in (-.21,-.36):
+                ball(p,(s*(.12-y*.45),-.28,y),(.062,.031,.045),ICE)
+    elif name == "whisper_bell":
+        bell(p,(126,112,179),.82)
+        for s in (-1,1):
+            rod(p,(s*.20,-.092,-.22),(s*.084,-.112,.19),.02,SILVER)
+        ball(p,(0,-.283,-.06),(.078,.022,.098),(226,217,248),True)
 
 
 NAMES = ["coin", "wood", "silver", "dew", "pith", "bark", "spark", "feather", "mist", "shard", "potion_red", "potion_blue", "tonic", "stew",
@@ -302,6 +334,7 @@ NAMES = ["coin", "wood", "silver", "dew", "pith", "bark", "spark", "feather", "m
 
 NAMES += ["lantern_amber", "rime_quill", "kite_membrane", "lantern_broth", "rimeglass_loop", "gale_thread"]
 NAMES += ["kiln_pepper","star_silk","hush_pollen","kilnwake","starweft_treads","hushbloom_mantle"]
+NAMES += ["pealpetal","wickthread","echo_knot","budbell_tea","rainwick_wrap","whisper_bell"]
 NAMES += ["%s_%d" % (k, t) for k in ("head", "gloves", "boots", "ring", "amulet") for t in range(3)]
 if "--" in sys.argv:      # render only the names starting with these
     NAMES = [n for n in NAMES if n.startswith(tuple(sys.argv[sys.argv.index("--") + 1:]))]

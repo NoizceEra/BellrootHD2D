@@ -9,8 +9,11 @@ const CASES := [
 	["kilnback", "Emberdeep", "kiln_pepper", "kilnwake"],
 	["starspool", "Starfall Heights", "star_silk", "starweft_treads"],
 	["hushbloom", "The Silent Root", "hush_pollen", "hushbloom_mantle"],
+	["pealbud", "Orchard Boughs", "pealpetal", "budbell_tea"],
+	["rainwick", "Weeping Roots", "wickthread", "rainwick_wrap"],
+	["echoburl", "Fogwood", "echo_knot", "whisper_bell"],
 ]
-const STATUS := {"rimehare": "freeze", "cloudray": "slow", "kilnback": "burn", "starspool": "slow", "hushbloom": "break"}
+const STATUS := {"rimehare": "freeze", "cloudray": "slow", "kilnback": "burn", "starspool": "slow", "hushbloom": "break", "rainwick": "slow", "echoburl": "break"}
 var failures := 0
 
 func _initialize() -> void:
@@ -44,6 +47,7 @@ func _run() -> void:
 	game.options.shake = false
 	game.options.music = false
 	game.apply_options()
+	await physics_frame
 	var player: Node3D = game.player
 	player.level = 50
 	player.refresh_stats()
@@ -61,6 +65,15 @@ func _run() -> void:
 			continue
 		for f in foes:
 			check(game.zone_at(f.home) == zone and (zone != "Cloudgrove" or Cloud.walkable(f.home.x, f.home.z)), id + " has a valid regional home")
+			if id in ["pealbud", "rainwick", "echoburl"]:
+				var sphere := SphereShape3D.new()
+				sphere.radius = 0.28
+				var probe := PhysicsShapeQueryParameters3D.new()
+				probe.shape = sphere
+				probe.collision_mask = 1
+				probe.transform = Transform3D(Basis.IDENTITY, f.home + Vector3.UP * 0.55)
+				var space: PhysicsDirectSpaceState3D = f.get_world_3d().direct_space_state
+				check(space.intersect_shape(probe, 1).is_empty(), id + " home is clear of solid scenery at %s" % f.home)
 		var enemy: Node3D = foes[0]
 		var at: Vector3 = enemy.home
 		var sheet: Texture2D = Enemy.sheet_of(id)
@@ -81,6 +94,15 @@ func _run() -> void:
 			check(not enemy._wild_contains(at + Vector3(-2.0, 0, 0)) and not enemy._wild_contains(at + Vector3(1.0, 0, 3.0)), "fire fan never hits behind or to the side")
 		if id == "starspool":
 			check(not enemy._wild_contains(at + Vector3(0.7, 0, 0)), "silk ring leaves its centre safe")
+		if id == "pealbud":
+			check(enemy._wild_contains(at + Vector3(0, 0, 2.0)) and not enemy._wild_contains(at + Vector3(1.6, 0, 1.6)), "Pealbud cross leaves the diagonals safe")
+		if id == "rainwick":
+			var axis: Vector2 = enemy.wild_dir
+			var ahead := Vector3(axis.x, 0, axis.y)
+			var side := Vector3(-axis.y, 0, axis.x)
+			check(not enemy._wild_contains(at + ahead * 2.0) and enemy._wild_contains(at + ahead * 2.0 + side * 1.08) and enemy._wild_contains(at + ahead * 2.0 - side * 1.08), "Rainwick leaves a dry seam between two damaging lanes")
+		if id == "echoburl":
+			check(enemy._wild_contains(at + Vector3(0, 0, 2.0)) and not enemy._wild_contains(at + Vector3(-2.0, 0, 0)), "Echo Burl has a real rear shelter")
 		if id == "hushbloom":
 			check(enemy._wild_contains(at + Vector3(5.35, 0, 0)) and not enemy._wild_contains(at + Vector3(3.85, 0, 0)), "both pollen pockets land with a gap between them")
 		player.global_position += Vector3(0, 0, 5)
@@ -119,7 +141,11 @@ func _run() -> void:
 	player.apply_status("burn", 2.0)
 	player.mana = 0.0
 	check(game.town.use("kilnwake") and not player.has_status("burn") and is_equal_approx(player.mana, player.max_mana * 0.7), "Kilnwake clears burn and restores resource")
-	for pair in [["rimeglass_loop", "rime_quill"], ["gale_thread", "kite_membrane"], ["starweft_treads", "star_silk"], ["hushbloom_mantle", "hush_pollen"]]:
+	game.town.use_cd = 0.0
+	player.hp = 1.0
+	player.mana = 0.0
+	check(game.town.use("budbell_tea") and is_equal_approx(player.hp, 1.0 + player.max_hp * 0.28) and is_equal_approx(player.mana, player.max_mana * 0.26), "Budbell Tea restores both health and resource")
+	for pair in [["rimeglass_loop", "rime_quill"], ["gale_thread", "kite_membrane"], ["starweft_treads", "star_silk"], ["hushbloom_mantle", "hush_pollen"], ["rainwick_wrap", "wickthread"], ["whisper_bell", "echo_knot"]]:
 		var before := Items.count(game.flags, pair[1])
 		var recovered := Items.dismantle(game.flags, pair[0])
 		check(int(recovered.get(pair[1], 0)) == 1 and Items.count(game.flags, pair[1]) == before + 1, pair[0] + " salvages one regional material")
@@ -138,7 +164,7 @@ func _photo(world: Node, game: Node, dir: String) -> void:
 	for f in game.enemies:
 		f.visible = false
 	for i in range(3):
-		var id: String = CASES[i + 3][0]
+		var id: String = CASES[i + 6][0]
 		var f: Node3D = game.enemies.filter(func(candidate): return candidate.kind == id)[0]
 		f.reset()
 		f.global_position = Vector3(35.2 + i * 2.8, 0, 7.6)
@@ -152,4 +178,4 @@ func _photo(world: Node, game: Node, dir: String) -> void:
 		game.hud.banner_time = 0.0
 		await process_frame
 	await RenderingServer.frame_post_draw
-	check(root.get_texture().get_image().save_png(dir.path_join("Bellroot_Rootwild_II_In_Game.png")) == OK, "saved a renderer capture")
+	check(root.get_texture().get_image().save_png(dir.path_join("Bellroot_Rootwild_III_In_Game.png")) == OK, "saved a renderer capture")
