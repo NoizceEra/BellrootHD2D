@@ -774,12 +774,23 @@ func float_text(at: Vector3, text: String, c: Color, size := 1.0) -> void:
 	l.render_priority = 10
 	l.font_size = int(50 * size)
 	l.outline_size = 14
+	var storybook: bool = hud != null and hud.ui_skin == "storybook"
+	var emphasis := text == "CRIT" or text.ends_with("SHATTER!")
+	if storybook:
+		l.font = hud.bellstrike
+		l.font_size = roundi(54.0 * size)
+		l.outline_size = roundi(12.0 * size)
+		l.outline_modulate = Color("321317") if emphasis else Color("201726")
+		if emphasis:
+			l.scale = Vector3.ONE * 1.16
 	l.pixel_size = 0.006
 	world.add_child(l)
 	l.global_position = at + Vector3(randf_range(-0.45, 0.45), 0.2, 0)
 	var tw := l.create_tween()
 	tw.tween_property(l, "position:y", l.position.y + 1.1, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(l.queue_free)
+	if storybook and emphasis:
+		l.create_tween().tween_property(l, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func nearest_foe(reach: float) -> Node3D:
 	var best: Node3D = null

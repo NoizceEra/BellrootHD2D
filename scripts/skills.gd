@@ -25,7 +25,7 @@ const EXTRAS := {
 		{"name": "Groundbell", "kind": "blast", "dmg": 52, "cost": 28, "cd": 10.0, "range": 8.0, "radius": 2.6, "delay": 0.6, "tip": "Call a great weight down."},
 		{"name": "Second Breath", "kind": "heal", "amount": 60, "cost": 26, "cd": 14.0, "tip": "Catch your breath."}],
 	"windhook": [
-		{"name": "Squall", "kind": "blast", "dmg": 14, "cost": 28, "cd": 11.0, "range": 10.0, "radius": 3.2, "delay": 0.3, "ticks": 4, "status": "slow", "dur": 1.5, "tip": "Waves of sleet."},
+		{"name": "Squall", "kind": "blast", "vfx": "squall", "dmg": 14, "cost": 28, "cd": 11.0, "range": 10.0, "radius": 3.2, "delay": 0.3, "ticks": 4, "status": "slow", "dur": 1.5, "tip": "Waves of sleet."},
 		{"name": "Frost Cyclone", "kind": "nova", "dmg": 16, "cost": 20, "cd": 9.0, "radius": 3.6, "status": "freeze", "dur": 2.2, "tip": "Freezes everything close."}],
 }
 
