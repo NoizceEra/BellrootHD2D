@@ -4,10 +4,16 @@ Status: **art-only**. Per `SPECIES_ART_APPROVAL_GATE.md`, none of these is regis
 
 | Species | Name | Silhouette cue | Carried tool |
 | --- | --- | --- | --- |
-| Fox | Rowan | tall pointed ears, long white-tipped tail, teal scarf | rolled map, satchel |
+| Fox | Rowan | tall pointed ears, fluffy white-tipped tail, cheek ruffs, teal scarf | rolled map, satchel |
 | Mouse | Tuck | huge round ears, long curling tail, goggles on forehead | wrench, tool apron |
-| Salamander | Marl | broad flat head, side eyes, external gills, spotted back, long tail | lantern pole |
-| Beetle | Brindle | glossy split wing-cases, club antennae, mandibles | trowel, harness |
+| Salamander | Marl | axolotl-style: wide head, feathery coral gills, pink body, leaf tunic | lantern pole |
+| Beetle | Brindle | round head, glowing antenna tips, mint wing-cases with spots | trowel, harness |
+
+## Style (revised)
+Chibi storybook proportions: head about as wide as the whole body, short stubby limbs, large glossy eyes with two highlights, blush cheeks, a small smile, pastel colours and a glowing accent on each (star charm, goggle lens, lantern, antenna tips).
+
+## Outfits
+Each species renders twice: a **dressed** sheet (`<species>_<name>.png`, starter outfit and tool) and a **base** sheet (`<species>_<name>_base.png`, bare body) so clothes can be layered on the base later. A modular outfit system like the frogs' is not built yet.
 
 ## Pipeline
 - `tools/render_species_r1.py` builds real Blender rigs from the same helpers as the frog heroes and turtles, and renders the 15 x 8 x 80 px sheet to `art/heroes/<species>_<name>.png`.

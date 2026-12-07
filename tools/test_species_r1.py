@@ -25,6 +25,10 @@ for species, who in CAST:
             box = tile(img, d, col).getchannel("A").getbbox(); assert box, f"{who}: empty frame d{d} c{col}"
             assert box[0] > 0 and box[2] < 80 and box[1] > 0 and box[3] < 80, f"{who}: sprite touches the cell edge at d{d} c{col}"
     fronts.append(tile(img, 0, 0).tobytes())
+    base = Image.open(ROOT / f"art/heroes/{species}_{who}_base.png").convert("RGBA")
+    assert not verify(ROOT / f"art/heroes/{species}_{who}_base.png"), f"{who}: base sheet invalid"
+    assert diff(tile(img, 0, 0), tile(base, 0, 0)), f"{who}: dressed and base sheets are identical"
+    assert all(tile(base, d, 0).getchannel("A").getbbox() for d in range(8)), f"{who}: base sheet missing a direction"
     portrait = Image.open(ROOT / f"art/species/{species}_{who}_portrait.png").convert("RGBA")
     assert portrait.size == (48, 48) and portrait.getchannel("A").getbbox()
     assert Image.open(ROOT / f"art/species/{species}_{who}_turnaround.png").size == (320, 80)
@@ -33,4 +37,4 @@ src = (ROOT / "scripts/items.gd").read_text(encoding="utf-8")
 for key in ("rowan", "tuck", "marl", "brindle"):
     assert f'"{key}": {{"name":' not in src, f"Unapproved species NPC introduced: {key}"
 assert (ROOT / "art/species/species_r1_review.png").is_file()
-print("SPECIES_R1_PASS: 4 real 3D models, 480 populated frames, true 8-facing rigs, none registered as NPCs")
+print("SPECIES_R1_PASS: 4 chibi models x (dressed + base) sheets, 960 populated frames, true 8-facing rigs, none registered as NPCs")
