@@ -39,4 +39,4 @@ The Chimecross repair is a finite, observable achievement that improves a local 
 - [x] Actual Godot 1280x720 renderer captures for the crossing and Field Journal; see [crossing scene](images/m24_crossing_scene.png) and [journal epilogue](images/m24_field_journal.png).
 - [ ] Interactive gameplay in a desktop browser and physical iOS/Android remains unverified for this M24 revision.
 - [ ] Owner approves the local-finale dialogue and field-art appearance; physical iOS/Android and browser IndexedDB checks remain release requirements.
-- [ ] Push tested integration to `main` without declaring Vercel production READY unless deployment is verified.
+- [x] Tested M24 code, art-review screenshots and documentation pushed to GitHub `main` in commit `02ebda3`. This is not proof of a Vercel production deployment.
