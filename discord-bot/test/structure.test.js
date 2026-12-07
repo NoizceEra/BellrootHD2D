@@ -6,5 +6,5 @@ test("registered slash commands have unique names",()=>{assert.equal(body.length
 test("community setup has private staff area and idempotent planned channels",()=>{
  const all=categories.flatMap(c=>[c.name,...c.channels.map(x=>x[0])]);
  assert.equal(plan(all).length,0);assert(plan([]).length>17);
- assert.equal(categories.find(c=>c.name==="STAFF").private,true);assert(roleNames.includes("Moderator"));
+ assert.equal(categories.find(c=>c.name.endsWith("STAFF")).private,true);assert(roleNames.includes("Moderator"));
 });
