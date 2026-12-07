@@ -2,6 +2,7 @@ extends Node3D
 ## Builds Bellroot's first region in code: Chimecross and the lower Orchard Boughs.
 
 const SpeciesLook := preload("res://scripts/species_look.gd")
+const DungeonArt := preload("res://scripts/dungeon_art.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Unit := preload("res://scripts/unit.gd")
 const Player := preload("res://scripts/player.gd")
@@ -284,11 +285,13 @@ func _belfry() -> void:
 		var c: Vector3 = Zones.arena(id)
 		var stair: Vector3 = c + Vector3(0, 0, -6.5)
 		_box(c + Vector3(0, -0.3, 0), Vector3(44, 0.6, 34), mats.stone)
-		_box(c + Vector3(0, 0.02, 0), Vector3(20, 0.04, 16), mats.cobble)
-		_box(c + Vector3(0, 1.5, -8.4), Vector3(21, 3.0, 0.8), mats.brick, true)
-		_box(c + Vector3(0, 0.25, 8.4), Vector3(21, 0.5, 0.8), mats.brick, true)      # low, so the camera sees over it
+		var theme := DungeonArt.new(self, id, c)
+		_box(c + Vector3(0, 0.02, 0), Vector3(20, 0.04, 16), theme.floor_mat)
+		_box(c + Vector3(0, 1.5, -8.4), Vector3(21, 3.0, 0.8), theme.wall, true)
+		_box(c + Vector3(0, 0.25, 8.4), Vector3(21, 0.5, 0.8), theme.wall, true)      # low, so the camera sees over it
 		for side in [-10.4, 10.4]:
-			_box(c + Vector3(side, 1.0, 0), Vector3(0.8, 2.0, 16.8), mats.brick, true)
+			_box(c + Vector3(side, 1.0, 0), Vector3(0.8, 2.0, 16.8), theme.wall, true)
+		theme.dress()
 		var gem := _glow(d.color.lightened(0.3), 2.4)
 		for x in [-7.0, -2.8, 2.8, 7.0]:
 			_box(c + Vector3(x, 1.7, -7.7), Vector3(0.7, 3.4, 0.7), mats.stone)
@@ -991,6 +994,11 @@ func _screenshot(path: String) -> void:
 		game.player.level = 25
 		_party(Vector3(0.6, 0, 3.0), ["bow", "hammer"])
 		game.dungeon.enter("caverns")
+	for which in Zones.DUNGEONS:
+		if "--dungeon=%s" % which in args:
+			game.player.level = maxi(Zones.DUNGEONS[which].level, 10)
+			_party(Vector3(0.6, 0, 3.0), ["bow", "hammer"])
+			game.dungeon.enter(which)
 	if "--worldmap" in args:
 		game.waystones = game.WAYSTONES.keys()
 		game.hud.toggle_map()

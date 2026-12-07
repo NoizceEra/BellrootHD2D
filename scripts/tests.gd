@@ -758,6 +758,15 @@ func run() -> void:
 	check(sp_ok and sp_seen.size() == 12, "four species draw 12 distinct dressed looks, bare body included")
 	check(not sp_look.is_valid("species:fox.nonsense.cap.wand") and sp_look.compose("species:ghost.a.b.c", 0, 0).get_used_rect().size.y == 0, "unknown species looks draw nothing")
 	check(preload("res://scripts/hero.gd").sheet_frame(sp_look.default_id("beetle"), 2, 5) != null and not Items.NPCS.has("rowan") and not Items.NPCS.has("brindle"), "species frames load through the hero sheet path and are not NPCs")
+	# Cloudgrove townsfolk wear their own drawn looks (tools folk0 to folk8 fall back to the cast pose)
+	var folk_ids := ["gale", "brisa", "pip", "osier", "aurel", "zephyra", "cirro", "tamsin", "sedge"]
+	var folk_seen := {}
+	var folk_ok := true
+	for fid in folk_ids:
+		var folk_img: Image = Look.compose(Items.NPCS[fid].sheet, 0, 0)
+		folk_ok = folk_ok and Items.NPCS[fid].sheet.begins_with("look:") and folk_img.get_used_rect().size.y > 30
+		folk_seen[hash(folk_img.get_data())] = true
+	check(folk_ok and folk_seen.size() == folk_ids.size(), "nine Cloudgrove townsfolk each have their own drawn look")
 	var bare: PackedByteArray = Look.compose("look:robe0.none.staff0", 0, 0).get_data()
 	check(bare != Look.compose("look:plate0.none.staff0", 0, 0).get_data(), "armour weights look different")
 	check(bare != Look.compose("look:robe2.none.staff0", 0, 0).get_data(), "armour tiers look different")
