@@ -148,3 +148,11 @@ Owner direction: Bellroot is **inherently a shared world**. The browser's prior 
 Implementation checkpoint: `docs/SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md`. Initial code connects new or resumed players to shared *overworld presence* when the public server feature flag is enabled, with visible remote avatars in the actual game map. Existing private training-room prototype is retained only for developer regression, not promoted as the product experience.
 
 **Hard distinction:** this presence MVP is not shared combat, world state, party progression, economy or secure user login. Completing multiplayer requires server authority over actual gameplay plus durable persistence and tested public browser/device access.
+
+## 2026-12-07 — SW02/SW03 security and migration boundary
+
+Owner mandate: continue implementing the shared world while preserving player data, honest feature status and recoverable releases. New experimental server-controlled movement operates through `input_v1`, which submits directional intent, not client coordinates; production browser entry remains on backward-compatible legacy movement until two-browser and device acceptance. New near-player updates are AOI filtered. This is **not** authority over quests, items or combat.
+
+For identity, provider-neutral RS256 JWT verification and an optional OIDC-backed presence identity are implemented, but **no authentication provider is connected and no persistent character database is provisioned**. Do not offer a registration or cloud-save UI before those prerequisites and privacy/recovery behavior are verified. No paid database resources are to be created implicitly. Never import local save currency, loot or XP into an authoritative shared account without validated migration and owner acceptance.
+
+Release evidence and rollback: `docs/SHARED_WORLD_SW02_SW03_CHECKPOINT_2026_12_07.md`; prior working server deploy `cbc1f9d`, changed backend commit `2d51bf9`; `BELLROOT_PUBLIC_WORLD_ENABLED` provides a server fallback. Keep all legacy local saves intact.

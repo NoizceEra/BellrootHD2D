@@ -27,9 +27,10 @@
 - [x] OIDC verifier tests for signed/forged/expired/wrong-audience tokens pass
 - [x] Optional WebSocket OIDC identity reconnect and invalid/duplicate access tests pass
 - [x] Full Node regression suite **34/34 passing** and Godot web export successful (2026-12-07); before release verify deployed commit and browser acceptance.
-- [ ] GitHub main push + Actions verified
-- [ ] Render deploy correct SHA and two external clients confirm new `input_v1` behavior
-- [ ] New browser player with opt-in protocol actually moves in Chimecross with server ACK and another browser observing
+- [x] GitHub main push completed at `2d51bf9`; one cross-platform CI negative-signature test was flaky and has been corrected, requiring a fresh successful CI run.
+- [x] Render deploy `dep-dcbhtfuq1p3s73dhds50` LIVE at `2d51bf9`. Two external WebSocket clients confirmed server-driven movement, owner ACK and observer movement; legacy guest reconnect/presence smoke still passes.
+- [ ] New browser player with opt-in protocol actually moves in Chimecross with server ACK and another browser observing (not activated by public landing).
+- [ ] CI re-run passes after cross-platform signature-test correction; Vercel website production update and independent browser QA verified.
 - [ ] Full game movement and collisions move server-side; regional transitions authoritative
 - [ ] Managed authentication provider, passwordless/recovery UI, server-stored account/character records, session revocation and guest migration
 - [ ] PostgreSQL provisioned with secure runtime/migrator roles; applied, tested migrations, encrypted backups and restoration

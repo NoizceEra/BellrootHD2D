@@ -39,7 +39,9 @@ test("OIDC RS256 validates signature, issuer, audience, expiry and caches keys",
  await assert.rejects(instance.verifyToken(jwt({...base,aud:["bellroot-world","other-app"],azp:"other-app"})),/invalid_claims/);
  await assert.rejects(instance.verifyToken(jwt(base,{alg:"none",kid:"test-rsa"})),/invalid_token/);
  await assert.rejects(instance.verifyToken(jwt(base,{alg:"RS256",kid:"wrong"})),/unknown_key/);
- await assert.rejects(instance.verifyToken(jwt(base).replace(/.$/,"x")),/invalid_token/);
+ const signed=jwt(base).split(".");
+ const changedSig=(signed[2][0]==="A"?"B":"A")+signed[2].slice(1);
+ await assert.rejects(instance.verifyToken(signed[0]+"."+signed[1]+"."+changedSig),/invalid_token/);
 });
 test("JWKS errors reject authentication without falling back to unsigned token",async()=>{
  const v=createOidcVerifier({issuer,audience,jwksUrl,clock,fetcher:async()=>({ok:false,status:503})});
