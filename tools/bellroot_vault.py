@@ -84,6 +84,7 @@ source_commit: {head}
 ## Navigate the studio
 - [[Project Dashboard]] — current snapshot, blocked work, priorities
 - [[Game Design Index]] — narrative, world, creatures, systems
+- [[Art and Asset Catalog]] — searchable production asset inventory
 - [[Milestone Control Board]] — M1–M25 and release gates
 - [[Engineering Index]] — multiplayer, builds, source, operations
 - [[Community and Marketing]] — Discord, social, content cadence
@@ -256,11 +257,24 @@ Check `git log` and review game build/tests before replacing anything. Extract `
 - [ ] Add an external drive or independent cloud backup destination outside D:.
 - [ ] Copy `Bellroot-Backups` snapshots to that destination; test a restore periodically.
 - [ ] Encrypt any backup containing private or commercial material. Never include live credentials.
-- [ ] Set regular automated snapshots when Windows Task Scheduler is available.
+- [x] Set daily snapshots in Windows Task Scheduler at 7:00 PM (Bellroot Knowledge Vault Daily Backup).
 - [ ] Monitor free space and set deliberate retention after offsite backup is confirmed; **no automatic deletion** now.
 
 See [[Change Journal]] and [[Milestone Control Board]].
 """)
+    asset_rows = []
+    for folder_name in ["arrivals", "heroes", "enemies", "icons", "field_wardrobe", "layers",
+                        "species", "owls", "turtles", "storybook", "ui", "vfx"]:
+        folder = REPO / "art" / folder_name
+        if folder.exists():
+            count = sum(1 for file in folder.rglob("*") if file.is_file() and not file.name.endswith((".import", ".uid")))
+            asset_rows.append(f"| {folder_name} | {count} | `art/{folder_name}/` |")
+    put(VAULT/"01 - Game Design"/"Art and Asset Catalog.md",
+        "# Art and Asset Catalog\n\nSource assets remain in the Git repository. This index is refreshed each backup; counts exclude engine-generated .import and .uid sidecars.\n\n"
+        "| Library | Files | Source location |\n|---|---:|---|\n" +
+        "\n".join(asset_rows) +
+        "\n\n## Other media\n- `discord-assets/`: channel banners and illustrations\n- `web/`: landing images, icons and trailers\n- `marketing/week1/`: vertical teaser, overlays, Buffer receipts\n- `docs/images/`: milestone screenshots, HUD/icon comparisons, environmental art\n\n"
+        "## Rules\nKeep original pixel/source files and their provenance. Identify concept art separately from shipped assets; do not regenerate over approved originals.\n")
     BACKUPS.mkdir(parents=True, exist_ok=True)
     folder=BACKUPS/STAMP
     if folder.exists():
