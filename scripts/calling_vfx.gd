@@ -74,6 +74,44 @@ static func cast_accent(cls: String, tier: int) -> String:
 	var choices: Array = sources.get(cls, [])
 	return PixelFX.pick([choices[1 if tier >= 2 else 0]]) if choices.size() == 2 else ""
 
+## One procedural sound palette per calling and element. No new audio downloads.
+static func cast_sound(cls: String, element: String, kind: String, arrow: bool = false) -> String:
+	if arrow:
+		return "arrow"
+	match kind:
+		"heal", "party_heal":
+			return "heal"
+		"shield", "party_shield":
+			return "shield"
+		"resonance":
+			return "bell_cast"
+		"dash", "charge", "leap":
+			return "dash"
+		"strike":
+			return "strike"
+	if element == "ice":
+		return "frost_cast"
+	if element == "lightning":
+		return "spark_cast"
+	if element in ["earth", "steel"]:
+		return "earth_cast"
+	if element == "wind":
+		return "wind_cast"
+	if cls == "bellstaff":
+		return "bell_cast"
+	return "cast"
+
+static func impact_sound(element: String, kind: String) -> String:
+	if kind in ["shield", "party_shield", "heal", "party_heal"]:
+		return "hit"
+	if element == "ice":
+		return "frost_hit"
+	if element == "lightning":
+		return "spark_hit"
+	if element in ["earth", "steel"]:
+		return "earth_hit"
+	return "hit"
+
 static func height(tier: int, lite: bool = false) -> float:
 	var h: float = 2.2 + 0.35 * clampi(tier, 0, 2)
 	return minf(h, 2.35) if lite else h

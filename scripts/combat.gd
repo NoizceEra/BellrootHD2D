@@ -187,7 +187,8 @@ func _hit(caster: Node, foe: Node, a: Dictionary, k: float) -> void:
 	var dealt: float = foe.take_damage(amount, a.get("element", caster.element), caster)
 	if a.get("mod", "") == "leech" and caster.alive:
 		caster.heal(dealt * 0.35)
-	game.sfx.play("hit")
+	var impact_sound: String = CallingVFX.impact_sound(str(a.get("element", caster.element)), str(a.get("kind", "")))
+	game.sfx.play(impact_sound)
 	var push: Vector3 = foe.global_position - caster.global_position
 	push.y = 0
 	if foe.alive and foe.sprite_scale < 1.3 and foe.can_process():
@@ -226,9 +227,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			if windup != null:
 				windup.auto_free()
 	caster.attack_pose = 0.36
-	var sounds := {"strike": "strike", "charge": "dash", "dash": "dash", "heal": "heal", "party_heal": "heal",
-		"shield": "shield", "party_shield": "shield", "nova": "boom", "resonance": "bell", "pull": "dash", "leap": "dash"}
-	game.sfx.play("arrow" if arrow else sounds.get(a.kind, "cast"))
+	game.sfx.play(CallingVFX.cast_sound(str(caster.get("class_id")), element, str(a.kind), arrow))
 	match a.kind:
 		"bolt":
 			var dest := foe.global_position + Vector3(0, 0.6, 0)

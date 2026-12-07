@@ -150,7 +150,7 @@ func _button_skin(b: Button) -> void:
 	b.add_theme_color_override("font_hover_color", Color("1f392d") if light else Color("fff4d4"))
 	b.add_theme_color_override("font_focus_color", Color("193628") if light else Color("fff6c8"))
 	b.add_theme_color_override("font_outline_color", Color("f8edcb") if light else Color("2f1a0d"))
-	b.add_theme_constant_override("outline_size", 1 if light else 2)
+	b.add_theme_constant_override("outline_size", 0 if light else 2)
 	if light:
 		b.add_theme_color_override("font_pressed_color", Color("254133"))
 		b.add_theme_color_override("font_disabled_color", Color("5d6955"))
