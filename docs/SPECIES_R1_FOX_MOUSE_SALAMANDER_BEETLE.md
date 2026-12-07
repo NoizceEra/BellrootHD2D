@@ -13,7 +13,23 @@ Status: **art-only**. Per `SPECIES_ART_APPROVAL_GATE.md`, none of these is regis
 Chibi storybook proportions: head about as wide as the whole body, short stubby limbs, large glossy eyes with two highlights, blush cheeks, a small smile, pastel colours and a glowing accent on each (star charm, goggle lens, lantern, antenna tips).
 
 ## Outfits
-Each species renders twice: a **dressed** sheet (`<species>_<name>.png`, starter outfit and tool) and a **base** sheet (`<species>_<name>_base.png`, bare body) so clothes can be layered on the base later. A modular outfit system like the frogs' is not built yet.
+Each species renders twice: a **dressed** sheet (`<species>_<name>.png`, starter outfit and tool) and a **base** sheet (`<species>_<name>_base.png`, bare body) so clothes can be layered on the base later. 
+
+## Modular outfit and hat layers
+Every species has a body layer, **three outfits and three hats**, each its own 15 x 8 x 80 px sheet in `art/species/layers/`. Nine outfit and hat mixes per species, 36 looks in all.
+
+| Species | Outfits | Hats |
+| --- | --- | --- |
+| Fox Rowan | courier, woodland, festival | feathered cap, flower wreath, star circlet |
+| Mouse Tuck | tinker, baker, squire | goggles, toque, acorn helm |
+| Salamander Marl | leaf, star robe, shell coat | lily pad, pearl tiara, mushroom cap |
+| Beetle Brindle | gardener, knight, herald | straw hat, steel helm, petal bonnet |
+
+- `tools/render_species_layers.py` renders each garment with the bare body as a *holdout*, so a cape still hides behind the tail and a sleeve still sits behind an arm, but only the garment's own pixels are written.
+- Stack order is body, outfit, hat. `tools/build_species_looks.py` composites and outlines once, writes the three default looks per species (`art/heroes/<species>_<name>_<outfit>_<hat>.png`) and `art/species/species_variants_review.png`.
+- Layers have no outline of their own; the outline is added after compositing.
+- `tools/test_species_layers.py` checks every layer in all 8 directions, that variants differ, and that all 36 mixes are distinct.
+- Sheet rows: row 0 faces the camera and rows turn through the 8 directions.
 
 ## Pipeline
 - `tools/render_species_r1.py` builds real Blender rigs from the same helpers as the frog heroes and turtles, and renders the 15 x 8 x 80 px sheet to `art/heroes/<species>_<name>.png`.
@@ -23,5 +39,5 @@ Each species renders twice: a **dressed** sheet (`<species>_<name>.png`, starter
 - Names avoid existing NPCs (a frog clerk Sorrel exists, so the fox is Rowan).
 
 ## Not done
-- No in-engine preview, no work/rain/festival outfit variants, no wardrobe layers (the frog hero's modular system is not reused), no browser or phone check.
+- No in-engine preview and no browser or phone check. The layers are not wired into `look.gd` (its layer naming is frog-specific), so the game cannot show a dressed species yet. No weapons or carried tools as layers yet.
 - Anatomy and silhouette still need the owner's review; the salamander gills and beetle wing-case read least clearly.

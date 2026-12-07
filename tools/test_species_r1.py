@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from validate_species_sheet import verify
 CAST = (("fox", "rowan"), ("mouse", "tuck"), ("salamander", "marl"), ("beetle", "brindle"))
-def tile(sheet, d, col): y = (7 - d) * 80; return sheet.crop((col * 80, y, (col + 1) * 80, y + 80))
+def tile(sheet, d, col): y = d * 80; return sheet.crop((col * 80, y, (col + 1) * 80, y + 80))
 def diff(a, b): return ImageChops.difference(a.convert("RGB"), b.convert("RGB")).getbbox() is not None
 def alpha_diff(a, b): return ImageChops.difference(a.getchannel("A"), b.getchannel("A")).getbbox() is not None
 fronts = []
