@@ -1,5 +1,7 @@
 # Bellroot Development Roadmap
 
+**Current production audit (Dec 6, 2026):** [Roadmap and release gate reconciliation](ROADMAP_STATUS_AUDIT_2026_12_06.md). M15-M23 now have first-slice code merged on main; they remain QA OPEN, not newly declared SHIPPED. M24 remains planned with a [candidate story treatment](M24_STORY_CONVERGENCE_TREATMENT.md); M25 has partial save-checker code but is not a complete release. Frog/toad protagonists remain unchanged; new Bracken/Talla turtle art and Archivist/Wayfinder owl art remain staged behind the [species approval gate](SPECIES_ART_APPROVAL_GATE.md).
+
 **Visual art-production roadmap:** [V01–V09 Visual Beautification](VISUAL_BEAUTIFICATION_ROADMAP.md). These are separate art/visual milestones coordinated with the solo RPG M-series; do not confuse visual release gates with finished gameplay milestones.
 Updated December 6, 2026 — working implementation status, not new canon.
 
