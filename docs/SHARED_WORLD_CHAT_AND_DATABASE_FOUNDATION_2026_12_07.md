@@ -43,3 +43,9 @@ Chat is ephemeral and intentionally does not change save files. If the new publi
 - [ ] Move combat, NPCs, inventory, quests, loot and economy to server authority
 
 See `SHARED_WORLD_ROADMAP.md` and `SHARED_WORLD_SW02_SW03_CHECKPOINT_2026_12_07.md`.
+
+## Live rollout evidence
+- Source wave `c87b183` passed **40/40** local server regression tests and the GitHub multiplayer CI; Godot web export exit 0.
+- Render deploy `dep-dcbi6ueq1p3s73did2ng` became **LIVE** with server commit `c87b183`. External live WSS two-client chat test passed: a message from `QA_ChatA` was received by another client with the server-assigned sender name; spoofed sender text was ignored. Guest reconnect and shared-position smoke tests still passed.
+- Follow-up hardening: reserved role names (Admin, System, Moderator, etc.) rejected for guest names and new character handles. The source contains a repeatable `test/remote_world_chat_check.js` external smoke test.
+- The browser Web export passed locally, but an actual in-game two-browser chat HUD QA session is **still open**. Vercel production deployment state and exact SHA must be verified independently before describing the HUD as live at `bellroot.fun`.

@@ -60,3 +60,10 @@ test("server-only reward receipts are idempotent and bounded",async()=>{
    mutationId:"8d5e1774-4214-43d2-9072-dc15baa399a0",coins:999999999}),/invalid_reward/);
  await repository.close();
 });
+test("verified character handles reserve system and staff names",async()=>{
+ const {repository}=setup();
+ const account=await repository.ensureAccount("https://id.test","reserved-user");
+ await assert.rejects(repository.createCharacter(account,"Admin","bow"),/invalid_character/);
+ await assert.rejects(repository.createCharacter(account,"System","sage"),/invalid_character/);
+ await repository.close();
+});

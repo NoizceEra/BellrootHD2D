@@ -11,7 +11,7 @@ const CAPACITY=24, MAX_PAYLOAD=9216, MAX_COORD=5000, MAX_SPEED=24;
 const CLASSES=new Set(["bellstaff","bow","blades","hammer","windhook","sage"]);
 const AOI_RADIUS=28, AOI_EXIT=34;
 function validCoord(v){return typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=MAX_COORD}
-function normalizeName(value){if(typeof value!=="string")return null;const name=value.trim();return /^[a-zA-Z0-9 _-]{2,20}$/.test(name)?name:null}
+function normalizeName(value){if(typeof value!=="string")return null;const name=value.trim();if(/^(admin|administrator|mod|moderator|staff|system|bellroot|grove)$/i.test(name))return null;return /^[a-zA-Z0-9 _-]{2,20}$/.test(name)?name:null}
 function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null}){
  const peers=new Map();
  const canResume=typeof signingKey==="string"&&signingKey.length>=32;

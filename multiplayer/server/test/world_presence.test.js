@@ -79,3 +79,8 @@ test("public production world cannot run without an origin allowlist",()=>{
   }
  }
 });
+test("reserved public names cannot impersonate staff or game system",()=>{
+ const {normalizeName}=require("../world_presence");
+ for(const name of ["Admin","admin","Moderator","System","Bellroot","Grove"])assert.equal(normalizeName(name),null);
+ assert.equal(normalizeName("Moss_Guard"),"Moss_Guard");
+});

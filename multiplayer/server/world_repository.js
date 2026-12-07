@@ -42,7 +42,7 @@ function createWorldRepository(pool){
  }
  async function createCharacter(accountId,handle,calling){
   checkId(accountId);
-  if(typeof handle!=="string"||!NAME.test(handle)||!CLASSES.has(calling))throw Error("invalid_character");
+  if(typeof handle!=="string"||!NAME.test(handle)||/^(admin|administrator|mod|moderator|staff|system|bellroot|grove)$/i.test(handle)||!CLASSES.has(calling))throw Error("invalid_character");
   return tx(async client=>{
    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[accountId]);
    const count=await client.query("SELECT count(*)::integer AS total FROM player_characters WHERE account_id=$1",[accountId]);
