@@ -121,3 +121,9 @@ Each finite guardian run still pays repeatable tier gear; the first completion o
 
 ## M23 ally scaling and health clarity pilot
 All recruited companions preserve their current health percentage when levels synchronize instead of being fully healed. The overhead companion label shows a health percentage or downed countdown; explicit revives still work. This does not change the five callings, solo viability, combat kits or eight companion roster. See MILESTONE_23.md; mobile and accessibility testing remain outstanding.
+
+
+### Combat art — illustrated skill icon Batch 01 (December 6, 2026)
+- 50 user-approved illustrated 64x64 PNG icons imported into real Bellroot skill texture paths (five callings, original IDs 0–7 and new base IDs 24–25); the other 170 advancement icons remain procedural until their own illustrations exist.
+- Stable hand-curated skill/name mapping, individual artwork pixel digests, reproducible importer, protected fallback generator, Godot texture smoke and image preview: [ILLUSTRATED_SKILL_ICONS_BATCH_01.md](ILLUSTRATED_SKILL_ICONS_BATCH_01.md).
+- No gameplay, progression, save-format or ability-ID changes. M1–M25, release CI and physical browser/mobile checks retain their existing independent gates; a feature-branch import is not a production deployment.

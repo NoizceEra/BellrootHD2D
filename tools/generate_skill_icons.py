@@ -1,8 +1,6 @@
-"""Regenerate 220 Bellroot storybook skill icons using existing original game glyphs.
-Deterministic, pixel-based icon art; no external files or network needed.
-Each unique ability has a class/element palette, icon glyph, ring motif,
-botanical filigree and numbered crest. This is procedural original ornament,
-not individually hand-painted full illustrations.
+"""Regenerate Bellroot's procedural skill icons without overwriting illustrated art.
+The 50 illustrated images are authored assets and are never redrawn by this script.
+All remaining ability icons retain the deterministic original-glyph pipeline.
 """
 from pathlib import Path
 import hashlib, json, math
@@ -10,6 +8,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 rows = json.loads((ROOT / "tools/skill_icon_catalog.json").read_text(encoding="utf-8"))
+illustrated_manifest = json.loads((ROOT / "tools/illustrated_skill_icon_manifest.json").read_text(encoding="utf-8"))
+ILLUSTRATED = {(e["calling"], int(e["skill_id"])) for e in illustrated_manifest["icons"]}
 OUT = ROOT / "art/storybook"
 PALETTE = {
     "bellstaff": ((67, 83, 71), (239, 212, 136), (186, 230, 174)),
@@ -28,6 +28,11 @@ font = ImageFont.truetype(str(ROOT / "art/fonts/Briarhand-Bold.ttf"), 11)
 count = 0
 for row in rows:
     cls, idx, kind = row["cls"], int(row["id"]), row["kind"]
+    if (cls, idx) in ILLUSTRATED:
+        target = OUT / f"icon_skill_{cls}_{idx}.png"
+        if not target.is_file():
+            raise RuntimeError(f"Illustrated skill art is missing, not regenerating: {target}")
+        continue
     name = str(row["name"])
     seed = int.from_bytes(hashlib.sha256(f"{cls}:{idx}:{name}".encode()).digest()[:8], "big")
     wood, gold, leaf = PALETTE[cls]
@@ -96,4 +101,4 @@ for i, cls in enumerate(PALETTE):
         art=Image.open(OUT/f"icon_skill_{cls}_{r['id']}.png").convert("RGBA")
         sheet.paste(art,(j*80+8,i*96+23),art)
 sheet.save(ROOT/"docs/images/skill_identity_220_preview.png")
-print(f"SKILL_ART_GENERATION_PASS: {count} illustrated glyph variants, 1 in-game atlas preview")
+print(f"SKILL_ART_GENERATION_PASS: {count} procedural glyph variants, {len(ILLUSTRATED)} original illustrated skill icons preserved; 1 atlas preview")
