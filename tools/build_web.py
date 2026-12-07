@@ -100,7 +100,7 @@ def main():
                     "Web", str(output / "index.html")], check=True)
     # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
     # Reserve the video in web/ for a future X/Discord edit, not the landing page.
-    for name in ("playtest.css", "playtest-cover.webp"):
+    for name in ("playtest.css", "playtest-cover.webp", "favicon.ico", "favicon.svg"):
         shutil.copyfile(PROJECT / "web" / name, output / name)
     for name in ("Briarhand-Regular.ttf", "Briarhand-Bold.ttf"):
         shutil.copyfile(PROJECT / "art" / "fonts" / name, output / name)
