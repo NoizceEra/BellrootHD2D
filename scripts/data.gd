@@ -67,6 +67,9 @@ static func foe_dmg_mult(level: int) -> float:
 	return (1.0 + 0.14 * (level - 1)) * (1.0 + 0.03 * maxi(0, level - 10))
 
 const ENEMIES := {
+	"kilnback": {"name": "Kilnback Salamander", "element": "fire", "weak": "ice", "hp": 116, "dmg": 10, "speed": 2.45, "xp": 52, "size": 1.46, "fly": 0.0, "wild": true, "feet_padding": 26.3, "rule": "Its back plates glow before it breathes fire. Slip around the fan."},
+	"starspool": {"name": "Starspool Spider", "element": "wind", "weak": "holy", "hp": 103, "dmg": 9, "speed": 2.50, "xp": 51, "size": 1.52, "fly": 0.0, "wild": true, "feet_padding": 18.4, "rule": "Spins a ring of silk. Step into the clear centre or outside the web."},
+	"hushbloom": {"name": "Hushbloom Mimic", "element": "none", "weak": "fire", "hp": 120, "dmg": 8, "speed": 1.85, "xp": 54, "size": 1.46, "fly": 0.0, "wild": true, "feet_padding": 18.0, "rule": "Marks two places for pollen bursts. Move sideways out of both circles."},
 	"lanternsnail": {"name": "Lantern Snail", "element": "earth", "weak": "lightning", "hp": 118, "dmg": 10, "speed": 1.5, "xp": 48, "size": 1.5, "fly": 0.0, "wild": true, "rule": "Pulls into its shell. Leave the amber ring before it opens."},
 	"rimehare": {"name": "Rimeback Hare", "element": "ice", "weak": "fire", "hp": 85, "dmg": 9, "speed": 3.25, "xp": 46, "size": 1.31, "fly": 0.0, "wild": true, "rule": "Pins a burst of frost to your last position. Keep moving."},
 	"cloudray": {"name": "Kitefin Ray", "element": "wind", "weak": "lightning", "hp": 92, "dmg": 9, "speed": 2.55, "xp": 44, "size": 1.49, "fly": 0.55, "wild": true, "rule": "A marked wind lane shows where it will strike. Sidestep."},

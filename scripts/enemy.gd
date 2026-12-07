@@ -79,7 +79,7 @@ func init(id: String, at: Vector3, lvl := 1) -> void:
 	var pixel := 0.025 * 96.0 / cell
 	build_body(first, e.size, pixel)
 	# Rootwild sheets have extra lower padding for the strike / flap silhouettes.
-	var feet_padding := (22.0 if kind == "cloudray" else 16.5) if e.get("wild", false) else 9.0
+	var feet_padding: float = e.get("feet_padding", (22.0 if kind == "cloudray" else 16.5) if e.get("wild", false) else 9.0)
 	sprite.offset = Vector2(0, cell * (0.5 - feet_padding / 96.0))
 	plate.position.y = 1.9 * e.size
 	if Lite.on():       # phones skip drawing the far crowd
@@ -225,7 +225,8 @@ func _physics_process(delta: float) -> void:
 	if target != null and WILD_ATTACKS.has(kind):
 		var spec: Dictionary = WILD_ATTACKS[kind]
 		rule_cd = maxf(0.0, rule_cd - delta)
-		if rule_cd == 0.0 and global_position.distance_to(target.global_position) <= spec.reach:
+		var separation := global_position.distance_to(target.global_position)
+		if rule_cd == 0.0 and separation <= spec.reach and separation >= spec.get("min_reach", 0.0):
 			rule_cd = spec.recovery
 			_wild_begin(target.global_position)
 			return
@@ -262,9 +263,12 @@ func _physics_process(delta: float) -> void:
 		target.take_damage(damage, element, self)
 		game.combat.burst(target.global_position + Vector3(0, 0.7, 0), Data.COLORS[element], 10)
 
-## Rootwild has three shape-readable attacks. The same frozen footprint is used for
+## Rootwild attacks use readable ground shapes. The same frozen footprint is used for
 ## the warning and the hit test; re-aiming during a tell would make dodging unfair.
 const WILD_ATTACKS := {
+	"kilnback": {"shape": "fan", "reach": 4.7, "width": 4.95, "arc": 0.63, "wind": 1.05, "recovery": 5.4, "damage": 0.87, "color": Color("ff9a68"), "status": "burn", "duration": 2.1},
+	"starspool": {"shape": "annulus", "reach": 3.85, "min_reach": 1.55, "width": 4.05, "inner": 1.45, "wind": 1.06, "recovery": 5.45, "damage": 0.84, "color": Color("d0c3fb"), "status": "slow", "duration": 1.8},
+	"hushbloom": {"shape": "lobes", "reach": 5.0, "width": 1.28, "gap": 3.0, "wind": 1.0, "recovery": 5.3, "damage": 0.83, "color": Color("f3b1d7"), "status": "break", "duration": 1.8},
 	"lanternsnail": {"reach": 3.1, "width": 2.35, "wind": 1.05, "recovery": 5.2, "damage": 1.07, "color": Color("ffc556"), "status": "", "duration": 0.0},
 	"rimehare": {"reach": 5.8, "width": 1.65, "wind": 0.88, "recovery": 4.7, "damage": 0.90, "color": Color("a2efff"), "status": "freeze", "duration": 0.85},
 	"cloudray": {"reach": 6.0, "width": 0.82, "wind": 0.93, "recovery": 4.9, "damage": 1.0, "color": Color("e5a2ff"), "status": "slow", "duration": 1.3},
@@ -292,7 +296,7 @@ func _wild_begin(at: Vector3) -> void:
 	wild_at = global_position
 	var dir2 := Vector2(at.x - wild_at.x, at.z - wild_at.z)
 	wild_dir = Vector2.RIGHT if dir2.length_squared() < 0.01 else dir2.normalized()
-	if kind == "rimehare":
+	if kind == "rimehare" or kind == "hushbloom":
 		wild_at = at
 	elif kind == "lanternsnail":
 		wild_guard = max_hp * 0.16
@@ -300,7 +304,10 @@ func _wild_begin(at: Vector3) -> void:
 	var hint := MeshInstance3D.new()
 	hint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hint.material_override = game.combat.glow(w.color, 0.52, 0.31)
-	if kind == "cloudray":
+	if w.has("shape"):
+		hint.mesh = _wild_region_mesh(w)
+		hint.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	elif kind == "cloudray":
 		var strip := BoxMesh.new()
 		strip.size = Vector3(w.width * 2.0, 0.027, w.reach)
 		hint.mesh = strip
@@ -326,7 +333,16 @@ func _wild_contains(at: Vector3) -> bool:
 	if kind == "cloudray":
 		var along := p.dot(wild_dir)
 		return along >= 0.0 and along <= w.reach and absf(p.cross(wild_dir)) <= w.width
-	return p.length_squared() <= w.width * w.width
+	var d2 := p.length_squared()
+	var width2: float = w.width * w.width
+	match w.get("shape", ""):
+		"fan":
+			return d2 <= width2 and (d2 < 0.001 or p.normalized().dot(wild_dir) >= cos(w.arc))
+		"annulus":
+			return d2 >= w.inner * w.inner and d2 <= width2
+		"lobes":
+			return d2 <= width2 or p.distance_squared_to(wild_dir * w.gap) <= width2
+	return d2 <= width2
 
 func _wild_resolve() -> void:
 	var w: Dictionary = WILD_ATTACKS[kind]
@@ -337,12 +353,59 @@ func _wild_resolve() -> void:
 		var v := Vector3(wild_dir.x, 0, wild_dir.y)
 		for i in range(1, 4):
 			game.combat.burst(wild_at + v * w.reach * i / 4.0 + Vector3(0, 0.55, 0), w.color, 8, 1.4)
+	elif kind == "kilnback":
+		for i in range(1, 4):
+			game.combat.burst(_wild_point_for_wind(w.width * i / 4.0) + Vector3.UP * 0.35, w.color, 8, 2.2)
+	elif kind == "starspool":
+		for i in range(6):
+			var angle := i * TAU / 6.0
+			var knot := wild_at + Vector3(cos(angle), 0.25, sin(angle)) * 2.65
+			game.combat.burst(knot, w.color, 5, 1.0)
 	else:
 		game.combat.ring(wild_at, w.width, w.color, 0.26)
 		game.combat.burst(wild_at + Vector3(0, 0.25, 0), w.color, 18, 2.3)
+		if kind == "hushbloom":
+			var here := _wild_point_for_wind(w.gap)
+			game.combat.ring(here, w.width, w.color, 0.26)
+			game.combat.burst(here + Vector3.UP * 0.25, w.color, 14, 1.5)
 	game.sfx.play("arrow" if kind == "cloudray" else "boom")
 	for f in game.frogs():
 		if f.alive and _wild_contains(f.global_position):
 			f.take_damage(damage * w.damage, element, self)
 			if f.alive and w.status != "":
 				f.apply_status(w.status, w.duration)
+
+func _wild_region_mesh(spec: Dictionary) -> ImmediateMesh:
+	var mesh := ImmediateMesh.new()
+	var shape: String = spec.shape
+	var outer: float = spec.width
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	if shape == "lobes":
+		var second := Vector3(wild_dir.x, 0, wild_dir.y) * float(spec.gap)
+		_wild_arc(mesh, Vector3.ZERO, 0.0, outer, 0.0, TAU)
+		_wild_arc(mesh, second, 0.0, outer, 0.0, TAU)
+	elif shape == "annulus":
+		_wild_arc(mesh, Vector3.ZERO, float(spec.inner), outer, 0.0, TAU)
+	elif shape == "fan":
+		var angle := wild_dir.angle()
+		var half := float(spec.arc)
+		_wild_arc(mesh, Vector3.ZERO, 0.0, outer, angle - half, angle + half)
+	mesh.surface_end()
+	return mesh
+
+func _wild_arc(mesh: ImmediateMesh, centre: Vector3, inner: float, outer: float, start: float, finish: float) -> void:
+	for k in range(32):
+		var a := lerpf(start, finish, k / 32.0)
+		var b := lerpf(start, finish, (k + 1) / 32.0)
+		var u := Vector3(cos(a), 0, sin(a))
+		var v := Vector3(cos(b), 0, sin(b))
+		mesh.surface_add_vertex(centre + u * inner)
+		mesh.surface_add_vertex(centre + u * outer)
+		mesh.surface_add_vertex(centre + v * outer)
+		if inner > 0.0:
+			mesh.surface_add_vertex(centre + u * inner)
+			mesh.surface_add_vertex(centre + v * outer)
+			mesh.surface_add_vertex(centre + v * inner)
+
+func _wild_point_for_wind(distance: float) -> Vector3:
+	return wild_at + Vector3(wild_dir.x, 0, wild_dir.y) * distance

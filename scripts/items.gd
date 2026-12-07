@@ -9,6 +9,12 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"kiln_pepper": {"name": "Kiln Pepper", "kind": "material", "icon": "kiln_pepper", "rarity": 1, "value": 31, "desc": "A red seed roasted inside a Kilnback's plates. Emberdeep cooks brew it for the forge shift."},
+	"star_silk": {"name": "Starspool Silk", "kind": "material", "icon": "star_silk", "rarity": 2, "value": 39, "desc": "A strand so light it pulls upward. From Starfall Heights."},
+	"hush_pollen": {"name": "Hush Pollen", "kind": "material", "icon": "hush_pollen", "rarity": 2, "value": 47, "desc": "Rose-violet dust from the Silent Root. Its hush makes a fine lining for a mantle."},
+	"kilnwake": {"name": "Kilnwake Draught", "kind": "use", "icon": "kilnwake", "rarity": 2, "value": 46, "mana": 0.70, "cleanse": ["burn"], "desc": "Restores 70% of your resource and puts out burning."},
+	"starweft_treads": {"name": "Starweft Treads", "kind": "gear", "slot": "boots", "tier": 3, "req": 34, "icon": "starweft_treads", "rarity": 4, "value": 1550, "stats": {"speed": 0.09, "haste": 0.055}, "desc": "Boots woven light for quicker steps and quicker skills."},
+	"hushbloom_mantle": {"name": "Hushbloom Mantle", "kind": "gear", "slot": "cloak", "tier": 4, "req": 42, "icon": "hushbloom_mantle", "rarity": 4, "value": 2250, "stats": {"ward": 0.075, "cost": 0.10}, "desc": "A pollen-lined cloak that favors damage resistance and cheaper skills over extra health."},
 	"lantern_amber": {"name": "Lantern Amber", "kind": "material", "icon": "lantern_amber", "rarity": 1, "value": 24, "desc": "Warm resin from a Reedmarsh Lantern Snail. Keeps the chill out of broth."},
 	"rime_quill": {"name": "Rime Tuft", "kind": "material", "icon": "rime_quill", "rarity": 1, "value": 28, "desc": "Glassy fur from Glasswater's Rimeback Hares. Stays cold next to the forge."},
 	"kite_membrane": {"name": "Kitefin Veil", "kind": "material", "icon": "kite_membrane", "rarity": 1, "value": 22, "desc": "A papery fin shed by a Kitefin Ray. Holds a little of Cloudgrove's wind."},
@@ -140,6 +146,9 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["cauldron", "kilnwake", 1, {"kiln_pepper": 2, "pith": 1}, 12],
+	["forge", "starweft_treads", 1, {"star_silk": 3, "feather": 3, "shard": 2}, 320],
+	["forge", "hushbloom_mantle", 1, {"hush_pollen": 3, "mist": 3, "shard": 3}, 460],
 	["cauldron", "lantern_broth", 1, {"lantern_amber": 2, "mist": 1}, 9],
 	["forge", "rimeglass_loop", 1, {"rime_quill": 3, "shard": 2}, 145],
 	["forge", "gale_thread", 1, {"kite_membrane": 3, "feather": 2}, 90],
@@ -243,7 +252,7 @@ const SHOPS := {
 	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
-const DROPS := {"lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
+const DROPS := {"kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
 
 const SALVAGE_BASE := {
 	"staff": "mist", "sword": "spark", "bow": "feather", "hammer": "bark", "hook": "mist",

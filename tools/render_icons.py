@@ -257,6 +257,43 @@ def draw(name, p):
         charm(p,(131,153,235))
         rod(p,(-.22,-.20,.132),(.20,-.21,-.12),.031,CREAM)
         rod(p,(-.24,-.21,.022),(.128,-.21,-.21),.023,GOLD2)
+    elif name == "kiln_pepper":
+        for dx,dz,ang in ((-.105,-.05,.48),(.17,.04,-.52)):
+            g=ball(p,(dx,0,dz),(.135,.082,.29),(225,83,38))
+            g.rotation_euler.y=ang
+            cone(p,(dx-.14*ang,0,dz+.26),.065,.035,.15,(129,156,71),(0,-ang,0))
+            g=ball(p,(dx-.035,-.081,dz+.075),(.033,.026,.13),(255,180,74))
+            g.rotation_euler.y=ang
+    elif name == "star_silk":
+        spool=cone(p,(0,0,0),.26,.23,.55,(164,112,78),(0,.36,0))
+        for j in range(7):
+            z=-.18+j*.062
+            cone(p,(z*.34,0,z),.282,.282,.058,(177+j*7,181+j*5,226),(0,.36,0))
+        for z in (-.27,.28):
+            cone(p,(z*.34,0,z),.322,.32,.074,(130,84,104),(0,.36,0))
+        rod(p,(.17,-.23,-.05),(.42,-.11,-.22),.021,CREAM)
+        ball(p,(.42,-.11,-.22),(.062,.045,.053),GOLD2,True)
+    elif name == "hush_pollen":
+        for x,z,rad in [(-.18,-.12,.18),(.10,.14,.19),(.21,-.14,.13),(-.17,.21,.073),(.27,.27,.055)]:
+            ball(p,(x,0,z),(rad,.12,rad),(172,127,209))
+            ball(p,(x-.035,-.11,z+.028),(rad*.44,.04,rad*.44),(246,205,240),True)
+    elif name == "kilnwake":
+        bottle(p,(212,92,45))
+        cone(p,(0,-.31,-.105),.094,.014,.294,(255,209,97),(0,-.19,0))
+        ball(p,(.14,-.29,-.21),(.059,.035,.084),CREAM,True)
+    elif name == "starweft_treads":
+        for x,z in ((-.18,-.054),(.18,.051)):
+            box(p,(x,.05,z+.15),(.20,.194,.33),(108,115,184),(0,0,.10))
+            ball(p,(x,-.084,z-.075),(.126,.208,.12),(91,87,143))
+            box(p,(x,-.092,z-.146),(.227,.30,.047),(48,52,91))
+            rod(p,(x-.08,-.059,z+.21),(x+.09,-.067,z+.21),.034,(195,193,248))
+            ball(p,(x+.04,-.199,z-.066),(.041,.028,.043),GOLD2,True)
+    elif name == "hushbloom_mantle":
+        cloak(p,(125,79,154),(220,159,200))
+        for side in (-1,1):
+            for j in range(3):
+                g=ball(p,(side*(.17+j*.058),-.215,-.13+j*.15),(.072,.055,.109),(204,149,188))
+                g.rotation_euler.y=side*.66
 
 
 NAMES = ["coin", "wood", "silver", "dew", "pith", "bark", "spark", "feather", "mist", "shard", "potion_red", "potion_blue", "tonic", "stew",
@@ -264,6 +301,7 @@ NAMES = ["coin", "wood", "silver", "dew", "pith", "bark", "spark", "feather", "m
     ("bolt", "arrow", "strike", "charge", "nova", "blast", "chain", "heal", "party_heal", "shield", "party_shield", "dash", "resonance", "pull", "leap")]
 
 NAMES += ["lantern_amber", "rime_quill", "kite_membrane", "lantern_broth", "rimeglass_loop", "gale_thread"]
+NAMES += ["kiln_pepper","star_silk","hush_pollen","kilnwake","starweft_treads","hushbloom_mantle"]
 NAMES += ["%s_%d" % (k, t) for k in ("head", "gloves", "boots", "ring", "amulet") for t in range(3)]
 if "--" in sys.argv:      # render only the names starting with these
     NAMES = [n for n in NAMES if n.startswith(tuple(sys.argv[sys.argv.index("--") + 1:]))]

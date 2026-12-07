@@ -37,6 +37,9 @@ const ELDER := 8
 
 # Replace three repeat encounters in each region without moving any spawn points.
 const ROOTWILD := {
+	"Emberdeep": {10: "kilnback", 11: "kilnback", 13: "kilnback"},
+	"Starfall Heights": {10: "starspool", 11: "starspool", 13: "starspool"},
+	"The Silent Root": {10: "hushbloom", 11: "hushbloom", 13: "hushbloom"},
 	"Reedmarsh": {10: "lanternsnail", 11: "lanternsnail", 13: "lanternsnail"},
 	"Glasswater Shore": {10: "rimehare", 11: "rimehare", 13: "rimehare"},
 }

@@ -576,7 +576,104 @@ def cloudray(root):
     l.rotation_euler.z=-.3
     return {"body":b,"legs":[],"arms":[tail],"wings":wings}
 
-KINDS = {f.__name__: f for f in (imp, wisp, beetle, golem, skeleton, bat, treant, yeti, scorpion, boss, drizzlet, fogwarden, rimewarden, stormwarden, puffernote, mossbell, hushcap, snarl, shrill, knell, cindersong, knockroot, thundersnoot, glimmermoth, murmur, lanternsnail, rimehare, cloudray)}
+def kilnback(root):
+    """Emberdeep salamander carrying a ridge of firelit ceramic plates."""
+    soot, rust, ember = (70,41,50), (166,69,49), (254,149,55)
+    ochre, cream = (235,108,51), (255,224,133)
+    b=pivot(root,(0,0,.27))
+    ball(b,(0,.13,.15),(.33,.46,.24),soot)
+    ball(b,(0,.03,.23),(.29,.41,.21),rust)
+    ball(b,(0,-.35,.20),(.31,.27,.20),rust)
+    ball(b,(0,-.49,.125),(.27,.22,.13),ochre)
+    for s in (-1,1):
+        ball(b,(s*.18,-.483,.28),(.095,.089,.093),soot)
+        ball(b,(s*.188,-.552,.292),(.062,.033,.061),cream,True)
+        ball(b,(s*.183,-.582,.292),(.024,.012,.034),BLACK,True)
+        ball(b,(s*.17,-.66,.119),(.028,.014,.022),soot)
+    legs=[]
+    for s in (-1,1):
+        for y in (-.31,.26):
+            p=pivot(b,(s*.24,y,.031))
+            rod(p,(0,0,0),(s*.18,-.024,-.11),.064,soot)
+            ball(p,(s*.22,-.081,-.17),(.093,.102,.043),rust)
+            for t in range(3):
+                ball(p,(s*.234+(t-1)*.036,-.139,-.162),(.019,.048,.025),ember)
+            legs.append(p)
+    for j,(y,z,w) in enumerate([(-.19,.423,.19),(.045,.48,.24),(.26,.43,.21),(.45,.33,.16)]):
+        l=box(b,(0,y,z),(w*2,.17,.126),soot,(.07,j*.09,.1))
+        box(b,(0,y-.048,z+.065),(w*1.66,.045,.024),ember)
+        cone(b,(.03,y+.02,z+.09),.062,.006,.154,ochre,(.14,.33,0))
+    t=pivot(b,(0,.48,.075))
+    tails=[(0,0,0),(.10,.29,.02),(.28,.50,.12),(.31,.69,.30),(.23,.77,.39)]
+    for i,(u,v) in enumerate(zip(tails,tails[1:])):
+        rod(t,u,v,.111-i*.024,rust)
+        ball(t,v,(.091-i*.018,.095-i*.018,.085-i*.015),ember if i==3 else soot)
+    return {"body":b,"legs":legs,"arms":[t],"wings":[]}
+
+
+def starspool(root):
+    """Starfall Heights spider with a midnight body and a luminous silk spool."""
+    navy, blue, warm = (46,47,88), (91,101,157), (225,176,94)
+    lilac, silk=(167,161,235),(237,231,194)
+    b=pivot(root,(0,0,.31))
+    ball(b,(0,.22,.31),(.35,.39,.31),navy)
+    ball(b,(0,-.22,.14),(.27,.26,.20),blue)
+    ball(b,(0,.20,.54),(.26,.28,.14),lilac)
+    for a in range(8):
+        t=a*math.tau/8
+        ball(b,(.206*math.cos(t),.20+.23*math.sin(t),.589),(.043,.036,.035),warm,True)
+    for s in (-1,1):
+        ball(b,(s*.119,-.430,.191),(.071,.048,.079),navy,True)
+        ball(b,(s*.132,-.463,.208),(.035,.019,.033),silk,True)
+        ball(b,(s*.192,-.380,.093),(.059,.048,.067),lilac)
+    legs=[]
+    for s in (-1,1):
+        for i,y in enumerate((-.24,-.04,.15,.33)):
+            p=pivot(b,(s*.22,y,.14))
+            knee=(s*(.28+(.04 if i in (1,2) else 0)), (i-1.5)*.15,.11)
+            foot=(s*(.40+(.04 if i in (1,2) else 0)),(i-1.5)*.15-.07,-.345)
+            rod(p,(0,0,0),knee,.050,navy)
+            ball(p,knee,(.068,.066,.062),lilac)
+            rod(p,knee,foot,.039,blue)
+            ball(p,foot,(.051,.048,.039),warm)
+            legs.append(p)
+    return {"body":b,"legs":legs,"arms":[],"wings":[]}
+
+
+def hushbloom(root):
+    """Silent Root mimic: white-tipped petals conceal a dark, two-eyed mouth."""
+    bark, plum, iris = (53,72,60),(86,48,102),(155,88,156)
+    lime, pale = (187,212,130),(255,213,174)
+    b=pivot(root,(0,0,.39))
+    ball(b,(0,.03,.19),(.23,.22,.36),bark)
+    cone(b,(0,.055,.49),.24,.13,.34,bark,(.12,0,0))
+    for s in (-1,1):
+        l=ball(b,(s*.19,.01,.28),(.21,.085,.087),lime)
+        l.rotation_euler.y=-s*.50
+    mouth=pivot(b,(0,-.14,.66))
+    ball(mouth,(0,.02,.03),(.39,.19,.27),plum)
+    for i in range(6):
+        a=i*math.tau/6
+        x,z=math.cos(a),math.sin(a)
+        pet=ball(mouth,(x*.31,-.01,z*.28+.05),(.105,.079,.215),iris)
+        pet.rotation_euler.y=math.atan2(x,z)
+        pet=ball(mouth,(x*.458,-.047,z*.42+.05),(.066,.05,.104),pale)
+        pet.rotation_euler.y=math.atan2(x,z)
+    ball(mouth,(0,-.17,.045),(.245,.085,.172),(31,25,48),True)
+    for s in (-1,1):
+        ball(mouth,(s*.098,-.241,.071),(.044,.022,.058),lime,True)
+        cone(mouth,(s*.15,-.249,-.051),.026,.003,.084,pale)
+    legs=[]
+    for s in (-1,1):
+        for y in (-.13,.16):
+            p=pivot(root,(s*.12,y,.36))
+            rod(p,(0,0,0),(s*.14,y*.72,-.14),.067,bark)
+            rod(p,(s*.14,y*.72,-.14),(s*.24,y*1.10,-.31),.047,bark)
+            ball(p,(s*.25,y*1.28,-.315),(.102,.084,.044),(116,127,76))
+            legs.append(p)
+    return {"body":b,"legs":legs,"arms":[mouth],"wings":[]}
+
+KINDS = {f.__name__: f for f in (imp, wisp, beetle, golem, skeleton, bat, treant, yeti, scorpion, boss, drizzlet, fogwarden, rimewarden, stormwarden, puffernote, mossbell, hushcap, snarl, shrill, knell, cindersong, knockroot, thundersnoot, glimmermoth, murmur, lanternsnail, rimehare, cloudray, kilnback, starspool, hushbloom)}
 
 def pose(r, rest, col):
     for o, (loc, rot) in rest.items():
@@ -631,10 +728,10 @@ def render_kind(name):
     sc.render.resolution_x = sc.render.resolution_y = size
     root = pivot(None, (0, 0, 0.18 if name == "boss" or name.endswith("warden") else {"scorpion": 0.12}.get(name, 0.0)))
     # The attack and flight poses need room to bank without clipping the atlas cell.
-    fit = {"lanternsnail": 0.82, "rimehare": 0.83, "cloudray": 0.73}.get(name, 1.0)
+    fit = {"lanternsnail": 0.82, "rimehare": 0.83, "cloudray": 0.73, "kilnback": 0.78, "starspool": 0.78, "hushbloom": 0.80}.get(name, 1.0)
     root.scale = (fit, fit, fit)
     if fit < 1.0:
-        root.location.z += 0.43 if name == "cloudray" else 0.25  # preserve the outline at the lowest attack pose
+        root.location.z += {"cloudray": 0.43, "kilnback": 0.58, "starspool": 0.31, "hushbloom": 0.30}.get(name, 0.25)  # preserve the outline at the lowest attack pose
     rig = KINDS[name](root)
     bpy.context.view_layer.update()
     rest = {o: (o.location.copy(), o.rotation_euler.copy()) for o in bpy.data.objects if o.type == "EMPTY" and o is not root}
