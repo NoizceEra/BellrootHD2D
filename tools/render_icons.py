@@ -210,16 +210,136 @@ def draw(name, p):
             rod(p, (a[0], 0, a[1]), (b[0], 0, b[1]), 0.06, WHITE)
         cone(p, (0.3, 0, -0.2), 0.17, 0.0, 0.26, WHITE, (math.pi, 0, 0))
         rod(p, (0.04, 0, -0.43), (0.5, 0, -0.43), 0.045, WHITE)
+    elif name == "lantern_amber":
+        for x,z,s in [(-.02,.015,1.0),(.20,-.23,.57)]:
+            g=ball(p,(x,0,z),(.24*s,.17*s,.35*s),(228,140,44))
+            g.rotation_euler.y=.38
+            ball(p,(x-.046,-.12*s,z+.04),(.137*s,.075*s,.27*s),(255,205,86))
+            ball(p,(x-.104,-.171*s,z+.12),(.052*s,.023*s,.12*s),(255,242,171),True)
+        rod(p,(-.15,.02,-.23),(.18,.02,.25),.022,(142,88,48))
+    elif name == "rime_quill":
+        g=ball(p,(.025,0,.02),(.145,.058,.42),(150,224,241))
+        g.rotation_euler.y=.58
+        rod(p,(-.25,-.052,-.39),(.23,-.052,.345),.028,(63,126,171))
+        for j in range(5):
+            x,z=-.18+j*.077,-.25+j*.112
+            rod(p,(x,-.060,z),(x-.085,-.059,z+.095),.015,CREAM)
+            rod(p,(x,-.060,z),(x+.11,-.059,z+.016),.014,SILVER)
+    elif name == "kite_membrane":
+        rim=[(-.39,0,.13),(-.08,-.015,.35),(.33,0,.24),(.20,0,-.11),(.08,0,-.42),(-.08,0,-.17)]
+        mid=(.02,-.088,.05)
+        m=bpy.data.meshes.new("kitefin_veil")
+        m.from_pydata(rim+[mid],[],[(6,i,(i+1)%len(rim)) for i in range(len(rim))])
+        o=bpy.data.objects.new("kitefin_veil",m)
+        bpy.context.collection.objects.link(o)
+        o.parent=p
+        for c in [(91,96,173),(149,156,217),(113,120,196)]:
+            m.materials.append(toon(c,True))
+        for poly in m.polygons:
+            poly.material_index=poly.index % 3
+        for q,w in zip(rim,rim[1:]+rim[:1]):
+            rod(p,q,w,.019,(179,195,234))
+        rod(p,(-.28,-.035,.16),(.08,-.1,.05),.018,CREAM)
+        rod(p,(.08,-.1,.05),(.082,-.03,-.392),.014,CREAM)
+        ball(p,(.11,-.095,.06),(.06,.025,.055),GOLD2)
+    elif name == "lantern_broth":
+        bottle(p,(249,163,64))
+        for x in (-.17,.17):
+            l=ball(p,(x,-.275,-.12),(.072,.03,.113),LEAF)
+            l.rotation_euler.y=x*3.7
+        ball(p,(0,-.31,-.13),(.06,.025,.065),CREAM,True)
+    elif name == "rimeglass_loop":
+        ring(p,(81,147,184),.26,.074,-.13)
+        ring(p,SILVER,.244,.036,-.11)
+        cone(p,(0,-.037,.236),.22,.092,.23,ICE,(0,.45,0))
+        ball(p,(-.092,-.162,.27),(.063,.026,.095),CREAM,True)
+    elif name == "gale_thread":
+        charm(p,(131,153,235))
+        rod(p,(-.22,-.20,.132),(.20,-.21,-.12),.031,CREAM)
+        rod(p,(-.24,-.21,.022),(.128,-.21,-.21),.023,GOLD2)
+    elif name == "kiln_pepper":
+        for dx,dz,ang in ((-.105,-.05,.48),(.17,.04,-.52)):
+            g=ball(p,(dx,0,dz),(.135,.082,.29),(225,83,38))
+            g.rotation_euler.y=ang
+            cone(p,(dx-.14*ang,0,dz+.26),.065,.035,.15,(129,156,71),(0,-ang,0))
+            g=ball(p,(dx-.035,-.081,dz+.075),(.033,.026,.13),(255,180,74))
+            g.rotation_euler.y=ang
+    elif name == "star_silk":
+        spool=cone(p,(0,0,0),.26,.23,.55,(164,112,78),(0,.36,0))
+        for j in range(7):
+            z=-.18+j*.062
+            cone(p,(z*.34,0,z),.282,.282,.058,(177+j*7,181+j*5,226),(0,.36,0))
+        for z in (-.27,.28):
+            cone(p,(z*.34,0,z),.322,.32,.074,(130,84,104),(0,.36,0))
+        rod(p,(.17,-.23,-.05),(.42,-.11,-.22),.021,CREAM)
+        ball(p,(.42,-.11,-.22),(.062,.045,.053),GOLD2,True)
+    elif name == "hush_pollen":
+        for x,z,rad in [(-.18,-.12,.18),(.10,.14,.19),(.21,-.14,.13),(-.17,.21,.073),(.27,.27,.055)]:
+            ball(p,(x,0,z),(rad,.12,rad),(172,127,209))
+            ball(p,(x-.035,-.11,z+.028),(rad*.44,.04,rad*.44),(246,205,240),True)
+    elif name == "kilnwake":
+        bottle(p,(212,92,45))
+        cone(p,(0,-.31,-.105),.094,.014,.294,(255,209,97),(0,-.19,0))
+        ball(p,(.14,-.29,-.21),(.059,.035,.084),CREAM,True)
+    elif name == "starweft_treads":
+        for x,z in ((-.18,-.054),(.18,.051)):
+            box(p,(x,.05,z+.15),(.20,.194,.33),(108,115,184),(0,0,.10))
+            ball(p,(x,-.084,z-.075),(.126,.208,.12),(91,87,143))
+            box(p,(x,-.092,z-.146),(.227,.30,.047),(48,52,91))
+            rod(p,(x-.08,-.059,z+.21),(x+.09,-.067,z+.21),.034,(195,193,248))
+            ball(p,(x+.04,-.199,z-.066),(.041,.028,.043),GOLD2,True)
+    elif name == "hushbloom_mantle":
+        cloak(p,(125,79,154),(220,159,200))
+        for side in (-1,1):
+            for j in range(3):
+                g=ball(p,(side*(.17+j*.058),-.215,-.13+j*.15),(.072,.055,.109),(204,149,188))
+                g.rotation_euler.y=side*.66
+    elif name == "pealpetal":
+        for i in range(5):
+            ang=i*math.tau/5
+            g=ball(p,(math.cos(ang)*.20,0,math.sin(ang)*.20),(.105,.073,.177),(230,129,167))
+            g.rotation_euler.y=math.pi/2-ang
+        ball(p,(0,-.046,0),(.111,.064,.109),(255,215,112),True)
+    elif name == "wickthread":
+        for i in range(3):
+            ring(p,(116+24*i,195+12*i,173),.23,.045,-.13+.10*i)
+        for a,b in [((-.10,-.04,-.21),(.31,-.073,.268)),((.13,0,-.25),(-.30,-.04,.229))]:
+            rod(p,a,b,.032,CREAM)
+        ball(p,(.30,-.081,.28),(.061,.05,.08),ICE)
+    elif name == "echo_knot":
+        for i in range(4):
+            ring(p,[(110,78,75),(173,130,102),(208,172,132),(209,186,235)][i],.32-.064*i,.035,0.007*i)
+        ball(p,(.025,-.02,.033),(.038,.06,.043),CREAM,True)
+        cone(p,(-.274,0,.20),.06,.015,.20,LEAF,(0,-.55,0))
+    elif name == "budbell_tea":
+        bottle(p,(208,116,152))
+        for i in range(3):
+            g=ball(p,(-.095+.097*i,-.282,-.15+.042*(i%2)),(.065,.024,.084),(255,212,188))
+            g.rotation_euler.y=(i-1)*.59
+    elif name == "rainwick_wrap":
+        cloak(p,(71,159,146),(183,224,187))
+        for s in (-1,1):
+            for y in (-.21,-.36):
+                ball(p,(s*(.12-y*.45),-.28,y),(.062,.031,.045),ICE)
+    elif name == "whisper_bell":
+        bell(p,(126,112,179),.82)
+        for s in (-1,1):
+            rod(p,(s*.20,-.092,-.22),(s*.084,-.112,.19),.02,SILVER)
+        ball(p,(0,-.283,-.06),(.078,.022,.098),(226,217,248),True)
+
 
 NAMES = ["coin", "wood", "silver", "dew", "pith", "bark", "spark", "feather", "mist", "shard", "potion_red", "potion_blue", "tonic", "stew",
     "bell_0", "bell_1", "bell_2", "cloak_0", "cloak_1", "cloak_2", "charm_0", "charm_1", "charm_2"] + ["k_" + k for k in
     ("bolt", "arrow", "strike", "charge", "nova", "blast", "chain", "heal", "party_heal", "shield", "party_shield", "dash", "resonance", "pull", "leap")]
 
+NAMES += ["lantern_amber", "rime_quill", "kite_membrane", "lantern_broth", "rimeglass_loop", "gale_thread"]
+NAMES += ["kiln_pepper","star_silk","hush_pollen","kilnwake","starweft_treads","hushbloom_mantle"]
+NAMES += ["pealpetal","wickthread","echo_knot","budbell_tea","rainwick_wrap","whisper_bell"]
 NAMES += ["%s_%d" % (k, t) for k in ("head", "gloves", "boots", "ring", "amulet") for t in range(3)]
 if "--" in sys.argv:      # render only the names starting with these
     NAMES = [n for n in NAMES if n.startswith(tuple(sys.argv[sys.argv.index("--") + 1:]))]
 
-tmp = os.path.join(tempfile.gettempdir(), "icon.png")
+tmp = os.path.join(tempfile.gettempdir(), f"bellroot_icon_{os.getpid()}.png")
 for name in NAMES:
     sc = setup_scene()
     sc.render.resolution_x = sc.render.resolution_y = SIZE

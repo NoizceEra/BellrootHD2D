@@ -333,8 +333,12 @@ def pose(r, kind, col):
 def setup_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    sc.render.engine = "BLENDER_EEVEE_NEXT"
-    sc.eevee.taa_render_samples = 1
+    try:
+        sc.render.engine = "BLENDER_EEVEE_NEXT"
+    except TypeError:  # Blender 5 uses the shorter engine id.
+        sc.render.engine = "BLENDER_EEVEE"
+    if hasattr(sc.eevee, "taa_render_samples"):
+        sc.eevee.taa_render_samples = 1
     sc.render.resolution_x, sc.render.resolution_y = W, H
     sc.render.film_transparent = True
     sc.render.filter_size = 0.01

@@ -361,7 +361,7 @@ func on_kill(e: Node) -> void:
 	elif Items.DROPS.has(e.kind):
 		id = Items.DROPS[e.kind]
 		var elite: bool = e.title.begins_with("Elder ")
-		n = 2 if elite else (1 if e.is_discord() or randf() < 0.75 else 0)
+		n = 2 if elite else (1 if e.is_discord() or Data.ENEMIES[e.kind].get("wild", false) or randf() < 0.75 else 0)
 	if n > 0:
 		Items.add(game.flags, id, n)
 		game.say("Looted %s x%d" % [Items.ITEMS[id].name, n])

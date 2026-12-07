@@ -184,7 +184,7 @@ const LIST := {
 			"skill": {"name": "Eye of the Gale", "kind": "pull", "dmg": 46, "cost": 32, "cd": 12.0, "radius": 8.5, "status": "stun", "dur": 1.5, "tip": "The wind drags everything in and holds it."},
 			"then": [
 				{"id": "maelstrom", "name": "Maelstrom Sovereign", "attr": "spirit", "role": "Master of force", "bonus": {"cost": 0.08, "power": 0.1}, "regalia": "crown~60a0ff", "skill": {"name": "Maelstrom", "kind": "pull", "dmg": 105, "cost": 55, "cd": 18.0, "radius": 10.0, "status": "stun", "dur": 2.2, "tip": "Everything comes to you."}},
-				{"id": "frostweaver", "name": "Frostweaver", "attr": "vigor", "role": "Winter warden", "bonus": {"hp": 0.08, "ward": 0.08}, "regalia": "antlers~c8f0ff", "skill": {"name": "Stillwinter", "kind": "blast", "dmg": 32, "cost": 52, "cd": 20.0, "range": 11.0, "radius": 4.6, "delay": 0.4, "ticks": 5, "status": "freeze", "dur": 1.2, "tip": "The air stops moving."}},
+				{"id": "frostweaver", "name": "Frostweaver", "attr": "vigor", "role": "Winter warden", "bonus": {"hp": 0.08, "ward": 0.08}, "regalia": "antlers~c8f0ff", "skill": {"name": "Stillwinter", "kind": "blast", "vfx": "stillwinter", "dmg": 32, "cost": 52, "cd": 20.0, "range": 11.0, "radius": 4.6, "delay": 0.4, "ticks": 5, "status": "freeze", "dur": 1.2, "tip": "The air stops moving."}},
 			]},
 		{
 			"id": "skyreaver",

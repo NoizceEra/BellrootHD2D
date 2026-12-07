@@ -35,6 +35,18 @@ const SPOTS := [Vector2(8, 8), Vector2(18, 22), Vector2(14, 44), Vector2(42, 6),
 	Vector2(24, 12), Vector2(30, 34), Vector2(52, 34), Vector2(32, 16), Vector2(22, 42), Vector2(36, 12)]
 const ELDER := 8
 
+# Replace three repeat encounters in each region without moving any spawn points.
+const ROOTWILD := {
+	"Emberdeep": {10: "kilnback", 11: "kilnback", 13: "kilnback"},
+	"Starfall Heights": {10: "starspool", 11: "starspool", 13: "starspool"},
+	"The Silent Root": {10: "hushbloom", 11: "hushbloom", 13: "hushbloom"},
+	"Reedmarsh": {10: "lanternsnail", 11: "lanternsnail", 13: "lanternsnail"},
+	"Glasswater Shore": {10: "rimehare", 11: "rimehare", 13: "rimehare"},
+}
+
+static func foe_at(zone: Dictionary, index: int) -> String:
+	return ROOTWILD.get(zone.name, {}).get(index, zone.foes[index % zone.foes.size()])
+
 ## "floors" 0 climbs for ever. Arena n stands at x = 60n, far south of the map.
 const DUNGEONS := {
 	"belfry": {"name": "Hollow Belfry", "slot": 0, "door": Vector3(5.2, 0, 4.2), "floors": 0, "level": 1, "color": Color("7a4ad0"),

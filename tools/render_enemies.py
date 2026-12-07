@@ -479,7 +479,286 @@ def murmur(root):
         ball(b, (math.cos(a) * 0.34, math.sin(a) * 0.2, 0.22 + math.sin(a * 2) * 0.12), (0.045, 0.045, 0.045), halo, True)
     return {"body": b, "legs": [], "arms": [], "wings": []}
 
-KINDS = {f.__name__: f for f in (imp, wisp, beetle, golem, skeleton, bat, treant, yeti, scorpion, boss, drizzlet, fogwarden, rimewarden, stormwarden, puffernote, mossbell, hushcap, snarl, shrill, knell, cindersong, knockroot, thundersnoot, glimmermoth, murmur)}
+def lanternsnail(root):
+    """Reedmarsh grazer: a luminescent shell with a nest of curled reeds."""
+    moss, deep, fern = (99, 169, 101), (27, 80, 71), (170, 219, 120)
+    shell, amber, seam = (61, 106, 95), (249, 192, 79), (159, 111, 47)
+    b = pivot(root, (0, 0.02, 0.24))
+    ball(b, (0, -0.01, -0.02), (0.36, 0.60, 0.20), deep)
+    ball(b, (0, -0.08, 0.06), (0.35, 0.50, 0.20), moss)
+    ball(b, (0, 0.21, 0.42), (0.39, 0.40, 0.47), shell)
+    for side in (-1, 1):
+        ball(b, (side * 0.28, 0.21, 0.45), (0.12, 0.31, 0.36), seam)
+        ball(b, (side * 0.33, 0.21, 0.45), (0.085, 0.245, 0.29), amber)
+        pts = []
+        for i in range(24):
+            a = i / 23 * math.tau * 1.38
+            r = 0.239 * (1 - 0.92 * i / 23)
+            pts.append((side * 0.414, 0.19 + math.cos(a) * r, 0.44 + math.sin(a) * r * 1.13))
+        for u, v in zip(pts, pts[1:]):
+            rod(b, u, v, 0.017, seam)
+    ball(b, (0, -0.37, 0.16), (0.26, 0.23, 0.20), moss)
+    ball(b, (0, -0.47, 0.09), (0.18, 0.16, 0.13), fern)
+    ball(b, (0, -0.616, 0.116), (0.088, 0.025, 0.019), deep)
+    arms = []
+    for side in (-1, 1):
+        a = pivot(b, (side * 0.11, -0.43, 0.24))
+        rod(a, (0, 0, 0), (side * 0.09, -0.07, 0.31), 0.035, moss)
+        ball(a, (side * 0.09, -0.07, 0.31), (0.084, 0.08, 0.078), fern)
+        ball(a, (side * 0.086, -0.128, 0.31), (0.036, 0.031, 0.04), BLACK, True)
+        ball(a, (side * 0.075, -0.151, 0.33), (0.014, 0.012, 0.015), WHITE, True)
+        arms.append(a)
+    for x,y,z in [(-0.12,0.25,.87),(0.09,.39,.83),(0.17,.21,.82)]:
+        rod(b,(x,y,z),(x*.9,y+.12,z+.17),.018,deep)
+        l=ball(b,(x*.9,y+.12,z+.17),(.070,.106,.026),fern)
+        l.rotation_euler.x = .5
+    return {"body": b, "legs": [], "arms": arms, "wings": []}
+
+
+def rimehare(root):
+    """Glasswater snow runner: frosted ears, dark mitts and a crystal ruff."""
+    fur, snow, ink, ice = (171, 207, 227), (236, 248, 246), (51, 80, 114), (91, 197, 222)
+    b = pivot(root, (0, 0, .38))
+    ball(b, (0, .12, .16), (.33, .36, .30), fur)
+    ball(b, (0, -.20, .26), (.25, .24, .28), snow)
+    ball(b, (0, -.29, .54), (.28, .26, .26), snow)
+    for s in (-1, 1):
+        ear = ball(b, (s*.15, -.21, .89), (.103, .116, .305), fur)
+        ear.rotation_euler.y = s*.25
+        inner = ball(b, (s*.15, -.307, .92), (.051, .033, .204), ice)
+        inner.rotation_euler.y = s*.25
+        ball(b, (s*.18, -.44, .45), (.14,.12,.108), snow)
+        ball(b, (s*.14, -.515, .58), (.067,.043,.082), ink, True)
+        ball(b, (s*.137-.014, -.552, .607), (.022,.010,.024), (255,248,221), True)
+        cone(b, (s*.23, -.35, .29), .08,.01,.25, ice, (math.pi, s*.54, 0))
+    ball(b, (0, -.56, .495), (.062, .047, .045), (112,86,125))
+    ball(b, (0, .43, .22), (.15,.13,.13), snow)
+    arms = [limb(b,(s*.18,-.24,.10),(s*.04,-.10,-.33),.07,fur,ink,.082) for s in (-1,1)]
+    legs = []
+    for s in (-1,1):
+        leg=pivot(root,(s*.224,.18,.33))
+        ball(leg,(s*.022,-.015,-.041),(.134,.169,.20),fur)
+        ball(leg,(s*.02,-.095,-.231),(.124,.226,.075),ink)
+        ball(leg,(s*.018,-.194,-.198),(.097,.111,.032),ice)
+        legs.append(leg)
+    return {"body":b,"legs":legs,"arms":arms,"wings":[]}
+
+
+def cloudray(root):
+    """Cloudgrove sky ray: a paper-kite shape with long fins and a tassel tail."""
+    plum, blue, pearl, gold = (66,56,113), (106,159,205), (222,238,234), (249,193,90)
+    b=pivot(root,(0,0,.28))
+    ball(b,(0,.06,.34),(.31,.54,.17),blue)
+    ball(b,(0,-.11,.25),(.27,.42,.11),pearl)
+    ball(b,(0,-.31,.36),(.31,.26,.16),blue)
+    for s in (-1,1):
+        ball(b,(s*.135,-.51,.39),(.063,.050,.068),plum,True)
+        ball(b,(s*.141-.015,-.551,.413),(.015,.010,.021),WHITE,True)
+        cone(b,(s*.20,-.52,.43),.09,.006,.25,plum,(math.pi*.52,s*.37,0))
+    ball(b,(0,-.551,.30),(.085,.017,.023),plum)
+    wings=[]
+    for s in (-1,1):
+        w=pivot(b,(s*.18,.02,.32))
+        fin=ball(w,(s*.34,.035,.01),(.405,.35,.06),plum)
+        fin.rotation_euler.z=s*.28
+        fin=ball(w,(s*.32,-.005,.047),(.37,.285,.045),blue)
+        fin.rotation_euler.z=s*.25
+        cone(w,(s*.60,.07,.018),.175,.0,.49,blue,(0,s*math.pi/2,-s*.34))
+        rod(w,(s*.10,-.12,.091),(s*.55,-.04,.072),.018,gold)
+        for i in range(2):
+            ball(w,(s*(.42+i*.12),-.083+i*.11,.073),(.067,.11,.018),pearl)
+        wings.append(w)
+    tail=pivot(b,(0,.49,.29))
+    tail_points=[(0,0,0),(.06,.26,-.02),(.12,.53,-.12),(.03,.75,-.03)]
+    for u,v in zip(tail_points,tail_points[1:]):
+        rod(tail,u,v,.035,plum)
+    l=ball(tail,(.03,.75,-.03),(.102,.15,.036),gold)
+    l.rotation_euler.z=-.3
+    return {"body":b,"legs":[],"arms":[tail],"wings":wings}
+
+def kilnback(root):
+    """Emberdeep salamander carrying a ridge of firelit ceramic plates."""
+    soot, rust, ember = (70,41,50), (166,69,49), (254,149,55)
+    ochre, cream = (235,108,51), (255,224,133)
+    b=pivot(root,(0,0,.27))
+    ball(b,(0,.13,.15),(.33,.46,.24),soot)
+    ball(b,(0,.03,.23),(.29,.41,.21),rust)
+    ball(b,(0,-.35,.20),(.31,.27,.20),rust)
+    ball(b,(0,-.49,.125),(.27,.22,.13),ochre)
+    for s in (-1,1):
+        ball(b,(s*.18,-.483,.28),(.095,.089,.093),soot)
+        ball(b,(s*.188,-.552,.292),(.062,.033,.061),cream,True)
+        ball(b,(s*.183,-.582,.292),(.024,.012,.034),BLACK,True)
+        ball(b,(s*.17,-.66,.119),(.028,.014,.022),soot)
+    legs=[]
+    for s in (-1,1):
+        for y in (-.31,.26):
+            p=pivot(b,(s*.24,y,.031))
+            rod(p,(0,0,0),(s*.18,-.024,-.11),.064,soot)
+            ball(p,(s*.22,-.081,-.17),(.093,.102,.043),rust)
+            for t in range(3):
+                ball(p,(s*.234+(t-1)*.036,-.139,-.162),(.019,.048,.025),ember)
+            legs.append(p)
+    for j,(y,z,w) in enumerate([(-.19,.423,.19),(.045,.48,.24),(.26,.43,.21),(.45,.33,.16)]):
+        l=box(b,(0,y,z),(w*2,.17,.126),soot,(.07,j*.09,.1))
+        box(b,(0,y-.048,z+.065),(w*1.66,.045,.024),ember)
+        cone(b,(.03,y+.02,z+.09),.062,.006,.154,ochre,(.14,.33,0))
+    t=pivot(b,(0,.48,.075))
+    tails=[(0,0,0),(.10,.29,.02),(.28,.50,.12),(.31,.69,.30),(.23,.77,.39)]
+    for i,(u,v) in enumerate(zip(tails,tails[1:])):
+        rod(t,u,v,.111-i*.024,rust)
+        ball(t,v,(.091-i*.018,.095-i*.018,.085-i*.015),ember if i==3 else soot)
+    return {"body":b,"legs":legs,"arms":[t],"wings":[]}
+
+
+def starspool(root):
+    """Starfall Heights spider with a midnight body and a luminous silk spool."""
+    navy, blue, warm = (46,47,88), (91,101,157), (225,176,94)
+    lilac, silk=(167,161,235),(237,231,194)
+    b=pivot(root,(0,0,.31))
+    ball(b,(0,.22,.31),(.35,.39,.31),navy)
+    ball(b,(0,-.22,.14),(.27,.26,.20),blue)
+    ball(b,(0,.20,.54),(.26,.28,.14),lilac)
+    for a in range(8):
+        t=a*math.tau/8
+        ball(b,(.206*math.cos(t),.20+.23*math.sin(t),.589),(.043,.036,.035),warm,True)
+    for s in (-1,1):
+        ball(b,(s*.119,-.430,.191),(.071,.048,.079),navy,True)
+        ball(b,(s*.132,-.463,.208),(.035,.019,.033),silk,True)
+        ball(b,(s*.192,-.380,.093),(.059,.048,.067),lilac)
+    legs=[]
+    for s in (-1,1):
+        for i,y in enumerate((-.24,-.04,.15,.33)):
+            p=pivot(b,(s*.22,y,.14))
+            knee=(s*(.28+(.04 if i in (1,2) else 0)), (i-1.5)*.15,.11)
+            foot=(s*(.40+(.04 if i in (1,2) else 0)),(i-1.5)*.15-.07,-.345)
+            rod(p,(0,0,0),knee,.050,navy)
+            ball(p,knee,(.068,.066,.062),lilac)
+            rod(p,knee,foot,.039,blue)
+            ball(p,foot,(.051,.048,.039),warm)
+            legs.append(p)
+    return {"body":b,"legs":legs,"arms":[],"wings":[]}
+
+
+def hushbloom(root):
+    """Silent Root mimic: white-tipped petals conceal a dark, two-eyed mouth."""
+    bark, plum, iris = (53,72,60),(86,48,102),(155,88,156)
+    lime, pale = (187,212,130),(255,213,174)
+    b=pivot(root,(0,0,.39))
+    ball(b,(0,.03,.19),(.23,.22,.36),bark)
+    cone(b,(0,.055,.49),.24,.13,.34,bark,(.12,0,0))
+    for s in (-1,1):
+        l=ball(b,(s*.19,.01,.28),(.21,.085,.087),lime)
+        l.rotation_euler.y=-s*.50
+    mouth=pivot(b,(0,-.14,.66))
+    ball(mouth,(0,.02,.03),(.39,.19,.27),plum)
+    for i in range(6):
+        a=i*math.tau/6
+        x,z=math.cos(a),math.sin(a)
+        pet=ball(mouth,(x*.31,-.01,z*.28+.05),(.105,.079,.215),iris)
+        pet.rotation_euler.y=math.atan2(x,z)
+        pet=ball(mouth,(x*.458,-.047,z*.42+.05),(.066,.05,.104),pale)
+        pet.rotation_euler.y=math.atan2(x,z)
+    ball(mouth,(0,-.17,.045),(.245,.085,.172),(31,25,48),True)
+    for s in (-1,1):
+        ball(mouth,(s*.098,-.241,.071),(.044,.022,.058),lime,True)
+        cone(mouth,(s*.15,-.249,-.051),.026,.003,.084,pale)
+    legs=[]
+    for s in (-1,1):
+        for y in (-.13,.16):
+            p=pivot(root,(s*.12,y,.36))
+            rod(p,(0,0,0),(s*.14,y*.72,-.14),.067,bark)
+            rod(p,(s*.14,y*.72,-.14),(s*.24,y*1.10,-.31),.047,bark)
+            ball(p,(s*.25,y*1.28,-.315),(.102,.084,.044),(116,127,76))
+            legs.append(p)
+    return {"body":b,"legs":legs,"arms":[mouth],"wings":[]}
+
+def pealbud(root):
+    """An orchard bud that grew in a lost bell and learned to walk in it."""
+    metal, shadow, shine = (191,129,60), (91,57,47), (247,204,108)
+    leaf, pale, petal = (107,174,79), (214,224,135), (239,165,172)
+    b=pivot(root,(0,0,.34))
+    cone(b,(0,.02,.32),.375,.208,.43,metal)
+    cone(b,(0,.02,.112),.424,.378,.088,shine)
+    ball(b,(0,-.073,.063),(.283,.253,.085),shadow)
+    ball(b,(0,-.342,.379),(.224,.065,.107),shadow,True)
+    for s in (-1,1):
+        ball(b,(s*.092,-.396,.388),(.048,.026,.054),pale,True)
+        ball(b,(s*.087,-.416,.395),(.021,.011,.026),BLACK,True)
+        g=ball(b,(s*.15,-.17,.106),(.063,.11,.055),metal)
+        g.rotation_euler.y=s*.35
+    ball(b,(0,.01,.60),(.12,.105,.16),leaf)
+    for i in range(5):
+        t=i*math.tau/5
+        g=ball(b,(math.cos(t)*.165,math.sin(t)*.16,.71),(.107,.081,.056),petal)
+        g.rotation_euler.z=t
+    ball(b,(0,0,.751),(.102,.091,.062),shine,True)
+    legs=[]
+    for s in (-1,1):
+        p=pivot(root,(s*.19,.03,.375))
+        rod(p,(0,0,0),(s*.081,-.035,-.272),.067,leaf)
+        ball(p,(s*.095,-.10,-.278),(.091,.127,.065),leaf)
+        legs.append(p)
+    return {"body":b,"legs":legs,"arms":[],"wings":[]}
+
+
+def rainwick(root):
+    """A root lantern on two legs. A curled leaf keeps its rainlight burning."""
+    teal, dark, jade, sky = (57,147,139), (34,79,77), (134,188,107), (169,236,225)
+    b=pivot(root,(0,0,.42))
+    ball(b,(0,0,.24),(.285,.244,.355),teal)
+    ball(b,(0,-.169,.202),(.198,.111,.259),sky)
+    ball(b,(0,-.259,.268),(.152,.022,.096),dark,True)
+    for s in (-1,1):
+        ball(b,(s*.059,-.28,.277),(.032,.013,.044),(242,246,171),True)
+        for k in range(3):
+            y,z = -.16-.04*k,.06+.065*k
+            rod(b,(s*.18,y,z),(s*.243,y+.078,z+.043),.022,dark)
+    crown=pivot(b,(0,.02,.58))
+    cap=ball(crown,(0,.075,.055),(.465,.35,.092),jade)
+    cap.rotation_euler.x=.19
+    rod(crown,(-.34,-.135,.036),(.295,.18,.112),.025,dark)
+    for x,y,z in [(-.29,-.137,-.043),(.263,-.146,-.062),(.363,.12,-.07)]:
+        ball(crown,(x,y,z),(.043,.045,.071),sky,True)
+    cone(crown,(0,.06,.258),.072,.013,.30,jade,(.24,.5,0))
+    legs=[]
+    for s in (-1,1):
+        p=pivot(root,(s*.13,0,.445))
+        rod(p,(0,0,0),(s*.067,-.05,-.29),.052,dark)
+        ball(p,(s*.07,-.10,-.31),(.100,.143,.048),teal)
+        legs.append(p)
+    arms=[limb(b,(s*.245,.0,.32),(s*.124,-.10,-.26),.048,jade,dark,.058) for s in (-1,1)]
+    return {"body":b,"legs":legs,"arms":[*arms,crown],"wings":[]}
+
+
+def echoburl(root):
+    """A voice trapped in a walking knot of wood, with split tuning-fork antlers."""
+    bark, old, moss, glow = (115,87,72), (65,55,68), (136,150,94), (200,197,255)
+    b=pivot(root,(0,.04,.45))
+    ball(b,(0,.135,.23),(.37,.42,.31),old)
+    ball(b,(0,-.13,.44),(.36,.30,.35),bark)
+    ball(b,(0,-.378,.47),(.264,.08,.232),old)
+    ball(b,(0,-.449,.471),(.190,.025,.158),(42,40,62),True)
+    for s in (-1,1):
+        ball(b,(s*.092,-.479,.495),(.049,.01,.058),glow,True)
+        rod(b,(s*.25,-.03,.62),(s*.401,.036,.86),.075,old)
+        rod(b,(s*.401,.036,.86),(s*.424,.041,1.12),.052,bark)
+        rod(b,(s*.401,.036,.86),(s*.565,.026,1.05),.041,bark)
+        ball(b,(s*.424,.041,1.12),(.066,.062,.061),glow,True)
+        ball(b,(s*.565,.026,1.05),(.050,.047,.047),glow,True)
+        ball(b,(s*.31,.16,.38),(.125,.16,.103),moss)
+        cone(b,(s*.315,.34,.12),.116,.035,.153,bark,(.36,.23,0))
+    legs=[]
+    for s in (-1,1):
+        for y in (-.18,.25):
+            p=pivot(root,(s*.216,y,.48))
+            rod(p,(0,0,0),(s*.15,.026,-.18),.088,old)
+            rod(p,(s*.15,.026,-.18),(s*.165,-.039,-.352),.071,bark)
+            ball(p,(s*.18,-.097,-.374),(.096,.137,.051),moss)
+            legs.append(p)
+    return {"body":b,"legs":legs,"arms":[],"wings":[]}
+
+KINDS = {f.__name__: f for f in (imp, wisp, beetle, golem, skeleton, bat, treant, yeti, scorpion, boss, drizzlet, fogwarden, rimewarden, stormwarden, puffernote, mossbell, hushcap, snarl, shrill, knell, cindersong, knockroot, thundersnoot, glimmermoth, murmur, lanternsnail, rimehare, cloudray, kilnback, starspool, hushbloom, pealbud, rainwick, echoburl)}
 
 def pose(r, rest, col):
     for o, (loc, rot) in rest.items():
@@ -533,11 +812,16 @@ def render_kind(name):
     sc = setup_scene()
     sc.render.resolution_x = sc.render.resolution_y = size
     root = pivot(None, (0, 0, 0.18 if name == "boss" or name.endswith("warden") else {"scorpion": 0.12}.get(name, 0.0)))
+    # The attack and flight poses need room to bank without clipping the atlas cell.
+    fit = {"lanternsnail": 0.82, "rimehare": 0.83, "cloudray": 0.73, "kilnback": 0.78, "starspool": 0.78, "hushbloom": 0.80, "pealbud": 0.78, "rainwick": 0.78, "echoburl": 0.78}.get(name, 1.0)
+    root.scale = (fit, fit, fit)
+    if fit < 1.0:
+        root.location.z += {"cloudray": 0.43, "kilnback": 0.58, "starspool": 0.31, "hushbloom": 0.30, "pealbud": 0.37, "rainwick": 0.41, "echoburl": 0.44}.get(name, 0.25)  # preserve the outline at the lowest attack pose
     rig = KINDS[name](root)
     bpy.context.view_layer.update()
     rest = {o: (o.location.copy(), o.rotation_euler.copy()) for o in bpy.data.objects if o.type == "EMPTY" and o is not root}
     sheet = np.zeros((size * 8, size * COLS, 4), dtype=np.float32)
-    sc.render.filepath = tmp = os.path.join(tempfile.gettempdir(), "foe_frame.png")
+    sc.render.filepath = tmp = os.path.join(tempfile.gettempdir(), f"bellroot_foe_{os.getpid()}_{name}.png")
     for d in range(8):
         root.rotation_euler = (0, 0, d * math.pi / 4)
         for col in range(COLS):

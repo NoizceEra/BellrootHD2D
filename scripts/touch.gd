@@ -5,6 +5,7 @@ const Data := preload("res://scripts/data.gd")
 const Items := preload("res://scripts/items.gd")
 const SkillArt := preload("res://scripts/skill_art.gd")
 const STICK := 78.0
+const BLOOM_TOUCH := preload("res://art/storybook/bloom_touch.png")
 
 var hud: CanvasLayer
 var game: Node
@@ -186,13 +187,20 @@ func _text(at: Vector2, text: String, px: int, color := Color.WHITE) -> void:
 
 func _disc(id: String, b: Array, cooling := 0.0) -> void:
 	var down: bool = id in held.values()
-	draw_circle(b[0], b[1], Color(0.09, 0.06, 0.15, 0.82 if down else 0.62))
-	draw_arc(b[0], b[1], 0, TAU, 40, Color("ffe08a") if down else Color("c89a3a"), 3.0, true)
+	if hud.ui_skin == "storybook":
+		var r: float = b[1]
+		draw_texture_rect(BLOOM_TOUCH, Rect2(b[0] - Vector2.ONE * r, Vector2.ONE * r * 2.0), false,
+			Color("ffe4a4") if down else Color.WHITE)
+	else:
+		draw_circle(b[0], b[1], Color(0.09, 0.06, 0.15, 0.82 if down else 0.62))
+		draw_arc(b[0], b[1], 0, TAU, 40, Color("ffe08a") if down else Color("c89a3a"), 3.0, true)
 	if cooling > 0.0:
 		draw_arc(b[0], b[1] - 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(cooling, 0.0, 1.0), 40, Color(0.75, 0.8, 1.0, 0.8), 6.0, true)
 
 func _picture(name: String, at: Vector2, px: float, tint := Color.WHITE) -> void:
-	draw_texture_rect(_icon(name), Rect2(at - Vector2(px, px) / 2.0, Vector2(px, px)), false, tint)
+	var texture: Texture2D = hud._art(name, "icon") if hud.ui_skin == "storybook" else _icon(name)
+	if texture != null:
+		draw_texture_rect(texture, Rect2(at - Vector2(px, px) / 2.0, Vector2(px, px)), false, tint)
 
 func _draw() -> void:
 	if _controls_blocked():
@@ -204,7 +212,7 @@ func _draw() -> void:
 		var id := "a%d" % i
 		var a: Dictionary = p.ability(i)
 		_disc(id, all[id], p.cooldowns[i] / a.cd)
-		var tint: Color = Data.COLORS[a.element].lightened(0.25)
+		var tint: Color = Color.WHITE if hud.ui_skin == "storybook" else Data.COLORS[a.element].lightened(0.25)
 		tint.a = 1.0 if p.mana >= a.cost and p.cooldowns[i] <= 0.0 else 0.4
 		var skill_name := SkillArt.key(p.class_id, str(build.loadout[i]))
 		_picture(skill_name, all[id][0], all[id][1] * 1.15, Color(1, 1, 1, tint.a))

@@ -57,6 +57,12 @@ const SPAWNS := [
 	["snarl", 34, 7], ["snarl", 20, 42], ["snarl", 66, 33], ["knell", 40, -42], ["knell", 69, -29],
 	["shrill", -18, -37], ["shrill", 90, 26], ["shrill", 106, -27], ["knell", 105, 6], ["snarl", 95, -34],
 ]
+## Critters that grew out of lost bells, old roots and trapped echoes.
+const WAKING_TREE := [
+	["pealbud", Vector3(17, 0, -13)], ["pealbud", Vector3(29, 0, -13)], ["pealbud", Vector3(34, 0, 11)],
+	["rainwick", Vector3(16, 0, 28)], ["rainwick", Vector3(26, 0, 39)], ["rainwick", Vector3(45, 0, 43)],
+	["echoburl", Vector3(17, 0, -28)], ["echoburl", Vector3(34, 0, -26)], ["echoburl", Vector3(50, 0, -39)],
+]
 ## World items.
 const ITEMS := [
 	{"id": "wood1", "type": "wood", "pos": Vector3(15, 0, -6)}, {"id": "wood2", "type": "wood", "pos": Vector3(26, 0, 7)},
@@ -148,11 +154,14 @@ func setup(w: Node3D, p: Node3D) -> void:
 			var beside := at + Vector3(2.0, 0, 1.4)
 			if zone_at(beside) == zone_at(at):
 				_spawn(e[0], beside, ZONE_LEVEL[zone_at(at)])
+	for f in WAKING_TREE:
+		_spawn(f[0], f[1], ZONE_LEVEL[zone_at(f[1])])
 	for zone in Zones.LIST:
 		for i in Zones.SPOTS.size():
-			var foe := _spawn(zone.foes[i % zone.foes.size()], Zones.spawn_at(zone, i), Zones.spawn_level(zone, i))
-			foe.title = "%s %s" % [zone.prefix, foe.title]
-			foe.base_tint = zone.tint
+			var foe := _spawn(Zones.foe_at(zone, i), Zones.spawn_at(zone, i), Zones.spawn_level(zone, i))
+			if not Data.ENEMIES[foe.kind].get("wild", false):
+				foe.title = "%s %s" % [zone.prefix, foe.title]
+				foe.base_tint = zone.tint
 			if i == Zones.ELDER:
 				foe.make_elite()
 	for f in Cloudgrove.FOES:
@@ -476,6 +485,8 @@ func sky_ferry(up: bool) -> bool:
 		if flags.coins < Cloudgrove.FEE:
 			return _deny("Not enough Chimes")
 		flags.coins -= Cloudgrove.FEE
+		if arrival_enabled() and not flags.has("cloudgrove_intro_seen"):
+			flags["cloudgrove_intro_seen"] = Cloudgrove.NAME in flags.get("discovered_regions", [])
 		dungeon._move(Cloudgrove.landing())
 		say("The seed-pod climbs into the clouds.")
 	else:
@@ -565,6 +576,8 @@ func new_game(id: String) -> void:
 	ensure_gear()
 	update_world()
 	hud.banner("Chimecross", "The wheel has stopped. Talk to Elder Wren.")
+	if arrival_enabled():
+		world.arrival.begin_play(true)
 
 ## Every frog wears a weapon and armour. Older saves get their calling's set, or the type they had chosen.
 func ensure_gear() -> void:
@@ -707,8 +720,12 @@ func _become(r: Dictionary, fresh: bool) -> void:
 	hud.portrait.texture = Hero.portrait(player.look_id())
 	save_game()
 
+func arrival_enabled() -> bool:
+	var args := OS.get_cmdline_user_args()
+	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg): return arg in ["--lite", "--low-spec"]))
+
 func input_locked() -> bool:
-	return not started or hud.blocking()
+	return not started or hud.blocking() or (is_instance_valid(world.arrival) and world.arrival.locked())
 
 func frogs() -> Array:
 	return [player] + allies.filter(func(a): return a.recruited)
@@ -768,12 +785,23 @@ func float_text(at: Vector3, text: String, c: Color, size := 1.0) -> void:
 	l.render_priority = 10
 	l.font_size = int(50 * size)
 	l.outline_size = 14
+	var storybook: bool = hud != null and hud.ui_skin == "storybook"
+	var emphasis := text == "CRIT" or text.ends_with("SHATTER!")
+	if storybook:
+		l.font = hud.bellstrike
+		l.font_size = roundi(54.0 * size)
+		l.outline_size = roundi(12.0 * size)
+		l.outline_modulate = Color("321317") if emphasis else Color("201726")
+		if emphasis:
+			l.scale = Vector3.ONE * 1.16
 	l.pixel_size = 0.006
 	world.add_child(l)
 	l.global_position = at + Vector3(randf_range(-0.45, 0.45), 0.2, 0)
 	var tw := l.create_tween()
 	tw.tween_property(l, "position:y", l.position.y + 1.1, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(l.queue_free)
+	if storybook and emphasis:
+		l.create_tween().tween_property(l, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func nearest_foe(reach: float) -> Node3D:
 	var best: Node3D = null
@@ -1154,6 +1182,8 @@ func load_game() -> bool:
 	player.refresh_stats()
 	player.hp = player.max_hp
 	hud.banner("Welcome back", "%s, level %d" % [player.title, player.level])
+	if arrival_enabled():
+		world.arrival.begin_play(false)
 	return true
 
 func apply_options() -> void:
@@ -1196,6 +1226,8 @@ func _process(delta: float) -> void:
 	hud.refresh(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(world.arrival) and world.arrival.locked():
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k: Key = event.physical_keycode
 		if started and online != null and online.connected and online.chat_typing():

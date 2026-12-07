@@ -14,6 +14,7 @@ const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skil
 const GOLD := Color("c89a3a")
 const INK := Color(0.055, 0.045, 0.095, 0.92)
 const PARCH_INK := Color("3a2410")
+const PAPER_FRAMES := ["panel", "parchment", "bloom_hud", "bloom_belt"]
 const CREAM := Color("ffeec2")
 ## In-world region identity expressed through the UI, not a weather override.
 const REGION_ACCENTS := {
@@ -26,10 +27,16 @@ const REGION_ACCENTS := {
 	"Starfall Heights": Color("aab7ed"), "Silent Root": Color("ac9ab9")
 }
 
-## Briarhand is Bellroot’s native storybook face (see art/fonts/OFL.txt).
-## Text and display weights share the same family across desktop and mobile.
+const BELLSTRIKE := preload("res://art/fonts/BellrootBellstrike.ttf")
+const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
+
+## Keep original main-branch title and glyph art. The actual custom Briarhand
+## face is primary for body copy and falls back to the bundled serif when needed.
 var body_font: Font = preload("res://art/fonts/Briarhand-Regular.ttf")
 var title_font: Font = preload("res://art/fonts/Briarhand-Bold.ttf")
+var briarhand := FontVariation.new()
+var bellstrike := FontVariation.new()
+
 
 var game: Node
 var root := Control.new()
@@ -104,14 +111,17 @@ var ui_skin := "classic"
 var _skin_textures: Dictionary = {}
 
 func _art(name: String, family := "frame") -> Texture2D:
-	var suffix := name if family == "frame" else "%s_%s" % [family, name]
-	var fresh := "res://art/storybook/%s.png" % suffix
-	var old := "res://art/%s/%s.png" % ["icons" if family == "icon" else "ui", name]
 	var key := ui_skin + "|" + family + "|" + name
 	if not _skin_textures.has(key):
+		var suffix := name if family == "frame" else "%s_%s" % [family, name]
+		var fresh := "res://art/storybook/%s.png" % suffix
+		var fallback := "panel" if name in ["bloom_hud", "bloom_belt"] else name
+		var old := "res://art/%s/%s.png" % ["icons" if family == "icon" else "ui", fallback]
 		var selected := fresh if (name.begins_with("skill_") or ui_skin == "storybook") and ResourceLoader.exists(fresh, "Texture2D") else old
+
 		_skin_textures[key] = load(selected) if ResourceLoader.exists(selected, "Texture2D") else null
 	return _skin_textures[key]
+
 
 func _set_art(t: TextureRect, name: String, family := "icon") -> void:
 	t.set_meta("ui_art", [name, family])
@@ -147,14 +157,14 @@ func _label_ink(l: Label, c: Color) -> void:
 
 func _button_skin(b: Button) -> void:
 	var light := ui_skin == "storybook"
-	b.add_theme_color_override("font_color", Color("304b39") if light else CREAM)
+	b.add_theme_color_override("font_color", Color("38291e") if light else CREAM)
 	b.add_theme_color_override("font_hover_color", Color("1f392d") if light else Color("fff4d4"))
 	b.add_theme_color_override("font_focus_color", Color("193628") if light else Color("fff6c8"))
 	b.add_theme_color_override("font_outline_color", Color("f8edcb") if light else Color("2f1a0d"))
 	b.add_theme_constant_override("outline_size", 0 if light else 2)
 	if light:
 		b.add_theme_color_override("font_pressed_color", Color("254133"))
-		b.add_theme_color_override("font_disabled_color", Color("5d6955"))
+		b.add_theme_color_override("font_disabled_color", Color("5c4c34"))
 	else:
 		b.remove_theme_color_override("font_pressed_color")
 		b.remove_theme_color_override("font_disabled_color")
@@ -176,7 +186,12 @@ func _skin_tree(n: Node) -> void:
 			if n.has_theme_stylebox_override(state):
 				var box := n.get_theme_stylebox(state) as StyleBoxTexture
 				if box != null and box.has_meta("ui_frame"):
-					box.texture = _art(str(box.get_meta("ui_frame")))
+					var frame: String = str(box.get_meta("ui_frame"))
+					box.texture = _art(frame)
+					if frame in PAPER_FRAMES:
+						box.set_texture_margin_all(32 if ui_skin == "storybook" else 22)
+		if n is Label and n.has_meta("briarhand_title"):
+			_apply_display_font(n)
 		if n is Label and n.has_meta("ui_ink"):
 			_apply_label_ink(n)
 		if n is Button and n.has_meta("ui_button"):
@@ -214,15 +229,23 @@ func _frame(name: String, margin := 12.0) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.set_meta("ui_frame", name)
 	s.texture = _art(name)
-	s.set_texture_margin_all(22 if name in ["panel", "parchment"] else 20)
+	var journal_frame := name in PAPER_FRAMES
+	s.set_texture_margin_all((32 if ui_skin == "storybook" else 22) if journal_frame else 20)
 	s.set_content_margin_all(margin)
 	return s
 
 ## A label in the display face.
 func _heading(parent: Node, text: String, size: int, color := CREAM) -> Label:
 	var l := _label(parent, text, size, color)
-	l.add_theme_font_override("font", title_font)
+	if size >= 24:
+		l.set_meta("briarhand_title", true)
+		_apply_display_font(l)
+	else:
+		l.add_theme_font_override("font", title_font)
 	return l
+
+func _apply_display_font(label: Label) -> void:
+	label.add_theme_font_override("font", briarhand if ui_skin == "storybook" else title_font)
 
 ## Dark ink for labels that sit on parchment.
 func _ink(l: Label, color := PARCH_INK) -> Label:
@@ -299,20 +322,20 @@ func divider(parent: Node) -> void:
 	for i in 3:
 		if i == 1:
 			var holder := Control.new()      # a drawn diamond; browser fonts lack the glyph
-			holder.custom_minimum_size = Vector2(14, 12)
+			holder.custom_minimum_size = Vector2(21, 14)
 			holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var gem := ColorRect.new()
 			gem.color = Color("e8b84a")
 			gem.size = Vector2(7, 7)
-			gem.position = Vector2(7, 1)
+			gem.position = Vector2(10, 2)
 			gem.rotation = PI / 4.0
 			gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			gem.set_meta("ui_diamond", true)
 			gem.visible = ui_skin != "storybook"
 			holder.add_child(gem)
-			var sprig := _face(13, 13)
-			sprig.texture = load("res://art/storybook/nav_sprig.png")
-			sprig.size = Vector2(13, 13)
+			var sprig := _face(20, 14)
+			sprig.texture = preload("res://art/storybook/bloom_sprig.png")
+			sprig.size = Vector2(20, 14)
 			sprig.set_meta("ui_sprig", true)
 			sprig.visible = ui_skin == "storybook"
 			holder.add_child(sprig)
@@ -386,6 +409,10 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 	return b
 
 func build() -> void:
+	briarhand.base_font = BRIARHAND
+	briarhand.fallbacks = [ThemeDB.fallback_font]
+	bellstrike.base_font = BELLSTRIKE
+	bellstrike.fallbacks = [ThemeDB.fallback_font]
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Glyph fallback keeps symbols, non-English labels and accessibility text legible.
 	body_font.fallbacks = [ThemeDB.fallback_font]
@@ -446,7 +473,7 @@ func _face(w: float, h: float) -> TextureRect:
 func _build_frames() -> void:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 6)
-	var me := _panel(14)
+	var me := _panel(14, "bloom_hud")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	me.add_child(row)
@@ -487,7 +514,7 @@ func _build_frames() -> void:
 		left.add_child(p)
 	_pin(left, 0.0, 0.0, Vector2(10, 8))
 	left_box = left
-	target_panel = _panel(12)
+	target_panel = _panel(12, "bloom_hud")
 	var tv := VBoxContainer.new()
 	target_panel.add_child(tv)
 	target_name = _heading(tv, "", 19)
@@ -520,7 +547,7 @@ func _build_right() -> void:
 	lens.add_child(minimap)
 	_overlay(dial, "ring_map", Rect2(0, 0, 190, 190))
 	v.add_child(dial)
-	var plaque := _panel(10)
+	var plaque := _panel(10, "bloom_hud")
 	plaque.size_flags_horizontal = Control.SIZE_SHRINK_END
 	plaque.custom_minimum_size = Vector2(230, 0)
 	var pv := VBoxContainer.new()
@@ -576,10 +603,14 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	cool.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cool.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cool.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_ink(cool, Color("fff0c9"))
+	cool.add_theme_color_override("font_shadow_color", Color("251d20"))
+	cool.add_theme_constant_override("shadow_offset_x", 1)
+	cool.add_theme_constant_override("shadow_offset_y", 2)
 	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px}
 
 func _build_bottom() -> void:
-	dock = _panel(12)
+	dock = _panel(12, "bloom_belt")
 	var dv := VBoxContainer.new()
 	dv.add_theme_constant_override("separation", 5)
 	dock.add_child(dv)
@@ -632,16 +663,16 @@ func _build_bottom() -> void:
 	prompt_panel = _panel(11)
 	prompt = _heading(prompt_panel, "", 19, Color("ffe9a8"))
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pin(prompt_panel, 0.5, 1.0, Vector2(0, -146))
+	_pin(prompt_panel, 0.5, 1.0, Vector2(0, -156))
 	prompt_panel.visible = false
 	toast_panel = _panel(12, "parchment")
 	toast_label = _ink(_label(toast_panel, "", 16, Color("ab432a")), Color("a33f2b"))
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pin(toast_panel, 0.5, 1.0, Vector2(0, -185))
+	_pin(toast_panel, 0.5, 1.0, Vector2(0, -208))
 	toast_panel.visible = false
 	tooltip = _panel(14)
 	tooltip_label = _label(tooltip, "", 14)
-	_pin(tooltip, 0.5, 1.0, Vector2(0, -118))
+	_pin(tooltip, 0.5, 1.0, Vector2(0, -154))
 	tooltip.visible = false
 
 func _build_overlays() -> void:
@@ -696,7 +727,7 @@ func _build_overlays() -> void:
 	_pin(map_close, 0.5, 0.0, Vector2(262, 14))
 	map_close.visible = false
 	points_label = _label(null, "", 16, Color("ffd84a"))
-	_pin(points_label, 0.5, 1.0, Vector2(0, -120))
+	_pin(points_label, 0.5, 1.0, Vector2(0, -156))
 	windows = Windows.new()
 	windows.hud = self
 	windows.game = game
@@ -1173,7 +1204,7 @@ func refresh(delta: float) -> void:
 	else:
 		_set_bar(xp_bar, p.xp, p.xp_needed(), "XP %d / %d" % [p.xp, p.xp_needed()])
 	var free: int = SkillPanel.Skills.points(p.build(), p.level)
-	points_label.text = "%d skill point%s  -  %s" % [free, "" if free == 1 else "s", "open the menu" if touch.active else "press K"] if free > 0 and prompt.text == "" and not blocking() and not bigmap.visible and not windows.visible and not help_panel.visible else ""
+	points_label.text = "%d skill point%s  -  %s" % [free, "" if free == 1 else "s", "open the menu" if touch.active else "press K"] if free > 0 and prompt.text == "" and not tooltip.visible and not blocking() and not bigmap.visible and not windows.visible and not help_panel.visible else ""
 	_refresh_weather()
 	var party: Array = game.allies.filter(func(a): return a.recruited)
 	for i in party_frames.size():
@@ -1197,7 +1228,7 @@ func refresh(delta: float) -> void:
 		target_name.text = "%s   Lv %d" % [t.title, t.level]
 		_set_bar(target_bar, t.hp, t.max_hp, "%d / %d" % [ceili(t.hp), int(t.max_hp)])
 		var info := "Weak: %s" % Data.ELEMENT_NAMES.get(t.weak, t.weak.capitalize())
-		if t.has_method("is_discord") and t.is_discord():
+		if Data.ENEMIES.get(t.kind, {}).has("rule"):
 			info = "%s\n%s" % [Data.ENEMIES[t.kind].rule, info]
 		if t.element != "none":
 			info += "    Resists: %s" % Data.ELEMENT_NAMES.get(t.element, t.element.capitalize())

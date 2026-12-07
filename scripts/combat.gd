@@ -7,6 +7,8 @@ const PixelFX := preload("res://scripts/pixelfx.gd")
 const CallingVFX := preload("res://scripts/calling_vfx.gd")
 const CombatReactions := preload("res://scripts/combat_reactions.gd")
 const Lite := preload("res://scripts/lite.gd")
+const SquallFX := preload("res://scripts/squall_fx.gd")
+const BLAST_INTERVAL := 0.5
 
 ## pixelfx sprite-sheet effects per element (art/vfx). The first sheet that exists wins.
 const SKILL_FX := {
@@ -24,7 +26,7 @@ var game: Node
 
 ## One billboarded pixelfx sheet per cast. Silent when the sheet set is missing.
 func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D) -> void:
-	if not is_instance_valid(caster):
+	if not is_instance_valid(caster) or a.get("vfx", "") in ["squall", "stillwinter"]:
 		return
 	var kind: String = a.get("kind", "")
 	var element: String = a.get("element", caster.element)
@@ -282,7 +284,12 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 		"blast":
 			var at := foe.global_position
 			var ticks: int = a.get("ticks", 1)
-			marker(at, a.radius, c, a.delay + ticks * 0.5)
+			var storm: Node3D = null
+			var is_winter_field: bool = a.get("vfx", "") in ["squall", "stillwinter"]
+			if is_winter_field:
+				storm = SquallFX.spawn(self, at, a.radius, a.delay, ticks, BLAST_INTERVAL, a.get("vfx", "") == "stillwinter")
+			else:
+				marker(at, a.radius, c, a.delay + ticks * BLAST_INTERVAL)
 			if not arrow and element == "steel":
 				var s := SphereMesh.new()
 				s.radius = 0.6
@@ -301,17 +308,25 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 					var source: Node = source_ref.get_ref()
 					if source == null:
 						return
-					burst(at + Vector3(0, 0.4, 0), c, 30, 4.0)
-					ring(at, a.radius, c, 0.3)
-					light_flash(at + Vector3(0, 1, 0), c, 5.0, 0.35)
-					game.sfx.play("arrow" if arrow else CallingVFX.impact_sound(element, "blast"))
-					# Sustain the elemental field on every actual damage pulse, not just cast.
-					var field_id: String = CallingVFX.resolved(str(source.get("class_id")), int(a.get("fx_tier", 0)), "blast")
-					if not Lite.on() and not field_id.is_empty():
-						var field := PixelFX.spawn(self, field_id, at, {"height": minf(a.radius * 1.5, 7.0), "alpha": 0.65, "additive": true})
-						if field != null:
-							field.auto_free()
-					game.shake(0.18)
+					if is_winter_field:
+						# Main owns the sustained Squall/Stillwinter blizzard system.
+						if is_instance_valid(storm):
+							storm.hit_wave()
+						game.sfx.play("arrow" if arrow else CallingVFX.impact_sound(element, "blast"))
+					else:
+						burst(at + Vector3(0, 0.4, 0), c, 30, 4.0)
+						ring(at, a.radius, c, 0.3)
+						light_flash(at + Vector3(0, 1, 0), c, 5.0, 0.35)
+						game.sfx.play("arrow" if arrow else CallingVFX.impact_sound(element, "blast"))
+						# Non-winter elemental fields keep the added lightweight wave VFX.
+						if not Lite.on():
+							var field_id: String = CallingVFX.resolved(str(source.get("class_id")), int(a.get("fx_tier", 0)), "blast")
+							if not field_id.is_empty():
+								var field := PixelFX.spawn(self, field_id, at, {"height": minf(a.radius * 1.5, 7.0), "alpha": 0.65, "additive": true})
+								if field != null:
+									field.auto_free()
+						game.shake(0.18)
+
 					if arrow:
 						for n in 9:
 							var spot := at + Vector3(randf_range(-a.radius, a.radius) * 0.7, 0.2, randf_range(-a.radius, a.radius) * 0.7)
@@ -321,11 +336,11 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 							fall.tween_callback(shaft.queue_free)
 					elif element == "lightning":
 						zap(at + Vector3(0, 7, 0), at, c)
-					elif element == "ice":
+					elif element == "ice" and not is_winter_field:
 						burst(at + Vector3(0, 2.5, 0), Color.WHITE, 30, 3.0)
 					for e in foes_in(at, a.radius):
 						_hit(source, e, a, k))
-				seq.tween_interval(0.5)
+				seq.tween_interval(BLAST_INTERVAL)
 		"chain":
 			var hit: Array = []
 			var cur: Node3D = foe

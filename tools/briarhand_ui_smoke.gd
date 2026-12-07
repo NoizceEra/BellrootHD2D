@@ -39,8 +39,8 @@ func _run() -> void:
 	if body.get_theme_font("font") != hud.body_font:
 		fail("story text is not using Briarhand Regular")
 		return
-	if heading.get_theme_font("font") != hud.title_font:
-		fail("chapter heading is not using Briarhand Bold")
+	if heading.get_theme_font("font") != (hud.briarhand if hud.ui_skin == "storybook" else hud.title_font):
+		fail("chapter heading is not using the correct Briarhand display face")
 		return
 	if button.get_theme_font("font") != hud.body_font:
 		fail("parchment button is not using Briarhand")

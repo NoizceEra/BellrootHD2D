@@ -31,6 +31,12 @@
 - Complete native `godot --headless --path . -- --selftest` regression passed with **0 failures**.
 - Automated static balance audit passed all 220 skill definitions with zero blocking numeric errors and zero review flags; live encounter tuning is still open.
 
+## Integration with newer `main` — GitHub PR #25
+
+After this feature was built, `main` advanced with painted Chimecross/Cloudgrove arrivals, Rootwild regions, new original Briarhand/Bellstrike fonts and dedicated Squall/Stillwinter snowstorm effects. Two true code conflicts arose during review (`scripts/hud.gd` and `scripts/combat.gd`). The feature-branch merge retains the newer storybook frames/area spell system, preserves original heading typography, and adds the new ability icons and non-winter pulse effects. The earlier body-text Briarhand adaptation stays for the HUD for backward compatibility. The fallback typography was explicitly made acyclic, and the Briarhand smoke test updated to accept the main-branch display face. The new feature can be evaluated in PR #25 without deploying it.
+
+Integration checks: Godot project import passed; all five calling expansion tests, 220-icon mobile integration, 70-talent save/reload, touchscreen controls, Briarhand UI, combat sound/tooltip, Squall and Stillwinter fixed-FPS tests, Rootwild and story-convergence tests passed. A combined Web export passed (`index.pck` **55,545,552 bytes**). The full integrated Godot native `-- --selftest` finished with **458 PASS assertions, 0 failures, exit 0**.
+
 ## Acceptance still open
 
 Hand-painted final icons per named spell, bespoke animations for each action, actual 60-second DPS/heal/control fight benchmarks, boss and encounter tuning, physical iOS/Android browser performance and accessibility tests, production deployment and owner signoff. Avoid interpreting a clean static or Godot headless test as completion of those gates.

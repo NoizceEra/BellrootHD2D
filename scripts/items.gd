@@ -9,6 +9,24 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"pealpetal": {"name": "Pealpetal", "kind": "material", "icon": "pealpetal", "rarity": 1, "value": 10, "desc": "Soft pink petals from a Pealbud. They hum against a cookpot."},
+	"wickthread": {"name": "Rainwick Thread", "kind": "material", "icon": "wickthread", "rarity": 1, "value": 13, "desc": "Braided root fibre that channels rain away from the light."},
+	"echo_knot": {"name": "Echo Knot", "kind": "material", "icon": "echo_knot", "rarity": 1, "value": 18, "desc": "A small wooden knot with one note trapped in the grain."},
+	"budbell_tea": {"name": "Budbell Tea", "kind": "use", "icon": "budbell_tea", "rarity": 1, "value": 27, "heal": 0.28, "mana": 0.26, "desc": "Restores 28% health and 26% of your resource."},
+	"rainwick_wrap": {"name": "Rainwick Wrap", "kind": "gear", "slot": "cloak", "tier": 0, "req": 3, "icon": "rainwick_wrap", "rarity": 1, "value": 132, "stats": {"hp": 0.055, "ward": 0.024}, "desc": "A small woven cloak that trades some health for damage resistance."},
+	"whisper_bell": {"name": "Whisper Bell", "kind": "gear", "slot": "bell", "tier": 1, "req": 5, "icon": "whisper_bell", "rarity": 2, "value": 260, "stats": {"haste": 0.04, "cost": 0.055}, "desc": "A wooden bell that favors faster recharge and cheaper skills over raw damage."},
+	"kiln_pepper": {"name": "Kiln Pepper", "kind": "material", "icon": "kiln_pepper", "rarity": 1, "value": 31, "desc": "A red seed roasted inside a Kilnback's plates. Emberdeep cooks brew it for the forge shift."},
+	"star_silk": {"name": "Starspool Silk", "kind": "material", "icon": "star_silk", "rarity": 2, "value": 39, "desc": "A strand so light it pulls upward. From Starfall Heights."},
+	"hush_pollen": {"name": "Hush Pollen", "kind": "material", "icon": "hush_pollen", "rarity": 2, "value": 47, "desc": "Rose-violet dust from the Silent Root. Its hush makes a fine lining for a mantle."},
+	"kilnwake": {"name": "Kilnwake Draught", "kind": "use", "icon": "kilnwake", "rarity": 2, "value": 46, "mana": 0.70, "cleanse": ["burn"], "desc": "Restores 70% of your resource and puts out burning."},
+	"starweft_treads": {"name": "Starweft Treads", "kind": "gear", "slot": "boots", "tier": 3, "req": 34, "icon": "starweft_treads", "rarity": 4, "value": 1550, "stats": {"speed": 0.09, "haste": 0.055}, "desc": "Boots woven light for quicker steps and quicker skills."},
+	"hushbloom_mantle": {"name": "Hushbloom Mantle", "kind": "gear", "slot": "cloak", "tier": 4, "req": 42, "icon": "hushbloom_mantle", "rarity": 4, "value": 2250, "stats": {"ward": 0.075, "cost": 0.10}, "desc": "A pollen-lined cloak that favors damage resistance and cheaper skills over extra health."},
+	"lantern_amber": {"name": "Lantern Amber", "kind": "material", "icon": "lantern_amber", "rarity": 1, "value": 24, "desc": "Warm resin from a Reedmarsh Lantern Snail. Keeps the chill out of broth."},
+	"rime_quill": {"name": "Rime Tuft", "kind": "material", "icon": "rime_quill", "rarity": 1, "value": 28, "desc": "Glassy fur from Glasswater's Rimeback Hares. Stays cold next to the forge."},
+	"kite_membrane": {"name": "Kitefin Veil", "kind": "material", "icon": "kite_membrane", "rarity": 1, "value": 22, "desc": "A papery fin shed by a Kitefin Ray. Holds a little of Cloudgrove's wind."},
+	"lantern_broth": {"name": "Lantern Broth", "kind": "use", "icon": "lantern_broth", "rarity": 2, "value": 52, "cleanse": ["slow"], "shield": 0.22, "desc": "Clears slow and shields you for 22% of your maximum health."},
+	"rimeglass_loop": {"name": "Rimeglass Loop", "kind": "gear", "slot": "ring", "tier": 2, "req": 22, "icon": "rimeglass_loop", "rarity": 3, "value": 730, "stats": {"haste": 0.065, "ward": 0.025}, "desc": "A Glasswater ring for quicker skills and a little extra protection."},
+	"gale_thread": {"name": "Gale-Thread Charm", "kind": "gear", "slot": "charm", "tier": 1, "req": 12, "icon": "gale_thread", "rarity": 2, "value": 480, "stats": {"cost": 0.08, "speed": 0.05}, "desc": "Cloudgrove thread that takes some of the effort out of travel and casting."},
 	"wood": {"name": "Resonant Wood", "kind": "story", "icon": "wood", "rarity": 1, "value": 0, "desc": "Hums when tapped. Needed for the Rain Bell."},
 	"silver": {"name": "Cloudsilver", "kind": "story", "icon": "silver", "rarity": 2, "value": 0, "desc": "Cold as high air. Needed for the Rain Bell."},
 	"dew": {"name": "Dewberry", "kind": "story", "icon": "dew", "rarity": 1, "value": 0, "desc": "A Chorling cannot resist one."},
@@ -134,6 +152,15 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["cauldron", "budbell_tea", 1, {"pealpetal": 2}, 3],
+	["forge", "rainwick_wrap", 1, {"wickthread": 3, "bark": 1}, 28],
+	["forge", "whisper_bell", 1, {"echo_knot": 3, "mist": 2}, 55],
+	["cauldron", "kilnwake", 1, {"kiln_pepper": 2, "pith": 1}, 12],
+	["forge", "starweft_treads", 1, {"star_silk": 3, "feather": 3, "shard": 2}, 320],
+	["forge", "hushbloom_mantle", 1, {"hush_pollen": 3, "mist": 3, "shard": 3}, 460],
+	["cauldron", "lantern_broth", 1, {"lantern_amber": 2, "mist": 1}, 9],
+	["forge", "rimeglass_loop", 1, {"rime_quill": 3, "shard": 2}, 145],
+	["forge", "gale_thread", 1, {"kite_membrane": 3, "feather": 2}, 90],
 	["cauldron", "potion_red", 2, {"pith": 2}, 0],
 	["cauldron", "potion_blue", 2, {"mist": 2}, 0],
 	["cauldron", "tonic", 1, {"spark": 2, "feather": 1}, 10],
@@ -234,7 +261,7 @@ const SHOPS := {
 	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
-const DROPS := {"imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
+const DROPS := {"pealbud": "pealpetal", "rainwick": "wickthread", "echoburl": "echo_knot", "kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
 
 const SALVAGE_BASE := {
 	"staff": "mist", "sword": "spark", "bow": "feather", "hammer": "bark", "hook": "mist",
