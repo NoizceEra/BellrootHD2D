@@ -169,8 +169,9 @@ def pose(rig, col):
     root = rig["root"]
     torso = rig["torso"]
     head = rig["head"]
-    for f in rig["feet"]:
+    for i, f in enumerate(rig["feet"]):
         f.rotation_euler = (0, 0, 0)
+        f.location = ((-1 if i == 0 else 1)*.19, -.045, .27)
     for w in rig["wings"]:
         w.rotation_euler = (0, 0, 0)
     for lid in rig["lids"]:
@@ -195,7 +196,11 @@ def pose(rig, col):
         for i, w in enumerate(rig["wings"]):
             w.rotation_euler.x = (1 if i == 0 else -1) * s * .20
         for i, f in enumerate(rig["feet"]):
+            advance = s if i == 0 else -s
             f.rotation_euler.x = (.27 if i == 0 else -.27) * s
+            # Lift the advancing talon and leave the other planted.
+            f.location.z = .27 + max(0.0, advance) * .065
+            f.location.y = -.045 - max(0.0, advance) * .045
     elif col < 14:
         a = (-.18, -.30, .28, .09)[col - 10]
         torso.rotation_euler.x = a
