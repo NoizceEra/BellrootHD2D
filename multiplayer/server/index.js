@@ -426,7 +426,7 @@ function handleMessage(ws, raw, rooms, worldHistory) {
     checkWaveClear(room);
   }
 }
-function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" } = {}) {
+function createApp({ port = Number(process.env.PORT || 3000), host = process.env.BELLROOT_BIND || "0.0.0.0", heartbeatMs = 30000 } = {}) {
   // State belongs to this listener. Keeping it process-global leaks players and
   // encounter authority between independently-created app instances (including tests).
   const rooms = new Map();
@@ -442,6 +442,8 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
   const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2048, perMessageDeflate: false });
   wss.on("connection", ws => {
     ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0, lastChatAt: -Infinity };
+    ws.isAlive = true;
+    ws.on("pong", () => { ws.isAlive = true; });
     ws.on("message", raw => {
       try { handleMessage(ws, raw, rooms, worldHistory); }
       catch { safeSend(ws, { type: "error", code: "server_error" }); }
@@ -455,6 +457,17 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
     });
     ws.on("error", () => {});
   });
+  // Keep dead TCP/WebSocket connections from occupying a room indefinitely.
+  // Heartbeats are transport liveness only; they never authenticate a player.
+  const heartbeat = setInterval(() => {
+    for (const client of wss.clients) {
+      if (client.readyState !== WebSocket.OPEN) continue;
+      if (!client.isAlive) { client.terminate(); continue; }
+      client.isAlive = false;
+      client.ping();
+    }
+  }, Math.max(100, heartbeatMs));
+  heartbeat.unref();
   const timer = setInterval(() => {
     for (const room of rooms.values()) {
       room.timeMs += TICK_MS;
@@ -476,6 +489,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = "0.0.0.0" }
       return server.address();
     },
     async close() {
+      clearInterval(heartbeat);
       clearInterval(timer);
       for (const client of wss.clients) client.terminate();
       await new Promise(resolve => wss.close(resolve));

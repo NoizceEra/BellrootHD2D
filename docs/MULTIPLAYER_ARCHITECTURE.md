@@ -1,5 +1,7 @@
 # Bellroot multiplayer networking foundation (experimental)
 
+**December 7, 2026 verified checkpoint:** [Server hosting decision and repeatable local two-client evidence](MULTIPLAYER_SERVER_DECISION_2026_12_07.md). The server has a transport-level ping/pong heartbeat to remove silent peers; **18 Node tests** and local native Godot paired-client tests pass. The authoritative scene remains an isolated training cell, and no public Bellroot service has been deployed.
+
 ## Status and nonproduction boundary
 
 This branch contains an isolated networking **prototype**, not online Bellroot gameplay, a multiplayer vertical slice, or MMO infrastructure. Offline play remains the product behavior and networking is opt-in with F8.

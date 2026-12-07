@@ -1,5 +1,7 @@
 # Bellroot Development Roadmap
 
+**Multiplayer server decision (December 7, 2026):** [Validated two-client training-room prototype, Render hosting choice, heartbeat hardening and the MP-01–MP-07 server roadmap](MULTIPLAYER_SERVER_DECISION_2026_12_07.md). This is local experimental co-op, **not** a production multiplayer world. Authentication, Web WSS onboarding, trusted world simulation, persistence and remote-device acceptance remain blocking.
+
 **Homepage refinement (December 7, 2026):** [Centered World Tree landing page, Briarhand type, one Play button, old trailer/playtest copy removed, lightweight loading screen](HOMEPAGE_WORLD_TREE_REFRESH.md). Web release/browser smoke and deploy checks remain independently verifiable; removing the founding-playtest label does not itself certify production or mobile devices.
 
 **Icon Style V2 full ability art integration (December 7, 2026):** [220 completed source-backed V2 skill textures, five calling contact sheets, stable names/IDs and overwrite safeguards](ICON_STYLE_V2_IMPLEMENTATION.md). All five callings now have **44 original illustrated textures each** (50 base + 170 advancement), preserving save compatibility. Source-art replacement is complete; visual refinement and mobile/browser release acceptance remain open.
