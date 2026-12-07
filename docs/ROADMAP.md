@@ -1,5 +1,7 @@
 # Bellroot Development Roadmap
 
+**Native QA checkpoint:** Godot 4.7.2 imported the project, `story_convergence_smoke.gd` passed, and the full desktop `-- --selftest` completed with zero failures. These are native tests, not a mobile/WebGL or deployed-site certification.
+
 **Current build wave:** [Species art QA and Converging Accounts](CURRENT_BUILD_WAVE_SPECIES_AND_STORY.md) adds a true in-repository 80px frog/turtle/owl comparison board and optional already-discovered regional Field Notes; it does **not** add unapproved species, an M24 ending, or a public launch.
 
 **Current production audit (Dec 6, 2026):** [Roadmap and release gate reconciliation](ROADMAP_STATUS_AUDIT_2026_12_06.md). M15-M23 now have first-slice code merged on main; they remain QA OPEN, not newly declared SHIPPED. M24 remains planned with a [candidate story treatment](M24_STORY_CONVERGENCE_TREATMENT.md); M25 has partial save-checker code but is not a complete release. Frog/toad protagonists remain unchanged; new Bracken/Talla turtle art and Archivist/Wayfinder owl art remain staged behind the [species approval gate](SPECIES_ART_APPROVAL_GATE.md).

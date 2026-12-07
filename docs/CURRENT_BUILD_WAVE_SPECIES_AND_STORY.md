@@ -20,7 +20,7 @@ This is **M24 presentation groundwork**, not an M24 ending. The Chimecross clima
 - [x] Run existing owl R2 and turtle R1 Python image tests and the save fixture unit tests.
 - [x] Run existing visual static tests.
 - [x] Godot 4.7.2 imported project assets and `--headless --path . --script res://tools/story_convergence_smoke.gd` printed `CONVERGENCE_PASS` (December 6).
-- [ ] Complete full Godot `-- --selftest` and verify new/legacy saves plus native journal UI/screenshot QA. A full run was started; only a finished passing result qualifies.
+- [x] Full native Godot 4.7.2 `--headless --path . -- --selftest` completed on this code with `selftest failures: 0` (December 6). The existing game tests passed, but new/legacy save file recovery and manual journal UI/screenshot QA remain separate unchecked gates.
 - [ ] Run actual browser/WebGL and physical phone checks.
 - [ ] Owner approves final species style against frog baseline and potential remake of Orra/Hesh.
 - [ ] Owner confirms M24 practical ending objective and narrative resolution before implementing final quest and ending.
