@@ -14,6 +14,44 @@ var identity := ""
 var elapsed := 0.0
 var send_elapsed := 0.0
 var peers := {}
+var guest_session := ""
+var reconnect_attempts := 0
+var retry_remaining := -1.0
+const MAX_RECONNECT_ATTEMPTS := 3
+
+func _retry_later() -> void:
+	if reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
+		_warn("World connection offline. Your local progress is safe; retry by reopening the game.")
+		return
+	retry_remaining = 2.0 * pow(2.0, reconnect_attempts)
+	reconnect_attempts += 1
+const SESSION_FILE := "user://bellroot_world_guest.json"
+
+func _restore_guest() -> void:
+	guest_session = ""
+	if not FileAccess.file_exists(SESSION_FILE):
+		return
+	var file := FileAccess.open(SESSION_FILE, FileAccess.READ)
+	if file == null:
+		return
+	var value: Variant = JSON.parse_string(file.get_as_text())
+	if value is Dictionary and str(value.get("endpoint", "")) == endpoint:
+		var token: String = str(value.get("token", ""))
+		if token.length() <= 1024:
+			guest_session = token
+
+func _store_guest(token: String) -> void:
+	if token.is_empty() or token.length() > 1024:
+		return
+	guest_session = token
+	var file := FileAccess.open(SESSION_FILE, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify({"endpoint": endpoint, "token": token}))
+
+func _forget_guest() -> void:
+	guest_session = ""
+	if FileAccess.file_exists(SESSION_FILE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SESSION_FILE))
 
 func _arg(name: String) -> String:
 	for arg in OS.get_cmdline_user_args():
@@ -34,6 +72,7 @@ func activate() -> void:
 		return
 	if not endpoint.begins_with("wss://") and not endpoint.begins_with("ws://"):
 		return
+	_restore_guest()
 	identity = _arg("world-name")
 	if not identity.is_valid_identifier() or identity.length() > 20 or identity.length() < 2:
 		identity = "Bellkeeper_%03d" % randi_range(100, 999)
@@ -72,24 +111,35 @@ func _exit_tree() -> void:
 	_clear()
 
 func _process(delta: float) -> void:
+	if retry_remaining >= 0.0:
+		retry_remaining -= delta
+		if retry_remaining <= 0.0:
+			retry_remaining = -1.0
+			activate()
+		return
 	if not connecting and not connected:
 		return
 	socket.poll()
 	var state := socket.get_ready_state()
 	if state == WebSocketPeer.STATE_CLOSED:
 		_clear()
-		_warn("Shared-world connection unavailable; local progress continues")
+		_retry_later()
+		_warn("Reconnecting to the shared world; local progress continues")
 		return
 	if connecting:
 		elapsed += delta
 		if elapsed > HOSTED_TIMEOUT:
 			_clear()
+			_retry_later()
 			_warn("Shared-world connection timed out")
 			return
 		if state == WebSocketPeer.STATE_OPEN and not joined:
 			joined = true
 			var calling: String = str(game.player.class_id)
-			_send({"type":"join","name":identity,"class_id":calling})
+			var request := {"type":"join","name":identity,"class_id":calling}
+			if not guest_session.is_empty():
+				request["session"] = guest_session
+			_send(request)
 	if state != WebSocketPeer.STATE_OPEN:
 		return
 	while socket.get_available_packet_count() > 0:
@@ -111,6 +161,10 @@ func _receive(data: Dictionary) -> void:
 				return
 			connected = true
 			connecting = false
+			reconnect_attempts = 0
+			retry_remaining = -1.0
+			if data.get("guest_session", "") is String:
+				_store_guest(str(data.get("guest_session", "")))
 			for entry in data.get("players",[]):
 				if entry is Dictionary:
 					_presence(entry)
@@ -129,7 +183,13 @@ func _receive(data: Dictionary) -> void:
 					peers[id].queue_free()
 				peers.erase(id)
 		"error":
-			_warn("Shared world: " + str(data.get("code","error")))
+			var code: String = str(data.get("code", "error"))
+			if code == "invalid_session" and not guest_session.is_empty():
+				_forget_guest()
+				var calling: String = str(game.player.class_id)
+				_send({"type":"join", "name":identity, "class_id":calling})
+			else:
+				_warn("Shared world: " + code)
 
 func _presence(player_data: Dictionary) -> void:
 	var id: String = str(player_data.get("id",""))

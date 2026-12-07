@@ -115,12 +115,12 @@ updated_utc: {NOW.isoformat()}
 | Solo game | Browser alpha exists; device, Save/Continue and owner acceptance gates still open | [[UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07]] |
 | Story and world | Chimecross / Cloudgrove, additional regions and creature systems, staged approvals | [[NARRATIVE_GDD]] |
 | Skills and progression | 5 callings, 220 ability icons installed; balance and real-device checks remain | [[ICON_STYLE_V2_IMPLEMENTATION]] |
-| Multiplayer | Public overworld presence backend LIVE on Render (position/avatars only); private training arena separate; no persistent shared gameplay yet | [[SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07]] |
+| Multiplayer | Public overworld presence LIVE; guest reconnect tokens in development, no registered accounts or synchronized gameplay | [[SHARED_WORLD_ARCHITECTURE_NEXT_STAGES]] |
 | M1–M10 | **UNDEFINED ORIGINAL SCOPE**; recovery required | [[GOAL_M1_M25_CERTIFICATION]] |
 | M11–M25 | Historical implementation evidence exists; **CERTIFICATION NOT COMPLETE** | [[M1_M25_EVIDENCE_MATRIX]] |
 | Discord | Channel audit and illustrated onboarding; private-category access still needs owner audit | [[DISCORD_COMMUNITY_AUDIT_2026-12-07]] |
 | Marketing | 30-day soft-launch plan, scheduled X/TikTok posts; Substack draft | [[MARKETING_PLAN_SOFT_LAUNCH_2026-12]] |
-| Web release | New shared-world guest entry built and committed; production browser still served private-alpha panel due Vercel daily deploy limit | [[Release and Deployments]] |
+| Web release | Public www.bellroot.fun now serves Enter Bellroot from GitHub main via Vercel production READY at `42dce07`; browser two-client QA remains open | [[Release and Deployments]] |
 
 ## Current next-actions
 - [ ] **Verify current www.bellroot.fun deployed SHA** and new landing appearance; Vercel daily limit was a blocker.
@@ -154,6 +154,7 @@ See [[Change Journal]] for new activities.
         "\n".join(milestone_lines) +
         "\n\n## Required evidence before CERTIFIED\n- [ ] Scope/provenance approved\n- [ ] Code/art in source and exact commit recorded\n- [ ] Targeted and full native regression checks\n- [ ] Browser play + save/restore checks\n- [ ] Relevant physical device QA\n- [ ] Owner signoff and production SHA verified\n\n## Future\nM26–M32: conditional prior multiplayer roadmap, **not included in M1–M25 certification**. The owner-directed shared-world-first SW01–SW08 plan is in [[SHARED_WORLD_ROADMAP]]. See also [[ROADMAP]] and [[MULTIPLAYER_SERVER_DECISION_2026_12_07]].\n")
     engineering=["MULTIPLAYER_ARCHITECTURE.md","MULTIPLAYER_PRIVATE_ALPHA.md","MULTIPLAYER_LAUNCH_CHECKLIST.md",
+                 "SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md","SHARED_WORLD_ROADMAP.md",
                  "DOMAIN_ROUTING_2026_12_07.md","M15_PERFORMANCE.md","MILESTONE_25_SAVE_VALIDATION.md",
                  "UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md","SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md", "SHARED_WORLD_ROADMAP.md"]
     put(VAULT/"03 - Engineering and Operations"/"Engineering Index.md",
@@ -170,7 +171,7 @@ See [[Change Journal]] for new activities.
 - Git remote: {base}
 
 ## Known release limitation (2026-12-07)
-The shared-world entry source was committed as `903b6fb` and the Godot Web export passed. Render backend `bellroot-coop-alpha` is LIVE at `903b6fb` (world-presence-only service), and a live two-client WebSocket movement/leave test passed. Vercel web production still served the **old private co-op entry** at last check: new website deployment was blocked by Vercel `402 api-deployments-free-per-day`. No public browser two-client test or persistent shared gameplay is certified.
+The shared-world entry at `903b6fb` and follow-up roadmap at `42dce07` were committed and exported. Render backend was live at `903b6fb`; a two-client remote WebSocket test passed. Vercel automatically built `42dce07` from `main` and reached READY; a direct GET of the production domain returned the new Enter Bellroot page, without the old private co-op prompt. Real two-browser in-game acceptance and permanent account/character progression remain open.
 
 **Do not call a Git push a production release** without verifying deployment SHA, site response, playability, and rollback path.
 

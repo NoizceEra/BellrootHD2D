@@ -470,7 +470,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       done(true);
     }
   });
-  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled });
+  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey });
   // One upgrade router: ws WebSocketServer instances must never both attach
   // independent upgrade listeners to the same HTTP server.
   server.on("upgrade", (request, socket, head) => {
