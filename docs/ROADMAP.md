@@ -14,6 +14,8 @@
 
 **M25 comprehensive solo release-candidate gate:** [M25 engineering plan and acceptance matrix](MILESTONE_25.md). Save validation now covers actual current, older-class and M24 saves including Field Wardrobe; candidate package hashes, phone-sized UI and reproducible manual CI are tracked separately. This is **not** a claim of physical-device acceptance or a Vercel production READY deployment.
 
+**Combat-depth enhancement (separate from M-series numbering):** [All five callings / all three advancement tiers](COMBAT_DEPTH_ALL_TIERS.md) deepen attacks with 15 additional unique, buyable passive traits and stage-specific pixel sprite FX while retaining 45 advancement identities and 90 existing advanced skills. Validation requires the native progression/SkillPanel tests, full regression, Web export and owner balance/device QA; it does **not** mark M1–M25 fully certified.
+
 **Visual art-production roadmap:** [V01–V09 Visual Beautification](VISUAL_BEAUTIFICATION_ROADMAP.md). These are separate art/visual milestones coordinated with the solo RPG M-series; do not confuse visual release gates with finished gameplay milestones.
 Updated December 6, 2026 — working implementation status, not new canon.
 

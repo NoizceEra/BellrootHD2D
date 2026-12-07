@@ -5,6 +5,7 @@
 
 const Data := preload("res://scripts/data.gd")
 const Paths := preload("res://scripts/paths.gd")
+const CallingTraits := preload("res://scripts/calling_traits.gd")
 const LEVEL_CAP := 50
 const MAX_RANK := 3
 const MOD_LEVEL := 4
@@ -230,9 +231,10 @@ static func set_mod(build: Dictionary, level: int, cls: String, id: String, mod:
 	build.mods[id] = mod
 	return true
 
-static func can_talent(build: Dictionary, level: int, id: String) -> bool:
+static func can_talent(build: Dictionary, level: int, id: String, cls: String = "") -> bool:
 	if not TALENTS.has(id):
-		return false
+		var special: Dictionary = CallingTraits.get_trait(id)
+		return not cls.is_empty() and CallingTraits.is_unlocked(cls, build, level, id) and points(build, level) > 0 and talent(build, id) < int(special.get("max", 0))
 	var t: Dictionary = TALENTS[id]
 	return level >= int(t.get("level", 1)) and points(build, level) > 0 and talent(build, id) < t.max and path_points(build, t.path) >= t.need
 
@@ -243,8 +245,8 @@ static func path_capacity(path: String) -> int:
 			result += int(entry.max)
 	return result
 
-static func add_talent(build: Dictionary, level: int, id: String) -> bool:
-	if not can_talent(build, level, id):
+static func add_talent(build: Dictionary, level: int, id: String, cls: String = "") -> bool:
+	if not can_talent(build, level, id, cls):
 		return false
 	build.talents[id] = talent(build, id) + 1
 	return true
@@ -313,5 +315,6 @@ static func effective(cls: String, build: Dictionary, id: String) -> Dictionary:
 		a.range *= 1.0 + 0.06 * talent(build, "far_signal")
 	if kind in ["dash", "charge", "pull", "leap"]:
 		a.cd *= 1.0 - 0.08 * talent(build, "quick_footwork")
+	a = CallingTraits.apply(cls, build, a)
 	a.cost = roundi(a.cost)
 	return a

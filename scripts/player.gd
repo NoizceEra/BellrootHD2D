@@ -63,6 +63,7 @@ func scaled(id: String) -> Dictionary:
 		if a.has(key):
 			a[key] *= mult if key == "dmg" or school == "spirit" else 1.0 + 0.04 * attr("spirit")
 	a.school = school
+	a.fx_tier = 2 if str(build().get("path2", "")) != "" else (1 if str(build().get("path", "")) != "" else 0)
 	a.cost = roundi(a.cost * (1.0 - bonus("cost")))
 	a.cd *= (1.0 - bonus("haste")) * (1.0 - minf(0.3, 0.01 * attr("agility")))
 	return a

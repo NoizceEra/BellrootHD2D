@@ -26,6 +26,7 @@ $groups=@{
  'M24'=@('m24_finale','story_convergence')
  'M25'=@('m25_save_contract')
  'visual'=@('visual_ui','ui_fieldjournal','environment_visual')
+ 'combat-depth'=@('skills_tiers_vfx','skills_talent_panel')
 }
 $records=@()
 foreach($group in $groups.Keys|Sort-Object){

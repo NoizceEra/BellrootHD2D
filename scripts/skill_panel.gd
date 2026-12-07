@@ -7,6 +7,7 @@ const Items := preload("res://scripts/items.gd")
 const Graphs := preload("res://scripts/graphs.gd")
 const Mastery := preload("res://scripts/mastery.gd")
 const Paths := preload("res://scripts/paths.gd")
+const CallingTraits := preload("res://scripts/calling_traits.gd")
 const Look := preload("res://scripts/look.gd")
 const Hero := preload("res://scripts/hero.gd")
 
@@ -210,7 +211,7 @@ func _ability_cell(grid: GridContainer, cls: String, id: String, build: Dictiona
 	else:
 		Graphs.pips(cell, int(build.ranks.get(id, 0)), Skills.MAX_RANK).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
-## One labelled bar; `next` previews the upgrade.
+## One labelled bar; next previews the upgrade.
 func _stat(parent: Node, label: String, value: float, most: float, tone: Color, next := -1.0, unit := "") -> void:
 	var r := _row(parent, 8)
 	_text(r, label, 13, Color("c8c4dc")).custom_minimum_size.x = 82
@@ -277,8 +278,8 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 func tap_talent(id: String) -> void:
 	var build: Dictionary = game.player.build()
 	var level: int = game.player.level
-	if talent == id and Skills.can_talent(build, level, id):
-		_apply(func(): return Skills.add_talent(build, level, id))
+	if talent == id and Skills.can_talent(build, level, id, game.player.class_id):
+		_apply(func(): return Skills.add_talent(build, level, id, game.player.class_id))
 		return
 	talent = id
 	redraw()
@@ -312,7 +313,10 @@ func _talents(build: Dictionary, level: int) -> void:
 			Graphs.pips(col, Skills.talent(build, id), t.max).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			_text(col, t.name, 12, Color.WHITE if open_now else Color("8a84a0")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var side := _col(cols, 290.0, 8)
-	var sel: Dictionary = Skills.TALENTS[talent]
+	var sel: Dictionary = Skills.TALENTS.get(talent, CallingTraits.get_trait(talent))
+	if sel.is_empty():
+		talent = "power"
+		sel = Skills.TALENTS[talent]
 	var have := Skills.talent(build, talent)
 	hud._heading(side, sel.name, 21, PATH_TONES[sel.path])
 	_text(side, sel.tip, 14, Color.WHITE, 290.0)
@@ -325,7 +329,19 @@ func _talents(build: Dictionary, level: int) -> void:
 	if Skills.path_points(build, sel.path) < sel.need:
 		_text(side, "Needs %d points in %s." % [sel.need, sel.path], 13, Color("ff9a7a"), 290.0)
 		Graphs.meter(side, float(Skills.path_points(build, sel.path)) / sel.need, PATH_TONES[sel.path], 260.0, 10.0)
-	_btn(side, "Add point", func(): _apply(func(): return Skills.add_talent(build, level, talent)), 220.0, Skills.can_talent(build, level, talent))
+	if sel.has("class") and not CallingTraits.is_unlocked(game.player.class_id, build, level, talent):
+		_text(side, "Requires your level-%d advancement choice." % int(sel.level), 13, Color("ff9a7a"), 290.0)
+	_btn(side, "Add point", func(): _apply(func(): return Skills.add_talent(build, level, talent, game.player.class_id)), 220.0, Skills.can_talent(build, level, talent, game.player.class_id))
+	hud.divider(side)
+	hud._heading(side, "Calling Traits", 17, Color("ffe08a"))
+	for trait_data in CallingTraits.all_for(game.player.class_id):
+		var trait_id: String = str(trait_data.id)
+		var label: String = "%s - Lv %d (%d/%d)" % [trait_data.name, trait_data.level, Skills.talent(build, trait_id), trait_data.max]
+		var trait_button: Button = _btn(side, label, func(): tap_talent(trait_id), 285.0, CallingTraits.is_unlocked(game.player.class_id, build, level, trait_id), talent == trait_id)
+		trait_button.add_theme_color_override("font_color", Color("2b2b24"))
+		trait_button.add_theme_color_override("font_hover_color", Color("153b33"))
+		trait_button.add_theme_color_override("font_pressed_color", Color("163528"))
+		trait_button.add_theme_color_override("font_disabled_color", Color("626359"))
 	hud.divider(side)
 	_text(side, "Points by path", 13, Color("c8c4dc"))
 	for path in Skills.PATHS:

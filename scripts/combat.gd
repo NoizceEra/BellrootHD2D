@@ -4,6 +4,7 @@ const Weather := preload("res://scripts/weather.gd")
 
 const Data := preload("res://scripts/data.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
+const CallingVFX := preload("res://scripts/calling_vfx.gd")
 const Lite := preload("res://scripts/lite.gd")
 
 ## pixelfx sprite-sheet effects per element (art/vfx). The first sheet that exists wins.
@@ -26,22 +27,26 @@ func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D) -> void:
 		return
 	var kind: String = a.get("kind", "")
 	var element: String = a.get("element", caster.element)
-	var id := ""
-	match kind:
-		"heal", "party_heal":
-			id = PixelFX.pick(["holy/heal/heal", "holy/heal-aoe"])
-		"shield", "party_shield":
-			id = PixelFX.pick(["holy/divine-shield", "holy/blessing"])
-		"resonance":
-			id = PixelFX.pick(["holy/blessing", "holy/halo"])
-		_:
-			id = PixelFX.pick(SKILL_FX.get(element, []))
+	var cls: String = str(caster.get("class_id"))
+	var tier: int = int(a.get("fx_tier", 0))
+	var id: String = CallingVFX.resolved(cls, tier, kind)
+	if id.is_empty():
+		match kind:
+			"heal", "party_heal":
+				id = PixelFX.pick(["holy/heal/heal", "holy/heal-aoe"])
+			"shield", "party_shield":
+				id = PixelFX.pick(["holy/divine-shield", "holy/blessing"])
+			"resonance":
+				id = PixelFX.pick(["holy/blessing", "holy/halo"])
+			_:
+				id = PixelFX.pick(SKILL_FX.get(element, []))
 	if id.is_empty():
 		return
 	var at: Vector3 = caster.global_position + Vector3(0, 0.2, 0)
 	if is_instance_valid(foe) and kind in ["bolt", "nova", "chain", "strike", "pull", "slash", "leap"]:
 		at = foe.global_position + Vector3(0, 0.2, 0)
-	var fx := PixelFX.spawn(self, id, at, {"height": 2.6, "additive": true})
+	var h: float = CallingVFX.height(tier, Lite.on())
+	var fx := PixelFX.spawn(self, id, at, {"height": h, "additive": true})
 	if fx != null:
 		fx.auto_free()
 
