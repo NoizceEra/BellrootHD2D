@@ -86,6 +86,7 @@ source_commit: {head}
 - [[Game Design Index]] — narrative, world, creatures, systems
 - [[Art and Asset Catalog]] — searchable production asset inventory
 - [[Milestone Control Board]] — M1–M25 and release gates
+- [[SHARED_WORLD_ROADMAP]] — SW01–SW08 shared world implementation
 - [[Engineering Index]] — multiplayer, builds, source, operations
 - [[Community and Marketing]] — Discord, social, content cadence
 - [[Decision Register]] — approved choices and open questions
@@ -114,12 +115,12 @@ updated_utc: {NOW.isoformat()}
 | Solo game | Browser alpha exists; device, Save/Continue and owner acceptance gates still open | [[UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07]] |
 | Story and world | Chimecross / Cloudgrove, additional regions and creature systems, staged approvals | [[NARRATIVE_GDD]] |
 | Skills and progression | 5 callings, 220 ability icons installed; balance and real-device checks remain | [[ICON_STYLE_V2_IMPLEMENTATION]] |
-| Multiplayer | Invited separate co-op training-room prototype; not a synchronized persistent MMO | [[MULTIPLAYER_PRIVATE_ALPHA]] |
+| Multiplayer | Public overworld presence backend LIVE on Render (position/avatars only); private training arena separate; no persistent shared gameplay yet | [[SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07]] |
 | M1–M10 | **UNDEFINED ORIGINAL SCOPE**; recovery required | [[GOAL_M1_M25_CERTIFICATION]] |
 | M11–M25 | Historical implementation evidence exists; **CERTIFICATION NOT COMPLETE** | [[M1_M25_EVIDENCE_MATRIX]] |
 | Discord | Channel audit and illustrated onboarding; private-category access still needs owner audit | [[DISCORD_COMMUNITY_AUDIT_2026-12-07]] |
 | Marketing | 30-day soft-launch plan, scheduled X/TikTok posts; Substack draft | [[MARKETING_PLAN_SOFT_LAUNCH_2026-12]] |
-| Web release | Landing improvements pushed to Git; production was still serving old homepage after quota and TLS upload errors | [[Release and Deployments]] |
+| Web release | New shared-world guest entry built and committed; production browser still served private-alpha panel due Vercel daily deploy limit | [[Release and Deployments]] |
 
 ## Current next-actions
 - [ ] **Verify current www.bellroot.fun deployed SHA** and new landing appearance; Vercel daily limit was a blocker.
@@ -151,10 +152,10 @@ See [[Change Journal]] for new activities.
         "# Milestone Control Board\n\n> Status here is deliberately **conservative**. See the canonical [[MILESTONE_LEDGER]], [[GOAL_M1_M25_CERTIFICATION]] and [[M1_M25_EVIDENCE_MATRIX]] before marking anything CERTIFIED.\n\n"
         "| ID | Verification status | Original record | Cross-check |\n|---|---|---|---|\n" +
         "\n".join(milestone_lines) +
-        "\n\n## Required evidence before CERTIFIED\n- [ ] Scope/provenance approved\n- [ ] Code/art in source and exact commit recorded\n- [ ] Targeted and full native regression checks\n- [ ] Browser play + save/restore checks\n- [ ] Relevant physical device QA\n- [ ] Owner signoff and production SHA verified\n\n## Future\nM26–M32: conditional multiplayer roadmap, **not included in M1–M25 certification**. See [[ROADMAP]] and [[MULTIPLAYER_SERVER_DECISION_2026_12_07]].\n")
+        "\n\n## Required evidence before CERTIFIED\n- [ ] Scope/provenance approved\n- [ ] Code/art in source and exact commit recorded\n- [ ] Targeted and full native regression checks\n- [ ] Browser play + save/restore checks\n- [ ] Relevant physical device QA\n- [ ] Owner signoff and production SHA verified\n\n## Future\nM26–M32: conditional prior multiplayer roadmap, **not included in M1–M25 certification**. The owner-directed shared-world-first SW01–SW08 plan is in [[SHARED_WORLD_ROADMAP]]. See also [[ROADMAP]] and [[MULTIPLAYER_SERVER_DECISION_2026_12_07]].\n")
     engineering=["MULTIPLAYER_ARCHITECTURE.md","MULTIPLAYER_PRIVATE_ALPHA.md","MULTIPLAYER_LAUNCH_CHECKLIST.md",
                  "DOMAIN_ROUTING_2026_12_07.md","M15_PERFORMANCE.md","MILESTONE_25_SAVE_VALIDATION.md",
-                 "UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md"]
+                 "UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md","SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md", "SHARED_WORLD_ROADMAP.md"]
     put(VAULT/"03 - Engineering and Operations"/"Engineering Index.md",
         "# Engineering and Operations\n\n"+ "\n".join("- "+note_link(x) for x in engineering if (DOCS/x).exists())+
         f"\n\n## Repository\n- Source: {base}\n- Working copy: `{REPO}`\n- Release build: `tools/build_web.py` and `build/web/` (generated artifacts)\n- Discord bot: `discord-bot/` (local Windows startup only, not 24/7 server)\n- Online services: Vercel web, Render experimental multiplayer (check live states before claiming ready).\n- Never place credentials in shared notes or backups.\n")
@@ -169,7 +170,7 @@ See [[Change Journal]] for new activities.
 - Git remote: {base}
 
 ## Known release limitation (2026-12-07)
-The latest marketing landing source was committed and pushed, and the native Web export succeeded. Production deployment was not confirmed: Vercel reported its free daily deployment API limit and a CLI attempt had a TLS upload error. The live site was still serving the older page at last check.
+The shared-world entry source was committed as `903b6fb` and the Godot Web export passed. Render backend `bellroot-coop-alpha` is LIVE at `903b6fb` (world-presence-only service), and a live two-client WebSocket movement/leave test passed. Vercel web production still served the **old private co-op entry** at last check: new website deployment was blocked by Vercel `402 api-deployments-free-per-day`. No public browser two-client test or persistent shared gameplay is certified.
 
 **Do not call a Git push a production release** without verifying deployment SHA, site response, playability, and rollback path.
 
@@ -177,6 +178,7 @@ The latest marketing landing source was committed and pushed, and the native Web
 | Date UTC | Git SHA | Target | Build evidence | Tests | Public smoke | Device checks | Result / rollback |
 |---|---|---|---|---|---|---|---|
 | 2026-12-07 | `2f77efa` | Web marketing refresh | Local Godot Web export OK | Not full device regression | Old page remained live | Not claimed | Blocked: Vercel API limit & CLI TLS |
+| 2026-12-07 | `903b6fb` | Shared presence backend / guest entry web | Godot web export and Render node build OK | Node 24/24, 2 live WSS peers + 403 cross-origin rejection | Backend LIVE; new web NOT deployed | Not claimed | Backend enabled, website blocked by Vercel quota |
 
 Add one row per release attempt. Do not rewrite historical evidence.
 """)

@@ -1,0 +1,39 @@
+# Bellroot Shared-World Roadmap (SW01–SW08)
+
+**Owner mandate, December 7, 2026:** Bellroot is one shared world by default, not a solo game with an optional private co-op button. This supersedes the old *player-facing* solo-first mode order; it does not magically certify existing prototypes as a persistent MMO. Advance by verified gates and small production-safe releases.
+
+## Definition of a real shared world
+Players enter one seamless journey, establish a durable authenticated player identity, see and interact with each other at common coordinates, and share **server-owned** combats, NPCs, interactables, economy, quest/public events, parties and persistent progression. Local solo-only simulation must stop claiming authority once joined online. A network outage must not corrupt stored characters.
+
+## Milestones
+| ID | Focus | Status at creation | Exit proof |
+|---|---|---|---|
+| SW01 | Unified website entry, guest name, real overworld avatar presence | **Backend LIVE; website source READY, deployment BLOCKED** | Two remote browsers see each other in the actual map, origin/security check, source SHA matches web+server |
+| SW02 | Real player account/login, guest migration, secure sessions | PLANNED | Authenticated and unique identity, token expiration, recovery flow, abuse controls, privacy and deletion rules |
+| SW03 | Server-authoritative movement, regions and AOI | PLANNED | Two clients share exact server-owned coordinates/collisions, cross-region interest management and anti-teleport checks |
+| SW04 | Shared combat, NPCs, enemies, drops and interactions | PLANNED | Concurrent players see consistent enemies/HP, cannot forge attacks, shared event and loot rules tested |
+| SW05 | Persistent characters and save authority | PLANNED | Resilient database, atomic inventory/currency/quest writes, reconnect, backups and migration tests |
+| SW06 | Community layer | PLANNED | Moderated global/nearby chat, groups, player report/mute/block, party state and basic discovery UX |
+| SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
+| SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
+
+## Architecture principle
+- Separate **authoritative online state** from cosmetic rendering and offline/legacy save data. Clients submit intent, servers validate state changes.
+- Maintain existing solo local saves as migratable legacy data; do not silently merge client-supplied wealth/XP into shared authority.
+- Use a durable player ID from real auth; a display nickname or unverified browser UUID is not an account.
+- Keep experimental /ws training arena available only for dedicated regressions; public player-facing default is /world, graduating into a real authoritative service.
+- Preserve Godot 4.7.2/Web client compatibility and signed releases. Avoid committing access tokens.
+- No feature is considered complete solely because its code is merged or a Render deploy says LIVE: require genuine two-browser player evidence, release SHA, and owner acceptance.
+
+## Immediate release gating (SW01)
+- [x] Remove “Join private co-op alpha” from source landing, replace with “Enter Bellroot” and guest display-name field
+- [x] Main Godot world can render other real player coordinates without pausing story
+- [x] Origin-bound /world WebSocket server with connection and message caps
+- [x] Backend local tests and two remote WebSocket peers pass
+- [x] Render deploy of compatible backend commit 903b6fb live
+- [ ] Updated website deployed to bellroot.fun at new commit — Vercel deployment daily quota blocked
+- [ ] Two real browser clients see each other's avatars while playing Chimecross/Cloudgrove
+- [ ] Mobile browser input and cross-device acceptance
+- [ ] Owner accepts that SW01 is only presence and approves SW02–SW05 implementation roadmap
+
+Canonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md).

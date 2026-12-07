@@ -1,0 +1,44 @@
+"use strict";
+// Manual only: verifies the deployed PUBLIC presence service, not game authority.
+const {WebSocket}=require("ws");
+const endpoint=process.env.BELLROOT_WORLD_ENDPOINT || "wss://bellroot-coop-alpha.onrender.com/world";
+const origin="https://www.bellroot.fun";
+async function open(){
+ return await new Promise((resolve,reject)=>{
+  const ws=new WebSocket(endpoint,{origin,handshakeTimeout:80000});
+  ws.once("open",()=>resolve(ws));
+  ws.once("error",reject);
+ });
+}
+function inbox(ws){
+ const events=[];ws.on("message",raw=>{try{events.push(JSON.parse(String(raw)))}catch{}});
+ return async(predicate)=>{
+  const start=Date.now();
+  while(Date.now()-start<12000){
+   const event=events.find(predicate);
+   if(event)return event;
+   await new Promise(r=>setTimeout(r,30));
+  }
+  throw Error("Expected presence event missing; got "+JSON.stringify(events.slice(-5)));
+ };
+}
+(async()=>{
+ let a,b;
+ try{
+  a=await open();b=await open();
+  const waitA=inbox(a),waitB=inbox(b);
+  a.send(JSON.stringify({type:"join",name:"QA_Moss",class_id:"bellstaff"}));
+  const welcomeA=await waitA(m=>m.type==="welcome");
+  b.send(JSON.stringify({type:"join",name:"QA_Fern",class_id:"bow"}));
+  const welcomeB=await waitB(m=>m.type==="welcome");
+  if(welcomeB.players.length<2)throw Error("Clients not co-located");
+  a.send(JSON.stringify({type:"position",x:11,z:4}));
+  const movement=await waitB(m=>m.type==="player_move"&&m.id===welcomeA.id&&m.x===11&&m.z===4);
+  if(!movement)throw Error("No movement event");
+  a.close(1000,"QA complete");
+  await waitB(m=>m.type==="player_leave"&&m.id===welcomeA.id);
+  console.log("LIVE_SHARED_PRESENCE_PASS",JSON.stringify({endpoint,peers:welcomeB.players.length,position:[movement.x,movement.z]}));
+ }finally{
+  if(a)a.terminate();if(b)b.terminate();
+ }
+})().catch(e=>{console.error("LIVE_SHARED_PRESENCE_FAIL",e.message);process.exitCode=1});

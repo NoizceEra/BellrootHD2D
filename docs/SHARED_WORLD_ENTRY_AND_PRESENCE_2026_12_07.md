@@ -1,6 +1,6 @@
 # Bellroot Shared World First: Entry and Presence Foundation
 Date: 2026-12-07
-State: Implemented in source; production release and device QA **not certified**.
+State: Source and Render **presence backend LIVE** (commit `903b6fb`); revised website is **NOT YET DEPLOYED** due Vercel daily deployment limit. Full MMO/account/device QA **not certified**.
 
 ## Product decision
 The game is designed as a shared world rather than a solo game with a private co-op button. Browser entry uses one **Enter Bellroot** CTA and optional local adventurer display name. The old visitor-facing invitation/password/room form has been removed. The name is a **guest label, not a secure account or login**.
@@ -19,15 +19,16 @@ The local main world is not server-authoritative. Quests, enemies, combat, equip
 - [x] World presence integration in Godot main scene
 - [x] One browser entry and guest-name onboarding (source code)
 - [x] Enabled/disabled WebSocket route tests; two clients can join/move/leave
-- [x] Node multiplayer server tests (23/23)
+- [x] Node multiplayer server tests (24/24), including production origin allowlist protection
 - [x] Godot headless 4.7.2 project parse (exit code 0)
 - [ ] Browser smoke in current Chrome + local/remote live two-user session
-- [ ] Confirm Render service running new server commit, explicit flag enabled, origin restriction and capacity behavior
-- [ ] Deploy updated website to Vercel and verify deployed Git SHA
+- [x] Render service `bellroot-coop-alpha` deployed commit `903b6fb`, deploy `dep-dcbhh81ksfps73dem55g` LIVE; flag explicitly enabled; origin restriction and capacity validated locally.
+- [x] Live two-client WebSocket smoke: both peers shared one world, received movement and disconnect; `LIVE_SHARED_PRESENCE_PASS` on 2026-12-07. A separate unauthorized-Origin handshake returned HTTP 403.
+- [ ] Deploy updated website to Vercel and verify deployed Git SHA: Vercel API returned `402 api-deployments-free-per-day` (daily free deployment allowance exceeded).
 - [ ] Run physical phone/tablet QA; monitor connection failures, client restarts and guest ID collisions
 - [ ] Add authentication and database-backed player identity: registration/guest migration, account recovery, anti-impersonation, privacy/retention policies
 - [ ] Synchronize world combat, enemies, interactables, inventory, quests, XP, equipment and saves server-side, with region/instance handoff
 - [ ] Build persistent scaling, moderation/reporting, presence reconnection, latency/interest management and backend metrics
 
 ## Important rollout constraints
-Do not announce a fully synchronized MMO or claim online progress is permanent. The landing page explicitly describes shared-world presence as an early layer. Keep old save data untouched. Do not enable the public endpoint from a staging code commit alone; verify live backend and web are on compatible builds first.
+Do not announce a fully synchronized MMO or claim online progress is permanent. The landing page explicitly describes shared-world presence as an early layer. Keep old save data untouched. The public presence backend is live, but the **website is not yet running the compatible client release**, so do not claim public browser multiplayer acceptance before Vercel deploy and a real two-browser test.
