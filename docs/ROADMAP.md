@@ -1,5 +1,7 @@
 # Bellroot Development Roadmap
 
+**Private multiplayer alpha (December 7, 2026):** [Signed room invitation gate, Node hosted service plan, Godot private alpha entry, and release limitations](MULTIPLAYER_PRIVATE_ALPHA.md). No production character progression or original world simulation is synchronized yet. Multiplayer remains opt-in.
+
 **Multiplayer server decision (December 7, 2026):** [Validated two-client training-room prototype, Render hosting choice, heartbeat hardening and the MP-01–MP-07 server roadmap](MULTIPLAYER_SERVER_DECISION_2026_12_07.md). This is local experimental co-op, **not** a production multiplayer world. Authentication, Web WSS onboarding, trusted world simulation, persistence and remote-device acceptance remain blocking.
 
 **Homepage refinement (December 7, 2026):** [Centered World Tree landing page, Briarhand type, one Play button, old trailer/playtest copy removed, lightweight loading screen](HOMEPAGE_WORLD_TREE_REFRESH.md). Web release/browser smoke and deploy checks remain independently verifiable; removing the founding-playtest label does not itself certify production or mobile devices.

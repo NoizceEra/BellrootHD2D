@@ -16,6 +16,7 @@ var seq := 0
 var tick := 0.0
 var url := ""
 var room := "chimecross"
+var invite_ticket := ""
 var chat_display_name := ""
 var players := {}
 var enemies := {}
@@ -89,11 +90,32 @@ func _notify(message: String) -> void:
 	else:
 		print("[Bellroot Online] ", message)
 
+func _alpha_arg(name: String) -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--" + name + "="):
+			return arg.trim_prefix("--" + name + "=")
+	return ""
+
+func wants_private_alpha() -> bool:
+	return _alpha_arg("mp-auto") == "1" and not _alpha_arg("mp-ticket").is_empty()
+
 func toggle() -> void:
 	if connected or connecting:
 		disconnect_online()
 		return
 	url = _url()
+	var requested_room: String = _alpha_arg("mp-room")
+	if not requested_room.is_empty():
+		if not requested_room.is_valid_identifier() or requested_room.length() > 24:
+			_notify("Private co-op room name is invalid")
+			return
+		room = requested_room
+	invite_ticket = _alpha_arg("mp-ticket")
+	if invite_ticket.is_empty():
+		invite_ticket = OS.get_environment("BELLROOT_MULTIPLAYER_TICKET")
+	if OS.has_feature("web") and not url.begins_with("wss://"):
+		_notify("Private co-op requires a secure server")
+		return
 	if not (url.begins_with("ws://") or url.begins_with("wss://")):
 		_notify("Online URL must begin ws:// or wss://")
 		return
@@ -201,7 +223,10 @@ func _process(delta: float) -> void:
 		var cls: String = game.player.class_id if game != null and game.player != null else "bellstaff"
 		if chat_display_name.is_empty():
 			chat_display_name = "Bellkeeper %03d" % randi_range(100, 999)
-		_send({"type": "join", "room": room, "name": chat_display_name, "class_id": cls, "cell": TRAINING_CELL, "look": _equipped_look()})
+		var join_request := {"type": "join", "room": room, "name": chat_display_name, "class_id": cls, "cell": TRAINING_CELL, "look": _equipped_look()}
+		if not invite_ticket.is_empty():
+			join_request["ticket"] = invite_ticket
+		_send(join_request)
 	if ready != WebSocketPeer.STATE_OPEN:
 		return
 	while socket.get_available_packet_count() > 0:
@@ -272,7 +297,10 @@ func _receive(data: Dictionary) -> void:
 				last_server_event = event_name.replace("_", " ").capitalize()
 				_notify("Server Chorus: %s, wave %s" % [event_name, str(data.get("phase", ""))])
 		"error":
-			_notify("Online server: " + str(data.get("code", "error")))
+			var error_code: String = str(data.get("code", "error"))
+			_notify("Online server: " + error_code)
+			if error_code == "invite_required":
+				disconnect_online(false)
 
 func _visual(name: String, kind: String, is_enemy := false, look_id := "") -> Node3D:
 	var actor: Node3D = Visual.new()

@@ -111,6 +111,7 @@ var online
 var last_discovery_zone := "Chimecross"
 
 var started := false
+var private_alpha_started := false
 var save_path := "user://save.json"
 const DEFAULT_UI_SKIN := "storybook"
 
@@ -557,6 +558,10 @@ func choose_class(id: String) -> void:
 	hud.close_menus()
 	hud.rebuild_hotbar()
 	say("You are %s, the %s." % [player.title, Data.CLASSES[id].title])
+	# Private hosted co-op is opt-in; ordinary solo game launch never connects.
+	if online != null and not private_alpha_started and online.wants_private_alpha():
+		private_alpha_started = true
+		online.toggle()
 
 func new_game(id: String) -> void:
 	dungeon.leave(false)

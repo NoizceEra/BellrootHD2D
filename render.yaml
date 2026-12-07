@@ -11,3 +11,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: BELLROOT_ALLOWED_ORIGINS
+        value: https://bellroot-hd2d.vercel.app
+      # Only set through Render Secrets. Never place a signing key in this file.
+      - key: BELLROOT_ALPHA_SIGNING_KEY
+        sync: false

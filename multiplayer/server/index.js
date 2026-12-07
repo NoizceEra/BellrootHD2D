@@ -4,6 +4,7 @@
 // three-wave encounter. Not connected to offline quest or save authority.
 const http = require("node:http");
 const { randomUUID } = require("node:crypto");
+const { requireSigningKey, verifyTicket } = require("./alpha_auth");
 const { WebSocketServer, WebSocket } = require("ws");
 
 const TICK_MS = 100;
@@ -247,7 +248,7 @@ function updateEnemies(room) {
     }
   }
 }
-function handleMessage(ws, raw, rooms, worldHistory) {
+function handleMessage(ws, raw, rooms, worldHistory, access) {
   const client = ws.bellroot;
   if (!client) return;
   const now = Date.now();
@@ -270,6 +271,14 @@ function handleMessage(ws, raw, rooms, worldHistory) {
         !/^[a-zA-Z0-9 _-]+$/.test(msg.name) || !CLASSES.has(msg.class_id)) {
       return safeSend(ws, { type: "error", code: "invalid_join" });
     }
+    // The deployed alpha must never accept arbitrary room names without a signed invite.
+    let invite = null;
+    if (access.signingKey) {
+      invite = verifyTicket(msg.ticket, roomId, access.signingKey);
+      if (!invite || access.usedTickets.has(invite.jti)) {
+        return safeSend(ws, { type: "error", code: "invite_required" });
+      }
+    }
     let room = rooms.get(roomId);
     if (!room) {
       room = {
@@ -281,6 +290,7 @@ function handleMessage(ws, raw, rooms, worldHistory) {
       rooms.set(roomId, room);
     }
     if (room.players.size >= MAX_PLAYERS) return safeSend(ws, { type: "error", code: "room_full" });
+    if (invite) access.usedTickets.set(invite.jti, invite.exp);
     const player = {
       id: randomUUID(), x: 0, z: 0, name: msg.name, class_id: msg.class_id,
       look: sanitizeLook(msg.look, msg.class_id),
@@ -426,7 +436,11 @@ function handleMessage(ws, raw, rooms, worldHistory) {
     checkWaveClear(room);
   }
 }
-function createApp({ port = Number(process.env.PORT || 3000), host = process.env.BELLROOT_BIND || "0.0.0.0", heartbeatMs = 30000 } = {}) {
+function createApp({ port = Number(process.env.PORT || 3000), host = process.env.BELLROOT_BIND || "0.0.0.0", heartbeatMs = 30000, signingKey = process.env.BELLROOT_ALPHA_SIGNING_KEY || "" } = {}) {
+  if (process.env.NODE_ENV === "production") signingKey = requireSigningKey(signingKey);
+  if (signingKey) signingKey = requireSigningKey(signingKey);
+  const access = { signingKey, usedTickets: new Map() };
+  const allowedOrigins = new Set((process.env.BELLROOT_ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean));
   // State belongs to this listener. Keeping it process-global leaks players and
   // encounter authority between independently-created app instances (including tests).
   const rooms = new Map();
@@ -434,21 +448,34 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-      return res.end(JSON.stringify({ status: "ok", version: 1, rooms: rooms.size }));
+      // Keep local test introspection; do not publish room counts on the Internet.
+      return res.end(JSON.stringify(process.env.NODE_ENV === "production" ?
+        { status: "ok", version: 1 } : { status: "ok", version: 1, rooms: rooms.size }));
     }
     res.writeHead(404);
     res.end("Not found");
   });
-  const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2048, perMessageDeflate: false });
+  const wss = new WebSocketServer({
+    server, path: "/ws", maxPayload: 2048, perMessageDeflate: false,
+    verifyClient(info, done) {
+      if (wss.clients.size >= 32 || (allowedOrigins.size > 0 && info.origin && !allowedOrigins.has(info.origin))) {
+        return done(false, 403, "Private Alpha");
+      }
+      done(true);
+    }
+  });
   wss.on("connection", ws => {
     ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0, lastChatAt: -Infinity };
     ws.isAlive = true;
     ws.on("pong", () => { ws.isAlive = true; });
+    const joinDeadline = setTimeout(() => { if (!ws.bellroot.player) ws.close(1008, "Join timeout"); }, 10000);
+    joinDeadline.unref();
     ws.on("message", raw => {
-      try { handleMessage(ws, raw, rooms, worldHistory); }
+      try { handleMessage(ws, raw, rooms, worldHistory, access); }
       catch { safeSend(ws, { type: "error", code: "server_error" }); }
     });
     ws.on("close", () => {
+      clearTimeout(joinDeadline);
       const { player, room } = ws.bellroot || {};
       if (!player || !room) return;
       room.players.delete(player.id);
@@ -460,6 +487,8 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   // Keep dead TCP/WebSocket connections from occupying a room indefinitely.
   // Heartbeats are transport liveness only; they never authenticate a player.
   const heartbeat = setInterval(() => {
+    const now = Math.floor(Date.now() / 1000);
+    for (const [nonce, exp] of access.usedTickets) if (exp <= now) access.usedTickets.delete(nonce);
     for (const client of wss.clients) {
       if (client.readyState !== WebSocket.OPEN) continue;
       if (!client.isAlive) { client.terminate(); continue; }
