@@ -37,6 +37,11 @@ def build(kind):
     for i in range(11):
         ang=2*math.pi*i/11
         a.ball(chest,(.38*math.sin(ang),.42,.32+.39*math.cos(ang)),(.072,.08,.067),c["rim"])
+    # Raised alternating lower scutes: genuinely modelled detail, not a flat texture.
+    for sign in (-1, 1):
+        for z in (.12, .33, .54):
+            a.ball(chest,(sign*.315,.55,z),(.09,.09,.09),c["plate"])
+            a.ball(chest,(sign*.315,.602,z),(.057,.024,.057),c["shell"])
     for s in (-1,1):
         arm=a.pivot(chest,(s*.34,-.04,.47));rig["arms"].append(arm)
         a.ball(arm,(s*.11,-.06,-.16),(.16,.19,.28),c["skin"])
@@ -94,6 +99,9 @@ def pose(r,col):
     body=r["torso"]; head=r["head"]
     body.location=(0,0,.35);body.rotation_euler=(0,0,0);head.rotation_euler=(0,0,0)
     for part in r["arms"]+r["legs"]:part.rotation_euler=(0,0,0)
+    # Reset feet to fixed contact anchors before frame-specific walk lifts.
+    for i,foot in enumerate(r["legs"]):
+        foot.location=((-1 if i==0 else 1)*.22,0,.33)
     for lid in r["lids"]:lid.hide_render=True
     if "book" in r:r["book"].rotation_euler=(0,0,0)
     if col<4:
@@ -107,6 +115,11 @@ def pose(r,col):
         body.rotation_euler=(0,.015,.035*s)
         head.rotation_euler=(0,-.025*s,-.016*s)
         r["legs"][0].rotation_euler.x=.33*s;r["legs"][1].rotation_euler.x=-.33*s
+        # Lift only the advancing foot, leaving the planted foot on ground.
+        for i,foot in enumerate(r["legs"]):
+            advance=s if i==0 else -s
+            foot.location.z=.33+max(0.0,advance)*.078
+            foot.location.y=-max(0.0,advance)*.060
         r["arms"][0].rotation_euler.x=-.13*s;r["arms"][1].rotation_euler.x=.13*s
     elif col<14:
         i=col-10

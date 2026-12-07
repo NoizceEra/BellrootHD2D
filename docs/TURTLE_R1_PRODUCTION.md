@@ -36,5 +36,11 @@ python tools/validate_species_sheet.py art/heroes/turtle_bracken.png art/heroes/
 6. New NPCs must remain unregistered until approval; Orra/Hesh sheets and NPC entries stay intact.
 7. Native Godot import/render and web/mobile testing are still required before claiming a verified live encounter.
 
+## R1.1 motion and shell refinement (December 6, 2026)
+- Refined Bracken and Talla with raised lower shell scutes and alternating foot lifts during the six-frame walk loop. The returning foot stays planted while the advancing foot rises and moves slightly forward.
+- Regenerated both true eight-direction 120-frame sheets, both 48-pixel portraits and turnarounds from the original Blender geometry using `tools/render_turtle_r1.py`.
+- `tools/test_turtle_r1.py` and `tools/validate_species_sheet.py` passed. Compared against the previous committed sheets; alpha silhouettes changed on both characters.
+- **Still art-only:** Bracken/Talla are not NPC spawns, and Orra/Hesh remain unchanged. Actual Godot in-world staging, subtle clipping and player art approval are still outstanding.
+
 ## Follow-up
 Improve eye expression readability at native scale, add sculpted shell scute variation and grounded stepping; then consider true weather/festival outfit variants or extra turtle archetypes (guardian, village elder). Those are not part of this R1 two-NPC release.
