@@ -23,6 +23,12 @@ VISUAL_WAVE_STATIC_PASS: V01-V08 presence, gear presets and model assets verifie
 
 The R2 test compares the rendered files against the immutable v1 `f11d1c3` commit, verifies real alpha-silhouette changes in both species and each costume variant, checks front/back and animated-frame differences, and confirms the portrait dimensions.
 
+## R2.1 planted-talon walking polish (December 6, 2026)
+
+- Refined the two owl rigs' existing six-frame walking poses in the same Blender pipeline: each advancing talon now rises and moves forward a small amount, while the other stays planted. Wings continue to counter-swing and heads remain relatively stable.
+- Regenerating all six work/rain/festival sheets preserves the established 15-column, eight-direction contract and makes this improvement consistent across outfits.
+- This remains an **art-only** motion upgrade. It does not introduce owls into the world, establish owl canon, alter classes or add playable species. Native Godot/WebGL motion review remains pending.
+
 ## Validation still pending / intentionally excluded
 
 - Owner review of the actual before/after sprite appearance and role silhouettes.
