@@ -17,6 +17,13 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
 
+## SW03 authored Chimecross wall collision increment
+- [x] Extract 16 **actual** Chimecross stone-wall and gate-pillar colliders from `scripts/chimecross_walls.gd`; generated manifest is SHA-256-linked and regression checked
+- [x] Opt-in input_v1 movement now enforces these authored solids; four existing gates remain open in movement tests
+- [ ] Other world geometry, full movement ability modifiers, all-region collision and real-browser reconciliation remain open
+
+See [Chimecross wall collision checkpoint](SHARED_WORLD_CHIMECROSS_COLLISION_2026_12_07.md).
+
 ## SW03 connection and collision reliability increment
 - [x] Server-owned AABB collision kernel with anti-tunneling, wall sliding, diagonal speed normalization and stale-input checks (54/54 tests on this wave)
 - [x] Godot connection status overlay for connecting, connected, reconnecting and offline states

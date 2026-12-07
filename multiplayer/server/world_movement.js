@@ -1,14 +1,18 @@
 "use strict";
 // Opt-in authoritative presence locomotion. Coordinates advance on server time.
-// Collision geometry is deliberately empty until sourced from actual Godot map
-// obstacles. Tests may inject AABBs; do NOT claim production map collision.
+// Chimecross stone-wall colliders are exported from actual Godot source.
+// Other world geometry, trees, water and interiors remain unmapped.
 const TICK_MS=50;
 const SPEED=4.0;
 const INPUT_TTL_MS=300;
 const SPAWN=Object.freeze({x:0.6,z:1.8});
 const BOUNDS=Object.freeze({minX:-34,maxX:34,minZ:-34,maxZ:34});
 const PLAYER_RADIUS=0.25;
-const WORLD_BLOCKERS=Object.freeze([]);
+const COLLISION=require("./chimecross_collision.json");
+if(COLLISION.version!==1||COLLISION.region!=="chimecross"||
+   !Array.isArray(COLLISION.blockers)||COLLISION.blockers.length!==16)
+ throw Error("Missing verified Chimecross wall geometry");
+const WORLD_BLOCKERS=Object.freeze(COLLISION.blockers.map(rect=>Object.freeze({...rect})));
 function normalizeIntent(msg){
  if(!msg||!Number.isSafeInteger(msg.seq)||msg.seq<0||msg.seq>2147483647)return null;
  if(typeof msg.dx!=="number"||typeof msg.dz!=="number"||
