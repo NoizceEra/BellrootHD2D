@@ -10,7 +10,7 @@ function sanitizeMessage(input){
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
  return content;
 }
-function createWorldSocial({send,peers,near,clock=Date.now}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined}){
  const history=[],reports=[];
  function idExists(id){return [...peers.values()].some(p=>p.joined&&p.id===id)}
  function handle(ws,peer,msg){
@@ -48,7 +48,7 @@ function createWorldSocial({send,peers,near,clock=Date.now}){
   if(channel==="party" && !peer.partyId){send(ws,{type:"error",code:"party_required"});return true}
   if(channel==="world"){history.push(event);if(history.length>HISTORY)history.shift()}
   for(const [otherWs,other]of peers){
-   if(!other.joined || other.muted?.has(peer.id))continue;
+   if(!canReceive(other) || other.muted?.has(peer.id))continue;
    if(channel==="nearby"&&!near(peer,other,22))continue;
    if(channel==="party"&&other.partyId!==peer.partyId)continue;
    send(otherWs,event);

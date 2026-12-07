@@ -17,6 +17,14 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
 
+## SW02 authenticated character ownership hardening
+- [x] Optional verified account sessions are forcibly input_v1 and cannot move, attack or chat until choosing an owned character
+- [x] Unselected account names stay invisible in nearby world roster; selected characters appear once without duplicate avatars
+- [x] Server rejects blocked/out-of-bounds/unsupported saved locations, preserving the previously active character
+- [ ] Public OIDC login, recovery, guest migration and durable backed-up Postgres are **NOT** configured
+
+See [authenticated authority hardening](SHARED_WORLD_AUTHORITY_BOUNDARY_2026_12_07.md).
+
 ## SW03 authored Chimecross wall collision increment
 - [x] Extract 16 **actual** Chimecross stone-wall and gate-pillar colliders from `scripts/chimecross_walls.gd`; generated manifest is SHA-256-linked and regression checked
 - [x] Opt-in input_v1 movement now enforces these authored solids; four existing gates remain open in movement tests

@@ -24,16 +24,17 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   done(true);
  }});
  function emit(ws,msg){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(msg))}
+ function activeWorld(p){return p.joined&&!(p.accountId&&repository&&!p.characterId)}
  function summary(p){return {id:p.id,name:p.name,class_id:p.classId,x:p.x,z:p.z}}
  function near(a,b,radius=AOI_RADIUS){return Math.hypot(a.x-b.x,a.z-b.z)<=radius}
- function occupants(of){return [...peers.values()].filter(p=>p.joined&&p!==of&&near(of,p)).map(summary)}
- const social=createWorldSocial({send:emit,peers,near});
+ function occupants(of){return [...peers.values()].filter(p=>activeWorld(p)&&p!==of&&near(of,p)).map(summary)}
+ const social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld});
  const encounter=createWorldEncounter({send:emit,peers});
  const parties=createWorldParties({send:emit,peers,near});
  function syncAOI(ws,peer){
-  if(!peer.joined)return;
+  if(!activeWorld(peer))return;
   for(const [otherWs,other] of peers){
-   if(!other.joined||other===peer)continue;
+   if(!activeWorld(other)||other===peer)continue;
    const otherVisible=other.visible.has(peer.id);
    const peerVisible=peer.visible.has(other.id);
    const distance=Math.hypot(peer.x-other.x,peer.z-other.z);
@@ -46,7 +47,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  }
  function moveNotice(ws,peer){
   syncAOI(ws,peer);
-  for(const [otherWs,other]of peers)if(other.joined&&other!==peer&&other.visible.has(peer.id)){
+  for(const [otherWs,other]of peers)if(activeWorld(other)&&other!==peer&&other.visible.has(peer.id)){
    emit(otherWs,{type:"player_move",id:peer.id,x:peer.x,z:peer.z});
   }
  }
@@ -55,7 +56,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   const now=Date.now(),elapsed=Math.min(150,now-lastTick);lastTick=now;
   encounter.update();
   for(const [ws,peer] of peers){
-   if(!peer.joined||peer.mode!=="input_v1")continue;
+   if(!peer.joined||peer.mode!=="input_v1"||peer.accountId&&repository&&!peer.characterId)continue;
    if(advance(peer,elapsed,now))moveNotice(ws,peer);
    if(repository && peer.accountId && peer.characterId && now-peer.lastSaved>3500){
      peer.lastSaved=now;
@@ -114,7 +115,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     const name=resumed?.name||normalizeName(msg.name),classId=resumed?.classId||msg.class_id;
     if(!name||!CLASSES.has(classId)){emit(ws,{type:"error",code:"invalid_identity"});return}
     peer.joined=true;peer.id=authenticatedId||resumed?.id||randomUUID();peer.name=name;peer.classId=classId;
-    peer.mode=msg.movement_protocol==="input_v1"?"input_v1":"legacy";
+    // Authenticated character data never accepts client-owned positions.
+    peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:CAPACITY,players:[summary(peer),...occupants(peer)],
       features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
@@ -123,14 +125,20 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     emit(ws,welcome);
     // Only nearby players are announced, and never their private session.
     syncAOI(ws,peer);
-    social.onJoin(ws,peer);
-    encounter.onJoin(ws);
+    if(activeWorld(peer)){
+     social.onJoin(ws,peer);
+     encounter.onJoin(ws);
+    }
     if(peer.accountId && repository){
       try {emit(ws,{type:"account_ready",characters:await repository.listCharacters(peer.accountId)})}
       catch {emit(ws,{type:"error",code:"account_storage_unavailable"})}
     }
     return;
     } finally {peer.joining=false;}
+   }
+   if(peer.accountId&&repository&&!peer.characterId&&
+      ["input","position","encounter_strike","chat","party_invite","party_accept"].includes(msg.type)){
+    emit(ws,{type:"error",code:"character_selection_required"});return;
    }
    if(["chat","chat_mute","chat_report"].includes(msg.type) && social.handle(ws,peer,msg))return;
    if(msg.type==="encounter_strike" && encounter.handle(ws,peer,msg))return;
@@ -147,13 +155,25 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       }else{
        const char=await repository.characterForAccount(peer.accountId,msg.character_id);
        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
+       const {BOUNDS,blocked,WORLD_BLOCKERS}=require("./world_movement");
+       const savedX=Number(char.pos_x),savedZ=Number(char.pos_z);
+       if(char.region_id!=="chimecross"||!Number.isFinite(savedX)||!Number.isFinite(savedZ)||
+          savedX<BOUNDS.minX||savedX>BOUNDS.maxX||savedZ<BOUNDS.minZ||savedZ>BOUNDS.maxZ||
+          blocked(savedX,savedZ,WORLD_BLOCKERS)){
+        emit(ws,{type:"error",code:"character_region_unavailable"});return;
+       }
+       if(ws.readyState!==WebSocket.OPEN||!peers.has(ws))return;
+       const previouslySelected=Boolean(peer.characterId);
        peer.characterId=char.character_id;peer.name=char.handle;peer.classId=char.calling;
-       peer.x=Number(char.pos_x);peer.z=Number(char.pos_z);
-       peer.dx=0;peer.dz=0;peer.lastIntentAt=0;
+       peer.mode="input_v1";peer.x=savedX;peer.z=savedZ;
+       peer.dx=0;peer.dz=0;peer.seq=-1;peer.lastIntentAt=0;peer.lastSaved=Date.now();
        emit(ws,{type:"character_selected",character:char});
+       social.onJoin(ws,peer);
+       encounter.onJoin(ws);
        moveNotice(ws,peer);
-       // Refresh remote avatar name/calling when a verified character is selected.
-       for(const [otherWs,other] of peers)if(other!==peer && other.joined && other.visible.has(peer.id)){
+       // Existing viewers need an avatar refresh only when switching characters;
+       // initial selection already generated player_join in syncAOI().
+       if(previouslySelected)for(const [otherWs,other] of peers)if(other!==peer && activeWorld(other) && other.visible.has(peer.id)){
         emit(otherWs,{type:"player_leave",id:peer.id});
         emit(otherWs,{type:"player_join",player:summary(peer)});
        }
