@@ -52,3 +52,20 @@ progress{display:block;width:100%;max-width:24rem;margin:1.25rem auto .3rem;acce
 .alpha-fields input:focus-visible{outline:3px solid #fff4c9;outline-offset:2px}
 .alpha-fields button{justify-self:center;margin-top:.45rem}
 .private-alpha .alpha-note{font-size:.83rem;margin-top:.75rem}
+.alpha-pill{display:inline-block;padding:.36rem .85rem;margin:0 auto 1.4rem;border:1px solid #b9c68caa;border-radius:999px;background:#142920d1;color:#d5e6b5;font:700 .83rem/1.4 Arial,sans-serif;letter-spacing:.1em}
+.actions{flex-wrap:wrap;gap:1rem}
+.community-link{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:.68rem 1.3rem;background:#10281de6;color:#e9f4df;border:2px solid #9dbd88;border-radius:10px;font-weight:700;text-decoration:none}
+.community-link:hover{background:#244e35}
+.social-links{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;font-size:.95rem;margin:-1.1rem auto 1.45rem}
+.social-links a,.discovery a{color:#ffe5a6;text-underline-offset:4px}
+.discovery{margin:2.2rem auto 0;padding:2rem 0 1.2rem;border-top:1px solid #cbb38583;text-align:center}
+.section-eyebrow{font:700 .8rem Arial,sans-serif;letter-spacing:.18em;color:var(--gold)}
+.discovery h2{font-size:clamp(1.9rem,4vw,2.7rem);margin:.55rem 0 1.3rem}
+.discovery-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.discovery article{overflow:hidden;border:1px solid #b99b7077;border-radius:14px;background:#171c24d9;text-align:left}
+.discovery img{display:block;width:100%;height:170px;object-fit:cover}
+.discovery h3{font:700 1.33rem Briarhand,Georgia,serif;color:var(--gold);margin:.7rem 1rem .3rem}
+.discovery article p{margin:.1rem 1rem 1.15rem;font-size:.95rem;color:var(--muted)}
+.community-invite{margin:1.5rem auto 1rem;max-width:36rem}
+.alpha-disclaimer{font-size:.83rem;color:var(--muted);max-width:36rem;margin:0 auto}
+@media(max-width:38rem){.discovery-grid{grid-template-columns:1fr}.discovery img{height:155px}.actions{flex-direction:column}.community-link{width:min(100%,290px)}}

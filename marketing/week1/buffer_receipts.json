@@ -1,0 +1,30 @@
+{
+  "x01": {
+    "id": "6b171332bd1ba5eea6f4b3e2",
+    "channel": "6b16f5915ead0a865d48cba9",
+    "status": "scheduled",
+    "dueAt": "2026-12-08T19:00:00.000Z",
+    "draft": false
+  },
+  "x02": {
+    "id": "6b171333bd1ba5eea6f4b416",
+    "channel": "6b16f5915ead0a865d48cba9",
+    "status": "scheduled",
+    "dueAt": "2026-12-10T19:00:00.000Z",
+    "draft": false
+  },
+  "x03": {
+    "id": "6b171333481f4fcfe5b56a56",
+    "channel": "6b16f5915ead0a865d48cba9",
+    "status": "scheduled",
+    "dueAt": "2026-12-12T19:00:00.000Z",
+    "draft": false
+  },
+  "substack_note_draft": {
+    "id": "6b171333481f4fcfe5b56a9f",
+    "channel": "6b16f7a45ead0a865d48f09e",
+    "status": "draft",
+    "dueAt": null,
+    "draft": true
+  }
+}

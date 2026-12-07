@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bellroot | Explore the World Tree</title>
-<meta name="description" content="Explore the World Tree and hear the song of an age. Begin your journey through Bellroot, a storybook fantasy RPG.">
+<title>Bellroot — Play the Storybook Fantasy RPG in Your Browser</title>
+<meta name="description" content="Play Bellroot, a storybook fantasy RPG set beneath the World Tree. Explore Chimecross, discover your calling, and follow development with the community. Free browser playtest.">
 <meta name="theme-color" content="#171c25">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Bellroot | Explore the World Tree">
-<meta property="og:description" content="Explore the World Tree. Hear the song of an age.">
+<meta property="og:title" content="Bellroot — A Storybook Fantasy RPG You Can Play Now">
+<meta property="og:description" content="Explore the World Tree, choose your calling and begin a free browser playtest. Follow the journey with our Discord community.">
 <link rel="canonical" href="https://www.bellroot.fun/">
 <meta property="og:url" content="https://www.bellroot.fun/">
-<meta property="og:image" content="https://www.bellroot.fun/playtest-cover.webp">
+<meta property="og:image" content="https://www.bellroot.fun/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bellroot — Explore the World Tree">
+<meta name="twitter:description" content="A playable storybook fantasy RPG in your browser. Begin your adventure.">
+<meta name="twitter:image" content="https://www.bellroot.fun/social-preview.png">
+<meta name="robots" content="index,follow">
 <link rel="stylesheet" href="playtest.css">
 $GODOT_HEAD_INCLUDE
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
@@ -29,9 +36,12 @@ $GODOT_HEAD_INCLUDE
     <h1>Bellroot</h1>
     <p class="lead">Explore the World Tree.<br>Hear the song of an age.</p>
     <p class="story">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling, and follow the paths of a world waiting to be heard.</p>
+    <p class="alpha-pill">🌱 PLAYABLE BROWSER ALPHA · SOLO ADVENTURE</p>
     <div class="actions">
-      <button id="play" class="play" type="button">Play Bellroot <span aria-hidden="true">→</span></button>
+      <button id="play" class="play" type="button">Play free in browser <span aria-hidden="true">→</span></button>
+      <a class="community-link" href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord">Join the Discord Grove ↗</a>
     </div>
+    <nav class="social-links" aria-label="Follow Bellroot"><a href="https://x.com/Bellroot_Fun" target="_blank" rel="noopener noreferrer" data-track="x">Follow on X ↗</a><a href="https://www.tiktok.com/@bellroot_fun" target="_blank" rel="noopener noreferrer" data-track="tiktok">TikTok ↗</a><a href="#about-bellroot">Discover Bellroot ↓</a></nav>
     <details id="private-alpha" class="private-alpha">
       <summary>Join private co-op alpha</summary>
       <p>Play alongside friends in a shared training room. A private invitation is required.</p>
@@ -48,6 +58,13 @@ $GODOT_HEAD_INCLUDE
       <p><strong>Find your way</strong><span>WASD to move · E to interact · 1–4 for skills. Touch controls appear on mobile; landscape is recommended.</span></p>
       <p><strong>Your journey stays with you</strong><span>Progress is saved in this browser on this device. Private browsing or clearing site data may erase your save.</span></p>
     </div>
+    <section id="about-bellroot" class="discovery" aria-label="About Bellroot">
+      <p class="section-eyebrow">A WORLD BENEATH THE BRANCHES</p>
+      <h2>Discover the world of Bellroot</h2>
+      <div class="discovery-grid"><article><img src="/cloudgrove-discover.webp" width="640" height="438" loading="lazy" alt="Painted fantasy landscape of Cloudgrove"><h3>Explore living places</h3><p>Travel through places like Chimecross and Cloudgrove and follow the mysteries of the World Tree.</p></article><article><img src="/chimecross-discover.webp" width="640" height="438" loading="lazy" alt="Painted fantasy landscape of Chimecross"><h3>Choose your calling</h3><p>Develop skills and discover your preferred playstyle as the adventure takes shape.</p></article></div>
+      <p class="community-invite">Be part of the story as it grows. Join the <a href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord-footer">Bellroot Discord community ↗</a> for development notes, discoveries and playtest feedback.</p>
+      <p class="alpha-disclaimer">Bellroot is in active development. Solo browser play is available; private co-op is an experimental invited training-room alpha, not persistent shared progression.</p>
+    </section>
     <noscript><p class="noscript">Enable JavaScript to play Bellroot in your browser.</p></noscript>
   </div>
 </main>
