@@ -134,3 +134,9 @@ Correction to the note above: weather stays central, but it is now a property of
 - Owner decision: do not expand playable species during Reedmarsh development. Frog and toad Bellkeepers remain the only implemented player origins. Turtle cultures enter first as NPCs, correspondence and optional local tasks. No race-select UI, alternate save fields, racial stat bonuses or server entitlement rules.
 - Future playable races remain a separate, unapproved possibility. Keep new species' visual language compatible with the game's existing animation framework where feasible, without allowing optional future MMORPG scope to derail the frog-centered main campaign.
 - Reedmarsh introduces Orra and Hesh as independent turtle NPCs with opposing practical interpretations of old flood records. The three-stage investigation can be finished solo and does not settle the Fracture's origin.
+
+## Cloudgrove townsfolk and dungeon interiors
+
+- The nine Cloudgrove townsfolk (Gale, Brisa, Pip, Osier, Aurel, Zephyra, Cirro, Tamsin, Sedge) no longer reuse recoloured frog sheets. Each has its own coat, headwear and carried tool, rendered by `townsfolk()` in `tools/render_layers.py` (cast pose only; `POSE=cast ... -- <layer names>`).
+- Their outfit and hat ids are NPC-only: not in `Look.OUTFITS` or `Look.SET_HATS`, so they never reach the wardrobe or the "every outfit draws" test. Their tools are `folk0` to `folk8` (an earlier draft called them `staff4` to `staff12`, which collided with the existing `staff4` layer; the unknown token falls back to the cast pose).
+- Each dungeon arena has its own wall and floor texture and props from `scripts/dungeon_art.gd`. Props hug the walls or sit beyond them so the fighting floor stays clear; phone "lite" mode halves the repeated props. Screenshot one with `-- --shot x.png --dungeon=<id>`.
