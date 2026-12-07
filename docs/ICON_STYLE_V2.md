@@ -1,8 +1,8 @@
 # Bellroot Icon Style v2 — Storybook Emblems
-**Status:** PROPOSED art direction; approval batch not yet installed. **Updated:** 2026-12-07. **Base:** unified `main` (`9581843` at authoring).
+**Status:** STYLE APPROVED; all 50 base ability icons INSTALLED in game, with [implementation report](ICON_STYLE_V2_IMPLEMENTATION.md). 170 advanced ability icons remain to be art-directed. **Updated:** 2026-12-07. **Base:** unified `main` (`9581843` at authoring).
 
 ## Why this pass exists
-The original 220 glyph-based skill icons are readable but insufficiently expressive; Batch 01's 50 richly illustrated icons look excellent at full size, yet contain scene composition, intricate highlights and a frame complexity beyond Bellroot's comparatively simple HD-2D sprites. We need **graphic, legible emblems**: glyph clarity plus one piece of characterful fantasy illustration. The imported 50 stay in-game until the owner approves replacements.
+The original 220 glyph-based skill icons are readable but insufficiently expressive; Batch 01's 50 richly illustrated icons look excellent at full size, yet contain scene composition, intricate highlights and a frame complexity beyond Bellroot's comparatively simple HD-2D sprites. We need **graphic, legible emblems**: glyph clarity plus one piece of characterful fantasy illustration. The owner approved Style v2; the first 50 base-skill textures have now been replaced by simplified generated emblems, while 170 advanced skill icons retain their prior art.
 
 ## Visual contract
 1. **One clear subject** (bell / arrow / blade / hammer / hook) occupying 60–76% of the icon; a **single secondary action cue** (ring, petal, crack, trail or frost gust). No landscapes, characters, scenery, mini-compositions, or competing foreground elements.
@@ -22,11 +22,11 @@ The original 220 glyph-based skill icons are readable but insufficiently express
 - Generic UI emoji, gradients, ornate bevel, tiny in-icon lettering, near-identical art for unrelated mechanics.
 
 ## Approval and implementation gate
-A ten-icon **concept study** was generated, converted into ten 64×64 PNG candidates, and staged in the repository under `docs/images/icon_style_v2_candidates/`. See the [candidate list](ICON_STYLE_V2_APPROVAL_BATCH.md) and [three-way comparison](images/icon_v2_three_way_comparison.png). This is visual exploration: **no v2 candidate is installed in `art/storybook/` or used by the game**. Compare side-by-side with original procedural and Batch 01 illuminated icons in the real Skills/HUD at 64/40/32px. Record owner verdict (accept/revise/reject) and rank semantic legibility, class consistency, silhouette, style match and accessibility, each 1–5. Any candidate scoring below 4 for silhouette/semantic accuracy needs rework. Obtain owner approval before replacing original game texture paths.
+A ten-icon **concept study** was generated, converted into ten 64×64 PNG candidates, and staged in the repository under `docs/images/icon_style_v2_candidates/`. See the [candidate list](ICON_STYLE_V2_APPROVAL_BATCH.md) and [three-way comparison](images/icon_v2_three_way_comparison.png). **All ten original samples and forty additional class-row images are now active in `art/storybook/`, correctly assigned to the 50 base abilities.** The [installed catalog](images/icon_v2_50_catalog.png) and [in-game screenshot](images/icon_v2_50_in_game.png) show the implementation. Evaluate the remaining advancement candidates against old artwork at 64/40/32px; seek review for uncertain silhouettes or ability semantics before substituting their textures.
 
 Upon acceptance, store **individual verified icon PNGs** in the repository with stable `icon_skill_<calling>_<id>.png` IDs, update the manifest and generator protection, run `tools/illustrated_icon_smoke.gd`, `tools/skill_identity_mobile_smoke.gd`, full native selftest, web export, real browser and mobile QA. Preserve saves and progression. Hand-painted art should **not** be redrawn procedurally when the generator runs.
 
 ## Status vocabulary
 - **Integrated baseline:** 50 richly illustrated + 170 procedural assets, 220 unique icons; tested, merged to `main`.
-- **Style v2 concept:** ten individual review-only 64×64 PNGs and three-way comparison committed to `main`; owner art approval pending. No game runtime replacement.
-- **Rollout:** 0/220 Style v2 replacements approved or shipped. Do not mark otherwise.
+- **Style v2 active:** 50 original generated source PNGs installed byte-for-byte in the runtime; 170 advanced icons remain to upgrade. See [active manifest](../tools/icon_v2_active_manifest.json).
+- **Rollout:** 50/220 Style v2 images installed (10 individually owner-reviewed, 40 new in matching style); 170 advanced skill icons pending illustration. Do not mark the whole set finished.

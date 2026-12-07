@@ -1,4 +1,6 @@
 # Unified Development Checkpoint & Next Wave
+
+**Updated December 7:** The owner-approved Icon Style V2 is implemented for all **50 base calling abilities**, with source hashes and 170 advancement icons still pending. See [ICON_STYLE_V2_IMPLEMENTATION.md](ICON_STYLE_V2_IMPLEMENTATION.md). New full combined native selftest: **462 passes, zero failures**; Web release export and native screenshot verified. Physical browsers and production SHA remain independent release gates.
 **Date:** December 7, 2026 (Mountain). **Working branch:** `main` only. **Validated starting commit:** `9581843` from `origin/main`. **Purpose:** a single canonical continuation record after December 6's multiple integrated conversations.
 
 ## What we have, with evidence
@@ -27,15 +29,15 @@
 - Record historical M1–M10 audit uncertainty, M15–M25 staged/merged status, PR and production SHA.
 - Acceptance: clean tracked working tree, one known mainline commit, docs updated and pushed; no old branch was modified.
 
-### U02 — Icon v2 vocabulary (NOW; awaiting art signoff)
+### U02 — Icon v2 vocabulary (APPROVED; 50 BASE ICONS INSTALLED)
 - [Style specification](ICON_STYLE_V2.md): single strong subject, one effect cue, three-tone silhouette, limited color, modest border and no in-icon text.
 - [Ten-icon approval batch](ICON_STYLE_V2_APPROVAL_BATCH.md): two each Bellstaff, Bow, Blades, Hammer, Windhook.
-- Acceptance: owner inspects [the ten live-baseline-vs-v2 prototypes](images/icon_v2_three_way_comparison.png) in real slots at 64, 40, 32 and 24px, records approval/revision. **Do not overwrite game icons until approved.**
+- Acceptance: owner approved the ten representative icons; the first 50 base skills now use V2 art. Review the [50-skill catalog](images/icon_v2_50_catalog.png) and [real Skills screenshot](images/icon_v2_50_in_game.png). Physical phone and future advanced-art approvals remain open.
 
-### U03 — Icon pipeline & controlled rollout (AFTER U02 APPROVAL)
-- Import first ten **source-quality individual illustrations**; match against real skill ID/name; store pixel digests; compare before/after.
-- Add overwrite protection to generator and test hotbar, Skills, talents, borrowed kits, mobile and real Save/Continue.
-- Expand replacement in sets of 10–20, not all 220 blindly. First modernize the original 50, then the 170 advancement art.
+### U03 — Icon pipeline & controlled rollout (BASE COMPLETE; ADVANCEMENTS PENDING)
+- Implemented first ten owner-reviewed and forty further generated original PNGs, matched to their real skill names and IDs with SHA256 source manifests. **50/220 done**; 170 advanced images still on the old procedural pipeline.
+- Implemented overwrite protection against the legacy importer and procedural generator. Native tests exercise 50 textures, hotbar, Skills, borrowed kits, mobile layout and Save/Continue; real browser/device QA still pending.
+- Expand replacement in sets of 10–20, not all 220 blindly. The original 50 base skills have V2 art; continue through the remaining 170 advancement icons in controlled batches.
 - Acceptance: 220 unique correct 64px icons, source manifest, full native regression, Web export, owner visual approval.
 
 ### U04 — Combat feel and mechanics
@@ -61,5 +63,5 @@
 ## Decision log
 - **Accepted:** simpler midpoint between generic glyphs and elaborate miniature paintings; keep original game's simple storybook style.
 - **Accepted:** prefer a single `main` development lane and written continuation receipts over frequent ad-hoc branches.
-- **Proposed / not accepted as game art yet:** ten actual 64px Icon Style v2 review images and a three-way comparison board staged under `docs/images/`, not swapped into the running game.
+- **Proposed / not accepted as game art yet:** ten original V2 64px review images plus 40 new illustrated base icons assigned by actual skill ID; all fifty are now game textures and a labeled atlas is in `docs/images/icon_v2_50_catalog.png`.
 - **Still open:** final v2 asset appearance, full 220-icon repaint order, mobile browser certification, content owner signoff.

@@ -1,5 +1,7 @@
 # Bellroot Development Roadmap
 
+**Icon Style v2 runtime integration:** [50 base skill icons (10 per calling), stable IDs, source hashes and 170 pending advancement illustrations](ICON_STYLE_V2_IMPLEMENTATION.md). All 50 base calling abilities now use V2 assets; **not all 220 are V2 yet**.
+
 **Current continuation checkpoint (December 7, 2026):** [Unified mainline progress, remaining QA gates and U01–U07 next wave](UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md). **Icon Style v2** is a proposed, simpler storybook-emblem direction; see the [art rules](ICON_STYLE_V2.md), [ten-icon candidate approval batch](ICON_STYLE_V2_APPROVAL_BATCH.md), and [real historical versus current icon comparison](images/icon_v2_baseline_comparison.png). No Style v2 textures have been installed or approved. **One working branch: `main`.** Historical status snapshots below may predate the latest consolidation.
 
 **Current cross-milestone goal (December 6, 2026):** [Certify and harden M1–M25](GOAL_M1_M25_CERTIFICATION.md) ([tracking issue #23](https://github.com/NoizceEra/BellrootHD2D/issues/23)). The original global requirements for M1–M10 have not been recovered; newly created placeholder records are marked UNDEFINED, not DONE. A fresh main-branch native test sweep is in progress. M25 RC1 is GitHub Actions verified and Vercel production READY at `b3428f9`, while real in-game browser Save/Continue and physical iOS/Android/owner acceptance remain open. **The following older status snapshots are historical and should not override the master ledger.**

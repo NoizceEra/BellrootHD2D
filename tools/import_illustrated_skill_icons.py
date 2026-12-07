@@ -37,7 +37,7 @@ def preview(entries: list[dict]) -> None:
     w, h = 10 * 126 + 45, 5 * 120 + 72
     image = Image.new("RGB", (w, h), (225, 210, 178))
     draw = ImageDraw.Draw(image)
-    draw.text((17, 9), "BELLROOT  |  50 Illustrated Skill Icons", font=heading, fill=(62, 44, 31))
+    draw.text((17, 9), "BELLROOT  |  50 Base Skill Icons — Style V2", font=heading, fill=(62, 44, 31))
     draw.text((17, 36), "5 callings  -  10 base skills each  -  170 additional skill icons remain procedural", font=font, fill=(86, 66, 47))
     for row, cls in enumerate(CLASSES):
         group = sorted((e for e in entries if e["calling"] == cls), key=lambda e: e["source"])
@@ -68,6 +68,8 @@ def main() -> None:
     args = ap.parse_args()
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     entries = manifest["icons"]
+    active = json.loads((ROOT / "tools/icon_v2_active_manifest.json").read_text(encoding="utf-8"))
+    v2_ids = {(e["calling"], int(e["skill_id"])) for e in active["icons"]}
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     expected = {(r["cls"], int(r["id"])): str(r["name"]) for r in catalog}
     seen: set[tuple[str, int]] = set()
@@ -77,6 +79,9 @@ def main() -> None:
         if cls not in CLASSES or key in seen or expected.get(key) != entry["ability"]:
             raise ValueError(f"incorrect or duplicate skill-to-illustration mapping: {entry}")
         seen.add(key)
+        if key in v2_ids:
+            # Original Batch 01 PNG intentionally superseded by owner-approved V2.
+            continue
         target = OUT / f"icon_skill_{cls}_{sid}.png"
         desired = entry["pixel_sha256"]
         if args.import_from:
@@ -90,7 +95,7 @@ def main() -> None:
         raise ValueError("unexpected illustrated/total skill counts")
     if args.preview:
         preview(entries)
-    print(f"ILLUSTRATED_ICON_IMPORT_PASS: {len(seen)} exact illustrated 64x64 icons across 5 callings; 170 unaffected; gameplay IDs unchanged")
+    print(f"ILLUSTRATED_ICON_IMPORT_PASS: {len(seen) - len(v2_ids)} original illustrated 64x64 icons preserved; {len(v2_ids)} V2 replacements protected; 170 procedural; IDs unchanged")
 
 
 if __name__ == "__main__":

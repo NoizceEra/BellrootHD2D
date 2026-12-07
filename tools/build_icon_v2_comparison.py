@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"docs/images/icon_v2_baseline_comparison.png"
 BASE="c30d2c6"
+DETAIL_BASE="8e9904d" # frozen original Batch 01 before approved V2 replacement
 items=[
  ("Bellstaff", "bellstaff",0,"Chime Strike"),
  ("Bellstaff", "bellstaff",1,"Mending Peal"),
@@ -45,7 +46,8 @@ for n,(label,cls,sid,name) in enumerate(items):
  path=f"art/storybook/icon_skill_{cls}_{sid}.png"
  old=subprocess.run(["git","-C",str(ROOT),"show",f"{BASE}:{path}"],capture_output=True,check=True).stdout
  with Image.open(io.BytesIO(old)) as g: previous=g.convert("RGBA").resize((90,90),Image.Resampling.NEAREST)
- with Image.open(ROOT/path) as g: current=g.convert("RGBA").resize((90,90),Image.Resampling.NEAREST)
+ detailed=subprocess.run(["git","-C",str(ROOT),"show",f"{DETAIL_BASE}:{path}"],capture_output=True,check=True).stdout
+ with Image.open(io.BytesIO(detailed)) as g: current=g.convert("RGBA").resize((90,90),Image.Resampling.NEAREST)
  canvas.paste(previous,(x+7,y+66),previous)
  canvas.paste(current,(x+110,y+66),current)
  draw.text((x+10,y+163),"ORIGINAL",font=small,fill=(213,194,154))
@@ -65,7 +67,7 @@ if all((candidate_dir/f"icon_v2_{cls}_{sid}.png").is_file() for _,cls,sid,_ in i
     tri=Image.new("RGB",(W3,H3),(224,210,178))
     dd=ImageDraw.Draw(tri)
     dd.text((20,7),"BELLROOT  |  ICON V2  |  THREE-WAY APPROVAL COMPARISON",font=head,fill=(56,43,30))
-    dd.text((20,39),"Original procedural / Batch 01 detailed / V2 simplified prototype. V2 is REVIEW ONLY and is not in-game.",font=small,fill=(91,68,45))
+    dd.text((20,39),"Historical comparison: original procedural / Batch 01 detailed / now-approved V2 asset.",font=small,fill=(91,68,45))
     for n,(label,cls,sid,name) in enumerate(items):
         col=n%5; row=n//5
         x=10+col*263; y=75+row*305
@@ -74,16 +76,17 @@ if all((candidate_dir/f"icon_v2_{cls}_{sid}.png").is_file() for _,cls,sid,_ in i
         dd.text((x+10,y+32),name+f"  ID {sid}",font=small,fill=(239,229,203))
         path=f"art/storybook/icon_skill_{cls}_{sid}.png"
         old=subprocess.run(["git","-C",str(ROOT),"show",f"{BASE}:{path}"],capture_output=True,check=True).stdout
-        source_paths=(io.BytesIO(old),ROOT/path,candidate_dir/f"icon_v2_{cls}_{sid}.png")
+        detailed=subprocess.run(["git","-C",str(ROOT),"show",f"{DETAIL_BASE}:{path}"],capture_output=True,check=True).stdout
+        source_paths=(io.BytesIO(old),io.BytesIO(detailed),candidate_dir/f"icon_v2_{cls}_{sid}.png")
         for j,source in enumerate(source_paths):
             with Image.open(source) as im:
                 assert im.size==(64,64),source
                 icon=im.convert("RGBA").resize((74,74),Image.Resampling.NEAREST)
             tri.paste(icon,(x+7+j*80,y+63),icon)
-        for j,caption in enumerate(("OLD","CURRENT","V2 TEST")):
+        for j,caption in enumerate(("ORIGINAL","BATCH 01","V2 APPROVED")):
             dd.text((x+7+j*80,y+145),caption,font=small,fill=(244,218,166))
         dd.line((x+10,y+170,x+242,y+170),fill=(147,115,74))
-        for j,line in enumerate(("One action silhouette","One effect cue","Reduced internal detail","Candidate: not active")):
+        for j,line in enumerate(("One action silhouette","One effect cue","Reduced internal detail","V2: live for these 10")):
             dd.text((x+11,y+183+j*22),line,font=small,fill=(244,231,205))
     three=ROOT/"docs/images/icon_v2_three_way_comparison.png"
     tri.save(three,optimize=True)
