@@ -396,6 +396,12 @@ const QUESTS := {
 		"ask": "Five Sparks will preserve the survey tools and both charts. The bright object can remain unidentified."},
 	"quiet_ledger": {"giver": "nima", "name": "Keep the Quiet Ledger", "kind": "bring", "target": "mist", "count": 5, "coins": 380, "xp": 560, "reward": {"tonic": 2},
 		"ask": "Five Mist Drops will preserve both measurements without naming a cause. Some questions should survive us."},
+	# M24: first-game local finale. Only offered after the original Chimecross Chorus.
+	# Regional M16-M20 evidence remains optional; combat + material repair are finite.
+	"m24_watch": {"giver": "lantern-keeper", "name": "The Last Lantern Watch", "kind": "kill", "target": "discord", "count": 3, "coins": 210, "xp": 450, "reward": {"potion_red": 2},
+		"ask": "The lantern crossing is unsafe after dusk. Quiet three Discords anywhere along the roads, then bring me word so we can brace the passage."},
+	"m24_lantern": {"giver": "lantern-keeper", "name": "A Crossing That Holds", "kind": "bring", "target": "bark", "count": 4, "after": ["m24_watch"], "coins": 350, "xp": 650, "reward": {"tonic": 2},
+		"ask": "Bring four Rootbark to brace the lantern crossing. We can make the road safe without deciding which old records are true."},
 	"medicine": {"giver": "morel", "name": "Mushroom Medicine", "kind": "bring", "target": "bark", "count": 6, "coins": 120, "xp": 260, "reward": {"tonic": 2},
 		"ask": "Six Rootbark to steep with the glowcaps."},
 	"lanterns": {"giver": "wick", "name": "Relight the Way", "kind": "bring", "target": "mist", "count": 6, "coins": 90, "xp": 320, "reward": {"charm_0": 1},

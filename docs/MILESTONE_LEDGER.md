@@ -34,7 +34,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M21 | MERGED PILOT / NATIVE PASS; DEVICE QA OPEN | Four resource-funded region-locked Field Journal professions | Save/serialization, economy, native journal and mobile UI acceptance pending |
 | M22 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | First-clear finite dungeon biome caches preserving repeatable drops | Duplicate/first-clear logic and native regression PASS; balancing and mobile QA pending |
 | M23 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Companion HP-ratio preservation, overhead health and downed state | Five-callings native regression PASS; overhead accessibility and mobile party QA pending |
-| M24 | PREPARATORY JOURNAL SLICE / CLIMAX PLANNED | Cross-region Converging Accounts displays only discovered records; first-game climax and Cloudgrove callback not implemented | Owner-approved ending, gameplay, save and native/mobile QA pending; see CURRENT_BUILD_WAVE_SPECIES_AND_STORY.md |
+| M24 | FIRST PLAYABLE SLICE / NATIVE PASS; DEVICE QA OPEN | Chimecross lantern-crossing climax, three-Discord watch, four-Rootbark repair, visible braces, finite rewards and saved Cloudgrove callback | [Milestone 24](MILESTONE_24.md); focused smoke and Godot regression passed; final Web, device and owner story/visual approval tracked separately |
 | M25 | PARTIAL MERGED / RELEASE GATE OPEN | Offline save-fixture checker; full solo beta/release still pending | Godot 4.7.2 main-derived selftest completed with zero failures on Dec 6; Python save fixtures passed; representative legacy/current saves, recovery, physical mobile and publishing pending |
 
 ## Conditional hosted multiplayer, not currently public MMO

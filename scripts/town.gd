@@ -6,6 +6,7 @@ const Items := preload("res://scripts/items.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Unit := preload("res://scripts/unit.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
+const M24 := preload("res://scripts/m24_finale.gd")
 
 const REACH := 2.1
 ## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
@@ -43,6 +44,9 @@ var names := {}
 var marks := {}
 var walks := {}
 var use_cd := 0.0
+var finale_light: OmniLight3D
+var finale_sign: Label3D
+var finale_beacon: Node3D
 
 func setup(g: Node) -> void:
 	game = g
@@ -77,6 +81,44 @@ func setup(g: Node) -> void:
 			var points: Array = [n.at]
 			points.append_array(route.points)
 			walks[id] = {"points": points, "next": 1, "rest": route.start, "dir": 0}
+	# Persistent local consequence, not a repaired Great Bell or new lore entity.
+	finale_light = OmniLight3D.new()
+	finale_light.light_color = Color("ffe6a2")
+	finale_light.light_energy = 1.2
+	finale_light.omni_range = 6.0
+	finale_light.position = Vector3(4.7, 2.2, 2.7)
+	game.world.add_child(finale_light)
+	finale_beacon = _finale_beacon()
+	game.world.add_child(finale_beacon)
+	finale_sign = _label(Vector3(4.7, 2.48, 2.7), "SAFE LANTERN CROSSING", Color("fbe7b5"), 30)
+	finale_light.visible = M24.complete(game.flags)
+	finale_sign.visible = M24.complete(game.flags)
+	finale_beacon.visible = M24.complete(game.flags)
+
+## A small permanent passage brace, built from collision-free wooden geometry.
+func _finale_beacon() -> Node3D:
+	var frame := Node3D.new()
+	frame.position = Vector3(4.7, 0.0, 2.7)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color("78533b")
+	wood.roughness = 0.86
+	var trim := StandardMaterial3D.new()
+	trim.albedo_color = Color("c89e5f")
+	trim.roughness = 0.79
+	for part in [
+		[Vector3(-0.62, 0.75, 0), Vector3(0.14, 1.5, 0.16), wood],
+		[Vector3(0.62, 0.75, 0), Vector3(0.14, 1.5, 0.16), wood],
+		[Vector3(0, 1.57, 0), Vector3(1.38, 0.16, 0.22), wood],
+		[Vector3(0, 1.54, -0.13), Vector3(1.17, 0.075, 0.06), trim],
+	]:
+		var post := MeshInstance3D.new()
+		var block := BoxMesh.new()
+		block.size = part[1]
+		post.mesh = block
+		post.material_override = part[2]
+		post.position = part[0]
+		frame.add_child(post)
+	return frame
 
 func _label(at: Vector3, text: String, color: Color, size: int) -> Label3D:
 	var l := Label3D.new()
@@ -94,6 +136,12 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	use_cd = maxf(0.0, use_cd - delta)
+	if is_instance_valid(finale_light):
+		finale_light.visible = M24.complete(game.flags)
+	if is_instance_valid(finale_sign):
+		finale_sign.visible = M24.complete(game.flags)
+	if is_instance_valid(finale_beacon):
+		finale_beacon.visible = M24.complete(game.flags)
 	var frame := int(Time.get_ticks_msec() / 330)
 	var walk_frame := 4 + int(Time.get_ticks_msec() / 110) % 6
 	var player_at: Vector3 = game.player.global_position
@@ -202,6 +250,8 @@ func quest_of(npc: String) -> String:
 	if npc == "nima" and WorldMoments.clue_count(game.flags, "silent_root") < 3:
 		return ""
 	for q in Items.QUESTS:
+		if str(q).begins_with("m24_") and not M24.unlocked(game.flags):
+			continue
 		if Items.QUESTS[q].giver == npc and not game.flags.quests.get(q, {}).get("done", false) \
 				and Items.QUESTS[q].get("after", []).all(func(p): return game.flags.quests.get(p, {}).get("done", false)):
 			return q
@@ -260,6 +310,9 @@ func finish(q: String) -> bool:
 		gain_rep(d.rep)
 	if d.has("region"):
 		game.add_resonance(d.region, 12)
+	if q == M24.LAST:
+		game.hud.banner("Chimecross Holds", "The lantern crossing is safe. The larger Bell remains a mystery.")
+		game.say(M24.sky_acknowledgement(game.flags))
 	game.save_game()
 	return true
 

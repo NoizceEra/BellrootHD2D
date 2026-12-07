@@ -2,6 +2,8 @@
 
 **Pre-M24 acceptance checkpoint:** [Engineering acceptance results](PRE_M24_GATE_REPORT.md) — the M15–M23 targeted native suite (18 focused checks across completed and resumed runs), Godot 4.7.2 full self-test (zero failures), and fresh Web release export passed. Browser gameplay, storage persistence and physical iOS/Android QA remain open. This is an engineering handoff to M24, not automatic production release.
 
+**M24 implementation wave:** [A Crossing That Holds](MILESTONE_24.md) — finite Chimecross watch and Rootbark repair, permanent local lantern marker, optional discovery records, and saved Cloudgrove branch callback. This is a first playable local finale with native gameplay, save and visual QA passed; it is not a definitive Great Bell explanation or approved public/mobile release.
+
 **Native QA checkpoint:** Godot 4.7.2 imported the project, `story_convergence_smoke.gd` passed, and the full desktop `-- --selftest` completed with zero failures. These are native tests, not a mobile/WebGL or deployed-site certification.
 
 **Current build wave:** [Species art QA and Converging Accounts](CURRENT_BUILD_WAVE_SPECIES_AND_STORY.md) adds a true in-repository 80px frog/turtle/owl comparison board and optional already-discovered regional Field Notes; it does **not** add unapproved species, an M24 ending, or a public launch.

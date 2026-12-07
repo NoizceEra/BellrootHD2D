@@ -18,6 +18,7 @@ const Community := preload("res://scripts/community.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const StoryConvergence := preload("res://scripts/story_convergence.gd")
+const M24 := preload("res://scripts/m24_finale.gd")
 const Professions := preload("res://scripts/professions.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 
@@ -512,6 +513,10 @@ func _talk() -> void:
 			_button(col, pick[1], func():
 				if game.town.choose_sky(pick[0]):
 					close(), 220.0)
+	if npc == "lantern-keeper" and M24.unlocked(game.flags):
+		_text(col, "The lantern crossing needs a night watch and new braces. We can safeguard a road without naming what broke the first Bell.", 14, Color("bfe8c0"), 440.0)
+		if M24.complete(game.flags):
+			_text(col, M24.ending(game.flags), 14, Color("f4ead4"), 440.0)
 	var q: String = game.town.quest_of(npc)
 	if q != "":
 		var d: Dictionary = game.town.quest_data(q)
@@ -772,6 +777,13 @@ func _journal() -> void:
 				_text(body, "%s  (%d/%d recovered)" % [account.title, account.found, account.total], 15, Color("bfe8c0"), 520.0)
 				for record in account.observations:
 					_text(body, str(record.name) + ": " + str(record.record), 13, Color("f4ead4"), 520.0)
+		if M24.unlocked(game.flags):
+			hud.divider(body)
+			hud._heading(body, "Chimecross Finale: A Crossing That Holds", 18, Color("ffd84a"))
+			if M24.complete(game.flags):
+				_text(body, M24.ending(game.flags), 14, Color("f4ead4"), 520.0)
+			else:
+				_text(body, "Mina's lantern crossing is in danger. Complete the final two local commissions; evidence from other regions is optional.", 14, Color("f4ead4"), 520.0)
 		hud._heading(body, "The Bellkeeper's Primer", 18, Color("ffd84a"))
 		_text(body, "We were taught that the Great Tree holds our world, and the Bell gives its passing ages a rhythm. Yet even our elders disagree about what came before. A repaired bell can help a village without answering every question about the Great Bell.", 15, Color("f4ead4"), 520.0)
 		_text(body, "Different places keep different stories. Ask, listen, and leave room for what you do not yet know.", 14, Color("c8c0e0"), 520.0)

@@ -1,7 +1,7 @@
 # Bellroot — Regional Story Convergence and First-Game Climax Treatment
 
 **Date:** December 6, 2026
-**Status:** DESIGN PROPOSAL for owner approval; not gameplay implementation, not locked canon.
+**Status:** The proposed *local* Chimecross resolution is now implemented as M24's first playable slice; this document remains the historical design treatment, not locked cosmological canon. See [Milestone 24](MILESTONE_24.md).
 **Dependencies:** [Narrative GDD](NARRATIVE_GDD.md), [Milestone Ledger](MILESTONE_LEDGER.md), [Regional/world GDD](WORLD_AND_MULTIPLAYER_GDD.md), [Species approval gate](SPECIES_ART_APPROVAL_GATE.md).
 
 ## Intent

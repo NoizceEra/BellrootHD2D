@@ -20,6 +20,7 @@ const Dungeon := preload("res://scripts/dungeon.gd")
 const Zones := preload("res://scripts/zones.gd")
 const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
+const M24 := preload("res://scripts/m24_finale.gd")
 const Look := preload("res://scripts/look.gd")
 const Items := preload("res://scripts/items.gd")
 const Lore := preload("res://scripts/lore.gd")
@@ -879,6 +880,14 @@ func quest_info() -> Array:
 					return ["The Other Bells", "Restore bells  %d/%d\nNext: %s" % [f.bells_restored.size(), Data.GUARDIANS.size(), zone_at(Data.GUARDIANS[id].at)], Data.GUARDIANS[id].at]
 		if not f.chorus:
 			return ["The Chorus", "Return to Elder Wren", villager.position]
+		if M24.unlocked(f):
+			match M24.stage(f):
+				"watch":
+					return ["The Last Lantern Watch", "Speak to Mina, the Chimecross Lantern Keeper; keep the crossing clear of Discords.", Items.NPCS["lantern-keeper"].at]
+				"lantern":
+					return ["A Crossing That Holds", "Bring four Rootbark to Mina and brace the lantern crossing.", Items.NPCS["lantern-keeper"].at]
+				"complete":
+					return ["Chimecross Holds", "The crossing is safer. Other roads, witnesses and unanswered questions remain.", Items.NPCS["lantern-keeper"].at]
 		return ["Chimecross Rings Again", "Explore freely", villager.position]
 	if f.warden:
 		return ["Homecoming", "Return to Elder Wren", villager.position]
