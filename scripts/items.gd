@@ -9,6 +9,12 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"lantern_amber": {"name": "Lantern Amber", "kind": "material", "icon": "lantern_amber", "rarity": 1, "value": 24, "desc": "Warm resin from a Reedmarsh Lantern Snail. Keeps the chill out of broth."},
+	"rime_quill": {"name": "Rime Tuft", "kind": "material", "icon": "rime_quill", "rarity": 1, "value": 28, "desc": "Glassy fur from Glasswater's Rimeback Hares. Stays cold next to the forge."},
+	"kite_membrane": {"name": "Kitefin Veil", "kind": "material", "icon": "kite_membrane", "rarity": 1, "value": 22, "desc": "A papery fin shed by a Kitefin Ray. Holds a little of Cloudgrove's wind."},
+	"lantern_broth": {"name": "Lantern Broth", "kind": "use", "icon": "lantern_broth", "rarity": 2, "value": 52, "cleanse": ["slow"], "shield": 0.22, "desc": "Clears slow and shields you for 22% of your maximum health."},
+	"rimeglass_loop": {"name": "Rimeglass Loop", "kind": "gear", "slot": "ring", "tier": 2, "req": 22, "icon": "rimeglass_loop", "rarity": 3, "value": 730, "stats": {"haste": 0.065, "ward": 0.025}, "desc": "A Glasswater ring for quicker skills and a little extra protection."},
+	"gale_thread": {"name": "Gale-Thread Charm", "kind": "gear", "slot": "charm", "tier": 1, "req": 12, "icon": "gale_thread", "rarity": 2, "value": 480, "stats": {"cost": 0.08, "speed": 0.05}, "desc": "Cloudgrove thread that takes some of the effort out of travel and casting."},
 	"wood": {"name": "Resonant Wood", "kind": "story", "icon": "wood", "rarity": 1, "value": 0, "desc": "Hums when tapped. Needed for the Rain Bell."},
 	"silver": {"name": "Cloudsilver", "kind": "story", "icon": "silver", "rarity": 2, "value": 0, "desc": "Cold as high air. Needed for the Rain Bell."},
 	"dew": {"name": "Dewberry", "kind": "story", "icon": "dew", "rarity": 1, "value": 0, "desc": "A Chorling cannot resist one."},
@@ -134,6 +140,9 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["cauldron", "lantern_broth", 1, {"lantern_amber": 2, "mist": 1}, 9],
+	["forge", "rimeglass_loop", 1, {"rime_quill": 3, "shard": 2}, 145],
+	["forge", "gale_thread", 1, {"kite_membrane": 3, "feather": 2}, 90],
 	["cauldron", "potion_red", 2, {"pith": 2}, 0],
 	["cauldron", "potion_blue", 2, {"mist": 2}, 0],
 	["cauldron", "tonic", 1, {"spark": 2, "feather": 1}, 10],
@@ -234,7 +243,7 @@ const SHOPS := {
 	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
-const DROPS := {"imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
+const DROPS := {"lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
 
 const SALVAGE_BASE := {
 	"staff": "mist", "sword": "spark", "bow": "feather", "hammer": "bark", "hook": "mist",

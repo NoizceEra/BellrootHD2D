@@ -1185,7 +1185,7 @@ func refresh(delta: float) -> void:
 		target_name.text = "%s   Lv %d" % [t.title, t.level]
 		_set_bar(target_bar, t.hp, t.max_hp, "%d / %d" % [ceili(t.hp), int(t.max_hp)])
 		var info := "Weak: %s" % Data.ELEMENT_NAMES.get(t.weak, t.weak.capitalize())
-		if t.has_method("is_discord") and t.is_discord():
+		if Data.ENEMIES.get(t.kind, {}).has("rule"):
 			info = "%s\n%s" % [Data.ENEMIES[t.kind].rule, info]
 		if t.element != "none":
 			info += "    Resists: %s" % Data.ELEMENT_NAMES.get(t.element, t.element.capitalize())

@@ -479,7 +479,104 @@ def murmur(root):
         ball(b, (math.cos(a) * 0.34, math.sin(a) * 0.2, 0.22 + math.sin(a * 2) * 0.12), (0.045, 0.045, 0.045), halo, True)
     return {"body": b, "legs": [], "arms": [], "wings": []}
 
-KINDS = {f.__name__: f for f in (imp, wisp, beetle, golem, skeleton, bat, treant, yeti, scorpion, boss, drizzlet, fogwarden, rimewarden, stormwarden, puffernote, mossbell, hushcap, snarl, shrill, knell, cindersong, knockroot, thundersnoot, glimmermoth, murmur)}
+def lanternsnail(root):
+    """Reedmarsh grazer: a luminescent shell with a nest of curled reeds."""
+    moss, deep, fern = (99, 169, 101), (27, 80, 71), (170, 219, 120)
+    shell, amber, seam = (61, 106, 95), (249, 192, 79), (159, 111, 47)
+    b = pivot(root, (0, 0.02, 0.24))
+    ball(b, (0, -0.01, -0.02), (0.36, 0.60, 0.20), deep)
+    ball(b, (0, -0.08, 0.06), (0.35, 0.50, 0.20), moss)
+    ball(b, (0, 0.21, 0.42), (0.39, 0.40, 0.47), shell)
+    for side in (-1, 1):
+        ball(b, (side * 0.28, 0.21, 0.45), (0.12, 0.31, 0.36), seam)
+        ball(b, (side * 0.33, 0.21, 0.45), (0.085, 0.245, 0.29), amber)
+        pts = []
+        for i in range(24):
+            a = i / 23 * math.tau * 1.38
+            r = 0.239 * (1 - 0.92 * i / 23)
+            pts.append((side * 0.414, 0.19 + math.cos(a) * r, 0.44 + math.sin(a) * r * 1.13))
+        for u, v in zip(pts, pts[1:]):
+            rod(b, u, v, 0.017, seam)
+    ball(b, (0, -0.37, 0.16), (0.26, 0.23, 0.20), moss)
+    ball(b, (0, -0.47, 0.09), (0.18, 0.16, 0.13), fern)
+    ball(b, (0, -0.616, 0.116), (0.088, 0.025, 0.019), deep)
+    arms = []
+    for side in (-1, 1):
+        a = pivot(b, (side * 0.11, -0.43, 0.24))
+        rod(a, (0, 0, 0), (side * 0.09, -0.07, 0.31), 0.035, moss)
+        ball(a, (side * 0.09, -0.07, 0.31), (0.084, 0.08, 0.078), fern)
+        ball(a, (side * 0.086, -0.128, 0.31), (0.036, 0.031, 0.04), BLACK, True)
+        ball(a, (side * 0.075, -0.151, 0.33), (0.014, 0.012, 0.015), WHITE, True)
+        arms.append(a)
+    for x,y,z in [(-0.12,0.25,.87),(0.09,.39,.83),(0.17,.21,.82)]:
+        rod(b,(x,y,z),(x*.9,y+.12,z+.17),.018,deep)
+        l=ball(b,(x*.9,y+.12,z+.17),(.070,.106,.026),fern)
+        l.rotation_euler.x = .5
+    return {"body": b, "legs": [], "arms": arms, "wings": []}
+
+
+def rimehare(root):
+    """Glasswater snow runner: frosted ears, dark mitts and a crystal ruff."""
+    fur, snow, ink, ice = (171, 207, 227), (236, 248, 246), (51, 80, 114), (91, 197, 222)
+    b = pivot(root, (0, 0, .38))
+    ball(b, (0, .12, .16), (.33, .36, .30), fur)
+    ball(b, (0, -.20, .26), (.25, .24, .28), snow)
+    ball(b, (0, -.29, .54), (.28, .26, .26), snow)
+    for s in (-1, 1):
+        ear = ball(b, (s*.15, -.21, .89), (.103, .116, .305), fur)
+        ear.rotation_euler.y = s*.25
+        inner = ball(b, (s*.15, -.307, .92), (.051, .033, .204), ice)
+        inner.rotation_euler.y = s*.25
+        ball(b, (s*.18, -.44, .45), (.14,.12,.108), snow)
+        ball(b, (s*.14, -.515, .58), (.067,.043,.082), ink, True)
+        ball(b, (s*.137-.014, -.552, .607), (.022,.010,.024), (255,248,221), True)
+        cone(b, (s*.23, -.35, .29), .08,.01,.25, ice, (math.pi, s*.54, 0))
+    ball(b, (0, -.56, .495), (.062, .047, .045), (112,86,125))
+    ball(b, (0, .43, .22), (.15,.13,.13), snow)
+    arms = [limb(b,(s*.18,-.24,.10),(s*.04,-.10,-.33),.07,fur,ink,.082) for s in (-1,1)]
+    legs = []
+    for s in (-1,1):
+        leg=pivot(root,(s*.224,.18,.33))
+        ball(leg,(s*.022,-.015,-.041),(.134,.169,.20),fur)
+        ball(leg,(s*.02,-.095,-.231),(.124,.226,.075),ink)
+        ball(leg,(s*.018,-.194,-.198),(.097,.111,.032),ice)
+        legs.append(leg)
+    return {"body":b,"legs":legs,"arms":arms,"wings":[]}
+
+
+def cloudray(root):
+    """Cloudgrove sky ray: a paper-kite shape with long fins and a tassel tail."""
+    plum, blue, pearl, gold = (66,56,113), (106,159,205), (222,238,234), (249,193,90)
+    b=pivot(root,(0,0,.28))
+    ball(b,(0,.06,.34),(.31,.54,.17),blue)
+    ball(b,(0,-.11,.25),(.27,.42,.11),pearl)
+    ball(b,(0,-.31,.36),(.31,.26,.16),blue)
+    for s in (-1,1):
+        ball(b,(s*.135,-.51,.39),(.063,.050,.068),plum,True)
+        ball(b,(s*.141-.015,-.551,.413),(.015,.010,.021),WHITE,True)
+        cone(b,(s*.20,-.52,.43),.09,.006,.25,plum,(math.pi*.52,s*.37,0))
+    ball(b,(0,-.551,.30),(.085,.017,.023),plum)
+    wings=[]
+    for s in (-1,1):
+        w=pivot(b,(s*.18,.02,.32))
+        fin=ball(w,(s*.34,.035,.01),(.405,.35,.06),plum)
+        fin.rotation_euler.z=s*.28
+        fin=ball(w,(s*.32,-.005,.047),(.37,.285,.045),blue)
+        fin.rotation_euler.z=s*.25
+        cone(w,(s*.60,.07,.018),.175,.0,.49,blue,(0,s*math.pi/2,-s*.34))
+        rod(w,(s*.10,-.12,.091),(s*.55,-.04,.072),.018,gold)
+        for i in range(2):
+            ball(w,(s*(.42+i*.12),-.083+i*.11,.073),(.067,.11,.018),pearl)
+        wings.append(w)
+    tail=pivot(b,(0,.49,.29))
+    tail_points=[(0,0,0),(.06,.26,-.02),(.12,.53,-.12),(.03,.75,-.03)]
+    for u,v in zip(tail_points,tail_points[1:]):
+        rod(tail,u,v,.035,plum)
+    l=ball(tail,(.03,.75,-.03),(.102,.15,.036),gold)
+    l.rotation_euler.z=-.3
+    return {"body":b,"legs":[],"arms":[tail],"wings":wings}
+
+KINDS = {f.__name__: f for f in (imp, wisp, beetle, golem, skeleton, bat, treant, yeti, scorpion, boss, drizzlet, fogwarden, rimewarden, stormwarden, puffernote, mossbell, hushcap, snarl, shrill, knell, cindersong, knockroot, thundersnoot, glimmermoth, murmur, lanternsnail, rimehare, cloudray)}
 
 def pose(r, rest, col):
     for o, (loc, rot) in rest.items():
@@ -533,11 +630,16 @@ def render_kind(name):
     sc = setup_scene()
     sc.render.resolution_x = sc.render.resolution_y = size
     root = pivot(None, (0, 0, 0.18 if name == "boss" or name.endswith("warden") else {"scorpion": 0.12}.get(name, 0.0)))
+    # The attack and flight poses need room to bank without clipping the atlas cell.
+    fit = {"lanternsnail": 0.82, "rimehare": 0.83, "cloudray": 0.73}.get(name, 1.0)
+    root.scale = (fit, fit, fit)
+    if fit < 1.0:
+        root.location.z += 0.43 if name == "cloudray" else 0.25  # preserve the outline at the lowest attack pose
     rig = KINDS[name](root)
     bpy.context.view_layer.update()
     rest = {o: (o.location.copy(), o.rotation_euler.copy()) for o in bpy.data.objects if o.type == "EMPTY" and o is not root}
     sheet = np.zeros((size * 8, size * COLS, 4), dtype=np.float32)
-    sc.render.filepath = tmp = os.path.join(tempfile.gettempdir(), "foe_frame.png")
+    sc.render.filepath = tmp = os.path.join(tempfile.gettempdir(), f"bellroot_foe_{os.getpid()}_{name}.png")
     for d in range(8):
         root.rotation_euler = (0, 0, d * math.pi / 4)
         for col in range(COLS):

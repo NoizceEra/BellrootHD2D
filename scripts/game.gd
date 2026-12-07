@@ -150,9 +150,10 @@ func setup(w: Node3D, p: Node3D) -> void:
 				_spawn(e[0], beside, ZONE_LEVEL[zone_at(at)])
 	for zone in Zones.LIST:
 		for i in Zones.SPOTS.size():
-			var foe := _spawn(zone.foes[i % zone.foes.size()], Zones.spawn_at(zone, i), Zones.spawn_level(zone, i))
-			foe.title = "%s %s" % [zone.prefix, foe.title]
-			foe.base_tint = zone.tint
+			var foe := _spawn(Zones.foe_at(zone, i), Zones.spawn_at(zone, i), Zones.spawn_level(zone, i))
+			if not Data.ENEMIES[foe.kind].get("wild", false):
+				foe.title = "%s %s" % [zone.prefix, foe.title]
+				foe.base_tint = zone.tint
 			if i == Zones.ELDER:
 				foe.make_elite()
 	for f in Cloudgrove.FOES:

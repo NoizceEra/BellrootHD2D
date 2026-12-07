@@ -41,7 +41,10 @@ const FOES := [["bat", -33, -29, 9], ["bat", -23, -31, 9], ["wisp", -31, -35, 10
 	["shrill", 21, -67, 13, ["Squallcaller", Color(0.8, 0.95, 1.4), false]],
 	["golem", 36, -65, 13, ["Broken Wind Sentinel", Color(0.8, 1.1, 1.3), false]],
 	["snarl", 28, -68, 13, ["Cloudburrow", Color(0.8, 0.9, 1.25), false]],
-	["knell", 36.5, -70.5, 14, ["Galecrest Tollkeeper", Color(0.85, 1.0, 1.6), true]]]
+	["knell", 36.5, -70.5, 14, ["Galecrest Tollkeeper", Color(0.85, 1.0, 1.6), true]],
+	["cloudray", 23, -58, 12, ["Kitefin Ray", Color.WHITE, false]],
+	["cloudray", 32, -59, 12, ["Kitefin Ray", Color.WHITE, false]],
+	["cloudray", 29, -64, 13, ["Kitefin Ray", Color.WHITE, false]]]
 
 static func foe_style(row: Array) -> Dictionary:
 	if row.size() < 5:

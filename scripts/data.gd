@@ -67,6 +67,9 @@ static func foe_dmg_mult(level: int) -> float:
 	return (1.0 + 0.14 * (level - 1)) * (1.0 + 0.03 * maxi(0, level - 10))
 
 const ENEMIES := {
+	"lanternsnail": {"name": "Lantern Snail", "element": "earth", "weak": "lightning", "hp": 118, "dmg": 10, "speed": 1.5, "xp": 48, "size": 1.5, "fly": 0.0, "wild": true, "rule": "Pulls into its shell. Leave the amber ring before it opens."},
+	"rimehare": {"name": "Rimeback Hare", "element": "ice", "weak": "fire", "hp": 85, "dmg": 9, "speed": 3.25, "xp": 46, "size": 1.31, "fly": 0.0, "wild": true, "rule": "Pins a burst of frost to your last position. Keep moving."},
+	"cloudray": {"name": "Kitefin Ray", "element": "wind", "weak": "lightning", "hp": 92, "dmg": 9, "speed": 2.55, "xp": 44, "size": 1.49, "fly": 0.55, "wild": true, "rule": "A marked wind lane shows where it will strike. Sidestep."},
 	"imp": {"name": "Pith Forager", "element": "fire", "weak": "ice", "hp": 70, "dmg": 8, "speed": 2.6, "xp": 30, "size": 1.0, "fly": 0.0},
 	"golem": {"name": "Root Warden", "element": "earth", "weak": "lightning", "hp": 150, "dmg": 13, "speed": 1.6, "xp": 50, "size": 1.35, "fly": 0.0},
 	"beetle": {"name": "Storm Drummer", "element": "lightning", "weak": "steel", "hp": 90, "dmg": 9, "speed": 2.8, "xp": 40, "size": 1.0, "fly": 0.0},
