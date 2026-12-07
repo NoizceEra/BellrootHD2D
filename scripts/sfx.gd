@@ -17,6 +17,11 @@ func _ready() -> void:
 		players.append(p)
 	streams = {
 		"cast": _tone(520, 880, 0.14, 0.25, 0.0), "arrow": _tone(900, 300, 0.1, 0.1, 0.5),
+		"bell_cast": _bell(523.0, 0.42, 0.19), "frost_cast": _tone(860, 340, 0.25, 0.16, 0.42),
+		"wind_cast": _tone(420, 1080, 0.21, 0.15, 0.58), "spark_cast": _tone(1120, 210, 0.12, 0.19, 0.60),
+		"earth_cast": _tone(190, 75, 0.24, 0.30, 0.44), "root_cast": _tone(340, 560, 0.22, 0.18, 0.32),
+		"frost_hit": _tone(930, 175, 0.18, 0.20, 0.51), "spark_hit": _tone(1150, 95, 0.11, 0.23, 0.70),
+		"earth_hit": _tone(150, 48, 0.22, 0.28, 0.58),
 		"strike": _tone(300, 90, 0.12, 0.2, 0.7), "hit": _tone(220, 70, 0.1, 0.3, 0.45),
 		"hurt": _tone(160, 60, 0.18, 0.35, 0.3), "boom": _tone(120, 35, 0.45, 0.5, 0.6),
 		"heal": _tone(440, 1050, 0.35, 0.22, 0.0), "shield": _tone(300, 600, 0.3, 0.22, 0.05),
@@ -97,6 +102,8 @@ func set_music(on: bool) -> void:
 	_apply()
 
 func play(name: String) -> void:
+	if players.is_empty() or not streams.has(name):
+		return
 	var p := players[next]
 	next = (next + 1) % players.size()
 	p.stream = streams[name]

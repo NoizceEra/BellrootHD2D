@@ -14,7 +14,11 @@
 
 **M25 comprehensive solo release-candidate gate:** [M25 engineering plan and acceptance matrix](MILESTONE_25.md). Save validation now covers actual current, older-class and M24 saves including Field Wardrobe; candidate package hashes, phone-sized UI and reproducible manual CI are tracked separately. This is **not** a claim of physical-device acceptance or a Vercel production READY deployment.
 
-**Combat-depth enhancement (separate from M-series numbering):** [All five callings / all three advancement tiers](COMBAT_DEPTH_ALL_TIERS.md) deepen attacks with 15 additional unique, buyable passive traits and stage-specific pixel sprite FX while retaining 45 advancement identities and 90 existing advanced skills. Validation requires the native progression/SkillPanel tests, full regression, Web export and owner balance/device QA; it does **not** mark M1–M25 fully certified.
+**Combat-depth enhancement (separate from M-series numbering):** [Original five-calling wave](COMBAT_DEPTH_ALL_TIERS.md) delivered 15 calling-specific tier traits, 45 advancement identities and 90 existing advanced skills. The subsequent [C01–C12 Combat & Calling Expansion](COMBAT_EXPANSION_C01_C12.md) builds on that baseline: 220 abilities, 210 paid traits, 45 advancements with four actions each, branch-exclusive talents, skill/status reactions, layered sprite VFX and skill UI. Targeted class/progression/persistence tests pass. C07 weapon combo-chain deepening, C08 unique animation art, C09 unique audio, C10 icon polish, C11 balance and C12 device/production certification remain separate acceptance items. **No combat work independently certifies M1–M25.**
+
+**Briarhand typography integration (storybook polish):** [Briarhand in-game font and licensing guide](../art/fonts/README.md) describes the actual Regular/Bold font resources, HUD/skill/dialog/menu/world-label usage, native QA and design provenance. This builds on the existing parchment and root/flower art direction without changing skill IDs, gameplay or M1–M25 acceptance. Desktop and physical mobile typography signoff remain separate visual checks.
+
+**Combat polish Round 3 (feature-branch verification):** [Ability identities, persistent spell VFX, responsive mobile Skills pages](COMBAT_POLISH_WAVE_03.md) and [220-skill static combat balance audit](COMBAT_BALANCE_ROUND3.md) document the pixel icon atlas, deterministic asset generation, runtime checks and release limitations. This advances C08/C10 presentation and initial C11 numerical QA, but does not complete bespoke animations, individual hand-painted art, real encounter tuning or physical phone acceptance.
 
 **Visual art-production roadmap:** [V01–V09 Visual Beautification](VISUAL_BEAUTIFICATION_ROADMAP.md). These are separate art/visual milestones coordinated with the solo RPG M-series; do not confuse visual release gates with finished gameplay milestones.
 Updated December 6, 2026 — working implementation status, not new canon.
@@ -117,3 +121,9 @@ Each finite guardian run still pays repeatable tier gear; the first completion o
 
 ## M23 ally scaling and health clarity pilot
 All recruited companions preserve their current health percentage when levels synchronize instead of being fully healed. The overhead companion label shows a health percentage or downed countdown; explicit revives still work. This does not change the five callings, solo viability, combat kits or eight companion roster. See MILESTONE_23.md; mobile and accessibility testing remain outstanding.
+
+
+### Combat art — illustrated skill icon Batch 01 (December 6, 2026)
+- 50 user-approved illustrated 64x64 PNG icons imported into real Bellroot skill texture paths (five callings, original IDs 0–7 and new base IDs 24–25); the other 170 advancement icons remain procedural until their own illustrations exist.
+- Stable hand-curated skill/name mapping, individual artwork pixel digests, reproducible importer, protected fallback generator, Godot texture smoke and image preview: [ILLUSTRATED_SKILL_ICONS_BATCH_01.md](ILLUSTRATED_SKILL_ICONS_BATCH_01.md).
+- No gameplay, progression, save-format or ability-ID changes. M1–M25, release CI and physical browser/mobile checks retain their existing independent gates; a feature-branch import is not a production deployment.

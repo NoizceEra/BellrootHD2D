@@ -184,6 +184,7 @@ static func furnish(world: Node, lodge: String, c: Vector3) -> void:
 	actor.position = keeper_at
 	world.add_child(actor)
 	var nameplate := Label3D.new()
+	nameplate.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	nameplate.position = keeper_at + Vector3(0, 2.17, 0)
 	nameplate.text = "%s\n<%s>" % [k.keeper, k.job]

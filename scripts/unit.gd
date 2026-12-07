@@ -52,6 +52,7 @@ func build_body(texture: Texture2D, size := 1.0, pixel := 0.04) -> void:
 	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	plate.no_depth_test = true
 	plate.render_priority = 5
+	plate.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	plate.font_size = 30
 	plate.outline_size = 10
 	plate.pixel_size = 0.006

@@ -6,6 +6,8 @@
 const Data := preload("res://scripts/data.gd")
 const Paths := preload("res://scripts/paths.gd")
 const CallingTraits := preload("res://scripts/calling_traits.gd")
+const BranchMastery := preload("res://scripts/branch_mastery.gd")
+const AdvancedArts := preload("res://scripts/advanced_arts.gd")
 const LEVEL_CAP := 50
 const MAX_RANK := 3
 const MOD_LEVEL := 4
@@ -149,6 +151,8 @@ static func base(cls: String, id: String) -> Dictionary:
 	var i := index(id)
 	if i < 0 or not KITS.has(from):
 		return {}
+	if i >= Paths.EXTRA_BASE_FIRST and i < Paths.EXTRA_ADVANCEMENT_FIRST:
+		return AdvancedArts.extra_base(from, i - Paths.EXTRA_BASE_FIRST)
 	if i >= Paths.FIRST:
 		return Paths.skill(from, i)
 	return Data.CLASSES[from].abilities[i] if i < 4 else EXTRAS[from][i - 4]
@@ -157,6 +161,8 @@ static func unlock_level(id: String) -> int:
 	var i := index(id)
 	if i < 0 or i >= Paths.END_INDEX:
 		return LEVEL_CAP + 1
+	if i >= Paths.EXTRA_BASE_FIRST and i < Paths.EXTRA_ADVANCEMENT_FIRST:
+		return 9 if i == Paths.EXTRA_BASE_FIRST else 12
 	if i >= Paths.FIRST:
 		return Paths.unlock_level(i)
 	if ":" in id:
@@ -168,7 +174,7 @@ static func knows(build: Dictionary, id: String) -> bool:
 	if i < 0 or i >= Paths.END_INDEX:
 		return false
 	if ":" not in id:
-		return i < Paths.FIRST
+		return i < Paths.FIRST or (i >= Paths.EXTRA_BASE_FIRST and i < Paths.EXTRA_ADVANCEMENT_FIRST)
 	var cls := origin("", id)
 	if not KITS.has(cls):
 		return false
@@ -234,6 +240,9 @@ static func set_mod(build: Dictionary, level: int, cls: String, id: String, mod:
 static func can_talent(build: Dictionary, level: int, id: String, cls: String = "") -> bool:
 	if not TALENTS.has(id):
 		var special: Dictionary = CallingTraits.get_trait(id)
+		if special.is_empty():
+			special = BranchMastery.get_trait(id)
+			return not cls.is_empty() and BranchMastery.is_unlocked(cls, build, level, id) and points(build, level) > 0 and talent(build, id) < int(special.get("max", 0))
 		return not cls.is_empty() and CallingTraits.is_unlocked(cls, build, level, id) and points(build, level) > 0 and talent(build, id) < int(special.get("max", 0))
 	var t: Dictionary = TALENTS[id]
 	return level >= int(t.get("level", 1)) and points(build, level) > 0 and talent(build, id) < t.max and path_points(build, t.path) >= t.need
@@ -316,5 +325,6 @@ static func effective(cls: String, build: Dictionary, id: String) -> Dictionary:
 	if kind in ["dash", "charge", "pull", "leap"]:
 		a.cd *= 1.0 - 0.08 * talent(build, "quick_footwork")
 	a = CallingTraits.apply(cls, build, a)
+	a = BranchMastery.apply(build, a)
 	a.cost = roundi(a.cost)
 	return a

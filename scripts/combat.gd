@@ -5,6 +5,7 @@ const Weather := preload("res://scripts/weather.gd")
 const Data := preload("res://scripts/data.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
 const CallingVFX := preload("res://scripts/calling_vfx.gd")
+const CombatReactions := preload("res://scripts/combat_reactions.gd")
 const Lite := preload("res://scripts/lite.gd")
 const SquallFX := preload("res://scripts/squall_fx.gd")
 const BLAST_INTERVAL := 0.5
@@ -51,6 +52,13 @@ func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D) -> void:
 	var fx := PixelFX.spawn(self, id, at, {"height": h, "additive": true})
 	if fx != null:
 		fx.auto_free()
+	# Layered, lightweight secondary sprites: distinctive tier and skill type.
+	if not Lite.on() and tier >= 1:
+		var accent: String = CallingVFX.accent(cls, tier, kind)
+		if not accent.is_empty() and accent != id:
+			var second := PixelFX.spawn(self, accent, at + Vector3(0, 0.16, 0), {"height": h * 0.68, "additive": true, "alpha": 0.70})
+			if second != null:
+				second.auto_free()
 
 func glow(c: Color, energy := 2.5, alpha := 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -165,6 +173,8 @@ func _hit(caster: Node, foe: Node, a: Dictionary, k: float) -> void:
 	if not is_instance_valid(caster) or not is_instance_valid(foe) or not foe.alive:
 		return
 	var amount: float = a.dmg * k
+	var reaction: Dictionary = CombatReactions.resolve(foe.statuses, a)
+	amount *= float(reaction.mult)
 	if caster == game.player:
 		if caster.talent("execute") > 0 and foe.hp < foe.max_hp * 0.3:
 			amount *= 1.4
@@ -179,11 +189,21 @@ func _hit(caster: Node, foe: Node, a: Dictionary, k: float) -> void:
 	var dealt: float = foe.take_damage(amount, a.get("element", caster.element), caster)
 	if a.get("mod", "") == "leech" and caster.alive:
 		caster.heal(dealt * 0.35)
-	game.sfx.play("hit")
+	var impact_sound: String = CallingVFX.impact_sound(str(a.get("element", caster.element)), str(a.get("kind", "")))
+	game.sfx.play(impact_sound)
 	var push: Vector3 = foe.global_position - caster.global_position
 	push.y = 0
 	if foe.alive and foe.sprite_scale < 1.3 and foe.can_process():
 		foe.move_and_collide(push.normalized() * 0.18)
+	if not foe.alive:
+		return
+	for cleared in reaction.clear:
+		foe.statuses.erase(cleared)
+	if not str(reaction.status).is_empty():
+		foe.apply_status(str(reaction.status), float(reaction.duration))
+		game.float_text(foe.global_position + Vector3(0, 2.4, 0), str(reaction.name), Color("d5f2ff"), 1.15)
+	elif str(reaction.name) != "":
+		game.float_text(foe.global_position + Vector3(0, 2.4, 0), str(reaction.name), Color("f4de8e"), 1.05)
 	if a.has("status"):
 		foe.apply_status(a.status, a.dur)
 
@@ -202,10 +222,14 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 		burst(caster.global_position + Vector3(0, 1, 0), c, 40, 4.0)
 	var from := caster.global_position + Vector3(0, 0.9, 0)
 	var arrow: bool = a.get("style", "") == "arrow"
+	if not Lite.on() and int(a.get("fx_tier", 0)) > 0:
+		var cast_id: String = CallingVFX.cast_accent(str(caster.get("class_id")), int(a.get("fx_tier", 0)))
+		if not cast_id.is_empty():
+			var windup := PixelFX.spawn(self, cast_id, from, {"height": 1.3, "additive": true, "alpha": 0.65})
+			if windup != null:
+				windup.auto_free()
 	caster.attack_pose = 0.36
-	var sounds := {"strike": "strike", "charge": "dash", "dash": "dash", "heal": "heal", "party_heal": "heal",
-		"shield": "shield", "party_shield": "shield", "nova": "boom", "resonance": "bell", "pull": "dash", "leap": "dash"}
-	game.sfx.play("arrow" if arrow else sounds.get(a.kind, "cast"))
+	game.sfx.play(CallingVFX.cast_sound(str(caster.get("class_id")), element, str(a.kind), arrow))
 	match a.kind:
 		"bolt":
 			var dest := foe.global_position + Vector3(0, 0.6, 0)
@@ -285,15 +309,24 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 					if source == null:
 						return
 					if is_winter_field:
+						# Main owns the sustained Squall/Stillwinter blizzard system.
 						if is_instance_valid(storm):
 							storm.hit_wave()
-						game.sfx.play("arrow")
+						game.sfx.play("arrow" if arrow else CallingVFX.impact_sound(element, "blast"))
 					else:
 						burst(at + Vector3(0, 0.4, 0), c, 30, 4.0)
 						ring(at, a.radius, c, 0.3)
 						light_flash(at + Vector3(0, 1, 0), c, 5.0, 0.35)
-						game.sfx.play("arrow" if arrow else "boom")
+						game.sfx.play("arrow" if arrow else CallingVFX.impact_sound(element, "blast"))
+						# Non-winter elemental fields keep the added lightweight wave VFX.
+						if not Lite.on():
+							var field_id: String = CallingVFX.resolved(str(source.get("class_id")), int(a.get("fx_tier", 0)), "blast")
+							if not field_id.is_empty():
+								var field := PixelFX.spawn(self, field_id, at, {"height": minf(a.radius * 1.5, 7.0), "alpha": 0.65, "additive": true})
+								if field != null:
+									field.auto_free()
 						game.shake(0.18)
+
 					if arrow:
 						for n in 9:
 							var spot := at + Vector3(randf_range(-a.radius, a.radius) * 0.7, 0.2, randf_range(-a.radius, a.radius) * 0.7)

@@ -30,10 +30,13 @@ const REGION_ACCENTS := {
 const BELLSTRIKE := preload("res://art/fonts/BellrootBellstrike.ttf")
 const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
 
-var body_font := _serif(500)
-var title_font := _serif(700)
+## Keep original main-branch title and glyph art. The actual custom Briarhand
+## face is primary for body copy and falls back to the bundled serif when needed.
+var body_font: Font = preload("res://art/fonts/Briarhand-Regular.ttf")
+var title_font: Font = preload("res://art/fonts/Briarhand-Bold.ttf")
 var briarhand := FontVariation.new()
 var bellstrike := FontVariation.new()
+
 
 var game: Node
 var root := Control.new()
@@ -103,6 +106,7 @@ var hurt := 0.0
 var toast_time := 0.0
 var banner_time := 0.0
 var zone := ""
+const SkillArt := preload("res://scripts/skill_art.gd")
 var ui_skin := "classic"
 var _skin_textures: Dictionary = {}
 
@@ -113,7 +117,8 @@ func _art(name: String, family := "frame") -> Texture2D:
 		var fresh := "res://art/storybook/%s.png" % suffix
 		var fallback := "panel" if name in ["bloom_hud", "bloom_belt"] else name
 		var old := "res://art/%s/%s.png" % ["icons" if family == "icon" else "ui", fallback]
-		var selected := fresh if ui_skin == "storybook" and ResourceLoader.exists(fresh, "Texture2D") else old
+		var selected := fresh if (name.begins_with("skill_") or ui_skin == "storybook") and ResourceLoader.exists(fresh, "Texture2D") else old
+
 		_skin_textures[key] = load(selected) if ResourceLoader.exists(selected, "Texture2D") else null
 	return _skin_textures[key]
 
@@ -195,7 +200,7 @@ func _skin_tree(n: Node) -> void:
 			var art: Array = n.get_meta("ui_art")
 			n.texture = _art(art[0], art[1])
 		if n is TextureRect and n.has_meta("ui_skill_light"):
-			n.modulate = Color.WHITE if ui_skin == "storybook" and ResourceLoader.exists("res://art/storybook/icon_%s.png" % str(n.get_meta("ui_art")[0]), "Texture2D") else n.get_meta("ui_skill_light")
+			n.modulate = Color.WHITE if (ui_skin == "storybook" or str(n.get_meta("ui_art")[0]).begins_with("skill_")) and ResourceLoader.exists("res://art/storybook/icon_%s.png" % str(n.get_meta("ui_art")[0]), "Texture2D") else n.get_meta("ui_skill_light")
 		if n is ColorRect and n.has_meta("ui_rule"):
 			n.color = Color("a4b48d") if ui_skin == "storybook" else n.get_meta("ui_rule")
 		if n is TextureRect and n.has_meta("ui_sprig"):
@@ -268,6 +273,7 @@ func _panel(margin := 10.0, frame := "panel") -> PanelContainer:
 func _label(parent: Node, text := "", size := 15, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = text
+	l.add_theme_font_override("font", body_font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -379,6 +385,7 @@ func _pin(c: Control, ax: float, ay: float, offset: Vector2) -> void:
 func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.add_theme_font_override("font", body_font)
 	b.custom_minimum_size = Vector2(w, 46)
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_stylebox_override("normal", _frame("button", 8))
@@ -403,10 +410,13 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 
 func build() -> void:
 	briarhand.base_font = BRIARHAND
-	briarhand.fallbacks = [title_font]
+	briarhand.fallbacks = [ThemeDB.fallback_font]
 	bellstrike.base_font = BELLSTRIKE
 	bellstrike.fallbacks = [ThemeDB.fallback_font]
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Glyph fallback keeps symbols, non-English labels and accessibility text legible.
+	body_font.fallbacks = [ThemeDB.fallback_font]
+	title_font.fallbacks = [body_font, ThemeDB.fallback_font]
 	var theme := Theme.new()
 	theme.default_font = body_font
 	root.theme = theme
@@ -906,7 +916,7 @@ func _icon(a: Dictionary, element: String, px: float) -> TextureRect:
 func _skill_tint(t: TextureRect, icon: String, element: String) -> void:
 	var tint: Color = Data.COLORS[element].lightened(0.25)
 	t.set_meta("ui_skill_light", tint)
-	t.modulate = Color.WHITE if ui_skin == "storybook" and ResourceLoader.exists("res://art/storybook/icon_%s.png" % icon, "Texture2D") else tint
+	t.modulate = Color.WHITE if (icon.begins_with("skill_") or ui_skin == "storybook") and ResourceLoader.exists("res://art/storybook/icon_%s.png" % icon, "Texture2D") else tint
 
 func rebuild_hotbar() -> void:
 	for s in slots:
@@ -917,8 +927,9 @@ func rebuild_hotbar() -> void:
 	for i in 4:
 		var a: Dictionary = game.player.ability(i)
 		var s := _action_slot(str(i + 1), 74.0)
-		_set_art(s.icon, "k_" + _skill_kind(a))
-		_skill_tint(s.icon, "k_" + _skill_kind(a), a.element)
+		var skill_name: String = SkillArt.key(game.player.class_id, str(game.player.build().loadout[i]))
+		_set_art(s.icon, skill_name)
+		_skill_tint(s.icon, skill_name, a.element)
 		s.number.text = str(a.cost)
 		s.panel.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -971,12 +982,15 @@ func nav_bar(parent: Node, current: String) -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 3)
 	parent.add_child(r)
+	var compact: bool = root.get_viewport_rect().size.x < 850.0
+	var tab_width: float = clampf((root.get_viewport_rect().size.x - 130.0) / float(MENU.size()), 44.0, 112.0) if compact else 112.0
+	var short_names := {"bag": "Bag", "hero": "Hero", "skills": "Skills", "journal": "Notes", "map": "Map", "wardrobe": "Wear", "options": "Opts"}
 	for entry in MENU:
-		var text: String = entry[1] if touch.active or entry[2] == "" else "%s  %s" % [entry[1], entry[2]]
-		var b := _button(r, text, func(): open_menu(entry[0]), 112.0)
+		var text: String = str(short_names[entry[0]]) if compact else (entry[1] if touch.active or entry[2] == "" else "%s  %s" % [entry[1], entry[2]])
+		var b := _button(r, text, func(): open_menu(entry[0]), tab_width)
 		b.custom_minimum_size.y = 44
-		b.add_theme_font_size_override("font_size", 15)
-		b.add_theme_constant_override("icon_max_width", 17)
+		b.add_theme_font_size_override("font_size", 13 if compact else 15)
+		b.add_theme_constant_override("icon_max_width", 11 if compact else 17)
 		b.set_meta("ui_menu_icon", entry[0])
 		_button_skin(b)
 		if entry[0] == current:

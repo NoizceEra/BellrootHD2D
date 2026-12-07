@@ -122,6 +122,7 @@ func _finale_beacon() -> Node3D:
 
 func _label(at: Vector3, text: String, color: Color, size: int) -> Label3D:
 	var l := Label3D.new()
+	l.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	l.text = text
 	l.modulate = color
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
