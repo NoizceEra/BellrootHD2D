@@ -26,7 +26,7 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	var game: Node = main.game
-	game.save_path = "D:/tmp/bellroot_m24_smoke_temp.json"
+	game.save_path = ProjectSettings.globalize_path("user://bellroot_m24_smoke_temp.json")
 	game.new_game("bellstaff")
 	if Finale.unlocked(game.flags) or game.town.quest_of("lantern-keeper") != "" or game.town.finale_sign.visible:
 		fail("new journey exposed finale too early")

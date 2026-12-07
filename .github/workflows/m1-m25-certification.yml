@@ -1,0 +1,62 @@
+name: Bellroot M1-M25 Native Certification
+
+# Standalone audit of all currently documented solo-game milestones.
+# Does not deploy or claim physical phone/owner acceptance.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'tools/**'
+      - 'main.tscn'
+      - 'project.godot'
+      - '.github/workflows/m1-m25-certification.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bellroot-cert-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  milestone-certification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validate complete milestone records and test portability
+        run: python3 tools/check_milestone_evidence.py
+
+      - name: Native Python save-contract unit tests
+        run: python3 -m unittest discover -s tools -p test_check_save_fixtures.py -v
+
+      - name: Verify current, legacy and M24 save fixtures
+        run: |
+          python3 tools/check_save_fixtures.py \
+            tools/fixtures/m25_current.json \
+            tools/fixtures/m25_legacy.json \
+            tools/fixtures/m25_m24_finale.json
+
+      - name: Install pinned Godot 4.7.2 and import project
+        run: python3 tools/build_web.py
+
+      - name: Full current-source focused milestones and native regression
+        shell: pwsh
+        run: |
+          ./tools/audit_m1_m25.ps1 -ProjectPath (Get-Location).Path -GodotExe (Join-Path (Get-Location).Path '.godot/web_toolchain/Godot_v4.7.2-stable_linux.x86_64')
+
+      - name: Preserve forensic test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bellroot-m1-m25-native-audit
+          path: |
+            build/audit/m1-m25/**
+          if-no-files-found: warn
+          retention-days: 21

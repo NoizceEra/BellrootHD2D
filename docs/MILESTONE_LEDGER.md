@@ -1,5 +1,11 @@
 # Bellroot: Milestone Ledger and Release Gates
 Version 1.1 | December 6, 2026 | Engineering status reconciled with main, not automatic canon approval
+**Dedicated audit goal ACTIVE:** [Bellroot M1–M25 verification and hardening](GOAL_M1_M25_CERTIFICATION.md), [GitHub issue #23](https://github.com/NoizceEra/BellrootHD2D/issues/23). Milestone-level **CERTIFIED** means all relevant requirements, current-main native regression, playable interaction, applicable browser/physical-device tests, and owner signoff have evidence. Historical SHIPPED does not automatically imply this deeper certification.
+
+**M1–M10 original provenance:** individual [M1](MILESTONE_1.md) through [M10](MILESTONE_10.md) recovery records have been created, explicitly **UNDEFINED** until original scope is verified or a retrospective replacement is approved. Do not count these placeholders as completed features.
+
+**M11 evidence report:** [M11 reconstruction](MILESTONE_11.md), Cloudgrove and historical event gates; fresh focused native audit underway.
+
 Current **pre-M24 engineering checkpoint**: [PRE_M24_GATE_REPORT.md](PRE_M24_GATE_REPORT.md) records targeted M15–M23 tests, the native regression and Web export, plus remaining hardware/approval gates.
 
 Historical checkpoint: [ROADMAP_STATUS_AUDIT_2026_12_06.md](ROADMAP_STATUS_AUDIT_2026_12_06.md). Historical native test counts are not fresh combined-main validation.
@@ -18,6 +24,12 @@ Track every milestone via docs/MILESTONE_NN.md, linked PR, tests, deferred items
 ## Sequencing
 M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) -> M25 (solo release candidate). M26-M32 are conditional online expansion, not a promised MMO launch. Parallel art/narrative/test work is allowed; merge feature branches sequentially when dependency checks pass.
 
+## Historical baseline recovery — M1–M10
+
+| ID range | Certification status | Next action |
+|---|---|---|
+| M1–M10 | **ORIGINAL DEFINITIONS UNVERIFIED**; audit placeholders now exist | Recover original scope and link to real implementation/test/owner evidence; do not equate separate historical implementation numbering with global M1–M10 |
+
 ## Main solo-game milestone queue
 | ID | Status | Deliverable | Must pass before merge |
 |---|---|---|---|
@@ -35,7 +47,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M22 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | First-clear finite dungeon biome caches preserving repeatable drops | Duplicate/first-clear logic and native regression PASS; balancing and mobile QA pending |
 | M23 | MERGED FIRST SLICE / NATIVE PASS; DEVICE QA OPEN | Companion HP-ratio preservation, overhead health and downed state | Five-callings native regression PASS; overhead accessibility and mobile party QA pending |
 | M24 | FIRST PLAYABLE SLICE / NATIVE PASS; DEVICE QA OPEN | Chimecross lantern-crossing climax, three-Discord watch, four-Rootbark repair, visible braces, finite rewards and saved Cloudgrove callback | [Milestone 24](MILESTONE_24.md); focused smoke and Godot regression passed; final Web, device and owner story/visual approval tracked separately |
-| M25 | RELEASE-CANDIDATE ENGINEERING / DEVICE & PRODUCTION GATES OPEN | Stronger Godot/Python matching save contract, actual current/legacy/M24 fixtures, portable save/recovery smoke, desktop/mobile-viewport QA, responsive menus, SHA-256 package audit and manual CI workflow | [M25 release gate](MILESTONE_25.md): local native/Web tests must pass; real phone, durable browser sessions, owner approval and public production SHA remain unverified |
+| M25 | RC1 DEPLOYED READY / CERTIFICATION STILL OPEN | Stronger Godot/Python matching save contract, actual current/legacy/M24 fixtures, portable save/recovery smoke, desktop/mobile-viewport QA, responsive menus, SHA-256 package audit and manual CI workflow | [M25 release gate](MILESTONE_25.md): native tests, Linux CI and exact production SHA `b3428f9` VERIFIED; isolated browser-origin storage retained across refresh/reopen; **in-game** Save/Continue, physical iPhone/Android and owner acceptance remain open |
 
 ## Conditional hosted multiplayer, not currently public MMO
 | ID | Status | Objective and gate |

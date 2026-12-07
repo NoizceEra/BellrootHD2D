@@ -1,7 +1,7 @@
 # M25 — Solo release-candidate engineering gate
 
 **Baseline:** GitHub main `8ebc090` (M24 finale).
-**Status:** M25 engineering hardening and local release-candidate verification; **not public SHIPPED** until hosting, physical devices and owner sign-off are independently confirmed.
+**Status:** M25 RC1 is published, independently CI-tested and Vercel production READY at `b3428f9`; **final milestone certification is still OPEN** for in-game Save→refresh/reopen→Continue, real iOS/Android gameplay and owner sign-off. See [M1–M25 certification goal](GOAL_M1_M25_CERTIFICATION.md) and [issue #22](https://github.com/NoizceEra/BellrootHD2D/issues/22).
 **Scope:** Complete *solo RPG* through M24; M26–M32 multiplayer remains a conditional, separate project.
 
 ## Release-candidate outcomes

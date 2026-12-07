@@ -1,6 +1,6 @@
 # Milestone 12 — Regional Witnesses and Living World Reactions
 
-Status: initial playable slice, development branch (not production).
+Status: HISTORICALLY SHIPPED on main (PR #5, release commit `5543fc2`), now under full M1–M25 certification. Targeted native evidence exists; fresh combined-main and physical device/owner acceptance are tracked separately in [goal #23](GOAL_M1_M25_CERTIFICATION.md).
 
 ## First slice: histories that reach their neighbors
 

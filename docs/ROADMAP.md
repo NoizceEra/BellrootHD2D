@@ -1,5 +1,7 @@
 # Bellroot Development Roadmap
 
+**Current cross-milestone goal (December 6, 2026):** [Certify and harden M1–M25](GOAL_M1_M25_CERTIFICATION.md) ([tracking issue #23](https://github.com/NoizceEra/BellrootHD2D/issues/23)). The original global requirements for M1–M10 have not been recovered; newly created placeholder records are marked UNDEFINED, not DONE. A fresh main-branch native test sweep is in progress. M25 RC1 is GitHub Actions verified and Vercel production READY at `b3428f9`, while real in-game browser Save/Continue and physical iOS/Android/owner acceptance remain open. **The following older status snapshots are historical and should not override the master ledger.**
+
 **Pre-M24 acceptance checkpoint:** [Engineering acceptance results](PRE_M24_GATE_REPORT.md) — the M15–M23 targeted native suite (18 focused checks across completed and resumed runs), Godot 4.7.2 full self-test (zero failures), and fresh Web release export passed. Browser gameplay, storage persistence and physical iOS/Android QA remain open. This is an engineering handoff to M24, not automatic production release.
 
 **M24 implementation wave:** [A Crossing That Holds](MILESTONE_24.md) — finite Chimecross watch and Rootbark repair, permanent local lantern marker, optional discovery records, and saved Cloudgrove branch callback. This is a first playable local finale with native gameplay, save and visual QA passed; it is not a definitive Great Bell explanation or approved public/mobile release.

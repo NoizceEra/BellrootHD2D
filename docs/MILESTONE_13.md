@@ -1,5 +1,5 @@
 # Milestone 13 — Reedmarsh: First Signs of an Older Calendar
-Status: release candidate. Frog/toad player identity preserved; three-stage investigation and two turtle NPCs integrated. Production merge pending final regression and deployment verification.
+Status: HISTORICALLY SHIPPED on main (PR #6, commit `70589b8`), with frog/toad playable identity, three-stage first contact and two turtle NPCs. M1–M25 certification is open for current native/device/owner evidence; the old production-merge wording below is historical.
 
 ## Narrative purpose
 The GDD calls for gradual introductions to other communities and incompatible systems of remembering history. Reedmarsh is already a level-12 wetland on the main map. Before new species art or a full cultural quest arc ships, a single shell-shaped **Reedmark Tally** hints that some marsh travelers count recurring floods and flowering reeds rather than numbered Bell years.

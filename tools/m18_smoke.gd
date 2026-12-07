@@ -12,7 +12,7 @@ func _run() -> void:
     root.add_child(main)
     await process_frame
     var game: Node = main.game
-    game.save_path = "D:/tmp/bellroot_m18_smoke_temp.json"
+    game.save_path = ProjectSettings.globalize_path("user://bellroot_m18_smoke_temp.json")
     game.new_game("bellstaff")
     var trail: Dictionary = Moments.TRAILS["emberdeep"]
     if trail.steps.size() != 3 or not Moments.valid_sites():

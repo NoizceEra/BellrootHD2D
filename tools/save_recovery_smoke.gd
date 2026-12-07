@@ -2,7 +2,7 @@ extends SceneTree
 const Store := preload("res://scripts/save_store.gd")
 
 func _initialize() -> void:
-    var path := "D:/tmp/bellroot_m15_save_store_smoke.json"
+    var path := ProjectSettings.globalize_path("user://bellroot_m15_save_store_smoke.json")
     for suffix in ["", ".tmp", ".bak", ".bak.tmp"]:
         if FileAccess.file_exists(path + suffix):
             DirAccess.remove_absolute(path + suffix)

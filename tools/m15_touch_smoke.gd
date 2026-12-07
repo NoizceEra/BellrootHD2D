@@ -9,7 +9,7 @@ func _run() -> void:
     root.add_child(main)
     await process_frame
     var game: Node = main.game
-    game.save_path = "D:/tmp/bellroot_m15_touch_qa.json"
+    game.save_path = ProjectSettings.globalize_path("user://bellroot_m15_touch_qa.json")
     game.new_game("bellstaff")
     var hud: CanvasLayer = game.hud
     var touch: Control = hud.touch

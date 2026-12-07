@@ -7,7 +7,7 @@ func _run() -> void:
     root.add_child(main)
     await process_frame
     var game: Node = main.game
-    game.save_path = "D:/tmp/bellroot_m21_ui_smoke.json"
+    game.save_path = ProjectSettings.globalize_path("user://bellroot_m21_ui_smoke.json")
     game.new_game("bellstaff")
     game.player.global_position = Vector3(125,0,-36)
     var windows: PanelContainer = game.hud.windows

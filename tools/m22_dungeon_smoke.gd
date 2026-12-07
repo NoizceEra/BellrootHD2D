@@ -12,7 +12,7 @@ func _run() -> void:
     root.add_child(main)
     await process_frame
     var game: Node = main.game
-    game.save_path = "D:/tmp/bellroot_m22_bonus_smoke.json"
+    game.save_path = ProjectSettings.globalize_path("user://bellroot_m22_bonus_smoke.json")
     game.new_game("bellstaff")
     for which in Dungeons.FIRST_CLEAR_BONUSES:
         game.dungeon.id = which

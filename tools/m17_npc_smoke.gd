@@ -12,7 +12,7 @@ func _run() -> void:
     root.add_child(world)
     await process_frame
     var game: Node = world.game
-    game.save_path = "D:/tmp/bellroot_m17_npc_temp.json"
+    game.save_path = ProjectSettings.globalize_path("user://bellroot_m17_npc_temp.json")
     game.new_game("bellstaff")
     for id in ["neri", "venn"]:
         if not Items.NPCS.has(id) or not game.town.sprites.has(id) or Weather.zone_at(Items.NPCS[id].at) != "Glasswater Shore":

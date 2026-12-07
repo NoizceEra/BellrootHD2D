@@ -1,5 +1,5 @@
 # Milestone 14 — Reedmarsh: Safe Passage Aftercare
-Status: ACTIVE on feature/milestone14-reedmarsh-stewardship, based on Milestone 13 PR #6.
+Status: HISTORICALLY SHIPPED on main (PR #8) after Reedmarsh passage aftercare. M1–M25 certification still requires a fresh combined-main focused test and real device/owner acceptance; historical branch language below is superseded.
 Date: December 6, 2026. Tracking row: [MILESTONE_LEDGER.md](MILESTONE_LEDGER.md).
 
 ## Player objective
