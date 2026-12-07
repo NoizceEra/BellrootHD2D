@@ -13,6 +13,10 @@ test("shared encounter damage is server-derived, range gated, and has no reward 
  assert.equal(encounter.handle(ws1,a,{type:"encounter_strike",target_id:"grove_sentinel"}),true);
  assert.equal(encounter.state().hp,MAX_HP-CLASS_DAMAGE.hammer);
  assert(events.some(e=>e.ws===ws2&&e.msg.type==="encounter_state"));
+ const hit=events.find(e=>e.ws===ws2&&e.msg.type==="encounter_hit");
+ assert.equal(hit.msg.source_id,"a");assert.equal(hit.msg.damage,CLASS_DAMAGE.hammer);
+ assert.equal(hit.msg.remaining_hp,MAX_HP-CLASS_DAMAGE.hammer);
+ assert.equal(hit.msg.defeated,false);
  const before=encounter.state().hp;
  encounter.handle(ws1,a,{type:"encounter_strike",target_id:"grove_sentinel"});
  assert.equal(encounter.state().hp,before);

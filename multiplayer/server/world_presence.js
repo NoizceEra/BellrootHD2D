@@ -117,7 +117,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:CAPACITY,players:[summary(peer),...occupants(peer)],
-      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","shared_encounter_v1","parties_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
+      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     emit(ws,welcome);

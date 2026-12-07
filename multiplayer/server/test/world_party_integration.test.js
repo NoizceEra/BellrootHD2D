@@ -9,7 +9,7 @@ function listen(ws){const msgs=[];ws.on("message",raw=>{try{msgs.push(JSON.parse
 }}
 test("real WebSocket players form party with consenting invitee, and leave updates roster",async()=>{
  const old=process.env.BELLROOT_PUBLIC_WORLD_ENABLED;process.env.BELLROOT_PUBLIC_WORLD_ENABLED="true";
- let app,a,b;
+ let app,a,b,c;
  try{
   app=createApp({host:"127.0.0.1",port:0});const base="ws://127.0.0.1:"+(await app.start()).port+"/world";
   a=await connect(base);b=await connect(base);const wa=listen(a),wb=listen(b);
@@ -23,11 +23,21 @@ test("real WebSocket players form party with consenting invitee, and leave updat
   b.send(JSON.stringify({type:"party_accept",invite_id:invite.invite_id}));
   const state=await wa(m=>m.type==="party_state"&&m.members.length===2);
   assert(state.members.some(p=>p.id===aa.id)&&state.members.some(p=>p.id===bb.id));
+  c=await connect(base);
+  const outsider=[];
+  c.on("message",raw=>{try{outsider.push(JSON.parse(String(raw)))}catch{}});
+  c.send(JSON.stringify({type:"join",name:"PartyOutsider",class_id:"hammer"}));
+  await new Promise(r=>setTimeout(r,100));
+  a.send(JSON.stringify({type:"chat",channel:"party",text:"Private rally at Cloudgrove"}));
+  const partyChat=await wb(m=>m.type==="chat"&&m.channel==="party");
+  assert.equal(partyChat.text,"Private rally at Cloudgrove");
+  await new Promise(r=>setTimeout(r,100));
+  assert(!outsider.some(m=>m.type==="chat"&&m.channel==="party"));
   b.send(JSON.stringify({type:"party_leave"}));
   assert.equal((await wb(m=>m.type==="party_left")).type,"party_left");
   assert.equal((await wa(m=>m.type==="party_state"&&m.members.length===1)).leader,aa.id);
  }finally{
-  for(const ws of [a,b])if(ws)ws.terminate();
+  for(const ws of [a,b,c])if(ws)ws.terminate();
   if(app)await app.close();
   if(old===undefined)delete process.env.BELLROOT_PUBLIC_WORLD_ENABLED;else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=old;
  }

@@ -8,6 +8,9 @@ var log: RichTextLabel
 var entry: LineEdit
 var channels: OptionButton
 var toggle_button: Button
+var connection_status: Label
+var nearby_players := 0
+var party_size := 0
 var lines: Array[String] = []
 
 func _ready() -> void:
@@ -50,6 +53,10 @@ func _ready() -> void:
 	heading.text = "BELLROOT  /  SHARED GROVE"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(heading)
+	connection_status = Label.new()
+	connection_status.text = "Connected to the shared grove"
+	connection_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(connection_status)
 
 	log = RichTextLabel.new()
 	log.bbcode_enabled = false
@@ -63,6 +70,7 @@ func _ready() -> void:
 	channels = OptionButton.new()
 	channels.add_item("World", 0)
 	channels.add_item("Nearby", 1)
+	channels.add_item("Party", 2)
 	tools.add_child(channels)
 
 	entry = LineEdit.new()
@@ -79,11 +87,19 @@ func _ready() -> void:
 
 func _toggle() -> void:
 	panel.visible = not panel.visible
-	toggle_button.text = "Close chat" if panel.visible else "World chat"
+	toggle_button.text = "Close chat" if panel.visible else "Grove chat (%d)" % nearby_players
 	if panel.visible:
 		entry.grab_focus()
 	else:
 		entry.release_focus()
+
+func set_status(nearby_count: int, members: int) -> void:
+	nearby_players = maxi(0, nearby_count)
+	party_size = maxi(0, members)
+	if connection_status != null:
+		connection_status.text = "%d nearby · Party: %d" % [nearby_players, party_size]
+	if not panel.visible and toggle_button != null:
+		toggle_button.text = "Grove chat (%d)" % nearby_players
 
 func _send(value: String) -> void:
 	var message := value.strip_edges()
@@ -91,7 +107,7 @@ func _send(value: String) -> void:
 		return
 	if message.length() > 180:
 		message = message.substr(0, 180)
-	var channel := "nearby" if channels.selected == 1 else "world"
+	var channel := "party" if channels.selected == 2 else ("nearby" if channels.selected == 1 else "world")
 	submitted.emit(channel, message)
 	entry.text = ""
 	entry.grab_focus()

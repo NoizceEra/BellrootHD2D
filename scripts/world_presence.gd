@@ -22,6 +22,7 @@ var encounter_ui: CanvasLayer
 var encounter_state: Dictionary = {}
 var peer_names: Dictionary = {}
 var pending_party_invite := ""
+var party_member_count := 0
 var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
@@ -145,6 +146,10 @@ func _submit_chat(channel: String, message: String) -> void:
 		return
 	_send({"type":"chat","channel":channel,"text":message})
 
+func _refresh_social_status() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_status(peers.size(), party_member_count)
+
 func _attach_encounter() -> void:
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		return
@@ -159,6 +164,7 @@ func _attach_chat() -> void:
 	chat_ui = ChatUI.new()
 	add_child(chat_ui)
 	chat_ui.submitted.connect(_submit_chat)
+	_refresh_social_status()
 	chat_ui.show_notice("Commands: /invite Name, /accept, /leave, /mute Name, /report Name spam")
 
 func _warn(msg: String) -> void:
@@ -182,6 +188,7 @@ func _clear() -> void:
 	peers.clear()
 	peer_names.clear()
 	pending_party_invite = ""
+	party_member_count = 0
 	encounter_state.clear()
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		encounter_ui.queue_free()
@@ -275,6 +282,7 @@ func _receive(data: Dictionary) -> void:
 			for entry in data.get("players",[]):
 				if entry is Dictionary:
 					_presence(entry)
+			_refresh_social_status()
 			_warn("Connected: other adventurers can now appear in the world")
 		"position_ack":
 			if server_input_mode and game != null and game.player != null:
@@ -286,6 +294,11 @@ func _receive(data: Dictionary) -> void:
 					game.player.global_position = Vector3(server_pos.x, y, server_pos.y)
 		"encounter_state":
 			encounter_state = data.duplicate()
+		"encounter_hit":
+			if encounter_ui != null and is_instance_valid(encounter_ui):
+				encounter_ui.show_hit(data)
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.add_message("Grove Sentinel", "%s struck for %d damage%s" % [str(data.get("source_name", "Adventurer")), int(data.get("damage", 0)), " — defeated!" if bool(data.get("defeated", false)) else ""], "event")
 		"party_invite":
 			pending_party_invite = str(data.get("invite_id", ""))
 			if chat_ui != null and is_instance_valid(chat_ui):
@@ -294,6 +307,8 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Party invitation sent")
 		"party_state":
+			party_member_count = data.get("members", []).size()
+			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var member_names: Array[String] = []
 				for member in data.get("members", []):
@@ -301,6 +316,8 @@ func _receive(data: Dictionary) -> void:
 						member_names.append(str(member.get("name", "Adventurer")))
 				chat_ui.show_notice("Party: " + ", ".join(member_names))
 		"party_left":
+			party_member_count = 0
+			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You left the party")
 		"chat_mute_ack":
@@ -332,6 +349,7 @@ func _receive(data: Dictionary) -> void:
 				if is_instance_valid(peers[id]):
 					peers[id].queue_free()
 				peers.erase(id)
+			_refresh_social_status()
 		"error":
 			var code: String = str(data.get("code", "error"))
 			if code == "invalid_session" and not guest_session.is_empty():
@@ -360,3 +378,4 @@ func _presence(player_data: Dictionary) -> void:
 		add_child(actor)
 		peers[id] = actor
 	peers[id].apply_snapshot({"x":float(player_data.get("x",0.0)),"z":float(player_data.get("z",0.0))})
+	_refresh_social_status()

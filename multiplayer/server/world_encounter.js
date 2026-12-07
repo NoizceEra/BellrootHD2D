@@ -43,6 +43,9 @@ function createWorldEncounter({send,peers,clock=Date.now}){
   revision++;
   if(hp===0)downUntil=now+RESPAWN_MS;
   broadcast();
+  const hit={type:"encounter_hit",id:"grove_sentinel",source_id:peer.id,
+    source_name:peer.name,damage,remaining_hp:hp,revision,defeated:hp===0};
+  for(const [targetWs,target] of peers)if(target.joined)send(targetWs,hit);
   return true;
  }
  return {handle,onJoin,update,state};

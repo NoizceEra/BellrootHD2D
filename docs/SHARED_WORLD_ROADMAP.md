@@ -17,6 +17,14 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
 
+## Latest multiplayer UX wave — party privacy and combat feedback
+- [x] Server-owned party chat routing with no cross-party delivery or join-history leakage; tested across independent WebSocket clients
+- [x] Shared Sentinel hit notifications with server-computed damage, remaining health, attacker and defeat flag
+- [x] Godot hit-bar flash and readable event log, nearby-player count and party-size status in chat
+- [ ] Full account persistence, shared quest/loot authority and two-browser in-game acceptance remain open
+
+See [party chat and combat feedback](SHARED_WORLD_PARTY_CHAT_AND_COMBAT_FEEDBACK_2026_12_07.md).
+
 ## Latest combat/social wave
 - [x] Server-owned Grove Sentinel public encounter slice, input-v1-only strikes, bounded class damage/cooldown/range, shared HP/respawn and no rewards
 - [x] Invitation-only four-player ephemeral parties with owner-bound acceptance and disconnection cleanup

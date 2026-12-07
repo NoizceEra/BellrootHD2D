@@ -6,6 +6,7 @@ var hp_label: Label
 var bar: ProgressBar
 var strike: Button
 var status: Label
+var hit_label: Label
 
 func _ready() -> void:
 	layer = 19
@@ -42,6 +43,22 @@ func _ready() -> void:
 	status.text = "Experimental: combat rewards unavailable"
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(status)
+	hit_label = Label.new()
+	hit_label.text = ""
+	hit_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(hit_label)
+
+func show_hit(data: Dictionary) -> void:
+	if hit_label == null:
+		return
+	var actor := str(data.get("source_name", "Adventurer"))
+	var damage := int(data.get("damage", 0))
+	hit_label.text = "%s struck for %d damage!" % [actor, damage]
+	if bool(data.get("defeated", false)):
+		hit_label.text += " Sentinel defeated!"
+	bar.modulate = Color(1.0, 0.57, 0.48)
+	var tween := create_tween()
+	tween.tween_property(bar, "modulate", Color.WHITE, 0.55)
 
 func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	var max_hp := maxi(1, int(data.get("max_hp", 180)))

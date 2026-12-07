@@ -1,7 +1,7 @@
 "use strict";
 // Ephemeral world/nearby chat, self-mute and limited in-memory reports.
 // No durable moderation evidence or moderation dashboard yet.
-const CHANNELS=new Set(["world","nearby"]);
+const CHANNELS=new Set(["world","nearby","party"]);
 const REASONS=new Set(["spam","harassment","abuse","other"]);
 const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
 function sanitizeMessage(input){
@@ -45,10 +45,12 @@ function createWorldSocial({send,peers,near,clock=Date.now}){
   if(now-(peer.lastChatAt||0)<COOLDOWN_MS){send(ws,{type:"error",code:"chat_cooldown"});return true}
   peer.lastChatAt=now;
   const event={type:"chat",channel,id:peer.id,name:peer.name,text:content,at:now};
+  if(channel==="party" && !peer.partyId){send(ws,{type:"error",code:"party_required"});return true}
   if(channel==="world"){history.push(event);if(history.length>HISTORY)history.shift()}
   for(const [otherWs,other]of peers){
    if(!other.joined || other.muted?.has(peer.id))continue;
    if(channel==="nearby"&&!near(peer,other,22))continue;
+   if(channel==="party"&&other.partyId!==peer.partyId)continue;
    send(otherWs,event);
   }
   return true;
