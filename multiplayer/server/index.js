@@ -8,6 +8,7 @@ const { requireSigningKey, verifyTicket } = require("./alpha_auth");
 const { WebSocketServer, WebSocket } = require("ws");
 const { startWorldPresence } = require("./world_presence");
 const { createOidcVerifier } = require("./oidc_verify");
+const { makePostgresRepository } = require("./world_repository");
 
 const TICK_MS = 100;
 const MAX_PLAYERS = 4;
@@ -438,7 +439,7 @@ function handleMessage(ws, raw, rooms, worldHistory, access) {
     checkWaveClear(room);
   }
 }
-function createApp({ port = Number(process.env.PORT || 3000), host = process.env.BELLROOT_BIND || "0.0.0.0", heartbeatMs = 30000, signingKey = process.env.BELLROOT_ALPHA_SIGNING_KEY || "", oidcVerifier = null } = {}) {
+function createApp({ port = Number(process.env.PORT || 3000), host = process.env.BELLROOT_BIND || "0.0.0.0", heartbeatMs = 30000, signingKey = process.env.BELLROOT_ALPHA_SIGNING_KEY || "", oidcVerifier = null, worldRepository = null } = {}) {
   if (process.env.NODE_ENV === "production") signingKey = requireSigningKey(signingKey);
   if (signingKey) signingKey = requireSigningKey(signingKey);
   const accountEnv = ["BELLROOT_OIDC_ISSUER", "BELLROOT_OIDC_AUDIENCE", "BELLROOT_OIDC_JWKS_URL"];
@@ -448,6 +449,11 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   if (!oidcVerifier && definedAccountEnv.length === accountEnv.length)
     oidcVerifier = createOidcVerifier({issuer:process.env.BELLROOT_OIDC_ISSUER,
       audience:process.env.BELLROOT_OIDC_AUDIENCE,jwksUrl:process.env.BELLROOT_OIDC_JWKS_URL});
+  const createdRepository = !worldRepository && !!process.env.BELLROOT_DATABASE_URL;
+  if (createdRepository) {
+    if (!oidcVerifier) throw new Error("Permanent character storage requires configured OIDC verifier");
+    worldRepository = makePostgresRepository(process.env.BELLROOT_DATABASE_URL);
+  }
   const access = { signingKey, usedTickets: new Map() };
   const allowedOrigins = new Set((process.env.BELLROOT_ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean));
   // Explicit opt-in until production security/load review and deployment verification.
@@ -478,7 +484,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       done(true);
     }
   });
-  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier });
+  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository });
   // One upgrade router: ws WebSocketServer instances must never both attach
   // independent upgrade listeners to the same HTTP server.
   server.on("upgrade", (request, socket, head) => {
@@ -546,6 +552,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       for (const client of wss.clients) client.terminate();
       await new Promise(resolve => wss.close(resolve));
       await worldPresence.close();
+      if (createdRepository) await worldRepository.close();
       await new Promise(resolve => server.close(resolve));
       rooms.clear();
       worldHistory.length = 0;

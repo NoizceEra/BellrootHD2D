@@ -9,11 +9,11 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | ID | Focus | Status at creation | Exit proof |
 |---|---|---|---|
 | SW01 | Unified website entry, guest name, real overworld avatar presence | **Backend LIVE; website production READY at 42dce07; browser two-client QA open** | Two remote browsers see each other in the actual map, origin/security check, source SHA matches web+server |
-| SW02 | Real player account/login, guest migration, secure sessions | **IN PROGRESS: signed guests + optional verified OIDC token acceptance; actual provider/accounts and storage still OPEN** | Authenticated and unique identity, token expiration, recovery flow, abuse controls, privacy and deletion rules |
+| SW02 | Real player account/login, guest migration, secure sessions | **IN PROGRESS: signed guests, verified OIDC, optional PostgreSQL account/character repository and ownership checks built; public provider/DB still OPEN** | Authenticated and unique identity, token expiration, recovery flow, abuse controls, privacy and deletion rules |
 | SW03 | Server-authoritative movement, regions and AOI | **IN PROGRESS: opt-in input-v1 movement and nearby AOI built; authored collisions, real region transfers and browser QA OPEN** | Two clients share exact server-owned coordinates/collisions, cross-region interest management and anti-teleport checks |
 | SW04 | Shared combat, NPCs, enemies, drops and interactions | PLANNED | Concurrent players see consistent enemies/HP, cannot forge attacks, shared event and loot rules tested |
 | SW05 | Persistent characters and save authority | PLANNED | Resilient database, atomic inventory/currency/quest writes, reconnect, backups and migration tests |
-| SW06 | Community layer | PLANNED | Moderated global/nearby chat, groups, player report/mute/block, party state and basic discovery UX |
+| SW06 | Community layer | **PARTIAL: world/nearby chat and Godot HUD built; moderation, durable logs, mute/block/report OPEN** | Moderated global/nearby chat, groups, player report/mute/block, party state and basic discovery UX |
 | SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
 
@@ -50,4 +50,11 @@ Players enter one seamless journey, establish a durable authenticated player ide
 - [ ] Release the opt-in movement backend, verify remote clients, then conduct two real browser tests before migrating public input.
 - [ ] Authoritative map collisions, multi-zone handoff, database-backed characters and shared quest/combat semantics remain open.
 
-Canonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md), [architecture](SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md), [SW02/SW03 checkpoint](SHARED_WORLD_SW02_SW03_CHECKPOINT_2026_12_07.md).
+## New verified foundation (December 7, 2026)
+- [x] Godot world chat UI, server-side sender identity, nearby/world channels, spam limits and ephemeral history implemented.
+- [x] Server-only, transactional account/character and idempotent reward repository with ownership tests in a PostgreSQL-compatible test harness.
+- [x] Created a Render Free **development-only** PostgreSQL instance, expiring January 6, 2027. No real player data or applied remote migrations.
+- [ ] Configure trusted OIDC provider and durable PostgreSQL with backups, run audited migrations, and verify actual persistent character login and rejoin.
+- [ ] Add chat moderation tools and end-to-end two-browser play QA.
+
+Canonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md), [architecture](SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md), [SW02/SW03 checkpoint](SHARED_WORLD_SW02_SW03_CHECKPOINT_2026_12_07.md), [chat and database checkpoint](SHARED_WORLD_CHAT_AND_DATABASE_FOUNDATION_2026_12_07.md).

@@ -1,0 +1,107 @@
+extends CanvasLayer
+## Small optional shared-world chat overlay. No local persistence, no rich text.
+signal submitted(channel: String, message: String)
+
+var root: Control
+var panel: PanelContainer
+var log: RichTextLabel
+var entry: LineEdit
+var channels: OptionButton
+var toggle_button: Button
+var lines: Array[String] = []
+
+func _ready() -> void:
+	layer = 20
+	root = Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	toggle_button = Button.new()
+	toggle_button.text = "World chat"
+	toggle_button.anchor_left = 1.0
+	toggle_button.anchor_right = 1.0
+	toggle_button.anchor_top = 1.0
+	toggle_button.anchor_bottom = 1.0
+	toggle_button.offset_left = -152.0
+	toggle_button.offset_top = -58.0
+	toggle_button.offset_right = -16.0
+	toggle_button.offset_bottom = -18.0
+	toggle_button.pressed.connect(_toggle)
+	root.add_child(toggle_button)
+
+	panel = PanelContainer.new()
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = -390.0
+	panel.offset_top = -292.0
+	panel.offset_right = -16.0
+	panel.offset_bottom = -66.0
+	panel.visible = false
+	root.add_child(panel)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	panel.add_child(v)
+
+	var heading := Label.new()
+	heading.text = "BELLROOT  /  SHARED GROVE"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(heading)
+
+	log = RichTextLabel.new()
+	log.bbcode_enabled = false
+	log.scroll_following = true
+	log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	log.custom_minimum_size = Vector2(280, 120)
+	v.add_child(log)
+
+	var tools := HBoxContainer.new()
+	v.add_child(tools)
+	channels = OptionButton.new()
+	channels.add_item("World", 0)
+	channels.add_item("Nearby", 1)
+	tools.add_child(channels)
+
+	entry = LineEdit.new()
+	entry.placeholder_text = "Speak to the grove..."
+	entry.max_length = 180
+	entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	entry.text_submitted.connect(_send)
+	tools.add_child(entry)
+
+	var send_button := Button.new()
+	send_button.text = "Send"
+	send_button.pressed.connect(func(): _send(entry.text))
+	tools.add_child(send_button)
+
+func _toggle() -> void:
+	panel.visible = not panel.visible
+	toggle_button.text = "Close chat" if panel.visible else "World chat"
+	if panel.visible:
+		entry.grab_focus()
+	else:
+		entry.release_focus()
+
+func _send(value: String) -> void:
+	var message := value.strip_edges()
+	if message.is_empty():
+		return
+	if message.length() > 180:
+		message = message.substr(0, 180)
+	var channel := "nearby" if channels.selected == 1 else "world"
+	submitted.emit(channel, message)
+	entry.text = ""
+	entry.grab_focus()
+
+func add_message(name: String, message: String, channel: String) -> void:
+	var line := "[%s] %s: %s" % [channel, name, message]
+	lines.append(line)
+	if lines.size() > 60:
+		lines.pop_front()
+	log.text = "\n".join(lines)
+
+func show_notice(message: String) -> void:
+	add_message("Grove", message, "system")

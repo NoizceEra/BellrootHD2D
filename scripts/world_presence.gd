@@ -2,6 +2,7 @@ extends Node3D
 ## Opt-in shared *overworld presence* layer, distinct from existing training-room
 ## combat. Players share location and avatar appearance, not quests, loot or saves.
 const Visual := preload("res://scripts/online_visual.gd")
+const ChatUI := preload("res://scripts/world_chat_ui.gd")
 const HOSTED_TIMEOUT := 90.0
 var game: Node
 var socket := WebSocketPeer.new()
@@ -15,6 +16,7 @@ var elapsed := 0.0
 var send_elapsed := 0.0
 var peers := {}
 var guest_session := ""
+var chat_ui: CanvasLayer
 var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
@@ -89,6 +91,14 @@ func activate() -> void:
 	joined = false
 	elapsed = 0.0
 
+func _attach_chat() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		return
+	chat_ui = ChatUI.new()
+	add_child(chat_ui)
+	chat_ui.submitted.connect(func(channel: String, message: String):
+		_send({"type": "chat", "channel": channel, "text": message}))
+
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
 		game.hud.toast(msg)
@@ -108,6 +118,9 @@ func _clear() -> void:
 		if is_instance_valid(actor):
 			actor.queue_free()
 	peers.clear()
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.queue_free()
+		chat_ui = null
 	socket = WebSocketPeer.new()
 
 func _exit_tree() -> void:
@@ -174,6 +187,8 @@ func _receive(data: Dictionary) -> void:
 				return
 			connected = true
 			connecting = false
+			if "world_chat_v1" in data.get("features", []):
+				_attach_chat()
 			server_input_mode = str(data.get("movement_protocol", "legacy")) == "input_v1"
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
@@ -195,6 +210,14 @@ func _receive(data: Dictionary) -> void:
 				if current.distance_to(server_pos) > 1.75:
 					var y: float = game.player.global_position.y
 					game.player.global_position = Vector3(server_pos.x, y, server_pos.y)
+		"chat_history":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				for chat in data.get("messages", []):
+					if chat is Dictionary:
+						chat_ui.add_message(str(chat.get("name", "")), str(chat.get("text", "")), str(chat.get("channel", "world")))
+		"chat":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), str(data.get("channel", "world")))
 		"player_join":
 			if data.get("player") is Dictionary:
 				_presence(data.player)
@@ -215,7 +238,10 @@ func _receive(data: Dictionary) -> void:
 				var calling: String = str(game.player.class_id)
 				_send({"type":"join", "name":identity, "class_id":calling})
 			else:
-				_warn("Shared world: " + code)
+				if chat_ui != null and is_instance_valid(chat_ui) and code.begins_with("chat_"):
+					chat_ui.show_notice("Message not sent: " + code)
+				else:
+					_warn("Shared world: " + code)
 
 func _presence(player_data: Dictionary) -> void:
 	var id: String = str(player_data.get("id",""))

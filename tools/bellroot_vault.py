@@ -115,7 +115,7 @@ updated_utc: {NOW.isoformat()}
 | Solo game | Browser alpha exists; device, Save/Continue and owner acceptance gates still open | [[UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07]] |
 | Story and world | Chimecross / Cloudgrove, additional regions and creature systems, staged approvals | [[NARRATIVE_GDD]] |
 | Skills and progression | 5 callings, 220 ability icons installed; balance and real-device checks remain | [[ICON_STYLE_V2_IMPLEMENTATION]] |
-| Multiplayer | SW02 optional OIDC identity verification and SW03 server-controlled movement/AOI implemented behind release gates; permanent accounts and shared gameplay incomplete | [[SHARED_WORLD_SW02_SW03_CHECKPOINT_2026_12_07]] |
+| Multiplayer | Guest presence and shared chat built; optional OIDC/Postgres player records implemented but not production-connected; server-owned movement opt-in | [[SHARED_WORLD_CHAT_AND_DATABASE_FOUNDATION_2026_12_07]] |
 | M1–M10 | **UNDEFINED ORIGINAL SCOPE**; recovery required | [[GOAL_M1_M25_CERTIFICATION]] |
 | M11–M25 | Historical implementation evidence exists; **CERTIFICATION NOT COMPLETE** | [[M1_M25_EVIDENCE_MATRIX]] |
 | Discord | Channel audit and illustrated onboarding; private-category access still needs owner audit | [[DISCORD_COMMUNITY_AUDIT_2026-12-07]] |
@@ -156,6 +156,7 @@ See [[Change Journal]] for new activities.
     engineering=["MULTIPLAYER_ARCHITECTURE.md","MULTIPLAYER_PRIVATE_ALPHA.md","MULTIPLAYER_LAUNCH_CHECKLIST.md",
                  "SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md","SHARED_WORLD_ROADMAP.md",
                  "SHARED_WORLD_SW02_SW03_CHECKPOINT_2026_12_07.md",
+                 "SHARED_WORLD_CHAT_AND_DATABASE_FOUNDATION_2026_12_07.md",
                  "DOMAIN_ROUTING_2026_12_07.md","M15_PERFORMANCE.md","MILESTONE_25_SAVE_VALIDATION.md",
                  "UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07.md","SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md", "SHARED_WORLD_ROADMAP.md"]
     put(VAULT/"03 - Engineering and Operations"/"Engineering Index.md",
