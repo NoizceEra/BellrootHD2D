@@ -5,10 +5,18 @@ on:
     paths:
       - 'multiplayer/server/**'
       - '.github/workflows/multiplayer-tests.yml'
+      - 'web/playtest.html'
+      - 'scripts/world_presence.gd'
+      - 'scripts/game.gd'
+      - 'tools/test_web_shared_entry.js'
   pull_request:
     paths:
       - 'multiplayer/server/**'
       - '.github/workflows/multiplayer-tests.yml'
+      - 'web/playtest.html'
+      - 'scripts/world_presence.gd'
+      - 'scripts/game.gd'
+      - 'tools/test_web_shared_entry.js'
 
 jobs:
   authoritative-server:
@@ -25,3 +33,5 @@ jobs:
           cache-dependency-path: 'multiplayer/server/package-lock.json'
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Validate shared-world browser entry and JS syntax
+        run: node ../../tools/test_web_shared_entry.js

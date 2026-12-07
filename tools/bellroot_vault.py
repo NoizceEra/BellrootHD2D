@@ -115,7 +115,7 @@ updated_utc: {NOW.isoformat()}
 | Solo game | Browser alpha exists; device, Save/Continue and owner acceptance gates still open | [[UNIFIED_DEVELOPMENT_CHECKPOINT_2026_12_07]] |
 | Story and world | Chimecross / Cloudgrove, additional regions and creature systems, staged approvals | [[NARRATIVE_GDD]] |
 | Skills and progression | 5 callings, 220 ability icons installed; balance and real-device checks remain | [[ICON_STYLE_V2_IMPLEMENTATION]] |
-| Multiplayer | Public overworld presence LIVE; guest reconnect tokens in development, no registered accounts or synchronized gameplay | [[SHARED_WORLD_ARCHITECTURE_NEXT_STAGES]] |
+| Multiplayer | Presence + 24-hour guest continuity LIVE on Render at `cbc1f9d`; signed reconnect verified, no permanent accounts or shared game state | [[SHARED_WORLD_ARCHITECTURE_NEXT_STAGES]] |
 | M1–M10 | **UNDEFINED ORIGINAL SCOPE**; recovery required | [[GOAL_M1_M25_CERTIFICATION]] |
 | M11–M25 | Historical implementation evidence exists; **CERTIFICATION NOT COMPLETE** | [[M1_M25_EVIDENCE_MATRIX]] |
 | Discord | Channel audit and illustrated onboarding; private-category access still needs owner audit | [[DISCORD_COMMUNITY_AUDIT_2026-12-07]] |

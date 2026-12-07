@@ -23,7 +23,7 @@ function inbox(ws){
  };
 }
 (async()=>{
- let a,b;
+ let a,b,c;
  try{
   a=await open();b=await open();
   const waitA=inbox(a),waitB=inbox(b);
@@ -37,8 +37,16 @@ function inbox(ws){
   if(!movement)throw Error("No movement event");
   a.close(1000,"QA complete");
   await waitB(m=>m.type==="player_leave"&&m.id===welcomeA.id);
+  if(typeof welcomeA.guest_session==="string"){
+   c=await open();const waitC=inbox(c);
+   c.send(JSON.stringify({type:"join",session:welcomeA.guest_session,name:"Spoof_Attempt",class_id:"hammer"}));
+   const resumed=await waitC(m=>m.type==="welcome");
+   if(resumed.id!==welcomeA.id)throw Error("Guest session did not retain ID");
+   if(!resumed.players.some(p=>p.id===welcomeA.id&&p.name==="QA_Moss"))throw Error("Guest identity was forged on resume");
+   console.log("LIVE_GUEST_RECONNECT_PASS",{sameId:true,tokenNotLogged:true});
+  }else console.log("GUEST_RECONNECT_NOT_DEPLOYED");
   console.log("LIVE_SHARED_PRESENCE_PASS",JSON.stringify({endpoint,peers:welcomeB.players.length,position:[movement.x,movement.z]}));
  }finally{
-  if(a)a.terminate();if(b)b.terminate();
+  if(a)a.terminate();if(b)b.terminate();if(c)c.terminate();
  }
 })().catch(e=>{console.error("LIVE_SHARED_PRESENCE_FAIL",e.message);process.exitCode=1});

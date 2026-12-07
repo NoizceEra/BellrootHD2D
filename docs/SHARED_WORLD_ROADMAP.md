@@ -1,4 +1,4 @@
-# Bellroot Shared-World Roadmap (SW01–SW08)
+﻿# Bellroot Shared-World Roadmap (SW01–SW08)
 
 **Owner mandate, December 7, 2026:** Bellroot is one shared world by default, not a solo game with an optional private co-op button. This supersedes the old *player-facing* solo-first mode order; it does not magically certify existing prototypes as a persistent MMO. Advance by verified gates and small production-safe releases.
 
@@ -18,6 +18,8 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
 
 ## Architecture principle
+- **Continuous delivery:** Vercel auto-deploys GitHub `main`; Render has autoDeploy **OFF** and still needs an explicit, tested backend release.
+- Account persistence requires a managed auth provider and durable DB, with rollback and privacy gates; guest tokens are not accounts.
 - Separate **authoritative online state** from cosmetic rendering and offline/legacy save data. Clients submit intent, servers validate state changes.
 - Maintain existing solo local saves as migratable legacy data; do not silently merge client-supplied wealth/XP into shared authority.
 - Use a durable player ID from real auth; a display nickname or unverified browser UUID is not an account.
@@ -36,4 +38,12 @@ Players enter one seamless journey, establish a durable authenticated player ide
 - [ ] Mobile browser input and cross-device acceptance
 - [ ] Owner accepts that SW01 is only presence and approves SW02–SW05 implementation roadmap
 
-## SW02 precursor: guest continuity\n- [x] Signed, 24-hour guest session protocol written with domain-separated HMAC and no server-side client-ID trust.\n- [x] Browser-Godot user-file session retention, expired/invalid session recovery, bounded retry/backoff implemented in source.\n- [x] PostgreSQL migration proposal written without applying it to production.\n- [ ] Deploy guest-session protocol to Render, independently verify reconnect after server restart and two real browser peers; no claim of permanent auth.\n- [ ] Choose and configure verified auth provider, account recovery and permanent database hosting before marking SW02 complete.\n\nCanonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md), [architecture](SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md).
+## SW02 precursor: guest continuity
+- [x] Signed, 24-hour guest session protocol written with domain-separated HMAC and no server-side client-ID trust.
+- [x] Browser-Godot user-file session retention, expired/invalid session recovery, bounded retry/backoff implemented in source.
+- [x] PostgreSQL migration proposal written without applying it to production.
+- [x] Deploy guest-session protocol to Render at `cbc1f9d` (`dep-dcbhn36c6qcc73csk3fg`, LIVE); verify a live WebSocket disconnect/reconnect retaining the same temporary player ID. No permanent auth claim.
+- [ ] Verify browser-game guest-session reuse in two separate real Web browsers and a full server restart.
+- [ ] Choose and configure verified auth provider, account recovery and permanent database hosting before marking SW02 complete.
+
+Canonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md), [architecture](SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md).
