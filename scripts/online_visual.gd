@@ -12,6 +12,7 @@ var sheet: Texture2D
 var frames := {}
 var cell := 80
 var enemy := false
+var presence_only := false
 var target_position := Vector3.ZERO
 var previous_target := Vector3.ZERO
 var initialized := false
@@ -78,9 +79,9 @@ func apply_snapshot(data: Dictionary) -> void:
 			if sheet != null:
 				sprite.texture = _frame(facing, 0)
 	target_position = Vector3(
-		clampf(float(data.get("x", 0.0)), -30.0, 30.0),
+		clampf(float(data.get("x", 0.0)), -5000.0, 5000.0),
 		0.0,
-		clampf(float(data.get("z", 0.0)), -30.0, 30.0)
+		clampf(float(data.get("z", 0.0)), -5000.0, 5000.0)
 	)
 	if not initialized:
 		position = target_position
@@ -97,7 +98,7 @@ func apply_snapshot(data: Dictionary) -> void:
 	_render_health()
 
 func _render_health() -> void:
-	plate.text = "%s  %d/%d%s" % [label_name, hp, max_hp, "" if alive else "  KO"]
+	plate.text = label_name if presence_only else "%s  %d/%d%s" % [label_name, hp, max_hp, "" if alive else "  KO"]
 	plate.modulate = Color("f5d2b5") if enemy else (Color("ff9999") if not alive else Color("d1f6e7"))
 	sprite.modulate = Color(0.55, 0.55, 0.6, 0.7) if not alive else Color.WHITE
 

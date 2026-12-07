@@ -6,6 +6,7 @@ const http = require("node:http");
 const { randomUUID } = require("node:crypto");
 const { requireSigningKey, verifyTicket } = require("./alpha_auth");
 const { WebSocketServer, WebSocket } = require("ws");
+const { startWorldPresence } = require("./world_presence");
 
 const TICK_MS = 100;
 const MAX_PLAYERS = 4;
@@ -441,6 +442,11 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   if (signingKey) signingKey = requireSigningKey(signingKey);
   const access = { signingKey, usedTickets: new Map() };
   const allowedOrigins = new Set((process.env.BELLROOT_ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean));
+  // Explicit opt-in until production security/load review and deployment verification.
+  const publicWorldEnabled = process.env.BELLROOT_PUBLIC_WORLD_ENABLED === "true";
+  if (process.env.NODE_ENV === "production" && publicWorldEnabled && allowedOrigins.size === 0) {
+    throw new Error("Public world requires BELLROOT_ALLOWED_ORIGINS");
+  }
   // State belongs to this listener. Keeping it process-global leaks players and
   // encounter authority between independently-created app instances (including tests).
   const rooms = new Map();
@@ -456,13 +462,22 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     res.end("Not found");
   });
   const wss = new WebSocketServer({
-    server, path: "/ws", maxPayload: 2048, perMessageDeflate: false,
+    noServer: true, maxPayload: 2048, perMessageDeflate: false,
     verifyClient(info, done) {
       if (wss.clients.size >= 32 || (allowedOrigins.size > 0 && info.origin && !allowedOrigins.has(info.origin))) {
         return done(false, 403, "Private Alpha");
       }
       done(true);
     }
+  });
+  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled });
+  // One upgrade router: ws WebSocketServer instances must never both attach
+  // independent upgrade listeners to the same HTTP server.
+  server.on("upgrade", (request, socket, head) => {
+    const path = request.url?.split("?")[0];
+    const target = path === "/world" ? worldPresence.wss : path === "/ws" ? wss : null;
+    if (!target) { socket.write("HTTP/1.1 404 Not Found\r\n\r\n"); socket.destroy(); return; }
+    target.handleUpgrade(request, socket, head, ws => target.emit("connection", ws, request));
   });
   wss.on("connection", ws => {
     ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0, lastChatAt: -Infinity };
@@ -522,6 +537,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       clearInterval(timer);
       for (const client of wss.clients) client.terminate();
       await new Promise(resolve => wss.close(resolve));
+      await worldPresence.close();
       await new Promise(resolve => server.close(resolve));
       rooms.clear();
       worldHistory.length = 0;

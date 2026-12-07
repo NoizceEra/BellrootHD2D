@@ -36,24 +36,17 @@ $GODOT_HEAD_INCLUDE
     <h1>Bellroot</h1>
     <p class="lead">Explore the World Tree.<br>Hear the song of an age.</p>
     <p class="story">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling, and follow the paths of a world waiting to be heard.</p>
-    <p class="alpha-pill">🌱 PLAYABLE BROWSER ALPHA · SOLO ADVENTURE</p>
+    <p class="alpha-pill">🌱 BELLROOT · SHARED-WORLD DEVELOPMENT PREVIEW</p>
+    <div class="world-entry" aria-label="Adventurer identity">
+      <label for="player-name">YOUR ADVENTURER NAME</label>
+      <input id="player-name" name="player-name" type="text" inputmode="text" autocomplete="nickname" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{2,20}" placeholder="Choose a name" aria-describedby="world-status">
+      <p id="world-status" role="status">Shared-world presence is being rolled out. Your quests and inventory currently save on this device; this display name is not a permanent account.</p>
+    </div>
     <div class="actions">
-      <button id="play" class="play" type="button">Play free in browser <span aria-hidden="true">→</span></button>
+      <button id="play" class="play" type="button">Enter Bellroot <span aria-hidden="true">→</span></button>
       <a class="community-link" href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord">Join the Discord Grove ↗</a>
     </div>
     <nav class="social-links" aria-label="Follow Bellroot"><a href="https://x.com/Bellroot_Fun" target="_blank" rel="noopener noreferrer" data-track="x">Follow on X ↗</a><a href="https://www.tiktok.com/@bellroot_fun" target="_blank" rel="noopener noreferrer" data-track="tiktok">TikTok ↗</a><a href="#about-bellroot">Discover Bellroot ↓</a></nav>
-    <details id="private-alpha" class="private-alpha">
-      <summary>Join private co-op alpha</summary>
-      <p>Play alongside friends in a shared training room. A private invitation is required.</p>
-      <div class="alpha-fields">
-        <label for="alpha-invite">Invite ticket</label>
-        <input type="password" id="alpha-invite" autocomplete="off" spellcheck="false" placeholder="Paste your private invitation" maxlength="1024">
-        <label for="alpha-room">Room</label>
-        <input id="alpha-room" type="text" maxlength="24" value="chimecross" autocomplete="off" spellcheck="false">
-        <button id="alpha-play" class="play" type="button">Play co-op alpha</button>
-      </div>
-      <p class="alpha-note">Experimental training arena only. No multiplayer XP, inventory, or story saves.</p>
-    </details>
     <div class="notes" aria-label="Before you begin">
       <p><strong>Find your way</strong><span>WASD to move · E to interact · 1–4 for skills. Touch controls appear on mobile; landscape is recommended.</span></p>
       <p><strong>Your journey stays with you</strong><span>Progress is saved in this browser on this device. Private browsing or clearing site data may erase your save.</span></p>
@@ -63,7 +56,7 @@ $GODOT_HEAD_INCLUDE
       <h2>Discover the world of Bellroot</h2>
       <div class="discovery-grid"><article><img src="/cloudgrove-discover.webp" width="640" height="438" loading="lazy" alt="Painted fantasy landscape of Cloudgrove"><h3>Explore living places</h3><p>Travel through places like Chimecross and Cloudgrove and follow the mysteries of the World Tree.</p></article><article><img src="/chimecross-discover.webp" width="640" height="438" loading="lazy" alt="Painted fantasy landscape of Chimecross"><h3>Choose your calling</h3><p>Develop skills and discover your preferred playstyle as the adventure takes shape.</p></article></div>
       <p class="community-invite">Be part of the story as it grows. Join the <a href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord-footer">Bellroot Discord community ↗</a> for development notes, discoveries and playtest feedback.</p>
-      <p class="alpha-disclaimer">Bellroot is in active development. Solo browser play is available; private co-op is an experimental invited training-room alpha, not persistent shared progression.</p>
+      <p class="alpha-disclaimer">Bellroot is being developed as a shared world. Multiplayer presence is an early, limited layer; combat, quests, inventories and account persistence are not yet synchronized across players. Local progress remains available.</p>
     </section>
     <noscript><p class="noscript">Enable JavaScript to play Bellroot in your browser.</p></noscript>
   </div>
@@ -84,10 +77,12 @@ $GODOT_HEAD_INCLUDE
 window.addEventListener('DOMContentLoaded', () => {
   const config = $GODOT_CONFIG;
   const threaded = $GODOT_THREADS_ENABLED;
-  // Private alpha relay. Only invited testers can join; no automatic connection.
-  const alphaEndpoint = 'wss://bellroot-coop-alpha.onrender.com/ws';
+  // Public world-presence endpoint. The server may still gate it until ready.
+  const worldEndpoint = 'wss://bellroot-coop-alpha.onrender.com/world';
   const by = id => document.getElementById(id);
   const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
+  const identity = by('player-name');
+  try { identity.value = localStorage.getItem('bellroot-adventurer-name') || ''; } catch {}
   let launching = false, announced = -1;
   by('retry').addEventListener('click', () => window.location.reload());
   const fail = detail => {
@@ -98,11 +93,14 @@ window.addEventListener('DOMContentLoaded', () => {
     by('retry').hidden = false;
     by('retry').focus();
   };
-  const launch = async (alpha = null) => {
+  const launch = async () => {
     if (launching) return;
     launching = true;
     by('play').disabled = true;
-    by('alpha-play').disabled = true;
+    const name = identity.value.trim() || ('Bellkeeper_' + Math.floor(100 + Math.random() * 900));
+    if (!/^[A-Za-z0-9_]{2,20}$/.test(name)) { identity.setCustomValidity('Use 2–20 letters, numbers or underscores.'); identity.reportValidity(); launching = false; by('play').disabled = false; return; }
+    identity.setCustomValidity('');
+    try { localStorage.setItem('bellroot-adventurer-name', name); } catch {}
     landing.hidden = true;
     canvas.hidden = false;
     status.hidden = false;
@@ -111,7 +109,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
-      const args = alpha ? ['--mp-url=' + alphaEndpoint, '--mp-room=' + alpha.room, '--mp-ticket=' + alpha.ticket, '--mp-auto=1'] : [];
+      const args = ['--world-url=' + worldEndpoint, '--world-name=' + name];
       await engine.startGame({canvas, args, onProgress(current, total) {
         if (total > 0) {
           progress.max = total;
@@ -128,16 +126,6 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch (err) { fail(err); }
   };
   by('play').addEventListener('click', () => launch());
-  by('alpha-play').addEventListener('click', () => {
-    const ticket = by('alpha-invite').value.trim();
-    const room = by('alpha-room').value.trim();
-    if (!ticket || ticket.length > 1024) { by('alpha-invite').setCustomValidity('A private invite ticket is required.'); by('alpha-invite').reportValidity(); return; }
-    by('alpha-invite').setCustomValidity('');
-    if (!/^[a-z0-9_-]{1,24}$/.test(room)) { by('alpha-room').setCustomValidity('Use 1–24 lowercase letters, numbers, - or _.'); by('alpha-room').reportValidity(); return; }
-    by('alpha-room').setCustomValidity('');
-    by('alpha-invite').value = ''; // Never persist invite tickets in localStorage or a URL.
-    launch({ticket, room});
-  });
 });
 </script>
 </body>

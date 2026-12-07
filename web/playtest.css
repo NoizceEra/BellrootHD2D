@@ -69,3 +69,10 @@ progress{display:block;width:100%;max-width:24rem;margin:1.25rem auto .3rem;acce
 .community-invite{margin:1.5rem auto 1rem;max-width:36rem}
 .alpha-disclaimer{font-size:.83rem;color:var(--muted);max-width:36rem;margin:0 auto}
 @media(max-width:38rem){.discovery-grid{grid-template-columns:1fr}.discovery img{height:155px}.actions{flex-direction:column}.community-link{width:min(100%,290px)}}
+
+/* Single identity-first entry. Display names are local convenience, not accounts. */
+.world-entry{width:min(100%,28rem);margin:-.2rem auto 1.65rem;padding:1rem 1.1rem;border-radius:14px;border:1px solid #afc18b91;background:linear-gradient(145deg,#15291de8,#18222be8);box-shadow:0 8px 32px #050d0870;text-align:left}
+.world-entry label{display:block;font:700 .76rem/1.4 Arial,sans-serif;letter-spacing:.15em;color:#dbeabb;margin-bottom:.55rem}
+.world-entry input{display:block;width:100%;min-height:49px;padding:.65rem .8rem;color:#fff5dd;background:#0c1916;border:1px solid #94ae80;border-radius:9px;font:700 1.05rem Briarhand,Georgia,serif}
+.world-entry input:focus-visible{outline:3px solid #e6d799;outline-offset:3px}
+.world-entry p{font:400 .83rem/1.5 Arial,sans-serif;color:#d5ddc8;margin:.75rem .1rem .05rem}

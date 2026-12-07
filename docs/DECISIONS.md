@@ -140,3 +140,11 @@ Correction to the note above: weather stays central, but it is now a property of
 - The nine Cloudgrove townsfolk (Gale, Brisa, Pip, Osier, Aurel, Zephyra, Cirro, Tamsin, Sedge) no longer reuse recoloured frog sheets. Each has its own coat, headwear and carried tool, rendered by `townsfolk()` in `tools/render_layers.py` (cast pose only; `POSE=cast ... -- <layer names>`).
 - Their outfit and hat ids are NPC-only: not in `Look.OUTFITS` or `Look.SET_HATS`, so they never reach the wardrobe or the "every outfit draws" test. Their tools are `folk0` to `folk8` (an earlier draft called them `staff4` to `staff12`, which collided with the existing `staff4` layer; the unknown token falls back to the cast pose).
 - Each dungeon arena has its own wall and floor texture and props from `scripts/dungeon_art.gd`. Props hug the walls or sit beyond them so the fighting floor stays clear; phone "lite" mode halves the repeated props. Screenshot one with `-- --shot x.png --dungeon=<id>`.
+
+## 2026-12-07 — Shared-world-first entry and identity
+
+Owner direction: Bellroot is **inherently a shared world**. The browser's prior invitation-only “Join private co-op alpha” panel is rejected as the game's primary access model. The website shall have one main Play/Enter flow. Guest names are permitted during early development, but real account identity, privacy, saved characters and authoritative simulation are separate required milestones—not cosmetic labels.
+
+Implementation checkpoint: `docs/SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md`. Initial code connects new or resumed players to shared *overworld presence* when the public server feature flag is enabled, with visible remote avatars in the actual game map. Existing private training-room prototype is retained only for developer regression, not promoted as the product experience.
+
+**Hard distinction:** this presence MVP is not shared combat, world state, party progression, economy or secure user login. Completing multiplayer requires server authority over actual gameplay plus durable persistence and tested public browser/device access.

@@ -28,6 +28,7 @@ const Heritage := preload("res://scripts/heritage.gd")
 const Community := preload("res://scripts/community.gd")
 const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
 const Online := preload("res://scripts/online.gd")
+const WorldPresence := preload("res://scripts/world_presence.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
@@ -108,10 +109,10 @@ var chorus_active := ""
 var chorus_phase := -1
 var chorus_foes: Array = []
 var online
+var shared_presence
 var last_discovery_zone := "Chimecross"
 
 var started := false
-var private_alpha_started := false
 var save_path := "user://save.json"
 const DEFAULT_UI_SKIN := "storybook"
 
@@ -242,6 +243,10 @@ func setup(w: Node3D, p: Node3D) -> void:
 	online.game = self
 	online.process_mode = Node.PROCESS_MODE_ALWAYS
 	world.add_child(online)
+	shared_presence = WorldPresence.new()
+	shared_presence.game = self
+	shared_presence.process_mode = Node.PROCESS_MODE_ALWAYS
+	world.add_child(shared_presence)
 	update_world()
 
 static func fresh_flags() -> Dictionary:
@@ -558,10 +563,10 @@ func choose_class(id: String) -> void:
 	hud.close_menus()
 	hud.rebuild_hotbar()
 	say("You are %s, the %s." % [player.title, Data.CLASSES[id].title])
-	# Private hosted co-op is opt-in; ordinary solo game launch never connects.
-	if online != null and not private_alpha_started and online.wants_private_alpha():
-		private_alpha_started = true
-		online.toggle()
+	# Connect presence to the actual game world after character selection.
+	# The optional isolated training-room prototype remains developer-only (F8).
+	if shared_presence != null:
+		shared_presence.activate()
 
 func new_game(id: String) -> void:
 	dungeon.leave(false)

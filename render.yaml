@@ -13,6 +13,9 @@ services:
         value: production
       - key: BELLROOT_ALLOWED_ORIGINS
         value: https://www.bellroot.fun,https://bellroot.fun,https://bellroot-hd2d.vercel.app
+      # Public overworld presence is enabled only after explicit release checks.
+      - key: BELLROOT_PUBLIC_WORLD_ENABLED
+        value: 'false'
       # Only set through Render Secrets. Never place a signing key in this file.
       - key: BELLROOT_ALPHA_SIGNING_KEY
         sync: false
