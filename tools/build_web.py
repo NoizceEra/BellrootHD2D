@@ -1,7 +1,9 @@
 """Build Bellroot's static web export locally or on Vercel."""
 import hashlib
 import io
+import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -96,6 +98,17 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     subprocess.run([godot, "--headless", "--path", str(PROJECT), "--export-release",
                     "Web", str(output / "index.html")], check=True)
+    for name in ("playtest.css", "playtest-cover.webp", "bellroot-trailer.mp4"):
+        shutil.copyfile(PROJECT / "web" / name, output / name)
+    revision = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        try:
+            revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=PROJECT, text=True, stderr=subprocess.DEVNULL
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            revision = "unknown"
+    (output / "release.json").write_text(json.dumps({"commit": revision}) + "\n", encoding="utf-8")
     for filename in ("index.html", "index.js", "index.wasm", "index.pck"):
         if not (output / filename).is_file() or not (output / filename).stat().st_size:
             raise RuntimeError(f"Godot did not produce {filename}")

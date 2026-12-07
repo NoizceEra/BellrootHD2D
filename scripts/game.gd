@@ -575,7 +575,8 @@ func new_game(id: String) -> void:
 	choose_class(id)
 	ensure_gear()
 	update_world()
-	hud.banner("Chimecross", "The wheel has stopped. Talk to Elder Wren.")
+	var next_step := "The wheel has stopped. Walk to Elder Wren, then tap the hand icon." if hud.touch.active else "The wheel has stopped. Walk to Elder Wren and press E to talk."
+	hud.banner("Chimecross", next_step)
 	if arrival_enabled():
 		world.arrival.begin_play(true)
 
@@ -1240,6 +1241,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			online.toggle()
 		elif started and k == KEY_F9:
 			online.toggle_chat()
+		elif started and k == KEY_F3:
+			online.interact_noticeboard()
+		elif started and k == KEY_F7:
+			online.event_action()
+		elif started and k == KEY_F6:
+			online.attack_echo()
+		elif started and k == KEY_F5:
+			online.respawn_online()
+		elif started and k == KEY_F4:
+			online.bell_pulse()
 		elif started and (k == KEY_Q or k == KEY_E) and hud.flip_menu(-1 if k == KEY_Q else 1):
 			pass
 		elif started and k == KEY_O:

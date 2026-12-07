@@ -4,13 +4,13 @@
 
 This branch contains an isolated networking **prototype**, not online Bellroot gameplay, a multiplayer vertical slice, or MMO infrastructure. Offline play remains the product behavior and networking is opt-in with F8.
 
-The strongest accurate claim is: Godot can join an in-memory Node room and receive server-fed state; separate Node test clients can join the same room. The prototype does **not** replicate Bellroot's actual game simulation.
+The strongest accurate claim is: two native Godot clients can join an in-memory Node room, display Bellroot frog sprites, and exchange server-fed movement snapshots. The prototype does **not** replicate Bellroot's actual game simulation.
 
 In particular:
 
-- Remote players and Chorus enemies are non-colliding marker meshes. They are not replicated `Player`, `Unit`, or `Enemy` game objects.
+- Remote players and Chorus enemies are non-colliding Bellroot pixel-sprite proxies (frog class sheets and existing enemy sheets). They are not replicated `Player`, `Unit`, or `Enemy` game objects.
 - The server advances points inside a square abstract arena. It does not run Bellroot map geometry, collision, navigation, physics, dodge, skills, status effects, weather, or enemy AI.
-- Network attacks subtract fixed marker HP after a server-side cooldown and distance check. They do not run Bellroot combat or damage formulas.
+- The prototype server owns temporary player HP, encounter enemy HP, pursuit, class-specific basic attack damage/range/cooldowns, death and respawn. This is isolated arena combat, not Bellroot's full gameplay combat/ability/weather formulas.
 - Levels, callings/builds, equipment, Chorlings, quests, story flags, inventory, currency, loot, XP, saves, and world progression remain local and untrusted. The server neither reads nor awards them.
 - A successful room or encounter has no durable game consequence. Restarting or redeploying the process destroys every room.
 
@@ -26,7 +26,7 @@ Godot 4.7.2 GDScript uses `WebSocketPeer` in `scripts/online.gd`.
 - F7 requests encounter start/advance.
 - F6 attacks the nearest server echo.
 - The URL defaults to `ws://127.0.0.1:3000/ws` and can be overridden with `BELLROOT_MULTIPLAYER_URL` or with `--mp-url=wss://...` after Godot's `--` separator.
-- The client polls the socket, sends a normalized input direction every 100 ms, and draws snapshots as markers. It does not reconcile the local playable character to the server position and does not interpolate remote markers.
+- The client polls the socket, sends normalized input direction every 100 ms, and renders/interpolates Bellroot class sprites from server snapshots. While connected, the local offline character is hidden and its solo simulation is frozen; the server-driven avatar remains a visual proxy, not a reconciled CharacterBody3D.
 - Normal single-player startup and `--selftest` do not open a network connection.
 
 ### Server
@@ -36,10 +36,10 @@ Godot 4.7.2 GDScript uses `WebSocketPeer` in `scripts/online.gd`.
 - `GET /health` returns process liveness. `WS /ws` carries the prototype protocol.
 - Rooms and players are process-local `Map` objects, capped at four connected players per room.
 - A 100 ms loop integrates normalized direction at a fixed speed and clamps the result to `[-30, 30]` on each axis.
-- The server creates enemy IDs and owns marker HP, attack range/cooldown, wave state, and completion.
+- The server creates enemy IDs and owns ephemeral player/enemy HP, AI pursuit, attack cooldown/range, defeat/respawn, wave state, and completion.
 - The implementation bounds WebSocket payloads to 2 KiB, disables per-message compression, validates join fields, rejects stale/invalid movement sequence numbers, and closes a connection after more than 50 received messages in one one-second window.
 
-Calling this loop "authoritative" applies only to the prototype's abstract positions and encounter counters. It does not make the existing Bellroot simulation server-authoritative.
+Calling this loop "authoritative" applies only to the prototype's abstract positions, basic combat and encounter counters. It does not make the existing Bellroot simulation server-authoritative.
 
 ### V1 JSON protocol
 
@@ -114,7 +114,7 @@ Colyseus is a Node multiplayer framework, not a host and not a substitute for Be
 | Godot risk | Built-in `WebSocketPeer` works across current targets | The official Godot GDExtension SDK is documented as beta/under active development with possible breaking changes; exported Web builds require extension support |
 | Security | Easy to audit because it is tiny, but every feature is bespoke | Useful structure, but no automatic authentication, authorization, rate limiting, cheat prevention, moderation, or secure economy |
 
-Recommendation: do not migrate this marker prototype merely to make it look more production-like. First define the authoritative gameplay slice and persistence/auth boundary. Then run a time-boxed Colyseus spike on a separate branch with these exit gates:
+Recommendation: do not migrate this sprite-proxy prototype merely to make it look more production-like. First define the authoritative gameplay slice and persistence/auth boundary. Then run a time-boxed Colyseus spike on a separate branch with these exit gates:
 
 1. Godot 4.7.2 desktop and Web exports connect using a pinned SDK release and license review.
 2. Two rooms isolate state; disconnect/reconnect behavior is deterministic and tested through a server restart.
@@ -122,7 +122,7 @@ Recommendation: do not migrate this marker prototype merely to make it look more
 4. Headless CI can build and test the native extension on every shipping platform.
 5. A measured comparison records implementation size, bandwidth, CPU/memory, upgrade surface, and operational complexity.
 
-Choose Colyseus only if those results reduce total delivery risk. A migration changes room/replication plumbing; it does not upgrade marker movement into replicated Bellroot physics or character progression.
+Choose Colyseus only if those results reduce total delivery risk. A migration changes room/replication plumbing; it does not upgrade proxy movement into replicated Bellroot physics or character progression.
 
 ## Production architecture gates
 

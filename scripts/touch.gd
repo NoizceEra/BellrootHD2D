@@ -82,7 +82,7 @@ func buttons() -> Dictionary:
 		}
 	for i in 3:
 		var pos: Vector2 = Vector2(s.x / 2.0 - 60.0 + i * 60.0, 132.0) if compact else Vector2(s.x / 2.0 - 70.0 + i * 70.0, s.y - 46.0)
-		out["q%d" % i] = [pos, 28.0 if compact else 30.0]
+		out["q%d" % i] = [pos, 26.0 if compact else 30.0]
 	if game.nearby_prompt() != "":
 		out["use"] = [main + (Vector2(-125, -198) if compact else Vector2(-44, -200)), 34.0 if compact else 40.0]
 	return out
