@@ -13,7 +13,7 @@ The existing app is a Godot browser game with local-save authority, not a secure
 ## Solution: grow one shared world in backward-compatible layers
 ### Layer A — Entrance + resumable pseudonymous guests (SW01 / SW02 precursor)
 One entry; guest nickname and world presence. Temporary HMAC-signed continuity tokens keep the same **visual player ID** across reconnects and Render restarts while a configured signing secret remains constant. The token is client-stored as a local user file, transmitted only over WSS and never broadcast to peers. Lifetime 24 hours, no passwords or cloud data. This is not an account; someone who obtains a guest token can impersonate that temporary identity. Full account signup should not inherit client-provided XP or items.
-**Done in code:** `guest_identity.js`, `world_presence.js`, `world_presence.gd`. Backoff reconnect attempts max 3. **Not production-certified until deploy and browser tests.**
+**Implemented and live in backend:** `guest_identity.js`, `world_presence.js`, `world_presence.gd`. Backoff reconnect attempts max 3. Render deploy `cbc1f9d` LIVE; remote WSS disconnect/reconnect preserved the same guest ID. Real browser-game reconnection and restart acceptance are still open.
 
 ### Layer B — Verified account + characters (SW02)
 Choose a managed authentication provider offering passkey or OAuth/OIDC, recovery, MFA options and session revocation; never build bespoke password storage. The server verifies issuer, audience, expiry, nonce and signature before deriving an internal account UUID; no browser-supplied account IDs are trusted. Use short-lived access and rotation-capable refresh sessions; force HTTPS/WSS.
