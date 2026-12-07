@@ -2,9 +2,11 @@ extends CanvasLayer
 ## An illustrated arrival plate and optional real-time vignette. No video payload.
 const Weather := preload("res://scripts/weather.gd")
 const Interiors := preload("res://scripts/interiors.gd")
+const SKY_CREST := preload("res://art/arrivals/cloudgrove_painted.png")
 const CREST := preload("res://art/arrivals/chimecross_painted.png")
 const HAND := preload("res://art/fonts/BellrootBriarhand.ttf")
 const CHIME := "Chimecross"
+const SKY := "Cloudgrove"
 const TITLE_BEAT := 1.9
 const SHOT_BEAT := 1.65
 const RETURN_BEAT := 2.05
@@ -14,6 +16,12 @@ const SHOTS := [
 	["Bramble's Market", Vector3(-9.2, 1.0, 5.9), Vector3(0.9, 4.7, 8.3), 39.0],
 	["The Old Waterwheel", Vector3(6.25, 1.35, -5.4), Vector3(1.7, 4.9, 8.5), 39.0],
 ]
+const SKY_SHOTS := [
+	["Skybridge Landing", Vector3(30, 0.2, -160.5), Vector3(11.0, 12.5, 23.0), 46.0],
+	["Kitefen Terraces", Vector3(30, 0.95, -138.0), Vector3(-8.8, 9.5, 15.5), 42.0],
+	["Cloudbell Overlook", Vector3(78.5, 1.1, -173.0), Vector3(7.5, 9.0, 15.0), 43.0],
+]
+
 
 var world: Node3D
 var game: Node
@@ -26,9 +34,8 @@ var root := Control.new()
 var mode := ""
 var elapsed := 0.0
 var last_zone := ""
-var away_for := 0.0
-var has_left := false
-var pending_return := false
+var active_town := CHIME
+var town_state := {}
 var story_available := false
 var old_hud_visible := true
 var last_shot := -1
@@ -84,7 +91,7 @@ func _add_full(c: Control) -> void:
 
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
-	var art_size := CREST.get_size()
+	var art_size := crest.texture.get_size()
 	var scale := minf(view.x * 0.88 / art_size.x, view.y * 0.82 / art_size.y)
 	if mode == "return":
 		scale = minf(view.x * 0.60 / art_size.x, view.y * 0.39 / art_size.y)
@@ -104,9 +111,12 @@ func begin_play(fresh: bool) -> void:
 	if mode != "":
 		finish()
 	last_zone = ""
-	away_for = 0.0
-	has_left = false
-	pending_return = false
+	town_state = {CHIME: {"away": 0.0, "pending": false, "first": false}, SKY: {"away": 0.0, "pending": false, "first": false}}
+	if not fresh and not game.flags.has("cloudgrove_intro_seen"):
+		# Keep veteran saves quiet. New arrivals still get the tour after loading in another region.
+		game.flags["cloudgrove_intro_seen"] = SKY in game.flags.get("discovered_regions", []) or Weather.zone_at(game.player.global_position) == SKY
+	if not fresh and game.flags.get("cloudgrove_intro_seen") == false and Weather.zone_at(game.player.global_position) == SKY:
+		town_state[SKY].first = true
 	story_available = fresh
 	set_process(true)
 
@@ -132,43 +142,52 @@ func _process(delta: float) -> void:
 		if Interiors.at(at) != "":
 			return
 		var zone := Weather.zone_at(at)
-		if zone == CHIME and last_zone != CHIME and has_left:
-			pending_return = true
-			has_left = false
-		if zone != CHIME:
-			pending_return = false
-			away_for += delta
-			if away_for > 2.0:
-				has_left = true
-		else:
-			away_for = 0.0
-			if not game.hud.blocking():
-				if story_available and not game.flags.get("chimecross_intro_seen", false):
-					_open("story")
-				elif pending_return:
-					pending_return = false
-					_open("return")
+		for town in [CHIME, SKY]:
+			var state: Dictionary = town_state[town]
+			if zone != town:
+				state.pending = false
+				state.first = false
+				state.away += delta
+				continue
+			if last_zone != town and state.away > 2.0:
+				state.pending = true
+			state.away = 0.0
+			if town == SKY and last_zone != "" and last_zone != SKY and not game.flags.get("cloudgrove_intro_seen", false):
+				game.flags["cloudgrove_intro_seen"] = false
+				state.first = true
+			if game.hud.blocking() or game.in_combat():
+				continue
+			if town == CHIME and story_available and not game.flags.get("chimecross_intro_seen", false):
+				_open("story", town)
+			if mode.is_empty() and state.first:
+				state.first = false
+				state.pending = false
+				_open("story", town)
+			elif mode.is_empty() and state.pending:
+				state.pending = false
+				_open("return", town)
 		last_zone = zone
 		return
 	elapsed += delta
 	if mode == "return":
-		if Weather.zone_at(game.player.global_position) != CHIME or game.hud.blocking() or elapsed >= RETURN_BEAT:
+		if Weather.zone_at(game.player.global_position) != active_town or game.hud.blocking() or elapsed >= RETURN_BEAT:
 			finish()
 		else:
 			crest.modulate.a = minf(smoothstep(0.0, 0.22, elapsed), smoothstep(0.0, 0.35, RETURN_BEAT - elapsed))
 		return
-	if elapsed >= TITLE_BEAT + SHOT_BEAT * SHOTS.size():
+	var shots: Array = SKY_SHOTS if active_town == SKY else SHOTS
+	if elapsed >= TITLE_BEAT + SHOT_BEAT * shots.size():
 		finish()
 	elif elapsed >= TITLE_BEAT:
 		var shot_id := int((elapsed - TITLE_BEAT) / SHOT_BEAT)
 		var beat := fmod(elapsed - TITLE_BEAT, SHOT_BEAT) / SHOT_BEAT
-		_show_shot(shot_id, beat)
+		_show_shot(shots, shot_id, beat)
 	else:
 		var alpha := smoothstep(0.0, 0.32, elapsed)
 		crest.modulate.a = alpha
 
-func _show_shot(shot_id: int, beat: float) -> void:
-	var shot: Array = SHOTS[shot_id]
+func _show_shot(shots: Array, shot_id: int, beat: float) -> void:
+	var shot: Array = shots[shot_id]
 	var target: Vector3 = shot[1]
 	var offset: Vector3 = shot[2]
 	scenic.position = target + offset + Vector3(lerpf(-0.6, 0.77, beat), lerpf(0.25, 0.0, beat), lerpf(0.42, -0.42, beat))
@@ -183,7 +202,9 @@ func _show_shot(shot_id: int, beat: float) -> void:
 	shade.color = Color(0.09, 0.08, 0.05, 0.68 * maxf(1.0 - smoothstep(0.0, 0.15, beat), smoothstep(0.87, 1.0, beat)))
 	caption.modulate.a = smoothstep(0.02, 0.19, beat)
 
-func _open(next: String) -> void:
+func _open(next: String, town: String) -> void:
+	active_town = town
+	crest.texture = SKY_CREST if town == SKY else CREST
 	mode = next
 	elapsed = 0.0
 	last_shot = -1
@@ -192,7 +213,7 @@ func _open(next: String) -> void:
 	crest.show()
 	caption.hide()
 	shade.visible = locked()
-	shade.color = Color(0.10, 0.11, 0.07, 0.56)
+	shade.color = Color(0.09, 0.12, 0.25, 0.56) if town == SKY else Color(0.10, 0.11, 0.07, 0.56)
 	skip.visible = locked()
 	root.mouse_filter = Control.MOUSE_FILTER_STOP if locked() else Control.MOUSE_FILTER_IGNORE
 	if locked():
@@ -209,8 +230,12 @@ func _open(next: String) -> void:
 
 func finish() -> void:
 	if locked():
-		game.flags["chimecross_intro_seen"] = true
-		story_available = false
+		if active_town == SKY:
+			game.flags["cloudgrove_intro_seen"] = true
+			game.save_game()
+		else:
+			game.flags["chimecross_intro_seen"] = true
+			story_available = false
 		for marker in label_layers:
 			if is_instance_valid(marker):
 				marker.layers = label_layers[marker]
@@ -218,7 +243,7 @@ func finish() -> void:
 		world.camera.make_current()
 		world._follow(1.0)
 		game.hud.visible = old_hud_visible
-		if game.hud.banner_time <= 0.0:
+		if active_town == CHIME and game.hud.banner_time <= 0.0:
 			game.hud.banner("Chimecross", "The wheel has stopped. Talk to Elder Wren.")
 	mode = ""
 	root.hide()

@@ -483,6 +483,8 @@ func sky_ferry(up: bool) -> bool:
 		if flags.coins < Cloudgrove.FEE:
 			return _deny("Not enough Chimes")
 		flags.coins -= Cloudgrove.FEE
+		if arrival_enabled() and not flags.has("cloudgrove_intro_seen"):
+			flags["cloudgrove_intro_seen"] = Cloudgrove.NAME in flags.get("discovered_regions", [])
 		dungeon._move(Cloudgrove.landing())
 		say("The seed-pod climbs into the clouds.")
 	else:
