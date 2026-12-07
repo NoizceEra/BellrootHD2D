@@ -95,7 +95,8 @@ def main() -> None:
         raise ValueError("unexpected illustrated/total skill counts")
     if args.preview:
         preview(entries)
-    print(f"ILLUSTRATED_ICON_IMPORT_PASS: {len(seen) - len(v2_ids)} original illustrated 64x64 icons preserved; {len(v2_ids)} V2 replacements protected; 170 procedural; IDs unchanged")
+    remaining = sum(1 for e in entries if (e["calling"], int(e["skill_id"])) not in v2_ids)
+    print(f"ILLUSTRATED_ICON_IMPORT_PASS: {remaining} historical originals preserved, {len(v2_ids)} source-backed V2 replacements protected; IDs unchanged")
 
 
 if __name__ == "__main__":

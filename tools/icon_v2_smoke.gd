@@ -11,8 +11,8 @@ func _run() -> void:
         quit(1)
         return
     var entries: Array = data.get("icons", [])
-    if entries.size() != 50:
-        push_error("V2_ICON_FAIL: expected 50 V2 base-skill textures")
+    if entries.size() != 220:
+        push_error("V2_ICON_FAIL: expected 220 V2 textures")
         quit(1)
         return
     var seen: Dictionary = {}
@@ -38,9 +38,9 @@ func _run() -> void:
             return
         counts[cls] = int(counts.get(cls, 0)) + 1
     for cls in ["bellstaff", "bow", "blades", "hammer", "windhook"]:
-        if int(counts.get(cls, 0)) != 10:
+        if int(counts.get(cls, 0)) != 44:
             push_error("V2_ICON_FAIL: invalid calling coverage " + cls)
             quit(1)
             return
-    print("V2_ICON_PASS: fifty verified in-engine 64x64 V2 textures, 10 per calling, exact stable skill name/ID mapping")
+    print("V2_ICON_PASS: 220 verified in-engine 64x64 V2 textures, 44 per calling, exact stable skill name/ID mapping")
     quit(0)

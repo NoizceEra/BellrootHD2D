@@ -1,0 +1,1538 @@
+{
+  "version": 1,
+  "status": "original_sources_installed_with_active_manifest",
+  "origin": "AI-generated simplified storybook-emblem skill atlas; class-specific 64px crops",
+  "note": "34 advancement skill IDs per calling, curated via named-skill motif matching; all source art stored locally; some icons are stylized interpretations",
+  "icons": [
+    {
+      "calling": "bellstaff",
+      "skill_id": 8,
+      "ability": "Falling Stars",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_8.png",
+      "path": "art/storybook/icon_skill_bellstaff_8.png",
+      "sha256": "67c29f76cb603bb6a19b6956621408058629feb9a74c7ff9bfff9df7bf1ca2a8",
+      "pixel_sha256": "ebcf20718814c98d6920fbb43ef574b3bc850fd406979613e30a9bcdea84bc61"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 9,
+      "ability": "Ascending Chorus",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_9.png",
+      "path": "art/storybook/icon_skill_bellstaff_9.png",
+      "sha256": "15a994521dae4de7208c460b99f890997af4ff5fe172a30b541cf1cbab124722",
+      "pixel_sha256": "94aa7cbbf39f5efcdb19b2cf489eaf830bc714fb25ad2cac719d9a256e91df11"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 10,
+      "ability": "Wellspring Bell",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_10.png",
+      "path": "art/storybook/icon_skill_bellstaff_10.png",
+      "sha256": "56fd810c0a9abd9c837eaa16426cbdc65ad9a052027688592a620570a7b1194b",
+      "pixel_sha256": "9a6824e00b9f53762f6c6938feef672f1da66af65ee34e4896b3fd61fc9d741a"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 11,
+      "ability": "Sunwall",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_11.png",
+      "path": "art/storybook/icon_skill_bellstaff_11.png",
+      "sha256": "8b553a11b9d17c51132171d1dfd465dc894602cfe00d78357963786ebc67bb80",
+      "pixel_sha256": "c5ce141d71e1083fbb0f8e90ba66a854b051851e60e67da6f9ef589307293892"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 12,
+      "ability": "Judgement Ring",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_12.png",
+      "path": "art/storybook/icon_skill_bellstaff_12.png",
+      "sha256": "d4ce0bbb0eafd3409b3b599dfa2150e64c31cb9b879a767836db9f3c510b5df2",
+      "pixel_sha256": "b99d5bda79a9c8596808e3ad1588f3d9d7eca351fa5e1c7f1e42aa148f2cab23"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 13,
+      "ability": "Comet Call",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_13.png",
+      "path": "art/storybook/icon_skill_bellstaff_13.png",
+      "sha256": "002946b6adee9014aaa943e3fcada8df330525c9d018f02bb93b4f6c84d4da9c",
+      "pixel_sha256": "3fa3100135349525c41f7cf5bc54ec205ce28901ac52b1aa6c495cfea63f514a"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 14,
+      "ability": "Constellation",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_14.png",
+      "path": "art/storybook/icon_skill_bellstaff_14.png",
+      "sha256": "9a2d6a482cee72adc866db6c678143ee82e0ccd402162c926d4220aaa6e9bbc4",
+      "pixel_sha256": "43f84aa785df3d22fa638cdb4f678e017d3c5a28e05a19d4ac9fa1c82e50b006"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 15,
+      "ability": "Kindling Note",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_15.png",
+      "path": "art/storybook/icon_skill_bellstaff_15.png",
+      "sha256": "0708948c5fb13680a91fd6512711af08d9cac21a91d8a289415d32e25f8780e1",
+      "pixel_sha256": "7db3b5b64be0c2cfec15ad43fee49f5fb7373ec27545192acea65a14267c15d7"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 16,
+      "ability": "Radiant Rebuff",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_16.png",
+      "path": "art/storybook/icon_skill_bellstaff_16.png",
+      "sha256": "632188c06d7c9b2b81444320126112a55b19fdf1b74e9e757284b16ebd41da87",
+      "pixel_sha256": "989e3a0fa19916c082dd87c2c7fd9de8eadb08483a5481fc657313203ae1b755"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 17,
+      "ability": "Daystar Lance",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_17.png",
+      "path": "art/storybook/icon_skill_bellstaff_17.png",
+      "sha256": "8b0f47910c895357ad66426a0ba1d38b60deeadcd86c1aaf8aac6d86a563555b",
+      "pixel_sha256": "3a4020eef3dc9d8eaaae082a133db1440830e419d3067f19c969d3286c6dc4c1"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 18,
+      "ability": "Vigil Bell",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_18.png",
+      "path": "art/storybook/icon_skill_bellstaff_18.png",
+      "sha256": "87700a87fa1c23d560aa2a7592857d093b4f73f1435f6a8294df91f1ce996da8",
+      "pixel_sha256": "0e8d1062aa392864cecd828767306bd1401a6b1cef5b93caec2f1348d21c9f33"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 19,
+      "ability": "Shelter Current",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_19.png",
+      "path": "art/storybook/icon_skill_bellstaff_19.png",
+      "sha256": "581754a139f2b17f8eceae477fa6e8c65fc3c00d3ad9130253719c9f55f5165b",
+      "pixel_sha256": "a5f5d8744eb87dcc2c062354562bd4809bd5f88306d8bbfe357e04dbbbfcc39e"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 20,
+      "ability": "Rampart Toll",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_20.png",
+      "path": "art/storybook/icon_skill_bellstaff_20.png",
+      "sha256": "319a6a4f6fb27acbaebd5cad414555f60962c1d1ab6ad78143b209541c2d47c1",
+      "pixel_sha256": "ea6d643fafaf149794857b50c34e6a158b062df9262a80a248daae4c96a734e7"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 21,
+      "ability": "Votive Step",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_21.png",
+      "path": "art/storybook/icon_skill_bellstaff_21.png",
+      "sha256": "33f4167edd18344fcf17dfc0f114e593611de36e130d8c7857b893303f183699",
+      "pixel_sha256": "1ef27f32f175fc3d728f760ead72b51826736b70d567e6fb60b233ab7b188cc2"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 22,
+      "ability": "Tail of the Comet",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_22.png",
+      "path": "art/storybook/icon_skill_bellstaff_22.png",
+      "sha256": "7119fa353c786052d016720f68d5a1e2180b602a5bb82a0e5ff15bd8d1fb946a",
+      "pixel_sha256": "55aee41ec02c03f0443f81fa3b8039c943304bd7be86d58876d1ccd55224a7db"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 23,
+      "ability": "Quiet Zenith",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_23.png",
+      "path": "art/storybook/icon_skill_bellstaff_23.png",
+      "sha256": "193b78419345834fd93991b145de47a64de0144dd017d79c4d7a02e40f130773",
+      "pixel_sha256": "ddd5cfeea05eace1dbcf93efb07120e3231dec02c9810783d62b523d6e96f29f"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 26,
+      "ability": "Warm Refrain",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_26.png",
+      "path": "art/storybook/icon_skill_bellstaff_26.png",
+      "sha256": "41407f227bae3d38bf3fbbae4b9dc5bf6d9a10b85866d5f9ec0baf974c182efc",
+      "pixel_sha256": "6b68da212671831345a2097ccb7d8b00ab460ee25ded1027fc8491d55f5555ad"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 27,
+      "ability": "Dawn Mercy",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_27.png",
+      "path": "art/storybook/icon_skill_bellstaff_27.png",
+      "sha256": "3f3a6957be14401414003bc0dc36fac64e3865ef8611d149593ed1ff170a465e",
+      "pixel_sha256": "2d1e92726bfa2658da69e775031ccf28728d0c514e12c4916b194b69bd4d8d68"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 28,
+      "ability": "Morning Rampart",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_28.png",
+      "path": "art/storybook/icon_skill_bellstaff_28.png",
+      "sha256": "862c14e651b791f73f5d389b206e7a5c14862644be63d1f0d60e826740a15f13",
+      "pixel_sha256": "098971e57124335f370b7226cce2f6d8b6654b4e49425b9cd4259622c080deda"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 29,
+      "ability": "Sunrise Repulse",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_29.png",
+      "path": "art/storybook/icon_skill_bellstaff_29.png",
+      "sha256": "10ed1e150213ea6044d19998f40383cc3878a1fe8d13a8d1721aa7606520c76a",
+      "pixel_sha256": "e71d10370a1b526a567d1094cd9185d0938fe11ff8de1e7539400660e9cc2c6d"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 30,
+      "ability": "Star Thread",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_30.png",
+      "path": "art/storybook/icon_skill_bellstaff_30.png",
+      "sha256": "096170222729c805774bff76182f9b71fd23a84a7751decdc4e97884c6306a1b",
+      "pixel_sha256": "3e518585b365d5499780ae62103e61d18876bad4fb4d015453ba49f88fc96d91"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 31,
+      "ability": "Astral Shard",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_31.png",
+      "path": "art/storybook/icon_skill_bellstaff_31.png",
+      "sha256": "fdbbc389391f66c0f31e0eb680f9d800b8f3103e5faabbe1e22d64d66c9e609e",
+      "pixel_sha256": "30ab5476cace1c8329396d96e807dcb83d02673d4072e42648f6bd1675dac367"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 32,
+      "ability": "Angel Shelter",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_32.png",
+      "path": "art/storybook/icon_skill_bellstaff_32.png",
+      "sha256": "06343a712da9be37c83105ac10eae325c609aa61236fe07e4f155bf4f90f8e6f",
+      "pixel_sha256": "cbb02dea77ce79e05f726ceb3f8a7babb6c7d523a7ba0f295f3f2f2e2343c088"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 33,
+      "ability": "Heaven Answer",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_33.png",
+      "path": "art/storybook/icon_skill_bellstaff_33.png",
+      "sha256": "f990100926837d8c3671d47a7630fe8b44889913cba20abb6139a0ca87ea1d76",
+      "pixel_sha256": "a044892758e98ef72e1e9f450a9b823c45c22ba343eac11f207bfcc51fec9b19"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 34,
+      "ability": "Welling Circle",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_34.png",
+      "path": "art/storybook/icon_skill_bellstaff_34.png",
+      "sha256": "099f488b732795f7b7182a70255c2976ddec9b5f18c9c1988b4365b571964f39",
+      "pixel_sha256": "2fe22d80778bd1ef22fe3b18781344707d890929ca8dbfc5ef8005b28c2e88ab"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 35,
+      "ability": "Riverlight",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_35.png",
+      "path": "art/storybook/icon_skill_bellstaff_35.png",
+      "sha256": "fb15e5ec8c24d792d0d8028a925cda291572ac7c9f73b7de2bdfc2891afafca0",
+      "pixel_sha256": "ab343582d70c823407d3e039cca7cc99c08db67b0722d4193d23f2323ecb36d5"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 36,
+      "ability": "Halo Brace",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_36.png",
+      "path": "art/storybook/icon_skill_bellstaff_36.png",
+      "sha256": "399aee057f76dd0bca861d9a93c2eab88b70bc799e7d5f5aafae8351529a5164",
+      "pixel_sha256": "5146f9d1ee879047328cb55100a0e129e3d6a486c195fb174de17e1417be6807"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 37,
+      "ability": "Dawnbreak Toll",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_37.png",
+      "path": "art/storybook/icon_skill_bellstaff_37.png",
+      "sha256": "d2969a884f6732e899d09be83b7241c1e34f29a4d454c2cc93b4d39e7e78c0d5",
+      "pixel_sha256": "8f2bc1cff038e6083b204b14b914b9758b747f7257a717957ff8f963681c6e01"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 38,
+      "ability": "Solstice Vault",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_38.png",
+      "path": "art/storybook/icon_skill_bellstaff_38.png",
+      "sha256": "ed98526601927f6b0b80ee74ce1f9d3358dcf3e77fbc4ae6a7bd6969b18aedfe",
+      "pixel_sha256": "dd59a7462c067fe4739442ab743723892a36d4def9d931ba23f66368b9cee03b"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 39,
+      "ability": "Brightbrand",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_39.png",
+      "path": "art/storybook/icon_skill_bellstaff_39.png",
+      "sha256": "a32f30c56bbe1e54ce59240cbd52c1350ab3c4b21c5a21fdc884d952c866655f",
+      "pixel_sha256": "8fa90b0fcaf28ba7bfdd5fa323c1d282a006c653b5a1bf18190eba2a01b8df40"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 40,
+      "ability": "Meteor Wake",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_40.png",
+      "path": "art/storybook/icon_skill_bellstaff_40.png",
+      "sha256": "9f89364f46f5d9758dc57b1e53b8e1c4355896867ffb3f2f44b805e22656036b",
+      "pixel_sha256": "669f76708867d174bed10d5c8194ad13bc60bf8d5383481b73bd65f903d7d8f2"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 41,
+      "ability": "Comet Spear",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_41.png",
+      "path": "art/storybook/icon_skill_bellstaff_41.png",
+      "sha256": "51384fe6f936728ff9070e8a63e7f7781854ff44c72b0dcdd82208d7e13b00ab",
+      "pixel_sha256": "97a876a63bfe9a150bb5cfbf733688d490614f87e8486dca050d275eb7f11cdb"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 42,
+      "ability": "Starlit Matrix",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_42.png",
+      "path": "art/storybook/icon_skill_bellstaff_42.png",
+      "sha256": "a40f5fcb60ee60298d4f5c504207377a802cd3940feca6f258d95dee981b98fc",
+      "pixel_sha256": "55e24cae4364d741176ce67f66306df08522a5ae01b2dde90123e36914c03164"
+    },
+    {
+      "calling": "bellstaff",
+      "skill_id": 43,
+      "ability": "Celestial Chain",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bellstaff_43.png",
+      "path": "art/storybook/icon_skill_bellstaff_43.png",
+      "sha256": "1c2d9c390c6852d939d945452eb6c69912e8b2cf7a4036e11640f85172b451dd",
+      "pixel_sha256": "c8e7d76acb06eb9eb875a40b2f54266271f1576f9806124484763c369e41b6cb"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 8,
+      "ability": "Singing Quiver",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_8.png",
+      "path": "art/storybook/icon_skill_bow_8.png",
+      "sha256": "7db105238031488d3ccb6df054a018e4d98e1e322f8d112498c1df165158b248",
+      "pixel_sha256": "fb809df293c70ac0640ea32dc02781c092bbc82d6749a77692a034e6ded3e613"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 9,
+      "ability": "Last Light",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_9.png",
+      "path": "art/storybook/icon_skill_bow_9.png",
+      "sha256": "d2f373fec2eaaae9314075d0a8bc0e47a1f29e777b334bc4438dcd5b45f40610",
+      "pixel_sha256": "a583debccea9a784a796d2653b23b18df7d45251de25a4657310f2c6327f58de"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 10,
+      "ability": "Bramble Field",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_10.png",
+      "path": "art/storybook/icon_skill_bow_10.png",
+      "sha256": "af37dd080c306482ac10916dee8f1181956061fd488eca7ae6fcae5ab16c6658",
+      "pixel_sha256": "f3996788993366ff01f559a88dff4e0d898fb0144bb1b4ad6b096206b58780e0"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 11,
+      "ability": "Sky Lance",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_11.png",
+      "path": "art/storybook/icon_skill_bow_11.png",
+      "sha256": "b2afc24e9cedf88ed74d0e26fead51bc9ac52c0e9f2a5269ebf69889c89cf0a1",
+      "pixel_sha256": "fabfa702bcaab173b8365c05b9b29b269bc2641d49f3a3fcdad1733d2fe6c879"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 12,
+      "ability": "Monsoon Volley",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_12.png",
+      "path": "art/storybook/icon_skill_bow_12.png",
+      "sha256": "e8825f40fb0eb87b3687638f2ca9ba3f8bd6b0ec619003cfc4cb8a8b3a245929",
+      "pixel_sha256": "15d309dbb4162f5284edd05ab1b9a1e2ddf42755b3ceab15cc3c48d5561780ba"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 13,
+      "ability": "Green Refrain",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_13.png",
+      "path": "art/storybook/icon_skill_bow_13.png",
+      "sha256": "f62e3ce58d5d55049ab912a5b7d1acf2d236794eab3a143e34bb710a1bb14730",
+      "pixel_sha256": "f081f877e577664a76ef2aa874a69c98ceb45a04b7879b678001c33480158e9f"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 14,
+      "ability": "Tailwind Barrage",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_14.png",
+      "path": "art/storybook/icon_skill_bow_14.png",
+      "sha256": "9ac40a0a542978157344524c540c242f42cacace73c3b072862593b7405c4c4a",
+      "pixel_sha256": "778e2ad0441ab473ce567f4f037c54c1e829f23e4c01fd8042e00738971b1873"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 15,
+      "ability": "Brushstep",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_15.png",
+      "path": "art/storybook/icon_skill_bow_15.png",
+      "sha256": "d91279cb0298c7292bfbcba865d7cc99308afeb53797de489192e529aae89a47",
+      "pixel_sha256": "bcac5303fe1691b42265d66287cd079e7b6776f15b4b0d62073885e5218afb14"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 16,
+      "ability": "Pierce the Wind",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_16.png",
+      "path": "art/storybook/icon_skill_bow_16.png",
+      "sha256": "5eb82c2f3c6d97b2f96c44e38627b73aabb128fa7333b87f291b815af6c43daa",
+      "pixel_sha256": "0fb661e04d28a27d2a9297172e051e9b54ccc378eede7d9815c5da79dc1564a2"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 17,
+      "ability": "Hedgerow Song",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_17.png",
+      "path": "art/storybook/icon_skill_bow_17.png",
+      "sha256": "93c66ca517eee4a2118a6a4b5d64a23281ddbeccec86bbcfb97ba105566ad941",
+      "pixel_sha256": "31c10698007edecf0334c4c11e7473aa15391522b8d0f501510069e874e9e807"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 18,
+      "ability": "Pinion Volley",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_18.png",
+      "path": "art/storybook/icon_skill_bow_18.png",
+      "sha256": "febdd79dccddafd05f5e37a8e0326c54ca60babc29d8647ee9fdc8d5dd8e9a9f",
+      "pixel_sha256": "571b096c4c2f28ef9fe8af1fae291d6015e12e3528d3e69ab62ed1c9e87570dc"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 19,
+      "ability": "Briarweft",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_19.png",
+      "path": "art/storybook/icon_skill_bow_19.png",
+      "sha256": "d05d917e4db1f04ba61283c91040cd3d7de77ad4c152e2d7a9dc171182580341",
+      "pixel_sha256": "9f26f1363bab105db6a4d2ed846e8ab506292edd5d87e589ce3cb24d7419cf11"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 20,
+      "ability": "Fletched Fault",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_20.png",
+      "path": "art/storybook/icon_skill_bow_20.png",
+      "sha256": "6f8cab8f94e9eb5cc9eadf93f273437244c756a1dcd05cee4e1cf449ff9d62b8",
+      "pixel_sha256": "f3321613129d4e5f263d3af54c87f34b9fafcb7f2b1c870fac8c377f8ea6c281"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 21,
+      "ability": "Sheltering Flight",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_21.png",
+      "path": "art/storybook/icon_skill_bow_21.png",
+      "sha256": "bffde5bac510d42e3870d59496679c6242a5526e187d3026620690a4614a1818",
+      "pixel_sha256": "4e1bf6813435b31cee76267421d48846c9d5ffefef13a3b4caddb3a2c483f86a"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 22,
+      "ability": "Grove Hearth",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_22.png",
+      "path": "art/storybook/icon_skill_bow_22.png",
+      "sha256": "8c73ebc274d64b8e4cc4ee519a292c2ff87e2c01a2745185a5a0c5a0f407f740",
+      "pixel_sha256": "68d7c1adcd59fd0698b62d028aeeeafd07086cd36f237eb647bcdd1d2f49a1a1"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 23,
+      "ability": "Crosswind Net",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_23.png",
+      "path": "art/storybook/icon_skill_bow_23.png",
+      "sha256": "a7050be57d656c386be08dde2121c81469b08c680e0196b87c31e3207b2cd9c7",
+      "pixel_sha256": "2478b1c0e589318b6f22dbd2ba6e8bce63aa3bff31f3e64a31e84e7effbb4939"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 26,
+      "ability": "Quarry Whisper",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_26.png",
+      "path": "art/storybook/icon_skill_bow_26.png",
+      "sha256": "1c5c665c44acc4bac128d97f7b5f43ff9f1ebef09d0d5e2709c9a5f103985a40",
+      "pixel_sha256": "c6e3e6a81ae155c13dd2e1c22936fc62350ee5a793981ebde31e83dec623a167"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 27,
+      "ability": "Underbrush Step",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_27.png",
+      "path": "art/storybook/icon_skill_bow_27.png",
+      "sha256": "04aa13a11d942d599754e5ef31a34752cccd4433877ac9cb9b35ecc48bc03a25",
+      "pixel_sha256": "7ffacc40328a731ed17f78a0d3a5456aafbc647b6d175b5c4db05710a3cff47b"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 28,
+      "ability": "Thunder Shaft",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_28.png",
+      "path": "art/storybook/icon_skill_bow_28.png",
+      "sha256": "0782fc7585ec71caaee006a91588b4c011691d58a7286ff65d5aacfaccb2db01",
+      "pixel_sha256": "e38706a73e35bc4e0818fdf1cd964d14f4d7d29beb20b8f83ef06e7089838290"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 29,
+      "ability": "Horizon Splinter",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_29.png",
+      "path": "art/storybook/icon_skill_bow_29.png",
+      "sha256": "e764133584e05e782b41e2ec2116b971ea6212b1a4c697f56925f94a25f3f3c7",
+      "pixel_sha256": "d00d07f8c7207fe8254d9039bb7430837c452a3f991873896705e8300ef2f99b"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 30,
+      "ability": "Singing Arrow",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_30.png",
+      "path": "art/storybook/icon_skill_bow_30.png",
+      "sha256": "a5af7ff98f7b7301d0c72531c6ae5ca0598fa5bacdf7db897f81cc2eafc32a15",
+      "pixel_sha256": "106c034995fda1e7ed7f62d98969d3e2280ca5bf95e987a35278e8bec5cd323c"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 31,
+      "ability": "Hedgerow Well",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_31.png",
+      "path": "art/storybook/icon_skill_bow_31.png",
+      "sha256": "2da7ccaa3484fcc3faff82085a96888cff083dbafc3817559dfbdf95976c5777",
+      "pixel_sha256": "3327c6891d297c00bf2e3cde42204c622c9bec8cc1fc4d8133e50bf634bbc3d2"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 32,
+      "ability": "Dusk Needle",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_32.png",
+      "path": "art/storybook/icon_skill_bow_32.png",
+      "sha256": "16af3a8e7f062c9008a319aabde5275b5016efba1f9e69af6a58033a49e41368",
+      "pixel_sha256": "6b7b030477584188e7baf1eac49b0e55a0c72f7b86fc0ee40dcea3e1d43e9557"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 33,
+      "ability": "Ghost Quiver",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_33.png",
+      "path": "art/storybook/icon_skill_bow_33.png",
+      "sha256": "9129ee11d00781460a36f3c2b5974fb96f69c0865c40725556fd86579567920e",
+      "pixel_sha256": "f3b9d88583363f79428de9bb0ca2493a1d074c3177d24e5319e5f31b7c93beb0"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 34,
+      "ability": "Thorntrap",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_34.png",
+      "path": "art/storybook/icon_skill_bow_34.png",
+      "sha256": "f12b893bb82e1b74cc0087e9d00aa24b5f7c483c473a3f0bf2eb4ddb6952f627",
+      "pixel_sha256": "b09083ce1d61fa2480a9d28a1ec5edab0ceaf4efb6f43584fc72e25a9502d251"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 35,
+      "ability": "Living Palisade",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_35.png",
+      "path": "art/storybook/icon_skill_bow_35.png",
+      "sha256": "4c436018de5ba0141c27528dfb89e851ea4ddd16a21f78bc8f2d29fa1f32173d",
+      "pixel_sha256": "1d653a171de0ca26cf5d326a95b0edccd2136d6c303d9aeb0b64bad0f899bc0d"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 36,
+      "ability": "Needle of Sky",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_36.png",
+      "path": "art/storybook/icon_skill_bow_36.png",
+      "sha256": "56498f24c85c4bd4dea267255bd5712de174a3012ed0b886b0fab3e57f91cb41",
+      "pixel_sha256": "11233e7b3836e056bfcb20c4a1bc5096cd03998cdb08464504a24e6012d894d4"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 37,
+      "ability": "Rift Quiver",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_37.png",
+      "path": "art/storybook/icon_skill_bow_37.png",
+      "sha256": "831380115694586801fea74b27f2cad99aeab5729c87f0278528cfc2f7af3761",
+      "pixel_sha256": "a51c58acdb9aa2f77eb99d785e943d157faa157ca63b21fa7f855875f94f46c3"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 38,
+      "ability": "Skyhail",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_38.png",
+      "path": "art/storybook/icon_skill_bow_38.png",
+      "sha256": "067f15e14abf226aa4f7e032f720167cf6d8dbfe85efde592890d4acffa943b2",
+      "pixel_sha256": "8da998e54f1ae83439a66c3e1793f285f1229acd785d64b7996303de94ca6823"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 39,
+      "ability": "Cloudline Dash",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_39.png",
+      "path": "art/storybook/icon_skill_bow_39.png",
+      "sha256": "ad11f70584aa6d80c96aaf98129be4522102059f6ddd2710403cf8b341fd4449",
+      "pixel_sha256": "ac6c48ead2ef19f790e1138ac33a8fbc3ae06442f1b741ad86d33ffe549bea76"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 40,
+      "ability": "Far Hymn",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_40.png",
+      "path": "art/storybook/icon_skill_bow_40.png",
+      "sha256": "a71967f682a495f51c79909bebc0c1a3ce4348d465365f11c9ea24b8f04ca81f",
+      "pixel_sha256": "3bc9f851e3fc5ecde060b0bac676817adce10c606dad92e9b9a3fb6c8b78eb34"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 41,
+      "ability": "Rootbound Burst",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_41.png",
+      "path": "art/storybook/icon_skill_bow_41.png",
+      "sha256": "10ecc53c943ceb37d68a48b598f97f400f17c269bb5ab28ee92d0c0a79b45cdd",
+      "pixel_sha256": "58d83412281cdea12c50d88cb7d3d5ea5c5e1e00cceee1723f43511ffbd0fc3c"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 42,
+      "ability": "Whistling Pinion",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_42.png",
+      "path": "art/storybook/icon_skill_bow_42.png",
+      "sha256": "4b06ad56e154d70a23ed37fc0a8a2bf531c4fe0e66fe3e56b201ac932b7d74bf",
+      "pixel_sha256": "98c6c938aa9b733d01daba7ad1178668204a0308d7bc434b4dd703939d1d140c"
+    },
+    {
+      "calling": "bow",
+      "skill_id": 43,
+      "ability": "Tailwind Step",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_bow_43.png",
+      "path": "art/storybook/icon_skill_bow_43.png",
+      "sha256": "6e11a0e450672ef46a5a233a8b12fd2a29ffb3221f40b9da27a0dd28e06befa3",
+      "pixel_sha256": "41f6fb2eafac87a27be025fde0ee3f74d5db4f6bc664a32eead2ae9819df9fb1"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 8,
+      "ability": "Tempest Waltz",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_8.png",
+      "path": "art/storybook/icon_skill_blades_8.png",
+      "sha256": "c6b6638b5738ab4a7317f9faa2c7d8d526e62903d992172e756c0d70a6e145a0",
+      "pixel_sha256": "e7cc6e01d65d789b08a54b5191216677b7c667b2e6e7f75630907d5022d4ccad"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 9,
+      "ability": "Thousand Reflections",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_9.png",
+      "path": "art/storybook/icon_skill_blades_9.png",
+      "sha256": "f34d1260421d62fe284a79e7ce0accb0faddb17103803904079e691ce64e7311",
+      "pixel_sha256": "1cfd4b2affc4dda2256bc58d68bf771fb7574161cddabcb264e5ae9c9e31fc2d"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 10,
+      "ability": "Drowning Fog",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_10.png",
+      "path": "art/storybook/icon_skill_blades_10.png",
+      "sha256": "b53599a85f3f8976bf973f840b280c01d36a821645e91fe644438acf66084b83",
+      "pixel_sha256": "cb846562795c36bc19851e52eab4c43fd70d0674ca877f67379018e4d07a1490"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 11,
+      "ability": "Final Toll",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_11.png",
+      "path": "art/storybook/icon_skill_blades_11.png",
+      "sha256": "eaab57e28e86b1b1b1b448d9c26e2330d82b2e81d0dc398a7ccf8505c9c80355",
+      "pixel_sha256": "10c1bffff8f0f17d2ae1b9f770e11ebdff77fd7f23d303fc2d52a2f37ebb4335"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 12,
+      "ability": "Cut the Echo",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_12.png",
+      "path": "art/storybook/icon_skill_blades_12.png",
+      "sha256": "baee0e13b2a82416e98a1320687de8cc13b9b68a17366d150a307bddd03731a0",
+      "pixel_sha256": "8b4f76ef77f3020a65d8e7c68160523b365e25b7b4fd37e13af10ebd29482e17"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 13,
+      "ability": "Crown of Lightning",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_13.png",
+      "path": "art/storybook/icon_skill_blades_13.png",
+      "sha256": "647162f1dfab8107dfc6e8f669879ba883dad236dc7a13b2a1bc9d4ad2cb7797",
+      "pixel_sha256": "3dee6ce014d4b5bc388588fe11b05f3ab4a300b052b2625da703e803a1bdb21c"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 14,
+      "ability": "Ball Lightning",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_14.png",
+      "path": "art/storybook/icon_skill_blades_14.png",
+      "sha256": "1e305a30d1f76df79b2b28641e9ee0e0e373e891e0b807f81b99eb9a3fdb0688",
+      "pixel_sha256": "e3efcf7f7f7ad1a72ec5e99ed1bbbac5c6b9c1447dfa5925b4537bb36a027d4c"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 15,
+      "ability": "Afterimage",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_15.png",
+      "path": "art/storybook/icon_skill_blades_15.png",
+      "sha256": "46887b985b2565a598f34a558a742f54ee76e0759aad9f955c460d37d888e9f4",
+      "pixel_sha256": "25b7a68696d9622814a1133b5ebf6b8538c07ad9338c60f8df7f5815c82ff38a"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 16,
+      "ability": "Lockjaw Feint",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_16.png",
+      "path": "art/storybook/icon_skill_blades_16.png",
+      "sha256": "694cacc0e9bc1adca306146bdc7c0a45a200c48e933cfac2beb1fc9da2500273",
+      "pixel_sha256": "345ab8f5f0101daef5ab6bcc3d41425a6759ad95f5da32491d12edd7ce8f5c72"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 17,
+      "ability": "Charged Lunge",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_17.png",
+      "path": "art/storybook/icon_skill_blades_17.png",
+      "sha256": "f375d1acb183f3f315084a0f10a6f61f89f6c69e68296042772fab4d0a7e03e7",
+      "pixel_sha256": "415997ba99ca229c7fb68764601f5dbaff3b4ef000bc72bff66ac54623bbd1be"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 18,
+      "ability": "Broken Mirror",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_18.png",
+      "path": "art/storybook/icon_skill_blades_18.png",
+      "sha256": "6d519f31e25b9e7e21b5026bd1731afd613194449949dbc7c2674f53f2f1a837",
+      "pixel_sha256": "0f8e8f683d9d5f3f88ec2edc3620cbd54b33744fd06bf02ccf490ac2b0c65941"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 19,
+      "ability": "Night Anchor",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_19.png",
+      "path": "art/storybook/icon_skill_blades_19.png",
+      "sha256": "e77259c66be662195fdd910a608ff5cda2ff2831587ca20d26516587f75f799f",
+      "pixel_sha256": "9823beabb3c4c5a161602117b4fb26c54caddf86c8bfc03492e39b12f4eb31eb"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 20,
+      "ability": "Graveside Step",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_20.png",
+      "path": "art/storybook/icon_skill_blades_20.png",
+      "sha256": "93278a845bd4fb6d9b7df6fb0bb32c464e3b8e576f1295ea69b34e345ea7c068",
+      "pixel_sha256": "38869a0573eb0beccefd80d9cb8f7443827869a82df1800c9dd8b54e69812d89"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 21,
+      "ability": "Trick Bell",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_21.png",
+      "path": "art/storybook/icon_skill_blades_21.png",
+      "sha256": "abd7e650238e48c87a50c2972342518dc9dd31b704cb51b36021c662dc458316",
+      "pixel_sha256": "146271e77cbffc434275964713c0d48829ec60761d6945d41056b9209a7e747e"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 22,
+      "ability": "Far Thunder",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_22.png",
+      "path": "art/storybook/icon_skill_blades_22.png",
+      "sha256": "b96783faa1dd0795024d38c0fad2808c605ac6ab6f8005b2cf3ae4188c8edd70",
+      "pixel_sha256": "0a55c7b67ae1c72763babf42e69b85d3f015e64fecabcec5e7f4e3d681fb2d65"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 23,
+      "ability": "Insulated Guard",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_23.png",
+      "path": "art/storybook/icon_skill_blades_23.png",
+      "sha256": "cf26fbba63f87952d54646336c9a5c77ddb00ac3b7c5c9acd4b2782ba037ac87",
+      "pixel_sha256": "ae266685c4d15b685b65a0e08ec64b6a048c0b5391f4d882e24c7df217defcf6"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 26,
+      "ability": "Mistshard",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_26.png",
+      "path": "art/storybook/icon_skill_blades_26.png",
+      "sha256": "40c8b44b3b55512ee249441e3ded9ca821e266792d8e73f334715f042009c05b",
+      "pixel_sha256": "080651f9e20b2549359099e7020940aaeadcf66946692a551251acb94c97936a"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 27,
+      "ability": "Veilstep",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_27.png",
+      "path": "art/storybook/icon_skill_blades_27.png",
+      "sha256": "1c51fbe7837fd6dd67890c7ba2e6f028a62e9bc3e265271470d1c1968d0ffd75",
+      "pixel_sha256": "8c89754784917c96c9bea19f1c87d1d41e01708e5d154aba68f37ae26b87cf6a"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 28,
+      "ability": "Hushmark",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_28.png",
+      "path": "art/storybook/icon_skill_blades_28.png",
+      "sha256": "f107398095ce75e4c68ae2bbff55fe8725007f925b13a92ef7dfb07240d0f52f",
+      "pixel_sha256": "041820e01275f1a0032faeb77dc921cc30f25fb3f8832a02f86e920180968a64"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 29,
+      "ability": "Quiet Pursuit",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_29.png",
+      "path": "art/storybook/icon_skill_blades_29.png",
+      "sha256": "8cb2154532607c82936b7cbad6e08640c82433e7966347592465871b94668a1c",
+      "pixel_sha256": "e8bd1b6ec11b1d79e2eb9c0b6f276c4661e2697020be2480eb0067c6ba644027"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 30,
+      "ability": "Thunder Dance",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_30.png",
+      "path": "art/storybook/icon_skill_blades_30.png",
+      "sha256": "409f33110e945c1a24b07c1b1b0333ffa94c0155e39268bfc1abab60930387da",
+      "pixel_sha256": "933f775ce2004d3a3603ff8a5f0146d91b9a3fc1db62e313a4bc7d40e44f105a"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 31,
+      "ability": "Bright Rush",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_31.png",
+      "path": "art/storybook/icon_skill_blades_31.png",
+      "sha256": "3f9b168761596ce65cb871f6c7f270223f7b346c5ba3b4bfe7f8bb86e5f2bd6a",
+      "pixel_sha256": "28056a1c183bf8633336ff643f3a2b55e5fec779f7ec552d210e70dd11af8395"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 32,
+      "ability": "Mirror Cuts",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_32.png",
+      "path": "art/storybook/icon_skill_blades_32.png",
+      "sha256": "a6793dbfb80615d2d036cb6ce27112f7f6dd8276a828b88a2cc30b1689e5f29d",
+      "pixel_sha256": "8a1f0d221cde81329e7a97fa0d2b9e95bfb085cd3fce287edc436bcf521a839e"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 33,
+      "ability": "Ghost Advance",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_33.png",
+      "path": "art/storybook/icon_skill_blades_33.png",
+      "sha256": "df24ed6bcc2e8242de1ce3d87a60e7502a0c5353d4efbba1261665747cf374b8",
+      "pixel_sha256": "b66d01ec4f46752dc7b893ad096545d56cef8dc776bf4617d9b494a0c69ade40"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 34,
+      "ability": "Undertow Murmur",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_34.png",
+      "path": "art/storybook/icon_skill_blades_34.png",
+      "sha256": "fb9dd672aeacac6e31487aae34c576e31d46eb4abaad8d6391b6b9e367246b51",
+      "pixel_sha256": "02afffdf1b54333d70a3b630da30ea772ae19c816e88c4e03c764a9b873b1588"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 35,
+      "ability": "Mistbound Halo",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_35.png",
+      "path": "art/storybook/icon_skill_blades_35.png",
+      "sha256": "15908b746afcb1196c578e2aa1e9b2fd1f03b587f917a2ca4f0e4adb96cf61d1",
+      "pixel_sha256": "72aa9e5441ab40374c2976b725c491caa83670a05f359cd727dea146f8ae8168"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 36,
+      "ability": "Final Whisper",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_36.png",
+      "path": "art/storybook/icon_skill_blades_36.png",
+      "sha256": "a7a1dfd1081107ae215e5b4b89b15a60d62f695e5be947891c46d718f2882a45",
+      "pixel_sha256": "e9bcc0e81b95d5e1e159005b633f12702469021bb9793f13f754bad1e27a8db0"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 37,
+      "ability": "Last Knell",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_37.png",
+      "path": "art/storybook/icon_skill_blades_37.png",
+      "sha256": "0656b011dd9a60558ce6727ea5b38b7ecaee1174c348d40b4d68f83bfd2ba49a",
+      "pixel_sha256": "ba64d7e0692595b8af5ebb35a95740e6a7047a2aa7d8cd5081cc556d7b328bea"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 38,
+      "ability": "Shatterstep",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_38.png",
+      "path": "art/storybook/icon_skill_blades_38.png",
+      "sha256": "0113e275b5496bb9af7b0a668ddec7b847c1b0371c843beb6b7ed1500aa8725f",
+      "pixel_sha256": "6afb0eb031ae5f5290f59af2591dfbcf65f705f86b3500994bf012e88d07c4e0"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 39,
+      "ability": "Flicker Chain",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_39.png",
+      "path": "art/storybook/icon_skill_blades_39.png",
+      "sha256": "c4f782bf374ce0d609d15b9bac410f97a0b453f803534d9c66836a764a1c1c4b",
+      "pixel_sha256": "fc76a36a8d3d36e8a2489746a4c40f840296f68a930ab0b12da33bd2504e5adc"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 40,
+      "ability": "Storm Sigil",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_40.png",
+      "path": "art/storybook/icon_skill_blades_40.png",
+      "sha256": "9803230f40f49ce9ea4ff27ab25687439b61619f8aa598e171899fe02f23f947",
+      "pixel_sha256": "6b8025fa061865feb423d7039461c66800a707efefad52b7c4e9ca21f26880ab"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 41,
+      "ability": "Crown Arc",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_41.png",
+      "path": "art/storybook/icon_skill_blades_41.png",
+      "sha256": "a944ba1c10120e2f92284b7197da3a768ca01c97634fb97ec562dd1db3eab848",
+      "pixel_sha256": "840a4efd2d6cde4ee550c36e6028b1f14685fa3ae365ca9808fa429705e36588"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 42,
+      "ability": "Conductive Aegis",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_42.png",
+      "path": "art/storybook/icon_skill_blades_42.png",
+      "sha256": "9a8df7885598861f7a58df2f54fb18bf7501bc865cd24b94fa785da90d293828",
+      "pixel_sha256": "415989f9a314c61ac4f8ad9e3887ea449d935b5fc3928d69d5a5994ad6962d79"
+    },
+    {
+      "calling": "blades",
+      "skill_id": 43,
+      "ability": "Flashblade",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_blades_43.png",
+      "path": "art/storybook/icon_skill_blades_43.png",
+      "sha256": "73909e192a40feb68bbc506e5b56c6b35939186a0c9a7173a419c4451065835a",
+      "pixel_sha256": "0142f18e1e97a25b91d1c6ce55687fd6f339cd29831027bf026f2f0edc0d228c"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 8,
+      "ability": "Hearthsong",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_8.png",
+      "path": "art/storybook/icon_skill_hammer_8.png",
+      "sha256": "2d305bec2f5c8c7b63f27fc584d8bd7893c34cc87d48dc699754fcf70a5273a9",
+      "pixel_sha256": "6a93687ce2a46238309e8404ee81b88fc44ad3c7462ba1ce919a94ba6bce5f05"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 9,
+      "ability": "Tower Stance",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_9.png",
+      "path": "art/storybook/icon_skill_hammer_9.png",
+      "sha256": "b802ef2b4c84aa75ee4a163c08c2ad298052ba1850a405f1f38ffa3d3612f1c1",
+      "pixel_sha256": "ed777fdd9e3b16e8ecc31799c1b2c242bd809d631cc0b1b9655954f31fcf2099"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 10,
+      "ability": "Shared Oath",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_10.png",
+      "path": "art/storybook/icon_skill_hammer_10.png",
+      "sha256": "c7c45717b3a4c28471375f461e5c2338c89fe7915412047f51092d4dd95e6a0d",
+      "pixel_sha256": "ba5ff151f55e509856b9f4677e4be6ea775adf2f61475e24e6fe99b32a717005"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 11,
+      "ability": "World's End Toll",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_11.png",
+      "path": "art/storybook/icon_skill_hammer_11.png",
+      "sha256": "7fe2a2255f967fbb5f02f93550a3d2d0b253741a669a35cf14dd150c0352aa78",
+      "pixel_sha256": "134762addad2097ba68d3f7ee3927ef4bb8c4b80e3972caf86e0486a679b750b"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 12,
+      "ability": "Anvil Drop",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_12.png",
+      "path": "art/storybook/icon_skill_hammer_12.png",
+      "sha256": "13634ac36ddaef79e8b7ae7f8320cf0d4703bb1bebcf469aacda70c6febf4642",
+      "pixel_sha256": "00f20fb3d1cb3c99365db119179f59a3487507f661e427ae0738ce850d8c6751"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 13,
+      "ability": "Bonfire Hymn",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_13.png",
+      "path": "art/storybook/icon_skill_hammer_13.png",
+      "sha256": "090ec991a6f19a94b145e2233e8b4f8c4138ab599ed97092ff14008796663fa0",
+      "pixel_sha256": "b9df5cb8638073b716a1f5042d30fe9e91b375f5f9628989aa6f736cac91d193"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 14,
+      "ability": "Rallying Peal",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_14.png",
+      "path": "art/storybook/icon_skill_hammer_14.png",
+      "sha256": "2295cafb9ed5a7771a26dccd79663eb088425eff84e3160e882eb6c801da0cd8",
+      "pixel_sha256": "c7a0899b3c3c17b170cd90e520c2c1be443b529d15a38879cc569435994f296a"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 15,
+      "ability": "Gatekeeper's Call",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_15.png",
+      "path": "art/storybook/icon_skill_hammer_15.png",
+      "sha256": "303df5050758981d18e0d1dfa130a2b536c389abd8c0497c2b9621c7a7e0547b",
+      "pixel_sha256": "787b82ee6bf896463fe89324d4c475b4211a5be23e9ea2711a8c9d1eec778577"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 16,
+      "ability": "Rattle the Stones",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_16.png",
+      "path": "art/storybook/icon_skill_hammer_16.png",
+      "sha256": "fa16b5ce1727dd130dfa76182974fd63043626173fe00c229a881c8cb9736f64",
+      "pixel_sha256": "bb5f598e7552b3fd0b44cba47ada49c4f368b5abfe8756c9201ada4b543a87dd"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 17,
+      "ability": "Bank the Coals",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_17.png",
+      "path": "art/storybook/icon_skill_hammer_17.png",
+      "sha256": "01434183eb0fbc3bea39cb687be5d2f9de31df6dbfcc476ecbac85b11dbb6fe7",
+      "pixel_sha256": "6a57132caa5fdf3cb44143ce4fd386fd3976dba6cfd11a7febe70c7229b004d1"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 18,
+      "ability": "Foundation Brace",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_18.png",
+      "path": "art/storybook/icon_skill_hammer_18.png",
+      "sha256": "0114d14d2c395ff0dfb2632bbabd1645b8b29b32e7e476b1ea90a25197e6a214",
+      "pixel_sha256": "73355a54b9dc981e3cd06c3a5944971fc50fd7c79fb40a83de8f24f74f503452"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 19,
+      "ability": "Mend the Oath",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_19.png",
+      "path": "art/storybook/icon_skill_hammer_19.png",
+      "sha256": "e1eb71b8168f45a2a9aa4d5515b6cc58d677e69eaccec9d88da46c01f89d7e41",
+      "pixel_sha256": "ab17364a449f3535028398a05e907bc7b88109c8ee2c988428849e0a75eb51a0"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 20,
+      "ability": "Landfall",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_20.png",
+      "path": "art/storybook/icon_skill_hammer_20.png",
+      "sha256": "0776e6d8f7b9bfd29708c35241efbceab9ddb3bc2f4cfa717963eb6009afe8da",
+      "pixel_sha256": "0318f93eb78eb57a17eb80413e76b835147ebefd8783774fc894ead98522a9bf"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 21,
+      "ability": "Iron Chorus",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_21.png",
+      "path": "art/storybook/icon_skill_hammer_21.png",
+      "sha256": "b557dc301025c222847ff73bacb240dea0bcd4b74677c40b454a90f48593db49",
+      "pixel_sha256": "fdc54bc0d4aa761d6c39733b434da6d38f3ff04b3ec07d0e9dd46b0bd260e15e"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 22,
+      "ability": "Cinderbreak",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_22.png",
+      "path": "art/storybook/icon_skill_hammer_22.png",
+      "sha256": "22dc4f34989dabff3a92ddb39d72f9acd0cb4e9e8ff6e232e178134a0cb0b1fe",
+      "pixel_sha256": "ce9a7b99ede34e36671a272d14c9543135dbff33d4a6ed6ba5aee72295bd6496"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 23,
+      "ability": "Rally Point",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_23.png",
+      "path": "art/storybook/icon_skill_hammer_23.png",
+      "sha256": "bd5aaca13dc889953243abf321a339b77559ef3e48da8f407698665e2a3ffedb",
+      "pixel_sha256": "7ea46b0413e608f24abaf2bb09cfa3ccd6490ab975211a3717d85cfab53ac580"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 26,
+      "ability": "Sentinel Bell",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_26.png",
+      "path": "art/storybook/icon_skill_hammer_26.png",
+      "sha256": "c79d054d34b98686b73c33bc943af415c0fcab9f89dc1008e6a2c1c46d4c79f1",
+      "pixel_sha256": "ec2c99878046fcc625ef0d2eaa51c50c90dc4450ef170c006982e93a4433c5e4"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 27,
+      "ability": "Gatecrash",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_27.png",
+      "path": "art/storybook/icon_skill_hammer_27.png",
+      "sha256": "4fbb7eb3a2e826b741dd4f77802a17cbb94439fa31381d3bc04a908ddb13ee01",
+      "pixel_sha256": "4d05aec89bb0fdd12fdfc0bbcf490be444285a02d1eed21418e9b1dbb0160259"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 28,
+      "ability": "Sundering Arc",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_28.png",
+      "path": "art/storybook/icon_skill_hammer_28.png",
+      "sha256": "b682f2a9ef56752b9156b971c152ad7d5b95427443f2ef356125e631d16313db",
+      "pixel_sha256": "553da9b0d5ea5398cd6c81cbb00ce7223313610200237cab8148cfd5b80b7f1a"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 29,
+      "ability": "Gravel Storm",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_29.png",
+      "path": "art/storybook/icon_skill_hammer_29.png",
+      "sha256": "bc1bc7bc9aa62080477bfc156bbbc158572bd6fe018eadfec16f174e1ca59f30",
+      "pixel_sha256": "d28519149d7f24a0184213ff90245202a9895d776f715441243d64ecf1c23ef3"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 30,
+      "ability": "Warm Hearth",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_30.png",
+      "path": "art/storybook/icon_skill_hammer_30.png",
+      "sha256": "73e0e0204ad8afdca9452d54a2ee6c6a1dd59a46da83a99d371ba20f9da69b0f",
+      "pixel_sha256": "fc9041da0c4eb2fef095368c9b6fdca5395473beab54274e325d2150af3e5963"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 31,
+      "ability": "Ember Ward",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_31.png",
+      "path": "art/storybook/icon_skill_hammer_31.png",
+      "sha256": "12ae31ec41dbe8c88102af50da480342937bb00f85c4d44f61e85c521afad5b4",
+      "pixel_sha256": "93ef721e9c20c6a777e172df735a23c45781aa611b2ba30f1dad34486def711a"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 32,
+      "ability": "Rooted Tower",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_32.png",
+      "path": "art/storybook/icon_skill_hammer_32.png",
+      "sha256": "3008a9e947fe1a455bb8da345aa9505a7e4291df105f50530993d49905327b93",
+      "pixel_sha256": "fc3792d9c40aa68ccd69eaa396496c5205c4d5b1ee34477ff9dc8ac43ee357ce"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 33,
+      "ability": "Towerfall",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_33.png",
+      "path": "art/storybook/icon_skill_hammer_33.png",
+      "sha256": "53e8e6cc095756b60c2e4e4fb30823b2277c01d34bfa69249d185df66e43ac43",
+      "pixel_sha256": "7c5c8a5217e0d998792baf2f9202ad23b32b7b878c73c3696cbeb0e5410bbec3"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 34,
+      "ability": "Vow of Dawn",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_34.png",
+      "path": "art/storybook/icon_skill_hammer_34.png",
+      "sha256": "8e34037760d8aa43dffc4fefb3fa1f4ff2789a4d689d86a55e13677874ac686a",
+      "pixel_sha256": "c4bcf3f25fd97371aa05e3f5e622c7b122501fd0c5d9becfbcbfe25e8a2eebc7"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 35,
+      "ability": "Oathshield",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_35.png",
+      "path": "art/storybook/icon_skill_hammer_35.png",
+      "sha256": "27efe7510d4f26e22800c0bd92eeb477fc84c164ceb52f35f29b8127e5560e92",
+      "pixel_sha256": "665cb93bd54703ce915a80f0459c3194a488b9f95920df39a38d8b3b88a9c71f"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 36,
+      "ability": "Faultline",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_36.png",
+      "path": "art/storybook/icon_skill_hammer_36.png",
+      "sha256": "71adb41f5d9ac66de27f6281c5338d52051523bf7f1456a9fa912e0f4583b96a",
+      "pixel_sha256": "2fe4bd6d91586a055be92388158dc6d5cc754225ab5e3bc1bc95119dc9785a73"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 37,
+      "ability": "Earthsong Break",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_37.png",
+      "path": "art/storybook/icon_skill_hammer_37.png",
+      "sha256": "36c62e19ad55bc73806def2e83878cfeeb02a14e0a04e1ad25dddc1c924e5aef",
+      "pixel_sha256": "5a434f0e80bb09e928b2280e0c1b07aee97c4ff2bfb10560e2962065f457998c"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 38,
+      "ability": "Iron Mark",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_38.png",
+      "path": "art/storybook/icon_skill_hammer_38.png",
+      "sha256": "1fb211a8bd8fa7d6559e51a43bdd91a545deae455049395fccf575d943e0750e",
+      "pixel_sha256": "2383f89d594c7189a5aae9fe9868bdb0e680106704efa32aeb9eb07c5bce9eb4"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 39,
+      "ability": "Anvil Leap",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_39.png",
+      "path": "art/storybook/icon_skill_hammer_39.png",
+      "sha256": "f23a25ff4595c5b5ebc70eee2f533205e4a35352314501605b50fe0bc13871f6",
+      "pixel_sha256": "e9b16f213cffb0f87cf54448ceb145c807c5e190d893fe1daa26ffdcc6c89bda"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 40,
+      "ability": "Cinder Hymn",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_40.png",
+      "path": "art/storybook/icon_skill_hammer_40.png",
+      "sha256": "659549e7ad41f2dfe39e136dbf085dd0c9e60f8bf60d672c5165e1ab1d9c7f65",
+      "pixel_sha256": "b9133921622b27396eea07b88914b9d879369fc6ea8a2bed0e2a6e1768d19573"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 41,
+      "ability": "Furnace Wave",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_41.png",
+      "path": "art/storybook/icon_skill_hammer_41.png",
+      "sha256": "7e34e845de8c7bd81b1dd75ca0d056e985f3eb3e8e85e5e366013c4546f0e5f2",
+      "pixel_sha256": "6cbbf7d8cbc32829e867f2b610c1783ab2425d844b36d70a823048cca44d5877"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 42,
+      "ability": "Rally Banner",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_42.png",
+      "path": "art/storybook/icon_skill_hammer_42.png",
+      "sha256": "78e8d441eb5222b660a9cc608044441189467cf4173d4be8ba42b5cf336adeb3",
+      "pixel_sha256": "a9ccb8542dd19f6ffb935d65941197c0ea6da0949e43a879d02b4610e4414b36"
+    },
+    {
+      "calling": "hammer",
+      "skill_id": 43,
+      "ability": "Marching Bell",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_hammer_43.png",
+      "path": "art/storybook/icon_skill_hammer_43.png",
+      "sha256": "295454cd06f19e5b7dfd077a9f8ebf5d806ff9482e5076e9469142868e06d02b",
+      "pixel_sha256": "7f9574ff2359233bb2f39f6a6297312a4c43c2eebb486760e2f0e23da24d91a2"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 8,
+      "ability": "Razor Wind",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_8.png",
+      "path": "art/storybook/icon_skill_windhook_8.png",
+      "sha256": "af0d20a87bd6f37be41486b966f4c0b060ac8dc6603163cd4590096cddc73a7d",
+      "pixel_sha256": "f0262c9c88791f312720e56cb728412403687836fc1c6259efe6d98fe3fd3396"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 9,
+      "ability": "Maelstrom",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_9.png",
+      "path": "art/storybook/icon_skill_windhook_9.png",
+      "sha256": "bf10bd60bd46fe40f9c01413be06fc072707a78061cdc62006d2d3135ab9f61d",
+      "pixel_sha256": "81eb1d7ca059d3aad96352a1c5f308ab911e43c300c814f9203b782e40300bee"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 10,
+      "ability": "Stillwinter",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_10.png",
+      "path": "art/storybook/icon_skill_windhook_10.png",
+      "sha256": "343931f38d205007a9c234970b1131b52843f31aea87da24ece1f527faf45232",
+      "pixel_sha256": "1f4d8078efebdc673922fe1653ca6209023e99479073eb7b2f96050f54e0eb1a"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 11,
+      "ability": "Starfall Plunge",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_11.png",
+      "path": "art/storybook/icon_skill_windhook_11.png",
+      "sha256": "84ed8dfb2521609a9d5ea1823fe04443bb6feefd93f3763548041025a419e34e",
+      "pixel_sha256": "99fa828a39197325693e9233f8552c89c1c15ebe8424c7309b1faa70c248afeb"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 12,
+      "ability": "Reaping Arc",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_12.png",
+      "path": "art/storybook/icon_skill_windhook_12.png",
+      "sha256": "89ca56dcbe97e2d1a73b8352eb717f15b2f0235c2ee5db608d02931a5e7b9229",
+      "pixel_sha256": "854f2e1b654c47e95cf8f690cc56040d9179a764d9633f95d79d6bcab8e19e8f"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 13,
+      "ability": "Cyclone Waltz",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_13.png",
+      "path": "art/storybook/icon_skill_windhook_13.png",
+      "sha256": "cef49993edca6314261dea3d0a39d721106cc03092b39540d0c37e94ded8204c",
+      "pixel_sha256": "fed524d86293faa13af6e48383da0d049bce933786228ab4d2292da2735970d3"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 14,
+      "ability": "Breath of Sky",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_14.png",
+      "path": "art/storybook/icon_skill_windhook_14.png",
+      "sha256": "6e5fd0c67ed6186cce9e112498c037eb02a81b0380761c7db92019e3e020d2e1",
+      "pixel_sha256": "d2b3b82f84cd6c83648ac0acb1a3b1a7e904b8a564a64901803c3a0a5eb31932"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 15,
+      "ability": "Hook the Squall",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_15.png",
+      "path": "art/storybook/icon_skill_windhook_15.png",
+      "sha256": "038c7316455cf5321153591340a8a846adab48d5286f6d1a9c30ef397bd9bd62",
+      "pixel_sha256": "bcdba52205d011951f80e179d4754d55088b02704bf775afae094a92314a28aa"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 16,
+      "ability": "Hooklash",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_16.png",
+      "path": "art/storybook/icon_skill_windhook_16.png",
+      "sha256": "0f192f5feab6fb34cd87add89dfa563a0781b59299faab43e58937b99a934044",
+      "pixel_sha256": "0a11df40d8f7584e8e86a6673919501327fab890ab816abf3a9192ddf36c2570"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 17,
+      "ability": "Leaf on the Wind",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_17.png",
+      "path": "art/storybook/icon_skill_windhook_17.png",
+      "sha256": "32a663469db84a49d6675f1dbb900ac8ddd67bbee63f8121a1fc2c80bff65968",
+      "pixel_sha256": "bc99ac9936ef573db100924612b6f1e8ddfbba65e0b952045f80117d6699fd78"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 18,
+      "ability": "Sleet Wakes",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_18.png",
+      "path": "art/storybook/icon_skill_windhook_18.png",
+      "sha256": "f01c3a372364923ce07d28f9cd06dbc6cdc8a4ac5298cea33aa80eaf9fa92576",
+      "pixel_sha256": "11992b037449b688d6edd22d680181c30a2b30f902b3364908a32069526b8d55"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 19,
+      "ability": "Rime Mantle",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_19.png",
+      "path": "art/storybook/icon_skill_windhook_19.png",
+      "sha256": "b542c7f1425d47e41ed540022ff997631c11fa5417826142f5af42ce32cbc235",
+      "pixel_sha256": "69559ae584cc5c4317d995f2bb803dbea7b0082c3008a3b87fa4b139f17260b3"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 20,
+      "ability": "Gravity Wake",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_20.png",
+      "path": "art/storybook/icon_skill_windhook_20.png",
+      "sha256": "068d9cd06ef8ba05e0dad8c910082f767ee5beeee17aee1335cf918a0281bd86",
+      "pixel_sha256": "e6451f2c4b2bf1fb44638b3adfd9c28b8a39291e871ad00c8329a5cb8108103f"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 21,
+      "ability": "Dragline",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_21.png",
+      "path": "art/storybook/icon_skill_windhook_21.png",
+      "sha256": "1962fcc5e51633eb4922e68f736b5a8ebc5ee50de2ba9c1841af29ed29d4f444",
+      "pixel_sha256": "7fbec215f2333ef41e6e42f81be441ca8fdac30b9837f7c6e88ddc60075fd482"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 22,
+      "ability": "Ribbon Hook",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_22.png",
+      "path": "art/storybook/icon_skill_windhook_22.png",
+      "sha256": "7349c5c2c4dc0287255e0219b5804a93a04059349d04dc13d9106c4b893c6866",
+      "pixel_sha256": "e11389acfae7dbc7b9609c7c2c66ead01ca28a106d14dcbc8032213d24a813a0"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 23,
+      "ability": "Still Air",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_23.png",
+      "path": "art/storybook/icon_skill_windhook_23.png",
+      "sha256": "9bf6ab1066186b5546bc59a2a1d89dad1c7b1d59e73cf8c8f7882eeb998ee8c6",
+      "pixel_sha256": "49dc16fdafe17f29825ff792e95f9083156f64a6ee396b8617d6a051fa59df80"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 26,
+      "ability": "Wind Snare",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_26.png",
+      "path": "art/storybook/icon_skill_windhook_26.png",
+      "sha256": "31a2c4d065bb4dd5c45281ece92b586b4e195d80f0c43f5a9e1e09e78936ce09",
+      "pixel_sha256": "92ec11205d5d563556d67f458edad07cf04cfb040f03ac52ed540c9f825e4a88"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 27,
+      "ability": "Squall Knots",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_27.png",
+      "path": "art/storybook/icon_skill_windhook_27.png",
+      "sha256": "70852400f8a1653f5be5b46a24570051d8cf304f71e956e551c10a8930f5356e",
+      "pixel_sha256": "830801fdce8f6f19a111ab677636f6f44c2321c04d66c6cc5dadfedfea7f5db1"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 28,
+      "ability": "Aerial Hook",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_28.png",
+      "path": "art/storybook/icon_skill_windhook_28.png",
+      "sha256": "5078e86cfbf68111a2d3c46e9f6654449b71d4804b542764c049b5f71f78f675",
+      "pixel_sha256": "00f2c1a264d74f7d85e1f70c7e42eb9730c1100357cf290e6f1662f50c8daf48"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 29,
+      "ability": "Hook Rend",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_29.png",
+      "path": "art/storybook/icon_skill_windhook_29.png",
+      "sha256": "e087f48648d5104e087493739321c0a52656e4c6b5aa2b5fd37695948955d960",
+      "pixel_sha256": "1f59bfe87a5c17edf4de8cec7e9add5aa63cd7b5f591760e090ba7f6d11facda"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 30,
+      "ability": "Windwhirl",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_30.png",
+      "path": "art/storybook/icon_skill_windhook_30.png",
+      "sha256": "6a649ab3346d78d4a3fd498ea653ab68468c102e7dffd223da1c3fc1acb7803e",
+      "pixel_sha256": "c96ed169a730f88ebc6c3798ba83c1408c10057add45277be446b718a56f9e96"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 31,
+      "ability": "Feather Escape",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_31.png",
+      "path": "art/storybook/icon_skill_windhook_31.png",
+      "sha256": "e1701774174e6de09b71a6277f34dda57ee82a86ce6d659a4a079bda5c14072a",
+      "pixel_sha256": "fa16fdb60573cf8a0c059d8f7366e723f6d40ae77cf950a7b3a319c4dddac01a"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 32,
+      "ability": "Current Coil",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_32.png",
+      "path": "art/storybook/icon_skill_windhook_32.png",
+      "sha256": "2d3de06676da5c42dd447cd66f1d40e5054cb074575a8c555ef059e52d658fd8",
+      "pixel_sha256": "394061a5b43d193f5af6d5ae0c8e481e6c0830dc84bd42f38b4c1d6f6edbbad3"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 33,
+      "ability": "Stormbound Arc",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_33.png",
+      "path": "art/storybook/icon_skill_windhook_33.png",
+      "sha256": "831a2bde34900272b10cb14ab9b39f0387a08160466581412e9764e294cd7dfa",
+      "pixel_sha256": "fd6e2b61b8d864d4a61c26e2c7d40559bd875c3b1aa29026a6a0a6c4f54b8e4e"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 34,
+      "ability": "Snowbound Circle",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_34.png",
+      "path": "art/storybook/icon_skill_windhook_34.png",
+      "sha256": "6d2943cfbef7769dbf91ee36a2429798cc596b69872a66981653c76c57e4c510",
+      "pixel_sha256": "3ff17371cee740c189ab9d22e6a1de6927f2ca9a64de01d91a7395cfcd16a81a"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 35,
+      "ability": "Winter Shelter",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_35.png",
+      "path": "art/storybook/icon_skill_windhook_35.png",
+      "sha256": "71a8bc652368475bcb877421a11528841957feacc5a08df042c94a8b940efec8",
+      "pixel_sha256": "dd418ff5315a4a4e75d16cea6251e054df59d9492a6940f82b9918d313f66bc2"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 36,
+      "ability": "Falling Stars",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_36.png",
+      "path": "art/storybook/icon_skill_windhook_36.png",
+      "sha256": "36aaef2823613c6fe383002c9f2c0ac9df0a8d8e2ca647f2595ac2fc74290af5",
+      "pixel_sha256": "e0b80abd4ce53781b1e6a104784dd626134e40bee5da7b913299470a64fe9c0a"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 37,
+      "ability": "Heavenbreak",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_37.png",
+      "path": "art/storybook/icon_skill_windhook_37.png",
+      "sha256": "b70c720616983bff0d949c1d56b38c8f4addce876da7a740b7a231f524106cdf",
+      "pixel_sha256": "6032bb8a0c22bab85ccb70313d39f575053a9857d15a508c7978f3ac67c5ee5e"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 38,
+      "ability": "Hookchain",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_38.png",
+      "path": "art/storybook/icon_skill_windhook_38.png",
+      "sha256": "a82f3402015d1c6945a5b7abba5fd0d386524b5fa6fd2de4ee27d870883ddda7",
+      "pixel_sha256": "0083cb315cc9c2a421d70ddc7f1e6801baf897977f3b4ce8cc2487a3ee3b3c68"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 39,
+      "ability": "Steel Reap",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_39.png",
+      "path": "art/storybook/icon_skill_windhook_39.png",
+      "sha256": "0b86ec083c4dfcd22b70b19c6f3b9cc748788986e9a078003ff166cd944366b0",
+      "pixel_sha256": "3a453c44c5765b56426025cc2d49f81279e2206a9599b32574b840eec9dbf09a"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 40,
+      "ability": "Cyclone Steps",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_40.png",
+      "path": "art/storybook/icon_skill_windhook_40.png",
+      "sha256": "e86fc496cdd736648392349fe506e2541210e5da315aeb2568782b513601a044",
+      "pixel_sha256": "dc23434bdeadc843c3a2db0fd9de4e57616080bcf990489182e7b462d6ccec91"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 41,
+      "ability": "Spiralling Gale",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_41.png",
+      "path": "art/storybook/icon_skill_windhook_41.png",
+      "sha256": "92ee69d2b3dff2551a0991b4999c27c4ca02beecea8a64614c85cf0ae3f52aee",
+      "pixel_sha256": "6fbc57793bd011be270803059fc3e7baf617e5e9d16fe8d149ab784da1eb75cf"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 42,
+      "ability": "Quiet Spring",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_42.png",
+      "path": "art/storybook/icon_skill_windhook_42.png",
+      "sha256": "8168accbde79f3cbf207de6d3655fbf3aa3661cacae09d5eedd1e0eb5a40b64c",
+      "pixel_sha256": "38ef811fc5296fd60bf3c65fdcae96f1d6da72d30ddb7b272e3d6852caa0e860"
+    },
+    {
+      "calling": "windhook",
+      "skill_id": 43,
+      "ability": "Stillwind Aegis",
+      "source": "docs/images/icon_style_v2_advancement/icon_v2_windhook_43.png",
+      "path": "art/storybook/icon_skill_windhook_43.png",
+      "sha256": "fdaebc9bafe2758d11cfdbc6b7f7235ca56da0036e1c1fd7299e9a7d5820a0a1",
+      "pixel_sha256": "f577983e70bf5f18b09a1aa92b1c7c9d89dc7db07555612f5f0d2680f16bab77"
+    }
+  ]
+}

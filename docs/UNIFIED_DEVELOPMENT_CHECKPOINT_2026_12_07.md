@@ -1,13 +1,13 @@
 # Unified Development Checkpoint & Next Wave
 
-**Updated December 7:** The owner-approved Icon Style V2 is implemented for all **50 base calling abilities**, with source hashes and 170 advancement icons still pending. See [ICON_STYLE_V2_IMPLEMENTATION.md](ICON_STYLE_V2_IMPLEMENTATION.md). New full combined native selftest: **462 passes, zero failures**; Web release export and native screenshot verified. Physical browsers and production SHA remain independent release gates.
+**Updated December 7:** Owner-approved Icon Style V2 is now implemented for **all 220 abilities** (44 per calling), with source hashes and original art retained; qualitative icon refinement still open. See [ICON_STYLE_V2_IMPLEMENTATION.md](ICON_STYLE_V2_IMPLEMENTATION.md). New full combined native selftest: **462 passes, zero failures**; Web release export and native screenshot verified. Physical browsers and production SHA remain independent release gates.
 **Date:** December 7, 2026 (Mountain). **Working branch:** `main` only. **Validated starting commit:** `9581843` from `origin/main`. **Purpose:** a single canonical continuation record after December 6's multiple integrated conversations.
 
 ## What we have, with evidence
 | Stream | Landed / verified | Important boundary |
 |---|---|---|
 | Combat and progression | Five callings, 45 advancement paths, 220 actual skills, 210 calling/branch talents, expanded skill identity, status reactions and layered VFX. `COMBAT_EXPANSION_C01_C12.md`, `COMBAT_POLISH_WAVE_03.md`. | Raw static balance audit passed; dedicated encounter tuning, animation/action diversity remain open |
-| Skill icons | 50 AI-illustrated 64px icons, 170 procedural icons; stable IDs and original art guards; imported and merged through PR #25. `ILLUSTRATED_SKILL_ICONS_BATCH_01.md`. | New **Style v2** is CONCEPT ONLY; 0 approved v2 replacements |
+| Skill icons | 220 AI-generated V2 source-backed 64px icons mapped to real skills across all five callings; see `ICON_STYLE_V2_IMPLEMENTATION.md`. | Visual differentiation, icon-specific semantics and physical mobile/browser QA remain open |
 | Storybook look | Briarhand and Bellstrike, parchment menus, root-and-flower HUD, refined skills/talents and narrow touch layout. | Real handset readability/contrast and accessibility owner review outstanding |
 | World and narrative | Rootwild Far Reaches, Cloudgrove illustrated arrivals/tour/townsfolk and dungeons, Chimecross finite lantern crossing epilogue, regional evidence trails/Field Notes. | Optional mysteries remain intentionally unresolved; final story/owner approval outstanding |
 | Creature art | Refined turtle/owl designs, creature wardrobes and weapon-layer foundations. | Species approvals staged; frogs/toads remain the playable protagonists |
@@ -63,5 +63,5 @@
 ## Decision log
 - **Accepted:** simpler midpoint between generic glyphs and elaborate miniature paintings; keep original game's simple storybook style.
 - **Accepted:** prefer a single `main` development lane and written continuation receipts over frequent ad-hoc branches.
-- **Proposed / not accepted as game art yet:** ten original V2 64px review images plus 40 new illustrated base icons assigned by actual skill ID; all fifty are now game textures and a labeled atlas is in `docs/images/icon_v2_50_catalog.png`.
+- **Integrated V2 artwork:** 220 source-backed 64px skill images across five callings are installed and mapped to stable skill IDs; full contact sheet is in `docs/images/icon_v2_220_catalog.png`.
 - **Still open:** final v2 asset appearance, full 220-icon repaint order, mobile browser certification, content owner signoff.

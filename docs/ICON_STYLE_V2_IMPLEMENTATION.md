@@ -1,37 +1,53 @@
-# Bellroot Icon Style V2 — Base Calling Implementation
-**December 7, 2026 | branch `main` | first complete five-calling base-ability art pass**
+# Bellroot Icon Style V2 — Complete 220-Skill Art Integration
 
-## Confirmed integration scope
-**50 / 220 skill textures** now use generated, simplified V2 illustrated emblems: **10 per calling** (base ability IDs `0..7` plus the new base-skill IDs `24,25`). **170 advancement textures remain on the prior procedural art pipeline.** Each icon is a real standalone 64x64 PNG in `art/storybook/icon_skill_<calling>_<id>.png`, not a thumbnail URL or runtime code drawing. All display paths (Skills/Talents, desktop hotbar, borrowed kits, touch controls) continue to use `scripts/skill_art.gd`.
+**Date:** December 7, 2026 (Mountain). **Branch:** single canonical `main`. **Owner direction:** continue the approved simpler icon style shown in the original 5×2 reference.
 
-The owner approved the ten original v2 test icons. These ten are retained byte-for-byte. The additional forty were individually cropped from a newly generated class-row artwork sheet, resized to 64x64 and manually assigned by visual motif to existing named base abilities. All ten original and forty subsequent icons are from AI-generated art; the subsequent forty are **not 40 independent individually commissioned illustrations**. Some concepts are emblematic/interpretive rather than literal (e.g. a ward/group glyph for a defensive skill); art-direction review is still worthwhile at 32px.
+## Integrated source-art status
 
-![All 50 installed v2 skill icons with actual names](images/icon_v2_50_catalog.png)
+**220 / 220 active ability textures** are source-backed Style V2 pixel emblems, **44 per calling**: Bellstaff, Bow, Blades, Hammer and Windhook. The prior 50 base icons (ability IDs 0–7 and 24–25) remain byte-for-byte intact. The new 170 are advancement skills (IDs 8–23 and 26–43) for the five callings, all installed as standalone 64×64 PNGs at the exact existing `art/storybook/icon_skill_<calling>_<id>.png` paths.
 
-![Actual Godot 4.7.2 Briarhand parchment Skills screen displaying installed Style V2 icons](images/icon_v2_50_in_game.png)
+The additional 170 icons were cropped from original AI-generated class-specific pixel-art sheets following the approved restrained gold frame, dark backdrop, silhouette and color conventions. Two supplemental icons per calling were sourced from a matching generated sheet. **They are not 170 individually painted commissions**: some motifs are symbolic interpretations of the underlying ability and some are visually similar within a calling. A future targeted art-direction review can refine semantic accuracy without modifying skill IDs. The only use of Canva was as a transient high-resolution media-transfer bridge. Game assets are local PNGs and do not depend on any external URL.
 
-**Native screenshot:** captured from the real 1280×720 OpenGL compatibility renderer, not a concept art mockup. Exported Web build includes all game art locally and has a 59,456,076-byte `index.pck`; this does not certify external browser or physical handset behavior.
+## Visual proof
 
-## Reproducible asset mapping
-- `tools/icon_v2_candidate_manifest.json`: historical review set of 10 original AI icon crops.
-- `tools/icon_v2_batch02_manifest.json`: 40 generated crops with full source paths and SHA256 digests. Source files are checked into `docs/images/icon_style_v2_batch02`.
-- `tools/icon_v2_active_manifest.json`: **authoritative 50 installed texture mappings** by calling, stable skill ID, name, source, path and image digest.
-- `tools/install_icon_v2.py`: validates both source manifests against the actual 220-skill metadata catalog, checks 50 source SHA256 values and PNG dimensions, installs the exact source PNGs into game texture paths.
-- `tools/register_icon_v2_batch02.py`: one-time source staging from the transferred 40 PNGs; not needed to use/build the checked-in project.
-- `tools/verify_icon_v2.py`: independently checks all 50 active source-to-runtime byte-for-byte matches, skill catalog identity and 220 unique 64x64 game textures.
-- `tools/build_icon_v2_atlas.py`: creates the 50-icon labeled visual QA sheet from the real installed assets.
-- `tools/icon_v2_smoke.gd`: loads all 50 into Godot and checks names, image sizes and 10-per-calling coverage.
-- `tools/import_illustrated_skill_icons.py`: retains the historical 50-source manifest but intentionally skips all V2 superseded paths, avoiding accidental restoration of older detailed icons.
-- `tools/generate_skill_icons.py`: protects the 50 base ability paths and continues to generate only the **170 procedural advancement** images.
+![Complete 220 ability texture catalog](images/icon_v2_220_catalog.png)
 
-## What has NOT changed
-No class progression, skill IDs, costs, status effects, damage, passive talents, hotbar layout, save schema, quest flags, creature policies, or networking behavior. Existing saves/loadouts reference the same skill IDs and discover the new artwork automatically.
+![Actual Godot 4.7.2 Storybook Skills interface showing newly imported advancement-skill icons](images/icon_v2_220_advanced_in_game.png)
 
-## Test and release gates
-**Passed on unified `main` source (Godot 4.7.2):** exact hash/skill-name audit of 50 V2 PNGs, 220 unique skill images, editor reimport, 50-V2 resource smoke, 50-base-ability smoke, desktop/touch/borrowed-kit mobile smoke, combat-expansion and 70-talent Save/Continue roundtrip. **Full native selftest: 462 PASS assertions, 0 failures.** Web release export passed (59,456,076-byte PCK). Native 1280×720 OpenGL compatibility Skills screenshot captured successfully.
-- 50-source hash and 220-image uniqueness audit; regeneration/legacy-import overwrite checks.
-- Godot 4.7.2 editor import, V2 ability-resource smoke, five-class HUD/touch/borrowed-kit smoke, combat expansion / save reload smoke, full native regression and Web release export.
-- Actual manual browser/mobile review remains distinct from native success. Verify GitHub CI and deployed production SHA before claiming that Vercel is live; rate limiting may block deployment.
+The gameplay screenshot is captured from a real native Godot OpenGL compatibility-renderer session with the Skills panel scrolled to advancement abilities. It is not a composited promotional mockup.
 
-## Next art-production backlog
-**170 advancement icons** still need purpose-generated V2 artwork, carefully linked to actual skill names rather than generic recolors; produce in controlled 10–20 art batches with direct QA at 64px and 32px. Boss/VFX/trait art and accessibility are separate passes. Update this document, roadmap and active manifest only when replacements really exist.
+Class-specific catalogs:
+- [Bellstaff — 44](images/icon_v2_44_bellstaff.png)
+- [Bow — 44](images/icon_v2_44_bow.png)
+- [Blades — 44](images/icon_v2_44_blades.png)
+- [Hammer — 44](images/icon_v2_44_hammer.png)
+- [Windhook — 44](images/icon_v2_44_windhook.png)
+
+The earlier [50 base-icon catalog](images/icon_v2_50_catalog.png) and [native Skills screen](images/icon_v2_50_in_game.png) remain available as historical evidence. A fresh all-skill in-game Godot screenshot and Web export are separate release gates from these static contact sheets.
+
+## Reproducibility and identity
+
+- `tools/skill_icon_catalog.json`: authoritative real ability names, class-local IDs, mechanics and progression.
+- `tools/icon_v2_candidate_manifest.json` and `tools/icon_v2_batch02_manifest.json`: the first ten approved icons and following 40 base artwork sources.
+- `tools/icon_v2_advancement_manifest.json`: all 170 original advancement PNGs, source paths, individual SHA256 hashes and actual skill identities.
+- `tools/icon_v2_active_manifest.json`: authoritative 220 installed images with saved source and runtime paths and hashes.
+- `tools/install_icon_v2.py`: reproducibly installs all 220 source images into their assigned Godot gameplay textures, verifying catalog name, SHA256 and 64×64 format.
+- `tools/register_icon_v2_advancement.py`: one-time staging from the transferred original PNGs; not required to build the checked-in project.
+- `tools/verify_icon_v2.py`: checks installed file bytes against their source art, catalog names and 220 unique 64×64 actual image contents.
+- `tools/build_icon_v2_full_atlas.py`: builds the 220-labeled catalog and five 44-icon calling boards from actual runtime textures.
+- `tools/icon_v2_smoke.gd`: loads all 220 textures in Godot and checks ability name, stable ID, format and 44-per-calling coverage.
+- `tools/generate_skill_icons.py`: protects **all 220** approved icon paths and will not regenerate old fallback glyphs on top of artwork.
+- `tools/import_illustrated_skill_icons.py`: deliberately protects all V2 source-backed paths from historical 50-image importer overwrites.
+
+## Compatibility
+
+The game still resolves all icons through the existing `scripts/skill_art.gd` convention. No ability name, ID, class, advancement choice, perk, cost, cooldown, damage, resource use, hotbar slot, touch gesture, save schema, character progression, quest, multiplayer or story logic was edited for this art pass.
+
+## QA and remaining acceptance
+
+- **Asset source/identity audit:** all 220 exact runtime-vs-source images, 220 unique pixel identities, 64×64 sizes and stable ability name/ID mapping; verified after re-running both legacy generators to test overwrite protection.
+- **Passed, Godot 4.7.2:** engine-level V2 icon smoke loaded all 220 at 64×64 (44 per calling), plus the original 50-base smoke, all-five-calling Skills/HUD/mobile/borrowed-kit smoke, combat expansion, 70-talent save/Continue roundtrip and **full native selftest 462 passing checks / 0 failures**. Editor asset import reported zero blocking errors.
+- **Passed, Web release export:** `D:/tmp/bellroot-v2-220-web/index.html` with `index.pck` of **60,769,356 bytes**. Native OpenGL compatibility-renderer advancement-Skills capture was successful (a renderer-specific depth-of-field warning is nonblocking).
+- **Passed, regeneration guard:** both the legacy illustrated importer and the procedural icon generator preserved all 220 installed V2 images, followed by the exact source-hash and pixel uniqueness verification.
+- **Production:** a push to `main` alone is not proof that Vercel finished a successful production deployment. Inspect CI/deployment status at the exact Git commit.
+- **Art polish remaining:** review 220 icons at 32px and 40px, replace overly similar emblems or thematically ambiguous skills with bespoke variants, and perform physical iPhone/Android browser and accessibility QA. These are separate from completion of this 220-image import.

@@ -1,7 +1,7 @@
-"""Regenerate Bellroot's procedural skill icons without overwriting illustrated art.
-The 50 illustrated images are authored assets and are never redrawn by this script.
-All remaining ability icons retain the deterministic original-glyph pipeline.
+"""Maintain the legacy procedural fallback without overwriting approved V2 art.
+All 220 active owner-approved skill textures are source-backed and protected.
 """
+
 from pathlib import Path
 import hashlib, json, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -9,7 +9,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 rows = json.loads((ROOT / "tools/skill_icon_catalog.json").read_text(encoding="utf-8"))
 illustrated_manifest = json.loads((ROOT / "tools/illustrated_skill_icon_manifest.json").read_text(encoding="utf-8"))
+active_manifest = json.loads((ROOT / "tools/icon_v2_active_manifest.json").read_text(encoding="utf-8"))
 ILLUSTRATED = {(e["calling"], int(e["skill_id"])) for e in illustrated_manifest["icons"]}
+ILLUSTRATED |= {(e["calling"], int(e["skill_id"])) for e in active_manifest["icons"]}
 OUT = ROOT / "art/storybook"
 PALETTE = {
     "bellstaff": ((67, 83, 71), (239, 212, 136), (186, 230, 174)),
@@ -101,4 +103,4 @@ for i, cls in enumerate(PALETTE):
         art=Image.open(OUT/f"icon_skill_{cls}_{r['id']}.png").convert("RGBA")
         sheet.paste(art,(j*80+8,i*96+23),art)
 sheet.save(ROOT/"docs/images/skill_identity_220_preview.png")
-print(f"SKILL_ART_GENERATION_PASS: {count} procedural glyph variants, {len(ILLUSTRATED)} original illustrated skill icons preserved; 1 atlas preview")
+print(f"SKILL_ART_GENERATION_PASS: {count} fallback procedural glyphs, {len(ILLUSTRATED)} illustrated skill paths preserved; 1 atlas preview")

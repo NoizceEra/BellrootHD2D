@@ -1,11 +1,11 @@
-"""Reproducible review atlas of the 50 active illustrated V2 base skill icons.
-This only lays out the installed source PNGs with their real ability names.
+"""Reproducible review atlas of the 50 V2 base skill icons.
+All 220 skills now have V2 source art; this board intentionally shows only base abilities.
 """
 from pathlib import Path
 import json
 from PIL import Image, ImageDraw, ImageFont
 ROOT=Path(__file__).resolve().parents[1]
-rows=json.loads((ROOT/'tools/icon_v2_active_manifest.json').read_text(encoding='utf-8'))['icons']
+rows=[r for r in json.loads((ROOT/'tools/icon_v2_active_manifest.json').read_text(encoding='utf-8'))['icons'] if int(r['skill_id']) < 8 or int(r['skill_id']) in (24,25)]
 byclass={c:sorted((r for r in rows if r['calling']==c),key=lambda r:(int(r['skill_id'])>7,int(r['skill_id']))) for c in ('bellstaff','bow','blades','hammer','windhook')}
 assert len(rows)==50 and all(len(v)==10 for v in byclass.values())
 heading=ImageFont.truetype(str(ROOT/'art/fonts/Briarhand-Bold.ttf'),18)
@@ -15,7 +15,7 @@ width=10*125+30;height=5*123+68
 im=Image.new('RGB',(width,height),(225,211,181))
 d=ImageDraw.Draw(im)
 d.text((14,8),'BELLROOT  |  ICON STYLE V2  |  50 INSTALLED BASE SKILLS',font=heading,fill=(65,46,28))
-d.text((14,35),'10 each: Bellstaff, Bow, Blades, Hammer, Windhook  |  170 advanced ability icons remain procedural',font=font,fill=(92,72,46))
+d.text((14,35),'10 each: Bellstaff, Bow, Blades, Hammer, Windhook  |  all 170 advanced skills now also use V2 artwork',font=font,fill=(92,72,46))
 for row,(cls,entries) in enumerate(byclass.items()):
  for col,e in enumerate(entries):
   x=8+col*125;y=58+row*123

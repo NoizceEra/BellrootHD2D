@@ -7,7 +7,7 @@ manifest=json.loads((ROOT/'tools/icon_v2_active_manifest.json').read_text(encodi
 rows=json.loads((ROOT/'tools/skill_icon_catalog.json').read_text(encoding='utf-8'))
 look={(r['cls'],int(r['id'])):r['name'] for r in rows}
 entries=manifest['icons']
-assert len(rows)==220 and len(entries)==50
+assert len(rows)==220 and len(entries)==220
 digests=[]
 for entry in entries:
  cls,sid=entry['calling'],int(entry['skill_id'])
@@ -17,7 +17,7 @@ for entry in entries:
  assert dest.read_bytes()==source.read_bytes(),dest
  assert hashlib.sha256(dest.read_bytes()).hexdigest()==entry['sha256']
 with_v2={(e['calling'],int(e['skill_id'])) for e in entries}
-assert len(with_v2)==50
+assert len(with_v2)==220
 for r in rows:
  cls,sid=r['cls'],int(r['id'])
  dest=ROOT/f'art/storybook/icon_skill_{cls}_{sid}.png'
@@ -27,4 +27,4 @@ for r in rows:
   assert im.size==(64,64),dest
   digests.append(hashlib.sha256(im.convert('RGB').tobytes()).hexdigest())
 assert len(set(digests))==220,'unexpected duplicate skill artwork'
-print('V2_ICON_CORPUS_PASS: 50 illustrated V2 base-skill PNGs mapped exactly to named abilities, 220 distinct 64x64 textures, no save/ID changes')
+print('V2_ICON_CORPUS_PASS: 220 source-backed V2 PNGs mapped to actual ability names and IDs, 220 distinct 64x64 textures, no save/ID changes')
