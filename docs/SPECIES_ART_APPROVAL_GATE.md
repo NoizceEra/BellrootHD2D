@@ -27,10 +27,10 @@ The existing frog/toad protagonists and established Reedmarsh turtle NPCs Orra a
 | Turtles — Orra/Hesh | Existing portraits and NPC sheets | Older NPC art workflow | Established NPCs | Optional remake of their existing NPC art, without altering quests |
 | Turtles — Bracken/Talla | Two actual Blender R1 rigs, 240 sprite cells, two portraits | Art tests passed; Godot preview pending | **Art-only; no spawns** | Refine shell, eyes, wardrobes and native in-game staging |
 | Owls — Archivist/Wayfinder | Six Blender R2 outfits, true directional sheets, portraits | Art checks passed; Godot preview pending | **Art-only; no spawns** | Final visual approval and NPC-ready in-world prototype |
-| Salamanders | No approved production sheet | Not started | Unintroduced | Anatomy and silhouette discovery |
-| Mice | No approved production sheet | Not started | Unintroduced | Character proportions / engineering props |
-| Beetles | No approved production sheet | Not started | Unintroduced | Wing-case/body anatomy and movement |
-| Foxes | No approved production sheet | Not started | Unintroduced | Naturalistic tail and bipedal silhouette |
+| Salamanders — Marl | One Blender R1 rig, 120 sprite cells, portrait, turnaround | `tools/test_species_r1.py` passed; Godot preview pending | **Art-only; no spawns** | Owner art review; gill and lantern refinement |
+| Mice — Tuck | One Blender R1 rig, 120 sprite cells, portrait, turnaround | `tools/test_species_r1.py` passed; Godot preview pending | **Art-only; no spawns** | Owner art review; second outfit |
+| Beetles — Brindle | One Blender R1 rig, 120 sprite cells, portrait, turnaround | `tools/test_species_r1.py` passed; Godot preview pending | **Art-only; no spawns** | Owner art review; elytra open/close attack pose |
+| Foxes — Rowan | One Blender R1 rig, 120 sprite cells, portrait, turnaround | `tools/test_species_r1.py` passed; Godot preview pending | **Art-only; no spawns** | Owner art review; tail and ear refinement |
 | Snails, moles, otters | Suggestions only | Not started | Unintroduced | No production authorization |
 
 **Do not add these draft species to the game merely because they appear in the table.** Prioritize completing turtles and owls to the same accepted quality threshold before adding new species.
