@@ -1,0 +1,34 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const {WebSocket}=require("ws"),{createApp}=require("../index");
+function connect(url){return new Promise((resolve,reject)=>{const ws=new WebSocket(url);ws.once("open",()=>resolve(ws));ws.once("error",reject)})}
+function listen(ws){const msgs=[];ws.on("message",raw=>{try{msgs.push(JSON.parse(String(raw)))}catch{}});return async fn=>{
+ const end=Date.now()+3500;
+ while(Date.now()<end){const found=msgs.find(fn);if(found)return found;await new Promise(r=>setTimeout(r,15))}
+ throw Error("Missing expected party packet "+JSON.stringify(msgs.slice(-5)));
+}}
+test("real WebSocket players form party with consenting invitee, and leave updates roster",async()=>{
+ const old=process.env.BELLROOT_PUBLIC_WORLD_ENABLED;process.env.BELLROOT_PUBLIC_WORLD_ENABLED="true";
+ let app,a,b;
+ try{
+  app=createApp({host:"127.0.0.1",port:0});const base="ws://127.0.0.1:"+(await app.start()).port+"/world";
+  a=await connect(base);b=await connect(base);const wa=listen(a),wb=listen(b);
+  a.send(JSON.stringify({type:"join",name:"PartyA",class_id:"bow"}));
+  b.send(JSON.stringify({type:"join",name:"PartyB",class_id:"sage"}));
+  const aa=await wa(m=>m.type==="welcome");
+  const bb=await wb(m=>m.type==="welcome");
+  assert(aa.features.includes("parties_v1"));
+  a.send(JSON.stringify({type:"party_invite",target_id:bb.id}));
+  const invite=await wb(m=>m.type==="party_invite");
+  b.send(JSON.stringify({type:"party_accept",invite_id:invite.invite_id}));
+  const state=await wa(m=>m.type==="party_state"&&m.members.length===2);
+  assert(state.members.some(p=>p.id===aa.id)&&state.members.some(p=>p.id===bb.id));
+  b.send(JSON.stringify({type:"party_leave"}));
+  assert.equal((await wb(m=>m.type==="party_left")).type,"party_left");
+  assert.equal((await wa(m=>m.type==="party_state"&&m.members.length===1)).leader,aa.id);
+ }finally{
+  for(const ws of [a,b])if(ws)ws.terminate();
+  if(app)await app.close();
+  if(old===undefined)delete process.env.BELLROOT_PUBLIC_WORLD_ENABLED;else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=old;
+ }
+});

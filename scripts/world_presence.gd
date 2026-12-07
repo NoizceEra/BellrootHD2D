@@ -3,6 +3,7 @@ extends Node3D
 ## combat. Players share location and avatar appearance, not quests, loot or saves.
 const Visual := preload("res://scripts/online_visual.gd")
 const ChatUI := preload("res://scripts/world_chat_ui.gd")
+const EncounterUI := preload("res://scripts/world_encounter_ui.gd")
 const HOSTED_TIMEOUT := 90.0
 var game: Node
 var socket := WebSocketPeer.new()
@@ -17,6 +18,10 @@ var send_elapsed := 0.0
 var peers := {}
 var guest_session := ""
 var chat_ui: CanvasLayer
+var encounter_ui: CanvasLayer
+var encounter_state: Dictionary = {}
+var peer_names: Dictionary = {}
+var pending_party_invite := ""
 var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
@@ -91,13 +96,70 @@ func activate() -> void:
 	joined = false
 	elapsed = 0.0
 
+func _peer_id_for_name(name: String) -> String:
+	var found := ""
+	for id in peer_names.keys():
+		if str(peer_names[id]).to_lower() == name.to_lower():
+			if not found.is_empty():
+				return ""
+			found = str(id)
+	return found
+
+func _submit_chat(channel: String, message: String) -> void:
+	if message.begins_with("/invite "):
+		var target_id := _peer_id_for_name(message.trim_prefix("/invite ").strip_edges())
+		if target_id.is_empty():
+			chat_ui.show_notice("Nearby player not found or name ambiguous")
+			return
+		_send({"type":"party_invite","target_id":target_id})
+		return
+	if message == "/accept":
+		if pending_party_invite.is_empty():
+			chat_ui.show_notice("No pending party invitation")
+			return
+		_send({"type":"party_accept","invite_id":pending_party_invite})
+		pending_party_invite = ""
+		return
+	if message == "/leave":
+		_send({"type":"party_leave"})
+		return
+	if message.begins_with("/mute ") or message.begins_with("/unmute "):
+		var unmute := message.begins_with("/unmute ")
+		var prefix := "/unmute " if unmute else "/mute "
+		var target_id := _peer_id_for_name(message.trim_prefix(prefix).strip_edges())
+		if target_id.is_empty():
+			chat_ui.show_notice("Player not found or name is ambiguous")
+			return
+		_send({"type":"chat_mute","target_id":target_id,"muted":not unmute})
+		return
+	if message.begins_with("/report "):
+		var parts := message.split(" ", false)
+		if parts.size() != 3 or not (parts[2] in ["spam","harassment","abuse","other"]):
+			chat_ui.show_notice("Use /report Name spam|harassment|abuse|other")
+			return
+		var target_id := _peer_id_for_name(parts[1])
+		if target_id.is_empty():
+			chat_ui.show_notice("Player not found or name is ambiguous")
+			return
+		_send({"type":"chat_report","target_id":target_id,"reason":parts[2]})
+		return
+	_send({"type":"chat","channel":channel,"text":message})
+
+func _attach_encounter() -> void:
+	if encounter_ui != null and is_instance_valid(encounter_ui):
+		return
+	encounter_ui = EncounterUI.new()
+	add_child(encounter_ui)
+	encounter_ui.strike_requested.connect(func():
+		_send({"type":"encounter_strike","target_id":"grove_sentinel"}))
+
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		return
 	chat_ui = ChatUI.new()
 	add_child(chat_ui)
-	chat_ui.submitted.connect(func(channel: String, message: String):
-		_send({"type": "chat", "channel": channel, "text": message}))
+	chat_ui.submitted.connect(_submit_chat)
+	chat_ui.show_notice("Commands: /invite Name, /accept, /leave, /mute Name, /report Name spam")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -118,6 +180,12 @@ func _clear() -> void:
 		if is_instance_valid(actor):
 			actor.queue_free()
 	peers.clear()
+	peer_names.clear()
+	pending_party_invite = ""
+	encounter_state.clear()
+	if encounter_ui != null and is_instance_valid(encounter_ui):
+		encounter_ui.queue_free()
+		encounter_ui = null
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.queue_free()
 		chat_ui = null
@@ -166,6 +234,10 @@ func _process(delta: float) -> void:
 		var data: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:
 			_receive(data)
+	if connected and not encounter_state.is_empty() and encounter_ui != null and is_instance_valid(encounter_ui) and game != null and game.player != null:
+		var p: Vector3 = game.player.global_position
+		var target := Vector2(float(encounter_state.get("x", 5.0)), float(encounter_state.get("z", 4.0)))
+		encounter_ui.apply_state(encounter_state, server_input_mode, Vector2(p.x,p.z).distance_to(target) <= 4.5)
 	if connected and game != null and game.player != null:
 		send_elapsed += delta
 		if send_elapsed >= 0.2:
@@ -189,6 +261,8 @@ func _receive(data: Dictionary) -> void:
 			connecting = false
 			if "world_chat_v1" in data.get("features", []):
 				_attach_chat()
+			if "shared_encounter_v1" in data.get("features", []):
+				_attach_encounter()
 			server_input_mode = str(data.get("movement_protocol", "legacy")) == "input_v1"
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
@@ -210,12 +284,38 @@ func _receive(data: Dictionary) -> void:
 				if current.distance_to(server_pos) > 1.75:
 					var y: float = game.player.global_position.y
 					game.player.global_position = Vector3(server_pos.x, y, server_pos.y)
+		"encounter_state":
+			encounter_state = data.duplicate()
+		"party_invite":
+			pending_party_invite = str(data.get("invite_id", ""))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s invited you to a party. Type /accept." % str(data.get("name", "Adventurer")))
+		"party_invite_sent":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Party invitation sent")
+		"party_state":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var member_names: Array[String] = []
+				for member in data.get("members", []):
+					if member is Dictionary:
+						member_names.append(str(member.get("name", "Adventurer")))
+				chat_ui.show_notice("Party: " + ", ".join(member_names))
+		"party_left":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("You left the party")
+		"chat_mute_ack":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Mute preference updated")
+		"chat_report_ack":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Report noted for this server session")
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				for chat in data.get("messages", []):
 					if chat is Dictionary:
 						chat_ui.add_message(str(chat.get("name", "")), str(chat.get("text", "")), str(chat.get("channel", "world")))
 		"chat":
+			peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), str(data.get("channel", "world")))
 		"player_join":
@@ -228,6 +328,7 @@ func _receive(data: Dictionary) -> void:
 		"player_leave":
 			var id: String = str(data.get("id",""))
 			if peers.has(id):
+				peer_names.erase(id)
 				if is_instance_valid(peers[id]):
 					peers[id].queue_free()
 				peers.erase(id)
@@ -236,7 +337,10 @@ func _receive(data: Dictionary) -> void:
 			if code == "invalid_session" and not guest_session.is_empty():
 				_forget_guest()
 				var calling: String = str(game.player.class_id)
-				_send({"type":"join", "name":identity, "class_id":calling})
+				var retry_join := {"type":"join", "name":identity, "class_id":calling}
+				if server_input_mode:
+					retry_join["movement_protocol"] = "input_v1"
+				_send(retry_join)
 			else:
 				if chat_ui != null and is_instance_valid(chat_ui) and code.begins_with("chat_"):
 					chat_ui.show_notice("Message not sent: " + code)
@@ -247,6 +351,7 @@ func _presence(player_data: Dictionary) -> void:
 	var id: String = str(player_data.get("id",""))
 	if id.is_empty() or id == peer_id:
 		return
+	peer_names[id] = str(player_data.get("name", "Adventurer"))
 	if not peers.has(id):
 		var actor := Visual.new()
 		actor.presence_only = true

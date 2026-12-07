@@ -1,0 +1,63 @@
+"use strict";
+// Ephemeral invitation-only groups. Authored for shared-world social play;
+// party membership does not grant loot, quests, trading or teleport access.
+const {randomUUID}=require("node:crypto");
+const MAX_MEMBERS=4, INVITE_TTL_MS=30000;
+function createWorldParties({peers,send,near,clock=Date.now}){
+ const parties=new Map(),invites=new Map();
+ function peerById(id){for(const [ws,p]of peers)if(p.joined&&p.id===id)return {ws,p};return null}
+ function members(party){return [...party.members].map(id=>peerById(id)?.p).filter(Boolean).map(p=>({id:p.id,name:p.name}))}
+ function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry)send(entry.ws,{type:"party_state",id:party.id,leader:party.leader,members:members(party)})}}
+ function invite(ws,p,msg){
+  const target=peerById(msg.target_id);
+  if(typeof msg.target_id!=="string"||!target||target.p.id===p.id||target.p.partyId||
+     !near(p,target.p,20)||p.partyId&&parties.get(p.partyId)?.leader!==p.id){
+   send(ws,{type:"error",code:"party_target_unavailable"});return;
+  }
+  const party=p.partyId?parties.get(p.partyId):null;
+  if(party&&party.members.size>=MAX_MEMBERS){send(ws,{type:"error",code:"party_full"});return}
+  if(clock()-(p.lastPartyInvite||0)<3000){send(ws,{type:"error",code:"party_invite_cooldown"});return}
+  p.lastPartyInvite=clock();
+  for(const [id,pending] of invites)if(pending.expires<clock())invites.delete(id);
+  if(invites.size>=100){send(ws,{type:"error",code:"party_invites_busy"});return}
+  const inviteId=randomUUID();invites.set(inviteId,{source:p.id,target:target.p.id,expires:clock()+INVITE_TTL_MS});
+  send(target.ws,{type:"party_invite",invite_id:inviteId,from:p.id,name:p.name,expires_at:clock()+INVITE_TTL_MS});
+  send(ws,{type:"party_invite_sent",target:target.p.id});
+ }
+ function accept(ws,p,msg){
+  if(typeof msg.invite_id!=="string")return send(ws,{type:"error",code:"invalid_party_invite"});
+  const inv=invites.get(msg.invite_id);
+  if(!inv || inv.target!==p.id){send(ws,{type:"error",code:"invalid_party_invite"});return}
+  invites.delete(msg.invite_id);
+  const sender=peerById(inv.source);
+  if(inv.expires<clock()||!sender||p.partyId||!near(sender.p,p,20)){
+   send(ws,{type:"error",code:"invalid_party_invite"});return;
+  }
+  let party=sender.p.partyId?parties.get(sender.p.partyId):null;
+  if(party && (party.leader!==sender.p.id||party.members.size>=MAX_MEMBERS)){
+   send(ws,{type:"error",code:"party_full"});return;
+  }
+  if(!party){party={id:randomUUID(),leader:sender.p.id,members:new Set([sender.p.id])};
+   sender.p.partyId=party.id;parties.set(party.id,party);}
+  party.members.add(p.id);p.partyId=party.id;broadcastParty(party);
+ }
+ function leave(ws,p){
+  if(!p.partyId||!parties.has(p.partyId))return;
+  const party=parties.get(p.partyId);party.members.delete(p.id);p.partyId=null;
+  send(ws,{type:"party_left"});
+  if(party.members.size===0){parties.delete(party.id);return;}
+  if(party.leader===p.id)party.leader=party.members.values().next().value;
+  broadcastParty(party);
+ }
+ function onDisconnect(ws,p){leave(ws,p)}
+ function handle(ws,p,msg){
+  if(!["party_invite","party_accept","party_leave"].includes(msg.type))return false;
+  if(!p.joined)return true;
+  if(msg.type==="party_invite")invite(ws,p,msg);
+  else if(msg.type==="party_accept")accept(ws,p,msg);
+  else leave(ws,p);
+  return true;
+ }
+ return {handle,onDisconnect,partyCount:()=>parties.size};
+}
+module.exports={createWorldParties};

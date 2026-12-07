@@ -11,11 +11,20 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | SW01 | Unified website entry, guest name, real overworld avatar presence | **Backend LIVE; website production READY at 42dce07; browser two-client QA open** | Two remote browsers see each other in the actual map, origin/security check, source SHA matches web+server |
 | SW02 | Real player account/login, guest migration, secure sessions | **IN PROGRESS: signed guests, verified OIDC, optional PostgreSQL account/character repository and ownership checks built; public provider/DB still OPEN** | Authenticated and unique identity, token expiration, recovery flow, abuse controls, privacy and deletion rules |
 | SW03 | Server-authoritative movement, regions and AOI | **IN PROGRESS: opt-in input-v1 movement and nearby AOI built; authored collisions, real region transfers and browser QA OPEN** | Two clients share exact server-owned coordinates/collisions, cross-region interest management and anti-teleport checks |
-| SW04 | Shared combat, NPCs, enemies, drops and interactions | PLANNED | Concurrent players see consistent enemies/HP, cannot forge attacks, shared event and loot rules tested |
+| SW04 | Shared combat, NPCs, enemies, drops and interactions | **PARTIAL: one server-owned Grove Sentinel encounter prototype, no real progression/loot; full combat OPEN** | Concurrent players see consistent enemies/HP, cannot forge attacks, shared event and loot rules tested |
 | SW05 | Persistent characters and save authority | PLANNED | Resilient database, atomic inventory/currency/quest writes, reconnect, backups and migration tests |
-| SW06 | Community layer | **PARTIAL: world/nearby chat and Godot HUD built; moderation, durable logs, mute/block/report OPEN** | Moderated global/nearby chat, groups, player report/mute/block, party state and basic discovery UX |
+| SW06 | Community layer | **PARTIAL: ephemeral parties, chat, self-mute and bounded session-only reports; persistent moderation and co-op quests OPEN** | Moderated global/nearby chat, groups, player report/mute/block, party state and basic discovery UX |
 | SW07 | Public readiness and cross-device QA | PLANNED | Browser, iOS/Android, load/security, accessibility, rate limit, observability, incident and rollback runbooks |
 | SW08 | World growth | CONDITIONAL | Horizontal region instances, reliable handoff, capacity budgeting and persistent world events |
+
+## Latest combat/social wave
+- [x] Server-owned Grove Sentinel public encounter slice, input-v1-only strikes, bounded class damage/cooldown/range, shared HP/respawn and no rewards
+- [x] Invitation-only four-player ephemeral parties with owner-bound acceptance and disconnection cleanup
+- [x] Chat self-mute and rate-limited in-memory report receipt; no durable moderation evidence
+- [x] Focused /world integration tests for two-peer party membership and one shared enemy
+- [ ] Real two-browser game QA, production commit health/rollback and full authoritative systems still require acceptance
+
+See [[SHARED_WORLD_COMBAT_SOCIAL_WAVE_2026_12_07]].
 
 ## Architecture principle
 - **Continuous delivery:** Vercel auto-deploys GitHub `main`; Render has autoDeploy **OFF** and still needs an explicit, tested backend release.
