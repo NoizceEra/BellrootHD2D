@@ -16,9 +16,11 @@ const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
+const Arrival := preload("res://scripts/town_arrival.gd")
 const VisualGrade := preload("res://scripts/visual_grade.gd")
 
 var game: Node
+var arrival: CanvasLayer
 var tests: RefCounted
 
 var rng := RandomNumberGenerator.new()
@@ -92,6 +94,9 @@ func _ready() -> void:
 	player.game = game
 	add_child(game)
 	game.setup(self, player)
+	arrival = Arrival.new()
+	add_child(arrival)
+	arrival.setup(self, game)
 	player.set_physics_process(true)
 	if "--preview-level50" in args and not playtest_root.is_empty() and not game.has_save():
 		game.new_game("bellstaff")

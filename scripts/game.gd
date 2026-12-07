@@ -572,6 +572,8 @@ func new_game(id: String) -> void:
 	ensure_gear()
 	update_world()
 	hud.banner("Chimecross", "The wheel has stopped. Talk to Elder Wren.")
+	if arrival_enabled():
+		world.arrival.begin_play(true)
 
 ## Every frog wears a weapon and armour. Older saves get their calling's set, or the type they had chosen.
 func ensure_gear() -> void:
@@ -714,8 +716,12 @@ func _become(r: Dictionary, fresh: bool) -> void:
 	hud.portrait.texture = Hero.portrait(player.look_id())
 	save_game()
 
+func arrival_enabled() -> bool:
+	var args := OS.get_cmdline_user_args()
+	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg): return arg in ["--lite", "--low-spec"]))
+
 func input_locked() -> bool:
-	return not started or hud.blocking()
+	return not started or hud.blocking() or (is_instance_valid(world.arrival) and world.arrival.locked())
 
 func frogs() -> Array:
 	return [player] + allies.filter(func(a): return a.recruited)
@@ -1171,6 +1177,8 @@ func load_game() -> bool:
 	player.refresh_stats()
 	player.hp = player.max_hp
 	hud.banner("Welcome back", "%s, level %d" % [player.title, player.level])
+	if arrival_enabled():
+		world.arrival.begin_play(false)
 	return true
 
 func apply_options() -> void:
@@ -1213,6 +1221,8 @@ func _process(delta: float) -> void:
 	hud.refresh(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(world.arrival) and world.arrival.locked():
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k: Key = event.physical_keycode
 		if started and online != null and online.connected and online.chat_typing():
