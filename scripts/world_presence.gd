@@ -15,6 +15,9 @@ var elapsed := 0.0
 var send_elapsed := 0.0
 var peers := {}
 var guest_session := ""
+var server_input_mode := false
+var input_sequence := 0
+var last_server_position := Vector2.ZERO
 var reconnect_attempts := 0
 var retry_remaining := -1.0
 const MAX_RECONNECT_ATTEMPTS := 3
@@ -73,6 +76,8 @@ func activate() -> void:
 	if not endpoint.begins_with("wss://") and not endpoint.begins_with("ws://"):
 		return
 	_restore_guest()
+	server_input_mode = _arg("world-movement") == "input_v1"
+	input_sequence = 0
 	identity = _arg("world-name")
 	if not identity.is_valid_identifier() or identity.length() > 20 or identity.length() < 2:
 		identity = "Bellkeeper_%03d" % randi_range(100, 999)
@@ -137,6 +142,8 @@ func _process(delta: float) -> void:
 			joined = true
 			var calling: String = str(game.player.class_id)
 			var request := {"type":"join","name":identity,"class_id":calling}
+			if server_input_mode:
+				request["movement_protocol"] = "input_v1"
 			if not guest_session.is_empty():
 				request["session"] = guest_session
 			_send(request)
@@ -150,8 +157,14 @@ func _process(delta: float) -> void:
 		send_elapsed += delta
 		if send_elapsed >= 0.2:
 			send_elapsed = 0.0
-			var pos: Vector3 = game.player.global_position
-			_send({"type":"position","x":pos.x,"z":pos.z})
+			if server_input_mode:
+				var v: Vector3 = game.player.velocity if not get_tree().paused else Vector3.ZERO
+				var direction := Vector2(v.x, v.z).normalized() if Vector2(v.x, v.z).length() > 0.05 else Vector2.ZERO
+				input_sequence += 1
+				_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
+			else:
+				var pos: Vector3 = game.player.global_position
+				_send({"type":"position","x":pos.x,"z":pos.z})
 
 func _receive(data: Dictionary) -> void:
 	match str(data.get("type","")):
@@ -161,6 +174,11 @@ func _receive(data: Dictionary) -> void:
 				return
 			connected = true
 			connecting = false
+			server_input_mode = str(data.get("movement_protocol", "legacy")) == "input_v1"
+			if server_input_mode:
+				var spawn: Dictionary = data.get("spawn", {})
+				var p: Vector3 = game.player.global_position
+				game.player.global_position = Vector3(float(spawn.get("x", 0.6)), p.y, float(spawn.get("z", 1.8)))
 			reconnect_attempts = 0
 			retry_remaining = -1.0
 			if data.get("guest_session", "") is String:
@@ -169,6 +187,14 @@ func _receive(data: Dictionary) -> void:
 				if entry is Dictionary:
 					_presence(entry)
 			_warn("Connected: other adventurers can now appear in the world")
+		"position_ack":
+			if server_input_mode and game != null and game.player != null:
+				var server_pos := Vector2(float(data.get("x", 0.0)), float(data.get("z", 0.0)))
+				last_server_position = server_pos
+				var current := Vector2(game.player.global_position.x, game.player.global_position.z)
+				if current.distance_to(server_pos) > 1.75:
+					var y: float = game.player.global_position.y
+					game.player.global_position = Vector3(server_pos.x, y, server_pos.y)
 		"player_join":
 			if data.get("player") is Dictionary:
 				_presence(data.player)

@@ -9,8 +9,8 @@ Players enter one seamless journey, establish a durable authenticated player ide
 | ID | Focus | Status at creation | Exit proof |
 |---|---|---|---|
 | SW01 | Unified website entry, guest name, real overworld avatar presence | **Backend LIVE; website production READY at 42dce07; browser two-client QA open** | Two remote browsers see each other in the actual map, origin/security check, source SHA matches web+server |
-| SW02 | Real player account/login, guest migration, secure sessions | **PRECURSOR BUILT: 24-hour signed guest continuation; full account/auth still PLANNED** | Authenticated and unique identity, token expiration, recovery flow, abuse controls, privacy and deletion rules |
-| SW03 | Server-authoritative movement, regions and AOI | PLANNED | Two clients share exact server-owned coordinates/collisions, cross-region interest management and anti-teleport checks |
+| SW02 | Real player account/login, guest migration, secure sessions | **IN PROGRESS: signed guests + optional verified OIDC token acceptance; actual provider/accounts and storage still OPEN** | Authenticated and unique identity, token expiration, recovery flow, abuse controls, privacy and deletion rules |
+| SW03 | Server-authoritative movement, regions and AOI | **IN PROGRESS: opt-in input-v1 movement and nearby AOI built; authored collisions, real region transfers and browser QA OPEN** | Two clients share exact server-owned coordinates/collisions, cross-region interest management and anti-teleport checks |
 | SW04 | Shared combat, NPCs, enemies, drops and interactions | PLANNED | Concurrent players see consistent enemies/HP, cannot forge attacks, shared event and loot rules tested |
 | SW05 | Persistent characters and save authority | PLANNED | Resilient database, atomic inventory/currency/quest writes, reconnect, backups and migration tests |
 | SW06 | Community layer | PLANNED | Moderated global/nearby chat, groups, player report/mute/block, party state and basic discovery UX |
@@ -44,6 +44,10 @@ Players enter one seamless journey, establish a durable authenticated player ide
 - [x] PostgreSQL migration proposal written without applying it to production.
 - [x] Deploy guest-session protocol to Render at `cbc1f9d` (`dep-dcbhn36c6qcc73csk3fg`, LIVE); verify a live WebSocket disconnect/reconnect retaining the same temporary player ID. No permanent auth claim.
 - [ ] Verify browser-game guest-session reuse in two separate real Web browsers and a full server restart.
+- [x] Optional RS256 OIDC verifier and WebSocket join integration built with issuer/audience/JWKS pinning; stays disabled until a real provider is configured.
+- [x] Experimental 20 Hz server-input movement and 28/34-unit AOI filtering implemented; public client stays legacy until QA gate.
 - [ ] Choose and configure verified auth provider, account recovery and permanent database hosting before marking SW02 complete.
+- [ ] Release the opt-in movement backend, verify remote clients, then conduct two real browser tests before migrating public input.
+- [ ] Authoritative map collisions, multi-zone handoff, database-backed characters and shared quest/combat semantics remain open.
 
-Canonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md), [architecture](SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md).
+Canonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md), [architecture](SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md), [SW02/SW03 checkpoint](SHARED_WORLD_SW02_SW03_CHECKPOINT_2026_12_07.md).
