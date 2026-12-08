@@ -41,11 +41,11 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   if(msg.type!=="chat")return false;
   const content=sanitizeMessage(msg.text),channel=msg.channel;
   if(!CHANNELS.has(channel)||!content){send(ws,{type:"error",code:"invalid_chat"});return true}
+  if(channel==="party" && !peer.partyId){send(ws,{type:"error",code:"party_required"});return true}
   const now=clock();
   if(now-(peer.lastChatAt||0)<COOLDOWN_MS){send(ws,{type:"error",code:"chat_cooldown"});return true}
   peer.lastChatAt=now;
   const event={type:"chat",channel,id:peer.id,name:peer.name,text:content,at:now};
-  if(channel==="party" && !peer.partyId){send(ws,{type:"error",code:"party_required"});return true}
   if(channel==="world"){history.push(event);if(history.length>HISTORY)history.shift()}
   for(const [otherWs,other]of peers){
    if(!canReceive(other) || other.muted?.has(peer.id))continue;

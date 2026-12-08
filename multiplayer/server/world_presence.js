@@ -50,7 +50,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  }
  function moveNotice(ws,peer){
   syncAOI(ws,peer);
-  for(const [otherWs,other]of peers)if(activeWorld(other)&&other!==peer&&other.visible.has(peer.id)){
+  for(const [otherWs,other]of peers)if(activeWorld(other)&&other!==peer&&other.visible.has(peer.id)&&
+      otherWs.readyState===WebSocket.OPEN&&otherWs.bufferedAmount<65536){
    emit(otherWs,{type:"player_move",id:peer.id,x:peer.x,z:peer.z});
   }
  }
@@ -61,20 +62,25 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   for(const [ws,peer] of peers){
    if(!peer.joined||peer.mode!=="input_v1"||peer.accountId&&repository&&!peer.characterId)continue;
    if(advance(peer,elapsed,now))moveNotice(ws,peer);
+   // Acks describe the authoritative position but must never flood a client
+   // that is unable to keep up (background tab, slow phone, flaky connection).
+   if(ws.readyState===WebSocket.OPEN&&ws.bufferedAmount<65536&&
+      (peer.seq!==peer.lastAckSeq||now-(peer.lastAckAt||0)>=500)){
+     emit(ws,{type:"position_ack",seq:peer.seq,x:peer.x,z:peer.z});
+     peer.lastAckSeq=peer.seq;peer.lastAckAt=now;
+   }
    if(repository && peer.accountId && peer.characterId && now-peer.lastSaved>3500){
      peer.lastSaved=now;
      void repository.persistPosition(peer.accountId,peer.characterId,{x:peer.x,z:peer.z,regionId:"chimecross"}).catch(()=>{
        emit(ws,{type:"error",code:"character_save_unavailable"});
      });
    }
-   // The owner sees server coordinates for correction even while idle.
-   if(ws.readyState===WebSocket.OPEN)emit(ws,{type:"position_ack",seq:peer.seq,x:peer.x,z:peer.z});
   }
  },TICK_MS);
  ticker.unref();
  wss.on("connection",ws=>{
   const peer={id:null,joined:false,name:"",classId:"bellstaff",x:SPAWN.x,z:SPAWN.z,
-   mode:"legacy",seq:-1,dx:0,dz:0,lastIntentAt:0,lastMove:0,lastMessage:0,
+   mode:"legacy",seq:-1,dx:0,dz:0,lastIntentAt:0,lastMove:0,lastMessage:0,lastAckSeq:null,lastAckAt:0,
    rate:0,rateStart:Date.now(),visible:new Set(),joining:false,lastChatAt:0,accountId:null,characterId:null,pendingCharacter:false,lastSaved:0};
   peers.set(ws,peer);
   const timeout=setTimeout(()=>{if(!peer.joined)ws.close(1008,"Join timeout")},10000);
@@ -171,6 +177,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        peer.characterId=char.character_id;peer.name=char.handle;peer.classId=char.calling;
        peer.mode="input_v1";peer.x=savedX;peer.z=savedZ;
        peer.dx=0;peer.dz=0;peer.seq=-1;peer.lastIntentAt=0;peer.lastSaved=Date.now();
+       peer.lastAckSeq=null;peer.lastAckAt=0;
        emit(ws,{type:"character_selected",character:char});
        await progression.onCharacterSelected(ws,peer);
        social.onJoin(ws,peer);

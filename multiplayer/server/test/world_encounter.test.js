@@ -62,3 +62,19 @@ test("shared skill slots use server damage, reject forged payloads and enforce c
  encounter.handle(ws,peer,{type:"encounter_skill",target_id:"grove_sentinel",slot:3});
  assert.equal(messages.at(-1).code,"invalid_encounter_action","mobility/heal/shield slot cannot mint shared damage");
 });
+
+test("encounter cannot use an unselected account or a detached socket to damage the Sentinel",()=>{
+ let now=3000;
+ const ws={},peer={id:"account",joined:true,mode:"input_v1",classId:"hammer",
+  accountId:"verified",characterId:null,x:POSITION.x,z:POSITION.z};
+ const messages=[],peers=new Map([[ws,peer]]);
+ const encounter=createWorldEncounter({send:(to,msg)=>messages.push({to,msg}),peers,clock:()=>now});
+ encounter.handle(ws,peer,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(encounter.state().hp,MAX_HP);
+ assert.equal(messages.at(-1).msg.code,"encounter_requires_server_movement");
+ peer.characterId="owned";
+ encounter.handle({},peer,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(encounter.state().hp,MAX_HP,"detached or forged socket cannot hit");
+ encounter.handle(ws,peer,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(encounter.state().hp,MAX_HP-CLASS_DAMAGE.hammer);
+});

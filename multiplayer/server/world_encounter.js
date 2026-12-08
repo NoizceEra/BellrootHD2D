@@ -43,7 +43,8 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
  function handle(ws,peer,msg){
   const skill=msg.type==="encounter_skill";
   if(msg.type!=="encounter_strike"&&!skill)return false;
-  if(!peer.joined||peer.mode!=="input_v1"){
+  if(!peer.joined||peer.mode!=="input_v1"||!peers.has(ws)||peers.get(ws)!==peer||
+     peer.accountId&&!peer.characterId){
    send(ws,{type:"error",code:"encounter_requires_server_movement"});return true;
   }
   const slot=msg.slot;

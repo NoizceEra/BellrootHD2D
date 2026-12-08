@@ -20,3 +20,13 @@ test("self-mute filters chat and report rate is capped, without accepting forged
  now+=2000;social.handle(a,alice,{type:"chat",channel:"world",text:"hello again",name:"Admin"});
  assert(seen.some(e=>e.ws===b&&e.msg.type==="chat"&&e.msg.name==="Alice"));
 });
+
+test("invalid party chat does not consume the normal chat cooldown",()=>{
+ let now=20000;const ws={},out=[];
+ const peer={id:"solo",name:"Solo",joined:true,x:0,z:0};
+ const social=createWorldSocial({send:(to,msg)=>out.push(msg),peers:new Map([[ws,peer]]),near:()=>true,clock:()=>now});
+ social.handle(ws,peer,{type:"chat",channel:"party",text:"anyone?"});
+ assert.equal(out.at(-1).code,"party_required");
+ social.handle(ws,peer,{type:"chat",channel:"world",text:"hello grove"});
+ assert(out.some(m=>m.type==="chat"&&m.text==="hello grove"));
+});

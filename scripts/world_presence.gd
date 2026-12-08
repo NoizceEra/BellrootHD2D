@@ -31,6 +31,8 @@ var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
 var shared_skills_enabled := false
+var last_ack_msec := 0
+var last_ack_seq := -1
 var position_correction := Vector2.ZERO
 var reconnect_attempts := 0
 var retry_remaining := -1.0
@@ -39,6 +41,14 @@ const MAX_RECONNECT_ATTEMPTS := 3
 func _set_link(state: String, detail: String) -> void:
 	if connection_ui != null and is_instance_valid(connection_ui):
 		connection_ui.update_state(state, detail)
+
+func _connection_detail() -> String:
+	var age := Time.get_ticks_msec() - last_ack_msec
+	if server_input_mode:
+		if last_ack_msec == 0 or age > 3500:
+			return "Server movement · sync delayed · %d nearby" % peers.size()
+		return "Server movement · synced · %d nearby" % peers.size()
+	return "World presence · %d nearby" % peers.size()
 
 func _retry_later() -> void:
 	if reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
@@ -172,7 +182,7 @@ func _submit_chat(channel: String, message: String) -> void:
 
 func _refresh_social_status() -> void:
 	if connected:
-		_set_link("connected", "Adventurers nearby: %d" % peers.size())
+		_set_link("connected", _connection_detail())
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_status(peers.size(), party_member_count)
 
@@ -233,6 +243,8 @@ func _clear() -> void:
 	encounter_state.clear()
 	shared_skills_enabled = false
 	last_server_position = Vector2.ZERO
+	last_ack_msec = 0
+	last_ack_seq = -1
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		encounter_ui.queue_free()
 		encounter_ui = null
@@ -308,8 +320,11 @@ func _process(delta: float) -> void:
 			if server_input_mode:
 				var v: Vector3 = game.player.velocity if not get_tree().paused else Vector3.ZERO
 				var direction := Vector2(v.x, v.z).normalized() if Vector2(v.x, v.z).length() > 0.05 else Vector2.ZERO
-				input_sequence += 1
-				_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
+				# Never accumulate an unbounded backlog of movement input in a
+				# backgrounded browser tab or during network congestion.
+				if socket.get_outbound_buffer_size() < 8192:
+					input_sequence += 1
+					_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
 			else:
 				var pos: Vector3 = game.player.global_position
 				_send({"type":"position","x":pos.x,"z":pos.z})
@@ -341,12 +356,18 @@ func _receive(data: Dictionary) -> void:
 				if entry is Dictionary:
 					_presence(entry)
 			_refresh_social_status()
-			_set_link("connected", "Adventurers nearby: %d" % peers.size())
+			_set_link("connected", _connection_detail())
 			_warn("Connected: other adventurers can now appear in the world")
 		"position_ack":
 			if server_input_mode and game != null and game.player != null:
+				var ack_seq := int(data.get("seq", -1))
+				if ack_seq < last_ack_seq:
+					return
+				last_ack_seq = ack_seq
+				last_ack_msec = Time.get_ticks_msec()
 				var server_pos := Vector2(float(data.get("x", 0.0)), float(data.get("z", 0.0)))
 				last_server_position = server_pos
+				_set_link("connected", _connection_detail())
 				var current := Vector2(game.player.global_position.x, game.player.global_position.z)
 				if current.distance_to(server_pos) > 1.75:
 					var y: float = game.player.global_position.y
