@@ -117,6 +117,29 @@ func _cloud_tick(delta: float) -> void:
 	cloud_pending_stamp = stamp
 	_send({"type":"save_put","data":JSON.stringify(local),"base_revision":cloud_revision})
 
+## Server-verified rewards (Sentinel, Harmony Bell) are real progress: grant them to the
+## local journey once, then checkpoint so the cloud save carries them. The server's receipt
+## ledger already dedupes by mutation; `duplicate` replays and repeated revisions are ignored.
+var applied_rewards := {}
+
+func _apply_server_reward(data: Dictionary) -> void:
+	if str(data.get("scope", "")) != "verified_character" or bool(data.get("duplicate", false)):
+		return
+	if game == null or game.player == null or not game.started:
+		return
+	var key := "%s:%s" % [str(data.get("source", "")), str(data.get("revision", ""))]
+	if applied_rewards.has(key):
+		return
+	applied_rewards[key] = true
+	var earned: Dictionary = data.get("earned", {})
+	var xp := clampi(int(earned.get("xp", 0)), 0, 1000)
+	var coins := clampi(int(earned.get("coins", 0)), 0, 1000)
+	if xp > 0:
+		game.player.gain_xp(xp)
+	if coins > 0:
+		game.flags.coins = int(game.flags.coins) + coins
+	game.save_game()
+
 ## Fresh access token from the hosting page (web) or --world-token (native tests).
 ## Account sessions work on every map; the server owns movement on each.
 func _auth_token() -> String:
@@ -387,6 +410,7 @@ func _clear() -> void:
 	shared_skills_enabled = false
 	authed = false
 	awaiting_character = false
+	applied_rewards.clear()
 	_cloud_reset()
 	last_server_position = Vector2.ZERO
 	last_ack_msec = 0
@@ -586,6 +610,7 @@ func _receive(data: Dictionary) -> void:
 				progression_ui.apply_state(data)
 		"progression_reward":
 			_attach_progression()
+			_apply_server_reward(data)
 			if progression_ui != null and is_instance_valid(progression_ui):
 				progression_ui.show_reward(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
