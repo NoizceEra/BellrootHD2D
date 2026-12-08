@@ -862,7 +862,7 @@ func _build_select() -> void:
 		cv.add_child(icons)
 		for a in c.abilities:
 			icons.add_child(_icon(a, el, 34))
-	_button(sv, "Back", func(): select_panel.visible = false, 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_button(sv, "Back", func(): _close_select(), 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	select_panel.visible = false
 
 func _build_replace_save() -> void:
@@ -995,17 +995,29 @@ func close_overlays() -> void:
 
 func show_select() -> void:
 	select_panel.visible = true
+	_set_title_menu(false)
 	_size_cards()
+
+## The title card hides while the calling screen is up, so the two never ghost over each other.
+func _set_title_menu(on: bool) -> void:
+	if is_instance_valid(title_center):
+		title_center.visible = on
+
+func _close_select() -> void:
+	select_panel.visible = false
+	_set_title_menu(true)
 
 ## The five calling cards share whatever width the screen has.
 func _size_cards() -> void:
-	var screen_w: float = root.size.x
+	var screen_w: float = root.get_viewport_rect().size.x
 	var compact: bool = screen_w < 850.0
 	var w: float = 220.0 if compact else clampf((screen_w - 60.0) / 5.0 - 8.0, 168.0, 236.0)
 	for b in select_cards:
 		b.custom_minimum_size.x = w
 	if is_instance_valid(calling_scroll):
-		calling_scroll.custom_minimum_size = Vector2(maxf(260.0, minf(screen_w - 80.0, 360.0)), 360.0)
+		var count: int = maxi(select_cards.size(), 1)
+		var content_w: float = w * count + 8.0 * (count - 1)
+		calling_scroll.custom_minimum_size = Vector2(maxf(260.0, minf(screen_w - 60.0, content_w + 6.0)), 366.0)
 
 ## Shows as much of `body` as the screen can hold; the rest scrolls.
 func fit(scroll: ScrollContainer, body: Control) -> void:
@@ -1135,7 +1147,7 @@ func escape() -> void:
 	elif replace_save_panel.visible:
 		resolve_new_journey(false)
 	elif select_panel.visible:
-		select_panel.visible = false
+		_close_select()
 	elif title_screen.visible:
 		return
 	elif windows.visible:
