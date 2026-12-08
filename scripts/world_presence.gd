@@ -43,6 +43,57 @@ var position_correction := Vector2.ZERO
 var reconnect_attempts := 0
 var retry_remaining := -1.0
 const MAX_RECONNECT_ATTEMPTS := 3
+## Guest-account session (token supplied by the web page). Without a token, or after any
+## account failure, the client keeps the original anonymous presence behaviour.
+var auth_declined := false
+var authed := false
+var awaiting_character := false
+var create_attempts := 0
+const MAX_CREATE_ATTEMPTS := 4
+
+## Fresh access token from the hosting page (web) or --world-token (native tests).
+## Account sessions are Chimecross-only: Cloudgrove joins stay anonymous.
+func _auth_token() -> String:
+	if auth_declined or joined_map != "chimecross":
+		return ""
+	if OS.has_feature("web"):
+		var value: Variant = JavaScriptBridge.eval("(window.bellrootAuthToken && window.bellrootAuthToken()) || ''", true)
+		return str(value) if value is String else ""
+	return _arg("world-token")
+
+func _join_request() -> Dictionary:
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map}
+	var token := _auth_token()
+	if not token.is_empty() and token.length() < 8000:
+		request["oidc_token"] = token
+		authed = true
+		return request
+	authed = false
+	server_input_mode = _arg("world-movement") == "input_v1"
+	if server_input_mode:
+		request["movement_protocol"] = "input_v1"
+	if not guest_session.is_empty():
+		request["session"] = guest_session
+	return request
+
+func _fall_back_to_guest(reason: String) -> void:
+	# Account path failed (bad token, storage down, name conflicts…): keep playing anonymously.
+	push_warning("World account unavailable (%s); continuing as guest" % reason)
+	auth_declined = true
+	authed = false
+	awaiting_character = false
+	socket.close(1000, "account fallback")
+	_clear()
+	reconnect_attempts = 0
+	_retry_later()
+
+func _create_character() -> void:
+	if create_attempts >= MAX_CREATE_ATTEMPTS:
+		_fall_back_to_guest("character name unavailable")
+		return
+	var handle := identity if create_attempts == 0 else "%s%d" % [identity.left(14), randi_range(10, 9999)]
+	create_attempts += 1
+	_send({"type":"character_create","handle":handle,"calling":str(game.player.class_id)})
 
 func _set_link(state: String, detail: String) -> void:
 	if connection_ui != null and is_instance_valid(connection_ui):
@@ -268,6 +319,8 @@ func _clear() -> void:
 	encounter_state.clear()
 	bell_state.clear()
 	shared_skills_enabled = false
+	authed = false
+	awaiting_character = false
 	last_server_position = Vector2.ZERO
 	last_ack_msec = 0
 	last_ack_seq = -1
@@ -333,13 +386,7 @@ func _process(delta: float) -> void:
 		if state == WebSocketPeer.STATE_OPEN and not joined:
 			joined = true
 			joined_map = _map_id()
-			var calling: String = str(game.player.class_id)
-			var request := {"type":"join","name":identity,"class_id":calling,"map":joined_map}
-			if server_input_mode:
-				request["movement_protocol"] = "input_v1"
-			if not guest_session.is_empty():
-				request["session"] = guest_session
-			_send(request)
+			_send(_join_request())
 	if state != WebSocketPeer.STATE_OPEN:
 		return
 	while socket.get_available_packet_count() > 0:
@@ -370,7 +417,7 @@ func _process(delta: float) -> void:
 				var direction := Vector2(v.x, v.z).normalized() if Vector2(v.x, v.z).length() > 0.05 else Vector2.ZERO
 				# Never accumulate an unbounded backlog of movement input in a
 				# backgrounded browser tab or during network congestion.
-				if socket.get_outbound_buffer_size() < 8192:
+				if socket.get_current_outbound_buffered_amount() < 8192 and not awaiting_character:
 					input_sequence += 1
 					_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
 			else:
@@ -392,6 +439,8 @@ func _receive(data: Dictionary) -> void:
 			if "world_interactables_v1" in data.get("features", []):
 				_attach_bell()
 			server_input_mode = str(data.get("movement_protocol", "legacy")) == "input_v1"
+			awaiting_character = authed and "character_storage_v1" in data.get("features", [])
+			create_attempts = 0
 			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
@@ -408,6 +457,30 @@ func _receive(data: Dictionary) -> void:
 			_refresh_social_status()
 			_set_link("connected", _connection_detail())
 			_warn("Connected: other adventurers can now appear in the world")
+		"account_ready":
+			var characters: Array = data.get("characters", [])
+			if characters.is_empty():
+				_create_character()
+			else:
+				var pick: Dictionary = {}
+				for entry in characters:
+					if entry is Dictionary and (pick.is_empty() or str(entry.get("handle", "")).to_lower() == identity.to_lower()):
+						pick = entry
+				_send({"type":"character_select","character_id":str(pick.get("character_id", ""))})
+		"character_created":
+			pass
+		"character_selected":
+			var saved: Dictionary = data.get("character", {})
+			identity = str(saved.get("handle", identity))
+			awaiting_character = false
+			if game != null and game.player != null:
+				var saved_x := float(saved.get("pos_x", 0.6))
+				var saved_z := float(saved.get("pos_z", 1.8))
+				last_server_position = Vector2(saved_x, saved_z)
+				var here: Vector3 = game.player.global_position
+				game.player.global_position = Vector3(saved_x, here.y, saved_z)
+			_set_link("connected", _connection_detail())
+			_warn("Signed in as %s" % identity)
 		"position_ack":
 			if server_input_mode and game != null and game.player != null:
 				var ack_seq := int(data.get("seq", -1))
@@ -512,13 +585,18 @@ func _receive(data: Dictionary) -> void:
 			_refresh_social_status()
 		"error":
 			var code: String = str(data.get("code", "error"))
-			if code == "invalid_session" and not guest_session.is_empty():
+			if code == "character_selection_required":
+				return
+			if authed and code == "handle_taken":
+				_create_character()
+			elif authed and code == "invalid_character":
+				identity = "Bellkeeper_%03d" % randi_range(100, 999)
+				_create_character()
+			elif authed and code in ["unauthorized", "already_online", "account_storage_unavailable", "character_storage_unavailable", "character_region_unavailable", "account_required", "character_not_found", "character_limit"]:
+				_fall_back_to_guest(code)
+			elif code == "invalid_session" and not guest_session.is_empty():
 				_forget_guest()
-				var calling: String = str(game.player.class_id)
-				var retry_join := {"type":"join", "name":identity, "class_id":calling, "map":joined_map}
-				if server_input_mode:
-					retry_join["movement_protocol"] = "input_v1"
-				_send(retry_join)
+				_send(_join_request())
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")

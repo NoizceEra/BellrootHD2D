@@ -111,6 +111,7 @@ window.addEventListener('DOMContentLoaded', () => {
     entry.classList.add('editing');
     by('play-label').textContent = 'Enter Bellroot';
     identity.value = ''; setMsg(HINT); identity.focus();
+    freshAccount = true; // a new character starts a brand-new guest account
   });
   by('reroll').addEventListener('click', e => {
     identity.value = suggest(); setMsg(HINT);
@@ -119,6 +120,48 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   identity.addEventListener('input', () => { if (identity.getAttribute('aria-invalid') === 'true') setMsg(HINT); });
   identity.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launch(); } });
+
+  // ---- guest account: Supabase anonymous session (public publishable key; no password, no email) ----
+  const SB_URL = 'https://hjsxgctwgcwrgorrkdye.supabase.co';
+  const SB_KEY = 'sb_publishable_307yobz1MNEz8VFQKSdBhA_OJxCotU8';
+  const SESSION_KEY = 'bellroot-guest-session';
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch {}
+  const saveSession = body => {
+    if (!body || !body.access_token) return false;
+    session = { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: Date.now() + (body.expires_in || 3600) * 1000 };
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
+    return true;
+  };
+  const sbPost = async (path, payload) => {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
+    try {
+      const res = await fetch(SB_URL + path, { method: 'POST', signal: ctl.signal, headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      return res.ok ? await res.json() : null;
+    } catch { return null; } finally { clearTimeout(timer); }
+  };
+  const tokenFresh = () => !!(session && session.access_token && session.expires_at - Date.now() > 120000);
+  let pending = null;
+  // Resolves to a usable access token, or '' (the game then falls back to anonymous play).
+  const ensureSession = () => {
+    if (tokenFresh()) return Promise.resolve(session.access_token);
+    if (pending) return pending;
+    pending = (async () => {
+      if (session && session.refresh_token) {
+        if (saveSession(await sbPost('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token }))) return session.access_token;
+      }
+      session = null;
+      if (saveSession(await sbPost('/auth/v1/signup', {}))) return session.access_token;
+      return '';
+    })().finally(() => { pending = null; });
+    return pending;
+  };
+  // Called synchronously by the game on every (re)connect; keeps the token topped up in the background.
+  window.bellrootAuthToken = () => {
+    if (!tokenFresh()) ensureSession();
+    return session && session.expires_at > Date.now() ? session.access_token : '';
+  };
+  let freshAccount = false;
 
   // ---- ambient fireflies (stops as soon as the game loads) ----
   const ff = by('fireflies'), ctx = ff.getContext('2d');
@@ -180,11 +223,14 @@ window.addEventListener('DOMContentLoaded', () => {
     canvas.hidden = false;
     status.hidden = false;
     by('status-message').textContent = 'Preparing your journey, ' + name + '…';
+    if (freshAccount) { session = null; try { localStorage.removeItem(SESSION_KEY); } catch {} }
+    const signIn = ensureSession(); // runs while the game files download
     try {
       if (typeof Engine === 'undefined') throw new Error('Game loader not available');
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
+      await signIn;
       const args = ['--world-url=' + worldEndpoint, '--world-name=' + name];
       await engine.startGame({canvas, args, onProgress(current, total) {
         if (total > 0) {
