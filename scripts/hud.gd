@@ -772,10 +772,24 @@ func _build_title() -> void:
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	art.modulate = Color(0.72, 0.68, 0.82)
+	art.modulate = Color(0.9, 0.86, 0.95)
 	title_screen.add_child(art)
 	title_screen.move_child(art, 1)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Soft scrims: a dark wash behind the menu card and a vignette at the edges keep the art vivid but the text readable.
+	var wash := GradientTexture2D.new()
+	wash.fill_from = Vector2(0, 0.5)
+	wash.fill_to = Vector2(1, 0.5)
+	wash.gradient = Gradient.new()
+	wash.gradient.colors = PackedColorArray([Color(0.03, 0.02, 0.08, 0.82), Color(0.03, 0.02, 0.08, 0.35), Color(0.03, 0.02, 0.08, 0.0)])
+	wash.gradient.offsets = PackedFloat32Array([0.0, 0.42, 0.8])
+	var wash_rect := TextureRect.new()
+	wash_rect.texture = wash
+	wash_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	wash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_screen.add_child(wash_rect)
+	title_screen.move_child(wash_rect, 2)
+	wash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var motes := CPUParticles2D.new()
 	motes.amount = 22 if OS.has_feature("web") else 52
 	motes.lifetime = 9.0
@@ -791,13 +805,16 @@ func _build_title() -> void:
 	motes.scale_amount_max = 4.0
 	motes.color = Color(1.0, 0.9, 0.55, 0.75)
 	title_screen.add_child(motes)
-	title_screen.move_child(motes, 2)
+	title_screen.move_child(motes, 3)
 	title_center = v.get_parent() as CenterContainer
 	title_center.anchor_right = 0.5
 	var card := _panel(30)
+	card.custom_minimum_size.x = 380.0
 	v.add_child(card)
+	card.modulate.a = 0.0
+	card.create_tween().tween_property(card, "modulate:a", 1.0, 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	var menu := VBoxContainer.new()
-	menu.add_theme_constant_override("separation", 10)
+	menu.add_theme_constant_override("separation", 12)
 	card.add_child(menu)
 	var name_label := _heading(menu, "Bellroot", 78, Color("ffe08a"))
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -806,12 +823,14 @@ func _build_title() -> void:
 	divider(menu)
 	_centre_text(menu, "A Bellkeeper's Tale", 17, Color("e7c990"))
 	_centre_text(menu, "The Bellkeepers of Chimecross", 20, CREAM)
-	continue_button = _button(menu, "Continue", func(): game.load_game())
+	continue_button = _button(menu, "Continue", func(): game.load_game(), 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
-	_button(menu, "New Journey", func(): show_select()).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_button(menu, "New Journey", func(): show_select(), 300.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if not OS.has_feature("web"):
-		_button(menu, "Quit", func(): get_tree().quit()).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_button(menu, "Quit", func(): get_tree().quit(), 300.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	divider(menu)
+	_centre_text(menu, "Ring the bells. Wake the World Tree.", 14, Color("c9b68c"))
 	_build_select()
 	_build_replace_save()
 	_build_pause()
@@ -836,9 +855,21 @@ func _build_select() -> void:
 		var c: Dictionary = Data.CLASSES[id]
 		var el: String = c.element
 		var b := _button(grid, "", func(): select_calling(id), 236.0)
-		b.custom_minimum_size = Vector2(236, 350)
+		b.custom_minimum_size = Vector2(236, 356)
 		b.clip_contents = true
 		select_cards.append(b)
+		# Element-coloured crest, and a gentle lift in brightness on hover or focus.
+		var crest := ColorRect.new()
+		crest.color = Data.COLORS[el]
+		crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(crest)
+		crest.anchor_right = 1.0
+		crest.offset_bottom = 6.0
+		var glow := func(on: bool): b.modulate = Color(1.12, 1.08, 1.0) if on else Color.WHITE
+		b.mouse_entered.connect(glow.bind(true))
+		b.mouse_exited.connect(glow.bind(false))
+		b.focus_entered.connect(glow.bind(true))
+		b.focus_exited.connect(glow.bind(false))
 		var cv := VBoxContainer.new()
 		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(cv)
@@ -996,6 +1027,10 @@ func close_overlays() -> void:
 func show_select() -> void:
 	select_panel.visible = true
 	_set_title_menu(false)
+	for i in select_cards.size():
+		var card: Control = select_cards[i]
+		card.modulate = Color(1, 1, 1, 0)
+		card.create_tween().tween_property(card, "modulate", Color.WHITE, 0.35).set_delay(0.06 * i).set_ease(Tween.EASE_OUT)
 	_size_cards()
 
 ## The title card hides while the calling screen is up, so the two never ghost over each other.
