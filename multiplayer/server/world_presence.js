@@ -240,7 +240,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        peer.mode="input_v1";peer.x=savedX;peer.z=savedZ;
        peer.dx=0;peer.dz=0;peer.seq=-1;peer.lastIntentAt=0;peer.lastSaved=Date.now();
        peer.lastAckSeq=null;peer.lastAckAt=0;
-       emit(ws,{type:"character_selected",character:char});
+       // Report where the server actually placed the player on THIS map, not the stale
+       // stored row: clients teleport to this position and pick their map from it.
+       emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer);
        inst.social.onJoin(ws,peer);
        inst.encounter.onJoin(ws);

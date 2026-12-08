@@ -39,7 +39,9 @@ test("authenticated characters play Cloudgrove under server movement and region 
   const created=await wait(m=>m.type==="character_created");
   // A fresh character is saved in Chimecross; arriving by ferry puts it on the landing.
   ws.send(JSON.stringify({type:"character_select",character_id:created.character.character_id}));
-  await wait(m=>m.type==="character_selected");
+  const picked=await wait(m=>m.type==="character_selected");
+  assert.equal(picked.character.region_id,"cloudgrove","selection reports the map the server placed us on");
+  assert(Math.abs(picked.character.pos_x-30)<0.01&&Math.abs(picked.character.pos_z+155)<0.01,"selection reports the landing, not the stale row");
   ws.send(JSON.stringify({type:"input",seq:1,dx:0,dz:1}));
   const south=await wait(m=>m.type==="position_ack"&&m.seq===1&&m.z>-155);
   assert(Math.abs(south.x-30)<0.01,"started at the Cloudgrove landing, x="+south.x);

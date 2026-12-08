@@ -439,21 +439,21 @@ func _process(delta: float) -> void:
 			_retry_later()
 			_warn("Shared-world connection timed out")
 			return
-		if state == WebSocketPeer.STATE_OPEN and joined:
-			map_check -= delta
-			if map_check <= 0.0:
-				map_check = 1.0
-				if joined_map != "" and _map_id() != joined_map:
-					# Crossed to another map (sky ferry): rejoin that map's population.
-					socket.close(1000, "map change")
-					_clear()
-					reconnect_attempts = 0
-					_retry_later()
-					return
 		if state == WebSocketPeer.STATE_OPEN and not joined:
 			joined = true
 			joined_map = _map_id()
 			_send(_join_request())
+	if state == WebSocketPeer.STATE_OPEN and joined:
+		map_check -= delta
+		if map_check <= 0.0:
+			map_check = 1.0
+			if joined_map != "" and _map_id() != joined_map:
+				# Crossed to another map (sky ferry, cloud save): rejoin that map's population.
+				socket.close(1000, "map change")
+				_clear()
+				reconnect_attempts = 0
+				_retry_later()
+				return
 	if state != WebSocketPeer.STATE_OPEN:
 		return
 	while socket.get_available_packet_count() > 0:
@@ -573,6 +573,10 @@ func _receive(data: Dictionary) -> void:
 				last_server_position = server_pos
 				_set_link("connected", _connection_detail())
 				var current := Vector2(game.player.global_position.x, game.player.global_position.z)
+				# The player crossed maps locally (sky ferry, cloud save); the map check rejoins
+				# the right population, so the old map's position must not drag them back.
+				if joined_map != "" and _map_id() != joined_map:
+					return
 				if current.distance_to(server_pos) > 1.75:
 					var y: float = game.player.global_position.y
 					game.player.global_position = Vector3(server_pos.x, y, server_pos.y)
