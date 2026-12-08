@@ -77,9 +77,16 @@ func _forget_guest() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SESSION_FILE))
 
 func _arg(name: String) -> String:
+	var prefix := "--" + name + "="
+	# Native Godot launches often use the "--" user-argument separator.
+	# The HTML5 Engine.startGame({args: [...]}) bootstrap can supply these
+	# flags as ordinary command-line arguments instead. Handle both paths.
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--" + name + "="):
-			return arg.trim_prefix("--" + name + "=")
+		if arg.begins_with(prefix):
+			return arg.trim_prefix(prefix)
+	for arg in OS.get_cmdline_args():
+		if arg.begins_with(prefix):
+			return arg.trim_prefix(prefix)
 	return ""
 
 func activate() -> void:
