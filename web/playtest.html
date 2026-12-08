@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bellroot — Play the Storybook Fantasy RPG in Your Browser</title>
 <meta name="description" content="Play Bellroot, a storybook fantasy RPG set beneath the World Tree. Explore Chimecross, discover your calling, and follow development with the community. Free browser playtest.">
-<meta name="theme-color" content="#171c25">
+<meta name="theme-color" content="#0e131b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bellroot — A Storybook Fantasy RPG You Can Play Now">
 <meta property="og:description" content="Explore the World Tree, choose your calling and begin a free browser playtest. Follow the journey with our Discord community.">
@@ -19,6 +19,7 @@
 <meta name="twitter:description" content="A playable storybook fantasy RPG in your browser. Begin your adventure.">
 <meta name="twitter:image" content="https://www.bellroot.fun/social-preview.png">
 <meta name="robots" content="index,follow">
+<link rel="preload" href="playtest-cover.webp" as="image">
 <link rel="stylesheet" href="playtest.css">
 $GODOT_HEAD_INCLUDE
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
@@ -27,27 +28,37 @@ $GODOT_HEAD_INCLUDE
 <body>
 <main id="landing">
   <div class="cover" aria-hidden="true"></div>
+  <canvas id="fireflies" aria-hidden="true"></canvas>
   <div class="inner">
-    <header class="brand-mark" aria-label="Bellroot">
-      <span class="brand-ornament" aria-hidden="true">✦</span>
+    <header class="brand-mark rise" style="--i:0" aria-label="Bellroot">
       <span class="brand-caption">A STORYBOOK ADVENTURE</span>
-      <span class="brand-ornament" aria-hidden="true">✦</span>
     </header>
-    <h1>Bellroot</h1>
-    <p class="lead">Explore the World Tree.<br>Hear the song of an age.</p>
-    <p class="story">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling and follow the paths of a world waiting to be heard.</p>
-    <div class="world-entry" aria-label="Create your character">
-      <label for="player-name">YOUR CHARACTER</label>
-      <input id="player-name" name="player-name" type="text" inputmode="text" autocomplete="nickname" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{2,20}" placeholder="Name your character">
+    <h1 class="rise" style="--i:1">Bellroot</h1>
+    <p class="lead rise" style="--i:2">Explore the World Tree.<br>Hear the song of an age.</p>
+    <p class="story rise" style="--i:3">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling and follow the paths of a world waiting to be heard.</p>
+    <div id="world-entry" class="world-entry rise" style="--i:4" role="group" aria-label="Create your character">
+      <div class="welcome-back" id="welcome-back">
+        <span class="wb-sigil" id="wb-sigil" aria-hidden="true">B</span>
+        <div class="wb-text"><small>WELCOME BACK</small><strong id="wb-name">Adventurer</strong></div>
+        <button type="button" id="wb-switch" class="wb-switch">New character</button>
+      </div>
+      <div class="entry-head">
+        <label for="player-name">YOUR CHARACTER</label>
+        <button type="button" id="reroll" class="reroll" aria-label="Suggest a character name"><span class="die" aria-hidden="true">⟳</span> Surprise me</button>
+      </div>
+      <div class="field">
+        <input id="player-name" name="player-name" type="text" inputmode="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{2,20}" placeholder="Name your character" aria-describedby="name-msg">
+      </div>
+      <p id="name-msg" class="field-msg" role="status" aria-live="polite">Letters, numbers and underscores · 2–20 characters</p>
     </div>
-    <div class="actions">
-      <button id="play" class="play" type="button">Enter Bellroot <span aria-hidden="true">→</span></button>
-      <a class="community-link" href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord">Join the Discord Grove ↗</a>
+    <div class="actions rise" style="--i:5">
+      <button id="play" class="play" type="button"><span id="play-label">Enter Bellroot</span> <span aria-hidden="true">→</span></button>
     </div>
-    <nav class="social-links" aria-label="Follow Bellroot"><a href="https://x.com/Bellroot_Fun" target="_blank" rel="noopener noreferrer" data-track="x">Follow on X ↗</a><a href="https://www.tiktok.com/@bellroot_fun" target="_blank" rel="noopener noreferrer" data-track="tiktok">TikTok ↗</a><a href="#about-bellroot">Discover Bellroot ↓</a></nav>
-    <div class="notes" aria-label="Before you begin">
-      <p><strong>Find your way</strong><span>WASD to move · E to interact · 1–4 for skills. Touch controls appear on mobile; play in landscape.</span></p>
+    <nav class="social-links rise" style="--i:6" aria-label="Community"><a class="discord" href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord">Join the Discord Grove ↗</a><a href="https://x.com/Bellroot_Fun" target="_blank" rel="noopener noreferrer" data-track="x">X ↗</a><a href="https://www.tiktok.com/@bellroot_fun" target="_blank" rel="noopener noreferrer" data-track="tiktok">TikTok ↗</a></nav>
+    <div class="notes rise" style="--i:7" aria-label="Controls">
+      <p class="controls"><span><kbd>WASD</kbd> move</span><span><kbd>E</kbd> interact</span><span><kbd>1</kbd>–<kbd>4</kbd> skills</span><span>Touch controls on mobile · play in landscape</span></p>
     </div>
+    <a class="scroll-cue rise" style="--i:8" href="#about-bellroot">DISCOVER</a>
     <section id="about-bellroot" class="discovery" aria-label="About Bellroot">
       <p class="section-eyebrow">A WORLD BENEATH THE BRANCHES</p>
       <h2>Discover the world of Bellroot</h2>
@@ -65,7 +76,7 @@ $GODOT_HEAD_INCLUDE
     <h2 id="status-title">Opening Bellroot</h2>
     <p id="status-message" role="status" aria-live="polite">Preparing your journey beneath the branches…</p>
     <progress id="status-progress" aria-label="Game download progress"></progress>
-    <button id="retry" class="play" type="button" hidden>Back to Bellroot</button>
+    <button id="retry" class="play compact" type="button" hidden>Back to Bellroot</button>
   </div>
 </section>
 <script src="$GODOT_URL" defer></script>
@@ -77,8 +88,73 @@ window.addEventListener('DOMContentLoaded', () => {
   const worldEndpoint = 'wss://bellroot-coop-alpha.onrender.com/world';
   const by = id => document.getElementById(id);
   const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
-  const identity = by('player-name');
-  try { identity.value = localStorage.getItem('bellroot-adventurer-name') || ''; } catch {}
+  const identity = by('player-name'), entry = by('world-entry'), msg = by('name-msg'), play = by('play');
+  const HINT = 'Letters, numbers and underscores · 2–20 characters';
+  const VALID = /^[A-Za-z0-9_]{2,20}$/;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- identity: remembered on this device only; a real account system can replace this later ----
+  let saved = '';
+  try { saved = localStorage.getItem('bellroot-adventurer-name') || ''; } catch {}
+  const A = ['Moss','Bell','Ember','Willow','Thistle','Fern','Lumen','Rowan','Briar','Dusk','Clover','Sable','Wren','Amber','Hollow'];
+  const B = ['keeper','song','root','wick','glen','whisper','chime','leaf','warden','hop','vale','bloom','stride','ward','tide'];
+  const suggest = () => A[Math.random()*A.length|0] + B[Math.random()*B.length|0] + (Math.random() < .5 ? '' : (10 + Math.random()*89|0));
+  const setMsg = (text, err) => { msg.textContent = text; msg.classList.toggle('err', !!err); identity.setAttribute('aria-invalid', err ? 'true' : 'false'); };
+  const showReturning = name => {
+    by('wb-name').textContent = name;
+    by('wb-sigil').textContent = name.charAt(0).toUpperCase();
+    entry.classList.add('returning');
+    by('play-label').textContent = 'Continue';
+  };
+  if (VALID.test(saved)) { identity.value = saved; showReturning(saved); }
+  by('wb-switch').addEventListener('click', () => {
+    entry.classList.add('editing');
+    by('play-label').textContent = 'Enter Bellroot';
+    identity.value = ''; setMsg(HINT); identity.focus();
+  });
+  by('reroll').addEventListener('click', e => {
+    identity.value = suggest(); setMsg(HINT);
+    const b = e.currentTarget; b.classList.add('spin'); setTimeout(() => b.classList.remove('spin'), 520);
+    identity.focus();
+  });
+  identity.addEventListener('input', () => { if (identity.getAttribute('aria-invalid') === 'true') setMsg(HINT); });
+  identity.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launch(); } });
+
+  // ---- ambient fireflies (stops as soon as the game loads) ----
+  const ff = by('fireflies'), ctx = ff.getContext('2d');
+  let flies = [], raf = 0, W = 0, H = 0, dpr = 1;
+  const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; ff.width = W * dpr; ff.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const spawn = () => ({ x: Math.random()*W, y: Math.random()*H, r: .8 + Math.random()*1.9, vx: (Math.random()-.5)*.18, vy: -.05 - Math.random()*.22, ph: Math.random()*6.28, sp: .4 + Math.random()*.9, hue: Math.random() < .25 ? 150 : 42 });
+  const tick = t => {
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flies) {
+      f.x += f.vx + Math.sin(t/1700*f.sp + f.ph)*.22; f.y += f.vy;
+      if (f.y < -10) { f.y = H + 10; f.x = Math.random()*W; }
+      if (f.x < -10) f.x = W + 10; else if (f.x > W + 10) f.x = -10;
+      const a = .25 + .75 * (.5 + .5*Math.sin(t/900*f.sp + f.ph));
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r*7);
+      g.addColorStop(0, 'hsla(' + f.hue + ',95%,72%,' + (a*.9) + ')');
+      g.addColorStop(.25, 'hsla(' + f.hue + ',95%,62%,' + (a*.28) + ')');
+      g.addColorStop(1, 'hsla(' + f.hue + ',95%,55%,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r*7, 0, 6.2832); ctx.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const stopFlies = () => { cancelAnimationFrame(raf); raf = 0; };
+  if (!reduced) {
+    fit(); flies = Array.from({ length: Math.round(Math.min(46, Math.max(22, W/36))) }, spawn);
+    raf = requestAnimationFrame(tick);
+    addEventListener('resize', fit);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopFlies(); else if (!raf && !landing.hidden) raf = requestAnimationFrame(tick); });
+    // gentle mouse parallax on the key art
+    const cover = document.querySelector('.cover');
+    if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => {
+      cover.style.setProperty('--px', ((e.clientX / W - .5) * -14).toFixed(1) + 'px');
+      cover.style.setProperty('--py', ((e.clientY / H - .5) * -9).toFixed(1) + 'px');
+    }, { passive: true });
+  } else ff.hidden = true;
+
+  // ---- launch ----
   let launching = false, announced = -1;
   by('retry').addEventListener('click', () => window.location.reload());
   const fail = detail => {
@@ -91,15 +167,19 @@ window.addEventListener('DOMContentLoaded', () => {
   };
   const launch = async () => {
     if (launching) return;
+    const typed = identity.value.trim();
+    const name = typed || ('Bellkeeper_' + Math.floor(100 + Math.random() * 900));
+    if (!VALID.test(name)) { setMsg('Use 2–20 letters, numbers or underscores — no spaces.', true); identity.focus(); return; }
     launching = true;
-    by('play').disabled = true;
-    const name = identity.value.trim() || ('Bellkeeper_' + Math.floor(100 + Math.random() * 900));
-    if (!/^[A-Za-z0-9_]{2,20}$/.test(name)) { identity.setCustomValidity('Use 2–20 letters, numbers or underscores.'); identity.reportValidity(); launching = false; by('play').disabled = false; return; }
-    identity.setCustomValidity('');
+    play.disabled = true;
     try { localStorage.setItem('bellroot-adventurer-name', name); } catch {}
+    landing.classList.add('leaving');
+    await new Promise(r => setTimeout(r, reduced ? 0 : 420));
+    stopFlies();
     landing.hidden = true;
     canvas.hidden = false;
     status.hidden = false;
+    by('status-message').textContent = 'Preparing your journey, ' + name + '…';
     try {
       if (typeof Engine === 'undefined') throw new Error('Game loader not available');
       const missing = Engine.getMissingFeatures({threads: threaded});
@@ -121,7 +201,7 @@ window.addEventListener('DOMContentLoaded', () => {
       canvas.focus();
     } catch (err) { fail(err); }
   };
-  by('play').addEventListener('click', () => launch());
+  play.addEventListener('click', () => launch());
 });
 </script>
 </body>
