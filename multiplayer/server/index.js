@@ -566,10 +566,12 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   if (!oidcVerifier && definedAccountEnv.length === accountEnv.length)
     oidcVerifier = createOidcVerifier({issuer:process.env.BELLROOT_OIDC_ISSUER,
       audience:process.env.BELLROOT_OIDC_AUDIENCE,jwksUrl:process.env.BELLROOT_OIDC_JWKS_URL});
-  const createdRepository = !worldRepository && !!process.env.BELLROOT_DATABASE_URL;
+  // BELLROOT_DATABASE_URL wins; plain DATABASE_URL is accepted because that is the name hosts expose.
+  const databaseUrl = process.env.BELLROOT_DATABASE_URL || process.env.DATABASE_URL || "";
+  const createdRepository = !worldRepository && !!databaseUrl;
   if (createdRepository) {
     if (!oidcVerifier) throw new Error("Permanent character storage requires configured OIDC verifier");
-    worldRepository = makePostgresRepository(process.env.BELLROOT_DATABASE_URL);
+    worldRepository = makePostgresRepository(databaseUrl);
   }
   // Resume tokens use the signing key when one exists, otherwise an ephemeral per-process key
   // (local development): a restart then correctly invalidates every outstanding token.
