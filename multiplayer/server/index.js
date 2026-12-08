@@ -3,14 +3,25 @@
 // Bellroot's first online vertical slice: authoritative movement and a tiny
 // three-wave encounter. Not connected to offline quest or save authority.
 const http = require("node:http");
-const { randomUUID } = require("node:crypto");
+const { randomUUID, randomBytes, createHash, timingSafeEqual } = require("node:crypto");
 const { requireSigningKey, verifyTicket } = require("./alpha_auth");
 const { WebSocketServer, WebSocket } = require("ws");
 const { startWorldPresence } = require("./world_presence");
 const { createOidcVerifier } = require("./oidc_verify");
 const { makePostgresRepository } = require("./world_repository");
+const { issueResume, verifyResume, DEFAULT_TTL_SECONDS: RESUME_TTL_S } = require("./session_resume");
+const { createMetrics } = require("./ops_metrics");
 
 const TICK_MS = 100;
+// A dropped connection keeps its seat this long so the same client can resume it.
+const RESUME_GRACE_MS = 20000;
+const RESUME_REFRESH_MS = 15000;
+// Unchanged rooms still send a full keyframe this often (in ticks).
+const KEYFRAME_TICKS = 10;
+// Never queue more than this per socket; a slow phone gets the next snapshot instead.
+const BACKPRESSURE_BYTES = 65536;
+// Replaced per app instance in createApp(); tests create several apps serially.
+let metrics = createMetrics();
 const MAX_PLAYERS = 4;
 const SPEED = 4;
 // A dedicated deterministic training cell, deliberately separate from Bellroot's
@@ -125,8 +136,24 @@ function finite(v) {
   return typeof v === "number" && Number.isFinite(v);
 }
 function safeSend(ws, value) {
-  if (ws.readyState !== WebSocket.OPEN) return;
-  try { ws.send(JSON.stringify(value)); } catch {}
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  try {
+    const text = JSON.stringify(value);
+    ws.send(text);
+    metrics.inc("messages_out");
+    metrics.inc("bytes_out", text.length);
+    if (value && value.type === "error") metrics.reason("errors_sent", value.code);
+  } catch {}
+}
+function sendRaw(ws, text) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+  if (ws.bufferedAmount > BACKPRESSURE_BYTES) { metrics.inc("backpressure_skips"); return false; }
+  try {
+    ws.send(text);
+    metrics.inc("messages_out");
+    metrics.inc("bytes_out", text.length);
+    return true;
+  } catch { return false; }
 }
 function remember(history, message) {
   history.push(message);
@@ -154,19 +181,20 @@ function systemChat(text, time = Date.now()) {
 function sendWorld(rooms, value) {
   for (const room of rooms.values()) sendRoom(room, value);
 }
+const r2 = v => Math.round(v * 100) / 100;   // centimetre precision keeps snapshots small
 function roomSnapshot(room) {
   return {
     type: "snapshot",
     tick: room.timeMs / TICK_MS,
     cell: CELL_ID,
-    players: [...room.players.values()].map(({ id, x, z, name, class_id, look, hp, max_hp, alive, seq }) =>
-      ({ id, x, z, name, class_id, look, hp, max_hp, alive, ack_seq: seq })),
+    players: [...room.players.values()].map(({ id, x, z, name, class_id, look, hp, max_hp, alive, seq, ws }) =>
+      ({ id, x: r2(x), z: r2(z), name, class_id, look, hp, max_hp, alive, ack_seq: seq, ...(ws ? {} : { connected: false }) })),
     event: {
       status: room.event.status,
       phase: room.event.phase,
       enemies: room.event.enemies.filter(e => e.hp > 0).map(
         ({ id, x, z, hp, max_hp, kind, facing_x, facing_z }) =>
-          ({ id, x, z, hp, max_hp, kind, facing_x, facing_z })
+          ({ id, x: r2(x), z: r2(z), hp, max_hp, kind, facing_x: r2(facing_x), facing_z: r2(facing_z) })
       )
     },
     noticeboard: {
@@ -211,7 +239,8 @@ function updateEnemies(room) {
   if (room.event.status !== "active") return;
   for (const enemy of room.event.enemies) {
     if (enemy.hp <= 0) continue;
-    const living = [...room.players.values()].filter(player => player.alive);
+    // A detached seat (connection dropped, waiting to resume) is neither a target nor a hostage.
+    const living = [...room.players.values()].filter(player => player.alive && player.ws);
     if (living.length === 0) return;
     let target = living[0];
     let distance = Math.hypot(target.x - enemy.x, target.z - enemy.z);
@@ -251,12 +280,90 @@ function updateEnemies(room) {
     }
   }
 }
+function sendWelcome(ws, player, room, worldHistory, access, resumed) {
+  const welcome = { type: "welcome", id: player.id, room: room.id, tick_ms: TICK_MS,
+    cell: CELL_ID, bounds: ARENA, walls: WALLS };
+  if (access.resumeKey) {
+    welcome.resume = issueResume({ room: room.id, playerId: player.id }, access.resumeKey);
+    welcome.resume_ttl_s = RESUME_TTL_S;
+    welcome.grace_ms = access.resumeGraceMs;
+    welcome.resumed = resumed;
+  }
+  safeSend(ws, welcome);
+  safeSend(ws, { type: "chat_history", channel: "world", messages: worldHistory.slice() });
+  safeSend(ws, { type: "chat_history", channel: "room", messages: room.chatHistory.slice() });
+}
+// Re-attach a dropped client to the seat it already held. Needs a valid signed token AND a
+// seat that still exists; it can never mint a new seat, so it does not bypass invite limits.
+function resumeSeat(ws, client, roomId, token, deltaRequested, rooms, worldHistory, access) {
+  const claim = verifyResume(token, access.resumeKey);
+  const room = claim && claim.room === roomId ? rooms.get(roomId) : null;
+  const player = room ? room.players.get(claim.id) : null;
+  if (!player) {
+    metrics.inc("resumes_failed");
+    return safeSend(ws, { type: "error", code: "resume_failed" });
+  }
+  const stale = player.ws;
+  player.ws = ws;
+  player.detachedAt = null;
+  player.nextResumeAt = Date.now() + RESUME_REFRESH_MS;
+  player.delta = deltaRequested;
+  if (stale && stale !== ws) {
+    // A half-open socket (phone switched networks) may not have timed out yet.
+    if (stale.bellroot) stale.bellroot.player = null;
+    try { stale.close(4001, "Replaced by resume"); } catch {}
+  }
+  client.player = player;
+  client.room = room;
+  metrics.inc("resumes_ok");
+  sendWelcome(ws, player, room, worldHistory, access, true);
+  sendRoom(room, roomSnapshot(room));
+}
+// Between keyframes a client that opted in (join.delta === true) only needs what moves: positions,
+// HP and facing. Names, looks, classes, enemy kinds and the noticeboard are static until
+// staticKey changes, and any such change sends everyone a full snapshot.
+function deltaSnapshot(snap) {
+  return {
+    type: "snapshot", delta: true, tick: snap.tick, cell: snap.cell,
+    players: snap.players.map(({ id, x, z, hp, alive }) => ({ id, x, z, hp, alive })),
+    event: {
+      status: snap.event.status, phase: snap.event.phase,
+      enemies: snap.event.enemies.map(({ id, x, z, hp, facing_x, facing_z }) => ({ id, x, z, hp, facing_x, facing_z }))
+    }
+  };
+}
+function broadcastSnapshot(room) {
+  const snap = roomSnapshot(room);
+  // ack_seq changes every client tick even when nothing moved; it is excluded from change detection.
+  const staticKey = JSON.stringify([
+    snap.players.map(({ id, name, class_id, look, max_hp, connected }) => [id, name, class_id, look, max_hp, connected]),
+    snap.event.status, snap.event.phase, snap.event.enemies.map(({ id, kind, max_hp }) => [id, kind, max_hp]),
+    snap.noticeboard]);
+  const dynKey = JSON.stringify([snap.players.map(({ x, z, hp, alive }) => [x, z, hp, alive]),
+    snap.event.enemies.map(({ x, z, hp, facing_x, facing_z }) => [x, z, hp, facing_x, facing_z])]);
+  room.sinceKeyframe++;
+  const staticChanged = staticKey !== room.staticKey, dynChanged = dynKey !== room.dynKey;
+  const keyframe = staticChanged || room.sinceKeyframe >= KEYFRAME_TICKS;
+  if (!keyframe && !dynChanged) { metrics.inc("snapshots_skipped"); return; }
+  room.staticKey = staticKey; room.dynKey = dynKey;
+  const full = JSON.stringify(snap);   // serialised once, not once per peer
+  if (keyframe) {
+    room.sinceKeyframe = 0;
+    for (const peer of room.players.values()) if (sendRaw(peer.ws, full)) metrics.inc("snapshots_full_sent");
+    return;
+  }
+  const delta = JSON.stringify(deltaSnapshot(snap));
+  for (const peer of room.players.values()) {
+    if (sendRaw(peer.ws, peer.delta ? delta : full)) metrics.inc(peer.delta ? "snapshots_delta_sent" : "snapshots_full_sent");
+  }
+}
 function handleMessage(ws, raw, rooms, worldHistory, access) {
   const client = ws.bellroot;
   if (!client) return;
   const now = Date.now();
   if (now - client.rateWindow >= 1000) { client.rateWindow = now; client.rateCount = 0; }
-  if (++client.rateCount > 50) return ws.close(1008, "Rate limit");
+  if (++client.rateCount > 50) { metrics.inc("rate_limited"); return ws.close(1008, "Rate limit"); }
+  metrics.inc("messages_in");
   let msg;
   try {
     msg = JSON.parse(raw.toString());
@@ -268,12 +375,14 @@ function handleMessage(ws, raw, rooms, worldHistory, access) {
     if (msg.cell !== undefined && msg.cell !== CELL_ID)
       return safeSend(ws, { type: "error", code: "content_mismatch" });
     if (client.player) return safeSend(ws, { type: "error", code: "already_joined" });
+    if (access.draining) return safeSend(ws, { type: "error", code: "server_draining" });
     const roomId = msg.room;
     if (typeof roomId !== "string" || !/^[a-z0-9_-]{1,24}$/.test(roomId) ||
         typeof msg.name !== "string" || msg.name.length < 1 || msg.name.length > 20 ||
         !/^[a-zA-Z0-9 _-]+$/.test(msg.name) || !CLASSES.has(msg.class_id)) {
       return safeSend(ws, { type: "error", code: "invalid_join" });
     }
+    if (msg.resume !== undefined) return resumeSeat(ws, client, roomId, msg.resume, msg.delta === true, rooms, worldHistory, access);
     // The deployed alpha must never accept arbitrary room names without a signed invite.
     let invite = null;
     if (access.signingKey) {
@@ -288,7 +397,8 @@ function handleMessage(ws, raw, rooms, worldHistory, access) {
         id: roomId, players: new Map(), timeMs: 0,
         event: { status: "idle", phase: -1, enemies: [] },
         chatHistory: [],
-        noticeboard: { goal: NOTICEBOARD_GOAL, progress: 0, complete: false, contributors: new Set() }
+        noticeboard: { goal: NOTICEBOARD_GOAL, progress: 0, complete: false, contributors: new Set() },
+        staticKey: "", dynKey: "", sinceKeyframe: 0
       };
       rooms.set(roomId, room);
     }
@@ -298,15 +408,15 @@ function handleMessage(ws, raw, rooms, worldHistory, access) {
       id: randomUUID(), x: 0, z: 0, name: msg.name, class_id: msg.class_id,
       look: sanitizeLook(msg.look, msg.class_id),
       hp: PLAYER_MAX_HP, max_hp: PLAYER_MAX_HP, alive: true,
-      dx: 0, dz: 0, seq: -1, lastAttack: -Infinity, lastPulse: -Infinity, ws
+      dx: 0, dz: 0, seq: -1, lastAttack: -Infinity, lastPulse: -Infinity, ws,
+      detachedAt: null, nextResumeAt: Date.now() + RESUME_REFRESH_MS,
+      delta: msg.delta === true   // opt-in: older clients keep receiving full snapshots
     };
     client.player = player;
     client.room = room;
     room.players.set(player.id, player);
-    safeSend(ws, { type: "welcome", id: player.id, room: roomId, tick_ms: TICK_MS,
-      cell: CELL_ID, bounds: ARENA, walls: WALLS });
-    safeSend(ws, { type: "chat_history", channel: "world", messages: worldHistory.slice() });
-    safeSend(ws, { type: "chat_history", channel: "room", messages: room.chatHistory.slice() });
+    metrics.inc("joins_ok");
+    sendWelcome(ws, player, room, worldHistory, access, false);
     sendRoom(room, roomSnapshot(room));
     return;
   }
@@ -439,7 +549,14 @@ function handleMessage(ws, raw, rooms, worldHistory, access) {
     checkWaveClear(room);
   }
 }
-function createApp({ port = Number(process.env.PORT || 3000), host = process.env.BELLROOT_BIND || "0.0.0.0", heartbeatMs = 30000, signingKey = process.env.BELLROOT_ALPHA_SIGNING_KEY || "", oidcVerifier = null, worldRepository = null } = {}) {
+function createApp({ port = Number(process.env.PORT || 3000), host = process.env.BELLROOT_BIND || "0.0.0.0", heartbeatMs = 30000, signingKey = process.env.BELLROOT_ALPHA_SIGNING_KEY || "", oidcVerifier = null, worldRepository = null,
+  metricsToken = process.env.BELLROOT_METRICS_TOKEN || "",
+  resumeGraceMs = Number(process.env.BELLROOT_RESUME_GRACE_MS ?? RESUME_GRACE_MS),
+  drainMs = Number(process.env.BELLROOT_DRAIN_MS || 10000) } = {}) {
+  if (metricsToken && metricsToken.length < 24) throw new Error("BELLROOT_METRICS_TOKEN must be at least 24 characters");
+  if (!Number.isFinite(resumeGraceMs) || resumeGraceMs < 0 || resumeGraceMs > 120000) throw new Error("Invalid resume grace");
+  metrics.stop?.();
+  metrics = createMetrics();
   if (process.env.NODE_ENV === "production") signingKey = requireSigningKey(signingKey);
   if (signingKey) signingKey = requireSigningKey(signingKey);
   const accountEnv = ["BELLROOT_OIDC_ISSUER", "BELLROOT_OIDC_AUDIENCE", "BELLROOT_OIDC_JWKS_URL"];
@@ -454,7 +571,11 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     if (!oidcVerifier) throw new Error("Permanent character storage requires configured OIDC verifier");
     worldRepository = makePostgresRepository(process.env.BELLROOT_DATABASE_URL);
   }
-  const access = { signingKey, usedTickets: new Map() };
+  // Resume tokens use the signing key when one exists, otherwise an ephemeral per-process key
+  // (local development): a restart then correctly invalidates every outstanding token.
+  const access = { signingKey, usedTickets: new Map(), draining: false, resumeGraceMs,
+    resumeKey: signingKey || randomBytes(32).toString("hex") };
+  const digest = v => createHash("sha256").update(String(v)).digest();
   const allowedOrigins = new Set((process.env.BELLROOT_ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean));
   // Explicit opt-in until production security/load review and deployment verification.
   const publicWorldEnabled = process.env.BELLROOT_PUBLIC_WORLD_ENABLED === "true";
@@ -465,12 +586,34 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   // encounter authority between independently-created app instances (including tests).
   const rooms = new Map();
   const worldHistory = [];
+  let worldClients = () => 0;   // bound once worldPresence exists
+  function metricsExtra() {
+    let connected = 0, detached = 0;
+    for (const room of rooms.values()) for (const p of room.players.values()) p.ws ? connected++ : detached++;
+    return { draining: access.draining, rooms: rooms.size, players: { connected, detached },
+      connections: { training: wss.clients.size, world: worldClients() } };
+  }
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       // Keep local test introspection; do not publish room counts on the Internet.
+      const status = access.draining ? "draining" : "ok";
       return res.end(JSON.stringify(process.env.NODE_ENV === "production" ?
-        { status: "ok", version: 1 } : { status: "ok", version: 1, rooms: rooms.size }));
+        { status, version: 1 } : { status, version: 1, rooms: rooms.size }));
+    }
+    if (req.method === "GET" && req.url.split("?")[0] === "/metrics") {
+      // Aggregate numbers only, behind a bearer token. Without a configured token the route
+      // does not exist (404), and a wrong token gets the same answer so it cannot be probed.
+      const supplied = /^Bearer (.{1,200})$/.exec(req.headers.authorization || "")?.[1] || "";
+      if (!metricsToken || !timingSafeEqual(digest(supplied), digest(metricsToken))) {
+        res.writeHead(404); return res.end("Not found");
+      }
+      if (req.url.includes("format=prometheus")) {
+        res.writeHead(200, { "content-type": "text/plain; version=0.0.4", "cache-control": "no-store" });
+        return res.end(metrics.prometheus(metricsExtra()));
+      }
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      return res.end(JSON.stringify(metrics.snapshot(metricsExtra())));
     }
     res.writeHead(404);
     res.end("Not found");
@@ -478,6 +621,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   const wss = new WebSocketServer({
     noServer: true, maxPayload: 2048, perMessageDeflate: false,
     verifyClient(info, done) {
+      if (access.draining) return done(false, 503, "Restarting");
       if (wss.clients.size >= 32 || (allowedOrigins.size > 0 && info.origin && !allowedOrigins.has(info.origin))) {
         return done(false, 403, "Private Alpha");
       }
@@ -485,12 +629,14 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     }
   });
   const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository });
+  worldClients = () => worldPresence.wss.clients.size;
   // One upgrade router: ws WebSocketServer instances must never both attach
   // independent upgrade listeners to the same HTTP server.
   server.on("upgrade", (request, socket, head) => {
     const path = request.url?.split("?")[0];
     const target = path === "/world" ? worldPresence.wss : path === "/ws" ? wss : null;
     if (!target) { socket.write("HTTP/1.1 404 Not Found\r\n\r\n"); socket.destroy(); return; }
+    if (access.draining) { socket.write("HTTP/1.1 503 Service Unavailable\r\nRetry-After: 5\r\n\r\n"); socket.destroy(); return; }
     target.handleUpgrade(request, socket, head, ws => target.emit("connection", ws, request));
   });
   wss.on("connection", ws => {
@@ -503,13 +649,24 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       try { handleMessage(ws, raw, rooms, worldHistory, access); }
       catch { safeSend(ws, { type: "error", code: "server_error" }); }
     });
-    ws.on("close", () => {
+    ws.on("close", code => {
       clearTimeout(joinDeadline);
       const { player, room } = ws.bellroot || {};
-      if (!player || !room) return;
-      room.players.delete(player.id);
-      if (room.players.size === 0) rooms.delete(room.id);
-      else sendRoom(room, roomSnapshot(room));
+      if (!player || !room || player.ws !== ws) return;   // a resumed seat belongs to its new socket
+      // Deliberate leaves (1000 normal, 1005 none given) free the seat at once. Anything else
+      // (network drop, tab freeze, server restart) holds it briefly so the client can resume.
+      if (code === 1000 || code === 1005 || access.resumeGraceMs === 0 || access.draining) {
+        room.players.delete(player.id);
+        if (room.players.size === 0) rooms.delete(room.id);
+        else sendRoom(room, roomSnapshot(room));
+        return;
+      }
+      player.ws = null;
+      player.detachedAt = Date.now();
+      player.dx = 0;
+      player.dz = 0;
+      metrics.inc("seats_detached");
+      sendRoom(room, roomSnapshot(room));
     });
     ws.on("error", () => {});
   });
@@ -527,18 +684,51 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   }, Math.max(100, heartbeatMs));
   heartbeat.unref();
   const timer = setInterval(() => {
+    const started = process.hrtime.bigint();
+    const wall = Date.now();
     for (const room of rooms.values()) {
       room.timeMs += TICK_MS;
+      let released = false;
       for (const p of room.players.values()) {
+        if (p.detachedAt !== null) {
+          if (wall - p.detachedAt >= access.resumeGraceMs) {
+            room.players.delete(p.id); released = true; metrics.inc("seats_expired");
+          }
+          continue;
+        }
+        if (p.ws && wall >= p.nextResumeAt) {   // keep every live client holding a fresh token
+          p.nextResumeAt = wall + RESUME_REFRESH_MS;
+          safeSend(p.ws, { type: "resume_token", resume: issueResume({ room: room.id, playerId: p.id }, access.resumeKey) });
+        }
         if (!p.alive) continue;
         moveActor(p, p.dx * SPEED * TICK_MS / 1000, p.dz * SPEED * TICK_MS / 1000);
       }
+      if (room.players.size === 0) { rooms.delete(room.id); continue; }
+      if (released) room.staticKey = "";   // roster changed: force a full snapshot
       updateEnemies(room);
-      sendRoom(room, roomSnapshot(room));
+      broadcastSnapshot(room);
     }
+    metrics.tick(Number(process.hrtime.bigint() - started) / 1e6);
   }, TICK_MS);
   return {
     server, wss,
+    metricsSnapshot: () => metrics.snapshot(metricsExtra()),
+    get draining() { return access.draining; },
+    // Tell every client (training room and shared world) a restart is coming, refuse new
+    // joins, wait for them to leave or for the grace to run out, then close with 1012.
+    async drain({ graceMs = drainMs, reconnectAfterMs = 4000 } = {}) {
+      if (access.draining) return;
+      access.draining = true;
+      metrics.inc("drains");
+      const all = () => [...wss.clients, ...worldPresence.wss.clients];
+      const note = JSON.stringify({ type: "server_draining", reconnect_after_ms: reconnectAfterMs, grace_ms: graceMs });
+      for (const c of all()) if (c.readyState === WebSocket.OPEN) { try { c.send(note); } catch {} }
+      const deadline = Date.now() + graceMs;
+      while (Date.now() < deadline && all().some(c => c.readyState === WebSocket.OPEN))
+        await new Promise(r => setTimeout(r, 100));
+      for (const c of all()) { try { c.close(1012, "Service restart"); } catch {} }
+      await new Promise(r => setTimeout(r, 50));
+    },
     async start() {
       await new Promise((resolve, reject) => {
         server.once("error", reject);
@@ -547,6 +737,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       return server.address();
     },
     async close() {
+      metrics.stop();
       clearInterval(heartbeat);
       clearInterval(timer);
       for (const client of wss.clients) client.terminate();
@@ -563,8 +754,15 @@ if (require.main === module) {
   const app = createApp();
   app.start().then(addr => console.log("Bellroot prototype listening on", addr.port))
     .catch(err => { console.error(err); process.exitCode = 1; });
-  const stop = async () => { await app.close(); process.exit(); };
+  let stopping = false;
+  const stop = async () => {
+    if (stopping) process.exit(1);   // a second signal means "now"
+    stopping = true;
+    try { await app.drain(); } catch {}
+    await app.close();
+    process.exit();
+  };
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
 }
-module.exports = { createApp, geometry: { lineOfSight, moveActor, collides } };
+module.exports = { createApp, geometry: { lineOfSight, moveActor, collides }, internals: { sendRaw, BACKPRESSURE_BYTES } };

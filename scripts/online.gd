@@ -6,6 +6,9 @@ const SERVER_TICK := 0.1
 const CONNECT_TIMEOUT := 8.0
 ## Render Free instances may need tens of seconds to wake after idle.
 const HOSTED_CONNECT_TIMEOUT := 90.0
+## A dropped connection keeps its server seat for ~20 s; retry quickly inside that window.
+const RECONNECT_DELAYS := [1.0, 2.0, 4.0, 6.0, 8.0]
+const RECONNECT_ATTEMPT_TIMEOUT := 10.0
 const Visual := preload("res://scripts/online_visual.gd")
 var game: Node
 var socket: WebSocketPeer = WebSocketPeer.new()
@@ -19,6 +22,14 @@ var tick := 0.0
 var url := ""
 var room := "chimecross"
 var invite_ticket := ""
+## Short-lived seat token the server refreshes while we are connected. Never logged or shown.
+var resume_token := ""
+var reconnecting := false
+var reconnect_attempt := 0
+var reconnect_wait := 0.0
+var server_draining := false
+## Last complete snapshot; delta snapshots (positions/HP only) are merged onto it.
+var last_full: Dictionary = {}
 var chat_display_name := ""
 var players := {}
 var enemies := {}
@@ -147,7 +158,7 @@ func _leave_online_preview() -> void:
 	get_tree().paused = previous_pause
 
 func disconnect_online(notify_player := true) -> void:
-	var was_active := connected or connecting
+	var was_active := connected or connecting or reconnecting
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.close(1000, "Player left")
 	socket = WebSocketPeer.new()
@@ -155,6 +166,12 @@ func disconnect_online(notify_player := true) -> void:
 	connected = false
 	join_sent = false
 	connect_elapsed = 0.0
+	resume_token = ""
+	reconnecting = false
+	reconnect_attempt = 0
+	reconnect_wait = 0.0
+	server_draining = false
+	last_full.clear()
 	peer_id = ""
 	applied_look = ""
 	equipment_check_clock = 0.0
@@ -206,18 +223,58 @@ func _send(value: Dictionary) -> void:
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.send_text(JSON.stringify(value))
 
+## The connection dropped but the server may still hold our seat. Wait, then try to resume it.
+func _begin_reconnect() -> void:
+	if resume_token.is_empty() or reconnect_attempt >= RECONNECT_DELAYS.size():
+		_notify("Connection lost; solo game remains available")
+		disconnect_online(false)
+		return
+	socket = WebSocketPeer.new()
+	connected = false
+	connecting = false
+	join_sent = false
+	reconnecting = true
+	reconnect_wait = float(RECONNECT_DELAYS[reconnect_attempt])
+	if server_draining:
+		reconnect_wait = maxf(reconnect_wait, 4.0)   # the old instance is going away; give the new one time
+	_notify("Connection lost; reconnecting (%d/%d) ..." % [reconnect_attempt + 1, RECONNECT_DELAYS.size()])
+
+func _try_reconnect() -> void:
+	reconnect_attempt += 1
+	socket = WebSocketPeer.new()
+	if socket.connect_to_url(url) != OK:
+		_begin_reconnect()
+		return
+	connecting = true
+	join_sent = false
+	connect_elapsed = 0.0
+
 func _process(delta: float) -> void:
+	if reconnecting and not connecting:
+		reconnect_wait -= delta
+		if reconnect_wait <= 0.0:
+			_try_reconnect()
+		_refresh_status()
+		return
 	if not connecting and not connected:
 		return
 	socket.poll()
 	var ready := socket.get_ready_state()
 	if ready == WebSocketPeer.STATE_CLOSED:
-		disconnect_online()
+		if (connected or reconnecting) and not resume_token.is_empty():
+			_begin_reconnect()
+		else:
+			disconnect_online()
 		return
 	if connecting:
 		connect_elapsed += delta
 		var max_wait: float = HOSTED_CONNECT_TIMEOUT if url.begins_with("wss://") else CONNECT_TIMEOUT
+		if reconnecting:
+			max_wait = RECONNECT_ATTEMPT_TIMEOUT
 		if connect_elapsed >= max_wait:
+			if reconnecting:
+				_begin_reconnect()
+				return
 			_notify("Online connection timed out; solo game remains available")
 			disconnect_online(false)
 			return
@@ -226,8 +283,10 @@ func _process(delta: float) -> void:
 		var cls: String = game.player.class_id if game != null and game.player != null else "bellstaff"
 		if chat_display_name.is_empty():
 			chat_display_name = "Bellkeeper %03d" % randi_range(100, 999)
-		var join_request := {"type": "join", "room": room, "name": chat_display_name, "class_id": cls, "cell": TRAINING_CELL, "look": _equipped_look()}
-		if not invite_ticket.is_empty():
+		var join_request := {"type": "join", "room": room, "name": chat_display_name, "class_id": cls, "cell": TRAINING_CELL, "look": _equipped_look(), "delta": true}
+		if reconnecting and not resume_token.is_empty():
+			join_request["resume"] = resume_token   # re-attach to our old seat; no second invite needed
+		elif not invite_ticket.is_empty():
 			join_request["ticket"] = invite_ticket
 		_send(join_request)
 	if ready != WebSocketPeer.STATE_OPEN:
@@ -271,11 +330,24 @@ func _receive(data: Dictionary) -> void:
 					_notify("Online map version mismatch")
 					disconnect_online(false)
 					return
+				last_full.clear()   # a full snapshot follows every welcome
+				var rejoined := reconnecting and bool(data.get("resumed", false)) and str(data.id) == peer_id
 				peer_id = str(data.id)
 				joined_cell = str(data.get("cell", TRAINING_CELL))
-				_build_cell(data)
+				resume_token = str(data.get("resume", ""))
 				connecting = false
 				connected = true
+				if rejoined:
+					# Same seat, same room: keep the scene, avatars and the paused solo game as they were.
+					reconnecting = false
+					reconnect_attempt = 0
+					server_draining = false
+					chat_messages.clear()   # the server replays room history after a welcome
+					_notify("Reconnected to your Chorus room")
+					return
+				reconnecting = false
+				reconnect_attempt = 0
+				_build_cell(data)
 				_enter_online_preview()
 				applied_look = _equipped_look()
 				_build_status()
@@ -283,6 +355,13 @@ func _receive(data: Dictionary) -> void:
 				_notify("Online room joined (separate server combat preview)")
 		"snapshot":
 			_update_entities(data)
+		"resume_token":
+			var fresh: String = str(data.get("resume", ""))
+			if not fresh.is_empty():
+				resume_token = fresh
+		"server_draining":
+			server_draining = true
+			_notify("The server is restarting; reconnecting automatically ...")
 		"chat":
 			_chat_receive(data)
 		"chat_history":
@@ -301,8 +380,14 @@ func _receive(data: Dictionary) -> void:
 				_notify("Server Chorus: %s, wave %s" % [event_name, str(data.get("phase", ""))])
 		"error":
 			var error_code: String = str(data.get("code", "error"))
+			if error_code == "server_draining":
+				server_draining = true     # the server closes the socket next; _process then retries
+				return
 			_notify("Online server: " + error_code)
-			if error_code == "invite_required":
+			if error_code == "resume_failed":
+				_notify("Your seat has expired; rejoin with a fresh invite. Solo game remains available")
+				disconnect_online(false)
+			elif error_code == "invite_required":
 				disconnect_online(false)
 
 func _visual(name: String, kind: String, is_enemy := false, look_id := "") -> Node3D:
@@ -311,7 +396,44 @@ func _visual(name: String, kind: String, is_enemy := false, look_id := "") -> No
 	add_child(actor)
 	return actor
 
+## Delta snapshots carry only what moves (positions, HP, facing). Rebuild a complete snapshot
+## from the last full one; the server sends a full snapshot whenever anything static changes.
+func _merge_delta(delta: Dictionary) -> Dictionary:
+	if last_full.is_empty():
+		return {}
+	var merged: Dictionary = last_full.duplicate(true)
+	merged["tick"] = delta.get("tick", merged.get("tick", 0))
+	var players_by_id := {}
+	for entry in merged.get("players", []):
+		if entry is Dictionary:
+			players_by_id[str(entry.get("id", ""))] = entry
+	for entry in delta.get("players", []):
+		if entry is Dictionary and players_by_id.has(str(entry.get("id", ""))):
+			for key in entry:
+				players_by_id[str(entry.id)][key] = entry[key]
+	var event: Dictionary = merged.get("event", {})
+	var delta_event: Dictionary = delta.get("event", {})
+	event["status"] = delta_event.get("status", event.get("status", "idle"))
+	event["phase"] = delta_event.get("phase", event.get("phase", -1))
+	var enemies_by_id := {}
+	for entry in event.get("enemies", []):
+		if entry is Dictionary:
+			enemies_by_id[str(entry.get("id", ""))] = entry
+	for entry in delta_event.get("enemies", []):
+		if entry is Dictionary and enemies_by_id.has(str(entry.get("id", ""))):
+			for key in entry:
+				enemies_by_id[str(entry.id)][key] = entry[key]
+	merged["event"] = event
+	last_full = merged
+	return merged
+
 func _update_entities(data: Dictionary) -> void:
+	if bool(data.get("delta", false)):
+		data = _merge_delta(data)
+		if data.is_empty():
+			return
+	else:
+		last_full = data.duplicate(true)
 	if data.has("cell") and data.cell != TRAINING_CELL:
 		_notify("Online snapshot map mismatch")
 		disconnect_online(false)
@@ -502,6 +624,9 @@ func _refresh_status() -> void:
 	if players.has(peer_id):
 		var me: Dictionary = players[peer_id]
 		hp_text = "%d/%d" % [int(me.get("hp", 0)), int(me.get("max_hp", 100))]
+	if reconnecting:
+		status_label.text = "BELLROOT  ·  ONLINE PREVIEW\nConnection lost, reconnecting (%d/%d) ...\nYour seat is held briefly." % [reconnect_attempt + 1, RECONNECT_DELAYS.size()]
+		return
 	var event_kind: String = str(event_state.get("status", "idle")).capitalize()
 	var phase_number: int = int(event_state.get("phase", -1)) + 1
 	var peer_count: int = players.size()

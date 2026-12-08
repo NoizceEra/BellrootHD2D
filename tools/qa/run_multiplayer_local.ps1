@@ -30,7 +30,7 @@ try {
     }
     if (-not $healthy) { throw 'Node server failed to start.' }
     Write-Output 'NETWORK_LOCAL_SERVER_PASS: isolated localhost bind, healthy process'
-    foreach ($file in @('network_smoke.gd','network_pair_smoke.gd','network_cell_smoke.gd','network_combat_smoke.gd','network_chat_smoke.gd')) {
+    foreach ($file in @('network_smoke.gd','network_pair_smoke.gd','network_cell_smoke.gd','network_combat_smoke.gd','network_chat_smoke.gd','network_resume_smoke.gd')) {
         $log = & $GodotExe --headless --path $Repo --script "res://tools/$file" 2>&1
         $marker = switch ($file) {
             'network_smoke.gd' { 'NETWORK_SMOKE_PASS' }
@@ -38,6 +38,7 @@ try {
             'network_cell_smoke.gd' { 'CELL_SMOKE_PASS' }
             'network_combat_smoke.gd' { 'COMBAT_SMOKE_PASS' }
             'network_chat_smoke.gd' { 'CHAT_SMOKE_PASS' }
+            'network_resume_smoke.gd' { 'RESUME_SMOKE_PASS' }
         }
         if ($LASTEXITCODE -ne 0 -or -not ($log | Select-String -SimpleMatch $marker)) {
             $log | Select-Object -Last 25
