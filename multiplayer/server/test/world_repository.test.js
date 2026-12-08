@@ -88,3 +88,13 @@ test("defeat progression, inventory and level-ups commit atomically with replay 
   mutationId:"93b08b32-9871-4a63-93b6-accb920b9686",items:{staff_of_power:1}}),/invalid_reward/);
  await repository.close();
 });
+
+test("parseDatabaseUrl tolerates raw special characters in the password and never needs URL-safe encoding",()=>{
+ const {parseDatabaseUrl}=require("../world_repository");
+ const a=parseDatabaseUrl("postgresql://postgres.abcd:p@ss:w/rd#1?x%@aws-1-us-west-1.pooler.supabase.com:5432/postgres");
+ assert.deepEqual(a,{user:"postgres.abcd",password:"p@ss:w/rd#1?x%",host:"aws-1-us-west-1.pooler.supabase.com",port:5432,database:"postgres"});
+ const b=parseDatabaseUrl("postgres://u:pa%40ss%23@host.example:6543/db?sslmode=require");
+ assert.equal(b.password,"pa@ss#");assert.equal(b.port,6543);assert.equal(b.database,"db");
+ assert.throws(()=>parseDatabaseUrl("mysql://u:p@h/db"));
+ assert.throws(()=>parseDatabaseUrl(undefined));
+});

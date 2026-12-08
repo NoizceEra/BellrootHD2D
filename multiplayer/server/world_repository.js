@@ -126,10 +126,22 @@ function createWorldRepository(pool){
  }
  return {ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,close:()=>pool.end()};
 }
+// Tolerant Postgres URL parser. Hosts hand out URLs whose passwords often contain raw @ # / ? %,
+// which WHATWG URL parsing rejects. The password runs to the LAST "@" before the host.
+function parseDatabaseUrl(value){
+ if(typeof value!=="string")throw Error("Postgres URL required");
+ const m=/^postgres(?:ql)?:\/\/([^:@\/]+):(.*)@([^@\/:?#]+)(?::(\d{1,5}))?\/([^?#]*)(?:[?#].*)?$/s.exec(value.trim());
+ if(!m)throw Error("Postgres URL required");
+ const safe=s=>{try{return decodeURIComponent(s)}catch{return s}};
+ const [,user,password,host,port,database]=m;
+ return {user:safe(user),password:safe(password),host,port:port?Number(port):5432,database:safe(database)||"postgres"};
+}
 function makePostgresRepository(connectionString){
- if(typeof connectionString!=="string"||!/^postgres(ql)?:\/\//.test(connectionString))throw Error("Postgres URL required");
+ const parts=parseDatabaseUrl(connectionString);
  const {Pool}=require("pg");
- const pool=new Pool({connectionString,max:4,idleTimeoutMillis:15000,connectionTimeoutMillis:5000});
+ // Managed Postgres (Supabase pooler) is reached over TLS; its CA is not in Node's bundle.
+ const ssl=/\.supabase\.(com|co)$/.test(parts.host)?{rejectUnauthorized:false}:undefined;
+ const pool=new Pool({...parts,ssl,max:4,idleTimeoutMillis:15000,connectionTimeoutMillis:5000});
  return createWorldRepository(pool);
 }
-module.exports={createWorldRepository,makePostgresRepository,advanceXp,REWARD_ITEM,REWARD_QUEST};
+module.exports={createWorldRepository,makePostgresRepository,parseDatabaseUrl,advanceXp,REWARD_ITEM,REWARD_QUEST};

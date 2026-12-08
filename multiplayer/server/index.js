@@ -8,7 +8,7 @@ const { requireSigningKey, verifyTicket } = require("./alpha_auth");
 const { WebSocketServer, WebSocket } = require("ws");
 const { startWorldPresence } = require("./world_presence");
 const { createOidcVerifier } = require("./oidc_verify");
-const { makePostgresRepository } = require("./world_repository");
+const { makePostgresRepository, parseDatabaseUrl } = require("./world_repository");
 const { issueResume, verifyResume, DEFAULT_TTL_SECONDS: RESUME_TTL_S } = require("./session_resume");
 const { createMetrics } = require("./ops_metrics");
 
@@ -573,7 +573,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     if (!oidcVerifier) throw new Error("Permanent character storage requires configured OIDC verifier");
     worldRepository = makePostgresRepository(databaseUrl);
     // Host only: never log credentials. Lets operators confirm which database is wired in.
-    try { console.log("World repository enabled; database host:", new URL(databaseUrl).hostname); } catch { console.log("World repository enabled"); }
+    try { const p = parseDatabaseUrl(databaseUrl); console.log("World repository enabled; database host:", p.host + ":" + p.port); } catch { console.log("World repository enabled"); }
   }
   // Resume tokens use the signing key when one exists, otherwise an ephemeral per-process key
   // (local development): a restart then correctly invalidates every outstanding token.
