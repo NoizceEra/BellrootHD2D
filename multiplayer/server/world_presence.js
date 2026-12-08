@@ -142,7 +142,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       if([...everyone.values()].some(p=>p!==peer&&p.joined&&p.id===authenticatedId)){
        emit(ws,{type:"error",code:"already_online"});return;
       }
-     }catch{emit(ws,{type:"error",code:"unauthorized"});return;}
+     }catch(err){console.warn("oidc join rejected:",err&&err.message);emit(ws,{type:"error",code:"unauthorized"});return;}
     }
     let resumed=null;
     if(msg.session!==undefined&&msg.session!==null&&msg.session!==""){
