@@ -51,6 +51,72 @@ var awaiting_character := false
 var create_attempts := 0
 const MAX_CREATE_ATTEMPTS := 4
 
+## Cloud save: the character's save follows the account. The server stores a validated checkpoint;
+## the client only ever applies it through SaveStore.valid(), and never overwrites newer local progress.
+const SaveStore := preload("res://scripts/save_store.gd")
+const CLOUD_INTERVAL := 20.0
+var cloud_ready := false
+var cloud_blocked := false
+var cloud_pending := false
+var cloud_revision := 0
+var cloud_uploaded_stamp := -1
+var cloud_pending_stamp := 0
+var cloud_elapsed := 0.0
+
+func _cloud_reset() -> void:
+	cloud_ready = false
+	cloud_blocked = false
+	cloud_pending = false
+	cloud_revision = 0
+	cloud_uploaded_stamp = -1
+	cloud_elapsed = 0.0
+
+func _cloud_received(data: Dictionary) -> void:
+	cloud_revision = int(data.get("revision", 0))
+	cloud_pending = false
+	var raw: Variant = data.get("data", null)
+	if not raw is String:
+		cloud_ready = true      # nothing stored yet; the first checkpoint uploads the local save
+		return
+	var parsed: Variant = JSON.parse_string(str(raw))
+	if not SaveStore.valid(parsed):
+		cloud_blocked = true
+		push_warning("Cloud save failed validation; sync paused")
+		return
+	var server_stamp := int(parsed.get("saved_at", int(float(data.get("updated_at", 0)) / 1000.0)))
+	var local: Dictionary = SaveStore.read(game.save_path)
+	var local_stamp := int(local.get("saved_at", 0))
+	if game.fresh_journey() or local.is_empty():
+		if SaveStore.write(game.save_path, parsed) and game.load_game():
+			cloud_uploaded_stamp = server_stamp
+			cloud_ready = true
+			_warn("Cloud save loaded")
+			return
+		cloud_blocked = true
+		return
+	if local_stamp >= server_stamp:
+		cloud_ready = true
+		return
+	cloud_blocked = true
+	_warn("A newer cloud save exists; keeping this device's progress")
+
+func _cloud_tick(delta: float) -> void:
+	if not cloud_ready or cloud_blocked or cloud_pending or awaiting_character or not authed:
+		return
+	cloud_elapsed += delta
+	if cloud_elapsed < CLOUD_INTERVAL:
+		return
+	cloud_elapsed = 0.0
+	var local: Dictionary = SaveStore.read(game.save_path)
+	if local.is_empty() or game.fresh_journey():
+		return
+	var stamp := int(local.get("saved_at", 0))
+	if stamp <= cloud_uploaded_stamp:
+		return
+	cloud_pending = true
+	cloud_pending_stamp = stamp
+	_send({"type":"save_put","data":JSON.stringify(local),"base_revision":cloud_revision})
+
 ## Fresh access token from the hosting page (web) or --world-token (native tests).
 ## Account sessions are Chimecross-only: Cloudgrove joins stay anonymous.
 func _auth_token() -> String:
@@ -321,6 +387,7 @@ func _clear() -> void:
 	shared_skills_enabled = false
 	authed = false
 	awaiting_character = false
+	_cloud_reset()
 	last_server_position = Vector2.ZERO
 	last_ack_msec = 0
 	last_ack_seq = -1
@@ -409,6 +476,7 @@ func _process(delta: float) -> void:
 			var corrected := current_xy.lerp(last_server_position, smooth)
 			game.player.global_position = Vector3(corrected.x, game.player.global_position.y, corrected.y)
 	if connected and game != null and game.player != null:
+		_cloud_tick(delta)
 		send_elapsed += delta
 		if send_elapsed >= 0.2:
 			send_elapsed = 0.0
@@ -481,6 +549,19 @@ func _receive(data: Dictionary) -> void:
 				game.player.global_position = Vector3(saved_x, here.y, saved_z)
 			_set_link("connected", _connection_detail())
 			_warn("Signed in as %s" % identity)
+			_cloud_reset()
+			_send({"type":"save_get"})
+		"save_state":
+			_cloud_received(data)
+		"save_ok":
+			cloud_revision = int(data.get("revision", cloud_revision))
+			cloud_uploaded_stamp = cloud_pending_stamp
+			cloud_pending = false
+		"save_conflict":
+			# Another device saved first: re-read and let the normal rules decide.
+			cloud_pending = false
+			cloud_ready = false
+			_send({"type":"save_get"})
 		"position_ack":
 			if server_input_mode and game != null and game.player != null:
 				var ack_seq := int(data.get("seq", -1))
@@ -586,6 +667,13 @@ func _receive(data: Dictionary) -> void:
 		"error":
 			var code: String = str(data.get("code", "error"))
 			if code == "character_selection_required":
+				return
+			if code in ["save_rate_limited", "save_storage_unavailable"]:
+				cloud_pending = false
+				return
+			if code == "invalid_save":
+				cloud_pending = false
+				cloud_blocked = true
 				return
 			if authed and code == "handle_taken":
 				_create_character()

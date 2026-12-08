@@ -1112,6 +1112,10 @@ func respawn_player() -> void:
 func has_save() -> bool:
 	return SaveStore.available(save_path)
 
+## True for a journey that has not progressed yet (safe to replace with a cloud save).
+func fresh_journey() -> bool:
+	return player.level <= 1 and player.xp <= 0 and int(flags.get("kills", 0)) == 0 and not bool(flags.get("talked", false))
+
 func save_game() -> void:
 	if not started:
 		return
@@ -1122,7 +1126,8 @@ func save_game() -> void:
 		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
 	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": flags,
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
-		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options}
+		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,
+		"saved_at": int(Time.get_unix_time_from_system())}
 	if not SaveStore.write(save_path, payload):
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
 

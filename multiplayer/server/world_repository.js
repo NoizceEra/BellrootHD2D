@@ -124,7 +124,37 @@ function createWorldRepository(pool){
    return receipt;
   });
  }
- return {ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,close:()=>pool.end()};
+ // Cloud save: a validated client checkpoint per character, with optimistic revision control.
+ const MAX_SAVE=200000;
+ function checkSave(data){
+  if(typeof data!=="string"||data.length<2||data.length>MAX_SAVE)throw Error("invalid_save");
+  let parsed;try{parsed=JSON.parse(data)}catch{throw Error("invalid_save")}
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)||typeof parsed.class!=="string"||
+     !Number.isInteger(parsed.level)||parsed.level<1||parsed.level>MAX_LEVEL||
+     !Number.isFinite(parsed.xp)||parsed.xp<0||!parsed.flags||typeof parsed.flags!=="object")throw Error("invalid_save");
+ }
+ async function getSave(accountId,characterId){
+  checkId(accountId);checkId(characterId);
+  const result=await pool.query("SELECT s.data,s.revision,s.updated_at FROM character_saves s JOIN player_characters c ON c.character_id=s.character_id WHERE c.account_id=$1 AND s.character_id=$2",[accountId,characterId]);
+  const row=result.rows[0];
+  return row?{data:row.data,revision:Number(row.revision),updated_at:new Date(row.updated_at).getTime()}:null;
+ }
+ // Resolves {revision} on success, {conflict:true,revision} when baseRevision is stale, null if not the owner.
+ async function putSave(accountId,characterId,data,baseRevision){
+  checkId(accountId);checkId(characterId);checkSave(data);
+  if(!Number.isSafeInteger(baseRevision)||baseRevision<0)throw Error("invalid_save");
+  return tx(async client=>{
+   const owner=await client.query("SELECT character_id FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
+   if(!owner.rows[0])return null;
+   const current=await client.query("SELECT revision FROM character_saves WHERE character_id=$1",[characterId]);
+   const have=current.rows[0]?Number(current.rows[0].revision):0;
+   if(have!==baseRevision)return {conflict:true,revision:have};
+   if(have===0)await client.query("INSERT INTO character_saves(character_id,data,revision) VALUES($1,$2,1)",[characterId,data]);
+   else await client.query("UPDATE character_saves SET data=$2,revision=revision+1,updated_at=now() WHERE character_id=$1",[characterId,data]);
+   return {revision:have+1};
+  });
+ }
+ return {ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
 }
 // Tolerant Postgres URL parser. Hosts hand out URLs whose passwords often contain raw @ # / ? %,
 // which WHATWG URL parsing rejects. The password runs to the LAST "@" before the host.

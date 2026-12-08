@@ -9,7 +9,8 @@ function setup(){
  const db=newDb({autoCreateForeignKeyIndices:true});
  db.public.registerFunction({name:"hashtextextended",args:[DataType.text,DataType.integer],returns:DataType.integer,implementation:()=>1});
  db.public.registerFunction({name:"pg_advisory_xact_lock",args:[DataType.integer],returns:DataType.integer,implementation:()=>1});
- let schema=fs.readFileSync(path.join(__dirname,"../schema/001_world_foundation.sql"),"utf8");
+ let schema=["001_world_foundation.sql","002_character_saves.sql"].map(f=>fs.readFileSync(path.join(__dirname,"../schema",f),"utf8")).join(String.fromCharCode(10));
+ schema=schema.replace(/CHECK\(length\(data\) <= 200000\)/g,"");
  // pg-mem lacks the PostgreSQL regex CHECK operator; production SQL retains it.
  schema=schema.replace(/BEGIN;/g,"").replace(/COMMIT;/g,"").replace(/CHECK\s*\(\w+ ~ '[^']+'\)/g,"");
  db.public.none(schema);
@@ -97,4 +98,27 @@ test("parseDatabaseUrl tolerates raw special characters in the password and neve
  assert.equal(b.password,"pa@ss#");assert.equal(b.port,6543);assert.equal(b.database,"db");
  assert.throws(()=>parseDatabaseUrl("mysql://u:p@h/db"));
  assert.throws(()=>parseDatabaseUrl(undefined));
+});
+
+test("cloud save is owner-only, validated and revision-controlled",async()=>{
+ const {repository}=setup();
+ const owner=await repository.ensureAccount("https://id.test","save-owner");
+ const stranger=await repository.ensureAccount("https://id.test","save-stranger");
+ const char=await repository.createCharacter(owner,"SaveFrog","bow");
+ const id=char.character_id;
+ const blob=JSON.stringify({class:"bow",level:4,xp:30,flags:{coins:9},pos:[1,2]});
+ assert.equal(await repository.getSave(owner,id),null);
+ assert.deepEqual(await repository.putSave(owner,id,blob,0),{revision:1});
+ assert.deepEqual(await repository.putSave(owner,id,blob,0),{conflict:true,revision:1});
+ const next=JSON.stringify({class:"bow",level:5,xp:0,flags:{coins:20},pos:[1,2]});
+ assert.deepEqual(await repository.putSave(owner,id,next,1),{revision:2});
+ const got=await repository.getSave(owner,id);
+ assert.equal(got.revision,2);assert.equal(JSON.parse(got.data).level,5);
+ assert.equal(await repository.getSave(stranger,id),null);
+ assert.equal(await repository.putSave(stranger,id,blob,2),null);
+ for(const bad of ["",'"x"',"[]","{","x".repeat(200001),JSON.stringify({class:"bow",level:99,xp:0,flags:{}}),JSON.stringify({class:"bow",level:1,xp:-1,flags:{}}),JSON.stringify({level:1,xp:0,flags:{}})])
+  await assert.rejects(repository.putSave(owner,id,bad,2),/invalid_save/);
+ await assert.rejects(repository.putSave(owner,id,blob,-1),/invalid_save/);
+ assert.equal((await repository.getSave(owner,id)).revision,2);
+ await repository.close();
 });

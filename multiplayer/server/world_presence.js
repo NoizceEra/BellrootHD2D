@@ -162,7 +162,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1","shared_progression_v1","shared_skill_cast_v1","world_interactables_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
+      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1","shared_progression_v1","shared_skill_cast_v1","world_interactables_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     emit(ws,welcome);
@@ -182,13 +182,35 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     } finally {peer.joining=false;}
    }
    if(peer.accountId&&repository&&!peer.characterId&&
-      ["input","position","encounter_strike","encounter_skill","world_interact","chat","party_invite","party_accept"].includes(msg.type)){
+      ["input","position","encounter_strike","encounter_skill","world_interact","chat","party_invite","party_accept","save_get","save_put"].includes(msg.type)){
     emit(ws,{type:"error",code:"character_selection_required"});return;
    }
    if(["chat","chat_mute","chat_report"].includes(msg.type) && peer.inst.social.handle(ws,peer,msg))return;
    if(["encounter_strike","encounter_skill"].includes(msg.type) && peer.inst.encounter.handle(ws,peer,msg))return;
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
    if(["party_invite","party_accept","party_leave"].includes(msg.type) && peer.inst.parties.handle(ws,peer,msg))return;
+   if(msg.type==="save_get" || msg.type==="save_put"){
+    if(!repository || !peer.accountId || !peer.characterId){emit(ws,{type:"error",code:"account_required"});return}
+    if(peer.pendingSave)return;
+    if(msg.type==="save_put"&&now-(peer.lastSavePut||0)<4000){emit(ws,{type:"error",code:"save_rate_limited"});return}
+    peer.pendingSave=true;
+    const selected=peer.characterId;
+    try{
+     if(msg.type==="save_get"){
+      const row=await repository.getSave(peer.accountId,selected);
+      if(selected===peer.characterId)emit(ws,{type:"save_state",data:row?row.data:null,revision:row?row.revision:0,updated_at:row?row.updated_at:0});
+     }else{
+      peer.lastSavePut=now;
+      const out=await repository.putSave(peer.accountId,selected,msg.data,Number(msg.base_revision));
+      if(selected!==peer.characterId)return;
+      if(!out)emit(ws,{type:"error",code:"character_not_found"});
+      else if(out.conflict)emit(ws,{type:"save_conflict",revision:out.revision});
+      else emit(ws,{type:"save_ok",revision:out.revision});
+     }
+    }catch(err){emit(ws,{type:"error",code:err.message==="invalid_save"?"invalid_save":"save_storage_unavailable"})}
+    finally{peer.pendingSave=false}
+    return;
+   }
    if(msg.type==="character_create" || msg.type==="character_select"){
     if(!repository || !peer.accountId){emit(ws,{type:"error",code:"account_required"});return}
     if(peer.pendingCharacter)return;
