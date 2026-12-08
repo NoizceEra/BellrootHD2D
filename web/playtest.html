@@ -36,7 +36,7 @@ $GODOT_HEAD_INCLUDE
     <h1 class="rise" style="--i:1">Bellroot</h1>
     <p class="lead rise" style="--i:2">Explore the World Tree.<br>Hear the song of an age.</p>
     <p class="story rise" style="--i:3">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling and follow the paths of a world waiting to be heard.</p>
-    <div id="world-entry" class="world-entry rise" style="--i:4" role="group" aria-label="Create your character">
+    <div id="world-entry" hidden class="world-entry rise" style="--i:4" role="group" aria-label="Create your character">
       <div class="welcome-back" id="welcome-back">
         <span class="wb-sigil" id="wb-sigil" aria-hidden="true">B</span>
         <div class="wb-text"><small>WELCOME BACK</small><strong id="wb-name">Adventurer</strong></div>
@@ -51,19 +51,20 @@ $GODOT_HEAD_INCLUDE
       </div>
       <p id="name-msg" class="field-msg" role="status" aria-live="polite">Letters, numbers and underscores · 2–20 characters</p>
     </div>
+    <button type="button" id="customize" class="entry-link rise" style="--i:5">Choose a character name</button>
     <div class="actions rise" style="--i:5">
       <button id="play" class="play" type="button"><span id="play-label">Enter Bellroot</span> <span aria-hidden="true">→</span></button>
     </div>
     <details id="keep" class="keep rise" style="--i:5">
-      <summary id="keep-summary">Keep your hero on every device</summary>
+      <summary id="keep-summary">Sign in / Save your hero</summary>
       <div class="keep-body">
-        <p class="keep-note">Add an email and we&rsquo;ll send a one-tap link. No password. Your progress follows you.</p>
+        <p class="keep-note">Enter your email for a one-tap sign-in link. No password required.</p>
         <div class="keep-row">
           <input id="keep-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="you@example.com" aria-label="Email address">
         </div>
         <div class="keep-row keep-actions">
-          <button type="button" id="keep-link" class="keep-btn">Save this hero</button>
-          <button type="button" id="keep-signin" class="keep-btn alt">Sign in on this device</button>
+          <button type="button" id="keep-link" class="keep-btn">Save guest progress</button>
+          <button type="button" id="keep-signin" class="keep-btn alt">Sign in</button>
         </div>
         <p id="keep-msg" class="field-msg" role="status" aria-live="polite"></p>
       </div>
@@ -118,14 +119,17 @@ window.addEventListener('DOMContentLoaded', () => {
     by('wb-name').textContent = name;
     by('wb-sigil').textContent = name.charAt(0).toUpperCase();
     entry.classList.add('returning');
+    entry.hidden = false;
+    by('customize').hidden = true;
     by('play-label').textContent = 'Continue';
   };
   if (VALID.test(saved)) { identity.value = saved; showReturning(saved); }
+  by('customize').addEventListener('click', () => { entry.hidden = false; by('customize').hidden = true; identity.focus(); });
   by('wb-switch').addEventListener('click', () => {
     entry.classList.add('editing');
     by('play-label').textContent = 'Enter Bellroot';
     identity.value = ''; setMsg(HINT); identity.focus();
-    freshAccount = true; // a new character starts a brand-new guest account
+    freshAccount = false; // preserve the existing account and its characters
   });
   by('reroll').addEventListener('click', e => {
     identity.value = suggest(); setMsg(HINT);
@@ -190,7 +194,7 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch { return { ok: false, status: 0, body: null }; } finally { clearTimeout(timer); }
   };
   const validEmail = e => e.length >= 6 && e.length <= 120 && e.indexOf('@') > 0 && e.lastIndexOf('.') > e.indexOf('@') + 1 && e.indexOf(' ') < 0;
-  const redirectTo = encodeURIComponent(location.origin + location.pathname);
+  const redirectTo = encodeURIComponent('https://www.bellroot.fun');
   const friendly = r => r.status === 429 ? 'Too many emails right now. Please wait a minute and try again.'
     : r.status === 0 ? 'Could not reach the sign-in service. Check your connection.'
     : (r.body && (r.body.msg || r.body.error_description || r.body.message)) || 'Something went wrong. Please try again.';
@@ -224,8 +228,8 @@ window.addEventListener('DOMContentLoaded', () => {
       saveSession({ access_token: frag.get('access_token'), refresh_token: frag.get('refresh_token'), expires_in: Number(frag.get('expires_in')) || 3600 });
       history.replaceState(null, '', location.pathname + location.search);
       const meta = claims(session.access_token).user_metadata || {};
-      if (!saved && VALID.test(String(meta.handle || ''))) { identity.value = meta.handle; showReturning(meta.handle); try { localStorage.setItem('bellroot-adventurer-name', meta.handle); } catch {} }
-      keep.open = true; keepSay('You are signed in. Your hero is ready.');
+      if (VALID.test(String(meta.handle || ''))) { identity.value = meta.handle; showReturning(meta.handle); try { localStorage.setItem('bellroot-adventurer-name', meta.handle); } catch {} }
+      keep.open = false; keepSay('You are signed in. Your hero is ready.');
     } else if (frag.get('error_description')) {
       history.replaceState(null, '', location.pathname + location.search);
       keep.open = true; keepSay(frag.get('error_description').split('+').join(' ') + ' Request a new link.', true);
@@ -281,7 +285,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const launch = async () => {
     if (launching) return;
     const typed = identity.value.trim();
-    const name = typed || ('Bellkeeper_' + Math.floor(100 + Math.random() * 900));
+    const name = typed || suggest();
     if (!VALID.test(name)) { setMsg('Use 2–20 letters, numbers or underscores — no spaces.', true); identity.focus(); return; }
     launching = true;
     play.disabled = true;

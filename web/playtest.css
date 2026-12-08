@@ -174,3 +174,8 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,#c98a47,#ffe3a0);bo
 .keep-btn.alt{background:transparent;border-color:#c9ae7a55;color:#e8d9aa}
 .keep.linked .keep-row,.keep.linked .keep-actions{display:none}
 @media (prefers-reduced-motion:reduce){.keep-btn{transition:none}}
+
+/* Guest-first title entry */
+[hidden]{display:none!important}
+.entry-link{display:block;margin:0 auto .8rem;border:0;background:transparent;color:#e8d6a5;text-decoration:underline;text-underline-offset:4px;font:inherit;font-size:.86rem;cursor:pointer;padding:.45rem .8rem}
+.entry-link:focus-visible{outline:2px solid #e8d6a5;outline-offset:4px;border-radius:5px}
