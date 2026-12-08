@@ -2,6 +2,7 @@ extends Node3D
 ## Opt-in shared *overworld presence* layer, distinct from existing training-room
 ## combat. Players share location and avatar appearance, not quests, loot or saves.
 const Visual := preload("res://scripts/online_visual.gd")
+const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const ChatUI := preload("res://scripts/world_chat_ui.gd")
 const EncounterUI := preload("res://scripts/world_encounter_ui.gd")
 const ConnectionUI := preload("res://scripts/world_connection_ui.gd")
@@ -54,6 +55,15 @@ func _connection_detail() -> String:
 			return "Server movement · sync delayed · %d nearby" % peers.size()
 		return "Server movement · synced · %d nearby" % peers.size()
 	return "World presence · %d nearby" % peers.size()
+
+var joined_map := ""
+var map_check := 1.0
+
+## Each map is its own pool of players; the server shards a full map into instances.
+func _map_id() -> String:
+	if game != null and game.player != null and Cloudgrove.holds(game.player.global_position):
+		return "cloudgrove"
+	return "chimecross"
 
 func _retry_later() -> void:
 	if reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
@@ -309,10 +319,22 @@ func _process(delta: float) -> void:
 			_retry_later()
 			_warn("Shared-world connection timed out")
 			return
+		if state == WebSocketPeer.STATE_OPEN and joined:
+			map_check -= delta
+			if map_check <= 0.0:
+				map_check = 1.0
+				if joined_map != "" and _map_id() != joined_map:
+					# Crossed to another map (sky ferry): rejoin that map's population.
+					socket.close(1000, "map change")
+					_clear()
+					reconnect_attempts = 0
+					_retry_later()
+					return
 		if state == WebSocketPeer.STATE_OPEN and not joined:
 			joined = true
+			joined_map = _map_id()
 			var calling: String = str(game.player.class_id)
-			var request := {"type":"join","name":identity,"class_id":calling}
+			var request := {"type":"join","name":identity,"class_id":calling,"map":joined_map}
 			if server_input_mode:
 				request["movement_protocol"] = "input_v1"
 			if not guest_session.is_empty():
@@ -493,7 +515,7 @@ func _receive(data: Dictionary) -> void:
 			if code == "invalid_session" and not guest_session.is_empty():
 				_forget_guest()
 				var calling: String = str(game.player.class_id)
-				var retry_join := {"type":"join", "name":identity, "class_id":calling}
+				var retry_join := {"type":"join", "name":identity, "class_id":calling, "map":joined_map}
 				if server_input_mode:
 					retry_join["movement_protocol"] = "input_v1"
 				_send(retry_join)

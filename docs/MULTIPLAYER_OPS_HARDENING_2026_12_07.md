@@ -39,3 +39,9 @@ Snapshot *skipping* alone barely helps an active room (one mover keeps it stream
 - Backpressure is unit-tested against a stand-in socket; a genuinely stalled TCP client cannot be staged over loopback.
 - The shared `/world` client (`world_presence.gd`) does not yet react to `server_draining`; it still reconnects via its own guest-session logic after the 1012 close.
 - Still single-instance and in-memory: a process restart ends all rooms (resume tokens become invalid by design). Persistence, a paid always-on plan and horizontal scale remain separate, approval-gated steps.
+
+## Map instances (2026-12-08)
+
+The shared `/world` pool is now sharded per map. A joining client sends `map` (`chimecross`, `cloudgrove`; anything else falls back to `chimecross`) and optionally `instance` (to join a friend). The server places the player in the fullest instance of that map with room (cap `BELLROOT_WORLD_INSTANCE_CAP`, default 30) and opens `map#n` when all are full; emptied overflow instances are retired, `map#1` always stays. Sentinel, Harmony Bell, chat, parties, progression and presence are per instance. `BELLROOT_WORLD_MAX_PLAYERS` (default 240) is the global connection ceiling. `welcome` carries `map`, `instance`, `capacity`; `/metrics` carries `world.instances`. The client rejoins the right map after the sky ferry.
+
+Load check (`node test/soak_world.js 20 30`, clients in the same process so CPU/lag are pessimistic): 2 maps x 30 players, ~10 kbps outbound per player, loop lag p99 ~53 ms. Not measured: real network, the Render free-tier CPU share, or `input_v1` movement under load. Server-side movement bounds are still Chimecross only, so other maps use client-reported positions.

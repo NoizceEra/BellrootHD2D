@@ -587,11 +587,12 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   const rooms = new Map();
   const worldHistory = [];
   let worldClients = () => 0;   // bound once worldPresence exists
+  let worldStats = () => null;
   function metricsExtra() {
     let connected = 0, detached = 0;
     for (const room of rooms.values()) for (const p of room.players.values()) p.ws ? connected++ : detached++;
     return { draining: access.draining, rooms: rooms.size, players: { connected, detached },
-      connections: { training: wss.clients.size, world: worldClients() } };
+      connections: { training: wss.clients.size, world: worldClients() }, world: worldStats() };
   }
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/health") {
@@ -630,6 +631,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
   });
   const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository });
   worldClients = () => worldPresence.wss.clients.size;
+  worldStats = () => worldPresence.stats();
   // One upgrade router: ws WebSocketServer instances must never both attach
   // independent upgrade listeners to the same HTTP server.
   server.on("upgrade", (request, socket, head) => {
