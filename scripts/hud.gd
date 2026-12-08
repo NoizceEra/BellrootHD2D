@@ -651,14 +651,16 @@ func _build_bottom() -> void:
 	dodge_label = _label(corner, "", 13)
 	dodge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var menu := GridContainer.new()
-	menu.columns = 3
-	menu.add_theme_constant_override("h_separation", 3)
-	menu.add_theme_constant_override("v_separation", 3)
+	menu.columns = 2
+	menu.add_theme_constant_override("h_separation", 4)
+	menu.add_theme_constant_override("v_separation", 4)
 	corner.add_child(menu)
-	for entry in [["Bag  I", func(): open_menu("bag")], ["Hero", func(): open_menu("hero")], ["Journal  J", func(): open_menu("journal")], ["Skills  K", func(): open_menu("skills")], ["Map  M", func(): open_menu("map")], ["Menu", func(): set_paused(true)]]:
-		var b := _button(menu, entry[0], entry[1], 62.0)
-		b.custom_minimum_size.y = 34
-		b.add_theme_font_size_override("font_size", 13)
+	# Two roomy columns: each label fits on one line, with its hotkey after a dot and the full name on hover.
+	for entry in [["Bag · I", "Inventory (I)", func(): open_menu("bag")], ["Hero", "Hero sheet", func(): open_menu("hero")], ["Skills · K", "Skills (K)", func(): open_menu("skills")], ["Journal · J", "Journal (J)", func(): open_menu("journal")], ["Map · M", "World map (M)", func(): open_menu("map")], ["Menu", "Pause menu (Esc)", func(): set_paused(true)]]:
+		var b := _button(menu, entry[0], entry[2], 98.0)
+		b.custom_minimum_size.y = 38
+		b.add_theme_font_size_override("font_size", 14)
+		b.tooltip_text = entry[1]
 	_pin(corner, 1.0, 1.0, Vector2(-8, -6))
 
 	log_label = _label(null, "", 13, Color("e4dcf4"))
