@@ -62,3 +62,27 @@ test("failed durable transaction never turns into guest rewards",async()=>{
  assert(out.some(m=>m.type==="error"&&m.code==="progression_save_unavailable"));
  assert(!out.some(m=>m.type==="progression_reward"));
 });
+
+test("Harmony Bell verified-character reward is server-issued, atomic and isolated from Sentinel quest",async()=>{
+ const socket={},out=[],calls=[];
+ const peer={id:"verified",joined:true,mode:"input_v1",accountId:"owner",characterId:"char",
+  name:"Moss",classId:"bow"};
+ const repository={
+  applyEarnedReward:async args=>{calls.push(args);return {duplicate:false}},
+  progressionForAccount:async()=>({level:1,xp:12,coins:3,inventory:{},quests:{}})
+ };
+ const progression=createWorldProgression({send:(ws,msg)=>out.push(msg),peers:new Map([[socket,peer]]),repository});
+ const reward=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"char"}]]),17);
+ assert.equal(reward.length,1);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].xp,12);
+ assert.equal(calls[0].coins,3);
+ assert.deepEqual(calls[0].items,{});
+ assert.deepEqual(calls[0].quests,{});
+ assert.match(calls[0].mutationId,/^[a-f0-9-]{36}$/);
+ assert(out.some(m=>m.type==="progression_reward"&&m.source==="chimecross_harmony_bell"&&m.scope==="verified_character"));
+ const before=calls.length;
+ const stale=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"old_char"}]]),18);
+ assert.deepEqual(stale,[]);
+ assert.equal(calls.length,before);
+});

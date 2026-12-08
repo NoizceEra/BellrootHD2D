@@ -4,6 +4,7 @@
 const {createHash,randomUUID}=require("node:crypto");
 const {advanceXp,REWARD_ITEM,REWARD_QUEST}=require("./world_repository");
 const REWARD=Object.freeze({xp:30,coins:6,item:REWARD_ITEM,quantity:1,quest:REWARD_QUEST});
+const BELL_REWARD=Object.freeze({xp:12,coins:3});
 function rewardId(instanceId,revision,characterId){
  const hex=createHash("sha256").update("bellroot-world-reward-v1:").update(instanceId)
   .update(":").update(String(revision)).update(":").update(characterId).digest("hex");
@@ -71,6 +72,41 @@ function createWorldProgression({send,peers,repository=null}){
   }
   return results;
  }
- return {onJoin,onCharacterSelected,awardDefeat,stateOf};
+ async function awardBellActivation(participants,revision){
+  const results=[];
+  for(const [ws,peer] of peers){
+   const entry=participants.get(peer.id);
+   if(!entry||!peer.joined||peers.get(ws)!==peer||peer.mode!=="input_v1")continue;
+   if((entry.accountId||null)!==(peer.accountId||null)||
+      (entry.characterId||null)!==(peer.characterId||null))continue;
+   if(peer.accountId&&repository){
+    if(!peer.characterId)continue;
+    const selected=peer.characterId;
+    try{
+     const receipt=await repository.applyEarnedReward({accountId:peer.accountId,
+      characterId:selected,mutationId:rewardId("bell-"+instanceId,revision,selected),
+      xp:BELL_REWARD.xp,coins:BELL_REWARD.coins,items:{},quests:{}});
+     if(peers.get(ws)!==peer||selected!==peer.characterId||!peer.joined)continue;
+     const snapshot=await repository.progressionForAccount(peer.accountId,selected);
+     if(!snapshot)throw Error("character_not_found");
+     peer.trialProgress=snapshot;
+     send(ws,{type:"progression_reward",scope:"verified_character",source:"chimecross_harmony_bell",
+      earned:{...BELL_REWARD},duplicate:!!receipt.duplicate,revision});
+     send(ws,stateOf(peer,true));
+     results.push({id:peer.id,scope:"verified_character"});
+    }catch{send(ws,{type:"error",code:"progression_save_unavailable"})}
+   }else if(!peer.accountId){
+    const current=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
+    const raised=advanceXp(current.level,current.xp,BELL_REWARD.xp);
+    current.level=raised.level;current.xp=raised.xp;current.coins+=BELL_REWARD.coins;
+    peer.trialProgress=current;
+    send(ws,{type:"progression_reward",scope:"session_only",source:"chimecross_harmony_bell",
+     earned:{...BELL_REWARD},revision});
+    send(ws,stateOf(peer));results.push({id:peer.id,scope:"session_only"});
+   }
+  }
+  return results;
+ }
+ return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,stateOf};
 }
-module.exports={createWorldProgression,rewardId,REWARD};
+module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD};

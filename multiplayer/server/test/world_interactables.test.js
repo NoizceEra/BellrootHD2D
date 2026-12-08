@@ -1,0 +1,72 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const {createWorldInteractables,BELL,WINDOW_MS,REST_MS}=require("../world_interactables");
+function fixture(){
+ let now=10000;
+ const out=[],finished=[],a={},b={},c={};
+ const make=(id,name)=>({id,name,joined:true,mode:"input_v1",x:BELL.x,z:BELL.z,accountId:null,characterId:null});
+ const p1=make("one","Moss"),p2=make("two","Fern"),p3=make("three","Ash");
+ const peers=new Map([[a,p1],[b,p2],[c,p3]]);
+ const world=createWorldInteractables({peers,send:(ws,msg)=>out.push({ws,msg}),clock:()=>now,
+  onComplete:(who,revision)=>finished.push({who,revision})});
+ const ring=(ws,p)=>world.handle(ws,p,{type:"world_interact",target_id:BELL.id});
+ return {a,b,c,p1,p2,p3,out,finished,world,ring,setNow:v=>{now=v}};
+}
+test("two distinct players activate a synchronized Harmony Bell once per rest cycle",async()=>{
+ const f=fixture();
+ f.world.onJoin(f.a);
+ assert.equal(f.out.at(-1).msg.phase,"ready");
+ f.ring(f.a,f.p1);
+ assert.equal(f.world.snapshot().phase,"gathering");
+ assert.deepEqual(f.world.snapshot().participants,["Moss"]);
+ f.ring(f.a,f.p1);
+ assert.equal(f.out.at(-1).msg.code,"bell_already_rung");
+ f.ring(f.b,f.p2);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(f.world.snapshot().phase,"resting");
+ assert.equal(f.finished.length,1);
+ assert.equal(f.finished[0].who.size,2);
+ assert(f.out.some(e=>e.ws===f.c&&e.msg.event==="harmony_activated"));
+ f.ring(f.c,f.p3);
+ assert.equal(f.out.at(-1).msg.code,"bell_resting");
+ f.setNow(10000+REST_MS+1);
+ f.world.update();
+ assert.equal(f.world.snapshot().phase,"ready");
+ f.ring(f.c,f.p3);
+ assert.equal(f.world.snapshot().phase,"gathering");
+});
+test("Harmony Bell enforces server-owned movement, selection, proximity and honest payloads",()=>{
+ const f=fixture();
+ f.p1.mode="legacy";
+ f.ring(f.a,f.p1);
+ assert.equal(f.out.at(-1).msg.code,"interaction_requires_server_movement");
+ f.p1.mode="input_v1";
+ f.world.handle(f.a,f.p1,{type:"world_interact",target_id:BELL.id,reward:999});
+ assert.equal(f.out.at(-1).msg.code,"invalid_world_interaction");
+ f.p1.x=100;
+ f.ring(f.a,f.p1);
+ assert.equal(f.out.at(-1).msg.code,"bell_out_of_range");
+ f.p1.x=BELL.x;
+ f.p1.accountId="account";f.p1.characterId=null;
+ f.ring(f.a,f.p1);
+ assert.equal(f.out.at(-1).msg.code,"interaction_requires_server_movement");
+ f.p1.accountId=null;
+ f.world.handle({},f.p1,{type:"world_interact",target_id:BELL.id});
+ assert.equal(f.out.at(-1).msg.code,"interaction_requires_server_movement");
+ assert.equal(f.world.snapshot().phase,"ready");
+});
+test("disconnect, selected-character swap and expiry remove incomplete participation",()=>{
+ const f=fixture();
+ f.ring(f.a,f.p1);
+ f.world.onDisconnect(f.a,f.p1);
+ assert.equal(f.world.snapshot().phase,"ready");
+ f.ring(f.b,f.p2);
+ f.world.onCharacterSwitch(f.p2);
+ assert.equal(f.world.snapshot().phase,"ready");
+ f.ring(f.c,f.p3);
+ f.setNow(10000+WINDOW_MS+1);
+ f.world.update();
+ assert.equal(f.world.snapshot().phase,"ready");
+ assert.equal(f.world.snapshot().participants.length,0);
+ assert.equal(f.finished.length,0);
+});

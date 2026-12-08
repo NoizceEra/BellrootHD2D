@@ -80,7 +80,8 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	var hp := clampi(int(data.get("hp", max_hp)), 0, max_hp)
 	bar.max_value = max_hp
 	bar.value = hp
-	hp_label.text = "%d / %d HP   ·   shared across players" % [hp, max_hp]
+	var contributors := maxi(0, int(data.get("contributor_count", 0)))
+	hp_label.text = "%d / %d HP   ·   %d adventurer%s fighting" % [hp, max_hp, contributors, "" if contributors == 1 else "s"]
 	strike.disabled = not input_mode or not player_near or hp <= 0
 	if hp <= 0:
 		status.text = "Sentinel resting. The grove will awaken again."

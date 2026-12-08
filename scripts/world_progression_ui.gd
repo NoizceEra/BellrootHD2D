@@ -71,6 +71,7 @@ func _ready() -> void:
 	v.add_child(scope_label)
 	event_label = Label.new()
 	event_label.text = ""
+	event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	event_label.add_theme_color_override("font_color", Color("e9bf68"))
 	event_label.add_theme_font_size_override("font_size", 12)
 	v.add_child(event_label)
@@ -101,8 +102,11 @@ func show_reward(data: Dictionary) -> void:
 	if event_label == null:
 		return
 	var earned: Dictionary = data.get("earned", {})
-	event_label.text = "+%d XP   ·   +%d Bells   ·   +1 Sentinel Leaf" % [
-		int(earned.get("xp", 0)), int(earned.get("coins", 0))]
+	var source := str(data.get("source", "grove_sentinel"))
+	var caption := "HARMONY BELL" if source == "chimecross_harmony_bell" else "GROVE SENTINEL"
+	var leaf_text := "   ·   +%d Sentinel Leaf" % int(earned.get("sentinel_leaf", 0)) if int(earned.get("sentinel_leaf", 0)) > 0 else ""
+	event_label.text = "%s  ·  +%d XP  ·  +%d Bells%s" % [
+		caption, int(earned.get("xp", 0)), int(earned.get("coins", 0)), leaf_text]
 	if reward_tween != null and reward_tween.is_running():
 		reward_tween.kill()
 	event_label.modulate = Color(1, 0.9, 0.58, 1)

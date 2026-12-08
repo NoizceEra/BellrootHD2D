@@ -78,3 +78,20 @@ test("encounter cannot use an unselected account or a detached socket to damage 
  encounter.handle(ws,peer,{type:"encounter_strike",target_id:"grove_sentinel"});
  assert.equal(encounter.state().hp,MAX_HP-CLASS_DAMAGE.hammer);
 });
+
+test("shared Sentinel contributor count follows active participants and character switches",()=>{
+ let now=8000;const messages=[],a={},b={};
+ const p1={id:"a",name:"Moss",joined:true,mode:"input_v1",classId:"bow",x:POSITION.x,z:POSITION.z};
+ const p2={id:"b",name:"Fern",joined:true,mode:"input_v1",classId:"hammer",x:POSITION.x,z:POSITION.z};
+ const encounter=createWorldEncounter({send:(ws,msg)=>messages.push({ws,msg}),peers:new Map([[a,p1],[b,p2]]),clock:()=>now});
+ assert.equal(encounter.state().contributor_count,0);
+ encounter.handle(a,p1,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(encounter.state().contributor_count,1);
+ encounter.handle(b,p2,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(encounter.state().contributor_count,2);
+ encounter.onCharacterSwitch(p1);
+ assert.equal(encounter.state().contributor_count,1);
+ encounter.onDisconnect(p2);
+ assert.equal(encounter.state().contributor_count,0);
+ assert(messages.some(x=>x.msg.type==="encounter_state"&&x.msg.contributor_count===2));
+});

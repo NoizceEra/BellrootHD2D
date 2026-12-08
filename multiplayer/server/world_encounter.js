@@ -30,7 +30,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
   const now=clock();
   return {type:"encounter_state",id:"grove_sentinel",name:"Grove Sentinel",
     x:POSITION.x,z:POSITION.z,hp,max_hp:MAX_HP,revision,
-    active:hp>0,respawn_at:hp<=0?downUntil:0,
+    active:hp>0,respawn_at:hp<=0?downUntil:0,contributor_count:contributors.size,
     phase:hp<=0?"resting":hp<=60?"rumbling":hp<=120?"stirring":"steady"};
  }
  function broadcast(){const snapshot=state();for(const [ws,p]of peers)if(p.joined)send(ws,snapshot)}
@@ -88,6 +88,8 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
   }
   return true;
  }
- return {handle,onJoin,update,state};
+ function onDisconnect(peer){if(peer.id&&contributors.delete(peer.id))broadcast()}
+ function onCharacterSwitch(peer){if(peer.id&&contributors.delete(peer.id))broadcast()}
+ return {handle,onJoin,onDisconnect,onCharacterSwitch,update,state};
 }
 module.exports={createWorldEncounter,POSITION,MAX_HP,CLASS_DAMAGE};

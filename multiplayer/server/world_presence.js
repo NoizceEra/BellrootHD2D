@@ -1,7 +1,8 @@
 "use strict";
 // Bellroot shared world: opt-in server-owned locomotion, compatible with
 // older client position packets until the web release is verified.
-// NOT authoritative for game combat, inventory, quests, or durable accounts.
+// Authoritative only for explicitly defined movement, Sentinel and Harmony Bell
+// event slices. Full RPG combat, loadout, inventory and economy remain separate.
 const { randomUUID,createHmac }=require("node:crypto");
 const { WebSocketServer,WebSocket }=require("ws");
 const { issueGuest,resumeGuest }=require("./guest_identity");
@@ -10,6 +11,7 @@ const { createWorldSocial }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
 const { createWorldParties }=require("./world_parties");
 const { createWorldProgression }=require("./world_progression");
+const { createWorldInteractables }=require("./world_interactables");
 const CAPACITY=24, MAX_PAYLOAD=9216, MAX_COORD=5000, MAX_SPEED=24;
 const CLASSES=new Set(["bellstaff","bow","blades","hammer","windhook","sage"]);
 const AOI_RADIUS=28, AOI_EXIT=34;
@@ -34,6 +36,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const encounter=createWorldEncounter({send:emit,peers,
   onDefeat:(contributors,revision)=>progression.awardDefeat(contributors,revision)});
  const parties=createWorldParties({send:emit,peers,near});
+ const interactables=createWorldInteractables({send:emit,peers,
+  onComplete:(participants,revision)=>progression.awardBellActivation(participants,revision)});
  function syncAOI(ws,peer){
   if(!activeWorld(peer))return;
   for(const [otherWs,other] of peers){
@@ -59,6 +63,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const ticker=setInterval(()=>{
   const now=Date.now(),elapsed=Math.min(150,now-lastTick);lastTick=now;
   encounter.update();
+  interactables.update();
   for(const [ws,peer] of peers){
    if(!peer.joined||peer.mode!=="input_v1"||peer.accountId&&repository&&!peer.characterId)continue;
    if(advance(peer,elapsed,now))moveNotice(ws,peer);
@@ -128,7 +133,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:CAPACITY,players:[summary(peer),...occupants(peer)],
-      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1","shared_progression_v1","shared_skill_cast_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
+      features:["presence","input_movement_v1","nearby_presence_v1","world_chat_v1","party_chat_v1","shared_encounter_v1","encounter_hit_events_v1","parties_v1","shared_progression_v1","shared_skill_cast_v1","world_interactables_v1",...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     emit(ws,welcome);
@@ -137,6 +142,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(activeWorld(peer)){
      social.onJoin(ws,peer);
      encounter.onJoin(ws);
+     interactables.onJoin(ws);
     }
     progression.onJoin(ws,peer);
     if(peer.accountId && repository){
@@ -147,11 +153,12 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     } finally {peer.joining=false;}
    }
    if(peer.accountId&&repository&&!peer.characterId&&
-      ["input","position","encounter_strike","encounter_skill","chat","party_invite","party_accept"].includes(msg.type)){
+      ["input","position","encounter_strike","encounter_skill","world_interact","chat","party_invite","party_accept"].includes(msg.type)){
     emit(ws,{type:"error",code:"character_selection_required"});return;
    }
    if(["chat","chat_mute","chat_report"].includes(msg.type) && social.handle(ws,peer,msg))return;
    if(["encounter_strike","encounter_skill"].includes(msg.type) && encounter.handle(ws,peer,msg))return;
+   if(msg.type==="world_interact" && interactables.handle(ws,peer,msg))return;
    if(["party_invite","party_accept","party_leave"].includes(msg.type) && parties.handle(ws,peer,msg))return;
    if(msg.type==="character_create" || msg.type==="character_select"){
     if(!repository || !peer.accountId){emit(ws,{type:"error",code:"account_required"});return}
@@ -174,6 +181,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        }
        if(ws.readyState!==WebSocket.OPEN||!peers.has(ws))return;
        const previouslySelected=Boolean(peer.characterId);
+       interactables.onCharacterSwitch(peer);
+       encounter.onCharacterSwitch(peer);
        peer.characterId=char.character_id;peer.name=char.handle;peer.classId=char.calling;
        peer.mode="input_v1";peer.x=savedX;peer.z=savedZ;
        peer.dx=0;peer.dz=0;peer.seq=-1;peer.lastIntentAt=0;peer.lastSaved=Date.now();
@@ -182,6 +191,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        await progression.onCharacterSelected(ws,peer);
        social.onJoin(ws,peer);
        encounter.onJoin(ws);
+       interactables.onJoin(ws);
        moveNotice(ws,peer);
        // Existing viewers need an avatar refresh only when switching characters;
        // initial selection already generated player_join in syncAOI().
@@ -219,6 +229,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   });
   ws.on("close",()=>{
    parties.onDisconnect(ws,peer);
+   interactables.onDisconnect(ws,peer);
+   encounter.onDisconnect(peer);
    clearTimeout(timeout);peers.delete(ws);
    if(peer.joined)for(const [otherWs,other]of peers)if(other.visible.delete(peer.id))
     emit(otherWs,{type:"player_leave",id:peer.id});

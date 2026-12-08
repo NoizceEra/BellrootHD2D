@@ -67,6 +67,10 @@ def main():
                 try:
                     page.goto(args.site, wait_until="domcontentloaded", timeout=30000)
                     page.locator("#player-name").fill(entry["name"], timeout=12000)
+                    # M28 acceptance uses the server-authoritative movement
+                    # preview needed for cooperative Bell and shared Sentinel.
+                    page.locator("#grove-trials").check(timeout=12000)
+                    entry["trials_enabled"] = True
                     page.locator("#play").click(timeout=12000)
                     entry["entry_clicked"] = True
                 except Exception as exc:

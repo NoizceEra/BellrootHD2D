@@ -6,6 +6,8 @@ const ChatUI := preload("res://scripts/world_chat_ui.gd")
 const EncounterUI := preload("res://scripts/world_encounter_ui.gd")
 const ConnectionUI := preload("res://scripts/world_connection_ui.gd")
 const ProgressUI := preload("res://scripts/world_progression_ui.gd")
+const BellUI := preload("res://scripts/world_bell_ui.gd")
+const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
 var game: Node
 var socket := WebSocketPeer.new()
@@ -23,6 +25,9 @@ var chat_ui: CanvasLayer
 var encounter_ui: CanvasLayer
 var connection_ui: CanvasLayer
 var progression_ui: CanvasLayer
+var bell_ui: CanvasLayer
+var bell_marker: Node3D
+var bell_state: Dictionary = {}
 var encounter_state: Dictionary = {}
 var peer_names: Dictionary = {}
 var pending_party_invite := ""
@@ -192,6 +197,16 @@ func _attach_progression() -> void:
 	progression_ui = ProgressUI.new()
 	add_child(progression_ui)
 
+func _attach_bell() -> void:
+	if bell_ui != null and is_instance_valid(bell_ui):
+		return
+	bell_ui = BellUI.new()
+	add_child(bell_ui)
+	bell_ui.ring_requested.connect(func():
+		_send({"type":"world_interact","target_id":"chimecross_harmony_bell"}))
+	bell_marker = BellMarker.new()
+	add_child(bell_marker)
+
 func shared_skill_cast(slot: int) -> void:
 	if not connected or not server_input_mode or not shared_skills_enabled or slot < 0 or slot > 3:
 		return
@@ -241,6 +256,7 @@ func _clear() -> void:
 	pending_party_invite = ""
 	party_member_count = 0
 	encounter_state.clear()
+	bell_state.clear()
 	shared_skills_enabled = false
 	last_server_position = Vector2.ZERO
 	last_ack_msec = 0
@@ -254,6 +270,12 @@ func _clear() -> void:
 	if progression_ui != null and is_instance_valid(progression_ui):
 		progression_ui.queue_free()
 		progression_ui = null
+	if bell_ui != null and is_instance_valid(bell_ui):
+		bell_ui.queue_free()
+		bell_ui = null
+	if bell_marker != null and is_instance_valid(bell_marker):
+		bell_marker.queue_free()
+		bell_marker = null
 	socket = WebSocketPeer.new()
 
 func _exit_tree() -> void:
@@ -302,6 +324,10 @@ func _process(delta: float) -> void:
 		var data: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:
 			_receive(data)
+	if connected and not bell_state.is_empty() and bell_ui != null and is_instance_valid(bell_ui) and game != null and game.player != null:
+		var bell_pos := Vector2(float(bell_state.get("x", 2.2)), float(bell_state.get("z", 1.8)))
+		var player_pos := Vector2(game.player.global_position.x, game.player.global_position.z)
+		bell_ui.apply_state(bell_state, server_input_mode, player_pos.distance_to(bell_pos) <= 3.0, identity)
 	if connected and not encounter_state.is_empty() and encounter_ui != null and is_instance_valid(encounter_ui) and game != null and game.player != null:
 		var p: Vector3 = game.player.global_position
 		var target := Vector2(float(encounter_state.get("x", 5.0)), float(encounter_state.get("z", 4.0)))
@@ -341,6 +367,8 @@ func _receive(data: Dictionary) -> void:
 				_attach_chat()
 			if "shared_encounter_v1" in data.get("features", []):
 				_attach_encounter()
+			if "world_interactables_v1" in data.get("features", []):
+				_attach_bell()
 			server_input_mode = str(data.get("movement_protocol", "legacy")) == "input_v1"
 			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
 			if server_input_mode:
@@ -382,7 +410,23 @@ func _receive(data: Dictionary) -> void:
 				progression_ui.show_reward(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var earned: Dictionary = data.get("earned", {})
-				chat_ui.show_notice("Shared Grove: +%d XP, +%d Bells, +1 Sentinel Leaf" % [int(earned.get("xp", 0)), int(earned.get("coins", 0))])
+				var source := str(data.get("source", "grove_sentinel"))
+				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else "Grove Sentinel"
+				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
+		"world_interactable_state":
+			if data.get("id", "") == "chimecross_harmony_bell":
+				bell_state = data.duplicate()
+		"world_interaction_event":
+			if data.get("id", "") == "chimecross_harmony_bell":
+				if bell_ui != null and is_instance_valid(bell_ui):
+					bell_ui.show_event(data)
+				if str(data.get("event", "")) == "harmony_activated":
+					if bell_marker != null and is_instance_valid(bell_marker):
+						bell_marker.celebrate()
+					if game != null and game.combat != null:
+						game.combat.ring(Vector3(2.2, 0.65, 1.8), 2.6, Color("eac77b"))
+					if chat_ui != null and is_instance_valid(chat_ui):
+						chat_ui.show_notice("Chimecross Harmony awakened by two adventurers!")
 		"encounter_state":
 			encounter_state = data.duplicate()
 		"encounter_hit":
