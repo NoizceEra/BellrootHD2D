@@ -1,0 +1,35 @@
+name: Bellroot SW07 production smoke
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 13,23 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bellroot-sw07-production-audit
+  cancel-in-progress: false
+
+jobs:
+  public-release-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install test-only WebSocket dependency
+        run: npm ci --prefix multiplayer/server --ignore-scripts --no-audit --no-fund
+      - name: Audit public game and world service (no privileged credentials)
+        run: node tools/sw07_release_audit.js --json=build/qa/sw07/release_audit.json
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sw07-release-audit
+          path: build/qa/sw07/release_audit.json
+          if-no-files-found: warn
+          retention-days: 14

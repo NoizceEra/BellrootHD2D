@@ -2,6 +2,14 @@
 
 **Owner mandate, December 7, 2026:** Bellroot is one shared world by default, not a solo game with an optional private co-op button. This supersedes the old *player-facing* solo-first mode order; it does not magically certify existing prototypes as a persistent MMO. Advance by verified gates and small production-safe releases.
 
+## SW07 production release-audit foundation — December 8, 2026
+- [x] Read-only production smoke automation: health, published Godot entry HTML, correct world endpoint, cross-origin HTTP 403, real two-guest world presence, release SHA and machine-readable evidence
+- [x] Manual initial audit passed **7/7**; release manifest SHA `a7a6685d3ad18d5a4848fd67ef85825fa9d5338e`
+- [x] Scheduled/manual GitHub Actions definition prepared on isolated feature branch; becomes active only after integration into default branch
+- [ ] **Full SW07 remains OPEN**: two Godot browser clients, mobile, accessibility, authenticated persistence, load/security and rollback acceptance
+
+See [SW07 production release-audit foundation](SW07_PRODUCTION_RELEASE_AUDIT_2026_12_08.md).
+
 ## Definition of a real shared world
 Players enter one seamless journey, establish a durable authenticated player identity, see and interact with each other at common coordinates, and share **server-owned** combats, NPCs, interactables, economy, quest/public events, parties and persistent progression. Local solo-only simulation must stop claiming authority once joined online. A network outage must not corrupt stored characters.
 
