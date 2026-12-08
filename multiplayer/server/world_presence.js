@@ -6,7 +6,7 @@
 const { randomUUID,createHmac }=require("node:crypto");
 const { WebSocketServer,WebSocket }=require("ws");
 const { issueGuest,resumeGuest }=require("./guest_identity");
-const { TICK_MS,SPAWN,normalizeIntent,advance }=require("./world_movement");
+const { TICK_MS,SPAWN,normalizeIntent,advance,mapConfig,standable }=require("./world_movement");
 const { createWorldSocial }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
 const { createWorldParties }=require("./world_parties");
@@ -91,7 +91,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   inst.interactables.update();
   for(const [ws,peer] of inst.peers){
    if(!peer.joined||peer.mode!=="input_v1"||peer.accountId&&repository&&!peer.characterId)continue;
-   if(advance(peer,elapsed,now))moveNotice(ws,peer);
+   if(advance(peer,elapsed,now,mapConfig(inst.map)))moveNotice(ws,peer);
    // Acks describe the authoritative position but must never flood a client
    // that is unable to keep up (background tab, slow phone, flaky connection).
    if(ws.readyState===WebSocket.OPEN&&ws.bufferedAmount<65536&&
@@ -101,7 +101,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    }
    if(repository && peer.accountId && peer.characterId && now-peer.lastSaved>3500){
      peer.lastSaved=now;
-     void repository.persistPosition(peer.accountId,peer.characterId,{x:peer.x,z:peer.z,regionId:"chimecross"}).catch(()=>{
+     void repository.persistPosition(peer.accountId,peer.characterId,{x:peer.x,z:peer.z,regionId:inst.map}).catch(()=>{
        emit(ws,{type:"error",code:"character_save_unavailable"});
      });
    }
@@ -223,11 +223,12 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       }else{
        const char=await repository.characterForAccount(peer.accountId,msg.character_id);
        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
-       const {BOUNDS,blocked,WORLD_BLOCKERS}=require("./world_movement");
-       const savedX=Number(char.pos_x),savedZ=Number(char.pos_z);
-       if(char.region_id!=="chimecross"||!Number.isFinite(savedX)||!Number.isFinite(savedZ)||
-          savedX<BOUNDS.minX||savedX>BOUNDS.maxX||savedZ<BOUNDS.minZ||savedZ>BOUNDS.maxZ||
-          blocked(savedX,savedZ,WORLD_BLOCKERS)){
+       // A character saved in the other region arrives at this map's spawn (sky-ferry
+       // travel); a saved position in this region must still be valid ground.
+       const cfg=mapConfig(peer.inst.map);
+       let savedX=Number(char.pos_x),savedZ=Number(char.pos_z);
+       if(char.region_id!==peer.inst.map){savedX=cfg.spawn.x;savedZ=cfg.spawn.z}
+       else if(!standable(cfg,savedX,savedZ)){
         emit(ws,{type:"error",code:"character_region_unavailable"});return;
        }
        if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;

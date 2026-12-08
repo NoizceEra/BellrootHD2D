@@ -33,7 +33,34 @@ function blocked(x,z,blockers,radius=PLAYER_RADIUS){
  }
  return false;
 }
-function advance(peer,elapsedMs,now,blockers=WORLD_BLOCKERS){
+const CLOUDGROVE=require("./cloudgrove_collision.json");
+if(CLOUDGROVE.version!==1||CLOUDGROVE.region!=="cloudgrove"||
+   !Array.isArray(CLOUDGROVE.walkable)||CLOUDGROVE.walkable.length!==27)
+ throw Error("Missing verified Cloudgrove walkable geometry");
+const CLOUDGROVE_WALKABLE=Object.freeze(CLOUDGROVE.walkable.map(rect=>Object.freeze({...rect})));
+// Per-map movement rules. Chimecross is open ground with wall blockers inside
+// fixed bounds; Cloudgrove is sky islands, so you may only stand on listed ground.
+const MAPS=Object.freeze({
+ chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:WORLD_BLOCKERS}),
+ cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE}),
+});
+function covered(x,z,rects){
+ for(const b of rects)if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ)return true;
+ return false;
+}
+// Whole footprint must be on ground: all four corners inside the walkable union.
+function standable(cfg,x,z,radius=PLAYER_RADIUS){
+ if(!Number.isFinite(x)||!Number.isFinite(z))return false;
+ if(cfg.walkable){
+  return covered(x-radius,z-radius,cfg.walkable)&&covered(x+radius,z-radius,cfg.walkable)&&
+   covered(x-radius,z+radius,cfg.walkable)&&covered(x+radius,z+radius,cfg.walkable);
+ }
+ const B=cfg.bounds;
+ return x>=B.minX&&x<=B.maxX&&z>=B.minZ&&z<=B.maxZ&&!blocked(x,z,cfg.blockers,radius);
+}
+function mapConfig(map){return MAPS[map]||MAPS.chimecross}
+function advance(peer,elapsedMs,now,area){
+ const cfg=Array.isArray(area)?{bounds:BOUNDS,blockers:area}:area||mapConfig(peer&&peer.map);
  if(!peer||peer.mode!=="input_v1"||!peer.joined)return false;
  if(!Number.isFinite(elapsedMs)||!Number.isFinite(now)||elapsedMs<=0)return false;
  const dt=Math.min(elapsedMs,200)/1000;
@@ -53,13 +80,14 @@ function advance(peer,elapsedMs,now,blockers=WORLD_BLOCKERS){
  let x=fromX,z=fromZ;
  const stepX=dx*distance/steps,stepZ=dz*distance/steps;
  for(let i=0;i<steps;i++){
-  const nx=Math.max(BOUNDS.minX,Math.min(BOUNDS.maxX,x+stepX));
-  if(!blocked(nx,z,blockers))x=nx;
-  const nz=Math.max(BOUNDS.minZ,Math.min(BOUNDS.maxZ,z+stepZ));
-  if(!blocked(x,nz,blockers))z=nz;
+  const B=cfg.bounds;
+  const nx=B?Math.max(B.minX,Math.min(B.maxX,x+stepX)):x+stepX;
+  if(standable(cfg,nx,z))x=nx;
+  const nz=B?Math.max(B.minZ,Math.min(B.maxZ,z+stepZ)):z+stepZ;
+  if(standable(cfg,x,nz))z=nz;
  }
  peer.x=x;peer.z=z;
  return x!==fromX||z!==fromZ;
 }
 module.exports={TICK_MS,SPEED,INPUT_TTL_MS,SPAWN,BOUNDS,PLAYER_RADIUS,WORLD_BLOCKERS,
- normalizeIntent,validBlocker,blocked,advance};
+ MAPS,mapConfig,standable,normalizeIntent,validBlocker,blocked,advance};

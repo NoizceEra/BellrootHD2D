@@ -118,9 +118,9 @@ func _cloud_tick(delta: float) -> void:
 	_send({"type":"save_put","data":JSON.stringify(local),"base_revision":cloud_revision})
 
 ## Fresh access token from the hosting page (web) or --world-token (native tests).
-## Account sessions are Chimecross-only: Cloudgrove joins stay anonymous.
+## Account sessions work on every map; the server owns movement on each.
 func _auth_token() -> String:
-	if auth_declined or joined_map != "chimecross":
+	if auth_declined or joined_map == "":
 		return ""
 	if OS.has_feature("web"):
 		var value: Variant = JavaScriptBridge.eval("(window.bellrootAuthToken && window.bellrootAuthToken()) || ''", true)

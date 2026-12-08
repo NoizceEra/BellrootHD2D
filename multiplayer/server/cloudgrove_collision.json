@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "region": "cloudgrove",
+  "source": "scripts/cloudgrove.gd",
+  "source_sha256": "2589e9b86fe1b83083bf97cc0f993c0d6efa54b617fea4e49637d218f1fb9f5e",
+  "spawn": {
+    "x": 30,
+    "z": -155
+  },
+  "walkable": [
+    {
+      "minX": 24,
+      "maxX": 36,
+      "minZ": -160,
+      "maxZ": -150
+    },
+    {
+      "minX": 16,
+      "maxX": 44,
+      "minZ": -184,
+      "maxZ": -166
+    },
+    {
+      "minX": 19,
+      "maxX": 41,
+      "minZ": -204,
+      "maxZ": -190
+    },
+    {
+      "minX": -6,
+      "maxX": 10,
+      "minZ": -184,
+      "maxZ": -166
+    },
+    {
+      "minX": 50,
+      "maxX": 66,
+      "minZ": -184,
+      "maxZ": -166
+    },
+    {
+      "minX": -28,
+      "maxX": -12,
+      "minZ": -181,
+      "maxZ": -167
+    },
+    {
+      "minX": 72,
+      "maxX": 88,
+      "minZ": -181,
+      "maxZ": -167
+    },
+    {
+      "minX": 21,
+      "maxX": 39,
+      "minZ": -144,
+      "maxZ": -131
+    },
+    {
+      "minX": 19,
+      "maxX": 41,
+      "minZ": -226,
+      "maxZ": -212
+    },
+    {
+      "minX": 94,
+      "maxX": 110,
+      "minZ": -181,
+      "maxZ": -167
+    },
+    {
+      "minX": -8,
+      "maxX": 14,
+      "minZ": -212,
+      "maxZ": -190
+    },
+    {
+      "minX": 46,
+      "maxX": 68,
+      "minZ": -212,
+      "maxZ": -190
+    },
+    {
+      "minX": -30,
+      "maxX": -12,
+      "minZ": -208,
+      "maxZ": -192
+    },
+    {
+      "minX": 46,
+      "maxX": 72,
+      "minZ": -244,
+      "maxZ": -220
+    },
+    {
+      "minX": 28,
+      "maxX": 32,
+      "minZ": -166,
+      "maxZ": -160
+    },
+    {
+      "minX": 28,
+      "maxX": 32,
+      "minZ": -190,
+      "maxZ": -184
+    },
+    {
+      "minX": 10,
+      "maxX": 16,
+      "minZ": -177,
+      "maxZ": -173
+    },
+    {
+      "minX": 44,
+      "maxX": 50,
+      "minZ": -177,
+      "maxZ": -173
+    },
+    {
+      "minX": 0,
+      "maxX": 4,
+      "minZ": -190,
+      "maxZ": -184
+    },
+    {
+      "minX": 56,
+      "maxX": 60,
+      "minZ": -190,
+      "maxZ": -184
+    },
+    {
+      "minX": 54,
+      "maxX": 60,
+      "minZ": -220,
+      "maxZ": -212
+    },
+    {
+      "minX": -12,
+      "maxX": -6,
+      "minZ": -176,
+      "maxZ": -172
+    },
+    {
+      "minX": 66,
+      "maxX": 72,
+      "minZ": -176,
+      "maxZ": -172
+    },
+    {
+      "minX": 28,
+      "maxX": 32,
+      "minZ": -150,
+      "maxZ": -144
+    },
+    {
+      "minX": 28,
+      "maxX": 32,
+      "minZ": -212,
+      "maxZ": -204
+    },
+    {
+      "minX": 88,
+      "maxX": 94,
+      "minZ": -176,
+      "maxZ": -172
+    },
+    {
+      "minX": -22,
+      "maxX": -18,
+      "minZ": -192,
+      "maxZ": -181
+    }
+  ]
+}
