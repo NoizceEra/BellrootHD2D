@@ -37,8 +37,9 @@ function createOidcVerifier({issuer,audience,jwksUrl,fetcher=fetch,clock=()=>Dat
     if(body.length>MAX_JWKS_BYTES)throw Error("jwks_too_large");
     const parsed=JSON.parse(body);
     if(!parsed||!Array.isArray(parsed.keys)||parsed.keys.length>64)throw Error("invalid_jwks");
-    keys=parsed.keys.filter(k=>k&&k.kty==="RSA" && typeof k.kid==="string"
-      && k.kid.length<=128 && (!k.use||k.use==="sig") && (!k.alg||k.alg==="RS256"));
+    // RS256 (RSA) and ES256 (P-256) only; the key type must match its declared algorithm.
+    keys=parsed.keys.filter(k=>k&&typeof k.kid==="string"&&k.kid.length<=128&&(!k.use||k.use==="sig")&&(
+      (k.kty==="RSA"&&(!k.alg||k.alg==="RS256"))||(k.kty==="EC"&&k.crv==="P-256"&&(!k.alg||k.alg==="ES256"))));
     expires=clock()+300000;
     return keys;
    }catch{throw Error("jwks_unavailable")}finally{clearTimeout(timeout)}
@@ -51,14 +52,19 @@ function createOidcVerifier({issuer,audience,jwksUrl,fetcher=fetch,clock=()=>Dat
   if(parts.length!==3||!parts.every(s=>VALID64.test(s)))throw Error("invalid_token");
   const [header,payload,signature]=parts;
   const h=decodeSegment(header);
-  if(h.alg!=="RS256"||typeof h.kid!=="string"||h.kid.length>128||!h.kid||h.crit||h.jku||h.jwk)
+  if((h.alg!=="RS256"&&h.alg!=="ES256")||typeof h.kid!=="string"||h.kid.length>128||!h.kid||h.crit||h.jku||h.jwk)
    throw Error("invalid_token");
   if(clock()>=expires)await refresh();
   let jwk=keys.find(k=>k.kid===h.kid);
   if(!jwk){await refresh();jwk=keys.find(k=>k.kid===h.kid)}
   if(!jwk)throw Error("unknown_key");
   let ok=false;
-  try{ok=verify("RSA-SHA256",Buffer.from(header+"."+payload),createPublicKey({key:jwk,format:"jwk"}),Buffer.from(signature,"base64url"))}
+  if((h.alg==="RS256")!==(jwk.kty==="RSA"))throw Error("invalid_token");
+  try{
+   const data=Buffer.from(header+"."+payload),key=createPublicKey({key:jwk,format:"jwk"}),sig=Buffer.from(signature,"base64url");
+   ok=h.alg==="RS256"?verify("RSA-SHA256",data,key,sig)
+    :sig.length===64&&verify("SHA256",data,{key,dsaEncoding:"ieee-p1363"},sig);
+  }
   catch{throw Error("invalid_token")}
   if(!ok)throw Error("invalid_token");
   const c=decodeSegment(payload),now=Math.floor(clock()/1000),skew=60;

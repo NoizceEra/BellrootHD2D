@@ -47,3 +47,27 @@ test("JWKS errors reject authentication without falling back to unsigned token",
  const v=createOidcVerifier({issuer,audience,jwksUrl,clock,fetcher:async()=>({ok:false,status:503})});
  await assert.rejects(v.verifyToken(jwt(base)),/jwks_unavailable/);
 });
+
+test("OIDC ES256 (Supabase-style P-256 keys) verifies, and algorithm confusion is rejected",async()=>{
+ const ec=generateKeyPairSync("ec",{namedCurve:"P-256"});
+ const ecJwk={...ec.publicKey.export({format:"jwk"}),kid:"test-ec",alg:"ES256",use:"sig"};
+ const encode=value=>Buffer.from(JSON.stringify(value)).toString("base64url");
+ const make=(claims,header,key=ec.privateKey)=>{
+  const data=encode(header)+"."+encode(claims);
+  return data+"."+sign("SHA256",Buffer.from(data),{key,dsaEncoding:"ieee-p1363"}).toString("base64url");
+ };
+ const instance=createOidcVerifier({issuer,audience,jwksUrl,clock,
+  fetcher:async()=>({ok:true,text:async()=>JSON.stringify({keys:[ecJwk,jwk]})})});
+ const hdr={alg:"ES256",kid:"test-ec",typ:"JWT"};
+ const ok=await instance.verifyToken(make(base,hdr));
+ assert.equal(ok.subject,"user-123");
+ // wrong signer, tampered claims, DER-encoded signature, and RS256 header pointed at the EC key
+ const other=generateKeyPairSync("ec",{namedCurve:"P-256"});
+ await assert.rejects(instance.verifyToken(make(base,hdr,other.privateKey)),/invalid_token/);
+ const t=make(base,hdr).split(".");
+ await assert.rejects(instance.verifyToken(t[0]+"."+encode({...base,sub:"evil"})+"."+t[2]),/invalid_token/);
+ const data=encode(hdr)+"."+encode(base);
+ await assert.rejects(instance.verifyToken(data+"."+sign("SHA256",Buffer.from(data),ec.privateKey).toString("base64url")),/invalid_token/);
+ await assert.rejects(instance.verifyToken(make(base,{alg:"RS256",kid:"test-ec",typ:"JWT"})),/invalid_token/);
+ await assert.rejects(instance.verifyToken(make({...base,aud:"other"},hdr)),/invalid_claims/);
+});
