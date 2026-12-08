@@ -21,27 +21,28 @@ func _ready() -> void:
 	add_child(root)
 
 	toggle_button = Button.new()
-	toggle_button.text = "World chat"
-	toggle_button.anchor_left = 1.0
-	toggle_button.anchor_right = 1.0
-	toggle_button.anchor_top = 1.0
-	toggle_button.anchor_bottom = 1.0
-	toggle_button.offset_left = -152.0
-	toggle_button.offset_top = -58.0
-	toggle_button.offset_right = -16.0
-	toggle_button.offset_bottom = -18.0
+	toggle_button.text = "Chat (0)"
+	toggle_button.add_theme_font_size_override("font_size", 11)
+	toggle_button.anchor_left = 0.5
+	toggle_button.anchor_right = 0.5
+	toggle_button.anchor_top = 0.0
+	toggle_button.anchor_bottom = 0.0
+	toggle_button.offset_left = 116.0
+	toggle_button.offset_top = 4.0
+	toggle_button.offset_right = 196.0
+	toggle_button.offset_bottom = 28.0
 	toggle_button.pressed.connect(_toggle)
 	root.add_child(toggle_button)
 
 	panel = PanelContainer.new()
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
-	panel.offset_left = -390.0
-	panel.offset_top = -292.0
-	panel.offset_right = -16.0
-	panel.offset_bottom = -66.0
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.0
+	panel.anchor_bottom = 0.0
+	panel.offset_left = -60.0
+	panel.offset_top = 32.0
+	panel.offset_right = 220.0
+	panel.offset_bottom = 250.0
 	panel.visible = false
 	root.add_child(panel)
 
@@ -87,7 +88,7 @@ func _ready() -> void:
 
 func _toggle() -> void:
 	panel.visible = not panel.visible
-	toggle_button.text = "Close chat" if panel.visible else "Grove chat (%d)" % nearby_players
+	toggle_button.text = "Close" if panel.visible else "Chat (%d)" % nearby_players
 	if panel.visible:
 		entry.grab_focus()
 	else:
@@ -99,7 +100,7 @@ func set_status(nearby_count: int, members: int) -> void:
 	if connection_status != null:
 		connection_status.text = "%d nearby · Party: %d" % [nearby_players, party_size]
 	if not panel.visible and toggle_button != null:
-		toggle_button.text = "Grove chat (%d)" % nearby_players
+		toggle_button.text = "Chat (%d)" % nearby_players
 
 func _send(value: String) -> void:
 	var message := value.strip_edges()

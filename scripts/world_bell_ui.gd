@@ -59,7 +59,8 @@ func _ready() -> void:
 func apply_state(data: Dictionary, input_mode: bool, player_near: bool, own_name: String) -> void:
 	if panel == null:
 		return
-	panel.visible = player_near
+	# Server-owned trials are opt-in via the input_v1 server mode; without it the card would be dead UI.
+	panel.visible = player_near and input_mode
 	if not player_near:
 		return
 	var people: Array = data.get("participants", [])

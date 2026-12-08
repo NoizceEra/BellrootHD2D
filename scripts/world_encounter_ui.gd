@@ -7,23 +7,27 @@ var bar: ProgressBar
 var strike: Button
 var status: Label
 var hit_label: Label
+var panel: PanelContainer
 
 func _ready() -> void:
 	layer = 19
-	var panel := PanelContainer.new()
-	panel.anchor_left = 0.0
-	panel.anchor_right = 0.0
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
-	panel.offset_left = 16.0
-	panel.offset_right = 280.0
-	panel.offset_top = -184.0
-	panel.offset_bottom = -16.0
+	panel = PanelContainer.new()
+	# Top-centre, below the status pill. The bottom-left belongs to the joystick
+	# and the top-left to the player card, so the event card lives here and only
+	# appears when the player is near the Sentinel.
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.0
+	panel.anchor_bottom = 0.0
+	panel.offset_left = -120.0
+	panel.offset_right = 120.0
+	panel.offset_top = 34.0
+	panel.offset_bottom = 34.0
+	panel.grow_vertical = Control.GROW_DIRECTION_END
 	if get_viewport().get_visible_rect().size.x < 620.0:
-		panel.offset_left = 8.0
-		panel.offset_right = 254.0
-		panel.offset_top = -267.0
-		panel.offset_bottom = -82.0
+		panel.offset_left = -50.0
+		panel.offset_right = 150.0
+	panel.visible = false
 	var parchment := StyleBoxFlat.new()
 	parchment.bg_color = Color(0.12, 0.16, 0.15, 0.94)
 	parchment.border_color = Color(0.72, 0.58, 0.34, 0.90)
@@ -83,6 +87,7 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	var contributors := maxi(0, int(data.get("contributor_count", 0)))
 	hp_label.text = "%d / %d HP   ·   %d adventurer%s fighting" % [hp, max_hp, contributors, "" if contributors == 1 else "s"]
 	strike.disabled = not input_mode or not player_near or hp <= 0
+	panel.visible = input_mode and player_near and hp > 0
 	if hp <= 0:
 		status.text = "Sentinel resting. The grove will awaken again."
 	elif not input_mode:

@@ -35,18 +35,10 @@ $GODOT_HEAD_INCLUDE
     </header>
     <h1>Bellroot</h1>
     <p class="lead">Explore the World Tree.<br>Hear the song of an age.</p>
-    <p class="story">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling, and follow the paths of a world waiting to be heard.</p>
-    <p class="alpha-pill">🌱 BELLROOT · SHARED-WORLD DEVELOPMENT PREVIEW</p>
-    <div class="world-entry" aria-label="Adventurer identity">
-      <label for="player-name">YOUR ADVENTURER NAME</label>
-      <input id="player-name" name="player-name" type="text" inputmode="text" autocomplete="nickname" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{2,20}" placeholder="Choose a name" aria-describedby="world-status">
-      <p id="world-status" role="status">The world is shared by default. Your story quests, inventory and main character progress currently save on this device.</p>
-      <label class="grove-trial-choice" for="grove-trials">
-        <input id="grove-trials" type="checkbox" aria-describedby="grove-trial-help">
-        <span><strong>Explore shared Grove trials</strong>
-        <small>Shared Sentinel combat and two-player Harmony Bell with server-controlled movement</small></span>
-      </label>
-      <p id="grove-trial-help" class="grove-trial-help">Optional preview: Harmony Bell and Sentinel trial XP, Bells and earned leaves reset when this connection ends. These are separate from your locally saved adventure; movement may feel different.</p>
+    <p class="story">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling and follow the paths of a world waiting to be heard.</p>
+    <div class="world-entry" aria-label="Create your character">
+      <label for="player-name">YOUR CHARACTER</label>
+      <input id="player-name" name="player-name" type="text" inputmode="text" autocomplete="nickname" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{2,20}" placeholder="Name your character">
     </div>
     <div class="actions">
       <button id="play" class="play" type="button">Enter Bellroot <span aria-hidden="true">→</span></button>
@@ -54,15 +46,13 @@ $GODOT_HEAD_INCLUDE
     </div>
     <nav class="social-links" aria-label="Follow Bellroot"><a href="https://x.com/Bellroot_Fun" target="_blank" rel="noopener noreferrer" data-track="x">Follow on X ↗</a><a href="https://www.tiktok.com/@bellroot_fun" target="_blank" rel="noopener noreferrer" data-track="tiktok">TikTok ↗</a><a href="#about-bellroot">Discover Bellroot ↓</a></nav>
     <div class="notes" aria-label="Before you begin">
-      <p><strong>Find your way</strong><span>WASD to move · E to interact · 1–4 for skills. Touch controls appear on mobile; landscape is recommended.</span></p>
-      <p><strong>Your journey stays with you</strong><span>Your story progress saves on this device. Shared Grove trial rewards are temporary until verified cloud accounts launch.</span></p>
+      <p><strong>Find your way</strong><span>WASD to move · E to interact · 1–4 for skills. Touch controls appear on mobile; play in landscape.</span></p>
     </div>
     <section id="about-bellroot" class="discovery" aria-label="About Bellroot">
       <p class="section-eyebrow">A WORLD BENEATH THE BRANCHES</p>
       <h2>Discover the world of Bellroot</h2>
       <div class="discovery-grid"><article><img src="/cloudgrove-discover.webp" width="640" height="438" loading="lazy" alt="Painted fantasy landscape of Cloudgrove"><h3>Explore living places</h3><p>Travel through places like Chimecross and Cloudgrove and follow the mysteries of the World Tree.</p></article><article><img src="/chimecross-discover.webp" width="640" height="438" loading="lazy" alt="Painted fantasy landscape of Chimecross"><h3>Choose your calling</h3><p>Develop skills and discover your preferred playstyle as the adventure takes shape.</p></article></div>
       <p class="community-invite">Be part of the story as it grows. Join the <a href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord-footer">Bellroot Discord community ↗</a> for development notes, discoveries and playtest feedback.</p>
-      <p class="alpha-disclaimer">Shared-world presence is available; the Grove Sentinel and two-adventurer Harmony Bell offer experimental server-owned combat, interactions and trial rewards, separate from the main adventure. Local story progression remains on this device. Permanent accounts, synchronized story inventory and quests are still in development.</p>
     </section>
     <noscript><p class="noscript">Enable JavaScript to play Bellroot in your browser.</p></noscript>
   </div>
@@ -116,7 +106,6 @@ window.addEventListener('DOMContentLoaded', () => {
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
       const args = ['--world-url=' + worldEndpoint, '--world-name=' + name];
-      if (by('grove-trials').checked) args.push('--world-movement=input_v1');
       await engine.startGame({canvas, args, onProgress(current, total) {
         if (total > 0) {
           progress.max = total;

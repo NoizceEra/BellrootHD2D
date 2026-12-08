@@ -15,19 +15,21 @@ var reward_tween: Tween
 func _ready() -> void:
 	layer = 21
 	panel = PanelContainer.new()
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
+	# Top-centre and only briefly visible after a reward, so it never parks on
+	# the minimap/notes (top-right), player card (top-left) or joystick.
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
 	panel.anchor_top = 0.0
 	panel.anchor_bottom = 0.0
-	panel.offset_left = -300.0
-	panel.offset_right = -16.0
-	panel.offset_top = 14.0
-	panel.offset_bottom = 178.0
+	panel.offset_left = -140.0
+	panel.offset_right = 140.0
+	panel.offset_top = 34.0
+	panel.offset_bottom = 34.0
+	panel.grow_vertical = Control.GROW_DIRECTION_END
 	if get_viewport().get_visible_rect().size.x < 620.0:
-		panel.offset_left = -265.0
-		panel.offset_right = -8.0
-		panel.offset_top = 83.0
-		panel.offset_bottom = 253.0
+		panel.offset_left = -40.0
+		panel.offset_right = 200.0
+	panel.visible = false
 	var parchment := StyleBoxFlat.new()
 	parchment.bg_color = Color(0.12, 0.16, 0.15, 0.93)
 	parchment.border_color = Color(0.72, 0.58, 0.34, 0.90)
@@ -109,6 +111,10 @@ func show_reward(data: Dictionary) -> void:
 		caption, int(earned.get("xp", 0)), int(earned.get("coins", 0)), leaf_text]
 	if reward_tween != null and reward_tween.is_running():
 		reward_tween.kill()
+	panel.visible = true
+	get_tree().create_timer(8.0).timeout.connect(func():
+		if panel != null and is_instance_valid(panel):
+			panel.visible = false)
 	event_label.modulate = Color(1, 0.9, 0.58, 1)
 	reward_tween = create_tween()
 	reward_tween.tween_property(event_label, "modulate:a", 0.25, 5.0)
