@@ -21,6 +21,7 @@ const Dungeon := preload("res://scripts/dungeon.gd")
 const Zones := preload("res://scripts/zones.gd")
 const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
+const Willowmere := preload("res://scripts/willowmere.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
 const Look := preload("res://scripts/look.gd")
 const Items := preload("res://scripts/items.gd")
@@ -974,6 +975,9 @@ func nearby_prompt() -> String:
 		return ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var willow_prompt := Willowmere.prompt(self)
+	if willow_prompt != "":
+		return willow_prompt
 	var it := nearby_item()
 	if not it.is_empty():
 		return "[E]  " + {"wood": "Gather Resonant Wood", "silver": "Gather Cloudsilver", "dew": "Pick a Dewberry",
@@ -1033,6 +1037,8 @@ func interact() -> void:
 		hud.dialog_panel.visible = false
 		return
 	if dungeon.interact() or dungeon.inside():
+		return
+	if Willowmere.interact(self):
 		return
 	var it := nearby_item()
 	if not it.is_empty():
@@ -1139,6 +1145,9 @@ func save_game() -> bool:
 		pos = dungeon.info().door + Vector3(0, 0, 1.4)
 	if Interiors.at(pos) != "":
 		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
+	# Older clients cannot safely load an unknown disconnected island.
+	if Willowmere.holds(pos):
+		pos = Willowmere.return_spot()
 	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": flags,
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,

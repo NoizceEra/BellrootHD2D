@@ -4,18 +4,21 @@ const SLOTS := ["top", "pants", "feet", "head", "face", "mouth", "staff"]
 const SLOT_LABELS := {"top": "Top", "pants": "Pants", "feet": "Footwear", "head": "Headwear",
 	"face": "Face", "mouth": "Mouth", "staff": "Weapon skin"}
 const OPTIONS := {
-	"top": {"barkplate": "Barkplate", "reedmantle": "Reedmantle", "mistward-mantle": "Mistward Mantle", "amberplate": "Amberplate", "moonweave-coat": "Moonweave Coat", "rosewood-cloak": "Rosewood Cloak"},
-	"pants": {"orchard-breeches": "Orchard Breeches", "reed-trousers": "Reed Trousers", "dusk-trousers": "Dusk Trousers", "amber-breeches": "Amber Breeches", "moon-trousers": "Moon Trousers"},
-	"feet": {"acorn-boots": "Acorn Boots", "mudstep-boots": "Mudstep Boots", "lantern-treads": "Lantern Treads", "brassstep-boots": "Brassstep Boots", "frost-treads": "Frost Treads"},
+	"top": {"barkplate": "Barkplate", "reedmantle": "Reedmantle", "mistward-mantle": "Mistward Mantle", "amberplate": "Amberplate", "moonweave-coat": "Moonweave Coat", "rosewood-cloak": "Rosewood Cloak", "willow-silk-coat": "Willow Silk Coat"},
+	"pants": {"orchard-breeches": "Orchard Breeches", "reed-trousers": "Reed Trousers", "dusk-trousers": "Dusk Trousers", "amber-breeches": "Amber Breeches", "moon-trousers": "Moon Trousers", "lotusweave-trousers": "Lotusweave Trousers"},
+	"feet": {"acorn-boots": "Acorn Boots", "mudstep-boots": "Mudstep Boots", "lantern-treads": "Lantern Treads", "brassstep-boots": "Brassstep Boots", "frost-treads": "Frost Treads", "reedlace-boots": "Reedlace Boots"},
 	"head": {"acorn-circlet": "Acorn Circlet", "mistcap": "Mistcap", "hollow-harvest": "Hollow Harvest",
-		"bellward-greathelm": "Bellward Greathelm", "hushwood-hood": "Hushwood Hood", "sunleaf-circlet": "Sunleaf Circlet", "twilight-cap": "Twilight Cap", "amber-greathelm": "Amber Greathelm", "willowleaf-cap": "Willowleaf Cap"},
-	"face": {"moss-carver-mask": "Moss-Carver Mask", "brass-spectacles": "Brass Spectacles", "porcelain-mask": "Porcelain Mask", "moonstone-mask": "Moonstone Mask", "silver-spectacles": "Silver Spectacles", "reedglass-mask": "Reedglass Mask"},
-	"mouth": {"reed-whistle": "Reed Whistle", "grass-blade": "Grass Blade", "amber-whistle": "Amber Whistle"},
+		"bellward-greathelm": "Bellward Greathelm", "hushwood-hood": "Hushwood Hood", "sunleaf-circlet": "Sunleaf Circlet", "twilight-cap": "Twilight Cap", "amber-greathelm": "Amber Greathelm", "willowleaf-cap": "Willowleaf Cap", "shellkeeper-circlet": "Shellkeeper Circlet"},
+	"face": {"moss-carver-mask": "Moss-Carver Mask", "brass-spectacles": "Brass Spectacles", "porcelain-mask": "Porcelain Mask", "moonstone-mask": "Moonstone Mask", "silver-spectacles": "Silver Spectacles", "reedglass-mask": "Reedglass Mask", "pearlveil-mask": "Pearlveil Mask"},
+	"mouth": {"reed-whistle": "Reed Whistle", "grass-blade": "Grass Blade", "amber-whistle": "Amber Whistle", "riversong-whistle": "Riversong Whistle"},
 	"staff": {"rootbound-staff": "Rootbound Staff", "tidebell-staff": "Tidebell Staff", "foxfire-staff": "Foxfire Staff", "moonfire-staff": "Moonfire Staff", "sunleaf-blade": "Sunleaf Blade", "moonweave-bow": "Moonweave Bow", "amber-maul": "Amber Maul", "silver-reedhook": "Silver Reedhook"}
 }
 const CLOSED_HEADS := ["hollow-harvest", "bellward-greathelm", "hushwood-hood", "amber-greathelm"]
 const WEAPON_FAMILIES := {"rootbound-staff":"staff","tidebell-staff":"staff","foxfire-staff":"staff","moonfire-staff":"staff","sunleaf-blade":"sword","moonweave-bow":"bow","amber-maul":"hammer","silver-reedhook":"hook"}
 const PRESETS := {
+	"Willowmere Court": {"top":"willow-silk-coat","pants":"lotusweave-trousers","feet":"reedlace-boots","head":"shellkeeper-circlet","face":"pearlveil-mask","mouth":"","staff":"tidebell-staff"},
+	"Shellwright Envoy": {"top":"reedmantle","pants":"lotusweave-trousers","feet":"reedlace-boots","head":"shellkeeper-circlet","face":"","mouth":"riversong-whistle","staff":"silver-reedhook"},
+	"Lanternkeeper": {"top":"willow-silk-coat","pants":"reed-trousers","feet":"lantern-treads","head":"willowleaf-cap","face":"pearlveil-mask","mouth":"riversong-whistle","staff":"foxfire-staff"},
 	"Willowmere Naturalist": {"top":"reedmantle","pants":"orchard-breeches","feet":"mudstep-boots","head":"willowleaf-cap","face":"reedglass-mask","mouth":"reed-whistle","staff":"tidebell-staff"},
 	"Silverwind Courier": {"top":"moonweave-coat","pants":"moon-trousers","feet":"frost-treads","head":"twilight-cap","face":"silver-spectacles","mouth":"","staff":"silver-reedhook"},
 	"Emberbell Knight": {"top":"amberplate","pants":"amber-breeches","feet":"brassstep-boots","head":"amber-greathelm","face":"","mouth":"","staff":"amber-maul"},

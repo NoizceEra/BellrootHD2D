@@ -886,6 +886,16 @@ func _expeditions() -> void:
 		else:
 			_button(body,"Accept",func(): _journey_action(func(): return Renaissance.accept(game.flags,id,game.player.level)),150.0,active=="" and game.player.level>=d.level)
 func _chronicles() -> void:
+	var Willow := preload("res://scripts/willowmere.gd")
+	hud._heading(body,"Willowmere - Reedgate",19,Color("ffd84a"))
+	_text(body,"Visit the Chimecross ferry at level 12. Read the three records to learn the shellwrights' history. Your journey always reloads at the return dock.",13,Color("c8c0e0"),340.0)
+	for id in Willow.SITES:
+		_text(body,Willow.SITES[id].name + (" - recorded" if id in game.flags.inspected_sites else " - undiscovered"),13,Color("bfe8c0"),340.0)
+	hud._heading(body,"Heritage journeys",17,Color("ffe08a"))
+	_text(body,"Frog: playable. Turtle and owl: future playable species; these records track story readiness, not character unlocks.",13,Color("c8c0e0"),340.0)
+	_text(body,"Turtle heritage: " + ("story-ready" if Willow.complete(game.flags) else "record all three Willowmere testimonies"),13,Color("bfe8c0"),340.0)
+	_text(body,"Owl heritage: " + ("story-ready" if game.flags.sky!="" and game.flags.sky_rep>=300 else "resolve Cloudgrove's oath and reach 300 reputation"),13,Color("bfe8c0"),340.0)
+	hud.divider(body)
 	hud._heading(body,"The Three Testimonies",19,Color("ffd84a"))
 	_text(body,"Elder Wren asks you to witness three branches of the Tree. Reedmarsh remembers the flood; Emberdeep guards the embers; Cloudgrove listens to the wind. Find all three before choosing which oath to carry.",14,Color("c8c0e0"),340.0)
 	for region in Renaissance.STORY_REGIONS:

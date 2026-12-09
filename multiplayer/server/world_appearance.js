@@ -22,12 +22,12 @@ const DEFAULT_LOOK = Object.freeze({
 // Seven positional FieldWardrobe slots mirror the Godot renderer. No paths,
  // arbitrary colors, scripts or stat data can enter this protocol.
 const FIELD_SLOTS=Object.freeze([
- ["barkplate","reedmantle","mistward-mantle","amberplate","moonweave-coat","rosewood-cloak"],
- ["orchard-breeches","reed-trousers","dusk-trousers","amber-breeches","moon-trousers"],
- ["acorn-boots","mudstep-boots","lantern-treads","brassstep-boots","frost-treads"],
- ["acorn-circlet","mistcap","hollow-harvest","bellward-greathelm","hushwood-hood","sunleaf-circlet","twilight-cap","amber-greathelm","willowleaf-cap"],
- ["moss-carver-mask","brass-spectacles","porcelain-mask","moonstone-mask","silver-spectacles","reedglass-mask"],
- ["reed-whistle","grass-blade","amber-whistle"],
+ ["barkplate","reedmantle","mistward-mantle","amberplate","moonweave-coat","rosewood-cloak", "willow-silk-coat"],
+ ["orchard-breeches","reed-trousers","dusk-trousers","amber-breeches","moon-trousers", "lotusweave-trousers"],
+ ["acorn-boots","mudstep-boots","lantern-treads","brassstep-boots","frost-treads", "reedlace-boots"],
+ ["acorn-circlet","mistcap","hollow-harvest","bellward-greathelm","hushwood-hood","sunleaf-circlet","twilight-cap","amber-greathelm","willowleaf-cap", "shellkeeper-circlet"],
+ ["moss-carver-mask","brass-spectacles","porcelain-mask","moonstone-mask","silver-spectacles","reedglass-mask", "pearlveil-mask"],
+ ["reed-whistle","grass-blade","amber-whistle", "riversong-whistle"],
  ["rootbound-staff","tidebell-staff","foxfire-staff","moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook"]
 ].map(a=>Object.freeze(a)));
 const SKIN_FAMILY=Object.freeze({"rootbound-staff":"staff","tidebell-staff":"staff","foxfire-staff":"staff","moonfire-staff":"staff","sunleaf-blade":"sword","moonweave-bow":"bow","amber-maul":"hammer","silver-reedhook":"hook"});

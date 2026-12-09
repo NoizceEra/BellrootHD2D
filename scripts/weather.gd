@@ -5,6 +5,7 @@ const Zones := preload("res://scripts/zones.gd")
 const Biome := preload("res://scripts/biome.gd")
 const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
+const Willowmere := preload("res://scripts/willowmere.gd")
 
 const INFO := {
 	"clear": {"name": "Clear dusk", "tip": "Calm. Healing +25%.", "color": Color("ffe08a")},
@@ -36,6 +37,8 @@ static func fx_sheet(w: String) -> String:
 	return id
 
 static func zone_at(p: Vector3) -> String:
+	if Willowmere.holds(p):
+		return Willowmere.NAME
 	if Cloudgrove.holds(p):
 		return Cloudgrove.NAME
 	var room := Interiors.at(p)
@@ -56,6 +59,7 @@ static func of_zone(zone: String, restored: bool) -> String:
 		if Zones.DUNGEONS[id].name == zone:
 			return "clear"
 	match zone:
+		"Willowmere": return "fog"
 		"Cloudgrove": return "wind"
 		"Orchard Boughs": return "wind"
 		"Weeping Roots": return "rain"

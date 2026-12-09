@@ -2,6 +2,7 @@ extends RefCounted
 ## Independent scene ownership for disconnected destinations. Shared mainland
 ## collision, quest state, actors, doorway geometry and network authority stay resident.
 const Cloud:=preload("res://scripts/cloudgrove.gd")
+const Willow:=preload("res://scripts/willowmere.gd")
 const Zones:=preload("res://scripts/zones.gd")
 const Rooms:=preload("res://scripts/interiors.gd")
 const Lite:=preload("res://scripts/lite.gd")
@@ -110,7 +111,10 @@ func ensure(id:String)->void:
 	else:
 		var first:=world.get_child_count()
 		var first_lamp:int=world.lamps.size()
-		world.build_arena(registry.entries[id].builder)
+		if id=="willowmere":
+			Willow.build(world)
+		else:
+			world.build_arena(registry.entries[id].builder)
 		var nodes:=world.get_children().slice(first)
 		var group:=Node3D.new()
 		group.name="Region_"+id.replace(":","_")

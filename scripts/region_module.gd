@@ -1,7 +1,7 @@
 extends RefCounted
 ## Data-only layout compiler. No executable script paths or arbitrary materials.
 const Catalog=preload("res://scripts/pack_catalog.gd")
-const MATERIALS=["cobble","wood","white","blue","gold","seed_glow"]
+const MATERIALS=["cobble","wood","white","blue","gold","seed_glow","grass","path","water","lily"]
 const KINDS=["box","prism","cylinder","tree","label"]
 static func number(v:Variant,lo:float,hi:float)->bool:
 	return (v is float or v is int) and is_finite(float(v)) and float(v)>=lo and float(v)<=hi

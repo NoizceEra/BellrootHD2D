@@ -125,7 +125,7 @@ func field_wardrobe_checks() -> void:
 			for pose: String in ([Compositor.POSES[Wardrobe.WEAPON_FAMILIES[key]]] if slot == "staff" else ["cast", "heavy", "melee", "shoot"]):
 				var stem := "res://art/field_wardrobe/%s_%s" % [pose, key]
 				sheets_ok = sheets_ok and ResourceLoader.exists(stem + ".png") and ResourceLoader.exists(stem + "_d.png")
-	check(pieces == 42 and sheets_ok, "all 42 Field Styles have color-depth sheets for their weapon poses")
+	check(pieces == 48 and sheets_ok, "all 48 Field Styles have color-depth sheets for their weapon poses")
 	for skin in ["moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook"]:
 		var family: String=Wardrobe.WEAPON_FAMILIES[skin]
 		var custom: Dictionary={}
@@ -1166,10 +1166,18 @@ func run() -> void:
 		e.reset()
 	var was: Vector3 = game.player.global_position
 	var rooms_ok := true
+	var house_before: Dictionary = game.flags.get("renaissance",{}).duplicate(true)
+	var house_coins: int = game.flags.coins
+	var Ren = preload("res://scripts/renaissance_journeys.gd")
 	for room in Rooms.LIST:
 		game.player.global_position = Rooms.LIST[room].door + Vector3(0, 0, 0.3)
 		for e in game.enemies:
 			e.target = null
+		if room == "bellkeeper_cottage" and not Ren.home_owned(game.flags):
+			check(Rooms.interact(game) and Rooms.at(game.player.global_position)=="" and game.hud.windows.mode=="home","unowned cottage requires a deed")
+			game.hud.windows.close()
+			game.flags.coins = maxi(game.flags.coins,Ren.HOME_PRICE)
+			check(Ren.buy_home(game.flags),"purchased cottage deed")
 		var went: bool = Rooms.interact(game) and Rooms.at(game.player.global_position) == room and game.zone_at(game.player.global_position) == Rooms.LIST[room].name
 		var spot := PhysicsPointQueryParameters3D.new()
 		spot.position = game.player.global_position + Vector3(0, 0.5, 0)
@@ -1179,6 +1187,8 @@ func run() -> void:
 		if not went:
 			print("room failed: ", room)
 		rooms_ok = rooms_ok and went
+	game.flags.renaissance = house_before
+	game.flags.coins = house_coins
 	check(rooms_ok, "every building can be entered and left")
 	game.player.global_position = Rooms.rest_spot("inn")
 	game.player.hp = 1.0

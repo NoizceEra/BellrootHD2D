@@ -90,6 +90,7 @@ func _ready() -> void:
 	_ground()
 	startup_stages["ground"]=Time.get_ticks_usec()-startup_at
 	_village()
+	preload("res://scripts/cloudgrove.gd")._landmark_label(self,Vector3(-8,1.8,1.2),"Willowmere ferry")
 	startup_stages["village"]=Time.get_ticks_usec()-startup_at
 	preload("res://scripts/chimecross_walls.gd").build(self)
 	_regions()

@@ -1,6 +1,7 @@
 ## Field notes for the Bellkeeper's Journal. These are local observations, not objective cosmology.
 ## Keep the Great Bell's origin, the Fracture's cause, and other civilizations' ages unresolved.
 const NOTES := {
+	"Willowmere": ["The kingdom beneath the reeds", "Willowmere keeps its histories in shells, lanterns and the slow movement of water. Its records disagree on the age of the Tree; no single testimony resolves the mystery."],
 	"Chimecross": ["Home, beneath the boughs", "The village teaches that the Bell keeps the Tree's seasons and years in step. The stopped wheel and thirsty soil suggest the song has faltered. Elder Wren says to help our neighbors before chasing the distant echoes."],
 	"Orchard Boughs": ["Too much of a good thing", "The orchard should grow and rest in turn. Now the branches crowd one another and the harvest is unsettled. Some farmers call it a sickness; others insist the Tree is trying to tell them something."],
 	"Weeping Roots": ["What the rain remembers", "Water runs through old stone beneath the roots. Travelers speak of markings where no village stood, and of stories washed away before anyone could write them down."],
