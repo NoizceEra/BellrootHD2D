@@ -24,6 +24,8 @@ var send_elapsed := 0.0
 var peers := {}
 var guest_session := ""
 var chat_ui: CanvasLayer
+var economy_ui: CanvasLayer
+var economy_enabled := false
 var social_ui: CanvasLayer
 var social_enabled := false
 var meet_ticket := ""
@@ -175,7 +177,7 @@ func _equipped_look() -> String:
 	return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -323,6 +325,17 @@ func _peer_id_for_name(name: String) -> String:
 	return found
 
 func _submit_chat(channel: String, message: String) -> void:
+	if message in ["/inventory", "/market", "/craft", "/trade"]:
+		if economy_enabled and not awaiting_character:
+			_attach_economy()
+			economy_ui.tabs.select(["/inventory","/market","/craft","/trade"].find(message))
+			economy_ui.show_panel()
+		else:
+			chat_ui.show_notice("Shared economy requires verified character storage.")
+		return
+	if message.begins_with("/trade "):
+		_request_trade(message.trim_prefix("/trade ").strip_edges())
+		return
 	if message in ["/friends", "/guild", "/social"]:
 		if social_enabled and not awaiting_character:
 			_attach_social()
@@ -419,6 +432,21 @@ func shared_skill_cast(slot: int) -> void:
 	if last_server_position.distance_to(center) <= 4.5:
 		_send({"type":"encounter_skill","target_id":str(encounter_state.get("id", "grove_sentinel")),"slot":slot})
 
+func _request_trade(handle: String) -> void:
+	var target := _peer_id_for_name(handle)
+	if economy_enabled and not target.is_empty():
+		_send({"type":"trade_open","target_id":target})
+	elif chat_ui != null:
+		chat_ui.show_notice("Nearby trade partner unavailable.")
+
+func _attach_economy() -> void:
+	if economy_ui != null and is_instance_valid(economy_ui):
+		return
+	economy_ui = preload("res://scripts/world_economy_ui.gd").new()
+	add_child(economy_ui)
+	economy_ui.requested.connect(func(packet: Dictionary): _send(packet))
+	economy_ui.trade_target.connect(_request_trade)
+
 func _attach_social() -> void:
 	if social_ui != null and is_instance_valid(social_ui):
 		return
@@ -477,6 +505,10 @@ func _clear() -> void:
 	pending_party_invite = ""
 	party_member_count = 0
 	encounter_state.clear()
+	economy_enabled = false
+	if economy_ui != null and is_instance_valid(economy_ui):
+		economy_ui.queue_free()
+	economy_ui = null
 	social_enabled = false
 	if social_ui != null and is_instance_valid(social_ui):
 		social_ui.queue_free()
@@ -629,6 +661,9 @@ func _receive(data: Dictionary) -> void:
 			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
 			social_enabled = "persistent_social_v1" in data.get("features", [])
+			economy_enabled = "economy_v1" in data.get("features", [])
+			if economy_enabled and chat_ui != null:
+				chat_ui.show_notice("Economy: /inventory, /market, /craft, /trade")
 			if social_enabled and chat_ui != null:
 				chat_ui.show_notice("Social: /friends, /guild, /g message")
 				if data.get("rendezvous_unavailable",false):
@@ -662,6 +697,9 @@ func _receive(data: Dictionary) -> void:
 		"character_created":
 			pass
 		"character_selected":
+			if economy_ui != null and is_instance_valid(economy_ui):
+				economy_ui.queue_free()
+				economy_ui = null
 			var saved: Dictionary = data.get("character", {})
 			identity = str(saved.get("handle", identity))
 			awaiting_character = false
@@ -735,6 +773,21 @@ func _receive(data: Dictionary) -> void:
 						game.combat.ring(Vector3(2.2, 0.65, 1.8), 2.6, Color("eac77b"))
 					if chat_ui != null and is_instance_valid(chat_ui):
 						chat_ui.show_notice("Chimecross Harmony awakened by two adventurers!")
+		"economy_state":
+			_attach_economy()
+			economy_ui.apply_state(data)
+		"economy_notice":
+			if economy_ui != null and is_instance_valid(economy_ui):
+				economy_ui.notice(str(data.get("notice","")))
+		"trade_state":
+			_attach_economy()
+			var needs_inventory: bool = economy_ui.state.is_empty()
+			economy_ui.apply_trade(data)
+			if needs_inventory:
+				_send({"type":"economy_get"})
+		"trade_closed":
+			if economy_ui != null and is_instance_valid(economy_ui):
+				economy_ui.close_trade(str(data.get("notice","Trade closed.")))
 		"social_state":
 			_attach_social()
 			social_ui.apply_state(data)
@@ -853,6 +906,8 @@ func _receive(data: Dictionary) -> void:
 				peers.erase(id)
 			_refresh_social_status()
 		"error":
+			if economy_ui != null and is_instance_valid(economy_ui) and str(data.get("code","")).begins_with("economy_"):
+				economy_ui.notice(str(data.get("code","")).replace("_"," "))
 			if social_ui != null and is_instance_valid(social_ui) and (str(data.get("code","")).begins_with("social_") or str(data.get("code","")).begins_with("guild_")):
 				social_ui.notice(str(data.get("code","")).replace("_"," "))
 			var code: String = str(data.get("code", "error"))

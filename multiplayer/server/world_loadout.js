@@ -9,6 +9,7 @@ const CALLINGS=Object.freeze({
  windhook:{weapon:"hook",armour:"medium",name:"Windhook"},
  sage:{weapon:"staff",armour:"light",name:"Bell Staff"}
 });
+const {items,compatible}=require("./world_economy_catalog");
 const WEAPON_LABEL={staff:"Staff",bow:"Bow",sword:"Blade",hammer:"Hammer",hook:"Hook"};
 const ARMOUR_LABEL={light:["Cloth Robe","Mistweave Robe","Chorus Vestment"],
  medium:["Leather Jerkin","Rootbark Jerkin","Chorus Leathers"],
@@ -22,6 +23,15 @@ function loadoutFor(peer){
    peer.progressionEpoch===(peer.selectionEpoch||0));
  const raw=ready?peer.trialProgress?.inventory?.sentinel_leaf:0;
  const leaves=Number.isSafeInteger(raw)&&raw>=0?raw:0;
+ const explicit=ready&&peer.trialProgress?.equipment;
+ if(explicit){
+  const get=slot=>{
+   const id=explicit[slot],i=items[id];
+   return i&&compatible(calling,id,slot)&&peer.trialProgress.inventory?.[id]>0?{id,tier:i.tier,name:i.name}:{id:"",tier:0,name:"Unequipped"};
+  };
+  const weapon=get("weapon"),armour=get("armour");
+  return {scope:"verified_character",ready,calling,leaves,weapon,armour,power_percent:weapon.tier*10,pulse_ward_percent:armour.tier*10,next_unlock:null,explicit:true};
+ }
  const weaponTier=leaves>=5?2:leaves>=1?1:0;
  const armourTier=leaves>=5?2:leaves>=3?1:0;
  return {scope:verified?"verified_character":"session_only",ready,calling,leaves,

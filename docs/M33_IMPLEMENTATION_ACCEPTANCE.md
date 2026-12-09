@@ -1,0 +1,24 @@
+# M33 — Authoritative economy, trading and crafting
+December 8, 2026. Bounded initial economy release candidate.
+
+## Implemented
+- 37 server-defined item types (5 materials, 32 equipment variants), 24 calling-specific recipes. Apprentice/Silverpeal/Chorus/Underroot tiers grant 0/10/20/30 percent weapon power or armour pulse ward. Owned equipped items determine actual shared combat stats; offline save/cosmetic data does not.
+- One-time legacy conversion grants starter and already-earned tier items under the character lock and stores explicit weapon/armour slots. Manual equip/unequip, ownership/calling checks. Legacy clients keep derived kits until schema ready; subsequent leaves are crafting materials, not automatic gear tiers. Starter gear cannot be sold/traded; last equipped copy cannot be sold/traded.
+- Chimecross arrival-gate merchant/crafting range (4 units), server prices and shared global per-item stock with one-hour restock. Root Fibre and Iron Bloom are purchasable; Silverpeal gear stock is ten each. Existing combat rewards remain server-earned; economic acquisitions bounded to 60 item stacks and 999 per stack (previously earned overflow is not destroyed); no offline wallet mint.
+- Server transaction for buy/sell/craft/equip/unequip with owned character row lock, bounded quantities, currency and material validation, exact request-ID replay signature, persistent mutation receipt. Legacy combat rewards use the same lock, and progression snapshots carry revisions to reject stale asynchronous refreshes.
+- Private 2-player trade (same instance, 4-unit proximity, verified accounts, no active dungeon), consent, up to eight item stacks and 100,000 Bells per offer, 90-second expiry, immutable confirmed revision, both confirmations reset after edits, cancellation on disconnect/switch/range, block checks at invitation and settlement. No persistent escrow; no asset reservation until final commit. Both character rows locked in stable order and final ownership rechecked; one atomic receipt and exchange, no client price or inventory writes.
+- Godot scrollable Field Satchel panel: inventory, gear, merchant, recipes, private trade offer/confirmation. Commands /inventory, /market, /craft, /trade and /trade Name.
+- Additive schema 004_economy.sql (equipment and stock, RLS enabled, no browser policies). Requires M32 schema; readiness gate keeps economy disabled until both exist. Existing production schemas not changed.
+
+## Verification
+- Six focused economy tests pass, including real local authenticated WebSockets with two-party trade, outsider isolation and reconnect.
+- Real disposable PostgreSQL 16.15 on local Ubuntu: all four existing/new schema migrations applied; 10 M32/M33 tables had RLS enabled. Competing stock purchases, unique receipt conflict rollback of stock/inventory/currency, overlapping trade double-spend prevention, concurrent reward and purchase all passed. No production accounts or database touched.
+- Reproducible local PostgreSQL harness: tools/m33_postgres_concurrency.js (explicit localhost test database only).
+- Final backend regression 134/134 passed, zero failures; Godot economy UI smoke and Web release export both passed.
+- Synthetic PostgreSQL pg_dump/pg_restore rehearsal restored item ownership, equipment, currency, stock, guild renown and receipt data; all ten new tables retained RLS. See tools/m33_postgres_restore.sh. Disposable test database server stopped cleanly. This is NOT a production backup.
+- Read-only live preflight: Vercel release manifest now reports M32 commit 021829b, Render reports M31 commit 298287e, and Supabase still has neither social nor economy tables. No production migration applied.
+
+## Remaining gates
+- Production backup/restore evidence, M32 and M33 additive migration, matching frontend/backend rollout, authenticated production economy/trade smoke and physical-device/accessibility testing. Vercel previously reported daily deployment cap; production remains unmodified until recovery evidence and release readiness.
+- Initial bounded catalog; no complete offline inventory synchronization, auction house, persistent trade escrow, dynamic NPC economy, cross-instance trades, or advanced crafting professions. Quest/material earned overflow preserved rather than silently deleted. RLS security was checked locally, production policies still need verification.
+- M34 development plan may proceed while these production gates remain explicit. Do not represent all M33 certification as complete.

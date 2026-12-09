@@ -1,0 +1,76 @@
+"use strict";
+const {randomUUID}=require("node:crypto");
+const {items,recipes,compatible}=require("./world_economy_catalog");
+const GATE={x:.6,z:1.8},TTL=90000;
+function createEconomyController({repository,everyone,send,clock=Date.now}){
+ const economy=repository?.economy,trades=new Map(),byPeer=new Map();
+ const identity=p=>({accountId:p.accountId,characterId:p.characterId});
+ const usable=p=>p?.joined&&p.economyEnabled&&p.accountId&&p.characterId&&p.progressionCharacterId===p.characterId&&!p.pendingCharacter&&!p.inst.dungeons.locked(p);
+ const near=(a,b)=>Number.isFinite(a.x)&&Number.isFinite(a.z)&&Number.isFinite(b.x)&&Number.isFinite(b.z)&&Math.hypot(a.x-b.x,a.z-b.z)<=4;
+ const same=(p,id)=>p.accountId===id.accountId&&p.characterId===id.characterId;
+ const member=p=>trades.get(byPeer.get(p.id));
+ const error=(ws,code)=>send(ws,{type:"error",code});
+ const close=(t,notice)=>{trades.delete(t.id);for(const x of t.members){byPeer.delete(x.p.id);send(x.ws,{type:"trade_closed",notice})}};
+ function current(t){return t.members.every(x=>everyone.get(x.ws)===x.p&&usable(x.p)&&same(x.p,x.identity))&&t.members[0].p.inst===t.members[1].p.inst&&near(t.members[0].p,t.members[1].p)}
+ function broadcast(t){for(const x of t.members){const other=t.members.find(y=>y!==x);send(x.ws,{type:"trade_state",id:t.id,phase:t.phase,revision:t.revision,expires_ms:Math.max(0,t.expires-clock()),partner:other.p.name,can_accept:t.phase==="invite"&&t.members[1]===x,offer:x.offer,other_offer:other.offer,confirmed:x.confirmed,other_confirmed:other.confirmed})}}
+ function update(){for(const t of trades.values())if(t.phase!=="settling"&&(t.expires<=clock()||!current(t)))close(t,"Trade expired or participant unavailable. No items reserved.")}
+ function disconnect(p){const t=member(p);if(t&&t.phase!=="settling")close(t,"Trade cancelled.")}
+ async function snapshot(ws,p){
+  const id=identity(p),epoch=p.selectionEpoch||0;
+  const state=await economy.snapshot(id),stock=await economy.market();
+  if(everyone.get(ws)!==p||!same(p,id)||(p.selectionEpoch||0)!==epoch)return;
+  send(ws,{type:"economy_state",...state,catalog:Object.values(items),recipes:Object.values(recipes).filter(r=>compatible(state.calling,r.output,items[r.output].kind)),stock,merchant:p.inst.map==="chimecross"&&near(p,GATE)});
+ }
+ async function refresh(ws,p,id){if(everyone.get(ws)===p&&same(p,id)){await p.inst.progression.onCharacterSelected(ws,p);await snapshot(ws,p)}}
+ async function handle(ws,p,msg){
+  if(!["economy_get","economy_action","trade_open","trade_accept","trade_offer","trade_confirm","trade_cancel"].includes(msg.type))return false;
+  if(!economy||!usable(p)){error(ws,"economy_account_required");return true}
+  update();
+  if(p.economyBusy||clock()-(p.lastEconomy||0)<400){error(ws,"economy_cooldown");return true}
+  p.economyBusy=true;p.lastEconomy=clock();
+  try{
+   if(msg.type==="economy_get"){await snapshot(ws,p);return true}
+   if(msg.type==="economy_action"){
+    if(member(p)?.phase==="settling")throw Error("economy_trade_busy");
+    if(["buy","sell","craft"].includes(msg.action)&&!(p.inst.map==="chimecross"&&near(p,GATE)))throw Error("economy_merchant_out_of_range");
+    const id=identity(p);await economy.mutate(id,msg.action,msg,msg.request_id);
+    await refresh(ws,p,id);send(ws,{type:"economy_notice",notice:"Transaction recorded."});return true;
+   }
+   let t=member(p);
+   if(msg.type==="trade_open"){
+    if(t)throw Error("economy_trade_busy");
+    const other=[...everyone].find(([s,q])=>q!==p&&q.id===msg.target_id&&usable(q)&&q.inst===p.inst&&near(p,q));
+    if(!other||member(other[1])||other[1].accountId===p.accountId)throw Error("economy_trade_unavailable");
+    if(repository.social&&await repository.social.ready()&&(await repository.social.blockedAccounts(p.accountId)).has(other[1].accountId))throw Error("economy_trade_blocked");
+    if(member(p)||member(other[1])||everyone.get(ws)!==p||everyone.get(other[0])!==other[1]||!usable(p)||!usable(other[1])||p.inst!==other[1].inst||!near(p,other[1]))throw Error("economy_trade_unavailable");
+    const make=(ws,p)=>({ws,p,identity:identity(p),offer:{coins:0,items:{}},confirmed:false});
+    t={id:randomUUID(),members:[make(ws,p),make(...other)],phase:"invite",revision:0,expires:clock()+TTL};
+    trades.set(t.id,t);for(const x of t.members)byPeer.set(x.p.id,t.id);broadcast(t);return true;
+   }
+   if(!t||msg.trade_id!==t.id||!current(t))throw Error("economy_trade_unavailable");
+   if(t.phase==="settling")throw Error("economy_trade_busy");
+   if(msg.type==="trade_cancel"){close(t,"Trade cancelled.");return true}
+   if(msg.type==="trade_accept"){
+    if(t.phase!=="invite"||t.members[1].p!==p)throw Error("economy_trade_unavailable");
+    t.phase="offer";t.revision++;broadcast(t);return true;
+   }
+   if(t.phase!=="offer"||msg.revision!==t.revision)throw Error("economy_trade_stale");
+   const x=t.members.find(x=>x.p===p);
+   if(msg.type==="trade_offer"){
+    x.offer=economy.validateOffer(msg.offer);t.revision++;for(const y of t.members)y.confirmed=false;broadcast(t);return true;
+   }
+   x.confirmed=true;
+   if(!t.members.every(y=>y.confirmed)){broadcast(t);return true}
+   t.phase="settling";broadcast(t);
+   const [a,b]=t.members;
+   try{await economy.settle(a.identity,b.identity,a.offer,b.offer,t.id)}
+   catch(e){close(t,"Trade rejected: "+(String(e.message).startsWith("economy_")?e.message:"storage unavailable"));return true}
+   close(t,"Trade completed atomically.");
+   await Promise.allSettled(t.members.map(y=>refresh(y.ws,y.p,y.identity)));return true;
+  }catch(e){error(ws,String(e.message).startsWith("economy_")?e.message:"economy_storage_unavailable")}
+  finally{p.economyBusy=false}
+  return true;
+ }
+ return {handle,update,disconnect,snapshot};
+}
+module.exports={createEconomyController};

@@ -113,7 +113,9 @@ func apply_state(data: Dictionary) -> void:
 		var weapon: Dictionary = loadout.get("weapon", {})
 		var armour: Dictionary = loadout.get("armour", {})
 		loadout_label.text = "%s / %s\nShared power +%d%% / Pulse ward %d%%" % [str(weapon.get("name", "")), str(armour.get("name", "")), int(loadout.get("power_percent", 0)), int(loadout.get("pulse_ward_percent", 0))]
-		if loadout.get("next_unlock") != null:
+		if loadout.get("explicit",false):
+			loadout_label.text += "\nManage owned equipment with /inventory"
+		elif loadout.get("next_unlock") != null:
 			loadout_label.text += "\nNext gear unlock: %d leaves" % int(loadout.get("next_unlock"))
 		else:
 			loadout_label.text += "\nFull Chorus kit unlocked"

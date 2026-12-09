@@ -31,6 +31,7 @@ function createWorldRepository(pool){
   }finally{client.release()}
  }
  const social=require("./world_social_repository").createSocialRepository(pool,tx);
+ const economy=require("./world_economy_repository").createEconomyRepository(pool,tx,social);
  function checkId(id){if(typeof id!=="string"||!UUID.test(id))throw Error("invalid_id")}
  async function ensureAccount(issuer,subject){
   if(typeof issuer!=="string"||typeof subject!=="string"||
@@ -79,13 +80,23 @@ function createWorldRepository(pool){
   return result.rows.length===1;
  }
  async function progressionForAccount(accountId,characterId){
-  const character=await characterForAccount(accountId,characterId);
-  if(!character)return null;
-  const inventory=await pool.query("SELECT item_id,quantity FROM character_inventory WHERE character_id=$1 ORDER BY item_id",[characterId]);
-  const quests=await pool.query("SELECT quest_id,stage FROM character_quests WHERE character_id=$1",[characterId]);
-  return {level:Number(character.level),xp:Number(character.xp),coins:Number(character.coins),
-   inventory:Object.fromEntries(inventory.rows.map(row=>[row.item_id,Number(row.quantity)])),
-   quests:Object.fromEntries(quests.rows.map(row=>[row.quest_id,Number(row.stage)]))};
+  checkId(accountId);checkId(characterId);
+  const hasEconomy=await economy.ready();
+  if(hasEconomy){
+   // One-time legacy conversion under the same lock used by economic writes.
+   if(!await characterForAccount(accountId,characterId))return null;
+   await economy.snapshot({accountId,characterId});
+  }
+  return tx(async c=>{
+   const character=(await c.query("SELECT level,xp,coins,revision FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId])).rows[0];
+   if(!character)return null;
+   const inventory=await c.query("SELECT item_id,quantity FROM character_inventory WHERE character_id=$1 ORDER BY item_id",[characterId]);
+   const quests=await c.query("SELECT quest_id,stage FROM character_quests WHERE character_id=$1",[characterId]);
+   const gear=hasEconomy?(await c.query("SELECT slot,item_id FROM economy_equipment WHERE character_id=$1",[characterId])).rows:null;
+   return {level:Number(character.level),xp:Number(character.xp),coins:Number(character.coins),revision:String(character.revision),
+    inventory:Object.fromEntries(inventory.rows.map(row=>[row.item_id,Number(row.quantity)])),
+    quests:Object.fromEntries(quests.rows.map(row=>[row.quest_id,Number(row.stage)])),...(gear?{equipment:Object.fromEntries(gear.map(r=>[r.slot,r.item_id]))}:{})};
+  });
  }
  // Internal-only operation; never exposed as a client message or HTTP endpoint.
  async function applyEarnedReward({accountId,characterId,mutationId,coins=0,xp=0,items={},quests={}}){
@@ -100,9 +111,9 @@ function createWorldRepository(pool){
   return tx(async client=>{
    const locked=await client.query("SELECT revision,level,coins,xp FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
    if(!locked.rows[0])throw Error("character_not_found");
-   const duplicate=await client.query("SELECT character_id,result FROM mutation_receipts WHERE mutation_id=$1",[mutationId]);
+   const duplicate=await client.query("SELECT character_id,kind,result FROM mutation_receipts WHERE mutation_id=$1",[mutationId]);
    if(duplicate.rows[0]){
-    if(duplicate.rows[0].character_id!==characterId)throw Error("mutation_conflict");
+    if(duplicate.rows[0].character_id!==characterId||duplicate.rows[0].kind!=="server_reward")throw Error("mutation_conflict");
     return {...duplicate.rows[0].result,duplicate:true};
    }
    const previous=locked.rows[0];
@@ -165,7 +176,7 @@ function createWorldRepository(pool){
    return {revision:have+1};
   });
  }
- return {social,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
+ return {social,economy,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
 }
 // Tolerant Postgres URL parser. Hosts hand out URLs whose passwords often contain raw @ # / ? %,
 // which WHATWG URL parsing rejects. The password runs to the LAST "@" before the host.

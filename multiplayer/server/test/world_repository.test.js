@@ -84,7 +84,7 @@ test("defeat progression, inventory and level-ups commit atomically with replay 
   characterId:char.character_id,mutationId:mutation,xp:125,coins:6,items:{sentinel_leaf:1},quests:{grove_vigil:1}});
  assert.equal(again.duplicate,true);
  const state=await repository.progressionForAccount(account,char.character_id);
- assert.deepEqual(state,{level:2,xp:5,coins:6,inventory:{sentinel_leaf:1},quests:{grove_vigil:1}});
+ assert.deepEqual(state,{level:2,xp:5,coins:6,revision:"1",inventory:{sentinel_leaf:1},quests:{grove_vigil:1}});
  await assert.rejects(repository.applyEarnedReward({accountId:account,characterId:char.character_id,
   mutationId:"93b08b32-9871-4a63-93b6-accb920b9686",items:{staff_of_power:1}}),/invalid_reward/);
  await repository.close();

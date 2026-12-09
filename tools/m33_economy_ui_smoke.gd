@@ -1,0 +1,50 @@
+extends SceneTree
+const World = preload("res://scripts/world_presence.gd")
+func _initialize() -> void:
+	call_deferred("_run")
+func _check(ok: bool,message: String) -> bool:
+	if not ok:
+		push_error("M33_UI_FAIL: "+message)
+		quit(1)
+	return ok
+func _run() -> void:
+	var world := World.new()
+	root.add_child(world)
+	world._attach_economy()
+	await process_frame
+	var ui: Variant = world.economy_ui
+	ui.show_panel()
+	var sent := [{}]
+	ui.requested.connect(func(packet: Dictionary): sent[0]=packet)
+	world._receive({"type":"economy_state","coins":50,"capacity":60,"merchant":true,"inventory":{"w_hammer0":1,"root_fibre":2},"equipment":{"weapon":"w_hammer0","armour":""},"catalog":[{"id":"w_hammer0","name":"Apprentice Hammer","kind":"weapon","tier":0},{"id":"root_fibre","name":"Root Fibre","kind":"material","buy":4,"sell":1},{"id":"w_hammer1","name":"Silverpeal Hammer","kind":"weapon","tier":1}],"recipes":[{"id":"w_hammer1","coins":6,"materials":{"root_fibre":2}}],"stock":[{"id":"root_fibre","remaining":100}]})
+	if not _check(ui.panel.visible and ui.heading.text.contains("50 BELLS"),"inventory panel"):
+		return
+	ui.tabs.select(1)
+	ui._render()
+	var buy: Button = null
+	for child in ui.body.get_children():
+		if child is Button and child.text.begins_with("Buy"):
+			buy=child
+	if not _check(buy!=null and not buy.disabled,"merchant"):
+		return
+	buy.pressed.emit()
+	if not _check(sent[0].get("action")=="buy" and sent[0].get("request_id","").length()==36,"purchase nonce"):
+		return
+	ui.tabs.select(2)
+	ui._render()
+	var craft: Button = null
+	for child in ui.body.get_children():
+		if child is Button and child.text=="Craft":
+			craft=child
+	if not _check(craft!=null and not craft.disabled,"crafting"):
+		return
+	world._receive({"type":"trade_state","id":"qa","phase":"offer","revision":2,"partner":"Fern","offer":{"coins":0,"items":{}},"other_offer":{"coins":5,"items":{}}})
+	if not _check(ui.tabs.selected==3 and ui.trade.revision==2,"private trade panel"):
+		return
+	world._receive({"type":"trade_closed","notice":"Trade completed."})
+	if not _check(ui.trade.is_empty(),"trade cleanup"):
+		return
+	world.queue_free()
+	await process_frame
+	print("M33_ECONOMY_UI_SMOKE_PASS")
+	quit(0)

@@ -169,3 +169,9 @@ See [M32 implementation and acceptance](M32_IMPLEMENTATION_ACCEPTANCE.md). Frien
 
 ## M33 — Economy, trading and crafting (next plan)
 See [M33 plan](M33_ECONOMY_TRADING_CRAFTING.md). Development plan recorded; prior release gates remain explicit.
+
+### M33 — Initial authoritative economy release candidate
+See [M33 implementation and acceptance](M33_IMPLEMENTATION_ACCEPTANCE.md). Explicit owned gear, transactional merchant/crafting, revision-confirmed private trade, Godot field satchel and actual local PostgreSQL concurrency checks. Production migrations/backup and device gates remain open.
+
+## M34 — Living world and regional expansion (next plan)
+See [M34 plan](M34_LIVING_WORLD_AND_REGIONAL_EXPANSION.md). Regional narrative, ecology, dynamic events, traversable dungeon content and environment improvements; implementation not yet started.

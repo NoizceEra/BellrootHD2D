@@ -1,0 +1,152 @@
+"use strict";
+const {items,recipes,compatible,defaults,CAP,STACK,MAX_COINS}=require("./world_economy_catalog");
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const fail=code=>{throw Error(code)};
+const qty=n=>Number.isSafeInteger(n)&&n>=1&&n<=99;
+const safeCoins=n=>Number.isSafeInteger(n)&&n>=0&&n<=MAX_COINS;
+function createEconomyRepository(pool,tx,social){
+ const rows=async(c,q,a=[])=> (await c.query(q,a)).rows;
+ const one=async(c,q,a=[])=> (await rows(c,q,a))[0]||null;
+ let enabled=false,checked=0,checking=null;
+ async function ready(){
+  if(enabled)return true;if(checking)return checking;if(Date.now()-checked<15000)return false;checked=Date.now();
+  checking=(async()=>{try{if(social&&!await social.ready())return false;await pool.query("SELECT 1 FROM economy_equipment LIMIT 0");await pool.query("SELECT 1 FROM economy_stock LIMIT 0");enabled=true;return true}catch{return false}finally{checking=null}})();return checking;
+ }
+ async function lock(c,identity){
+  if(!UUID.test(identity.accountId||"")||!UUID.test(identity.characterId||""))fail("economy_invalid_identity");
+  const row=await one(c,"SELECT character_id,calling,coins,revision FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[identity.accountId,identity.characterId]);
+  if(!row)fail("economy_character_not_found");return {...row,coins:Number(row.coins)};
+ }
+ async function inventory(c,id){return Object.fromEntries((await rows(c,"SELECT item_id,quantity FROM character_inventory WHERE character_id=$1",[id])).map(r=>[r.item_id,Number(r.quantity)]))}
+ async function equipment(c,id){return Object.fromEntries((await rows(c,"SELECT slot,item_id FROM economy_equipment WHERE character_id=$1",[id])).map(r=>[r.slot,r.item_id]))}
+ async function init(c,row){
+  const id=row.character_id,gear=await equipment(c,id);
+  if(Object.keys(gear).length)return gear;
+  const owned=await inventory(c,id),starter=defaults(row.calling),leaves=owned.sentinel_leaf||0;
+  // One-time conversion of the old server-earned tiers; retain starter kit.
+  for(const [slot,base]of Object.entries(starter)){
+   const tier=leaves>=5?2:leaves>=(slot==="weapon"?1:3)?1:0,chosen=base.slice(0,-1)+tier;
+   for(const item of new Set([base,chosen]))if(!owned[item])await c.query("INSERT INTO character_inventory(character_id,item_id,quantity) VALUES($1,$2,1)",[id,item]);
+   await c.query("INSERT INTO economy_equipment(character_id,slot,item_id) VALUES($1,$2,$3)",[id,slot,chosen]);gear[slot]=chosen;
+  }
+  return gear;
+ }
+ async function snapshot(identity){
+  return tx(async c=>{const row=await lock(c,identity),gear=await init(c,row);return {coins:row.coins,inventory:await inventory(c,row.character_id),equipment:gear,calling:row.calling,capacity:CAP,stack_limit:STACK}});
+ }
+ async function currentEquipment(id){return enabled?equipment(pool,id):null}
+ function delta(bag,id,n){
+  const next=(bag[id]||0)+n;
+  if(!items[id]||next<0)fail("economy_missing_item");
+  if(n>0&&next>STACK)fail("economy_stack_limit");
+  if(next===0)delete bag[id];else bag[id]=next;
+ }
+ function validateBag(before,after,gear){
+  if(Object.keys(after).length>Math.max(CAP,Object.keys(before).length))fail("economy_inventory_full");
+  for(const id of Object.values(gear))if(id&&!after[id])fail("economy_item_equipped");
+ }
+ async function saveBag(c,id,before,after){
+  for(const item of new Set([...Object.keys(before),...Object.keys(after)])){
+   if(before[item]===after[item])continue;
+   if(!after[item])await c.query("DELETE FROM character_inventory WHERE character_id=$1 AND item_id=$2",[id,item]);
+   else await c.query("INSERT INTO character_inventory(character_id,item_id,quantity) VALUES($1,$2,$3) ON CONFLICT(character_id,item_id) DO UPDATE SET quantity=EXCLUDED.quantity",[id,item,after[item]]);
+  }
+ }
+ async function receipt(c,id,mutation,kind,signature){
+  if(!UUID.test(mutation||""))fail("economy_invalid_receipt");
+  const old=await one(c,"SELECT character_id,kind,result FROM mutation_receipts WHERE mutation_id=$1",[mutation]);
+  if(!old)return null;
+  if(old.character_id!==id||old.kind!==kind||old.result.signature!==signature)fail("economy_receipt_conflict");
+  return {...old.result,duplicate:true};
+ }
+ async function writeReceipt(c,id,mutation,kind,result,coins){
+  const updated=await one(c,"UPDATE player_characters SET coins=$2,revision=revision+1,updated_at=now() WHERE character_id=$1 RETURNING revision",[id,coins]);
+  await c.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,$3,$4,$5)",[mutation,id,kind,updated.revision,JSON.stringify(result)]);
+ }
+ async function stock(c,i,amount){
+  let row=await one(c,"SELECT remaining,restock_at FROM economy_stock WHERE item_id=$1 FOR UPDATE",[i.id]);
+  const now=Date.now();
+  if(!row){await c.query("INSERT INTO economy_stock(item_id,remaining,restock_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[i.id,i.stock,new Date(now+3600000)]);row=await one(c,"SELECT remaining,restock_at FROM economy_stock WHERE item_id=$1 FOR UPDATE",[i.id])}
+  let remaining=Number(row.remaining),restock=new Date(row.restock_at);
+  if(restock.getTime()<=now){remaining=i.stock;restock=new Date(now+3600000)}
+  if(remaining<amount)fail("economy_out_of_stock");
+  await c.query("UPDATE economy_stock SET remaining=$2,restock_at=$3 WHERE item_id=$1",[i.id,remaining-amount,restock]);
+ }
+ async function mutate(identity,action,data,mutation){
+  if(!["buy","sell","craft","equip","unequip"].includes(action))fail("economy_invalid_action");
+  const signature=JSON.stringify([action,data.item_id||null,data.quantity??null,data.slot||null]);
+  return tx(async c=>{
+   const row=await lock(c,identity),id=row.character_id,old=await receipt(c,id,mutation,"economy",signature);if(old)return old;
+   const gear=await init(c,row),before=await inventory(c,id),bag={...before};let coins=row.coins;
+   const i=items[data.item_id];let purchase=null,gearSlot=null;
+   if(action==="equip"){
+    if(!i||!compatible(row.calling,i.id,i.kind)||!bag[i.id])fail("economy_incompatible_item");
+    gear[i.kind]=i.id;gearSlot=i.kind;
+   }else if(action==="unequip"){
+    if(!["weapon","armour"].includes(data.slot))fail("economy_invalid_action");
+    gear[data.slot]="";gearSlot=data.slot;
+   }else if(action==="craft"){
+    const r=recipes[data.item_id];if(!r)fail("economy_invalid_recipe");
+    if(!compatible(row.calling,r.output,items[r.output].kind))fail("economy_incompatible_item");
+    if(coins<r.coins)fail("economy_insufficient_coins");
+    for(const [id,n]of Object.entries(r.materials))delta(bag,id,-n);
+    delta(bag,r.output,1);coins-=r.coins;
+   }else{
+    const amount=data.quantity;if(!qty(amount)||!i||!(i[action]>0))fail("economy_invalid_item");
+    if(action==="buy"){
+     if(coins<i.buy*amount)fail("economy_insufficient_coins");
+     delta(bag,i.id,amount);coins-=i.buy*amount;purchase=[i,amount];
+    }else{delta(bag,i.id,-amount);coins+=i.sell*amount}
+   }
+   if(!safeCoins(coins))fail("economy_coin_limit");
+   validateBag(before,bag,gear);if(purchase)await stock(c,...purchase);
+   if(gearSlot)await c.query("UPDATE economy_equipment SET item_id=$3 WHERE character_id=$1 AND slot=$2",[id,gearSlot,gear[gearSlot]]);
+   await saveBag(c,id,before,bag);
+   const result={signature,action,coins,inventory:bag,equipment:gear};
+   await writeReceipt(c,id,mutation,"economy",result,coins);return result;
+  });
+ }
+ function validateOffer(value){
+  if(!value||typeof value!=="object"||Array.isArray(value)||!safeCoins(value.coins)||value.coins>100000||!value.items||typeof value.items!=="object"||Array.isArray(value.items))fail("economy_invalid_offer");
+  const entries=Object.entries(value.items);if(entries.length>8||entries.some(([id,n])=>!items[id]||items[id].tier===0||!qty(n)))fail("economy_invalid_offer");
+  return {coins:value.coins,items:Object.fromEntries(entries.sort(([a],[b])=>a.localeCompare(b)))};
+ }
+ async function settle(a,b,offerA,offerB,mutation){
+  if(a.accountId===b.accountId||a.characterId===b.characterId)fail("economy_invalid_trade");
+  const oa=validateOffer(offerA),ob=validateOffer(offerB);
+  const signature=JSON.stringify([a.characterId,b.characterId,oa,ob]);
+  const socialReady=social&&await social.ready();
+  if(social&&!socialReady)fail("economy_social_unavailable");
+  if(!oa.coins&&!ob.coins&&!Object.keys(oa.items).length&&!Object.keys(ob.items).length)fail("economy_empty_trade");
+  return tx(async c=>{
+   // All economic and combat writers share character row locks; trades acquire both in stable order.
+   const locked={};for(const p of [a,b].sort((x,y)=>x.characterId.localeCompare(y.characterId)))locked[p.characterId]=await lock(c,p);
+   const old=await receipt(c,a.characterId,mutation,"economy_trade",signature);if(old)return old;
+   if(socialReady){
+    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+    if(await one(c,"SELECT blocker FROM social_blocks WHERE (blocker=$1 AND blocked=$2) OR (blocker=$2 AND blocked=$1)",[a.accountId,b.accountId]))fail("economy_trade_blocked");
+   }
+   const plans=[];
+   for(const [p,give,take]of [[a,oa,ob],[b,ob,oa]]){
+    const row=locked[p.characterId],gear=await init(c,row),before=await inventory(c,p.characterId),bag={...before};
+    if(row.coins<give.coins)fail("economy_insufficient_coins");
+    // Outgoing ownership checked before incoming transfers, even for identical items.
+    for(const [id,n]of Object.entries(give.items)){delta(bag,id,-n);if(Object.values(gear).includes(id)&&!bag[id])fail("economy_item_equipped")}
+    for(const [id,n]of Object.entries(take.items))delta(bag,id,n);
+    const coins=row.coins-give.coins+take.coins;if(!safeCoins(coins))fail("economy_coin_limit");
+    validateBag(before,bag,gear);plans.push({p,before,bag,coins});
+   }
+   for(const plan of plans)await saveBag(c,plan.p.characterId,plan.before,plan.bag);
+   const result={signature,action:"trade",settled:true};
+   await writeReceipt(c,a.characterId,mutation,"economy_trade",result,plans[0].coins);
+   await c.query("UPDATE player_characters SET coins=$2,revision=revision+1,updated_at=now() WHERE character_id=$1",[b.characterId,plans[1].coins]);return result;
+  });
+ }
+ async function market(){
+  const stockRows=await rows(pool,"SELECT item_id,remaining,restock_at FROM economy_stock");
+  const stock=Object.fromEntries(stockRows.map(r=>[r.item_id,new Date(r.restock_at).getTime()<=Date.now()?items[r.item_id]?.stock||0:Number(r.remaining)]));
+  return Object.values(items).filter(i=>i.buy).map(i=>({id:i.id,remaining:stock[i.id]??i.stock}));
+ }
+ return {ready,snapshot,currentEquipment,mutate,settle,validateOffer,market};
+}
+module.exports={createEconomyRepository};

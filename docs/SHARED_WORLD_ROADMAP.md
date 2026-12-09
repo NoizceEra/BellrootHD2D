@@ -167,3 +167,12 @@ See [M31 implementation](M31_IMPLEMENTATION_ACCEPTANCE.md), [M32 plan](M32_FRIEN
 - [x] Scrollable Godot social panel and chat commands; local authenticated socket tests.
 - [ ] Production backup/restore, additive schema activation, matched deployments and physical-device acceptance.
 See [M32 implementation](M32_IMPLEMENTATION_ACCEPTANCE.md), [M33 plan](M33_ECONOMY_TRADING_CRAFTING.md).
+
+### M33 — Initial economy and trading
+- [x] Owned explicit weapon/armour and legacy tier conversion; server catalog and recipes.
+- [x] Transactional merchant stock, prices, crafting, currency and receipts.
+- [x] Consent-based private trade, revision confirmation, atomic settlement and cancellation.
+- [x] Real local PostgreSQL concurrent stock, receipt rollback, trade and reward/purchase checks.
+- [x] Godot field satchel and authenticated local multi-peer trade tests.
+- [ ] Production backup/restore, M32/M33 additive migration, matching release and device acceptance.
+See [M33 implementation](M33_IMPLEMENTATION_ACCEPTANCE.md), [M34 plan](M34_LIVING_WORLD_AND_REGIONAL_EXPANSION.md).

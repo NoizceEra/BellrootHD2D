@@ -1,0 +1,162 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const {randomUUID}=require("node:crypto"),{newDb,DataType}=require("pg-mem"),fs=require("node:fs"),path=require("node:path");
+const {createWorldRepository}=require("../world_repository");
+const {createEconomyController}=require("../world_economy_controller");
+const {loadoutFor,damageWithLoadout}=require("../world_loadout");
+async function fixture(){
+ const db=newDb();
+ db.public.registerFunction({name:"hashtextextended",args:[DataType.text,DataType.integer],returns:DataType.integer,implementation:()=>1});
+ db.public.registerFunction({name:"pg_advisory_xact_lock",args:[DataType.integer],returns:DataType.integer,implementation:()=>1});
+ const sql=["001_world_foundation.sql","003_social_guilds.sql","004_economy.sql"].map(f=>fs.readFileSync(path.join(__dirname,"../schema",f),"utf8")).join("\n").replace(/BEGIN;/g,"").replace(/COMMIT;/g,"").replace(/CHECK\s*\(\w+ ~ '[^']+'\)/g,"").replace(/ALTER TABLE \w+ ENABLE ROW LEVEL SECURITY;/g,"");
+ db.public.none(sql);const {Pool}=db.adapters.createPg(),r=createWorldRepository(new Pool()),e=r.economy;
+ const a={},c={};
+ for(const name of ["Moss","Fern","Reed"]){
+  const accountId=await r.ensureAccount("https://qa.test",name);
+  const character=await r.createCharacter(accountId,name,name==="Fern"?"bow":"hammer");
+  a[name]={accountId,characterId:character.character_id};c[name]=character;
+  await r.applyEarnedReward({...a[name],mutationId:randomUUID(),coins:1000,items:{sentinel_leaf:5,driftglass:4,vault_shard:2}});
+ }
+ assert(await e.ready());assert(await r.social.ready());
+ return {r,e,a,c};
+}
+const act=(e,id,action,data,nonce=randomUUID())=>e.mutate(id,action,data,nonce);
+test("legacy loadout converts once to owned gear, manual equip and unequip control actual stats",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  const first=await e.snapshot(a.Moss);
+  assert.equal(first.equipment.weapon,"w_hammer2");assert.equal(first.inventory.w_hammer0,1);assert.equal(first.inventory.w_hammer2,1);
+  await assert.rejects(act(e,a.Moss,"equip",{item_id:"w_bow2"}),/economy_incompatible_item/);
+  await assert.rejects(act(e,a.Moss,"sell",{item_id:"w_hammer2",quantity:1}),/economy_item_equipped/);
+  await act(e,a.Moss,"unequip",{slot:"weapon"});
+  const peer={...a.Moss,classId:"hammer",selectionEpoch:1,progressionEpoch:1,progressionCharacterId:a.Moss.characterId,trialProgress:await r.progressionForAccount(a.Moss.accountId,a.Moss.characterId)};
+  assert.equal(loadoutFor(peer).weapon.name,"Unequipped");assert.equal(damageWithLoadout(peer,20),20);
+  await act(e,a.Moss,"equip",{item_id:"w_hammer2"});
+  peer.trialProgress=await r.progressionForAccount(a.Moss.accountId,a.Moss.characterId);
+  assert.equal(damageWithLoadout(peer,20),24);
+  await act(e,a.Moss,"sell",{item_id:"sentinel_leaf",quantity:5});
+  assert.equal((await e.snapshot(a.Moss)).equipment.weapon,"w_hammer2");
+ }finally{await r.close()}
+});
+test("merchant server prices, bounded stock and receipt replay conflict",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  const nonce=randomUUID();
+  await act(e,a.Moss,"buy",{item_id:"root_fibre",quantity:3,price:0},nonce);
+  assert((await act(e,a.Moss,"buy",{item_id:"root_fibre",quantity:3},nonce)).duplicate);
+  await assert.rejects(act(e,a.Moss,"buy",{item_id:"root_fibre",quantity:4},nonce),/economy_receipt_conflict/);
+  await assert.rejects(act(e,a.Fern,"buy",{item_id:"root_fibre",quantity:3},nonce),/economy_receipt_conflict/);
+  const s=await e.snapshot(a.Moss);assert.equal(s.coins,988);assert.equal(s.inventory.root_fibre,3);
+  await act(e,a.Moss,"buy",{item_id:"w_hammer1",quantity:10});
+  await assert.rejects(act(e,a.Fern,"buy",{item_id:"w_hammer1",quantity:1}),/economy_out_of_stock/);
+  assert.equal((await e.snapshot(a.Fern)).coins,1000);
+  assert.equal((await e.market()).find(i=>i.id==="w_hammer1").remaining,0);
+  await assert.rejects(act(e,a.Moss,"buy",{item_id:"root_fibre",quantity:-1}),/economy_invalid_item/);
+  await assert.rejects(act(e,a.Moss,"buy",{item_id:"vault_shard",quantity:1}),/economy_invalid_item/);
+ }finally{await r.close()}
+});
+test("craft consumes exact materials and currency, preserves balances on invalid request",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  await act(e,a.Moss,"buy",{item_id:"iron_bloom",quantity:2});
+  const before=await e.snapshot(a.Moss);
+  const id=randomUUID();
+  await act(e,a.Moss,"craft",{item_id:"w_hammer3"},id);
+  assert((await act(e,a.Moss,"craft",{item_id:"w_hammer3"},id)).duplicate);
+  const s=await e.snapshot(a.Moss);
+  assert.equal(s.coins,before.coins-18);assert.equal(s.inventory.driftglass,before.inventory.driftglass-2);assert.equal(s.inventory.vault_shard,before.inventory.vault_shard-1);assert.equal(s.inventory.iron_bloom,undefined);assert.equal(s.inventory.w_hammer3,1);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer3"}),/economy_missing_item/);
+  assert.deepEqual(await e.snapshot(a.Moss),s);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_bow3"}),/economy_incompatible_item/);
+  await act(e,a.Moss,"equip",{item_id:"w_hammer3"});
+  assert.equal((await e.snapshot(a.Moss)).equipment.weapon,"w_hammer3");
+ }finally{await r.close()}
+});
+test("atomic trade conserves items and currency, denies replay mismatch, blocks and missing assets",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  const oa={coins:20,items:{sentinel_leaf:2}},ob={coins:10,items:{driftglass:1}},id=randomUUID();
+  await e.settle(a.Moss,a.Fern,oa,ob,id);assert((await e.settle(a.Moss,a.Fern,oa,ob,id)).duplicate);
+  const m=await e.snapshot(a.Moss),f=await e.snapshot(a.Fern);
+  assert.equal(m.coins+f.coins,2000);assert.equal(m.coins,990);assert.equal(f.coins,1010);assert.equal(m.inventory.sentinel_leaf+f.inventory.sentinel_leaf,10);assert.equal(m.inventory.driftglass+f.inventory.driftglass,8);
+  await assert.rejects(e.settle(a.Moss,a.Fern,{coins:0,items:{sentinel_leaf:99}},ob,randomUUID()),/economy_missing_item/);
+  await assert.rejects(e.settle(a.Moss,a.Fern,oa,{coins:0,items:{w_bow2:1}},randomUUID()),/economy_item_equipped/);
+  await assert.rejects(e.settle(a.Moss,a.Fern,oa,{coins:0,items:{w_bow0:1}},randomUUID()),/economy_invalid_offer/);
+  assert.deepEqual(await e.snapshot(a.Moss),m);assert.deepEqual(await e.snapshot(a.Fern),f);
+  await r.social.mutate(a.Fern.accountId,"block",{handle:"Moss"});
+  await assert.rejects(e.settle(a.Moss,a.Fern,oa,ob,randomUUID()),/economy_trade_blocked/);
+  await assert.rejects(e.settle(a.Moss,a.Moss,oa,ob,randomUUID()),/economy_invalid_trade/);
+ }finally{await r.close()}
+});
+test("trade controller consent, offer revision, cancellation, range and outsider isolation",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  let now=10000;const out=[],everyone=new Map(),inst={map:"chimecross",dungeons:{locked:()=>false},progression:{onCharacterSelected:async()=>{}}};
+  for(const name of ["Moss","Fern","Reed"])everyone.set(name,{...a[name],id:name,name,joined:true,economyEnabled:true,progressionCharacterId:a[name].characterId,inst,x:.6,z:1.8});
+  const ctl=createEconomyController({repository:r,everyone,clock:()=>now,send:(ws,msg)=>out.push({ws,msg})});
+  const send=async(name,msg)=>{now+=500;return ctl.handle(name,everyone.get(name),msg)};
+  const last=name=>out.filter(x=>x.ws===name&&x.msg.type==="trade_state").at(-1)?.msg;
+  await send("Moss",{type:"trade_open",target_id:"Fern"});const id=last("Moss").id;
+  assert(last("Fern").can_accept);assert(!last("Moss").can_accept);assert(!last("Reed"));
+  await send("Reed",{type:"trade_accept",trade_id:id});assert.equal(out.at(-1).msg.code,"economy_trade_unavailable");
+  await send("Fern",{type:"trade_accept",trade_id:id});
+  await send("Moss",{type:"trade_offer",trade_id:id,revision:1,offer:{coins:25,items:{}}});
+  await send("Moss",{type:"trade_confirm",trade_id:id,revision:2});assert(last("Moss").confirmed);
+  await send("Fern",{type:"trade_offer",trade_id:id,revision:2,offer:{coins:0,items:{driftglass:1}}});assert(!last("Moss").confirmed);
+  await send("Moss",{type:"trade_confirm",trade_id:id,revision:2});assert.equal(out.at(-1).msg.code,"economy_trade_stale");
+  await send("Moss",{type:"trade_confirm",trade_id:id,revision:3});
+  await send("Fern",{type:"trade_confirm",trade_id:id,revision:3});
+  assert(out.some(x=>x.msg.type==="trade_closed"&&x.msg.notice.includes("completed")));
+  assert.equal((await e.snapshot(a.Moss)).coins,975);assert.equal((await e.snapshot(a.Moss)).inventory.driftglass,5);
+  await send("Moss",{type:"trade_open",target_id:"Fern"});everyone.get("Fern").x=100;ctl.update();
+  assert(out.at(-1).msg.notice.includes("expired"));
+  await send("Fern",{type:"economy_action",action:"buy",item_id:"root_fibre",quantity:1,request_id:randomUUID()});
+  assert.equal(out.at(-1).msg.code,"economy_merchant_out_of_range");
+ }finally{await r.close()}
+});
+
+test("real authenticated sockets: economy, ownership, two-party trade and reconnect",async()=>{
+ const {r,e,a,c}=await fixture();
+ const {startWorldPresence}=require("../world_presence"),http=require("node:http"),{WebSocket}=require("ws");
+ const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:r,signingKey:"m33-local-test-signing-key-not-production",oidcVerifier:{verifyToken:async token=>({issuer:"https://qa.test",subject:token})}});
+ server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const url="ws://127.0.0.1:"+server.address().port,all=[];
+ async function join(name){
+  const w=new WebSocket(url),events=[];all.push(w);
+  w.on("message",raw=>events.push(JSON.parse(String(raw))));
+  await new Promise((resolve,reject)=>{w.once("open",resolve);w.once("error",reject)});
+  const send=m=>w.send(JSON.stringify(m));
+  const wait=async pred=>{const end=Date.now()+5000;while(Date.now()<end){const m=events.find(pred);if(m)return m;await new Promise(resolve=>setTimeout(resolve,15))}throw Error("missing event: "+events.slice(-5).map(m=>m.type))};
+  send({type:"join",name,class_id:c[name].calling,oidc_token:name,map:"chimecross",social:true,economy:true,movement_protocol:"input_v1"});
+  const welcome=await wait(m=>m.type==="welcome");assert(welcome.features.includes("economy_v1"));
+  await wait(m=>m.type==="account_ready");send({type:"character_select",character_id:c[name].character_id});await wait(m=>m.type==="progression_state");
+  return {w,events,send,wait,welcome};
+ }
+ const pause=()=>new Promise(resolve=>setTimeout(resolve,500));
+ try{
+  const m=await join("Moss"),f=await join("Fern"),x=await join("Reed");
+  m.send({type:"economy_get"});await m.wait(p=>p.type==="economy_state"&&p.merchant);
+  await pause();m.send({type:"economy_action",action:"buy",item_id:"root_fibre",quantity:2,request_id:randomUUID(),price:0});
+  await m.wait(p=>p.type==="economy_state"&&p.inventory.root_fibre===2&&p.coins===992);
+  await pause();m.send({type:"trade_open",target_id:f.welcome.id});
+  const invite=await f.wait(p=>p.type==="trade_state"&&p.phase==="invite");
+  assert(invite.can_accept);
+  f.send({type:"trade_accept",trade_id:invite.id});await m.wait(p=>p.type==="trade_state"&&p.phase==="offer");
+  await pause();m.send({type:"trade_offer",trade_id:invite.id,revision:1,offer:{coins:5,items:{root_fibre:1}}});
+  await f.wait(p=>p.type==="trade_state"&&p.revision===2);
+  f.send({type:"trade_offer",trade_id:invite.id,revision:2,offer:{coins:0,items:{driftglass:1}}});
+  await m.wait(p=>p.type==="trade_state"&&p.revision===3);await pause();
+  m.send({type:"trade_confirm",trade_id:invite.id,revision:3});
+  await f.wait(p=>p.type==="trade_state"&&p.revision===3&&p.other_confirmed);
+  f.send({type:"trade_confirm",trade_id:invite.id,revision:3});
+  await m.wait(p=>p.type==="trade_closed"&&p.notice.includes("completed"));
+  await f.wait(p=>p.type==="economy_state"&&p.inventory.root_fibre===1);
+  assert(!x.events.some(p=>p.type==="trade_state"));
+  assert.equal((await e.snapshot(a.Moss)).coins,987);
+  await new Promise(resolve=>{m.w.once("close",resolve);m.w.close()});
+  const again=await join("Moss");again.send({type:"economy_get"});
+  const persisted=await again.wait(p=>p.type==="economy_state");
+  assert.equal(persisted.coins,987);assert.equal(persisted.inventory.driftglass,5);assert.equal(persisted.inventory.root_fibre,1);
+ }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
+});
