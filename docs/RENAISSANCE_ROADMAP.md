@@ -78,4 +78,4 @@ Final isolated Web export passed: PCK 65206808 bytes, WASM 39514754 bytes, combi
 
 ![Chorling renewal, actual rendered sprites](images/chorling-renewal.png)
 
-Final polish Web export: 104,756,650 bytes combined PCK and WASM (99.904 MiB); raw native Web export succeeded. Full final native regression still pending at this checkpoint.
+Final polish Web export: 104,756,650 bytes combined PCK and WASM (99.904 MiB); raw native Web export succeeded. Final native regression: 538/538 PASS, zero failures; no physical phone or hosted browser certification.
