@@ -82,6 +82,12 @@ const Workbench=(()=>{
     const i=r.initial;
     for(const [name,value]of [["Captured",new Date(r.captured_unix*1000).toLocaleString()],["Active scenery patches",i.active_patches+" / "+i.registered_patches],["Active scenery instances",i.active_instances+" / "+i.total_instances],["Native startup through game setup",(r.startup_stages_usec.game_setup/1e6).toFixed(2)+" s"],["Revisit loads / unloads",r.returned.loads+" / "+r.returned.unloads],["Eager comparison",e?(e.startup_stages_usec.game_setup/1e6).toFixed(2)+" s":"Not captured"]])p.append(c.el("p",name+": "+value));
    }else p.append(c.el("p","No streaming report. Run tools/pseries_stream_smoke.gd."));
+   const room=data.reports["rooms-stream"],oldRooms=data.reports["rooms-eager"],idx=data.reports.index;
+   if(room){
+    p.append(c.el("h3","Interior scene streaming"));
+    for(const [name,value]of [["Initial rooms",room.initial_rooms.active_rooms+" / "+room.initial_rooms.registered_rooms],["Rooms tested",room.checked_rooms],["Cached after walkthrough",room.final_rooms.active_rooms],["Evictions",room.final_rooms.unloads],["Eager room nodes",oldRooms?oldRooms.initial_rooms.room_nodes:"Not captured"],["Peak room construction",(room.final_rooms.peak_build_usec/1000).toFixed(2)+" ms"]])p.append(c.el("p",name+": "+value));
+   }
+   if(idx)p.append(c.el("p","Indexed scenery candidates: "+idx.peak_candidates+" / "+idx.registered+" synthetic patches; exact query parity passed."));
    if(pack)p.append(c.el("p","Local pack prototype: "+pack.bytes.toLocaleString()+" bytes. Not a deployed download."));
    if(a)p.append(c.el("p","Last release audit: "+a.checks.filter(x=>x.pass).length+"/"+a.checks.length+" passed; "+a.checkedAt));
    p.append(c.el("p","No production deployment, real-user FPS or memory claim is inferred from these local snapshots.","help"));

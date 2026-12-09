@@ -25,6 +25,8 @@ const VisualGrade := preload("res://scripts/visual_grade.gd")
 
 const WorldStream := preload("res://scripts/world_stream.gd")
 var world_stream := WorldStream.new()
+const RoomStream := preload("res://scripts/room_stream.gd")
+var room_stream := RoomStream.new()
 var scenery_builder := Scenery.new()
 var startup_stages: Dictionary={}
 var startup_at:=0
@@ -69,6 +71,7 @@ const CAM_OFFSET := Vector3(0, 9.5, 17.0)
 func _ready() -> void:
 	startup_at=Time.get_ticks_usec()
 	world_stream.setup(self)
+	room_stream.setup(self)
 	if Lite.on():
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		get_viewport().scaling_3d_scale = 0.7
@@ -806,6 +809,7 @@ func _camera() -> void:
 func _follow(weight: float) -> void:
 	# Teleports and initial framing prepare destination visuals synchronously.
 	if weight>=0.999:
+		room_stream.update(player.position)
 		world_stream.update(player.position,true)
 	var target := player.position + Vector3(0, 0.8, -0.6)
 	camera.position = camera.position.lerp(target + CAM_OFFSET, weight)
@@ -817,6 +821,7 @@ func _follow(weight: float) -> void:
 	cam_attr.dof_blur_near_transition = 3.0
 
 func _process(delta: float) -> void:
+	room_stream.update(player.position)
 	world_stream.update(player.position)
 	clock += delta
 	_follow(1.0 - exp(-6.0 * delta))

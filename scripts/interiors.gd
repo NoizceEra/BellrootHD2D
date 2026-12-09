@@ -143,6 +143,8 @@ static func interact(game: Node) -> bool:
 	if a.is_empty():
 		return false
 	var id: String = a[1]
+	if a[0]!="enter":
+		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
 		"lodge":
 			game.sfx.play("ui")
@@ -205,7 +207,8 @@ static func build(world: Node) -> void:
 		world._box(r.door + Vector3(0, 0.03, -0.3), Vector3(1.1, 0.05, 0.6), world._glow(accent, 0.8))
 		if LodgeLife.LODGES.has(id):
 			world._box(r.door + Vector3(1.02, 1.45, -0.27), Vector3(0.20, 0.32, 0.18), world._glow(accent, 1.25))
-		_room(world, id)
+		if "--qa-eager-rooms" in OS.get_cmdline_user_args():
+			world.room_stream.ensure(id)
 
 static func _room(world: Node, id: String) -> void:
 	var c := centre(id)

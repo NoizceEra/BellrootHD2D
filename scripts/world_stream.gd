@@ -15,6 +15,10 @@ var loads := 0
 var unloads := 0
 var peak_usec := 0
 var total_instances := 0
+const CELL := 24.0
+var cells: Dictionary={}
+var last_candidates := 0
+var peak_candidates := 0
 var eager_qa := false
 func setup(world: Node3D) -> void:
 	parent=world
@@ -24,6 +28,21 @@ func register_patch(center: Vector3, transforms: Array, mesh_factory: Callable, 
 		return
 	records.append({"center":center,"transforms":transforms,"factory":mesh_factory,"shadows":shadows})
 	total_instances+=transforms.size()
+	var key:=_cell(center)
+	if not cells.has(key):
+		cells[key]=[]
+	cells[key].append(records.size()-1)
+func _cell(pos: Vector3)->Vector2i:
+	return Vector2i(floori(pos.x/CELL),floori(pos.z/CELL))
+func candidates(pos: Vector3)->Array[int]:
+	var a:=_cell(pos-Vector3(LOAD_RADIUS,0,LOAD_RADIUS))
+	var b:=_cell(pos+Vector3(LOAD_RADIUS,0,LOAD_RADIUS))
+	var result: Array[int]=[]
+	for x in range(a.x,b.x+1):
+		for z in range(a.y,b.y+1):
+			for id in cells.get(Vector2i(x,z),[]):
+				result.append(id)
+	return result
 func _distance(pos: Vector3, center: Vector3) -> float:
 	return Vector2(pos.x-center.x,pos.z-center.z).length_squared()
 func _make(index: int) -> void:
@@ -63,7 +82,10 @@ func _plan(pos: Vector3) -> void:
 			node.queue_free()
 			live.erase(key)
 			unloads+=1
-	for i in records.size():
+	var nearby:=candidates(pos)
+	last_candidates=nearby.size()
+	peak_candidates=maxi(peak_candidates,last_candidates)
+	for i in nearby:
 		if not live.has(i) and _distance(pos,records[i].center)<=LOAD_RADIUS*LOAD_RADIUS:
 			pending.append(i)
 	pending.sort_custom(func(a,b):return _distance(pos,records[a].center)<_distance(pos,records[b].center))
@@ -89,4 +111,4 @@ func stats() -> Dictionary:
 	var instances:=0
 	for id in live:
 		instances+=records[id].transforms.size()
-	return {"registered_patches":records.size(),"active_patches":live.size(),"pending_patches":pending.size(),"total_instances":total_instances,"active_instances":instances,"loads":loads,"unloads":unloads,"peak_update_usec":peak_usec}
+	return {"registered_patches":records.size(),"active_patches":live.size(),"pending_patches":pending.size(),"total_instances":total_instances,"active_instances":instances,"loads":loads,"unloads":unloads,"peak_update_usec":peak_usec,"index_cells":cells.size(),"last_candidates":last_candidates,"peak_candidates":peak_candidates}

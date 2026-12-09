@@ -48,6 +48,19 @@ func _initialize() -> void:
 			fails += 1
 		fx.free()
 
+	var first:=PixelFX.new()
+	var second:=PixelFX.new()
+	first.setup("fire/fireball",{"fps":12})
+	var hits:=PixelFX.metadata_hits
+	second.setup("fire/fireball",{})
+	var independent:=first.frames.size()==second.frames.size() and first.fps==12 and PixelFX.metadata_hits==hits+1
+	first.frames.clear()
+	independent=independent and not second.frames.is_empty() and PixelFX.metadata_cache.size()<=PixelFX.METADATA_CAP
+	print("  ", "OK" if independent else "FAIL"," metadata cache reuse, independent animation state")
+	if not independent:
+		fails+=1
+	first.free()
+	second.free()
 	# live spawn into a 3D tree: every element a skill can pick must produce a billboarded sprite
 	var root := Node3D.new()
 	get_root().add_child(root)

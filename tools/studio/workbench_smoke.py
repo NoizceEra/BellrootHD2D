@@ -62,6 +62,8 @@ with sync_playwright() as pw:
     page.get_by_text("Regional streaming and release readiness").wait_for()
     page.get_by_text("Local QA snapshots; not live telemetry").wait_for()
     page.get_by_text("Active scenery patches:",exact=False).wait_for()
+    page.get_by_text("Interior scene streaming").wait_for()
+    page.get_by_text("Initial rooms: 0 / 26").wait_for()
     page.screenshot(path=str(out/"performance-lab.png"))
     page.on("dialog",lambda d:d.accept())
     page.get_by_role("button",name="Reset draft").click()

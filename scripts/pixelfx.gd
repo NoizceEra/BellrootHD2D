@@ -15,6 +15,40 @@ signal finished
 
 const ROOT := "res://art/vfx/"
 const DEFAULT_PIXEL := 0.02
+const METADATA_CAP := 32
+static var metadata_cache: Dictionary={}
+static var metadata_hits:=0
+static var metadata_misses:=0
+static func metadata(rid: String)->Dictionary:
+	if metadata_cache.has(rid):
+		metadata_hits+=1
+		var entry: Dictionary=metadata_cache[rid]
+		metadata_cache.erase(rid)
+		metadata_cache[rid]=entry
+		return entry
+	metadata_misses+=1
+	var data=JSON.parse_string(FileAccess.get_file_as_string(sheet_path(rid)))
+	if not data is Dictionary or not data.get("frames",[]) is Array:
+		return {}
+	var rects: Array[Rect2]=[]
+	var rate:=30.0
+	for entry in data.frames:
+		if not entry is Dictionary:
+			return {}
+		var f: Dictionary=entry.get("frame",{})
+		var rect:=Rect2(float(f.get("x",0)),float(f.get("y",0)),float(f.get("w",0)),float(f.get("h",0)))
+		if rect.size.x<=0 or rect.size.y<=0:
+			return {}
+		rects.append(rect)
+		if float(entry.get("duration",0))>0:
+			rate=1000.0/float(entry.duration)
+	if rects.is_empty():
+		return {}
+	if metadata_cache.size()>=METADATA_CAP:
+		metadata_cache.erase(metadata_cache.keys().front())
+	var result: Dictionary={"frames":rects,"fps":rate}
+	metadata_cache[rid]=result
+	return result
 
 var frames: Array[Rect2] = []
 var fps := 30.0
@@ -75,17 +109,11 @@ func setup(fx_id: String, opts := {}) -> void:
 	var rid := PixelFX.resolve(fx_id)
 	if rid.is_empty():
 		return
-	var json_text := FileAccess.get_file_as_string(sheet_path(rid))
-	if json_text.is_empty():
+	var data:=metadata(rid)
+	if data.is_empty():
 		return
-	var data = JSON.parse_string(json_text)
-	if typeof(data) != TYPE_DICTIONARY or not data.has("frames"):
-		return
-	for entry in data["frames"]:
-		var f: Dictionary = entry.get("frame", {})
-		frames.append(Rect2(float(f.get("x", 0)), float(f.get("y", 0)), float(f.get("w", 0)), float(f.get("h", 0))))
-		if entry.has("duration") and float(entry["duration"]) > 0.0:
-			fps = 1000.0 / float(entry["duration"])
+	frames.assign(data.frames)
+	fps=data.fps
 	if opts.has("fps"):
 		fps = float(opts["fps"])
 	if frames.is_empty():

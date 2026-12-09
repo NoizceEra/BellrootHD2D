@@ -12,11 +12,16 @@ var rng := RandomNumberGenerator.new()
 var meshes := {}
 ## Points that solid scenery must leave open (items, spawns, creatures, waystones).
 var keep: Array[Vector3] = []
+var keep_cells: Dictionary={}
+const KEEP_CELL:=8.0
 
 func build(w: Node3D, important: Array) -> void:
 	world = w
 	rng.seed = 77
-	keep.assign(important)
+	keep.clear()
+	keep_cells.clear()
+	for p in important:
+		_remember(p)
 	Biome.trees.clear()
 	_backdrop()
 	_forest_rim()
@@ -65,10 +70,22 @@ func hides_road(at: Vector3, height: float) -> bool:
 			return true
 	return false
 
+func _keep_cell(at: Vector3)->Vector2i:
+	return Vector2i(floori(at.x/KEEP_CELL),floori(at.z/KEEP_CELL))
+func _remember(at: Vector3)->void:
+	keep.append(at)
+	var key:=_keep_cell(at)
+	if not keep_cells.has(key):
+		keep_cells[key]=[]
+	keep_cells[key].append(at)
 func _open(at: Vector3, radius: float) -> bool:
-	for p in keep:
-		if Vector2(p.x - at.x, p.z - at.z).length() < radius:
-			return false
+	var lo:=_keep_cell(at-Vector3(radius,0,radius))
+	var hi:=_keep_cell(at+Vector3(radius,0,radius))
+	for x in range(lo.x,hi.x+1):
+		for z in range(lo.y,hi.y+1):
+			for p in keep_cells.get(Vector2i(x,z),[]):
+				if Vector2(p.x-at.x,p.z-at.z).length()<radius:
+					return false
 	return true
 
 func _tower_ground(at: Vector3) -> bool:
@@ -97,7 +114,7 @@ func grove(id: String, count: int, area: Rect2, lo: float, hi: float, block: flo
 		var s := rng.randf_range(lo, hi)
 		if walkway(at, 0.8) or _tower_ground(at) or hides_road(at, height * s) or not _open(at, 2.2 + block):
 			continue
-		keep.append(at)
+		_remember(at)
 		spots.append(_xform(at, s))
 		_chart(id, at)
 		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block) * s)
@@ -133,7 +150,7 @@ func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> Me
 	world.add_child(mi)
 	if block > 0.0:
 		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block))
-		keep.append(at)
+		_remember(at)
 	return mi
 
 ## An arch over a road that runs north to south; its feet stay clear of the path.
@@ -154,7 +171,7 @@ func pond(at: Vector3, radius: float) -> void:
 		var d := rng.randf_range(0.0, radius * 0.7)
 		pads.append(_xform(at + Vector3(cos(a) * d, 0.04, sin(a) * d), rng.randf_range(0.6, 1.0)))
 	_instances("lilypad", pads, false)
-	keep.append(at)
+	_remember(at)
 
 ## The Bellroot itself, seen beyond the northern edge, and its roots at the village.
 func _backdrop() -> void:
@@ -370,7 +387,7 @@ func _stand(id: String, count: int, area: Rect2, land: String, lo: float, hi: fl
 			continue
 		if rng.randf() > _belongs(at, land) * (1.0 if thick else 0.06):
 			continue
-		keep.append(at)
+		_remember(at)
 		spots.append(_xform(at, s))
 		_chart(id, at)
 		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block) * s)

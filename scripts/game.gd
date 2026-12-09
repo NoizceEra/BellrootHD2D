@@ -1192,7 +1192,9 @@ func load_game() -> bool:
 			e.alive = false
 			e.visible = false
 	update_world()
-	player.global_position = Vector3(d.pos[0], 0, d.pos[1])
+	var saved_position:=Vector3(d.pos[0],0,d.pos[1])
+	world.room_stream.update(saved_position)
+	player.global_position = saved_position
 	for a in allies:
 		a.recruited = a.class_id in d.party
 		if a.recruited:

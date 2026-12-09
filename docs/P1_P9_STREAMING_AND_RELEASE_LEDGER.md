@@ -46,3 +46,6 @@ Follow M35_RELEASE_RUNBOOK.md: trusted local encrypted dump including auth and i
 
 ### Scaling smoke
 `tools/pseries_stream_budget_smoke.gd` passed with 4,096 synthetic registered patches, 8 initially active in two ordinary updates (maximum four builds each), 21 active after a distant teleport; old local patches unloaded. This tests visual residency and bounded patch count, not render FPS, real-world geometry throughput or concurrent players. Planning still scans descriptors; a spatial index is the next scaling gate.
+
+## Wave 2
+See [Interior streaming and spatial indexing](P_SERIES_WAVE2_INTERIOR_STREAMING.md). Room construction deferred, two-room cache, indexed patch and scenery placement queries, bounded VFX metadata, Studio room diagnostics. P1 remains HOLD and full regional terrain streaming remains open.
