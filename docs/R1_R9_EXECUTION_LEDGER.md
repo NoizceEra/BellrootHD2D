@@ -43,3 +43,6 @@ See [Inhabited World and Wardrobe Expansion](R2_R4_INHABITED_WORLD.md): four new
 
 ## Movement and Silverwind follow-up
 See [Movement, Web loading and Silverwind Gardens](R1_R2_R4_MOVEMENT_AND_SILVERWIND.md). Native static geometry parity, spatially indexed authority, timestamp-aligned movement correction, offscreen NPC throttling, smaller Web ambient atlases, 516 added square world units and three new residents. Production R1/R9 gates still HOLD; full milestone acceptance remains incomplete.
+
+## P-series streaming program
+See [P1–P9 Streaming and Release Ledger](P1_P9_STREAMING_AND_RELEASE_LEDGER.md) for measured visual streaming, startup profiles, bounded caches, ambient-pack prototype, Studio diagnostics, release drift and remaining acceptance gates. P1 remains HOLD, with the new candidate isolated from production main.

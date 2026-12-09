@@ -19,7 +19,7 @@ async function probe(map){
   w.on("open",()=>w.send(JSON.stringify({type:"join",name:"QA35_"+randomBytes(4).toString("hex"),class_id:"hammer",map,movement_protocol:"input_v1",living_world:true,regional_combat:true,spatial_dungeon:true,batch_movement:true,dungeons:true})));
   w.on("message",raw=>{try{const m=JSON.parse(String(raw));if(m.type!=="welcome")return;
    if(m.map!==map)throw Error("Map mismatch: "+m.map);
-   for(const cap of ["living_world_v1","movement_batch_v1","spatial_dungeon_v1"])if(!m.features.includes(cap))throw Error("Missing "+cap);
+   for(const cap of ["living_world_v1","movement_batch_v1","spatial_dungeon_v1",...(args["--profile"]==="pseries"?["motion_sample_v2","native_static_collision_v1","silverwind_v1"]:[])])if(!m.features.includes(cap))throw Error("Missing "+cap);
    done(null,{map:m.map,capacity:m.capacity,instance:m.instance});
   }catch(e){done(e)}});
   w.on("error",e=>done(e));w.on("unexpected-response",(_,res)=>done(Error("HTTP "+res.statusCode)));

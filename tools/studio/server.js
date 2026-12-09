@@ -47,6 +47,14 @@ function createStudio(){
    if(req.method==="GET"&&["/","/style.css","/app.js","/workbench.js"].includes(route)){const name=route==="/"?"index.html":route.slice(1);res.writeHead(200,{"Content-Type":name.endsWith(".html")?"text/html; charset=utf-8":name.endsWith(".css")?"text/css; charset=utf-8":"text/javascript; charset=utf-8"});return res.end(fs.readFileSync(path.join(__dirname,name)))}
    if(req.method==="GET"&&route==="/api/session")return respond(res,200,{token});
    if(req.headers["x-studio-token"]!==token)return respond(res,403,{error:"Studio session required"});
+   if(req.method==="GET"&&route==="/api/performance"){
+    const root=path.join(BUILD,"qa","pseries"),reports={};
+    for(const id of ["stream","eager","pack","release-audit"]){
+     const file=path.join(root,id+".json");
+     if(fs.existsSync(file)&&fs.statSync(file).size<=256000)reports[id]=read(file);
+    }
+    return respond(res,200,{source:"Local QA snapshots; not live telemetry",reports});
+   }
    if(req.method==="GET"&&route==="/api/state")return respond(res,200,summary());
    if(req.method==="GET"&&route==="/api/geometry"){
     const {MAPS}=require("../../multiplayer/server/world_movement");return respond(res,200,MAPS);

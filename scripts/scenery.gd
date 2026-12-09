@@ -120,20 +120,8 @@ func _instances(id: String, spots: Array, shadows: bool) -> void:
 		patches[key].append(t)
 	for key in patches:
 		var centre := Vector3((key.x + 0.5) * 24.0, 0, (key.y + 0.5) * 25.0)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh_of(id)
-		mm.instance_count = patches[key].size()
-		for i in patches[key].size():
-			var t: Transform3D = patches[key][i]
-			t.origin -= centre
-			mm.set_instance_transform(i, t)
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.position = centre
-		if not shadows or Lite.on():
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		world.add_child(mmi)
+		# Register deterministic transforms; only nearby visual patches allocate MultiMeshes.
+		world.world_stream.register_patch(centre,patches[key],mesh_of.bind(id),shadows and not Lite.on())
 
 ## One placed landmark.
 func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> MeshInstance3D:

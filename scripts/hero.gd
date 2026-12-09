@@ -10,6 +10,7 @@ const ATTACK_TIME := 0.36
 const CELL := 80
 const PIXEL := 0.025
 const FEET := 9
+const FRAME_CACHE_CAP:=512
 static var _frames := {}
 const Look := preload("res://scripts/look.gd")
 const SpeciesLook := preload("res://scripts/species_look.gd")
@@ -24,6 +25,8 @@ static func sheet_frame(id: String, dir: int, col: int) -> Texture2D:
 		var t := AtlasTexture.new()
 		t.atlas = load("res://art/heroes/%s.png" % id)
 		t.region = Rect2(col * CELL, dir * CELL, CELL, CELL)
+		if _frames.size()>=FRAME_CACHE_CAP:
+			_frames.erase(_frames.keys().front())
 		_frames[key] = t
 	return _frames[key]
 
@@ -34,6 +37,8 @@ static func portrait(id: String) -> AtlasTexture:
 		var t := AtlasTexture.new()
 		t.atlas = Look.frame(id, 0, 0) if id.begins_with("look:") else (SpeciesLook.frame(id, 0, 0) if id.begins_with("species:") else load("res://art/heroes/%s.png" % id))
 		t.region = Rect2(8, 2, 64, 72)
+		if _frames.size()>=FRAME_CACHE_CAP:
+			_frames.erase(_frames.keys().front())
 		_frames[key] = t
 	return _frames[key]
 

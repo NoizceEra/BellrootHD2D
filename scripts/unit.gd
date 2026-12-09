@@ -27,7 +27,7 @@ var attack_pose := 0.0
 static func setup_sprite(s: Sprite3D, texture: Texture2D) -> void:
 	s.texture = texture
 	s.pixel_size = 0.04
-	s.offset = Vector2(0, texture.get_height() / 2.0)
+	s.offset = Vector2(0, texture.get_height() / 2.0) if texture!=null else Vector2.ZERO
 	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD

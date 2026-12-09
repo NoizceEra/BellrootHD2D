@@ -19,6 +19,7 @@ test("Studio local security, draft validation, persistence, confirmed apply and 
   const get=async r=>(await fetch(base+r,{headers})).json();
   const post=async(r,body,h=headers)=>{const res=await fetch(base+r,{method:"POST",headers:h,body:JSON.stringify(body)});return {status:res.status,body:await res.json()}};
   const before=await get("state"),draft=structuredClone(before.draft);
+  assert.deepEqual((await get("performance")).reports,{});
   assert.equal(before.revision,content.revision);assert.equal((await get("database")).connected,false);
   assert.equal((await fetch(base+"sprite?kind=enemies&id=../private",{headers})).status,400);
   assert.equal((await fetch(base+"sprite?kind=enemies&id=mossbell",{headers})).status,200);

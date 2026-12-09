@@ -23,6 +23,11 @@ const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Arrival := preload("res://scripts/town_arrival.gd")
 const VisualGrade := preload("res://scripts/visual_grade.gd")
 
+const WorldStream := preload("res://scripts/world_stream.gd")
+var world_stream := WorldStream.new()
+var scenery_builder := Scenery.new()
+var startup_stages: Dictionary={}
+var startup_at:=0
 var game: Node
 var arrival: CanvasLayer
 var tests: RefCounted
@@ -62,23 +67,34 @@ const D_DOOR := Vector3(5.2, 0, 4.2)
 const CAM_OFFSET := Vector3(0, 9.5, 17.0)
 
 func _ready() -> void:
+	startup_at=Time.get_ticks_usec()
+	world_stream.setup(self)
 	if Lite.on():
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		get_viewport().scaling_3d_scale = 0.7
 	rng.seed = 11
 	_materials()
+	startup_stages["materials"]=Time.get_ticks_usec()-startup_at
 	_environment()
 	_ground()
+	startup_stages["ground"]=Time.get_ticks_usec()-startup_at
 	_village()
+	startup_stages["village"]=Time.get_ticks_usec()-startup_at
 	preload("res://scripts/chimecross_walls.gd").build(self)
 	_regions()
+	startup_stages["regions"]=Time.get_ticks_usec()-startup_at
 	RegionVistas.build(self, Lite.on())
 	_tower()
 	_belfry()
 	Cloudgrove.build(self)
+	startup_stages["cloudgrove"]=Time.get_ticks_usec()-startup_at
 	Interiors.build(self)
+	startup_stages["interiors"]=Time.get_ticks_usec()-startup_at
 	_scenery()
+	startup_stages["scenery_registration"]=Time.get_ticks_usec()-startup_at
 	_actors()
+	world_stream.update(player.position,true)
+	startup_stages["initial_patches"]=Time.get_ticks_usec()-startup_at
 	_particles()
 	_camera()
 	var args := OS.get_cmdline_user_args()
@@ -98,6 +114,7 @@ func _ready() -> void:
 	player.game = game
 	add_child(game)
 	game.setup(self, player)
+	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
 	arrival = Arrival.new()
 	add_child(arrival)
 	arrival.setup(self, game)
@@ -508,7 +525,7 @@ func _scenery() -> void:
 	# models placed by hand above
 	for body in find_children("*", "StaticBody3D", false, false):
 		important.append(Vector3((body as Node3D).position.x, 0, (body as Node3D).position.z))
-	Scenery.new().build(self, important)
+	scenery_builder.build(self, important)
 	if Lite.on():
 		for node in find_children("*", "GeometryInstance3D", true, false):
 			var g := node as GeometryInstance3D
@@ -787,6 +804,9 @@ func _camera() -> void:
 	_follow(1.0)
 
 func _follow(weight: float) -> void:
+	# Teleports and initial framing prepare destination visuals synchronously.
+	if weight>=0.999:
+		world_stream.update(player.position,true)
 	var target := player.position + Vector3(0, 0.8, -0.6)
 	camera.position = camera.position.lerp(target + CAM_OFFSET, weight)
 	camera.look_at(camera.position - CAM_OFFSET)
@@ -797,6 +817,7 @@ func _follow(weight: float) -> void:
 	cam_attr.dof_blur_near_transition = 3.0
 
 func _process(delta: float) -> void:
+	world_stream.update(player.position)
 	clock += delta
 	_follow(1.0 - exp(-6.0 * delta))
 	fireflies.position = Vector3(player.position.x, 1.6, player.position.z)

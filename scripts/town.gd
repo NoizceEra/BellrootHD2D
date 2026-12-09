@@ -68,7 +68,7 @@ func setup(g: Node) -> void:
 			game.world._light(n.prop_at + Vector3(0, 1.4, 0.9), Color("ffc070"), 0.9, 3.5, false)
 		if n.sheet != "":
 			var s := Sprite3D.new()
-			Unit.setup_sprite(s, Hero.sheet_frame(n.sheet, 0, 0))
+			Unit.setup_sprite(s, Hero.sheet_frame(n.sheet, 0, 0) if n.at.distance_squared_to(game.player.position)<1600.0 else null)
 			s.pixel_size = Hero.PIXEL
 			s.offset = Vector2(0, Hero.CELL / 2.0 - Hero.FEET)
 			s.position = n.at
@@ -170,6 +170,8 @@ func _process(delta: float) -> void:
 		if not available:
 			continue
 		if not close:
+			if actor.texture!=null:
+				actor.texture=null
 			if refresh_distant and game.started and walks.has(id):
 				_walk_step(id,actor,minf(distant_dt,0.5),false)
 				names[id].global_position=actor.global_position+Vector3(0,2.1,0)

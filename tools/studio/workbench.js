@@ -72,7 +72,23 @@ const Workbench=(()=>{
   }
   selector.onchange=qty.oninput=draw;draw();
  }
+ function performanceLab(root,c){
+  return c.act(async()=>{
+   const data=await c.api("performance");
+   if(document.getElementById("page-title").textContent!=="Performance lab")return;
+   const p=header(c,"Regional streaming and release readiness",data.source);root.append(p);
+   const r=data.reports.stream,e=data.reports.eager,pack=data.reports.pack,a=data.reports["release-audit"];
+   if(r){
+    const i=r.initial;
+    for(const [name,value]of [["Captured",new Date(r.captured_unix*1000).toLocaleString()],["Active scenery patches",i.active_patches+" / "+i.registered_patches],["Active scenery instances",i.active_instances+" / "+i.total_instances],["Native startup through game setup",(r.startup_stages_usec.game_setup/1e6).toFixed(2)+" s"],["Revisit loads / unloads",r.returned.loads+" / "+r.returned.unloads],["Eager comparison",e?(e.startup_stages_usec.game_setup/1e6).toFixed(2)+" s":"Not captured"]])p.append(c.el("p",name+": "+value));
+   }else p.append(c.el("p","No streaming report. Run tools/pseries_stream_smoke.gd."));
+   if(pack)p.append(c.el("p","Local pack prototype: "+pack.bytes.toLocaleString()+" bytes. Not a deployed download."));
+   if(a)p.append(c.el("p","Last release audit: "+a.checks.filter(x=>x.pass).length+"/"+a.checks.length+" passed; "+a.checkedAt));
+   p.append(c.el("p","No production deployment, real-user FPS or memory claim is inferred from these local snapshots.","help"));
+  });
+ }
  function render(tab,root,c){
+  if(tab==="performance")return performanceLab(root,c);
   if(tab==="economy_lab")return economyLab(root,c);
   if(tab==="abilities")return abilities(root,c);
   if(tab==="map")return c.act(async()=>{const geometry=await c.api("geometry");if(root.isConnected&&document.getElementById("page-title").textContent==="World builder")worldMap(root,c,geometry)});
