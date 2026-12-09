@@ -16,7 +16,7 @@ test("three region ecologies have safe spawns and separate roaming states",()=>{
  for(const map of ["chimecross","cloudgrove","reedmarsh"]){
   let now=10000;const p=mk("a",0,0),peers=new Map([[1,p]]),events=[];
   const living=createLivingWorld({map,peers,clock:()=>now,send:(_,m)=>events.push(m)});
-  assert.equal(living.enemies.size,2);assert.equal(living.sites.length,2);
+  assert.equal(living.enemies.size,3);assert.equal(living.sites.length,2);
   for(const s of living.sites)assert(standable(mapConfig(map),s.x,s.z,.5));
   living.onJoin(1,p);
   const before=[...living.enemies.values()].map(e=>e.enc.state());

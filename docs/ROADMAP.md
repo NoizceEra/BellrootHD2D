@@ -196,3 +196,6 @@ Local RPG Maker-inspired content editor at tools/studio/launch.cmd, with search,
 
 ### Studio 2 — PRF-2/PRF-3 parallel wave
 [Studio 2](BELLROOT_STUDIO_2.md): collision-backed visual placement, shared combat registry and editor, regional event tuning, structured crafting/quest properties, 220-ability read-only Godot export, asset library, undo/redo and exact field-diff review. Full terrain/events, editable solo effects and production operations remain open.
+
+### Refinement & growth — R1–R9
+See [Refinement & Growth Roadmap](REFINEMENT_AND_GROWTH_ROADMAP.md) for the coordinated creative, architecture, gameplay and Studio tracks. First R2/R3-A candidate: regional craft trail, three shared creatures, three materials, eight tier-4 gear recipes, negotiated field wardrobe and three ensembles. R3/R8-B calling ability/talent concepts planned; production release remains gated.

@@ -52,6 +52,7 @@ var input_sequence := 0
 var last_server_position := Vector2.ZERO
 var shared_skills_enabled := false
 var appearance_enabled := false
+var field_wardrobe_enabled := false
 var last_sent_look := ""
 var appearance_elapsed := 0.0
 var last_ack_msec := 0
@@ -187,13 +188,17 @@ func _equipped_look() -> String:
 	var current := str(game.player.look_id())
 	if not current.begins_with("look:"):
 		return ""
-	var parts := current.trim_prefix("look:").split(".")
-	if parts.size() < 3:
+	var sections:=current.split("|",true,1)
+	var parts:=sections[0].trim_prefix("look:").split(".")
+	if parts.size()<3:
 		return ""
-	return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
+	var base:="look:%s.%s.%s" % [parts[0].get_slice("~",0),parts[1].get_slice("~",0),parts[2].get_slice("~",0)]
+	if field_wardrobe_enabled and sections.size()==2 and not sections[1].is_empty():
+		return base+"|"+sections[1]
+	return base
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -582,6 +587,7 @@ func _clear() -> void:
 	bell_state.clear()
 	shared_skills_enabled = false
 	appearance_enabled = false
+	field_wardrobe_enabled = false
 	last_sent_look = ""
 	appearance_elapsed = 0.0
 	authed = false
@@ -768,6 +774,8 @@ func _receive(data: Dictionary) -> void:
 				if data.get("rendezvous_unavailable",false):
 					chat_ui.show_notice("Rendezvous expired or friend's instance is full.")
 			appearance_enabled = "world_appearance_v1" in data.get("features", [])
+			field_wardrobe_enabled = "field_wardrobe_v1" in data.get("features", [])
+			last_sent_look = ""
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
 				last_server_position = Vector2(float(spawn.get("x", 0.6)), float(spawn.get("z", 1.8)))

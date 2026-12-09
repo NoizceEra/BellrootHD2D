@@ -126,6 +126,12 @@ func field_wardrobe_checks() -> void:
 				var stem := "res://art/field_wardrobe/%s_%s" % [pose, key]
 				sheets_ok = sheets_ok and ResourceLoader.exists(stem + ".png") and ResourceLoader.exists(stem + "_d.png")
 	check(pieces == 22 and sheets_ok, "all 22 Field Styles have color-depth sheets for their weapon poses")
+	for ensemble in ["Pealwood Keeper","Starweave Pilgrim","Fogwarden"]:
+		windows.field_preset(ensemble)
+		var appearance: String = game.player.look_id()
+		check(appearance.contains("|") and not Compositor.compose(appearance,0,0).is_empty(), "Regional ensemble composes: "+ensemble)
+		check(game.flags.gear == original_gear and [game.player.max_hp,game.player.max_mana] == original_stats, "Regional ensemble is cosmetic: "+ensemble)
+
 	windows.field_preset("")
 	check(not game.flags.look.has(Wardrobe.KEY), "clearing Field Styles preserves the classic look store")
 	windows.close()

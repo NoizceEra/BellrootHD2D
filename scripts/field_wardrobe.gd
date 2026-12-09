@@ -21,6 +21,13 @@ const PRESETS := {
 		"head": "", "face": "", "mouth": "", "staff": "tidebell-staff"},
 	"Fogwood": {"top": "mistward-mantle", "pants": "dusk-trousers", "feet": "lantern-treads",
 		"head": "mistcap", "face": "", "mouth": "", "staff": "foxfire-staff"},
+	# Regional craft-trail ensembles; visual only, assembled from existing layers.
+	"Pealwood Keeper": {"top": "barkplate", "pants": "orchard-breeches", "feet": "lantern-treads",
+		"head": "acorn-circlet", "face": "brass-spectacles", "mouth": "grass-blade", "staff": "rootbound-staff"},
+	"Starweave Pilgrim": {"top": "mistward-mantle", "pants": "dusk-trousers", "feet": "acorn-boots",
+		"head": "mistcap", "face": "", "mouth": "reed-whistle", "staff": "foxfire-staff"},
+	"Fogwarden": {"top": "reedmantle", "pants": "reed-trousers", "feet": "mudstep-boots",
+		"head": "bellward-greathelm", "face": "", "mouth": "", "staff": "tidebell-staff"},
 	# Far Reaches field outfits remix existing original layers; no new gear stats.
 	"Reedmarsh": {"top": "reedmantle", "pants": "reed-trousers", "feet": "mudstep-boots",
 		"head": "hushwood-hood", "face": "", "mouth": "reed-whistle", "staff": "tidebell-staff"},

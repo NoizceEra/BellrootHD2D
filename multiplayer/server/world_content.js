@@ -31,7 +31,7 @@ function validate(raw,lock=baseline){
   check(i.status===undefined||["active","disabled","retired"].includes(i.status),id+": invalid status");
   for(const key of ["buy","sell","stock"])if(i[key]!==undefined)check(integer(i[key],0,1000000),id+": invalid "+key);
   if(i.buy>0)check(integer(i.stock,1,1000000),id+": purchasable item requires stock");
-  if(i.kind!=="material")check(idOk(i.style)&&integer(i.tier,0,3)&&id===""+(i.kind==="weapon"?"w_":"a_")+i.style+i.tier,id+": invalid gear identity");
+  if(i.kind!=="material")check(idOk(i.style)&&integer(i.tier,0,4)&&id===""+(i.kind==="weapon"?"w_":"a_")+i.style+i.tier,id+": invalid gear identity");
   check(i.reward===undefined||typeof i.reward==="boolean",id+": invalid reward flag");
   if(i.reward===true)check(i.kind==="material"&&active(i),id+": reward must be active material");
  }
@@ -107,6 +107,10 @@ function validate(raw,lock=baseline){
  for(const [id,b]of Object.entries(raw.behaviours)){
   check(enemies.has(id),id+": orphan behaviour");
   if(!check(record(b)&&number(b.speed,.1,5)&&number(b.leash,1,20)&&idOk(b.pattern)&&record(b.pulse),id+": invalid behaviour"))continue;
+  if(b.reward!==undefined){
+   const r=b.reward;
+   check(record(r)&&rewardItem(r.item)&&integer(r.xp,0,100)&&integer(r.coins,0,20),id+": invalid creature reward");
+  }
   const p=b.pulse;
   check(integer(p.windup,500,10000)&&number(p.radius,.5,10)&&integer(p.damage,0,100)&&integer(p.cost,0,100)&&integer(p.interval,1000,60000)&&p.interval>=p.windup,id+": invalid pulse");
  }

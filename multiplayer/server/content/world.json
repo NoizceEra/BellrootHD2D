@@ -52,6 +52,14 @@
           -5,
           6,
           72
+        ],
+        [
+          "orchard_pealbud",
+          "Pealbud",
+          "pealbud",
+          -10,
+          -9,
+          76
         ]
       ],
       "sites": [
@@ -97,6 +105,14 @@
           35,
           -175,
           52
+        ],
+        [
+          "sky_starspool",
+          "Starspool",
+          "starspool",
+          30,
+          -165,
+          92
         ]
       ],
       "sites": [
@@ -142,6 +158,14 @@
           150,
           -35,
           84
+        ],
+        [
+          "marsh_fogwarden",
+          "Fogwarden",
+          "fogwarden",
+          143,
+          -30,
+          112
         ]
       ],
       "sites": [
@@ -241,6 +265,57 @@
         "damage": 25,
         "cost": 20,
         "interval": 6200
+      }
+    },
+    "orchard_pealbud": {
+      "speed": 1.55,
+      "leash": 5.5,
+      "pattern": "skirmisher",
+      "pulse": {
+        "windup": 1600,
+        "radius": 2.1,
+        "damage": 18,
+        "cost": 12,
+        "interval": 5400
+      },
+      "reward": {
+        "item": "peal_petal",
+        "xp": 18,
+        "coins": 3
+      }
+    },
+    "sky_starspool": {
+      "speed": 1.75,
+      "leash": 5.5,
+      "pattern": "caster",
+      "pulse": {
+        "windup": 2000,
+        "radius": 3,
+        "damage": 23,
+        "cost": 17,
+        "interval": 5800
+      },
+      "reward": {
+        "item": "star_silk",
+        "xp": 18,
+        "coins": 3
+      }
+    },
+    "marsh_fogwarden": {
+      "speed": 1,
+      "leash": 5.5,
+      "pattern": "bastion",
+      "pulse": {
+        "windup": 2800,
+        "radius": 3.5,
+        "damage": 30,
+        "cost": 22,
+        "interval": 7600
+      },
+      "reward": {
+        "item": "fog_amber",
+        "xp": 18,
+        "coins": 3
       }
     }
   },
@@ -555,6 +630,91 @@
       "style": "heavy",
       "tier": 3,
       "sell": 36
+    },
+    {
+      "id": "peal_petal",
+      "name": "Peal Petal",
+      "kind": "material",
+      "sell": 3,
+      "reward": true
+    },
+    {
+      "id": "star_silk",
+      "name": "Star Silk",
+      "kind": "material",
+      "sell": 3,
+      "reward": true
+    },
+    {
+      "id": "fog_amber",
+      "name": "Fog Amber",
+      "kind": "material",
+      "sell": 3,
+      "reward": true
+    },
+    {
+      "id": "w_staff4",
+      "name": "Pealwood Staff",
+      "kind": "weapon",
+      "style": "staff",
+      "tier": 4,
+      "sell": 48
+    },
+    {
+      "id": "w_bow4",
+      "name": "Starweave Bow",
+      "kind": "weapon",
+      "style": "bow",
+      "tier": 4,
+      "sell": 48
+    },
+    {
+      "id": "w_sword4",
+      "name": "Pealglass Blades",
+      "kind": "weapon",
+      "style": "sword",
+      "tier": 4,
+      "sell": 48
+    },
+    {
+      "id": "w_hammer4",
+      "name": "Fogamber Maul",
+      "kind": "weapon",
+      "style": "hammer",
+      "tier": 4,
+      "sell": 48
+    },
+    {
+      "id": "w_hook4",
+      "name": "Starspool Hook",
+      "kind": "weapon",
+      "style": "hook",
+      "tier": 4,
+      "sell": 48
+    },
+    {
+      "id": "a_light4",
+      "name": "Pealwoven Vestment",
+      "kind": "armour",
+      "style": "light",
+      "tier": 4,
+      "sell": 48
+    },
+    {
+      "id": "a_medium4",
+      "name": "Starweave Mantle",
+      "kind": "armour",
+      "style": "medium",
+      "tier": 4,
+      "sell": 48
+    },
+    {
+      "id": "a_heavy4",
+      "name": "Fogwarden Plate",
+      "kind": "armour",
+      "style": "heavy",
+      "tier": 4,
+      "sell": 48
     }
   ],
   "recipes": [
@@ -812,6 +972,94 @@
         "driftglass": 2,
         "vault_shard": 1,
         "iron_bloom": 2
+      }
+    },
+    {
+      "id": "w_staff4",
+      "name": "Pealwood Staff",
+      "output": "w_staff4",
+      "coins": 28,
+      "materials": {
+        "peal_petal": 3,
+        "iron_bloom": 2,
+        "vault_shard": 1
+      }
+    },
+    {
+      "id": "w_bow4",
+      "name": "Starweave Bow",
+      "output": "w_bow4",
+      "coins": 28,
+      "materials": {
+        "star_silk": 3,
+        "iron_bloom": 2,
+        "vault_shard": 1
+      }
+    },
+    {
+      "id": "w_sword4",
+      "name": "Pealglass Blades",
+      "output": "w_sword4",
+      "coins": 28,
+      "materials": {
+        "peal_petal": 3,
+        "iron_bloom": 2,
+        "vault_shard": 1
+      }
+    },
+    {
+      "id": "w_hammer4",
+      "name": "Fogamber Maul",
+      "output": "w_hammer4",
+      "coins": 28,
+      "materials": {
+        "fog_amber": 3,
+        "iron_bloom": 2,
+        "vault_shard": 1
+      }
+    },
+    {
+      "id": "w_hook4",
+      "name": "Starspool Hook",
+      "output": "w_hook4",
+      "coins": 28,
+      "materials": {
+        "star_silk": 3,
+        "iron_bloom": 2,
+        "vault_shard": 1
+      }
+    },
+    {
+      "id": "a_light4",
+      "name": "Pealwoven Vestment",
+      "output": "a_light4",
+      "coins": 28,
+      "materials": {
+        "peal_petal": 3,
+        "iron_bloom": 2,
+        "vault_shard": 1
+      }
+    },
+    {
+      "id": "a_medium4",
+      "name": "Starweave Mantle",
+      "output": "a_medium4",
+      "coins": 28,
+      "materials": {
+        "star_silk": 3,
+        "iron_bloom": 2,
+        "vault_shard": 1
+      }
+    },
+    {
+      "id": "a_heavy4",
+      "name": "Fogwarden Plate",
+      "output": "a_heavy4",
+      "coins": 28,
+      "materials": {
+        "fog_amber": 3,
+        "iron_bloom": 2,
+        "vault_shard": 1
       }
     }
   ],

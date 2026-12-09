@@ -156,7 +156,7 @@ func show_reward(data: Dictionary) -> void:
 		leaf_text += " / +%d Driftglass" % int(earned.get("driftglass", 0))
 	if int(earned.get("vault_shard", 0)) > 0:
 		leaf_text += " / +%d Vault Shard" % int(earned.get("vault_shard", 0))
-	for item in ["root_fibre","iron_bloom"]:
+	for item in ["root_fibre","iron_bloom","peal_petal","star_silk","fog_amber"]:
 		if int(earned.get(item,0))>0:
 			leaf_text += " / +%d %s" % [int(earned[item]),item.replace("_"," ").capitalize()]
 	event_label.text = "%s  ·  +%d XP  ·  +%d Bells%s" % [

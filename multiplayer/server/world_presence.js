@@ -15,7 +15,7 @@ const {createLivingWorld}=require("./world_living");
 const {createTransport}=require("./world_transport");
 const {createSocialController}=require("./world_social_controller");
 const {createEconomyController}=require("./world_economy_controller");
-const {sanitizeLook}=require("./world_appearance");
+const {sanitizeLook,appearanceFor}=require("./world_appearance");
 const {loadoutFor}=require("./world_loadout");
 const { createWorldParties }=require("./world_parties");
 const { createWorldProgression }=require("./world_progression");
@@ -54,9 +54,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   return p.accountId&&repository?.social&&await repository.social.ready()?repository.social.blockedAccounts(p.accountId):new Set();
  }
  function activeWorld(p){return p.joined&&!(p.accountId&&repository&&!p.characterId)}
- function summary(p){return {id:p.id,name:p.name,class_id:p.classId,x:p.x,z:p.z,look:p.look}}
+ function summary(p,viewer=p){return {id:p.id,name:p.name,class_id:p.classId,x:p.x,z:p.z,look:appearanceFor(p.look,viewer.fieldWardrobe)}}
  function near(a,b,radius=AOI_RADIUS){return Math.hypot(a.x-b.x,a.z-b.z)<=radius}
- function occupants(of){return [...of.inst.peers.values()].filter(p=>activeWorld(p)&&p!==of&&near(of,p)).map(summary)}
+ function occupants(of){return [...of.inst.peers.values()].filter(p=>activeWorld(p)&&p!==of&&near(of,p)).map(p=>summary(p,of))}
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
@@ -94,9 +94,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    const peerVisible=peer.visible.has(other.id);
    const dx=peer.x-other.x,dz=peer.z-other.z,radius=peerVisible?AOI_EXIT:AOI_RADIUS;
    const showOther=dx*dx+dz*dz<=radius*radius;
-   if(showOther&&!peerVisible){peer.visible.add(other.id);emit(ws,{type:"player_join",player:summary(other)})}
+   if(showOther&&!peerVisible){peer.visible.add(other.id);emit(ws,{type:"player_join",player:summary(other,peer)})}
    else if(!showOther&&peerVisible){peer.visible.delete(other.id);emit(ws,{type:"player_leave",id:other.id})}
-   if(showOther&&!otherVisible){other.visible.add(peer.id);emit(otherWs,{type:"player_join",player:summary(peer)})}
+   if(showOther&&!otherVisible){other.visible.add(peer.id);emit(otherWs,{type:"player_join",player:summary(peer,other)})}
    else if(!showOther&&otherVisible){other.visible.delete(peer.id);emit(otherWs,{type:"player_leave",id:peer.id})}
   }
  }
@@ -240,14 +240,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     const rendezvousInstance=peer.socialEnabled&&typeof msg.meet_ticket==="string"?await socialController.redeem(peer.accountId,msg.meet_ticket,map):null;
     if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
     const inst=place(map,rendezvousInstance||msg.instance);
-    peer.inst=inst;inst.peers.set(ws,peer);peer.batchMovement=msg.batch_movement===true;peer.regionalCombat=msg.regional_combat===true;peer.livingWorld=msg.living_world===true;peer.spatialDungeon=msg.spatial_dungeon===true;peer.dungeonEnabled=map===DEFAULT_MAP&&msg.dungeons===true;
+    peer.inst=inst;inst.peers.set(ws,peer);peer.batchMovement=msg.batch_movement===true;peer.fieldWardrobe=msg.field_wardrobe===true;peer.regionalCombat=msg.regional_combat===true;peer.livingWorld=msg.living_world===true;peer.spatialDungeon=msg.spatial_dungeon===true;peer.dungeonEnabled=map===DEFAULT_MAP&&msg.dungeons===true;
     const spawn=mapConfig(map).spawn;peer.x=spawn.x;peer.z=spawn.z;
-    peer.joined=true;peer.id=authenticatedId||resumed?.id||randomUUID();peer.name=name;peer.classId=classId;peer.look=sanitizeLook(msg.look,classId);
+    peer.joined=true;peer.id=authenticatedId||resumed?.id||randomUUID();peer.name=name;peer.classId=classId;peer.look=sanitizeLook(msg.look,classId,peer.fieldWardrobe);
     // Authenticated character data never accepts client-owned positions.
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:[...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
+      features:[...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","nearby_presence_v1","world_appearance_v1",...(peer.fieldWardrobe?["field_wardrobe_v1"]:[]),"world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     if(msg.meet_ticket&&(!rendezvousInstance||inst.key!==rendezvousInstance))welcome.rendezvous_unavailable=true;
@@ -286,12 +286,12 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    }
    if(peer.inst.dungeons.locked(peer)&&["encounter_strike","encounter_skill","encounter_support","world_interact","party_invite","party_accept","party_leave"].includes(msg.type)){emit(ws,{type:"error",code:"dungeon_active"});return;}
    if(msg.type==="appearance"){
-    const look=sanitizeLook(msg.look,peer.classId);
+    const look=sanitizeLook(msg.look,peer.classId,peer.fieldWardrobe);
     if(look!==msg.look){emit(ws,{type:"error",code:"invalid_appearance"});return}
     if(now-(peer.lastAppearance||0)<500||look===peer.look)return;
     peer.lastAppearance=now;peer.look=look;
     for(const [otherWs,other] of peer.inst.peers)if(other!==peer&&activeWorld(other)&&other.visible.has(peer.id))
-     emit(otherWs,{type:"player_appearance",id:peer.id,look,x:peer.x,z:peer.z});
+     emit(otherWs,{type:"player_appearance",id:peer.id,look:appearanceFor(look,other.fieldWardrobe),x:peer.x,z:peer.z});
     return;
    }
    if(["chat","chat_mute","chat_report"].includes(msg.type)){
@@ -377,7 +377,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        // initial selection already generated player_join in syncAOI().
        if(previouslySelected)for(const [otherWs,other] of inst.peers)if(other!==peer && activeWorld(other) && other.visible.has(peer.id)){
         emit(otherWs,{type:"player_leave",id:peer.id});
-        emit(otherWs,{type:"player_join",player:summary(peer)});
+        emit(otherWs,{type:"player_join",player:summary(peer,other)});
        }
       }
     }catch(err){emit(ws,{type:"error",code:["character_limit","invalid_character","handle_taken"].includes(err.message)?err.message:"character_storage_unavailable"})}

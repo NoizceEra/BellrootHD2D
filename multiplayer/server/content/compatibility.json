@@ -45,7 +45,18 @@
     "a_heavy0",
     "a_heavy1",
     "a_heavy2",
-    "a_heavy3"
+    "a_heavy3",
+    "peal_petal",
+    "star_silk",
+    "fog_amber",
+    "w_staff4",
+    "w_bow4",
+    "w_sword4",
+    "w_hammer4",
+    "w_hook4",
+    "a_light4",
+    "a_medium4",
+    "a_heavy4"
   ],
   "quests": [
     "chimecross_vigil",
@@ -245,6 +256,61 @@
       "armour",
       "heavy",
       3
+    ],
+    "peal_petal": [
+      "material",
+      null,
+      null
+    ],
+    "star_silk": [
+      "material",
+      null,
+      null
+    ],
+    "fog_amber": [
+      "material",
+      null,
+      null
+    ],
+    "w_staff4": [
+      "weapon",
+      "staff",
+      4
+    ],
+    "w_bow4": [
+      "weapon",
+      "bow",
+      4
+    ],
+    "w_sword4": [
+      "weapon",
+      "sword",
+      4
+    ],
+    "w_hammer4": [
+      "weapon",
+      "hammer",
+      4
+    ],
+    "w_hook4": [
+      "weapon",
+      "hook",
+      4
+    ],
+    "a_light4": [
+      "armour",
+      "light",
+      4
+    ],
+    "a_medium4": [
+      "armour",
+      "medium",
+      4
+    ],
+    "a_heavy4": [
+      "armour",
+      "heavy",
+      4
     ]
   },
   "requiredRewards": [
@@ -267,7 +333,10 @@
     "cloudray": "cloudgrove",
     "glimmermoth": "cloudgrove",
     "marsh_snail": "reedmarsh",
-    "marsh_wick": "reedmarsh"
+    "marsh_wick": "reedmarsh",
+    "orchard_pealbud": "chimecross",
+    "sky_starspool": "cloudgrove",
+    "marsh_fogwarden": "reedmarsh"
   },
   "siteOwners": {
     "root_patch": "chimecross",

@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     page.get_by_role("button",name="World builder").click()
     page.locator(".world-map").wait_for()
     page.screenshot(path=str(out/"world-builder.png"))
-    assert page.locator(".world-map circle[role=button]").count()==4
+    assert page.locator(".world-map circle[role=button]").count()==5
     original=page.get_by_label("Position X").input_value()
     # Chimecross origin (safe ground), via numerical input in the placement inspector.
     page.get_by_label("Position X").fill("1.5")

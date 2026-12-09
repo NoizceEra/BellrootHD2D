@@ -35,11 +35,11 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   const enc=createWorldEncounter({peers:enemyPeers,clock,config:{id,name,art,map,home:safe(x,z),hp,...BEHAVIOURS[id]},
    send:(ws,m)=>send(ws,{...m,type:"living_"+m.type,enemy_id:id}),
    onDefeat:async(cs,rev)=>{
-    const bucket=Math.floor(clock()/GATHER_MS),payouts=[];
+    const bucket=Math.floor(clock()/GATHER_MS),payouts=[],reward=BEHAVIOURS[id].reward||{xp:12,coins:2,item:"root_fibre"};
     for(const [ws,p]of enemyPeers){
      const c=cs.get(p.id);
      if(!c||c.characterId!==(p.characterId||null)||c.accountId!==(p.accountId||null)||!active(p))continue;
-     payouts.push(onReward(ws,p,{source:id,key:"mob:"+map+":"+id+":"+bucket,xp:12,coins:2,item:"root_fibre"}));
+     payouts.push(onReward(ws,p,{source:id,key:"mob:"+map+":"+id+":"+bucket,xp:reward.xp,coins:reward.coins,item:reward.item}));
     }
     await Promise.allSettled(payouts);
    }});
@@ -74,7 +74,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
    const entry=enemies.get(msg.target_id);if(!entry||msg.damage!==undefined||msg.ability!==undefined)return fail("living_invalid_target");
    refreshPeers(entry);
    // Cross-creature global cooldown; each encounter retains its own vitals.
-   if(now-(p.lastLivingStrike||0)<1100)return fail("living_cooldown");
+   if(now-(p.lastLivingStrike||0)<content.combat.globalMs)return fail("living_cooldown");
    p.lastLivingStrike=now;
    return entry.enc.handle(ws,p,msg.type==="living_support"?{type:"encounter_support",action:msg.action}:{type:msg.type==="living_skill"?"encounter_skill":"encounter_strike",target_id:msg.target_id,...(msg.type==="living_skill"?{slot:msg.slot}:{})});
   }

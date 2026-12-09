@@ -5,7 +5,7 @@ const {createCatalog}=require("../world_economy_catalog");
 const {extendLock,projection,diff}=require("../../../tools/bellroot_content");
 const copy=()=>structuredClone(content.data);
 test("shipped catalog parity and deeply immutable runtime",()=>{
- assert.equal(Object.keys(content.items).length,37);assert.equal(Object.keys(content.recipes).length,24);
+ assert.equal(Object.keys(content.items).length,48);assert.equal(Object.keys(content.recipes).length,32);
  assert.equal(content.quests.length,4);assert.equal(content.questSteps.length,5);
  assert.equal(content.regions.reedmarsh.eventReward.quest,"reedmarsh_vigil");
  assert.equal(content.items.root_fibre.buy,4);assert.equal(content.items.w_hammer3.tier,3);
@@ -44,7 +44,7 @@ test("content retirement and creature disable keep IDs, not acquisition or spawn
  assert(!active(c.items.w_hammer3));assert(!c.recipes.w_hammer3);
  assert(catalog.compatible("hammer","w_hammer3","weapon"));
  assert.equal(c.items.w_hammer3.sell,36);
- assert.equal(c.regions.chimecross.enemies.length,1);
+ assert.equal(c.regions.chimecross.enemies.length,2);
  assert(c.data.regions.chimecross.enemies.some(e=>e[0]==="mossbell"));
  assert(diff(content.data,d).some(x=>x.id==="item/w_hammer3"));
  d.regions.chimecross.disabledSites=["root_patch"];assert.throws(()=>compile(d),/two active sites/);

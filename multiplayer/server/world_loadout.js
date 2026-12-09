@@ -24,7 +24,7 @@ function loadoutFor(peer){
    return i&&compatible(calling,id,slot)&&peer.trialProgress.inventory?.[id]>0?{id,tier:i.tier,name:i.name}:{id:"",tier:0,name:"Unequipped"};
   };
   const weapon=get("weapon"),armour=get("armour");
-  return {scope:"verified_character",ready,calling,leaves,weapon,armour,power_percent:weapon.tier*10,pulse_ward_percent:armour.tier*10,next_unlock:null,explicit:true};
+  return {scope:"verified_character",ready,calling,leaves,weapon,armour,power_percent:weapon.tier===4?35:weapon.tier*10,pulse_ward_percent:armour.tier===4?35:armour.tier*10,next_unlock:null,explicit:true};
  }
  const weaponTier=leaves>=5?2:leaves>=1?1:0;
  const armourTier=leaves>=5?2:leaves>=3?1:0;

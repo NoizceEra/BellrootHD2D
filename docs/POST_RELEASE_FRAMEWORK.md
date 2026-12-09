@@ -62,3 +62,6 @@ PRF-3: expand data-driven definitions to solo content and skill/ability contract
 PRF-4: content versioning, explicit migration planning, staging and incident dashboard, operational telemetry.
 PRF-5: production recovery and matched releases, real device/hosted capacity acceptance, controlled rollout.
 No milestone bypasses outstanding production recovery and deployment gates.
+
+## Refinement & growth track
+The next R1–R9 roadmap and content expansion program are documented in [Refinement and Growth Roadmap](REFINEMENT_AND_GROWTH_ROADMAP.md). Game and Studio workstreams advance together; production recovery and release gates remain in force.
