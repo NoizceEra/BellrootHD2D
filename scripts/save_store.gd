@@ -80,6 +80,11 @@ static func valid(data: Variant) -> bool:
 	var flags: Variant = data["flags"]
 	if not flags is Dictionary:
 		return false
+	if flags.has("willow_festival"):
+		if not flags.willow_festival is bool:
+			return false
+		if flags.willow_festival and (not flags.get("willowmere_journey",{}) is Dictionary or not _whole(flags.get("willowmere_journey",{}).get("phase",-1)) or int(flags.get("willowmere_journey",{}).get("phase",0))!=3):
+			return false
 	if flags.has("willowmere_journey"):
 		var w:Variant=flags.willowmere_journey
 		if not w is Dictionary or not _whole(w.get("phase",-1)) or int(w.phase)>3:

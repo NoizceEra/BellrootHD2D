@@ -568,12 +568,12 @@ func ferry(stone: String) -> bool:
 	save_game()
 	return true
 
-func _spawn(kind: String, at: Vector3, lvl: int) -> Node3D:
+func _spawn(kind: String, at: Vector3, lvl: int, art:String="") -> Node3D:
 	var e := Enemy.new()
 	e.game = self
 	e.process_mode = Node.PROCESS_MODE_PAUSABLE
 	world.add_child(e)
-	e.init(kind, at, lvl)
+	e.init(kind, at, lvl, art)
 	e.died.connect(_on_enemy_died)
 	enemies.append(e)
 	return e

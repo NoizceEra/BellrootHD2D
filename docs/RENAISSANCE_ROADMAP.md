@@ -1,100 +1,72 @@
-# Bellroot Renaissance — quality, immersion and longevity
-Candidate branch performance/pseries-streaming. Wave 1 starts from 53f7149 and integrates production hotfix b4219e7 via merge 8288c33. Keep mobile/release readiness as a gate, and preserve existing save/authority and stable IDs. Concurrent workstreams, not independently spawned subagents. No public promotion until recovery and compatible deployment.
+# Bellroot Renaissance ? active milestone and closure ledger
 
-| Milestone | Wave 1 | Acceptance for completion |
+Current candidate: performance/pseries-streaming, Wave 10 (2026-12-09). This is the active status document, not a declaration of production certification. Main remains separate until release gates pass. The full Wave 1?9 history, including original acceptance criteria, artwork links and exact test evidence, is preserved at [Wave 9 checkpoint](https://github.com/NoizceEra/BellrootHD2D/blob/be4ba94e4595b0dab3dedfe178588cd7791b1d9a/docs/RENAISSANCE_ROADMAP.md). Do not overwrite historical evidence with a retrospective completion claim.
+
+## Milestone audit ? original architecture
+| Track | Verified or recorded | Open |
 |---|---|---|
-| REN-01 Stability | MOB-01 merged; menu coalescing, touch ownership, diagnostics, decoration budgets | Repeat physical mobile Automatic/Performance menu, casting, saving, actual browser navigation/graphics loss; live matched release |
-| REN-02 Combat feedback | Capped decorative particles; reaction feedback | Review callings across tiers; readable impact, telegraphs, accessibility and device frame-time |
-| REN-03 Customization | 3 presets; 2 palette variants, 4 poses each and depth; server appearance allowlist | New silhouettes, collectible appearance ownership, preview, persistence and legacy-client compatibility |
-| REN-04 Ecosystems | Existing enemy telegraphs preserved | Regional creature populations, elites, bestiary, taming, server-authoritative reward/respawn validation |
-| REN-05 Environment | Expanded QA-only Willowmere layout | Distinct authored settlements, NPC routines, accessible paths and collision checks |
-| REN-06 Audio | 2 short lazy-generated reaction cues | Region-specific themes and ambience, terrain footsteps, transitions, audio budgets |
-| REN-07 Skill depth | 2 solo reactions with tooltips and pure tests | All calling/tier balance, status interactions and separate server-authoritative cooperative implementation |
-| REN-08 Professions | Not implemented this wave | Gathering/cooking/alchemy/crafting progression, item sinks and idempotent rewards |
-| REN-09 Willowmere | 32-placement / 58-child isolated pilot | Independent scene and travel, region collision, NPCs, quests, creatures, saves and optional packs; no public route yet |
-| REN-10 Housing | Not implemented | Persistent ownership, decorations, permissions and rollback/recovery |
-| REN-11 Social/events | Existing shared infrastructure, no new implementation | Durable events, guild activities, moderation, rewards and real hosted journeys |
-| REN-12 Endgame | Not implemented | Repeatable expeditions with varied mechanics, economy and difficulty review |
-| REN-13 Narrative | Pilot names only | Actual quest arcs, story choices and secrets with stable flags |
-| REN-14 Studio | Read-only pilot map preview | Draft/validate/diff/apply scene module authoring, visual object selection, dependency checks |
-| REN-15 Release | Candidate only | Production DB recovery/restore, compatible migrations, exact frontend/server release, full device and hosted acceptance |
+| M1?M10 | Ten recovery records exist; earliest Git history is a multipart initial upload, not ten original milestone definitions | Original scope/provenance or owner-approved retrospective acceptance; do not invent definitions |
+| M11?M25 | Fifteen historical records; prior campaign implementations and native evidence; fresh M15 Lite/touch, M21 professions, M25 save and graphical layout | Individual historical requirements, owner story/art approval, in-game browser Save/Continue, real phones |
+| M26?M31 | Shared identity, transport, regional combat, private expedition; prior local engineering evidence | Matched hosted journey, recovery and operational tests |
+| M32?M35 | Guild/social, trade/economy, living-world and engineering candidate; fresh M34 living UI | Production schemas 003/004, verified encrypted DB restore, matched deployment, physical devices, hosted capacity |
+| R1?R9 | Regional gear, tactical arts, art, stewardship, Studio slices; see execution ledger | Remaining R-series acceptance, real hosted operations and original art breadth |
+| P1?P9 | Modular kingdoms, indexed scenery, bounded caches, optional packs, performance diagnostics | Continuous mainland/entity streaming, browser cold/warm and GPU/frame-time measurement, release/recovery |
 
-## Wave 1 specifics
-- Mobile conflict resolution keeps PixelFX metadata LRU and optional sidecars, mobile no-atlas path and bounded one-shots. Imported the previously uncommitted MOB-02 menu/touch changes without replacing distinct skill icons. Direct scripted preview calls retain synchronous rendering; real UI callbacks defer/coalesce. Ownership clears on focus loss and recycled touch index; no direct claim about OS-synthesized mouse events or physical mobile crashes. Local diagnostics retain up to 32 enumerated events, no credentials or network telemetry.
-- Steamveil consumes burn for 1.6s slow on ice hit. Cinderwind consumes burn for +16% base hit damage on selected wind area/positioning attacks. Solo only; existing reactions unaffected for nonburning targets. Lazy synthesized short audio cues; skill tooltips clarify. Particle cap 10 Lite/28 full, does not cap enemy warnings. No global hit-stop/time scaling introduced.
-- Willowleaf Cap and Reedglass Mask are new palettes of existing original silhouettes; 8 color and 8 matching depth PNGs. Source generator validates alpha and dimensions. Existing 40 cosmetic IDs become 42 client/server; 3 ensembles. No item stats, acquisition gates or new meshes changed. Static art validation now checks correct weapon pose and all four clothing poses. Server compatibility requires coordinated release before sharing new IDs.
-- Willowmere pilot adds paths, trees, market planters, lamp fixtures, conservatory and labels. 32 data objects generate 58 direct scene children; collision eviction still works. Isolated tools/fixtures only, no actual kingdom travel or population. Studio preview uses fixed local fixture, read-only schematic, not actual runtime walkability.
-- Release manifest independently returned cd7bd90 at audit time even though user observed improved mobile experience. Main b4219e7; previous MOB-02 was uncommitted in separate hotfix worktree. Do not infer public patch from playtest alone. No production DB mutation or main promotion.
+References: [Milestone Ledger](MILESTONE_LEDGER.md), [Refinement Ledger](R1_R9_EXECUTION_LEDGER.md), [Performance Ledger](P1_P9_STREAMING_AND_RELEASE_LEDGER.md), [Cumulative Audit](CUMULATIVE_ENGINEERING_AUDIT_2026_12_08.md), [M35 Release Runbook](M35_RELEASE_RUNBOOK.md).
 
-## Verification
-Initial integrated menu/particle/wardrobe smoke, mobile VFX 120 requests/8 maximum, attribute allocation/refund/save, two reaction tests, 18 VFX sheets, Silverwind 41-child parity, Willowmere pilot eviction, shared catalog compatibility, six focused appearance tests, asset import, visual static check, Studio API passed. Initial polish smoke emitted two ObjectDB shutdown warnings. Final polish smoke passed including new imported textures and lazy audio creation. See build/qa/ren01 for current logs; full acceptance recorded in checkpoint.
+## Renaissance acceptance matrix
+Status refers to implemented slices, not percentages or certified completion. All 15 have work in source; none is automatically certified by a Git push.
 
-![In-engine composed wardrobe preview](images/ren01-wardrobe-ensembles.png)
+| ID | Delivered through Wave 10 | Closure gate |
+|---|---|---|
+| REN-01 Stability | Touch ownership, menu coalescing, diagnostics, Lite budgets, M25 actual graphical window test | Physical iOS/Android Automatic/Performance menu, casting, save/continue, browser navigation/context loss and matched live release |
+| REN-02 Combat feedback | Bounded VFX, reaction cues, six-slot solo combat, companion skill frames | Review all callings/tiers, telegraphs, accessibility, balance and device frame-times |
+| REN-03 Customization | 83 frog styles, 35 original new models, 14 ensembles, earned filters, eight optional packs, save rollback, legacy appearance protocol | Authoritative shared achievement/appearance ownership; final fit/device review |
+| REN-04 Ecosystems | Bestiary/drop index, Fen solo/shared encounters, elites, nine Chorlings, new Lilychime and three Fen creature models | Shared companion ownership, combat/respawn/reward authority across regions; ecology and follower/pathing QA |
+| REN-05 Environment | Reedgate, Fen, real interiors, garden batches, four resident circuits, traveling vendor, visible vigil lanterns | Broader distinct settlements, richer schedules and art/route/device review |
+| REN-06 Audio | Five synthesized region themes, fade transitions, footsteps; Siltbound mapping corrected | Mix and ambience review, terrain variety, device and shutdown cleanup |
+| REN-07 Skills | Solo six-slot loadouts, Steamveil/Cinderwind, existing tactical arts | All tiers/callings balance, shared six-slot/skill and status authority |
+| REN-08 Professions | Rank progression, specialty recipes, Fen gathering/cooking, rollback | More material sinks, balance, server-authoritative professions |
+| REN-09 Willowmere | Level-12 ferry, Reedgate and Fen streamed separately, interiors, chapter, local/shared ecology and dungeon, safe reload, local festival | Hosted matched journey, richer districts/quests and optional art scaling |
+| REN-10 Housing | Local 300-Chime deed, three furnishings, streamed cottage and rollback | Additional furnishings, placement/removal, shared ownership and visitor permissions |
+| REN-11 Social/events | Existing guild/social infrastructure, Twin Sluices, private parties, solo Lantern Vigil | Durable shared festivals/guild activities, moderation/rewards and real hosted journeys |
+| REN-12 Endgame | Four solo expedition contracts, patrol, seven finite solo dungeons, two shared vaults | Broader difficulty/economy balance and hosted cooperative play |
+| REN-13 Narrative | Three Testimonies, Listening Waters, permanent choice, vigil dialogue/achievement | Deeper consequences, branching quests, secrets, owner lore approval |
+| REN-14 Studio | Region registry, read-only tools, isolated Willowmere pilot draft/validate/diff/save | Apply actual authored scene module with dependency checks, review and safe rollback; richer visual authoring |
+| REN-15 Release | Candidate builds, regression, content compatibility, lean Web export | DB backup/isolated restore, migrations, exact client/server release, real device/browser/hosted acceptance and rollback |
 
-Preview rows: Willowmere Naturalist (staff), Silverwind Courier (hook), Emberbell Knight (hammer). Generated from actual Godot compositor output; not concept art. Fresh backend 166/166, Studio API and Edge browser passed. First combined native run 514/515: historical assertion expected 40 styles, corrected to exact 42 with all original color/depth pose checks retained. Repeat native and full Web builder checks recorded below when available. Release audit against main: 0/5 (frontend still cd7bd90, backend SHA absent, three regional capability checks fail). No public release claimed.
+## Delivered waves
+| Wave | Focus and evidence |
+|---|---|
+| 1 | Mobile and VFX foundation, wardrobe, first Willowmere pilot |
+| 2 | Field professions mastery and regional recipes |
+| 3 | Six-slot solo skills, loot and bestiary |
+| 4 | Cottage, expeditions, chronicles, audio and Studio pilot editing |
+| 5 | Reedgate, heritage readiness and palette wardrobe |
+| 6?7 | Original Renaissance/Heritage models, optional packs, companion interface (eight original rigs refreshed), manual/auto and bonds |
+| 8 | Lilyglass Fen, Listening Waters, two interiors, Lilychime placeholder, three-floor solo Siltbound Vault |
+| 9 | Shared Fen, Twin Sluices, private Siltbound Vault, nine companion appearance IDs, Web 92.230 MiB; 539 native + 172 server passed |
+| 10 | Scheduled residents, traveling merchant, Lantern Vigil, new original Lilychime art, three Fen creature variants, Willowmere music, milestone and storage audit |
 
-## Wave 2 — REN-08 first progression slice (2026-12-09)
-Existing regional field professions now show Novice/Apprentice/Journeyman/Master ranks at 0/1/5/15 completed practices. Three specialty recipes unlock at five base practices: Lantern Broth (Reedmarsh), Mire Salts (Weeping Roots), Kilnwake Draught (Emberdeep). Existing item, region and action IDs and save counters retained; new specialty counters are optional. Each consumes real materials; wrong region, locked or insufficient inventory rejects without mutation. Historical four recipes are unchanged. No shared economy changes or new free rewards. Focused REN02 and legacy M21 profession smoke tests both passed (exit 0). Full native regression was started; record final result separately. REN-08 remains partial: gathering loops, broader balance and server-authoritative replay-safe transactions remain open. See [RENAISSANCE_CONTEXT.md](RENAISSANCE_CONTEXT.md).
+## Wave 10 acceptance evidence
+- Four authored 24-second local circuits, 4 Hz near-player animation, moving labels, vendor pauses near player. 192 collision samples per Lite/Full run. Merchant is proximity-gated, uses existing local transactional shop. No new shared inventory or unrestricted trade.
+- Lantern Vigil after completed Listening Waters; two Wickthread and one Lantern Amber consumed, 60 Chimes and Lantern Broth granted once, persistent boolean, choice-specific dialogue and visible lantern cluster. Save rollback, invalid flags and reload/stream re-entry tested. This is a local story celebration, not recurring server festival.
+- Original Lilychime water-lily model and three regional Rainwick/Echo Burl/Lantern Snail visual variants on existing rigs. 480 color frames checked for alpha/clipping; canonical species/combat/loot IDs unchanged. Older clients retain baseline art, current client applies known variants locally and to Fen remote actors. 1,080 Chorling frames passed; 360 variant frames per Lite/Full smoke. Not three new combat species.
+- Willowmere gets its own synthesized theme; Siltbound Vault correctly maps to depths. Region cache remains bounded. Audio mix and shutdown leaks remain open.
+- Fresh backwards audit: M15 Lite/touch, M21 professions, M25 save contract, M34 living UI, REN04 audio/journeys, REN05 Reedgate, REN08 Fen and Chorling smoke passed. REN05 still 220 root children within original 230 budget. M25 original headless test used a synthetic 64x64 viewport; graphical test originally mixed logical units with physical pixels. Corrected test requires graphical window, checks actual logical bounds and last calling scroll. Passed native windows 1280, 640 and 390 pixels; not physical-phone certification.
+- Latest full regression before the last regional creature visual integration: 539/539; final combined regression 539/539, zero failures. Final loopback passed (zero failures). Final Web export 96,834,454 bytes (92.349 MiB), passed. Server code unchanged in Wave 10; 172/172 Wave 9 server baseline is historical, not a fresh full server run.
+- Storage: 26 old ignored QA index.wasm files (one SHA-256 group) compressed in place on NTFS, 505,340,212 allocated bytes reclaimed; every content SHA identical before/after. No deletion or hardlinks. Current Wave 9/10 outputs untouched by compression. Source docs remain in Git. QA logs under build/qa/ren10, including archive-storage.json.
+- Known warnings: Wave 10 focused Full reported 4 ObjectDB instances at shutdown; older Fen smoke 15. Deliberate failed-save warning expected; cleanup still open. No claim of live release or physical device certification.
 
-## Wave 3 — six-slot combat and bestiary (2026-12-09)
-REN-02/07: six solo ability slots, keys 1–6, six independent cooldowns, existing four-slot saves padded with two empty slots. Skill selection includes base, borrowed and advancement skills; locked skills remain gated. Touch uses two pages (1–4 and 5–6), preserving existing button positions and potion controls. Shared encounter protocol remains four authoritative slots; extra slots do not send unsupported shared skill events. Physical-device and shared six-slot validation remain open.
-REN-04/08: central solo loot rules drive both actual monster kills and journal Bestiary, including material quantities, normal/elder probabilities, guaranteed guardian shards, Discord/guardian gear chances, level tiers, current-build gear eligibility and known habitats. Inventory item notes show material sources and eligible gear rules. Shared-world rewards are explicitly separate. No new monster species, taming, authoritative rewards or drop-rate changes are claimed.
-Initial focused test passed after fixing its own type annotation. Initial six-slot native selftest 515/515, zero failures (before final habitat/gear/help refinements). Final UI and focused checks recorded in the Wave 3 checkpoint; release remains HOLD. Willowmere travel, housing, social/events, expeditions, narrative, Studio and release acceptance remain open.
+[Original Lilychime render](images/ren10-lilychime.png) ? [Fen regional creature models](images/ren10-fen-creatures.png)
 
-Wave 3 verification: the final By Monster/By Item paginated index, six slots, touch page switching, saved loadout, habitats and corrected gear-probability string passed the native UI smoke (UI_INDEX_EXIT=0); pure loot/loadout smoke passed. An earlier UI run caught the unescaped percentage format and two shutdown ObjectDB warnings appeared in its corrected rerun; the index test completed without those messages. Separate physical key dispatch smoke started after index verification. No production release certification.
+## Ordered closure queue (proposed implementation sequence, not completed)
+1. Release recovery in parallel: verified encrypted production DB backup including auth, isolated restore/login/save, schema 003/004 review, matched staging release and rollback. No production mutation before evidence and authorized controlled rollout.
+2. Wave 11 ? Mastery & Companionship: server-owned companion roster/abilities/bond receipts, full shared skill parity and regional professions/equipment; all callings and reward balance. REN-02/03/04/07/08.
+3. Wave 12 ? Homes & Bellkeeper Orders: shared housing ownership/permissions, decoration placement/removal, guild activities, durable festivals, moderation. REN-10/11.
+4. Wave 13 ? Heritage & Legends: quest consequences, rare relics, secrets, endgame variations; species unlock design only with owner approval and save/appearance/fit/entitlement acceptance. Frogs remain default; no monetization or playable species switch implemented. REN-03/09/12/13.
+5. Wave 14 ? Creator's Workshop: actual Reedgate/Fen module authoring, validation/diff/apply/rollback, visual NPC and quest tools, dependencies. REN-14.
+6. Wave 15 ? Final acceptance: close remaining REN-01/05/06/15 and earlier certification gaps, real devices/hosted multiplayer, exact release, performance and recovery. No artificial 100% target or premature production promotion.
 
-## Wave 4 — housing, expeditions, chronicles, audio and Studio (2026-12-09)
-- REN-04: personal defeated-monster counters persist in the solo Bestiary; existing reward rules preserved. New creature/taming and authoritative co-op ecology still open.
-- REN-05/10: Bellkeeper Cottage appended to the stable interior registry, 300-Chime deed, streamed furnished room, rest and three installable decorations (60/80/100 Chimes plus real monster materials). Furniture is owner-only local progress; duplicate purchase/placement rejected. Save failure restores currency, bag, progress and scene decorations. No shared housing, visitor permissions, free placement or furniture removal yet.
-- REN-12: three repeatable solo expedition contracts (Sunken Hollow, Cinder Forge, Unrung Deep), gated at levels 12/31/44, with forced rune/lane/pincer formations and 100/220/320 Chime rewards. Entry snapshots the modifier; only a matching final dungeon clear can make a contract claimable, and claim consumes that state. No claim for historical clears or abandoned runs. Hosted/shared contracts and economy balance review remain open.
-- REN-13: The Three Testimonies journal chapter uses actual regional discovery flags and records a permanent Keepers/Wayfarers pledge. Downstream branching quest arcs not yet authored.
-- REN-06: four original synthesized regional themes (village, wetlands, heights, depths), fade transitions, bounded two-loop cache, four low-volume movement-driven footstep variants. Theme mapping/loop/cache/mute smoke passes; subjective mix, physical mobile frame times and shutdown cleanup remain open (10 ObjectDB warnings in isolated audio test even after explicit stopping).
-- REN-09/14: Studio Willowmere pilot can select placements, edit coordinates, validate schema, bounds, optional packs and stale base revision, list differences and save an isolated draft. No source apply or public kingdom travel. Studio local API/security test passed; browser rendering and actual world travel are not certified. Shared-map inspection needed separate user approval.
-- Native journeys smoke passed with real cottage entry, scene furnishings, save/load, actual expedition formation and final-floor reward, exact-once claim, abandon, persistent oath, creature counts and deliberate failed-save rollback. Initial failed smoke used a StringName synthetic bag key; corrected to Items.add. Final rollback test warning is deliberate. Godot check passed; full combined native regression started, final outcome not yet recorded. Prior Wave 3 native regression 515/515. Eight stale Dec 5–6 headless QA runs (16 parent/worker processes) stopped; no interactive player sessions or source files removed.
-- Commits e9c1433 (Studio), 8f52efc (game systems). Candidate only. REN-11 and REN-15 remain open, including hosted/social authority, recovery, matched releases and physical mobile acceptance. No production promotion.
-
-## Wave 5 — Willowmere Reedgate and heritage wardrobe (2026-12-09)
-- REN-05/09: first traversable Willowmere district, 40x36 ground, 137 authored objects, 216 direct scene children in final Lite smoke, separate streamed region ownership, protective perimeter, four architectural facades, ponds and lily pads, paths, gardens, low-poly willow trees, market stalls, shrine, lamps and three existing resident sprites. No dynamic point lights; decorative foliage batches use 24 clusters on Lite vs 52 on full. Entry from Chimecross ferry at level 12; return route free. Saves retain discovered region/records but reload at mainland dock to protect older clients. Local map classification verified; no authoritative shared kingdom, combat ecology, NPC routines or interiors yet.
-- REN-03: six new animated palette variants (Willow Silk Coat, Lotusweave Trousers, Reedlace Boots, Shellkeeper Circlet, Pearlveil Mask, Riversong Whistle); 48 new PNGs across four poses and color/depth pairs, 1,655,582 source bytes. Alpha and depth preserved; 42 to 48 supported cosmetic IDs, three ensembles, client/server allowlists aligned. New silhouettes/ownership gates remain open. No stats changed.
-- REN-13: three distinct Willowmere records, turtle and owl heritage readiness displayed in Tree Chronicles. Frogs still only playable species; see [species plan](RENAISSANCE_WAVE5_SPECIES.md). No actual player species conversion, slot sale or entitlement.
-- Verification: initial full native regression 517/517 after correcting historical room test to verify the deed gate; this run preceded final visual-only material/foliage refinements. Final Lite gameplay smoke passed after refinements; PC Compatibility render produced two images. Import passed; six appearance/region server tests passed. Native Compatibility reports existing unsupported depth-of-field warning. Physical mobile playtest and exact hosted compatible release remain required. Web export result recorded separately if available.
-
-![Reedgate arrival, native game render](images/ren05-reedgate-arrival.jpg)
-
-![Reedgate overview, native game render](images/ren05-reedgate-overview.jpg)
-
-![Three composed Willowmere wardrobe ensembles](images/ren05-wardrobe-ensembles.png)
-
-Final isolated Web export passed: PCK 65206808 bytes, WASM 39514754 bytes, combined 99.87 MiB. Not a browser/device acceptance or production release.
-
-## Waves 6?7 ? Avatar collections and Chorling renewal (2026-12-09)
-- REN-03: 35 original modeled frog wardrobe pieces (19 Renaissance, 16 Heritage), 14 new ensembles, 83 total Field Styles. Stock 80px rig and eight directions preserved; all 110 color/depth pairs (220 PNG sheets, 13,200 frame pairs) validated without clipping or missing masks. Earned cosmetics derive from solo story, professions, travel, cottage and expedition achievements; no combat stat changes or paid entitlements. The client/server appearance IDs and weapon-family checks agree; server-side achievement ownership enforcement remains open. Eight hash-verified pose-specific optional wardrobe packs (1.17?1.77 MB each); classic art remains fallback. Native tests composed 560 frames and verified 220 sheets and pack mounts. Wardrobe now defaults to earned styles, with paged All styles and ensemble views, cached preview updates and rollback on failed save.
-- REN-02/04: all eight original Chorling rigs have refreshed geometry and 960 validated 96px frames. New dedicated Chorlings page (P), discovery and befriended filters, illustrated cards, cooldowns, bond ranks and manual/auto modes. T and manual-mode touch icon command active assist. Existing stats and one-Dewberry recruitment retained. Companion cooldowns survive swaps and recharge while resting; assist probes limited to 5 Hz, UI polling to roughly 8 Hz, bond checkpoints every five assists and normal saves. Legacy companion references normalized on load; no new companion combat power. Shared authoritative areas deliberately disable local active skills until server implementation. Follower pathing remains approximate, not navmesh certified.
-- Verification: before final polish 538/538 native checks passed; final targeted companion smoke passes 960 Lite frames, cooldown continuity, keyboard/touch dispatch, manual/auto, bond cap, legacy normalization, save/load and deliberate failed appearance write rollback. Final targeted wardrobe smokes: 320 + 240 compositions, 122 + 98 sheets, 8 pack mounts; 6 targeted server appearance tests passed. Headless companion shutdown emitted four ObjectDB leak warnings; no test assertion failures. Full final regression and Web package size recorded below when verified. Physical mobile and hosted matched-release acceptance remain open; production not promoted.
-
-![Renaissance outfit ensembles](images/ren06-ensembles.png)
-
-![Heritage outfit ensembles](images/ren07-ensembles.png)
-
-![Chorling renewal, actual rendered sprites](images/chorling-renewal.png)
-
-Final polish Web export: 104,756,650 bytes combined PCK and WASM (99.904 MiB); raw native Web export succeeded. Final native regression: 538/538 PASS, zero failures; no physical phone or hosted browser certification.
-
-
-## Renaissance Wave 8 ? Living Kingdoms (2026-12-09)
-
-- Advanced REN-04/05/08/09/12/13: Lilyglass Fen (48 x 42, 89 authored placements, 183 streamed root children), skiff travel from Reedgate, five regional encounters, Listening Waters chapter, two repairs, permanent testimony choice, repeatable patrol, two one-time gathering nodes and local recipe.
-- Reedmarket Inn and Willow Archive interiors, merchant transactions with save rollback, lightweight resident animation. Ninth Chorling Lilychime reuses tinted Puffernote art; unique mana support skill. Siltbound Vault: three floors, level 14 and completed chapter gate, first-clear cache and Siltbound Survey expedition.
-- Region streaming unregisters evicted encounters; corrected Cloudgrove classification to avoid Fen reputation and wrong-map authority. Save validation covers quest phases and unique encounter credit. Local-only rewards and combat; no shared authority or paid services added. Legacy safe dock reload retained.
-- Verification: 539 native regression checks passed (zero failures); focused Lite and Full smoke tests passed, 1,903 reachable collision-grid cells and actual movement verified; 6 server compatibility checks passed. Native arrival, overview and vault renders succeeded; Web export 104,789,046 bytes (99.935 MiB), below 100 MiB. Focused test shutdown reports 15 ObjectDB instances; runtime encounter registry eviction verified, shutdown cleanup remains open. No physical-device or hosted multiplayer acceptance yet.
-- Next: shared-world region/companion/reward authority, device QA, package-budget optimization, richer NPC schedules and original regional art. Production promotion remains gated.
-
-
-## Renaissance Wave 9 ? Connected Kingdoms (2026-12-09)
-
-- REN-04/09/11/12/13/15 advanced: opt-in shared Lilyglass Fen after solo Listening Waters, with 30 authoritative collision blockers, three server-owned creature encounters, two distinct sluices, cooperative regional event and a separate four-objective shared quest chain. Shared reward receipts are isolated from local chapter progress and balances; returning to solo restores local ecology. Old backend mismatch falls back without relocating the player.
-- Siltbound Vault shared edition: private spatial party of 2?4 at Fen gate, distinct rune attunement, 105/175 HP two-wave encounters, checkpoint support, and 90 XP/18 shared coins/vault shard/quest credit via per-run replay-safe receipts. Existing Underroot behavior retained.
-- All nine Chorling appearance IDs can synchronize between negotiated clients. Render-only remote sprite; rate-limited allowlist, no ownership entitlement or combat authority.
-- Corrected stale Cloudgrove source hash (29 existing walkable rectangles unchanged); preserved all previous saved content IDs. Four shared regions, 12 creatures, eight sites, ten quest chains and 14 objectives.
-- QA: 172/172 server tests; 539/539 native checks; real Godot loopback with remote peer, regional snapshot, companion sprite, local ecology suspension/restoration, old-server fallback and save/reload; content revision 4a381076845adf73. Final raw Web export 96,710,038 bytes (92.230 MiB), down 7.71 MiB from 99.940 MiB by excluding nine unused Discord promotional images only. Source assets retained.
-- Remaining: matched hosted client/backend release and physical mobile certification, multiplayer companion ownership and combat authority, original Lilychime atlas and further regional polish. No production promotion or database migration performed.
+## Documentation policy
+Maintain this active ledger in place, not a new report per completed wave. Keep original GDD/decisions, schemas, test sources and historic acceptance reports; pin historical snapshots by Git SHA. Archive completed implementation checkpoint notes in the Obsidian archive, keeping original filenames and journal links. Retain QA logs and manifests; compress old generated packages without changing hashes, never delete current builds or source assets. The documentation itself is small (151 top-level docs / 719,339 bytes before consolidation); repeated build outputs are the storage issue. No claim that local source or vault copies are production DB backups.

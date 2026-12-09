@@ -10,3 +10,4 @@
 - Art: `tools/render_heroes.py`, `render_enemies.py`, `build_art.py`, `build_bellroot.py`, `build_scenery.py` (Blender headless); `tools/build_ui.sh` (ImageMagick UI frames).
 - Run the selftest after changes; it must report 0 failures.
 - `10-projects/games/frog-diorama` is the separate predecessor. Leave it as is.
+- Maintain the active Renaissance closure ledger in docs/RENAISSANCE_ROADMAP.md. Prefer updating it over creating a new per-wave report; preserve historical evidence in Git and archive completed Obsidian notes. Never count an implementation slice as certified release.

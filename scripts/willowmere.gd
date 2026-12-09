@@ -9,6 +9,35 @@ const NAME := "Willowmere"
 const CENTRE := Vector3(-100,0,-75)
 const FERRY := Vector3(-8,0,1.2)
 const LEVEL := 12
+const FESTIVAL:=CENTRE+Vector3(4.6,0,11.0)
+const FESTIVAL_COST:Dictionary={"wickthread":2,"lantern_amber":1}
+const FESTIVAL_REWARD:=60
+const Items:=preload("res://scripts/items.gd")
+static func festival_ready(flags:Dictionary)->bool:
+	return Fen.phase(flags)==3 and not flags.get("willow_festival",false) and FESTIVAL_COST.keys().all(func(id):return Items.count(flags,id)>=FESTIVAL_COST[id])
+static func offer_festival(flags:Dictionary)->bool:
+	if not festival_ready(flags):
+		return false
+	for id in FESTIVAL_COST:
+		Items.add(flags,id,-FESTIVAL_COST[id])
+	flags.willow_festival=true
+	flags.coins+=FESTIVAL_REWARD
+	Items.add(flags,"lantern_broth",1)
+	return true
+static func merchant_near(game:Node)->bool:
+	if not reedgate_holds(game.player.global_position) or not game.world.region_stream.live.has("willowmere"):
+		return false
+	var group:Node3D=game.world.region_stream.live.willowmere.root
+	var vendor:=group.get_node_or_null("reedtraveller") as Node3D
+	return is_instance_valid(vendor) and vendor.global_position.distance_to(game.player.global_position)<1.8
+static func refresh_festival(game:Node)->void:
+	if not game.world.region_stream.live.has("willowmere"):
+		return
+	var group:Node3D=game.world.region_stream.live.willowmere.root
+	var marker:=group.get_node_or_null("LanternVigil")
+	if is_instance_valid(marker):
+		marker.visible=game.flags.get("willow_festival",false)
+
 const SITES := {
 	"willowmere_market":{"at":Vector3(-12,0,3.8),"name":"Market Memory","note":"The old ferrymen say the shells remember every flood, but none agree which flood came first."},
 	"willowmere_glass":{"at":Vector3(12,0,3.8),"name":"Conservatory Record","note":"A lantern seed is recorded under three different calendars. The gardeners keep all three."},
@@ -32,6 +61,10 @@ static func prompt(game: Node) -> String:
 	if reedgate_holds(p):
 		if p.distance_to(landing())<2.0:
 			return "[E]  Return to Chimecross"
+		if p.distance_to(FESTIVAL)<1.6:
+			return "[E]  Lantern Vigil"
+		if merchant_near(game):
+			return "[E]  Browse travelling merchant"
 		for id in SITES:
 			if p.distance_to(CENTRE+SITES[id].at)<1.8:
 				return "[E]  Read "+SITES[id].name
@@ -60,6 +93,21 @@ static func interact(game: Node) -> bool:
 		game.dungeon._move(return_spot())
 		game.save_game()
 		return true
+	if p.distance_to(FESTIVAL)<1.6:
+		if game.flags.get("willow_festival",false):
+			var choice:String=Fen.state(game.flags).get("choice","")
+			game.hud.show_dialog("Lantern Vigil","The record is kept in every lantern." if choice=="preserve" else "The song travels with every lantern.")
+		elif Fen.phase(game.flags)!=3:
+			game.hud.show_dialog("Lantern Vigil","Restore the Listening Waters before lighting the festival lanterns.")
+		elif not festival_ready(game.flags):
+			game.hud.show_dialog("Lantern Vigil","Offer two Rainwick Thread and one Lantern Amber to light the festival.")
+		elif Fen.transaction(game,func():return offer_festival(game.flags)):
+			refresh_festival(game)
+			game.hud.banner("Lantern Keeper","Vigil completed - 60 Chimes and Lantern Broth")
+		return true
+	if merchant_near(game):
+		game.hud.windows.open("willow_shop")
+		return true
 	for id in SITES:
 		if p.distance_to(CENTRE+SITES[id].at)<1.8:
 			if not id in game.flags.inspected_sites:
@@ -71,12 +119,14 @@ static func interact(game: Node) -> bool:
 			game.hud.show_dialog(SITES[id].name,SITES[id].note)
 			return true
 	return false
-static func _resident(world: Node, id: String, pos: Vector3, name: String) -> void:
+static func _resident(world: Node, id: String, pos: Vector3, name: String, node_id: String="", stops: Array[Vector3]=[]) -> void:
 	if not ResourceLoader.exists("res://art/heroes/"+id+".png","Texture2D"):
 		return
 	var sprite:=preload("res://scripts/willow_resident.gd").new()
-	sprite.name=id
+	sprite.name=id if node_id=="" else node_id
 	sprite.sheet_id=id
+	sprite.route=stops
+	sprite.schedule_name="merchant" if node_id=="reedtraveller" else "resident"
 	sprite.anchor=pos
 	sprite.player=world.game.player if is_instance_valid(world.game) else null
 	sprite.texture = Hero.sheet_frame(id,0,0)
@@ -86,7 +136,30 @@ static func _resident(world: Node, id: String, pos: Vector3, name: String) -> vo
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.position = pos
 	world.add_child(sprite)
-	Cloud._landmark_label(world,pos+Vector3(0,2.1,0),name)
+	var label:=Label3D.new()
+	label.text=name
+	label.font=preload("res://art/fonts/Briarhand-Bold.ttf")
+	label.font_size=32
+	label.pixel_size=.008
+	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	label.position=Vector3(0,2.1,0)
+	sprite.add_child(label)
+	sprite.sign=label
+
+static func _vigil(world:Node,mats:Dictionary)->void:
+	Cloud._landmark_label(world,FESTIVAL+Vector3(0,1.8,0),"Lantern Vigil")
+	var first:=world.get_child_count()
+	for off in [Vector3(-.75,0,0),Vector3(.75,0,0),Vector3(0,0,-.75),Vector3(0,0,.75)]:
+		world._cyl(FESTIVAL+off+Vector3(0,.55,0),.13,.18,1.1,mats.wood)
+		world._cyl(FESTIVAL+off+Vector3(0,1.22,0),.19,.22,.24,mats.seed_glow)
+	var nodes:=world.get_children().slice(first)
+	var marker:=Node3D.new()
+	marker.name="LanternVigil"
+	world.add_child(marker)
+	for child in nodes:
+		child.reparent(marker,true)
+	marker.visible=is_instance_valid(world.game) and world.game.flags.get("willow_festival",false)
+
 
 ## Drooping willow silhouettes use the same four meshes plus trunk collider as
 ## the older regional tree, with no dynamic lights or extra shadow casters.
@@ -172,9 +245,11 @@ static func build(world: Node) -> void:
 	# Water surrounds the bounded island, but has no physics or travel surface.
 	world._box(CENTRE+Vector3(0,-1.05,0),Vector3(76,.08,62),mats.water)
 	_garden_instances(world)
-	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory")
-	_resident(world,"turtle_talla",CENTRE+Vector3(0.9,0,-12.9),"Talla - Shellwright")
-	_resident(world,"owl_archivist",CENTRE+Vector3(13.2,0,3.2),"Archivist - Conservatory Record")
+	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory","",[CENTRE+Vector3(-13.2,0,3.2),CENTRE+Vector3(-11.7,0,3.2)])
+	_resident(world,"turtle_talla",CENTRE+Vector3(.9,0,-12.9),"Talla - Shellwright","",[CENTRE+Vector3(.9,0,-12.9),CENTRE+Vector3(2.4,0,-12.9)])
+	_resident(world,"owl_archivist",CENTRE+Vector3(13.2,0,3.2),"Archivist - Conservatory Record","",[CENTRE+Vector3(13.2,0,3.2),CENTRE+Vector3(11.7,0,3.2)])
+	_resident(world,"turtle_bracken",CENTRE+Vector3(-5,0,9.5),"Reedtraveller - provisions","reedtraveller",[CENTRE+Vector3(-5,0,9.5),CENTRE+Vector3(-2,0,9.5),CENTRE+Vector3(-2,0,12.0),CENTRE+Vector3(-5,0,12.0)])
+	_vigil(world,mats)
 	Cloud._landmark_label(world,Fen.GATE+Vector3(0,2.3,0),"Lilyglass Fen skiff")
 	world._box(Fen.GATE+Vector3(0,.05,0),Vector3(2.6,.10,1.4),mats.wood)
 	for id in ["willow_reedmarket","willow_archive"]:

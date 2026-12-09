@@ -4,6 +4,10 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	if DisplayServer.get_name()=="headless":
+		push_warning("M25_LAYOUT requires a graphical window; headless reports a synthetic 64x64 viewport")
+		quit(2)
+		return
 	var main: Node = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -23,7 +27,13 @@ func _run() -> void:
 		DisplayServer.window_set_size(Vector2i(width, 844 if width == 390 else 720))
 		await process_frame
 		await process_frame
-		var card_px: float = card.size.x * float(width) / float(root.size.x)
+		# The window is physical pixels; HUD controls use the logical design canvas.
+		var logical:Vector2=hud.root.get_viewport_rect().size
+		if logical.x<=0 or DisplayServer.window_get_size().x!=width:
+			push_error("M25_LAYOUT: requested window size not applied")
+			quit(1)
+			return
+		var card_px: float = card.size.x * float(width) / logical.x
 		if width == 390 and card_px < 245.0:
 			push_error("M25_LAYOUT_FAIL: narrow-screen title too small: " + str(card_px))
 			quit(1)
@@ -33,12 +43,20 @@ func _run() -> void:
 			await process_frame
 			await process_frame
 			var cards_scroll: ScrollContainer = hud.calling_scroll
-			print("M25_CALLINGS_DEBUG root=", root.size, " scroll=", cards_scroll.size, " min=", cards_scroll.custom_minimum_size, " max=", cards_scroll.get_h_scroll_bar().max_value, " page=", cards_scroll.get_h_scroll_bar().page)
-			if cards_scroll.size.x > root.size.x or cards_scroll.get_h_scroll_bar().max_value <= cards_scroll.size.x:
-				push_error("M25_LAYOUT_FAIL: calling cards cannot scroll in portrait")
+			var rect:Rect2=cards_scroll.get_global_rect()
+			var bar:=cards_scroll.get_h_scroll_bar()
+			print("M25_CALLINGS_DEBUG physical=",root.size," logical=",logical," scroll=",rect," max=",bar.max_value," page=",bar.page)
+			if rect.position.x<-.5 or rect.end.x>logical.x+.5 or bar.max_value<=bar.page:
+				push_error("M25_LAYOUT_FAIL: calling scroller exceeds logical canvas or lacks scrollable content")
 				quit(1)
 				return
-			print("M25_MOBILE_CALLINGS_PASS: view ", cards_scroll.size, " content ", cards_scroll.get_h_scroll_bar().max_value)
+			cards_scroll.scroll_horizontal=roundi(bar.max_value-bar.page)
+			await process_frame
+			if cards_scroll.scroll_horizontal<=0 or absf(cards_scroll.scroll_horizontal-(bar.max_value-bar.page))>2.0:
+				push_error("M25_LAYOUT_FAIL: final calling cannot be reached")
+				quit(1)
+				return
+			print("M25_MOBILE_CALLINGS_PASS: view ",cards_scroll.size," content ",bar.max_value," scroll=",cards_scroll.scroll_horizontal)
 		print("M25_LAYOUT width=", width, " window=", DisplayServer.window_get_size(),
 			" viewport=", root.size, " root=", hud.root.size,
 			" scale=", get_root().content_scale_factor,

@@ -16,6 +16,7 @@ var fading_out := false
 const REGION_THEMES := {
 	"village":[220.0,261.6,329.6,392.0,329.6,261.6,196.0,246.9],
 	"wetland":[196.0,233.1,293.7,349.2,293.7,233.1,174.6,196.0],
+	"willowmere":[220.0,293.7,349.2,440.0,392.0,349.2,293.7,261.6],
 	"heights":[261.6,329.6,392.0,523.3,440.0,392.0,329.6,293.7],
 	"depths":[130.8,155.6,196.0,233.1,196.0,155.6,116.5,130.8],
 }
@@ -93,11 +94,13 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
-	if zone in ["Reedmarsh","Weeping Roots","Fogwood","Glasswater Shore","Willowmere"]:
+	if zone=="Willowmere":
+		return "willowmere"
+	if zone in ["Reedmarsh","Weeping Roots","Fogwood","Glasswater Shore"]:
 		return "wetland"
 	if zone in ["Cloudgrove","Starfall Heights","Rimeshelf","Storm Crown"]:
 		return "heights"
-	if zone in ["Emberdeep","The Silent Root","Hollow Belfry","Sunken Hollow","Amber Vault","Glass Caverns","Cinder Forge","Skyroot Undercroft","Unrung Deep","Bell Tower"]:
+	if zone in ["Emberdeep","The Silent Root","Hollow Belfry","Sunken Hollow","Amber Vault","Glass Caverns","Cinder Forge","Skyroot Undercroft","Unrung Deep","Bell Tower","Siltbound Vault"]:
 		return "depths"
 	return "village"
 
@@ -143,7 +146,7 @@ func footstep(zone: String) -> void:
 	var key := "step_" + theme_for(zone)
 	if not streams.has(key):
 		match key:
-			"step_wetland": streams[key] = _tone(210,95,0.09,0.11,0.85)
+			"step_wetland", "step_willowmere": streams[key] = _tone(210,95,0.09,0.11,0.85)
 			"step_heights": streams[key] = _tone(390,180,0.065,0.08,0.7)
 			"step_depths": streams[key] = _tone(160,65,0.075,0.12,0.55)
 			_: streams[key] = _tone(250,90,0.075,0.09,0.75)

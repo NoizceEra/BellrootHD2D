@@ -112,7 +112,13 @@ static func active_lodge_counter(game: Node) -> String:
 
 ## What E does here: ["enter"|"leave"|"rest"|"chest"|"lodge", room id], or [].
 static func willow_counter(game:Node)->bool:
-	return at(game.player.global_position)=="willow_reedmarket" and game.player.global_position.distance_to(centre("willow_reedmarket")+Vector3(2.8,0,-1.2))<1.8
+	if at(game.player.global_position)=="willow_reedmarket":
+		return game.player.global_position.distance_to(centre("willow_reedmarket")+Vector3(2.8,0,-1.2))<1.8
+	if game.world.region_stream.live.has("willowmere"):
+		var group:Node3D=game.world.region_stream.live.willowmere.root
+		var vendor:=group.get_node_or_null("reedtraveller") as Node3D
+		return is_instance_valid(vendor) and vendor.global_position.distance_to(game.player.global_position)<1.8
+	return false
 static func action(game: Node) -> Array:
 	var p: Vector3 = game.player.global_position
 	var inside := at(p)

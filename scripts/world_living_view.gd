@@ -235,7 +235,9 @@ func apply_enemy(info: Dictionary) -> void:
 		return
 	if not actors.has(id):
 		var a:=Actor.new()
-		a.configure(str(info.get("name","Creature")),str(info.get("art","imp")),true)
+		var art:=str(info.get("art","imp"))
+		var variant: String={"fen_wick":"fen_rainwick","fen_burl":"fen_echoburl","fen_elder":"fen_lanternsnail"}.get(id,"")
+		a.configure(str(info.get("name","Creature")),art,true,variant)
 		add_child(a)
 		actors[id]=a
 	actors[id].set_meta("pattern",str(info.get("pattern","guardian")))

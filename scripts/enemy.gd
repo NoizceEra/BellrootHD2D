@@ -1,6 +1,12 @@
 extends "res://scripts/unit.gd"
 
 var kind := "imp"
+var visual_kind:=""
+const FEN_ART:Dictionary={"rainwick":"fen_rainwick","echoburl":"fen_echoburl","lanternsnail":"fen_lanternsnail"}
+static func variant_for(kind_id:String,requested:String)->String:
+	if FEN_ART.get(kind_id,"") == requested and requested!="" and ResourceLoader.exists("res://art/enemies/"+requested+".png","Texture2D"):
+		return requested
+	return kind_id
 var home := Vector3.ZERO
 var damage := 8.0
 var speed := 2.0
@@ -59,8 +65,9 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 	return _frames[key]
 
 ## Monsters above level 1 are tougher, hit harder and are worth more.
-func init(id: String, at: Vector3, lvl := 1) -> void:
+func init(id: String, at: Vector3, lvl := 1, art: String="") -> void:
 	kind = id
+	visual_kind=variant_for(id,art)
 	team = "foe"
 	level = lvl
 	var e: Dictionary = Data.ENEMIES[id]
@@ -76,7 +83,7 @@ func init(id: String, at: Vector3, lvl := 1) -> void:
 	home = at
 	position = at
 	anim = randf() * 10.0
-	var first := frame_of(id, 0, 0)
+	var first := frame_of(visual_kind, 0, 0)
 	cell = int(first.region.size.x)
 	var pixel := 0.025 * 96.0 / cell
 	build_body(first, e.size, pixel)
@@ -193,7 +200,7 @@ func _physics_process(delta: float) -> void:
 	elif moving:
 		facing = Pixel.dir_from(Vector2(velocity.x, velocity.z))
 	if not frozen:
-		sprite.texture = frame_of(kind, facing, col)
+		sprite.texture = frame_of(visual_kind, facing, col)
 	sprite.position.y = fly + (sin(anim * 3.0) * 0.12 if fly > 0.0 and not frozen else 0.0)
 	var selected: bool = game.target == self
 	var near: bool = global_position.distance_to(game.player.global_position) < 9.0

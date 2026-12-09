@@ -402,9 +402,9 @@ static func build(world:Node)->void:
 	if is_instance_valid(world.game):
 		for id in FOES:
 			var d:Dictionary=FOES[id]
-			var e:Node3D=world.game._spawn(d.kind,CENTRE+d.at,d.level)
+			var e:Node3D=world.game._spawn(d.kind,CENTRE+d.at,d.level,"fen_"+d.kind)
 			e.set_meta("fen_spawn",id)
-			e.base_tint=Color(.85,1.14,1.12)
+			e.base_tint=Color.WHITE
 			if d.get("elite",false):
 				e.make_elite()
 			# Regional encounters keep canonical species names and drop rules.

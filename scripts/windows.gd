@@ -990,6 +990,8 @@ func _chronicles() -> void:
 	hud._heading(body,"Lilyglass Fen - The Listening Waters",17,Color("ffe08a"))
 	_text(body,preload("res://scripts/willowmere_fen.gd").objective(game.flags),14,Color("bfe8c0"),340.0)
 	_text(body,"Take the northern skiff at Reedgate. Local patrol rewards never affect shared accounts.",13,Color("c8c0e0"),340.0)
+	hud._heading(body,"Lantern Vigil",17,Color("ffe08a"))
+	_text(body,"Lantern Keeper - earned" if game.flags.get("willow_festival",false) else "After Listening Waters, offer two Rainwick Thread and one Lantern Amber at Reedgate's southern plaza.",14,Color("bfe8c0"),340.0)
 	hud._heading(body,"Heritage journeys",17,Color("ffe08a"))
 	_text(body,"Frog: playable. Turtle and owl: future playable species; these records track story readiness, not character unlocks.",13,Color("c8c0e0"),340.0)
 	_text(body,"Turtle heritage: " + ("story-ready" if Willow.complete(game.flags) else "record all three Willowmere testimonies"),13,Color("bfe8c0"),340.0)

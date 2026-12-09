@@ -75,6 +75,8 @@ func configure(name: String, kind: String, is_enemy := false, appearance := "") 
 	enemy = is_enemy
 	look_id = appearance if not is_enemy and appearance.begins_with("look:") else ""
 	var id: String = kind if kind in (ENEMY_IDS if enemy else HERO_IDS) else ("imp" if enemy else "bellstaff")
+	if enemy:
+		id=ChorlingArt.variant_for(id,appearance)
 	var source: String = "res://art/%s/%s.png" % ["enemies" if enemy else "heroes", id]
 	sheet_key=source
 	sheet = load(source) as Texture2D
