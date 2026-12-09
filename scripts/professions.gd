@@ -9,26 +9,60 @@ const ACTIONS := {
     "artisan": {"name": "Artisan: Prepare Ember Resin", "zone": "Emberdeep", "cost": {"pith": 2, "feather": 1}, "output": "ember_resin", "count": 1, "note": "Work a small salvaged core into usable resin."}
 }
 
+# Separate IDs preserve the four historical actions and their saved counters.
+const SPECIALTIES := {
+    "angling_broth": {"name": "Angling: Lantern Broth", "zone": "Reedmarsh", "cost": {"lantern_amber": 2, "feather": 1}, "output": "lantern_broth", "count": 1, "note": "A local recipe for cold marsh evenings.", "parent": "angling"},
+    "herbalism_salts": {"name": "Herbalism: Refine Mire Salts", "zone": "Weeping Roots", "cost": {"mist": 2, "bark": 1}, "output": "mire_salts", "count": 1, "note": "Refine gathered supplies into a crafting ingredient.", "parent": "herbalism"},
+    "artisan_draught": {"name": "Artisan: Brew Kilnwake", "zone": "Emberdeep", "cost": {"kiln_pepper": 2, "pith": 1}, "output": "kilnwake", "count": 1, "note": "A restorative brew made from kiln harvests.", "parent": "artisan"}
+}
+const SPECIALTY_THRESHOLD := 5
+
+static func action_for(id: String) -> Dictionary:
+    return ACTIONS.get(id, SPECIALTIES.get(id, {}))
+
 static func for_region(zone: String) -> Array:
-    return ACTIONS.keys().filter(func(k): return ACTIONS[k].zone == zone)
+    var ids: Array = ACTIONS.keys() + SPECIALTIES.keys()
+    return ids.filter(func(k): return action_for(k).zone == zone)
 
 static func count(flags: Dictionary, id: String) -> int:
-    return int(flags.get("professions", {}).get(id, 0))
+    var records: Variant = flags.get("professions", {})
+    if not records is Dictionary:
+        return 0
+    var value: Variant = records.get(id, 0)
+    if not (value is int or value is float):
+        return 0
+    return maxi(0, int(value))
+
+static func rank(flags: Dictionary, id: String) -> String:
+    var completed := count(flags, id)
+    if completed >= 15:
+        return "Master"
+    if completed >= SPECIALTY_THRESHOLD:
+        return "Journeyman"
+    if completed >= 1:
+        return "Apprentice"
+    return "Novice"
+
+static func unlocked(flags: Dictionary, id: String) -> bool:
+    if ACTIONS.has(id):
+        return true
+    return SPECIALTIES.has(id) and count(flags, SPECIALTIES[id].parent) >= SPECIALTY_THRESHOLD
 
 static func can_do(flags: Dictionary, zone: String, id: String) -> bool:
-    if not ACTIONS.has(id) or ACTIONS[id].zone != zone:
+    var action := action_for(id)
+    if action.is_empty() or not unlocked(flags, id) or action.zone != zone:
         return false
     if not flags.has("bag") or not flags.bag is Dictionary:
         return false
-    for item in ACTIONS[id].cost:
-        if Items.count(flags, item) < int(ACTIONS[id].cost[item]):
+    for item in action.cost:
+        if Items.count(flags, item) < int(action.cost[item]):
             return false
     return true
 
 static func perform(flags: Dictionary, zone: String, id: String) -> bool:
     if not can_do(flags, zone, id):
         return false
-    var action: Dictionary = ACTIONS[id]
+    var action := action_for(id)
     for item in action.cost:
         Items.add(flags, item, -int(action.cost[item]))
     if action.output == "coins":

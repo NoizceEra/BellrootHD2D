@@ -755,11 +755,15 @@ func _journal() -> void:
 			hud._heading(body, "Local Field Professions", 18, Color("ffd84a"))
 			_text(body, "Optional craft and gathering pilots use actual inventory supplies. No daily timer or repeatable free reward.", 13, Color("c8c0e0"), 520.0)
 			for job_id in field_jobs:
-				var work: Dictionary = Professions.ACTIONS[job_id]
+				var work: Dictionary = Professions.action_for(job_id)
 				var materials := PackedStringArray()
 				for material in work.cost:
 					materials.append("%s %s" % [work.cost[material], Items.ITEMS[material].name])
-				_text(body, "%s  |  Completed %d\n%s  |  Cost: %s" % [work.name, Professions.count(game.flags, job_id), work.note, ", ".join(materials)], 13, Color("bfe8c0"), 520.0)
+				var rank_id: String = work.get("parent", job_id)
+				var progress: String = Professions.rank(game.flags, rank_id)
+				if not Professions.unlocked(game.flags, job_id):
+					progress = "Unlock at %d %s practices" % [Professions.SPECIALTY_THRESHOLD, rank_id]
+				_text(body, "%s  |  %s  |  Completed %d\n%s  |  Cost: %s" % [work.name, progress, Professions.count(game.flags, job_id), work.note, ", ".join(materials)], 13, Color("bfe8c0"), 520.0)
 				_button(body, "Practice " + str(job_id).capitalize(), practice_profession.bind(job_id), 260.0, Professions.can_do(game.flags, region, job_id))
 		hud.divider(body)
 		hud._heading(body, "Oral Histories", 18, Color("ffd84a"))
@@ -808,7 +812,7 @@ func practice_profession(id: String) -> void:
 	var region: String = game.zone_at(game.player.global_position)
 	if Professions.perform(game.flags, region, id):
 		game.save_game()
-		game.hud.banner("Field profession", "%s practiced (%d)" % [Professions.ACTIONS[id].name, Professions.count(game.flags, id)])
+		game.hud.banner("Field profession", "%s practiced (%d)" % [Professions.action_for(id).name, Professions.count(game.flags, id)])
 
 func wear(part: String, id: String) -> void:
 	game.flags.look[part] = id
