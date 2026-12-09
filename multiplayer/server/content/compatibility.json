@@ -309,5 +309,43 @@
       "staff",
       "light"
     ]
+  },
+  "attackSlots": {
+    "bellstaff": [
+      true,
+      false,
+      true,
+      false
+    ],
+    "bow": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "blades": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "hammer": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "windhook": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "sage": [
+      true,
+      false,
+      false,
+      false
+    ]
   }
 }

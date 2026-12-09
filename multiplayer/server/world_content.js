@@ -57,6 +57,25 @@ function validate(raw,lock=baseline){
    check(!Object.hasOwn(steps,s.id),s.id+": duplicate objective");steps[s.id]=s;stepOwners[s.id]=id;
   }
  }
+ // Shared combat balance is deliberately separate from solo RPG effects.
+ const combat=raw.combat;
+ if(check(record(combat)&&record(combat.callings)&&Array.isArray(combat.slots),"combat: missing contract")){
+  check(integer(combat.energy,20,200)&&number(combat.regen,0.5,20)&&integer(combat.globalMs,500,5000),"combat: invalid resource budget");
+  check(combat.slots.length===4,"combat: four slots required");
+  for(const slot of combat.slots)check(record(slot)&&integer(slot.cost,0,combat.energy)&&number(slot.multiplier,.1,3),"combat: invalid slot");
+  check(Object.keys(combat.callings).sort().join(",")===Object.keys(raw.callings).sort().join(","),"combat: calling coverage");
+  for(const [id,c]of Object.entries(combat.callings)){
+   if(!check(record(c)&&integer(c.damage,1,50)&&Array.isArray(c.names)&&Array.isArray(c.cooldowns)&&c.names.length===4&&c.cooldowns.length===4,id+": combat definition"))continue;
+   for(let i=0;i<4;i++){
+    check(c.names[i]===null?c.cooldowns[i]===null:label(c.names[i])&&integer(c.cooldowns[i],combat.globalMs,60000),id+": invalid attack slot "+i);
+    check(lock.attackSlots?.[id]?.[i]===(c.names[i]!==null),id+": attack slot availability requires an engine contract change");
+   }
+   // Support effects remain implemented by the vitals engine; do not invent new IDs.
+   const expected=["hammer","blades"].includes(id)?"guard":"mend";
+   check(record(c.support)&&c.support.id===expected&&label(c.support.name)&&integer(c.support.cost,0,combat.energy)&&integer(c.support.cooldown,combat.globalMs,60000),id+": invalid support");
+  }
+  const r=combat.revive;check(record(r)&&r.id==="revive"&&label(r.name)&&integer(r.cost,0,combat.energy)&&integer(r.cooldown,combat.globalMs,60000),"combat: invalid revive");
+ }
  const rewardItem=id=>items[id]?.reward===true&&active(items[id]);
  for(const id of lock.requiredRewards)check(rewardItem(id),id+": fixed server reward required");
  for(const id of lock.requiredSteps)check(Object.hasOwn(steps,id),id+": fixed server objective required");
@@ -73,7 +92,8 @@ function validate(raw,lock=baseline){
    check(Array.isArray(disabled)&&new Set(disabled).size===disabled.length&&disabled.every(x=>rows.some(row=>Array.isArray(row)&&row[0]===x)),id+": invalid "+key);
   }
   check(r.sites.length-(Array.isArray(r.disabledSites)?r.disabledSites.length:0)>=2,id+": event needs two active sites");
-  check(record(r.eventReward)&&rewardItem(r.eventReward.item)&&(!r.eventReward.quest||Object.hasOwn(steps,r.eventReward.quest)),id+": invalid event reward");
+  check(record(r.eventReward)&&rewardItem(r.eventReward.item)&&(!r.eventReward.quest||Object.hasOwn(steps,r.eventReward.quest))&&integer(r.eventReward.xp,0,200)&&integer(r.eventReward.coins,0,50),id+": invalid event reward");
+  check(integer(r.eventActiveMs,30000,300000),id+": invalid event active duration");
   for(const e of r.enemies){
    if(!check(Array.isArray(e)&&e.length===6&&idOk(e[0])&&label(e[1])&&idOk(e[2])&&safe(e[3],e[4])&&integer(e[5],1,100000),id+": invalid enemy "+JSON.stringify(e)))continue;
    check(!enemies.has(e[0]),"duplicate enemy "+e[0]);enemies.set(e[0],id);
@@ -110,7 +130,7 @@ function compile(raw,lock=baseline){
  for(const [id,i]of Object.entries(v.items))items[id]=active(i)?i:{...i,buy:0,stock:0};
  for(const [id,r]of Object.entries(v.recipes))if(active(items[r.output]))recipes[id]=r;
  const regions=Object.fromEntries(Object.entries(data.regions).map(([id,r])=>[id,{...r,enemies:r.enemies.filter(e=>!(r.disabledEnemies||[]).includes(e[0])),sites:r.sites.filter(s=>!(r.disabledSites||[]).includes(s[0]))}]));
- return freeze({data,items,recipes,callings:data.callings,regions,behaviours:data.behaviours,quests:data.quests,
+ return freeze({data,items,recipes,combat:data.combat,callings:data.callings,regions,behaviours:data.behaviours,quests:data.quests,
   rewardItems:Object.keys(items).filter(id=>items[id].reward===true&&active(items[id])),
   questSteps:Object.keys(v.steps),
   revision:createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0,16)});

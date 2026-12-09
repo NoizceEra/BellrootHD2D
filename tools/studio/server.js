@@ -44,10 +44,36 @@ function createStudio(){
   try{
    if(req.headers.host!==new URL(origin).host||req.headers["sec-fetch-site"]==="cross-site"||(req.headers.origin&&req.headers.origin!==origin))return respond(res,403,{error:"Local origin required"});
    const url=new URL(req.url,origin),route=url.pathname;
-   if(req.method==="GET"&&["/","/style.css","/app.js"].includes(route)){const name=route==="/"?"index.html":route.slice(1);res.writeHead(200,{"Content-Type":name.endsWith(".html")?"text/html; charset=utf-8":name.endsWith(".css")?"text/css; charset=utf-8":"text/javascript; charset=utf-8"});return res.end(fs.readFileSync(path.join(__dirname,name)))}
+   if(req.method==="GET"&&["/","/style.css","/app.js","/workbench.js"].includes(route)){const name=route==="/"?"index.html":route.slice(1);res.writeHead(200,{"Content-Type":name.endsWith(".html")?"text/html; charset=utf-8":name.endsWith(".css")?"text/css; charset=utf-8":"text/javascript; charset=utf-8"});return res.end(fs.readFileSync(path.join(__dirname,name)))}
    if(req.method==="GET"&&route==="/api/session")return respond(res,200,{token});
    if(req.headers["x-studio-token"]!==token)return respond(res,403,{error:"Studio session required"});
    if(req.method==="GET"&&route==="/api/state")return respond(res,200,summary());
+   if(req.method==="GET"&&route==="/api/geometry"){
+    const {MAPS}=require("../../multiplayer/server/world_movement");return respond(res,200,MAPS);
+   }
+   if(req.method==="GET"&&route==="/api/solo"){
+    const file=path.join(BUILD,"studio-solo-inspector.json");
+    return respond(res,200,fs.existsSync(file)?{available:true,data:read(file),generatedAt:fs.statSync(file).mtime.toISOString()}:{available:false});
+   }
+   if(req.method==="GET"&&route==="/api/assets"){
+    const kinds=["heroes","enemies","icons","vfx"],assets=[];
+    function scan(dir,kind,depth){
+     for(const e of fs.readdirSync(dir,{withFileTypes:true})){
+      const f=path.join(dir,e.name);if(e.isDirectory()&&depth>0)scan(f,kind,depth-1);
+      else if(e.isFile()&&/^[a-zA-Z0-9_.-]+\.png$/i.test(e.name)&&assets.length<6000)assets.push({id:path.relative(path.join(ROOT,"art"),f).split(path.sep).join("/"),kind,bytes:fs.statSync(f).size});
+     }
+    }
+    for(const kind of kinds){const dir=path.join(ROOT,"art",kind);if(fs.existsSync(dir))scan(dir,kind,3)}
+    return respond(res,200,assets);
+   }
+   if(req.method==="GET"&&route==="/api/asset"){
+    const id=url.searchParams.get("id")||"";
+    if(!/^(heroes|enemies|icons|vfx)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.png$/i.test(id)||id.split("/").some(x=>x===".."||x==="."))return respond(res,400,{error:"Invalid asset"});
+    const base=fs.realpathSync(path.join(ROOT,"art")),file=path.join(base,...id.split("/"));
+    if(!fs.existsSync(file))return respond(res,404,{error:"Missing asset"});
+    const real=fs.realpathSync(file);if(!real.startsWith(base+path.sep)||!fs.statSync(real).isFile()||fs.statSync(real).size>12*1024*1024)return respond(res,400,{error:"Asset unavailable"});
+    res.writeHead(200,{"Content-Type":"image/png"});return res.end(fs.readFileSync(real));
+   }
    if(req.method==="GET"&&route==="/api/release")return respond(res,200,await release());
    if(req.method==="GET"&&route==="/api/database"){if(busy)return respond(res,429,{error:"Operation in progress"});busy=true;try{return respond(res,200,await database())}finally{busy=false}}
    if(req.method==="GET"&&route==="/api/sprite"){

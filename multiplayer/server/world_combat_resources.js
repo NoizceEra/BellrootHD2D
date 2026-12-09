@@ -1,8 +1,9 @@
 "use strict";
 // Shared encounter resource budget, separate from offline RPG mana/gear.
-const MAX_ENERGY=100, REGEN_PER_SECOND=5;
-const COSTS=Object.freeze([8,26,32,0]);
-const GLOBAL_MS=1100, RETAIN_MS=60000;
+const {combat}=require("./world_content").content;
+const MAX_ENERGY=combat.energy, REGEN_PER_SECOND=combat.regen;
+const COSTS=Object.freeze(combat.slots.map(s=>s.cost));
+const GLOBAL_MS=combat.globalMs, RETAIN_MS=60000;
 function createCombatResources(clock=Date.now){
  const records=new Map();
  function get(peer){

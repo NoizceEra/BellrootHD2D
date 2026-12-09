@@ -82,3 +82,23 @@ test("retired owned equipment is equipable and sellable, but cannot be crafted o
   assert.equal((await e.snapshot(identity)).inventory.w_hammer3,undefined);
  }finally{await r.close()}
 });
+
+test("combat and event tuning preserves engine contracts, rejects bad balance and exposes field changes",()=>{
+ const d=copy();
+ assert.equal(d.combat.energy,100);assert.equal(d.combat.callings.hammer.damage,17);
+ assert.equal(require("../world_combat_resources").MAX_ENERGY,100);
+ assert.equal(require("../world_encounter").CLASS_DAMAGE.hammer,17);
+ assert.equal(require("../world_combat_vitals").SUPPORT.hammer.id,"guard");
+ d.combat.energy=120;d.combat.callings.hammer.damage=18;
+ d.regions.chimecross.eventActiveMs=200000;d.regions.chimecross.eventReward.coins=6;
+ const c=compile(d);assert.equal(c.combat.energy,120);assert.equal(c.regions.chimecross.eventReward.coins,6);
+ const changes=diff(content.data,d);assert(changes.find(x=>x.id==="combat/shared").fields.some(x=>x.path==="energy"&&x.before===100&&x.after===120));
+ for(const edit of [
+  x=>x.combat.energy=0,
+  x=>x.combat.callings.hammer.cooldowns[0]=100,
+  x=>{x.combat.callings.hammer.names[3]="Forged slot";x.combat.callings.hammer.cooldowns[3]=1100},
+  x=>x.combat.callings.hammer.support.id="mend",
+  x=>x.regions.chimecross.eventActiveMs=300001,
+  x=>x.regions.chimecross.eventReward.coins=51
+ ]){const draft=copy();edit(draft);assert.throws(()=>compile(draft),/Content validation failed/)}
+});

@@ -46,13 +46,22 @@ function diff(before,after){
  const entries=d=>Object.fromEntries([
   ...d.items.map(i=>["item/"+i.id,i]),...d.recipes.map(i=>["recipe/"+i.id,i]),
   ...d.quests.map(i=>["quest/"+i.id,i]),...Object.entries(d.callings).map(([id,v])=>["calling/"+id,v]),
-  ...Object.entries(d.regions).map(([id,v])=>["region/"+id,v]),...Object.entries(d.behaviours).map(([id,v])=>["behaviour/"+id,v])
+  ...Object.entries(d.regions).map(([id,v])=>["region/"+id,v]),...Object.entries(d.behaviours).map(([id,v])=>["behaviour/"+id,v]),["combat/shared",d.combat]
  ]);
  const a=entries(before),b=entries(after),out=[];
  for(const k of sorted(new Set([...Object.keys(a),...Object.keys(b)]))){
   if(!Object.hasOwn(a,k))out.push({type:"added",id:k});
   else if(!Object.hasOwn(b,k))out.push({type:"removed",id:k});
-  else if(JSON.stringify(a[k])!==JSON.stringify(b[k]))out.push({type:"changed",id:k});
+  else if(JSON.stringify(a[k])!==JSON.stringify(b[k])){
+   const fields=[];
+   function walk(x,y,prefix){
+    if(JSON.stringify(x)===JSON.stringify(y))return;
+    if(x&&y&&typeof x==="object"&&typeof y==="object"&&Array.isArray(x)===Array.isArray(y)){
+     for(const key of sorted(new Set([...Object.keys(x),...Object.keys(y)])))walk(x[key],y[key],prefix?prefix+"."+key:key);
+    }else fields.push({path:prefix,before:x??null,after:y??null});
+   }
+   walk(a[k],b[k],"");out.push({type:"changed",id:k,fields});
+  }
  }return out;
 }
 function writeSource(files){
@@ -70,7 +79,7 @@ function verifyHistory(ref){
  if(!files){console.log("Initial registry migration: no previous compatibility ledger at",ref);return}
  const old=JSON.parse(execFileSync("git",["show",ref+":"+filename],{cwd:ROOT,encoding:"utf8"}));
  for(const key of ["items","quests","steps","callings","requiredRewards","requiredSteps"])for(const id of old[key])assert(baseline[key].includes(id),"Compatibility ledger removed "+key+"/"+id);
- for(const key of ["itemIdentity","enemyOwners","siteOwners","stepOwners","callingIdentity"])for(const [id,value]of Object.entries(old[key]||{}))assert.deepEqual(baseline[key][id],value,"Compatibility ledger changed "+key+"/"+id);
+ for(const key of ["itemIdentity","enemyOwners","siteOwners","stepOwners","callingIdentity","attackSlots"])for(const [id,value]of Object.entries(old[key]||{}))assert.deepEqual(baseline[key][id],value,"Compatibility ledger changed "+key+"/"+id);
  console.log("COMPATIBILITY_HISTORY_PASS",ref);
 }
 function main(args){

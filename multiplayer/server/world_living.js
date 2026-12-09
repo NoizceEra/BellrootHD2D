@@ -22,8 +22,8 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
  const sites=region.sites.map(([id,name,x,z,item])=>({id,name,...safe(x,z),item}));
  const period=()=>Math.floor(clock()/CYCLE);
  let cycle=period(),complete=false,lastPacket=0,failed=new Map();
- function phase(){return complete?"complete":clock()%CYCLE<ACTIVE?"active":"resting"}
- function state(p){return {type:"living_state",region:map,name:region.name,event:region.event,phase:phase(),cycle,remaining_ms:phase()==="active"?ACTIVE-clock()%CYCLE:CYCLE-clock()%CYCLE,
+ function phase(){return complete?"complete":clock()%CYCLE<region.eventActiveMs?"active":"resting"}
+ function state(p){return {type:"living_state",region:map,name:region.name,event:region.event,phase:phase(),cycle,remaining_ms:phase()==="active"?region.eventActiveMs-clock()%CYCLE:CYCLE-clock()%CYCLE,
   contributions:participants.size,goal:2,sites:sites.map(s=>({...s,claimed:claims.get(identity(p)+":"+s.id)===Math.floor(clock()/GATHER_MS)})),attuned:participants.has(identity(p)),reward_retry:failed.has(identity(p)),route:region.route===null?null:{target:region.route,...config.spawn}}}
  function broadcast(){for(const [ws,p]of peers)if(active(p))send(ws,state(p))}
  function sync(){
@@ -101,7 +101,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
    const eligible=[...participants.values()].filter(x=>peers.get(x.ws)===x.p&&active(x.p)&&x.character===(x.p.characterId||null)&&x.account===(x.p.accountId||null)&&near(x.p,sites.find(s=>s.id===x.site),3));
    if(new Set(eligible.map(x=>x.site)).size>=2){
     complete=true;
-    const reward={source:"regional_"+map,key:"event:"+map+":"+cycle,xp:22,coins:5,item:region.eventReward.item,quest:region.eventReward.quest};
+    const reward={source:"regional_"+map,key:"event:"+map+":"+cycle,xp:region.eventReward.xp,coins:region.eventReward.coins,item:region.eventReward.item,quest:region.eventReward.quest};
     const done=await Promise.allSettled(eligible.map(x=>onReward(x.ws,x.p,reward)));
     for(let i=0;i<done.length;i++)if(done[i].status==="rejected"){
      const x=eligible[i];failed.set(x.account?"account:"+x.account:"guest:"+x.p.id,{account:x.account,character:x.character,reward});

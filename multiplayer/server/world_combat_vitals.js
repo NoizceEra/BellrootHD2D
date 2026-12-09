@@ -1,15 +1,9 @@
 "use strict";
 // Encounter-only HP: never reads/writes offline RPG health or saves.
 const MAX_HP=100, RECOVERY_MS=20000, SHIELD_MS=8000;
-const SUPPORT=Object.freeze({
- bellstaff:{id:"mend",name:"Grove Mend",cost:24,cooldown:8500},
- sage:{id:"mend",name:"Grove Mend",cost:24,cooldown:8500},
- hammer:{id:"guard",name:"Rootguard",cost:20,cooldown:10000},
- blades:{id:"guard",name:"Rootguard",cost:20,cooldown:10000},
- bow:{id:"mend",name:"Field Mend",cost:24,cooldown:8500},
- windhook:{id:"mend",name:"Field Mend",cost:24,cooldown:8500}
-});
-const REVIVE=Object.freeze({id:"revive",name:"Rally Ally",cost:35,cooldown:15000});
+const {combat}=require("./world_content").content;
+const SUPPORT=Object.freeze(Object.fromEntries(Object.entries(combat.callings).map(([id,c])=>[id,c.support])));
+const REVIVE=combat.revive;
 function createVitals(clock=Date.now){
  const states=new Map();
  function get(peer){

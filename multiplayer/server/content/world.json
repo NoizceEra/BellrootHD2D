@@ -72,8 +72,11 @@
       ],
       "route": "reedmarsh",
       "eventReward": {
-        "item": "root_fibre"
-      }
+        "item": "root_fibre",
+        "xp": 22,
+        "coins": 5
+      },
+      "eventActiveMs": 180000
     },
     "cloudgrove": {
       "name": "Cloudgrove",
@@ -114,8 +117,11 @@
       ],
       "route": null,
       "eventReward": {
-        "item": "driftglass"
-      }
+        "item": "driftglass",
+        "xp": 22,
+        "coins": 5
+      },
+      "eventActiveMs": 180000
     },
     "reedmarsh": {
       "name": "Reedmarsh",
@@ -157,8 +163,11 @@
       "route": "chimecross",
       "eventReward": {
         "item": "root_fibre",
-        "quest": "reedmarsh_vigil"
-      }
+        "quest": "reedmarsh_vigil",
+        "xp": 22,
+        "coins": 5
+      },
+      "eventActiveMs": 180000
     }
   },
   "behaviours": {
@@ -860,5 +869,162 @@
         }
       ]
     }
-  ]
+  ],
+  "combat": {
+    "energy": 100,
+    "regen": 5,
+    "globalMs": 1100,
+    "slots": [
+      {
+        "cost": 8,
+        "multiplier": 1
+      },
+      {
+        "cost": 26,
+        "multiplier": 1.2
+      },
+      {
+        "cost": 32,
+        "multiplier": 1.4
+      },
+      {
+        "cost": 0,
+        "multiplier": 1.65
+      }
+    ],
+    "callings": {
+      "bellstaff": {
+        "damage": 13,
+        "names": [
+          "Chime Strike",
+          null,
+          "Resonance Point",
+          null
+        ],
+        "cooldowns": [
+          1100,
+          null,
+          12000,
+          null
+        ],
+        "support": {
+          "id": "mend",
+          "name": "Grove Mend",
+          "cost": 24,
+          "cooldown": 8500
+        }
+      },
+      "bow": {
+        "damage": 12,
+        "names": [
+          "Ricochet Shot",
+          "Volley",
+          "Piercing Gale",
+          null
+        ],
+        "cooldowns": [
+          1100,
+          9000,
+          6000,
+          null
+        ],
+        "support": {
+          "id": "mend",
+          "name": "Field Mend",
+          "cost": 24,
+          "cooldown": 8500
+        }
+      },
+      "blades": {
+        "damage": 11,
+        "names": [
+          "Twin Clap",
+          "Clapper Flurry",
+          "Thunder Rush",
+          null
+        ],
+        "cooldowns": [
+          1100,
+          6000,
+          7000,
+          null
+        ],
+        "support": {
+          "id": "guard",
+          "name": "Rootguard",
+          "cost": 20,
+          "cooldown": 10000
+        }
+      },
+      "hammer": {
+        "damage": 17,
+        "names": [
+          "Toll",
+          "Shockwave",
+          "Sunder",
+          null
+        ],
+        "cooldowns": [
+          1100,
+          7000,
+          6000,
+          null
+        ],
+        "support": {
+          "id": "guard",
+          "name": "Rootguard",
+          "cost": 20,
+          "cooldown": 10000
+        }
+      },
+      "windhook": {
+        "damage": 12,
+        "names": [
+          "Hook Lash",
+          "Gale Yank",
+          "Skyfall",
+          null
+        ],
+        "cooldowns": [
+          1100,
+          7000,
+          8000,
+          null
+        ],
+        "support": {
+          "id": "mend",
+          "name": "Field Mend",
+          "cost": 24,
+          "cooldown": 8500
+        }
+      },
+      "sage": {
+        "damage": 14,
+        "names": [
+          "Chime Strike",
+          null,
+          null,
+          null
+        ],
+        "cooldowns": [
+          1100,
+          null,
+          null,
+          null
+        ],
+        "support": {
+          "id": "mend",
+          "name": "Grove Mend",
+          "cost": 24,
+          "cooldown": 8500
+        }
+      }
+    },
+    "revive": {
+      "id": "revive",
+      "name": "Rally Ally",
+      "cost": 35,
+      "cooldown": 15000
+    }
+  }
 }

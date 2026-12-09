@@ -193,3 +193,6 @@ See [M35 acceptance](M35_IMPLEMENTATION_ACCEPTANCE.md) and [release runbook](M35
 
 ### PRF-2 — Bellroot Studio
 Local RPG Maker-inspired content editor at tools/studio/launch.cmd, with search, record editing, previews, draft/validation/review/apply, schema inspector and release checks. See [Bellroot Studio](BELLROOT_STUDIO.md). Production direct database credentials and destructive operations are not enabled; public rollout remains gated.
+
+### Studio 2 — PRF-2/PRF-3 parallel wave
+[Studio 2](BELLROOT_STUDIO_2.md): collision-backed visual placement, shared combat registry and editor, regional event tuning, structured crafting/quest properties, 220-ability read-only Godot export, asset library, undo/redo and exact field-diff review. Full terrain/events, editable solo effects and production operations remain open.

@@ -7,26 +7,13 @@ const {damageWithLoadout,pulseDrainWithLoadout}=require("./world_loadout");
 const {createVitals,SUPPORT,REVIVE}=require("./world_combat_vitals");
 const {createEnemyAI}=require("./world_enemy_ai");
 const POSITION=Object.freeze({x:5,z:4});
-const MAX_HP=180, RESPAWN_MS=25000, STRIKE_RANGE=4.5, COOLDOWN_MS=1100;
-const CLASS_DAMAGE=Object.freeze({bellstaff:13,bow:12,blades:11,hammer:17,windhook:12,sage:14});
-// Experimental shared-cast slot tiers are server-owned, never client damage.
-// Loadout ranks/talents are not synchronized yet; only the slot is accepted.
-const SKILL_MULTIPLIER=Object.freeze([1,1.2,1.4,1.65]);
-// Starting-kit damage slots and conservative actual spell cooldowns (ms).
-// Heal/shield/dash skills are intentionally NOT attack requests.
-const SKILL_NAMES=Object.freeze({
- bellstaff:["Chime Strike",null,"Resonance Point",null],
- bow:["Ricochet Shot","Volley","Piercing Gale",null],
- blades:["Twin Clap","Clapper Flurry","Thunder Rush",null],
- hammer:["Toll","Shockwave","Sunder",null],
- windhook:["Hook Lash","Gale Yank","Skyfall",null],
- sage:["Chime Strike",null,null,null]
-});
-const SKILL_COOLDOWNS=Object.freeze({
- bellstaff:[1100,null,12000,null],bow:[1100,9000,6000,null],
- blades:[1100,6000,7000,null],hammer:[1100,7000,6000,null],
- windhook:[1100,7000,8000,null],sage:[1100,null,null,null]
-});
+const MAX_HP=180, RESPAWN_MS=25000, STRIKE_RANGE=4.5, COOLDOWN_MS=require("./world_content").content.combat.globalMs;
+const {content}=require("./world_content");
+const {combat}=content;
+const CLASS_DAMAGE=Object.freeze(Object.fromEntries(Object.entries(combat.callings).map(([id,c])=>[id,c.damage])));
+const SKILL_MULTIPLIER=Object.freeze(combat.slots.map(s=>s.multiplier));
+const SKILL_NAMES=Object.freeze(Object.fromEntries(Object.entries(combat.callings).map(([id,c])=>[id,c.names])));
+const SKILL_COOLDOWNS=Object.freeze(Object.fromEntries(Object.entries(combat.callings).map(([id,c])=>[id,c.cooldowns])));
 function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=null}){
  const ai=config?createEnemyAI(config):null,pos=ai?ai.pos:POSITION,maximum=config?.hp||MAX_HP,id=config?.id||"grove_sentinel",name=config?.name||"Grove Sentinel";
  let lastAIState=0;

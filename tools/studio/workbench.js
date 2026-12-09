@@ -1,0 +1,68 @@
+"use strict";
+// Independent visual workspaces. All edits mutate the same in-memory draft.
+const Workbench=(()=>{
+ const svgNS="http://www.w3.org/2000/svg";
+ let region="chimecross",mapSelection="",assetCache=null,soloCache=null;
+ const svg=(tag,attrs={})=>{const n=document.createElementNS(svgNS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));return n};
+ function ingredients(parent,recipe,items,c){
+  const wrap=c.el("div",undefined,"wide structured");parent.append(wrap);
+  const available=()=>items.filter(i=>i.kind==="material"&&(!i.status||i.status==="active")).map(i=>i.id);
+  for(const [id,qty]of Object.entries(recipe.materials)){
+   const row=c.el("div",undefined,"structured-row");row.append(c.el("strong",items.find(i=>i.id===id)?.name||id));
+   c.field(row,"Quantity",qty,n=>recipe.materials[id]=n,{number:true});
+   row.append(c.button("Remove",()=>{delete recipe.materials[id];c.changed();c.rerender()},"quiet danger"));wrap.append(row);
+  }
+  const add=c.el("select");for(const id of available().filter(id=>!Object.hasOwn(recipe.materials,id))){const o=c.el("option",items.find(i=>i.id===id)?.name||id);o.value=id;add.append(o)}
+  const line=c.el("div",undefined,"structured-row");line.append(add,c.button("Add ingredient",()=>{if(add.value){recipe.materials[add.value]=1;c.changed();c.rerender()}}));wrap.append(line);
+ }
+ function objectives(parent,quest,c){
+  const wrap=c.el("div",undefined,"wide structured");parent.append(wrap);
+  quest.steps.forEach((s,i)=>{const box=c.el("div",undefined,"objective-card");box.append(c.el("div","Objective "+(i+1)+" · "+s.id,"mono"));const g=c.el("div",undefined,"fields");c.field(g,"Objective name",s.name,v=>s.name=v);c.field(g,"Completion goal",s.goal,v=>s.goal=v,{number:true});box.append(g);wrap.append(box)});
+  wrap.append(c.el("p","Stable objective IDs are protected. New objectives require a server-side producer; this editor does not create arbitrary game scripts.","help"));
+ }
+ function header(c,title,desc){const p=c.el("section",undefined,"panel section");p.append(c.el("h2",title),c.el("p",desc));return p}
+ function worldMap(root,c,geometry){
+  const w=c.draft.world;if(!Object.hasOwn(w.regions,region))region=Object.keys(w.regions)[0];
+  const r=w.regions[region],cfg=geometry[region];root.replaceChildren();
+  const controls=c.el("div",undefined,"map-toolbar"),pick=c.el("select");for(const id of Object.keys(w.regions)){const o=c.el("option",w.regions[id].name);o.value=id;pick.append(o)}pick.value=region;pick.onchange=()=>{region=pick.value;mapSelection="";worldMap(root,c,geometry)};
+  controls.append(pick,c.el("span","Select an encounter or gathering site, then click safe ground to reposition it.","help"));root.append(controls);
+  const markers=[...r.enemies.map(v=>({id:v[0],name:v[1],v,x:3,z:4,type:"creatures",disabled:(r.disabledEnemies||[]).includes(v[0])})),...r.sites.map(v=>({id:v[0],name:v[1],v,x:2,z:3,type:"sites",disabled:(r.disabledSites||[]).includes(v[0])}))];
+  if(!markers.some(m=>m.id===mapSelection))mapSelection=markers[0]?.id||"";
+  const all=cfg.walkable||cfg.blockers||[],bounds=cfg.bounds||{minX:Math.min(...all.map(b=>b.minX))-3,maxX:Math.max(...all.map(b=>b.maxX))+3,minZ:Math.min(...all.map(b=>b.minZ))-3,maxZ:Math.max(...all.map(b=>b.maxZ))+3};
+  const spanX=bounds.maxX-bounds.minX,spanZ=bounds.maxZ-bounds.minZ,scale=Math.min(650/spanX,520/spanZ),left=(700-spanX*scale)/2,top=(570-spanZ*scale)/2;
+  const X=x=>left+(x-bounds.minX)*scale,Z=z=>top+(z-bounds.minZ)*scale;
+  const map=svg("svg",{viewBox:"0 0 700 570",role:"img","aria-label":"Server collision placement map",class:"world-map"});map.append(svg("rect",{x:0,y:0,width:700,height:570,fill:"#111b18"}));
+  if(cfg.bounds)map.append(svg("rect",{x:left,y:top,width:spanX*scale,height:spanZ*scale,fill:"#32473a",stroke:"#70806a"}));
+  for(const b of all)map.append(svg("rect",{x:X(b.minX),y:Z(b.minZ),width:(b.maxX-b.minX)*scale,height:(b.maxZ-b.minZ)*scale,fill:cfg.walkable?"#32473a":"#72564b",stroke:cfg.walkable?"#647d65":"#ab7963","stroke-width":.8}));
+  const spawn=svg("circle",{cx:X(cfg.spawn.x),cy:Z(cfg.spawn.z),r:7,fill:"#d7b977",stroke:"#fff4d2","stroke-width":2});map.append(spawn);
+  const st=svg("text",{x:X(cfg.spawn.x)+10,y:Z(cfg.spawn.z)-10,fill:"#e7d3a0","font-size":11});st.textContent="Arrival";map.append(st);
+  for(const m of markers){const dot=svg("circle",{cx:X(m.v[m.x]),cy:Z(m.v[m.z]),r:m.id===mapSelection?9:6,fill:m.disabled?"#829084":m.type==="creatures"?"#dd936e":"#9bd29a",stroke:m.id===mapSelection?"#fff5ca":"#14221a","stroke-width":2,tabindex:0,role:"button","aria-label":m.name});const t=svg("title");t.textContent=m.name;dot.append(t);const choose=e=>{e.stopPropagation();mapSelection=m.id;worldMap(root,c,geometry)};dot.addEventListener("click",choose);dot.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(e)}});map.append(dot)}
+  function valid(x,z){const rad=.5;if(cfg.walkable){return [-rad,rad].every(dx=>[-rad,rad].every(dz=>cfg.walkable.some(b=>x+dx>=b.minX&&x+dx<=b.maxX&&z+dz>=b.minZ&&z+dz<=b.maxZ)))}
+   return x>=bounds.minX&&x<=bounds.maxX&&z>=bounds.minZ&&z<=bounds.maxZ&&!cfg.blockers.some(b=>x+rad>b.minX&&x-rad<b.maxX&&z+rad>b.minZ&&z-rad<b.maxZ)}
+  map.addEventListener("click",e=>{const m=markers.find(m=>m.id===mapSelection);if(!m)return;const p=map.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const v=p.matrixTransform(map.getScreenCTM().inverse());const x=Math.round((bounds.minX+(v.x-left)/scale)*10)/10,z=Math.round((bounds.minZ+(v.y-top)/scale)*10)/10;if(!valid(x,z)){c.notice("Blocked or unsupported ground. Choose a safe position.","error");return}m.v[m.x]=x;m.v[m.z]=z;c.changed();worldMap(root,c,geometry);c.notice("Placement updated in draft. Validate before applying.","success")});
+  const layout=c.el("div",undefined,"map-layout"),canvas=c.el("div",undefined,"panel map-panel"),aside=c.el("div",undefined,"panel section");canvas.append(map,c.el("p","Gold: arrival · Orange: creature · Green: gathering · Grey: disabled · Brown: blockers","help"));
+  aside.append(c.el("h2","Placement inspector"));const sel=c.el("select");for(const m of markers){const o=c.el("option",m.name+(m.disabled?" (disabled)":""));o.value=m.id;sel.append(o)}sel.value=mapSelection;sel.onchange=()=>{mapSelection=sel.value;worldMap(root,c,geometry)};aside.append(sel);
+  const m=markers.find(m=>m.id===mapSelection);if(m){const g=c.el("div",undefined,"fields");c.field(g,"Position X",m.v[m.x],x=>{if(!valid(x,m.v[m.z]))throw Error("Blocked position");m.v[m.x]=x;worldMap(root,c,geometry)},{number:true});c.field(g,"Position Z",m.v[m.z],z=>{if(!valid(m.v[m.x],z))throw Error("Blocked position");m.v[m.z]=z;worldMap(root,c,geometry)},{number:true});aside.append(g,c.button("Open full record",()=>c.selectRecord(m.type,m.id)))}
+  aside.append(c.el("p","This is the authoritative collision projection, not the complete Godot scene. Terrain and new maps still require native editor work.","help"));layout.append(canvas,aside);root.append(layout);
+ }
+ function abilities(root,c){const data=c.draft.world.combat;if(!data){root.append(header(c,"Draft requires migration","This saved draft predates the shared combat registry. Export it for review, then explicitly reset or reconcile."));return}const p=header(c,"Shared combat balance","Edit the shared server source's resource, damage and cooldown definitions in a draft. Solo ability effects and dungeon mechanics are separate.");root.append(p);const g=c.group(p,"Global resource rules");for(const [k,label]of [["energy","Max energy"],["regen","Energy per second"],["globalMs","Global cooldown (ms)"]])c.field(g,label,data[k],v=>data[k]=v,{number:true});
+  const slots=c.group(p,"Attack slot budget");data.slots.forEach((s,i)=>{c.field(slots,"Slot "+(i+1)+" cost",s.cost,v=>s.cost=v,{number:true});c.field(slots,"Slot "+(i+1)+" multiplier",s.multiplier,v=>s.multiplier=v,{number:true})});
+  const card=header(c,"Calling abilities","Names and cooldowns are editable. Null attack slots remain disabled; support action IDs remain engine-owned.");root.append(card);const sel=c.el("select");for(const id of Object.keys(data.callings)){const o=c.el("option",id);o.value=id;sel.append(o)}card.append(sel);const fields=c.el("div");card.append(fields);
+  function update(){fields.replaceChildren();const a=data.callings[sel.value],g=c.group(fields,"Combat properties");c.field(g,"Base attack damage",a.damage,v=>a.damage=v,{number:true});a.names.forEach((name,i)=>{if(name===null){g.append(c.el("p","Slot "+(i+1)+" · disabled","help"));return}c.field(g,"Slot "+(i+1)+" name",name,v=>a.names[i]=v);c.field(g,"Slot "+(i+1)+" cooldown (ms)",a.cooldowns[i],v=>a.cooldowns[i]=v,{number:true})});const s=c.group(fields,"Support");c.field(s,"Action ID",a.support.id,null,{readonly:true});c.field(s,"Name",a.support.name,v=>a.support.name=v);c.field(s,"Energy",a.support.cost,v=>a.support.cost=v,{number:true});c.field(s,"Cooldown (ms)",a.support.cooldown,v=>a.support.cooldown=v,{number:true})}
+  sel.onchange=update;update();const rev=c.group(p,"Rally ally");for(const k of ["cost","cooldown"])c.field(rev,k,data.revive[k],v=>data.revive[k]=v,{number:true});
+ }
+ function solo(root,c,report){root.replaceChildren();const p=header(c,"Solo ability reference","Read-only export from the actual Godot gameplay functions. Not synchronized with multiplayer effects.");root.append(p);if(!report.available){p.append(c.el("p","Run tools/studio/export_solo.gd with Godot to generate the library.","help"));return}
+  p.append(c.el("p","Generated "+report.generatedAt,"mono"));const sel=c.el("select"),query=c.el("input");query.placeholder="Search ability names, kinds or IDs";for(const id of Object.keys(report.data.classes)){const o=c.el("option",id);o.value=id;sel.append(o)}const list=c.el("div",undefined,"ability-list");p.append(sel,query,list);function draw(){list.replaceChildren();const cls=report.data.classes[sel.value];for(const a of cls.abilities.filter(a=>JSON.stringify(a).toLowerCase().includes(query.value.toLowerCase()))){const d=c.el("details",undefined,"ability-entry");d.append(c.el("summary",a.definition.name+" · #"+a.id+" · Lv "+a.unlock_level),c.el("pre",JSON.stringify(a.definition,null,2)));list.append(d)}}sel.onchange=draw;query.oninput=draw;draw();const more=header(c,"Talents and advancement definitions","Inspectable original definitions, not editable overrides.");for(const [key,v]of [["Base talents",report.data.talents],["Branch mastery",report.data.branch_mastery],["Modifiers",report.data.modifiers]]){const detail=c.el("details");detail.append(c.el("summary",key),c.el("pre",JSON.stringify(v,null,2)));more.append(detail)}root.append(more)
+ }
+ async function assets(root,c){const p=header(c,"Project art library","Browse existing heroes, creatures, icons and effect PNGs. Read-only asset inspection; no files are deleted or imported.");root.append(p);if(!assetCache)assetCache=await c.api("assets");if(!root.isConnected||!p.isConnected)return;const toolbar=c.el("div",undefined,"map-toolbar"),kind=c.el("select"),q=c.el("input");q.placeholder="Search asset path";for(const id of ["all","heroes","enemies","icons","vfx"]){const o=c.el("option",id);o.value=id;kind.append(o)}const status=c.el("span",undefined,"muted"),grid=c.el("div",undefined,"asset-grid"),more=c.button("Show more",()=>{limit+=36;draw()});toolbar.append(kind,q,status);p.append(toolbar,grid,more);let limit=36,run=0;
+  async function draw(){const batch=++run,rows=assetCache.filter(a=>(kind.value==="all"||a.kind===kind.value)&&a.id.toLowerCase().includes(q.value.toLowerCase()));grid.replaceChildren();status.textContent=rows.length+" files";more.hidden=rows.length<=limit;for(const a of rows.slice(0,limit)){const cell=c.el("div",undefined,"asset-card"),img=c.el("img");img.alt=a.id;cell.append(img,c.el("span",a.id,"mono"),c.el("small",Math.ceil(a.bytes/1024)+" KB","muted"));grid.append(cell);try{const r=await fetch("/api/asset?id="+encodeURIComponent(a.id),{headers:{"x-studio-token":session}});if(batch!==run||!cell.isConnected)return;if(r.ok){const u=URL.createObjectURL(await r.blob());img.onload=img.onerror=()=>URL.revokeObjectURL(u);img.src=u}}catch{}}}
+  kind.onchange=q.oninput=()=>{limit=36;draw()};draw();
+ }
+ function render(tab,root,c){
+  if(tab==="abilities")return abilities(root,c);
+  if(tab==="map")return c.act(async()=>{const geometry=await c.api("geometry");if(root.isConnected&&document.getElementById("page-title").textContent==="World builder")worldMap(root,c,geometry)});
+  if(tab==="solo")return c.act(async()=>{soloCache=await c.api("solo");if(document.getElementById("page-title").textContent==="Solo ability library")solo(root,c,soloCache)});
+  if(tab==="assets")return c.act(()=>assets(root,c));
+ }
+ return {render,ingredients,objectives};
+})();
