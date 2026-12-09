@@ -9,6 +9,7 @@ var inventory: Label
 var quest: Label
 var quest_bar: ProgressBar
 var scope_label: Label
+var loadout_label: Label
 var event_label: Label
 var reward_tween: Tween
 
@@ -58,6 +59,11 @@ func _ready() -> void:
 	inventory = Label.new()
 	inventory.text = "Sentinel Leaves: 0"
 	v.add_child(inventory)
+	loadout_label = Label.new()
+	loadout_label.add_theme_font_size_override("font_size", 12)
+	loadout_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	loadout_label.visible = false
+	v.add_child(loadout_label)
 	quest = Label.new()
 	quest.text = "Grove Vigil  ·  0 / 5 Sentinel victories"
 	v.add_child(quest)
@@ -90,6 +96,16 @@ func apply_state(data: Dictionary) -> void:
 	xp_bar.value = xp
 	var owned: Dictionary = data.get("inventory", {})
 	inventory.text = "Sentinel Leaves  ✦  %d" % int(owned.get("sentinel_leaf", 0))
+	var loadout: Dictionary = data.get("loadout", {})
+	loadout_label.visible = not loadout.is_empty()
+	if not loadout.is_empty():
+		var weapon: Dictionary = loadout.get("weapon", {})
+		var armour: Dictionary = loadout.get("armour", {})
+		loadout_label.text = "%s / %s\nShared power +%d%% / Pulse ward %d%%" % [str(weapon.get("name", "")), str(armour.get("name", "")), int(loadout.get("power_percent", 0)), int(loadout.get("pulse_ward_percent", 0))]
+		if loadout.get("next_unlock") != null:
+			loadout_label.text += "\nNext gear unlock: %d leaves" % int(loadout.get("next_unlock"))
+		else:
+			loadout_label.text += "\nFull Chorus kit unlocked"
 	var quests: Dictionary = data.get("quests", {})
 	var victories := clampi(int(quests.get("grove_vigil", 0)), 0, 5)
 	quest.text = "Grove Vigil  ✦  Complete!" if victories >= 5 else "Grove Vigil  ·  %d / 5 victories" % victories

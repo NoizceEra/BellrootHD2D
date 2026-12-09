@@ -126,3 +126,11 @@ Canonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AN
 - [x] 102/102 backend tests and Godot M30 combat HUD/actor smoke passed locally.
 - [ ] Full authoritative loadout, all skills, player HP, NPC/enemy AI and persistent loot/economy are open. Real Godot browser and physical device acceptance remain open.
 See [M30 implementation checkpoint](M30_AUTHORITATIVE_COMBAT.md).
+
+### M30.2 — Shared equipment progression
+- [x] Automatically derive shared weapon/armour entitlements from the server inventory ledger, not the offline checkpoint or appearance.
+- [x] Apply bounded damage and resonance-pulse ward modifiers in the authoritative encounter.
+- [x] Publish private class-appropriate skill controls and equipment progress, with server cooldowns and energy gates.
+- [x] Verify cross-character isolation, forged-save resistance and reconnect with local database emulator and real WebSockets.
+- [ ] General item inventory/equip selection, shared HP/support skills, region-wide enemy AI, and production browser acceptance.
+See [M30.2 implementation checkpoint](M30_2_SHARED_LOADOUT.md).

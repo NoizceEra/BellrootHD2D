@@ -2,7 +2,8 @@
 // Server-owned Sentinel: damage, participants, defeat and rewards are issued server-side.
 // Existing Godot local combat remains independent of this shared encounter.
 // Does not control the existing Godot client's local enemies/combat.
-const {createCombatResources}=require("./world_combat_resources");
+const {createCombatResources,COSTS}=require("./world_combat_resources");
+const {damageWithLoadout,pulseDrainWithLoadout}=require("./world_loadout");
 const POSITION=Object.freeze({x:5,z:4});
 const MAX_HP=180, RESPAWN_MS=25000, STRIKE_RANGE=4.5, COOLDOWN_MS=1100;
 const CLASS_DAMAGE=Object.freeze({bellstaff:13,bow:12,blades:11,hammer:17,windhook:12,sage:14});
@@ -28,6 +29,12 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
  let hp=MAX_HP,downUntil=0,revision=0,pulse=null,nextPulseAt=0;
  const resources=createCombatResources(clock),contributors=new Map();
  const active=p=>p.joined&&(!p.accountId||p.characterId);
+ function resourceState(peer){
+  const snapshot=resources.snapshot(peer);
+  const names=SKILL_NAMES[peer.classId]||[];
+  return {...snapshot,skills:names.flatMap((name,slot)=>name&&SKILL_COOLDOWNS[peer.classId]?.[slot]?
+   [{slot,name,cost:COSTS[slot],cooldown_ms:SKILL_COOLDOWNS[peer.classId][slot]}]:[])};
+ }
  function state(){
   const now=clock();
   return {type:"encounter_state",id:"grove_sentinel",name:"Grove Sentinel",
@@ -37,7 +44,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
     phase:hp<=0?"resting":hp<=60?"rumbling":hp<=120?"stirring":"steady"};
  }
  function broadcast(){const snapshot=state();for(const [ws,p]of peers)if(active(p))send(ws,snapshot)}
- function onJoin(ws){send(ws,state());const p=peers.get(ws);if(p&&active(p)&&p.mode==="input_v1")send(ws,resources.snapshot(p))}
+ function onJoin(ws){send(ws,state());const p=peers.get(ws);if(p&&active(p)&&p.mode==="input_v1")send(ws,resourceState(p))}
  function update(){
   const now=clock();
   if(hp===0 && downUntil>0 && now>=downUntil){
@@ -50,7 +57,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
    for(const [ws,p] of peers){
     if(!active(p)||p.mode!=="input_v1"||!contributors.has(p.id))continue;
     if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||Math.hypot(p.x-POSITION.x,p.z-POSITION.z)>resolved.radius)continue;
-    send(ws,resources.drain(p,resolved.cost));affected++;
+    resources.drain(p,pulseDrainWithLoadout(p,resolved.cost));send(ws,resourceState(p));affected++;
    }
    broadcast();
    const packet={type:"encounter_pulse",id:"grove_sentinel",revision,x:POSITION.x,z:POSITION.z,radius:resolved.radius,affected};
@@ -82,9 +89,10 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null}){
   const now=clock();
   const cooldown=skill?SKILL_COOLDOWNS[peer.classId][slot]:COOLDOWN_MS;
   const rejection=resources.consume(peer,skill?slot:null,cooldown);
-  if(rejection){send(ws,resources.snapshot(peer));send(ws,{type:"error",code:rejection});return true;}
-  send(ws,resources.snapshot(peer));
-  const damage=Math.min(hp,skill?Math.round((CLASS_DAMAGE[peer.classId]||10)*SKILL_MULTIPLIER[slot]):CLASS_DAMAGE[peer.classId]||10);
+  if(rejection){send(ws,resourceState(peer));send(ws,{type:"error",code:rejection});return true;}
+  send(ws,resourceState(peer));
+  const base=skill?Math.round((CLASS_DAMAGE[peer.classId]||10)*SKILL_MULTIPLIER[slot]):CLASS_DAMAGE[peer.classId]||10;
+  const damage=Math.min(hp,damageWithLoadout(peer,base));
   const previous=contributors.get(peer.id);
   const sameCharacter=previous&&previous.characterId===(peer.characterId||null)&&
    previous.accountId===(peer.accountId||null);

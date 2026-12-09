@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Read-only for legacy world sessions; experimental attack needs server input_v1.
 signal strike_requested
+signal skill_requested(slot: int)
 
 var hp_label: Label
 var bar: ProgressBar
@@ -9,6 +10,8 @@ var status: Label
 var hit_label: Label
 var panel: PanelContainer
 var resource_label: Label
+var kit_label: Label
+var skill_buttons: Array[Button] = []
 var resource_state: Dictionary = {}
 var resource_received_at := 0
 
@@ -59,11 +62,22 @@ func _ready() -> void:
 	resource_label.visible = false
 	resource_label.add_theme_font_size_override("font_size", 12)
 	v.add_child(resource_label)
+	kit_label = Label.new()
+	kit_label.visible = false
+	kit_label.add_theme_font_size_override("font_size", 11)
+	v.add_child(kit_label)
 	strike = Button.new()
 	strike.text = "Challenge Sentinel"
 	strike.disabled = true
 	strike.pressed.connect(func(): strike_requested.emit())
 	v.add_child(strike)
+	for slot in range(4):
+		var button := Button.new()
+		button.visible = false
+		button.add_theme_font_size_override("font_size", 11)
+		button.pressed.connect(func(): skill_requested.emit(slot))
+		v.add_child(button)
+		skill_buttons.append(button)
 	status = Label.new()
 	status.text = "Defeat rewards: 30 XP, 6 Bells, Sentinel Leaf"
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -86,6 +100,11 @@ func show_hit(data: Dictionary) -> void:
 	var tween := create_tween()
 	tween.tween_property(bar, "modulate", Color.WHITE, 0.55)
 
+func apply_loadout(data: Dictionary) -> void:
+	kit_label.visible = not data.is_empty()
+	if kit_label.visible:
+		kit_label.text = "Shared gear / +%d%% power / %d%% ward" % [int(data.get("power_percent", 0)), int(data.get("pulse_ward_percent", 0))]
+
 func apply_resources(data: Dictionary) -> void:
 	resource_state = data.duplicate()
 	resource_received_at = Time.get_ticks_msec()
@@ -98,15 +117,32 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	var contributors := maxi(0, int(data.get("contributor_count", 0)))
 	hp_label.text = "%d / %d HP   ·   %d adventurer%s fighting" % [hp, max_hp, contributors, "" if contributors == 1 else "s"]
 	var cooldown_ms := 0
+	var energy := 0
+	var elapsed := 0
 	if not resource_state.is_empty():
-		var elapsed := maxi(0, Time.get_ticks_msec() - resource_received_at)
+		elapsed = maxi(0, Time.get_ticks_msec() - resource_received_at)
 		cooldown_ms = maxi(0, int(resource_state.get("global_ms", 0)) - elapsed)
 		var capacity := int(resource_state.get("max_energy", 100))
-		var energy := mini(capacity, int(resource_state.get("energy", 0)) + floori(float(elapsed) * float(resource_state.get("regen_per_second", 0)) / 1000.0))
+		energy = mini(capacity, int(resource_state.get("energy", 0)) + floori(float(elapsed) * float(resource_state.get("regen_per_second", 0)) / 1000.0))
 		resource_label.visible = true
 		resource_label.text = "Shared energy: %d / %d" % [energy, capacity]
 	strike.text = "Recovering %.1fs" % (float(cooldown_ms) / 1000.0) if cooldown_ms > 0 else "Challenge Sentinel"
 	strike.disabled = not input_mode or not player_near or hp <= 0 or cooldown_ms > 0
+	for button in skill_buttons:
+		button.visible = false
+	var slot_ms: Array = resource_state.get("slot_ms", [])
+	for entry in resource_state.get("skills", []):
+		if not entry is Dictionary:
+			continue
+		var slot := int(entry.get("slot", -1))
+		if slot < 0 or slot >= skill_buttons.size():
+			continue
+		var button := skill_buttons[slot]
+		var cost := maxi(0, int(entry.get("cost", 0)))
+		var remaining := maxi(cooldown_ms, maxi(0, int(slot_ms[slot]) - elapsed) if slot < slot_ms.size() else 0)
+		button.visible = true
+		button.text = "%s / %.1fs" % [str(entry.get("name", "Shared art")), float(remaining) / 1000.0] if remaining > 0 else "%s / %d energy" % [str(entry.get("name", "Shared art")), cost]
+		button.disabled = strike.disabled or remaining > 0 or energy < cost
 	panel.visible = input_mode and player_near and hp > 0
 	if hp <= 0:
 		status.text = "Sentinel resting. The grove will awaken again."

@@ -390,6 +390,7 @@ func _attach_encounter() -> void:
 	add_child(encounter_ui)
 	encounter_ui.strike_requested.connect(func():
 		_send({"type":"encounter_strike","target_id":"grove_sentinel"}))
+	encounter_ui.skill_requested.connect(func(slot: int): shared_skill_cast(slot))
 
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
@@ -638,6 +639,8 @@ func _receive(data: Dictionary) -> void:
 					var y: float = game.player.global_position.y
 					game.player.global_position = Vector3(server_pos.x, y, server_pos.y)
 		"progression_state":
+			if encounter_ui != null and is_instance_valid(encounter_ui):
+				encounter_ui.apply_loadout(data.get("loadout", {}))
 			_attach_progression()
 			if progression_ui != null and is_instance_valid(progression_ui):
 				progression_ui.apply_state(data)

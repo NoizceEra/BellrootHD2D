@@ -3,6 +3,7 @@
 // Durable rewards require a verified account, selected character and backed-up DB.
 const {createHash,randomUUID}=require("node:crypto");
 const {advanceXp,REWARD_ITEM,REWARD_QUEST}=require("./world_repository");
+const {loadoutFor}=require("./world_loadout");
 const REWARD=Object.freeze({xp:30,coins:6,item:REWARD_ITEM,quantity:1,quest:REWARD_QUEST});
 const BELL_REWARD=Object.freeze({xp:12,coins:3});
 function rewardId(instanceId,revision,characterId){
@@ -23,7 +24,7 @@ function createWorldProgression({send,peers,repository=null}){
   const trial=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
   return {type:"progression_state",scope:stored?"verified_character":"session_only",
    level:trial.level,xp:trial.xp,coins:trial.coins,inventory:{...trial.inventory},quests:{...trial.quests},
-   next_level_xp:trial.level>=50?0:60+trial.level*60,
+   next_level_xp:trial.level>=50?0:60+trial.level*60,loadout:loadoutFor(peer),
    note:stored?"Character reward stored by server":"Trial rewards reset when the connection ends"};
  };
  function onJoin(ws,peer){
@@ -36,6 +37,7 @@ function createWorldProgression({send,peers,repository=null}){
   if(!current(ws,peer,selected,epoch))return;
   if(!snapshot)throw Error("character_not_found");
   peer.trialProgress=snapshot;
+  peer.progressionCharacterId=selected;peer.progressionEpoch=epoch;
   send(ws,stateOf(peer,true));
  }
  async function awardDefeat(contributors,revision){
@@ -59,6 +61,7 @@ function createWorldProgression({send,peers,repository=null}){
      if(!current(ws,peer,selected,epoch))continue;
      if(!snapshot)throw Error("character_not_found");
      peer.trialProgress=snapshot;
+     peer.progressionCharacterId=selected;peer.progressionEpoch=epoch;
      send(ws,{type:"progression_reward",scope:"verified_character",source:"grove_sentinel",
       earned:{xp:REWARD.xp,coins:REWARD.coins,[REWARD.item]:1},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
      send(ws,stateOf(peer,true));
@@ -103,6 +106,7 @@ function createWorldProgression({send,peers,repository=null}){
      if(!current(ws,peer,selected,epoch))continue;
      if(!snapshot)throw Error("character_not_found");
      peer.trialProgress=snapshot;
+     peer.progressionCharacterId=selected;peer.progressionEpoch=epoch;
      send(ws,{type:"progression_reward",scope:"verified_character",source:"chimecross_harmony_bell",
       earned:{...BELL_REWARD},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
      send(ws,stateOf(peer,true));

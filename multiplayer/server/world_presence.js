@@ -10,6 +10,7 @@ const { TICK_MS,SPAWN,normalizeIntent,advance,mapConfig,standable }=require("./w
 const { createWorldSocial }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
 const {sanitizeLook}=require("./world_appearance");
+const {loadoutFor}=require("./world_loadout");
 const { createWorldParties }=require("./world_parties");
 const { createWorldProgression }=require("./world_progression");
 const { createWorldInteractables }=require("./world_interactables");
@@ -162,7 +163,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:["presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1",...(inst.map===DEFAULT_MAP?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","world_interactables_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1"]:[])],
+      features:["presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","world_interactables_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     emit(ws,welcome);
@@ -195,6 +196,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    }
    if(["chat","chat_mute","chat_report"].includes(msg.type) && peer.inst.social.handle(ws,peer,msg))return;
    if(["encounter_strike","encounter_skill","world_interact"].includes(msg.type)&&peer.inst.map!==DEFAULT_MAP){emit(ws,{type:"error",code:"event_not_in_region"});return;}
+   if(["encounter_strike","encounter_skill"].includes(msg.type)&&peer.accountId&&repository&&!loadoutFor(peer).ready){emit(ws,{type:"error",code:"loadout_not_ready"});return;}
    if(["encounter_strike","encounter_skill"].includes(msg.type) && peer.inst.encounter.handle(ws,peer,msg))return;
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
    if(["party_invite","party_accept","party_leave"].includes(msg.type) && peer.inst.parties.handle(ws,peer,msg))return;
@@ -246,6 +248,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        inst.interactables.onCharacterSwitch(peer);
        inst.encounter.onCharacterSwitch(peer);
        peer.selectionEpoch=(peer.selectionEpoch||0)+1;
+       peer.trialProgress=null;peer.progressionCharacterId=null;peer.progressionEpoch=null;
        peer.characterId=char.character_id;peer.name=char.handle;peer.classId=char.calling;peer.look=sanitizeLook(null,char.calling);
        peer.mode="input_v1";peer.x=savedX;peer.z=savedZ;
        peer.dx=0;peer.dz=0;peer.seq=-1;peer.lastIntentAt=0;peer.lastSaved=Date.now();

@@ -145,3 +145,6 @@ See [M29_CONNECTED_WORLD_ACCEPTANCE.md](M29_CONNECTED_WORLD_ACCEPTANCE.md). Live
 
 ## M30 — Authoritative Multiplayer & Combat Synchronization (first integrated slice)
 See [M30_AUTHORITATIVE_COMBAT.md](M30_AUTHORITATIVE_COMBAT.md): shared energy/cooldowns, visible Sentinel with dodgeable resonance pulse, validated nearby equipment appearance, regional/instance isolation, and reward replay/selection safety. Full authoritative loadouts, all-class mechanics, enemy AI, inventory and production browser QA remain open.
+
+### M30.2 — Server-earned loadouts and shared skill controls
+See [M30_2_SHARED_LOADOUT.md](M30_2_SHARED_LOADOUT.md). Server-earned Sentinel Leaves unlock calling-specific Silverpeal/Chorus weapon and armour tiers; verified character ownership, power/ward stats, private skill availability and HUD are implemented. General equip/unequip, economy, all-class skill expansion and production acceptance remain open.
