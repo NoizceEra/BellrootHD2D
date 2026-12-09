@@ -116,7 +116,9 @@ const Workbench=(()=>{
     p.append(c.el("p",Object.entries(counts).map(([k,v])=>k+": "+v).join(" | ")));
    }
    if(layouts.pilot){
-    const d=layouts.pilot,[x,z,w,h]=d.bounds;
+    const model=await c.api("pilot-draft");if(!root.isConnected)return;
+    let draft=structuredClone(model.draft);
+    const d=draft.layout,[x,z,w,h]=d.bounds;
     p.append(c.el("h3","Willowmere layout pilot"));
     p.append(c.el("p",d.objects.length+" placements | QA-only | Not a playable destination. Top-down object footprint preview."));
     const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
@@ -124,16 +126,26 @@ const Workbench=(()=>{
     svg.setAttribute("role","img");svg.setAttribute("aria-label","Willowmere pilot layout");
     svg.style.cssText="display:block;width:100%;max-width:420px;aspect-ratio:1;background:#dce2c6;border:1px solid #5b755b;border-radius:8px";
     function shape(tag,attrs){const e=document.createElementNS(ns,tag);for(const [key,val] of Object.entries(attrs))e.setAttribute(key,String(val));svg.append(e);return e}
-    for(const r of d.objects){
+    const inspector=c.el("div",undefined,"fields"),select=c.el("select"),message=c.el("p","Select a placement to edit its position in a local draft.","help");
+    d.objects.forEach((r,i)=>{const o=c.el("option",(i+1)+" ? "+r.kind+(r.text?" ? "+r.text:""));o.value=String(i);select.append(o)});
+    const shapes=[];
+    const coordinates=["X","Y","Z"].map(axis=>{const wrap=c.el("label",undefined,"field"),input=c.el("input");input.type="number";input.step=".1";wrap.append(c.el("span",axis),input);inspector.append(wrap);return input});
+    function choose(i){select.value=String(i);coordinates.forEach((input,j)=>input.value=d.objects[i].position[j]);shapes.forEach((shape,k)=>{shape.setAttribute("opacity",k===i?1:.65);shape.setAttribute("stroke",k===i?"#f0a02e":d.objects[k].solid?"#4f3927":"none")})}
+    for(const [i,r] of d.objects.entries()){
      const [px,,pz]=r.position;let e;
      if(r.kind==="label"){e=shape("text",{x:px,y:pz,"font-size":.7,"text-anchor":"middle",fill:"#223c2c"});e.textContent=r.text}
      else if(r.kind==="box"||r.kind==="prism"){
       const [a,,b]=r.size;
       e=shape("rect",{x:px-a/2,y:pz-b/2,width:a,height:b,fill:r.solid?"#855f41":r.kind==="prism"?"#8daab6":r.material==="wood"?"#b39a72":"#c2c3a1",opacity:r.kind==="prism"?.65:1,stroke:r.solid?"#4f3927":"none","stroke-width":.10});
      }else e=shape("circle",{cx:px,cy:pz,r:r.kind==="tree"?.65:.20,fill:r.kind==="tree"?"#4b8065":"#d8b45b"});
+     shapes.push(e);e.style.cursor="pointer";e.addEventListener("click",()=>choose(i));
      if(r.kind!=="label"){const t=document.createElementNS(ns,"title");t.textContent=r.kind+" ? "+px+", "+pz+(r.solid?" ? solid":"");e.append(t)}
     }
-    p.append(svg);p.append(c.el("p","Brown outlines: solid obstacles ? green: trees ? gold: poles and fixtures. This is a schematic, not runtime collision certification.","help"));
+    const toolbar=c.el("div",undefined,"map-toolbar");
+    const edit=c.button("Update placement",()=>{const i=Number(select.value),r=d.objects[i],old=r.position.slice(),next=coordinates.map(input=>Number(input.value));if(coordinates.some(input=>input.value==="")||!next.every(Number.isFinite)||next[0]<x||next[0]>x+w||next[2]<z||next[2]>z+h||next[1]<-20||next[1]>30){message.textContent="Coordinates outside module bounds.";return}r.position=next;const shape=shapes[i];if(r.kind==="box"||r.kind==="prism"){shape.setAttribute("x",next[0]-r.size[0]/2);shape.setAttribute("y",next[2]-r.size[2]/2)}else if(r.kind==="label"){shape.setAttribute("x",next[0]);shape.setAttribute("y",next[2])}else{shape.setAttribute("cx",next[0]);shape.setAttribute("cy",next[2])}message.textContent="Placement updated in draft; validate before saving."});
+    const validate=c.button("Validate draft",()=>c.act(async()=>{const result=await c.api("pilot-validate",{draft});message.textContent=result.objects+" placements; "+result.changes.join(", ")+"; dependencies: "+result.optionalPacks.join(", ")}));
+    const save=c.button("Save local draft",()=>c.act(async()=>{const result=await c.api("pilot-save",{draft});message.textContent="Saved local draft: "+result.changes.length+" changes. Source untouched."}));
+    select.onchange=()=>choose(Number(select.value));choose(0);toolbar.append(select,edit,validate,save);p.append(svg,toolbar,inspector,message);p.append(c.el("p","Brown outlines: solid obstacles ? green: trees ? gold: poles and fixtures. This is a schematic, not runtime collision certification.","help"));
    }
    if(moduleResult)p.append(c.el("p","Module QA: "+moduleResult.matching_scene_children+" matching scene children; "+moduleResult.invalid_cases_rejected+" invalid cases rejected. Willowmere is an isolated pilot only."));
    if(pack)p.append(c.el("p","Local pack prototype: "+pack.bytes.toLocaleString()+" bytes. Not a deployed download."));
