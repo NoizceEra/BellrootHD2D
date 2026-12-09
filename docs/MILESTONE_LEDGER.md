@@ -79,3 +79,17 @@ This chat has no confirmed actual subagent-spawn tool. These are parallel workst
 4. Stage only intentional source/assets/docs, check git whitespace, link PR and verified preview.
 5. Merge in order after requirements pass. Confirm production deployment READY and record commit SHA.
 6. Do not call an untested platform supported or a local multiplayer prototype a public MMO.
+
+## December 8 multiplayer implementation continuation (current numbering)
+The conditional M26–M32 proposal above is retained as historical scope, not a completion claim. The subsequently authorized engineering sequence uses these implementation slices; production and owner certification are still separate. See the linked dedicated reports and current ROADMAP.md entries.
+
+| Current milestone | Implementation | Remaining certification |
+|---|---|---|
+| M30 | Shared combat/gear/support, regional boss and loot | Full ability catalog, device and operational gates |
+| M31 | Private quests/expedition and rewards | Full browser/device, broader dungeon content |
+| M32 | Persistent social/guild release candidate | Production migration and matched release |
+| M33 | Authority/economy/crafting/trade release candidate | Production migration and matched release |
+| M34 | Living world, Reedmarsh, ecology, events and spatial Vault first slice | Final physical player journey, controlled performance and release |
+| M35 | [Public alpha plan](M35_PUBLIC_ALPHA_AND_STRESS_TESTING.md) | Planned; do not open public alpha before release gates |
+
+[M34 acceptance](M34_IMPLEMENTATION_ACCEPTANCE.md) documents the exact implemented scope and measured latency. This update does not certify earlier undefined or pending milestones.

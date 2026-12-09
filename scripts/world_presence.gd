@@ -24,6 +24,10 @@ var send_elapsed := 0.0
 var peers := {}
 var guest_session := ""
 var chat_ui: CanvasLayer
+var living_view: Node3D
+var living_enabled := false
+var regional_suspended := false
+var unsupported_region := ""
 var economy_ui: CanvasLayer
 var economy_enabled := false
 var social_ui: CanvasLayer
@@ -177,7 +181,7 @@ func _equipped_look() -> String:
 	return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -230,9 +234,16 @@ var map_check := 1.0
 
 ## Each map is its own pool of players; the server shards a full map into instances.
 func _map_id() -> String:
-	if game != null and game.player != null and Cloudgrove.holds(game.player.global_position):
+	if game == null or game.player == null:
+		return "chimecross"
+	var p: Vector3=game.player.global_position
+	if Cloudgrove.holds(p):
 		return "cloudgrove"
-	return "chimecross"
+	if p.x>=110.5 and p.x<=169.5 and p.z>=-49.5 and p.z<=-0.5:
+		return "reedmarsh"
+	if p.x>=-34 and p.x<=34 and p.z>=-34 and p.z<=34:
+		return "chimecross"
+	return ""
 
 func _retry_later() -> void:
 	if reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
@@ -291,6 +302,10 @@ func activate() -> void:
 		endpoint = OS.get_environment("BELLROOT_WORLD_URL")
 	if endpoint.is_empty():
 		return
+	if _map_id().is_empty() or _map_id()==unsupported_region:
+		regional_suspended=true
+		return
+	regional_suspended=false
 	if OS.has_feature("web") and not endpoint.begins_with("wss://"):
 		_warn("Shared world needs a secure connection")
 		return
@@ -325,6 +340,17 @@ func _peer_id_for_name(name: String) -> String:
 	return found
 
 func _submit_chat(channel: String, message: String) -> void:
+	if message == "/field":
+		if living_enabled:
+			_attach_living()
+			living_view.toggle_panel()
+			if living_view.panel.visible:
+				_send({"type":"living_get"})
+		return
+	if message in ["/gather","/attune"]:
+		if living_enabled and living_view != null and not living_view.site_id.is_empty():
+			_send({"type":"living_gather" if message=="/gather" else "living_attune","site_id":living_view.site_id})
+		return
 	if message in ["/inventory", "/market", "/craft", "/trade"]:
 		if economy_enabled and not awaiting_character:
 			_attach_economy()
@@ -439,6 +465,13 @@ func _request_trade(handle: String) -> void:
 	elif chat_ui != null:
 		chat_ui.show_notice("Nearby trade partner unavailable.")
 
+func _attach_living() -> void:
+	if living_view!=null and is_instance_valid(living_view):
+		return
+	living_view=preload("res://scripts/world_living_view.gd").new()
+	add_child(living_view)
+	living_view.requested.connect(func(packet: Dictionary): _send(packet))
+
 func _attach_economy() -> void:
 	if economy_ui != null and is_instance_valid(economy_ui):
 		return
@@ -505,6 +538,10 @@ func _clear() -> void:
 	pending_party_invite = ""
 	party_member_count = 0
 	encounter_state.clear()
+	living_enabled=false
+	if living_view!=null and is_instance_valid(living_view):
+		living_view.queue_free()
+	living_view=null
 	economy_enabled = false
 	if economy_ui != null and is_instance_valid(economy_ui):
 		economy_ui.queue_free()
@@ -558,6 +595,16 @@ func _exit_tree() -> void:
 		connection_ui = null
 
 func _process(delta: float) -> void:
+	if regional_suspended and not connected and not connecting:
+		map_check-=delta
+		if map_check<=0.0:
+			map_check=1.0
+			if not _map_id().is_empty() and _map_id()!=unsupported_region:
+				regional_suspended=false
+				unsupported_region=""
+				reconnect_attempts=0
+				activate()
+		return
 	if retry_remaining >= 0.0:
 		retry_remaining -= delta
 		if retry_remaining <= 0.0:
@@ -583,6 +630,11 @@ func _process(delta: float) -> void:
 		if state == WebSocketPeer.STATE_OPEN and not joined:
 			joined = true
 			joined_map = _map_id()
+			if joined_map.is_empty():
+				socket.close(1000,"solo region")
+				_clear()
+				regional_suspended=true
+				return
 			_send(_join_request())
 	if state == WebSocketPeer.STATE_OPEN and joined:
 		map_check -= delta
@@ -601,6 +653,9 @@ func _process(delta: float) -> void:
 		var data: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:
 			_receive(data)
+	if living_view!=null and is_instance_valid(living_view) and game!=null and game.player!=null:
+		living_view.set_player(game.player.global_position)
+		living_view.suppress(dungeon_ui!=null and is_instance_valid(dungeon_ui) and dungeon_ui.panel.visible)
 	if connected and not bell_state.is_empty() and bell_ui != null and is_instance_valid(bell_ui) and game != null and game.player != null:
 		var bell_pos := Vector2(float(bell_state.get("x", 2.2)), float(bell_state.get("z", 1.8)))
 		var player_pos := Vector2(game.player.global_position.x, game.player.global_position.z)
@@ -644,6 +699,13 @@ func _process(delta: float) -> void:
 func _receive(data: Dictionary) -> void:
 	match str(data.get("type","")):
 		"welcome":
+			if not joined_map.is_empty() and str(data.get("map",joined_map))!=joined_map:
+				unsupported_region=joined_map
+				socket.close(1000,"region not supported")
+				_clear()
+				regional_suspended=true
+				_set_link("offline","Local exploration / shared region unavailable")
+				return
 			peer_id = str(data.get("id",""))
 			if peer_id.is_empty():
 				return
@@ -662,6 +724,9 @@ func _receive(data: Dictionary) -> void:
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
 			social_enabled = "persistent_social_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
+			living_enabled = "living_world_v1" in data.get("features", [])
+			if living_enabled:
+				_attach_living()
 			if economy_enabled and chat_ui != null:
 				chat_ui.show_notice("Economy: /inventory, /market, /craft, /trade")
 			if social_enabled and chat_ui != null:
@@ -758,6 +823,8 @@ func _receive(data: Dictionary) -> void:
 				var earned: Dictionary = data.get("earned", {})
 				var source := str(data.get("source", "grove_sentinel"))
 				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else ("Sky Warden" if source == "sky_warden" else ("Underroot Vault" if source == "underroot_vault" else "Grove Sentinel"))
+				if source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
+					label=source.replace("_"," ").capitalize()
 				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
 		"world_interactable_state":
 			if data.get("id", "") == "chimecross_harmony_bell":
@@ -773,6 +840,33 @@ func _receive(data: Dictionary) -> void:
 						game.combat.ring(Vector3(2.2, 0.65, 1.8), 2.6, Color("eac77b"))
 					if chat_ui != null and is_instance_valid(chat_ui):
 						chat_ui.show_notice("Chimecross Harmony awakened by two adventurers!")
+		"living_travel":
+			if game!=null and game.player!=null and game.dungeon!=null and not game.dungeon.inside() and not game.in_combat():
+				var target:=str(data.get("region",""))
+				if target=="reedmarsh" and game.player.level<12:
+					_warn("The marsh route opens at local level 12.")
+					return
+				var spawn: Dictionary=data.get("spawn",{})
+				if target in ["chimecross","reedmarsh"] and spawn.has("x") and spawn.has("z"):
+					game.dungeon._move(Vector3(float(spawn.x),0,float(spawn.z)))
+					_warn("Waystone route: "+target.capitalize())
+		"living_state":
+			_attach_living()
+			living_view.apply_world(data)
+		"living_encounter_state":
+			_attach_living()
+			living_view.apply_enemy(data)
+		"living_encounter_resources":
+			if living_view!=null:
+				living_view.apply_resources(data)
+		"living_encounter_hit":
+			if game!=null and game.combat!=null and living_view!=null:
+				var id:=str(data.get("enemy_id",""))
+				if living_view.actors.has(id):
+					game.combat.ring(living_view.actors[id].position+Vector3(0,.15,0),.7,Color("f2d281"))
+		"living_encounter_pulse":
+			if game!=null and game.combat!=null:
+				game.combat.ring(Vector3(float(data.get("x",0)),.15,float(data.get("z",0))),float(data.get("radius",2.8)),Color("ed9864"))
 		"economy_state":
 			_attach_economy()
 			economy_ui.apply_state(data)

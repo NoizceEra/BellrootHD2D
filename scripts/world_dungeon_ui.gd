@@ -7,15 +7,18 @@ var bar: ProgressBar
 var buttons: Dictionary = {}
 var state: Dictionary = {}
 var received := 0
+var space_view: SubViewportContainer
+var movement: HBoxContainer
+var scroll: ScrollContainer
 
 func _ready() -> void:
 	layer = 24
 	panel = PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -155
-	panel.offset_right = 155
-	panel.offset_top = -180
-	panel.offset_bottom = 180
+	panel.offset_left = -290
+	panel.offset_right = 290
+	panel.offset_top = -320
+	panel.offset_bottom = 320
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("202d29")
 	style.border_color = Color("bd9c65")
@@ -24,26 +27,67 @@ func _ready() -> void:
 	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel",style)
 	add_child(panel)
+	scroll=ScrollContainer.new()
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	var v := VBoxContainer.new()
-	panel.add_child(v)
+	v.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation",7)
+	scroll.add_child(v)
+	get_viewport().size_changed.connect(_resize)
 	heading = Label.new()
 	heading.text = "UNDERROOT VAULT"
 	heading.add_theme_color_override("font_color",Color("efcf86"))
+	heading.add_theme_font_override("font",preload("res://art/fonts/Briarhand-Bold.ttf"))
+	heading.add_theme_font_size_override("font_size",24)
 	v.add_child(heading)
 	detail = Label.new()
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.custom_minimum_size.x = 270
+	detail.custom_minimum_size.x = 0
+	detail.add_theme_font_size_override("font_size",15)
 	v.add_child(detail)
 	bar = ProgressBar.new()
 	bar.show_percentage = false
+	bar.custom_minimum_size.y=10
 	v.add_child(bar)
+	space_view=preload("res://scripts/world_dungeon_space_view.gd").new()
+	v.add_child(space_view)
+	space_view.hide()
+	movement=HBoxContainer.new()
+	v.add_child(movement)
+	for direction in ["west","north","south","east"]:
+		var move_button:=Button.new()
+		move_button.text=direction.capitalize()
+		move_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		move_button.custom_minimum_size.y=36
+		move_button.pressed.connect(func(): requested.emit({"type":"dungeon_move","direction":direction}))
+		movement.add_child(move_button)
+	movement.hide()
+	var actions:=GridContainer.new()
+	actions.columns=2
+	v.add_child(actions)
 	for key in ["accept","attune","strike","dodge","mend","guard","revive","rally","status","leave"]:
 		var b := Button.new()
 		b.text = key.capitalize()
+		b.custom_minimum_size.y=32
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func(): _action(key))
-		v.add_child(b)
+		actions.add_child(b)
 		buttons[key] = b
 	panel.visible = false
+	_resize()
+
+func _resize() -> void:
+	if panel==null or space_view==null:
+		return
+	var viewport_size:=get_viewport().get_visible_rect().size
+	var w:=minf(580.0,maxf(260.0,viewport_size.x-24.0))
+	var h:=minf(640.0,maxf(240.0,viewport_size.y-24.0))
+	panel.offset_left=-w*.5
+	panel.offset_right=w*.5
+	panel.offset_top=-h*.5
+	panel.offset_bottom=h*.5
+	space_view.custom_minimum_size=Vector2(maxf(220.0,w-42.0),minf(350.0,maxf(170.0,h*.50)))
 
 func _action(key: String) -> void:
 	if key in ["accept","leave","status"]:
@@ -59,6 +103,7 @@ func apply_state(data: Dictionary) -> void:
 	state = data.duplicate(true)
 	received = Time.get_ticks_msec()
 	panel.visible = true
+	space_view.apply_state(data)
 	_refresh()
 
 func _process(_delta: float) -> void:
@@ -68,6 +113,7 @@ func _process(_delta: float) -> void:
 func _refresh() -> void:
 	var phase := str(state.get("phase",""))
 	var v: Dictionary = state.get("vitals",{})
+	movement.visible=state.has("space") and phase in ["runes","combat","checkpoint"]
 	var elapsed := Time.get_ticks_msec()-received
 	var cooldown := maxi(0,int(state.get("global_ms",0))-elapsed)
 	var energy := mini(100,int(state.get("energy",0))+floori(float(elapsed)*0.005))
@@ -77,7 +123,7 @@ func _refresh() -> void:
 	heading.text = "UNDERROOT VAULT / "+phase.to_upper()
 	detail.text = "%s\n%s\nHP %d / 100  |  Shield %d  |  Energy %d\n%s" % [str(state.get("notice","")),str(state.get("enemy","")),int(v.get("hp",100)),int(v.get("shield",0)),energy,"  ·  ".join(lines)]
 	if int(state.get("pulse_ms",0))>0:
-		detail.text += "\nResonance: %.1fs" % (float(maxi(0,int(state.pulse_ms)-elapsed))/1000.0)
+		detail.text += ("\nMove outside the orange ring! " if state.has("space") else "\n")+"Resonance: %.1fs" % (float(maxi(0,int(state.pulse_ms)-elapsed))/1000.0)
 	bar.max_value = maxi(1,int(state.get("max_hp",1)))
 	bar.value = int(state.get("hp",0))
 	bar.visible = phase=="combat"
@@ -93,8 +139,8 @@ func _refresh() -> void:
 		buttons["rally"].visible = true
 	elif phase=="combat":
 		buttons["strike"].visible = true
-		buttons["dodge"].visible = int(state.get("pulse_ms",0))>0
-		buttons["strike"].disabled = cooldown>0 or bool(v.get("downed",false))
+		buttons["dodge"].visible = int(state.get("pulse_ms",0))>0 and not state.has("space")
+		buttons["strike"].disabled = cooldown>0 or bool(v.get("downed",false)) or not bool(state.get("can_strike",true))
 		buttons["dodge"].disabled = bool(v.get("downed",false))
 		var support: Dictionary = state.get("support_ms",{})
 		for ability in state.get("abilities",[]):

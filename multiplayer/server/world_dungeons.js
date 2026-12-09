@@ -3,6 +3,7 @@ const {randomUUID}=require("node:crypto");
 const {createCombatResources}=require("./world_combat_resources");
 const {createVitals,SUPPORT,REVIVE}=require("./world_combat_vitals");
 const {damageWithLoadout}=require("./world_loadout");
+const {createSpace,CHECKPOINT}=require("./world_dungeon_space");
 const GATE={x:.6,z:1.8}, CAP=4, TTL=60000, RUN_MS=300000;
 const WAVES=[{name:"Rootbound Guardian",hp:90},{name:"Vault Keeper",hp:150}];
 function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=()=>{}}){
@@ -16,9 +17,9 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
  function packet(r,p){
   const v=r.vitals.snapshot(p),resource=r.resources.snapshot(p);
   return {type:"dungeon_state",id:r.id,name:"Underroot Vault",phase:r.phase,wave:r.wave,enemy:WAVES[r.wave]?.name||"",hp:r.hp,max_hp:WAVES[r.wave]?.hp||0,
-   accepted:r.accepted.size,roster:[...r.roster].map(([id,e])=>({id,name:e.name,online:!!socket(id)&&same(e,socket(id)[1]),accepted:r.accepted.has(id),rune:r.runes.get(id)||null})),
+   accepted:r.accepted.size,roster:[...r.roster].map(([id,e])=>({id,name:e.name,class_id:e.classId,online:!!socket(id)&&same(e,socket(id)[1]),accepted:r.accepted.has(id),rune:r.runes.get(id)||null})),
    expires_ms:Math.max(0,r.deadline-clock()),pulse_ms:r.pulse?Math.max(0,r.pulse-clock()):0,vitals:v,energy:resource.energy,global_ms:resource.global_ms,
-   support_ms:resource.support_ms,abilities:[SUPPORT[p.classId],REVIVE].filter(Boolean).map(a=>({id:a.id,name:a.name,cost:a.cost})),notice:r.notice};
+   support_ms:resource.support_ms,abilities:[SUPPORT[p.classId],REVIVE].filter(Boolean).map(a=>({id:a.id,name:a.name,cost:a.cost})),notice:r.notice,...(r.space?{space:r.space.packet(p.id,r.wave),can_strike:r.space.near(p.id,r.space.enemy(r.wave),2.1)}:{})};
  }
  function broadcast(r){for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1]))send(e[0],packet(r,e[1]))}}
  function end(r,notice){for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1]))send(e[0],{type:"dungeon_closed",notice});membership.delete(id)}runs.delete(r.id)}
@@ -30,7 +31,7 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
    if(r.phase!=="combat")continue;
    if(active(r).length<2){if(r.pulse){r.pulse=0;r.dodged.clear();r.notice="Waiting for allies to reconnect.";broadcast(r)}r.nextPulse=now+4000;continue;}
    if(r.pulse&&now>=r.pulse){
-    for(const [ws,p]of active(r))if(!r.dodged.has(p.id))r.vitals.damage(p,r.wave===0?25:40);
+    for(const [ws,p]of active(r))if(!r.dodged.has(p.id)&&(!r.space||r.space.near(p.id,r.space.enemy(r.wave),2.5)))r.vitals.damage(p,r.wave===0?25:40);
     r.pulse=0;r.nextPulse=now+6500;r.dodged.clear();r.notice="Resonance resolved.";
     if(active(r).length&&active(r).every(([_,p])=>r.vitals.snapshot(p).downed)){
      r.phase="checkpoint";r.notice="Party downed. Rally at the checkpoint.";
@@ -44,7 +45,7 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
  function onSwitch(p){const r=entry(p);if(r)end(r,"Character changed; expedition closed.")}
  function locked(p){const r=entry(p);return !!r&&r.phase!=="invite"&&r.phase!=="complete"}
  function handle(ws,p,msg){
-  if(!["dungeon_open","dungeon_accept","dungeon_action","dungeon_leave","dungeon_status"].includes(msg.type))return false;
+  if(!["dungeon_open","dungeon_accept","dungeon_action","dungeon_leave","dungeon_status","dungeon_move"].includes(msg.type))return false;
   const fail=code=>{send(ws,{type:"error",code});return true};
   if(!valid(p))return fail("dungeon_unavailable");
   update();let r=entry(p);
@@ -52,8 +53,8 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
    if(r||membership.has(p.id)||!p.partyId||!nearby(p))return fail("dungeon_party_required");
    const members=[...peers.values()].filter(q=>q.partyId===p.partyId);
    if(members.length<2||members.length>CAP||members.some(q=>!valid(q)||!nearby(q)||membership.has(q.id)))return fail("dungeon_party_not_ready");
-   r={id:randomUUID(),roster:new Map(members.map(q=>[q.id,{...identity(q),name:q.name}])),accepted:new Set([p.id]),runes:new Map(),phase:"invite",wave:0,hp:0,deadline:clock()+TTL,
-    resources:createCombatResources(clock),vitals:createVitals(clock),dodged:new Set(),contributions:new Set(),notice:"Accept the expedition invitation.",pulse:0,nextPulse:0};
+   r={id:randomUUID(),roster:new Map(members.map(q=>[q.id,{...identity(q),name:q.name,classId:q.classId}])),accepted:new Set([p.id]),runes:new Map(),phase:"invite",wave:0,hp:0,deadline:clock()+TTL,
+    space:members.every(q=>q.spatialDungeon)?createSpace(members.map(q=>q.id)):null,resources:createCombatResources(clock),vitals:createVitals(clock),dodged:new Set(),contributions:new Set(),notice:"Accept the expedition invitation.",pulse:0,nextPulse:0};
    runs.set(r.id,r);for(const id of r.roster.keys())membership.set(id,r.id);broadcast(r);return true;
   }
   if(!r)return fail("dungeon_not_found");
@@ -74,13 +75,19 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
    }
    broadcast(r);return true;
   }
+  if(msg.type==="dungeon_move"){
+   if(!r.space||!r.accepted.has(p.id)||!["runes","combat","checkpoint"].includes(r.phase)||r.phase==="combat"&&r.vitals.snapshot(p).downed)return fail("dungeon_move_unavailable");
+   const rejected=r.space.move(p.id,msg.direction,r.wave,r.phase,clock());if(rejected)return fail(rejected);
+   broadcast(r);return true;
+  }
   if(!r.accepted.has(p.id)||Object.keys(msg).some(k=>!["type","action"].includes(k)))return fail("invalid_dungeon_action");
   if(r.phase==="runes"){
    if(msg.action!=="attune")return fail("dungeon_rune_required");
    if(!r.runes.has(p.id)){
     const preferred=["hammer","blades"].includes(p.classId)?"anchor":"resonance";
     const used=new Set(r.runes.values());
-    const rune=used.has(preferred)?(preferred==="anchor"?"resonance":"anchor"):preferred;
+    const rune=r.space?r.space.rune(p.id)?.id:used.has(preferred)?(preferred==="anchor"?"resonance":"anchor"):preferred;
+    if(!rune||used.has(rune))return fail("dungeon_rune_out_of_range");
     r.runes.set(p.id,rune);r.notice=p.name+" attuned the "+rune+" rune.";
    }
    if(r.runes.size>=2){r.phase="combat";r.hp=WAVES[0].hp;r.nextPulse=clock()+4000;r.notice="The guardian awakens."}
@@ -89,6 +96,7 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
   if(r.phase==="checkpoint"){
    if(msg.action!=="rally")return fail("dungeon_checkpoint_required");
    if(active(r).length<2)return fail("dungeon_party_not_ready");
+   if(r.space&&!r.space.near(p.id,CHECKPOINT,1.5))return fail("dungeon_checkpoint_out_of_range");
    for(const [_,q]of active(r))r.vitals.reset(q);
    r.phase="combat";r.hp=WAVES[r.wave].hp;r.nextPulse=clock()+4000;r.pulse=0;r.dodged.clear();r.notice="Checkpoint restored.";broadcast(r);return true;
   }
@@ -96,9 +104,11 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
   if(r.vitals.snapshot(p).downed)return fail("dungeon_downed");
   if(msg.action==="dodge"){
    if(!r.pulse)return fail("dungeon_no_pulse");
+   if(r.space&&r.space.near(p.id,r.space.enemy(r.wave),2.5))return fail("dungeon_move_out_of_pulse");
    r.dodged.add(p.id);send(ws,packet(r,p));return true;
   }
   if(msg.action==="strike"){
+   if(r.space&&!r.space.near(p.id,r.space.enemy(r.wave),2.1))return fail("dungeon_enemy_out_of_range");
    const rejected=r.resources.consume(p,null,1100);if(rejected)return fail(rejected);
    const damage=damageWithLoadout(p,18);r.hp=Math.max(0,r.hp-damage);r.contributions.add(p.id);r.notice=p.name+" struck for "+damage+".";
    if(r.hp===0){
@@ -114,7 +124,7 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
   }
   const ability=msg.action==="revive"?REVIVE:SUPPORT[p.classId];
   if(!ability||ability.id!==msg.action)return fail("invalid_dungeon_action");
-  const target=active(r).map(([_,q])=>({q,v:r.vitals.snapshot(q)})).filter(({q,v})=>ability.id==="revive"?q!==p&&v.downed:ability.id==="mend"?!v.downed&&v.hp<v.max_hp:!v.downed&&v.shield<25).sort((a,b)=>a.v.hp-b.v.hp||a.q.id.localeCompare(b.q.id))[0];
+  const target=active(r).map(([_,q])=>({q,v:r.vitals.snapshot(q)})).filter(({q})=>!r.space||r.space.near(p.id,r.space.positions.get(q.id),3.5)).filter(({q,v})=>ability.id==="revive"?q!==p&&v.downed:ability.id==="mend"?!v.downed&&v.hp<v.max_hp:!v.downed&&v.shield<25).sort((a,b)=>a.v.hp-b.v.hp||a.q.id.localeCompare(b.q.id))[0];
   if(!target)return fail("support_no_target");
   const rejected=r.resources.consumeSupport(p,ability);if(rejected)return fail(rejected);
   r.vitals[ability.id](target.q);if(target.q!==p&&(ability.id!=="guard"||target.v.hp<target.v.max_hp))r.contributions.add(p.id);

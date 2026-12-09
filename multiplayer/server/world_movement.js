@@ -40,7 +40,10 @@ if(CLOUDGROVE.version!==1||CLOUDGROVE.region!=="cloudgrove"||
 const CLOUDGROVE_WALKABLE=Object.freeze(CLOUDGROVE.walkable.map(rect=>Object.freeze({...rect})));
 // Per-map movement rules. Chimecross is open ground with wall blockers inside
 // fixed bounds; Cloudgrove is sky islands, so you may only stand on listed ground.
+const REEDMARSH=require("./reedmarsh_collision.json");
+if(REEDMARSH.version!==1||REEDMARSH.region!=="reedmarsh"||!Array.isArray(REEDMARSH.blockers)||!REEDMARSH.blockers.length||!REEDMARSH.blockers.every(validBlocker))throw Error("Missing valid Reedmarsh collision export");
 const MAPS=Object.freeze({
+ reedmarsh:Object.freeze({spawn:Object.freeze(REEDMARSH.spawn),bounds:Object.freeze(REEDMARSH.bounds),blockers:Object.freeze(REEDMARSH.blockers)}),
  chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:WORLD_BLOCKERS}),
  cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE}),
 });
@@ -58,7 +61,8 @@ function standable(cfg,x,z,radius=PLAYER_RADIUS){
  const B=cfg.bounds;
  return x>=B.minX&&x<=B.maxX&&z>=B.minZ&&z<=B.maxZ&&!blocked(x,z,cfg.blockers,radius);
 }
-function mapConfig(map){return MAPS[map]||MAPS.chimecross}
+if(!standable(MAPS.reedmarsh,MAPS.reedmarsh.spawn.x,MAPS.reedmarsh.spawn.z))throw Error("Invalid Reedmarsh spawn");
+function mapConfig(map){return Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}
 function advance(peer,elapsedMs,now,area){
  const cfg=Array.isArray(area)?{bounds:BOUNDS,blockers:area}:area||mapConfig(peer&&peer.map);
  if(!peer||peer.mode!=="input_v1"||!peer.joined)return false;

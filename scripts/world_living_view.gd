@@ -1,0 +1,293 @@
+extends Node3D
+## Render-only markers and ecology; interaction authority remains on server.
+signal requested(packet: Dictionary)
+const Actor := preload("res://scripts/online_visual.gd")
+var actors := {}
+var sites := {}
+var data := {}
+var resources := {}
+var overlay: CanvasLayer
+var panel: PanelContainer
+var heading: Label
+var event_label: Label
+var focus_label: Label
+var gather: Button
+var attune: Button
+var strike: Button
+var skill: Button
+var support: Button
+var skill_slot:=0
+var support_action:=""
+var route: Button
+var route_marker: Node3D
+var user_hidden := false
+var suppressed := false
+var self_pos := Vector2.ZERO
+var target_id := ""
+var site_id := ""
+var received := 0
+var age := 0.0
+var pulse_markers := {}
+
+func _ready() -> void:
+	overlay = CanvasLayer.new()
+	overlay.layer = 19
+	add_child(overlay)
+	panel = PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	panel.offset_left = -260
+	panel.offset_right = -12
+	panel.offset_top = 94
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("192b28ed")
+	style.border_color = Color("ad9d6a")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel",style)
+	overlay.add_child(panel)
+	var body := VBoxContainer.new()
+	panel.add_child(body)
+	heading=Label.new()
+	heading.add_theme_color_override("font_color",Color("efd18c"))
+	body.add_child(heading)
+	event_label=Label.new()
+	event_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(event_label)
+	focus_label=Label.new()
+	focus_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(focus_label)
+	var row := HBoxContainer.new()
+	body.add_child(row)
+	gather=_button(row,"Gather",func(): requested.emit({"type":"living_gather","site_id":site_id}))
+	attune=_button(row,"Attune",func(): requested.emit({"type":"living_attune","site_id":site_id}))
+	strike=_button(row,"Strike",func(): requested.emit({"type":"living_strike","target_id":target_id}))
+	var arts:=HBoxContainer.new()
+	body.add_child(arts)
+	skill=_button(arts,"Art",func(): requested.emit({"type":"living_skill","target_id":target_id,"slot":skill_slot}))
+	support=_button(arts,"Support",func(): requested.emit({"type":"living_support","target_id":target_id,"action":support_action}))
+	route=_button(body,"Waystone route",func(): requested.emit({"type":"living_travel","region":str(data.get("route",{}).get("target",""))}))
+	panel.hide()
+
+func _button(host: Node,label: String,action: Callable) -> Button:
+	var b := Button.new()
+	b.text=label
+	b.add_theme_font_size_override("font_size",12)
+	b.pressed.connect(action)
+	host.add_child(b)
+	return b
+
+func _material(tint: Color,glow := false) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color=tint
+	mat.roughness=0.75
+	mat.emission_enabled=glow
+	mat.emission=tint*0.65
+	return mat
+
+func _shape(host: Node3D,mesh: Mesh,at: Vector3,tint: Color,glow := false) -> MeshInstance3D:
+	var obj:=MeshInstance3D.new()
+	obj.mesh=mesh
+	obj.material_override=_material(tint,glow)
+	obj.position=at
+	obj.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	host.add_child(obj)
+	return obj
+
+func _make_site(info: Dictionary) -> Node3D:
+	var marker:=Node3D.new()
+	add_child(marker)
+	marker.position=Vector3(float(info.x),0,float(info.z))
+	var stone:=CylinderMesh.new()
+	stone.top_radius=.48
+	stone.bottom_radius=.6
+	stone.height=.22
+	stone.radial_segments=8
+	_shape(marker,stone,Vector3(0,.12,0),Color("686957"))
+	var crystal:=PrismMesh.new()
+	crystal.size=Vector3(.42,.72,.42)
+	var tint:=Color("9ee0bc") if str(info.item)=="root_fibre" else (Color("8fd9ee") if str(info.item)=="driftglass" else Color("e9bd75"))
+	_shape(marker,crystal,Vector3(0,.62,0),tint,true)
+	for i in range(3):
+		var sprout:=PrismMesh.new()
+		sprout.size=Vector3(.16,.32,.18)
+		var angle:=float(i)*TAU/3.0
+		_shape(marker,sprout,Vector3(cos(angle)*.31,.3,sin(angle)*.31),tint.darkened(.22),false)
+	var ring:=TorusMesh.new()
+	ring.inner_radius=.64
+	ring.outer_radius=.71
+	var halo:=_shape(marker,ring,Vector3(0,.16,0),tint,true)
+	halo.name="Halo"
+	var label:=Label3D.new()
+	label.name="Nameplate"
+	label.text=str(info.name)
+	label.font=preload("res://art/fonts/Briarhand-Bold.ttf")
+	label.font_size=26
+	label.pixel_size=.005
+	label.outline_size=8
+	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	label.position.y=1.35
+	marker.add_child(label)
+	return marker
+
+func _make_route(info: Dictionary) -> Node3D:
+	var marker:=Node3D.new()
+	add_child(marker)
+	marker.position=Vector3(float(info.x),0,float(info.z))
+	var base:=BoxMesh.new()
+	base.size=Vector3(1.1,.16,.7)
+	_shape(marker,base,Vector3(0,.08,0),Color("6a6558"))
+	var post:=BoxMesh.new()
+	post.size=Vector3(.22,1.2,.22)
+	_shape(marker,post,Vector3(-.46,.65,0),Color("8f8068"))
+	_shape(marker,post,Vector3(.46,.65,0),Color("8f8068"))
+	var lintel:=BoxMesh.new()
+	lintel.size=Vector3(1.2,.24,.34)
+	_shape(marker,lintel,Vector3(0,1.26,0),Color("c4aa76"))
+	var arch:=TorusMesh.new()
+	arch.inner_radius=.42
+	arch.outer_radius=.49
+	var ring:=_shape(marker,arch,Vector3(0,.67,0),Color("b6e2c5"),true)
+	ring.rotation_degrees.x=90
+	var label:=Label3D.new()
+	label.text="WAYSTONE / "+str(info.target).to_upper()
+	label.font=preload("res://art/fonts/Briarhand-Bold.ttf")
+	label.font_size=26
+	label.pixel_size=.005
+	label.outline_size=8
+	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	label.position.y=1.65
+	marker.add_child(label)
+	return marker
+
+func apply_world(info: Dictionary) -> void:
+	data=info.duplicate(true)
+	received=Time.get_ticks_msec()
+	panel.visible=not user_hidden and not suppressed
+	if data.get("route") is Dictionary and route_marker==null:
+		var r: Dictionary=data.route
+		route_marker=_make_route(r)
+	for site in data.get("sites",[]):
+		var id:=str(site.id)
+		if not sites.has(id):
+			sites[id]=_make_site(site)
+		var marker: Node3D=sites[id]
+		marker.get_node("Nameplate").text=str(site.name)+(" / Resting" if site.get("claimed",false) else "")
+		marker.get_node("Halo").visible=not site.get("claimed",false)
+	_refresh()
+
+func apply_enemy(info: Dictionary) -> void:
+	var id:=str(info.get("enemy_id",info.get("id","")))
+	if id.is_empty():
+		return
+	if not actors.has(id):
+		var a:=Actor.new()
+		a.configure(str(info.get("name","Creature")),str(info.get("art","imp")),true)
+		add_child(a)
+		actors[id]=a
+	actors[id].set_meta("pattern",str(info.get("pattern","guardian")))
+	actors[id].apply_snapshot(info)
+	actors[id].visible=int(info.get("hp",0))>0
+	if info.get("pulse") is Dictionary:
+		if not pulse_markers.has(id):
+			var ring:=TorusMesh.new()
+			ring.inner_radius=.94
+			ring.outer_radius=1.0
+			pulse_markers[id]=_shape(self,ring,Vector3.ZERO,Color("ed9864"),true)
+		var warning: MeshInstance3D=pulse_markers[id]
+		warning.position=Vector3(float(info.x),.12,float(info.z))
+		var radius:=float(info.pulse.get("radius",2.8))
+		warning.scale=Vector3(radius,1,radius)
+		warning.show()
+	elif pulse_markers.has(id):
+		pulse_markers[id].hide()
+
+func apply_resources(info: Dictionary) -> void:
+	var copy:=info.duplicate(true)
+	copy["received"]=Time.get_ticks_msec()
+	resources[str(info.get("enemy_id",""))]=copy
+
+func set_player(p: Vector3) -> void:
+	self_pos=Vector2(p.x,p.z)
+
+func toggle_panel() -> void:
+	user_hidden=not user_hidden
+	panel.visible=not user_hidden and not suppressed
+
+func suppress(value: bool) -> void:
+	suppressed=value
+	panel.visible=not user_hidden and not suppressed and not data.is_empty()
+	visible=not suppressed
+
+func _process(delta: float) -> void:
+	age+=delta
+	for marker in sites.values():
+		marker.get_node("Halo").scale=Vector3.ONE*(1.0+.065*sin(age*2.5))
+	if panel.visible:
+		_refresh()
+
+func _refresh() -> void:
+	if data.is_empty():
+		return
+	var remaining:=int(maxi(0,int(data.get("remaining_ms",0))-(Time.get_ticks_msec()-received))/1000.0)
+	heading.text=str(data.get("name","Region")).to_upper()+" / FIELD NOTES"
+	event_label.text="%s\n%s  %d/%d  •  %d:%02d" % [str(data.get("event","")),str(data.get("phase","")).capitalize(),int(data.get("contributions",0)),int(data.get("goal",2)),int(remaining/60.0),remaining%60]
+	site_id=""
+	var closest:=3.0
+	var site_name:="No gathering site nearby"
+	var claimed:=false
+	for s in data.get("sites",[]):
+		var distance:=self_pos.distance_to(Vector2(float(s.x),float(s.z)))
+		if distance<=closest:
+			closest=distance
+			site_id=str(s.id)
+			site_name=str(s.name)
+			claimed=bool(s.get("claimed",false))
+	target_id=""
+	var closest_enemy:=4.5
+	var enemy_name:=""
+	for id in actors:
+		var a: Node3D=actors[id]
+		var distance:=self_pos.distance_to(Vector2(a.target_position.x,a.target_position.z))
+		if a.visible and distance<=closest_enemy:
+			closest_enemy=distance
+			target_id=id
+			enemy_name=str(a.label_name)+" %d/%d HP / %s" % [a.hp,a.max_hp,str(a.get_meta("pattern","guardian")).capitalize()]
+	focus_label.text=site_name+("\n"+enemy_name if not enemy_name.is_empty() else "")
+	gather.disabled=site_id.is_empty() or claimed
+	attune.text="Retry" if data.get("reward_retry",false) else "Attune"
+	attune.disabled=site_id.is_empty() or (data.get("phase","")!="active" and not data.get("reward_retry",false))
+	var r: Variant=data.get("route")
+	route.visible=r is Dictionary
+	if r is Dictionary:
+		route.text="Travel to "+str(r.target).capitalize()
+		route.disabled=self_pos.distance_to(Vector2(float(r.x),float(r.z)))>3.0
+	var res: Dictionary=resources.get(target_id,{})
+	var elapsed:=Time.get_ticks_msec()-int(res.get("received",0))
+	var cooldown:=maxi(0,int(res.get("global_ms",0))-elapsed)
+	var downed:=bool(res.get("vitals",{}).get("downed",false))
+	strike.disabled=target_id.is_empty() or downed or cooldown>0
+	skill.visible=false
+	support.visible=false
+	if not target_id.is_empty() and not res.is_empty():
+		var v: Dictionary=res.get("vitals",{})
+		var energy:=mini(100,int(res.get("energy",0))+floori(float(elapsed)*.005))
+		focus_label.text+="\nYou: %d HP / %d energy" % [int(v.get("hp",100)),energy]
+		for ability in res.get("skills",[]):
+			if int(ability.get("slot",0))==0:
+				continue
+			skill.visible=true
+			skill_slot=int(ability.slot)
+			skill.text=str(ability.name)
+			var slots: Array=res.get("slot_ms",[])
+			var slot_left:=int(slots[skill_slot]) if skill_slot<slots.size() else 0
+			skill.disabled=downed or cooldown>0 or slot_left>elapsed or energy<int(ability.cost)
+			break
+		for ability in res.get("support",[]):
+			if str(ability.id)=="revive":
+				continue
+			support.visible=true
+			support_action=str(ability.id)
+			support.text=str(ability.name)
+			support.disabled=downed or cooldown>0 or int(res.get("support_ms",{}).get(support_action,0))>elapsed or energy<int(ability.cost)
+			break

@@ -159,6 +159,32 @@ function createWorldProgression({send,peers,repository=null}){
   }));
   if(results.some(r=>r.status==="rejected"))throw Error("dungeon_reward_unavailable");
  }
- return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,stateOf};
+ async function awardLiving(ws,p,reward){
+  const character=p.characterId,epoch=p.selectionEpoch||0,account=p.accountId;
+  const earned={xp:reward.xp,coins:reward.coins,[reward.item]:1};
+  if(account&&repository&&character){
+   const mutationId=rewardId("living:"+reward.key,0,character);
+   const receipt=await repository.applyEarnedReward({accountId:account,characterId:character,mutationId,xp:reward.xp,coins:reward.coins,items:{[reward.item]:1},quests:reward.quest?{[reward.quest]:1}:{}});
+   const snapshot=await repository.progressionForAccount(account,character);
+   if(!current(ws,p,character,epoch))return;
+   adopt(p,snapshot,character,epoch);
+   send(ws,{type:"progression_reward",scope:"verified_character",source:reward.source,earned,duplicate:!!receipt.duplicate,receipt_id:mutationId});
+   send(ws,stateOf(p,true));
+  }else if(!account){
+   const seen=p.livingReceipts||(p.livingReceipts=new Map());
+   if(seen.has(reward.key))return;
+   if(seen.size>=128)seen.delete(seen.keys().next().value);
+   seen.set(reward.key,true);
+   const state=p.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
+   const raised=advanceXp(state.level,state.xp,reward.xp);
+   state.level=raised.level;state.xp=raised.xp;state.coins+=reward.coins;
+   state.inventory[reward.item]=(state.inventory[reward.item]||0)+1;
+   if(reward.quest)state.quests[reward.quest]=Math.min(5,(state.quests[reward.quest]||0)+1);
+   p.trialProgress=state;
+   send(ws,{type:"progression_reward",scope:"session_only",source:reward.source,earned,receipt_id:reward.key});
+   send(ws,stateOf(p));
+  }
+ }
+ return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardLiving,stateOf};
 }
 module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD};

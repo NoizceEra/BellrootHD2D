@@ -42,7 +42,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
  }
  function state(){
   const now=clock();
-  return {type:"encounter_state",id,name,art:config?.art||"golem",
+  return {type:"encounter_state",id,name,art:config?.art||"golem",pattern:config?.pattern||"guardian",
     x:pos.x,z:pos.z,hp,max_hp:maximum,revision,...(ai?{ai:ai.state()}:{}),
     active:hp>0,respawn_at:hp<=0?downUntil:0,contributor_count:contributors.size,
     pulse:pulse?{radius:pulse.radius,resolve_in_ms:Math.max(0,pulse.at-now)}:null,
@@ -109,7 +109,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
    if(ai.tick(now,peers,contributors,p=>!vitals.snapshot(p).downed,!!pulse)&&now-lastAIState>=200){lastAIState=now;revision++;broadcast();}
   }
   if(pulse&&now>=pulse.at){
-   const resolved=pulse;pulse=null;nextPulseAt=now+6000;revision++;
+   const resolved=pulse;pulse=null;nextPulseAt=now+(config?.pulse?.interval||6000);revision++;
    let affected=0;
    for(const [ws,p] of peers){
     if(!active(p)||p.mode!=="input_v1"||!contributors.has(p.id))continue;
@@ -122,7 +122,8 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
    for(const [ws,p] of peers)if(active(p))send(ws,packet);
   }
   if((hp<=maximum*2/3||ai)&&contributors.size&&!pulse&&now>=nextPulseAt){
-   pulse={at:now+2000,radius:hp<=maximum/3?3.8:2.8,cost:hp<=maximum/3?35:20,hpDamage:hp<=maximum/3?45:30};
+   const low=hp<=maximum/3,profile=config?.pulse;
+   pulse=profile?{at:now+profile.windup,radius:profile.radius+(low?.4:0),cost:profile.cost+(low?5:0),hpDamage:profile.damage+(low?6:0)}:{at:now+2000,radius:low?3.8:2.8,cost:low?35:20,hpDamage:low?45:30};
    revision++;broadcast();
   }
  }

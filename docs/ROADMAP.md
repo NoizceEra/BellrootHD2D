@@ -175,3 +175,9 @@ See [M33 implementation and acceptance](M33_IMPLEMENTATION_ACCEPTANCE.md). Expli
 
 ## M34 — Living world and regional expansion (next plan)
 See [M34 plan](M34_LIVING_WORLD_AND_REGIONAL_EXPANSION.md). Regional narrative, ecology, dynamic events, traversable dungeon content and environment improvements; implementation not yet started.
+
+### M34 — Living world and regional expansion
+See [M34 implementation and acceptance](M34_IMPLEMENTATION_ACCEPTANCE.md): third shared region Reedmarsh, six regional creatures and gathering sites, three recurring cooperative events, private navigable Underroot grid room, environmental/UX polish and movement coalescing. Local acceptance evidence recorded; full production/device/latency gates remain open.
+
+## M35 — Public alpha and stress testing (next plan)
+See [M35 plan](M35_PUBLIC_ALPHA_AND_STRESS_TESTING.md). Controlled rollout only after release, migration, backup, performance and player-journey verification.

@@ -149,11 +149,16 @@ func show_reward(data: Dictionary) -> void:
 	var earned: Dictionary = data.get("earned", {})
 	var source := str(data.get("source", "grove_sentinel"))
 	var caption := "HARMONY BELL" if source == "chimecross_harmony_bell" else ("SKY WARDEN" if source == "sky_warden" else ("UNDERROOT VAULT" if source == "underroot_vault" else "GROVE SENTINEL"))
+	if source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
+		caption=source.replace("_"," ").to_upper()
 	var leaf_text := "   ·   +%d Sentinel Leaf" % int(earned.get("sentinel_leaf", 0)) if int(earned.get("sentinel_leaf", 0)) > 0 else ""
 	if int(earned.get("driftglass", 0)) > 0:
 		leaf_text += " / +%d Driftglass" % int(earned.get("driftglass", 0))
 	if int(earned.get("vault_shard", 0)) > 0:
 		leaf_text += " / +%d Vault Shard" % int(earned.get("vault_shard", 0))
+	for item in ["root_fibre","iron_bloom"]:
+		if int(earned.get(item,0))>0:
+			leaf_text += " / +%d %s" % [int(earned[item]),item.replace("_"," ").capitalize()]
 	event_label.text = "%s  ·  +%d XP  ·  +%d Bells%s" % [
 		caption, int(earned.get("xp", 0)), int(earned.get("coins", 0)), leaf_text]
 	if reward_tween != null and reward_tween.is_running():

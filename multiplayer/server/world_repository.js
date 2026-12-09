@@ -75,7 +75,7 @@ function createWorldRepository(pool){
  async function persistPosition(accountId,characterId,{x,z,regionId}){
   checkId(accountId);checkId(characterId);
   if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>5000||Math.abs(z)>5000||
-    typeof regionId!=="string"||!["chimecross","cloudgrove"].includes(regionId))throw Error("invalid_position");
+    typeof regionId!=="string"||!["chimecross","cloudgrove","reedmarsh"].includes(regionId))throw Error("invalid_position");
   const result=await pool.query("UPDATE player_characters SET pos_x=$3,pos_z=$4,region_id=$5,revision=revision+1,updated_at=now() WHERE account_id=$1 AND character_id=$2 RETURNING revision",[accountId,characterId,x,z,regionId]);
   return result.rows.length===1;
  }
@@ -103,9 +103,9 @@ function createWorldRepository(pool){
   checkId(accountId);checkId(characterId);checkId(mutationId);
   if(!Number.isSafeInteger(coins)||coins<0||coins>10000||!Number.isSafeInteger(xp)||xp<0||xp>10000||
     !items||typeof items!=="object"||Array.isArray(items)||
-    Object.keys(items).some(id=>![REWARD_ITEM,"driftglass","vault_shard"].includes(id)||!Number.isSafeInteger(items[id])||items[id]<1||items[id]>10)||
+    Object.keys(items).some(id=>![REWARD_ITEM,"driftglass","vault_shard","root_fibre","iron_bloom"].includes(id)||!Number.isSafeInteger(items[id])||items[id]<1||items[id]>10)||
     !quests||typeof quests!=="object"||Array.isArray(quests)||
-    Object.keys(quests).some(id=>![REWARD_QUEST,"sky_warden_vigil","harmony_vigil","underroot_clear"].includes(id)||quests[id]!==1))
+    Object.keys(quests).some(id=>![REWARD_QUEST,"sky_warden_vigil","harmony_vigil","underroot_clear","reedmarsh_vigil"].includes(id)||quests[id]!==1))
     throw Error("invalid_reward");
   await social.ready();
   return tx(async client=>{

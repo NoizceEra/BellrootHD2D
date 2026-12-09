@@ -6,7 +6,8 @@ function createEnemyAI(config){
  const home={...config.home},pos={...home},cfg=mapConfig(config.map);
  if(!standable(cfg,home.x,home.z,.4))throw Error("Invalid enemy spawn");
  let mode="patrol",target=null,last=0,patrol=0;
- const stops=[{x:home.x-2,z:home.z},{x:home.x+2,z:home.z},{x:home.x,z:home.z+2}];
+ const stops=[{x:home.x-2,z:home.z},{x:home.x+2,z:home.z},{x:home.x,z:home.z+2},{x:home.x,z:home.z-2}].filter(p=>standable(cfg,p.x,p.z,.4));
+ if(!stops.length)stops.push(home);
  function reset(){Object.assign(pos,home);mode="patrol";target=null;last=0;patrol=0}
  function tick(now,peers,contributors,isAlive,windup){
   const dt=last?Math.min(.2,Math.max(0,(now-last)/1000)):0;last=now;
@@ -18,11 +19,15 @@ function createEnemyAI(config){
   if(windup){mode="casting";return before!==mode+":"+target}
   let destination=prey|| (contributors.size?home:stops[patrol]);
   if(!prey&&!contributors.size&&distance(pos,destination)<.2){patrol=(patrol+1)%stops.length;destination=stops[patrol]}
-  const d=distance(pos,destination),step=Math.min(config.speed*dt,Math.max(0,d-(prey?1.8:0)));
+  const d=distance(pos,destination),step=Math.min(config.speed*dt,Math.max(0,d-(prey?(config.pattern==="caster"?2.7:1.8):0)));
   let moved=false;
   if(step>0&&d>0){
    const x=pos.x+(destination.x-pos.x)*step/d,z=pos.z+(destination.z-pos.z)*step/d;
-   if(distance(home,{x,z})<=config.leash&&standable(cfg,x,z,.4)){Object.assign(pos,{x,z});moved=true}
+   for(const candidate of [{x,z},{x,z:pos.z},{x:pos.x,z}]){
+    if(distance(pos,candidate)<.001)continue;
+    if(distance(home,candidate)<=config.leash&&standable(cfg,candidate.x,candidate.z,.4)){Object.assign(pos,candidate);moved=true;break}
+   }
+   if(!moved&&!prey&&!contributors.size)patrol=(patrol+1)%stops.length;
   }
   return moved||before!==mode+":"+target;
  }

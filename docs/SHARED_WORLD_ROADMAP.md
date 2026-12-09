@@ -176,3 +176,11 @@ See [M32 implementation](M32_IMPLEMENTATION_ACCEPTANCE.md), [M33 plan](M33_ECONO
 - [x] Godot field satchel and authenticated local multi-peer trade tests.
 - [ ] Production backup/restore, M32/M33 additive migration, matching release and device acceptance.
 See [M33 implementation](M33_IMPLEMENTATION_ACCEPTANCE.md), [M34 plan](M34_LIVING_WORLD_AND_REGIONAL_EXPANSION.md).
+
+### M34 — Initial living-world expansion
+- [x] Reedmarsh shared region, native static collider export and opt-in route.
+- [x] Six regional creatures, behavior profiles, six harvest sites and three scheduled cooperative events.
+- [x] Private spatial Underroot grid arena, actor art, range, walls, gate and pulse escape.
+- [x] Field HUD, visual markers, Godot smoke, local backend regression and synthetic multi-region load.
+- [ ] Production schema/backup and release matching, physical devices, controlled latency/capacity, full dungeon content.
+See [M34 acceptance](M34_IMPLEMENTATION_ACCEPTANCE.md) and [M35 plan](M35_PUBLIC_ALPHA_AND_STRESS_TESTING.md).
