@@ -38,10 +38,10 @@ const FIRST_DELAY := 5.0
 const REPEAT_DELAY := 6.2
 const FLASH_SECONDS := 0.27
 
-static func make_plan(dungeon_id: String, floor_no: int, roster: Array, count: int) -> Dictionary:
+static func make_plan(dungeon_id: String, floor_no: int, roster: Array, count: int, modifier := "") -> Dictionary:
 	var route: Array = ROUTES.get(dungeon_id, ROUTES.belfry)
 	var step := maxi(0, floor_no - 1)
-	var profile: String = route[step % route.size()]
+	var profile: String = modifier if POSITIONS.has(modifier) else route[step % route.size()]
 	var ordered: Array = ORDERS[profile].filter(func(kind): return kind in roster)
 	for kind in roster:
 		if kind not in ordered:

@@ -7,7 +7,7 @@ const CLASSES := ["bellstaff", "bow", "blades", "hammer", "windhook",
 	"priest", "fire", "archer", "lightning", "knight", "earth", "ice"]
 const FLAG_OBJECTS := ["bag", "bank", "gear", "look", "quests", "mastery", "dungeons",
 	"regional_resonance", "community_tiers", "community_gatherings",
-	"chorus_encounters"]
+	"chorus_encounters", "renaissance"]
 const FLAG_ARRAYS := ["taken", "sluices", "chorlings", "bells_restored", "murmurs",
 	"roster", "chests", "discovered_regions", "testimonies", "inspected_sites",
 	"restored_sites"]
@@ -80,6 +80,24 @@ static func valid(data: Variant) -> bool:
 	var flags: Variant = data["flags"]
 	if not flags is Dictionary:
 		return false
+	if flags.has("renaissance"):
+		var r: Variant = flags.renaissance
+		if not r is Dictionary:
+			return false
+		if r.has("home") and not r.home is bool:
+			return false
+		if r.has("furniture") and not _text_list(r.furniture):
+			return false
+		if r.has("creatures") and not _nonnegative_map(r.creatures):
+			return false
+		if r.has("expeditions") and not _whole(r.expeditions):
+			return false
+		if r.has("contract_ready") and not r.contract_ready is bool:
+			return false
+		if r.has("contract") and not r.contract in ["", "sunken", "forge", "deep"]:
+			return false
+		if r.has("pledge") and not r.pledge in ["", "keepers", "wayfarers"]:
+			return false
 	for id in FLAG_OBJECTS:
 		if flags.has(id) and not flags[id] is Dictionary:
 			return false

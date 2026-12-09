@@ -2,6 +2,7 @@ extends PanelContainer
 ## The bag, townsfolk, shop, crafting and journal windows. The world keeps running behind them.
 
 const Data := preload("res://scripts/data.gd")
+const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 const LootGuide := preload("res://scripts/loot_guide.gd")
 const Items := preload("res://scripts/items.gd")
 const LodgeLife := preload("res://scripts/lodge_life.gd")
@@ -84,6 +85,9 @@ func _process(_delta: float) -> void:
 		return
 	if mode in ["wardrobe", "bag"] and is_instance_valid(preview):
 		_animate_preview()
+	if mode == "home" and not _at_home():
+		close()
+		return
 	if mode == "lodge" and Interiors.active_lodge_counter(game) == "":
 		close()
 		return
@@ -101,7 +105,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -127,6 +131,7 @@ func redraw() -> void:
 		"bank": BankPanel.build(self)
 		"tamer": _tamer()
 		"journal": _journal()
+		"home": _home()
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
@@ -701,6 +706,15 @@ func _journal() -> void:
 	_button(tabs, "Story & Quests", func(): tab = 0, 130.0, tab != 0)
 	_button(tabs, "Field Notes", func(): tab = 1, 116.0, tab != 1)
 	_button(tabs, "Bestiary", func(): tab = 2; page = 0; loot_by_item = false, 100.0, tab != 2)
+	var more := _row(body, 8)
+	_button(more, "Expeditions", func(): tab = 3, 145.0, tab != 3)
+	_button(more, "Tree Chronicles", func(): tab = 4, 145.0, tab != 4)
+	if tab == 3:
+		_expeditions()
+		return
+	if tab == 4:
+		_chronicles()
+		return
 	if tab == 2:
 		_loot_bestiary()
 		return
@@ -820,6 +834,68 @@ func _journal() -> void:
 	_text(body, "Quests finished %d/%d      Bounties %d\nChorlings %d/%d      Murmurs %d/%d      Bells %d/%d" % [done, Items.QUESTS.size(), game.flags.bounty,
 		game.flags.chorlings.size(), Data.CHORLINGS.size(), game.flags.murmurs.size(), Data.MURMURS.size(), game.flags.bells_restored.size(), Data.GUARDIANS.size()], 14, Color("bfe8c0"))
 
+func _at_home() -> bool:
+	var pos: Vector3 = game.player.global_position
+	return Interiors.at(pos) == "bellkeeper_cottage" or pos.distance_to(Interiors.LIST.bellkeeper_cottage.door) < 2.5
+func _journey_action(action: Callable) -> void:
+	if not game.player.alive or game.in_combat() or game.dungeon.inside():
+		game._deny("Finish combat before changing your journey")
+		return
+	var before: Dictionary = {"coins":game.flags.coins,"bag":game.flags.bag.duplicate(true),"renaissance":game.flags.get("renaissance",{}).duplicate(true)}
+	if action.call():
+		if game.save_game():
+			game.sfx.play("quest")
+		else:
+			game.flags.coins = before.coins
+			game.flags.bag = before.bag
+			game.flags.renaissance = before.renaissance
+			game.world.room_stream.refresh_home()
+			game._deny("Save failed; changes rolled back")
+	else:
+		game._deny("Requirements not met")
+func _home() -> void:
+	_text(body, "Private solo cottage in Chimecross. Furnishings persist with your journey.", 14, Color("c8c0e0"), 340.0)
+	if not Renaissance.home_owned(game.flags):
+		_button(body, "Purchase deed ? 300 Chimes", func(): _journey_action(func(): return _at_home() and Renaissance.buy_home(game.flags)), 300.0, game.flags.coins >= Renaissance.HOME_PRICE)
+		return
+	_text(body, "Deed owned. Enter through the cottage door; use the furnishing bench.", 14, Color("bfe8c0"), 340.0)
+	for id in Renaissance.FURNISHINGS:
+		var d: Dictionary = Renaissance.FURNISHINGS[id]
+		var installed: bool = id in Renaissance.furnishings(game.flags)
+		_text(body, "%s ? %d Chimes + %d %s" % [d.name,d.cost,d.qty,Items.ITEMS[d.item].name], 14, Color("ffe08a"),340.0)
+		_button(body, "Installed" if installed else "Install", func(): _journey_action(func():
+			if Interiors.at(game.player.global_position) != "bellkeeper_cottage" or not Renaissance.furnish(game.flags,id):
+				return false
+			game.world.room_stream.refresh_home()
+			return true), 150.0, Interiors.at(game.player.global_position) == "bellkeeper_cottage" and not installed and game.flags.coins >= d.cost and Items.count(game.flags,d.item) >= d.qty)
+func _expeditions() -> void:
+	_text(body, "Repeatable solo expeditions. Accept a contract before entering its dungeon. Complete the modified run, then return here to claim.", 14, Color("c8c0e0"), 340.0)
+	var active := Renaissance.active(game.flags)
+	_text(body, "Completed contracts: %d" % int(game.flags.get("renaissance",{}).get("expeditions",0)), 14)
+	for id in Renaissance.CONTRACTS:
+		var d: Dictionary = Renaissance.CONTRACTS[id]
+		hud.divider(body)
+		hud._heading(body,d.name,16,Color("ffe08a"))
+		_text(body,"%s | Level %d | %s formation | %d Chimes" % [preload("res://scripts/zones.gd").DUNGEONS[id].name,d.level,d.modifier.capitalize(),d.reward],13,Color("c8c0e0"),340.0)
+		if active == id:
+			if Renaissance.ready(game.flags):
+				_button(body,"Claim reward",func(): _journey_action(func(): return Renaissance.claim(game.flags)),150.0)
+			else:
+				_text(body,"Active ? complete the modified dungeon.",13)
+				_button(body,"Abandon",func(): _journey_action(func(): return Renaissance.abandon(game.flags)),150.0)
+		else:
+			_button(body,"Accept",func(): _journey_action(func(): return Renaissance.accept(game.flags,id,game.player.level)),150.0,active=="" and game.player.level>=d.level)
+func _chronicles() -> void:
+	hud._heading(body,"The Three Testimonies",19,Color("ffd84a"))
+	_text(body,"Elder Wren asks you to witness three branches of the Tree. Reedmarsh remembers the flood; Emberdeep guards the embers; Cloudgrove listens to the wind. Find all three before choosing which oath to carry.",14,Color("c8c0e0"),340.0)
+	for region in Renaissance.STORY_REGIONS:
+		_text(body,("%s ? witnessed" if region in game.flags.discovered_regions else "%s ? undiscovered") % region,14,Color("bfe8c0"))
+	var choice: String = game.flags.get("renaissance",{}).get("pledge","")
+	if choice != "":
+		_text(body,"Oath of the Keepers: preserve what survives." if choice=="keepers" else "Oath of the Wayfarers: carry the song beyond known shores.",15,Color("ffe08a"),340.0)
+	else:
+		for id in ["keepers","wayfarers"]:
+			_button(body,"Pledge to the "+id.capitalize(),func(): _journey_action(func(): return Renaissance.pledge(game.flags,id)),260.0,Renaissance.story_count(game.flags)==3)
 func _loot_bestiary() -> void:
 	hud._heading(body, "Monster Drop Guide", 19, Color("ffd84a"))
 	_text(body, "Solo world loot rules. Shared-world rewards are separate. Gear tiers: 1 below Lv18, 2 at Lv18, 3 at Lv30, 4 at Lv42.", 13, Color("c8c0e0"), 340.0)
@@ -840,6 +916,7 @@ func _loot_bestiary() -> void:
 		var kind: String = kinds[i]
 		hud.divider(body)
 		hud._heading(body, Data.ENEMIES[kind].name, 16, Color("ffe08a"))
+		_text(body, "Personal encounters defeated: %d" % Renaissance.kills(game.flags,kind), 13, Color("c8c0e0"), 340.0)
 		var habitats := LootGuide.habitats(kind, game.enemies)
 		if not habitats.is_empty():
 			_text(body, "Habitats: " + ", ".join(habitats), 13, Color("c8c0e0"), 340.0)

@@ -7,6 +7,18 @@ var music_on := true
 var streams := {}
 var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
+var steps := AudioStreamPlayer.new()
+var region_tracks := {}
+var region_key := "village"
+var pending_region := "village"
+var fade := 1.0
+var fading_out := false
+const REGION_THEMES := {
+	"village":[220.0,261.6,329.6,392.0,329.6,261.6,196.0,246.9],
+	"wetland":[196.0,233.1,293.7,349.2,293.7,233.1,174.6,196.0],
+	"heights":[261.6,329.6,392.0,523.3,440.0,392.0,329.6,293.7],
+	"depths":[130.8,155.6,196.0,233.1,196.0,155.6,116.5,130.8],
+}
 var next := 0
 
 func _ready() -> void:
@@ -30,7 +42,9 @@ func _ready() -> void:
 		"ui": _tone(660, 700, 0.05, 0.2, 0.0), "bell": _bell(392.0, 1.4, 0.3), "deny": _tone(180, 150, 0.1, 0.2, 0.0),
 	}
 	add_child(music)
+	add_child(steps)
 	music.stream = _ambient()
+	region_tracks.village = music.stream
 	_apply()
 	music.play()
 
@@ -78,20 +92,68 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 		out.append(v * amp * 0.55 * exp(-t * 2.8) * minf(1.0, i / 60.0))
 	return _wav(out)
 
-func _ambient() -> AudioStreamWAV:
-	var melody := [220.0, 261.6, 329.6, 392.0, 329.6, 261.6, 196.0, 246.9]
+static func theme_for(zone: String) -> String:
+	if zone in ["Reedmarsh","Weeping Roots","Fogwood","Glasswater Shore"]:
+		return "wetland"
+	if zone in ["Cloudgrove","Starfall Heights","Rimeshelf","Storm Crown"]:
+		return "heights"
+	if zone in ["Emberdeep","The Silent Root","Hollow Belfry","Sunken Hollow","Amber Vault","Glass Caverns","Cinder Forge","Skyroot Undercroft","Unrung Deep","Bell Tower"]:
+		return "depths"
+	return "village"
+
+func _ambient(key := "village") -> AudioStreamWAV:
+	var melody: Array = REGION_THEMES.get(key, REGION_THEMES.village)
 	var out := PackedFloat32Array()
-	var each := int(1.2 * RATE)
+	var each := int((1.2 if key=="village" else 0.6) * RATE)
 	for k in melody.size():
 		for i in each:
 			var t := float(i) / each
 			var env := sin(PI * t)
-			var pad := sin(TAU * 110.0 * (k * each + i) / RATE) * 0.05
+			var pad := sin(TAU * (110.0 if key=="village" else melody[0]*0.5) * (k * each + i) / RATE) * 0.04 * sin(PI * float(k*each+i)/(melody.size()*each))
 			out.append(pad + sin(TAU * melody[k] * i / RATE) * 0.07 * env + sin(TAU * melody[k] * 2.0 * i / RATE) * 0.015 * env)
 	return _wav(out, true)
 
+func set_region(zone: String) -> void:
+	var key := theme_for(zone)
+	if key == pending_region:
+		return
+	pending_region = key
+	fading_out = key != region_key
+
+func _process(delta: float) -> void:
+	if fading_out:
+		fade = maxf(0.0, fade - delta * 2.5)
+		if fade <= 0.0:
+			if not region_tracks.has(pending_region):
+				# Keep only the original loop and the current regional loop.
+				for key in region_tracks.keys():
+					if key != "village":
+						region_tracks.erase(key)
+				region_tracks[pending_region] = _ambient(pending_region)
+			region_key = pending_region
+			music.stream = region_tracks[region_key]
+			music.play()
+			fading_out = false
+		_apply()
+	elif fade < 1.0:
+		fade = minf(1.0,fade + delta * 1.8)
+		_apply()
+
+func footstep(zone: String) -> void:
+	var key := "step_" + theme_for(zone)
+	if not streams.has(key):
+		match key:
+			"step_wetland": streams[key] = _tone(210,95,0.09,0.11,0.85)
+			"step_heights": streams[key] = _tone(390,180,0.065,0.08,0.7)
+			"step_depths": streams[key] = _tone(160,65,0.075,0.12,0.55)
+			_: streams[key] = _tone(250,90,0.075,0.09,0.75)
+	steps.stream = streams[key]
+	steps.volume_db = linear_to_db(maxf(0.0001,volume * 0.45))
+	steps.pitch_scale = randf_range(0.91,1.09)
+	steps.play()
+
 func _apply() -> void:
-	music.volume_db = linear_to_db(maxf(0.0001, volume if music_on else 0.0))
+	music.volume_db = linear_to_db(maxf(0.0001, volume * fade if music_on else 0.0))
 
 func set_volume(v: float) -> void:
 	volume = v

@@ -2,6 +2,7 @@ extends Node
 ## Rules: party, enemies, targeting, story, gathering, crafting, saving, respawn.
 
 const Data := preload("res://scripts/data.gd")
+const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 const Skills := preload("res://scripts/skills.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Unit := preload("res://scripts/unit.gd")
@@ -254,7 +255,7 @@ static func fresh_flags() -> Dictionary:
 		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "bank": {}, "bank_chimes": 0, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
 		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
 		"inspected_sites": [], "restored_sites": [], "community_tiers": {},
-		"community_gatherings": {}, "chorus_encounters": {}}
+		"community_gatherings": {}, "chorus_encounters": {}, "renaissance": {}}
 
 func _item_node(it: Dictionary) -> Node3D:
 	var n := Node3D.new()
@@ -908,6 +909,7 @@ func _on_enemy_died(e: Node) -> void:
 		save_game()
 	elif flags.talked:
 		flags.kills += 1
+	Renaissance.record(flags, e.kind)
 	town.on_kill(e)
 	var held: String = player.weapon()
 	if Mastery.gain(flags, held, e.xp):
@@ -1129,9 +1131,9 @@ func has_save() -> bool:
 func fresh_journey() -> bool:
 	return player.level <= 1 and player.xp <= 0 and int(flags.get("kills", 0)) == 0 and not bool(flags.get("talked", false))
 
-func save_game() -> void:
+func save_game() -> bool:
 	if not started:
-		return
+		return false
 	var pos: Vector3 = player.global_position if player.alive else HOME
 	if dungeon.inside():      # a reload starts at the door
 		pos = dungeon.info().door + Vector3(0, 0, 1.4)
@@ -1141,8 +1143,10 @@ func save_game() -> void:
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,
 		"saved_at": int(Time.get_unix_time_from_system())}
-	if not SaveStore.write(save_path, payload):
+	var committed := SaveStore.write(save_path, payload)
+	if not committed:
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
+	return committed
 
 func load_game() -> bool:
 	if not has_save():
@@ -1247,6 +1251,7 @@ func _process(delta: float) -> void:
 		var current_zone: String = zone_at(player.global_position)
 		if current_zone != last_discovery_zone:
 			last_discovery_zone = current_zone
+			sfx.set_region(current_zone)
 			discover_region(current_zone)
 		for stone in WAYSTONES:
 			if not stone in waystones and player.global_position.distance_to(WAYSTONES[stone]) < 3.0:

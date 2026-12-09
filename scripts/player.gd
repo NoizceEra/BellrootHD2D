@@ -13,6 +13,7 @@ var touch_input := Vector2.ZERO
 var mana := 100.0
 var max_mana := 100.0
 var cooldowns := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var footstep_distance := 0.0
 var dodge_cd := 0.0
 var dodge_time := 0.0
 var dodge_dir := Vector3.ZERO
@@ -243,7 +244,15 @@ func _physics_process(delta: float) -> void:
 	# sprint, talents, companions and dodge displacement remain unchanged.
 	if game.shared_presence!=null and game.shared_presence.uses_authoritative_movement():
 		velocity=velocity.limit_length(SPEED)
+	var before_step := global_position
 	move_and_slide()
+	if game.started and dodge_time <= 0.0 and input != Vector2.ZERO and can_act():
+		footstep_distance += minf(before_step.distance_to(global_position),0.3)
+		if footstep_distance >= 1.5:
+			footstep_distance = 0.0
+			game.sfx.footstep(game.zone_at(global_position))
+	else:
+		footstep_distance = 0.0
 	if game.shared_presence!=null and game.shared_presence.uses_authoritative_movement():
 		game.shared_presence.physics_correction(delta)
 	position.y = 0.0

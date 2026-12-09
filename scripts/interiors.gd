@@ -2,6 +2,7 @@ extends RefCounted
 ## Buildings you can walk into. Each room sits far south of the map; its door stands out in the world.
 
 const LodgeLife := preload("res://scripts/lodge_life.gd")
+const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const SPACING := 30.0
 const ROOM_Z := 170.0
@@ -36,6 +37,7 @@ const LIST := {
 	"reedwatch_house": {"name": "Reedwatch House", "kind": "bellhouse", "door": Vector3(134, 0, -43), "house": true},
 	"amber_seedbank": {"name": "Amber Seedbank", "kind": "greenhouse", "door": Vector3(137, 0, 33), "house": true},
 	"silverwind_herbarium": {"name":"Silverwind Herbarium","kind":"greenhouse","door":Vector3(124,0,-177),"house":true},
+	"bellkeeper_cottage": {"name":"Bellkeeper Cottage","kind":"home","door":Vector3(-9,0,12),"house":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -93,7 +95,7 @@ static func named(name: String) -> bool:
 	return LIST.values().any(func(r): return r.name == name)
 
 static func _can_rest(id: String) -> bool:
-	return LIST[id].kind in ["inn", "lodge"]
+	return LIST[id].kind in ["inn", "lodge"] or id == "bellkeeper_cottage"
 
 static func counter_spot(id: String) -> Vector3:
 	return centre(id) + LodgeLife.COUNTER_OFFSET
@@ -116,6 +118,8 @@ static func action(game: Node) -> Array:
 		return []
 	if p.distance_to(entry_spot(inside)) < 1.8:
 		return ["leave", inside]
+	if inside == "bellkeeper_cottage" and p.distance_to(centre(inside)+Vector3(0,0,-1.0)) < 2.0:
+		return ["furnish", inside]
 	if _can_rest(inside) and p.distance_to(rest_spot(inside)) < 2.0:
 		return ["rest", inside]
 	if FINDS.has(inside):
@@ -134,6 +138,10 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0] == "furnish":
+		return "[E]  Furnish your cottage"
+	if a[0] == "enter" and a[1] == "bellkeeper_cottage" and not Renaissance.home_owned(game.flags):
+		return "[E]  View cottage deed (300 Chimes)"
 	if a[0] == "lodge":
 		return "[E]  Talk to %s" % LodgeLife.LODGES[a[1]].keeper
 	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest", "inspect": "[E]  Read the local records", "gather": "[E]  Gather a Cloudgrove discovery"}[a[0]]
@@ -146,6 +154,9 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"furnish":
+			game.hud.windows.open("home")
+			return true
 		"lodge":
 			game.sfx.play("ui")
 			game.hud.windows.open("lodge")
@@ -154,7 +165,12 @@ static func interact(game: Node) -> bool:
 			if game.in_combat():
 				game._deny("Cannot go in while in combat")
 				return true
+			if id == "bellkeeper_cottage" and not Renaissance.home_owned(game.flags):
+				game.hud.windows.open("home")
+				return true
 			game.dungeon._move(entry_spot(id) + Vector3(0, 0, -0.6))
+			if id == "bellkeeper_cottage":
+				game.world.room_stream.refresh_home()
 		"leave":
 			game.dungeon._move(LIST[id].door + Vector3(0, 0, 0.7))
 		"inspect":
@@ -277,6 +293,14 @@ static func _room(world: Node, id: String) -> void:
 			world._box(cot + Vector3(0, 0.25, 0), Vector3(1.1, 0.5, 2.0), m.wood, true)
 			world._box(cot + Vector3(0, 0.55, 0.15), Vector3(1.0, 0.14, 1.5), m.roof_blue)
 			_table(world, c + Vector3(2.8, 0, -1.2))
+			if id == "bellkeeper_cottage":
+				var sign := Label3D.new()
+				sign.text = "Furnishing bench"
+				sign.position = c + Vector3(0,1.8,-1.0)
+				sign.font_size = 32
+				sign.pixel_size = 0.006
+				sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				world.add_child(sign)
 		"greenhouse":
 			# Terraced beds and gentle bioluminescent shoots.
 			for x in [-4.8, 4.8]:

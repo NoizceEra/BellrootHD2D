@@ -3,6 +3,7 @@ extends Node
 ## The table is in zones.gd.
 
 const Items := preload("res://scripts/items.gd")
+const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 const Zones := preload("res://scripts/zones.gd")
 const CENTRE := Vector3(0, 0, 110)                       # the Belfry's arena
 const DOOR := Vector3(5.2, 0, 4.2)                       # and its entrance in Chimecross
@@ -24,6 +25,7 @@ static func first_clear_bonus(which: String, previous_clears: int) -> Dictionary
 
 var game: Node
 var id := "belfry"
+var expedition_modifier := ""
 var floor_no := 0        # 0 while outside
 var foes: Array = []
 var cleared := false
@@ -63,6 +65,7 @@ func enter(which := "belfry") -> bool:
 		return game._deny("Cannot enter while in combat")
 	game.save_game()
 	id = which
+	expedition_modifier = Renaissance.modifier(game.flags,id)
 	_move(centre() + Vector3(0, 0, 2.5))
 	build_floor(start_floor())
 	return true
@@ -96,7 +99,7 @@ func build_floor(n: int) -> void:
 		lineup = [{"kind": guardian, "spot": Vector2(0, -2.0)}]
 	else:
 		var count := mini(7, 3 + n / 3 if id == "belfry" else 3 + n)
-		encounter = Encounters.make_plan(id, n, info().foes, count)
+		encounter = Encounters.make_plan(id, n, info().foes, count, expedition_modifier)
 		lineup = encounter.foes
 		hazard_time = Encounters.FIRST_DELAY
 	for i in lineup.size():
@@ -176,6 +179,8 @@ func _reward() -> void:
 			Items.add(game.flags, material, amount)
 			got += "   First-clear: +%d %s" % [amount, Items.ITEMS[material].name]
 		game.flags.dungeons[id] = previous_clears + 1
+		if Renaissance.complete(game.flags,id,expedition_modifier):
+			got += "   Expedition ready to claim"
 		if id == "undercroft":
 			game.town.gain_rep(60)
 	game.sfx.play("level")
@@ -214,6 +219,7 @@ func leave(home := true) -> void:
 	_reset_hazard()
 	encounter = {}
 	floor_no = 0
+	expedition_modifier = ""
 	if home:
 		_move(info().door + Vector3(0, 0, 1.4))
 		game.save_game()
