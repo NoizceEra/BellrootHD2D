@@ -22,14 +22,15 @@ const DEFAULT_LOOK = Object.freeze({
 // Seven positional FieldWardrobe slots mirror the Godot renderer. No paths,
  // arbitrary colors, scripts or stat data can enter this protocol.
 const FIELD_SLOTS=Object.freeze([
- ["barkplate","reedmantle","mistward-mantle"],
- ["orchard-breeches","reed-trousers","dusk-trousers"],
- ["acorn-boots","mudstep-boots","lantern-treads"],
- ["acorn-circlet","mistcap","hollow-harvest","bellward-greathelm","hushwood-hood"],
- ["moss-carver-mask","brass-spectacles","porcelain-mask"],
- ["reed-whistle","grass-blade"],
- ["rootbound-staff","tidebell-staff","foxfire-staff"]
+ ["barkplate","reedmantle","mistward-mantle","amberplate","moonweave-coat","rosewood-cloak"],
+ ["orchard-breeches","reed-trousers","dusk-trousers","amber-breeches","moon-trousers"],
+ ["acorn-boots","mudstep-boots","lantern-treads","brassstep-boots","frost-treads"],
+ ["acorn-circlet","mistcap","hollow-harvest","bellward-greathelm","hushwood-hood","sunleaf-circlet","twilight-cap","amber-greathelm"],
+ ["moss-carver-mask","brass-spectacles","porcelain-mask","moonstone-mask","silver-spectacles"],
+ ["reed-whistle","grass-blade","amber-whistle"],
+ ["rootbound-staff","tidebell-staff","foxfire-staff","moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook"]
 ].map(a=>Object.freeze(a)));
+const SKIN_FAMILY=Object.freeze({"rootbound-staff":"staff","tidebell-staff":"staff","foxfire-staff":"staff","moonfire-staff":"staff","sunleaf-blade":"sword","moonweave-bow":"bow","amber-maul":"hammer","silver-reedhook":"hook"});
 function sanitizeLook(look, classId, field=false) {
  const fallback=Object.hasOwn(DEFAULT_LOOK,classId)?DEFAULT_LOOK[classId]:DEFAULT_LOOK.bellstaff;
  if(typeof look!=="string"||look.length>(field?220:80))return fallback;
@@ -39,7 +40,7 @@ function sanitizeLook(look, classId, field=false) {
  if(!parts||!OUTFITS.has(parts[1])||!HATS.has(parts[2])||!WEAPONS.test(parts[3]))return fallback;
  if(sections.length===2){
   const slots=sections[1].split(",");
-  if(slots.length!==7||!slots.some(Boolean)||slots.some((v,i)=>v!==""&&!FIELD_SLOTS[i].includes(v))||(!parts[3].startsWith("staff")&&slots[6]))return fallback;
+  if(slots.length!==7||!slots.some(Boolean)||slots.some((v,i)=>v!==""&&!FIELD_SLOTS[i].includes(v))||(slots[6]&&SKIN_FAMILY[slots[6]]!==parts[3].slice(0,-1)))return fallback;
  }
  return look;
 }

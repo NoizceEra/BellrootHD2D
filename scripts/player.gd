@@ -106,7 +106,7 @@ func look_id() -> String:
 	var kit: Dictionary = Skills.KITS[class_id]
 	var extra := regalia()
 	var weapon_art: String = Items.ITEMS[weapon_item()].art
-	var field_style := FieldWardrobe.encode(wardrobe, weapon_art.left(-1) == "staff")
+	var field_style := FieldWardrobe.encode(wardrobe, weapon_art.left(-1))
 	var has_classic_style := not wardrobe.is_empty() and not (wardrobe.size() == 1 and wardrobe.has(FieldWardrobe.KEY))
 	if not has_classic_style and field_style == "" and extra.is_empty() and weapon_item() == "w_%s0" % kit.weapon and armour_item() == "a_%s0" % kit.armour:
 		return class_id

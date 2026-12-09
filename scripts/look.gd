@@ -97,7 +97,8 @@ static func _layer_entries(parts: PackedStringArray, pose: String, field: Dictio
 			var extra := _field_layer(pose, field.get(slot, ""))
 			if extra != "":
 				entries.append(extra)
-	var staff := _field_layer(pose, field.get("staff", "")) if pose == "cast" else ""
+	var skin: String = field.get("staff","")
+	var staff := _field_layer(pose,skin) if FieldWardrobe.WEAPON_FAMILIES.get(skin,"")==parts[2].left(-1) else ""
 	entries.append(staff if staff != "" else _classic_layer(pose, parts[2]))
 	return entries
 

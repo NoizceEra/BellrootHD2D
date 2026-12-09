@@ -272,6 +272,15 @@ const SALVAGE_BASE := {
 
 ## prop: model beside them. station: crafting they offer. shop: stock list id.
 const NPCS := {
+	"sunleaf_tailor_keeper": {"name": "Thimble", "title": "Wardrobe Artisan", "sheet": "merchant", "at": Vector3(632.5, 0, 170.8), "line": "The oldest patterns are stitched beside the newest. A keeper may change their colors without changing their oath."},
+	"moonweave_reading_keeper": {"name": "Quill", "title": "Sky Historian", "sheet": "sage", "at": Vector3(662.5, 0, 170.8), "line": "The sky traders record each crossing in blue ink. Blank lines are left for travelers who have not yet returned."},
+	"reedwatch_house_keeper": {"name": "Pondlet", "title": "Reedwatch Keeper", "sheet": "lamplighter", "at": Vector3(692.5, 0, 170.8), "line": "Three bells mark rising water; the fourth is rung only when the last traveler is home."},
+	"amber_seedbank_keeper": {"name": "Saffron", "title": "Seed Archivist", "sheet": "farmer", "at": Vector3(722.5, 0, 170.8), "line": "Preserve the seeds, not the certainty. Every seed holds a possible season."},
+	"sunleaf-apprentice": {"name":"Pipkin","title":"Tailor Apprentice","sheet":"gatherer","at":Vector3(-13.5,0,-7),"line":"Thimble keeps the Sunleaf patterns in the room next door. I keep the thread dry."},
+	"quay-scribe": {"name":"Nettlewing","title":"Sky Scribe","sheet":"tinker","at":Vector3(38.5,0,-170),"line":"Quill collects stories of the sky roads. The reading room is just east of here."},
+	"reedwatch-runner": {"name":"Rill","title":"Reedwatch Runner","sheet":"gatherer","at":Vector3(136.6,0,-43),"line":"Pondlet listens for high water. Stay near the watch house if the reeds start rattling."},
+	"seedbank-apprentice": {"name":"Pollen","title":"Seedbank Apprentice","sheet":"farmer","at":Vector3(139.5,0,33),"line":"Saffron sorts seeds by the season they remember, not just their color."},
+
 	"ledger": {"name": "Ledger", "title": "Chimecross Banker", "sheet": "merchant", "tint": Color(0.87, 0.92, 1.15), "at": Vector3(-11.0, 0, 4.4), "bank": true,
 		"line": "Your pack is for the road, Bellkeeper. Leave spare equipment and supplies in your own chest. They will be here when you return."},
 	"reed-tamer": {"name": "Reed", "title": "Chorling Tamer", "sheet": "gatherer", "tint": Color(1.08, 0.98, 0.83), "at": Vector3(3.35, 0, 5.05), "tamer": true,

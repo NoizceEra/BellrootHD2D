@@ -907,9 +907,9 @@ func _field_wardrobe() -> void:
 	if field_slot in ["face", "mouth"] and FieldWardrobe.is_closed_head(field.get("head", "")):
 		_text(right, "Hidden by closed headgear. Your choice is kept.", 13, Color("c8c0e0"), text_width)
 	elif field_slot == "staff":
-		var staff_hint := "A cosmetic skin for your equipped staff."
-		if game.player.weapon() != "staff":
-			staff_hint = "Saved now; shown only when you equip a staff."
+		var staff_hint := "A cosmetic skin for your equipped weapon family."
+		if FieldWardrobe.WEAPON_FAMILIES.get(current,"") != game.player.weapon() and current != "":
+			staff_hint = "Saved now; shown only with a matching weapon family."
 		_text(right, staff_hint, 13, Color("c8c0e0"), text_width)
 	var styles := _field_grid(right, item_cols)
 	_button(styles, blank, func(): wear_field(field_slot, ""), item_width, current != "")

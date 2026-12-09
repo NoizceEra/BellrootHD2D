@@ -74,3 +74,20 @@ test("mixed-capability WebSockets distribute the correct appearance without reco
   assert.equal(late.welcome.players.find(p=>p.id===a.welcome.id).look,appearanceFor(full,false));
  }finally{for(const w of sockets)w.terminate();await world.close();server.close()}
 });
+
+test("settlement buildings block shared movement, while doors remain reachable",()=>{
+ const {MAPS,standable}=require("../world_movement"),data=require("../settlement_collision.json");
+ for(const [region,rows]of Object.entries(data))for(const b of rows){
+  const x=(b.minX+b.maxX)/2,z=(b.minZ+b.maxZ)/2;
+  assert(!standable(MAPS[region],x,z,.25),b.id);
+  assert(standable(MAPS[region],x,z+1.9,.25),b.id+" entrance");
+ }
+});
+test("new weapon skins are only accepted for the matching family",()=>{
+ for(const [family,skin]of [["staff","moonfire-staff"],["sword","sunleaf-blade"],["bow","moonweave-bow"],["hammer","amber-maul"],["hook","silver-reedhook"]]){
+  const look="look:robe0.none."+family+"0|amberplate,,,,,,"+skin;
+  assert.equal(sanitizeLook(look,"bellstaff",true),look);
+  assert.notEqual(sanitizeLook(look.replace(family+"0","lance0"),"bellstaff",true),look.replace(family+"0","lance0"));
+ }
+ assert.equal(FIELD_SLOTS.flat().length,40);
+});

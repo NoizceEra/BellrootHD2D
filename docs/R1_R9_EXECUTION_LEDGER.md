@@ -37,3 +37,6 @@ Read-only live probe against baseline 10da801 on 2026-12-09T04:30:28Z: 0/5 passe
 5. R8 typed solo effect and talent authoring with all original identities protected; playtest scenarios before adding mechanics.
 
 - Final 90-client local synthetic test: 20.003 seconds, p99 32.21 ms, max 44.53 ms; zero region leaks, movement drops or slow disconnects. Existing M35 harness tests movement/region/chat, not the new negotiated tactical/guide packet traffic; no hosted capacity certification.
+
+## R2/R4/R5 inhabited-world follow-up
+See [Inhabited World and Wardrobe Expansion](R2_R4_INHABITED_WORLD.md): four new native rooms and buildings, eight named NPCs (four walking), readable lore, 18 additional cosmetic variants and matching-family weapon skins; expanded Studio asset browser and three shared collision footprints. Full milestone gates remain open; this is not a production release.

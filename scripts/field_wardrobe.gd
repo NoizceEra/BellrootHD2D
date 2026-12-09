@@ -2,19 +2,23 @@
 const KEY := "field_wardrobe"
 const SLOTS := ["top", "pants", "feet", "head", "face", "mouth", "staff"]
 const SLOT_LABELS := {"top": "Top", "pants": "Pants", "feet": "Footwear", "head": "Headwear",
-	"face": "Face", "mouth": "Mouth", "staff": "Staff skin"}
+	"face": "Face", "mouth": "Mouth", "staff": "Weapon skin"}
 const OPTIONS := {
-	"top": {"barkplate": "Barkplate", "reedmantle": "Reedmantle", "mistward-mantle": "Mistward Mantle"},
-	"pants": {"orchard-breeches": "Orchard Breeches", "reed-trousers": "Reed Trousers", "dusk-trousers": "Dusk Trousers"},
-	"feet": {"acorn-boots": "Acorn Boots", "mudstep-boots": "Mudstep Boots", "lantern-treads": "Lantern Treads"},
+	"top": {"barkplate": "Barkplate", "reedmantle": "Reedmantle", "mistward-mantle": "Mistward Mantle", "amberplate": "Amberplate", "moonweave-coat": "Moonweave Coat", "rosewood-cloak": "Rosewood Cloak"},
+	"pants": {"orchard-breeches": "Orchard Breeches", "reed-trousers": "Reed Trousers", "dusk-trousers": "Dusk Trousers", "amber-breeches": "Amber Breeches", "moon-trousers": "Moon Trousers"},
+	"feet": {"acorn-boots": "Acorn Boots", "mudstep-boots": "Mudstep Boots", "lantern-treads": "Lantern Treads", "brassstep-boots": "Brassstep Boots", "frost-treads": "Frost Treads"},
 	"head": {"acorn-circlet": "Acorn Circlet", "mistcap": "Mistcap", "hollow-harvest": "Hollow Harvest",
-		"bellward-greathelm": "Bellward Greathelm", "hushwood-hood": "Hushwood Hood"},
-	"face": {"moss-carver-mask": "Moss-Carver Mask", "brass-spectacles": "Brass Spectacles", "porcelain-mask": "Porcelain Mask"},
-	"mouth": {"reed-whistle": "Reed Whistle", "grass-blade": "Grass Blade"},
-	"staff": {"rootbound-staff": "Rootbound Staff", "tidebell-staff": "Tidebell Staff", "foxfire-staff": "Foxfire Staff"}
+		"bellward-greathelm": "Bellward Greathelm", "hushwood-hood": "Hushwood Hood", "sunleaf-circlet": "Sunleaf Circlet", "twilight-cap": "Twilight Cap", "amber-greathelm": "Amber Greathelm"},
+	"face": {"moss-carver-mask": "Moss-Carver Mask", "brass-spectacles": "Brass Spectacles", "porcelain-mask": "Porcelain Mask", "moonstone-mask": "Moonstone Mask", "silver-spectacles": "Silver Spectacles"},
+	"mouth": {"reed-whistle": "Reed Whistle", "grass-blade": "Grass Blade", "amber-whistle": "Amber Whistle"},
+	"staff": {"rootbound-staff": "Rootbound Staff", "tidebell-staff": "Tidebell Staff", "foxfire-staff": "Foxfire Staff", "moonfire-staff": "Moonfire Staff", "sunleaf-blade": "Sunleaf Blade", "moonweave-bow": "Moonweave Bow", "amber-maul": "Amber Maul", "silver-reedhook": "Silver Reedhook"}
 }
-const CLOSED_HEADS := ["hollow-harvest", "bellward-greathelm", "hushwood-hood"]
+const CLOSED_HEADS := ["hollow-harvest", "bellward-greathelm", "hushwood-hood", "amber-greathelm"]
+const WEAPON_FAMILIES := {"rootbound-staff":"staff","tidebell-staff":"staff","foxfire-staff":"staff","moonfire-staff":"staff","sunleaf-blade":"sword","moonweave-bow":"bow","amber-maul":"hammer","silver-reedhook":"hook"}
 const PRESETS := {
+	"Amber Artisan": {"top":"amberplate","pants":"amber-breeches","feet":"brassstep-boots","head":"sunleaf-circlet","face":"silver-spectacles","mouth":"amber-whistle","staff":"amber-maul"},
+	"Moonweave Traveler": {"top":"moonweave-coat","pants":"moon-trousers","feet":"frost-treads","head":"twilight-cap","face":"moonstone-mask","mouth":"","staff":"moonfire-staff"},
+	"Rosewood Sentinel": {"top":"rosewood-cloak","pants":"amber-breeches","feet":"brassstep-boots","head":"amber-greathelm","face":"","mouth":"","staff":"sunleaf-blade"},
 	"Orchard Boughs": {"top": "barkplate", "pants": "orchard-breeches", "feet": "acorn-boots",
 		"head": "acorn-circlet", "face": "", "mouth": "", "staff": "rootbound-staff"},
 	"Weeping Roots": {"top": "reedmantle", "pants": "reed-trousers", "feet": "mudstep-boots",
@@ -85,11 +89,12 @@ static func set_preset(look: Dictionary, preset: String) -> bool:
 	return true
 
 ## Internal cache ID; old look IDs remain byte-for-byte unchanged when no field pieces apply.
-static func encode(look: Dictionary, use_staff: bool) -> String:
+static func encode(look: Dictionary, weapon_family: Variant) -> String:
 	if not look.has(KEY):
 		return ""
 	var choice := read(look)
-	if not use_staff:
+	var family: String = ("staff" if weapon_family else "") if weapon_family is bool else str(weapon_family)
+	if WEAPON_FAMILIES.get(choice.staff,"") != family:
 		choice.staff = ""
 	var values := PackedStringArray()
 	var active := false

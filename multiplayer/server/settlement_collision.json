@@ -1,0 +1,29 @@
+{
+  "chimecross": [
+    {
+      "id": "sunleaf_tailor",
+      "minX": -17.675,
+      "maxX": -14.325,
+      "minZ": -10.275,
+      "maxZ": -7.525
+    }
+  ],
+  "cloudgrove": [
+    {
+      "id": "moonweave_reading",
+      "minX": 39.325,
+      "maxX": 42.675,
+      "minZ": -173.275,
+      "maxZ": -170.525
+    }
+  ],
+  "reedmarsh": [
+    {
+      "id": "reedwatch_house",
+      "minX": 132.325,
+      "maxX": 135.675,
+      "minZ": -46.275,
+      "maxZ": -43.525
+    }
+  ]
+}

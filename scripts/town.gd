@@ -12,6 +12,10 @@ const REACH := 2.1
 ## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
 ## stay where players expect to find them; roamers have different paces and rests.
 const WALKS := {
+	"sunleaf-apprentice": {"speed":.72,"start":1.2,"rests":[2.1,2.4,1.8],"points":[Vector3(-13.5,0,-5.8),Vector3(-15,0,-5.8)]},
+	"quay-scribe": {"speed":.62,"start":2.0,"rests":[2.8,2.1,1.9],"points":[Vector3(38.5,0,-168.8),Vector3(40,0,-168.8)]},
+	"reedwatch-runner": {"speed":.83,"start":1.7,"rests":[1.8,2.7,2.2],"points":[Vector3(136.6,0,-41.8),Vector3(135,0,-41.8)]},
+	"seedbank-apprentice": {"speed":.68,"start":2.2,"rests":[2.5,2.0,2.8],"points":[Vector3(139.5,0,34.5),Vector3(137.5,0,34.5)]},
 	"market-runner": {
 		"speed": 1.15, "start": 0.35, "rests": [0.8, 1.8, 0.7, 1.4],
 		"points": [Vector3(-5.35, 0, 2.0), Vector3(-5.35, 0, 3.10), Vector3(-3.10, 0, 3.10)]

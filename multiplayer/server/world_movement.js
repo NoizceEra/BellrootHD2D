@@ -43,10 +43,13 @@ const CLOUDGROVE_WALKABLE=Object.freeze(CLOUDGROVE.walkable.map(rect=>Object.fre
 // fixed bounds; Cloudgrove is sky islands, so you may only stand on listed ground.
 const REEDMARSH=require("./reedmarsh_collision.json");
 if(REEDMARSH.version!==1||REEDMARSH.region!=="reedmarsh"||!Array.isArray(REEDMARSH.blockers)||!REEDMARSH.blockers.length||!REEDMARSH.blockers.every(validBlocker))throw Error("Missing valid Reedmarsh collision export");
+const SETTLEMENTS=require("./settlement_collision.json");
+if(Object.values(SETTLEMENTS).some(rows=>!Array.isArray(rows)||!rows.every(validBlocker)))throw Error("Invalid settlement geometry");
+const extras=map=>Object.freeze((SETTLEMENTS[map]||[]).map(r=>Object.freeze({...r})));
 const MAPS=Object.freeze({
- reedmarsh:Object.freeze({spawn:Object.freeze(REEDMARSH.spawn),bounds:Object.freeze(REEDMARSH.bounds),blockers:Object.freeze(REEDMARSH.blockers.map(rect=>Object.freeze({...rect})))}),
- chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:WORLD_BLOCKERS}),
- cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE}),
+ reedmarsh:Object.freeze({spawn:Object.freeze(REEDMARSH.spawn),bounds:Object.freeze(REEDMARSH.bounds),blockers:Object.freeze([...REEDMARSH.blockers.map(rect=>Object.freeze({...rect})),...extras("reedmarsh")])}),
+ chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:Object.freeze([...WORLD_BLOCKERS,...extras("chimecross")])}),
+ cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE,blockers:extras("cloudgrove")}),
 });
 function covered(x,z,rects){
  for(const b of rects)if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ)return true;
@@ -57,7 +60,7 @@ function standable(cfg,x,z,radius=PLAYER_RADIUS){
  if(!Number.isFinite(x)||!Number.isFinite(z))return false;
  if(cfg.walkable){
   return covered(x-radius,z-radius,cfg.walkable)&&covered(x+radius,z-radius,cfg.walkable)&&
-   covered(x-radius,z+radius,cfg.walkable)&&covered(x+radius,z+radius,cfg.walkable);
+   covered(x-radius,z+radius,cfg.walkable)&&covered(x+radius,z+radius,cfg.walkable)&&!blocked(x,z,cfg.blockers||[],radius,true);
  }
  const B=cfg.bounds;
  return x>=B.minX&&x<=B.maxX&&z>=B.minZ&&z<=B.maxZ&&!blocked(x,z,cfg.blockers,radius,cfg===MAPS.chimecross||cfg===MAPS.reedmarsh);

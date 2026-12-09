@@ -56,7 +56,7 @@ function createStudio(){
     return respond(res,200,fs.existsSync(file)?{available:true,data:read(file),generatedAt:fs.statSync(file).mtime.toISOString()}:{available:false});
    }
    if(req.method==="GET"&&route==="/api/assets"){
-    const kinds=["heroes","enemies","icons","vfx"],assets=[];
+    const kinds=["heroes","enemies","icons","vfx","field_wardrobe"],assets=[];
     function scan(dir,kind,depth){
      for(const e of fs.readdirSync(dir,{withFileTypes:true})){
       const f=path.join(dir,e.name);if(e.isDirectory()&&depth>0)scan(f,kind,depth-1);
@@ -68,7 +68,7 @@ function createStudio(){
    }
    if(req.method==="GET"&&route==="/api/asset"){
     const id=url.searchParams.get("id")||"";
-    if(!/^(heroes|enemies|icons|vfx)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.png$/i.test(id)||id.split("/").some(x=>x===".."||x==="."))return respond(res,400,{error:"Invalid asset"});
+    if(!/^(heroes|enemies|icons|vfx|field_wardrobe)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.png$/i.test(id)||id.split("/").some(x=>x===".."||x==="."))return respond(res,400,{error:"Invalid asset"});
     const base=fs.realpathSync(path.join(ROOT,"art")),file=path.join(base,...id.split("/"));
     if(!fs.existsSync(file))return respond(res,404,{error:"Missing asset"});
     const real=fs.realpathSync(file);if(!real.startsWith(base+path.sep)||!fs.statSync(real).isFile()||fs.statSync(real).size>12*1024*1024)return respond(res,400,{error:"Asset unavailable"});

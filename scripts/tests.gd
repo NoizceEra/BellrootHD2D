@@ -122,11 +122,33 @@ func field_wardrobe_checks() -> void:
 	for slot: String in Wardrobe.SLOTS:
 		for key: String in Wardrobe.OPTIONS[slot]:
 			pieces += 1
-			for pose: String in (["cast"] if slot == "staff" else ["cast", "heavy", "melee", "shoot"]):
+			for pose: String in ([Compositor.POSES[Wardrobe.WEAPON_FAMILIES[key]]] if slot == "staff" else ["cast", "heavy", "melee", "shoot"]):
 				var stem := "res://art/field_wardrobe/%s_%s" % [pose, key]
 				sheets_ok = sheets_ok and ResourceLoader.exists(stem + ".png") and ResourceLoader.exists(stem + "_d.png")
-	check(pieces == 22 and sheets_ok, "all 22 Field Styles have color-depth sheets for their weapon poses")
-	for ensemble in ["Pealwood Keeper","Starweave Pilgrim","Fogwarden"]:
+	check(pieces == 40 and sheets_ok, "all 40 Field Styles have color-depth sheets for their weapon poses")
+	for skin in ["moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook"]:
+		var family: String=Wardrobe.WEAPON_FAMILIES[skin]
+		var custom: Dictionary={}
+		Wardrobe.set_slot(custom,"staff",skin)
+		check(Wardrobe.encode(custom,family).ends_with(skin) and Wardrobe.encode(custom,"lance").is_empty(),"Weapon family filter: "+skin)
+		var plain: Image=Compositor.compose("look:robe0.none."+family+"0",0,0)
+		var styled: Image=Compositor.compose("look:robe0.none."+family+"0|"+Wardrobe.encode(custom,family),0,0)
+		check(plain.get_data()!=styled.get_data(),"Weapon skin changes rendered pixels: "+skin)
+	var Rooms=preload("res://scripts/interiors.gd")
+	var ItemData=preload("res://scripts/items.gd")
+	for room in ["sunleaf_tailor","moonweave_reading","reedwatch_house","amber_seedbank"]:
+		var npc_id: String=room+"_keeper"
+		check(Rooms.at(Rooms.entry_spot(room))==room and Rooms.INSCRIPTIONS.has(room),"New room and readable lore: "+room)
+		check(Rooms.at(ItemData.NPCS[npc_id].at)==room and game.town.sprites.has(npc_id),"New resident instantiated: "+room)
+		game.player.global_position=Rooms.LIST[room].door
+		check(Rooms.action(game)==["enter",room],"New door interaction: "+room)
+		game.player.global_position=Rooms.inspect_spot(room)
+		check(Rooms.action(game)==["inspect",room],"New lore interaction: "+room)
+		game.player.global_position=Rooms.entry_spot(room)
+		check(Rooms.action(game)==["leave",room],"New room exit interaction: "+room)
+	game.player.global_position=Vector3(.6,0,1.8)
+
+	for ensemble in ["Pealwood Keeper","Starweave Pilgrim","Fogwarden","Amber Artisan","Moonweave Traveler","Rosewood Sentinel"]:
 		windows.field_preset(ensemble)
 		var appearance: String = game.player.look_id()
 		check(appearance.contains("|") and not Compositor.compose(appearance,0,0).is_empty(), "Regional ensemble composes: "+ensemble)
@@ -1216,7 +1238,7 @@ func run() -> void:
 			cg_cut_off.append(id)
 	if not cg_cut_off.is_empty():
 		print("unreachable in Cloudgrove: ", cg_cut_off)
-	check(cg_goals.size() == 24 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
+	check(cg_goals.size() == 26 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
 	check(["luma", "finch", "mira", "bellin", "aster"].all(func(n): return cg_sky.walkable(cg_people[n].at.x, cg_people[n].at.z)), "five new Cloudgrove townsfolk stand on walkable islands")
 	var cloud_walks_valid := true
 	for id in ["luma", "bellin", "finch", "aster", "mira"]:
