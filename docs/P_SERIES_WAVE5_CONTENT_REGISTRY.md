@@ -1,0 +1,20 @@
+# P-series wave 5 — content registry and Cloudgrove preparation
+
+Baseline 0fc75e39ef271dc934fe7938fba549b42a6eed82, branch performance/pseries-streaming. Implemented via Remote Desktop Commander.
+
+## Implemented
+- Cloudgrove rail generation now uses an integer-cell occupancy dictionary constructed directly from authored Rect2 terrain, with cell-center semantics identical to continuous walkable() at sampled centers. Edge iteration order, spans, ornamental posts, player walkability, terrain and collision rules unchanged. Split rim/story and district construction into distinct callables (14 stages instead of 10). Ferry preparation gains 8-unit enter/10-unit retain hysteresis; synchronous arrival fallback and cancellation retained.
+- RegionRegistry version 1 consolidates eight disconnected destination descriptors (one kingdom and seven arenas). Stable identifiers, kind, version, arrival, entry metadata, optional dependency list and residency. RegionStream consumes the registry for classification, known-ID validation and arena builder dispatch. Existing core builders, Cloudgrove-specific preparation and gameplay authorization remain trusted scripts. Registry is not yet an externally authored kingdom manifest or general builder plug-in. Mainland stays resident; no new maps or changes to saves.
+- PackCatalog provides one trusted ID allowlist, source/destination path definitions and maximum size for build and runtime. Existing two packs remain byte-identical. Registry optional dependencies are descriptive; weather still drives requests. No arbitrary downloadable scripts or gameplay data.
+- Studio Performance Lab displays the versioned registry and exact cell checks. Isolated API and Edge Studio walkthrough passed.
+
+## Measurements and validation
+20,358 cell centers (5,482 occupied) matched legacy predicate exactly. Single local benchmark: legacy 66,083 us, indexed construction plus parity traversal 4,886 us (13.53x). All eight arrivals, 26 room ownership relationships and declared pack IDs passed. Prefetch smoke: 703 children, 29 executed steps across two complete builds and one canceled stage, two loads and evictions; peak 11,027 us vs Wave 4 137,886 us, prepared transfer 382 us vs 487 us. Individual local samples, not controlled browser FPS or latency tests. No hard per-frame budget guaranteed; material construction, rapid travel and dungeon transitions can still stall. Full/Lite static exports match 485 boxes (228/204/53). Full Web builder and shared entry passed; base PCK 63,583,024 bytes (2,548 bytes larger than previous), sidecar hashes unchanged. Initial browser fixture failed because the new catalog path was copied into its root; fixed fixture to preserve res://scripts/pack_catalog.gd, isolated wave-specific QA path.
+
+## Release and next gates
+Read-only audit 2026-12-09T06:41:35Z: 1/5, frontend cd7bd90, backend SHA absent, Chimecross and Cloudgrove missing living_world_v1, Reedmarsh returns Chimecross. No production database changes or manual deployment. P1 remains HOLD pending verified recovery and coordinated release. Next: data-driven region builder/asset dependency manifests and an authored kingdom module; mainland partitioning and shared entity lifecycle; full-game browser/mobile journeys and cache retention. No new kingdom shipped in this wave.
+
+## Reproduce
+Run tools/pseries_registry_smoke.gd and tools/pseries_prefetch_smoke.gd; full/Lite tools/export_shared_static_collision.gd and python tools/sync_shared_static_collision.py; native --selftest; tools/build_web.py; BELLROOT_PACK_QA_DIR=pseries5 tools/pseries_optional_browser_smoke.py with fresh packs copied to build/qa/pseries5/packs; Studio API/browser. Use isolated saves and QA directories.
+
+Final acceptance: native 515/515, zero failures; corrected isolated Edge Web harness all five checks true (corruption rejected, texture creation, independent downloads, both ready and cache reuse), 2,820,908 downloaded bytes. Full/Lite collision parity and Studio passed. Candidate only.

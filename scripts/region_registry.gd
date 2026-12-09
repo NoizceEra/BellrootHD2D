@@ -1,0 +1,35 @@
+extends RefCounted
+## Canonical descriptor catalog. Builders remain trusted core scripts;
+## optional assets never decide collision, entry eligibility or progression.
+const Cloud:=preload("res://scripts/cloudgrove.gd")
+const Zones:=preload("res://scripts/zones.gd")
+const Rooms:=preload("res://scripts/interiors.gd")
+const VERSION:=1
+var entries:Dictionary={}
+func _init()->void:
+	entries["cloudgrove"]={"id":"cloudgrove","name":Cloud.NAME,"kind":"kingdom","version":VERSION,"arrival":Cloud.landing(),"entry_level":Cloud.LEVEL,"entry_fee":Cloud.FEE,"optional_packs":["falling-leaves"],"builder":"cloudgrove","residency":"on_demand"}
+	for id in Zones.DUNGEONS:
+		var d:Dictionary=Zones.DUNGEONS[id]
+		var key:String="dungeon:"+id
+		entries[key]={"id":key,"name":d.name,"kind":"dungeon","version":VERSION,"arrival":Zones.arena(id),"entry_level":d.level,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}
+func destination(pos:Vector3)->String:
+	# Preserve legacy save and world coordinate classification.
+	if Cloud.holds(pos):
+		return "cloudgrove"
+	if absf(pos.z-110.0)<=18.0:
+		for id in entries:
+			var d:Dictionary=entries[id]
+			if d.kind=="dungeon" and absf(pos.x-d.arrival.x)<=23.0:
+				return id
+	var room:=Rooms.at(pos)
+	if room!="" and Cloud.holds(Rooms.LIST[room].door):
+		return "cloudgrove"
+	return ""
+func report()->Dictionary:
+	var result:Array=[]
+	for id in entries:
+		var d:Dictionary=entries[id].duplicate(true)
+		var pos:Vector3=d.arrival
+		d.arrival=[pos.x,pos.y,pos.z]
+		result.append(d)
+	return {"schema":VERSION,"destinations":result,"mainland_residency":"resident","interiors":Rooms.LIST.size()}

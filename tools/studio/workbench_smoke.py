@@ -68,6 +68,8 @@ with sync_playwright() as pw:
     page.get_by_text("Initial destinations: 0 / 8").wait_for()
     page.get_by_text("Downloadable content",exact=True).wait_for()
     page.get_by_text("Minimal Web runtime delivery test: Passed",exact=False).wait_for()
+    page.get_by_text("Destination registry",exact=True).wait_for()
+    page.get_by_text("Cloudgrove | kingdom | v1 | on_demand",exact=False).wait_for()
     page.screenshot(path=str(out/"performance-lab.png"))
     page.on("dialog",lambda d:d.accept())
     page.get_by_role("button",name="Reset draft").click()

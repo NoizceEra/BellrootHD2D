@@ -26,7 +26,7 @@ func _run()->void:
 	if s.prep_root!=null or not s.live.is_empty() or world.lamps.size()!=lamps:
 		fail("Partial cancellation leak")
 		return
-	for i in 20:
+	for i in 64:
 		s.prepare_near_ferry(ferry,true)
 		await process_frame
 		if s.live.has("cloudgrove"):
@@ -56,7 +56,7 @@ func _run()->void:
 	world.game.dungeon._move(home)
 	await process_frame
 	var report:Dictionary={"prepared_children":n,"steps":s.prepared_steps,"peak_step_usec":s.peak_step_usec,"prepared_transition_usec":transition,"cancelled_preparations":s.cancelled_preparations,"loads":s.loads,"unloads":s.unloads}
-	var f:=FileAccess.open("res://build/qa/pseries4/prefetch.json",FileAccess.WRITE)
+	var f:=FileAccess.open("res://build/qa/pseries5/prefetch.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(report))
 	f.close()
 	print("PSERIES_PREFETCH_PASS ",JSON.stringify(report))

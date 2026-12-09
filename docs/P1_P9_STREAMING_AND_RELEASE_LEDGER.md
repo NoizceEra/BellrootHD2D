@@ -55,3 +55,6 @@ See [Kingdom and dungeon scene ownership](P_SERIES_WAVE3_REGION_OWNERSHIP.md). C
 
 ## Wave 4
 See [Downloadable content and predictive preparation](P_SERIES_WAVE4_DOWNLOADABLE_CONTENT.md). Two independently fetched, verified cosmetic sidecars removed from base Web PCK; native and minimal Web runtime delivery smoke passed. Staged ferry preparation verified with cancellation and instant adoption of a ready scene; peak per-step stall and full-game/device gates remain. P1 remains HOLD.
+
+## Wave 5
+See [Content registry and Cloudgrove preparation](P_SERIES_WAVE5_CONTENT_REGISTRY.md). Eight destination descriptors, shared pack catalog, exact indexed rail occupancy and smaller preparation stages; registry diagnostics in Studio. No new authored region, P1 remains HOLD.

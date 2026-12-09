@@ -6,12 +6,14 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
-qa=root/"build/qa/pseries4"
+qa=root/"build/qa"/os.environ.get("BELLROOT_PACK_QA_DIR","pseries4")
 project=qa/"browser-project"
 out=qa/"browser-web"
 project.mkdir(exist_ok=True);out.mkdir(exist_ok=True)
 for filename in ("optional_packs.gd","pixelfx.gd"):
     shutil.copyfile(root/"scripts"/filename,project/filename)
+(project/"scripts").mkdir(exist_ok=True)
+shutil.copyfile(root/"scripts/pack_catalog.gd",project/"scripts/pack_catalog.gd")
 shutil.copytree(qa/"packs",out/"packs",dirs_exist_ok=True)
 manifest=json.loads((out/"packs/manifest.json").read_text())
 (project/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Bellroot Optional QA"\nrun/main_scene="res://qa.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n',encoding="utf8")

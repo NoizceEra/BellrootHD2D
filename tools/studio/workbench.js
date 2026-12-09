@@ -100,6 +100,12 @@ const Workbench=(()=>{
     p.append(c.el("p","Base PCK: "+delivery.base_bytes.toLocaleString()+" bytes; optional packs: "+delivery.optional_bytes.toLocaleString()+" bytes."));
     p.append(c.el("p","Minimal Web runtime delivery test: "+(browser&&browser.both_ready&&browser.corrupt_rejected&&browser.cache_hit?"Passed":"Not verified")+"; not full-game browser QA."));
    }
+   const registry=data.reports.registry;
+   if(registry){
+    p.append(c.el("h3","Destination registry"));
+    p.append(c.el("p","Schema "+registry.schema+"; "+registry.cell_checks.toLocaleString()+" exact rail-cell checks; mainland remains resident."));
+    for(const d of registry.destinations)p.append(c.el("p",d.name+" | "+d.kind+" | v"+d.version+" | "+d.residency+" | optional: "+(d.optional_packs.join(", ")||"none")));
+   }
    if(pack)p.append(c.el("p","Local pack prototype: "+pack.bytes.toLocaleString()+" bytes. Not a deployed download."));
    if(a)p.append(c.el("p","Last release audit: "+a.checks.filter(x=>x.pass).length+"/"+a.checks.length+" passed; "+a.checkedAt));
    p.append(c.el("p","No production deployment, real-user FPS or memory claim is inferred from these local snapshots.","help"));

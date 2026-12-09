@@ -1,8 +1,9 @@
 extends Node
 ## Optional cosmetic data only. No gameplay dependency or core resource replacement.
 signal ready_pack(id:String)
-const IDS:=["falling-leaves","fog"]
-const MAX_BYTES:=4000000
+const Catalog:=preload("res://scripts/pack_catalog.gd")
+const IDS:=Catalog.IDS
+const MAX_BYTES:=Catalog.MAX_BYTES
 const RETRY_MS:=30000
 var manifest:Dictionary={}
 var base:=""

@@ -132,6 +132,8 @@ static func build_steps(world: Node) -> Array[Callable]:
 	)
 	steps.append(func():
 		_rim(world)
+	)
+	steps.append(func():
 		_story(world, gold, white)
 		for r in BRIDGES:
 			var mid: Vector2 = r.get_center()
@@ -178,8 +180,14 @@ static func build_steps(world: Node) -> Array[Callable]:
 		# Newly connected drift-islands: optional scenic detours with no quest gate.
 		# Land and wood bridges are included in rects()/walkable() and edge rails.
 		_cloudbell_overlook(world, at, white, blue, gold)
+	)
+	steps.append(func():
 		_dewdrift_nursery(world, at, grass, gold)
+	)
+	steps.append(func():
 		_new_districts(world, at, grass, white, blue, gold)
+	)
+	steps.append(func():
 		_silverwind(world,at,white,blue,gold)
 	)
 	steps.append(func():
@@ -379,23 +387,33 @@ static func _story(world: Node, gold: Material, white: Material) -> void:
 
 ## Edge rectangles share openings exactly. Merge contiguous 1-unit edge cells
 ## into long colliders, then batch both parts of the ornamental rails.
+## Integer cell centres are exact for authored rectangular islands and bridges.
+## Keep this separate from continuous player walkability (which still uses Rect2).
+static func rail_cells() -> Dictionary:
+	var cells: Dictionary={}
+	for r: Rect2 in rects():
+		for x in range(ceili(r.position.x-0.5),ceili(r.end.x-0.5)):
+			for z in range(ceili(r.position.y-0.5),ceili(r.end.y-0.5)):
+				cells[Vector2i(x,z)]=true
+	return cells
+
 static func _rails(world: Node, gold: Material) -> void:
 	var all := rects()
 	var bounds: Rect2 = all[0]
 	for area in all:
 		bounds = bounds.merge(area)
 	var directions := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
+	var occupied:=rail_cells()
 	var runs := {}
 	var posts: Array[Vector3] = []
 	for ix in range(int(bounds.position.x), int(bounds.end.x)):
 		for iz in range(int(bounds.position.y), int(bounds.end.y)):
 			var c := Vector2(ix + 0.5, iz + 0.5)
-			if not walkable(c.x, c.y):
+			if not occupied.has(Vector2i(ix,iz)):
 				continue
 			for side in directions.size():
 				var dir: Vector2 = directions[side]
-				var next: Vector2 = c + dir
-				if walkable(next.x, next.y):
+				if occupied.has(Vector2i(ix,iz)+Vector2i(dir)):
 					continue
 				var line := Vector2i(side, ix if dir.x != 0.0 else iz)
 				if not runs.has(line):

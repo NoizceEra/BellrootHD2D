@@ -1,6 +1,7 @@
 extends SceneTree
 ## Build data-only, content-addressed sidecars. No scripts or overrides.
-const IDS:=["falling-leaves","fog"]
+const Catalog:=preload("res://scripts/pack_catalog.gd")
+const IDS:=Catalog.IDS
 func _initialize()->void:
 	var args:=OS.get_cmdline_user_args()
 	if args.size()!=1:
@@ -16,8 +17,8 @@ func _initialize()->void:
 			quit(1)
 			return
 		for ext in [".png",".json"]:
-			var src:String="res://art/vfx/weather/"+id+"/"+id+"-web"+ext
-			var dest:String="res://bellroot_optional/ambient/"+id+ext
+			var src:String=Catalog.source(id,ext)
+			var dest:String=Catalog.destination(id,ext)
 			if pack.add_file(dest,src)!=OK:
 				quit(1)
 				return

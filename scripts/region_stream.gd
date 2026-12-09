@@ -5,6 +5,8 @@ const Cloud:=preload("res://scripts/cloudgrove.gd")
 const Zones:=preload("res://scripts/zones.gd")
 const Rooms:=preload("res://scripts/interiors.gd")
 const Lite:=preload("res://scripts/lite.gd")
+const Registry:=preload("res://scripts/region_registry.gd")
+var registry:=Registry.new()
 var world:Node3D
 var live:Dictionary={}
 var current:=""
@@ -79,7 +81,7 @@ func _cancel_cloud()->void:
 func prepare_near_ferry(pos:Vector3,eligible:bool)->void:
 	if eager or current!="":
 		return
-	var near:=pos.distance_squared_to(Vector3(-5.8,0,5.0))<=64.0
+	var near:=pos.distance_squared_to(Vector3(-5.8,0,5.0))<=(100.0 if prefetched else 64.0)
 	if not eligible or not near:
 		_cancel_cloud()
 		return
@@ -94,20 +96,11 @@ func setup(w:Node3D)->void:
 	world=w
 	eager="--qa-eager-regions" in OS.get_cmdline_user_args()
 func destination(pos:Vector3)->String:
-	if Cloud.holds(pos):
-		return "cloudgrove"
-	if absf(pos.z-110.0)<=18.0:
-		for id in Zones.DUNGEONS:
-			if absf(pos.x-Zones.arena(id).x)<=23.0:
-				return "dungeon:"+id
-	var room:=Rooms.at(pos)
-	if room!="" and Cloud.holds(Rooms.LIST[room].door):
-		return "cloudgrove"
-	return ""
+	return registry.destination(pos)
 func ensure(id:String)->void:
 	if live.has(id):
 		return
-	if id!="cloudgrove" and (not id.begins_with("dungeon:") or not Zones.DUNGEONS.has(id.trim_prefix("dungeon:"))):
+	if not registry.entries.has(id):
 		return
 	var start:=Time.get_ticks_usec()
 	if id=="cloudgrove":
@@ -117,7 +110,7 @@ func ensure(id:String)->void:
 	else:
 		var first:=world.get_child_count()
 		var first_lamp:int=world.lamps.size()
-		world.build_arena(id.trim_prefix("dungeon:"))
+		world.build_arena(registry.entries[id].builder)
 		var nodes:=world.get_children().slice(first)
 		var group:=Node3D.new()
 		group.name="Region_"+id.replace(":","_")
@@ -150,4 +143,4 @@ func stats()->Dictionary:
 	var nodes:=0
 	for entry in live.values():
 		nodes+=entry.root.get_child_count()
-	return {"registered":Zones.DUNGEONS.size()+1,"active":live.size(),"nodes":nodes,"current":current,"loads":loads,"unloads":unloads,"peak_build_usec":peak_build_usec,"prepared_steps":prepared_steps,"peak_step_usec":peak_step_usec,"cancelled_preparations":cancelled_preparations}
+	return {"registered":registry.entries.size(),"active":live.size(),"nodes":nodes,"current":current,"loads":loads,"unloads":unloads,"peak_build_usec":peak_build_usec,"prepared_steps":prepared_steps,"peak_step_usec":peak_step_usec,"cancelled_preparations":cancelled_preparations}
