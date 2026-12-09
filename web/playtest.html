@@ -113,8 +113,10 @@ window.addEventListener('DOMContentLoaded', () => {
   quality.addEventListener('change', () => {
     try { localStorage.setItem('bellroot-graphics', quality.value); } catch {}
   });
-  const lowSpec = () => quality.value === 'lite' ||
-    navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  // Conservative automatic mode on touch-first or memory-constrained browsers.
+  const lowSpec = () => (matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0) ||
+    (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4) || quality.value === 'lite' ||
+    navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 
   // ---- identity: remembered on this device only; a real account system can replace this later ----
@@ -283,6 +285,25 @@ window.addEventListener('DOMContentLoaded', () => {
   // ---- launch ----
   let launching = false, announced = -1;
   by('retry').addEventListener('click', () => window.location.reload());
+  let graphicsLost = false;
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    graphicsLost = true;
+    status.hidden = false;
+    by('status-title').textContent = 'Graphics interrupted';
+    by('status-message').textContent = 'Your browser lost its graphics context. Bellroot will not reload automatically. If graphics do not recover, return to Bellroot and continue from your last saved progress.';
+    progress.hidden = true;
+    by('retry').hidden = false;
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    graphicsLost = false;
+    by('status-title').textContent = 'Graphics context restored';
+    by('status-message').textContent = 'If the game is still blank, return to Bellroot to resume from your last save.';
+  });
+  canvas.addEventListener('touchmove', event => {
+    if (event.cancelable) event.preventDefault();
+  }, {passive:false});
+
   const fail = detail => {
     console.error(detail);
     by('status-title').textContent = 'Could not open Bellroot';
@@ -304,6 +325,7 @@ window.addEventListener('DOMContentLoaded', () => {
     stopFlies();
     landing.hidden = true;
     canvas.hidden = false;
+    document.documentElement.classList.add("game-active");
     status.hidden = false;
     by('status-message').textContent = 'Preparing your journey, ' + name + '…';
     // A linked (email) account is kept: the new hero becomes another character on it.
@@ -330,7 +352,7 @@ window.addEventListener('DOMContentLoaded', () => {
           }
         } else progress.removeAttribute('value');
       }})]);
-      status.hidden = true;
+      if (!graphicsLost) status.hidden = true;
       canvas.focus();
     } catch (err) { fail(err); }
   };

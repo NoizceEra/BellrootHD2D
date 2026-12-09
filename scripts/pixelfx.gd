@@ -15,6 +15,7 @@ signal finished
 
 const ROOT := "res://art/vfx/"
 const DEFAULT_PIXEL := 0.02
+const Lite:=preload("res://scripts/lite.gd")
 const METADATA_CAP := 32
 static var metadata_cache: Dictionary={}
 static var metadata_hits:=0
@@ -94,6 +95,15 @@ static func pick(candidates: Array) -> String:
 ##   pixel_size (overrides height), tint (Color), additive (bool), flip (bool),
 ##   face_camera (bool, default true), offset (Vector3)
 static func spawn(parent: Node, fx_id: String, pos: Vector3, opts := {}) -> PixelFX:
+	if Lite.on():
+		return null
+	if parent.is_inside_tree() and not opts.get("loop",false):
+		var count:=0
+		for n in parent.get_tree().get_nodes_in_group("bellroot_one_shot_fx"):
+			if not n.is_queued_for_deletion():
+				count+=1
+		if count>=32:
+			return null
 	if fx_id.is_empty() or not has_sheet(fx_id):
 		return null
 	var fx := PixelFX.new()
@@ -103,6 +113,9 @@ static func spawn(parent: Node, fx_id: String, pos: Vector3, opts := {}) -> Pixe
 		fx.free()
 		return null
 	parent.add_child(fx)
+	if not fx.looping:
+		fx.add_to_group("bellroot_one_shot_fx")
+		fx.auto_free()
 	var at: Vector3 = pos + (opts.get("offset", Vector3.ZERO) as Vector3)
 	if parent.is_inside_tree():
 		fx.global_position = at
@@ -187,7 +200,8 @@ func set_tint(c: Color) -> void:
 
 ## Free this effect when it finishes (one-shots only).
 func auto_free() -> PixelFX:
-	finished.connect(queue_free)
+	if not finished.is_connected(queue_free):
+		finished.connect(queue_free)
 	return self
 
 func _process(delta: float) -> void:

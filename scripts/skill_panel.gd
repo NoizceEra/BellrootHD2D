@@ -29,6 +29,37 @@ var reclassing := false
 var kit := ""      # whose skills are listed; "" is the starting kit
 var scroll_box := ScrollContainer.new()
 var body := VBoxContainer.new()
+var attribute_labels:Dictionary={}
+var attribute_buttons:Dictionary={}
+var attribute_meters:Dictionary={}
+var attribute_free:Label
+var attribute_hp:Label
+var attribute_power:Label
+var attribute_refresh_pending:=false
+func _change_attribute(id:String,delta:int)->void:
+	if not game.change_build(func():return Skills.add_attr(game.player.build(),game.player.level,id,delta),true):
+		return
+	_refresh_attributes()
+func _refresh_attributes()->void:
+	var p:Node=game.player
+	var b:Dictionary=p.build()
+	var free:=Skills.attr_points(b,p.level)
+	attribute_free.text="Attributes     %d to spend" % free
+	attribute_free.modulate=Color.WHITE
+	attribute_hp.text="%d HP" % p.max_hp
+	attribute_power.text="x%.2f dmg" % p.power()
+	var most:=10
+	for id in Skills.ATTRS:
+		most=maxi(most,Skills.attr(b,id)+free)
+	for id in Skills.ATTRS:
+		var value:=Skills.attr(b,id)
+		attribute_labels[id].text=str(value)
+		attribute_buttons[id][0].disabled=value<=0
+		attribute_buttons[id][1].disabled=free<=0
+		# Existing lightweight meter is updated by its own setter below.
+		attribute_meters[id].set("value",float(value)/most)
+		attribute_meters[id].queue_redraw()
+
 
 func _ready() -> void:
 	add_child(scroll_box)
@@ -121,6 +152,9 @@ func _apply(change: Callable) -> void:
 	redraw()
 
 func redraw() -> void:
+	attribute_labels.clear()
+	attribute_buttons.clear()
+	attribute_meters.clear()
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
@@ -553,8 +587,8 @@ func _character(build: Dictionary, level: int) -> void:
 	# how the frog measures up
 	var stats := _col(cols, 270.0, 3)
 	var big := _row(stats, 14)
-	hud._heading(big, "%d HP" % p.max_hp, 20, Color("ff7a86"))
-	hud._heading(big, "x%.2f dmg" % p.power(), 20, Color("ffb07a"))
+	attribute_hp=hud._heading(big, "%d HP" % p.max_hp, 20, Color("ff7a86"))
+	attribute_power=hud._heading(big, "x%.2f dmg" % p.power(), 20, Color("ffb07a"))
 	var snap := Graphs.snapshot(game)
 	Graphs.radar(stats, hud.title_font, snap, {}, 270.0, 180.0)
 	for axis in Graphs.AXES:
@@ -583,17 +617,20 @@ Talents and attributes add on top.", 11, Color("a8a4bc"))
 			b.tooltip_text = Items.ITEMS[id].name
 		_text(mid, Items.describe(worn), 11, Color("c8c4dc"), 320.0)
 	var free := Skills.attr_points(build, level)
-	hud._heading(mid, "Attributes     %d to spend" % free, 15, Color("ffd84a") if free > 0 else Color("ffe9a8"))
+	attribute_free=hud._heading(mid, "Attributes     %d to spend" % free, 15, Color("ffd84a") if free > 0 else Color("ffe9a8"))
 	var most := 10
 	for id in Skills.ATTRS:
 		most = maxi(most, Skills.attr(build, id) + free)
 	for id in Skills.ATTRS:
 		var r := _row(mid, 5)
 		_text(r, Skills.ATTRS[id].name, 13).custom_minimum_size.x = 60
-		_btn(r, "-", func(): _apply(func(): return Skills.add_attr(build, level, id, -1)), 36.0, Skills.attr(build, id) > 0).custom_minimum_size.y = 25
-		Graphs.meter(r, float(Skills.attr(build, id)) / most, Color("e8b84a"), 140.0, 14.0)
-		_text(r, str(Skills.attr(build, id)), 14, Color("ffe08a")).custom_minimum_size.x = 24
-		_btn(r, "+", func(): _apply(func(): return Skills.add_attr(build, level, id, 1)), 36.0, free > 0).custom_minimum_size.y = 25
+		var minus:=_btn(r,"-",func():_change_attribute(id,-1),44.0,Skills.attr(build,id)>0)
+		attribute_meters[id]=Graphs.meter(r,float(Skills.attr(build,id))/most,Color("e8b84a"),140.0,14.0)
+		var value:=_text(r,str(Skills.attr(build,id)),14,Color("ffe08a"))
+		value.custom_minimum_size.x=24
+		attribute_labels[id]=value
+		var plus:=_btn(r,"+",func():_change_attribute(id,1),44.0,free>0)
+		attribute_buttons[id]=[minus,plus]
 		_text(mid, Skills.ATTRS[id].tip, 11, Color("a8a4bc"), 320.0)
 
 	# practice with each weapon
