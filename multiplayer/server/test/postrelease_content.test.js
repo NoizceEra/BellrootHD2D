@@ -6,7 +6,8 @@ const {extendLock,projection,diff}=require("../../../tools/bellroot_content");
 const copy=()=>structuredClone(content.data);
 test("shipped catalog parity and deeply immutable runtime",()=>{
  assert.equal(Object.keys(content.items).length,48);assert.equal(Object.keys(content.recipes).length,32);
- assert.equal(content.quests.length,9);assert.equal(content.questSteps.length,10);
+ assert.equal(content.quests.length,10);assert.equal(content.questSteps.length,14);
+ assert.equal(content.regions.willowmere_fen.eventReward.quest,"fen_sluice_vigil");
  assert.equal(content.regions.reedmarsh.eventReward.quest,"reedmarsh_vigil");
  assert.equal(content.items.root_fibre.buy,4);assert.equal(content.items.w_hammer3.tier,3);
  assert.equal(content.behaviours.marsh_snail.pulse.windup,2800);

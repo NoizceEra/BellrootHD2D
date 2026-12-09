@@ -62,6 +62,8 @@ func start_floor() -> int:
 func enter(which := "belfry") -> bool:
 	if inside() or not game.player.alive or not Zones.DUNGEONS.has(which):
 		return false
+	if which=="siltvault" and Fen.shared_active(game):
+		return game._deny("Return to the solo Fen before entering Siltbound Vault")
 	if which=="siltvault" and (Fen.phase(game.flags)!=3 or game.player.level<14):
 		return game._deny("Restore the Listening Waters and reach level 14 first")
 	if game.in_combat():
@@ -241,6 +243,8 @@ func prompt() -> String:
 		if which == "":
 			return ""
 		var d: Dictionary = Zones.DUNGEONS[which]
+		if which=="siltvault" and Fen.shared_active(game):
+			return "[E]  Open shared Siltbound Vault (party of 2-4)"
 		if which=="siltvault" and Fen.phase(game.flags)!=3:
 			return "Siltbound Vault - restore the Listening Waters first"
 		if which == "belfry":
@@ -256,6 +260,9 @@ func interact() -> bool:
 	var at: Vector3 = game.player.global_position
 	if not inside():
 		var which := door_here()
+		if which=="siltvault" and Fen.shared_active(game):
+			game.shared_presence._send({"type":"dungeon_open"})
+			return true
 		return which != "" and enter(which)
 	if cleared and not final_floor() and at.distance_to(stair()) < 2.2:
 		build_floor(floor_no + 1)

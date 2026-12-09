@@ -159,6 +159,10 @@ function createWorldProgression({send,peers,repository=null}){
   }));
   if(results.some(r=>r.status==="rejected"))throw Error("dungeon_reward_unavailable");
  }
+ async function awardFenVault(runId,entries){
+  const results=await Promise.allSettled(entries.map(([ws,p])=>awardLiving(ws,p,{source:"siltbound_vault",key:"dungeon:willowmere_fen:"+runId,xp:90,coins:18,item:"vault_shard",quest:"fen_vault_clear"})));
+  if(results.some(r=>r.status==="rejected"))throw Error("dungeon_reward_unavailable");
+ }
  async function awardLiving(ws,p,reward){
   const character=p.characterId,epoch=p.selectionEpoch||0,account=p.accountId;
   const earned={xp:reward.xp,coins:reward.coins,[reward.item]:1};
@@ -185,6 +189,6 @@ function createWorldProgression({send,peers,repository=null}){
    send(ws,stateOf(p));
   }
  }
- return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardLiving,stateOf};
+ return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,stateOf};
 }
 module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD};

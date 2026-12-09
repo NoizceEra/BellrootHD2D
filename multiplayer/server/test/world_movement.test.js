@@ -79,7 +79,7 @@ test("new input protocol owns coordinates; rejects position packets; AOI exclude
 test("spatially indexed native geometry matches brute force on each shared region",()=>{
  const native=require("../native_static_collision.json");
  for(const [name,cfg] of Object.entries(movement.MAPS)){
-  assert(native[name].length>40);
+  if(name==="willowmere_fen")assert.equal(cfg.blockers.length,require("../willowmere_collision.json").blockers.length);else assert(native[name].length>40);
   const r=cfg.bounds||{minX:-35,maxX:141,minZ:-245,maxZ:-130};
   for(let x=r.minX;x<r.maxX;x+=1.77)for(let z=r.minZ;z<r.maxZ;z+=1.31){
    const brute=movement.standable({...cfg},x,z);

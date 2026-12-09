@@ -5,6 +5,40 @@ const ContentIds := preload("res://scripts/world_content_ids.gd")
 const HERO_IDS := ContentIds.HERO_IDS
 const ENEMY_IDS := ContentIds.ENEMY_IDS
 const Look := preload("res://scripts/look.gd")
+const ChorlingData:=preload("res://scripts/data.gd")
+const ChorlingArt:=preload("res://scripts/enemy.gd")
+var companion_id:=""
+var companion_sprite:Sprite3D
+var companion_frame:=""
+func _companion_visual(id:String)->void:
+	if enemy or not presence_only:
+		return
+	if not ChorlingData.CHORLINGS.has(id):
+		id=""
+	if id==companion_id:
+		return
+	companion_id=id
+	companion_frame=""
+	if id=="":
+		if is_instance_valid(companion_sprite):
+			companion_sprite.queue_free()
+		companion_sprite=null
+		return
+	if not is_instance_valid(companion_sprite):
+		companion_sprite=Sprite3D.new()
+		add_child(companion_sprite)
+		companion_sprite.position=Vector3(.9,0,.7)
+		companion_sprite.billboard=BaseMaterial3D.BILLBOARD_FIXED_Y
+		companion_sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		companion_sprite.alpha_cut=SpriteBase3D.ALPHA_CUT_DISCARD
+		companion_sprite.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		companion_sprite.visibility_range_end=30.0
+	var tex:=ChorlingArt.frame_of(id,0,0)
+	companion_sprite.texture=tex
+	companion_sprite.pixel_size=.022*96.0/tex.get_height()
+	companion_sprite.offset=Vector2(0,tex.get_height()*(.5-9.0/96.0))
+	companion_sprite.modulate=ChorlingData.CHORLINGS[id].get("tint",Color.WHITE)
+
 var look_id := ""
 
 var sprite := Sprite3D.new()
@@ -127,6 +161,8 @@ func _show_frame(dir: int,col: int) -> void:
 	pending_visual=false
 
 func apply_snapshot(data: Dictionary) -> void:
+	if data.has("companion"):
+		_companion_visual(str(data.companion))
 	if not enemy:
 		var appearance: String = str(data.get("look", look_id))
 		if appearance != look_id:
@@ -175,3 +211,10 @@ func _process(delta: float) -> void:
 	anim_clock += delta * (8.0 if moving else 3.0)
 	var col := 4 + int(anim_clock) % 6 if moving else int(anim_clock) % 4
 	_show_frame(facing,col)
+	if is_instance_valid(companion_sprite) and companion_id!="":
+		var frame:=int(anim_clock/2.0)%4
+		var key:="%d/%d"%[facing,frame]
+		if key!=companion_frame:
+			companion_sprite.texture=ChorlingArt.frame_of(companion_id,facing,frame)
+			companion_frame=key
+		companion_sprite.position.y=absf(sin(anim_clock*.7))*.08

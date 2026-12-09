@@ -54,6 +54,8 @@ var shared_skills_enabled := false
 var appearance_enabled := false
 var field_wardrobe_enabled := false
 var last_sent_look := ""
+var companion_visual_enabled:=false
+var last_sent_companion:="?"
 var appearance_elapsed := 0.0
 var last_ack_msec := 0
 var last_ack_seq := -1
@@ -153,7 +155,7 @@ func _cloud_tick(delta: float) -> void:
 var applied_rewards := {}
 
 func _apply_server_reward(data: Dictionary) -> void:
-	if str(data.get("scope", "")) != "verified_character" or bool(data.get("duplicate", false)):
+	if joined_map=="willowmere_fen" or str(data.get("scope", "")) != "verified_character" or bool(data.get("duplicate", false)):
 		return
 	if game == null or game.player == null or not game.started:
 		return
@@ -182,6 +184,10 @@ func _auth_token() -> String:
 		return str(value) if value is String else ""
 	return _arg("world-token")
 
+func _companion_look()->String:
+	var id:=str(game.flags.get("companion",""))
+	return id if id in game.flags.get("chorlings",[]) else ""
+
 func _equipped_look() -> String:
 	if game == null or game.player == null or not game.player.has_method("look_id"):
 		return ""
@@ -199,6 +205,11 @@ func _equipped_look() -> String:
 
 func _join_request() -> Dictionary:
 	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
+	request["willowmere"]=true
+	request["companion_visual"]=true
+	request["companion"]=_companion_look()
+	if joined_map=="willowmere_fen":
+		request["movement_protocol"]="input_v1"
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -252,6 +263,39 @@ func _connection_detail() -> String:
 	return "%d nearby / %d FPS" % [peers.size(),Engine.get_frames_per_second()]
 
 
+const Fen:=preload("res://scripts/willowmere_fen.gd")
+var fen_requested:=false
+func fen_vault_active()->bool:
+	return fen_active() and is_instance_valid(dungeon_ui) and str(dungeon_ui.state.get("phase","")) in ["runes","combat","checkpoint"]
+
+func fen_active()->bool:
+	return connected and joined_map=="willowmere_fen" and living_enabled and server_input_mode and not awaiting_character
+
+func toggle_fen()->void:
+	if not Fen.holds(game.player.global_position) or Fen.phase(game.flags)!=3 or Fen.patrol(game.flags):
+		game._deny("Finish the local Listening Waters chapter and any patrol first")
+		return
+	if game.in_combat():
+		game._deny("Leave combat before changing expedition")
+		return
+	if not fen_requested and _arg("world-url").is_empty() and OS.get_environment("BELLROOT_WORLD_URL").is_empty():
+		game._deny("Shared world is not configured")
+		return
+	fen_requested=not fen_requested
+	unsupported_region=""
+	retry_remaining=-1.0
+	reconnect_attempts=0
+	if connected or connecting:
+		socket.close(1000,"Fen mode changed")
+		_clear()
+	regional_suspended=false
+	if fen_requested:
+		activate()
+		_warn("Joining the shared Fen expedition. Solo patrols remain separate.")
+	else:
+		regional_suspended=true
+		_warn("Returning to the local Fen")
+
 var joined_map := ""
 # -1 unknown until handshake; 0 old server; 1 expanded geometry supported.
 var silverwind_support := -1
@@ -262,6 +306,8 @@ func _map_id() -> String:
 	if game == null or game.player == null:
 		return "chimecross"
 	var p: Vector3=game.player.global_position
+	if Fen.holds(p):
+		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else ""
 	if Cloudgrove.holds(p):
 		# Older backends end at Driftglass Quay. Enter the extension locally
 		# instead of repeatedly pulling players back over its bridge.
@@ -408,7 +454,7 @@ func _submit_chat(channel: String, message: String) -> void:
 		if dungeons_enabled:
 			_send({"type":"dungeon_open"})
 		else:
-			chat_ui.show_notice("The Underroot Vault is available in Chimecross.")
+			chat_ui.show_notice("Party vaults are available in Chimecross and the shared Fen.")
 		return
 	if message == "/quests":
 		if progression_ui != null and is_instance_valid(progression_ui):
@@ -558,6 +604,8 @@ func _send(payload: Dictionary) -> void:
 		socket.send_text(JSON.stringify(payload))
 
 func _clear() -> void:
+	if is_instance_valid(game) and is_instance_valid(game.world):
+		Fen.set_shared(game,false)
 	connected = false
 	connecting = false
 	large_cloud_save=false
@@ -594,6 +642,8 @@ func _clear() -> void:
 	shared_skills_enabled = false
 	appearance_enabled = false
 	field_wardrobe_enabled = false
+	companion_visual_enabled=false
+	last_sent_companion="?"
 	last_sent_look = ""
 	appearance_elapsed = 0.0
 	authed = false
@@ -714,14 +764,18 @@ func _process(delta: float) -> void:
 		_set_link("connected",_connection_detail())
 	if connected and game != null and game.player != null:
 		_cloud_tick(delta)
-		if appearance_enabled and not awaiting_character:
+		if (appearance_enabled or companion_visual_enabled) and not awaiting_character:
 			appearance_elapsed += delta
 			if appearance_elapsed >= 1.0:
 				appearance_elapsed = 0.0
 				var look := _equipped_look()
-				if not look.is_empty() and look != last_sent_look:
+				if appearance_enabled and not look.is_empty() and look != last_sent_look:
 					last_sent_look = look
 					_send({"type":"appearance","look":look})
+				var companion:=_companion_look()
+				if companion_visual_enabled and companion!=last_sent_companion:
+					last_sent_companion=companion
+					_send({"type":"companion_appearance","companion":companion})
 		if server_input_mode and not awaiting_character and _map_id()==joined_map:
 			var local: Vector3=game.player.global_position
 			motion.record(Time.get_ticks_msec(),Vector2(local.x,local.z))
@@ -764,6 +818,13 @@ func _receive(data: Dictionary) -> void:
 				regional_suspended=true
 				_set_link("offline","Local exploration / shared region unavailable")
 				return
+			if joined_map=="willowmere_fen" and not "willowmere_fen_v1" in data.get("features",[]):
+				unsupported_region=joined_map
+				socket.close(1000,"Fen capability missing")
+				_clear()
+				regional_suspended=true
+				_set_link("offline","Shared Fen unavailable; local chapter remains safe")
+				return
 			if joined_map=="cloudgrove":
 				silverwind_support=1 if "silverwind_v1" in data.get("features",[]) else 0
 				if silverwind_support==0 and _map_id().is_empty():
@@ -802,6 +863,8 @@ func _receive(data: Dictionary) -> void:
 					chat_ui.show_notice("Rendezvous expired or friend's instance is full.")
 			appearance_enabled = "world_appearance_v1" in data.get("features", [])
 			field_wardrobe_enabled = "field_wardrobe_v1" in data.get("features", [])
+			companion_visual_enabled="companion_visual_v1" in data.get("features",[])
+			last_sent_companion="?"
 			last_sent_look = ""
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
@@ -810,6 +873,8 @@ func _receive(data: Dictionary) -> void:
 				var destination:=Vector3(float(spawn.get("x",0.6)),p.y,float(spawn.get("z",1.8)))
 				game.world.region_stream.update(destination)
 				game.player.global_position=destination
+			if fen_active():
+				Fen.set_shared(game,true)
 			reconnect_attempts = 0
 			retry_remaining = -1.0
 			if data.get("guest_session", "") is String:
@@ -848,6 +913,7 @@ func _receive(data: Dictionary) -> void:
 			motion.reset()
 			last_ack_seq=-1
 			last_ack_msec=0
+			last_sent_companion="?"
 			last_sent_look = ""
 			if game != null and game.player != null:
 				var saved_x := float(saved.get("pos_x", 0.6))
@@ -857,6 +923,8 @@ func _receive(data: Dictionary) -> void:
 				var destination:=Vector3(saved_x,here.y,saved_z)
 				game.world.region_stream.update(destination)
 				game.player.global_position=destination
+			if fen_active():
+				Fen.set_shared(game,true)
 			_set_link("connected", _connection_detail())
 			_warn("Signed in as %s" % identity)
 			_cloud_reset()

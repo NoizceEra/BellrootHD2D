@@ -9,6 +9,7 @@ const Lite:=preload("res://scripts/lite.gd")
 const CENTRE:=Vector3(-100,0,-140)
 const GATE:=Vector3(-100,0,-91.5)
 const STATION:=Vector3(-100,0,-126)
+const SHARED_DOCK:=Vector3(-96,0,-122)
 const FOES:Dictionary={
 	"wick_west":{"kind":"rainwick","at":Vector3(-9,0,-3),"level":12},
 	"wick_east":{"kind":"rainwick","at":Vector3(9,0,-3),"level":12},
@@ -131,6 +132,38 @@ static func goal(flags:Dictionary)->Vector3:
 				return CENTRE+FOES[id].at
 	return STATION
 
+static func shared_active(game:Node)->bool:
+	return is_instance_valid(game.shared_presence) and game.shared_presence.fen_active()
+static func set_shared(game:Node,on:bool)->void:
+	if not is_instance_valid(game.world) or not game.world.region_stream.live.has("willowmere_fen"):
+		return
+	var root:Node3D=game.world.region_stream.live.willowmere_fen.root
+	for e in root.get_children():
+		if not e.has_meta("fen_spawn"):
+			continue
+		if on and not e.has_meta("fen_suspended"):
+			e.set_meta("fen_suspended",{"alive":e.alive,"visible":e.visible,"process":e.process_mode,"layer":e.collision_layer,"mask":e.collision_mask})
+			e._wild_clear()
+			e.target=null
+			e.alive=false
+			e.visible=false
+			e.process_mode=Node.PROCESS_MODE_DISABLED
+			e.collision_layer=0
+			e.collision_mask=0
+			game.enemies.erase(e)
+			if game.target==e:
+				game.target=null
+		elif not on and e.has_meta("fen_suspended"):
+			var prior:Dictionary=e.get_meta("fen_suspended")
+			e.remove_meta("fen_suspended")
+			e.alive=prior.alive
+			e.visible=prior.visible
+			e.process_mode=prior.process
+			e.collision_layer=prior.layer
+			e.collision_mask=prior.mask
+			if not e in game.enemies:
+				game.enemies.append(e)
+
 static func prompt(game:Node)->String:
 	var p:Vector3=game.player.global_position
 	if p.distance_to(GATE)<1.65:
@@ -139,6 +172,10 @@ static func prompt(game:Node)->String:
 		return ""
 	if p.distance_to(landing())<1.8:
 		return "[E]  Return to Reedgate"
+	if p.distance_to(SHARED_DOCK)<1.6 and phase(game.flags)==3 and not patrol(game.flags):
+		return "[E]  "+("Return to solo expedition" if game.shared_presence.fen_requested else "Join shared Fen expedition")
+	if shared_active(game):
+		return ""
 	if p.distance_to(STATION)<1.8:
 		return "[E]  Speak to Tidewatch"
 	for id in GATHERS:
@@ -163,7 +200,7 @@ static func transaction(game:Node,action:Callable)->bool:
 static func interact(game:Node,records:bool)->bool:
 	if prompt(game)=="":
 		return false
-	if game.in_combat() or not game.player.alive:
+	if game.shared_presence.fen_vault_active() or game.in_combat() or not game.player.alive:
 		game._deny("Cannot travel or tend the sluices in combat")
 		return true
 	var p:Vector3=game.player.global_position
@@ -172,7 +209,15 @@ static func interact(game:Node,records:bool)->bool:
 		game.hud.banner("Lilyglass Fen","The Listening Waters")
 		return true
 	if p.distance_to(landing())<1.8:
+		if game.shared_presence.fen_requested:
+			game.shared_presence.fen_requested=false
+			game.shared_presence.socket.close(1000,"Leaving Fen")
+			game.shared_presence._clear()
+			game.shared_presence.regional_suspended=true
 		game.dungeon._move(GATE+Vector3(0,0,1.1))
+		return true
+	if p.distance_to(SHARED_DOCK)<1.6 and phase(game.flags)==3 and not patrol(game.flags):
+		game.shared_presence.toggle_fen()
 		return true
 	if p.distance_to(STATION)<1.8:
 		if phase(game.flags)==0 and records:
@@ -334,6 +379,8 @@ static func build(world:Node)->void:
 	resident.position=STATION+Vector3(1.4,0,0)
 	world.add_child(resident)
 	Cloud._landmark_label(world,STATION+Vector3(1.4,2.1,0),"Tidewatch")
+	Cloud._landmark_label(world,SHARED_DOCK+Vector3(0,1.8,0),"Shared expedition - after chapter")
+	world._box(SHARED_DOCK+Vector3(0,.03,0),Vector3(1.3,.06,1.3),mats.seed_glow)
 	for id in GATHERS:
 		var p:Vector3=CENTRE+GATHERS[id].at
 		var first:=world.get_child_count()

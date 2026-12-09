@@ -67,7 +67,8 @@
     "research_starspool_trail",
     "research_fogwarden_trail",
     "chimecross_beacons_trail",
-    "cloudgrove_beacons_trail"
+    "cloudgrove_beacons_trail",
+    "fen_listening_waters"
   ],
   "steps": [
     "grove_vigil",
@@ -79,7 +80,11 @@
     "research_starspool",
     "research_fogwarden",
     "chimecross_beacons",
-    "cloudgrove_beacons"
+    "cloudgrove_beacons",
+    "fen_wilds",
+    "fen_elder_vigil",
+    "fen_sluice_vigil",
+    "fen_vault_clear"
   ],
   "itemIdentity": {
     "sentinel_leaf": [
@@ -346,7 +351,10 @@
     "marsh_wick": "reedmarsh",
     "orchard_pealbud": "chimecross",
     "sky_starspool": "cloudgrove",
-    "marsh_fogwarden": "reedmarsh"
+    "marsh_fogwarden": "reedmarsh",
+    "fen_wick": "willowmere_fen",
+    "fen_burl": "willowmere_fen",
+    "fen_elder": "willowmere_fen"
   },
   "siteOwners": {
     "root_patch": "chimecross",
@@ -354,7 +362,9 @@
     "sky_fibre": "cloudgrove",
     "sky_glass": "cloudgrove",
     "reed_fibre": "reedmarsh",
-    "reed_iron": "reedmarsh"
+    "reed_iron": "reedmarsh",
+    "fen_west_sluice": "willowmere_fen",
+    "fen_east_sluice": "willowmere_fen"
   },
   "stepOwners": {
     "grove_vigil": "chimecross_vigil",
@@ -366,7 +376,11 @@
     "research_starspool": "research_starspool_trail",
     "research_fogwarden": "research_fogwarden_trail",
     "chimecross_beacons": "chimecross_beacons_trail",
-    "cloudgrove_beacons": "cloudgrove_beacons_trail"
+    "cloudgrove_beacons": "cloudgrove_beacons_trail",
+    "fen_wilds": "fen_listening_waters",
+    "fen_elder_vigil": "fen_listening_waters",
+    "fen_sluice_vigil": "fen_listening_waters",
+    "fen_vault_clear": "fen_listening_waters"
   },
   "callingIdentity": {
     "bellstaff": [

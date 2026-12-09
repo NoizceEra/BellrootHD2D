@@ -101,6 +101,7 @@ func close_panel() -> void:
 
 func apply_state(data: Dictionary) -> void:
 	state = data.duplicate(true)
+	heading.text=str(state.get("name","Underroot Vault")).to_upper()
 	received = Time.get_ticks_msec()
 	panel.visible = true
 	space_view.apply_state(data)

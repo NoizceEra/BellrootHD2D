@@ -227,6 +227,71 @@
         "lore": "Beneath the reeds lie echoes of the old road. The Fogwarden guards what the marsh remembers.",
         "tip": "Gather Fog Amber from Fogwarden and Iron Bloom from marsh sites."
       }
+    },
+    "willowmere_fen": {
+      "name": "Lilyglass Fen",
+      "event": "The Twin Sluices",
+      "enemies": [
+        [
+          "fen_wick",
+          "Fen Rainwick",
+          "rainwick",
+          -109,
+          -143,
+          84
+        ],
+        [
+          "fen_burl",
+          "Fen Echo Burl",
+          "echoburl",
+          -117,
+          -152,
+          108
+        ],
+        [
+          "fen_elder",
+          "Elder Lantern Snail",
+          "lanternsnail",
+          -83,
+          -152,
+          150
+        ]
+      ],
+      "sites": [
+        [
+          "fen_west_sluice",
+          "Western Sluice",
+          -111,
+          -146.6,
+          "root_fibre"
+        ],
+        [
+          "fen_east_sluice",
+          "Eastern Sluice",
+          -89,
+          -146.6,
+          "fog_amber"
+        ]
+      ],
+      "route": null,
+      "eventReward": {
+        "item": "fog_amber",
+        "quest": "fen_sluice_vigil",
+        "xp": 30,
+        "coins": 8
+      },
+      "eventActiveMs": 180000,
+      "fieldGuide": {
+        "theme": "The Listening Waters",
+        "weather": [
+          "mist",
+          "rain",
+          "clear"
+        ],
+        "guide": "Tidewatch",
+        "lore": "The shellwrights once kept two sluices in harmony. Bring a companion adventurer to answer the water-song.",
+        "tip": "Attune separate sluices together. Shared rewards belong to the server character, not the solo chapter."
+      }
     }
   },
   "behaviours": {
@@ -354,6 +419,60 @@
         "xp": 18,
         "coins": 3,
         "quest": "research_fogwarden"
+      }
+    },
+    "fen_wick": {
+      "speed": 1.1,
+      "leash": 5.5,
+      "pattern": "caster",
+      "pulse": {
+        "windup": 2800,
+        "radius": 3.0,
+        "damage": 18,
+        "cost": 12,
+        "interval": 7500
+      },
+      "reward": {
+        "item": "root_fibre",
+        "xp": 18,
+        "coins": 3,
+        "quest": "fen_wilds"
+      }
+    },
+    "fen_burl": {
+      "speed": 0.85,
+      "leash": 5.5,
+      "pattern": "bastion",
+      "pulse": {
+        "windup": 2800,
+        "radius": 3.0,
+        "damage": 18,
+        "cost": 12,
+        "interval": 7500
+      },
+      "reward": {
+        "item": "iron_bloom",
+        "xp": 18,
+        "coins": 3,
+        "quest": "fen_wilds"
+      }
+    },
+    "fen_elder": {
+      "speed": 0.65,
+      "leash": 5.5,
+      "pattern": "bastion",
+      "pulse": {
+        "windup": 2800,
+        "radius": 3.0,
+        "damage": 26,
+        "cost": 12,
+        "interval": 7500
+      },
+      "reward": {
+        "item": "fog_amber",
+        "xp": 32,
+        "coins": 6,
+        "quest": "fen_elder_vigil"
       }
     }
   },
@@ -1212,6 +1331,33 @@
           "id": "cloudgrove_beacons",
           "name": "Complete three regional attunements",
           "goal": 3
+        }
+      ]
+    },
+    {
+      "id": "fen_listening_waters",
+      "name": "The Listening Waters - Shared Expedition",
+      "region": "willowmere_fen",
+      "steps": [
+        {
+          "id": "fen_wilds",
+          "name": "Quiet Fen creatures",
+          "goal": 3
+        },
+        {
+          "id": "fen_elder_vigil",
+          "name": "Defeat the Elder Lantern Snail",
+          "goal": 2
+        },
+        {
+          "id": "fen_sluice_vigil",
+          "name": "Restore the twin sluices with allies",
+          "goal": 2
+        },
+        {
+          "id": "fen_vault_clear",
+          "name": "Clear the shared Siltbound Vault",
+          "goal": 1
         }
       ]
     }

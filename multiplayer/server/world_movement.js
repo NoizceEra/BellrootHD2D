@@ -58,7 +58,10 @@ function spatial(blockers){
  }
  return cells;
 }
+const FEN=require("./willowmere_collision.json");
+if(FEN.version!==1||FEN.region!=="willowmere_fen"||!Array.isArray(FEN.blockers)||!FEN.blockers.length||!FEN.blockers.every(validBlocker))throw Error("Invalid Lilyglass Fen geometry");
 const MAPS=Object.freeze({
+ willowmere_fen:Object.freeze({spawn:Object.freeze(FEN.spawn),bounds:Object.freeze(FEN.bounds),blockers:Object.freeze(FEN.blockers.map(r=>Object.freeze({...r})))}),
  reedmarsh:Object.freeze({spawn:Object.freeze(REEDMARSH.spawn),bounds:Object.freeze(REEDMARSH.bounds),blockers:solids("reedmarsh")}),
  chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:solids("chimecross")}),
  cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE,blockers:solids("cloudgrove")}),
@@ -86,6 +89,7 @@ function standable(cfg,x,z,radius=PLAYER_RADIUS){
  const B=cfg.bounds;
  return x>=B.minX&&x<=B.maxX&&z>=B.minZ&&z<=B.maxZ&&!solidAt(cfg,x,z,radius);
 }
+if(!standable(MAPS.willowmere_fen,MAPS.willowmere_fen.spawn.x,MAPS.willowmere_fen.spawn.z))throw Error("Invalid Lilyglass Fen spawn");
 if(!standable(MAPS.reedmarsh,MAPS.reedmarsh.spawn.x,MAPS.reedmarsh.spawn.z))throw Error("Invalid Reedmarsh spawn");
 function mapConfig(map){return Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}
 function advance(peer,elapsedMs,now,area){

@@ -984,6 +984,8 @@ func quest_info() -> Array:
 	if dungeon != null and dungeon.inside():
 		return dungeon.objective()
 	if Fen.holds(player.global_position):
+		if Fen.shared_active(self):
+			return ["Shared Fen expedition","Use Field Notes to fight or attune the twin sluices. Solo progress is separate.",Fen.SHARED_DOCK]
 		return ["The Listening Waters",Fen.objective(flags),Fen.goal(flags)]
 	var f := flags
 	if f.done:
