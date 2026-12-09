@@ -8,7 +8,7 @@ function createCombatResources(clock=Date.now){
  function get(peer){
   const now=clock();
   let r=records.get(peer.id);
-  if(!r){r={energy:MAX_ENERGY,at:now,globalUntil:0,slots:[0,0,0,0]};records.set(peer.id,r)}
+  if(!r){r={energy:MAX_ENERGY,at:now,globalUntil:0,slots:[0,0,0,0],support:Object.create(null)};records.set(peer.id,r)}
   r.energy=Math.min(MAX_ENERGY,r.energy+Math.max(0,now-r.at)*REGEN_PER_SECOND/1000);
   r.at=now;
   return r;
@@ -17,7 +17,7 @@ function createCombatResources(clock=Date.now){
   const r=get(peer),now=clock();
   return {type:"encounter_resources",energy:Math.floor(r.energy),max_energy:MAX_ENERGY,
    regen_per_second:REGEN_PER_SECOND,global_ms:Math.max(0,r.globalUntil-now),
-   slot_ms:r.slots.map(until=>Math.max(0,until-now))};
+   slot_ms:r.slots.map(until=>Math.max(0,until-now)),support_ms:Object.fromEntries(Object.entries(r.support).map(([id,until])=>[id,Math.max(0,until-now)]))};
  }
  function consume(peer,slot,cooldown){
   const r=get(peer),now=clock(),skill=slot!==null,cost=skill?COSTS[slot]:0;
@@ -29,11 +29,17 @@ function createCombatResources(clock=Date.now){
  }
  // Retain cooldown/energy across reconnect and character switching within
  // the same live instance; prune idle disconnected identities after full regen.
+ function consumeSupport(peer,ability){
+  const r=get(peer),now=clock();
+  if(now<r.globalUntil||now<(r.support[ability.id]||0))return "encounter_cooldown";
+  if(r.energy<ability.cost)return "encounter_energy";
+  r.energy-=ability.cost;r.globalUntil=now+GLOBAL_MS;r.support[ability.id]=now+ability.cooldown;return null;
+ }
  function prune(active){
   const now=clock();
   for(const [id,r] of records)if(!active.has(id)&&now-r.at>RETAIN_MS)records.delete(id);
  }
  function drain(peer,amount){const r=get(peer);r.energy=Math.max(0,r.energy-amount);return snapshot(peer)}
- return {snapshot,consume,prune,drain};
+ return {snapshot,consume,consumeSupport,prune,drain};
 }
 module.exports={createCombatResources,MAX_ENERGY,COSTS,GLOBAL_MS};

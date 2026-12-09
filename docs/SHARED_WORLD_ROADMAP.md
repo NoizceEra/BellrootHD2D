@@ -134,3 +134,11 @@ See [M30 implementation checkpoint](M30_AUTHORITATIVE_COMBAT.md).
 - [x] Verify cross-character isolation, forged-save resistance and reconnect with local database emulator and real WebSockets.
 - [ ] General item inventory/equip selection, shared HP/support skills, region-wide enemy AI, and production browser acceptance.
 See [M30.2 implementation checkpoint](M30_2_SHARED_LOADOUT.md).
+
+### M30.3 — Cooperative encounter vitals
+- [x] Server-owned encounter HP, shields, downed state, timed recovery and resurrection.
+- [x] Calling-specific healing/guard plus shared revival with energy, range and cooldown validation.
+- [x] Real support contributions eligible for existing server reward receipts; no self-support or prebuff reward farming.
+- [x] Private vitals and action state displayed in Godot shared encounter HUD.
+- [ ] General targeting, status/ability catalog, regional enemy intelligence and production browser/device certification.
+See [M30.3 implementation checkpoint](M30_3_SHARED_VITALS.md).

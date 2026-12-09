@@ -148,3 +148,6 @@ See [M30_AUTHORITATIVE_COMBAT.md](M30_AUTHORITATIVE_COMBAT.md): shared energy/co
 
 ### M30.2 — Server-earned loadouts and shared skill controls
 See [M30_2_SHARED_LOADOUT.md](M30_2_SHARED_LOADOUT.md). Server-earned Sentinel Leaves unlock calling-specific Silverpeal/Chorus weapon and armour tiers; verified character ownership, power/ward stats, private skill availability and HUD are implemented. General equip/unequip, economy, all-class skill expansion and production acceptance remain open.
+
+### M30.3 — Shared encounter health and cooperative support
+See [M30_3_SHARED_VITALS.md](M30_3_SHARED_VITALS.md). Server-owned shared HP, shields, healing, incapacitation, revival, support eligibility and HUD implemented for the Sentinel. Full ability/status catalog, regional enemy intelligence, persistent inventory and production acceptance remain open.

@@ -44,7 +44,7 @@ function createWorldProgression({send,peers,repository=null}){
   const results=[];
   for(const [ws,peer] of peers){
    const contribution=contributors.get(peer.id);
-   if(!peer.joined||peer.mode!=="input_v1"||!contribution||contribution.damage<=0)continue;
+   if(!peer.joined||peer.mode!=="input_v1"||!contribution||!((contribution.damage||0)>0||(contribution.support||0)>0))continue;
    if((contribution.accountId||null)!==(peer.accountId||null)||
       (contribution.characterId||null)!==(peer.characterId||null))continue;
    if(peer.accountId&&repository){

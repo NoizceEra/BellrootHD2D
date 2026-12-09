@@ -391,6 +391,9 @@ func _attach_encounter() -> void:
 	encounter_ui.strike_requested.connect(func():
 		_send({"type":"encounter_strike","target_id":"grove_sentinel"}))
 	encounter_ui.skill_requested.connect(func(slot: int): shared_skill_cast(slot))
+	encounter_ui.support_requested.connect(func(action: String):
+		if connected and server_input_mode and not awaiting_character:
+			_send({"type":"encounter_support","action":action}))
 
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
@@ -687,6 +690,9 @@ func _receive(data: Dictionary) -> void:
 			if pulse_started and game != null and game.combat != null:
 				var center := Vector3(float(data.get("x", 5.0)), 0.65, float(data.get("z", 4.0)))
 				game.combat.ring(center, float(data.pulse.get("radius", 2.8)), Color("efcf86"))
+		"encounter_support_event":
+			if encounter_ui != null and is_instance_valid(encounter_ui):
+				encounter_ui.show_support(data)
 		"encounter_pulse":
 			if game != null and game.combat != null:
 				var center := Vector3(float(data.get("x", 5.0)), 0.65, float(data.get("z", 4.0)))
