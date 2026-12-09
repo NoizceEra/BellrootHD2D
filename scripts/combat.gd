@@ -30,6 +30,14 @@ func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D) -> void:
 		return
 	var kind: String = a.get("kind", "")
 	var element: String = a.get("element", caster.element)
+	# Mobile stability: avoid uploading large animated combat atlases.
+	# This is visual-only; damage, timing, targets and combat resolution are unchanged.
+	if Lite.on():
+		var at: Vector3=caster.global_position+Vector3(0,.2,0)
+		if is_instance_valid(foe) and kind in ["bolt","nova","chain","strike","pull","slash","leap"]:
+			at=foe.global_position+Vector3(0,.2,0)
+		mobile_skill_flash(at,Data.COLORS.get(element,Color.WHITE))
+		return
 	var cls: String = str(caster.get("class_id"))
 	var tier: int = int(a.get("fx_tier", 0))
 	var id: String = CallingVFX.resolved(cls, tier, kind)
@@ -60,6 +68,30 @@ func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D) -> void:
 			if second != null:
 				second.auto_free()
 
+const MOBILE_FLASH_CAP:=8
+var mobile_flash_mesh: TorusMesh
+func mobile_skill_flash(at:Vector3,c:Color)->void:
+	var active:=0
+	for node in get_tree().get_nodes_in_group("mobile_skill_flash"):
+		if not node.is_queued_for_deletion():
+			active+=1
+	if active>=MOBILE_FLASH_CAP:
+		return
+	if mobile_flash_mesh==null:
+		mobile_flash_mesh=TorusMesh.new()
+		mobile_flash_mesh.inner_radius=.72
+		mobile_flash_mesh.outer_radius=1.0
+		mobile_flash_mesh.rings=12
+		mobile_flash_mesh.ring_segments=8
+	var m:=glow(c,1.0)
+	var node:=_mi(mobile_flash_mesh,at+Vector3(0,.05,0),m)
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_to_group("mobile_skill_flash")
+	node.scale=Vector3(.2,.15,.2)
+	var tw:=node.create_tween()
+	tw.tween_property(node,"scale",Vector3(1.35,.15,1.35),.28)
+	tw.tween_callback(node.queue_free)
+
 func glow(c: Color, energy := 2.5, alpha := 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(c, alpha)
@@ -85,6 +117,8 @@ func _expire(node: Node, t: float) -> void:
 	tw.tween_callback(node.queue_free)
 
 func light_flash(at: Vector3, c: Color, energy := 4.0, t := 0.25) -> void:
+	if Lite.on():
+		return
 	var l := OmniLight3D.new()
 	l.light_color = c
 	l.light_energy = energy

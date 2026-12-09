@@ -607,7 +607,7 @@ func ensure_gear() -> void:
 	hud.rebuild_hotbar()
 
 ## Every build change goes through here so stats, hotbar and save stay in step.
-func change_build(change: Callable) -> bool:
+func change_build(change: Callable, attributes_only:=false) -> bool:
 	if in_combat():
 		return _deny("Cannot change your build in combat")
 	var before: Array = player.build().loadout.duplicate()
@@ -619,7 +619,8 @@ func change_build(change: Callable) -> bool:
 		if player.build().loadout[i] != before[i]:
 			# a freshly slotted ability starts on cooldown, so swapping cannot dodge cooldowns
 			player.cooldowns[i] = player.ability(i).cd if started else 0.0
-	hud.rebuild_hotbar()
+	if not attributes_only:
+		hud.rebuild_hotbar()
 	sfx.play("ui")
 	save_game()
 	return true
