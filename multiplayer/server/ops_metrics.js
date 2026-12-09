@@ -62,6 +62,13 @@ function createMetrics() {
       put("bellroot_event_loop_delay_p99_ms", s.event_loop_delay_ms.p99);
       for (const [k, v] of Object.entries(s.counters)) put(`bellroot_${k}_total`, v);
       put("bellroot_memory_rss_mb", s.memory_mb.rss);
+      if(s.world){
+        put("bellroot_world_players",s.world.players);
+        put("bellroot_world_capacity",s.world.maxTotal);
+        put("bellroot_world_pending_position_writes",s.world.pending_position_writes||0);
+        for(const [k,v]of Object.entries(s.world.transport||{}))put("bellroot_world_"+k+"_total",v);
+        for(const [k,v]of Object.entries(s.world.ops||{}))put("bellroot_world_"+k+(k==="session_reports"?"":"_total"),v);
+      }
       return lines.join("\n") + "\n";
     },
     stop() { loopDelay.disable(); }

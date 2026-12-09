@@ -29,7 +29,7 @@ func _run() -> void:
 	if not _check(living.actors.size()==1 and living.pulse_markers.size()==1 and not living.strike.disabled,"creature and telegraph"):return
 	living.toggle_panel()
 	living.apply_world(living.data)
-	if not _check(not living.panel.visible,"user toggle survives server refresh"):return
+	if not _check(not living.panel.visible and living.field_toggle.visible,"user toggle survives server refresh and remains reachable"):return
 	var state:={"type":"dungeon_state","id":"qa","phase":"runes","wave":0,"enemy":"Rootbound Guardian","hp":0,"max_hp":90,"notice":"Attune the vault runes","roster":[{"id":"a","name":"Fern","online":true,"accepted":true},{"id":"b","name":"Moss","online":true,"accepted":true}],"space":{"width":9,"height":10,"walls":[[2,3],[6,3]],"runes":[{"id":"anchor","x":2,"z":6},{"id":"resonance","x":6,"z":6}],"checkpoint":{"x":4,"z":3},"enemy":{"x":4,"z":4},"self":"a","players":[{"id":"a","x":3,"z":8},{"id":"b","x":5,"z":8}]}}
 	world._receive(state)
 	if not _check(dungeon.space_view.visible and dungeon.movement.visible and dungeon.space_view.figures.size()==2,"private isometric room"):return

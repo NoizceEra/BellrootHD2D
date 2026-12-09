@@ -90,6 +90,6 @@ The conditional M26–M32 proposal above is retained as historical scope, not a 
 | M32 | Persistent social/guild release candidate | Production migration and matched release |
 | M33 | Authority/economy/crafting/trade release candidate | Production migration and matched release |
 | M34 | Living world, Reedmarsh, ecology, events and spatial Vault first slice | Final physical player journey, controlled performance and release |
-| M35 | [Public alpha plan](M35_PUBLIC_ALPHA_AND_STRESS_TESTING.md) | Planned; do not open public alpha before release gates |
+| M35 | [Engineering acceptance](M35_IMPLEMENTATION_ACCEPTANCE.md) and [release runbook](M35_RELEASE_RUNBOOK.md) | Local release candidate; production recovery, migration, deployment, physical devices and hosted operations remain HOLD |
 
 [M34 acceptance](M34_IMPLEMENTATION_ACCEPTANCE.md) documents the exact implemented scope and measured latency. This update does not certify earlier undefined or pending milestones.

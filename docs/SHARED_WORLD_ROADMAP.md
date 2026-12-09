@@ -184,3 +184,11 @@ See [M33 implementation](M33_IMPLEMENTATION_ACCEPTANCE.md), [M34 plan](M34_LIVIN
 - [x] Field HUD, visual markers, Godot smoke, local backend regression and synthetic multi-region load.
 - [ ] Production schema/backup and release matching, physical devices, controlled latency/capacity, full dungeon content.
 See [M34 acceptance](M34_IMPLEMENTATION_ACCEPTANCE.md) and [M35 plan](M35_PUBLIC_ALPHA_AND_STRESS_TESTING.md).
+
+### M35 — Public alpha engineering hardening
+- [x] Negotiated movement batching, bounded queues, heartbeat and identity/persistence hardening.
+- [x] Controlled local multi-region stress tests and two independent actual Web clients.
+- [x] Integrated actual PostgreSQL journey and synthetic restore rehearsal.
+- [x] Native campaign regression, Field Notes responsive controls and release audit tooling.
+- [ ] Recoverable production backup and restore, M32/M33 migrations, matched deployments, real production accounts, physical-device and hosted acceptance, incident operations.
+See [M35 acceptance](M35_IMPLEMENTATION_ACCEPTANCE.md) and [release runbook](M35_RELEASE_RUNBOOK.md).

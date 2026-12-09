@@ -181,7 +181,7 @@ func _equipped_look() -> String:
 	return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -599,6 +599,8 @@ func _process(delta: float) -> void:
 		map_check-=delta
 		if map_check<=0.0:
 			map_check=1.0
+			if _map_id()!=unsupported_region:
+				unsupported_region=""
 			if not _map_id().is_empty() and _map_id()!=unsupported_region:
 				regional_suspended=false
 				unsupported_region=""
@@ -649,7 +651,9 @@ func _process(delta: float) -> void:
 				return
 	if state != WebSocketPeer.STATE_OPEN:
 		return
-	while socket.get_available_packet_count() > 0:
+	var packet_budget:=192
+	while socket.get_available_packet_count() > 0 and packet_budget>0:
+		packet_budget-=1
 		var data: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:
 			_receive(data)
@@ -664,7 +668,7 @@ func _process(delta: float) -> void:
 		var p: Vector3 = game.player.global_position
 		var target := Vector2(float(encounter_state.get("x", 5.0)), float(encounter_state.get("z", 4.0)))
 		encounter_ui.apply_state(encounter_state, server_input_mode, Vector2(p.x,p.z).distance_to(target) <= 4.5)
-	if connected and server_input_mode and game != null and game.player != null:
+	if connected and server_input_mode and game != null and game.player != null and _map_id()==joined_map:
 		var current_xy := Vector2(game.player.global_position.x, game.player.global_position.z)
 		var gap := current_xy.distance_to(last_server_position)
 		if gap > 0.15 and gap <= 1.75:
@@ -987,6 +991,14 @@ func _receive(data: Dictionary) -> void:
 			var id := str(data.get("id", ""))
 			if peers.has(id) and is_instance_valid(peers[id]):
 				peers[id].apply_snapshot(data)
+		"player_moves":
+			var moves: Variant=data.get("players",[])
+			if moves is Array and moves.size()<=60:
+				for move in moves:
+					if move is Array and move.size()==3:
+						var id:=str(move[0])
+						if peers.has(id) and is_instance_valid(peers[id]):
+							peers[id].apply_snapshot({"x":float(move[1]),"z":float(move[2])})
 		"player_move":
 			var id: String = str(data.get("id",""))
 			if peers.has(id) and is_instance_valid(peers[id]):

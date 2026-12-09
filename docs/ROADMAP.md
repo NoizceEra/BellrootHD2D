@@ -181,3 +181,6 @@ See [M34 implementation and acceptance](M34_IMPLEMENTATION_ACCEPTANCE.md): third
 
 ## M35 — Public alpha and stress testing (next plan)
 See [M35 plan](M35_PUBLIC_ALPHA_AND_STRESS_TESTING.md). Controlled rollout only after release, migration, backup, performance and player-journey verification.
+
+### M35 — Engineering release candidate
+See [M35 acceptance](M35_IMPLEMENTATION_ACCEPTANCE.md) and [release runbook](M35_RELEASE_RUNBOOK.md). Transport batching, identity and persistence hardening, local controlled stress tests, native regression, two-browser and PostgreSQL journey certification completed. Public alpha remains HOLD pending production recovery, schema activation, matched release, physical devices and hosted operations gates.

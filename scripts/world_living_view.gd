@@ -8,6 +8,8 @@ var data := {}
 var resources := {}
 var overlay: CanvasLayer
 var panel: PanelContainer
+var field_toggle: Button
+var refresh_elapsed:=0.0
 var heading: Label
 var event_label: Label
 var focus_label: Label
@@ -46,6 +48,19 @@ func _ready() -> void:
 	style.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel",style)
 	overlay.add_child(panel)
+	field_toggle=Button.new()
+	field_toggle.text="Field Notes"
+	field_toggle.custom_minimum_size=Vector2(124,38)
+	field_toggle.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	field_toggle.offset_left=-146
+	field_toggle.offset_right=-12
+	field_toggle.offset_top=90
+	field_toggle.offset_bottom=128
+	field_toggle.pressed.connect(toggle_panel)
+	overlay.add_child(field_toggle)
+	field_toggle.hide()
+	panel.offset_top=134
+	get_viewport().size_changed.connect(_resize_panel)
 	var body := VBoxContainer.new()
 	panel.add_child(body)
 	heading=Label.new()
@@ -68,11 +83,27 @@ func _ready() -> void:
 	support=_button(arts,"Support",func(): requested.emit({"type":"living_support","target_id":target_id,"action":support_action}))
 	route=_button(body,"Waystone route",func(): requested.emit({"type":"living_travel","region":str(data.get("route",{}).get("target",""))}))
 	panel.hide()
+	var size:=get_viewport().get_visible_rect().size
+	user_hidden=size.x<size.y
+	_resize_panel()
+
+func _resize_panel() -> void:
+	var size:=get_viewport().get_visible_rect().size
+	panel.offset_left=-minf(300.0,maxf(220.0,size.x-24.0))
+	panel.offset_right=-12.0
+
+func _sync_visibility() -> void:
+	panel.visible=not user_hidden and not suppressed and not data.is_empty()
+	field_toggle.visible=not suppressed and not data.is_empty()
+	field_toggle.text="Field Notes +" if user_hidden else "Field Notes -"
 
 func _button(host: Node,label: String,action: Callable) -> Button:
 	var b := Button.new()
 	b.text=label
-	b.add_theme_font_size_override("font_size",12)
+	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.add_theme_font_size_override("font_size",14)
+	b.custom_minimum_size.y=36
+	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	b.pressed.connect(action)
 	host.add_child(b)
 	return b
@@ -163,7 +194,7 @@ func _make_route(info: Dictionary) -> Node3D:
 func apply_world(info: Dictionary) -> void:
 	data=info.duplicate(true)
 	received=Time.get_ticks_msec()
-	panel.visible=not user_hidden and not suppressed
+	_sync_visibility()
 	if data.get("route") is Dictionary and route_marker==null:
 		var r: Dictionary=data.route
 		route_marker=_make_route(r)
@@ -212,19 +243,22 @@ func set_player(p: Vector3) -> void:
 
 func toggle_panel() -> void:
 	user_hidden=not user_hidden
-	panel.visible=not user_hidden and not suppressed
+	_sync_visibility()
 
 func suppress(value: bool) -> void:
 	suppressed=value
-	panel.visible=not user_hidden and not suppressed and not data.is_empty()
+	_sync_visibility()
 	visible=not suppressed
 
 func _process(delta: float) -> void:
 	age+=delta
 	for marker in sites.values():
 		marker.get_node("Halo").scale=Vector3.ONE*(1.0+.065*sin(age*2.5))
-	if panel.visible:
-		_refresh()
+	refresh_elapsed+=delta
+	if refresh_elapsed>=0.1:
+		refresh_elapsed=0.0
+		if not data.is_empty():
+			_refresh()
 
 func _refresh() -> void:
 	if data.is_empty():
