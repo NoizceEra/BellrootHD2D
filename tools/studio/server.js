@@ -63,6 +63,11 @@ function createStudio(){
      const file=path.join(wave3,id+".json");
      if(fs.existsSync(file)&&fs.statSync(file).size<=256000)reports[id]=read(file);
     }
+    const wave4=path.join(BUILD,"qa","pseries4");
+    for(const id of ["prefetch","browser","pack-delivery","release-audit"]){
+     const file=path.join(wave4,id+".json");
+     if(fs.existsSync(file)&&fs.statSync(file).size<=256000)reports[id]=read(file);
+    }
     return respond(res,200,{source:"Local QA snapshots; not live telemetry",reports});
    }
    if(req.method==="GET"&&route==="/api/state")return respond(res,200,summary());

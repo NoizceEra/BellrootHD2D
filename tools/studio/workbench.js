@@ -93,6 +93,13 @@ const Workbench=(()=>{
     p.append(c.el("h3","Kingdom and dungeon streaming"));
     for(const [name,value]of [["Initial destinations",region.initial.active+" / "+region.initial.registered],["Transition checks",region.transition_checks],["Scene loads / unloads",region.final.loads+" / "+region.final.unloads],["Deferred scene children",eagerRegion?eagerRegion.initial.nodes:"Not captured"],["Peak construction",(region.final.peak_build_usec/1000).toFixed(2)+" ms"]])p.append(c.el("p",name+": "+value));
    }
+   const prep=data.reports.prefetch,delivery=data.reports["pack-delivery"],browser=data.reports.browser;
+   if(prep)p.append(c.el("p","Prepared kingdom transfer: "+(prep.prepared_transition_usec/1000).toFixed(2)+" ms; peak individual step "+(prep.peak_step_usec/1000).toFixed(2)+" ms."));
+   if(delivery){
+    p.append(c.el("h3","Downloadable content"));
+    p.append(c.el("p","Base PCK: "+delivery.base_bytes.toLocaleString()+" bytes; optional packs: "+delivery.optional_bytes.toLocaleString()+" bytes."));
+    p.append(c.el("p","Minimal Web runtime delivery test: "+(browser&&browser.both_ready&&browser.corrupt_rejected&&browser.cache_hit?"Passed":"Not verified")+"; not full-game browser QA."));
+   }
    if(pack)p.append(c.el("p","Local pack prototype: "+pack.bytes.toLocaleString()+" bytes. Not a deployed download."));
    if(a)p.append(c.el("p","Last release audit: "+a.checks.filter(x=>x.pass).length+"/"+a.checks.length+" passed; "+a.checkedAt));
    p.append(c.el("p","No production deployment, real-user FPS or memory claim is inferred from these local snapshots.","help"));

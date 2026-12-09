@@ -97,6 +97,11 @@ def main():
         godot = str(executable)
     output = PROJECT / "build" / "web"
     output.mkdir(parents=True, exist_ok=True)
+    packs = output / "packs"
+    packs.mkdir(exist_ok=True)
+    subprocess.run([godot, "--headless", "--path", str(PROJECT), "--script",
+                    "tools/build_optional_packs.gd", "--", str(packs)], check=True)
+    manifest = json.loads((packs / "manifest.json").read_text(encoding="utf-8"))
     subprocess.run([godot, "--headless", "--path", str(PROJECT), "--export-release",
                     "Web", str(output / "index.html")], check=True)
     # Portable host configuration: a public WSS URL, never a credential.
@@ -111,6 +116,10 @@ def main():
     marker = "'wss://bellroot-coop-alpha.onrender.com/world'"
     if html.count(marker) != 1:
         raise RuntimeError("Unexpected web entry endpoint marker")
+    pack_marker = "const optionalPacks = null;"
+    if html.count(pack_marker) != 1:
+        raise RuntimeError("Unexpected optional pack marker")
+    html = html.replace(pack_marker, "const optionalPacks = " + json.dumps(manifest) + ";")
     entry.write_text(html.replace(marker, json.dumps(endpoint)), encoding="utf-8")
     # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
     # Reserve the video in web/ for a future X/Discord edit, not the landing page.

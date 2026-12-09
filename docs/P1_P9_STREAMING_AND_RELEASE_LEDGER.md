@@ -52,3 +52,6 @@ See [Interior streaming and spatial indexing](P_SERIES_WAVE2_INTERIOR_STREAMING.
 
 ## Wave 3
 See [Kingdom and dungeon scene ownership](P_SERIES_WAVE3_REGION_OWNERSHIP.md). Cloudgrove and all seven dungeon arenas now construct on demand and evict on departure; stable save/quest state, exact collision parity, local lifecycle QA. Synchronous construction and actual Web asset delivery remain open; P1 still HOLD.
+
+## Wave 4
+See [Downloadable content and predictive preparation](P_SERIES_WAVE4_DOWNLOADABLE_CONTENT.md). Two independently fetched, verified cosmetic sidecars removed from base Web PCK; native and minimal Web runtime delivery smoke passed. Staged ferry preparation verified with cancellation and instant adoption of a ready scene; peak per-step stall and full-game/device gates remain. P1 remains HOLD.

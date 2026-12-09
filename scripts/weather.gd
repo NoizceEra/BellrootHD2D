@@ -29,7 +29,9 @@ const FX := {
 
 static func fx_sheet(w: String) -> String:
 	var id: String=FX.get(w,"")
-	if OS.has_feature("web") and w in ["clear","drought","fog","wind"]:
+	if OS.has_feature("web") and w in ["fog","wind"]:
+		return "optional/fog" if w=="fog" else "optional/falling-leaves"
+	if OS.has_feature("web") and w in ["clear","drought"]:
 		return id+"-web"
 	return id
 

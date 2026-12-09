@@ -2,5 +2,16 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "python3 tools/build_web.py",
-  "outputDirectory": "build/web"
+  "outputDirectory": "build/web",
+  "headers": [
+    {
+      "source": "/packs/:file(.*\\.pck)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }

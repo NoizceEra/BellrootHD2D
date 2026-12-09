@@ -94,6 +94,12 @@ static func walkable(x: float, z: float) -> bool:
 	return false
 
 static func build(world: Node) -> void:
+	for step in build_steps(world):
+		step.call()
+
+## Each callable is a self-contained scene slice. Keep shared materials and
+## deterministic seeds identical in synchronous and staged construction.
+static func build_steps(world: Node) -> Array[Callable]:
 	var m: Dictionary = world.mats
 	var grass: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("7fb89a"), "", 31))
 	var white: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("dfe4ee"), "brick", 32), 0.7)
@@ -102,92 +108,108 @@ static func build(world: Node) -> void:
 	var cloud: Material = world._glow(Color("cfd8f2"), 0.25)
 	var at := func(x: float, y: float, z: float) -> Vector3: return CENTRE + Vector3(x, y, z)
 
-	# ground, rock underneath, and a cloud sea far below
-	for r in ISLES:
-		var mid: Vector2 = r.get_center()
-		world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), grass)
-		var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
-		rock.scale = Vector3(r.size.x, 1.0, r.size.y)
-		rock.scale *= Vector3(0.9, 1.0, 0.9)
-	var wild: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("6c8aa8"), "", 34))
-	var verge: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("7386b4"), "", 43))
-	for r in WILDS:
-		var mid: Vector2 = r.get_center()
-		world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), verge if r == FRONTIER else wild)
-		var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
-		rock.scale = Vector3(r.size.x * 0.9, 1.0, r.size.y * 0.9)
-	for p in [Vector2(-36, -23), Vector2(-17, -33), Vector2(-28, -41), Vector2(37, -22), Vector2(17, -33), Vector2(24, -41), Vector2(-17, -23), Vector2(37, -40)]:
-		_tree(world, at.call(p.x, 0, p.y), Color("8fa8d8"))
-	for p in [Vector2(-29, -27), Vector2(-35, -36), Vector2(28, -27), Vector2(22, -34)]:       # broken sky stones
-		world._cyl(at.call(p.x, 0.55, p.y), 0.35, 0.75, 1.1, m.stone, 6)
-		world._collider(at.call(p.x, 0.5, p.y), Vector3(1.1, 1, 1.1))
-	_rim(world)
-	_story(world, gold, white)
-	for r in BRIDGES:
-		var mid: Vector2 = r.get_center()
-		world._box(at.call(mid.x, -0.15, mid.y), Vector3(r.size.x, 0.3, r.size.y), m.wood)
-	world._box(at.call(0, -16, -8), Vector3(250, 0.1, 160), world._glow(Color("8fa0d0"), 0.3))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 808
-	for i in 70:
-		var puff := SphereMesh.new()
-		puff.radius = rng.randf_range(2.0, 6.0)
-		puff.height = puff.radius * 0.7
-		puff.radial_segments = 10
-		puff.rings = 5
-		world._mesh(puff, at.call(rng.randf_range(-70, 70), rng.randf_range(-14, -9), rng.randf_range(-60, 40)), cloud)
-
-	# paved ways
-	world._box(at.call(0, 0.02, -4), Vector3(5, 0.04, 36), m.cobble)
-	world._box(at.call(0, 0.025, -5), Vector3(66, 0.04, 3), m.cobble)
-	world._box(at.call(0, 0.02, 15), Vector3(5, 0.04, 8), m.cobble)
-
-	_rails(world, gold)
-	_frontier(world, gold)
-
-	# the palace, with two towers behind the Skyhall door
-	_house(world, at.call(0, 0, -30.9), 8.0, 3.4, 3.6, white, blue, gold)
-	for side in [-1.0, 1.0]:
-		_tower(world, at.call(side * 6.0, 0, -30.9), 6.0, white, blue, gold)
-		world._box(at.call(side * 2.2, 1.9, -29.1), Vector3(0.6, 1.8, 0.08), world._glow(Color("5a8cff"), 0.9))
-	_house(world, at.call(-9, 0, -9.5), 4.2, 3.0, 2.8, white, blue, gold)      # guild
-	_house(world, at.call(9, 0, -9.5), 4.2, 3.0, 2.8, white, blue, gold)       # inn
-	_house(world, at.call(-31, 0, -8.4), 3.2, 2.6, 2.2, m.plaster, blue, gold)  # village homes
-	_house(world, at.call(-24, 0, -8.4), 3.2, 2.6, 2.2, m.plaster, blue, gold)
-	for corner in [Vector2(-12.6, -12.6), Vector2(12.6, -12.6)]:
-		_tower(world, at.call(corner.x, 0, corner.y), 3.6, white, blue, gold)
-
-	# Newly connected drift-islands: optional scenic detours with no quest gate.
-	# Land and wood bridges are included in rects()/walkable() and edge rails.
-	_cloudbell_overlook(world, at, white, blue, gold)
-	_dewdrift_nursery(world, at, grass, gold)
-	_new_districts(world, at, grass, white, blue, gold)
-	_silverwind(world,at,white,blue,gold)
-
-	# fountain, banners and lamps
-	world._cyl(at.call(6.5, 0.3, 0), 1.5, 1.7, 0.6, white, 14)
-	world._cyl(at.call(6.5, 0.65, 0), 1.2, 1.2, 0.06, world._glow(Color("70d0ff"), 1.2), 14)
-	world._collider(at.call(6.5, 0.5, 0), Vector3(3.0, 1, 3.0))
-	for p in [Vector2(-3.2, 2), Vector2(3.2, 2), Vector2(-3.2, -12), Vector2(3.2, -12), Vector2(-3.2, -22), Vector2(3.2, -22), Vector2(-28, -3), Vector2(28, -3), Vector2(3.2, 12)]:
-		world._cyl(at.call(p.x, 1.0, p.y), 0.07, 0.09, 2.0, m.wood, 6)
-		world._box(at.call(p.x, 2.15, p.y), Vector3(0.3, 0.35, 0.3), world._glow(Color("9fe8ff"), 2.0))
-		world._collider(at.call(p.x, 0.5, p.y), Vector3(0.2, 1, 0.2))
-		world._light(at.call(p.x, 2.1, p.y + 0.2), Color("9fd8ff"), 1.0, 6.0, false)
-
-	# wind garden and village trees
-	for p in [Vector2(23, -11), Vector2(28, -12), Vector2(33, -11), Vector2(33, 1), Vector2(23, 1), Vector2(-34, -12), Vector2(-34, 1), Vector2(-21.5, 1.5), Vector2(-12, 1.5), Vector2(-9, -32), Vector2(9, -32)]:
-		_tree(world, at.call(p.x, 0, p.y), Color("f0a8d0") if p.x > 20.0 else Color("a8e0c8"))
-	for i in 3:       # chimes that sing in the wind
-		var x := 25.0 + i * 3.0
-		world._cyl(at.call(x, 1.1, -3), 0.08, 0.08, 2.2, m.wood, 6)
-		world._cyl(at.call(x, 2.1, -3), 0.12, 0.35, 0.5, gold, 8)
-		world._collider(at.call(x, 0.5, -3), Vector3(0.3, 1, 0.3))
-	# the seed-pod moored at the landing
-	var pod := SphereMesh.new()
-	pod.radius = 1.4
-	pod.height = 2.2
-	world._mesh(pod, at.call(5.0, 1.3, 18.0), m.wood)
-	world._collider(at.call(5.0, 0.5, 18.0), Vector3(2.2, 1, 2.2))
+	var steps: Array[Callable]=[]
+	steps.append(func():
+		# ground, rock underneath, and a cloud sea far below
+		for r in ISLES:
+			var mid: Vector2 = r.get_center()
+			world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), grass)
+			var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
+			rock.scale = Vector3(r.size.x, 1.0, r.size.y)
+			rock.scale *= Vector3(0.9, 1.0, 0.9)
+		var wild: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("6c8aa8"), "", 34))
+		var verge: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("7386b4"), "", 43))
+		for r in WILDS:
+			var mid: Vector2 = r.get_center()
+			world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), verge if r == FRONTIER else wild)
+			var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
+			rock.scale = Vector3(r.size.x * 0.9, 1.0, r.size.y * 0.9)
+		for p in [Vector2(-36, -23), Vector2(-17, -33), Vector2(-28, -41), Vector2(37, -22), Vector2(17, -33), Vector2(24, -41), Vector2(-17, -23), Vector2(37, -40)]:
+			_tree(world, at.call(p.x, 0, p.y), Color("8fa8d8"))
+		for p in [Vector2(-29, -27), Vector2(-35, -36), Vector2(28, -27), Vector2(22, -34)]:       # broken sky stones
+			world._cyl(at.call(p.x, 0.55, p.y), 0.35, 0.75, 1.1, m.stone, 6)
+			world._collider(at.call(p.x, 0.5, p.y), Vector3(1.1, 1, 1.1))
+	)
+	steps.append(func():
+		_rim(world)
+		_story(world, gold, white)
+		for r in BRIDGES:
+			var mid: Vector2 = r.get_center()
+			world._box(at.call(mid.x, -0.15, mid.y), Vector3(r.size.x, 0.3, r.size.y), m.wood)
+		world._box(at.call(0, -16, -8), Vector3(250, 0.1, 160), world._glow(Color("8fa0d0"), 0.3))
+	)
+	steps.append(func():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 808
+		for i in 70:
+			var puff := SphereMesh.new()
+			puff.radius = rng.randf_range(2.0, 6.0)
+			puff.height = puff.radius * 0.7
+			puff.radial_segments = 10
+			puff.rings = 5
+			world._mesh(puff, at.call(rng.randf_range(-70, 70), rng.randf_range(-14, -9), rng.randf_range(-60, 40)), cloud)
+	)
+	steps.append(func():
+		# paved ways
+		world._box(at.call(0, 0.02, -4), Vector3(5, 0.04, 36), m.cobble)
+		world._box(at.call(0, 0.025, -5), Vector3(66, 0.04, 3), m.cobble)
+		world._box(at.call(0, 0.02, 15), Vector3(5, 0.04, 8), m.cobble)
+	)
+	steps.append(func():
+		_rails(world, gold)
+	)
+	steps.append(func():
+		_frontier(world, gold)
+	)
+	steps.append(func():
+		# the palace, with two towers behind the Skyhall door
+		_house(world, at.call(0, 0, -30.9), 8.0, 3.4, 3.6, white, blue, gold)
+		for side in [-1.0, 1.0]:
+			_tower(world, at.call(side * 6.0, 0, -30.9), 6.0, white, blue, gold)
+			world._box(at.call(side * 2.2, 1.9, -29.1), Vector3(0.6, 1.8, 0.08), world._glow(Color("5a8cff"), 0.9))
+		_house(world, at.call(-9, 0, -9.5), 4.2, 3.0, 2.8, white, blue, gold)      # guild
+		_house(world, at.call(9, 0, -9.5), 4.2, 3.0, 2.8, white, blue, gold)       # inn
+		_house(world, at.call(-31, 0, -8.4), 3.2, 2.6, 2.2, m.plaster, blue, gold)  # village homes
+		_house(world, at.call(-24, 0, -8.4), 3.2, 2.6, 2.2, m.plaster, blue, gold)
+		for corner in [Vector2(-12.6, -12.6), Vector2(12.6, -12.6)]:
+			_tower(world, at.call(corner.x, 0, corner.y), 3.6, white, blue, gold)
+	)
+	steps.append(func():
+		# Newly connected drift-islands: optional scenic detours with no quest gate.
+		# Land and wood bridges are included in rects()/walkable() and edge rails.
+		_cloudbell_overlook(world, at, white, blue, gold)
+		_dewdrift_nursery(world, at, grass, gold)
+		_new_districts(world, at, grass, white, blue, gold)
+		_silverwind(world,at,white,blue,gold)
+	)
+	steps.append(func():
+		# fountain, banners and lamps
+		world._cyl(at.call(6.5, 0.3, 0), 1.5, 1.7, 0.6, white, 14)
+		world._cyl(at.call(6.5, 0.65, 0), 1.2, 1.2, 0.06, world._glow(Color("70d0ff"), 1.2), 14)
+		world._collider(at.call(6.5, 0.5, 0), Vector3(3.0, 1, 3.0))
+		for p in [Vector2(-3.2, 2), Vector2(3.2, 2), Vector2(-3.2, -12), Vector2(3.2, -12), Vector2(-3.2, -22), Vector2(3.2, -22), Vector2(-28, -3), Vector2(28, -3), Vector2(3.2, 12)]:
+			world._cyl(at.call(p.x, 1.0, p.y), 0.07, 0.09, 2.0, m.wood, 6)
+			world._box(at.call(p.x, 2.15, p.y), Vector3(0.3, 0.35, 0.3), world._glow(Color("9fe8ff"), 2.0))
+			world._collider(at.call(p.x, 0.5, p.y), Vector3(0.2, 1, 0.2))
+			world._light(at.call(p.x, 2.1, p.y + 0.2), Color("9fd8ff"), 1.0, 6.0, false)
+	)
+	steps.append(func():
+		# wind garden and village trees
+		for p in [Vector2(23, -11), Vector2(28, -12), Vector2(33, -11), Vector2(33, 1), Vector2(23, 1), Vector2(-34, -12), Vector2(-34, 1), Vector2(-21.5, 1.5), Vector2(-12, 1.5), Vector2(-9, -32), Vector2(9, -32)]:
+			_tree(world, at.call(p.x, 0, p.y), Color("f0a8d0") if p.x > 20.0 else Color("a8e0c8"))
+		for i in 3:       # chimes that sing in the wind
+			var x := 25.0 + i * 3.0
+			world._cyl(at.call(x, 1.1, -3), 0.08, 0.08, 2.2, m.wood, 6)
+			world._cyl(at.call(x, 2.1, -3), 0.12, 0.35, 0.5, gold, 8)
+			world._collider(at.call(x, 0.5, -3), Vector3(0.3, 1, 0.3))
+		# the seed-pod moored at the landing
+		var pod := SphereMesh.new()
+		pod.radius = 1.4
+		pod.height = 2.2
+		world._mesh(pod, at.call(5.0, 1.3, 18.0), m.wood)
+		world._collider(at.call(5.0, 0.5, 18.0), Vector3(2.2, 1, 2.2))
+	)
+	return steps
 
 ## Two open-air civic places, deliberately outside the contested royal court.
 ## They keep Cloudgrove's differing views of the Great Bell unresolved.

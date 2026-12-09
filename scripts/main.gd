@@ -29,6 +29,8 @@ const RoomStream := preload("res://scripts/room_stream.gd")
 var room_stream := RoomStream.new()
 const RegionStream := preload("res://scripts/region_stream.gd")
 var region_stream := RegionStream.new()
+const OptionalPacks:=preload("res://scripts/optional_packs.gd")
+var optional_packs:=OptionalPacks.new()
 var scenery_builder := Scenery.new()
 var startup_stages: Dictionary={}
 var startup_at:=0
@@ -75,6 +77,9 @@ func _ready() -> void:
 	world_stream.setup(self)
 	room_stream.setup(self)
 	region_stream.setup(self)
+	add_child(optional_packs)
+	optional_packs.setup_web()
+	optional_packs.ready_pack.connect(_optional_weather_ready)
 	if Lite.on():
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		get_viewport().scaling_3d_scale = 0.7
@@ -760,11 +765,17 @@ func _set_weather_fx(w: String) -> void:
 	if Lite.on() or not ["clear", "drought", "fog", "wind"].has(w):
 		return
 	var id: String = Weather.fx_sheet(w)
+	if id.begins_with("optional/") and not PixelFX.has_sheet(id):
+		optional_packs.request_pack(id.trim_prefix("optional/"))
 	if id.is_empty() or not PixelFX.has_sheet(id):
 		return
 	weather_fx = PixelFX.spawn(camera, id, Vector3(0, 0, -6), {
 		"loop": true, "height": 4.4, "alpha": 0.32, "face_camera": false, "additive": true,
 	})
+
+func _optional_weather_ready(id:String)->void:
+	if Weather.fx_sheet(weather_now)=="optional/"+id and not is_instance_valid(weather_fx):
+		_set_weather_fx(weather_now)
 
 ## Phones only light what is near the party.
 var _light_wait := 0
@@ -798,6 +809,8 @@ func _update_weather(delta: float) -> void:
 	var w := Weather.at(player.position, game.flags.warden)
 	if w != weather_now:
 		set_atmosphere(w)
+	elif not Lite.on() and OS.has_feature("web") and w in ["wind","fog"]:
+		optional_packs.request_pack("fog" if w=="fog" else "falling-leaves")
 	flash = maxf(0.0, flash - delta * 5.0)
 	if w == "storm":
 		flash_in -= delta
@@ -832,6 +845,8 @@ func _follow(weight: float) -> void:
 
 func _process(delta: float) -> void:
 	region_stream.update(player.position)
+	if game.started and not get_tree().paused:
+		region_stream.prepare_near_ferry(player.position,player.level>=Cloudgrove.LEVEL and game.flags.coins>=Cloudgrove.FEE)
 	room_stream.update(player.position)
 	world_stream.update(player.position)
 	clock += delta

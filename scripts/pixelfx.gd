@@ -60,11 +60,18 @@ var _acc := 0.0
 var _index := 0
 
 static func sheet_path(fx_id: String) -> String:
-	return ROOT + fx_id + ".json"
+	return texture_path(fx_id).trim_suffix(".png") + ".json"
+
+static func texture_path(id:String)->String:
+	if id.begins_with("optional/"):
+		return "res://bellroot_optional/ambient/"+id.trim_prefix("optional/")+".png"
+	return ROOT+id+".png"
 
 ## pixelfx writes art/vfx/<category>/<name>/<name>.png, so accept both
 ## "holy/heal" and "holy/heal/heal".
 static func resolve(fx_id: String) -> String:
+	if fx_id in ["optional/falling-leaves","optional/fog"]:
+		return fx_id if FileAccess.file_exists(texture_path(fx_id)) else ""
 	if ResourceLoader.exists(ROOT + fx_id + ".png"):
 		return fx_id
 	var doubled := fx_id + "/" + fx_id.get_file()
@@ -118,7 +125,15 @@ func setup(fx_id: String, opts := {}) -> void:
 		fps = float(opts["fps"])
 	if frames.is_empty():
 		return
-	var tex: Texture2D = load(ROOT + rid + ".png")
+	var tex: Texture2D
+	if rid.begins_with("optional/"):
+		var img:=Image.new()
+		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(texture_path(rid)))!=OK:
+			frames.clear()
+			return
+		tex=ImageTexture.create_from_image(img)
+	else:
+		tex=load(texture_path(rid))
 	_sprite = Sprite3D.new()
 	_sprite.texture = tex
 	var px := float(opts.get("pixel_size", 0.0))

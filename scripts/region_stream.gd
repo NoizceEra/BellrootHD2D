@@ -12,6 +12,84 @@ var eager:=false
 var loads:=0
 var unloads:=0
 var peak_build_usec:=0
+var prep_steps:Array[Callable]=[]
+var prep_root:Node3D
+var prep_lamps:Array=[]
+var prefetched:=false
+var prepared_steps:=0
+var peak_step_usec:=0
+var cancelled_preparations:=0
+func _start_cloud()->void:
+	if prep_root!=null or live.has("cloudgrove"):
+		return
+	prep_root=Node3D.new()
+	prep_root.name="Region_cloudgrove"
+	world.add_child(prep_root)
+	prep_steps=Cloud.build_steps(world)
+func _cloud_step()->void:
+	var start:=Time.get_ticks_usec()
+	var first:=world.get_child_count()
+	var first_lamp:int=world.lamps.size()
+	var step:Callable=prep_steps.pop_front()
+	step.call()
+	for n in world.get_children().slice(first):
+		n.reparent(prep_root,true)
+	prep_lamps.append_array(world.lamps.slice(first_lamp))
+	prepared_steps+=1
+	peak_step_usec=maxi(peak_step_usec,Time.get_ticks_usec()-start)
+	if prep_steps.is_empty():
+		_finish_cloud()
+func _finish_cloud()->void:
+	_apply_lite(prep_root)
+	live["cloudgrove"]={"root":prep_root,"lamps":prep_lamps.duplicate()}
+	prep_root=null
+	prep_lamps.clear()
+	if is_instance_valid(world.game):
+		Cloud.apply(world,str(world.game.flags.get("sky","")))
+	loads+=1
+func _apply_lite(group:Node3D)->void:
+	if Lite.on():
+		for n in group.find_children("*","GeometryInstance3D",true,false):
+			if n.get_aabb().size.length()<40.0:
+				n.visibility_range_end=52.0
+func _discard(id:String)->void:
+	var entry:Dictionary=live[id]
+	for lamp in entry.lamps:
+		world.lamps.erase(lamp)
+	var group:Node=entry.root
+	world.remove_child(group)
+	group.queue_free()
+	live.erase(id)
+	unloads+=1
+func _cancel_cloud()->void:
+	if prep_root!=null:
+		for lamp in prep_lamps:
+			world.lamps.erase(lamp)
+		world.remove_child(prep_root)
+		prep_root.queue_free()
+		prep_root=null
+		prep_steps.clear()
+		prep_lamps.clear()
+		cancelled_preparations+=1
+	if prefetched and live.has("cloudgrove") and current!="cloudgrove":
+		_discard("cloudgrove")
+	prefetched=false
+## At most one step per rendered frame near the ferry, only eligible characters.
+## No partial destination is entered; ensure completes any outstanding steps.
+func prepare_near_ferry(pos:Vector3,eligible:bool)->void:
+	if eager or current!="":
+		return
+	var near:=pos.distance_squared_to(Vector3(-5.8,0,5.0))<=64.0
+	if not eligible or not near:
+		_cancel_cloud()
+		return
+	if live.has("cloudgrove"):
+		return
+	_start_cloud()
+	prefetched=true
+	if not prep_steps.is_empty():
+		_cloud_step()
+
 func setup(w:Node3D)->void:
 	world=w
 	eager="--qa-eager-regions" in OS.get_cmdline_user_args()
@@ -32,50 +110,44 @@ func ensure(id:String)->void:
 	if id!="cloudgrove" and (not id.begins_with("dungeon:") or not Zones.DUNGEONS.has(id.trim_prefix("dungeon:"))):
 		return
 	var start:=Time.get_ticks_usec()
-	var first:=world.get_child_count()
-	var first_lamp: int=world.lamps.size()
 	if id=="cloudgrove":
-		Cloud.build(world)
+		_start_cloud()
+		while not prep_steps.is_empty():
+			_cloud_step()
 	else:
+		var first:=world.get_child_count()
+		var first_lamp:int=world.lamps.size()
 		world.build_arena(id.trim_prefix("dungeon:"))
-	var nodes:=world.get_children().slice(first)
-	var group:=Node3D.new()
-	group.name="Region_"+id.replace(":","_")
-	world.add_child(group)
-	for n in nodes:
-		n.reparent(group,true)
-	if Lite.on():
-		for n in group.find_children("*","GeometryInstance3D",true,false):
-			if n.get_aabb().size.length()<40.0:
-				n.visibility_range_end=52.0
-	var lights:Array=world.lamps.slice(first_lamp)
-	live[id]={"root":group,"lamps":lights}
-	if id=="cloudgrove" and is_instance_valid(world.game):
-		Cloud.apply(world,str(world.game.flags.get("sky","")))
-	loads+=1
+		var nodes:=world.get_children().slice(first)
+		var group:=Node3D.new()
+		group.name="Region_"+id.replace(":","_")
+		world.add_child(group)
+		for n in nodes:
+			n.reparent(group,true)
+		_apply_lite(group)
+		live[id]={"root":group,"lamps":world.lamps.slice(first_lamp)}
+		loads+=1
 	peak_build_usec=maxi(peak_build_usec,Time.get_ticks_usec()-start)
+
 func update(pos:Vector3)->void:
 	var id:=destination(pos)
 	if id==current and (id=="" or live.has(id)):
 		return
 	current=id
+	if id=="cloudgrove":
+		prefetched=false
+	else:
+		_cancel_cloud()
 	if id!="":
 		ensure(id)
 	if eager:
 		return
 	for old in live.keys():
-		if old==id:
-			continue
-		var entry:Dictionary=live[old]
-		for lamp in entry.lamps:
-			world.lamps.erase(lamp)
-		var group:Node=entry.root
-		world.remove_child(group)
-		group.queue_free()
-		live.erase(old)
-		unloads+=1
+		if old!=id:
+			_discard(old)
+
 func stats()->Dictionary:
 	var nodes:=0
 	for entry in live.values():
 		nodes+=entry.root.get_child_count()
-	return {"registered":Zones.DUNGEONS.size()+1,"active":live.size(),"nodes":nodes,"current":current,"loads":loads,"unloads":unloads,"peak_build_usec":peak_build_usec}
+	return {"registered":Zones.DUNGEONS.size()+1,"active":live.size(),"nodes":nodes,"current":current,"loads":loads,"unloads":unloads,"peak_build_usec":peak_build_usec,"prepared_steps":prepared_steps,"peak_step_usec":peak_step_usec,"cancelled_preparations":cancelled_preparations}

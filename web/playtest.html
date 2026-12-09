@@ -101,6 +101,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const threaded = $GODOT_THREADS_ENABLED;
   // Public world-presence endpoint. The server may still gate it until ready.
   const worldEndpoint = 'wss://bellroot-coop-alpha.onrender.com/world';
+  const optionalPacks = null;
   const by = id => document.getElementById(id);
   const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
   const identity = by('player-name'), entry = by('world-entry'), msg = by('name-msg'), play = by('play');
@@ -315,6 +316,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const engine = new Engine(config);
       const args = ['--world-url=' + worldEndpoint, '--world-name=' + name];
       if (lowSpec()) args.push('--lite');
+      if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
       // Download/initialize the engine while authentication is in flight.
       // The loading overlay remains until both have resolved.
       await Promise.all([signIn, engine.startGame({canvas, args, onProgress(current, total) {
