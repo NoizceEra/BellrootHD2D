@@ -104,6 +104,9 @@ func _process(_delta: float) -> void:
 	ui_poll=.12
 	if mode in ["companions","tamer"] and is_instance_valid(companion_status):
 		_refresh_companion_status()
+	if mode=="willow_shop" and not Interiors.willow_counter(game):
+		close()
+		return
 	if mode == "home" and not _at_home():
 		close()
 		return
@@ -131,7 +134,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -158,6 +161,7 @@ func redraw() -> void:
 		"tamer", "companions": _tamer()
 		"journal": _journal()
 		"home": _home()
+		"willow_shop": _willow_shop()
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
@@ -611,6 +615,7 @@ func _tamer() -> void:
 	if Data.CHORLINGS.has(active):
 		var pic:TextureRect=hud._face(72,72)
 		pic.texture=ChorlingArt.frame_of(active,0,0)
+		pic.modulate=Data.CHORLINGS[active].get("tint",Color.WHITE)
 		line.add_child(pic)
 	var info:=_col(line,0.0,3)
 	hud._heading(info,Data.CHORLINGS[active].name if Data.CHORLINGS.has(active) else "Choose your companion",18)
@@ -648,11 +653,14 @@ func _tamer() -> void:
 		tile.icon=ChorlingArt.frame_of(id,0,0)
 		tile.expand_icon=true
 		tile.add_theme_constant_override("icon_max_width",34)
+		if Data.CHORLINGS[id].has("tint"):
+			tile.add_theme_color_override("icon_normal_color",Data.CHORLINGS[id].tint)
 	var profile:Dictionary=ChorlingProfiles.info(selected)
 	hud.divider(body)
 	var detail:=_row(body,8)
 	var portrait:TextureRect=hud._face(94,94)
 	portrait.texture=ChorlingArt.frame_of(selected,1,0)
+	portrait.modulate=Data.CHORLINGS[selected].get("tint",Color.WHITE)
 	detail.add_child(portrait)
 	var desc:=_col(detail,0.0,3)
 	hud._heading(desc,profile.name,19,Color("ffd84a"))
@@ -960,13 +968,28 @@ func _expeditions() -> void:
 				_text(body,"Active ? complete the modified dungeon.",13)
 				_button(body,"Abandon",func(): _journey_action(func(): return Renaissance.abandon(game.flags)),150.0)
 		else:
-			_button(body,"Accept",func(): _journey_action(func(): return Renaissance.accept(game.flags,id,game.player.level)),150.0,active=="" and game.player.level>=d.level)
+			_button(body,"Accept",func(): _journey_action(func(): return Renaissance.accept(game.flags,id,game.player.level)),150.0,active=="" and game.player.level>=d.level and (id!="siltvault" or int(game.flags.get("willowmere_journey",{}).get("phase",0))==3))
+func _willow_shop()->void:
+	var Fen:=preload("res://scripts/willowmere_fen.gd")
+	_text(body,"Tidewatch provisions. All prices and purchases use your local save.",14,Color("c8c0e0"),320.0)
+	for id in Fen.SHOP:
+		var row:=_row(body,6)
+		_icon_in(row,Items.ITEMS[id].icon,32)
+		_text(row,Items.ITEMS[id].name,14,Color("f4ead4"),135.0)
+		_button(row,"%d Chimes" % Fen.SHOP[id],func():
+			if Interiors.willow_counter(game):
+				Fen.transaction(game,func():return Fen.buy(game.flags,id)),115.0,game.flags.coins>=Fen.SHOP[id])
+	_button(body,"Close",close,120.0)
+
 func _chronicles() -> void:
 	var Willow := preload("res://scripts/willowmere.gd")
 	hud._heading(body,"Willowmere - Reedgate",19,Color("ffd84a"))
 	_text(body,"Visit the Chimecross ferry at level 12. Read the three records to learn the shellwrights' history. Your journey always reloads at the return dock.",13,Color("c8c0e0"),340.0)
 	for id in Willow.SITES:
 		_text(body,Willow.SITES[id].name + (" - recorded" if id in game.flags.inspected_sites else " - undiscovered"),13,Color("bfe8c0"),340.0)
+	hud._heading(body,"Lilyglass Fen - The Listening Waters",17,Color("ffe08a"))
+	_text(body,preload("res://scripts/willowmere_fen.gd").objective(game.flags),14,Color("bfe8c0"),340.0)
+	_text(body,"Take the northern skiff at Reedgate. Local patrol rewards never affect shared accounts.",13,Color("c8c0e0"),340.0)
 	hud._heading(body,"Heritage journeys",17,Color("ffe08a"))
 	_text(body,"Frog: playable. Turtle and owl: future playable species; these records track story readiness, not character unlocks.",13,Color("c8c0e0"),340.0)
 	_text(body,"Turtle heritage: " + ("story-ready" if Willow.complete(game.flags) else "record all three Willowmere testimonies"),13,Color("bfe8c0"),340.0)
@@ -1028,8 +1051,12 @@ func _loot_item_index() -> void:
 
 func practice_profession(id: String) -> void:
 	var region: String = game.zone_at(game.player.global_position)
+	var old:Dictionary=game.flags.duplicate(true)
 	if Professions.perform(game.flags, region, id):
-		game.save_game()
+		if not game.save_game():
+			game.flags=old
+			game._deny("Could not save profession progress")
+			return
 		game.hud.banner("Field profession", "%s practiced (%d)" % [Professions.action_for(id).name, Professions.count(game.flags, id)])
 
 func wear(part: String, id: String) -> void:

@@ -4,6 +4,7 @@ extends RefCounted
 
 const Lite := preload("res://scripts/lite.gd")
 const THEMES := {
+	"siltvault":{"wall":"#467974","floor":"#72968c","kind":"brick","ground":"cobble"},
 	"belfry": {},
 	"sunken": {"wall": "#4f6e4c", "floor": "#667a55", "kind": "brick", "ground": "cobble"},
 	"vault": {"wall": "#b58c3a", "floor": "#a58b55", "kind": "brick", "ground": "cobble"},
@@ -64,6 +65,21 @@ func dress() -> void:
 		"forge": _forge()
 		"deep": _deep()
 		"undercroft": _undercroft()
+		"siltvault": _siltvault()
+
+func _siltvault()->void:
+	var pool:Material=_glass(Color("4aaeb2"),.5,.3)
+	var pearl:Material=w._glow(Color("f3d8a0"),.65)
+	for side in [-1.0,1.0]:
+		w._box(c+Vector3(side*11.9,.02,-.5),Vector3(2.1,.04,13.2),pool)
+		for i in range(0,5,_step()):
+			var z:float=-6.0+i*3.0
+			w._cyl(c+Vector3(side*9.5,.55,z),.26,.36,1.1,wall,8)
+			w._cyl(c+Vector3(side*9.5,1.17,z),.32,.32,.14,pearl,8)
+	for x in [-6.0,0.0,6.0]:
+		w._box(c+Vector3(x,1.8,-8.8),Vector3(1.3,3.6,.65),wall)
+		w._cyl(c+Vector3(x,3.8,-8.8),.32,.55,.6,pearl,8)
+
 
 ## Wet green hollow: standing water, glowing toadstools, hanging roots.
 func _sunken() -> void:

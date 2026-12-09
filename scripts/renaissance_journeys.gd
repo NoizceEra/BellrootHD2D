@@ -8,6 +8,7 @@ const FURNISHINGS := {
 	"relic": {"name":"Chime Relic", "cost":100, "item":"shard", "qty":3}
 }
 const CONTRACTS := {
+	"siltvault":{"name":"Siltbound Survey","level":14,"reward":140,"modifier":"lanes"},
 	"sunken":{"name":"Marshward Survey","level":12,"reward":100,"modifier":"runes"},
 	"forge":{"name":"Ember Trial","level":31,"reward":220,"modifier":"lanes"},
 	"deep":{"name":"The Last Toll","level":44,"reward":320,"modifier":"pincer"}
@@ -46,6 +47,8 @@ static func ready(flags: Dictionary) -> bool:
 	return flags.get("renaissance", {}).get("contract_ready",false) == true
 static func accept(flags: Dictionary, id: String, level: int) -> bool:
 	if not CONTRACTS.has(id) or active(flags) != "" or level < CONTRACTS[id].level:
+		return false
+	if id=="siltvault" and int(flags.get("willowmere_journey",{}).get("phase",0))!=3:
 		return false
 	var s := state(flags)
 	s.contract = id

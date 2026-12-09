@@ -2,6 +2,7 @@ extends RefCounted
 ## Single source for the solo monster reward rules and player-facing guide.
 const Data := preload("res://scripts/data.gd")
 const Items := preload("res://scripts/items.gd")
+const Fen:=preload("res://scripts/willowmere_fen.gd")
 const Zones := preload("res://scripts/zones.gd")
 const Weather := preload("res://scripts/weather.gd")
 static func material(kind: String, elder := false) -> Dictionary:
@@ -38,6 +39,8 @@ static func habitats(kind: String, enemies: Array) -> PackedStringArray:
 			var region := Weather.zone_at(e.home)
 			if not region in places:
 				places.append(region)
+	if Fen.FOES.values().any(func(d):return d.kind==kind) and not "Willowmere" in places:
+		places.append("Willowmere")
 	for dungeon in Zones.DUNGEONS.values():
 		if kind in dungeon.foes or kind == dungeon.boss:
 			if not dungeon.name in places:

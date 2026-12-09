@@ -46,6 +46,8 @@ static func sheet_of(id: String) -> Texture2D:
 	return _sheets[id]
 
 static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
+	if Data.CHORLINGS.has(id):
+		id=Data.CHORLINGS[id].get("art",id)
 	var key := "%s/%d/%d" % [id, dir, col]
 	if not _frames.has(key):
 		var sheet := sheet_of(id)

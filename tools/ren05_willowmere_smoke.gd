@@ -74,7 +74,7 @@ func _run() -> void:
 	var count:=0
 	for slot in Wardrobe.SLOTS:
 		count+=Wardrobe.OPTIONS[slot].size()
-	if not check(count==48,"Wardrobe count"):
+	if not check(count==83,"Wardrobe count"):
 		return
 	game.hud.windows.open("journal","",4)
 	if not check(game.hud.windows.body.get_child_count()>8,"Chronicle UI"):

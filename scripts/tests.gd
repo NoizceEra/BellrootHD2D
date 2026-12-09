@@ -1475,6 +1475,9 @@ func run() -> void:
 		p.alive = true
 		p.hp = p.max_hp
 		p.global_position = d.door + Vector3(0, 0, 1.0)
+		if which=="siltvault":
+			check(not run.enter(which),"Siltbound Vault requires the Willowmere chapter")
+			game.flags.willowmere_journey={"phase":3,"defeated":[],"sluices":["west","east"],"choice":"share","patrol":false,"patrols":0}
 		quiet = quiet and run.prompt().contains(d.name) and run.interact() and run.floor_no == 1 and game.zone_at(p.global_position) == d.name
 		for n in range(1, d.floors + 1):
 			if n > 1:
@@ -1488,10 +1491,10 @@ func run() -> void:
 		quiet = quiet and not run.interact()
 		p.global_position = run.exit_spot()
 		quiet = quiet and run.interact() and not run.inside() and p.global_position.distance_to(d.door) < 2.0
-	check(quiet, "all six dungeons run to their guardian and back")
+	check(quiet, "all seven finite dungeons run to their guardian and back")
 	game.save_game()
 	game.flags.dungeons = {}
-	check(game.load_game() and game.flags.dungeons.size() == 6, "dungeon victories are saved")
+	check(game.load_game() and game.flags.dungeons.size() == Far.DUNGEONS.size()-1, "dungeon victories are saved")
 	var far_save := FileAccess.open(game.save_path, FileAccess.WRITE)
 	far_save.store_string(before_far)
 	far_save.close()

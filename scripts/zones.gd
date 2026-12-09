@@ -61,6 +61,7 @@ const DUNGEONS := {
 		"foes": ["golem", "imp", "beetle"], "boss": "boss"},
 	"undercroft": {"name": "Skyroot Undercroft", "slot": 6, "door": Vector3(22, 0, -195), "floors": 4, "level": 10, "color": Color("60c8e0"),
 		"foes": ["bat", "wisp", "golem"], "boss": "rimewarden"},
+	"siltvault":{"name":"Siltbound Vault","slot":7,"door":Vector3(-100,0,-157),"floors":3,"level":14,"color":Color("67b7ac"),"foes":["rainwick","echoburl","lanternsnail"],"boss":"fogwarden"},
 	"deep": {"name": "Unrung Deep", "slot": 5, "door": Vector3(270, 0, 31), "floors": 6, "level": 44, "color": Color("6a50a0"),
 		"foes": ["golem", "wisp", "beetle", "bat"], "boss": "stormwarden"},
 }

@@ -3,6 +3,7 @@ extends Node
 ## The table is in zones.gd.
 
 const Items := preload("res://scripts/items.gd")
+const Fen:=preload("res://scripts/willowmere_fen.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 const Zones := preload("res://scripts/zones.gd")
 const CENTRE := Vector3(0, 0, 110)                       # the Belfry's arena
@@ -17,7 +18,7 @@ const BOSSES := ["boss", "fogwarden", "rimewarden", "stormwarden"]
 const FIRST_CLEAR_BONUSES := {
 	"sunken": {"bark": 3}, "vault": {"pith": 3},
 	"caverns": {"mist": 3}, "forge": {"spark": 3},
-	"undercroft": {"feather": 3}, "deep": {"shard": 2}
+	"undercroft": {"feather": 3}, "deep": {"shard": 2}, "siltvault":{"lantern_amber":3}
 }
 
 static func first_clear_bonus(which: String, previous_clears: int) -> Dictionary:
@@ -59,8 +60,10 @@ func start_floor() -> int:
 	return int(game.flags.belfry) / 5 * 5 + 1 if id == "belfry" else 1
 
 func enter(which := "belfry") -> bool:
-	if inside() or not game.player.alive:
+	if inside() or not game.player.alive or not Zones.DUNGEONS.has(which):
 		return false
+	if which=="siltvault" and (Fen.phase(game.flags)!=3 or game.player.level<14):
+		return game._deny("Restore the Listening Waters and reach level 14 first")
 	if game.in_combat():
 		return game._deny("Cannot enter while in combat")
 	game.save_game()
@@ -191,7 +194,7 @@ func _reward() -> void:
 func reward_tier() -> int:
 	if id == "belfry":
 		return clampi(1 + floor_no / 10, 1, 4)
-	return {"sunken": 1, "vault": 2, "caverns": 2, "forge": 3, "deep": 4, "undercroft": 1}[id]
+	return {"sunken": 1, "vault": 2, "caverns": 2, "forge": 3, "deep": 4, "undercroft": 1, "siltvault":1}[id]
 
 ## Something of this tier, not yet owned if possible.
 func prize_of(tier: int) -> String:
@@ -238,6 +241,8 @@ func prompt() -> String:
 		if which == "":
 			return ""
 		var d: Dictionary = Zones.DUNGEONS[which]
+		if which=="siltvault" and Fen.phase(game.flags)!=3:
+			return "Siltbound Vault - restore the Listening Waters first"
 		if which == "belfry":
 			return "[E]  Climb the Hollow Belfry  (floor %d)" % (int(game.flags.belfry) / 5 * 5 + 1)
 		return "[E]  Enter the %s  (level %d, %d floors)" % [d.name, d.level, d.floors]

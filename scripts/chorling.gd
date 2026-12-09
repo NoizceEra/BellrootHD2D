@@ -28,6 +28,7 @@ func _ready() -> void:
 		sprite.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		sprite.visibility_range_end=40.0
 		plate.visibility_range_end=25.0
+	sprite.modulate=Data.CHORLINGS[id].get("tint",Color.WHITE)
 	add_child(sprite)
 	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	plate.font = preload("res://art/fonts/Briarhand-Bold.ttf")
@@ -48,7 +49,7 @@ func following() -> bool:
 
 func _process(delta: float) -> void:
 	# befriended Chorlings you are not walking with rest out of sight
-	visible = not friend() or following()
+	visible = (not friend() and game.chorling_available(id)) or following()
 	if not game.started or get_tree().paused:
 		return
 	# Resting friends retain and recover their own cooldowns; swapping cannot reset them.
@@ -126,6 +127,11 @@ func _help(delta: float) -> void:
 			game.combat.burst(foe.global_position + Vector3(0, 0.8, 0), Color("7ac8ff"), 24, 2.5)
 			foe.apply_status("slow", 2.5)
 			foe.take_damage(6.0 + game.player.level, "ice", self)
+	elif id=="lilychime":
+		if game.in_combat() and game.player.mana<game.player.max_mana*.5:
+			act_cd=12.0
+			game.player.mana=minf(game.player.max_mana,game.player.mana+game.player.max_mana*.12)
+			game.combat.burst(game.player.global_position+Vector3(0,1,0),Color("b3eac5"),16,1.4)
 	elif id == "mossbell":
 		var hurt: Node = game.most_wounded()
 		if hurt != null and hurt.hp < hurt.max_hp:

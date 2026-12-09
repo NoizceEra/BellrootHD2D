@@ -77,7 +77,8 @@ static func apply(world: Node, choice: String) -> void:
 			n.visible = choice == side
 
 static func holds(p: Vector3) -> bool:
-	return p.z < -110.0
+	# All authored sky islands lie east of x=-30. Reserve the far west for Willowmere.
+	return p.z < -110.0 and p.x > -70.0
 
 static func landing() -> Vector3:
 	return CENTRE + Vector3(0, 0, 15)

@@ -38,6 +38,8 @@ const LIST := {
 	"amber_seedbank": {"name": "Amber Seedbank", "kind": "greenhouse", "door": Vector3(137, 0, 33), "house": true},
 	"silverwind_herbarium": {"name":"Silverwind Herbarium","kind":"greenhouse","door":Vector3(124,0,-177),"house":true},
 	"bellkeeper_cottage": {"name":"Bellkeeper Cottage","kind":"home","door":Vector3(-9,0,12),"house":true},
+	"willow_reedmarket":{"name":"Reedmarket Rest","kind":"inn","door":Vector3(-112,0,-78.5),"streamed_door":true},
+	"willow_archive":{"name":"Willow Archive","kind":"archive","door":Vector3(-88,0,-85.7),"streamed_door":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -53,6 +55,7 @@ const INSCRIPTIONS := {
 	"reedwatch_house": "Three bells mark rising water; the fourth is rung only when the last traveler is home.",
 	"amber_seedbank": "Preserve the seeds, not the certainty. Every seed holds a possible season.",
 	"silverwind_herbarium":"The earliest gardeners grew roots in suspended baskets. Their journals disagree on whether the wind carried the seeds or the seeds carried the wind.",
+	"willow_archive":"The shellwrights preserved two accounts of the flood. One names a lost root; the other names a journey not yet taken.",
 }
 
 # Two one-time gathering nooks per district. Existing save flags.chests
@@ -108,6 +111,8 @@ static func active_lodge_counter(game: Node) -> String:
 	return ""
 
 ## What E does here: ["enter"|"leave"|"rest"|"chest"|"lodge", room id], or [].
+static func willow_counter(game:Node)->bool:
+	return at(game.player.global_position)=="willow_reedmarket" and game.player.global_position.distance_to(centre("willow_reedmarket")+Vector3(2.8,0,-1.2))<1.8
 static func action(game: Node) -> Array:
 	var p: Vector3 = game.player.global_position
 	var inside := at(p)
@@ -120,6 +125,8 @@ static func action(game: Node) -> Array:
 		return ["leave", inside]
 	if inside == "bellkeeper_cottage" and p.distance_to(centre(inside)+Vector3(0,0,-1.0)) < 2.0:
 		return ["furnish", inside]
+	if willow_counter(game):
+		return ["willow_shop",inside]
 	if _can_rest(inside) and p.distance_to(rest_spot(inside)) < 2.0:
 		return ["rest", inside]
 	if FINDS.has(inside):
@@ -142,6 +149,8 @@ static func prompt(game: Node) -> String:
 		return "[E]  Furnish your cottage"
 	if a[0] == "enter" and a[1] == "bellkeeper_cottage" and not Renaissance.home_owned(game.flags):
 		return "[E]  View cottage deed (300 Chimes)"
+	if a[0]=="willow_shop":
+		return "[E]  Browse Reedmarket provisions"
 	if a[0] == "lodge":
 		return "[E]  Talk to %s" % LodgeLife.LODGES[a[1]].keeper
 	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest", "inspect": "[E]  Read the local records", "gather": "[E]  Gather a Cloudgrove discovery"}[a[0]]
@@ -154,6 +163,9 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"willow_shop":
+			game.hud.windows.open("willow_shop")
+			return true
 		"furnish":
 			game.hud.windows.open("home")
 			return true
@@ -202,6 +214,10 @@ static func interact(game: Node) -> bool:
 static func build(world: Node) -> void:
 	for id in LIST:
 		var r: Dictionary = LIST[id]
+		if r.get("streamed_door",false):
+			if "--qa-eager-rooms" in OS.get_cmdline_user_args():
+				world.room_stream.ensure(id)
+			continue
 		if r.has("house"):
 			var roof: Material=world.mats.roof_blue if id in ["moonweave_reading","reedwatch_house","silverwind_herbarium"] else world.mats.roof_red
 			world._house(r.door + Vector3(0, 0, -1.9), 3.2, 2.6, 2.4, world.mats.plaster, roof)
@@ -230,6 +246,15 @@ static func _room(world: Node, id: String) -> void:
 	var c := centre(id)
 	var m: Dictionary = world.mats
 	var kind: String = LIST[id].kind
+	if id=="willow_reedmarket":
+		var label:=Label3D.new()
+		label.text="Reedmarket provisions"
+		label.font_size=27
+		label.pixel_size=.006
+		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		label.position=c+Vector3(2.8,1.8,-1.2)
+		world.add_child(label)
+		world._box(c+Vector3(2.8,.03,-1.2),Vector3(1.3,.06,1.3),world._glow(Color("b5dca0"),.3))
 	world._box(c + Vector3(0, -0.5, 0), Vector3(W, 1, D), m.wood)
 	world._box(c + Vector3(0, 1.4, -D / 2.0 - 0.25), Vector3(W + 1.0, 2.8, 0.5), m.plaster, true)
 	for side in [-1.0, 1.0]:

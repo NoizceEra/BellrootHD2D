@@ -3,6 +3,7 @@ extends RefCounted
 ## time gate, online state, race restrictions, or new required save fields.
 const Items := preload("res://scripts/items.gd")
 const ACTIONS := {
+    "willow_cook": {"name":"Willowmere: Brew Lilyglass Broth","zone":"Willowmere","cost":{"lantern_amber":1,"wickthread":2},"output":"lantern_broth","count":1,"note":"A tidewatch recipe brewed from Fen materials."},
     "angling": {"name": "Angling: Prepare a Shore Meal", "zone": "Reedmarsh", "cost": {"feather": 2}, "output": "stew", "count": 1, "note": "A careful reedbank cast and a prepared meal; feathers are used as tackle."},
     "herbalism": {"name": "Herbalism: Steep Root Tonic", "zone": "Weeping Roots", "cost": {"bark": 2, "mist": 1}, "output": "tonic", "count": 1, "note": "Root and mist make a modest field remedy."},
     "archiving": {"name": "Archiving: Preserve Field Copies", "zone": "Amber Fields", "cost": {"feather": 1, "bark": 1}, "output": "coins", "count": 20, "note": "Local caretakers pay a small fee for legible copies of their records, not historical certainty."},

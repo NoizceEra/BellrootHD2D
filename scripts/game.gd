@@ -21,6 +21,7 @@ const Dungeon := preload("res://scripts/dungeon.gd")
 const Zones := preload("res://scripts/zones.gd")
 const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
+const Fen:=preload("res://scripts/willowmere_fen.gd")
 const Willowmere := preload("res://scripts/willowmere.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
 const Look := preload("res://scripts/look.gd")
@@ -289,7 +290,7 @@ func _item_node(it: Dictionary) -> Node3D:
 func item_available(it: Dictionary) -> bool:
 	match it.type:
 		"dew":
-			return flags.dew == 0 and flags.chorlings.size() < Data.CHORLINGS.size()
+			return flags.dew==0 and Data.CHORLINGS.keys().any(func(id):return id not in flags.chorlings and chorling_available(id))
 		"sluice":
 			return not it.id in flags.sluices
 		"winch":
@@ -381,10 +382,15 @@ func gather_murmur(i: int) -> bool:
 	save_game()
 	return true
 
+func chorling_available(id:String)->bool:
+	if not Data.CHORLINGS.has(id):
+		return false
+	return not Data.CHORLINGS[id].get("willow",false) or Fen.phase(flags)==3
+
 ## The wild Chorling within reach, or "".
 func wild_chorling() -> String:
 	for id in chorlings:
-		if not id in flags.chorlings and player.global_position.distance_to(chorlings[id].global_position) < 2.2:
+		if chorling_available(id) and not id in flags.chorlings and player.global_position.distance_to(chorlings[id].global_position) < 2.2:
 			return id
 	return ""
 
@@ -954,6 +960,13 @@ func _on_enemy_died(e: Node) -> void:
 		player.refresh_stats()
 		hud.banner("%s proficiency %d" % [Skills.WEAPONS[held].name, Mastery.rank(flags, held)], "+%d%% damage with it" % roundi(Mastery.bonus(flags, held, "power") * 100.0))
 	player.gain_xp(e.xp)
+	if e.has_meta("fen_spawn") and Fen.holds(e.home):
+		var old:Dictionary=Fen.state(flags).duplicate(true)
+		if Fen.record(flags,str(e.get_meta("fen_spawn"))):
+			if not save_game():
+				flags.willowmere_journey=old
+			else:
+				hud.toast(Fen.objective(flags))
 
 func _on_player_died(_p: Node) -> void:
 	death_timer = 3.0
@@ -970,6 +983,8 @@ func _item_pos(id: String) -> Vector3:
 func quest_info() -> Array:
 	if dungeon != null and dungeon.inside():
 		return dungeon.objective()
+	if Fen.holds(player.global_position):
+		return ["The Listening Waters",Fen.objective(flags),Fen.goal(flags)]
 	var f := flags
 	if f.done:
 		if f.bells_restored.size() < Data.GUARDIANS.size():

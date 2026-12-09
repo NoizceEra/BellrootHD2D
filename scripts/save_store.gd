@@ -80,6 +80,32 @@ static func valid(data: Variant) -> bool:
 	var flags: Variant = data["flags"]
 	if not flags is Dictionary:
 		return false
+	if flags.has("willowmere_journey"):
+		var w:Variant=flags.willowmere_journey
+		if not w is Dictionary or not _whole(w.get("phase",-1)) or int(w.phase)>3:
+			return false
+		if not _text_list(w.get("defeated",[])) or not _text_list(w.get("sluices",[])):
+			return false
+		var foes:Array=w.get("defeated",[])
+		var sluices:Array=w.get("sluices",[])
+		if foes.size()>5 or sluices.size()>2 or not foes.all(func(id):return id in ["wick_west","wick_east","wick_north","burl","shell"]) or not sluices.all(func(id):return id in ["west","east"]):
+			return false
+		if foes.size()!=Array(foes).reduce(func(acc,id):return acc if id in acc else acc+[id],[]).size() or sluices.size()!=Array(sluices).reduce(func(acc,id):return acc if id in acc else acc+[id],[]).size():
+			return false
+		if not w.get("choice","") in ["","preserve","share"] or not w.get("patrol",false) is bool or not _whole(w.get("patrols",0)) or int(w.get("patrols",0))>9999:
+			return false
+		if w.get("patrol",false) and int(w.phase)!=3:
+			return false
+		if int(w.phase)==3 and (w.get("choice","")=="" or sluices.size()!=2):
+			return false
+		if int(w.phase)<3 and (w.get("choice","")!="" or int(w.get("patrols",0))!=0):
+			return false
+		if int(w.phase)<2 and not sluices.is_empty():
+			return false
+		if int(w.phase)==2 and not ["wick_west","wick_east","wick_north","shell"].all(func(id):return id in foes):
+			return false
+		if int(w.phase)==3 and not w.get("patrol",false) and not foes.is_empty():
+			return false
 	if flags.has("renaissance"):
 		var r: Variant = flags.renaissance
 		if not r is Dictionary:
@@ -94,7 +120,7 @@ static func valid(data: Variant) -> bool:
 			return false
 		if r.has("contract_ready") and not r.contract_ready is bool:
 			return false
-		if r.has("contract") and not r.contract in ["", "sunken", "forge", "deep"]:
+		if r.has("contract") and not r.contract in ["", "sunken", "forge", "deep","siltvault"]:
 			return false
 		if r.has("pledge") and not r.pledge in ["", "keepers", "wayfarers"]:
 			return false

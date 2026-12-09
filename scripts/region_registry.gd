@@ -2,6 +2,7 @@ extends RefCounted
 ## Canonical descriptor catalog. Builders remain trusted core scripts;
 ## optional assets never decide collision, entry eligibility or progression.
 const Cloud:=preload("res://scripts/cloudgrove.gd")
+const Fen:=preload("res://scripts/willowmere_fen.gd")
 const Willow:=preload("res://scripts/willowmere.gd")
 const Zones:=preload("res://scripts/zones.gd")
 const Rooms:=preload("res://scripts/interiors.gd")
@@ -10,12 +11,15 @@ var entries:Dictionary={}
 func _init()->void:
 	entries["cloudgrove"]={"id":"cloudgrove","name":Cloud.NAME,"kind":"kingdom","version":VERSION,"arrival":Cloud.landing(),"entry_level":Cloud.LEVEL,"entry_fee":Cloud.FEE,"optional_packs":["falling-leaves"],"builder":"cloudgrove","residency":"on_demand"}
 	entries["willowmere"]={"id":"willowmere","name":Willow.NAME,"kind":"kingdom","version":VERSION,"arrival":Willow.landing(),"entry_level":Willow.LEVEL,"entry_fee":0,"optional_packs":["fog"],"builder":"willowmere","residency":"on_demand"}
+	entries["willowmere_fen"]={"id":"willowmere_fen","name":"Lilyglass Fen","kind":"kingdom","version":VERSION,"arrival":Fen.landing(),"entry_level":Willow.LEVEL,"entry_fee":0,"optional_packs":["fog"],"builder":"willowmere_fen","residency":"on_demand"}
 	for id in Zones.DUNGEONS:
 		var d:Dictionary=Zones.DUNGEONS[id]
 		var key:String="dungeon:"+id
 		entries[key]={"id":key,"name":d.name,"kind":"dungeon","version":VERSION,"arrival":Zones.arena(id),"entry_level":d.level,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}
 func destination(pos:Vector3)->String:
 	# Preserve legacy save and world coordinate classification.
+	if Fen.holds(pos):
+		return "willowmere_fen"
 	if Willow.holds(pos):
 		return "willowmere"
 	if Cloud.holds(pos):
@@ -26,6 +30,8 @@ func destination(pos:Vector3)->String:
 			if d.kind=="dungeon" and absf(pos.x-d.arrival.x)<=23.0:
 				return id
 	var room:=Rooms.at(pos)
+	if room!="" and Willow.reedgate_holds(Rooms.LIST[room].door):
+		return "willowmere"
 	if room!="" and Cloud.holds(Rooms.LIST[room].door):
 		return "cloudgrove"
 	return ""
@@ -36,4 +42,4 @@ func report()->Dictionary:
 		var pos:Vector3=d.arrival
 		d.arrival=[pos.x,pos.y,pos.z]
 		result.append(d)
-	return {"schema":VERSION,"destinations":result,"mainland_residency":"resident","interiors":Rooms.LIST.size(),"layout_modules":["silverwind_gardens","willowmere_reedgate"]}
+	return {"schema":VERSION,"destinations":result,"mainland_residency":"resident","interiors":Rooms.LIST.size(),"layout_modules":["silverwind_gardens","willowmere_reedgate","willowmere_lilyglass"]}

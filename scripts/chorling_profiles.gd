@@ -3,6 +3,7 @@
 const Data := preload("res://scripts/data.gd")
 
 const PROFILES := {
+	"lilychime":{"role":"Battle resource support","skill":"Lilyglass Echo","active":"During combat, restores 12% maximum mana when your mana is below half.","passive":"Stillwater Shell: 3% additional damage resistance.","clue":"Restore the Listening Waters in Lilyglass Fen, then offer a Dewberry near the return skiff.","stat":"ward","amount":.03},
 	"drizzlet": {"role": "Ranged control", "skill": "Rain Spit",
 		"active": "Spits an icy water jet at an engaged foe, dealing damage and slowing it.",
 		"passive": "Flowing Breath: skills cost 6% less.",
@@ -54,7 +55,7 @@ static func bonus(flags: Dictionary, key: String) -> float:
 	var profile: Dictionary = PROFILES[id]
 	return profile.amount if profile.stat == key else 0.0
 
-const COOLDOWNS := {"drizzlet":4.0,"puffernote":10.0,"mossbell":5.0,"hushcap":9.0,"cindersong":1.6,"knockroot":7.0,"thundersnoot":9.0,"glimmermoth":6.0}
+const COOLDOWNS := {"drizzlet":4.0,"puffernote":10.0,"mossbell":5.0,"hushcap":9.0,"cindersong":1.6,"knockroot":7.0,"thundersnoot":9.0,"glimmermoth":6.0,"lilychime":12.0}
 const BOND_CAP := 30
 static func bond(flags:Dictionary,id:String)->int:
 	var data:Variant=flags.get("chorling_bond",{})

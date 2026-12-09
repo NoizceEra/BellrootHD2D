@@ -1,5 +1,6 @@
 extends RefCounted
 ## Independent solo kingdom slice, streamed only when visited.
+const Fen:=preload("res://scripts/willowmere_fen.gd")
 const Module := preload("res://scripts/region_module.gd")
 const Cloud := preload("res://scripts/cloudgrove.gd")
 const Hero := preload("res://scripts/hero.gd")
@@ -14,6 +15,8 @@ const SITES := {
 	"willowmere_shell":{"at":Vector3(0,0,-12),"name":"Shellwright Testimony","note":"The shellwrights speak of a branch beneath the waters, not lost, but sleeping."}
 }
 static func holds(p: Vector3) -> bool:
+	return reedgate_holds(p) or Fen.holds(p)
+static func reedgate_holds(p:Vector3)->bool:
 	return absf(p.x-CENTRE.x)<=20.8 and absf(p.z-CENTRE.z)<=18.8
 static func landing() -> Vector3:
 	return CENTRE+Vector3(0,0,15)
@@ -23,7 +26,10 @@ static func complete(flags: Dictionary) -> bool:
 	return SITES.keys().all(func(id):return id in flags.get("inspected_sites",[]))
 static func prompt(game: Node) -> String:
 	var p: Vector3=game.player.global_position
-	if holds(p):
+	var fen_prompt:=Fen.prompt(game)
+	if fen_prompt!="":
+		return fen_prompt
+	if reedgate_holds(p):
 		if p.distance_to(landing())<2.0:
 			return "[E]  Return to Chimecross"
 		for id in SITES:
@@ -35,6 +41,8 @@ static func prompt(game: Node) -> String:
 static func interact(game: Node) -> bool:
 	if prompt(game)=="" or game.dungeon.inside():
 		return false
+	if Fen.interact(game,complete(game.flags)):
+		return true
 	if game.in_combat() or not game.player.alive:
 		game._deny("Cannot travel or read while in combat")
 		return true
@@ -66,8 +74,11 @@ static func interact(game: Node) -> bool:
 static func _resident(world: Node, id: String, pos: Vector3, name: String) -> void:
 	if not ResourceLoader.exists("res://art/heroes/"+id+".png","Texture2D"):
 		return
-	var sprite := Sprite3D.new()
-	sprite.name = id
+	var sprite:=preload("res://scripts/willow_resident.gd").new()
+	sprite.name=id
+	sprite.sheet_id=id
+	sprite.anchor=pos
+	sprite.player=world.game.player if is_instance_valid(world.game) else null
 	sprite.texture = Hero.sheet_frame(id,0,0)
 	sprite.pixel_size = Hero.PIXEL
 	sprite.offset = Vector2(0,Hero.CELL/2.0-Hero.FEET)
@@ -164,6 +175,12 @@ static func build(world: Node) -> void:
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory")
 	_resident(world,"turtle_talla",CENTRE+Vector3(0.9,0,-12.9),"Talla - Shellwright")
 	_resident(world,"owl_archivist",CENTRE+Vector3(13.2,0,3.2),"Archivist - Conservatory Record")
+	Cloud._landmark_label(world,Fen.GATE+Vector3(0,2.3,0),"Lilyglass Fen skiff")
+	world._box(Fen.GATE+Vector3(0,.05,0),Vector3(2.6,.10,1.4),mats.wood)
+	for id in ["willow_reedmarket","willow_archive"]:
+		var room:Dictionary=preload("res://scripts/interiors.gd").LIST[id]
+		world._box(room.door+Vector3(0,.04,0),Vector3(1.6,.08,.8),mats.gold)
+
 	for x in [-20.0,20.0]:
 		world._box(CENTRE+Vector3(x,.4,0),Vector3(.45,.8,36),mats.wood,true)
 	for z in [-18.0,18.0]:

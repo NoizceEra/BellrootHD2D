@@ -107,6 +107,7 @@ const CHORLINGS := {
 	"knockroot": {"name": "Knockroot", "spot": Vector3(52, 0, 27), "color": Color("e0b888"), "tip": "Knocks foes silly and cracks their armour"},
 	"thundersnoot": {"name": "Thundersnoot", "spot": Vector3(92, 0, -20), "color": Color("ffe86a"), "tip": "Slow, mighty thunder sneezes"},
 	"glimmermoth": {"name": "Glimmermoth", "spot": Vector3(14, 0, -16), "color": Color("e0c8ff"), "tip": "Lights up foes so they take more damage"},
+	"lilychime":{"name":"Lilychime","spot":Vector3(-104,0,-122),"color":Color("b3eac5"),"tip":"Restores mana during battle","art":"puffernote","tint":Color("c5f0a0"),"willow":true},
 }
 
 ## Murmurs: shy fragments of the broken weather-song, tucked away across the map.

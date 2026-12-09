@@ -79,3 +79,12 @@ Final isolated Web export passed: PCK 65206808 bytes, WASM 39514754 bytes, combi
 ![Chorling renewal, actual rendered sprites](images/chorling-renewal.png)
 
 Final polish Web export: 104,756,650 bytes combined PCK and WASM (99.904 MiB); raw native Web export succeeded. Final native regression: 538/538 PASS, zero failures; no physical phone or hosted browser certification.
+
+
+## Renaissance Wave 8 ? Living Kingdoms (2026-12-09)
+
+- Advanced REN-04/05/08/09/12/13: Lilyglass Fen (48 x 42, 89 authored placements, 183 streamed root children), skiff travel from Reedgate, five regional encounters, Listening Waters chapter, two repairs, permanent testimony choice, repeatable patrol, two one-time gathering nodes and local recipe.
+- Reedmarket Inn and Willow Archive interiors, merchant transactions with save rollback, lightweight resident animation. Ninth Chorling Lilychime reuses tinted Puffernote art; unique mana support skill. Siltbound Vault: three floors, level 14 and completed chapter gate, first-clear cache and Siltbound Survey expedition.
+- Region streaming unregisters evicted encounters; corrected Cloudgrove classification to avoid Fen reputation and wrong-map authority. Save validation covers quest phases and unique encounter credit. Local-only rewards and combat; no shared authority or paid services added. Legacy safe dock reload retained.
+- Verification: 539 native regression checks passed (zero failures); focused Lite and Full smoke tests passed, 1,903 reachable collision-grid cells and actual movement verified; 6 server compatibility checks passed. Native arrival, overview and vault renders succeeded; Web export 104,789,046 bytes (99.935 MiB), below 100 MiB. Focused test shutdown reports 15 ObjectDB instances; runtime encounter registry eviction verified, shutdown cleanup remains open. No physical-device or hosted multiplayer acceptance yet.
+- Next: shared-world region/companion/reward authority, device QA, package-budget optimization, richer NPC schedules and original regional art. Production promotion remains gated.
