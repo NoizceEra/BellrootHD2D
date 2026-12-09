@@ -78,7 +78,7 @@ test("Harmony Bell verified-character reward is server-issued, atomic and isolat
  assert.equal(calls[0].xp,12);
  assert.equal(calls[0].coins,3);
  assert.deepEqual(calls[0].items,{});
- assert.deepEqual(calls[0].quests,{});
+ assert.deepEqual(calls[0].quests,{harmony_vigil:1});
  assert.match(calls[0].mutationId,/^[a-f0-9-]{36}$/);
  assert(out.some(m=>m.type==="progression_reward"&&m.source==="chimecross_harmony_bell"&&m.scope==="verified_character"));
  const before=calls.length;

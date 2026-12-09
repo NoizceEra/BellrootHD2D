@@ -4,6 +4,7 @@
 const {createHash,randomUUID}=require("node:crypto");
 const {advanceXp,REWARD_ITEM,REWARD_QUEST}=require("./world_repository");
 const {loadoutFor}=require("./world_loadout");
+const {questJournal}=require("./world_quests");
 const REWARD=Object.freeze({xp:30,coins:6,item:REWARD_ITEM,quantity:1,quest:REWARD_QUEST});
 const SKY_REWARD=Object.freeze({xp:48,coins:10,item:"driftglass",quantity:1,quest:"sky_warden_vigil"});
 const BELL_REWARD=Object.freeze({xp:12,coins:3});
@@ -25,7 +26,7 @@ function createWorldProgression({send,peers,repository=null}){
   const trial=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
   return {type:"progression_state",scope:stored?"verified_character":"session_only",
    level:trial.level,xp:trial.xp,coins:trial.coins,inventory:{...trial.inventory},quests:{...trial.quests},
-   next_level_xp:trial.level>=50?0:60+trial.level*60,loadout:loadoutFor(peer),
+   next_level_xp:trial.level>=50?0:60+trial.level*60,loadout:loadoutFor(peer),journal:questJournal(trial),
    note:stored?"Character reward stored by server":"Trial rewards reset when the connection ends"};
  };
  function onJoin(ws,peer){
@@ -103,7 +104,7 @@ function createWorldProgression({send,peers,repository=null}){
     try{
      const receipt=await repository.applyEarnedReward({accountId:peer.accountId,
       characterId:selected,mutationId,
-      xp:BELL_REWARD.xp,coins:BELL_REWARD.coins,items:{},quests:{}});
+      xp:BELL_REWARD.xp,coins:BELL_REWARD.coins,items:{},quests:{harmony_vigil:1}});
      if(!current(ws,peer,selected,epoch))continue;
      const snapshot=await repository.progressionForAccount(peer.accountId,selected);
      if(!current(ws,peer,selected,epoch))continue;
@@ -120,6 +121,7 @@ function createWorldProgression({send,peers,repository=null}){
     const current=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
     const raised=advanceXp(current.level,current.xp,BELL_REWARD.xp);
     current.level=raised.level;current.xp=raised.xp;current.coins+=BELL_REWARD.coins;
+    current.quests.harmony_vigil=Math.min(5,(current.quests.harmony_vigil||0)+1);
     peer.trialProgress=current;
     send(ws,{type:"progression_reward",scope:"session_only",source:"chimecross_harmony_bell",
      earned:{...BELL_REWARD},revision});
@@ -128,6 +130,33 @@ function createWorldProgression({send,peers,repository=null}){
   }
   return results;
  }
- return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,stateOf};
+ async function awardDungeon(runId,entries){
+  // Capture identities before any await; never redirect a payout on character switch.
+  const targets=entries.map(([ws,p])=>({ws,p,account:p.accountId,character:p.characterId,epoch:p.selectionEpoch||0}));
+  const results=await Promise.allSettled(targets.map(async({ws,p,account,character,epoch})=>{
+   if(account&&repository&&character){
+    // Per-run receipt and first-clear bonus commit together in the repository.
+    const repeatId=rewardId("underroot-"+runId,0,character);
+    const receipt=await repository.applyEarnedReward({accountId:account,characterId:character,mutationId:repeatId,xp:80,coins:15,items:{vault_shard:1},quests:{underroot_clear:1}});
+    const snapshot=await repository.progressionForAccount(account,character);
+    if(!current(ws,p,character,epoch))return;
+    p.trialProgress=snapshot;p.progressionCharacterId=character;p.progressionEpoch=epoch;
+    send(ws,{type:"progression_reward",source:"underroot_vault",scope:"verified_character",earned:receipt.earned||{xp:80,coins:15,vault_shard:1},receipt_id:repeatId,duplicate:!!receipt.duplicate});
+    send(ws,stateOf(p,true));
+   }else if(!account){
+    const seen=p.dungeonReceipts||(p.dungeonReceipts=new Set());
+    if(seen.has(runId))return;
+    const state=p.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
+    const first=!state.quests.underroot_clear,raised=advanceXp(state.level,state.xp,80+(first?60:0));
+    state.level=raised.level;state.xp=raised.xp;state.coins+=15+(first?20:0);
+    state.inventory.vault_shard=(state.inventory.vault_shard||0)+1;state.quests.underroot_clear=Math.min(5,(state.quests.underroot_clear||0)+1);
+    seen.add(runId);p.trialProgress=state;
+    send(ws,{type:"progression_reward",source:"underroot_vault",scope:"session_only",earned:{xp:80+(first?60:0),coins:15+(first?20:0),vault_shard:1},receipt_id:runId});
+    send(ws,stateOf(p));
+   }
+  }));
+  if(results.some(r=>r.status==="rejected"))throw Error("dungeon_reward_unavailable");
+ }
+ return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,stateOf};
 }
 module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD};

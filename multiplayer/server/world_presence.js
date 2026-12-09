@@ -10,6 +10,7 @@ const { TICK_MS,SPAWN,normalizeIntent,advance,mapConfig,standable }=require("./w
 const { createWorldSocial }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
 const {SKY_WARDEN}=require("./world_enemy_ai");
+const {createDungeons}=require("./world_dungeons");
 const {sanitizeLook}=require("./world_appearance");
 const {loadoutFor}=require("./world_loadout");
 const { createWorldParties }=require("./world_parties");
@@ -48,6 +49,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    config:map==="cloudgrove"?SKY_WARDEN:null,
    onDefeat:(contributors,revision,source)=>inst.progression.awardDefeat(contributors,revision,source)});
   inst.parties=createWorldParties({send:emit,peers,near});
+  inst.dungeons=createDungeons({send:emit,peers,onClear:(id,entries)=>inst.progression.awardDungeon(id,entries),onEnter:p=>{inst.encounter.onCharacterSwitch(p);inst.interactables.onCharacterSwitch(p)}});
   inst.interactables=createWorldInteractables({send:emit,peers,
    onComplete:(participants,revision)=>inst.progression.awardBellActivation(participants,revision)});
   instances.set(inst.key,inst);
@@ -64,7 +66,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   }
   return best||makeInstance(map,highest+1);
  }
- function retire(inst){if(inst.n>1&&inst.peers.size===0)instances.delete(inst.key)}
+ function retire(inst){if(inst.n>1&&inst.peers.size===0&&inst.dungeons.count()===0)instances.delete(inst.key)}
  for(const m of MAPS)makeInstance(m,1);
  function syncAOI(ws,peer){
   if(!activeWorld(peer))return;
@@ -91,10 +93,10 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const ticker=setInterval(()=>{
   const now=Date.now(),elapsed=Math.min(150,now-lastTick);lastTick=now;
   for(const inst of instances.values()){
-  inst.encounter.update();if(inst.map===DEFAULT_MAP)inst.interactables.update();
+  inst.encounter.update();if(inst.map===DEFAULT_MAP){inst.interactables.update();inst.dungeons.update();retire(inst);}
   for(const [ws,peer] of inst.peers){
    if(!peer.joined||peer.mode!=="input_v1"||peer.accountId&&repository&&!peer.characterId)continue;
-   if(advance(peer,elapsed,now,mapConfig(inst.map)))moveNotice(ws,peer);
+   if(!inst.dungeons.locked(peer)&&advance(peer,elapsed,now,mapConfig(inst.map)))moveNotice(ws,peer);
    // Acks describe the authoritative position but must never flood a client
    // that is unable to keep up (background tab, slow phone, flaky connection).
    if(ws.readyState===WebSocket.OPEN&&ws.bufferedAmount<65536&&
@@ -159,14 +161,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(!name||!CLASSES.has(classId)){emit(ws,{type:"error",code:"invalid_identity"});return}
     const map=typeof msg.map==="string"&&MAPS.has(msg.map)?msg.map:DEFAULT_MAP;
     const inst=place(map,msg.instance);
-    peer.inst=inst;inst.peers.set(ws,peer);peer.regionalCombat=msg.regional_combat===true;
+    peer.inst=inst;inst.peers.set(ws,peer);peer.regionalCombat=msg.regional_combat===true;peer.dungeonEnabled=map===DEFAULT_MAP&&msg.dungeons===true;
     const spawn=mapConfig(map).spawn;peer.x=spawn.x;peer.z=spawn.z;
     peer.joined=true;peer.id=authenticatedId||resumed?.id||randomUUID();peer.name=name;peer.classId=classId;peer.look=sanitizeLook(msg.look,classId);
     // Authenticated character data never accepts client-owned positions.
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:["presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||peer.regionalCombat?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1"]:[])],
+      features:[...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||peer.regionalCombat?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     emit(ws,welcome);
@@ -176,7 +178,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      inst.social.onJoin(ws,peer);
      if(inst.map===DEFAULT_MAP||peer.regionalCombat)inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
     }
-    inst.progression.onJoin(ws,peer);
+    inst.progression.onJoin(ws,peer);if(activeWorld(peer))inst.dungeons.onJoin(ws,peer);
     if(peer.accountId && repository){
       try {emit(ws,{type:"account_ready",characters:await repository.listCharacters(peer.accountId)})}
       catch {emit(ws,{type:"error",code:"account_storage_unavailable"})}
@@ -188,6 +190,11 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","party_invite","party_accept","appearance","save_get","save_put"].includes(msg.type)){
     emit(ws,{type:"error",code:"character_selection_required"});return;
    }
+   if(typeof msg.type==="string"&&msg.type.startsWith("dungeon_")){
+    if(peer.accountId&&repository&&!loadoutFor(peer).ready){emit(ws,{type:"error",code:"loadout_not_ready"});return;}
+    if(peer.inst.dungeons.handle(ws,peer,msg))return;
+   }
+   if(peer.inst.dungeons.locked(peer)&&["encounter_strike","encounter_skill","encounter_support","world_interact","party_invite","party_accept","party_leave"].includes(msg.type)){emit(ws,{type:"error",code:"dungeon_active"});return;}
    if(msg.type==="appearance"){
     const look=sanitizeLook(msg.look,peer.classId);
     if(look!==msg.look){emit(ws,{type:"error",code:"invalid_appearance"});return}
@@ -249,7 +256,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        const inst=peer.inst;
        const previouslySelected=Boolean(peer.characterId);
        inst.interactables.onCharacterSwitch(peer);
-       inst.encounter.onCharacterSwitch(peer);
+       inst.encounter.onCharacterSwitch(peer);if(previouslySelected&&peer.characterId!==char.character_id)inst.dungeons.onSwitch(peer);
        peer.selectionEpoch=(peer.selectionEpoch||0)+1;
        peer.trialProgress=null;peer.progressionCharacterId=null;peer.progressionEpoch=null;
        peer.characterId=char.character_id;peer.name=char.handle;peer.classId=char.calling;peer.look=sanitizeLook(null,char.calling);
@@ -260,6 +267,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        // stored row: clients teleport to this position and pick their map from it.
        emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer);
+       inst.dungeons.onJoin(ws,peer);
        inst.social.onJoin(ws,peer);
        if(inst.map===DEFAULT_MAP||peer.regionalCombat)inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
        moveNotice(ws,peer);
@@ -277,6 +285,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(peer.mode==="input_v1"){
     if(msg.type==="position"){emit(ws,{type:"error",code:"input_required"});return}
     if(msg.type==="input"){
+     if(peer.inst.dungeons.locked(peer)){peer.dx=0;peer.dz=0;return;}
      const input=normalizeIntent(msg);
      if(!input){emit(ws,{type:"error",code:"invalid_input"});return}
      if(input.seq<=peer.seq)return;
@@ -299,7 +308,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   });
   ws.on("close",()=>{
    const inst=peer.inst;
-   if(inst){inst.parties.onDisconnect(ws,peer);inst.interactables.onDisconnect(ws,peer);inst.encounter.onDisconnect(peer)}
+   if(inst){inst.parties.onDisconnect(ws,peer);inst.interactables.onDisconnect(ws,peer);inst.encounter.onDisconnect(peer);inst.dungeons.onDisconnect(peer)}
    clearTimeout(timeout);everyone.delete(ws);
    if(inst){
     inst.peers.delete(ws);

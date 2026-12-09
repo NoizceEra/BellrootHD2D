@@ -5,6 +5,7 @@ const Visual := preload("res://scripts/online_visual.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const ChatUI := preload("res://scripts/world_chat_ui.gd")
 const EncounterUI := preload("res://scripts/world_encounter_ui.gd")
+const DungeonUI := preload("res://scripts/world_dungeon_ui.gd")
 const ConnectionUI := preload("res://scripts/world_connection_ui.gd")
 const ProgressUI := preload("res://scripts/world_progression_ui.gd")
 const BellUI := preload("res://scripts/world_bell_ui.gd")
@@ -23,6 +24,8 @@ var send_elapsed := 0.0
 var peers := {}
 var guest_session := ""
 var chat_ui: CanvasLayer
+var dungeon_ui: CanvasLayer
+var dungeons_enabled := false
 var encounter_ui: CanvasLayer
 var encounter_actor: Node3D
 var connection_ui: CanvasLayer
@@ -168,7 +171,7 @@ func _equipped_look() -> String:
 	return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -313,6 +316,16 @@ func _peer_id_for_name(name: String) -> String:
 	return found
 
 func _submit_chat(channel: String, message: String) -> void:
+	if message == "/vault":
+		if dungeons_enabled:
+			_send({"type":"dungeon_open"})
+		else:
+			chat_ui.show_notice("The Underroot Vault is available in Chimecross.")
+		return
+	if message == "/quests":
+		if progression_ui != null and is_instance_valid(progression_ui):
+			progression_ui.toggle_ledger()
+		return
 	if message in ["/gear", "/loot"]:
 		if progression_ui != null and is_instance_valid(progression_ui):
 			progression_ui.toggle_ledger()
@@ -389,6 +402,13 @@ func shared_skill_cast(slot: int) -> void:
 	if last_server_position.distance_to(center) <= 4.5:
 		_send({"type":"encounter_skill","target_id":str(encounter_state.get("id", "grove_sentinel")),"slot":slot})
 
+func _attach_dungeon() -> void:
+	if dungeon_ui != null and is_instance_valid(dungeon_ui):
+		return
+	dungeon_ui = DungeonUI.new()
+	add_child(dungeon_ui)
+	dungeon_ui.requested.connect(func(packet: Dictionary): _send(packet))
+
 func _attach_encounter() -> void:
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		return
@@ -433,6 +453,10 @@ func _clear() -> void:
 	pending_party_invite = ""
 	party_member_count = 0
 	encounter_state.clear()
+	dungeons_enabled = false
+	if dungeon_ui != null and is_instance_valid(dungeon_ui):
+		dungeon_ui.queue_free()
+	dungeon_ui = null
 	if encounter_actor != null and is_instance_valid(encounter_actor):
 		encounter_actor.queue_free()
 	encounter_actor = null
@@ -575,6 +599,7 @@ func _receive(data: Dictionary) -> void:
 			awaiting_character = authed and "character_storage_v1" in data.get("features", [])
 			create_attempts = 0
 			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
+			dungeons_enabled = "dungeons_v1" in data.get("features", [])
 			appearance_enabled = "world_appearance_v1" in data.get("features", [])
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
@@ -661,7 +686,7 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var earned: Dictionary = data.get("earned", {})
 				var source := str(data.get("source", "grove_sentinel"))
-				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else ("Sky Warden" if source == "sky_warden" else "Grove Sentinel")
+				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else ("Sky Warden" if source == "sky_warden" else ("Underroot Vault" if source == "underroot_vault" else "Grove Sentinel"))
 				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
 		"world_interactable_state":
 			if data.get("id", "") == "chimecross_harmony_bell":
@@ -677,6 +702,14 @@ func _receive(data: Dictionary) -> void:
 						game.combat.ring(Vector3(2.2, 0.65, 1.8), 2.6, Color("eac77b"))
 					if chat_ui != null and is_instance_valid(chat_ui):
 						chat_ui.show_notice("Chimecross Harmony awakened by two adventurers!")
+		"dungeon_state":
+			_attach_dungeon()
+			dungeon_ui.apply_state(data)
+		"dungeon_closed":
+			if dungeon_ui != null and is_instance_valid(dungeon_ui):
+				dungeon_ui.close_panel()
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice(str(data.get("notice", "Expedition closed.")))
 		"encounter_resources":
 			if encounter_ui != null and is_instance_valid(encounter_ui):
 				encounter_ui.apply_resources(data)

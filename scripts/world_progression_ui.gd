@@ -8,6 +8,7 @@ var xp_bar: ProgressBar
 var inventory: Label
 var quest: Label
 var sky_inventory: Label
+var journal_label: Label
 var quest_bar: ProgressBar
 var scope_label: Label
 var loadout_label: Label
@@ -65,6 +66,10 @@ func _ready() -> void:
 	sky_inventory = Label.new()
 	sky_inventory.add_theme_font_size_override("font_size", 12)
 	v.add_child(sky_inventory)
+	journal_label = Label.new()
+	journal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	journal_label.add_theme_font_size_override("font_size", 11)
+	v.add_child(journal_label)
 	loadout_label = Label.new()
 	loadout_label.add_theme_font_size_override("font_size", 12)
 	loadout_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -114,6 +119,12 @@ func apply_state(data: Dictionary) -> void:
 			loadout_label.text += "\nFull Chorus kit unlocked"
 	var quests: Dictionary = data.get("quests", {})
 	sky_inventory.text = "Driftglass: %d / Sky Vigil: %d of 5" % [int(owned.get("driftglass", 0)), clampi(int(quests.get("sky_warden_vigil", 0)), 0, 5)]
+	var lines: Array[String] = []
+	for chain in data.get("journal", []):
+		lines.append(str(chain.get("name", "Quest")) + (" / Complete" if chain.get("complete", false) else ""))
+		for objective in chain.get("steps", []):
+			lines.append("  %s: %d/%d" % [str(objective.get("name", "")), int(objective.get("progress", 0)), int(objective.get("goal", 1))])
+	journal_label.text = "Vault Shards: %d\n%s" % [int(owned.get("vault_shard", 0)), "\n".join(lines)]
 	var victories := clampi(int(quests.get("grove_vigil", 0)), 0, 5)
 	quest.text = "Grove Vigil  ✦  Complete!" if victories >= 5 else "Grove Vigil  ·  %d / 5 victories" % victories
 	quest_bar.value = victories
@@ -135,10 +146,12 @@ func show_reward(data: Dictionary) -> void:
 		return
 	var earned: Dictionary = data.get("earned", {})
 	var source := str(data.get("source", "grove_sentinel"))
-	var caption := "HARMONY BELL" if source == "chimecross_harmony_bell" else ("SKY WARDEN" if source == "sky_warden" else "GROVE SENTINEL")
+	var caption := "HARMONY BELL" if source == "chimecross_harmony_bell" else ("SKY WARDEN" if source == "sky_warden" else ("UNDERROOT VAULT" if source == "underroot_vault" else "GROVE SENTINEL"))
 	var leaf_text := "   ·   +%d Sentinel Leaf" % int(earned.get("sentinel_leaf", 0)) if int(earned.get("sentinel_leaf", 0)) > 0 else ""
 	if int(earned.get("driftglass", 0)) > 0:
 		leaf_text += " / +%d Driftglass" % int(earned.get("driftglass", 0))
+	if int(earned.get("vault_shard", 0)) > 0:
+		leaf_text += " / +%d Vault Shard" % int(earned.get("vault_shard", 0))
 	event_label.text = "%s  ·  +%d XP  ·  +%d Bells%s" % [
 		caption, int(earned.get("xp", 0)), int(earned.get("coins", 0)), leaf_text]
 	if reward_tween != null and reward_tween.is_running():

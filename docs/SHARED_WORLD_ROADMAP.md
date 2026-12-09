@@ -150,3 +150,12 @@ See [M30.3 implementation checkpoint](M30_3_SHARED_VITALS.md).
 - [ ] Exact production release + live protocol audit; full visual browser/mobile and operational backup gates remain independent.
 - [ ] General manual equipment selection, all 220 abilities, region-wide enemy groups, complete item economy and player trading remain future scope.
 See [regional implementation](M30_4_5_REGIONAL_COMBAT.md), [release gate](M30_6_RELEASE_GATE.md), [M31 plan](M31_REGIONAL_QUESTS_AND_DUNGEONS.md).
+
+### M31 — Regional quest and private cooperative expedition
+- [x] Server-derived objective journal and durable Harmony Bell progress.
+- [x] Consent-based private 2–4 player expedition, bounded lifecycle, same-instance identity rejoin.
+- [x] Two rune attunements, two waves, shared vitals and support, checkpoint and timed dodge.
+- [x] Atomic first/repeat clear loot, XP, currency and quest receipt.
+- [x] Native Godot overlay/journal smoke and Web export.
+- [ ] Full production acceptance, physical browser/mobile and backup/restore, navigable 3D dungeon content.
+See [M31 implementation](M31_IMPLEMENTATION_ACCEPTANCE.md), [M32 plan](M32_FRIENDS_GUILDS_SOCIAL.md).

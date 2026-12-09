@@ -157,3 +157,9 @@ See [M30_3_SHARED_VITALS.md](M30_3_SHARED_VITALS.md). Server-owned shared HP, sh
 
 ## M31 — Regional quests and cooperative dungeons (next implementation milestone)
 See [M31 plan](M31_REGIONAL_QUESTS_AND_DUNGEONS.md). M30 core regional slice implemented; outstanding full browser/mobile and operational gates remain explicit. M31 is planned, not represented as shipped.
+
+### M31.1–M31.6 — Initial quest and private expedition slice
+[Implementation and acceptance](M31_IMPLEMENTATION_ACCEPTANCE.md): server-derived regional journals, consent-based Underroot Vault (two waves and cooperative runes), atomic first/repeat clear rewards, private reconnect and Godot overlay. Full traversable dungeon content, device/ops acceptance and production verification remain explicit gates.
+
+## M32 — Friends, guilds and social progression (next plan)
+See [M32 plan](M32_FRIENDS_GUILDS_SOCIAL.md). M31 remaining gates carry forward; M32 not yet implemented.

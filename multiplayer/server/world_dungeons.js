@@ -1,0 +1,125 @@
+"use strict";
+const {randomUUID}=require("node:crypto");
+const {createCombatResources}=require("./world_combat_resources");
+const {createVitals,SUPPORT,REVIVE}=require("./world_combat_vitals");
+const {damageWithLoadout}=require("./world_loadout");
+const GATE={x:.6,z:1.8}, CAP=4, TTL=60000, RUN_MS=300000;
+const WAVES=[{name:"Rootbound Guardian",hp:90},{name:"Vault Keeper",hp:150}];
+function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=()=>{}}){
+ const runs=new Map(),membership=new Map();
+ const valid=p=>p?.joined&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&p.dungeonEnabled;
+ const identity=p=>({id:p.id,accountId:p.accountId||null,characterId:p.characterId||null});
+ const same=(a,p)=>a&&a.id===p.id&&a.accountId===(p.accountId||null)&&a.characterId===(p.characterId||null);
+ const entry=p=>{const r=runs.get(membership.get(p.id));return same(r?.roster.get(p.id),p)?r:null};
+ const nearby=p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.hypot(p.x-GATE.x,p.z-GATE.z)<=4;
+ const socket=id=>[...peers].find(([ws,p])=>p.id===id&&valid(p));
+ function packet(r,p){
+  const v=r.vitals.snapshot(p),resource=r.resources.snapshot(p);
+  return {type:"dungeon_state",id:r.id,name:"Underroot Vault",phase:r.phase,wave:r.wave,enemy:WAVES[r.wave]?.name||"",hp:r.hp,max_hp:WAVES[r.wave]?.hp||0,
+   accepted:r.accepted.size,roster:[...r.roster].map(([id,e])=>({id,name:e.name,online:!!socket(id)&&same(e,socket(id)[1]),accepted:r.accepted.has(id),rune:r.runes.get(id)||null})),
+   expires_ms:Math.max(0,r.deadline-clock()),pulse_ms:r.pulse?Math.max(0,r.pulse-clock()):0,vitals:v,energy:resource.energy,global_ms:resource.global_ms,
+   support_ms:resource.support_ms,abilities:[SUPPORT[p.classId],REVIVE].filter(Boolean).map(a=>({id:a.id,name:a.name,cost:a.cost})),notice:r.notice};
+ }
+ function broadcast(r){for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1]))send(e[0],packet(r,e[1]))}}
+ function end(r,notice){for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1]))send(e[0],{type:"dungeon_closed",notice});membership.delete(id)}runs.delete(r.id)}
+ function active(r){return [...r.roster.keys()].map(id=>socket(id)).filter(e=>e&&same(r.roster.get(e[1].id),e[1])&&r.accepted.has(e[1].id))}
+ function update(){
+  const now=clock();
+  for(const r of runs.values()){
+   if(now>=r.deadline){end(r,"Expedition expired.");continue}
+   if(r.phase!=="combat")continue;
+   if(active(r).length<2){if(r.pulse){r.pulse=0;r.dodged.clear();r.notice="Waiting for allies to reconnect.";broadcast(r)}r.nextPulse=now+4000;continue;}
+   if(r.pulse&&now>=r.pulse){
+    for(const [ws,p]of active(r))if(!r.dodged.has(p.id))r.vitals.damage(p,r.wave===0?25:40);
+    r.pulse=0;r.nextPulse=now+6500;r.dodged.clear();r.notice="Resonance resolved.";
+    if(active(r).length&&active(r).every(([_,p])=>r.vitals.snapshot(p).downed)){
+     r.phase="checkpoint";r.notice="Party downed. Rally at the checkpoint.";
+    }
+    broadcast(r);
+   }else if(!r.pulse&&now>=r.nextPulse){r.pulse=now+2200;r.notice="Resonance incoming! Dodge.";broadcast(r)}
+  }
+ }
+ function onJoin(ws,p){const r=entry(p);if(r)send(ws,packet(r,p))}
+ function onDisconnect(p){const r=entry(p);if(r){p.dungeonEnabled=false;broadcast(r)}}
+ function onSwitch(p){const r=entry(p);if(r)end(r,"Character changed; expedition closed.")}
+ function locked(p){const r=entry(p);return !!r&&r.phase!=="invite"&&r.phase!=="complete"}
+ function handle(ws,p,msg){
+  if(!["dungeon_open","dungeon_accept","dungeon_action","dungeon_leave","dungeon_status"].includes(msg.type))return false;
+  const fail=code=>{send(ws,{type:"error",code});return true};
+  if(!valid(p))return fail("dungeon_unavailable");
+  update();let r=entry(p);
+  if(msg.type==="dungeon_open"){
+   if(r||membership.has(p.id)||!p.partyId||!nearby(p))return fail("dungeon_party_required");
+   const members=[...peers.values()].filter(q=>q.partyId===p.partyId);
+   if(members.length<2||members.length>CAP||members.some(q=>!valid(q)||!nearby(q)||membership.has(q.id)))return fail("dungeon_party_not_ready");
+   r={id:randomUUID(),roster:new Map(members.map(q=>[q.id,{...identity(q),name:q.name}])),accepted:new Set([p.id]),runes:new Map(),phase:"invite",wave:0,hp:0,deadline:clock()+TTL,
+    resources:createCombatResources(clock),vitals:createVitals(clock),dodged:new Set(),contributions:new Set(),notice:"Accept the expedition invitation.",pulse:0,nextPulse:0};
+   runs.set(r.id,r);for(const id of r.roster.keys())membership.set(id,r.id);broadcast(r);return true;
+  }
+  if(!r)return fail("dungeon_not_found");
+  if(msg.type==="dungeon_status"){
+   if(r.phase==="complete"&&r.rewardFailed&&!r.rewardPending){
+    r.rewardPending=true;void Promise.resolve(onClear(r.id,r.earned.filter(([_,q])=>same(r.roster.get(q.id),q)))).then(()=>{r.rewardFailed=false;r.notice="Rewards recorded.";}).catch(()=>{r.notice="Reward storage unavailable. Refresh to retry.";}).finally(()=>{r.rewardPending=false;if(runs.has(r.id))broadcast(r)});
+   }
+   send(ws,packet(r,p));return true;
+  }
+  if(msg.type==="dungeon_leave"){end(r,"A member left the expedition.");return true}
+  if(msg.type==="dungeon_accept"){
+   if(r.phase!=="invite"||!nearby(p))return fail("dungeon_invite_unavailable");
+   r.accepted.add(p.id);
+   if(r.accepted.size===r.roster.size){
+    if(active(r).length!==r.roster.size){end(r,"Party disconnected before entry.");return true}
+    for(const [_,q] of active(r)){q.dx=0;q.dz=0;onEnter(q)}
+    r.phase="runes";r.deadline=clock()+RUN_MS;r.notice="Two different adventurers must attune the vault runes.";
+   }
+   broadcast(r);return true;
+  }
+  if(!r.accepted.has(p.id)||Object.keys(msg).some(k=>!["type","action"].includes(k)))return fail("invalid_dungeon_action");
+  if(r.phase==="runes"){
+   if(msg.action!=="attune")return fail("dungeon_rune_required");
+   if(!r.runes.has(p.id)){
+    const preferred=["hammer","blades"].includes(p.classId)?"anchor":"resonance";
+    const used=new Set(r.runes.values());
+    const rune=used.has(preferred)?(preferred==="anchor"?"resonance":"anchor"):preferred;
+    r.runes.set(p.id,rune);r.notice=p.name+" attuned the "+rune+" rune.";
+   }
+   if(r.runes.size>=2){r.phase="combat";r.hp=WAVES[0].hp;r.nextPulse=clock()+4000;r.notice="The guardian awakens."}
+   broadcast(r);return true;
+  }
+  if(r.phase==="checkpoint"){
+   if(msg.action!=="rally")return fail("dungeon_checkpoint_required");
+   if(active(r).length<2)return fail("dungeon_party_not_ready");
+   for(const [_,q]of active(r))r.vitals.reset(q);
+   r.phase="combat";r.hp=WAVES[r.wave].hp;r.nextPulse=clock()+4000;r.pulse=0;r.dodged.clear();r.notice="Checkpoint restored.";broadcast(r);return true;
+  }
+  if(r.phase!=="combat"||active(r).length<2)return fail("dungeon_combat_unavailable");
+  if(r.vitals.snapshot(p).downed)return fail("dungeon_downed");
+  if(msg.action==="dodge"){
+   if(!r.pulse)return fail("dungeon_no_pulse");
+   r.dodged.add(p.id);send(ws,packet(r,p));return true;
+  }
+  if(msg.action==="strike"){
+   const rejected=r.resources.consume(p,null,1100);if(rejected)return fail(rejected);
+   const damage=damageWithLoadout(p,18);r.hp=Math.max(0,r.hp-damage);r.contributions.add(p.id);r.notice=p.name+" struck for "+damage+".";
+   if(r.hp===0){
+    r.pulse=0;r.dodged.clear();
+    if(r.wave===0){r.wave=1;r.phase="checkpoint";r.notice="Guardian defeated. Rally at the checkpoint."}
+    else{
+     r.phase="complete";r.deadline=clock()+TTL;r.notice="Vault cleared. Rewards are being recorded.";
+     r.earned=active(r).filter(([_,q])=>r.contributions.has(q.id));r.rewardPending=true;
+     void Promise.resolve(onClear(r.id,r.earned)).then(()=>{r.notice="Vault cleared. Check your quest journal.";}).catch(()=>{r.rewardFailed=true;r.notice="Reward storage unavailable. Refresh to retry.";}).finally(()=>{r.rewardPending=false;if(runs.has(r.id))broadcast(r)});
+    }
+   }
+   broadcast(r);return true;
+  }
+  const ability=msg.action==="revive"?REVIVE:SUPPORT[p.classId];
+  if(!ability||ability.id!==msg.action)return fail("invalid_dungeon_action");
+  const target=active(r).map(([_,q])=>({q,v:r.vitals.snapshot(q)})).filter(({q,v})=>ability.id==="revive"?q!==p&&v.downed:ability.id==="mend"?!v.downed&&v.hp<v.max_hp:!v.downed&&v.shield<25).sort((a,b)=>a.v.hp-b.v.hp||a.q.id.localeCompare(b.q.id))[0];
+  if(!target)return fail("support_no_target");
+  const rejected=r.resources.consumeSupport(p,ability);if(rejected)return fail(rejected);
+  r.vitals[ability.id](target.q);if(target.q!==p&&(ability.id!=="guard"||target.v.hp<target.v.max_hp))r.contributions.add(p.id);
+  r.notice=p.name+" supported "+target.q.name+".";broadcast(r);return true;
+ }
+ return {handle,update,onJoin,onDisconnect,onSwitch,locked,count:()=>runs.size};
+}
+module.exports={createDungeons};

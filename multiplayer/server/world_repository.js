@@ -91,9 +91,9 @@ function createWorldRepository(pool){
   checkId(accountId);checkId(characterId);checkId(mutationId);
   if(!Number.isSafeInteger(coins)||coins<0||coins>10000||!Number.isSafeInteger(xp)||xp<0||xp>10000||
     !items||typeof items!=="object"||Array.isArray(items)||
-    Object.keys(items).some(id=>![REWARD_ITEM,"driftglass"].includes(id)||!Number.isSafeInteger(items[id])||items[id]<1||items[id]>10)||
+    Object.keys(items).some(id=>![REWARD_ITEM,"driftglass","vault_shard"].includes(id)||!Number.isSafeInteger(items[id])||items[id]<1||items[id]>10)||
     !quests||typeof quests!=="object"||Array.isArray(quests)||
-    Object.keys(quests).some(id=>![REWARD_QUEST,"sky_warden_vigil"].includes(id)||quests[id]!==1))
+    Object.keys(quests).some(id=>![REWARD_QUEST,"sky_warden_vigil","harmony_vigil","underroot_clear"].includes(id)||quests[id]!==1))
     throw Error("invalid_reward");
   return tx(async client=>{
    const locked=await client.query("SELECT revision,level,coins,xp FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
@@ -104,6 +104,14 @@ function createWorldRepository(pool){
     return {...duplicate.rows[0].result,duplicate:true};
    }
    const previous=locked.rows[0];
+   // The fixed first-clear bonus and repeatable reward commit in ONE transaction,
+   // under the same character row lock as inventory, quest stage and receipt.
+   let firstClear=false;
+   if(quests.underroot_clear===1){
+    const prior=await client.query("SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[characterId,"underroot_clear"]);
+    firstClear=Number(prior.rows[0]?.stage||0)===0;
+    if(firstClear){xp+=60;coins+=20}
+   }
    const next=advanceXp(previous.level,previous.xp,xp);
    const updated=await client.query("UPDATE player_characters SET coins=coins+$3,level=$4,xp=$5,revision=revision+1,updated_at=now() WHERE account_id=$1 AND character_id=$2 RETURNING level,coins,xp,revision",[accountId,characterId,coins,next.level,next.xp]);
    const inventory={};
@@ -119,7 +127,7 @@ function createWorldRepository(pool){
     else await client.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,$3)",[characterId,questId,stage]);
     questProgress[questId]=stage;
    }
-   const receipt={level:Number(updated.rows[0].level),coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision),inventory,quests:questProgress};
+   const receipt={level:Number(updated.rows[0].level),coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision),inventory,quests:questProgress,...(quests.underroot_clear===1?{earned:{xp,coins,vault_shard:items.vault_shard||0},first_clear:firstClear}:{})};
    await client.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,'server_reward',$3,$4)",[mutationId,characterId,updated.rows[0].revision,JSON.stringify(receipt)]);
    return receipt;
   });
