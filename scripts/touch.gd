@@ -4,6 +4,8 @@ extends Control
 const Data := preload("res://scripts/data.gd")
 const Items := preload("res://scripts/items.gd")
 const SkillArt := preload("res://scripts/skill_art.gd")
+const PetArt:=preload("res://scripts/enemy.gd")
+const PetProfiles:=preload("res://scripts/chorling_profiles.gd")
 const STICK := 78.0
 const BLOOM_TOUCH := preload("res://art/storybook/bloom_touch.png")
 
@@ -84,6 +86,10 @@ func buttons() -> Dictionary:
 			"menu": [Vector2(s.x - 190, 40), 30.0],
 		}
 	out["page"] = [out.menu[0] + Vector2(-74, 0), 25.0]
+	var companion:String=game.flags.companion
+	if companion in game.flags.chorlings and PetProfiles.stance(game.flags)=="manual" and game.chorlings.has(companion):
+		if not (is_instance_valid(game.shared_presence) and game.shared_presence.uses_authoritative_movement()):
+			out["pet"]=[out.page[0]+Vector2(-70,0),25.0]
 	if skill_page == 1:
 		out["a4"] = out.a0
 		out["a5"] = out.a1
@@ -115,6 +121,8 @@ func press(id: String) -> void:
 		game.cast_slot(int(id.substr(1)))
 	elif id.begins_with("q"):
 		game.town.quick(int(id.substr(1)))
+	elif id == "pet":
+		game.command_chorling()
 	elif id == "page":
 		skill_page = 1 - skill_page
 		queue_redraw()
@@ -257,6 +265,13 @@ func _draw() -> void:
 		_disc(id, all[id], game.town.use_cd / 5.0)
 		_picture(["potion_red", "potion_blue", "tonic"][i], all[id][0], 38.0, Color(1, 1, 1, 1.0 if have > 0 else 0.3))
 		_text(all[id][0] + Vector2(20, 18), str(have), 14, Color("cfe0ff"))
+	if all.has("pet"):
+		var pet_id:String=game.flags.companion
+		var cd:float=game.chorlings[pet_id].act_cd
+		_disc("pet",all.pet,cd/float(PetProfiles.COOLDOWNS[pet_id]))
+		draw_texture_rect(PetArt.frame_of(pet_id,0,0),Rect2(all.pet[0]-Vector2(24,24),Vector2(48,48)),false,Color(1,1,1,.45 if cd>0.0 else 1.0))
+		if cd>0.05:
+			_text(all.pet[0],str(ceili(cd)),18)
 	_disc("page", all.page)
 	_text(all.page[0], "5-6" if skill_page == 0 else "1-4", 15)
 	_disc("dodge", all.dodge, p.dodge_cd / 1.4)

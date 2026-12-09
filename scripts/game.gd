@@ -256,7 +256,7 @@ static func fresh_flags() -> Dictionary:
 		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "bank": {}, "bank_chimes": 0, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
 		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
 		"inspected_sites": [], "restored_sites": [], "community_tiers": {},
-		"community_gatherings": {}, "chorus_encounters": {}, "renaissance": {}}
+		"community_gatherings": {}, "chorus_encounters": {}, "renaissance": {}, "chorling_bond": {}, "chorling_stance": "auto"}
 
 func _item_node(it: Dictionary) -> Node3D:
 	var n := Node3D.new()
@@ -392,13 +392,18 @@ func befriend() -> bool:
 	var id := wild_chorling()
 	if id == "" or flags.dew < 1:
 		return false
+	var previous:Dictionary=flags.duplicate(true)
 	flags.dew -= 1
 	flags.chorlings.append(id)
 	flags.companion = id
+	chorlings[id].act_cd=2.0
 	player.refresh_stats()
+	if not save_game():
+		flags=previous
+		player.refresh_stats()
+		return _deny("Friendship could not be saved")
 	sfx.play("level")
 	hud.banner("%s joins you" % Data.CHORLINGS[id].name, Data.CHORLINGS[id].tip)
-	save_game()
 	return true
 
 func select_chorling(id: String) -> bool:
@@ -406,14 +411,43 @@ func select_chorling(id: String) -> bool:
 		return false
 	if flags.companion == id:
 		return true
+	var previous:String=flags.companion
 	flags.companion = id
 	if id != "":
 		chorlings[id].global_position = player.global_position + Vector3(0.9, 0, 0.7)
-		chorlings[id].act_cd = 2.0
+		chorlings[id].act_cd = maxf(2.0,chorlings[id].act_cd)
+		chorlings[id].assist_probe=0.0
 	player.refresh_stats()
+	if not save_game():
+		flags.companion=previous
+		player.refresh_stats()
+		return _deny("Companion selection could not be saved")
 	sfx.play("ui")
-	hud.toast("Companion resting in Chimecross" if id == "" else "%s is following you" % Data.CHORLINGS[id].name)
-	save_game()
+	hud.toast("Companion resting" if id == "" else "%s is following you" % Data.CHORLINGS[id].name)
+	return true
+
+func set_chorling_stance(value:String)->bool:
+	if value not in ["auto","manual"]:
+		return false
+	var previous:=ChorlingProfiles.stance(flags)
+	flags.chorling_stance=value
+	if not save_game():
+		flags.chorling_stance=previous
+		return _deny("Could not save companion preference")
+	return true
+
+func command_chorling()->bool:
+	if input_locked() or get_tree().paused:
+		return false
+	if is_instance_valid(shared_presence) and shared_presence.uses_authoritative_movement():
+		return _deny("Companion skills are not available in shared combat")
+	var id:String=flags.companion
+	if id=="" or not id in flags.chorlings or not chorlings.has(id) or not player.alive:
+		return _deny("Choose a companion first")
+	if chorlings[id].act_cd>0.0:
+		return _deny("Companion skill is recharging")
+	if not chorlings[id].assist():
+		return _deny("No suitable target for this companion's skill")
 	return true
 
 func swap_chorling() -> void:
@@ -584,6 +618,9 @@ func new_game(id: String) -> void:
 		e.reset()
 	for c in chorlings.values():
 		c.position = Data.CHORLINGS[c.id].spot
+		c.act_cd=2.0
+		c.assist_probe=0.0
+		c.skill_anim=0.0
 	choose_class(id)
 	ensure_gear()
 	update_world()
@@ -1210,6 +1247,11 @@ func load_game() -> bool:
 		flags.chorlings.append("drizzlet")
 		flags.companion = "drizzlet"
 	flags.erase("drizzlet")
+	ChorlingProfiles.normalize(flags)
+	for c in chorlings.values():
+		c.act_cd=2.0
+		c.assist_probe=0.0
+		c.skill_anim=0.0
 	var fallen: Array = flags.bells_restored.duplicate()
 	if flags.warden:
 		fallen.append("boss")
@@ -1309,6 +1351,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		elif k == KEY_I or k == KEY_B:
 			hud.windows.toggle("bag")
+		elif k == KEY_P:
+			hud.windows.toggle("companions")
+		elif k == KEY_T and not hud.windows.visible and not hud.bigmap.visible:
+			command_chorling()
 		elif k == KEY_V:
 			hud.windows.toggle("wardrobe")
 		elif k == KEY_J:

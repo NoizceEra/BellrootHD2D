@@ -77,9 +77,9 @@ func _mount(id:String,path:String)->bool:
 		return false
 	if not ProjectSettings.load_resource_pack(ProjectSettings.globalize_path(path),false):
 		return false
-	var prefix:="res://bellroot_optional/ambient/"+id
-	if not FileAccess.file_exists(prefix+".png") or not FileAccess.file_exists(prefix+".json"):
-		return false
+	for entry in Catalog.files(id):
+		if not FileAccess.file_exists(entry.destination):
+			return false
 	states[id]="ready"
 	ready_pack.emit.call_deferred(id)
 	return true

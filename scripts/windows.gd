@@ -9,6 +9,7 @@ const LodgeLife := preload("res://scripts/lodge_life.gd")
 const Interiors := preload("res://scripts/interiors.gd")
 const BankPanel := preload("res://scripts/bank_panel.gd")
 const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
+const ChorlingArt:=preload("res://scripts/enemy.gd")
 const Look := preload("res://scripts/look.gd")
 const FieldWardrobe := preload("res://scripts/field_wardrobe.gd")
 const Hero := preload("res://scripts/hero.gd")
@@ -42,6 +43,14 @@ var preview: TextureRect
 var stamp := ""
 var field_slot := "top"
 var field_layout := -1
+var companion_status:Label
+var companion_command:Button
+var companion_bond:ProgressBar
+var ui_poll:=0.0
+var preview_key:=""
+var earned_only:=true
+var style_page:=0
+var preset_page:=0
 
 func _ready() -> void:
 	add_child(scroll_box)
@@ -63,6 +72,10 @@ func open(new_mode: String, who := "", start := 0) -> void:
 	page = 0
 	category = ""
 	selected = ""
+	style_page=0
+	preset_page=0
+	if new_mode in ["companions","tamer"] and game.flags.chorlings.is_empty():
+		tab=1
 	visible = true
 	hud.close_overlays()
 	redraw()
@@ -85,6 +98,12 @@ func _process(_delta: float) -> void:
 		return
 	if mode in ["wardrobe", "bag"] and is_instance_valid(preview):
 		_animate_preview()
+	ui_poll=maxf(0.0,ui_poll-_delta)
+	if ui_poll>0.0:
+		return
+	ui_poll=.12
+	if mode in ["companions","tamer"] and is_instance_valid(companion_status):
+		_refresh_companion_status()
 	if mode == "home" and not _at_home():
 		close()
 		return
@@ -96,16 +115,23 @@ func _process(_delta: float) -> void:
 		close()
 		return
 	# loot or coins changed while open
-	var now := "%s|%s|%d|%s|%s|%s" % [game.flags.bag, game.flags.gear, game.flags.coins, game.flags.get("bank", {}), game.flags.get("bank_chimes", 0), game.flags.companion]
+	var now:=_window_stamp()
 	if now != stamp:
 		redraw()
 
+func _window_stamp()->String:
+	var base:="%s|%s|%d|%s|%s|%s" % [game.flags.bag,game.flags.gear,game.flags.coins,game.flags.get("bank",{}),game.flags.get("bank_chimes",0),game.flags.companion]
+	if mode in ["companions","tamer"]:
+		base+="|%s|%s|%s|%s" % [game.flags.chorlings,game.flags.dew,game.flags.get("chorling_bond",{}),ChorlingProfiles.stance(game.flags)]
+	return base
+
 func redraw() -> void:
-	stamp = "%s|%s|%d|%s|%s|%s" % [game.flags.bag, game.flags.gear, game.flags.coins, game.flags.get("bank", {}), game.flags.get("bank_chimes", 0), game.flags.companion]
+	stamp=_window_stamp()
+	preview_key=""
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -129,7 +155,7 @@ func redraw() -> void:
 		"salvage": _salvage()
 		"lodge": LodgeLife.draw_panel(self, Interiors.active_lodge_counter.bind(game))
 		"bank": BankPanel.build(self)
-		"tamer": _tamer()
+		"tamer", "companions": _tamer()
 		"journal": _journal()
 		"home": _home()
 		"wardrobe": _wardrobe()
@@ -562,38 +588,88 @@ func _talk() -> void:
 		_button(actions, "Chorling companions", func(): open("tamer", npc), 190.0)
 	_button(actions, "Farewell", close, 150.0)
 
+func _refresh_companion_status()->void:
+	var active:String=game.flags.companion
+	var has_friend:bool=active in game.flags.chorlings and game.chorlings.has(active)
+	var cooldown:float=game.chorlings[active].act_cd if has_friend else 0.0
+	companion_status.text=("Ready to assist" if cooldown<=0.0 else "Recharging: %.1fs" % cooldown) if has_friend else "No active companion"
+	var shared:bool=is_instance_valid(game.shared_presence) and game.shared_presence.uses_authoritative_movement()
+	if shared and has_friend:
+		companion_status.text="Shared area: active skills unavailable"
+	if is_instance_valid(companion_command):
+		companion_command.disabled=not has_friend or cooldown>0.0 or shared
+
 func _tamer() -> void:
-	_text(body, "Befriend a wild Chorling with one Dewberry. Reed can call any befriended Chorling to your side.", 15, Color("f4ead4"), 400.0)
-	var active: String = game.flags.companion
-	var active_name: String = ChorlingProfiles.info(active).get("name", "None")
-	var owned: Array = game.flags.chorlings
-	_text(body, "Befriended: %d / %d    •    Following: %s" % [owned.size(), Data.CHORLINGS.size(), active_name], 14, Color("bfe8c0"), 400.0)
-	if not Data.CHORLINGS.has(selected):
-		selected = active if Data.CHORLINGS.has(active) else "drizzlet"
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 5)
-	body.add_child(grid)
-	for key in Data.CHORLINGS:
-		var id: String = key
-		var label: String = ChorlingProfiles.info(id).get("name", id)
-		if id == active:
-			label += "  •  Active"
-		elif id in owned:
-			label += "  •  Befriended"
-		_button(grid, label, func(): selected = id, 190.0, selected != id)
-	var profile: Dictionary = ChorlingProfiles.info(selected)
+	var active:String=game.flags.companion
+	var owned:Array=game.flags.chorlings
+	var width:=minf(360.0,get_viewport_rect().size.x-90.0)
+	FieldJournalUI.tag(body,"CHORLING FIELD GUIDE",FieldJournalUI.MOSS,hud.title_font)
+	_text(body,"%d / %d befriended  |  %d Dewberries" % [owned.size(),Data.CHORLINGS.size(),game.flags.dew],15,Color("bfe8c0"),width)
+	var card:PanelContainer=hud._panel(8,"parchment")
+	body.add_child(card)
+	var line:=_row(card,8)
+	if Data.CHORLINGS.has(active):
+		var pic:TextureRect=hud._face(72,72)
+		pic.texture=ChorlingArt.frame_of(active,0,0)
+		line.add_child(pic)
+	var info:=_col(line,0.0,3)
+	hud._heading(info,Data.CHORLINGS[active].name if Data.CHORLINGS.has(active) else "Choose your companion",18)
+	companion_status=_text(info,"",13,Color("bfe8c0"),maxf(150.0,width-115.0))
+	if active in owned:
+		_text(info,ChorlingProfiles.rank(game.flags,active),13,Color("bfe8c0"),maxf(150.0,width-115.0))
+		companion_bond=ProgressBar.new()
+		companion_bond.max_value=ChorlingProfiles.BOND_CAP
+		companion_bond.value=ChorlingProfiles.bond(game.flags,active)
+		companion_bond.custom_minimum_size=Vector2(130,18)
+		info.add_child(companion_bond)
+	var actions:=_row(body,5)
+	companion_command=_button(actions,"Assist now",func():game.command_chorling(),112.0,active!="")
+	_button(actions,"Rest",func():game.select_chorling(""),86.0,active!="")
+	_refresh_companion_status()
+	var stance:=_row(body,5)
+	_button(stance,"Auto assist",func():game.set_chorling_stance("auto"),130.0,ChorlingProfiles.stance(game.flags)!="auto")
+	_button(stance,"Manual assist",func():game.set_chorling_stance("manual"),130.0,ChorlingProfiles.stance(game.flags)!="manual")
+	_text(body,"Manual: press T or tap the companion icon while exploring. Passive stays active.",13,Color("c8c0e0"),width)
+	var filters:=_row(body,5)
+	_button(filters,"My friends",func():tab=0;selected="",130.0,tab!=0)
+	_button(filters,"Discover",func():tab=1;selected="",130.0,tab!=1)
+	var ids:Array=Data.CHORLINGS.keys().filter(func(id):return (id in owned) if tab==0 else (id not in owned))
+	if ids.is_empty():
+		_text(body,"Find a wild Chorling and offer one Dewberry." if tab==0 else "All Chorlings discovered!",14,Color("c8c0e0"),width)
+		if npc!="":
+			_button(body,"Back to Reed",func():open("talk",npc),160.0)
+		return
+	if selected not in ids:
+		selected=active if active in ids else str(ids[0])
+	var grid:=_field_grid(body,2)
+	for key in ids:
+		var id:String=key
+		var tile:=_button(grid,Data.CHORLINGS[id].name+(" *" if id==active else ""),func():selected=id,maxf(125.0,width/2-8),selected!=id)
+		tile.icon=ChorlingArt.frame_of(id,0,0)
+		tile.expand_icon=true
+		tile.add_theme_constant_override("icon_max_width",34)
+	var profile:Dictionary=ChorlingProfiles.info(selected)
 	hud.divider(body)
-	hud._heading(body, "%s  /  %s" % [profile.name, profile.role], 19, Color("ffd84a"))
-	_text(body, "%s: %s" % [profile.skill, profile.active], 15, Color("f4ead4"), 390.0)
-	_text(body, "Passive: %s" % profile.passive, 15, Color("bfe8c0"), 390.0)
-	if selected not in owned:
-		_text(body, "Reed’s tip: %s" % profile.clue, 14, Color("d8d0ee"), 390.0)
-	var row := _row(body, 8)
-	_button(row, "Follow me", func(): game.select_chorling(selected), 130.0, selected in owned and selected != active)
-	_button(row, "Let rest", func(): game.select_chorling(""), 110.0, active != "")
-	_button(row, "Back", func(): open("talk", npc), 95.0)
+	var detail:=_row(body,8)
+	var portrait:TextureRect=hud._face(94,94)
+	portrait.texture=ChorlingArt.frame_of(selected,1,0)
+	detail.add_child(portrait)
+	var desc:=_col(detail,0.0,3)
+	hud._heading(desc,profile.name,19,Color("ffd84a"))
+	_text(desc,profile.role,14,Color("bfe8c0"),maxf(150.0,width-102))
+	if selected in owned:
+		_text(desc,"%s bond  %d / 30" % [ChorlingProfiles.rank(game.flags,selected),ChorlingProfiles.bond(game.flags,selected)],13,Color("bfe8c0"),maxf(150.0,width-102))
+	var ability:float=ChorlingProfiles.COOLDOWNS[selected]
+	_text(body,"%s  |  %.1fs cooldown" % [profile.skill,ability],16,Color("ffe08a"),width)
+	_text(body,profile.active,14,Color("f4ead4"),width)
+	_text(body,profile.passive,14,Color("bfe8c0"),width)
+	if selected in owned:
+		_button(body,"Following" if selected==active else "Follow me",func():game.select_chorling(selected),200.0,selected!=active)
+	else:
+		_text(body,profile.clue,14,Color("d8d0ee"),width)
+		_text(body,"Befriend in the wild with one Dewberry.",13,Color("bfe8c0"),width)
+	if npc!="":
+		_button(body,"Back to Reed",func():open("talk",npc),160.0)
 
 func _ferry() -> void:
 	_button(_row(body, 8), "Back", func(): open("talk", npc), 100.0)
@@ -957,24 +1033,39 @@ func practice_profession(id: String) -> void:
 		game.hud.banner("Field profession", "%s practiced (%d)" % [Professions.action_for(id).name, Professions.count(game.flags, id)])
 
 func wear(part: String, id: String) -> void:
-	game.flags.look[part] = id
-	_wore()
+	var old:Dictionary=game.flags.look.duplicate(true)
+	game.flags.look[part]=id
+	_wore(old)
 
 func plain_look() -> void:
-	game.flags.look = {}
-	_wore()
+	var old:Dictionary=game.flags.look.duplicate(true)
+	game.flags.look={}
+	_wore(old)
+
+const WardrobeUnlocks:=preload("res://scripts/wardrobe_unlocks.gd")
 
 func wear_field(slot: String, id: String) -> void:
-	if FieldWardrobe.set_slot(game.flags.look, slot, id):
-		_wore()
+	if not WardrobeUnlocks.earned(game.flags,id):
+		game._deny(WardrobeUnlocks.hint(id))
+		return
+	var old:Dictionary=game.flags.look.duplicate(true)
+	if FieldWardrobe.set_slot(game.flags.look,slot,id):
+		_wore(old)
 
 func field_preset(name: String) -> void:
-	if FieldWardrobe.set_preset(game.flags.look, name):
-		_wore()
+	if not WardrobeUnlocks.preset_earned(game.flags,name):
+		game._deny("Earn all pieces of this ensemble first")
+		return
+	var old:Dictionary=game.flags.look.duplicate(true)
+	if FieldWardrobe.set_preset(game.flags.look,name):
+		_wore(old)
 
-func _wore() -> void:
-	hud.portrait.texture = Hero.portrait(game.player.look_id())
-	game.save_game()
+func _wore(previous:Dictionary)->void:
+	if not game.save_game():
+		game.flags.look=previous
+		game._deny("Appearance could not be saved")
+	hud.portrait.texture=Hero.portrait(game.player.look_id())
+	preview_key=""
 
 ## Walks, turns and swings so every angle can be judged.
 func _animate_preview() -> void:
@@ -988,7 +1079,11 @@ func _animate_preview() -> void:
 	if mode == "wardrobe" and tab == 0 and field_slot in ["head", "face", "mouth"]:
 		dir = 1
 		col = int(t * 4.0) % 4
-	preview.texture = Hero.sheet_frame(game.player.look_id(), dir, col)
+	var id:String=game.player.look_id()
+	var key:="%s/%d/%d/%d" % [id,dir,col,Look.asset_generation]
+	if key!=preview_key:
+		preview_key=key
+		preview.texture=Hero.sheet_frame(id,dir,col)
 
 func _wardrobe() -> void:
 	FieldJournalUI.tag(body, "DRESSING BOARD  /  REGIONAL OUTFITS", FieldJournalUI.TEAL, hud.title_font)
@@ -1040,10 +1135,11 @@ func _field_wardrobe() -> void:
 	var slot_width := 105.0 if field_layout <= 1 else 91.0
 	FieldJournalUI.plaque(right, "GARMENTS & TRAVEL GEAR", hud.title_font, FieldJournalUI.AMBER)
 	hud._heading(right, "Mix and match", 17)
+	_text(right,"Renaissance collections: %d / %d earned" % [WardrobeUnlocks.count(game.flags),WardrobeUnlocks.RULES.size()],13,Color("bfe8c0"),text_width)
 	var slots := _field_grid(right, slot_cols)
 	for key in FieldWardrobe.SLOTS:
 		var slot: String = key
-		_button(slots, FieldWardrobe.SLOT_LABELS[slot], func(): field_slot = slot, slot_width, field_slot != slot)
+		_button(slots,FieldWardrobe.SLOT_LABELS[slot],func():field_slot=slot;style_page=0,slot_width,field_slot!=slot)
 	var slot_name: String = FieldWardrobe.SLOT_LABELS[field_slot]
 	var choices: Dictionary = FieldWardrobe.OPTIONS[field_slot]
 	var current: String = field.get(field_slot, "")
@@ -1057,18 +1153,44 @@ func _field_wardrobe() -> void:
 		if FieldWardrobe.WEAPON_FAMILIES.get(current,"") != game.player.weapon() and current != "":
 			staff_hint = "Saved now; shown only with a matching weapon family."
 		_text(right, staff_hint, 13, Color("c8c0e0"), text_width)
+	var filters:=_row(right,5)
+	_button(filters,"Earned",func():earned_only=true;style_page=0;preset_page=0,100.0,not earned_only)
+	_button(filters,"All styles",func():earned_only=false;style_page=0;preset_page=0,100.0,earned_only)
+	var keys:Array=choices.keys().filter(func(id):return not earned_only or WardrobeUnlocks.earned(game.flags,id))
+	var per_page:=item_cols*3
+	var pages:=maxi(1,ceili(float(keys.size())/per_page))
+	style_page=clampi(style_page,0,pages-1)
 	var styles := _field_grid(right, item_cols)
 	_button(styles, blank, func(): wear_field(field_slot, ""), item_width, current != "")
-	for key in choices:
+	for key in keys.slice(style_page*per_page,(style_page+1)*per_page):
 		var id: String = key
-		_button(styles, choices[id], func(): wear_field(field_slot, id), item_width, id != current)
+		var unlocked:=WardrobeUnlocks.earned(game.flags,id)
+		var item:=_col(styles,0.0,3)
+		var button:=_button(item,choices[id],func(): wear_field(field_slot,id),item_width,unlocked and id!=current)
+		if not unlocked:
+			button.tooltip_text=WardrobeUnlocks.hint(id)
+			_text(item,"Locked: "+WardrobeUnlocks.hint(id),12,Color("c8c0e0"),item_width)
+	if pages>1:
+		var paging:=_row(right,5)
+		_button(paging,"Prev",func():style_page-=1,70.0,style_page>0)
+		_text(paging,"%d / %d" % [style_page+1,pages],14)
+		_button(paging,"Next",func():style_page+=1,70.0,style_page<pages-1)
 	hud.divider(right)
 	hud._heading(right, "Regional sets", 17)
 	_text(right, "A preset replaces all Field Styles. Classic choices and stats stay unchanged.", 13, Color("c8c0e0"), text_width)
 	var presets := _field_grid(right, item_cols)
-	for key in FieldWardrobe.PRESETS:
+	var sets:Array=FieldWardrobe.PRESETS.keys().filter(func(id):return not earned_only or WardrobeUnlocks.preset_earned(game.flags,id))
+	var set_pages:=maxi(1,ceili(float(sets.size())/per_page))
+	preset_page=clampi(preset_page,0,set_pages-1)
+	for key in sets.slice(preset_page*per_page,(preset_page+1)*per_page):
 		var name: String = key
-		_button(presets, name, func(): field_preset(name), item_width)
+		var unlocked:=WardrobeUnlocks.preset_earned(game.flags,name)
+		_button(presets, name if unlocked else name+" [Locked]", func(): field_preset(name), item_width, unlocked)
+	if set_pages>1:
+		var paging:=_row(right,5)
+		_button(paging,"Prev",func():preset_page-=1,70.0,preset_page>0)
+		_text(paging,"%d / %d" % [preset_page+1,set_pages],14)
+		_button(paging,"Next",func():preset_page+=1,70.0,preset_page<set_pages-1)
 	var has_field := not field.values().all(func(choice): return choice == "")
 	_button(right, "Clear Field Styles", func(): field_preset(""), 170.0, has_field)
 

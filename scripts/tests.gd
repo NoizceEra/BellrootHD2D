@@ -123,10 +123,10 @@ func field_wardrobe_checks() -> void:
 		for key: String in Wardrobe.OPTIONS[slot]:
 			pieces += 1
 			for pose: String in ([Compositor.POSES[Wardrobe.WEAPON_FAMILIES[key]]] if slot == "staff" else ["cast", "heavy", "melee", "shoot"]):
-				var stem := "res://art/field_wardrobe/%s_%s" % [pose, key]
+				var stem := ("res://art/heritage_wardrobe/" if key in Wardrobe.HERITAGE else ("res://art/renaissance_wardrobe/" if key in Wardrobe.RENAISSANCE else "res://art/field_wardrobe/"))+"%s_%s" % [pose,key]
 				sheets_ok = sheets_ok and ResourceLoader.exists(stem + ".png") and ResourceLoader.exists(stem + "_d.png")
-	check(pieces == 48 and sheets_ok, "all 48 Field Styles have color-depth sheets for their weapon poses")
-	for skin in ["moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook"]:
+	check(pieces == 83 and sheets_ok, "all 83 Field Styles have color-depth sheets for their weapon poses")
+	for skin in ["moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook","lotus-oracle-staff","briar-rapier","galevine-hook","shellforge-hammer","thornsong-bow","starbloom-scepter","amberglass-sword","reedharvest-hook","bellfoundry-maul","silverwing-bow"]:
 		var family: String=Wardrobe.WEAPON_FAMILIES[skin]
 		var custom: Dictionary={}
 		Wardrobe.set_slot(custom,"staff",skin)

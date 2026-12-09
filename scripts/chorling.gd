@@ -3,6 +3,8 @@ extends Node3D
 
 const Data := preload("res://scripts/data.gd")
 const Enemy := preload("res://scripts/enemy.gd")
+const Profiles := preload("res://scripts/chorling_profiles.gd")
+const Lite := preload("res://scripts/lite.gd")
 
 var game: Node
 var id := "drizzlet"
@@ -10,11 +12,22 @@ var sprite := Sprite3D.new()
 var plate := Label3D.new()
 var anim := 0.0
 var act_cd := 2.0
+var skill_anim := 0.0
+var facing := 0
+var last_col := -1
+var last_dir := -1
+var assist_probe := 0.0
+const ASSIST_INTERVAL := .2
 
 func _ready() -> void:
 	Enemy.setup_sprite(sprite, Enemy.frame_of(id, 0, 0))
-	sprite.pixel_size = 0.022
-	sprite.offset = Vector2(0, 96 * 0.5 - 9)
+	var cell:float=sprite.texture.get_height()
+	sprite.pixel_size = 0.022*96.0/cell
+	sprite.offset = Vector2(0,cell*(0.5-9.0/96.0))
+	if Lite.on():
+		sprite.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sprite.visibility_range_end=40.0
+		plate.visibility_range_end=25.0
 	add_child(sprite)
 	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	plate.font = preload("res://art/fonts/Briarhand-Bold.ttf")
@@ -31,30 +44,71 @@ func friend() -> bool:
 	return id in game.flags.chorlings
 
 func following() -> bool:
-	return game.flags.companion == id
+	return friend() and game.flags.companion == id
 
 func _process(delta: float) -> void:
 	# befriended Chorlings you are not walking with rest out of sight
 	visible = not friend() or following()
-	if not game.started or get_tree().paused or not visible:
+	if not game.started or get_tree().paused:
+		return
+	# Resting friends retain and recover their own cooldowns; swapping cannot reset them.
+	if friend():
+		act_cd=maxf(0.0,act_cd-delta)
+	if not visible:
+		return
+	if not following() and global_position.distance_squared_to(game.player.global_position)>1600.0:
 		return
 	anim += delta
+	skill_anim=maxf(0.0,skill_anim-delta)
 	var move := Vector3.ZERO
 	if friend():
-		var to: Vector3 = game.player.global_position + Vector3(0.9, 0, 0.7) - global_position
-		to.y = 0
-		if to.length() > 12.0:
-			global_position += to
-		elif to.length() > 0.35:
-			move = to.normalized() * minf(to.length() * 3.0, 7.0)
-			global_position += move * delta
-		_help(delta)
+		var heading:Vector3=game.player.velocity
+		heading.y=0.0
+		var offset:=Vector3(.9,0,.7) if heading.length_squared()<.1 else -heading.normalized()*1.25+Vector3(-heading.z,0,heading.x).normalized()*.6
+		var destination:Vector3=game.player.global_position+offset
+		var to:Vector3=destination-global_position
+		if to.length()>10.0 or absf(to.y)>1.5:
+			global_position=destination
+		elif to.length()>0.35:
+			move=to.normalized()*minf(to.length()*3.0,9.0)
+			global_position+=move*delta
+		assist_probe=maxf(0.0,assist_probe-delta)
+		if Profiles.stance(game.flags)=="auto" and act_cd<=0.0 and assist_probe<=0.0001:
+			assist_probe=ASSIST_INTERVAL
+			assist()
 	else:
 		position = Data.CHORLINGS[id].spot
 	var look: Vector3 = move if move.length() > 0.2 else game.player.global_position - global_position
 	var col := 4 + int(anim * 9.0) % 6 if move.length() > 0.2 else int(anim * 5.0) % 4
-	sprite.texture = Enemy.frame_of(id, Pixel.dir_from(Vector2(look.x, look.z)), col)
-	sprite.position.y = absf(sin(anim * 4.0)) * 0.12
+	if look.length_squared()>.04:
+		facing=Pixel.dir_from(Vector2(look.x,look.z))
+	if skill_anim>0.0:
+		col=10+clampi(int((.48-skill_anim)/.12),0,3)
+	if col!=last_col or facing!=last_dir:
+		sprite.texture=Enemy.frame_of(id,facing,col)
+		last_col=col
+		last_dir=facing
+	sprite.position.y=absf(sin(anim*4.0))*.09
+	plate.visible=not following()
+
+func assist()->bool:
+	if not following() or not game.player.alive or act_cd>0.0:
+		return false
+	# Shared movement/combat is server-owned; do not introduce client-side damage there.
+	if is_instance_valid(game.shared_presence) and game.shared_presence.uses_authoritative_movement():
+		return false
+	_help(0.0)
+	if act_cd<=0.0:
+		return false
+	skill_anim=.48
+	if Profiles.record_assist(game.flags,id):
+		var n:=Profiles.bond(game.flags,id)
+		if n in [10,30]:
+			game.hud.toast("%s: %s bond" % [Data.CHORLINGS[id].name,Profiles.rank(game.flags,id)])
+		# Checkpoint every five assists, plus ordinary game saves. Avoid a disk write on every hit.
+		if n%5==0:
+			game.save_game()
+	return true
 
 ## The active companion only helps the living frog party. Skills have distinct cooldowns.
 func _help(delta: float) -> void:
@@ -66,8 +120,8 @@ func _help(delta: float) -> void:
 	elif id == "hushcap":
 		_hushing_spores()
 	elif id == "drizzlet":
-		var foe: Node3D = game.ally_target()
-		if foe != null and foe.global_position.distance_to(global_position) < 9.0:
+		var foe: Node3D = _near_foe()
+		if foe != null:
 			act_cd = 4.0
 			game.combat.burst(foe.global_position + Vector3(0, 0.8, 0), Color("7ac8ff"), 24, 2.5)
 			foe.apply_status("slow", 2.5)
@@ -79,8 +133,8 @@ func _help(delta: float) -> void:
 			hurt.heal(10.0 + game.player.level)
 			game.combat.burst(hurt.global_position + Vector3(0, 1.0, 0), Color("b8e07a"), 18, 1.5)
 	elif id in ["cindersong", "knockroot", "thundersnoot", "glimmermoth"]:
-		var foe: Node3D = game.ally_target()
-		if foe == null or foe.global_position.distance_to(global_position) > 9.0:
+		var foe: Node3D = _near_foe()
+		if foe == null:
 			return
 		var at := foe.global_position + Vector3(0, 0.8, 0)
 		var level: int = game.player.level
@@ -103,8 +157,24 @@ func _help(delta: float) -> void:
 			"glimmermoth":
 				act_cd = 6.0
 				for e in game.combat.foes_in(foe.global_position, 4.0):
+					if e.target==null:
+						continue
 					e.apply_status("break", 4.0)
 					game.combat.burst(e.global_position + Vector3(0, 1.0, 0), Color("e0c8ff"), 14, 1.5)
+
+func _near_foe()->Node3D:
+	var target:Node3D=game.ally_target()
+	if is_instance_valid(target) and target.global_position.distance_to(global_position)<=9.0:
+		return target
+	var best:Node3D
+	var distance:=81.0
+	for foe in game.combat.foes_in(global_position,9.0):
+		if foe.target!=null:
+			var d:float=foe.global_position.distance_squared_to(global_position)
+			if d<distance:
+				best=foe
+				distance=d
+	return best
 
 ## A small, non-stacking barrier. Only trigger after damage in a nearby fight.
 func _gust_guard() -> void:

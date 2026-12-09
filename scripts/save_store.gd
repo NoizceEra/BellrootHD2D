@@ -7,7 +7,7 @@ const CLASSES := ["bellstaff", "bow", "blades", "hammer", "windhook",
 	"priest", "fire", "archer", "lightning", "knight", "earth", "ice"]
 const FLAG_OBJECTS := ["bag", "bank", "gear", "look", "quests", "mastery", "dungeons",
 	"regional_resonance", "community_tiers", "community_gatherings",
-	"chorus_encounters", "renaissance"]
+	"chorus_encounters", "renaissance", "chorling_bond"]
 const FLAG_ARRAYS := ["taken", "sluices", "chorlings", "bells_restored", "murmurs",
 	"roster", "chests", "discovered_regions", "testimonies", "inspected_sites",
 	"restored_sites"]
@@ -113,6 +113,14 @@ static func valid(data: Variant) -> bool:
 	for id in FLAG_STRINGS:
 		if flags.has(id) and not flags[id] is String:
 			return false
+	if flags.has("chorling_stance") and flags.chorling_stance not in ["auto","manual"]:
+		return false
+	if flags.has("chorling_bond"):
+		if not _nonnegative_map(flags.chorling_bond):
+			return false
+		for id in flags.chorling_bond:
+			if float(flags.chorling_bond[id])>30:
+				return false
 	if flags.has("sky") and str(flags["sky"]) not in ["", "tie", "free"]:
 		return false
 	for id in ["bag", "bank", "mastery", "dungeons", "regional_resonance", "community_tiers",

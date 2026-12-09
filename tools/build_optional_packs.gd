@@ -16,10 +16,8 @@ func _initialize()->void:
 		if pack.pck_start(temp)!=OK:
 			quit(1)
 			return
-		for ext in [".png",".json"]:
-			var src:String=Catalog.source(id,ext)
-			var dest:String=Catalog.destination(id,ext)
-			if pack.add_file(dest,src)!=OK:
+		for entry in Catalog.files(id):
+			if pack.add_file(entry.destination,entry.source)!=OK:
 				quit(1)
 				return
 		if pack.flush()!=OK:
@@ -29,6 +27,10 @@ func _initialize()->void:
 		var f:=FileAccess.open(temp,FileAccess.READ)
 		var size:=f.get_length()
 		f.close()
+		if size<=0 or size>Catalog.MAX_BYTES:
+			push_error("Optional pack exceeds bounded size: "+id)
+			quit(1)
+			return
 		var name:String=id+"-"+sha+".pck"
 		if DirAccess.rename_absolute(temp,out.path_join(name))!=OK:
 			quit(1)

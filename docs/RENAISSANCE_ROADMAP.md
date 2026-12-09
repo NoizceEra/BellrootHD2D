@@ -66,3 +66,16 @@ Wave 3 verification: the final By Monster/By Item paginated index, six slots, to
 ![Three composed Willowmere wardrobe ensembles](images/ren05-wardrobe-ensembles.png)
 
 Final isolated Web export passed: PCK 65206808 bytes, WASM 39514754 bytes, combined 99.87 MiB. Not a browser/device acceptance or production release.
+
+## Waves 6?7 ? Avatar collections and Chorling renewal (2026-12-09)
+- REN-03: 35 original modeled frog wardrobe pieces (19 Renaissance, 16 Heritage), 14 new ensembles, 83 total Field Styles. Stock 80px rig and eight directions preserved; all 110 color/depth pairs (220 PNG sheets, 13,200 frame pairs) validated without clipping or missing masks. Earned cosmetics derive from solo story, professions, travel, cottage and expedition achievements; no combat stat changes or paid entitlements. The client/server appearance IDs and weapon-family checks agree; server-side achievement ownership enforcement remains open. Eight hash-verified pose-specific optional wardrobe packs (1.17?1.77 MB each); classic art remains fallback. Native tests composed 560 frames and verified 220 sheets and pack mounts. Wardrobe now defaults to earned styles, with paged All styles and ensemble views, cached preview updates and rollback on failed save.
+- REN-02/04: all eight original Chorling rigs have refreshed geometry and 960 validated 96px frames. New dedicated Chorlings page (P), discovery and befriended filters, illustrated cards, cooldowns, bond ranks and manual/auto modes. T and manual-mode touch icon command active assist. Existing stats and one-Dewberry recruitment retained. Companion cooldowns survive swaps and recharge while resting; assist probes limited to 5 Hz, UI polling to roughly 8 Hz, bond checkpoints every five assists and normal saves. Legacy companion references normalized on load; no new companion combat power. Shared authoritative areas deliberately disable local active skills until server implementation. Follower pathing remains approximate, not navmesh certified.
+- Verification: before final polish 538/538 native checks passed; final targeted companion smoke passes 960 Lite frames, cooldown continuity, keyboard/touch dispatch, manual/auto, bond cap, legacy normalization, save/load and deliberate failed appearance write rollback. Final targeted wardrobe smokes: 320 + 240 compositions, 122 + 98 sheets, 8 pack mounts; 6 targeted server appearance tests passed. Headless companion shutdown emitted four ObjectDB leak warnings; no test assertion failures. Full final regression and Web package size recorded below when verified. Physical mobile and hosted matched-release acceptance remain open; production not promoted.
+
+![Renaissance outfit ensembles](images/ren06-ensembles.png)
+
+![Heritage outfit ensembles](images/ren07-ensembles.png)
+
+![Chorling renewal, actual rendered sprites](images/chorling-renewal.png)
+
+Final polish Web export: 104,756,650 bytes combined PCK and WASM (99.904 MiB); raw native Web export succeeded. Full final native regression still pending at this checkpoint.

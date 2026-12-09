@@ -4,6 +4,7 @@ extends Node3D
 const SpeciesLook := preload("res://scripts/species_look.gd")
 const DungeonArt := preload("res://scripts/dungeon_art.gd")
 const Hero := preload("res://scripts/hero.gd")
+const Look := preload("res://scripts/look.gd")
 const Unit := preload("res://scripts/unit.gd")
 const Player := preload("res://scripts/player.gd")
 const Game := preload("res://scripts/game.gd")
@@ -80,6 +81,7 @@ func _ready() -> void:
 	add_child(optional_packs)
 	optional_packs.setup_web()
 	optional_packs.ready_pack.connect(_optional_weather_ready)
+	Look.request_wardrobe_pack=optional_packs.request_pack
 	if Lite.on():
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		get_viewport().scaling_3d_scale = 0.7
@@ -775,6 +777,9 @@ func _set_weather_fx(w: String) -> void:
 	})
 
 func _optional_weather_ready(id:String)->void:
+	Look.optional_ready(id)
+	if (id.begins_with("wardrobe-") or id.begins_with("heritage-")) and is_instance_valid(game) and game.started:
+		game.hud.portrait.texture=Hero.portrait(game.player.look_id())
 	if Weather.fx_sheet(weather_now)=="optional/"+id and not is_instance_valid(weather_fx):
 		_set_weather_fx(weather_now)
 

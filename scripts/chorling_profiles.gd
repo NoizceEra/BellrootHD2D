@@ -54,6 +54,38 @@ static func bonus(flags: Dictionary, key: String) -> float:
 	var profile: Dictionary = PROFILES[id]
 	return profile.amount if profile.stat == key else 0.0
 
+const COOLDOWNS := {"drizzlet":4.0,"puffernote":10.0,"mossbell":5.0,"hushcap":9.0,"cindersong":1.6,"knockroot":7.0,"thundersnoot":9.0,"glimmermoth":6.0}
+const BOND_CAP := 30
+static func bond(flags:Dictionary,id:String)->int:
+	var data:Variant=flags.get("chorling_bond",{})
+	return clampi(int(data.get(id,0)),0,BOND_CAP) if data is Dictionary else 0
+static func normalize(flags:Dictionary)->void:
+	var owned:Array=[]
+	for id in flags.get("chorlings",[]):
+		if PROFILES.has(id) and not id in owned:
+			owned.append(id)
+	var bonds:Dictionary={}
+	for id in owned:
+		if bond(flags,id)>0:
+			bonds[id]=bond(flags,id)
+	flags.chorlings=owned
+	flags.chorling_bond=bonds
+	flags.chorling_stance=stance(flags)
+	if not flags.get("companion","") in owned:
+		flags.companion=""
+static func rank(flags:Dictionary,id:String)->String:
+	var n:=bond(flags,id)
+	return "Kindred" if n>=30 else ("Trusted" if n>=10 else "New friend")
+static func record_assist(flags:Dictionary,id:String)->bool:
+	if not id in flags.get("chorlings",[]) or flags.get("companion","")!=id or bond(flags,id)>=BOND_CAP:
+		return false
+	if not flags.get("chorling_bond",null) is Dictionary:
+		flags.chorling_bond={}
+	flags.chorling_bond[id]=bond(flags,id)+1
+	return true
+static func stance(flags:Dictionary)->String:
+	return "manual" if flags.get("chorling_stance","auto")=="manual" else "auto"
+
 static func speed(flags: Dictionary) -> float:
 	return 1.0 + bonus(flags, "chorling_speed")
 

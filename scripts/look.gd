@@ -3,6 +3,10 @@
 
 const FieldWardrobe := preload("res://scripts/field_wardrobe.gd")
 const FIELD_DIR := "res://art/field_wardrobe/"
+const REN_DIR := "res://art/renaissance_wardrobe/"
+const REN_OPTIONAL := "res://bellroot_optional/wardrobe/"
+const HER_DIR := "res://art/heritage_wardrobe/"
+const HER_OPTIONAL := "res://bellroot_optional/heritage/"
 const CLASSIC_DIR := "res://art/layers/"
 const IMAGE_CAP := 40
 const FRAME_CAP := 384
@@ -24,6 +28,45 @@ const RIM := Color(0.07, 0.04, 0.11, 1.0)
 
 static var _images := {}
 static var _frames := {}
+static var request_wardrobe_pack:Callable
+static var _pack_retry:Dictionary={}
+static var asset_generation:=0
+
+static func optional_ready(id:String)->void:
+	if id.begins_with("wardrobe-") or id.begins_with("heritage-"):
+		_pack_retry.erase(id)
+		_frames.clear()
+		asset_generation+=1
+
+static func _ensure_pack(id:String)->void:
+	if not OS.has_feature("web") or not request_wardrobe_pack.is_valid():
+		return
+	var parts:=id.split("|",true,1)
+	if parts.size()!=2:
+		return
+	var base:=parts[0].split(".")
+	if base.size()<3:
+		return
+	var pose:String=POSES.get(base[2].left(-1),"cast")
+	var ren:=false
+	var her:=false
+	for key in parts[1].split(","):
+		ren=ren or key in FieldWardrobe.RENAISSANCE
+		her=her or key in FieldWardrobe.HERITAGE
+	if ren:
+		_request_collection("wardrobe-",REN_OPTIONAL,"wayfarer-coat",pose)
+	if her:
+		_request_collection("heritage-",HER_OPTIONAL,"reedmerchant-vest",pose)
+
+static func _request_collection(prefix:String,folder:String,sample:String,pose:String)->void:
+	if FileAccess.file_exists(folder+pose+"_"+sample+".png"):
+		return
+	var pack:=prefix+pose
+	var now:=Time.get_ticks_msec()
+	if now<int(_pack_retry.get(pack,0)):
+		return
+	_pack_retry[pack]=now+31000
+	request_wardrobe_pack.call_deferred(pack)
 
 static func id_of(look: Dictionary) -> String:
 	var id := "look:%s.%s.%s" % [look.outfit, look.hat, look.weapon]
@@ -38,12 +81,20 @@ static func _image(stem: String) -> Image:
 	if _images.has(stem):
 		return _images[stem]
 	var path := stem + ".png"
-	if not ResourceLoader.exists(path, "Texture2D"):
-		return null
-	var texture := ResourceLoader.load(path, "Texture2D") as Texture2D
-	if texture == null:
-		return null
-	var img := texture.get_image()
+	var img:Image
+	if stem.begins_with(REN_OPTIONAL) or stem.begins_with(HER_OPTIONAL):
+		if not FileAccess.file_exists(path):
+			return null
+		img=Image.new()
+		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(path))!=OK:
+			return null
+	else:
+		if not ResourceLoader.exists(path,"Texture2D"):
+			return null
+		var texture:=ResourceLoader.load(path,"Texture2D") as Texture2D
+		if texture==null:
+			return null
+		img=texture.get_image()
 	if img == null or img.is_empty():
 		return null
 	if img.is_compressed() and img.decompress() != OK:
@@ -58,6 +109,14 @@ static func _field_layer(pose: String, key: String) -> String:
 	if key == "":
 		return ""
 	var stem := FIELD_DIR + "%s_%s" % [pose, key]
+	if key in FieldWardrobe.RENAISSANCE:
+		stem=REN_DIR+"%s_%s" % [pose,key]
+		if not ResourceLoader.exists(stem+".png","Texture2D"):
+			stem=REN_OPTIONAL+"%s_%s" % [pose,key]
+	if key in FieldWardrobe.HERITAGE:
+		stem=HER_DIR+"%s_%s" % [pose,key]
+		if not ResourceLoader.exists(stem+".png","Texture2D"):
+			stem=HER_OPTIONAL+"%s_%s" % [pose,key]
 	var colour := _image(stem)
 	var depth := _image(stem + "_d")
 	if colour == null or depth == null:
@@ -103,6 +162,7 @@ static func _layer_entries(parts: PackedStringArray, pose: String, field: Dictio
 	return entries
 
 static func compose(id: String, dir: int, col: int) -> Image:
+	_ensure_pack(id)
 	var sections := id.trim_prefix("look:").split("|", true, 1)
 	var parts := sections[0].split(".")
 	if parts.size() < 3 or dir < 0 or dir >= 8 or col < 0 or col >= 15:
@@ -147,9 +207,11 @@ static func compose(id: String, dir: int, col: int) -> Image:
 	return img
 
 static func cached_frame(id: String, dir: int, col: int) -> Texture2D:
+	_ensure_pack(id)
 	return _frames.get("%s/%d/%d" % [id, dir, col]) as Texture2D
 
 static func frame(id: String, dir: int, col: int) -> Texture2D:
+	_ensure_pack(id)
 	var key := "%s/%d/%d" % [id, dir, col]
 	if not _frames.has(key):
 		if _frames.size() >= FRAME_CAP:

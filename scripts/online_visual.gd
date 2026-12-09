@@ -89,14 +89,14 @@ func _base_frame(dir: int,col: int) -> Texture2D:
 	return base_frames[key]
 
 func _show_frame(dir: int,col: int) -> void:
-	var key:="%s/%s/%d/%d" % [sheet_key,look_id,dir,col]
+	var key:="%s/%s/%d/%d/%d" % [sheet_key,look_id,dir,col,Look.asset_generation]
 	if key==shown_key and not pending_visual:
 		return
 	var texture: Texture2D
 	if look_id.is_empty():
 		texture=_base_frame(dir,col)
 	else:
-		var remote_key:="%s/%d/%d" % [look_id,dir,col]
+		var remote_key:="%s/%d/%d/%d" % [look_id,dir,col,Look.asset_generation]
 		texture=Look.cached_frame(look_id,dir,col)
 		if texture==null:
 			texture=remote_frames.get(remote_key) as Texture2D

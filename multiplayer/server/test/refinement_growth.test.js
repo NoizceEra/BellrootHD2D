@@ -89,7 +89,7 @@ test("new weapon skins are only accepted for the matching family",()=>{
   assert.equal(sanitizeLook(look,"bellstaff",true),look);
   assert.notEqual(sanitizeLook(look.replace(family+"0","lance0"),"bellstaff",true),look.replace(family+"0","lance0"));
  }
- assert.equal(FIELD_SLOTS.flat().length,48);
+ assert.equal(FIELD_SLOTS.flat().length,83);
  const willow="look:robe0.none.staff0|reedmantle,orchard-breeches,mudstep-boots,willowleaf-cap,reedglass-mask,reed-whistle,tidebell-staff";
  assert.equal(sanitizeLook(willow,"bellstaff",true),willow);
  assert.equal(appearanceFor(willow,false),"look:robe0.none.staff0");

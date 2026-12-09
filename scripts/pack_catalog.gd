@@ -1,8 +1,28 @@
 extends RefCounted
 ## Trusted cosmetic pack definitions; only these namespaces may be mounted.
-const IDS:=["falling-leaves","fog"]
+const IDS:=["falling-leaves","fog","wardrobe-cast","wardrobe-melee","wardrobe-heavy","wardrobe-shoot","heritage-cast","heritage-melee","heritage-heavy","heritage-shoot"]
+const Wardrobe:=preload("res://scripts/field_wardrobe.gd")
 const MAX_BYTES:=4000000
 static func source(id:String,ext:String)->String:
 	return "res://art/vfx/weather/"+id+"/"+id+"-web"+ext
 static func destination(id:String,ext:String)->String:
 	return "res://bellroot_optional/ambient/"+id+ext
+
+static func files(id:String)->Array[Dictionary]:
+	var result:Array[Dictionary]=[]
+	if not IDS.has(id):
+		return result
+	if not id.begins_with("wardrobe-") and not id.begins_with("heritage-"):
+		for ext in [".png",".json"]:
+			result.append({"source":source(id,ext),"destination":destination(id,ext)})
+		return result
+	var heritage:=id.begins_with("heritage-")
+	var pose:=id.trim_prefix("heritage-" if heritage else "wardrobe-")
+	var family_pose:Dictionary={"staff":"cast","sword":"melee","hook":"melee","hammer":"heavy","bow":"shoot"}
+	for key in (Wardrobe.HERITAGE if heritage else Wardrobe.RENAISSANCE):
+		if Wardrobe.WEAPON_FAMILIES.has(key) and family_pose[Wardrobe.WEAPON_FAMILIES[key]]!=pose:
+			continue
+		for ext in [".png","_d.png"]:
+			var file:String=pose+"_"+key+ext
+			result.append({"source":("res://art/heritage_wardrobe/" if heritage else "res://art/renaissance_wardrobe/")+file,"destination":("res://bellroot_optional/heritage/" if heritage else "res://bellroot_optional/wardrobe/")+file})
+	return result

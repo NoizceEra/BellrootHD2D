@@ -32,7 +32,7 @@ static func sheet_frame(id: String, dir: int, col: int) -> Texture2D:
 
 ## Tightly cropped front view for menus and unit frames.
 static func portrait(id: String) -> AtlasTexture:
-	var key := id + "/portrait"
+	var key := id + "/portrait/" + str(Look.asset_generation if id.begins_with("look:") else 0)
 	if not _frames.has(key):
 		var t := AtlasTexture.new()
 		t.atlas = Look.frame(id, 0, 0) if id.begins_with("look:") else (SpeciesLook.frame(id, 0, 0) if id.begins_with("species:") else load("res://art/heroes/%s.png" % id))

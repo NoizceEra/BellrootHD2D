@@ -10,7 +10,7 @@ const Windows := preload("res://scripts/windows.gd")
 const Touch := preload("res://scripts/touch.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 ## id, label, key
-const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["options", "Options", "O"]]
+const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]]
 const GOLD := Color("c89a3a")
 const INK := Color(0.055, 0.045, 0.095, 0.92)
 const PARCH_INK := Color("3a2410")
@@ -703,7 +703,7 @@ func _build_overlays() -> void:
 	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
 	dialog_panel.visible = false
 	help_panel = _panel(22)
-	_label(help_panel, "CONTROLS\n\nWASD / arrows    move\nI J K M V O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nR F G    drink potions\nEsc    close / pause\nTouch: left stick moves, buttons on the right act, tap a foe to target. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	_label(help_panel, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nR F G    drink potions\nEsc    close / pause\nTouch: left stick moves, buttons on the right act, tap a foe to target. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
 	help_panel.visible = false
 	help_panel.gui_input.connect(func(ev):
@@ -1079,12 +1079,20 @@ func fit(scroll: ScrollContainer, body: Control) -> void:
 
 func nav_bar(parent: Node, current: String) -> void:
 	nav_current = current
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 3)
-	parent.add_child(r)
 	var compact: bool = root.get_viewport_rect().size.x < 850.0
+	var r:Container
+	if compact and root.get_viewport_rect().size.x<550.0:
+		var grid:=GridContainer.new()
+		grid.columns=5
+		grid.add_theme_constant_override("h_separation",3)
+		grid.add_theme_constant_override("v_separation",3)
+		r=grid
+	else:
+		r=HBoxContainer.new()
+		r.add_theme_constant_override("separation",3)
+	parent.add_child(r)
 	var tab_width: float = clampf((root.get_viewport_rect().size.x - 130.0) / float(MENU.size()), 44.0, 112.0) if compact else 112.0
-	var short_names := {"bag": "Bag", "hero": "Hero", "skills": "Skills", "journal": "Notes", "map": "Map", "wardrobe": "Wear", "options": "Opts"}
+	var short_names := {"bag": "Bag", "hero": "Hero", "skills": "Skills", "journal": "Notes", "map": "Map", "wardrobe": "Wear", "companions":"Pets", "options": "Opts"}
 	for entry in MENU:
 		var text: String = str(short_names[entry[0]]) if compact else (entry[1] if touch.active or entry[2] == "" else "%s  %s" % [entry[1], entry[2]])
 		var b := _button(r, text, func(): open_menu(entry[0]), tab_width)
@@ -1272,8 +1280,8 @@ func _refresh_weather() -> void:
 	_label_ink(weather_title, w.color)
 	var f: Dictionary = game.flags
 	var extra := "Murmurs %d/%d" % [f.murmurs.size(), Data.MURMURS.size()]
-	if f.companion != "":
-		extra += "\n%s walks with you%s" % [Data.CHORLINGS[f.companion].name, " (Q)" if f.chorlings.size() > 1 else ""]
+	if Data.CHORLINGS.has(f.companion):
+		extra += "\n%s walks with you (P)" % Data.CHORLINGS[f.companion].name
 	weather_tip.text = "%s\n%s" % [w.tip, extra]
 
 func hurt_flash() -> void:
