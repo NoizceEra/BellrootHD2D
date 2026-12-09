@@ -12,7 +12,7 @@ test("Cloudgrove walkable set is exported from the Godot source and reproducible
  const result=spawnSync(process.execPath,[program,"--check"],{encoding:"utf8",timeout:3500});
  assert.equal(result.status,0,result.stderr);
  assert.match(result.stdout,/CLOUDGROVE_COLLISION_SYNC_OK/);
- assert.equal(cfg.walkable.length,27);
+ assert.equal(cfg.walkable.length,29);
  assert(m.standable(cfg,cfg.spawn.x,cfg.spawn.z),"landing must be standable");
 });
 test("unknown maps fall back to Chimecross rules",()=>{
@@ -36,4 +36,12 @@ test("bridges connect islands: landing to market on foot",()=>{
 test("Chimecross coordinates are sky in Cloudgrove and vice versa",()=>{
  assert(!m.standable(cfg,0.6,1.8));
  assert(!m.standable(m.MAPS.chimecross,cfg.spawn.x,cfg.spawn.z));
+});
+
+test("Silverwind Gardens bridge joins Driftglass Quay; new house and sky edge block",()=>{
+ const p=peer(108,-174,1,0);run(p,100);
+ assert(p.x>124&&p.x<140,m.standable(cfg,p.x,p.z));
+ assert(m.standable(cfg,124,-177));
+ assert(!m.standable(cfg,124,-178.9));
+ assert(!m.standable(cfg,141,-174));
 });

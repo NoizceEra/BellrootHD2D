@@ -40,3 +40,6 @@ Read-only live probe against baseline 10da801 on 2026-12-09T04:30:28Z: 0/5 passe
 
 ## R2/R4/R5 inhabited-world follow-up
 See [Inhabited World and Wardrobe Expansion](R2_R4_INHABITED_WORLD.md): four new native rooms and buildings, eight named NPCs (four walking), readable lore, 18 additional cosmetic variants and matching-family weapon skins; expanded Studio asset browser and three shared collision footprints. Full milestone gates remain open; this is not a production release.
+
+## Movement and Silverwind follow-up
+See [Movement, Web loading and Silverwind Gardens](R1_R2_R4_MOVEMENT_AND_SILVERWIND.md). Native static geometry parity, spatially indexed authority, timestamp-aligned movement correction, offscreen NPC throttling, smaller Web ambient atlases, 516 added square world units and three new residents. Production R1/R9 gates still HOLD; full milestone acceptance remains incomplete.

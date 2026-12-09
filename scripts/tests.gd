@@ -1208,11 +1208,17 @@ func run() -> void:
 	var cg_queue: Array = [cg_start]
 	var cg_probe_sky := PhysicsPointQueryParameters3D.new()
 	var cg_strayed := false
+	# A half-unit lattice can contain at most this many cells across all
+	# authored rectangles, including their boundaries. Expansion increases
+	# the finite budget but never permits cells beyond the walkable union.
+	var cg_cell_budget:=0
+	for rect in cg_sky.rects():
+		cg_cell_budget+=ceili(rect.size.x*2.0+1.0)*ceili(rect.size.y*2.0+1.0)
 	while not cg_queue.is_empty():
 		var cell: Vector2i = cg_queue.pop_back()
 		for step in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next: Vector2i = cell + step
-			if cg_seen.has(next) or cg_seen.size() > 20000:
+			if cg_seen.has(next) or cg_seen.size() > cg_cell_budget:
 				continue
 			cg_probe_sky.position = Vector3(next.x * 0.5, 0.5, next.y * 0.5)
 			if space.intersect_point(cg_probe_sky).any(func(hit): return hit.collider is StaticBody3D):
@@ -1223,7 +1229,8 @@ func run() -> void:
 				continue
 			cg_seen[next] = true
 			cg_queue.append(next)
-	check(not cg_strayed and cg_seen.size() < 20000, "nobody can walk off the islands")
+	print("CLOUDGROVE_FLOOD_CELLS ",cg_seen.size(),"/",cg_cell_budget)
+	check(not cg_strayed and cg_seen.size() <= cg_cell_budget, "nobody can walk off the islands")
 	var cg_cut_off: Array = []
 	var cg_goals := {}
 	var cg_rooms2 = load("res://scripts/interiors.gd")
@@ -1238,7 +1245,7 @@ func run() -> void:
 			cg_cut_off.append(id)
 	if not cg_cut_off.is_empty():
 		print("unreachable in Cloudgrove: ", cg_cut_off)
-	check(cg_goals.size() == 26 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
+	check(cg_goals.size() == 29 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
 	check(["luma", "finch", "mira", "bellin", "aster"].all(func(n): return cg_sky.walkable(cg_people[n].at.x, cg_people[n].at.z)), "five new Cloudgrove townsfolk stand on walkable islands")
 	var cloud_walks_valid := true
 	for id in ["luma", "bellin", "finch", "aster", "mira"]:

@@ -77,7 +77,7 @@ test("mixed-capability WebSockets distribute the correct appearance without reco
 
 test("settlement buildings block shared movement, while doors remain reachable",()=>{
  const {MAPS,standable}=require("../world_movement"),data=require("../settlement_collision.json");
- for(const [region,rows]of Object.entries(data))for(const b of rows){
+ for(const [region,rows]of Object.entries(data))for(const b of rows.filter(r=>r.id)){
   const x=(b.minX+b.maxX)/2,z=(b.minZ+b.maxZ)/2;
   assert(!standable(MAPS[region],x,z,.25),b.id);
   assert(standable(MAPS[region],x,z+1.9,.25),b.id+" entrance");

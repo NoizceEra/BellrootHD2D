@@ -12,6 +12,8 @@ const REACH := 2.1
 ## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
 ## stay where players expect to find them; roamers have different paces and rests.
 const WALKS := {
+	"silverwind-gardener":{"speed":.65,"start":1.1,"rests":[2.0,2.8,1.5],"points":[Vector3(126,0,-172),Vector3(126,0,-174)]},
+	"silverwind-pilot":{"speed":.8,"start":2.0,"rests":[1.7,2.5,1.8],"points":[Vector3(131,0,-168),Vector3(131,0,-166)]},
 	"sunleaf-apprentice": {"speed":.72,"start":1.2,"rests":[2.1,2.4,1.8],"points":[Vector3(-13.5,0,-5.8),Vector3(-15,0,-5.8)]},
 	"quay-scribe": {"speed":.62,"start":2.0,"rests":[2.8,2.1,1.9],"points":[Vector3(38.5,0,-168.8),Vector3(40,0,-168.8)]},
 	"reedwatch-runner": {"speed":.83,"start":1.7,"rests":[1.8,2.7,2.2],"points":[Vector3(136.6,0,-41.8),Vector3(135,0,-41.8)]},
@@ -48,6 +50,7 @@ var names := {}
 var marks := {}
 var walks := {}
 var use_cd := 0.0
+var distant_elapsed:=0.0
 var finale_light: OmniLight3D
 var finale_sign: Label3D
 var finale_beacon: Node3D
@@ -151,14 +154,27 @@ func _process(delta: float) -> void:
 	var walk_frame := 4 + int(Time.get_ticks_msec() / 110) % 6
 	var player_at: Vector3 = game.player.global_position
 	var windows: Node = game.hud.windows
+	distant_elapsed+=delta
+	var refresh_distant:=distant_elapsed>=0.25
+	var distant_dt:=distant_elapsed
+	if refresh_distant:
+		distant_elapsed=0.0
 	for id in sprites:
 		var available: bool = WorldMoments.marsh_npc_available(game.flags, id)
-		sprites[id].visible = available
-		names[id].visible = available
-		marks[id].visible = available
+		var actor: Sprite3D = sprites[id]
+		var close: bool=actor.global_position.distance_squared_to(player_at)<1600.0
+		var show_actor: bool=available and close
+		actor.visible=show_actor
+		names[id].visible=show_actor
+		marks[id].visible=show_actor
 		if not available:
 			continue
-		var actor: Sprite3D = sprites[id]
+		if not close:
+			if refresh_distant and game.started and walks.has(id):
+				_walk_step(id,actor,minf(distant_dt,0.5),false)
+				names[id].global_position=actor.global_position+Vector3(0,2.1,0)
+				marks[id].global_position=actor.global_position+Vector3(0,2.7,0)
+			continue
 		var step := Vector3.ZERO
 		if game.started and walks.has(id):
 			var speaking: bool = windows.visible and windows.npc == id
@@ -178,7 +194,8 @@ func _process(delta: float) -> void:
 			names[id].global_position = actor.global_position + Vector3(0, 2.1, 0)
 			marks[id].global_position = actor.global_position + Vector3(0, 2.7, 0)
 	for id in marks:
-		marks[id].text = marker(id)
+		if marks[id].visible:
+			marks[id].text = marker(id)
 
 ## The route stops in place while the player is reading, trading or crafting with its actor.
 func _walk_step(id: String, actor: Sprite3D, delta: float, speaking: bool) -> Vector3:

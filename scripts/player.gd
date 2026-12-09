@@ -237,6 +237,8 @@ func _physics_process(delta: float) -> void:
 	if game.shared_presence!=null and game.shared_presence.uses_authoritative_movement():
 		velocity=velocity.limit_length(SPEED)
 	move_and_slide()
+	if game.shared_presence!=null and game.shared_presence.uses_authoritative_movement():
+		game.shared_presence.physics_correction(delta)
 	position.y = 0.0
 	if input != Vector2.ZERO:
 		face(Vector3(input.x, 0, input.y))

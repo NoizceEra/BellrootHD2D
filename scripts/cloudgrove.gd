@@ -18,6 +18,7 @@ const ISLES := [
 	Rect2(-9, 26, 18, 13),   # Kitefen Terraces
 	Rect2(-11, -56, 22, 14), # Zephyr Observatory
 	Rect2(64, -11, 16, 14),  # Driftglass Quay
+	Rect2(88, -14, 22, 22),  # Silverwind Gardens
 ]
 ## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
 const FRONTIER := Rect2(16, -74, 26, 24)
@@ -27,7 +28,7 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4)]
 ## The wild islands, north of the village and of the garden.
 const WILDS := [Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
@@ -125,7 +126,7 @@ static func build(world: Node) -> void:
 	for r in BRIDGES:
 		var mid: Vector2 = r.get_center()
 		world._box(at.call(mid.x, -0.15, mid.y), Vector3(r.size.x, 0.3, r.size.y), m.wood)
-	world._box(at.call(0, -16, -8), Vector3(220, 0.1, 160), world._glow(Color("8fa0d0"), 0.3))
+	world._box(at.call(0, -16, -8), Vector3(250, 0.1, 160), world._glow(Color("8fa0d0"), 0.3))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 808
 	for i in 70:
@@ -161,6 +162,7 @@ static func build(world: Node) -> void:
 	_cloudbell_overlook(world, at, white, blue, gold)
 	_dewdrift_nursery(world, at, grass, gold)
 	_new_districts(world, at, grass, white, blue, gold)
+	_silverwind(world,at,white,blue,gold)
 
 	# fountain, banners and lamps
 	world._cyl(at.call(6.5, 0.3, 0), 1.5, 1.7, 0.6, white, 14)
@@ -257,6 +259,29 @@ static func _new_districts(world: Node, at: Callable, grass: Material, white: Ma
 	_house(world, at.call(-50, 0, -8), 6.0, 3.0, 2.9, m.plaster, blue, gold)
 	_house(world, at.call(50, 0, -8), 5.5, 3.0, 3.2, white, blue, gold)
 
+## A new walkable civic island: open garden paths, an ornamental pavilion,
+## and a furnished herbarium. Keep the eastbound bridge and door clear.
+static func _silverwind(world: Node,at: Callable,white: Material,blue: Material,gold: Material)->void:
+	var m: Dictionary=world.mats
+	world._box(at.call(94,0.025,-4),Vector3(12,.04,3),m.cobble)
+	world._box(at.call(99,0.026,0),Vector3(3,.045,12),m.cobble)
+	for x in [91.0,106.0]:
+		for z in [-10.5,4.5]:
+			_tree(world,at.call(x,0,z),Color("b0d6d0"))
+	for x in [94.0,104.0]:
+		for z in [-.5,2.2]:
+			world._box(at.call(x,.22,z),Vector3(1.6,.44,1.25),m.wood)
+			for side in [-.42,.42]:
+				world._cyl(at.call(x+side,.68,z),.17,.24,.5,world._glow(Color("b5e7db"),.45),6)
+	# Open pavilion, non-solid posts placed away from the main path.
+	for x in [101.2,105.8]:
+		for z in [-9.8,-5.2]:
+			world._cyl(at.call(x,1.4,z),.13,.16,2.8,white,8)
+	var roof:=PrismMesh.new()
+	roof.size=Vector3(5.4,1.2,5.3)
+	world._mesh(roof,at.call(103.5,3.4,-7.5),blue)
+	world._cyl(at.call(103.5,4.15,-7.5),.10,.15,.5,gold,8)
+	_landmark_label(world,at.call(98,2.6,-3.5),"Silverwind Gardens")
 static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 	var sign := Label3D.new()
 	sign.font = preload("res://art/fonts/Briarhand-Bold.ttf")

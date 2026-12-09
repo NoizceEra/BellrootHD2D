@@ -35,6 +35,7 @@ const LIST := {
 	"moonweave_reading": {"name": "Moonweave Reading Room", "kind": "archive", "door": Vector3(41, 0, -170), "house": true},
 	"reedwatch_house": {"name": "Reedwatch House", "kind": "bellhouse", "door": Vector3(134, 0, -43), "house": true},
 	"amber_seedbank": {"name": "Amber Seedbank", "kind": "greenhouse", "door": Vector3(137, 0, 33), "house": true},
+	"silverwind_herbarium": {"name":"Silverwind Herbarium","kind":"greenhouse","door":Vector3(124,0,-177),"house":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -49,6 +50,7 @@ const INSCRIPTIONS := {
 	"moonweave_reading": "The sky traders record each crossing in blue ink. Blank lines are left for travelers who have not yet returned.",
 	"reedwatch_house": "Three bells mark rising water; the fourth is rung only when the last traveler is home.",
 	"amber_seedbank": "Preserve the seeds, not the certainty. Every seed holds a possible season.",
+	"silverwind_herbarium":"The earliest gardeners grew roots in suspended baskets. Their journals disagree on whether the wind carried the seeds or the seeds carried the wind.",
 }
 
 # Two one-time gathering nooks per district. Existing save flags.chests
@@ -183,9 +185,9 @@ static func build(world: Node) -> void:
 	for id in LIST:
 		var r: Dictionary = LIST[id]
 		if r.has("house"):
-			var roof: Material=world.mats.roof_blue if id in ["moonweave_reading","reedwatch_house"] else world.mats.roof_red
+			var roof: Material=world.mats.roof_blue if id in ["moonweave_reading","reedwatch_house","silverwind_herbarium"] else world.mats.roof_red
 			world._house(r.door + Vector3(0, 0, -1.9), 3.2, 2.6, 2.4, world.mats.plaster, roof)
-			if id in ["sunleaf_tailor","moonweave_reading","reedwatch_house","amber_seedbank"]:
+			if id in ["sunleaf_tailor","moonweave_reading","reedwatch_house","amber_seedbank","silverwind_herbarium"]:
 				world._box(r.door+Vector3(0,.025,1.0),Vector3(2.4,.04,2.6),world.mats.cobble)
 				for side in [-1.0,1.0]:
 					world._box(r.door+Vector3(side*1.35,.23,-.25),Vector3(.55,.45,.55),world.mats.wood)

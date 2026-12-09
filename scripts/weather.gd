@@ -28,7 +28,10 @@ const FX := {
 }
 
 static func fx_sheet(w: String) -> String:
-	return FX.get(w, "")
+	var id: String=FX.get(w,"")
+	if OS.has_feature("web") and w in ["clear","drought","fog","wind"]:
+		return id+"-web"
+	return id
 
 static func zone_at(p: Vector3) -> String:
 	if Cloudgrove.holds(p):

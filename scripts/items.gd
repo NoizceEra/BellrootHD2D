@@ -272,6 +272,9 @@ const SALVAGE_BASE := {
 
 ## prop: model beside them. station: crafting they offer. shop: stock list id.
 const NPCS := {
+	"silverwind-herbalist":{"name":"Serein","title":"Herbarium Keeper","sheet":"brewer","at":Vector3(752.5,0,170.8),"line":"Every drifting seed has a birthplace. Find its story before you put it in a pot."},
+	"silverwind-gardener":{"name":"Sorrelwind","title":"Sky Gardener","sheet":"farmer","at":Vector3(123,0,-172),"line":"Our new island feeds the quay. Follow the blue roof to the herbarium; Serein keeps the records."},
+	"silverwind-pilot":{"name":"Vireo","title":"Garden Courier","sheet":"lamplighter","at":Vector3(135,0,-168),"line":"The new bridge carries our baskets east. The garden pavilion is a quiet place to wait out the gusts."},
 	"sunleaf_tailor_keeper": {"name": "Thimble", "title": "Wardrobe Artisan", "sheet": "merchant", "at": Vector3(632.5, 0, 170.8), "line": "The oldest patterns are stitched beside the newest. A keeper may change their colors without changing their oath."},
 	"moonweave_reading_keeper": {"name": "Quill", "title": "Sky Historian", "sheet": "sage", "at": Vector3(662.5, 0, 170.8), "line": "The sky traders record each crossing in blue ink. Blank lines are left for travelers who have not yet returned."},
 	"reedwatch_house_keeper": {"name": "Pondlet", "title": "Reedwatch Keeper", "sheet": "lamplighter", "at": Vector3(692.5, 0, 170.8), "line": "Three bells mark rising water; the fourth is rung only when the last traveler is home."},

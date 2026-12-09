@@ -19,6 +19,10 @@ const SHEETS := [
 	"weather/snow/snow",
 	"weather/storm/storm",
 	"weather/god-rays/god-rays",
+	"weather/god-rays/god-rays-web",
+	"weather/fireflies/fireflies-web",
+	"weather/falling-leaves/falling-leaves-web",
+	"weather/fog/fog-web",
 ]
 
 func _initialize() -> void:
@@ -34,6 +38,11 @@ func _initialize() -> void:
 		var n: int = fx.frames.size()
 		var cell: Vector2 = fx.frames[0].size if n > 0 else Vector2.ZERO
 		var ok: bool = n > 1 and cell.x > 0.0 and cell.y > 0.0
+		if id.ends_with("-web"):
+			var tex_size: Vector2=fx._sprite.texture.get_size()
+			ok=ok and tex_size.x<=2400 and tex_size.y<=2160
+			for frame in fx.frames:
+				ok=ok and frame.end.x<=tex_size.x and frame.end.y<=tex_size.y
 		print("  %s %-28s frames=%-4d cell=%dx%d fps=%.0f" % ["OK  " if ok else "FAIL", id, n, int(cell.x), int(cell.y), fx.fps])
 		if not ok:
 			fails += 1

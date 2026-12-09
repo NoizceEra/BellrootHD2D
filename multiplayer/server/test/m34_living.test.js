@@ -8,7 +8,7 @@ const {createWorldProgression}=require("../world_progression");
 const {newDb,DataType}=require("pg-mem"),fs=require("node:fs"),path=require("node:path");
 const mk=(id,x,z)=>({id,name:id,joined:true,mode:"input_v1",classId:"hammer",regionalCombat:true,livingWorld:true,x,z});
 test("Reedmarsh exported geometry contains valid landing, blocks ponds and clamps travel",()=>{
- const cfg=mapConfig("reedmarsh");assert(cfg.blockers.length>=60);assert(standable(cfg,cfg.spawn.x,cfg.spawn.z));assert(!standable(cfg,125,-14));assert(!standable(cfg,162,-15));assert(!standable(cfg,105,-35));
+ const cfg=mapConfig("reedmarsh");assert.equal(cfg.blockers.length,require("../native_static_collision.json").reedmarsh.length+4+require("../settlement_collision.json").reedmarsh.length);assert(standable(cfg,cfg.spawn.x,cfg.spawn.z));assert(!standable(cfg,125,-14));assert(!standable(cfg,162,-15));assert(!standable(cfg,105,-35));
  const p={...mk("a",cfg.spawn.x,cfg.spawn.z),dx:1,dz:0,lastIntentAt:1000};
  for(let i=0;i<500;i++){p.lastIntentAt=1000+i*50;advance(p,50,p.lastIntentAt,cfg);assert(standable(cfg,p.x,p.z))}
 });

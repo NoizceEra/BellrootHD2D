@@ -34,7 +34,7 @@ function generate(source){
   return items;
  };
  const isles=list("ISLES"),wilds=list("WILDS"),bridges=list("BRIDGES");
- if(isles.length!==10||wilds.length!==4||bridges.length!==13)
+ if(isles.length!==11||wilds.length!==4||bridges.length!==14)
   throw Error(`Unexpected Cloudgrove layout ${isles.length}/${wilds.length}/${bridges.length}`);
  const sha=crypto.createHash("sha256").update(source).digest("hex");
  const land=centre.slice(1).map(Number);

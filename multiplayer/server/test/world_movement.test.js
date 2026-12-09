@@ -47,6 +47,7 @@ test("new input protocol owns coordinates; rejects position packets; AOI exclude
   a.send(JSON.stringify({type:"join",name:"InputA",class_id:"bow",movement_protocol:"input_v1"}));
   const aw=await wa(m=>m.type==="welcome");
   assert.equal(aw.movement_protocol,"input_v1");
+  for(const cap of ["motion_sample_v2","native_static_collision_v1","silverwind_v1"])assert(aw.features.includes(cap));
   assert.deepEqual(aw.spawn,movement.SPAWN);
   b.send(JSON.stringify({type:"join",name:"InputB",class_id:"sage",movement_protocol:"input_v1"}));
   const bw=await wb(m=>m.type==="welcome");
@@ -60,6 +61,7 @@ test("new input protocol owns coordinates; rejects position packets; AOI exclude
   a.send(JSON.stringify({type:"input",seq:1,dx:1,dz:0}));
   const ack=await wa(m=>m.type==="position_ack"&&m.seq===1&&m.x>movement.SPAWN.x);
   assert(ack.x<movement.SPAWN.x+2);
+  assert(Number.isFinite(ack.input_age_ms)&&ack.input_age_ms>=0&&ack.input_age_ms<=500);
   const remote=await wb(m=>m.type==="player_move"&&m.id===aw.id&&m.x>movement.SPAWN.x);
   assert(remote.x<3);
   // Existing legacy path remains compatible, but cannot move an input_v1 character.
@@ -72,4 +74,19 @@ test("new input protocol owns coordinates; rejects position packets; AOI exclude
   if(old===undefined)delete process.env.BELLROOT_PUBLIC_WORLD_ENABLED;
   else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=old;
  }
+});
+
+test("spatially indexed native geometry matches brute force on each shared region",()=>{
+ const native=require("../native_static_collision.json");
+ for(const [name,cfg] of Object.entries(movement.MAPS)){
+  assert(native[name].length>40);
+  const r=cfg.bounds||{minX:-35,maxX:141,minZ:-245,maxZ:-130};
+  for(let x=r.minX;x<r.maxX;x+=1.77)for(let z=r.minZ;z<r.maxZ;z+=1.31){
+   const brute=movement.standable({...cfg},x,z);
+   assert.equal(movement.standable(cfg,x,z),brute,name+" "+x+","+z);
+  }
+ }
+ assert(!movement.standable(movement.MAPS.chimecross,-2.6,-6.4),"native house");
+ assert(!movement.standable(movement.MAPS.chimecross,7.5,5),"native river");
+ assert(!movement.standable(movement.MAPS.cloudgrove,36.5,-170),"native fountain");
 });

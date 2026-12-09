@@ -1,7 +1,7 @@
 "use strict";
 // Opt-in authoritative presence locomotion. Coordinates advance on server time.
-// Chimecross stone-wall colliders are exported from actual Godot source.
-// Other world geometry, trees, water and interiors remain unmapped.
+// Static box collision is exported from the native Godot scene, identical in full/lite.
+// Dynamic campaign gates, non-box shapes and local interiors remain separate.
 const TICK_MS=50;
 const SPEED=4.0;
 const INPUT_TTL_MS=300;
@@ -36,7 +36,7 @@ function blocked(x,z,blockers,radius=PLAYER_RADIUS,trusted=false){
 }
 const CLOUDGROVE=require("./cloudgrove_collision.json");
 if(CLOUDGROVE.version!==1||CLOUDGROVE.region!=="cloudgrove"||
-   !Array.isArray(CLOUDGROVE.walkable)||CLOUDGROVE.walkable.length!==27)
+   !Array.isArray(CLOUDGROVE.walkable)||CLOUDGROVE.walkable.length!==29)
  throw Error("Missing verified Cloudgrove walkable geometry");
 const CLOUDGROVE_WALKABLE=Object.freeze(CLOUDGROVE.walkable.map(rect=>Object.freeze({...rect})));
 // Per-map movement rules. Chimecross is open ground with wall blockers inside
@@ -46,11 +46,32 @@ if(REEDMARSH.version!==1||REEDMARSH.region!=="reedmarsh"||!Array.isArray(REEDMAR
 const SETTLEMENTS=require("./settlement_collision.json");
 if(Object.values(SETTLEMENTS).some(rows=>!Array.isArray(rows)||!rows.every(validBlocker)))throw Error("Invalid settlement geometry");
 const extras=map=>Object.freeze((SETTLEMENTS[map]||[]).map(r=>Object.freeze({...r})));
+const NATIVE=require("./native_static_collision.json");
+if(!["chimecross","cloudgrove","reedmarsh"].every(map=>Array.isArray(NATIVE[map])&&NATIVE[map].length>0&&NATIVE[map].every(validBlocker)))throw Error("Invalid native static geometry");
+const solids=map=>Object.freeze([...NATIVE[map].map(r=>Object.freeze({...r})),...(map==="reedmarsh"?REEDMARSH.blockers.slice(-4):[]),...extras(map)]);
+// Bucket long walls and trees by 4-unit cells once, not every 20Hz tick.
+const GRID=4;
+function spatial(blockers){
+ const cells=new Map();
+ for(const b of blockers)for(let x=Math.floor(b.minX/GRID);x<=Math.floor(b.maxX/GRID);x++)for(let z=Math.floor(b.minZ/GRID);z<=Math.floor(b.maxZ/GRID);z++){
+  const key=x+","+z;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(b);
+ }
+ return cells;
+}
 const MAPS=Object.freeze({
- reedmarsh:Object.freeze({spawn:Object.freeze(REEDMARSH.spawn),bounds:Object.freeze(REEDMARSH.bounds),blockers:Object.freeze([...REEDMARSH.blockers.map(rect=>Object.freeze({...rect})),...extras("reedmarsh")])}),
- chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:Object.freeze([...WORLD_BLOCKERS,...extras("chimecross")])}),
- cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE,blockers:extras("cloudgrove")}),
+ reedmarsh:Object.freeze({spawn:Object.freeze(REEDMARSH.spawn),bounds:Object.freeze(REEDMARSH.bounds),blockers:solids("reedmarsh")}),
+ chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:solids("chimecross")}),
+ cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE,blockers:solids("cloudgrove")}),
 });
+const INDEX=new WeakMap(Object.values(MAPS).map(cfg=>[cfg,spatial(cfg.blockers)]));
+function solidAt(cfg,x,z,radius){
+ const grid=INDEX.get(cfg);
+ if(!grid)return blocked(x,z,cfg.blockers||[],radius);
+ for(let i=Math.floor((x-radius)/GRID);i<=Math.floor((x+radius)/GRID);i++)for(let j=Math.floor((z-radius)/GRID);j<=Math.floor((z+radius)/GRID);j++){
+  if(blocked(x,z,grid.get(i+","+j)||[],radius,true))return true;
+ }
+ return false;
+}
 function covered(x,z,rects){
  for(const b of rects)if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ)return true;
  return false;
@@ -60,10 +81,10 @@ function standable(cfg,x,z,radius=PLAYER_RADIUS){
  if(!Number.isFinite(x)||!Number.isFinite(z))return false;
  if(cfg.walkable){
   return covered(x-radius,z-radius,cfg.walkable)&&covered(x+radius,z-radius,cfg.walkable)&&
-   covered(x-radius,z+radius,cfg.walkable)&&covered(x+radius,z+radius,cfg.walkable)&&!blocked(x,z,cfg.blockers||[],radius,true);
+   covered(x-radius,z+radius,cfg.walkable)&&covered(x+radius,z+radius,cfg.walkable)&&!solidAt(cfg,x,z,radius);
  }
  const B=cfg.bounds;
- return x>=B.minX&&x<=B.maxX&&z>=B.minZ&&z<=B.maxZ&&!blocked(x,z,cfg.blockers,radius,cfg===MAPS.chimecross||cfg===MAPS.reedmarsh);
+ return x>=B.minX&&x<=B.maxX&&z>=B.minZ&&z<=B.maxZ&&!solidAt(cfg,x,z,radius);
 }
 if(!standable(MAPS.reedmarsh,MAPS.reedmarsh.spawn.x,MAPS.reedmarsh.spawn.z))throw Error("Invalid Reedmarsh spawn");
 function mapConfig(map){return Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}

@@ -4,6 +4,7 @@ const http=require("node:http"),{WebSocket}=require("ws"),{monitorEventLoopDelay
 const {startWorldPresence}=require("../world_presence"),{REGIONS}=require("../world_living");
 const fs=require("node:fs"),path=require("node:path");
 const seconds=Math.max(5,Math.min(120,Number(process.argv[2])||20)),per=Math.max(2,Math.min(40,Number(process.argv[3])||30)),batched=process.argv[4]!=="legacy";
+const inputMs=Math.max(125,Math.min(500,Number(process.argv[5])||200));
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const server=http.createServer(),world=startWorldPresence({server,enabled:true,instanceCap:30,maxTotal:120});
@@ -32,11 +33,11 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
   assert.equal(joined,clients.length);assert(clients.every(c=>c.living));
   await pause(1000);const lag=monitorEventLoopDelay({resolution:5});lag.enable();const cpu0=process.cpuUsage(),start=Date.now(),memory0=process.memoryUsage().rss;bytes=0;messages=0;acks=0;batches=0;entries=0;chat=0;
   let tick=0;
-  mover=setInterval(()=>{tick++;for(const c of clients)if(c.ws.readyState===1){c.angle+=.07;c.ws.send(JSON.stringify({type:"input",seq:++c.seq,dx:Math.cos(c.angle),dz:Math.sin(c.angle)}));if((tick+c.index)%50===0)c.ws.send(JSON.stringify({type:"living_get"}));if((tick+c.index)%100===0)c.ws.send(JSON.stringify({type:"chat",channel:"nearby",text:"Local alpha QA"}));}},200);
+  mover=setInterval(()=>{tick++;for(const c of clients)if(c.ws.readyState===1){c.angle+=.07;c.ws.send(JSON.stringify({type:"input",seq:++c.seq,dx:Math.cos(c.angle),dz:Math.sin(c.angle)}));if((tick+c.index)%50===0)c.ws.send(JSON.stringify({type:"living_get"}));if((tick+c.index)%100===0)c.ws.send(JSON.stringify({type:"chat",channel:"nearby",text:"Local alpha QA"}));}},inputMs);
   await pause(seconds*1000);clearInterval(mover);lag.disable();
   const wall=(Date.now()-start)/1000,cpu=process.cpuUsage(cpu0),st=world.stats(),p99=+(lag.percentile(99)/1e6).toFixed(2);
   assert.equal(st.players,clients.length);assert.equal(leaks,0);assert(acks>0);if(batched)assert(batches>0);
-  const out={players:st.players,instances:st.instances,seconds:wall,mode:batched?"batch":"legacy",p99_ms:p99,max_ms:+(lag.max/1e6).toFixed(2),cpu_pct:+((cpu.user+cpu.system)/1e4/wall).toFixed(1),rss_delta_mb:+((process.memoryUsage().rss-memory0)/1048576).toFixed(2),kb_per_sec_per_player:+(bytes/1024/wall/st.players).toFixed(2),messages_per_second:Math.round(messages/wall),movement_batches:batches,movement_entries:entries,acks,chat,region_leaks:leaks,latency_gate:p99<50,transport:st.transport};
+  const out={players:st.players,instances:st.instances,seconds:wall,mode:batched?"batch":"legacy",input_interval_ms:inputMs,p99_ms:p99,max_ms:+(lag.max/1e6).toFixed(2),cpu_pct:+((cpu.user+cpu.system)/1e4/wall).toFixed(1),rss_delta_mb:+((process.memoryUsage().rss-memory0)/1048576).toFixed(2),kb_per_sec_per_player:+(bytes/1024/wall/st.players).toFixed(2),messages_per_second:Math.round(messages/wall),movement_batches:batches,movement_entries:entries,acks,chat,region_leaks:leaks,latency_gate:p99<50,transport:st.transport};
   const dir=path.join(__dirname,"../../../build/qa/m35");fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,"soak_"+st.players+"_"+out.mode+".json"),JSON.stringify(out,null,2)+"\n");
   console.log("M35_SOAK_PASS",JSON.stringify(out));
  }catch(e){console.error("M35_SOAK_FAIL",e.message);process.exitCode=1}

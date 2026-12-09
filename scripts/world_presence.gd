@@ -253,6 +253,8 @@ func _connection_detail() -> String:
 
 
 var joined_map := ""
+# -1 unknown until handshake; 0 old server; 1 expanded geometry supported.
+var silverwind_support := -1
 var map_check := 1.0
 
 ## Each map is its own pool of players; the server shards a full map into instances.
@@ -261,6 +263,10 @@ func _map_id() -> String:
 		return "chimecross"
 	var p: Vector3=game.player.global_position
 	if Cloudgrove.holds(p):
+		# Older backends end at Driftglass Quay. Enter the extension locally
+		# instead of repeatedly pulling players back over its bridge.
+		if silverwind_support==0 and p.x>=109.75:
+			return ""
 		return "cloudgrove"
 	if p.x>=110.5 and p.x<=169.5 and p.z>=-49.5 and p.z<=-0.5:
 		return "reedmarsh"
@@ -702,10 +708,6 @@ func _process(delta: float) -> void:
 		var p: Vector3 = game.player.global_position
 		var target := Vector2(float(encounter_state.get("x", 5.0)), float(encounter_state.get("z", 4.0)))
 		encounter_ui.apply_state(encounter_state, server_input_mode, Vector2(p.x,p.z).distance_to(target) <= 4.5)
-	if uses_authoritative_movement() and game != null and game.player != null and last_ack_msec>0 and Time.get_ticks_msec()-last_ack_msec<1500:
-		var offset:=motion.step(delta)
-		if offset!=Vector2.ZERO:
-			game.player.global_position+=Vector3(offset.x,0.0,offset.y)
 	link_refresh_elapsed+=delta
 	if connected and link_refresh_elapsed>=1.0:
 		link_refresh_elapsed=0.0
@@ -720,7 +722,9 @@ func _process(delta: float) -> void:
 				if not look.is_empty() and look != last_sent_look:
 					last_sent_look = look
 					_send({"type":"appearance","look":look})
-		if server_input_mode:
+		if server_input_mode and not awaiting_character and _map_id()==joined_map:
+			var local: Vector3=game.player.global_position
+			motion.record(Time.get_ticks_msec(),Vector2(local.x,local.z))
 			var v: Vector3=game.player.velocity if not get_tree().paused else Vector3.ZERO
 			var direction: Vector2=(Vector2(v.x,v.z)/MotionSync.MAX_SPEED).limit_length(1.0)
 			if motion.should_send(delta,direction) and socket.get_current_outbound_buffered_amount()<8192 and not awaiting_character:
@@ -728,16 +732,31 @@ func _process(delta: float) -> void:
 				var p: Vector3=game.player.global_position
 				motion.sent(input_sequence,Time.get_ticks_msec(),Vector2(p.x,p.z),direction)
 				_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
-		else:
+		elif not server_input_mode:
 			send_elapsed+=delta
 			if send_elapsed>=0.2:
 				send_elapsed=0.0
 				var pos: Vector3=game.player.global_position
 				_send({"type":"position","x":pos.x,"z":pos.z})
 
+func physics_correction(delta: float) -> void:
+	if uses_authoritative_movement() and game != null and game.player != null and last_ack_msec>0 and Time.get_ticks_msec()-last_ack_msec<1500:
+		var offset:=motion.step(delta)
+		if offset!=Vector2.ZERO:
+			var before: Vector3=game.player.global_position
+			game.player.move_and_collide(Vector3(offset.x,0.0,offset.y))
+			var after: Vector3=game.player.global_position
+			motion.commit(offset,Vector2(after.x-before.x,after.z-before.z))
+
 func _receive(data: Dictionary) -> void:
 	match str(data.get("type","")):
 		"welcome":
+			if joined_map!="" and _map_id()!=joined_map:
+				socket.close(1000,"stale region welcome")
+				_clear()
+				reconnect_attempts=0
+				_retry_later()
+				return
 			if not joined_map.is_empty() and str(data.get("map",joined_map))!=joined_map:
 				unsupported_region=joined_map
 				socket.close(1000,"region not supported")
@@ -745,6 +764,14 @@ func _receive(data: Dictionary) -> void:
 				regional_suspended=true
 				_set_link("offline","Local exploration / shared region unavailable")
 				return
+			if joined_map=="cloudgrove":
+				silverwind_support=1 if "silverwind_v1" in data.get("features",[]) else 0
+				if silverwind_support==0 and _map_id().is_empty():
+					socket.close(1000,"extension not supported")
+					_clear()
+					regional_suspended=true
+					_set_link("offline","Silverwind local exploration / server update needed")
+					return
 			peer_id = str(data.get("id",""))
 			if peer_id.is_empty():
 				return
@@ -804,6 +831,12 @@ func _receive(data: Dictionary) -> void:
 		"character_created":
 			pass
 		"character_selected":
+			if joined_map!="" and _map_id()!=joined_map:
+				socket.close(1000,"stale region selection")
+				_clear()
+				reconnect_attempts=0
+				_retry_later()
+				return
 			if economy_ui != null and is_instance_valid(economy_ui):
 				economy_ui.queue_free()
 				economy_ui = null
@@ -843,7 +876,7 @@ func _receive(data: Dictionary) -> void:
 				var server_pos:=Vector2(float(data.get("x",0.0)),float(data.get("z",0.0)))
 				var here: Vector3=game.player.global_position
 				var v: Vector3=game.player.velocity
-				if motion.acknowledge(ack_seq,Time.get_ticks_msec(),server_pos,Vector2(here.x,here.z),Vector2(v.x,v.z).length()>0.05):
+				if motion.acknowledge(ack_seq,Time.get_ticks_msec(),server_pos,Vector2(here.x,here.z),Vector2(v.x,v.z).length()>0.05,int(data.get("input_age_ms",-1))):
 					last_ack_seq=ack_seq
 					last_ack_msec=Time.get_ticks_msec()
 					last_server_position=server_pos

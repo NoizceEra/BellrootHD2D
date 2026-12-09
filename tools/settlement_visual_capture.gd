@@ -18,7 +18,7 @@ func _run()->void:
 	game.hud.windows.close()
 	for foe in game.enemies:
 		foe.process_mode=Node.PROCESS_MODE_DISABLED
-	for id in ["sunleaf_tailor","moonweave_reading","reedwatch_house","amber_seedbank"]:
+	for id in ["silverwind_herbarium"] if "--silverwind" in OS.get_cmdline_user_args() else ["sunleaf_tailor","moonweave_reading","reedwatch_house","amber_seedbank"]:
 		for inside in [false,true]:
 			game.player.global_position=Rooms.entry_spot(id)+Vector3(0,0,-.8) if inside else Rooms.LIST[id].door+Vector3(0,0,2.5)
 			main._follow(1.0)
