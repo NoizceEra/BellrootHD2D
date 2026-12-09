@@ -12,6 +12,11 @@ on:
       - 'tools/bellroot_content.js'
       - 'tools/studio/**'
       - 'scripts/world_content_ids.gd'
+      - 'scripts/cloudgrove.gd'
+      - 'scripts/region_module.gd'
+      - 'scripts/region_registry.gd'
+      - 'content/regions/**'
+      - 'tools/export_cloudgrove_collision.js'
       - 'art/heroes/**'
       - 'art/enemies/**'
   pull_request:
@@ -25,6 +30,11 @@ on:
       - 'tools/bellroot_content.js'
       - 'tools/studio/**'
       - 'scripts/world_content_ids.gd'
+      - 'scripts/cloudgrove.gd'
+      - 'scripts/region_module.gd'
+      - 'scripts/region_registry.gd'
+      - 'content/regions/**'
+      - 'tools/export_cloudgrove_collision.js'
       - 'art/heroes/**'
       - 'art/enemies/**'
 

@@ -106,6 +106,16 @@ const Workbench=(()=>{
     p.append(c.el("p","Schema "+registry.schema+"; "+registry.cell_checks.toLocaleString()+" exact rail-cell checks; mainland remains resident."));
     for(const d of registry.destinations)p.append(c.el("p",d.name+" | "+d.kind+" | v"+d.version+" | "+d.residency+" | optional: "+(d.optional_packs.join(", ")||"none")));
    }
+   const moduleResult=data.reports.module;
+   const layouts=await c.api("region-modules");
+   if(document.getElementById("page-title").textContent!=="Performance lab")return;
+   p.append(c.el("h3","Region module inspector"));
+   for(const d of layouts.modules){
+    p.append(c.el("p",d.name+" | schema "+d.schema+" | "+d.objects.length+" authored objects | read-only"));
+    const counts={};for(const r of d.objects)counts[r.kind]=(counts[r.kind]||0)+1;
+    p.append(c.el("p",Object.entries(counts).map(([k,v])=>k+": "+v).join(" | ")));
+   }
+   if(moduleResult)p.append(c.el("p","Module QA: "+moduleResult.matching_scene_children+" matching scene children; "+moduleResult.invalid_cases_rejected+" invalid cases rejected. Willowmere is an isolated pilot only."));
    if(pack)p.append(c.el("p","Local pack prototype: "+pack.bytes.toLocaleString()+" bytes. Not a deployed download."));
    if(a)p.append(c.el("p","Last release audit: "+a.checks.filter(x=>x.pass).length+"/"+a.checks.length+" passed; "+a.checkedAt));
    p.append(c.el("p","No production deployment, real-user FPS or memory claim is inferred from these local snapshots.","help"));

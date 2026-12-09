@@ -58,3 +58,6 @@ See [Downloadable content and predictive preparation](P_SERIES_WAVE4_DOWNLOADABL
 
 ## Wave 5
 See [Content registry and Cloudgrove preparation](P_SERIES_WAVE5_CONTENT_REGISTRY.md). Eight destination descriptors, shared pack catalog, exact indexed rail occupancy and smaller preparation stages; registry diagnostics in Studio. No new authored region, P1 remains HOLD.
+
+## Wave 6 and consolidated audit
+See [Region module authoring](P_SERIES_WAVE6_MODULE_AUTHORING.md) and [Cumulative engineering audit](CUMULATIVE_ENGINEERING_AUDIT_2026_12_08.md). Silverwind authored module, isolated Willowmere pilot, stale collision fingerprint fixed, fresh native/backend/Studio and package verification. Full desktop journey and production recovery remain gates.

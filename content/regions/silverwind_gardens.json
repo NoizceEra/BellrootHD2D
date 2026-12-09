@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "id": "silverwind_gardens",
+  "name": "Silverwind Gardens",
+  "bounds": [
+    88,
+    -14,
+    22,
+    22
+  ],
+  "objects": [
+    {
+      "kind": "box",
+      "position": [
+        94,
+        0.025,
+        -4
+      ],
+      "size": [
+        12,
+        0.04,
+        3
+      ],
+      "material": "cobble"
+    },
+    {
+      "kind": "box",
+      "position": [
+        99,
+        0.026,
+        0
+      ],
+      "size": [
+        3,
+        0.045,
+        12
+      ],
+      "material": "cobble"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        91,
+        0,
+        -10.5
+      ],
+      "color": "b0d6d0"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        91,
+        0,
+        4.5
+      ],
+      "color": "b0d6d0"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        106,
+        0,
+        -10.5
+      ],
+      "color": "b0d6d0"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        106,
+        0,
+        4.5
+      ],
+      "color": "b0d6d0"
+    },
+    {
+      "kind": "box",
+      "position": [
+        94,
+        0.22,
+        -0.5
+      ],
+      "size": [
+        1.6,
+        0.44,
+        1.25
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        93.58,
+        0.68,
+        -0.5
+      ],
+      "top": 0.17,
+      "bottom": 0.24,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        94.42,
+        0.68,
+        -0.5
+      ],
+      "top": 0.17,
+      "bottom": 0.24,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "box",
+      "position": [
+        94,
+        0.22,
+        2.2
+      ],
+      "size": [
+        1.6,
+        0.44,
+        1.25
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        93.58,
+        0.68,
+        2.2
+      ],
+      "top": 0.17,
+      "bottom": 0.24,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        94.42,
+        0.68,
+        2.2
+      ],
+      "top": 0.17,
+      "bottom": 0.24,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "box",
+      "position": [
+        104,
+        0.22,
+        -0.5
+      ],
+      "size": [
+        1.6,
+        0.44,
+        1.25
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        103.58,
+        0.68,
+        -0.5
+      ],
+      "top": 0.17,
+      "bottom": 0.24,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        104.42,
+        0.68,
+        -0.5
+      ],
+      "top": 0.17,
+      "bottom": 0.24,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "box",
+      "position": [
+        104,
+        0.22,
+        2.2
+      ],
+      "size": [
+        1.6,
+        0.44,
+        1.25
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        103.58,
+        0.68,
+        2.2
+      ],
+      "top": 0.17,
+      "bottom": 0.24,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        104.42,
+        0.68,
+        2.2
+      ],
+      "top": 0.17,
+      "bottom": 0.24,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        101.2,
+        1.4,
+        -9.8
+      ],
+      "top": 0.13,
+      "bottom": 0.16,
+      "height": 2.8,
+      "sides": 8,
+      "material": "white"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        101.2,
+        1.4,
+        -5.2
+      ],
+      "top": 0.13,
+      "bottom": 0.16,
+      "height": 2.8,
+      "sides": 8,
+      "material": "white"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        105.8,
+        1.4,
+        -9.8
+      ],
+      "top": 0.13,
+      "bottom": 0.16,
+      "height": 2.8,
+      "sides": 8,
+      "material": "white"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        105.8,
+        1.4,
+        -5.2
+      ],
+      "top": 0.13,
+      "bottom": 0.16,
+      "height": 2.8,
+      "sides": 8,
+      "material": "white"
+    },
+    {
+      "kind": "prism",
+      "position": [
+        103.5,
+        3.4,
+        -7.5
+      ],
+      "size": [
+        5.4,
+        1.2,
+        5.3
+      ],
+      "material": "blue"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        103.5,
+        4.15,
+        -7.5
+      ],
+      "top": 0.1,
+      "bottom": 0.15,
+      "height": 0.5,
+      "sides": 8,
+      "material": "gold"
+    },
+    {
+      "kind": "label",
+      "position": [
+        98,
+        2.6,
+        -3.5
+      ],
+      "text": "Silverwind Gardens"
+    }
+  ],
+  "optional_packs": [
+    "falling-leaves"
+  ]
+}

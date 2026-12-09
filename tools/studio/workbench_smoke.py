@@ -70,6 +70,8 @@ with sync_playwright() as pw:
     page.get_by_text("Minimal Web runtime delivery test: Passed",exact=False).wait_for()
     page.get_by_text("Destination registry",exact=True).wait_for()
     page.get_by_text("Cloudgrove | kingdom | v1 | on_demand",exact=False).wait_for()
+    page.get_by_text("Region module inspector",exact=True).wait_for()
+    page.get_by_text("Silverwind Gardens | schema 1",exact=False).wait_for()
     page.screenshot(path=str(out/"performance-lab.png"))
     page.on("dialog",lambda d:d.accept())
     page.get_by_role("button",name="Reset draft").click()

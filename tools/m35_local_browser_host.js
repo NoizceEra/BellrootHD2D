@@ -32,7 +32,7 @@ const server=https.createServer({key:fs.readFileSync(keyArg),cert:fs.readFileSyn
  }
  if(req.method!=="GET"&&req.method!=="HEAD"){res.writeHead(405);return res.end()}
  const name=url.pathname==="/"? "index.html":url.pathname.slice(1);
- if(!/^index[\w.-]*\.(html|wasm|js|pck|png|ico|woff2)$/.test(name)){res.writeHead(404);return res.end()}
+ if(!/^index[\w.-]*\.(html|wasm|js|pck|png|ico|woff2)$/.test(name)&&!/^packs\/(fog|falling-leaves)-[a-f0-9]{64}\.pck$/.test(name)){res.writeHead(404);return res.end()}
  const target=path.join(web,name);if(!fs.existsSync(target)){res.writeHead(404);return res.end()}
  if(name==="index.html"){
   const body=fs.readFileSync(target,"utf8").replace("wss://bellroot-coop-alpha.onrender.com/world",origin.replace("https:","wss:")+"/world").replace("https://hjsxgctwgcwrgorrkdye.supabase.co",origin);

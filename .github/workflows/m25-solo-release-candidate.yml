@@ -43,6 +43,12 @@ jobs:
           .godot/web_toolchain/Godot_v4.7.2-stable_linux.x86_64 \
             --headless --path . --script res://tools/m25_save_contract_smoke.gd
 
+      - name: Verify region module and original geometry parity
+        run: |
+          mkdir -p build/qa/pseries6
+          .godot/web_toolchain/Godot_v4.7.2-stable_linux.x86_64 \
+            --headless --path . --script res://tools/pseries_module_smoke.gd
+
       - name: Full native regression, zero failures required
         shell: bash
         run: |

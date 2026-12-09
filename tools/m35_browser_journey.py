@@ -1,7 +1,7 @@
 """Actual exported Godot Web client, isolated local HTTPS, synthetic auth.
 Does not send credentials or write production data. Viewport emulation != physical devices.
 """
-import argparse, asyncio, base64, datetime, ipaddress, json, subprocess, tempfile, time
+import argparse, asyncio, base64, datetime, ipaddress, json, os, subprocess, tempfile, time
 from pathlib import Path
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -10,7 +10,7 @@ from cryptography.x509.oid import NameOID
 from playwright.async_api import async_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/"build/qa/m35"
+OUT=ROOT/"build/qa"/os.environ.get("BELLROOT_BROWSER_QA_DIR","m35")
 def certs(folder):
     key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
     name=x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,"localhost")])
@@ -30,7 +30,7 @@ async def main(args,origin):
             contexts.append(context)
             await context.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
             page=await context.new_page()
-            entry={"name":name,"viewport":viewport,"stage":"navigate","packets":[],"errors":[]}
+            entry={"name":name,"viewport":viewport,"quality":args.quality,"stage":"navigate","packets":[],"errors":[]}
             results.append(entry)
             def frame(raw):
                 try:
@@ -54,10 +54,14 @@ async def main(args,origin):
                 entry["stage"]="customize"
                 await page.locator("#customize").click(timeout=10000)
                 await page.locator("#player-name").fill(name)
+                await page.locator("#quality").select_option(args.quality)
+                boot_started=time.monotonic()
                 await page.locator("#play").click()
                 entry["stage"]="engine_boot"
                 print("M35_BROWSER_STAGE",name,entry["stage"],flush=True)
-                await page.wait_for_function("() => !document.querySelector('#canvas').hidden && document.querySelector('#status').hidden",timeout=args.boot_timeout*1000,polling=500)
+                await page.locator("#canvas").wait_for(state="visible",timeout=args.boot_timeout*1000)
+                await page.locator("#status").wait_for(state="hidden",timeout=args.boot_timeout*1000)
+                entry["boot_seconds"]=round(time.monotonic()-boot_started,3)
                 await page.wait_for_timeout(1800)
                 await snap("title")
                 entry["canvas_booted"]=True
@@ -113,12 +117,13 @@ async def main(args,origin):
     report={"local_synthetic_auth":True,"physical_device":False,"results":results}
     (OUT/"browser_journey.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print("M35_BROWSER_REPORT",json.dumps([{k:v for k,v in r.items() if k!="packets"} for r in results]),flush=True)
-    return 0 if len(results)>=2 and all(r.get("canvas_booted") for r in results) and all(r.get("account_selected") and r.get("peer_seen") for r in results if r["name"]!="QA35_Mobile") else 1
+    return 0 if len(results)>=2 and all(r.get("canvas_booted") for r in results) and all(r.get("account_selected") and r.get("peer_seen") and r.get("living_state") for r in results if r["name"]!="QA35_Mobile") and results[0].get("remote_movement_seen") else 1
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--web",type=Path,required=True)
     parser.add_argument("--boot-timeout",type=int,default=100)
     parser.add_argument("--headed",action="store_true")
+    parser.add_argument("--quality",choices=("auto","lite"),default="auto")
     parser.add_argument("--skip-mobile",action="store_true")
     parser.add_argument("--new-x",type=float,default=.25)
     parser.add_argument("--new-y",type=float,default=.63)

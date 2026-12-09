@@ -32,4 +32,4 @@ func report()->Dictionary:
 		var pos:Vector3=d.arrival
 		d.arrival=[pos.x,pos.y,pos.z]
 		result.append(d)
-	return {"schema":VERSION,"destinations":result,"mainland_residency":"resident","interiors":Rooms.LIST.size()}
+	return {"schema":VERSION,"destinations":result,"mainland_residency":"resident","interiors":Rooms.LIST.size(),"layout_modules":["silverwind_gardens"]}

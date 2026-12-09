@@ -292,6 +292,15 @@ static func _new_districts(world: Node, at: Callable, grass: Material, white: Ma
 ## A new walkable civic island: open garden paths, an ornamental pavilion,
 ## and a furnished herbarium. Keep the eastbound bridge and door clear.
 static func _silverwind(world: Node,at: Callable,white: Material,blue: Material,gold: Material)->void:
+	var module=preload("res://scripts/region_module.gd")
+	var data:=module.read("res://content/regions/silverwind_gardens.json")
+	var materials:Dictionary={"cobble":world.mats.cobble,"wood":world.mats.wood,"white":white,"blue":blue,"gold":gold,"seed_glow":world._glow(Color("b5e7db"),.45)}
+	if module.build(world,data,at,materials,_tree,_landmark_label):
+		world.set_meta("silverwind_module_loaded",true)
+		return
+	push_warning("Silverwind layout invalid; using bundled compatibility builder")
+	_silverwind_fallback(world,at,white,blue,gold)
+static func _silverwind_fallback(world: Node,at: Callable,white: Material,blue: Material,gold: Material)->void:
 	var m: Dictionary=world.mats
 	world._box(at.call(94,0.025,-4),Vector3(12,.04,3),m.cobble)
 	world._box(at.call(99,0.026,0),Vector3(3,.045,12),m.cobble)

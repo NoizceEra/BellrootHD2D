@@ -73,9 +73,18 @@ function createStudio(){
      const file=path.join(wave5,id+".json");
      if(fs.existsSync(file)&&fs.statSync(file).size<=256000)reports[id]=read(file);
     }
+    const wave6=path.join(BUILD,"qa","pseries6");
+    for(const id of ["module","release-audit","audit"]){
+     const file=path.join(wave6,id+".json");
+     if(fs.existsSync(file)&&fs.statSync(file).size<=256000)reports[id]=read(file);
+    }
     return respond(res,200,{source:"Local QA snapshots; not live telemetry",reports});
    }
    if(req.method==="GET"&&route==="/api/state")return respond(res,200,summary());
+   if(req.method==="GET"&&route==="/api/region-modules"){
+    const file=path.join(ROOT,"content","regions","silverwind_gardens.json");
+    return respond(res,200,{modules:[read(file)],readOnly:true});
+   }
    if(req.method==="GET"&&route==="/api/geometry"){
     const {MAPS}=require("../../multiplayer/server/world_movement");return respond(res,200,MAPS);
    }

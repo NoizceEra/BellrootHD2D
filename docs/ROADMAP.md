@@ -199,3 +199,6 @@ Local RPG Maker-inspired content editor at tools/studio/launch.cmd, with search,
 
 ### Refinement & growth — R1–R9
 See [Refinement & Growth Roadmap](REFINEMENT_AND_GROWTH_ROADMAP.md) for the coordinated creative, architecture, gameplay and Studio tracks. First R2/R3-A candidate: regional craft trail, three shared creatures, three materials, eight tier-4 gear recipes, negotiated field wardrobe and three ensembles. R3/R8-B calling ability/talent concepts planned; production release remains gated.
+
+### P-series Wave 6 consolidated checkpoint
+[Cumulative engineering audit](CUMULATIVE_ENGINEERING_AUDIT_2026_12_08.md) reconciles M/R/PRF/P evidence, open acceptance gates, source/vault checkpoint and next priorities. [Wave 6](P_SERIES_WAVE6_MODULE_AUTHORING.md) migrates Silverwind to a validated data module and tests an isolated alternate layout. Candidate remains on performance/pseries-streaming; production HOLD.

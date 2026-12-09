@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "willowmere_pilot",
+  "name": "Willowmere Pilot",
+  "bounds": [
+    -12,
+    -12,
+    24,
+    24
+  ],
+  "optional_packs": [
+    "fog"
+  ],
+  "objects": [
+    {
+      "kind": "box",
+      "position": [
+        0,
+        -0.5,
+        0
+      ],
+      "size": [
+        24,
+        1,
+        24
+      ],
+      "material": "cobble"
+    },
+    {
+      "kind": "box",
+      "position": [
+        -5,
+        0.6,
+        -4
+      ],
+      "size": [
+        5,
+        1.2,
+        3
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "prism",
+      "position": [
+        -5,
+        1.8,
+        -4
+      ],
+      "size": [
+        5.5,
+        1.2,
+        3.5
+      ],
+      "material": "blue"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        7,
+        0,
+        6
+      ],
+      "color": "b0d6d0"
+    },
+    {
+      "kind": "label",
+      "position": [
+        0,
+        2,
+        -1
+      ],
+      "text": "Willowmere Pilot"
+    }
+  ]
+}
