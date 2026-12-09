@@ -139,3 +139,9 @@ All recruited companions preserve their current health percentage when levels sy
 - 50 user-approved illustrated 64x64 PNG icons imported into real Bellroot skill texture paths (five callings, original IDs 0–7 and new base IDs 24–25); the other 170 advancement icons remain procedural until their own illustrations exist.
 - Stable hand-curated skill/name mapping, individual artwork pixel digests, reproducible importer, protected fallback generator, Godot texture smoke and image preview: [ILLUSTRATED_SKILL_ICONS_BATCH_01.md](ILLUSTRATED_SKILL_ICONS_BATCH_01.md).
 - No gameplay, progression, save-format or ability-ID changes. M1–M25, release CI and physical browser/mobile checks retain their existing independent gates; a feature-branch import is not a production deployment.
+
+## M29 — Connected World & Production Readiness
+See [M29_CONNECTED_WORLD_ACCEPTANCE.md](M29_CONNECTED_WORLD_ACCEPTANCE.md). Live protocol and database reconnect verified; full browser and operational acceptance remain open.
+
+## M30 — Authoritative Multiplayer & Combat Synchronization (first integrated slice)
+See [M30_AUTHORITATIVE_COMBAT.md](M30_AUTHORITATIVE_COMBAT.md): shared energy/cooldowns, visible Sentinel with dodgeable resonance pulse, validated nearby equipment appearance, regional/instance isolation, and reward replay/selection safety. Full authoritative loadouts, all-class mechanics, enemy AI, inventory and production browser QA remain open.

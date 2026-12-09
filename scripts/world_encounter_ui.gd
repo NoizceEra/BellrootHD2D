@@ -8,6 +8,9 @@ var strike: Button
 var status: Label
 var hit_label: Label
 var panel: PanelContainer
+var resource_label: Label
+var resource_state: Dictionary = {}
+var resource_received_at := 0
 
 func _ready() -> void:
 	layer = 19
@@ -52,6 +55,10 @@ func _ready() -> void:
 	bar.value = 180
 	bar.show_percentage = false
 	v.add_child(bar)
+	resource_label = Label.new()
+	resource_label.visible = false
+	resource_label.add_theme_font_size_override("font_size", 12)
+	v.add_child(resource_label)
 	strike = Button.new()
 	strike.text = "Challenge Sentinel"
 	strike.disabled = true
@@ -79,6 +86,10 @@ func show_hit(data: Dictionary) -> void:
 	var tween := create_tween()
 	tween.tween_property(bar, "modulate", Color.WHITE, 0.55)
 
+func apply_resources(data: Dictionary) -> void:
+	resource_state = data.duplicate()
+	resource_received_at = Time.get_ticks_msec()
+
 func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	var max_hp := maxi(1, int(data.get("max_hp", 180)))
 	var hp := clampi(int(data.get("hp", max_hp)), 0, max_hp)
@@ -86,7 +97,16 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	bar.value = hp
 	var contributors := maxi(0, int(data.get("contributor_count", 0)))
 	hp_label.text = "%d / %d HP   ·   %d adventurer%s fighting" % [hp, max_hp, contributors, "" if contributors == 1 else "s"]
-	strike.disabled = not input_mode or not player_near or hp <= 0
+	var cooldown_ms := 0
+	if not resource_state.is_empty():
+		var elapsed := maxi(0, Time.get_ticks_msec() - resource_received_at)
+		cooldown_ms = maxi(0, int(resource_state.get("global_ms", 0)) - elapsed)
+		var capacity := int(resource_state.get("max_energy", 100))
+		var energy := mini(capacity, int(resource_state.get("energy", 0)) + floori(float(elapsed) * float(resource_state.get("regen_per_second", 0)) / 1000.0))
+		resource_label.visible = true
+		resource_label.text = "Shared energy: %d / %d" % [energy, capacity]
+	strike.text = "Recovering %.1fs" % (float(cooldown_ms) / 1000.0) if cooldown_ms > 0 else "Challenge Sentinel"
+	strike.disabled = not input_mode or not player_near or hp <= 0 or cooldown_ms > 0
 	panel.visible = input_mode and player_near and hp > 0
 	if hp <= 0:
 		status.text = "Sentinel resting. The grove will awaken again."
@@ -94,6 +114,8 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 		status.text = "Attack preview requires server movement test mode"
 	elif not player_near:
 		status.text = "Approach the Sentinel to participate"
+	elif data.get("pulse") is Dictionary:
+		status.text = "Resonance incoming! Move beyond %.1f units to preserve shared energy." % float(data.pulse.get("radius", 2.8))
 	else:
 		match str(data.get("phase", "steady")):
 			"stirring":

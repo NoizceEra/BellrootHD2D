@@ -24,6 +24,7 @@ var peers := {}
 var guest_session := ""
 var chat_ui: CanvasLayer
 var encounter_ui: CanvasLayer
+var encounter_actor: Node3D
 var connection_ui: CanvasLayer
 var progression_ui: CanvasLayer
 var bell_ui: CanvasLayer
@@ -37,6 +38,9 @@ var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
 var shared_skills_enabled := false
+var appearance_enabled := false
+var last_sent_look := ""
+var appearance_elapsed := 0.0
 var last_ack_msec := 0
 var last_ack_seq := -1
 var position_correction := Vector2.ZERO
@@ -127,7 +131,9 @@ func _apply_server_reward(data: Dictionary) -> void:
 		return
 	if game == null or game.player == null or not game.started:
 		return
-	var key := "%s:%s" % [str(data.get("source", "")), str(data.get("revision", ""))]
+	var key := str(data.get("receipt_id", ""))
+	if key.is_empty():
+		key = "%s:%s" % [str(data.get("source", "")), str(data.get("revision", ""))]
 	if applied_rewards.has(key):
 		return
 	applied_rewards[key] = true
@@ -150,8 +156,19 @@ func _auth_token() -> String:
 		return str(value) if value is String else ""
 	return _arg("world-token")
 
+func _equipped_look() -> String:
+	if game == null or game.player == null or not game.player.has_method("look_id"):
+		return ""
+	var current := str(game.player.look_id())
+	if not current.begins_with("look:"):
+		return ""
+	var parts := current.trim_prefix("look:").split(".")
+	if parts.size() < 3:
+		return ""
+	return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
+
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look()}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -406,8 +423,14 @@ func _clear() -> void:
 	pending_party_invite = ""
 	party_member_count = 0
 	encounter_state.clear()
+	if encounter_actor != null and is_instance_valid(encounter_actor):
+		encounter_actor.queue_free()
+	encounter_actor = null
 	bell_state.clear()
 	shared_skills_enabled = false
+	appearance_enabled = false
+	last_sent_look = ""
+	appearance_elapsed = 0.0
 	authed = false
 	awaiting_character = false
 	applied_rewards.clear()
@@ -501,6 +524,14 @@ func _process(delta: float) -> void:
 			game.player.global_position = Vector3(corrected.x, game.player.global_position.y, corrected.y)
 	if connected and game != null and game.player != null:
 		_cloud_tick(delta)
+		if appearance_enabled and not awaiting_character:
+			appearance_elapsed += delta
+			if appearance_elapsed >= 1.0:
+				appearance_elapsed = 0.0
+				var look := _equipped_look()
+				if not look.is_empty() and look != last_sent_look:
+					last_sent_look = look
+					_send({"type":"appearance","look":look})
 		send_elapsed += delta
 		if send_elapsed >= 0.2:
 			send_elapsed = 0.0
@@ -534,6 +565,7 @@ func _receive(data: Dictionary) -> void:
 			awaiting_character = authed and "character_storage_v1" in data.get("features", [])
 			create_attempts = 0
 			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
+			appearance_enabled = "world_appearance_v1" in data.get("features", [])
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
 				last_server_position = Vector2(float(spawn.get("x", 0.6)), float(spawn.get("z", 1.8)))
@@ -565,6 +597,7 @@ func _receive(data: Dictionary) -> void:
 			var saved: Dictionary = data.get("character", {})
 			identity = str(saved.get("handle", identity))
 			awaiting_character = false
+			last_sent_look = ""
 			if game != null and game.player != null:
 				var saved_x := float(saved.get("pos_x", 0.6))
 				var saved_z := float(saved.get("pos_z", 1.8))
@@ -632,8 +665,29 @@ func _receive(data: Dictionary) -> void:
 						game.combat.ring(Vector3(2.2, 0.65, 1.8), 2.6, Color("eac77b"))
 					if chat_ui != null and is_instance_valid(chat_ui):
 						chat_ui.show_notice("Chimecross Harmony awakened by two adventurers!")
+		"encounter_resources":
+			if encounter_ui != null and is_instance_valid(encounter_ui):
+				encounter_ui.apply_resources(data)
 		"encounter_state":
+			if data.get("id", "") != "grove_sentinel":
+				return
+			var pulse_started := data.get("pulse") is Dictionary and not (encounter_state.get("pulse") is Dictionary)
 			encounter_state = data.duplicate()
+			if encounter_actor == null or not is_instance_valid(encounter_actor):
+				var actor := Visual.new()
+				actor.configure("Grove Sentinel", "golem", true)
+				actor.process_mode = Node.PROCESS_MODE_ALWAYS
+				add_child(actor)
+				encounter_actor = actor
+			encounter_actor.apply_snapshot(data)
+			encounter_actor.visible = int(data.get("hp", 0)) > 0
+			if pulse_started and game != null and game.combat != null:
+				var center := Vector3(float(data.get("x", 5.0)), 0.65, float(data.get("z", 4.0)))
+				game.combat.ring(center, float(data.pulse.get("radius", 2.8)), Color("efcf86"))
+		"encounter_pulse":
+			if game != null and game.combat != null:
+				var center := Vector3(float(data.get("x", 5.0)), 0.65, float(data.get("z", 4.0)))
+				game.combat.ring(center, float(data.get("radius", 2.8)), Color("f4a76b"))
 		"encounter_hit":
 			if encounter_ui != null and is_instance_valid(encounter_ui):
 				encounter_ui.show_hit(data)
@@ -681,6 +735,10 @@ func _receive(data: Dictionary) -> void:
 		"player_join":
 			if data.get("player") is Dictionary:
 				_presence(data.player)
+		"player_appearance":
+			var id := str(data.get("id", ""))
+			if peers.has(id) and is_instance_valid(peers[id]):
+				peers[id].apply_snapshot(data)
 		"player_move":
 			var id: String = str(data.get("id",""))
 			if peers.has(id) and is_instance_valid(peers[id]):
@@ -730,9 +788,9 @@ func _presence(player_data: Dictionary) -> void:
 	if not peers.has(id):
 		var actor := Visual.new()
 		actor.presence_only = true
-		actor.configure(str(player_data.get("name","Adventurer")),str(player_data.get("class_id","bellstaff")))
+		actor.configure(str(player_data.get("name","Adventurer")),str(player_data.get("class_id","bellstaff")),false,str(player_data.get("look","")))
 		actor.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(actor)
 		peers[id] = actor
-	peers[id].apply_snapshot({"x":float(player_data.get("x",0.0)),"z":float(player_data.get("z",0.0))})
+	peers[id].apply_snapshot(player_data)
 	_refresh_social_status()

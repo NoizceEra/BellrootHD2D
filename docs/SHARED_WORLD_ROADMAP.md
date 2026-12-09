@@ -118,3 +118,11 @@ See [[SHARED_WORLD_COMBAT_SOCIAL_WAVE_2026_12_07]].
 - [ ] Add chat moderation tools and end-to-end two-browser play QA.
 
 Canonical evidence: [shared entry and presence checkpoint](SHARED_WORLD_ENTRY_AND_PRESENCE_2026_12_07.md), [architecture](SHARED_WORLD_ARCHITECTURE_NEXT_STAGES.md), [SW02/SW03 checkpoint](SHARED_WORLD_SW02_SW03_CHECKPOINT_2026_12_07.md), [chat and database checkpoint](SHARED_WORLD_CHAT_AND_DATABASE_FOUNDATION_2026_12_07.md).
+
+## M30 authoritative combat increment (December 8)
+- [x] Server-owned shared energy, slot cooldowns, Sentinel resonance pulse and participant-only energy drain; no offline RPG HP mutation.
+- [x] Nearby world appearance updates use the same allowlisted layers as the training room, isolated by map instance; cosmetic only.
+- [x] Receipt IDs and selection epochs harden shared reward delivery; Chimecross-only events cannot be invoked from Cloudgrove.
+- [x] 102/102 backend tests and Godot M30 combat HUD/actor smoke passed locally.
+- [ ] Full authoritative loadout, all skills, player HP, NPC/enemy AI and persistent loot/economy are open. Real Godot browser and physical device acceptance remain open.
+See [M30 implementation checkpoint](M30_AUTHORITATIVE_COMBAT.md).

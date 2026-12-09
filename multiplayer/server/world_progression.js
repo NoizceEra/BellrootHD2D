@@ -13,6 +13,12 @@ function rewardId(instanceId,revision,characterId){
 }
 function createWorldProgression({send,peers,repository=null}){
  const instanceId=randomUUID();
+ const current=(ws,peer,selected,epoch)=>peers.get(ws)===peer&&peer.joined&&peer.characterId===selected&&(peer.selectionEpoch||0)===epoch;
+ const guestOnce=(peer,source,revision)=>{
+  const seen=peer.guestRewardRevision||(peer.guestRewardRevision=Object.create(null));
+  if(!Number.isSafeInteger(revision)||revision<=(seen[source]??-1))return false;
+  seen[source]=revision;return true;
+ };
  const stateOf=(peer,stored=false)=>{
   const trial=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
   return {type:"progression_state",scope:stored?"verified_character":"session_only",
@@ -25,7 +31,9 @@ function createWorldProgression({send,peers,repository=null}){
  }
  async function onCharacterSelected(ws,peer){
   if(!repository||!peer.accountId||!peer.characterId)return;
-  const snapshot=await repository.progressionForAccount(peer.accountId,peer.characterId);
+  const selected=peer.characterId,epoch=peer.selectionEpoch||0;
+  const snapshot=await repository.progressionForAccount(peer.accountId,selected);
+  if(!current(ws,peer,selected,epoch))return;
   if(!snapshot)throw Error("character_not_found");
   peer.trialProgress=snapshot;
   send(ws,stateOf(peer,true));
@@ -40,23 +48,26 @@ function createWorldProgression({send,peers,repository=null}){
    if(peer.accountId&&repository){
     if(!peer.characterId)continue;
     try{
-     const selected=peer.characterId;
+     const selected=peer.characterId,epoch=peer.selectionEpoch||0;
+     const mutationId=rewardId(instanceId,revision,selected);
      const receipt=await repository.applyEarnedReward({accountId:peer.accountId,
-      characterId:selected,mutationId:rewardId(instanceId,revision,selected),
+      characterId:selected,mutationId,
       xp:REWARD.xp,coins:REWARD.coins,items:{[REWARD.item]:REWARD.quantity},quests:{[REWARD.quest]:1}});
      // Selecting a different character during the DB await cannot redirect the payout.
-     if(!peers.has(ws)||selected!==peer.characterId)continue;
+     if(!current(ws,peer,selected,epoch))continue;
      const snapshot=await repository.progressionForAccount(peer.accountId,selected);
+     if(!current(ws,peer,selected,epoch))continue;
      if(!snapshot)throw Error("character_not_found");
      peer.trialProgress=snapshot;
      send(ws,{type:"progression_reward",scope:"verified_character",source:"grove_sentinel",
-      earned:{xp:REWARD.xp,coins:REWARD.coins,[REWARD.item]:1},duplicate:!!receipt.duplicate,revision});
+      earned:{xp:REWARD.xp,coins:REWARD.coins,[REWARD.item]:1},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
      send(ws,stateOf(peer,true));
      results.push({id:peer.id,scope:"verified_character"});
     }catch{
      send(ws,{type:"error",code:"progression_save_unavailable"});
     }
    }else if(!peer.accountId){
+    if(!guestOnce(peer,"sentinel",revision))continue;
     const current=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
     const raised=advanceXp(current.level,current.xp,REWARD.xp);
     current.level=raised.level;current.xp=raised.xp;
@@ -81,21 +92,24 @@ function createWorldProgression({send,peers,repository=null}){
       (entry.characterId||null)!==(peer.characterId||null))continue;
    if(peer.accountId&&repository){
     if(!peer.characterId)continue;
-    const selected=peer.characterId;
+    const selected=peer.characterId,epoch=peer.selectionEpoch||0;
+    const mutationId=rewardId("bell-"+instanceId,revision,selected);
     try{
      const receipt=await repository.applyEarnedReward({accountId:peer.accountId,
-      characterId:selected,mutationId:rewardId("bell-"+instanceId,revision,selected),
+      characterId:selected,mutationId,
       xp:BELL_REWARD.xp,coins:BELL_REWARD.coins,items:{},quests:{}});
-     if(peers.get(ws)!==peer||selected!==peer.characterId||!peer.joined)continue;
+     if(!current(ws,peer,selected,epoch))continue;
      const snapshot=await repository.progressionForAccount(peer.accountId,selected);
+     if(!current(ws,peer,selected,epoch))continue;
      if(!snapshot)throw Error("character_not_found");
      peer.trialProgress=snapshot;
      send(ws,{type:"progression_reward",scope:"verified_character",source:"chimecross_harmony_bell",
-      earned:{...BELL_REWARD},duplicate:!!receipt.duplicate,revision});
+      earned:{...BELL_REWARD},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
      send(ws,stateOf(peer,true));
      results.push({id:peer.id,scope:"verified_character"});
     }catch{send(ws,{type:"error",code:"progression_save_unavailable"})}
    }else if(!peer.accountId){
+    if(!guestOnce(peer,"bell",revision))continue;
     const current=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
     const raised=advanceXp(current.level,current.xp,BELL_REWARD.xp);
     current.level=raised.level;current.xp=raised.xp;current.coins+=BELL_REWARD.coins;
