@@ -6,6 +6,7 @@ func _initialize()->void:
 func _run()->void:
 	var main: Node3D=load("res://main.tscn").instantiate()
 	root.add_child(main)
+	main.region_stream.ensure("cloudgrove")
 	await process_frame
 	await physics_frame
 	var rects: Dictionary={"chimecross":Rect2(-24,-34,58,68),"cloudgrove":Rect2(-35,-245,180,115),"reedmarsh":Rect2(110,-50,60,50)}

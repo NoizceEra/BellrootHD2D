@@ -68,6 +68,7 @@ func enter(which := "belfry") -> bool:
 	return true
 
 func _move(to: Vector3) -> void:
+	game.world.region_stream.update(to)
 	game.world.room_stream.update(to)
 	game.target = null
 	game.player.global_position = to

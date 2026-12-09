@@ -49,3 +49,6 @@ Follow M35_RELEASE_RUNBOOK.md: trusted local encrypted dump including auth and i
 
 ## Wave 2
 See [Interior streaming and spatial indexing](P_SERIES_WAVE2_INTERIOR_STREAMING.md). Room construction deferred, two-room cache, indexed patch and scenery placement queries, bounded VFX metadata, Studio room diagnostics. P1 remains HOLD and full regional terrain streaming remains open.
+
+## Wave 3
+See [Kingdom and dungeon scene ownership](P_SERIES_WAVE3_REGION_OWNERSHIP.md). Cloudgrove and all seven dungeon arenas now construct on demand and evict on departure; stable save/quest state, exact collision parity, local lifecycle QA. Synchronous construction and actual Web asset delivery remain open; P1 still HOLD.

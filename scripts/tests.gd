@@ -230,6 +230,10 @@ func chimecross_checks() -> void:
 
 
 func run() -> void:
+	world.region_stream.eager=true
+	world.region_stream.ensure("cloudgrove")
+	for id in preload("res://scripts/zones.gd").DUNGEONS:
+		world.region_stream.ensure("dungeon:"+id)
 	var qa_save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	game.save_path = qa_save_root.path_join("progression_test_save.json") if not qa_save_root.is_empty() else "user://test_save.json"
 	game.new_game("bellstaff")

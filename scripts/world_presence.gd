@@ -807,7 +807,9 @@ func _receive(data: Dictionary) -> void:
 				var spawn: Dictionary = data.get("spawn", {})
 				last_server_position = Vector2(float(spawn.get("x", 0.6)), float(spawn.get("z", 1.8)))
 				var p: Vector3 = game.player.global_position
-				game.player.global_position = Vector3(float(spawn.get("x", 0.6)), p.y, float(spawn.get("z", 1.8)))
+				var destination:=Vector3(float(spawn.get("x",0.6)),p.y,float(spawn.get("z",1.8)))
+				game.world.region_stream.update(destination)
+				game.player.global_position=destination
 			reconnect_attempts = 0
 			retry_remaining = -1.0
 			if data.get("guest_session", "") is String:
@@ -852,7 +854,9 @@ func _receive(data: Dictionary) -> void:
 				var saved_z := float(saved.get("pos_z", 1.8))
 				last_server_position = Vector2(saved_x, saved_z)
 				var here: Vector3 = game.player.global_position
-				game.player.global_position = Vector3(saved_x, here.y, saved_z)
+				var destination:=Vector3(saved_x,here.y,saved_z)
+				game.world.region_stream.update(destination)
+				game.player.global_position=destination
 			_set_link("connected", _connection_detail())
 			_warn("Signed in as %s" % identity)
 			_cloud_reset()

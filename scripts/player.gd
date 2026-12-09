@@ -205,6 +205,7 @@ func dodge() -> void:
 	game.sfx.play("dash")
 
 func _physics_process(delta: float) -> void:
+	game.world.region_stream.update(global_position)
 	game.world.room_stream.update(global_position)
 	for i in 4:
 		cooldowns[i] = maxf(0.0, cooldowns[i] - delta)

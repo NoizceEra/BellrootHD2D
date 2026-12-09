@@ -27,6 +27,8 @@ const WorldStream := preload("res://scripts/world_stream.gd")
 var world_stream := WorldStream.new()
 const RoomStream := preload("res://scripts/room_stream.gd")
 var room_stream := RoomStream.new()
+const RegionStream := preload("res://scripts/region_stream.gd")
+var region_stream := RegionStream.new()
 var scenery_builder := Scenery.new()
 var startup_stages: Dictionary={}
 var startup_at:=0
@@ -72,6 +74,7 @@ func _ready() -> void:
 	startup_at=Time.get_ticks_usec()
 	world_stream.setup(self)
 	room_stream.setup(self)
+	region_stream.setup(self)
 	if Lite.on():
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		get_viewport().scaling_3d_scale = 0.7
@@ -89,7 +92,10 @@ func _ready() -> void:
 	RegionVistas.build(self, Lite.on())
 	_tower()
 	_belfry()
-	Cloudgrove.build(self)
+	if region_stream.eager:
+		region_stream.ensure("cloudgrove")
+		for id in Zones.DUNGEONS:
+			region_stream.ensure("dungeon:"+id)
 	startup_stages["cloudgrove"]=Time.get_ticks_usec()-startup_at
 	Interiors.build(self)
 	startup_stages["interiors"]=Time.get_ticks_usec()-startup_at
@@ -307,27 +313,30 @@ func _belfry() -> void:
 		_box(door + Vector3(0, 2.35, 0), Vector3(2.5, 0.35, 0.55), mats.stone)
 		_box(door + Vector3(0, 1.05, -0.1), Vector3(1.3, 2.0, 0.08), _glow(d.color, 1.3))
 		_light(door + Vector3(0, 1.4, 0.8), d.color.lightened(0.3), 1.4, 4.0, false)
-		var c: Vector3 = Zones.arena(id)
-		var stair: Vector3 = c + Vector3(0, 0, -6.5)
-		_box(c + Vector3(0, -0.3, 0), Vector3(44, 0.6, 34), mats.stone)
-		var theme := DungeonArt.new(self, id, c)
-		_box(c + Vector3(0, 0.02, 0), Vector3(20, 0.04, 16), theme.floor_mat)
-		_box(c + Vector3(0, 1.5, -8.4), Vector3(21, 3.0, 0.8), theme.wall, true)
-		_box(c + Vector3(0, 0.25, 8.4), Vector3(21, 0.5, 0.8), theme.wall, true)      # low, so the camera sees over it
-		for side in [-10.4, 10.4]:
-			_box(c + Vector3(side, 1.0, 0), Vector3(0.8, 2.0, 16.8), theme.wall, true)
-		theme.dress()
-		var gem := _glow(d.color.lightened(0.3), 2.4)
-		for x in [-7.0, -2.8, 2.8, 7.0]:
-			_box(c + Vector3(x, 1.7, -7.7), Vector3(0.7, 3.4, 0.7), mats.stone)
-			_box(c + Vector3(x, 2.6, -7.3), Vector3(0.25, 0.4, 0.2), gem)
-		for x in [-8.5, 8.5]:
-			for z in [-4.0, 4.0]:
-				_lamp(c + Vector3(x, 0, z), false)
-				_light(c + Vector3(x, 2.3, z), d.color.lightened(0.5), 1.6, 7.0, false)
-		for i in 3:
-			_box(stair + Vector3(0, 0.1 + i * 0.18, -0.3 - i * 0.4), Vector3(2.4 - i * 0.3, 0.18, 0.5), mats.stone)
-		_box(c + Vector3(-7.5, 0.05, 5.5), Vector3(1.6, 0.08, 1.6), _glow(Color("5ad08a"), 1.0))
+
+func build_arena(id: String) -> void:
+	var d: Dictionary=Zones.DUNGEONS[id]
+	var c: Vector3 = Zones.arena(id)
+	var stair: Vector3 = c + Vector3(0, 0, -6.5)
+	_box(c + Vector3(0, -0.3, 0), Vector3(44, 0.6, 34), mats.stone)
+	var theme := DungeonArt.new(self, id, c)
+	_box(c + Vector3(0, 0.02, 0), Vector3(20, 0.04, 16), theme.floor_mat)
+	_box(c + Vector3(0, 1.5, -8.4), Vector3(21, 3.0, 0.8), theme.wall, true)
+	_box(c + Vector3(0, 0.25, 8.4), Vector3(21, 0.5, 0.8), theme.wall, true)      # low, so the camera sees over it
+	for side in [-10.4, 10.4]:
+		_box(c + Vector3(side, 1.0, 0), Vector3(0.8, 2.0, 16.8), theme.wall, true)
+	theme.dress()
+	var gem := _glow(d.color.lightened(0.3), 2.4)
+	for x in [-7.0, -2.8, 2.8, 7.0]:
+		_box(c + Vector3(x, 1.7, -7.7), Vector3(0.7, 3.4, 0.7), mats.stone)
+		_box(c + Vector3(x, 2.6, -7.3), Vector3(0.25, 0.4, 0.2), gem)
+	for x in [-8.5, 8.5]:
+		for z in [-4.0, 4.0]:
+			_lamp(c + Vector3(x, 0, z), false)
+			_light(c + Vector3(x, 2.3, z), d.color.lightened(0.5), 1.6, 7.0, false)
+	for i in 3:
+		_box(stair + Vector3(0, 0.1 + i * 0.18, -0.3 - i * 0.4), Vector3(2.4 - i * 0.3, 0.18, 0.5), mats.stone)
+	_box(c + Vector3(-7.5, 0.05, 5.5), Vector3(1.6, 0.08, 1.6), _glow(Color("5ad08a"), 1.0))
 
 ## A barrier the story opens. `visual` appears when open, `closed_visual` while shut.
 func _gate(id: String, pos: Vector3, size: Vector3, visual: Node3D, closed_visual: Node3D) -> void:
@@ -809,6 +818,7 @@ func _camera() -> void:
 func _follow(weight: float) -> void:
 	# Teleports and initial framing prepare destination visuals synchronously.
 	if weight>=0.999:
+		region_stream.update(player.position)
 		room_stream.update(player.position)
 		world_stream.update(player.position,true)
 	var target := player.position + Vector3(0, 0.8, -0.6)
@@ -821,6 +831,7 @@ func _follow(weight: float) -> void:
 	cam_attr.dof_blur_near_transition = 3.0
 
 func _process(delta: float) -> void:
+	region_stream.update(player.position)
 	room_stream.update(player.position)
 	world_stream.update(player.position)
 	clock += delta

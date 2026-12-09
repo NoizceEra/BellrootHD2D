@@ -1193,6 +1193,7 @@ func load_game() -> bool:
 			e.visible = false
 	update_world()
 	var saved_position:=Vector3(d.pos[0],0,d.pos[1])
+	world.region_stream.update(saved_position)
 	world.room_stream.update(saved_position)
 	player.global_position = saved_position
 	for a in allies:
