@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import urllib.request
+from urllib.parse import urlsplit
 import zipfile
 
 VERSION = "4.7.2"
@@ -98,6 +99,19 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     subprocess.run([godot, "--headless", "--path", str(PROJECT), "--export-release",
                     "Web", str(output / "index.html")], check=True)
+    # Portable host configuration: a public WSS URL, never a credential.
+    endpoint = os.environ.get("BELLROOT_WORLD_URL", "wss://bellroot-coop-alpha.onrender.com/world")
+    parsed = urlsplit(endpoint)
+    if (parsed.scheme != "wss" or not parsed.hostname or parsed.username or parsed.password
+            or parsed.path != "/world" or parsed.query or parsed.fragment
+            or not re.fullmatch(r"wss://[A-Za-z0-9.-]+(?::[0-9]+)?/world", endpoint)):
+        raise ValueError("BELLROOT_WORLD_URL must be a public wss://host/world endpoint")
+    entry = output / "index.html"
+    html = entry.read_text(encoding="utf-8")
+    marker = "'wss://bellroot-coop-alpha.onrender.com/world'"
+    if html.count(marker) != 1:
+        raise RuntimeError("Unexpected web entry endpoint marker")
+    entry.write_text(html.replace(marker, json.dumps(endpoint)), encoding="utf-8")
     # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
     # Reserve the video in web/ for a future X/Discord edit, not the landing page.
     for name in ("playtest.css", "playtest-cover.webp", "favicon.ico", "favicon.svg", "social-preview.png", "cloudgrove-discover.webp", "chimecross-discover.webp", "robots.txt", "sitemap.xml", "Bellroot_Vertical_Teaser_01.mp4"):
@@ -113,7 +127,7 @@ def main():
             ).strip()
         except (OSError, subprocess.CalledProcessError):
             revision = "unknown"
-    (output / "release.json").write_text(json.dumps({"commit": revision}) + "\n", encoding="utf-8")
+    (output / "release.json").write_text(json.dumps({"commit": revision, "world_endpoint": endpoint, "pck_bytes": (output / "index.pck").stat().st_size, "wasm_bytes": (output / "index.wasm").stat().st_size}) + "\n", encoding="utf-8")
     for filename in ("index.html", "index.js", "index.wasm", "index.pck"):
         if not (output / filename).is_file() or not (output / filename).stat().st_size:
             raise RuntimeError(f"Godot did not produce {filename}")

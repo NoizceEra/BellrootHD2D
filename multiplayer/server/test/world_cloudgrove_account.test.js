@@ -73,3 +73,32 @@ test("authenticated characters play Cloudgrove under server movement and region 
   if(before===undefined)delete process.env.BELLROOT_PUBLIC_WORLD_ENABLED;else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=before;
  }
 });
+
+test("large valid cloud checkpoint fits world wire, oversized ordinary and guest messages do not",async()=>{
+ const before=process.env.BELLROOT_PUBLIC_WORLD_ENABLED;process.env.BELLROOT_PUBLIC_WORLD_ENABLED="true";
+ const repo=repository();let app,a,b,g;
+ try{
+  app=createApp({host:"127.0.0.1",port:0,signingKey,worldRepository:repo,oidcVerifier:{verifyToken:async token=>({issuer:"https://wire.test",subject:token})}});
+  const base="ws://127.0.0.1:"+(await app.start()).port+"/world";
+  a=await open(base);const wait=inbox(a);
+  a.send(JSON.stringify({type:"join",name:"WireFrog",class_id:"bow",oidc_token:"wire"}));
+  assert((await wait(m=>m.type==="welcome")).features.includes("large_cloud_save_v1"));
+  await wait(m=>m.type==="account_ready");
+  a.send(JSON.stringify({type:"character_create",handle:"WireFrog",calling:"bow"}));
+  const c=await wait(m=>m.type==="character_created");
+  a.send(JSON.stringify({type:"character_select",character_id:c.character.character_id}));
+  await wait(m=>m.type==="progression_state");
+  const blob=JSON.stringify({class:"bow",level:3,xp:2,flags:{notes:"x".repeat(100000)},pos:[1,2]});
+  a.send(JSON.stringify({type:"save_put",data:blob,base_revision:0}));
+  await wait(m=>m.type==="save_ok"&&m.revision===1);
+  a.send(JSON.stringify({type:"save_get"}));
+  assert.equal((await wait(m=>m.type==="save_state"&&m.revision===1)).data,blob);
+  assert.equal(a.readyState,WebSocket.OPEN);
+  g=await open(base);const guest=inbox(g);g.send(JSON.stringify({type:"join",name:"GuestWire",class_id:"bow"}));await guest(m=>m.type==="welcome");
+  const guestClose=new Promise(r=>g.once("close",r));g.send(JSON.stringify({type:"save_put",data:blob,base_revision:0}));assert.equal(await guestClose,1009);
+  b=await open(base);const other=inbox(b);b.send(JSON.stringify({type:"join",name:"OtherWire",class_id:"bow",oidc_token:"other"}));await other(m=>m.type==="account_ready");
+  b.send(JSON.stringify({type:"character_create",handle:"OtherWire",calling:"bow"}));const d=await other(m=>m.type==="character_created");
+  b.send(JSON.stringify({type:"character_select",character_id:d.character.character_id}));await other(m=>m.type==="progression_state");
+  const tooLarge=new Promise(r=>b.once("close",r));b.send(JSON.stringify({type:"chat",channel:"world",text:"x".repeat(10000)}));assert.equal(await tooLarge,1009);
+ }finally{for(const w of [a,b,g])if(w)w.terminate();if(app)await app.close();await repo.close();if(before===undefined)delete process.env.BELLROOT_PUBLIC_WORLD_ENABLED;else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=before}
+});

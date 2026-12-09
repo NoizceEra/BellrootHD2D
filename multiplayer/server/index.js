@@ -573,13 +573,14 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     return { draining: access.draining, rooms: rooms.size, players: { connected, detached },
       connections: { training: wss.clients.size, world: worldClients() }, world: worldStats() };
   }
+  const releaseCommit=process.env.RENDER_GIT_COMMIT||process.env.RAILWAY_GIT_COMMIT_SHA||process.env.BELLROOT_RELEASE_SHA||"";
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       // Keep local test introspection; do not publish room counts on the Internet.
       const status = access.draining ? "draining" : "ok";
       return res.end(JSON.stringify(process.env.NODE_ENV === "production" ?
-        { status, version: 1, ...(/^[a-f0-9]{40}$/i.test(process.env.RENDER_GIT_COMMIT||"")?{commit:process.env.RENDER_GIT_COMMIT}:{}) } : { status, version: 1, rooms: rooms.size }));
+        { status, version: 1, ...(/^[a-f0-9]{40}$/i.test(releaseCommit)?{commit:releaseCommit}:{}) } : { status, version: 1, rooms: rooms.size }));
     }
     if (req.method === "GET" && req.url.split("?")[0] === "/metrics") {
       // Aggregate numbers only, behind a bearer token. Without a configured token the route

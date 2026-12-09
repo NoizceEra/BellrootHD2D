@@ -12,7 +12,8 @@ const COLLISION=require("./chimecross_collision.json");
 if(COLLISION.version!==1||COLLISION.region!=="chimecross"||
    !Array.isArray(COLLISION.blockers)||COLLISION.blockers.length!==16)
  throw Error("Missing verified Chimecross wall geometry");
-const WORLD_BLOCKERS=Object.freeze(COLLISION.blockers.map(rect=>Object.freeze({...rect})));
+const WORLD_BLOCKERS=Object.freeze(COLLISION.blockers.filter(validBlocker).map(rect=>Object.freeze({...rect})));
+if(WORLD_BLOCKERS.length!==COLLISION.blockers.length)throw Error("Invalid Chimecross collider");
 function normalizeIntent(msg){
  if(!msg||!Number.isSafeInteger(msg.seq)||msg.seq<0||msg.seq>2147483647)return null;
  if(typeof msg.dx!=="number"||typeof msg.dz!=="number"||
@@ -25,9 +26,9 @@ function validBlocker(b){
  return !!b&&[b.minX,b.maxX,b.minZ,b.maxZ].every(Number.isFinite)&&
   b.minX<b.maxX&&b.minZ<b.maxZ;
 }
-function blocked(x,z,blockers,radius=PLAYER_RADIUS){
+function blocked(x,z,blockers,radius=PLAYER_RADIUS,trusted=false){
  for(const b of blockers){
-  if(!validBlocker(b))continue;
+  if(!trusted&&!validBlocker(b))continue;
   if(x+radius>b.minX && x-radius<b.maxX &&
      z+radius>b.minZ && z-radius<b.maxZ)return true;
  }
@@ -43,7 +44,7 @@ const CLOUDGROVE_WALKABLE=Object.freeze(CLOUDGROVE.walkable.map(rect=>Object.fre
 const REEDMARSH=require("./reedmarsh_collision.json");
 if(REEDMARSH.version!==1||REEDMARSH.region!=="reedmarsh"||!Array.isArray(REEDMARSH.blockers)||!REEDMARSH.blockers.length||!REEDMARSH.blockers.every(validBlocker))throw Error("Missing valid Reedmarsh collision export");
 const MAPS=Object.freeze({
- reedmarsh:Object.freeze({spawn:Object.freeze(REEDMARSH.spawn),bounds:Object.freeze(REEDMARSH.bounds),blockers:Object.freeze(REEDMARSH.blockers)}),
+ reedmarsh:Object.freeze({spawn:Object.freeze(REEDMARSH.spawn),bounds:Object.freeze(REEDMARSH.bounds),blockers:Object.freeze(REEDMARSH.blockers.map(rect=>Object.freeze({...rect})))}),
  chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:WORLD_BLOCKERS}),
  cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE}),
 });
@@ -59,7 +60,7 @@ function standable(cfg,x,z,radius=PLAYER_RADIUS){
    covered(x-radius,z+radius,cfg.walkable)&&covered(x+radius,z+radius,cfg.walkable);
  }
  const B=cfg.bounds;
- return x>=B.minX&&x<=B.maxX&&z>=B.minZ&&z<=B.maxZ&&!blocked(x,z,cfg.blockers,radius);
+ return x>=B.minX&&x<=B.maxX&&z>=B.minZ&&z<=B.maxZ&&!blocked(x,z,cfg.blockers,radius,cfg===MAPS.chimecross||cfg===MAPS.reedmarsh);
 }
 if(!standable(MAPS.reedmarsh,MAPS.reedmarsh.spawn.x,MAPS.reedmarsh.spawn.z))throw Error("Invalid Reedmarsh spawn");
 function mapConfig(map){return Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}

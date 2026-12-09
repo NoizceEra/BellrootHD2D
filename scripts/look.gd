@@ -145,6 +145,9 @@ static func compose(id: String, dir: int, col: int) -> Image:
 				img.set_pixel(x, y, RIM)
 	return img
 
+static func cached_frame(id: String, dir: int, col: int) -> Texture2D:
+	return _frames.get("%s/%d/%d" % [id, dir, col]) as Texture2D
+
 static func frame(id: String, dir: int, col: int) -> Texture2D:
 	var key := "%s/%d/%d" % [id, dir, col]
 	if not _frames.has(key):

@@ -232,6 +232,10 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 	if dodge_time > 0.0:
 		velocity = dodge_dir * 11.0
+	# Server movement currently authorizes a maximum of 4 units/s. Solo
+	# sprint, talents, companions and dodge displacement remain unchanged.
+	if game.shared_presence!=null and game.shared_presence.uses_authoritative_movement():
+		velocity=velocity.limit_length(SPEED)
 	move_and_slide()
 	position.y = 0.0
 	if input != Vector2.ZERO:

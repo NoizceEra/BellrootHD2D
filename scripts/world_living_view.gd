@@ -246,6 +246,8 @@ func toggle_panel() -> void:
 	_sync_visibility()
 
 func suppress(value: bool) -> void:
+	if suppressed==value:
+		return
 	suppressed=value
 	_sync_visibility()
 	visible=not suppressed

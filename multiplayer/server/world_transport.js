@@ -4,6 +4,7 @@
 const {WebSocket}=require("ws");
 const SOFT=65536,HARD=262144;
 const MOVEMENT_BATCH_MAX=60;
+const EPHEMERAL=new Set(["living_state","living_encounter_state","position_ack","player_move"]);
 function createTransport(){
  const batches=new Map();
  const counters={movement_batches:0,movement_entries:0,movement_dropped:0,slow_disconnects:0,critical_packets:0};
@@ -16,7 +17,7 @@ function createTransport(){
   return true;
  }
  function send(ws,msg){
-  const ephemeral=["living_state","living_encounter_state","position_ack","player_move"].includes(msg.type);
+  const ephemeral=EPHEMERAL.has(msg.type);
   if(!writable(ws,ephemeral))return;
   try{ws.send(JSON.stringify(msg));if(!ephemeral)counters.critical_packets++}catch{ws.terminate()}
  }

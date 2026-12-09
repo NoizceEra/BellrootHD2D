@@ -12,9 +12,15 @@ function createEnemyAI(config){
  function tick(now,peers,contributors,isAlive,windup){
   const dt=last?Math.min(.2,Math.max(0,(now-last)/1000)):0;last=now;
   const before=mode+":"+target;
-  const eligible=[...peers.values()].filter(p=>p.joined&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&isAlive(p)&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&distance(home,p)<=config.leash&&contributors.has(p.id))
-   .sort((a,b)=>((contributors.get(b.id).damage||0)+(contributors.get(b.id).support||0)*.5)-((contributors.get(a.id).damage||0)+(contributors.get(a.id).support||0)*.5)||a.id.localeCompare(b.id));
-  const prey=eligible[0];
+  // Only contributors can be pursued. Avoid allocation/sort and vitals reads
+  // for idle patrols; deterministic highest threat wins exactly as before.
+  let prey=null,best=-Infinity;
+  if(contributors.size)for(const p of peers.values()){
+   const c=contributors.get(p.id);
+   if(!c||!p.joined||p.mode!=="input_v1"||(p.accountId&&!p.characterId)||!Number.isFinite(p.x)||!Number.isFinite(p.z)||distance(home,p)>config.leash||!isAlive(p))continue;
+   const threat=(c.damage||0)+(c.support||0)*.5;
+   if(threat>best||(threat===best&&prey&&p.id.localeCompare(prey.id)<0)){prey=p;best=threat}
+  }
   target=prey?.id||null;mode=prey?"chase":contributors.size?"return":"patrol";
   if(windup){mode="casting";return before!==mode+":"+target}
   let destination=prey|| (contributors.size?home:stops[patrol]);

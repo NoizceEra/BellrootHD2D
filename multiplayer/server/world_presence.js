@@ -25,7 +25,9 @@ const INSTANCE_CAP=Math.max(2,Number(process.env.BELLROOT_WORLD_INSTANCE_CAP)||3
 const MAX_TOTAL=Math.max(INSTANCE_CAP,Number(process.env.BELLROOT_WORLD_MAX_PLAYERS)||(process.env.NODE_ENV==="production"?30:240));
 const MAPS=new Set(["chimecross","cloudgrove","reedmarsh"]);
 const DEFAULT_MAP="chimecross";
-const MAX_PAYLOAD=9216, MAX_COORD=5000, MAX_SPEED=24;
+// The repository permits 200k-character checkpoints. Allow their encoded
+// envelope while retaining the old small limit for ordinary actions.
+const MAX_ACTION_PAYLOAD=9216, MAX_SAVE_PAYLOAD=640*1024, MAX_COORD=5000, MAX_SPEED=24;
 const CLASSES=new Set(["bellstaff","bow","blades","hammer","windhook","sage"]);
 const AOI_RADIUS=28, AOI_EXIT=34;
 function validCoord(v){return typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=MAX_COORD}
@@ -40,7 +42,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const economyController=createEconomyController({repository,everyone,send:emit});
  const instances=new Map(); // key "map#n" -> instance
  const canResume=typeof signingKey==="string"&&signingKey.length>=32;
- const wss=new WebSocketServer({noServer:true,maxPayload:MAX_PAYLOAD,perMessageDeflate:false,verifyClient(info,done){
+ const wss=new WebSocketServer({noServer:true,maxPayload:MAX_SAVE_PAYLOAD,perMessageDeflate:false,verifyClient(info,done){
   if(!enabled)return done(false,503,"Shared world unavailable");
   if(everyone.size>=maxTotal)return done(false,503,"Shared world capacity");
   if(allowedOrigins.size&&(!info.origin||!allowedOrigins.has(info.origin)))return done(false,403,"Origin not allowed");
@@ -181,7 +183,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    const now=Date.now();
    if(now-peer.rateStart>=1000){peer.rate=0;peer.rateStart=now}
    if(++peer.rate>15){ws.close(1008,"Rate limited");return}
-   let msg;try{msg=JSON.parse(String(raw))}catch{return}
+   const large=raw.length>MAX_ACTION_PAYLOAD;
+   if(large){
+    if(!peer.joined||!peer.accountId||!peer.characterId||!repository){ws.close(1009,"Oversized action");return}
+    if(peer.pendingSave||now-(peer.lastLargePayload||0)<4000){emit(ws,{type:"error",code:"save_rate_limited"});return}
+    peer.lastLargePayload=now;
+   }
+   let msg;try{msg=JSON.parse(String(raw))}catch{if(large)ws.close(1009,"Oversized action");return}
+   if(large&&msg?.type!=="save_put"){ws.close(1009,"Oversized action");return}
    if(!msg||typeof msg!=="object"||Array.isArray(msg))return;
    if(!peer.joined){
     if(msg.type!=="join"||peer.joining)return;
@@ -237,7 +246,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:[...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1"]:[])],
+      features:[...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     if(msg.meet_ticket&&(!rendezvousInstance||inst.key!==rendezvousInstance))welcome.rendezvous_unavailable=true;

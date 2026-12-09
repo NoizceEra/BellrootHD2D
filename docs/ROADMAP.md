@@ -184,3 +184,6 @@ See [M35 plan](M35_PUBLIC_ALPHA_AND_STRESS_TESTING.md). Controlled rollout only 
 
 ### M35 — Engineering release candidate
 See [M35 acceptance](M35_IMPLEMENTATION_ACCEPTANCE.md) and [release runbook](M35_RELEASE_RUNBOOK.md). Transport batching, identity and persistence hardening, local controlled stress tests, native regression, two-browser and PostgreSQL journey certification completed. Public alpha remains HOLD pending production recovery, schema activation, matched release, physical devices and hosted operations gates.
+
+### Post-M35 consolidation checkpoint
+[Performance and architecture audit](POST_M35_PERFORMANCE_AUDIT.md): baseline Obsidian/Git backup verified before edits; motion reconciliation, rendering, cloud checkpoint wire limit, launch options and host portability improved. Local engineering validation passed; production release drift, backup, matched deployments and hosted/physical-device profiling remain open. Freeze feature expansion until release gates are addressed.

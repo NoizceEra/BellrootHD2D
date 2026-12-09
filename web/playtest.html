@@ -55,6 +55,13 @@ $GODOT_HEAD_INCLUDE
     <div class="actions rise" style="--i:5">
       <button id="play" class="play" type="button"><span id="play-label">Enter Bellroot</span> <span aria-hidden="true">→</span></button>
     </div>
+    <div class="quality-choice rise" style="--i:5">
+      <label for="quality">Graphics</label>
+      <select id="quality" aria-label="Graphics quality">
+        <option value="auto">Automatic</option>
+        <option value="lite">Performance</option>
+      </select>
+    </div>
     <details id="keep" class="keep rise" style="--i:5">
       <summary id="keep-summary">Sign in / Save your hero</summary>
       <div class="keep-body">
@@ -100,6 +107,14 @@ window.addEventListener('DOMContentLoaded', () => {
   const HINT = 'Letters, numbers and underscores · 2–20 characters';
   const VALID = /^[A-Za-z0-9_]{2,20}$/;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const quality = by('quality');
+  try { quality.value = localStorage.getItem('bellroot-graphics') === 'lite' ? 'lite' : 'auto'; } catch {}
+  quality.addEventListener('change', () => {
+    try { localStorage.setItem('bellroot-graphics', quality.value); } catch {}
+  });
+  const lowSpec = () => quality.value === 'lite' ||
+    navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
 
   // ---- identity: remembered on this device only; a real account system can replace this later ----
   let saved = '';
@@ -298,9 +313,11 @@ window.addEventListener('DOMContentLoaded', () => {
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
-      await signIn;
       const args = ['--world-url=' + worldEndpoint, '--world-name=' + name];
-      await engine.startGame({canvas, args, onProgress(current, total) {
+      if (lowSpec()) args.push('--lite');
+      // Download/initialize the engine while authentication is in flight.
+      // The loading overlay remains until both have resolved.
+      await Promise.all([signIn, engine.startGame({canvas, args, onProgress(current, total) {
         if (total > 0) {
           progress.max = total;
           progress.value = current;
@@ -310,7 +327,7 @@ window.addEventListener('DOMContentLoaded', () => {
             by('status-message').textContent = step >= 10 ? 'Setting the bells in place…' : 'Preparing your journey… ' + Math.min(99, step * 10) + '%';
           }
         } else progress.removeAttribute('value');
-      }});
+      }})]);
       status.hidden = true;
       canvas.focus();
     } catch (err) { fail(err); }

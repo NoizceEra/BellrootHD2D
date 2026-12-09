@@ -56,7 +56,10 @@ var last_sent_look := ""
 var appearance_elapsed := 0.0
 var last_ack_msec := 0
 var last_ack_seq := -1
-var position_correction := Vector2.ZERO
+const MotionSync := preload("res://scripts/world_motion_sync.gd")
+var motion := MotionSync.new()
+var ui_refresh_elapsed := 0.1
+var link_refresh_elapsed := 1.0
 var reconnect_attempts := 0
 var retry_remaining := -1.0
 const MAX_RECONNECT_ATTEMPTS := 3
@@ -75,6 +78,7 @@ const CLOUD_INTERVAL := 20.0
 var cloud_ready := false
 var cloud_blocked := false
 var cloud_pending := false
+var large_cloud_save := false
 var cloud_revision := 0
 var cloud_uploaded_stamp := -1
 var cloud_pending_stamp := 0
@@ -130,9 +134,17 @@ func _cloud_tick(delta: float) -> void:
 	var stamp := int(local.get("saved_at", 0))
 	if stamp <= cloud_uploaded_stamp:
 		return
-	cloud_pending = true
-	cloud_pending_stamp = stamp
-	_send({"type":"save_put","data":JSON.stringify(local),"base_revision":cloud_revision})
+	var payload:={"type":"save_put","data":JSON.stringify(local),"base_revision":cloud_revision}
+	var wire:=JSON.stringify(payload)
+	var max_bytes:=640*1024 if large_cloud_save else 9216
+	if wire.to_utf8_buffer().size()>max_bytes:
+		cloud_blocked=true
+		_warn("Cloud checkpoint exceeds this server's limit. Local progress remains safe.")
+		return
+	if socket.get_current_outbound_buffered_amount()>=8192:
+		return
+	cloud_pending_stamp=stamp
+	cloud_pending=socket.send_text(wire)==OK
 
 ## Server-verified rewards (Sentinel, Harmony Bell) are real progress: grant them to the
 ## local journey once, then checkpoint so the cloud save carries them. The server's receipt
@@ -221,13 +233,19 @@ func _set_link(state: String, detail: String) -> void:
 	if connection_ui != null and is_instance_valid(connection_ui):
 		connection_ui.update_state(state, detail)
 
+func uses_authoritative_movement() -> bool:
+	return connected and server_input_mode and not awaiting_character and _map_id()==joined_map
+
 func _connection_detail() -> String:
 	var age := Time.get_ticks_msec() - last_ack_msec
 	if server_input_mode:
 		if last_ack_msec == 0 or age > 3500:
-			return "Server movement · sync delayed · %d nearby" % peers.size()
-		return "Server movement · synced · %d nearby" % peers.size()
-	return "World presence · %d nearby" % peers.size()
+			return "Sync delayed / %d FPS" % Engine.get_frames_per_second()
+		if motion.rtt_ms>=0.0:
+			return "%d ms sync / %d FPS" % [roundi(motion.rtt_ms),Engine.get_frames_per_second()]
+		return "Syncing / %d FPS" % Engine.get_frames_per_second()
+	return "%d nearby / %d FPS" % [peers.size(),Engine.get_frames_per_second()]
+
 
 var joined_map := ""
 var map_check := 1.0
@@ -318,10 +336,13 @@ func activate() -> void:
 	_restore_guest()
 	server_input_mode = _arg("world-movement") == "input_v1"
 	input_sequence = 0
+	motion.reset()
 	identity = _arg("world-name")
 	if not identity.is_valid_identifier() or identity.length() > 20 or identity.length() < 2:
 		identity = "Bellkeeper_%03d" % randi_range(100, 999)
 	socket = WebSocketPeer.new()
+	socket.inbound_buffer_size=1024*1024
+	socket.outbound_buffer_size=1024*1024
 	if socket.connect_to_url(endpoint) != OK:
 		_set_link("offline", "Could not connect to the world")
 		_warn("Could not reach shared-world service")
@@ -528,6 +549,7 @@ func _send(payload: Dictionary) -> void:
 func _clear() -> void:
 	connected = false
 	connecting = false
+	large_cloud_save=false
 	joined = false
 	peer_id = ""
 	for actor in peers.values():
@@ -569,6 +591,7 @@ func _clear() -> void:
 	last_server_position = Vector2.ZERO
 	last_ack_msec = 0
 	last_ack_seq = -1
+	motion.reset()
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		encounter_ui.queue_free()
 		encounter_ui = null
@@ -652,29 +675,35 @@ func _process(delta: float) -> void:
 	if state != WebSocketPeer.STATE_OPEN:
 		return
 	var packet_budget:=192
-	while socket.get_available_packet_count() > 0 and packet_budget>0:
+	var packet_deadline:=Time.get_ticks_usec()+3000
+	while socket.get_available_packet_count() > 0 and packet_budget>0 and Time.get_ticks_usec()<packet_deadline:
 		packet_budget-=1
 		var data: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:
 			_receive(data)
-	if living_view!=null and is_instance_valid(living_view) and game!=null and game.player!=null:
+	ui_refresh_elapsed+=delta
+	var refresh_ui:=ui_refresh_elapsed>=0.10
+	if refresh_ui:
+		ui_refresh_elapsed=0.0
+	if refresh_ui and living_view!=null and is_instance_valid(living_view) and game!=null and game.player!=null:
 		living_view.set_player(game.player.global_position)
 		living_view.suppress(dungeon_ui!=null and is_instance_valid(dungeon_ui) and dungeon_ui.panel.visible)
-	if connected and not bell_state.is_empty() and bell_ui != null and is_instance_valid(bell_ui) and game != null and game.player != null:
+	if refresh_ui and connected and not bell_state.is_empty() and bell_ui != null and is_instance_valid(bell_ui) and game != null and game.player != null:
 		var bell_pos := Vector2(float(bell_state.get("x", 2.2)), float(bell_state.get("z", 1.8)))
 		var player_pos := Vector2(game.player.global_position.x, game.player.global_position.z)
 		bell_ui.apply_state(bell_state, server_input_mode, player_pos.distance_to(bell_pos) <= 3.0, identity)
-	if connected and not encounter_state.is_empty() and encounter_ui != null and is_instance_valid(encounter_ui) and game != null and game.player != null:
+	if refresh_ui and connected and not encounter_state.is_empty() and encounter_ui != null and is_instance_valid(encounter_ui) and game != null and game.player != null:
 		var p: Vector3 = game.player.global_position
 		var target := Vector2(float(encounter_state.get("x", 5.0)), float(encounter_state.get("z", 4.0)))
 		encounter_ui.apply_state(encounter_state, server_input_mode, Vector2(p.x,p.z).distance_to(target) <= 4.5)
-	if connected and server_input_mode and game != null and game.player != null and _map_id()==joined_map:
-		var current_xy := Vector2(game.player.global_position.x, game.player.global_position.z)
-		var gap := current_xy.distance_to(last_server_position)
-		if gap > 0.15 and gap <= 1.75:
-			var smooth := clampf(delta * 3.5, 0.0, 0.25)
-			var corrected := current_xy.lerp(last_server_position, smooth)
-			game.player.global_position = Vector3(corrected.x, game.player.global_position.y, corrected.y)
+	if uses_authoritative_movement() and game != null and game.player != null and last_ack_msec>0 and Time.get_ticks_msec()-last_ack_msec<1500:
+		var offset:=motion.step(delta)
+		if offset!=Vector2.ZERO:
+			game.player.global_position+=Vector3(offset.x,0.0,offset.y)
+	link_refresh_elapsed+=delta
+	if connected and link_refresh_elapsed>=1.0:
+		link_refresh_elapsed=0.0
+		_set_link("connected",_connection_detail())
 	if connected and game != null and game.player != null:
 		_cloud_tick(delta)
 		if appearance_enabled and not awaiting_character:
@@ -685,19 +714,19 @@ func _process(delta: float) -> void:
 				if not look.is_empty() and look != last_sent_look:
 					last_sent_look = look
 					_send({"type":"appearance","look":look})
-		send_elapsed += delta
-		if send_elapsed >= 0.2:
-			send_elapsed = 0.0
-			if server_input_mode:
-				var v: Vector3 = game.player.velocity if not get_tree().paused else Vector3.ZERO
-				var direction := Vector2(v.x, v.z).normalized() if Vector2(v.x, v.z).length() > 0.05 else Vector2.ZERO
-				# Never accumulate an unbounded backlog of movement input in a
-				# backgrounded browser tab or during network congestion.
-				if socket.get_current_outbound_buffered_amount() < 8192 and not awaiting_character:
-					input_sequence += 1
-					_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
-			else:
-				var pos: Vector3 = game.player.global_position
+		if server_input_mode:
+			var v: Vector3=game.player.velocity if not get_tree().paused else Vector3.ZERO
+			var direction: Vector2=(Vector2(v.x,v.z)/MotionSync.MAX_SPEED).limit_length(1.0)
+			if motion.should_send(delta,direction) and socket.get_current_outbound_buffered_amount()<8192 and not awaiting_character:
+				input_sequence+=1
+				var p: Vector3=game.player.global_position
+				motion.sent(input_sequence,Time.get_ticks_msec(),Vector2(p.x,p.z),direction)
+				_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
+		else:
+			send_elapsed+=delta
+			if send_elapsed>=0.2:
+				send_elapsed=0.0
+				var pos: Vector3=game.player.global_position
 				_send({"type":"position","x":pos.x,"z":pos.z})
 
 func _receive(data: Dictionary) -> void:
@@ -723,6 +752,7 @@ func _receive(data: Dictionary) -> void:
 				_attach_bell()
 			server_input_mode = str(data.get("movement_protocol", "legacy")) == "input_v1"
 			awaiting_character = authed and "character_storage_v1" in data.get("features", [])
+			large_cloud_save="large_cloud_save_v1" in data.get("features",[])
 			create_attempts = 0
 			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
@@ -772,6 +802,9 @@ func _receive(data: Dictionary) -> void:
 			var saved: Dictionary = data.get("character", {})
 			identity = str(saved.get("handle", identity))
 			awaiting_character = false
+			motion.reset()
+			last_ack_seq=-1
+			last_ack_msec=0
 			last_sent_look = ""
 			if game != null and game.player != null:
 				var saved_x := float(saved.get("pos_x", 0.6))
@@ -795,23 +828,17 @@ func _receive(data: Dictionary) -> void:
 			cloud_ready = false
 			_send({"type":"save_get"})
 		"position_ack":
-			if server_input_mode and game != null and game.player != null:
-				var ack_seq := int(data.get("seq", -1))
-				if ack_seq < last_ack_seq:
+			if server_input_mode and not awaiting_character and game!=null and game.player!=null:
+				if joined_map!="" and _map_id()!=joined_map:
 					return
-				last_ack_seq = ack_seq
-				last_ack_msec = Time.get_ticks_msec()
-				var server_pos := Vector2(float(data.get("x", 0.0)), float(data.get("z", 0.0)))
-				last_server_position = server_pos
-				_set_link("connected", _connection_detail())
-				var current := Vector2(game.player.global_position.x, game.player.global_position.z)
-				# The player crossed maps locally (sky ferry, cloud save); the map check rejoins
-				# the right population, so the old map's position must not drag them back.
-				if joined_map != "" and _map_id() != joined_map:
-					return
-				if current.distance_to(server_pos) > 1.75:
-					var y: float = game.player.global_position.y
-					game.player.global_position = Vector3(server_pos.x, y, server_pos.y)
+				var ack_seq:=int(data.get("seq",-1))
+				var server_pos:=Vector2(float(data.get("x",0.0)),float(data.get("z",0.0)))
+				var here: Vector3=game.player.global_position
+				var v: Vector3=game.player.velocity
+				if motion.acknowledge(ack_seq,Time.get_ticks_msec(),server_pos,Vector2(here.x,here.z),Vector2(v.x,v.z).length()>0.05):
+					last_ack_seq=ack_seq
+					last_ack_msec=Time.get_ticks_msec()
+					last_server_position=server_pos
 		"progression_state":
 			if encounter_ui != null and is_instance_valid(encounter_ui):
 				encounter_ui.apply_loadout(data.get("loadout", {}))
