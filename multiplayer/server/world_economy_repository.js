@@ -1,10 +1,12 @@
 "use strict";
-const {items,recipes,compatible,defaults,CAP,STACK,MAX_COINS}=require("./world_economy_catalog");
+const DEFAULT_CATALOG=require("./world_economy_catalog");
+const {MAX_COINS}=DEFAULT_CATALOG;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fail=code=>{throw Error(code)};
 const qty=n=>Number.isSafeInteger(n)&&n>=1&&n<=99;
 const safeCoins=n=>Number.isSafeInteger(n)&&n>=0&&n<=MAX_COINS;
-function createEconomyRepository(pool,tx,social){
+function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
+ const {items,recipes,compatible,defaults,active,CAP,STACK}=catalog;
  const rows=async(c,q,a=[])=> (await c.query(q,a)).rows;
  const one=async(c,q,a=[])=> (await rows(c,q,a))[0]||null;
  let enabled=false,checked=0,checking=null;
@@ -108,7 +110,7 @@ function createEconomyRepository(pool,tx,social){
  }
  function validateOffer(value){
   if(!value||typeof value!=="object"||Array.isArray(value)||!safeCoins(value.coins)||value.coins>100000||!value.items||typeof value.items!=="object"||Array.isArray(value.items))fail("economy_invalid_offer");
-  const entries=Object.entries(value.items);if(entries.length>8||entries.some(([id,n])=>!items[id]||items[id].tier===0||!qty(n)))fail("economy_invalid_offer");
+  const entries=Object.entries(value.items);if(entries.length>8||entries.some(([id,n])=>!active(items[id])||items[id].tier===0||!qty(n)))fail("economy_invalid_offer");
   return {coins:value.coins,items:Object.fromEntries(entries.sort(([a],[b])=>a.localeCompare(b)))};
  }
  async function settle(a,b,offerA,offerB,mutation){

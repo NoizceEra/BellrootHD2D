@@ -48,7 +48,8 @@ const CHAT_COOLDOWN_MS = 1000;
 const CHAT_MAX_CHARACTERS = 180;
 const NOTICEBOARD_RANGE = 3;
 const NOTICEBOARD_GOAL = 3;
-const CLASSES = new Set(["bellstaff", "bow", "blades", "hammer", "windhook", "sage"]);
+const {content}=require("./world_content");
+const CLASSES = new Set(Object.keys(content.callings));
 const {sanitizeLook}=require("./world_appearance");
 const CLASS_ATTACKS = Object.freeze({
   // Bellstaff preserves the V1 prototype's attack contract.

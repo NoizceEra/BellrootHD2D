@@ -187,3 +187,9 @@ See [M35 acceptance](M35_IMPLEMENTATION_ACCEPTANCE.md) and [release runbook](M35
 
 ### Post-M35 consolidation checkpoint
 [Performance and architecture audit](POST_M35_PERFORMANCE_AUDIT.md): baseline Obsidian/Git backup verified before edits; motion reconciliation, rendering, cloud checkpoint wire limit, launch options and host portability improved. Local engineering validation passed; production release drift, backup, matched deployments and hosted/physical-device profiling remain open. Freeze feature expansion until release gates are addressed.
+
+### Post-release framework — PRF-1
+[Post-release framework](POST_RELEASE_FRAMEWORK.md): shared content registry, immutable runtime compiler, persistent-ID compatibility ledger, local draft workflow, generated client sprite IDs, retirement and disable rules, CI guard, feedback templates and release train. Solo skill/content migration, visual Studio and production certification remain subsequent work.
+
+### PRF-2 — Bellroot Studio
+Local RPG Maker-inspired content editor at tools/studio/launch.cmd, with search, record editing, previews, draft/validation/review/apply, schema inspector and release checks. See [Bellroot Studio](BELLROOT_STUDIO.md). Production direct database credentials and destructive operations are not enabled; public rollout remains gated.

@@ -3,19 +3,8 @@ const {createWorldEncounter}=require("./world_encounter");
 const {mapConfig,standable}=require("./world_movement");
 const {loadoutFor}=require("./world_loadout");
 const CYCLE=300000,ACTIVE=180000,GATHER_MS=60000;
-const BEHAVIOURS=Object.freeze({
- mossbell:{speed:.85,leash:5.5,pattern:"bastion",pulse:{windup:2500,radius:2.1,damage:16,cost:12,interval:7000}},
- knockroot:{speed:1.2,leash:5.5,pattern:"bruiser",pulse:{windup:2000,radius:2.8,damage:24,cost:18,interval:6500}},
- cloudray:{speed:1.65,leash:5.5,pattern:"glider",pulse:{windup:1800,radius:2.7,damage:20,cost:15,interval:5200}},
- glimmermoth:{speed:1.9,leash:5.5,pattern:"skirmisher",pulse:{windup:1400,radius:1.9,damage:14,cost:10,interval:4600}},
- marsh_snail:{speed:.65,leash:5.5,pattern:"bastion",pulse:{windup:2800,radius:3.2,damage:22,cost:15,interval:7500}},
- marsh_wick:{speed:1.35,leash:5.5,pattern:"caster",pulse:{windup:2200,radius:3.6,damage:25,cost:20,interval:6200}}
-});
-const REGIONS={
- chimecross:{name:"Chimecross",event:"Lantern-Mending Circle",enemies:[["mossbell","Mossbell","mossbell",9,2,54],["knockroot","Knockroot","knockroot",-5,6,72]],sites:[["root_patch","Root Fibre",2.8,-2.5,"root_fibre"],["iron_patch","Iron Bloom",7,5,"iron_bloom"]]},
- cloudgrove:{name:"Cloudgrove",event:"Sky-Kite Gathering",enemies:[["cloudray","Cloudray","cloudray",25,-175,68],["glimmermoth","Glimmermoth","glimmermoth",35,-175,52]],sites:[["sky_fibre","Windwoven Fibre",27,-154,"root_fibre"],["sky_glass","Driftglass",33,-175,"driftglass"]]},
- reedmarsh:{name:"Reedmarsh",event:"Lanterns of the Marsh",enemies:[["marsh_snail","Lanternsnail","lanternsnail",135,-34,70],["marsh_wick","Rainwick","rainwick",150,-35,84]],sites:[["reed_fibre","Marsh Fibre",138,-36,"root_fibre"],["reed_iron","Iron Bloom",145,-34,"iron_bloom"]]}
-};
+const {content}=require("./world_content");
+const REGIONS=content.regions,BEHAVIOURS=content.behaviours;
 function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
  const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
@@ -35,7 +24,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
  let cycle=period(),complete=false,lastPacket=0,failed=new Map();
  function phase(){return complete?"complete":clock()%CYCLE<ACTIVE?"active":"resting"}
  function state(p){return {type:"living_state",region:map,name:region.name,event:region.event,phase:phase(),cycle,remaining_ms:phase()==="active"?ACTIVE-clock()%CYCLE:CYCLE-clock()%CYCLE,
-  contributions:participants.size,goal:2,sites:sites.map(s=>({...s,claimed:claims.get(identity(p)+":"+s.id)===Math.floor(clock()/GATHER_MS)})),attuned:participants.has(identity(p)),reward_retry:failed.has(identity(p)),route:map==="cloudgrove"?null:{target:map==="chimecross"?"reedmarsh":"chimecross",...config.spawn}}}
+  contributions:participants.size,goal:2,sites:sites.map(s=>({...s,claimed:claims.get(identity(p)+":"+s.id)===Math.floor(clock()/GATHER_MS)})),attuned:participants.has(identity(p)),reward_retry:failed.has(identity(p)),route:region.route===null?null:{target:region.route,...config.spawn}}}
  function broadcast(){for(const [ws,p]of peers)if(active(p))send(ws,state(p))}
  function sync(){
   if(cycle!==period()){cycle=period();participants.clear();failed.clear();complete=false;broadcast()}
@@ -74,7 +63,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   sync();
   if(msg.type==="living_get"){send(ws,state(p));return true}
   if(msg.type==="living_travel"){
-   const destination=map==="chimecross"?"reedmarsh":map==="reedmarsh"?"chimecross":null;
+   const destination=region.route;
    if(!destination||msg.region!==destination||!near(p,config.spawn,3))return fail("living_route_unavailable");
    if(nowTravel(p))return fail("living_cooldown");
    send(ws,{type:"living_travel",region:destination,spawn:mapConfig(destination).spawn});return true;
@@ -112,7 +101,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
    const eligible=[...participants.values()].filter(x=>peers.get(x.ws)===x.p&&active(x.p)&&x.character===(x.p.characterId||null)&&x.account===(x.p.accountId||null)&&near(x.p,sites.find(s=>s.id===x.site),3));
    if(new Set(eligible.map(x=>x.site)).size>=2){
     complete=true;
-    const reward={source:"regional_"+map,key:"event:"+map+":"+cycle,xp:22,coins:5,item:map==="cloudgrove"?"driftglass":"root_fibre",quest:map==="reedmarsh"?"reedmarsh_vigil":undefined};
+    const reward={source:"regional_"+map,key:"event:"+map+":"+cycle,xp:22,coins:5,item:region.eventReward.item,quest:region.eventReward.quest};
     const done=await Promise.allSettled(eligible.map(x=>onReward(x.ws,x.p,reward)));
     for(let i=0;i<done.length;i++)if(done[i].status==="rejected"){
      const x=eligible[i];failed.set(x.account?"account:"+x.account:"guest:"+x.p.id,{account:x.account,character:x.character,reward});

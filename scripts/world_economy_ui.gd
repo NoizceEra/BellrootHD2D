@@ -94,7 +94,9 @@ func _trade_action(kind: String,extra: Dictionary={}) -> void:
 func _name(id: String) -> String:
 	if id.is_empty():
 		return "Unequipped"
-	return str(catalog.get(id,{}).get("name",id))
+	var item: Dictionary=catalog.get(id,{})
+	var lifecycle:=str(item.get("status","active"))
+	return str(item.get("name",id))+(" ("+lifecycle.capitalize()+")" if lifecycle!="active" else "")
 
 func show_panel() -> void:
 	panel.show()
@@ -210,7 +212,7 @@ func _render() -> void:
 				for id_value in owned:
 					var id := str(id_value)
 					var item: Dictionary = catalog.get(id,{})
-					if item.is_empty() or int(item.get("tier",-1))==0:
+					if item.is_empty() or int(item.get("tier",-1))==0 or item.get("status","active")!="active":
 						continue
 					var count := int(owned[id])-(1 if id in gear.values() else 0)
 					if count<=0:

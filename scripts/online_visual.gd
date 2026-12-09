@@ -1,8 +1,9 @@
 extends Node3D
 ## Bellroot pixel-sheet avatar for a server-owned network actor.
 ## Render-only, with no collision, local inventory, or gameplay authority.
-const HERO_IDS := ["bellstaff", "bow", "blades", "hammer", "windhook", "sage"]
-const ENEMY_IDS := ["imp", "wisp", "golem", "mossbell", "knockroot", "cloudray", "glimmermoth", "lanternsnail", "rainwick", "boss"]
+const ContentIds := preload("res://scripts/world_content_ids.gd")
+const HERO_IDS := ContentIds.HERO_IDS
+const ENEMY_IDS := ContentIds.ENEMY_IDS
 const Look := preload("res://scripts/look.gd")
 var look_id := ""
 

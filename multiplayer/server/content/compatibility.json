@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "callings": [
+    "bellstaff",
+    "bow",
+    "blades",
+    "hammer",
+    "windhook",
+    "sage"
+  ],
+  "items": [
+    "sentinel_leaf",
+    "driftglass",
+    "vault_shard",
+    "root_fibre",
+    "iron_bloom",
+    "w_staff0",
+    "w_staff1",
+    "w_staff2",
+    "w_staff3",
+    "w_bow0",
+    "w_bow1",
+    "w_bow2",
+    "w_bow3",
+    "w_sword0",
+    "w_sword1",
+    "w_sword2",
+    "w_sword3",
+    "w_hammer0",
+    "w_hammer1",
+    "w_hammer2",
+    "w_hammer3",
+    "w_hook0",
+    "w_hook1",
+    "w_hook2",
+    "w_hook3",
+    "a_light0",
+    "a_light1",
+    "a_light2",
+    "a_light3",
+    "a_medium0",
+    "a_medium1",
+    "a_medium2",
+    "a_medium3",
+    "a_heavy0",
+    "a_heavy1",
+    "a_heavy2",
+    "a_heavy3"
+  ],
+  "quests": [
+    "chimecross_vigil",
+    "cloudgrove_vigil",
+    "underroot_expedition",
+    "marsh_lanterns"
+  ],
+  "steps": [
+    "grove_vigil",
+    "harmony_vigil",
+    "sky_warden_vigil",
+    "underroot_clear",
+    "reedmarsh_vigil"
+  ],
+  "itemIdentity": {
+    "sentinel_leaf": [
+      "material",
+      null,
+      null
+    ],
+    "driftglass": [
+      "material",
+      null,
+      null
+    ],
+    "vault_shard": [
+      "material",
+      null,
+      null
+    ],
+    "root_fibre": [
+      "material",
+      null,
+      null
+    ],
+    "iron_bloom": [
+      "material",
+      null,
+      null
+    ],
+    "w_staff0": [
+      "weapon",
+      "staff",
+      0
+    ],
+    "w_staff1": [
+      "weapon",
+      "staff",
+      1
+    ],
+    "w_staff2": [
+      "weapon",
+      "staff",
+      2
+    ],
+    "w_staff3": [
+      "weapon",
+      "staff",
+      3
+    ],
+    "w_bow0": [
+      "weapon",
+      "bow",
+      0
+    ],
+    "w_bow1": [
+      "weapon",
+      "bow",
+      1
+    ],
+    "w_bow2": [
+      "weapon",
+      "bow",
+      2
+    ],
+    "w_bow3": [
+      "weapon",
+      "bow",
+      3
+    ],
+    "w_sword0": [
+      "weapon",
+      "sword",
+      0
+    ],
+    "w_sword1": [
+      "weapon",
+      "sword",
+      1
+    ],
+    "w_sword2": [
+      "weapon",
+      "sword",
+      2
+    ],
+    "w_sword3": [
+      "weapon",
+      "sword",
+      3
+    ],
+    "w_hammer0": [
+      "weapon",
+      "hammer",
+      0
+    ],
+    "w_hammer1": [
+      "weapon",
+      "hammer",
+      1
+    ],
+    "w_hammer2": [
+      "weapon",
+      "hammer",
+      2
+    ],
+    "w_hammer3": [
+      "weapon",
+      "hammer",
+      3
+    ],
+    "w_hook0": [
+      "weapon",
+      "hook",
+      0
+    ],
+    "w_hook1": [
+      "weapon",
+      "hook",
+      1
+    ],
+    "w_hook2": [
+      "weapon",
+      "hook",
+      2
+    ],
+    "w_hook3": [
+      "weapon",
+      "hook",
+      3
+    ],
+    "a_light0": [
+      "armour",
+      "light",
+      0
+    ],
+    "a_light1": [
+      "armour",
+      "light",
+      1
+    ],
+    "a_light2": [
+      "armour",
+      "light",
+      2
+    ],
+    "a_light3": [
+      "armour",
+      "light",
+      3
+    ],
+    "a_medium0": [
+      "armour",
+      "medium",
+      0
+    ],
+    "a_medium1": [
+      "armour",
+      "medium",
+      1
+    ],
+    "a_medium2": [
+      "armour",
+      "medium",
+      2
+    ],
+    "a_medium3": [
+      "armour",
+      "medium",
+      3
+    ],
+    "a_heavy0": [
+      "armour",
+      "heavy",
+      0
+    ],
+    "a_heavy1": [
+      "armour",
+      "heavy",
+      1
+    ],
+    "a_heavy2": [
+      "armour",
+      "heavy",
+      2
+    ],
+    "a_heavy3": [
+      "armour",
+      "heavy",
+      3
+    ]
+  },
+  "requiredRewards": [
+    "sentinel_leaf",
+    "driftglass",
+    "vault_shard",
+    "root_fibre",
+    "iron_bloom"
+  ],
+  "requiredSteps": [
+    "grove_vigil",
+    "harmony_vigil",
+    "sky_warden_vigil",
+    "underroot_clear",
+    "reedmarsh_vigil"
+  ],
+  "enemyOwners": {
+    "mossbell": "chimecross",
+    "knockroot": "chimecross",
+    "cloudray": "cloudgrove",
+    "glimmermoth": "cloudgrove",
+    "marsh_snail": "reedmarsh",
+    "marsh_wick": "reedmarsh"
+  },
+  "siteOwners": {
+    "root_patch": "chimecross",
+    "iron_patch": "chimecross",
+    "sky_fibre": "cloudgrove",
+    "sky_glass": "cloudgrove",
+    "reed_fibre": "reedmarsh",
+    "reed_iron": "reedmarsh"
+  },
+  "stepOwners": {
+    "grove_vigil": "chimecross_vigil",
+    "harmony_vigil": "chimecross_vigil",
+    "sky_warden_vigil": "cloudgrove_vigil",
+    "underroot_clear": "underroot_expedition",
+    "reedmarsh_vigil": "marsh_lanterns"
+  },
+  "callingIdentity": {
+    "bellstaff": [
+      "staff",
+      "light"
+    ],
+    "bow": [
+      "bow",
+      "medium"
+    ],
+    "blades": [
+      "sword",
+      "medium"
+    ],
+    "hammer": [
+      "hammer",
+      "heavy"
+    ],
+    "windhook": [
+      "hook",
+      "medium"
+    ],
+    "sage": [
+      "staff",
+      "light"
+    ]
+  }
+}

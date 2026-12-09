@@ -1,0 +1,864 @@
+{
+  "version": 1,
+  "callings": {
+    "bellstaff": {
+      "weapon": "staff",
+      "armour": "light",
+      "name": "Bell Staff"
+    },
+    "bow": {
+      "weapon": "bow",
+      "armour": "medium",
+      "name": "Resonance Bow"
+    },
+    "blades": {
+      "weapon": "sword",
+      "armour": "medium",
+      "name": "Chime Blade"
+    },
+    "hammer": {
+      "weapon": "hammer",
+      "armour": "heavy",
+      "name": "Chime Hammer"
+    },
+    "windhook": {
+      "weapon": "hook",
+      "armour": "medium",
+      "name": "Windhook"
+    },
+    "sage": {
+      "weapon": "staff",
+      "armour": "light",
+      "name": "Bell Staff"
+    }
+  },
+  "regions": {
+    "chimecross": {
+      "name": "Chimecross",
+      "event": "Lantern-Mending Circle",
+      "enemies": [
+        [
+          "mossbell",
+          "Mossbell",
+          "mossbell",
+          9,
+          2,
+          54
+        ],
+        [
+          "knockroot",
+          "Knockroot",
+          "knockroot",
+          -5,
+          6,
+          72
+        ]
+      ],
+      "sites": [
+        [
+          "root_patch",
+          "Root Fibre",
+          2.8,
+          -2.5,
+          "root_fibre"
+        ],
+        [
+          "iron_patch",
+          "Iron Bloom",
+          7,
+          5,
+          "iron_bloom"
+        ]
+      ],
+      "route": "reedmarsh",
+      "eventReward": {
+        "item": "root_fibre"
+      }
+    },
+    "cloudgrove": {
+      "name": "Cloudgrove",
+      "event": "Sky-Kite Gathering",
+      "enemies": [
+        [
+          "cloudray",
+          "Cloudray",
+          "cloudray",
+          25,
+          -175,
+          68
+        ],
+        [
+          "glimmermoth",
+          "Glimmermoth",
+          "glimmermoth",
+          35,
+          -175,
+          52
+        ]
+      ],
+      "sites": [
+        [
+          "sky_fibre",
+          "Windwoven Fibre",
+          27,
+          -154,
+          "root_fibre"
+        ],
+        [
+          "sky_glass",
+          "Driftglass",
+          33,
+          -175,
+          "driftglass"
+        ]
+      ],
+      "route": null,
+      "eventReward": {
+        "item": "driftglass"
+      }
+    },
+    "reedmarsh": {
+      "name": "Reedmarsh",
+      "event": "Lanterns of the Marsh",
+      "enemies": [
+        [
+          "marsh_snail",
+          "Lanternsnail",
+          "lanternsnail",
+          135,
+          -34,
+          70
+        ],
+        [
+          "marsh_wick",
+          "Rainwick",
+          "rainwick",
+          150,
+          -35,
+          84
+        ]
+      ],
+      "sites": [
+        [
+          "reed_fibre",
+          "Marsh Fibre",
+          138,
+          -36,
+          "root_fibre"
+        ],
+        [
+          "reed_iron",
+          "Iron Bloom",
+          145,
+          -34,
+          "iron_bloom"
+        ]
+      ],
+      "route": "chimecross",
+      "eventReward": {
+        "item": "root_fibre",
+        "quest": "reedmarsh_vigil"
+      }
+    }
+  },
+  "behaviours": {
+    "mossbell": {
+      "speed": 0.85,
+      "leash": 5.5,
+      "pattern": "bastion",
+      "pulse": {
+        "windup": 2500,
+        "radius": 2.1,
+        "damage": 16,
+        "cost": 12,
+        "interval": 7000
+      }
+    },
+    "knockroot": {
+      "speed": 1.2,
+      "leash": 5.5,
+      "pattern": "bruiser",
+      "pulse": {
+        "windup": 2000,
+        "radius": 2.8,
+        "damage": 24,
+        "cost": 18,
+        "interval": 6500
+      }
+    },
+    "cloudray": {
+      "speed": 1.65,
+      "leash": 5.5,
+      "pattern": "glider",
+      "pulse": {
+        "windup": 1800,
+        "radius": 2.7,
+        "damage": 20,
+        "cost": 15,
+        "interval": 5200
+      }
+    },
+    "glimmermoth": {
+      "speed": 1.9,
+      "leash": 5.5,
+      "pattern": "skirmisher",
+      "pulse": {
+        "windup": 1400,
+        "radius": 1.9,
+        "damage": 14,
+        "cost": 10,
+        "interval": 4600
+      }
+    },
+    "marsh_snail": {
+      "speed": 0.65,
+      "leash": 5.5,
+      "pattern": "bastion",
+      "pulse": {
+        "windup": 2800,
+        "radius": 3.2,
+        "damage": 22,
+        "cost": 15,
+        "interval": 7500
+      }
+    },
+    "marsh_wick": {
+      "speed": 1.35,
+      "leash": 5.5,
+      "pattern": "caster",
+      "pulse": {
+        "windup": 2200,
+        "radius": 3.6,
+        "damage": 25,
+        "cost": 20,
+        "interval": 6200
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "sentinel_leaf",
+      "name": "Sentinel Leaf",
+      "kind": "material",
+      "sell": 3,
+      "reward": true
+    },
+    {
+      "id": "driftglass",
+      "name": "Driftglass",
+      "kind": "material",
+      "sell": 5,
+      "reward": true
+    },
+    {
+      "id": "vault_shard",
+      "name": "Vault Shard",
+      "kind": "material",
+      "sell": 8,
+      "reward": true
+    },
+    {
+      "id": "root_fibre",
+      "name": "Root Fibre",
+      "kind": "material",
+      "buy": 4,
+      "sell": 1,
+      "stock": 100,
+      "reward": true
+    },
+    {
+      "id": "iron_bloom",
+      "name": "Iron Bloom",
+      "kind": "material",
+      "buy": 9,
+      "sell": 3,
+      "stock": 60,
+      "reward": true
+    },
+    {
+      "id": "w_staff0",
+      "name": "Apprentice Staff",
+      "kind": "weapon",
+      "style": "staff",
+      "tier": 0,
+      "sell": 0
+    },
+    {
+      "id": "w_staff1",
+      "name": "Silverpeal Staff",
+      "kind": "weapon",
+      "style": "staff",
+      "tier": 1,
+      "sell": 12,
+      "buy": 30,
+      "stock": 10
+    },
+    {
+      "id": "w_staff2",
+      "name": "Chorus Staff",
+      "kind": "weapon",
+      "style": "staff",
+      "tier": 2,
+      "sell": 24
+    },
+    {
+      "id": "w_staff3",
+      "name": "Underroot Staff",
+      "kind": "weapon",
+      "style": "staff",
+      "tier": 3,
+      "sell": 36
+    },
+    {
+      "id": "w_bow0",
+      "name": "Apprentice Bow",
+      "kind": "weapon",
+      "style": "bow",
+      "tier": 0,
+      "sell": 0
+    },
+    {
+      "id": "w_bow1",
+      "name": "Silverpeal Bow",
+      "kind": "weapon",
+      "style": "bow",
+      "tier": 1,
+      "sell": 12,
+      "buy": 30,
+      "stock": 10
+    },
+    {
+      "id": "w_bow2",
+      "name": "Chorus Bow",
+      "kind": "weapon",
+      "style": "bow",
+      "tier": 2,
+      "sell": 24
+    },
+    {
+      "id": "w_bow3",
+      "name": "Underroot Bow",
+      "kind": "weapon",
+      "style": "bow",
+      "tier": 3,
+      "sell": 36
+    },
+    {
+      "id": "w_sword0",
+      "name": "Apprentice Blade",
+      "kind": "weapon",
+      "style": "sword",
+      "tier": 0,
+      "sell": 0
+    },
+    {
+      "id": "w_sword1",
+      "name": "Silverpeal Blade",
+      "kind": "weapon",
+      "style": "sword",
+      "tier": 1,
+      "sell": 12,
+      "buy": 30,
+      "stock": 10
+    },
+    {
+      "id": "w_sword2",
+      "name": "Chorus Blade",
+      "kind": "weapon",
+      "style": "sword",
+      "tier": 2,
+      "sell": 24
+    },
+    {
+      "id": "w_sword3",
+      "name": "Underroot Blade",
+      "kind": "weapon",
+      "style": "sword",
+      "tier": 3,
+      "sell": 36
+    },
+    {
+      "id": "w_hammer0",
+      "name": "Apprentice Hammer",
+      "kind": "weapon",
+      "style": "hammer",
+      "tier": 0,
+      "sell": 0
+    },
+    {
+      "id": "w_hammer1",
+      "name": "Silverpeal Hammer",
+      "kind": "weapon",
+      "style": "hammer",
+      "tier": 1,
+      "sell": 12,
+      "buy": 30,
+      "stock": 10
+    },
+    {
+      "id": "w_hammer2",
+      "name": "Chorus Hammer",
+      "kind": "weapon",
+      "style": "hammer",
+      "tier": 2,
+      "sell": 24
+    },
+    {
+      "id": "w_hammer3",
+      "name": "Underroot Hammer",
+      "kind": "weapon",
+      "style": "hammer",
+      "tier": 3,
+      "sell": 36
+    },
+    {
+      "id": "w_hook0",
+      "name": "Apprentice Hook",
+      "kind": "weapon",
+      "style": "hook",
+      "tier": 0,
+      "sell": 0
+    },
+    {
+      "id": "w_hook1",
+      "name": "Silverpeal Hook",
+      "kind": "weapon",
+      "style": "hook",
+      "tier": 1,
+      "sell": 12,
+      "buy": 30,
+      "stock": 10
+    },
+    {
+      "id": "w_hook2",
+      "name": "Chorus Hook",
+      "kind": "weapon",
+      "style": "hook",
+      "tier": 2,
+      "sell": 24
+    },
+    {
+      "id": "w_hook3",
+      "name": "Underroot Hook",
+      "kind": "weapon",
+      "style": "hook",
+      "tier": 3,
+      "sell": 36
+    },
+    {
+      "id": "a_light0",
+      "name": "Apprentice Robes",
+      "kind": "armour",
+      "style": "light",
+      "tier": 0,
+      "sell": 0
+    },
+    {
+      "id": "a_light1",
+      "name": "Silverpeal Robes",
+      "kind": "armour",
+      "style": "light",
+      "tier": 1,
+      "sell": 12,
+      "buy": 30,
+      "stock": 10
+    },
+    {
+      "id": "a_light2",
+      "name": "Chorus Robes",
+      "kind": "armour",
+      "style": "light",
+      "tier": 2,
+      "sell": 24
+    },
+    {
+      "id": "a_light3",
+      "name": "Underroot Robes",
+      "kind": "armour",
+      "style": "light",
+      "tier": 3,
+      "sell": 36
+    },
+    {
+      "id": "a_medium0",
+      "name": "Apprentice Leathers",
+      "kind": "armour",
+      "style": "medium",
+      "tier": 0,
+      "sell": 0
+    },
+    {
+      "id": "a_medium1",
+      "name": "Silverpeal Leathers",
+      "kind": "armour",
+      "style": "medium",
+      "tier": 1,
+      "sell": 12,
+      "buy": 30,
+      "stock": 10
+    },
+    {
+      "id": "a_medium2",
+      "name": "Chorus Leathers",
+      "kind": "armour",
+      "style": "medium",
+      "tier": 2,
+      "sell": 24
+    },
+    {
+      "id": "a_medium3",
+      "name": "Underroot Leathers",
+      "kind": "armour",
+      "style": "medium",
+      "tier": 3,
+      "sell": 36
+    },
+    {
+      "id": "a_heavy0",
+      "name": "Apprentice Plate",
+      "kind": "armour",
+      "style": "heavy",
+      "tier": 0,
+      "sell": 0
+    },
+    {
+      "id": "a_heavy1",
+      "name": "Silverpeal Plate",
+      "kind": "armour",
+      "style": "heavy",
+      "tier": 1,
+      "sell": 12,
+      "buy": 30,
+      "stock": 10
+    },
+    {
+      "id": "a_heavy2",
+      "name": "Chorus Plate",
+      "kind": "armour",
+      "style": "heavy",
+      "tier": 2,
+      "sell": 24
+    },
+    {
+      "id": "a_heavy3",
+      "name": "Underroot Plate",
+      "kind": "armour",
+      "style": "heavy",
+      "tier": 3,
+      "sell": 36
+    }
+  ],
+  "recipes": [
+    {
+      "id": "w_staff1",
+      "name": "Silverpeal Staff",
+      "output": "w_staff1",
+      "coins": 6,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 2
+      }
+    },
+    {
+      "id": "w_staff2",
+      "name": "Chorus Staff",
+      "output": "w_staff2",
+      "coins": 12,
+      "materials": {
+        "sentinel_leaf": 2,
+        "driftglass": 1,
+        "iron_bloom": 1
+      }
+    },
+    {
+      "id": "w_staff3",
+      "name": "Underroot Staff",
+      "output": "w_staff3",
+      "coins": 18,
+      "materials": {
+        "driftglass": 2,
+        "vault_shard": 1,
+        "iron_bloom": 2
+      }
+    },
+    {
+      "id": "w_bow1",
+      "name": "Silverpeal Bow",
+      "output": "w_bow1",
+      "coins": 6,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 2
+      }
+    },
+    {
+      "id": "w_bow2",
+      "name": "Chorus Bow",
+      "output": "w_bow2",
+      "coins": 12,
+      "materials": {
+        "sentinel_leaf": 2,
+        "driftglass": 1,
+        "iron_bloom": 1
+      }
+    },
+    {
+      "id": "w_bow3",
+      "name": "Underroot Bow",
+      "output": "w_bow3",
+      "coins": 18,
+      "materials": {
+        "driftglass": 2,
+        "vault_shard": 1,
+        "iron_bloom": 2
+      }
+    },
+    {
+      "id": "w_sword1",
+      "name": "Silverpeal Blade",
+      "output": "w_sword1",
+      "coins": 6,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 2
+      }
+    },
+    {
+      "id": "w_sword2",
+      "name": "Chorus Blade",
+      "output": "w_sword2",
+      "coins": 12,
+      "materials": {
+        "sentinel_leaf": 2,
+        "driftglass": 1,
+        "iron_bloom": 1
+      }
+    },
+    {
+      "id": "w_sword3",
+      "name": "Underroot Blade",
+      "output": "w_sword3",
+      "coins": 18,
+      "materials": {
+        "driftglass": 2,
+        "vault_shard": 1,
+        "iron_bloom": 2
+      }
+    },
+    {
+      "id": "w_hammer1",
+      "name": "Silverpeal Hammer",
+      "output": "w_hammer1",
+      "coins": 6,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 2
+      }
+    },
+    {
+      "id": "w_hammer2",
+      "name": "Chorus Hammer",
+      "output": "w_hammer2",
+      "coins": 12,
+      "materials": {
+        "sentinel_leaf": 2,
+        "driftglass": 1,
+        "iron_bloom": 1
+      }
+    },
+    {
+      "id": "w_hammer3",
+      "name": "Underroot Hammer",
+      "output": "w_hammer3",
+      "coins": 18,
+      "materials": {
+        "driftglass": 2,
+        "vault_shard": 1,
+        "iron_bloom": 2
+      }
+    },
+    {
+      "id": "w_hook1",
+      "name": "Silverpeal Hook",
+      "output": "w_hook1",
+      "coins": 6,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 2
+      }
+    },
+    {
+      "id": "w_hook2",
+      "name": "Chorus Hook",
+      "output": "w_hook2",
+      "coins": 12,
+      "materials": {
+        "sentinel_leaf": 2,
+        "driftglass": 1,
+        "iron_bloom": 1
+      }
+    },
+    {
+      "id": "w_hook3",
+      "name": "Underroot Hook",
+      "output": "w_hook3",
+      "coins": 18,
+      "materials": {
+        "driftglass": 2,
+        "vault_shard": 1,
+        "iron_bloom": 2
+      }
+    },
+    {
+      "id": "a_light1",
+      "name": "Silverpeal Robes",
+      "output": "a_light1",
+      "coins": 6,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 2
+      }
+    },
+    {
+      "id": "a_light2",
+      "name": "Chorus Robes",
+      "output": "a_light2",
+      "coins": 12,
+      "materials": {
+        "sentinel_leaf": 2,
+        "driftglass": 1,
+        "iron_bloom": 1
+      }
+    },
+    {
+      "id": "a_light3",
+      "name": "Underroot Robes",
+      "output": "a_light3",
+      "coins": 18,
+      "materials": {
+        "driftglass": 2,
+        "vault_shard": 1,
+        "iron_bloom": 2
+      }
+    },
+    {
+      "id": "a_medium1",
+      "name": "Silverpeal Leathers",
+      "output": "a_medium1",
+      "coins": 6,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 2
+      }
+    },
+    {
+      "id": "a_medium2",
+      "name": "Chorus Leathers",
+      "output": "a_medium2",
+      "coins": 12,
+      "materials": {
+        "sentinel_leaf": 2,
+        "driftglass": 1,
+        "iron_bloom": 1
+      }
+    },
+    {
+      "id": "a_medium3",
+      "name": "Underroot Leathers",
+      "output": "a_medium3",
+      "coins": 18,
+      "materials": {
+        "driftglass": 2,
+        "vault_shard": 1,
+        "iron_bloom": 2
+      }
+    },
+    {
+      "id": "a_heavy1",
+      "name": "Silverpeal Plate",
+      "output": "a_heavy1",
+      "coins": 6,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 2
+      }
+    },
+    {
+      "id": "a_heavy2",
+      "name": "Chorus Plate",
+      "output": "a_heavy2",
+      "coins": 12,
+      "materials": {
+        "sentinel_leaf": 2,
+        "driftglass": 1,
+        "iron_bloom": 1
+      }
+    },
+    {
+      "id": "a_heavy3",
+      "name": "Underroot Plate",
+      "output": "a_heavy3",
+      "coins": 18,
+      "materials": {
+        "driftglass": 2,
+        "vault_shard": 1,
+        "iron_bloom": 2
+      }
+    }
+  ],
+  "quests": [
+    {
+      "id": "chimecross_vigil",
+      "name": "Echoes of Chimecross",
+      "region": "chimecross",
+      "steps": [
+        {
+          "id": "grove_vigil",
+          "name": "Defeat the Grove Sentinel",
+          "goal": 3
+        },
+        {
+          "id": "harmony_vigil",
+          "name": "Ring the Harmony Bell together",
+          "goal": 1
+        }
+      ]
+    },
+    {
+      "id": "cloudgrove_vigil",
+      "name": "Above the Canopy",
+      "region": "cloudgrove",
+      "steps": [
+        {
+          "id": "sky_warden_vigil",
+          "name": "Defeat the Sky Warden",
+          "goal": 3
+        }
+      ]
+    },
+    {
+      "id": "underroot_expedition",
+      "name": "The Underroot Vault",
+      "region": "chimecross",
+      "steps": [
+        {
+          "id": "underroot_clear",
+          "name": "Clear the cooperative vault",
+          "goal": 1
+        }
+      ]
+    },
+    {
+      "id": "marsh_lanterns",
+      "name": "Lanterns of the Marsh",
+      "region": "reedmarsh",
+      "steps": [
+        {
+          "id": "reedmarsh_vigil",
+          "name": "Restore the marsh lanterns with another adventurer",
+          "goal": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,8 @@
 "use strict";
 // Shared-world equipment is earned from the server inventory ledger, never from
 // the local checkpoint or cosmetic appearance. Unlocks are derived, not mutable.
-const CALLINGS=Object.freeze({
- bellstaff:{weapon:"staff",armour:"light",name:"Bell Staff"},
- bow:{weapon:"bow",armour:"medium",name:"Resonance Bow"},
- blades:{weapon:"sword",armour:"medium",name:"Chime Blade"},
- hammer:{weapon:"hammer",armour:"heavy",name:"Chime Hammer"},
- windhook:{weapon:"hook",armour:"medium",name:"Windhook"},
- sage:{weapon:"staff",armour:"light",name:"Bell Staff"}
-});
+const {content}=require("./world_content");
+const CALLINGS=content.callings;
 const {items,compatible}=require("./world_economy_catalog");
 const WEAPON_LABEL={staff:"Staff",bow:"Bow",sword:"Blade",hammer:"Hammer",hook:"Hook"};
 const ARMOUR_LABEL={light:["Cloth Robe","Mistweave Robe","Chorus Vestment"],

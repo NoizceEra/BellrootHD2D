@@ -9,6 +9,11 @@ on:
       - 'scripts/world_presence.gd'
       - 'scripts/game.gd'
       - 'tools/test_web_shared_entry.js'
+      - 'tools/bellroot_content.js'
+      - 'tools/studio/**'
+      - 'scripts/world_content_ids.gd'
+      - 'art/heroes/**'
+      - 'art/enemies/**'
   pull_request:
     paths:
       - 'multiplayer/server/**'
@@ -17,6 +22,11 @@ on:
       - 'scripts/world_presence.gd'
       - 'scripts/game.gd'
       - 'tools/test_web_shared_entry.js'
+      - 'tools/bellroot_content.js'
+      - 'tools/studio/**'
+      - 'scripts/world_content_ids.gd'
+      - 'art/heroes/**'
+      - 'art/enemies/**'
 
 jobs:
   authoritative-server:
@@ -26,12 +36,25 @@ jobs:
         working-directory: multiplayer/server
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: 'npm'
           cache-dependency-path: 'multiplayer/server/package-lock.json'
       - run: npm ci --ignore-scripts
+      - name: Validate content and historical IDs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^[a-fA-F0-9]{40}$ && "$BASE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            npm run content:check -- --against "$BASE_SHA"
+          else
+            npm run content:check
+          fi
       - run: npm test
+      - name: Verify Studio isolated workflow
+        run: node --test ../../tools/studio/test.js
       - name: Validate shared-world browser entry and JS syntax
         run: node ../../tools/test_web_shared_entry.js

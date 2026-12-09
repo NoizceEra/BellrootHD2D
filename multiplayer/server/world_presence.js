@@ -23,12 +23,13 @@ const { createWorldInteractables }=require("./world_interactables");
 const INSTANCE_CAP=Math.max(2,Number(process.env.BELLROOT_WORLD_INSTANCE_CAP)||30);
 // Conservative cap for an uncalibrated hosted alpha; override only after capacity testing.
 const MAX_TOTAL=Math.max(INSTANCE_CAP,Number(process.env.BELLROOT_WORLD_MAX_PLAYERS)||(process.env.NODE_ENV==="production"?30:240));
-const MAPS=new Set(["chimecross","cloudgrove","reedmarsh"]);
+const {content}=require("./world_content");
+const MAPS=new Set(Object.keys(content.regions));
 const DEFAULT_MAP="chimecross";
 // The repository permits 200k-character checkpoints. Allow their encoded
 // envelope while retaining the old small limit for ordinary actions.
 const MAX_ACTION_PAYLOAD=9216, MAX_SAVE_PAYLOAD=640*1024, MAX_COORD=5000, MAX_SPEED=24;
-const CLASSES=new Set(["bellstaff","bow","blades","hammer","windhook","sage"]);
+const CLASSES=new Set(Object.keys(content.callings));
 const AOI_RADIUS=28, AOI_EXIT=34;
 function validCoord(v){return typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=MAX_COORD}
 function normalizeName(value){if(typeof value!=="string")return null;const name=value.trim();if(/^(admin|administrator|mod|moderator|staff|system|bellroot|grove)$/i.test(name))return null;return /^[a-zA-Z0-9 _-]{2,20}$/.test(name)?name:null}
