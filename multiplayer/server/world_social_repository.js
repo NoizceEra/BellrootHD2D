@@ -1,0 +1,159 @@
+"use strict";
+const {randomUUID}=require("node:crypto");
+const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
+const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100;
+function createSocialRepository(pool,tx){
+ const rows=async(c,sql,args=[]) => (await c.query(sql,args)).rows;
+ const one=async(c,sql,args=[]) => (await rows(c,sql,args))[0]||null;
+ const fail=code=>{throw Error(code)};
+ async function target(c,handle,actor){
+  if(typeof handle!=="string"||!HANDLE.test(handle))fail("social_invalid_handle");
+  const row=await one(c,"SELECT account_id FROM player_characters WHERE lower(handle)=lower($1)",[handle]);
+  if(!row||row.account_id===actor)fail("social_target_unavailable");return row.account_id;
+ }
+ async function blocked(c,a,b){return !!await one(c,"SELECT blocker FROM social_blocks WHERE (blocker=$1 AND blocked=$2) OR (blocker=$2 AND blocked=$1)",[a,b])}
+ async function link(c,a,b){return one(c,"SELECT * FROM social_friends WHERE a=$1 AND b=$2",[...([a,b].sort())])}
+ async function member(c,a){return one(c,"SELECT guild_id,role FROM social_guild_members WHERE account_id=$1",[a])}
+ async function handleFor(c,id){return (await one(c,"SELECT handle FROM player_characters WHERE account_id=$1 ORDER BY created_at ASC,character_id ASC LIMIT 1",[id]))?.handle||"Adventurer"}
+ async function count(c,sql,args){return Number((await one(c,sql,args)).total)}
+ let enabled=false,checkedAt=0,checking=null;
+ async function ready(){
+  if(enabled)return true;
+  if(checking)return checking;
+  if(Date.now()-checkedAt<15000)return false;
+  checkedAt=Date.now();
+  checking=(async()=>{try{
+   for(const table of ["social_preferences","social_friends","social_blocks","social_guilds","social_guild_members","social_guild_invites","social_guild_receipts","social_guild_activity"])await pool.query("SELECT 1 FROM "+table+" LIMIT 0");
+   enabled=true;return true;
+  }catch{return false}finally{checking=null}})();
+  return checking;
+ }
+ async function activity(c,guild,actor,kind,detail){
+  await c.query("INSERT INTO social_guild_activity(activity_id,guild_id,actor_handle,event_kind,detail) VALUES($1,$2,$3,$4,$5)",[randomUUID(),guild,await handleFor(c,actor),kind,detail]);
+  const excess=await rows(c,"SELECT activity_id FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC OFFSET 30",[guild]);
+  for(const row of excess)await c.query("DELETE FROM social_guild_activity WHERE activity_id=$1",[row.activity_id]);
+ }
+ async function state(account){
+  const prefs=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
+  const fs=await rows(pool,"SELECT * FROM social_friends WHERE a=$1 OR b=$1",[account]);
+  const friends=await Promise.all(fs.map(async f=>{const id=f.a===account?f.b:f.a;const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[id]);return {account_id:id,handle:await handleFor(pool,id),status:f.accepted?"friend":f.requester===account?"outgoing":"incoming",share_presence:pref?.show_presence!==false}}));
+  const blocks=await rows(pool,"SELECT blocked FROM social_blocks WHERE blocker=$1",[account]);
+  const guildMembership=await member(pool,account);let guild=null;
+  if(guildMembership){
+   const g=await one(pool,"SELECT guild_id,name,renown FROM social_guilds WHERE guild_id=$1",[guildMembership.guild_id]);
+   const roster=await rows(pool,"SELECT account_id,role FROM social_guild_members WHERE guild_id=$1",[g.guild_id]);
+   guild={...g,activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
+  }
+  const invites=await rows(pool,"SELECT i.guild_id,g.name FROM social_guild_invites i JOIN social_guilds g ON g.guild_id=i.guild_id WHERE i.account_id=$1 AND i.expires_at>now()",[account]);
+  return {show_presence:prefs?.show_presence!==false,friends,blocks:await Promise.all(blocks.map(b=>handleFor(pool,b.blocked))),guild,invites};
+ }
+ async function mutate(actor,action,data={}){
+  return tx(async c=>{
+   // Alpha-sized, serialized social writes: caps, consent, leadership and blocking
+   // are checked inside one transaction; normal combat doesn't take this lock.
+   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+   if(action==="privacy"){
+    if(typeof data.enabled!=="boolean")fail("social_invalid_action");
+    await c.query("INSERT INTO social_preferences(account_id,show_presence) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET show_presence=EXCLUDED.show_presence",[actor,data.enabled]);return;
+   }
+   if(["friend_request","friend_accept","friend_remove","block","unblock"].includes(action)){
+    const other=await target(c,data.handle,actor),pair=[actor,other].sort();
+    if(action==="block"){
+     if(await count(c,"SELECT count(*) AS total FROM social_blocks WHERE blocker=$1",[actor])>=MAX_BLOCKS)fail("social_block_limit");
+     await c.query("INSERT INTO social_blocks(blocker,blocked) VALUES($1,$2) ON CONFLICT DO NOTHING",[actor,other]);
+     await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);
+     await c.query("DELETE FROM social_guild_invites WHERE (inviter=$1 AND account_id=$2) OR (inviter=$2 AND account_id=$1)",[actor,other]);return;
+    }
+    if(action==="unblock"){await c.query("DELETE FROM social_blocks WHERE blocker=$1 AND blocked=$2",[actor,other]);return}
+    if(action==="friend_remove"){await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);return}
+    if(await blocked(c,actor,other))fail("social_target_unavailable");
+    const f=await link(c,actor,other);
+    if(action==="friend_accept"){
+     if(!f||f.requester===actor||f.accepted)fail("social_request_unavailable");
+     await c.query("UPDATE social_friends SET accepted=true WHERE a=$1 AND b=$2",pair);return;
+    }
+    if(f)fail("social_request_exists");
+    for(const id of [actor,other])if(await count(c,"SELECT count(*) AS total FROM social_friends WHERE a=$1 OR b=$1",[id])>=MAX_FRIENDS)fail("social_friend_limit");
+    await c.query("INSERT INTO social_friends(a,b,requester) VALUES($1,$2,$3)",[...pair,actor]);return;
+   }
+   const m=await member(c,actor);
+   if(action==="guild_create"){
+    const name=typeof data.name==="string"?data.name.trim():"";
+    if(m||!GUILD.test(name)||/^(admin|system|staff|bellroot|moderator)$/i.test(name))fail("guild_invalid_name_or_member");
+    const key=name.toLowerCase();if(await one(c,"SELECT guild_id FROM social_guilds WHERE name_key=$1",[key]))fail("guild_name_taken");
+    const id=randomUUID();await c.query("INSERT INTO social_guilds(guild_id,name,name_key) VALUES($1,$2,$3)",[id,name,key]);
+    await c.query("INSERT INTO social_guild_members(account_id,guild_id,role) VALUES($1,$2,'owner')",[actor,id]);await activity(c,id,actor,"created","Founded the guild.");return;
+   }
+   if(action==="guild_accept"||action==="guild_decline"){
+    if(typeof data.guild_id!=="string"||!/^[-a-f0-9]{36}$/i.test(data.guild_id))fail("guild_invite_unavailable");
+    const inv=await one(c,"SELECT inviter FROM social_guild_invites WHERE guild_id=$1 AND account_id=$2 AND expires_at>now()",[data.guild_id,actor]);
+    if(!inv)fail("guild_invite_unavailable");
+    if(action==="guild_decline"){await c.query("DELETE FROM social_guild_invites WHERE guild_id=$1 AND account_id=$2",[data.guild_id,actor]);return}
+    const inviter=await member(c,inv.inviter);
+    if(m||!inviter||inviter.guild_id!==data.guild_id||inviter.role==="member"||await blocked(c,actor,inv.inviter))fail("guild_invite_unavailable");
+    if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[data.guild_id])>=MAX_GUILD)fail("guild_full");
+    await c.query("INSERT INTO social_guild_members(account_id,guild_id,role) VALUES($1,$2,'member')",[actor,data.guild_id]);
+    await c.query("DELETE FROM social_guild_invites WHERE account_id=$1",[actor]);await activity(c,data.guild_id,actor,"joined","Joined the guild.");return;
+   }
+   if(!m)fail("guild_required");
+   if(action==="guild_leave"){
+    if(m.role==="owner"){
+     if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[m.guild_id])>1)fail("guild_transfer_required");
+     await c.query("DELETE FROM social_guilds WHERE guild_id=$1",[m.guild_id]);return;
+    }
+    await activity(c,m.guild_id,actor,"left","Left the guild.");await c.query("DELETE FROM social_guild_members WHERE account_id=$1",[actor]);return;
+   }
+   if(!["guild_invite","guild_kick","guild_promote","guild_demote","guild_transfer"].includes(action))fail("social_invalid_action");
+   if(m.role==="member")fail("guild_permission_denied");
+   const other=await target(c,data.handle,actor),their=await member(c,other);
+   if(action==="guild_invite"){
+    if(their||await blocked(c,actor,other))fail("social_target_unavailable");
+    if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[m.guild_id])>=MAX_GUILD)fail("guild_full");
+    await c.query("DELETE FROM social_guild_invites WHERE expires_at<=now()");
+    if(await count(c,"SELECT count(*) AS total FROM social_guild_invites WHERE guild_id=$1",[m.guild_id])>=MAX_GUILD*2)fail("guild_invite_limit");
+    if(await count(c,"SELECT count(*) AS total FROM social_guild_invites WHERE account_id=$1",[other])>=10)fail("guild_invite_limit");
+    await c.query("INSERT INTO social_guild_invites(guild_id,account_id,inviter,expires_at) VALUES($1,$2,$3,$4) ON CONFLICT(guild_id,account_id) DO UPDATE SET inviter=EXCLUDED.inviter,expires_at=EXCLUDED.expires_at",[m.guild_id,other,actor,new Date(Date.now()+7*86400000)]);return;
+   }
+   if(!their||their.guild_id!==m.guild_id||their.role==="owner")fail("guild_target_unavailable");
+   if(action==="guild_kick"){
+    if(m.role==="officer"&&their.role!=="member")fail("guild_permission_denied");
+    await c.query("DELETE FROM social_guild_members WHERE account_id=$1",[other]);
+    await c.query("DELETE FROM social_guild_invites WHERE inviter=$1 AND guild_id=$2",[other,m.guild_id]);await activity(c,m.guild_id,actor,"removed","Removed "+await handleFor(c,other)+".");return;
+   }
+   if(m.role!=="owner")fail("guild_permission_denied");
+   if(action==="guild_transfer"){
+    await c.query("UPDATE social_guild_members SET role='member' WHERE account_id=$1",[actor]);
+    await c.query("UPDATE social_guild_members SET role='owner' WHERE account_id=$1",[other]);await activity(c,m.guild_id,actor,"transfer","Transferred leadership to "+await handleFor(c,other)+".");return;
+   }
+   await c.query("UPDATE social_guild_members SET role=$2 WHERE account_id=$1",[other,action==="guild_promote"?"officer":"member"]);
+   await activity(c,m.guild_id,actor,"role",("guild_promote"===action?"Promoted ":"Demoted ")+await handleFor(c,other)+".");
+  });
+ }
+ async function blockedAccounts(actor){
+  const list=await rows(pool,"SELECT blocker,blocked FROM social_blocks WHERE blocker=$1 OR blocked=$1",[actor]);
+  return new Set(list.map(r=>r.blocker===actor?r.blocked:r.blocker));
+ }
+ async function canMeet(actor,handle){
+  const other=await target(pool,handle,actor),f=await link(pool,actor,other);
+  const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[other]);
+  if(!f?.accepted||pref?.show_presence===false||await blocked(pool,actor,other))fail("social_target_unavailable");
+  return other;
+ }
+ async function guildRecipients(actor){return tx(async c=>{
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+  const m=await member(c,actor);if(!m)fail("guild_required");
+  const roster=await rows(c,"SELECT account_id FROM social_guild_members WHERE guild_id=$1",[m.guild_id]);
+  const allowed=await Promise.all(roster.map(async r=>({id:r.account_id,ok:r.account_id===actor||!await blocked(c,actor,r.account_id)})));
+  return allowed.filter(x=>x.ok).map(x=>x.id);
+ });}
+ async function recordGuildReward(c,account,mutationId,points){
+  if(!enabled||points<=0)return;
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+  const m=await member(c,account);if(!m)return;
+  await c.query("INSERT INTO social_guild_receipts(mutation_id,guild_id) VALUES($1,$2)",[mutationId,m.guild_id]);
+  await c.query("UPDATE social_guilds SET renown=LEAST(1000000,renown+$2) WHERE guild_id=$1",[m.guild_id,points]);
+  await activity(c,m.guild_id,account,"renown","Earned "+points+" guild renown.");
+ }
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts};
+}
+module.exports={createSocialRepository};

@@ -1,0 +1,151 @@
+extends CanvasLayer
+signal requested(packet: Dictionary)
+var panel: PanelContainer
+var body: VBoxContainer
+var status: Label
+var entry: LineEdit
+var state: Dictionary = {}
+var pending_meet := ""
+var meet_label := ""
+
+func _ready() -> void:
+	layer = 25
+	panel = PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -170
+	panel.offset_right = 170
+	panel.offset_top = -210
+	panel.offset_bottom = 210
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("202d29")
+	style.border_color = Color("bd9c65")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(9)
+	style.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", style)
+	add_child(panel)
+	var layout := VBoxContainer.new()
+	panel.add_child(layout)
+	var heading := Label.new()
+	heading.text = "BELLROOT / COMPANIONS"
+	heading.add_theme_color_override("font_color", Color("efcf86"))
+	layout.add_child(heading)
+	status = Label.new()
+	status.text = "Friends and guilds / verified account"
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(status)
+	entry = LineEdit.new()
+	entry.placeholder_text = "Character handle or guild name"
+	entry.max_length = 24
+	layout.add_child(entry)
+	var tools := HBoxContainer.new()
+	layout.add_child(tools)
+	_button(tools, "Add friend", func(): _act("friend_request", {"handle":entry.text.strip_edges()}))
+	_button(tools, "Create guild", func(): _act("guild_create", {"name":entry.text.strip_edges()}))
+	_button(tools, "Block", func(): _act("block", {"handle":entry.text.strip_edges()}))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(300, 240)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+	body = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	var footer := HBoxContainer.new()
+	layout.add_child(footer)
+	_button(footer, "Refresh", func(): requested.emit({"type":"social_get"}))
+	_button(footer, "Close", func(): panel.hide())
+	panel.hide()
+
+func _button(parent: Node, label: String, callback: Callable) -> void:
+	var b := Button.new()
+	b.text = label
+	b.add_theme_font_size_override("font_size", 12)
+	b.pressed.connect(callback)
+	parent.add_child(b)
+
+func _act(action: String, extra: Dictionary = {}) -> void:
+	var packet := {"type":"social_action","action":action}
+	packet.merge(extra)
+	requested.emit(packet)
+
+func _label(value: String) -> void:
+	var l := Label.new()
+	l.text = value
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(l)
+
+func _row() -> HBoxContainer:
+	var r := HBoxContainer.new()
+	body.add_child(r)
+	return r
+
+func show_panel() -> void:
+	panel.show()
+	requested.emit({"type":"social_get"})
+
+func notice(value: String) -> void:
+	status.text = value
+
+func meet_invite(data: Dictionary) -> void:
+	pending_meet = str(data.get("invite_id",""))
+	meet_label = str(data.get("handle","Friend"))
+	panel.show()
+	apply_state(state)
+
+func apply_state(data: Dictionary) -> void:
+	state = data.duplicate(true)
+	for child in body.get_children():
+		body.remove_child(child)
+		child.queue_free()
+	if not pending_meet.is_empty():
+		_label(meet_label+" requests a rendezvous.")
+		_button(body, "Accept rendezvous", func(): _act("meet_accept",{"invite_id":pending_meet}); pending_meet=""; apply_state(state))
+		_button(body, "Dismiss", func(): pending_meet=""; apply_state(state))
+	_label("FRIENDS")
+	var visible_to_friends := bool(state.get("show_presence",true))
+	_button(body, "Presence: "+("Visible" if visible_to_friends else "Hidden"), func(): _act("privacy",{"enabled":not visible_to_friends}))
+	for f in state.get("friends",[]):
+		var handle := str(f.get("handle",""))
+		var kind := str(f.get("status",""))
+		_label(handle+" / "+(str(f.get("region")) if f.get("online",false) else kind))
+		var r := _row()
+		if kind == "incoming":
+			_button(r,"Accept",func(): _act("friend_accept",{"handle":handle}))
+		if kind == "friend" and f.get("online",false):
+			_button(r,"Meet",func(): _act("friend_meet",{"handle":handle}))
+		_button(r,"Remove",func(): _act("friend_remove",{"handle":handle}))
+	for handle_value in state.get("blocks",[]):
+		var handle := str(handle_value)
+		_button(body,"Unblock "+handle,func(): _act("unblock",{"handle":handle}))
+	_label("GUILD")
+	var guild: Variant = state.get("guild")
+	if guild is Dictionary:
+		var role := str(guild.get("role","member"))
+		_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,int(guild.get("renown",0))])
+		_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
+		if role != "member":
+			_button(body,"Invite entered handle",func(): _act("guild_invite",{"handle":entry.text.strip_edges()}))
+		for member in guild.get("members",[]):
+			var handle := str(member.get("handle",""))
+			var member_role := str(member.get("role",""))
+			_label(handle+" / "+member_role)
+			if role == "owner" and member_role != "owner":
+				var r := _row()
+				_button(r,"Transfer",func(): _act("guild_transfer",{"handle":handle}))
+				_button(r,"Role",func(): _act("guild_demote" if member_role=="officer" else "guild_promote",{"handle":handle}))
+				_button(r,"Kick",func(): _act("guild_kick",{"handle":handle}))
+			elif role == "officer" and member_role == "member":
+				_button(body,"Kick "+handle,func(): _act("guild_kick",{"handle":handle}))
+		_button(body,"Leave guild",func(): _act("guild_leave"))
+		_label("RECENT GUILD ACTIVITY")
+		for event in guild.get("activity",[]):
+			_label("%s: %s" % [str(event.get("actor_handle","")),str(event.get("detail",""))])
+	else:
+		_label("Create a guild or accept an invitation.")
+	for invite in state.get("invites",[]):
+		var id := str(invite.get("guild_id",""))
+		_label(str(invite.get("name","Guild"))+" invites you.")
+		var r := _row()
+		_button(r,"Accept",func(): _act("guild_accept",{"guild_id":id}))
+		_button(r,"Decline",func(): _act("guild_decline",{"guild_id":id}))

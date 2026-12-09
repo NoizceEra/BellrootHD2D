@@ -159,3 +159,11 @@ See [regional implementation](M30_4_5_REGIONAL_COMBAT.md), [release gate](M30_6_
 - [x] Native Godot overlay/journal smoke and Web export.
 - [ ] Full production acceptance, physical browser/mobile and backup/restore, navigable 3D dungeon content.
 See [M31 implementation](M31_IMPLEMENTATION_ACCEPTANCE.md), [M32 plan](M32_FRIENDS_GUILDS_SOCIAL.md).
+
+### M32 — Persistent social systems
+- [x] Server-owned friend graph, consent, blocking and visibility.
+- [x] Expiring friend rendezvous invitation and one-use travel ticket.
+- [x] Guild membership, permissions, consent, activity, private cross-region chat and renown receipts.
+- [x] Scrollable Godot social panel and chat commands; local authenticated socket tests.
+- [ ] Production backup/restore, additive schema activation, matched deployments and physical-device acceptance.
+See [M32 implementation](M32_IMPLEMENTATION_ACCEPTANCE.md), [M33 plan](M33_ECONOMY_TRADING_CRAFTING.md).

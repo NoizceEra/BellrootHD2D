@@ -1,0 +1,74 @@
+"use strict";
+const {randomUUID}=require("node:crypto");
+const {sanitizeMessage}=require("./world_social");
+function createSocialController({repository,everyone,send,clock=Date.now}){
+ const social=repository?.social, rendezvous=new Map(),travel=new Map();
+ const online=id=>[...everyone].find(([ws,p])=>p.joined&&p.characterId&&p.accountId===id);
+ const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
+ async function snapshot(ws,p){
+  const state=await social.state(p.accountId);
+  // Account UUIDs stay on the server; the UI uses public character handles.
+  const friends=state.friends.map(f=>{
+   const entry=f.status==="friend"&&f.share_presence?online(f.account_id):null;
+   return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null};
+  });
+  send(ws,{type:"social_state",...state,friends});
+ }
+ function error(ws,code){send(ws,{type:"error",code})}
+ async function handle(ws,p,msg){
+  if(!["social_get","social_action","social_guild_chat"].includes(msg.type))return false;
+  if(!social||!usable(p)){error(ws,"social_account_required");return true}
+  if(p.socialBusy||clock()-(p.lastSocial||0)<600){error(ws,"social_cooldown");return true}
+  p.socialBusy=true;p.lastSocial=clock();
+  try{
+   if(msg.type==="social_get"){await snapshot(ws,p);return true}
+   if(msg.type==="social_guild_chat"){
+    const content=sanitizeMessage(msg.text);
+    if(!content)throw Error("invalid_chat");
+    if(clock()-(p.lastChatAt||0)<1800)throw Error("chat_cooldown");
+    const recipients=await social.guildRecipients(p.accountId);if(everyone.get(ws)!==p)return true;p.lastChatAt=clock();
+    for(const id of recipients){
+     const entry=online(id);if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id))send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:clock()});
+    }return true;
+   }
+   const {action}=msg;
+   if(action==="friend_meet"){
+    const id=await social.canMeet(p.accountId,msg.handle),entry=online(id);
+    if(!entry||entry[1].inst.dungeons.locked(entry[1])||p.inst.dungeons.locked(p))throw Error("social_target_unavailable");
+    // Consent is an ephemeral, expiring invitation, not a teleport.
+    for(const [key,r]of rendezvous)if(r.expires<=clock())rendezvous.delete(key);
+    if(rendezvous.size>=200)throw Error("social_busy");
+    const token=randomUUID();rendezvous.set(token,{source:p.accountId,target:id,expires:clock()+30000,sourceHandle:p.name});
+    send(entry[0],{type:"social_meet_invite",invite_id:token,handle:p.name});send(ws,{type:"social_notice",notice:"Rendezvous request sent."});return true;
+   }
+   if(action==="meet_accept"){
+    const r=rendezvous.get(msg.invite_id);
+    if(!r||r.target!==p.accountId||r.expires<=clock())throw Error("social_target_unavailable");
+    rendezvous.delete(msg.invite_id);
+    const src=online(r.source);
+    if(!src||src[1].inst.dungeons.locked(src[1])||p.inst.dungeons.locked(p))throw Error("social_target_unavailable");
+    await social.canMeet(r.source,p.name);
+    await social.canMeet(p.accountId,src[1].name);
+    for(const [key,t]of travel)if(t.expires<=clock())travel.delete(key);
+    if(travel.size>=200)throw Error("social_busy");
+    const ticket=randomUUID();travel.set(ticket,{source:r.source,target:p.accountId,expires:clock()+120000});
+    send(src[0],{type:"social_rendezvous",handle:p.name,region:p.inst.map,instance:p.inst.key,ticket});
+    return true;
+   }
+   await social.mutate(p.accountId,action,msg);
+   await snapshot(ws,p);
+   send(ws,{type:"social_notice",notice:"Social records updated."});
+  }catch(e){error(ws,/^(social_|guild_|invalid_chat$|chat_cooldown$)/.test(e.message)?e.message:"social_storage_unavailable")}
+  finally{p.socialBusy=false}
+  return true;
+ }
+ async function redeem(account,ticket,map){
+  const t=travel.get(ticket);
+  if(!t||t.source!==account||t.expires<=clock())return null;
+  const target=online(t.target);if(!target||target[1].inst.map!==map||target[1].inst.dungeons.locked(target[1]))return null;
+  try{await social.canMeet(account,target[1].name)}catch{return null}
+  travel.delete(ticket);return target[1].inst.key;
+ }
+ return {handle,snapshot,redeem};
+}
+module.exports={createSocialController};

@@ -1,0 +1,148 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const {randomUUID}=require("node:crypto"),{newDb,DataType}=require("pg-mem"),fs=require("node:fs"),path=require("node:path");
+const {createWorldRepository}=require("../world_repository");
+const {createSocialController}=require("../world_social_controller");
+async function fixture(){
+ const db=newDb();
+ db.public.registerFunction({name:"hashtextextended",args:[DataType.text,DataType.integer],returns:DataType.integer,implementation:()=>1});
+ db.public.registerFunction({name:"pg_advisory_xact_lock",args:[DataType.integer],returns:DataType.integer,implementation:()=>1});
+ const sql=["001_world_foundation.sql","003_social_guilds.sql"].map(f=>fs.readFileSync(path.join(__dirname,"../schema",f),"utf8")).join("\n").replace(/BEGIN;/g,"").replace(/COMMIT;/g,"").replace(/CHECK\s*\(\w+ ~ '[^']+'\)/g,"").replace(/ALTER TABLE \w+ ENABLE ROW LEVEL SECURITY;/g,"");
+ db.public.none(sql);const {Pool}=db.adapters.createPg(),repository=createWorldRepository(new Pool());
+ const accounts={},chars={};
+ for(const name of ["Moss","Fern","Reed","Lily"]){
+  accounts[name]=await repository.ensureAccount("https://qa.test",name);
+  chars[name]=await repository.createCharacter(accounts[name],name,"hammer");
+ }
+ assert(await repository.social.ready());
+ return {repository,social:repository.social,accounts,chars};
+}
+test("friend consent, persisted state, visibility and blocking",async()=>{
+ const {repository:r,social:s,accounts:a}=await fixture();
+ try{
+  await s.mutate(a.Moss,"friend_request",{handle:"fErN"});
+  assert.equal((await s.state(a.Fern)).friends[0].status,"incoming");
+  await assert.rejects(s.mutate(a.Moss,"friend_accept",{handle:"Fern"}),/social_request_unavailable/);
+  await s.mutate(a.Fern,"friend_accept",{handle:"Moss"});
+  assert.equal(await s.canMeet(a.Moss,"Fern"),a.Fern);
+  await s.mutate(a.Fern,"privacy",{enabled:false});
+  await assert.rejects(s.canMeet(a.Moss,"Fern"),/social_target_unavailable/);
+  await s.mutate(a.Fern,"block",{handle:"Moss"});
+  assert.equal((await s.state(a.Moss)).friends.length,0);
+  await assert.rejects(s.mutate(a.Moss,"friend_request",{handle:"Fern"}),/social_target_unavailable/);
+  await s.mutate(a.Fern,"unblock",{handle:"Moss"});
+  await s.mutate(a.Moss,"friend_request",{handle:"Fern"});
+  await s.mutate(a.Fern,"friend_remove",{handle:"Moss"});
+  assert.equal((await s.state(a.Moss)).friends.length,0);
+ }finally{await r.close()}
+});
+test("guild consent, case-insensitive names, leadership and membership authorization",async()=>{
+ const {repository:r,social:s,accounts:a}=await fixture();
+ try{
+  await s.mutate(a.Moss,"guild_create",{name:"Grove Keepers"});
+  await assert.rejects(s.mutate(a.Reed,"guild_create",{name:"grove keepers"}),/guild_name_taken/);
+  const id=(await s.state(a.Moss)).guild.guild_id;
+  await assert.rejects(s.mutate(a.Fern,"guild_accept",{guild_id:id}),/guild_invite_unavailable/);
+  await s.mutate(a.Moss,"guild_invite",{handle:"Fern"});
+  await s.mutate(a.Fern,"guild_accept",{guild_id:id});
+  await assert.rejects(s.mutate(a.Fern,"guild_invite",{handle:"Reed"}),/guild_permission_denied/);
+  await assert.rejects(s.mutate(a.Moss,"guild_leave"),/guild_transfer_required/);
+  await s.mutate(a.Moss,"guild_promote",{handle:"Fern"});
+  await s.mutate(a.Fern,"guild_invite",{handle:"Reed"});
+  await s.mutate(a.Reed,"guild_accept",{guild_id:id});
+  await assert.rejects(s.mutate(a.Fern,"guild_transfer",{handle:"Reed"}),/guild_permission_denied/);
+  await s.mutate(a.Moss,"guild_transfer",{handle:"Fern"});
+  assert.equal((await s.state(a.Fern)).guild.role,"owner");
+  assert((await s.state(a.Fern)).guild.activity.some(e=>e.event_kind==="transfer"));
+  await s.mutate(a.Fern,"guild_kick",{handle:"Reed"});
+  assert.equal((await s.state(a.Reed)).guild,null);
+  await s.mutate(a.Moss,"guild_leave");await s.mutate(a.Fern,"guild_leave");
+  assert.equal((await s.state(a.Fern)).guild,null);
+ }finally{await r.close()}
+});
+test("server-earned guild renown is atomic with reward receipt and cannot replay",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture();
+ try{
+  await s.mutate(a.Moss,"guild_create",{name:"Root Guild"});
+  const args={accountId:a.Moss,characterId:c.Moss.character_id,mutationId:randomUUID(),xp:30,coins:6,quests:{grove_vigil:1}};
+  await r.applyEarnedReward(args);await r.applyEarnedReward(args);
+  assert.equal((await s.state(a.Moss)).guild.renown,2);
+  await r.applyEarnedReward({...args,mutationId:randomUUID(),quests:{underroot_clear:1}});
+  assert.equal((await s.state(a.Moss)).guild.renown,7);
+  assert.equal((await s.state(a.Moss)).guild.activity.filter(e=>e.event_kind==="renown").length,2);
+  await assert.rejects(r.applyEarnedReward({...args,accountId:a.Fern,mutationId:randomUUID()}),/character_not_found/);
+ }finally{await r.close()}
+});
+test("controller private guild chat, guest rejection, consented one-use rendezvous and no account ID leak",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture();
+ try{
+  await s.mutate(a.Moss,"friend_request",{handle:"Fern"});await s.mutate(a.Fern,"friend_accept",{handle:"Moss"});
+  await s.mutate(a.Moss,"guild_create",{name:"Grove Guard"});
+  const id=(await s.state(a.Moss)).guild.guild_id;
+  await s.mutate(a.Moss,"guild_invite",{handle:"Fern"});await s.mutate(a.Fern,"guild_accept",{guild_id:id});
+  let now=10000;const events=[],everyone=new Map();
+  for(const name of ["Moss","Fern","Reed"])everyone.set(name,{id:name,name,joined:true,accountId:a[name],characterId:c[name].character_id,socialEnabled:true,inst:{map:name==="Fern"?"cloudgrove":"chimecross",key:name==="Fern"?"cloudgrove#2":"chimecross#1",dungeons:{locked:()=>false}}});
+  const ctl=createSocialController({repository:r,everyone,clock:()=>now,send:(ws,m)=>events.push({ws,m})});
+  const send=async(name,msg)=>{now+=2000;return ctl.handle(name,everyone.get(name),msg)};
+  await send("Moss",{type:"social_get"});
+  const state=events.at(-1).m;assert.equal(state.friends[0].region,"cloudgrove");assert(!JSON.stringify(state).includes(a.Fern));
+  await send("Moss",{type:"social_guild_chat",text:"Greetings"});
+  assert(events.some(e=>e.ws==="Fern"&&e.m.type==="chat"));assert(!events.some(e=>e.ws==="Reed"&&e.m.type==="chat"));
+  await send("Moss",{type:"social_action",action:"friend_meet",handle:"Fern"});
+  const invite=events.find(e=>e.m.type==="social_meet_invite").m;
+  await send("Reed",{type:"social_action",action:"meet_accept",invite_id:invite.invite_id});
+  assert.equal(events.at(-1).m.code,"social_target_unavailable");
+  await send("Fern",{type:"social_action",action:"meet_accept",invite_id:invite.invite_id});
+  const ticket=events.find(e=>e.m.type==="social_rendezvous").m.ticket;
+  assert.equal(await ctl.redeem(a.Reed,ticket,"cloudgrove"),null);
+  assert.equal(await ctl.redeem(a.Moss,ticket,"cloudgrove"),"cloudgrove#2");
+  assert.equal(await ctl.redeem(a.Moss,ticket,"cloudgrove"),null);
+  await s.mutate(a.Fern,"block",{handle:"Moss"});events.length=0;
+  await send("Moss",{type:"social_guild_chat",text:"Blocked"});assert(!events.some(e=>e.ws==="Fern"&&e.m.type==="chat"));
+  await ctl.handle("guest",{joined:true},{type:"social_get"});assert.equal(events.at(-1).m.code,"social_account_required");
+ }finally{await r.close()}
+});
+
+test("real authenticated sockets: cross-region guild chat, private presence, persistent blocks and reconnect",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture();
+ const {startWorldPresence}=require("../world_presence"),http=require("node:http"),{WebSocket}=require("ws");
+ const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:r,signingKey:"m32-local-test-signing-key-not-production",oidcVerifier:{verifyToken:async token=>({issuer:"https://qa.test",subject:token})}});
+ server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const url="ws://127.0.0.1:"+server.address().port,all=[];
+ async function join(name,map="chimecross"){
+  const w=new WebSocket(url),events=[];all.push(w);
+  w.on("message",raw=>events.push(JSON.parse(String(raw))));
+  await new Promise((resolve,reject)=>{w.once("open",resolve);w.once("error",reject)});
+  const send=m=>w.send(JSON.stringify(m));
+  const wait=async pred=>{const end=Date.now()+5000;while(Date.now()<end){const m=events.find(pred);if(m)return m;await new Promise(resolve=>setTimeout(resolve,15))}throw Error("missing event: "+events.slice(-5).map(m=>m.type))};
+  send({type:"join",name,class_id:"hammer",oidc_token:name,map,social:true,movement_protocol:"input_v1"});
+  const welcome=await wait(m=>m.type==="welcome");
+  assert(welcome.features.includes("persistent_social_v1"));
+  await wait(m=>m.type==="account_ready");send({type:"character_select",character_id:c[name].character_id});await wait(m=>m.type==="progression_state");
+  return {w,events,send,wait,welcome};
+ }
+ try{
+  await s.mutate(a.Moss,"guild_create",{name:"Moss Guild"});const id=(await s.state(a.Moss)).guild.guild_id;
+  await s.mutate(a.Moss,"guild_invite",{handle:"Fern"});await s.mutate(a.Fern,"guild_accept",{guild_id:id});
+  await s.mutate(a.Moss,"friend_request",{handle:"Fern"});await s.mutate(a.Fern,"friend_accept",{handle:"Moss"});
+  const moss=await join("Moss"),fern=await join("Fern","cloudgrove"),reed=await join("Reed");
+  moss.send({type:"social_get"});const state=await moss.wait(m=>m.type==="social_state");
+  assert.equal(state.friends[0].region,"cloudgrove");
+  assert(!JSON.stringify(state).includes(a.Fern));
+  await new Promise(resolve=>setTimeout(resolve,650));
+  moss.send({type:"social_guild_chat",text:"Guild greeting"});
+  await fern.wait(m=>m.type==="chat"&&m.channel==="guild");
+  assert(!reed.events.some(m=>m.type==="chat"&&m.channel==="guild"));
+  await s.mutate(a.Moss,"block",{handle:"Reed"});
+  await new Promise(resolve=>setTimeout(resolve,1850));
+  moss.send({type:"chat",channel:"world",text:"Private block test"});
+  await moss.wait(m=>m.type==="chat"&&m.text==="Private block test");
+  assert(!reed.events.some(m=>m.type==="chat"&&m.text==="Private block test"));
+  moss.send({type:"party_invite",target_id:reed.welcome.id});await moss.wait(m=>m.code==="party_target_unavailable");
+  await new Promise(resolve=>{moss.w.once("close",resolve);moss.w.close()});
+  const again=await join("Moss");again.send({type:"social_get"});
+  const persisted=await again.wait(m=>m.type==="social_state");
+  assert.equal(persisted.guild.name,"Moss Guild");assert(persisted.blocks.includes("Reed"));
+ }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
+});

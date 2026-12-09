@@ -8,10 +8,10 @@ function createWorldParties({peers,send,near,clock=Date.now}){
  function peerById(id){for(const [ws,p]of peers)if(p.joined&&p.id===id)return {ws,p};return null}
  function members(party){return [...party.members].map(id=>peerById(id)?.p).filter(Boolean).map(p=>({id:p.id,name:p.name}))}
  function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry)send(entry.ws,{type:"party_state",id:party.id,leader:party.leader,members:members(party)})}}
- function invite(ws,p,msg){
+ function invite(ws,p,msg,blockedAccounts){
   const target=peerById(msg.target_id);
   if(typeof msg.target_id!=="string"||!target||target.p.id===p.id||target.p.partyId||
-     !near(p,target.p,20)||p.partyId&&parties.get(p.partyId)?.leader!==p.id){
+     blockedAccounts.has(target.p.accountId)||!near(p,target.p,20)||p.partyId&&parties.get(p.partyId)?.leader!==p.id){
    send(ws,{type:"error",code:"party_target_unavailable"});return;
   }
   const party=p.partyId?parties.get(p.partyId):null;
@@ -24,13 +24,13 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   send(target.ws,{type:"party_invite",invite_id:inviteId,from:p.id,name:p.name,expires_at:clock()+INVITE_TTL_MS});
   send(ws,{type:"party_invite_sent",target:target.p.id});
  }
- function accept(ws,p,msg){
+ function accept(ws,p,msg,blockedAccounts){
   if(typeof msg.invite_id!=="string")return send(ws,{type:"error",code:"invalid_party_invite"});
   const inv=invites.get(msg.invite_id);
   if(!inv || inv.target!==p.id){send(ws,{type:"error",code:"invalid_party_invite"});return}
   invites.delete(msg.invite_id);
   const sender=peerById(inv.source);
-  if(inv.expires<clock()||!sender||p.partyId||!near(sender.p,p,20)){
+  if(inv.expires<clock()||!sender||blockedAccounts.has(sender.p.accountId)||p.partyId||!near(sender.p,p,20)){
    send(ws,{type:"error",code:"invalid_party_invite"});return;
   }
   let party=sender.p.partyId?parties.get(sender.p.partyId):null;
@@ -50,11 +50,11 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   broadcastParty(party);
  }
  function onDisconnect(ws,p){leave(ws,p)}
- function handle(ws,p,msg){
+ function handle(ws,p,msg,blockedAccounts=new Set()){
   if(!["party_invite","party_accept","party_leave"].includes(msg.type))return false;
   if(!p.joined)return true;
-  if(msg.type==="party_invite")invite(ws,p,msg);
-  else if(msg.type==="party_accept")accept(ws,p,msg);
+  if(msg.type==="party_invite")invite(ws,p,msg,blockedAccounts);
+  else if(msg.type==="party_accept")accept(ws,p,msg,blockedAccounts);
   else leave(ws,p);
   return true;
  }

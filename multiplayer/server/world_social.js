@@ -13,7 +13,7 @@ function sanitizeMessage(input){
 function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined}){
  const history=[],reports=[];
  function idExists(id){return [...peers.values()].some(p=>p.joined&&p.id===id)}
- function handle(ws,peer,msg){
+ function handle(ws,peer,msg,blockedAccounts=new Set()){
   if(!peer.joined)return false;
   if(msg.type==="chat_mute"){
    if(typeof msg.target_id!=="string"||msg.target_id===peer.id||!idExists(msg.target_id)){
@@ -46,17 +46,17 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   if(now-(peer.lastChatAt||0)<COOLDOWN_MS){send(ws,{type:"error",code:"chat_cooldown"});return true}
   peer.lastChatAt=now;
   const event={type:"chat",channel,id:peer.id,name:peer.name,text:content,at:now};
-  if(channel==="world"){history.push(event);if(history.length>HISTORY)history.shift()}
+  if(channel==="world"){history.push({event,accountId:peer.accountId||null});if(history.length>HISTORY)history.shift()}
   for(const [otherWs,other]of peers){
-   if(!canReceive(other) || other.muted?.has(peer.id))continue;
+   if(!canReceive(other) || other.muted?.has(peer.id)||blockedAccounts.has(other.accountId))continue;
    if(channel==="nearby"&&!near(peer,other,22))continue;
    if(channel==="party"&&other.partyId!==peer.partyId)continue;
    send(otherWs,event);
   }
   return true;
  }
- function onJoin(ws,peer){
-  send(ws,{type:"chat_history",messages:history.filter(m=>!peer.muted?.has(m.id)).slice(-15)});
+ function onJoin(ws,peer,blockedAccounts=new Set()){
+  send(ws,{type:"chat_history",messages:history.filter(m=>!peer.muted?.has(m.event.id)&&!blockedAccounts.has(m.accountId)).slice(-15).map(m=>m.event)});
  }
  return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
 }

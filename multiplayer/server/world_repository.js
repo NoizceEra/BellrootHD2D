@@ -30,6 +30,7 @@ function createWorldRepository(pool){
    throw e;
   }finally{client.release()}
  }
+ const social=require("./world_social_repository").createSocialRepository(pool,tx);
  function checkId(id){if(typeof id!=="string"||!UUID.test(id))throw Error("invalid_id")}
  async function ensureAccount(issuer,subject){
   if(typeof issuer!=="string"||typeof subject!=="string"||
@@ -95,6 +96,7 @@ function createWorldRepository(pool){
     !quests||typeof quests!=="object"||Array.isArray(quests)||
     Object.keys(quests).some(id=>![REWARD_QUEST,"sky_warden_vigil","harmony_vigil","underroot_clear"].includes(id)||quests[id]!==1))
     throw Error("invalid_reward");
+  await social.ready();
   return tx(async client=>{
    const locked=await client.query("SELECT revision,level,coins,xp FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
    if(!locked.rows[0])throw Error("character_not_found");
@@ -129,6 +131,7 @@ function createWorldRepository(pool){
    }
    const receipt={level:Number(updated.rows[0].level),coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision),inventory,quests:questProgress,...(quests.underroot_clear===1?{earned:{xp,coins,vault_shard:items.vault_shard||0},first_clear:firstClear}:{})};
    await client.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,'server_reward',$3,$4)",[mutationId,characterId,updated.rows[0].revision,JSON.stringify(receipt)]);
+   await social.recordGuildReward(client,accountId,mutationId,quests.underroot_clear?5:quests.sky_warden_vigil?3:quests.grove_vigil?2:quests.harmony_vigil?1:0);
    return receipt;
   });
  }
@@ -162,7 +165,7 @@ function createWorldRepository(pool){
    return {revision:have+1};
   });
  }
- return {ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
+ return {social,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
 }
 // Tolerant Postgres URL parser. Hosts hand out URLs whose passwords often contain raw @ # / ? %,
 // which WHATWG URL parsing rejects. The password runs to the LAST "@" before the host.

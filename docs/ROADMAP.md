@@ -163,3 +163,9 @@ See [M31 plan](M31_REGIONAL_QUESTS_AND_DUNGEONS.md). M30 core regional slice imp
 
 ## M32 — Friends, guilds and social progression (next plan)
 See [M32 plan](M32_FRIENDS_GUILDS_SOCIAL.md). M31 remaining gates carry forward; M32 not yet implemented.
+
+### M32 — Initial persistent social and guild release candidate
+See [M32 implementation and acceptance](M32_IMPLEMENTATION_ACCEPTANCE.md). Friends, private rendezvous, guild roles, guild chat, renown, activity and Godot panel implemented. Production schema, backup, client/backend release and device gates open.
+
+## M33 — Economy, trading and crafting (next plan)
+See [M33 plan](M33_ECONOMY_TRADING_CRAFTING.md). Development plan recorded; prior release gates remain explicit.

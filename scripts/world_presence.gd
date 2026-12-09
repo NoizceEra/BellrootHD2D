@@ -24,6 +24,10 @@ var send_elapsed := 0.0
 var peers := {}
 var guest_session := ""
 var chat_ui: CanvasLayer
+var social_ui: CanvasLayer
+var social_enabled := false
+var meet_ticket := ""
+var meet_region := ""
 var dungeon_ui: CanvasLayer
 var dungeons_enabled := false
 var encounter_ui: CanvasLayer
@@ -171,10 +175,13 @@ func _equipped_look() -> String:
 	return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
+		if not meet_ticket.is_empty() and joined_map == meet_region:
+			request["meet_ticket"] = meet_ticket
+			meet_ticket = ""
 		authed = true
 		return request
 	authed = false
@@ -316,6 +323,16 @@ func _peer_id_for_name(name: String) -> String:
 	return found
 
 func _submit_chat(channel: String, message: String) -> void:
+	if message in ["/friends", "/guild", "/social"]:
+		if social_enabled and not awaiting_character:
+			_attach_social()
+			social_ui.show_panel()
+		else:
+			chat_ui.show_notice("Friends and guilds require a verified account and enabled social storage.")
+		return
+	if message.begins_with("/g "):
+		_send({"type":"social_guild_chat","text":message.trim_prefix("/g ").strip_edges()})
+		return
 	if message == "/vault":
 		if dungeons_enabled:
 			_send({"type":"dungeon_open"})
@@ -402,6 +419,13 @@ func shared_skill_cast(slot: int) -> void:
 	if last_server_position.distance_to(center) <= 4.5:
 		_send({"type":"encounter_skill","target_id":str(encounter_state.get("id", "grove_sentinel")),"slot":slot})
 
+func _attach_social() -> void:
+	if social_ui != null and is_instance_valid(social_ui):
+		return
+	social_ui = preload("res://scripts/world_social_ui.gd").new()
+	add_child(social_ui)
+	social_ui.requested.connect(func(packet: Dictionary): _send(packet))
+
 func _attach_dungeon() -> void:
 	if dungeon_ui != null and is_instance_valid(dungeon_ui):
 		return
@@ -453,6 +477,10 @@ func _clear() -> void:
 	pending_party_invite = ""
 	party_member_count = 0
 	encounter_state.clear()
+	social_enabled = false
+	if social_ui != null and is_instance_valid(social_ui):
+		social_ui.queue_free()
+	social_ui = null
 	dungeons_enabled = false
 	if dungeon_ui != null and is_instance_valid(dungeon_ui):
 		dungeon_ui.queue_free()
@@ -600,6 +628,11 @@ func _receive(data: Dictionary) -> void:
 			create_attempts = 0
 			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
+			social_enabled = "persistent_social_v1" in data.get("features", [])
+			if social_enabled and chat_ui != null:
+				chat_ui.show_notice("Social: /friends, /guild, /g message")
+				if data.get("rendezvous_unavailable",false):
+					chat_ui.show_notice("Rendezvous expired or friend's instance is full.")
 			appearance_enabled = "world_appearance_v1" in data.get("features", [])
 			if server_input_mode:
 				var spawn: Dictionary = data.get("spawn", {})
@@ -702,6 +735,26 @@ func _receive(data: Dictionary) -> void:
 						game.combat.ring(Vector3(2.2, 0.65, 1.8), 2.6, Color("eac77b"))
 					if chat_ui != null and is_instance_valid(chat_ui):
 						chat_ui.show_notice("Chimecross Harmony awakened by two adventurers!")
+		"social_state":
+			_attach_social()
+			social_ui.apply_state(data)
+		"social_notice":
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.notice(str(data.get("notice","")))
+		"social_meet_invite":
+			_attach_social()
+			social_ui.meet_invite(data)
+		"social_rendezvous":
+			meet_ticket = str(data.get("ticket",""))
+			meet_region = str(data.get("region",""))
+			if joined_map == meet_region:
+				socket.close(1000,"friend rendezvous")
+				_clear()
+				reconnect_attempts = 0
+				_retry_later()
+			else:
+				if chat_ui != null:
+					chat_ui.show_notice("Friend accepted. Travel to "+meet_region+" by ferry within two minutes.")
 		"dungeon_state":
 			_attach_dungeon()
 			dungeon_ui.apply_state(data)
@@ -800,6 +853,8 @@ func _receive(data: Dictionary) -> void:
 				peers.erase(id)
 			_refresh_social_status()
 		"error":
+			if social_ui != null and is_instance_valid(social_ui) and (str(data.get("code","")).begins_with("social_") or str(data.get("code","")).begins_with("guild_")):
+				social_ui.notice(str(data.get("code","")).replace("_"," "))
 			var code: String = str(data.get("code", "error"))
 			if code == "character_selection_required":
 				return
