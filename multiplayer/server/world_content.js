@@ -70,6 +70,10 @@ function validate(raw,lock=baseline){
     check(c.names[i]===null?c.cooldowns[i]===null:label(c.names[i])&&integer(c.cooldowns[i],combat.globalMs,60000),id+": invalid attack slot "+i);
     check(lock.attackSlots?.[id]?.[i]===(c.names[i]!==null),id+": attack slot availability requires an engine contract change");
    }
+   const effects={bellstaff:["ward",1,25],bow:["mark",5,35],blades:["combo",110,180],hammer:["delay",500,2000],windhook:["narrow",.2,1.2]};
+   const spec=effects[id],t=c.tactic;
+   if(spec)check(record(t)&&t.id==="tactic"&&t.effect===spec[0]&&label(t.name)&&integer(t.cost,8,combat.energy)&&integer(t.cooldown,Math.max(6000,combat.globalMs+1000),60000)&&(t.effect==="narrow"?number(t.strength,spec[1],spec[2]):integer(t.strength,spec[1],spec[2])),id+": invalid tactical art");
+   else check(t===undefined,id+": unsupported tactical art");
    // Support effects remain implemented by the vitals engine; do not invent new IDs.
    const expected=["hammer","blades"].includes(id)?"guard":"mend";
    check(record(c.support)&&c.support.id===expected&&label(c.support.name)&&integer(c.support.cost,0,combat.energy)&&integer(c.support.cooldown,combat.globalMs,60000),id+": invalid support");
@@ -94,6 +98,8 @@ function validate(raw,lock=baseline){
   check(r.sites.length-(Array.isArray(r.disabledSites)?r.disabledSites.length:0)>=2,id+": event needs two active sites");
   check(record(r.eventReward)&&rewardItem(r.eventReward.item)&&(!r.eventReward.quest||Object.hasOwn(steps,r.eventReward.quest))&&integer(r.eventReward.xp,0,200)&&integer(r.eventReward.coins,0,50),id+": invalid event reward");
   check(integer(r.eventActiveMs,30000,300000),id+": invalid event active duration");
+  const g=r.fieldGuide;
+  check(record(g)&&label(g.theme)&&label(g.guide)&&label(g.lore)&&label(g.tip)&&Array.isArray(g.weather)&&g.weather.length===3&&g.weather.every(label),id+": invalid field guide");
   for(const e of r.enemies){
    if(!check(Array.isArray(e)&&e.length===6&&idOk(e[0])&&label(e[1])&&idOk(e[2])&&safe(e[3],e[4])&&integer(e[5],1,100000),id+": invalid enemy "+JSON.stringify(e)))continue;
    check(!enemies.has(e[0]),"duplicate enemy "+e[0]);enemies.set(e[0],id);
@@ -109,7 +115,7 @@ function validate(raw,lock=baseline){
   if(!check(record(b)&&number(b.speed,.1,5)&&number(b.leash,1,20)&&idOk(b.pattern)&&record(b.pulse),id+": invalid behaviour"))continue;
   if(b.reward!==undefined){
    const r=b.reward;
-   check(record(r)&&rewardItem(r.item)&&integer(r.xp,0,100)&&integer(r.coins,0,20),id+": invalid creature reward");
+   check(record(r)&&rewardItem(r.item)&&integer(r.xp,0,100)&&integer(r.coins,0,20)&&(!r.quest||Object.hasOwn(steps,r.quest)),id+": invalid creature reward");
   }
   const p=b.pulse;
   check(integer(p.windup,500,10000)&&number(p.radius,.5,10)&&integer(p.damage,0,100)&&integer(p.cost,0,100)&&integer(p.interval,1000,60000)&&p.interval>=p.windup,id+": invalid pulse");

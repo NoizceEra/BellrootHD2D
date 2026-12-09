@@ -53,6 +53,11 @@ with sync_playwright() as pw:
     page.screenshot(path=str(out/"asset-library.png"))
     page.get_by_role("button",name="Regions & events").click()
     assert page.get_by_label("Event active duration (ms)").input_value()=="180000"
+    assert page.get_by_label("guide",exact=True).input_value()
+    page.get_by_role("button",name="Economy lab").click()
+    page.get_by_text("Crafting cost & resource planner").wait_for()
+    page.get_by_text("Crafting fee:",exact=False).wait_for()
+    page.screenshot(path=str(out/"economy-lab.png"))
     page.on("dialog",lambda d:d.accept())
     page.get_by_role("button",name="Reset draft").click()
     page.get_by_text("Draft reset.").wait_for()

@@ -36,6 +36,7 @@ function normalizeName(value){if(typeof value!=="string")return null;const name=
 function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL}){
  const everyone=new Map(); // ws -> peer, every open connection (joined or not)
  const transport=createTransport();
+ const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const reservations=new Map();
  const positionWrites=new Map();
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
@@ -62,14 +63,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   const inst={key:map+"#"+n,map,n,peers};
   inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld});
   inst.progression=createWorldProgression({send:emit,peers,repository});
-  inst.encounter=createWorldEncounter({send:emit,peers,
+  inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
    onDefeat:(contributors,revision,source)=>inst.progression.awardDefeat(contributors,revision,source)});
   inst.parties=createWorldParties({send:emit,peers,near});
   inst.dungeons=createDungeons({send:emit,peers,onClear:(id,entries)=>inst.progression.awardDungeon(id,entries),onEnter:p=>{inst.encounter.onCharacterSwitch(p);inst.interactables.onCharacterSwitch(p);inst.living.remove(p)}});
   inst.interactables=createWorldInteractables({send:emit,peers,
    onComplete:(participants,revision)=>inst.progression.awardBellActivation(participants,revision)});
-  inst.living=createLivingWorld({map,peers,send:emit,locked:p=>inst.dungeons.locked(p),onReward:(ws,p,reward)=>inst.progression.awardLiving(ws,p,reward)});
+  inst.living=createLivingWorld({map,peers,send:emit,tacticCooldowns,locked:p=>inst.dungeons.locked(p),onReward:(ws,p,reward)=>inst.progression.awardLiving(ws,p,reward)});
   instances.set(inst.key,inst);
   return inst;
  }
@@ -240,14 +241,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     const rendezvousInstance=peer.socialEnabled&&typeof msg.meet_ticket==="string"?await socialController.redeem(peer.accountId,msg.meet_ticket,map):null;
     if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
     const inst=place(map,rendezvousInstance||msg.instance);
-    peer.inst=inst;inst.peers.set(ws,peer);peer.batchMovement=msg.batch_movement===true;peer.fieldWardrobe=msg.field_wardrobe===true;peer.regionalCombat=msg.regional_combat===true;peer.livingWorld=msg.living_world===true;peer.spatialDungeon=msg.spatial_dungeon===true;peer.dungeonEnabled=map===DEFAULT_MAP&&msg.dungeons===true;
+    peer.inst=inst;inst.peers.set(ws,peer);peer.batchMovement=msg.batch_movement===true;peer.fieldWardrobe=msg.field_wardrobe===true;peer.tacticsEnabled=msg.tactics===true;peer.fieldGuideEnabled=msg.field_guide===true;peer.regionalCombat=msg.regional_combat===true;peer.livingWorld=msg.living_world===true;peer.spatialDungeon=msg.spatial_dungeon===true;peer.dungeonEnabled=map===DEFAULT_MAP&&msg.dungeons===true;
     const spawn=mapConfig(map).spawn;peer.x=spawn.x;peer.z=spawn.z;
     peer.joined=true;peer.id=authenticatedId||resumed?.id||randomUUID();peer.name=name;peer.classId=classId;peer.look=sanitizeLook(msg.look,classId,peer.fieldWardrobe);
     // Authenticated character data never accepts client-owned positions.
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:[...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","nearby_presence_v1","world_appearance_v1",...(peer.fieldWardrobe?["field_wardrobe_v1"]:[]),"world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
+      features:[...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","nearby_presence_v1","world_appearance_v1",...(peer.fieldGuideEnabled?["field_guide_v1"]:[]),...(peer.tacticsEnabled?["tactical_arts_v1"]:[]),...(peer.fieldWardrobe?["field_wardrobe_v1"]:[]),"world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     if(msg.meet_ticket&&(!rendezvousInstance||inst.key!==rendezvousInstance))welcome.rendezvous_unavailable=true;

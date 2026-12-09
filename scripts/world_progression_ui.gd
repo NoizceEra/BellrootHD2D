@@ -123,10 +123,17 @@ func apply_state(data: Dictionary) -> void:
 	sky_inventory.text = "Driftglass: %d / Sky Vigil: %d of 5" % [int(owned.get("driftglass", 0)), clampi(int(quests.get("sky_warden_vigil", 0)), 0, 5)]
 	var lines: Array[String] = []
 	for chain in data.get("journal", []):
-		lines.append(str(chain.get("name", "Quest")) + (" / Complete" if chain.get("complete", false) else ""))
-		for objective in chain.get("steps", []):
-			lines.append("  %s: %d/%d" % [str(objective.get("name", "")), int(objective.get("progress", 0)), int(objective.get("goal", 1))])
+		var steps: Array=chain.get("steps",[])
+		if steps.size()==1:
+			lines.append("%s: %d/%d" % [str(chain.get("name","Quest")),int(steps[0].get("progress",0)),int(steps[0].get("goal",1))])
+		else:
+			lines.append(str(chain.get("name", "Quest")) + (" / Complete" if chain.get("complete", false) else ""))
+			for objective in steps:
+				lines.append("  %s: %d/%d" % [str(objective.get("name", "")), int(objective.get("progress", 0)), int(objective.get("goal", 1))])
 	journal_label.text = "Vault Shards: %d\n%s" % [int(owned.get("vault_shard", 0)), "\n".join(lines)]
+	var titles: Array=data.get("titles",[])
+	if not titles.is_empty():
+		journal_label.text+="\nTitles: "+", ".join(PackedStringArray(titles))
 	var victories := clampi(int(quests.get("grove_vigil", 0)), 0, 5)
 	quest.text = "Grove Vigil  ✦  Complete!" if victories >= 5 else "Grove Vigil  ·  %d / 5 victories" % victories
 	quest_bar.value = victories

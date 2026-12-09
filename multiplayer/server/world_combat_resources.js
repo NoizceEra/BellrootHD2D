@@ -43,4 +43,12 @@ function createCombatResources(clock=Date.now){
  function drain(peer,amount){const r=get(peer);r.energy=Math.max(0,r.energy-amount);return snapshot(peer)}
  return {snapshot,consume,consumeSupport,prune,drain};
 }
-module.exports={createCombatResources,MAX_ENERGY,COSTS,GLOBAL_MS};
+// One deadline across all shared encounters in this server process. Verified
+// accounts and signed guest session IDs retain it through reconnect/switch.
+function createTacticCooldowns(clock=Date.now){
+ const deadlines=new Map(),key=p=>p.accountId?"account:"+p.accountId:"guest:"+p.id;
+ function remaining(p){const k=key(p),left=Math.max(0,(deadlines.get(k)||0)-clock());if(!left)deadlines.delete(k);return left}
+ function start(p,ms){const now=clock();for(const [k,until]of deadlines)if(until<=now)deadlines.delete(k);deadlines.set(key(p),now+ms)}
+ return {remaining,start};
+}
+module.exports={createCombatResources,createTacticCooldowns,MAX_ENERGY,COSTS,GLOBAL_MS};

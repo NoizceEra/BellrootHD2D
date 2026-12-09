@@ -12,7 +12,7 @@ test("regional craft trail validates all three authored creatures and their dist
   for(let i=0;i<15&&enemy.enc.state().hp>0;i++){now+=1200;await living.handle(1,p,{type:"living_strike",target_id:id});}
   await new Promise(r=>setImmediate(r));
   assert.equal(enemy.enc.state().hp,0);assert.equal(rewards.length,1);
-  assert.equal(rewards[0].item,item);assert.equal(rewards[0].xp,18);assert.equal(rewards[0].coins,3);
+  assert.equal(rewards[0].item,item);assert.equal(rewards[0].quest,content.behaviours[id].reward.quest);assert.equal(rewards[0].xp,18);assert.equal(rewards[0].coins,3);
  }
  const d=structuredClone(content.data);d.behaviours.orchard_pealbud.reward.item="w_hammer4";
  assert.throws(()=>compile(d),/invalid creature reward/);
@@ -25,9 +25,10 @@ test("regional loot receipt replay, tier-four craft and owned equipment persist 
  const {Pool}=db.adapters.createPg(),repo=require("../world_repository").createWorldRepository(new Pool());
  try{
   const accountId=await repo.ensureAccount("https://r23.test","owner"),char=await repo.createCharacter(accountId,"TrailFrog","hammer"),identity={accountId,characterId:char.character_id};
-  const grant={...identity,mutationId:randomUUID(),coins:100,items:{fog_amber:3,iron_bloom:2,vault_shard:1}};
+  const grant={...identity,mutationId:randomUUID(),coins:100,items:{fog_amber:3,iron_bloom:2,vault_shard:1},quests:{research_fogwarden:1}};
   await repo.applyEarnedReward(grant);await repo.applyEarnedReward(grant);
   assert.equal((await repo.progressionForAccount(accountId,char.character_id)).inventory.fog_amber,3);
+  assert.equal((await repo.progressionForAccount(accountId,char.character_id)).quests.research_fogwarden,1);
   await repo.economy.ready();
   await repo.economy.mutate(identity,"craft",{item_id:"w_hammer4"},randomUUID());
   await repo.economy.mutate(identity,"equip",{item_id:"w_hammer4"},randomUUID());

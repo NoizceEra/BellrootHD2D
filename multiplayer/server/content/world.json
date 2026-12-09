@@ -82,9 +82,21 @@
       "eventReward": {
         "item": "root_fibre",
         "xp": 22,
-        "coins": 5
+        "coins": 5,
+        "quest": "chimecross_beacons"
       },
-      "eventActiveMs": 180000
+      "eventActiveMs": 180000,
+      "fieldGuide": {
+        "theme": "Moss and Lanterns",
+        "weather": [
+          "clear",
+          "soft rain",
+          "woodland mist"
+        ],
+        "guide": "Keeper Alder",
+        "lore": "The bells remember every traveler. Seek the orchard and listen for the Pealbud.",
+        "tip": "Gather Peal Petals to craft Pealwood equipment. Two travelers can attune separate beacons."
+      }
     },
     "cloudgrove": {
       "name": "Cloudgrove",
@@ -135,9 +147,21 @@
       "eventReward": {
         "item": "driftglass",
         "xp": 22,
-        "coins": 5
+        "coins": 5,
+        "quest": "cloudgrove_beacons"
       },
-      "eventActiveMs": 180000
+      "eventActiveMs": 180000,
+      "fieldGuide": {
+        "theme": "Wind and Silverlight",
+        "weather": [
+          "clear",
+          "high winds",
+          "silver mist"
+        ],
+        "guide": "Windreader Lark",
+        "lore": "The canopy is a sea of branches. Starspool threads carry the echo of storms.",
+        "tip": "Hunt Starspool for Star Silk; the sky gardens hide Driftglass."
+      }
     },
     "reedmarsh": {
       "name": "Reedmarsh",
@@ -191,7 +215,18 @@
         "xp": 22,
         "coins": 5
       },
-      "eventActiveMs": 180000
+      "eventActiveMs": 180000,
+      "fieldGuide": {
+        "theme": "Reeds and Amber",
+        "weather": [
+          "mist",
+          "rain",
+          "clear"
+        ],
+        "guide": "Reedkeeper Fen",
+        "lore": "Beneath the reeds lie echoes of the old road. The Fogwarden guards what the marsh remembers.",
+        "tip": "Gather Fog Amber from Fogwarden and Iron Bloom from marsh sites."
+      }
     }
   },
   "behaviours": {
@@ -281,7 +316,8 @@
       "reward": {
         "item": "peal_petal",
         "xp": 18,
-        "coins": 3
+        "coins": 3,
+        "quest": "research_pealbud"
       }
     },
     "sky_starspool": {
@@ -298,7 +334,8 @@
       "reward": {
         "item": "star_silk",
         "xp": 18,
-        "coins": 3
+        "coins": 3,
+        "quest": "research_starspool"
       }
     },
     "marsh_fogwarden": {
@@ -315,7 +352,8 @@
       "reward": {
         "item": "fog_amber",
         "xp": 18,
-        "coins": 3
+        "coins": 3,
+        "quest": "research_fogwarden"
       }
     }
   },
@@ -1116,6 +1154,66 @@
           "goal": 3
         }
       ]
+    },
+    {
+      "id": "research_pealbud_trail",
+      "name": "Pealbud research",
+      "region": "chimecross",
+      "steps": [
+        {
+          "id": "research_pealbud",
+          "name": "Record three encounters",
+          "goal": 3
+        }
+      ]
+    },
+    {
+      "id": "research_starspool_trail",
+      "name": "Starspool research",
+      "region": "cloudgrove",
+      "steps": [
+        {
+          "id": "research_starspool",
+          "name": "Record three encounters",
+          "goal": 3
+        }
+      ]
+    },
+    {
+      "id": "research_fogwarden_trail",
+      "name": "Fogwarden research",
+      "region": "reedmarsh",
+      "steps": [
+        {
+          "id": "research_fogwarden",
+          "name": "Record three encounters",
+          "goal": 3
+        }
+      ]
+    },
+    {
+      "id": "chimecross_beacons_trail",
+      "name": "Chimecross stewardship",
+      "region": "chimecross",
+      "steps": [
+        {
+          "id": "chimecross_beacons",
+          "name": "Complete three regional attunements",
+          "goal": 3
+        }
+      ]
+    },
+    {
+      "id": "cloudgrove_beacons_trail",
+      "name": "Cloudgrove stewardship",
+      "region": "cloudgrove",
+      "steps": [
+        {
+          "id": "cloudgrove_beacons",
+          "name": "Complete three regional attunements",
+          "goal": 3
+        }
+      ]
     }
   ],
   "combat": {
@@ -1160,6 +1258,14 @@
           "name": "Grove Mend",
           "cost": 24,
           "cooldown": 8500
+        },
+        "tactic": {
+          "id": "tactic",
+          "name": "Echo Ward",
+          "effect": "ward",
+          "cost": 22,
+          "cooldown": 12000,
+          "strength": 18
         }
       },
       "bow": {
@@ -1181,6 +1287,14 @@
           "name": "Field Mend",
           "cost": 24,
           "cooldown": 8500
+        },
+        "tactic": {
+          "id": "tactic",
+          "name": "Briar Mark",
+          "effect": "mark",
+          "cost": 20,
+          "cooldown": 11000,
+          "strength": 25
         }
       },
       "blades": {
@@ -1202,6 +1316,14 @@
           "name": "Rootguard",
           "cost": 20,
           "cooldown": 10000
+        },
+        "tactic": {
+          "id": "tactic",
+          "name": "Twinstep",
+          "effect": "combo",
+          "cost": 24,
+          "cooldown": 9000,
+          "strength": 165
         }
       },
       "hammer": {
@@ -1223,6 +1345,14 @@
           "name": "Rootguard",
           "cost": 20,
           "cooldown": 10000
+        },
+        "tactic": {
+          "id": "tactic",
+          "name": "Rootbreak",
+          "effect": "delay",
+          "cost": 26,
+          "cooldown": 13000,
+          "strength": 1500
         }
       },
       "windhook": {
@@ -1244,6 +1374,14 @@
           "name": "Field Mend",
           "cost": 24,
           "cooldown": 8500
+        },
+        "tactic": {
+          "id": "tactic",
+          "name": "Gale Anchor",
+          "effect": "narrow",
+          "cost": 22,
+          "cooldown": 12000,
+          "strength": 0.8
         }
       },
       "sage": {

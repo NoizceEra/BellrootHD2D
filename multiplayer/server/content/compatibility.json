@@ -62,14 +62,24 @@
     "chimecross_vigil",
     "cloudgrove_vigil",
     "underroot_expedition",
-    "marsh_lanterns"
+    "marsh_lanterns",
+    "research_pealbud_trail",
+    "research_starspool_trail",
+    "research_fogwarden_trail",
+    "chimecross_beacons_trail",
+    "cloudgrove_beacons_trail"
   ],
   "steps": [
     "grove_vigil",
     "harmony_vigil",
     "sky_warden_vigil",
     "underroot_clear",
-    "reedmarsh_vigil"
+    "reedmarsh_vigil",
+    "research_pealbud",
+    "research_starspool",
+    "research_fogwarden",
+    "chimecross_beacons",
+    "cloudgrove_beacons"
   ],
   "itemIdentity": {
     "sentinel_leaf": [
@@ -351,7 +361,12 @@
     "harmony_vigil": "chimecross_vigil",
     "sky_warden_vigil": "cloudgrove_vigil",
     "underroot_clear": "underroot_expedition",
-    "reedmarsh_vigil": "marsh_lanterns"
+    "reedmarsh_vigil": "marsh_lanterns",
+    "research_pealbud": "research_pealbud_trail",
+    "research_starspool": "research_starspool_trail",
+    "research_fogwarden": "research_fogwarden_trail",
+    "chimecross_beacons": "chimecross_beacons_trail",
+    "cloudgrove_beacons": "cloudgrove_beacons_trail"
   },
   "callingIdentity": {
     "bellstaff": [

@@ -27,6 +27,20 @@ func _run() -> void:
 	world._receive({"type":"living_encounter_state","enemy_id":"marsh_snail","name":"Lanternsnail","art":"lanternsnail","x":137,"z":-38,"hp":70,"max_hp":70,"pulse":{"radius":2.8}})
 	living._refresh()
 	if not _check(living.actors.size()==1 and living.pulse_markers.size()==1 and not living.strike.disabled,"creature and telegraph"):return
+	living.data["field_guide"]={"period":"night","weather":"mist","guide":"Reedkeeper Fen","nearby":true,"creatures":[{"name":"Lanternsnail","hp":70,"pattern":"bastion","material":"root_fibre"}]}
+	world._receive({"type":"living_encounter_resources","enemy_id":"marsh_snail","energy":100,"max_energy":120,"regen_per_second":8,"vitals":{"hp":100},"tactic":{"name":"Rootbreak","cost":26,"remaining_ms":0}})
+	living._refresh()
+	if not _check(living.tactic.visible and not living.tactic.disabled and living.guide_label.visible,"tactical and guide controls"):return
+	living.tactic.pressed.emit()
+	if not _check(sent[-1].action=="tactic" and sent[-1].target_id=="marsh_snail","tactical action signal"):return
+	living.lore_button.pressed.emit()
+	if not _check(sent[-1].type=="living_guide" and sent[-1].topic=="lore","guide action signal"):return
+	world._receive({"type":"living_guide","name":"Reedkeeper Fen","text":"Listen to the reeds."})
+	if not _check(living.guide_dialog.dialog_text=="Listen to the reeds.","guide dialogue"):return
+	living.guide_dialog.hide()
+	living.bestiary_button.pressed.emit()
+	if not _check(living.guide_dialog.dialog_text.contains("Lanternsnail"),"bestiary display"):return
+	living.guide_dialog.hide()
 	living.toggle_panel()
 	living.apply_world(living.data)
 	if not _check(not living.panel.visible and living.field_toggle.visible,"user toggle survives server refresh and remains reachable"):return

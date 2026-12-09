@@ -198,7 +198,7 @@ func _equipped_look() -> String:
 	return base
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -892,6 +892,9 @@ func _receive(data: Dictionary) -> void:
 		"living_state":
 			_attach_living()
 			living_view.apply_world(data)
+		"living_guide":
+			if living_view!=null:
+				living_view.show_guide(str(data.get("name","Guide")),str(data.get("text","")))
 		"living_encounter_state":
 			_attach_living()
 			living_view.apply_enemy(data)
@@ -971,6 +974,15 @@ func _receive(data: Dictionary) -> void:
 		"encounter_support_event":
 			if encounter_ui != null and is_instance_valid(encounter_ui):
 				encounter_ui.show_support(data)
+		"encounter_tactic", "living_encounter_tactic":
+			if game!=null and game.combat!=null:
+				var center:=Vector3(float(encounter_state.get("x",5.0)),.15,float(encounter_state.get("z",4.0)))
+				if living_view!=null and living_view.actors.has(str(data.get("enemy_id",""))):
+					center=living_view.actors[str(data.enemy_id)].position+Vector3(0,.15,0)
+				var tint:=Color("a1dfc2") if data.get("effect","")=="ward" else Color("b4c4f5")
+				game.combat.ring(center,1.4,tint)
+			if chat_ui!=null:
+				chat_ui.show_notice(str(data.get("source_name","Ally"))+" used "+str(data.get("ability_name","Tactical art")))
 		"encounter_pulse":
 			if game != null and game.combat != null:
 				var center := Vector3(float(data.get("x", 5.0)), 0.65, float(data.get("z", 4.0)))

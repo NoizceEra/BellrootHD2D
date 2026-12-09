@@ -55,3 +55,6 @@ These names and effects need an audit against existing skills before adoption to
 
 ### R2/R3-A local acceptance
 - Backend full regression 155/155 passed; focused expansion suite 4/4 (all three actual encounter payouts, replay-safe repository craft/equip, wardrobe validation, mixed WebSocket clients); previous focused 22/22. Isolated Studio API 1/1 and Edge workbench smoke passed. Native game 468/468 assertions passed, zero failures; release Web export completed. Local pg-mem test is not production PostgreSQL certification. New creature art is existing art; no new skills/talents executed or new gear art rendered. Hosted stress test and post-change two-browser actual game journey remain open. No production deployment, migration or billing. Preserve original M35 recovery gate.
+
+## Coordinated R1–R9 wave
+See [R1–R9 execution ledger](R1_R9_EXECUTION_LEDGER.md) for actual implementation and outstanding acceptance gates: five shared tactical arts, two mastery ranks, region guides/bestiary, five additional quest objectives and two derived titles, Studio economy planning, and fresh production audit. This is a local release candidate, not full R1–R9 completion.

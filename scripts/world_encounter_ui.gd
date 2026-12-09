@@ -93,7 +93,7 @@ func _ready() -> void:
 		button.pressed.connect(func(): skill_requested.emit(slot))
 		v.add_child(button)
 		skill_buttons.append(button)
-	for action in ["mend", "guard", "revive"]:
+	for action in ["mend", "guard", "revive", "tactic"]:
 		var button := Button.new()
 		button.visible = false
 		button.add_theme_font_size_override("font_size", 11)
@@ -185,7 +185,10 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	for button in support_buttons.values():
 		button.visible = false
 	var support_ms: Dictionary = resource_state.get("support_ms", {})
-	for entry in resource_state.get("support", []):
+	var actions: Array = resource_state.get("support", []).duplicate()
+	if resource_state.get("tactic") is Dictionary:
+		actions.append(resource_state.tactic)
+	for entry in actions:
 		if not entry is Dictionary:
 			continue
 		var action := str(entry.get("id", ""))
@@ -193,8 +196,10 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 			continue
 		var button: Button = support_buttons[action]
 		var cost := int(entry.get("cost", 0))
-		var remaining := maxi(cooldown_ms, maxi(0, int(support_ms.get(action, 0)) - elapsed))
+		var remaining := maxi(cooldown_ms, maxi(0, maxi(int(support_ms.get(action, 0)),int(entry.get("remaining_ms",0))) - elapsed))
 		button.visible = true
+		if action=="tactic":
+			button.tooltip_text="Requires a prior strike. Tactical effects are resolved by the server."
 		button.text = "%s / %.1fs" % [str(entry.get("name", action)), float(remaining) / 1000.0] if remaining > 0 else "%s / %d energy" % [str(entry.get("name", action)), cost]
 		button.disabled = strike.disabled or remaining > 0 or energy < cost
 	panel.visible = input_mode and player_near and hp > 0

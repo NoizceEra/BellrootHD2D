@@ -18,6 +18,12 @@ var attune: Button
 var strike: Button
 var skill: Button
 var support: Button
+var tactic: Button
+var guide_label: Label
+var lore_button: Button
+var tip_button: Button
+var guide_dialog: AcceptDialog
+var bestiary_button: Button
 var skill_slot:=0
 var support_action:=""
 var route: Button
@@ -81,7 +87,23 @@ func _ready() -> void:
 	body.add_child(arts)
 	skill=_button(arts,"Art",func(): requested.emit({"type":"living_skill","target_id":target_id,"slot":skill_slot}))
 	support=_button(arts,"Support",func(): requested.emit({"type":"living_support","target_id":target_id,"action":support_action}))
+	tactic=_button(body,"Tactical art",func(): requested.emit({"type":"living_support","target_id":target_id,"action":"tactic"}))
+	tactic.hide()
 	route=_button(body,"Waystone route",func(): requested.emit({"type":"living_travel","region":str(data.get("route",{}).get("target",""))}))
+	guide_label=Label.new()
+	guide_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(guide_label)
+	var guide_row:=HBoxContainer.new()
+	body.add_child(guide_row)
+	lore_button=_button(guide_row,"Local lore",func(): requested.emit({"type":"living_guide","topic":"lore"}))
+	tip_button=_button(guide_row,"Trail tips",func(): requested.emit({"type":"living_guide","topic":"tip"}))
+	bestiary_button=_button(body,"Regional bestiary",_show_bestiary)
+	bestiary_button.hide()
+	guide_dialog=AcceptDialog.new()
+	overlay.add_child(guide_dialog)
+	guide_label.hide()
+	lore_button.hide()
+	tip_button.hide()
 	panel.hide()
 	var size:=get_viewport().get_visible_rect().size
 	user_hidden=size.x<size.y
@@ -238,6 +260,18 @@ func apply_resources(info: Dictionary) -> void:
 	copy["received"]=Time.get_ticks_msec()
 	resources[str(info.get("enemy_id",""))]=copy
 
+func _show_bestiary() -> void:
+	var guide: Dictionary=data.get("field_guide",{})
+	var lines: Array[String]=[]
+	for creature in guide.get("creatures",[]):
+		lines.append("%s | %d HP | %s\nLoot: %s" % [str(creature.name),int(creature.hp),str(creature.pattern).capitalize(),str(creature.material).replace("_"," ").capitalize()])
+	show_guide("Regional bestiary","\n\n".join(lines))
+
+func show_guide(speaker: String, message: String) -> void:
+	guide_dialog.title=speaker
+	guide_dialog.dialog_text=message
+	guide_dialog.popup_centered(Vector2i(320,160))
+
 func set_player(p: Vector3) -> void:
 	self_pos=Vector2(p.x,p.z)
 
@@ -268,6 +302,16 @@ func _refresh() -> void:
 	var remaining:=int(maxi(0,int(data.get("remaining_ms",0))-(Time.get_ticks_msec()-received))/1000.0)
 	heading.text=str(data.get("name","Region")).to_upper()+" / FIELD NOTES"
 	event_label.text="%s\n%s  %d/%d  •  %d:%02d" % [str(data.get("event","")),str(data.get("phase","")).capitalize(),int(data.get("contributions",0)),int(data.get("goal",2)),int(remaining/60.0),remaining%60]
+	var guide: Dictionary=data.get("field_guide",{})
+	guide_label.visible=not guide.is_empty()
+	lore_button.visible=guide_label.visible
+	tip_button.visible=guide_label.visible
+	bestiary_button.visible=guide_label.visible
+	if guide_label.visible:
+		guide_label.add_theme_color_override("font_color",Color("a5c3e2") if guide.get("period","")=="night" else Color("e6cb8d"))
+		guide_label.text="%s / %s\n%s: %s" % [str(guide.get("period","")).capitalize(),str(guide.get("weather","")).capitalize(),str(guide.get("guide","Guide")),"Nearby" if guide.get("nearby",false) else "At arrival"]
+		lore_button.disabled=not guide.get("nearby",false)
+		tip_button.disabled=lore_button.disabled
 	site_id=""
 	var closest:=3.0
 	var site_name:="No gathering site nearby"
@@ -305,9 +349,17 @@ func _refresh() -> void:
 	strike.disabled=target_id.is_empty() or downed or cooldown>0
 	skill.visible=false
 	support.visible=false
+	tactic.visible=false
 	if not target_id.is_empty() and not res.is_empty():
 		var v: Dictionary=res.get("vitals",{})
-		var energy:=mini(100,int(res.get("energy",0))+floori(float(elapsed)*.005))
+		var energy:=mini(int(res.get("max_energy",100)),int(res.get("energy",0))+floori(float(elapsed)*float(res.get("regen_per_second",5))/1000.0))
+		var art: Dictionary=res.get("tactic",{})
+		if not art.is_empty():
+			tactic.visible=true
+			tactic.tooltip_text="Requires a prior strike. Ward shields; Mark empowers the next hit; Twinstep follows a recent hit; Rootbreak and Gale Anchor alter an incoming pulse."
+			var wait:=maxi(0,int(art.get("remaining_ms",0))-elapsed)
+			tactic.text=str(art.name)+(" / %.1fs"%(float(wait)/1000.0) if wait>0 else " / %d E"%int(art.cost))
+			tactic.disabled=downed or cooldown>0 or wait>0 or energy<int(art.cost)
 		focus_label.text+="\nYou: %d HP / %d energy" % [int(v.get("hp",100)),energy]
 		for ability in res.get("skills",[]):
 			if int(ability.get("slot",0))==0:

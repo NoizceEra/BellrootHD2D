@@ -5,7 +5,7 @@ const {loadoutFor}=require("./world_loadout");
 const CYCLE=300000,ACTIVE=180000,GATHER_MS=60000;
 const {content}=require("./world_content");
 const REGIONS=content.regions,BEHAVIOURS=content.behaviours;
-function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false}){
+function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
  const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
  const identity=p=>p.accountId?"account:"+p.accountId:"guest:"+p.id;
@@ -23,8 +23,13 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
  const period=()=>Math.floor(clock()/CYCLE);
  let cycle=period(),complete=false,lastPacket=0,failed=new Map();
  function phase(){return complete?"complete":clock()%CYCLE<region.eventActiveMs?"active":"resting"}
+ function fieldGuide(p){
+  const tick=clock(),phase=["dawn","day","dusk","night"][Math.floor(tick/180000)%4],g=region.fieldGuide;
+  return {theme:g.theme,period:phase,weather:g.weather[(Math.floor(tick/240000)+Object.keys(REGIONS).indexOf(map))%3],guide:g.guide,
+   nearby:near(p,config.spawn,3),creatures:region.enemies.map(([id,name,art,x,z,hp])=>({id,name,hp,pattern:BEHAVIOURS[id].pattern,material:BEHAVIOURS[id].reward?.item||"root_fibre"}))};
+ }
  function state(p){return {type:"living_state",region:map,name:region.name,event:region.event,phase:phase(),cycle,remaining_ms:phase()==="active"?region.eventActiveMs-clock()%CYCLE:CYCLE-clock()%CYCLE,
-  contributions:participants.size,goal:2,sites:sites.map(s=>({...s,claimed:claims.get(identity(p)+":"+s.id)===Math.floor(clock()/GATHER_MS)})),attuned:participants.has(identity(p)),reward_retry:failed.has(identity(p)),route:region.route===null?null:{target:region.route,...config.spawn}}}
+  contributions:participants.size,goal:2,...(p.fieldGuideEnabled?{field_guide:fieldGuide(p)}:{}),sites:sites.map(s=>({...s,claimed:claims.get(identity(p)+":"+s.id)===Math.floor(clock()/GATHER_MS)})),attuned:participants.has(identity(p)),reward_retry:failed.has(identity(p)),route:region.route===null?null:{target:region.route,...config.spawn}}}
  function broadcast(){for(const [ws,p]of peers)if(active(p))send(ws,state(p))}
  function sync(){
   if(cycle!==period()){cycle=period();participants.clear();failed.clear();complete=false;broadcast()}
@@ -32,14 +37,14 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
  }
  for(const [id,name,art,x,z,hp]of region.enemies){
   const enemyPeers=new Map();
-  const enc=createWorldEncounter({peers:enemyPeers,clock,config:{id,name,art,map,home:safe(x,z),hp,...BEHAVIOURS[id]},
+  const enc=createWorldEncounter({peers:enemyPeers,clock,tacticCooldowns,config:{id,name,art,map,home:safe(x,z),hp,...BEHAVIOURS[id]},
    send:(ws,m)=>send(ws,{...m,type:"living_"+m.type,enemy_id:id}),
    onDefeat:async(cs,rev)=>{
     const bucket=Math.floor(clock()/GATHER_MS),payouts=[],reward=BEHAVIOURS[id].reward||{xp:12,coins:2,item:"root_fibre"};
     for(const [ws,p]of enemyPeers){
      const c=cs.get(p.id);
      if(!c||c.characterId!==(p.characterId||null)||c.accountId!==(p.accountId||null)||!active(p))continue;
-     payouts.push(onReward(ws,p,{source:id,key:"mob:"+map+":"+id+":"+bucket,xp:reward.xp,coins:reward.coins,item:reward.item}));
+     payouts.push(onReward(ws,p,{source:id,key:"mob:"+map+":"+id+":"+bucket,xp:reward.xp,coins:reward.coins,item:reward.item,quest:reward.quest}));
     }
     await Promise.allSettled(payouts);
    }});
@@ -57,11 +62,16 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
  function remove(p){for(const entry of enemies.values())entry.enc.onCharacterSwitch(p);if(participants.get(identity(p))?.p===p)participants.delete(identity(p))}
  function nowTravel(p){const now=clock();if(now-(p.lastLivingTravel||0)<3000)return true;p.lastLivingTravel=now;return false}
  async function handle(ws,p,msg){
-  if(!["living_get","living_gather","living_attune","living_strike","living_skill","living_support","living_travel"].includes(msg.type))return false;
+  if(!["living_get","living_gather","living_attune","living_strike","living_skill","living_support","living_travel","living_guide"].includes(msg.type))return false;
   const fail=code=>{send(ws,{type:"error",code});return true};
   if(!active(p)||p.economyBusy||p.pendingCharacter||p.accountId&&!loadoutFor(p).ready)return fail("living_unavailable");
   sync();
   if(msg.type==="living_get"){send(ws,state(p));return true}
+  if(msg.type==="living_guide"){
+   if(!p.fieldGuideEnabled||!near(p,config.spawn,3)||!["lore","tip"].includes(msg.topic)||Object.keys(msg).some(k=>!["type","topic"].includes(k)))return fail("guide_unavailable");
+   const now=clock();if(now-(p.lastGuideAt||0)<1000)return fail("living_cooldown");p.lastGuideAt=now;
+   send(ws,{type:"living_guide",name:region.fieldGuide.guide,text:region.fieldGuide[msg.topic]});return true;
+  }
   if(msg.type==="living_travel"){
    const destination=region.route;
    if(!destination||msg.region!==destination||!near(p,config.spawn,3))return fail("living_route_unavailable");
@@ -71,7 +81,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   if(p.livingBusy)return fail("living_busy");
   const now=clock();if(now-(p.lastLivingAction||0)<500)return fail("living_cooldown");p.lastLivingAction=now;
   if(["living_strike","living_skill","living_support"].includes(msg.type)){
-   const entry=enemies.get(msg.target_id);if(!entry||msg.damage!==undefined||msg.ability!==undefined)return fail("living_invalid_target");
+   const entry=enemies.get(msg.target_id);if(!entry||msg.damage!==undefined||msg.ability!==undefined||(msg.action==="tactic"&&Object.keys(msg).some(k=>!["type","target_id","action"].includes(k))))return fail("living_invalid_target");
    refreshPeers(entry);
    // Cross-creature global cooldown; each encounter retains its own vitals.
    if(now-(p.lastLivingStrike||0)<content.combat.globalMs)return fail("living_cooldown");
