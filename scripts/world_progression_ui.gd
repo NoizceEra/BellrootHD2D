@@ -7,11 +7,14 @@ var stats: Label
 var xp_bar: ProgressBar
 var inventory: Label
 var quest: Label
+var sky_inventory: Label
 var quest_bar: ProgressBar
 var scope_label: Label
 var loadout_label: Label
 var event_label: Label
 var reward_tween: Tween
+var ledger_pinned := false
+var reward_sequence := 0
 
 func _ready() -> void:
 	layer = 21
@@ -59,6 +62,9 @@ func _ready() -> void:
 	inventory = Label.new()
 	inventory.text = "Sentinel Leaves: 0"
 	v.add_child(inventory)
+	sky_inventory = Label.new()
+	sky_inventory.add_theme_font_size_override("font_size", 12)
+	v.add_child(sky_inventory)
 	loadout_label = Label.new()
 	loadout_label.add_theme_font_size_override("font_size", 12)
 	loadout_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -107,6 +113,7 @@ func apply_state(data: Dictionary) -> void:
 		else:
 			loadout_label.text += "\nFull Chorus kit unlocked"
 	var quests: Dictionary = data.get("quests", {})
+	sky_inventory.text = "Driftglass: %d / Sky Vigil: %d of 5" % [int(owned.get("driftglass", 0)), clampi(int(quests.get("sky_warden_vigil", 0)), 0, 5)]
 	var victories := clampi(int(quests.get("grove_vigil", 0)), 0, 5)
 	quest.text = "Grove Vigil  ✦  Complete!" if victories >= 5 else "Grove Vigil  ·  %d / 5 victories" % victories
 	quest_bar.value = victories
@@ -116,20 +123,31 @@ func apply_state(data: Dictionary) -> void:
 	scope_label.add_theme_color_override("font_color",
 		Color("9de0a2") if persisted else Color("e5b17c"))
 
+func toggle_ledger() -> void:
+	ledger_pinned = not ledger_pinned
+	panel.visible = ledger_pinned
+	if ledger_pinned:
+		event_label.text = "Shared inventory / type /gear to close"
+		event_label.modulate = Color.WHITE
+
 func show_reward(data: Dictionary) -> void:
 	if event_label == null:
 		return
 	var earned: Dictionary = data.get("earned", {})
 	var source := str(data.get("source", "grove_sentinel"))
-	var caption := "HARMONY BELL" if source == "chimecross_harmony_bell" else "GROVE SENTINEL"
+	var caption := "HARMONY BELL" if source == "chimecross_harmony_bell" else ("SKY WARDEN" if source == "sky_warden" else "GROVE SENTINEL")
 	var leaf_text := "   ·   +%d Sentinel Leaf" % int(earned.get("sentinel_leaf", 0)) if int(earned.get("sentinel_leaf", 0)) > 0 else ""
+	if int(earned.get("driftglass", 0)) > 0:
+		leaf_text += " / +%d Driftglass" % int(earned.get("driftglass", 0))
 	event_label.text = "%s  ·  +%d XP  ·  +%d Bells%s" % [
 		caption, int(earned.get("xp", 0)), int(earned.get("coins", 0)), leaf_text]
 	if reward_tween != null and reward_tween.is_running():
 		reward_tween.kill()
 	panel.visible = true
+	reward_sequence += 1
+	var sequence := reward_sequence
 	get_tree().create_timer(8.0).timeout.connect(func():
-		if panel != null and is_instance_valid(panel):
+		if not ledger_pinned and sequence == reward_sequence and panel != null and is_instance_valid(panel):
 			panel.visible = false)
 	event_label.modulate = Color(1, 0.9, 0.58, 1)
 	reward_tween = create_tween()

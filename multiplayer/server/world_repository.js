@@ -91,9 +91,9 @@ function createWorldRepository(pool){
   checkId(accountId);checkId(characterId);checkId(mutationId);
   if(!Number.isSafeInteger(coins)||coins<0||coins>10000||!Number.isSafeInteger(xp)||xp<0||xp>10000||
     !items||typeof items!=="object"||Array.isArray(items)||
-    Object.keys(items).some(id=>id!==REWARD_ITEM||!Number.isSafeInteger(items[id])||items[id]<1||items[id]>10)||
+    Object.keys(items).some(id=>![REWARD_ITEM,"driftglass"].includes(id)||!Number.isSafeInteger(items[id])||items[id]<1||items[id]>10)||
     !quests||typeof quests!=="object"||Array.isArray(quests)||
-    Object.keys(quests).some(id=>id!==REWARD_QUEST||quests[id]!==1))
+    Object.keys(quests).some(id=>![REWARD_QUEST,"sky_warden_vigil"].includes(id)||quests[id]!==1))
     throw Error("invalid_reward");
   return tx(async client=>{
    const locked=await client.query("SELECT revision,level,coins,xp FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);

@@ -67,10 +67,20 @@ test("health, room isolation, movement authority and three encounter waves", asy
   for (let phase = 0; phase < 3; phase++) {
     const snap = phase === 0 ? first : await ia.wait(m => m.type === "snapshot" && m.event.status === "active" && m.event.phase === phase);
     for (const e of snap.event.enemies) {
-      for (let n = 0; n < 2 + phase; n++) {
+      // Cooldowns advance on the server simulation clock, not wall time.
+      // Observe real damage and retry a bounded number of times if a tick lags.
+      let dead = false;
+      for (let n = 0; n < 2 + phase + 4; n++) {
+        const before = ia.messages.length;
         send(a, { type: "attack", target_id: e.id });
-        await sleep(430);
+        await sleep(550);
+        const fresh = ia.messages.slice(before).filter(m => m.type === "snapshot").at(-1);
+        if (fresh && (fresh.event.status === "ready" || !fresh.event.enemies.some(x => x.id === e.id))) {
+          dead = true;
+          break;
+        }
       }
+      assert(dead, "enemy must be defeated by server-accepted attacks");
     }
     await ia.wait(m => m.type === "event" && m.name === "wave_clear" && m.phase === phase);
     send(a, { type: "action", name: "next" });

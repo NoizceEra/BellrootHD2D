@@ -5,6 +5,7 @@ const {createHash,randomUUID}=require("node:crypto");
 const {advanceXp,REWARD_ITEM,REWARD_QUEST}=require("./world_repository");
 const {loadoutFor}=require("./world_loadout");
 const REWARD=Object.freeze({xp:30,coins:6,item:REWARD_ITEM,quantity:1,quest:REWARD_QUEST});
+const SKY_REWARD=Object.freeze({xp:48,coins:10,item:"driftglass",quantity:1,quest:"sky_warden_vigil"});
 const BELL_REWARD=Object.freeze({xp:12,coins:3});
 function rewardId(instanceId,revision,characterId){
  const hex=createHash("sha256").update("bellroot-world-reward-v1:").update(instanceId)
@@ -40,7 +41,9 @@ function createWorldProgression({send,peers,repository=null}){
   peer.progressionCharacterId=selected;peer.progressionEpoch=epoch;
   send(ws,stateOf(peer,true));
  }
- async function awardDefeat(contributors,revision){
+ async function awardDefeat(contributors,revision,source="grove_sentinel"){
+  if(!["grove_sentinel","sky_warden"].includes(source))throw Error("invalid_reward_source");
+  const reward=source==="sky_warden"?SKY_REWARD:REWARD;
   const results=[];
   for(const [ws,peer] of peers){
    const contribution=contributors.get(peer.id);
@@ -51,10 +54,10 @@ function createWorldProgression({send,peers,repository=null}){
     if(!peer.characterId)continue;
     try{
      const selected=peer.characterId,epoch=peer.selectionEpoch||0;
-     const mutationId=rewardId(instanceId,revision,selected);
+     const mutationId=rewardId(source==="grove_sentinel"?instanceId:"sky-"+instanceId,revision,selected);
      const receipt=await repository.applyEarnedReward({accountId:peer.accountId,
       characterId:selected,mutationId,
-      xp:REWARD.xp,coins:REWARD.coins,items:{[REWARD.item]:REWARD.quantity},quests:{[REWARD.quest]:1}});
+      xp:reward.xp,coins:reward.coins,items:{[reward.item]:reward.quantity},quests:{[reward.quest]:1}});
      // Selecting a different character during the DB await cannot redirect the payout.
      if(!current(ws,peer,selected,epoch))continue;
      const snapshot=await repository.progressionForAccount(peer.accountId,selected);
@@ -62,24 +65,24 @@ function createWorldProgression({send,peers,repository=null}){
      if(!snapshot)throw Error("character_not_found");
      peer.trialProgress=snapshot;
      peer.progressionCharacterId=selected;peer.progressionEpoch=epoch;
-     send(ws,{type:"progression_reward",scope:"verified_character",source:"grove_sentinel",
-      earned:{xp:REWARD.xp,coins:REWARD.coins,[REWARD.item]:1},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
+     send(ws,{type:"progression_reward",scope:"verified_character",source,
+      earned:{xp:reward.xp,coins:reward.coins,[reward.item]:1},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
      send(ws,stateOf(peer,true));
      results.push({id:peer.id,scope:"verified_character"});
     }catch{
      send(ws,{type:"error",code:"progression_save_unavailable"});
     }
    }else if(!peer.accountId){
-    if(!guestOnce(peer,"sentinel",revision))continue;
+    if(!guestOnce(peer,source,revision))continue;
     const current=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
-    const raised=advanceXp(current.level,current.xp,REWARD.xp);
+    const raised=advanceXp(current.level,current.xp,reward.xp);
     current.level=raised.level;current.xp=raised.xp;
-    current.coins+=REWARD.coins;
-    current.inventory[REWARD.item]=(current.inventory[REWARD.item]||0)+1;
-    current.quests[REWARD.quest]=Math.min(5,(current.quests[REWARD.quest]||0)+1);
+    current.coins+=reward.coins;
+    current.inventory[reward.item]=(current.inventory[reward.item]||0)+1;
+    current.quests[reward.quest]=Math.min(5,(current.quests[reward.quest]||0)+1);
     peer.trialProgress=current;
-    send(ws,{type:"progression_reward",scope:"session_only",source:"grove_sentinel",
-     earned:{xp:REWARD.xp,coins:REWARD.coins,[REWARD.item]:1},revision});
+    send(ws,{type:"progression_reward",scope:"session_only",source,
+     earned:{xp:reward.xp,coins:reward.coins,[reward.item]:1},revision});
     send(ws,stateOf(peer));
     results.push({id:peer.id,scope:"session_only"});
    }

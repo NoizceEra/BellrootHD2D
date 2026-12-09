@@ -168,7 +168,7 @@ func _equipped_look() -> String:
 	return "look:%s.%s.%s" % [parts[0].get_slice("~", 0), parts[1].get_slice("~", 0), parts[2].get_slice("~", 0)]
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look()}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true}
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -313,6 +313,12 @@ func _peer_id_for_name(name: String) -> String:
 	return found
 
 func _submit_chat(channel: String, message: String) -> void:
+	if message in ["/gear", "/loot"]:
+		if progression_ui != null and is_instance_valid(progression_ui):
+			progression_ui.toggle_ledger()
+		else:
+			chat_ui.show_notice("Shared inventory is not loaded yet.")
+		return
 	if message.begins_with("/invite "):
 		var target_id := _peer_id_for_name(message.trim_prefix("/invite ").strip_edges())
 		if target_id.is_empty():
@@ -381,7 +387,7 @@ func shared_skill_cast(slot: int) -> void:
 		return
 	var center := Vector2(float(encounter_state.get("x", 5.0)), float(encounter_state.get("z", 4.0)))
 	if last_server_position.distance_to(center) <= 4.5:
-		_send({"type":"encounter_skill","target_id":"grove_sentinel","slot":slot})
+		_send({"type":"encounter_skill","target_id":str(encounter_state.get("id", "grove_sentinel")),"slot":slot})
 
 func _attach_encounter() -> void:
 	if encounter_ui != null and is_instance_valid(encounter_ui):
@@ -389,7 +395,7 @@ func _attach_encounter() -> void:
 	encounter_ui = EncounterUI.new()
 	add_child(encounter_ui)
 	encounter_ui.strike_requested.connect(func():
-		_send({"type":"encounter_strike","target_id":"grove_sentinel"}))
+		_send({"type":"encounter_strike","target_id":str(encounter_state.get("id", "grove_sentinel"))}))
 	encounter_ui.skill_requested.connect(func(slot: int): shared_skill_cast(slot))
 	encounter_ui.support_requested.connect(func(action: String):
 		if connected and server_input_mode and not awaiting_character:
@@ -655,7 +661,7 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var earned: Dictionary = data.get("earned", {})
 				var source := str(data.get("source", "grove_sentinel"))
-				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else "Grove Sentinel"
+				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else ("Sky Warden" if source == "sky_warden" else "Grove Sentinel")
 				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
 		"world_interactable_state":
 			if data.get("id", "") == "chimecross_harmony_bell":
@@ -675,13 +681,13 @@ func _receive(data: Dictionary) -> void:
 			if encounter_ui != null and is_instance_valid(encounter_ui):
 				encounter_ui.apply_resources(data)
 		"encounter_state":
-			if data.get("id", "") != "grove_sentinel":
+			if not str(data.get("id", "")) in ["grove_sentinel", "sky_warden"]:
 				return
 			var pulse_started := data.get("pulse") is Dictionary and not (encounter_state.get("pulse") is Dictionary)
 			encounter_state = data.duplicate()
 			if encounter_actor == null or not is_instance_valid(encounter_actor):
 				var actor := Visual.new()
-				actor.configure("Grove Sentinel", "golem", true)
+				actor.configure(str(data.get("name", "Grove Sentinel")), str(data.get("art", "golem")), true)
 				actor.process_mode = Node.PROCESS_MODE_ALWAYS
 				add_child(actor)
 				encounter_actor = actor
@@ -704,7 +710,7 @@ func _receive(data: Dictionary) -> void:
 				var center := Vector3(float(encounter_state.get("x", 5.0)), 0.65, float(encounter_state.get("z", 4.0)))
 				game.combat.ring(center, 1.3, Color("efcf86"))
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.add_message("Grove Sentinel", "%s struck for %d damage%s" % [str(data.get("source_name", "Adventurer")), int(data.get("damage", 0)), " — defeated!" if bool(data.get("defeated", false)) else ""], "event")
+				chat_ui.add_message(str(encounter_state.get("name", "Grove Sentinel")), "%s struck for %d damage%s" % [str(data.get("source_name", "Adventurer")), int(data.get("damage", 0)), " — defeated!" if bool(data.get("defeated", false)) else ""], "event")
 		"party_invite":
 			pending_party_invite = str(data.get("invite_id", ""))
 			if chat_ui != null and is_instance_valid(chat_ui):

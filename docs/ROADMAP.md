@@ -151,3 +151,9 @@ See [M30_2_SHARED_LOADOUT.md](M30_2_SHARED_LOADOUT.md). Server-earned Sentinel L
 
 ### M30.3 — Shared encounter health and cooperative support
 See [M30_3_SHARED_VITALS.md](M30_3_SHARED_VITALS.md). Server-owned shared HP, shields, healing, incapacitation, revival, support eligibility and HUD implemented for the Sentinel. Full ability/status catalog, regional enemy intelligence, persistent inventory and production acceptance remain open.
+
+### M30.4–M30.6 — Regional combat, loot and release gate
+[Regional combat and loot](M30_4_5_REGIONAL_COMBAT.md): Cloudgrove Sky Warden, patrol/threat/leash, source-specific durable loot and /gear ledger. [Release gate](M30_6_RELEASE_GATE.md) records verification and outstanding production/device gates.
+
+## M31 — Regional quests and cooperative dungeons (next implementation milestone)
+See [M31 plan](M31_REGIONAL_QUESTS_AND_DUNGEONS.md). M30 core regional slice implemented; outstanding full browser/mobile and operational gates remain explicit. M31 is planned, not represented as shipped.

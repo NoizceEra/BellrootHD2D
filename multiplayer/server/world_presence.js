@@ -9,6 +9,7 @@ const { issueGuest,resumeGuest }=require("./guest_identity");
 const { TICK_MS,SPAWN,normalizeIntent,advance,mapConfig,standable }=require("./world_movement");
 const { createWorldSocial }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
+const {SKY_WARDEN}=require("./world_enemy_ai");
 const {sanitizeLook}=require("./world_appearance");
 const {loadoutFor}=require("./world_loadout");
 const { createWorldParties }=require("./world_parties");
@@ -44,7 +45,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,
-   onDefeat:(contributors,revision)=>inst.progression.awardDefeat(contributors,revision)});
+   config:map==="cloudgrove"?SKY_WARDEN:null,
+   onDefeat:(contributors,revision,source)=>inst.progression.awardDefeat(contributors,revision,source)});
   inst.parties=createWorldParties({send:emit,peers,near});
   inst.interactables=createWorldInteractables({send:emit,peers,
    onComplete:(participants,revision)=>inst.progression.awardBellActivation(participants,revision)});
@@ -89,7 +91,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const ticker=setInterval(()=>{
   const now=Date.now(),elapsed=Math.min(150,now-lastTick);lastTick=now;
   for(const inst of instances.values()){
-  if(inst.map===DEFAULT_MAP){inst.encounter.update();inst.interactables.update()}
+  inst.encounter.update();if(inst.map===DEFAULT_MAP)inst.interactables.update();
   for(const [ws,peer] of inst.peers){
    if(!peer.joined||peer.mode!=="input_v1"||peer.accountId&&repository&&!peer.characterId)continue;
    if(advance(peer,elapsed,now,mapConfig(inst.map)))moveNotice(ws,peer);
@@ -157,13 +159,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(!name||!CLASSES.has(classId)){emit(ws,{type:"error",code:"invalid_identity"});return}
     const map=typeof msg.map==="string"&&MAPS.has(msg.map)?msg.map:DEFAULT_MAP;
     const inst=place(map,msg.instance);
-    peer.inst=inst;inst.peers.set(ws,peer);
+    peer.inst=inst;inst.peers.set(ws,peer);peer.regionalCombat=msg.regional_combat===true;
+    const spawn=mapConfig(map).spawn;peer.x=spawn.x;peer.z=spawn.z;
     peer.joined=true;peer.id=authenticatedId||resumed?.id||randomUUID();peer.name=name;peer.classId=classId;peer.look=sanitizeLook(msg.look,classId);
     // Authenticated character data never accepts client-owned positions.
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:["presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1","world_interactables_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1"]:[])],
+      features:["presence","input_movement_v1","nearby_presence_v1","world_appearance_v1","world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||peer.regionalCombat?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1","encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(token)welcome.guest_session=token;
     emit(ws,welcome);
@@ -171,7 +174,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     syncAOI(ws,peer);
     if(activeWorld(peer)){
      inst.social.onJoin(ws,peer);
-     if(inst.map===DEFAULT_MAP){inst.encounter.onJoin(ws);inst.interactables.onJoin(ws)}
+     if(inst.map===DEFAULT_MAP||peer.regionalCombat)inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
     }
     inst.progression.onJoin(ws,peer);
     if(peer.accountId && repository){
@@ -195,7 +198,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     return;
    }
    if(["chat","chat_mute","chat_report"].includes(msg.type) && peer.inst.social.handle(ws,peer,msg))return;
-   if(["encounter_strike","encounter_skill","encounter_support","world_interact"].includes(msg.type)&&peer.inst.map!==DEFAULT_MAP){emit(ws,{type:"error",code:"event_not_in_region"});return;}
+   if(peer.inst.map!==DEFAULT_MAP&&(msg.type==="world_interact"||(!peer.regionalCombat&&["encounter_strike","encounter_skill","encounter_support"].includes(msg.type)))){emit(ws,{type:"error",code:"event_not_in_region"});return;}
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type)&&peer.accountId&&repository&&!loadoutFor(peer).ready){emit(ws,{type:"error",code:"loadout_not_ready"});return;}
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type) && peer.inst.encounter.handle(ws,peer,msg))return;
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
@@ -258,7 +261,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer);
        inst.social.onJoin(ws,peer);
-       if(inst.map===DEFAULT_MAP){inst.encounter.onJoin(ws);inst.interactables.onJoin(ws)}
+       if(inst.map===DEFAULT_MAP||peer.regionalCombat)inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
        moveNotice(ws,peer);
        // Existing viewers need an avatar refresh only when switching characters;
        // initial selection already generated player_join in syncAOI().

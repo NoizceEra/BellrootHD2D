@@ -142,3 +142,11 @@ See [M30.2 implementation checkpoint](M30_2_SHARED_LOADOUT.md).
 - [x] Private vitals and action state displayed in Godot shared encounter HUD.
 - [ ] General targeting, status/ability catalog, regional enemy intelligence and production browser/device certification.
 See [M30.3 implementation checkpoint](M30_3_SHARED_VITALS.md).
+
+### M30.4–M30.6 — Regional enemy intelligence, loot and release gates
+- [x] Collision-aware Cloudgrove Sky Warden AI and regional instance isolation.
+- [x] Durable source-specific loot and quest receipts; shared inventory ledger with /gear and /loot.
+- [x] Native Godot regional UI smoke and local Web export.
+- [ ] Exact production release + live protocol audit; full visual browser/mobile and operational backup gates remain independent.
+- [ ] General manual equipment selection, all 220 abilities, region-wide enemy groups, complete item economy and player trading remain future scope.
+See [regional implementation](M30_4_5_REGIONAL_COMBAT.md), [release gate](M30_6_RELEASE_GATE.md), [M31 plan](M31_REGIONAL_QUESTS_AND_DUNGEONS.md).

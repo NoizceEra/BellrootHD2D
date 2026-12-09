@@ -5,6 +5,8 @@ signal skill_requested(slot: int)
 signal support_requested(action: String)
 
 var hp_label: Label
+var title_label: Label
+var enemy_name := "Grove Sentinel"
 var bar: ProgressBar
 var strike: Button
 var status: Label
@@ -49,7 +51,7 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	panel.add_child(v)
-	var title_label := Label.new()
+	title_label = Label.new()
 	title_label.text = "✦  GROVE SENTINEL  /  SHARED EVENT"
 	title_label.add_theme_color_override("font_color", Color("eecf8a"))
 	title_label.add_theme_font_size_override("font_size", 13)
@@ -116,7 +118,7 @@ func show_hit(data: Dictionary) -> void:
 	var ability := str(data.get("ability_name", ""))
 	hit_label.text = "%s cast %s · %d damage!" % [actor, ability, damage] if str(data.get("action", "")) == "skill" else "%s struck for %d damage!" % [actor, damage]
 	if bool(data.get("defeated", false)):
-		hit_label.text += " Sentinel defeated!"
+		hit_label.text += " " + enemy_name + " defeated!"
 	bar.modulate = Color(1.0, 0.57, 0.48)
 	var tween := create_tween()
 	tween.tween_property(bar, "modulate", Color.WHITE, 0.55)
@@ -136,6 +138,8 @@ func apply_resources(data: Dictionary) -> void:
 	resource_received_at = Time.get_ticks_msec()
 
 func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
+	enemy_name = str(data.get("name", "Grove Sentinel"))
+	title_label.text = enemy_name.to_upper() + " / SHARED EVENT"
 	var max_hp := maxi(1, int(data.get("max_hp", 180)))
 	var hp := clampi(int(data.get("hp", max_hp)), 0, max_hp)
 	bar.max_value = max_hp
@@ -152,7 +156,7 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 		energy = mini(capacity, int(resource_state.get("energy", 0)) + floori(float(elapsed) * float(resource_state.get("regen_per_second", 0)) / 1000.0))
 		resource_label.visible = true
 		resource_label.text = "Shared energy: %d / %d" % [energy, capacity]
-	strike.text = "Recovering %.1fs" % (float(cooldown_ms) / 1000.0) if cooldown_ms > 0 else "Challenge Sentinel"
+	strike.text = "Recovering %.1fs" % (float(cooldown_ms) / 1000.0) if cooldown_ms > 0 else "Challenge " + enemy_name
 	var vitals: Dictionary = resource_state.get("vitals", {})
 	var downed := bool(vitals.get("downed", false))
 	vitals_label.visible = not vitals.is_empty()
@@ -195,11 +199,11 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 		button.disabled = strike.disabled or remaining > 0 or energy < cost
 	panel.visible = input_mode and player_near and hp > 0
 	if hp <= 0:
-		status.text = "Sentinel resting. The grove will awaken again."
+		status.text = enemy_name + " resting. The grove will awaken again."
 	elif not input_mode:
 		status.text = "Attack preview requires server movement test mode"
 	elif not player_near:
-		status.text = "Approach the Sentinel to participate"
+		status.text = "Approach " + enemy_name + " to participate"
 	elif downed:
 		status.text = "An ally can rally you, or wait for recovery."
 	elif data.get("pulse") is Dictionary:
@@ -207,9 +211,9 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool) -> void:
 	else:
 		match str(data.get("phase", "steady")):
 			"stirring":
-				status.text = "The Sentinel stirs — its bells begin to resonate!"
+				status.text = enemy_name + " stirs — its bells begin to resonate!"
 			"rumbling":
-				status.text = "The Sentinel rumbles! Together, bring it down!"
+				status.text = enemy_name + " rumbles! Together, bring it down!"
 			_:
-				status.text = "Defeat: 30 trial XP, 6 Bells, leaf + Grove Vigil"
+				status.text = "Defeat: 48 XP, 10 Bells, Driftglass" if data.get("id", "") == "sky_warden" else "Defeat: 30 trial XP, 6 Bells, leaf + Grove Vigil"
 	bar.modulate = Color("f4a76b") if str(data.get("phase", "")) == "rumbling" else Color.WHITE
