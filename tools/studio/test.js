@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,"../.."),{content}=require("../../multiplayer/
 test("Studio local security, draft validation, persistence, confirmed apply and reset",async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"bellroot-studio-test-"));
  fs.writeFileSync(path.join(dir,"package.json"),JSON.stringify({type:"commonjs"}));
- const files=["content/regions/silverwind_gardens.json","tools/bellroot_content.js","tools/studio/server.js","tools/studio/index.html","tools/studio/style.css","tools/studio/app.js","tools/studio/workbench.js","multiplayer/server/world_content.js","multiplayer/server/world_movement.js","multiplayer/server/chimecross_collision.json","multiplayer/server/cloudgrove_collision.json","multiplayer/server/reedmarsh_collision.json","multiplayer/server/settlement_collision.json","multiplayer/server/native_static_collision.json","multiplayer/server/content/world.json","multiplayer/server/content/compatibility.json","scripts/world_content_ids.gd"];
+ const files=["tools/fixtures/willowmere_pilot.json","content/regions/silverwind_gardens.json","tools/bellroot_content.js","tools/studio/server.js","tools/studio/index.html","tools/studio/style.css","tools/studio/app.js","tools/studio/workbench.js","multiplayer/server/world_content.js","multiplayer/server/world_movement.js","multiplayer/server/chimecross_collision.json","multiplayer/server/cloudgrove_collision.json","multiplayer/server/reedmarsh_collision.json","multiplayer/server/settlement_collision.json","multiplayer/server/native_static_collision.json","multiplayer/server/content/world.json","multiplayer/server/content/compatibility.json","scripts/world_content_ids.gd"];
  for(const id of Object.keys(content.callings))files.push("art/heroes/"+id+".png");
  for(const id of new Set(["imp","golem","boss","wisp",...Object.values(content.regions).flatMap(r=>r.enemies.map(e=>e[2]))]))files.push("art/enemies/"+id+".png");
  for(const f of files){const dest=path.join(dir,f);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,f),dest)}
@@ -20,7 +20,7 @@ test("Studio local security, draft validation, persistence, confirmed apply and 
   const post=async(r,body,h=headers)=>{const res=await fetch(base+r,{method:"POST",headers:h,body:JSON.stringify(body)});return {status:res.status,body:await res.json()}};
   const before=await get("state"),draft=structuredClone(before.draft);
   assert.deepEqual((await get("performance")).reports,{});
-  const modules=await get("region-modules");assert.equal(modules.readOnly,true);assert.equal(modules.modules[0].id,"silverwind_gardens");assert.equal((await fetch(base+"region-modules")).status,403);
+  const modules=await get("region-modules");assert.equal(modules.readOnly,true);assert.equal(modules.modules[0].id,"silverwind_gardens");assert.equal(modules.pilot.id,"willowmere_pilot");assert.equal(modules.pilot.objects.length,32);assert.equal((await fetch(base+"region-modules")).status,403);
   assert.equal(before.revision,content.revision);assert.equal((await get("database")).connected,false);
   assert.equal((await fetch(base+"sprite?kind=enemies&id=../private",{headers})).status,400);
   assert.equal((await fetch(base+"sprite?kind=enemies&id=mossbell",{headers})).status,200);

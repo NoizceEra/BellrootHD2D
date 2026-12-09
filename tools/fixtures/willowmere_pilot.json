@@ -72,6 +72,338 @@
         -1
       ],
       "text": "Willowmere Pilot"
+    },
+    {
+      "kind": "box",
+      "position": [
+        0,
+        0.03,
+        0
+      ],
+      "size": [
+        2.4,
+        0.06,
+        21
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "box",
+      "position": [
+        0,
+        0.04,
+        3
+      ],
+      "size": [
+        19,
+        0.06,
+        2.2
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        6,
+        0,
+        -6
+      ],
+      "color": "81b5a0"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        6,
+        0,
+        8
+      ],
+      "color": "81b5a0"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        -8,
+        0,
+        7
+      ],
+      "color": "81b5a0"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        -9,
+        0,
+        -9
+      ],
+      "color": "81b5a0"
+    },
+    {
+      "kind": "tree",
+      "position": [
+        10,
+        0,
+        -2
+      ],
+      "color": "81b5a0"
+    },
+    {
+      "kind": "box",
+      "position": [
+        4,
+        0.3,
+        -5
+      ],
+      "size": [
+        2,
+        0.6,
+        1.4
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        4,
+        0.85,
+        -5
+      ],
+      "top": 0.2,
+      "bottom": 0.3,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "box",
+      "position": [
+        8,
+        0.3,
+        -5
+      ],
+      "size": [
+        2,
+        0.6,
+        1.4
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        8,
+        0.85,
+        -5
+      ],
+      "top": 0.2,
+      "bottom": 0.3,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "box",
+      "position": [
+        -4,
+        0.3,
+        6
+      ],
+      "size": [
+        2,
+        0.6,
+        1.4
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        -4,
+        0.85,
+        6
+      ],
+      "top": 0.2,
+      "bottom": 0.3,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "box",
+      "position": [
+        -8,
+        0.3,
+        6
+      ],
+      "size": [
+        2,
+        0.6,
+        1.4
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        -8,
+        0.85,
+        6
+      ],
+      "top": 0.2,
+      "bottom": 0.3,
+      "height": 0.5,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        -2,
+        0.8,
+        -9
+      ],
+      "top": 0.12,
+      "bottom": 0.18,
+      "height": 1.6,
+      "sides": 8,
+      "material": "gold"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        -2,
+        1.7,
+        -9
+      ],
+      "top": 0.28,
+      "bottom": 0.28,
+      "height": 0.25,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        2,
+        0.8,
+        -9
+      ],
+      "top": 0.12,
+      "bottom": 0.18,
+      "height": 1.6,
+      "sides": 8,
+      "material": "gold"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        2,
+        1.7,
+        -9
+      ],
+      "top": 0.28,
+      "bottom": 0.28,
+      "height": 0.25,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        -2,
+        0.8,
+        9
+      ],
+      "top": 0.12,
+      "bottom": 0.18,
+      "height": 1.6,
+      "sides": 8,
+      "material": "gold"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        -2,
+        1.7,
+        9
+      ],
+      "top": 0.28,
+      "bottom": 0.28,
+      "height": 0.25,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        2,
+        0.8,
+        9
+      ],
+      "top": 0.12,
+      "bottom": 0.18,
+      "height": 1.6,
+      "sides": 8,
+      "material": "gold"
+    },
+    {
+      "kind": "cylinder",
+      "position": [
+        2,
+        1.7,
+        9
+      ],
+      "top": 0.28,
+      "bottom": 0.28,
+      "height": 0.25,
+      "sides": 6,
+      "material": "seed_glow"
+    },
+    {
+      "kind": "box",
+      "position": [
+        6,
+        0.7,
+        -8
+      ],
+      "size": [
+        4,
+        1.4,
+        3
+      ],
+      "material": "white",
+      "solid": true
+    },
+    {
+      "kind": "prism",
+      "position": [
+        6,
+        2.1,
+        -8
+      ],
+      "size": [
+        4.6,
+        1.4,
+        3.6
+      ],
+      "material": "blue"
+    },
+    {
+      "kind": "label",
+      "position": [
+        6,
+        2.9,
+        -8
+      ],
+      "text": "Lantern Conservatory"
+    },
+    {
+      "kind": "label",
+      "position": [
+        -6,
+        1.9,
+        6
+      ],
+      "text": "Reedmarket"
     }
   ]
 }

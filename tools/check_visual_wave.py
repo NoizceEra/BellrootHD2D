@@ -35,9 +35,16 @@ def check() -> None:
         assert options_match is not None, f"V03 missing slot options: {slot}"
         assert value == "" or f'"{value}":' in options_match.group(1), f"V03 bad preset: {slot}={value}"
         if value:
-            for suffix in ("", "_d"):
-                texture = ROOT / f"art/field_wardrobe/cast_{value}{suffix}.png"
-                assert texture.is_file(), f"V03 missing wardrobe texture: {texture.name}"
+            if slot == "staff":
+                family = re.search(r'"'+re.escape(value)+r'":"([^"]+)"', wardrobe.split("const WEAPON_FAMILIES",1)[1].split("const PRESETS",1)[0])
+                assert family is not None, f"Missing weapon skin family: {value}"
+                poses = ({"staff":"cast","sword":"melee","hook":"melee","bow":"shoot","hammer":"heavy"}[family.group(1)],)
+            else:
+                poses = ("cast","heavy","melee","shoot")
+            for pose in poses:
+                for suffix in ("", "_d"):
+                    texture = ROOT / f"art/field_wardrobe/{pose}_{value}{suffix}.png"
+                    assert texture.is_file(), f"V03 missing wardrobe texture: {texture.name}"
 
     main = source("scripts/main.gd")
     assert "region_arrivals" in main and "game.hud.banner(zone" in main, "V07 arrival chapter missing"

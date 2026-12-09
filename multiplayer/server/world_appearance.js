@@ -25,8 +25,8 @@ const FIELD_SLOTS=Object.freeze([
  ["barkplate","reedmantle","mistward-mantle","amberplate","moonweave-coat","rosewood-cloak"],
  ["orchard-breeches","reed-trousers","dusk-trousers","amber-breeches","moon-trousers"],
  ["acorn-boots","mudstep-boots","lantern-treads","brassstep-boots","frost-treads"],
- ["acorn-circlet","mistcap","hollow-harvest","bellward-greathelm","hushwood-hood","sunleaf-circlet","twilight-cap","amber-greathelm"],
- ["moss-carver-mask","brass-spectacles","porcelain-mask","moonstone-mask","silver-spectacles"],
+ ["acorn-circlet","mistcap","hollow-harvest","bellward-greathelm","hushwood-hood","sunleaf-circlet","twilight-cap","amber-greathelm","willowleaf-cap"],
+ ["moss-carver-mask","brass-spectacles","porcelain-mask","moonstone-mask","silver-spectacles","reedglass-mask"],
  ["reed-whistle","grass-blade","amber-whistle"],
  ["rootbound-staff","tidebell-staff","foxfire-staff","moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook"]
 ].map(a=>Object.freeze(a)));

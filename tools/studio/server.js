@@ -83,7 +83,7 @@ function createStudio(){
    if(req.method==="GET"&&route==="/api/state")return respond(res,200,summary());
    if(req.method==="GET"&&route==="/api/region-modules"){
     const file=path.join(ROOT,"content","regions","silverwind_gardens.json");
-    return respond(res,200,{modules:[read(file)],readOnly:true});
+    return respond(res,200,{modules:[read(file)],pilot:read(path.join(ROOT,"tools","fixtures","willowmere_pilot.json")),readOnly:true});
    }
    if(req.method==="GET"&&route==="/api/geometry"){
     const {MAPS}=require("../../multiplayer/server/world_movement");return respond(res,200,MAPS);

@@ -17,8 +17,7 @@ func _run()->void:
 	game.new_game("bellstaff")
 	game.started=true
 	var panel=game.hud.skill_panel
-	panel.show_tab(2)
-	panel.visible=true
+	panel.open(2)
 	var hotbar:Node=game.hud.slots[0].panel
 	var label:Label=panel.attribute_labels.vigor
 	var button:Button=panel.attribute_buttons.vigor[1]

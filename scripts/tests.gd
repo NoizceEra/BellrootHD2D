@@ -125,7 +125,7 @@ func field_wardrobe_checks() -> void:
 			for pose: String in ([Compositor.POSES[Wardrobe.WEAPON_FAMILIES[key]]] if slot == "staff" else ["cast", "heavy", "melee", "shoot"]):
 				var stem := "res://art/field_wardrobe/%s_%s" % [pose, key]
 				sheets_ok = sheets_ok and ResourceLoader.exists(stem + ".png") and ResourceLoader.exists(stem + "_d.png")
-	check(pieces == 40 and sheets_ok, "all 40 Field Styles have color-depth sheets for their weapon poses")
+	check(pieces == 42 and sheets_ok, "all 42 Field Styles have color-depth sheets for their weapon poses")
 	for skin in ["moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook"]:
 		var family: String=Wardrobe.WEAPON_FAMILIES[skin]
 		var custom: Dictionary={}

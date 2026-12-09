@@ -129,7 +129,15 @@ func light_flash(at: Vector3, c: Color, energy := 4.0, t := 0.25) -> void:
 	tw.tween_property(l, "light_energy", 0.0, t)
 	tw.tween_callback(l.queue_free)
 
+const BURST_CAP_LITE:=10
+const BURST_CAP_FULL:=28
 func burst(at: Vector3, c: Color, count := 24, spread := 2.5) -> void:
+	var active:=0
+	for node in get_tree().get_nodes_in_group("bellroot_impact_burst"):
+		if not node.is_queued_for_deletion():
+			active+=1
+	if active>=(BURST_CAP_LITE if Lite.on() else BURST_CAP_FULL):
+		return
 	# Decorative-only particle budget: keep impact readability on mobile WebGL.
 	count = mini(count, 9 if Lite.on() else 30)
 	var p := CPUParticles3D.new()
@@ -147,6 +155,7 @@ func burst(at: Vector3, c: Color, count := 24, spread := 2.5) -> void:
 	p.initial_velocity_max = spread
 	p.gravity = Vector3(0, -5, 0)
 	add_child(p)
+	p.add_to_group("bellroot_impact_burst")
 	p.global_position = at
 	p.emitting = true
 	_expire(p, 1.0)
@@ -224,7 +233,7 @@ func _hit(caster: Node, foe: Node, a: Dictionary, k: float) -> void:
 	if a.get("mod", "") == "leech" and caster.alive:
 		caster.heal(dealt * 0.35)
 	var impact_sound: String = CallingVFX.impact_sound(str(a.get("element", caster.element)), str(a.get("kind", "")))
-	game.sfx.play(impact_sound)
+	game.sfx.play(str(reaction.name).to_lower() if reaction.name in ["STEAMVEIL","CINDERWIND"] else impact_sound)
 	var push: Vector3 = foe.global_position - caster.global_position
 	push.y = 0
 	if foe.alive and foe.sprite_scale < 1.3 and foe.can_process():

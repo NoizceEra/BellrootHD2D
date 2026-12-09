@@ -202,3 +202,6 @@ See [Refinement & Growth Roadmap](REFINEMENT_AND_GROWTH_ROADMAP.md) for the coor
 
 ### P-series Wave 6 consolidated checkpoint
 [Cumulative engineering audit](CUMULATIVE_ENGINEERING_AUDIT_2026_12_08.md) reconciles M/R/PRF/P evidence, open acceptance gates, source/vault checkpoint and next priorities. [Wave 6](P_SERIES_WAVE6_MODULE_AUTHORING.md) migrates Silverwind to a validated data module and tests an isolated alternate layout. Candidate remains on performance/pseries-streaming; production HOLD.
+
+### Renaissance quality and longevity program
+See [Renaissance roadmap](RENAISSANCE_ROADMAP.md) for REN-01 through REN-15 acceptance criteria and Wave 1 integrated mobile, combat, cosmetics, Willowmere pilot and Studio work. Candidate only; preserve production recovery and mobile/browser release gates.

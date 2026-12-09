@@ -115,6 +115,26 @@ const Workbench=(()=>{
     const counts={};for(const r of d.objects)counts[r.kind]=(counts[r.kind]||0)+1;
     p.append(c.el("p",Object.entries(counts).map(([k,v])=>k+": "+v).join(" | ")));
    }
+   if(layouts.pilot){
+    const d=layouts.pilot,[x,z,w,h]=d.bounds;
+    p.append(c.el("h3","Willowmere layout pilot"));
+    p.append(c.el("p",d.objects.length+" placements | QA-only | Not a playable destination. Top-down object footprint preview."));
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox",[x,z,w,h].join(" "));
+    svg.setAttribute("role","img");svg.setAttribute("aria-label","Willowmere pilot layout");
+    svg.style.cssText="display:block;width:100%;max-width:420px;aspect-ratio:1;background:#dce2c6;border:1px solid #5b755b;border-radius:8px";
+    function shape(tag,attrs){const e=document.createElementNS(ns,tag);for(const [key,val] of Object.entries(attrs))e.setAttribute(key,String(val));svg.append(e);return e}
+    for(const r of d.objects){
+     const [px,,pz]=r.position;let e;
+     if(r.kind==="label"){e=shape("text",{x:px,y:pz,"font-size":.7,"text-anchor":"middle",fill:"#223c2c"});e.textContent=r.text}
+     else if(r.kind==="box"||r.kind==="prism"){
+      const [a,,b]=r.size;
+      e=shape("rect",{x:px-a/2,y:pz-b/2,width:a,height:b,fill:r.solid?"#855f41":r.kind==="prism"?"#8daab6":r.material==="wood"?"#b39a72":"#c2c3a1",opacity:r.kind==="prism"?.65:1,stroke:r.solid?"#4f3927":"none","stroke-width":.10});
+     }else e=shape("circle",{cx:px,cy:pz,r:r.kind==="tree"?.65:.20,fill:r.kind==="tree"?"#4b8065":"#d8b45b"});
+     if(r.kind!=="label"){const t=document.createElementNS(ns,"title");t.textContent=r.kind+" ? "+px+", "+pz+(r.solid?" ? solid":"");e.append(t)}
+    }
+    p.append(svg);p.append(c.el("p","Brown outlines: solid obstacles ? green: trees ? gold: poles and fixtures. This is a schematic, not runtime collision certification.","help"));
+   }
    if(moduleResult)p.append(c.el("p","Module QA: "+moduleResult.matching_scene_children+" matching scene children; "+moduleResult.invalid_cases_rejected+" invalid cases rejected. Willowmere is an isolated pilot only."));
    if(pack)p.append(c.el("p","Local pack prototype: "+pack.bytes.toLocaleString()+" bytes. Not a deployed download."));
    if(a)p.append(c.el("p","Last release audit: "+a.checks.filter(x=>x.pass).length+"/"+a.checks.length+" passed; "+a.checkedAt));

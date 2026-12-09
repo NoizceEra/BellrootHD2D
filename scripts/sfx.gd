@@ -102,8 +102,14 @@ func set_music(on: bool) -> void:
 	_apply()
 
 func play(name: String) -> void:
-	if players.is_empty() or not streams.has(name):
+	if players.is_empty():
 		return
+	# Two short reaction cues generated on first use, not during game startup.
+	if not streams.has(name):
+		match name:
+			"steamveil":streams[name]=_notes([523.0,698.5,932.3],.075,.18)
+			"cinderwind":streams[name]=_notes([392.0,587.3,784.0],.065,.20)
+			_:return
 	var p := players[next]
 	next = (next + 1) % players.size()
 	p.stream = streams[name]

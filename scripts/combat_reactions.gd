@@ -7,8 +7,18 @@ static func resolve(statuses: Dictionary, ability: Dictionary) -> Dictionary:
 	var element: String = str(ability.get("element", "none"))
 	var kind: String = str(ability.get("kind", ""))
 	var result := {"mult": 1.0, "status": "", "duration": 0.0, "clear": [], "name": ""}
+	# Consuming a burn gives a deliberate payoff, not a permanent multiplier.
+	if statuses.has("burn") and element=="ice":
+		result.status="slow"
+		result.duration=1.6
+		result.clear=["burn"]
+		result.name="STEAMVEIL"
+	elif statuses.has("burn") and element=="wind" and kind in ["pull","nova","blast","leap"]:
+		result.mult=1.16
+		result.clear=["burn"]
+		result.name="CINDERWIND"
 	# A chilled foe is frozen by further frost pressure.
-	if statuses.has("slow") and element == "ice":
+	elif statuses.has("slow") and element == "ice":
 		result.status = "freeze"
 		result.duration = 1.35
 		result.clear = ["slow"]

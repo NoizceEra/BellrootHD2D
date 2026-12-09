@@ -14,6 +14,7 @@ var seen_finger := false
 var stick_finger := -1
 var stick_home := Vector2.ZERO
 var stick_at := Vector2.ZERO
+var owned_fingers:Dictionary={}
 var held := {}        # finger -> button id
 var art := {}
 
@@ -49,6 +50,7 @@ func _controls_blocked() -> bool:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		owned_fingers.clear()
 		release()
 
 func _stick_radius() -> float:
@@ -132,9 +134,10 @@ func finger_down(finger: int, at: Vector2) -> bool:
 	return false
 
 func finger_move(finger: int, at: Vector2) -> void:
-	if finger != stick_finger or _controls_blocked():
+	if _controls_blocked():
 		release()
 		return
+	if finger != stick_finger:
 		return
 	var r: float = _stick_radius()
 	stick_at = (at - stick_home).limit_length(r)
@@ -148,6 +151,17 @@ func finger_up(finger: int) -> void:
 		game.player.touch_input = Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		owned_fingers.erase(event.index)
+	if event is InputEventScreenTouch and not event.pressed and owned_fingers.has(event.index):
+		owned_fingers.erase(event.index)
+		finger_up(event.index)
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventScreenDrag and owned_fingers.has(event.index):
+		finger_move(event.index,event.position)
+		get_viewport().set_input_as_handled()
+		return
 	if _controls_blocked():
 		release()
 		return
@@ -159,7 +173,10 @@ func _input(event: InputEvent) -> void:
 			finger_up(event.index)
 		elif is_visible_in_tree():
 			# the first finger also clicks, which picks targets; later fingers do not
-			if not finger_down(event.index, event.position) and event.index == 0:
+			if finger_down(event.index,event.position):
+				owned_fingers[event.index]=true
+				get_viewport().set_input_as_handled()
+			elif event.index==0:
 				game.pick_target(event.position)
 	elif event is InputEventScreenDrag:
 		finger_move(event.index, event.position)
