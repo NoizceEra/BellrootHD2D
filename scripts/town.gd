@@ -2,6 +2,7 @@ extends Node
 ## Townsfolk, quests, loot, shops, crafting and consumables.
 
 const Data := preload("res://scripts/data.gd")
+const LootGuide := preload("res://scripts/loot_guide.gd")
 const Items := preload("res://scripts/items.gd")
 const Hero := preload("res://scripts/hero.gd")
 const Unit := preload("res://scripts/unit.gd")
@@ -376,34 +377,21 @@ func on_kill(e: Node) -> void:
 	var coins: int = maxi(1, int(e.xp * 0.25))
 	game.flags.coins += coins
 	game.float_text(e.global_position + Vector3(0, 1.4, 0), "+%d Chimes" % coins, Color("ffd84a"), 0.8)
-	var id := ""
-	var n := 0
-	if e.is_guardian():
-		id = "shard"
-		n = 5
-	elif Items.DROPS.has(e.kind):
-		id = Items.DROPS[e.kind]
-		var elite: bool = e.title.begins_with("Elder ")
-		n = 2 if elite else (1 if e.is_discord() or Data.ENEMIES[e.kind].get("wild", false) or randf() < 0.75 else 0)
-	if n > 0:
-		Items.add(game.flags, id, n)
-		game.say("Looted %s x%d" % [Items.ITEMS[id].name, n])
-	if e.is_guardian() or (e.is_discord() and randf() < 0.06):
+	var drop := LootGuide.material(e.kind, e.title.begins_with("Elder "))
+	if not drop.is_empty() and (drop.chance >= 1.0 or randf() < drop.chance):
+		Items.add(game.flags, drop.id, drop.count)
+		game.say("Looted %s x%d" % [Items.ITEMS[drop.id].name, drop.count])
+	var chance := LootGuide.gear_chance(e.kind)
+	if chance >= 1.0 or (chance > 0.0 and randf() < chance):
 		drop_gear(gear_tier(e.level))
 
 ## Which tier a foe of this level can leave behind.
 static func gear_tier(level: int) -> int:
-	if level < 18:
-		return 1
-	if level < 30:
-		return 2
-	return 3 if level < 42 else 4
+	return LootGuide.gear_tier(level)
 
 ## A piece matching what the player uses, favouring one not yet owned.
 func drop_gear(tier := 1) -> String:
-	var picks: Array = ["w_%s%d" % [game.player.weapon(), tier], "a_%s%d" % [game.player.armour(), tier]]
-	for slot in ["head", "gloves", "boots", "ring", "amulet"]:
-		picks.append("%s_%d" % [slot, tier])
+	var picks := LootGuide.gear_candidates(game.player.weapon(), game.player.armour(), tier)
 	var missing: Array = picks.filter(func(id): return not id in Items.owned(game.flags, Items.ITEMS[id].slot))
 	var id: String = (missing if not missing.is_empty() else picks).pick_random()
 	Items.add(game.flags, id, 1)

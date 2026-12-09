@@ -1,5 +1,5 @@
-## Build rules: six starting-kit abilities, skills from two advancements (equip four), ranks, modifiers, and talents.
-## A build is {"loadout": [4 ability ids], "ranks": {id: 0-3}, "mods": {id: mod}, "talents": {name: rank}}.
+## Build rules: six starting-kit abilities, skills from two advancements (equip six), ranks, modifiers, and talents.
+## A build is {"loadout": [6 ability ids], "ranks": {id: 0-3}, "mods": {id: mod}, "talents": {name: rank}}.
 ## Ability ids are strings "0".."5" for the starting kit, or "kit:n" for one learned from another kit.
 ## A build may also hold "learned" ids and "attrs" points. Weapon and armour are items (items.gd).
 
@@ -110,8 +110,19 @@ const KITS := {
 	"windhook": {"weapon": "hook", "armour": "medium", "hat": "none", "attrs": {"might": 3, "spirit": 2}},
 }
 
+const SLOT_COUNT := 6
+
+static func normalize_slots(build: Dictionary) -> void:
+	var raw: Variant = build.get("loadout", ["0", "1", "2", "3"])
+	var slots: Array = raw if raw is Array else ["0", "1", "2", "3"]
+	while slots.size() < SLOT_COUNT:
+		slots.append("")
+	if slots.size() > SLOT_COUNT:
+		slots.resize(SLOT_COUNT)
+	build.loadout = slots
+
 static func blank() -> Dictionary:
-	return {"loadout": ["0", "1", "2", "3"], "ranks": {}, "mods": {}, "talents": {}, "learned": [], "attrs": {}}
+	return {"loadout": ["0", "1", "2", "3", "", ""], "ranks": {}, "mods": {}, "talents": {}, "learned": [], "attrs": {}}
 
 static func attr(build: Dictionary, id: String) -> int:
 	return int(build.get("attrs", {}).get(id, 0))
@@ -262,7 +273,7 @@ static func add_talent(build: Dictionary, level: int, id: String, cls: String = 
 
 ## Puts ability `id` into `slot`; if it is already equipped elsewhere the two swap.
 static func equip(build: Dictionary, level: int, id: String, slot: int) -> bool:
-	if not knows(build, id) or level < unlock_level(id) or slot < 0 or slot > 3:
+	if not knows(build, id) or level < unlock_level(id) or slot < 0 or slot >= SLOT_COUNT:
 		return false
 	# Legacy saves have only old signature records. Preserve a newly
 	# equipped derived skill through the existing respec/migration path.
@@ -271,6 +282,7 @@ static func equip(build: Dictionary, level: int, id: String, slot: int) -> bool:
 			build.granted = []
 		if not id in build.granted:
 			build.granted.append(id)
+	normalize_slots(build)
 	var other: int = build.loadout.find(id)
 	if other >= 0:
 		build.loadout[other] = build.loadout[slot]

@@ -17,6 +17,7 @@ var stick_at := Vector2.ZERO
 var owned_fingers:Dictionary={}
 var held := {}        # finger -> button id
 var art := {}
+var skill_page := 0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -82,6 +83,12 @@ func buttons() -> Dictionary:
 			"target": [main + Vector2(-190, -52), 30.0],
 			"menu": [Vector2(s.x - 190, 40), 30.0],
 		}
+	out["page"] = [out.menu[0] + Vector2(-74, 0), 25.0]
+	if skill_page == 1:
+		out["a4"] = out.a0
+		out["a5"] = out.a1
+		for i in 4:
+			out.erase("a%d" % i)
 	for i in 3:
 		var pos: Vector2 = Vector2(s.x / 2.0 - 60.0 + i * 60.0, 132.0) if compact else Vector2(s.x / 2.0 - 70.0 + i * 70.0, s.y - 46.0)
 		out["q%d" % i] = [pos, 26.0 if compact else 30.0]
@@ -108,6 +115,9 @@ func press(id: String) -> void:
 		game.cast_slot(int(id.substr(1)))
 	elif id.begins_with("q"):
 		game.town.quick(int(id.substr(1)))
+	elif id == "page":
+		skill_page = 1 - skill_page
+		queue_redraw()
 	elif id == "dodge":
 		game.player.dodge()
 	elif id == "target":
@@ -225,9 +235,13 @@ func _draw() -> void:
 	var p: Node = game.player
 	var build: Dictionary = p.build()
 	var all := buttons()
-	for i in 4:
+	for i in range(0 if skill_page == 0 else 4, 4 if skill_page == 0 else 6):
 		var id := "a%d" % i
 		var a: Dictionary = p.ability(i)
+		if a.is_empty():
+			_disc(id, all[id])
+			_text(all[id][0], "%d +" % (i + 1), 18)
+			continue
 		_disc(id, all[id], p.cooldowns[i] / a.cd)
 		var tint: Color = Color.WHITE if hud.ui_skin == "storybook" else Data.COLORS[a.element].lightened(0.25)
 		tint.a = 1.0 if p.mana >= a.cost and p.cooldowns[i] <= 0.0 else 0.4
@@ -243,6 +257,8 @@ func _draw() -> void:
 		_disc(id, all[id], game.town.use_cd / 5.0)
 		_picture(["potion_red", "potion_blue", "tonic"][i], all[id][0], 38.0, Color(1, 1, 1, 1.0 if have > 0 else 0.3))
 		_text(all[id][0] + Vector2(20, 18), str(have), 14, Color("cfe0ff"))
+	_disc("page", all.page)
+	_text(all.page[0], "5-6" if skill_page == 0 else "1-4", 15)
 	_disc("dodge", all.dodge, p.dodge_cd / 1.4)
 	_text(all.dodge[0], "Dodge", 15)
 	_disc("target", all.target)

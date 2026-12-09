@@ -556,7 +556,7 @@ func _make_allies() -> void:
 func choose_class(id: String) -> void:
 	player.set_class(id)
 	player.shield = 0.0
-	player.cooldowns = [0.0, 0.0, 0.0, 0.0]
+	player.cooldowns = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	target = null
 	_make_allies()
 	started = true
@@ -615,10 +615,10 @@ func change_build(change: Callable, attributes_only:=false) -> bool:
 		sfx.play("deny")
 		return false
 	player.refresh_stats()
-	for i in 4:
+	for i in Skills.SLOT_COUNT:
 		if player.build().loadout[i] != before[i]:
 			# a freshly slotted ability starts on cooldown, so swapping cannot dodge cooldowns
-			player.cooldowns[i] = player.ability(i).cd if started else 0.0
+			player.cooldowns[i] = player.ability(i).get("cd", 0.0) if started else 0.0
 	if not attributes_only:
 		hud.rebuild_hotbar()
 	sfx.play("ui")
@@ -634,11 +634,21 @@ func respec() -> bool:
 			if old.has(key):
 				fresh[key] = old[key]
 		# forgotten skills leave their slot to an unused one from the starting kit
-		for i in 4:
+		for i in Skills.SLOT_COUNT:
 			if ":" in keep[i] and not keep[i] in fresh.get("granted", []):
-				for n in 4:
-					if not str(n) in keep:
-						keep[i] = str(n)
+				keep[i] = ""
+		for i in 4:
+			if keep[i] != "":
+				continue
+			for n in 4:
+				if not str(n) in keep:
+					keep[i] = str(n)
+					break
+			if keep[i] == "":
+				for j in range(4, Skills.SLOT_COUNT):
+					if keep[j] in ["0", "1", "2", "3"]:
+						keep[i] = keep[j]
+						keep[j] = ""
 						break
 		fresh.loadout = keep
 		player.builds[player.class_id] = fresh
@@ -846,10 +856,12 @@ func _deny(text: String) -> bool:
 	return false
 
 func cast_slot(i: int) -> bool:
-	if input_locked() or not player.can_act():
+	if input_locked() or not player.can_act() or i < 0 or i >= Skills.SLOT_COUNT:
 		return false
 	var c: Dictionary = Data.CLASSES[player.class_id]
 	var a: Dictionary = player.ability(i)
+	if a.is_empty():
+		return false
 	if player.cooldowns[i] > 0.0:
 		return false
 	if player.mana < a.cost:
@@ -867,7 +879,7 @@ func cast_slot(i: int) -> bool:
 	player.cooldowns[i] = a.cd
 	combat.cast(player, a, target)
 	# The shared trial receives only the slot; server alone calculates damage.
-	if a.has("dmg") and str(player.build().loadout[i]) == str(i) and shared_presence != null and is_instance_valid(shared_presence):
+	if i < 4 and a.has("dmg") and str(player.build().loadout[i]) == str(i) and shared_presence != null and is_instance_valid(shared_presence):
 		shared_presence.shared_skill_cast(i)
 	return true
 
@@ -1301,7 +1313,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			interact()
 		elif k == KEY_Q:
 			swap_chorling()
-		elif k >= KEY_1 and k <= KEY_4:
+		elif k >= KEY_1 and k <= KEY_6:
 			cast_slot(k - KEY_1)
 		elif k == KEY_TAB:
 			cycle_target()

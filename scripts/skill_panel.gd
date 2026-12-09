@@ -268,11 +268,14 @@ func _abilities(build: Dictionary, level: int) -> void:
 		_btn(kits, Data.CLASSES[other].title, func(): show_kit(other,true), 126.0 if _narrow() else 150.0, true, other == (cls if kit == "" else kit))
 	var cols := _content_columns(body, 18)
 	var list := _col(cols, 380.0, 6)
-	var bar := _row(list, 8)
-	hud._heading(bar, "Equipped", 15).custom_minimum_size.x = 84
-	for slot in 4:
-		var t := _ability_tile(bar, build.loadout[slot], 56.0, build, level)
-		hud._heading(t, str(slot + 1), 13, Color("ffe08a")).position = Vector2(5, 0)
+	hud._heading(list, "Equipped ? 1 to 6", 15)
+	var bar := _row(list, 5)
+	for slot in Skills.SLOT_COUNT:
+		if build.loadout[slot] == "":
+			_btn(bar, "%d +" % (slot + 1), func(): pass, 48.0, false)
+		else:
+			var t := _ability_tile(bar, build.loadout[slot], 48.0, build, level)
+			hud._heading(t, str(slot + 1), 13, Color("ffe08a")).position = Vector2(5, 0)
 	hud.divider(list)
 	var grid := _skill_grid(list)
 	var basic_ids: Array = [0, 1, 2, 3, 4, 5]
@@ -367,10 +370,10 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 	if not Skills.knows(build, id):
 		_btn(detail, "Learn  (1 skill point)", func(): _apply(func(): return Skills.learn(build, level, id)), 300.0, Skills.can_learn(build, level, id))
 		return
-	var equip := _row(detail, 6)
-	_text(equip, "Equip to slot", 13).custom_minimum_size.x = 96
-	for slot in 4:
-		_btn(equip, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 44.0, true, build.loadout[slot] == id)
+	_text(detail, "Equip to slot", 13)
+	var equip := _row(detail, 5)
+	for slot in Skills.SLOT_COUNT:
+		_btn(equip, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 39.0, true, build.loadout[slot] == id)
 	var up := _row(detail, 6)
 	_text(up, "Rank", 13).custom_minimum_size.x = 40
 	Graphs.pips(up, rank, Skills.MAX_RANK).custom_minimum_size.x = 54
@@ -576,10 +579,10 @@ func _path_card(col: VBoxContainer, cls: String, build: Dictionary, level: int, 
 		hud._heading(about, ability.name, 13, Color("ffe9a8"))
 		_text(about, ability.tip, 11, Color.WHITE, 220.0)
 		if taken:
-			var slots := _row(col, 6)
-			_text(slots, "Slot", 12).custom_minimum_size.x = 40
-			for slot in 4:
-				_btn(slots, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 42.0, true, build.loadout[slot] == id)
+			_text(col, "Equip to slot", 12)
+			var slots := _row(col, 4)
+			for slot in Skills.SLOT_COUNT:
+				_btn(slots, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 38.0, true, build.loadout[slot] == id)
 	if taken:
 		return
 	if path.has("then"):

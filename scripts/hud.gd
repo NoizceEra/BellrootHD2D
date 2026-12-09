@@ -703,7 +703,7 @@ func _build_overlays() -> void:
 	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
 	dialog_panel.visible = false
 	help_panel = _panel(22)
-	_label(help_panel, "CONTROLS\n\nWASD / arrows    move\nI J K M V O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\n1 - 4    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nR F G    drink potions\nEsc    close / pause\nTouch: left stick moves, buttons on the right act, tap a foe to target.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	_label(help_panel, "CONTROLS\n\nWASD / arrows    move\nI J K M V O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nR F G    drink potions\nEsc    close / pause\nTouch: left stick moves, buttons on the right act, tap a foe to target. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
 	help_panel.visible = false
 	help_panel.gui_input.connect(func(ev):
@@ -1002,9 +1002,15 @@ func rebuild_hotbar() -> void:
 		s.panel.queue_free()
 	slots.clear()
 	var c: Dictionary = Data.CLASSES[game.player.class_id]
-	for i in 4:
+	for i in SkillPanel.Skills.SLOT_COUNT:
 		var a: Dictionary = game.player.ability(i)
-		var s := _action_slot(str(i + 1), 74.0)
+		var s := _action_slot(str(i + 1), 60.0)
+		if a.is_empty():
+			s.cool.text = "+"
+			s.panel.tooltip_text = "Empty slot %d. Equip a skill in Skills [K]." % (i + 1)
+			hotbar.add_child(s.panel)
+			slots.append(s)
+			continue
 		var skill_name: String = SkillArt.key(game.player.class_id, str(game.player.build().loadout[i]))
 		_set_art(s.icon, skill_name)
 		_skill_tint(s.icon, skill_name, a.element)
@@ -1340,6 +1346,8 @@ func refresh(delta: float) -> void:
 	for i in slots.size():
 		var a: Dictionary = p.ability(i)
 		var s: Dictionary = slots[i]
+		if a.is_empty():
+			continue
 		var left: float = p.cooldowns[i]
 		s.cool.text = ("%d" % ceili(left)) if left > 0.05 else ""
 		s.shade.size = Vector2(s.px - 8.0, (s.px - 8.0) * clampf(left / a.cd, 0.0, 1.0))

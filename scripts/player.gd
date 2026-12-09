@@ -12,7 +12,7 @@ var forced_input := Vector2.ZERO
 var touch_input := Vector2.ZERO
 var mana := 100.0
 var max_mana := 100.0
-var cooldowns := [0.0, 0.0, 0.0, 0.0]
+var cooldowns := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var dodge_cd := 0.0
 var dodge_time := 0.0
 var dodge_dir := Vector3.ZERO
@@ -47,10 +47,15 @@ func build() -> Dictionary:
 	if not builds.has(class_id):
 		builds[class_id] = Skills.blank()
 		builds[class_id].attrs = Skills.KITS[class_id].attrs.duplicate()
+	if not builds[class_id].get("loadout", []) is Array or builds[class_id].get("loadout", []).size() != Skills.SLOT_COUNT:
+		Skills.normalize_slots(builds[class_id])
 	return builds[class_id]
 
 func ability(slot: int) -> Dictionary:
-	return scaled(build().loadout[slot])
+	if slot < 0 or slot >= Skills.SLOT_COUNT:
+		return {}
+	var id: String = build().loadout[slot]
+	return {} if id == "" else scaled(id)
 
 ## A skill as this frog casts it: ranks and talents, then attributes, weapon, armour and gear.
 func scaled(id: String) -> Dictionary:
@@ -207,7 +212,7 @@ func dodge() -> void:
 func _physics_process(delta: float) -> void:
 	game.world.region_stream.update(global_position)
 	game.world.room_stream.update(global_position)
-	for i in 4:
+	for i in Skills.SLOT_COUNT:
 		cooldowns[i] = maxf(0.0, cooldowns[i] - delta)
 	dodge_cd = maxf(0.0, dodge_cd - delta)
 	dodge_time = maxf(0.0, dodge_time - delta)

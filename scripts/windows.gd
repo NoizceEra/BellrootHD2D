@@ -2,6 +2,7 @@ extends PanelContainer
 ## The bag, townsfolk, shop, crafting and journal windows. The world keeps running behind them.
 
 const Data := preload("res://scripts/data.gd")
+const LootGuide := preload("res://scripts/loot_guide.gd")
 const Items := preload("res://scripts/items.gd")
 const LodgeLife := preload("res://scripts/lodge_life.gd")
 const Interiors := preload("res://scripts/interiors.gd")
@@ -30,6 +31,7 @@ var tab := 0
 var category := ""
 var page := 0
 var selected := ""
+var loot_by_item := false
 var filter := "All"
 var sort := "Type"
 var scroll_box := ScrollContainer.new()
@@ -374,6 +376,12 @@ func _detail(side: VBoxContainer) -> void:
 	var about := _text(side, Items.describe(id), 14, Color("e0d8f4"))
 	about.custom_minimum_size.x = 260
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var sources := LootGuide.sources(id)
+	if not sources.is_empty():
+		_text(side, "Monster drops (solo):\n" + "\n".join(sources), 13, Color("bfe8c0"), 260.0)
+	var gear_source := LootGuide.gear_source(id, game.player.weapon(), game.player.armour())
+	if gear_source != "":
+		_text(side, gear_source, 13, Color("bfe8c0"), 260.0)
 	var after := {}
 	if it.kind == "gear":
 		if wearing:
@@ -690,8 +698,12 @@ func _salvage() -> void:
 func _journal() -> void:
 	FieldJournalUI.tag(body, "MANUSCRIPT  /  QUESTS & TESTIMONY", FieldJournalUI.MOSS, hud.title_font)
 	var tabs := _row(body, 8)
-	_button(tabs, "Story & Quests", func(): tab = 0, 180.0, tab != 0)
-	_button(tabs, "Field Notes", func(): tab = 1, 180.0, tab != 1)
+	_button(tabs, "Story & Quests", func(): tab = 0, 130.0, tab != 0)
+	_button(tabs, "Field Notes", func(): tab = 1, 116.0, tab != 1)
+	_button(tabs, "Bestiary", func(): tab = 2; page = 0; loot_by_item = false, 100.0, tab != 2)
+	if tab == 2:
+		_loot_bestiary()
+		return
 	if tab == 1:
 		var region: String = game.zone_at(game.player.global_position)
 		var book_band: PanelContainer = hud._panel(13, "parchment")
@@ -807,6 +819,49 @@ func _journal() -> void:
 	var done: int = game.flags.quests.values().filter(func(v): return v.get("done", false)).size()
 	_text(body, "Quests finished %d/%d      Bounties %d\nChorlings %d/%d      Murmurs %d/%d      Bells %d/%d" % [done, Items.QUESTS.size(), game.flags.bounty,
 		game.flags.chorlings.size(), Data.CHORLINGS.size(), game.flags.murmurs.size(), Data.MURMURS.size(), game.flags.bells_restored.size(), Data.GUARDIANS.size()], 14, Color("bfe8c0"))
+
+func _loot_bestiary() -> void:
+	hud._heading(body, "Monster Drop Guide", 19, Color("ffd84a"))
+	_text(body, "Solo world loot rules. Shared-world rewards are separate. Gear tiers: 1 below Lv18, 2 at Lv18, 3 at Lv30, 4 at Lv42.", 13, Color("c8c0e0"), 340.0)
+	var views := _row(body, 6)
+	_button(views, "By monster", func(): loot_by_item = false; page = 0, 140.0, loot_by_item)
+	_button(views, "By item", func(): loot_by_item = true; page = 0, 140.0, not loot_by_item)
+	if loot_by_item:
+		_loot_item_index()
+		return
+	var kinds: Array = Data.ENEMIES.keys()
+	var pages := ceili(kinds.size() / 6.0)
+	page = clampi(page, 0, pages - 1)
+	var nav := _row(body, 6)
+	_button(nav, "Previous", func(): page -= 1, 100.0, page > 0)
+	_text(nav, "%d / %d" % [page + 1, pages], 14)
+	_button(nav, "Next", func(): page += 1, 100.0, page + 1 < pages)
+	for i in range(page * 6, mini((page + 1) * 6, kinds.size())):
+		var kind: String = kinds[i]
+		hud.divider(body)
+		hud._heading(body, Data.ENEMIES[kind].name, 16, Color("ffe08a"))
+		var habitats := LootGuide.habitats(kind, game.enemies)
+		if not habitats.is_empty():
+			_text(body, "Habitats: " + ", ".join(habitats), 13, Color("c8c0e0"), 340.0)
+		_text(body, "Weakness: " + str(Data.ELEMENT_NAMES.get(Data.ENEMIES[kind].weak, Data.ENEMIES[kind].weak)), 13, Color("c8c0e0"), 340.0)
+		_text(body, LootGuide.summary(kind), 13, Color("bfe8c0"), 340.0)
+
+func _loot_item_index() -> void:
+	var ids: Array = LootGuide.material_ids()
+	var pages := ceili(ids.size() / 6.0)
+	page = clampi(page, 0, pages - 1)
+	var nav := _row(body, 6)
+	_button(nav, "Previous", func(): page -= 1, 100.0, page > 0)
+	_text(nav, "%d / %d" % [page + 1, pages], 14)
+	_button(nav, "Next", func(): page += 1, 100.0, page + 1 < pages)
+	for i in range(page * 6, mini((page + 1) * 6, ids.size())):
+		var id: String = ids[i]
+		hud.divider(body)
+		var line := _row(body, 6)
+		_icon_in(line, Items.ITEMS[id].icon, 32.0)
+		hud._heading(line, Items.ITEMS[id].name, 16, Color("ffe08a"))
+		_text(body, "\n".join(LootGuide.sources(id)), 13, Color("bfe8c0"), 340.0)
+	_text(body, "Gear: guardians always roll gear; Discords have a 6% gear roll. Eligible item depends on level, weapon, armour and ownership.", 13, Color("c8c0e0"), 340.0)
 
 func practice_profession(id: String) -> void:
 	var region: String = game.zone_at(game.player.global_position)
