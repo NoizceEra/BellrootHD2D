@@ -243,7 +243,9 @@ static func available(path: String) -> bool:
 	return not read(path).is_empty()
 
 static func read(path: String) -> Dictionary:
-	for candidate in [path, path + ".bak"]:
+	# A backup staging file contains only the last validated primary. Recover it
+	# if a crash occurred during backup rotation; never load uncommitted .tmp.
+	for candidate in [path, path + ".bak", path + ".bak.tmp"]:
 		if not FileAccess.file_exists(candidate):
 			continue
 		var parsed: Variant = _parse(candidate)

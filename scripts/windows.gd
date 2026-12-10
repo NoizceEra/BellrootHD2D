@@ -503,15 +503,17 @@ func _options() -> void:
 			game.save_game(), 120.0, str(o.ui_skin) != style)
 	var row := _row(body, 8)
 	_button(row, "Save game", func():
-		game.save_game()
-		hud.toast("Game saved"), 160.0)
+		var committed: bool = game.save_game()
+		hud.toast("Game saved" if committed else "Save failed. Previous checkpoint retained."), 160.0)
 	_button(row, "Controls", func():
 		close()
 		hud.toggle_help(), 160.0)
 	if not OS.has_feature("web"):
 		_button(row, "Save and quit", func():
-			game.save_game()
-			get_tree().quit(), 160.0)
+			if game.save_game():
+				get_tree().quit()
+			else:
+				hud.toast("Save failed. Your journey is still open."), 160.0)
 
 func _talk() -> void:
 	var n: Dictionary = Items.NPCS[npc]

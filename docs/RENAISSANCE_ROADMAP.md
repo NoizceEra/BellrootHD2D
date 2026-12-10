@@ -98,3 +98,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 ## Release recovery preflight
 - WSL PostgreSQL 16/GPG available; real disposable synthetic encrypted backup and restore passed. Migrations 003-006 tested, eleven new tables have RLS, explicit restricted bellroot_server CRUD and server_all policies, no browser grants. Actual restricted-role home/guild/economy writes and browser denial verified. New 006 required in production.
 - Production 001 checksum differs from repo, and out-of-band 002 lacks custom ledger record. See M35 release runbook. Do not override checksums. Live Render M31 commit 298287e, old frontend, ten existing RLS tables; 003-006 not applied. No production backup or isolated Supabase Auth recovery, no paid cloud branch, no deployment. Production HOLD.
+
+
+## M25 solo release hardening follow-up
+- Hardened save-failure feedback and exit behavior, interrupted backup rotation recovery and isolated browser launch verification. See [M25 engineering gate](MILESTONE_25.md). This advances release acceptance; it is not W25 multiplayer certification and does not change the production HOLD or physical-device requirements.

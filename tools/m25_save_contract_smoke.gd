@@ -81,12 +81,52 @@ func _run() -> void:
 	if int(Store.read(save_path).level) != 2:
 		fail("rejected write displaced recovery checkpoint")
 		return
+	# Simulate interruption after copying a valid primary to backup staging.
+	# A corrupt primary and missing backup must still recover the previous checkpoint.
+	if DirAccess.rename_absolute(save_path + ".bak", save_path + ".bak.tmp") != OK:
+		fail("backup staging setup")
+		return
+	if not Store.available(save_path) or int(Store.read(save_path).level) != 2:
+		fail("interrupted backup rotation not recovered")
+		return
+	var pending: FileAccess = FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
+	pending.store_string(JSON.stringify(newer))
+	pending.close()
+	if int(Store.read(save_path).level) != 2:
+		fail("uncommitted new save superseded known-good backup")
+		return
 	var main: Node = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
 	var game: Node = main.game
 	game.save_path = save_path
 	game.new_game("bellstaff")
+	# Exercise actual pause-menu callbacks against an impossible destination.
+	var hud: Node = game.hud
+	var original_path: String = game.save_path
+	game.save_path = save_path + ".missing-dir/checkpoint.json"
+	var buttons: Array[Node] = hud.pause_menu.find_children("*", "Button", true, false)
+	var save_button: Button
+	var quit_button: Button
+	for button in buttons:
+		if button.text == "Save game":
+			save_button = button
+		elif button.text == "Save and quit":
+			quit_button = button
+	if save_button == null or quit_button == null:
+		fail("manual save controls missing")
+		return
+	hud.set_paused(true)
+	save_button.pressed.emit()
+	if not hud.toast_label.text.begins_with("Save failed"):
+		fail("manual save falsely reported success")
+		return
+	hud.set_paused(true)
+	quit_button.pressed.emit()
+	if not hud.toast_label.text.begins_with("Save failed"):
+		fail("failed save and quit did not preserve journey")
+		return
+	game.save_path = original_path
 	game.flags.look["field_wardrobe"] = {"head": "mistcap", "staff": "foxfire-staff"}
 	game.flags.roster.append(game.record())
 	game.save_game()

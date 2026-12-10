@@ -102,6 +102,10 @@ window.addEventListener('DOMContentLoaded', () => {
   // Public world-presence endpoint. The server may still gate it until ready.
   const worldEndpoint = 'wss://bellroot-coop-alpha.onrender.com/world';
   const optionalPacks = null;
+  // Local M25 acceptance may boot the exact exported client without touching
+  // public authentication or multiplayer. Never enable this on a public origin.
+  const soloQA = ['127.0.0.1','localhost','[::1]'].includes(location.hostname) &&
+    new URLSearchParams(location.search).get('qa') === 'solo';
   const by = id => document.getElementById(id);
   const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
   const identity = by('player-name'), entry = by('world-entry'), msg = by('name-msg'), play = by('play');
@@ -187,6 +191,7 @@ window.addEventListener('DOMContentLoaded', () => {
   };
   // Called synchronously by the game on every (re)connect; keeps the token topped up in the background.
   window.bellrootAuthToken = () => {
+    if (soloQA) return '';
     if (!tokenFresh()) ensureSession();
     return session && session.expires_at > Date.now() ? session.access_token : '';
   };
@@ -351,13 +356,13 @@ window.addEventListener('DOMContentLoaded', () => {
     by('status-message').textContent = 'Preparing your journey, ' + name + '…';
     // A linked (email) account is kept: the new hero becomes another character on it.
     if (freshAccount && !(session && claims(session.access_token).is_anonymous === false)) { session = null; try { localStorage.removeItem(SESSION_KEY); } catch {} }
-    const signIn = ensureSession(); // runs while the game files download
+    const signIn = soloQA ? Promise.resolve('') : ensureSession(); // parallel with download
     try {
       if (typeof Engine === 'undefined') throw new Error('Game loader not available');
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
-      const args = ['--world-url=' + worldEndpoint, '--world-name=' + name];
+      const args = soloQA ? [] : ['--world-url=' + worldEndpoint, '--world-name=' + name];
       const safeProfile=lowSpec();
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
