@@ -320,4 +320,8 @@ static func write(path: String, data: Dictionary) -> bool:
 	if DirAccess.rename_absolute(tmp, path) != OK:
 		# A preserved valid backup is still recoverable.
 		return false
+	# The final rename is part of the checkpoint. Request Web synchronization
+	# after it, not merely after the temporary file was closed.
+	if OS.has_feature("web") and OS.is_userfs_persistent():
+		JavaScriptBridge.force_fs_sync()
 	return true

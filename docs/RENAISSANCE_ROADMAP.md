@@ -160,3 +160,9 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Renaissance closure checkpoint
 - Candidate 05696e2: CI 48672363068 success; native input, save recovery, M25 save contract, post-M35 performance/40?400ms motion and synthetic encrypted WSL restore + migrations 003?006/11 restricted tables all passed. Actual browser title boot succeeded but the experimental UI observer did not emit data in two attempts. Removed the experimental runtime observer and replaced it with screenshot-guided real browser input and read-only IndexedDB checks. Browser gameplay/Save/Continue gates remain open until actual proof; no live or auth data touched.
+
+### Migration history reconciliation
+- Recovered exact historical 001 checksum via CRLF serialization of original Git blob 8cefe1e34ce5f13cd99094bfd4aaa0dac7ed3df0. Two tests prove exact known-pair compatibility, preservation of applied ledger, rejection/rollback of edited SQL and no compatibility for other filenames. No live schema or ledger changed. R-C05 remains HOLD pending live schema comparison, 002 ledger reconciliation, real recovery/auth and signoff.
+
+### Real browser journey checkpoint
+- Exact 15dbe9a export: 1280x720 isolated Edge, actual calling selection, Chimecross, first real Save UI persisted IndexedDB checkpoint, Skills and Hero panels visually confirmed, close and move visually confirmed. Second UI save did not produce newer IndexedDB checkpoint within 35s; no Continue claim. Added explicit post-rename Web filesystem sync request and non-sensitive save outcome markers, and better test diagnostics/time budget. Native M25_SAVE_PASS after patch; Web persistence must be retested. No production changes.

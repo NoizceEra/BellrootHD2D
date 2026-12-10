@@ -1239,6 +1239,8 @@ func save_game() -> bool:
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,
 		"saved_at": int(Time.get_unix_time_from_system())}
 	var committed := SaveStore.write(save_path, payload)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.bellrootMark?.('save:"+("committed" if committed else "failed")+"')",true)
 	if not committed:
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
 	return committed

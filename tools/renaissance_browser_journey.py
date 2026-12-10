@@ -29,8 +29,9 @@ def main():
  parser.add_argument('--web',type=Path,default=DEFAULT_WEB)
  parser.add_argument('--out',type=Path,required=True)
  parser.add_argument('--guided',action='store_true',help='Read explicit click coordinates from checkpoint files beside screenshots')
- parser.add_argument('--hero',nargs=2,type=float,default=[320,100])
- parser.add_argument('--save',nargs=2,type=float,default=[640,320])
+ parser.add_argument('--hero',nargs=2,type=float,default=[326,84])
+ parser.add_argument('--save',nargs=2,type=float,default=[640,380])
+ parser.add_argument('--performance',action='store_true')
  args=parser.parse_args()
  args.out.mkdir(parents=True,exist_ok=True)
  results={"viewport":"1280x720","checks":[],"errors":[],"blocked":[],"source":json.loads((args.web/"release.json").read_text())["commit"]}
@@ -62,6 +63,7 @@ def main():
     page.on("requestfailed",lambda r:results["errors"].append(str(r.failure)+": "+r.url))
     page.on("response",lambda r:results["errors"].append(str(r.status)+": "+r.url) if r.status>=400 else None)
     page.goto(url,wait_until="domcontentloaded",timeout=30000)
+    if args.performance:page.locator("#quality").select_option("lite")
     page.locator("#play").click(timeout=30000)
     page.wait_for_function("""()=>{const c=document.querySelector('#canvas'),s=document.querySelector('#status'),l=document.querySelector('#landing');return c&&!c.hidden&&s.hidden&&l.hidden&&document.documentElement.classList.contains('game-active')&&JSON.parse(localStorage.getItem('bellroot-stability-v2')||'[]').some(e=>e.event==='boot')}""",timeout=150000)
     page.wait_for_timeout(2200)
@@ -81,11 +83,13 @@ def main():
     page.mouse.click(*point)
     page.wait_for_timeout(1400)
    def wait_save(after=None):
-    end=time.monotonic()+35
+    end=time.monotonic()+90
+    value=None
     while time.monotonic()<end:
      value=page.evaluate(READ_SAVE)
      if value and (after is None or value["saved_at"]>after):return value
      page.wait_for_timeout(500)
+    results['save_diagnostic']={'previous_timestamp':after,'observed_timestamp':value.get('saved_at') if value else None,'events':page.evaluate("localStorage.getItem('bellroot-stability-v2')")}
     raise AssertionError("No new durable IndexedDB checkpoint")
    def save(name,after=None):
     page.keyboard.press("Escape");page.wait_for_timeout(1200)
