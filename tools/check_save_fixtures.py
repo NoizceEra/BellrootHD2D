@@ -119,6 +119,27 @@ def check_save(data):
                 issues.append("flags.renaissance legacy oath requirements not met")
         if "oath_trial" in ren and (ren["oath_trial"] not in ("keepers", "wayfarers") or ren["oath_trial"] != ren.get("legacy_oath")):
             issues.append("flags.renaissance oath trial requirements not met")
+    if "living_world" in flags:
+        lw = flags["living_world"]
+        sites = ("orchard_marker","root_tablet","fog_milestone","rime_reliquary","storm_lens")
+        pets = ("drizzlet","puffernote","mossbell","hushcap","cindersong","knockroot","thundersnoot","glimmermoth","lilychime")
+        if not isinstance(lw, dict) or set(lw)-{"commissions","evolved"}:
+            issues.append("living_world shape invalid")
+        else:
+            commissions, evolved = lw.get("commissions",{}), lw.get("evolved",[])
+            restored, tiers = flags.get("restored_sites",[]), flags.get("community_tiers",{})
+            owned, bonds = flags.get("chorlings",[]), flags.get("chorling_bond",{})
+            if not isinstance(commissions,dict) or any(
+                site not in sites or not isinstance(rec,dict) or set(rec)!={"week","renown"}
+                or not whole(rec["week"]) or not whole(rec["renown"],3) or rec["renown"]>15 or rec["renown"]%3
+                or not isinstance(restored,list) or site not in restored or not isinstance(tiers,dict) or tiers.get(site)!=3
+                for site,rec in commissions.items()):
+                issues.append("living_world commissions invalid")
+            if not isinstance(evolved,list) or any(
+                not isinstance(pet,str) or pet not in pets or evolved.count(pet)!=1
+                or not isinstance(owned,list) or pet not in owned or not isinstance(bonds,dict) or bonds.get(pet)!=30
+                for pet in evolved):
+                issues.append("living_world evolved companions invalid")
     for field in sorted(FLAG_OBJECTS):
         if field in flags and not isinstance(flags[field], dict):
             issues.append(f"flags.{field} must be an object")

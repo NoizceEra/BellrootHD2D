@@ -178,6 +178,19 @@ static func valid(data: Variant) -> bool:
 	for id in FLAG_STRINGS:
 		if flags.has(id) and not flags[id] is String:
 			return false
+	if flags.has("living_world"):
+		var lw:Variant=flags.living_world
+		if not lw is Dictionary or not lw.keys().all(func(k):return k in ["commissions","evolved"]):return false
+		var commissions:Variant=lw.get("commissions",{})
+		if not commissions is Dictionary:return false
+		for site in commissions:
+			var rec:Variant=commissions[site]
+			if not site in ["orchard_marker","root_tablet","fog_milestone","rime_reliquary","storm_lens"] or not rec is Dictionary or rec.size()!=2 or not _whole(rec.get("week",-1)) or not _whole(rec.get("renown",-1),3) or int(rec.renown)>15 or int(rec.renown)%3!=0:return false
+			if not flags.get("restored_sites",[]) is Array or not site in flags.get("restored_sites",[]) or not flags.get("community_tiers",{}) is Dictionary or flags.get("community_tiers",{}).get(site,0)!=3:return false
+		var evolved:Variant=lw.get("evolved",[])
+		if not _text_list(evolved):return false
+		for id in evolved:
+			if not id in ["drizzlet","puffernote","mossbell","hushcap","cindersong","knockroot","thundersnoot","glimmermoth","lilychime"] or evolved.count(id)!=1 or not flags.get("chorlings",[]) is Array or not id in flags.get("chorlings",[]) or not flags.get("chorling_bond",{}) is Dictionary or flags.get("chorling_bond",{}).get(id,0)!=30:return false
 	if flags.has("chorling_stance") and flags.chorling_stance not in ["auto","manual"]:
 		return false
 	if flags.has("chorling_bond"):

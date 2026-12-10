@@ -93,6 +93,9 @@ func _process(delta: float) -> void:
 		last_col=col
 		last_dir=facing
 	sprite.position.y=absf(sin(anim*4.0))*.09
+	var awakened:=not shared and Profiles.LivingWorld.evolved(game.flags,id)
+	sprite.scale=Vector3.ONE*(1.12 if awakened else 1.0)
+	sprite.modulate=Data.CHORLINGS[id].get("tint",Color.WHITE).lerp(Color("ffe3a0"),.22 if awakened else 0.0)
 	plate.visible=not following()
 
 func assist()->bool:

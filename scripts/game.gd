@@ -14,6 +14,7 @@ const Sfx := preload("res://scripts/sfx.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Chorling := preload("res://scripts/chorling.gd")
 const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
+const LivingWorld := preload("res://scripts/living_world.gd")
 const Murmur := preload("res://scripts/murmur.gd")
 const Town := preload("res://scripts/town.gd")
 const Mastery := preload("res://scripts/mastery.gd")
@@ -430,6 +431,34 @@ func select_chorling(id: String) -> bool:
 		return _deny("Companion selection could not be saved")
 	sfx.play("ui")
 	hud.toast("Companion resting" if id == "" else "%s is following you" % Data.CHORLINGS[id].name)
+	return true
+
+# Local service actions are disallowed in authoritative shared play and during combat.
+func living_service_allowed(npc:String)->bool:
+	return started and player.alive and not in_combat() and not dungeon.inside() and not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())) and player.global_position.distance_to(town.npc_position(npc))<=3.0
+
+func settlement_delivery(site:String)->bool:
+	if not Community.WORKS.has(site) or not living_service_allowed(Community.WORKS[site].npc):return _deny("Speak to the local caretaker in solo play")
+	var before:=flags.duplicate(true)
+	var now:=Time.get_unix_time_from_system()
+	var job:=LivingWorld.commission(flags,site,now)
+	if not LivingWorld.deliver(flags,site,now):return _deny("Commission requirements not met")
+	if not save_game():
+		flags=before
+		return _deny("Commission save failed; supplies returned")
+	hud.banner("Settlement commission","+%d Chimes | %s" % [job.coins,LivingWorld.rank(flags,site)])
+	return true
+
+func evolve_chorling(id:String)->bool:
+	if not Data.CHORLINGS.has(id) or not living_service_allowed("reed-tamer"):return _deny("Speak to Reed in solo play")
+	var before:=flags.duplicate(true)
+	if not LivingWorld.evolve(flags,id):return _deny("Kindred bond and supplies required")
+	player.refresh_stats()
+	if not save_game():
+		flags=before
+		player.refresh_stats()
+		return _deny("Evolution save failed; supplies returned")
+	hud.banner("Harmonic awakening",Data.CHORLINGS[id].name+" has awakened")
 	return true
 
 func set_chorling_stance(value:String)->bool:

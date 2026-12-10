@@ -8,6 +8,7 @@ const Hero := preload("res://scripts/hero.gd")
 const Unit := preload("res://scripts/unit.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
+const LivingWorld := preload("res://scripts/living_world.gd")
 
 const REACH := 2.1
 ## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
@@ -401,23 +402,35 @@ func drop_gear(tier := 1) -> String:
 
 # ---------- shops, crafting, items ----------
 
-func buy(id: String) -> bool:
-	var price: int = Items.ITEMS[id].value
+func buy(id: String,merchant: String="") -> bool:
+	if not Items.ITEMS.has(id):return false
+	if merchant!="" and (not Items.NPCS.has(merchant) or not Items.NPCS[merchant].has("shop") or not id in Items.SHOPS[Items.NPCS[merchant].shop] or game.player.global_position.distance_to(npc_position(merchant))>4.0):return false
+	var local_merchant:=merchant if merchant!="" and game.living_service_allowed(merchant) else ""
+	var price: int = LivingWorld.price(game.flags,local_merchant,id)
 	if game.flags.coins < price:
 		return game._deny("Not enough Chimes")
+	var before:Dictionary=game.flags.bag.duplicate(true)
 	game.flags.coins -= price
 	Items.add(game.flags, id, 1)
+	if not game.save_game():
+		game.flags.bag=before
+		game.flags.coins+=price
+		return game._deny("Purchase save failed; Chimes returned")
 	game.sfx.play("quest")
-	game.save_game()
 	return true
 
 func sell(id: String) -> bool:
-	if Items.sell_price(id) <= 0 or Items.count(game.flags, id) < 1:
+	if not Items.ITEMS.has(id) or Items.sell_price(id) <= 0 or Items.count(game.flags, id) < 1:
 		return false
+	var before:Dictionary=game.flags.bag.duplicate(true)
+	var value:=Items.sell_price(id)
 	Items.add(game.flags, id, -1)
-	game.flags.coins += Items.sell_price(id)
+	game.flags.coins += value
+	if not game.save_game():
+		game.flags.bag=before
+		game.flags.coins-=value
+		return game._deny("Sale save failed; item returned")
 	game.sfx.play("ui")
-	game.save_game()
 	return true
 
 func craft(recipe: Array) -> bool:
