@@ -32,6 +32,37 @@ var economy_ui: CanvasLayer
 var economy_enabled := false
 var social_ui: CanvasLayer
 var social_enabled := false
+var housing_enabled:=false
+var housing_pending:=false
+var housing_deadline:=0
+var home_ui:CanvasLayer
+var home_previous_pause:=false
+
+func home_active()->bool:
+	return is_instance_valid(home_ui)
+
+func _close_home()->void:
+	housing_pending=false
+	housing_deadline=0
+	if not home_active():return
+	home_ui.queue_free()
+	home_ui=null
+	get_tree().paused=home_previous_pause
+	motion.reset()
+	last_ack_seq=-1
+	last_ack_msec=0
+
+func _request_home(packet:Dictionary)->void:
+	if not housing_enabled or housing_pending or home_active() or not connected or awaiting_character:return
+	if game.in_combat() or _map_id()!="chimecross" or Vector2(game.player.global_position.x+9,game.player.global_position.z-12).length()>3.0:
+		if is_instance_valid(social_ui):social_ui.notice("Approach Bellkeeper Cottage in Chimecross, outside combat.")
+		return
+	if cloud_pending:
+		if is_instance_valid(social_ui):social_ui.notice("Save synchronizing; try again shortly.")
+		return
+	housing_pending=true
+	housing_deadline=Time.get_ticks_msec()+12000
+	_send(packet)
 var meet_ticket := ""
 var meet_region := ""
 var dungeon_ui: CanvasLayer
@@ -237,7 +268,7 @@ func _equipped_look() -> String:
 	return base
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"shared_housing":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
 	request["willowmere"]=true
 	request["companion_visual"]=true
 	request["chorling_authority"]=true
@@ -285,7 +316,7 @@ func _set_link(state: String, detail: String) -> void:
 		connection_ui.update_state(state, detail)
 
 func uses_authoritative_movement() -> bool:
-	return connected and server_input_mode and not awaiting_character and _map_id()==joined_map
+	return connected and server_input_mode and not awaiting_character and not home_active() and not housing_pending and _map_id()==joined_map
 
 func _connection_detail() -> String:
 	var age := Time.get_ticks_msec() - last_ack_msec
@@ -598,7 +629,13 @@ func _attach_social() -> void:
 		return
 	social_ui = preload("res://scripts/world_social_ui.gd").new()
 	add_child(social_ui)
-	social_ui.requested.connect(func(packet: Dictionary): _send(packet))
+	social_ui.housing_enabled=housing_enabled
+	social_ui.own_handle=identity
+	social_ui.requested.connect(func(packet:Dictionary):
+		if packet.get("type","")=="home_enter":
+			_request_home(packet)
+		else:
+			_send(packet))
 
 func _attach_dungeon() -> void:
 	if dungeon_ui != null and is_instance_valid(dungeon_ui):
@@ -635,10 +672,13 @@ func _warn(msg: String) -> void:
 		print("[Bellroot World] ", msg)
 
 func _send(payload: Dictionary) -> void:
+	if (home_active() or housing_pending) and not payload.get("type","") in ["home_enter","home_input","home_leave"]:return
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.send_text(JSON.stringify(payload))
 
 func _clear() -> void:
+	_close_home()
+	housing_enabled=false
 	if is_instance_valid(game) and is_instance_valid(game.world):
 		Fen.set_shared(game,false)
 	connected = false
@@ -784,6 +824,14 @@ func _process(delta: float) -> void:
 		var data: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:
 			_receive(data)
+	if housing_pending and Time.get_ticks_msec()>housing_deadline:
+		# Connection may have entered the room even if its reply was lost.
+		# Reconnect instead of resuming outdoor actions on an uncertain socket.
+		socket.close(1000,"cottage entry timeout")
+		_clear()
+		_retry_later()
+		return
+	if home_active() or housing_pending:return
 	ui_refresh_elapsed+=delta
 	var refresh_ui:=ui_refresh_elapsed>=0.10
 	if refresh_ui:
@@ -893,6 +941,7 @@ func _receive(data: Dictionary) -> void:
 			extended_skills_enabled = "extended_skills_v1" in data.get("features", [])
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
 			social_enabled = "persistent_social_v1" in data.get("features", [])
+			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
 			living_enabled = "living_world_v1" in data.get("features", [])
 			if living_enabled:
@@ -983,8 +1032,31 @@ func _receive(data: Dictionary) -> void:
 			cloud_pending = false
 			cloud_ready = false
 			_send({"type":"save_get"})
+		"home_entered":
+			if not housing_pending or not housing_enabled or home_active():return
+			housing_pending=false
+			if is_instance_valid(social_ui):social_ui.panel.hide()
+			home_previous_pause=get_tree().paused
+			get_tree().paused=true
+			home_ui=preload("res://scripts/world_home_ui.gd").new()
+			home_ui.process_mode=Node.PROCESS_MODE_ALWAYS
+			add_child(home_ui)
+			home_ui.requested.connect(func(packet:Dictionary):_send(packet))
+			home_ui.apply_state(data,identity,str(game.player.class_id))
+		"home_state":
+			if home_active():home_ui.apply_state(data,identity,str(game.player.class_id))
+		"home_left":
+			if home_active():
+				_close_home()
+				var here:Vector3=game.player.global_position
+				var destination:=Vector3(float(data.get("x",here.x)),here.y,float(data.get("z",here.z)))
+				game.world.region_stream.update(destination)
+				game.player.global_position=destination
+				last_server_position=Vector2(destination.x,destination.z)
+				input_sequence=maxi(input_sequence,int(data.get("seq",-1)))
+				if data.get("reason","")=="access_revoked":_warn("Cottage access ended; returned to Chimecross.")
 		"position_ack":
-			if server_input_mode and not awaiting_character and game!=null and game.player!=null:
+			if server_input_mode and not awaiting_character and not home_active() and not housing_pending and game!=null and game.player!=null:
 				if joined_map!="" and _map_id()!=joined_map:
 					return
 				var ack_seq:=int(data.get("seq",-1))
@@ -1233,6 +1305,10 @@ func _receive(data: Dictionary) -> void:
 			if social_ui != null and is_instance_valid(social_ui) and (str(data.get("code","")).begins_with("social_") or str(data.get("code","")).begins_with("guild_")):
 				social_ui.notice(str(data.get("code","")).replace("_"," "))
 			var code: String = str(data.get("code", "error"))
+			if housing_pending and code.begins_with("social_home_"):
+				housing_pending=false
+				if is_instance_valid(social_ui):social_ui.notice("Cottage entry unavailable. Check access and doorway.")
+				return
 			if code == "character_selection_required":
 				return
 			if code in ["save_rate_limited", "save_storage_unavailable"]:
