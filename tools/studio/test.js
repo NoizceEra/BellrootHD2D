@@ -27,7 +27,16 @@ test("Studio local security, draft validation, persistence, confirmed apply and 
    const i=draft.layout.objects.findIndex(r=>r.kind==="label");draft.layout.objects[i].text+=" QA";
    const bad=structuredClone(draft);bad.layout.objects[0].position[0]+=.1;
    assert.equal((await post("region-validate",{id,draft:bad})).status,400);
+   for(const text of ["","   ","line\nbreak","hidden\u202eoverride","x".repeat(81)]){
+    const invalid=structuredClone(draft);invalid.layout.objects[i].text=text;
+    assert.equal((await post("region-validate",{id,draft:invalid})).status,400);
+   }
+   for(const height of [-1,0,12.1,30]){
+    const invalid=structuredClone(draft);invalid.layout.objects[i].position[1]=height;
+    assert.equal((await post("region-validate",{id,draft:invalid})).status,400);
+   }
    const v=await post("region-validate",{id,draft});assert.equal(v.status,200,JSON.stringify(v.body));
+   assert.deepEqual(v.body.details,[{index:i+1,before:{text:original.layout.objects[i].text,position:original.layout.objects[i].position},after:{text:draft.layout.objects[i].text,position:draft.layout.objects[i].position}}]);
    assert.equal((await post("region-apply",{id,draft,revision:v.body.revision})).status,400);
    assert.equal((await post("region-apply",{id,draft,revision:v.body.revision,confirm:"APPLY REGION LOCALLY"})).status,200);
    assert.equal((await post("region-validate",{id,draft})).status,400);

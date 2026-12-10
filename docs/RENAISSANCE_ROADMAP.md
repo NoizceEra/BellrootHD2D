@@ -98,3 +98,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 ## Release recovery preflight
 - WSL PostgreSQL 16/GPG available; real disposable synthetic encrypted backup and restore passed. Migrations 003-006 tested, eleven new tables have RLS, explicit restricted bellroot_server CRUD and server_all policies, no browser grants. Actual restricted-role home/guild/economy writes and browser denial verified. New 006 required in production.
 - Production 001 checksum differs from repo, and out-of-band 002 lacks custom ledger record. See M35 release runbook. Do not override checksums. Live Render M31 commit 298287e, old frontend, ten existing RLS tables; 003-006 not applied. No production backup or isolated Supabase Auth recovery, no paid cloud branch, no deployment. Production HOLD.
+
+## W24 landmark authoring safety and validated preview (CI pending)
+- Existing Reedgate/Fen landmark editor rejects empty, multi-line, control or bidi override text and unsafe vertical positions; server validates changes before apply. Exact before/after landmark text and coordinates are shown in the editor and invalidated on draft changes. Existing revision checks, explicit local confirmation and rollback remain.
+- Studio integration regression expanded to exercise malformed labels, unsafe heights and exact diff payload. No new region geometry, NPC/quest modules or production writes. W24 broader authoring and browser acceptance remain open.

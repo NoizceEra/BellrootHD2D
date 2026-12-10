@@ -5,6 +5,8 @@ const kinds=["box","prism","cylinder","tree","label"],materials=["cobble","wood"
 const number=(v,lo,hi)=>typeof v==="number"&&Number.isFinite(v)&&v>=lo&&v<=hi;
 const vector=(v,lo,hi)=>Array.isArray(v)&&v.length===3&&v.every(x=>number(x,lo,hi));
 const hash=v=>crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex");
+// Single-line readable landmark text; reject invisible controls and bidi overrides.
+const labelText=v=>typeof v==="string"&&v.trim().length>0&&v.length<=80&&!/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(v);
 function verify(d,id="willowmere_pilot"){
  if(!d||d.schema!==1||d.id!==id||typeof d.name!=="string"||d.name.length>80)throw Error("Invalid pilot identity");
  const b=d.bounds;if(!Array.isArray(b)||b.length!==4||!number(b[0],-500,500)||!number(b[1],-500,500)||!number(b[2],1,100)||!number(b[3],1,100))throw Error("Invalid bounds");
@@ -17,7 +19,7 @@ function verify(d,id="willowmere_pilot"){
   if(r.kind==="box"||r.kind==="prism"){if(!vector(r.size,.01,100)||!materials.includes(r.material)||("solid" in r&&typeof r.solid!=="boolean")||(r.kind==="prism"&&r.solid))fail()}
   if(r.kind==="cylinder"&&(!materials.includes(r.material)||!number(r.top,0,10)||!number(r.bottom,.01,10)||!number(r.height,.01,30)||!number(r.sides,3,24)||!Number.isInteger(r.sides)))fail();
   if(r.kind==="tree"&&(typeof r.color!=="string"||!/^[0-9a-f]{6}$/i.test(r.color)))fail();
-  if(r.kind==="label"&&(typeof r.text!=="string"||r.text.length>80))fail();
+  if(r.kind==="label"&&!labelText(r.text))fail();
  });
  return d;
 }
@@ -44,16 +46,18 @@ function createRegion(root,id){
  const current=()=>{const layout=verify(JSON.parse(fs.readFileSync(sourcePath,"utf8")),id);return {baseRevision:hash(layout),layout}};
  function validate(draft){
   const base=current();if(draft?.baseRevision!==base.baseRevision)throw Error("Stale region revision");
-  const layout=verify(draft.layout,id),changes=[];
+  const layout=verify(draft.layout,id),changes=[],details=[];
   const shell=d=>Object.fromEntries(Object.entries(d).filter(([k])=>k!=="objects"));
   if(hash(shell(layout))!==hash(shell(base.layout))||layout.objects.length!==base.layout.objects.length)throw Error("Structural edits require engineering review");
   for(let i=0;i<layout.objects.length;i++){
    const a=base.layout.objects[i],b=layout.objects[i];
    if(hash(a)===hash(b))continue;
    if(a.kind!=="label"||b.kind!=="label"||Object.keys(b).some(k=>!["kind","position","text"].includes(k)))throw Error("Only existing landmark labels are editable; collision and dependencies remain fixed");
+   if(!number(b.position[1],.5,12))throw Error("Landmark height must be between 0.5 and 12");
    changes.push(i+1);
+   details.push({index:i+1,before:{text:a.text,position:a.position.slice()},after:{text:b.text,position:b.position.slice()}});
   }
-  return {revision:hash(layout),changes};
+  return {revision:hash(layout),changes,details};
  }
  function atomic(file,data){fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+"."+process.pid+".tmp";try{fs.writeFileSync(tmp,JSON.stringify(data,null,2)+"\n",{flag:"wx"});fs.renameSync(tmp,file)}finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}}
  function apply(draft,revision,confirm){
