@@ -427,7 +427,7 @@
       "pattern": "caster",
       "pulse": {
         "windup": 2800,
-        "radius": 3.0,
+        "radius": 3,
         "damage": 18,
         "cost": 12,
         "interval": 7500
@@ -445,7 +445,7 @@
       "pattern": "bastion",
       "pulse": {
         "windup": 2800,
-        "radius": 3.0,
+        "radius": 3,
         "damage": 18,
         "cost": 12,
         "interval": 7500
@@ -463,7 +463,7 @@
       "pattern": "bastion",
       "pulse": {
         "windup": 2800,
-        "radius": 3.0,
+        "radius": 3,
         "damage": 26,
         "cost": 12,
         "interval": 7500
@@ -872,6 +872,27 @@
       "style": "heavy",
       "tier": 4,
       "sell": 48
+    },
+    {
+      "id": "rootleaf_broth",
+      "name": "Rootleaf Broth",
+      "kind": "material",
+      "provision": true,
+      "sell": 5
+    },
+    {
+      "id": "pealpetal_tea",
+      "name": "Pealpetal Tea",
+      "kind": "material",
+      "provision": true,
+      "sell": 8
+    },
+    {
+      "id": "fen_lantern_stew",
+      "name": "Fen Lantern Stew",
+      "kind": "material",
+      "provision": true,
+      "sell": 12
     }
   ],
   "recipes": [
@@ -1218,6 +1239,49 @@
         "iron_bloom": 2,
         "vault_shard": 1
       }
+    },
+    {
+      "id": "rootleaf_broth",
+      "name": "Rootleaf Broth",
+      "output": "rootleaf_broth",
+      "coins": 1,
+      "materials": {
+        "sentinel_leaf": 1,
+        "root_fibre": 1
+      },
+      "profession": "cooking",
+      "mastery": 0,
+      "experience": 1,
+      "station": "chimecross"
+    },
+    {
+      "id": "pealpetal_tea",
+      "name": "Pealpetal Tea",
+      "output": "pealpetal_tea",
+      "coins": 2,
+      "materials": {
+        "peal_petal": 2,
+        "root_fibre": 1
+      },
+      "profession": "cooking",
+      "mastery": 5,
+      "experience": 2,
+      "station": "chimecross"
+    },
+    {
+      "id": "fen_lantern_stew",
+      "name": "Fen Lantern Stew",
+      "output": "fen_lantern_stew",
+      "coins": 3,
+      "materials": {
+        "sentinel_leaf": 2,
+        "peal_petal": 2,
+        "fog_amber": 1
+      },
+      "profession": "cooking",
+      "mastery": 15,
+      "experience": 3,
+      "station": "willowmere_fen"
     }
   ],
   "quests": [

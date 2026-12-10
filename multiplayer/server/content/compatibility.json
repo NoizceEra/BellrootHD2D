@@ -56,7 +56,10 @@
     "w_hook4",
     "a_light4",
     "a_medium4",
-    "a_heavy4"
+    "a_heavy4",
+    "rootleaf_broth",
+    "pealpetal_tea",
+    "fen_lantern_stew"
   ],
   "quests": [
     "chimecross_vigil",
@@ -326,6 +329,21 @@
       "armour",
       "heavy",
       4
+    ],
+    "rootleaf_broth": [
+      "material",
+      null,
+      null
+    ],
+    "pealpetal_tea": [
+      "material",
+      null,
+      null
+    ],
+    "fen_lantern_stew": [
+      "material",
+      null,
+      null
     ]
   },
   "requiredRewards": [
