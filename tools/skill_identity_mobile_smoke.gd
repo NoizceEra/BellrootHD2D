@@ -99,7 +99,7 @@ func _run() -> void:
 	panel.tab = 0
 	panel.redraw()
 	var nav: Container = panel.body.get_child(0)
-	if not nav is HBoxContainer:
+	if not nav is GridContainer or nav.columns!=5:
 		fail("mobile navigation not built")
 		return
 	if nav.get_child_count() < 8:

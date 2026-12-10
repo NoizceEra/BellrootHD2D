@@ -678,7 +678,7 @@ func _tamer() -> void:
 		companion_bond.custom_minimum_size=Vector2(130,18)
 		info.add_child(companion_bond)
 	var actions:=_row(body,5)
-	companion_command=_button(actions,"Assist now",func():game.command_chorling(),112.0,active!="")
+	companion_command=_button(actions,"Assist now",func():game.command_chorling(true),112.0,active!="")
 	_button(actions,"Rest",func():game.select_chorling(""),86.0,active!="")
 	_refresh_companion_status()
 	var stance:=_row(body,5)

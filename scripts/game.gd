@@ -471,8 +471,8 @@ func set_chorling_stance(value:String)->bool:
 		return _deny("Could not save companion preference")
 	return true
 
-func command_chorling()->bool:
-	if input_locked() or get_tree().paused:
+func command_chorling(from_menu:=false)->bool:
+	if input_locked(from_menu):
 		return false
 	if is_instance_valid(shared_presence) and shared_presence.uses_authoritative_movement():
 		return shared_presence.command_shared_chorling()
@@ -820,8 +820,9 @@ func arrival_enabled() -> bool:
 	var args := OS.get_cmdline_user_args()
 	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg): return arg in ["--lite", "--low-spec"]))
 
-func input_locked() -> bool:
-	return not started or hud.blocking() or (is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending)) or (is_instance_valid(world.arrival) and world.arrival.locked())
+func input_locked(allow_companion_menu:=false) -> bool:
+	var menu_blocks:bool=hud.windows.visible and not (allow_companion_menu and hud.windows.mode in ["companions","tamer"])
+	return not started or get_tree().paused or hud.blocking() or menu_blocks or hud.bigmap.visible or hud.help_panel.visible or hud.replace_save_panel.visible or (is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending)) or (is_instance_valid(world.arrival) and world.arrival.locked())
 
 func frogs() -> Array:
 	return [player] + allies.filter(func(a): return a.recruited)
@@ -1120,6 +1121,7 @@ func interact() -> void:
 	if hud.dialog_panel.visible:
 		hud.dialog_panel.visible = false
 		return
+	if input_locked():return
 	if dungeon.interact() or dungeon.inside():
 		return
 	if Willowmere.interact(self):
@@ -1407,16 +1409,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.windows.toggle("wardrobe")
 		elif k == KEY_J:
 			hud.windows.toggle("journal")
+		elif k == KEY_M:
+			hud.toggle_map()
+		elif k == KEY_H:
+			hud.toggle_help()
+		elif input_locked() and not (k==KEY_E and hud.dialog_panel.visible):
+			return
 		elif k == KEY_R:
 			town.quick(0)
 		elif k == KEY_F:
 			town.quick(1)
 		elif k == KEY_G:
 			town.quick(2)
-		elif k == KEY_M:
-			hud.toggle_map()
-		elif k == KEY_H:
-			hud.toggle_help()
 		elif k == KEY_E:
 			interact()
 		elif k == KEY_Q:
@@ -1427,7 +1431,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			cycle_target()
 		elif k == KEY_SPACE:
 			player.dodge()
-	elif started and not get_tree().paused and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	elif not input_locked() and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		# a finger on a touch button also arrives as a click; it is not a target pick
 		if not (hud.touch.visible and hud.touch.covers(event.position)):
 			pick_target(event.position)

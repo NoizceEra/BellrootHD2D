@@ -53,7 +53,11 @@ func _run()->void:
 		fail("Evicted room failed to reload")
 		return
 	var report: Dictionary={"mode":"eager" if eager else "stream","initial_rooms":first,"final_rooms":stream.stats(),"checked_rooms":checked,"initial_node_count":nodes,"initial_static_memory":memory,"startup_stages_usec":stages,"walkthrough_usec":Time.get_ticks_usec()-started}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries2"))
 	var f:=FileAccess.open("res://build/qa/pseries2/rooms-"+report.mode+".json",FileAccess.WRITE)
+	if f==null:
+		fail("Cannot write room audit report")
+		return
 	f.store_string(JSON.stringify(report,"  "))
 	f.close()
 	print("PSERIES_ROOM_PASS ",JSON.stringify(report))

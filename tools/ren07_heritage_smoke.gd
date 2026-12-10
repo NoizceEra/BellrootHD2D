@@ -53,9 +53,22 @@ func _run()->void:
 		var id:="look:robe0.none."+family+"0"
 		check(Look.compose(id,0,0).get_data()!=Look.compose(id+"|"+Wardrobe.encode(look,family),0,0).get_data(),"Unchanged weapon pixels "+skin)
 	var folder:="res://build/qa/ren07"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	check(preview.save_png(folder+"/ensembles.png")==OK,"Preview output")
 	var pack_dir:="res://build/qa/ren06/packs/"
-	var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(pack_dir+"manifest.json"))
+	if not FileAccess.file_exists(pack_dir+"manifest.json"):
+		var output:Array=[]
+		var code:=OS.execute(OS.get_executable_path(),["--headless","--path",ProjectSettings.globalize_path("res://"),"--script","res://tools/build_optional_packs.gd","--",ProjectSettings.globalize_path(pack_dir)],output,true)
+		if code!=0:
+			push_error("HERITAGE_SMOKE_FAIL: optional pack build failed")
+			quit(1)
+			return
+	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(pack_dir+"manifest.json"))
+	if not parsed is Dictionary:
+		push_error("HERITAGE_SMOKE_FAIL: missing or invalid manifest")
+		quit(1)
+		return
+	var manifest:Dictionary=parsed
 	var imported:=0
 	for id in Catalog.IDS:
 		if not id.begins_with("heritage-"):
