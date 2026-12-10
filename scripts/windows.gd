@@ -503,15 +503,17 @@ func _options() -> void:
 			game.save_game(), 120.0, str(o.ui_skin) != style)
 	var row := _row(body, 8)
 	_button(row, "Save game", func():
-		game.save_game()
-		hud.toast("Game saved"), 160.0)
+		var committed: bool = game.save_game()
+		hud.toast("Game saved" if committed else "Save failed. Previous checkpoint retained."), 160.0)
 	_button(row, "Controls", func():
 		close()
 		hud.toggle_help(), 160.0)
 	if not OS.has_feature("web"):
 		_button(row, "Save and quit", func():
-			game.save_game()
-			get_tree().quit(), 160.0)
+			if game.save_game():
+				get_tree().quit()
+			else:
+				hud.toast("Save failed. Your journey is still open."), 160.0)
 
 func _talk() -> void:
 	var n: Dictionary = Items.NPCS[npc]
@@ -1004,11 +1006,11 @@ func _home() -> void:
 func _expeditions() -> void:
 	_text(body, "Repeatable solo expeditions. Accept a contract before entering its dungeon. Complete the modified run, then return here to claim.", 14, Color("c8c0e0"), 340.0)
 	var active := Renaissance.active(game.flags)
-	_text(body, "Completed contracts: %d" % int(game.flags.get("renaissance",{}).get("expeditions",0)), 14)
+	_text(body, "Completed contracts: %d | Unique seals: %d/%d" % [int(game.flags.get("renaissance",{}).get("expeditions",0)),Renaissance.seals(game.flags).size(),Renaissance.CONTRACTS.size()], 14)
 	for id in Renaissance.CONTRACTS:
 		var d: Dictionary = Renaissance.CONTRACTS[id]
 		hud.divider(body)
-		hud._heading(body,d.name,16,Color("ffe08a"))
+		hud._heading(body,d.name+(" | Seal earned" if id in Renaissance.seals(game.flags) else ""),16,Color("ffe08a"))
 		_text(body,"%s | Level %d | %s formation | %d Chimes" % [preload("res://scripts/zones.gd").DUNGEONS[id].name,d.level,d.modifier.capitalize(),d.reward],13,Color("c8c0e0"),340.0)
 		if active == id:
 			if Renaissance.ready(game.flags):
@@ -1057,6 +1059,21 @@ func _chronicles() -> void:
 	else:
 		for id in ["keepers","wayfarers"]:
 			_button(body,"Pledge to the "+id.capitalize(),func(): _journey_action(func(): return Renaissance.pledge(game.flags,id)),260.0,Renaissance.story_count(game.flags)==3)
+	hud.divider(body)
+	hud._heading(body,"The Legacy of the Oath",19,Color("ffd84a"))
+	_text(body,"Restore all five ancient landmarks and claim all four distinct modified expeditions. Your oath determines a legendary Rootborn reward.",14,Color("c8c0e0"),340.0)
+	_text(body,"Landmarks restored: %d/%d | Expedition seals: %d/%d" % [Renaissance.restored_count(game.flags),Heritage.SITES.size(),Renaissance.seals(game.flags).size(),Renaissance.CONTRACTS.size()],14,Color("bfe8c0"),340.0)
+	for site in Heritage.SITES:
+		_text(body,Heritage.SITES[site].name+(" | Restored" if site in game.flags.restored_sites else " | Unrestored"),13,Color("c8c0e0"),340.0)
+	var reward := Renaissance.legacy_reward(game.flags)
+	if reward != "":
+		_text(body,"Oath reward: "+Items.ITEMS[reward].name,15,Color("ffe08a"),340.0)
+		if Renaissance.legacy_claimed(game.flags):
+			_text(body,"Legacy fulfilled — reward claimed.",14,Color("bfe8c0"),340.0)
+		else:
+			_button(body,"Claim legendary relic",func(): _journey_action(func(): return Renaissance.claim_legacy(game.flags)),260.0,Renaissance.can_claim_legacy(game.flags))
+	else:
+		_text(body,"Keepers: Rootborn Bell. Wayfarers: Rootborn Heart.",14,Color("c8c0e0"),340.0)
 func _loot_bestiary() -> void:
 	hud._heading(body, "Monster Drop Guide", 19, Color("ffd84a"))
 	_text(body, "Solo world loot rules. Shared-world rewards are separate. Gear tiers: 1 below Lv18, 2 at Lv18, 3 at Lv30, 4 at Lv42.", 13, Color("c8c0e0"), 340.0)

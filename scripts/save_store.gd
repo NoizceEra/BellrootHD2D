@@ -149,6 +149,18 @@ static func valid(data: Variant) -> bool:
 			return false
 		if r.has("pledge") and not r.pledge in ["", "keepers", "wayfarers"]:
 			return false
+		var seal_ids: Array = ["siltvault","sunken","forge","deep"]
+		var seals: Variant = r.get("expedition_seals",[])
+		if not _text_list(seals) or not seals.all(func(id): return id in seal_ids and seals.count(id)==1):
+			return false
+		if seals.size()>float(r.get("expeditions",0)):
+			return false
+		if r.has("legacy_oath"):
+			var restored: Variant = flags.get("restored_sites",[])
+			if not r.legacy_oath in ["keepers","wayfarers"] or r.legacy_oath!=r.get("pledge","") or seals.size()!=seal_ids.size() or not _text_list(restored):
+				return false
+			if not ["orchard_marker","root_tablet","fog_milestone","rime_reliquary","storm_lens"].all(func(id): return id in restored):
+				return false
 	for id in FLAG_OBJECTS:
 		if flags.has(id) and not flags[id] is Dictionary:
 			return false
@@ -243,7 +255,9 @@ static func available(path: String) -> bool:
 	return not read(path).is_empty()
 
 static func read(path: String) -> Dictionary:
-	for candidate in [path, path + ".bak"]:
+	# A backup staging file contains only the last validated primary. Recover it
+	# if a crash occurred during backup rotation; never load uncommitted .tmp.
+	for candidate in [path, path + ".bak", path + ".bak.tmp"]:
 		if not FileAccess.file_exists(candidate):
 			continue
 		var parsed: Variant = _parse(candidate)

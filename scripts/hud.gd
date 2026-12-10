@@ -955,9 +955,9 @@ func _build_pause() -> void:
 		set_paused(false)
 		open_menu("options"))
 	_button(pv, "Save game", func():
-		game.save_game()
+		var committed: bool = game.save_game()
 		set_paused(false)
-		toast("Game saved"))
+		toast("Game saved" if committed else "Save failed. Previous checkpoint retained."))
 	_label(pv, "Volume", 14)
 	var vol := HSlider.new()
 	vol.max_value = 1.0
@@ -979,8 +979,11 @@ func _build_pause() -> void:
 		pv.add_child(cb)
 	if not OS.has_feature("web"):
 		_button(pv, "Save and quit", func():
-			game.save_game()
-			get_tree().quit())
+			if game.save_game():
+				get_tree().quit()
+			else:
+				set_paused(false)
+				toast("Save failed. Your journey is still open."))
 	pause_menu.visible = false
 
 func _skill_kind(a: Dictionary) -> String:
