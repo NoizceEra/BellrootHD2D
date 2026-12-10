@@ -792,7 +792,7 @@ func arrival_enabled() -> bool:
 	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg): return arg in ["--lite", "--low-spec"]))
 
 func input_locked() -> bool:
-	return not started or hud.blocking() or (is_instance_valid(world.arrival) and world.arrival.locked())
+	return not started or hud.blocking() or (is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending)) or (is_instance_valid(world.arrival) and world.arrival.locked())
 
 func frogs() -> Array:
 	return [player] + allies.filter(func(a): return a.recruited)
@@ -1087,6 +1087,7 @@ func nearby_prompt() -> String:
 	return ""
 
 func interact() -> void:
+	if is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending):return
 	if hud.dialog_panel.visible:
 		hud.dialog_panel.visible = false
 		return
@@ -1334,6 +1335,7 @@ func _process(delta: float) -> void:
 	hud.refresh(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending):return
 	if is_instance_valid(world.arrival) and world.arrival.locked():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:

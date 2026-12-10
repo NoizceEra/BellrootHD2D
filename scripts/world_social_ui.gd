@@ -8,6 +8,8 @@ var state: Dictionary = {}
 var pending_meet := ""
 var meet_label := ""
 var viewed_home:Dictionary={}
+var housing_enabled:=false
+var own_handle:=""
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	apply_state(state)
@@ -133,7 +135,9 @@ func apply_state(data: Dictionary) -> void:
 		else:
 			var rev:int=int(housing.get("revision",0))
 			var privacy:String=str(housing.get("privacy","private"))
-			_label("Visitor showcase: "+privacy.capitalize())
+			_label("Visitor access: "+privacy.capitalize())
+			if housing_enabled:
+				_button(body,"Enter your cottage at its doorway",func():requested.emit({"type":"home_enter","handle":own_handle}))
 			var permissions:=_row()
 			for key in ["private","friends","guild"]:
 				_button(permissions,key.capitalize(),func():_act("home_privacy",{"revision":rev,"privacy":key}))
@@ -148,6 +152,9 @@ func apply_state(data: Dictionary) -> void:
 					if layout.has(id):
 						_button(actions,"Store",func():_act("home_decor",{"revision":rev,"item":id,"slot":-1}))
 		_button(body,"View entered handle's cottage",func():_act("home_view",{"handle":entry.text.strip_edges()}))
+		if housing_enabled:
+			_label("Physical visits: approach Bellkeeper Cottage in Chimecross.")
+			_button(body,"Visit entered handle's cottage",func():requested.emit({"type":"home_enter","handle":entry.text.strip_edges()}))
 		if not viewed_home.is_empty():
 			_label(str(viewed_home.get("handle","Friend"))+"'s cottage / read-only showcase")
 			for id in viewed_home.get("layout",{}):
