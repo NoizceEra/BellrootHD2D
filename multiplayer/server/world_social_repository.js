@@ -2,6 +2,16 @@
 const {randomUUID}=require("node:crypto");
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
 const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100;
+const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
+const FESTIVALS=Object.freeze([
+ {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
+ {name:"Root & Reed Gathering",goal:16,theme:"Strengthen the kingdoms through guild expeditions."},
+ {name:"Bellkeeper Jubilee",goal:20,theme:"Unite the guild through regional challenges."}
+]);
+function festivalWindow(now=Date.now()){
+ const week=Math.floor((now-MONDAY_EPOCH)/WEEK_MS),start=MONDAY_EPOCH+week*WEEK_MS;
+ return {...FESTIVALS[((week%FESTIVALS.length)+FESTIVALS.length)%FESTIVALS.length],id:"guild-week-"+week,start_ms:start,end_ms:start+WEEK_MS};
+}
 function createSocialRepository(pool,tx){
  const rows=async(c,sql,args=[]) => (await c.query(sql,args)).rows;
  const one=async(c,sql,args=[]) => (await rows(c,sql,args))[0]||null;
@@ -101,6 +111,12 @@ function createSocialRepository(pool,tx){
   const excess=await rows(c,"SELECT activity_id FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC OFFSET 30",[guild]);
   for(const row of excess)await c.query("DELETE FROM social_guild_activity WHERE activity_id=$1",[row.activity_id]);
  }
+ async function guildFestival(guildId){
+  const festival=festivalWindow();
+  // Count immutable, server-issued guild reward receipts rather than the bounded activity log.
+  const progress=await count(pool,"SELECT count(*) AS total FROM social_guild_receipts g JOIN mutation_receipts r ON r.mutation_id=g.mutation_id WHERE g.guild_id=$1 AND r.created_at >= $2 AND r.created_at < $3",[guildId,new Date(festival.start_ms),new Date(festival.end_ms)]);
+  return {...festival,progress,complete:progress>=festival.goal};
+ }
  async function state(account){
   const prefs=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
   const fs=await rows(pool,"SELECT * FROM social_friends WHERE a=$1 OR b=$1",[account]);
@@ -110,7 +126,7 @@ function createSocialRepository(pool,tx){
   if(guildMembership){
    const g=await one(pool,"SELECT guild_id,name,renown FROM social_guilds WHERE guild_id=$1",[guildMembership.guild_id]);
    const roster=await rows(pool,"SELECT account_id,role FROM social_guild_members WHERE guild_id=$1",[g.guild_id]);
-   guild={...g,activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
+   guild={...g,festival:await guildFestival(g.guild_id),activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
   }
   const invites=await rows(pool,"SELECT i.guild_id,g.name FROM social_guild_invites i JOIN social_guilds g ON g.guild_id=i.guild_id WHERE i.account_id=$1 AND i.expires_at>now()",[account]);
   return {show_presence:prefs?.show_presence!==false,friends,blocks:await Promise.all(blocks.map(b=>handleFor(pool,b.blocked))),guild,invites};
@@ -226,4 +242,4 @@ function createSocialRepository(pool,tx){
  }
  return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView};
 }
-module.exports={createSocialRepository};
+module.exports={createSocialRepository,festivalWindow};

@@ -161,6 +161,20 @@ func apply_state(data: Dictionary) -> void:
 		_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
 		for goal in guild.get("restoration",[]):
 			_label(str(goal.name)+" / "+("Restored" if goal.get("complete",false) else "%d renown"%int(goal.goal)))
+		var festival: Dictionary = guild.get("festival",{})
+		if not festival.is_empty():
+			_label("WEEKLY GUILD FESTIVAL / "+str(festival.get("name","")))
+			_label(str(festival.get("theme","")))
+			var progress:=int(festival.get("progress",0))
+			var target:=maxi(1,int(festival.get("goal",1)))
+			var meter:=ProgressBar.new()
+			meter.max_value=target
+			meter.value=mini(progress,target)
+			meter.show_percentage=false
+			body.add_child(meter)
+			_label("%d / %d guild contributions%s" % [progress,target," / Complete!" if festival.get("complete",false) else ""])
+			var days:=maxi(0,ceili((float(festival.get("end_ms",0))/1000.0-Time.get_unix_time_from_system())/86400.0))
+			_label("Resets Monday UTC / %d day(s) remaining" % days)
 		if role != "member":
 			_button(body,"Invite entered handle",func(): _act("guild_invite",{"handle":entry.text.strip_edges()}))
 		for member in guild.get("members",[]):
