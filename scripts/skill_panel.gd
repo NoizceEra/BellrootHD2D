@@ -37,6 +37,8 @@ var attribute_hp:Label
 var attribute_power:Label
 var attribute_refresh_pending:=false
 func _change_attribute(id:String,delta:int)->void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.bellrootMark?.('attribute')")
 	if not game.change_build(func():return Skills.add_attr(game.player.build(),game.player.level,id,delta),true):
 		return
 	_refresh_attributes()
@@ -69,20 +71,39 @@ func _ready() -> void:
 			hud.fit.call_deferred(scroll_box, body))
 	body.add_theme_constant_override("separation", 8)
 
-func open() -> void:
+var redraw_count:=0
+var redraw_pending:=false
+func open(initial_tab:int=-1) -> void:
+	if initial_tab>=0:
+		tab=initial_tab
+		pledge=""
+		reclassing=false
 	visible = true
 	redraw()
 
+func request_redraw()->void:
+	if redraw_pending:
+		return
+	redraw_pending=true
+	_flush_redraw.call_deferred()
+
+func _flush_redraw()->void:
+	redraw_pending=false
+	if visible:
+		redraw()
+
 func show_tab(i: int) -> void:
+	if tab==i and visible:
+		return
 	tab = i
 	pledge = ""
 	reclassing = false
-	redraw()
+	request_redraw()
 
 func show_kit(id: String) -> void:
 	kit = "" if id == game.player.class_id else id
 	picked = "0" if kit == "" else kit + ":0"
-	redraw()
+	request_redraw()
 
 func _row(parent: Node, gap := 8) -> HBoxContainer:
 	var r := HBoxContainer.new()
@@ -135,7 +156,8 @@ func _tile(parent: Node, px: float, icon: String, tint: Color, action: Callable,
 	for state in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(state, hud._frame("slot_hover" if lit or state == "hover" else ("slot_off" if dim else "slot"), 4))
 	parent.add_child(b)
-	var pic: TextureRect = hud.picture(icon, px - 20)
+	var display_icon: String= "k_bolt" if preload("res://scripts/lite.gd").on() and icon.begins_with("skill_") else icon
+	var pic: TextureRect = hud.picture(display_icon, px - 20)
 	pic.position = Vector2(10, 8)
 	pic.size = Vector2(px - 20, px - 20)
 	pic.modulate = (Color(1, 1, 1, 0.35) if dim else Color.WHITE) if icon.begins_with("skill_") else (Color(tint, 0.35) if dim else tint)
@@ -148,10 +170,13 @@ func _tile(parent: Node, px: float, icon: String, tint: Color, action: Callable,
 
 ## Applies a build change, then redraws.
 func _apply(change: Callable) -> void:
-	game.change_build(change)
-	redraw()
+	if game.change_build(change):
+		request_redraw()
 
 func redraw() -> void:
+	redraw_count+=1
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.bellrootMark?.('menu:"+str(tab)+"')")
 	attribute_labels.clear()
 	attribute_buttons.clear()
 	attribute_meters.clear()
@@ -192,7 +217,7 @@ func redraw() -> void:
 		_text(foot, "Respec refunds skills and talents. Your class stays." if tab == 3 else "Changes are free to undo with Respec, but not during combat.", 13, Color("a8a4bc")).custom_minimum_size.x = 520
 	_btn(foot, "Respec", func():
 		game.respec()
-		redraw(), 110.0, Skills.spent(build) > 0)
+		request_redraw(), 110.0, Skills.spent(build) > 0)
 	_btn(foot, "Close" if hud.touch.active else "Close  [K]", func(): hud.toggle_skills(), 130.0)
 	hud.fit.call_deferred(scroll_box, body)
 
@@ -206,7 +231,7 @@ func _ability_tile(parent: Node, id: String, px: float, build: Dictionary, level
 	var tile := _tile(parent, px, SkillArt.key(cls, id), Data.COLORS[Data.CLASSES[owner_class].element].lightened(0.25), func():
 		picked = id
 		kit = "" if owner_class == cls else owner_class
-		redraw(), picked == id, locked)
+		request_redraw(), picked == id, locked)
 	tile.tooltip_text = "%s\n%s\n%s" % [str(a.name), str(a.tip), "Locked until level %d or learned" % Skills.unlock_level(id) if locked else "Select for stats, ranks and loadout"]
 	return tile
 
@@ -502,7 +527,7 @@ func _paths(build: Dictionary, level: int) -> void:
 	if chosen != "" or not game.flags.roster.is_empty():
 		_btn(foot, "Reclass and saved classes", func():
 			reclassing = true
-			redraw(), 260.0)
+			request_redraw(), 260.0)
 
 func _path_card(col: VBoxContainer, cls: String, build: Dictionary, level: int, path: Dictionary) -> void:
 	var taken: bool = path.id in [build.get("path", ""), build.get("path2", "")]
@@ -560,7 +585,7 @@ func _reclass_page() -> void:
 				pledge = ""
 				if game.reclass(cls):
 					reclassing = false
-			redraw(), 160.0, block == "", pledge == key)
+			request_redraw(), 160.0, block == "", pledge == key)
 	_text(body, "Chimes: %d%s" % [game.flags.coins, "" if block == "" else "     " + block], 13, Color("ff9a7a") if block != "" else Color("8ae89a"))
 	hud.divider(body)
 	hud._heading(body, "Saved classes   %d / %d" % [game.flags.roster.size(), game.ROSTER_MAX], 16)
@@ -572,11 +597,11 @@ func _reclass_page() -> void:
 		_btn(row, "Take up", func():
 			game.switch_class(i)
 			reclassing = false
-			redraw(), 120.0)
+			request_redraw(), 120.0)
 	_btn(body, "Back to paths", func():
 		reclassing = false
 		pledge = ""
-		redraw(), 180.0)
+		request_redraw(), 180.0)
 
 # ---------- character ----------
 
@@ -613,7 +638,7 @@ Talents and attributes add on top.", 11, Color("a8a4bc"))
 		for id in best.values():
 			var b := _tile(tiles, 52.0, Items.ITEMS[id].icon, Color.WHITE, func():
 				game.town.use(id)
-				redraw(), id == worn)
+				request_redraw(), id == worn)
 			b.tooltip_text = Items.ITEMS[id].name
 		_text(mid, Items.describe(worn), 11, Color("c8c4dc"), 320.0)
 	var free := Skills.attr_points(build, level)

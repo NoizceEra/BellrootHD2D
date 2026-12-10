@@ -1105,9 +1105,11 @@ func open_menu(id: String) -> void:
 	if not game.started or pause_menu.visible:
 		return
 	if id == "skills" or id == "hero":
+		var next_tab:=2 if id=="hero" else 0
 		if not skill_panel.visible:
-			toggle_skills()
-		skill_panel.show_tab(2 if id == "hero" else 0)
+			toggle_skills(next_tab)
+		else:
+			skill_panel.show_tab(next_tab)
 		return
 	if skill_panel.visible:
 		toggle_skills()
@@ -1196,7 +1198,7 @@ func escape() -> void:
 	else:
 		set_paused(not pause_menu.visible)
 
-func toggle_skills() -> void:
+func toggle_skills(initial_tab: int = -1) -> void:
 	if pause_menu.visible:
 		return
 	if skill_panel.visible:
@@ -1208,8 +1210,9 @@ func toggle_skills() -> void:
 	windows.close()
 	_show_map(false)
 	tooltip.visible = false
-	skill_panel.open()
+	touch.release()
 	get_tree().paused = true
+	skill_panel.open(initial_tab)
 
 func _show_map(on: bool) -> void:
 	bigmap.visible = on

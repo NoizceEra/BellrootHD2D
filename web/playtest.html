@@ -283,11 +283,31 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // ---- launch ----
   let launching = false, announced = -1;
-  by('retry').addEventListener('click', () => window.location.reload());
+  by('retry').addEventListener('click', () => { window.bellrootMark?.('manual-reload'); window.location.reload(); });
   let graphicsLost = false;
+  const diagnosticKey = "bellroot-stability-v2";
+  const diagnosticEvents = [];
+  let priorDiagnostics = [];
+  try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
+  window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
+  window.bellrootMark = event => {
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|context-lost|context-restored|pagehide|hidden|visible|error|rejection|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    diagnosticEvents.push({event, at:Date.now()});
+    if (diagnosticEvents.length>32) diagnosticEvents.shift();
+    try { localStorage.setItem(diagnosticKey, JSON.stringify(diagnosticEvents)); } catch {}
+  };
+  window.bellrootMark("navigation:" + (performance.getEntriesByType("navigation")[0]?.type || "unknown"));
+  window.addEventListener("pagehide",()=>window.bellrootMark("pagehide"));
+  document.addEventListener("visibilitychange",()=>window.bellrootMark(document.hidden?"hidden":"visible"));
+  window.addEventListener("error",()=>window.bellrootMark("error"));
+  window.addEventListener("unhandledrejection",()=>window.bellrootMark("rejection"));
+  window.addEventListener("pageshow",event=>{
+    if(event.persisted) window.bellrootMark("visible");
+  });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     graphicsLost = true;
+    window.bellrootMark("context-lost");
     status.hidden = false;
     by('status-title').textContent = 'Graphics interrupted';
     by('status-message').textContent = 'Your browser lost its graphics context. Bellroot will not reload automatically. If graphics do not recover, return to Bellroot and continue from your last saved progress.';
@@ -296,6 +316,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   canvas.addEventListener('webglcontextrestored', () => {
     graphicsLost = false;
+    window.bellrootMark("context-restored");
     by('status-title').textContent = 'Graphics context restored';
     by('status-message').textContent = 'If the game is still blank, return to Bellroot to resume from your last save.';
   });
@@ -336,7 +357,9 @@ window.addEventListener('DOMContentLoaded', () => {
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
       const args = ['--world-url=' + worldEndpoint, '--world-name=' + name];
-      if (lowSpec()) args.push('--lite');
+      const safeProfile = lowSpec();
+      window.bellrootMark(safeProfile?"profile:lite":"profile:full");
+      if (safeProfile) args.push('--lite');
       // Download/initialize the engine while authentication is in flight.
       // The loading overlay remains until both have resolved.
       await Promise.all([signIn, engine.startGame({canvas, args, onProgress(current, total) {
@@ -350,6 +373,7 @@ window.addEventListener('DOMContentLoaded', () => {
           }
         } else progress.removeAttribute('value');
       }})]);
+      window.bellrootMark("boot");
       if (!graphicsLost) status.hidden = true;
       canvas.focus();
     } catch (err) { fail(err); }
