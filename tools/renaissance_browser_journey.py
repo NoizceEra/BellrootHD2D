@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Real browser input and persisted IndexedDB checkpoint; loopback only.
-No JS gameplay commands, synthetic save writes, auth or live network.
+"""Screenshot-guided real-browser desktop acceptance, loopback only.
+
+Uses actual mouse/keyboard and read-only IndexedDB. No game-state injection.
+Optional manual coordinate handoff is restricted to the named checkpoints and
+expires after 90s. Keep the local browser origin and profile across restarts.
 """
-import argparse, base64, functools, http.server, json, math, tempfile, threading, time
+import argparse, base64, functools, hashlib, http.server, json, math, tempfile, threading, time
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 from m25_browser_smoke import QuietHandler, DEFAULT_WEB
 
 READ_SAVE = """async () => {
- const dbs=await indexedDB.databases();
- for(const db of dbs.filter(d=>d.name.includes('/userfs'))) {
+ for(const db of (await indexedDB.databases()).filter(d=>d.name.includes('/userfs'))) {
   const conn=await new Promise((resolve,reject)=>{const r=indexedDB.open(db.name);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
   try {
    if(!conn.objectStoreNames.contains('FILE_DATA'))continue;
@@ -26,21 +28,28 @@ def main():
  parser=argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--web',type=Path,default=DEFAULT_WEB)
  parser.add_argument('--out',type=Path,required=True)
- parser.add_argument('--mobile',action='store_true')
+ parser.add_argument('--guided',action='store_true',help='Read explicit click coordinates from checkpoint files beside screenshots')
+ parser.add_argument('--hero',nargs=2,type=float,default=[320,100])
+ parser.add_argument('--save',nargs=2,type=float,default=[640,320])
  args=parser.parse_args()
  args.out.mkdir(parents=True,exist_ok=True)
- results={"mobile_emulation":args.mobile,"checks":[],"errors":[],"blocked":[]}
+ results={"viewport":"1280x720","checks":[],"errors":[],"blocked":[],"source":json.loads((args.web/"release.json").read_text())["commit"]}
  httpd=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(QuietHandler,directory=str(args.web)))
- thread=threading.Thread(target=httpd.serve_forever,daemon=True);thread.start()
+ threading.Thread(target=httpd.serve_forever,daemon=True).start()
  url=f"http://127.0.0.1:{httpd.server_port}/index.html?qa=solo"
  origin=urlsplit(url).netloc
  try:
   with tempfile.TemporaryDirectory(prefix="bellroot-browser-journey-") as profile,sync_playwright() as pw:
    context=None
+   page=None
+   def shot(name):
+    png=context.new_cdp_session(page).send("Page.captureScreenshot",{"format":"png","captureBeyondViewport":False})
+    path=args.out/(name+".png")
+    path.write_bytes(base64.b64decode(png["data"]))
+    return hashlib.sha256(path.read_bytes()).hexdigest()
    def launch():
-    nonlocal context
-    context=pw.chromium.launch_persistent_context(profile,executable_path=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",headless=True,
-        viewport={"width":844 if args.mobile else 1280,"height":390 if args.mobile else 720},device_scale_factor=1,is_mobile=args.mobile,has_touch=args.mobile,args=["--enable-unsafe-swiftshader","--use-angle=swiftshader","--disable-extensions","--no-first-run"])
+    nonlocal context,page
+    context=pw.chromium.launch_persistent_context(profile,executable_path=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",headless=True,viewport={"width":1280,"height":720},device_scale_factor=1,args=["--enable-unsafe-swiftshader","--use-angle=swiftshader","--disable-extensions","--no-first-run"])
     def route(r):
      if urlsplit(r.request.url).netloc==origin:r.continue_()
      else:results["blocked"].append(urlsplit(r.request.url).hostname);r.abort()
@@ -54,99 +63,79 @@ def main():
     page.on("response",lambda r:results["errors"].append(str(r.status)+": "+r.url) if r.status>=400 else None)
     page.goto(url,wait_until="domcontentloaded",timeout=30000)
     page.locator("#play").click(timeout=30000)
-    try:
-     page.wait_for_function("window.bellrootQASnapshot?.title && document.querySelector('#status').hidden",timeout=150000)
-    except Exception:
-     results["boot_diagnostic"]=page.evaluate("()=>({snapshot:window.bellrootQASnapshot||null,loading:document.querySelector('#status').hidden,events:localStorage.getItem('bellroot-stability-v2')})")
-     shot(page,"boot_failure")
-     raise
-    return page
-   def wait(page,expr,ms=15000):
-    page.wait_for_function("()=>{const s=window.bellrootQASnapshot;return !!s&&("+expr+")}",timeout=ms)
-    return page.evaluate("window.bellrootQASnapshot")
-   def shot(page,name):
-    png=context.new_cdp_session(page).send("Page.captureScreenshot",{"format":"png","captureBeyondViewport":False})
-    (args.out/(name+".png")).write_bytes(base64.b64decode(png["data"]))
-   def tap(page,point):
-    s=page.evaluate("window.bellrootQASnapshot")
-    box=page.locator("#canvas").bounding_box()
-    x=box["x"]+point[0]*box["width"]/s["view"][0]
-    y=box["y"]+point[1]*box["height"]/s["view"][1]
-    if args.mobile:page.touchscreen.tap(x,y)
-    else:page.mouse.click(x,y)
-   def click_rect(page,r):tap(page,[r[0]+r[2]/2,r[1]+r[3]/2])
-   def click_button(page,label):
-    s=wait(page,"s.buttons.some(b=>b.text==="+json.dumps(label)+")")
-    click_rect(page,next(b["rect"] for b in s["buttons"] if b["text"]==label))
+    page.wait_for_function("""()=>{const c=document.querySelector('#canvas'),s=document.querySelector('#status'),l=document.querySelector('#landing');return c&&!c.hidden&&s.hidden&&l.hidden&&document.documentElement.classList.contains('game-active')&&JSON.parse(localStorage.getItem('bellroot-stability-v2')||'[]').some(e=>e.event==='boot')}""",timeout=150000)
+    page.wait_for_timeout(2200)
    def record(name):
     results["checks"].append(name);print("PASS "+name,flush=True)
-   def save(page,after=None):
-    page.keyboard.press("Escape");wait(page,"s.pause")
-    click_button(page,"Save game");wait(page,"!s.pause")
+   def click(name,default):
+    shot(name)
+    point=default
+    if args.guided:
+     f=args.out/(name+".click.json")
+     deadline=time.monotonic()+90
+     print("CHECKPOINT "+name,flush=True)
+     while not f.exists() and time.monotonic()<deadline:page.wait_for_timeout(400)
+     if not f.exists():raise TimeoutError("No reviewed coordinates for "+name)
+     point=json.loads(f.read_text(encoding="utf-8-sig"))
+    assert len(point)==2 and 0<=point[0]<1280 and 0<=point[1]<720
+    page.mouse.click(*point)
+    page.wait_for_timeout(1400)
+   def wait_save(after=None):
     end=time.monotonic()+35
     while time.monotonic()<end:
      value=page.evaluate(READ_SAVE)
      if value and (after is None or value["saved_at"]>after):return value
      page.wait_for_timeout(500)
     raise AssertionError("No new durable IndexedDB checkpoint")
+   def save(name,after=None):
+    page.keyboard.press("Escape");page.wait_for_timeout(1200)
+    click(name,args.save)
+    return wait_save(after)
    try:
-    page=None
-    page=launch();shot(page,"title")
-    assert page.evaluate(READ_SAVE) is None,"fresh profile already has a save"
-    click_button(page,"New Journey");s=wait(page,"s.selection && s.cards.length>0")
-    click_rect(page,s["cards"][0]);wait(page,"s.started")
-    # Let the normal arrival cinematic run, then dismiss with its real control.
-    page.wait_for_timeout(1800)
-    s=page.evaluate("window.bellrootQASnapshot")
-    if s["arrival"]:page.keyboard.press("Escape")
-    wait(page,"s.started && !s.locked",40000)
-    shot(page,"world");record("new journey and real world")
-    for i in range(3):
-     page.keyboard.press("KeyK")
-     s=wait(page,"s.skill_tab>=0")
-     if s["skill_tab"]!=0:
-      skill=next(b for b in s["buttons"] if b["text"].startswith("Skills"))
-      click_rect(page,skill["rect"]);wait(page,"s.skill_tab===0")
-     s=page.evaluate("window.bellrootQASnapshot")
-     hero=next((b for b in s["buttons"] if b["text"].startswith("Hero")),None)
-     assert hero,"Hero navigation not visible"
-     click_rect(page,hero["rect"]);wait(page,"s.skill_tab===2")
-     shot(page,"hero")
-     page.keyboard.press("Escape");wait(page,"s.skill_tab===-1 && !s.locked")
-    record("repeated skills and attributes menu navigation")
-    before=page.evaluate("window.bellrootQASnapshot")["pos"]
-    page.keyboard.down("KeyD");page.wait_for_timeout(900);page.keyboard.up("KeyD")
-    s=wait(page,"!s.locked")
-    assert math.dist(before,s["pos"])>.1,"movement did not change player position"
-    record("exploration movement")
-    first=save(page);assert first["class"]==s["class_id"]
-    assert math.dist(first["pos"],before)>.1
-    record("actual Save button persisted non-start position to IndexedDB")
-    shot(page,"saved")
+    launch()
+    assert page.evaluate(READ_SAVE) is None,"fresh profile already has save"
+    click("title",[320,468])
+    click("calling",[190,374])
+    page.wait_for_timeout(2200)
+    # Escape is the normal tour skip. If the tour has already finished,
+    # the following pause screenshot will reveal the unexpected UI.
+    page.keyboard.press("Escape");page.wait_for_timeout(1800)
+    shot("world")
+    prior=page.evaluate(READ_SAVE)
+    first=save("pause_before_move",prior["saved_at"] if prior else None)
+    record("first UI Save produced durable IndexedDB checkpoint")
+    page.keyboard.press("KeyK");page.wait_for_timeout(1200)
+    click("skills",args.hero)
+    shot("hero")
+    page.keyboard.press("Escape");page.wait_for_timeout(800)
+    shot("closed_menu")
+    page.keyboard.down("KeyD");page.wait_for_timeout(1100);page.keyboard.up("KeyD");page.wait_for_timeout(500)
+    shot("moved")
+    second=save("pause_after_move",first["saved_at"])
+    assert second["class"]==first["class"] and math.dist(first["pos"],second["pos"])>.1,(first["pos"],second["pos"])
+    record("movement and second UI save changed persisted position")
     context.close();context=None
-    page=launch()
-    click_button(page,"Continue")
-    s=wait(page,"s.started && !s.locked",40000)
-    assert s["class_id"]==first["class"]
-    assert math.dist(s["pos"],first["pos"])<.15,(s["pos"],first["pos"])
-    record("closed browser, reopened, real Continue restored saved position and class")
-    shot(page,"continued")
-    second=save(page,first["saved_at"])
-    assert second["class"]==first["class"] and math.dist(second["pos"],first["pos"])<.15
-    record("resaved loaded checkpoint")
+    launch()
+    click("continue_title",[320,410])
+    page.wait_for_timeout(1200)
+    shot("continued")
+    third=save("pause_after_continue",second["saved_at"])
+    assert third["class"]==second["class"] and math.dist(third["pos"],second["pos"])<.15
+    record("closed browser, reopened, Continue restored saved position and class")
+    results["positions"]=[first["pos"],second["pos"],third["pos"]]
+    results["class_id"]=third["class"]
     assert not results["errors"] and not results["blocked"],results
     results["pass"]=True
    finally:
     if context:
      if not results.get("pass"):
-      try:
-       shot(page,"failure");results["last_snapshot"]=page.evaluate("window.bellrootQASnapshot")
+      try:shot("failure")
       except Exception:pass
      context.close()
  finally:
   httpd.shutdown();httpd.server_close()
   (args.out/"result.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
  if not results.get("pass"):raise RuntimeError(results)
- print("RENAISSANCE_BROWSER_JOURNEY_PASS",flush=True)
+ print("RENAISSANCE_BROWSER_SAVE_CONTINUE_PASS; manually inspect captured Skills/Hero screenshots",flush=True)
 
 if __name__=="__main__":main()

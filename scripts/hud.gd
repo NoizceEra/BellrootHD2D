@@ -412,7 +412,6 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 	return b
 
 func build() -> void:
-	qa_observe=_qa_enabled()
 	briarhand.base_font = BRIARHAND
 	briarhand.fallbacks = [ThemeDB.fallback_font]
 	bellstrike.base_font = BELLSTRIKE
@@ -1294,39 +1293,7 @@ func hurt_flash() -> void:
 func zone_at(p: Vector3) -> String:
 	return game.zone_at(p)
 
-# Read-only UI observations for the loopback-only Web acceptance harness.
-# No actions, credentials, save content or account data are exposed.
-var qa_observe:=false
-func _qa_enabled()->bool:
-	return OS.has_feature("web") and JavaScriptBridge.eval("['127.0.0.1','localhost','[::1]'].includes(location.hostname) && new URLSearchParams(location.search).get('qa')==='solo'")==true
-var qa_elapsed:=0.0
-func _qa_rect(c:Control)->Array:
-	var r:=c.get_global_rect()
-	return [r.position.x,r.position.y,r.size.x,r.size.y]
-func _qa_observe(delta:float)->void:
-	if not qa_observe:return
-	qa_elapsed+=delta
-	if qa_elapsed<.25:return
-	qa_elapsed=0.0
-	var buttons:Array=[]
-	for b in root.find_children("*","Button",true,false):
-		if b.is_visible_in_tree() and not b.disabled and b.text!="":
-			buttons.append({"text":b.text,"rect":_qa_rect(b)})
-	var cards:Array=[]
-	for b in select_cards:
-		if b.is_visible_in_tree():cards.append(_qa_rect(b))
-	var controls:Dictionary={}
-	if touch.active and not game.input_locked():
-		for id in touch.buttons():
-			var at:Vector2=touch.buttons()[id][0]
-			controls[id]=[at.x,at.y]
-	var size:Vector2=root.get_viewport_rect().size
-	var at:Vector3=game.player.global_position
-	var data={"view":[size.x,size.y],"started":game.started,"title":title_screen.visible,"selection":select_panel.visible,"pause":pause_menu.visible,"arrival":game.world.arrival.locked(),"skill_tab":skill_panel.tab if skill_panel.visible else -1,"locked":game.input_locked(),"buttons":buttons,"cards":cards,"touch":controls,"class_id":game.player.class_id,"pos":[at.x,at.z],"cooldowns":game.player.cooldowns}
-	JavaScriptBridge.eval("window.bellrootQASnapshot="+JSON.stringify(data))
-
 func refresh(delta: float) -> void:
-	_qa_observe(delta)
 	var view := root.get_viewport_rect().size
 	# Title/character selection work in portrait; ask for landscape only during gameplay.
 	turn_card.visible = touch.active and game.started and view.y > view.x

@@ -157,3 +157,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Operation: The World Awakens
 - Implementation guide: [OPERATION_THE_WORLD_AWAKENS.md](OPERATION_THE_WORLD_AWAKENS.md). Renaissance gates R-C01?07 first; Living World and Chronicles expansion afterwards. Added loopback-only read-only UI observer and browser journey harness to exercise real canvas inputs and IndexedDB durability. Initial uncommitted instrumentation attempt timed out before observation; corrected QA detection; native RENAISSANCE_INPUT_PASS. Browser acceptance remains open until actual results. No production change.
+
+### Renaissance closure checkpoint
+- Candidate 05696e2: CI 48672363068 success; native input, save recovery, M25 save contract, post-M35 performance/40?400ms motion and synthetic encrypted WSL restore + migrations 003?006/11 restricted tables all passed. Actual browser title boot succeeded but the experimental UI observer did not emit data in two attempts. Removed the experimental runtime observer and replaced it with screenshot-guided real browser input and read-only IndexedDB checks. Browser gameplay/Save/Continue gates remain open until actual proof; no live or auth data touched.
