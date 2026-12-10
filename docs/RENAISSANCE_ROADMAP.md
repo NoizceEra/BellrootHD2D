@@ -126,3 +126,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 ## W24 landmark authoring safety and validated preview (CI pending)
 - Existing Reedgate/Fen landmark editor rejects empty, multi-line, control or bidi override text and unsafe vertical positions; server validates changes before apply. Exact before/after landmark text and coordinates are shown in the editor and invalidated on draft changes. Existing revision checks, explicit local confirmation and rollback remain.
 - Studio integration regression expanded to exercise malformed labels, unsafe heights and exact diff payload. No new region geometry, NPC/quest modules or production writes. W24 broader authoring and browser acceptance remain open.
+
+## W25 branch integration checkpoint (not release certification)
+- Integrated W20 1e0d434, W21 1d21d71, W22 94c81d0, W23 f0a160f (including M25 4785e99), and W24 fae5ec0 into isolated renaissance/w25-integration-dec10, merge head 13295ed. Preserved all append-only roadmap evidence, no production branch or schema changes. Added explicit CommonJS package scope for tools to avoid inheriting unrelated parent Node package configuration.
+- SentinelX local integrated validation: content registry/history PASS, multiplayer 192/192, Studio 1/1, Web shared entry PASS, Python save fixture 18/18. Native W21 separate client smoke and M32 social smoke passed. Full exact integrated Godot/browser/real-device acceptance, broader W22-24 content and physical guild halls, recovery/migration and owner signoff remain open. Production HOLD unchanged.
