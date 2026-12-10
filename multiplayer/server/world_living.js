@@ -96,7 +96,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
     const bucket=Math.floor(now/GATHER_MS),key=identity(p)+":"+site.id;
     if(claims.get(key)===bucket)return fail("living_already_gathered");
     claims.set(key,bucket);
-    try{await onReward(ws,p,{source:"gather_"+site.id,key:"gather:"+map+":"+site.id+":"+bucket,xp:4,coins:0,item:site.item})}
+    try{await onReward(ws,p,{source:"gather_"+site.id,key:"gather:"+map+":"+site.id+":"+bucket,xp:4,coins:0,item:site.item,profession:"gathering"})}
     catch(e){claims.delete(key);throw e}
     send(ws,state(p));return true;
    }

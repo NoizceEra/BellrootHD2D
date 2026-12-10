@@ -118,8 +118,9 @@ function createWorldRepository(pool){
   });
  }
  // Internal-only operation; never exposed as a client message or HTTP endpoint.
- async function applyEarnedReward({accountId,characterId,mutationId,coins=0,xp=0,items={},quests={}}){
+ async function applyEarnedReward({accountId,characterId,mutationId,coins=0,xp=0,items={},quests={},profession=null}){
   checkId(accountId);checkId(characterId);checkId(mutationId);
+  if(profession!==null&&profession!=="gathering")throw Error("invalid_reward");
   if(!Number.isSafeInteger(coins)||coins<0||coins>10000||!Number.isSafeInteger(xp)||xp<0||xp>10000||
     !items||typeof items!=="object"||Array.isArray(items)||
     Object.keys(items).some(id=>!REWARD_ITEMS.has(id)||!Number.isSafeInteger(items[id])||items[id]<1||items[id]>10)||
@@ -158,6 +159,12 @@ function createWorldRepository(pool){
     if(existing.rows[0])await client.query("UPDATE character_quests SET stage=$3 WHERE character_id=$1 AND quest_id=$2",[characterId,questId,stage]);
     else await client.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,$3)",[characterId,questId,stage]);
     questProgress[questId]=stage;
+   }
+   if(profession==="gathering"){
+    const key="_server_profession_gathering";
+    const prior=await client.query("SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[characterId,key]);
+    const stage=Math.min(1000,Number(prior.rows[0]?.stage||0)+1);
+    await client.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,$3) ON CONFLICT(character_id,quest_id) DO UPDATE SET stage=EXCLUDED.stage",[characterId,key,stage]);
    }
    const receipt={level:Number(updated.rows[0].level),coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision),inventory,quests:questProgress,...(quests.underroot_clear===1?{earned:{xp,coins,vault_shard:items.vault_shard||0},first_clear:firstClear}:{})};
    await client.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,'server_reward',$3,$4)",[mutationId,characterId,updated.rows[0].revision,JSON.stringify(receipt)]);

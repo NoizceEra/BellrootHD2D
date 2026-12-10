@@ -113,7 +113,7 @@ func apply_state(data: Dictionary) -> void:
 	heading.text = "FIELD SATCHEL / %d BELLS" % int(state.get("coins",0))
 	status.text = "%d / %d item stacks" % [state.get("inventory",{}).size(),int(state.get("capacity",60))]
 	var professions: Dictionary = state.get("professions",{})
-	for discipline in ["smithing","tailoring"]:
+	for discipline in ["smithing","tailoring","gathering"]:
 		if professions.has(discipline):
 			var entry: Dictionary = professions[discipline]
 			status.text += "\n%s: %s (%d mastery)" % [discipline.capitalize(),str(entry.get("rank","Novice")),int(entry.get("xp",0))]

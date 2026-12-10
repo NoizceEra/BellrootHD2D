@@ -21,6 +21,22 @@ async function fixture(){
  return {r,e,a,c};
 }
 const act=(e,id,action,data,nonce=randomUUID())=>e.mutate(id,action,data,nonce);
+test("gathering mastery commits with reward, survives replay and stays character-specific",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  const grant={...a.Moss,mutationId:randomUUID(),items:{root_fibre:1},profession:"gathering"};
+  await r.applyEarnedReward(grant);assert((await r.applyEarnedReward(grant)).duplicate);
+  assert.equal((await e.snapshot(a.Moss)).professions.gathering.xp,1);
+  assert.equal((await e.snapshot(a.Fern)).professions.gathering.xp,0);
+  for(let i=0;i<4;i++)await r.applyEarnedReward({...grant,mutationId:randomUUID()});
+  const state=await e.snapshot(a.Moss);assert.equal(state.professions.gathering.rank,"Apprentice");
+  assert.equal(state.professions.smithing.xp,0);
+  const progress=await r.progressionForAccount(a.Moss.accountId,a.Moss.characterId);
+  assert.equal(progress.professionMastery.gathering,5);
+  assert(!Object.keys(progress.quests).some(k=>k.startsWith("_server_profession_")));
+  await assert.rejects(r.applyEarnedReward({...grant,mutationId:randomUUID(),profession:"forged"}),/invalid_reward/);
+ }finally{await r.close()}
+});
 test("legacy loadout converts once to owned gear, manual equip and unequip control actual stats",async()=>{
  const {r,e,a}=await fixture();
  try{

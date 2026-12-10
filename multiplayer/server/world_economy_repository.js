@@ -33,7 +33,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   }
   return gear;
  }
- const disciplines=["smithing","tailoring"];
+ const disciplines=["smithing","tailoring","gathering"];
  const masteryKey=discipline=>"_server_profession_"+discipline;
  const rank=n=>n>=100?"Master":n>=40?"Expert":n>=15?"Journeyman":n>=5?"Apprentice":"Novice";
  async function professions(c,id){
