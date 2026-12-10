@@ -1,6 +1,6 @@
 # Bellroot Renaissance ? active milestone and closure ledger
 
-Current candidate: performance/pseries-streaming, Wave 10 (2026-12-09). This is the active status document, not a declaration of production certification. Main remains separate until release gates pass. The full Wave 1?9 history, including original acceptance criteria, artwork links and exact test evidence, is preserved at [Wave 9 checkpoint](https://github.com/NoizceEra/BellrootHD2D/blob/be4ba94e4595b0dab3dedfe178588cd7791b1d9a/docs/RENAISSANCE_ROADMAP.md). Do not overwrite historical evidence with a retrospective completion claim.
+Current candidate: performance/pseries-streaming, Wave 11 (2026-12-09). This is the active status document, not a declaration of production certification. Main remains separate until release gates pass. The full Wave 1?9 history, including original acceptance criteria, artwork links and exact test evidence, is preserved at [Wave 9 checkpoint](https://github.com/NoizceEra/BellrootHD2D/blob/be4ba94e4595b0dab3dedfe178588cd7791b1d9a/docs/RENAISSANCE_ROADMAP.md). Do not overwrite historical evidence with a retrospective completion claim.
 
 ## Milestone audit ? original architecture
 | Track | Verified or recorded | Open |
@@ -17,16 +17,16 @@ References: [Milestone Ledger](MILESTONE_LEDGER.md), [Refinement Ledger](R1_R9_E
 ## Renaissance acceptance matrix
 Status refers to implemented slices, not percentages or certified completion. All 15 have work in source; none is automatically certified by a Git push.
 
-| ID | Delivered through Wave 10 | Closure gate |
+| ID | Delivered through Wave 11 | Closure gate |
 |---|---|---|
 | REN-01 Stability | Touch ownership, menu coalescing, diagnostics, Lite budgets, M25 actual graphical window test | Physical iOS/Android Automatic/Performance menu, casting, save/continue, browser navigation/context loss and matched live release |
 | REN-02 Combat feedback | Bounded VFX, reaction cues, six-slot solo combat, companion skill frames | Review all callings/tiers, telegraphs, accessibility, balance and device frame-times |
 | REN-03 Customization | 83 frog styles, 35 original new models, 14 ensembles, earned filters, eight optional packs, save rollback, legacy appearance protocol | Authoritative shared achievement/appearance ownership; final fit/device review |
-| REN-04 Ecosystems | Bestiary/drop index, Fen solo/shared encounters, elites, nine Chorlings, new Lilychime and three Fen creature models | Shared companion ownership, combat/respawn/reward authority across regions; ecology and follower/pathing QA |
+| REN-04 Ecosystems | Bestiary/drop index, Fen solo/shared encounters, elites, nine Chorlings, original Lilychime/Fen art, quest-earned shared roster and server abilities | Shared companion selection persistence, party-vault abilities, wider combat/respawn/reward authority, ecology and hosted/device follower QA |
 | REN-05 Environment | Reedgate, Fen, real interiors, garden batches, four resident circuits, traveling vendor, visible vigil lanterns | Broader distinct settlements, richer schedules and art/route/device review |
 | REN-06 Audio | Five synthesized region themes, fade transitions, footsteps; Siltbound mapping corrected | Mix and ambience review, terrain variety, device and shutdown cleanup |
-| REN-07 Skills | Solo six-slot loadouts, Steamveil/Cinderwind, existing tactical arts | All tiers/callings balance, shared six-slot/skill and status authority |
-| REN-08 Professions | Rank progression, specialty recipes, Fen gathering/cooking, rollback | More material sinks, balance, server-authoritative professions |
+| REN-07 Skills | Solo six-slot loadouts, Steamveil/Cinderwind, existing tactical arts, nine shared Chorling commands and mastery | All tiers/callings balance, shared six-slot/skill and status authority, hosted tuning |
+| REN-08 Professions | Rank progression, specialty recipes, Fen gathering/cooking, rollback, journeyman Lilyglass Salts and server-gated Fen masterwork crafting | Broader material sinks, profession-specific shared mastery and balance |
 | REN-09 Willowmere | Level-12 ferry, Reedgate and Fen streamed separately, interiors, chapter, local/shared ecology and dungeon, safe reload, local festival | Hosted matched journey, richer districts/quests and optional art scaling |
 | REN-10 Housing | Local 300-Chime deed, three furnishings, streamed cottage and rollback | Additional furnishings, placement/removal, shared ownership and visitor permissions |
 | REN-11 Social/events | Existing guild/social infrastructure, Twin Sluices, private parties, solo Lantern Vigil | Durable shared festivals/guild activities, moderation/rewards and real hosted journeys |
@@ -47,6 +47,7 @@ Status refers to implemented slices, not percentages or certified completion. Al
 | 8 | Lilyglass Fen, Listening Waters, two interiors, Lilychime placeholder, three-floor solo Siltbound Vault |
 | 9 | Shared Fen, Twin Sluices, private Siltbound Vault, nine companion appearance IDs, Web 92.230 MiB; 539 native + 172 server passed |
 | 10 | Scheduled residents, traveling merchant, Lantern Vigil, new original Lilychime art, three Fen creature variants, Willowmere music, milestone and storage audit |
+| 11 | Quest-earned shared Chorling roster/mastery, server abilities and cooldowns, shared companion menu, Fen Masterwork Counter, solo Lilyglass Salts |
 
 ## Wave 10 acceptance evidence
 - Four authored 24-second local circuits, 4 Hz near-player animation, moving labels, vendor pauses near player. 192 collision samples per Lite/Full run. Merchant is proximity-gated, uses existing local transactional shop. No new shared inventory or unrestricted trade.
@@ -60,9 +61,17 @@ Status refers to implemented slices, not percentages or certified completion. Al
 
 [Original Lilychime render](images/ren10-lilychime.png) ? [Fen regional creature models](images/ren10-fen-creatures.png)
 
+## Wave 11 acceptance evidence
+- Nine server-defined shared companions. Drizzlet starter; remaining companions unlocked from existing authoritative quest-step receipts, Lilychime requires two Twin Sluices credits. Mastery 0/1/2 at 0/3/5 relevant credits, +0/10/20% ability strength (rounded). Verified quest-earned ownership persists through existing character progression; guest progress resets with the session. Selection is server-owned for the connection, not yet durable. Existing solo Dewberry/bond progression and legacy cosmetic-only clients remain separate.
+- Manual shared abilities: three fixed-damage attacks, two shields, heal a nearby engaged participant, delay a real pulse, mark the next normal attack, and restore spent encounter energy. Requires server-owned entitlement, server movement/range, prior same-character damage contribution, living participant, energy/global cooldown, useful target and account/session-bound companion cooldown shared across encounters in a server process. No client-controlled strength or solo stat mutation. No companion ability in private party vaults; no automatic shared assists or solo passive parity.
+- Godot negotiated roster/selection, visible selected follower, shared companion menu, cooldown feedback and T/Assist command. Real loopback verified nine entries, unearned local Lilychime rejected, starter Drizzlet equipped, solo selection unchanged and previous cosmetic client still visible. Server tests exercise receipt replay, selection epochs, type coercion rejection, cross-encounter cooldown, actual damage/heal/ward/mark/delay/energy effects. Shutdown cleanup remains open (final loopback: five ObjectDB instances).
+- Fen Masterwork Counter, at the shared arrival dock, permits existing compatible tier-four recipes after two server-earned Twin Sluices credits. No buy/sell there. Existing transaction validates materials, currency, calling compatibility and replay receipt; no new item IDs, schema or production DB writes. Solo Lilyglass Salts unlocks at five Willowmere cooking practices, consumes two Lantern Amber and one Wickthread for existing Mire Salts.
+- Final QA: 539/539 native checks passed; 179/179 server tests passed; final Godot loopback zero failures; fresh REN02 professions, M33 economy UI, REN08 Fen and Chorling renewal (1,080 frames) passed. Final Web export 96,837,974 bytes (92.352 MiB), passed. Logs in build/qa/ren11. No hosted or physical-device certification.
+- Remaining Wave 11 acceptance: full six-slot shared skill parity, passive/automatic companion parity, durable equipped companion, private vault integration, authoritative wardrobe entitlements, broader shared profession ranks, balance and real hosted/phone testing. Implemented slices are not certification of REN-02/03/04/07/08.
+
 ## Ordered closure queue (proposed implementation sequence, not completed)
 1. Release recovery in parallel: verified encrypted production DB backup including auth, isolated restore/login/save, schema 003/004 review, matched staging release and rollback. No production mutation before evidence and authorized controlled rollout.
-2. Wave 11 ? Mastery & Companionship: server-owned companion roster/abilities/bond receipts, full shared skill parity and regional professions/equipment; all callings and reward balance. REN-02/03/04/07/08.
+2. Remaining Wave 11 ? Mastery & Companionship: Roster/abilities and regional masterwork slice implemented; close full shared skill/passive parity, durable selection, private vault integration, broader profession mastery, shared cosmetic entitlements and all callings/reward balance. REN-02/03/04/07/08.
 3. Wave 12 ? Homes & Bellkeeper Orders: shared housing ownership/permissions, decoration placement/removal, guild activities, durable festivals, moderation. REN-10/11.
 4. Wave 13 ? Heritage & Legends: quest consequences, rare relics, secrets, endgame variations; species unlock design only with owner approval and save/appearance/fit/entitlement acceptance. Frogs remain default; no monetization or playable species switch implemented. REN-03/09/12/13.
 5. Wave 14 ? Creator's Workshop: actual Reedgate/Fen module authoring, validation/diff/apply/rollback, visual NPC and quest tools, dependencies. REN-14.

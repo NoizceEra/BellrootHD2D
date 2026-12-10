@@ -446,7 +446,7 @@ func command_chorling()->bool:
 	if input_locked() or get_tree().paused:
 		return false
 	if is_instance_valid(shared_presence) and shared_presence.uses_authoritative_movement():
-		return _deny("Companion skills are not available in shared combat")
+		return shared_presence.command_shared_chorling()
 	var id:String=flags.companion
 	if id=="" or not id in flags.chorlings or not chorlings.has(id) or not player.alive:
 		return _deny("Choose a companion first")

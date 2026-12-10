@@ -55,6 +55,31 @@ var appearance_enabled := false
 var field_wardrobe_enabled := false
 var last_sent_look := ""
 var companion_visual_enabled:=false
+var chorling_authority:=false
+var shared_chorlings:Dictionary={}
+var chorling_ready_at:=0
+func shared_companion()->String:
+	return str(shared_chorlings.get("active","")) if chorling_authority and uses_authoritative_movement() else ""
+func equip_shared_chorling(id:String)->void:
+	if chorling_authority and uses_authoritative_movement():
+		_send({"type":"chorling_equip","companion":id})
+func command_shared_chorling()->bool:
+	if not chorling_authority or not uses_authoritative_movement() or shared_companion()=="":
+		return game._deny("Choose an earned shared Chorling first")
+	if Time.get_ticks_msec()<chorling_ready_at:
+		return game._deny("Shared Chorling is recharging")
+	if is_instance_valid(living_view) and not str(living_view.target_id).is_empty():
+		_send({"type":"living_support","target_id":str(living_view.target_id),"action":"chorling"})
+		return true
+	if shared_skills_enabled and int(encounter_state.get("hp",0))>0:
+		_send({"type":"encounter_support","action":"chorling"})
+		return true
+	return game._deny("Engage a shared encounter first")
+func _shared_chorling_state(data:Dictionary)->void:
+	shared_chorlings=data.duplicate(true)
+	if is_instance_valid(game.hud.windows) and game.hud.windows.visible and game.hud.windows.mode in ["companions","tamer"]:
+		game.hud.windows.redraw.call_deferred()
+
 var last_sent_companion:="?"
 var appearance_elapsed := 0.0
 var last_ack_msec := 0
@@ -207,6 +232,7 @@ func _join_request() -> Dictionary:
 	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
 	request["willowmere"]=true
 	request["companion_visual"]=true
+	request["chorling_authority"]=true
 	request["companion"]=_companion_look()
 	if joined_map=="willowmere_fen":
 		request["movement_protocol"]="input_v1"
@@ -643,6 +669,9 @@ func _clear() -> void:
 	appearance_enabled = false
 	field_wardrobe_enabled = false
 	companion_visual_enabled=false
+	chorling_authority=false
+	shared_chorlings={}
+	chorling_ready_at=0
 	last_sent_companion="?"
 	last_sent_look = ""
 	appearance_elapsed = 0.0
@@ -773,7 +802,7 @@ func _process(delta: float) -> void:
 					last_sent_look = look
 					_send({"type":"appearance","look":look})
 				var companion:=_companion_look()
-				if companion_visual_enabled and companion!=last_sent_companion:
+				if companion_visual_enabled and not chorling_authority and companion!=last_sent_companion:
 					last_sent_companion=companion
 					_send({"type":"companion_appearance","companion":companion})
 		if server_input_mode and not awaiting_character and _map_id()==joined_map:
@@ -864,6 +893,7 @@ func _receive(data: Dictionary) -> void:
 			appearance_enabled = "world_appearance_v1" in data.get("features", [])
 			field_wardrobe_enabled = "field_wardrobe_v1" in data.get("features", [])
 			companion_visual_enabled="companion_visual_v1" in data.get("features",[])
+			chorling_authority="chorling_authority_v1" in data.get("features",[])
 			last_sent_companion="?"
 			last_sent_look = ""
 			if server_input_mode:
@@ -952,7 +982,16 @@ func _receive(data: Dictionary) -> void:
 					last_ack_seq=ack_seq
 					last_ack_msec=Time.get_ticks_msec()
 					last_server_position=server_pos
+		"companion_state":
+			if chorling_authority:
+				_shared_chorling_state(data)
+		"chorling_assist", "living_chorling_assist":
+			if chorling_authority:
+				chorling_ready_at=Time.get_ticks_msec()+int(data.get("cooldown_ms",0))
+				_warn(str(data.get("name","Chorling assist")))
 		"progression_state":
+			if chorling_authority and data.get("chorlings") is Dictionary:
+				_shared_chorling_state(data.chorlings)
 			if encounter_ui != null and is_instance_valid(encounter_ui):
 				encounter_ui.apply_loadout(data.get("loadout", {}))
 			_attach_progression()
@@ -1004,6 +1043,8 @@ func _receive(data: Dictionary) -> void:
 			_attach_living()
 			living_view.apply_enemy(data)
 		"living_encounter_resources":
+			if chorling_authority and data.has("chorling_remaining_ms"):
+				chorling_ready_at=Time.get_ticks_msec()+int(data.chorling_remaining_ms)
 			if living_view!=null:
 				living_view.apply_resources(data)
 		"living_encounter_hit":
@@ -1058,6 +1099,8 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice(str(data.get("notice", "Expedition closed.")))
 		"encounter_resources":
+			if chorling_authority and data.has("chorling_remaining_ms"):
+				chorling_ready_at=Time.get_ticks_msec()+int(data.chorling_remaining_ms)
 			if encounter_ui != null and is_instance_valid(encounter_ui):
 				encounter_ui.apply_resources(data)
 		"encounter_state":

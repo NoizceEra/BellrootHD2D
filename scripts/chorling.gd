@@ -45,11 +45,14 @@ func friend() -> bool:
 	return id in game.flags.chorlings
 
 func following() -> bool:
+	if is_instance_valid(game.shared_presence) and game.shared_presence.chorling_authority and game.shared_presence.uses_authoritative_movement():
+		return game.shared_presence.shared_companion()==id
 	return friend() and game.flags.companion == id
 
 func _process(delta: float) -> void:
 	# befriended Chorlings you are not walking with rest out of sight
-	visible = (not friend() and game.chorling_available(id)) or following()
+	var shared:bool=is_instance_valid(game.shared_presence) and game.shared_presence.chorling_authority and game.shared_presence.uses_authoritative_movement()
+	visible = following() if shared else (not friend() and game.chorling_available(id)) or following()
 	if not game.started or get_tree().paused:
 		return
 	# Resting friends retain and recover their own cooldowns; swapping cannot reset them.
@@ -62,7 +65,7 @@ func _process(delta: float) -> void:
 	anim += delta
 	skill_anim=maxf(0.0,skill_anim-delta)
 	var move := Vector3.ZERO
-	if friend():
+	if following():
 		var heading:Vector3=game.player.velocity
 		heading.y=0.0
 		var offset:=Vector3(.9,0,.7) if heading.length_squared()<.1 else -heading.normalized()*1.25+Vector3(-heading.z,0,heading.x).normalized()*.6

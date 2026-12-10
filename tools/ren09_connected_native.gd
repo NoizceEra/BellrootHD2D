@@ -56,6 +56,22 @@ func _run()->void:
 	check(online,"Live Fen handshake and ecology")
 	if online:
 		check(presence.dungeons_enabled and presence.companion_visual_enabled,"Negotiated features")
+		check(presence.chorling_authority,"New shared companion protocol negotiated")
+		var roster_ready:=await wait_for(func():return presence.shared_chorlings.get("roster",[]).size()==9,3.0)
+		check(roster_ready,"Nine server roster entries")
+		check(presence.shared_companion()=="" and game.flags.companion=="lilychime","Solo friend cannot auto-equip shared")
+		game.hud.windows.open("companions")
+		check(game.hud.windows.body.get_child_count()>10,"Shared roster menu renders")
+		game.hud.windows.close()
+		presence.equip_shared_chorling("lilychime")
+		await create_timer(.2).timeout
+		check(presence.shared_companion()=="","Unowned local companion rejected")
+		presence.equip_shared_chorling("drizzlet")
+		var equipped:=await wait_for(func():return presence.shared_companion()=="drizzlet",3.0)
+		check(equipped and game.flags.companion=="lilychime","Starter equip stays separate")
+		await create_timer(.2).timeout
+		check(game.chorlings.drizzlet.visible and not game.chorlings.lilychime.visible,"Local view reflects server selection")
+		check(game.command_chorling()==false or presence.shared_companion()=="drizzlet","Command respects selected friend")
 		check(local.all(func(e):return not e.alive and not e.visible and not e in game.enemies),"Local enemies suspended while server owns ecology")
 		check(presence.living_view.data.get("region","")=="willowmere_fen","Field notes regional state")
 		check(presence.peers.values().any(func(a):return a.companion_id=="mossbell" and is_instance_valid(a.companion_sprite)),"Actual remote companion sprite")

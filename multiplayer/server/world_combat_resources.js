@@ -41,7 +41,8 @@ function createCombatResources(clock=Date.now){
   for(const [id,r] of records)if(!active.has(id)&&now-r.at>RETAIN_MS)records.delete(id);
  }
  function drain(peer,amount){const r=get(peer);r.energy=Math.max(0,r.energy-amount);return snapshot(peer)}
- return {snapshot,consume,consumeSupport,prune,drain};
+ function restore(peer,amount){const r=get(peer);const gained=Math.min(MAX_ENERGY-r.energy,amount);r.energy+=gained;return gained}
+ return {snapshot,consume,consumeSupport,prune,drain,restore};
 }
 // One deadline across all shared encounters in this server process. Verified
 // accounts and signed guest session IDs retain it through reconnect/switch.

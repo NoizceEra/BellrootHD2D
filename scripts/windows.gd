@@ -593,6 +593,13 @@ func _talk() -> void:
 	_button(actions, "Farewell", close, 150.0)
 
 func _refresh_companion_status()->void:
+	if is_instance_valid(game.shared_presence) and game.shared_presence.chorling_authority and game.shared_presence.uses_authoritative_movement():
+		var active_shared:String=game.shared_presence.shared_companion()
+		var seconds:float=maxf(0.0,(game.shared_presence.chorling_ready_at-Time.get_ticks_msec())/1000.0)
+		companion_status.text="Choose a shared companion" if active_shared=="" else ("Recharging: %.1fs" % seconds if seconds>0.0 else "Ready after engaging a shared foe")
+		if is_instance_valid(companion_command):
+			companion_command.disabled=active_shared=="" or seconds>0.0
+		return
 	var active:String=game.flags.companion
 	var has_friend:bool=active in game.flags.chorlings and game.chorlings.has(active)
 	var cooldown:float=game.chorlings[active].act_cd if has_friend else 0.0
@@ -603,7 +610,36 @@ func _refresh_companion_status()->void:
 	if is_instance_valid(companion_command):
 		companion_command.disabled=not has_friend or cooldown>0.0 or shared
 
+func _shared_tamer()->void:
+	var presence:Node=game.shared_presence
+	var state:Dictionary=presence.shared_chorlings
+	var active:String=presence.shared_companion()
+	var width:=minf(350.0,get_viewport_rect().size.x-90.0)
+	_text(body,"Shared companions - earned through server quests. Solo friends are separate.",14,Color("bfe8c0"),width)
+	_text(body,"Choose an earned friend, then press T or tap Assist after engaging an enemy. Equipped friend resets on reconnect.",13,Color("c8c0e0"),width)
+	_text(body,"Following: "+str(Data.CHORLINGS.get(active,{}).get("name","None")),15,Color("ffe08a"),width)
+	companion_status=_text(body,"",13,Color("bfe8c0"),width)
+	companion_command=_button(body,"Assist now",func():presence.command_shared_chorling(),160.0,active!="")
+	_refresh_companion_status()
+	_button(body,"Rest",func():presence.equip_shared_chorling(""),160.0,active!="")
+	for entry in state.get("roster",[]):
+		var id:String=str(entry.id)
+		var name:String=str(Data.CHORLINGS.get(id,{}).get("name",id))
+		var label:String="%s - %s" % [name,entry.name]
+		if entry.owned:
+			_button(body,label+(" *" if id==active else ""),func():presence.equip_shared_chorling(id),width,id!=active)
+			_text(body,"Mastery %d / 2 | %s | %d energy | %.0fs" % [int(entry.mastery),str(entry.effect),int(entry.cost),float(entry.cooldown_ms)/1000.0],13,Color("bfe8c0"),width)
+		else:
+			_text(body,label+" - locked: "+str(entry.quest).replace("_"," ").capitalize()+" %d / %d" % [int(entry.progress),int(entry.required)],13,Color("c8c0e0"),width)
+	if state.is_empty():
+		_button(body,"Refresh shared roster",func():presence._send({"type":"chorling_get"}),width)
+
 func _tamer() -> void:
+	if is_instance_valid(game.shared_presence) and game.shared_presence.chorling_authority and game.shared_presence.uses_authoritative_movement():
+		companion_status=null
+		companion_command=null
+		_shared_tamer()
+		return
 	var active:String=game.flags.companion
 	var owned:Array=game.flags.chorlings
 	var width:=minf(360.0,get_viewport_rect().size.x-90.0)

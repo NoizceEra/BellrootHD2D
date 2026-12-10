@@ -5,7 +5,7 @@ const {loadoutFor}=require("./world_loadout");
 const CYCLE=300000,ACTIVE=180000,GATHER_MS=60000;
 const {content}=require("./world_content");
 const REGIONS=content.regions,BEHAVIOURS=content.behaviours;
-function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns}){
+function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
  const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
  const identity=p=>p.accountId?"account:"+p.accountId:"guest:"+p.id;
@@ -37,7 +37,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
  }
  for(const [id,name,art,x,z,hp]of region.enemies){
   const enemyPeers=new Map();
-  const enc=createWorldEncounter({peers:enemyPeers,clock,tacticCooldowns,config:{id,name,art,map,home:safe(x,z),hp,...BEHAVIOURS[id]},
+  const enc=createWorldEncounter({peers:enemyPeers,clock,tacticCooldowns,chorlingCooldowns,config:{id,name,art,map,home:safe(x,z),hp,...BEHAVIOURS[id]},
    send:(ws,m)=>send(ws,{...m,type:"living_"+m.type,enemy_id:id}),
    onDefeat:async(cs,rev)=>{
     const bucket=Math.floor(clock()/GATHER_MS),payouts=[],reward=BEHAVIOURS[id].reward||{xp:12,coins:2,item:"root_fibre"};
@@ -81,7 +81,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   if(p.livingBusy)return fail("living_busy");
   const now=clock();if(now-(p.lastLivingAction||0)<500)return fail("living_cooldown");p.lastLivingAction=now;
   if(["living_strike","living_skill","living_support"].includes(msg.type)){
-   const entry=enemies.get(msg.target_id);if(!entry||msg.damage!==undefined||msg.ability!==undefined||(msg.action==="tactic"&&Object.keys(msg).some(k=>!["type","target_id","action"].includes(k))))return fail("living_invalid_target");
+   const entry=enemies.get(msg.target_id);if(!entry||msg.damage!==undefined||msg.ability!==undefined||(["tactic","chorling"].includes(msg.action)&&Object.keys(msg).some(k=>!["type","target_id","action"].includes(k))))return fail("living_invalid_target");
    refreshPeers(entry);
    // Cross-creature global cooldown; each encounter retains its own vitals.
    if(now-(p.lastLivingStrike||0)<content.combat.globalMs)return fail("living_cooldown");

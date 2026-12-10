@@ -23,7 +23,7 @@ function createVitals(clock=Date.now){
   if(!s.hp){s.downUntil=clock()+RECOVERY_MS;s.shield=0;}
   return hit;
  }
- function mend(peer){const s=get(peer);if(!s.hp)return 0;const amount=Math.min(30,MAX_HP-s.hp);s.hp+=amount;return amount}
+ function mend(peer,limit=30){const s=get(peer);if(!s.hp)return 0;const amount=Math.min(limit,MAX_HP-s.hp);s.hp+=amount;return amount}
  function guard(peer){const s=get(peer);if(!s.hp||s.shield>=25)return 0;const amount=25-s.shield;s.shield=25;s.shieldUntil=clock()+SHIELD_MS;return amount}
  function ward(peer,amount){const s=get(peer);if(!s.hp||s.shield>=amount)return 0;const added=amount-s.shield;s.shield=amount;s.shieldUntil=clock()+SHIELD_MS;return added}
  function revive(peer){const s=get(peer);if(s.hp!==0)return 0;s.hp=50;s.downUntil=0;s.shield=0;return 50}

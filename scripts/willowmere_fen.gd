@@ -380,6 +380,7 @@ static func build(world:Node)->void:
 	world.add_child(resident)
 	Cloud._landmark_label(world,STATION+Vector3(1.4,2.1,0),"Tidewatch")
 	Cloud._landmark_label(world,SHARED_DOCK+Vector3(0,1.8,0),"Shared expedition - after chapter")
+	Cloud._landmark_label(world,landing()+Vector3(-2.1,1.2,0),"Shared masterworks: /inventory")
 	world._box(SHARED_DOCK+Vector3(0,.03,0),Vector3(1.3,.06,1.3),mats.seed_glow)
 	for id in GATHERS:
 		var p:Vector3=CENTRE+GATHERS[id].at

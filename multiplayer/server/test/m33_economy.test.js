@@ -160,3 +160,33 @@ test("real authenticated sockets: economy, ownership, two-party trade and reconn
   assert.equal(persisted.coins,987);assert.equal(persisted.inventory.driftglass,5);assert.equal(persisted.inventory.root_fibre,1);
  }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
 });
+
+test("Fen masterwork counter requires authoritative quest mastery, proximity and tier four",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  let now=10000;const out=[],inst={map:"willowmere_fen",dungeons:{locked:()=>false},progression:{onCharacterSelected:async()=>{}}};
+  const p={...a.Moss,id:"Moss",name:"Moss",joined:true,economyEnabled:true,mode:"input_v1",chorlingAuthority:true,progressionCharacterId:a.Moss.characterId,progressionEpoch:0,inst,x:-100,z:-121};
+  const everyone=new Map([["Moss",p]]),ctl=createEconomyController({repository:r,everyone,clock:()=>now,send:(_,m)=>out.push(m)});
+  const send=async(msg)=>{now+=500;return ctl.handle("Moss",p,msg)};
+  const refresh=async()=>{p.trialProgress=await r.progressionForAccount(p.accountId,p.characterId)};
+  await r.applyEarnedReward({...a.Moss,mutationId:randomUUID(),items:{fog_amber:3,iron_bloom:2}});
+  await refresh();const initial=await e.snapshot(a.Moss);
+  const craft={type:"economy_action",action:"craft",item_id:"w_hammer4",request_id:randomUUID()};
+  await send(craft);assert.equal(out.at(-1).code,"economy_fen_masterwork_locked");
+  await send({...craft,mastery:999});assert.equal(out.at(-1).code,"economy_fen_masterwork_locked");
+  assert.deepEqual(await e.snapshot(a.Moss),initial);
+  for(let i=0;i<2;i++)await r.applyEarnedReward({...a.Moss,mutationId:randomUUID(),quests:{fen_sluice_vigil:1}});
+  await refresh();p.x=-80;
+  await send(craft);assert.equal(out.at(-1).code,"economy_merchant_out_of_range");
+  p.x=-100;
+  await send({...craft,item_id:"w_hammer3",request_id:randomUUID()});assert.equal(out.at(-1).code,"economy_fen_masterwork_locked");
+  await send({type:"economy_action",action:"buy",item_id:"root_fibre",quantity:1,request_id:randomUUID()});assert.equal(out.at(-1).code,"economy_merchant_out_of_range");
+  await send({type:"economy_get"});
+  const state=out.at(-1);assert.equal(state.crafting_location,"Fen Masterwork Counter");assert.equal(state.merchant,false);assert.equal(state.fen_master,true);
+  assert(state.recipes.find(r=>r.id==="w_hammer4").available_here);assert(!state.recipes.find(r=>r.id==="w_hammer3").available_here);
+  await send(craft);assert.equal(out.at(-1).type,"economy_notice");
+  const result=await e.snapshot(a.Moss);assert.equal(result.inventory.w_hammer4,1);assert.equal(result.coins,initial.coins-28);assert.equal(result.inventory.fog_amber,undefined);assert.equal(result.inventory.iron_bloom,undefined);assert.equal(result.inventory.vault_shard,initial.inventory.vault_shard-1);
+  await send(craft);assert.deepEqual(await e.snapshot(a.Moss),result);
+  p.progressionEpoch=999;await send({...craft,request_id:randomUUID()});assert.equal(out.at(-1).code,"economy_fen_masterwork_locked");
+ }finally{await r.close()}
+});

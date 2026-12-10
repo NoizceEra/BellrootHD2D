@@ -12,6 +12,7 @@ const ACTIONS := {
 
 # Separate IDs preserve the four historical actions and their saved counters.
 const SPECIALTIES := {
+    "willow_salts": {"name":"Willowmere: Refine Lilyglass Salts","zone":"Willowmere","cost":{"lantern_amber":2,"wickthread":1},"output":"mire_salts","count":1,"note":"A journeyman preparation using gathered Fen materials.","parent":"willow_cook"},
     "angling_broth": {"name": "Angling: Lantern Broth", "zone": "Reedmarsh", "cost": {"lantern_amber": 2, "feather": 1}, "output": "lantern_broth", "count": 1, "note": "A local recipe for cold marsh evenings.", "parent": "angling"},
     "herbalism_salts": {"name": "Herbalism: Refine Mire Salts", "zone": "Weeping Roots", "cost": {"mist": 2, "bark": 1}, "output": "mire_salts", "count": 1, "note": "Refine gathered supplies into a crafting ingredient.", "parent": "herbalism"},
     "artisan_draught": {"name": "Artisan: Brew Kilnwake", "zone": "Emberdeep", "cost": {"kiln_pepper": 2, "pith": 1}, "output": "kilnwake", "count": 1, "note": "A restorative brew made from kiln harvests.", "parent": "artisan"}

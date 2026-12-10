@@ -177,10 +177,15 @@ func _render() -> void:
 				_button(body,"Buy 1 / %d Bells" % price,func(): _action("buy",{"item_id":id,"quantity":1}),not merchant or left<=0 or int(state.get("coins",0))<price)
 		2:
 			_label("CALLING RECIPES")
+			var location:=str(state.get("crafting_location",""))
+			if location!="":
+				_label(location)
+				if location=="Fen Masterwork Counter":
+					_label("Tier 4 recipes require two Twin Sluices credits. Buy and sell in Chimecross.")
 			for recipe in state.get("recipes",[]):
 				var id := str(recipe.get("id",""))
 				var costs: Array[String] = ["%d Bells" % int(recipe.get("coins",0))]
-				var available := merchant and int(state.get("coins",0))>=int(recipe.get("coins",0))
+				var available := bool(recipe.get("available_here",merchant)) and int(state.get("coins",0))>=int(recipe.get("coins",0))
 				for mat in recipe.get("materials",{}):
 					var need := int(recipe.materials[mat])
 					costs.append("%s %d/%d" % [_name(str(mat)),int(owned.get(mat,0)),need])
