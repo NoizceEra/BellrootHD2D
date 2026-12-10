@@ -255,3 +255,36 @@ test("regional cooking station cannot be spoofed from Chimecross or out of range
   await send({type:"economy_get"});assert(out.at(-1).recipes.find(r=>r.id==="fen_lantern_stew").available_here);
  }finally{await r.close()}
 });
+
+test("field provisions are consumed once, persist per character and boost only the next gathering receipt",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  await r.applyEarnedReward({...a.Moss,mutationId:randomUUID(),items:{root_fibre:4}});
+  await act(e,a.Moss,"craft",{item_id:"rootleaf_broth"});
+  await act(e,a.Moss,"craft",{item_id:"rootleaf_broth"});
+  const nonce=randomUUID(),meal={item_id:"rootleaf_broth"};
+  await act(e,a.Moss,"eat",meal,nonce);
+  assert((await act(e,a.Moss,"eat",meal,nonce)).duplicate);
+  let state=await e.snapshot(a.Moss);
+  assert.equal(state.inventory.rootleaf_broth,1);
+  assert.equal(state.provision_bonus,1);
+  assert.equal((await e.snapshot(a.Fern)).provision_bonus,0);
+  await assert.rejects(act(e,a.Moss,"eat",meal),/economy_provision_active/);
+  await assert.rejects(act(e,a.Moss,"eat",{item_id:"sentinel_leaf"}),/economy_invalid_provision/);
+  await r.applyEarnedReward({...a.Moss,mutationId:randomUUID(),items:{root_fibre:1}});
+  assert.equal((await e.snapshot(a.Moss)).provision_bonus,1);
+  const grant={...a.Moss,mutationId:randomUUID(),items:{root_fibre:1},profession:"gathering"};
+  const earned=await r.applyEarnedReward(grant);
+  assert.equal(earned.provision_bonus,1);
+  assert.equal((await r.applyEarnedReward(grant)).duplicate,true);
+  state=await e.snapshot(a.Moss);
+  assert.equal(state.inventory.root_fibre,5);
+  assert.equal(state.provision_bonus,0);
+  assert(!Object.hasOwn((await r.progressionForAccount(a.Moss.accountId,a.Moss.characterId)).quests,"_server_provision_gathering"));
+  await act(e,a.Moss,"eat",meal);
+  assert.equal((await e.snapshot(a.Moss)).inventory.rootleaf_broth,undefined);
+  await assert.rejects(act(e,a.Moss,"eat",meal),/economy_provision_active/);
+  await r.applyEarnedReward({...grant,mutationId:randomUUID()});
+  await assert.rejects(act(e,a.Moss,"eat",meal),/economy_missing_item/);
+ }finally{await r.close()}
+});

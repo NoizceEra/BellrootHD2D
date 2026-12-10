@@ -158,6 +158,9 @@ func _render() -> void:
 				var id := str(gear.get(slot,""))
 				_label(slot.capitalize()+": "+_name(id))
 				_button(body,"Unequip "+slot,func(): _action("unequip",{"slot":slot}),id.is_empty())
+			var nourishment := int(state.get("provision_bonus",0))
+			if nourishment > 0:
+				_label("Nourished: +%d materials on your next gathering reward." % nourishment)
 			_label("OWNED ITEMS")
 			for id_value in owned:
 				var id := str(id_value)
@@ -167,6 +170,8 @@ func _render() -> void:
 				var r := _row()
 				if item.get("kind","") in ["weapon","armour"]:
 					_button(r,"Equip",func(): _action("equip",{"item_id":id}),id in gear.values())
+				if bool(item.get("provision",false)) and int(item.get("provision_bonus",0)) > 0:
+					_button(r,"Eat (+%d gather)" % int(item.provision_bonus),func(): _action("eat",{"item_id":id}),nourishment>0)
 				if int(item.get("sell",0))>0:
 					_button(r,"Sell %d Bells" % int(item.sell),func(): _action("sell",{"item_id":id,"quantity":1}),not merchant or (id in gear.values() and count<2))
 		1:

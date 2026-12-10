@@ -3,6 +3,7 @@
 // No guest-token reward migration; only SERVER actions may mutate character data.
 const { randomUUID } = require("node:crypto");
 const {content}=require("./world_content");
+const {KEY:PROVISION_KEY,validBonus}=require("./world_provisions");
 const CLASSES = new Set(Object.keys(content.callings));
 const REWARD_ITEMS=new Set(content.rewardItems),QUEST_STEPS=new Set(content.questSteps);
 const NAME = /^[A-Za-z0-9_]{2,20}$/;
@@ -114,7 +115,7 @@ function createWorldRepository(pool){
    const gear=hasEconomy?(await c.query("SELECT slot,item_id FROM economy_equipment WHERE character_id=$1",[characterId])).rows:null;
    return {level:Number(character.level),xp:Number(character.xp),coins:Number(character.coins),revision:String(character.revision),
     inventory:Object.fromEntries(inventory.rows.map(row=>[row.item_id,Number(row.quantity)])),
-    ...(quests.rows.some(row=>row.quest_id.startsWith("_server_profession_"))?{professionMastery:Object.fromEntries(quests.rows.filter(row=>row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id.slice("_server_profession_".length),Number(row.stage)]))}:{}),...(quests.rows.some(row=>row.quest_id===companionKey)?{companionSelection:quests.rows.find(row=>row.quest_id===companionKey)?.state?.id??""}:{}),quests:Object.fromEntries(quests.rows.filter(row=>row.quest_id!==companionKey&&!row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id,Number(row.stage)])),...(gear?{equipment:Object.fromEntries(gear.map(r=>[r.slot,r.item_id]))}:{})};
+    ...(quests.rows.some(row=>row.quest_id.startsWith("_server_profession_"))?{professionMastery:Object.fromEntries(quests.rows.filter(row=>row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id.slice("_server_profession_".length),Number(row.stage)]))}:{}),...(quests.rows.some(row=>row.quest_id===companionKey)?{companionSelection:quests.rows.find(row=>row.quest_id===companionKey)?.state?.id??""}:{}),quests:Object.fromEntries(quests.rows.filter(row=>row.quest_id!==companionKey&&row.quest_id!==PROVISION_KEY&&!row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id,Number(row.stage)])),...(gear?{equipment:Object.fromEntries(gear.map(r=>[r.slot,r.item_id]))}:{})};
   });
  }
  // Internal-only operation; never exposed as a client message or HTTP endpoint.
@@ -148,7 +149,17 @@ function createWorldRepository(pool){
    const next=advanceXp(previous.level,previous.xp,xp);
    const updated=await client.query("UPDATE player_characters SET coins=coins+$3,level=$4,xp=$5,revision=revision+1,updated_at=now() WHERE account_id=$1 AND character_id=$2 RETURNING level,coins,xp,revision",[accountId,characterId,coins,next.level,next.xp]);
    const inventory={};
-   for(const [itemId,qty]of Object.entries(items)){
+   // Consume nourishment only on a new, ordinary server-issued gather receipt.
+   // The character lock serializes this with eating, trading and other rewards.
+   let provisionBonus=0;
+   const rewardItems=Object.entries(items);
+   if(profession==="gathering"&&rewardItems.length===1&&rewardItems[0][1]===1&&coins===0&&!Object.keys(quests).length){
+    const meal=await client.query("SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[characterId,PROVISION_KEY]);
+    provisionBonus=validBonus(Number(meal.rows[0]?.stage||0));
+    if(provisionBonus)await client.query("DELETE FROM character_quests WHERE character_id=$1 AND quest_id=$2",[characterId,PROVISION_KEY]);
+   }
+   for(const [itemId,baseQty]of rewardItems){
+    const qty=baseQty+provisionBonus;
     const item=await client.query("INSERT INTO character_inventory(character_id,item_id,quantity) VALUES($1,$2,$3) ON CONFLICT(character_id,item_id) DO UPDATE SET quantity=character_inventory.quantity+EXCLUDED.quantity RETURNING quantity",[characterId,itemId,qty]);
     inventory[itemId]=Number(item.rows[0].quantity);
    }
@@ -166,7 +177,7 @@ function createWorldRepository(pool){
     const stage=Math.min(1000,Number(prior.rows[0]?.stage||0)+1);
     await client.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,$3) ON CONFLICT(character_id,quest_id) DO UPDATE SET stage=EXCLUDED.stage",[characterId,key,stage]);
    }
-   const receipt={level:Number(updated.rows[0].level),coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision),inventory,quests:questProgress,...(quests.underroot_clear===1?{earned:{xp,coins,vault_shard:items.vault_shard||0},first_clear:firstClear}:{})};
+   const receipt={level:Number(updated.rows[0].level),coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision),inventory,quests:questProgress,...(provisionBonus?{provision_bonus:provisionBonus}:{}),...(quests.underroot_clear===1?{earned:{xp,coins,vault_shard:items.vault_shard||0},first_clear:firstClear}:{})};
    await client.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,'server_reward',$3,$4)",[mutationId,characterId,updated.rows[0].revision,JSON.stringify(receipt)]);
    await social.recordGuildReward(client,accountId,mutationId,quests.fen_vault_clear?5:quests.fen_sluice_vigil?3:quests.reedmarsh_vigil?2:quests.underroot_clear?5:quests.sky_warden_vigil?3:quests.grove_vigil?2:quests.harmony_vigil?1:0);
    return receipt;

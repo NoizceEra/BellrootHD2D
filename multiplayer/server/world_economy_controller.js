@@ -1,6 +1,7 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
 const {items,recipes,compatible}=require("./world_economy_catalog");
+const {bonusFor}=require("./world_provisions");
 const GATE={x:.6,z:1.8},FEN_WORKSHOP={x:-100,z:-121},TTL=90000;
 function createEconomyController({repository,everyone,send,clock=Date.now}){
  const economy=repository?.economy,trades=new Map(),byPeer=new Map();
@@ -23,7 +24,7 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
   const id=identity(p),epoch=p.selectionEpoch||0;
   const state=await economy.snapshot(id),stock=await economy.market();
   if(everyone.get(ws)!==p||!same(p,id)||(p.selectionEpoch||0)!==epoch)return;
-  send(ws,{type:"economy_state",...state,catalog:Object.values(items),recipes:Object.values(recipes).filter(r=>r.profession==="cooking"||compatible(state.calling,r.output,items[r.output].kind)).map(r=>({...r,available_here:canCraft(p,r),...(r.profession==="cooking"?{mastery_met:state.professions.cooking.xp>=r.mastery}:{})})),stock,merchant:atMerchant(p),crafting_location:atMerchant(p)?"Chimecross Trading Post":atFenWorkshop(p)?"Fen Masterwork Counter":"",fen_master:fenMaster(p)});
+  send(ws,{type:"economy_state",...state,catalog:Object.values(items).map(i=>i.provision?{...i,provision_bonus:bonusFor(i.id)}:i),recipes:Object.values(recipes).filter(r=>r.profession==="cooking"||compatible(state.calling,r.output,items[r.output].kind)).map(r=>({...r,available_here:canCraft(p,r),...(r.profession==="cooking"?{mastery_met:state.professions.cooking.xp>=r.mastery}:{})})),stock,merchant:atMerchant(p),crafting_location:atMerchant(p)?"Chimecross Trading Post":atFenWorkshop(p)?"Fen Masterwork Counter":"",fen_master:fenMaster(p)});
  }
  async function refresh(ws,p,id){if(everyone.get(ws)===p&&same(p,id)){await p.inst.progression.onCharacterSelected(ws,p);await snapshot(ws,p)}}
  async function handle(ws,p,msg){
