@@ -188,3 +188,50 @@ test("Fen guild restoration credits are replay safe and cross thresholds once",a
   assert.equal(guild.activity.filter(e=>e.event_kind==="renown").length,5);
  }finally{await r.close()}
 });
+test("W21 room runtime: shared cottage, bounded movement, permission revocation and cleanup",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture(true);
+ const {createHomeRooms,ROOM}=require("../world_home_rooms"),{standable}=require("../world_movement");
+ let now=10000;const peers=new Map();
+ const ctl=createHomeRooms({social:s,isCurrent:(socket,p)=>peers.get(socket)===p,clock:()=>now,roomCap:2,maxRooms:1});
+ const peer=name=>{const p={name,classId:"hammer",joined:true,socialEnabled:true,mode:"input_v1",accountId:a[name],characterId:c[name].character_id,selectionEpoch:1};peers.set(name,p);return p};
+ const moss=peer("Moss"),fern=peer("Fern"),reed=peer("Reed"),lily=peer("Lily");
+ try{
+  for(let i=0;i<3;i++)await r.applyEarnedReward({accountId:a.Moss,characterId:c.Moss.character_id,mutationId:randomUUID(),quests:{grove_vigil:1}});
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_claim",{});
+  await assert.rejects(ctl.enter("Fern",fern,"Moss"),/social_home_unavailable/);
+  const own=await ctl.enter("Moss",moss,"Moss");assert.equal(own.occupants.length,0);
+  await s.mutate(a.Moss,"friend_request",{handle:"Fern"});await s.mutate(a.Fern,"friend_accept",{handle:"Moss"});
+  await s.mutate(a.Moss,"friend_request",{handle:"Reed"});await s.mutate(a.Reed,"friend_accept",{handle:"Moss"});
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_privacy",{revision:0,privacy:"friends"});
+  const visit=await ctl.enter("Fern",fern,"mOSS");assert.equal(visit.room_id,own.room_id);
+  assert.equal(visit.occupants[0].name,"Moss");
+  assert(!JSON.stringify(visit).includes(a.Moss));assert(!JSON.stringify(visit).includes(c.Moss.character_id));
+  await assert.rejects(ctl.enter("Reed",reed,"Moss"),/social_home_capacity/);
+  await assert.rejects(ctl.enter("Lily",lily,"Moss"),/social_home_unavailable/);
+  assert(ctl.input("Fern",{seq:1,dx:1,dz:0}));assert(!ctl.input("Fern",{seq:1,dx:-1,dz:0}));
+  assert(!ctl.input("Fern",{seq:2,dx:5,dz:0}));
+  for(let i=0;i<40;i++){now+=50;assert(ctl.input("Fern",{seq:i+2,dx:1,dz:0}));ctl.tick(50,now)}
+  const moved=await ctl.snapshot("Fern");assert(moved.self.x>0);assert(standable(ROOM,moved.self.x,moved.self.z));assert(moved.self.x<=ROOM.bounds.maxX);
+  now+=1000;ctl.tick(200,now);assert.equal((await ctl.snapshot("Fern")).self.x,moved.self.x);
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_decor",{revision:1,item:"lantern",slot:1});
+  assert.deepEqual((await ctl.snapshot("Fern")).layout,{lantern:1});
+  await s.mutate(a.Moss,"block",{handle:"Fern"});
+  assert.equal((await ctl.snapshot("Moss")).occupants.length,0);assert.equal(await ctl.snapshot("Fern"),null);
+  const second=await ctl.enter("Reed",reed,"Moss");assert.equal(second.room_id,own.room_id);
+  reed.selectionEpoch++;assert.equal(await ctl.snapshot("Reed"),null);
+  assert.equal(ctl.size(),1);
+  assert(await ctl.leave("Moss"));assert.equal(ctl.roomCount(),0);assert.equal(ctl.size(),0);
+  assert.equal(await ctl.snapshot("Moss"),null);
+ }finally{await r.close()}
+});
+test("W21 room runtime fails closed for lost storage and stale async selections",async()=>{
+ const {createHomeRooms}=require("../world_home_rooms");
+ let failStorage=false,resolveAccess,delay=false;
+ const access={ownerAccount:"owner",ownerCharacter:"home",handle:"Moss",revision:0,layout:{}};
+ const social={homeAccess:async()=>{if(failStorage)throw Error("storage");if(delay)await new Promise(r=>{resolveAccess=r});return access},blockedAccounts:async()=>new Set()};
+ const peer={joined:true,socialEnabled:true,mode:"input_v1",accountId:"visitor",characterId:"character",selectionEpoch:1,name:"Fern",classId:"hammer"};
+ const ctl=createHomeRooms({social,isCurrent:()=>true});
+ delay=true;const pending=ctl.enter("socket",peer,"Moss");await new Promise(r=>setImmediate(r));peer.selectionEpoch++;resolveAccess();
+ await assert.rejects(pending,/social_home_unavailable/);assert.equal(ctl.size(),0);
+ delay=false;await ctl.enter("socket",peer,"Moss");failStorage=true;assert.equal(await ctl.snapshot("socket"),null);assert.equal(ctl.roomCount(),0);
+});
