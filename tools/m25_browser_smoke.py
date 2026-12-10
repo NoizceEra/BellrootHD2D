@@ -65,13 +65,21 @@ def boot(browser, url, out, name, viewport, mobile=False, budget=65):
     play = page.locator("#play")
     if play.count() and play.is_visible():
         play.click(timeout=30000)
-    page.wait_for_selector("canvas", state="visible", timeout=budget * 1000)
-    status_overlay = page.locator("#status")
-    if status_overlay.count():
-        status_overlay.wait_for(state="hidden", timeout=budget * 1000)
+    page.wait_for_selector("#canvas", state="visible", timeout=budget * 1000)
+    # Hidden at initial load as well as after boot: waiting only for a hidden
+    # overlay races the landing animation and can capture the loading screen.
     page.wait_for_function(
-        """() => { const c=document.querySelector('canvas');return c && c.width > 0 && c.height > 0; }""",
-        timeout=30000,
+        """() => {
+            const c=document.querySelector('#canvas');
+            const status=document.querySelector('#status');
+            const landing=document.querySelector('#landing');
+            let events=[];
+            try { events=JSON.parse(localStorage.getItem('bellroot-stability-v2')||'[]'); } catch {}
+            return document.documentElement.classList.contains('game-active')
+                && c && !c.hidden && c.width>0 && c.height>0
+                && status && status.hidden && landing && landing.hidden
+                && events.some(e=>e.event==='boot');
+        }""", timeout=budget * 1000,
     )
     # The shell reports boot completion; allow the actual title to render.
     page.wait_for_timeout(1800)
@@ -88,12 +96,14 @@ def boot(browser, url, out, name, viewport, mobile=False, budget=65):
     status = page.evaluate(
         """async () => ({
             canvasCount: document.querySelectorAll('canvas').length,
-            canvasSize: (()=>{const c=document.querySelector('canvas');return [c.width,c.height]})(),
+            canvasSize: (()=>{const c=document.querySelector('#canvas');return [c.width,c.height]})(),
             webgl2: Boolean(document.createElement('canvas').getContext('webgl2')),
             indexedDB: typeof indexedDB !== 'undefined',
             dbs: typeof indexedDB !== 'undefined' && indexedDB.databases
                 ? (await indexedDB.databases()).map(d=>d.name).filter(Boolean) : [],
             title: document.title,
+            bootCompleted: JSON.parse(localStorage.getItem('bellroot-stability-v2')||'[]').some(e=>e.event==='boot'),
+            loadingHidden: document.querySelector('#status').hidden,
             visibility: document.visibilityState
         })"""
     )
@@ -111,7 +121,7 @@ def boot(browser, url, out, name, viewport, mobile=False, budget=65):
         **status,
     }
     context.close()
-    if (not status["webgl2"] or not status["indexedDB"] or
+    if (not status["bootCompleted"] or not status["loadingHidden"] or not status["webgl2"] or not status["indexedDB"] or
             not any("/userfs" in name for name in status["dbs"]) or
             min(stddev) < 10 or errors or bad_requests or http_errors or blocked):
         raise RuntimeError(f"{name}: WebGL/storage/error-free boot did not pass: {result}")
