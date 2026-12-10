@@ -171,7 +171,7 @@ function createWorldProgression({send,peers,repository=null}){
   const earned={xp:reward.xp,coins:reward.coins,[reward.item]:1};
   if(account&&repository&&character){
    const mutationId=rewardId("living:"+reward.key,0,character);
-   const receipt=await repository.applyEarnedReward({accountId:account,characterId:character,mutationId,xp:reward.xp,coins:reward.coins,items:{[reward.item]:1},quests:reward.quest?{[reward.quest]:1}:{}});
+   const receipt=await repository.applyEarnedReward({accountId:account,characterId:character,mutationId,xp:reward.xp,coins:reward.coins,items:{[reward.item]:1},quests:reward.quest?{[reward.quest]:1}:{},profession:reward.profession??null});
    const snapshot=await repository.progressionForAccount(account,character);
    if(!current(ws,p,character,epoch))return;
    adopt(p,snapshot,character,epoch);
