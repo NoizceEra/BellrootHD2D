@@ -67,14 +67,15 @@ function createSocialRepository(pool,tx){
    await c.query("UPDATE character_homes SET privacy=$2,layout=$3,revision=revision+1 WHERE character_id=$1",[character,privacy,JSON.stringify(layout)]);
   });
  }
- async function homeView(account,handle){
+ // Internal only: stable character identity, never serialized in social_home_view.
+ async function homeAccess(account,handle){
   if(!await housingReady())fail("social_housing_unavailable");
   return tx(async c=>{
    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
    if(typeof handle!=="string"||!HANDLE.test(handle))fail("social_home_unavailable");
    const owner=await one(c,"SELECT account_id,character_id,handle FROM player_characters WHERE lower(handle)=lower($1)",[handle]);
    if(!owner||await blocked(c,account,owner.account_id))fail("social_home_unavailable");
-   const row=await one(c,"SELECT privacy,layout FROM character_homes WHERE character_id=$1",[owner.character_id]);
+   const row=await one(c,"SELECT privacy,layout,revision FROM character_homes WHERE character_id=$1",[owner.character_id]);
    if(!row)fail("social_home_unavailable");
    let allowed=owner.account_id===account;
    if(!allowed&&row.privacy==="friends")allowed=!!(await link(c,account,owner.account_id))?.accepted;
@@ -82,8 +83,12 @@ function createSocialRepository(pool,tx){
     const a=await member(c,account),b=await member(c,owner.account_id);allowed=!!a&&!!b&&a.guild_id===b.guild_id;
    }
    if(!allowed)fail("social_home_unavailable");
-   return {handle:owner.handle,layout:homeLayout(row),read_only:true};
+   return {ownerAccount:owner.account_id,ownerCharacter:owner.character_id,handle:owner.handle,layout:homeLayout(row),revision:Number(row.revision)};
   });
+ }
+ async function homeView(account,handle){
+  const view=await homeAccess(account,handle);
+  return {handle:view.handle,layout:view.layout,read_only:true};
  }
  async function ready(){
   if(enabled)return true;
@@ -224,6 +229,6 @@ function createSocialRepository(pool,tx){
   for(const [goal,name] of [[25,"Lantern Watch"],[100,"Reedgate Restoration"],[250,"Bellkeeper Order"]])if(old<goal&&old+points>=goal)await activity(c,m.guild_id,account,"restoration","Completed "+name+".");
   await activity(c,m.guild_id,account,"renown","Earned "+points+" guild renown.");
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView,homeAccess};
 }
 module.exports={createSocialRepository};

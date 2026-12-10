@@ -3,7 +3,7 @@ const {randomUUID}=require("node:crypto");
 const {sanitizeMessage}=require("./world_social");
 function createSocialController({repository,everyone,send,clock=Date.now}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
- const online=id=>[...everyone].find(([ws,p])=>p.joined&&p.characterId&&p.accountId===id);
+ const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
  async function snapshot(ws,p){
   const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch||0;
@@ -75,6 +75,7 @@ function createSocialController({repository,everyone,send,clock=Date.now}){
   if(!t||t.source!==account||t.expires<=clock())return null;
   const target=online(t.target);if(!target||target[1].inst.map!==map||target[1].inst.dungeons.locked(target[1]))return null;
   try{await social.canMeet(account,target[1].name)}catch{return null}
+  if(online(t.target)?.[1]!==target[1])return null;
   travel.delete(ticket);return target[1].inst.key;
  }
  return {handle,snapshot,redeem};
