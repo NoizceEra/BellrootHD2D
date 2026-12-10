@@ -82,3 +82,10 @@ $godot='D:/tmp/bellroot-godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe'
 python tools/m25_package_audit.py --web build/web
 python tools/m25_browser_smoke.py --web build/web --out build/qa
 ```
+
+
+## December 10 M25 closure engineering follow-up
+- Pause and Options save controls report failed writes rather than unconditional success; Save and quit exits only on a committed checkpoint.
+- The validated backup staging file can recover an interrupted backup rotation if primary and regular backup are unavailable. An uncommitted new-save temporary file is never selected. Native save smoke covers both cases and actual failed pause-menu Save / Save and quit callbacks.
+- Local Web boot smoke now uses the current launch page, waits for the engine loading overlay to disappear, checks IndexedDB user filesystem, and fails on errors, unsuccessful requests or external network attempts. The loopback-only solo QA entry does not start public auth or multiplayer. Physical mobile and interactive browser Save/Continue/reopen remain separate gates.
+- Fresh local verification: 17/17 Python save tests, all three synthetic fixture checks, Godot 4.7.2 import and native M25 save-contract smoke passed. Expected deliberately failed writes emit warnings; two ObjectDB instances reported at shutdown. Further regression and packaged browser evidence must be recorded separately against the exact commit.
