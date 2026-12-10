@@ -33,6 +33,7 @@ var economy_enabled := false
 var social_ui: CanvasLayer
 var social_enabled := false
 var housing_enabled:=false
+var guild_hall_enabled:=false
 var housing_pending:=false
 var housing_deadline:=0
 var home_ui:CanvasLayer
@@ -53,9 +54,12 @@ func _close_home()->void:
 	last_ack_msec=0
 
 func _request_home(packet:Dictionary)->void:
-	if not housing_enabled or housing_pending or home_active() or not connected or awaiting_character:return
-	if game.in_combat() or _map_id()!="chimecross" or Vector2(game.player.global_position.x+9,game.player.global_position.z-12).length()>3.0:
-		if is_instance_valid(social_ui):social_ui.notice("Approach Bellkeeper Cottage in Chimecross, outside combat.")
+	var guild:bool=packet.get("type","")=="guild_hall_enter"
+	if not (guild_hall_enabled if guild else housing_enabled) or housing_pending or home_active() or not connected or awaiting_character:return
+	var door:=Vector2(21,-177.4) if guild else Vector2(-9,12)
+	var here:Vector3=game.player.global_position
+	if game.in_combat() or _map_id()!=("cloudgrove" if guild else "chimecross") or Vector2(here.x,here.z).distance_to(door)>3.0:
+		if is_instance_valid(social_ui):social_ui.notice("Approach Windwrights Guild in Cloudgrove, outside combat." if guild else "Approach Bellkeeper Cottage in Chimecross, outside combat.")
 		return
 	if cloud_pending:
 		if is_instance_valid(social_ui):social_ui.notice("Save synchronizing; try again shortly.")
@@ -268,7 +272,7 @@ func _equipped_look() -> String:
 	return base
 
 func _join_request() -> Dictionary:
-	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"shared_housing":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
+	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"shared_housing":true,"guild_hall":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
 	request["willowmere"]=true
 	request["companion_visual"]=true
 	request["chorling_authority"]=true
@@ -630,9 +634,10 @@ func _attach_social() -> void:
 	social_ui = preload("res://scripts/world_social_ui.gd").new()
 	add_child(social_ui)
 	social_ui.housing_enabled=housing_enabled
+	social_ui.guild_hall_enabled=guild_hall_enabled
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
-		if packet.get("type","")=="home_enter":
+		if packet.get("type","") in ["home_enter","guild_hall_enter"]:
 			_request_home(packet)
 		else:
 			_send(packet))
@@ -672,13 +677,14 @@ func _warn(msg: String) -> void:
 		print("[Bellroot World] ", msg)
 
 func _send(payload: Dictionary) -> void:
-	if (home_active() or housing_pending) and not payload.get("type","") in ["home_enter","home_input","home_leave"]:return
+	if (home_active() or housing_pending) and not payload.get("type","") in ["home_enter","guild_hall_enter","home_input","home_leave"]:return
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.send_text(JSON.stringify(payload))
 
 func _clear() -> void:
 	_close_home()
 	housing_enabled=false
+	guild_hall_enabled=false
 	if is_instance_valid(game) and is_instance_valid(game.world):
 		Fen.set_shared(game,false)
 	connected = false
@@ -942,6 +948,7 @@ func _receive(data: Dictionary) -> void:
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
 			social_enabled = "persistent_social_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
+			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
 			living_enabled = "living_world_v1" in data.get("features", [])
 			if living_enabled:
@@ -1033,7 +1040,7 @@ func _receive(data: Dictionary) -> void:
 			cloud_ready = false
 			_send({"type":"save_get"})
 		"home_entered":
-			if not housing_pending or not housing_enabled or home_active():return
+			if not housing_pending or not (guild_hall_enabled if data.get("kind","home")=="guild" else housing_enabled) or home_active():return
 			housing_pending=false
 			if is_instance_valid(social_ui):social_ui.panel.hide()
 			home_previous_pause=get_tree().paused
@@ -1054,7 +1061,7 @@ func _receive(data: Dictionary) -> void:
 				game.player.global_position=destination
 				last_server_position=Vector2(destination.x,destination.z)
 				input_sequence=maxi(input_sequence,int(data.get("seq",-1)))
-				if data.get("reason","")=="access_revoked":_warn("Cottage access ended; returned to Chimecross.")
+				if data.get("reason","")=="access_revoked":_warn("Room access ended; returned outdoors.")
 		"position_ack":
 			if server_input_mode and not awaiting_character and not home_active() and not housing_pending and game!=null and game.player!=null:
 				if joined_map!="" and _map_id()!=joined_map:

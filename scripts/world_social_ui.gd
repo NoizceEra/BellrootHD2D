@@ -9,6 +9,7 @@ var pending_meet := ""
 var meet_label := ""
 var viewed_home:Dictionary={}
 var housing_enabled:=false
+var guild_hall_enabled:=false
 var own_handle:=""
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
@@ -164,6 +165,9 @@ func apply_state(data: Dictionary) -> void:
 	var guild: Variant = state.get("guild")
 	if guild is Dictionary:
 		var role := str(guild.get("role","member"))
+		if guild_hall_enabled:
+			_label("Guild Hall: visit the Windwrights Guild doorway in Cloudgrove.")
+			_button(body,"Enter your guild hall",func():requested.emit({"type":"guild_hall_enter"}))
 		_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,int(guild.get("renown",0))])
 		_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
 		for goal in guild.get("restoration",[]):

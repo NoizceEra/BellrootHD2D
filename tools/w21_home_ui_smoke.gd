@@ -56,6 +56,34 @@ func _run()->void:
 	presence._receive({"type":"home_left","reason":"access_revoked","map":"chimecross","instance":"chimecross#1","x":before.x,"z":before.z,"seq":3})
 	await process_frame
 	if not check(not presence.home_active() and not paused and game.player.global_position==before,"permission eviction returns outdoors and unpauses"):return
+
+	presence.guild_hall_enabled=true
+	presence.housing_pending=true
+	var hall:Dictionary=data.duplicate(true)
+	hall.kind="guild"
+	hall.room_id="qa-hall"
+	hall.handle="Lantern Order"
+	hall.read_only=true
+	hall.revision=201
+	hall.guild={"role":"officer","renown":100,"festival":{"name":"Lantern Week","progress":12,"goal":12,"complete":true}}
+	hall.layout={"rug":0,"lantern":0,"planter":1,"archive":1,"chime":1}
+	presence._receive(hall)
+	await process_frame
+	ui=presence.home_ui
+	if not check(presence.home_active() and ui.figures.size()==2 and "Guild Hall" in ui.heading.text and "Officer" in ui.detail.text and "Complete" in ui.detail.text,"guild hall role, restoration and festival"):return
+	var count:int=ui.decor.get_child_count()
+	hall.type="home_state"
+	hall.revision=200
+	hall.guild.role="member"
+	hall.guild.festival.complete=false
+	hall.guild.festival.progress=0
+	hall.layout.erase("chime")
+	presence._receive(hall)
+	if not check(ui.decor.get_child_count()<count and "Member" in ui.detail.text and not "Complete" in ui.detail.text,"festival rollover and changed role"):return
+	presence._receive({"type":"home_left","reason":"access_revoked","map":"chimecross","instance":"chimecross#1","x":before.x,"z":before.z,"seq":3})
+	await process_frame
+	if not check(not presence.home_active() and not paused,"guild hall eviction releases modal"):return
+	print("W22_HALL_UI_PASS: hall role, restoration, festival rollover, eviction")
 	for suffix in ["",".bak",".tmp",".bak.tmp"]:
 		if FileAccess.file_exists(game.save_path+suffix):DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path+suffix))
 	print("W21_HOME_UI_PASS: owner entry, two actors, six furnishings, movement intent, revision, save isolation, eviction and return")

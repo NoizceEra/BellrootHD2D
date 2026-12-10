@@ -309,3 +309,52 @@ test("W21 authenticated cottage transport isolates visitors and restores the ove
   assert.equal(Number(selected.character.pos_x),door[0]);assert.equal(Number(selected.character.pos_z),door[1]);
  }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
 });
+
+test("W22 physical guild hall: membership, restoration, festival and eviction on real sockets",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture();
+ const {startWorldPresence}=require("../world_presence"),{mapConfig,standable}=require("../world_movement");
+ const http=require("node:http"),{WebSocket}=require("ws");
+ const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:r,signingKey:"w22-local-test-signing-key-only-for-sockets",oidcVerifier:{verifyToken:async token=>({issuer:"https://qa.test",subject:token})}});
+ server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const url="ws://127.0.0.1:"+server.address().port,all=[];
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const cfg=mapConfig("cloudgrove"),door=[[21,-177.4],[21,-176.4],[21,-175.4],[20,-177],[22,-177],[21,-174.5]].find(([x,z])=>standable(cfg,x,z));
+ async function join(name){
+  const w=new WebSocket(url),events=[];all.push(w);
+  w.on("message",raw=>events.push(JSON.parse(String(raw))));
+  await new Promise((resolve,reject)=>{w.once("open",resolve);w.once("error",reject)});
+  const send=m=>w.send(JSON.stringify(m));
+  const wait=async(pred,from=0)=>{const end=Date.now()+7000;while(Date.now()<end){const m=events.slice(from).find(pred);if(m)return m;await sleep(20)}throw Error(name+" missing event: "+JSON.stringify(events.slice(-4)))};
+  send({type:"join",name,class_id:"hammer",oidc_token:name,map:"cloudgrove",social:true,guild_hall:true,movement_protocol:"input_v1"});
+  const welcome=await wait(m=>m.type==="welcome");
+  assert(welcome.features.includes("guild_hall_v1"));assert(!welcome.features.includes("shared_housing_v1"));
+  await wait(m=>m.type==="account_ready");send({type:"character_select",character_id:c[name].character_id});await wait(m=>m.type==="progression_state");await sleep(200);
+  return {w,events,send,wait,welcome};
+ }
+ try{
+  assert(door,"guild doorway must be reachable on world collision");
+  for(const n of ["Moss","Fern","Reed"])await r.persistPosition(a[n],c[n].character_id,{x:door[0],z:door[1],regionId:"cloudgrove"});
+  await s.mutate(a.Moss,"guild_create",{name:"Lantern Order"});const guild=(await s.state(a.Moss)).guild.guild_id;
+  await s.mutate(a.Moss,"guild_invite",{handle:"Fern"});await s.mutate(a.Fern,"guild_accept",{guild_id:guild});
+  const moss=await join("Moss"),fern=await join("Fern"),reed=await join("Reed");
+  reed.send({type:"guild_hall_enter"});await reed.wait(m=>m.code==="social_home_unavailable");
+  moss.send({type:"guild_hall_enter",guild_id:guild});await moss.wait(m=>m.code==="social_home_unavailable");
+  moss.send({type:"guild_hall_enter"});const owner=await moss.wait(m=>m.type==="home_entered");
+  assert.equal(owner.kind,"guild");assert.equal(owner.guild.role,"owner");assert.equal(owner.read_only,true);assert.deepEqual(owner.layout,{rug:0});assert(!JSON.stringify(owner).includes(guild));
+  fern.send({type:"guild_hall_enter"});const member=await fern.wait(m=>m.type==="home_entered");
+  assert.equal(member.room_id,owner.room_id);assert.equal(member.guild.role,"member");assert(member.occupants.some(o=>o.name==="Moss"));
+  const reward={accountId:a.Moss,characterId:c.Moss.character_id,quests:{fen_vault_clear:1}};
+  for(let i=0;i<5;i++)await r.applyEarnedReward({...reward,mutationId:randomUUID()});
+  await fern.wait(m=>m.type==="home_state"&&m.guild.renown===25&&m.layout.lantern===0);
+  for(let i=0;i<15;i++)await r.applyEarnedReward({...reward,mutationId:randomUUID()});
+  await fern.wait(m=>m.type==="home_state"&&m.guild.renown===100&&m.guild.festival.complete&&m.layout.chime===1&&m.layout.archive===1);
+  const start=moss.events.length;
+  fern.send({type:"home_input",seq:1,dx:1,dz:0});await moss.wait(m=>m.type==="home_state"&&m.occupants.some(o=>o.name==="Fern"&&o.x>0),start);
+  fern.send({type:"world_interact",target:"harmony_bell"});await fern.wait(m=>m.code==="social_home_active");
+  assert(!reed.events.some(m=>m.type.startsWith("home_")));
+  await s.mutate(a.Moss,"guild_kick",{handle:"Fern"});
+  const left=await fern.wait(m=>m.type==="home_left"&&m.reason==="access_revoked");assert.equal(left.map,"cloudgrove");assert.equal(left.x,door[0]);assert.equal(left.z,door[1]);
+  moss.send({type:"home_leave"});await moss.wait(m=>m.type==="home_left"&&m.reason==="left");assert.equal(world.stats().housing_rooms,0);
+ }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
+});

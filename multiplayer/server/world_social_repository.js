@@ -116,11 +116,32 @@ function createSocialRepository(pool,tx){
   const excess=await rows(c,"SELECT activity_id FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC OFFSET 30",[guild]);
   for(const row of excess)await c.query("DELETE FROM social_guild_activity WHERE activity_id=$1",[row.activity_id]);
  }
- async function guildFestival(guildId){
+ async function guildFestival(guildId,c=pool){
   const festival=festivalWindow();
   // Count immutable, server-issued guild reward receipts rather than the bounded activity log.
-  const progress=await count(pool,"SELECT count(*) AS total FROM social_guild_receipts g JOIN mutation_receipts r ON r.mutation_id=g.mutation_id WHERE g.guild_id=$1 AND r.created_at >= $2 AND r.created_at < $3",[guildId,new Date(festival.start_ms),new Date(festival.end_ms)]);
+  const progress=await count(c,"SELECT count(*) AS total FROM social_guild_receipts g JOIN mutation_receipts r ON r.mutation_id=g.mutation_id WHERE g.guild_id=$1 AND r.created_at >= $2 AND r.created_at < $3",[guildId,new Date(festival.start_ms),new Date(festival.end_ms)]);
   return {...festival,progress,complete:progress>=festival.goal};
+ }
+ // Internal hall authorization uses only the selected character and current
+ // account membership. Never accepts a client guild identifier.
+ async function guildHallAccess(account,character){
+  if(!await ready())fail("social_home_unavailable");
+  return tx(async c=>{
+   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+   if(!await homeFor(c,account,character))fail("social_home_unavailable");
+   const m=await member(c,account);
+   if(!m)fail("social_home_unavailable");
+   const g=await one(c,"SELECT guild_id,name,renown FROM social_guilds WHERE guild_id=$1",[m.guild_id]);
+   if(!g)fail("social_home_unavailable");
+   const renown=Number(g.renown),festival=await guildFestival(g.guild_id,c);
+   const layout={rug:0};
+   if(renown>=25)layout.lantern=0;
+   if(renown>=100){layout.planter=1;layout.archive=1}
+   if(renown>=250)layout.relic=0;
+   if(festival.complete)layout.chime=1;
+   const key="guild:"+g.guild_id;
+   return {ownerAccount:key,ownerCharacter:key,handle:g.name,revision:renown*2+Number(festival.complete),layout,guild:{renown,festival,role:m.role}};
+  });
  }
  async function state(account){
   const prefs=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
@@ -245,6 +266,6 @@ function createSocialRepository(pool,tx){
   for(const [goal,name] of [[25,"Lantern Watch"],[100,"Reedgate Restoration"],[250,"Bellkeeper Order"]])if(old<goal&&old+points>=goal)await activity(c,m.guild_id,account,"restoration","Completed "+name+".");
   await activity(c,m.guild_id,account,"renown","Earned "+points+" guild renown.");
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView,homeAccess};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess};
 }
 module.exports={createSocialRepository,festivalWindow};

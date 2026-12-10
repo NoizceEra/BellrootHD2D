@@ -83,7 +83,6 @@ func _ready()->void:
 	camera.look_at(Vector3(0,.5,0))
 	camera.current=true
 	view.size_changed.connect(func():camera.size=maxf(15.5,15.5*float(view.size.y)/maxf(1.0,float(view.size.x))))
-	_build()
 	var movement:=HBoxContainer.new()
 	column.add_child(movement)
 	for spec in [["West",Vector2(-1,0)],["North",Vector2(0,-1)],["South",Vector2(0,1)],["East",Vector2(1,0)]]:
@@ -97,7 +96,7 @@ func _ready()->void:
 			if held==direction:held=Vector2.ZERO)
 		movement.add_child(b)
 	var exit_button:=Button.new()
-	exit_button.text="Return to Chimecross"
+	exit_button.text="Return outdoors"
 	exit_button.custom_minimum_size.y=38
 	exit_button.pressed.connect(leave)
 	column.add_child(exit_button)
@@ -116,7 +115,7 @@ func _box(parent:Node3D,at:Vector3,size:Vector3,color:Color)->MeshInstance3D:
 	parent.add_child(node)
 	return node
 
-func _build()->void:
+func _build(kind:String)->void:
 	for x in range(12):
 		_box(room,Vector3(x-5.5,-.15,0),Vector3(.98,.28,9),Color("8a674b") if x%2 else Color("9b7653"))
 	_box(room,Vector3(0,1.3,-4.65),Vector3(12.4,2.6,.3),Color("c8b597"))
@@ -124,16 +123,24 @@ func _build()->void:
 		_box(room,Vector3(side*6.15,.7,0),Vector3(.3,1.4,9),Color("80624b"))
 	for x in [-3.5,0.0,3.5]:
 		_box(room,Vector3(x,1.65,-4.47),Vector3(.95,.85,.12),Color("92c9b4"))
-	# Cot and table match server ROOM blockers.
-	_box(room,Vector3(-4.6,.25,-3),Vector3(1.1,.5,2),Color("66452f"))
-	_box(room,Vector3(-4.6,.57,-2.92),Vector3(1.0,.14,1.5),Color("557d83"))
-	_box(room,Vector3(-4.6,.66,-3.7),Vector3(.8,.16,.35),Color("e2d5b2"))
-	_box(room,Vector3(2.8,.7,-1.2),Vector3(1.6,.12,1),Color("715136"))
-	for x in [-.65,.65]:
-		_box(room,Vector3(2.8+x,.35,-1.2),Vector3(.12,.7,.8),Color("715136"))
+	# Furniture matches the two server room geometries.
+	if kind=="guild":
+		for x in [-3.0,3.0]:
+			_table(Vector3(x,0,-1.8))
+		_box(room,Vector3(0,.3,-3.8),Vector3(2.0,.6,.65),Color("82603d"))
+	else:
+		_box(room,Vector3(-4.6,.25,-3),Vector3(1.1,.5,2),Color("66452f"))
+		_box(room,Vector3(-4.6,.57,-2.92),Vector3(1.0,.14,1.5),Color("557d83"))
+		_box(room,Vector3(-4.6,.66,-3.7),Vector3(.8,.16,.35),Color("e2d5b2"))
+		_table(Vector3(2.8,0,-1.2))
 	_box(room,Vector3(0,.025,3.8),Vector3(1.6,.05,.85),Color("97bf91"))
 	decor=Node3D.new()
 	room.add_child(decor)
+
+func _table(at:Vector3)->void:
+	_box(room,at+Vector3(0,.7,0),Vector3(1.6,.12,1),Color("715136"))
+	for x in [-.65,.65]:
+		_box(room,at+Vector3(x,.35,0),Vector3(.12,.7,.8),Color("715136"))
 
 func _decorate(layout:Dictionary)->void:
 	for node in decor.get_children():
@@ -169,10 +176,17 @@ func _decorate(layout:Dictionary)->void:
 
 func apply_state(data:Dictionary,local_name:String,calling:String)->void:
 	if room_id!="" and str(data.get("room_id",""))!=room_id:return
+	var kind:=str(data.get("kind","home"))
+	if room_id=="":_build(kind)
 	room_id=str(data.get("room_id",""))
-	heading.text=str(data.get("handle","Bellkeeper"))+"'s cottage"
+	heading.text=str(data.get("handle","Bellkeeper"))+(" / Guild Hall" if kind=="guild" else "'s cottage")
 	var occupants:Array=data.get("occupants",[])
 	detail.text="%s | %d / 8 adventurers" % ["Guest visit" if data.get("read_only",true) else "Your home",occupants.size()+1]
+	if kind=="guild":
+		var guild:Dictionary=data.get("guild",{})
+		var festival:Dictionary=guild.get("festival",{})
+		detail.text="%s | %d renown | %d / 8" % [str(guild.get("role","member")).capitalize(),int(guild.get("renown",0)),occupants.size()+1]
+		detail.text+="\n%s: %d/%d%s" % [str(festival.get("name","Festival")),int(festival.get("progress",0)),int(festival.get("goal",0))," Complete" if festival.get("complete",false) else ""]
 	var next_revision:=int(data.get("revision",-1))
 	if next_revision!=revision:
 		revision=next_revision
