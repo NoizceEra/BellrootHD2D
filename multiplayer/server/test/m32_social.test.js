@@ -60,15 +60,27 @@ test("guild consent, case-insensitive names, leadership and membership authoriza
   assert.equal((await s.state(a.Fern)).guild,null);
  }finally{await r.close()}
 });
+test("weekly festivals rotate on Monday UTC with a bounded repeating schedule",()=>{
+ const {festivalWindow}=require("../world_social_repository");
+ const before=festivalWindow(Date.UTC(2026,11,6,23,59,59));
+ const after=festivalWindow(Date.UTC(2026,11,7));
+ assert.equal(before.end_ms,after.start_ms);assert.notEqual(before.id,after.id);
+ assert.notEqual(before.name,after.name);
+ assert.equal(festivalWindow(Date.UTC(2026,11,28)).name,after.name);
+});
 test("server-earned guild renown is atomic with reward receipt and cannot replay",async()=>{
  const {repository:r,social:s,accounts:a,chars:c}=await fixture();
  try{
   await s.mutate(a.Moss,"guild_create",{name:"Root Guild"});
   const args={accountId:a.Moss,characterId:c.Moss.character_id,mutationId:randomUUID(),xp:30,coins:6,quests:{grove_vigil:1}};
+  assert.equal((await s.state(a.Moss)).guild.festival.progress,0);
   await r.applyEarnedReward(args);await r.applyEarnedReward(args);
+  assert.equal((await s.state(a.Moss)).guild.festival.progress,1);
   assert.equal((await s.state(a.Moss)).guild.renown,2);
   await r.applyEarnedReward({...args,mutationId:randomUUID(),quests:{underroot_clear:1}});
   assert.equal((await s.state(a.Moss)).guild.renown,7);
+  assert.equal((await s.state(a.Moss)).guild.festival.progress,2);
+  assert.equal((await s.state(a.Moss)).guild.festival.complete,false);
   assert.equal((await s.state(a.Moss)).guild.activity.filter(e=>e.event_kind==="renown").length,2);
   await assert.rejects(r.applyEarnedReward({...args,accountId:a.Fern,mutationId:randomUUID()}),/character_not_found/);
  }finally{await r.close()}
