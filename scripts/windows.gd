@@ -60,10 +60,28 @@ func open(new_mode: String, who := "", start := 0) -> void:
 	visible = true
 	hud.close_overlays()
 	redraw()
+	call_deferred("_focus_first_control")
 
 func close() -> void:
 	visible = false
 	mode = ""
+
+func _focus_first_control() -> void:
+	var first := _first_focusable(body)
+	if first != null:
+		first.grab_focus()
+
+func _first_focusable(node: Node) -> Control:
+	for child in node.get_children():
+		if child is Control:
+			var control := child as Control
+			if control.is_visible_in_tree() and control.focus_mode != Control.FOCUS_NONE:
+				if not (control is BaseButton and (control as BaseButton).disabled):
+					return control
+		var nested := _first_focusable(child)
+		if nested != null:
+			return nested
+	return null
 
 func toggle(new_mode: String) -> void:
 	if visible and mode == new_mode:

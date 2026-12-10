@@ -90,6 +90,8 @@ var select_panel: Control
 var pause_menu: Control
 var vignette: ColorRect
 var continue_button: Button
+var new_journey_button: Button
+var pause_resume_button: Button
 var hurt := 0.0
 var toast_time := 0.0
 var banner_time := 0.0
@@ -754,11 +756,13 @@ func _build_title() -> void:
 	continue_button = _button(menu, "Continue", func(): game.load_game())
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
-	_button(menu, "New Journey", func(): show_select()).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	new_journey_button = _button(menu, "New Journey", func(): show_select())
+	new_journey_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if not OS.has_feature("web"):
 		_button(menu, "Quit", func(): get_tree().quit()).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_build_select()
 	_build_pause()
+	call_deferred("_focus_title")
 
 func _build_select() -> void:
 	var sv := _screen(0.86)
@@ -812,7 +816,7 @@ func _build_pause() -> void:
 	_heading(pv, "Bellkeeper's Rest", 34, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_centre_text(pv, "Your journey waits here.", 15, Color("e6d5b1"))
 	divider(pv)
-	_button(pv, "Resume", func(): set_paused(false))
+	pause_resume_button = _button(pv, "Resume", func(): set_paused(false))
 	_button(pv, "Options", func():
 		set_paused(false)
 		open_menu("options"))
@@ -834,7 +838,8 @@ func _build_pause() -> void:
 		var cb := CheckButton.new()
 		cb.text = opt[1]
 		cb.button_pressed = game.options[opt[0]]
-		cb.focus_mode = Control.FOCUS_NONE
+		cb.focus_mode = Control.FOCUS_ALL
+		cb.custom_minimum_size.y = 44
 		cb.toggled.connect(func(on):
 			game.options[opt[0]] = on
 			game.apply_options())
@@ -890,6 +895,16 @@ func close_overlays() -> void:
 func show_select() -> void:
 	select_panel.visible = true
 	_size_cards()
+	if not select_cards.is_empty():
+		call_deferred("_focus_control", select_cards[0])
+
+func _focus_control(control: Control) -> void:
+	if is_instance_valid(control) and control.is_visible_in_tree() and control.focus_mode != Control.FOCUS_NONE:
+		if not (control is BaseButton and (control as BaseButton).disabled):
+			control.grab_focus()
+
+func _focus_title() -> void:
+	_focus_control(continue_button if not continue_button.disabled else new_journey_button)
 
 ## The five calling cards share whatever width the screen has.
 func _size_cards() -> void:
@@ -993,6 +1008,8 @@ func blocking() -> bool:
 func set_paused(on: bool) -> void:
 	pause_menu.visible = on
 	get_tree().paused = on
+	if on:
+		call_deferred("_focus_control", pause_resume_button)
 
 func escape() -> void:
 	if skill_panel.visible:
@@ -1031,6 +1048,7 @@ func _show_map(on: bool) -> void:
 	map_legend.visible = on
 	if not on:
 		return
+	call_deferred("_focus_control", map_close)
 	var view := root.get_viewport_rect().size
 	var shape := Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
 	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 150.0) / shape)
