@@ -161,6 +161,8 @@ static func valid(data: Variant) -> bool:
 				return false
 			if not ["orchard_marker","root_tablet","fog_milestone","rime_reliquary","storm_lens"].all(func(id): return id in restored):
 				return false
+		if r.has("oath_trial") and (not r.has("legacy_oath") or r.oath_trial!=r.legacy_oath or not r.oath_trial in ["keepers","wayfarers"]):
+			return false
 	for id in FLAG_OBJECTS:
 		if flags.has(id) and not flags[id] is Dictionary:
 			return false

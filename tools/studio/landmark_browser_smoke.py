@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 with tempfile.TemporaryDirectory(prefix="bellroot-w24-") as temp:
     dest = Path(temp)
     (dest / "package.json").write_text('{"type":"commonjs"}', encoding="utf-8")
-    for rel in ["tools/studio", "tools/fixtures", "multiplayer/server/content", "content/regions"]:
+    for rel in ["tools/studio", "tools/fixtures", "multiplayer/server/content", "content/regions", "content/narrative"]:
         shutil.copytree(ROOT / rel, dest / rel)
     for rel in ["tools/bellroot_content.js", "scripts/world_content_ids.gd"]:
         file = dest / rel
@@ -59,9 +59,24 @@ with tempfile.TemporaryDirectory(prefix="bellroot-w24-") as temp:
                 panel.get_by_text("Previous layout restored.").wait_for()
                 assert json.loads(source.read_text(encoding="utf-8")) == before
                 assert label.input_value() == original
+            greeting = page.get_by_label("Greeting: lantern-keeper")
+            greeting.wait_for()
+            old = greeting.input_value()
+            story = dest / "content/narrative/renaissance.json"
+            before = json.loads(story.read_text(encoding="utf-8"))
+            greeting.fill(old+" QA")
+            page.get_by_role("button",name="Validate narrative",exact=True).click()
+            page.get_by_label("Validated narrative changes").get_by_text(old+" QA",exact=False).wait_for()
+            page.get_by_role("button",name="Apply narrative locally",exact=True).click()
+            page.get_by_text("Narrative applied locally.",exact=True).wait_for()
+            assert json.loads(story.read_text(encoding="utf-8"))["npcs"]["lantern-keeper"] == old+" QA"
+            page.get_by_role("button",name="Rollback narrative",exact=True).click()
+            page.get_by_text("Previous narrative restored.",exact=True).wait_for()
+            assert json.loads(story.read_text(encoding="utf-8")) == before
+            assert greeting.input_value() == old
             assert not errors,errors
             browser.close()
-        print("W24_LANDMARK_BROWSER_PASS: both live module copies validated, applied and restored in a real browser")
+        print("W24_LANDMARK_BROWSER_PASS: both live module copies validated, applied and restored; W24_NARRATIVE_BROWSER_PASS")
     finally:
         server.terminate()
         server.wait(timeout=10)

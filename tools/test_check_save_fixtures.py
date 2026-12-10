@@ -124,6 +124,16 @@ class SaveFixtureChecks(unittest.TestCase):
         self.invalid("flags", "renaissance", {"expeditions": 0, "expedition_seals": ["sunken"]})
         self.invalid("flags", "renaissance", {"legacy_oath": "keepers", "pledge": "keepers"})
 
+    def test_w23_oath_trial(self):
+        sites = ["orchard_marker", "root_tablet", "fog_milestone", "rime_reliquary", "storm_lens"]
+        seals = ["siltvault", "sunken", "forge", "deep"]
+        for oath in ("keepers", "wayfarers"):
+            flags = {"restored_sites": sites, "renaissance": {"expeditions": 4, "expedition_seals": seals, "pledge": oath, "legacy_oath": oath, "oath_trial": oath}}
+            self.valid({"flags": flags})
+            flags["renaissance"]["oath_trial"] = "invalid"
+            self.assertTrue(check_save({**BASE, "flags": flags}))
+        self.invalid("flags", "renaissance", {"oath_trial": "keepers"})
+
     def test_bad_root(self):
         self.assertTrue(check_save(["not a save"]))
 

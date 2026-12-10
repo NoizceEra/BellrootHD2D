@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,"../.."),{content}=require("../../multiplayer/
 test("Studio local security, draft validation, persistence, confirmed apply and reset",async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"bellroot-studio-test-"));
  fs.writeFileSync(path.join(dir,"package.json"),JSON.stringify({type:"commonjs"}));
- const files=["tools/fixtures/willowmere_pilot.json","content/regions/silverwind_gardens.json","content/regions/willowmere_reedgate.json","content/regions/willowmere_lilyglass.json","tools/bellroot_content.js","tools/studio/server.js","tools/studio/region_draft.js","tools/studio/index.html","tools/studio/style.css","tools/studio/app.js","tools/studio/workbench.js","multiplayer/server/world_content.js","multiplayer/server/world_movement.js","multiplayer/server/chimecross_collision.json","multiplayer/server/cloudgrove_collision.json","multiplayer/server/reedmarsh_collision.json","multiplayer/server/willowmere_collision.json","multiplayer/server/settlement_collision.json","multiplayer/server/native_static_collision.json","multiplayer/server/content/world.json","multiplayer/server/content/compatibility.json","scripts/world_content_ids.gd"];
+ const files=["content/narrative/renaissance.json","tools/studio/narrative_draft.js","tools/fixtures/willowmere_pilot.json","content/regions/silverwind_gardens.json","content/regions/willowmere_reedgate.json","content/regions/willowmere_lilyglass.json","tools/bellroot_content.js","tools/studio/server.js","tools/studio/region_draft.js","tools/studio/index.html","tools/studio/style.css","tools/studio/app.js","tools/studio/workbench.js","multiplayer/server/world_content.js","multiplayer/server/world_movement.js","multiplayer/server/chimecross_collision.json","multiplayer/server/cloudgrove_collision.json","multiplayer/server/reedmarsh_collision.json","multiplayer/server/willowmere_collision.json","multiplayer/server/settlement_collision.json","multiplayer/server/native_static_collision.json","multiplayer/server/content/world.json","multiplayer/server/content/compatibility.json","scripts/world_content_ids.gd"];
  for(const id of Object.keys(content.callings))files.push("art/heroes/"+id+".png");
  for(const id of new Set(["imp","golem","boss","wisp",...Object.values(content.regions).flatMap(r=>r.enemies.map(e=>e[2]))]))files.push("art/enemies/"+id+".png");
  for(const f of files){const dest=path.join(dir,f);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,f),dest)}
@@ -43,6 +43,21 @@ test("Studio local security, draft validation, persistence, confirmed apply and 
    assert.equal((await post("region-rollback",{id,revision:v.body.revision,confirm:"ROLLBACK REGION LOCALLY"})).status,200);
    assert.deepEqual(await get("region-edit?id="+id),original);
   }
+  const story=await get("narrative-edit"),storyDraft=structuredClone(story);
+  storyDraft.content.npcs["lantern-keeper"]+=" QA";
+  storyDraft.content.quests.m24_watch.ask+=" QA";
+  const invalidStory=structuredClone(storyDraft);invalidStory.content.quests.m24_watch.reward=1000;
+  assert.equal((await post("narrative-validate",{draft:invalidStory})).status,400);
+  const missing=structuredClone(storyDraft);delete missing.content.npcs.osier;
+  assert.equal((await post("narrative-validate",{draft:missing})).status,400);
+  const control=structuredClone(storyDraft);control.content.npcs.osier="bad\nline";
+  assert.equal((await post("narrative-validate",{draft:control})).status,400);
+  const sv=await post("narrative-validate",{draft:storyDraft});assert.equal(sv.status,200);assert.equal(sv.body.details.length,2);
+  assert.equal((await post("narrative-apply",{draft:storyDraft,revision:sv.body.revision})).status,400);
+  assert.equal((await post("narrative-apply",{draft:storyDraft,revision:sv.body.revision,confirm:"APPLY NARRATIVE LOCALLY"})).status,200);
+  assert.equal((await post("narrative-validate",{draft:storyDraft})).status,400);
+  assert.equal((await post("narrative-rollback",{revision:sv.body.revision,confirm:"ROLLBACK NARRATIVE LOCALLY"})).status,200);
+  assert.deepEqual(await get("narrative-edit"),story);
   const pd=await get("pilot-draft"),edited=structuredClone(pd.draft);
   edited.layout.objects[1].position[0]+=.1;
   const pv=await post("pilot-validate",{draft:edited});assert.equal(pv.status,200);assert.deepEqual(pv.body.changes,["placement 2"]);

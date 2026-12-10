@@ -117,6 +117,8 @@ def check_save(data):
                     or not valid_seals or len(seals) != len(allowed) or not isinstance(sites, list)
                     or not all(x in sites for x in ("orchard_marker", "root_tablet", "fog_milestone", "rime_reliquary", "storm_lens"))):
                 issues.append("flags.renaissance legacy oath requirements not met")
+        if "oath_trial" in ren and (ren["oath_trial"] not in ("keepers", "wayfarers") or ren["oath_trial"] != ren.get("legacy_oath")):
+            issues.append("flags.renaissance oath trial requirements not met")
     for field in sorted(FLAG_OBJECTS):
         if field in flags and not isinstance(flags[field], dict):
             issues.append(f"flags.{field} must be an object")

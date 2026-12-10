@@ -3,6 +3,7 @@ extends PanelContainer
 
 const Data := preload("res://scripts/data.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
+const Narrative := preload("res://scripts/narrative_copy.gd")
 const LootGuide := preload("res://scripts/loot_guide.gd")
 const Items := preload("res://scripts/items.gd")
 const LodgeLife := preload("res://scripts/lodge_life.gd")
@@ -527,7 +528,9 @@ func _talk() -> void:
 		face.texture = preload("res://scripts/hero.gd").portrait(n.sheet)
 		row.add_child(face)
 	var col := _col(row, 440.0, 10)
-	_text(col, n.get("after_line", {}).get(game.flags.sky, n.line), 16, Color("f4ead4"), 440.0)
+	_text(col, n.get("after_line", {}).get(game.flags.sky, Narrative.greeting(npc,n.line)), 16, Color("f4ead4"), 440.0)
+	var oath_line:=Renaissance.oath_response(game.flags,npc)
+	if oath_line!="":_text(col,oath_line,14,Color("ffe08a"),440.0)
 	var response: String = Community.reaction(game.flags, npc)
 	if response != "":
 		_text(col, response, 14, Color("a8eac9"), 440.0)
@@ -1074,6 +1077,17 @@ func _chronicles() -> void:
 			_button(body,"Claim legendary relic",func(): _journey_action(func(): return Renaissance.claim_legacy(game.flags)),260.0,Renaissance.can_claim_legacy(game.flags))
 	else:
 		_text(body,"Keepers: Rootborn Bell. Wayfarers: Rootborn Heart.",14,Color("c8c0e0"),340.0)
+	var trial:=Renaissance.oath_trial(game.flags)
+	if not trial.is_empty():
+		hud.divider(body)
+		hud._heading(body,trial.name,19,Color("ffd84a"))
+		_text(body,"Optional solo Unrung Deep trial: all six floors, different formations and guardian warnings. Level 44. Earn a one-time title and 600 Chimes.",14,Color("c8c0e0"),340.0)
+		if Renaissance.trial_completed(game.flags):
+			_text(body,"Title earned: "+trial.title,15,Color("bfe8c0"),340.0)
+		else:
+			_text(body,"Approach the Unrung Deep entrance, abandon or claim other contracts, then begin here. Leaving early does not count.",13,Color("c8c0e0"),340.0)
+			_button(body,"Begin oath trial",func():
+				if game.dungeon.enter("deep",true):close(),260.0,Renaissance.can_trial(game.flags,game.player.level) and game.dungeon.door_here()=="deep" and not game.dungeon.inside())
 func _loot_bestiary() -> void:
 	hud._heading(body, "Monster Drop Guide", 19, Color("ffd84a"))
 	_text(body, "Solo world loot rules. Shared-world rewards are separate. Gear tiers: 1 below Lv18, 2 at Lv18, 3 at Lv30, 4 at Lv42.", 13, Color("c8c0e0"), 340.0)

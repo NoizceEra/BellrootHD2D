@@ -27,6 +27,8 @@ static func first_clear_bonus(which: String, previous_clears: int) -> Dictionary
 var game: Node
 var id := "belfry"
 var expedition_modifier := ""
+var oath_trial_active:=false
+var oath_trial_clears:=0
 var floor_no := 0        # 0 while outside
 var foes: Array = []
 var cleared := false
@@ -59,7 +61,7 @@ func final_floor() -> bool:
 func start_floor() -> int:
 	return int(game.flags.belfry) / 5 * 5 + 1 if id == "belfry" else 1
 
-func enter(which := "belfry") -> bool:
+func enter(which := "belfry",trial:=false) -> bool:
 	if inside() or not game.player.alive or not Zones.DUNGEONS.has(which):
 		return false
 	if which=="siltvault" and Fen.shared_active(game):
@@ -68,7 +70,12 @@ func enter(which := "belfry") -> bool:
 		return game._deny("Restore the Listening Waters and reach level 14 first")
 	if game.in_combat():
 		return game._deny("Cannot enter while in combat")
-	game.save_game()
+	if trial and (which!="deep" or door_here()!="deep" or not Renaissance.can_trial(game.flags,game.player.level) or (is_instance_valid(game.shared_presence) and (game.shared_presence.connected or game.shared_presence.connecting))):
+		return game._deny("The oath trial requires a completed legacy, level 44, solo play and the Unrung Deep doorway")
+	if trial and not game.save_game():return game._deny("Could not save the trial checkpoint")
+	if not trial:game.save_game()
+	oath_trial_active=trial
+	oath_trial_clears=0
 	id = which
 	expedition_modifier = Renaissance.modifier(game.flags,id)
 	_move(centre() + Vector3(0, 0, 2.5))
@@ -100,11 +107,15 @@ func build_floor(n: int) -> void:
 	var lineup: Array
 	if boss_floor:
 		encounter = {}
+		if oath_trial_active:
+			var profile:=Renaissance.trial_profile(game.flags,n)
+			encounter=Encounters.make_plan(id,n,info().foes,0,profile)
+			hazard_time=Encounters.FIRST_DELAY
 		var guardian: String = BOSSES[(n / 5 - 1) % BOSSES.size()] if id == "belfry" else info().boss
 		lineup = [{"kind": guardian, "spot": Vector2(0, -2.0)}]
 	else:
 		var count := mini(7, 3 + n / 3 if id == "belfry" else 3 + n)
-		encounter = Encounters.make_plan(id, n, info().foes, count, expedition_modifier)
+		encounter = Encounters.make_plan(id, n, info().foes, count, Renaissance.trial_profile(game.flags,n) if oath_trial_active else expedition_modifier)
 		lineup = encounter.foes
 		hazard_time = Encounters.FIRST_DELAY
 	for i in lineup.size():
@@ -116,7 +127,7 @@ func build_floor(n: int) -> void:
 		if not boss_floor and elite_floor and i == lineup.size() - 1:
 			foe.make_elite()
 		foes.append(foe)
-	var introduction: String = "A guardian echo wakes" if boss_floor else "%s: %s" % [encounter.name, encounter.tip]
+	var introduction: String = "A guardian echo wakes" if boss_floor and not oath_trial_active else "%s: %s" % [encounter.name, encounter.tip]
 	game.hud.banner("%s  -  floor %d" % [info().name, n], introduction)
 
 func remaining() -> int:
@@ -167,6 +178,7 @@ func _reset_hazard() -> void:
 func _reward() -> void:
 	cleared = true
 	_reset_hazard()
+	if oath_trial_active and game.player.alive and floor_no==oath_trial_clears+1:oath_trial_clears+=1
 	var coins: int = 12 * floor_no if id == "belfry" else (6 + info().level) * floor_no
 	game.flags.coins += coins
 	var got := "+%d Chimes" % coins
@@ -188,9 +200,19 @@ func _reward() -> void:
 			got += "   Expedition ready to claim"
 		if id == "undercroft":
 			game.town.gain_rep(60)
+	var trial_reward:=false
+	var prior_coins:int=game.flags.coins
+	if oath_trial_active and final_floor() and oath_trial_clears==info().floors:
+		trial_reward=Renaissance.complete_trial(game.flags,game.player.level,oath_trial_clears)
+	if not game.save_game() and trial_reward:
+		game.flags.coins=prior_coins
+		Renaissance.state(game.flags).erase("oath_trial")
+		trial_reward=false
+		game._deny("Oath trial reward could not be saved; retry the trial after restoring save access")
+	if trial_reward:
+		got+="   Oath fulfilled: +%d Chimes" % Renaissance.OATH_TRIAL_COINS
 	game.sfx.play("level")
 	game.hud.banner("%s conquered" % info().name if final_floor() else "Floor %d cleared" % floor_no, got)
-	game.save_game()
 
 ## Deeper places give better gear.
 func reward_tier() -> int:
@@ -225,6 +247,8 @@ func leave(home := true) -> void:
 	encounter = {}
 	floor_no = 0
 	expedition_modifier = ""
+	oath_trial_active=false
+	oath_trial_clears=0
 	if home:
 		_move(info().door + Vector3(0, 0, 1.4))
 		game.save_game()
@@ -273,7 +297,7 @@ func interact() -> bool:
 	return false
 
 func objective() -> Array:
-	var title := "%s  -  floor %d" % [info().name, floor_no]
+	var title := "%s  -  floor %d" % [Renaissance.oath_trial(game.flags).get("name",info().name) if oath_trial_active else info().name, floor_no]
 	var note: String = "Best floor %d" % int(game.flags.belfry) if id == "belfry" else "Floor %d of %d" % [floor_no, info().floors]
 	if cleared:
 		if final_floor():

@@ -285,7 +285,7 @@ func quest_of(npc: String) -> String:
 func quest_data(q: String) -> Dictionary:
 	if q == "bounty":
 		return Items.BOUNTIES[int(game.flags.bounty) % Items.BOUNTIES.size()]
-	return Items.QUESTS[q]
+	return preload("res://scripts/narrative_copy.gd").quest(q,Items.QUESTS[q])
 
 func progress(q: String) -> int:
 	var d := quest_data(q)

@@ -136,6 +136,39 @@ const Workbench=(()=>{
     const rollback=c.button("Rollback last apply",()=>c.act(async()=>{if(!window.confirm("Restore the previous local layout?"))return;await c.api("region-rollback",{id,revision:draft.baseRevision,confirm:"ROLLBACK REGION LOCALLY"});await load();status.textContent="Previous layout restored."}));
     await load();panel.append(select,label,...coords,edit,validate,apply,rollback,status,preview);p.append(panel);
    }
+   // Narrative copy editor uses its own revision and confirmation; no gameplay fields.
+   const story=c.el("section",undefined,"panel section");
+   story.append(c.el("h3","Narrative workshop"),c.el("p","Edit existing greetings and quest briefs. Stable IDs, objectives and rewards are protected."));
+   p.append(story);
+   let storyDraft=await c.api("narrative-edit"),storyRevision=null;
+   const storyStatus=c.el("p","No validated narrative changes yet."),storyPreview=c.el("div",undefined,"objective-card"),storyFields=c.el("div",undefined,"fields");
+   storyPreview.setAttribute("aria-label","Validated narrative changes");
+   const invalidateStory=()=>{storyRevision=null;storyPreview.replaceChildren();storyStatus.textContent="Draft changed; validate before apply."};
+   function storyInput(label,value,update,max){
+    const wrap=c.el("label",label),input=c.el("textarea");
+    input.value=value;input.maxLength=max;input.setAttribute("aria-label",label);
+    input.oninput=()=>{update(input.value);invalidateStory()};wrap.append(input);storyFields.append(wrap);
+   }
+   function drawStory(){
+    storyFields.replaceChildren();
+    for(const [id,value] of Object.entries(storyDraft.content.npcs))storyInput("Greeting: "+id,value,v=>storyDraft.content.npcs[id]=v,300);
+    for(const [id,record] of Object.entries(storyDraft.content.quests)){
+     storyInput("Quest name: "+id,record.name,v=>record.name=v,80);
+     storyInput("Quest brief: "+id,record.ask,v=>record.ask=v,400);
+    }
+   }
+   drawStory();
+   story.append(storyFields,c.button("Validate narrative",()=>c.act(async()=>{
+    invalidateStory();const result=await c.api("narrative-validate",{draft:storyDraft});storyRevision=result.revision;
+    storyStatus.textContent=result.details.length+" validated text changes";
+    for(const d of result.details)storyPreview.append(c.el("p",d.kind+" / "+d.id+" / "+d.field),c.el("p",d.before+" ? "+d.after));
+   })),c.button("Apply narrative locally",()=>c.act(async()=>{
+    if(!storyRevision||!window.confirm("Apply validated narrative text to local source?"))return;
+    storyDraft=await c.api("narrative-apply",{draft:storyDraft,revision:storyRevision,confirm:"APPLY NARRATIVE LOCALLY"});drawStory();invalidateStory();storyStatus.textContent="Narrative applied locally.";
+   })),c.button("Rollback narrative",()=>c.act(async()=>{
+    if(!window.confirm("Restore previous narrative text?"))return;
+    storyDraft=await c.api("narrative-rollback",{revision:storyDraft.baseRevision,confirm:"ROLLBACK NARRATIVE LOCALLY"});drawStory();invalidateStory();storyStatus.textContent="Previous narrative restored.";
+   })),storyStatus,storyPreview);
    if(layouts.pilot){
     const model=await c.api("pilot-draft");if(!root.isConnected)return;
     let draft=structuredClone(model.draft);
