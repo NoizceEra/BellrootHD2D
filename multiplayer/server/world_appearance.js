@@ -45,4 +45,32 @@ function sanitizeLook(look, classId, field=false) {
  return look;
 }
 function appearanceFor(look,field){return field?look:look.split("|")[0]}
-module.exports={sanitizeLook,appearanceFor,FIELD_SLOTS};
+// Shared entitlements are independent of offline achievements.
+const EARNED=Object.freeze({
+ "wayfarer-coat":["chimecross_beacons",1],"wayfarer-hat":["chimecross_beacons",1],
+ "hearth-apron":["tailoring",5],"reedmerchant-vest":["tailoring",15],"reedbrim-hat":["tailoring",15],
+ "archive-robe":["research_pealbud",3],"lotus-oracle-staff":["research_pealbud",3],
+ "marsh-scout":["reedmarsh_vigil",1],"thornsong-bow":["reedmarsh_vigil",1],
+ "rootwarden-mail":["grove_vigil",3],"rootwarden-crest":["grove_vigil",3],"galevine-hook":["grove_vigil",3],
+ "shell-knight":["fen_sluice_vigil",2],"shellguard-boots":["fen_sluice_vigil",2],
+ "guard-greaves":["underroot_clear",1],"shellforge-hammer":["underroot_clear",1],
+ "royal-guardian":["underroot_clear",3],"royal-laurel":["underroot_clear",3],"briar-rapier":["underroot_clear",3],
+ "blossom-festival":["tailoring",40],"blossom-crown":["tailoring",40],
+ "fishermans-oilcoat":["fen_sluice_vigil",3],"fisher-waders":["fen_sluice_vigil",3],"reedharvest-hook":["fen_sluice_vigil",3],
+ "snowbough-parka":["tailoring",100],"snowbough-bonnet":["tailoring",100],"snowbough-boots":["tailoring",100],
+ "lantern-guard":["harmony_vigil",3],"sunbell-diadem":["harmony_vigil",3],
+ "ember-sentinel":["smithing",40],"amberglass-sword":["smithing",40],"bellfoundry-maul":["smithing",40],
+ "cloudpilgrim-mantle":["cloudgrove_beacons",3],"starbloom-scepter":["cloudgrove_beacons",3],"silverwing-bow":["cloudgrove_beacons",3]
+});
+function wardrobeOwned(progress,id){
+ if(!Object.hasOwn(EARNED,id))return true;
+ const [key,min]=EARNED[id],n=["smithing","tailoring"].includes(key)?progress?.professionMastery?.[key]:progress?.quests?.[key];
+ return Number.isSafeInteger(n)&&n>=min;
+}
+function wardrobeState(progress){return {owned:Object.keys(EARNED).filter(id=>wardrobeOwned(progress,id)),locked:Object.keys(EARNED).filter(id=>!wardrobeOwned(progress,id))}}
+function authorizedLook(look,progress){
+ const [base,suffix]=look.split("|");if(!suffix)return base;
+ const slots=suffix.split(",").map(id=>wardrobeOwned(progress,id)?id:"");
+ return slots.some(Boolean)?base+"|"+slots.join(","):base;
+}
+module.exports={sanitizeLook,appearanceFor,FIELD_SLOTS,EARNED,wardrobeOwned,wardrobeState,authorizedLook};

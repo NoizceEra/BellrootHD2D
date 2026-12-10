@@ -12,9 +12,18 @@ const {content}=require("./world_content");
 const {combat}=content;
 const Chorlings=require("./world_chorlings");
 const CLASS_DAMAGE=Object.freeze(Object.fromEntries(Object.entries(combat.callings).map(([id,c])=>[id,c.damage])));
-const SKILL_MULTIPLIER=Object.freeze(combat.slots.map(s=>s.multiplier));
+const SKILL_MULTIPLIER=Object.freeze([...combat.slots.map(s=>s.multiplier),1.35,1.75]);
 const SKILL_NAMES=Object.freeze(Object.fromEntries(Object.entries(combat.callings).map(([id,c])=>[id,c.names])));
 const SKILL_COOLDOWNS=Object.freeze(Object.fromEntries(Object.entries(combat.callings).map(([id,c])=>[id,c.cooldowns])));
+const ADVANCED_NAMES=Object.freeze({bellstaff:["Echo Lance","Great Toll"],bow:["Briar Volley","Starfall Arrow"],blades:["Crosswind Cut","Twin Crescendo"],hammer:["Rootbreaker","Mountain Toll"],windhook:["Gale Rend","Tempest Hook"],sage:["Runic Bolt","Astral Chime"]});
+function skillFor(peer,slot){
+ if(!Number.isInteger(slot)||slot<0||slot>5)return null;
+ if(slot<4){const name=SKILL_NAMES[peer.classId]?.[slot],cooldown=SKILL_COOLDOWNS[peer.classId]?.[slot];return name&&cooldown?{slot,name,cost:COSTS[slot],cooldown_ms:cooldown}:null}
+ const level=loadoutFor(peer).ready?peer.trialProgress?.level:0;
+ const name=ADVANCED_NAMES[peer.classId]?.[slot-4];
+ if(!peer.extendedSkills||!name||!Number.isSafeInteger(level)||level<(slot===4?5:10))return null;
+ return {slot,name,cost:COSTS[slot],cooldown_ms:slot===4?8500:15000};
+}
 function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=null,tacticCooldowns=createTacticCooldowns(clock),chorlingCooldowns=createTacticCooldowns(clock)}){
  const ai=config?createEnemyAI(config):null,pos=ai?ai.pos:POSITION,maximum=config?.hp||MAX_HP,id=config?.id||"grove_sentinel",name=config?.name||"Grove Sentinel";
  let lastAIState=0;
@@ -43,8 +52,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   const snapshot=resources.snapshot(peer);
   const names=SKILL_NAMES[peer.classId]||[];
   const t=tacticFor(peer);
-  return {...snapshot,...(peer.companionAuthority?{chorling_remaining_ms:chorlingCooldowns.remaining(peer)}:{}),...(t?{tactic:{id:t.id,name:t.name,effect:t.effect,cost:t.cost,cooldown_ms:t.cooldown,mastery:t.mastery,remaining_ms:Math.max(snapshot.support_ms.tactic||0,tacticCooldowns.remaining(peer),0)}}:{}),vitals:vitals.snapshot(peer),support:[SUPPORT[peer.classId],REVIVE].filter(Boolean).map(a=>({id:a.id,name:a.name,cost:a.cost,cooldown_ms:a.cooldown})),skills:names.flatMap((name,slot)=>name&&SKILL_COOLDOWNS[peer.classId]?.[slot]?
-   [{slot,name,cost:COSTS[slot],cooldown_ms:SKILL_COOLDOWNS[peer.classId][slot]}]:[])};
+  return {...snapshot,...(peer.companionAuthority?{chorling_remaining_ms:chorlingCooldowns.remaining(peer)}:{}),...(t?{tactic:{id:t.id,name:t.name,effect:t.effect,cost:t.cost,cooldown_ms:t.cooldown,mastery:t.mastery,remaining_ms:Math.max(snapshot.support_ms.tactic||0,tacticCooldowns.remaining(peer),0)}}:{}),vitals:vitals.snapshot(peer),support:[SUPPORT[peer.classId],REVIVE].filter(Boolean).map(a=>({id:a.id,name:a.name,cost:a.cost,cooldown_ms:a.cooldown})),skills:Array.from({length:peer.extendedSkills?6:4},(_,slot)=>skillFor(peer,slot)).filter(Boolean)};
  }
  function state(){
   const now=clock();
@@ -143,8 +151,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   }
   const slot=msg.slot;
   if(!support&&(msg.target_id!==id||msg.ability!==undefined||msg.damage!==undefined||
-     (skill? !Number.isInteger(slot)||slot<0||slot>3||
-      !SKILL_COOLDOWNS[peer.classId]?.[slot] : slot!==undefined))){
+     (skill? !skillFor(peer,slot) : slot!==undefined))){
    send(ws,{type:"error",code:"invalid_encounter_action"});return true;
   }
   update();
@@ -196,7 +203,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
    }
   }else if(support&&!companion)return supportAction(ws,peer,msg);
   const now=clock();
-  const cooldown=skill?SKILL_COOLDOWNS[peer.classId][slot]:COOLDOWN_MS;
+  const cooldown=skill?skillFor(peer,slot).cooldown_ms:COOLDOWN_MS;
   const rejection=tactic||companion?null:resources.consume(peer,skill?slot:null,cooldown);
   if(rejection){sendResources(ws,peer);send(ws,{type:"error",code:rejection});return true;}
   sendResources(ws,peer);
@@ -216,7 +223,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   const hit={type:"encounter_hit",id,source_id:peer.id,
     source_name:peer.name,damage,remaining_hp:hp,revision,defeated:hp===0,
     action:skill||tactic||companion?"skill":"strike",slot:skill?slot:null,
-    ability_name:companion?companion.name:tactic?tactic.name:skill?SKILL_NAMES[peer.classId]?.[slot]||"Shared Art":null,
+    ability_name:companion?companion.name:tactic?tactic.name:skill?skillFor(peer,slot)?.name||"Shared Art":null,
     source_calling:peer.classId};
   for(const [targetWs,target] of peers)if(active(target))send(targetWs,hit);
   if(companion)send(ws,{type:"chorling_assist",companion:peer.companion,name:companion.name,effect:companion.effect,cooldown_ms:companion.cooldown});

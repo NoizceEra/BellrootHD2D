@@ -65,6 +65,9 @@ test("craft consumes exact materials and currency, preserves balances on invalid
   assert((await act(e,a.Moss,"craft",{item_id:"w_hammer3"},id)).duplicate);
   const s=await e.snapshot(a.Moss);
   assert.equal(s.coins,before.coins-18);assert.equal(s.inventory.driftglass,before.inventory.driftglass-2);assert.equal(s.inventory.vault_shard,before.inventory.vault_shard-1);assert.equal(s.inventory.iron_bloom,undefined);assert.equal(s.inventory.w_hammer3,1);
+  assert.equal(s.professions.smithing.xp,3);assert.equal(s.professions.tailoring.xp,0);
+  assert.equal((await e.snapshot(a.Fern)).professions.smithing.xp,0);
+  const progress=await r.progressionForAccount(a.Moss.accountId,a.Moss.characterId);assert(!Object.keys(progress.quests).some(k=>k.startsWith("_server_profession_")));
   await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer3"}),/economy_missing_item/);
   assert.deepEqual(await e.snapshot(a.Moss),s);
   await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_bow3"}),/economy_incompatible_item/);

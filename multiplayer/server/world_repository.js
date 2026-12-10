@@ -33,6 +33,23 @@ function createWorldRepository(pool){
   }finally{client.release()}
  }
  const social=require("./world_social_repository").createSocialRepository(pool,tx);
+ // Reserved server-only preference record, excluded from public quest progress.
+ const companionKey="_server_companion_selection";
+ async function equipCompanion(accountId,characterId,id){
+  checkId(accountId);checkId(characterId);
+  const kits=require("./world_chorlings").KITS;
+  if(typeof id!=="string"||(id!==""&&!Object.hasOwn(kits,id)))throw Error("chorling_not_owned");
+  return tx(async c=>{
+   const owner=(await c.query("SELECT character_id FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId])).rows[0];
+   if(!owner)throw Error("character_not_found");
+   if(id!==""){
+    const kit=kits[id],row=(await c.query("SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[characterId,kit.quest])).rows[0];
+    if(Number(row?.stage||0)<kit.unlock)throw Error("chorling_not_owned");
+   }
+   await c.query("INSERT INTO character_quests(character_id,quest_id,stage,state) VALUES($1,$2,0,$3::jsonb) ON CONFLICT(character_id,quest_id) DO UPDATE SET state=EXCLUDED.state",[characterId,companionKey,JSON.stringify({id})]);
+   return id;
+  });
+ }
  const economy=require("./world_economy_repository").createEconomyRepository(pool,tx,social);
  function checkId(id){if(typeof id!=="string"||!UUID.test(id))throw Error("invalid_id")}
  async function ensureAccount(issuer,subject){
@@ -93,11 +110,11 @@ function createWorldRepository(pool){
    const character=(await c.query("SELECT level,xp,coins,revision FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId])).rows[0];
    if(!character)return null;
    const inventory=await c.query("SELECT item_id,quantity FROM character_inventory WHERE character_id=$1 ORDER BY item_id",[characterId]);
-   const quests=await c.query("SELECT quest_id,stage FROM character_quests WHERE character_id=$1",[characterId]);
+   const quests=await c.query("SELECT quest_id,stage,state FROM character_quests WHERE character_id=$1",[characterId]);
    const gear=hasEconomy?(await c.query("SELECT slot,item_id FROM economy_equipment WHERE character_id=$1",[characterId])).rows:null;
    return {level:Number(character.level),xp:Number(character.xp),coins:Number(character.coins),revision:String(character.revision),
     inventory:Object.fromEntries(inventory.rows.map(row=>[row.item_id,Number(row.quantity)])),
-    quests:Object.fromEntries(quests.rows.map(row=>[row.quest_id,Number(row.stage)])),...(gear?{equipment:Object.fromEntries(gear.map(r=>[r.slot,r.item_id]))}:{})};
+    ...(quests.rows.some(row=>row.quest_id.startsWith("_server_profession_"))?{professionMastery:Object.fromEntries(quests.rows.filter(row=>row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id.slice("_server_profession_".length),Number(row.stage)]))}:{}),...(quests.rows.some(row=>row.quest_id===companionKey)?{companionSelection:quests.rows.find(row=>row.quest_id===companionKey)?.state?.id??""}:{}),quests:Object.fromEntries(quests.rows.filter(row=>row.quest_id!==companionKey&&!row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id,Number(row.stage)])),...(gear?{equipment:Object.fromEntries(gear.map(r=>[r.slot,r.item_id]))}:{})};
   });
  }
  // Internal-only operation; never exposed as a client message or HTTP endpoint.
@@ -178,7 +195,7 @@ function createWorldRepository(pool){
    return {revision:have+1};
   });
  }
- return {social,economy,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
+ return {social,economy,equipCompanion,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
 }
 // Tolerant Postgres URL parser. Hosts hand out URLs whose passwords often contain raw @ # / ? %,
 // which WHATWG URL parsing rejects. The password runs to the LAST "@" before the host.

@@ -33,8 +33,23 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   }
   return gear;
  }
+ const disciplines=["smithing","tailoring"];
+ const masteryKey=discipline=>"_server_profession_"+discipline;
+ const rank=n=>n>=100?"Master":n>=40?"Expert":n>=15?"Journeyman":n>=5?"Apprentice":"Novice";
+ async function professions(c,id){
+  const ledger=await rows(c,"SELECT quest_id,stage FROM character_quests WHERE character_id=$1",[id]);
+  return Object.fromEntries(disciplines.map(d=>{
+   const xp=Math.max(0,Math.min(1000,Number(ledger.find(r=>r.quest_id===masteryKey(d))?.stage)||0));
+   return [d,{xp,rank:rank(xp),next:[5,15,40,100].find(n=>n>xp)??null}];
+  }));
+ }
+ async function train(c,id,discipline,tier){
+  const key=masteryKey(discipline),prior=await one(c,"SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[id,key]);
+  const xp=Math.min(1000,Number(prior?.stage||0)+Math.max(1,tier));
+  await c.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,$3) ON CONFLICT(character_id,quest_id) DO UPDATE SET stage=EXCLUDED.stage",[id,key,xp]);
+ }
  async function snapshot(identity){
-  return tx(async c=>{const row=await lock(c,identity),gear=await init(c,row);return {coins:row.coins,inventory:await inventory(c,row.character_id),equipment:gear,calling:row.calling,capacity:CAP,stack_limit:STACK}});
+  return tx(async c=>{const row=await lock(c,identity),gear=await init(c,row);return {coins:row.coins,inventory:await inventory(c,row.character_id),equipment:gear,calling:row.calling,capacity:CAP,stack_limit:STACK,professions:await professions(c,row.character_id)}});
  }
  async function currentEquipment(id){return enabled?equipment(pool,id):null}
  function delta(bag,id,n){
@@ -80,7 +95,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   return tx(async c=>{
    const row=await lock(c,identity),id=row.character_id,old=await receipt(c,id,mutation,"economy",signature);if(old)return old;
    const gear=await init(c,row),before=await inventory(c,id),bag={...before};let coins=row.coins;
-   const i=items[data.item_id];let purchase=null,gearSlot=null;
+   const i=items[data.item_id];let purchase=null,gearSlot=null,training=null;
    if(action==="equip"){
     if(!i||!compatible(row.calling,i.id,i.kind)||!bag[i.id])fail("economy_incompatible_item");
     gear[i.kind]=i.id;gearSlot=i.kind;
@@ -92,7 +107,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
     if(!compatible(row.calling,r.output,items[r.output].kind))fail("economy_incompatible_item");
     if(coins<r.coins)fail("economy_insufficient_coins");
     for(const [id,n]of Object.entries(r.materials))delta(bag,id,-n);
-    delta(bag,r.output,1);coins-=r.coins;
+    delta(bag,r.output,1);coins-=r.coins;training={discipline:items[r.output].kind==="weapon"?"smithing":"tailoring",tier:items[r.output].tier};
    }else{
     const amount=data.quantity;if(!qty(amount)||!i||!(i[action]>0))fail("economy_invalid_item");
     if(action==="buy"){
@@ -104,7 +119,8 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
    validateBag(before,bag,gear);if(purchase)await stock(c,...purchase);
    if(gearSlot)await c.query("UPDATE economy_equipment SET item_id=$3 WHERE character_id=$1 AND slot=$2",[id,gearSlot,gear[gearSlot]]);
    await saveBag(c,id,before,bag);
-   const result={signature,action,coins,inventory:bag,equipment:gear};
+   if(training)await train(c,id,training.discipline,training.tier);
+   const result={signature,action,coins,inventory:bag,equipment:gear,...(training?{professions:await professions(c,id)}:{})};
    await writeReceipt(c,id,mutation,"economy",result,coins);return result;
   });
  }

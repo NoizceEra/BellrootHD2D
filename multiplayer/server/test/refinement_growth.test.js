@@ -94,3 +94,18 @@ test("new weapon skins are only accepted for the matching family",()=>{
  assert.equal(sanitizeLook(willow,"bellstaff",true),willow);
  assert.equal(appearanceFor(willow,false),"look:robe0.none.staff0");
 });
+
+test("shared earned wardrobe rejects forged local progression and unlocks exact server thresholds",()=>{
+ const {EARNED,wardrobeState,authorizedLook,wardrobeOwned,FIELD_SLOTS}=require("../world_appearance");
+ for(const [id,[key,min]] of Object.entries(EARNED)){
+  assert(FIELD_SLOTS.flat().includes(id));
+  const mastery=["smithing","tailoring"].includes(key),bucket=mastery?"professionMastery":"quests";
+  assert(!wardrobeOwned({flags:{[key]:999}},id));
+  assert(!wardrobeOwned({[bucket]:{[key]:min-1}},id));
+  assert(wardrobeOwned({[bucket]:{[key]:min}},id));
+ }
+ const base="look:plate0.helm.hammer0",look=base+"|ember-sentinel,,acorn-boots,,,,bellfoundry-maul";
+ assert.equal(authorizedLook(look,null),base+"|,,acorn-boots,,,,");
+ assert.equal(authorizedLook(look,{professionMastery:{smithing:40}}),look);
+ assert(wardrobeState(null).locked.includes("ember-sentinel"));
+});

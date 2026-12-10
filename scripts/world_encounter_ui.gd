@@ -86,7 +86,7 @@ func _ready() -> void:
 	strike.disabled = true
 	strike.pressed.connect(func(): strike_requested.emit())
 	v.add_child(strike)
-	for slot in range(4):
+	for slot in range(6):
 		var button := Button.new()
 		button.visible = false
 		button.add_theme_font_size_override("font_size", 11)

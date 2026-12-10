@@ -33,6 +33,18 @@ test("private roster consent, two distinct runes, two waves and reward exactly o
  send(a,p,"dungeon_action","strike");assert.equal(clears.length,1);assert(!d.locked(p));
  await Promise.resolve();send(a,p,"dungeon_leave");assert.equal(d.count(),0);
 });
+test("vault companions require earned ownership, engagement and shared cooldown",()=>{
+ const {a,b,p,q,send,state,tick,out}=fixture();
+ p.companionAuthority=true;p.companion="drizzlet";
+ send(a,p,"dungeon_open");send(b,q,"dungeon_accept");send(a,p,"dungeon_action","attune");send(b,q,"dungeon_action","attune");
+ send(a,p,"dungeon_action","chorling");assert.equal(out.at(-1).m.code,"chorling_engage_first");
+ send(a,p,"dungeon_action","strike");tick(1200);
+ p.companion="lilychime";send(a,p,"dungeon_action","chorling");assert.equal(out.at(-1).m.code,"chorling_not_owned");
+ p.companion="drizzlet";send(a,p,"dungeon_action","chorling");assert.equal(state(a).hp,60);
+ assert(state(a).support_ms.chorling>0);assert(state(a).abilities.some(x=>x.id==="chorling"));
+ tick(1200);send(a,p,"dungeon_action","chorling");assert.equal(out.at(-1).m.code,"chorling_cooldown");
+ assert(!state(b).abilities.some(x=>x.id==="chorling"));
+});
 test("reconnect requires same identity and character; expires and rejects remote party",()=>{
  const {a,b,p,q,d,send,state,tick,peers,out}=fixture();
  q.x=40;send(a,p,"dungeon_open");assert.equal(out.at(-1).m.code,"dungeon_party_not_ready");

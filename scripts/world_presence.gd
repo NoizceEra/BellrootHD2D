@@ -51,8 +51,11 @@ var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
 var shared_skills_enabled := false
+var extended_skills_enabled := false
 var appearance_enabled := false
 var field_wardrobe_enabled := false
+var shared_wardrobe_owned: Array = []
+var shared_wardrobe_locked: Array = []
 var last_sent_look := ""
 var companion_visual_enabled:=false
 var chorling_authority:=false
@@ -225,7 +228,12 @@ func _equipped_look() -> String:
 		return ""
 	var base:="look:%s.%s.%s" % [parts[0].get_slice("~",0),parts[1].get_slice("~",0),parts[2].get_slice("~",0)]
 	if field_wardrobe_enabled and sections.size()==2 and not sections[1].is_empty():
-		return base+"|"+sections[1]
+		var slots := sections[1].split(",")
+		for i in range(slots.size()):
+			if slots[i] in shared_wardrobe_locked:
+				slots[i] = ""
+		if not ",".join(slots).replace(",","").is_empty():
+			return base+"|"+",".join(slots)
 	return base
 
 func _join_request() -> Dictionary:
@@ -233,6 +241,7 @@ func _join_request() -> Dictionary:
 	request["willowmere"]=true
 	request["companion_visual"]=true
 	request["chorling_authority"]=true
+	request["extended_skills"]=true
 	request["companion"]=_companion_look()
 	if joined_map=="willowmere_fen":
 		request["movement_protocol"]="input_v1"
@@ -554,7 +563,7 @@ func _attach_bell() -> void:
 	add_child(bell_marker)
 
 func shared_skill_cast(slot: int) -> void:
-	if not connected or not server_input_mode or not shared_skills_enabled or slot < 0 or slot > 3:
+	if not connected or not server_input_mode or not shared_skills_enabled or slot < 0 or slot > (5 if extended_skills_enabled else 3):
 		return
 	if encounter_state.is_empty() or int(encounter_state.get("hp", 0)) <= 0:
 		return
@@ -666,8 +675,11 @@ func _clear() -> void:
 	encounter_actor = null
 	bell_state.clear()
 	shared_skills_enabled = false
+	extended_skills_enabled = false
 	appearance_enabled = false
 	field_wardrobe_enabled = false
+	shared_wardrobe_owned.clear()
+	shared_wardrobe_locked.clear()
 	companion_visual_enabled=false
 	chorling_authority=false
 	shared_chorlings={}
@@ -878,6 +890,7 @@ func _receive(data: Dictionary) -> void:
 			large_cloud_save="large_cloud_save_v1" in data.get("features",[])
 			create_attempts = 0
 			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
+			extended_skills_enabled = "extended_skills_v1" in data.get("features", [])
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
 			social_enabled = "persistent_social_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
@@ -990,6 +1003,10 @@ func _receive(data: Dictionary) -> void:
 				chorling_ready_at=Time.get_ticks_msec()+int(data.get("cooldown_ms",0))
 				_warn(str(data.get("name","Chorling assist")))
 		"progression_state":
+			if data.get("wardrobe") is Dictionary:
+				shared_wardrobe_owned = data.wardrobe.get("owned",[])
+				shared_wardrobe_locked = data.wardrobe.get("locked",[])
+				last_sent_look = ""
 			if chorling_authority and data.get("chorlings") is Dictionary:
 				_shared_chorling_state(data.chorlings)
 			if encounter_ui != null and is_instance_valid(encounter_ui):

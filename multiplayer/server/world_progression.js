@@ -6,6 +6,7 @@ const {advanceXp,REWARD_ITEM,REWARD_QUEST}=require("./world_repository");
 const {loadoutFor}=require("./world_loadout");
 const {questJournal,earnedTitles}=require("./world_quests");
 const Chorlings=require("./world_chorlings");
+const {wardrobeState}=require("./world_appearance");
 const REWARD=Object.freeze({xp:30,coins:6,item:REWARD_ITEM,quantity:1,quest:REWARD_QUEST});
 const SKY_REWARD=Object.freeze({xp:48,coins:10,item:"driftglass",quantity:1,quest:"sky_warden_vigil"});
 const BELL_REWARD=Object.freeze({xp:12,coins:3});
@@ -32,7 +33,7 @@ function createWorldProgression({send,peers,repository=null}){
   const trial=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
   return {type:"progression_state",scope:stored?"verified_character":"session_only",
    level:trial.level,xp:trial.xp,coins:trial.coins,inventory:{...trial.inventory},quests:{...trial.quests},
-   next_level_xp:trial.level>=50?0:60+trial.level*60,...(peer.companionAuthority?{chorlings:Chorlings.state(peer)}:{}),loadout:loadoutFor(peer),journal:questJournal(trial),titles:earnedTitles(trial),
+   next_level_xp:trial.level>=50?0:60+trial.level*60,...(peer.accountId&&peer.fieldWardrobe?{wardrobe:wardrobeState(loadoutFor(peer).ready?trial:null)}:{}),...(peer.companionAuthority?{chorlings:Chorlings.state(peer)}:{}),loadout:loadoutFor(peer),journal:questJournal(trial),titles:earnedTitles(trial),
    note:stored?"Character reward stored by server":"Trial rewards reset when the connection ends"};
  };
  function onJoin(ws,peer){
@@ -45,6 +46,7 @@ function createWorldProgression({send,peers,repository=null}){
   if(!current(ws,peer,selected,epoch))return;
   if(!snapshot)throw Error("character_not_found");
   adopt(peer,snapshot,selected,epoch);
+  if(peer.companionAuthority)peer.companion=Chorlings.owned(peer,snapshot.companionSelection)?snapshot.companionSelection:"";
   send(ws,stateOf(peer,true));
  }
  async function awardDefeat(contributors,revision,source="grove_sentinel"){

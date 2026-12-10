@@ -66,7 +66,7 @@ func _ready() -> void:
 	var actions:=GridContainer.new()
 	actions.columns=2
 	v.add_child(actions)
-	for key in ["accept","attune","strike","dodge","mend","guard","revive","rally","status","leave"]:
+	for key in ["accept","attune","strike","dodge","mend","guard","revive","chorling","rally","status","leave"]:
 		var b := Button.new()
 		b.text = key.capitalize()
 		b.custom_minimum_size.y=32
@@ -121,7 +121,7 @@ func _refresh() -> void:
 	var lines: Array[String] = []
 	for p in state.get("roster",[]):
 		lines.append(str(p.get("name","Ally"))+(" / "+str(p.get("rune")) if p.get("rune") != null else "")+(" / offline" if not p.get("online",false) else (" / ready" if p.get("accepted",false) else " / invited")))
-	heading.text = "UNDERROOT VAULT / "+phase.to_upper()
+	heading.text = str(state.get("name","Underroot Vault")).to_upper()+" / "+phase.to_upper()
 	detail.text = "%s\n%s\nHP %d / 100  |  Shield %d  |  Energy %d\n%s" % [str(state.get("notice","")),str(state.get("enemy","")),int(v.get("hp",100)),int(v.get("shield",0)),energy,"  ·  ".join(lines)]
 	if int(state.get("pulse_ms",0))>0:
 		detail.text += ("\nMove outside the orange ring! " if state.has("space") else "\n")+"Resonance: %.1fs" % (float(maxi(0,int(state.pulse_ms)-elapsed))/1000.0)

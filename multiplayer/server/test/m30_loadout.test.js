@@ -109,3 +109,19 @@ test("private shared skill list is derived from the server calling and reports s
  assert.equal(latest.energy,74);assert.equal(latest.slot_ms[1],9000);
  assert.equal(out.filter(e=>e.ws===b&&e.msg.type==="encounter_resources").length,1);
 });
+
+test("extended shared arts are opt-in, level gated and server priced for all callings",()=>{
+ for(const calling of ["bellstaff","bow","blades","hammer","windhook","sage"]){
+  const a={},out=[];let now=10000;
+  const p=verified(0,calling);p.extendedSkills=true;p.trialProgress.level=4;
+  const enc=createWorldEncounter({peers:new Map([[a,p]]),send:(_,m)=>out.push(m),clock:()=>now});
+  const state=()=>out.filter(m=>m.type==="encounter_resources").at(-1);
+  const cast=slot=>enc.handle(a,p,{type:"encounter_skill",target_id:"grove_sentinel",slot});
+  enc.onJoin(a);assert(!state().skills.some(s=>s.slot>=4));cast(4);assert.equal(out.at(-1).code,"invalid_encounter_action");
+  p.trialProgress.level=5;enc.onJoin(a);assert(state().skills.some(s=>s.slot===4));assert(!state().skills.some(s=>s.slot===5));
+  p.trialProgress.level=10;enc.onJoin(a);assert.equal(state().slot_ms.length,6);assert(state().skills.some(s=>s.slot===5));
+  cast(4);assert.equal(state().energy,76);assert.equal(state().slot_ms[4],8500);
+  now+=1200;cast(5);assert.equal(state().slot_ms[5],15000);
+  p.extendedSkills=false;enc.onJoin(a);assert.equal(state().slot_ms.length,4);cast(5);assert.equal(out.at(-1).code,"invalid_encounter_action");
+ }
+});

@@ -55,8 +55,21 @@ test("verified quest-earned ownership persists and replay cannot inflate mastery
   const reward={source:"test",key:"one",xp:1,coins:1,item:"fog_amber",quest:"fen_sluice_vigil"};
   await a.awardLiving(1,p,reward);await a.awardLiving(1,p,reward);assert(!Ch.owned(p,"lilychime"));
   await a.awardLiving(1,p,{...reward,key:"two"});assert(Ch.owned(p,"lilychime"));
+  const stranger=await repo.ensureAccount("https://qa.test","stranger");
+  await assert.rejects(repo.equipCompanion(stranger,char.character_id,"drizzlet"),/character_not_found/);
+  await assert.rejects(repo.equipCompanion(accountId,char.character_id,"thundersnoot"),/chorling_not_owned/);
+  await assert.rejects(repo.equipCompanion(accountId,char.character_id,["lilychime"]),/chorling_not_owned/);
+  await repo.equipCompanion(accountId,char.character_id,"lilychime");
   const reconnect=peer({accountId,characterId:char.character_id,companion:""}),b=createWorldProgression({peers:new Map([[2,reconnect]]),repository:repo,send:()=>{}});
-  await b.onCharacterSelected(2,reconnect);assert(Ch.owned(reconnect,"lilychime"));assert.equal(Ch.state(reconnect).active,"");
+  await b.onCharacterSelected(2,reconnect);assert(Ch.owned(reconnect,"lilychime"));assert.equal(Ch.state(reconnect).active,"lilychime");
+  assert(!Object.hasOwn(reconnect.trialProgress.quests,"_server_companion_selection"));
+  const alternate=await repo.createCharacter(accountId,"OtherFrog","bow");
+  reconnect.characterId=alternate.character_id;reconnect.selectionEpoch=1;
+  await b.onCharacterSelected(2,reconnect);assert.equal(Ch.state(reconnect).active,"");
+  reconnect.characterId=char.character_id;reconnect.selectionEpoch=2;
+  await b.onCharacterSelected(2,reconnect);assert.equal(Ch.state(reconnect).active,"lilychime");
+  await repo.equipCompanion(accountId,char.character_id,"");
+  await b.onCharacterSelected(2,reconnect);assert.equal(Ch.state(reconnect).active,"");
   assert.equal(Ch.state(reconnect).roster.find(r=>r.id==="lilychime").progress,2);
   assert(out.some(m=>m.chorlings?.roster.find(r=>r.id==="lilychime").owned));
  }finally{await repo.close()}

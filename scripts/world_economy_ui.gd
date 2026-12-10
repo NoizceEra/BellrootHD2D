@@ -112,6 +112,11 @@ func apply_state(data: Dictionary) -> void:
 		catalog[str(item.get("id",""))] = item
 	heading.text = "FIELD SATCHEL / %d BELLS" % int(state.get("coins",0))
 	status.text = "%d / %d item stacks" % [state.get("inventory",{}).size(),int(state.get("capacity",60))]
+	var professions: Dictionary = state.get("professions",{})
+	for discipline in ["smithing","tailoring"]:
+		if professions.has(discipline):
+			var entry: Dictionary = professions[discipline]
+			status.text += "\n%s: %s (%d mastery)" % [discipline.capitalize(),str(entry.get("rank","Novice")),int(entry.get("xp",0))]
 	_render()
 
 func apply_trade(data: Dictionary) -> void:

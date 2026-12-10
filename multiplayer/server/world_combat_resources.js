@@ -2,14 +2,14 @@
 // Shared encounter resource budget, separate from offline RPG mana/gear.
 const {combat}=require("./world_content").content;
 const MAX_ENERGY=combat.energy, REGEN_PER_SECOND=combat.regen;
-const COSTS=Object.freeze(combat.slots.map(s=>s.cost));
+const COSTS=Object.freeze([...combat.slots.map(s=>s.cost),24,38]);
 const GLOBAL_MS=combat.globalMs, RETAIN_MS=60000;
 function createCombatResources(clock=Date.now){
  const records=new Map();
  function get(peer){
   const now=clock();
   let r=records.get(peer.id);
-  if(!r){r={energy:MAX_ENERGY,at:now,globalUntil:0,slots:[0,0,0,0],support:Object.create(null)};records.set(peer.id,r)}
+  if(!r){r={energy:MAX_ENERGY,at:now,globalUntil:0,slots:[0,0,0,0,0,0],support:Object.create(null)};records.set(peer.id,r)}
   r.energy=Math.min(MAX_ENERGY,r.energy+Math.max(0,now-r.at)*REGEN_PER_SECOND/1000);
   r.at=now;
   return r;
@@ -18,7 +18,7 @@ function createCombatResources(clock=Date.now){
   const r=get(peer),now=clock();
   return {type:"encounter_resources",energy:Math.floor(r.energy),max_energy:MAX_ENERGY,
    regen_per_second:REGEN_PER_SECOND,global_ms:Math.max(0,r.globalUntil-now),
-   slot_ms:r.slots.map(until=>Math.max(0,until-now)),support_ms:Object.fromEntries(Object.entries(r.support).map(([id,until])=>[id,Math.max(0,until-now)]))};
+   slot_ms:r.slots.slice(0,peer.extendedSkills?6:4).map(until=>Math.max(0,until-now)),support_ms:Object.fromEntries(Object.entries(r.support).map(([id,until])=>[id,Math.max(0,until-now)]))};
  }
  function consume(peer,slot,cooldown){
   const r=get(peer),now=clock(),skill=slot!==null,cost=skill?COSTS[slot]:0;

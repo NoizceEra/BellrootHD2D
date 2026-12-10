@@ -1,12 +1,13 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
-const {createCombatResources}=require("./world_combat_resources");
+const {createCombatResources,createTacticCooldowns,MAX_ENERGY}=require("./world_combat_resources");
+const Chorlings=require("./world_chorlings");
 const {createVitals,SUPPORT,REVIVE}=require("./world_combat_vitals");
 const {damageWithLoadout}=require("./world_loadout");
 const {createSpace,CHECKPOINT}=require("./world_dungeon_space");
 const GATE={x:.6,z:1.8}, CAP=4, TTL=60000, RUN_MS=300000;
 const WAVES=[{name:"Rootbound Guardian",hp:90},{name:"Vault Keeper",hp:150}];
-function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=()=>{},region="chimecross"}){
+function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=()=>{},region="chimecross",chorlingCooldowns=createTacticCooldowns(clock)}){
  const fen=region==="willowmere_fen";
  const gate=fen?{x:-100,z:-157}:GATE;
  const name=fen?"Siltbound Vault (Shared)":"Underroot Vault";
@@ -19,11 +20,12 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
  const nearby=p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.hypot(p.x-gate.x,p.z-gate.z)<=4;
  const socket=id=>[...peers].find(([ws,p])=>p.id===id&&valid(p));
  function packet(r,p){
-  const v=r.vitals.snapshot(p),resource=r.resources.snapshot(p);
+  const v=r.vitals.snapshot(p),resource=r.resources.snapshot(p),chorling=Chorlings.ability(p);
+  if(chorling)resource.support_ms.chorling=Math.max(resource.support_ms.chorling||0,chorlingCooldowns.remaining(p));
   return {type:"dungeon_state",id:r.id,name,phase:r.phase,wave:r.wave,enemy:waves[r.wave]?.name||"",hp:r.hp,max_hp:waves[r.wave]?.hp||0,
    accepted:r.accepted.size,roster:[...r.roster].map(([id,e])=>({id,name:e.name,class_id:e.classId,online:!!socket(id)&&same(e,socket(id)[1]),accepted:r.accepted.has(id),rune:r.runes.get(id)||null})),
    expires_ms:Math.max(0,r.deadline-clock()),pulse_ms:r.pulse?Math.max(0,r.pulse-clock()):0,vitals:v,energy:resource.energy,global_ms:resource.global_ms,
-   support_ms:resource.support_ms,abilities:[SUPPORT[p.classId],REVIVE].filter(Boolean).map(a=>({id:a.id,name:a.name,cost:a.cost})),notice:r.notice,...(r.space?{space:r.space.packet(p.id,r.wave),can_strike:r.space.near(p.id,r.space.enemy(r.wave),2.1)}:{})};
+   support_ms:resource.support_ms,abilities:[SUPPORT[p.classId],REVIVE,chorling].filter(Boolean).map(a=>({id:a.id,name:a.name,cost:a.cost})),notice:r.notice,...(r.space?{space:r.space.packet(p.id,r.wave),can_strike:r.space.near(p.id,r.space.enemy(r.wave),2.1)}:{})};
  }
  function broadcast(r){for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1]))send(e[0],packet(r,e[1]))}}
  function end(r,notice){for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1]))send(e[0],{type:"dungeon_closed",notice});membership.delete(id)}runs.delete(r.id)}
@@ -111,12 +113,37 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
    if(r.space&&r.space.near(p.id,r.space.enemy(r.wave),2.5))return fail("dungeon_move_out_of_pulse");
    r.dodged.add(p.id);send(ws,packet(r,p));return true;
   }
-  if(msg.action==="strike"){
+  if(msg.action==="strike"||msg.action==="chorling"){
    if(r.space&&!r.space.near(p.id,r.space.enemy(r.wave),2.1))return fail("dungeon_enemy_out_of_range");
-   const rejected=r.resources.consume(p,null,1100);if(rejected)return fail(rejected);
-   const damage=damageWithLoadout(p,18);r.hp=Math.max(0,r.hp-damage);r.contributions.add(p.id);r.notice=p.name+" struck for "+damage+".";
+   let damage;
+   if(msg.action==="chorling"){
+    const ability=Chorlings.ability(p);
+    if(!ability)return fail("chorling_not_owned");
+    if(!r.contributions.has(p.id))return fail("chorling_engage_first");
+    if(chorlingCooldowns.remaining(p))return fail("chorling_cooldown");
+    const target=active(r).map(([_,q])=>({q,v:r.vitals.snapshot(q)}))
+     .filter(({q,v})=>!v.downed&&(!r.space||r.space.near(p.id,r.space.positions.get(q.id),3.5)))
+     .filter(({v})=>ability.effect==="mend"?v.hp<v.max_hp:v.shield<ability.power)
+     .sort((a,b)=>a.v.hp-b.v.hp||a.q.id.localeCompare(b.q.id))[0];
+    if((["mend","ward"].includes(ability.effect)&&!target)||(ability.effect==="delay"&&!r.pulse)||(ability.effect==="mark"&&r.markUntil>clock())||(ability.effect==="energy"&&r.resources.snapshot(p).energy>=MAX_ENERGY))return fail("support_no_target");
+    const rejected=r.resources.consumeSupport(p,ability);if(rejected)return fail(rejected);
+    chorlingCooldowns.start(p,ability.cooldown);
+    damage=ability.effect==="damage"?ability.power:0;
+    if(ability.effect==="mend")r.vitals.mend(target.q,ability.power);
+    if(ability.effect==="ward")r.vitals.ward(target.q,ability.power);
+    if(ability.effect==="delay")r.pulse+=ability.power;
+    if(ability.effect==="mark"){r.markUntil=clock()+5000;r.markPower=ability.power}
+    if(ability.effect==="energy")r.resources.restore(p,ability.power);
+    r.notice=p.name+" used "+ability.name+".";
+   }else{
+    const rejected=r.resources.consume(p,null,1100);if(rejected)return fail(rejected);
+    damage=damageWithLoadout(p,18);
+    if(r.markUntil>clock()){damage=Math.round(damage*(100+r.markPower)/100);r.markUntil=0}
+    r.notice=p.name+" struck for "+damage+".";
+   }
+   r.hp=Math.max(0,r.hp-damage);r.contributions.add(p.id);
    if(r.hp===0){
-    r.pulse=0;r.dodged.clear();
+    r.pulse=0;r.dodged.clear();r.markUntil=0;
     if(r.wave===0){r.wave=1;r.phase="checkpoint";r.notice="Guardian defeated. Rally at the checkpoint."}
     else{
      r.phase="complete";r.deadline=clock()+TTL;r.notice="Vault cleared. Rewards are being recorded.";
