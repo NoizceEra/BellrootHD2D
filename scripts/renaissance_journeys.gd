@@ -1,6 +1,8 @@
 extends RefCounted
 ## Local journey progress. All mutations use the existing solo save transaction.
 const Items := preload("res://scripts/items.gd")
+const Heritage := preload("res://scripts/heritage.gd")
+const LEGACY_REWARDS := {"keepers":"bell_4","wayfarers":"charm_4"}
 const HOME_PRICE := 300
 const FURNISHINGS := {
 	"lantern": {"name":"Amber Lantern", "cost":60, "item":"spark", "qty":2},
@@ -103,6 +105,10 @@ static func claim(flags: Dictionary) -> bool:
 	s.contract = ""
 	s.contract_ready = false
 	s.expeditions = int(s.get("expeditions",0))+1
+	var seals: Array = s.get("expedition_seals",[]).duplicate()
+	if not id in seals:
+		seals.append(id)
+	s.expedition_seals = seals
 	return true
 static func record(flags: Dictionary, kind: String) -> void:
 	var s := state(flags)
@@ -121,4 +127,24 @@ static func pledge(flags: Dictionary, choice: String) -> bool:
 	if not choice in ["keepers","wayfarers"] or story_count(flags) != STORY_REGIONS.size() or flags.get("renaissance",{}).get("pledge","") != "":
 		return false
 	state(flags).pledge = choice
+	return true
+
+## Unique expedition seals are earned only when a modified run is claimed.
+## Older saves keep total completion counts but cannot infer distinct runs.
+static func seals(flags: Dictionary) -> Array:
+	return flags.get("renaissance",{}).get("expedition_seals",[]).filter(func(id): return CONTRACTS.has(id))
+static func restored_count(flags: Dictionary) -> int:
+	return Heritage.SITES.keys().filter(func(id): return id in flags.get("restored_sites",[])).size()
+static func legacy_reward(flags: Dictionary) -> String:
+	return str(LEGACY_REWARDS.get(flags.get("renaissance",{}).get("pledge",""),""))
+static func legacy_claimed(flags: Dictionary) -> bool:
+	return flags.get("renaissance",{}).get("legacy_oath","") != ""
+static func can_claim_legacy(flags: Dictionary) -> bool:
+	return not legacy_claimed(flags) and legacy_reward(flags)!="" and restored_count(flags)==Heritage.SITES.size() and CONTRACTS.keys().all(func(id): return id in seals(flags))
+static func claim_legacy(flags: Dictionary) -> bool:
+	if not can_claim_legacy(flags):
+		return false
+	var item := legacy_reward(flags)
+	Items.add(flags,item,1)
+	state(flags).legacy_oath = state(flags).pledge
 	return true
