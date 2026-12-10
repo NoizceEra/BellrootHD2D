@@ -99,6 +99,24 @@ def check_save(data):
     if not isinstance(flags, dict):
         issues.append("flags must be an object")
         return issues
+    # W23 keeps legacy total counts but validates newly earned unique seals.
+    ren = flags.get("renaissance", {})
+    if not isinstance(ren, dict):
+        issues.append("flags.renaissance must be an object")
+    else:
+        allowed = ("siltvault", "sunken", "forge", "deep")
+        seals = ren.get("expedition_seals", [])
+        count = ren.get("expeditions", 0)
+        valid_seals = (isinstance(seals, list) and all(isinstance(x, str) and x in allowed for x in seals)
+                       and len(set(seals)) == len(seals) and whole(count) and count >= len(seals))
+        if not valid_seals:
+            issues.append("flags.renaissance expedition seals invalid")
+        if "legacy_oath" in ren:
+            sites = flags.get("restored_sites", [])
+            if (ren["legacy_oath"] not in ("keepers", "wayfarers") or ren["legacy_oath"] != ren.get("pledge")
+                    or not valid_seals or len(seals) != len(allowed) or not isinstance(sites, list)
+                    or not all(x in sites for x in ("orchard_marker", "root_tablet", "fog_milestone", "rime_reliquary", "storm_lens"))):
+                issues.append("flags.renaissance legacy oath requirements not met")
     for field in sorted(FLAG_OBJECTS):
         if field in flags and not isinstance(flags[field], dict):
             issues.append(f"flags.{field} must be an object")

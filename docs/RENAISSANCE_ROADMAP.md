@@ -102,3 +102,8 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## M25 solo release hardening follow-up
 - Hardened save-failure feedback and exit behavior, interrupted backup rotation recovery and isolated browser launch verification. See [M25 engineering gate](MILESTONE_25.md). This advances release acceptance; it is not W25 multiplayer certification and does not change the production HOLD or physical-device requirements.
+
+## W23 oath legacy and expedition seals
+- Solo modified dungeon contract claims now record distinct expedition seals; repeating the same contract still awards its normal reward but does not duplicate seals. Older saves retain total completions without fabricated distinct clears.
+- Chronicles now track all five original heritage landmarks and four seals. After pledging, a player can claim one existing legendary tier-four Rootborn Bell (Keepers) or Rootborn Heart (Wayfarers) once. The local journey transaction rolls back inventory and claim state on save failure. No shared account changes, species unlocks, new art or live schema.
+- Save validators reject duplicate/unknown seals, counts inconsistent with earned seals and legacy claims missing the required oath/landmarks/seals. Native journey and Python regression coverage added. Initial targeted native smoke passed, including real UI reward claim, reload and deliberate save-failure rollback; 18/18 Python tests passed. Full W23 and W25 acceptance remain open.
