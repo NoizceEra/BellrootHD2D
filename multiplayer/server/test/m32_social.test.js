@@ -235,3 +235,65 @@ test("W21 room runtime fails closed for lost storage and stale async selections"
  await assert.rejects(pending,/social_home_unavailable/);assert.equal(ctl.size(),0);
  delay=false;await ctl.enter("socket",peer,"Moss");failStorage=true;assert.equal(await ctl.snapshot("socket"),null);assert.equal(ctl.roomCount(),0);
 });
+
+// Real sockets, isolated pg-mem storage: an opt-in client can enter, move,
+// receive a shared layout, leave safely and be evicted on access revocation.
+test("W21 authenticated cottage transport isolates visitors and restores the overworld",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture(true);
+ const {startWorldPresence}=require("../world_presence"),{mapConfig,standable}=require("../world_movement");
+ const http=require("node:http"),{WebSocket}=require("ws");
+ const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:r,signingKey:"w21-test-only-signing-key-for-local-sockets",oidcVerifier:{verifyToken:async token=>({issuer:"https://qa.test",subject:token})}});
+ server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const url="ws://127.0.0.1:"+server.address().port,all=[];
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const cfg=mapConfig("chimecross"),door=[[-9,12],[-9,13],[-9,14],[-8,12],[-10,12]].find(([x,z])=>standable(cfg,x,z));
+ async function join(name,housing=true){
+  const w=new WebSocket(url),events=[];all.push(w);
+  w.on("message",raw=>events.push(JSON.parse(String(raw))));
+  await new Promise((resolve,reject)=>{w.once("open",resolve);w.once("error",reject)});
+  const send=m=>w.send(JSON.stringify(m));
+  const wait=async(pred,from=0)=>{const end=Date.now()+7000;while(Date.now()<end){const m=events.slice(from).find(pred);if(m)return m;await sleep(20)}throw Error(name+" missing event: "+JSON.stringify(events.slice(-6)))};
+  send({type:"join",name,class_id:"hammer",oidc_token:name,map:"chimecross",social:true,shared_housing:housing,movement_protocol:"input_v1"});
+  const welcome=await wait(m=>m.type==="welcome");
+  assert.equal(welcome.features.includes("shared_housing_v1"),housing);
+  await wait(m=>m.type==="account_ready");send({type:"character_select",character_id:c[name].character_id});await wait(m=>m.type==="progression_state");await sleep(200);
+  return {w,events,send,wait,welcome};
+ }
+ try{
+  assert(door,"cottage doorway must be reachable on verified world collision");
+  for(const n of ["Moss","Fern","Reed","Lily"])await r.persistPosition(a[n],c[n].character_id,{x:door[0],z:door[1],regionId:"chimecross"});
+  for(let i=0;i<3;i++)await r.applyEarnedReward({accountId:a.Moss,characterId:c.Moss.character_id,mutationId:randomUUID(),quests:{grove_vigil:1}});
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_claim",{});
+  await s.mutate(a.Moss,"friend_request",{handle:"Fern"});await s.mutate(a.Fern,"friend_accept",{handle:"Moss"});
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_privacy",{revision:0,privacy:"friends"});
+  const moss=await join("Moss"),fern=await join("Fern"),reed=await join("Reed"),lily=await join("Lily",false);
+  lily.send({type:"home_enter",handle:"Moss"});await lily.wait(m=>m.code==="social_home_unavailable");
+  reed.send({type:"home_enter",handle:"Moss"});await reed.wait(m=>m.code==="social_home_unavailable");
+  const worldIndex=reed.events.length;
+  moss.send({type:"home_enter",handle:"Moss"});const owner=await moss.wait(m=>m.type==="home_entered");
+  assert.equal(owner.read_only,false);
+  await reed.wait(m=>m.type==="player_leave"&&m.id===moss.welcome.id,worldIndex);
+  fern.send({type:"home_enter",handle:"Moss"});const visitor=await fern.wait(m=>m.type==="home_entered");
+  assert.equal(visitor.room_id,owner.room_id);assert.equal(visitor.read_only,true);assert.equal(visitor.occupants[0].name,"Moss");
+  const indoorIndex=moss.events.length;
+  fern.send({type:"home_input",seq:1,dx:1,dz:0});
+  await moss.wait(m=>m.type==="home_state"&&m.occupants.some(o=>o.name==="Fern"&&o.x>0),indoorIndex);
+  fern.send({type:"world_interact",target:"harmony_bell"});await fern.wait(m=>m.code==="social_home_active");
+  fern.send({type:"trade_open",target_id:moss.welcome.id});await fern.wait(m=>m.code==="social_home_active");
+  fern.send({type:"character_select",character_id:c.Fern.character_id});await fern.wait(m=>m.code==="social_home_active");
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_decor",{revision:1,item:"lantern",slot:1});
+  await fern.wait(m=>m.type==="home_state"&&m.layout.lantern===1);
+  assert(!reed.events.some(m=>m.type.startsWith("home_")));
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_privacy",{revision:2,privacy:"private"});
+  const left=await fern.wait(m=>m.type==="home_left"&&m.reason==="access_revoked");
+  assert.equal(left.x,door[0]);assert.equal(left.z,door[1]);assert.equal(left.map,"chimecross");
+  const stored=await r.characterForAccount(a.Fern,c.Fern.character_id);assert.equal(Number(stored.pos_x),door[0]);assert.equal(Number(stored.pos_z),door[1]);
+  moss.send({type:"home_leave"});await moss.wait(m=>m.type==="home_left"&&m.reason==="left");
+  assert.equal(world.stats().housing_rooms,0);
+  moss.send({type:"home_enter",handle:"Moss"});await moss.wait(m=>m.type==="home_entered",indoorIndex);
+  moss.w.terminate();await sleep(250);assert.equal(world.stats().housing_rooms,0);
+  const again=await join("Moss");const selected=await again.wait(m=>m.type==="character_selected");
+  assert.equal(Number(selected.character.pos_x),door[0]);assert.equal(Number(selected.character.pos_z),door[1]);
+ }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
+});

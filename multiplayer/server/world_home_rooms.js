@@ -1,6 +1,6 @@
 "use strict";
 // W21.1 isolated room simulation. Not a public region or a persisted position.
-// Only the future world transition adapter may expose this service to clients.
+// The presence adapter exposes opt-in, read-only shared cottage visits.
 const {randomUUID}=require("node:crypto");
 const {advance,normalizeIntent,standable}=require("./world_movement");
 // Room-relative coordinates from interiors.gd: 12 x 9, cot and table solids.
@@ -43,7 +43,7 @@ function createHomeRooms({social,isCurrent,clock=Date.now,roomCap=ROOM_CAP,maxRo
   }catch{remove(s);return false}
  }
  function publicView(s){
-  return {room_id:s.room.publicId,handle:s.room.handle,revision:s.room.revision,
+  return {room_id:s.room.publicId,handle:s.room.handle,revision:s.room.revision,read_only:s.character!==s.room.key,
    layout:{...s.room.layout},self:{id:s.id,x:s.x,z:s.z,seq:s.seq},
    occupants:[...s.room.members.values()].filter(o=>o!==s&&current(o)&&!s.blocks.has(o.account)&&!o.blocks.has(s.account))
     .map(o=>({id:o.id,name:o.peer.name,class_id:o.peer.classId,x:o.x,z:o.z}))};
@@ -82,6 +82,16 @@ function createHomeRooms({social,isCurrent,clock=Date.now,roomCap=ROOM_CAP,maxRo
  })}
  function leave(socket){return serial(()=>{const s=sessions.get(socket);if(s)remove(s);return Boolean(s)})}
  function snapshot(socket){return serial(async()=>{const s=sessions.get(socket);return s?authorizedView(s):null})}
+ // Revalidate each occupant once per room, not once per recipient.
+ function snapshots(){return serial(async()=>{
+  const result=new Map();
+  for(const room of [...rooms.values()]){
+   const members=[...room.members.values()];
+   for(const member of members)await refresh(member);
+   for(const member of members)result.set(member.socket,sessions.get(member.socket)===member&&current(member)?publicView(member):null);
+  }
+  return result;
+ })}
  function input(socket,msg){
   const s=sessions.get(socket);
   if(!s||!current(s))return false;
@@ -95,6 +105,6 @@ function createHomeRooms({social,isCurrent,clock=Date.now,roomCap=ROOM_CAP,maxRo
    advance(s,elapsed,now,ROOM);
   }
  }
- return {enter,leave,snapshot,input,tick,size:()=>sessions.size,roomCount:()=>rooms.size};
+ return {enter,leave,snapshot,snapshots,input,tick,size:()=>sessions.size,roomCount:()=>rooms.size};
 }
 module.exports={ROOM,ROOM_CAP,MAX_ROOMS,createHomeRooms};

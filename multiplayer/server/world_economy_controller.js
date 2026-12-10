@@ -5,7 +5,7 @@ const GATE={x:.6,z:1.8},FEN_WORKSHOP={x:-100,z:-121},TTL=90000;
 function createEconomyController({repository,everyone,send,clock=Date.now}){
  const economy=repository?.economy,trades=new Map(),byPeer=new Map();
  const identity=p=>({accountId:p.accountId,characterId:p.characterId});
- const usable=p=>p?.joined&&p.economyEnabled&&p.accountId&&p.characterId&&p.progressionCharacterId===p.characterId&&!p.pendingCharacter&&!p.inst.dungeons.locked(p);
+ const usable=p=>p?.joined&&!p.homePhase&&p.economyEnabled&&p.accountId&&p.characterId&&p.progressionCharacterId===p.characterId&&!p.pendingCharacter&&!p.inst.dungeons.locked(p);
  const near=(a,b)=>Number.isFinite(a.x)&&Number.isFinite(a.z)&&Number.isFinite(b.x)&&Number.isFinite(b.z)&&Math.hypot(a.x-b.x,a.z-b.z)<=4;
  const atMerchant=p=>p.inst.map==="chimecross"&&near(p,GATE);
  const atFenWorkshop=p=>p.inst.map==="willowmere_fen"&&p.mode==="input_v1"&&p.chorlingAuthority===true&&near(p,FEN_WORKSHOP);
