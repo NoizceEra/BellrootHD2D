@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,"../.."),{content}=require("../../multiplayer/
 test("Studio local security, draft validation, persistence, confirmed apply and reset",async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"bellroot-studio-test-"));
  fs.writeFileSync(path.join(dir,"package.json"),JSON.stringify({type:"commonjs"}));
- const files=["tools/fixtures/willowmere_pilot.json","content/regions/silverwind_gardens.json","tools/bellroot_content.js","tools/studio/server.js","tools/studio/region_draft.js","tools/studio/index.html","tools/studio/style.css","tools/studio/app.js","tools/studio/workbench.js","multiplayer/server/world_content.js","multiplayer/server/world_movement.js","multiplayer/server/chimecross_collision.json","multiplayer/server/cloudgrove_collision.json","multiplayer/server/reedmarsh_collision.json","multiplayer/server/settlement_collision.json","multiplayer/server/native_static_collision.json","multiplayer/server/content/world.json","multiplayer/server/content/compatibility.json","scripts/world_content_ids.gd"];
+ const files=["tools/fixtures/willowmere_pilot.json","content/regions/silverwind_gardens.json","content/regions/willowmere_reedgate.json","content/regions/willowmere_lilyglass.json","tools/bellroot_content.js","tools/studio/server.js","tools/studio/region_draft.js","tools/studio/index.html","tools/studio/style.css","tools/studio/app.js","tools/studio/workbench.js","multiplayer/server/world_content.js","multiplayer/server/world_movement.js","multiplayer/server/chimecross_collision.json","multiplayer/server/cloudgrove_collision.json","multiplayer/server/reedmarsh_collision.json","multiplayer/server/willowmere_collision.json","multiplayer/server/settlement_collision.json","multiplayer/server/native_static_collision.json","multiplayer/server/content/world.json","multiplayer/server/content/compatibility.json","scripts/world_content_ids.gd"];
  for(const id of Object.keys(content.callings))files.push("art/heroes/"+id+".png");
  for(const id of new Set(["imp","golem","boss","wisp",...Object.values(content.regions).flatMap(r=>r.enemies.map(e=>e[2]))]))files.push("art/enemies/"+id+".png");
  for(const f of files){const dest=path.join(dir,f);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,f),dest)}
@@ -21,6 +21,19 @@ test("Studio local security, draft validation, persistence, confirmed apply and 
   const before=await get("state"),draft=structuredClone(before.draft);
   assert.deepEqual((await get("performance")).reports,{});
   const modules=await get("region-modules");assert.equal(modules.readOnly,true);assert.equal(modules.modules[0].id,"silverwind_gardens");assert.equal(modules.pilot.id,"willowmere_pilot");assert.equal(modules.pilot.objects.length,32);assert.equal((await fetch(base+"region-modules")).status,403);
+  assert.deepEqual(modules.editableRegions,["willowmere_reedgate","willowmere_lilyglass"]);
+  for(const id of modules.editableRegions){
+   const original=await get("region-edit?id="+id),draft=structuredClone(original);
+   const i=draft.layout.objects.findIndex(r=>r.kind==="label");draft.layout.objects[i].text+=" QA";
+   const bad=structuredClone(draft);bad.layout.objects[0].position[0]+=.1;
+   assert.equal((await post("region-validate",{id,draft:bad})).status,400);
+   const v=await post("region-validate",{id,draft});assert.equal(v.status,200,JSON.stringify(v.body));
+   assert.equal((await post("region-apply",{id,draft,revision:v.body.revision})).status,400);
+   assert.equal((await post("region-apply",{id,draft,revision:v.body.revision,confirm:"APPLY REGION LOCALLY"})).status,200);
+   assert.equal((await post("region-validate",{id,draft})).status,400);
+   assert.equal((await post("region-rollback",{id,revision:v.body.revision,confirm:"ROLLBACK REGION LOCALLY"})).status,200);
+   assert.deepEqual(await get("region-edit?id="+id),original);
+  }
   const pd=await get("pilot-draft"),edited=structuredClone(pd.draft);
   edited.layout.objects[1].position[0]+=.1;
   const pv=await post("pilot-validate",{draft:edited});assert.equal(pv.status,200);assert.deepEqual(pv.body.changes,["placement 2"]);

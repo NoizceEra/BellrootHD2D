@@ -1,5 +1,5 @@
 "use strict";
-// Bounded read-only live audit. Three ephemeral guest sessions, no account
+// Bounded read-only live audit. Four ephemeral guest sessions, no account
 // creation, mutations, purchases or combat actions.
 const {WebSocket}=require("../multiplayer/server/node_modules/ws"),fs=require("node:fs"),path=require("node:path"),{randomBytes}=require("node:crypto");
 const args=Object.fromEntries(process.argv.slice(2).filter(v=>v.includes("=")).map(v=>{const n=v.indexOf("=");return [v.slice(0,n),v.slice(n+1)]}));
@@ -16,10 +16,10 @@ async function probe(map){
   const w=new WebSocket(wsUrl,{origin:site.origin,handshakeTimeout:15000});
   let timer=setTimeout(()=>{w.terminate();reject(Error("welcome timeout"))},18000);
   function done(err,value){clearTimeout(timer);w.terminate();if(err)reject(err);else resolve(value)}
-  w.on("open",()=>w.send(JSON.stringify({type:"join",name:"QA35_"+randomBytes(4).toString("hex"),class_id:"hammer",map,movement_protocol:"input_v1",living_world:true,regional_combat:true,spatial_dungeon:true,batch_movement:true,dungeons:true})));
+  w.on("open",()=>w.send(JSON.stringify({type:"join",name:"QA35_"+randomBytes(4).toString("hex"),class_id:"hammer",map,movement_protocol:"input_v1",living_world:true,regional_combat:true,spatial_dungeon:true,batch_movement:true,dungeons:true,willowmere:true,companion_visual:true,chorling_authority:true})));
   w.on("message",raw=>{try{const m=JSON.parse(String(raw));if(m.type!=="welcome")return;
    if(m.map!==map)throw Error("Map mismatch: "+m.map);
-   for(const cap of ["living_world_v1","movement_batch_v1","spatial_dungeon_v1",...(args["--profile"]==="pseries"?["motion_sample_v2","native_static_collision_v1","silverwind_v1"]:[])])if(!m.features.includes(cap))throw Error("Missing "+cap);
+   for(const cap of ["living_world_v1","movement_batch_v1","spatial_dungeon_v1",...(map==="willowmere_fen"?["willowmere_fen_v1","chorling_authority_v1"]:[]),...(args["--profile"]==="pseries"?["motion_sample_v2","native_static_collision_v1","silverwind_v1"]:[])])if(!m.features.includes(cap))throw Error("Missing "+cap);
    done(null,{map:m.map,capacity:m.capacity,instance:m.instance});
   }catch(e){done(e)}});
   w.on("error",e=>done(e));w.on("unexpected-response",(_,res)=>done(Error("HTTP "+res.statusCode)));
@@ -28,7 +28,7 @@ async function probe(map){
 (async()=>{
  await check("frontend_exact_commit",async()=>{const x=await json(new URL("/release.json",site));if(x.commit!==expected)throw Error("Frontend SHA "+(x.commit||"missing"));return {commit:x.commit}});
  await check("backend_health_and_commit",async()=>{const x=await json(new URL("/health",backend));if(x.status!=="ok")throw Error("Backend not healthy");if(x.commit!==expected)throw Error("Backend SHA "+(x.commit||"not exposed"));return {commit:x.commit}});
- for(const region of ["chimecross","cloudgrove","reedmarsh"])await check("guest_capability_"+region,()=>probe(region));
+ for(const region of ["chimecross","cloudgrove","reedmarsh","willowmere_fen"])await check("guest_capability_"+region,()=>probe(region));
  const report={expected,checkedAt:new Date().toISOString(),passed:checks.every(c=>c.pass),checks,scope:"guest release checks only; database recovery, migrations, authenticated production and physical device gates separate"};
  const target=path.resolve(args["--json"]||"build/qa/m35/release_audit.json");fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,JSON.stringify(report,null,2)+"\n");
  if(!report.passed)process.exitCode=1;

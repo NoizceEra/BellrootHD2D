@@ -87,6 +87,15 @@ static func choose(flags:Dictionary,id:String)->bool:
 	if not "lilychime" in flags.chorlings and flags.dew==0:
 		flags.dew=1
 	return true
+static func heritage_ready(flags:Dictionary)->bool:
+	return phase(flags)==3 and flags.get("willow_festival",false)==true and int(flags.get("dungeons",{}).get("siltvault",0))>=1 and not flags.get("willow_heritage",false)
+static func claim_heritage(flags:Dictionary,id:String)->bool:
+	if not heritage_ready(flags) or id!=state(flags).get("choice",""):
+		return false
+	flags.willow_heritage=true
+	flags.coins+=120
+	Items.add(flags,"lantern_amber" if id=="preserve" else "wickthread",3)
+	return true
 static func begin_patrol(flags:Dictionary)->bool:
 	if phase(flags)!=3 or patrol(flags) or patrols(flags)>=9999:
 		return false
@@ -186,7 +195,7 @@ static func prompt(game:Node)->String:
 			return "[E]  Inspect sluice"
 	for id in CHOICES:
 		if p.distance_to(CENTRE+CHOICES[id])<1.5:
-			return "[E]  "+("Preserve the record" if id=="preserve" else "Carry the song")
+			return "[E]  Claim heritage testimony" if heritage_ready(game.flags) and id==state(game.flags).get("choice","") else "[E]  "+("Preserve the record" if id=="preserve" else "Carry the song")
 	return ""
 static func transaction(game:Node,action:Callable)->bool:
 	var old:Dictionary=game.flags.duplicate(true)
@@ -246,6 +255,13 @@ static func interact(game:Node,records:bool)->bool:
 			return true
 	for id in CHOICES:
 		if p.distance_to(CENTRE+CHOICES[id])<1.5:
+			if heritage_ready(game.flags) and id==state(game.flags).get("choice",""):
+				if transaction(game,func():return claim_heritage(game.flags,id)):
+					game.hud.banner("Keeper of the Record" if id=="preserve" else "Bearer of the Song","Heritage testimony - 120 Chimes and three regional materials")
+				return true
+			if phase(game.flags)==3:
+				game.hud.show_dialog("Heritage testimony","Your oath is remembered." if game.flags.get("willow_heritage",false) else "Complete Lantern Vigil and clear Siltbound Vault, then return to the shrine of your chosen testimony.")
+				return true
 			if transaction(game,func():return choose(game.flags,id)):
 				game.hud.banner("The Listening Waters","+%d Chimes and Lantern Broth" % REWARD)
 			else:

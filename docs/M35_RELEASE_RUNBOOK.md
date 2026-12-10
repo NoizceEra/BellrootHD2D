@@ -11,10 +11,10 @@ Status: HOLD until all production gates pass. Local engineering acceptance is no
 
 ## 2. Migration and deployment
 - Schedule a quiet window; capture current Vercel deployment and Render deployment IDs and exact Git SHA. Validate existing schemas and migration ledger.
-- After recovery sign-off, apply 003_social_guilds.sql and 004_economy.sql in order, using a transaction and the existing migration ledger conventions. Verify expected tables and RLS on every exposed application table; verify policies, grants and cross-account denial. Never expose privileged keys to browser code.
+- After recovery sign-off, apply 003_social_guilds.sql, 004_economy.sql and 005_housing.sql in order, using a transaction and the existing migration ledger conventions. Verify expected tables and RLS on every exposed application table; verify policies, grants and cross-account denial. Never expose privileged keys to browser code.
 - Keep additive schemas if reverting application code; investigate unexpected data changes before any destructive rollback.
 - Deploy the same reviewed commit to Render and Vercel. Render auto-deploy is disabled as of the audit. Set an initial conservative 30-player production cap, then tune only after hosted tests. Use the existing secure environment configuration and a dedicated secret for authenticated metrics; never log secrets.
-- Run `node tools/m35_release_audit.js --expected=<full-commit-sha>` (check tool usage for options). Require exact frontend/backend identity and all three regional capabilities. Check server logs and metrics.
+- Run `node tools/m35_release_audit.js --expected=<full-commit-sha>` (check tool usage for options). Require exact frontend/backend identity and all four regional capabilities, including Willowmere and negotiated Chorling authority. Check server logs and metrics.
 
 ## 3. Production smoke and go/no-go
 - With authorized test accounts: login, create/select, save/reconnect, travel, nearby movement, guild/friend/block, crafting/equipment/trade, private expedition and reward replay rejection.

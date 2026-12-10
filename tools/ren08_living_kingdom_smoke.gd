@@ -216,6 +216,15 @@ func _run()->void:
 	move_and_use(game,game.dungeon.exit_spot())
 	check(not game.dungeon.inside() and world.region_stream.current=="willowmere_fen" and foes(game).size()==5,"Vault exit restores Fen")
 	check(Fen.transaction(game,func():return Journey.claim(game.flags)) and not Journey.claim(game.flags),"Vault expedition exact-once reward")
+	check(not Fen.heritage_ready(game.flags),"Heritage requires festival")
+	game.flags.willow_festival=true
+	check(Fen.heritage_ready(game.flags),"Heritage unlock after chapter and vault")
+	check(not Fen.claim_heritage(game.flags,"preserve"),"Wrong shrine cannot claim")
+	var legacy_coins:int=game.flags.coins
+	var legacy_thread:int=Items.count(game.flags,"wickthread")
+	move_and_use(game,Fen.CENTRE+Fen.CHOICES.share)
+	check(game.flags.get("willow_heritage",false) and game.flags.coins==legacy_coins+120 and Items.count(game.flags,"wickthread")==legacy_thread+3,"Actual heritage reward")
+	check(not Fen.claim_heritage(game.flags,"share"),"Heritage exact once")
 	var old:Dictionary=game.flags.duplicate(true)
 	var file:=FileAccess.open(qa.path_join("blocker"),FileAccess.WRITE)
 	file.store_string("file blocks directory")
@@ -224,7 +233,7 @@ func _run()->void:
 	game.save_path=qa.path_join("blocker/save.json")
 	check(not Fen.transaction(game,func():return Fen.begin_patrol(game.flags)) and game.flags==old,"Failed save rollback")
 	game.save_path=path
-	check(game.save_game() and game.load_game() and Fen.phase(game.flags)==3 and Fen.patrols(game.flags)==1 and game.flags.companion=="lilychime","Full persisted chapter and friendship")
+	check(game.save_game() and game.load_game() and Fen.phase(game.flags)==3 and Fen.patrols(game.flags)==1 and game.flags.companion=="lilychime" and game.flags.willow_heritage,"Full persisted chapter and friendship")
 	var data:=Save.read(path)
 	data.flags.willowmere_journey.defeated=["shell","shell"]
 	check(not Save.valid(data),"Reject duplicate saved encounter")

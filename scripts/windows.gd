@@ -1042,6 +1042,7 @@ func _chronicles() -> void:
 	hud._heading(body,"Lantern Vigil",17,Color("ffe08a"))
 	_text(body,"Lantern Keeper - earned" if game.flags.get("willow_festival",false) else "After Listening Waters, offer two Rainwick Thread and one Lantern Amber at Reedgate's southern plaza.",14,Color("bfe8c0"),340.0)
 	hud._heading(body,"Heritage journeys",17,Color("ffe08a"))
+	_text(body,"Heritage testimony earned" if game.flags.get("willow_heritage",false) else "Complete Lantern Vigil and Siltbound Vault, then revisit the shrine of your chosen testimony for a legacy reward.",13,Color("bfe8c0"),340.0)
 	_text(body,"Frog: playable. Turtle and owl: future playable species; these records track story readiness, not character unlocks.",13,Color("c8c0e0"),340.0)
 	_text(body,"Turtle heritage: " + ("story-ready" if Willow.complete(game.flags) else "record all three Willowmere testimonies"),13,Color("bfe8c0"),340.0)
 	_text(body,"Owl heritage: " + ("story-ready" if game.flags.sky!="" and game.flags.sky_rep>=300 else "resolve Cloudgrove's oath and reach 300 reputation"),13,Color("bfe8c0"),340.0)

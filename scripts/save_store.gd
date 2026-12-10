@@ -111,6 +111,13 @@ static func valid(data: Variant) -> bool:
 			return false
 		if int(w.phase)==3 and not w.get("patrol",false) and not foes.is_empty():
 			return false
+	if flags.has("willow_heritage"):
+		if not flags.willow_heritage is bool:
+			return false
+		if flags.willow_heritage:
+			var victories:Variant=flags.get("dungeons",{})
+			if not flags.get("willow_festival",false) or not victories is Dictionary or not _whole(victories.get("siltvault",0),1):
+				return false
 	if flags.has("renaissance"):
 		var r: Variant = flags.renaissance
 		if not r is Dictionary:

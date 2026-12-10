@@ -115,6 +115,23 @@ const Workbench=(()=>{
     const counts={};for(const r of d.objects)counts[r.kind]=(counts[r.kind]||0)+1;
     p.append(c.el("p",Object.entries(counts).map(([k,v])=>k+": "+v).join(" | ")));
    }
+   for(const id of layouts.editableRegions||[]){
+    const panel=c.el("div",undefined,"fields");
+    panel.append(c.el("h3",id.replaceAll("_"," ")+" - landmark editor"));
+    const status=c.el("p","Cosmetic labels only. Collision and dependencies are protected.");
+    const select=c.el("select"),label=c.el("input"),coords=["X","Y","Z"].map(axis=>{const input=c.el("input");input.type="number";input.step=".1";input.placeholder=axis;return input});
+    label.maxLength=80;label.setAttribute("aria-label","Landmark text");select.setAttribute("aria-label","Landmark");
+    coords.forEach((input,i)=>input.setAttribute("aria-label",["X","Y","Z"][i]));
+    let draft=null,revision=null;
+    function choose(){const r=draft.layout.objects[Number(select.value)];label.value=r.text;coords.forEach((x,i)=>x.value=r.position[i])}
+    async function load(){draft=await c.api("region-edit?id="+id);revision=null;select.replaceChildren();draft.layout.objects.forEach((r,i)=>{if(r.kind==="label"){const o=c.el("option",r.text);o.value=String(i);select.append(o)}});choose()}
+    select.onchange=choose;
+    const edit=c.button("Update label",()=>{const r=draft.layout.objects[Number(select.value)],position=coords.map(x=>Number(x.value));if(coords.some(x=>x.value==="")||!position.every(Number.isFinite)||!label.value.trim()){status.textContent="Enter valid coordinates and label text.";return}r.text=label.value;r.position=position;select.options[select.selectedIndex].textContent=r.text;revision=null;status.textContent="Draft changed; validate before apply."});
+    const validate=c.button("Validate",()=>c.act(async()=>{const r=await c.api("region-validate",{id,draft});revision=r.revision;status.textContent=r.changes.length+" changed labels. Collision unchanged."}));
+    const apply=c.button("Apply locally",()=>c.act(async()=>{if(!revision||!window.confirm("Apply validated labels to local source?"))return;await c.api("region-apply",{id,draft,revision,confirm:"APPLY REGION LOCALLY"});await load();status.textContent="Applied to local source. Rebuild game to see changes."}));
+    const rollback=c.button("Rollback last apply",()=>c.act(async()=>{if(!window.confirm("Restore the previous local layout?"))return;await c.api("region-rollback",{id,revision:draft.baseRevision,confirm:"ROLLBACK REGION LOCALLY"});await load();status.textContent="Previous layout restored."}));
+    await load();panel.append(select,label,...coords,edit,validate,apply,rollback,status);p.append(panel);
+   }
    if(layouts.pilot){
     const model=await c.api("pilot-draft");if(!root.isConnected)return;
     let draft=structuredClone(model.draft);

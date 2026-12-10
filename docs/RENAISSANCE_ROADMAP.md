@@ -1,6 +1,6 @@
 # Bellroot Renaissance ? active milestone and closure ledger
 
-Current candidate: performance/pseries-streaming, Wave 12 (2026-12-09). This is the active status document, not a declaration of production certification. Main remains separate until release gates pass. The full Wave 1?9 history, including original acceptance criteria, artwork links and exact test evidence, is preserved at [Wave 9 checkpoint](https://github.com/NoizceEra/BellrootHD2D/blob/be4ba94e4595b0dab3dedfe178588cd7791b1d9a/docs/RENAISSANCE_ROADMAP.md). Do not overwrite historical evidence with a retrospective completion claim.
+Current candidate: performance/pseries-streaming, Waves 13-15 local closure (2026-12-09). This is the active status document, not a declaration of production certification. Main remains separate until release gates pass. The full Wave 1?9 history, including original acceptance criteria, artwork links and exact test evidence, is preserved at [Wave 9 checkpoint](https://github.com/NoizceEra/BellrootHD2D/blob/be4ba94e4595b0dab3dedfe178588cd7791b1d9a/docs/RENAISSANCE_ROADMAP.md). Do not overwrite historical evidence with a retrospective completion claim.
 
 ## Milestone audit ? original architecture
 | Track | Verified or recorded | Open |
@@ -17,7 +17,7 @@ References: [Milestone Ledger](MILESTONE_LEDGER.md), [Refinement Ledger](R1_R9_E
 ## Renaissance acceptance matrix
 Status refers to implemented slices, not percentages or certified completion. All 15 have work in source; none is automatically certified by a Git push.
 
-| ID | Delivered through Wave 12 | Closure gate |
+| ID | Delivered through Waves 13-15 local closure | Closure gate |
 |---|---|---|
 | REN-01 Stability | Touch ownership, menu coalescing, diagnostics, Lite budgets, M25 actual graphical window test | Physical iOS/Android Automatic/Performance menu, casting, save/continue, browser navigation/context loss and matched live release |
 | REN-02 Combat feedback | Bounded VFX, reaction cues, six-slot solo combat, companion skill frames | Review all callings/tiers, telegraphs, accessibility, balance and device frame-times |
@@ -78,13 +78,19 @@ Status refers to implemented slices, not percentages or certified completion. Al
 - Final targeted tests: 7/7 M32 server tests, including durable home, stale edits, permission revocation, replay-safe restoration; REN12 native housing (zero failures), REN04 journeys, M32 social UI, M25 save contract, editor import all pass. Raw Web export 96,842,886 bytes (92.357 MiB), passes 100 MiB budget. Full combined native/server regression not rerun for Wave 12; Wave 11 results remain historical. Known shutdown ObjectDB warnings (5 in REN12, 8 in REN04); physical phone and live hosted tests open. Logs build/qa/ren12.
 - Keep production HOLD: schema 005 now joins existing 003/004 in backup/isolated restore/migration and matched deployment acceptance. No production migration, deployment or new per-wave report.
 
+## Waves 13-15 local closure evidence
+- Heritage testimony after Listening Waters, Lantern Vigil and Siltbound Vault: chosen shrine awards 120 Chimes and three choice-specific regional materials once. Persisted completion, save validation, failed-save rollback and Lite/Full gameplay verified. No new playable species, hidden dungeon or legendary equipment added in this slice.
+- Studio now edits existing landmark text and positions in actual Reedgate and Lilyglass Fen source modules. Revision checks, explicit confirmation, local apply and rollback tested against isolated source copies; geometry and dependencies protected. Browser interaction and expanded NPC/quest/geometry editing remain open.
+- Cumulative native 539/539, server 181/181, Studio integration 1/1, Full Fen smoke zero failures (1903 reachable cells), content catalog compatibility passed. Web export 96,844,182 bytes (92.358 MiB), below 100 MiB. Existing shutdown warning: 15 ObjectDB instances in Full Fen smoke. No claim of leak-free runtime or physical mobile acceptance.
+- Release audit now probes four shared regions and Willowmere/Chorling capabilities. Runbook includes housing migration 005. Production remains HOLD; recovery/isolated restore, actual migrations, matched hosted versions, authenticated journeys, device and load tests remain open. Prior feature breadth gaps remain in this ledger. No false 100% certification.
+
 ## Ordered closure queue (proposed implementation sequence, not completed)
-1. Release recovery in parallel: verified encrypted production DB backup including auth, isolated restore/login/save, schema 003/004 review, matched staging release and rollback. No production mutation before evidence and authorized controlled rollout.
+1. Release recovery in parallel: verified encrypted production DB backup including auth, isolated restore/login/save, schema 003/004/005 review, matched staging release and rollback. No production mutation before evidence and authorized controlled rollout.
 2. Remaining Wave 11 ? Mastery & Companionship: Roster/abilities and regional masterwork slice implemented; close full shared skill/passive parity, durable selection, private vault integration, broader profession mastery, shared cosmetic entitlements and all callings/reward balance. REN-02/03/04/07/08.
 3. Remaining Wave 12 ? Homes & Bellkeeper Orders: Six solo furnishings, shared deed/showcase permissions and guild restoration implemented; physical shared interiors/visitor lifecycle, guild halls, durable recurring festivals, moderation, schema and hosted acceptance remain. REN-10/11.
-4. Wave 13 ? Heritage & Legends: quest consequences, rare relics, secrets, endgame variations; species unlock design only with owner approval and save/appearance/fit/entitlement acceptance. Frogs remain default; no monetization or playable species switch implemented. REN-03/09/12/13.
-5. Wave 14 ? Creator's Workshop: actual Reedgate/Fen module authoring, validation/diff/apply/rollback, visual NPC and quest tools, dependencies. REN-14.
-6. Wave 15 ? Final acceptance: close remaining REN-01/05/06/15 and earlier certification gaps, real devices/hosted multiplayer, exact release, performance and recovery. No artificial 100% target or premature production promotion.
+4. Remaining Wave 13 ? Heritage & Legends: quest consequences, rare relics, secrets, endgame variations; species unlock design only with owner approval and save/appearance/fit/entitlement acceptance. Frogs remain default; no monetization or playable species switch implemented. REN-03/09/12/13.
+5. Remaining Wave 14 ? Creator's Workshop: actual Reedgate/Fen module authoring, validation/diff/apply/rollback, visual NPC and quest tools, dependencies. REN-14.
+6. Remaining Wave 15 ? Final acceptance: close remaining REN-01/05/06/15 and earlier certification gaps, real devices/hosted multiplayer, exact release, performance and recovery. No artificial 100% target or premature production promotion.
 
 ## Documentation policy
 Maintain this active ledger in place, not a new report per completed wave. Keep original GDD/decisions, schemas, test sources and historic acceptance reports; pin historical snapshots by Git SHA. Archive completed implementation checkpoint notes in the Obsidian archive, keeping original filenames and journal links. Retain QA logs and manifests; compress old generated packages without changing hashes, never delete current builds or source assets. The documentation itself is small (151 top-level docs / 719,339 bytes before consolidation); repeated build outputs are the storage issue. No claim that local source or vault copies are production DB backups.

@@ -1,12 +1,12 @@
 "use strict";
 // Fixed Willowmere pilot only: local draft validation, no arbitrary source writes.
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
-const kinds=["box","prism","cylinder","tree","label"],materials=["cobble","wood","white","blue","gold","seed_glow"],packs=["falling-leaves","fog"];
+const kinds=["box","prism","cylinder","tree","label"],materials=["cobble","wood","white","blue","gold","seed_glow","grass","path","water","lily"],packs=["falling-leaves","fog"];
 const number=(v,lo,hi)=>typeof v==="number"&&Number.isFinite(v)&&v>=lo&&v<=hi;
 const vector=(v,lo,hi)=>Array.isArray(v)&&v.length===3&&v.every(x=>number(x,lo,hi));
 const hash=v=>crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex");
-function verify(d){
- if(!d||d.schema!==1||d.id!=="willowmere_pilot"||typeof d.name!=="string"||d.name.length>80)throw Error("Invalid pilot identity");
+function verify(d,id="willowmere_pilot"){
+ if(!d||d.schema!==1||d.id!==id||typeof d.name!=="string"||d.name.length>80)throw Error("Invalid pilot identity");
  const b=d.bounds;if(!Array.isArray(b)||b.length!==4||!number(b[0],-500,500)||!number(b[1],-500,500)||!number(b[2],1,100)||!number(b[3],1,100))throw Error("Invalid bounds");
  if(!Array.isArray(d.optional_packs)||d.optional_packs.length>packs.length||!d.optional_packs.every(id=>packs.includes(id))||new Set(d.optional_packs).size!==d.optional_packs.length)throw Error("Unknown or duplicate optional pack");
  if(!Array.isArray(d.objects)||d.objects.length<1||d.objects.length>256)throw Error("Invalid placement count");
@@ -36,4 +36,36 @@ function createPilot(root){
  function save(draft){const result=validate(draft);fs.mkdirSync(path.dirname(draftPath),{recursive:true});const tmp=draftPath+"."+process.pid+".tmp";try{fs.writeFileSync(tmp,JSON.stringify(draft,null,2)+"\n",{flag:"wx"});fs.renameSync(tmp,draftPath)}finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}return result}
  return {load,current,validate,save};
 }
-module.exports={createPilot,verify};
+// Live authored modules: only cosmetic label text/position changes are allowed.
+const liveIds=["willowmere_reedgate","willowmere_lilyglass"];
+function createRegion(root,id){
+ if(!liveIds.includes(id))throw Error("Unknown region");
+ const sourcePath=path.join(root,"content","regions",id+".json"),dir=path.join(root,"build"),backup=path.join(dir,"studio-"+id+"-rollback.json");
+ const current=()=>{const layout=verify(JSON.parse(fs.readFileSync(sourcePath,"utf8")),id);return {baseRevision:hash(layout),layout}};
+ function validate(draft){
+  const base=current();if(draft?.baseRevision!==base.baseRevision)throw Error("Stale region revision");
+  const layout=verify(draft.layout,id),changes=[];
+  const shell=d=>Object.fromEntries(Object.entries(d).filter(([k])=>k!=="objects"));
+  if(hash(shell(layout))!==hash(shell(base.layout))||layout.objects.length!==base.layout.objects.length)throw Error("Structural edits require engineering review");
+  for(let i=0;i<layout.objects.length;i++){
+   const a=base.layout.objects[i],b=layout.objects[i];
+   if(hash(a)===hash(b))continue;
+   if(a.kind!=="label"||b.kind!=="label"||Object.keys(b).some(k=>!["kind","position","text"].includes(k)))throw Error("Only existing landmark labels are editable; collision and dependencies remain fixed");
+   changes.push(i+1);
+  }
+  return {revision:hash(layout),changes};
+ }
+ function atomic(file,data){fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+"."+process.pid+".tmp";try{fs.writeFileSync(tmp,JSON.stringify(data,null,2)+"\n",{flag:"wx"});fs.renameSync(tmp,file)}finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}}
+ function apply(draft,revision,confirm){
+  const result=validate(draft);if(confirm!=="APPLY REGION LOCALLY"||revision!==result.revision||!result.changes.length)throw Error("Validate and confirm a changed region first");
+  const base=current();atomic(backup,{layout:base.layout,appliedRevision:result.revision});atomic(sourcePath,draft.layout);return current();
+ }
+ function rollback(revision,confirm){
+  if(confirm!=="ROLLBACK REGION LOCALLY"||!fs.existsSync(backup))throw Error("Rollback confirmation and backup required");
+  const b=JSON.parse(fs.readFileSync(backup,"utf8")),now=current();
+  if(revision!==now.baseRevision||revision!==b.appliedRevision)throw Error("Region has changed since apply");
+  validate({baseRevision:revision,layout:b.layout});atomic(sourcePath,b.layout);return current();
+ }
+ return {current,validate,apply,rollback};
+}
+module.exports={createPilot,verify,createRegion,liveIds};
