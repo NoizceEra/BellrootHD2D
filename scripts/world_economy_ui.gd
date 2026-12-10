@@ -113,7 +113,7 @@ func apply_state(data: Dictionary) -> void:
 	heading.text = "FIELD SATCHEL / %d BELLS" % int(state.get("coins",0))
 	status.text = "%d / %d item stacks" % [state.get("inventory",{}).size(),int(state.get("capacity",60))]
 	var professions: Dictionary = state.get("professions",{})
-	for discipline in ["smithing","tailoring","gathering"]:
+	for discipline in ["smithing","tailoring","gathering","cooking"]:
 		if professions.has(discipline):
 			var entry: Dictionary = professions[discipline]
 			status.text += "\n%s: %s (%d mastery)" % [discipline.capitalize(),str(entry.get("rank","Novice")),int(entry.get("xp",0))]
@@ -181,12 +181,12 @@ func _render() -> void:
 				_label("%s / %d available" % [_name(id),left])
 				_button(body,"Buy 1 / %d Bells" % price,func(): _action("buy",{"item_id":id,"quantity":1}),not merchant or left<=0 or int(state.get("coins",0))<price)
 		2:
-			_label("CALLING RECIPES")
+			_label("CALLING & CULINARY RECIPES")
 			var location:=str(state.get("crafting_location",""))
 			if location!="":
 				_label(location)
 				if location=="Fen Masterwork Counter":
-					_label("Tier 4 recipes require two Twin Sluices credits. Buy and sell in Chimecross.")
+					_label("Fen masterworks and regional cooking require two Twin Sluices credits. Buy and sell in Chimecross.")
 			for recipe in state.get("recipes",[]):
 				var id := str(recipe.get("id",""))
 				var costs: Array[String] = ["%d Bells" % int(recipe.get("coins",0))]
@@ -196,6 +196,11 @@ func _render() -> void:
 					costs.append("%s %d/%d" % [_name(str(mat)),int(owned.get(mat,0)),need])
 					if int(owned.get(mat,0))<need:
 						available = false
+				if str(recipe.get("profession",""))=="cooking":
+					var required:=int(recipe.get("mastery",0))
+					var station:="Fen Masterwork Counter" if recipe.get("station","")=="willowmere_fen" else "Chimecross Trading Post"
+					_label("Cooking / %d mastery / %s" % [required,station])
+					available = available and bool(recipe.get("mastery_met",false))
 				_label(_name(id)+" / "+", ".join(costs))
 				_button(body,"Craft",func(): _action("craft",{"item_id":id}),not available)
 		3:

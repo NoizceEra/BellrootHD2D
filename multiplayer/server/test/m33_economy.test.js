@@ -209,3 +209,49 @@ test("Fen masterwork counter requires authoritative quest mastery, proximity and
   p.progressionEpoch=999;await send({...craft,request_id:randomUUID()});assert.equal(out.at(-1).code,"economy_fen_masterwork_locked");
  }finally{await r.close()}
 });
+
+test("cooking creates tradeable provisions, enforces mastery, consumes inputs and rejects replay abuse",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  await r.applyEarnedReward({...a.Moss,mutationId:randomUUID(),items:{root_fibre:10,peal_petal:10,fog_amber:3}});
+  const initial=await e.snapshot(a.Moss);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"pealpetal_tea",mastery:100}),/economy_profession_locked/);
+  assert.deepEqual(await e.snapshot(a.Moss),initial);
+  const nonce=randomUUID();
+  await act(e,a.Moss,"craft",{item_id:"rootleaf_broth"},nonce);
+  assert((await act(e,a.Moss,"craft",{item_id:"rootleaf_broth"},nonce)).duplicate);
+  const once=await e.snapshot(a.Moss);
+  assert.equal(once.professions.cooking.xp,1);assert.equal(once.inventory.rootleaf_broth,1);
+  assert.equal(once.inventory.root_fibre,9);assert.equal(once.inventory.sentinel_leaf,4);assert.equal(once.coins,999);
+  for(let i=0;i<4;i++)await act(e,a.Moss,"craft",{item_id:"rootleaf_broth"});
+  assert.equal((await e.snapshot(a.Moss)).professions.cooking.rank,"Apprentice");
+  for(let i=0;i<5;i++)await act(e,a.Moss,"craft",{item_id:"pealpetal_tea"});
+  const trained=await e.snapshot(a.Moss);assert.equal(trained.professions.cooking.xp,15);
+  assert.equal(trained.inventory.pealpetal_tea,5);assert.equal(trained.inventory.peal_petal,undefined);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"fen_lantern_stew"}),/economy_missing_item/);
+  assert.deepEqual(await e.snapshot(a.Moss),trained);
+  assert.equal((await e.snapshot(a.Fern)).professions.cooking.xp,0);
+  assert.equal(trained.professions.smithing.xp,0);
+  await act(e,a.Moss,"sell",{item_id:"rootleaf_broth",quantity:1});
+  assert.equal((await e.snapshot(a.Moss)).coins,trained.coins+5);
+  assert.deepEqual(e.validateOffer({coins:0,items:{pealpetal_tea:1}}),{coins:0,items:{pealpetal_tea:1}});
+ }finally{await r.close()}
+});
+test("regional cooking station cannot be spoofed from Chimecross or out of range",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  let now=10000;const out=[],inst={map:"chimecross",dungeons:{locked:()=>false},progression:{onCharacterSelected:async()=>{}}};
+  const p={...a.Moss,id:"Moss",name:"Moss",joined:true,economyEnabled:true,mode:"input_v1",chorlingAuthority:true,progressionCharacterId:a.Moss.characterId,progressionEpoch:0,inst,x:.6,z:1.8};
+  const ctl=createEconomyController({repository:r,everyone:new Map([["Moss",p]]),clock:()=>now,send:(_,m)=>out.push(m)});
+  const send=async msg=>{now+=500;return ctl.handle("Moss",p,msg)};
+  await send({type:"economy_get"});assert(out.at(-1).recipes.find(r=>r.id==="rootleaf_broth").available_here);
+  assert(!out.at(-1).recipes.find(r=>r.id==="pealpetal_tea").mastery_met);
+  await send({type:"economy_action",action:"craft",item_id:"fen_lantern_stew",request_id:randomUUID(),station:"willowmere_fen"});assert.equal(out.at(-1).code,"economy_cooking_station_required");
+  p.x=30;await send({type:"economy_action",action:"craft",item_id:"rootleaf_broth",request_id:randomUUID()});assert.equal(out.at(-1).code,"economy_cooking_station_required");
+  inst.map="willowmere_fen";p.x=-100;p.z=-121;
+  await send({type:"economy_get"});assert(!out.at(-1).recipes.find(r=>r.id==="fen_lantern_stew").available_here);
+  for(let i=0;i<2;i++)await r.applyEarnedReward({...a.Moss,mutationId:randomUUID(),quests:{fen_sluice_vigil:1}});
+  p.trialProgress=await r.progressionForAccount(p.accountId,p.characterId);
+  await send({type:"economy_get"});assert(out.at(-1).recipes.find(r=>r.id==="fen_lantern_stew").available_here);
+ }finally{await r.close()}
+});

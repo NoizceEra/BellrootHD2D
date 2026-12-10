@@ -33,7 +33,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   }
   return gear;
  }
- const disciplines=["smithing","tailoring","gathering"];
+ const disciplines=["smithing","tailoring","gathering","cooking"];
  const masteryKey=discipline=>"_server_profession_"+discipline;
  const rank=n=>n>=100?"Master":n>=40?"Expert":n>=15?"Journeyman":n>=5?"Apprentice":"Novice";
  async function professions(c,id){
@@ -104,10 +104,12 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
     gear[data.slot]="";gearSlot=data.slot;
    }else if(action==="craft"){
     const r=recipes[data.item_id];if(!r)fail("economy_invalid_recipe");
-    if(!compatible(row.calling,r.output,items[r.output].kind))fail("economy_incompatible_item");
+    if(r.profession==="cooking"){
+     if((await professions(c,id)).cooking.xp<r.mastery)fail("economy_profession_locked");
+    }else if(!compatible(row.calling,r.output,items[r.output].kind))fail("economy_incompatible_item");
     if(coins<r.coins)fail("economy_insufficient_coins");
     for(const [id,n]of Object.entries(r.materials))delta(bag,id,-n);
-    delta(bag,r.output,1);coins-=r.coins;training={discipline:items[r.output].kind==="weapon"?"smithing":"tailoring",tier:items[r.output].tier};
+    delta(bag,r.output,1);coins-=r.coins;training=r.profession==="cooking"?{discipline:"cooking",tier:r.experience}:{discipline:items[r.output].kind==="weapon"?"smithing":"tailoring",tier:items[r.output].tier};
    }else{
     const amount=data.quantity;if(!qty(amount)||!i||!(i[action]>0))fail("economy_invalid_item");
     if(action==="buy"){
