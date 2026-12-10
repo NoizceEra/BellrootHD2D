@@ -1211,6 +1211,16 @@ func run() -> void:
 	check(echoes.discovered({"chests": []}).is_empty() and echoes.discovered({}).is_empty(), "new saves and old saves hide undiscovered sky histories")
 	check(game.sky_secret_nodes.size() == 5 and game.sky_secret_nodes.keys().all(func(id): return is_instance_valid(game.sky_secret_nodes[id])), "each sky record has a visible in-world marker")
 	var moments = load("res://scripts/world_moments.gd")
+	var climax = load("res://scripts/climax.gd")
+	check(not climax.available({}) and climax.quest_info({}).is_empty() and climax.journal_entry({}).is_empty(), "old and early saves reveal no climax notes")
+	var climax_flags := {"chorus": true, "sky": "", "chests": []}
+	check(climax.available(climax_flags) and climax.regional_count(climax_flags) == 0 and climax.cloudgrove_callback(climax_flags) == "" and climax.journal_entry(climax_flags).hook == "", "local resolution opens non-spoiler tracking without inventing a distant outcome")
+	var tie_flags: Dictionary = climax_flags.duplicate(true)
+	var free_flags: Dictionary = climax_flags.duplicate(true)
+	tie_flags.sky = "tie"
+	free_flags.sky = "free"
+	check(climax.cloudgrove_callback(tie_flags) != climax.cloudgrove_callback(free_flags) and climax.journal_entry(tie_flags).hook == climax.journal_entry(free_flags).hook, "both Cloudgrove choices receive distinct local callbacks and the same open mystery")
+	check(climax.cloudgrove_callback({"chorus": true, "sky": "unapproved"}) == "", "unknown future choice values do not create canon")
 	check(moments.valid_sites(), "historical clue trails and village events belong to their authored regions")
 	var trace_flags: Dictionary = {"chests": [], "bag": {"feather": 4, "kite_silk": 4}, "community_gatherings": {}}
 	var trace_ok := true
@@ -1224,6 +1234,11 @@ func run() -> void:
 			trace_ok = trace_ok and moments.take_clue(trace_flags, key, index).is_empty()
 		trace_ok = trace_ok and moments.clue_count(trace_flags, key) == steps.size()
 	check(trace_ok, "Fogwood and Weeping Roots clue trails reveal in order and never reward twice")
+	trace_flags.chorus = true
+	trace_flags.sky = "free"
+	check(climax.regional_count(trace_flags) == climax.regional_total() and climax.journal_entry(trace_flags).progress.ends_with("%d/%d" % [climax.regional_total(), climax.regional_total()]), "climax journal derives optional regional progress without a new save flag")
+	var climax_roundtrip: Dictionary = JSON.parse_string(JSON.stringify(trace_flags))
+	check(not climax_roundtrip.has("climax") and climax.regional_count(climax_roundtrip) == climax.regional_total() and climax.cloudgrove_callback(climax_roundtrip) == climax.cloudgrove_callback(trace_flags), "existing save fields preserve M24 callbacks through JSON round-trip")
 	var events_ok := true
 	for event_id in moments.EVENTS:
 		events_ok = events_ok and moments.near_event(moments.EVENTS[event_id].at) == event_id

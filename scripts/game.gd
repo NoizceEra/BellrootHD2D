@@ -29,6 +29,7 @@ const ChorusEncounter := preload("res://scripts/chorus_encounter.gd")
 const Online := preload("res://scripts/online.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
+const Climax := preload("res://scripts/climax.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -878,7 +879,8 @@ func quest_info() -> Array:
 					return ["The Other Bells", "Restore bells  %d/%d\nNext: %s" % [f.bells_restored.size(), Data.GUARDIANS.size(), zone_at(Data.GUARDIANS[id].at)], Data.GUARDIANS[id].at]
 		if not f.chorus:
 			return ["The Chorus", "Return to Elder Wren", villager.position]
-		return ["Chimecross Rings Again", "Explore freely", villager.position]
+		var climax: Dictionary = Climax.quest_info(f)
+		return [climax.title, climax.objective, villager.position]
 	if f.warden:
 		return ["Homecoming", "Return to Elder Wren", villager.position]
 	if not f.talked:

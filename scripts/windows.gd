@@ -18,6 +18,7 @@ const Community := preload("res://scripts/community.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const Professions := preload("res://scripts/professions.gd")
+const Climax := preload("res://scripts/climax.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -744,6 +745,16 @@ func _journal() -> void:
 	var story: Array = game.quest_info()
 	hud._heading(body, "Story:  %s" % story[0], 18, Color("ffd84a"))
 	_text(body, story[1], 14, Color("f4ead4"), 520.0)
+	var climax: Dictionary = Climax.journal_entry(game.flags)
+	if not climax.is_empty():
+		hud.divider(body)
+		hud._heading(body, climax.title, 18, Color("a8eac9"))
+		_text(body, climax.summary, 14, Color("f4ead4"), 520.0)
+		_text(body, climax.progress, 13, Color("bfe8c0"), 520.0)
+		if climax.callback != "":
+			_text(body, climax.callback, 13, Color("b9d8f2"), 520.0)
+		if climax.hook != "":
+			_text(body, climax.hook, 13, Color("c8c0e0"), 520.0)
 	hud.divider(body)
 	hud._heading(body, "Quests", 18, Color("ffd84a"))
 	var active: Array = game.town.active_quests()

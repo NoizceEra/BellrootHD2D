@@ -30,7 +30,7 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M21 | ACTIVE (pilot) | Professions: four resource-funded region-locked Field Journal actions | See MILESTONE_21.md; inventory/serialization checks, native journal QA and actual mobile release gate |
 | M22 | ACTIVE (first slice) | Finite dungeons: first-clear biome cache without removing repeatable gear rewards | MILESTONE_22.md; six one-time material reward tests, native 449 PASS, mobile review pending |
 | M23 | ACTIVE (first slice) | Party scaling preserves injured HP ratios and downed state; overhead ally health indicators | MILESTONE_23.md; five calling tests and full native 449 PASS, physical readability/party QA outstanding |
-| M24 | PLANNED | First-game climax, Cloudgrove callback and open mystery hook | Owner-approved narrative outcome, intact regional choices, satisfying local resolution |
+| M24 | ACTIVE (foundation) | State-derived first-game climax journal, Cloudgrove callback and open mystery hook | MILESTONE_24.md; owner-approved narrative outcome, intact regional choices, satisfying local resolution |
 | M25 | PLANNED | Solo beta/release candidate, save migrations, accessibility and packaging | No severe regressions, desktop and mobile actual playthroughs, tested recovery and publishing checklist |
 
 ## Conditional hosted multiplayer, not currently public MMO
