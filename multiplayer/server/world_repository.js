@@ -144,7 +144,7 @@ function createWorldRepository(pool){
    }
    const receipt={level:Number(updated.rows[0].level),coins:String(updated.rows[0].coins),xp:String(updated.rows[0].xp),revision:String(updated.rows[0].revision),inventory,quests:questProgress,...(quests.underroot_clear===1?{earned:{xp,coins,vault_shard:items.vault_shard||0},first_clear:firstClear}:{})};
    await client.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,'server_reward',$3,$4)",[mutationId,characterId,updated.rows[0].revision,JSON.stringify(receipt)]);
-   await social.recordGuildReward(client,accountId,mutationId,quests.underroot_clear?5:quests.sky_warden_vigil?3:quests.grove_vigil?2:quests.harmony_vigil?1:0);
+   await social.recordGuildReward(client,accountId,mutationId,quests.fen_vault_clear?5:quests.fen_sluice_vigil?3:quests.reedmarsh_vigil?2:quests.underroot_clear?5:quests.sky_warden_vigil?3:quests.grove_vigil?2:quests.harmony_vigil?1:0);
    return receipt;
   });
  }

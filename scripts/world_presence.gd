@@ -1072,7 +1072,11 @@ func _receive(data: Dictionary) -> void:
 				economy_ui.close_trade(str(data.get("notice","Trade closed.")))
 		"social_state":
 			_attach_social()
+			social_ui.viewed_home={}
 			social_ui.apply_state(data)
+		"social_home_view":
+			_attach_social()
+			social_ui.show_home(data)
 		"social_notice":
 			if social_ui != null and is_instance_valid(social_ui):
 				social_ui.notice(str(data.get("notice","")))

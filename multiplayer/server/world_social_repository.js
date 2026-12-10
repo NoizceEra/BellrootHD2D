@@ -17,6 +17,74 @@ function createSocialRepository(pool,tx){
  async function handleFor(c,id){return (await one(c,"SELECT handle FROM player_characters WHERE account_id=$1 ORDER BY created_at ASC,character_id ASC LIMIT 1",[id]))?.handle||"Adventurer"}
  async function count(c,sql,args){return Number((await one(c,sql,args)).total)}
  let enabled=false,checkedAt=0,checking=null;
+ const HOME_ITEMS=Object.freeze({lantern:{quest:"grove_vigil",goal:3},planter:{quest:"reedmarsh_vigil",goal:1},relic:{quest:"fen_vault_clear",goal:1},rug:{quest:"harmony_vigil",goal:1},archive:{quest:"research_pealbud",goal:3},chime:{quest:"fen_sluice_vigil",goal:2}});
+ let homeEnabled=false,homeChecked=0;
+ async function housingReady(){
+  if(homeEnabled)return true;
+  if(Date.now()-homeChecked<15000)return false;
+  homeChecked=Date.now();
+  try{await pool.query("SELECT 1 FROM character_homes LIMIT 0");homeEnabled=true;return true}catch{return false}
+ }
+ async function homeFor(c,account,character){
+  return one(c,"SELECT character_id,handle FROM player_characters WHERE account_id=$1 AND character_id=$2",[account,character]);
+ }
+ function homeLayout(row){
+  let obj;try{obj=JSON.parse(row?.layout||"{}")}catch{obj={}}
+  return Object.fromEntries(Object.entries(obj||{}).filter(([id,slot])=>Object.hasOwn(HOME_ITEMS,id)&&Number.isInteger(slot)&&slot>=0&&slot<=1));
+ }
+ async function homeState(account,character){
+  if(!await housingReady()||!await homeFor(pool,account,character))return {available:false};
+  const row=await one(pool,"SELECT privacy,layout,revision FROM character_homes WHERE character_id=$1",[character]);
+  const ledger=Object.fromEntries((await rows(pool,"SELECT quest_id,stage FROM character_quests WHERE character_id=$1",[character])).map(r=>[r.quest_id,Number(r.stage)]));
+  return {available:true,owned:!!row,eligible:(ledger.grove_vigil||0)>=3,privacy:row?.privacy||"private",revision:Number(row?.revision||0),layout:homeLayout(row),items:Object.entries(HOME_ITEMS).map(([id,k])=>({id,...k,progress:ledger[k.quest]||0,earned:(ledger[k.quest]||0)>=k.goal}))};
+ }
+ async function homeAction(account,character,action,data){
+  if(!await housingReady())fail("social_housing_unavailable");
+  return tx(async c=>{
+   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+   const owner=await homeFor(c,account,character);if(!owner)fail("social_housing_unavailable");
+   const row=await one(c,"SELECT privacy,layout,revision FROM character_homes WHERE character_id=$1",[character]);
+   if(action==="home_claim"){
+    const q=await one(c,"SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id='grove_vigil'",[character]);
+    if((Number(q?.stage)||0)<3)fail("social_home_not_earned");
+    if(!row)await c.query("INSERT INTO character_homes(character_id) VALUES($1) ON CONFLICT DO NOTHING",[character]);
+    return;
+   }
+   if(!row||!Number.isSafeInteger(data.revision)||data.revision!==Number(row.revision))fail("social_home_stale");
+   let privacy=row.privacy,layout=homeLayout(row);
+   if(action==="home_privacy"){
+    if(!["private","friends","guild"].includes(data.privacy))fail("social_invalid_action");
+    privacy=data.privacy;
+   }else if(action==="home_decor"){
+    if(typeof data.item!=="string"||!Object.hasOwn(HOME_ITEMS,data.item)||![-1,0,1].includes(data.slot))fail("social_invalid_action");
+    if(data.slot===-1)delete layout[data.item];
+    else{
+     const k=HOME_ITEMS[data.item],q=await one(c,"SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[character,k.quest]);
+     if((Number(q?.stage)||0)<k.goal)fail("social_home_not_earned");
+     layout[data.item]=data.slot;
+    }
+   }else fail("social_invalid_action");
+   await c.query("UPDATE character_homes SET privacy=$2,layout=$3,revision=revision+1 WHERE character_id=$1",[character,privacy,JSON.stringify(layout)]);
+  });
+ }
+ async function homeView(account,handle){
+  if(!await housingReady())fail("social_housing_unavailable");
+  return tx(async c=>{
+   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+   if(typeof handle!=="string"||!HANDLE.test(handle))fail("social_home_unavailable");
+   const owner=await one(c,"SELECT account_id,character_id,handle FROM player_characters WHERE lower(handle)=lower($1)",[handle]);
+   if(!owner||await blocked(c,account,owner.account_id))fail("social_home_unavailable");
+   const row=await one(c,"SELECT privacy,layout FROM character_homes WHERE character_id=$1",[owner.character_id]);
+   if(!row)fail("social_home_unavailable");
+   let allowed=owner.account_id===account;
+   if(!allowed&&row.privacy==="friends")allowed=!!(await link(c,account,owner.account_id))?.accepted;
+   if(!allowed&&row.privacy==="guild"){
+    const a=await member(c,account),b=await member(c,owner.account_id);allowed=!!a&&!!b&&a.guild_id===b.guild_id;
+   }
+   if(!allowed)fail("social_home_unavailable");
+   return {handle:owner.handle,layout:homeLayout(row),read_only:true};
+  });
+ }
  async function ready(){
   if(enabled)return true;
   if(checking)return checking;
@@ -42,7 +110,7 @@ function createSocialRepository(pool,tx){
   if(guildMembership){
    const g=await one(pool,"SELECT guild_id,name,renown FROM social_guilds WHERE guild_id=$1",[guildMembership.guild_id]);
    const roster=await rows(pool,"SELECT account_id,role FROM social_guild_members WHERE guild_id=$1",[g.guild_id]);
-   guild={...g,activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
+   guild={...g,activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
   }
   const invites=await rows(pool,"SELECT i.guild_id,g.name FROM social_guild_invites i JOIN social_guilds g ON g.guild_id=i.guild_id WHERE i.account_id=$1 AND i.expires_at>now()",[account]);
   return {show_presence:prefs?.show_presence!==false,friends,blocks:await Promise.all(blocks.map(b=>handleFor(pool,b.blocked))),guild,invites};
@@ -151,9 +219,11 @@ function createSocialRepository(pool,tx){
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
   const m=await member(c,account);if(!m)return;
   await c.query("INSERT INTO social_guild_receipts(mutation_id,guild_id) VALUES($1,$2)",[mutationId,m.guild_id]);
+  const old=Number((await one(c,"SELECT renown FROM social_guilds WHERE guild_id=$1",[m.guild_id])).renown);
   await c.query("UPDATE social_guilds SET renown=LEAST(1000000,renown+$2) WHERE guild_id=$1",[m.guild_id,points]);
+  for(const [goal,name] of [[25,"Lantern Watch"],[100,"Reedgate Restoration"],[250,"Bellkeeper Order"]])if(old<goal&&old+points>=goal)await activity(c,m.guild_id,account,"restoration","Completed "+name+".");
   await activity(c,m.guild_id,account,"renown","Earned "+points+" guild renown.");
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView};
 }
 module.exports={createSocialRepository};

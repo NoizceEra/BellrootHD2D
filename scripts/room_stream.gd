@@ -34,6 +34,11 @@ func ensure(id: String)->void:
 		refresh_home()
 	loads+=1
 	peak_build_usec=maxi(peak_build_usec,Time.get_ticks_usec()-started)
+func _furniture_material(color:Color)->StandardMaterial3D:
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=color
+	mat.roughness=.9
+	return mat
 func refresh_home()->void:
 	if not live.has("bellkeeper_cottage") or not is_instance_valid(world.game):
 		return
@@ -46,16 +51,33 @@ func refresh_home()->void:
 	decor.name = "Furnishings"
 	group.add_child(decor)
 	var c := Rooms.centre("bellkeeper_cottage")
-	var installed := preload("res://scripts/renaissance_journeys.gd").furnishings(world.game.flags)
+	var ren:=preload("res://scripts/renaissance_journeys.gd")
+	var flags:Dictionary=world.game.flags
+	var installed:=ren.placed(flags)
 	var before := world.get_child_count()
-	if "lantern" in installed:
-		world._cyl(c+Vector3(-3.8,0.55,1.8),0.26,0.32,1.1,world._glow(Color("ffc875"),1.1),8)
-	if "planter" in installed:
-		world._box(c+Vector3(4.8,0.25,2.0),Vector3(0.8,0.5,0.8),world.mats.wood)
-		world._cyl(c+Vector3(4.8,0.85,2.0),0.36,0.14,0.7,world._glow(Color("85d39a"),0.7),8)
-	if "relic" in installed:
-		world._box(c+Vector3(0,0.65,-3.7),Vector3(0.9,1.3,0.7),world.mats.stone)
-		world._cyl(c+Vector3(0,1.55,-3.7),0.22,0.48,0.5,world._glow(Color("a8cfff"),1.0),10)
+	var offsets:Dictionary={"lantern":[Vector3(-3.8,0,1.8),Vector3(-4.8,0,0)],"planter":[Vector3(4.8,0,2),Vector3(4.8,0,.1)],"relic":[Vector3(0,0,-3.7),Vector3(2,0,-3.7)],"rug":[Vector3(0,0,2.5),Vector3(0,0,.8)],"archive":[Vector3(4.6,0,-3.3),Vector3(4.6,0,-1.8)],"chime":[Vector3(-1.8,0,-3.7),Vector3(-3.1,0,-3.7)]}
+	for id in installed:
+		var pos:Vector3=c+offsets[id][ren.layout_slot(flags,id)]
+		match id:
+			"lantern":
+				world._cyl(pos+Vector3(0,.55,0),.26,.32,1.1,world._glow(Color("ffc875"),1.1),8)
+			"planter":
+				world._box(pos+Vector3(0,.25,0),Vector3(.8,.5,.8),world.mats.wood)
+				world._cyl(pos+Vector3(0,.85,0),.36,.14,.7,world._glow(Color("85d39a"),.7),8)
+			"relic":
+				world._box(pos+Vector3(0,.65,0),Vector3(.9,1.3,.7),world.mats.stone)
+				world._cyl(pos+Vector3(0,1.55,0),.22,.48,.5,world._glow(Color("a8cfff"),1.0),10)
+			"rug":
+				world._box(pos+Vector3(0,.035,0),Vector3(2.8,.06,1.5),_furniture_material(Color("486b65")))
+				world._box(pos+Vector3(0,.07,0),Vector3(2.4,.025,1.1),_furniture_material(Color("b9ad78")))
+			"archive":
+				world._box(pos+Vector3(0,.8,0),Vector3(1.05,1.6,.42),world.mats.wood)
+				for j in 3:
+					world._box(pos+Vector3(0,.3+j*.48,-.26),Vector3(.8,.28,.17),_furniture_material(Color(["a78052","6e9c8c","bd8979"][j])))
+			"chime":
+				world._box(pos+Vector3(0,1.7,0),Vector3(.8,.13,.18),world.mats.wood)
+				for j in 3:
+					world._cyl(pos+Vector3((j-1)*.24,1.39-j*.07,0),.07,.11,.35+j*.12,world._glow(Color("efd18b"),.45),6)
 	for node in world.get_children().slice(before):
 		node.reparent(decor,true)
 func update(pos: Vector3)->void:

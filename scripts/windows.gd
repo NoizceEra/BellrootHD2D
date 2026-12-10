@@ -982,8 +982,21 @@ func _home() -> void:
 	for id in Renaissance.FURNISHINGS:
 		var d: Dictionary = Renaissance.FURNISHINGS[id]
 		var installed: bool = id in Renaissance.furnishings(game.flags)
+		var placed:bool=id in Renaissance.placed(game.flags)
 		_text(body, "%s ? %d Chimes + %d %s" % [d.name,d.cost,d.qty,Items.ITEMS[d.item].name], 14, Color("ffe08a"),340.0)
-		_button(body, "Installed" if installed else "Install", func(): _journey_action(func():
+		if installed:
+			var actions:=_row(body,5)
+			var inside:bool=Interiors.at(game.player.global_position)=="bellkeeper_cottage"
+			_button(actions,"Store" if placed else "Place",func():_journey_action(func():
+				if Interiors.at(game.player.global_position)!="bellkeeper_cottage" or not Renaissance.set_placed(game.flags,id,not placed):return false
+				game.world.room_stream.refresh_home()
+				return true),125.0,inside)
+			_button(actions,"Move",func():_journey_action(func():
+				if Interiors.at(game.player.global_position)!="bellkeeper_cottage" or not Renaissance.move_furniture(game.flags,id):return false
+				game.world.room_stream.refresh_home()
+				return true),125.0,inside and placed)
+			continue
+		_button(body, "Install", func(): _journey_action(func():
 			if Interiors.at(game.player.global_position) != "bellkeeper_cottage" or not Renaissance.furnish(game.flags,id):
 				return false
 			game.world.room_stream.refresh_home()

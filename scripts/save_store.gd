@@ -117,8 +117,21 @@ static func valid(data: Variant) -> bool:
 			return false
 		if r.has("home") and not r.home is bool:
 			return false
-		if r.has("furniture") and not _text_list(r.furniture):
+		var furniture_ids:=["lantern","planter","relic","rug","archive","chime"]
+		var furniture:Variant=r.get("furniture",[])
+		var stored:Variant=r.get("furniture_stored",[])
+		var layout:Variant=r.get("furniture_layout",{})
+		if not _text_list(furniture) or not _text_list(stored) or not layout is Dictionary:
 			return false
+		if furniture.size()>furniture_ids.size() or stored.size()>furniture.size():
+			return false
+		if not furniture.all(func(id):return id in furniture_ids and furniture.count(id)==1) or not stored.all(func(id):return id in furniture and stored.count(id)==1):
+			return false
+		if not furniture.is_empty() and r.get("home",false)!=true:
+			return false
+		for id in layout:
+			if not id in furniture or not _whole(layout[id]) or int(layout[id])>1:
+				return false
 		if r.has("creatures") and not _nonnegative_map(r.creatures):
 			return false
 		if r.has("expeditions") and not _whole(r.expeditions):

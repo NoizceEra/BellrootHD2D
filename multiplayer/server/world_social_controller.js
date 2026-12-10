@@ -6,13 +6,16 @@ function createSocialController({repository,everyone,send,clock=Date.now}){
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
  async function snapshot(ws,p){
-  const state=await social.state(p.accountId);
+  const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch||0;
+  const state=await social.state(account);
   // Account UUIDs stay on the server; the UI uses public character handles.
   const friends=state.friends.map(f=>{
    const entry=f.status==="friend"&&f.share_presence?online(f.account_id):null;
    return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null};
   });
-  send(ws,{type:"social_state",...state,friends});
+  const housing=typeof social.homeState==="function"?await social.homeState(account,character):{available:false};
+  if(everyone.get(ws)!==p||p.accountId!==account||p.characterId!==character||(p.selectionEpoch||0)!==epoch)return;
+  send(ws,{type:"social_state",...state,friends,housing});
  }
  function error(ws,code){send(ws,{type:"error",code})}
  async function handle(ws,p,msg){
@@ -32,6 +35,11 @@ function createSocialController({repository,everyone,send,clock=Date.now}){
     }return true;
    }
    const {action}=msg;
+   if(["home_claim","home_privacy","home_decor","home_view"].includes(action)){
+    if(p.pendingCharacter||p.inst.dungeons.locked(p)||p.mode!=="input_v1")throw Error("social_housing_unavailable");
+    if(action==="home_view"){const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch||0;const view=await social.homeView(account,msg.handle);if(everyone.get(ws)===p&&p.accountId===account&&p.characterId===character&&(p.selectionEpoch||0)===epoch)send(ws,{type:"social_home_view",...view});return true}
+    await social.homeAction(p.accountId,p.characterId,action,msg);await snapshot(ws,p);return true;
+   }
    if(action==="friend_meet"){
     const id=await social.canMeet(p.accountId,msg.handle),entry=online(id);
     if(!entry||entry[1].inst.dungeons.locked(entry[1])||p.inst.dungeons.locked(p))throw Error("social_target_unavailable");

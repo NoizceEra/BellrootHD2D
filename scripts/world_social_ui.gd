@@ -7,6 +7,11 @@ var entry: LineEdit
 var state: Dictionary = {}
 var pending_meet := ""
 var meet_label := ""
+var viewed_home:Dictionary={}
+func show_home(data:Dictionary)->void:
+	viewed_home=data.duplicate(true)
+	apply_state(state)
+
 
 func _ready() -> void:
 	layer = 25
@@ -118,12 +123,44 @@ func apply_state(data: Dictionary) -> void:
 	for handle_value in state.get("blocks",[]):
 		var handle := str(handle_value)
 		_button(body,"Unblock "+handle,func(): _act("unblock",{"handle":handle}))
+	var housing:Dictionary=state.get("housing",{})
+	if housing.get("available",false):
+		_label("BELLKEEPER HOMES")
+		if not housing.get("owned",false):
+			_label("Earn a shared cottage by completing three Grove Vigil victories.")
+			if housing.get("eligible",false):
+				_button(body,"Claim cottage",func():_act("home_claim"))
+		else:
+			var rev:int=int(housing.get("revision",0))
+			var privacy:String=str(housing.get("privacy","private"))
+			_label("Visitor showcase: "+privacy.capitalize())
+			var permissions:=_row()
+			for key in ["private","friends","guild"]:
+				_button(permissions,key.capitalize(),func():_act("home_privacy",{"revision":rev,"privacy":key}))
+			var layout:Dictionary=housing.get("layout",{})
+			for item in housing.get("items",[]):
+				var id:String=str(item.id)
+				_label(id.capitalize()+" / "+("%d / %d"%[int(item.progress),int(item.goal)]))
+				if item.get("earned",false):
+					var actions:=_row()
+					_button(actions,"Place A",func():_act("home_decor",{"revision":rev,"item":id,"slot":0}))
+					_button(actions,"Place B",func():_act("home_decor",{"revision":rev,"item":id,"slot":1}))
+					if layout.has(id):
+						_button(actions,"Store",func():_act("home_decor",{"revision":rev,"item":id,"slot":-1}))
+		_button(body,"View entered handle's cottage",func():_act("home_view",{"handle":entry.text.strip_edges()}))
+		if not viewed_home.is_empty():
+			_label(str(viewed_home.get("handle","Friend"))+"'s cottage / read-only showcase")
+			for id in viewed_home.get("layout",{}):
+				_label(str(id).capitalize()+" / position "+("A" if int(viewed_home.layout[id])==0 else "B"))
+			_button(body,"Close showcase",func():viewed_home={};apply_state(state))
 	_label("GUILD")
 	var guild: Variant = state.get("guild")
 	if guild is Dictionary:
 		var role := str(guild.get("role","member"))
 		_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,int(guild.get("renown",0))])
 		_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
+		for goal in guild.get("restoration",[]):
+			_label(str(goal.name)+" / "+("Restored" if goal.get("complete",false) else "%d renown"%int(goal.goal)))
 		if role != "member":
 			_button(body,"Invite entered handle",func(): _act("guild_invite",{"handle":entry.text.strip_edges()}))
 		for member in guild.get("members",[]):

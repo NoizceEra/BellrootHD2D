@@ -3,11 +3,11 @@ const {test}=require("node:test"),assert=require("node:assert/strict");
 const {randomUUID}=require("node:crypto"),{newDb,DataType}=require("pg-mem"),fs=require("node:fs"),path=require("node:path");
 const {createWorldRepository}=require("../world_repository");
 const {createSocialController}=require("../world_social_controller");
-async function fixture(){
+async function fixture(housing=false){
  const db=newDb();
  db.public.registerFunction({name:"hashtextextended",args:[DataType.text,DataType.integer],returns:DataType.integer,implementation:()=>1});
  db.public.registerFunction({name:"pg_advisory_xact_lock",args:[DataType.integer],returns:DataType.integer,implementation:()=>1});
- const sql=["001_world_foundation.sql","003_social_guilds.sql"].map(f=>fs.readFileSync(path.join(__dirname,"../schema",f),"utf8")).join("\n").replace(/BEGIN;/g,"").replace(/COMMIT;/g,"").replace(/CHECK\s*\(\w+ ~ '[^']+'\)/g,"").replace(/ALTER TABLE \w+ ENABLE ROW LEVEL SECURITY;/g,"");
+ const sql=["001_world_foundation.sql","003_social_guilds.sql",...(housing?["005_housing.sql"]:[])].map(f=>fs.readFileSync(path.join(__dirname,"../schema",f),"utf8")).join("\n").replace(/BEGIN;/g,"").replace(/COMMIT;/g,"").replace(/CHECK\s*\(\w+ ~ '[^']+'\)/g,"").replace(/ALTER TABLE \w+ ENABLE ROW LEVEL SECURITY;/g,"");
  db.public.none(sql);const {Pool}=db.adapters.createPg(),repository=createWorldRepository(new Pool());
  const accounts={},chars={};
  for(const name of ["Moss","Fern","Reed","Lily"]){
@@ -145,4 +145,46 @@ test("real authenticated sockets: cross-region guild chat, private presence, per
   const persisted=await again.wait(m=>m.type==="social_state");
   assert.equal(persisted.guild.name,"Moss Guild");assert(persisted.blocks.includes("Reed"));
  }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
+});
+
+test("shared cottage deed, placement, stale edits and visitor permissions survive durable storage",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture(true);
+ try{
+  const id=c.Moss.character_id,actor=a.Moss;
+  assert.equal((await s.homeState(actor,id)).owned,false);
+  await assert.rejects(s.homeAction(actor,id,"home_claim",{}),/social_home_not_earned/);
+  await assert.rejects(s.homeAction(a.Fern,id,"home_claim",{}),/social_housing_unavailable/);
+  for(let i=0;i<3;i++)await r.applyEarnedReward({accountId:actor,characterId:id,mutationId:randomUUID(),quests:{grove_vigil:1}});
+  await s.homeAction(actor,id,"home_claim",{});await s.homeAction(actor,id,"home_claim",{});
+  let home=await s.homeState(actor,id);assert(home.owned);assert.equal(home.privacy,"private");
+  await assert.rejects(s.homeView(a.Fern,"Moss"),/social_home_unavailable/);
+  await assert.rejects(s.homeAction(actor,id,"home_decor",{revision:0,item:"relic",slot:0}),/social_home_not_earned/);
+  await s.homeAction(actor,id,"home_decor",{revision:0,item:"lantern",slot:1});
+  await assert.rejects(s.homeAction(actor,id,"home_decor",{revision:0,item:"lantern",slot:0}),/social_home_stale/);
+  await assert.rejects(s.homeAction(actor,id,"home_decor",{revision:1,item:"__proto__",slot:0}),/social_invalid_action/);
+  await s.mutate(actor,"friend_request",{handle:"Fern"});await s.mutate(a.Fern,"friend_accept",{handle:"Moss"});
+  await s.homeAction(actor,id,"home_privacy",{revision:1,privacy:"friends"});
+  assert.deepEqual(await s.homeView(a.Fern,"Moss"),{handle:"Moss",layout:{lantern:1},read_only:true});
+  await assert.rejects(s.homeView(a.Reed,"Moss"),/social_home_unavailable/);
+  await s.mutate(a.Fern,"block",{handle:"Moss"});await assert.rejects(s.homeView(a.Fern,"Moss"),/social_home_unavailable/);
+  await s.mutate(actor,"guild_create",{name:"Bellkeepers"});
+  const guild=(await s.state(actor)).guild.guild_id;
+  await s.mutate(actor,"guild_invite",{handle:"Reed"});await s.mutate(a.Reed,"guild_accept",{guild_id:guild});
+  await s.homeAction(actor,id,"home_privacy",{revision:2,privacy:"guild"});
+  assert.equal((await s.homeView(a.Reed,"Moss")).layout.lantern,1);
+  await s.mutate(a.Reed,"guild_leave",{});await assert.rejects(s.homeView(a.Reed,"Moss"),/social_home_unavailable/);
+  await s.homeAction(actor,id,"home_decor",{revision:3,item:"lantern",slot:-1});
+  home=await s.homeState(actor,id);assert.deepEqual(home.layout,{});assert.equal(home.revision,4);
+ }finally{await r.close()}
+});
+test("Fen guild restoration credits are replay safe and cross thresholds once",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture();
+ try{
+  await s.mutate(a.Moss,"guild_create",{name:"Lantern Order"});
+  const args={accountId:a.Moss,characterId:c.Moss.character_id,quests:{fen_vault_clear:1}};
+  for(let i=0;i<5;i++){const reward={...args,mutationId:randomUUID()};await r.applyEarnedReward(reward);await r.applyEarnedReward(reward)}
+  const guild=(await s.state(a.Moss)).guild;assert.equal(guild.renown,25);assert(guild.restoration[0].complete);
+  assert.equal(guild.restoration[1].complete,false);assert.equal(guild.activity.filter(e=>e.event_kind==="restoration").length,1);
+  assert.equal(guild.activity.filter(e=>e.event_kind==="renown").length,5);
+ }finally{await r.close()}
 });

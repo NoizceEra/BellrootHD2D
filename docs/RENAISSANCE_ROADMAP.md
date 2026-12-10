@@ -1,6 +1,6 @@
 # Bellroot Renaissance ? active milestone and closure ledger
 
-Current candidate: performance/pseries-streaming, Wave 11 (2026-12-09). This is the active status document, not a declaration of production certification. Main remains separate until release gates pass. The full Wave 1?9 history, including original acceptance criteria, artwork links and exact test evidence, is preserved at [Wave 9 checkpoint](https://github.com/NoizceEra/BellrootHD2D/blob/be4ba94e4595b0dab3dedfe178588cd7791b1d9a/docs/RENAISSANCE_ROADMAP.md). Do not overwrite historical evidence with a retrospective completion claim.
+Current candidate: performance/pseries-streaming, Wave 12 (2026-12-09). This is the active status document, not a declaration of production certification. Main remains separate until release gates pass. The full Wave 1?9 history, including original acceptance criteria, artwork links and exact test evidence, is preserved at [Wave 9 checkpoint](https://github.com/NoizceEra/BellrootHD2D/blob/be4ba94e4595b0dab3dedfe178588cd7791b1d9a/docs/RENAISSANCE_ROADMAP.md). Do not overwrite historical evidence with a retrospective completion claim.
 
 ## Milestone audit ? original architecture
 | Track | Verified or recorded | Open |
@@ -17,7 +17,7 @@ References: [Milestone Ledger](MILESTONE_LEDGER.md), [Refinement Ledger](R1_R9_E
 ## Renaissance acceptance matrix
 Status refers to implemented slices, not percentages or certified completion. All 15 have work in source; none is automatically certified by a Git push.
 
-| ID | Delivered through Wave 11 | Closure gate |
+| ID | Delivered through Wave 12 | Closure gate |
 |---|---|---|
 | REN-01 Stability | Touch ownership, menu coalescing, diagnostics, Lite budgets, M25 actual graphical window test | Physical iOS/Android Automatic/Performance menu, casting, save/continue, browser navigation/context loss and matched live release |
 | REN-02 Combat feedback | Bounded VFX, reaction cues, six-slot solo combat, companion skill frames | Review all callings/tiers, telegraphs, accessibility, balance and device frame-times |
@@ -28,8 +28,8 @@ Status refers to implemented slices, not percentages or certified completion. Al
 | REN-07 Skills | Solo six-slot loadouts, Steamveil/Cinderwind, existing tactical arts, nine shared Chorling commands and mastery | All tiers/callings balance, shared six-slot/skill and status authority, hosted tuning |
 | REN-08 Professions | Rank progression, specialty recipes, Fen gathering/cooking, rollback, journeyman Lilyglass Salts and server-gated Fen masterwork crafting | Broader material sinks, profession-specific shared mastery and balance |
 | REN-09 Willowmere | Level-12 ferry, Reedgate and Fen streamed separately, interiors, chapter, local/shared ecology and dungeon, safe reload, local festival | Hosted matched journey, richer districts/quests and optional art scaling |
-| REN-10 Housing | Local 300-Chime deed, three furnishings, streamed cottage and rollback | Additional furnishings, placement/removal, shared ownership and visitor permissions |
-| REN-11 Social/events | Existing guild/social infrastructure, Twin Sluices, private parties, solo Lantern Vigil | Durable shared festivals/guild activities, moderation/rewards and real hosted journeys |
+| REN-10 Housing | Local 300-Chime deed, six furnishings, two authored positions each, storage/placement and rollback; optional shared quest-earned deeds and read-only permissioned showcases | Physical shared interiors/visits, broader art and free placement, schema/hosted acceptance |
+| REN-11 Social/events | Existing guild/social infrastructure, Twin Sluices, private parties, solo Lantern Vigil, durable Fen/Reedmarsh renown and three restoration milestones | Recurring shared festivals, physical guild halls, moderation and real hosted journeys |
 | REN-12 Endgame | Four solo expedition contracts, patrol, seven finite solo dungeons, two shared vaults | Broader difficulty/economy balance and hosted cooperative play |
 | REN-13 Narrative | Three Testimonies, Listening Waters, permanent choice, vigil dialogue/achievement | Deeper consequences, branching quests, secrets, owner lore approval |
 | REN-14 Studio | Region registry, read-only tools, isolated Willowmere pilot draft/validate/diff/save | Apply actual authored scene module with dependency checks, review and safe rollback; richer visual authoring |
@@ -48,6 +48,7 @@ Status refers to implemented slices, not percentages or certified completion. Al
 | 9 | Shared Fen, Twin Sluices, private Siltbound Vault, nine companion appearance IDs, Web 92.230 MiB; 539 native + 172 server passed |
 | 10 | Scheduled residents, traveling merchant, Lantern Vigil, new original Lilychime art, three Fen creature variants, Willowmere music, milestone and storage audit |
 | 11 | Quest-earned shared Chorling roster/mastery, server abilities and cooldowns, shared companion menu, Fen Masterwork Counter, solo Lilyglass Salts |
+| 12 | Expanded solo cottage, move/store/place six furnishings, optional shared deeds and permissioned showcases, Bellkeeper Order restoration milestones |
 
 ## Wave 10 acceptance evidence
 - Four authored 24-second local circuits, 4 Hz near-player animation, moving labels, vendor pauses near player. 192 collision samples per Lite/Full run. Merchant is proximity-gated, uses existing local transactional shop. No new shared inventory or unrestricted trade.
@@ -69,10 +70,18 @@ Status refers to implemented slices, not percentages or certified completion. Al
 - Final QA: 539/539 native checks passed; 179/179 server tests passed; final Godot loopback zero failures; fresh REN02 professions, M33 economy UI, REN08 Fen and Chorling renewal (1,080 frames) passed. Final Web export 96,837,974 bytes (92.352 MiB), passed. Logs in build/qa/ren11. No hosted or physical-device certification.
 - Remaining Wave 11 acceptance: full six-slot shared skill parity, passive/automatic companion parity, durable equipped companion, private vault integration, authoritative wardrobe entitlements, broader shared profession ranks, balance and real hosted/phone testing. Implemented slices are not certification of REN-02/03/04/07/08.
 
+## Wave 12 acceptance evidence
+- Previous Wave 11 final native/server results 539/539 and 179/179, Web 92.352 MiB; pushed c0a43c01c49519a63bfc7f6a968156071cd36777.
+- Solo cottage has six acquired furnishings (existing lantern/planter/relic plus rug/bookshelf/windchime), each with two fixed positions. Store/place without further payment; move only owned placed pieces. Persist ownership, stored list and layout; reject duplicate/unknown/unowned furniture and invalid slots; existing saves default to original positions. Existing transactional journey UI restores flags and scene on failed save. Decorations use small primitive meshes, no new atlases. Not freeform placement or physical multiplayer interiors.
+- Optional schema 005_housing creates character-owned shared home records with private default, revision and bounded layouts. Three server-earned Grove Vigil credits unlock deed; six furnishing entitlements derived from server quests. Friends/guild modes verify current accepted friendship or membership and bidirectional blocks at read time; owner-only edits check revision. Read-only social menu showcases, no teleport or shared physical room. Missing table gracefully disables housing. Schema tested in isolated pg-mem, NOT applied to live DB.
+- Guilds gain renown from Reedmarsh Vigil (2), Twin Sluices (3) and Siltbound Vault (5) via existing atomic reward receipt. Restoration thresholds 25/100/250 (Lantern Watch/Reedgate Restoration/Bellkeeper Order), crossing recorded once; no fabricated currency payouts or physical guild hall. Existing guild consent/blocks remain in force.
+- Final targeted tests: 7/7 M32 server tests, including durable home, stale edits, permission revocation, replay-safe restoration; REN12 native housing (zero failures), REN04 journeys, M32 social UI, M25 save contract, editor import all pass. Raw Web export 96,842,886 bytes (92.357 MiB), passes 100 MiB budget. Full combined native/server regression not rerun for Wave 12; Wave 11 results remain historical. Known shutdown ObjectDB warnings (5 in REN12, 8 in REN04); physical phone and live hosted tests open. Logs build/qa/ren12.
+- Keep production HOLD: schema 005 now joins existing 003/004 in backup/isolated restore/migration and matched deployment acceptance. No production migration, deployment or new per-wave report.
+
 ## Ordered closure queue (proposed implementation sequence, not completed)
 1. Release recovery in parallel: verified encrypted production DB backup including auth, isolated restore/login/save, schema 003/004 review, matched staging release and rollback. No production mutation before evidence and authorized controlled rollout.
 2. Remaining Wave 11 ? Mastery & Companionship: Roster/abilities and regional masterwork slice implemented; close full shared skill/passive parity, durable selection, private vault integration, broader profession mastery, shared cosmetic entitlements and all callings/reward balance. REN-02/03/04/07/08.
-3. Wave 12 ? Homes & Bellkeeper Orders: shared housing ownership/permissions, decoration placement/removal, guild activities, durable festivals, moderation. REN-10/11.
+3. Remaining Wave 12 ? Homes & Bellkeeper Orders: Six solo furnishings, shared deed/showcase permissions and guild restoration implemented; physical shared interiors/visitor lifecycle, guild halls, durable recurring festivals, moderation, schema and hosted acceptance remain. REN-10/11.
 4. Wave 13 ? Heritage & Legends: quest consequences, rare relics, secrets, endgame variations; species unlock design only with owner approval and save/appearance/fit/entitlement acceptance. Frogs remain default; no monetization or playable species switch implemented. REN-03/09/12/13.
 5. Wave 14 ? Creator's Workshop: actual Reedgate/Fen module authoring, validation/diff/apply/rollback, visual NPC and quest tools, dependencies. REN-14.
 6. Wave 15 ? Final acceptance: close remaining REN-01/05/06/15 and earlier certification gaps, real devices/hosted multiplayer, exact release, performance and recovery. No artificial 100% target or premature production promotion.

@@ -5,7 +5,10 @@ const HOME_PRICE := 300
 const FURNISHINGS := {
 	"lantern": {"name":"Amber Lantern", "cost":60, "item":"spark", "qty":2},
 	"planter": {"name":"Living Root Planter", "cost":80, "item":"bark", "qty":3},
-	"relic": {"name":"Chime Relic", "cost":100, "item":"shard", "qty":3}
+	"relic": {"name":"Chime Relic", "cost":100, "item":"shard", "qty":3},
+	"rug": {"name":"Reedwoven Rug", "cost":45, "item":"bark", "qty":2},
+	"archive": {"name":"Keeper's Bookshelf", "cost":90, "item":"bark", "qty":4},
+	"chime": {"name":"Willow Windchime", "cost":75, "item":"mist", "qty":2}
 }
 const CONTRACTS := {
 	"siltvault":{"name":"Siltbound Survey","level":14,"reward":140,"modifier":"lanes"},
@@ -40,6 +43,31 @@ static func furnish(flags: Dictionary, id: String) -> bool:
 	var installed := furnishings(flags).duplicate()
 	installed.append(id)
 	state(flags).furniture = installed
+	return true
+static func stored(flags:Dictionary)->Array:
+	return flags.get("renaissance",{}).get("furniture_stored",[])
+static func placed(flags:Dictionary)->Array:
+	return furnishings(flags).filter(func(id):return FURNISHINGS.has(id) and not id in stored(flags))
+static func layout_slot(flags:Dictionary,id:String)->int:
+	return int(flags.get("renaissance",{}).get("furniture_layout",{}).get(id,0))
+static func set_placed(flags:Dictionary,id:String,value:bool)->bool:
+	if not home_owned(flags) or not id in furnishings(flags) or not FURNISHINGS.has(id):
+		return false
+	var rest:=stored(flags).duplicate()
+	if value:
+		if not id in rest:return false
+		rest.erase(id)
+	else:
+		if id in rest:return false
+		rest.append(id)
+	state(flags).furniture_stored=rest
+	return true
+static func move_furniture(flags:Dictionary,id:String)->bool:
+	if not home_owned(flags) or not id in placed(flags):
+		return false
+	var layout:Dictionary=state(flags).get("furniture_layout",{}).duplicate()
+	layout[id]=1-layout_slot(flags,id)
+	state(flags).furniture_layout=layout
 	return true
 static func active(flags: Dictionary) -> String:
 	return str(flags.get("renaissance", {}).get("contract",""))
