@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Bellroot",
-  "program": "Underroot â€” Roads Beneath the Roads",
+  "program": "Underroot - Roads Beneath the Roads",
   "baseline": "a6f33481c67fe0400bbf22a9d61fd55df782f412",
   "updated": "2026-12-11",
   "status_rules": [
@@ -23,9 +23,9 @@
       "status": "In progress",
       "deliverable": "Reconcile Master GDD, DECISIONS, M24 and Lebellia testimony; list conflicts and approved facts.",
       "acceptance": "Trace every story claim; no Great Bell origin resolution or Silent Root retcon.",
-      "evidence": "Pinned source and M24/charter prerequisite audit completed; external Master GDD still unavailable.",
+      "evidence": "Vault Narrative GDD and World and Multiplayer GDD reconciled against existing chapter constraints; external Google Drive Master GDD still not reviewed. No new canon locked.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
     },
     {
       "id": "UR00.2",
@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Original procedural kit: lanterns, glowcaps, root arches, stone, water glints. Desktop-rendered standard/Lite; physical-device performance and final art/audio review pending.",
+      "evidence": "Rootside Refuge standard/Lite rendered blockouts and original Quiet Roots 16-second stereo OGG verified by FFmpeg; decoded peak 0.16918, loop boundary delta 0.00204. Human art/audio review and physical-device measurements remain pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832"
+      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
     },
     {
       "id": "UR00.4",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave I full native 539/539; Wave II focused 635/635 and two renders. Final integration gates remain open.",
+      "evidence": "Wave III: 1085 focused checks and full native 539/539 passed. Default feature gate, actual native UI, save rollback, validation, reload, and standalone refuge geometry tested. External release tests pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832"
+      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
     },
     {
       "id": "UR01.1",
@@ -92,12 +92,12 @@
         "UR00.2",
         "UR01.1"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Implement bounded opt-in survey quest, clear checklist and consent to travel; no auto-completion.",
       "acceptance": "Legacy migration, repeat interaction and failed-save rollback; journal readable on touch.",
-      "evidence": "Pure charter proposal locally verified 133/133; UI, actual save writer and quest journal integration pending. Synthetic discarded proposals preserve input; actual failed-save rollback pending.",
-      "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832"
+      "evidence": "Native QA-only real charter UI and journal, actual save and reload, actual file-write failure rollback and prior checkpoint preserved. Enabled 23/23 and default-disabled 5/5. No shared authority or public release.",
+      "reviewer": "Coordinator source review and deterministic native tests; independent human acceptance pending",
+      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
     },
     {
       "id": "UR01.3",
@@ -195,12 +195,12 @@
         "UR02.1",
         "UR00.3"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits.",
       "acceptance": "No clipping or save traps; mobile wayfinding and readable silhouettes.",
-      "evidence": "",
+      "evidence": "Rootside Refuge standalone 40 x 26 blockout with Rest Hall, Provisions and Archive, 422/422 geometry checks; two 1280x720 renders, 101 meshes, 6 standard/0 Lite point lights. Interiors, gameplay region and server parity pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
     },
     {
       "id": "UR03.2",
@@ -225,12 +225,12 @@
         "UR03.1",
         "UR01.2"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.",
       "acceptance": "No duplication, time abuse or solo/shared authority leakage; mute/transition works.",
-      "evidence": "",
+      "evidence": "Quiet Roots original ambient prototype generated and decoded; not connected to regional playback. Functional services, audio transitions, mute and human listening pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
     },
     {
       "id": "UR03.4",

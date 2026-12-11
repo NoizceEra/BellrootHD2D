@@ -183,3 +183,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave II - The Descent (2026-12-11)
 - Code a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832: pure charter proposal, isolated landing blockout, procedural props and standard/Lite previews; 635/635 focused checks. See docs/underroot/wave02-evidence.md. No production or shared persistence changes.
+
+
+## Underroot Wave III - The World Below (2026-12-11)
+- Code 94d97fe7683a6354f5fb566749e48d115b770eb8: native QA charter UI and isolated save transaction, Rootside Refuge blockout, original Quiet Roots ambience. 1085/1085 focused checks and 539/539 full native. No public route, shared progression, production or release acceptance. See docs/underroot/wave03-evidence.md.
