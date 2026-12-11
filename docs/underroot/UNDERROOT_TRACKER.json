@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Art/performance bible draft and live manifest byte baseline verified; device measurements and owner art review pending.",
+      "evidence": "Original procedural kit: lanterns, glowcaps, root arches, stone, water glints. Desktop-rendered standard/Lite; physical-device performance and final art/audio review pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832"
     },
     {
       "id": "UR00.4",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Scoped manifests and test contract; full native 539/539 and focused 72/72 passed; broader fixtures and canon signoff pending.",
+      "evidence": "Wave I full native 539/539; Wave II focused 635/635 and two renders. Final integration gates remain open.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832"
     },
     {
       "id": "UR01.1",
@@ -82,7 +82,7 @@
       "acceptance": "New/legacy/eligible saves show correct copy; no unlock, currency or reward mutations.",
       "evidence": "Godot 4.7.2: 72/72 focused checks; settlement rhythm PASS; read-only independent model review; no route entitlement. Full native regression 539/539; 0 failures.",
       "reviewer": "Separate local Qwen review plus coordinator; not human release sign-off",
-      "candidate_sha": null
+      "candidate_sha": "9e651d6f9108493b37e5cb91754856433c56a2b8"
     },
     {
       "id": "UR01.2",
@@ -92,12 +92,12 @@
         "UR00.2",
         "UR01.1"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Implement bounded opt-in survey quest, clear checklist and consent to travel; no auto-completion.",
       "acceptance": "Legacy migration, repeat interaction and failed-save rollback; journal readable on touch.",
-      "evidence": "",
+      "evidence": "Pure charter proposal locally verified 133/133; UI, actual save writer and quest journal integration pending. Synthetic discarded proposals preserve input; actual failed-save rollback pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832"
     },
     {
       "id": "UR01.3",
@@ -137,12 +137,12 @@
         "UR00.2",
         "UR00.3"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Author one distinct regional module with safe spawn, traversable paths, landmarks and fixed cave conditions.",
       "acceptance": "Collision, nav, bounds and spawn parity; no overlap with existing maps.",
-      "evidence": "",
+      "evidence": "Isolated 40 x 22 landing blockout: 430/430 geometry checks including swept capsule forward/return and boundary collision. 188 meshes, 12/0 lights, two 1280x720 renders. Live registry, world-coordinate allocation and server collision parity pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832"
     },
     {
       "id": "UR02.2",
