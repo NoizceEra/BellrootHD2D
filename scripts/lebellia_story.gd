@@ -51,8 +51,23 @@ static func sky(flags:Dictionary)->String:
 static func recovered(flags:Dictionary)->Array[Dictionary]:
 	return Convergence.notes(flags)
 
+## Read-only briefing status. This is not travel authorization, a quest flag or a reward.
+## Malformed/legacy flags fail closed without normalizing or mutating the input save.
+static func underroot_briefing_status(flags:Dictionary)->Dictionary:
+	var crossing_complete:=false
+	var quests:Variant=flags.get("quests",{})
+	if quests is Dictionary:
+		var final_quest:Variant=quests.get(M24.LAST,{})
+		if final_quest is Dictionary and final_quest.get("done",false) is bool:
+			crossing_complete=M24.complete(flags)
+	var testimony_count:=0
+	if flags.get("testimonies",[]) is Array:
+		testimony_count=count(flags)
+	return {"crossing_complete":crossing_complete,"testimonies_recorded":testimony_count,"testimonies_required":VOICES.size(),"briefing_available":crossing_complete and testimony_count==VOICES.size()}
+
 ## Underroot expansion teaser is read-only: no unlock, rewards, or travel entitlement.
 static func underroot_brief(flags:Dictionary)->String:
-	if not M24.complete(flags) or count(flags)<3:
-		return "Our survey desk is closed. Finish the Chimecross crossing and hear the three charter testimonies before asking about the lower roads."
+	var status:=underroot_briefing_status(flags)
+	if not status.briefing_available:
+		return "Our survey desk is closed. Finish the Chimecross crossing and hear the three charter testimonies before asking about the lower roads. Crossing: %s. Charter testimonies: %d/%d." % ["complete" if status.crossing_complete else "not yet complete",status.testimonies_recorded,status.testimonies_required]
 	return "Surveyors have reported abandoned waymarkers beneath the inhabited branches. The reports disagree about where they lead. The council is assembling an expedition; no new passage is open yet."

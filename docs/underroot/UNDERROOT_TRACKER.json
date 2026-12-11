@@ -1,0 +1,527 @@
+{
+  "schema": 1,
+  "project": "Bellroot",
+  "program": "Underroot â€” Roads Beneath the Roads",
+  "baseline": "a6f33481c67fe0400bbf22a9d61fd55df782f412",
+  "updated": "2026-12-11",
+  "status_rules": [
+    "Planned: design only",
+    "In progress: work underway",
+    "Partial: pre-existing slice, not accepted",
+    "Blocked: prerequisite unmet",
+    "Implemented: reviewed code, not tested",
+    "Local verified: exact candidate tests passed",
+    "Hosted verified: live staging/production evidence",
+    "Accepted: all required evidence and independent sign-off"
+  ],
+  "milestones": [
+    {
+      "id": "UR00.1",
+      "title": "Canon and source audit",
+      "owner": "Narrative",
+      "dependencies": [],
+      "status": "In progress",
+      "deliverable": "Reconcile Master GDD, DECISIONS, M24 and Lebellia testimony; list conflicts and approved facts.",
+      "acceptance": "Trace every story claim; no Great Bell origin resolution or Silent Root retcon.",
+      "evidence": "Pinned source and M24/charter prerequisite audit completed; external Master GDD still unavailable.",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR00.2",
+      "title": "Route and content contracts",
+      "owner": "Architecture",
+      "dependencies": [
+        "UR00.1"
+      ],
+      "status": "In progress",
+      "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
+      "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
+      "evidence": "Reviewed regional route and authority contract in docs/underroot/route-contract.md; canon and implementation pending.",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR00.3",
+      "title": "Art, audio and performance bible",
+      "owner": "Art",
+      "dependencies": [
+        "UR00.1"
+      ],
+      "status": "In progress",
+      "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
+      "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
+      "evidence": "Art/performance bible draft and live manifest byte baseline verified; device measurements and owner art review pending.",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR00.4",
+      "title": "Vertical-slice plan and test harness",
+      "owner": "QA",
+      "dependencies": [
+        "UR00.2",
+        "UR00.3"
+      ],
+      "status": "In progress",
+      "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
+      "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
+      "evidence": "Scoped manifests and test contract; full native 539/539 and focused 72/72 passed; broader fixtures and canon signoff pending.",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR01.1",
+      "title": "Northwatch expedition briefing",
+      "owner": "Narrative",
+      "dependencies": [
+        "UR00.1"
+      ],
+      "status": "Local verified",
+      "deliverable": "Reuse existing read-only briefing; audit M24 + three charter testimonies predicate and missing-state copy.",
+      "acceptance": "New/legacy/eligible saves show correct copy; no unlock, currency or reward mutations.",
+      "evidence": "Godot 4.7.2: 72/72 focused checks; settlement rhythm PASS; read-only independent model review; no route entitlement. Full native regression 539/539; 0 failures.",
+      "reviewer": "Separate local Qwen review plus coordinator; not human release sign-off",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR01.2",
+      "title": "Expedition charter and quest journal",
+      "owner": "Gameplay",
+      "dependencies": [
+        "UR00.2",
+        "UR01.1"
+      ],
+      "status": "Planned",
+      "deliverable": "Implement bounded opt-in survey quest, clear checklist and consent to travel; no auto-completion.",
+      "acceptance": "Legacy migration, repeat interaction and failed-save rollback; journal readable on touch.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR01.3",
+      "title": "Route preparation and onboarding",
+      "owner": "UX",
+      "dependencies": [
+        "UR01.2",
+        "UR00.3"
+      ],
+      "status": "Planned",
+      "deliverable": "Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip.",
+      "acceptance": "Keyboard/touch, large-text, reduced-motion, no forced tutorial loops.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR01.4",
+      "title": "Briefing vertical-slice gate",
+      "owner": "QA",
+      "dependencies": [
+        "UR00.4",
+        "UR01.3"
+      ],
+      "status": "Planned",
+      "deliverable": "Complete local native journey from eligible and ineligible saves with independent review.",
+      "acceptance": "All prerequisites tested, no phantom travel; authoring approval before opening route.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR02.1",
+      "title": "Lower Survey Landing geometry",
+      "owner": "World",
+      "dependencies": [
+        "UR00.2",
+        "UR00.3"
+      ],
+      "status": "Planned",
+      "deliverable": "Author one distinct regional module with safe spawn, traversable paths, landmarks and fixed cave conditions.",
+      "acceptance": "Collision, nav, bounds and spawn parity; no overlap with existing maps.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR02.2",
+      "title": "Bidirectional travel and checkpoint",
+      "owner": "Architecture",
+      "dependencies": [
+        "UR01.4",
+        "UR02.1"
+      ],
+      "status": "Planned",
+      "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
+      "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR02.3",
+      "title": "Shared region authority and handoff",
+      "owner": "Multiplayer",
+      "dependencies": [
+        "UR02.2"
+      ],
+      "status": "Planned",
+      "deliverable": "Server validates eligibility, spawn, instance, movement, reconnect and protocol negotiation.",
+      "acceptance": "Two local clients; spoofed coordinates, map ID, eligibility and stale packets rejected.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR02.4",
+      "title": "Streaming and entry slice gate",
+      "owner": "QA",
+      "dependencies": [
+        "UR02.3"
+      ],
+      "status": "Planned",
+      "deliverable": "Real native and browser boot/travel with Lite profile; compare transfer/frame/memory against baseline.",
+      "acceptance": "20 minute loop, no monotonic residency growth; missing pack recovery; screenshots.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR03.1",
+      "title": "Rootside Refuge blockout and interiors",
+      "owner": "World",
+      "dependencies": [
+        "UR02.1",
+        "UR00.3"
+      ],
+      "status": "Planned",
+      "deliverable": "Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits.",
+      "acceptance": "No clipping or save traps; mobile wayfinding and readable silhouettes.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR03.2",
+      "title": "Residents, wildlife and local culture",
+      "owner": "Art",
+      "dependencies": [
+        "UR03.1",
+        "UR00.1"
+      ],
+      "status": "Planned",
+      "deliverable": "Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.",
+      "acceptance": "Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR03.3",
+      "title": "Community services and ambient life",
+      "owner": "Gameplay",
+      "dependencies": [
+        "UR03.1",
+        "UR01.2"
+      ],
+      "status": "Planned",
+      "deliverable": "Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.",
+      "acceptance": "No duplication, time abuse or solo/shared authority leakage; mute/transition works.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR03.4",
+      "title": "Refuge integration gate",
+      "owner": "QA",
+      "dependencies": [
+        "UR03.2",
+        "UR03.3",
+        "UR02.4"
+      ],
+      "status": "Planned",
+      "deliverable": "Complete travel-rest-resupply-return journey with two clients where shared support exists.",
+      "acceptance": "Visual captures, accessibility pass, route replay and NPC lifecycle tests.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR04.1",
+      "title": "Lumenwater trail and landmarks",
+      "owner": "World",
+      "dependencies": [
+        "UR03.4"
+      ],
+      "status": "Planned",
+      "deliverable": "Build second traversable field module with underground stream, fungi, vistas and 6 points of interest.",
+      "acceptance": "Path readability, collisions, map markers, safe optional routes, no mandatory darkness.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR04.2",
+      "title": "Creature roster and encounter patterns",
+      "owner": "Combat",
+      "dependencies": [
+        "UR04.1"
+      ],
+      "status": "Planned",
+      "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
+      "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR04.3",
+      "title": "Field notes, secrets and companion discovery",
+      "owner": "Gameplay",
+      "dependencies": [
+        "UR04.1",
+        "UR03.2"
+      ],
+      "status": "Planned",
+      "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
+      "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR04.4",
+      "title": "Exploration and encounter gate",
+      "owner": "QA",
+      "dependencies": [
+        "UR04.2",
+        "UR04.3"
+      ],
+      "status": "Planned",
+      "deliverable": "Independent native, browser and local two-client field expedition with performance capture.",
+      "acceptance": "No path trap, offscreen runaway, forged reward or regional weather switch.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR05.1",
+      "title": "Quest chain and optional stewardship",
+      "owner": "Narrative",
+      "dependencies": [
+        "UR03.4",
+        "UR04.1"
+      ],
+      "status": "Planned",
+      "deliverable": "Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes.",
+      "acceptance": "Branch flags validated; no lore contradiction, repeat reward or mandatory grind.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR05.2",
+      "title": "Gathering, recipes and equipment",
+      "owner": "Economy",
+      "dependencies": [
+        "UR04.2",
+        "UR05.1"
+      ],
+      "status": "Planned",
+      "deliverable": "8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks.",
+      "acceptance": "Resource/coin conservation, drop rates, craft requirements and class viability audited.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR05.3",
+      "title": "Durable authority and recovery",
+      "owner": "Multiplayer",
+      "dependencies": [
+        "UR05.2",
+        "UR04.3"
+      ],
+      "status": "Planned",
+      "deliverable": "Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence.",
+      "acceptance": "Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR05.4",
+      "title": "Progression balance and economy gate",
+      "owner": "QA",
+      "dependencies": [
+        "UR05.3",
+        "UR04.4"
+      ],
+      "status": "Planned",
+      "deliverable": "Measure full quest/profession path and solo/shared parity without mixing economies.",
+      "acceptance": "No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR06.1",
+      "title": "Dungeon: The Lantern Vault",
+      "owner": "World",
+      "dependencies": [
+        "UR04.4",
+        "UR05.1"
+      ],
+      "status": "Planned",
+      "deliverable": "Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit.",
+      "acceptance": "Party/solo route clarity, collision parity, no sealed exit, independent art review.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR06.2",
+      "title": "Boss and encounter telegraphs",
+      "owner": "Combat",
+      "dependencies": [
+        "UR06.1",
+        "UR04.2"
+      ],
+      "status": "Planned",
+      "deliverable": "Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs.",
+      "acceptance": "All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR06.3",
+      "title": "Cooperative expedition and rewards",
+      "owner": "Multiplayer",
+      "dependencies": [
+        "UR06.2",
+        "UR05.3"
+      ],
+      "status": "Planned",
+      "deliverable": "Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.",
+      "acceptance": "Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR06.4",
+      "title": "Dungeon certification gate",
+      "owner": "QA",
+      "dependencies": [
+        "UR06.3",
+        "UR05.4"
+      ],
+      "status": "Planned",
+      "deliverable": "Complete dungeon from entry to return with full solo and shared journeys.",
+      "acceptance": "No double payout, grief lockout, checkpoint regression or inaccessible telegraph.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR07.1",
+      "title": "Cross-system regression and content freeze",
+      "owner": "Integration",
+      "dependencies": [
+        "UR06.4"
+      ],
+      "status": "Planned",
+      "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
+      "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR07.2",
+      "title": "Device, performance and hosted certification",
+      "owner": "QA",
+      "dependencies": [
+        "UR07.1",
+        "G03"
+      ],
+      "status": "Blocked",
+      "deliverable": "Actual iOS Safari/Android Chrome, desktop browsers, real two-client multiplayer, bounded load.",
+      "acceptance": "Physical phones pass; hosted exact build IDs; agreed budgets and 30-client staged cap.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR07.3",
+      "title": "Recovery, promotion and rollback",
+      "owner": "Release",
+      "dependencies": [
+        "UR07.2",
+        "G02"
+      ],
+      "status": "Blocked",
+      "deliverable": "Verify encrypted prod restore, migrations/RLS, feature flags, matched deployment and rollback.",
+      "acceptance": "Owner-approved window; no data loss; successful rollback rehearsal; exact live manifest/health.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "UR07.4",
+      "title": "120% polish and launch decision",
+      "owner": "Integration",
+      "dependencies": [
+        "UR07.3",
+        "G01"
+      ],
+      "status": "Blocked",
+      "deliverable": "Visual/audio finish, accessibility and player feedback; publish only after required evidence.",
+      "acceptance": "All core and agreed polish checks accepted; post-release monitoring and release notes.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "G01",
+      "title": "Lebellia LB15 closure",
+      "owner": "Release",
+      "dependencies": [],
+      "status": "Blocked",
+      "deliverable": "Close LB15 with compatible shared features and evidence; preserve existing flags.",
+      "acceptance": "Final native/Web/hosted/physical checks; not presumed from local implementation.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "G02",
+      "title": "Production recovery and database gate",
+      "owner": "Release",
+      "dependencies": [],
+      "status": "Blocked",
+      "deliverable": "Verified encrypted production archive + isolated restore including Auth, role checks, ledger 002â€“011.",
+      "acceptance": "Owner-controlled credential and recovery tooling; exact ledger, restricted grants; no stale restore.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    },
+    {
+      "id": "G03",
+      "title": "Matched multiplayer baseline",
+      "owner": "Release",
+      "dependencies": [
+        "G02"
+      ],
+      "status": "Blocked",
+      "deliverable": "Synchronize verified client/server after safe migrations; M35 audit and authenticated journey.",
+      "acceptance": "Render/Vercel exact reviewed commit, 4 region probes, save/reconnect and no errors. Revalidate current state.",
+      "evidence": "",
+      "reviewer": "Unassigned independent reviewer",
+      "candidate_sha": null
+    }
+  ]
+}

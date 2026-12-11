@@ -1,0 +1,71 @@
+# Underroot | Live milestone tracker
+
+Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Planning candidate only.
+
+**32 expansion milestones + 3 external gates.** No milestone is marked accepted. UR00.1–UR00.4 in progress; UR01.1 locally verified focused slice; no release acceptance. G01–03 are release dependencies, not new feature work. Status changes must update the JSON tracker and regenerate this view. Only accepted milestones count toward completion. Record exact candidate SHA, test command, exit code, report path, reviewer and date. Do not count duplicate tests or preview as live.
+
+| ID | Milestone | Owner role | Dependencies | Status | Deliverable / acceptance |
+|---|---|---|---|---|---|
+| UR00.1 | Canon and source audit | Narrative | — | In progress | Reconcile Master GDD, DECISIONS, M24 and Lebellia testimony; list conflicts and approved facts. **Gate:** Trace every story claim; no Great Bell origin resolution or Silent Root retcon. |
+| UR00.2 | Route and content contracts | Architecture | UR00.1 | In progress | Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries. **Gate:** Review registry and old-save fixtures; no existing IDs changed. |
+| UR00.3 | Art, audio and performance bible | Art | UR00.1 | In progress | Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement. **Gate:** Desktop/mobile mockups, rights ledger, per-region memory/download budgets. |
+| UR00.4 | Vertical-slice plan and test harness | QA | UR00.2, UR00.3 | In progress | Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees. **Gate:** Independent review of dependency graph and negative cases; owner canon sign-off. |
+| UR01.1 | Northwatch expedition briefing | Narrative | UR00.1 | Local verified | Reuse existing read-only briefing; audit M24 + three charter testimonies predicate and missing-state copy. **Gate:** New/legacy/eligible saves show correct copy; no unlock, currency or reward mutations. |
+| UR01.2 | Expedition charter and quest journal | Gameplay | UR00.2, UR01.1 | Planned | Implement bounded opt-in survey quest, clear checklist and consent to travel; no auto-completion. **Gate:** Legacy migration, repeat interaction and failed-save rollback; journal readable on touch. |
+| UR01.3 | Route preparation and onboarding | UX | UR01.2, UR00.3 | Planned | Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip. **Gate:** Keyboard/touch, large-text, reduced-motion, no forced tutorial loops. |
+| UR01.4 | Briefing vertical-slice gate | QA | UR00.4, UR01.3 | Planned | Complete local native journey from eligible and ineligible saves with independent review. **Gate:** All prerequisites tested, no phantom travel; authoring approval before opening route. |
+| UR02.1 | Lower Survey Landing geometry | World | UR00.2, UR00.3 | Planned | Author one distinct regional module with safe spawn, traversable paths, landmarks and fixed cave conditions. **Gate:** Collision, nav, bounds and spawn parity; no overlap with existing maps. |
+| UR02.2 | Bidirectional travel and checkpoint | Architecture | UR01.4, UR02.1 | Planned | Register landing and return routes; preserve save revision and safe fallback on missing packs. **Gate:** 100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character. |
+| UR02.3 | Shared region authority and handoff | Multiplayer | UR02.2 | Planned | Server validates eligibility, spawn, instance, movement, reconnect and protocol negotiation. **Gate:** Two local clients; spoofed coordinates, map ID, eligibility and stale packets rejected. |
+| UR02.4 | Streaming and entry slice gate | QA | UR02.3 | Planned | Real native and browser boot/travel with Lite profile; compare transfer/frame/memory against baseline. **Gate:** 20 minute loop, no monotonic residency growth; missing pack recovery; screenshots. |
+| UR03.1 | Rootside Refuge blockout and interiors | World | UR02.1, UR00.3 | Planned | Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits. **Gate:** No clipping or save traps; mobile wayfinding and readable silhouettes. |
+| UR03.2 | Residents, wildlife and local culture | Art | UR03.1, UR00.1 | Planned | Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts. **Gate:** Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes. |
+| UR03.3 | Community services and ambient life | Gameplay | UR03.1, UR01.2 | Planned | Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops. **Gate:** No duplication, time abuse or solo/shared authority leakage; mute/transition works. |
+| UR03.4 | Refuge integration gate | QA | UR03.2, UR03.3, UR02.4 | Planned | Complete travel-rest-resupply-return journey with two clients where shared support exists. **Gate:** Visual captures, accessibility pass, route replay and NPC lifecycle tests. |
+| UR04.1 | Lumenwater trail and landmarks | World | UR03.4 | Planned | Build second traversable field module with underground stream, fungi, vistas and 6 points of interest. **Gate:** Path readability, collisions, map markers, safe optional routes, no mandatory darkness. |
+| UR04.2 | Creature roster and encounter patterns | Combat | UR04.1 | Planned | Create 6 enemy archetypes with readable tells, counters and bounded server AI. **Gate:** All five starting kits and both advancement tiers; no unavoidable damage or farming exploit. |
+| UR04.3 | Field notes, secrets and companion discovery | Gameplay | UR04.1, UR03.2 | Planned | Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts. **Gate:** Account/character scope explicit; replay-safe; local history never grants shared entitlement. |
+| UR04.4 | Exploration and encounter gate | QA | UR04.2, UR04.3 | Planned | Independent native, browser and local two-client field expedition with performance capture. **Gate:** No path trap, offscreen runaway, forged reward or regional weather switch. |
+| UR05.1 | Quest chain and optional stewardship | Narrative | UR03.4, UR04.1 | Planned | Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes. **Gate:** Branch flags validated; no lore contradiction, repeat reward or mandatory grind. |
+| UR05.2 | Gathering, recipes and equipment | Economy | UR04.2, UR05.1 | Planned | 8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks. **Gate:** Resource/coin conservation, drop rates, craft requirements and class viability audited. |
+| UR05.3 | Durable authority and recovery | Multiplayer | UR05.2, UR04.3 | Planned | Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence. **Gate:** Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback. |
+| UR05.4 | Progression balance and economy gate | QA | UR05.3, UR04.4 | Planned | Measure full quest/profession path and solo/shared parity without mixing economies. **Gate:** No infinite loop or dominant mandatory gear; owner balance review; ledger evidence. |
+| UR06.1 | Dungeon: The Lantern Vault | World | UR04.4, UR05.1 | Planned | Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit. **Gate:** Party/solo route clarity, collision parity, no sealed exit, independent art review. |
+| UR06.2 | Boss and encounter telegraphs | Combat | UR06.1, UR04.2 | Planned | Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs. **Gate:** All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests. |
+| UR06.3 | Cooperative expedition and rewards | Multiplayer | UR06.2, UR05.3 | Planned | Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout. **Gate:** Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage. |
+| UR06.4 | Dungeon certification gate | QA | UR06.3, UR05.4 | Planned | Complete dungeon from entry to return with full solo and shared journeys. **Gate:** No double payout, grief lockout, checkpoint regression or inaccessible telegraph. |
+| UR07.1 | Cross-system regression and content freeze | Integration | UR06.4 | Planned | Exact SHA integration, full native/server/content/web tests, asset license and save contract audit. **Gate:** Zero unresolved critical/high defects; no unreviewed changes; evidence per test. |
+| UR07.2 | Device, performance and hosted certification | QA | UR07.1, G03 | Blocked | Actual iOS Safari/Android Chrome, desktop browsers, real two-client multiplayer, bounded load. **Gate:** Physical phones pass; hosted exact build IDs; agreed budgets and 30-client staged cap. |
+| UR07.3 | Recovery, promotion and rollback | Release | UR07.2, G02 | Blocked | Verify encrypted prod restore, migrations/RLS, feature flags, matched deployment and rollback. **Gate:** Owner-approved window; no data loss; successful rollback rehearsal; exact live manifest/health. |
+| UR07.4 | 120% polish and launch decision | Integration | UR07.3, G01 | Blocked | Visual/audio finish, accessibility and player feedback; publish only after required evidence. **Gate:** All core and agreed polish checks accepted; post-release monitoring and release notes. |
+| G01 | Lebellia LB15 closure | Release | — | Blocked | Close LB15 with compatible shared features and evidence; preserve existing flags. **Gate:** Final native/Web/hosted/physical checks; not presumed from local implementation. |
+| G02 | Production recovery and database gate | Release | — | Blocked | Verified encrypted production archive + isolated restore including Auth, role checks, ledger 002–011. **Gate:** Owner-controlled credential and recovery tooling; exact ledger, restricted grants; no stale restore. |
+| G03 | Matched multiplayer baseline | Release | G02 | Blocked | Synchronize verified client/server after safe migrations; M35 audit and authenticated journey. **Gate:** Render/Vercel exact reviewed commit, 4 region probes, save/reconnect and no errors. Revalidate current state. |
+
+## Evidence log template
+
+- ID / candidate SHA / source branch / build IDs:
+- Changed paths / dependency review:
+- Command / environment / date / exit code / report location:
+- Native, Web, server, SQL, physical-device and hosted coverage as applicable:
+- Failures / remaining gaps / rollback impact:
+- Independent verifier / decision / owner approval if required:
+
+## Status rules
+- Planned: design only
+- In progress: work underway
+- Partial: pre-existing slice, not accepted
+- Blocked: prerequisite unmet
+- Implemented: reviewed code, not tested
+- Local verified: exact candidate tests passed
+- Hosted verified: live staging/production evidence
+- Accepted: all required evidence and independent sign-off
+
+**Release rule:** G01–G03 and all 32 core milestones must be accepted before expansion promotion. No data migration, production flag or paid service can be inferred from this plan.
+
+## Wave I focused evidence — 2026-12-11
+- UR00.1: Pinned source and M24/charter prerequisite audit completed; external Master GDD still unavailable.
+- UR00.2: Reviewed regional route and authority contract in docs/underroot/route-contract.md; canon and implementation pending.
+- UR00.3: Art/performance bible draft and live manifest byte baseline verified; device measurements and owner art review pending.
+- UR00.4: Scoped swarm manifest, fixture contract and focused native checks; full native regression 539/539 passed; broader fixture gates pending.
+- UR01.1: Godot 4.7.2: 72/72 focused checks; settlement rhythm PASS; read-only independent model review; no route entitlement. Full native regression 539/539; 0 failures.
