@@ -45,6 +45,9 @@ func _run()->void:
 	game.player.global_position=City.GATE
 	check(City.interact(game),"Enter capital")
 	var city:Node=world.region_stream.live.lebellia.root
+	for i in 16:
+		var resident:Node=city.get_node_or_null("lebellia_ecosystem_%02d"%i)
+		check(is_instance_valid(resident) and not resident.occupation.is_empty() and resident.occupation_profile.x>0.0,"Occupational civic resident %d"%i)
 	for i in 3:check(city.get_node_or_null("CapitalFestivalStation%d"%i)!=null,"Physical festival marker %d"%i)
 	var before_coins:int=game.flags.coins
 	var before_xp:int=game.player.xp
@@ -80,6 +83,11 @@ func _run()->void:
 		check(world.room_stream.live.has(id) and world.room_stream.live[id].get_node_or_null("CapitalRoomHost")!=null,"Furnished room with resident "+id)
 		check(game.zone_at(game.player.global_position)==Rooms.LIST[id].name,"Named interior region "+id)
 		check(Save.read(game.save_path).pos==[City.RETURN.x,City.RETURN.z],"Legacy-safe indoor checkpoint "+id)
+		game.player.global_position=Rooms.capital_host_spot(id)
+		var host_flags:Dictionary=game.flags.duplicate(true)
+		check(Rooms.prompt(game).contains("Talk to the resident"),"Resident conversation prompt "+id)
+		check(Rooms.interact(game) and game.flags==host_flags,"Resident conversation changes no saved progress "+id)
+		game.hud.dialog_panel.visible=false
 		game.player.global_position=Rooms.inspect_spot(id)
 		check(Rooms.prompt(game).contains("records"),"Interior readable record "+id)
 		game.player.global_position=Rooms.entry_spot(id)

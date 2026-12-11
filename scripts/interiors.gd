@@ -65,6 +65,16 @@ const INSCRIPTIONS := {
 	"lebellia_hearth":"The innkeeper's guestbook is full of different hands and unfamiliar dates. Every page ends with the same wish: a safe road home.",
 }
 
+# Optional resident conversations are local flavor, never a guild/quest/economy authority.
+const CAPITAL_HOST_LINES := {
+	"lebellia_hearth": "Set your pack down a moment. Travelers tell different stories of the roads, but everyone needs a warm seat and a safe return.",
+	"lebellia_guildhall": "The empty place at our table is for any visitor. You need not join a guild to sit here. When a road is repaired, its neighbors decide where it leads.",
+	"lebellia_archive": "Leave a little room in your notes for doubt. Two witnesses can remember a crossing differently, and both accounts deserve a shelf.",
+}
+
+static func capital_host_spot(id:String)->Vector3:
+	return centre(id)+Vector3(-3.9,0,2.2)
+
 # Two one-time gathering nooks per district. Existing save flags.chests
 # records that the discovery was taken; no new save format is needed.
 const FINDS := {
@@ -150,6 +160,8 @@ static func action(game: Node) -> Array:
 		for n in 2:
 			if not gather_key(inside, n) in game.flags.chests and p.distance_to(gather_spot(inside, n)) < 1.2:
 				return ["gather", inside, n]
+	if CAPITAL_HOST_LINES.has(inside) and p.distance_to(capital_host_spot(inside)) < 1.55:
+		return ["capital_host", inside]
 	if INSCRIPTIONS.has(inside) and p.distance_to(inspect_spot(inside)) < 1.55:
 		return ["inspect", inside]
 	if LIST[inside].has("chimes") and not inside in game.flags.chests and p.distance_to(chest_spot(inside)) < 1.8:
@@ -168,6 +180,8 @@ static func prompt(game: Node) -> String:
 		return "[E]  View cottage deed (300 Chimes)"
 	if a[0]=="willow_shop":
 		return "[E]  Browse Reedmarket provisions"
+	if a[0] == "capital_host":
+		return "[E]  Talk to the resident"
 	if a[0] == "lodge":
 		return "[E]  Talk to %s" % LodgeLife.LODGES[a[1]].keeper
 	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest", "inspect": "[E]  Read the local records", "gather": "[E]  Gather a Cloudgrove discovery"}[a[0]]
@@ -180,6 +194,9 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"capital_host":
+			game.say(CAPITAL_HOST_LINES[id])
+			return true
 		"willow_shop":
 			game.hud.windows.open("willow_shop")
 			return true
@@ -323,7 +340,7 @@ static func _capital_room(world:Node,id:String,c:Vector3)->void:
 	# Ambient residents are not shop or guild authorities.
 	var resident:=load("res://scripts/willowmere.gd")
 	var sheet:String="brewer" if id=="lebellia_hearth" else ("turtle_talla" if id=="lebellia_guildhall" else "owl_archivist")
-	resident._resident(world,sheet,c+Vector3(-3.9,0,2.2),"Innkeeper" if id=="lebellia_hearth" else "Resident steward","CapitalRoomHost")
+	resident._resident(world,sheet,capital_host_spot(id),"Innkeeper" if id=="lebellia_hearth" else "Resident steward","CapitalRoomHost")
 
 
 static func build(world: Node) -> void:
