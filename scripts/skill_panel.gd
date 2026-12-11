@@ -27,6 +27,9 @@ var talent := "power"
 var pledge := ""   # advancement awaiting its second tap
 var reclassing := false
 var kit := ""      # whose skills are listed; "" is the starting kit
+var ability_section := "browse"
+var character_section := "overview"
+var talent_path := "Fury"
 var scroll_box := ScrollContainer.new()
 var body := VBoxContainer.new()
 var attribute_labels:Dictionary={}
@@ -133,13 +136,13 @@ func _col(parent: Node, width := 0.0, gap := 6) -> VBoxContainer:
 
 ## Use vertical, scrollable content on narrow screens instead of a scaled-down 900px layout.
 func _narrow() -> bool:
-	return hud.root.get_viewport_rect().size.x < 850.0
+	return hud.touch.active or hud.root.get_viewport_rect().size.x < 850.0
 
 func _content_columns(parent: Node, gap := 14) -> Container:
 	return _col(parent, 0.0, gap) if _narrow() else _row(parent, gap)
 
 func _text(parent: Node, text: String, size := 14, color := Color.WHITE, width := 0.0) -> Label:
-	var l: Label = hud._label(parent, text, size, color)
+	var l: Label = hud._label(parent, text, maxi(size,15) if hud.touch.active else size, color)
 	if width > 0.0:
 		l.custom_minimum_size.x = width
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -147,7 +150,7 @@ func _text(parent: Node, text: String, size := 14, color := Color.WHITE, width :
 
 func _btn(parent: Node, text: String, action: Callable, width: float, enabled := true, lit := false) -> Button:
 	var b: Button = hud._button(parent, text, action, width)
-	b.custom_minimum_size.y = 44 if hud.touch.active else 36
+	b.custom_minimum_size.y = 48 if hud.touch.active else 36
 	b.add_theme_font_size_override("font_size", 15)
 	b.disabled = not enabled
 	if lit:
@@ -199,21 +202,23 @@ func redraw() -> void:
 	var build: Dictionary = p.build()
 	var left := Skills.points(build, p.level)
 	hud.nav_bar(body, "hero" if tab == 2 else "skills")
-	var head: Container = _col(body, 0.0, 6) if _narrow() else _row(body, 12)
+	var head: Container = _row(body, 10) if hud.touch.active or not _narrow() else _col(body, 0.0, 6)
 	var tabs: Node = _row(body, 6) if _narrow() else head
 	var path: Dictionary = p.path()
-	var who := _col(head, 220.0, 0)
+	var who := _col(head, 145.0 if hud.touch.active else 220.0, 0)
 	hud._heading(who, "%s  -  level %d" % [p.title, p.level], 20, Data.COLORS[p.element])
 	_text(who, Data.CLASSES[p.class_id].title if path.is_empty() else path.name, 12, Color("c8c4dc") if path.is_empty() else Color("ffd84a"))
-	var xp := _col(head, 150.0, 1)
-	var capped: bool = p.level >= Skills.LEVEL_CAP
-	_text(xp, "Maximum level" if capped else "XP %d / %d" % [p.xp, p.xp_needed()], 12, Color("ffd84a"))
-	Graphs.meter(xp, 1.0 if capped else float(p.xp) / p.xp_needed(), Color("e8b84a"), 150.0, 8.0)
+	if not hud.touch.active:
+		var xp := _col(head, 150.0, 1)
+		var capped: bool = p.level >= Skills.LEVEL_CAP
+		_text(xp, "Maximum level" if capped else "XP %d / %d" % [p.xp, p.xp_needed()], 12, Color("ffd84a"))
+		Graphs.meter(xp, 1.0 if capped else float(p.xp) / p.xp_needed(), Color("e8b84a"), 150.0, 8.0)
 	_text(head, "Skill points: %d" % left, 17, Color("ffd84a") if left > 0 else Color("a8a4bc")).custom_minimum_size.x = 130
 	_btn(tabs, "Abilities", func(): show_tab(0,true), 95.0, true, tab == 0)
 	_btn(tabs, "Talents", func(): show_tab(1,true), 90.0, true, tab == 1)
 	_btn(tabs, "Paths", func(): show_tab(3,true), 80.0, true, tab == 3)
-	_btn(tabs, "Character", func(): show_tab(2,true), 105.0, true, tab == 2)
+	if not hud.touch.active:
+		_btn(tabs, "Character", func(): show_tab(2,true), 105.0, true, tab == 2)
 	if tab == 0:
 		_abilities(build, p.level)
 	elif tab == 1:
@@ -242,6 +247,9 @@ func _ability_tile(parent: Node, id: String, px: float, build: Dictionary, level
 	var locked := level < Skills.unlock_level(id) or not Skills.knows(build, id)
 	var tile := _tile(parent, px, SkillArt.key(cls, id), Data.COLORS[Data.CLASSES[owner_class].element].lightened(0.25), func():
 		picked = id
+		if hud.touch.active:
+			ability_section="inspect"
+			scroll_box.scroll_vertical=0
 		kit = "" if owner_class == cls else owner_class
 		request_redraw(), picked == id, locked)
 	tile.tooltip_text = "%s\n%s\n%s" % [str(a.name), str(a.tip), "Locked until level %d or learned" % Skills.unlock_level(id) if locked else "Select for stats, ranks and loadout"]
@@ -253,6 +261,17 @@ func _abilities(build: Dictionary, level: int) -> void:
 		kit = ""
 	if Skills.origin(cls, picked) != (cls if kit == "" else kit):
 		picked = "0" if kit == "" else kit + ":0"
+	if hud.touch.active:
+		var sections:=_row(body,5)
+		for entry in [["browse","Browse skills"],["inspect","Selected skill"]]:
+			var dest:String=entry[0]
+			hud._nav_button(sections,entry[1],func():
+				ability_section=dest
+				scroll_box.scroll_vertical=0
+				request_redraw(),ability_section==dest,130.0)
+		if ability_section=="inspect":
+			_ability_detail(_col(body,0.0,6),build,level)
+			return
 	var kits: Container = _row(body, 5)
 	if _narrow():
 		var small_kits := GridContainer.new()
@@ -268,7 +287,7 @@ func _abilities(build: Dictionary, level: int) -> void:
 		_btn(kits, Data.CLASSES[other].title, func(): show_kit(other,true), 126.0 if _narrow() else 150.0, true, other == (cls if kit == "" else kit))
 	var cols := _content_columns(body, 18)
 	var list := _col(cols, 380.0, 6)
-	hud._heading(list, "Equipped ? 1 to 6", 15)
+	hud._heading(list, "Equipped abilities · slots 1–6", 17)
 	var bar := _row(list, 5)
 	for slot in Skills.SLOT_COUNT:
 		if build.loadout[slot] == "":
@@ -294,7 +313,8 @@ func _abilities(build: Dictionary, level: int) -> void:
 				_ability_cell(path_grid, cls, id, build, level)
 		elif level >= Paths.LEVEL:
 			_text(list, "Choose a path to unlock its four skills.", 13, Color("a8a4bc"), 366.0)
-	_ability_detail(_col(cols, minf(470.0, hud.root.get_viewport_rect().size.x - 120.0) if _narrow() else 470.0, 4), build, level)
+	if not hud.touch.active:
+		_ability_detail(_col(cols, minf(470.0, hud.root.get_viewport_rect().size.x - 120.0) if _narrow() else 470.0, 4), build, level)
 
 func _skill_grid(parent: Node) -> GridContainer:
 	var grid := GridContainer.new()
@@ -373,7 +393,7 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 	_text(detail, "Equip to slot", 13)
 	var equip := _row(detail, 5)
 	for slot in Skills.SLOT_COUNT:
-		_btn(equip, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 39.0, true, build.loadout[slot] == id)
+		_btn(equip, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 54.0 if hud.touch.active else 39.0, true, build.loadout[slot] == id)
 	var up := _row(detail, 6)
 	_text(up, "Rank", 13).custom_minimum_size.x = 40
 	Graphs.pips(up, rank, Skills.MAX_RANK).custom_minimum_size.x = 54
@@ -387,7 +407,16 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 
 # ---------- talent trees ----------
 
-## First tap inspects a node; a second tap (or the button) spends a point.
+## Touch nodes only inspect; point spending requires the explicit Add point button.
+func inspect_talent(id:String)->void:
+	if not hud.touch.active:
+		tap_talent(id)
+		return
+	talent=id
+	scroll_box.scroll_vertical=0
+	request_redraw()
+
+## Desktop retains the original inspect-then-buy shortcut.
 func tap_talent(id: String) -> void:
 	var build: Dictionary = game.player.build()
 	var level: int = game.player.level
@@ -395,6 +424,8 @@ func tap_talent(id: String) -> void:
 		_apply(func(): return Skills.add_talent(build, level, id, game.player.class_id))
 		return
 	talent = id
+	if hud.touch.active:
+		scroll_box.scroll_vertical=0
 	redraw()
 
 ## An inlaid flowering root: branching, tapered ink strokes instead of a flat rule.
@@ -432,8 +463,18 @@ func _link(parent: Node, lit: bool, tone: Color) -> void:
 	parent.add_child(root_segment)
 
 func _talents(build: Dictionary, level: int) -> void:
+	if hud.touch.active:
+		var paths:=_row(body,5)
+		for path in Skills.PATHS:
+			var branch:String=path
+			hud._nav_button(paths,branch,func():
+				talent_path=branch
+				scroll_box.scroll_vertical=0
+				request_redraw(),talent_path==branch,96.0)
 	var cols := _content_columns(body, 14)
 	for path in Skills.PATHS:
+		if hud.touch.active and talent_path!=path:
+			continue
 		var tone: Color = PATH_TONES[path]
 		var col := _col(cols, 180.0, 0)
 		var spent := Skills.path_points(build, path)
@@ -447,7 +488,7 @@ func _talents(build: Dictionary, level: int) -> void:
 			if not first:
 				_link(col, open_now, tone)
 			first = false
-			var node := _tile(col, 62.0, TALENT_ICONS[id], tone.lightened(0.35), func(): tap_talent(id), talent == id, not open_now)
+			var node := _tile(col, 62.0, TALENT_ICONS[id], tone.lightened(0.35), func(): inspect_talent(id), talent == id, not open_now)
 			node.tooltip_text = "%s\n%s\n%d/%d ranks" % [str(t.name), str(t.tip), Skills.talent(build, id), int(t.max)]
 			node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			Graphs.pips(col, Skills.talent(build, id), t.max).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -482,7 +523,7 @@ func _talents(build: Dictionary, level: int) -> void:
 	for trait_data in CallingTraits.all_for(game.player.class_id):
 		var trait_id: String = str(trait_data.id)
 		var label: String = "%s - Lv %d (%d/%d)" % [trait_data.name, trait_data.level, Skills.talent(build, trait_id), trait_data.max]
-		var trait_button: Button = _btn(side, label, func(): tap_talent(trait_id), 285.0, CallingTraits.is_unlocked(game.player.class_id, build, level, trait_id), talent == trait_id)
+		var trait_button: Button = _btn(side, label, func(): inspect_talent(trait_id), 285.0, CallingTraits.is_unlocked(game.player.class_id, build, level, trait_id), talent == trait_id)
 		trait_button.tooltip_text = str(trait_data.tip)
 		trait_button.add_theme_color_override("font_color", Color("2b2b24"))
 		trait_button.add_theme_color_override("font_hover_color", Color("153b33"))
@@ -493,7 +534,7 @@ func _talents(build: Dictionary, level: int) -> void:
 	for branch_trait in BranchMastery.all_for(game.player.class_id, build):
 		var branch_id: String = str(branch_trait.id)
 		var title: String = "%s - Lv %d (%d/%d)" % [branch_trait.name, branch_trait.level, Skills.talent(build, branch_id), branch_trait.max]
-		var mastery_button := _btn(side, title, func(): tap_talent(branch_id), 285.0, BranchMastery.is_unlocked(game.player.class_id, build, level, branch_id), talent == branch_id)
+		var mastery_button := _btn(side, title, func(): inspect_talent(branch_id), 285.0, BranchMastery.is_unlocked(game.player.class_id, build, level, branch_id), talent == branch_id)
 		mastery_button.tooltip_text = str(branch_trait.tip)
 	hud.divider(side)
 	_text(side, "Points by path", 13, Color("c8c4dc"))
@@ -628,8 +669,25 @@ func _character(build: Dictionary, level: int) -> void:
 	var p: Node = game.player
 	var cols := _content_columns(body, 18)
 
+	if hud.touch.active:
+		var sections:=_row(body,5)
+		body.move_child(sections,cols.get_index())
+		for entry in [["overview","Overview"],["gear","Build"],["mastery","Mastery"]]:
+			var dest:String=entry[0]
+			hud._nav_button(sections,entry[1],func():
+				character_section=dest
+				scroll_box.scroll_vertical=0
+				request_redraw(),character_section==dest,96.0)
 	# how the frog measures up
 	var stats := _col(cols, 270.0, 3)
+	stats.visible=not hud.touch.active or character_section=="overview"
+	var portrait_row:=_row(stats,10)
+	var portrait:TextureRect=hud._face(90,100)
+	portrait.texture=Hero.portrait(p.look_id())
+	portrait_row.add_child(portrait)
+	var identity:=_col(portrait_row,145.0,4)
+	hud._heading(identity,p.title,20)
+	_text(identity,"Level %d · %s"%[level,Data.CLASSES[p.class_id].role],14,Color("c8c4dc"),145.0)
 	var big := _row(stats, 14)
 	attribute_hp=hud._heading(big, "%d HP" % p.max_hp, 20, Color("ff7a86"))
 	attribute_power=hud._heading(big, "x%.2f dmg" % p.power(), 20, Color("ffb07a"))
@@ -644,7 +702,9 @@ func _character(build: Dictionary, level: int) -> void:
 Talents and attributes add on top.", 11, Color("a8a4bc"))
 
 	# worn and attributes
-	var mid := _col(cols, 330.0, 1)
+	var mid := _col(cols, 330.0, 5)
+	mid.visible=not hud.touch.active or character_section=="gear"
+	hud._heading(mid,"Equipment & attributes",19)
 	for slot in ["weapon", "armour"]:
 		var worn: String = p.weapon_item() if slot == "weapon" else p.armour_item()
 		hud._heading(mid, "%s:  %s" % [Items.SLOTS[slot], Items.ITEMS[worn].name], 15, Items.RARITY[Items.ITEMS[worn].rarity])
@@ -679,6 +739,7 @@ Talents and attributes add on top.", 11, Color("a8a4bc"))
 
 	# practice with each weapon
 	var prof := _col(cols, 300.0, 5)
+	prof.visible=not hud.touch.active or character_section=="mastery"
 	hud._heading(prof, "Weapon proficiency", 16, Color("ffe9a8"))
 	for type in Skills.WEAPONS:
 		var held: bool = p.weapon() == type

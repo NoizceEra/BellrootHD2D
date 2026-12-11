@@ -39,6 +39,9 @@ var selected := ""
 var loot_by_item := false
 var filter := "All"
 var sort := "Type"
+var bag_query := ""
+var bag_section := "satchel"
+var bag_page := 0
 var scroll_box := ScrollContainer.new()
 var body := VBoxContainer.new()
 var info: Label
@@ -75,6 +78,9 @@ func open(new_mode: String, who := "", start := 0) -> void:
 	page = 0
 	category = ""
 	selected = ""
+	if new_mode=="bag":
+		bag_section="satchel"
+		bag_page=0
 	style_page=0
 	preset_page=0
 	if new_mode in ["companions","tamer"] and game.flags.chorlings.is_empty():
@@ -162,7 +168,7 @@ func redraw() -> void:
 	if npc != "":
 		_button(head, "X", close, 40.0)
 	hud.divider(body)
-	if mode in ["bag", "journal", "wardrobe"]:
+	if mode in ["bag", "journal", "wardrobe"] and not (mode=="bag" and hud.touch.active):
 		_storybook_band()
 	match mode:
 		"bag": _bag()
@@ -246,7 +252,8 @@ func _coins(parent: Node, amount: int, size := 15) -> void:
 ## A square item slot with its icon, count and a rarity edge.
 func _slot(parent: Node, id: String, amount: int, action: Callable) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(58, 58)
+	var px:float=72.0 if mode=="bag" and hud.touch.active else 58.0
+	b.custom_minimum_size = Vector2(px, px)
 	b.focus_mode = Control.FOCUS_ALL
 	var color: Color = Items.RARITY[Items.ITEMS[id].rarity] if id != "" else Color("5a4a78")
 	for state in ["normal", "hover", "pressed", "disabled"]:
@@ -254,17 +261,17 @@ func _slot(parent: Node, id: String, amount: int, action: Callable) -> Button:
 	parent.add_child(b)
 	if id == "":
 		return b
-	var pic: TextureRect = hud.picture(Items.ITEMS[id].icon, 48)
+	var pic: TextureRect = hud.picture(Items.ITEMS[id].icon, px-10.0)
 	pic.position = Vector2(5, 4)
 	b.add_child(pic)
 	var edge := ColorRect.new()
 	edge.color = color
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	edge.position = Vector2(14, 51)
-	edge.size = Vector2(30, 2)
+	edge.position = Vector2(14, px-7.0)
+	edge.size = Vector2(px-28.0, 3)
 	b.add_child(edge)
 	if amount > 1:
-		hud._label(b, str(amount), 14).position = Vector2(34, 32)
+		hud._label(b, str(amount), 15).position = Vector2(px-28.0,px-26.0)
 	b.mouse_entered.connect(func():
 		if is_instance_valid(info):
 			info.text = "%s\n%s" % [Items.ITEMS[id].name, Items.describe(id)]
@@ -301,7 +308,7 @@ func _paged(ids: Array) -> Array:
 	return shown.slice(page * 5, page * 5 + 5)
 
 const FILTERS := ["All", "Weapons", "Armour", "Trinkets", "Supplies"]
-const SORTS := ["Type", "Rarity", "Value"]
+const SORTS := ["Type", "Rarity", "Value", "Name", "Quantity"]
 
 func pick(id: String) -> void:
 	selected = id
@@ -310,19 +317,29 @@ func pick(id: String) -> void:
 ## Bag contents after the filter and sort.
 func bag_items() -> Array:
 	var ids: Array = Items.ITEMS.keys().filter(func(id): return Items.count(game.flags, id) > 0 and (filter == "All" or Items.category(id) == filter))
-	if sort != "Type":
+	var query := bag_query.strip_edges().to_lower()
+	if not query.is_empty():
+		ids = ids.filter(func(id): return str(Items.ITEMS[id].name).to_lower().contains(query))
+	if sort == "Name":
+		ids.sort_custom(func(a,b): return str(Items.ITEMS[a].name).naturalnocasecmp_to(str(Items.ITEMS[b].name)) < 0)
+	elif sort == "Quantity":
+		ids.sort_custom(func(a,b): return Items.count(game.flags,a)>Items.count(game.flags,b))
+	elif sort != "Type":
 		var key := "rarity" if sort == "Rarity" else "value"
 		ids.sort_custom(func(a, b): return Items.ITEMS[a][key] > Items.ITEMS[b][key])
 	return ids
 
 func _cell(parent: Node, id: String, amount: int, ghost := "") -> void:
-	# a tap selects; a second tap on the same cell wears, drinks or takes off
-	var again := id != "" and selected == id
+	# Storybook and touch always inspect; mutations require the explicit action button.
+	var again: bool = id != "" and selected == id and hud.ui_skin != "storybook" and not hud.touch.active
 	var b := _slot(parent, id, amount, func():
 		if again:
 			act(id)
 		else:
-			selected = id)
+			selected = id
+			if mode == "bag" and hud.touch.active and not id.is_empty():
+				bag_section = "detail"
+				scroll_box.scroll_vertical = 0)
 	if id != "" and selected == id:
 		b.add_theme_stylebox_override("normal", hud._frame("slot_hover", 4))
 	if id == "" and ghost != "":
@@ -342,10 +359,20 @@ func act(id: String) -> void:
 		game.town.use(id)
 
 func _bag() -> void:
-	var compact: bool = get_viewport_rect().size.x < 1030.0
+	var mobile: bool = hud.touch.active
+	var compact: bool = get_viewport_rect().size.x < 1030.0 or mobile
+	if mobile:
+		var sections := _row(body, 5)
+		for entry in [["satchel","Satchel"],["gear","Equipped"],["detail","Item notes"]]:
+			var dest: String = entry[0]
+			hud._nav_button(sections,entry[1],func():
+				bag_section=dest
+				scroll_box.scroll_vertical=0
+				redraw.call_deferred(),bag_section==dest,96.0)
 	var cols: BoxContainer = _col(body, 0.0, 14) if compact else _row(body, 16)
 	# ---- what the frog is wearing, either side of its portrait ----
 	var doll := _col(cols, 0.0, 6)
+	doll.visible = not mobile or bag_section=="gear"
 	FieldJournalUI.plaque(doll, "EQUIPPED  /  FIELD GEAR", hud.title_font, FieldJournalUI.AMBER)
 	var around := _row(doll, 6)
 	var slot_ids: Array = Items.SLOTS.keys()
@@ -365,28 +392,65 @@ func _bag() -> void:
 
 	# ---- the satchel ----
 	var mid := _col(cols, 0.0, 6)
+	mid.visible = not mobile or bag_section=="satchel"
 	FieldJournalUI.plaque(mid, "SATCHEL  /  SUPPLIES", hud.title_font, FieldJournalUI.TEAL)
+	var search_row := _row(mid, 5)
+	var search := LineEdit.new()
+	search.placeholder_text = "Find item by name"
+	search.text = bag_query
+	search.custom_minimum_size=Vector2(190,48)
+	search.add_theme_font_size_override("font_size",16)
+	if hud.ui_skin=="storybook":
+		search.add_theme_stylebox_override("normal",hud._nav_style(Color("f3e7ca"),Color("b9a47e")))
+		search.add_theme_color_override("font_color",Color("302b25"))
+		search.add_theme_color_override("font_placeholder_color",Color("74543a"))
+		search.add_theme_color_override("caret_color",Color("302b25"))
+	search.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	search_row.add_child(search)
+	var apply_search:=func():
+		bag_query=search.text.strip_edges()
+		bag_page=0
+		redraw.call_deferred()
+	search.text_submitted.connect(func(_value):apply_search.call())
+	hud._nav_button(search_row,"Find",apply_search,false,62.0)
+	hud._nav_button(search_row,"Clear",func():
+		bag_query=""
+		bag_page=0
+		redraw.call_deferred(),false,62.0)
 	var tabs := _row(mid, 3)
 	for f in FILTERS:
 		_button(tabs, f, func():
 			filter = f
+			bag_page=0
 			selected = "", 66.0, f != filter).add_theme_font_size_override("font_size", 13)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(265 if compact else 350, 4 * 62 if compact else 5 * 62)
+	var mobile_cols:int=6 if get_viewport_rect().size.x>=600.0 else 4
+	scroll.custom_minimum_size = Vector2(mobile_cols*76 if mobile else (265 if compact else 350),76*2 if mobile else (4*62 if compact else 5*62))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	mid.add_child(scroll)
 	var grid := GridContainer.new()
-	grid.columns = 4 if compact else 5
+	grid.columns = mobile_cols if mobile else (4 if compact else 5)
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 4)
 	scroll.add_child(grid)
 	var ids := bag_items()
-	for i in maxi(16 if compact else 25, ids.size()):
-		var id: String = ids[i] if i < ids.size() else ""
-		_cell(grid, id, Items.count(game.flags, id) if id != "" else 0)
-	_button(mid, "Sort: %s" % sort, func(): sort = SORTS[(SORTS.find(sort) + 1) % SORTS.size()], 160.0)
+	var page_size:=mobile_cols*2 if mobile else (16 if compact else 25)
+	var pages:=maxi(1,ceili(float(ids.size())/page_size))
+	bag_page=clampi(bag_page,0,pages-1)
+	var visible_ids:=ids.slice(bag_page*page_size,(bag_page+1)*page_size)
+	for i in page_size:
+		var id: String = visible_ids[i] if i < visible_ids.size() else ""
+		_cell(grid,id,Items.count(game.flags,id) if id!="" else 0)
+	var paging:=_row(mid,5)
+	_button(paging,"<",func():bag_page-=1,44.0,bag_page>0)
+	_text(paging,"%d items · %d/%d"%[ids.size(),bag_page+1,pages],14)
+	_button(paging,">",func():bag_page+=1,44.0,bag_page<pages-1)
+	_button(mid, "Sort: %s" % sort, func():
+		sort = SORTS[(SORTS.find(sort) + 1) % SORTS.size()]
+		bag_page=0, 160.0)
 
 	var detail_col := _col(cols, 260.0, 4)
+	detail_col.visible = not mobile or bag_section=="detail"
 	FieldJournalUI.plaque(detail_col, "ITEM NOTES", hud.title_font, FieldJournalUI.CORAL)
 	_detail(detail_col)
 
@@ -408,7 +472,7 @@ func _detail(side: VBoxContainer) -> void:
 		selected = ""
 	var now := Graphs.snapshot(game)
 	if selected == "":
-		_text(side, "Tap an item to inspect it.\nTap it again to wear or drink it.", 13, Color("c8c0e0"))
+		_text(side, "Select an item to inspect.\nUse Equip or Use to confirm." if hud.ui_skin=="storybook" or hud.touch.active else "Tap an item to inspect it.\nTap it again to wear or drink it.", 13, Color("c8c0e0"))
 		Graphs.radar(side, hud.title_font, now, {}, 260.0, 190.0)
 		return
 	var it: Dictionary = Items.ITEMS[selected]

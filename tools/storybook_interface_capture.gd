@@ -35,8 +35,21 @@ func _run()->void:
 	game.options.touch="on"
 	game.apply_options()
 	ok=(await shot(dir,"storybook-mobile-hud")) and ok
+	hud.open_menu("bag")
+	ok=(await shot(dir,"storybook-mobile-satchel")) and ok
+	hud.windows.selected="potion_red"
+	hud.windows.bag_section="detail"
+	hud.windows.redraw()
+	ok=(await shot(dir,"storybook-mobile-item")) and ok
+	hud.open_menu("hero")
+	ok=(await shot(dir,"storybook-mobile-character")) and ok
 	hud.open_menu("skills")
 	ok=(await shot(dir,"storybook-mobile-skills")) and ok
+	hud.skill_panel.ability_section="inspect"
+	hud.skill_panel.redraw()
+	ok=(await shot(dir,"storybook-mobile-skill-detail")) and ok
+	hud.skill_panel.show_tab(1)
+	ok=(await shot(dir,"storybook-mobile-talents")) and ok
 	hud.close_menu_pages()
 	print("STORYBOOK_CAPTURE_PASS" if ok else "STORYBOOK_CAPTURE_FAIL")
 	quit(0 if ok else 1)

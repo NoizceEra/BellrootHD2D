@@ -1,6 +1,8 @@
 extends SceneTree
 const Main:=preload("res://main.tscn")
 const Save:=preload("res://scripts/save_store.gd")
+const Items:=preload("res://scripts/items.gd")
+const Skills:=preload("res://scripts/skills.gd")
 var checks:=0
 var failures:=0
 func check(ok:bool,label:String)->void:
@@ -54,9 +56,59 @@ func _run()->void:
 	game.apply_options()
 	hud.refresh(.3)
 	check(not hud.dock.visible and hud.touch.active,"Mobile uses touch controls")
+	hud.open_menu("bag")
+	var win:Node=hud.windows
+	Items.add(game.flags,"potion_red",3)
+	Items.add(game.flags,"ring_0",1)
+	win.bag_query=str(Items.ITEMS["potion_red"].name).to_upper()
+	check(win.bag_items()==["potion_red"],"Case-insensitive inventory name search")
+	win.bag_query="not-a-real-item"
+	check(win.bag_items().is_empty(),"Unmatched search returns no items")
+	win.bag_query=""
+	win.sort="Quantity"
+	check(win.bag_items().find("potion_red")<win.bag_items().find("ring_0"),"Quantity sorting")
+	win.sort="Name"
+	var ordered:Array=win.bag_items()
+	var alphabetical:=true
+	for i in range(1,ordered.size()):
+		alphabetical=alphabetical and str(Items.ITEMS[ordered[i-1]].name).naturalnocasecmp_to(str(Items.ITEMS[ordered[i]].name))<=0
+	check(alphabetical,"Alphabetic inventory sorting")
+	win.selected="potion_red"
+	var slot_holder:=HBoxContainer.new()
+	win.body.add_child(slot_holder)
+	var count_before:=Items.count(game.flags,"potion_red")
+	win._cell(slot_holder,"potion_red",count_before)
+	slot_holder.get_child(0).pressed.emit()
+	check(Items.count(game.flags,"potion_red")==count_before and win.bag_section=="detail","Touch repeat tap inspects without using item")
+	await process_frame
+	hud.close_menu_pages()
 	hud.open_menu("skills")
 	await process_frame
 	check(hud.skill_panel.visible and game.input_locked(),"Skill menu blocks world input")
+	var panel:Node=hud.skill_panel
+	panel.show_tab(0)
+	panel.ability_section="browse"
+	panel.redraw()
+	var tile_holder:=HBoxContainer.new()
+	panel.body.add_child(tile_holder)
+	panel._ability_tile(tile_holder,"0",62.0,game.player.build(),game.player.level).pressed.emit()
+	check(panel.ability_section=="inspect","Touch ability tile opens inspection")
+	await process_frame
+	game.player.level=6
+	panel.show_tab(1)
+	var before:=Skills.talent(game.player.build(),"vigor")
+	panel.inspect_talent("vigor")
+	panel.inspect_talent("vigor")
+	check(Skills.talent(game.player.build(),"vigor")==before,"Repeated touch talent inspection spends no points")
+	await process_frame
+	panel.show_tab(2)
+	check(panel.character_section=="overview","Character overview is default")
+	panel.character_section="gear"
+	panel.redraw()
+	check(panel.attribute_buttons.size()==Skills.ATTRS.size(),"Build tab retains attribute controls")
+	panel.character_section="mastery"
+	panel.redraw()
+	check(panel.visible,"Mastery tab renders")
 	hud.close_menu_pages()
 	check(not hud.skill_panel.visible and not paused,"Closing menu returns to gameplay")
 	print("STORYBOOK_INTERFACE ",checks," checks, ",failures," failures")
