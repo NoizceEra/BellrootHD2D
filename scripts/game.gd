@@ -822,7 +822,7 @@ func arrival_enabled() -> bool:
 
 func input_locked(allow_companion_menu:=false) -> bool:
 	var menu_blocks:bool=hud.windows.visible and not (allow_companion_menu and hud.windows.mode in ["companions","tamer"])
-	return not started or get_tree().paused or hud.blocking() or menu_blocks or hud.bigmap.visible or hud.help_panel.visible or hud.replace_save_panel.visible or (is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending)) or (is_instance_valid(world.arrival) and world.arrival.locked())
+	return not started or get_tree().paused or hud.blocking() or menu_blocks or hud.bigmap.visible or hud.help_panel.visible or hud.replace_save_panel.visible or (is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending or shared_presence.settlement_open())) or (is_instance_valid(world.arrival) and world.arrival.locked())
 
 func frogs() -> Array:
 	return [player] + allies.filter(func(a): return a.recruited)
@@ -1370,6 +1370,10 @@ func _process(delta: float) -> void:
 	hud.refresh(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(shared_presence) and shared_presence.settlement_open():
+		if event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE:shared_presence.settlement_view.close()
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending):return
 	if is_instance_valid(world.arrival) and world.arrival.locked():
 		return
