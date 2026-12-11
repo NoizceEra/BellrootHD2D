@@ -86,6 +86,9 @@ func _ready() -> void:
 	send_button.pressed.connect(func(): _send(entry.text))
 	tools.add_child(send_button)
 
+func show_panel()->void:
+	if not panel.visible:_toggle()
+
 func _toggle() -> void:
 	panel.visible = not panel.visible
 	toggle_button.text = "Close" if panel.visible else "Chat (%d)" % nearby_players

@@ -11,7 +11,7 @@ const Touch := preload("res://scripts/touch.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 ## id, label, key
 const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]]
-const MENU_GROUPS := [["Character", "hero", ["hero", "skills", "wardrobe"]], ["Satchel", "bag", ["bag"]], ["Journal", "journal", ["journal"]], ["World", "map", ["map"]], ["Social", "companions", ["companions"]]]
+const MENU_GROUPS := [["Character", "hero", ["hero", "skills", "wardrobe"]], ["Satchel", "bag", ["bag"]], ["Journal", "journal", ["journal"]], ["World", "map", ["map"]], ["Social", "companions", ["companions", "friends", "guild", "chat"]]]
 const GOLD := Color("c89a3a")
 const INK := Color(0.055, 0.045, 0.095, 0.92)
 const PARCH_INK := Color("3a2410")
@@ -89,6 +89,8 @@ var hud_combat_poll := 0.0
 var hud_combat := false
 var map_refresh_time := 0.0
 var map_close: Button
+var atlas_note: Label
+var dialog_continue: Button
 var dimmer: ColorRect
 var turn_card: ColorRect
 var coin_label: Label
@@ -727,7 +729,8 @@ func _build_overlays() -> void:
 	dialog_label.custom_minimum_size = Vector2(570, 0)
 	dialog_label.add_theme_font_size_override("font_size", 18)
 	dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_button(dv, "Continue  [E]", func(): dialog_panel.visible = false, 160.0).size_flags_horizontal = Control.SIZE_SHRINK_END
+	dialog_continue = _button(dv, "Continue  [E]", func(): dialog_panel.visible = false, 160.0)
+	dialog_continue.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
 	dialog_panel.visible = false
 	help_panel = _panel(22)
@@ -752,8 +755,19 @@ func _build_overlays() -> void:
 	_pin(bigmap, 0.5, 0.5, Vector2(0, -88))
 	bigmap.visible = false
 	map_legend = _panel(10, "parchment")
-	var note := _ink(_label(map_legend, "TRAVEL CHART  /  Follow roads, bells and remembered waystones", 13), Color("3b513c"))
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var legend:=VBoxContainer.new()
+	map_legend.add_child(legend)
+	atlas_note = _ink(_label(legend, "TRAVEL CHART", 15), Color("3b513c"))
+	atlas_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var filters:=HBoxContainer.new()
+	legend.add_child(filters)
+	for entry in [["all","All"],["services","Services"],["travel","Waystones"],["danger","Dangers"]]:
+		var id:String=entry[0]
+		var b:=_button(filters,entry[1],func():
+			bigmap.atlas_filter=id
+			atlas_note.text="Travel chart • "+id.capitalize()
+			bigmap.queue_redraw(),88.0)
+		b.custom_minimum_size.y=44
 	_pin(map_legend, 0.5, 0.5, Vector2(0, 132))
 	map_legend.visible = false
 	map_close = _button(null, "X", func(): _show_map(false), 56.0)
@@ -1152,7 +1166,7 @@ func nav_bar(parent: Node, current: String) -> void:
 		parent.add_child(sub)
 		for id in MENU_GROUPS[group][2]:
 			var dest: String = id
-			var label: String = {"hero":"Stats","skills":"Skills","wardrobe":"Wardrobe"}.get(dest,dest)
+			var label: String = {"hero":"Stats","skills":"Skills","wardrobe":"Wardrobe","companions":"Chorlings","friends":"Friends","guild":"Guild","chat":"Chat"}.get(dest,dest)
 			_nav_button(sub,label,func(): open_menu(dest),current==dest,88.0 if compact else 106.0)
 
 func close_menu_pages() -> void:
@@ -1164,6 +1178,27 @@ func close_menu_pages() -> void:
 func open_menu(id: String) -> void:
 	if not game.started or pause_menu.visible:
 		return
+	if id in ["friends","guild","chat"]:
+		var presence:Node=game.shared_presence
+		if not is_instance_valid(presence) or not presence.connected or not presence.joined:
+			toast("Join the shared world to use social features.")
+			return
+		if id=="chat":
+			if not is_instance_valid(presence.chat_ui):
+				toast("Shared chat is unavailable.")
+				return
+			close_menu_pages()
+			presence.close_social_panel()
+			presence.chat_ui.show_panel()
+			return
+		if not presence.social_available():
+			toast("Friends and guilds require enabled verified-account storage.")
+			return
+		close_menu_pages()
+		presence.open_social_section(id)
+		return
+	if is_instance_valid(game.shared_presence):
+		game.shared_presence.close_social_panel()
 	if id == "skills" or id == "hero":
 		var next_tab:=2 if id=="hero" else 0
 		if not skill_panel.visible:
@@ -1241,6 +1276,9 @@ func set_paused(on: bool) -> void:
 	get_tree().paused = on
 
 func escape() -> void:
+	if is_instance_valid(game.shared_presence) and game.shared_presence.social_panel_open():
+		game.shared_presence.close_social_panel()
+		return
 	if skill_panel.visible:
 		toggle_skills()
 	elif replace_save_panel.visible:
@@ -1281,14 +1319,24 @@ func _show_map(on: bool) -> void:
 	if not on:
 		return
 	var view := root.get_viewport_rect().size
+	atlas_note.text="Travel chart • "+str(bigmap.atlas_filter).capitalize()
 	var shape := Minimap.Lebellia.SIZE.y/Minimap.Lebellia.SIZE.x if Minimap.Lebellia.holds(game.player.global_position) else Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
-	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 150.0) / shape)
-	bigmap.custom_minimum_size = Vector2(wide, wide * shape)
-	bigmap.size = bigmap.custom_minimum_size
-	bigmap.offset_top = 0
-	bigmap.offset_bottom = 0
-	map_close.offset_left = bigmap.custom_minimum_size.x / 2.0 + 36
-	map_close.offset_right = map_close.offset_left
+	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 190.0) / shape)
+	var tall:=wide*shape
+	bigmap.custom_minimum_size = Vector2(wide,tall)
+	bigmap.offset_left=-wide/2.0
+	bigmap.offset_right=wide/2.0
+	bigmap.offset_top=-tall/2.0-38.0
+	bigmap.offset_bottom=tall/2.0-38.0
+	var legend_size:=map_legend.get_combined_minimum_size()
+	map_legend.offset_left=-legend_size.x/2.0
+	map_legend.offset_right=legend_size.x/2.0
+	map_legend.offset_top=bigmap.offset_bottom+8.0
+	map_legend.offset_bottom=map_legend.offset_top+legend_size.y
+	map_close.offset_left=wide/2.0-56.0
+	map_close.offset_right=wide/2.0
+	map_close.offset_top=maxf(4.0,view.y/2.0+bigmap.offset_top-52.0)
+	map_close.offset_bottom=map_close.offset_top+46.0
 
 func toggle_map() -> void:
 	if skill_panel.visible:
@@ -1304,6 +1352,11 @@ func toggle_help() -> void:
 func show_dialog(who: String, text: String) -> void:
 	dialog_name.text = who
 	dialog_label.text = text
+	dialog_label.custom_minimum_size.x=clampf(root.get_viewport_rect().size.x-100.0,220.0,570.0)
+	dialog_label.add_theme_font_size_override("font_size",20 if touch.active else 18)
+	dialog_continue.text="Continue" if touch.active else "Continue  [E]"
+	dialog_continue.custom_minimum_size.y=52 if touch.active else 46
+	touch.release()
 	dialog_panel.visible = true
 
 func add_line(text: String) -> void:

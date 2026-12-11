@@ -3,6 +3,7 @@ const Main:=preload("res://main.tscn")
 const Save:=preload("res://scripts/save_store.gd")
 const Items:=preload("res://scripts/items.gd")
 const Skills:=preload("res://scripts/skills.gd")
+const Social:=preload("res://scripts/world_social_ui.gd")
 var checks:=0
 var failures:=0
 func check(ok:bool,label:String)->void:
@@ -111,6 +112,52 @@ func _run()->void:
 	check(panel.visible,"Mastery tab renders")
 	hud.close_menu_pages()
 	check(not hud.skill_panel.visible and not paused,"Closing menu returns to gameplay")
+	hud.open_menu("journal")
+	win.tab=0
+	win.journal_filter="ready"
+	win.redraw()
+	check(win.visible and win.journal_filter=="ready","Journal turn-in filter renders")
+	win.tab=1
+	game.flags.discovered_regions.append("Cloudgrove")
+	win.journal_region="Cloudgrove"
+	var prior_flags:Dictionary=game.flags.duplicate(true)
+	win.redraw()
+	check(win.journal_region=="Cloudgrove" and game.flags==prior_flags,"Archived regional notes are read-only")
+	hud.open_menu("map")
+	check(hud.bigmap.visible and hud.map_legend.visible,"Atlas and controls visible")
+	hud.bigmap.atlas_filter="travel"
+	check(hud.bigmap.shows("travel") and not hud.bigmap.shows("danger") and hud.minimap.shows("danger"),"Atlas filters do not affect minimap")
+	hud.bigmap.atlas_filter="all"
+	hud.close_menu_pages()
+	hud.show_dialog("Wren","A little light for your journey.")
+	check(hud.dialog_continue.text=="Continue" and hud.dialog_continue.custom_minimum_size.y>=52,"Touch dialogue uses large plain continue")
+	hud.dialog_continue.pressed.emit()
+	check(not hud.dialog_panel.visible,"Dialogue closes")
+	hud.open_menu("companions")
+	check(hud.menu_group("friends")==hud.menu_group("companions") and hud.menu_group("guild")==hud.menu_group("companions"),"Social navigation grouped")
+	hud.open_menu("friends")
+	check(win.visible and win.mode=="companions","Offline social request preserves current menu")
+	var social:=Social.new()
+	root.add_child(social)
+	var packets:Array=[]
+	social.requested.connect(func(packet):packets.append(packet))
+	social.show_section("friends")
+	check(packets.size()==1 and packets[0].type=="social_get","Social requests existing state")
+	social._act("friend_request",{"handle":""})
+	check(packets.size()==1,"Empty friend request rejected")
+	social._act("friend_remove",{"handle":"TestFriend"})
+	check(packets.size()==1,"Destructive social action requires confirmation")
+	social._act("friend_remove",{"handle":"TestFriend"})
+	check(packets.size()==2 and packets[1].action=="friend_remove","Confirmed action uses original protocol")
+	social._act("guild_leave")
+	social.panel.hide()
+	social.show_section("guild",false)
+	social._act("guild_leave")
+	check(packets.size()==2,"Close and reopen clears confirmation")
+	social.show_home({"handle":"TestFriend","layout":{}})
+	check(social.section=="homes","Home showcase opens Homes tab")
+	social.queue_free()
+	hud.close_menu_pages()
 	print("STORYBOOK_INTERFACE ",checks," checks, ",failures," failures")
 	world.queue_free()
 	await process_frame

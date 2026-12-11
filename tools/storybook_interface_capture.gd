@@ -51,5 +51,25 @@ func _run()->void:
 	hud.skill_panel.show_tab(1)
 	ok=(await shot(dir,"storybook-mobile-talents")) and ok
 	hud.close_menu_pages()
+	hud.open_menu("journal")
+	ok=(await shot(dir,"storybook-mobile-journal")) and ok
+	hud.windows.tab=1
+	hud.windows.redraw()
+	ok=(await shot(dir,"storybook-mobile-field-notes")) and ok
+	hud.open_menu("map")
+	ok=(await shot(dir,"storybook-mobile-atlas")) and ok
+	hud.close_menu_pages()
+	hud.open_menu("companions")
+	ok=(await shot(dir,"storybook-mobile-chorlings")) and ok
+	hud.close_menu_pages()
+	hud.show_dialog("Elder Wren","The bells remember more than we do. Keep a little light for the road ahead.")
+	ok=(await shot(dir,"storybook-mobile-dialogue")) and ok
+	hud.dialog_panel.hide()
+	var social:Node=load("res://scripts/world_social_ui.gd").new()
+	root.add_child(social)
+	social.apply_state({"friends":[{"handle":"Fern","status":"friend","online":true,"region":"Chimecross"}]})
+	social.show_section("friends",false)
+	ok=(await shot(dir,"storybook-mobile-social-fixture")) and ok
+	social.queue_free()
 	print("STORYBOOK_CAPTURE_PASS" if ok else "STORYBOOK_CAPTURE_FAIL")
 	quit(0 if ok else 1)

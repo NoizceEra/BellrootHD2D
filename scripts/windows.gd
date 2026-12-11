@@ -42,6 +42,8 @@ var sort := "Type"
 var bag_query := ""
 var bag_section := "satchel"
 var bag_page := 0
+var journal_filter := "all"
+var journal_region := ""
 var scroll_box := ScrollContainer.new()
 var body := VBoxContainer.new()
 var info: Label
@@ -168,7 +170,7 @@ func redraw() -> void:
 	if npc != "":
 		_button(head, "X", close, 40.0)
 	hud.divider(body)
-	if mode in ["bag", "journal", "wardrobe"] and not (mode=="bag" and hud.touch.active):
+	if mode in ["bag", "journal", "wardrobe"] and not (mode in ["bag","journal"] and hud.touch.active):
 		_storybook_band()
 	match mode:
 		"bag": _bag()
@@ -750,6 +752,12 @@ func _tamer() -> void:
 	var width:=minf(360.0,get_viewport_rect().size.x-90.0)
 	FieldJournalUI.tag(body,"CHORLING FIELD GUIDE",FieldJournalUI.MOSS,hud.title_font)
 	_text(body,"%d / %d befriended  |  %d Dewberries" % [owned.size(),Data.CHORLINGS.size(),game.flags.dew],15,Color("bfe8c0"),width)
+	var collection_meter:=ProgressBar.new()
+	collection_meter.max_value=Data.CHORLINGS.size()
+	collection_meter.value=owned.size()
+	collection_meter.show_percentage=false
+	collection_meter.custom_minimum_size=Vector2(width,12)
+	body.add_child(collection_meter)
 	var card:PanelContainer=hud._panel(8,"parchment")
 	body.add_child(card)
 	var line:=_row(card,8)
@@ -777,8 +785,8 @@ func _tamer() -> void:
 	_button(stance,"Manual assist",func():game.set_chorling_stance("manual"),130.0,ChorlingProfiles.stance(game.flags)!="manual")
 	_text(body,"Manual: press T or tap the companion icon while exploring. Passive stays active.",13,Color("c8c0e0"),width)
 	var filters:=_row(body,5)
-	_button(filters,"My friends",func():tab=0;selected="",130.0,tab!=0)
-	_button(filters,"Discover",func():tab=1;selected="",130.0,tab!=1)
+	hud._nav_button(filters,"Friends (%d)"%owned.size(),func():tab=0;selected="";redraw.call_deferred(),tab==0,130.0)
+	hud._nav_button(filters,"Discover (%d)"%(Data.CHORLINGS.size()-owned.size()),func():tab=1;selected="";redraw.call_deferred(),tab==1,145.0)
 	var ids:Array=Data.CHORLINGS.keys().filter(func(id):return (id in owned) if tab==0 else (id not in owned))
 	if ids.is_empty():
 		_text(body,"Find a wild Chorling and offer one Dewberry." if tab==0 else "All Chorlings discovered!",14,Color("c8c0e0"),width)
@@ -790,10 +798,11 @@ func _tamer() -> void:
 	var grid:=_field_grid(body,2)
 	for key in ids:
 		var id:String=key
-		var tile:=_button(grid,Data.CHORLINGS[id].name+(" *" if id==active else ""),func():selected=id,maxf(125.0,width/2-8),selected!=id)
+		var tile:Button=hud._nav_button(grid,Data.CHORLINGS[id].name+(" • Following" if id==active else ""),func():selected=id;redraw.call_deferred(),selected==id,maxf(145.0,width/2-8))
 		tile.icon=ChorlingArt.frame_of(id,0,0)
 		tile.expand_icon=true
-		tile.add_theme_constant_override("icon_max_width",34)
+		tile.custom_minimum_size.y=64
+		tile.add_theme_constant_override("icon_max_width",48)
 		if Data.CHORLINGS[id].has("tint"):
 			tile.add_theme_color_override("icon_normal_color",Data.CHORLINGS[id].tint)
 	var profile:Dictionary=ChorlingProfiles.info(selected)
@@ -944,15 +953,20 @@ func _salvage() -> void:
 	_button(body, "Dismantle one", func(): game.town.dismantle(pick), 160.0, Items.can_dismantle(game.flags, pick))
 
 func _journal() -> void:
-	FieldJournalUI.tag(body, "MANUSCRIPT  /  QUESTS & TESTIMONY", FieldJournalUI.MOSS, hud.title_font)
-	var tabs := _row(body, 8)
-	_button(tabs, "Story & Quests", func(): tab = 0, 130.0, tab != 0)
-	_button(tabs, "Field Notes", func(): tab = 1, 116.0, tab != 1)
-	_button(tabs, "Bestiary", func(): tab = 2; page = 0; loot_by_item = false, 100.0, tab != 2)
-	var more := _row(body, 8)
-	_button(more, "Expeditions", func(): tab = 3, 145.0, tab != 3)
-	_button(more, "Tree Chronicles", func(): tab = 4, 145.0, tab != 4)
-	_button(more, "Collections",func():tab=5,120.0,tab!=5)
+	var tabs := GridContainer.new()
+	tabs.columns = 3
+	tabs.add_theme_constant_override("h_separation",5)
+	tabs.add_theme_constant_override("v_separation",5)
+	body.add_child(tabs)
+	for i in 6:
+		var destination:int=i
+		var label:String=["Story & Quests","Field Notes","Bestiary","Expeditions","Chronicles","Collections"][i]
+		hud._nav_button(tabs,label,func():
+			tab=destination
+			page=0
+			loot_by_item=false
+			scroll_box.scroll_vertical=0
+			redraw.call_deferred(),tab==destination,120.0 if hud.touch.active else 148.0)
 	if tab==5:
 		_collections()
 		return
@@ -967,6 +981,29 @@ func _journal() -> void:
 		return
 	if tab == 1:
 		var region: String = game.zone_at(game.player.global_position)
+		var known:Array=game.flags.get("discovered_regions",[]).duplicate()
+		if region not in known:known.append(region)
+		var region_picker:=OptionButton.new()
+		region_picker.custom_minimum_size=Vector2(240,48)
+		region_picker.add_theme_font_size_override("font_size",16)
+		region_picker.add_item("Here: "+region)
+		for place in known:
+			if place!=region:region_picker.add_item(str(place))
+		var index:=0
+		for i in region_picker.item_count:
+			if region_picker.get_item_text(i)==journal_region:index=i
+		region_picker.select(index)
+		region_picker.item_selected.connect(func(i):
+			journal_region="" if i==0 else region_picker.get_item_text(i)
+			redraw.call_deferred())
+		body.add_child(region_picker)
+		if index>0:
+			var record:Array=Lore.note(journal_region)
+			hud._heading(body,journal_region,21,Color("ffd84a"))
+			_text(body,record[0],17,Color("bfe8c0"),minf(520.0,hud.root.get_viewport_rect().size.x-90.0))
+			_text(body,record[1],16,Color("f4ead4"),minf(520.0,hud.root.get_viewport_rect().size.x-90.0))
+			_text(body,"Archived field notes • visit the region for local services and current events.",14,Color("c8c0e0"),minf(520.0,hud.root.get_viewport_rect().size.x-90.0))
+			return
 		var book_band: PanelContainer = hud._panel(13, "parchment")
 		var title_row := _row(book_band, 8)
 		var tab_icon: TextureRect = hud.picture("journal", 34)
@@ -1066,16 +1103,36 @@ func _journal() -> void:
 		_text(body, "Different places keep different stories. Ask, listen, and leave room for what you do not yet know.", 14, Color("c8c0e0"), 520.0)
 		return
 	var story: Array = game.quest_info()
-	hud._heading(body, "Story:  %s" % story[0], 18, Color("ffd84a"))
-	_text(body, story[1], 14, Color("f4ead4"), 520.0)
+	var chapter:PanelContainer=hud._panel(12,"parchment")
+	body.add_child(chapter)
+	var chapter_copy:=_col(chapter,0.0,6)
+	FieldJournalUI.plaque(chapter_copy,"CURRENT CHAPTER",hud.title_font,FieldJournalUI.MOSS)
+	hud._heading(chapter_copy,story[0],21,Color("ffd84a"))
+	_text(chapter_copy,story[1],16,Color("f4ead4"),minf(480.0,hud.root.get_viewport_rect().size.x-120.0))
+	_button(chapter_copy,"View on atlas",func():hud.open_menu("map"),180.0)
 	hud.divider(body)
 	hud._heading(body, "Quests", 18, Color("ffd84a"))
 	var active: Array = game.town.active_quests()
 	if active.is_empty():
 		_text(body, "No quests yet. Look for a golden ! over townsfolk.", 14, Color("c8c0e0"))
+	var filters:=_row(body,5)
+	for entry in [["all","All"],["active","In progress"],["ready","Ready to turn in"]]:
+		var dest:String=entry[0]
+		hud._nav_button(filters,entry[1],func():journal_filter=dest;redraw.call_deferred(),journal_filter==dest,108.0)
+	var matching:=0
 	for q in active:
+		var ready:bool=game.town.can_finish(q)
+		if journal_filter=="ready" and not ready or journal_filter=="active" and ready:continue
+		matching+=1
 		var who: String = "the Notice Board" if q == "bounty" else Items.NPCS[Items.QUESTS[q].giver].name
-		_text(body, "%s\n    %s%s" % [game.town.quest_data(q).name, game.town.objective(q), "    -  return to %s" % who if game.town.can_finish(q) else ""], 15)
+		var card:PanelContainer=hud._panel(8,"parchment")
+		body.add_child(card)
+		var copy:=_col(card,0.0,4)
+		hud._heading(copy,game.town.quest_data(q).name,17)
+		_text(copy,"Ready to turn in • "+who if ready else "In progress",14,Color("8ae89a") if ready else Color("ffd84a"))
+		_text(copy,game.town.objective(q),15,Color("f4ead4"),minf(480.0,hud.root.get_viewport_rect().size.x-120.0))
+	if matching==0 and not active.is_empty():
+		_text(body,"No quests match this filter.",15)
 	hud.divider(body)
 	var done: int = game.flags.quests.values().filter(func(v): return v.get("done", false)).size()
 	_text(body, "Quests finished %d/%d      Bounties %d\nChorlings %d/%d      Murmurs %d/%d      Bells %d/%d" % [done, Items.QUESTS.size(), game.flags.bounty,

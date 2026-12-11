@@ -11,32 +11,60 @@ var viewed_home:Dictionary={}
 var housing_enabled:=false
 var guild_hall_enabled:=false
 var own_handle:=""
+var section:="friends"
+var scroll:ScrollContainer
+var section_buttons:Dictionary={}
+var pending_action:Dictionary={}
+var confirm_until:=0
+var add_friend_button:Button
+var create_guild_button:Button
+var block_button:Button
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
-	apply_state(state)
+	show_section("homes",false)
 
 
 func _ready() -> void:
 	layer = 25
 	panel = PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -170
-	panel.offset_right = 170
+	panel.offset_left = -220
+	panel.offset_right = 220
 	panel.offset_top = -210
 	panel.offset_bottom = 210
+	panel.grow_horizontal=Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical=Control.GROW_DIRECTION_BOTH
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("202d29")
+	style.bg_color = Color("ead9b2")
 	style.border_color = Color("bd9c65")
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(9)
 	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel", style)
+	var theme:=Theme.new()
+	theme.default_font=preload("res://art/fonts/Briarhand-Regular.ttf")
+	theme.default_font_size=16
+	theme.set_color("font_color","Label",Color("302b25"))
+	for state in ["normal","hover","pressed","disabled"]:
+		var skin:=StyleBoxFlat.new()
+		skin.bg_color=Color("536c4c") if state=="pressed" or state=="disabled" else (Color("f3e7ca") if state=="hover" else Color("e3d3ae"))
+		skin.border_color=Color("b9a47e")
+		skin.set_border_width_all(1)
+		skin.set_corner_radius_all(5)
+		skin.set_content_margin_all(8)
+		theme.set_stylebox(state,"Button",skin)
+	for state in ["font_color","font_hover_color","font_focus_color"]:
+		theme.set_color(state,"Button",Color("302b25"))
+	theme.set_color("font_pressed_color","Button",Color("fff4dc"))
+	theme.set_color("font_disabled_color","Button",Color("fff4dc"))
+	panel.theme=theme
 	add_child(panel)
 	var layout := VBoxContainer.new()
 	panel.add_child(layout)
 	var heading := Label.new()
-	heading.text = "BELLROOT / COMPANIONS"
-	heading.add_theme_color_override("font_color", Color("efcf86"))
+	heading.text = "THE SHARED GROVE"
+	heading.add_theme_font_size_override("font_size",20)
+	heading.add_theme_color_override("font_color", Color("536c4c"))
 	layout.add_child(heading)
 	status = Label.new()
 	status.text = "Friends and guilds / verified account"
@@ -45,14 +73,31 @@ func _ready() -> void:
 	entry = LineEdit.new()
 	entry.placeholder_text = "Character handle or guild name"
 	entry.max_length = 24
+	entry.custom_minimum_size.y=44
+	var input_style:=StyleBoxFlat.new()
+	input_style.bg_color=Color("f3e7ca")
+	input_style.border_color=Color("b9a47e")
+	input_style.set_border_width_all(1)
+	input_style.set_corner_radius_all(4)
+	input_style.set_content_margin_all(8)
+	entry.add_theme_stylebox_override("normal",input_style)
+	entry.add_theme_color_override("font_color",Color("302b25"))
+	entry.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	entry.add_theme_color_override("caret_color",Color("302b25"))
 	layout.add_child(entry)
+	var tabs:=HBoxContainer.new()
+	layout.add_child(tabs)
+	for id in ["friends","guild","homes"]:
+		var key:String=id
+		var b:=_button(tabs,key.capitalize(),func():show_section(key,false))
+		section_buttons[key]=b
 	var tools := HBoxContainer.new()
 	layout.add_child(tools)
-	_button(tools, "Add friend", func(): _act("friend_request", {"handle":entry.text.strip_edges()}))
-	_button(tools, "Create guild", func(): _act("guild_create", {"name":entry.text.strip_edges()}))
-	_button(tools, "Block", func(): _act("block", {"handle":entry.text.strip_edges()}))
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(300, 240)
+	add_friend_button = _button(tools, "Add friend", func(): _act("friend_request", {"handle":entry.text.strip_edges()}))
+	create_guild_button = _button(tools, "Create guild", func(): _act("guild_create", {"name":entry.text.strip_edges()}))
+	block_button = _button(tools, "Block", func(): _act("block", {"handle":entry.text.strip_edges()}))
+	scroll = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(300, 145)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	layout.add_child(scroll)
@@ -64,15 +109,29 @@ func _ready() -> void:
 	_button(footer, "Refresh", func(): requested.emit({"type":"social_get"}))
 	_button(footer, "Close", func(): panel.hide())
 	panel.hide()
+	panel.visibility_changed.connect(func():
+		if not panel.visible:pending_action.clear())
 
-func _button(parent: Node, label: String, callback: Callable) -> void:
+func _button(parent: Node, label: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = label
-	b.add_theme_font_size_override("font_size", 12)
+	b.add_theme_font_size_override("font_size", 15)
+	b.custom_minimum_size.y=44
+	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	b.pressed.connect(callback)
 	parent.add_child(b)
+	return b
 
 func _act(action: String, extra: Dictionary = {}) -> void:
+	if action in ["friend_request","guild_create","block","guild_invite","home_view"] and str(extra.get("handle",extra.get("name",""))).strip_edges().is_empty():
+		notice("Enter a character handle or guild name first.")
+		return
+	if action in ["block","friend_remove","guild_leave","guild_kick","guild_transfer"] and (pending_action != {"action":action,"extra":extra} or Time.get_ticks_msec()>confirm_until):
+		pending_action={"action":action,"extra":extra.duplicate(true)}
+		confirm_until=Time.get_ticks_msec()+8000
+		notice("Press the same action again to confirm: "+action.replace("_"," "))
+		return
+	pending_action.clear()
 	var packet := {"type":"social_action","action":action}
 	packet.merge(extra)
 	requested.emit(packet)
@@ -80,6 +139,7 @@ func _act(action: String, extra: Dictionary = {}) -> void:
 func _label(value: String) -> void:
 	var l := Label.new()
 	l.text = value
+	l.add_theme_font_size_override("font_size",15)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(l)
 
@@ -89,8 +149,15 @@ func _row() -> HBoxContainer:
 	return r
 
 func show_panel() -> void:
+	show_section(section)
+
+func show_section(value:String,refresh:bool=true)->void:
+	section=value if value in ["friends","guild","homes"] else "friends"
+	pending_action.clear()
 	panel.show()
-	requested.emit({"type":"social_get"})
+	scroll.scroll_vertical=0
+	apply_state(state)
+	if refresh:requested.emit({"type":"social_get"})
 
 func notice(value: String) -> void:
 	status.text = value
@@ -103,6 +170,12 @@ func meet_invite(data: Dictionary) -> void:
 
 func apply_state(data: Dictionary) -> void:
 	state = data.duplicate(true)
+	var previous_scroll:=scroll.scroll_vertical
+	add_friend_button.visible=section=="friends"
+	block_button.visible=section=="friends"
+	create_guild_button.visible=section=="guild" and not state.get("guild") is Dictionary
+	for key in section_buttons:
+		section_buttons[key].disabled=key==section
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
@@ -110,104 +183,112 @@ func apply_state(data: Dictionary) -> void:
 		_label(meet_label+" requests a rendezvous.")
 		_button(body, "Accept rendezvous", func(): _act("meet_accept",{"invite_id":pending_meet}); pending_meet=""; apply_state(state))
 		_button(body, "Dismiss", func(): pending_meet=""; apply_state(state))
-	_label("FRIENDS")
-	var visible_to_friends := bool(state.get("show_presence",true))
-	_button(body, "Presence: "+("Visible" if visible_to_friends else "Hidden"), func(): _act("privacy",{"enabled":not visible_to_friends}))
-	for f in state.get("friends",[]):
-		var handle := str(f.get("handle",""))
-		var kind := str(f.get("status",""))
-		_label(handle+" / "+(str(f.get("region")) if f.get("online",false) else kind))
-		var r := _row()
-		if kind == "incoming":
-			_button(r,"Accept",func(): _act("friend_accept",{"handle":handle}))
-		if kind == "friend" and f.get("online",false):
-			_button(r,"Meet",func(): _act("friend_meet",{"handle":handle}))
-		_button(r,"Remove",func(): _act("friend_remove",{"handle":handle}))
-	for handle_value in state.get("blocks",[]):
-		var handle := str(handle_value)
-		_button(body,"Unblock "+handle,func(): _act("unblock",{"handle":handle}))
-	var housing:Dictionary=state.get("housing",{})
-	if housing.get("available",false):
-		_label("BELLKEEPER HOMES")
-		if not housing.get("owned",false):
-			_label("Earn a shared cottage by completing three Grove Vigil victories.")
-			if housing.get("eligible",false):
-				_button(body,"Claim cottage",func():_act("home_claim"))
-		else:
-			var rev:int=int(housing.get("revision",0))
-			var privacy:String=str(housing.get("privacy","private"))
-			_label("Visitor access: "+privacy.capitalize())
+	if section=="friends":
+		_label("FRIENDS")
+		var visible_to_friends := bool(state.get("show_presence",true))
+		_button(body, "Presence: "+("Visible" if visible_to_friends else "Hidden"), func(): _act("privacy",{"enabled":not visible_to_friends}))
+		for f in state.get("friends",[]):
+			var handle := str(f.get("handle",""))
+			var kind := str(f.get("status",""))
+			_label(handle+" / "+(str(f.get("region")) if f.get("online",false) else kind))
+			var r := _row()
+			if kind == "incoming":
+				_button(r,"Accept",func(): _act("friend_accept",{"handle":handle}))
+			if kind == "friend" and f.get("online",false):
+				_button(r,"Meet",func(): _act("friend_meet",{"handle":handle}))
+			_button(r,"Remove",func(): _act("friend_remove",{"handle":handle}))
+		for handle_value in state.get("blocks",[]):
+			var handle := str(handle_value)
+			_button(body,"Unblock "+handle,func(): _act("unblock",{"handle":handle}))
+	if section=="homes":
+		var housing:Dictionary=state.get("housing",{})
+		if housing.get("available",false):
+			_label("BELLKEEPER HOMES")
+			if not housing.get("owned",false):
+				_label("Earn a shared cottage by completing three Grove Vigil victories.")
+				if housing.get("eligible",false):
+					_button(body,"Claim cottage",func():_act("home_claim"))
+			else:
+				var rev:int=int(housing.get("revision",0))
+				var privacy:String=str(housing.get("privacy","private"))
+				_label("Visitor access: "+privacy.capitalize())
+				if housing_enabled:
+					_button(body,"Enter your cottage at its doorway",func():requested.emit({"type":"home_enter","handle":own_handle}))
+				var permissions:=_row()
+				for key in ["private","friends","guild"]:
+					_button(permissions,key.capitalize(),func():_act("home_privacy",{"revision":rev,"privacy":key}))
+				var layout:Dictionary=housing.get("layout",{})
+				for item in housing.get("items",[]):
+					var id:String=str(item.id)
+					_label(id.capitalize()+" / "+("%d / %d"%[int(item.progress),int(item.goal)]))
+					if item.get("earned",false):
+						var actions:=_row()
+						_button(actions,"Place A",func():_act("home_decor",{"revision":rev,"item":id,"slot":0}))
+						_button(actions,"Place B",func():_act("home_decor",{"revision":rev,"item":id,"slot":1}))
+						if layout.has(id):
+							_button(actions,"Store",func():_act("home_decor",{"revision":rev,"item":id,"slot":-1}))
+			_button(body,"View entered handle's cottage",func():_act("home_view",{"handle":entry.text.strip_edges()}))
 			if housing_enabled:
-				_button(body,"Enter your cottage at its doorway",func():requested.emit({"type":"home_enter","handle":own_handle}))
-			var permissions:=_row()
-			for key in ["private","friends","guild"]:
-				_button(permissions,key.capitalize(),func():_act("home_privacy",{"revision":rev,"privacy":key}))
-			var layout:Dictionary=housing.get("layout",{})
-			for item in housing.get("items",[]):
-				var id:String=str(item.id)
-				_label(id.capitalize()+" / "+("%d / %d"%[int(item.progress),int(item.goal)]))
-				if item.get("earned",false):
-					var actions:=_row()
-					_button(actions,"Place A",func():_act("home_decor",{"revision":rev,"item":id,"slot":0}))
-					_button(actions,"Place B",func():_act("home_decor",{"revision":rev,"item":id,"slot":1}))
-					if layout.has(id):
-						_button(actions,"Store",func():_act("home_decor",{"revision":rev,"item":id,"slot":-1}))
-		_button(body,"View entered handle's cottage",func():_act("home_view",{"handle":entry.text.strip_edges()}))
-		if housing_enabled:
-			_label("Physical visits: approach Bellkeeper Cottage in Chimecross.")
-			_button(body,"Visit entered handle's cottage",func():requested.emit({"type":"home_enter","handle":entry.text.strip_edges()}))
-		if not viewed_home.is_empty():
-			_label(str(viewed_home.get("handle","Friend"))+"'s cottage / read-only showcase")
-			for id in viewed_home.get("layout",{}):
-				_label(str(id).capitalize()+" / position "+("A" if int(viewed_home.layout[id])==0 else "B"))
-			_button(body,"Close showcase",func():viewed_home={};apply_state(state))
-	_label("GUILD")
-	var guild: Variant = state.get("guild")
-	if guild is Dictionary:
-		var role := str(guild.get("role","member"))
-		if guild_hall_enabled:
-			_label("Guild Hall: visit the Windwrights Guild doorway in Cloudgrove.")
-			_button(body,"Enter your guild hall",func():requested.emit({"type":"guild_hall_enter"}))
-		_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,int(guild.get("renown",0))])
-		_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
-		for goal in guild.get("restoration",[]):
-			_label(str(goal.name)+" / "+("Restored" if goal.get("complete",false) else "%d renown"%int(goal.goal)))
-		var festival: Dictionary = guild.get("festival",{})
-		if not festival.is_empty():
-			_label("WEEKLY GUILD FESTIVAL / "+str(festival.get("name","")))
-			_label(str(festival.get("theme","")))
-			var progress:=int(festival.get("progress",0))
-			var target:=maxi(1,int(festival.get("goal",1)))
-			var meter:=ProgressBar.new()
-			meter.max_value=target
-			meter.value=mini(progress,target)
-			meter.show_percentage=false
-			body.add_child(meter)
-			_label("%d / %d guild contributions%s" % [progress,target," / Complete!" if festival.get("complete",false) else ""])
-			var days:=maxi(0,ceili((float(festival.get("end_ms",0))/1000.0-Time.get_unix_time_from_system())/86400.0))
-			_label("Resets Monday UTC / %d day(s) remaining" % days)
-		if role != "member":
-			_button(body,"Invite entered handle",func(): _act("guild_invite",{"handle":entry.text.strip_edges()}))
-		for member in guild.get("members",[]):
-			var handle := str(member.get("handle",""))
-			var member_role := str(member.get("role",""))
-			_label(handle+" / "+member_role)
-			if role == "owner" and member_role != "owner":
-				var r := _row()
-				_button(r,"Transfer",func(): _act("guild_transfer",{"handle":handle}))
-				_button(r,"Role",func(): _act("guild_demote" if member_role=="officer" else "guild_promote",{"handle":handle}))
-				_button(r,"Kick",func(): _act("guild_kick",{"handle":handle}))
-			elif role == "officer" and member_role == "member":
-				_button(body,"Kick "+handle,func(): _act("guild_kick",{"handle":handle}))
-		_button(body,"Leave guild",func(): _act("guild_leave"))
-		_label("RECENT GUILD ACTIVITY")
-		for event in guild.get("activity",[]):
-			_label("%s: %s" % [str(event.get("actor_handle","")),str(event.get("detail",""))])
-	else:
-		_label("Create a guild or accept an invitation.")
-	for invite in state.get("invites",[]):
-		var id := str(invite.get("guild_id",""))
-		_label(str(invite.get("name","Guild"))+" invites you.")
-		var r := _row()
-		_button(r,"Accept",func(): _act("guild_accept",{"guild_id":id}))
-		_button(r,"Decline",func(): _act("guild_decline",{"guild_id":id}))
+				_label("Physical visits: approach Bellkeeper Cottage in Chimecross.")
+				_button(body,"Visit entered handle's cottage",func():requested.emit({"type":"home_enter","handle":entry.text.strip_edges()}))
+			if not viewed_home.is_empty():
+				_label(str(viewed_home.get("handle","Friend"))+"'s cottage / read-only showcase")
+				for id in viewed_home.get("layout",{}):
+					_label(str(id).capitalize()+" / position "+("A" if int(viewed_home.layout[id])==0 else "B"))
+				_button(body,"Close showcase",func():viewed_home={};apply_state(state))
+		if not housing.get("available",false):_label("Shared housing is not available on this account or server.")
+	if section=="guild":
+		_label("GUILD")
+		var guild: Variant = state.get("guild")
+		if guild is Dictionary:
+			var role := str(guild.get("role","member"))
+			if guild_hall_enabled:
+				_label("Guild Hall: visit the Windwrights Guild doorway in Cloudgrove.")
+				_button(body,"Enter your guild hall",func():requested.emit({"type":"guild_hall_enter"}))
+			_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,int(guild.get("renown",0))])
+			_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
+			for goal in guild.get("restoration",[]):
+				_label(str(goal.name)+" / "+("Restored" if goal.get("complete",false) else "%d renown"%int(goal.goal)))
+			var festival: Dictionary = guild.get("festival",{})
+			if not festival.is_empty():
+				_label("WEEKLY GUILD FESTIVAL / "+str(festival.get("name","")))
+				_label(str(festival.get("theme","")))
+				var progress:=int(festival.get("progress",0))
+				var target:=maxi(1,int(festival.get("goal",1)))
+				var meter:=ProgressBar.new()
+				meter.max_value=target
+				meter.value=mini(progress,target)
+				meter.show_percentage=false
+				body.add_child(meter)
+				_label("%d / %d guild contributions%s" % [progress,target," / Complete!" if festival.get("complete",false) else ""])
+				var days:=maxi(0,ceili((float(festival.get("end_ms",0))/1000.0-Time.get_unix_time_from_system())/86400.0))
+				_label("Resets Monday UTC / %d day(s) remaining" % days)
+			if role != "member":
+				_button(body,"Invite entered handle",func(): _act("guild_invite",{"handle":entry.text.strip_edges()}))
+			for member in guild.get("members",[]):
+				var handle := str(member.get("handle",""))
+				var member_role := str(member.get("role",""))
+				_label(handle+" / "+member_role)
+				if role == "owner" and member_role != "owner":
+					var r := _row()
+					_button(r,"Transfer",func(): _act("guild_transfer",{"handle":handle}))
+					_button(r,"Role",func(): _act("guild_demote" if member_role=="officer" else "guild_promote",{"handle":handle}))
+					_button(r,"Kick",func(): _act("guild_kick",{"handle":handle}))
+				elif role == "officer" and member_role == "member":
+					_button(body,"Kick "+handle,func(): _act("guild_kick",{"handle":handle}))
+			_button(body,"Leave guild",func(): _act("guild_leave"))
+			_label("RECENT GUILD ACTIVITY")
+			for event in guild.get("activity",[]):
+				_label("%s: %s" % [str(event.get("actor_handle","")),str(event.get("detail",""))])
+		else:
+			_label("Create a guild or accept an invitation.")
+		for invite in state.get("invites",[]):
+			var id := str(invite.get("guild_id",""))
+			_label(str(invite.get("name","Guild"))+" invites you.")
+			var r := _row()
+			_button(r,"Accept",func(): _act("guild_accept",{"guild_id":id}))
+			_button(r,"Decline",func(): _act("guild_decline",{"guild_id":id}))
+	_restore_scroll.call_deferred(previous_scroll,section)
+
+func _restore_scroll(value:int,previous:String)->void:
+	if section==previous and is_instance_valid(scroll):scroll.scroll_vertical=value

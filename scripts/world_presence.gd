@@ -561,10 +561,7 @@ func _submit_chat(channel: String, message: String) -> void:
 		_request_trade(message.trim_prefix("/trade ").strip_edges())
 		return
 	if message in ["/friends", "/guild", "/social"]:
-		if social_enabled and not awaiting_character:
-			_attach_social()
-			social_ui.show_panel()
-		else:
+		if not open_social_section("guild" if message=="/guild" else "friends") and is_instance_valid(chat_ui):
 			chat_ui.show_notice("Friends and guilds require a verified account and enabled social storage.")
 		return
 	if message.begins_with("/g "):
@@ -678,6 +675,22 @@ func _attach_economy() -> void:
 	add_child(economy_ui)
 	economy_ui.requested.connect(func(packet: Dictionary): _send(packet))
 	economy_ui.trade_target.connect(_request_trade)
+
+func social_available()->bool:
+	return connected and joined and social_enabled and not awaiting_character and not regional_suspended
+
+func social_panel_open()->bool:
+	return is_instance_valid(social_ui) and is_instance_valid(social_ui.panel) and social_ui.panel.visible
+
+func open_social_section(section:String="friends")->bool:
+	if not social_available() or home_active() or housing_pending:
+		return false
+	_attach_social()
+	social_ui.show_section(section)
+	return true
+
+func close_social_panel()->void:
+	if social_panel_open():social_ui.panel.hide()
 
 func _attach_social() -> void:
 	if social_ui != null and is_instance_valid(social_ui):

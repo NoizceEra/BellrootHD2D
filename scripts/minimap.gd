@@ -4,6 +4,9 @@ extends Control
 var game: Node
 var span := 36.0
 var whole := false
+var atlas_filter := "all"
+func shows(kind:String)->bool:
+	return not whole or atlas_filter=="all" or atlas_filter==kind
 ## Briarhand keeps regional map lettering consistent with the storybook HUD.
 var font: Font = preload("res://art/fonts/Briarhand-Bold.ttf")
 const Zones := preload("res://scripts/zones.gd")
@@ -96,7 +99,8 @@ func _draw() -> void:
 		_area(Rect2(414,-6,12,12),Color("68513b"))
 		for b in Lebellia.layout().get("buildings",[]):
 			_area(Rect2(420+float(b.x)-float(b.w)/2,float(b.z)-float(b.d)/2,float(b.w),float(b.d)),Color("544433"))
-		for n in Lebellia.layout().get("npcs",[]):_dot(Lebellia.at(float(n.x),float(n.z)),Color("ffe0a1"),3.0)
+		if shows("services"):
+			for n in Lebellia.layout().get("npcs",[]):_dot(Lebellia.at(float(n.x),float(n.z)),Color("ffe0a1"),3.0)
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))
@@ -115,18 +119,20 @@ func _draw() -> void:
 	for id in Zones.DUNGEONS:
 		_area(Rect2(Zones.arena(id).x - 10.0, 102, 20, 16), Zones.DUNGEONS[id].color.darkened(0.3))
 	for e in game.enemies:
-		if e.alive:
+		if e.alive and shows("danger"):
 			_dot(e.global_position, Color("ff4a3a"), 7.0 if e.is_guardian() else 3.0)
 	for a in game.allies:
 		_dot(a.global_position, game.Data.COLORS[a.element], 3.0)
 	_dot(game.villager.position, Color("ffe9a8"), 4.0)
-	for n in preload("res://scripts/items.gd").NPCS.values():
-		_dot(n.at, Color("7affb0"), 3.5)
-	for stone in game.WAYSTONES:
-		_dot(game.WAYSTONES[stone], Color("c49cff") if stone in game.waystones else Color("5a5070"), 4.5)
+	if shows("services"):
+		for n in preload("res://scripts/items.gd").NPCS.values():
+			_dot(n.at, Color("7affb0"), 3.5)
+	if shows("travel"):
+		for stone in game.WAYSTONES:
+			_dot(game.WAYSTONES[stone], Color("c49cff") if stone in game.waystones else Color("5a5070"), 4.5)
 	for id in Zones.DUNGEONS:
 		var door: Vector3 = Zones.DUNGEONS[id].door
-		if whole and Cloudgrove.holds(door):
+		if not shows("danger") or (whole and Cloudgrove.holds(door)):
 			continue
 		if whole:
 			draw_rect(Rect2(_to_map(door) - Vector2(5, 5), Vector2(10, 10)), Zones.DUNGEONS[id].color.lightened(0.4))
