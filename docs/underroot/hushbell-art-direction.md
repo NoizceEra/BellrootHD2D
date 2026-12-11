@@ -1,0 +1,5 @@
+# Hushbell Hollow - art direction
+
+An optional memorial district east of Rootside Refuge. Inspired by the eerie/cozy contrast of Ragnarok Online Niflheim (reference: https://irowiki.org/classic/Nifflheim); original Bellroot architecture, map, folklore and sprite, no copied game assets or soundtrack. Violet dusk, warm amber, blue slate, moss and cyan memorial accents. Residents offer disputed traditions rather than establishing an afterlife. Preserve frog-world identity and do not conflate with Silent Root.
+
+Current: four textured house facades, differentiated cupola/gable, crooked roots, rocky boundaries, memorial grove, central bell, three residents with color variants of one original sprite. Art generated with Pillow and Godot geometry, no Blender geometry in this pass. Next: curved lanes, layered cliffs, distinct houses and resident silhouettes, functional interiors, original district music, fog depth and mobile performance. No new live monsters or rewards. Scope tracked under existing UR milestones, not additional accepted milestones.

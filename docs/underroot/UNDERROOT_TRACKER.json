@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Eight regional garments available to actual compositor through non-persistent preview API; three dressed frog NPCs in streamed Refuge. Ten new enemy atlases exposed via guarded Standard/Lite adapter. Final art and public catalog ownership pending.",
+      "evidence": "Hushbell Hollow original haunted memorial district; three original surface textures and one spectral pixel sprite with three color variants; 350 meshes, 7 Standard/0 Lite lights, two actual renders. Niflheim mood reference only; no imported assets. Final organic art, device performance and human art review pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
+      "candidate_sha": "f030c28ecdc8d1de76136f9267b47c1a4bd3dd18"
     },
     {
       "id": "UR00.4",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave VI final Standard and Lite each 923/923; default gate 5/5; main-game graphical capture 12/12; native full 539/539. Total 2402 checks, zero failures, no claim of independent unique cases. Physical devices and server certification pending.",
+      "evidence": "Wave VII 270/270 focused checks including Standard, Lite, default and graphical integration; 40 round trips total, safe mainland saves and fixed fog. Full native 539/539 passed; total 809 checks across suites.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
+      "candidate_sha": "f030c28ecdc8d1de76136f9267b47c1a4bd3dd18"
     },
     {
       "id": "UR01.1",
@@ -155,9 +155,9 @@
       "status": "In progress",
       "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
       "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
-      "evidence": "Actual bidirectional Landing/Refuge travel via main game, 25 repeated round trips per graphics profile; proximity, default deny, shared gate loss, safe save/reload and no inventory change tested. Production registry remains unchanged; 100 round trips/reloads per final acceptance not yet demonstrated.",
+      "evidence": "Native guarded route chain now includes Hushbell Hollow beyond Refuge. Adjacency, skip denial, arrival direction, unload, actual movement, save fallback and shared gate verified. Public/shared travel not enabled.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
+      "candidate_sha": "f030c28ecdc8d1de76136f9267b47c1a4bd3dd18"
     },
     {
       "id": "UR02.3",
@@ -213,9 +213,9 @@
       "status": "In progress",
       "deliverable": "Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.",
       "acceptance": "Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.",
-      "evidence": "Three provisional residents now display original patterned regional garments via real depth compositor. Full movement schedules, 8 residents, wildlife and canon sign-off pending.",
+      "evidence": "Three new provisional spectral residents with folklore dialogue and original sprite color variants. Hushbell is optional memorial district, not confirmation of afterlife canon. Full NPC schedules, new silhouettes and owner approval pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
+      "candidate_sha": "f030c28ecdc8d1de76136f9267b47c1a4bd3dd18"
     },
     {
       "id": "UR03.3",

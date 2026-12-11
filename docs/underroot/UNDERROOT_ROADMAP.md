@@ -112,3 +112,9 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 - UR03.1: Rootside Refuge streamed in actual main game with 3 dressed residents and interactable dialogue; main-game 1280x720 capture. Interior services, final environment art and regional minimap remain pending.
 - UR03.2: Three provisional residents now display original patterned regional garments via real depth compositor. Full movement schedules, 8 residents, wildlife and canon sign-off pending.
 - UR04.2: Actual enemy module exposes guarded atlas adapter for 10 new creatures in Standard/Lite with sampled atlas regions tested; no new main-game enemy spawn/AI or rewards. Existing combat sandbox retained.
+
+## Wave VII - Hushbell Hollow (2026-12-11)
+- UR00.3: Hushbell Hollow original haunted memorial district; three original surface textures and one spectral pixel sprite with three color variants; 350 meshes, 7 Standard/0 Lite lights, two actual renders. Niflheim mood reference only; no imported assets. Final organic art, device performance and human art review pending.
+- UR00.4: Wave VII 270/270 focused checks including Standard, Lite, default and graphical integration; 40 round trips total, safe mainland saves and fixed fog. Full native 539/539 passed; total 809 checks across suites.
+- UR02.2: Native guarded route chain now includes Hushbell Hollow beyond Refuge. Adjacency, skip denial, arrival direction, unload, actual movement, save fallback and shared gate verified. Public/shared travel not enabled.
+- UR03.2: Three new provisional spectral residents with folklore dialogue and original sprite color variants. Hushbell is optional memorial district, not confirmation of afterlife canon. Full NPC schedules, new silhouettes and owner approval pending.

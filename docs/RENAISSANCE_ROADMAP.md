@@ -199,3 +199,8 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave VI - Integration (2026-12-11)
 - Code c257673b9a3c141150f9cabf5985fbc5edb1a191: actual native QA-only Northwatch entry, streamed Landing and Refuge, real player movement, safe mainland checkpoint, dressed residents and regional creature atlas adapter. 2402 passing checks across Standard/Lite/default/render/full-native suites. See docs/underroot/wave06-evidence.md. No public/shared or production change.
+
+
+## Underroot Wave VII - Hushbell Hollow (2026-12-11)
+- Code f030c28ecdc8d1de76136f9267b47c1a4bd3dd18: original haunted memorial district integrated into guarded native routes, 270/270 focused checks, two rendered views. See docs/underroot/wave07-evidence.md. No live or production changes.
+- Wave VII full native regression: 539/539 passed.
