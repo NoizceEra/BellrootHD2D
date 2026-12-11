@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "baseline": "06650f66baae99b415f0208c08dfb7588880278e",
+  "note": "Proposed production units, not existing assets or approved canon. First batch LW-A01 through A09 plus A20. Paths are reuse references only; actual assets not yet generated. All states planned.",
+  "assets": [
+    {
+      "id": "LW-A01",
+      "milestone": "LW01",
+      "priority": "P0",
+      "quantity": 3,
+      "deliverable": "stage dressing sets",
+      "approach": "reuse/adapt",
+      "reuse": [
+        "art/models/lantern_string.glb",
+        "art/models/noticeboard.glb",
+        "art/models/spirit_lantern.glb"
+      ],
+      "acceptance": "Clear roads, stable stage anchor, 3 distinct silhouettes, low-spec visibility.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A02",
+      "milestone": "LW01",
+      "priority": "P0",
+      "quantity": 1,
+      "deliverable": "noticeboard UI layout",
+      "approach": "adapt",
+      "reuse": [
+        "art/models/noticeboard.glb"
+      ],
+      "acceptance": "Parchment, stage/cost/cap, portrait scroll, no world input leak.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A03",
+      "milestone": "LW03",
+      "priority": "P1",
+      "quantity": 1,
+      "deliverable": "Mossbound Colossus boss sprite sheet",
+      "approach": "new",
+      "reuse": [
+        "art/enemies/boss.png",
+        "tools/render_enemies.py"
+      ],
+      "acceptance": "8 directions x 15 frames, 192px cells baseline, distinct readable poses, alpha/pivot checked.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A04",
+      "milestone": "LW03",
+      "priority": "P1",
+      "quantity": 1,
+      "deliverable": "Mossbound portrait",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "Original concept, storybook crop and small-size clarity.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A05",
+      "milestone": "LW03",
+      "priority": "P1",
+      "quantity": 1,
+      "deliverable": "Mossbound reward icon",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "64px transparent, readable at 32px; reward ID approved first.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A06",
+      "milestone": "LW03",
+      "priority": "P1",
+      "quantity": 3,
+      "deliverable": "boss telegraph families",
+      "approach": "adapt",
+      "reuse": [
+        "art/vfx"
+      ],
+      "acceptance": "Lane sweep, armor opening, resonance rings; non-color cues, low-spec caps.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A07",
+      "milestone": "LW04",
+      "priority": "P1",
+      "quantity": 3,
+      "deliverable": "faction sigils",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "Distinct silhouettes, 64px icon, palette and monochrome contrast.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A08",
+      "milestone": "LW04",
+      "priority": "P1",
+      "quantity": 3,
+      "deliverable": "faction steward portraits",
+      "approach": "adapt/new",
+      "reuse": [
+        "art/heroes"
+      ],
+      "acceptance": "Frog/approved NPC base; lore-approved names, consistent styling.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A09",
+      "milestone": "LW01",
+      "priority": "P1",
+      "quantity": 8,
+      "deliverable": "journal and map icons",
+      "approach": "adapt/new",
+      "reuse": [
+        "art/storybook"
+      ],
+      "acceptance": "Project, contribution, steward, caravan, boss, event, secret, collection; 32px readability.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A10",
+      "milestone": "LW02",
+      "priority": "P1",
+      "quantity": 1,
+      "deliverable": "caravan prop kit",
+      "approach": "adapt/new",
+      "reuse": [
+        "art/models/stall.glb",
+        "art/models/chest.glb"
+      ],
+      "acceptance": "Pack/cart, merchant staging and visible cargo; verified route and collision.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A11",
+      "milestone": "LW03",
+      "priority": "P2",
+      "quantity": 2,
+      "deliverable": "additional boss sheets",
+      "approach": "new",
+      "reuse": [
+        "tools/render_enemies.py"
+      ],
+      "acceptance": "Roc and Hollow Toll, same compatibility and combat review.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A12",
+      "milestone": "LW03",
+      "priority": "P2",
+      "quantity": 2,
+      "deliverable": "additional boss portraits",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "One per approved boss, storybook silhouette.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A13",
+      "milestone": "LW03",
+      "priority": "P2",
+      "quantity": 2,
+      "deliverable": "additional boss reward icons",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "Catalog IDs and 64px alpha.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A14",
+      "milestone": "LW05",
+      "priority": "P2",
+      "quantity": 4,
+      "deliverable": "seasonal dressing sets",
+      "approach": "adapt",
+      "reuse": [
+        "art/models/lantern_string.glb",
+        "art/renaissance_wardrobe"
+      ],
+      "acceptance": "One per season, no new blocking collision, fixed regional weather.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A15",
+      "milestone": "LW06",
+      "priority": "P2",
+      "quantity": 2,
+      "deliverable": "Chorling evolution sheets",
+      "approach": "new",
+      "reuse": [
+        "tools/render_chorling_renewal.py",
+        "art/enemies/mossbell.png",
+        "art/enemies/lilychime.png"
+      ],
+      "acceptance": "8x15 frames, original identity/pivots, reduced motion.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A16",
+      "milestone": "LW06",
+      "priority": "P2",
+      "quantity": 2,
+      "deliverable": "evolution icons",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "64px, visual bond role not color only.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A17",
+      "milestone": "LW07",
+      "priority": "P2",
+      "quantity": 3,
+      "deliverable": "secret landmark dressing kits",
+      "approach": "adapt/new",
+      "reuse": [
+        "art/models/arch.glb",
+        "art/models/statue.glb"
+      ],
+      "acceptance": "Clue readability, safe approach/return, non-spoiler discovery.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A18",
+      "milestone": "LW08",
+      "priority": "P2",
+      "quantity": 1,
+      "deliverable": "collection journal layout",
+      "approach": "adapt",
+      "reuse": [
+        "art/storybook"
+      ],
+      "acceptance": "Responsive filters, pagination, no spoilers.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A19",
+      "milestone": "LW09",
+      "priority": "P3",
+      "quantity": 1,
+      "deliverable": "marketplace UI layout",
+      "approach": "adapt",
+      "reuse": [
+        "art/models/stall.glb"
+      ],
+      "acceptance": "Escrow state, price/fee/refund confirmation, touch safe.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A20",
+      "milestone": "LW03",
+      "priority": "P1",
+      "quantity": 4,
+      "deliverable": "first boss audio cues",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "Windup, strike, phase transition, defeat; original/licensed, mute and visual equivalents.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A21",
+      "milestone": "LW01",
+      "priority": "P2",
+      "quantity": 2,
+      "deliverable": "settlement ambience loops",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "Calm and restored variants, seamless, unobtrusive.",
+      "status": "planned"
+    },
+    {
+      "id": "LW-A22",
+      "milestone": "LW05",
+      "priority": "P2",
+      "quantity": 1,
+      "deliverable": "festival ambience loop",
+      "approach": "new",
+      "reuse": [],
+      "acceptance": "Rights-cleared, low-memory compressed audio, mute category.",
+      "status": "planned"
+    }
+  ]
+}
