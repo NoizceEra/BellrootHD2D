@@ -37,9 +37,9 @@
       "status": "In progress",
       "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
       "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
-      "evidence": "Six native QA regions with explicit reciprocal port graph and alternate Lebellia trade stair unlocked by temporary six-beat quest. Two sealed future links. Shared authority and durable unlock pending.",
+      "evidence": "Seven native QA regions, awakening-locked Mnemonic Annex, reciprocal graph and tested shortest-hop guidance; existing trade stair retained. No new public/shared shortcuts.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR00.3",
@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Wave VIII: existing R1 Salamander sprite used for Marl; original Rat NPC, three creature atlases with 360 unclipped cells, 20 prototype item icons. Two main-game captures. New art is rough and needs full rigs, distinct silhouettes and environmental detail.",
+      "evidence": "Original four-frame UNAA-XII candidate sprite, distinct non-hostile compass chest and archival design. Actual game and chart screenshots; new archive chamber blockout. Full rig, audio, device art polish pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR00.4",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave VIII 1041 focused checks across six native suites, full regression 539/539; total 1580 overlapping checks zero failures. Existing audio teardown warning corrected in fixture. Browser/device/shared certification pending.",
+      "evidence": "Wave IX 1138 focused checks across seven suites, zero failures. Full native regression 539/539 passed; total 1677 overlapping checks.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR01.1",
@@ -110,9 +110,9 @@
       "status": "In progress",
       "deliverable": "Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip.",
       "acceptance": "Keyboard/touch, large-text, reduced-motion, no forced tutorial loops.",
-      "evidence": "Actual native HUD objective points to next Deep Accord quest; cross-region text shown but distance currently zero when target is outside current map. Regional minimap and onboarding incomplete.",
+      "evidence": "Actual Underroot minimap and seven-node route chart, objective points to reachable gate; locked annex shown. Chart is schematic, external exits and filters need further integration; device review pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR01.4",
@@ -155,9 +155,9 @@
       "status": "In progress",
       "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
       "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
-      "evidence": "Six streamed regions in loop; reciprocal proximity checks, locked shortcut denial and verified alternate Lebellia return at (401,0,18), actual walking and safe reload. No shared shortcuts.",
+      "evidence": "Seven guarded native regions including awakened-only annex; no off-graph route, reciprocal travel, old six-map quest and Hushbell regressions pass.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR02.3",
@@ -213,9 +213,9 @@
       "status": "In progress",
       "deliverable": "Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.",
       "acceptance": "Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.",
-      "evidence": "Marl Salamander springkeeper and Rook Rat surveyor now present in Silt Accord with distinct individual testimony. User approved species introduction, detailed canon/art still candidate; frog/toad remain playable.",
+      "evidence": "Owner-approved UNAA-XII identity, friendly distinct from hostile automata. Rook repair-key dialogue, awakening, original animated sprite and four sourced memories; travelling follower not yet implemented.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR03.3",
@@ -258,9 +258,9 @@
       "status": "In progress",
       "deliverable": "Build second traversable field module with underground stream, fungi, vistas and 6 points of interest.",
       "acceptance": "Path readability, collisions, map markers, safe optional routes, no mandatory darkness.",
-      "evidence": "Lumenwater, Silt Accord and Brass Archive main-game guarded blockouts; branch graph, material sites, dormant machine and sealed links to Willowmere and Cloudgrove. Final nonlinear geometry and authored minimap pending.",
+      "evidence": "Mnemonic Annex quiet library chamber, actual native streamed route and guarded access; blockout only, broader network and final environmental art pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR04.2",
@@ -317,9 +317,9 @@
       "status": "In progress",
       "deliverable": "Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes.",
       "acceptance": "Branch flags validated; no lore contradiction, repeat reward or mandatory grind.",
-      "evidence": "Six interlinked Deep Accord survey beats, two witnesses, gathering, lantern craft, unknown machine investigation and report. Actual native interactions and HUD; temporary, no durable journal or shared entitlement. Broader quest chain pending.",
+      "evidence": "UNAA-XII optional awakening after original six beats, four bounded archive records via physical interactions, save/reload in isolated QA save and archive UI verified. No global progression or shared entitlement.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR05.2",
@@ -377,9 +377,9 @@
       "status": "In progress",
       "deliverable": "Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit.",
       "acceptance": "Party/solo route clarity, collision parity, no sealed exit, independent art review.",
-      "evidence": "Brass Archive archaeological gallery added; Lantern Vault remains prior standalone prototype. Vault Custodian automaton catalog candidate, no new boss or multi-room dungeon implementation.",
+      "evidence": "UNAA-XII awakens at Brass Archive; damaged index in new annex provides future plot clue without resolving old civilization or Bell origins. Actual Lantern Vault dungeon still outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
     },
     {
       "id": "UR06.2",

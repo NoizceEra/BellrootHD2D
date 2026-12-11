@@ -208,3 +208,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave VIII - Deep Accord (2026-12-11)
 - Code 5478e38d494f3f5539d80e3439dfe1df82b41fba: six guarded main-game regions, reciprocal trade stair, Salamander and Rat NPCs, six temporary quests, 20 items/12 recipes, three guarded enemy archetypes, 1580 passing checks. See docs/underroot/DEEP_ACCORD_GDD.md and wave08-evidence.md. No production change.
+
+
+## Underroot Wave IX ? UNAA-XII (2026-12-11)
+- Code 510eacbdb3454300b114e4499c5f8bcdcf2a97e5: original friendly navigator, awakening and isolated durable archive, seventh region, local minimap and route chart. 1138 focused checks passed. Full native regression 539/539 passed; total 1677 overlapping checks. See docs/underroot/UNAA_XII_GDD.md and wave09-evidence.md. No production change.

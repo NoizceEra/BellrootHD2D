@@ -16,3 +16,7 @@ Catalog: five weapon sidegrades aligned with existing kits, three armor pieces, 
 
 ## Release work packages
 DA01 lore review and cross-species NPCs; DA02 graph, sealed shortcuts and physical map geometry; DA03 regional narrative and durable journal; DA04 regional creature animations, class-kit combat, loot and authority; DA05 full equipment rigging, icons, ownership, stats and recipes; DA06 actual known-map reciprocal access after unlock; DA07 automaton multi-room dungeon, future plot hook; DA08 device, save and shared-world certification. These are subpackages of existing UR00–UR07, not silently added accepted milestones. Maintain Master GDD and external release gates.
+
+
+## Wave IX ? UNAA-XII (owner direction)
+The dormant navigator at Brass Archive is UNAA-XII (Universal Navigational Adventure Assistant), a unique friendly recurring character and archive keeper, not the hostile Brass Revenant. The seven-region native graph includes an awakening-locked Mnemonic Annex. Four bounded archive records now survive reload of the isolated QA save; the original six temporary survey beats and temporary economy are unchanged. See UNAA_XII_GDD.md for the character bible and UA01?UA08 work packages. Actual route guidance, minimap and full schematic chart are implemented. Cross-kingdom navigation, travelling companion, permanent multiplayer records and final art remain planned.

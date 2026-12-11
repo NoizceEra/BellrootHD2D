@@ -131,3 +131,15 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 - UR05.1: Six interlinked Deep Accord survey beats, two witnesses, gathering, lantern craft, unknown machine investigation and report. Actual native interactions and HUD; temporary, no durable journal or shared entitlement. Broader quest chain pending.
 - UR05.2: 20 candidate items, 12 recipes, five weapon sidegrades, three armor pieces, eight materials; actual workbench UI and Rootglass Sabre craft verified, all recipes tested in fixture. No equipped stats, permanent grants, wearable models or shared economy.
 - UR06.1: Brass Archive archaeological gallery added; Lantern Vault remains prior standalone prototype. Vault Custodian automaton catalog candidate, no new boss or multi-room dungeon implementation.
+
+
+## Wave IX ? UNAA-XII (2026-12-11)
+- UR00.2: Seven native QA regions, awakening-locked Mnemonic Annex, reciprocal graph and tested shortest-hop guidance; existing trade stair retained. No new public/shared shortcuts.
+- UR00.3: Original four-frame UNAA-XII candidate sprite, distinct non-hostile compass chest and archival design. Actual game and chart screenshots; new archive chamber blockout. Full rig, audio, device art polish pending.
+- UR00.4: Wave IX 1138 focused checks across seven suites, zero failures. Full native regression 539/539 passed; total 1677 overlapping checks.
+- UR01.3: Actual Underroot minimap and seven-node route chart, objective points to reachable gate; locked annex shown. Chart is schematic, external exits and filters need further integration; device review pending.
+- UR02.2: Seven guarded native regions including awakened-only annex; no off-graph route, reciprocal travel, old six-map quest and Hushbell regressions pass.
+- UR03.2: Owner-approved UNAA-XII identity, friendly distinct from hostile automata. Rook repair-key dialogue, awakening, original animated sprite and four sourced memories; travelling follower not yet implemented.
+- UR04.1: Mnemonic Annex quiet library chamber, actual native streamed route and guarded access; blockout only, broader network and final environmental art pending.
+- UR05.1: UNAA-XII optional awakening after original six beats, four bounded archive records via physical interactions, save/reload in isolated QA save and archive UI verified. No global progression or shared entitlement.
+- UR06.1: UNAA-XII awakens at Brass Archive; damaged index in new annex provides future plot clue without resolving old civilization or Bell origins. Actual Lantern Vault dungeon still outstanding.
