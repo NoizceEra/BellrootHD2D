@@ -297,7 +297,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
   window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
   window.bellrootMark = event => {
-    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|context-lost|context-restored|pagehide|hidden|visible|error|rejection|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
     diagnosticEvents.push({event, at:Date.now()});
     if (diagnosticEvents.length>32) diagnosticEvents.shift();
     try { localStorage.setItem(diagnosticKey, JSON.stringify(diagnosticEvents)); } catch {}

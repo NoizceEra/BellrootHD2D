@@ -1238,9 +1238,11 @@ func save_game() -> bool:
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,
 		"saved_at": int(Time.get_unix_time_from_system())}
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.bellrootMark?.('save:attempt')")
 	var committed := SaveStore.write(save_path, payload)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.bellrootMark?.('save:"+("committed" if committed else "failed")+"')",true)
+		JavaScriptBridge.eval("window.bellrootMark?.('save:"+("committed" if committed else "failed")+"')")
 	if not committed:
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
 	return committed

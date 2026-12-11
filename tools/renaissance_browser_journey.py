@@ -80,7 +80,8 @@ def main():
      if not f.exists():raise TimeoutError("No reviewed coordinates for "+name)
      point=json.loads(f.read_text(encoding="utf-8-sig"))
     assert len(point)==2 and 0<=point[0]<1280 and 0<=point[1]<720
-    page.mouse.click(*point)
+    # Hold the button across several software-rendered frames.
+    page.mouse.click(*point,delay=400)
     page.wait_for_timeout(1400)
    def wait_save(after=None):
     end=time.monotonic()+90
@@ -93,7 +94,16 @@ def main():
     raise AssertionError("No new durable IndexedDB checkpoint")
    def save(name,after=None):
     page.keyboard.press("Escape");page.wait_for_timeout(1200)
+    previous=page.evaluate("JSON.parse(localStorage.getItem('bellroot-stability-v2')||'[]').filter(e=>e.event.startsWith('save:')).at(-1)?.at||0")
     click(name,args.save)
+    try:
+     page.wait_for_function("(at)=>JSON.parse(localStorage.getItem('bellroot-stability-v2')||'[]').some(e=>e.at>at&&(e.event==='save:committed'||e.event==='save:failed'))",arg=previous,timeout=25000)
+    except Exception:
+     results["save_diagnostic"]={"stage":name,"reason":"no save button outcome","events":page.evaluate("localStorage.getItem('bellroot-stability-v2')")}
+     raise
+    outcome=page.evaluate("JSON.parse(localStorage.getItem('bellroot-stability-v2')||'[]').filter(e=>e.event==='save:committed'||e.event==='save:failed').at(-1)")
+    results.setdefault("save_outcomes",[]).append({"stage":name,"event":outcome})
+    assert outcome["event"]=="save:committed",outcome
     return wait_save(after)
    try:
     launch()
