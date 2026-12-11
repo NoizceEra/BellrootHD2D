@@ -30,6 +30,9 @@ for file in 001_world_foundation.sql 002_character_saves.sql; do
  psql -d src -q -f "$root/multiplayer/server/schema/$file"
 done
 psql -d src -q <<'SQL'
+ALTER TABLE character_saves ENABLE ROW LEVEL SECURITY;
+CREATE POLICY server_all ON character_saves FOR ALL TO bellroot_server USING (true) WITH CHECK (true);
+GRANT SELECT,INSERT,UPDATE,DELETE ON character_saves TO bellroot_server;
 INSERT INTO player_accounts(account_id) VALUES ('11111111-1111-4111-8111-111111111111');
 INSERT INTO player_characters(character_id,account_id,handle,calling,coins,xp,level)
  VALUES ('22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111','SyntheticQA','hammer',77,5,2);
@@ -56,12 +59,24 @@ echo SYNTHETIC_ENCRYPTED_RESTORE_PASS
 for file in 003_social_guilds.sql 004_economy.sql 005_housing.sql 006_server_access.sql; do
  psql -d restored -q -f "$root/multiplayer/server/schema/$file"
 done
+# Fail closed on unexpected existing policy; rollback must preserve original grants.
+psql -d restored -q -c 'CREATE POLICY unexpected_browser ON character_saves FOR SELECT TO anon USING (true)'
+if psql -d restored -q -f "$root/multiplayer/server/schema/007_character_save_access.sql" >"$scratch/007-policy-denial.log" 2>&1; then echo UNEXPECTED_POLICY_ACCEPTED; exit 1; fi
+grep -q 'Unexpected character_saves policy' "$scratch/007-policy-denial.log"
+test "$(psql -At -d restored -c "SELECT has_table_privilege('anon','public.character_saves','TRUNCATE')")" = t
+psql -d restored -q -c 'DROP POLICY unexpected_browser ON character_saves'
+# Fail closed on schema drift, too.
+psql -d restored -q -c 'ALTER TABLE character_saves ADD COLUMN unexpected integer'
+if psql -d restored -q -f "$root/multiplayer/server/schema/007_character_save_access.sql" >"$scratch/007-shape-denial.log" 2>&1; then echo UNEXPECTED_SHAPE_ACCEPTED; exit 1; fi
+grep -q 'shape differs from migration 002' "$scratch/007-shape-denial.log"
+psql -d restored -q -c 'ALTER TABLE character_saves DROP COLUMN unexpected'
+psql -d restored -q -f "$root/multiplayer/server/schema/007_character_save_access.sql"
 test "$(psql -At -d restored -c "$q")" = "$before"
 psql -q -d restored <<'SQL'
 DO $$
 DECLARE t text; r text; p text; n int;
 BEGIN
- FOREACH t IN ARRAY ARRAY['social_preferences','social_friends','social_blocks','social_guilds','social_guild_members','social_guild_invites','social_guild_receipts','social_guild_activity','economy_equipment','economy_stock','character_homes'] LOOP
+ FOREACH t IN ARRAY ARRAY['social_preferences','social_friends','social_blocks','social_guilds','social_guild_members','social_guild_invites','social_guild_receipts','social_guild_activity','economy_equipment','economy_stock','character_homes','character_saves'] LOOP
   IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid=('public.'||t)::regclass) THEN RAISE EXCEPTION 'RLS missing on %',t; END IF;
   FOREACH p IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE'] LOOP
    IF NOT has_table_privilege('bellroot_server','public.'||t,p) THEN RAISE EXCEPTION 'Server grant missing: % %',t,p; END IF;
@@ -76,6 +91,7 @@ BEGIN
  END LOOP;
 END $$;
 SET ROLE bellroot_server;
+UPDATE character_saves SET revision=revision+1;
 INSERT INTO character_homes(character_id) VALUES ('22222222-2222-4222-8222-222222222222');
 UPDATE character_homes SET privacy='friends',layout='{"lantern":1}',revision=1;
 INSERT INTO economy_stock(item_id,remaining,restock_at) VALUES ('root_fibre',90,now()+interval '1 hour');
@@ -86,5 +102,8 @@ SQL
 test "$(psql -At -d restored -c "SET ROLE bellroot_server; SELECT concat(privacy,':',revision) FROM character_homes" | tail -1)" = 'friends:1'
 if psql -q -d restored -c 'SET ROLE anon; SELECT * FROM character_homes' >/dev/null 2>&1; then echo BROWSER_DENIAL_FAILED; exit 1; fi
 if psql -q -d restored -c 'SET ROLE authenticated; UPDATE character_homes SET revision=999' >/dev/null 2>&1; then echo BROWSER_DENIAL_FAILED; exit 1; fi
-echo MIGRATIONS_003_006_REHEARSAL_PASS_11_TABLES
+test "$(psql -At -d restored -c "SET ROLE bellroot_server; SELECT revision FROM character_saves" | tail -1)" = '2'
+if psql -q -d restored -c 'SET ROLE anon; TRUNCATE character_saves' >/dev/null 2>&1; then echo BROWSER_TRUNCATE_DENIAL_FAILED; exit 1; fi
+if psql -q -d restored -c 'SET ROLE authenticated; SELECT * FROM character_saves' >/dev/null 2>&1; then echo BROWSER_SAVE_DENIAL_FAILED; exit 1; fi
+echo MIGRATIONS_003_007_REHEARSAL_PASS_12_TABLES
 echo PRODUCTION_UNCHANGED_SYNTHETIC_ONLY

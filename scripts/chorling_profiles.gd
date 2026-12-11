@@ -1,6 +1,7 @@
 ## Tamer reference and bonuses. The existing Data entry owns each critter's
 ## name, sprite identifier, color, and wild spawn; this table owns its kit.
 const Data := preload("res://scripts/data.gd")
+const LivingWorld := preload("res://scripts/living_world.gd")
 
 const PROFILES := {
 	"lilychime":{"role":"Battle resource support","skill":"Lilyglass Echo","active":"During combat, restores 12% maximum mana when your mana is below half.","passive":"Stillwater Shell: 3% additional damage resistance.","clue":"Restore the Listening Waters in Lilyglass Fen, then offer a Dewberry near the return skiff.","stat":"ward","amount":.03},
@@ -53,7 +54,7 @@ static func bonus(flags: Dictionary, key: String) -> float:
 	if not (id is String and owned is Array and id in owned and PROFILES.has(id)):
 		return 0.0
 	var profile: Dictionary = PROFILES[id]
-	return profile.amount if profile.stat == key else 0.0
+	return float(profile.amount)*(1.2 if LivingWorld.evolved(flags,id) else 1.0) if profile.stat == key else 0.0
 
 const COOLDOWNS := {"drizzlet":4.0,"puffernote":10.0,"mossbell":5.0,"hushcap":9.0,"cindersong":1.6,"knockroot":7.0,"thundersnoot":9.0,"glimmermoth":6.0,"lilychime":12.0}
 const BOND_CAP := 30

@@ -5,7 +5,7 @@ const {createCatalog}=require("../world_economy_catalog");
 const {extendLock,projection,diff}=require("../../../tools/bellroot_content");
 const copy=()=>structuredClone(content.data);
 test("shipped catalog parity and deeply immutable runtime",()=>{
- assert.equal(Object.keys(content.items).length,48);assert.equal(Object.keys(content.recipes).length,32);
+ assert.equal(Object.keys(content.items).length,51);assert.equal(Object.keys(content.recipes).length,35);
  assert.equal(content.quests.length,10);assert.equal(content.questSteps.length,14);
  assert.equal(content.regions.willowmere_fen.eventReward.quest,"fen_sluice_vigil");
  assert.equal(content.regions.reedmarsh.eventReward.quest,"reedmarsh_vigil");

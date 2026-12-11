@@ -49,10 +49,10 @@ func release() -> void:
 
 ## Block world controls while UI owns the screen; never cast through a menu.
 func _controls_blocked() -> bool:
-	return game == null or not game.started or get_tree().paused or hud.blocking() or hud.windows.visible or hud.bigmap.visible
+	return game == null or game.input_locked()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		owned_fingers.clear()
 		release()
 
@@ -104,10 +104,18 @@ func buttons() -> Dictionary:
 
 func button_at(at: Vector2) -> String:
 	var layout := buttons()
-	for id in layout:
-		var b: Array = layout[id]
-		if at.distance_to(b[0]) <= b[1] + 8.0:
-			return id
+	var closest:=""
+	var best:=INF
+	# Visible targets win over neighbouring generous hit slop. Within each
+	# pass pick the nearest centre, independent of Dictionary insertion order.
+	for padding in [0.0,8.0]:
+		for id in layout:
+			var b:Array=layout[id]
+			var distance:=at.distance_to(b[0])
+			if distance<=float(b[1])+padding and distance<best:
+				closest=id
+				best=distance
+		if closest!="":return closest
 	return ""
 
 func _stick_zone(at: Vector2) -> bool:
@@ -169,6 +177,12 @@ func finger_up(finger: int) -> void:
 		game.player.touch_input = Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.canceled:
+		var owned:=owned_fingers.has(event.index)
+		owned_fingers.erase(event.index)
+		finger_up(event.index)
+		if owned:get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch and event.pressed:
 		owned_fingers.erase(event.index)
 	if event is InputEventScreenTouch and not event.pressed and owned_fingers.has(event.index):

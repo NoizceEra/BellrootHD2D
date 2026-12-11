@@ -155,7 +155,7 @@ func _process(delta: float) -> void:
 			if town == SKY and last_zone != "" and last_zone != SKY and not game.flags.get("cloudgrove_intro_seen", false):
 				game.flags["cloudgrove_intro_seen"] = false
 				state.first = true
-			if game.hud.blocking() or game.in_combat():
+			if game.input_locked() or game.in_combat():
 				continue
 			if town == CHIME and story_available and not game.flags.get("chimecross_intro_seen", false):
 				_open("story", town)

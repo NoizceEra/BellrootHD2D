@@ -32,7 +32,12 @@ func _run()->void:
 				push_error("Index differs from brute force")
 				quit(1)
 				return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries2"))
 	var report:=FileAccess.open("res://build/qa/pseries2/index.json",FileAccess.WRITE)
+	if report==null:
+		push_error("Cannot write spatial index report")
+		quit(1)
+		return
 	report.store_string(JSON.stringify({"registered":4096,"peak_candidates":peak,"queries":35}))
 	report.close()
 	var p:=Vector3.ZERO

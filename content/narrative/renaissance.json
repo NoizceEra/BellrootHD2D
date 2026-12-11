@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "npcs": {
+    "lantern-keeper": "I keep the lamps so you can see the gates before the fog sees you.",
+    "osier": "We drifted off when the song broke. My grandchildren have never touched bark.",
+    "market-runner": "Bramble sends me across the square twice for every note he writes. The town would run faster if he wrote both things at once."
+  },
+  "quests": {
+    "m24_watch": {
+      "name": "The Last Lantern Watch",
+      "ask": "The lantern crossing is unsafe after dusk. Quiet three Discords anywhere along the roads, then bring me word so we can brace the passage."
+    },
+    "m24_lantern": {
+      "name": "A Crossing That Holds",
+      "ask": "Bring four Rootbark to brace the lantern crossing. We can make the road safe without deciding which old records are true."
+    }
+  }
+}

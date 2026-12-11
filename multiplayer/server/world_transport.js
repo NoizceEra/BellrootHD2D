@@ -4,7 +4,7 @@
 const {WebSocket}=require("ws");
 const SOFT=65536,HARD=262144;
 const MOVEMENT_BATCH_MAX=60;
-const EPHEMERAL=new Set(["living_state","living_encounter_state","position_ack","player_move"]);
+const EPHEMERAL=new Set(["living_state","living_encounter_state","position_ack","player_move","home_state"]);
 function createTransport(){
  const batches=new Map();
  const counters={movement_batches:0,movement_entries:0,movement_dropped:0,slow_disconnects:0,critical_packets:0};

@@ -1,16 +1,17 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
 const {items,recipes,compatible}=require("./world_economy_catalog");
+const {bonusFor}=require("./world_provisions");
 const GATE={x:.6,z:1.8},FEN_WORKSHOP={x:-100,z:-121},TTL=90000;
 function createEconomyController({repository,everyone,send,clock=Date.now}){
  const economy=repository?.economy,trades=new Map(),byPeer=new Map();
  const identity=p=>({accountId:p.accountId,characterId:p.characterId});
- const usable=p=>p?.joined&&p.economyEnabled&&p.accountId&&p.characterId&&p.progressionCharacterId===p.characterId&&!p.pendingCharacter&&!p.inst.dungeons.locked(p);
+ const usable=p=>p?.joined&&!p.homePhase&&p.economyEnabled&&p.accountId&&p.characterId&&p.progressionCharacterId===p.characterId&&!p.pendingCharacter&&!p.inst.dungeons.locked(p);
  const near=(a,b)=>Number.isFinite(a.x)&&Number.isFinite(a.z)&&Number.isFinite(b.x)&&Number.isFinite(b.z)&&Math.hypot(a.x-b.x,a.z-b.z)<=4;
  const atMerchant=p=>p.inst.map==="chimecross"&&near(p,GATE);
  const atFenWorkshop=p=>p.inst.map==="willowmere_fen"&&p.mode==="input_v1"&&p.chorlingAuthority===true&&near(p,FEN_WORKSHOP);
  const fenMaster=p=>p.progressionCharacterId===p.characterId&&p.progressionEpoch===(p.selectionEpoch||0)&&Number.isSafeInteger(p.trialProgress?.quests?.fen_sluice_vigil)&&p.trialProgress.quests.fen_sluice_vigil>=2;
- const canCraft=(p,r)=>!!r&&(atMerchant(p)||atFenWorkshop(p)&&fenMaster(p)&&items[r.output].tier===4);
+ const canCraft=(p,r)=>!!r&&(r.profession==="cooking"?(r.station==="chimecross"?atMerchant(p):atFenWorkshop(p)&&fenMaster(p)):(atMerchant(p)||atFenWorkshop(p)&&fenMaster(p)&&items[r.output].tier===4));
  const same=(p,id)=>p.accountId===id.accountId&&p.characterId===id.characterId;
  const member=p=>trades.get(byPeer.get(p.id));
  const error=(ws,code)=>send(ws,{type:"error",code});
@@ -23,7 +24,7 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
   const id=identity(p),epoch=p.selectionEpoch||0;
   const state=await economy.snapshot(id),stock=await economy.market();
   if(everyone.get(ws)!==p||!same(p,id)||(p.selectionEpoch||0)!==epoch)return;
-  send(ws,{type:"economy_state",...state,catalog:Object.values(items),recipes:Object.values(recipes).filter(r=>compatible(state.calling,r.output,items[r.output].kind)).map(r=>({...r,available_here:canCraft(p,r)})),stock,merchant:atMerchant(p),crafting_location:atMerchant(p)?"Chimecross Trading Post":atFenWorkshop(p)?"Fen Masterwork Counter":"",fen_master:fenMaster(p)});
+  send(ws,{type:"economy_state",...state,catalog:Object.values(items).map(i=>i.provision?{...i,provision_bonus:bonusFor(i.id)}:i),recipes:Object.values(recipes).filter(r=>r.profession==="cooking"||compatible(state.calling,r.output,items[r.output].kind)).map(r=>({...r,available_here:canCraft(p,r),...(r.profession==="cooking"?{mastery_met:state.professions.cooking.xp>=r.mastery}:{})})),stock,merchant:atMerchant(p),crafting_location:atMerchant(p)?"Chimecross Trading Post":atFenWorkshop(p)?"Fen Masterwork Counter":"",fen_master:fenMaster(p)});
  }
  async function refresh(ws,p,id){if(everyone.get(ws)===p&&same(p,id)){await p.inst.progression.onCharacterSelected(ws,p);await snapshot(ws,p)}}
  async function handle(ws,p,msg){
@@ -37,7 +38,11 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
    if(msg.type==="economy_action"){
     if(member(p)?.phase==="settling")throw Error("economy_trade_busy");
     if(["buy","sell"].includes(msg.action)&&!atMerchant(p))throw Error("economy_merchant_out_of_range");
-    if(msg.action==="craft"&&!atMerchant(p)&&!canCraft(p,typeof msg.item_id==="string"&&Object.hasOwn(recipes,msg.item_id)?recipes[msg.item_id]:null))throw Error(atFenWorkshop(p)?"economy_fen_masterwork_locked":"economy_merchant_out_of_range");
+    if(msg.action==="craft"){
+     const recipe=typeof msg.item_id==="string"&&Object.hasOwn(recipes,msg.item_id)?recipes[msg.item_id]:null;
+     if(recipe?.profession==="cooking"&&!canCraft(p,recipe))throw Error("economy_cooking_station_required");
+     if(!atMerchant(p)&&!canCraft(p,recipe))throw Error(atFenWorkshop(p)?"economy_fen_masterwork_locked":"economy_merchant_out_of_range");
+    }
     const id=identity(p);await economy.mutate(id,msg.action,msg,msg.request_id);
     await refresh(ws,p,id);send(ws,{type:"economy_notice",notice:"Transaction recorded."});return true;
    }

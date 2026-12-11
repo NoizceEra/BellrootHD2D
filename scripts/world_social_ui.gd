@@ -8,6 +8,9 @@ var state: Dictionary = {}
 var pending_meet := ""
 var meet_label := ""
 var viewed_home:Dictionary={}
+var housing_enabled:=false
+var guild_hall_enabled:=false
+var own_handle:=""
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	apply_state(state)
@@ -133,7 +136,9 @@ func apply_state(data: Dictionary) -> void:
 		else:
 			var rev:int=int(housing.get("revision",0))
 			var privacy:String=str(housing.get("privacy","private"))
-			_label("Visitor showcase: "+privacy.capitalize())
+			_label("Visitor access: "+privacy.capitalize())
+			if housing_enabled:
+				_button(body,"Enter your cottage at its doorway",func():requested.emit({"type":"home_enter","handle":own_handle}))
 			var permissions:=_row()
 			for key in ["private","friends","guild"]:
 				_button(permissions,key.capitalize(),func():_act("home_privacy",{"revision":rev,"privacy":key}))
@@ -148,6 +153,9 @@ func apply_state(data: Dictionary) -> void:
 					if layout.has(id):
 						_button(actions,"Store",func():_act("home_decor",{"revision":rev,"item":id,"slot":-1}))
 		_button(body,"View entered handle's cottage",func():_act("home_view",{"handle":entry.text.strip_edges()}))
+		if housing_enabled:
+			_label("Physical visits: approach Bellkeeper Cottage in Chimecross.")
+			_button(body,"Visit entered handle's cottage",func():requested.emit({"type":"home_enter","handle":entry.text.strip_edges()}))
 		if not viewed_home.is_empty():
 			_label(str(viewed_home.get("handle","Friend"))+"'s cottage / read-only showcase")
 			for id in viewed_home.get("layout",{}):
@@ -157,10 +165,27 @@ func apply_state(data: Dictionary) -> void:
 	var guild: Variant = state.get("guild")
 	if guild is Dictionary:
 		var role := str(guild.get("role","member"))
+		if guild_hall_enabled:
+			_label("Guild Hall: visit the Windwrights Guild doorway in Cloudgrove.")
+			_button(body,"Enter your guild hall",func():requested.emit({"type":"guild_hall_enter"}))
 		_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,int(guild.get("renown",0))])
 		_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
 		for goal in guild.get("restoration",[]):
 			_label(str(goal.name)+" / "+("Restored" if goal.get("complete",false) else "%d renown"%int(goal.goal)))
+		var festival: Dictionary = guild.get("festival",{})
+		if not festival.is_empty():
+			_label("WEEKLY GUILD FESTIVAL / "+str(festival.get("name","")))
+			_label(str(festival.get("theme","")))
+			var progress:=int(festival.get("progress",0))
+			var target:=maxi(1,int(festival.get("goal",1)))
+			var meter:=ProgressBar.new()
+			meter.max_value=target
+			meter.value=mini(progress,target)
+			meter.show_percentage=false
+			body.add_child(meter)
+			_label("%d / %d guild contributions%s" % [progress,target," / Complete!" if festival.get("complete",false) else ""])
+			var days:=maxi(0,ceili((float(festival.get("end_ms",0))/1000.0-Time.get_unix_time_from_system())/86400.0))
+			_label("Resets Monday UTC / %d day(s) remaining" % days)
 		if role != "member":
 			_button(body,"Invite entered handle",func(): _act("guild_invite",{"handle":entry.text.strip_edges()}))
 		for member in guild.get("members",[]):

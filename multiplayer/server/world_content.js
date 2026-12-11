@@ -33,6 +33,7 @@ function validate(raw,lock=baseline){
   if(i.buy>0)check(integer(i.stock,1,1000000),id+": purchasable item requires stock");
   if(i.kind!=="material")check(idOk(i.style)&&integer(i.tier,0,4)&&id===""+(i.kind==="weapon"?"w_":"a_")+i.style+i.tier,id+": invalid gear identity");
   check(i.reward===undefined||typeof i.reward==="boolean",id+": invalid reward flag");
+  check(i.provision===undefined||(i.provision===true&&i.kind==="material"&&!i.reward&&!i.buy),id+": invalid provision identity");
   if(i.reward===true)check(i.kind==="material"&&active(i),id+": reward must be active material");
  }
  for(const [id,c]of Object.entries(raw.callings)){
@@ -46,9 +47,11 @@ function validate(raw,lock=baseline){
  check(Object.keys(raw.regions).sort().join(",")===Object.keys(MAPS).sort().join(","),"region set requires verified geometry/client integration");
  for(const [id,r]of Object.entries(recipes)){
   const output=items[r.output];
-  check(id===r.output&&output&&output.kind!=="material"&&output.tier>0&&label(r.name)&&integer(r.coins,0,1000000),id+": invalid recipe output");
+  const cooking=r.profession==="cooking";
+  check(id===r.output&&output&&(cooking?output.provision===true:output.kind!=="material"&&output.tier>0)&&label(r.name)&&integer(r.coins,0,1000000),id+": invalid recipe output");
+  check(cooking?integer(r.mastery,0,1000)&&integer(r.experience,1,5)&&["chimecross","willowmere_fen"].includes(r.station):r.profession===undefined&&r.mastery===undefined&&r.experience===undefined&&r.station===undefined,id+": invalid recipe profession");
   if(!check(record(r.materials)&&Object.keys(r.materials).length>0,id+": invalid ingredients"))continue;
-  for(const [key,n]of Object.entries(r.materials))check(items[key]?.kind==="material"&&active(items[key])&&integer(n,1,999),id+": invalid ingredient "+key);
+  for(const [key,n]of Object.entries(r.materials))check(items[key]?.kind==="material"&&!items[key].provision&&active(items[key])&&integer(n,1,999),id+": invalid ingredient "+key);
  }
  for(const [id,q]of Object.entries(quests)){
   if(!check(label(q.name)&&Object.hasOwn(raw.regions,q.region)&&Array.isArray(q.steps)&&q.steps.length>0,id+": invalid quest"))continue;

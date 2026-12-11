@@ -60,15 +60,27 @@ test("guild consent, case-insensitive names, leadership and membership authoriza
   assert.equal((await s.state(a.Fern)).guild,null);
  }finally{await r.close()}
 });
+test("weekly festivals rotate on Monday UTC with a bounded repeating schedule",()=>{
+ const {festivalWindow}=require("../world_social_repository");
+ const before=festivalWindow(Date.UTC(2026,11,6,23,59,59));
+ const after=festivalWindow(Date.UTC(2026,11,7));
+ assert.equal(before.end_ms,after.start_ms);assert.notEqual(before.id,after.id);
+ assert.notEqual(before.name,after.name);
+ assert.equal(festivalWindow(Date.UTC(2026,11,28)).name,after.name);
+});
 test("server-earned guild renown is atomic with reward receipt and cannot replay",async()=>{
  const {repository:r,social:s,accounts:a,chars:c}=await fixture();
  try{
   await s.mutate(a.Moss,"guild_create",{name:"Root Guild"});
   const args={accountId:a.Moss,characterId:c.Moss.character_id,mutationId:randomUUID(),xp:30,coins:6,quests:{grove_vigil:1}};
+  assert.equal((await s.state(a.Moss)).guild.festival.progress,0);
   await r.applyEarnedReward(args);await r.applyEarnedReward(args);
+  assert.equal((await s.state(a.Moss)).guild.festival.progress,1);
   assert.equal((await s.state(a.Moss)).guild.renown,2);
   await r.applyEarnedReward({...args,mutationId:randomUUID(),quests:{underroot_clear:1}});
   assert.equal((await s.state(a.Moss)).guild.renown,7);
+  assert.equal((await s.state(a.Moss)).guild.festival.progress,2);
+  assert.equal((await s.state(a.Moss)).guild.festival.complete,false);
   assert.equal((await s.state(a.Moss)).guild.activity.filter(e=>e.event_kind==="renown").length,2);
   await assert.rejects(r.applyEarnedReward({...args,accountId:a.Fern,mutationId:randomUUID()}),/character_not_found/);
  }finally{await r.close()}
@@ -187,4 +199,162 @@ test("Fen guild restoration credits are replay safe and cross thresholds once",a
   assert.equal(guild.restoration[1].complete,false);assert.equal(guild.activity.filter(e=>e.event_kind==="restoration").length,1);
   assert.equal(guild.activity.filter(e=>e.event_kind==="renown").length,5);
  }finally{await r.close()}
+});
+test("W21 room runtime: shared cottage, bounded movement, permission revocation and cleanup",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture(true);
+ const {createHomeRooms,ROOM}=require("../world_home_rooms"),{standable}=require("../world_movement");
+ let now=10000;const peers=new Map();
+ const ctl=createHomeRooms({social:s,isCurrent:(socket,p)=>peers.get(socket)===p,clock:()=>now,roomCap:2,maxRooms:1});
+ const peer=name=>{const p={name,classId:"hammer",joined:true,socialEnabled:true,mode:"input_v1",accountId:a[name],characterId:c[name].character_id,selectionEpoch:1};peers.set(name,p);return p};
+ const moss=peer("Moss"),fern=peer("Fern"),reed=peer("Reed"),lily=peer("Lily");
+ try{
+  for(let i=0;i<3;i++)await r.applyEarnedReward({accountId:a.Moss,characterId:c.Moss.character_id,mutationId:randomUUID(),quests:{grove_vigil:1}});
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_claim",{});
+  await assert.rejects(ctl.enter("Fern",fern,"Moss"),/social_home_unavailable/);
+  const own=await ctl.enter("Moss",moss,"Moss");assert.equal(own.occupants.length,0);
+  await s.mutate(a.Moss,"friend_request",{handle:"Fern"});await s.mutate(a.Fern,"friend_accept",{handle:"Moss"});
+  await s.mutate(a.Moss,"friend_request",{handle:"Reed"});await s.mutate(a.Reed,"friend_accept",{handle:"Moss"});
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_privacy",{revision:0,privacy:"friends"});
+  const visit=await ctl.enter("Fern",fern,"mOSS");assert.equal(visit.room_id,own.room_id);
+  assert.equal(visit.occupants[0].name,"Moss");
+  assert(!JSON.stringify(visit).includes(a.Moss));assert(!JSON.stringify(visit).includes(c.Moss.character_id));
+  await assert.rejects(ctl.enter("Reed",reed,"Moss"),/social_home_capacity/);
+  await assert.rejects(ctl.enter("Lily",lily,"Moss"),/social_home_unavailable/);
+  assert(ctl.input("Fern",{seq:1,dx:1,dz:0}));assert(!ctl.input("Fern",{seq:1,dx:-1,dz:0}));
+  assert(!ctl.input("Fern",{seq:2,dx:5,dz:0}));
+  for(let i=0;i<40;i++){now+=50;assert(ctl.input("Fern",{seq:i+2,dx:1,dz:0}));ctl.tick(50,now)}
+  const moved=await ctl.snapshot("Fern");assert(moved.self.x>0);assert(standable(ROOM,moved.self.x,moved.self.z));assert(moved.self.x<=ROOM.bounds.maxX);
+  now+=1000;ctl.tick(200,now);assert.equal((await ctl.snapshot("Fern")).self.x,moved.self.x);
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_decor",{revision:1,item:"lantern",slot:1});
+  assert.deepEqual((await ctl.snapshot("Fern")).layout,{lantern:1});
+  await s.mutate(a.Moss,"block",{handle:"Fern"});
+  assert.equal((await ctl.snapshot("Moss")).occupants.length,0);assert.equal(await ctl.snapshot("Fern"),null);
+  const second=await ctl.enter("Reed",reed,"Moss");assert.equal(second.room_id,own.room_id);
+  reed.selectionEpoch++;assert.equal(await ctl.snapshot("Reed"),null);
+  assert.equal(ctl.size(),1);
+  assert(await ctl.leave("Moss"));assert.equal(ctl.roomCount(),0);assert.equal(ctl.size(),0);
+  assert.equal(await ctl.snapshot("Moss"),null);
+ }finally{await r.close()}
+});
+test("W21 room runtime fails closed for lost storage and stale async selections",async()=>{
+ const {createHomeRooms}=require("../world_home_rooms");
+ let failStorage=false,resolveAccess,delay=false;
+ const access={ownerAccount:"owner",ownerCharacter:"home",handle:"Moss",revision:0,layout:{}};
+ const social={homeAccess:async()=>{if(failStorage)throw Error("storage");if(delay)await new Promise(r=>{resolveAccess=r});return access},blockedAccounts:async()=>new Set()};
+ const peer={joined:true,socialEnabled:true,mode:"input_v1",accountId:"visitor",characterId:"character",selectionEpoch:1,name:"Fern",classId:"hammer"};
+ const ctl=createHomeRooms({social,isCurrent:()=>true});
+ delay=true;const pending=ctl.enter("socket",peer,"Moss");await new Promise(r=>setImmediate(r));peer.selectionEpoch++;resolveAccess();
+ await assert.rejects(pending,/social_home_unavailable/);assert.equal(ctl.size(),0);
+ delay=false;await ctl.enter("socket",peer,"Moss");failStorage=true;assert.equal(await ctl.snapshot("socket"),null);assert.equal(ctl.roomCount(),0);
+});
+
+// Real sockets, isolated pg-mem storage: an opt-in client can enter, move,
+// receive a shared layout, leave safely and be evicted on access revocation.
+test("W21 authenticated cottage transport isolates visitors and restores the overworld",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture(true);
+ const {startWorldPresence}=require("../world_presence"),{mapConfig,standable}=require("../world_movement");
+ const http=require("node:http"),{WebSocket}=require("ws");
+ const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:r,signingKey:"w21-test-only-signing-key-for-local-sockets",oidcVerifier:{verifyToken:async token=>({issuer:"https://qa.test",subject:token})}});
+ server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const url="ws://127.0.0.1:"+server.address().port,all=[];
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const cfg=mapConfig("chimecross"),door=[[-9,12],[-9,13],[-9,14],[-8,12],[-10,12]].find(([x,z])=>standable(cfg,x,z));
+ async function join(name,housing=true){
+  const w=new WebSocket(url),events=[];all.push(w);
+  w.on("message",raw=>events.push(JSON.parse(String(raw))));
+  await new Promise((resolve,reject)=>{w.once("open",resolve);w.once("error",reject)});
+  const send=m=>w.send(JSON.stringify(m));
+  const wait=async(pred,from=0)=>{const end=Date.now()+7000;while(Date.now()<end){const m=events.slice(from).find(pred);if(m)return m;await sleep(20)}throw Error(name+" missing event: "+JSON.stringify(events.slice(-6)))};
+  send({type:"join",name,class_id:"hammer",oidc_token:name,map:"chimecross",social:true,shared_housing:housing,movement_protocol:"input_v1"});
+  const welcome=await wait(m=>m.type==="welcome");
+  assert.equal(welcome.features.includes("shared_housing_v1"),housing);
+  await wait(m=>m.type==="account_ready");send({type:"character_select",character_id:c[name].character_id});await wait(m=>m.type==="progression_state");await sleep(200);
+  return {w,events,send,wait,welcome};
+ }
+ try{
+  assert(door,"cottage doorway must be reachable on verified world collision");
+  for(const n of ["Moss","Fern","Reed","Lily"])await r.persistPosition(a[n],c[n].character_id,{x:door[0],z:door[1],regionId:"chimecross"});
+  for(let i=0;i<3;i++)await r.applyEarnedReward({accountId:a.Moss,characterId:c.Moss.character_id,mutationId:randomUUID(),quests:{grove_vigil:1}});
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_claim",{});
+  await s.mutate(a.Moss,"friend_request",{handle:"Fern"});await s.mutate(a.Fern,"friend_accept",{handle:"Moss"});
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_privacy",{revision:0,privacy:"friends"});
+  const moss=await join("Moss"),fern=await join("Fern"),reed=await join("Reed"),lily=await join("Lily",false);
+  lily.send({type:"home_enter",handle:"Moss"});await lily.wait(m=>m.code==="social_home_unavailable");
+  reed.send({type:"home_enter",handle:"Moss"});await reed.wait(m=>m.code==="social_home_unavailable");
+  const worldIndex=reed.events.length;
+  moss.send({type:"home_enter",handle:"Moss"});const owner=await moss.wait(m=>m.type==="home_entered");
+  assert.equal(owner.read_only,false);
+  await reed.wait(m=>m.type==="player_leave"&&m.id===moss.welcome.id,worldIndex);
+  fern.send({type:"home_enter",handle:"Moss"});const visitor=await fern.wait(m=>m.type==="home_entered");
+  assert.equal(visitor.room_id,owner.room_id);assert.equal(visitor.read_only,true);assert.equal(visitor.occupants[0].name,"Moss");
+  const indoorIndex=moss.events.length;
+  fern.send({type:"home_input",seq:1,dx:1,dz:0});
+  await moss.wait(m=>m.type==="home_state"&&m.occupants.some(o=>o.name==="Fern"&&o.x>0),indoorIndex);
+  fern.send({type:"world_interact",target:"harmony_bell"});await fern.wait(m=>m.code==="social_home_active");
+  fern.send({type:"trade_open",target_id:moss.welcome.id});await fern.wait(m=>m.code==="social_home_active");
+  fern.send({type:"character_select",character_id:c.Fern.character_id});await fern.wait(m=>m.code==="social_home_active");
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_decor",{revision:1,item:"lantern",slot:1});
+  await fern.wait(m=>m.type==="home_state"&&m.layout.lantern===1);
+  assert(!reed.events.some(m=>m.type.startsWith("home_")));
+  await s.homeAction(a.Moss,c.Moss.character_id,"home_privacy",{revision:2,privacy:"private"});
+  const left=await fern.wait(m=>m.type==="home_left"&&m.reason==="access_revoked");
+  assert.equal(left.x,door[0]);assert.equal(left.z,door[1]);assert.equal(left.map,"chimecross");
+  const stored=await r.characterForAccount(a.Fern,c.Fern.character_id);assert.equal(Number(stored.pos_x),door[0]);assert.equal(Number(stored.pos_z),door[1]);
+  moss.send({type:"home_leave"});await moss.wait(m=>m.type==="home_left"&&m.reason==="left");
+  assert.equal(world.stats().housing_rooms,0);
+  moss.send({type:"home_enter",handle:"Moss"});await moss.wait(m=>m.type==="home_entered",indoorIndex);
+  moss.w.terminate();await sleep(250);assert.equal(world.stats().housing_rooms,0);
+  const again=await join("Moss");const selected=await again.wait(m=>m.type==="character_selected");
+  assert.equal(Number(selected.character.pos_x),door[0]);assert.equal(Number(selected.character.pos_z),door[1]);
+ }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
+});
+
+test("W22 physical guild hall: membership, restoration, festival and eviction on real sockets",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture();
+ const {startWorldPresence}=require("../world_presence"),{mapConfig,standable}=require("../world_movement");
+ const http=require("node:http"),{WebSocket}=require("ws");
+ const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:r,signingKey:"w22-local-test-signing-key-only-for-sockets",oidcVerifier:{verifyToken:async token=>({issuer:"https://qa.test",subject:token})}});
+ server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const url="ws://127.0.0.1:"+server.address().port,all=[];
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const cfg=mapConfig("cloudgrove"),door=[[21,-177.4],[21,-176.4],[21,-175.4],[20,-177],[22,-177],[21,-174.5]].find(([x,z])=>standable(cfg,x,z));
+ async function join(name){
+  const w=new WebSocket(url),events=[];all.push(w);
+  w.on("message",raw=>events.push(JSON.parse(String(raw))));
+  await new Promise((resolve,reject)=>{w.once("open",resolve);w.once("error",reject)});
+  const send=m=>w.send(JSON.stringify(m));
+  const wait=async(pred,from=0)=>{const end=Date.now()+7000;while(Date.now()<end){const m=events.slice(from).find(pred);if(m)return m;await sleep(20)}throw Error(name+" missing event: "+JSON.stringify(events.slice(-4)))};
+  send({type:"join",name,class_id:"hammer",oidc_token:name,map:"cloudgrove",social:true,guild_hall:true,movement_protocol:"input_v1"});
+  const welcome=await wait(m=>m.type==="welcome");
+  assert(welcome.features.includes("guild_hall_v1"));assert(!welcome.features.includes("shared_housing_v1"));
+  await wait(m=>m.type==="account_ready");send({type:"character_select",character_id:c[name].character_id});await wait(m=>m.type==="progression_state");await sleep(200);
+  return {w,events,send,wait,welcome};
+ }
+ try{
+  assert(door,"guild doorway must be reachable on world collision");
+  for(const n of ["Moss","Fern","Reed"])await r.persistPosition(a[n],c[n].character_id,{x:door[0],z:door[1],regionId:"cloudgrove"});
+  await s.mutate(a.Moss,"guild_create",{name:"Lantern Order"});const guild=(await s.state(a.Moss)).guild.guild_id;
+  await s.mutate(a.Moss,"guild_invite",{handle:"Fern"});await s.mutate(a.Fern,"guild_accept",{guild_id:guild});
+  const moss=await join("Moss"),fern=await join("Fern"),reed=await join("Reed");
+  reed.send({type:"guild_hall_enter"});await reed.wait(m=>m.code==="social_home_unavailable");
+  moss.send({type:"guild_hall_enter",guild_id:guild});await moss.wait(m=>m.code==="social_home_unavailable");
+  moss.send({type:"guild_hall_enter"});const owner=await moss.wait(m=>m.type==="home_entered");
+  assert.equal(owner.kind,"guild");assert.equal(owner.guild.role,"owner");assert.equal(owner.read_only,true);assert.deepEqual(owner.layout,{rug:0});assert(!JSON.stringify(owner).includes(guild));
+  fern.send({type:"guild_hall_enter"});const member=await fern.wait(m=>m.type==="home_entered");
+  assert.equal(member.room_id,owner.room_id);assert.equal(member.guild.role,"member");assert(member.occupants.some(o=>o.name==="Moss"));
+  const reward={accountId:a.Moss,characterId:c.Moss.character_id,quests:{fen_vault_clear:1}};
+  for(let i=0;i<5;i++)await r.applyEarnedReward({...reward,mutationId:randomUUID()});
+  await fern.wait(m=>m.type==="home_state"&&m.guild.renown===25&&m.layout.lantern===0);
+  for(let i=0;i<15;i++)await r.applyEarnedReward({...reward,mutationId:randomUUID()});
+  await fern.wait(m=>m.type==="home_state"&&m.guild.renown===100&&m.guild.festival.complete&&m.layout.chime===1&&m.layout.archive===1);
+  const start=moss.events.length;
+  fern.send({type:"home_input",seq:1,dx:1,dz:0});await moss.wait(m=>m.type==="home_state"&&m.occupants.some(o=>o.name==="Fern"&&o.x>0),start);
+  fern.send({type:"world_interact",target:"harmony_bell"});await fern.wait(m=>m.code==="social_home_active");
+  assert(!reed.events.some(m=>m.type.startsWith("home_")));
+  await s.mutate(a.Moss,"guild_kick",{handle:"Fern"});
+  const left=await fern.wait(m=>m.type==="home_left"&&m.reason==="access_revoked");assert.equal(left.map,"cloudgrove");assert.equal(left.x,door[0]);assert.equal(left.z,door[1]);
+  moss.send({type:"home_leave"});await moss.wait(m=>m.type==="home_left"&&m.reason==="left");assert.equal(world.stats().housing_rooms,0);
+ }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
 });

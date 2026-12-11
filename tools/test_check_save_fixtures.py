@@ -113,6 +113,37 @@ class SaveFixtureChecks(unittest.TestCase):
         self.valid({"flags": {"future_chapter": {"mystery": True}},
                     "future_root": {"available": True}})
 
+    def test_w23_legacy_oath(self):
+        sites = ["orchard_marker", "root_tablet", "fog_milestone", "rime_reliquary", "storm_lens"]
+        seals = ["siltvault", "sunken", "forge", "deep"]
+        self.valid({"flags": {"renaissance": {"expeditions": 9}}})
+        self.valid({"flags": {"restored_sites": sites, "renaissance": {
+            "expeditions": 4, "expedition_seals": seals, "pledge": "keepers", "legacy_oath": "keepers"}}})
+        for bad in (["sunken", "sunken"], ["missing"], [{}], "sunken"):
+            self.invalid("flags", "renaissance", {"expeditions": 4, "expedition_seals": bad})
+        self.invalid("flags", "renaissance", {"expeditions": 0, "expedition_seals": ["sunken"]})
+        self.invalid("flags", "renaissance", {"legacy_oath": "keepers", "pledge": "keepers"})
+
+    def test_w23_oath_trial(self):
+        sites = ["orchard_marker", "root_tablet", "fog_milestone", "rime_reliquary", "storm_lens"]
+        seals = ["siltvault", "sunken", "forge", "deep"]
+        for oath in ("keepers", "wayfarers"):
+            flags = {"restored_sites": sites, "renaissance": {"expeditions": 4, "expedition_seals": seals, "pledge": oath, "legacy_oath": oath, "oath_trial": oath}}
+            self.valid({"flags": flags})
+            flags["renaissance"]["oath_trial"] = "invalid"
+            self.assertTrue(check_save({**BASE, "flags": flags}))
+        self.invalid("flags", "renaissance", {"oath_trial": "keepers"})
+
+    def test_living_world(self):
+        self.valid({"flags": {"restored_sites": ["orchard_marker"], "community_tiers": {"orchard_marker": 3},
+                              "chorlings": ["mossbell"], "chorling_bond": {"mossbell": 30},
+                              "living_world": {"commissions": {"orchard_marker": {"week": 2990, "renown": 3}}, "evolved": ["mossbell"]}}})
+        for bad in ({"evolved": ["mossbell"]}, {"evolved": ["mossbell", "mossbell"]},
+                    {"commissions": {"missing": {"week": 1, "renown": 3}}},
+                    {"commissions": {"orchard_marker": {"week": -1, "renown": 3}}},
+                    {"commissions": {"orchard_marker": {"week": 1, "renown": 100}}}, []):
+            self.invalid("flags", "living_world", bad)
+
     def test_bad_root(self):
         self.assertTrue(check_save(["not a save"]))
 

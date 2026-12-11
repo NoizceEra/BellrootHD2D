@@ -3,6 +3,8 @@ extends PanelContainer
 
 const Data := preload("res://scripts/data.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
+const Narrative := preload("res://scripts/narrative_copy.gd")
+const LivingWorld := preload("res://scripts/living_world.gd")
 const LootGuide := preload("res://scripts/loot_guide.gd")
 const Items := preload("res://scripts/items.gd")
 const LodgeLife := preload("res://scripts/lodge_life.gd")
@@ -126,6 +128,8 @@ func _window_stamp()->String:
 	var base:="%s|%s|%d|%s|%s|%s" % [game.flags.bag,game.flags.gear,game.flags.coins,game.flags.get("bank",{}),game.flags.get("bank_chimes",0),game.flags.companion]
 	if mode in ["companions","tamer"]:
 		base+="|%s|%s|%s|%s" % [game.flags.chorlings,game.flags.dew,game.flags.get("chorling_bond",{}),ChorlingProfiles.stance(game.flags)]
+	base+="|%s" % [game.flags.get("living_world",{})]
+	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
 	return base
 
 func redraw() -> void:
@@ -503,15 +507,17 @@ func _options() -> void:
 			game.save_game(), 120.0, str(o.ui_skin) != style)
 	var row := _row(body, 8)
 	_button(row, "Save game", func():
-		game.save_game()
-		hud.toast("Game saved"), 160.0)
+		var committed: bool = game.save_game()
+		hud.toast("Game saved" if committed else "Save failed. Previous checkpoint retained."), 160.0)
 	_button(row, "Controls", func():
 		close()
 		hud.toggle_help(), 160.0)
 	if not OS.has_feature("web"):
 		_button(row, "Save and quit", func():
-			game.save_game()
-			get_tree().quit(), 160.0)
+			if game.save_game():
+				get_tree().quit()
+			else:
+				hud.toast("Save failed. Your journey is still open."), 160.0)
 
 func _talk() -> void:
 	var n: Dictionary = Items.NPCS[npc]
@@ -525,7 +531,9 @@ func _talk() -> void:
 		face.texture = preload("res://scripts/hero.gd").portrait(n.sheet)
 		row.add_child(face)
 	var col := _col(row, 440.0, 10)
-	_text(col, n.get("after_line", {}).get(game.flags.sky, n.line), 16, Color("f4ead4"), 440.0)
+	_text(col, n.get("after_line", {}).get(game.flags.sky, Narrative.greeting(npc,n.line)), 16, Color("f4ead4"), 440.0)
+	var oath_line:=Renaissance.oath_response(game.flags,npc)
+	if oath_line!="":_text(col,oath_line,14,Color("ffe08a"),440.0)
 	var response: String = Community.reaction(game.flags, npc)
 	if response != "":
 		_text(col, response, 14, Color("a8eac9"), 440.0)
@@ -550,6 +558,12 @@ func _talk() -> void:
 			hud._heading(col, "Community Chorus", 17, Color("a8eac9"))
 			_text(col, Community.description(game.flags, id), 13, Color("f4ead4"), 440.0)
 			_button(col, "Host community gathering", func(): game.community_gathering(id), 250.0, Community.can_contribute(game.flags, id))
+			var now:=Time.get_unix_time_from_system()
+			var job:=LivingWorld.commission(game.flags,id,now)
+			if not job.is_empty():
+				_text(col,"%s | %s (%d/%d)" % [job.name,LivingWorld.rank(game.flags,id),LivingWorld.renown(game.flags,id),LivingWorld.MAX_RENOWN],14,Color("ffe08a"),440.0)
+				_text(col,"Deliver %d %s for %d Chimes. One delivery per UTC week; solo only." % [job.count,Items.ITEMS[job.item].name,job.coins],13,Color("c8c0e0"),440.0)
+				_button(col,"Deliver settlement supplies",func():game.settlement_delivery(id),255.0,LivingWorld.can_deliver(game.flags,id,now) and game.living_service_allowed(npc))
 	if npc == "aurel" and game.flags.sky == "" and game.flags.quests.get("cg_anchor", {}).get("done", false):
 		_text(col, "The anchor is free. Do we tie Cloudgrove to the tree again, or fly on our own? This cannot be undone.", 15, Color("ffd84a"), 440.0)
 		for pick in [["tie", "Re-tie the branch"], ["free", "Stay free"]]:
@@ -664,7 +678,7 @@ func _tamer() -> void:
 		companion_bond.custom_minimum_size=Vector2(130,18)
 		info.add_child(companion_bond)
 	var actions:=_row(body,5)
-	companion_command=_button(actions,"Assist now",func():game.command_chorling(),112.0,active!="")
+	companion_command=_button(actions,"Assist now",func():game.command_chorling(true),112.0,active!="")
 	_button(actions,"Rest",func():game.select_chorling(""),86.0,active!="")
 	_refresh_companion_status()
 	var stance:=_row(body,5)
@@ -709,6 +723,12 @@ func _tamer() -> void:
 	_text(body,profile.passive,14,Color("bfe8c0"),width)
 	if selected in owned:
 		_button(body,"Following" if selected==active else "Follow me",func():game.select_chorling(selected),200.0,selected!=active)
+		if LivingWorld.evolved(game.flags,selected):
+			_text(body,"Awakened: enhanced passive (+20% of its original bonus).",14,Color("ffe08a"),width)
+		else:
+			_text(body,"Harmonic awakening: Kindred bond, 100 Chimes and 3 Mist Drops. Speak to Reed in solo play.",13,Color("c8c0e0"),width)
+			if npc=="reed-tamer":
+				_button(body,"Awaken companion",func():game.evolve_chorling(selected),200.0,LivingWorld.can_evolve(game.flags,selected) and game.living_service_allowed(npc))
 	else:
 		_text(body,profile.clue,14,Color("d8d0ee"),width)
 		_text(body,"Befriend in the wild with one Dewberry.",13,Color("bfe8c0"),width)
@@ -752,6 +772,9 @@ func _shop() -> void:
 		tab = 1
 		page = 0, 120.0, tab != 1)
 	_button(tabs, "Back", func(): open("talk", npc), 100.0)
+	var merchant:=npc if game.living_service_allowed(npc) else ""
+	var discount:=LivingWorld.merchant_discount(game.flags,merchant)
+	if discount>0:_text(body,"Settlement goodwill: %d%% off purchases" % discount,14,Color("bfe8c0"),420.0)
 	var ids: Array = Items.SHOPS[Items.NPCS[npc].shop] if tab == 0 else Items.ITEMS.keys().filter(func(id): return Items.count(game.flags, id) > 0 and Items.sell_price(id) > 0)
 	if ids.is_empty():
 		_text(body, "Your satchel holds nothing to sell.")
@@ -762,9 +785,10 @@ func _shop() -> void:
 		var c := _col(r, 330.0, 1)
 		_text(c, it.name, 16, Items.RARITY[it.rarity])
 		_text(c, Items.describe(id), 13, Color("c8c0e0"), 330.0)
-		_coins(r, it.value if tab == 0 else Items.sell_price(id))
+		var price:=LivingWorld.price(game.flags,merchant,id)
+		_coins(r, price if tab == 0 else Items.sell_price(id))
 		if tab == 0:
-			_button(r, "Buy", func(): game.town.buy(id), 90.0, game.flags.coins >= it.value)
+			_button(r, "Buy", func(): game.town.buy(id,npc), 90.0, game.flags.coins >= price)
 		else:
 			_button(r, "Sell", func(): game.town.sell(id), 90.0)
 	info = _text(body, "", 13, Color("c8c0e0"), 560.0)
@@ -829,6 +853,10 @@ func _journal() -> void:
 	var more := _row(body, 8)
 	_button(more, "Expeditions", func(): tab = 3, 145.0, tab != 3)
 	_button(more, "Tree Chronicles", func(): tab = 4, 145.0, tab != 4)
+	_button(more, "Collections",func():tab=5,120.0,tab!=5)
+	if tab==5:
+		_collections()
+		return
 	if tab == 3:
 		_expeditions()
 		return
@@ -1004,11 +1032,11 @@ func _home() -> void:
 func _expeditions() -> void:
 	_text(body, "Repeatable solo expeditions. Accept a contract before entering its dungeon. Complete the modified run, then return here to claim.", 14, Color("c8c0e0"), 340.0)
 	var active := Renaissance.active(game.flags)
-	_text(body, "Completed contracts: %d" % int(game.flags.get("renaissance",{}).get("expeditions",0)), 14)
+	_text(body, "Completed contracts: %d | Unique seals: %d/%d" % [int(game.flags.get("renaissance",{}).get("expeditions",0)),Renaissance.seals(game.flags).size(),Renaissance.CONTRACTS.size()], 14)
 	for id in Renaissance.CONTRACTS:
 		var d: Dictionary = Renaissance.CONTRACTS[id]
 		hud.divider(body)
-		hud._heading(body,d.name,16,Color("ffe08a"))
+		hud._heading(body,d.name+(" | Seal earned" if id in Renaissance.seals(game.flags) else ""),16,Color("ffe08a"))
 		_text(body,"%s | Level %d | %s formation | %d Chimes" % [preload("res://scripts/zones.gd").DUNGEONS[id].name,d.level,d.modifier.capitalize(),d.reward],13,Color("c8c0e0"),340.0)
 		if active == id:
 			if Renaissance.ready(game.flags):
@@ -1029,6 +1057,20 @@ func _willow_shop()->void:
 			if Interiors.willow_counter(game):
 				Fen.transaction(game,func():return Fen.buy(game.flags,id)),115.0,game.flags.coins>=Fen.SHOP[id])
 	_button(body,"Close",close,120.0)
+
+func _collections()->void:
+	hud._heading(body,"Living World Ledger",19,Color("ffe08a"))
+	_text(body,"Season: "+LivingWorld.season(Time.get_unix_time_from_system())+" | Local collections and settlement reputation",14,Color("c8c0e0"),420.0)
+	for site in Community.WORKS:
+		_text(body,"%s | Works %d/3 | %s (%d/15)" % [Community.WORKS[site].name,Community.tier(game.flags,site),LivingWorld.rank(game.flags,site),LivingWorld.renown(game.flags,site)],14,Color("bfe8c0"),420.0)
+	_text(body,"Bramble goodwill discount: %d%%" % LivingWorld.merchant_discount(game.flags,"bramble"),14,Color("ffe08a"),420.0)
+	hud.divider(body)
+	_text(body,"Heritage restored: %d/%d | Expedition seals: %d/%d" % [Renaissance.restored_count(game.flags),Heritage.SITES.size(),Renaissance.seals(game.flags).size(),Renaissance.CONTRACTS.size()],14,Color("bfe8c0"),420.0)
+	hud._heading(body,"Chorling collection",18,Color("ffd84a"))
+	for id in Data.CHORLINGS:
+		var status:="Awakened" if LivingWorld.evolved(game.flags,id) else (ChorlingProfiles.rank(game.flags,id) if id in game.flags.chorlings else "Undiscovered")
+		_text(body,Data.CHORLINGS[id].name+" | "+status,14,Color("bfe8c0"),420.0)
+	_text(body,"Oath trial: "+(Renaissance.oath_trial(game.flags).get("title","") if Renaissance.trial_completed(game.flags) else "Not completed"),14,Color("c8c0e0"),420.0)
 
 func _chronicles() -> void:
 	var Willow := preload("res://scripts/willowmere.gd")
@@ -1057,6 +1099,32 @@ func _chronicles() -> void:
 	else:
 		for id in ["keepers","wayfarers"]:
 			_button(body,"Pledge to the "+id.capitalize(),func(): _journey_action(func(): return Renaissance.pledge(game.flags,id)),260.0,Renaissance.story_count(game.flags)==3)
+	hud.divider(body)
+	hud._heading(body,"The Legacy of the Oath",19,Color("ffd84a"))
+	_text(body,"Restore all five ancient landmarks and claim all four distinct modified expeditions. Your oath determines a legendary Rootborn reward.",14,Color("c8c0e0"),340.0)
+	_text(body,"Landmarks restored: %d/%d | Expedition seals: %d/%d" % [Renaissance.restored_count(game.flags),Heritage.SITES.size(),Renaissance.seals(game.flags).size(),Renaissance.CONTRACTS.size()],14,Color("bfe8c0"),340.0)
+	for site in Heritage.SITES:
+		_text(body,Heritage.SITES[site].name+(" | Restored" if site in game.flags.restored_sites else " | Unrestored"),13,Color("c8c0e0"),340.0)
+	var reward := Renaissance.legacy_reward(game.flags)
+	if reward != "":
+		_text(body,"Oath reward: "+Items.ITEMS[reward].name,15,Color("ffe08a"),340.0)
+		if Renaissance.legacy_claimed(game.flags):
+			_text(body,"Legacy fulfilled — reward claimed.",14,Color("bfe8c0"),340.0)
+		else:
+			_button(body,"Claim legendary relic",func(): _journey_action(func(): return Renaissance.claim_legacy(game.flags)),260.0,Renaissance.can_claim_legacy(game.flags))
+	else:
+		_text(body,"Keepers: Rootborn Bell. Wayfarers: Rootborn Heart.",14,Color("c8c0e0"),340.0)
+	var trial:=Renaissance.oath_trial(game.flags)
+	if not trial.is_empty():
+		hud.divider(body)
+		hud._heading(body,trial.name,19,Color("ffd84a"))
+		_text(body,"Optional solo Unrung Deep trial: all six floors, different formations and guardian warnings. Level 44. Earn a one-time title and 600 Chimes.",14,Color("c8c0e0"),340.0)
+		if Renaissance.trial_completed(game.flags):
+			_text(body,"Title earned: "+trial.title,15,Color("bfe8c0"),340.0)
+		else:
+			_text(body,"Approach the Unrung Deep entrance, abandon or claim other contracts, then begin here. Leaving early does not count.",13,Color("c8c0e0"),340.0)
+			_button(body,"Begin oath trial",func():
+				if game.dungeon.enter("deep",true):close(),260.0,Renaissance.can_trial(game.flags,game.player.level) and game.dungeon.door_here()=="deep" and not game.dungeon.inside())
 func _loot_bestiary() -> void:
 	hud._heading(body, "Monster Drop Guide", 19, Color("ffd84a"))
 	_text(body, "Solo world loot rules. Shared-world rewards are separate. Gear tiers: 1 below Lv18, 2 at Lv18, 3 at Lv30, 4 at Lv42.", 13, Color("c8c0e0"), 340.0)

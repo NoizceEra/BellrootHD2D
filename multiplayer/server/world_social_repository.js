@@ -2,6 +2,16 @@
 const {randomUUID}=require("node:crypto");
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
 const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100;
+const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
+const FESTIVALS=Object.freeze([
+ {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
+ {name:"Root & Reed Gathering",goal:16,theme:"Strengthen the kingdoms through guild expeditions."},
+ {name:"Bellkeeper Jubilee",goal:20,theme:"Unite the guild through regional challenges."}
+]);
+function festivalWindow(now=Date.now()){
+ const week=Math.floor((now-MONDAY_EPOCH)/WEEK_MS),start=MONDAY_EPOCH+week*WEEK_MS;
+ return {...FESTIVALS[((week%FESTIVALS.length)+FESTIVALS.length)%FESTIVALS.length],id:"guild-week-"+week,start_ms:start,end_ms:start+WEEK_MS};
+}
 function createSocialRepository(pool,tx){
  const rows=async(c,sql,args=[]) => (await c.query(sql,args)).rows;
  const one=async(c,sql,args=[]) => (await rows(c,sql,args))[0]||null;
@@ -67,14 +77,15 @@ function createSocialRepository(pool,tx){
    await c.query("UPDATE character_homes SET privacy=$2,layout=$3,revision=revision+1 WHERE character_id=$1",[character,privacy,JSON.stringify(layout)]);
   });
  }
- async function homeView(account,handle){
+ // Internal only: stable character identity, never serialized in social_home_view.
+ async function homeAccess(account,handle){
   if(!await housingReady())fail("social_housing_unavailable");
   return tx(async c=>{
    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
    if(typeof handle!=="string"||!HANDLE.test(handle))fail("social_home_unavailable");
    const owner=await one(c,"SELECT account_id,character_id,handle FROM player_characters WHERE lower(handle)=lower($1)",[handle]);
    if(!owner||await blocked(c,account,owner.account_id))fail("social_home_unavailable");
-   const row=await one(c,"SELECT privacy,layout FROM character_homes WHERE character_id=$1",[owner.character_id]);
+   const row=await one(c,"SELECT privacy,layout,revision FROM character_homes WHERE character_id=$1",[owner.character_id]);
    if(!row)fail("social_home_unavailable");
    let allowed=owner.account_id===account;
    if(!allowed&&row.privacy==="friends")allowed=!!(await link(c,account,owner.account_id))?.accepted;
@@ -82,8 +93,12 @@ function createSocialRepository(pool,tx){
     const a=await member(c,account),b=await member(c,owner.account_id);allowed=!!a&&!!b&&a.guild_id===b.guild_id;
    }
    if(!allowed)fail("social_home_unavailable");
-   return {handle:owner.handle,layout:homeLayout(row),read_only:true};
+   return {ownerAccount:owner.account_id,ownerCharacter:owner.character_id,handle:owner.handle,layout:homeLayout(row),revision:Number(row.revision)};
   });
+ }
+ async function homeView(account,handle){
+  const view=await homeAccess(account,handle);
+  return {handle:view.handle,layout:view.layout,read_only:true};
  }
  async function ready(){
   if(enabled)return true;
@@ -101,6 +116,33 @@ function createSocialRepository(pool,tx){
   const excess=await rows(c,"SELECT activity_id FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC OFFSET 30",[guild]);
   for(const row of excess)await c.query("DELETE FROM social_guild_activity WHERE activity_id=$1",[row.activity_id]);
  }
+ async function guildFestival(guildId,c=pool){
+  const festival=festivalWindow();
+  // Count immutable, server-issued guild reward receipts rather than the bounded activity log.
+  const progress=await count(c,"SELECT count(*) AS total FROM social_guild_receipts g JOIN mutation_receipts r ON r.mutation_id=g.mutation_id WHERE g.guild_id=$1 AND r.created_at >= $2 AND r.created_at < $3",[guildId,new Date(festival.start_ms),new Date(festival.end_ms)]);
+  return {...festival,progress,complete:progress>=festival.goal};
+ }
+ // Internal hall authorization uses only the selected character and current
+ // account membership. Never accepts a client guild identifier.
+ async function guildHallAccess(account,character){
+  if(!await ready())fail("social_home_unavailable");
+  return tx(async c=>{
+   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+   if(!await homeFor(c,account,character))fail("social_home_unavailable");
+   const m=await member(c,account);
+   if(!m)fail("social_home_unavailable");
+   const g=await one(c,"SELECT guild_id,name,renown FROM social_guilds WHERE guild_id=$1",[m.guild_id]);
+   if(!g)fail("social_home_unavailable");
+   const renown=Number(g.renown),festival=await guildFestival(g.guild_id,c);
+   const layout={rug:0};
+   if(renown>=25)layout.lantern=0;
+   if(renown>=100){layout.planter=1;layout.archive=1}
+   if(renown>=250)layout.relic=0;
+   if(festival.complete)layout.chime=1;
+   const key="guild:"+g.guild_id;
+   return {ownerAccount:key,ownerCharacter:key,handle:g.name,revision:renown*2+Number(festival.complete),layout,guild:{renown,festival,role:m.role}};
+  });
+ }
  async function state(account){
   const prefs=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
   const fs=await rows(pool,"SELECT * FROM social_friends WHERE a=$1 OR b=$1",[account]);
@@ -110,7 +152,7 @@ function createSocialRepository(pool,tx){
   if(guildMembership){
    const g=await one(pool,"SELECT guild_id,name,renown FROM social_guilds WHERE guild_id=$1",[guildMembership.guild_id]);
    const roster=await rows(pool,"SELECT account_id,role FROM social_guild_members WHERE guild_id=$1",[g.guild_id]);
-   guild={...g,activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
+   guild={...g,festival:await guildFestival(g.guild_id),activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
   }
   const invites=await rows(pool,"SELECT i.guild_id,g.name FROM social_guild_invites i JOIN social_guilds g ON g.guild_id=i.guild_id WHERE i.account_id=$1 AND i.expires_at>now()",[account]);
   return {show_presence:prefs?.show_presence!==false,friends,blocks:await Promise.all(blocks.map(b=>handleFor(pool,b.blocked))),guild,invites};
@@ -224,6 +266,6 @@ function createSocialRepository(pool,tx){
   for(const [goal,name] of [[25,"Lantern Watch"],[100,"Reedgate Restoration"],[250,"Bellkeeper Order"]])if(old<goal&&old+points>=goal)await activity(c,m.guild_id,account,"restoration","Completed "+name+".");
   await activity(c,m.guild_id,account,"renown","Earned "+points+" guild renown.");
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess};
 }
-module.exports={createSocialRepository};
+module.exports={createSocialRepository,festivalWindow};

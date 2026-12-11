@@ -8,6 +8,7 @@ const draftName=process.env.BELLROOT_STUDIO_DRAFT||"studio-draft.json";
 if(!/^[a-zA-Z0-9_-]+\.json$/.test(draftName))throw Error("Invalid draft name");
 const draftPath=path.join(BUILD,draftName);
 const regionTools=require("./region_draft"),pilot=regionTools.createPilot(ROOT);
+const narrative=require("./narrative_draft").createNarrative(ROOT);
 const source=()=>{const lock=read(path.join(CONTENT,"compatibility.json")),current=compile(read(path.join(CONTENT,"world.json")),lock);return {lock,current}};
 function draft(){const {current}=source();return fs.existsSync(draftPath)?read(draftPath):{baseRevision:current.revision,world:current.data}}
 function validate(d){const {current,lock}=source();if(d?.baseRevision!==current.revision)throw Error("Draft is stale. Reload source and reconcile changes.");
@@ -82,6 +83,7 @@ function createStudio(){
     return respond(res,200,{source:"Local QA snapshots; not live telemetry",reports});
    }
    if(req.method==="GET"&&route==="/api/state")return respond(res,200,summary());
+   if(req.method==="GET"&&route==="/api/narrative-edit")return respond(res,200,narrative.current());
    if(req.method==="GET"&&route==="/api/pilot-draft")return respond(res,200,{draft:pilot.load(),source:pilot.current()});
    if(req.method==="GET"&&route==="/api/region-edit")return respond(res,200,regionTools.createRegion(ROOT,url.searchParams.get("id")).current());
    if(req.method==="GET"&&route==="/api/region-modules"){
@@ -122,10 +124,11 @@ function createStudio(){
     const file=path.join(ROOT,"art",kind,id+".png");if(!fs.existsSync(file))return respond(res,404,{error:"Missing sprite"});
     res.writeHead(200,{"Content-Type":"image/png"});return res.end(fs.readFileSync(file));
    }
-   if(req.method!=="POST"||!["/api/validate","/api/save","/api/apply","/api/reset","/api/pilot-validate","/api/pilot-save","/api/region-validate","/api/region-apply","/api/region-rollback"].includes(route))return respond(res,404,{error:"Not found"});
+   if(req.method!=="POST"||!["/api/validate","/api/save","/api/apply","/api/reset","/api/pilot-validate","/api/pilot-save","/api/region-validate","/api/region-apply","/api/region-rollback","/api/narrative-validate","/api/narrative-apply","/api/narrative-rollback"].includes(route))return respond(res,404,{error:"Not found"});
    if(req.headers.origin!==origin||!/^application\/json(?:;|$)/i.test(req.headers["content-type"]||""))return respond(res,403,{error:"Same-origin JSON required"});
    let size=0;const chunks=[];for await(const part of req){size+=part.length;if(size>512000){return respond(res,413,{error:"Draft too large"})}chunks.push(part)}
    const body=JSON.parse(Buffer.concat(chunks).toString("utf8"));
+   if(route.startsWith("/api/narrative-"))return respond(res,200,route.endsWith("validate")?narrative.validate(body.draft):route.endsWith("apply")?narrative.apply(body.draft,body.revision,body.confirm):narrative.rollback(body.revision,body.confirm));
    if(route.startsWith("/api/region-")){const r=regionTools.createRegion(ROOT,body.id);return respond(res,200,route.endsWith("validate")?r.validate(body.draft):route.endsWith("apply")?r.apply(body.draft,body.revision,body.confirm):r.rollback(body.revision,body.confirm))}
    if(route==="/api/pilot-validate")return respond(res,200,pilot.validate(body.draft));
    if(route==="/api/pilot-save")return respond(res,200,pilot.save(body.draft));

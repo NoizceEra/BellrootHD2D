@@ -6,6 +6,16 @@ const path=require("node:path");
 const {createHash}=require("node:crypto");
 const {Client}=require("pg");
 const DIR=path.join(__dirname,"schema");
+// One reviewed historical equivalence: the exact original migration was
+// applied with Windows CRLF. Never accept an arbitrary normalized digest.
+const FOUNDATION_LF="869cdf52f1ad3e4ce2330a231f95e5cc49618a7fa251f7246fead77bcc97958d";
+const FOUNDATION_CRLF="63ff1b7f3c051218b4622e2522ac55037b073d340b68064ba0c7513cad010951";
+function matchesApplied(item,recorded){
+ if(item.sha256===recorded)return true;
+ return item.name==="001_world_foundation.sql" &&
+ ((item.sha256===FOUNDATION_LF&&recorded===FOUNDATION_CRLF)||
+  (item.sha256===FOUNDATION_CRLF&&recorded===FOUNDATION_LF));
+}
 function migrations(){
  return fs.readdirSync(DIR).filter(s=>/^\d{3}_.*\.sql$/.test(s)).sort().map(name=>{
   const contents=fs.readFileSync(path.join(DIR,name),"utf8");
@@ -21,7 +31,7 @@ async function run({client,files=migrations()}){
   for(const item of files){
    const existing=await client.query("SELECT sha256 FROM bellroot_schema_migrations WHERE name=$1",[item.name]);
    if(existing.rows[0]){
-    if(existing.rows[0].sha256!==item.sha256)throw Error("Migration changed after application: "+item.name);
+    if(!matchesApplied(item,existing.rows[0].sha256))throw Error("Migration changed after application: "+item.name);
     continue;
    }
    await client.query(item.sql);
@@ -45,4 +55,4 @@ if(require.main===module){
   }
  }
 }
-module.exports={migrations,run};
+module.exports={migrations,run,matchesApplied};

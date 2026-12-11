@@ -79,6 +79,54 @@ func _run() -> void:
 	game.save_path = path
 	var bad := {"class":"bellstaff","flags":{"renaissance":{"creatures":{"imp":-1}}},"level":1,"xp":0,"pos":[0,0]}
 	ok = ok and not SaveStore.valid(bad)
+	# W23: repeat runs never duplicate seals; legacy rewards require actual distinct claims.
+	var heritage := preload("res://scripts/heritage.gd")
+	var oath: Dictionary = {"coins":0,"bag":{},"discovered_regions":Ren.STORY_REGIONS.duplicate(),"restored_sites":heritage.SITES.keys(),"willowmere_journey":{"phase":3}}
+	for choice in ["keepers","wayfarers"]:
+		var journey := oath.duplicate(true)
+		ok = ok and Ren.pledge(journey,choice) and not Ren.claim_legacy(journey)
+		for id in Ren.CONTRACTS:
+			ok = ok and Ren.accept(journey,id,50) and not Ren.claim(journey)
+			ok = ok and Ren.complete(journey,id,Ren.CONTRACTS[id].modifier) and Ren.claim(journey)
+		ok = ok and Ren.accept(journey,"sunken",50) and Ren.complete(journey,"sunken","runes") and Ren.claim(journey)
+		ok = ok and Ren.seals(journey).size()==4 and journey.renaissance.expeditions==5
+		var missing_site := journey.duplicate(true)
+		missing_site.restored_sites.pop_back()
+		ok = ok and not Ren.claim_legacy(missing_site)
+		var old_save := journey.duplicate(true)
+		old_save.renaissance.erase("expedition_seals")
+		ok = ok and Ren.seals(old_save).is_empty() and not Ren.claim_legacy(old_save)
+		var reward: String = Ren.legacy_reward(journey)
+		ok = ok and reward==("bell_4" if choice=="keepers" else "charm_4")
+		ok = ok and Ren.can_claim_legacy(journey) and Ren.claim_legacy(journey) and Items.count(journey,reward)==1 and not Ren.claim_legacy(journey)
+		var roundtrip: Dictionary = JSON.parse_string(JSON.stringify(journey))
+		ok = ok and Ren.legacy_claimed(roundtrip) and not Ren.claim_legacy(roundtrip)
+	# Exercise real UI claim, failed save rollback, then persistence.
+	game.flags.discovered_regions=Ren.STORY_REGIONS.duplicate()
+	game.flags.restored_sites=heritage.SITES.keys()
+	game.flags.renaissance.pledge="keepers"
+	game.flags.renaissance.expedition_seals=Ren.CONTRACTS.keys()
+	game.flags.renaissance.expeditions=4
+	game.save_path=scratch.path_join("missing_directory/rollback.json")
+	var reward_before: int=Items.count(game.flags,"bell_4")
+	game.hud.windows._journey_action(func(): return Ren.claim_legacy(game.flags))
+	ok = ok and not Ren.legacy_claimed(game.flags) and Items.count(game.flags,"bell_4")==reward_before
+	game.save_path=path
+	game.hud.windows.open("journal","",4)
+	var claim_button: Button
+	for b in game.hud.windows.body.find_children("*","Button",true,false):
+		if b.text=="Claim legendary relic": claim_button=b
+	if claim_button==null or claim_button.disabled:
+		ok=false
+	else:
+		claim_button.pressed.emit()
+		ok = ok and Ren.legacy_claimed(game.flags) and Items.count(game.flags,"bell_4")==reward_before+1
+	game.hud.windows.close()
+	ok = ok and game.load_game() and Ren.legacy_claimed(game.flags) and Items.count(game.flags,"bell_4")==reward_before+1
+	var invalid: Dictionary = {"class":"bellstaff","flags":{"renaissance":{"expeditions":4,"expedition_seals":["sunken","sunken"]}},"level":1,"xp":0,"pos":[0,0]}
+	ok = ok and not SaveStore.valid(invalid)
+	invalid.flags.renaissance={"pledge":"keepers","legacy_oath":"keepers"}
+	ok = ok and not SaveStore.valid(invalid)
 	print("REN04_JOURNEYS_PASS" if ok else "REN04_JOURNEYS_FAIL")
 	world.queue_free()
 	await process_frame

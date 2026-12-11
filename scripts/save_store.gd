@@ -149,6 +149,20 @@ static func valid(data: Variant) -> bool:
 			return false
 		if r.has("pledge") and not r.pledge in ["", "keepers", "wayfarers"]:
 			return false
+		var seal_ids: Array = ["siltvault","sunken","forge","deep"]
+		var seals: Variant = r.get("expedition_seals",[])
+		if not _text_list(seals) or not seals.all(func(id): return id in seal_ids and seals.count(id)==1):
+			return false
+		if seals.size()>float(r.get("expeditions",0)):
+			return false
+		if r.has("legacy_oath"):
+			var restored: Variant = flags.get("restored_sites",[])
+			if not r.legacy_oath in ["keepers","wayfarers"] or r.legacy_oath!=r.get("pledge","") or seals.size()!=seal_ids.size() or not _text_list(restored):
+				return false
+			if not ["orchard_marker","root_tablet","fog_milestone","rime_reliquary","storm_lens"].all(func(id): return id in restored):
+				return false
+		if r.has("oath_trial") and (not r.has("legacy_oath") or r.oath_trial!=r.legacy_oath or not r.oath_trial in ["keepers","wayfarers"]):
+			return false
 	for id in FLAG_OBJECTS:
 		if flags.has(id) and not flags[id] is Dictionary:
 			return false
@@ -164,6 +178,19 @@ static func valid(data: Variant) -> bool:
 	for id in FLAG_STRINGS:
 		if flags.has(id) and not flags[id] is String:
 			return false
+	if flags.has("living_world"):
+		var lw:Variant=flags.living_world
+		if not lw is Dictionary or not lw.keys().all(func(k):return k in ["commissions","evolved"]):return false
+		var commissions:Variant=lw.get("commissions",{})
+		if not commissions is Dictionary:return false
+		for site in commissions:
+			var rec:Variant=commissions[site]
+			if not site in ["orchard_marker","root_tablet","fog_milestone","rime_reliquary","storm_lens"] or not rec is Dictionary or rec.size()!=2 or not _whole(rec.get("week",-1)) or not _whole(rec.get("renown",-1),3) or int(rec.renown)>15 or int(rec.renown)%3!=0:return false
+			if not flags.get("restored_sites",[]) is Array or not site in flags.get("restored_sites",[]) or not flags.get("community_tiers",{}) is Dictionary or flags.get("community_tiers",{}).get(site,0)!=3:return false
+		var evolved:Variant=lw.get("evolved",[])
+		if not _text_list(evolved):return false
+		for id in evolved:
+			if not id in ["drizzlet","puffernote","mossbell","hushcap","cindersong","knockroot","thundersnoot","glimmermoth","lilychime"] or evolved.count(id)!=1 or not flags.get("chorlings",[]) is Array or not id in flags.get("chorlings",[]) or not flags.get("chorling_bond",{}) is Dictionary or flags.get("chorling_bond",{}).get(id,0)!=30:return false
 	if flags.has("chorling_stance") and flags.chorling_stance not in ["auto","manual"]:
 		return false
 	if flags.has("chorling_bond"):
@@ -243,7 +270,9 @@ static func available(path: String) -> bool:
 	return not read(path).is_empty()
 
 static func read(path: String) -> Dictionary:
-	for candidate in [path, path + ".bak"]:
+	# A backup staging file contains only the last validated primary. Recover it
+	# if a crash occurred during backup rotation; never load uncommitted .tmp.
+	for candidate in [path, path + ".bak", path + ".bak.tmp"]:
 		if not FileAccess.file_exists(candidate):
 			continue
 		var parsed: Variant = _parse(candidate)
@@ -251,10 +280,35 @@ static func read(path: String) -> Dictionary:
 			return parsed
 	return {}
 
+# Web's asynchronous filesystem needs writes to stable filenames so that
+# closing the final file signals persistence rather than only renaming it.
+static func _write_verified(path:String, contents:String)->bool:
+	var file:=FileAccess.open(path,FileAccess.WRITE)
+	if file==null:return false
+	file.store_string(contents)
+	file.flush()
+	file.close()
+	return FileAccess.get_file_as_string(path)==contents and valid(_parse(path))
+
+static func _write_web_checkpoint(path:String, contents:String)->bool:
+	# Preserve the last valid primary before replacing it. An invalid
+	# primary must never poison a known-good backup.
+	var prior:Variant=_parse(path)
+	if valid(prior):
+		if not _write_verified(path+".bak",FileAccess.get_file_as_string(path)):
+			return false
+	if not _write_verified(path,contents):
+		return false
+	if OS.has_feature("web") and OS.is_userfs_persistent():
+		JavaScriptBridge.force_fs_sync()
+	return true
+
 static func write(path: String, data: Dictionary) -> bool:
 	if not valid(data):
 		return false
 	var json: String = JSON.stringify(data)
+	if OS.has_feature("web"):
+		return _write_web_checkpoint(path,json)
 	var tmp: String = path + ".tmp"
 	var backup: String = path + ".bak"
 	var next: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)

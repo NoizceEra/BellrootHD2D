@@ -119,19 +119,56 @@ const Workbench=(()=>{
     const panel=c.el("div",undefined,"fields");
     panel.append(c.el("h3",id.replaceAll("_"," ")+" - landmark editor"));
     const status=c.el("p","Cosmetic labels only. Collision and dependencies are protected.");
+    status.setAttribute("role","status");
+    const preview=c.el("div",undefined,"objective-card");
+    preview.setAttribute("aria-label","Validated landmark changes");
+    const invalidate=()=>{revision=null;preview.replaceChildren()};
     const select=c.el("select"),label=c.el("input"),coords=["X","Y","Z"].map(axis=>{const input=c.el("input");input.type="number";input.step=".1";input.placeholder=axis;return input});
     label.maxLength=80;label.setAttribute("aria-label","Landmark text");select.setAttribute("aria-label","Landmark");
     coords.forEach((input,i)=>input.setAttribute("aria-label",["X","Y","Z"][i]));
     let draft=null,revision=null;
     function choose(){const r=draft.layout.objects[Number(select.value)];label.value=r.text;coords.forEach((x,i)=>x.value=r.position[i])}
-    async function load(){draft=await c.api("region-edit?id="+id);revision=null;select.replaceChildren();draft.layout.objects.forEach((r,i)=>{if(r.kind==="label"){const o=c.el("option",r.text);o.value=String(i);select.append(o)}});choose()}
+    async function load(){draft=await c.api("region-edit?id="+id);invalidate();select.replaceChildren();draft.layout.objects.forEach((r,i)=>{if(r.kind==="label"){const o=c.el("option",r.text);o.value=String(i);select.append(o)}});choose()}
     select.onchange=choose;
-    const edit=c.button("Update label",()=>{const r=draft.layout.objects[Number(select.value)],position=coords.map(x=>Number(x.value));if(coords.some(x=>x.value==="")||!position.every(Number.isFinite)||!label.value.trim()){status.textContent="Enter valid coordinates and label text.";return}r.text=label.value;r.position=position;select.options[select.selectedIndex].textContent=r.text;revision=null;status.textContent="Draft changed; validate before apply."});
-    const validate=c.button("Validate",()=>c.act(async()=>{const r=await c.api("region-validate",{id,draft});revision=r.revision;status.textContent=r.changes.length+" changed labels. Collision unchanged."}));
+    const edit=c.button("Update label",()=>{const r=draft.layout.objects[Number(select.value)],position=coords.map(x=>Number(x.value));if(coords.some(x=>x.value==="")||!position.every(Number.isFinite)||position[1]<.5||position[1]>12||!label.value.trim()){status.textContent="Enter valid coordinates (height 0.5–12) and readable label text.";return}r.text=label.value;r.position=position;select.options[select.selectedIndex].textContent=r.text;invalidate();status.textContent="Draft changed; validate before apply."});
+    const validate=c.button("Validate",()=>c.act(async()=>{invalidate();const r=await c.api("region-validate",{id,draft});revision=r.revision;status.textContent=r.changes.length+" changed labels. Collision unchanged.";for(const d of r.details||[]){const row=c.el("div");row.append(c.el("p","Placement "+d.index+" — "+d.before.text+" → "+d.after.text),c.el("p",d.before.position.join(", ")+" → "+d.after.position.join(", "),"mono"));preview.append(row)}}));
     const apply=c.button("Apply locally",()=>c.act(async()=>{if(!revision||!window.confirm("Apply validated labels to local source?"))return;await c.api("region-apply",{id,draft,revision,confirm:"APPLY REGION LOCALLY"});await load();status.textContent="Applied to local source. Rebuild game to see changes."}));
     const rollback=c.button("Rollback last apply",()=>c.act(async()=>{if(!window.confirm("Restore the previous local layout?"))return;await c.api("region-rollback",{id,revision:draft.baseRevision,confirm:"ROLLBACK REGION LOCALLY"});await load();status.textContent="Previous layout restored."}));
-    await load();panel.append(select,label,...coords,edit,validate,apply,rollback,status);p.append(panel);
+    await load();panel.append(select,label,...coords,edit,validate,apply,rollback,status,preview);p.append(panel);
    }
+   // Narrative copy editor uses its own revision and confirmation; no gameplay fields.
+   const story=c.el("section",undefined,"panel section");
+   story.append(c.el("h3","Narrative workshop"),c.el("p","Edit existing greetings and quest briefs. Stable IDs, objectives and rewards are protected."));
+   p.append(story);
+   let storyDraft=await c.api("narrative-edit"),storyRevision=null;
+   const storyStatus=c.el("p","No validated narrative changes yet."),storyPreview=c.el("div",undefined,"objective-card"),storyFields=c.el("div",undefined,"fields");
+   storyPreview.setAttribute("aria-label","Validated narrative changes");
+   const invalidateStory=()=>{storyRevision=null;storyPreview.replaceChildren();storyStatus.textContent="Draft changed; validate before apply."};
+   function storyInput(label,value,update,max){
+    const wrap=c.el("label",label),input=c.el("textarea");
+    input.value=value;input.maxLength=max;input.setAttribute("aria-label",label);
+    input.oninput=()=>{update(input.value);invalidateStory()};wrap.append(input);storyFields.append(wrap);
+   }
+   function drawStory(){
+    storyFields.replaceChildren();
+    for(const [id,value] of Object.entries(storyDraft.content.npcs))storyInput("Greeting: "+id,value,v=>storyDraft.content.npcs[id]=v,300);
+    for(const [id,record] of Object.entries(storyDraft.content.quests)){
+     storyInput("Quest name: "+id,record.name,v=>record.name=v,80);
+     storyInput("Quest brief: "+id,record.ask,v=>record.ask=v,400);
+    }
+   }
+   drawStory();
+   story.append(storyFields,c.button("Validate narrative",()=>c.act(async()=>{
+    invalidateStory();const result=await c.api("narrative-validate",{draft:storyDraft});storyRevision=result.revision;
+    storyStatus.textContent=result.details.length+" validated text changes";
+    for(const d of result.details)storyPreview.append(c.el("p",d.kind+" / "+d.id+" / "+d.field),c.el("p",d.before+" ? "+d.after));
+   })),c.button("Apply narrative locally",()=>c.act(async()=>{
+    if(!storyRevision||!window.confirm("Apply validated narrative text to local source?"))return;
+    storyDraft=await c.api("narrative-apply",{draft:storyDraft,revision:storyRevision,confirm:"APPLY NARRATIVE LOCALLY"});drawStory();invalidateStory();storyStatus.textContent="Narrative applied locally.";
+   })),c.button("Rollback narrative",()=>c.act(async()=>{
+    if(!window.confirm("Restore previous narrative text?"))return;
+    storyDraft=await c.api("narrative-rollback",{revision:storyDraft.baseRevision,confirm:"ROLLBACK NARRATIVE LOCALLY"});drawStory();invalidateStory();storyStatus.textContent="Previous narrative restored.";
+   })),storyStatus,storyPreview);
    if(layouts.pilot){
     const model=await c.api("pilot-draft");if(!root.isConnected)return;
     let draft=structuredClone(model.draft);
