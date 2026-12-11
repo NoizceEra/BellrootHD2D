@@ -32,9 +32,10 @@ def main():
  parser.add_argument('--hero',nargs=2,type=float,default=[326,84])
  parser.add_argument('--save',nargs=2,type=float,default=[640,380])
  parser.add_argument('--performance',action='store_true')
+ parser.add_argument('--render-scale',type=float,default=1.0,choices=[0.5,1.0])
  args=parser.parse_args()
  args.out.mkdir(parents=True,exist_ok=True)
- results={"viewport":"1280x720","checks":[],"errors":[],"blocked":[],"source":json.loads((args.web/"release.json").read_text())["commit"]}
+ results={"viewport":"1280x720","checks":[],"errors":[],"blocked":[],"render_scale":args.render_scale,"source":json.loads((args.web/"release.json").read_text())["commit"]}
  httpd=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(QuietHandler,directory=str(args.web)))
  threading.Thread(target=httpd.serve_forever,daemon=True).start()
  url=f"http://127.0.0.1:{httpd.server_port}/index.html?qa=solo"
@@ -50,7 +51,7 @@ def main():
     return hashlib.sha256(path.read_bytes()).hexdigest()
    def launch():
     nonlocal context,page
-    context=pw.chromium.launch_persistent_context(profile,executable_path=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",headless=True,viewport={"width":1280,"height":720},device_scale_factor=1,args=["--enable-unsafe-swiftshader","--use-angle=swiftshader","--disable-extensions","--no-first-run"])
+    context=pw.chromium.launch_persistent_context(profile,executable_path=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",headless=True,viewport={"width":1280,"height":720},device_scale_factor=args.render_scale,args=["--enable-unsafe-swiftshader","--use-angle=swiftshader","--disable-extensions","--no-first-run"])
     def route(r):
      if urlsplit(r.request.url).netloc==origin:r.continue_()
      else:results["blocked"].append(urlsplit(r.request.url).hostname);r.abort()

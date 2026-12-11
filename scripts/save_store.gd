@@ -280,10 +280,35 @@ static func read(path: String) -> Dictionary:
 			return parsed
 	return {}
 
+# Web's asynchronous filesystem needs writes to stable filenames so that
+# closing the final file signals persistence rather than only renaming it.
+static func _write_verified(path:String, contents:String)->bool:
+	var file:=FileAccess.open(path,FileAccess.WRITE)
+	if file==null:return false
+	file.store_string(contents)
+	file.flush()
+	file.close()
+	return FileAccess.get_file_as_string(path)==contents and valid(_parse(path))
+
+static func _write_web_checkpoint(path:String, contents:String)->bool:
+	# Preserve the last valid primary before replacing it. An invalid
+	# primary must never poison a known-good backup.
+	var prior:Variant=_parse(path)
+	if valid(prior):
+		if not _write_verified(path+".bak",FileAccess.get_file_as_string(path)):
+			return false
+	if not _write_verified(path,contents):
+		return false
+	if OS.has_feature("web") and OS.is_userfs_persistent():
+		JavaScriptBridge.force_fs_sync()
+	return true
+
 static func write(path: String, data: Dictionary) -> bool:
 	if not valid(data):
 		return false
 	var json: String = JSON.stringify(data)
+	if OS.has_feature("web"):
+		return _write_web_checkpoint(path,json)
 	var tmp: String = path + ".tmp"
 	var backup: String = path + ".bak"
 	var next: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
@@ -320,8 +345,4 @@ static func write(path: String, data: Dictionary) -> bool:
 	if DirAccess.rename_absolute(tmp, path) != OK:
 		# A preserved valid backup is still recoverable.
 		return false
-	# The final rename is part of the checkpoint. Request Web synchronization
-	# after it, not merely after the temporary file was closed.
-	if OS.has_feature("web") and OS.is_userfs_persistent():
-		JavaScriptBridge.force_fs_sync()
 	return true
