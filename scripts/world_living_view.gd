@@ -25,10 +25,13 @@ var tip_button: Button
 var guide_dialog: AcceptDialog
 var bestiary_button: Button
 var calendar_button: Button
+var festival_button: Button
+var board_caravan: Button
 var skill_slot:=0
 var support_action:=""
 var route: Button
 var route_marker: Node3D
+var caravan_model: Node3D
 var user_hidden := false
 var suppressed := false
 var self_pos := Vector2.ZERO
@@ -102,6 +105,10 @@ func _ready() -> void:
 	bestiary_button.hide()
 	calendar_button=_button(body,"Caravans & festivals",_show_calendar)
 	calendar_button.hide()
+	festival_button=_button(body,"Civic trail",_festival_participate)
+	festival_button.hide()
+	board_caravan=_button(body,"Board Lantern Caravan",_caravan_board)
+	board_caravan.hide()
 	guide_dialog=AcceptDialog.new()
 	overlay.add_child(guide_dialog)
 	guide_label.hide()
@@ -185,6 +192,64 @@ func _make_site(info: Dictionary) -> Node3D:
 	label.position.y=1.35
 	marker.add_child(label)
 	return marker
+
+func _make_caravan()->Node3D:
+	var cart:=Node3D.new()
+	cart.name="SharedLanternCaravanPreview"
+	add_child(cart)
+	var wood:=Color("987b55")
+	var bed:=BoxMesh.new()
+	bed.size=Vector3(1.2,.26,.72)
+	_shape(cart,bed,Vector3(0,.55,0),wood)
+	var canopy:=BoxMesh.new()
+	canopy.size=Vector3(1.45,.13,1.05)
+	_shape(cart,canopy,Vector3(0,1.43,0),Color("b69d76"))
+	for x in [-.45,.45]:
+		for z in [-.46,.46]:
+			var wheel:=CylinderMesh.new()
+			wheel.top_radius=.26
+			wheel.bottom_radius=.26
+			wheel.height=.1
+			var mesh:=_shape(cart,wheel,Vector3(x,.31,z),Color("5c4938"))
+			mesh.rotation_degrees.x=90.0
+	for x in [-.52,.52]:
+		var post:=BoxMesh.new()
+		post.size=Vector3(.075,.9,.075)
+		_shape(cart,post,Vector3(x,1.0,0),wood)
+	var lantern:=SphereMesh.new()
+	lantern.radius=.18
+	lantern.height=.36
+	_shape(cart,lantern,Vector3(0,1.15,0),Color("ffdb9d"),true)
+	var label:=Label3D.new()
+	label.text="LANTERN CARAVAN / SCENIC"
+	label.font_size=25
+	label.pixel_size=.005
+	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	label.position.y=1.95
+	cart.add_child(label)
+	return cart
+
+func _update_caravan()->void:
+	var guide:Variant=data.get("field_guide",{})
+	var calendar:Variant=guide.get("calendar",{}) if guide is Dictionary else {}
+	var caravan:Variant=calendar.get("caravan",{}) if calendar is Dictionary else {}
+	var visual:Variant=caravan.get("visual",null) if caravan is Dictionary else null
+	if not visual is Dictionary or not visual.get("scenic_only",false):
+		if caravan_model!=null:caravan_model.hide()
+		return
+	if caravan_model==null:caravan_model=_make_caravan()
+	caravan_model.show()
+	var start:Dictionary=visual.get("start",{})
+	var finish:Dictionary=visual.get("end",{})
+	var now:int=int(calendar.get("server_ms",0))+maxi(0,Time.get_ticks_msec()-received)
+	var a:int=int(visual.get("start_ms",0))
+	var b:int=int(visual.get("end_ms",0))
+	var fraction:float=0.0 if str(visual.get("phase",""))=="boarding" or b<=a else clampf(float(now-a)/float(b-a),0.0,1.0)
+	var x:float=lerpf(float(start.get("x",0)),float(finish.get("x",0)),fraction)
+	var z:float=lerpf(float(start.get("z",0)),float(finish.get("z",0)),fraction)
+	caravan_model.position=Vector3(x,0,z)
+	caravan_model.rotation.y=atan2(float(finish.get("x",0))-float(start.get("x",0)),float(finish.get("z",0))-float(start.get("z",0)))
+	caravan_model.position.y=.06+sin(age*1.8)*.025
 
 func _make_route(info: Dictionary) -> Node3D:
 	var marker:=Node3D.new()
@@ -289,8 +354,34 @@ func _show_calendar()->void:
 		var until:=int(caravan.get("departure_ms",0)) if boarding else int(caravan.get("arrival_ms",0))
 		var left:=maxi(0,int((until-now)/1000.0))
 		lines.append(("Boarding window: " if boarding else "Next arrival: ")+"%d:%02d" % [int(left/60.0),left%60])
-		lines.append("Use the existing waystone route at any time. No caravan ticket or reward is required.")
+		lines.append("Board near the steward only during an advertised boarding window." if caravan.get("boarding_enabled",false) else "Scenic preview only; existing waystone travel remains available.")
+	var activity:Variant=calendar.get("activity",null)
+	if activity is Dictionary:
+		lines.append("")
+		lines.append("Civic trail: %d/3 • %d participants" % [int(activity.get("stage",0)),int(activity.get("participants",0))])
+		lines.append("Server-checked, no rewards; progress lasts for the current server instance only.")
 	show_guide("Living World calendar","\n".join(lines))
+
+func _caravan_board()->void:
+	var guide:Variant=data.get("field_guide",{})
+	var calendar:Variant=guide.get("calendar",{}) if guide is Dictionary else {}
+	var caravan:Variant=calendar.get("caravan",null) if calendar is Dictionary else null
+	if not caravan is Dictionary or not caravan.get("boarding_enabled",false) or not caravan.get("boarding",false):return
+	var anchor:Variant=caravan.get("anchor",{})
+	if not anchor is Dictionary or self_pos.distance_to(Vector2(float(anchor.get("x",0)),float(anchor.get("z",0))))>3.0:return
+	requested.emit({"type":"living_caravan_board"})
+
+func _festival_participate()->void:
+	var calendar:Variant=data.get("field_guide",{}).get("calendar",{})
+	if not calendar is Dictionary:return
+	var activity:Variant=calendar.get("activity",null)
+	if not activity is Dictionary or not activity.get("eligible",false) or activity.get("completed",false):return
+	var step:int=int(activity.get("stage",0))
+	var stops:Variant=activity.get("stops",[])
+	if not stops is Array or step<0 or step>=stops.size():return
+	var pos:Variant=stops[step]
+	if not pos is Dictionary or self_pos.distance_to(Vector2(float(pos.get("x",0)),float(pos.get("z",0))))>2.75:return
+	requested.emit({"type":"living_festival","festival_id":str(activity.get("festival_id","")),"step":step})
 
 func show_guide(speaker: String, message: String) -> void:
 	guide_dialog.title=speaker
@@ -313,6 +404,7 @@ func suppress(value: bool) -> void:
 
 func _process(delta: float) -> void:
 	age+=delta
+	_update_caravan()
 	for marker in sites.values():
 		marker.get_node("Halo").scale=Vector3.ONE*(1.0+.065*sin(age*2.5))
 	refresh_elapsed+=delta
@@ -333,6 +425,21 @@ func _refresh() -> void:
 	tip_button.visible=guide_label.visible
 	bestiary_button.visible=guide_label.visible
 	calendar_button.visible=guide_label.visible and guide.get("calendar") is Dictionary
+	var calendar:Variant=guide.get("calendar",{})
+	var activity:Variant=calendar.get("activity",null) if calendar is Dictionary else null
+	festival_button.visible=activity is Dictionary
+	var caravan:Variant=calendar.get("caravan",null) if calendar is Dictionary else null
+	board_caravan.visible=caravan is Dictionary and caravan.get("boarding_enabled",false)
+	if board_caravan.visible:
+		var anchor:Variant=caravan.get("anchor",{})
+		board_caravan.disabled=not caravan.get("boarding",false) or not anchor is Dictionary or (self_pos.distance_to(Vector2(float(anchor.get("x",0)),float(anchor.get("z",0))))>3.0 if anchor is Dictionary else true)
+		board_caravan.text="Board Lantern Caravan" if not board_caravan.disabled else "Caravan • Wait for boarding"
+	if activity is Dictionary:
+		var stage:int=clampi(int(activity.get("stage",0)),0,3)
+		var stops:Variant=activity.get("stops",[])
+		var next:Variant=stops[stage] if stops is Array and stage<stops.size() else null
+		festival_button.text="Civic trail: complete" if activity.get("completed",false) else "Civic trail %d/3"%stage
+		festival_button.disabled=not activity.get("eligible",false) or not next is Dictionary or (self_pos.distance_to(Vector2(float(next.get("x",0)),float(next.get("z",0))))>2.75 if next is Dictionary else true)
 	if guide_label.visible:
 		guide_label.add_theme_color_override("font_color",Color("a5c3e2") if guide.get("period","")=="night" else Color("e6cb8d"))
 		guide_label.text="%s / %s\n%s: %s" % [str(guide.get("period","")).capitalize(),str(guide.get("weather","")).capitalize(),str(guide.get("guide","Guide")),"Nearby" if guide.get("nearby",false) else "At arrival"]

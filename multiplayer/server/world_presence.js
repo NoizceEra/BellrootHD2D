@@ -83,7 +83,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   inst.interactables=createWorldInteractables({send:emit,peers,
    onComplete:(participants,revision)=>inst.progression.awardBellActivation(participants,revision)});
   // Capital has no ecology/combat/harvest rewards.
-  inst.living=map==="lebellia"?{update(){},onJoin(){},remove(){},async handle(ws){emit(ws,{type:"error",code:"event_not_in_region"});return true}}:createLivingWorld({map,peers,send:emit,tacticCooldowns,chorlingCooldowns,locked:p=>inst.dungeons.locked(p),onReward:(ws,p,reward)=>inst.progression.awardLiving(ws,p,reward)});
+  inst.living=map==="lebellia"?{update(){},onJoin(){},remove(){},async handle(ws){emit(ws,{type:"error",code:"event_not_in_region"});return true}}:createLivingWorld({map,peers,send:emit,tacticCooldowns,chorlingCooldowns,festivalEnabled:process.env.BELLROOT_SHARED_FESTIVAL_ENABLED==="1",bossEnabled:process.env.BELLROOT_SHARED_COLOSSUS_ENABLED==="1",caravanBoardingEnabled:process.env.BELLROOT_CARAVAN_BOARDING_ENABLED==="1",locked:p=>inst.dungeons.locked(p),onReward:(ws,p,reward)=>inst.progression.awardLiving(ws,p,reward)});
   instances.set(inst.key,inst);
   return inst;
  }

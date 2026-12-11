@@ -7,7 +7,9 @@ const {content}=require("./world_content");
 const REGIONS=content.regions,BEHAVIOURS=content.behaviours;
 const {board:caravanBoard}=require("./world_lw_caravan");
 const {festivalAt}=require("./world_lw_festival");
-function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns}){
+const {createFestivalTrail}=require("./world_lw_festival_activity");
+const {createBossBridge}=require("./world_lw_boss_bridge");
+function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns,festivalEnabled=false,bossEnabled=false,caravanBoardingEnabled=false}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
  const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
  const identity=p=>p.accountId?"account:"+p.accountId:"guest:"+p.id;
@@ -22,13 +24,15 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   throw Error("No safe living-world site: "+map);
  }
  const sites=region.sites.map(([id,name,x,z,item])=>({id,name,...safe(x,z),item}));
+ const festivalTrail=createFestivalTrail({clock,enabled:festivalEnabled&&map==="chimecross",stops:[{id:"welcome",name:"Wayfarer welcome",...config.spawn},...sites.slice(0,2).map(s=>({id:s.id,name:s.name,x:s.x,z:s.z}))]});
+ const bossBridge=createBossBridge({clock,peers,send,onReward,enabled:bossEnabled&&map==="chimecross",tacticCooldowns,chorlingCooldowns});
  const period=()=>Math.floor(clock()/CYCLE);
  let cycle=period(),complete=false,lastPacket=0,failed=new Map();
  function phase(){return complete?"complete":clock()%CYCLE<region.eventActiveMs?"active":"resting"}
  function fieldGuide(p){
-  const tick=clock(),phase=["dawn","day","dusk","night"][Math.floor(tick/180000)%4],g=region.fieldGuide;
+  const tick=clock(),phase=["dawn","day","dusk","night"][Math.floor(tick/180000)%4],g=region.fieldGuide,timetable=caravanBoard(map,tick);
   return {theme:g.theme,period:phase,weather:g.weather[(Math.floor(tick/240000)+Object.keys(REGIONS).indexOf(map))%3],guide:g.guide,
-   nearby:near(p,config.spawn,3),calendar:{server_ms:tick,festival:festivalAt(tick),caravan:caravanBoard(map,tick)},creatures:region.enemies.map(([id,name,art,x,z,hp])=>({id,name,hp,pattern:BEHAVIOURS[id].pattern,material:BEHAVIOURS[id].reward?.item||"root_fibre"}))};
+   nearby:near(p,config.spawn,3),calendar:{server_ms:tick,festival:festivalAt(tick),caravan:timetable?{...timetable,boarding_enabled:caravanBoardingEnabled&&["chimecross","reedmarsh"].includes(map)}:null,...(festivalTrail.enabled()?{activity:festivalTrail.view(p)}:{}),...(bossBridge.enabled()?{colossus:bossBridge.info()}:{})},creatures:region.enemies.map(([id,name,art,x,z,hp])=>({id,name,hp,pattern:BEHAVIOURS[id].pattern,material:BEHAVIOURS[id].reward?.item||"root_fibre"}))};
  }
  function state(p){return {type:"living_state",region:map,name:region.name,event:region.event,phase:phase(),cycle,remaining_ms:phase()==="active"?region.eventActiveMs-clock()%CYCLE:CYCLE-clock()%CYCLE,
   contributions:participants.size,goal:2,...(p.fieldGuideEnabled?{field_guide:fieldGuide(p)}:{}),sites:sites.map(s=>({...s,claimed:claims.get(identity(p)+":"+s.id)===Math.floor(clock()/GATHER_MS)})),attuned:participants.has(identity(p)),reward_retry:failed.has(identity(p)),route:region.route===null?null:{target:region.route,...config.spawn}}}
@@ -57,22 +61,35 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   for(const [ws,p]of peers)if(active(p)&&!entry.enemyPeers.has(ws)){entry.enemyPeers.set(ws,p);entry.enc.onJoin(ws)}
  }
  function update(){
-  if(![...peers.values()].some(active)){for(const entry of enemies.values())refreshPeers(entry);return}
-  sync();for(const entry of enemies.values()){refreshPeers(entry);entry.enc.update()}
+  if(![...peers.values()].some(active)){for(const entry of enemies.values())refreshPeers(entry);bossBridge.update();return}
+  sync();bossBridge.update();for(const entry of enemies.values()){refreshPeers(entry);entry.enc.update()}
  }
- function onJoin(ws,p){if(!active(p))return;send(ws,state(p));for(const entry of enemies.values())refreshPeers(entry)}
- function remove(p){for(const entry of enemies.values())entry.enc.onCharacterSwitch(p);if(participants.get(identity(p))?.p===p)participants.delete(identity(p))}
+ function onJoin(ws,p){if(!active(p))return;send(ws,state(p));bossBridge.onJoin(ws,p);for(const entry of enemies.values())refreshPeers(entry)}
+ function remove(p){bossBridge.remove(p);for(const entry of enemies.values())entry.enc.onCharacterSwitch(p);if(participants.get(identity(p))?.p===p)participants.delete(identity(p))}
  function nowTravel(p){const now=clock();if(now-(p.lastLivingTravel||0)<3000)return true;p.lastLivingTravel=now;return false}
  async function handle(ws,p,msg){
-  if(!["living_get","living_gather","living_attune","living_strike","living_skill","living_support","living_travel","living_guide"].includes(msg.type))return false;
+  if(!["living_get","living_gather","living_attune","living_strike","living_skill","living_support","living_travel","living_guide","living_festival","living_caravan_board"].includes(msg.type))return false;
   const fail=code=>{send(ws,{type:"error",code});return true};
   if(!active(p)||p.economyBusy||p.pendingCharacter||p.accountId&&!loadoutFor(p).ready)return fail("living_unavailable");
   sync();
   if(msg.type==="living_get"){send(ws,state(p));return true}
+  if(msg.type==="living_festival"){
+   if(!p.fieldGuideEnabled||!festivalTrail.enabled()||p.livingBusy||peers.get(ws)!==p)return fail("festival_unavailable");
+   const now=clock();if(p.lastFestivalAt!==undefined&&now-p.lastFestivalAt<750)return fail("festival_cooldown");
+   const result=festivalTrail.submit(p,msg);if(!result.ok)return fail(result.code);
+   p.lastFestivalAt=now;send(ws,{type:"living_festival_result",...result});broadcast();return true;
+  }
   if(msg.type==="living_guide"){
    if(!p.fieldGuideEnabled||!near(p,config.spawn,3)||!["lore","tip"].includes(msg.topic)||Object.keys(msg).some(k=>!["type","topic"].includes(k)))return fail("guide_unavailable");
    const now=clock();if(now-(p.lastGuideAt||0)<1000)return fail("living_cooldown");p.lastGuideAt=now;
    send(ws,{type:"living_guide",name:region.fieldGuide.guide,text:region.fieldGuide[msg.topic]});return true;
+  }
+  if(msg.type==="living_caravan_board"){
+   if(!caravanBoardingEnabled||Object.keys(msg).sort().join(",")!=="type")return fail("caravan_unavailable");
+   const timetable=caravanBoard(map,clock());
+   if(!timetable?.boarding||timetable.from!==map||region.route!==timetable.to||!near(p,timetable.anchor,3))return fail("caravan_not_boarding");
+   if(nowTravel(p))return fail("living_cooldown");
+   send(ws,{type:"living_travel",region:timetable.to,spawn:mapConfig(timetable.to).spawn});return true;
   }
   if(msg.type==="living_travel"){
    const destination=region.route;
@@ -83,6 +100,11 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   if(p.livingBusy)return fail("living_busy");
   const now=clock();if(now-(p.lastLivingAction||0)<500)return fail("living_cooldown");p.lastLivingAction=now;
   if(["living_strike","living_skill","living_support"].includes(msg.type)){
+   if(msg.target_id==="mossbound_colossus"&&bossBridge.enabled()){
+    if(now-(p.lastLivingStrike||0)<content.combat.globalMs)return fail("living_cooldown");
+    p.lastLivingStrike=now;
+    return bossBridge.handle(ws,p,msg);
+   }
    const entry=enemies.get(msg.target_id);if(!entry||msg.damage!==undefined||msg.ability!==undefined||(["tactic","chorling"].includes(msg.action)&&Object.keys(msg).some(k=>!["type","target_id","action"].includes(k))))return fail("living_invalid_target");
    refreshPeers(entry);
    // Cross-creature global cooldown; each encounter retains its own vitals.
