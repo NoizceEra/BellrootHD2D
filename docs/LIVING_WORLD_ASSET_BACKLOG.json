@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "06650f66baae99b415f0208c08dfb7588880278e",
-  "note": "Proposed production units, not existing assets or approved canon. First batch LW-A01 through A09 plus A20. Paths are reuse references only; actual assets not yet generated. All states planned.",
+  "note": "48 assets generated and validated in isolated Godot import. Three UI layouts remain planned. Runtime integration, lore review, placement, animation timing, audio mix and Web release acceptance are separate.",
   "assets": [
     {
       "id": "LW-A01",
@@ -16,7 +16,13 @@
         "art/models/spirit_lantern.glb"
       ],
       "acceptance": "Clear roads, stable stage anchor, 3 distinct silhouettes, low-spec visibility.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/models/resting_garden_stage_1.glb",
+        "art/living_world/models/resting_garden_stage_2.glb",
+        "art/living_world/models/resting_garden_stage_3.glb"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A02",
@@ -29,7 +35,8 @@
         "art/models/noticeboard.glb"
       ],
       "acceptance": "Parchment, stage/cost/cap, portrait scroll, no world input leak.",
-      "status": "planned"
+      "status": "planned",
+      "acceptance_remaining": "Implement responsive interactive layout with gameplay milestone"
     },
     {
       "id": "LW-A03",
@@ -43,7 +50,11 @@
         "tools/render_enemies.py"
       ],
       "acceptance": "8 directions x 15 frames, 192px cells baseline, distinct readable poses, alpha/pivot checked.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/sprites/mossbound_colossus.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A04",
@@ -54,7 +65,11 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "Original concept, storybook crop and small-size clarity.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/portraits/mossbound_colossus.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A05",
@@ -65,7 +80,11 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "64px transparent, readable at 32px; reward ID approved first.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/icons/mossbound_amber.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A06",
@@ -78,7 +97,13 @@
         "art/vfx"
       ],
       "acceptance": "Lane sweep, armor opening, resonance rings; non-color cues, low-spec caps.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/vfx/root_sweep.png",
+        "art/living_world/vfx/armor_open.png",
+        "art/living_world/vfx/resonance_ring.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A07",
@@ -89,7 +114,13 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "Distinct silhouettes, 64px icon, palette and monochrome contrast.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/icons/lantern_concord.png",
+        "art/living_world/icons/windwright_circle.png",
+        "art/living_world/icons/rootsong_archive.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A08",
@@ -102,7 +133,13 @@
         "art/heroes"
       ],
       "acceptance": "Frog/approved NPC base; lore-approved names, consistent styling.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/portraits/lantern_concord_steward.png",
+        "art/living_world/portraits/windwright_circle_steward.png",
+        "art/living_world/portraits/rootsong_archive_steward.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A09",
@@ -115,7 +152,18 @@
         "art/storybook"
       ],
       "acceptance": "Project, contribution, steward, caravan, boss, event, secret, collection; 32px readability.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/icons/journal_project.png",
+        "art/living_world/icons/journal_contribution.png",
+        "art/living_world/icons/journal_steward.png",
+        "art/living_world/icons/journal_caravan.png",
+        "art/living_world/icons/journal_boss.png",
+        "art/living_world/icons/journal_event.png",
+        "art/living_world/icons/journal_secret.png",
+        "art/living_world/icons/journal_collection.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A10",
@@ -129,7 +177,11 @@
         "art/models/chest.glb"
       ],
       "acceptance": "Pack/cart, merchant staging and visible cargo; verified route and collision.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/models/windwright_caravan.glb"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A11",
@@ -142,7 +194,12 @@
         "tools/render_enemies.py"
       ],
       "acceptance": "Roc and Hollow Toll, same compatibility and combat review.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/sprites/skyglass_roc.png",
+        "art/living_world/sprites/hollow_toll.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A12",
@@ -153,7 +210,12 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "One per approved boss, storybook silhouette.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/portraits/skyglass_roc.png",
+        "art/living_world/portraits/hollow_toll.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A13",
@@ -164,7 +226,12 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "Catalog IDs and 64px alpha.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/icons/skyglass_pin.png",
+        "art/living_world/icons/hollow_toll_shard.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A14",
@@ -178,7 +245,14 @@
         "art/renaissance_wardrobe"
       ],
       "acceptance": "One per season, no new blocking collision, fixed regional weather.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/models/season_seedwake.glb",
+        "art/living_world/models/season_highbough.glb",
+        "art/living_world/models/season_harvestsong.glb",
+        "art/living_world/models/season_stillwater.glb"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A15",
@@ -193,7 +267,12 @@
         "art/enemies/lilychime.png"
       ],
       "acceptance": "8x15 frames, original identity/pivots, reduced motion.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/sprites/mossbell_crown.png",
+        "art/living_world/sprites/lilychime_bloom.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A16",
@@ -204,7 +283,12 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "64px, visual bond role not color only.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/icons/mossbell_crown.png",
+        "art/living_world/icons/lilychime_bloom.png"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A17",
@@ -218,7 +302,13 @@
         "art/models/statue.glb"
       ],
       "acceptance": "Clue readability, safe approach/return, non-spoiler discovery.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/models/hidden_garden_bell.glb",
+        "art/living_world/models/sky_archive_marker.glb",
+        "art/living_world/models/fen_listening_shrine.glb"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A18",
@@ -231,7 +321,8 @@
         "art/storybook"
       ],
       "acceptance": "Responsive filters, pagination, no spoilers.",
-      "status": "planned"
+      "status": "planned",
+      "acceptance_remaining": "Implement responsive interactive layout with gameplay milestone"
     },
     {
       "id": "LW-A19",
@@ -244,7 +335,8 @@
         "art/models/stall.glb"
       ],
       "acceptance": "Escrow state, price/fee/refund confirmation, touch safe.",
-      "status": "planned"
+      "status": "planned",
+      "acceptance_remaining": "Implement responsive interactive layout with gameplay milestone"
     },
     {
       "id": "LW-A20",
@@ -255,7 +347,14 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "Windup, strike, phase transition, defeat; original/licensed, mute and visual equivalents.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/audio/mossbound_windup.wav",
+        "art/living_world/audio/mossbound_impact.wav",
+        "art/living_world/audio/mossbound_phase.wav",
+        "art/living_world/audio/mossbound_defeat.wav"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A21",
@@ -266,7 +365,12 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "Calm and restored variants, seamless, unobtrusive.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/audio/garden_calm.wav",
+        "art/living_world/audio/garden_restored.wav"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     },
     {
       "id": "LW-A22",
@@ -277,7 +381,11 @@
       "approach": "new",
       "reuse": [],
       "acceptance": "Rights-cleared, low-memory compressed audio, mute category.",
-      "status": "planned"
+      "status": "generated_verified_import",
+      "files": [
+        "art/living_world/audio/seedwake_festival.wav"
+      ],
+      "acceptance_remaining": "In-game integration and milestone acceptance"
     }
   ]
 }

@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "parent": "dd4a94ca47b950bb65dd22a25e70cf38e47ec453",
+  "source_assets": 48,
+  "bytes": 3228191,
+  "godot_import": {
+    "version": "4.7.2",
+    "png": 30,
+    "glb": 11,
+    "wav": 7,
+    "pass": true,
+    "scope": "isolated project load; not gameplay"
+  },
+  "atlas_qa": [
+    {
+      "asset": "mossbound_colossus",
+      "frame_size": 192,
+      "frames": 120,
+      "unique_frames": 112,
+      "alpha": "binary",
+      "bounds": "all frames within cell",
+      "bytes": 349878
+    },
+    {
+      "asset": "skyglass_roc",
+      "frame_size": 192,
+      "frames": 120,
+      "unique_frames": 120,
+      "alpha": "binary",
+      "bounds": "all frames within cell",
+      "bytes": 279204
+    },
+    {
+      "asset": "hollow_toll",
+      "frame_size": 192,
+      "frames": 120,
+      "unique_frames": 116,
+      "alpha": "binary",
+      "bounds": "all frames within cell",
+      "bytes": 332034
+    },
+    {
+      "asset": "mossbell_crown",
+      "frame_size": 96,
+      "frames": 120,
+      "unique_frames": 112,
+      "alpha": "binary",
+      "bounds": "all frames within cell",
+      "bytes": 85858
+    },
+    {
+      "asset": "lilychime_bloom",
+      "frame_size": 96,
+      "frames": 120,
+      "unique_frames": 120,
+      "alpha": "binary",
+      "bounds": "all frames within cell",
+      "bytes": 88457
+    }
+  ],
+  "glb_qa": [
+    {
+      "name": "fen_listening_shrine.glb",
+      "meshes": 7,
+      "triangles": 208,
+      "bounds": [
+        1.04,
+        1.04,
+        0.737
+      ],
+      "bytes": 22444
+    },
+    {
+      "name": "hidden_garden_bell.glb",
+      "meshes": 6,
+      "triangles": 152,
+      "bounds": [
+        1.04,
+        1.04,
+        1.07
+      ],
+      "bytes": 15912
+    },
+    {
+      "name": "resting_garden_stage_1.glb",
+      "meshes": 34,
+      "triangles": 920,
+      "bounds": [
+        2.9,
+        1.5,
+        0.46
+      ],
+      "bytes": 100324
+    },
+    {
+      "name": "resting_garden_stage_2.glb",
+      "meshes": 54,
+      "triangles": 1400,
+      "bounds": [
+        2.989,
+        1.54,
+        1.69
+      ],
+      "bytes": 148152
+    },
+    {
+      "name": "resting_garden_stage_3.glb",
+      "meshes": 75,
+      "triangles": 1724,
+      "bounds": [
+        3.12,
+        1.54,
+        1.954
+      ],
+      "bytes": 190436
+    },
+    {
+      "name": "season_harvestsong.glb",
+      "meshes": 22,
+      "triangles": 528,
+      "bounds": [
+        1.8,
+        0.26,
+        1.67
+      ],
+      "bytes": 57136
+    },
+    {
+      "name": "season_highbough.glb",
+      "meshes": 22,
+      "triangles": 528,
+      "bounds": [
+        1.8,
+        0.26,
+        1.67
+      ],
+      "bytes": 57136
+    },
+    {
+      "name": "season_seedwake.glb",
+      "meshes": 22,
+      "triangles": 528,
+      "bounds": [
+        1.8,
+        0.26,
+        1.67
+      ],
+      "bytes": 57136
+    },
+    {
+      "name": "season_stillwater.glb",
+      "meshes": 22,
+      "triangles": 528,
+      "bounds": [
+        1.8,
+        0.26,
+        1.67
+      ],
+      "bytes": 57136
+    },
+    {
+      "name": "sky_archive_marker.glb",
+      "meshes": 6,
+      "triangles": 128,
+      "bounds": [
+        1.04,
+        1.04,
+        1.13
+      ],
+      "bytes": 15248
+    },
+    {
+      "name": "windwright_caravan.glb",
+      "meshes": 29,
+      "triangles": 1068,
+      "bounds": [
+        1.622,
+        2.38,
+        1.927
+      ],
+      "bytes": 90472
+    }
+  ],
+  "files": [
+    {
+      "path": "art/living_world/audio/garden_calm.wav",
+      "bytes": 352844,
+      "sha256": "90ad1d3985ab5ad65e9b3064b63ddd47cbee9c1c2913cd5570df367fb5a765dc"
+    },
+    {
+      "path": "art/living_world/audio/garden_restored.wav",
+      "bytes": 352844,
+      "sha256": "abc123e2597193046aa7722e1af94177c4df8c2d74b66e750614aca4146d3920"
+    },
+    {
+      "path": "art/living_world/audio/mossbound_defeat.wav",
+      "bytes": 70604,
+      "sha256": "1fd2fdcf0bd390031f2d1b4c99f9eb5b45909adb3336853b481a4242db6d0b5e"
+    },
+    {
+      "path": "art/living_world/audio/mossbound_impact.wav",
+      "bytes": 24298,
+      "sha256": "501880bfb480f82c25df8dbd4d4a73b33888a5acda8ee322d614bf1a126dfed3"
+    },
+    {
+      "path": "art/living_world/audio/mossbound_phase.wav",
+      "bytes": 55168,
+      "sha256": "f45f2e74593c35a39a9e7a0972d346b6dc912b7519fb29927fcdc84150850086"
+    },
+    {
+      "path": "art/living_world/audio/mossbound_windup.wav",
+      "bytes": 33118,
+      "sha256": "7b349eea613ed9f8dd995d69f37084f666e53bafe5c7760f61a1a19ed1ce6ff2"
+    },
+    {
+      "path": "art/living_world/audio/seedwake_festival.wav",
+      "bytes": 352844,
+      "sha256": "fbe467860442a8b7ef393b2e5951f63bfb1e056d7baf66ee15b55eba3a53544b"
+    },
+    {
+      "path": "art/living_world/icons/hollow_toll_shard.png",
+      "bytes": 448,
+      "sha256": "c1e4e42d08e61e8a6ea0dbe85491095af809eaf4b4e80f05bd543305d72f61aa"
+    },
+    {
+      "path": "art/living_world/icons/journal_boss.png",
+      "bytes": 593,
+      "sha256": "43f8fe9670f94431cc4ffe90a7e2ee57e81d8efc0dd97ccae0489e37ad459d93"
+    },
+    {
+      "path": "art/living_world/icons/journal_caravan.png",
+      "bytes": 485,
+      "sha256": "1604b3ce585638ea26f9f6ebc6de78e3336e552f43b4dcd6bb27c1a69cc7aaf4"
+    },
+    {
+      "path": "art/living_world/icons/journal_collection.png",
+      "bytes": 543,
+      "sha256": "0be4e794bd16b234d4b1f988f649d4adcd66462fa0be20df56f1dc9095157528"
+    },
+    {
+      "path": "art/living_world/icons/journal_contribution.png",
+      "bytes": 511,
+      "sha256": "b4f3fb02aa4aa7b20f51e63cf99b28d3843aa8362e70b54b6d4e37098df2b2da"
+    },
+    {
+      "path": "art/living_world/icons/journal_event.png",
+      "bytes": 602,
+      "sha256": "fd34f272935e2d280076e325c1ec5a991d23a0996ecf3f5bb24576921674cfc5"
+    },
+    {
+      "path": "art/living_world/icons/journal_project.png",
+      "bytes": 549,
+      "sha256": "78391475892f2071a65f4e57e34b8f4280dbe3e818e294eaf3a19c0d01cec339"
+    },
+    {
+      "path": "art/living_world/icons/journal_secret.png",
+      "bytes": 539,
+      "sha256": "91d36af3d5b6a621e3e5a8314c3a86fff9ab59ed7fe0fcce267d6ec118cffa14"
+    },
+    {
+      "path": "art/living_world/icons/journal_steward.png",
+      "bytes": 713,
+      "sha256": "1582c191b213c85f20ce568bde0ff791832f6205c8f7690322e1c23a467e76e2"
+    },
+    {
+      "path": "art/living_world/icons/lantern_concord.png",
+      "bytes": 424,
+      "sha256": "02e5dff052da00b485c9a6c7ce6f76e7b2ece3aa50f52f132aeac06d8bb1ba9a"
+    },
+    {
+      "path": "art/living_world/icons/lilychime_bloom.png",
+      "bytes": 1266,
+      "sha256": "6f97cf412a254abbc37b9a42f6c7980bcd3d4c0dbc4dcccf68804785462222f3"
+    },
+    {
+      "path": "art/living_world/icons/mossbell_crown.png",
+      "bytes": 1135,
+      "sha256": "78529e86ac5f563e146e7458712be2a894232ee23da449116f0cda1d64b526c0"
+    },
+    {
+      "path": "art/living_world/icons/mossbound_amber.png",
+      "bytes": 671,
+      "sha256": "5235a9d4e01c4ba6fe0ec7e2f61c2fec26bc88653536019dbe8775d437e214d0"
+    },
+    {
+      "path": "art/living_world/icons/rootsong_archive.png",
+      "bytes": 625,
+      "sha256": "14d862c2d74245ae09e71ecd8506340fd48e228615da64dd3979b6e15b187ea7"
+    },
+    {
+      "path": "art/living_world/icons/skyglass_pin.png",
+      "bytes": 574,
+      "sha256": "0c2ba688f3418143814a5bce09a56ca153ccdcc087bb7b46b3d3536976c6fc23"
+    },
+    {
+      "path": "art/living_world/icons/windwright_circle.png",
+      "bytes": 553,
+      "sha256": "24affb619d4332f601422d1a7f401f5e5a17bf2e5cbf18af2cffd625cc86a946"
+    },
+    {
+      "path": "art/living_world/models/fen_listening_shrine.glb",
+      "bytes": 22444,
+      "sha256": "97374ae7ae9d82fb9ebe7248c3ecaa634c503906cdfca79e7ba4d515231fc49b"
+    },
+    {
+      "path": "art/living_world/models/hidden_garden_bell.glb",
+      "bytes": 15912,
+      "sha256": "4ff755c63ee280191fad1da8be4fa50beeb19ccef695222390721ddf90d21b16"
+    },
+    {
+      "path": "art/living_world/models/resting_garden_stage_1.glb",
+      "bytes": 100324,
+      "sha256": "7aa9499bae6a768eae1994b1df7aedc734b6bc92c6c7c23df9f06e4b1eaa584f"
+    },
+    {
+      "path": "art/living_world/models/resting_garden_stage_2.glb",
+      "bytes": 148152,
+      "sha256": "874973805ceb6a96869880bdc9fdb34ffd7c279bee2e686aa20e820c531dc42a"
+    },
+    {
+      "path": "art/living_world/models/resting_garden_stage_3.glb",
+      "bytes": 190436,
+      "sha256": "ab308a2b6409fc76b1f813dd5dcd2575e099e32c13840b4aae41a4f7b9f6e3eb"
+    },
+    {
+      "path": "art/living_world/models/season_harvestsong.glb",
+      "bytes": 57136,
+      "sha256": "529d67353fce1bb3def197765537f096b5f8a7ec1db5c7650a5ba73cfa04ed56"
+    },
+    {
+      "path": "art/living_world/models/season_highbough.glb",
+      "bytes": 57136,
+      "sha256": "03a90590cfef3f26756d669eb43722d370e5943158bb73f5e234f951e1ff82f3"
+    },
+    {
+      "path": "art/living_world/models/season_seedwake.glb",
+      "bytes": 57136,
+      "sha256": "6d3e7cb3a66a66ed9b34bba618d87ae7bec75d91666516622938a43486c4945f"
+    },
+    {
+      "path": "art/living_world/models/season_stillwater.glb",
+      "bytes": 57136,
+      "sha256": "fa21e459e4343c3cd0bfaab7af707d2bee0f524e5e3a4cf2f0e648ff21c0104b"
+    },
+    {
+      "path": "art/living_world/models/sky_archive_marker.glb",
+      "bytes": 15248,
+      "sha256": "e8a47e3d6aadb49ef60177961047b768edadbf0245737ede68b43a8dc8ff924e"
+    },
+    {
+      "path": "art/living_world/models/windwright_caravan.glb",
+      "bytes": 90472,
+      "sha256": "f858797f600f8ed265148e674344273b3614fc1735205b1331f1555adaa7294c"
+    },
+    {
+      "path": "art/living_world/portraits/hollow_toll.png",
+      "bytes": 3586,
+      "sha256": "fdfa5df01733942b0ef300aa8334f368818144d0063c8f6ca5e8fe69833eb968"
+    },
+    {
+      "path": "art/living_world/portraits/lantern_concord_steward.png",
+      "bytes": 2384,
+      "sha256": "521d9869ef7527b9e9bb215006c81a119c0c0589ea616511d23f96be4a235544"
+    },
+    {
+      "path": "art/living_world/portraits/mossbound_colossus.png",
+      "bytes": 3950,
+      "sha256": "05ba843ab4c9bc9f5ee4a1f75a39f26578ac064a2137a05203b18a9cfbc276ad"
+    },
+    {
+      "path": "art/living_world/portraits/rootsong_archive_steward.png",
+      "bytes": 2499,
+      "sha256": "c88fed4e9e1c6dbe915b433752b7f1ecc98f66b290a2705d9e23ffa5c6eebc24"
+    },
+    {
+      "path": "art/living_world/portraits/skyglass_roc.png",
+      "bytes": 2953,
+      "sha256": "60effa61a9dd2d546aeec4e51d13dd9603da9476b5003fa750d9e281d434b552"
+    },
+    {
+      "path": "art/living_world/portraits/windwright_circle_steward.png",
+      "bytes": 2213,
+      "sha256": "ea2aeae1f937a558f1e99d8628e7ee1f40d0cd69b28bca14cdfade3f3800e97d"
+    },
+    {
+      "path": "art/living_world/sprites/hollow_toll.png",
+      "bytes": 332034,
+      "sha256": "0dff7e988d66254a5c71f94d590bf1b3e821f5579cc35c91b39643a2eff1054f"
+    },
+    {
+      "path": "art/living_world/sprites/lilychime_bloom.png",
+      "bytes": 88457,
+      "sha256": "87bd3a4adbdfa621877d75d132337620c0514fd403f335d3a5f2c7cc11f3c197"
+    },
+    {
+      "path": "art/living_world/sprites/mossbell_crown.png",
+      "bytes": 85858,
+      "sha256": "92ba79c4eefbb5d527c55718fc63fe8a151d207727912df554f95d902089f93d"
+    },
+    {
+      "path": "art/living_world/sprites/mossbound_colossus.png",
+      "bytes": 349878,
+      "sha256": "af74f2660f3d1a0d7bebf17be4563fe5c32f7d9fd6d93f929f3f51f4b258228e"
+    },
+    {
+      "path": "art/living_world/sprites/skyglass_roc.png",
+      "bytes": 279204,
+      "sha256": "5e19c60f86f8e9eccb0d14656c315252c8648ec8a4812c1718f58567c8f70712"
+    },
+    {
+      "path": "art/living_world/vfx/armor_open.png",
+      "bytes": 3359,
+      "sha256": "74548d865c327808c494c1a8f18f7e5588695bf1805493c7aa55533ba42e2224"
+    },
+    {
+      "path": "art/living_world/vfx/resonance_ring.png",
+      "bytes": 5917,
+      "sha256": "9a0ab1ff9f1365a13ec37e3b263bfa83ceea9d758c5fe4c218dcb59967a16f78"
+    },
+    {
+      "path": "art/living_world/vfx/root_sweep.png",
+      "bytes": 2416,
+      "sha256": "e5436da50dfaf2d4da010e443291212c626b8677943efb2b708f35c601a11b42"
+    }
+  ]
+}
