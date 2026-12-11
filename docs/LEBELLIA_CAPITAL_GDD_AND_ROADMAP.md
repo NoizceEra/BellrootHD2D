@@ -117,3 +117,35 @@ See [Lebellia and Underroot expansion ledger](LEBELLIA_UNDERROOT_EXPANSIONS.md).
 
 ## Wave IX — civic gameplay
 LB06/LE04: three enterable local rooms (Hearthroot Inn, Charter Hall, Rootsong Reading Hall), stable door and return positions, readable records and local residents. LB10/LW12: optional seasonal three-station civic trails and a persistent four-season journal album; no shared rewards. LB13/LW14: local historical gear album, actual held versus previously recorded designs, save rollback and filtering. See [Lebellia and Underroot expansion ledger](LEBELLIA_UNDERROOT_EXPANSIONS.md) for verified evidence and remaining shared release gates.
+
+
+## 11. Wave XI LB00-LB15 evidence matrix (2026-12-11; isolated candidate)
+This ledger distinguishes *implemented*, *tested locally*, and *accepted for production*; the owner's 120% target is a quality aspiration, **not** a certification percentage. Base: `502a3a1` (Wave IX `856f75c` plus Wave X escrow audit), development branch `agent/lebellia-lb00-lb15-20261211`. Original integration and production branches remain untouched. Master GDD and species owner sign-off were not available for this run. Do not claim LB16 readiness until LB15 closes.
+
+| ID | Observed state and engineering evidence | Remaining hard acceptance |
+|---|---|---|
+| LB00 | Capital governance/uncertain histories and charter guide written, preserves Great Bell ambiguity and independent kingdoms. | Cross-check Master GDD and explicit owner canon/species sign-off. |
+| LB01 | Streamed capital and unload lifecycle implemented; historical city smoke. | Full current native and device acceptance; perf profiling. |
+| LB02 | Twelve wards, 39 shells, Heartroot atlas and ring-road geometry; historical parity/smoke. | Physical mobile reachability, accessibility, collision parity on actual final candidate. |
+| LB03 | Local Charter of Open Roads testimony, saved flags, rollback and existing story decisions; historical checks. | Cross-save migration and branch replay on final release build. |
+| LB04 | Established Chimecross/Cloudgrove/Willowmere reciprocal travel in local client. | Actual authenticated shared journeys, old-client, reconnect and rendered mobile. |
+| LB05 | Three mouse review costumes/portraits, six-direction? Rig contract uses **eight** directions with 15 frames. Review only; not registered. | Visual owner approval, species rights/canon and runtime sprite/playback testing. |
+| LB06 | Three entered capital-local rooms, guild/inn/archive furniture and exit/streaming smoke from Wave IX. | Shared interior authority, accessibility and real-device acceptance. |
+| LB07 | Sixteen civic resident circuits and original 48s stereo soundscapes, regional unload. | Local listening, audio mix/loop, physical-device FPS and actual occupational/daypart scheduling. |
+| LB08 | Guild services exist, Charter Hall is local-only; server social modules separate. | Real shared guild hall with verified membership, safe cap/moderation and two-client tests. |
+| LB09 | Existing merchant/crafting/bank interfaces; LW09 default-off marketplace and `502a3a1` escrow **read-only** consistency audit. | Hosted escrow recovery, database restore, restricted roles, two-client transaction conservation and actual physical counters. |
+| LB10 | Four seasonal physical displays and saved local three-station civic trails; shared calendar read-only. | Server-issued optional festival/faction activity receipts and anti-replay, guild/non-guild tests. |
+| LB11 | Existing two-stop read-only Chimecross/Reedmarsh caravan timetable and static capital staging. | Moving vehicle/boarding, participant authority, route combat disconnects, economy/conservation and phone tests. |
+| LB12 | Preview-only Mossbound Colossus schedule and in-memory encounter; Wave XI exposes bounded internal eligibility and explicit reward authority denial with regression tests. | Real combat adapter, telegraph UI, payouts under durable receipt transaction, two-client and restart acceptance. |
+| LB13 | Local archive, personal equipment album in Wave IX. | Shared historical ownership ledger, privacy and reconnection tests; never backfill unknown ownership. |
+| LB14 | Northwatch read-only Underroot survey and proposed Brassleaf. | Approved canon, complete map/route/collision/save/shared contracts; no phantom travel. |
+| LB15 | Previous Wave IX native 539/539, server 219/219, Web 94.30MiB are *historical*; Wave X fresh server 222/222. | **HOLD**: full final candidate native/server/Web/mobile, matched live client/server, authenticated two clients, migration/backup/restore, restricted RLS, rollback, actual physical phone tests. |
+
+### Wave XI implementation and release discipline
+- `multiplayer/server/world_lw_boss_lifecycle.js`: added internal `proof()` and `creditSummary()` development inspection, consistent bounded participant counts and *explicit* `reward_available:false`, `receipt_authority:false`. Does not create any endpoint, grant loot, or enable encounters. `test/lb12_boss_readiness.test.js` validates defeat and epoch reset, participant copy isolation and reward nonauthority; focused subset 13/13 passed locally.
+- No live schema changed, no production feature flags, no production route added; all acceptance gaps above stay open until demonstrated.
+- Saved work is a discrete isolated commit and may be reviewed/merged only after appropriate final regression evidence. The owner's later LB16 work is deferred until LB00-LB15 have evidence-based approval.
+
+- Wave XI **full server regression** passed 224/224, exit code 0, 117627 ms. Content validator: CONTENT_CHECK_PASS revision 521b2c56e4cbddfb (51 items, 35 recipes, four shared regions). City native smoke was separately launched; record actual outcome before claiming native acceptance. No hosted launch or production schema migration.
+
+- Native capital civic smoke after importing Godot 4.7.2 resources: normal on-demand streaming **75/75 PASS**, exit 0 (9s). Earlier run with `--qa-eager-rooms` failed four room cache/streaming assertions because eager QA mode retains streamed rooms; that flag is not the standard production configuration. First run before import timed out with missing generated `.godot/imported` resources; fresh Godot headless `--import` completed with exit 0. The two expected negative save rollback tests emit warnings by design. These checks do not substitute for physical phone testing or Web export certification.

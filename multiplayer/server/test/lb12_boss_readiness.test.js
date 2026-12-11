@@ -1,0 +1,31 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict"),{randomUUID}=require("node:crypto");
+const {createLifecycle}=require("../world_lw_boss_lifecycle");
+const S=require("../world_colossus_schedule");
+const actor=()=>({accountId:randomUUID(),characterId:randomUUID()});
+test("LB12 public proof is bounded and explicitly denies reward authority",()=>{
+ let now=1000;const boss=createLifecycle({clock:()=>now,instance:"lebellia_board"});
+ assert.deepEqual(boss.proof(),{event_id:"mossbound_colossus:0",instance:"lebellia_board",status:"active",phase:"rooted",hp:S.HP,max_hp:S.HP,participants:0,eligible:0,reward_available:false,receipt_authority:false});
+ assert.equal(boss.proof().reward_available,false);
+ const a=actor(),b=actor();
+ assert.equal(boss.creditDamage(a,100),true);
+ assert.equal(boss.creditSupport(b,30),true);
+ assert.equal(boss.proof().eligible,0);
+ assert.equal(boss.creditSummary().length,2);
+ for(let i=0;i<5;i++)assert(boss.creditDamage(a,100));
+ assert.equal(boss.proof().status,"defeated");
+ assert.equal(boss.proof().eligible,2);
+ assert.equal(boss.proof().reward_available,false);
+ assert.equal(boss.creditDamage(a,1),false);
+ now=S.PERIOD;
+ assert.equal(boss.proof().participants,0);
+ assert.deepEqual(boss.creditSummary(),[]);
+});
+test("LB12 proof never exposes mutable participant collections",()=>{
+ const boss=createLifecycle({clock:()=>1000}),a=actor();assert(boss.creditDamage(a,1));
+ const report=boss.creditSummary(),view=boss.proof();
+ assert.equal(view.accountId,undefined);
+ report[0].damage=999999;report.push({fake:true});
+ assert.equal(boss.creditSummary()[0].damage,1);
+ assert.equal(boss.snapshot().participant_count,1);
+});
