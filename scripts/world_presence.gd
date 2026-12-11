@@ -28,6 +28,24 @@ var living_view: Node3D
 var living_enabled := false
 var regional_suspended := false
 var unsupported_region := ""
+var settlement_enabled:=false
+var settlement_view:Node3D
+
+func settlement_open()->bool:
+	return is_instance_valid(settlement_view) and settlement_view.is_open()
+
+func _clear_settlement()->void:
+	if is_instance_valid(settlement_view):
+		settlement_view.close()
+		settlement_view.queue_free()
+	settlement_view=null
+
+func _attach_settlement()->void:
+	if not settlement_enabled or joined_map!="chimecross" or is_instance_valid(settlement_view):return
+	settlement_view=preload("res://scripts/world_settlement_view.gd").new()
+	add_child(settlement_view)
+	settlement_view.requested.connect(func(packet:Dictionary):_send(packet))
+
 var economy_ui: CanvasLayer
 var economy_enabled := false
 var social_ui: CanvasLayer
@@ -273,6 +291,7 @@ func _equipped_look() -> String:
 
 func _join_request() -> Dictionary:
 	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"shared_housing":true,"guild_hall":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
+	request["settlements"]=true
 	request["willowmere"]=true
 	request["companion_visual"]=true
 	request["chorling_authority"]=true
@@ -682,6 +701,8 @@ func _send(payload: Dictionary) -> void:
 		socket.send_text(JSON.stringify(payload))
 
 func _clear() -> void:
+	_clear_settlement()
+	settlement_enabled=false
 	_close_home()
 	housing_enabled=false
 	guild_hall_enabled=false
@@ -837,11 +858,18 @@ func _process(delta: float) -> void:
 		_clear()
 		_retry_later()
 		return
-	if home_active() or housing_pending:return
+	if home_active() or housing_pending:
+		if is_instance_valid(settlement_view):settlement_view.set_context(false,Vector2.ZERO)
+		return
 	ui_refresh_elapsed+=delta
 	var refresh_ui:=ui_refresh_elapsed>=0.10
 	if refresh_ui:
 		ui_refresh_elapsed=0.0
+	if refresh_ui and is_instance_valid(settlement_view) and is_instance_valid(game) and is_instance_valid(game.player):
+		var modal:bool=settlement_view.is_open()
+		var other_panel:bool=(is_instance_valid(dungeon_ui) and dungeon_ui.panel.visible) or (is_instance_valid(economy_ui) and economy_ui.panel.visible) or (is_instance_valid(social_ui) and social_ui.panel.visible)
+		var here:Vector2=last_server_position if server_input_mode else Vector2(game.player.global_position.x,game.player.global_position.z)
+		settlement_view.set_context(connected and not awaiting_character and not other_panel and _map_id()=="chimecross" and not game.in_combat() and (modal or not game.input_locked()),here)
 	if refresh_ui and living_view!=null and is_instance_valid(living_view) and game!=null and game.player!=null:
 		living_view.set_player(game.player.global_position)
 		living_view.suppress(dungeon_ui!=null and is_instance_valid(dungeon_ui) and dungeon_ui.panel.visible)
@@ -874,7 +902,7 @@ func _process(delta: float) -> void:
 		if server_input_mode and not awaiting_character and _map_id()==joined_map:
 			var local: Vector3=game.player.global_position
 			motion.record(Time.get_ticks_msec(),Vector2(local.x,local.z))
-			var v: Vector3=game.player.velocity if not get_tree().paused else Vector3.ZERO
+			var v: Vector3=game.player.velocity if not get_tree().paused and not settlement_open() else Vector3.ZERO
 			var direction: Vector2=(Vector2(v.x,v.z)/MotionSync.MAX_SPEED).limit_length(1.0)
 			if motion.should_send(delta,direction) and socket.get_current_outbound_buffered_amount()<8192 and not awaiting_character:
 				input_sequence+=1
@@ -950,6 +978,8 @@ func _receive(data: Dictionary) -> void:
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
+			settlement_enabled="settlements_v1" in data.get("features",[])
+			_attach_settlement()
 			living_enabled = "living_world_v1" in data.get("features", [])
 			if living_enabled:
 				_attach_living()
@@ -1006,6 +1036,8 @@ func _receive(data: Dictionary) -> void:
 			if economy_ui != null and is_instance_valid(economy_ui):
 				economy_ui.queue_free()
 				economy_ui = null
+			_clear_settlement()
+			_attach_settlement()
 			var saved: Dictionary = data.get("character", {})
 			identity = str(saved.get("handle", identity))
 			awaiting_character = false
@@ -1151,6 +1183,16 @@ func _receive(data: Dictionary) -> void:
 		"living_encounter_pulse":
 			if game!=null and game.combat!=null:
 				game.combat.ring(Vector3(float(data.get("x",0)),.15,float(data.get("z",0))),float(data.get("radius",2.8)),Color("ed9864"))
+		"settlement_state":
+			if settlement_enabled:
+				_attach_settlement()
+				if is_instance_valid(settlement_view):settlement_view.apply_state(data)
+		"settlement_personal":
+			if is_instance_valid(settlement_view):settlement_view.apply_personal(data)
+		"settlement_result":
+			if is_instance_valid(settlement_view):settlement_view.apply_result(data)
+		"settlement_error":
+			if is_instance_valid(settlement_view):settlement_view.apply_error(data)
 		"economy_state":
 			_attach_economy()
 			economy_ui.apply_state(data)
