@@ -5,10 +5,31 @@ const B=require("./world_colossus_schedule");
 const {createWorldEncounter}=require("./world_encounter");
 const {content}=require("./world_content");
 const {loadoutFor}=require("./world_loadout");
-function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enabled=false,tacticCooldowns,chorlingCooldowns}={}){
+function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enabled=false,claimRepository=null,tacticCooldowns,chorlingCooldowns}={}){
  if(!(peers instanceof Map)||typeof send!=="function")throw Error("boss_bridge_contract");
  let eventId=null,encounter=null,defeated=null;
  const nearby=new Map(),REWARD=Object.freeze({xp:60,coins:12,item:"root_fibre"});
+ let reconciling=false,lastReconcile=-1;
+ async function reconcile(force=false){
+  if(!enabled||!claimRepository||reconciling)return;
+  const now=clock();if(!force&&lastReconcile>=0&&now-lastReconcile<5000)return;
+  lastReconcile=now;reconciling=true;
+  try{
+   for(const [ws,p]of peers){
+    if(!eligible(p)||peers.get(ws)!==p)continue;
+    const accountId=p.accountId,characterId=p.characterId;
+    let claims;
+    try{claims=await claimRepository.pending({accountId,characterId})}catch{continue}
+    for(const claim of claims.slice(0,32)){
+     if(peers.get(ws)!==p||p.accountId!==accountId||p.characterId!==characterId||!eligible(p))break;
+     try{
+      await onReward(ws,p,{source:B.ID,key:"boss:"+claim.eventId,...REWARD});
+      await claimRepository.markPaid({accountId,characterId,eventId:claim.eventId});
+     }catch{} // Durable pending row survives. Retry at next bounded interval.
+    }
+   }
+  }finally{reconciling=false}
+ }
  const eligible=p=>p?.joined&&p.accountId&&p.characterId&&p.mode==="input_v1"&&p.regionalCombat&&p.livingWorld&&loadoutFor(p).ready;
  function sendBoss(ws,packet){send(ws,{...packet,type:"living_"+packet.type,enemy_id:B.ID})}
  function hide(){
@@ -31,13 +52,16 @@ function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enable
     send:sendBoss,onDefeat:async contributions=>{
      if(defeated===fightId)return;
      defeated=fightId;
-     const attempts=[];
+     const targets=[];
      for(const [ws,p]of nearby){
       const c=contributions.get(p.id);
       if(!eligible(p)||!c||c.accountId!==p.accountId||c.characterId!==p.characterId||!(c.damage>=20||c.support>=20))continue;
-      attempts.push(onReward(ws,p,{source:B.ID,key:"boss:"+fightId,...REWARD}));
+      targets.push({ws,p,accountId:p.accountId,characterId:p.characterId});
      }
-     await Promise.allSettled(attempts);
+     if(claimRepository){
+      try{await claimRepository.record(fightId,targets.map(({accountId,characterId})=>({accountId,characterId})));await reconcile(true)}
+      catch{for(const t of targets)if(peers.get(t.ws)===t.p)send(t.ws,{type:"error",code:"boss_claim_storage_unavailable"})}
+     }else await Promise.allSettled(targets.map(t=>onReward(t.ws,t.p,{source:B.ID,key:"boss:"+fightId,...REWARD})));
     }});
   }
   return encounter;
@@ -53,8 +77,8 @@ function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enable
   return {id:B.ID,event_id:w.event_id,active:w.active&&defeated!==w.event_id,defeated:defeated===w.event_id,
    arena:B.HOME,end_ms:w.end_ms,next_ms:w.next_ms,server_authoritative:true};
  }
- function update(){if(!enabled)return;const fight=ensure();if(!fight)return;refresh();if(defeated!==eventId)fight.update()}
- function onJoin(ws,p){if(!enabled||!eligible(p))return;ensure();refresh()}
+ function update(){if(!enabled)return;void reconcile().catch(()=>{});const fight=ensure();if(!fight)return;refresh();if(defeated!==eventId)fight.update()}
+ function onJoin(ws,p){if(!enabled||!eligible(p))return;ensure();refresh();void reconcile(true).catch(()=>{})}
  function remove(p){if(!encounter)return;for(const [ws,actor]of nearby)if(actor===p){nearby.delete(ws);encounter.onDisconnect(p)}}
  function handle(ws,p,msg){
   if(!enabled||!msg||msg.target_id!==B.ID)return false;

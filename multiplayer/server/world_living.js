@@ -9,7 +9,7 @@ const {board:caravanBoard}=require("./world_lw_caravan");
 const {festivalAt}=require("./world_lw_festival");
 const {createFestivalTrail}=require("./world_lw_festival_activity");
 const {createBossBridge}=require("./world_lw_boss_bridge");
-function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns,festivalEnabled=false,bossEnabled=false,caravanBoardingEnabled=false}){
+function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns,festivalEnabled=false,festivalRepository=null,bossClaimRepository=null,bossEnabled=false,caravanBoardingEnabled=false}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
  const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
  const identity=p=>p.accountId?"account:"+p.accountId:"guest:"+p.id;
@@ -24,8 +24,8 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   throw Error("No safe living-world site: "+map);
  }
  const sites=region.sites.map(([id,name,x,z,item])=>({id,name,...safe(x,z),item}));
- const festivalTrail=createFestivalTrail({clock,enabled:festivalEnabled&&map==="chimecross",stops:[{id:"welcome",name:"Wayfarer welcome",...config.spawn},...sites.slice(0,2).map(s=>({id:s.id,name:s.name,x:s.x,z:s.z}))]});
- const bossBridge=createBossBridge({clock,peers,send,onReward,enabled:bossEnabled&&map==="chimecross",tacticCooldowns,chorlingCooldowns});
+ const festivalTrail=createFestivalTrail({clock,repository:festivalRepository,enabled:festivalEnabled&&map==="chimecross",stops:[{id:"welcome",name:"Wayfarer welcome",...config.spawn},...sites.slice(0,2).map(s=>({id:s.id,name:s.name,x:s.x,z:s.z}))]});
+ const bossBridge=createBossBridge({clock,peers,send,onReward,claimRepository:bossClaimRepository,enabled:bossEnabled&&map==="chimecross",tacticCooldowns,chorlingCooldowns});
  const period=()=>Math.floor(clock()/CYCLE);
  let cycle=period(),complete=false,lastPacket=0,failed=new Map();
  function phase(){return complete?"complete":clock()%CYCLE<region.eventActiveMs?"active":"resting"}
@@ -64,7 +64,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   if(![...peers.values()].some(active)){for(const entry of enemies.values())refreshPeers(entry);bossBridge.update();return}
   sync();bossBridge.update();for(const entry of enemies.values()){refreshPeers(entry);entry.enc.update()}
  }
- function onJoin(ws,p){if(!active(p))return;send(ws,state(p));bossBridge.onJoin(ws,p);for(const entry of enemies.values())refreshPeers(entry)}
+ function onJoin(ws,p){if(!active(p))return;send(ws,state(p));if(festivalTrail.enabled()&&festivalRepository)festivalTrail.hydrate(p).then(()=>{if(peers.get(ws)===p&&active(p))send(ws,state(p))}).catch(()=>send(ws,{type:"error",code:"festival_storage_unavailable"}));bossBridge.onJoin(ws,p);for(const entry of enemies.values())refreshPeers(entry)}
  function remove(p){bossBridge.remove(p);for(const entry of enemies.values())entry.enc.onCharacterSwitch(p);if(participants.get(identity(p))?.p===p)participants.delete(identity(p))}
  function nowTravel(p){const now=clock();if(now-(p.lastLivingTravel||0)<3000)return true;p.lastLivingTravel=now;return false}
  async function handle(ws,p,msg){
@@ -72,11 +72,12 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   const fail=code=>{send(ws,{type:"error",code});return true};
   if(!active(p)||p.economyBusy||p.pendingCharacter||p.accountId&&!loadoutFor(p).ready)return fail("living_unavailable");
   sync();
-  if(msg.type==="living_get"){send(ws,state(p));return true}
+  if(msg.type==="living_get"){if(festivalTrail.enabled()&&festivalRepository)try{await festivalTrail.hydrate(p)}catch{return fail("festival_storage_unavailable")};send(ws,state(p));return true}
   if(msg.type==="living_festival"){
    if(!p.fieldGuideEnabled||!festivalTrail.enabled()||p.livingBusy||peers.get(ws)!==p)return fail("festival_unavailable");
    const now=clock();if(p.lastFestivalAt!==undefined&&now-p.lastFestivalAt<750)return fail("festival_cooldown");
-   const result=festivalTrail.submit(p,msg);if(!result.ok)return fail(result.code);
+   if(festivalRepository)try{await festivalTrail.hydrate(p)}catch{return fail("festival_storage_unavailable")};
+   const result=await festivalTrail.submit(p,msg);if(!result.ok)return fail(result.code);
    p.lastFestivalAt=now;send(ws,{type:"living_festival_result",...result});broadcast();return true;
   }
   if(msg.type==="living_guide"){

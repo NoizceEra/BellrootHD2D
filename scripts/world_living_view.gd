@@ -417,13 +417,14 @@ func _refresh() -> void:
 	if data.is_empty():
 		return
 	var remaining:=int(maxi(0,int(data.get("remaining_ms",0))-(Time.get_ticks_msec()-received))/1000.0)
+	var civic:bool=str(data.get("region",""))=="lebellia"
 	heading.text=str(data.get("name","Region")).to_upper()+" / FIELD NOTES"
 	event_label.text="%s\n%s  %d/%d  •  %d:%02d" % [str(data.get("event","")),str(data.get("phase","")).capitalize(),int(data.get("contributions",0)),int(data.get("goal",2)),int(remaining/60.0),remaining%60]
 	var guide: Dictionary=data.get("field_guide",{})
 	guide_label.visible=not guide.is_empty()
-	lore_button.visible=guide_label.visible
-	tip_button.visible=guide_label.visible
-	bestiary_button.visible=guide_label.visible
+	lore_button.visible=guide_label.visible and not civic
+	tip_button.visible=guide_label.visible and not civic
+	bestiary_button.visible=guide_label.visible and not civic
 	calendar_button.visible=guide_label.visible and guide.get("calendar") is Dictionary
 	var calendar:Variant=guide.get("calendar",{})
 	var activity:Variant=calendar.get("activity",null) if calendar is Dictionary else null
@@ -466,7 +467,10 @@ func _refresh() -> void:
 			closest_enemy=distance
 			target_id=id
 			enemy_name=str(a.label_name)+" %d/%d HP / %s" % [a.hp,a.max_hp,str(a.get_meta("pattern","guardian")).capitalize()]
-	focus_label.text=site_name+("\n"+enemy_name if not enemy_name.is_empty() else "")
+	focus_label.text="Civic trail: visit Lantern Gardens, Heartroot Plaza, then South Commons." if civic else site_name+("\n"+enemy_name if not enemy_name.is_empty() else "")
+	gather.visible=not civic
+	attune.visible=not civic
+	strike.visible=not civic
 	gather.disabled=site_id.is_empty() or claimed
 	attune.text="Retry" if data.get("reward_retry",false) else "Attune"
 	attune.disabled=site_id.is_empty() or (data.get("phase","")!="active" and not data.get("reward_retry",false))

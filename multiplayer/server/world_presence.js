@@ -12,6 +12,7 @@ const { createWorldEncounter }=require("./world_encounter");
 const {SKY_WARDEN}=require("./world_enemy_ai");
 const {createDungeons}=require("./world_dungeons");
 const {createLivingWorld}=require("./world_living");
+const {createCapitalCivic}=require("./world_capital_civic");
 const {createTransport}=require("./world_transport");
 const {createHomeRooms}=require("./world_home_rooms");
 const {createSocialController}=require("./world_social_controller");
@@ -83,7 +84,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   inst.interactables=createWorldInteractables({send:emit,peers,
    onComplete:(participants,revision)=>inst.progression.awardBellActivation(participants,revision)});
   // Capital has no ecology/combat/harvest rewards.
-  inst.living=map==="lebellia"?{update(){},onJoin(){},remove(){},async handle(ws){emit(ws,{type:"error",code:"event_not_in_region"});return true}}:createLivingWorld({map,peers,send:emit,tacticCooldowns,chorlingCooldowns,festivalEnabled:process.env.BELLROOT_SHARED_FESTIVAL_ENABLED==="1",bossEnabled:process.env.BELLROOT_SHARED_COLOSSUS_ENABLED==="1",caravanBoardingEnabled:process.env.BELLROOT_CARAVAN_BOARDING_ENABLED==="1",locked:p=>inst.dungeons.locked(p),onReward:(ws,p,reward)=>inst.progression.awardLiving(ws,p,reward)});
+  inst.living=map==="lebellia"?createCapitalCivic({peers,send:emit,repository:repository?.festival||null,enabled:process.env.BELLROOT_CAPITAL_FESTIVAL_ENABLED==="1"}):createLivingWorld({map,peers,send:emit,tacticCooldowns,chorlingCooldowns,festivalEnabled:process.env.BELLROOT_SHARED_FESTIVAL_ENABLED==="1"&&!!repository?.festival,festivalRepository:repository?.festival||null,bossEnabled:process.env.BELLROOT_SHARED_COLOSSUS_ENABLED==="1"&&!!repository?.boss,bossClaimRepository:repository?.boss||null,caravanBoardingEnabled:process.env.BELLROOT_CARAVAN_BOARDING_ENABLED==="1",locked:p=>inst.dungeons.locked(p),onReward:(ws,p,reward)=>inst.progression.awardLiving(ws,p,reward)});
   instances.set(inst.key,inst);
   return inst;
  }

@@ -1,6 +1,7 @@
 "use strict";
 const DEFAULT_CATALOG=require("./world_economy_catalog");
 const regional=require("./world_regional_market");
+const {recordAcquisitions}=require("./world_lw_discovery_repository");
 const {MAX_COINS}=DEFAULT_CATALOG;
 const {KEY:PROVISION_KEY,bonusFor,validBonus}=require("./world_provisions");
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -9,6 +10,7 @@ const qty=n=>Number.isSafeInteger(n)&&n>=1&&n<=99;
 const safeCoins=n=>Number.isSafeInteger(n)&&n>=0&&n<=MAX_COINS;
 function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
  const {items,recipes,compatible,defaults,active,CAP,STACK}=catalog;
+ const discoveryEnabled=process.env.BELLROOT_DISCOVERY_HISTORY_ENABLED==="1";
  const rows=async(c,q,a=[])=> (await c.query(q,a)).rows;
  const one=async(c,q,a=[])=> (await rows(c,q,a))[0]||null;
  let enabled=false,checked=0,checking=null;
@@ -150,6 +152,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
    validateBag(before,bag,gear);if(purchase)await stock(c,...purchase);
    if(gearSlot)await c.query("UPDATE economy_equipment SET item_id=$3 WHERE character_id=$1 AND slot=$2",[id,gearSlot,gear[gearSlot]]);
    await saveBag(c,id,before,bag);
+   if(discoveryEnabled)await recordAcquisitions(c,id,before,bag);
    if(training)await train(c,id,training.discipline,training.tier);
    const result={signature,action,coins,inventory:bag,equipment:gear,provision_bonus:await provisionBonus(c,id),...(training?{professions:await professions(c,id)}:{})};
    await writeReceipt(c,id,mutation,"economy",result,coins);return result;
@@ -185,7 +188,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
     const coins=row.coins-give.coins+take.coins;if(!safeCoins(coins))fail("economy_coin_limit");
     validateBag(before,bag,gear);plans.push({p,before,bag,coins});
    }
-   for(const plan of plans)await saveBag(c,plan.p.characterId,plan.before,plan.bag);
+   for(const plan of plans){await saveBag(c,plan.p.characterId,plan.before,plan.bag);if(discoveryEnabled)await recordAcquisitions(c,plan.p.characterId,plan.before,plan.bag)}
    const result={signature,action:"trade",settled:true};
    await writeReceipt(c,a.characterId,mutation,"economy_trade",result,plans[0].coins);
    await c.query("UPDATE player_characters SET coins=$2,revision=revision+1,updated_at=now() WHERE character_id=$1",[b.characterId,plans[1].coins]);return result;
