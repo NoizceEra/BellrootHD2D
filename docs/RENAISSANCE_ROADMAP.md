@@ -187,3 +187,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave III - The World Below (2026-12-11)
 - Code 94d97fe7683a6354f5fb566749e48d115b770eb8: native QA charter UI and isolated save transaction, Rootside Refuge blockout, original Quiet Roots ambience. 1085/1085 focused checks and 539/539 full native. No public route, shared progression, production or release acceptance. See docs/underroot/wave03-evidence.md.
+
+
+## Underroot Wave IV - Roads Beneath the Roads (2026-12-11)
+- Code 138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0: standalone three-area native preview, reciprocal routes, residents, discoveries and audio. 369/369 focused checks; 200 stress transitions, four rendered previews, copied charter unchanged. See docs/underroot/wave04-evidence.md. No production or live map changes.

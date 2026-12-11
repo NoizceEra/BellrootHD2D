@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Rootside Refuge standard/Lite rendered blockouts and original Quiet Roots 16-second stereo OGG verified by FFmpeg; decoded peak 0.16918, loop boundary delta 0.00204. Human art/audio review and physical-device measurements remain pending.",
+      "evidence": "Additional original procedural cave dressing and four rendered journey views; still early art, physical-device performance and final visual approval pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
+      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
     },
     {
       "id": "UR00.4",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave III: 1085 focused checks and full native 539/539 passed. Default feature gate, actual native UI, save rollback, validation, reload, and standalone refuge geometry tested. External release tests pending.",
+      "evidence": "Wave IV isolated journey 369/369 and four rendered playback/mute checks. Wave III full native 539/539 remains the latest full suite; Wave IV did not modify existing game modules.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
+      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
     },
     {
       "id": "UR01.1",
@@ -107,12 +107,12 @@
         "UR01.2",
         "UR00.3"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip.",
       "acceptance": "Keyboard/touch, large-text, reduced-motion, no forced tutorial loops.",
-      "evidence": "",
+      "evidence": "Separate native playable preview reads verified synthetic charter; three connected areas and discovery journal. Actual Lebellia onboarding and save integration pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
     },
     {
       "id": "UR01.4",
@@ -152,12 +152,12 @@
         "UR01.4",
         "UR02.1"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
       "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
-      "evidence": "",
+      "evidence": "Reciprocal landing-refuge-trail transitions with proximity, revision, source and adjacency checks; 200 repeated transitions across two profiles. No live region registry or main game integration.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
     },
     {
       "id": "UR02.3",
@@ -210,12 +210,12 @@
         "UR03.1",
         "UR00.1"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.",
       "acceptance": "Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.",
-      "evidence": "",
+      "evidence": "Three provisional Rootside residents with visible figures, two manually selectable shift positions, proximity and original dialogue. No autonomous schedules or final canon approval.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
     },
     {
       "id": "UR03.3",
@@ -228,9 +228,9 @@
       "status": "In progress",
       "deliverable": "Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.",
       "acceptance": "No duplication, time abuse or solo/shared authority leakage; mute/transition works.",
-      "evidence": "Quiet Roots original ambient prototype generated and decoded; not connected to regional playback. Functional services, audio transitions, mute and human listening pending.",
+      "evidence": "Quiet Roots audio loops across preview regions, graphical playback and mute verified, explicit cleanup. No main-game routing or functional merchant/rest services.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
+      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
     },
     {
       "id": "UR03.4",
@@ -255,12 +255,12 @@
       "dependencies": [
         "UR03.4"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Build second traversable field module with underground stream, fungi, vistas and 6 points of interest.",
       "acceptance": "Path readability, collisions, map markers, safe optional routes, no mandatory darkness.",
-      "evidence": "",
+      "evidence": "Standalone Lumenwater Trail blockout, water and luminous vegetation, collision boundaries and four rendered journey views. No live map or encounters.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
     },
     {
       "id": "UR04.2",
@@ -284,12 +284,12 @@
         "UR04.1",
         "UR03.2"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "",
+      "evidence": "Three optional field markers with unique session-only notes; repeated and remote interaction checks. No actual game save or companions.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
     },
     {
       "id": "UR04.4",
