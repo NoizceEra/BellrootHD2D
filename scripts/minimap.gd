@@ -15,10 +15,12 @@ const PEAKS := [Vector3(-20, -52, 3.4), Vector3(-14, -53, 2.6), Vector3(-7, -52,
 	Vector3(87, -53, 4.0), Vector3(95, -52, 3.0), Vector3(101, -44, 2.4), Vector3(236, -53, 3.0), Vector3(243, -52, 4.2),
 	Vector3(251, -53, 3.2), Vector3(272, -52, 3.6), Vector3(280, -53, 2.6), Vector3(188, 52, 3.0), Vector3(196, 53, 2.4), Vector3(-18, -43, 2.2)]
 const BOUNDS := Rect2(-30, -58, 326, 116)
+const Lebellia:=preload("res://scripts/lebellia.gd")
 
 func _to_map(p: Vector3) -> Vector2:
 	if whole:
-		return (Vector2(p.x, p.z) - BOUNDS.position) / BOUNDS.size * size
+		var bounds:=Rect2(360,-54,120,108) if Lebellia.holds(game.player.global_position) else BOUNDS
+		return (Vector2(p.x, p.z) - bounds.position) / bounds.size * size
 	var c: Vector3 = game.player.global_position
 	return size / 2.0 + Vector2(p.x - c.x, p.z - c.z) * (size.x / span)
 
@@ -83,6 +85,17 @@ func _dot(p: Vector3, c: Color, r: float) -> void:
 		draw_circle(m, r, c)
 
 func _draw() -> void:
+	if Lebellia.holds(game.player.global_position):
+		draw_rect(Rect2(Vector2.ZERO,size),Color("304d42"))
+		_area(Rect2(360,-54,120,108),Color("7d8f5d"))
+		for d in Lebellia.layout().get("districts",[]):
+			_area(Rect2(420+float(d.x)-17.5,float(d.z)-14.5,35,29),Color(str(d.color)).darkened(.12))
+		_area(Rect2(403,-17,34,34),Color("cbb68b"))
+		for b in Lebellia.layout().get("buildings",[]):
+			_area(Rect2(420+float(b.x)-float(b.w)/2,float(b.z)-float(b.d)/2,float(b.w),float(b.d)),Color("544433"))
+		for n in Lebellia.layout().get("npcs",[]):_dot(Lebellia.at(float(n.x),float(n.z)),Color("ffe0a1"),3.0)
+		_dot(game.player.global_position,Color.WHITE,4.5)
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))
 	_painted()
 	if not game.flags.warden:                       # the drought has dried the village stream

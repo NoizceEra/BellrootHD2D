@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "region": "lebellia",
+  "spawn": {
+    "x": 420,
+    "z": 45
+  },
+  "bounds": {
+    "minX": 360.5,
+    "maxX": 479.5,
+    "minZ": -53.5,
+    "maxZ": 53.5
+  },
+  "blockers": [
+    {
+      "minX": 367,
+      "maxX": 377,
+      "minZ": -49,
+      "maxZ": -41
+    },
+    {
+      "minX": 387,
+      "maxX": 397,
+      "minZ": -49,
+      "maxZ": -41
+    },
+    {
+      "minX": 367,
+      "maxX": 377,
+      "minZ": -31,
+      "maxZ": -23
+    },
+    {
+      "minX": 387,
+      "maxX": 397,
+      "minZ": -31,
+      "maxZ": -23
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": -49,
+      "maxZ": -41
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": -49,
+      "maxZ": -41
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": -31,
+      "maxZ": -23
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": -31,
+      "maxZ": -23
+    },
+    {
+      "minX": 367,
+      "maxX": 377,
+      "minZ": -13,
+      "maxZ": -5
+    },
+    {
+      "minX": 387,
+      "maxX": 397,
+      "minZ": -13,
+      "maxZ": -5
+    },
+    {
+      "minX": 367,
+      "maxX": 377,
+      "minZ": 5,
+      "maxZ": 13
+    },
+    {
+      "minX": 387,
+      "maxX": 397,
+      "minZ": 5,
+      "maxZ": 13
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": -13,
+      "maxZ": -5
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": -13,
+      "maxZ": -5
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": 5,
+      "maxZ": 13
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": 5,
+      "maxZ": 13
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": 23,
+      "maxZ": 31
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": 23,
+      "maxZ": 31
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": 41,
+      "maxZ": 49
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": 41,
+      "maxZ": 49
+    },
+    {
+      "minX": 411,
+      "maxX": 429,
+      "minZ": -49,
+      "maxZ": -39
+    },
+    {
+      "minX": 401,
+      "maxX": 409,
+      "minZ": -48,
+      "maxZ": -40
+    },
+    {
+      "minX": 431,
+      "maxX": 439,
+      "minZ": -48,
+      "maxZ": -40
+    },
+    {
+      "minX": 402,
+      "maxX": 412,
+      "minZ": 40,
+      "maxZ": 48
+    },
+    {
+      "minX": 428,
+      "maxX": 438,
+      "minZ": 40,
+      "maxZ": 48
+    },
+    {
+      "minX": 367,
+      "maxX": 375,
+      "minZ": 40.5,
+      "maxZ": 47.5
+    },
+    {
+      "minX": 389,
+      "maxX": 397,
+      "minZ": 40.5,
+      "maxZ": 47.5
+    },
+    {
+      "minX": 417,
+      "maxX": 423,
+      "minZ": -3,
+      "maxZ": 3
+    }
+  ],
+  "services": {
+    "market": {
+      "x": 382,
+      "z": 0
+    },
+    "artisan": {
+      "x": 458,
+      "z": 0
+    },
+    "gate": {
+      "x": 420,
+      "z": 33
+    },
+    "guide": {
+      "x": 420,
+      "z": 9
+    }
+  }
+}

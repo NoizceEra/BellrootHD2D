@@ -293,9 +293,9 @@ func _render() -> void:
 					var price:int=int(q.get("unit_price",0))
 					_label("%s / %d available" % [_name(str(q.get("item_id",""))),int(q.get("remaining",0))])
 					_button(body,"Buy 1 / %d Bells (quote)" % price,func():_action("regional_buy",{"profile":q.profile,"item_id":q.item_id,"quantity":1,"quote":q.quote}),int(q.get("remaining",0))<=0 or int(state.get("coins",0))<price)
-			_label("CHIMECROSS TRADING POST")
+			_label(str(state.get("merchant_location","Chimecross Trading Post")).to_upper() if merchant else "REGIONAL MERCHANTS")
 			if not merchant:
-				_label("Return to the Chimecross arrival gate and refresh.")
+				_label("Visit the Chimecross arrival gate or Lebellia Bellmarket and refresh.")
 			for stock in state.get("stock",[]):
 				var id := str(stock.get("id",""))
 				var item: Dictionary = catalog.get(id,{})

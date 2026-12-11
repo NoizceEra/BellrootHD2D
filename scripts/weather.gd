@@ -37,6 +37,7 @@ static func fx_sheet(w: String) -> String:
 	return id
 
 static func zone_at(p: Vector3) -> String:
+	if preload("res://scripts/lebellia.gd").holds(p):return "Lebellia"
 	if Willowmere.holds(p):
 		return Willowmere.NAME
 	if Cloudgrove.holds(p):
@@ -59,6 +60,7 @@ static func of_zone(zone: String, restored: bool) -> String:
 		if Zones.DUNGEONS[id].name == zone:
 			return "clear"
 	match zone:
+		"Lebellia": return "clear"
 		"Willowmere": return "fog"
 		"Cloudgrove": return "wind"
 		"Orchard Boughs": return "wind"

@@ -54,6 +54,7 @@ func _attach_settlement()->void:
 var economy_ui: CanvasLayer
 var economy_enabled := false
 var marketplace_enabled:=false
+var lebellia_calendar:Dictionary={}
 var social_ui: CanvasLayer
 var social_enabled := false
 var housing_enabled:=false
@@ -310,6 +311,7 @@ func _equipped_look() -> String:
 func _join_request() -> Dictionary:
 	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"shared_housing":true,"guild_hall":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
 	request["settlements"]=true
+	request["lebellia"]=true
 	request["marketplace"]=true
 	request["willowmere"]=true
 	request["companion_visual"]=true
@@ -415,6 +417,7 @@ func _map_id() -> String:
 	if game == null or game.player == null:
 		return "chimecross"
 	var p: Vector3=game.player.global_position
+	if preload("res://scripts/lebellia.gd").holds(p):return "lebellia"
 	if Fen.holds(p):
 		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else ""
 	if Cloudgrove.holds(p):
@@ -730,6 +733,7 @@ func _send(payload: Dictionary) -> void:
 		socket.send_text(JSON.stringify(payload))
 
 func _clear() -> void:
+	lebellia_calendar.clear()
 	shared_collection.clear()
 	_clear_settlement()
 	settlement_enabled=false
@@ -1234,6 +1238,11 @@ func _receive(data: Dictionary) -> void:
 			if is_instance_valid(settlement_view):settlement_view.apply_result(data)
 		"settlement_error":
 			if is_instance_valid(settlement_view):settlement_view.apply_error(data)
+		"lebellia_state":
+			if joined_map=="lebellia" and _map_id()=="lebellia":
+				lebellia_calendar=data.duplicate(true)
+				preload("res://scripts/lebellia.gd").decorate_season(game.world,str(data.get("season","")))
+				if is_instance_valid(game.hud.windows) and game.hud.windows.visible and game.hud.windows.mode=="lebellia":game.hud.windows.redraw.call_deferred()
 		"market_result":
 			if marketplace_enabled and is_instance_valid(economy_ui):economy_ui.market_result(data)
 		"market_error":

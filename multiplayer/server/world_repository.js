@@ -116,7 +116,8 @@ function createWorldRepository(pool){
  async function persistPosition(accountId,characterId,{x,z,regionId}){
   checkId(accountId);checkId(characterId);
   if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>5000||Math.abs(z)>5000||
-    typeof regionId!=="string"||!Object.hasOwn(content.regions,regionId))throw Error("invalid_position");
+    typeof regionId!=="string"||(!Object.hasOwn(content.regions,regionId)&&regionId!=="lebellia"))throw Error("invalid_position");
+  if(regionId==="lebellia"){const {mapConfig,standable}=require("./world_movement");if(!standable(mapConfig(regionId),x,z))throw Error("invalid_position")}
   const result=await pool.query("UPDATE player_characters SET pos_x=$3,pos_z=$4,region_id=$5,revision=revision+1,updated_at=now() WHERE account_id=$1 AND character_id=$2 RETURNING revision",[accountId,characterId,x,z,regionId]);
   return result.rows.length===1;
  }

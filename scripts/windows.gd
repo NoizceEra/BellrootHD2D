@@ -5,6 +5,7 @@ const Data := preload("res://scripts/data.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 const Narrative := preload("res://scripts/narrative_copy.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
+const Lebellia := preload("res://scripts/lebellia.gd")
 const LootGuide := preload("res://scripts/loot_guide.gd")
 const Items := preload("res://scripts/items.gd")
 const LodgeLife := preload("res://scripts/lodge_life.gd")
@@ -138,7 +139,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -166,6 +167,7 @@ func redraw() -> void:
 		"journal": _journal()
 		"home": _home()
 		"willow_shop": _willow_shop()
+		"lebellia": _lebellia()
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
@@ -1101,6 +1103,54 @@ func _shared_collection_rows()->void:
 		_text(entries,"%d matching owned entries" % matched,13,Color("c8c0e0"),340.0)
 	search.text_changed.connect(populate)
 	populate.call("")
+
+func _lebellia()->void:
+	var id:=Lebellia.nearby(game.player.global_position)
+	var n:=Lebellia.npc(id)
+	if n.is_empty():
+		_text(body,"Approach a city steward to use services.",14,Color("c8c0e0"),340.0)
+		_button(body,"Close",close,120.0)
+		return
+	hud._heading(body,str(n.name)+" • "+str(n.role),19,Color("ffe08a"))
+	_text(body,"Welcome to the capital. Eight districts surround the Grand Bell Plaza.",14,Color("f4ead4"),340.0)
+	if id=="guide":
+		var atlas:=TextureRect.new()
+		atlas.texture=load("res://art/living_world/lebellia_town.png")
+		atlas.custom_minimum_size=Vector2(320,288)
+		atlas.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		atlas.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		body.add_child(atlas)
+	if id in ["guide","garden","gate"]:
+		var cal:Dictionary=game.shared_presence.lebellia_calendar if is_instance_valid(game.shared_presence) else {}
+		if not cal.is_empty():
+			var festival:Dictionary=cal.get("festival",{})
+			var caravan:Dictionary=cal.get("caravan",{})
+			_text(body,"Shared calendar • "+str(festival.get("name",""))+" • Next: "+str(festival.get("next_name","")),14,Color("ffe08a"),340.0)
+			_text(body,"Lantern Caravan: "+str(caravan.get("from","")).capitalize()+" to "+str(caravan.get("to","")).capitalize()+" • "+str(caravan.get("phase","")).capitalize()+". Existing regional routes remain open.",13,Color("bfe8c0"),340.0)
+			_text(body,"Colossus notice: encounter preview, not yet playable.",13,Color("c8c0e0"),340.0)
+		else:_text(body,"Local seasonal display; shared calendar unavailable.",13,Color("c8c0e0"),340.0)
+	if id=="gate":
+		_text(body,"Wayfarer routes respect discovery and level requirements. Return to Chimecross is free.",13,Color("c8c0e0"),340.0)
+		for destination in Lebellia.route_names(game):
+			var fee:int=0 if destination in ["Chimecross","Willowmere"] else (Lebellia.Cloud.FEE if destination=="Cloudgrove" else game.ferry_fee(destination))
+			_button(body,str(destination)+" • "+("Free" if fee==0 else "%d Chimes" % fee),func():
+				if Lebellia.travel(game,destination):close(),270.0,game.flags.coins>=fee)
+	elif id=="market" or id=="artisan" or id=="guild":
+		var presence:Node=game.shared_presence
+		var verified:bool=is_instance_valid(presence) and presence.uses_authoritative_movement() and not presence.awaiting_character
+		if id=="market" and verified and presence.economy_enabled:
+			_button(body,"Shared Field Satchel",func():close();presence._attach_economy();presence.economy_ui.tabs.select(1);presence.economy_ui.show_panel(),250.0)
+		if id=="market" and verified and presence.marketplace_enabled:
+			_button(body,"Player marketplace",func():close();presence._attach_economy();presence.economy_ui.tabs.select(4);presence.economy_ui.show_panel();presence.economy_ui._render(),250.0)
+		if id=="artisan" and verified and presence.economy_enabled:
+			_button(body,"Shared crafting recipes",func():close();presence._attach_economy();presence.economy_ui.tabs.select(2);presence.economy_ui.show_panel(),250.0)
+		if id=="guild" and verified and presence.social_enabled:
+			_button(body,"Shared guild services",func():close();presence._attach_social();presence.social_ui.show_panel(),250.0)
+		_text(body,"Local travel and journal are available. Shared services require a compatible verified server; merchant and crafting restrictions remain in force.",13,Color("c8c0e0"),340.0)
+	else:
+		for d in Lebellia.layout().get("districts",[]):
+			_text(body,str(d.name)+" • "+str(d.desc),14,Color("bfe8c0"),340.0)
+	_button(body,"Close",close,120.0)
 
 func _collections()->void:
 	hud._heading(body,"Living World Ledger",19,Color("ffe08a"))

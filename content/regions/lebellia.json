@@ -1,0 +1,402 @@
+{
+  "schema": 1,
+  "id": "lebellia",
+  "name": "Lebellia",
+  "center": [
+    420,
+    0
+  ],
+  "size": [
+    120,
+    108
+  ],
+  "arrival": [
+    0,
+    45
+  ],
+  "districts": [
+    {
+      "id": "crown",
+      "name": "Crown Bastion",
+      "x": 0,
+      "z": -36,
+      "color": "#9e6d49",
+      "desc": "Royal court and council"
+    },
+    {
+      "id": "archive",
+      "name": "Rootsong Archive",
+      "x": -38,
+      "z": -36,
+      "color": "#776b9d",
+      "desc": "Lore, discoveries and chronicles"
+    },
+    {
+      "id": "guild",
+      "name": "Guild Quarter",
+      "x": 38,
+      "z": -36,
+      "color": "#537e85",
+      "desc": "Guild halls and adventurer assembly"
+    },
+    {
+      "id": "market",
+      "name": "Bellmarket",
+      "x": -38,
+      "z": 0,
+      "color": "#aa7254",
+      "desc": "Trade and merchant stalls"
+    },
+    {
+      "id": "artisan",
+      "name": "Artisan Row",
+      "x": 38,
+      "z": 0,
+      "color": "#b28a43",
+      "desc": "Crafting and professions"
+    },
+    {
+      "id": "garden",
+      "name": "Lantern Gardens",
+      "x": -38,
+      "z": 36,
+      "color": "#638450",
+      "desc": "Festivals and community"
+    },
+    {
+      "id": "transit",
+      "name": "Wayfarer Gate",
+      "x": 0,
+      "z": 36,
+      "color": "#4e8285",
+      "desc": "Travel to the known world"
+    },
+    {
+      "id": "lodge",
+      "name": "Hearth Quarter",
+      "x": 38,
+      "z": 36,
+      "color": "#a15e5b",
+      "desc": "Chorlings, inns and lodges"
+    }
+  ],
+  "buildings": [
+    {
+      "district": "archive",
+      "x": -48,
+      "z": -45,
+      "w": 10,
+      "d": 8,
+      "h": 4.8,
+      "roof": "#776b9d"
+    },
+    {
+      "district": "archive",
+      "x": -28,
+      "z": -45,
+      "w": 10,
+      "d": 8,
+      "h": 5.5,
+      "roof": "#776b9d"
+    },
+    {
+      "district": "archive",
+      "x": -48,
+      "z": -27,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#776b9d"
+    },
+    {
+      "district": "archive",
+      "x": -28,
+      "z": -27,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#776b9d"
+    },
+    {
+      "district": "guild",
+      "x": 28,
+      "z": -45,
+      "w": 10,
+      "d": 8,
+      "h": 4.8,
+      "roof": "#537e85"
+    },
+    {
+      "district": "guild",
+      "x": 48,
+      "z": -45,
+      "w": 10,
+      "d": 8,
+      "h": 5.5,
+      "roof": "#537e85"
+    },
+    {
+      "district": "guild",
+      "x": 28,
+      "z": -27,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#537e85"
+    },
+    {
+      "district": "guild",
+      "x": 48,
+      "z": -27,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#537e85"
+    },
+    {
+      "district": "market",
+      "x": -48,
+      "z": -9,
+      "w": 10,
+      "d": 8,
+      "h": 4.8,
+      "roof": "#aa7254"
+    },
+    {
+      "district": "market",
+      "x": -28,
+      "z": -9,
+      "w": 10,
+      "d": 8,
+      "h": 5.5,
+      "roof": "#aa7254"
+    },
+    {
+      "district": "market",
+      "x": -48,
+      "z": 9,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#aa7254"
+    },
+    {
+      "district": "market",
+      "x": -28,
+      "z": 9,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#aa7254"
+    },
+    {
+      "district": "artisan",
+      "x": 28,
+      "z": -9,
+      "w": 10,
+      "d": 8,
+      "h": 4.8,
+      "roof": "#b28a43"
+    },
+    {
+      "district": "artisan",
+      "x": 48,
+      "z": -9,
+      "w": 10,
+      "d": 8,
+      "h": 5.5,
+      "roof": "#b28a43"
+    },
+    {
+      "district": "artisan",
+      "x": 28,
+      "z": 9,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#b28a43"
+    },
+    {
+      "district": "artisan",
+      "x": 48,
+      "z": 9,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#b28a43"
+    },
+    {
+      "district": "lodge",
+      "x": 28,
+      "z": 27,
+      "w": 10,
+      "d": 8,
+      "h": 4.8,
+      "roof": "#a15e5b"
+    },
+    {
+      "district": "lodge",
+      "x": 48,
+      "z": 27,
+      "w": 10,
+      "d": 8,
+      "h": 5.5,
+      "roof": "#a15e5b"
+    },
+    {
+      "district": "lodge",
+      "x": 28,
+      "z": 45,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#a15e5b"
+    },
+    {
+      "district": "lodge",
+      "x": 48,
+      "z": 45,
+      "w": 10,
+      "d": 8,
+      "h": 4.2,
+      "roof": "#a15e5b"
+    },
+    {
+      "district": "crown",
+      "x": 0,
+      "z": -44,
+      "w": 18,
+      "d": 10,
+      "h": 8,
+      "roof": "#9e6d49"
+    },
+    {
+      "district": "crown",
+      "x": -15,
+      "z": -44,
+      "w": 8,
+      "d": 8,
+      "h": 7,
+      "roof": "#9e6d49"
+    },
+    {
+      "district": "crown",
+      "x": 15,
+      "z": -44,
+      "w": 8,
+      "d": 8,
+      "h": 7,
+      "roof": "#9e6d49"
+    },
+    {
+      "district": "transit",
+      "x": -13,
+      "z": 44,
+      "w": 10,
+      "d": 8,
+      "h": 5,
+      "roof": "#4e8285"
+    },
+    {
+      "district": "transit",
+      "x": 13,
+      "z": 44,
+      "w": 10,
+      "d": 8,
+      "h": 5,
+      "roof": "#4e8285"
+    },
+    {
+      "district": "garden",
+      "x": -49,
+      "z": 44,
+      "w": 8,
+      "d": 7,
+      "h": 4,
+      "roof": "#638450"
+    },
+    {
+      "district": "garden",
+      "x": -27,
+      "z": 44,
+      "w": 8,
+      "d": 7,
+      "h": 4,
+      "roof": "#638450"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "gate",
+      "name": "Wayfarer Pip",
+      "role": "Travel steward",
+      "x": 0,
+      "z": 33,
+      "sheet": "turtle_bracken"
+    },
+    {
+      "id": "guide",
+      "name": "Warden Bellin",
+      "role": "City guide",
+      "x": 0,
+      "z": 9,
+      "sheet": "owl_archivist"
+    },
+    {
+      "id": "crown",
+      "name": "Steward Talla",
+      "role": "Council",
+      "x": 0,
+      "z": -33,
+      "sheet": "turtle_talla"
+    },
+    {
+      "id": "archive",
+      "name": "Archivist Luma",
+      "role": "Journal and lore",
+      "x": -38,
+      "z": -36,
+      "sheet": "owl_archivist"
+    },
+    {
+      "id": "guild",
+      "name": "Marshal Reed",
+      "role": "Guild services",
+      "x": 38,
+      "z": -36,
+      "sheet": "turtle_talla"
+    },
+    {
+      "id": "market",
+      "name": "Merchant Bracken",
+      "role": "Market guide",
+      "x": -38,
+      "z": 0,
+      "sheet": "turtle_bracken"
+    },
+    {
+      "id": "artisan",
+      "name": "Artificer Finch",
+      "role": "Crafting guide",
+      "x": 38,
+      "z": 0,
+      "sheet": "owl_archivist"
+    },
+    {
+      "id": "garden",
+      "name": "Keeper Moss",
+      "role": "Festival guide",
+      "x": -38,
+      "z": 36,
+      "sheet": "turtle_talla"
+    },
+    {
+      "id": "lodge",
+      "name": "Tamer Aster",
+      "role": "Chorling steward",
+      "x": 38,
+      "z": 36,
+      "sheet": "turtle_bracken"
+    }
+  ]
+}

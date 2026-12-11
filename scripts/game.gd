@@ -24,6 +24,7 @@ const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Fen:=preload("res://scripts/willowmere_fen.gd")
 const Willowmere := preload("res://scripts/willowmere.gd")
+const Lebellia := preload("res://scripts/lebellia.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
 const Look := preload("res://scripts/look.gd")
 const Items := preload("res://scripts/items.gd")
@@ -1075,6 +1076,8 @@ func nearby_prompt() -> String:
 		return ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var city_prompt:=Lebellia.prompt(self)
+	if city_prompt!="":return city_prompt
 	var willow_prompt := Willowmere.prompt(self)
 	if willow_prompt != "":
 		return willow_prompt
@@ -1140,6 +1143,7 @@ func interact() -> void:
 	if input_locked():return
 	if dungeon.interact() or dungeon.inside():
 		return
+	if Lebellia.interact(self):return
 	if Willowmere.interact(self):
 		return
 	var it := nearby_item()
@@ -1248,6 +1252,7 @@ func save_game() -> bool:
 	if Interiors.at(pos) != "":
 		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
 	# Older clients cannot safely load an unknown disconnected island.
+	if Lebellia.holds(pos):pos=Lebellia.RETURN
 	if Willowmere.holds(pos):
 		pos = Willowmere.return_spot()
 	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": flags,

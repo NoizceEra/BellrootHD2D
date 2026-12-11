@@ -1,0 +1,70 @@
+extends SceneTree
+const Main:=preload("res://main.tscn")
+const City:=preload("res://scripts/lebellia.gd")
+const Lite:=preload("res://scripts/lite.gd")
+const Save:=preload("res://scripts/save_store.gd")
+var failures:=0
+var checks:=0
+func check(ok:bool,msg:String)->void:
+	checks+=1
+	if not ok:failures+=1
+	print("PASS " if ok else "FAIL ",msg)
+func _initialize()->void:call_deferred("_run")
+func _run()->void:
+	var qa:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if qa.is_empty() or not DirAccess.dir_exists_absolute(qa):
+		quit(2)
+		return
+	Lite.cached=1
+	var world:=Main.instantiate()
+	root.add_child(world)
+	await process_frame
+	var game:Node=world.game
+	game.save_path=qa.path_join("city.json")
+	game.new_game("hammer")
+	game.started=true
+	game.hud.close_menus()
+	if game.world.arrival.locked():game.world.arrival.finish()
+	check(City.layout().get("districts",[]).size()==8 and City.layout().get("buildings",[]).size()==27,"Eight districts and 27 buildings")
+	check(not world.region_stream.live.has("lebellia"),"Capital unloaded at startup")
+	game.player.global_position=City.GATE
+	check(City.prompt(game).contains("Lebellia"),"Gate interaction exists")
+	check(City.interact(game) and City.holds(game.player.global_position),"Travel enters capital")
+	check(world.region_stream.live.has("lebellia") and game.zone_at(game.player.global_position)=="Lebellia","Region streamed and classified")
+	var city_root:Node3D=world.region_stream.live.lebellia.root
+	check(city_root.get_child_count()>150,"City geometry instantiated")
+	check(city_root.get_node_or_null("lebellia_gate")!=null,"Travel steward instantiated")
+	check(city_root.get_node_or_null("LebelliaParkedCaravan")!=null,"Physical caravan decoration instantiated")
+	var festival:Node=city_root.get_node_or_null("LebelliaFestival")
+	check(is_instance_valid(festival) and festival.get_child_count()==4,"All seasonal displays instantiated")
+	City.decorate_season(world,"Stillwater")
+	check(festival.get_node("Stillwater").visible and not festival.get_node("Seedwake").visible,"Shared calendar selects physical seasonal display")
+	game.player.global_position=City.at(0,9)
+	game.hud.windows.open("lebellia")
+	var atlas_found:=false
+	for child in game.hud.windows.body.find_children("*","TextureRect",true,false):
+		if child.texture!=null and child.texture.resource_path.ends_with("lebellia_town.png"):atlas_found=true
+	check(atlas_found,"City guide renders labeled town atlas")
+	game.hud.windows.close()
+	var save:Dictionary=Save.read(game.save_path)
+	check(save.get("pos",[])==[City.RETURN.x,City.RETURN.z],"Legacy-safe checkpoint returns to Chimecross")
+	game.player.global_position=City.at(0,33)
+	check(City.nearby(game.player.global_position)=="gate","Wayfarer steward proximity")
+	check(not City.travel(game,"Cloudgrove"),"Level gate blocks premature Cloudgrove")
+	check(not City.travel(game,"Starfall Heights"),"Undiscovered waystone blocked")
+	game.hud.windows.open("lebellia")
+	var return_button:Button=null
+	for child in game.hud.windows.body.find_children("*","Button",true,false):
+		if child.text=="Chimecross • Free":return_button=child
+	check(return_button!=null and not return_button.disabled,"Travel UI exposes free return")
+	if return_button!=null:return_button.pressed.emit()
+	check(not City.holds(game.player.global_position) and not world.region_stream.live.has("lebellia"),"Return unloads city")
+	check(game.player.global_position.distance_to(City.RETURN)<.01,"Return uses safe gate")
+	var svg:=FileAccess.get_file_as_string("res://art/living_world/lebellia_town.svg")
+	var img:=Image.new()
+	check(img.load_svg_from_string(svg)==OK and img.get_width()==1280,"Town graphic renders")
+	if not img.is_empty():img.save_png(qa.path_join("lebellia_town.png"))
+	print("LEBELLIA_SMOKE checks=",checks," failures=",failures)
+	world.queue_free()
+	await process_frame
+	quit(1 if failures else 0)

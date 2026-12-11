@@ -119,7 +119,9 @@ func ensure(id:String)->void:
 	else:
 		var first:=world.get_child_count()
 		var first_lamp:int=world.lamps.size()
-		if id=="willowmere":
+		if id=="lebellia":
+			preload("res://scripts/lebellia.gd").build(world)
+		elif id=="willowmere":
 			Willow.build(world)
 		elif id=="willowmere_fen":
 			Fen.build(world)
