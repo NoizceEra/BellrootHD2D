@@ -3,7 +3,7 @@ const {MAP,ANCHOR}=require("./world_settlement_repository");
 function createSettlementController({repository,everyone,send,clock=Date.now}){
  const settlement=repository?.settlement;
  const visible=p=>p?.joined&&p.settlementEnabled&&p.inst?.map===MAP&&!p.homePhase&&!p.inst.dungeons.locked(p);
- const usable=p=>visible(p)&&p.accountId&&p.characterId&&p.economyEnabled&&p.mode==="input_v1"&&!p.pendingCharacter&&p.progressionCharacterId===p.characterId;
+ const usable=p=>visible(p)&&p.accountId&&p.characterId&&p.economyEnabled&&p.mode==="input_v1"&&!p.pendingCharacter&&p.progressionCharacterId===p.characterId&&(p.progressionEpoch??0)===(p.selectionEpoch||0);
  const id=p=>({accountId:p.accountId,characterId:p.characterId});
  const near=p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.hypot(p.x-ANCHOR.x,p.z-ANCHOR.z)<=4;
  const current=(ws,p,epoch,character)=>everyone.get(ws)===p&&visible(p)&&(p.selectionEpoch||0)===epoch&&p.characterId===character;

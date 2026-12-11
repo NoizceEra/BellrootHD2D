@@ -32,7 +32,7 @@ function createSettlementRepository(pool,tx,{clock=Date.now}={}){
   if(!row)fail("settlement_unavailable");return {...publicState(row),season:seasonWindow(clock())};
  }
  async function owner(c,id){
-  if(!UUID.test(id?.accountId||"")||!UUID.test(id?.characterId||""))fail("settlement_account_required");
+  if(typeof id?.accountId!=="string"||typeof id?.characterId!=="string"||!UUID.test(id.accountId)||!UUID.test(id.characterId))fail("settlement_account_required");
   const row=await one(c,"SELECT character_id FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[id.accountId,id.characterId]);
   const account=await one(c,"SELECT status FROM player_accounts WHERE account_id=$1",[id.accountId]);
   if(!row||account?.status!=="active")fail("settlement_account_required");
@@ -53,7 +53,7 @@ function createSettlementRepository(pool,tx,{clock=Date.now}={}){
  }
  async function contribute(id,msg){
   if(msg?.project_id!==ID||!ITEMS.includes(msg.item_id)||!Number.isSafeInteger(msg.quantity)||msg.quantity<1||msg.quantity>CAP||
-    !Number.isSafeInteger(msg.expected_revision)||msg.expected_revision<0||msg.expected_revision>TARGET||!UUID.test(msg.request_id||""))fail("settlement_invalid_request");
+    !Number.isSafeInteger(msg.expected_revision)||msg.expected_revision<0||msg.expected_revision>TARGET||typeof msg.request_id!=="string"||!UUID.test(msg.request_id))fail("settlement_invalid_request");
   const {item_id:item,quantity:n,expected_revision:revision,request_id:nonce}=msg;
   const signature=JSON.stringify([ID,item,n,revision]);
   return tx(async c=>{

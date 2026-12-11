@@ -630,7 +630,7 @@ func _shared_tamer()->void:
 	var active:String=presence.shared_companion()
 	var width:=minf(350.0,get_viewport_rect().size.x-90.0)
 	_text(body,"Shared companions - earned through server quests. Solo friends are separate.",14,Color("bfe8c0"),width)
-	_text(body,"Choose an earned friend, then press T or tap Assist after engaging an enemy. Equipped friend resets on reconnect.",13,Color("c8c0e0"),width)
+	_text(body,"Choose an earned friend, then press T or tap Assist after engaging an enemy. Verified characters retain their selection; guest friends are session-only.",13,Color("c8c0e0"),width)
 	_text(body,"Following: "+str(Data.CHORLINGS.get(active,{}).get("name","None")),15,Color("ffe08a"),width)
 	companion_status=_text(body,"",13,Color("bfe8c0"),width)
 	companion_command=_button(body,"Assist now",func():presence.command_shared_chorling(),160.0,active!="")
@@ -643,6 +643,9 @@ func _shared_tamer()->void:
 		if entry.owned:
 			_button(body,label+(" *" if id==active else ""),func():presence.equip_shared_chorling(id),width,id!=active)
 			_text(body,"Mastery %d / 2 | %s | %d energy | %.0fs" % [int(entry.mastery),str(entry.effect),int(entry.cost),float(entry.cooldown_ms)/1000.0],13,Color("bfe8c0"),width)
+			var form:Variant=entry.get("awakening_preview",null)
+			if form is Dictionary:
+				_text(body,"Awakening preview: %s | %s | Not yet selectable" % [str(form.get("name","")),("Mastery ready" if form.get("status")=="eligible_preview" else "Requires verified mastery 2")],13,Color("ffe08a"),width)
 		else:
 			_text(body,label+" - locked: "+str(entry.quest).replace("_"," ").capitalize()+" %d / %d" % [int(entry.progress),int(entry.required)],13,Color("c8c0e0"),width)
 	if state.is_empty():
@@ -726,7 +729,7 @@ func _tamer() -> void:
 		if LivingWorld.evolved(game.flags,selected):
 			_text(body,"Awakened: enhanced passive (+20% of its original bonus).",14,Color("ffe08a"),width)
 		else:
-			_text(body,"Harmonic awakening: Kindred bond, 100 Chimes and 3 Mist Drops. Speak to Reed in solo play.",13,Color("c8c0e0"),width)
+			_text(body,"Harmonic awakening (local): Kindred bond, 100 Chimes and 3 Mist Drops. Preview: a warmer aura, 12% larger companion and +20% of the original passive bonus. Speak to Reed in solo play.",13,Color("c8c0e0"),width)
 			if npc=="reed-tamer":
 				_button(body,"Awaken companion",func():game.evolve_chorling(selected),200.0,LivingWorld.can_evolve(game.flags,selected) and game.living_service_allowed(npc))
 	else:
@@ -1066,10 +1069,37 @@ func _collections()->void:
 	_text(body,"Bramble goodwill discount: %d%%" % LivingWorld.merchant_discount(game.flags,"bramble"),14,Color("ffe08a"),420.0)
 	hud.divider(body)
 	_text(body,"Heritage restored: %d/%d | Expedition seals: %d/%d" % [Renaissance.restored_count(game.flags),Heritage.SITES.size(),Renaissance.seals(game.flags).size(),Renaissance.CONTRACTS.size()],14,Color("bfe8c0"),420.0)
+	hud._heading(body,"Field discoveries",18,Color("ffd84a"))
+	var discovered_count:=0
+	for site in Heritage.SITES:
+		var status:=Heritage.site_state(game.flags,site)
+		if status!="Unknown":
+			discovered_count+=1
+			_text(body,Heritage.SITES[site].name+" | "+status,14,Color("bfe8c0"),420.0)
+	_text(body,"%d/%d heritage sites discovered. Explore the regional paths and inspect old landmarks; undiscovered names remain hidden." % [discovered_count,Heritage.SITES.size()],13,Color("c8c0e0"),420.0)
+	hud._heading(body,"Optional mysteries (local)",18,Color("ffd84a"))
+	for id in LivingWorld.SECRETS:
+		if not LivingWorld.secret_visible(game.flags,id):continue
+		var secret:Dictionary=LivingWorld.SECRETS[id]
+		_text(body,secret.name+(" | Recorded" if LivingWorld.secret_solved(game.flags,id) else " | Unsolved"),14,Color("ffe08a"),420.0)
+		if LivingWorld.secret_solved(game.flags,id):continue
+		_text(body,secret.question,14,Color("f4ead4"),420.0)
+		_text(body,"Hint: "+secret.hint,13,Color("c8c0e0"),420.0)
+		if not game.secret_available(id):
+			_text(body,"Return to the inspected landmark in solo play to answer.",13,Color("c8c0e0"),420.0)
+		for answer in secret.answers:
+			_button(body,secret.answers[answer],func():game.answer_secret(id,answer),220.0,game.secret_available(id))
 	hud._heading(body,"Chorling collection",18,Color("ffd84a"))
 	for id in Data.CHORLINGS:
-		var status:="Awakened" if LivingWorld.evolved(game.flags,id) else (ChorlingProfiles.rank(game.flags,id) if id in game.flags.chorlings else "Undiscovered")
+		if id not in game.flags.chorlings:
+			continue
+		var status:="Awakened" if LivingWorld.evolved(game.flags,id) else ChorlingProfiles.rank(game.flags,id)
 		_text(body,Data.CHORLINGS[id].name+" | "+status,14,Color("bfe8c0"),420.0)
+	var known_count:=0
+	for id in Data.CHORLINGS:
+		if id in game.flags.chorlings:
+			known_count+=1
+	_text(body,"%d/%d companions befriended" % [known_count,Data.CHORLINGS.size()],13,Color("c8c0e0"),420.0)
 	_text(body,"Oath trial: "+(Renaissance.oath_trial(game.flags).get("title","") if Renaissance.trial_completed(game.flags) else "Not completed"),14,Color("c8c0e0"),420.0)
 
 func _chronicles() -> void:

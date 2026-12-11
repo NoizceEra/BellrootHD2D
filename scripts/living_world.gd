@@ -9,6 +9,20 @@ const MAX_RENOWN:=15
 const WEEK_SECONDS:=604800
 const EVOLUTION_COINS:=100
 const EVOLUTION_MIST:=3
+# LW07: first local-only optional riddle at an existing heritage landmark.
+# No new geometry, lore resolution, XP, materials, or shared rewards.
+const SECRETS:={"garden_bell":{"site":"orchard_marker","name":"The Hidden Garden Bell","question":"Fruit and bare branches alternate on the stone. What does a garden need between harvests?","hint":"The older keeper speaks of a time when the orchards did not bear fruit.","answers":{"rest":"A season of rest","fire":"A season of fire","stone":"A season of stone"},"correct":"rest"}}
+static func secret_visible(flags:Dictionary,id:String)->bool:
+	return SECRETS.has(id) and SECRETS[id].site in flags.get("inspected_sites",[])
+static func secret_solved(flags:Dictionary,id:String)->bool:
+	var lw:Variant=flags.get("living_world",{})
+	return lw is Dictionary and lw.get("secrets",[]) is Array and secret_visible(flags,id) and id in lw.get("secrets",[])
+static func solve_secret(flags:Dictionary,id:String,answer:String)->bool:
+	if not secret_visible(flags,id) or secret_solved(flags,id) or answer!=SECRETS[id].correct:return false
+	var s:=state(flags)
+	if not s.get("secrets") is Array:s.secrets=[]
+	s.secrets.append(id)
+	return true
 static func week(now:float)->int:
 	return maxi(0,int(floor((now+259200.0)/WEEK_SECONDS)))
 static func season(now:float)->String:

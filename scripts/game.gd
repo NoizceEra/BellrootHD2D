@@ -449,6 +449,22 @@ func settlement_delivery(site:String)->bool:
 	hud.banner("Settlement commission","+%d Chimes | %s" % [job.coins,LivingWorld.rank(flags,site)])
 	return true
 
+func secret_available(id:String)->bool:
+	if not LivingWorld.secret_visible(flags,id) or LivingWorld.secret_solved(flags,id):return false
+	if not started or not player.alive or in_combat() or dungeon.inside():return false
+	if is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active()):return false
+	return player.global_position.distance_to(Heritage.SITES[LivingWorld.SECRETS[id].site].at)<=2.1
+
+func answer_secret(id:String,answer:String)->bool:
+	if not secret_available(id):return _deny("Return to the local landmark outside combat")
+	var before:=flags.duplicate(true)
+	if not LivingWorld.solve_secret(flags,id,answer):return _deny("The clue does not match. Read the hint and try again.")
+	if not save_game():
+		flags=before
+		return _deny("Discovery could not be saved")
+	hud.banner("Optional discovery",LivingWorld.SECRETS[id].name+" recorded in your journal")
+	return true
+
 func evolve_chorling(id:String)->bool:
 	if not Data.CHORLINGS.has(id) or not living_service_allowed("reed-tamer"):return _deny("Speak to Reed in solo play")
 	var before:=flags.duplicate(true)

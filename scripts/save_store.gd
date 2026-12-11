@@ -180,13 +180,17 @@ static func valid(data: Variant) -> bool:
 			return false
 	if flags.has("living_world"):
 		var lw:Variant=flags.living_world
-		if not lw is Dictionary or not lw.keys().all(func(k):return k in ["commissions","evolved"]):return false
+		if not lw is Dictionary or not lw.keys().all(func(k):return k in ["commissions","evolved","secrets"]):return false
 		var commissions:Variant=lw.get("commissions",{})
 		if not commissions is Dictionary:return false
 		for site in commissions:
 			var rec:Variant=commissions[site]
 			if not site in ["orchard_marker","root_tablet","fog_milestone","rime_reliquary","storm_lens"] or not rec is Dictionary or rec.size()!=2 or not _whole(rec.get("week",-1)) or not _whole(rec.get("renown",-1),3) or int(rec.renown)>15 or int(rec.renown)%3!=0:return false
 			if not flags.get("restored_sites",[]) is Array or not site in flags.get("restored_sites",[]) or not flags.get("community_tiers",{}) is Dictionary or flags.get("community_tiers",{}).get(site,0)!=3:return false
+		var secrets:Variant=lw.get("secrets",[])
+		if not _text_list(secrets):return false
+		for id in secrets:
+			if id!="garden_bell" or secrets.count(id)!=1 or not flags.get("inspected_sites",[]) is Array or not "orchard_marker" in flags.get("inspected_sites",[]):return false
 		var evolved:Variant=lw.get("evolved",[])
 		if not _text_list(evolved):return false
 		for id in evolved:

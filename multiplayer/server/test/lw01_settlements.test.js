@@ -52,9 +52,10 @@ test("invalid identity, item, quantity, request, insufficient resources and susp
  const {s,r,pool,ids:[a,b]}=await fixture();
  try{
   const before=await s.snapshot(a);
-  for(const bad of [{quantity:0},{quantity:1.5},{quantity:11},{item_id:"w_hammer0"},{item_id:"constructor"},{project_id:"orchard_marker"},{request_id:"bad"},{expected_revision:-1}])
+  for(const bad of [{quantity:0},{quantity:1.5},{quantity:11},{item_id:"w_hammer0"},{item_id:"constructor"},{project_id:"orchard_marker"},{request_id:"bad"},{request_id:[randomUUID()]},{expected_revision:-1}])
    await assert.rejects(s.contribute(a,{...packet(0),...bad}),/settlement_invalid_request/);
   await assert.rejects(s.contribute({...a,characterId:b.characterId},packet(0)),/settlement_account_required/);
+  await assert.rejects(s.contribute({...a,accountId:[a.accountId]},packet(0)),/settlement_account_required/);
   await pool.query("UPDATE character_inventory SET quantity=1 WHERE character_id=$1 AND item_id='iron_bloom'",[a.characterId]);
   await assert.rejects(s.contribute(a,packet(0,2,"iron_bloom")),/settlement_missing_material/);
   assert.equal((await s.snapshot(a)).personal.inventory.root_fibre,before.personal.inventory.root_fibre);
@@ -73,6 +74,7 @@ test("controller denies guests, out-of-range, homes and old clients; broadcasts 
  const ctl=createSettlementController({repository:{settlement:s},everyone,send:(ws,m)=>out.push({ws,...m}),clock:()=>now});
  try{
   await ctl.handle("guest",guest,packet(0));assert.equal(out.at(-1).code,"settlement_account_required");
+  one.selectionEpoch=1;await ctl.handle("one",one,packet(0));assert.equal(out.at(-1).code,"settlement_account_required");one.selectionEpoch=0;
   one.x=0;await ctl.handle("one",one,packet(0));assert.equal(out.at(-1).code,"settlement_out_of_range");one.x=ANCHOR.x;
   await ctl.handle("home",home,packet(0));assert.equal(out.at(-1).code,"settlement_unavailable");
   await ctl.handle("legacy",legacy,packet(0));assert.equal(out.at(-1).code,"settlement_unavailable");
