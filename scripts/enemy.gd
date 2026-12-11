@@ -51,7 +51,20 @@ static func sheet_of(id: String) -> Texture2D:
 		_sheets[id] = sheet
 	return _sheets[id]
 
+static var _deep_sheets:Dictionary={}
 static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
+	if id in ["deep_skeleton","deep_husk","deep_automaton"] and not OS.has_feature("web") and "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():
+		var key:=id+("/lite" if Lite.on() else "/standard")
+		if not _deep_sheets.has(key):
+			var im:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/deep/"+id.trim_prefix("deep_")+".png"))
+			if Lite.on():im.resize(720,384,Image.INTERPOLATE_NEAREST)
+			_deep_sheets[key]=ImageTexture.create_from_image(im)
+		var tex:Texture2D=_deep_sheets[key]
+		var sz:=int(tex.get_height()/8)
+		var f:=AtlasTexture.new()
+		f.atlas=tex
+		f.region=Rect2(col*sz,dir*sz,sz,sz)
+		return f
 	if Data.CHORLINGS.has(id):
 		id=Data.CHORLINGS[id].get("art",id)
 	var key := "%s/%d/%d" % [id, dir, col]
@@ -113,6 +126,21 @@ func init(id: String, at: Vector3, lvl := 1, art: String="") -> void:
 	if Lite.on():       # phones skip drawing the far crowd
 		sprite.visibility_range_end = 40.0
 		plate.visibility_range_end = 30.0
+
+## Reuse actual enemy body, movement and class damage. Candidate IDs never enter global Data.
+func init_deep(id:String,at:Vector3)->void:
+	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	var spec:Dictionary=catalog.FOES[id]
+	init("imp",at,1)
+	set_meta("deep_foe",id)
+	visual_kind="deep_"+str(spec.art)
+	title=spec.name
+	max_hp=80.0 if id=="brass_revenant" else 48.0
+	hp=max_hp
+	damage=10.0 if id=="brass_revenant" else 6.0
+	xp=0
+	speed=1.8
+	sprite.texture=frame_of(visual_kind,0,0)
 
 func is_guardian() -> bool:
 	return Data.ENEMIES[kind].has("guardian")
@@ -272,6 +300,12 @@ func _physics_process(delta: float) -> void:
 	to.y = 0
 	var reach := 0.7 + sprite_scale * 0.5
 	velocity = Vector3.ZERO
+	if has_meta("deep_foe") and target!=null and slam_cd<=0.0 and to.length()<4.0:
+		slam_cd=5.0
+		winding=1.1
+		var radius:=2.4 if str(get_meta("deep_foe"))=="brass_revenant" else 1.5
+		game.combat.enemy_slam(self,target.global_position,radius,damage*1.4,1.1)
+		return
 	if is_guardian() and target != null and slam_cd <= 0.0:
 		slam_cd = 7.0
 		winding = 1.3

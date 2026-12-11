@@ -1,14 +1,18 @@
 extends RefCounted
-## QA coordinate allocation. Not a shared-world region contract.
+## QA coordinates only; reciprocal explicit port graph, not shared-world authority.
 const Landing=preload("res://scripts/underroot/landing.gd")
 const Refuge=preload("res://scripts/underroot/refuge.gd")
 const Life=preload("res://scripts/underroot/refuge_life.gd")
 const Props=preload("res://scripts/underroot/props.gd")
 const Hushbell=preload("res://scripts/underroot/hushbell.gd")
-const IDS:=["underroot_landing","underroot_refuge","underroot_hushbell"]
-const CENTERS:={"underroot_landing":Vector3(650,0,300),"underroot_refuge":Vector3(750,0,300),"underroot_hushbell":Vector3(850,0,300)}
-const NAMES:={"underroot_landing":"Lower Survey Landing","underroot_refuge":"Rootside Refuge","underroot_hushbell":Hushbell.NAME}
+const Deep=preload("res://scripts/underroot/deep_regions.gd")
+const IDS:=["underroot_landing","underroot_refuge","underroot_hushbell","underroot_accord","underroot_lumenwater","underroot_archive"]
+const CENTERS:={"underroot_landing":Vector3(650,0,300),"underroot_refuge":Vector3(750,0,300),"underroot_hushbell":Vector3(850,0,300),"underroot_accord":Vector3(950,0,300),"underroot_lumenwater":Vector3(750,0,400),"underroot_archive":Vector3(950,0,400)}
+const NAMES:={"underroot_landing":"Lower Survey Landing","underroot_refuge":"Rootside Refuge","underroot_hushbell":Hushbell.NAME,"underroot_accord":"Silt Accord","underroot_lumenwater":"Lumenwater Trail","underroot_archive":"Brass Archive"}
+const PORTS:={"west":Vector3(-16,0,0),"east":Vector3(16,0,0),"north":Vector3(0,0,-10),"south":Vector3(0,0,10),"trade":Vector3(-7,0,9)}
+const LINKS:={"underroot_landing":{"west":"lebellia","east":"underroot_refuge"},"underroot_refuge":{"west":"underroot_landing","east":"underroot_hushbell","south":"underroot_lumenwater"},"underroot_hushbell":{"west":"underroot_refuge","east":"underroot_accord"},"underroot_accord":{"west":"underroot_hushbell","east":"underroot_archive","trade":"lebellia_trade"},"underroot_lumenwater":{"north":"underroot_refuge","east":"underroot_archive"},"underroot_archive":{"west":"underroot_lumenwater","north":"underroot_accord"}}
 const RETURN:=Vector3(3,0,8.5)
+const TRADE_GATE:=Vector3(401,0,18)
 static func enabled()->bool:
 	return not OS.has_feature("web") and "--qa-underroot-charter" in OS.get_cmdline_user_args() and "--qa-underroot-routes" in OS.get_cmdline_user_args()
 static func at(pos:Vector3)->String:
@@ -18,35 +22,41 @@ static func at(pos:Vector3)->String:
 		if absf(delta.x)<=21.0 and absf(delta.z)<=14.0:return id
 	return ""
 static func gate(id:String,east:bool)->Vector3:
-	return CENTERS[id]+Vector3(16 if east else -16,0,0)
+	return port(id,"east" if east else "west")
+static func port(id:String,side:String)->Vector3:
+	return CENTERS[id]+PORTS[side]
 static func next_at(pos:Vector3)->String:
 	var id:=at(pos)
 	if id=="":return ""
-	var index:=IDS.find(id)
-	if pos.distance_to(gate(id,false))<=1.8:
-		return "lebellia" if index==0 else IDS[index-1]
-	if index<IDS.size()-1 and pos.distance_to(gate(id,true))<=1.8:return IDS[index+1]
+	for side in LINKS[id]:
+		if pos.distance_to(port(id,side))<=1.8:return LINKS[id][side]
 	return ""
-static func marker(root:Node3D,x:float,label_text:String)->void:
+static func arrival(target:String,source:String)->Vector3:
+	if source=="":source="lebellia"
+	for side in LINKS[target]:
+		if LINKS[target][side]==source:return port(target,side)
+	return Vector3.INF
+static func marker(root:Node3D,at:Vector3,label_text:String)->void:
 	var label:=Label3D.new()
 	label.text=label_text
-	label.position=Vector3(x,2.1,0)
+	label.position=at+Vector3.UP*2.1
 	label.font_size=36
 	label.pixel_size=.009
 	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	root.add_child(label)
-	Props.box(root,Vector3(x,.09,0),Vector3(2.8,.04,3.8),Props.material(Color("#d4bb7c"),.25))
+	Props.box(root,at+Vector3.UP*.09,Vector3(2.8,.04,3.8),Props.material(Color("#d4bb7c"),.25))
 static func build(id:String,lite:bool)->Node3D:
 	if id not in IDS:return null
-	var index:=IDS.find(id)
 	var node:Node3D
-	match index:
-		0:node=Landing.build(lite)
-		1:
+	match id:
+		"underroot_landing":node=Landing.build(lite)
+		"underroot_refuge":
 			node=Refuge.build(lite)
 			Life.decorate(node,0)
-		2:node=Hushbell.build(lite)
+		"underroot_hushbell":node=Hushbell.build(lite)
+		_:node=Deep.build(id,lite)
 	node.position=CENTERS[id]
-	marker(node,-16.0,"Return to Lebellia" if index==0 else "To "+NAMES[IDS[index-1]])
-	if index<IDS.size()-1:marker(node,16.0,"To "+NAMES[IDS[index+1]])
+	for side in LINKS[id]:
+		var target:String=LINKS[id][side]
+		marker(node,PORTS[side],"Return to Lebellia" if target=="lebellia" else "Old trade stair" if target=="lebellia_trade" else "To "+NAMES[target])
 	return node

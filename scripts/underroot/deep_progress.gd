@@ -1,0 +1,54 @@
+extends RefCounted
+## Temporary native expedition ledger. No live inventory or save writes.
+const C=preload("res://scripts/underroot/deep_catalog.gd")
+var done:Dictionary={}
+var bag:Dictionary={}
+var collected:Dictionary={}
+var defeated:Dictionary={}
+func reset()->void:
+	done.clear()
+	bag.clear()
+	collected.clear()
+	defeated.clear()
+func can_craft(id:String)->bool:
+	if not C.RECIPES.has(id):return false
+	var recipe:Dictionary=C.RECIPES[id]
+	if int(bag.get(id,0))>=1:return false
+	for mat in recipe:
+		if int(bag.get(mat,0))<int(recipe[mat]):return false
+	return true
+func craft(id:String)->bool:
+	if not can_craft(id):return false
+	var recipe:Dictionary=C.RECIPES[id]
+	for mat in recipe:bag[mat]=int(bag[mat])-int(recipe[mat])
+	bag[id]=1
+	return true
+func visit(region:String,site:String)->String:
+	if not C.SITES.get(region,{}).has(site):return ""
+	# Gather only at registered site, once per expedition.
+	var material_text:=""
+	if C.GATHER.has(site) and not collected.has(site):
+		collected[site]=true
+		for item in C.GATHER[site]:
+			bag[item]=int(bag.get(item,0))+int(C.GATHER[site][item])
+		material_text=" Survey materials collected (temporary)."
+	for q in C.QUESTS:
+		if q.region!=region or q.site!=site or done.has(q.id):continue
+		if not q.requires.all(func(id):return done.has(id)):continue
+		if q.has("craft") and int(bag.get(q.craft,0))<1 and not craft(q.craft):return "Gather the lantern ingredients at Lumenwater first."
+		done[q.id]=true
+		return q.name+" — "+q.speech+material_text
+	if site=="forge":
+		# Additional recipe operations are intentionally explicit rather than auto-crafting.
+		return "The workbench is ready. The regional recipe catalog is a preview."+material_text
+	return "Survey notes recorded. No further task here yet."+material_text
+func record_defeat(id:String)->bool:
+	if not C.FOES.has(id) or defeated.has(id):return false
+	defeated[id]=true
+	var item:String=C.FOES[id].drop
+	bag[item]=int(bag.get(item,0))+1
+	return true
+func objective()->String:
+	for q in C.QUESTS:
+		if not done.has(q.id):return q.name
+	return "Accord survey complete (temporary)"

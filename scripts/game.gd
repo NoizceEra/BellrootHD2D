@@ -466,21 +466,50 @@ func accept_underroot_charter()->bool:
 func underroot_route_allowed()->bool:
 	return preload("res://scripts/underroot/routes.gd").enabled() and underroot_charter_preview() and preload("res://scripts/underroot/charter.gd").state(flags)=="accepted" and Lebellia.Story.underroot_briefing_status(flags).briefing_available
 
+var deep_progress:=preload("res://scripts/underroot/deep_progress.gd").new()
+func underroot_workbench_allowed()->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	var id:="underroot_accord"
+	return underroot_route_allowed() and started and player.alive and not in_combat() and routes.at(player.global_position)==id and catalog.site_at(id,player.global_position-routes.CENTERS[id])=="forge" and deep_progress.done.has("lantern_craft")
+func underroot_craft(id:String)->bool:
+	if not underroot_workbench_allowed():return false
+	return deep_progress.craft(id)
+func spawn_deep_foes(id:String,group:Node3D)->void:
+	if not underroot_route_allowed() or not "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():return
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
+	for foe in roster.get(id,{}):
+		if deep_progress.defeated.has(foe):continue
+		var e:=Enemy.new()
+		e.game=self
+		e.process_mode=Node.PROCESS_MODE_PAUSABLE
+		group.add_child(e)
+		e.init_deep(foe,routes.CENTERS[id]+roster[id][foe])
+		e.died.connect(_on_enemy_died)
+		enemies.append(e)
 func underroot_route(target_id:String)->bool:
 	var routes=preload("res://scripts/underroot/routes.gd")
 	if not underroot_route_allowed() or not started or not player.alive or in_combat() or dungeon.inside():return false
 	var source:=routes.at(player.global_position)
 	if source=="":
-		if target_id!=routes.IDS[0] or Lebellia.nearby(player.global_position)!="watch":return false
+		var trade:bool=target_id=="underroot_accord" and player.global_position.distance_to(routes.TRADE_GATE)<=1.8 and deep_progress.done.has("report")
+		if not trade and (target_id!=routes.IDS[0] or Lebellia.nearby(player.global_position)!="watch"):return false
 		if not save_game():return _deny("Could not save expedition checkpoint")
 		if not world.region_stream.registry.enable_underroot_preview():return false
+		if trade:source="lebellia_trade"
+		else:deep_progress.reset()
 	elif routes.next_at(player.global_position)!=target_id:return false
 	var arrival:Vector3
-	if target_id=="lebellia":
+	if target_id=="lebellia_trade":
+		if not deep_progress.done.has("report"):return _deny("Complete the Accord survey first")
+		arrival=routes.TRADE_GATE
+	elif target_id=="lebellia":
 		var desk:=Lebellia.npc("watch")
 		arrival=Lebellia.at(float(desk.x),float(desk.z))
 	elif target_id in routes.IDS:
-		arrival=routes.gate(target_id,source!="" and routes.IDS.find(source)>routes.IDS.find(target_id))
+		arrival=routes.arrival(target_id,source)
+		if not arrival.is_finite():return false
 		world.region_stream.ensure(target_id)
 		if not world.region_stream.live.has(target_id):return false
 	else:return false
@@ -492,7 +521,11 @@ func underroot_route(target_id:String)->bool:
 func underroot_interact()->bool:
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var id:=routes.at(player.global_position)
-	if id=="":return false
+	if id=="":
+		if underroot_route_allowed() and player.global_position.distance_to(routes.TRADE_GATE)<=1.8:
+			if not underroot_route("underroot_accord"):hud.toast("Old trade stair — complete the Accord survey")
+			return true
+		return false
 	if not underroot_route_allowed():
 		dungeon._move(routes.RETURN)
 		return true
@@ -509,6 +542,15 @@ func underroot_interact()->bool:
 		var hollow=preload("res://scripts/underroot/hushbell.gd")
 		var resident:=hollow.resident(player.global_position-routes.CENTERS[id])
 		if resident!="":hud.show_dialog(hollow.KEEPERS[resident].name,hollow.KEEPERS[resident].speech)
+	else:
+		var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+		var site:=catalog.site_at(id,player.global_position-routes.CENTERS[id])
+		if site!="":
+			var line:=deep_progress.visit(id,site)
+			if site=="forge" and underroot_workbench_allowed():
+				hud.toast(line)
+				hud.windows.open("underroot_workbench")
+			else:hud.show_dialog(catalog.SITES[id][site].name,line+" | Next: "+deep_progress.objective())
 	return true
 
 func settlement_delivery(site:String)->bool:
@@ -730,6 +772,7 @@ func choose_class(id: String) -> void:
 		shared_presence.activate()
 
 func new_game(id: String) -> void:
+	deep_progress.reset()
 	dungeon.leave(false)
 	player.level = 1
 	player.xp = 0
@@ -1049,6 +1092,14 @@ func cast_slot(i: int) -> bool:
 	return true
 
 func _on_enemy_died(e: Node) -> void:
+	if e.has_meta("deep_foe"):
+		e.dying=.5
+		e.plate.text=""
+		e.respawn=1e9
+		if target==e:target=null
+		if underroot_route_allowed() and deep_progress.record_defeat(str(e.get_meta("deep_foe"))):
+			hud.toast("Temporary survey material recovered")
+		return
 	e.dying = 0.5
 	e.plate.text = ""
 	e.respawn = 1e9 if e.has_meta("belfry") else 25.0
@@ -1101,6 +1152,17 @@ func _item_pos(id: String) -> Vector3:
 
 ## [title, objective, world position of the objective]. Derived from the flags, so any order works.
 func quest_info() -> Array:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if is_instance_valid(player) and routes.at(player.global_position)!="" and underroot_route_allowed():
+		var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+		var current:=routes.at(player.global_position)
+		for q in catalog.QUESTS:
+			if not deep_progress.done.has(q.id):
+				var destination:Vector3=routes.CENTERS[q.region]+catalog.SITES[q.region][q.site].at
+				if current!=q.region:
+					return ["Deep Accord survey","Travel to "+routes.NAMES[q.region]+" — "+q.name,player.global_position]
+				return ["Deep Accord survey",q.name,destination]
+		return ["Deep Accord survey","Survey recorded (temporary)",player.global_position]
 	if dungeon != null and dungeon.inside():
 		return dungeon.objective()
 	if Fen.holds(player.global_position):
@@ -1354,6 +1416,7 @@ func load_game() -> bool:
 	var d: Variant = SaveStore.read(save_path)
 	if not d is Dictionary:
 		return false
+	deep_progress.reset()
 	d["class"] = OLD_CLASSES.get(d.get("class", ""), d.get("class", ""))
 	if not Data.CLASSES.has(d["class"]):
 		return false

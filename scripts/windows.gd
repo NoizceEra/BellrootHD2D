@@ -117,6 +117,9 @@ func _process(_delta: float) -> void:
 	ui_poll=.12
 	if mode in ["companions","tamer"] and is_instance_valid(companion_status):
 		_refresh_companion_status()
+	if mode=="underroot_workbench" and not game.underroot_workbench_allowed():
+		close()
+		return
 	if mode=="willow_shop" and not Interiors.willow_counter(game):
 		close()
 		return
@@ -151,6 +154,7 @@ func _window_stamp()->String:
 		base+="|%s|%s|%s|%s" % [game.flags.chorlings,game.flags.dew,game.flags.get("chorling_bond",{}),ChorlingProfiles.stance(game.flags)]
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
+	if mode=="underroot_workbench":base+="|%s" % str(game.deep_progress.bag)
 	return base
 
 func redraw() -> void:
@@ -159,7 +163,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -188,9 +192,25 @@ func redraw() -> void:
 		"home": _home()
 		"willow_shop": _willow_shop()
 		"lebellia": _lebellia()
+		"underroot_workbench": _underroot_workbench()
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
+
+func _underroot_workbench()->void:
+	if not game.underroot_workbench_allowed():
+		_text(body,"Return to the Accord workbench.",14,Color("d7c6ab"),340.0)
+		return
+	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	_text(body,"Temporary expedition satchel. Nothing here grants permanent gear.",14,Color("d7c6ab"),340.0)
+	for id in catalog.RECIPES:
+		var ingredients:Array[String]=[]
+		for mat in catalog.RECIPES[id]:
+			ingredients.append("%s %d/%d" % [catalog.ITEMS[mat].name,game.deep_progress.bag.get(mat,0),catalog.RECIPES[id][mat]])
+		_text(body,catalog.ITEMS[id].name+" — "+", ".join(ingredients),14,Color("d7c6ab"),340.0)
+		var recipe_id:String=id
+		_button(body,"Craft "+catalog.ITEMS[id].name,func():game.underroot_craft(recipe_id),280.0,game.deep_progress.can_craft(id))
+	_button(body,"Close",close,160.0)
 
 ## A compact illustrated chapter band, using existing original navigation art.
 func _storybook_band() -> void:

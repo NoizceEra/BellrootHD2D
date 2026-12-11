@@ -69,6 +69,13 @@ func _discard(id:String)->void:
 				world.game.enemies.erase(e)
 				if world.game.target==e:
 					world.game.target=null
+	if id in preload("res://scripts/underroot/routes.gd").IDS and is_instance_valid(world.game):
+		for e in group.get_children():
+			if e.has_meta("deep_foe"):
+				e.alive=false
+				e.target=null
+				world.game.enemies.erase(e)
+				if world.game.target==e:world.game.target=null
 	world.remove_child(group)
 	group.queue_free()
 	live.erase(id)
@@ -122,6 +129,9 @@ func ensure(id:String)->void:
 		var first_lamp:int=world.lamps.size()
 		if id=="lebellia":
 			preload("res://scripts/lebellia.gd").build(world)
+			if is_instance_valid(world.game) and world.game.underroot_route_allowed():
+				var routes=preload("res://scripts/underroot/routes.gd")
+				routes.marker(world,routes.TRADE_GATE,"Accord trade stair")
 		elif id=="willowmere":
 			Willow.build(world)
 			load("res://scripts/settlement_ecosystem.gd").build(world,"willowmere")
@@ -141,6 +151,8 @@ func ensure(id:String)->void:
 		world.add_child(group)
 		for n in nodes:
 			n.reparent(group,true)
+		if id in preload("res://scripts/underroot/routes.gd").IDS and is_instance_valid(world.game):
+			world.game.spawn_deep_foes(id,group)
 		_apply_lite(group)
 		live[id]={"root":group,"lamps":world.lamps.slice(first_lamp)}
 		loads+=1
