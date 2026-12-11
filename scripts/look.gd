@@ -12,6 +12,8 @@ const IMAGE_CAP := 40
 const FRAME_CAP := 384
 const HEAD_REGALIA := ["crown", "antlers", "halo", "veil"]
 
+const REGIONAL_PREVIEW:={"survey-lantern-coat":"top","rootside-hearth-apron":"top","rootside-archive-robe":"top","lumenwater-trail-mail":"top","lebellia-civic-coat":"top","cloudgrove-wind-robe":"top","rootglass-greaves":"pants","survey-step-boots":"feet"}
+const REGIONAL_DIR:="res://art/underroot/wardrobe/"
 const CELL := 80
 const OUTFITS := {"robe0": "Cloth Robe", "robe1": "Mistweave Robe", "robe2": "Chorus Vestment",
 	"leather0": "Leather Jerkin", "leather1": "Rootbark Jerkin", "leather2": "Chorus Leathers",
@@ -82,7 +84,7 @@ static func _image(stem: String) -> Image:
 		return _images[stem]
 	var path := stem + ".png"
 	var img:Image
-	if stem.begins_with(REN_OPTIONAL) or stem.begins_with(HER_OPTIONAL):
+	if stem.begins_with(REN_OPTIONAL) or stem.begins_with(HER_OPTIONAL) or (stem.begins_with(REGIONAL_DIR) and not OS.has_feature("web")):
 		if not FileAccess.file_exists(path):
 			return null
 		img=Image.new()
@@ -170,6 +172,30 @@ static func compose(id: String, dir: int, col: int) -> Image:
 	var pose: String = POSES.get(parts[2].left(-1), "cast")
 	var field := FieldWardrobe.decode(sections[1]) if sections.size() > 1 else {}
 	var names := _layer_entries(parts, pose, field)
+	return _compose_layers(names,dir,col)
+
+## Explicit non-persistent candidate wardrobe. No public look-ID or ownership changes.
+static func compose_regional(id:String,dir:int,col:int,choices:Dictionary)->Image:
+	if OS.has_feature("web") or not "--qa-underroot-routes" in OS.get_cmdline_user_args():
+		return compose(id,dir,col)
+	var sections:=id.trim_prefix("look:").split("|",true,1)
+	var parts:=sections[0].split(".")
+	if parts.size()<3 or dir<0 or dir>=8 or col<0 or col>=15:return compose(id,dir,col)
+	var pose:String=POSES.get(parts[2].left(-1),"cast")
+	var field:=FieldWardrobe.decode(sections[1]) if sections.size()>1 else {}
+	var names:=_layer_entries(parts,pose,field)
+	for slot in ["top","pants","feet"]:
+		var piece:Variant=choices.get(slot,"")
+		if not piece is String or REGIONAL_PREVIEW.get(piece,"")!=slot:continue
+		var stem:=REGIONAL_DIR+pose+"_"+str(piece)
+		var colour:=_image(stem)
+		var depth:=_image(stem+"_d")
+		if colour==null or depth==null or colour.get_size()!=Vector2i(CELL*15,CELL*8) or depth.get_size()!=colour.get_size():continue
+		if slot=="top":names[1]=stem
+		else:names.insert(2,stem)
+	return _compose_layers(names,dir,col)
+
+static func _compose_layers(names:Array[String],dir:int,col:int)->Image:
 	var region := Rect2i(col * CELL, dir * CELL, CELL, CELL)
 	var out := PackedByteArray()
 	out.resize(CELL * CELL * 4)

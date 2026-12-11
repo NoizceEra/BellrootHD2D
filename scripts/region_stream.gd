@@ -128,6 +128,11 @@ func ensure(id:String)->void:
 			Cloud._landmark_label(world,preload("res://scripts/lebellia.gd").WILLOW_GATE+Vector3(0,2.0,0),"Lebellia charter ferry")
 		elif id=="willowmere_fen":
 			Fen.build(world)
+		elif id in preload("res://scripts/underroot/routes.gd").IDS:
+			if not is_instance_valid(world.game) or not world.game.underroot_route_allowed():return
+			var preview:=preload("res://scripts/underroot/routes.gd").build(id,Lite.on())
+			if preview==null:return
+			world.add_child(preview)
 		else:
 			world.build_arena(registry.entries[id].builder)
 		var nodes:=world.get_children().slice(first)

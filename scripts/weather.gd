@@ -37,6 +37,9 @@ static func fx_sheet(w: String) -> String:
 	return id
 
 static func zone_at(p: Vector3) -> String:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var candidate:=routes.at(p)
+	if candidate!="" and routes.enabled():return routes.NAMES[candidate]
 	if preload("res://scripts/lebellia.gd").holds(p):return "Lebellia"
 	if Willowmere.holds(p):
 		return Willowmere.NAME
@@ -60,6 +63,7 @@ static func of_zone(zone: String, restored: bool) -> String:
 		if Zones.DUNGEONS[id].name == zone:
 			return "clear"
 	match zone:
+		"Lower Survey Landing","Rootside Refuge": return "clear"
 		"Lebellia": return "clear"
 		"Willowmere": return "fog"
 		"Cloudgrove": return "wind"

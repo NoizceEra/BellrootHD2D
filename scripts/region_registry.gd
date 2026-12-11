@@ -18,7 +18,17 @@ func _init()->void:
 		var d:Dictionary=Zones.DUNGEONS[id]
 		var key:String="dungeon:"+id
 		entries[key]={"id":key,"name":d.name,"kind":"dungeon","version":VERSION,"arrival":Zones.arena(id),"entry_level":d.level,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}
+## Explicit native QA registration only; the default report remains unchanged.
+func enable_underroot_preview()->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if not routes.enabled():return false
+	for id in routes.IDS:
+		entries[id]={"id":id,"name":routes.NAMES[id],"kind":"qa_preview","version":VERSION,"arrival":routes.gate(id,false),"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}
+	return true
+
 func destination(pos:Vector3)->String:
+	var candidate:=preload("res://scripts/underroot/routes.gd").at(pos)
+	if candidate!="" and entries.has(candidate):return candidate
 	# Preserve legacy save and world coordinate classification.
 	if Lebellia.holds(pos):return "lebellia"
 	if Fen.holds(pos):

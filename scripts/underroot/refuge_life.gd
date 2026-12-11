@@ -8,6 +8,7 @@ const PEOPLE:={
 }
 static func position_for(id:String,shift:int)->Vector3:
 	return PEOPLE[id].night if shift==1 else PEOPLE[id].day
+const CLOTHES:={"rest_hall":{"top":"rootside-hearth-apron"},"provisions":{"top":"survey-lantern-coat","feet":"survey-step-boots"},"archive":{"top":"rootside-archive-robe"}}
 static func decorate(parent:Node3D,shift:int)->void:
 	for id in PEOPLE:
 		var p:Dictionary=PEOPLE[id]
@@ -22,6 +23,18 @@ static func decorate(parent:Node3D,shift:int)->void:
 		Props.mesh(n,head,Vector3(0,.97,0),Props.material(Color("#a0b77b")))
 		for side in [-1,1]:
 			Props.box(n,Vector3(side*.18,1.13,.19),Vector3(.12,.12,.09),Props.material(Color("#233c39")))
+		if "--qa-underroot-routes" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
+			for child in n.get_children():child.queue_free()
+			var look=preload("res://scripts/look.gd")
+			var image:=look.compose_regional("look:robe0.none.staff0",0,0,CLOTHES[id])
+			var sprite:=Sprite3D.new()
+			sprite.name="RegionalGarment"
+			sprite.texture=ImageTexture.create_from_image(image)
+			sprite.pixel_size=.025
+			sprite.position.y=1.0
+			sprite.billboard=BaseMaterial3D.BILLBOARD_FIXED_Y
+			sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			n.add_child(sprite)
 		var label:=Label3D.new()
 		label.text=p.name
 		label.font_size=32

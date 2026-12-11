@@ -1353,6 +1353,8 @@ func _lebellia()->void:
 		if game.underroot_charter_preview():
 			if preload("res://scripts/underroot/charter.gd").state(game.flags)=="accepted":
 				_text(body,"Charter accepted. Await the survey route opening.",14,Color("bfe8c0"),340.0)
+				if game.underroot_route_allowed():
+					_button(body,"Enter Underroot survey preview",func():game.underroot_route("underroot_landing"),280.0,true)
 			else:
 				_button(body,"Accept survey charter",func():game.accept_underroot_charter(),240.0,game.underroot_charter_available())
 	if id=="guide":

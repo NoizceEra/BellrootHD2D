@@ -462,6 +462,51 @@ func accept_underroot_charter()->bool:
 		return _deny("Charter could not be saved")
 	hud.toast("Survey charter recorded. No new passage is open.")
 	return true
+## Native QA expansion travel uses real streaming and the real player.
+func underroot_route_allowed()->bool:
+	return preload("res://scripts/underroot/routes.gd").enabled() and underroot_charter_preview() and preload("res://scripts/underroot/charter.gd").state(flags)=="accepted" and Lebellia.Story.underroot_briefing_status(flags).briefing_available
+
+func underroot_route(target_id:String)->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if not underroot_route_allowed() or not started or not player.alive or in_combat() or dungeon.inside():return false
+	var source:=routes.at(player.global_position)
+	if source=="":
+		if target_id!=routes.IDS[0] or Lebellia.nearby(player.global_position)!="watch":return false
+		if not save_game():return _deny("Could not save expedition checkpoint")
+		if not world.region_stream.registry.enable_underroot_preview():return false
+	elif routes.next_at(player.global_position)!=target_id:return false
+	var arrival:Vector3
+	if target_id=="lebellia":
+		var desk:=Lebellia.npc("watch")
+		arrival=Lebellia.at(float(desk.x),float(desk.z))
+	elif target_id in routes.IDS:
+		arrival=routes.gate(target_id,source==routes.IDS[1])
+		world.region_stream.ensure(target_id)
+		if not world.region_stream.live.has(target_id):return false
+	else:return false
+	hud.close_menus()
+	dungeon._move(arrival)
+	hud.toast("Survey preview: "+str(routes.NAMES.get(target_id,"Lebellia")))
+	return true
+
+func underroot_interact()->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var id:=routes.at(player.global_position)
+	if id=="":return false
+	if not underroot_route_allowed():
+		dungeon._move(routes.RETURN)
+		return true
+	var target_id:=routes.next_at(player.global_position)
+	if target_id!="":
+		underroot_route(target_id)
+		return true
+	if id==routes.IDS[1]:
+		var life=preload("res://scripts/underroot/refuge_life.gd")
+		var resident:=life.nearby(player.global_position-routes.CENTERS[id]+Vector3.UP*.65,0)
+		if resident!="":
+			hud.show_dialog(life.PEOPLE[resident].name,life.PEOPLE[resident].speech)
+	return true
+
 func settlement_delivery(site:String)->bool:
 	if not Community.WORKS.has(site) or not living_service_allowed(Community.WORKS[site].npc):return _deny("Speak to the local caretaker in solo play")
 	var before:=flags.duplicate(true)
@@ -1167,6 +1212,7 @@ func interact() -> void:
 	if input_locked():return
 	if dungeon.interact() or dungeon.inside():
 		return
+	if underroot_interact():return
 	if Lebellia.interact(self):return
 	if Willowmere.interact(self):
 		return
@@ -1276,6 +1322,7 @@ func save_game() -> bool:
 	if Interiors.at(pos) != "":
 		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
 	# Older clients cannot safely load an unknown disconnected island.
+	if preload("res://scripts/underroot/routes.gd").at(pos)!="":pos=Lebellia.RETURN
 	if Lebellia.holds(pos):pos=Lebellia.RETURN
 	if Willowmere.holds(pos):
 		pos = Willowmere.return_spot()
@@ -1364,6 +1411,7 @@ func load_game() -> bool:
 			e.visible = false
 	update_world()
 	var saved_position:=Vector3(d.pos[0],0,d.pos[1])
+	if preload("res://scripts/underroot/routes.gd").at(saved_position)!="":saved_position=Lebellia.RETURN
 	world.region_stream.update(saved_position)
 	world.room_stream.update(saved_position)
 	player.global_position = saved_position
@@ -1390,6 +1438,8 @@ func apply_options() -> void:
 		hud.apply_layout()
 
 func _process(delta: float) -> void:
+	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)!="" and not underroot_route_allowed():
+		dungeon._move(Lebellia.RETURN)
 	if get_tree().paused:
 		hud.refresh(delta)
 		return

@@ -64,6 +64,25 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 		_frames[key] = t
 	return _frames[key]
 
+const REGIONAL_ART:=["sporeling","root_crawler","lantern_moth","stream_skitter","hollow_sentinel","mossback_guardian","rootglass_warden","brasswing_scarab","galeveil_ray","fen_lantern_crab"]
+static var _regional_sheets:Dictionary={}
+static func regional_frame(id:String,dir:int,col:int,low_detail:bool=false)->AtlasTexture:
+	if OS.has_feature("web") or not "--qa-underroot-routes" in OS.get_cmdline_user_args() or id not in REGIONAL_ART or dir<0 or dir>=8 or col<0 or col>=15:return null
+	var key:=id+("/lite" if low_detail else "/standard")
+	if not _regional_sheets.has(key):
+		var image:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/creatures/"+id+".png"))
+		var cell:=192 if id=="rootglass_warden" else 96
+		if image==null or image.get_size()!=Vector2i(cell*15,cell*8):return null
+		if low_detail:image.resize(cell*15/2,cell*8/2,Image.INTERPOLATE_NEAREST)
+		if _regional_sheets.size()>=10:_regional_sheets.erase(_regional_sheets.keys().front())
+		_regional_sheets[key]=ImageTexture.create_from_image(image)
+	var sheet:Texture2D=_regional_sheets[key]
+	var size:=int(sheet.get_height()/8)
+	var frame:=AtlasTexture.new()
+	frame.atlas=sheet
+	frame.region=Rect2(col*size,dir*size,size,size)
+	return frame
+
 ## Monsters above level 1 are tougher, hit harder and are worth more.
 func init(id: String, at: Vector3, lvl := 1, art: String="") -> void:
 	kind = id
