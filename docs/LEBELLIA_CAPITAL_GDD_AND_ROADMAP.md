@@ -114,3 +114,6 @@ Open gates: physical mobile/render performance, true positional audio and persis
 
 ## Wave VIII — expansion handoff
 See [Lebellia and Underroot expansion ledger](LEBELLIA_UNDERROOT_EXPANSIONS.md). Cozy original audio R2, smoother staggered resident cadence, and gated read-only Northwatch expedition briefing extend LB07/LB14 without adding new travel or reward authority. Completion and deployment remain evidence-based.
+
+## Wave IX — civic gameplay
+LB06/LE04: three enterable local rooms (Hearthroot Inn, Charter Hall, Rootsong Reading Hall), stable door and return positions, readable records and local residents. LB10/LW12: optional seasonal three-station civic trails and a persistent four-season journal album; no shared rewards. LB13/LW14: local historical gear album, actual held versus previously recorded designs, save rollback and filtering. See [Lebellia and Underroot expansion ledger](LEBELLIA_UNDERROOT_EXPANSIONS.md) for verified evidence and remaining shared release gates.

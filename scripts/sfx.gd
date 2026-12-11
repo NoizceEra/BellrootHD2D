@@ -95,7 +95,7 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
-	if zone=="Lebellia":return "lebellia"
+	if zone in ["Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall"]:return "lebellia"
 	if zone=="Cloudgrove":return "cloudgrove"
 	if zone=="Willowmere":
 		return "willowmere"

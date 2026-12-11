@@ -1255,7 +1255,10 @@ func save_game() -> bool:
 	if Lebellia.holds(pos):pos=Lebellia.RETURN
 	if Willowmere.holds(pos):
 		pos = Willowmere.return_spot()
-	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": flags,
+	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
+	var save_flags:Dictionary=flags.duplicate(false)
+	save_flags.gear_seen=album
+	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": save_flags,
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,
 		"saved_at": int(Time.get_unix_time_from_system())}
@@ -1264,7 +1267,9 @@ func save_game() -> bool:
 	var committed := SaveStore.write(save_path, payload)
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.bellrootMark?.('save:"+("committed" if committed else "failed")+"')")
-	if not committed:
+	if committed:
+		flags.gear_seen=album
+	else:
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
 	return committed
 

@@ -18,6 +18,11 @@ test("Lebellia city geometry matches authored buildings; all stewards reachable"
  if(!visited.has(k)&&standable(cfg,a,b,.5)){visited.add(k);queue.push([a,b]);}
  }}
  for(const n of layout.npcs)assert(visited.has((420+n.x)+","+n.z),n.id);
+ // Local civic stations and three door/return points must remain on safe public streets.
+ for(const [x,z] of [[382,32],[420,14],[420,52],[448,31.9],[448,32.6],[448,-40.1],[448,-39.4],[372,-40.1],[372,-39.4]]){
+  assert(standable(cfg,x,z,.5),`civic approach ${x},${z}`);
+  assert(visited.has(Math.round(x)+","+Math.round(z)),`connected civic approach ${x},${z}`);
+ }
  assert(visited.size>13000);
  const peer={joined:true,mode:"input_v1",x:491,z:0,dx:1,dz:0,lastIntentAt:1000};
  advance(peer,100,1000,cfg);assert(peer.x<=cfg.bounds.maxX);

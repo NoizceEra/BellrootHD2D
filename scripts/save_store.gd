@@ -178,6 +178,8 @@ static func valid(data: Variant) -> bool:
 	for id in FLAG_STRINGS:
 		if flags.has(id) and not flags[id] is String:
 			return false
+	if flags.has("capital_festivals") and not preload("res://scripts/capital_festival.gd").valid(flags.capital_festivals):return false
+	if flags.has("gear_seen") and not preload("res://scripts/local_gear_album.gd").valid(flags.gear_seen):return false
 	if flags.has("living_world"):
 		var lw:Variant=flags.living_world
 		if not lw is Dictionary or not lw.keys().all(func(k):return k in ["commissions","evolved","secrets"]):return false

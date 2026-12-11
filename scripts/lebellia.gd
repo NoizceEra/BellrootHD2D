@@ -10,6 +10,7 @@ const DATA_PATH:="res://content/regions/lebellia.json"
 const Cloud:=preload("res://scripts/cloudgrove.gd")
 const Willow:=preload("res://scripts/willowmere.gd")
 const Story:=preload("res://scripts/lebellia_story.gd")
+const Festival:=preload("res://scripts/capital_festival.gd")
 const Dressing:=preload("res://scripts/lebellia_dressing.gd")
 const WILLOW_GATE:=Vector3(-97,0,-60)
 static var cached:Dictionary={}
@@ -36,6 +37,8 @@ static func npc(id:String)->Dictionary:
 		if n.id==id:return n
 	return {}
 static func prompt(game:Node)->String:
+	var festival_prompt:=Festival.prompt(game)
+	if festival_prompt!="":return festival_prompt
 	var id:=nearby(game.player.global_position)
 	if id=="entry":return "[E]  Lebellia wayfarer gate"
 	if id!="":return "[E]  "+str(npc(id).get("name","City steward"))+" — "+str(npc(id).get("role",""))
@@ -79,6 +82,7 @@ static func travel(game:Node,id:String)->bool:
 	if id=="Willowmere":return move(game,Willow.landing())
 	return move(game,game.WAYSTONES[id]+Vector3(0,0,1.2),game.ferry_fee(id))
 static func interact(game:Node)->bool:
+	if Festival.interact(game):return true
 	var id:=nearby(game.player.global_position)
 	if id=="":return false
 	if not available(game):
@@ -230,6 +234,7 @@ static func build(world:Node)->void:
 		world._cyl(at(44,z,.25),1.2,1.4,.5,wall,10)
 		world._cyl(at(44,z,.85),.7,1.1,.7,world.mats.brick,10)
 	_festival_models(world)
+	Festival.build(world)
 	# Four planted pockets frame the central square; small details keep streets legible.
 	for x in [-13.0,13.0]:
 		for z in [-13.0,13.0]:
@@ -259,6 +264,7 @@ static func build(world:Node)->void:
 		Willow._resident(world,str(r[0]),stops[0],str(r[1]),"lebellia_ambient_"+str(r[0]),stops)
 	for n in data.get("npcs",[]):
 		Willow._resident(world,str(n.sheet),at(float(n.x),float(n.z)),str(n.name)+" — "+str(n.role),"lebellia_"+str(n.id))
+	load("res://scripts/interiors.gd").build_capital_doors(world)
 	Cloud._landmark_label(world,ARRIVAL+Vector3(0,2.4,0),"Lebellia • Wayfarer Gate")
 static func build_entry(world:Node)->void:
 	Cloud._landmark_label(world,GATE+Vector3(0,2.3,0),"Lebellia wayfarer gate")

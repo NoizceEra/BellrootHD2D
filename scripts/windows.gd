@@ -1075,6 +1075,37 @@ func _willow_shop()->void:
 				Fen.transaction(game,func():return Fen.buy(game.flags,id)),115.0,game.flags.coins>=Fen.SHOP[id])
 	_button(body,"Close",close,120.0)
 
+func _local_gear_album()->void:
+	var album:=preload("res://scripts/local_gear_album.gd")
+	var recorded:Array=album.history(game.flags)
+	var owned:Array=album.owned(game.flags)
+	hud.divider(body)
+	hud._heading(body,"Equipment album — local",18,Color("ffd84a"))
+	_text(body,"%d/%d known gear designs • %d currently held" %[recorded.size(),album.total(),owned.size()],14,Color("bfe8c0"),420.0)
+	_text(body,"Includes equipment observed in local saves, plus current holdings. Gear acquired and lost before the first checkpoint cannot be reconstructed. No shared-account gear or rewards.",13,Color("c8c0e0"),420.0)
+	var search:=LineEdit.new()
+	search.placeholder_text="Filter local equipment album"
+	search.max_length=64
+	search.custom_minimum_size=Vector2(200,44)
+	body.add_child(search)
+	var entries:=VBoxContainer.new()
+	body.add_child(entries)
+	var populate:=func(query:String):
+		for child in entries.get_children():
+			entries.remove_child(child)
+			child.queue_free()
+		var matched:=0
+		for id in recorded:
+			var name:String=Items.ITEMS[id].name
+			if not query.strip_edges().to_lower() in name.to_lower():continue
+			matched+=1
+			var row:=_row(entries,6)
+			_icon_in(row,Items.ITEMS[id].icon,28)
+			_text(row,name+(" | Held" if id in owned else " | Recorded"),14,Color("bfe8c0"),280.0)
+		_text(entries,"%d matching local designs"%matched,13,Color("c8c0e0"),340.0)
+	search.text_changed.connect(populate)
+	populate.call("")
+
 func _shared_collection_rows()->void:
 	if not is_instance_valid(game.shared_presence) or not game.shared_presence.uses_authoritative_movement():return
 	var snapshot:Dictionary=game.shared_presence.shared_collection
@@ -1124,6 +1155,12 @@ func _lebellia()->void:
 			var records:=Lebellia.Story.recovered(game.flags)
 			_text(body,"Recovered regional accounts: "+str(records.size())+". Only evidence you personally found is included.",13,Color("bfe8c0"),340.0)
 			_button(body,"Open collections and field journal",func():open("journal","",5),270.0)
+	if id=="guild":_text(body,"Visit Charter Hall in the Guild Quarter for local civic records.",13,Color("bfe8c0"),340.0)
+	if id=="archive":_text(body,"Rootsong Reading Hall has additional local records; enter through its marked door.",13,Color("bfe8c0"),340.0)
+	if id in ["garden","commons"]:
+		hud._heading(body,"CIVIC FESTIVAL TRAIL",17,Color("ffe08a"))
+		_text(body,Lebellia.Festival.description(game.flags,Time.get_unix_time_from_system()),14,Color("bfe8c0"),340.0)
+		_text(body,"Visit the three marked lantern stations in order. This is an optional local journal activity; no items, XP, or shared rewards.",13,Color("c8c0e0"),340.0)
 	if id=="watch":
 		hud._heading(body,"UNDERROOT • EXPEDITION BRIEFING",17,Color("ffe08a"))
 		_text(body,Lebellia.Story.underroot_brief(game.flags),14,Color("f4ead4"),340.0)
@@ -1194,6 +1231,11 @@ func _collections()->void:
 			_text(body,"Return to "+str(secret.location)+" in solo play to answer.",13,Color("c8c0e0"),420.0)
 		for answer in secret.answers:
 			_button(body,secret.answers[answer],func():game.answer_secret(id,answer),220.0,game.secret_available(id))
+	hud._heading(body,"Lebellia festival album (local)",18,Color("ffd84a"))
+	_text(body,Lebellia.Festival.description(game.flags,Time.get_unix_time_from_system()),14,Color("bfe8c0"),420.0)
+	_text(body,"%d/4 seasonal traditions recorded" % Lebellia.Festival.completed(game.flags),13,Color("c8c0e0"),420.0)
+	for i in 4:
+		if Lebellia.Festival.record(game.flags,i).get("completed",false):_text(body,Lebellia.Festival.NAMES[i]+" | Commemorated",14,Color("ffe08a"),420.0)
 	hud._heading(body,"Chorling collection",18,Color("ffd84a"))
 	for id in Data.CHORLINGS:
 		if id not in game.flags.chorlings:
@@ -1206,6 +1248,7 @@ func _collections()->void:
 			known_count+=1
 	_text(body,"%d/%d companions befriended" % [known_count,Data.CHORLINGS.size()],13,Color("c8c0e0"),420.0)
 	_text(body,"Oath trial: "+(Renaissance.oath_trial(game.flags).get("title","") if Renaissance.trial_completed(game.flags) else "Not completed"),14,Color("c8c0e0"),420.0)
+	_local_gear_album()
 	_shared_collection_rows()
 
 func _chronicles() -> void:
