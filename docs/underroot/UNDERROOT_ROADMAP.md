@@ -143,3 +143,17 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 - UR04.1: Mnemonic Annex quiet library chamber, actual native streamed route and guarded access; blockout only, broader network and final environmental art pending.
 - UR05.1: UNAA-XII optional awakening after original six beats, four bounded archive records via physical interactions, save/reload in isolated QA save and archive UI verified. No global progression or shared entitlement.
 - UR06.1: UNAA-XII awakens at Brass Archive; damaged index in new annex provides future plot clue without resolving old civilization or Bell origins. Actual Lantern Vault dungeon still outstanding.
+
+
+## Wave X ? The Promise of Tomorrow (2026-12-11)
+- UR00.1: Act II GDD establishes preservation dilemma and future Roads That Remember leads; no maker/age/Bell origin claim. Final source and owner canon review remain.
+- UR00.2: Eight native QA regions, Vault requires four memory records, legacy region IDs unchanged, dependency-validated act save schema and gate-aware routing; shared authority pending.
+- UR00.4: Wave X 2306 focused checks across nine suites, zero final failures; full native regression 539/539 passed; total 2845 overlapping checks.
+- UR01.3: Updated regional objective and travel chart for eighth region and locked Vault; physical touch, large-text and reduced-motion certification outstanding.
+- UR02.2: 100 actual Annex/Vault round trips, each with safe mainland checkpoint write/read; final game reload, no boss respawn after completion. Not 100 actual full reloads or all-route/device coverage; shared authority pending.
+- UR04.3: Four-record gate, preservation choice, archive and act failed-write fault injection verified with intact prior checkpoint and retry. Isolated native scope only.
+- UR05.1: Act II four sequential steps and two preservation choices implemented and verified; durable isolated save, no gear/coin/XP grant. Future dialogue effects planned.
+- UR05.3: Native archive, act advancement and final choice failed-write rollback tested by blocking .tmp path; actual previous checkpoint retained and retry successful. PostgreSQL, concurrent replay and production recovery remain planned.
+- UR06.1: Actual streamed Lantern Vault with three contiguous chambers, partitions, walkability and reciprocal entrance, locked until four records. Noncombat and separately gated combat paths. Visual blockout, no party/shared parity or independent final art review.
+- UR06.2: Vault Custodian actual enemy spawn, provisional two-phase ring telegraph, existing Bellstaff ability damage and defeat signal verified. Fixture finishing damage used; not all-class balance or full encounter playthrough.
+- UR07.1: Previous UNAA, Deep Accord and Hushbell focused regressions passed; full native regression 539/539 passed; total 2845 overlapping checks. No content freeze or shared/Web certification yet.

@@ -212,3 +212,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave IX ? UNAA-XII (2026-12-11)
 - Code 510eacbdb3454300b114e4499c5f8bcdcf2a97e5: original friendly navigator, awakening and isolated durable archive, seventh region, local minimap and route chart. 1138 focused checks passed. Full native regression 539/539 passed; total 1677 overlapping checks. See docs/underroot/UNAA_XII_GDD.md and wave09-evidence.md. No production change.
+
+
+## Underroot Wave X ? The Promise of Tomorrow (2026-12-11)
+- Code 7cf5b6a27d93f54d052828a93d7c3a27e9a88610: eighth region, three-chamber Vault, Custodian encounter, durable preservation choice, 100 actual round trips, 2306 focused checks. Full native regression 539/539 passed; total 2845 overlapping checks. See docs/underroot/ACT_II_GDD.md and wave10-evidence.md. No production change.

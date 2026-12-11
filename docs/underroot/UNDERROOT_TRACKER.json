@@ -23,9 +23,9 @@
       "status": "In progress",
       "deliverable": "Reconcile Master GDD, DECISIONS, M24 and Lebellia testimony; list conflicts and approved facts.",
       "acceptance": "Trace every story claim; no Great Bell origin resolution or Silent Root retcon.",
-      "evidence": "Vault Narrative GDD and World and Multiplayer GDD reconciled against existing chapter constraints; external Google Drive Master GDD still not reviewed. No new canon locked.",
+      "evidence": "Act II GDD establishes preservation dilemma and future Roads That Remember leads; no maker/age/Bell origin claim. Final source and owner canon review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR00.2",
@@ -37,9 +37,9 @@
       "status": "In progress",
       "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
       "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
-      "evidence": "Seven native QA regions, awakening-locked Mnemonic Annex, reciprocal graph and tested shortest-hop guidance; existing trade stair retained. No new public/shared shortcuts.",
+      "evidence": "Eight native QA regions, Vault requires four memory records, legacy region IDs unchanged, dependency-validated act save schema and gate-aware routing; shared authority pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR00.3",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave IX 1138 focused checks across seven suites, zero failures. Full native regression 539/539 passed; total 1677 overlapping checks.",
+      "evidence": "Wave X 2306 focused checks across nine suites, zero final failures; full native regression 539/539 passed; total 2845 overlapping checks.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR01.1",
@@ -110,9 +110,9 @@
       "status": "In progress",
       "deliverable": "Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip.",
       "acceptance": "Keyboard/touch, large-text, reduced-motion, no forced tutorial loops.",
-      "evidence": "Actual Underroot minimap and seven-node route chart, objective points to reachable gate; locked annex shown. Chart is schematic, external exits and filters need further integration; device review pending.",
+      "evidence": "Updated regional objective and travel chart for eighth region and locked Vault; physical touch, large-text and reduced-motion certification outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR01.4",
@@ -155,9 +155,9 @@
       "status": "In progress",
       "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
       "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
-      "evidence": "Seven guarded native regions including awakened-only annex; no off-graph route, reciprocal travel, old six-map quest and Hushbell regressions pass.",
+      "evidence": "100 actual Annex/Vault round trips, each with safe mainland checkpoint write/read; final game reload, no boss respawn after completion. Not 100 actual full reloads or all-route/device coverage; shared authority pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR02.3",
@@ -287,9 +287,9 @@
       "status": "In progress",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "Three optional field markers with unique session-only notes; repeated and remote interaction checks. No actual game save or companions.",
+      "evidence": "Four-record gate, preservation choice, archive and act failed-write fault injection verified with intact prior checkpoint and retry. Isolated native scope only.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR04.4",
@@ -317,9 +317,9 @@
       "status": "In progress",
       "deliverable": "Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes.",
       "acceptance": "Branch flags validated; no lore contradiction, repeat reward or mandatory grind.",
-      "evidence": "UNAA-XII optional awakening after original six beats, four bounded archive records via physical interactions, save/reload in isolated QA save and archive UI verified. No global progression or shared entitlement.",
+      "evidence": "Act II four sequential steps and two preservation choices implemented and verified; durable isolated save, no gear/coin/XP grant. Future dialogue effects planned.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR05.2",
@@ -347,9 +347,9 @@
       "status": "Planned",
       "deliverable": "Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence.",
       "acceptance": "Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback.",
-      "evidence": "",
+      "evidence": "Native archive, act advancement and final choice failed-write rollback tested by blocking .tmp path; actual previous checkpoint retained and retry successful. PostgreSQL, concurrent replay and production recovery remain planned.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR05.4",
@@ -377,9 +377,9 @@
       "status": "In progress",
       "deliverable": "Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit.",
       "acceptance": "Party/solo route clarity, collision parity, no sealed exit, independent art review.",
-      "evidence": "UNAA-XII awakens at Brass Archive; damaged index in new annex provides future plot clue without resolving old civilization or Bell origins. Actual Lantern Vault dungeon still outstanding.",
+      "evidence": "Actual streamed Lantern Vault with three contiguous chambers, partitions, walkability and reciprocal entrance, locked until four records. Noncombat and separately gated combat paths. Visual blockout, no party/shared parity or independent final art review.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "510eacbdb3454300b114e4499c5f8bcdcf2a97e5"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR06.2",
@@ -392,9 +392,9 @@
       "status": "In progress",
       "deliverable": "Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs.",
       "acceptance": "All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests.",
-      "evidence": "Rootglass Warden original atlas, three health-threshold phases, windup/recovery, dodgeable warning rings, cooldowns and single temporary reward; 567/567 combat checks. Five callings/two tiers, authored boss abilities, shared combat and balancing remain pending.",
+      "evidence": "Vault Custodian actual enemy spawn, provisional two-phase ring telegraph, existing Bellstaff ability damage and defeat signal verified. Fixture finishing damage used; not all-class balance or full encounter playthrough.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "0aa04973d2f11217d941d189f093a843cc6344ae"
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR06.3",
@@ -436,9 +436,9 @@
       "status": "Planned",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "",
+      "evidence": "Previous UNAA, Deep Accord and Hushbell focused regressions passed; full native regression 539/539 passed; total 2845 overlapping checks. No content freeze or shared/Web certification yet.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
     },
     {
       "id": "UR07.2",
