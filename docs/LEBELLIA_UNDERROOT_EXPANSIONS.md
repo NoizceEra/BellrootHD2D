@@ -52,3 +52,14 @@ Baseline Wave VIII 07d4857 fully verified: native selftest zero failures, server
 - Remaining: shared festivals, player interior instances, Colossus combat/vitals/payout, moving regional transit, shared ownership history/market recovery, full Underroot survey region. No hosted migrations, production changes or paid resources. The user-approved overnight campaign continues from the verified Git checkpoint; check jobs before working on the same branch.
 
 Wave IX verified: full native 539/539 and previous capital smoke 40/40; full server 219/219 and content check passed; final revised civic suite 75/75, final focused server 12/12, four final rendered captures, final Web 98,877,586 bytes (94.30 MiB). Full regression began before the final decorative furniture and station-position refinement; those changes passed final focused tests and export. Godot civic smoke reports 9 ObjectDB instances and 2 resources at exit; cleanup review remains open. Production not promoted.
+
+
+## Wave X — escrow recovery preflight (2026-12-11, isolated candidate)
+- Branch `agent/lw10-recovery-20261211` based on verified Wave IX `856f75c`; integration checkout preserved, generated imports/backups untouched.
+- Implemented `multiplayer/server/world_lw_market_recovery_audit.js`: bounded, read-only consistency audit for staged LW09 escrow. Reports duplicate listing IDs, malformed seller/buyer/status, unsupported materials, invalid quantity/price/expiry, overdue open listings, and per-item units still reserved in open/return-pending escrow. No automatic inventory/coin mutation, network endpoint, browser permissions or live migration.
+- `test/lw_recovery_audit.test.js` focused suite 3/3 passing. Complete server regression is separately running; don't equate targeted passing with production certification.
+- Recovery remains **HOLD** until actual consistent DB snapshot audit, transaction/receipt conservation under concurrent buy/cancel/expiry, encrypted backup/restore, hosted role checks and actual two-client mobile/Web validation. Boss, caravans and shared festivals remain preview-only where specified. Never promote this inspection utility as completed live escrow recovery.
+
+- Full server pass in fresh worktree initially recorded 144/161 passing and 17 failing due to missing local `pg-mem` dev dependency (not an acceptance result); rerun uses pre-existing integration worktree node_modules via `NODE_PATH`, without installs or downloads. Record its exact final outcome before integration.
+
+- Corrected full server run with existing integration `node_modules` via `NODE_PATH`: **222/222 passing**, exit code 0, 109022 ms; isolated worktree did not install any dependency. This is server regression only; no hosted PostgreSQL restoration, native/Web export, physical-device or complete production gate verification.

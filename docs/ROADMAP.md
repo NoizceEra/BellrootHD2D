@@ -211,3 +211,7 @@ Dedicated [capital GDD and milestone ledger](LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md
 
 ## Lebellia and Underroot expansions — Wave VIII
 See [LE01–LE08 and UR00–UR07](LEBELLIA_UNDERROOT_EXPANSIONS.md) for staged development, acceptance and overnight handoff. Current implementation is cozy audio R2, resident cadence and gated read-only expedition briefing; full Living World and release gates remain separate.
+
+
+### Wave X recovery preflight — isolated development candidate
+See [Lebellia and Underroot expansion ledger](LEBELLIA_UNDERROOT_EXPANSIONS.md). LW15 read-only escrow reconciliation checks and focused tests added; hosted recovery and full release certification remain HOLD. No production deployment implied.
