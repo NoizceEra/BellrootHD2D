@@ -1,6 +1,8 @@
 extends Node3D
 ## Render-only shared restoration. No local flag/bag writes, no collision.
 signal requested(packet: Dictionary)
+signal kitchen_requested
+const STEWARD_LINES := ["The garden needs willing paws. Bring root fibre or iron bloom.","The seedlings have taken root. Help raise the lantern.","The lantern is lit. One final effort will restore the garden.","The garden is restored. The communal kitchen is open."]
 const PROJECT := "chimecross_resting_garden"
 const ANCHOR := Vector3(14,0,8)
 const STAGES := ["Awaiting restoration","Planted garden beds","Communal lanterns","Harvest celebration"]
@@ -29,6 +31,8 @@ var nearby:=false
 var refresh_at:=0
 var pending_at:=0
 var heading:Label
+var kitchen:Button
+var steward:Label
 var panel_theme:Theme
 var panel_style:StyleBoxFlat
 
@@ -95,6 +99,7 @@ func _ready()->void:
 	body.add_theme_constant_override("separation",8)
 	scroll.add_child(body)
 	summary=_label(body)
+	steward=_label(body)
 	progress=ProgressBar.new()
 	progress.max_value=60
 	progress.custom_minimum_size.y=22
@@ -115,6 +120,11 @@ func _ready()->void:
 	donate=_button(body,"Contribute",_donate)
 	notice=_label(body)
 	retry=_button(body,"Retry same contribution",_retry)
+	kitchen=_button(body,"Open communal kitchen",func():
+		if kitchen.disabled:return
+		close()
+		kitchen_requested.emit())
+	kitchen.hide()
 	var footer:=HBoxContainer.new()
 	layout.add_child(footer)
 	_button(footer,"Refresh",_refresh)
@@ -185,6 +195,7 @@ func apply_state(data:Dictionary)->void:
 	if points<0 or points>60 or stage!=floori(points/20.0) or revision<0 or revision>60:return
 	if revision<int(state.get("revision",-1)):return
 	var old_stage:=int(state.get("stage",-1))
+	if revision==int(state.get("revision",-1)) and int(data.get("season",{}).get("start_ms",0))<int(state.get("season",{}).get("start_ms",0)):return
 	state=data.duplicate(true)
 	marker.show()
 	marker.text="Shared Resting Garden • %d / 60" % points
@@ -219,6 +230,13 @@ func _render()->void:
 	summary.text="%s\n%d / 60 restoration points\n" % [STAGES[stage],points]
 	summary.text+=("Daily remaining: %d\nRoot Fibre: %d • Iron Bloom: %d" % [remaining,int(inventory.get("root_fibre",0)),int(inventory.get("iron_bloom",0))]) if valid_personal else "Read-only or refreshing shared inventory."
 	progress.value=points
+	steward.text="Garden steward: "+STEWARD_LINES[stage]
+	var season:Dictionary=state.get("season",{})
+	if not season.is_empty():steward.text+="\nSeason: %s | Next: %s" % [str(season.get("name","")),str(season.get("next_name",""))]
+	var faction:Dictionary=personal.get("faction",{}) if valid_personal else {}
+	if not faction.is_empty():steward.text+="\n%s ? %s (%d)" % [str(faction.get("name","")),str(faction.get("rank","")),int(faction.get("points",0))]
+	kitchen.visible=stage==3
+	kitchen.disabled=not valid_personal or not nearby or not bool(personal.get("can_contribute",false)) or not pending.is_empty()
 	var item:=str(material.get_selected_metadata())
 	var n:=quantity.get_selected_id()
 	donate.disabled=not nearby or not valid_personal or not bool(personal.get("can_contribute",false)) or not pending.is_empty() or points+n>60 or n>remaining or n>int(inventory.get(item,0))

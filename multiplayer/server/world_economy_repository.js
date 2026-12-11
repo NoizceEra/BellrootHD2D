@@ -1,5 +1,6 @@
 "use strict";
 const DEFAULT_CATALOG=require("./world_economy_catalog");
+const regional=require("./world_regional_market");
 const {MAX_COINS}=DEFAULT_CATALOG;
 const {KEY:PROVISION_KEY,bonusFor,validBonus}=require("./world_provisions");
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -85,23 +86,40 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   const updated=await one(c,"UPDATE player_characters SET coins=$2,revision=revision+1,updated_at=now() WHERE character_id=$1 RETURNING revision",[id,coins]);
   await c.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,$3,$4,$5)",[mutation,id,kind,updated.revision,JSON.stringify(result)]);
  }
- async function stock(c,i,amount){
+ async function stockInfo(c,i){
   let row=await one(c,"SELECT remaining,restock_at FROM economy_stock WHERE item_id=$1 FOR UPDATE",[i.id]);
   const now=Date.now();
   if(!row){await c.query("INSERT INTO economy_stock(item_id,remaining,restock_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[i.id,i.stock,new Date(now+3600000)]);row=await one(c,"SELECT remaining,restock_at FROM economy_stock WHERE item_id=$1 FOR UPDATE",[i.id])}
   let remaining=Number(row.remaining),restock=new Date(row.restock_at);
   if(restock.getTime()<=now){remaining=i.stock;restock=new Date(now+3600000)}
+  if(Number(row.remaining)!==remaining||new Date(row.restock_at).getTime()!==restock.getTime())await c.query("UPDATE economy_stock SET remaining=$2,restock_at=$3 WHERE item_id=$1",[i.id,remaining,restock]);
+  return {remaining,restock,now};
+ }
+ async function stock(c,i,amount){
+  const {remaining,restock}=await stockInfo(c,i);
   if(remaining<amount)fail("economy_out_of_stock");
   await c.query("UPDATE economy_stock SET remaining=$2,restock_at=$3 WHERE item_id=$1",[i.id,remaining-amount,restock]);
  }
+ async function regionalQuotes(profile){
+  if(!Object.hasOwn(regional.PROFILES,profile))fail("economy_regional_profile");
+  return tx(async c=>{const out=[];for(const item of [...regional.PROFILES[profile].materials].sort()){const info=await stockInfo(c,items[item]);out.push(regional.quote(profile,item,info.remaining,info.restock.getTime(),info.now,0))}return out});
+ }
  async function mutate(identity,action,data,mutation){
-  if(!["buy","sell","craft","equip","unequip","eat"].includes(action))fail("economy_invalid_action");
-  const signature=JSON.stringify([action,data.item_id||null,data.quantity??null,data.slot||null]);
+  if(!["buy","sell","craft","equip","unequip","eat","regional_buy"].includes(action))fail("economy_invalid_action");
+  const signature=JSON.stringify([action,data.item_id||null,data.quantity??null,data.slot||null,...(action==="regional_buy"?[data.profile,data.quote]:[])]);
   return tx(async c=>{
    const row=await lock(c,identity),id=row.character_id,old=await receipt(c,id,mutation,"economy",signature);if(old)return old;
    const gear=await init(c,row),before=await inventory(c,id),bag={...before};let coins=row.coins;
    const i=items[data.item_id];let purchase=null,gearSlot=null,training=null;
-   if(action==="eat"){
+   if(action==="regional_buy"){
+    const profile=Object.hasOwn(regional.PROFILES,data.profile)?regional.PROFILES[data.profile]:null;
+    if(!profile||!profile.materials.includes(data.item_id)||!qty(data.quantity)||data.quantity>10||typeof data.quote!=="string"||data.quote.length!==64)fail("economy_regional_quote_stale");
+    const info=await stockInfo(c,i),current=regional.quote(data.profile,i.id,info.remaining,info.restock.getTime(),info.now,0);
+    let cost;try{cost=regional.validateQuote(current,data)}catch{fail("economy_regional_quote_stale")}
+    if(coins<cost)fail("economy_insufficient_coins");
+    delta(bag,i.id,data.quantity);coins-=cost;
+    await c.query("UPDATE economy_stock SET remaining=$2,restock_at=$3 WHERE item_id=$1",[i.id,info.remaining-data.quantity,info.restock]);
+   }else if(action==="eat"){
     const bonus=bonusFor(data.item_id);
     if(!bonus||!active(i)||i.provision!==true||data.quantity!==undefined&&data.quantity!==1)fail("economy_invalid_provision");
     if(await provisionBonus(c,id))fail("economy_provision_active");
@@ -178,6 +196,6 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   const stock=Object.fromEntries(stockRows.map(r=>[r.item_id,new Date(r.restock_at).getTime()<=Date.now()?items[r.item_id]?.stock||0:Number(r.remaining)]));
   return Object.values(items).filter(i=>i.buy).map(i=>({id:i.id,remaining:stock[i.id]??i.stock}));
  }
- return {ready,snapshot,currentEquipment,mutate,settle,validateOffer,market};
+ return {ready,snapshot,currentEquipment,mutate,settle,validateOffer,market,regionalQuotes};
 }
 module.exports={createEconomyRepository};

@@ -32,7 +32,7 @@ test("settlement ledger progresses through three stages, private daily limit is 
  try{
   assert(await s.ready());assert.equal((await s.snapshot()).state.stage,0);
   const p=packet(0);let x=await s.contribute(a,p);
-  assert.equal(x.state.points,10);assert.equal(x.personal.inventory.root_fibre,20);assert.equal(x.personal.daily_remaining,0);
+  assert.equal(x.state.points,10);assert.equal(x.personal.inventory.root_fibre,20);assert.equal(x.personal.daily_remaining,0);assert.equal(x.personal.faction.rank,"Ally");assert.equal(x.personal.faction.points,10);
   x=await s.contribute(a,p);assert(x.duplicate);assert.equal(x.state.points,10);assert.equal(x.personal.inventory.root_fibre,20);
   await assert.rejects(s.contribute(a,{...p,quantity:9}),/settlement_receipt_conflict/);
   await assert.rejects(s.contribute(extra,packet(1,1)),/settlement_daily_limit/);
@@ -40,7 +40,7 @@ test("settlement ledger progresses through three stages, private daily limit is 
   assert.equal((await s.snapshot(b)).personal.inventory.root_fibre,30);
   x=await s.contribute(b,packet(1));assert.equal(x.state.stage,1);
   x=await s.contribute(c,packet(2));assert.equal(x.state.stage,1);
-  nextDay();x=await s.contribute(extra,packet(3));assert.equal(x.state.stage,2);
+  nextDay();x=await s.contribute(extra,packet(3));assert.equal(x.state.stage,2);assert.equal(x.personal.faction.points,20);
   x=await s.contribute(b,packet(4,10,"iron_bloom"));assert.equal(x.state.points,50);
   x=await s.contribute(c,packet(5));assert.equal(x.state.stage,3);assert(x.state.complete);
   await assert.rejects(s.contribute(a,packet(6,1)),/settlement_goal_limit/);

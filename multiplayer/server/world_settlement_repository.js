@@ -2,6 +2,8 @@
 // Global shared project. Existing character row lock protects all inventory writers.
 // Lock order: character -> project -> daily budget. No transaction locks other characters.
 const {content,active}=require("./world_content");
+const {recognition}=require("./world_faction_reputation");
+const {seasonWindow}=require("./world_season_calendar");
 const {mapConfig,standable}=require("./world_movement");
 const ID="chimecross_resting_garden",MAP="chimecross",ANCHOR=Object.freeze({x:14,z:8});
 const TARGET=60,CAP=10,ITEMS=Object.freeze(["root_fibre","iron_bloom"]);
@@ -27,7 +29,7 @@ function createSettlementRepository(pool,tx,{clock=Date.now}={}){
  }
  async function state(c=pool,lock=false){
   const row=await one(c,"SELECT points,revision FROM settlement_projects WHERE project_id=$1"+(lock?" FOR UPDATE":""),[ID]);
-  if(!row)fail("settlement_unavailable");return publicState(row);
+  if(!row)fail("settlement_unavailable");return {...publicState(row),season:seasonWindow(clock())};
  }
  async function owner(c,id){
   if(!UUID.test(id?.accountId||"")||!UUID.test(id?.characterId||""))fail("settlement_account_required");
@@ -42,7 +44,8 @@ function createSettlementRepository(pool,tx,{clock=Date.now}={}){
  async function personal(c,id,utcDay){
   const inventory={};
   for(const item of ITEMS)inventory[item]=Number((await one(c,"SELECT quantity FROM character_inventory WHERE character_id=$1 AND item_id=$2",[id.characterId,item]))?.quantity||0);
-  return {utc_day:utcDay,daily_remaining:CAP-await used(c,id,utcDay),inventory};
+  const total=await one(c,"SELECT COALESCE(SUM(points),0) AS total FROM settlement_daily WHERE project_id=$1 AND account_id=$2",[ID,id.accountId]);
+  return {utc_day:utcDay,daily_remaining:CAP-await used(c,id,utcDay),inventory,faction:recognition(Number(total.total))};
  }
  async function snapshot(id=null){
   if(!id)return {state:await state()};
@@ -71,7 +74,7 @@ function createSettlementRepository(pool,tx,{clock=Date.now}={}){
    if(have===n)await c.query("DELETE FROM character_inventory WHERE character_id=$1 AND item_id=$2",[id.characterId,item]);
    else await c.query("UPDATE character_inventory SET quantity=$3 WHERE character_id=$1 AND item_id=$2",[id.characterId,item,have-n]);
    await c.query("INSERT INTO settlement_daily(project_id,account_id,utc_day,points) VALUES($1,$2,$3,$4) ON CONFLICT(project_id,account_id,utc_day) DO UPDATE SET points=EXCLUDED.points",[ID,id.accountId,utcDay,spent+n]);
-   const after=publicState(await one(c,"UPDATE settlement_projects SET points=points+$2,revision=revision+1,updated_at=now() WHERE project_id=$1 RETURNING points,revision",[ID,n]));
+   const after={...publicState(await one(c,"UPDATE settlement_projects SET points=points+$2,revision=revision+1,updated_at=now() WHERE project_id=$1 RETURNING points,revision",[ID,n])),season:seasonWindow(clock())};
    const updated=await one(c,"UPDATE player_characters SET revision=revision+1,updated_at=now() WHERE character_id=$1 RETURNING revision",[id.characterId]);
    await c.query("INSERT INTO mutation_receipts(mutation_id,character_id,kind,committed_revision,result) VALUES($1,$2,'settlement',$3,$4)",[nonce,id.characterId,updated.revision,JSON.stringify({signature,accepted:n})]);
    return {state:after,personal:await personal(c,id,utcDay),duplicate:false,accepted:n};

@@ -8,7 +8,7 @@ function createSettlementController({repository,everyone,send,clock=Date.now}){
  const near=p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.hypot(p.x-ANCHOR.x,p.z-ANCHOR.z)<=4;
  const current=(ws,p,epoch,character)=>everyone.get(ws)===p&&visible(p)&&(p.selectionEpoch||0)===epoch&&p.characterId===character;
  const error=(ws,code,request_id)=>send(ws,{type:"settlement_error",code,...(typeof request_id==="string"&&request_id.length<=36?{request_id}:{})});
- const publish=(state)=>{for(const [ws,p]of everyone)if(visible(p)&&state.revision>(p.settlementRevision??-1)){p.settlementRevision=state.revision;send(ws,{type:"settlement_state",...state})}};
+ const publish=(state)=>{for(const [ws,p]of everyone)if(visible(p)&&state.revision>=(p.settlementRevision??-1)&&(state.revision>(p.settlementRevision??-1)||Number(state.season?.start_ms)>(p.settlementSeason??-Infinity))){p.settlementRevision=state.revision;p.settlementSeason=Number(state.season?.start_ms);send(ws,{type:"settlement_state",...state})}};
  let refreshing=null,lastRefresh=-Infinity;
  function update(){
   if(!settlement||refreshing||clock()-lastRefresh<3000||![...everyone.values()].some(visible))return;
