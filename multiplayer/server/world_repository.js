@@ -36,6 +36,25 @@ function createWorldRepository(pool){
  const social=require("./world_social_repository").createSocialRepository(pool,tx);
  // Reserved server-only preference record, excluded from public quest progress.
  const companionKey="_server_companion_selection";
+ const formPrefix="_server_chorling_form_";
+ async function setCompanionForm(accountId,characterId,id,awakened){
+  checkId(accountId);checkId(characterId);
+  const kits=require("./world_chorlings").KITS,forms=require("./world_chorling_awakenings").FORMS;
+  if(typeof id!=="string"||!Object.hasOwn(forms,id)||typeof awakened!=="boolean")throw Error("chorling_form_invalid");
+  return tx(async c=>{
+   const owner=(await c.query("SELECT character_id FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId])).rows[0];
+   const account=(await c.query("SELECT status FROM player_accounts WHERE account_id=$1",[accountId])).rows[0];
+   if(!owner||account?.status!=="active")throw Error("character_not_found");
+   const row=(await c.query("SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[characterId,kits[id].quest])).rows[0];
+   if(Number(row?.stage||0)<5)throw Error("chorling_form_locked");
+   const key=formPrefix+id,prior=(await c.query("SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[characterId,key])).rows[0];
+   const stage=awakened?1:0;
+   if(Number(prior?.stage||0)===stage)return awakened;
+   await c.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,$3) ON CONFLICT(character_id,quest_id) DO UPDATE SET stage=EXCLUDED.stage",[characterId,key,stage]);
+   await c.query("UPDATE player_characters SET revision=revision+1,updated_at=now() WHERE character_id=$1",[characterId]);
+   return awakened;
+  });
+ }
  async function equipCompanion(accountId,characterId,id){
   checkId(accountId);checkId(characterId);
   const kits=require("./world_chorlings").KITS;
@@ -53,6 +72,7 @@ function createWorldRepository(pool){
  }
  const economy=require("./world_economy_repository").createEconomyRepository(pool,tx,social);
  const settlement=require("./world_settlement_repository").createSettlementRepository(pool,tx);
+ const marketplace=require("./world_lw_market_repository").createMarketplaceRepository(tx);
  function checkId(id){if(typeof id!=="string"||!UUID.test(id))throw Error("invalid_id")}
  async function ensureAccount(issuer,subject){
   if(typeof issuer!=="string"||typeof subject!=="string"||
@@ -96,7 +116,8 @@ function createWorldRepository(pool){
  async function persistPosition(accountId,characterId,{x,z,regionId}){
   checkId(accountId);checkId(characterId);
   if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>5000||Math.abs(z)>5000||
-    typeof regionId!=="string"||!Object.hasOwn(content.regions,regionId))throw Error("invalid_position");
+    typeof regionId!=="string"||(!Object.hasOwn(content.regions,regionId)&&regionId!=="lebellia"))throw Error("invalid_position");
+  if(regionId==="lebellia"){const {mapConfig,standable}=require("./world_movement");if(!standable(mapConfig(regionId),x,z))throw Error("invalid_position")}
   const result=await pool.query("UPDATE player_characters SET pos_x=$3,pos_z=$4,region_id=$5,revision=revision+1,updated_at=now() WHERE account_id=$1 AND character_id=$2 RETURNING revision",[accountId,characterId,x,z,regionId]);
   return result.rows.length===1;
  }
@@ -116,7 +137,7 @@ function createWorldRepository(pool){
    const gear=hasEconomy?(await c.query("SELECT slot,item_id FROM economy_equipment WHERE character_id=$1",[characterId])).rows:null;
    return {level:Number(character.level),xp:Number(character.xp),coins:Number(character.coins),revision:String(character.revision),
     inventory:Object.fromEntries(inventory.rows.map(row=>[row.item_id,Number(row.quantity)])),
-    ...(quests.rows.some(row=>row.quest_id.startsWith("_server_profession_"))?{professionMastery:Object.fromEntries(quests.rows.filter(row=>row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id.slice("_server_profession_".length),Number(row.stage)]))}:{}),...(quests.rows.some(row=>row.quest_id===companionKey)?{companionSelection:quests.rows.find(row=>row.quest_id===companionKey)?.state?.id??""}:{}),quests:Object.fromEntries(quests.rows.filter(row=>row.quest_id!==companionKey&&row.quest_id!==PROVISION_KEY&&!row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id,Number(row.stage)])),...(gear?{equipment:Object.fromEntries(gear.map(r=>[r.slot,r.item_id]))}:{})};
+    ...(quests.rows.some(row=>row.quest_id.startsWith("_server_profession_"))?{professionMastery:Object.fromEntries(quests.rows.filter(row=>row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id.slice("_server_profession_".length),Number(row.stage)]))}:{}),...(quests.rows.some(row=>row.quest_id===companionKey)?{companionSelection:quests.rows.find(row=>row.quest_id===companionKey)?.state?.id??""}:{}),...(quests.rows.some(row=>row.quest_id.startsWith(formPrefix))?{companionForms:quests.rows.filter(row=>row.quest_id.startsWith(formPrefix)&&Number(row.stage)===1&&Object.hasOwn(require("./world_chorling_awakenings").FORMS,row.quest_id.slice(formPrefix.length))).map(row=>row.quest_id.slice(formPrefix.length))}:{}),quests:Object.fromEntries(quests.rows.filter(row=>row.quest_id!==companionKey&&row.quest_id!==PROVISION_KEY&&!row.quest_id.startsWith(formPrefix)&&!row.quest_id.startsWith("_server_profession_")).map(row=>[row.quest_id,Number(row.stage)])),...(gear?{equipment:Object.fromEntries(gear.map(r=>[r.slot,r.item_id]))}:{})};
   });
  }
  // Internal-only operation; never exposed as a client message or HTTP endpoint.
@@ -214,7 +235,7 @@ function createWorldRepository(pool){
    return {revision:have+1};
   });
  }
- return {social,economy,settlement,equipCompanion,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
+ return {social,economy,settlement,marketplace,equipCompanion,setCompanionForm,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
 }
 // Tolerant Postgres URL parser. Hosts hand out URLs whose passwords often contain raw @ # / ? %,
 // which WHATWG URL parsing rejects. The password runs to the LAST "@" before the host.

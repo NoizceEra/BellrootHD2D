@@ -40,6 +40,10 @@ const LIST := {
 	"bellkeeper_cottage": {"name":"Bellkeeper Cottage","kind":"home","door":Vector3(-9,0,12),"house":true},
 	"willow_reedmarket":{"name":"Reedmarket Rest","kind":"inn","door":Vector3(-112,0,-78.5),"streamed_door":true},
 	"willow_archive":{"name":"Willow Archive","kind":"archive","door":Vector3(-88,0,-85.7),"streamed_door":true},
+	# Append only: room indices are stable coordinates for legacy rooms.
+	"lebellia_hearth":{"name":"The Hearthroot Inn","kind":"inn","door":Vector3(448,0,31.9),"streamed_door":true,"capital_local":true},
+	"lebellia_guildhall":{"name":"Charter Hall","kind":"guild","door":Vector3(448,0,-40.1),"streamed_door":true,"capital_local":true},
+	"lebellia_archive":{"name":"Rootsong Reading Hall","kind":"archive","door":Vector3(372,0,-40.1),"streamed_door":true,"capital_local":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -56,6 +60,9 @@ const INSCRIPTIONS := {
 	"amber_seedbank": "Preserve the seeds, not the certainty. Every seed holds a possible season.",
 	"silverwind_herbarium":"The earliest gardeners grew roots in suspended baskets. Their journals disagree on whether the wind carried the seeds or the seeds carried the wind.",
 	"willow_archive":"The shellwrights preserved two accounts of the flood. One names a lost root; the other names a journey not yet taken.",
+	"lebellia_guildhall":"The charter keeps an empty place at the table for travelers whose kingdom is not yet on the map. An invitation is not an oath of allegiance.",
+	"lebellia_archive":"Two ledgers describe the same crossing, but their dates differ. The archivist has bound them side by side instead of correcting either.",
+	"lebellia_hearth":"The innkeeper's guestbook is full of different hands and unfamiliar dates. Every page ends with the same wish: a safe road home.",
 }
 
 # Two one-time gathering nooks per district. Existing save flags.chests
@@ -180,6 +187,14 @@ static func interact(game: Node) -> bool:
 			game.hud.windows.open("lodge")
 			return true
 		"enter":
+			if LIST[id].get("capital_local",false):
+				var presence:Node=game.shared_presence
+				if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
+					game._deny("This interior is currently local-only. Return to solo play to enter.")
+					return true
+				if not game.save_game():
+					game._deny("Could not save before entering")
+					return true
 			if game.in_combat():
 				game._deny("Cannot go in while in combat")
 				return true
@@ -216,6 +231,96 @@ static func interact(game: Node) -> bool:
 	return true
 
 # ---------- building ----------
+
+static func build_capital_doors(world:Node)->void:
+	for id in LIST:
+		if not LIST[id].get("capital_local",false):continue
+		var pos:Vector3=LIST[id].door
+		world._box(pos+Vector3(0,.04,0),Vector3(1.65,.06,.8),world._glow(Color("f2d297"),.65))
+		var label:=Label3D.new()
+		label.name="Door_"+id
+		label.text=LIST[id].name
+		label.position=pos+Vector3(0,2.6,-.5)
+		label.font_size=32
+		label.pixel_size=.006
+		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		label.modulate=Color("ffe4b0")
+		world.add_child(label)
+
+static func _capital_room(world:Node,id:String,c:Vector3)->void:
+	var accent:=Color("688d77") if id=="lebellia_hearth" else (Color("557f8b") if id=="lebellia_guildhall" else Color("8b729e"))
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=accent
+	var gold:Material=world._glow(Color("efcf8e"),.35)
+	world._box(c+Vector3(0,.055,0),Vector3(3.9,.025,2.2),mat)
+	for x in [-1.65,1.65]:
+		world._box(c+Vector3(x,.077,0),Vector3(.12,.016,2.1),gold)
+	for x in [-5.0,5.0]:
+		world._box(c+Vector3(x,1.9,-4.15),Vector3(.95,1.35,.10),mat)
+		world._box(c+Vector3(x,2.55,-4.07),Vector3(1.08,.12,.16),gold)
+	# Wall planters, small lanterns, book/guestbook pedestal. Leave entrance and central aisle clear.
+	for x in [-5.25,5.25]:
+		world._prop(load("res://art/models/fern.glb"),c+Vector3(x,0,2.6),.65)
+		world._prop(load("res://art/models/spirit_lantern.glb"),c+Vector3(x,0,-.2),.55)
+	world._box(c+Vector3(0,.48,-2.0),Vector3(1.3,.95,.65),world.mats.wood)
+	world._box(c+Vector3(0,.99,-2.0),Vector3(.6,.09,.35),gold)
+	var sign:=Label3D.new()
+	sign.name="CapitalRoomRecord"
+	sign.text="Guestbook" if id=="lebellia_hearth" else ("Charter records" if id=="lebellia_guildhall" else "Disputed ledgers")
+	sign.position=c+Vector3(0,1.65,-2)
+	sign.font_size=28
+	sign.pixel_size=.005
+	sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	world.add_child(sign)
+	# Individual room identity: hearth comforts, expedition table, or quiet reading.
+	var wood:Material=world.mats.wood
+	var plaster:Material=world.mats.plaster
+	var dark:Material=world.mats.stone
+	for z in [-1.1,1.1]:
+		world._box(c+Vector3(0,.079,z),Vector3(3.3,.016,.12),gold)
+	for x in [-4.6,4.6]:
+		world._box(c+Vector3(x,.08,2.9),Vector3(1.8,.03,1.5),mat)
+	if id=="lebellia_hearth":
+		# Warm decorative hearth on the far side, teacups and benches; no shop.
+		world._box(c+Vector3(4.65,.62,-3.52),Vector3(1.7,1.22,1.25),dark)
+		world._box(c+Vector3(4.65,.48,-2.86),Vector3(1.08,.62,.06),world._glow(Color("eaa15f"),1.1))
+		world._box(c+Vector3(4.65,1.31,-3.48),Vector3(1.92,.17,1.32),wood)
+		world._prop(load("res://art/models/logs.glb"),c+Vector3(3.4,0,-3.25),.45)
+		for z in [.36,2.02]:
+			world._box(c+Vector3(2.6,.42,z),Vector3(1.25,.12,.34),wood)
+			for x in [2.15,3.05]:world._box(c+Vector3(x,.18,z),Vector3(.12,.35,.28),wood)
+		for x in [2.18,2.97]:world._cyl(c+Vector3(x,.85,1.2),.10,.12,.17,plaster,8)
+		world._prop(load("res://art/models/flowers_gold.glb"),c+Vector3(-5.12,0,.9),.55)
+	elif id=="lebellia_guildhall":
+		# Chart cloth and brass markers on one table, dispatch folios on the other.
+		world._box(c+Vector3(-3,.775,-1.8),Vector3(1.25,.035,.65),plaster)
+		for i in 3:
+			world._cyl(c+Vector3(-3.35+i*.33,.83,-1.8),.06,.09,.09,gold,6)
+			world._box(c+Vector3(3.1,.78+i*.05,-1.85),Vector3(.57,.06,.4),mat)
+		for x in [-3.0,3.0]:
+			world._box(c+Vector3(x,.42,-.87),Vector3(1.28,.13,.40),wood)
+			for dx in [-.43,.43]:world._box(c+Vector3(x+dx,.18,-.87),Vector3(.13,.35,.31),wood)
+		world._prop(load("res://art/models/chest.glb"),c+Vector3(4.8,0,2.7),.6)
+	else:
+		# Colorful book spines and a reading table inside the quiet archive.
+		var book_materials:Array[Material]=[]
+		for tint in ["a87956","709985","a783b0","c6ac72"]:
+			var book:=StandardMaterial3D.new()
+			book.albedo_color=Color(tint)
+			book_materials.append(book)
+		for x in [-4.5,4.5]:
+			for z in [-2.7,-.8,1.2]:
+				for y in [.6,1.15,1.7]:
+					for j in 4:
+						world._box(c+Vector3(x-.31+j*.20,y,z+.68),Vector3(.16,.27,.14),book_materials[j])
+		_table(world,c+Vector3(2.7,0,1.0))
+		world._box(c+Vector3(2.7,.78,1.0),Vector3(.62,.05,.4),plaster)
+		world._box(c+Vector3(2.7,.42,1.95),Vector3(1.2,.13,.38),wood)
+	# Ambient residents are not shop or guild authorities.
+	var resident:=load("res://scripts/willowmere.gd")
+	var sheet:String="brewer" if id=="lebellia_hearth" else ("turtle_talla" if id=="lebellia_guildhall" else "owl_archivist")
+	resident._resident(world,sheet,c+Vector3(-3.9,0,2.2),"Innkeeper" if id=="lebellia_hearth" else "Resident steward","CapitalRoomHost")
+
 
 static func build(world: Node) -> void:
 	for id in LIST:
@@ -378,6 +483,7 @@ static func _room(world: Node, id: String) -> void:
 			world._collider(c + Vector3(-3.4, 0.5, -2.2), Vector3(2.4, 1, 2.4))
 			for p in [Vector3(3.8, 0.35, -3.2), Vector3(4.6, 0.35, -2.7), Vector3(4.2, 0.9, -3.1)]:
 				world._box(c + p, Vector3(0.8, 0.65, 0.6), m.plaster, true)
+	if LIST[id].get("capital_local",false):_capital_room(world,id,c)
 	if FINDS.has(id):
 		for n in 2:
 			var found_at: Vector3 = gather_spot(id, n)

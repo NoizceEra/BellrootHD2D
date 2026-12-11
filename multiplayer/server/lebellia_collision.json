@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "region": "lebellia",
+  "spawn": {
+    "x": 420,
+    "z": 45
+  },
+  "bounds": {
+    "minX": 348.5,
+    "maxX": 491.5,
+    "minZ": -65.5,
+    "maxZ": 65.5
+  },
+  "blockers": [
+    {
+      "minX": 367,
+      "maxX": 377,
+      "minZ": -49,
+      "maxZ": -41
+    },
+    {
+      "minX": 387,
+      "maxX": 397,
+      "minZ": -49,
+      "maxZ": -41
+    },
+    {
+      "minX": 367,
+      "maxX": 377,
+      "minZ": -31,
+      "maxZ": -23
+    },
+    {
+      "minX": 387,
+      "maxX": 397,
+      "minZ": -31,
+      "maxZ": -23
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": -49,
+      "maxZ": -41
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": -49,
+      "maxZ": -41
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": -31,
+      "maxZ": -23
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": -31,
+      "maxZ": -23
+    },
+    {
+      "minX": 367,
+      "maxX": 377,
+      "minZ": -13,
+      "maxZ": -5
+    },
+    {
+      "minX": 387,
+      "maxX": 397,
+      "minZ": -13,
+      "maxZ": -5
+    },
+    {
+      "minX": 367,
+      "maxX": 377,
+      "minZ": 5,
+      "maxZ": 13
+    },
+    {
+      "minX": 387,
+      "maxX": 397,
+      "minZ": 5,
+      "maxZ": 13
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": -13,
+      "maxZ": -5
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": -13,
+      "maxZ": -5
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": 5,
+      "maxZ": 13
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": 5,
+      "maxZ": 13
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": 23,
+      "maxZ": 31
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": 23,
+      "maxZ": 31
+    },
+    {
+      "minX": 443,
+      "maxX": 453,
+      "minZ": 41,
+      "maxZ": 49
+    },
+    {
+      "minX": 463,
+      "maxX": 473,
+      "minZ": 41,
+      "maxZ": 49
+    },
+    {
+      "minX": 411,
+      "maxX": 429,
+      "minZ": -49,
+      "maxZ": -39
+    },
+    {
+      "minX": 401,
+      "maxX": 409,
+      "minZ": -48,
+      "maxZ": -40
+    },
+    {
+      "minX": 431,
+      "maxX": 439,
+      "minZ": -48,
+      "maxZ": -40
+    },
+    {
+      "minX": 402,
+      "maxX": 412,
+      "minZ": 40,
+      "maxZ": 48
+    },
+    {
+      "minX": 428,
+      "maxX": 438,
+      "minZ": 40,
+      "maxZ": 48
+    },
+    {
+      "minX": 367,
+      "maxX": 375,
+      "minZ": 40.5,
+      "maxZ": 47.5
+    },
+    {
+      "minX": 389,
+      "maxX": 397,
+      "minZ": 40.5,
+      "maxZ": 47.5
+    },
+    {
+      "minX": 350.5,
+      "maxX": 357.5,
+      "minZ": -40.5,
+      "maxZ": -31.5
+    },
+    {
+      "minX": 350.5,
+      "maxX": 357.5,
+      "minZ": -22.5,
+      "maxZ": -13.5
+    },
+    {
+      "minX": 350.5,
+      "maxX": 357.5,
+      "minZ": 13.5,
+      "maxZ": 22.5
+    },
+    {
+      "minX": 350.5,
+      "maxX": 357.5,
+      "minZ": 31.5,
+      "maxZ": 40.5
+    },
+    {
+      "minX": 482.5,
+      "maxX": 489.5,
+      "minZ": -40.5,
+      "maxZ": -31.5
+    },
+    {
+      "minX": 482.5,
+      "maxX": 489.5,
+      "minZ": -22.5,
+      "maxZ": -13.5
+    },
+    {
+      "minX": 482.5,
+      "maxX": 489.5,
+      "minZ": 13.5,
+      "maxZ": 22.5
+    },
+    {
+      "minX": 482.5,
+      "maxX": 489.5,
+      "minZ": 31.5,
+      "maxZ": 40.5
+    },
+    {
+      "minX": 388,
+      "maxX": 398,
+      "minZ": -63.5,
+      "maxZ": -56.5
+    },
+    {
+      "minX": 442,
+      "maxX": 452,
+      "minZ": -63.5,
+      "maxZ": -56.5
+    },
+    {
+      "minX": 388,
+      "maxX": 398,
+      "minZ": 56.5,
+      "maxZ": 63.5
+    },
+    {
+      "minX": 442,
+      "maxX": 452,
+      "minZ": 56.5,
+      "maxZ": 63.5
+    },
+    {
+      "minX": 414,
+      "maxX": 426,
+      "minZ": -6,
+      "maxZ": 6
+    }
+  ],
+  "services": {
+    "market": {
+      "x": 382,
+      "z": 0
+    },
+    "artisan": {
+      "x": 458,
+      "z": 0
+    },
+    "gate": {
+      "x": 420,
+      "z": 33
+    },
+    "guide": {
+      "x": 420,
+      "z": 9
+    }
+  }
+}

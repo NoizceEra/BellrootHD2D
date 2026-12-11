@@ -134,6 +134,9 @@ func apply_state(data: Dictionary) -> void:
 	var titles: Array=data.get("titles",[])
 	if not titles.is_empty():
 		journal_label.text+="\nTitles: "+", ".join(PackedStringArray(titles))
+	var collection:Variant=data.get("collection",null)
+	if collection is Dictionary and collection.get("ready",false)==true:
+		journal_label.text+="\nCurrently owned: %d gear types / %d companions" % [collection.get("gear",[]).size(),collection.get("companions",[]).size()]
 	var victories := clampi(int(quests.get("grove_vigil", 0)), 0, 5)
 	quest.text = "Grove Vigil  ✦  Complete!" if victories >= 5 else "Grove Vigil  ·  %d / 5 victories" % victories
 	quest_bar.value = victories

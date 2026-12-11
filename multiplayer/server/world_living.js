@@ -5,6 +5,8 @@ const {loadoutFor}=require("./world_loadout");
 const CYCLE=300000,ACTIVE=180000,GATHER_MS=60000;
 const {content}=require("./world_content");
 const REGIONS=content.regions,BEHAVIOURS=content.behaviours;
+const {board:caravanBoard}=require("./world_lw_caravan");
+const {festivalAt}=require("./world_lw_festival");
 function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
  const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
@@ -26,7 +28,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
  function fieldGuide(p){
   const tick=clock(),phase=["dawn","day","dusk","night"][Math.floor(tick/180000)%4],g=region.fieldGuide;
   return {theme:g.theme,period:phase,weather:g.weather[(Math.floor(tick/240000)+Object.keys(REGIONS).indexOf(map))%3],guide:g.guide,
-   nearby:near(p,config.spawn,3),creatures:region.enemies.map(([id,name,art,x,z,hp])=>({id,name,hp,pattern:BEHAVIOURS[id].pattern,material:BEHAVIOURS[id].reward?.item||"root_fibre"}))};
+   nearby:near(p,config.spawn,3),calendar:{server_ms:tick,festival:festivalAt(tick),caravan:caravanBoard(map,tick)},creatures:region.enemies.map(([id,name,art,x,z,hp])=>({id,name,hp,pattern:BEHAVIOURS[id].pattern,material:BEHAVIOURS[id].reward?.item||"root_fibre"}))};
  }
  function state(p){return {type:"living_state",region:map,name:region.name,event:region.event,phase:phase(),cycle,remaining_ms:phase()==="active"?region.eventActiveMs-clock()%CYCLE:CYCLE-clock()%CYCLE,
   contributions:participants.size,goal:2,...(p.fieldGuideEnabled?{field_guide:fieldGuide(p)}:{}),sites:sites.map(s=>({...s,claimed:claims.get(identity(p)+":"+s.id)===Math.floor(clock()/GATHER_MS)})),attuned:participants.has(identity(p)),reward_retry:failed.has(identity(p)),route:region.route===null?null:{target:region.route,...config.spawn}}}

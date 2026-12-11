@@ -66,7 +66,11 @@ const MAPS=Object.freeze({
  chimecross:Object.freeze({spawn:SPAWN,bounds:BOUNDS,blockers:solids("chimecross")}),
  cloudgrove:Object.freeze({spawn:Object.freeze({...CLOUDGROVE.spawn}),walkable:CLOUDGROVE_WALKABLE,blockers:solids("cloudgrove")}),
 });
-const INDEX=new WeakMap(Object.values(MAPS).map(cfg=>[cfg,spatial(cfg.blockers)]));
+// Safe social capital uses its own reviewed layout, not the ecology catalog.
+const city=require("./lebellia_collision.json");
+if(city.version!==1||city.region!=="lebellia"||!city.blockers.every(validBlocker))throw Error("Invalid Lebellia collision");
+const LEBELLIA=Object.freeze({spawn:Object.freeze(city.spawn),bounds:Object.freeze(city.bounds),blockers:Object.freeze(city.blockers.map(r=>Object.freeze({...r})))});
+const INDEX=new WeakMap([...Object.values(MAPS),LEBELLIA].map(cfg=>[cfg,spatial(cfg.blockers)]));
 function solidAt(cfg,x,z,radius){
  const grid=INDEX.get(cfg);
  if(!grid)return blocked(x,z,cfg.blockers||[],radius);
@@ -91,7 +95,7 @@ function standable(cfg,x,z,radius=PLAYER_RADIUS){
 }
 if(!standable(MAPS.willowmere_fen,MAPS.willowmere_fen.spawn.x,MAPS.willowmere_fen.spawn.z))throw Error("Invalid Lilyglass Fen spawn");
 if(!standable(MAPS.reedmarsh,MAPS.reedmarsh.spawn.x,MAPS.reedmarsh.spawn.z))throw Error("Invalid Reedmarsh spawn");
-function mapConfig(map){return Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}
+function mapConfig(map){return map==="lebellia"?LEBELLIA:Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}
 function advance(peer,elapsedMs,now,area){
  const cfg=Array.isArray(area)?{bounds:BOUNDS,blockers:area}:area||mapConfig(peer&&peer.map);
  if(!peer||peer.mode!=="input_v1"||!peer.joined)return false;

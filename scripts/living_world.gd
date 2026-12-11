@@ -9,6 +9,38 @@ const MAX_RENOWN:=15
 const WEEK_SECONDS:=604800
 const EVOLUTION_COINS:=100
 const EVOLUTION_MIST:=3
+# LW07: first local-only optional riddle at an existing heritage landmark.
+# No new geometry, lore resolution, XP, materials, or shared rewards.
+const SECRETS:={
+ "garden_bell":{"site":"orchard_marker","name":"The Hidden Garden Bell","question":"Fruit and bare branches alternate on the stone. What does a garden need between harvests?","hint":"The older keeper speaks of a time when the orchards did not bear fruit.","answers":{"rest":"A season of rest","fire":"A season of fire","stone":"A season of stone"},"correct":"rest","location":"Resting Ring"},
+ "sky_archive":{"name":"The Sky Archive","question":"Two keepers tell different versions of one old song. What should an archive preserve?","hint":"An account can survive without proving every other account false.","answers":{"both":"Both accounts","one":"Only the louder account","none":"Neither account"},"correct":"both","location":"Cloudgrove seed-pod landing","at":Vector3(30,0,-155)},
+ "fen_shrine":{"name":"The Fen Listening Shrine","question":"What allows water to pass safely through a restored sluice?","hint":"The Listening Waters chapter repairs both sluices.","answers":{"balance":"A clear, balanced channel","block":"Block both channels","flood":"Break the banks"},"correct":"balance","location":"Tidewatch station","at":Vector3(-100,0,-126)}
+}
+const FORM_STYLES:={"mossbell":{"name":"Bloomkeeper","color":Color("e6ca85")},"lilychime":{"name":"Lilyglass Echo","color":Color("a9e5e3")}}
+static func awakening_name(id:String)->String:
+	return FORM_STYLES.get(id,{}).get("name","Harmonic awakening")
+static func awakening_color(id:String)->Color:
+	return FORM_STYLES.get(id,{}).get("color",Color("ffe3a0"))
+static func secret_anchor(id:String)->Vector3:
+	if id=="garden_bell":return Heritage.SITES.orchard_marker.at
+	return SECRETS.get(id,{}).get("at",Vector3.INF)
+static func secret_visible(flags:Dictionary,id:String)->bool:
+	match id:
+		"garden_bell":return "orchard_marker" in flags.get("inspected_sites",[])
+		"sky_archive":return flags.get("sky","") in ["tie","free"]
+		"fen_shrine":
+			var chapter:Variant=flags.get("willowmere_journey",{})
+			return chapter is Dictionary and chapter.get("phase",0)==3
+	return false
+static func secret_solved(flags:Dictionary,id:String)->bool:
+	var lw:Variant=flags.get("living_world",{})
+	return lw is Dictionary and lw.get("secrets",[]) is Array and secret_visible(flags,id) and id in lw.get("secrets",[])
+static func solve_secret(flags:Dictionary,id:String,answer:String)->bool:
+	if not secret_visible(flags,id) or secret_solved(flags,id) or answer!=SECRETS[id].correct:return false
+	var s:=state(flags)
+	if not s.get("secrets") is Array:s.secrets=[]
+	s.secrets.append(id)
+	return true
 static func week(now:float)->int:
 	return maxi(0,int(floor((now+259200.0)/WEEK_SECONDS)))
 static func season(now:float)->String:

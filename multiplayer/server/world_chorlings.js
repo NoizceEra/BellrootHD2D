@@ -2,6 +2,7 @@
 // Shared companionship is earned by existing authoritative quest receipts.
 // No client save, inventory or cosmetic identifier grants combat entitlement.
 const {loadoutFor}=require("./world_loadout");
+const {preview}=require("./world_chorling_awakenings");
 const KITS=Object.freeze({
  drizzlet:{name:"Rain Spit",quest:"grove_vigil",unlock:0,effect:"damage",power:12,cost:8,cooldown:6000},
  puffernote:{name:"Gust Guard",quest:"harmony_vigil",unlock:1,effect:"ward",power:18,cost:10,cooldown:10000},
@@ -23,6 +24,11 @@ function ability(p){
 }
 function state(p){
  return {type:"companion_state",scope:p.accountId?"verified_character":"session_only",ready:ready(p),active:owned(p,p.companion)?p.companion:"",
-  roster:Object.entries(KITS).map(([id,k])=>({id,name:k.name,quest:k.quest,required:k.unlock,progress:ready(p)?progress(p,k):0,owned:owned(p,id),effect:k.effect,cost:k.cost,cooldown_ms:k.cooldown,mastery:ready(p)&&progress(p,k)>=5?2:ready(p)&&progress(p,k)>=3?1:0}))};
+  roster:Object.entries(KITS).map(([id,k])=>{
+   const mastery=ready(p)&&progress(p,k)>=5?2:ready(p)&&progress(p,k)>=3?1:0;
+   const form=preview(id,{verified:!!(p.accountId&&p.characterId&&ready(p)),owned:owned(p,id),mastery});
+   if(form&&p.chorlingForms===true&&form.status==="eligible_preview"){form.available=true;form.selected=Array.isArray(p.trialProgress?.companionForms)&&p.trialProgress.companionForms.includes(id)}
+   return {id,name:k.name,quest:k.quest,required:k.unlock,progress:ready(p)?progress(p,k):0,owned:owned(p,id),effect:k.effect,cost:k.cost,cooldown_ms:k.cooldown,mastery,...(form?{awakening_preview:form}:{})};
+  })};
 }
 module.exports={KITS,ready,owned,ability,state};

@@ -53,6 +53,8 @@ func _attach_settlement()->void:
 
 var economy_ui: CanvasLayer
 var economy_enabled := false
+var marketplace_enabled:=false
+var lebellia_calendar:Dictionary={}
 var social_ui: CanvasLayer
 var social_enabled := false
 var housing_enabled:=false
@@ -98,6 +100,7 @@ var encounter_ui: CanvasLayer
 var encounter_actor: Node3D
 var connection_ui: CanvasLayer
 var progression_ui: CanvasLayer
+var shared_collection:Dictionary={}
 var bell_ui: CanvasLayer
 var bell_marker: Node3D
 var bell_state: Dictionary = {}
@@ -117,6 +120,7 @@ var shared_wardrobe_locked: Array = []
 var last_sent_look := ""
 var companion_visual_enabled:=false
 var chorling_authority:=false
+var chorling_forms_enabled:=false
 var shared_chorlings:Dictionary={}
 var chorling_ready_at:=0
 func shared_companion()->String:
@@ -124,6 +128,16 @@ func shared_companion()->String:
 func equip_shared_chorling(id:String)->void:
 	if chorling_authority and uses_authoritative_movement():
 		_send({"type":"chorling_equip","companion":id})
+func shared_chorling_awakened(id:String)->bool:
+	if not chorling_forms_enabled or not chorling_authority or not uses_authoritative_movement():return false
+	for entry in shared_chorlings.get("roster",[]):
+		if entry.get("id","")==id:
+			var form:Variant=entry.get("awakening_preview",null)
+			return form is Dictionary and form.get("available",false)==true and form.get("selected",false)==true
+	return false
+func select_shared_chorling_form(id:String,awakened:bool)->void:
+	if chorling_forms_enabled and chorling_authority and uses_authoritative_movement():
+		_send({"type":"chorling_form","companion":id,"awakened":awakened})
 func command_shared_chorling()->bool:
 	if not chorling_authority or not uses_authoritative_movement() or shared_companion()=="":
 		return game._deny("Choose an earned shared Chorling first")
@@ -297,9 +311,12 @@ func _equipped_look() -> String:
 func _join_request() -> Dictionary:
 	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"shared_housing":true,"guild_hall":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
 	request["settlements"]=true
+	request["lebellia"]=true
+	request["marketplace"]=true
 	request["willowmere"]=true
 	request["companion_visual"]=true
 	request["chorling_authority"]=true
+	request["chorling_forms"]=true
 	request["extended_skills"]=true
 	request["companion"]=_companion_look()
 	if joined_map=="willowmere_fen":
@@ -400,6 +417,7 @@ func _map_id() -> String:
 	if game == null or game.player == null:
 		return "chimecross"
 	var p: Vector3=game.player.global_position
+	if preload("res://scripts/lebellia.gd").holds(p):return "lebellia"
 	if Fen.holds(p):
 		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else ""
 	if Cloudgrove.holds(p):
@@ -522,6 +540,14 @@ func _submit_chat(channel: String, message: String) -> void:
 	if message in ["/gather","/attune"]:
 		if living_enabled and living_view != null and not living_view.site_id.is_empty():
 			_send({"type":"living_gather" if message=="/gather" else "living_attune","site_id":living_view.site_id})
+		return
+	if message=="/marketplace":
+		if marketplace_enabled and economy_enabled and not awaiting_character:
+			_attach_economy()
+			economy_ui.tabs.select(4)
+			economy_ui.show_panel()
+			economy_ui._render()
+		elif chat_ui!=null:chat_ui.show_notice("Player marketplace is not enabled on this server.")
 		return
 	if message in ["/inventory", "/market", "/craft", "/trade"]:
 		if economy_enabled and not awaiting_character:
@@ -648,6 +674,7 @@ func _attach_economy() -> void:
 	if economy_ui != null and is_instance_valid(economy_ui):
 		return
 	economy_ui = preload("res://scripts/world_economy_ui.gd").new()
+	economy_ui.marketplace_enabled=marketplace_enabled
 	add_child(economy_ui)
 	economy_ui.requested.connect(func(packet: Dictionary): _send(packet))
 	economy_ui.trade_target.connect(_request_trade)
@@ -706,6 +733,8 @@ func _send(payload: Dictionary) -> void:
 		socket.send_text(JSON.stringify(payload))
 
 func _clear() -> void:
+	lebellia_calendar.clear()
+	shared_collection.clear()
 	_clear_settlement()
 	settlement_enabled=false
 	_close_home()
@@ -731,6 +760,7 @@ func _clear() -> void:
 		living_view.queue_free()
 	living_view=null
 	economy_enabled = false
+	marketplace_enabled=false
 	if economy_ui != null and is_instance_valid(economy_ui):
 		economy_ui.queue_free()
 	economy_ui = null
@@ -754,6 +784,7 @@ func _clear() -> void:
 	shared_wardrobe_locked.clear()
 	companion_visual_enabled=false
 	chorling_authority=false
+	chorling_forms_enabled=false
 	shared_chorlings={}
 	chorling_ready_at=0
 	last_sent_companion="?"
@@ -983,6 +1014,7 @@ func _receive(data: Dictionary) -> void:
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
+			marketplace_enabled=economy_enabled and "marketplace_v1" in data.get("features",[])
 			settlement_enabled="settlements_v1" in data.get("features",[])
 			_attach_settlement()
 			living_enabled = "living_world_v1" in data.get("features", [])
@@ -998,6 +1030,7 @@ func _receive(data: Dictionary) -> void:
 			field_wardrobe_enabled = "field_wardrobe_v1" in data.get("features", [])
 			companion_visual_enabled="companion_visual_v1" in data.get("features",[])
 			chorling_authority="chorling_authority_v1" in data.get("features",[])
+			chorling_forms_enabled="chorling_forms_v1" in data.get("features",[])
 			last_sent_companion="?"
 			last_sent_look = ""
 			if server_input_mode:
@@ -1020,6 +1053,7 @@ func _receive(data: Dictionary) -> void:
 			_set_link("connected", _connection_detail())
 			_warn("Connected: other adventurers can now appear in the world")
 		"account_ready":
+			shared_collection.clear()
 			var characters: Array = data.get("characters", [])
 			if characters.is_empty():
 				_create_character()
@@ -1119,6 +1153,12 @@ func _receive(data: Dictionary) -> void:
 				chorling_ready_at=Time.get_ticks_msec()+int(data.get("cooldown_ms",0))
 				_warn(str(data.get("name","Chorling assist")))
 		"progression_state":
+			var collection:Variant=data.get("collection",null)
+			var next_collection:Dictionary=collection.duplicate(true) if data.get("scope","")=="verified_character" and collection is Dictionary and collection.get("ready",false)==true else {}
+			var collection_changed:=next_collection!=shared_collection
+			shared_collection=next_collection
+			if collection_changed and is_instance_valid(game.hud.windows) and game.hud.windows.visible and game.hud.windows.mode=="journal":
+				game.hud.windows.redraw.call_deferred()
 			if data.get("wardrobe") is Dictionary:
 				shared_wardrobe_owned = data.wardrobe.get("owned",[])
 				shared_wardrobe_locked = data.wardrobe.get("locked",[])
@@ -1198,6 +1238,15 @@ func _receive(data: Dictionary) -> void:
 			if is_instance_valid(settlement_view):settlement_view.apply_result(data)
 		"settlement_error":
 			if is_instance_valid(settlement_view):settlement_view.apply_error(data)
+		"lebellia_state":
+			if joined_map=="lebellia" and _map_id()=="lebellia":
+				lebellia_calendar=data.duplicate(true)
+				preload("res://scripts/lebellia.gd").decorate_season(game.world,str(data.get("season","")))
+				if is_instance_valid(game.hud.windows) and game.hud.windows.visible and game.hud.windows.mode=="lebellia":game.hud.windows.redraw.call_deferred()
+		"market_result":
+			if marketplace_enabled and is_instance_valid(economy_ui):economy_ui.market_result(data)
+		"market_error":
+			if marketplace_enabled and is_instance_valid(economy_ui):economy_ui.market_error(data)
 		"economy_state":
 			_attach_economy()
 			economy_ui.apply_state(data)

@@ -5,6 +5,7 @@ const Data := preload("res://scripts/data.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 const Narrative := preload("res://scripts/narrative_copy.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
+const Lebellia := preload("res://scripts/lebellia.gd")
 const LootGuide := preload("res://scripts/loot_guide.gd")
 const Items := preload("res://scripts/items.gd")
 const LodgeLife := preload("res://scripts/lodge_life.gd")
@@ -138,7 +139,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -166,6 +167,7 @@ func redraw() -> void:
 		"journal": _journal()
 		"home": _home()
 		"willow_shop": _willow_shop()
+		"lebellia": _lebellia()
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
@@ -630,7 +632,7 @@ func _shared_tamer()->void:
 	var active:String=presence.shared_companion()
 	var width:=minf(350.0,get_viewport_rect().size.x-90.0)
 	_text(body,"Shared companions - earned through server quests. Solo friends are separate.",14,Color("bfe8c0"),width)
-	_text(body,"Choose an earned friend, then press T or tap Assist after engaging an enemy. Equipped friend resets on reconnect.",13,Color("c8c0e0"),width)
+	_text(body,"Choose an earned friend, then press T or tap Assist after engaging an enemy. Verified characters retain their selection; guest friends are session-only.",13,Color("c8c0e0"),width)
 	_text(body,"Following: "+str(Data.CHORLINGS.get(active,{}).get("name","None")),15,Color("ffe08a"),width)
 	companion_status=_text(body,"",13,Color("bfe8c0"),width)
 	companion_command=_button(body,"Assist now",func():presence.command_shared_chorling(),160.0,active!="")
@@ -643,6 +645,13 @@ func _shared_tamer()->void:
 		if entry.owned:
 			_button(body,label+(" *" if id==active else ""),func():presence.equip_shared_chorling(id),width,id!=active)
 			_text(body,"Mastery %d / 2 | %s | %d energy | %.0fs" % [int(entry.mastery),str(entry.effect),int(entry.cost),float(entry.cooldown_ms)/1000.0],13,Color("bfe8c0"),width)
+			var form:Variant=entry.get("awakening_preview",null)
+			if form is Dictionary:
+				var available:bool=presence.chorling_forms_enabled and form.get("available",false)==true
+				var chosen:bool=form.get("selected",false)==true
+				_text(body,"%s | %s" % [str(form.get("name","")),("Cosmetic form selected" if chosen else "Free cosmetic sidegrade") if available else ("Mastery ready; server does not support selection" if form.get("status")=="eligible_preview" else "Requires verified mastery 2")],13,Color("ffe08a"),width)
+				if available:
+					_button(body,"Return to classic" if chosen else "Select awakened form",func():presence.select_shared_chorling_form(id,not chosen),width)
 		else:
 			_text(body,label+" - locked: "+str(entry.quest).replace("_"," ").capitalize()+" %d / %d" % [int(entry.progress),int(entry.required)],13,Color("c8c0e0"),width)
 	if state.is_empty():
@@ -724,9 +733,15 @@ func _tamer() -> void:
 	if selected in owned:
 		_button(body,"Following" if selected==active else "Follow me",func():game.select_chorling(selected),200.0,selected!=active)
 		if LivingWorld.evolved(game.flags,selected):
-			_text(body,"Awakened: enhanced passive (+20% of its original bonus).",14,Color("ffe08a"),width)
+			_text(body,LivingWorld.awakening_name(selected)+": enhanced passive (+20% of its original bonus).",14,Color("ffe08a"),width)
+			portrait.modulate=portrait.modulate.lerp(LivingWorld.awakening_color(selected),.38)
 		else:
-			_text(body,"Harmonic awakening: Kindred bond, 100 Chimes and 3 Mist Drops. Speak to Reed in solo play.",13,Color("c8c0e0"),width)
+			_text(body,LivingWorld.awakening_name(selected)+" (local): Kindred bond, 100 Chimes and 3 Mist Drops. Preview: a distinct tint, 12% larger companion and +20% of the original passive bonus. Speak to Reed in solo play.",13,Color("c8c0e0"),width)
+			if LivingWorld.FORM_STYLES.has(selected):
+				var form_preview:TextureRect=hud._face(94,94)
+				form_preview.texture=portrait.texture
+				form_preview.modulate=portrait.modulate.lerp(LivingWorld.awakening_color(selected),.38)
+				body.add_child(form_preview)
 			if npc=="reed-tamer":
 				_button(body,"Awaken companion",func():game.evolve_chorling(selected),200.0,LivingWorld.can_evolve(game.flags,selected) and game.living_service_allowed(npc))
 	else:
@@ -738,6 +753,8 @@ func _tamer() -> void:
 func _ferry() -> void:
 	_button(_row(body, 8), "Back", func(): open("talk", npc), 100.0)
 	var Sky = preload("res://scripts/cloudgrove.gd")
+	_button(body,"Lebellia charter passage • Free",func():
+		if Lebellia.ferry_to_city(game):close(),300.0)
 	if npc == "gale":
 		_button(body, "Down to Chimecross  -  free", func():
 			if game.sky_ferry(false):
@@ -1058,6 +1075,134 @@ func _willow_shop()->void:
 				Fen.transaction(game,func():return Fen.buy(game.flags,id)),115.0,game.flags.coins>=Fen.SHOP[id])
 	_button(body,"Close",close,120.0)
 
+func _local_gear_album()->void:
+	var album:=preload("res://scripts/local_gear_album.gd")
+	var recorded:Array=album.history(game.flags)
+	var owned:Array=album.owned(game.flags)
+	hud.divider(body)
+	hud._heading(body,"Equipment album — local",18,Color("ffd84a"))
+	_text(body,"%d/%d known gear designs • %d currently held" %[recorded.size(),album.total(),owned.size()],14,Color("bfe8c0"),420.0)
+	_text(body,"Includes equipment observed in local saves, plus current holdings. Gear acquired and lost before the first checkpoint cannot be reconstructed. No shared-account gear or rewards.",13,Color("c8c0e0"),420.0)
+	var search:=LineEdit.new()
+	search.placeholder_text="Filter local equipment album"
+	search.max_length=64
+	search.custom_minimum_size=Vector2(200,44)
+	body.add_child(search)
+	var entries:=VBoxContainer.new()
+	body.add_child(entries)
+	var populate:=func(query:String):
+		for child in entries.get_children():
+			entries.remove_child(child)
+			child.queue_free()
+		var matched:=0
+		for id in recorded:
+			var name:String=Items.ITEMS[id].name
+			if not query.strip_edges().to_lower() in name.to_lower():continue
+			matched+=1
+			var row:=_row(entries,6)
+			_icon_in(row,Items.ITEMS[id].icon,28)
+			_text(row,name+(" | Held" if id in owned else " | Recorded"),14,Color("bfe8c0"),280.0)
+		_text(entries,"%d matching local designs"%matched,13,Color("c8c0e0"),340.0)
+	search.text_changed.connect(populate)
+	populate.call("")
+
+func _shared_collection_rows()->void:
+	if not is_instance_valid(game.shared_presence) or not game.shared_presence.uses_authoritative_movement():return
+	var snapshot:Dictionary=game.shared_presence.shared_collection
+	hud.divider(body)
+	hud._heading(body,"Shared collection — current ownership",18,Color("ffd84a"))
+	if snapshot.is_empty():
+		_text(body,"Select a verified character to view shared holdings.",14,Color("c8c0e0"),420.0)
+		return
+	var search:=LineEdit.new()
+	search.placeholder_text="Filter owned gear or companions"
+	search.max_length=64
+	search.custom_minimum_size=Vector2(200,44)
+	body.add_child(search)
+	var entries:=VBoxContainer.new()
+	body.add_child(entries)
+	var populate:=func(query:String):
+		for child in entries.get_children():
+			entries.remove_child(child)
+			child.queue_free()
+		var matched:=0
+		for kind in ["gear","companions"]:
+			for item in snapshot.get(kind,[]):
+				if not item is Dictionary:continue
+				var name:=str(item.get("name",item.get("id","")))
+				if not query.strip_edges().to_lower() in name.to_lower():continue
+				matched+=1
+				_text(entries,name+" | "+str(item.get("kind","")).capitalize(),14,Color("bfe8c0"),340.0)
+		_text(entries,"%d matching owned entries" % matched,13,Color("c8c0e0"),340.0)
+	search.text_changed.connect(populate)
+	populate.call("")
+
+func _lebellia()->void:
+	var id:=Lebellia.nearby(game.player.global_position)
+	var n:=Lebellia.npc(id)
+	if n.is_empty():
+		_text(body,"Approach a city steward to use services.",14,Color("c8c0e0"),340.0)
+		_button(body,"Close",close,120.0)
+		return
+	hud._heading(body,str(n.name)+" • "+str(n.role),19,Color("ffe08a"))
+	_text(body,Lebellia.Story.SPEECH.get(id,"Welcome to the capital."),14,Color("f4ead4"),340.0)
+	if id in ["guide","crown","archive"]:
+		hud._heading(body,"THE CHARTER OF OPEN ROADS",17,Color("ffe08a"))
+		_text(body,Lebellia.Story.stage(game.flags)+" • "+str(Lebellia.Story.count(game.flags))+"/3 charter testimonies",13,Color("bfe8c0"),340.0)
+		_text(body,Lebellia.Story.welcome(game.flags),14,Color("f4ead4"),340.0)
+		if id=="crown":_text(body,Lebellia.Story.sky(game.flags),13,Color("c8c0e0"),340.0)
+		if id=="archive":
+			var records:=Lebellia.Story.recovered(game.flags)
+			_text(body,"Recovered regional accounts: "+str(records.size())+". Only evidence you personally found is included.",13,Color("bfe8c0"),340.0)
+			_button(body,"Open collections and field journal",func():open("journal","",5),270.0)
+	if id=="guild":_text(body,"Visit Charter Hall in the Guild Quarter for local civic records.",13,Color("bfe8c0"),340.0)
+	if id=="archive":_text(body,"Rootsong Reading Hall has additional local records; enter through its marked door.",13,Color("bfe8c0"),340.0)
+	if id in ["garden","commons"]:
+		hud._heading(body,"CIVIC FESTIVAL TRAIL",17,Color("ffe08a"))
+		_text(body,Lebellia.Festival.description(game.flags,Time.get_unix_time_from_system()),14,Color("bfe8c0"),340.0)
+		_text(body,"Visit the three marked lantern stations in order. This is an optional local journal activity; no items, XP, or shared rewards.",13,Color("c8c0e0"),340.0)
+	if id=="watch":
+		hud._heading(body,"UNDERROOT • EXPEDITION BRIEFING",17,Color("ffe08a"))
+		_text(body,Lebellia.Story.underroot_brief(game.flags),14,Color("f4ead4"),340.0)
+	if id=="guide":
+		var atlas:=TextureRect.new()
+		atlas.texture=load("res://art/living_world/lebellia_town.png")
+		atlas.custom_minimum_size=Vector2(320,288)
+		atlas.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		atlas.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		body.add_child(atlas)
+	if id in ["guide","garden","gate"]:
+		var cal:Dictionary=game.shared_presence.lebellia_calendar if is_instance_valid(game.shared_presence) else {}
+		if not cal.is_empty():
+			var festival:Dictionary=cal.get("festival",{})
+			var caravan:Dictionary=cal.get("caravan",{})
+			_text(body,"Shared calendar • "+str(festival.get("name",""))+" • Next: "+str(festival.get("next_name","")),14,Color("ffe08a"),340.0)
+			_text(body,"Lantern Caravan: "+str(caravan.get("from","")).capitalize()+" to "+str(caravan.get("to","")).capitalize()+" • "+str(caravan.get("phase","")).capitalize()+". Existing regional routes remain open.",13,Color("bfe8c0"),340.0)
+			_text(body,"Colossus notice: encounter preview, not yet playable.",13,Color("c8c0e0"),340.0)
+		else:_text(body,"Local seasonal display; shared calendar unavailable.",13,Color("c8c0e0"),340.0)
+	if id=="gate":
+		_text(body,"Wayfarer routes respect discovery and level requirements. Return to Chimecross is free.",13,Color("c8c0e0"),340.0)
+		for destination in Lebellia.route_names(game):
+			var fee:int=0 if destination in ["Chimecross","Willowmere"] else (Lebellia.Cloud.FEE if destination=="Cloudgrove" else game.ferry_fee(destination))
+			_button(body,str(destination)+" • "+("Free" if fee==0 else "%d Chimes" % fee),func():
+				if Lebellia.travel(game,destination):close(),270.0,game.flags.coins>=fee)
+	elif id=="market" or id=="artisan" or id=="guild":
+		var presence:Node=game.shared_presence
+		var verified:bool=is_instance_valid(presence) and presence.uses_authoritative_movement() and not presence.awaiting_character
+		if id=="market" and verified and presence.economy_enabled:
+			_button(body,"Shared Field Satchel",func():close();presence._attach_economy();presence.economy_ui.tabs.select(1);presence.economy_ui.show_panel(),250.0)
+		if id=="market" and verified and presence.marketplace_enabled:
+			_button(body,"Player marketplace",func():close();presence._attach_economy();presence.economy_ui.tabs.select(4);presence.economy_ui.show_panel();presence.economy_ui._render(),250.0)
+		if id=="artisan" and verified and presence.economy_enabled:
+			_button(body,"Shared crafting recipes",func():close();presence._attach_economy();presence.economy_ui.tabs.select(2);presence.economy_ui.show_panel(),250.0)
+		if id=="guild" and verified and presence.social_enabled:
+			_button(body,"Shared guild services",func():close();presence._attach_social();presence.social_ui.show_panel(),250.0)
+		_text(body,"Local travel and journal are available. Shared services require a compatible verified server; merchant and crafting restrictions remain in force.",13,Color("c8c0e0"),340.0)
+	elif id=="guide":
+		for d in Lebellia.layout().get("districts",[]):
+			_text(body,str(d.name)+" • "+str(d.desc),14,Color("bfe8c0"),340.0)
+	_button(body,"Close",close,120.0)
+
 func _collections()->void:
 	hud._heading(body,"Living World Ledger",19,Color("ffe08a"))
 	_text(body,"Season: "+LivingWorld.season(Time.get_unix_time_from_system())+" | Local collections and settlement reputation",14,Color("c8c0e0"),420.0)
@@ -1066,11 +1211,45 @@ func _collections()->void:
 	_text(body,"Bramble goodwill discount: %d%%" % LivingWorld.merchant_discount(game.flags,"bramble"),14,Color("ffe08a"),420.0)
 	hud.divider(body)
 	_text(body,"Heritage restored: %d/%d | Expedition seals: %d/%d" % [Renaissance.restored_count(game.flags),Heritage.SITES.size(),Renaissance.seals(game.flags).size(),Renaissance.CONTRACTS.size()],14,Color("bfe8c0"),420.0)
+	hud._heading(body,"Field discoveries",18,Color("ffd84a"))
+	var discovered_count:=0
+	for site in Heritage.SITES:
+		var status:=Heritage.site_state(game.flags,site)
+		if status!="Unknown":
+			discovered_count+=1
+			_text(body,Heritage.SITES[site].name+" | "+status,14,Color("bfe8c0"),420.0)
+	_text(body,"%d/%d heritage sites discovered. Explore the regional paths and inspect old landmarks; undiscovered names remain hidden." % [discovered_count,Heritage.SITES.size()],13,Color("c8c0e0"),420.0)
+	hud._heading(body,"Optional mysteries (local)",18,Color("ffd84a"))
+	for id in LivingWorld.SECRETS:
+		if not LivingWorld.secret_visible(game.flags,id):continue
+		var secret:Dictionary=LivingWorld.SECRETS[id]
+		_text(body,secret.name+(" | Recorded" if LivingWorld.secret_solved(game.flags,id) else " | Unsolved"),14,Color("ffe08a"),420.0)
+		if LivingWorld.secret_solved(game.flags,id):continue
+		_text(body,secret.question,14,Color("f4ead4"),420.0)
+		_text(body,"Hint: "+secret.hint,13,Color("c8c0e0"),420.0)
+		if not game.secret_available(id):
+			_text(body,"Return to "+str(secret.location)+" in solo play to answer.",13,Color("c8c0e0"),420.0)
+		for answer in secret.answers:
+			_button(body,secret.answers[answer],func():game.answer_secret(id,answer),220.0,game.secret_available(id))
+	hud._heading(body,"Lebellia festival album (local)",18,Color("ffd84a"))
+	_text(body,Lebellia.Festival.description(game.flags,Time.get_unix_time_from_system()),14,Color("bfe8c0"),420.0)
+	_text(body,"%d/4 seasonal traditions recorded" % Lebellia.Festival.completed(game.flags),13,Color("c8c0e0"),420.0)
+	for i in 4:
+		if Lebellia.Festival.record(game.flags,i).get("completed",false):_text(body,Lebellia.Festival.NAMES[i]+" | Commemorated",14,Color("ffe08a"),420.0)
 	hud._heading(body,"Chorling collection",18,Color("ffd84a"))
 	for id in Data.CHORLINGS:
-		var status:="Awakened" if LivingWorld.evolved(game.flags,id) else (ChorlingProfiles.rank(game.flags,id) if id in game.flags.chorlings else "Undiscovered")
+		if id not in game.flags.chorlings:
+			continue
+		var status:="Awakened" if LivingWorld.evolved(game.flags,id) else ChorlingProfiles.rank(game.flags,id)
 		_text(body,Data.CHORLINGS[id].name+" | "+status,14,Color("bfe8c0"),420.0)
+	var known_count:=0
+	for id in Data.CHORLINGS:
+		if id in game.flags.chorlings:
+			known_count+=1
+	_text(body,"%d/%d companions befriended" % [known_count,Data.CHORLINGS.size()],13,Color("c8c0e0"),420.0)
 	_text(body,"Oath trial: "+(Renaissance.oath_trial(game.flags).get("title","") if Renaissance.trial_completed(game.flags) else "Not completed"),14,Color("c8c0e0"),420.0)
+	_local_gear_album()
+	_shared_collection_rows()
 
 func _chronicles() -> void:
 	var Willow := preload("res://scripts/willowmere.gd")

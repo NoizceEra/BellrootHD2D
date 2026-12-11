@@ -1238,7 +1238,7 @@ func _show_map(on: bool) -> void:
 	if not on:
 		return
 	var view := root.get_viewport_rect().size
-	var shape := Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
+	var shape := Minimap.Lebellia.SIZE.y/Minimap.Lebellia.SIZE.x if Minimap.Lebellia.holds(game.player.global_position) else Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
 	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 150.0) / shape)
 	bigmap.custom_minimum_size = Vector2(wide, wide * shape)
 	bigmap.size = bigmap.custom_minimum_size

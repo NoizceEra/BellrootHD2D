@@ -24,6 +24,7 @@ const Interiors := preload("res://scripts/interiors.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Fen:=preload("res://scripts/willowmere_fen.gd")
 const Willowmere := preload("res://scripts/willowmere.gd")
+const Lebellia := preload("res://scripts/lebellia.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
 const Look := preload("res://scripts/look.gd")
 const Items := preload("res://scripts/items.gd")
@@ -447,6 +448,22 @@ func settlement_delivery(site:String)->bool:
 		flags=before
 		return _deny("Commission save failed; supplies returned")
 	hud.banner("Settlement commission","+%d Chimes | %s" % [job.coins,LivingWorld.rank(flags,site)])
+	return true
+
+func secret_available(id:String)->bool:
+	if not LivingWorld.secret_visible(flags,id) or LivingWorld.secret_solved(flags,id):return false
+	if not started or not player.alive or in_combat() or dungeon.inside():return false
+	if is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active()):return false
+	return player.global_position.distance_to(LivingWorld.secret_anchor(id))<=2.1
+
+func answer_secret(id:String,answer:String)->bool:
+	if not secret_available(id):return _deny("Return to the local landmark outside combat")
+	var before:=flags.duplicate(true)
+	if not LivingWorld.solve_secret(flags,id,answer):return _deny("The clue does not match. Read the hint and try again.")
+	if not save_game():
+		flags=before
+		return _deny("Discovery could not be saved")
+	hud.banner("Optional discovery",LivingWorld.SECRETS[id].name+" recorded in your journal")
 	return true
 
 func evolve_chorling(id:String)->bool:
@@ -1059,6 +1076,8 @@ func nearby_prompt() -> String:
 		return ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var city_prompt:=Lebellia.prompt(self)
+	if city_prompt!="":return city_prompt
 	var willow_prompt := Willowmere.prompt(self)
 	if willow_prompt != "":
 		return willow_prompt
@@ -1124,6 +1143,7 @@ func interact() -> void:
 	if input_locked():return
 	if dungeon.interact() or dungeon.inside():
 		return
+	if Lebellia.interact(self):return
 	if Willowmere.interact(self):
 		return
 	var it := nearby_item()
@@ -1173,7 +1193,7 @@ func interact() -> void:
 		flags.done = true
 		player.gain_xp(600)
 		sfx.play("quest")
-		text = "Hear that? The wheel. You gave Chimecross its rain back.  (+600 XP)"
+		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Lebellia keeps a road for travelers like you; visit when you are ready."
 		save_game()
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
 		flags.chorus = true
@@ -1182,7 +1202,7 @@ func interact() -> void:
 		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP)"
 		save_game()
 	elif flags.chorus:
-		text = "Listen to them. Rest, Bellkeeper, you have earned it."
+		text = "Listen to them. Rest, Bellkeeper, you have earned it. If you wish, take the wayfarer gate to Lebellia. Tell their archive what we repaired, not what we cannot yet explain."
 	elif flags.done:
 		text = "Hear the gaps? Three more bells are cracked: in the Fogwood, on the Rimeshelf and on the Storm Crown. Each has a guardian. Take a Chorling with you."
 	elif not flags.rain_bell:
@@ -1232,9 +1252,13 @@ func save_game() -> bool:
 	if Interiors.at(pos) != "":
 		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
 	# Older clients cannot safely load an unknown disconnected island.
+	if Lebellia.holds(pos):pos=Lebellia.RETURN
 	if Willowmere.holds(pos):
 		pos = Willowmere.return_spot()
-	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": flags,
+	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
+	var save_flags:Dictionary=flags.duplicate(false)
+	save_flags.gear_seen=album
+	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": save_flags,
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,
 		"saved_at": int(Time.get_unix_time_from_system())}
@@ -1243,7 +1267,9 @@ func save_game() -> bool:
 	var committed := SaveStore.write(save_path, payload)
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.bellrootMark?.('save:"+("committed" if committed else "failed")+"')")
-	if not committed:
+	if committed:
+		flags.gear_seen=album
+	else:
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
 	return committed
 

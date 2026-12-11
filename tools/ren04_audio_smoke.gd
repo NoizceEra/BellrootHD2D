@@ -5,13 +5,14 @@ func _initialize() -> void:
 func _run() -> void:
 	var s := Audio.new()
 	root.add_child(s)
-	var ok: bool = Audio.theme_for("Reedmarsh") == "wetland" and Audio.theme_for("Cloudgrove") == "heights" and Audio.theme_for("Cinder Forge") == "depths"
-	for zone in ["Reedmarsh","Cloudgrove","Cinder Forge","Chimecross"]:
+	var ok: bool = Audio.theme_for("Reedmarsh") == "wetland" and Audio.theme_for("Cloudgrove") == "cloudgrove" and Audio.theme_for("Cinder Forge") == "depths"
+	for zone in ["Reedmarsh","Cloudgrove","Willowmere","Lebellia","Cinder Forge","Chimecross"]:
 		s.set_region(zone)
 		s._process(1.0)
 		s._process(1.0)
 		ok = ok and s.region_key == Audio.theme_for(zone) and s.region_tracks.size() <= 2
-		ok = ok and s.music.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and s.fade == 1.0
+		var stream:AudioStream=s.music.stream
+		ok = ok and ((stream is AudioStreamWAV and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD) or (stream is AudioStreamOggVorbis and stream.loop and stream.get_length()>40.0)) and s.fade == 1.0
 		s.footstep(zone)
 		ok = ok and s.steps.stream != null
 	s.set_music(false)

@@ -8,8 +8,8 @@ const PROFILES=Object.freeze({
  garden:Object.freeze({id:"garden",name:"Resting Garden Counter",materials:Object.freeze(["root_fibre"])})
 });
 function quote(profile,itemId,remaining,restockAt,now,revision){
- const p=Object.hasOwn(PROFILES,profile)?PROFILES[profile]:null,i=Object.hasOwn(items,itemId)?items[itemId]:null;
- if(!p||!p.materials.includes(itemId)||!active(i)||i.kind!=="material"||!Number.isSafeInteger(i.buy)||!Number.isSafeInteger(i.stock)||
+ const p=typeof profile==="string"&&Object.hasOwn(PROFILES,profile)?PROFILES[profile]:null,i=typeof itemId==="string"&&Object.hasOwn(items,itemId)?items[itemId]:null;
+ if(!p||!p.materials.includes(itemId)||!active(i)||i.kind!=="material"||!Number.isSafeInteger(i.buy)||!Number.isSafeInteger(i.stock)||i.stock<=0||
  ![remaining,restockAt,now,revision].every(Number.isSafeInteger)||remaining<0||remaining>i.stock||restockAt<=now||revision<0)throw Error("regional_quote_invalid");
  const price=Math.max(i.sell+1,i.buy+Math.floor(i.buy*(i.stock-remaining)/(4*i.stock)));
  const token=createHash("sha256").update(JSON.stringify([profile,itemId,remaining,restockAt,revision,price])).digest("hex");

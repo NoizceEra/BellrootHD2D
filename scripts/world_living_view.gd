@@ -24,6 +24,7 @@ var lore_button: Button
 var tip_button: Button
 var guide_dialog: AcceptDialog
 var bestiary_button: Button
+var calendar_button: Button
 var skill_slot:=0
 var support_action:=""
 var route: Button
@@ -99,6 +100,8 @@ func _ready() -> void:
 	tip_button=_button(guide_row,"Trail tips",func(): requested.emit({"type":"living_guide","topic":"tip"}))
 	bestiary_button=_button(body,"Regional bestiary",_show_bestiary)
 	bestiary_button.hide()
+	calendar_button=_button(body,"Caravans & festivals",_show_calendar)
+	calendar_button.hide()
 	guide_dialog=AcceptDialog.new()
 	overlay.add_child(guide_dialog)
 	guide_label.hide()
@@ -269,6 +272,26 @@ func _show_bestiary() -> void:
 		lines.append("%s | %d HP | %s\nLoot: %s" % [str(creature.name),int(creature.hp),str(creature.pattern).capitalize(),str(creature.material).replace("_"," ").capitalize()])
 	show_guide("Regional bestiary","\n\n".join(lines))
 
+func _show_calendar()->void:
+	var guide:Dictionary=data.get("field_guide",{})
+	var calendar:Variant=guide.get("calendar",null)
+	if not calendar is Dictionary:return
+	var festival:Dictionary=calendar.get("festival",{})
+	var elapsed:=maxi(0,Time.get_ticks_msec()-received)
+	var now:=int(calendar.get("server_ms",0))+elapsed
+	var seconds:=maxi(0,int((int(festival.get("end_ms",0))-now)/1000.0))
+	var lines:Array[String]=[str(festival.get("name","Seasonal festival")),str(festival.get("focus",""))+" | "+str(festival.get("faction","")).replace("_"," ").capitalize(),"Ends in %d days, %d hours" % [int(seconds/86400.0),int(seconds/3600.0)%24],"Next: "+str(festival.get("next_name","")),"Calendar preview; no exclusive rewards."]
+	var caravan:Variant=calendar.get("caravan",null)
+	if caravan is Dictionary:
+		lines.append("")
+		lines.append("Lantern Caravan — "+str(caravan.get("from","")).capitalize()+" to "+str(caravan.get("to","")).capitalize())
+		var boarding:bool=caravan.get("boarding",false)==true and now<int(caravan.get("departure_ms",0))
+		var until:=int(caravan.get("departure_ms",0)) if boarding else int(caravan.get("arrival_ms",0))
+		var left:=maxi(0,int((until-now)/1000.0))
+		lines.append(("Boarding window: " if boarding else "Next arrival: ")+"%d:%02d" % [int(left/60.0),left%60])
+		lines.append("Use the existing waystone route at any time. No caravan ticket or reward is required.")
+	show_guide("Living World calendar","\n".join(lines))
+
 func show_guide(speaker: String, message: String) -> void:
 	guide_dialog.title=speaker
 	guide_dialog.dialog_text=message
@@ -309,6 +332,7 @@ func _refresh() -> void:
 	lore_button.visible=guide_label.visible
 	tip_button.visible=guide_label.visible
 	bestiary_button.visible=guide_label.visible
+	calendar_button.visible=guide_label.visible and guide.get("calendar") is Dictionary
 	if guide_label.visible:
 		guide_label.add_theme_color_override("font_color",Color("a5c3e2") if guide.get("period","")=="night" else Color("e6cb8d"))
 		guide_label.text="%s / %s\n%s: %s" % [str(guide.get("period","")).capitalize(),str(guide.get("weather","")).capitalize(),str(guide.get("guide","Guide")),"Nearby" if guide.get("nearby",false) else "At arrival"]
