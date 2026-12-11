@@ -438,6 +438,30 @@ func select_chorling(id: String) -> bool:
 func living_service_allowed(npc:String)->bool:
 	return started and player.alive and not in_combat() and not dungeon.inside() and not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())) and player.global_position.distance_to(town.npc_position(npc))<=3.0
 
+## Native isolated preview only; never grant travel or shared progression.
+func underroot_charter_preview()->bool:
+	if OS.has_feature("web") or not "--qa-underroot-charter" in OS.get_cmdline_user_args():return false
+	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):return false
+	# Exact isolated save filename; never write this experimental state into a normal save.
+	if save_path.simplify_path().replace("\\","/")!=scratch.path_join("underroot-wave03.json").simplify_path().replace("\\","/"):return false
+	if not OS.get_environment("BELLROOT_WORLD_URL").is_empty():return false
+	if not is_instance_valid(shared_presence):return false
+	return shared_presence._arg("world-url").is_empty() and shared_presence.endpoint.is_empty() and not shared_presence.connected and not shared_presence.connecting and not shared_presence.authed and not shared_presence.home_active()
+
+func underroot_charter_available()->bool:
+	return underroot_charter_preview() and started and player.alive and not in_combat() and not dungeon.inside() and Lebellia.nearby(player.global_position)=="watch" and preload("res://scripts/underroot/charter.gd").propose(flags,"accept").ok
+
+func accept_underroot_charter()->bool:
+	if not underroot_charter_available():return _deny("Survey charter unavailable")
+	var previous:=flags
+	var proposal:=preload("res://scripts/underroot/charter.gd").propose(flags,"accept")
+	flags=proposal.flags
+	if not save_game():
+		flags=previous
+		return _deny("Charter could not be saved")
+	hud.toast("Survey charter recorded. No new passage is open.")
+	return true
 func settlement_delivery(site:String)->bool:
 	if not Community.WORKS.has(site) or not living_service_allowed(Community.WORKS[site].npc):return _deny("Speak to the local caretaker in solo play")
 	var before:=flags.duplicate(true)
