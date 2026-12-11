@@ -88,6 +88,8 @@ static func valid(data: Variant) -> bool:
 	if flags.has("underroot_charter"):
 		if preload("res://scripts/underroot/charter.gd").state(flags)!="accepted" or not preload("res://scripts/lebellia_story.gd").underroot_briefing_status(flags).briefing_available:
 			return false
+	if flags.has("underroot_unaa") and (not flags.has("underroot_charter") or not preload("res://scripts/underroot/unaa.gd").valid(flags.underroot_unaa)):
+		return false
 	if flags.has("willow_festival"):
 		if not flags.willow_festival is bool:
 			return false

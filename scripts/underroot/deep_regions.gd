@@ -18,6 +18,35 @@ static func sprite(n:Node3D,id:String,at:Vector3,texture:Texture2D)->void:
 static func art(id:String)->Texture2D:
 	var im:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/deep/"+id+".png"))
 	return ImageTexture.create_from_image(im) if im!=null else null
+static func navigator(n:Node3D,at:Vector3)->void:
+	var atlas:=art("unaa")
+	var frames:=SpriteFrames.new()
+	frames.add_animation("awake")
+	frames.set_animation_speed("awake",3.0)
+	for i in 4:
+		var t:=AtlasTexture.new()
+		t.atlas=atlas
+		t.region=Rect2(i*128,0,128,128)
+		frames.add_frame("awake",t)
+	var s:=AnimatedSprite3D.new()
+	s.name="UNAA_XII"
+	s.sprite_frames=frames
+	s.animation="awake"
+	s.position=at+Vector3.UP*1.28
+	s.pixel_size=.022
+	s.billboard=BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	s.modulate=Color("#898783")
+	n.add_child(s)
+	var nameplate:=Label3D.new()
+	nameplate.name="UNAA_Name"
+	nameplate.text="Dormant Navigator"
+	nameplate.position=at+Vector3.UP*2.6
+	nameplate.font_size=34
+	nameplate.pixel_size=.009
+	nameplate.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	nameplate.outline_size=8
+	n.add_child(nameplate)
 static func build(id:String,lite:bool)->Node3D:
 	var n:=Node3D.new()
 	n.name="Deep_"+id
@@ -69,26 +98,47 @@ static func build(id:String,lite:bool)->Node3D:
 		var marl:=Species.frame("species:salamander.shell.lily.lantern",0,0)
 		sprite(n,"SalamanderMarl",C.SITES[id].marl.at,marl)
 		sprite(n,"RatRook",C.SITES[id].rook.at,art("rat"))
+	elif id=="underroot_annex":
+		# Quiet index chamber: symmetrical shelves and a central lens, clear western exit.
+		var ink:=P.material(Color("#494b65"))
+		var crystal:=P.material(Color("#9ddfd5"),.8)
+		for side in [-1,1]:
+			for x in [-12.,-5.,2.,9.,16.]:
+				L.solid(n,Vector3(x,1.35,side*9.2),Vector3(3.1,2.7,1.15),rock)
+				for level in 3:
+					P.box(n,Vector3(x,.55+level*.75,side*8.55),Vector3(3.0,.10,.35),brass)
+					for slot in 4:
+						P.box(n,Vector3(x-1.05+slot*.67,.8+level*.75,side*8.52),Vector3(.42,.38,.27),ink if slot%2==0 else crystal)
+		P.cylinder(n,Vector3(0,.12,0),2.8,2.8,.24,brass,16)
+		P.cylinder(n,Vector3(0,.27,0),2.45,2.45,.06,ink,16)
+		for i in 12:
+			var theta:float=float(i)*TAU/12
+			var rune:=P.box(n,Vector3(cos(theta)*2.1,.32,sin(theta)*2.1),Vector3(.15,.04,.42),crystal)
+			rune.rotation.y=-theta
+		P.box(n,Vector3(8,.7,-3.7),Vector3(2.1,1.4,.7),rock)
+		P.box(n,Vector3(8,1.08,-3.3),Vector3(1.65,.36,.1),crystal)
+		for x in [-14.,14.]:P.lantern(n,Vector3(x,0,4),lite)
 	else:
 		# Broken machine gallery; unknown culture, no active machinery claim.
 		for x in [-12.,-6.,6.,12.]:
 			var pillar:=L.solid(n,Vector3(x,1.8,-7.0),Vector3(1.2,3.6,1.2),rock)
 			P.cylinder(n,Vector3(x,3.65,-7.0),.55,.8,.4,brass,8)
 			P.box(n,Vector3(x,1.9,-6.35),Vector3(.48,1.8,.1),glow)
-		P.cylinder(n,Vector3(0,.3,-4),2.3,2.7,.6,rock,12)
-		var gear:=P.cylinder(n,Vector3(0,1.9,-4),1.5,1.5,.45,brass,16)
+		P.cylinder(n,Vector3(0,.3,-6.5),2.3,2.7,.6,rock,12)
+		var gear:=P.cylinder(n,Vector3(0,1.9,-6.5),1.5,1.5,.45,brass,16)
 		gear.rotation.x=PI*.5
 		for i in 12:
 			var theta:float=float(i)*TAU/12
-			var tooth:=P.box(n,Vector3(cos(theta)*1.6,1.9+sin(theta)*1.6,-4),Vector3(.43,.45,.55),brass)
+			var tooth:=P.box(n,Vector3(cos(theta)*1.6,1.9+sin(theta)*1.6,-6.5),Vector3(.43,.45,.55),brass)
 			tooth.rotation.z=theta
-		P.cylinder(n,Vector3(0,1.9,-3.68),.62,.62,.23,glow,10).rotation.x=PI*.5
+		P.cylinder(n,Vector3(0,1.9,-6.18),.62,.62,.23,glow,10).rotation.x=PI*.5
+		navigator(n,C.SITES[id].machine.at)
 		for i in 5:
 			P.box(n,Vector3(7+float(i%3)*.7,.17,5+float(i/3)*.6),Vector3(.55,.34,.48),brass)
 	# Survey landmarks and sealed exits are visible but not actual teleports.
 	for key in C.SITES.get(id,{}):
 		var site:Dictionary=C.SITES[id][key]
-		label(n,site.at+Vector3.UP*2.0,site.name)
+		if key!="machine":label(n,site.at+Vector3.UP*2.0,site.name)
 	var future: String=C.FUTURE_EXITS.get(id,"")
 	if future!="":
 		P.box(n,Vector3(-7,1.35,10.7),Vector3(3.0,2.7,.6),rock)

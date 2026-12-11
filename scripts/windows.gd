@@ -117,6 +117,9 @@ func _process(_delta: float) -> void:
 	ui_poll=.12
 	if mode in ["companions","tamer"] and is_instance_valid(companion_status):
 		_refresh_companion_status()
+	if mode=="unaa_archive" and not game.unaa_archive_allowed():
+		close()
+		return
 	if mode=="underroot_workbench" and not game.underroot_workbench_allowed():
 		close()
 		return
@@ -155,6 +158,7 @@ func _window_stamp()->String:
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
 	if mode=="underroot_workbench":base+="|%s" % str(game.deep_progress.bag)
+	if mode=="unaa_archive":base+="|%s" % str(game.flags.get("underroot_unaa",{}))
 	return base
 
 func redraw() -> void:
@@ -163,7 +167,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","unaa_archive":"UNAA-XII | Memory Archive"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -193,9 +197,26 @@ func redraw() -> void:
 		"willow_shop": _willow_shop()
 		"lebellia": _lebellia()
 		"underroot_workbench": _underroot_workbench()
+		"unaa_archive": _unaa_archive()
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
+
+func _unaa_archive()->void:
+	if not game.unaa_archive_allowed():
+		_text(body,"Archive unavailable.",14,Color("d7c6ab"),340.0)
+		return
+	var catalog=preload("res://scripts/underroot/unaa.gd")
+	_text(body,catalog.FULL,16,Color("ffe08a"),340.0)
+	_text(body,"Records preserved: %d / %d" % [game.flags.underroot_unaa.records.size(),catalog.ORDER.size()],16,Color("d7c6ab"),340.0)
+	for id in catalog.ORDER:
+		if not id in game.flags.underroot_unaa.records:continue
+		var row:Dictionary=catalog.RECORDS[id]
+		_text(body,row.title,17,Color("ffe08a"),340.0)
+		_text(body,"Source: "+row.source+"\nObserved: "+row.observed+"\nUncertain: "+row.uncertainty,14,Color("d7c6ab"),340.0)
+	var goal:Array=game.unaa_goal()
+	if not goal.is_empty():_text(body,"Next: "+str(goal[2]),15,Color("ffe08a"),340.0)
+	_button(body,"Close",close,160.0)
 
 func _underroot_workbench()->void:
 	if not game.underroot_workbench_allowed():

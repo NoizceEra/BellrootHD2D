@@ -1372,6 +1372,9 @@ func _show_map(on: bool) -> void:
 	var view := root.get_viewport_rect().size
 	atlas_note.text="Travel chart • "+str(bigmap.atlas_filter).capitalize()
 	var shape := Minimap.Lebellia.SIZE.y/Minimap.Lebellia.SIZE.x if Minimap.Lebellia.holds(game.player.global_position) else Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
+	if preload("res://scripts/underroot/routes.gd").at(game.player.global_position)!="" and game.underroot_route_allowed():
+		shape=.60
+		atlas_note.text="Underroot survey chart"
 	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 190.0) / shape)
 	var tall:=wide*shape
 	bigmap.custom_minimum_size = Vector2(wide,tall)

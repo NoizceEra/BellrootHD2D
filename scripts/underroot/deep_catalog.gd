@@ -21,7 +21,7 @@ const QUESTS:=[
 const SITES:={
 	"underroot_accord":{"marl":{"at":Vector3(-8,0,-3),"name":"Marl, Springkeeper","species":"salamander"},"rook":{"at":Vector3(8,0,-3),"name":"Rook, Rat Surveyor","species":"rat"},"forge":{"at":Vector3(0,0,5),"name":"Accord Workbench","species":""}},
 	"underroot_lumenwater":{"spring":{"at":Vector3(0,0,-4),"name":"Lumenwater Spring","species":""}},
-	"underroot_archive":{"machine":{"at":Vector3(0,0,-4),"name":"Silent Survey Machine","species":""},"salvage":{"at":Vector3(8,0,5),"name":"Loose Brass Salvage","species":""}}}
+	"underroot_archive":{"machine":{"at":Vector3(0,0,-4),"name":"Dormant Navigator","species":""},"salvage":{"at":Vector3(8,0,5),"name":"Loose Brass Salvage","species":""}},"underroot_annex":{"index":{"at":Vector3(8,0,-3),"name":"Damaged Index Stone","species":""}}}
 const GATHER:={"spring":{"reed_fibre":3,"lantern_resin":2,"silt_pearl":2,"rootglass":2},"salvage":{"brass_fragment":3,"spring_coil":2}}
 const FUTURE_EXITS:={"underroot_lumenwater":"Willowmere — sealed waterway","underroot_archive":"Cloudgrove — uncharted root lift","underroot_accord":"Lebellia — old trade stair (survey unlock)"}
 static func site_at(region:String,pos:Vector3)->String:

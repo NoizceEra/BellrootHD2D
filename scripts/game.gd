@@ -467,6 +467,80 @@ func underroot_route_allowed()->bool:
 	return preload("res://scripts/underroot/routes.gd").enabled() and underroot_charter_preview() and preload("res://scripts/underroot/charter.gd").state(flags)=="accepted" and Lebellia.Story.underroot_briefing_status(flags).briefing_available
 
 var deep_progress:=preload("res://scripts/underroot/deep_progress.gd").new()
+const UNAA=preload("res://scripts/underroot/unaa.gd")
+func unaa_awake()->bool:
+	return underroot_route_allowed() and UNAA.valid(flags.get("underroot_unaa",{}))
+func unaa_archive_allowed()->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	return started and is_instance_valid(player) and player.alive and not in_combat() and unaa_awake() and routes.at(player.global_position)!=""
+func _unaa_commit(state:Dictionary)->bool:
+	if not underroot_route_allowed() or not UNAA.valid(state):return false
+	var old:Variant=flags.get("underroot_unaa")
+	flags.underroot_unaa=state
+	if save_game():return true
+	if old==null:flags.erase("underroot_unaa")
+	else:flags.underroot_unaa=old
+	return false
+func unaa_sync()->void:
+	var entry:Dictionary=world.region_stream.live.get("underroot_archive",{})
+	var group:Node=entry.get("root")
+	if not is_instance_valid(group):return
+	var nodes:=group.find_children("UNAA_XII","AnimatedSprite3D",true,false)
+	if nodes.is_empty():return
+	var robot:AnimatedSprite3D=nodes[0]
+	var awake:=unaa_awake()
+	robot.modulate=Color.WHITE if awake else Color("#898783")
+	if awake and not robot.is_playing():robot.play("awake")
+	elif not awake and robot.is_playing():robot.stop()
+	var labels:=group.find_children("UNAA_Name","Label3D",true,false)
+	if not labels.is_empty():labels[0].text=UNAA.NAME if awake else "Dormant Navigator"
+func unaa_record(id:String)->bool:
+	if not unaa_archive_allowed():return false
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	var region:=routes.at(player.global_position)
+	var local:Vector3=player.global_position-routes.CENTERS[region]
+	var source_ok:bool=(id=="accord_ledger" and region=="underroot_accord" and catalog.site_at(region,local)=="rook") or (id=="memorial_register" and region=="underroot_hushbell" and preload("res://scripts/underroot/hushbell.gd").resident(local)=="keeper") or (id=="annex_index" and region=="underroot_annex" and catalog.site_at(region,local)=="index")
+	if not source_ok:return false
+	var proposed:=UNAA.add(flags.underroot_unaa,id)
+	if proposed.is_empty() or not _unaa_commit(proposed):return false
+	hud.toast("UNAA-XII preserved: "+UNAA.RECORDS[id].title)
+	return true
+func unaa_interact_machine()->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	if not underroot_route_allowed() or not started or not player.alive or in_combat() or routes.at(player.global_position)!="underroot_archive" or catalog.site_at("underroot_archive",player.global_position-routes.CENTERS["underroot_archive"])!="machine":return false
+	if unaa_awake():
+		hud.windows.open("unaa_archive")
+		return true
+	if not deep_progress.done.has("report"):return false
+	if int(deep_progress.bag.get("repair_key",0))<1:
+		hud.show_dialog("Dormant Navigator","The repair socket is empty. Rook has a spare Harmonic Repair Key.")
+		return true
+	if not _unaa_commit(UNAA.initial()):
+		hud.toast("Archive save failed. Your repair key is safe.")
+		return true
+	deep_progress.bag.erase("repair_key")
+	unaa_sync()
+	hud.show_dialog(UNAA.NAME,UNAA.BOOT)
+	return true
+func unaa_goal()->Array:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	if not unaa_awake():
+		if int(deep_progress.bag.get("repair_key",0))<1:return ["underroot_accord",catalog.SITES.underroot_accord.rook.at,"Collect Rook's Harmonic Repair Key"]
+		return ["underroot_archive",catalog.SITES.underroot_archive.machine.at,"Awaken UNAA-XII"]
+	match UNAA.next_record(flags.underroot_unaa):
+		"accord_ledger":return ["underroot_accord",catalog.SITES.underroot_accord.rook.at,"Preserve the Accord ledger"]
+		"memorial_register":return ["underroot_hushbell",preload("res://scripts/underroot/hushbell.gd").KEEPERS.keeper.at,"Preserve the lantern register"]
+		"annex_index":return ["underroot_annex",catalog.SITES.underroot_annex.index.at,"Preserve the damaged index"]
+	return []
+func underroot_goal(current:String,dest:String,local:Vector3,caption:String)->Array:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if current==dest:return ["Deep Accord survey",caption,routes.CENTERS[dest]+local]
+	var next:=routes.hop(current,dest,unaa_awake())
+	if next=="":return ["Deep Accord survey","No surveyed path to "+routes.NAMES.get(dest,dest),player.global_position]
+	return ["Deep Accord survey","Via "+routes.NAMES[next]+" — "+caption,routes.arrival(current,next)]
 func underroot_workbench_allowed()->bool:
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
@@ -508,6 +582,7 @@ func underroot_route(target_id:String)->bool:
 		var desk:=Lebellia.npc("watch")
 		arrival=Lebellia.at(float(desk.x),float(desk.z))
 	elif target_id in routes.IDS:
+		if target_id=="underroot_annex" and not unaa_awake():return _deny("Awaken the Navigator first")
 		arrival=routes.arrival(target_id,source)
 		if not arrival.is_finite():return false
 		world.region_stream.ensure(target_id)
@@ -515,6 +590,7 @@ func underroot_route(target_id:String)->bool:
 	else:return false
 	hud.close_menus()
 	dungeon._move(arrival)
+	unaa_sync()
 	hud.toast("Survey preview: "+str(routes.NAMES.get(target_id,"Lebellia")))
 	return true
 
@@ -541,11 +617,26 @@ func underroot_interact()->bool:
 	elif id=="underroot_hushbell":
 		var hollow=preload("res://scripts/underroot/hushbell.gd")
 		var resident:=hollow.resident(player.global_position-routes.CENTERS[id])
-		if resident!="":hud.show_dialog(hollow.KEEPERS[resident].name,hollow.KEEPERS[resident].speech)
+		if resident!="":
+			if resident=="keeper" and unaa_record("memorial_register"):
+				hud.show_dialog(hollow.KEEPERS[resident].name,"Take a copy of our register. Keep the names we do not know as carefully as the names we do.")
+			else:hud.show_dialog(hollow.KEEPERS[resident].name,hollow.KEEPERS[resident].speech)
 	else:
 		var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 		var site:=catalog.site_at(id,player.global_position-routes.CENTERS[id])
 		if site!="":
+			if site=="machine" and unaa_interact_machine():return true
+			if site=="rook" and id=="underroot_accord" and deep_progress.done.has("report") and not unaa_awake() and not deep_progress.bag.has("repair_key"):
+				deep_progress.bag.repair_key=1
+				hud.show_dialog("Rook, Rat Surveyor","Here is a spare Harmonic Repair Key. Try it in the navigator's socket.")
+				return true
+			if site=="rook" and unaa_record("accord_ledger"):
+				hud.show_dialog("Rook, Rat Surveyor","Two copies, not one truth. UNAA-XII may keep both accounts.")
+				return true
+			if site=="index" and id=="underroot_annex":
+				if unaa_record("annex_index"):hud.show_dialog(UNAA.NAME,"Index fragment preserved. Destination field absent. I will not invent it.")
+				elif unaa_awake():hud.windows.open("unaa_archive")
+				return true
 			var line:=deep_progress.visit(id,site)
 			if site=="forge" and underroot_workbench_allowed():
 				hud.toast(line)
@@ -1156,13 +1247,15 @@ func quest_info() -> Array:
 	if is_instance_valid(player) and routes.at(player.global_position)!="" and underroot_route_allowed():
 		var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 		var current:=routes.at(player.global_position)
+		if unaa_awake():
+			var memory_goal:=unaa_goal()
+			if not memory_goal.is_empty():return underroot_goal(current,memory_goal[0],memory_goal[1],memory_goal[2])
 		for q in catalog.QUESTS:
 			if not deep_progress.done.has(q.id):
-				var destination:Vector3=routes.CENTERS[q.region]+catalog.SITES[q.region][q.site].at
-				if current!=q.region:
-					return ["Deep Accord survey","Travel to "+routes.NAMES[q.region]+" — "+q.name,player.global_position]
-				return ["Deep Accord survey",q.name,destination]
-		return ["Deep Accord survey","Survey recorded (temporary)",player.global_position]
+				return underroot_goal(current,q.region,catalog.SITES[q.region][q.site].at,q.name)
+		var goal:=unaa_goal()
+		if not goal.is_empty():return underroot_goal(current,goal[0],goal[1],goal[2])
+		return ["UNAA-XII","Archive preserved. Further records await.",player.global_position]
 	if dungeon != null and dungeon.inside():
 		return dungeon.objective()
 	if Fen.holds(player.global_position):
@@ -1395,6 +1488,7 @@ func save_game() -> bool:
 	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
 	var save_flags:Dictionary=flags.duplicate(false)
 	save_flags.gear_seen=album
+	if not underroot_charter_preview():save_flags.erase("underroot_unaa")
 	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": save_flags,
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,
@@ -1433,6 +1527,7 @@ func load_game() -> bool:
 	choose_class(d["class"])
 	flags = fresh_flags()
 	flags.merge(d.get("flags", {}), true)
+	if not underroot_charter_preview():flags.erase("underroot_unaa")
 	flags.murmurs = flags.murmurs.map(func(i): return int(i))      # JSON gives floats
 	flags.coins = int(flags.coins)
 	flags.bounty = int(flags.bounty)
@@ -1506,6 +1601,8 @@ func apply_options() -> void:
 
 func _process(delta: float) -> void:
 	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)!="" and not underroot_route_allowed():
+		dungeon._move(Lebellia.RETURN)
+	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)=="underroot_annex" and not unaa_awake():
 		dungeon._move(Lebellia.RETURN)
 	if get_tree().paused:
 		hud.refresh(delta)

@@ -6,11 +6,11 @@ const Life=preload("res://scripts/underroot/refuge_life.gd")
 const Props=preload("res://scripts/underroot/props.gd")
 const Hushbell=preload("res://scripts/underroot/hushbell.gd")
 const Deep=preload("res://scripts/underroot/deep_regions.gd")
-const IDS:=["underroot_landing","underroot_refuge","underroot_hushbell","underroot_accord","underroot_lumenwater","underroot_archive"]
-const CENTERS:={"underroot_landing":Vector3(650,0,300),"underroot_refuge":Vector3(750,0,300),"underroot_hushbell":Vector3(850,0,300),"underroot_accord":Vector3(950,0,300),"underroot_lumenwater":Vector3(750,0,400),"underroot_archive":Vector3(950,0,400)}
-const NAMES:={"underroot_landing":"Lower Survey Landing","underroot_refuge":"Rootside Refuge","underroot_hushbell":Hushbell.NAME,"underroot_accord":"Silt Accord","underroot_lumenwater":"Lumenwater Trail","underroot_archive":"Brass Archive"}
+const IDS:=["underroot_landing","underroot_refuge","underroot_hushbell","underroot_accord","underroot_lumenwater","underroot_archive","underroot_annex"]
+const CENTERS:={"underroot_landing":Vector3(650,0,300),"underroot_refuge":Vector3(750,0,300),"underroot_hushbell":Vector3(850,0,300),"underroot_accord":Vector3(950,0,300),"underroot_lumenwater":Vector3(750,0,400),"underroot_archive":Vector3(950,0,400),"underroot_annex":Vector3(1050,0,400)}
+const NAMES:={"underroot_landing":"Lower Survey Landing","underroot_refuge":"Rootside Refuge","underroot_hushbell":Hushbell.NAME,"underroot_accord":"Silt Accord","underroot_lumenwater":"Lumenwater Trail","underroot_archive":"Brass Archive","underroot_annex":"Mnemonic Annex"}
 const PORTS:={"west":Vector3(-16,0,0),"east":Vector3(16,0,0),"north":Vector3(0,0,-10),"south":Vector3(0,0,10),"trade":Vector3(-7,0,9)}
-const LINKS:={"underroot_landing":{"west":"lebellia","east":"underroot_refuge"},"underroot_refuge":{"west":"underroot_landing","east":"underroot_hushbell","south":"underroot_lumenwater"},"underroot_hushbell":{"west":"underroot_refuge","east":"underroot_accord"},"underroot_accord":{"west":"underroot_hushbell","east":"underroot_archive","trade":"lebellia_trade"},"underroot_lumenwater":{"north":"underroot_refuge","east":"underroot_archive"},"underroot_archive":{"west":"underroot_lumenwater","north":"underroot_accord"}}
+const LINKS:={"underroot_landing":{"west":"lebellia","east":"underroot_refuge"},"underroot_refuge":{"west":"underroot_landing","east":"underroot_hushbell","south":"underroot_lumenwater"},"underroot_hushbell":{"west":"underroot_refuge","east":"underroot_accord"},"underroot_accord":{"west":"underroot_hushbell","east":"underroot_archive","trade":"lebellia_trade"},"underroot_lumenwater":{"north":"underroot_refuge","east":"underroot_archive"},"underroot_archive":{"west":"underroot_lumenwater","north":"underroot_accord","east":"underroot_annex"},"underroot_annex":{"west":"underroot_archive"}}
 const RETURN:=Vector3(3,0,8.5)
 const TRADE_GATE:=Vector3(401,0,18)
 static func enabled()->bool:
@@ -32,10 +32,25 @@ static func next_at(pos:Vector3)->String:
 		if pos.distance_to(port(id,side))<=1.8:return LINKS[id][side]
 	return ""
 static func arrival(target:String,source:String)->Vector3:
+	if not LINKS.has(target):return Vector3.INF
 	if source=="":source="lebellia"
 	for side in LINKS[target]:
 		if LINKS[target][side]==source:return port(target,side)
 	return Vector3.INF
+## Return the next internal gate in a shortest-hop path, never an external or locked edge.
+static func hop(source:String,target:String,awake:bool)->String:
+	if not source in IDS or not target in IDS or source==target:return ""
+	if not awake and (source=="underroot_annex" or target=="underroot_annex"):return ""
+	var queue:Array=[source]
+	var first:Dictionary={source:""}
+	while not queue.is_empty():
+		var here:String=queue.pop_front()
+		for other in LINKS[here].values():
+			if not other in IDS or first.has(other) or (other=="underroot_annex" and not awake):continue
+			first[other]=other if here==source else first[here]
+			if other==target:return first[other]
+			queue.append(other)
+	return ""
 static func marker(root:Node3D,at:Vector3,label_text:String)->void:
 	var label:=Label3D.new()
 	label.text=label_text
