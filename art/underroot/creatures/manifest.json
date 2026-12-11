@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "style": "original projected pixel prototype",
+  "records": [
+    {
+      "id": "sporeling",
+      "region": "underroot",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 112,
+      "file": "sporeling.png",
+      "sha256": "e7b4ca90b8461948890bea262bb299d7f36d45159d30b0b4e9b98b0a0909f572"
+    },
+    {
+      "id": "root_crawler",
+      "region": "underroot",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 112,
+      "file": "root_crawler.png",
+      "sha256": "c035fba5cab25273d1507f8043eb57ea1dc51443e458ff344d0e4d7b023df5b4"
+    },
+    {
+      "id": "lantern_moth",
+      "region": "underroot",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 80,
+      "file": "lantern_moth.png",
+      "sha256": "82c24582363f725b387f911495c85cd626ca4a66afa5d0d3f8ecde0f865893a6"
+    },
+    {
+      "id": "stream_skitter",
+      "region": "underroot",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 112,
+      "file": "stream_skitter.png",
+      "sha256": "d4e5904792dc48e77534c2045eb950425ceab907ab012435e3369bbcf0ebbc28"
+    },
+    {
+      "id": "hollow_sentinel",
+      "region": "underroot",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 78,
+      "file": "hollow_sentinel.png",
+      "sha256": "779cc15998954877b6c871fb3301fffafa63eb57e8933b60c7a099f6dc18ab80"
+    },
+    {
+      "id": "mossback_guardian",
+      "region": "underroot",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 112,
+      "file": "mossback_guardian.png",
+      "sha256": "809a7f6b09faf4e9b07bccd44eafd4acceb82750c9618dbece3a213af1571c92"
+    },
+    {
+      "id": "rootglass_warden",
+      "region": "underroot",
+      "cell": 192,
+      "frames": 120,
+      "unique_frames": 80,
+      "file": "rootglass_warden.png",
+      "sha256": "ef503e8c3020eb83abd04106568ce66265ff9539c05d78936e383b385481af0f"
+    },
+    {
+      "id": "brasswing_scarab",
+      "region": "lebellia",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 112,
+      "file": "brasswing_scarab.png",
+      "sha256": "cf20f68d814b1d8e5e5e694249ed8393cd7ecbcec62df4cf7928267dd3bbe77d"
+    },
+    {
+      "id": "galeveil_ray",
+      "region": "cloudgrove",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 80,
+      "file": "galeveil_ray.png",
+      "sha256": "857e9aca53e17c1644bc515f7d4f0786df84a63cc4c8db2d9c64b4be0e114b9b"
+    },
+    {
+      "id": "fen_lantern_crab",
+      "region": "reedmarsh",
+      "cell": 96,
+      "frames": 120,
+      "unique_frames": 112,
+      "file": "fen_lantern_crab.png",
+      "sha256": "ad74eda441d1b477f1b7f83382ad59106d987f57d34bca52a690bd532288dd58"
+    }
+  ]
+}
