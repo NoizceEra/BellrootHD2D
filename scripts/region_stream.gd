@@ -30,6 +30,7 @@ func _start_cloud()->void:
 	prep_root.name="Region_cloudgrove"
 	world.add_child(prep_root)
 	prep_steps=Cloud.build_steps(world)
+	prep_steps.append(func():load("res://scripts/settlement_ecosystem.gd").build(world,"cloudgrove"))
 func _cloud_step()->void:
 	var start:=Time.get_ticks_usec()
 	var first:=world.get_child_count()
@@ -123,6 +124,7 @@ func ensure(id:String)->void:
 			preload("res://scripts/lebellia.gd").build(world)
 		elif id=="willowmere":
 			Willow.build(world)
+			load("res://scripts/settlement_ecosystem.gd").build(world,"willowmere")
 			Cloud._landmark_label(world,preload("res://scripts/lebellia.gd").WILLOW_GATE+Vector3(0,2.0,0),"Lebellia charter ferry")
 		elif id=="willowmere_fen":
 			Fen.build(world)

@@ -4,7 +4,7 @@ const M24:=preload("res://scripts/m24_finale.gd")
 const Convergence:=preload("res://scripts/story_convergence.gd")
 const VOICES:={"guide":"lebellia_charter","crown":"lebellia_council","archive":"lebellia_records"}
 const SPEECH:={
- "guide":"Our charter began with a simple promise: a traveler should have a road home. The Grand Bell here is a civic bell, not the Great Bell. Visit the Crown Bastion and Rootsong Archive to learn why the roads matter.",
+ "guide":"Our charter began with a simple promise: a traveler should have a road home. The Heartroot shelters our square. The small bells hung around it are civic instruments, not the Great Bell. Visit the Crown Bastion and Rootsong Archive to learn why the roads matter.",
  "crown":"The council speaks for this city, not the whole Tree. We keep a seat for independent kingdoms, even those that do not agree with our calendar.",
  "archive":"A chart can show where a road goes today without proving where it went a century ago. Bring your recovered observations; we keep the disagreements beside them.",
  "guild":"Adventurers may gather here before setting out. A charter is an invitation to cooperate, not a command to join a guild.",

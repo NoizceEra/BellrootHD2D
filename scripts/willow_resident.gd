@@ -36,7 +36,7 @@ func _process(delta:float)->void:
 	var previous:=position
 	position=position_at(route,elapsed) if not route.is_empty() else anchor
 	var moving:=position-previous
-	var dir:=2 if moving.x>0.02 else (6 if moving.x<-.02 else 0)
+	var dir:=Pixel.dir_from(Vector2(moving.x,moving.z)) if moving.length_squared()>.001 else 0
 	var col:=4+int(elapsed*4.0)%6 if moving.length_squared()>.001 else int(elapsed*3.0)%4
 	var key:="%d/%d"%[dir,col]
 	if key!=last_frame:

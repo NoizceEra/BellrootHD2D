@@ -132,6 +132,7 @@ func _ready() -> void:
 	player.game = game
 	add_child(game)
 	game.setup(self, player)
+	load("res://scripts/settlement_ecosystem.gd").build(self,"chimecross")
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
 	arrival = Arrival.new()
 	add_child(arrival)

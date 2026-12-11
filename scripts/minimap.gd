@@ -93,6 +93,7 @@ func _draw() -> void:
 			var depth:=float(d.get("depth",29))
 			_area(Rect2(420+float(d.x)-w/2,float(d.z)-depth/2,w,depth),Color(str(d.color)).darkened(.12))
 		_area(Rect2(403,-17,34,34),Color("cbb68b"))
+		_area(Rect2(414,-6,12,12),Color("68513b"))
 		for b in Lebellia.layout().get("buildings",[]):
 			_area(Rect2(420+float(b.x)-float(b.w)/2,float(b.z)-float(b.d)/2,float(b.w),float(b.d)),Color("544433"))
 		for n in Lebellia.layout().get("npcs",[]):_dot(Lebellia.at(float(n.x),float(n.z)),Color("ffe0a1"),3.0)

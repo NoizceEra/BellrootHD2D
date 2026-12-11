@@ -1,7 +1,7 @@
 ## Field notes for the Bellkeeper's Journal. These are local observations, not objective cosmology.
 ## Keep the Great Bell's origin, the Fracture's cause, and other civilizations' ages unresolved.
 const NOTES := {
-	"Lebellia": ["The City of a Thousand Chimes", "Travelers gather around the Grand Bell Plaza. The archive preserves competing histories; the city council offers hospitality, not a final answer to the Tree’s mysteries."],
+	"Lebellia": ["The City of a Thousand Chimes", "Travelers gather beneath the Heartroot in the capital's central plaza. The archive preserves competing histories; the city council offers hospitality, not a final answer to the Tree’s mysteries."],
 	"Willowmere": ["The kingdom beneath the reeds", "Willowmere keeps its histories in shells, lanterns and the slow movement of water. Its records disagree on the age of the Tree; no single testimony resolves the mystery."],
 	"Chimecross": ["Home, beneath the boughs", "The village teaches that the Bell keeps the Tree's seasons and years in step. The stopped wheel and thirsty soil suggest the song has faltered. Elder Wren says to help our neighbors before chasing the distant echoes."],
 	"Orchard Boughs": ["Too much of a good thing", "The orchard should grow and rest in turn. Now the branches crowd one another and the harvest is unsettled. Some farmers call it a sickness; others insist the Tree is trying to tell them something."],

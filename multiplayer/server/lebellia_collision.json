@@ -247,10 +247,10 @@
       "maxZ": 63.5
     },
     {
-      "minX": 417,
-      "maxX": 423,
-      "minZ": -3,
-      "maxZ": 3
+      "minX": 414,
+      "maxX": 426,
+      "minZ": -6,
+      "maxZ": 6
     }
   ],
   "services": {

@@ -9,6 +9,7 @@ var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
+const SETTLEMENT_TRACKS:={"village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
 var fade := 1.0
@@ -44,7 +45,7 @@ func _ready() -> void:
 	}
 	add_child(music)
 	add_child(steps)
-	music.stream = _ambient()
+	music.stream = _regional_stream("village")
 	region_tracks.village = music.stream
 	_apply()
 	music.play()
@@ -94,6 +95,8 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
+	if zone=="Lebellia":return "lebellia"
+	if zone=="Cloudgrove":return "cloudgrove"
 	if zone=="Willowmere":
 		return "willowmere"
 	if zone in ["Reedmarsh","Weeping Roots","Fogwood","Glasswater Shore"]:
@@ -103,6 +106,15 @@ static func theme_for(zone: String) -> String:
 	if zone in ["Emberdeep","The Silent Root","Hollow Belfry","Sunken Hollow","Amber Vault","Glass Caverns","Cinder Forge","Skyroot Undercroft","Unrung Deep","Bell Tower","Siltbound Vault"]:
 		return "depths"
 	return "village"
+
+func _regional_stream(key:String)->AudioStream:
+	var path:String=SETTLEMENT_TRACKS.get(key,"")
+	if path!="" and ResourceLoader.exists(path):
+		var stream:AudioStreamOggVorbis=load(path)
+		if stream!=null:
+			stream.loop=true
+			return stream
+	return _ambient(key)
 
 func _ambient(key := "village") -> AudioStreamWAV:
 	var melody: Array = REGION_THEMES.get(key, REGION_THEMES.village)
@@ -132,7 +144,7 @@ func _process(delta: float) -> void:
 				for key in region_tracks.keys():
 					if key != "village":
 						region_tracks.erase(key)
-				region_tracks[pending_region] = _ambient(pending_region)
+				region_tracks[pending_region] = _regional_stream(pending_region)
 			region_key = pending_region
 			music.stream = region_tracks[region_key]
 			music.play()
@@ -147,7 +159,7 @@ func footstep(zone: String) -> void:
 	if not streams.has(key):
 		match key:
 			"step_wetland", "step_willowmere": streams[key] = _tone(210,95,0.09,0.11,0.85)
-			"step_heights": streams[key] = _tone(390,180,0.065,0.08,0.7)
+			"step_heights", "step_cloudgrove": streams[key] = _tone(390,180,0.065,0.08,0.7)
 			"step_depths": streams[key] = _tone(160,65,0.075,0.12,0.55)
 			_: streams[key] = _tone(250,90,0.075,0.09,0.75)
 	steps.stream = streams[key]

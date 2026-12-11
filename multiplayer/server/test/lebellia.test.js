@@ -9,7 +9,7 @@ test("Lebellia city geometry matches authored buildings; all stewards reachable"
   assert.deepEqual(cfg.blockers[i],{minX:420+b.x-b.w/2,maxX:420+b.x+b.w/2,minZ:b.z-b.d/2,maxZ:b.z+b.d/2});
   assert(!standable(cfg,420+b.x,b.z));
  }
- assert(standable(cfg,420,45));assert(standable(mapConfig("chimecross"),3,7));assert(standable(mapConfig("chimecross"),3,8.5));
+ assert.deepEqual(cfg.blockers.at(-1),{minX:414,maxX:426,minZ:-6,maxZ:6});assert(!standable(cfg,425,0));assert(standable(cfg,420,9));assert(standable(cfg,420,45));assert(standable(mapConfig("chimecross"),3,7));assert(standable(mapConfig("chimecross"),3,8.5));
  for(const n of layout.npcs)assert(standable(cfg,420+n.x,n.z,.5),n.id);
  // BFS on unit grid verifies actual accessible path from arrival to every NPC.
  const visited=new Set(["420,45"]),queue=[[420,45]];

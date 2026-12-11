@@ -10,6 +10,7 @@ const DATA_PATH:="res://content/regions/lebellia.json"
 const Cloud:=preload("res://scripts/cloudgrove.gd")
 const Willow:=preload("res://scripts/willowmere.gd")
 const Story:=preload("res://scripts/lebellia_story.gd")
+const Dressing:=preload("res://scripts/lebellia_dressing.gd")
 const WILLOW_GATE:=Vector3(-97,0,-60)
 static var cached:Dictionary={}
 static func layout()->Dictionary:
@@ -134,10 +135,10 @@ static func build(world:Node)->void:
 	var stone:Material=world._mat(pixel.noise_tex(Color("b7a88a"),"cobble",413),.34,.85)
 	var grass:Material=world._mat(pixel.noise_tex(Color("65885b"),"",414),.35,.95)
 	var white:Material=world._mat(pixel.noise_tex(Color("e6d1ae"),"",415),.7,.85)
-	var plaza:=_material(Color("cfbd96"))
+	var plaza:Material=world._mat(pixel.noise_tex(Color("c9b58d"),"cobble",418),.43,.90)
 	var moss:=_material(Color("6b8b59"))
 	var gold:=_material(Color("d9b76d"))
-	var teal:=_material(Color("35696a"))
+	var teal:Material=world._mat(pixel.noise_tex(Color("497d78"),"cobble",419),.52,.86)
 	var wall:=_material(Color("88785b"))
 	world._box(CENTER+Vector3(0,-2.0,0),Vector3(SIZE.x+2,3,SIZE.y+2),wall)
 	world._box(CENTER+Vector3(0,-.5,0),Vector3(SIZE.x,1,SIZE.y),grass)
@@ -157,7 +158,8 @@ static func build(world:Node)->void:
 		var tile:MeshInstance3D=world._box(at(cos(angle)*11.2,sin(angle)*11.2,.14),Vector3(.85,.025,.85),gold)
 		tile.rotation.y=-angle+PI/4
 	for d in data.get("districts",[]):
-		world._box(at(float(d.x),float(d.z),.014),Vector3(float(d.get("width",35)),.028,float(d.get("depth",29))),stone)
+		world._box(at(float(d.x),float(d.z),.014),Vector3(float(d.get("width",35)),.028,float(d.get("depth",29))),grass)
+		world._box(at(float(d.x),float(d.z),.019),Vector3(minf(float(d.get("width",35)),10),.038,minf(float(d.get("depth",29)),10)),stone)
 		Cloud._landmark_label(world,at(float(d.x),float(d.z)-3,2.6),str(d.name))
 	# Architectural blocks use the same footprint as server movement collision.
 	var roofs:Dictionary={}
@@ -168,11 +170,14 @@ static func build(world:Node)->void:
 		var depth:=float(b.d)
 		var h:=float(b.h)
 		var tint:=str(b.roof)
-		if not roofs.has(tint):roofs[tint]=_material(Color(tint))
+		if not roofs.has(tint):roofs[tint]=world._mat(pixel.noise_tex(Color(tint),"roof",500+roofs.size()),.8,.85)
 		world._box(at(x,z,h/2),Vector3(w,h,depth),white,true)
 		var roof:=PrismMesh.new()
-		roof.size=Vector3(w+.5,2.0,depth+.5)
-		world._mesh(roof,at(x,z,h+1),roofs[tint])
+		var rise:float=2.8 if str(b.district) in ["crown","archive","guild"] else 2.0
+		roof.size=Vector3(depth+.8,rise,w+.6)
+		var ridge:MeshInstance3D=world._mesh(roof,at(x,z,h+rise/2),roofs[tint])
+		ridge.rotation.y=PI/2
+		Dressing.facades(world,b,roofs[tint],wall,gold)
 		world._box(at(x,z+depth/2+.025,1.0),Vector3(1.2,2,.08),world.mats.wood)
 		for dx in [-w*.28,w*.28]:
 			world._box(at(x+dx,z+depth/2+.04,h*.62),Vector3(.8,1.0,.09),world.mats.window)
@@ -186,12 +191,10 @@ static func build(world:Node)->void:
 			world._box(at(x,z+depth/2+.10,h*.84+.3),Vector3(w*.6,.32,.15),roofs[tint])
 		elif str(b.district) in ["market","artisan","exchange"]:
 			world._box(at(x,z+depth/2-.04,2.3),Vector3(w*.7,.17,.24),gold)
-	# Grand bell monument; the footprint is reserved in both physics engines.
-	world._box(at(0,0,.45),Vector3(6,.9,6),wall,true)
-	world._cyl(at(0,0,1.25),2.4,2.9,.7,gold,12)
-	world._cyl(at(0,0,3.7),.95,2.2,3.8,gold,16)
-	world._cyl(at(0,0,5.8),.55,.95,.6,gold,12)
-	Cloud._landmark_label(world,at(0,0,6.5),"Grand Bell Plaza")
+	# The Heartroot replaces the giant bell; civic bells remain around the plaza.
+	Dressing.heart(world,wall,gold)
+	Cloud._landmark_label(world,at(0,6.8,2.6),"Heartroot Plaza")
+	Dressing.streets(world,wall)
 	for x in [-71.8,71.8]:
 		world._box(at(x,0,1.0),Vector3(.4,2,SIZE.y),wall,true)
 	for z in [-65.8,65.8]:
@@ -214,8 +217,9 @@ static func build(world:Node)->void:
 			world._cyl(at(x,z,2.5),.38,.38,.5,world.mats.window,8)
 	# Crown towers, merchant awnings and the seasonal garden distinguish wards.
 	for x in [-15.0,15.0]:
-		world._cyl(at(x,-44,7.6),2.5,2.5,1.2,wall,10)
-		world._cyl(at(x,-44,9.3),0.12,3.0,2.2,gold,10)
+		world._cyl(at(x,-44,8.4),2.5,2.5,3.8,wall,10)
+		world._cyl(at(x,-44,11.7),0.12,3.0,3.8,world.mats.roof_blue,10)
+		world._cyl(at(x,-44,13.8),.12,.16,.7,gold,8)
 	for x in [-48.0,-28.0]:
 		for z in [-3.0,3.0]:
 			world._box(at(x,z,1.05),Vector3(3,.4,1.4),world.mats.wood)
@@ -248,6 +252,7 @@ static func build(world:Node)->void:
 		for z in [-9.0,9.0]:
 			world._cyl(at(x,z,1.55),.08,.15,3.1,world.mats.wood,6)
 			world._box(at(x,z,2.65),Vector3(.08,1.1,1.5),teal if x<0 else gold)
+	load("res://scripts/settlement_ecosystem.gd").build(world,"lebellia")
 	# Small ambient pedestrian circuits: existing frog sprites only, no service/reward authority.
 	for r in [["merchant","Trader",Vector3(-53,0,7),Vector3(-53,0,12)],["farmer","Gardener",Vector3(-25,0,30),Vector3(-25,0,35)],["gatherer","Scout",Vector3(9,0,-55),Vector3(14,0,-55)],["brewer","Traveler",Vector3(7,0,54),Vector3(12,0,54)]]:
 		var stops:Array[Vector3]=[CENTER+r[2],CENTER+r[3]]

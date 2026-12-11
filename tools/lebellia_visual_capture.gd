@@ -13,8 +13,13 @@ func _run()->void:
 	game.new_game("bellstaff")
 	game.started=true
 	game.hud.close_menus()
-	if game.world.arrival.locked():game.world.arrival.finish()
-	var spots:Dictionary={"plaza":City.at(0,9),"market":City.at(-38,3),"crown":City.at(0,-34),"commons":City.at(0,55),"embassy":City.at(-65,0)}
+	game.flags["chimecross_intro_seen"]=true
+	game.flags["cloudgrove_intro_seen"]=true
+	game.world.arrival.finish()
+	game.world.arrival.set_process(false)
+	world.camera.make_current()
+	game.hud.visible=false
+	var spots:Dictionary={"chimecross":Vector3(0,0,3),"willowmere":City.Willow.landing(),"cloudgrove":City.Cloud.landing(),"arrival":City.ARRIVAL,"plaza":City.at(1.8,12),"market":City.at(-37,3),"crown":City.at(0,-34),"commons":City.at(0,55),"embassy":City.at(-65,0)}
 	for id in spots:
 		game.dungeon._move(spots[id])
 		world._update_weather(.016)

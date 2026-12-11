@@ -33,6 +33,10 @@ func _run()->void:
 	check(world.region_stream.live.has("lebellia") and game.zone_at(game.player.global_position)=="Lebellia","Region streamed and classified")
 	var city_root:Node3D=world.region_stream.live.lebellia.root
 	check(city_root.get_child_count()>150,"City geometry instantiated")
+	check(city_root.get_node_or_null("LebelliaHeartroot")!=null,"Heartroot replaces central bell")
+	check(city_root.get_node_or_null("LebelliaGroundCover")!=null,"Batched city vegetation")
+	check(city_root.get_node_or_null("lebellia_ecosystem_00")!=null and city_root.get_node_or_null("lebellia_ecosystem_15")!=null,"Sixteen additional civic resident circuits")
+	check(world.get_node_or_null("chimecross_ecosystem_00")!=null,"Village ecosystem lives in mainland scene")
 	check(city_root.get_node_or_null("lebellia_gate")!=null,"Travel steward instantiated")
 	check(city_root.get_node_or_null("LebelliaParkedCaravan")!=null,"Physical caravan decoration instantiated")
 	var festival:Node=city_root.get_node_or_null("LebelliaFestival")
@@ -84,9 +88,16 @@ func _run()->void:
 	check(City.Story.count(Save.read(game.save_path).get("flags",{}))==3,"Charter records survive save checkpoint")
 	game.player.global_position=City.WILLOW_GATE
 	world.region_stream.update(City.WILLOW_GATE)
+	var willow_root:Node3D=world.region_stream.live.willowmere.root
+	check(willow_root.get_node_or_null("willowmere_ecosystem_00")!=null and willow_root.get_node_or_null("willowmere_ecosystem_03")!=null,"Willowmere local resident circuits streamed")
 	check(City.prompt(game).contains("Lebellia") and City.interact(game) and City.holds(game.player.global_position),"Willowmere charter route connects to capital")
 	game.player.global_position=City.at(0,33)
 	check(City.travel(game,"Chimecross"),"Free capital return after Willowmere route")
+	game.dungeon._move(City.Cloud.landing())
+	var sky_root:Node3D=world.region_stream.live.cloudgrove.root
+	check(sky_root.get_node_or_null("cloudgrove_ecosystem_00")!=null and sky_root.get_node_or_null("cloudgrove_ecosystem_05")!=null,"Cloudgrove local resident circuits streamed")
+	game.dungeon._move(City.RETURN)
+	check(not world.region_stream.live.has("cloudgrove") and not world.region_stream.live.has("willowmere"),"Regional ambience scenes unload on exit")
 	var svg:=FileAccess.get_file_as_string("res://art/living_world/lebellia_town.svg")
 	var img:=Image.new()
 	check(img.load_svg_from_string(svg)==OK and img.get_width()==1280,"Town graphic renders")

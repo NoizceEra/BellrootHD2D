@@ -49,8 +49,13 @@ for z in [-18,18,-52,52]:area(0,z,w-5,4.5,"#cdb893")
 area(0,0,34,34,"#d3bf95","#8a724c",2,8)
 for r,col in [(105,"#b3a47f"),(79,"#e1cba2"),(35,"#507472")]:
     circle(cx,cy,r,col,"#99784c",3)
-polygon([(cx-15,cy+14),(cx-12,cy-8),(cx,cy-24),(cx+12,cy-8),(cx+15,cy+14)],"#e0ba67","#715333")
-circle(cx,cy+17,4,"#93692b")
+# Heartroot occupies the same 12x12 reserved footprint as the runtime.
+circle(cx,cy,42,"#71513b","#493828",3)
+for dx,dy,r in [(-25,-9,25),(25,-9,24),(0,-27,27),(0,15,27),(-12,8,25),(15,8,23)]:
+    circle(cx+dx,cy+dy,r,"#537d4c","#3d5c38",2)
+circle(cx,cy,12,"#9b764c","#5b422f",3)
+for dx,dy in [(-7,0),(7,0),(0,-7),(0,7)]:
+    line([(cx,cy),(cx+dx*4,cy+dy*4)],"#b08b5b",3)
 for b in layout["buildings"]:
     x,z=b["x"],b["z"];ww,dd=b["w"],b["d"]
     a,c=pt(x-ww/2,z-dd/2);X,Y=pt(x+ww/2,z+dd/2)
@@ -80,11 +85,11 @@ for district in layout["districts"]:
         rect((x-labelw/2,y-15,x+labelw/2,y+15),"#f0dfb5","#805d3e",2,6)
         text(x,y,name,20)
 rect((cx-100,cy+69,cx+100,cy+99),"#f0dfb5","#805d3e",2,6)
-text(cx,cy+84,"Grand Bell Plaza",20)
+text(cx,cy+84,"Heartroot Plaza",20)
 ax,ay=pt(*layout["arrival"]);circle(ax,ay,7,"#f7d888","#53412b",2)
 text(1175,163,"N",25)
 polygon([(1175,180),(1166,212),(1175,206),(1184,212)],"#bd985b","#654b31")
-text(cx,1137,f'{w} × {h} world units • 12 wards + Grand Bell Plaza • Gold marker: city arrival',22)
+text(cx,1137,f'{w} × {h} world units • 12 wards + Heartroot Plaza • Gold marker: city arrival',22)
 svg.append("</svg>")
 out=ROOT/"art/living_world"
 im.save(out/"lebellia_town.png",optimize=True)
