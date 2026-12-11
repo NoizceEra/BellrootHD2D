@@ -1124,6 +1124,9 @@ func _lebellia()->void:
 			var records:=Lebellia.Story.recovered(game.flags)
 			_text(body,"Recovered regional accounts: "+str(records.size())+". Only evidence you personally found is included.",13,Color("bfe8c0"),340.0)
 			_button(body,"Open collections and field journal",func():open("journal","",5),270.0)
+	if id=="watch":
+		hud._heading(body,"UNDERROOT • EXPEDITION BRIEFING",17,Color("ffe08a"))
+		_text(body,Lebellia.Story.underroot_brief(game.flags),14,Color("f4ead4"),340.0)
 	if id=="guide":
 		var atlas:=TextureRect.new()
 		atlas.texture=load("res://art/living_world/lebellia_town.png")

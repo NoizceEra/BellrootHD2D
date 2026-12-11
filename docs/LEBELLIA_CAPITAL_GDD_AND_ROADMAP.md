@@ -111,3 +111,6 @@ Four implemented passes: (1) monumental Heartroot with roots, canopy, civic bell
 Evidence: final native city/settlement smoke 40/40; dedicated server tests 4/4; regional audio smoke passes (exit-time resource warnings remain); final rendered captures include Chimecross, Willowmere, Cloudgrove, six capital street locations and overview at 1280x720. Earlier Wave VII Web export 99,066,706 bytes; final cosmetic revision requires its own export confirmation. Original synthesized Ogg soundscapes are reproducible from tools/build_settlement_soundscapes.py (NumPy and ffmpeg), no third-party audio samples. Original art props reused from the Bellroot pipeline. No new paid services or hosted changes.
 
 Open gates: physical mobile/render performance, true positional audio and persistent profession/day-night schedules, custom arrival illustration, interactive city interiors, full LW quest/boss/caravan acceptance and release promotion. Decorative pass is an art-direction checkpoint, not final capital parity certification.
+
+## Wave VIII — expansion handoff
+See [Lebellia and Underroot expansion ledger](LEBELLIA_UNDERROOT_EXPANSIONS.md). Cozy original audio R2, smoother staggered resident cadence, and gated read-only Northwatch expedition briefing extend LB07/LB14 without adding new travel or reward authority. Completion and deployment remain evidence-based.

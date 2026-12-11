@@ -154,3 +154,6 @@ Nima hears no tone despite a moving small bell; Kell's instruments record incons
 
 ## Lebellia capital bridge (Wave VI, December 11, 2026)
 See [Lebellia Capital GDD and Roadmap](LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md). Owner-selected capital name and social-hub direction. The proposed Charter of Open Roads coordinates independent kingdoms; the civic bell is not the Great Bell. Local Wren invitation and city testimony chapter use existing progress and preserve Cloudgrove's tie/free choice. The capital does not supersede Chimecross's ending or settle chronology. Mouse resident proposals and R2 review assets remain art-only until explicit approval.
+
+## Underroot expedition bridge (Wave VIII)
+The owner directed a Lebellia expansion leading into Underroot. See [expansion guide](LEBELLIA_UNDERROOT_EXPANSIONS.md). Northwatch offers a read-only report only after M24 and three charter testimonies; reports are disputed and no passage is open. This is not a retcon of Silent Root or a cosmological answer.

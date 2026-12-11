@@ -1,5 +1,5 @@
 """Original procedural settlement soundscapes. Deterministic, offline, no samples.
-44-second stereo music + local environmental motifs; Ogg for Web budget.
+48-second original stereo lo-fi arrangements and regional motifs; Ogg for Web budget.
 """
 from pathlib import Path
 import numpy as np
@@ -30,6 +30,11 @@ def build(key,root,chords,melody,kind,seed):
   if voice=="pluck":
    env=np.minimum(1,t/.018)*np.exp(-t*2.7)*np.minimum(1,(n/RATE-t)/.16)
    sig=np.sin(2*np.pi*f*t)+.23*np.sin(2*np.pi*f*2.003*t)*np.exp(-t*2)+.08*np.sin(2*np.pi*f*3*t)
+  elif voice=="keys":
+   env=np.minimum(1,t/.025)*np.exp(-t*1.4)*np.minimum(1,(n/RATE-t)/.22)
+   # Warm, slightly detuned electric-piano style synthesis.
+   phase=2*np.pi*f*t
+   sig=.63*np.sin(phase+.45*np.exp(-t*3)*np.sin(phase*2.01))+.27*np.sin(phase*1.0018)+.10*np.sin(phase*3.003)*np.exp(-t*4)
   elif voice=="bell":
    env=np.minimum(1,t/.009)*np.exp(-t*3.1)*np.minimum(1,(n/RATE-t)/.14)
    sig=np.sin(2*np.pi*f*t)+.32*np.sin(2*np.pi*f*2.76*t)*np.exp(-t*2)
@@ -40,16 +45,38 @@ def build(key,root,chords,melody,kind,seed):
   sig*=env*amp
   mix[a:a+n,0]+=sig*np.sqrt((1-pan)/2)
   mix[a:a+n,1]+=sig*np.sqrt((1+pan)/2)
+ def brush(start,kind,amp,pan=0):
+  a=int(start*RATE); n=min(int(.26*RATE),N-a)
+  if n<=0:return
+  t=np.arange(n)/RATE
+  noise=rng.normal(0,1,n)
+  if kind=="kick":
+   sig=np.sin(2*np.pi*(58*t+18*(1-np.exp(-t*28))/28))*np.exp(-t*20)
+  else:
+   noise=np.convolve(noise,np.ones(9)/9,mode="same")
+   sig=noise*np.exp(-t*19)
+  sig*=amp*np.minimum(1,t/.008)*np.minimum(1,(n/RATE-t)/.03)
+  mix[a:a+n,0]+=sig*np.sqrt((1-pan)/2)
+  mix[a:a+n,1]+=sig*np.sqrt((1+pan)/2)
  for bar in range(8):
   start=bar*6
   chord=chords[bar%4]
   for i,note in enumerate(chord):
    add(start,6,hz(root+note-12),.028,-.45+i*.27,"pad")
+  # Soft bass and brushed rhythm; airier sky and wetland use fewer hits.
+  for step in (0,3):
+   add(start+.08+step*.92,2.4,hz(root+chord[0]-24),.033,0,"keys")
+  for step in range(6):
+   at=start+.06+step*.96+(.10 if step%2 else 0)
+   if kind in ("city","garden"):
+    if step in (0,3):brush(at,"kick",.021)
+    if step in (2,5):brush(at,"brush",.018,.2)
+   elif step in (2,5):brush(at,"brush",.008,-.25)
   # Original, unhurried arpeggio with rests.
   for step in range(6):
    if step==4 and bar%2:continue
    note=chord[(step+bar)%len(chord)]
-   add(start+.36+step*.88,1.65,hz(root+note),.06,(-1)**step*.24,"pluck")
+   add(start+.36+step*.88,2.15,hz(root+note),.055,(-1)**step*.24,"keys" if kind in ("city","garden","water") else "pluck")
   if bar%2==0:
    for j in range(3):
     add(start+.9+j*1.4,1.55,hz(root+melody[(bar*3+j)%len(melody)]),.035,.35 if j%2 else -.35,"flute" if kind in ("wind","water") else "bell")
@@ -73,6 +100,12 @@ def build(key,root,chords,melody,kind,seed):
    add(st,.35,710+s*4,.012,-.5,"bell");add(st+.26,.25,1000+s*2,.009,.5,"bell")
   else:
    add(st,.25,1250+s*11,.015,-.5,"flute");add(st+.24,.3,1530+s*8,.012,.5,"flute")
+ # Short circular room reflections and gentle tape-style saturation.
+ # np.roll is circular; the final fade avoids an audible loop seam.
+ dry=mix.copy()
+ for delay,gain in ((.087,.11),(.173,.075),(.311,.035)):
+  mix+=np.roll(dry[:,::-1],int(delay*RATE),axis=0)*gain
+ mix=np.tanh(mix*2.2)/2.2
  # Seam-safe loop; keep the output quiet enough for long social sessions.
  fade=np.minimum(1,np.minimum(T/.55,(DUR-T)/.55))
  mix*=fade[:,None]
@@ -84,6 +117,6 @@ def build(key,root,chords,melody,kind,seed):
    w.setnchannels(2);w.setsampwidth(2);w.setframerate(RATE)
    w.writeframes((mix*32767).astype("<i2").tobytes())
   dest=OUT/f"{key}.ogg"
-  subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(wav),"-c:a","libvorbis","-q:a","3",str(dest)],check=True)
+  subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(wav),"-c:a","libvorbis","-q:a","2",str(dest)],check=True)
  print(key,dest.stat().st_size,"bytes",round(peak,3))
 for key,profile in profiles.items():build(key,*profile)

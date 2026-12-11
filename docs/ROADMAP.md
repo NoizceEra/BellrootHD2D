@@ -208,3 +208,6 @@ See [Renaissance roadmap](RENAISSANCE_ROADMAP.md) for REN-01 through REN-15 acce
 
 ## Lebellia capital / LB00–LB15 (Wave VI)
 Dedicated [capital GDD and milestone ledger](LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md) tracks map expansion, charter, species, interiors, social services, travel, festivals, boss notices, archive and release acceptance alongside LW10–LW15. Status must be linked to observed acceptance evidence; no production promotion implied.
+
+## Lebellia and Underroot expansions — Wave VIII
+See [LE01–LE08 and UR00–UR07](LEBELLIA_UNDERROOT_EXPANSIONS.md) for staged development, acceptance and overnight handoff. Current implementation is cozy audio R2, resident cadence and gated read-only expedition briefing; full Living World and release gates remain separate.

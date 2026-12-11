@@ -31,7 +31,7 @@ static func build(w:Node,id:String)->void:
 		Willow._resident(w,str(route[0]),a,"",key,points)
 		var resident:Node=w.get_node_or_null(key)
 		if resident!=null:
-			resident.elapsed=float(i)*3.17
+			resident.configure_ecosystem(i)
 			if is_instance_valid(resident.sign):resident.sign.hide()
 		i+=1
 	# Local environmental details, no service or collision changes.

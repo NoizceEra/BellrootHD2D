@@ -50,3 +50,9 @@ static func sky(flags:Dictionary)->String:
 	return M24.sky_acknowledgement(flags)
 static func recovered(flags:Dictionary)->Array[Dictionary]:
 	return Convergence.notes(flags)
+
+## Underroot expansion teaser is read-only: no unlock, rewards, or travel entitlement.
+static func underroot_brief(flags:Dictionary)->String:
+	if not M24.complete(flags) or count(flags)<3:
+		return "Our survey desk is closed. Finish the Chimecross crossing and hear the three charter testimonies before asking about the lower roads."
+	return "Surveyors have reported abandoned waymarkers beneath the inhabited branches. The reports disagree about where they lead. The council is assembling an expedition; no new passage is open yet."
