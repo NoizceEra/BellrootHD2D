@@ -33,6 +33,8 @@ func _ready() -> void:
 func apply_mode() -> void:
 	var mode: String = game.options.touch
 	active = mode == "on" or (mode == "auto" and (on_phone() or seen_finger))
+	modulate.a=0.64 if game.options.get("touch_opacity","full")=="soft" else 1.0
+	queue_redraw()
 	if not active:
 		release()
 	hud.apply_layout()
@@ -58,7 +60,13 @@ func _notification(what: int) -> void:
 		release()
 
 func _stick_radius() -> float:
-	return 64.0 if size.x < 800.0 else STICK
+	return (64.0 if size.x < 800.0 else STICK)*size_factor()
+
+func size_factor()->float:
+	return float({"small":0.86,"normal":1.0,"large":1.10}.get(game.options.get("touch_size","normal"),1.0))
+
+func left_handed()->bool:
+	return game.options.get("touch_hand","right")=="left"
 
 ## id -> [centre, radius] in screen units, anchored to the corners.
 func buttons() -> Dictionary:
@@ -101,6 +109,14 @@ func buttons() -> Dictionary:
 		out["q%d" % i] = [pos, 26.0 if compact else 30.0]
 	if game.nearby_prompt() != "":
 		out["use"] = [main + (Vector2(-125, -198) if compact else Vector2(-44, -200)), 34.0 if compact else 40.0]
+	var factor:=size_factor()
+	for id in out:
+		var b:Array=out[id]
+		b[1]=float(b[1])*factor
+		var centre:Vector2=b[0]
+		if left_handed() and id not in ["menu","page","pet"]:centre.x=s.x-centre.x
+		var margin:float=b[1]+6.0
+		b[0]=centre.clamp(Vector2.ONE*margin,s-Vector2.ONE*margin)
 	return out
 
 func button_at(at: Vector2) -> String:
@@ -120,7 +136,7 @@ func button_at(at: Vector2) -> String:
 	return ""
 
 func _stick_zone(at: Vector2) -> bool:
-	return at.x < size.x * 0.36 and at.y > size.y * 0.42
+	return (at.x > size.x*0.64 if left_handed() else at.x < size.x*0.36) and at.y > size.y*0.42
 
 func covers(at: Vector2) -> bool:
 	return active and (_controls_blocked() or button_at(at) != "" or _stick_zone(at))
@@ -307,7 +323,8 @@ func _draw() -> void:
 	# the stick rests low on the left until a thumb lands
 	var radius: float = _stick_radius()
 	var home := stick_home if stick_finger >= 0 else (Vector2(92, size.y - 92) if size.x < 800.0 else Vector2(118, size.y - 118))
+	if stick_finger<0 and left_handed():home.x=size.x-home.x
 	draw_circle(home, radius, Color(0.09, 0.06, 0.15, 0.35))
 	draw_arc(home, radius, 0, TAU, 48, Color(0.78, 0.6, 0.23, 0.8), 3.0, true)
-	draw_circle(home + (stick_at if stick_finger >= 0 else Vector2.ZERO), 32.0, Color(1.0, 0.88, 0.54, 0.75))
+	draw_circle(home + (stick_at if stick_finger >= 0 else Vector2.ZERO), 32.0*size_factor(), Color(1.0, 0.88, 0.54, 0.75))
 	_text(Vector2(size.x / 2.0, size.y - 92.0), "%d Chimes" % game.flags.coins, 14, Color("ffd84a"))

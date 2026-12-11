@@ -42,6 +42,7 @@ var sort := "Type"
 var bag_query := ""
 var bag_section := "satchel"
 var bag_page := 0
+var settings_section := "Display"
 var journal_filter := "all"
 var journal_region := ""
 var scroll_box := ScrollContainer.new()
@@ -89,6 +90,7 @@ func open(new_mode: String, who := "", start := 0) -> void:
 		tab=1
 	visible = true
 	hud.close_overlays()
+	game.sfx.play("ui_page")
 	redraw()
 
 func close() -> void:
@@ -539,58 +541,98 @@ func _detail(side: VBoxContainer) -> void:
 ## Sound, comfort and control settings.
 func _options() -> void:
 	var o: Dictionary = game.options
+	var settings_nav:=_row(body,5)
+	for section in ["Audio","Display","Touch","Comfort"]:
+		var dest:String=section
+		hud._nav_button(settings_nav,dest,func():settings_section=dest;redraw.call_deferred(),settings_section==dest,88.0)
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 1 if hud.touch.active and hud.root.get_viewport_rect().size.x<720.0 else 2
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 10)
 	body.add_child(grid)
-	_text(grid, "Volume", 15)
-	var vol := HSlider.new()
-	vol.max_value = 1.0
-	vol.step = 0.05
-	vol.value = o.volume
-	vol.custom_minimum_size = Vector2(330, 28)
-	vol.value_changed.connect(func(x):
-		o.volume = x
-		game.apply_options())
-	grid.add_child(vol)
-	for entry in [["music", "Music"], ["shake", "Screen shake"], ["numbers", "Damage numbers"]]:
-		_text(grid, entry[1], 15)
-		_button(grid, "On" if o[entry[0]] else "Off", func():
-			o[entry[0]] = not o[entry[0]]
-			game.apply_options(), 110.0)
-	_text(grid, "Touch controls", 15)
-	var touch := _row(grid, 4)
-	for mode_name in ["auto", "on", "off"]:
-		_button(touch, mode_name.capitalize(), func():
-			o.touch = mode_name
-			game.apply_options(), 106.0, o.touch != mode_name)
-	_text(grid, "Interface size", 15)
-	var sizes := _row(grid, 4)
-	for entry in [["Small", 0.9], ["Normal", 1.0], ["Large", 1.15]]:
-		_button(sizes, entry[0], func():
-			o.ui = entry[1]
-			game.apply_options(), 106.0, not is_equal_approx(float(o.ui), entry[1]))
-	_text(grid, "Compact HUD", 15)
-	_button(grid, "On" if bool(o.get("compact_hud", false)) else "Off", func():
-		o.compact_hud = not bool(o.get("compact_hud", false))
-		game.apply_options()
-		game.save_game(), 110.0)
-	_text(grid, "HUD detail", 15)
-	var profiles := _row(grid, 4)
-	for profile in ["adaptive", "full", "immersive"]:
-		var value: String = profile
-		_button(profiles, value.capitalize(), func():
-			o.hud_profile = value
+	if settings_section=="Audio":
+		_text(grid, "Volume", 15)
+		var vol := HSlider.new()
+		vol.max_value = 1.0
+		vol.step = 0.05
+		vol.value = o.volume
+		vol.custom_minimum_size = Vector2(330, 28)
+		vol.value_changed.connect(func(x):
+			o.volume = x
+			game.apply_options())
+		grid.add_child(vol)
+		for entry in [["music", "Music"]]:
+			_text(grid, entry[1], 15)
+			_button(grid, "On" if o[entry[0]] else "Off", func():
+				o[entry[0]] = not o[entry[0]]
+				game.apply_options(), 110.0)
+		_text(grid,"Interface sounds",15)
+		_button(grid,"On" if o.get("ui_sounds",true) else "Off",func():
+			o.ui_sounds=not o.get("ui_sounds",true)
 			game.apply_options()
-			game.save_game(), 100.0, o.get("hud_profile","adaptive") != value)
-	_text(grid, "Interface style", 15)
-	var skins := _row(grid, 4)
-	for style in ["classic", "storybook"]:
-		_button(skins, style.capitalize(), func():
-			o.ui_skin = style
+			game.save_game(),110.0)
+	elif settings_section=="Display":
+		_text(grid, "Interface size", 15)
+		var sizes := _row(grid, 4)
+		for entry in [["Small", 0.9], ["Normal", 1.0], ["Large", 1.15]]:
+			_button(sizes, entry[0], func():
+				o.ui = entry[1]
+				game.apply_options(), 106.0, not is_equal_approx(float(o.ui), entry[1]))
+		_text(grid, "Compact HUD", 15)
+		_button(grid, "On" if bool(o.get("compact_hud", false)) else "Off", func():
+			o.compact_hud = not bool(o.get("compact_hud", false))
 			game.apply_options()
-			game.save_game(), 120.0, str(o.ui_skin) != style)
+			game.save_game(), 110.0)
+		_text(grid, "HUD detail", 15)
+		var profiles := _row(grid, 4)
+		for profile in ["adaptive", "full", "immersive"]:
+			var value: String = profile
+			_button(profiles, value.capitalize(), func():
+				o.hud_profile = value
+				game.apply_options()
+				game.save_game(), 100.0, o.get("hud_profile","adaptive") != value)
+		_text(grid, "Interface style", 15)
+		var skins := _row(grid, 4)
+		for style in ["classic", "storybook"]:
+			_button(skins, style.capitalize(), func():
+				o.ui_skin = style
+				game.apply_options()
+				game.save_game(), 120.0, str(o.ui_skin) != style)
+	elif settings_section=="Touch":
+		_text(grid, "Touch controls", 15)
+		var touch := _row(grid, 4)
+		for mode_name in ["auto", "on", "off"]:
+			_button(touch, mode_name.capitalize(), func():
+				o.touch = mode_name
+				game.apply_options(), 106.0, o.touch != mode_name)
+		for rule in [["touch_hand","Control side",["right","left"]],["touch_size","Touch target size",["small","normal","large"]],["touch_opacity","Touch visibility",["soft","full"]]]:
+			var key:String=rule[0]
+			_text(grid,rule[1],15)
+			var choices:=_row(grid,4)
+			for entry in rule[2]:
+				var value:String=entry
+				_button(choices,value.capitalize(),func():
+					o[key]=value
+					hud.touch.release()
+					game.apply_options()
+					game.save_game(),100.0,o.get(key,"")==value)
+	else:
+		_text(grid,"Reduced motion",15)
+		_button(grid,"On" if o.get("reduced_motion",false) else "Off",func():
+			o.reduced_motion=not o.get("reduced_motion",false)
+			game.apply_options()
+			game.save_game(),110.0)
+		_text(grid,"Readable body text",15)
+		_button(grid,"On" if o.get("readable_text",false) else "Off",func():
+			o.readable_text=not o.get("readable_text",false)
+			game.apply_options()
+			game.save_game(),110.0)
+		for entry in [["shake","Screen shake"],["numbers","Damage numbers"]]:
+			_text(grid,entry[1],15)
+			_button(grid,"On" if o[entry[0]] else "Off",func():
+				o[entry[0]]=not o[entry[0]]
+				game.apply_options()
+				game.save_game(),110.0)
 	var row := _row(body, 8)
 	_button(row, "Save game", func():
 		var committed: bool = game.save_game()

@@ -121,7 +121,7 @@ var started := false
 var save_path := "user://save.json"
 const DEFAULT_UI_SKIN := "storybook"
 
-var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive"}
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full"}
 
 func setup(w: Node3D, p: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -861,7 +861,7 @@ func say(text: String) -> void:
 	hud.add_line(text)
 
 func shake(amount: float) -> void:
-	if options.shake:
+	if options.shake and not options.get("reduced_motion",false):
 		trauma = minf(0.5, maxf(trauma, amount))
 
 func on_player_hurt() -> void:
@@ -1358,9 +1358,11 @@ func load_game() -> bool:
 func apply_options() -> void:
 	sfx.set_volume(options.volume)
 	sfx.set_music(options.music)
+	sfx.ui_enabled=bool(options.get("ui_sounds",true))
 	if hud != null and hud.touch != null:
 		hud.touch.apply_mode()
 		hud.apply_ui_skin(str(options.get("ui_skin", DEFAULT_UI_SKIN)))
+		hud.apply_accessibility()
 		hud.apply_layout()
 
 func _process(delta: float) -> void:

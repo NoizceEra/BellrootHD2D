@@ -4,6 +4,7 @@ extends Node
 const RATE := 22050
 var volume := 0.7
 var music_on := true
+var ui_enabled := true
 var streams := {}
 var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
@@ -41,7 +42,7 @@ func _ready() -> void:
 		"heal": _tone(440, 1050, 0.35, 0.22, 0.0), "shield": _tone(300, 600, 0.3, 0.22, 0.05),
 		"dash": _tone(200, 700, 0.14, 0.15, 0.4), "die": _tone(400, 60, 0.35, 0.3, 0.2),
 		"level": _notes([523, 659, 784, 1047], 0.11, 0.25), "quest": _notes([659, 784, 988], 0.14, 0.22),
-		"ui": _tone(660, 700, 0.05, 0.2, 0.0), "bell": _bell(392.0, 1.4, 0.3), "deny": _tone(180, 150, 0.1, 0.2, 0.0),
+		"ui": _bell(659.25, 0.095, 0.075), "ui_page": _tone(340, 480, 0.13, 0.055, 0.42), "bell": _bell(392.0, 1.4, 0.3), "deny": _tone(180, 150, 0.1, 0.2, 0.0),
 	}
 	add_child(music)
 	add_child(steps)
@@ -179,7 +180,7 @@ func set_music(on: bool) -> void:
 	_apply()
 
 func play(name: String) -> void:
-	if players.is_empty():
+	if players.is_empty() or (name.begins_with("ui") and not ui_enabled):
 		return
 	# Two short reaction cues generated on first use, not during game startup.
 	if not streams.has(name):

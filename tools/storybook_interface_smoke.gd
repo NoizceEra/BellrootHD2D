@@ -158,6 +158,64 @@ func _run()->void:
 	check(social.section=="homes","Home showcase opens Homes tab")
 	social.queue_free()
 	hud.close_menu_pages()
+	var pad:Control=hud.touch
+	game.options.touch_hand="right"
+	game.options.touch_size="normal"
+	game.apply_options()
+	var original:Dictionary=pad.buttons()
+	game.options.touch_hand="left"
+	game.apply_options()
+	var mirrored:Dictionary=pad.buttons()
+	check(is_equal_approx(original.a0[0].x+mirrored.a0[0].x,pad.size.x),"Left-handed ability cluster mirrors hit targets")
+	check(pad._stick_zone(Vector2(pad.size.x*.8,pad.size.y*.8)) and not pad._stick_zone(Vector2(pad.size.x*.2,pad.size.y*.8)),"Left-handed stick zone")
+	game.options.touch_size="large"
+	game.options.touch_opacity="soft"
+	game.apply_options()
+	check(pad.buttons().a0[1]>mirrored.a0[1] and is_equal_approx(pad.modulate.a,.64),"Touch size and visibility preferences")
+	var safe:=true
+	for hand in ["left","right"]:
+		for target_size in ["small","normal","large"]:
+			game.options.touch_hand=hand
+			game.options.touch_size=target_size
+			var layout:Dictionary=pad.buttons()
+			for id in layout:
+				var target:Array=layout[id]
+				var centre:Vector2=target[0]
+				var radius:float=target[1]
+				safe=safe and centre.x>=radius and centre.y>=radius and centre.x+radius<=pad.size.x and centre.y+radius<=pad.size.y and pad.button_at(centre)==id
+	check(safe,"Every touch target center remains selectable and within bounds")
+	game.options.readable_text=true
+	game.options.reduced_motion=true
+	game.options.ui_sounds=false
+	game.apply_options()
+	check(hud.access_readable and hud.access_motion and not game.sfx.ui_enabled,"Accessibility preferences applied")
+	var text_label:Label=hud._label(hud.root,"Reading sample",16)
+	check(text_label.get_theme_font("font")==hud.readable_font,"Readable body font applied")
+	text_label.queue_free()
+	hud.open_menu("bag")
+	check(is_equal_approx(win.modulate.a,1.0),"Reduced motion disables menu entrance fades")
+	hud.close_menu_pages()
+	hud.show_dialog("Elder Wren","A long account. ".repeat(150))
+	check(hud.dialog_portrait.texture!=null and hud.dialog_scroll.custom_minimum_size.y<=maxf(80.0,hud.root.get_viewport_rect().size.y*.40),"Portrait and bounded long dialogue")
+	hud.dialog_panel.hide()
+	check(game.save_game(),"Save Grand Polish preferences")
+	var grand:Dictionary=Save.read(game.save_path)
+	check(Save.valid(grand) and grand.options.reduced_motion and grand.options.readable_text and grand.options.touch_opacity=="soft","Grand Polish preferences round-trip")
+	grand.options.touch_hand="invalid"
+	check(not Save.valid(grand),"Invalid touch hand rejected")
+	grand.options.erase("touch_hand")
+	grand.options.erase("reduced_motion")
+	grand.options.erase("readable_text")
+	grand.options.erase("ui_sounds")
+	grand.options.erase("touch_size")
+	grand.options.erase("touch_opacity")
+	check(Save.valid(grand),"Pre-polish save compatible")
+	hud.open_menu("options")
+	for section in ["Audio","Display","Touch","Comfort"]:
+		win.settings_section=section
+		win.redraw()
+		check(win.visible and win.body.get_child_count()>=5,"Settings section "+section)
+	hud.close_menu_pages()
 	print("STORYBOOK_INTERFACE ",checks," checks, ",failures," failures")
 	world.queue_free()
 	await process_frame

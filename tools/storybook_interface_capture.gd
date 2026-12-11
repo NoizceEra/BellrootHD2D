@@ -71,5 +71,22 @@ func _run()->void:
 	social.show_section("friends",false)
 	ok=(await shot(dir,"storybook-mobile-social-fixture")) and ok
 	social.queue_free()
+	game.options.touch_hand="left"
+	game.options.touch_size="large"
+	game.options.readable_text=true
+	game.options.reduced_motion=true
+	game.apply_options()
+	ok=(await shot(dir,"storybook-grand-left-handed")) and ok
+	hud.open_menu("options")
+	hud.windows.settings_section="Touch"
+	hud.windows.redraw()
+	ok=(await shot(dir,"storybook-grand-settings")) and ok
+	hud.windows.settings_section="Comfort"
+	hud.windows.redraw()
+	ok=(await shot(dir,"storybook-grand-comfort")) and ok
+	hud.close_menu_pages()
+	hud.show_dialog("Elder Wren","The bells remember more than we do. Keep a little light for the road ahead.")
+	ok=(await shot(dir,"storybook-grand-portrait")) and ok
+	hud.dialog_panel.hide()
 	print("STORYBOOK_CAPTURE_PASS" if ok else "STORYBOOK_CAPTURE_FAIL")
 	quit(0 if ok else 1)

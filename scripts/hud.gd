@@ -91,6 +91,12 @@ var map_refresh_time := 0.0
 var map_close: Button
 var atlas_note: Label
 var dialog_continue: Button
+var dialog_portrait:TextureRect
+var dialog_scroll:ScrollContainer
+var readable_font:Font=preload("res://art/fonts/_base_regular.ttf")
+var access_readable:=false
+var access_motion:=false
+var panel_fades:Dictionary={}
 var dimmer: ColorRect
 var turn_card: ColorRect
 var coin_label: Label
@@ -242,6 +248,38 @@ func _skin_tree(n: Node) -> void:
 	for child in n.get_children():
 		_skin_tree(child)
 
+func apply_accessibility()->void:
+	access_readable=bool(game.options.get("readable_text",false))
+	access_motion=bool(game.options.get("reduced_motion",false))
+	_access_tree(root)
+	if access_motion:
+		for id in panel_fades:
+			var tween:Tween=panel_fades[id]
+			if tween!=null:tween.kill()
+		panel_fades.clear()
+		for panel in [windows,skill_panel,dialog_panel,map_legend,bigmap]:
+			if is_instance_valid(panel):panel.modulate.a=1.0
+	if is_instance_valid(touch):touch.queue_redraw()
+
+func _access_tree(node:Node)->void:
+	if node is Control and node.has_meta("readable_body"):
+		node.add_theme_font_override("font",readable_font if access_readable else body_font)
+	for child in node.get_children():_access_tree(child)
+
+func _watch_panel(panel:Control)->void:
+	panel.visibility_changed.connect(func():
+		var id:=panel.get_instance_id()
+		if panel_fades.has(id):
+			panel_fades[id].kill()
+			panel_fades.erase(id)
+		panel.modulate.a=1.0
+		if not panel.visible or access_motion:return
+		panel.modulate.a=.76
+		var tween:=panel.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		tween.tween_property(panel,"modulate:a",1.0,.13)
+		panel_fades[id]=tween
+	)
+
 func apply_ui_skin(value: String) -> void:
 	value = "storybook" if value == "storybook" else "classic"
 	if value == ui_skin:
@@ -269,6 +307,7 @@ func _frame(name: String, margin := 12.0) -> StyleBoxTexture:
 ## A label in the display face.
 func _heading(parent: Node, text: String, size: int, color := CREAM) -> Label:
 	var l := _label(parent, text, size, color)
+	l.remove_meta("readable_body")
 	if size >= 24:
 		l.set_meta("briarhand_title", true)
 		_apply_display_font(l)
@@ -305,7 +344,8 @@ func _panel(margin := 10.0, frame := "panel") -> PanelContainer:
 func _label(parent: Node, text := "", size := 15, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_override("font", body_font)
+	l.set_meta("readable_body",true)
+	l.add_theme_font_override("font",readable_font if access_readable else body_font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -417,7 +457,8 @@ func _pin(c: Control, ax: float, ay: float, offset: Vector2) -> void:
 func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_override("font", body_font)
+	b.set_meta("readable_body",true)
+	b.add_theme_font_override("font",readable_font if access_readable else body_font)
 	b.custom_minimum_size = Vector2(w, 46)
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_stylebox_override("normal", _frame("button", 8))
@@ -724,8 +765,16 @@ func _build_overlays() -> void:
 	dialog_panel = _panel(20, "parchment")
 	var dv := VBoxContainer.new()
 	dialog_panel.add_child(dv)
-	dialog_name = _ink(_heading(dv, "", 21), Color("7a2a14"))
-	dialog_label = _ink(_label(dv, "", 17))
+	var speaker:=HBoxContainer.new()
+	dv.add_child(speaker)
+	dialog_portrait=_face(64,64)
+	speaker.add_child(dialog_portrait)
+	dialog_name = _ink(_heading(speaker, "", 21), Color("7a2a14"))
+	dialog_name.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	dialog_scroll=ScrollContainer.new()
+	dialog_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	dv.add_child(dialog_scroll)
+	dialog_label = _ink(_label(dialog_scroll, "", 17))
 	dialog_label.custom_minimum_size = Vector2(570, 0)
 	dialog_label.add_theme_font_size_override("font_size", 18)
 	dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -786,6 +835,7 @@ func _build_overlays() -> void:
 	skill_panel.add_theme_stylebox_override("panel", _frame("panel", 22))
 	_pin(skill_panel, 0.5, 0.5, Vector2.ZERO)
 	skill_panel.visible = false
+	for panel in [windows,skill_panel,dialog_panel,map_legend,bigmap]:_watch_panel(panel)
 
 func _screen(alpha: float) -> VBoxContainer:
 	var c := Control.new()
@@ -1088,8 +1138,8 @@ func show_select() -> void:
 	_set_title_menu(false)
 	for i in select_cards.size():
 		var card: Control = select_cards[i]
-		card.modulate = Color(1, 1, 1, 0)
-		card.create_tween().tween_property(card, "modulate", Color.WHITE, 0.35).set_delay(0.06 * i).set_ease(Tween.EASE_OUT)
+		card.modulate = Color.WHITE if access_motion else Color(1, 1, 1, 0)
+		if not access_motion:card.create_tween().tween_property(card, "modulate", Color.WHITE, 0.35).set_delay(0.06 * i).set_ease(Tween.EASE_OUT)
 	_size_cards()
 
 ## The title card hides while the calling screen is up, so the two never ghost over each other.
@@ -1254,6 +1304,7 @@ func apply_layout() -> void:
 	right_box.scale = Vector2.ONE * (0.72 if on else (0.81 if narrow else 1.0))
 	help_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_size_cards()
+	if bigmap.visible:_show_map(true)
 
 func close_menus() -> void:
 	title_screen.visible = false
@@ -1351,9 +1402,19 @@ func toggle_help() -> void:
 
 func show_dialog(who: String, text: String) -> void:
 	dialog_name.text = who
+	dialog_portrait.texture=Hero.portrait("sage") if who=="Elder Wren" else _art("journal","nav")
+	for npc in Items.NPCS.values():
+		if npc.name==who and not str(npc.sheet).is_empty():
+			dialog_portrait.texture=Hero.portrait(npc.sheet)
+			break
+	dialog_portrait.visible=dialog_portrait.texture!=null
 	dialog_label.text = text
 	dialog_label.custom_minimum_size.x=clampf(root.get_viewport_rect().size.x-100.0,220.0,570.0)
 	dialog_label.add_theme_font_size_override("font_size",20 if touch.active else 18)
+	dialog_scroll.custom_minimum_size.x=dialog_label.custom_minimum_size.x+18.0
+	var line_count:=maxi(1,ceili(float(text.length())/maxf(16.0,dialog_label.custom_minimum_size.x/10.0))+text.count("\n"))
+	dialog_scroll.custom_minimum_size.y=clampf(float(line_count)*26.0,42.0,maxf(80.0,root.get_viewport_rect().size.y*.40))
+	dialog_scroll.scroll_vertical=0
 	dialog_continue.text="Continue" if touch.active else "Continue  [E]"
 	dialog_continue.custom_minimum_size.y=52 if touch.active else 46
 	touch.release()
@@ -1397,8 +1458,8 @@ func refresh(delta: float) -> void:
 	hurt = maxf(0.0, hurt - delta * 1.8)
 	var low := 0.0
 	if game.started and p.alive and p.hp < p.max_hp * 0.3:
-		low = 0.35 + sin(Time.get_ticks_msec() / 180.0) * 0.12
-	vignette.material.set_shader_parameter("strength", maxf(hurt, low))
+		low = 0.35 if access_motion else 0.35 + sin(Time.get_ticks_msec() / 180.0) * 0.12
+	vignette.material.set_shader_parameter("strength", low if access_motion else maxf(hurt,low))
 	touch.visible = touch.active and game.started and not (blocking() or windows.visible or bigmap.visible or help_panel.visible)
 	if not game.started:
 		return
@@ -1492,7 +1553,7 @@ func refresh(delta: float) -> void:
 	toast_time -= delta
 	toast_panel.visible = toast_time > 0.0
 	banner_time -= delta
-	banner_box.modulate.a = clampf(banner_time, 0.0, 1.0)
+	banner_box.modulate.a = float(banner_time>0.0) if access_motion else clampf(banner_time, 0.0, 1.0)
 	var shown: Array = []
 	for line in lines:
 		line.age += delta

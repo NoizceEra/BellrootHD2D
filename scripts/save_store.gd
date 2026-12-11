@@ -67,7 +67,7 @@ static func valid(data: Variant) -> bool:
 		if not data["options"] is Dictionary:
 			return false
 		var opts: Dictionary = data["options"]
-		for id in ["music", "shake", "numbers", "compact_hud"]:
+		for id in ["music", "shake", "numbers", "compact_hud", "reduced_motion", "readable_text", "ui_sounds"]:
 			if opts.has(id) and not opts[id] is bool:
 				return false
 		for id in ["volume", "ui"]:
@@ -76,6 +76,9 @@ static func valid(data: Variant) -> bool:
 				return false
 		if opts.has("hud_profile") and (not opts.hud_profile is String or opts.hud_profile not in ["adaptive","full","immersive"]):
 			return false
+		for rule in [["touch_hand",["right","left"]],["touch_size",["small","normal","large"]],["touch_opacity",["soft","full"]]]:
+			var key:String=rule[0]
+			if opts.has(key) and (not opts[key] is String or opts[key] not in rule[1]):return false
 		for id in ["touch", "ui_skin"]:
 			if opts.has(id) and not opts[id] is String:
 				return false
