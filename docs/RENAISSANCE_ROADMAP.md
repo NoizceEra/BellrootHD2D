@@ -191,3 +191,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave IV - Roads Beneath the Roads (2026-12-11)
 - Code 138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0: standalone three-area native preview, reciprocal routes, residents, discoveries and audio. 369/369 focused checks; 200 stress transitions, four rendered previews, copied charter unchanged. See docs/underroot/wave04-evidence.md. No production or live map changes.
+
+
+## Underroot Wave V - Echoes of the Deep (2026-12-11)
+- Code 0aa04973d2f11217d941d189f093a843cc6344ae: eight regional garment designs, ten creature atlases and native combat sandbox, 936/936 focused checks, two actual combat renders. See docs/underroot/wave05-evidence.md. No live region, wardrobe, spawn, inventory or release changes.
