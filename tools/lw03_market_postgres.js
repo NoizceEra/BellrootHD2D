@@ -95,6 +95,22 @@ const sql=f=>fs.readFileSync(path.join(__dirname,"../multiplayer/server/schema",
   assert.equal((await m.close(a,randomUUID(),id4,"expire")).status,"returned");
   assert.equal((await m.close(a,randomUUID(),id5,"expire")).status,"returned");
   pass("Expired listings hidden; owner returns escrow");
+  const auto1=randomUUID(),auto2=randomUUID();
+  await seed(a,100);await m.create(a,auto1,terms);await m.create(a,auto2,terms);
+  clock+=86400000;
+  const sweeps=await Promise.all([m.expireBatch(2),m.expireBatch(2)]);
+  assert.equal(sweeps.reduce((n,x)=>n+x.returned,0),2);
+  assert.equal(await quantity(a),100);
+  assert.equal((await m.expireBatch()).examined,0);
+  pass("Concurrent expiry batches refund each listing once");
+  const inactive=randomUUID();await m.create(a,inactive,terms);
+  clock+=86400000;
+  await admin.query("UPDATE player_accounts SET status='suspended' WHERE account_id=$1",[a.accountId]);
+  assert.equal((await m.expireBatch()).examined,0);
+  assert.equal(await quantity(a),90);
+  await admin.query("UPDATE player_accounts SET status='active' WHERE account_id=$1",[a.accountId]);
+  assert.equal((await m.expireBatch()).returned,1);assert.equal(await quantity(a),100);
+  pass("Inactive owner escrow remains held until active; no silent loss");
   for(const role of ["anon","authenticated"]){
    const r=await admin.query("SELECT has_table_privilege($1,'public.market_escrow','SELECT') AS readable,has_table_privilege($1,'public.market_escrow','INSERT') AS writable",[role]);
    assert.equal(r.rows[0].readable,false);assert.equal(r.rows[0].writable,false);

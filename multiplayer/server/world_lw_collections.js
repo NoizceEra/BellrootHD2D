@@ -10,7 +10,7 @@ function collectionSnapshot(peer){
  const inventory=peer.trialProgress?.inventory;
  const gear=Object.entries(items).filter(([id,i])=>active(i)&&["weapon","armour"].includes(i.kind)&&inventory&&Object.hasOwn(inventory,id)&&Number.isSafeInteger(inventory[id])&&inventory[id]>0)
   .map(([id,i])=>({id,name:i.name,kind:i.kind})).sort((a,b)=>a.id.localeCompare(b.id));
- const companions=Object.keys(Ch.KITS).filter(id=>Ch.owned(peer,id)).map(id=>({id,kind:"companion"}));
+ const companions=Object.keys(Ch.KITS).filter(id=>Ch.owned(peer,id)).map(id=>({id,name:id[0].toUpperCase()+id.slice(1),kind:"companion"}));
  return {scope:"verified_character",ready:true,gear,companions};
 }
 module.exports={collectionSnapshot};

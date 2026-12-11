@@ -135,6 +135,33 @@ function createMarketplaceRepository(tx,{clock=Date.now}={}){
    return (await rows(c,"SELECT * FROM market_escrow WHERE seller_id=$1 ORDER BY CASE WHEN status='return_pending' THEN 0 WHEN status='open' THEN 1 ELSE 2 END,created_ms DESC,listing_id LIMIT $2",[seller.character_id,limit])).map(view);
   });
  }
- return {create,buy,close,browse,history};
+ // Explicit bounded maintenance entry point; never starts a timer on import.
+ // Snapshot candidates without holding listing locks; close uses the normal lock order.
+ // Inactive owners remain in escrow for operator/account-lifecycle review.
+ async function expireBatch(limit=20){
+  pageLimit(limit);
+  const candidates=await tx(c=>rows(c,"SELECT m.listing_id,m.seller_id,p.account_id FROM market_escrow m JOIN player_characters p ON p.character_id=m.seller_id JOIN player_accounts a ON a.account_id=p.account_id WHERE m.status='open' AND m.expires_ms<=$1 AND a.status='active' ORDER BY m.expires_ms,m.listing_id LIMIT $2",[now(),limit]));
+  const {randomUUID}=require("node:crypto");
+  const result={examined:candidates.length,returned:0,pending:0,skipped:0,failed:0};
+  for(const row of candidates){
+   try{
+    const out=await close({accountId:row.account_id,characterId:row.seller_id},randomUUID(),row.listing_id,"expire");
+    if(out.status==="returned")result.returned++;else result.pending++;
+   }catch(e){
+    if(["market_listing_stale","market_identity","market_not_expired"].includes(e.message))result.skipped++;
+    else result.failed++;
+   }
+  }
+  return result;
+ }
+ let readyUntil=0,readyResult=false,checking=null;
+ async function ready(){
+  if(Date.now()<readyUntil)return readyResult;
+  if(checking)return checking;
+  checking=tx(async c=>{await c.query("SELECT listing_id FROM market_escrow LIMIT 0");return true})
+   .then(()=>true,()=>false).then(ok=>{readyResult=ok;readyUntil=Date.now()+15000;return ok}).finally(()=>{checking=null});
+  return checking;
+ }
+ return {ready,create,buy,close,browse,history,expireBatch};
 }
 module.exports={createMarketplaceRepository};

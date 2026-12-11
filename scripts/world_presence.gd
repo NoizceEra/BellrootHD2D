@@ -53,6 +53,7 @@ func _attach_settlement()->void:
 
 var economy_ui: CanvasLayer
 var economy_enabled := false
+var marketplace_enabled:=false
 var social_ui: CanvasLayer
 var social_enabled := false
 var housing_enabled:=false
@@ -98,6 +99,7 @@ var encounter_ui: CanvasLayer
 var encounter_actor: Node3D
 var connection_ui: CanvasLayer
 var progression_ui: CanvasLayer
+var shared_collection:Dictionary={}
 var bell_ui: CanvasLayer
 var bell_marker: Node3D
 var bell_state: Dictionary = {}
@@ -308,6 +310,7 @@ func _equipped_look() -> String:
 func _join_request() -> Dictionary:
 	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"shared_housing":true,"guild_hall":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
 	request["settlements"]=true
+	request["marketplace"]=true
 	request["willowmere"]=true
 	request["companion_visual"]=true
 	request["chorling_authority"]=true
@@ -535,6 +538,14 @@ func _submit_chat(channel: String, message: String) -> void:
 		if living_enabled and living_view != null and not living_view.site_id.is_empty():
 			_send({"type":"living_gather" if message=="/gather" else "living_attune","site_id":living_view.site_id})
 		return
+	if message=="/marketplace":
+		if marketplace_enabled and economy_enabled and not awaiting_character:
+			_attach_economy()
+			economy_ui.tabs.select(4)
+			economy_ui.show_panel()
+			economy_ui._render()
+		elif chat_ui!=null:chat_ui.show_notice("Player marketplace is not enabled on this server.")
+		return
 	if message in ["/inventory", "/market", "/craft", "/trade"]:
 		if economy_enabled and not awaiting_character:
 			_attach_economy()
@@ -660,6 +671,7 @@ func _attach_economy() -> void:
 	if economy_ui != null and is_instance_valid(economy_ui):
 		return
 	economy_ui = preload("res://scripts/world_economy_ui.gd").new()
+	economy_ui.marketplace_enabled=marketplace_enabled
 	add_child(economy_ui)
 	economy_ui.requested.connect(func(packet: Dictionary): _send(packet))
 	economy_ui.trade_target.connect(_request_trade)
@@ -718,6 +730,7 @@ func _send(payload: Dictionary) -> void:
 		socket.send_text(JSON.stringify(payload))
 
 func _clear() -> void:
+	shared_collection.clear()
 	_clear_settlement()
 	settlement_enabled=false
 	_close_home()
@@ -743,6 +756,7 @@ func _clear() -> void:
 		living_view.queue_free()
 	living_view=null
 	economy_enabled = false
+	marketplace_enabled=false
 	if economy_ui != null and is_instance_valid(economy_ui):
 		economy_ui.queue_free()
 	economy_ui = null
@@ -996,6 +1010,7 @@ func _receive(data: Dictionary) -> void:
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
+			marketplace_enabled=economy_enabled and "marketplace_v1" in data.get("features",[])
 			settlement_enabled="settlements_v1" in data.get("features",[])
 			_attach_settlement()
 			living_enabled = "living_world_v1" in data.get("features", [])
@@ -1034,6 +1049,7 @@ func _receive(data: Dictionary) -> void:
 			_set_link("connected", _connection_detail())
 			_warn("Connected: other adventurers can now appear in the world")
 		"account_ready":
+			shared_collection.clear()
 			var characters: Array = data.get("characters", [])
 			if characters.is_empty():
 				_create_character()
@@ -1133,6 +1149,12 @@ func _receive(data: Dictionary) -> void:
 				chorling_ready_at=Time.get_ticks_msec()+int(data.get("cooldown_ms",0))
 				_warn(str(data.get("name","Chorling assist")))
 		"progression_state":
+			var collection:Variant=data.get("collection",null)
+			var next_collection:Dictionary=collection.duplicate(true) if data.get("scope","")=="verified_character" and collection is Dictionary and collection.get("ready",false)==true else {}
+			var collection_changed:=next_collection!=shared_collection
+			shared_collection=next_collection
+			if collection_changed and is_instance_valid(game.hud.windows) and game.hud.windows.visible and game.hud.windows.mode=="journal":
+				game.hud.windows.redraw.call_deferred()
 			if data.get("wardrobe") is Dictionary:
 				shared_wardrobe_owned = data.wardrobe.get("owned",[])
 				shared_wardrobe_locked = data.wardrobe.get("locked",[])
@@ -1212,6 +1234,10 @@ func _receive(data: Dictionary) -> void:
 			if is_instance_valid(settlement_view):settlement_view.apply_result(data)
 		"settlement_error":
 			if is_instance_valid(settlement_view):settlement_view.apply_error(data)
+		"market_result":
+			if marketplace_enabled and is_instance_valid(economy_ui):economy_ui.market_result(data)
+		"market_error":
+			if marketplace_enabled and is_instance_valid(economy_ui):economy_ui.market_error(data)
 		"economy_state":
 			_attach_economy()
 			economy_ui.apply_state(data)

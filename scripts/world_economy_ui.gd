@@ -12,6 +12,15 @@ var catalog: Dictionary = {}
 var draft: Dictionary = {}
 var draft_coins := 0
 var nonce := ""
+var marketplace_enabled:=false
+var market_entries:Array=[]
+var market_history:Array=[]
+var market_next:Variant=null
+var market_pending:Dictionary={}
+var market_notice:="Load listings or your seller history."
+var market_item:="root_fibre"
+var market_quantity:=1
+var market_price:=10
 
 func _ready() -> void:
 	layer = 26
@@ -42,6 +51,7 @@ func _ready() -> void:
 	tabs = OptionButton.new()
 	for label in ["Inventory & gear","Merchant","Crafting","Trade"]:
 		tabs.add_item(label)
+	if marketplace_enabled:tabs.add_item("Player marketplace")
 	tabs.item_selected.connect(func(_i: int): _render())
 	layout.add_child(tabs)
 	var scroll := ScrollContainer.new()
@@ -142,6 +152,104 @@ func _offer_text(offer: Dictionary) -> String:
 		parts.append("%s x%d" % [_name(str(id)),int(offer.items[id])])
 	return ", ".join(parts)
 
+func _market_send(kind:String,extra:Dictionary={},mutation:bool=false)->void:
+	if not marketplace_enabled or not market_pending.is_empty():return
+	var packet:Dictionary={"type":kind}
+	packet.merge(extra)
+	if mutation:
+		packet.request_id=_uuid()
+		market_pending=packet.duplicate(true)
+		market_notice="Awaiting server receipt. Retry sends the same request."
+		_render()
+	requested.emit(packet)
+
+func market_result(packet:Dictionary)->void:
+	if not marketplace_enabled:return
+	var action:=str(packet.get("action",""))
+	var result:Variant=packet.get("result")
+	if action=="market_browse" and result is Dictionary:
+		market_entries=result.get("entries",[])
+		market_next=result.get("next",null)
+		market_notice="Active listings loaded."
+	elif action=="market_history" and result is Array:
+		market_history=result
+		market_notice="Seller history loaded."
+	elif not market_pending.is_empty() and packet.get("request_id","")==market_pending.get("request_id",""):
+		market_pending.clear()
+		market_entries=[]
+		market_history=[]
+		market_next=null
+		market_notice="Server confirmed: "+str(result.get("status","recorded") if result is Dictionary else "recorded")+". Refresh listings and inventory."
+	_render()
+
+func market_error(packet:Dictionary)->void:
+	if not marketplace_enabled:return
+	var code:=str(packet.get("code","market_storage_unavailable"))
+	if not market_pending.is_empty() and packet.get("request_id","")==market_pending.get("request_id",""):
+		if code not in ["market_storage_unavailable","market_cooldown","market_unavailable"]:
+			market_pending.clear()
+	market_notice=code.replace("market_","").replace("_"," ").capitalize()
+	_render()
+
+func _market_view()->void:
+	_label("PLAYER MARKETPLACE / VERIFIED CHARACTER")
+	_label("Trade materials only. Whole listings, 24-hour expiry, 5% fee rounded up. No real money.")
+	_label(market_notice)
+	if not market_pending.is_empty():
+		_button(body,"Retry same request",func():requested.emit(market_pending.duplicate(true)))
+		return
+	var controls:=_row()
+	_button(controls,"Browse",func():_market_send("market_browse"))
+	_button(controls,"My listings",func():_market_send("market_history"))
+	_button(body,"Next page",func():_market_send("market_browse",{"cursor":market_next}),market_next==null)
+	for listing in market_entries:
+		if not listing is Dictionary:continue
+		var id:=str(listing.get("listing_id",""))
+		var amount:=int(listing.get("quantity",0))
+		var price:=int(listing.get("unit_price",0))
+		_label("%s x%d | %d Bells each" % [_name(str(listing.get("item_id",""))),amount,price])
+		_button(body,"Buy whole listing: %d Bells" % (amount*price),func():_market_send("market_buy",{"listing_id":id,"unit_price":price},true))
+	if not market_history.is_empty():
+		_label("YOUR SELLER HISTORY")
+	for listing in market_history:
+		if not listing is Dictionary:continue
+		var id:=str(listing.get("listing_id",""))
+		var status_name:=str(listing.get("status",""))
+		_label("%s x%d | %s" % [_name(str(listing.get("item_id",""))),int(listing.get("quantity",0)),status_name.replace("_"," ").capitalize()])
+		if status_name=="open":_button(body,"Cancel and return materials",func():_market_send("market_cancel",{"listing_id":id},true))
+		if status_name=="return_pending":_button(body,"Claim held materials",func():_market_send("market_claim",{"listing_id":id},true))
+	_label("CREATE MATERIAL LISTING")
+	var material:=OptionButton.new()
+	var ids:=["root_fibre","iron_bloom"]
+	for id in ids:material.add_item(_name(id))
+	material.select(maxi(0,ids.find(market_item)))
+	material.item_selected.connect(func(index:int):market_item=ids[index])
+	body.add_child(material)
+	_label("Quantity (1–99)")
+	var quantity:=SpinBox.new()
+	quantity.min_value=1
+	quantity.max_value=99
+	quantity.value=market_quantity
+	quantity.value_changed.connect(func(v:float):market_quantity=int(v))
+	body.add_child(quantity)
+	_label("Unit price (1–10000 Bells)")
+	var price:=SpinBox.new()
+	price.min_value=1
+	price.max_value=10000
+	price.value=market_price
+	price.value_changed.connect(func(v:float):market_price=int(v))
+	body.add_child(price)
+	var summary:=Label.new()
+	var update_summary:=func(_v:float):
+		var total:=market_quantity*market_price
+		summary.text="Total %d Bells; seller receives %d after fee." % [total,total-ceili(total*.05)]
+	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(summary)
+	quantity.value_changed.connect(update_summary)
+	price.value_changed.connect(update_summary)
+	update_summary.call(0.0)
+	_button(body,"List selected materials (moves into escrow)",func():_market_send("market_create",{"item_id":market_item,"quantity":market_quantity,"unit_price":market_price},true))
+
 func _render() -> void:
 	if body == null:
 		return
@@ -152,6 +260,8 @@ func _render() -> void:
 	var gear: Dictionary = state.get("equipment",{})
 	var merchant := bool(state.get("merchant",false))
 	match tabs.selected:
+		4:
+			if marketplace_enabled:_market_view()
 		0:
 			_label("EQUIPPED")
 			for slot in ["weapon","armour"]:

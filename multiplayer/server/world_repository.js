@@ -72,6 +72,7 @@ function createWorldRepository(pool){
  }
  const economy=require("./world_economy_repository").createEconomyRepository(pool,tx,social);
  const settlement=require("./world_settlement_repository").createSettlementRepository(pool,tx);
+ const marketplace=require("./world_lw_market_repository").createMarketplaceRepository(tx);
  function checkId(id){if(typeof id!=="string"||!UUID.test(id))throw Error("invalid_id")}
  async function ensureAccount(issuer,subject){
   if(typeof issuer!=="string"||typeof subject!=="string"||
@@ -233,7 +234,7 @@ function createWorldRepository(pool){
    return {revision:have+1};
   });
  }
- return {social,economy,settlement,equipCompanion,setCompanionForm,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
+ return {social,economy,settlement,marketplace,equipCompanion,setCompanionForm,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
 }
 // Tolerant Postgres URL parser. Hosts hand out URLs whose passwords often contain raw @ # / ? %,
 // which WHATWG URL parsing rejects. The password runs to the LAST "@" before the host.

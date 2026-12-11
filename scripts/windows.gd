@@ -1071,6 +1071,37 @@ func _willow_shop()->void:
 				Fen.transaction(game,func():return Fen.buy(game.flags,id)),115.0,game.flags.coins>=Fen.SHOP[id])
 	_button(body,"Close",close,120.0)
 
+func _shared_collection_rows()->void:
+	if not is_instance_valid(game.shared_presence) or not game.shared_presence.uses_authoritative_movement():return
+	var snapshot:Dictionary=game.shared_presence.shared_collection
+	hud.divider(body)
+	hud._heading(body,"Shared collection — current ownership",18,Color("ffd84a"))
+	if snapshot.is_empty():
+		_text(body,"Select a verified character to view shared holdings.",14,Color("c8c0e0"),420.0)
+		return
+	var search:=LineEdit.new()
+	search.placeholder_text="Filter owned gear or companions"
+	search.max_length=64
+	search.custom_minimum_size=Vector2(200,44)
+	body.add_child(search)
+	var entries:=VBoxContainer.new()
+	body.add_child(entries)
+	var populate:=func(query:String):
+		for child in entries.get_children():
+			entries.remove_child(child)
+			child.queue_free()
+		var matched:=0
+		for kind in ["gear","companions"]:
+			for item in snapshot.get(kind,[]):
+				if not item is Dictionary:continue
+				var name:=str(item.get("name",item.get("id","")))
+				if not query.strip_edges().to_lower() in name.to_lower():continue
+				matched+=1
+				_text(entries,name+" | "+str(item.get("kind","")).capitalize(),14,Color("bfe8c0"),340.0)
+		_text(entries,"%d matching owned entries" % matched,13,Color("c8c0e0"),340.0)
+	search.text_changed.connect(populate)
+	populate.call("")
+
 func _collections()->void:
 	hud._heading(body,"Living World Ledger",19,Color("ffe08a"))
 	_text(body,"Season: "+LivingWorld.season(Time.get_unix_time_from_system())+" | Local collections and settlement reputation",14,Color("c8c0e0"),420.0)
@@ -1111,6 +1142,7 @@ func _collections()->void:
 			known_count+=1
 	_text(body,"%d/%d companions befriended" % [known_count,Data.CHORLINGS.size()],13,Color("c8c0e0"),420.0)
 	_text(body,"Oath trial: "+(Renaissance.oath_trial(game.flags).get("title","") if Renaissance.trial_completed(game.flags) else "Not completed"),14,Color("c8c0e0"),420.0)
+	_shared_collection_rows()
 
 func _chronicles() -> void:
 	var Willow := preload("res://scripts/willowmere.gd")
