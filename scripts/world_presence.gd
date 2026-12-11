@@ -117,6 +117,7 @@ var shared_wardrobe_locked: Array = []
 var last_sent_look := ""
 var companion_visual_enabled:=false
 var chorling_authority:=false
+var chorling_forms_enabled:=false
 var shared_chorlings:Dictionary={}
 var chorling_ready_at:=0
 func shared_companion()->String:
@@ -124,6 +125,16 @@ func shared_companion()->String:
 func equip_shared_chorling(id:String)->void:
 	if chorling_authority and uses_authoritative_movement():
 		_send({"type":"chorling_equip","companion":id})
+func shared_chorling_awakened(id:String)->bool:
+	if not chorling_forms_enabled or not chorling_authority or not uses_authoritative_movement():return false
+	for entry in shared_chorlings.get("roster",[]):
+		if entry.get("id","")==id:
+			var form:Variant=entry.get("awakening_preview",null)
+			return form is Dictionary and form.get("available",false)==true and form.get("selected",false)==true
+	return false
+func select_shared_chorling_form(id:String,awakened:bool)->void:
+	if chorling_forms_enabled and chorling_authority and uses_authoritative_movement():
+		_send({"type":"chorling_form","companion":id,"awakened":awakened})
 func command_shared_chorling()->bool:
 	if not chorling_authority or not uses_authoritative_movement() or shared_companion()=="":
 		return game._deny("Choose an earned shared Chorling first")
@@ -300,6 +311,7 @@ func _join_request() -> Dictionary:
 	request["willowmere"]=true
 	request["companion_visual"]=true
 	request["chorling_authority"]=true
+	request["chorling_forms"]=true
 	request["extended_skills"]=true
 	request["companion"]=_companion_look()
 	if joined_map=="willowmere_fen":
@@ -754,6 +766,7 @@ func _clear() -> void:
 	shared_wardrobe_locked.clear()
 	companion_visual_enabled=false
 	chorling_authority=false
+	chorling_forms_enabled=false
 	shared_chorlings={}
 	chorling_ready_at=0
 	last_sent_companion="?"
@@ -998,6 +1011,7 @@ func _receive(data: Dictionary) -> void:
 			field_wardrobe_enabled = "field_wardrobe_v1" in data.get("features", [])
 			companion_visual_enabled="companion_visual_v1" in data.get("features",[])
 			chorling_authority="chorling_authority_v1" in data.get("features",[])
+			chorling_forms_enabled="chorling_forms_v1" in data.get("features",[])
 			last_sent_companion="?"
 			last_sent_look = ""
 			if server_input_mode:

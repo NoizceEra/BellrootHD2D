@@ -190,7 +190,12 @@ static func valid(data: Variant) -> bool:
 		var secrets:Variant=lw.get("secrets",[])
 		if not _text_list(secrets):return false
 		for id in secrets:
-			if id!="garden_bell" or secrets.count(id)!=1 or not flags.get("inspected_sites",[]) is Array or not "orchard_marker" in flags.get("inspected_sites",[]):return false
+			if secrets.count(id)!=1 or id not in ["garden_bell","sky_archive","fen_shrine"]:return false
+			if id=="garden_bell" and (not flags.get("inspected_sites",[]) is Array or not "orchard_marker" in flags.get("inspected_sites",[])):return false
+			if id=="sky_archive" and flags.get("sky","") not in ["tie","free"]:return false
+			if id=="fen_shrine":
+				var chapter:Variant=flags.get("willowmere_journey",{})
+				if not chapter is Dictionary or chapter.get("phase",0)!=3:return false
 		var evolved:Variant=lw.get("evolved",[])
 		if not _text_list(evolved):return false
 		for id in evolved:

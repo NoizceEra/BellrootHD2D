@@ -27,5 +27,22 @@ func _initialize()->void:
 	check(not Save.valid(data),"Uninspected saved secret denied")
 	data.flags.living_world={}
 	check(Save.valid(data),"Legacy state still valid")
+	check(not LW.secret_visible(flags,"sky_archive") and not LW.secret_visible(flags,"fen_shrine"),"New riddles initially hidden")
+	check(not LW.solve_secret(flags,"sky_archive","both") and not LW.solve_secret(flags,"fen_shrine","balance"),"Cannot bypass regional chapters")
+	flags.sky="tie"
+	flags.willowmere_journey={"phase":3,"defeated":[],"sluices":["west","east"],"choice":"share","patrol":false,"patrols":0}
+	check(LW.secret_visible(flags,"sky_archive") and LW.secret_visible(flags,"fen_shrine"),"Chapters unlock optional riddles")
+	check(LW.solve_secret(flags,"sky_archive","both") and LW.solve_secret(flags,"fen_shrine","balance"),"Both regional answers record")
+	check(not LW.solve_secret(flags,"sky_archive","both") and not LW.solve_secret(flags,"fen_shrine","balance"),"Regional replay rejected")
+	check(Save.valid(data),"Regional discoveries validate")
+	flags.sky=""
+	check(not Save.valid(data),"Sky secret without oath rejected")
+	flags.sky="free"
+	check(Save.valid(data),"Both sky choices preserve discovery")
+	flags.willowmere_journey={"phase":0}
+	check(not Save.valid(data),"Fen secret without completed chapter rejected")
+	check(LW.secret_anchor("sky_archive")==preload("res://scripts/cloudgrove.gd").landing(),"Sky clue at existing landing")
+	check(LW.secret_anchor("fen_shrine")==preload("res://scripts/willowmere_fen.gd").STATION,"Fen clue at existing station")
+	check(LW.awakening_color("mossbell")!=LW.awakening_color("lilychime"),"Distinct local form tints")
 	print("LW02_SECRET_SMOKE failures=",fails)
 	quit(1 if fails else 0)

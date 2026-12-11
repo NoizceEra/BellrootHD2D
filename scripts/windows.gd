@@ -645,7 +645,11 @@ func _shared_tamer()->void:
 			_text(body,"Mastery %d / 2 | %s | %d energy | %.0fs" % [int(entry.mastery),str(entry.effect),int(entry.cost),float(entry.cooldown_ms)/1000.0],13,Color("bfe8c0"),width)
 			var form:Variant=entry.get("awakening_preview",null)
 			if form is Dictionary:
-				_text(body,"Awakening preview: %s | %s | Not yet selectable" % [str(form.get("name","")),("Mastery ready" if form.get("status")=="eligible_preview" else "Requires verified mastery 2")],13,Color("ffe08a"),width)
+				var available:bool=presence.chorling_forms_enabled and form.get("available",false)==true
+				var chosen:bool=form.get("selected",false)==true
+				_text(body,"%s | %s" % [str(form.get("name","")),("Cosmetic form selected" if chosen else "Free cosmetic sidegrade") if available else ("Mastery ready; server does not support selection" if form.get("status")=="eligible_preview" else "Requires verified mastery 2")],13,Color("ffe08a"),width)
+				if available:
+					_button(body,"Return to classic" if chosen else "Select awakened form",func():presence.select_shared_chorling_form(id,not chosen),width)
 		else:
 			_text(body,label+" - locked: "+str(entry.quest).replace("_"," ").capitalize()+" %d / %d" % [int(entry.progress),int(entry.required)],13,Color("c8c0e0"),width)
 	if state.is_empty():
@@ -727,9 +731,15 @@ func _tamer() -> void:
 	if selected in owned:
 		_button(body,"Following" if selected==active else "Follow me",func():game.select_chorling(selected),200.0,selected!=active)
 		if LivingWorld.evolved(game.flags,selected):
-			_text(body,"Awakened: enhanced passive (+20% of its original bonus).",14,Color("ffe08a"),width)
+			_text(body,LivingWorld.awakening_name(selected)+": enhanced passive (+20% of its original bonus).",14,Color("ffe08a"),width)
+			portrait.modulate=portrait.modulate.lerp(LivingWorld.awakening_color(selected),.38)
 		else:
-			_text(body,"Harmonic awakening (local): Kindred bond, 100 Chimes and 3 Mist Drops. Preview: a warmer aura, 12% larger companion and +20% of the original passive bonus. Speak to Reed in solo play.",13,Color("c8c0e0"),width)
+			_text(body,LivingWorld.awakening_name(selected)+" (local): Kindred bond, 100 Chimes and 3 Mist Drops. Preview: a distinct tint, 12% larger companion and +20% of the original passive bonus. Speak to Reed in solo play.",13,Color("c8c0e0"),width)
+			if LivingWorld.FORM_STYLES.has(selected):
+				var form_preview:TextureRect=hud._face(94,94)
+				form_preview.texture=portrait.texture
+				form_preview.modulate=portrait.modulate.lerp(LivingWorld.awakening_color(selected),.38)
+				body.add_child(form_preview)
 			if npc=="reed-tamer":
 				_button(body,"Awaken companion",func():game.evolve_chorling(selected),200.0,LivingWorld.can_evolve(game.flags,selected) and game.living_service_allowed(npc))
 	else:
@@ -1086,7 +1096,7 @@ func _collections()->void:
 		_text(body,secret.question,14,Color("f4ead4"),420.0)
 		_text(body,"Hint: "+secret.hint,13,Color("c8c0e0"),420.0)
 		if not game.secret_available(id):
-			_text(body,"Return to the inspected landmark in solo play to answer.",13,Color("c8c0e0"),420.0)
+			_text(body,"Return to "+str(secret.location)+" in solo play to answer.",13,Color("c8c0e0"),420.0)
 		for answer in secret.answers:
 			_button(body,secret.answers[answer],func():game.answer_secret(id,answer),220.0,game.secret_available(id))
 	hud._heading(body,"Chorling collection",18,Color("ffd84a"))

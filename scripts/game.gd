@@ -453,7 +453,7 @@ func secret_available(id:String)->bool:
 	if not LivingWorld.secret_visible(flags,id) or LivingWorld.secret_solved(flags,id):return false
 	if not started or not player.alive or in_combat() or dungeon.inside():return false
 	if is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active()):return false
-	return player.global_position.distance_to(Heritage.SITES[LivingWorld.SECRETS[id].site].at)<=2.1
+	return player.global_position.distance_to(LivingWorld.secret_anchor(id))<=2.1
 
 func answer_secret(id:String,answer:String)->bool:
 	if not secret_available(id):return _deny("Return to the local landmark outside combat")

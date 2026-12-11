@@ -6,6 +6,7 @@ const {advanceXp,REWARD_ITEM,REWARD_QUEST}=require("./world_repository");
 const {loadoutFor}=require("./world_loadout");
 const {questJournal,earnedTitles}=require("./world_quests");
 const Chorlings=require("./world_chorlings");
+const {collectionSnapshot}=require("./world_lw_collections");
 const {wardrobeState}=require("./world_appearance");
 const REWARD=Object.freeze({xp:30,coins:6,item:REWARD_ITEM,quantity:1,quest:REWARD_QUEST});
 const SKY_REWARD=Object.freeze({xp:48,coins:10,item:"driftglass",quantity:1,quest:"sky_warden_vigil"});
@@ -33,7 +34,7 @@ function createWorldProgression({send,peers,repository=null}){
   const trial=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
   return {type:"progression_state",scope:stored?"verified_character":"session_only",
    level:trial.level,xp:trial.xp,coins:trial.coins,inventory:{...trial.inventory},quests:{...trial.quests},
-   next_level_xp:trial.level>=50?0:60+trial.level*60,...(peer.accountId&&peer.fieldWardrobe?{wardrobe:wardrobeState(loadoutFor(peer).ready?trial:null)}:{}),...(peer.companionAuthority?{chorlings:Chorlings.state(peer)}:{}),loadout:loadoutFor(peer),journal:questJournal(trial),titles:earnedTitles(trial),
+   next_level_xp:trial.level>=50?0:60+trial.level*60,...(peer.accountId&&peer.fieldWardrobe?{wardrobe:wardrobeState(loadoutFor(peer).ready?trial:null)}:{}),...(peer.companionAuthority?{chorlings:Chorlings.state(peer)}:{}),loadout:loadoutFor(peer),journal:questJournal(trial),titles:earnedTitles(trial),...(stored&&peer.companionAuthority?{collection:collectionSnapshot(peer)}:{}),
    note:stored?"Character reward stored by server":"Trial rewards reset when the connection ends"};
  };
  function onJoin(ws,peer){
