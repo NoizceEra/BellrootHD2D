@@ -96,10 +96,14 @@ static func chest_spot(id: String) -> Vector3:
 
 ## The room holding this point, or "".
 static func at(p: Vector3) -> String:
-	if p.z < ROOM_Z - D:
+	# Match the actual 12x9 room footprint, not an unbounded strip south of the world.
+	# Otherwise remote coordinates can accidentally be classified as an interior.
+	if not is_finite(p.x) or not is_finite(p.z) or absf(p.z-ROOM_Z)>D/2.0:
 		return ""
 	var i := roundi(p.x / SPACING)
-	return LIST.keys()[i] if i >= 0 and i < LIST.size() else ""
+	if i<0 or i>=LIST.size() or absf(p.x-float(i)*SPACING)>W/2.0:
+		return ""
+	return LIST.keys()[i]
 
 static func named(name: String) -> bool:
 	return LIST.values().any(func(r): return r.name == name)

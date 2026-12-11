@@ -26,6 +26,9 @@ func _run()->void:
 	game.hud.close_menus()
 	if world.arrival.locked():world.arrival.finish()
 	check(Festival.week(345600)==0 and Festival.active(345600)==0 and Festival.active(950400)==1,"Monday UTC festival parity")
+	check(Rooms.at(Rooms.entry_spot("lebellia_archive"))=="lebellia_archive","Capital interior lookup retains actual room")
+	check(Rooms.at(Vector3(Rooms.centre("lebellia_archive").x,0,Rooms.ROOM_Z+20))=="","Unbounded southern strip does not impersonate interior")
+	check(Rooms.at(Rooms.centre("lebellia_archive")+Vector3(Rooms.W/2.0+1.0,0,0))=="","Interior lookup respects width")
 	var monday:float=345600.0+604800.0*200
 	var flags:Dictionary={}
 	for n in 4:
