@@ -195,3 +195,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave V - Echoes of the Deep (2026-12-11)
 - Code 0aa04973d2f11217d941d189f093a843cc6344ae: eight regional garment designs, ten creature atlases and native combat sandbox, 936/936 focused checks, two actual combat renders. See docs/underroot/wave05-evidence.md. No live region, wardrobe, spawn, inventory or release changes.
+
+
+## Underroot Wave VI - Integration (2026-12-11)
+- Code c257673b9a3c141150f9cabf5985fbc5edb1a191: actual native QA-only Northwatch entry, streamed Landing and Refuge, real player movement, safe mainland checkpoint, dressed residents and regional creature atlas adapter. 2402 passing checks across Standard/Lite/default/render/full-native suites. See docs/underroot/wave06-evidence.md. No public/shared or production change.

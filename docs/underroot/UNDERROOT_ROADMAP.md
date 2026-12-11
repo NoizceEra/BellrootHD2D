@@ -101,3 +101,14 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 - UR05.2: Eight regional cosmetic concepts and four session-only material drops. No real crafting, item catalog, ownership, market or save grants.
 - UR06.1: Separate native combat sandbox with field completion and proximity-gated Vault transition. Not a connected main-game dungeon or authored multi-room geometry.
 - UR06.2: Rootglass Warden original atlas, three health-threshold phases, windup/recovery, dodgeable warning rings, cooldowns and single temporary reward; 567/567 combat checks. Five callings/two tiers, authored boss abilities, shared combat and balancing remain pending.
+
+## Wave VI evidence - Integration (2026-12-11)
+- UR00.2: Native QA route allocation and allowlisted registry registration for Landing and Refuge; guarded Northwatch charter entry, fixed weather and safe mainland save fallback. Shared protocol and coordinate agreement remain pending.
+- UR00.3: Eight regional garments available to actual compositor through non-persistent preview API; three dressed frog NPCs in streamed Refuge. Ten new enemy atlases exposed via guarded Standard/Lite adapter. Final art and public catalog ownership pending.
+- UR00.4: Wave VI final Standard and Lite each 923/923; default gate 5/5; main-game graphical capture 12/12; native full 539/539. Total 2402 checks, zero failures, no claim of independent unique cases. Physical devices and server certification pending.
+- UR01.3: Real Northwatch expedition button and actual player movement in native QA world; mainland checkpoint and safe return. Tutorial, touch and accessibility review pending.
+- UR02.1: Lower Survey Landing built through existing RegionStream at reserved native QA coordinates with real player movement and marked gates. Full authored geometry and server collision parity pending.
+- UR02.2: Actual bidirectional Landing/Refuge travel via main game, 25 repeated round trips per graphics profile; proximity, default deny, shared gate loss, safe save/reload and no inventory change tested. Production registry remains unchanged; 100 round trips/reloads per final acceptance not yet demonstrated.
+- UR03.1: Rootside Refuge streamed in actual main game with 3 dressed residents and interactable dialogue; main-game 1280x720 capture. Interior services, final environment art and regional minimap remain pending.
+- UR03.2: Three provisional residents now display original patterned regional garments via real depth compositor. Full movement schedules, 8 residents, wildlife and canon sign-off pending.
+- UR04.2: Actual enemy module exposes guarded atlas adapter for 10 new creatures in Standard/Lite with sampled atlas regions tested; no new main-game enemy spawn/AI or rewards. Existing combat sandbox retained.

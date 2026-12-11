@@ -37,9 +37,9 @@
       "status": "In progress",
       "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
       "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
-      "evidence": "Reviewed regional route and authority contract in docs/underroot/route-contract.md; canon and implementation pending.",
+      "evidence": "Native QA route allocation and allowlisted registry registration for Landing and Refuge; guarded Northwatch charter entry, fixed weather and safe mainland save fallback. Shared protocol and coordinate agreement remain pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR00.3",
@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Wave V: eight original surface-design garments on reused rig silhouettes, 64 color/depth sheets, 3840 paired frame positions; ten original projected pixel creature atlases, 1200 frames. Existing Blender rig source module missing; new geometry and final aesthetic approval pending.",
+      "evidence": "Eight regional garments available to actual compositor through non-persistent preview API; three dressed frog NPCs in streamed Refuge. Ten new enemy atlases exposed via guarded Standard/Lite adapter. Final art and public catalog ownership pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "0aa04973d2f11217d941d189f093a843cc6344ae"
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR00.4",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave V: 567 encounter + 369 journey checks, 936/936, two engine-rendered combat captures. Asset hashes, dimensions, clipping, alpha and depth independently validated. Latest full native remains Wave III.",
+      "evidence": "Wave VI final Standard and Lite each 923/923; default gate 5/5; main-game graphical capture 12/12; native full 539/539. Total 2402 checks, zero failures, no claim of independent unique cases. Physical devices and server certification pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "0aa04973d2f11217d941d189f093a843cc6344ae"
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR01.1",
@@ -110,9 +110,9 @@
       "status": "In progress",
       "deliverable": "Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip.",
       "acceptance": "Keyboard/touch, large-text, reduced-motion, no forced tutorial loops.",
-      "evidence": "Separate native playable preview reads verified synthetic charter; three connected areas and discovery journal. Actual Lebellia onboarding and save integration pending.",
+      "evidence": "Real Northwatch expedition button and actual player movement in native QA world; mainland checkpoint and safe return. Tutorial, touch and accessibility review pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR01.4",
@@ -140,9 +140,9 @@
       "status": "In progress",
       "deliverable": "Author one distinct regional module with safe spawn, traversable paths, landmarks and fixed cave conditions.",
       "acceptance": "Collision, nav, bounds and spawn parity; no overlap with existing maps.",
-      "evidence": "Isolated 40 x 22 landing blockout: 430/430 geometry checks including swept capsule forward/return and boundary collision. 188 meshes, 12/0 lights, two 1280x720 renders. Live registry, world-coordinate allocation and server collision parity pending.",
+      "evidence": "Lower Survey Landing built through existing RegionStream at reserved native QA coordinates with real player movement and marked gates. Full authored geometry and server collision parity pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "a7d42c5d09ce659bf3cc18dd3e42a07ad0dd3832"
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR02.2",
@@ -155,9 +155,9 @@
       "status": "In progress",
       "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
       "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
-      "evidence": "Reciprocal landing-refuge-trail transitions with proximity, revision, source and adjacency checks; 200 repeated transitions across two profiles. No live region registry or main game integration.",
+      "evidence": "Actual bidirectional Landing/Refuge travel via main game, 25 repeated round trips per graphics profile; proximity, default deny, shared gate loss, safe save/reload and no inventory change tested. Production registry remains unchanged; 100 round trips/reloads per final acceptance not yet demonstrated.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR02.3",
@@ -198,9 +198,9 @@
       "status": "In progress",
       "deliverable": "Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits.",
       "acceptance": "No clipping or save traps; mobile wayfinding and readable silhouettes.",
-      "evidence": "Rootside Refuge standalone 40 x 26 blockout with Rest Hall, Provisions and Archive, 422/422 geometry checks; two 1280x720 renders, 101 meshes, 6 standard/0 Lite point lights. Interiors, gameplay region and server parity pending.",
+      "evidence": "Rootside Refuge streamed in actual main game with 3 dressed residents and interactable dialogue; main-game 1280x720 capture. Interior services, final environment art and regional minimap remain pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "94d97fe7683a6354f5fb566749e48d115b770eb8"
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR03.2",
@@ -213,9 +213,9 @@
       "status": "In progress",
       "deliverable": "Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.",
       "acceptance": "Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.",
-      "evidence": "Three provisional Rootside residents with visible figures, two manually selectable shift positions, proximity and original dialogue. No autonomous schedules or final canon approval.",
+      "evidence": "Three provisional residents now display original patterned regional garments via real depth compositor. Full movement schedules, 8 residents, wildlife and canon sign-off pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR03.3",
@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Six Underroot creature archetype atlases plus boss and three other-region creatures. Three field foes have session-only combat, telegraphs and temporary drops. Existing class kits, live spawns and server authority not integrated.",
+      "evidence": "Actual enemy module exposes guarded atlas adapter for 10 new creatures in Standard/Lite with sampled atlas regions tested; no new main-game enemy spawn/AI or rewards. Existing combat sandbox retained.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "0aa04973d2f11217d941d189f093a843cc6344ae"
+      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
     },
     {
       "id": "UR04.3",
