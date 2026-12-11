@@ -121,7 +121,7 @@ var started := false
 var save_path := "user://save.json"
 const DEFAULT_UI_SKIN := "storybook"
 
-var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false}
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive"}
 
 func setup(w: Node3D, p: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

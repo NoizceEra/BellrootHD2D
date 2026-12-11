@@ -123,7 +123,17 @@ func _process(_delta: float) -> void:
 	# loot or coins changed while open
 	var now:=_window_stamp()
 	if now != stamp:
+		var scroll_position := Vector2i(scroll_box.scroll_horizontal,scroll_box.scroll_vertical)
+		var previous_mode := mode
+		var previous_tab := tab
 		redraw()
+		_restore_scroll.call_deferred(scroll_position,previous_mode,previous_tab)
+
+func _restore_scroll(pos:Vector2i, previous_mode:String, previous_tab:int) -> void:
+	if not visible or mode != previous_mode or tab != previous_tab:
+		return
+	scroll_box.scroll_horizontal = pos.x
+	scroll_box.scroll_vertical = pos.y
 
 func _window_stamp()->String:
 	var base:="%s|%s|%d|%s|%s|%s" % [game.flags.bag,game.flags.gear,game.flags.coins,game.flags.get("bank",{}),game.flags.get("bank_chimes",0),game.flags.companion]
@@ -500,6 +510,14 @@ func _options() -> void:
 		o.compact_hud = not bool(o.get("compact_hud", false))
 		game.apply_options()
 		game.save_game(), 110.0)
+	_text(grid, "HUD detail", 15)
+	var profiles := _row(grid, 4)
+	for profile in ["adaptive", "full", "immersive"]:
+		var value: String = profile
+		_button(profiles, value.capitalize(), func():
+			o.hud_profile = value
+			game.apply_options()
+			game.save_game(), 100.0, o.get("hud_profile","adaptive") != value)
 	_text(grid, "Interface style", 15)
 	var skins := _row(grid, 4)
 	for style in ["classic", "storybook"]:

@@ -11,6 +11,7 @@ const Touch := preload("res://scripts/touch.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 ## id, label, key
 const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]]
+const MENU_GROUPS := [["Character", "hero", ["hero", "skills", "wardrobe"]], ["Satchel", "bag", ["bag"]], ["Journal", "journal", ["journal"]], ["World", "map", ["map"]], ["Social", "companions", ["companions"]]]
 const GOLD := Color("c89a3a")
 const INK := Color(0.055, 0.045, 0.095, 0.92)
 const PARCH_INK := Color("3a2410")
@@ -82,6 +83,11 @@ var dock: PanelContainer
 var corner_box: VBoxContainer
 var select_cards: Array = []
 var nav_current := ""
+var objective_panel: PanelContainer
+var location_panel: PanelContainer
+var hud_combat_poll := 0.0
+var hud_combat := false
+var map_refresh_time := 0.0
 var map_close: Button
 var dimmer: ColorRect
 var turn_card: ColorRect
@@ -173,8 +179,29 @@ func _button_skin(b: Button) -> void:
 		b.remove_theme_color_override("font_disabled_color")
 	if b.has_meta("ui_selected_ribbon"):
 		b.add_theme_color_override("font_color", Color("fff4dc"))
+	if b.has_meta("ui_nav_flat"):
+		var selected: bool = b.get_meta("ui_nav_flat")
+		if light:
+			b.add_theme_stylebox_override("normal", _nav_style(Color("536c4c") if selected else Color("e3d3ae"), Color("536c4c") if selected else Color("b9a47e")))
+			b.add_theme_stylebox_override("hover", _nav_style(Color("627b58") if selected else Color("f3e7ca"), Color("9c8154")))
+			b.add_theme_stylebox_override("pressed", _nav_style(Color("40583c") if selected else Color("c8b68f"), Color("9c8154")))
+			if selected:
+				for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+					b.add_theme_color_override(state, Color("fff4dc"))
+		else:
+			for state in ["normal", "hover", "pressed"]:
+				b.add_theme_stylebox_override(state, _frame("button" if state == "normal" else "button_"+state, 8))
 	if b.has_meta("ui_menu_icon"):
 		b.icon = _art(str(b.get_meta("ui_menu_icon")), "nav") if light else null
+
+func _nav_style(fill:Color, edge:Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	style.set_content_margin_all(6)
+	return style
 
 func _skin_tree(n: Node) -> void:
 	if n is Control:
@@ -566,6 +593,7 @@ func _build_right() -> void:
 	weather_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	weather_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(plaque)
+	location_panel = plaque
 	var q := _panel(16, "parchment")
 	q.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var qv := VBoxContainer.new()
@@ -580,6 +608,7 @@ func _build_right() -> void:
 	bag_label.custom_minimum_size = Vector2(206, 0)
 	bag_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(q)
+	objective_panel = q
 	_pin(v, 1.0, 0.0, Vector2(-10, 8))
 	right_box = v
 
@@ -617,7 +646,6 @@ func _build_bottom() -> void:
 	var dv := VBoxContainer.new()
 	dv.add_theme_constant_override("separation", 5)
 	dock.add_child(dv)
-	FieldJournalUI.tag(dv, "TRAVEL BELT  /  SKILLS & TONICS", FieldJournalUI.AMBER, title_font)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	dv.add_child(row)
@@ -824,11 +852,17 @@ func _build_title() -> void:
 	name_label.add_theme_constant_override("outline_size", 12)
 	divider(menu)
 	_centre_text(menu, "A Bellkeeper's Tale", 17, Color("e7c990"))
-	_centre_text(menu, "The Bellkeepers of Chimecross", 20, CREAM)
 	continue_button = _button(menu, "Continue", func(): game.load_game(), 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
-	_button(menu, "New Journey", func(): show_select(), 300.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var new_button := _button(menu, "New Journey", func(): show_select(), 300.0)
+	new_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	new_button.set_meta("ui_nav_flat",not game.has_save())
+	continue_button.set_meta("ui_nav_flat",game.has_save())
+	_button_skin(new_button)
+	_button_skin(continue_button)
+	if not game.has_save():
+		menu.move_child(new_button,continue_button.get_index())
 	if not OS.has_feature("web"):
 		_button(menu, "Quit", func(): get_tree().quit(), 300.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	divider(menu)
@@ -1080,37 +1114,46 @@ func fit(scroll: ScrollContainer, body: Control) -> void:
 
 # ---------- the tabbed game menu ----------
 
+static func menu_group(id:String) -> int:
+	for i in MENU_GROUPS.size():
+		if id in MENU_GROUPS[i][2]:
+			return i
+	return -1
+
+func _nav_button(parent:Node, label:String, action:Callable, selected:bool, width:float) -> Button:
+	var b := _button(parent,label,action,width)
+	b.custom_minimum_size.y = 48 if touch.active else 44
+	b.add_theme_font_size_override("font_size", 15)
+	b.set_meta("ui_nav_flat",selected)
+	_button_skin(b)
+	return b
+
 func nav_bar(parent: Node, current: String) -> void:
 	nav_current = current
-	var compact: bool = root.get_viewport_rect().size.x < 850.0
-	var r:Container
-	if compact and root.get_viewport_rect().size.x<550.0:
-		var grid:=GridContainer.new()
-		grid.columns=5
-		grid.add_theme_constant_override("h_separation",3)
-		grid.add_theme_constant_override("v_separation",3)
-		r=grid
-	else:
-		r=HBoxContainer.new()
-		r.add_theme_constant_override("separation",3)
-	parent.add_child(r)
-	var tab_width: float = clampf((root.get_viewport_rect().size.x - 130.0) / float(MENU.size()), 44.0, 112.0) if compact else 112.0
-	var short_names := {"bag": "Bag", "hero": "Hero", "skills": "Skills", "journal": "Notes", "map": "Map", "wardrobe": "Wear", "companions":"Pets", "options": "Opts"}
-	for entry in MENU:
-		var text: String = str(short_names[entry[0]]) if compact else (entry[1] if touch.active or entry[2] == "" else "%s  %s" % [entry[1], entry[2]])
-		var b := _button(r, text, func(): open_menu(entry[0]), tab_width)
-		b.custom_minimum_size.y = 44
-		b.add_theme_font_size_override("font_size", 13 if compact else 15)
-		b.add_theme_constant_override("icon_max_width", 11 if compact else 17)
-		b.set_meta("ui_menu_icon", entry[0])
-		_button_skin(b)
-		if entry[0] == current:
-			# A colored ribbon tab marks selection without relying on color alone.
-			b.add_theme_stylebox_override("normal", FieldJournalUI.ribbon(FieldJournalUI.TEAL, 8))
-			b.set_meta("ui_selected_ribbon", true)
-			b.add_theme_color_override("font_color", Color("fff4dc"))
-	var x := _button(r, "X", close_menu_pages, 44.0)
-	x.custom_minimum_size.y = 40
+	var available := root.get_viewport_rect().size.x
+	var compact: bool = available < 850.0 or touch.active
+	var group := menu_group(current)
+	var top := GridContainer.new()
+	top.columns = 4 if available < 610.0 else 7
+	top.add_theme_constant_override("h_separation",5)
+	top.add_theme_constant_override("v_separation",5)
+	parent.add_child(top)
+	var width := clampf((available - 110.0)/float(top.columns)-5.0,66.0,112.0)
+	for i in MENU_GROUPS.size():
+		var entry: Array = MENU_GROUPS[i]
+		var dest: String = entry[1]
+		var title: String = entry[0]
+		_nav_button(top,title,func(): open_menu(dest),i==group,width)
+	_nav_button(top,"Settings",func(): open_menu("options"),current=="options",width)
+	_nav_button(top,"Close",close_menu_pages,false,width)
+	if group >= 0 and MENU_GROUPS[group][2].size()>1:
+		var sub := HBoxContainer.new()
+		sub.add_theme_constant_override("separation",5)
+		parent.add_child(sub)
+		for id in MENU_GROUPS[group][2]:
+			var dest: String = id
+			var label: String = {"hero":"Stats","skills":"Skills","wardrobe":"Wardrobe"}.get(dest,dest)
+			_nav_button(sub,label,func(): open_menu(dest),current==dest,88.0 if compact else 106.0)
 
 func close_menu_pages() -> void:
 	if skill_panel.visible:
@@ -1339,7 +1382,20 @@ func refresh(delta: float) -> void:
 	quest_text.text = "%s\n%d paces away" % [q[1], int(dist)]
 	var side: Array = game.town.active_quests().map(func(id): return "%s%s" % ["(done) " if game.town.can_finish(id) else "", game.town.objective(id)])
 	bag_label.text = "\n".join(side)
-	bag_label.visible = not side.is_empty()
+	# Keep essential navigation and interaction available; declutter secondary text.
+	hud_combat_poll -= delta
+	if hud_combat_poll <= 0.0:
+		hud_combat_poll = .25
+		hud_combat = game.in_combat() or game.target != null
+	var profile: String = str(game.options.get("hud_profile","adaptive"))
+	var immersive := profile == "immersive" and not hud_combat
+	var full := profile == "full"
+	bag_label.visible = full and not touch.active and not side.is_empty()
+	objective_panel.visible = not immersive
+	location_panel.visible = not immersive
+	dock.visible = not touch.active and not immersive
+	log_label.visible = not touch.active and not immersive and (full or hud_combat) and view.x >= 960.0
+	weather_tip.visible = full and not touch.active and view.x >= 960.0
 	var t: Node = game.target
 	target_panel.visible = t != null
 	if t != null:
@@ -1398,6 +1454,9 @@ func refresh(delta: float) -> void:
 		zone = z
 		zone_label.text = z
 		_label_ink(zone_label, REGION_ACCENTS.get(z, CREAM))
-	minimap.queue_redraw()
-	if bigmap.visible:
-		bigmap.queue_redraw()
+	map_refresh_time -= delta
+	if map_refresh_time <= 0.0:
+		map_refresh_time = .10
+		minimap.queue_redraw()
+		if bigmap.visible:
+			bigmap.queue_redraw()

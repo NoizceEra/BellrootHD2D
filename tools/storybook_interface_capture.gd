@@ -1,0 +1,42 @@
+extends SceneTree
+## Actual desktop and simulated mobile visual QA using isolated saves.
+func _initialize()->void:call_deferred("_run")
+func shot(dir:String,name:String)->bool:
+	for i in 12:await process_frame
+	await RenderingServer.frame_post_draw
+	var img:=root.get_texture().get_image()
+	return not img.is_empty() and img.save_png(dir.path_join(name+".png"))==OK
+func _run()->void:
+	var dir:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if not DirAccess.dir_exists_absolute(dir):quit(2);return
+	root.size=Vector2i(1280,720)
+	var world:Node=load("res://main.tscn").instantiate()
+	root.add_child(world)
+	await process_frame
+	var game:Node=world.game
+	var hud:Node=game.hud
+	game.save_path=dir.path_join("storybook-render.json")
+	game.new_game("bellstaff")
+	game.flags["chimecross_intro_seen"]=true
+	game.started=true
+	hud.close_menus()
+	if world.arrival.locked():world.arrival.finish()
+	game.options.touch="off"
+	game.options.ui_skin="storybook"
+	game.options.hud_profile="adaptive"
+	game.apply_options()
+	var ok:=await shot(dir,"storybook-desktop-hud")
+	hud.open_menu("hero")
+	ok=(await shot(dir,"storybook-character")) and ok
+	hud.open_menu("bag")
+	ok=(await shot(dir,"storybook-satchel")) and ok
+	hud.close_menu_pages()
+	root.size=Vector2i(926,428)
+	game.options.touch="on"
+	game.apply_options()
+	ok=(await shot(dir,"storybook-mobile-hud")) and ok
+	hud.open_menu("skills")
+	ok=(await shot(dir,"storybook-mobile-skills")) and ok
+	hud.close_menu_pages()
+	print("STORYBOOK_CAPTURE_PASS" if ok else "STORYBOOK_CAPTURE_FAIL")
+	quit(0 if ok else 1)

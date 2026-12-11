@@ -20,6 +20,7 @@ var owned_fingers:Dictionary={}
 var held := {}        # finger -> button id
 var art := {}
 var skill_page := 0
+var redraw_timer := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -150,6 +151,7 @@ func finger_down(finger: int, at: Vector2) -> bool:
 	if id != "":
 		held[finger] = id
 		press(id)
+		queue_redraw()
 		return true
 	if stick_finger < 0 and _stick_zone(at):
 		stick_finger = finger
@@ -169,9 +171,11 @@ func finger_move(finger: int, at: Vector2) -> void:
 	stick_at = (at - stick_home).limit_length(r)
 	var push := stick_at / r
 	game.player.touch_input = Vector2.ZERO if push.length() < 0.18 else push
+	queue_redraw()
 
 func finger_up(finger: int) -> void:
 	held.erase(finger)
+	queue_redraw()
 	if finger == stick_finger:
 		stick_finger = -1
 		game.player.touch_input = Vector2.ZERO
@@ -219,7 +223,9 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if _controls_blocked() and (stick_finger >= 0 or not held.is_empty()):
 		release()
-	if visible:
+	redraw_timer -= _delta
+	if visible and redraw_timer <= 0.0:
+		redraw_timer = 1.0 / 30.0
 		queue_redraw()
 
 func _icon(name: String) -> Texture2D:
