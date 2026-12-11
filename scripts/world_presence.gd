@@ -45,6 +45,11 @@ func _attach_settlement()->void:
 	settlement_view=preload("res://scripts/world_settlement_view.gd").new()
 	add_child(settlement_view)
 	settlement_view.requested.connect(func(packet:Dictionary):_send(packet))
+	settlement_view.kitchen_requested.connect(func():
+		if not economy_enabled or awaiting_character:return
+		_attach_economy()
+		economy_ui.tabs.select(2)
+		economy_ui.show_panel())
 
 var economy_ui: CanvasLayer
 var economy_enabled := false

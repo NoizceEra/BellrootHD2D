@@ -51,6 +51,11 @@ func _run()->void:
 	if not check(not view.is_open() and not view.toggle.visible,"out of range closes panel"):return
 	view.set_context(true,Vector2(14,8))
 	view.open()
+	view.apply_state({"project_id":View.PROJECT,"points":60,"revision":6,"stage":3,"season":{"name":"Seedwake","next_name":"Highbough","start_ms":1000}})
+	view.apply_personal({"revision":6,"daily_remaining":0,"inventory":{},"can_contribute":true,"faction":{"name":"Lantern Concord","rank":"Ally","points":10}})
+	if not check(view.kitchen.visible and not view.kitchen.disabled and "Seedwake" in view.steward.text and "Lantern Concord" in view.steward.text,"completed kitchen and server season/faction display"):return
+	view.apply_state({"project_id":View.PROJECT,"points":60,"revision":6,"stage":3,"season":{"name":"Stillwater","next_name":"Seedwake","start_ms":0}})
+	if not check("Seedwake" in view.steward.text,"older calendar rejected"):return
 	await process_frame
 	print("PORTRAIT logical=",root.get_visible_rect().size," panel=",view.panel.size," window=",root.size)
 	if not check(view.panel.size.x<=root.get_visible_rect().size.x and view.panel.size.y<=root.get_visible_rect().size.y and view.donate.custom_minimum_size.y*root.size.x/root.get_visible_rect().size.x>=43.9,"portrait panel bounds/tap size"):return

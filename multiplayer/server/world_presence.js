@@ -462,7 +462,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(msg.type==="character_create" || msg.type==="character_select"){
     if(!repository || !peer.accountId){emit(ws,{type:"error",code:"account_required"});return}
     if(peer.pendingCharacter)return;
-    if(peer.settlementBusy){emit(ws,{type:"error",code:"settlement_cooldown"});return;}
+    if(peer.settlementBusy||peer.economyBusy){emit(ws,{type:"error",code:"settlement_cooldown"});return;}
     if(peer.companionWrite){emit(ws,{type:"error",code:"chorling_unavailable"});return}
     peer.pendingCharacter=true;peer.selectionCommitted=false;
     try {

@@ -175,6 +175,14 @@ func _render() -> void:
 				if int(item.get("sell",0))>0:
 					_button(r,"Sell %d Bells" % int(item.sell),func(): _action("sell",{"item_id":id,"quantity":1}),not merchant or (id in gear.values() and count<2))
 		1:
+			var quotes:Array=state.get("regional_quotes",[])
+			if not quotes.is_empty():
+				_label("REGIONAL COUNTER / LIVE QUOTES")
+				for offer in quotes:
+					var q:Dictionary=offer.duplicate(true)
+					var price:int=int(q.get("unit_price",0))
+					_label("%s / %d available" % [_name(str(q.get("item_id",""))),int(q.get("remaining",0))])
+					_button(body,"Buy 1 / %d Bells (quote)" % price,func():_action("regional_buy",{"profile":q.profile,"item_id":q.item_id,"quantity":1,"quote":q.quote}),int(q.get("remaining",0))<=0 or int(state.get("coins",0))<price)
 			_label("CHIMECROSS TRADING POST")
 			if not merchant:
 				_label("Return to the Chimecross arrival gate and refresh.")
