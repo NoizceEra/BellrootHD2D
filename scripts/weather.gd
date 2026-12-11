@@ -64,6 +64,7 @@ static func of_zone(zone: String, restored: bool) -> String:
 			return "clear"
 	match zone:
 		"Lower Survey Landing","Rootside Refuge": return "clear"
+		"Hushbell Hollow": return "fog"
 		"Lebellia": return "clear"
 		"Willowmere": return "fog"
 		"Cloudgrove": return "wind"

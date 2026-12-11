@@ -480,7 +480,7 @@ func underroot_route(target_id:String)->bool:
 		var desk:=Lebellia.npc("watch")
 		arrival=Lebellia.at(float(desk.x),float(desk.z))
 	elif target_id in routes.IDS:
-		arrival=routes.gate(target_id,source==routes.IDS[1])
+		arrival=routes.gate(target_id,source!="" and routes.IDS.find(source)>routes.IDS.find(target_id))
 		world.region_stream.ensure(target_id)
 		if not world.region_stream.live.has(target_id):return false
 	else:return false
@@ -505,6 +505,10 @@ func underroot_interact()->bool:
 		var resident:=life.nearby(player.global_position-routes.CENTERS[id]+Vector3.UP*.65,0)
 		if resident!="":
 			hud.show_dialog(life.PEOPLE[resident].name,life.PEOPLE[resident].speech)
+	elif id=="underroot_hushbell":
+		var hollow=preload("res://scripts/underroot/hushbell.gd")
+		var resident:=hollow.resident(player.global_position-routes.CENTERS[id])
+		if resident!="":hud.show_dialog(hollow.KEEPERS[resident].name,hollow.KEEPERS[resident].speech)
 	return true
 
 func settlement_delivery(site:String)->bool:
