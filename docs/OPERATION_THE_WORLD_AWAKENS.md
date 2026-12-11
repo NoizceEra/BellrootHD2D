@@ -40,3 +40,6 @@ After Living World certification, expand turtle/owl civilizations, kingdoms and 
 
 ## SentinelX runbook
 Inspect capabilities, host state, branch/remote heads, PRs, CI and roadmap. Preserve original worktree; only isolated checkout. Reproduce failures first; implement a coherent slice and tests. Run targeted and full regression as relevant with isolated saves/databases; real browser and device evidence separate. Inspect staged explicit files and secrets, nonforced push development branch, verify CI, record exact SHA/commands/logs/exit results and blockers. No live changes or paid resources without separately approved gates. Update RENAISSANCE_ROADMAP.md with acceptance evidence. Start R-C01/R-C02; new LW work deferred.
+
+## Living World specification checkpoint (2026-12-10)
+- Public client confirmed at 06650f6. Owner authorized next-phase specification; see [Living World expansion spec](LIVING_WORLD_EXPANSION_SPEC.md) and [asset backlog](LIVING_WORLD_ASSET_BACKLOG.json). Planning and isolated development may proceed; outstanding Renaissance production recovery, matched hosted and physical-device acceptance still gate full release. No new live deployment or schema changes.
