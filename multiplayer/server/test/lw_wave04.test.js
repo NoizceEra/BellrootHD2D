@@ -79,3 +79,24 @@ test("LW09 default-off marketplace protocol validates actor, scope and exact fie
  const count=out.length;await on.handle(1,p,{type:"market_browse"});assert.equal(out.length,count);
  assert.equal(p.marketBusy,false);
 });
+
+test("LW15 expiry maintenance is explicitly enabled, bounded, non-overlapping and drains on shutdown",async()=>{
+ const {createMarketMaintenance}=require("../world_lw_market_maintenance");
+ let now=1000,calls=0,finish;
+ const market={ready:async()=>true,expireBatch:async n=>{assert.equal(n,20);calls++;return new Promise(r=>{finish=r})}};
+ const off=createMarketMaintenance({market,clock:()=>now});assert.equal(off.tick(),false);assert.equal(calls,0);
+ const on=createMarketMaintenance({market,enabled:true,clock:()=>now,intervalMs:1000});
+ assert(on.tick());await new Promise(r=>setImmediate(r));assert.equal(calls,1);assert(on.stats().busy);
+ now=3000;assert.equal(on.tick(),false);
+ let stopped=false;const stop=on.stop().then(()=>{stopped=true});
+ await new Promise(r=>setImmediate(r));assert(!stopped);
+ finish({examined:3,returned:2,pending:1,skipped:0,failed:0});await stop;
+ assert(stopped);assert.equal(on.stats().returned,2);assert.equal(on.stats().pending_returns,1);assert.equal(on.tick(),false);
+});
+test("LW15 maintenance handles schema unavailable and storage errors without leaking details",async()=>{
+ const {createMarketMaintenance}=require("../world_lw_market_maintenance");
+ let now=1000,ready=false,attempts=0;
+ const m=createMarketMaintenance({market:{ready:async()=>ready,expireBatch:async()=>{attempts++;throw Error("sensitive internal DB error")}},enabled:true,clock:()=>now,intervalMs:1000});
+ assert(m.tick());await new Promise(r=>setImmediate(r));assert.equal(m.stats().not_ready,1);assert.equal(attempts,0);
+ now+=999;assert(!m.tick());now+=1;ready=true;assert(m.tick());await new Promise(r=>setImmediate(r));assert.equal(m.stats().failures,1);assert.equal(attempts,1);await m.stop();
+});

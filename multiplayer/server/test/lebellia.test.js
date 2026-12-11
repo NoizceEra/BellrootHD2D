@@ -3,7 +3,7 @@ const {test}=require("node:test"),assert=require("node:assert/strict"),fs=requir
 const {mapConfig,standable,advance}=require("../world_movement");
 const cfg=mapConfig("lebellia"),layout=JSON.parse(fs.readFileSync(path.join(__dirname,"../../../content/regions/lebellia.json"),"utf8"));
 test("Lebellia city geometry matches authored buildings; all stewards reachable",()=>{
- assert.deepEqual(layout.size,[120,108]);assert.equal(layout.districts.length,8);assert.equal(layout.npcs.length,9);
+ assert.deepEqual(layout.size,[144,132]);assert.equal(layout.districts.length,12);assert.equal(layout.npcs.length,13);
  assert.equal(cfg.blockers.length,layout.buildings.length+1);
  for(const [i,b] of layout.buildings.entries()){
   assert.deepEqual(cfg.blockers[i],{minX:420+b.x-b.w/2,maxX:420+b.x+b.w/2,minZ:b.z-b.d/2,maxZ:b.z+b.d/2});
@@ -18,8 +18,8 @@ test("Lebellia city geometry matches authored buildings; all stewards reachable"
  if(!visited.has(k)&&standable(cfg,a,b,.5)){visited.add(k);queue.push([a,b]);}
  }}
  for(const n of layout.npcs)assert(visited.has((420+n.x)+","+n.z),n.id);
- assert(visited.size>8000);
- const peer={joined:true,mode:"input_v1",x:479,z:0,dx:1,dz:0,lastIntentAt:1000};
+ assert(visited.size>13000);
+ const peer={joined:true,mode:"input_v1",x:491,z:0,dx:1,dz:0,lastIntentAt:1000};
  advance(peer,100,1000,cfg);assert(peer.x<=cfg.bounds.maxX);
 });
 test("Lebellia negotiated shared capital: two clients congregate, old client falls back, no combat rewards",async()=>{

@@ -753,6 +753,8 @@ func _tamer() -> void:
 func _ferry() -> void:
 	_button(_row(body, 8), "Back", func(): open("talk", npc), 100.0)
 	var Sky = preload("res://scripts/cloudgrove.gd")
+	_button(body,"Lebellia charter passage • Free",func():
+		if Lebellia.ferry_to_city(game):close(),300.0)
 	if npc == "gale":
 		_button(body, "Down to Chimecross  -  free", func():
 			if game.sky_ferry(false):
@@ -1112,7 +1114,16 @@ func _lebellia()->void:
 		_button(body,"Close",close,120.0)
 		return
 	hud._heading(body,str(n.name)+" • "+str(n.role),19,Color("ffe08a"))
-	_text(body,"Welcome to the capital. Eight districts surround the Grand Bell Plaza.",14,Color("f4ead4"),340.0)
+	_text(body,Lebellia.Story.SPEECH.get(id,"Welcome to the capital."),14,Color("f4ead4"),340.0)
+	if id in ["guide","crown","archive"]:
+		hud._heading(body,"THE CHARTER OF OPEN ROADS",17,Color("ffe08a"))
+		_text(body,Lebellia.Story.stage(game.flags)+" • "+str(Lebellia.Story.count(game.flags))+"/3 charter testimonies",13,Color("bfe8c0"),340.0)
+		_text(body,Lebellia.Story.welcome(game.flags),14,Color("f4ead4"),340.0)
+		if id=="crown":_text(body,Lebellia.Story.sky(game.flags),13,Color("c8c0e0"),340.0)
+		if id=="archive":
+			var records:=Lebellia.Story.recovered(game.flags)
+			_text(body,"Recovered regional accounts: "+str(records.size())+". Only evidence you personally found is included.",13,Color("bfe8c0"),340.0)
+			_button(body,"Open collections and field journal",func():open("journal","",5),270.0)
 	if id=="guide":
 		var atlas:=TextureRect.new()
 		atlas.texture=load("res://art/living_world/lebellia_town.png")
@@ -1147,7 +1158,7 @@ func _lebellia()->void:
 		if id=="guild" and verified and presence.social_enabled:
 			_button(body,"Shared guild services",func():close();presence._attach_social();presence.social_ui.show_panel(),250.0)
 		_text(body,"Local travel and journal are available. Shared services require a compatible verified server; merchant and crafting restrictions remain in force.",13,Color("c8c0e0"),340.0)
-	else:
+	elif id=="guide":
 		for d in Lebellia.layout().get("districts",[]):
 			_text(body,str(d.name)+" • "+str(d.desc),14,Color("bfe8c0"),340.0)
 	_button(body,"Close",close,120.0)

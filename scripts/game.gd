@@ -1193,7 +1193,7 @@ func interact() -> void:
 		flags.done = true
 		player.gain_xp(600)
 		sfx.play("quest")
-		text = "Hear that? The wheel. You gave Chimecross its rain back.  (+600 XP)"
+		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Lebellia keeps a road for travelers like you; visit when you are ready."
 		save_game()
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
 		flags.chorus = true
@@ -1202,7 +1202,7 @@ func interact() -> void:
 		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP)"
 		save_game()
 	elif flags.chorus:
-		text = "Listen to them. Rest, Bellkeeper, you have earned it."
+		text = "Listen to them. Rest, Bellkeeper, you have earned it. If you wish, take the wayfarer gate to Lebellia. Tell their archive what we repaired, not what we cannot yet explain."
 	elif flags.done:
 		text = "Hear the gaps? Three more bells are cracked: in the Fogwood, on the Rimeshelf and on the Storm Crown. Each has a guardian. Take a Chorling with you."
 	elif not flags.rain_bell:

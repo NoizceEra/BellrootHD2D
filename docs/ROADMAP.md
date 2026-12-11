@@ -205,3 +205,6 @@ See [Refinement & Growth Roadmap](REFINEMENT_AND_GROWTH_ROADMAP.md) for the coor
 
 ### Renaissance quality and longevity program
 See [Renaissance roadmap](RENAISSANCE_ROADMAP.md) for REN-01 through REN-15 acceptance criteria and Wave 1 integrated mobile, combat, cosmetics, Willowmere pilot and Studio work. Candidate only; preserve production recovery and mobile/browser release gates.
+
+## Lebellia capital / LB00–LB15 (Wave VI)
+Dedicated [capital GDD and milestone ledger](LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md) tracks map expansion, charter, species, interiors, social services, travel, festivals, boss notices, archive and release acceptance alongside LW10–LW15. Status must be linked to observed acceptance evidence; no production promotion implied.

@@ -24,6 +24,9 @@ static func note(zone: String) -> Array:
 
 ## Oral histories are testimony, not objective cosmology. Discover them through conversations.
 const VOICES := {
+	"lebellia_charter": ["The charter of open roads", "Warden Bellin says the charter promises a road home for travelers. This civic bell is not the Great Bell."],
+	"lebellia_council": ["A seat without allegiance", "Steward Talla says the council speaks for Lebellia, not every kingdom. Independent visitors may keep their own calendars."],
+	"lebellia_records": ["The archive of disagreements", "Archivist Luma keeps observed routes beside conflicting accounts. A chart of today's paths cannot settle the chronology of the Tree."],
 	"bramble": ["A trader's calendar", "Bramble says distant traders use a different count of the ages. He has seen their coins, but has never visited their homeland."],
 	"tansy": ["The bellsmith's doubt", "Tansy says small bells can hold a tune even when the Great Bell cannot. She does not know whether the old song was always the right one."],
 	"barley": ["The orchard's memory", "Barley remembers harvests that rested between seasons. His grandmother claimed the Tree once gave fruit for a full year without sleeping."],

@@ -19,7 +19,7 @@ const Lebellia:=preload("res://scripts/lebellia.gd")
 
 func _to_map(p: Vector3) -> Vector2:
 	if whole:
-		var bounds:=Rect2(360,-54,120,108) if Lebellia.holds(game.player.global_position) else BOUNDS
+		var bounds:=Rect2(Vector2(Lebellia.CENTER.x,Lebellia.CENTER.z)-Lebellia.SIZE/2,Lebellia.SIZE) if Lebellia.holds(game.player.global_position) else BOUNDS
 		return (Vector2(p.x, p.z) - bounds.position) / bounds.size * size
 	var c: Vector3 = game.player.global_position
 	return size / 2.0 + Vector2(p.x - c.x, p.z - c.z) * (size.x / span)
@@ -87,9 +87,11 @@ func _dot(p: Vector3, c: Color, r: float) -> void:
 func _draw() -> void:
 	if Lebellia.holds(game.player.global_position):
 		draw_rect(Rect2(Vector2.ZERO,size),Color("304d42"))
-		_area(Rect2(360,-54,120,108),Color("7d8f5d"))
+		_area(Rect2(Vector2(Lebellia.CENTER.x,Lebellia.CENTER.z)-Lebellia.SIZE/2,Lebellia.SIZE),Color("7d8f5d"))
 		for d in Lebellia.layout().get("districts",[]):
-			_area(Rect2(420+float(d.x)-17.5,float(d.z)-14.5,35,29),Color(str(d.color)).darkened(.12))
+			var w:=float(d.get("width",35))
+			var depth:=float(d.get("depth",29))
+			_area(Rect2(420+float(d.x)-w/2,float(d.z)-depth/2,w,depth),Color(str(d.color)).darkened(.12))
 		_area(Rect2(403,-17,34,34),Color("cbb68b"))
 		for b in Lebellia.layout().get("buildings",[]):
 			_area(Rect2(420+float(b.x)-float(b.w)/2,float(b.z)-float(b.d)/2,float(b.w),float(b.d)),Color("544433"))

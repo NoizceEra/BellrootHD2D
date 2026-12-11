@@ -610,7 +610,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       done(true);
     }
   });
-  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository, lebelliaEnabled: process.env.BELLROOT_LEBELLIA_ENABLED === "1", marketplaceEnabled: process.env.BELLROOT_MARKETPLACE_ENABLED === "1" });
+  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository, lebelliaEnabled: process.env.BELLROOT_LEBELLIA_ENABLED === "1", marketplaceEnabled: process.env.BELLROOT_MARKETPLACE_ENABLED === "1", marketMaintenanceEnabled: process.env.BELLROOT_MARKET_MAINTENANCE_ENABLED === "1" });
   worldClients = () => worldPresence.wss.clients.size;
   worldStats = () => worldPresence.stats();
   // One upgrade router: ws WebSocketServer instances must never both attach

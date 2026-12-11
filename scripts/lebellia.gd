@@ -2,13 +2,15 @@ extends RefCounted
 ## Lebellia: streamed capital, shared presence is negotiated separately.
 const NAME:="Lebellia"
 const CENTER:=Vector3(420,0,0)
-const SIZE:=Vector2(120,108)
+const SIZE:=Vector2(144,132)
 const GATE:=Vector3(3,0,7)
 const ARRIVAL:=Vector3(420,0,45)
 const RETURN:=Vector3(3,0,8.5)
 const DATA_PATH:="res://content/regions/lebellia.json"
 const Cloud:=preload("res://scripts/cloudgrove.gd")
 const Willow:=preload("res://scripts/willowmere.gd")
+const Story:=preload("res://scripts/lebellia_story.gd")
+const WILLOW_GATE:=Vector3(-97,0,-60)
 static var cached:Dictionary={}
 static func layout()->Dictionary:
 	if cached.is_empty():
@@ -18,11 +20,13 @@ static func layout()->Dictionary:
 			if d is Dictionary and d.get("id","")=="lebellia" and d.get("schema",0)==1:cached=d
 	return cached
 static func holds(p:Vector3)->bool:
-	return absf(p.x-CENTER.x)<=60.0 and absf(p.z-CENTER.z)<=54.0
+	return absf(p.x-CENTER.x)<=SIZE.x/2 and absf(p.z-CENTER.z)<=SIZE.y/2
 static func at(x:float,z:float,y:float=0.0)->Vector3:
 	return CENTER+Vector3(x,y,z)
 static func nearby(p:Vector3)->String:
-	if not holds(p):return "entry" if p.distance_to(GATE)<2.2 else ""
+	if not holds(p):
+		if p.distance_to(GATE)<2.2 or p.distance_to(WILLOW_GATE)<1.4:return "entry"
+		return ""
 	for n in layout().get("npcs",[]):
 		if p.distance_to(at(float(n.x),float(n.z)))<2.5:return str(n.id)
 	return ""
@@ -64,6 +68,9 @@ static func route_names(game:Node)->Array:
 	if game.player.level>=Cloud.LEVEL:names.append("Cloudgrove")
 	if game.player.level>=Willow.LEVEL:names.append("Willowmere")
 	return names
+static func ferry_to_city(game:Node)->bool:
+	if game.town.nearby() not in ["hopper","gale"]:return false
+	return move(game,ARRIVAL)
 static func travel(game:Node,id:String)->bool:
 	if nearby(game.player.global_position)!="gate" or not id in route_names(game):return false
 	if id=="Chimecross":return move(game,RETURN)
@@ -79,9 +86,8 @@ static func interact(game:Node)->bool:
 	if id=="entry":
 		move(game,ARRIVAL)
 		return true
-	if id=="archive":
-		game.hud.windows.open("journal","",5)
-	elif id=="lodge":
+	if id in Story.VOICES:Story.record(game,id)
+	if id=="lodge":
 		game.hud.windows.open("companions")
 	else:
 		game.hud.windows.open("lebellia")
@@ -124,21 +130,34 @@ static func _festival_models(world:Node)->void:
 
 static func build(world:Node)->void:
 	var data:=layout()
-	var stone:Material=world.mats.cobble
-	var grass:Material=world.mats.grass
-	var white:Material=world.mats.plaster
+	var pixel:=preload("res://scripts/pixel.gd")
+	var stone:Material=world._mat(pixel.noise_tex(Color("b7a88a"),"cobble",413),.34,.85)
+	var grass:Material=world._mat(pixel.noise_tex(Color("65885b"),"",414),.35,.95)
+	var white:Material=world._mat(pixel.noise_tex(Color("e6d1ae"),"",415),.7,.85)
+	var plaza:=_material(Color("cfbd96"))
+	var moss:=_material(Color("6b8b59"))
 	var gold:=_material(Color("d9b76d"))
 	var teal:=_material(Color("35696a"))
 	var wall:=_material(Color("88785b"))
-	world._box(CENTER+Vector3(0,-.5,0),Vector3(120,1,108),grass)
+	world._box(CENTER+Vector3(0,-2.0,0),Vector3(SIZE.x+2,3,SIZE.y+2),wall)
+	world._box(CENTER+Vector3(0,-.5,0),Vector3(SIZE.x,1,SIZE.y),grass)
 	# Connected avenues, broad central square and uninterrupted north/south walk.
 	for x in [-19.0,19.0]:
-		world._box(at(x,0,.018),Vector3(5,.036,104),stone)
+		world._box(at(x,0,.018),Vector3(5,.036,SIZE.y-4),stone)
 	for z in [-18.0,18.0]:
-		world._box(at(0,z,.018),Vector3(116,.036,5),stone)
+		world._box(at(0,z,.018),Vector3(SIZE.x-4,.036,5),stone)
 	world._box(at(0,0,.026),Vector3(34,.052,34),stone)
+	# Low, flat mosaic bands under the civic bell. No extra collision.
+	world._cyl(at(0,0,.055),14.2,14.2,.04,wall,48)
+	world._cyl(at(0,0,.080),13.7,13.7,.04,plaza,48)
+	world._cyl(at(0,0,.105),8.6,8.6,.04,teal,48)
+	world._cyl(at(0,0,.130),7.9,7.9,.04,plaza,48)
+	for i in 12:
+		var angle:=float(i)*TAU/12.0
+		var tile:MeshInstance3D=world._box(at(cos(angle)*11.2,sin(angle)*11.2,.14),Vector3(.85,.025,.85),gold)
+		tile.rotation.y=-angle+PI/4
 	for d in data.get("districts",[]):
-		world._box(at(float(d.x),float(d.z),.014),Vector3(35,.028,29),stone)
+		world._box(at(float(d.x),float(d.z),.014),Vector3(float(d.get("width",35)),.028,float(d.get("depth",29))),stone)
 		Cloud._landmark_label(world,at(float(d.x),float(d.z)-3,2.6),str(d.name))
 	# Architectural blocks use the same footprint as server movement collision.
 	var roofs:Dictionary={}
@@ -158,16 +177,33 @@ static func build(world:Node)->void:
 		for dx in [-w*.28,w*.28]:
 			world._box(at(x+dx,z+depth/2+.04,h*.62),Vector3(.8,1.0,.09),world.mats.window)
 		world._box(at(x,z+depth/2+.06,h*.84),Vector3(w,.18,.12),gold)
+		# District-specific facade detailing, within the existing collision footprint.
+		for sign_value in [-1.0,1.0]:
+			world._box(at(x+sign_value*(w/2-.32),z+depth/2+.055,h/2),Vector3(.28,h,.16),wall)
+			world._box(at(x+sign_value*w*.28,z+depth/2+.10,h*.61),Vector3(1.0,.12,.20),gold)
+		if str(b.district) in ["crown","guild","archive"]:
+			world._box(at(x,z+depth/2+.08,h*.48),Vector3(w*.8,.17,.25),gold)
+			world._box(at(x,z+depth/2+.10,h*.84+.3),Vector3(w*.6,.32,.15),roofs[tint])
+		elif str(b.district) in ["market","artisan","exchange"]:
+			world._box(at(x,z+depth/2-.04,2.3),Vector3(w*.7,.17,.24),gold)
 	# Grand bell monument; the footprint is reserved in both physics engines.
 	world._box(at(0,0,.45),Vector3(6,.9,6),wall,true)
 	world._cyl(at(0,0,1.25),2.4,2.9,.7,gold,12)
 	world._cyl(at(0,0,3.7),.95,2.2,3.8,gold,16)
 	world._cyl(at(0,0,5.8),.55,.95,.6,gold,12)
 	Cloud._landmark_label(world,at(0,0,6.5),"Grand Bell Plaza")
-	for x in [-59.8,59.8]:
-		world._box(at(x,0,1.0),Vector3(.4,2,108),wall,true)
-	for z in [-53.8,53.8]:
-		world._box(at(0,z,1.0),Vector3(120,2,.4),wall,true)
+	for x in [-71.8,71.8]:
+		world._box(at(x,0,1.0),Vector3(.4,2,SIZE.y),wall,true)
+	for z in [-65.8,65.8]:
+		world._box(at(0,z,1.0),Vector3(SIZE.x,2,.4),wall,true)
+	# The ring road links new outer precincts without enclosing the old city.
+	for x in [-57.0,57.0]:world._box(at(x,0,.024),Vector3(4,.048,126),stone)
+	for z in [-52.0,52.0]:world._box(at(0,z,.024),Vector3(140,.048,4),stone)
+	# Bastion perimeter towers sit over the existing wall, never in a street.
+	for x in [-71.1,71.1]:
+		for z in [-64.8,64.8]:
+			world._cyl(at(x,z,2.5),.8,1.2,5.0,wall,8)
+			world._cyl(at(x,z,5.9),.08,1.45,1.8,teal,8)
 	for x in [-56.0,56.0]:
 		for z in [-48.0,-32.0,-16.0,0.0,16.0,32.0,48.0]:
 			world._cyl(at(x,z,1.15),.17,.26,2.3,world.mats.wood,6)
@@ -190,6 +226,32 @@ static func build(world:Node)->void:
 		world._cyl(at(44,z,.25),1.2,1.4,.5,wall,10)
 		world._cyl(at(44,z,.85),.7,1.1,.7,world.mats.brick,10)
 	_festival_models(world)
+	# Four planted pockets frame the central square; small details keep streets legible.
+	for x in [-13.0,13.0]:
+		for z in [-13.0,13.0]:
+			world._box(at(x,z,.155),Vector3(3.1,.07,2.2),moss)
+			for dx in [-.9,0.0,.9]:
+				world._cyl(at(x+dx,z,.38),.28,.36,.42,world.mats.leaf,7)
+				world._cyl(at(x+dx,z,.66),.12,.23,.16,gold,7)
+	# Public assembly and embassy pavilions: visual-only ornament, paths stay clear.
+	for x in [-11.0,11.0]:
+		for z in [-11.0,11.0]:
+			world._cyl(at(x,z,.14),1.8,1.8,.28,wall,12)
+			world._cyl(at(x,z,.30),1.55,1.65,.10,teal,12)
+			world._cyl(at(x,z,.64),.17,.35,.6,gold,8)
+	for x in [-13.0,13.0]:
+		world._box(at(x,58,.18),Vector3(8,.36,5),stone)
+		for off in [-3.0,3.0]:
+			world._cyl(at(x+off,58,1.6),.15,.2,3.2,world.mats.wood,6)
+		world._box(at(x,58,3.3),Vector3(8.2,.16,5.2),teal)
+	for x in [-63.0,63.0]:
+		for z in [-9.0,9.0]:
+			world._cyl(at(x,z,1.55),.08,.15,3.1,world.mats.wood,6)
+			world._box(at(x,z,2.65),Vector3(.08,1.1,1.5),teal if x<0 else gold)
+	# Small ambient pedestrian circuits: existing frog sprites only, no service/reward authority.
+	for r in [["merchant","Trader",Vector3(-53,0,7),Vector3(-53,0,12)],["farmer","Gardener",Vector3(-25,0,30),Vector3(-25,0,35)],["gatherer","Scout",Vector3(9,0,-55),Vector3(14,0,-55)],["brewer","Traveler",Vector3(7,0,54),Vector3(12,0,54)]]:
+		var stops:Array[Vector3]=[CENTER+r[2],CENTER+r[3]]
+		Willow._resident(world,str(r[0]),stops[0],str(r[1]),"lebellia_ambient_"+str(r[0]),stops)
 	for n in data.get("npcs",[]):
 		Willow._resident(world,str(n.sheet),at(float(n.x),float(n.z)),str(n.name)+" — "+str(n.role),"lebellia_"+str(n.id))
 	Cloud._landmark_label(world,ARRIVAL+Vector3(0,2.4,0),"Lebellia • Wayfarer Gate")

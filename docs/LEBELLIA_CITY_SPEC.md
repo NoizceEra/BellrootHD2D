@@ -26,3 +26,6 @@ Explicit opt-in server configuration BELLROOT_LEBELLIA_ENABLED=1, negotiated cli
 
 ## Evidence
 Baseline Wave IV full native 539/539, server 213/213. City native import, scene smoke 19/19, focused server 20/20 (including existing authenticated economy tests), dedicated city 4/4 including verified purchase/reconnect. Web export passed. Full server run 216/216 before the fourth dedicated city test was added; separate final city suite 4/4 (including the authenticated test). Fresh full native run pending. Remaining: rendered 3D/mobile performance acceptance, physical interiors, expanded skyline/detail, actual production feature enablement, durable escrow recovery and real hosted authentication; do not call these release-complete.
+
+## Wave VI supersedes initial geometry
+The current layout is 144×132 with 39 shells, 12 wards + plaza and 13 service NPCs. See [Capital GDD and roadmap](LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md) for current geometry, story, route and evidence. The previous 120×108 figures above are historical Wave V records.

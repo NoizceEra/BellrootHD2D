@@ -7,8 +7,8 @@
     0
   ],
   "size": [
-    120,
-    108
+    144,
+    132
   ],
   "arrival": [
     0,
@@ -78,6 +78,46 @@
       "z": 36,
       "color": "#a15e5b",
       "desc": "Chorlings, inns and lodges"
+    },
+    {
+      "id": "embassy",
+      "name": "Embassy Walk",
+      "x": -65,
+      "z": 0,
+      "color": "#796994",
+      "desc": "Visiting kingdoms and disputed records",
+      "width": 12,
+      "depth": 92
+    },
+    {
+      "id": "exchange",
+      "name": "Caravan Exchange",
+      "x": 65,
+      "z": 0,
+      "color": "#a5854d",
+      "desc": "Supply manifests and staging",
+      "width": 12,
+      "depth": 92
+    },
+    {
+      "id": "watch",
+      "name": "Northwatch Terrace",
+      "x": 0,
+      "z": -59,
+      "color": "#778590",
+      "desc": "Scouts and branch-frontier planning",
+      "width": 74,
+      "depth": 10
+    },
+    {
+      "id": "commons",
+      "name": "South Commons",
+      "x": 0,
+      "z": 59,
+      "color": "#748b5a",
+      "desc": "Visitors, picnics and public assembly",
+      "width": 74,
+      "depth": 10
     }
   ],
   "buildings": [
@@ -323,6 +363,114 @@
       "d": 7,
       "h": 4,
       "roof": "#638450"
+    },
+    {
+      "district": "embassy",
+      "x": -66,
+      "z": -36,
+      "w": 7,
+      "d": 9,
+      "h": 4.4,
+      "roof": "#796994"
+    },
+    {
+      "district": "embassy",
+      "x": -66,
+      "z": -18,
+      "w": 7,
+      "d": 9,
+      "h": 4.4,
+      "roof": "#796994"
+    },
+    {
+      "district": "embassy",
+      "x": -66,
+      "z": 18,
+      "w": 7,
+      "d": 9,
+      "h": 4.4,
+      "roof": "#796994"
+    },
+    {
+      "district": "embassy",
+      "x": -66,
+      "z": 36,
+      "w": 7,
+      "d": 9,
+      "h": 4.4,
+      "roof": "#796994"
+    },
+    {
+      "district": "exchange",
+      "x": 66,
+      "z": -36,
+      "w": 7,
+      "d": 9,
+      "h": 4.4,
+      "roof": "#a5854d"
+    },
+    {
+      "district": "exchange",
+      "x": 66,
+      "z": -18,
+      "w": 7,
+      "d": 9,
+      "h": 4.4,
+      "roof": "#a5854d"
+    },
+    {
+      "district": "exchange",
+      "x": 66,
+      "z": 18,
+      "w": 7,
+      "d": 9,
+      "h": 4.4,
+      "roof": "#a5854d"
+    },
+    {
+      "district": "exchange",
+      "x": 66,
+      "z": 36,
+      "w": 7,
+      "d": 9,
+      "h": 4.4,
+      "roof": "#a5854d"
+    },
+    {
+      "district": "watch",
+      "x": -27,
+      "z": -60,
+      "w": 10,
+      "d": 7,
+      "h": 4.5,
+      "roof": "#778590"
+    },
+    {
+      "district": "watch",
+      "x": 27,
+      "z": -60,
+      "w": 10,
+      "d": 7,
+      "h": 4.5,
+      "roof": "#778590"
+    },
+    {
+      "district": "commons",
+      "x": -27,
+      "z": 60,
+      "w": 10,
+      "d": 7,
+      "h": 4.5,
+      "roof": "#748b5a"
+    },
+    {
+      "district": "commons",
+      "x": 27,
+      "z": 60,
+      "w": 10,
+      "d": 7,
+      "h": 4.5,
+      "roof": "#748b5a"
     }
   ],
   "npcs": [
@@ -397,6 +545,38 @@
       "x": 38,
       "z": 36,
       "sheet": "turtle_bracken"
+    },
+    {
+      "id": "embassy",
+      "name": "Envoy Bramble",
+      "role": "Charter embassy",
+      "x": -65,
+      "z": 0,
+      "sheet": "merchant"
+    },
+    {
+      "id": "exchange",
+      "name": "Quartermaster Sedge",
+      "role": "Caravan manifests",
+      "x": 65,
+      "z": 0,
+      "sheet": "tinker"
+    },
+    {
+      "id": "watch",
+      "name": "Scout Mica",
+      "role": "Frontier reports",
+      "x": 0,
+      "z": -59,
+      "sheet": "gatherer"
+    },
+    {
+      "id": "commons",
+      "name": "Host Fern",
+      "role": "Traveler's welcome",
+      "x": 0,
+      "z": 59,
+      "sheet": "farmer"
     }
   ]
 }

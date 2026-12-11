@@ -123,6 +123,7 @@ func ensure(id:String)->void:
 			preload("res://scripts/lebellia.gd").build(world)
 		elif id=="willowmere":
 			Willow.build(world)
+			Cloud._landmark_label(world,preload("res://scripts/lebellia.gd").WILLOW_GATE+Vector3(0,2.0,0),"Lebellia charter ferry")
 		elif id=="willowmere_fen":
 			Fen.build(world)
 		else:

@@ -39,7 +39,7 @@ const CLASSES=new Set(Object.keys(content.callings));
 const AOI_RADIUS=28, AOI_EXIT=34;
 function validCoord(v){return typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=MAX_COORD}
 function normalizeName(value){if(typeof value!=="string")return null;const name=value.trim();if(/^(admin|administrator|mod|moderator|staff|system|bellroot|grove)$/i.test(name))return null;return /^[a-zA-Z0-9 _-]{2,20}$/.test(name)?name:null}
-function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false}){
+function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false,marketMaintenanceEnabled=false}){
  const everyone=new Map(); // ws -> peer, every open connection (joined or not)
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
@@ -51,6 +51,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const economyController=createEconomyController({repository,everyone,send:emit});
  const settlementController=createSettlementController({repository,everyone,send:emit});
  const marketplaceController=createMarketplaceController({repository,everyone,send:emit,enabled:marketplaceEnabled});
+ const marketMaintenance=require("./world_lw_market_maintenance").createMarketMaintenance({market:repository?.marketplace,enabled:enabled===true&&marketplaceEnabled===true&&marketMaintenanceEnabled===true});
  const homes=typeof repository?.social?.homeAccess==="function"?createHomeRooms({social:repository.social,isCurrent:(ws,p)=>everyone.get(ws)===p&&ws.readyState===WebSocket.OPEN}):null;
  let homeRefresh=null,lastHomeRefresh=0;
  const instances=new Map(); // key "map#n" -> instance
@@ -202,6 +203,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  }
  let lastTick=Date.now(),lastHeartbeat=lastTick;
  const ticker=setInterval(()=>{
+  marketMaintenance.tick();
   const now=Date.now(),elapsed=Math.min(150,now-lastTick);lastTick=now;
   economyController.update();
   settlementController.update();
@@ -596,8 +598,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  });
  function stats(){
   const byInstance={};for(const i of instances.values())byInstance[i.key]=i.peers.size;
-  return {players:[...instances.values()].reduce((a,i)=>a+i.peers.size,0)+(homes?.size()||0),housing_rooms:homes?.roomCount()||0,connections:everyone.size,instanceCap,maxTotal,instances:byInstance,transport:transport.stats(),ops:{...ops,session_reports:[...instances.values()].reduce((sum,i)=>sum+i.social.reportCount(),0)},pending_position_writes:positionWrites.size};
+  return {players:[...instances.values()].reduce((a,i)=>a+i.peers.size,0)+(homes?.size()||0),housing_rooms:homes?.roomCount()||0,connections:everyone.size,instanceCap,maxTotal,instances:byInstance,transport:transport.stats(),ops:{...ops,session_reports:[...instances.values()].reduce((sum,i)=>sum+i.social.reportCount(),0)},pending_position_writes:positionWrites.size,market_maintenance:marketMaintenance.stats()};
  }
- return {wss,stats,close:async()=>{clearInterval(ticker);for(const ws of wss.clients)ws.terminate();await new Promise(resolve=>wss.close(resolve));await Promise.allSettled([...positionWrites.values()])}};
+ return {wss,stats,close:async()=>{clearInterval(ticker);await marketMaintenance.stop();for(const ws of wss.clients)ws.terminate();await new Promise(resolve=>wss.close(resolve));await Promise.allSettled([...positionWrites.values()])}};
 }
 module.exports={startWorldPresence,normalizeName};

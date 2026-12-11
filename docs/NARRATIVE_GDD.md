@@ -151,3 +151,6 @@ Surveyor Lyra records a crooked sky track while chart-maker Fen suggests observa
 
 ## M20 Silent Root — The Interval Without an Echo
 Nima hears no tone despite a moving small bell; Kell's instruments record inconsistent tremors. These observations do not prove that the Great Bell is silent, that time has stopped, or that any particular being is responsible. Three optional environmental records and the local paid ledger commission preserve an unresolved question. Nima/Kell speak as individuals, not as universal voices of a species. See MILESTONE_20.md.
+
+## Lebellia capital bridge (Wave VI, December 11, 2026)
+See [Lebellia Capital GDD and Roadmap](LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md). Owner-selected capital name and social-hub direction. The proposed Charter of Open Roads coordinates independent kingdoms; the civic bell is not the Great Bell. Local Wren invitation and city testimony chapter use existing progress and preserve Cloudgrove's tie/free choice. The capital does not supersede Chimecross's ending or settle chronology. Mouse resident proposals and R2 review assets remain art-only until explicit approval.
