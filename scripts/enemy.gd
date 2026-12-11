@@ -135,9 +135,9 @@ func init_deep(id:String,at:Vector3)->void:
 	set_meta("deep_foe",id)
 	visual_kind="deep_"+str(spec.art)
 	title=spec.name
-	max_hp=80.0 if id=="brass_revenant" else 48.0
+	max_hp=180.0 if id=="vault_custodian" else 80.0 if id=="brass_revenant" else 48.0
 	hp=max_hp
-	damage=10.0 if id=="brass_revenant" else 6.0
+	damage=14.0 if id=="vault_custodian" else 10.0 if id=="brass_revenant" else 6.0
 	xp=0
 	speed=1.8
 	sprite.texture=frame_of(visual_kind,0,0)
@@ -301,10 +301,12 @@ func _physics_process(delta: float) -> void:
 	var reach := 0.7 + sprite_scale * 0.5
 	velocity = Vector3.ZERO
 	if has_meta("deep_foe") and target!=null and slam_cd<=0.0 and to.length()<4.0:
-		slam_cd=5.0
-		winding=1.1
-		var radius:=2.4 if str(get_meta("deep_foe"))=="brass_revenant" else 1.5
-		game.combat.enemy_slam(self,target.global_position,radius,damage*1.4,1.1)
+		var custodian:bool=get_meta("deep_foe")=="vault_custodian"
+		var phase_two:bool=custodian and hp<=max_hp*.5
+		slam_cd=4.2 if phase_two else 5.0
+		winding=1.4 if custodian else 1.1
+		var radius:=3.1 if phase_two else 2.5 if custodian else 2.4 if str(get_meta("deep_foe"))=="brass_revenant" else 1.5
+		game.combat.enemy_slam(self,target.global_position,radius,damage*1.4,winding)
 		return
 	if is_guardian() and target != null and slam_cd <= 0.0:
 		slam_cd = 7.0

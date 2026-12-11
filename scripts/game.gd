@@ -468,6 +468,59 @@ func underroot_route_allowed()->bool:
 
 var deep_progress:=preload("res://scripts/underroot/deep_progress.gd").new()
 const UNAA=preload("res://scripts/underroot/unaa.gd")
+const ACT=preload("res://scripts/underroot/next_act.gd")
+func vault_ready()->bool:
+	return unaa_awake() and ACT.ready(flags.get("underroot_unaa",{}))
+func vault_stage()->int:
+	return int(flags.get("underroot_act",{}).get("stage",0)) if vault_ready() else 0
+func vault_site()->String:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if not unaa_archive_allowed() or not vault_ready() or routes.at(player.global_position)!=ACT.REGION:return ""
+	return ACT.site_at(player.global_position-routes.CENTERS[ACT.REGION])
+func vault_choice_allowed()->bool:
+	return vault_site()=="custodian" and vault_stage()==3
+func vault_advance(step:String)->bool:
+	var site:=vault_site()
+	if site=="" or (step!=site and not (site=="custodian" and step in ACT.CHOICES)):return false
+	if step=="custodian" and "--qa-underroot-deep-combat" in OS.get_cmdline_user_args() and not deep_progress.defeated.has("vault_custodian"):return false
+	var proposed:=ACT.propose(flags.get("underroot_act",{}),step,flags.get("underroot_unaa",{}))
+	if proposed.is_empty():return false
+	var old:Variant=flags.get("underroot_act")
+	flags.underroot_act=proposed
+	if not save_game():
+		if old==null:flags.erase("underroot_act")
+		else:flags.underroot_act=old
+		hud.toast("The transcription could not be saved. Try again.")
+		return false
+	if step=="relay":
+		var entry:Dictionary=world.region_stream.live.get(ACT.REGION,{})
+		var group:Node3D=entry.get("root")
+		if is_instance_valid(group):spawn_deep_foes(ACT.REGION,group)
+	if step in ACT.CHOICES:
+		hud.close_menus()
+		hud.show_dialog(UNAA.NAME,"I cannot tell you who wrote this. I can make certain it is not lost again. A route is not a place. A route is a promise.")
+	return true
+func vault_interact()->void:
+	var site:=vault_site()
+	if site=="":return
+	if vault_choice_allowed():
+		hud.windows.open("unaa_preserve")
+		return
+	if vault_stage()==4:
+		hud.show_dialog(UNAA.NAME,"The transcription is safe. Three possible leads remain: Willowmere, Cloudgrove and Lebellia.")
+		return
+	if vault_advance(site):
+		match site:
+			"listen":hud.show_dialog(UNAA.NAME,"The same marks appear here. The route field is incomplete. Proceed to the relay.")
+			"relay":hud.show_dialog(UNAA.NAME,"Relay aligned. The Custodian responds to the signal.")
+			"custodian":hud.windows.open("unaa_preserve")
+	else:hud.toast(ACT.objective(vault_stage()))
+func vault_goal(current:String)->Array:
+	var stage:=vault_stage()
+	if stage==4:return ["UNAA-XII","The Roads That Remember — next chapter",player.global_position]
+	var site:String=["listen","relay","custodian","custodian"][stage]
+	return underroot_goal(current,ACT.REGION,ACT.SITES[site],ACT.objective(stage))
+
 func unaa_awake()->bool:
 	return underroot_route_allowed() and UNAA.valid(flags.get("underroot_unaa",{}))
 func unaa_archive_allowed()->bool:
@@ -538,7 +591,7 @@ func unaa_goal()->Array:
 func underroot_goal(current:String,dest:String,local:Vector3,caption:String)->Array:
 	var routes=preload("res://scripts/underroot/routes.gd")
 	if current==dest:return ["Deep Accord survey",caption,routes.CENTERS[dest]+local]
-	var next:=routes.hop(current,dest,unaa_awake())
+	var next:=routes.hop(current,dest,unaa_awake(),vault_ready())
 	if next=="":return ["Deep Accord survey","No surveyed path to "+routes.NAMES.get(dest,dest),player.global_position]
 	return ["Deep Accord survey","Via "+routes.NAMES[next]+" — "+caption,routes.arrival(current,next)]
 func underroot_workbench_allowed()->bool:
@@ -553,8 +606,9 @@ func spawn_deep_foes(id:String,group:Node3D)->void:
 	if not underroot_route_allowed() or not "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
+	if id==ACT.REGION and vault_ready() and vault_stage()==2:roster[id]={"vault_custodian":Vector3(12,0,-4)}
 	for foe in roster.get(id,{}):
-		if deep_progress.defeated.has(foe):continue
+		if deep_progress.defeated.has(foe) or group.get_children().any(func(n):return n.has_meta("deep_foe") and n.get_meta("deep_foe")==foe):continue
 		var e:=Enemy.new()
 		e.game=self
 		e.process_mode=Node.PROCESS_MODE_PAUSABLE
@@ -583,6 +637,7 @@ func underroot_route(target_id:String)->bool:
 		arrival=Lebellia.at(float(desk.x),float(desk.z))
 	elif target_id in routes.IDS:
 		if target_id=="underroot_annex" and not unaa_awake():return _deny("Awaken the Navigator first")
+		if target_id==ACT.REGION and not vault_ready():return _deny("Preserve all four records first")
 		arrival=routes.arrival(target_id,source)
 		if not arrival.is_finite():return false
 		world.region_stream.ensure(target_id)
@@ -609,7 +664,9 @@ func underroot_interact()->bool:
 	if target_id!="":
 		underroot_route(target_id)
 		return true
-	if id==routes.IDS[1]:
+	if id==ACT.REGION:
+		vault_interact()
+	elif id==routes.IDS[1]:
 		var life=preload("res://scripts/underroot/refuge_life.gd")
 		var resident:=life.nearby(player.global_position-routes.CENTERS[id]+Vector3.UP*.65,0)
 		if resident!="":
@@ -1250,6 +1307,7 @@ func quest_info() -> Array:
 		if unaa_awake():
 			var memory_goal:=unaa_goal()
 			if not memory_goal.is_empty():return underroot_goal(current,memory_goal[0],memory_goal[1],memory_goal[2])
+			if vault_ready():return vault_goal(current)
 		for q in catalog.QUESTS:
 			if not deep_progress.done.has(q.id):
 				return underroot_goal(current,q.region,catalog.SITES[q.region][q.site].at,q.name)
@@ -1488,7 +1546,9 @@ func save_game() -> bool:
 	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
 	var save_flags:Dictionary=flags.duplicate(false)
 	save_flags.gear_seen=album
-	if not underroot_charter_preview():save_flags.erase("underroot_unaa")
+	if not underroot_charter_preview():
+		save_flags.erase("underroot_unaa")
+		save_flags.erase("underroot_act")
 	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": save_flags,
 		"waystones": waystones, "builds": player.builds, "pos": [pos.x, pos.z],
 		"party": allies.filter(func(a): return a.recruited).map(func(a): return a.class_id), "options": options,
@@ -1527,7 +1587,9 @@ func load_game() -> bool:
 	choose_class(d["class"])
 	flags = fresh_flags()
 	flags.merge(d.get("flags", {}), true)
-	if not underroot_charter_preview():flags.erase("underroot_unaa")
+	if not underroot_charter_preview():
+		flags.erase("underroot_unaa")
+		flags.erase("underroot_act")
 	flags.murmurs = flags.murmurs.map(func(i): return int(i))      # JSON gives floats
 	flags.coins = int(flags.coins)
 	flags.bounty = int(flags.bounty)
@@ -1603,6 +1665,8 @@ func _process(delta: float) -> void:
 	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)!="" and not underroot_route_allowed():
 		dungeon._move(Lebellia.RETURN)
 	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)=="underroot_annex" and not unaa_awake():
+		dungeon._move(Lebellia.RETURN)
+	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)==ACT.REGION and not vault_ready():
 		dungeon._move(Lebellia.RETURN)
 	if get_tree().paused:
 		hud.refresh(delta)

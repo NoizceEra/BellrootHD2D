@@ -6,11 +6,12 @@ const Life=preload("res://scripts/underroot/refuge_life.gd")
 const Props=preload("res://scripts/underroot/props.gd")
 const Hushbell=preload("res://scripts/underroot/hushbell.gd")
 const Deep=preload("res://scripts/underroot/deep_regions.gd")
-const IDS:=["underroot_landing","underroot_refuge","underroot_hushbell","underroot_accord","underroot_lumenwater","underroot_archive","underroot_annex"]
-const CENTERS:={"underroot_landing":Vector3(650,0,300),"underroot_refuge":Vector3(750,0,300),"underroot_hushbell":Vector3(850,0,300),"underroot_accord":Vector3(950,0,300),"underroot_lumenwater":Vector3(750,0,400),"underroot_archive":Vector3(950,0,400),"underroot_annex":Vector3(1050,0,400)}
-const NAMES:={"underroot_landing":"Lower Survey Landing","underroot_refuge":"Rootside Refuge","underroot_hushbell":Hushbell.NAME,"underroot_accord":"Silt Accord","underroot_lumenwater":"Lumenwater Trail","underroot_archive":"Brass Archive","underroot_annex":"Mnemonic Annex"}
+const Vault=preload("res://scripts/underroot/vault_region.gd")
+const IDS:=["underroot_landing","underroot_refuge","underroot_hushbell","underroot_accord","underroot_lumenwater","underroot_archive","underroot_annex","underroot_vault"]
+const CENTERS:={"underroot_landing":Vector3(650,0,300),"underroot_refuge":Vector3(750,0,300),"underroot_hushbell":Vector3(850,0,300),"underroot_accord":Vector3(950,0,300),"underroot_lumenwater":Vector3(750,0,400),"underroot_archive":Vector3(950,0,400),"underroot_annex":Vector3(1050,0,400),"underroot_vault":Vector3(1150,0,400)}
+const NAMES:={"underroot_landing":"Lower Survey Landing","underroot_refuge":"Rootside Refuge","underroot_hushbell":Hushbell.NAME,"underroot_accord":"Silt Accord","underroot_lumenwater":"Lumenwater Trail","underroot_archive":"Brass Archive","underroot_annex":"Mnemonic Annex","underroot_vault":"Lantern Vault"}
 const PORTS:={"west":Vector3(-16,0,0),"east":Vector3(16,0,0),"north":Vector3(0,0,-10),"south":Vector3(0,0,10),"trade":Vector3(-7,0,9)}
-const LINKS:={"underroot_landing":{"west":"lebellia","east":"underroot_refuge"},"underroot_refuge":{"west":"underroot_landing","east":"underroot_hushbell","south":"underroot_lumenwater"},"underroot_hushbell":{"west":"underroot_refuge","east":"underroot_accord"},"underroot_accord":{"west":"underroot_hushbell","east":"underroot_archive","trade":"lebellia_trade"},"underroot_lumenwater":{"north":"underroot_refuge","east":"underroot_archive"},"underroot_archive":{"west":"underroot_lumenwater","north":"underroot_accord","east":"underroot_annex"},"underroot_annex":{"west":"underroot_archive"}}
+const LINKS:={"underroot_landing":{"west":"lebellia","east":"underroot_refuge"},"underroot_refuge":{"west":"underroot_landing","east":"underroot_hushbell","south":"underroot_lumenwater"},"underroot_hushbell":{"west":"underroot_refuge","east":"underroot_accord"},"underroot_accord":{"west":"underroot_hushbell","east":"underroot_archive","trade":"lebellia_trade"},"underroot_lumenwater":{"north":"underroot_refuge","east":"underroot_archive"},"underroot_archive":{"west":"underroot_lumenwater","north":"underroot_accord","east":"underroot_annex"},"underroot_annex":{"west":"underroot_archive","east":"underroot_vault"},"underroot_vault":{"west":"underroot_annex"}}
 const RETURN:=Vector3(3,0,8.5)
 const TRADE_GATE:=Vector3(401,0,18)
 static func enabled()->bool:
@@ -38,15 +39,16 @@ static func arrival(target:String,source:String)->Vector3:
 		if LINKS[target][side]==source:return port(target,side)
 	return Vector3.INF
 ## Return the next internal gate in a shortest-hop path, never an external or locked edge.
-static func hop(source:String,target:String,awake:bool)->String:
+static func hop(source:String,target:String,awake:bool,vault_ready:bool=true)->String:
 	if not source in IDS or not target in IDS or source==target:return ""
-	if not awake and (source=="underroot_annex" or target=="underroot_annex"):return ""
+	if not awake and (source in ["underroot_annex","underroot_vault"] or target in ["underroot_annex","underroot_vault"]):return ""
+	if not vault_ready and (source=="underroot_vault" or target=="underroot_vault"):return ""
 	var queue:Array=[source]
 	var first:Dictionary={source:""}
 	while not queue.is_empty():
 		var here:String=queue.pop_front()
 		for other in LINKS[here].values():
-			if not other in IDS or first.has(other) or (other=="underroot_annex" and not awake):continue
+			if not other in IDS or first.has(other) or (other in ["underroot_annex","underroot_vault"] and not awake) or (other=="underroot_vault" and not vault_ready):continue
 			first[other]=other if here==source else first[here]
 			if other==target:return first[other]
 			queue.append(other)
@@ -69,6 +71,7 @@ static func build(id:String,lite:bool)->Node3D:
 			node=Refuge.build(lite)
 			Life.decorate(node,0)
 		"underroot_hushbell":node=Hushbell.build(lite)
+		"underroot_vault":node=Vault.build(lite)
 		_:node=Deep.build(id,lite)
 	node.position=CENTERS[id]
 	for side in LINKS[id]:

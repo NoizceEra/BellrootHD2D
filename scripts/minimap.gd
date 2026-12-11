@@ -93,16 +93,16 @@ func _underroot_map(id:String)->void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#242a35"))
 	if whole:
 		# Schematic surveyed routes; not distances or world coordinates.
-		var points:Dictionary={"underroot_landing":Vector2(.13,.23),"underroot_refuge":Vector2(.37,.23),"underroot_hushbell":Vector2(.62,.23),"underroot_accord":Vector2(.86,.23),"underroot_lumenwater":Vector2(.37,.73),"underroot_archive":Vector2(.62,.73),"underroot_annex":Vector2(.86,.73)}
+		var points:Dictionary={"underroot_landing":Vector2(.13,.23),"underroot_refuge":Vector2(.37,.23),"underroot_hushbell":Vector2(.62,.23),"underroot_accord":Vector2(.86,.23),"underroot_lumenwater":Vector2(.37,.73),"underroot_archive":Vector2(.62,.53),"underroot_annex":Vector2(.62,.83),"underroot_vault":Vector2(.86,.83)}
 		for region in r.IDS:
 			for target in r.LINKS[region].values():
 				if not target in r.IDS or r.IDS.find(region)>=r.IDS.find(target):continue
-				var locked:bool=(region=="underroot_annex" or target=="underroot_annex") and not game.unaa_awake()
+				var locked:bool=((region=="underroot_annex" or target=="underroot_annex") and not game.unaa_awake()) or ((region=="underroot_vault" or target=="underroot_vault") and not game.vault_ready())
 				draw_line(points[region]*size,points[target]*size,Color("#62606b") if locked else Color("#bca880"),2.0,true)
 		var px:=clampi(int(size.x/56),10,17)
 		for region in r.IDS:
 			var pos:Vector2=points[region]*size
-			var locked:bool=region=="underroot_annex" and not game.unaa_awake()
+			var locked:bool=(region=="underroot_annex" and not game.unaa_awake()) or (region=="underroot_vault" and not game.vault_ready())
 			var tint:=Color("#686875") if locked else Color("#f4cd78") if region==id else Color("#87beb3")
 			draw_circle(pos,7.0,tint)
 			var name:String=r.NAMES[region]+(" (locked)" if locked else "")
@@ -117,8 +117,10 @@ func _underroot_map(id:String)->void:
 	_area(Rect2(centre.x-18.5,centre.z-1.85,37,3.7),Color("#928775"))
 	for side in r.LINKS[id]:
 		var target:String=r.LINKS[id][side]
-		var locked:bool=(target=="underroot_annex" and not game.unaa_awake()) or (target=="lebellia_trade" and not game.deep_progress.done.has("report"))
+		var locked:bool=(target=="underroot_annex" and not game.unaa_awake()) or (target=="lebellia_trade" and not game.deep_progress.done.has("report")) or (target=="underroot_vault" and not game.vault_ready())
 		_dot(r.port(id,side),Color("#80808c") if locked else Color("#c49cff"),4.0)
+	if id=="underroot_vault":
+		for site in preload("res://scripts/underroot/next_act.gd").SITES.values():_dot(centre+site,Color("#8fe1c3"),3.0)
 	for site in catalog.SITES.get(id,{}).values():_dot(centre+site.at,Color("#8fe1c3"),3.0)
 	if id=="underroot_hushbell":
 		for resident in preload("res://scripts/underroot/hushbell.gd").KEEPERS.values():_dot(centre+resident.at,Color("#c9bbef"),3.0)

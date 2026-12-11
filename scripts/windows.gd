@@ -117,6 +117,9 @@ func _process(_delta: float) -> void:
 	ui_poll=.12
 	if mode in ["companions","tamer"] and is_instance_valid(companion_status):
 		_refresh_companion_status()
+	if mode=="unaa_preserve" and not game.vault_choice_allowed():
+		close()
+		return
 	if mode=="unaa_archive" and not game.unaa_archive_allowed():
 		close()
 		return
@@ -167,7 +170,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","unaa_archive":"UNAA-XII | Memory Archive"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -198,10 +201,18 @@ func redraw() -> void:
 		"lebellia": _lebellia()
 		"underroot_workbench": _underroot_workbench()
 		"unaa_archive": _unaa_archive()
+		"unaa_preserve": _unaa_preserve()
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
 
+func _unaa_preserve()->void:
+	if not game.vault_choice_allowed():return
+	_text(body,"A route is not a place. A route is a promise.",20,Color("ffe08a"),340.0)
+	_text(body,"Keep a copy with UNAA-XII or prepare a second copy for the Accord witnesses. Neither choice grants power or changes future eligibility.",15,Color("d7c6ab"),340.0)
+	_button(body,"Preserve with UNAA-XII",func():game.vault_advance("preserve"),290.0)
+	_button(body,"Share a second copy",func():game.vault_advance("share"),290.0)
+	_button(body,"Decide later",close,160.0)
 func _unaa_archive()->void:
 	if not game.unaa_archive_allowed():
 		_text(body,"Archive unavailable.",14,Color("d7c6ab"),340.0)
