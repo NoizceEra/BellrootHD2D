@@ -7,7 +7,7 @@ Baseline: PR #32 fbf885f, CI 48668460507 success; f840be3 gameplay stabilization
 | ID | Priority | Acceptance contract | State |
 |---|---|---|---|
 | R-C01 | P0 | Real browser canvas: repeated Skills/Hero, close and resume, move, cast, no reload or stuck input; screenshots, navigation and errors | Partial desktop menu/move evidence |
-| R-C02 | P0 | Start journey, move, Save using UI, read IndexedDB, close/reopen same profile, Continue, compare position/class, resave; isolated invalid-save recovery | Isolated Web 4 checkpoints verified; full game open |
+| R-C02 | P0 | Start journey, move, Save using UI, read IndexedDB, close/reopen same profile, Continue, compare position/class, resave; isolated invalid-save recovery | Isolated Web 4 checkpoints verified; full game 2 saves + Continue observed, final comparison open |
 | R-C03 | P0 | Physical iOS Safari/Android: cold boot, orientation, multitouch, skill/stat menus, focus, save/reconnect; record device/browser/SHA | Needs physical devices |
 | R-C04 | P0 | Two authenticated matched hosted staging clients: explore, fight, trade, cottage/hall, revoke, reconnect; legacy negotiation; compare versions | Needs matched staging |
 | R-C05 | P0 | Encrypted backup and isolated restore/auth recovery, least-privilege roles, checksummed migration ledger, rollback; resolve historical 001 mismatch / missing 002 ledger, owner signoff | HOLD; 001 resolved in code, 002 catalog parity verified, 007 staged |
