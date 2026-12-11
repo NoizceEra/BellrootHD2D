@@ -204,3 +204,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 ## Underroot Wave VII - Hushbell Hollow (2026-12-11)
 - Code f030c28ecdc8d1de76136f9267b47c1a4bd3dd18: original haunted memorial district integrated into guarded native routes, 270/270 focused checks, two rendered views. See docs/underroot/wave07-evidence.md. No live or production changes.
 - Wave VII full native regression: 539/539 passed.
+
+
+## Underroot Wave VIII - Deep Accord (2026-12-11)
+- Code 5478e38d494f3f5539d80e3439dfe1df82b41fba: six guarded main-game regions, reciprocal trade stair, Salamander and Rat NPCs, six temporary quests, 20 items/12 recipes, three guarded enemy archetypes, 1580 passing checks. See docs/underroot/DEEP_ACCORD_GDD.md and wave08-evidence.md. No production change.

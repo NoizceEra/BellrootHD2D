@@ -1,0 +1,9 @@
+# Wave VIII - Deep Accord
+
+Code 5478e38d494f3f5539d80e3439dfe1df82b41fba
+
+- Four parallel Qwen advisory workers returned; coordinator implemented source. User-approved Salamander/Rat/automaton direction, details candidate. Reused R1 Marl art; original Rook, 3 creature atlases 360 cells and 20 item icons (original Pillow art; early silhouettes, not final Blender assets).
+- Six main-game native QA regions, branching loop, actual quest-unlocked reciprocal Lebellia trade stair, old route preserved, sealed Willowmere/Cloudgrove leads. Six temporary quest beats, actual HUD text and workbench, all 12 recipes conservation/replay checked and Sabre actual UI button. No permanent gear or quest progress.
+- Additional --qa-underroot-deep-combat enables 3 enemies in streamed areas, using imp-derived base and generic delayed circular telegraphs, actual player ability damages Brass Revenant, temporary reward once, no normal XP/loot/gear/coins, actors cleared on unload. No bespoke boss, all-class balance or shared authority.
+- Standard 215, Lite 215, default 113, combat-disabled 208, Accord render 140, Archive render 150 = 1041 focused checks. Full native 539/539; total 1580 overlapping checks, zero failures. Initial Lite audio teardown warning corrected by disabling fixture processing and stopping/clearing audio before teardown. Existing Compatibility DOF warning. Two 1280x720 desktop captures; actual Salamander art visible, automaton visible. Maps are simple blockouts, missing regional minimap and cross-region distance currently zero. No physical device metrics, public deployment, real inventory or production DB changes.
+- 35 tracker entries DAG/parity validated. DEEP_ACCORD_GDD.md records eight new subpackages without changing core milestone count. External release gates remain blocked.

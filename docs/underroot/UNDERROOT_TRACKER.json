@@ -37,9 +37,9 @@
       "status": "In progress",
       "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
       "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
-      "evidence": "Native QA route allocation and allowlisted registry registration for Landing and Refuge; guarded Northwatch charter entry, fixed weather and safe mainland save fallback. Shared protocol and coordinate agreement remain pending.",
+      "evidence": "Six native QA regions with explicit reciprocal port graph and alternate Lebellia trade stair unlocked by temporary six-beat quest. Two sealed future links. Shared authority and durable unlock pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR00.3",
@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Hushbell Hollow original haunted memorial district; three original surface textures and one spectral pixel sprite with three color variants; 350 meshes, 7 Standard/0 Lite lights, two actual renders. Niflheim mood reference only; no imported assets. Final organic art, device performance and human art review pending.",
+      "evidence": "Wave VIII: existing R1 Salamander sprite used for Marl; original Rat NPC, three creature atlases with 360 unclipped cells, 20 prototype item icons. Two main-game captures. New art is rough and needs full rigs, distinct silhouettes and environmental detail.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f030c28ecdc8d1de76136f9267b47c1a4bd3dd18"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR00.4",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave VII 270/270 focused checks including Standard, Lite, default and graphical integration; 40 round trips total, safe mainland saves and fixed fog. Full native 539/539 passed; total 809 checks across suites.",
+      "evidence": "Wave VIII 1041 focused checks across six native suites, full regression 539/539; total 1580 overlapping checks zero failures. Existing audio teardown warning corrected in fixture. Browser/device/shared certification pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f030c28ecdc8d1de76136f9267b47c1a4bd3dd18"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR01.1",
@@ -110,9 +110,9 @@
       "status": "In progress",
       "deliverable": "Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip.",
       "acceptance": "Keyboard/touch, large-text, reduced-motion, no forced tutorial loops.",
-      "evidence": "Real Northwatch expedition button and actual player movement in native QA world; mainland checkpoint and safe return. Tutorial, touch and accessibility review pending.",
+      "evidence": "Actual native HUD objective points to next Deep Accord quest; cross-region text shown but distance currently zero when target is outside current map. Regional minimap and onboarding incomplete.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR01.4",
@@ -155,9 +155,9 @@
       "status": "In progress",
       "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
       "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
-      "evidence": "Native guarded route chain now includes Hushbell Hollow beyond Refuge. Adjacency, skip denial, arrival direction, unload, actual movement, save fallback and shared gate verified. Public/shared travel not enabled.",
+      "evidence": "Six streamed regions in loop; reciprocal proximity checks, locked shortcut denial and verified alternate Lebellia return at (401,0,18), actual walking and safe reload. No shared shortcuts.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f030c28ecdc8d1de76136f9267b47c1a4bd3dd18"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR02.3",
@@ -213,9 +213,9 @@
       "status": "In progress",
       "deliverable": "Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.",
       "acceptance": "Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.",
-      "evidence": "Three new provisional spectral residents with folklore dialogue and original sprite color variants. Hushbell is optional memorial district, not confirmation of afterlife canon. Full NPC schedules, new silhouettes and owner approval pending.",
+      "evidence": "Marl Salamander springkeeper and Rook Rat surveyor now present in Silt Accord with distinct individual testimony. User approved species introduction, detailed canon/art still candidate; frog/toad remain playable.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f030c28ecdc8d1de76136f9267b47c1a4bd3dd18"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR03.3",
@@ -258,9 +258,9 @@
       "status": "In progress",
       "deliverable": "Build second traversable field module with underground stream, fungi, vistas and 6 points of interest.",
       "acceptance": "Path readability, collisions, map markers, safe optional routes, no mandatory darkness.",
-      "evidence": "Standalone Lumenwater Trail blockout, water and luminous vegetation, collision boundaries and four rendered journey views. No live map or encounters.",
+      "evidence": "Lumenwater, Silt Accord and Brass Archive main-game guarded blockouts; branch graph, material sites, dormant machine and sealed links to Willowmere and Cloudgrove. Final nonlinear geometry and authored minimap pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR04.2",
@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Actual enemy module exposes guarded atlas adapter for 10 new creatures in Standard/Lite with sampled atlas regions tested; no new main-game enemy spawn/AI or rewards. Existing combat sandbox retained.",
+      "evidence": "Bonewatch skeleton, Root Husk and Brass Revenant actual native enemy spawns behind additional combat flag; existing Enemy base/class damage and delayed circle attacks. Temporary material rewards once, unload removes actors. Boss candidate only, unique attacks and all-class/server testing pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR04.3",
@@ -314,12 +314,12 @@
         "UR03.4",
         "UR04.1"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes.",
       "acceptance": "Branch flags validated; no lore contradiction, repeat reward or mandatory grind.",
-      "evidence": "",
+      "evidence": "Six interlinked Deep Accord survey beats, two witnesses, gathering, lantern craft, unknown machine investigation and report. Actual native interactions and HUD; temporary, no durable journal or shared entitlement. Broader quest chain pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR05.2",
@@ -332,9 +332,9 @@
       "status": "In progress",
       "deliverable": "8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks.",
       "acceptance": "Resource/coin conservation, drop rates, craft requirements and class viability audited.",
-      "evidence": "Eight regional cosmetic concepts and four session-only material drops. No real crafting, item catalog, ownership, market or save grants.",
+      "evidence": "20 candidate items, 12 recipes, five weapon sidegrades, three armor pieces, eight materials; actual workbench UI and Rootglass Sabre craft verified, all recipes tested in fixture. No equipped stats, permanent grants, wearable models or shared economy.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "0aa04973d2f11217d941d189f093a843cc6344ae"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR05.3",
@@ -377,9 +377,9 @@
       "status": "In progress",
       "deliverable": "Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit.",
       "acceptance": "Party/solo route clarity, collision parity, no sealed exit, independent art review.",
-      "evidence": "Separate native combat sandbox with field completion and proximity-gated Vault transition. Not a connected main-game dungeon or authored multi-room geometry.",
+      "evidence": "Brass Archive archaeological gallery added; Lantern Vault remains prior standalone prototype. Vault Custodian automaton catalog candidate, no new boss or multi-room dungeon implementation.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "0aa04973d2f11217d941d189f093a843cc6344ae"
+      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
     },
     {
       "id": "UR06.2",
