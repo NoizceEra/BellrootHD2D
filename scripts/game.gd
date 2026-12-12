@@ -785,7 +785,32 @@ func windgrass_interact()->bool:
 func exterior_services_allowed()->bool:
 	return plains_allowed() and load("res://scripts/underroot/great_plains_story.gd").campaign_complete(flags)
 
+func exterior_shop_id()->String:
+	if not exterior_services_allowed() or not started or not player.alive or in_combat() or dungeon.inside():return ""
+	return load("res://scripts/underroot/exterior_services.gd").shop_at(flags,player.global_position)
+
+func exterior_buy(region:String,item:String)->bool:
+	if not hud.windows.visible or hud.windows.mode!="exterior_provisions" or region=="" or exterior_shop_id()!=region:return false
+	var services=load("res://scripts/underroot/exterior_services.gd")
+	var old_bag:Dictionary=flags.bag.duplicate(true)
+	var old_coins:int=flags.coins
+	if not services.buy(flags,region,item):return false
+	if not save_game():
+		flags.bag=old_bag
+		flags.coins=old_coins
+		hud.toast("Purchase failed; your Chimes and items are unchanged.")
+		return false
+	sfx.play("ui_page")
+	hud.toast("Purchased "+Items.ITEMS[item].name)
+	return true
+
+func exterior_resume_profile()->bool:
+	var profile=load("res://scripts/underroot/campaign_profile.gd")
+	return profile.requested(OS.get_cmdline_user_args()) and underroot_charter_preview()
+
 func exterior_service_prompt()->String:
+	var shop:=exterior_shop_id()
+	if shop!="":return "[E]  Shop at "+str(load("res://scripts/underroot/exterior_services.gd").spec(shop).shop.name)
 	if not exterior_services_allowed() or not started or not player.alive or in_combat() or dungeon.inside():return ""
 	var s=load("res://scripts/underroot/exterior_services.gd")
 	var id:String=s.region(player.global_position)
@@ -799,6 +824,9 @@ func exterior_service_prompt()->String:
 
 func exterior_service_interact()->bool:
 	if exterior_service_prompt()=="" or input_locked():return false
+	if exterior_shop_id()!="":
+		hud.windows.open("exterior_provisions")
+		return true
 	var s=load("res://scripts/underroot/exterior_services.gd")
 	var id:String=s.region(player.global_position)
 	var site:Dictionary=s.site_at(id,player.global_position)
@@ -2113,6 +2141,10 @@ func save_game() -> bool:
 		pos = Willowmere.return_spot()
 	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
 	var save_flags:Dictionary=flags.duplicate(false)
+	var exterior_camp=load("res://scripts/underroot/exterior_services.gd")
+	var camp:String=exterior_camp.region(player.global_position) if player.alive and exterior_resume_profile() and not dungeon.inside() else ""
+	save_flags.erase(exterior_camp.CAMP_KEY)
+	if exterior_camp.camp_valid(camp,flags):save_flags[exterior_camp.CAMP_KEY]=camp
 	save_flags.gear_seen=album
 	save_flags.erase("underroot_expedition")
 	if not navigator_enabled():save_flags.erase("underroot_roads")
@@ -2224,6 +2256,12 @@ func load_game() -> bool:
 			e.visible = false
 	update_world()
 	var saved_position:=Vector3(d.pos[0],0,d.pos[1])
+	var services=load("res://scripts/underroot/exterior_services.gd")
+	var camp:Variant=flags.get(services.CAMP_KEY)
+	flags.erase(services.CAMP_KEY)
+	if exterior_resume_profile() and services.camp_valid(camp,flags) and world.region_stream.registry.enable_underroot_preview():
+		world.region_stream.ensure(camp)
+		if world.region_stream.live.has(camp):saved_position=services.camp_point(camp)
 	if preload("res://scripts/underroot/routes.gd").at(saved_position)!="":saved_position=Lebellia.RETURN
 	world.region_stream.update(saved_position)
 	world.room_stream.update(saved_position)

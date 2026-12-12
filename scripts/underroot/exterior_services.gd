@@ -5,6 +5,8 @@ const W=preload("res://scripts/underroot/windgrass_story.gd")
 const E=preload("res://scripts/underroot/exterior_story.gd")
 const KEY:="exterior_services"
 const LIMIT:=999
+const Items=preload("res://scripts/items.gd")
+const CAMP_KEY:="exterior_camp"
 static var _data:Dictionary={}
 static func catalog()->Dictionary:
 	if _data.is_empty():
@@ -71,3 +73,34 @@ static func objective(flags:Dictionary,id:String)->Array:
 	return [spec(id).title,("Return to " if row(flags,id).stage==3 else "Visit ")+str(site.name),center(id)+local(site)]
 static func rank(count:int)->String:
 	return "Road Friend" if count>=10 else "Trusted Helper" if count>=3 else "New Helper" if count>0 else "Unregistered"
+
+# Shops use established consumables and full existing list prices. The
+# commission rank unlocks the second offer, never grants free Chimes.
+static func shop_at(flags:Dictionary,pos:Vector3)->String:
+	var id:=region(pos)
+	if not eligible(flags,id):return ""
+	var shop:Dictionary=spec(id).shop
+	return id if pos.distance_to(center(id)+local(shop))<=1.8 else ""
+static func offers(flags:Dictionary,id:String)->Array:
+	if not eligible(flags,id):return []
+	var stock:Array=spec(id).shop.stock
+	return stock.duplicate() if row(flags,id).completed>=1 else stock.slice(0,1)
+static func can_buy(flags:Dictionary,id:String,item:String)->bool:
+	return item in offers(flags,id) and Items.ITEMS.has(item) and Items.ITEMS[item].kind=="use" and int(flags.get("coins",0))>=int(Items.ITEMS[item].value) and Items.count(flags,item)<99
+static func buy(flags:Dictionary,id:String,item:String)->bool:
+	if not can_buy(flags,id,item):return false
+	flags.coins-=int(Items.ITEMS[item].value)
+	Items.add(flags,item,1)
+	return true
+
+# Resume only from fixed known arrival pads, not arbitrary saved coordinates.
+# The main save position stays Lebellia for compatibility with older clients.
+static func camp_valid(value:Variant,flags:Dictionary)->bool:
+	if not value is String or not F.campaign_complete(flags):return false
+	if value==F.ID:return F.eligible(flags)
+	if value==W.ID:return W.eligible(flags)
+	return value in E.ids() and E.eligible(value,flags)
+static func camp_point(id:String)->Vector3:
+	if id==F.ID:return F.ARRIVAL+Vector3(3,0,-3)
+	if id==W.ID:return W.ARRIVAL+Vector3(3,0,-3)
+	return E.arrival(id)+Vector3(3,0,-3)

@@ -32,7 +32,19 @@
           "speech": "The dispatch is filed. Return to the courier desk to close your circuit."
         }
       ],
-      "finish": "Delivery recorded. Another courier can use the road with confidence."
+      "finish": "Delivery recorded. Another courier can use the road with confidence.",
+      "shop": {
+        "at": [
+          -30,
+          -5
+        ],
+        "name": "Rowan's roadside provisions",
+        "sheet": "fox_rowan_courier_cap_wand",
+        "stock": [
+          "budbell_tea",
+          "lantern_broth"
+        ]
+      }
     },
     "great_plains_windgrass": {
       "title": "Lantern Tenders",
@@ -65,7 +77,19 @@
           "speech": "The eastern lantern is clear. Report both checks at the duty board."
         }
       ],
-      "finish": "The watch log is complete. Thank you for keeping the lights burning."
+      "finish": "The watch log is complete. Thank you for keeping the lights burning.",
+      "shop": {
+        "at": [
+          -30,
+          8
+        ],
+        "name": "Windgrass supply wagon",
+        "sheet": "fox_rowan",
+        "stock": [
+          "budbell_tea",
+          "kilnwake"
+        ]
+      }
     },
     "briarwood_commons": {
       "title": "Seed and Lantern Workshop",
@@ -98,7 +122,19 @@
           "speech": "The packet is received and its receipt ready. Return to the seed store."
         }
       ],
-      "finish": "The seed store ledger is balanced. Your help keeps the commons supplied."
+      "finish": "The seed store ledger is balanced. Your help keeps the commons supplied.",
+      "shop": {
+        "at": [
+          -34,
+          -5
+        ],
+        "name": "Briarwood pantry",
+        "sheet": "woodland_squirrel",
+        "stock": [
+          "budbell_tea",
+          "lantern_broth"
+        ]
+      }
     },
     "highwind_ridge": {
       "title": "Ridge Weather Watch",
@@ -131,7 +167,19 @@
           "speech": "The sheltered road remains clear. File the report at the archive."
         }
       ],
-      "finish": "The weather report is filed. Travelers can consult the new observations."
+      "finish": "The weather report is filed. Travelers can consult the new observations.",
+      "shop": {
+        "at": [
+          -34,
+          -5
+        ],
+        "name": "Ridge trail supplies",
+        "sheet": "woodland_raven",
+        "stock": [
+          "kilnwake",
+          "lantern_broth"
+        ]
+      }
     }
   }
 }
