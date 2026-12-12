@@ -15,6 +15,7 @@ test("durable state and receipt survive connection/process-style reopen",()=>{
   a.equal(s.handle(A,request("req-1","underroot_archive",1)).code,"request_id_conflict");
   a.equal(s.handle(A,request("req-2","underroot_archive",0)).code,"stale_revision");
   a.equal(s.handle(A,request("req-3","underroot_archive",1)).ok,true);a.equal(s.read("A").revision,2);
+  a.equal(s.handle(A,request()).code,"stale_revision");
  }finally{if(s)s.close();rmSync(dir,{recursive:true,force:true})}
 });
 test("independent characters, forged fields and instance mismatch denied",()=>{
@@ -47,4 +48,19 @@ test("two storage connections cannot advance the same revision twice",()=>{
   a.equal(t.handle(A,request("req-2")).code,"stale_revision");
   a.equal(t.handle(A,request()).replayed,true);a.equal(t.read("A").revision,1);
  }finally{if(t)t.close();if(s)s.close();rmSync(dir,{recursive:true,force:true})}
+});
+
+test("receipt retention is bounded and pruned revisions cannot move again",()=>{
+ const {RECEIPT_WINDOW}=require("../underroot_travel_store_candidate");
+ const s=new CandidateTravelStore(":memory:");
+ try{
+  const A=peer();s.seed(A);
+  for(let i=0;i<RECEIPT_WINDOW+10;i++){
+   const target=i%2===0?"underroot_annex":"underroot_archive";
+   a.equal(s.handle(A,request("req-"+i,target,i)).ok,true);
+  }
+  a.equal(s.db.prepare("SELECT COUNT(*) AS n FROM receipts").get().n,RECEIPT_WINDOW);
+  a.equal(s.handle(A,request("req-0")).code,"stale_revision");
+  a.equal(s.read("A").revision,RECEIPT_WINDOW+10);
+ }finally{s.close()}
 });

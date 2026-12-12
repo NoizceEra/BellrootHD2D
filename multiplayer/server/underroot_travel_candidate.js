@@ -2,6 +2,16 @@
 // Candidate contract only: NOT wired to production presence, auth or database.
 // State must be supplied by a trusted authenticated server adapter, never by a client.
 const graph=require("./content/underroot_routes_candidate.json");
+const collision=require("./content/underroot_collision_candidate.json");
+// Conservative static floor/obstacle check, not a movement simulation.
+function clearArrival(region,p){
+ if(!Object.hasOwn(collision.regions,region))return false;
+ const r=collision.regions[region], c=collision.capsule;
+ if(!r||!point(p))return false;
+ const radius=c.radius,low=c.center_y-c.height/2,high=c.center_y+c.height/2;
+ const supported=r.boxes.some(b=>Math.abs(b.max[1])<.01&&p.x-radius>=b.min[0]&&p.x+radius<=b.max[0]&&p.z-radius>=b.min[2]&&p.z+radius<=b.max[2]);
+ return supported&&!r.boxes.some(b=>b.max[1]>low&&b.min[1]<high&&p.x+radius>b.min[0]&&p.x-radius<b.max[0]&&p.z+radius>b.min[2]&&p.z-radius<b.max[2]);
+}
 const PROTOCOL="underroot_travel_v1";
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const point=p=>p&&typeof p==="object"&&Number.isFinite(p.x)&&Number.isFinite(p.z);
@@ -34,6 +44,8 @@ function decide(state,request){
  if(Math.hypot(state.position.x-exit.x,state.position.z-exit.z)>graph.radius)return deny("out_of_range");
  const back=Object.keys(graph.links[target]).find(k=>graph.links[target][k]===source);
  if(!back)return deny("missing_return");
- return {ok:true,region:target,position:port(target,back),revision:state.revision+1,instanceId:state.instanceId,characterId:state.characterId};
+ const arrival=port(target,back);
+ if(!clearArrival(source,state.position)||!clearArrival(target,arrival))return deny("blocked_geometry");
+ return {ok:true,region:target,position:arrival,revision:state.revision+1,instanceId:state.instanceId,characterId:state.characterId};
 }
-module.exports={PROTOCOL,decide,port,allowed};
+module.exports={PROTOCOL,decide,port,allowed,clearArrival};

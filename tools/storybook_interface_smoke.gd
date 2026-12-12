@@ -213,6 +213,13 @@ func _run()->void:
 		check(win.visible and win.body.get_child_count()>=5,"Settings section "+section)
 	hud.close_menu_pages()
 	print("STORYBOOK_INTERFACE ",checks," checks, ",failures," failures")
+	world.process_mode=Node.PROCESS_MODE_DISABLED
+	game.sfx.music_on=false
+	game.sfx.set_process(false)
+	for child in world.find_children("*","AudioStreamPlayer",true,false):
+		child.stop()
+		child.stream=null
+	await create_timer(.5).timeout
 	world.queue_free()
 	await process_frame
 	quit(1 if failures else 0)

@@ -96,3 +96,26 @@ test("loopback sockets: separate authoritative sessions, stale replay and reconn
   await new Promise(r=>wss.close(r));await new Promise(r=>server.close(r));
  }
 });
+
+test("authored collision export agrees with every portal and rejects unsupported or blocked positions",()=>{
+ const {clearArrival}=require("../underroot_travel_candidate");
+ const c=require("../content/underroot_collision_candidate.json");
+ a.equal(clearArrival("__proto__",{x:0,z:0}),false);a.equal(c.schema,1);a.deepEqual(Object.keys(c.regions).sort(),Object.keys(graph.centers).sort());
+ let boxes=0;
+ for(const [id,r] of Object.entries(c.regions)){
+  boxes+=r.boxes.length;
+  a.deepEqual(r.center,[graph.centers[id][0],0,graph.centers[id][1]]);
+  a.deepEqual(Object.keys(r.ports).sort(),Object.keys(graph.links[id]).sort());
+  for(const [side,p] of Object.entries(r.ports)){
+   const at=port(id,side);
+   a.deepEqual(p.position,[at.x,0,at.z]);a.equal(p.target,graph.links[id][side]);a.equal(p.capsule_clear,true);
+   a.equal(clearArrival(id,at),true,id+" "+side);
+  }
+  a.equal(clearArrival(id,{x:0,z:0}),false);
+  a.equal(clearArrival(id,{x:NaN,z:0}),false);
+  for(const b of r.boxes.filter(b=>b.max[1]>.1&&b.min[1]<1.1)){
+   a.equal(clearArrival(id,{x:(b.min[0]+b.max[0])/2,z:(b.min[2]+b.max[2])/2}),false);
+  }
+ }
+ a.equal(boxes,75);
+});

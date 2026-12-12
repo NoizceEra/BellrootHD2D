@@ -4,6 +4,7 @@ const {DatabaseSync}=require("node:sqlite");
 const {decide,PROTOCOL}=require("./underroot_travel_candidate");
 const deny=code=>({ok:false,code});
 const exact=(x,keys)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const RECEIPT_WINDOW=32;
 const token=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x);
 class CandidateTravelStore{
  constructor(file){
@@ -32,7 +33,12 @@ class CandidateTravelStore{
    const prior=this.db.prepare("SELECT fingerprint,result FROM receipts WHERE character_id=? AND request_id=?").get(id,request.requestId);
    if(prior){
     this.db.exec("COMMIT");
-    return prior.fingerprint===fingerprint?{...JSON.parse(prior.result),replayed:true}:deny("request_id_conflict");
+    if(prior.fingerprint!==fingerprint)return deny("request_id_conflict");
+    const saved=JSON.parse(prior.result);
+    // A duplicate may acknowledge only the current committed transition.
+    // Never hand an old destination back to a reconnecting client.
+    if(saved.revision!==state.revision||saved.region!==state.region||saved.instanceId!==state.instanceId)return deny("stale_revision");
+    return {...saved,replayed:true};
    }
    const result=decide(state,{type:request.type,target:request.target,revision:request.revision});
    if(!result.ok){this.db.exec("ROLLBACK");return result}
@@ -40,6 +46,8 @@ class CandidateTravelStore{
    const update=this.db.prepare("UPDATE characters SET revision=?,state=? WHERE id=? AND revision=?").run(next.revision,JSON.stringify(next),id,state.revision);
    if(update.changes!==1){this.db.exec("ROLLBACK");return deny("stale_revision")}
    this.db.prepare("INSERT INTO receipts VALUES (?,?,?,?)").run(id,request.requestId,fingerprint,JSON.stringify(result));
+   // Bound retained IDs. A pruned old-revision request still fails CAS.
+   this.db.prepare("DELETE FROM receipts WHERE character_id=? AND CAST(json_extract(result,'$.revision') AS INTEGER)<=?").run(id,next.revision-RECEIPT_WINDOW);
    this.db.exec("COMMIT");
    return result;
   }catch(error){
@@ -48,4 +56,4 @@ class CandidateTravelStore{
   }
  }
 }
-module.exports={CandidateTravelStore};
+module.exports={CandidateTravelStore,RECEIPT_WINDOW};
