@@ -76,4 +76,37 @@ function createEncounters(region,instance){
  function snapshot(){return foes.map(f=>({id:f.id,x:f.pos.x,z:f.pos.z,windup:f.tell?{cast:f.tell.cast,origin:clone(f.tell.origin),axis:clone(f.tell.axis),remaining:Math.max(0,f.tell.until-elapsed)}:null}))}
  return Object.freeze({step,snapshot});
 }
-module.exports={ROSTER,contains,createEncounters};
+// Optional private transport integration: consume only snapshots accepted by
+// the existing authenticated candidate controller. This emits authoritative
+// encounter events for QA; it intentionally does not mutate player HP/rewards.
+function createEncounterPresence({clock=()=>0}={}){
+ const peers=new Map(),worlds=new Map();let last=clock();
+ function forget(peer){peers.delete(peer)}
+ function commit(peer,snap,current,send){
+  if(!peer.underrootExclusive||!current()||!snap?.ok||snap.characterId!==peer.characterId||!token(peer.id)||!token(snap.instanceId)||!Object.hasOwn(ROSTER,snap.region)||!clearArrival(snap.region,snap.position)||!Number.isSafeInteger(snap.revision)||snap.revision<0){forget(peer);return}
+  const previous=peers.get(peer);
+  if(previous&&previous.epoch===peer.selectionEpoch&&previous.revision>snap.revision)return;
+  if(!previous&&peers.size>=120)return;
+  peers.set(peer,{peer,epoch:peer.selectionEpoch,character:peer.characterId,revision:snap.revision,region:snap.region,instance:snap.instanceId,x:snap.position.x,z:snap.position.z,current,send});
+ }
+ function tick(){
+  const now=clock(),ms=now-last;if(!Number.isFinite(ms)||ms<50)return;last=now;
+  const groups=new Map();
+  for(const [peer,e] of peers){
+   if(!e.current()||peer.selectionEpoch!==e.epoch||peer.characterId!==e.character||!peer.underrootExclusive){forget(peer);continue}
+   const key=JSON.stringify([e.region,e.instance]);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(e);
+  }
+  for(const key of worlds.keys())if(!groups.has(key))worlds.delete(key);
+  for(const [key,group] of groups){
+   if(!worlds.has(key))worlds.set(key,createEncounters(group[0].region,group[0].instance));
+   const sim=worlds.get(key),actors=group.slice(0,30).map(e=>({id:e.peer.id,alive:true,region:e.region,instance:e.instance,x:e.x,z:e.z}));
+   const events=sim.step(ms,actors),foes=sim.snapshot();
+   const packet={type:"underroot_encounters",region:group[0].region,instance:group[0].instance,foes,events};
+   for(const e of group)try{e.send(packet)}catch{forget(e.peer)}
+  }
+ }
+ return Object.freeze({commit,forget,tick});
+}
+module.exports={ROSTER,contains,createEncounters,createEncounterPresence};

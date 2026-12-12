@@ -149,6 +149,24 @@ func _run()->void:
 				var old_max:float=e.max_hp
 				e.max_hp=100000.0
 				var tested_paths:=0
+				var matchup_count:=0
+				var targets:Array=[e]
+				# Isolated fixture opponents use the actual authored archetype bodies
+				# and damage pipeline; only one is alive per trial.
+				for foe_id in ["bonewatch","root_husk","sporeling","root_crawler","lantern_moth"]:
+					var opponent:=preload("res://scripts/enemy.gd").new()
+					opponent.game=g
+					g.world.region_stream.live.underroot_archive.root.add_child(opponent)
+					opponent.init_deep(foe_id,origin)
+					opponent.set_physics_process(false)
+					opponent.max_hp=100000.0
+					opponent.alive=false
+					opponent.collision_layer=0
+					opponent.collision_mask=0
+					g.enemies.append(opponent)
+					targets.append(opponent)
+				var prior_scale:=Engine.time_scale
+				Engine.time_scale=3.0
 				for kit in kits:
 					for first in paths.LIST[kit]:
 						var candidates:Array=[first]
@@ -174,15 +192,24 @@ func _run()->void:
 								check("advancement art equipped "+granted,Skills.equip(build,g.player.level,granted,4))
 								var ability:Dictionary=g.player.ability(4)
 								check("advancement art resolves "+granted,not ability.is_empty() and ability.has("kind") and ability.has("cost") and ability.has("cd"))
-							g.player.global_position=origin+Vector3(0,0,1.5)
-							e.global_position=origin
-							e.hp=e.max_hp
-							e.statuses.clear()
-							g.combat.cast(g.player,g.player.ability(0),e)
-							await create_timer(.65).timeout
-							check("advanced calling damages actual foe "+label,e.hp<e.max_hp)
+							for opponent in targets:
+								for other in targets:other.alive=other==opponent
+								g.player.global_position=origin+Vector3(0,0,1.5)
+								opponent.global_position=origin
+								opponent.hp=opponent.max_hp
+								opponent.statuses.clear()
+								g.combat.cast(g.player,g.player.ability(0),opponent)
+								await create_timer(.65).timeout
+								check("advanced calling damages actual foe "+label+"/"+str(opponent.get_meta("deep_foe")),opponent.hp<opponent.max_hp)
+								matchup_count+=1
 							tested_paths+=1
+				Engine.time_scale=prior_scale
+				for opponent in targets.slice(1):
+					g.enemies.erase(opponent)
+					opponent.queue_free()
+				e.alive=true
 				check("all 45 advancement branches",tested_paths==45)
+				check("all 270 base damage matchups",matchup_count==270)
 				g.player.builds=old_builds
 				g.player.level=old_level
 				e.max_hp=old_max

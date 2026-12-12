@@ -70,3 +70,44 @@ test("bounded movement never crosses authored collision or leash",()=>{
   }
  }
 });
+
+test("opt-in controller uses committed positions, filters disconnected peers and isolates instances",async()=>{
+ const {createUnderrootCandidateController}=require("../underroot_presence_candidate");
+ const {PROTOCOL}=require("../underroot_travel_candidate");
+ let time=0;
+ const rows=new Map(), packets=new Map();
+ const p=(id,world,x=754,z=408)=>{
+  const peer={id,accountId:id,characterId:id,selectionEpoch:1,underrootExclusive:true,underrootCandidate:true,underrootAuthExpiry:1000,inst:{dungeons:{locked:()=>false}},connected:true};
+  rows.set(id,{ok:true,characterId:id,instanceId:world,region,position:{x,z},revision:0});
+  packets.set(id,[]);
+  return peer;
+ };
+ const one=p("one","first"),two=p("two","first",752,408),three=p("three","second");
+ const adapter={snapshot:async(account)=>rows.get(account),step:async(account,character,instance,rev,dx,dz)=>{
+  const row=rows.get(account);
+  if(row.revision!==rev)return {ok:false,code:"stale_revision"};
+  const next={...row,revision:rev+1,position:{x:row.position.x+dx,z:row.position.z+dz}};
+  rows.set(account,next);return next;
+ }};
+ const c=createUnderrootCandidateController(adapter,{clock:()=>time,now:()=>time,encounters:true});
+ const defaultController=createUnderrootCandidateController(adapter,{clock:()=>time,now:()=>time});
+ const sendFor=peer=>msg=>packets.get(peer.id).push(msg);
+ const snapshot={type:"underroot_snapshot",protocol:PROTOCOL};
+ for(const peer of [one,two,three])a.ok((await c.handle(peer,snapshot,()=>peer.connected,sendFor(peer))).ok);
+ const tick=(n=1)=>{for(let i=0;i<n;i++){time+=100;c.tick()}};
+ tick();
+ const encounters=peer=>packets.get(peer.id).filter(p=>p.type==="underroot_encounters");
+ a.ok(encounters(one)[0].events.some(e=>e.id==="lantern_moth"&&e.kind==="tell"));
+ a.ok(encounters(three)[0].events.some(e=>e.id==="lantern_moth"&&e.kind==="tell"));
+ const moved=await c.handle(one,{type:"underroot_input",revision:0,seq:1,dx:-1,dz:0},()=>true,sendFor(one));
+ a.ok(moved.ok);
+ tick(15);
+ const first=encounters(one).flatMap(p=>p.events).find(e=>e.id==="lantern_moth"&&e.kind==="resolve");
+ const second=encounters(three).flatMap(p=>p.events).find(e=>e.id==="lantern_moth"&&e.kind==="resolve");
+ a.deepEqual(first.targets,[]);a.deepEqual(second.targets,["three"]);
+ a.ok(encounters(two).every(p=>p.instance==="first"));
+ const before=encounters(two).length;two.connected=false;tick(2);a.equal(encounters(two).length,before);
+ const defaultPackets=[];
+ await defaultController.handle(one,snapshot,()=>true,p=>defaultPackets.push(p));time+=100;defaultController.tick();
+ a.ok(defaultPackets.every(p=>p.type!=="underroot_encounters"));
+});

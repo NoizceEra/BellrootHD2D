@@ -6,6 +6,7 @@ const {PROTOCOL}=require("./underroot_travel_candidate");
 const {normalizeIntent}=require("./world_movement");
 const {performance}=require("node:perf_hooks");
 const {createExpeditionPresence}=require("./underroot_expedition_presence");
+const {createEncounterPresence}=require("./underroot_encounters_candidate");
 const deny=code=>({ok:false,code});
 const exact=(x,keys)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const token=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x);
@@ -25,9 +26,11 @@ function createUnderrootCandidateAdapter(db,{exchange=false,economy=false}={}){
   step:(account,character,instance,rev,dx,dz,ms)=>one("SELECT travel_qa.step($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,rev,dx,dz,ms])
  });
 }
-function createUnderrootCandidateController(adapter,{clock=()=>performance.now(),now=()=>Date.now()}={}){
+function createUnderrootCandidateController(adapter,{clock=()=>performance.now(),now=()=>Date.now(),encounters=false}={}){
  const state=new WeakMap(),inflight=new Set();
  const presence=createExpeditionPresence({now});
+ const encounterPresence=encounters?createEncounterPresence({clock}):null;
+ const publish=(peer,snap,current,send)=>{presence.commit(peer,snap,current,send);if(snap?.ok)encounterPresence?.commit(peer,snap,current,send)};
  async function handle(peer,msg,isCurrent,send=()=>{}){
   if(!peer.accountId||!peer.characterId||!peer.underrootCandidate||!Number.isFinite(peer.underrootAuthExpiry)||peer.underrootAuthExpiry*1000<=now())return deny("unauthorized");
   if(peer.pendingCharacter||peer.pendingSave||peer.worldRequests||peer.homePhase||peer.economyBusy||peer.partyId||peer.inst.dungeons.locked(peer)||peer.underrootBusy)return deny("busy");
@@ -54,10 +57,10 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
   try{
    const snap=await adapter.snapshot(account,character);
    if(!current())return null;
-   if(!snap.ok){presence.forget(peer);return snap;}
+   if(!snap.ok){presence.forget(peer);encounterPresence?.forget(peer);return snap;}
    if(type==="underroot_snapshot"){
     if(state.get(peer)?.epoch!==epoch)state.set(peer,{epoch,seq:-1,at:clock()});
-    presence.commit(peer,snap,current,send);
+    publish(peer,snap,current,send);
     return snap;
    }
    const old=state.get(peer);
@@ -66,7 +69,7 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
     const out=await (type==="underroot_travel"?adapter.travel(account,character,snap.instanceId,msg):type==="underroot_exchange"?adapter.exchange(account,character,snap.instanceId,msg):adapter.economy(account,character,snap.instanceId,msg));
     if(!current())return null;
     old.at=clock();
-    presence.commit(peer,out,current,send);
+    publish(peer,out,current,send);
     return out;
    }
    if(msg.seq<=old.seq)return deny("stale_input");
@@ -75,11 +78,11 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
    old.seq=msg.seq;old.at=clock();
    const out=await adapter.step(account,character,snap.instanceId,msg.revision,msg.dx,msg.dz,Math.min(elapsed,200));
    if(!current())return null;
-   presence.commit(peer,out,current,send);
+   publish(peer,out,current,send);
    return out;
   }catch{return current()?deny("storage_unavailable"):null}
   finally{peer.underrootBusy=false;inflight.delete(character)}
  }
- return Object.freeze({handle,exchangeEnabled:typeof adapter.exchange==="function",economyEnabled:typeof adapter.economy==="function",forget:peer=>presence.forget(peer),tick:()=>presence.tick()});
+ return Object.freeze({handle,exchangeEnabled:typeof adapter.exchange==="function",economyEnabled:typeof adapter.economy==="function",forget:peer=>{presence.forget(peer);encounterPresence?.forget(peer)},tick:()=>{presence.tick();encounterPresence?.tick()}});
 }
 module.exports={createUnderrootCandidateAdapter,createUnderrootCandidateController};
