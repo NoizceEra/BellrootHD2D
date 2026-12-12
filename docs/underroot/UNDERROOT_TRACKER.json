@@ -407,9 +407,9 @@
       "status": "In progress",
       "deliverable": "Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.",
       "acceptance": "Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.",
-      "evidence": "Session-scoped cooperative contributions now count only actual damage per authenticated identity, capped by remaining enemy HP; duplicate defeat denied, hard 30 participant cap and duplicate socket replacement tested. 11 focused encounter tests pass. Prior 37 private PG Vault checks and two-native-client shared region evidence retained. No durable payout bridge, complete shared Vault or authenticated two-client combat journey yet.",
+      "evidence": "Accelerated M17 swarm: three isolated workers completed scoped SQL, native view and protocol patches. Coordinator corrected target/replay/revision/locking contract. Real PostgreSQL authenticated WebSocket rehearsal 29/29 checks, two consented characters clear three durable stages and each receive one private brass_fragment claim, outsider denied, replay/expiry/reconnect and duplicate claims tested. Database stop/start preserves completion and two receipts; permission gate passes. 38 Node passes (one legacy native fixture skipped); native Vault view smoke and 73 contract checks pass. Fixture positions staged by harness, not walked native journey. Private claim ledger only; full native two-player combat, telegraphs/vitals, UR06.2 dependency, and independent acceptance remain. Field regression timed out; not counted.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
+      "candidate_sha": "4df7fc48b1bcb21606a022ef45716c8ccb907142"
     },
     {
       "id": "UR06.4",
@@ -422,9 +422,9 @@
       "status": "In progress",
       "deliverable": "Complete dungeon from entry to return with full solo and shared journeys.",
       "acceptance": "No double payout, grief lockout, checkpoint regression or inaccessible telegraph.",
-      "evidence": "Prior 176 combat checks, five actual round trips and 37 PG Vault checks retained; new 73 native contract checks and 11 server encounter tests pass. Complete shared dungeon journey, durable contribution/payout and independent certification remain.",
+      "evidence": "M17 private cooperative Vault authority now advances three persisted stages after server-computed strikes and records one unique private reward per eligible character. Actual signed WebSocket pair 29/29, restart and privilege checks pass, native view smoke and 73 local contract checks pass. Positions staged by fixture; full walked native entry/return, cooperative combat telegraphs/vitals and independent certification remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
+      "candidate_sha": "4df7fc48b1bcb21606a022ef45716c8ccb907142"
     },
     {
       "id": "UR07.1",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Three scoped workers delivered in breadth III, 31 Node regressions passed (one native OIDC skipped), 820 field, 19 view, 73 Vault contracts, companion model smoke and six audit selftests passed. Corrected initial integration type-inference failure then reran. Existing production gates and missing acceptance evidence remain HOLD.",
+      "evidence": "M17 three scoped workers returned code, coordinator reconciled contracts and verified 29 authenticated PG checks plus actual restart and permission boundary, 38 Node passes (one skipped), 73 native Vault contract checks and final native view smoke. Full native field regression timed out and is not a pass. Private candidate only; release gates remain open.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
+      "candidate_sha": "4df7fc48b1bcb21606a022ef45716c8ccb907142"
     },
     {
       "id": "UR07.2",
