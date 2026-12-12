@@ -329,12 +329,12 @@
         "UR04.2",
         "UR05.1"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks.",
       "acceptance": "Resource/coin conservation, drop rates, craft requirements and class viability audited.",
-      "evidence": "Authority closure: 174 native economy checks pass; original two barter offers now persistent via real native client. Shared gathering/crafting and class/economy balance remain.",
+      "evidence": "Economy closure: all 13 authored recipes/8 materials/10 gear exported from Godot; 156/156 local finite source and five calling weapon viability checks, 42/42 pooled SQL and 39/39 forge-only incl 14 native workbench checks; separate native gathering 8/8. Actual shared supply/visit/craft/equip/unequip and six survey steps with shared revision, exact deductions and rollback. Local verified; shared combat drops/stewardship/key awakening and full balance UR05.4 remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
+      "candidate_sha": "fb6c0b205f67517ede16fa2ddb309493bfbfd3de"
     },
     {
       "id": "UR05.3",
@@ -362,9 +362,9 @@
       "status": "In progress",
       "deliverable": "Measure full quest/profession path and solo/shared parity without mixing economies.",
       "acceptance": "No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.",
-      "evidence": "Deep closure: native progression/economy and representative combat rerun; full balance and independent economy gate remain.",
+      "evidence": "Economy closure: exact finite source/recipe audit and native private workbench pass. Optional resource sinks intentionally constrain choices; no economy changes. Full walked shared expedition, combat-derived drops, stewardship, awakening and owner balance review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "fb6c0b205f67517ede16fa2ddb309493bfbfd3de"
     },
     {
       "id": "UR06.1",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Authority closure: 3591 focused native checks, 78 pooled checks plus database restart pass. Full server 268 pass/2 legacy timing-related failures/1 skip; isolate and diagnose, no clean full-server gate. Fresh full Web, independent review remain. Full native 542/542 observed. Both failed legacy tests passed individually after concurrent QA finished (1/1 each). Load sensitivity is plausible; no clean combined rerun or root-cause resolution claimed.",
+      "evidence": "Economy closure: 156 source audit, 42 SQL, 39 forge incl 14 native, separate native gather8 pass. Full native-pair rehearsal and combined focus timed out; root cause unproven, broad regression and hosted/device acceptance remain HOLD.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
+      "candidate_sha": "fb6c0b205f67517ede16fa2ddb309493bfbfd3de"
     },
     {
       "id": "UR07.2",

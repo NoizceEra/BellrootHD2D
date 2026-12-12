@@ -344,7 +344,7 @@ Current evidence: The Roads That Remember playable native follow-up: three exist
 
 ### UR05.2 - Gathering, recipes and equipment
 
-Status: In progress | Owner: Economy
+Status: Local verified | Owner: Economy
 
 Dependencies: UR04.2, UR05.1
 
@@ -664,3 +664,8 @@ Current evidence: None recorded
 - UR07.1: Authority closure: 3591 focused native checks, 78 pooled checks plus database restart pass. Full server 268 pass/2 legacy timing-related failures/1 skip; isolate and diagnose, no clean full-server gate. Fresh full Web, independent review remain. Full native 542/542 observed.
 - 11 Local verified / 18 In progress / 6 Blocked / 0 Accepted. See AUTHORITY_CLOSURE.md.
 - UR07.1 follow-up: Both failed legacy tests passed individually after concurrent QA finished (1/1 each). Load sensitivity is plausible; no clean combined rerun or root-cause resolution claimed.
+
+## Economy closure (HOLD)
+- UR05.2: Economy closure: all 13 authored recipes/8 materials/10 gear exported from Godot; 156/156 local finite source and five calling weapon viability checks, 42/42 pooled SQL and 39/39 forge-only incl 14 native workbench checks; separate native gathering 8/8. Actual shared supply/visit/craft/equip/unequip and six survey steps with shared revision, exact deductions and rollback. Local verified; shared combat drops/stewardship/key awakening and full balance UR05.4 remain.
+- UR05.4: Economy closure: exact finite source/recipe audit and native private workbench pass. Optional resource sinks intentionally constrain choices; no economy changes. Full walked shared expedition, combat-derived drops, stewardship, awakening and owner balance review remain.
+- UR07.1: Economy closure: 156 source audit, 42 SQL, 39 forge incl 14 native, separate native gather8 pass. Full native-pair rehearsal and combined focus timed out; root cause unproven, broad regression and hosted/device acceptance remain HOLD.

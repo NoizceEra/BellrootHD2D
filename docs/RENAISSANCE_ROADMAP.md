@@ -283,3 +283,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot account and provision authority closure
 - e8a3a36fe604ee1328a180fd2a6b7fdad212631a; 78 integrated checks plus restart and 3591 focused native checks pass; full server 268 pass/2 fail/1 skip. UR05.3 local verified; 11/18/6; HOLD. See docs/underroot/AUTHORITY_CLOSURE.md.
+
+### Underroot economy closure
+- fb6c0b205f67517ede16fa2ddb309493bfbfd3de; UR05.2 locally verified, 12/17/6, 156 local and 42 SQL plus 39 forge and native gather8 evidence. Broader timeouts and release HOLD retained.

@@ -27,3 +27,6 @@ Explicit scratch-profile native-only loopback capability using actual WorldPrese
 
 ## Private pooled account/provision authority
 Real isolated PostgreSQL accounts and expedition storage in one cluster; SQL active-account/character binding and restricted inner functions. Exclusive native provision capability uses existing merchant and shared travel revision. Fixed day spot in private QA. No public activation or shared crafting/health/Vault. See AUTHORITY_CLOSURE.md.
+
+## Private authored economy contract
+Godot-exported sites, gather yields, recipes and quest prerequisites; server-owned supplies and equipment under the same account/instance/revision as movement. Private native QA only; no public combat or permanent reward changes. See ECONOMY_CLOSURE.md.

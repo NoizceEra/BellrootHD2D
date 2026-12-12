@@ -1,0 +1,19 @@
+# Underroot UR05.2 — economy closure
+Date: 2026-12-12. Implementation fb6c0b205f67517ede16fa2ddb309493bfbfd3de. Parent 69dab3ce5f757ebf34031c1caf22414371366547. Private candidate, not a live migration. Original roadmap and content scope frozen.
+
+## Delivered
+- Deterministic Godot export/check of eight materials, thirteen existing recipes (twelve plus quest key), ten equipment pieces, two gather sites and six quest steps; no recipe prices, yields, story or item changes.
+- Account-bound PostgreSQL economy_action with shared position/supply revision, authored site and radius, fixed yields, quest prerequisites, exact recipe deduction, owned/class-compatible equip, unequip, bounded replay receipts and rollback. Existing barter shares balances and revision. Snapshot acquires share lock so it cannot mix position and supplies from different commits. Worker cannot alter contract or direct state.
+- Existing WorldPresence and actual interaction/Accord workbench buttons route through private exclusive QA protocol. Native client validates supplies, quest/recipe IDs and equipment; displayed inventory is isolated from normal save/rewards. No normal currency change. Shared combat remains deliberately unavailable; equipment selections recorded, not yet applied to shared damage. No new story or recipes.
+- Studio Swarm 8-task manifest validated. Three advisory jobs attempted, parent timed out, no completed worker reports claimed. SentinelX shell timeouts required authorized Remote Desktop Commander fallback; 98% monthly usage notice. No paid upgrades.
+
+## Verification
+- Godot export/check passed (13 recipes, 8 materials, 10 gear, 4 site regions).
+- Native source audit 156/156: five calling kits have reachable weapon(s) from ordinary gathering, exact deductions, finite drop/care/barter sources, repair key still obtainable, replay-safe ledger. Defeat inputs are ledger fixtures, not a new combat test. Initial audit 4 failures because it demanded a sabre after exhausting optional rootglass donations; corrected to test its valid earlier crafting path, not changed game balance.
+- SQL-only focused PostgreSQL 42/42. All thirteen recipes, six authored survey steps, exact deductions, concurrent equip CAS, forged owner/instance/proximity, no duplicate and rollback/retry. Isolated recipe cases use admin fixture ingredient grants, not gameplay drop grants.
+- Native gathering subrun 8/8, in an earlier focused run that later hit workbench process timeout. Actual spring interaction and fixed yields verified; positions placed by harness at authored sites, not full walked route.
+- Native forge-only focused 39/39 including 14/14 nested real native workbench actions: auto lantern, actual craft/equip/unequip buttons, disabled duplicate, exact balances, local ledger untouched and safe exit. Combined gathering+forge run timed out; isolated runs passed. Earlier harness boolean/regex typo corrected. Broad pair regression timed out before economy tests; root cause not established. Fresh full native/server/browser not run, previous release holds retained.
+- UR05.2 local implementation and original resource/recipe/class audit gate met. Mark Local verified only; shared combat-derived drops, stewardship, key awakening, complete walked shared economy and balance gate UR05.4 remain open. No shared battle bonuses or permanent inventory authority claimed. UR03 remaining visual/shared-service gates not addressed. No production activation, deployment, push or live data changes.
+
+## Reproduction
+UR_QA_POOLED=1 UR_QA_ECONOMY_ONLY=1 UR_QA_SQL_ONLY=1 or UR_QA_FORGE_ONLY=1, run tools/underroot_pg_presence_rehearsal.sh in WSL with existing Godot and Node env. Separate native tools/underroot_economy_source_audit.gd and tools/underroot_economy_contract.gd. Do not interpret focused modes as full suite.

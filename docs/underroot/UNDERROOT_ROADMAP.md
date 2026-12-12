@@ -27,7 +27,7 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 | UR04.3 | Field notes, secrets and companion discovery | Gameplay | UR04.1, UR03.2 | In progress | Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts. **Gate:** Account/character scope explicit; replay-safe; local history never grants shared entitlement. |
 | UR04.4 | Exploration and encounter gate | QA | UR04.2, UR04.3 | In progress | Independent native, browser and local two-client field expedition with performance capture. **Gate:** No path trap, offscreen runaway, forged reward or regional weather switch. |
 | UR05.1 | Quest chain and optional stewardship | Narrative | UR03.4, UR04.1 | Local verified | Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes. **Gate:** Branch flags validated; no lore contradiction, repeat reward or mandatory grind. |
-| UR05.2 | Gathering, recipes and equipment | Economy | UR04.2, UR05.1 | In progress | 8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks. **Gate:** Resource/coin conservation, drop rates, craft requirements and class viability audited. |
+| UR05.2 | Gathering, recipes and equipment | Economy | UR04.2, UR05.1 | Local verified | 8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks. **Gate:** Resource/coin conservation, drop rates, craft requirements and class viability audited. |
 | UR05.3 | Durable authority and recovery | Multiplayer | UR05.2, UR04.3 | Local verified | Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence. **Gate:** Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback. |
 | UR05.4 | Progression balance and economy gate | QA | UR05.3, UR04.4 | In progress | Measure full quest/profession path and solo/shared parity without mixing economies. **Gate:** No infinite loop or dominant mandatory gear; owner balance review; ledger evidence. |
 | UR06.1 | Dungeon: The Lantern Vault | World | UR04.4, UR05.1 | Local verified | Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit. **Gate:** Party/solo route clarity, collision parity, no sealed exit, independent art review. |
@@ -280,3 +280,6 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 
 ## Account and provision authority closure (HOLD)
 - UR05.3 locally verified; 11 local verified / 18 in progress / 6 blocked / 0 Accepted. Real pooled account and native barter integration passed. Full server has two unresolved legacy timing failures; no release. See AUTHORITY_CLOSURE.md.
+
+## Economy closure (HOLD)
+- UR05.2 local verified; 12 local verified / 17 in progress / 6 blocked / 0 Accepted. Original scope unchanged; shared combat/economy balance and release gates remain. See ECONOMY_CLOSURE.md.
