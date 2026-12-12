@@ -1,5 +1,5 @@
 extends Node
-## Synthesised sound effects and a quiet ambient loop. No audio files.
+## Original regional music, synthesised cues and safe procedural fallback.
 
 const RATE := 22050
 var volume := 0.7
@@ -10,7 +10,7 @@ var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
-const SETTLEMENT_TRACKS:={"village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
+const SETTLEMENT_TRACKS:={"root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
 var fade := 1.0
@@ -199,6 +199,9 @@ func play(name: String) -> void:
 		match name:
 			"steamveil":streams[name]=_notes([523.0,698.5,932.3],.075,.18)
 			"cinderwind":streams[name]=_notes([392.0,587.3,784.0],.065,.20)
+			"refuge_rest":streams[name]=_notes([196.0,246.94,293.66],.18,.085)
+			"refuge_exchange":streams[name]=_notes([293.66,392.0,493.88],.085,.09)
+			"refuge_archive":streams[name]=_bell(392.0,.42,.09)
 			"unaa_awake":streams[name]=_notes([261.63,392.0,523.25,659.25],.19,.13)
 			_:return
 	var p := players[next]

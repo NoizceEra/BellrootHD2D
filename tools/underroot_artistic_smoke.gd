@@ -37,7 +37,12 @@ func _run()->void:
 	for id in R.IDS:themes[S.theme_for(R.NAMES[id])]=true
 	check("four original themes",themes.size()==4 and not themes.has("village"))
 	for key in themes:
-		var w:AudioStreamWAV=g.sfx._regional_stream(key)
+		if key=="root_hearth":
+			var score:AudioStream=g.sfx._regional_stream(key)
+			check("original hearth score is imported",score is AudioStreamOggVorbis)
+			check("original hearth score loops",score is AudioStreamOggVorbis and score.loop)
+			check("hearth score duration",absf(score.get_length()-32.0)<.1)
+		var w:AudioStreamWAV=g.sfx._ambient(key)
 		check("loop "+key,w.loop_mode==AudioStreamWAV.LOOP_FORWARD and w.loop_end==211680)
 		check("quiet seam "+key,abs(w.data.decode_s16(0))<8 and abs(w.data.decode_s16(w.data.size()-2))<8)
 		check("audio length "+key,w.data.size()==423360)
@@ -99,6 +104,9 @@ func _run()->void:
 			check("no extra lights "+id,decor.find_children("*","OmniLight3D",true,false).is_empty())
 			print("ART_BUDGET ",id," lite=",lite," extra_meshes=",count," total=",node.find_children("*","MeshInstance3D",true,false).size())
 			node.free()
+	for cue in ["refuge_rest","refuge_exchange","refuge_archive"]:
+		g.sfx.play(cue)
+		check("original scene cue "+cue,g.sfx.streams.get(cue) is AudioStreamWAV and g.sfx.streams[cue].get_length()>0.0)
 	g.sfx.set_music(false)
 	check("muted",g.sfx.music.volume_db<=-79)
 	g.sfx.set_region("Hushbell Hollow")

@@ -106,15 +106,15 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
     if(expectedPeer)config.peer=expectedPeer;if(mode)config.mode=mode;
     fs.writeFileSync(file,JSON.stringify(config));
    const out=await new Promise((resolve,reject)=>{
-    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script",mode?"res://tools/underroot_pg_economy_native.gd":barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
+    const child=spawn(process.env.GODOT_QA_BIN,["--headless",...(mode==="refuge-pair"?["--max-fps","30"]:[]),"--path",path.resolve(__dirname,"../../.."),"--script",mode==="refuge-pair"?"res://tools/underroot_refuge_pair.gd":mode?"res://tools/underroot_pg_economy_native.gd":barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
     let log="";
     child.stdout.on("data",x=>log+=x);child.stderr.on("data",x=>log+=x);
-    const timer=setTimeout(()=>{console.log(log.trim());child.kill();reject(Error("native probe timeout"))},mode==="forge"?75000:45000);
+    const timer=setTimeout(()=>{console.log(log.trim());child.kill();reject(Error("native probe timeout"))},mode==="refuge-pair"?125000:mode==="forge"?75000:45000);
     child.once("error",e=>{clearTimeout(timer);reject(e)});
     child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
    });
     console.log(out.log.trim());
-    return out.code===0&&(mode?/NATIVE_PG_ECONOMY (8|14) checks, 0 failures/:barter?/NATIVE_PG_BARTER 24 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
+    return out.code===0&&(mode==="refuge-pair"?/NATIVE_REFUGE_PAIR 31 checks, 0 failures/:mode?/NATIVE_PG_ECONOMY (8|14) checks, 0 failures/:barter?/NATIVE_PG_BARTER 24 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
    }finally{fs.rmSync(dir,{recursive:true,force:true})}
   }
   async function exerciseEconomy(aid){
@@ -193,6 +193,33 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   }
  try{
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
+  if(process.env.UR_QA_REFUGE_PAIR==="1"){
+   a.ok(pool,"pooled mode required");
+   const pair=[];
+   for(const [subject,handle] of [["refuge_a","RefugeA"],["refuge_b","RefugeB"]]){
+    const account=await repo.ensureAccount(idp.issuer,subject),character=await repo.createCharacter(account,handle,"bow");
+    await seed(account,character.character_id,"world-refuge-pair",[]);
+    await psql("UPDATE travel_qa.characters SET region='underroot_landing',x=666,z=300 WHERE character_id="+literal(character.character_id)+"; INSERT INTO travel_qa.supplies(character_id,pearl,rootglass) VALUES("+literal(character.character_id)+",2,1);",false);
+    pair.push({subject,handle,account,character:character.character_id});
+   }
+   const results=await Promise.allSettled(pair.map((p,i)=>runNative(p.subject,p.character,pair[1-i].handle,false,"refuge-pair")));
+   console.log("REFUGE_PAIR_RESULTS",JSON.stringify(results));
+   check("both actual native clients finish supported Refuge journey",results.every(r=>r.status==="fulfilled"&&r.value===true));
+   for(const c of pair){
+    const out=await adapter.snapshot(c.account,c.character);
+    check("returned authoritative landing "+c.handle,out.ok&&out.region==="underroot_landing"&&out.revision>2);
+    check("exact persistent resupply "+c.handle,out.supplies.silt_pearl===1&&out.supplies.lantern_resin===1&&out.supplies.rootglass===0&&out.supplies.reed_fibre===1);
+    check("stale route revision rejected after later movement "+c.handle,(await adapter.travel(c.account,c.character,"world-refuge-pair",travel("underroot_refuge",0,"new-stale"))).code==="stale_revision");
+    const receipt=JSON.parse(await psql("SELECT jsonb_build_object('requestId',request_id,'revision',expected_revision)::text FROM travel_qa.receipts WHERE character_id="+literal(c.character)+" AND target='underroot_landing' ORDER BY expected_revision DESC LIMIT 1;",false));
+    const request=travel("underroot_landing",receipt.revision,receipt.requestId);
+    const replay=await adapter.travel(c.account,c.character,"world-refuge-pair",request);
+    check("actual return receipt replay is idempotent "+c.handle,replay.ok&&replay.replayed===true&&replay.revision===out.revision&&replay.region===out.region&&replay.supplies.silt_pearl===1);
+    check("altered return receipt denied "+c.handle,(await adapter.travel(c.account,c.character,"world-refuge-pair",{...request,target:"underroot_refuge"})).code==="request_id_conflict");
+   }
+   check("normal inventory untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_inventory")).rows[0].n===0);
+   console.log("PG_REFUGE_PAIR "+checks+" checks, 0 failures");
+   return;
+  }
   if(process.env.UR_QA_REFUGE_ONLY==="1"){
    a.ok(pool,"pooled mode required");
    const ea=await repo.ensureAccount(idp.issuer,"refuge"),ec=await repo.createCharacter(ea,"BarterNative","bow");

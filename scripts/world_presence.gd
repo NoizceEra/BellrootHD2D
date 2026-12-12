@@ -1739,6 +1739,7 @@ func _qa_receive(data:Dictionary)->void:
 				if not qa_ready or data.get("code") in ["unauthorized","storage_unavailable","stale_revision"]:qa_end(str(data.get("code","denied")))
 				return
 			if not _qa_apply_state(data):qa_end("invalid state");return
+			if data.get("action")=="underroot_exchange" and not data.get("replayed",false):game.sfx.play("refuge_exchange")
 			if data.get("action")=="underroot_economy":
 				if qa_economy_site()=="forge" and "lantern_craft" in qa_economy.get("done",[]) and not game.hud.windows.visible:
 					game.hud.windows.open("underroot_workbench")

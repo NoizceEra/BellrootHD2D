@@ -1,0 +1,12 @@
+# Bellroot original audio workflow
+Adopted December 12, 2026 at owner's request. Consult D:/ai-studio/_system/agents/skills/local-music-generation/SKILL.md before composing/rendering. Apply to each existing region, event, interaction and scene as appropriate; no new roadmap checkpoints.
+
+1. Write a scene-specific audio brief: narrative role, mood, motif, timbre, ambient density, tempo, event triggers and silence.
+2. Check licenses before using a model or sample. MusicGen/AudioGen and other noncommercial models are prototypes only; no unapproved model output or third-party samples in release assets. Do not assume a model is cleared for shipping. Original synthesis can avoid model restrictions; owner rights review still required.
+3. On DEFIANT use CPU-friendly sequential jobs, no concurrent heavy generation or duplicate agent jobs. Preserve authored score, seed, provenance and reproducible command. No downloads or gated license acceptance without authorization.
+4. For game loops use the skill's loopify.py stage, check seam, clipping, level, spectral distribution, file size and actual in-engine loop flag. Tune level for Bellroot's mix rather than indiscriminately normalize all music to -16 dBFS. Keep sound cues brief and quiet. Respect music mute, sound volume, cache limits, transitions and procedural fallback.
+5. Include audio checks in focused scene regression; owner listening and independent release rights approval remain distinct from objective technical checks.
+
+## Hearth Beneath the Roots
+Original deterministic procedural score (tools/compose_refuge_theme.py), G major, 8 bars at composed 60 BPM, no samples or model output. Soft piano, wood bell, bass and brushed noise. Raw 33.5 seconds with repeated head, processed through 1.5-second equal-power loopify to 32.0 seconds, -23 dBFS RMS, -10.02 dBFS peak. 32 kHz mono OGG, 194921 bytes. Power-spectrum centroid 258.6 Hz; 64.68% energy below 300 Hz; 0.00018% above 5 kHz. Deliberately very warm/dark; listening review pending. Score tempo is authored, not an unreliable measured onset BPM. PCM seam delta 0.000092. Original generated composition intended for Bellroot; owner acceptance/rights review pending. The original non-commercial models were not used.
+Track: art/ambience/root_hearth.ogg. Shared existing root_hearth theme for Rootside Refuge and Silt Accord. Original synth cues for successful rest and barter, and archive reading. Existing procedural loops remain as fallback. Source and mastering workflow retained, not raw intermediates in the game.

@@ -493,6 +493,7 @@ func underroot_exchange(id:String)->bool:
 		if restored!=null:deep_progress=restored
 		hud.toast("Supply exchange checkpoint failed; supplies retained")
 		return false
+	sfx.play("refuge_exchange")
 	return true
 func underroot_steward_allowed(id:String)->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
@@ -531,6 +532,7 @@ func shared_refuge_interact()->bool:
 	if service=="hearth":
 		hud.toast("Shared rest is not enabled in this survey. Solo health is unchanged.")
 	elif service=="survey_archive":
+		sfx.play("refuge_archive")
 		hud.show_dialog("Survey archive","Shared survey steps recorded: %d. This record is read-only." % shared_presence.qa_economy.get("done",[]).size())
 	else:
 		var person:Dictionary=preload("res://scripts/underroot/refuge_life.gd").PEOPLE[service]
@@ -545,6 +547,7 @@ func underroot_rest()->bool:
 	if routes.at(player.global_position)!="underroot_refuge" or not refuge.at_service("rest",player.global_position-routes.CENTERS.underroot_refuge):return false
 	player.hp=player.max_hp
 	player.mana=player.max_mana
+	sfx.play("refuge_rest")
 	hud.toast("Rested at Keeper Fen's hearth")
 	return true
 
@@ -850,6 +853,7 @@ func underroot_interact()->bool:
 			underroot_rest()
 			return true
 		if refuge.at_service("archive",local):
+			sfx.play("refuge_archive")
 			if unaa_awake():hud.windows.open("unaa_archive")
 			else:hud.windows.open("journal","",3)
 			return true
