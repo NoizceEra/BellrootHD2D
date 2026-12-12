@@ -1853,7 +1853,8 @@ func _qa_receive(data:Dictionary)->void:
 					return
 				if data.get("action")=="underroot_vault":
 					qa_vault_refresh_at=Time.get_ticks_msec()+500
-					if not data.get("code") in ["attack_cooldown","cooldown"]:game.hud.toast("Vault: "+str(data.get("code","denied")).replace("_"," "))
+					if data.get("code")=="await_party":game.hud.toast("Hold the final blow — give your ally a chance.")
+					elif not data.get("code") in ["attack_cooldown","cooldown"]:game.hud.toast("Vault: "+str(data.get("code","denied")).replace("_"," "))
 				if not qa_ready or data.get("code") in ["unauthorized","storage_unavailable","stale_revision"]:qa_end(str(data.get("code","denied")))
 				return
 			if data.get("action")=="underroot_attack":

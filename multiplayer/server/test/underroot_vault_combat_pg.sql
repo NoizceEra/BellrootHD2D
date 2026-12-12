@@ -21,6 +21,7 @@ BEGIN
   IF out->>'code' IS DISTINCT FROM 'consent_required' THEN RAISE EXCEPTION 'solo attack %',out; END IF; checks:=checks+1;
   out:=travel_qa.vault_action(b::text,cb::text,run,0,'consent_b','consent','');
   IF out->'vault_state'->>'ready' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'consent b %',out; END IF; checks:=checks+1;
+  UPDATE travel_qa.vault_members SET last_seen_at=NULL WHERE character_id=cb::text;
   rev:=1;
   FOR stage IN 0..2 LOOP
    CASE stage WHEN 0 THEN t:='vault_listener';x0:=1138;z0:=405;maxhp:=48;
@@ -130,4 +131,35 @@ BEGIN
  IF out->>'ok' IS DISTINCT FROM 'true' OR out->>'region' IS DISTINCT FROM 'underroot_annex' THEN RAISE EXCEPTION 'expired return lockout %',out;END IF;checks:=checks+1;
  IF has_function_privilege('travel_worker','travel_qa.vault_clock(text,text,text)','EXECUTE') OR has_table_privilege('travel_worker','travel_qa.vault_members','UPDATE') OR has_function_privilege('authenticated','travel_qa.vault_step(text,text,text,bigint,float8,float8,integer)','EXECUTE') THEN RAISE EXCEPTION 'unsafe grants';END IF;checks:=checks+3;
  RAISE NOTICE 'VAULT_HAZARD_PG % checks, 0 failures',checks;
+END $$;
+
+
+DO $$
+DECLARE a uuid:=gen_random_uuid();b uuid:=gen_random_uuid();ca uuid:=gen_random_uuid();cb uuid:=gen_random_uuid();run text:='pace-run';out jsonb;checks int:=0;
+BEGIN
+ INSERT INTO public.player_accounts(account_id) VALUES(a),(b);
+ INSERT INTO public.player_characters(character_id,account_id,handle,calling) VALUES(ca,a,'PaceA','bow'),(cb,b,'PaceB','bow');
+ INSERT INTO travel_qa.characters(character_id,account_id,instance_id,revision,region,x,z,charter,memory) VALUES
+ (ca::text,a::text,run,0,'underroot_vault',1138,405,true,'["boot","accord_ledger","memorial_register","annex_index"]'),
+ (cb::text,b::text,run,0,'underroot_vault',1138,405,true,'["boot","accord_ledger","memorial_register","annex_index"]');
+ INSERT INTO travel_qa.vault_runs(instance_id,expires_at,next_cast_at) VALUES(run,now()+interval '1 hour',now()+interval '1 hour');
+ INSERT INTO travel_qa.vault_members(instance_id,account_id,character_id) VALUES(run,a::text,ca::text),(run,b::text,cb::text);
+ PERFORM travel_qa.vault_action(a::text,ca::text,run,0,'consent_a','consent','');
+ PERFORM travel_qa.vault_action(b::text,cb::text,run,0,'consent_b','consent','');
+ PERFORM travel_qa.vault_action(b::text,cb::text,run,1,'state','state','');
+ UPDATE travel_qa.vault_runs SET hp=10,first_strike_at=clock_timestamp()-interval '2 seconds' WHERE instance_id=run;
+ UPDATE travel_qa.vault_members SET contribution=1 WHERE character_id=ca::text;
+ out:=travel_qa.vault_action(a::text,ca::text,run,1,'early_finish','strike','vault_listener');
+ IF out->>'code' IS DISTINCT FROM 'await_party' THEN RAISE EXCEPTION 'missing bounded party protection %',out;END IF;checks:=checks+1;
+ IF (SELECT hp FROM travel_qa.vault_runs WHERE instance_id=run)<>10 OR (SELECT revision FROM travel_qa.characters WHERE character_id=ca::text)<>1 THEN RAISE EXCEPTION 'denial mutated health/revision';END IF;checks:=checks+2;
+ out:=travel_qa.vault_action(b::text,cb::text,run,1,'partner_finishes','strike','vault_listener');
+ IF out->'vault_state'->>'stage' IS DISTINCT FROM '1' OR out->'vault_state'->>'contribution' IS DISTINCT FROM '1' THEN RAISE EXCEPTION 'partner cannot finish %',out;END IF;checks:=checks+2;
+ IF (SELECT first_strike_at FROM travel_qa.vault_runs WHERE instance_id=run) IS NOT NULL THEN RAISE EXCEPTION 'grace not reset';END IF;checks:=checks+1;
+ UPDATE travel_qa.characters SET x=1150,z=405 WHERE instance_id=run;
+ UPDATE travel_qa.vault_runs SET hp=10,first_strike_at=clock_timestamp()-interval '9 seconds',next_cast_at=clock_timestamp()+interval '1 hour' WHERE instance_id=run;
+ UPDATE travel_qa.vault_members SET contribution=3 WHERE character_id=ca::text;
+ PERFORM travel_qa.vault_action(b::text,cb::text,run,2,'state','state','');
+ out:=travel_qa.vault_action(a::text,ca::text,run,1,'finish_after_grace','strike','vault_relay');
+ IF out->'vault_state'->>'stage' IS DISTINCT FROM '2' THEN RAISE EXCEPTION 'idle partner grief lockout %',out;END IF;checks:=checks+1;
+ RAISE NOTICE 'VAULT_PACING_PG % checks, 0 failures',checks;
 END $$;

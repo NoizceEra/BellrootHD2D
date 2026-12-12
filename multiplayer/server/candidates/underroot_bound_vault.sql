@@ -6,6 +6,7 @@ CREATE TABLE travel_qa.vault_runs (
  expires_at timestamptz NOT NULL,
  stage integer NOT NULL DEFAULT 0 CHECK (stage BETWEEN 0 AND 3),
  hp integer NOT NULL DEFAULT 48 CHECK (hp BETWEEN 0 AND 80),
+ first_strike_at timestamptz,
  cast_id bigint NOT NULL DEFAULT 0 CHECK(cast_id BETWEEN 0 AND 9007199254740990),
  cast_stage integer CHECK(cast_stage BETWEEN 0 AND 2),
  cast_phase_two boolean NOT NULL DEFAULT false,
@@ -244,12 +245,23 @@ BEGIN
   IF last_at IS NOT NULL AND now_at-last_at<cooldown*interval '1 millisecond' THEN RETURN travel_qa.denied('attack_cooldown'); END IF;
   IF r.hp<=0 THEN RETURN travel_qa.denied('invalid_state'); END IF;
   next_hp:=greatest(0,r.hp-damage);
+  -- Give an actively present partner a bounded window to participate.
+  -- No hard ready barrier: an absent or deliberately idle partner cannot
+  -- permanently prevent completion. Only the potential finishing hit waits.
+  IF next_hp=0 AND coalesce(r.first_strike_at,now_at)>now_at-interval '8 seconds'
+   AND EXISTS(SELECT 1 FROM travel_qa.vault_members vm
+    JOIN travel_qa.characters c ON c.character_id=vm.character_id AND c.account_id=vm.account_id AND c.instance_id=vm.instance_id
+    JOIN public.player_accounts a ON a.account_id::text=vm.account_id AND a.status='active'
+    WHERE vm.instance_id=p_instance AND vm.character_id<>p_character AND vm.consented AND vm.hp>0
+     AND vm.last_seen_at>=now_at-interval '4 seconds' AND c.region='underroot_vault' AND c.alive
+     AND (vm.contribution & (1<<r.stage))=0)
+   THEN RETURN travel_qa.denied('await_party'); END IF;
   UPDATE travel_qa.vault_members SET contribution=contribution|(1<<r.stage) WHERE instance_id=p_instance AND character_id=p_character;
   INSERT INTO travel_qa.vault_cooldowns VALUES(p_instance,p_character,now_at) ON CONFLICT(instance_id,character_id) DO UPDATE SET last_strike_at=EXCLUDED.last_strike_at;
   IF next_hp=0 THEN
    next_stage:=r.stage+1;
-   UPDATE travel_qa.vault_runs SET stage=next_stage,hp=CASE next_stage WHEN 1 THEN 60 WHEN 2 THEN 80 ELSE 0 END,cast_due=NULL,cast_stage=NULL,next_cast_at=clock_timestamp()+interval '1 second' WHERE instance_id=p_instance;
-  ELSE UPDATE travel_qa.vault_runs SET hp=next_hp WHERE instance_id=p_instance; END IF;
+   UPDATE travel_qa.vault_runs SET stage=next_stage,hp=CASE next_stage WHEN 1 THEN 60 WHEN 2 THEN 80 ELSE 0 END,cast_due=NULL,cast_stage=NULL,first_strike_at=NULL,next_cast_at=clock_timestamp()+interval '1 second' WHERE instance_id=p_instance;
+  ELSE UPDATE travel_qa.vault_runs SET hp=next_hp,first_strike_at=coalesce(first_strike_at,now_at) WHERE instance_id=p_instance; END IF;
  ELSE
   IF r.stage<>3 OR m.contribution=0 OR NOT m.consented THEN RETURN travel_qa.denied('ineligible'); END IF;
   INSERT INTO travel_qa.vault_claims(character_id,instance_id) VALUES(p_character,p_instance) ON CONFLICT(character_id) DO NOTHING;

@@ -57,26 +57,44 @@ func refresh_settled(ms:=5000)->bool:
 	await wait_for(func():return p.qa_pending.is_empty(),2000)
 	return ok
 
+func wait_vault_recovered(ms:int=23000)->bool:
+	var recovered:bool=await wait_for(func():return p.qa_pending.is_empty() and not bool(p.qa_vault_vitals.get("downed",false)),ms)
+	if recovered:
+		await wait_for(func():return p.qa_pending.is_empty(),1200)
+	return recovered
+
 func strike_stage(stage:int)->bool:
 	var spawn:Vector3=R.CENTERS.underroot_vault+VaultView.SPAWNS[VaultView.ENCOUNTERS[stage]]
 	if not await corridor_to(spawn):return false
-	await wait_for(func():return p.qa_pending.is_empty(),3000)
+	await wait_for(func():return p.qa_pending.is_empty() and int(p.qa_vault_state.get("stage",-1))==stage and not p.qa_vault_vitals.get("downed",false),5000)
 	check("authored foe prompt stage "+str(stage),p.qa_vault_action().get("operation")=="strike" and p.qa_vault_action().get("target")==VaultView.ENCOUNTERS[stage])
-	var bit:=1<<stage
-	var landed:=false
-	var end:=mini(Time.get_ticks_msec()+14000,run_deadline)
+	var bit:int=1<<stage
+	var landed:bool=false
+	var end:int=mini(Time.get_ticks_msec()+10000,run_deadline)
 	while p.qa_ready and Time.get_ticks_msec()<end and int(p.qa_vault_state.get("stage",stage))==stage:
 		if int(p.qa_vault_state.get("contribution",0))&bit:
 			landed=true
 			break
+		if bool(p.qa_vault_vitals.get("downed",false)):
+			if not await wait_vault_recovered():break
+			continue
 		g.cast_slot(0)
 		await create_timer(.08).timeout
 		await wait_for(func():return p.qa_pending.is_empty(),1800)
-	check("private damage contribution stage "+str(stage),landed or int(p.qa_vault_state.get("stage",stage))>stage and (int(p.qa_vault_state.get("contribution",0))&bit)!=0)
-	if stage==0 and landed:
-		check("both clients damaged stage zero before finish",await wait_for(func():return int(p.qa_vault_state.get("stage",0))>0 or int(p.qa_vault_state.get("hp",48))<=28,10000))
-	end=mini(Time.get_ticks_msec()+14000,run_deadline)
+	var own_contribution:bool=landed or (int(p.qa_vault_state.get("contribution",0))&bit)!=0
+	check("private damage contribution stage "+str(stage),own_contribution)
+	var shared_threshold:int=int(VaultView.MAX_HP[stage])-20
+	var pair_ready:bool=own_contribution and await wait_for(func():
+		var observed_stage:int=int(p.qa_vault_state.get("stage",stage))
+		var observed_hp:int=int(p.qa_vault_state.get("hp",VaultView.MAX_HP[stage]))
+		return observed_stage>stage or (observed_stage==stage and observed_hp<=shared_threshold),18000)
+	check("both clients damaged stage "+str(stage)+" before finish",pair_ready)
+	if not pair_ready:return false
+	end=mini(Time.get_ticks_msec()+12000,run_deadline)
 	while p.qa_ready and Time.get_ticks_msec()<end and int(p.qa_vault_state.get("stage",stage))==stage:
+		if bool(p.qa_vault_vitals.get("downed",false)):
+			if not await wait_vault_recovered():break
+			continue
 		g.cast_slot(0)
 		await create_timer(.09).timeout
 		await wait_for(func():return p.qa_pending.is_empty(),1800)
@@ -85,7 +103,7 @@ func strike_stage(stage:int)->bool:
 	return cleared
 
 func _run()->void:
-	run_deadline=Time.get_ticks_msec()+125000
+	run_deadline=Time.get_ticks_msec()+140000
 	var fixture_file:=OS.get_environment("BELLROOT_QA_FIXTURE")
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if fixture_file.is_empty() or scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):quit(2);return
@@ -131,6 +149,10 @@ func _run()->void:
 	check("private reward claimed",await wait_for(func():return p.qa_pending.is_empty() and p.qa_vault_state.get("claimed",false)) and int(p.qa_vault_state.get("contribution",0))!=0)
 	await wait_for(func():return p.qa_pending.is_empty(),2500)
 	check("repeat claim absent",p.qa_vault_action().is_empty())
+	# Keep the completed expedition present briefly so the paired client can
+	# finish its own strictly verified claim before either client reconnects.
+	await wait_for(func():return p.qa_pending.is_empty() and p.peers.size()==1,1800)
+	await create_timer(.35).timeout
 	var claimed:Dictionary=p.qa_vault_state.duplicate(true)
 	var claimed_revision:int=p.qa_revision
 	p.qa_end()
