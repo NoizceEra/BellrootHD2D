@@ -662,9 +662,119 @@ func vault_interact()->void:
 		if "--qa-underroot-deep-combat" in OS.get_cmdline_user_args() and encounter!="" and not deep_progress.defeated.has(encounter):
 			hud.toast("Resolve the chamber encounter first")
 		else:hud.toast(ACT.objective(vault_stage()))
+# Exterior chapter: private native preview; not part of shared Vault protocol.
+func plains_allowed()->bool:
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	return plains.enabled() and underroot_route_allowed() and plains.eligible(flags)
+
+func plains_travel(outward:bool)->bool:
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	if not plains_allowed() or not started or not player.alive or in_combat() or dungeon.inside() or input_locked():return false
+	var source:Vector3=plains.VAULT_EXIT if outward else plains.ARRIVAL
+	if player.global_position.distance_to(source)>1.8:return false
+	if not save_game():return _deny("Could not preserve the route checkpoint")
+	if not world.region_stream.registry.enable_underroot_preview():return false
+	var destination:String=plains.ID if outward else ACT.REGION
+	world.region_stream.ensure(destination)
+	if not world.region_stream.live.has(destination):return false
+	hud.close_menus()
+	dungeon._move(plains.ARRIVAL if outward else plains.VAULT_EXIT)
+	hud.toast("Beyond the World Tree" if outward else "Return to the Lantern Vault")
+	return true
+
+func windgrass_allowed()->bool:
+	return plains_allowed() and load("res://scripts/underroot/windgrass_story.gd").eligible(flags)
+
+func windgrass_travel(outward:bool)->bool:
+	var w=load("res://scripts/underroot/windgrass_story.gd")
+	var p=load("res://scripts/underroot/great_plains_story.gd")
+	if not windgrass_allowed() or not started or not player.alive or in_combat() or dungeon.inside() or input_locked():return false
+	var source:Vector3=w.FRONTIER_EXIT if outward else w.ARRIVAL
+	if player.global_position.distance_to(source)>1.8 or not save_game():return false
+	var destination:String=w.ID if outward else p.ID
+	world.region_stream.ensure(destination)
+	if not world.region_stream.live.has(destination):return false
+	hud.close_menus()
+	dungeon._move(w.ARRIVAL if outward else w.FRONTIER_EXIT)
+	hud.toast("Windgrass Reach" if outward else "Outer Watch")
+	return true
+
+func windgrass_interact()->bool:
+	var w=load("res://scripts/underroot/windgrass_story.gd")
+	var pos:Vector3=player.global_position
+	if not w.holds(pos):
+		if windgrass_allowed() and pos.distance_to(w.FRONTIER_EXIT)<=1.8:
+			windgrass_travel(true)
+			return true
+		return false
+	if not windgrass_allowed():dungeon._move(Lebellia.RETURN);return true
+	if not started or not player.alive or in_combat() or dungeon.inside():return true
+	if pos.distance_to(w.ARRIVAL)<=1.8:windgrass_travel(false);return true
+	var id:String=w.at_site(pos)
+	if id=="":return false
+	var proposal:Dictionary=w.propose(flags,id)
+	if not proposal.is_empty():
+		var old:Variant=flags.get(w.KEY)
+		flags[w.KEY]=proposal
+		if not save_game():
+			if old==null:flags.erase(w.KEY)
+			else:flags[w.KEY]=old
+			hud.toast("Route report could not be saved.")
+			return true
+	hud.show_dialog({"courier":"Fox courier","owl_watch":"Owl watch liaison","waystation":"Waystation automaton"}[id],w.speech(id,flags))
+	return true
+
+func plains_interact()->bool:
+	if windgrass_interact():return true
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	var pos:Vector3=player.global_position
+	if not plains.holds(pos):
+		if plains_allowed() and pos.distance_to(plains.VAULT_EXIT)<=1.8:
+			plains_travel(true)
+			return true
+		return false
+	if not plains_allowed():
+		dungeon._move(Lebellia.RETURN)
+		return true
+	if not started or not player.alive or in_combat() or dungeon.inside():return true
+	if pos.distance_to(plains.ARRIVAL)<=1.8:
+		plains_travel(false)
+		return true
+	var id:String=plains.at_site(pos)
+	if id=="":return false
+	var proposal:Dictionary=plains.propose(flags,id)
+	if not proposal.is_empty():
+		var old:Variant=flags.get(plains.KEY)
+		flags[plains.KEY]=proposal
+		if not save_game():
+			if old==null:flags.erase(plains.KEY)
+			else:flags[plains.KEY]=old
+			hud.toast("The frontier record could not be saved. Try again.")
+			return true
+	hud.show_dialog({"fox_scout":"Fox road scout","owl_liaison":"Owl liaison","automaton_watch":"Outer Watch automaton","fox_keeper":"Fox lantern keeper"}[id],plains.speech(id,flags))
+	return true
+
+func plains_sync_exit()->void:
+	var entry:Dictionary=world.region_stream.live.get(ACT.REGION,{})
+	var group:Node=entry.get("root")
+	if not is_instance_valid(group):return
+	var old:Node=group.get_node_or_null("OuterPlainsGate")
+	if not plains_allowed():
+		if is_instance_valid(old):old.queue_free()
+		return
+	if is_instance_valid(old):return
+	var gate:=Node3D.new()
+	gate.name="OuterPlainsGate"
+	group.add_child(gate)
+	gate.global_position=load("res://scripts/underroot/great_plains_story.gd").VAULT_EXIT
+	preload("res://scripts/underroot/routes.gd").marker(gate,Vector3.ZERO,"Beyond the Tree — Great Plains")
+
 func vault_goal(current:String)->Array:
 	var stage:=vault_stage()
-	if stage==4:return ["UNAA-XII","The Roads That Remember — next chapter",player.global_position]
+	if stage==4:
+		if plains_allowed():
+			return underroot_goal(current,ACT.REGION,Vector3(16,0,0),"Follow the recovered route to the Great Plains")
+		return ["UNAA-XII","The Roads That Remember — next chapter",player.global_position]
 	var site:String=["listen","relay","custodian","custodian"][stage]
 	return underroot_goal(current,ACT.REGION,ACT.SITES[site],ACT.objective(stage))
 
@@ -871,6 +981,7 @@ func underroot_sync_companion_views()->void:
 
 func underroot_interact()->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
+	if plains_interact():return true
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var id:=routes.at(player.global_position)
 	if id=="":
@@ -1558,6 +1669,15 @@ func _item_pos(id: String) -> Vector3:
 
 ## [title, objective, world position of the objective]. Derived from the flags, so any order works.
 func quest_info() -> Array:
+	if started and is_instance_valid(player) and plains_allowed():
+		var plains=load("res://scripts/underroot/great_plains_story.gd")
+		var wind=load("res://scripts/underroot/windgrass_story.gd")
+		if wind.holds(player.global_position) and windgrass_allowed():return ["The Eastern Lantern Road",wind.objective(flags),wind.goal(flags)]
+		if plains.holds(player.global_position):
+			if windgrass_allowed():return ["The Eastern Lantern Road","Follow the road into Windgrass Reach",wind.FRONTIER_EXIT]
+			return ["Beyond the World Tree",plains.objective(flags),plains.goal(flags)]
+		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
+		if region!="":return vault_goal(region)
 	if started and is_instance_valid(player) and navigator_enabled() and navigator.mode!="archive" and navigator_zone()!="":
 		return navigator_goal()
 	var routes=preload("res://scripts/underroot/routes.gd")
@@ -1637,6 +1757,22 @@ func nearby_prompt() -> String:
 		return "[E]  Travel to "+str(preload("res://scripts/underroot/routes.gd").NAMES.get(target_id,"")) if target_id in preload("res://scripts/underroot/routes.gd").IDS else ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	if plains_allowed() and player.alive and not in_combat():
+		var plains=load("res://scripts/underroot/great_plains_story.gd")
+		var wind=load("res://scripts/underroot/windgrass_story.gd")
+		if windgrass_allowed():
+			if player.global_position.distance_to(wind.FRONTIER_EXIT)<=1.8:return "[E]  Travel to Windgrass Reach"
+			if wind.holds(player.global_position):
+				if player.global_position.distance_to(wind.ARRIVAL)<=1.8:return "[E]  Return to Outer Watch"
+				var contact:String=wind.at_site(player.global_position)
+				if contact!="":return "[E]  Speak to "+contact.replace("_"," ").capitalize()
+				return ""
+		if player.global_position.distance_to(plains.VAULT_EXIT)<=1.8:return "[E]  Beyond the World Tree"
+		if plains.holds(player.global_position):
+			if player.global_position.distance_to(plains.ARRIVAL)<=1.8:return "[E]  Return to Lantern Vault"
+			var site:String=plains.at_site(player.global_position)
+			if site!="":return "[E]  Speak to "+site.replace("_"," ").capitalize()
+			return ""
 	var lead:=navigator_lead()
 	if lead!="":return "[E]  Preserve "+ROADS.RECORDS[lead].title
 	if underroot_route_allowed():
@@ -1855,7 +1991,7 @@ func save_game() -> bool:
 	if Interiors.at(pos) != "":
 		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
 	# Older clients cannot safely load an unknown disconnected island.
-	if preload("res://scripts/underroot/routes.gd").at(pos)!="":pos=Lebellia.RETURN
+	if preload("res://scripts/underroot/routes.gd").at(pos)!="" or load("res://scripts/underroot/great_plains_story.gd").holds(pos) or load("res://scripts/underroot/windgrass_story.gd").holds(pos):pos=Lebellia.RETURN
 	if Lebellia.holds(pos):pos=Lebellia.RETURN
 	if Willowmere.holds(pos):
 		pos = Willowmere.return_spot()
@@ -1864,6 +2000,8 @@ func save_game() -> bool:
 	save_flags.gear_seen=album
 	save_flags.erase("underroot_expedition")
 	if not navigator_enabled():save_flags.erase("underroot_roads")
+	if not plains_allowed():save_flags.erase("underroot_plains")
+	if not windgrass_allowed():save_flags.erase("underroot_windgrass")
 	if underroot_persistence_enabled():
 		if not deep_progress.consistent():return false
 		save_flags.underroot_expedition=deep_progress.snapshot()
@@ -1916,6 +2054,8 @@ func load_game() -> bool:
 		if restored!=null:deep_progress=restored
 	flags.erase("underroot_expedition")
 	if not navigator_enabled():flags.erase("underroot_roads")
+	if not plains_allowed():flags.erase("underroot_plains")
+	if not windgrass_allowed():flags.erase("underroot_windgrass")
 	if not underroot_charter_preview():
 		flags.erase("underroot_unaa")
 		flags.erase("underroot_act")
@@ -2010,6 +2150,9 @@ func _process(delta: float) -> void:
 		if region!="" and not underroot_region_allowed(region):
 			dungeon._move(Lebellia.RETURN)
 		if region=="underroot_lumenwater":underroot_sync_companion_views()
+		if region==ACT.REGION:plains_sync_exit()
+		if load("res://scripts/underroot/great_plains_story.gd").holds(player.global_position) and not plains_allowed():dungeon._move(Lebellia.RETURN)
+		if load("res://scripts/underroot/windgrass_story.gd").holds(player.global_position) and not windgrass_allowed():dungeon._move(Lebellia.RETURN)
 	if started and is_instance_valid(player):
 		navigator.tick(world,navigator_zone() if navigator_enabled() else "",player.global_position,navigator_enabled(),delta,hud.access_motion)
 		if navigator.mode!="archive":unaa_sync()

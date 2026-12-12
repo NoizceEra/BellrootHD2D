@@ -10,7 +10,7 @@ var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
-const SETTLEMENT_TRACKS:={"root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
+const SETTLEMENT_TRACKS:={"plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
 var fade := 1.0
@@ -21,6 +21,7 @@ const REGION_THEMES := {
 	"willowmere":[220.0,293.7,349.2,440.0,392.0,349.2,293.7,261.6],
 	"heights":[261.6,329.6,392.0,523.3,440.0,392.0,329.6,293.7],
 	"depths":[130.8,155.6,196.0,233.1,196.0,155.6,116.5,130.8],
+	"plains_windgrass":[196.0,293.66,392.0,329.63,440.0,392.0,293.66,246.94],
 	"root_hearth":[196.0,246.94,293.66,329.63,293.66,246.94,220.0,196.0],
 	"root_water":[174.61,261.63,293.66,349.23,329.63,261.63,220.0,174.61],
 	"root_memorial":[164.81,196.0,246.94,293.66,246.94,220.0,196.0,164.81],
@@ -100,6 +101,7 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
+	if zone in ["Great Plains — Outer Watch","Windgrass Reach"]:return "plains_windgrass"
 	if zone in ["Rootside Refuge","Silt Accord"]:return "root_hearth"
 	if zone in ["Lower Survey Landing","Lumenwater Trail"]:return "root_water"
 	if zone=="Hushbell Hollow":return "root_memorial"

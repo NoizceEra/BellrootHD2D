@@ -24,9 +24,18 @@ func enable_underroot_preview()->bool:
 	if not routes.enabled():return false
 	for id in routes.IDS:
 		entries[id]={"id":id,"name":routes.NAMES[id],"kind":"qa_preview","version":VERSION,"arrival":routes.gate(id,false),"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	if plains.enabled():
+		entries[plains.ID]={"id":plains.ID,"name":plains.NAME,"kind":"qa_preview","version":VERSION,"arrival":plains.ARRIVAL,"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":plains.ID,"residency":"on_demand"}
+		var wind=load("res://scripts/underroot/windgrass_story.gd")
+		entries[wind.ID]={"id":wind.ID,"name":wind.NAME,"kind":"qa_preview","version":VERSION,"arrival":wind.ARRIVAL,"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":wind.ID,"residency":"on_demand"}
 	return true
 
 func destination(pos:Vector3)->String:
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	var wind=load("res://scripts/underroot/windgrass_story.gd")
+	if entries.has(wind.ID) and wind.holds(pos):return wind.ID
+	if entries.has(plains.ID) and plains.holds(pos):return plains.ID
 	var candidate:=preload("res://scripts/underroot/routes.gd").at(pos)
 	if candidate!="" and entries.has(candidate):return candidate
 	# Preserve legacy save and world coordinate classification.

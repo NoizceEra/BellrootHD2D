@@ -115,6 +115,12 @@ func setup(w:Node3D)->void:
 func destination(pos:Vector3)->String:
 	return registry.destination(pos)
 func ensure(id:String)->void:
+	if id=="great_plains_windgrass" and (not is_instance_valid(world.game) or not world.game.windgrass_allowed()):
+		if live.has(id):_discard(id)
+		return
+	if id=="great_plains_frontier" and (not is_instance_valid(world.game) or not world.game.plains_allowed()):
+		if live.has(id):_discard(id)
+		return
 	if id in preload("res://scripts/underroot/routes.gd").IDS:
 		if not is_instance_valid(world.game) or not world.game.underroot_region_allowed(id):
 			if live.has(id):_discard(id)
@@ -140,6 +146,14 @@ func ensure(id:String)->void:
 			Willow.build(world)
 			load("res://scripts/settlement_ecosystem.gd").build(world,"willowmere")
 			Cloud._landmark_label(world,preload("res://scripts/lebellia.gd").WILLOW_GATE+Vector3(0,2.0,0),"Lebellia charter ferry")
+		elif id=="great_plains_windgrass":
+			var reach:Node3D=load("res://scripts/underroot/windgrass_region.gd").build(Lite.on())
+			reach.position=load("res://scripts/underroot/windgrass_story.gd").CENTER
+			world.add_child(reach)
+		elif id=="great_plains_frontier":
+			var frontier:Node3D=load("res://scripts/underroot/great_plains_region.gd").build(Lite.on())
+			frontier.position=load("res://scripts/underroot/great_plains_story.gd").CENTER
+			world.add_child(frontier)
 		elif id=="willowmere_fen":
 			Fen.build(world)
 		elif id in preload("res://scripts/underroot/routes.gd").IDS:
@@ -165,6 +179,10 @@ func ensure(id:String)->void:
 
 func update(pos:Vector3)->void:
 	var id:=destination(pos)
+	if live.has("great_plains_windgrass") and (not is_instance_valid(world.game) or not world.game.windgrass_allowed()):_discard("great_plains_windgrass")
+	if id=="great_plains_windgrass" and (not is_instance_valid(world.game) or not world.game.windgrass_allowed()):id=""
+	if live.has("great_plains_frontier") and (not is_instance_valid(world.game) or not world.game.plains_allowed()):_discard("great_plains_frontier")
+	if id=="great_plains_frontier" and (not is_instance_valid(world.game) or not world.game.plains_allowed()):id=""
 	# Even eager QA mode must evict inaccessible regions and their actors.
 	for old in live.keys():
 		if old in preload("res://scripts/underroot/routes.gd").IDS and (not is_instance_valid(world.game) or not world.game.underroot_region_allowed(old)):
