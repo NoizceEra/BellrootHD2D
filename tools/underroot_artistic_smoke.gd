@@ -37,7 +37,7 @@ func _run()->void:
 	for id in R.IDS:themes[S.theme_for(R.NAMES[id])]=true
 	check("four original themes",themes.size()==4 and not themes.has("village"))
 	for key in themes:
-		if key=="root_hearth":
+		if key in ["root_hearth","root_water"]:
 			var score:AudioStream=g.sfx._regional_stream(key)
 			check("original hearth score is imported",score is AudioStreamOggVorbis)
 			check("original hearth score loops",score is AudioStreamOggVorbis and score.loop)
@@ -104,9 +104,18 @@ func _run()->void:
 			check("no extra lights "+id,decor.find_children("*","OmniLight3D",true,false).is_empty())
 			print("ART_BUDGET ",id," lite=",lite," extra_meshes=",count," total=",node.find_children("*","MeshInstance3D",true,false).size())
 			node.free()
-	for cue in ["refuge_rest","refuge_exchange","refuge_archive"]:
+	for cue in ["refuge_rest","refuge_exchange","refuge_archive","underroot_line","underroot_disc","underroot_ring"]:
 		g.sfx.play(cue)
 		check("original scene cue "+cue,g.sfx.streams.get(cue) is AudioStreamWAV and g.sfx.streams[cue].get_length()>0.0)
+	g.sfx.set_music(true)
+	g.sfx.set_region("Lumenwater Trail")
+	g.sfx._process(1.0)
+	check("field score actual transition",g.sfx.region_key=="root_water" and g.sfx.music.stream is AudioStreamOggVorbis)
+	g.sfx._process(1.0)
+	var prior_db:float=g.sfx.music.volume_db
+	g.sfx.set_region("Rootside Refuge")
+	g.sfx._process(.2)
+	check("audible fade out",g.sfx.music.volume_db<prior_db and g.sfx.region_key=="root_water")
 	g.sfx.set_music(false)
 	check("muted",g.sfx.music.volume_db<=-79)
 	g.sfx.set_region("Hushbell Hollow")

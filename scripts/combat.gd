@@ -523,6 +523,8 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 		m.scale.y=.025
 		_expire(m,spec.delay)
 	else:marker(origin,spec.radius,Color("#a5db6a"),spec.delay)
+	# Quiet, original shape-specific tells supplement, never replace, geometry.
+	game.sfx.play("underroot_"+str(spec.shape))
 	# Static text and geometry identify the counter without relying on hue or flicker.
 	var warning:=Label3D.new()
 	warning.text=spec.name+" | "+("SIDESTEP" if spec.shape=="line" else ("CENTER / OUT" if spec.shape=="ring" else "STEP OUT"))

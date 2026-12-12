@@ -10,7 +10,7 @@ var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
-const SETTLEMENT_TRACKS:={"root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
+const SETTLEMENT_TRACKS:={"root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
 var fade := 1.0
@@ -151,6 +151,7 @@ func set_region(zone: String) -> void:
 func _process(delta: float) -> void:
 	if fading_out:
 		fade = maxf(0.0, fade - delta * 2.5)
+		_apply()
 		if fade <= 0.0:
 			if not region_tracks.has(pending_region):
 				# Keep only the original loop and the current regional loop.
@@ -202,6 +203,9 @@ func play(name: String) -> void:
 			"refuge_rest":streams[name]=_notes([196.0,246.94,293.66],.18,.085)
 			"refuge_exchange":streams[name]=_notes([293.66,392.0,493.88],.085,.09)
 			"refuge_archive":streams[name]=_bell(392.0,.42,.09)
+			"underroot_line":streams[name]=_tone(196.0,293.66,.22,.085,.12)
+			"underroot_disc":streams[name]=_notes([146.83,220.0],.13,.09)
+			"underroot_ring":streams[name]=_bell(440.0,.45,.095)
 			"unaa_awake":streams[name]=_notes([261.63,392.0,523.25,659.25],.19,.13)
 			_:return
 	var p := players[next]
