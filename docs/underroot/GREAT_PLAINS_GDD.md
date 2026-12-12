@@ -27,3 +27,6 @@ Next: make contiguous regional travel, functional homes/vendors/workshops, wildl
 
 ## Core finish-line consolidation (2026-12-12)
 World Tree Saga complete is now derived from a valid first fox contact record and displayed after the successful checkpoint. No new save fields or rewards. The core campaign ends here; remaining Outer Realms work does not block content completion. See UNDERROOT_FINISHLINE.md. Candidate bcd7f05f2336b4687bfef40e9f49c5cae3a0f2e0. Exact updated candidate preserve and share both 50/50. Release remains gated.
+
+## Saga handoff
+The World Tree Saga completion is now reachable in an uninterrupted native expedition from the eligible charter desk. The explicit isolated launcher starts the original game without preseeded progress and can continue into all four previously implemented exterior regions. See ../outer_realms/OUTER_REALMS_SAGA.md for the post-campaign direction. Do not make expansion content a prerequisite for core completion.

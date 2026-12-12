@@ -37,9 +37,9 @@
       "status": "In progress",
       "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
       "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
-      "evidence": "Authority closure: same route IDs, persistent real-account SQL binding, active account and replay eligibility validation, private negotiated provision protocol. Independent production contract review remains.",
+      "evidence": "Native campaign profile now selects isolated save before main game setup; refuses missing flags, web, world URL and conflicting modes; profile suite 18/18 and launcher check exit 0. Full native actual route from eligible charter through all eight regions to fox contact 76/76. Independent production contract review remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
+      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
     },
     {
       "id": "UR00.3",
@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "All four Underroot regional score keys now use original 32-second mastered loops, covering eight regions. Fresh 115/115 native art/audio checks; previous geometry evidence retained. Physical-device budgets, owner listening/rights and independent art approval remain.",
+      "evidence": "Fresh 115/115 native art/audio budget checks across eight Underroot regions in Standard and Lite; prior original loop evidence retained. Physical device budgets and owner listening/rights approval remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "aad70a4a8ab72a2194dc61ee562c110b9097d74b"
+      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
     },
     {
       "id": "UR00.4",
@@ -125,9 +125,9 @@
       "status": "In progress",
       "deliverable": "Complete local native journey from eligible and ineligible saves with independent review.",
       "acceptance": "All prerequisites tested, no phantom travel; authoring approval before opening route.",
-      "evidence": "Fresh native eligible/ineligible charter game suite 37/37 at mobile-sized viewport; actual failed checkpoint rollback, explicit consent and entry. Prior 100 native reload journeys retained. Independent authoring approval remains.",
+      "evidence": "Fresh 28/28 charter checks, full actual charter-to-fox expedition 76/76, native isolated startup 18/18. Initial M24/testimony and level24 loadout fixture only; all Underroot records and progression earned. Independent authoring approval remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
+      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
     },
     {
       "id": "UR02.1",
@@ -183,9 +183,9 @@
       "status": "In progress",
       "deliverable": "Real native and browser boot/travel with Lite profile; compare transfer/frame/memory against baseline.",
       "acceptance": "20 minute loop, no monotonic residency growth; missing pack recovery; screenshots.",
-      "evidence": "Wave XXII 256 actual regional transitions in Standard/Lite, stable sampled node/resource counts and balanced region ownership; 100 actual reloads and 10 native optional-pack recovery checks. Actual 20-minute soak, browser Underroot and physical devices outstanding.",
+      "evidence": "Fresh 462/462 native short streaming checks: 128 transitions in 21.836 seconds, node counts 7455 throughout, resource counts 2048–2050, zero sampled orphans, balanced region ownership. Prior Standard/Lite and reload/recovery evidence retained. 20-minute wall-clock soak, physical and browser checks remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
+      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
     },
     {
       "id": "UR03.1",
@@ -302,9 +302,9 @@
       "status": "In progress",
       "deliverable": "Independent native, browser and local two-client field expedition with performance capture.",
       "acceptance": "No path trap, offscreen runaway, forged reward or regional weather switch.",
-      "evidence": "Fresh full native field exploration 820/820 and geometry 176/176 on saved capital/Underroot candidate. Shared two-player field combat and browser/performance certification remain.",
+      "evidence": "Fresh 820/820 native field exploration checks and actual charter-to-fox expedition 76/76 with normal player casts and recorded field defeats. 46 Node passes, one skipped. Shared two-player field combat and browser/performance checks remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
+      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
     },
     {
       "id": "UR05.1",
@@ -362,9 +362,9 @@
       "status": "In progress",
       "deliverable": "Measure full quest/profession path and solo/shared parity without mixing economies.",
       "acceptance": "No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.",
-      "evidence": "Prior actual economy integration 174/174; fresh static source/structured ledger audit 9/9 and 7/7 negative mutation checks, finite material source guards and no repeatable positive resource cycle. Static audit is not runtime proof. Shared combat-derived drop/awakening path and owner balance review remain.",
+      "evidence": "Fresh native economy 174/174, full walked expedition 76/76 with all six quests, crafted lantern, earned spare key, actual UNAA activation, field defeats and consistent replayable ledger; real disposable PG economy 39/39 and native gather 8/8 plus craft/equip/unequip 14/14. Previous static 9/9 and seven mutations retained. Shared combat-derived drop/awakening integration and owner balance review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "bcd7f05f2336b4687bfef40e9f49c5cae3a0f2e0"
+      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
     },
     {
       "id": "UR06.1",
@@ -422,9 +422,9 @@
       "status": "Local verified",
       "deliverable": "Complete dungeon from entry to return with full solo and shared journeys.",
       "acceptance": "No double payout, grief lockout, checkpoint regression or inaccessible telegraph.",
-      "evidence": "Native walked solo finale from eligible Annex fixture: all three encounters defeated with real player abilities, no forced damage or in-Vault teleport, real choice UI, actual return/re-entry, east gate emergence and first fox contact. Exact updated candidate preserve and share both 50/50. Save-derived completion and orphaned-record denial passed. Prior two signed native shared clients 45/45 each, 10 PG checks, restart, bounded pacing and hazard/telegraph tests retained. Local test gate verified; UR05.4 dependency and independent acceptance still open.",
+      "evidence": "Locally verified full charter-to-fox expedition 76/76 from eligible late-campaign watch-desk fixture, no preseeded Underroot records or quest progression; all six survey beats, repair key, UNAA activation, four memory records, field and Vault combat, real choice UI, return/reentry and persistent first contact. Prior preserve/share walked finales 50/50 each and signed two-player PG Vault journey retained. UR05.4 dependency and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "bcd7f05f2336b4687bfef40e9f49c5cae3a0f2e0"
+      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
     },
     {
       "id": "UR07.1",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Latest walked solo preserve 47/47 and updated share 50/50; Exact updated candidate preserve and share both 50/50. Fresh Plains story 100/100, Vault contracts 73/73, static economy audit 9/9 and seven negative checks. Prior charter37, geometry176, field820, economy174 and authenticated shared combat evidence retained. Exact full native/server/browser release regression and independent review remain.",
+      "evidence": "Fresh 76 full expedition, 18 startup, 28 charter, 115 art, 462 short stream, 174 economy, 820 field, 46 Node pass/1 skip, 39 disposable PG plus 8/14 native economy. Exact candidate gameplay profile changed only normal local native launch; tests before profile patch use same gameplay runtime. Current profile test passes after patch. Full native/server/browser/physical exact release and independent signoff remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "bcd7f05f2336b4687bfef40e9f49c5cae3a0f2e0"
+      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
     },
     {
       "id": "UR07.2",
