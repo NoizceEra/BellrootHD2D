@@ -1336,7 +1336,7 @@ func _expeditions() -> void:
 	if game.underroot_charter_preview():
 		hud._heading(body,"UNDERROOT - SURVEY CHARTER",17,Color("ffe08a"))
 		var charter_state:=preload("res://scripts/underroot/charter.gd").state(game.flags)
-		_text(body,"Charter accepted. Await the survey route opening." if charter_state=="accepted" else "Speak to Scout Mica after the crossing and three testimonies.",14,Color("bfe8c0"),340.0)
+		_text(body,("Charter accepted. Enter via Northwatch; return through the Landing west gate." if game.underroot_route_allowed() else "Charter accepted. Await the survey route opening.") if charter_state=="accepted" else "Speak to Scout Mica after the crossing and three testimonies.",14,Color("bfe8c0"),340.0)
 		hud.divider(body)
 	_text(body, "Repeatable solo expeditions. Accept a contract before entering its dungeon. Complete the modified run, then return here to claim.", 14, Color("c8c0e0"), 340.0)
 	var active := Renaissance.active(game.flags)
@@ -1457,8 +1457,9 @@ func _lebellia()->void:
 		_text(body,Lebellia.Story.underroot_brief(game.flags),14,Color("f4ead4"),340.0)
 		if game.underroot_charter_preview():
 			if preload("res://scripts/underroot/charter.gd").state(game.flags)=="accepted":
-				_text(body,"Charter accepted. Await the survey route opening.",14,Color("bfe8c0"),340.0)
+				_text(body,("Charter accepted. Enter via Northwatch; return through the Landing west gate." if game.underroot_route_allowed() else "Charter accepted. Await the survey route opening."),14,Color("bfe8c0"),340.0)
 				if game.underroot_route_allowed():
+					_text(body,"Optional field advice: follow lantern-marked gates; rest and resupply at Rootside Refuge. Return through the west gate. Solo survey only; no party or mandatory tutorial.",14,Color("d7c6ab"),340.0)
 					_button(body,"Enter Underroot survey preview",func():game.underroot_route("underroot_landing"),280.0,true)
 			else:
 				_button(body,"Accept survey charter",func():game.accept_underroot_charter(),240.0,game.underroot_charter_available())

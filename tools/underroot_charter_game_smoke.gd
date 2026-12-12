@@ -101,10 +101,25 @@ func _run()->void:
 	check("ineligible charter save rejected",not Store.valid(forged))
 	game.hud.windows.open("journal","",3)
 	check("journal records charter",has_text(game.hud.windows,"Charter accepted"))
+	if preload("res://scripts/underroot/routes.gd").enabled():
+		check("journal points to open route",has_text(game.hud.windows,"Enter via Northwatch"))
+		game.hud.close_menus()
+		check("reopen accepted desk",Lebellia.interact(game))
+		check("optional route advice",has_text(game.hud.windows,"Optional field advice"))
+		check("return route advice",has_text(game.hud.windows,"Return through the west gate"))
+		check("route button",is_instance_valid(button(game.hud.windows,"Enter Underroot survey preview")))
+		game.hud.close_menus()
 	game.flags.erase(Charter.KEY)
 	check("actual reload",game.load_game() and Charter.state(game.flags)=="accepted")
 	check("safe return location",not Lebellia.holds(game.player.global_position))
 	print("UNDERROOT_CHARTER_GAME: %d checks, %d failures" % [checks,failures])
+	main.process_mode=Node.PROCESS_MODE_DISABLED
+	game.sfx.music_on=false
+	game.sfx.set_process(false)
+	for child in main.find_children("*","AudioStreamPlayer",true,false):
+		child.stop()
+		child.stream=null
+	await create_timer(.5).timeout
 	main.queue_free()
 	await process_frame
 	quit(0 if failures==0 else 1)
