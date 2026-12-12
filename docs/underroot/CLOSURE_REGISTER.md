@@ -360,7 +360,7 @@ Current evidence: Crafted equipment, material gathering, barter, defeat IDs and 
 
 ### UR05.3 - Durable authority and recovery
 
-Status: In progress | Owner: Multiplayer
+Status: Local verified | Owner: Multiplayer
 
 Dependencies: UR05.2, UR04.3
 
@@ -654,3 +654,12 @@ Current evidence: None recorded
 - UR06.4: Deep closure: 176 combat checks and five actual round trips, 37 PG Vault; cooperative shared gameplay and independent certification remain.
 - UR07.1: Deep closure: 7061 overlapping native checks, 53 integrated world/PG checks (three 13-check native subruns), 58 targeted Node and 88 separate PG checks all pass. Exact final readable briefing tested; full native before last font-only tweak. Fresh full server/Web and independent review remain.
 - 10 local verified / 19 in progress / 6 blocked / 0 Accepted. Original gates preserved. See DEEP_CLOSURE.md.
+
+## Account and provision authority closure (HOLD)
+- UR05.3: Authority closure: 78 real pooled PostgreSQL/world-server checks incl 15 native merchant checks, separate actual PG restart, real account ownership/status/row locks, atomic shared-revision supplies and receipts, concurrency, replay, forgery, rollback and restricted roles pass. Local verified; remaining gathering/crafting/Vault and hosted/independent authority acceptance not implied.
+- UR00.2: Authority closure: same route IDs, persistent real-account SQL binding, active account and replay eligibility validation, private negotiated provision protocol. Independent production contract review remains.
+- UR03.3: Authority closure: 2675 native service/life and 95 art/audio checks, 434 Refuge geometry; real shared provision window and both atomic offers, no normal economy change; shared rest/civic/health authority deliberately unavailable. Final shared-service and independent review remains.
+- UR03.4: Authority closure: native service/route/NPC lifecycle and actual private shared barter pass; fresh mobile capture, shared rest-resupply-return and visual review outstanding.
+- UR05.2: Authority closure: 174 native economy checks pass; original two barter offers now persistent via real native client. Shared gathering/crafting and class/economy balance remain.
+- UR07.1: Authority closure: 3591 focused native checks, 78 pooled checks plus database restart pass. Full server 268 pass/2 legacy timing-related failures/1 skip; isolate and diagnose, no clean full-server gate. Fresh full Web, independent review remain. Full native 542/542 observed.
+- 11 Local verified / 18 In progress / 6 Blocked / 0 Accepted. See AUTHORITY_CLOSURE.md.

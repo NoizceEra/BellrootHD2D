@@ -37,9 +37,9 @@
       "status": "In progress",
       "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
       "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
-      "evidence": "Deep closure: existing region IDs and graph unchanged, native geometry and 100 actual reloads pass; private negotiated exclusive actual gameplay path verified. Complete shared production contract and independent review remain.",
+      "evidence": "Authority closure: same route IDs, persistent real-account SQL binding, active account and replay eligibility validation, private negotiated provision protocol. Independent production contract review remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
     },
     {
       "id": "UR00.3",
@@ -228,9 +228,9 @@
       "status": "In progress",
       "deliverable": "Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.",
       "acceptance": "No duplication, time abuse or solo/shared authority leakage; mute/transition works.",
-      "evidence": "Deep closure: 2675 native refuge service journey and 95 art/audio checks; no new services, final shared/time abuse and independent acceptance remain.",
+      "evidence": "Authority closure: 2675 native service/life and 95 art/audio checks, 434 Refuge geometry; real shared provision window and both atomic offers, no normal economy change; shared rest/civic/health authority deliberately unavailable. Final shared-service and independent review remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
     },
     {
       "id": "UR03.4",
@@ -244,9 +244,9 @@
       "status": "In progress",
       "deliverable": "Complete travel-rest-resupply-return journey with two clients where shared support exists.",
       "acceptance": "Visual captures, accessibility pass, route replay and NPC lifecycle tests.",
-      "evidence": "Deep closure: refuge real journey and reload suite rerun; final mobile/shared integration review remains.",
+      "evidence": "Authority closure: native service/route/NPC lifecycle and actual private shared barter pass; fresh mobile capture, shared rest-resupply-return and visual review outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
     },
     {
       "id": "UR04.1",
@@ -332,9 +332,9 @@
       "status": "In progress",
       "deliverable": "8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks.",
       "acceptance": "Resource/coin conservation, drop rates, craft requirements and class viability audited.",
-      "evidence": "Deep closure: 174 economy and 615 arsenal checks; full recipe economy balance and shared crafting remain.",
+      "evidence": "Authority closure: 174 native economy checks pass; original two barter offers now persistent via real native client. Shared gathering/crafting and class/economy balance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
     },
     {
       "id": "UR05.3",
@@ -344,12 +344,12 @@
         "UR05.2",
         "UR04.3"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence.",
       "acceptance": "Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback.",
-      "evidence": "Deep closure: existing private PG travel33/economy18/Vault37 checks pass, plus 53 integrated world/PG; shared account storage and unified mutations remain.",
+      "evidence": "Authority closure: 78 real pooled PostgreSQL/world-server checks incl 15 native merchant checks, separate actual PG restart, real account ownership/status/row locks, atomic shared-revision supplies and receipts, concurrency, replay, forgery, rollback and restricted roles pass. Local verified; remaining gathering/crafting/Vault and hosted/independent authority acceptance not implied.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
     },
     {
       "id": "UR05.4",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Deep closure: 7061 overlapping native checks, 53 integrated world/PG checks (three 13-check native subruns), 58 targeted Node and 88 separate PG checks all pass. Exact final readable briefing tested; full native before last font-only tweak. Fresh full server/Web and independent review remain.",
+      "evidence": "Authority closure: 3591 focused native checks, 78 pooled checks plus database restart pass. Full server 268 pass/2 legacy timing-related failures/1 skip; isolate and diagnose, no clean full-server gate. Fresh full Web, independent review remain. Full native 542/542 observed.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
     },
     {
       "id": "UR07.2",

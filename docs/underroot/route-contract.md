@@ -24,3 +24,6 @@ Committed sidecar positions feed region/instance/proximity-filtered private rost
 
 ## Deep closure native exclusive session
 Explicit scratch-profile native-only loopback capability using actual WorldPresence socket and input. Verified selected-character binding, exclusive mainland suppression, streamed state, remote avatar, safe return and two actual native clients. No public activation, live accounts or unified rewards. See DEEP_CLOSURE.md.
+
+## Private pooled account/provision authority
+Real isolated PostgreSQL accounts and expedition storage in one cluster; SQL active-account/character binding and restricted inner functions. Exclusive native provision capability uses existing merchant and shared travel revision. Fixed day spot in private QA. No public activation or shared crafting/health/Vault. See AUTHORITY_CLOSURE.md.
