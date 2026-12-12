@@ -1622,6 +1622,8 @@ func nearby_prompt() -> String:
 		return ""
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		if not shared_presence.qa_ready:return ""
+		var vault_action:Dictionary=shared_presence.qa_vault_action()
+		if not vault_action.is_empty():return "[E]  "+str(vault_action.label)
 		var companion_action:Dictionary=shared_presence.qa_companion_action()
 		if not companion_action.is_empty():return "[E]  "+str(companion_action.label)
 		if shared_presence.qa_exchange_enabled and underroot_provisions_allowed():return "[E]  Tiller Moss - supplies"
@@ -1722,6 +1724,7 @@ func interact() -> void:
 			hud.close_menus()
 		elif shared_presence.qa_exchange_enabled and underroot_provisions_allowed() and not input_locked():
 			hud.windows.open("underroot_provisions")
+		elif not input_locked() and shared_presence.qa_vault_interact():pass
 		elif not input_locked() and shared_presence.qa_companion_interact():pass
 		elif not input_locked() and shared_refuge_interact():pass
 		elif shared_presence.qa_economy_enabled and not input_locked() and shared_presence.qa_economy_site()!="":

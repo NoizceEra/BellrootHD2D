@@ -30,6 +30,11 @@ if [[ "$pooled" = 1 ]]; then
  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound.sql"
  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_exchange.sql"
  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_economy.sql"
+ if [[ "${UR_QA_VAULT_PAIR:-0}" = 1 ]]; then
+  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_vault.sql"
+  export UR_QA_VAULT_PAIR=1
+  export WSLENV="${WSLENV:+$WSLENV:}UR_QA_VAULT_PAIR"
+ fi
  if [[ "${UR_QA_COMPANION_PAIR:-0}" = 1 ]]; then
   "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_companions.sql"
   export UR_QA_COMPANION_PAIR=1
@@ -52,7 +57,24 @@ export UR_QA_SOCKET="$scratch/socket" UR_QA_USER="$(id -un)"
 export WSLENV="${WSLENV:+$WSLENV:}UR_QA_SOCKET:UR_QA_USER"
 # Default uses the fixed-query socket bridge; pooled mode uses restricted pg on loopback only.
 "/mnt/c/Program Files/nodejs/node.exe" --test "$(wslpath -w "$root/multiplayer/server/test/underroot_pg_presence.test.js")"
-if [[ "$pooled" = 1 && "${UR_QA_ECONOMY_ONLY:-0}" != 1 && "${UR_QA_REFUGE_PAIR:-0}" != 1 && "${UR_QA_COMPANION_PAIR:-0}" != 1 ]]; then
+if [[ "$pooled" = 1 && "${UR_QA_VAULT_PAIR:-0}" = 1 ]]; then
+ "$bin/pg_ctl" -D "$scratch/db" -m fast -w stop >/dev/null
+ "$bin/pg_ctl" -D "$scratch/db" -l "$scratch/log" -o "-k $scratch/socket -p $PGPORT -c listen_addresses=127.0.0.1" -w start >/dev/null
+ result="$("$bin/psql" -X -qAt -v ON_ERROR_STOP=1 <<'SQL'
+SELECT stage||':'||hp||':'||(SELECT count(*) FROM travel_qa.vault_claims WHERE instance_id='vault-pair')||':'||(SELECT sum(quantity) FROM travel_qa.vault_claims WHERE instance_id='vault-pair')||':'||(SELECT count(*) FROM travel_qa.vault_members WHERE instance_id='vault-pair' AND consented AND contribution>0)
+FROM travel_qa.vault_runs WHERE instance_id='vault-pair';
+SQL
+)"
+ test "$result" = '3:0:2:2:2'
+ echo 'PASS Vault completion and both unique reward receipts survive actual PostgreSQL restart'
+ result="$("$bin/psql" -X -qAt -v ON_ERROR_STOP=1 <<'SQL'
+SELECT (NOT has_table_privilege('travel_worker','travel_qa.vault_claims','INSERT') AND NOT has_table_privilege('authenticated','travel_qa.vault_claims','INSERT') AND NOT has_function_privilege('authenticated','travel_qa.vault_action(text,text,text,bigint,text,text,text)','EXECUTE') AND NOT has_function_privilege('travel_worker','travel_qa.vault_snapshot(text,text,text,integer,integer,boolean)','EXECUTE'));
+SQL
+)"
+ test "$result" = t
+ echo 'PASS private Vault mutation and helper execution privilege boundary'
+fi
+if [[ "$pooled" = 1 && "${UR_QA_ECONOMY_ONLY:-0}" != 1 && "${UR_QA_REFUGE_PAIR:-0}" != 1 && "${UR_QA_COMPANION_PAIR:-0}" != 1 && "${UR_QA_VAULT_PAIR:-0}" != 1 ]]; then
  # Real database stop/start, retaining only this disposable cluster.
  "$bin/pg_ctl" -D "$scratch/db" -m fast -w stop >/dev/null
  "$bin/pg_ctl" -D "$scratch/db" -l "$scratch/log" -o "-k $scratch/socket -p $PGPORT -c listen_addresses=127.0.0.1" -w start >/dev/null

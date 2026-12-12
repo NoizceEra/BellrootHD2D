@@ -11,7 +11,7 @@ const deny=code=>({ok:false,code});
 const exact=(x,keys)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const token=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x);
 const revision=x=>Number.isSafeInteger(x)&&x>=0;
-function createUnderrootCandidateAdapter(db,{exchange=false,economy=false,companions=false}={}){
+function createUnderrootCandidateAdapter(db,{exchange=false,economy=false,companions=false,vault=false}={}){
  if(typeof db?.query!=="function")throw Error("database query adapter required");
  async function one(sql,args){
   const rows=(await db.query(sql,args)).rows;
@@ -20,6 +20,7 @@ function createUnderrootCandidateAdapter(db,{exchange=false,economy=false,compan
  }
  return Object.freeze({
   ...(exchange?{exchange:(account,character,instance,req)=>one("SELECT travel_qa.exchange($1,$2,$3,$4,$5,$6) AS result",[account,character,instance,req.revision,req.requestId,req.offer])}:{}),
+  ...(vault?{vault:(account,character,instance,req)=>one("SELECT travel_qa.vault_action($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,req.revision,req.requestId,req.operation,req.target])}:{}),
   ...(companions?{companion:(account,character,instance,req)=>one("SELECT travel_qa.companion_action($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,req.revision,req.requestId,req.operation,req.target])}:{}),
   ...(economy?{economy:(account,character,instance,req)=>one("SELECT travel_qa.economy_action($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,req.revision,req.requestId,req.action,req.target])}:{}),
   snapshot:(account,character)=>one("SELECT travel_qa.snapshot($1,$2) AS result",[account,character]),
@@ -51,6 +52,10 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
   }else if(type==="underroot_economy"){
    if(!peer.underrootExclusive||typeof adapter.economy!=="function")return deny("unauthorized");
    if(!exact(msg,["type","revision","requestId","action","target"])||!revision(msg.revision)||!token(msg.requestId)||!["visit","craft","equip","unequip"].includes(msg.action)||typeof msg.target!=="string"||!/^[a-z_]{1,64}$/.test(msg.target))return deny("invalid_request");
+  }else if(type==="underroot_vault"){
+   if(!peer.underrootExclusive||typeof adapter.vault!=="function")return deny("unauthorized");
+   if(!exact(msg,["type","revision","requestId","operation","target"])||!revision(msg.revision)||!token(msg.requestId)||!["state","consent","strike","claim"].includes(msg.operation)||typeof msg.target!=="string"||!(/^[a-z_]{0,64}$/).test(msg.target))return deny("invalid_request");
+   if(msg.operation==="strike"?!["vault_listener","vault_relay","vault_custodian"].includes(msg.target):msg.target!=="")return deny("invalid_request");
   }else if(type==="underroot_companion"){
    if(!peer.underrootExclusive||typeof adapter.companion!=="function")return deny("unauthorized");
    if(!exact(msg,["type","revision","requestId","operation","target"])||!revision(msg.revision)||!token(msg.requestId)||!["state","observe","befriend"].includes(msg.operation)||typeof msg.target!=="string"||!(/^[a-z_:]{0,64}$/).test(msg.target))return deny("invalid_request");
@@ -75,6 +80,12 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
    if(encounterPresence&&encounterPresence.readVitals(peer,snap.instanceId).downed)return deny("encounter_downed");
    const old=state.get(peer);
    if(!old||old.epoch!==epoch)return deny("snapshot_required");
+   if(type==="underroot_vault"){
+    const out=await adapter.vault(account,character,snap.instanceId,msg);
+    if(!current())return null;
+    if(out.ok){old.at=clock();publish(peer,out,current,send)}
+    return out;
+   }
    if(type==="underroot_companion"){
     const out=await adapter.companion(account,character,snap.instanceId,msg);
     if(!current())return null;
@@ -105,6 +116,6 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
   }catch{return current()?deny("storage_unavailable"):null}
   finally{peer.underrootBusy=false;inflight.delete(character)}
  }
- return Object.freeze({handle,companionsEnabled:typeof adapter.companion==="function",encountersEnabled:Boolean(encounterPresence),exchangeEnabled:typeof adapter.exchange==="function",economyEnabled:typeof adapter.economy==="function",forget:peer=>{presence.forget(peer);encounterPresence?.forget(peer)},tick:()=>{presence.tick();encounterPresence?.tick()}});
+ return Object.freeze({handle,vaultEnabled:typeof adapter.vault==="function",companionsEnabled:typeof adapter.companion==="function",encountersEnabled:Boolean(encounterPresence),exchangeEnabled:typeof adapter.exchange==="function",economyEnabled:typeof adapter.economy==="function",forget:peer=>{presence.forget(peer);encounterPresence?.forget(peer)},tick:()=>{presence.tick();encounterPresence?.tick()}});
 }
 module.exports={createUnderrootCandidateAdapter,createUnderrootCandidateController};

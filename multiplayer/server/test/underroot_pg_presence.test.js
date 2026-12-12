@@ -73,7 +73,7 @@ async function connection(url){
 test("selected-world account binds real PostgreSQL expedition state, movement and reconnect",{skip:!enabled,timeout:process.env.UR_QA_COMPANION_PAIR==="1"?240000:150000},async()=>{
  const pooled=process.env.UR_QA_POOLED==="1";
  const pool=pooled?new (require("pg").Pool)({host:"127.0.0.1",port:55521,user:"ur_fixture",password:process.env.UR_POOL_PASSWORD,database:"postgres",max:6,connectionTimeoutMillis:5000,statement_timeout:12000}):null;
- const repo=pool?createWorldRepository(pool):repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(pool||bridge,{exchange:pooled,economy:pooled,companions:pooled&&process.env.UR_QA_COMPANION_PAIR==="1"});
+ const repo=pool?createWorldRepository(pool):repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(pool||bridge,{exchange:pooled,economy:pooled,companions:pooled&&process.env.UR_QA_COMPANION_PAIR==="1",vault:pooled&&process.env.UR_QA_VAULT_PAIR==="1"});
  const controller=createUnderrootCandidateController(adapter,{now:idp.now});
  const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:repo,oidcVerifier:idp.verifier,signingKey:"isolated-wave24-world-test-signing-key",underrootCandidate:controller});
  server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
@@ -193,6 +193,75 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   }
  try{
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
+  if(process.env.UR_QA_VAULT_PAIR==="1"){
+   a.ok(pool,"pooled mode required");
+   const pair=[],memory=["boot","accord_ledger","memorial_register","annex_index"],instance="vault-pair";
+   for(const [sub,handle] of [["vault_a","VaultAlpha"],["vault_b","VaultBeta"],["vault_c","VaultOutsider"]]){
+    const account=await repo.ensureAccount(idp.issuer,sub),character=await repo.createCharacter(account,handle,"bow");
+    await seed(account,character.character_id,sub==="vault_c"?"vault-other":instance,memory);
+    await psql("UPDATE travel_qa.characters SET region='underroot_vault',x=1138,z=405 WHERE character_id="+literal(character.character_id)+";",false);
+    pair.push({sub,account,character:character.character_id,revision:0});
+   }
+   await psql("INSERT INTO travel_qa.vault_runs(instance_id,expires_at) VALUES('vault-pair',now()+interval '1 hour'); INSERT INTO travel_qa.vault_members(instance_id,account_id,character_id) VALUES "+pair.slice(0,2).map(p=>"('vault-pair',"+literal(p.account)+","+literal(p.character)+")").join(",")+";",false);
+   let rid=0;
+   async function join(p){
+    p.client=await connect();
+    p.client.send({type:"join",name:"VaultFrog",class_id:"bow",movement_protocol:"input_v1",oidc_token:idp.token(p.sub),underroot_qa:PROTOCOL,underroot_qa_exclusive:true});
+    const w=await p.client.wait(m=>m.type==="welcome");
+    check("negotiated private vault "+p.sub,w.features.includes("underroot_qa_vault_v1"));
+    await p.client.wait(m=>m.type==="account_ready");
+    await select(p.client,p.character);
+    const out=await p.client.request(snap);
+    check("authenticated snapshot "+p.sub,out.ok&&out.region==="underroot_vault");
+    p.revision=out.revision;
+   }
+   async function act(p,operation,target="",packet=null){
+    const msg=packet||{type:"underroot_vault",revision:p.revision,requestId:"v"+(++rid),operation,target};
+    const out=await p.client.request(msg);
+    if(out.ok)p.revision=out.revision;
+    return out;
+   }
+   for(const p of pair)await join(p);
+   const [A,B,C]=pair;
+   check("outsider isolated",!(await act(C,"state")).ok);
+   check("initial state",(await act(A,"state")).vault_state.hp===48);
+   check("first consent",(await act(A,"consent")).vault_state.consented);
+   check("solo strike denied",(await act(A,"strike","vault_listener")).code==="consent_required");
+   check("second consent",(await act(B,"consent")).vault_state.ready);
+   check("early claim denied",(await act(B,"claim")).code==="ineligible");
+   const first={type:"underroot_vault",revision:A.revision,requestId:"first_strike",operation:"strike",target:"vault_listener"};
+   let out=await act(A,"strike","vault_listener",first);
+   check("real damage committed",out.ok&&out.vault_state.hp===38&&out.vault_state.contribution===1);
+   out=await act(A,"strike","vault_listener",first);
+   check("strike replay idempotent",out.replayed===true&&out.vault_state.hp===38);
+   check("forged damage rejected",(await act(A,"strike","vault_listener",{...first,requestId:"forged",damage:999})).code==="invalid_request");
+   const stageTargets=["vault_listener","vault_relay","vault_custodian"],pos=[[1138,405],[1150,405],[1162,396]];
+   for(let stage=0;stage<3;stage++){
+    for(const p of [A,B])await psql("UPDATE travel_qa.characters SET x="+pos[stage][0]+",z="+pos[stage][1]+" WHERE character_id="+literal(p.character)+";",false);
+    let state=(await act(A,"state")).vault_state;
+    for(let i=0;state.stage===stage&&i<20;i++){
+     const p=i%2===0?B:A;
+     await sleep(360);
+     const hit=await act(p,"strike",stageTargets[stage]);
+     if(!hit.ok){if(hit.code==="attack_cooldown")continue;throw Error(JSON.stringify(hit));}
+     state=hit.vault_state;
+    }
+    check("durable stage "+stage,state.stage===stage+1);
+    if(stage===0){A.client.ws.close();await sleep(150);await join(A);check("reconnect preserves stage",(await act(A,"state")).vault_state.stage===1);}
+   }
+   for(const p of [A,B]){
+    const claim=await act(p,"claim");
+    check("eligible reward "+p.sub,claim.ok&&claim.vault_state.claimed);
+    check("duplicate payout denied "+p.sub,(await act(p,"claim")).code==="already_claimed");
+   }
+   check("exact two durable rewards",await psql("SELECT count(*)||':'||sum(quantity) FROM travel_qa.vault_claims;",false)==="2:2");
+   check("normal inventory untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_inventory")).rows[0].n===0);
+   await psql("UPDATE travel_qa.vault_runs SET expires_at=now()-interval '1 second' WHERE instance_id='vault-pair';",false);
+   check("expired state survives",(await act(A,"state")).vault_state.expired);
+   check("expired mutation denied",(await act(A,"claim")).code==="expired");
+   console.log("PG_VAULT_PAIR "+checks+" checks, 0 failures");
+   return;
+  }
   if(process.env.UR_QA_COMPANION_PAIR==="1"){
    a.ok(pool,"pooled mode required");
    const pair=[];
