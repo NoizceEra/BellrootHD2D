@@ -468,6 +468,7 @@ func underroot_route_allowed()->bool:
 
 ## Single policy for entry, streaming and occupancy. A preview registry is not permission.
 func underroot_region_allowed(id:String)->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_region_allowed(id)
 	var routes=preload("res://scripts/underroot/routes.gd")
 	if not id in routes.IDS or not underroot_route_allowed():return false
 	if id=="underroot_annex":return unaa_awake()
@@ -1590,6 +1591,9 @@ func nearby_prompt() -> String:
 	return ""
 
 func interact() -> void:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
+		shared_presence.qa_travel_at_gate()
+		return
 	if is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending):return
 	if hud.dialog_panel.visible:
 		hud.dialog_panel.visible = false
@@ -1703,6 +1707,7 @@ func fresh_journey() -> bool:
 	return player.level <= 1 and player.xp <= 0 and int(flags.get("kills", 0)) == 0 and not bool(flags.get("talked", false))
 
 func save_game() -> bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if not started:
 		return false
 	var pos: Vector3 = player.global_position if player.alive else HOME
@@ -1847,6 +1852,9 @@ func apply_options() -> void:
 		hud.apply_layout()
 
 func _process(delta: float) -> void:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
+		hud.refresh(delta)
+		return
 	if started and is_instance_valid(player):
 		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
 		if region!="" and not underroot_region_allowed(region):
@@ -1896,6 +1904,12 @@ func _process(delta: float) -> void:
 	hud.refresh(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.physical_keycode==KEY_E:shared_presence.qa_travel_at_gate()
+			elif event.physical_keycode==KEY_ESCAPE:shared_presence.qa_end()
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(shared_presence) and shared_presence.settlement_open():
 		if event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE:shared_presence.settlement_view.close()
 		get_viewport().set_input_as_handled()

@@ -2,7 +2,7 @@
 CREATE FUNCTION travel_qa.snapshot(p_account text,p_character text)
 RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,travel_qa AS $$
  SELECT coalesce((SELECT jsonb_build_object('ok',true,'characterId',character_id,'instanceId',instance_id,'revision',revision,'region',region,'position',jsonb_build_object('x',x,'z',z))
- FROM travel_qa.characters WHERE account_id=p_account AND character_id=p_character),'{"ok":false,"code":"unauthorized"}'::jsonb)
+ FROM travel_qa.characters WHERE account_id=p_account AND character_id=p_character AND charter AND alive AND NOT in_combat AND EXISTS (SELECT 1 FROM travel_qa.contracts c WHERE c.id=1 AND travel_qa.allowed(c.graph,region,charter,memory) AND travel_qa.clear_arrival(c.collision,region,x,z))),'{"ok":false,"code":"unauthorized"}'::jsonb)
 $$;
 CREATE FUNCTION travel_qa.step(p_account text,p_character text,p_instance text,p_revision bigint,p_dx float8,p_dz float8,p_ms integer)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,travel_qa AS $$

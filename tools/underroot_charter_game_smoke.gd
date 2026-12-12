@@ -25,6 +25,7 @@ func _run()->void:
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):
 		quit(2)
 		return
+	if "--mobile" in OS.get_cmdline_user_args():root.size=Vector2i(926,428)
 	var main:Node=Main.instantiate()
 	root.add_child(main)
 	await process_frame
@@ -109,6 +110,34 @@ func _run()->void:
 		check("return route advice",has_text(game.hud.windows,"Return through the west gate"))
 		check("route button",is_instance_valid(button(game.hud.windows,"Enter Underroot survey preview")))
 		game.hud.close_menus()
+		if "--mobile" in OS.get_cmdline_user_args():
+			game.options.touch="on"
+			game.options.readable_text=true
+			game.options.reduced_motion=true
+			game.apply_options()
+			check("reopen accessible briefing",Lebellia.interact(game))
+			await process_frame
+			await process_frame
+			var entry:=button(game.hud.windows,"Enter Underroot survey preview")
+			check("touch entry target and keyboard focus",is_instance_valid(entry) and entry.custom_minimum_size.y>=44 and entry.focus_mode==Control.FOCUS_ALL)
+			if is_instance_valid(entry):entry.grab_focus()
+			check("keyboard entry focus",is_instance_valid(entry) and entry.has_focus())
+			var advice:Label
+			for item in game.hud.windows.find_children("*","Label",true,false):
+				if item.text.contains("Optional field advice"):advice=item
+			check("larger readable field advice",is_instance_valid(advice) and advice.get_theme_font_size("font_size")>=18 and advice.get_theme_font("font")==game.hud.readable_font)
+			check("reduced motion enabled",game.hud.access_motion and is_equal_approx(game.hud.windows.modulate.a,1.0))
+			var bar:ScrollBar=game.hud.windows.scroll_box.get_h_scroll_bar()
+			check("landscape briefing has no horizontal overflow",bar.max_value-bar.page<=2)
+			game.hud.close_menus()
+			await process_frame
+			check("optional advice can be skipped",not game.hud.windows.visible and Charter.state(game.flags)=="accepted")
+			check("reopen after skip",Lebellia.interact(game))
+			var route:=button(game.hud.windows,"Enter Underroot survey preview")
+			if is_instance_valid(route):route.pressed.emit()
+			await physics_frame
+			check("actual touch-sized entry button reaches Landing",preload("res://scripts/underroot/routes.gd").at(game.player.global_position)=="underroot_landing")
+			game.hud.close_menus()
 	game.flags.erase(Charter.KEY)
 	check("actual reload",game.load_game() and Charter.state(game.flags)=="accepted")
 	check("safe return location",not Lebellia.holds(game.player.global_position))

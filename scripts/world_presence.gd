@@ -837,6 +837,9 @@ func _exit_tree() -> void:
 		connection_ui = null
 
 func _process(delta: float) -> void:
+	if qa_expedition:
+		_qa_process(delta)
+		return
 	if regional_suspended and not connected and not connecting:
 		map_check-=delta
 		if map_check<=0.0:
@@ -1466,3 +1469,217 @@ func _presence(player_data: Dictionary) -> void:
 		peers[id] = actor
 	peers[id].apply_snapshot(player_data)
 	_refresh_social_status()
+
+
+# Private native shared expedition, using this node's normal socket and process
+# lifecycle. No guest token, cloud save or public activation. The scratch profile
+# and explicit QA switch are mandatory; the server must negotiate exclusivity.
+const QA_ROUTES=preload("res://scripts/underroot/routes.gd")
+var qa_expedition:=false
+var qa_ready:=false
+var qa_failed:=""
+var qa_region:=""
+var qa_instance:=""
+var qa_revision:=-1
+var qa_character:=""
+var qa_token:=""
+var qa_pending:=""
+var qa_deadline:=0
+var qa_send_at:=0
+var qa_seq:=0
+var qa_view:Dictionary={}
+var qa_origin:=Vector3.ZERO
+var qa_last_result:Dictionary={}
+var qa_previous_physics:=true
+
+func qa_guard()->bool:
+	if not QA_ROUTES.enabled() or not "--qa-underroot-live-client" in OS.get_cmdline_user_args():return false
+	if not is_instance_valid(game) or not is_instance_valid(game.player):return false
+	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):return false
+	return game.save_path.simplify_path().replace("\\","/")==scratch.path_join("underroot-wave03.json").simplify_path().replace("\\","/") and _arg("world-url").is_empty() and OS.get_environment("BELLROOT_WORLD_URL").is_empty()
+
+func qa_region_allowed(id:String)->bool:
+	return qa_expedition and qa_guard() and qa_ready and id==qa_region
+
+func qa_begin(fixture:Dictionary)->bool:
+	if not qa_guard() or connected or connecting or qa_expedition or not game.started or game.in_combat() or game.dungeon.inside():return false
+	var url:=str(fixture.get("url",""))
+	var token:=str(fixture.get("token",""))
+	var character:=str(fixture.get("character",""))
+	if not url.begins_with("ws://127.0.0.1:") or not url.ends_with("/world") or token.is_empty() or token.length()>8000 or character.is_empty():return false
+	var port:=url.trim_prefix("ws://127.0.0.1:").trim_suffix("/world")
+	if not port.is_valid_int() or int(port)<1 or int(port)>65535:return false
+	if not game.world.region_stream.registry.enable_underroot_preview():return false
+	socket=WebSocketPeer.new()
+	if socket.connect_to_url(url)!=OK:return false
+	qa_origin=game.player.global_position
+	qa_previous_physics=game.player.is_physics_processing()
+	game.player.set_physics_process(false)
+	game.player.velocity=Vector3.ZERO
+	qa_token=token
+	qa_character=character
+	qa_expedition=true
+	qa_ready=false
+	qa_failed=""
+	qa_revision=-1
+	qa_region=""
+	qa_instance=""
+	qa_pending="join"
+	qa_deadline=Time.get_ticks_msec()+12000
+	qa_seq=0
+	qa_view.clear()
+	qa_last_result.clear()
+	connecting=true
+	joined=false
+	return true
+
+func qa_end(reason:String="")->void:
+	if not qa_expedition:return
+	qa_failed=reason
+	qa_ready=false
+	qa_region=""
+	qa_instance=""
+	qa_revision=-1
+	qa_pending=""
+	qa_token=""
+	qa_view.clear()
+	qa_expedition=false
+	if socket.get_ready_state()==WebSocketPeer.STATE_OPEN:socket.close(1000,"expedition ended")
+	_clear()
+	if is_instance_valid(game) and is_instance_valid(game.player):
+		game.player.velocity=Vector3.ZERO
+		game.player.set_physics_process(qa_previous_physics)
+		game.dungeon._move(qa_origin)
+
+func _qa_clear_actors()->void:
+	for actor in peers.values():
+		if is_instance_valid(actor):
+			actor.hide()
+			actor.queue_free()
+	peers.clear()
+	peer_names.clear()
+
+func _qa_request(packet:Dictionary)->bool:
+	if not qa_expedition or not connected or not qa_pending.is_empty():return false
+	qa_pending=str(packet.type)
+	qa_deadline=Time.get_ticks_msec()+12000
+	_send(packet)
+	return true
+
+func qa_travel_at_gate()->bool:
+	if not qa_ready or game.input_locked():return false
+	var target:=QA_ROUTES.next_at(game.player.global_position)
+	if not target in QA_ROUTES.IDS:return false
+	return _qa_request({"type":"underroot_travel","target":target,"revision":qa_revision,"requestId":"route_%s_%s" % [qa_revision,Time.get_ticks_msec()]})
+
+func _qa_apply_state(data:Dictionary)->bool:
+	if data.get("characterId")!=qa_character or not data.get("position") is Dictionary:return false
+	var rev:Variant=data.get("revision")
+	if not (rev is int or rev is float) or not is_finite(float(rev)) or int(rev)!=rev or rev<qa_revision:return false
+	var pos:Dictionary=data.position
+	if not (pos.get("x") is int or pos.get("x") is float) or not (pos.get("z") is int or pos.get("z") is float):return false
+	var at:=Vector3(float(pos.x),0,float(pos.z))
+	var region:=str(data.get("region",""))
+	var inst:=str(data.get("instanceId",""))
+	if not at.is_finite() or not region in QA_ROUTES.IDS or QA_ROUTES.at(at)!=region or inst.is_empty():return false
+	if not qa_instance.is_empty() and qa_instance!=inst:return false
+	var changed:=region!=qa_region
+	if changed:_qa_clear_actors()
+	qa_region=region
+	qa_instance=inst
+	qa_revision=int(rev)
+	qa_ready=true
+	if changed:
+		game.dungeon._move(at)
+	else:
+		var old:Vector3=game.player.global_position
+		game.player.global_position=at
+		var delta:=at-old
+		if delta.length()>.001:
+			game.player.face(delta)
+			game.player.animate(.1,true,8.0)
+	return game.world.region_stream.live.has(region) and QA_ROUTES.at(game.player.global_position)==region
+
+func _qa_apply_view(data:Dictionary)->bool:
+	if not qa_ready or data.get("region")!=qa_region or data.get("instance")!=qa_instance or data.get("revision")!=qa_revision:return false
+	var rows:Variant=data.get("players")
+	if not rows is Array or rows.size()>29:return false
+	var seen:Dictionary={}
+	for row in rows:
+		if not row is Dictionary or not row.get("id") is String or row.id.is_empty() or seen.has(row.id):return false
+		if not (row.get("x") is int or row.get("x") is float) or not (row.get("z") is int or row.get("z") is float):return false
+		var at:=Vector3(float(row.x),0,float(row.z))
+		if not at.is_finite() or QA_ROUTES.at(at)!=qa_region or at.distance_to(game.player.global_position)>28.1:return false
+		seen[row.id]=true
+	for row in rows:_presence(row)
+	for id in peers.keys():
+		if not seen.has(id):
+			peers[id].hide()
+			peers[id].queue_free()
+			peers.erase(id)
+			peer_names.erase(id)
+	return true
+
+func _qa_receive(data:Dictionary)->void:
+	match str(data.get("type","")):
+		"welcome":
+			if qa_pending!="join" or not "underroot_qa_exclusive_v1" in data.get("features",[]):qa_end("exclusive capability missing");return
+			peer_id=str(data.get("id",""))
+			connected=true
+			connecting=false
+			qa_pending="account"
+		"account_ready":
+			if qa_pending!="account":return
+			var own:=false
+			for row in data.get("characters",[]):
+				if row is Dictionary and row.get("character_id")==qa_character:own=true
+			if not own:qa_end("character unavailable");return
+			qa_pending=""
+			_qa_request({"type":"character_select","character_id":qa_character})
+		"character_selected":
+			if qa_pending!="character_select" or data.get("character",{}).get("character_id")!=qa_character:qa_end("selection mismatch");return
+			qa_pending=""
+			_qa_request({"type":"underroot_snapshot","protocol":"underroot_travel_v1"})
+		"underroot_presence":
+			qa_view=data
+			_qa_apply_view(data)
+		"underroot_result":
+			if data.get("action")!=qa_pending:return
+			qa_pending=""
+			qa_last_result=data
+			if data.get("ok")!=true:
+				if not qa_ready or data.get("code") in ["unauthorized","storage_unavailable","stale_revision"]:qa_end(str(data.get("code","denied")))
+				return
+			if not _qa_apply_state(data):qa_end("invalid state");return
+			_qa_apply_view(qa_view)
+			qa_send_at=Time.get_ticks_msec()+100
+		"error":
+			qa_end(str(data.get("code","server error")))
+
+func _qa_process(delta:float)->void:
+	if not qa_guard():qa_end("guard lost");return
+	socket.poll()
+	var state:=socket.get_ready_state()
+	if state==WebSocketPeer.STATE_CLOSED:qa_end("connection closed");return
+	if not qa_pending.is_empty() and Time.get_ticks_msec()>qa_deadline:qa_end("request timeout");return
+	if state!=WebSocketPeer.STATE_OPEN:return
+	if not joined:
+		joined=true
+		_send({"type":"join","name":"SurveyFrog","class_id":str(game.player.class_id),"oidc_token":qa_token,"movement_protocol":"input_v1","underroot_qa":"underroot_travel_v1","underroot_qa_exclusive":true})
+		qa_token=""
+	var budget:=128
+	while qa_expedition and socket.get_available_packet_count()>0 and budget>0:
+		budget-=1
+		var data:Variant=JSON.parse_string(socket.get_packet().get_string_from_utf8())
+		if data is Dictionary:_qa_receive(data)
+	if not qa_expedition or not qa_ready or not qa_pending.is_empty() or Time.get_ticks_msec()<qa_send_at:return
+	var direction:Vector2=game.player.forced_input
+	if direction==Vector2.ZERO and not game.input_locked():
+		direction=Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+		if direction==Vector2.ZERO:direction=game.player.touch_input
+	if game.input_locked():direction=Vector2.ZERO
+	if direction==Vector2.ZERO:return
+	direction=direction.limit_length(1.0)
+	qa_seq+=1
+	_qa_request({"type":"underroot_input","revision":qa_revision,"seq":qa_seq,"dx":direction.x,"dz":direction.y})

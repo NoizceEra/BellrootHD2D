@@ -68,7 +68,7 @@ async function connection(url){
  }
  const send=msg=>ws.send(JSON.stringify(msg));
  const request=async msg=>{send(msg);return wait(x=>x.type==="underroot_result"&&x.action===msg.type)};
- return {ws,send,wait,request};
+ return {ws,send,wait,request,messages};
 }
 test("selected-world account binds real PostgreSQL expedition state, movement and reconnect",{skip:!enabled,timeout:150000},async()=>{
  const repo=repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(bridge);
@@ -178,23 +178,35 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   const nativeAccount=await repo.ensureAccount(idp.issuer,"native");
   const nativeChar=await repo.createCharacter(nativeAccount,"NativeSurvey","bow");
   await seed(nativeAccount,nativeChar.character_id,"world-B",["boot"]);
+  const nativeBefore=await repo.characterForAccount(nativeAccount,nativeChar.character_id);
   a.ok(process.env.GODOT_QA_BIN,"native executable required for rehearsal");
-  const dir=fs.mkdtempSync(path.join(tmpdir(),"bellroot-pg-world-native-"));
-  try{
-   const file=path.join(dir,"fixture.json");
-   fs.writeFileSync(file,JSON.stringify({url:"ws://127.0.0.1:"+server.address().port+"/world",token:idp.token("native"),character:nativeChar.character_id}));
+  async function runNative(subject,character,expectedPeer=null){
+   const dir=fs.mkdtempSync(path.join(tmpdir(),"bellroot-pg-world-native-"));
+   try{
+    const file=path.join(dir,"fixture.json");
+    const config={url:"ws://127.0.0.1:"+server.address().port+"/world",token:idp.token(subject),character};
+    if(expectedPeer)config.peer=expectedPeer;
+    fs.writeFileSync(file,JSON.stringify(config));
    const out=await new Promise((resolve,reject)=>{
-    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script","res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
+    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script","res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
     let log="";
     child.stdout.on("data",x=>log+=x);child.stderr.on("data",x=>log+=x);
     const timer=setTimeout(()=>{child.kill();reject(Error("native probe timeout"))},45000);
     child.once("error",e=>{clearTimeout(timer);reject(e)});
     child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
    });
-   console.log(out.log.trim());
-   check("native Godot via real world server and PostgreSQL",out.code===0&&/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/.test(out.log));
-   check("native persisted movement",(await adapter.snapshot(nativeAccount,nativeChar.character_id)).revision===2);
-  }finally{fs.rmSync(dir,{recursive:true,force:true})}
+    console.log(out.log.trim());
+    return out.code===0&&/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/.test(out.log);
+   }finally{fs.rmSync(dir,{recursive:true,force:true})}
+  }
+  check("native Godot via real world server and PostgreSQL",await runNative("native",nativeChar.character_id));
+  check("native persisted movement",(await adapter.snapshot(nativeAccount,nativeChar.character_id)).revision===2);
+  const nativeAfter=await repo.characterForAccount(nativeAccount,nativeChar.character_id);
+  check("exclusive client does not overwrite mainland checkpoint",nativeAfter.pos_x===nativeBefore.pos_x&&nativeAfter.pos_z===nativeBefore.pos_z&&nativeAfter.region_id===nativeBefore.region_id);
+  check("exclusive client never appears to mainland guest",!guest.messages.some(m=>m.type==="player_join"&&m.player.name==="NativeSurvey"));
+  await psql("UPDATE travel_qa.characters SET charter=false WHERE character_id="+literal(nativeChar.character_id)+";",false);
+  check("revoked charter denies snapshot",!(await adapter.snapshot(nativeAccount,nativeChar.character_id)).ok);
+  await psql("UPDATE travel_qa.characters SET charter=true WHERE character_id="+literal(nativeChar.character_id)+";",false);
   check("database rejects oversized step",(await adapter.step(nativeAccount,nativeChar.character_id,"world-B",2,1,0,201)).code==="invalid_input");
   check("database rejects wrong owner",(await adapter.step(aid,nativeChar.character_id,"world-B",2,1,0,50)).code==="unauthorized");
   check("database rejects stale motion",(await adapter.step(nativeAccount,nativeChar.character_id,"world-B",1,1,0,50)).code==="stale_revision");
@@ -206,6 +218,18 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
    await a.rejects(psql("SET ROLE "+role+"; SELECT travel_qa.snapshot('a','b');",false),/fixture SQL failed/);checks++;console.log("PASS restricted snapshot "+role);
    await a.rejects(psql("SET ROLE "+role+"; SELECT travel_qa.step('a','b','c',0,1,0,50);",false),/fixture SQL failed/);checks++;console.log("PASS restricted step "+role);
   }
+  const pair=[];
+  for(const [subject,handle] of [["pair_a","PairSurveyA"],["pair_b","PairSurveyB"]]){
+   const account=await repo.ensureAccount(idp.issuer,subject);
+   const character=await repo.createCharacter(account,handle,"bow");
+   await seed(account,character.character_id,"world-pair",["boot"]);
+   pair.push({subject,handle,account,character:character.character_id});
+  }
+  const results=await Promise.allSettled(pair.map((p,i)=>runNative(p.subject,p.character,pair[1-i].handle)));
+  check("two actual native gameplay clients share expedition",results.every(r=>r.status==="fulfilled"&&r.value===true));
+  const persistent=await Promise.all(pair.map(p=>adapter.snapshot(p.account,p.character)));
+  check("both real player movements persisted",persistent.every(r=>r.ok&&r.region==="underroot_annex"&&r.revision>=2&&r.position.x>1034));
+  check("both real players excluded from mainland",!guest.messages.some(m=>m.type==="player_join"&&pair.some(p=>p.handle===m.player.name)));
   idp.advance(301000);
   check("expired session denied",(await again.request(snap)).code==="unauthorized");
   console.log("PG_WORLD_PRESENCE "+checks+" checks, 0 failures");

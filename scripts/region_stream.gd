@@ -143,7 +143,7 @@ func ensure(id:String)->void:
 		elif id=="willowmere_fen":
 			Fen.build(world)
 		elif id in preload("res://scripts/underroot/routes.gd").IDS:
-			if not is_instance_valid(world.game) or not world.game.underroot_route_allowed():return
+			if not is_instance_valid(world.game) or not world.game.underroot_region_allowed(id):return
 			var preview:=preload("res://scripts/underroot/routes.gd").build(id,Lite.on())
 			if preview==null:return
 			world.add_child(preview)
