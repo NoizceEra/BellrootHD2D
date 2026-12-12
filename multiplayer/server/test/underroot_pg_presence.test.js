@@ -117,11 +117,15 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   await sleep(150);
   check("snapshot required",(await A.request(travel("underroot_annex",0,"early"))).code==="snapshot_required");
   const [sa,sb]=await Promise.all([A.request(snap),B.request(snap)]);
+  const aview=await A.wait(m=>m.type==="underroot_presence"&&m.region==="underroot_archive");
+  const bview=await B.wait(m=>m.type==="underroot_presence"&&m.region==="underroot_archive");
+  check("different instances never share actors",aview.players.length===0&&bview.players.length===0);
   check("bound selected A",sa.ok&&sa.characterId===ca.character_id&&sa.instanceId==="world-A");
   check("bound selected B",sb.ok&&sb.characterId===cb.character_id&&sb.instanceId==="world-B");
   check("spoof fields rejected",(await A.request({...travel("underroot_annex",0,"forged"),characterId:cb.character_id})).code==="invalid_request");
   const qa=travel("underroot_annex",0,"a1"),qb=travel("underroot_annex",0,"b1");
   const [ra,rb]=await Promise.all([A.request(qa),B.request(qb)]);
+  await B.wait(m=>m.type==="underroot_presence"&&m.region==="underroot_annex");
   check("concurrent A transition",ra.ok&&ra.region==="underroot_annex"&&ra.revision===1&&ra.position.x===1034);
   check("concurrent B transition",rb.ok&&rb.region==="underroot_annex"&&rb.instanceId==="world-B");
   check("current replay",(await A.request(qa)).replayed===true);
@@ -149,16 +153,38 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   await select(again,ca.character_id);await sleep(150);
   check("selection epoch requires snapshot",(await again.request(travel("underroot_annex",3,"switch"))).code==="snapshot_required");
   check("reselect correct persistent state",(await again.request(snap)).revision===3);
+  const C=await connect();await login(C,"c");
+  const cc=await create(C,"SurveyPeer"),cid=await repo.ensureAccount(idp.issuer,"c");
+  await seed(cid,cc.character_id,"world-B",["boot"]);
+  await select(C,cc.character_id);await sleep(150);
+  await C.request(snap);
+  check("same instance different region hidden",(await C.wait(m=>m.type==="underroot_presence"&&m.region==="underroot_archive")).players.length===0);
+  const cgo=await C.request(travel("underroot_annex",0,"c1"));
+  check("peer enters shared region",cgo.ok&&cgo.revision===1);
+  const bnear=await B.wait(m=>m.type==="underroot_presence"&&m.players.some(p=>p.name==="SurveyPeer"));
+  const cnear=await C.wait(m=>m.type==="underroot_presence"&&m.players.some(p=>p.name==="SurveyB"));
+  check("mutual nearby avatars",bnear.players.length===1&&cnear.players.length===1);
+  check("public avatar packet excludes account and character IDs",Object.keys(bnear.players[0]).sort().join(",")==="class_id,id,name,revision,x,z");
+  await sleep(250);
+  const cstep=await C.request({type:"underroot_input",revision:1,seq:1,dx:1,dz:0});
+  const bmove=await B.wait(m=>m.type==="underroot_presence"&&m.players.some(p=>p.name==="SurveyPeer"&&p.revision===2));
+  check("committed motion visible remotely",cstep.ok&&bmove.players[0].x===cstep.position.x);
+  await C.request(travel("underroot_archive",2,"c2"));
+  check("region departure removes avatar",(await B.wait(m=>m.type==="underroot_presence"&&m.players.length===0)).players.length===0);
+  await C.request(travel("underroot_annex",3,"c3"));
+  await B.wait(m=>m.type==="underroot_presence"&&m.players.some(p=>p.name==="SurveyPeer"));
+  await new Promise(r=>{C.ws.once("close",r);C.ws.close()});
+  check("disconnect removes actor",(await B.wait(m=>m.type==="underroot_presence"&&m.players.length===0)).players.length===0);
   const nativeAccount=await repo.ensureAccount(idp.issuer,"native");
   const nativeChar=await repo.createCharacter(nativeAccount,"NativeSurvey","bow");
-  await seed(nativeAccount,nativeChar.character_id,"world-N",["boot"]);
+  await seed(nativeAccount,nativeChar.character_id,"world-B",["boot"]);
   a.ok(process.env.GODOT_QA_BIN,"native executable required for rehearsal");
   const dir=fs.mkdtempSync(path.join(tmpdir(),"bellroot-pg-world-native-"));
   try{
    const file=path.join(dir,"fixture.json");
    fs.writeFileSync(file,JSON.stringify({url:"ws://127.0.0.1:"+server.address().port+"/world",token:idp.token("native"),character:nativeChar.character_id}));
    const out=await new Promise((resolve,reject)=>{
-    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script","res://tools/underroot_pg_world_native.gd","--quit-after","3600"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_WORLD_URL:""},windowsHide:true});
+    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script","res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
     let log="";
     child.stdout.on("data",x=>log+=x);child.stderr.on("data",x=>log+=x);
     const timer=setTimeout(()=>{child.kill();reject(Error("native probe timeout"))},45000);
@@ -166,15 +192,15 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
     child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
    });
    console.log(out.log.trim());
-   check("native Godot via real world server and PostgreSQL",out.code===0&&/NATIVE_PG_WORLD_PRESENCE 6 checks, 0 failures/.test(out.log));
+   check("native Godot via real world server and PostgreSQL",out.code===0&&/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/.test(out.log));
    check("native persisted movement",(await adapter.snapshot(nativeAccount,nativeChar.character_id)).revision===2);
   }finally{fs.rmSync(dir,{recursive:true,force:true})}
-  check("database rejects oversized step",(await adapter.step(nativeAccount,nativeChar.character_id,"world-N",2,1,0,201)).code==="invalid_input");
-  check("database rejects wrong owner",(await adapter.step(aid,nativeChar.character_id,"world-N",2,1,0,50)).code==="unauthorized");
-  check("database rejects stale motion",(await adapter.step(nativeAccount,nativeChar.character_id,"world-N",1,1,0,50)).code==="stale_revision");
+  check("database rejects oversized step",(await adapter.step(nativeAccount,nativeChar.character_id,"world-B",2,1,0,201)).code==="invalid_input");
+  check("database rejects wrong owner",(await adapter.step(aid,nativeChar.character_id,"world-B",2,1,0,50)).code==="unauthorized");
+  check("database rejects stale motion",(await adapter.step(nativeAccount,nativeChar.character_id,"world-B",1,1,0,50)).code==="stale_revision");
   // Place synthetic fixture just inside an authored wall, then request motion into it.
   await psql("UPDATE travel_qa.characters SET region='underroot_archive',x=969.45,z=400 WHERE character_id="+literal(nativeChar.character_id)+";",false);
-  const wall=await adapter.step(nativeAccount,nativeChar.character_id,"world-N",2,1,0,200);
+  const wall=await adapter.step(nativeAccount,nativeChar.character_id,"world-B",2,1,0,200);
   check("authored wall blocks motion",wall.ok&&wall.position.x<=969.5&&wall.revision===2);
   for(const role of ["anon","authenticated"]){
    await a.rejects(psql("SET ROLE "+role+"; SELECT travel_qa.snapshot('a','b');",false),/fixture SQL failed/);checks++;console.log("PASS restricted snapshot "+role);

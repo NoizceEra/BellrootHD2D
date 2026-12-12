@@ -206,6 +206,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  let lastTick=Date.now(),lastHeartbeat=lastTick;
  const ticker=setInterval(()=>{
   marketMaintenance.tick();
+  underrootCandidate?.tick?.();
   const now=Date.now(),elapsed=Math.min(150,now-lastTick);lastTick=now;
   economyController.update();
   settlementController.update();
@@ -372,7 +373,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     } catch {emit(ws,{type:"error",code:"world_join_unavailable"});} finally {if(reserved&&reservations.get(reserved)===peer)reservations.delete(reserved);peer.reserved=null;peer.joining=false;}
    }
    if(underrootCandidate&&typeof msg.type==="string"&&msg.type.startsWith("underroot_")){
-    const result=await underrootCandidate.handle(peer,msg,()=>everyone.get(ws)===peer&&ws.readyState===WebSocket.OPEN);
+    const result=await underrootCandidate.handle(peer,msg,()=>everyone.get(ws)===peer&&ws.readyState===WebSocket.OPEN,packet=>emit(ws,packet));
     if(result&&everyone.get(ws)===peer&&ws.readyState===WebSocket.OPEN)emit(ws,{type:"underroot_result",action:msg.type,...result});
     return;
    }
@@ -536,6 +537,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        economyController.disconnect(peer);
        inst.interactables.onCharacterSwitch(peer);
        inst.encounter.onCharacterSwitch(peer);inst.living.remove(peer);if(previouslySelected&&peer.characterId!==char.character_id)inst.dungeons.onSwitch(peer);
+       underrootCandidate?.forget?.(peer);
        peer.selectionEpoch=(peer.selectionEpoch||0)+1;
        peer.trialProgress=null;peer.progressionCharacterId=null;peer.progressionEpoch=null;
        peer.companion="";peer.lastCompanionAppearance=0;peer.characterId=char.character_id;peer.name=char.handle;peer.classId=char.calling;peer.look=sanitizeLook(null,char.calling);
@@ -591,6 +593,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    finally{if(worldRequest)peer.worldRequests--}
   });
   ws.on("close",()=>{
+   underrootCandidate?.forget?.(peer);
    if(homes&&peer.homePhase)void homes.leave(ws);
    transport.remove(ws);if(peer.reserved&&reservations.get(peer.reserved)===peer)reservations.delete(peer.reserved);
    economyController.disconnect(peer);
