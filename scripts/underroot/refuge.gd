@@ -5,6 +5,7 @@ const Landing=preload("res://scripts/underroot/landing.gd")
 const START:=Vector3(-16,.65,0)
 const END:=Vector3(16,.65,0)
 const SERVICES:={"rest_hall":Vector3(-10,0,-5),"provisions":Vector3(0,0,-5),"archive":Vector3(10,0,-5)}
+const SERVICE_TITLES:={"rest_hall":"REST HALL","provisions":"PROVISIONS","archive":"ARCHIVE"}
 const SERVICE_POINTS:={"rest":Vector3(-10,0,-7.1),"archive":Vector3(10,0,-7.1)}
 static func at_service(id:String,local:Vector3)->bool:
 	return local.is_finite() and SERVICE_POINTS.has(id) and local.distance_to(SERVICE_POINTS[id])<=1.3
@@ -76,11 +77,18 @@ static func build(lite:bool=false)->Node3D:
 			Props.box(n,a+Vector3(side*1.05,.115,2.1),Vector3(.13,.025,3.5),accent)
 		Props.box(n,a+Vector3(0,.12,.7),Vector3(1.6,.025,.25),accent)
 		var label:=Label3D.new()
-		label.text=str(id).replace("_"," ").capitalize()
-		label.position=a+Vector3(0,3.2,-.4)
-		label.outline_size=7
+		label.name="Landmark_"+id
+		label.text=SERVICE_TITLES[id]
+		# Label visibility is measured from the elevated camera, not the frog.
+		# Place service names above the front beam and prevent roof occlusion.
+		label.position=a+Vector3(0,2.8,.8)
+		label.modulate=Color("#fff4d9")
+		label.outline_modulate=Color("#241a16")
+		label.no_depth_test=true
+		label.visibility_range_end=30.0
+		label.outline_size=9
 		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-		label.font_size=40
+		label.font_size=44
 		label.pixel_size=.009
 		n.add_child(label)
 		Props.lantern(n,a+Vector3(-2,0,1.0),lite)

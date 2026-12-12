@@ -1546,6 +1546,18 @@ func nearby_prompt() -> String:
 	if underroot_route_allowed():
 		var r=preload("res://scripts/underroot/routes.gd")
 		var field=preload("res://scripts/underroot/field_notes.gd")
+		if r.at(player.global_position)=="underroot_refuge" and player.alive and not in_combat():
+			var local:Vector3=player.global_position-r.CENTERS.underroot_refuge
+			var gate_id:String=r.next_at(player.global_position)
+			if gate_id!="":return "[E]  Travel to "+str(r.NAMES.get(gate_id,"Lebellia"))
+			var refuge=preload("res://scripts/underroot/refuge.gd")
+			if refuge.at_service("rest",local):return "[E]  Rest at the hearth"
+			if refuge.at_service("archive",local):return "[E]  Read the survey archive"
+			var life=preload("res://scripts/underroot/refuge_life.gd")
+			var resident:String=life.nearby(local,refuge_shift,refuge_shift_timer)
+			if resident=="provisions":return "[E]  Tiller Moss - supplies"
+			if resident!="":return "[E]  Speak to "+str(life.PEOPLE[resident].name)
+			return ""
 		if r.at(player.global_position)==field.REGION:
 			var record:=field.nearby(player.global_position-r.CENTERS[field.REGION])
 			if record!="":return "[E]  Examine "+field.RECORDS[record].name

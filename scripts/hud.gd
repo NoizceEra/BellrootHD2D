@@ -1609,7 +1609,12 @@ func refresh(delta: float) -> void:
 	log_label.text = "\n".join(shown)
 	var z := zone_at(p.global_position)
 	if z != zone:
-		if zone != "" and not blocking():
+		if z=="Rootside Refuge":
+			# The zone plaque and route toast already announce this small settlement.
+			# Keep its service signs and interaction prompts unobscured.
+			banner_time=0.0
+			banner_box.modulate.a=0.0
+		elif zone != "" and not blocking():
 			var lv: int = game.ZONE_LEVEL.get(z, 0)
 			banner(z, Weather.INFO[p.local_weather()].name + ("   -   level %d" % lv if lv > 1 else ""))
 		zone = z
