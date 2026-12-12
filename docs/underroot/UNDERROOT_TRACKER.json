@@ -125,9 +125,9 @@
       "status": "In progress",
       "deliverable": "Complete local native journey from eligible and ineligible saves with independent review.",
       "acceptance": "All prerequisites tested, no phantom travel; authoring approval before opening route.",
-      "evidence": "Deep closure: eligible and ineligible charter, actual entry and 100 reload journeys; independent review and owner authoring approval remain.",
+      "evidence": "Fresh native eligible/ineligible charter game suite 37/37 at mobile-sized viewport; actual failed checkpoint rollback, explicit consent and entry. Prior 100 native reload journeys retained. Independent authoring approval remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
     },
     {
       "id": "UR02.1",
@@ -302,9 +302,9 @@
       "status": "In progress",
       "deliverable": "Independent native, browser and local two-client field expedition with performance capture.",
       "acceptance": "No path trap, offscreen runaway, forged reward or regional weather switch.",
-      "evidence": "Actual field sighting integration plus server contribution and cap controls; 820 field, 19 native view, 11 focused server tests passed. End-to-end authenticated shared encounter/companion and independent acceptance remain.",
+      "evidence": "Fresh full native field exploration 820/820 and geometry 176/176 on saved capital/Underroot candidate. Shared two-player field combat and browser/performance certification remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
+      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
     },
     {
       "id": "UR05.1",
@@ -362,9 +362,9 @@
       "status": "In progress",
       "deliverable": "Measure full quest/profession path and solo/shared parity without mixing economies.",
       "acceptance": "No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.",
-      "evidence": "Prior finite source/recipe and native private workbench checks retained. New 43-check standalone native economy regression validates quest order, finite gather, duplicate craft/exchange/defeat, one-time repair key, malformed snapshot and replay. Shared combat-derived drops, complete shared journey and owner balance review still open.",
+      "evidence": "Fresh economy integration 174/174 after correcting test mode (ledger suite explicitly excludes deep combat) and valid earlier sabre crafting snapshot. Initial mismatched combat-on fixture had 14 failed assertions; not counted. Shared combat-derived drop/awakening path and owner balance review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
+      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
     },
     {
       "id": "UR06.1",
@@ -389,12 +389,12 @@
         "UR06.1",
         "UR04.2"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs.",
       "acceptance": "All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests.",
-      "evidence": "M17/18 private Vault boss clock persists casts, phase geometry and per-member HP; resolves before authoritative step, denies downed movement/strike, recovers after bounded timer, cancels stale disconnected cast. 325 runtime PG checks across five starting callings and three encounters, 20 controlled-clock hazard/recovery/expiry/privilege checks, four source/geometry tests, native projection and state smokes, 73 contract checks pass. Native non-color text and phase display integrated. Shared boss remains fixed-position private candidate, full signature/advancement balance, physical device and independent acceptance not proven. Native pair harness added; initial compile errors in actor and return assertion corrected, final compile check passed. Full authenticated walked pair completion not yet confirmed.",
+      "evidence": "Local combat acceptance: 325/325 real PG calling/three-encounter matrix, 20/20 frozen phase/hazard/recovery/reset tests, 7/7 bounded party pacing, two signed native players 45/45 each using keyboard/touch and readable/reduced-motion options, 10/10 PG checks and restart. Prior solo 176/176 for each ending covers all five base calling attacks, stone cover, line/ring non-color tells and safe ring center. All base callings viable within private/local candidate. Advancement signature/shared field work tracked in UR04.2; independent art, physical and production acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "495f20bd8f5ec14e99e7a20d435d521dde822fab"
+      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
     },
     {
       "id": "UR06.3",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Prior wave corrected pacing; 452/452 runtime calling/hazard/pacing/native/PG checks, two 176/176 controlled solo integrations, 49 Node pass/1 legacy OIDC skip, 674 wardrobe and 48 streamed Lite city checks. No production or physical acceptance.",
+      "evidence": "Fresh charter37, geometry176, field820, corrected economy174 checks pass. Initial economy test used incompatible combat-enabled fixture and late optional-resource snapshot; fixed harness and retested. Prior 452 runtime PG/native combat checks, two 176 solo controlled runs, 49 Node passes/1 legacy OIDC skip retained; full exact integration and browser/physical gates remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "315d57cee333b92455f39fcd5d9a0b16d2d57324"
+      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
     },
     {
       "id": "UR07.2",
@@ -481,7 +481,7 @@
       "status": "Blocked",
       "deliverable": "Visual/audio finish, accessibility and player feedback; publish only after required evidence.",
       "acceptance": "All core and agreed polish checks accepted; post-release monitoring and release notes.",
-      "evidence": "",
+      "evidence": "Blocked: UR07.3 recovery/deployment and G01 Lebellia compatibility must be accepted. Owner art/audio/accessibility review, physical and hosted evidence, release notes and monitoring still required. No publish authorized by local candidate tests.",
       "reviewer": "Unassigned independent reviewer",
       "candidate_sha": null
     },
@@ -493,7 +493,7 @@
       "status": "Blocked",
       "deliverable": "Close LB15 with compatible shared features and evidence; preserve existing flags.",
       "acceptance": "Final native/Web/hosted/physical checks; not presumed from local implementation.",
-      "evidence": "",
+      "evidence": "Blocked: LB15 release closure not proven; capital population/Royal Watch local candidate c66b236 has 674 wardrobe and 48 Lite city checks. Existing final native/browser/hosted/physical gate and owner approval remain; wider Lebellia work explicitly deferred until Underroot.",
       "reviewer": "Unassigned independent reviewer",
       "candidate_sha": null
     },
@@ -505,7 +505,7 @@
       "status": "Blocked",
       "deliverable": "Verified encrypted production archive + isolated restore including Auth, role checks, ledger 002â€“011.",
       "acceptance": "Owner-controlled credential and recovery tooling; exact ledger, restricted grants; no stale restore.",
-      "evidence": "",
+      "evidence": "Blocked: no verified owner-controlled encrypted production archive and isolated restore with Auth, exact 002-011 migration ledger and role/grant verification in this wave. Disposable PostgreSQL tests are not production recovery evidence; do not touch live data.",
       "reviewer": "Unassigned independent reviewer",
       "candidate_sha": null
     },

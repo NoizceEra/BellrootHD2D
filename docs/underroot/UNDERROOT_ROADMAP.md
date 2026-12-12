@@ -322,3 +322,6 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 
 ## Cooperative closure and capital handoff (2026-12-12)
 - Vault candidate 315d57cee333b92455f39fcd5d9a0b16d2d57324: 45/45 checks for each native client, 10/10 PG, restart, 7/7 pacing, 325 calling and 20 hazard checks. UR06.3 now Local verified; production acceptance and upstream dependencies remain. Two 176-check controlled solo runs are not unassisted journeys. Capital candidate c66b236484e50afdfe0fd5526f82f519fcf47230 saved separately; defer wider city work until Underroot closes.
+
+## Underroot-only closure sweep (2026-12-12)
+Fresh native charter 37, geometry 176, field 820, economy 174 checks passed. Initial economy fixture mismatch corrected without game rule changes. UR06.2 local combat verification recorded from real PG and native pair plus solo cover/phase evidence. All six release blockers retained with explicit evidence gaps; no production activation. Candidate 3409ed65a56f091faa122356bf652bd1e1c73a2a.
