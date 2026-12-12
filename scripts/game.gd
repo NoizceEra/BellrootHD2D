@@ -41,6 +41,9 @@ const SaveStore := preload("res://scripts/save_store.gd")
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
 const HOME := Vector3(0.6, 0, 1.8)
+const FLOURPUFF_KIND := "flourpuffmarmot"
+const FLOURPUFF_HOME := Vector3(0.0, 0.0, -21.2)
+const FLOURPUFF_POCKET := Rect2(-4.5, -23.8, 8.6, 4.3)
 const BOSS_AT := Vector3(55, 0, 1)
 const WORKBENCH := Vector3(-8, 0, -1.6)
 ## Waystones are remembered when touched. Travel itself will come from an NPC or an item.
@@ -252,6 +255,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	shared_presence.game = self
 	shared_presence.process_mode = Node.PROCESS_MODE_ALWAYS
 	world.add_child(shared_presence)
+	_place_flourpuff_preview()
 	update_world()
 
 static func fresh_flags() -> Dictionary:
@@ -1310,6 +1314,32 @@ func ferry(stone: String) -> bool:
 	save_game()
 	return true
 
+## Optional surface preview: native only, isolated save, no shared-world endpoint.
+func _flourpuff_preview_allowed() -> bool:
+	if OS.has_feature("web") or not "--regional-exclusive-preview" in OS.get_cmdline_user_args():
+		return false
+	var scratch := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):
+		return false
+	if save_path.get_base_dir().simplify_path().replace("\\", "/") != scratch.simplify_path().replace("\\", "/"):
+		return false
+	if not is_instance_valid(shared_presence) or not OS.get_environment("BELLROOT_WORLD_URL").is_empty():
+		return false
+	return shared_presence._arg("world-url").is_empty() and shared_presence.endpoint.is_empty() and not shared_presence.connected and not shared_presence.connecting and not shared_presence.authed and not shared_presence.home_active()
+
+func _place_flourpuff_preview() -> void:
+	if not _flourpuff_preview_allowed() or not ResourceLoader.exists("res://art/enemies/flourpuffmarmot.png", "Texture2D"):
+		return
+	if zone_at(FLOURPUFF_HOME) != "Chimecross":
+		return
+	if enemies.any(func(f): return is_instance_valid(f) and f.kind == FLOURPUFF_KIND):
+		return
+	var marmot := _spawn(FLOURPUFF_KIND, FLOURPUFF_HOME, 1)
+	marmot.local_pocket = FLOURPUFF_POCKET
+	marmot.local_zone = "Chimecross"
+	marmot.rule_cd = 0.0
+	_label3d(Vector3(-5.1, 1.52, -19.15), "Mill's flour patch →\nSidestep the sneeze", Color("efd59c"))
+
 func _spawn(kind: String, at: Vector3, lvl: int, art:String="") -> Node3D:
 	var e := Enemy.new()
 	e.game = self
@@ -1711,7 +1741,7 @@ func _on_enemy_died(e: Node) -> void:
 			flags.bells_restored.append(e.kind)
 		hud.banner("%s restored" % Data.GUARDIANS[e.kind].bell, "%d of %d bells ring again" % [flags.bells_restored.size(), Data.GUARDIANS.size()])
 		save_game()
-	elif flags.talked:
+	elif flags.talked and e.kind != FLOURPUFF_KIND:
 		flags.kills += 1
 	Renaissance.record(flags, e.kind)
 	town.on_kill(e)

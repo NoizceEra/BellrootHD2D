@@ -67,6 +67,7 @@ static func foe_dmg_mult(level: int) -> float:
 	return (1.0 + 0.14 * (level - 1)) * (1.0 + 0.03 * maxi(0, level - 10))
 
 const ENEMIES := {
+	"flourpuffmarmot": {"name": "Flourpuff Marmot", "element": "earth", "weak": "wind", "hp": 43, "dmg": 7, "speed": 1.35, "xp": 12, "size": 1.08, "fly": 0.0, "wild": true, "feet_padding": 17.25, "rule": "Its cheeks swell before a fixed sneeze. Sidestep the flour and strike while it rubs its nose."},
 	"pealbud": {"name": "Pealbud", "element": "earth", "weak": "wind", "hp": 62, "dmg": 7, "speed": 2.1, "xp": 28, "size": 1.18, "fly": 0.0, "wild": true, "feet_padding": 20.2, "rule": "Its bell sends sound in a cross. The diagonals stay quiet."},
 	"rainwick": {"name": "Rainwick Sprout", "element": "ice", "weak": "lightning", "hp": 77, "dmg": 7, "speed": 1.85, "xp": 33, "size": 1.17, "fly": 0.0, "wild": true, "feet_padding": 21.3, "rule": "Its leaf pours rain into two lanes. The strip between them is dry."},
 	"echoburl": {"name": "Echo Burl", "element": "none", "weak": "fire", "hp": 102, "dmg": 9, "speed": 1.8, "xp": 43, "size": 1.39, "fly": 0.0, "wild": true, "feet_padding": 22.1, "rule": "Its antlers ring almost all the way around. Get behind it."},

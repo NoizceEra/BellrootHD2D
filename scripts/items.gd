@@ -9,6 +9,8 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"sifted_down": {"name": "Sifted Down", "kind": "material", "icon": "feather", "rarity": 0, "value": 2, "desc": "Flour-pale fluff left behind by a Marmot. Useful for softening a millfelt stitch."},
+	"millfelt_wrap": {"name": "Millfelt Wrap", "kind": "material", "icon": "cloak_0", "rarity": 0, "value": 4, "desc": "A soft hand-stitched mill cloth for trade. It offers no battle bonus."},
 	"pealpetal": {"name": "Pealpetal", "kind": "material", "icon": "pealpetal", "rarity": 1, "value": 10, "desc": "Soft pink petals from a Pealbud. They hum against a cookpot."},
 	"wickthread": {"name": "Rainwick Thread", "kind": "material", "icon": "wickthread", "rarity": 1, "value": 13, "desc": "Braided root fibre that channels rain away from the light."},
 	"echo_knot": {"name": "Echo Knot", "kind": "material", "icon": "echo_knot", "rarity": 1, "value": 18, "desc": "A small wooden knot with one note trapped in the grain."},
@@ -153,6 +155,7 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
 	["cauldron", "budbell_tea", 1, {"pealpetal": 2}, 3],
+	["forge", "millfelt_wrap", 1, {"sifted_down": 1}, 3],
 	["forge", "rainwick_wrap", 1, {"wickthread": 3, "bark": 1}, 28],
 	["forge", "whisper_bell", 1, {"echo_knot": 3, "mist": 2}, 55],
 	["cauldron", "kilnwake", 1, {"kiln_pepper": 2, "pith": 1}, 12],
@@ -261,7 +264,7 @@ const SHOPS := {
 	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
-const DROPS := {"pealbud": "pealpetal", "rainwick": "wickthread", "echoburl": "echo_knot", "kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
+const DROPS := {"flourpuffmarmot": "sifted_down", "pealbud": "pealpetal", "rainwick": "wickthread", "echoburl": "echo_knot", "kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
 
 const SALVAGE_BASE := {
 	"staff": "mist", "sword": "spark", "bow": "feather", "hammer": "bark", "hook": "mist",

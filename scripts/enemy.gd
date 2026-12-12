@@ -24,6 +24,10 @@ var level := 1
 var facing := 0
 var cell := 96
 var rule_cd := 3.0
+## Optional (zero-size by default) home/fight boundary for contained encounters.
+var local_pocket := Rect2()
+var local_zone := ""
+var wild_settle := 0.0
 
 func make_elite() -> void:
 	title = "Elder " + title
@@ -212,7 +216,8 @@ func _special() -> void:
 
 func reset() -> void:
 	_wild_clear()
-	rule_cd = 3.0
+	wild_settle = 0.0
+	rule_cd = 0.0 if kind == "flourpuffmarmot" else 3.0
 	alive = true
 	hp = max_hp
 	statuses.clear()
@@ -225,8 +230,19 @@ func reset() -> void:
 	sprite.rotation.z = 0.0
 	sprite.scale = Vector3.ONE * sprite_scale
 
+func take_damage(amount: float, source_element: String, source: Node = null) -> float:
+	if local_pocket.has_area() and is_instance_valid(source) and source is Node3D and not _inside_local_pocket(source.global_position):
+		return 0.0
+	return super.take_damage(amount, source_element, source)
+
+
+func _inside_local_pocket(at: Vector3) -> bool:
+	if not local_pocket.has_area():
+		return true
+	return local_pocket.has_point(Vector2(at.x, at.z)) and Weather.zone_at(at) == local_zone
+
 func on_hurt(source: Node) -> void:
-	if source is Node3D and target == null:
+	if source is Node3D and target == null and _inside_local_pocket(source.global_position):
 		target = source
 
 func _die_anim(delta: float) -> void:
@@ -256,6 +272,7 @@ func _physics_process(delta: float) -> void:
 	if not alive:
 		return
 	anim += delta
+	wild_settle = maxf(0.0, wild_settle - delta)
 	var frozen := has_status("freeze") or has_status("stun")
 	var moving := velocity.length() > 0.1
 	var col := 4 + int(anim * 9.0) % 6 if moving else int(anim * (7.0 if fly > 0.0 else 3.0)) % 4
@@ -265,7 +282,11 @@ func _physics_process(delta: float) -> void:
 		col = 12 if attack_pose > 0.15 else 13
 	elif flash > 0.0:
 		col = 14
-	if target != null and not frozen and (get_meta("deep_foe","")!="dripglass_choir" or winding<=0.0):
+	elif wild_settle > 0.0:
+		col = 13
+	if local_pocket.has_area() and wild_timer > 0.0:
+		facing = Pixel.dir_from(wild_dir)
+	elif target != null and not frozen and (get_meta("deep_foe","")!="dripglass_choir" or winding<=0.0):
 		var to_target: Vector3 = target.global_position - global_position
 		facing = Pixel.dir_from(Vector2(to_target.x, to_target.z))
 	elif moving:
@@ -281,17 +302,29 @@ func _physics_process(delta: float) -> void:
 	if get_meta("deep_foe","")=="dripglass_choir":
 		_process_dripglass(delta)
 		return
+	if local_pocket.has_area():
+		if not _inside_local_pocket(global_position):
+			_wild_clear()
+			target = null
+			velocity = Vector3.ZERO
+			hp = max_hp
+			global_position = home
+			return
+		if is_instance_valid(target) and not _inside_local_pocket(target.global_position):
+			_wild_clear()
+			target = null
 	if target == null or not target.alive:
 		target = null
 		for f in game.frogs():
-			if f.alive and global_position.distance_to(f.global_position) < (8.0 if is_guardian() else 5.0) * Weather.aggro_mult(local_weather()) * game.chorling_aggro():
+			if f.alive and _inside_local_pocket(f.global_position) and global_position.distance_to(f.global_position) < (8.0 if is_guardian() else 5.0) * Weather.aggro_mult(local_weather()) * game.chorling_aggro():
 				target = f
 				break
 	if target != null and global_position.distance_to(home) > 13.0:
 		# leash: walk home and recover
 		target = null
 		hp = max_hp
-	separate(game.enemies_near(global_position) + game.frogs(), delta)
+	if not local_pocket.has_area() or (wild_timer <= 0.0 and wild_settle <= 0.0):
+		separate(game.enemies_near(global_position) + game.frogs(), delta)
 	if not can_act():
 		velocity = Vector3.ZERO
 		if wild_timer > 0.0:
@@ -304,6 +337,9 @@ func _physics_process(delta: float) -> void:
 		wild_timer -= delta
 		if wild_timer <= 0.0:
 			_wild_resolve()
+		return
+	if wild_settle > 0.0:
+		velocity = Vector3.ZERO
 		return
 	if target != null and WILD_ATTACKS.has(kind):
 		var spec: Dictionary = WILD_ATTACKS[kind]
@@ -345,9 +381,12 @@ func _physics_process(delta: float) -> void:
 	if to.length() > (reach if target != null else 0.2):
 		if attack_pose <= 0.0:
 			velocity = to.normalized() * speed * speed_mult() * (Weather.fly_mult(local_weather()) if fly > 0.0 else 1.0)
-			move_and_slide()
-			position.y = 0.0
-	elif target != null and attack_cd <= 0.0 and not has_meta("deep_foe"):
+			if _inside_local_pocket(global_position + velocity * delta):
+				move_and_slide()
+				position.y = 0.0
+			else:
+				velocity = Vector3.ZERO
+	elif target != null and attack_cd <= 0.0 and not has_meta("deep_foe") and kind != "flourpuffmarmot":
 		attack_cd = 1.8
 		attack_pose = 0.35
 		var lunge := create_tween()
@@ -379,6 +418,7 @@ func _process_dripglass(delta:float)->void:
 ## Rootwild attacks use readable ground shapes. The same frozen footprint is used for
 ## the warning and the hit test; re-aiming during a tell would make dodging unfair.
 const WILD_ATTACKS := {
+	"flourpuffmarmot": {"shape": "fan", "reach": 2.65, "width": 2.65, "arc": 0.52, "wind": 1.12, "recovery": 4.75, "settle": 1.22, "damage": 0.9, "color": Color("fff0c9"), "status": "", "duration": 0.0},
 	"pealbud": {"shape": "cross", "reach": 3.4, "width": 3.6, "band": 0.53, "wind": 1.16, "recovery": 5.4, "damage": 0.82, "color": Color("ffd88d"), "status": "", "duration": 0.0},
 	"rainwick": {"shape": "rails", "reach": 4.7, "min_reach": 1.2, "width": 5.2, "gap": 1.08, "band": 0.51, "wind": 1.23, "recovery": 5.8, "damage": 0.77, "color": Color("93e2dc"), "status": "slow", "duration": 1.25},
 	"echoburl": {"shape": "crown", "reach": 3.8, "width": 4.15, "arc": 2.15, "wind": 1.10, "recovery": 5.4, "damage": 0.85, "color": Color("c9bcff"), "status": "break", "duration": 1.35},
@@ -473,12 +513,13 @@ func _wild_resolve() -> void:
 	var w: Dictionary = WILD_ATTACKS[kind]
 	_wild_clear()
 	attack_pose = 0.34
+	wild_settle = float(w.get("settle", 0.0))
 	attack_cd = maxf(attack_cd, 0.65)
 	if kind == "cloudray":
 		var v := Vector3(wild_dir.x, 0, wild_dir.y)
 		for i in range(1, 4):
 			game.combat.burst(wild_at + v * w.reach * i / 4.0 + Vector3(0, 0.55, 0), w.color, 8, 1.4)
-	elif kind == "kilnback":
+	elif kind in ["kilnback", "flourpuffmarmot"]:
 		for i in range(1, 4):
 			game.combat.burst(_wild_point_for_wind(w.width * i / 4.0) + Vector3.UP * 0.35, w.color, 8, 2.2)
 	elif kind in ["pealbud", "rainwick", "echoburl"]:
@@ -509,7 +550,7 @@ func _wild_resolve() -> void:
 			game.combat.burst(here + Vector3.UP * 0.25, w.color, 14, 1.5)
 	game.sfx.play("arrow" if kind == "cloudray" else "boom")
 	for f in game.frogs():
-		if f.alive and _wild_contains(f.global_position):
+		if f.alive and _inside_local_pocket(f.global_position) and _wild_contains(f.global_position):
 			f.take_damage(damage * w.damage, element, self)
 			if f.alive and w.status != "":
 				f.apply_status(w.status, w.duration)
