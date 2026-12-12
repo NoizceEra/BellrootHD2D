@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Prior six archetypes, 270 base-cast branch matchups, 180 art resolutions and 1537 arsenal/817 field checks retained. Private opt-in server now applies session-local health, scoped to account/character/instance, resolves damage once, denies downed mutations and recovers; 8 focused encounter tests and 27 Node regressions pass, 1 native OIDC skipped. Native shared combat client, actual attacks/foe defeat, durable rewards and full signature balance remain.",
+      "evidence": "Prior 270 base-cast branch/archetype matchups, 180 art resolutions and 1537 arsenal checks retained. Private server-owned base attacks, range/collision/revision/cooldown, enemy HP and defeat; native read-only foe sprites, tells, HP and attack intent. 9 focused server tests, 19 native view checks, 28 Node regressions (one native OIDC skipped), 817 field checks. Full shared signature/advancement balance and two-authenticated-native-client combat rehearsal still open; no payout.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "aad70a4a8ab72a2194dc61ee562c110b9097d74b"
+      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
     },
     {
       "id": "UR04.3",
@@ -287,9 +287,9 @@
       "status": "In progress",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "Deep closure: field/arsenal and native movement checks pass; two promised Chorlings and shared ownership remain.",
+      "evidence": "Patch-first agent authored Gleamcoil and Wayroot discovery candidates, integrated into actual Lumenwater field-note interaction; seven focused discovery cases passed and 817 field checks passed. Existing observations are bounded and no local note grants shared ownership or rewards. Actual companion encounter assets, authenticated ownership and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
     },
     {
       "id": "UR04.4",
@@ -302,9 +302,9 @@
       "status": "In progress",
       "deliverable": "Independent native, browser and local two-client field expedition with performance capture.",
       "acceptance": "No path trap, offscreen runaway, forged reward or regional weather switch.",
-      "evidence": "Deep closure: field, geometry and actual player streaming rerun; complete shared encounter/companion gate remains.",
+      "evidence": "Shared candidate now has server basic attack, native read-only foe/telegraph/HP view, defeat cleanup and two field-note discovery leads. Focused 19 view, 9 server, 7 discovery, 817 field checks pass. End-to-end shared encounter/companion and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
     },
     {
       "id": "UR05.1",
@@ -362,9 +362,9 @@
       "status": "In progress",
       "deliverable": "Measure full quest/profession path and solo/shared parity without mixing economies.",
       "acceptance": "No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.",
-      "evidence": "Economy closure: exact finite source/recipe audit and native private workbench pass. Optional resource sinks intentionally constrain choices; no economy changes. Full walked shared expedition, combat-derived drops, stewardship, awakening and owner balance review remain.",
+      "evidence": "Prior finite source/recipe and native private workbench checks retained. New 43-check standalone native economy regression validates quest order, finite gather, duplicate craft/exchange/defeat, one-time repair key, malformed snapshot and replay. Shared combat-derived drops, complete shared journey and owner balance review still open.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "fb6c0b205f67517ede16fa2ddb309493bfbfd3de"
+      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
     },
     {
       "id": "UR06.1",
@@ -407,9 +407,9 @@
       "status": "In progress",
       "deliverable": "Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.",
       "acceptance": "Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.",
-      "evidence": "Prior 37 private PG Vault checks and native two-client shared region evidence retained. New opt-in server vitals handle session-local damage/recovery and isolation; 8 focused encounter tests passed. No client combat presentation, player attack/defeat authority, durable reward adapter or full shared combat journey yet.",
+      "evidence": "Prior 37 private PG Vault checks and two-native-client shared region evidence retained. Opt-in private basic attacks and enemy defeat now server-owned; native read-only presentation and attack intent integrated. No durable cooperative contribution/payout, full Vault authority or two-client combat rehearsal; 9 focused server and 19 native view checks pass.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "aad70a4a8ab72a2194dc61ee562c110b9097d74b"
+      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
     },
     {
       "id": "UR06.4",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Economy closure: 156 source audit, 42 SQL, 39 forge incl 14 native, separate native gather8 pass. Full native-pair rehearsal and combined focus timed out; root cause unproven, broad regression and hosted/device acceptance remain HOLD.",
+      "evidence": "Patch-first swarm produced three scoped worker deliveries. New read-only 35-ID graph/status/evidence audit passes six synthetic selftests and flags missing blocked evidence for G01/G02/UR07.4; 28 Node pass (one native OIDC skipped), 817 field, 115 art/audio, 43 economy, 19 view, seven discovery cases. Full regression and hosted/device acceptance remain HOLD.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "fb6c0b205f67517ede16fa2ddb309493bfbfd3de"
+      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
     },
     {
       "id": "UR07.2",
