@@ -1,0 +1,71 @@
+"use strict";
+// Private candidate transport. Inject explicitly into an isolated world_presence
+// fixture; never registered by index.js or a production environment variable.
+// Mainland movement and rewards remain separate; this sidecar does not move avatars.
+const {PROTOCOL}=require("./underroot_travel_candidate");
+const {normalizeIntent}=require("./world_movement");
+const {performance}=require("node:perf_hooks");
+const deny=code=>({ok:false,code});
+const exact=(x,keys)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const token=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x);
+const revision=x=>Number.isSafeInteger(x)&&x>=0;
+function createUnderrootCandidateAdapter(db){
+ if(typeof db?.query!=="function")throw Error("database query adapter required");
+ async function one(sql,args){
+  const rows=(await db.query(sql,args)).rows;
+  if(rows.length!==1||typeof rows[0]?.result?.ok!=="boolean")throw Error("invalid database response");
+  return rows[0].result;
+ }
+ return Object.freeze({
+  snapshot:(account,character)=>one("SELECT travel_qa.snapshot($1,$2) AS result",[account,character]),
+  travel:(account,character,instance,request)=>one("SELECT travel_qa.travel($1,$2,$3,$4,$5::jsonb) AS result",[account,character,instance,PROTOCOL,JSON.stringify(request)]),
+  step:(account,character,instance,rev,dx,dz,ms)=>one("SELECT travel_qa.step($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,rev,dx,dz,ms])
+ });
+}
+function createUnderrootCandidateController(adapter,{clock=()=>performance.now(),now=()=>Date.now()}={}){
+ const state=new WeakMap(),inflight=new Set();
+ async function handle(peer,msg,isCurrent){
+  if(!peer.accountId||!peer.characterId||!peer.underrootCandidate||!Number.isFinite(peer.underrootAuthExpiry)||peer.underrootAuthExpiry*1000<=now())return deny("unauthorized");
+  if(peer.pendingCharacter||peer.pendingSave||peer.worldRequests||peer.homePhase||peer.economyBusy||peer.partyId||peer.inst.dungeons.locked(peer)||peer.underrootBusy)return deny("busy");
+  const account=peer.accountId,character=peer.characterId,epoch=peer.selectionEpoch;
+  const current=()=>isCurrent()&&peer.accountId===account&&peer.characterId===character&&peer.selectionEpoch===epoch&&peer.underrootAuthExpiry*1000>now();
+  // A replacement socket must not observe a snapshot while its predecessor
+  // is still committing. This is process-local fencing, not a distributed lease.
+  if(inflight.has(character))return deny("busy");
+  const type=msg.type;
+  if(type==="underroot_snapshot"){
+   if(!exact(msg,["type","protocol"])||msg.protocol!==PROTOCOL)return deny("invalid_request");
+  }else if(type==="underroot_travel"){
+   if(!exact(msg,["type","target","revision","requestId"])||!token(msg.target)||!token(msg.requestId)||!revision(msg.revision))return deny("invalid_request");
+  }else if(type==="underroot_input"){
+   if(!exact(msg,["type","revision","seq","dx","dz"])||!revision(msg.revision)||!normalizeIntent(msg))return deny("invalid_input");
+  }else return deny("invalid_request");
+  peer.underrootBusy=true;inflight.add(character);
+  try{
+   const snap=await adapter.snapshot(account,character);
+   if(!current())return null;
+   if(!snap.ok)return snap;
+   if(type==="underroot_snapshot"){
+    if(state.get(peer)?.epoch!==epoch)state.set(peer,{epoch,seq:-1,at:clock()});
+    return snap;
+   }
+   const old=state.get(peer);
+   if(!old||old.epoch!==epoch)return deny("snapshot_required");
+   if(type==="underroot_travel"){
+    const out=await adapter.travel(account,character,snap.instanceId,msg);
+    if(!current())return null;
+    old.at=clock();
+    return out;
+   }
+   if(msg.seq<=old.seq)return deny("stale_input");
+   const elapsed=Math.floor(clock()-old.at);
+   if(elapsed<50)return deny("input_rate");
+   old.seq=msg.seq;old.at=clock();
+   const out=await adapter.step(account,character,snap.instanceId,msg.revision,msg.dx,msg.dz,Math.min(elapsed,200));
+   return current()?out:null;
+  }catch{return current()?deny("storage_unavailable"):null}
+  finally{peer.underrootBusy=false;inflight.delete(character)}
+ }
+ return Object.freeze({handle});
+}
+module.exports={createUnderrootCandidateAdapter,createUnderrootCandidateController};
