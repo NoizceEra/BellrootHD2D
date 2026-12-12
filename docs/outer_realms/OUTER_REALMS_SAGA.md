@@ -21,3 +21,17 @@ Reuse the canonical exterior route catalog for authoritative movement and prereq
 
 ## Current checkpoint
 Core native campaign benchmark 76/76; isolated startup profile 18/18, launcher check passed. Candidate bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a. Existing exterior content remains as verified in earlier native journeys; no new exterior regions or functional shops were added in this core closure wave. User can launch the local candidate from its title screen with python tools/launch_world_tree_saga.py. The next expansion implementation should be a distinct branch after the core freeze, with exact release evidence and the larger Lebellia plan preserved independently.
+
+## First living-services wave — 2026-12-12
+
+Core native release candidate frozen at c7d257a9d1205e25de3be5b1411fc9df2b40c3e6 on local branch release/world-tree-saga-native-candidate. Expansion branch agent/outer-realms-services-20261212. Candidate b8c64e4c5917d2ec32596fefd9f42c30f391d887 adds four optional repeatable civic commissions:
+- Outer Watch: courier circuit (dispatch, central relay, eastern post, return).
+- Windgrass Reach: lantern tenders (duty board, western and eastern lanterns, return).
+- Briarwood Commons: seed and lantern workshop (seed store work order, sorting, workshop receiving, return).
+- Highwind Ridge: ridge weather watch (report desk, two pennants, return).
+
+Twelve visibly labeled interaction anchors, four ordered interactions per circuit, a local persistent service ledger and earned rank labels. Each loop requires completion of its existing regional story; no new core prerequisites. Active duties provide quest navigation, checkpoint failures roll back the transaction, repeated/out-of-order stages are denied and counters are bounded at 999. The new service ledger is validated on load; ordinary currency, inventory and core story remain unchanged. These are solo/local roleplay tasks, not item transfers, functional merchant shops, server-authoritative reward grants or multiplayer co-op. The existing safe reload location remains Lebellia. No new regions or species.
+
+Evidence: exact expansion contract suite 382/382; actual four-region walking/interaction journey 133/133 (five completed circuits, including repeat, intentional save failure rollback and actual reload); core Share finale regression 50/50. Journey fixture begins with previous regional story completed. Fresh Lite core geometry 176/176 and streaming 462/462, 128 transitions in 12.813s, node count 7303 stable, resources 1948–1950, zero sampled orphans. This is a short desktop-headless Lite run, not a 20-minute soak or physical/mobile/browser certification. 1,203 total passing checks across five suites. One local dialogue worker returned generic suggestions, adapted by coordinator; two parallel native core QA tasks and separate service tests executed. Implementation and integration through SentinelX. No new Underroot milestones or production writes.
+
+Next: functional local services, finite regional material/crafting transactions, meaningful encounter/expedition loops, and then authenticated shared authority. Do not reopen frozen campaign content.
