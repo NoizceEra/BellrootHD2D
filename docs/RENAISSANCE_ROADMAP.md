@@ -228,3 +228,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave XIII - Arsenal
 - Code 30ea9a27740d5879317bbe8df67ef8204b12b090; 3466 passing overlapping native checks. See docs/underroot/wave13-evidence.md. No deployment.
+
+
+## Underroot Wave XIV - The Roots Remember
+- Code daebb9d132aeaf495f512ff6b66ed887a4ca9fb2; 2078 passing overlapping native checks and nine Node test groups. Replayable local expedition checkpoints and candidate SQLite travel transaction. See docs/underroot/wave14-evidence.md. No production change.
