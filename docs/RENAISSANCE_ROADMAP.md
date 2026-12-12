@@ -183,3 +183,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Character sheet grand polish
 - 5c644d449b87862045a66c320d34a22b36bcb838; width-aware landscape, prominent stat matrix, compact attribute and master-detail skill pages. Final 234 native focused checks pass; previous revision full 542/542. See docs/CHARACTER_NAVIGATION_POLISH.md. No deployment.
+
+
+### Classic character navigation restoration
+- cb2859cf661c9f73ec6c9cac835a8b245231cb20; pre-Storybook reference 856f75c rendered, direct menu destinations and original visual character/skill/talent structures restored without rolling back current mechanics. Final focused 258/258; prior label-only revision full 542/542. See docs/CLASSIC_CHARACTER_NAVIGATION.md. No deployment.
