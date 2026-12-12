@@ -5,6 +5,7 @@ const PALETTES={
 	"bellstaff":Color("#ffe3a0"),"bow":Color("#a3dfa0"),"blades":Color("#c8b8ff"),
 	"hammer":Color("#e9b584"),"windhook":Color("#a4e6ef")}
 const KINDS=["bolt","strike","charge","nova","blast","chain","heal","party_heal","shield","party_shield","resonance","pull","leap","dash"]
+const ULTIMATES={"bellstaff":"dawn_crown","bow":"horizon_wings","blades":"storm_petals","hammer":"great_toll","windhook":"gale_star"}
 const MOTIFS={
 	"bolt":"chevrons","strike":"crescent","charge":"chevrons","nova":"sun","blast":"runes",
 	"chain":"links","heal":"petals","party_heal":"petals","shield":"ward","party_shield":"ward",
@@ -24,7 +25,7 @@ static func profile(cls:String,a:Dictionary)->Dictionary:
 		"heal","party_heal","shield","party_shield","resonance":t=.46
 		"blast","nova","pull":t=.42
 		"bolt","chain":t=.32
-	return {"kind":kind,"motif":MOTIFS.get(kind,"sun"),"owner":owner,"color":PALETTES.get(owner,Color("#ecd6a2")),"tier":tier,"mastery":mastery,"variant":posmod(index,5),"pose_time":t}
+	return {"kind":kind,"motif":ULTIMATES.get(owner,"sun") if index==48 else MOTIFS.get(kind,"sun"),"owner":owner,"color":PALETTES.get(owner,Color("#ecd6a2")),"tier":tier,"mastery":mastery,"variant":posmod(index,5),"pose_time":t}
 ## Four existing attack frames are retimed per action, not new character atlases.
 static func pose_column(kind:String,remaining:float,duration:float,reduced:bool)->int:
 	if reduced:return 11

@@ -11,6 +11,24 @@ const SquallFX := preload("res://scripts/squall_fx.gd")
 const BLAST_INTERVAL := 0.5
 const Motion=preload("res://scripts/combat_motion.gd")
 const Cue=preload("res://scripts/combat_cue.gd")
+const Trail=preload("res://scripts/combat_trail.gd")
+
+func weapon_trail(a:Vector3,b:Vector3,c:Color,kind:String)->void:
+	Trail.spawn(self,a,b,c,kind,Lite.on(),reduced())
+
+# Non-flickering text on existing, authoritative warning footprints.
+func warning_text(parent:Node3D,at:Vector3,label:String,duration:float)->Label3D:
+	var warning:=Label3D.new()
+	warning.text=label
+	warning.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	warning.font_size=36
+	warning.outline_size=9
+	warning.pixel_size=.009
+	warning.modulate=Color.WHITE
+	parent.add_child(warning)
+	warning.global_position=at+Vector3.UP*1.7
+	_expire(warning,duration)
+	return warning
 
 func reduced()->bool:
 	return is_instance_valid(game) and bool(game.options.get("reduced_motion",false))
@@ -334,6 +352,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 		"strike":
 			var dir := (foe.global_position - caster.global_position).normalized()
 			slash(from, dir, c)
+			weapon_trail(from-dir*.35,from+dir*1.4,c,"strike")
 			burst(foe.global_position + Vector3(0, 0.7, 0), c, 12)
 			for e in _melee_targets(foe, a):
 				_hit(caster, e, a, k)
@@ -342,6 +361,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			to.y = 0
 			burst(from, c, 20)
 			caster.move_and_collide(to.normalized() * maxf(0.0, to.length() - 1.0))
+			weapon_trail(from,caster.global_position+Vector3.UP*.9,c,"charge")
 			ring(foe.global_position, 1.4, c, 0.3)
 			for e in _melee_targets(foe, a):
 				_hit(caster, e, a, k)
@@ -474,6 +494,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			var ahead: Vector3 = caster.facing_vector()
 			burst(from, c, 24)
 			caster.move_and_collide(ahead * a.distance)
+			weapon_trail(from,caster.global_position+Vector3.UP*.9,c,"leap")
 			if a.get("mod", "") == "guarded":
 				caster.shield = maxf(caster.shield, 35.0 * k)
 			if not reduced():
@@ -490,6 +511,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			var dir: Vector3 = caster.facing_vector()
 			burst(from, c, 20)
 			caster.move_and_collide(dir * a.distance)
+			weapon_trail(from,caster.global_position+Vector3.UP*.9,c,"dash")
 			if a.get("mod", "") == "guarded":
 				caster.shield = maxf(caster.shield, 35.0 * k)
 			zap(from, caster.global_position + Vector3(0, 0.9, 0), c)
@@ -599,6 +621,7 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 
 func enemy_slam(src: Node, at: Vector3, radius: float, dmg: float, delay: float) -> void:
 	marker(at, radius, Color("ff2a2a"), delay)
+	warning_text(self,at,"HEAVY STRIKE | STEP OUT",delay)
 	var source_ref: WeakRef = weakref(src)
 	var tw := create_tween()
 	tw.tween_interval(delay)

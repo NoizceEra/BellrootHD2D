@@ -264,6 +264,8 @@ func _physics_process(delta: float) -> void:
 		velocity=velocity.limit_length(SPEED)
 	var before_step := global_position
 	move_and_slide()
+	if dodge_time>0.0 and dodge_time+delta>=.25:
+		game.combat.weapon_trail(before_step+Vector3.UP*.8,global_position+Vector3.UP*.8,Data.COLORS[element],"dash")
 	if game.started and dodge_time <= 0.0 and input != Vector2.ZERO and can_act():
 		footstep_distance += minf(before_step.distance_to(global_position),0.3)
 		if footstep_distance >= 1.5:

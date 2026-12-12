@@ -32,6 +32,32 @@ static func mesh_for(motif:String,ornament:bool,variant:int,lite:bool,owner:Stri
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var steps:=12 if lite else 24
 	match motif:
+		"dawn_crown":
+			_arc(st,.92,0,TAU,steps,.055)
+			for i in 6:
+				var a:float=TAU*i/6
+				_diamond(st,_point(a,.70),.17)
+				_line(st,_point(a,.26),_point(a,.48),.045)
+		"horizon_wings":
+			for side in [-1.0,1.0]:
+				for i in 3:
+					var v:=Vector3(side*(.22+i*.23),0,-.28+i*.19)
+					_line(st,v,v+Vector3(side*.29,0,.32),.08)
+			_diamond(st,Vector3.ZERO,.17)
+		"storm_petals":
+			for i in 4:
+				var a:float=TAU*i/4
+				_arc(st,.83,a,.89,6,.10)
+				_diamond(st,_point(a+.44,.57),.12)
+		"great_toll":
+			for r in [.45,.72,.98]:_arc(st,r,0,TAU,steps,.055)
+			for i in 4:_diamond(st,_point(TAU*i/4,.98),.15)
+		"gale_star":
+			for i in 6:
+				var a:float=TAU*i/6
+				_line(st,_point(a,.15),_point(a,.98),.065)
+				_line(st,_point(a,.60),_point(a+.35,.82),.045)
+				_line(st,_point(a,.60),_point(a-.35,.82),.045)
 		"chevrons":
 			for i in (2 if lite else 3):
 				var z:float=-.55+float(i)*.44

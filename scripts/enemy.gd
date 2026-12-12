@@ -335,9 +335,10 @@ func _physics_process(delta: float) -> void:
 	elif target != null and attack_cd <= 0.0 and not has_meta("deep_foe"):
 		attack_cd = 1.8
 		attack_pose = 0.35
-		var lunge := create_tween()
-		lunge.tween_property(sprite, "position:x", to.normalized().x * 0.35, 0.1)
-		lunge.tween_property(sprite, "position:x", 0.0, 0.18)
+		if not game.options.get("reduced_motion",false):
+			var lunge := create_tween()
+			lunge.tween_property(sprite, "position:x", to.normalized().x * 0.35, 0.1)
+			lunge.tween_property(sprite, "position:x", 0.0, 0.18)
 		target.take_damage(damage, element, self)
 		game.combat.burst(target.global_position + Vector3(0, 0.7, 0), Data.COLORS[element], 10)
 
@@ -409,6 +410,8 @@ func _wild_begin(at: Vector3) -> void:
 		var v := Vector3(wild_dir.x, 0, wild_dir.y)
 		hint.global_position += v * (w.reach * 0.5)
 		hint.look_at(hint.global_position + v)
+	var advice:Dictionary={"cross":"BETWEEN ARMS","rails":"BETWEEN RAILS","fan":"BEHIND","crown":"BEHIND","annulus":"CENTER / OUT","lobes":"STEP OUT"}
+	game.combat.warning_text(hint,hint.global_position,str(kind).capitalize()+" | "+str(advice.get(w.get("shape",""),"SIDESTEP" if kind=="cloudray" else "STEP OUT")),float(w.wind))
 	game.sfx.play("deny")
 
 func _wild_contains(at: Vector3) -> bool:

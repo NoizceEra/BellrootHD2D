@@ -36,13 +36,14 @@ func _run()->void:
 	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	floor.material_override=mat
 	stage.add_child(floor)
+	var ultimates:bool="--ultimates" in OS.get_cmdline_user_args()
 	var cls:Array=Skills.KITS.keys()
 	for i in cls.size():
 		for j in 2:
 			var x:=float(i-2)*3.8
 			var z:=float(j)*4.8-2.4
 			var at:=Vector3(x,0,z)
-			var id:=str(49+j)
+			var id:="48" if ultimates else str(49+j)
 			var a:Dictionary=Skills.effective(cls[i],Skills.blank(),id)
 			a.fx_tier=2
 			var sprite:=Sprite3D.new()
@@ -52,13 +53,13 @@ func _run()->void:
 			sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			sprite.position=at+Vector3(0,1.2,-.35)
 			stage.add_child(sprite)
-			var cue=Cue.spawn(stage,Motion.profile(cls[i],a),at+Vector3(0,0,.4),Vector3(0,0,1),"impact",1.15,false,false)
+			var cue=Cue.spawn(stage,Motion.profile(cls[i],a),at+Vector3(0,0,.4),Vector3(0,0,1),"cast" if ultimates and j==0 else "impact",1.15,false,false)
 			if cue==null:quit(1);return
 			# Freeze the same actual rendered cue at a representative visible phase.
 			cue.set_process(false)
 			cue.scale=Vector3.ONE*1.15
 			var label:=Label3D.new()
-			label.text=cls[i].capitalize()+"\n"+str(a.name)
+			label.text=cls[i].capitalize()+"\n"+str(a.name)+("\n"+("Cast" if j==0 else "Impact") if ultimates else "")
 			label.font_size=36
 			label.pixel_size=.008
 			label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -68,7 +69,7 @@ func _run()->void:
 	for i in 10:await process_frame
 	await RenderingServer.frame_post_draw
 	var img:Image=root.get_texture().get_image()
-	if img==null or img.is_empty() or img.save_png(output.path_join("combat_motion_gallery.png"))!=OK:
+	if img==null or img.is_empty() or img.save_png(output.path_join("ultimate_motion_gallery.png" if ultimates else "combat_motion_gallery.png"))!=OK:
 		push_error("COMBAT_MOTION_GALLERY capture unavailable")
 		quit(1);return
 	print("COMBAT_MOTION_GALLERY_PASS 10 native action samples")
