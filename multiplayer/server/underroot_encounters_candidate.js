@@ -3,6 +3,7 @@
 // may be supplied by the caller. No client request, HP, payout or persistent ledger.
 const {clearArrival}=require("./underroot_travel_candidate");
 const {centers}=require("./content/underroot_routes_candidate.json");
+const {createVitals}=require("./world_combat_vitals");
 const ROSTER=Object.freeze({
  underroot_lumenwater:Object.freeze([
   ["bonewatch",-9,4,1.8,6,{shape:"line",length:4.4,width:1.25,delay:.95,cd:4.8,mult:1.35}],
@@ -78,16 +79,18 @@ function createEncounters(region,instance){
 }
 // Optional private transport integration: consume only snapshots accepted by
 // the existing authenticated candidate controller. This emits authoritative
-// encounter events for QA; it intentionally does not mutate player HP/rewards.
+// encounter events and ephemeral server-owned vitals for QA; no persistent rewards.
 function createEncounterPresence({clock=()=>0}={}){
- const peers=new Map(),worlds=new Map();let last=clock();
+ const peers=new Map(),worlds=new Map(),vitals=createVitals(clock);let last=clock();
+ const identity=(peer,instance)=>({id:JSON.stringify([peer.accountId,peer.characterId,instance])});
+ const readVitals=(peer,instance)=>vitals.snapshot(identity(peer,instance));
  function forget(peer){peers.delete(peer)}
  function commit(peer,snap,current,send){
   if(!peer.underrootExclusive||!current()||!snap?.ok||snap.characterId!==peer.characterId||!token(peer.id)||!token(snap.instanceId)||!Object.hasOwn(ROSTER,snap.region)||!clearArrival(snap.region,snap.position)||!Number.isSafeInteger(snap.revision)||snap.revision<0){forget(peer);return}
   const previous=peers.get(peer);
   if(previous&&previous.epoch===peer.selectionEpoch&&previous.revision>snap.revision)return;
   if(!previous&&peers.size>=120)return;
-  peers.set(peer,{peer,epoch:peer.selectionEpoch,character:peer.characterId,revision:snap.revision,region:snap.region,instance:snap.instanceId,x:snap.position.x,z:snap.position.z,current,send});
+  peers.set(peer,{peer,epoch:peer.selectionEpoch,character:peer.characterId,revision:snap.revision,region:snap.region,instance:snap.instanceId,x:snap.position.x,z:snap.position.z,current,send,healthKey:previous?.region===snap.region&&previous?.instance===snap.instanceId&&previous?.character===peer.characterId&&previous?.epoch===peer.selectionEpoch?previous.healthKey:undefined});
  }
  function tick(){
   const now=clock(),ms=now-last;if(!Number.isFinite(ms)||ms<50)return;last=now;
@@ -101,12 +104,23 @@ function createEncounterPresence({clock=()=>0}={}){
   for(const key of worlds.keys())if(!groups.has(key))worlds.delete(key);
   for(const [key,group] of groups){
    if(!worlds.has(key))worlds.set(key,createEncounters(group[0].region,group[0].instance));
-   const sim=worlds.get(key),actors=group.slice(0,30).map(e=>({id:e.peer.id,alive:true,region:e.region,instance:e.instance,x:e.x,z:e.z}));
+   const sim=worlds.get(key),active=group.slice(0,30),actors=active.map(e=>({id:e.peer.id,alive:!readVitals(e.peer,e.instance).downed,region:e.region,instance:e.instance,x:e.x,z:e.z}));
    const events=sim.step(ms,actors),foes=sim.snapshot();
+   // Resolve damage on the server exactly once per emitted cast. Clients only
+   // receive a read-only view. This is session-local, not a saved reward ledger.
+   for(const event of events)if(event.kind==="resolve"){
+    const victims=new Set(event.targets);
+    for(const e of active)if(victims.delete(e.peer.id))vitals.damage(identity(e.peer,e.instance),Math.round(event.damage));
+   }
    const packet={type:"underroot_encounters",region:group[0].region,instance:group[0].instance,foes,events};
-   for(const e of group)try{e.send(packet)}catch{forget(e.peer)}
+   for(const e of group)try{
+    e.send(packet);
+    const health=readVitals(e.peer,e.instance), healthKey=JSON.stringify(health);
+    if(e.healthKey!==healthKey){e.healthKey=healthKey;e.send({type:"underroot_encounter_vitals",region:e.region,instance:e.instance,...health})}
+   }catch{forget(e.peer)}
   }
+  vitals.prune(new Set([...peers.values()].map(e=>identity(e.peer,e.instance).id)));
  }
- return Object.freeze({commit,forget,tick});
+ return Object.freeze({commit,forget,tick,readVitals});
 }
 module.exports={ROSTER,contains,createEncounters,createEncounterPresence};

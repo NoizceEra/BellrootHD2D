@@ -63,6 +63,9 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
     publish(peer,snap,current,send);
     return snap;
    }
+   // Only the private encounter opt-in uses session-owned health. Downed
+   // characters may request snapshots but cannot mutate movement or economy.
+   if(encounterPresence&&encounterPresence.readVitals(peer,snap.instanceId).downed)return deny("encounter_downed");
    const old=state.get(peer);
    if(!old||old.epoch!==epoch)return deny("snapshot_required");
    if(type==="underroot_travel"||type==="underroot_exchange"||type==="underroot_economy"){

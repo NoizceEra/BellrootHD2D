@@ -111,3 +111,28 @@ test("opt-in controller uses committed positions, filters disconnected peers and
  await defaultController.handle(one,snapshot,()=>true,p=>defaultPackets.push(p));time+=100;defaultController.tick();
  a.ok(defaultPackets.every(p=>p.type!=="underroot_encounters"));
 });
+
+test("server vitals apply each committed hit once, isolate characters and deny downed mutations",async()=>{
+ const {createUnderrootCandidateController}=require("../underroot_presence_candidate");
+ const {PROTOCOL}=require("../underroot_travel_candidate");
+ let time=0,mutations=0;
+ const snapshot={type:"underroot_snapshot",protocol:PROTOCOL};
+ const make=(id)=>({id,accountId:"acct_"+id,characterId:"char_"+id,selectionEpoch:1,underrootExclusive:true,underrootCandidate:true,underrootAuthExpiry:1000,inst:{dungeons:{locked:()=>false}},connected:true});
+ const p=make("hit"),safe=make("safe"),other=make("other");
+ const row=(peer)=>({ok:true,characterId:peer.characterId,instanceId:peer===other?"separate":"shared",region,position:{x:peer===p?754:752,z:408},revision:0});
+ const peers=[p,safe,other],packets=new Map(peers.map(e=>[e.id,[]]));
+ const c=createUnderrootCandidateController({snapshot:async account=>row(peers.find(e=>e.accountId===account)),step:async()=>{mutations++;return {ok:false,code:"fixture"}}},{clock:()=>time,now:()=>time,encounters:true});
+ for(const peer of peers)await c.handle(peer,snapshot,()=>peer.connected,x=>packets.get(peer.id).push(x));
+ const tick=()=>{time+=100;c.tick()};
+ const health=peer=>packets.get(peer.id).filter(x=>x.type==="underroot_encounter_vitals").at(-1);
+ for(let i=0;i<16;i++)tick();
+ a.equal(health(p).hp,93);a.equal(health(safe).hp,100);a.equal(health(other).hp,100);
+ for(let i=0;i<1000&&!health(p).downed;i++)tick();
+ a.equal(health(p).hp,0);a.ok(health(p).downed);
+ const denied=await c.handle(p,{type:"underroot_input",revision:0,seq:1,dx:1,dz:0},()=>p.connected);
+ a.equal(denied.code,"encounter_downed");a.equal(mutations,0);
+ a.ok((await c.handle(p,snapshot,()=>p.connected,x=>packets.get(p.id).push(x))).ok);
+ for(let i=0;i<201;i++)tick();
+ a.ok(health(p).hp>0);
+ a.equal(health(safe).hp,100);
+});
