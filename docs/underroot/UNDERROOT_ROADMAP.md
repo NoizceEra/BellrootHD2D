@@ -292,3 +292,6 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 
 ## Refuge integration closure
 - UR03.4 Local verified; 022ee9e0c1d36ccc720251847a88adb559480192; native pair 31/31 each, PG 12/12, 1123 integration, 2681 service, 101 art/audio, 20 mobile-size render; original soundtrack workflow. UR02.4 endurance/browser and independent acceptance remain; 15/14/6; HOLD.
+
+## Combat continuation (2026-12-12)
+- UR04.2: implementation 466cdfe9230f41357ff535b6407f030edd002d0d. Live AI ring telegraphs now center on their source, not the player. 817/817 field and 1311/1311 arsenal checks pass; all 45 advancement branches and 180 granted art equip/resolution checks exercised, each branch lands a base attack on a real Brass Revenant. Node candidate 19 passed, 1 native fixture skipped, after offline lockfile dependency restoration. No shared server combat AI, complete signature/foe matchup balance or independent acceptance. Status remains In progress; 15 local verified / 14 in progress / 6 blocked / 0 Accepted. No new milestones or production changes.
