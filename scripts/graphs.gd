@@ -50,6 +50,7 @@ class Radar extends Control:
 	var names: Array = []
 	var tones: Array = []
 	var font: Font
+	var parchment:=false
 
 	func _point(i: int, share: float) -> Vector2:
 		var reach := minf(size.x / 2.0 - 46.0, size.y / 2.0 - 16.0)
@@ -71,15 +72,15 @@ class Radar extends Control:
 		for ring in [0.34, 0.67, 1.0]:
 			var web := _shape([ring, ring, ring, ring, ring, ring])
 			web.append(web[0])
-			draw_polyline(web, Color(0.7, 0.62, 0.9, 0.28), 1.0)
+			draw_polyline(web,Color("a99b79") if parchment else Color(0.7,0.62,0.9,0.28),1.0,true)
 		for i in 6:
-			draw_line(size / 2.0, _point(i, 1.0), Color(0.7, 0.62, 0.9, 0.2), 1.0)
-		_outline(now, Color("ffd84a"), 0.25)
+			draw_line(size/2.0,_point(i,1.0),Color("c4b48d") if parchment else Color(0.7,0.62,0.9,0.2),1.0,true)
+		_outline(now,Color("526d4e") if parchment else Color("ffd84a"),0.30)
 		if not after.is_empty():
 			_outline(after, Color("7ee08a"), 0.18)
 		for i in 6:
 			var at := _point(i, 1.0) + Vector2.UP.rotated(i * TAU / 6.0) * Vector2(26, 10)
-			draw_string(font, at + Vector2(-36, 4), names[i], HORIZONTAL_ALIGNMENT_CENTER, 72, 12, tones[i])
+			draw_string(font,at+Vector2(-36,4),names[i],HORIZONTAL_ALIGNMENT_CENTER,72,14 if parchment else 12,Color("493829") if parchment else tones[i])
 
 static func meter(parent: Node, value: float, tone: Color, width: float, height := 12.0, after := -1.0) -> Meter:
 	var m := Meter.new()

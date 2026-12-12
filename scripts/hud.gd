@@ -1167,9 +1167,17 @@ func _size_cards() -> void:
 func fit(scroll: ScrollContainer, body: Control) -> void:
 	var want := body.get_combined_minimum_size()
 	var room := root.get_viewport_rect().size - Vector2(60, 56)
+	var panel:Control=scroll.get_parent()
+	var header_width:=0.0
+	if panel.has_meta("character_shell"):
+		var header:Control=panel.get_child(0)
+		if header.visible:
+			var minimum:=header.get_combined_minimum_size()
+			header_width=minimum.x
+			room.y=maxf(80.0,room.y-minimum.y-6.0)
+		panel=panel.get_parent()
 	var over := Vector2(14.0 if want.y > room.y else 0.0, 14.0 if want.x > room.x else 0.0)
-	scroll.custom_minimum_size = Vector2(minf(want.x + over.x, room.x), minf(want.y + over.y, room.y))
-	var panel: Control = scroll.get_parent()
+	scroll.custom_minimum_size = Vector2(minf(maxf(want.x + over.x,header_width), room.x), minf(want.y + over.y, room.y))
 	panel.size = Vector2.ZERO
 	panel.offset_left = 0
 	panel.offset_right = 0
@@ -1192,32 +1200,72 @@ func _nav_button(parent:Node, label:String, action:Callable, selected:bool, widt
 	_button_skin(b)
 	return b
 
+## Classic direct destinations, shared by all non-NPC menus. No hidden group navigation.
+func character_navigation(parent:Node,current:String)->void:
+	var dest:String="wardrobe" if current=="appearance" else ("hero" if current=="stats" else current)
+	nav_bar(parent,dest)
+
+func _classic_menu_tab(id:String)->void:
+	if id=="talents":open_character_tab(1)
+	elif id=="paths":open_character_tab(3)
+	elif id=="close":close_menu_pages()
+	else:open_menu(id)
+
+func style_character_picker(picker:OptionButton)->void:
+	var light:=ui_skin=="storybook"
+	var fill:=Color("e3d3ae") if light else Color("443329")
+	var edge:=Color("b9a47e") if light else Color("a17a4b")
+	var ink:=Color("38291e") if light else Color("fff4dc")
+	var hover:=Color("f3e7ca") if light else Color("604735")
+	for state in ["normal","hover","pressed","focus"]:
+		picker.add_theme_stylebox_override(state,_nav_style(fill if state=="normal" else hover,edge))
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+		picker.add_theme_color_override(state,ink)
+	var popup:=picker.get_popup()
+	popup.add_theme_stylebox_override("panel",_nav_style(fill,edge))
+	popup.add_theme_stylebox_override("hover",_nav_style(hover,edge))
+	popup.add_theme_color_override("font_color",ink)
+	popup.add_theme_color_override("font_hover_color",ink)
+	popup.add_theme_font_override("font",readable_font if access_readable else body_font)
+	popup.add_theme_font_size_override("font_size",17 if touch.active else 15)
+	popup.add_theme_constant_override("v_separation",20 if touch.active else 8)
+
+func open_character_tab(index:int)->void:
+	if not game.started or pause_menu.visible:return
+	if not skill_panel.visible:
+		toggle_skills(index)
+	else:
+		skill_panel.navigate(index)
+
 func nav_bar(parent: Node, current: String) -> void:
-	nav_current = current
-	var available := root.get_viewport_rect().size.x
-	var compact: bool = available < 850.0 or touch.active
-	var group := menu_group(current)
-	var top := GridContainer.new()
-	top.columns = 4 if available < 610.0 else 7
-	top.add_theme_constant_override("h_separation",5)
-	top.add_theme_constant_override("v_separation",5)
-	parent.add_child(top)
-	var width := clampf((available - 110.0)/float(top.columns)-5.0,66.0,112.0)
-	for i in MENU_GROUPS.size():
-		var entry: Array = MENU_GROUPS[i]
-		var dest: String = entry[1]
-		var title: String = entry[0]
-		_nav_button(top,title,func(): open_menu(dest),i==group,width)
-	_nav_button(top,"Settings",func(): open_menu("options"),current=="options",width)
-	_nav_button(top,"Close",close_menu_pages,false,width)
-	if group >= 0 and MENU_GROUPS[group][2].size()>1:
-		var sub := HBoxContainer.new()
-		sub.add_theme_constant_override("separation",5)
-		parent.add_child(sub)
-		for id in MENU_GROUPS[group][2]:
-			var dest: String = id
-			var label: String = {"hero":"Stats","skills":"Skills","wardrobe":"Wardrobe","companions":"Chorlings","friends":"Friends","guild":"Guild","chat":"Chat"}.get(dest,dest)
-			_nav_button(sub,label,func(): open_menu(dest),current==dest,88.0 if compact else 106.0)
+	nav_current=current
+	var available:=root.get_viewport_rect().size.x
+	var grid:=GridContainer.new()
+	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	grid.columns=4 if available<610.0 else (6 if available<1150.0 else 11)
+	grid.add_theme_constant_override("h_separation",4)
+	grid.add_theme_constant_override("v_separation",4)
+	parent.add_child(grid)
+	var width:=clampf((available-100.0)/grid.columns-4.0,64.0,90.0 if grid.columns==11 else 108.0)
+	var entries:=[["bag","Inventory","Bag"],["hero","Stats","Stats"],["skills","Skills","Skills"],["talents","Talents","Talents"],["paths","Paths","Paths"],["wardrobe","Wardrobe","Wear"],["journal","Journal","Notes"],["map","Map","Map"],["companions","Chorlings","Pets"],["options","Settings","Opts"],["close","Close","Close"]]
+	for entry in entries:
+		var id:String=entry[0]
+		var label:String=entry[2] if available<610.0 else entry[1]
+		var button:=_nav_button(grid,label,func():_classic_menu_tab(id),current==id,width)
+		button.set_meta("classic_destination",id)
+		button.tooltip_text=entry[1]
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		if touch.active:
+			button.custom_minimum_size.y=64
+			button.add_theme_font_size_override("font_size",15 if grid.columns==11 or available<610.0 else 17)
+	if current=="companions":
+		var social:=HBoxContainer.new()
+		social.add_theme_constant_override("separation",5)
+		parent.add_child(social)
+		for id in ["friends","guild","chat"]:
+			var target:String=id
+			_nav_button(social,id.capitalize(),func():open_menu(target),false,88.0)
 
 func close_menu_pages() -> void:
 	if skill_panel.visible:
@@ -1250,11 +1298,7 @@ func open_menu(id: String) -> void:
 	if is_instance_valid(game.shared_presence):
 		game.shared_presence.close_social_panel()
 	if id == "skills" or id == "hero":
-		var next_tab:=2 if id=="hero" else 0
-		if not skill_panel.visible:
-			toggle_skills(next_tab)
-		else:
-			skill_panel.show_tab(next_tab,true)
+		open_character_tab(2 if id=="hero" else 0)
 		return
 	if skill_panel.visible:
 		toggle_skills()
@@ -1331,7 +1375,7 @@ func escape() -> void:
 		game.shared_presence.close_social_panel()
 		return
 	if skill_panel.visible:
-		toggle_skills()
+		if not skill_panel.back_to_skills():toggle_skills()
 	elif replace_save_panel.visible:
 		resolve_new_journey(false)
 	elif select_panel.visible:

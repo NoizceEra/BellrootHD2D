@@ -9,7 +9,11 @@ func _run() -> void:
     root.add_child(main)
     await process_frame
     var game: Node = main.game
-    game.save_path = ProjectSettings.globalize_path("user://bellroot_m15_touch_qa.json")
+    var scratch := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+    if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):
+        quit(2)
+        return
+    game.save_path = scratch.path_join("touch-qa.json")
     game.new_game("bellstaff")
     var hud: CanvasLayer = game.hud
     var touch: Control = hud.touch
@@ -63,4 +67,13 @@ func _run() -> void:
                 _fail("compact touchscreen targets overlap: %s / %s" % [ids[i], ids[j]])
                 return
     print("TOUCH_PASS: joystick, input blocking, pause, focus release and 640px nonoverlapping controls")
+    main.process_mode=Node.PROCESS_MODE_DISABLED
+    game.sfx.music_on=false
+    game.sfx.set_process(false)
+    for child in main.find_children("*","AudioStreamPlayer",true,false):
+        child.stop()
+        child.stream=null
+    await create_timer(.5).timeout
+    main.queue_free()
+    await process_frame
     quit(0)

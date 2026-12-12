@@ -103,13 +103,9 @@ func _run()->void:
 	check(Skills.talent(game.player.build(),"vigor")==before,"Repeated touch talent inspection spends no points")
 	await process_frame
 	panel.show_tab(2)
-	check(panel.character_section=="overview","Character overview is default")
-	panel.character_section="gear"
-	panel.redraw()
-	check(panel.attribute_buttons.size()==Skills.ATTRS.size(),"Build tab retains attribute controls")
-	panel.character_section="mastery"
-	panel.redraw()
-	check(panel.visible,"Mastery tab renders")
+	check(panel.attribute_buttons.size()==Skills.ATTRS.size(),"Stats directly exposes attribute controls")
+	check(panel.attribute_buttons["might"][1].is_visible_in_tree(),"Attribute action visible without Build tab")
+	check(panel.visible,"Stats and proficiency render on one page")
 	hud.close_menu_pages()
 	check(not hud.skill_panel.visible and not paused,"Closing menu returns to gameplay")
 	hud.open_menu("journal")
