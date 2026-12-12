@@ -809,6 +809,8 @@ func plains_interact()->bool:
 			else:flags[plains.KEY]=old
 			hud.toast("The frontier record could not be saved. Try again.")
 			return true
+		if id=="fox_scout" and plains.campaign_complete(flags):
+			hud.toast("World Tree Saga complete — the Outer Realms await.")
 	hud.show_dialog({"fox_scout":"Fox road scout","owl_liaison":"Owl liaison","automaton_watch":"Outer Watch automaton","fox_keeper":"Fox lantern keeper"}[id],plains.speech(id,flags))
 	return true
 

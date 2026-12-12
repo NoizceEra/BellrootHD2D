@@ -1,0 +1,253 @@
+extends SceneTree
+
+## Native, actual solo certification for the Lantern Vault.
+## Fixture boundary: an eligible charter conversation, the four reviewed UNAA records,
+## and a level/gear loadout are prepared before the journey. From the Annex east gate
+## onward, entry, locomotion, targeting, casts, interactions, choice, exit and re-entry
+## use the normal player-facing paths. No actor is repositioned inside the Vault.
+
+const Main = preload("res://main.tscn")
+const R = preload("res://scripts/underroot/routes.gd")
+const U = preload("res://scripts/underroot/unaa.gd")
+const A = preload("res://scripts/underroot/next_act.gd")
+const Store = preload("res://scripts/save_store.gd")
+const P = preload("res://scripts/underroot/great_plains_story.gd")
+const L = preload("res://scripts/lebellia.gd")
+
+var g: Node
+var checks: int = 0
+var failures: int = 0
+var deadline: int = 0
+var used_keyboard: bool = false
+var used_touch: bool = false
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(label: String, ok: bool) -> void:
+	checks += 1
+	if ok:
+		print("PASS_WALKED_SOLO " + label)
+	else:
+		failures += 1
+		push_error(label)
+
+func within_time() -> bool:
+	return Time.get_ticks_msec() < deadline
+
+func wait_until(predicate: Callable, milliseconds: int = 3000) -> bool:
+	var end: int = mini(Time.get_ticks_msec() + milliseconds, deadline)
+	while Time.get_ticks_msec() < end:
+		if predicate.call():
+			return true
+		await process_frame
+	return bool(predicate.call())
+
+func stop_input() -> void:
+	g.player.forced_input = Vector2.ZERO
+	g.player.touch_input = Vector2.ZERO
+
+func walk_to(target: Vector3, touch: bool, milliseconds: int = 9000) -> bool:
+	var end: int = mini(Time.get_ticks_msec() + milliseconds, deadline)
+	while Time.get_ticks_msec() < end:
+		var delta: Vector3 = target - g.player.global_position
+		var planar: Vector2 = Vector2(delta.x, delta.z)
+		if planar.length() < 0.55:
+			break
+		var direction: Vector2 = planar.normalized()
+		if touch:
+			used_touch = true
+			g.player.touch_input = direction
+			g.player.forced_input = Vector2.ZERO
+		else:
+			used_keyboard = true
+			g.player.forced_input = direction
+			g.player.touch_input = Vector2.ZERO
+		await physics_frame
+	stop_input()
+	return g.player.global_position.distance_to(target) < 1.0 and g.player.alive
+
+func corridor_to(target: Vector3, touch: bool) -> bool:
+	# The authored centre road (z=0) is collision-clear through both partitions.
+	var here: Vector3 = g.player.global_position
+	if absf(here.z - R.CENTERS[A.REGION].z) > 0.7:
+		if not await walk_to(Vector3(here.x, 0.0, R.CENTERS[A.REGION].z), touch):
+			return false
+	var road_target: Vector3 = Vector3(target.x, 0.0, R.CENTERS[A.REGION].z)
+	if not await walk_to(road_target, touch):
+		return false
+	return await walk_to(target, touch)
+
+func active_foe(id: String) -> Node:
+	for enemy: Node in g.enemies:
+		if enemy.alive and str(enemy.get_meta("deep_foe", "")) == id:
+			return enemy
+	return null
+
+func fight(id: String, touch: bool) -> bool:
+	var foe: Node = active_foe(id)
+	check("one live foe " + id, is_instance_valid(foe))
+	if not is_instance_valid(foe):
+		return false
+	var spawn: Vector3 = R.CENTERS[A.REGION] + A.SPAWNS[id]
+	if not await corridor_to(spawn + Vector3(0.0, 0.0, 4.2), touch):
+		return false
+	g.target = null
+	g.cycle_target()
+	check("normal target selection " + id, g.target == foe)
+	var start_hp: float = foe.hp
+	var warning_seen: bool = false
+	var end: int = mini(Time.get_ticks_msec() + 26000, deadline)
+	while is_instance_valid(foe) and foe.alive and Time.get_ticks_msec() < end:
+		if g.player.hp <= g.player.max_hp * 0.28:
+			# Retreat via real movement. Rest is only legal once combat has broken.
+			await corridor_to(R.CENTERS[A.REGION] + A.REST, not touch)
+			await wait_until(func() -> bool: return not g.in_combat(), 2500)
+			if not g.in_combat():
+				check("actual rest during journey", g.vault_rest())
+			await corridor_to(spawn + Vector3(0.0, 0.0, 4.2), touch)
+			g.cycle_target()
+		g.cast_slot(0)
+		g.cast_slot(1)
+		for label: Node in g.combat.find_children("*", "Label3D", true, false):
+			var words: String = str(label.text)
+			if words.contains("SIDESTEP") or words.contains("CENTER / OUT") or words.contains("RETREAT"):
+				warning_seen = true
+		await create_timer(0.12).timeout
+	check("ability damage " + id, foe.hp < start_hp)
+	check("legitimate defeat signal " + id, not foe.alive and g.deep_progress.defeated.has(id))
+	print("Warning observed ",id,": ",warning_seen)
+	return not foe.alive
+
+func interact_site(target: Vector3, expected_stage: int, touch: bool) -> bool:
+	if not await corridor_to(target, touch):
+		return false
+	g.interact()
+	return await wait_until(func() -> bool: return g.vault_stage() == expected_stage, 2500)
+
+func cleanup(main: Node) -> void:
+	stop_input()
+	main.process_mode = Node.PROCESS_MODE_DISABLED
+	g.sfx.music_on = false
+	g.sfx.set_process(false)
+	for child: Node in main.find_children("*", "AudioStreamPlayer", true, false):
+		child.stop()
+		child.stream = null
+	await create_timer(0.25).timeout
+	main.queue_free()
+	await process_frame
+
+func _run() -> void:
+	deadline = Time.get_ticks_msec() + 120000
+	var scratch: String = OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):
+		quit(2)
+		return
+	var main: Node = Main.instantiate()
+	root.add_child(main)
+	await process_frame
+	g = main.game
+	g.save_path = scratch.path_join("underroot-wave03.json")
+	g.new_game("bow")
+	g.started = true
+	g.hud.close_menus()
+	await process_frame
+	if g.world.arrival.locked():
+		g.world.arrival.finish()
+	g.world.arrival.story_available = false
+	g.options.touch = "on"
+	g.options.readable_text = true
+	g.options.reduced_motion = true
+	g.apply_options()
+
+	# Fixture setup only: make the charter legitimately eligible, accept it through
+	# production policy, then install exactly the four reviewed records and a real loadout.
+	g.flags.quests["m24_lantern"] = {"n": 1, "done": true}
+	g.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
+	var desk: Dictionary = L.npc("watch")
+	g.dungeon._move(L.at(float(desk.x), float(desk.z)))
+	await physics_frame
+	check("eligible charter accepted", g.accept_underroot_charter())
+	g.flags.underroot_unaa = {"schema": 1, "records": U.ORDER.duplicate()}
+	g.player.level = 24
+	g.player.xp = 0
+	g.flags.gear = {"weapon": "w_bow2", "armour": "a_medium2"}
+	g.player.refresh_stats()
+	g.player.hp = g.player.max_hp
+	g.player.mana = g.player.max_mana
+	check("fixture is only charter memory level gear", g.vault_ready() and g.vault_stage() == 0)
+	check("fixture checkpoint", g.save_game())
+
+	# Fixture placement ends here: stream Annex and begin at its east gate.
+	check("preview registry", g.world.region_stream.registry.enable_underroot_preview())
+	g.world.region_stream.ensure("underroot_annex")
+	g.dungeon._move(R.port("underroot_annex", "east"))
+	await physics_frame
+	check("starts Annex east gate", R.at(g.player.global_position) == "underroot_annex" and R.next_at(g.player.global_position) == A.REGION)
+	Engine.time_scale=3.0
+	var ordinary_bag: Dictionary = g.flags.bag.duplicate(true)
+	var ordinary_gear: Dictionary = g.flags.gear.duplicate(true)
+	var ordinary_coins: int = g.flags.coins
+	var ordinary_xp: int = g.player.xp
+
+	g.interact()
+	check("actual east-gate entry", await wait_until(func() -> bool: return R.at(g.player.global_position) == A.REGION, 3500))
+	check("stage zero on entry", g.vault_stage() == 0)
+	check("listener gate closed", not g.vault_advance("listen"))
+	check("listener defeated", await fight("vault_listener", false))
+	check("listen actual interaction", await interact_site(R.CENTERS[A.REGION] + A.SITES.listen, 1, true))
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+	check("relay spawned after gate", is_instance_valid(active_foe("vault_relay")))
+	check("relay gate closed", not g.vault_advance("relay"))
+	check("relay defeated", await fight("vault_relay", true))
+	check("relay actual interaction", await interact_site(R.CENTERS[A.REGION] + A.SITES.relay, 2, false))
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+	var boss: Node = active_foe("vault_custodian")
+	check("custodian stage gate and stats", is_instance_valid(boss) and boss.hp == 180.0 and not g.vault_advance("custodian"))
+	check("custodian defeated", await fight("vault_custodian", false))
+	check("custodian actual interaction", await interact_site(R.CENTERS[A.REGION] + A.SITES.custodian, 3, true))
+	check("actual choice UI", g.hud.windows.visible and g.hud.windows.mode == "unaa_preserve")
+	var chosen:String="share" if "--share" in OS.get_cmdline_user_args() else "preserve"
+	var choice_button: Button = null
+	for node: Node in g.hud.windows.find_children("*", "Button", true, false):
+		if node.text == ("Preserve with UNAA-XII" if chosen=="preserve" else "Share a second copy"):
+			choice_button = node
+			break
+	check("choice button exists", is_instance_valid(choice_button))
+	if is_instance_valid(choice_button):
+		choice_button.pressed.emit()
+	check("choice persisted", await wait_until(func() -> bool: return g.vault_stage() == 4 and g.flags.underroot_act.choice == chosen, 2500))
+	check("no ordinary loot XP mutation", g.flags.bag == ordinary_bag and g.flags.gear == ordinary_gear and g.flags.coins == ordinary_coins and g.player.xp == ordinary_xp)
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+
+	check("walk real west exit", await corridor_to(R.port(A.REGION, "west"), false))
+	g.interact()
+	check("real exit to Annex", await wait_until(func() -> bool: return R.at(g.player.global_position) == "underroot_annex", 3500))
+	check("choice survives exit", g.vault_stage() == 4 and g.flags.underroot_act.choice == chosen)
+	check("walk back to east gate", await walk_to(R.port("underroot_annex", "east"), true))
+	g.interact()
+	check("actual re-entry", await wait_until(func() -> bool: return R.at(g.player.global_position) == A.REGION, 3500))
+	check("reentry no respawn", A.ENCOUNTERS.all(func(id: String) -> bool: return not is_instance_valid(active_foe(id))))
+	check("walk to exterior gate", await corridor_to(P.VAULT_EXIT,true))
+	check("exterior eligible",g.plains_allowed())
+	g.interact()
+	check("actual campaign emergence",await wait_until(func()->bool:return P.holds(g.player.global_position),3000))
+	check("first fox contact on foot",await walk_to(P.CENTER+P.SITES.fox_scout,false,16000))
+	g.interact()
+	check("first fox record",g.flags.get(P.KEY,{}).get("records",[])==["fox_scout"])
+	check("derived campaign completion",P.campaign_complete(g.flags))
+	var saved:Dictionary=Store.read(g.save_path).get("flags",{})
+	check("completion persisted in checkpoint",P.campaign_complete(saved) and saved.get("underroot_act",{}).get("choice")==chosen)
+	var denied:=saved.duplicate(true)
+	denied.erase("underroot_act")
+	check("no completion from orphaned record",not P.campaign_complete(denied))
+	Engine.time_scale=1.0
+	check("keyboard and touch exercised", used_keyboard and used_touch)
+	check("reduced motion active", g.hud.access_motion)
+	check("bounded 120 seconds", within_time())
+	print("NATIVE_WALKED_SOLO %d checks, %d failures" % [checks, failures])
+	await cleanup(main)
+	quit(0 if failures == 0 else 1)

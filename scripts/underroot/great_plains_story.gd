@@ -50,6 +50,12 @@ static func valid(state: Variant, flags: Dictionary) -> bool:
 			return false
 	return true
 
+# The core campaign ends at first contact. Derived from the existing durable
+# record, so there is no new reward, entitlement, or save migration.
+static func campaign_complete(flags:Dictionary)->bool:
+	var state:Variant=flags.get(KEY)
+	return valid(state,flags) and state.records[0]=="fox_scout"
+
 static func propose(flags: Dictionary, site_id: String) -> Dictionary:
 	if not eligible(flags) or site_id not in ORDER:
 		return {}
@@ -83,7 +89,7 @@ static func objective(flags: Dictionary) -> String:
 	if state is Dictionary and valid(state, flags):
 		var count: int = state.records.size()
 		if count == ORDER.size():
-			return "Great Plains — Outer Watch: first contact recorded; exterior exploration is future work"
+			return "First contact complete — follow the eastern lantern road"
 		return "Meet " + _site_name(ORDER[count])
 	return "Meet the fox scout beyond the World Tree"
 
@@ -93,7 +99,7 @@ static func goal(flags: Dictionary) -> Vector3:
 	var state: Variant = flags.get(KEY, {})
 	if state is Dictionary and valid(state, flags):
 		var count: int = state.records.size()
-		return CENTER if count == ORDER.size() else CENTER + SITES[ORDER[count]]
+		return CENTER+Vector3(39,0,0) if count == ORDER.size() else CENTER + SITES[ORDER[count]]
 	return CENTER + SITES[ORDER[0]]
 
 static func _site_name(site_id: String) -> String:
