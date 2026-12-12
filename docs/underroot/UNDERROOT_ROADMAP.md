@@ -1,5 +1,7 @@
 # Underroot | Live milestone tracker
 
+**Active finish-line direction (2026-12-12):** [Three objectives and one release gate](UNDERROOT_FINISHLINE.md) replaces 35 separate development targets. Original IDs and requirements remain in the evidence tracker. Freeze core at first fox contact; new exterior content is expansion work.
+
 Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Planning candidate only.
 
 **32 expansion milestones + 3 external gates.** No milestone is marked accepted. UR00.1–UR00.4 in progress; UR01.1 locally verified focused slice; no release acceptance. G01–03 are release dependencies, not new feature work. Status changes must update the JSON tracker and regenerate this view. Only accepted milestones count toward completion. Record exact candidate SHA, test command, exit code, report path, reviewer and date. Do not count duplicate tests or preview as live.

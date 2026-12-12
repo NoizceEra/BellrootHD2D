@@ -362,9 +362,9 @@
       "status": "In progress",
       "deliverable": "Measure full quest/profession path and solo/shared parity without mixing economies.",
       "acceptance": "No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.",
-      "evidence": "Fresh economy integration 174/174 after correcting test mode (ledger suite explicitly excludes deep combat) and valid earlier sabre crafting snapshot. Initial mismatched combat-on fixture had 14 failed assertions; not counted. Shared combat-derived drop/awakening path and owner balance review remain.",
+      "evidence": "Prior actual economy integration 174/174; fresh static source/structured ledger audit 9/9 and 7/7 negative mutation checks, finite material source guards and no repeatable positive resource cycle. Static audit is not runtime proof. Shared combat-derived drop/awakening path and owner balance review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
+      "candidate_sha": "bcd7f05f2336b4687bfef40e9f49c5cae3a0f2e0"
     },
     {
       "id": "UR06.1",
@@ -419,12 +419,12 @@
         "UR06.3",
         "UR05.4"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Complete dungeon from entry to return with full solo and shared journeys.",
       "acceptance": "No double payout, grief lockout, checkpoint regression or inaccessible telegraph.",
-      "evidence": "Two signed native players completed entry, three shared encounters, individual payout, reconnect and actual exit; 45/45 each and 10 PG checks, restart and permission boundary. Two solo fixture runs 176/176 each, including direct fixture positioning and scripted lethal damage; a no-teleport/no-forced-kill solo journey and UR05.4 dependency remain.",
+      "evidence": "Native walked solo finale from eligible Annex fixture: all three encounters defeated with real player abilities, no forced damage or in-Vault teleport, real choice UI, actual return/re-entry, east gate emergence and first fox contact. Exact updated candidate preserve and share both 50/50. Save-derived completion and orphaned-record denial passed. Prior two signed native shared clients 45/45 each, 10 PG checks, restart, bounded pacing and hazard/telegraph tests retained. Local test gate verified; UR05.4 dependency and independent acceptance still open.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "315d57cee333b92455f39fcd5d9a0b16d2d57324"
+      "candidate_sha": "bcd7f05f2336b4687bfef40e9f49c5cae3a0f2e0"
     },
     {
       "id": "UR07.1",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Fresh charter37, geometry176, field820, corrected economy174 checks pass. Initial economy test used incompatible combat-enabled fixture and late optional-resource snapshot; fixed harness and retested. Prior 452 runtime PG/native combat checks, two 176 solo controlled runs, 49 Node passes/1 legacy OIDC skip retained; full exact integration and browser/physical gates remain.",
+      "evidence": "Latest walked solo preserve 47/47 and updated share 50/50; Exact updated candidate preserve and share both 50/50. Fresh Plains story 100/100, Vault contracts 73/73, static economy audit 9/9 and seven negative checks. Prior charter37, geometry176, field820, economy174 and authenticated shared combat evidence retained. Exact full native/server/browser release regression and independent review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "3409ed65a56f091faa122356bf652bd1e1c73a2a"
+      "candidate_sha": "bcd7f05f2336b4687bfef40e9f49c5cae3a0f2e0"
     },
     {
       "id": "UR07.2",
