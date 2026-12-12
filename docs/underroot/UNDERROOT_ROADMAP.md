@@ -325,3 +325,6 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 
 ## Underroot-only closure sweep (2026-12-12)
 Fresh native charter 37, geometry 176, field 820, economy 174 checks passed. Initial economy fixture mismatch corrected without game rule changes. UR06.2 local combat verification recorded from real PG and native pair plus solo cover/phase evidence. All six release blockers retained with explicit evidence gaps; no production activation. Candidate 3409ed65a56f091faa122356bf652bd1e1c73a2a.
+
+## Exterior narrative handoff (2026-12-12)
+Owner directed development toward Great Plains and beyond, leaving remaining Underroot certification tracked without artificial closure. Candidate 6c14d996ec7a62f56e5eb3acbe53c9a5e6771cd4 adds Outer Watch and Windgrass Reach, seven ordered witnesses, actual reciprocal gates, original music and bounded native save records. 100 story +31 frontier +98 exterior contract +57 integrated native journey checks passed. See GREAT_PLAINS_GDD.md. No new Underroot milestones; 18 local verified, 11 in progress, six blocked.
