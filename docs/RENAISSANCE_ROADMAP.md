@@ -220,3 +220,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave XI - Foundations of the Deep (2026-12-11)
 - Code f98acfb4168282c32ce0bb218c5810f1751cd667: centralized route policy, locked-region eviction, two walk-in refuge interiors and rest service, candidate server travel contract. 1327 native checks and five Node test groups pass. See docs/underroot/wave11-evidence.md. No live or production change.
+
+
+## Underroot Wave XII - Artistic Renaissance (2026-12-11)
+- Code 2918c730baaca8ebb5eb55f214825cd94e733918: eight regional dressing passes, two residents, two barter offers and four original synthesized themes. 1058 focused native checks pass; full native regression 539/539 passed; total 1597 overlapping checks. See docs/underroot/wave12-evidence.md. No production change.
