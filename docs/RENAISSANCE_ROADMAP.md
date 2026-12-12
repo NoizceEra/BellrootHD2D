@@ -236,3 +236,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave XV - The Navigator
 - Code 8d2232c9d7ba7451a96607530a0c6c20af5d37ee; 2299 passing overlapping native checks. Guarded travelling UNAA-XII and three post-Vault discoveries. See docs/underroot/ROADS_GDD.md and wave15-evidence.md. No production change.
+
+
+## Underroot Wave XVI - Closure and certification
+- Code 4ec8487b64ffb8ad827686647b5b658963e2868f; 4923 focused native checks, 9 candidate Node groups, 100 actual reloads. UR02.1/UR02.2 locally verified; UR01.4 moved into development. Closure register freezes scope and preserves 35 original gates. No production change.

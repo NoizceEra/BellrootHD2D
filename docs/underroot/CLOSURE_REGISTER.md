@@ -1,0 +1,565 @@
+# Underroot closure register
+
+Scope freeze: no new regions, classes, features or narrative arcs until original milestones are reviewed. Finish already-promised deliverables only. Do not equate local verification with release acceptance.
+
+Baseline candidate 4ec8487b64ffb8ad827686647b5b658963e2868f
+
+## Dependency order and original gates
+
+### UR00.1 - Canon and source audit
+
+Status: In progress | Owner: Narrative
+
+Dependencies: none
+
+Closure focus: P0: external Master GDD and owner canon signoff
+
+Deliverable: Reconcile Master GDD, DECISIONS, M24 and Lebellia testimony; list conflicts and approved facts.
+
+Original acceptance: Trace every story claim; no Great Bell origin resolution or Silent Root retcon.
+
+Current evidence: Act II GDD establishes preservation dilemma and future Roads That Remember leads; no maker/age/Bell origin claim. Final source and owner canon review remain.
+
+
+
+### UR00.2 - Route and content contracts
+
+Status: In progress | Owner: Architecture
+
+Dependencies: UR00.1
+
+Closure focus: P0: freeze native contract; export collision, real server adapter
+
+Deliverable: Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.
+
+Original acceptance: Review registry and old-save fixtures; no existing IDs changed.
+
+Current evidence: Wave XVI native graph frozen: eight existing IDs, all authored gate geometry and reciprocity checked in Standard/Lite. Nine isolated server candidate tests passed; production collision export, authenticated handoff and protocol integration remain.
+
+
+
+### UR00.3 - Art, audio and performance bible
+
+Status: In progress | Owner: Art
+
+Dependencies: UR00.1
+
+Closure focus: P0: rights ledger, measured budgets and art/audio review
+
+Deliverable: Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.
+
+Original acceptance: Desktop/mobile mockups, rights ledger, per-region memory/download budgets.
+
+Current evidence: Wave XII: eight regional palettes and deterministic decorative dressing, reused original stone/wood/slate textures, four 9.6-second original synthesized looping themes and UNAA awakening cue. Measured 29 extra meshes Standard/16 Lite, no extra dynamic lights or collision. Final hand-authored art, longer soundtracks and physical device budgets pending.
+
+
+
+### UR00.4 - Vertical-slice plan and test harness
+
+Status: In progress | Owner: QA
+
+Dependencies: UR00.2, UR00.3
+
+Closure focus: P0: test accounts, release matrix and independent signoff
+
+Deliverable: Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.
+
+Original acceptance: Independent review of dependency graph and negative cases; owner canon sign-off.
+
+Current evidence: Wave XVI closure-only scope, four advisory reviews and 7-task ownership DAG; 4923 focused native checks and nine isolated Node test groups passed. Full 539 native suite last passed Wave XV; not rerun in XVI. Owner and independent signoff remain.
+
+
+
+### UR01.1 - Northwatch expedition briefing
+
+Status: Local verified | Owner: Narrative
+
+Dependencies: UR00.1
+
+Closure focus: P0: preserve verified briefing; canon signoff
+
+Deliverable: Reuse existing read-only briefing; audit M24 + three charter testimonies predicate and missing-state copy.
+
+Original acceptance: New/legacy/eligible saves show correct copy; no unlock, currency or reward mutations.
+
+Current evidence: Briefing rerun 72/72; original read-only predicate and eligible/ineligible cases preserved.
+
+
+
+### UR01.2 - Expedition charter and quest journal
+
+Status: Local verified | Owner: Gameplay
+
+Dependencies: UR00.2, UR01.1
+
+Closure focus: P0: physical touch review and acceptance
+
+Deliverable: Implement bounded opt-in survey quest, clear checklist and consent to travel; no auto-completion.
+
+Original acceptance: Legacy migration, repeat interaction and failed-save rollback; journal readable on touch.
+
+Current evidence: 133 pure charter, 28 actual desk/journal and 5 default-disabled checks passed. Failed write rollback and actual reload exercised. Physical touch remains outstanding.
+
+
+
+### UR01.3 - Route preparation and onboarding
+
+Status: In progress | Owner: UX
+
+Dependencies: UR01.2, UR00.3
+
+Closure focus: P0: accessibility and physical-device onboarding
+
+Deliverable: Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip.
+
+Original acceptance: Keyboard/touch, large-text, reduced-motion, no forced tutorial loops.
+
+Current evidence: Corrected conflicting closed-route instructions, added optional field advice for gates, rest, provisions and solo return; actual desk/journal text and entry button asserted. Touch, large text and reduced-motion review outstanding.
+
+
+
+### UR01.4 - Briefing vertical-slice gate
+
+Status: In progress | Owner: QA
+
+Dependencies: UR00.4, UR01.3
+
+Closure focus: P0: close first vertical slice after dependencies
+
+Deliverable: Complete local native journey from eligible and ineligible saves with independent review.
+
+Original acceptance: All prerequisites tested, no phantom travel; authoring approval before opening route.
+
+Current evidence: Native ineligible and eligible entry exercised in certification and existing charter/integration suites; remaining onboarding accessibility, independent review and owner approval required.
+
+
+
+### UR02.1 - Lower Survey Landing geometry
+
+Status: Local verified | Owner: World
+
+Dependencies: UR00.2, UR00.3
+
+Closure focus: P0: native verified; server parity and acceptance
+
+Deliverable: Author one distinct regional module with safe spawn, traversable paths, landmarks and fixed cave conditions.
+
+Original acceptance: Collision, nav, bounds and spawn parity; no overlap with existing maps.
+
+Current evidence: 430 standalone geometry checks plus integrated 176-check geometry suite across all 8 regions and both profiles; Landing swept capsule both directions, port floor/clearance, unique map centers, weather, graph reciprocity. Native scope only; server collision parity and owner acceptance remain.
+
+
+
+### UR02.2 - Bidirectional travel and checkpoint
+
+Status: Local verified | Owner: Architecture
+
+Dependencies: UR01.4, UR02.1
+
+Closure focus: P0: native verified; browser and shared recovery
+
+Deliverable: Register landing and return routes; preserve save revision and safe fallback on missing packs.
+
+Original acceptance: 100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.
+
+Current evidence: 1653-check certification passed 100 actual save/load_game cycles, mainland fallback and re-entry; charter, four memories and economy retained, all internal directed edges exercised with fixture-assisted positions. 1048-check legacy integration also passed. No optional pack dependency in native candidate; browser missing-pack recovery and shared save revision remain outstanding.
+
+
+
+### UR02.3 - Shared region authority and handoff
+
+Status: In progress | Owner: Multiplayer
+
+Dependencies: UR02.2
+
+Closure focus: P0: actual authenticated two-client handoff
+
+Deliverable: Server validates eligibility, spawn, instance, movement, reconnect and protocol negotiation.
+
+Original acceptance: Two local clients; spoofed coordinates, map ID, eligibility and stale packets rejected.
+
+Current evidence: Nine isolated Node travel/store groups passed again. Synthetic SQLite receipts and loopback tests are not authenticated clients or production PostgreSQL.
+
+
+
+### UR02.4 - Streaming and entry slice gate
+
+Status: Planned | Owner: QA
+
+Dependencies: UR02.3
+
+Closure focus: P0: browser and 20-minute residency/performance test
+
+Deliverable: Real native and browser boot/travel with Lite profile; compare transfer/frame/memory against baseline.
+
+Original acceptance: 20 minute loop, no monotonic residency growth; missing pack recovery; screenshots.
+
+Current evidence: None recorded
+
+
+
+### UR03.1 - Rootside Refuge blockout and interiors
+
+Status: In progress | Owner: World
+
+Dependencies: UR02.1, UR00.3
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits.
+
+Original acceptance: No clipping or save traps; mobile wayfinding and readable silhouettes.
+
+Current evidence: 434-check Refuge geometry regression passes updated walk-in room expectations and solid side/back walls, 159 meshes and 8 Standard/0 Lite lights. Physical mobile and final art review remain.
+
+
+
+### UR03.2 - Residents, wildlife and local culture
+
+Status: In progress | Owner: Art
+
+Dependencies: UR03.1, UR00.1
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.
+
+Original acceptance: Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.
+
+Current evidence: Five named Refuge residents, two new NPCs Pip Reedstep and Jun Mossthread; ten named NPCs across Refuge/Hushbell/Accord. Two alternating positional schedules use matching dialogue locations and survive region rebuild; instant repositioning not walking animation. Existing regional garments reused, unique new species outfits pending.
+
+
+
+### UR03.3 - Community services and ambient life
+
+Status: In progress | Owner: Gameplay
+
+Dependencies: UR03.1, UR01.2
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.
+
+Original acceptance: No duplication, time abuse or solo/shared authority leakage; mute/transition works.
+
+Current evidence: Actual Tiller Moss provisions window, two one-use temporary exchange offers; material conservation, repeated/remote/insufficient rejection and changed NPC location tested. Four regional synthesized loop families with mute/cache/transition checks. No permanent economy or shared services.
+
+
+
+### UR03.4 - Refuge integration gate
+
+Status: Planned | Owner: QA
+
+Dependencies: UR03.2, UR03.3, UR02.4
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Complete travel-rest-resupply-return journey with two clients where shared support exists.
+
+Original acceptance: Visual captures, accessibility pass, route replay and NPC lifecycle tests.
+
+Current evidence: None recorded
+
+
+
+### UR04.1 - Lumenwater trail and landmarks
+
+Status: In progress | Owner: World
+
+Dependencies: UR03.4
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Build second traversable field module with underground stream, fungi, vistas and 6 points of interest.
+
+Original acceptance: Path readability, collisions, map markers, safe optional routes, no mandatory darkness.
+
+Current evidence: Eight regions receive noncolliding visual dressing with distinct color palettes; Lumenwater and Accord surface textures improved. No extra dynamic lights. Actual detailed organic layout and more POIs still pending.
+
+
+
+### UR04.2 - Creature roster and encounter patterns
+
+Status: In progress | Owner: Combat
+
+Dependencies: UR04.1
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Create 6 enemy archetypes with readable tells, counters and bounded server AI.
+
+Original acceptance: All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.
+
+Current evidence: Distinct Bonewatch line, Root Husk disc, Brass Revenant ring and two-phase Custodian telegraphs; actual ring band/center and dead-source cancellation tested. All five starting kits damage real Revenant. Advanced-tier balance outstanding.
+
+
+
+### UR04.3 - Field notes, secrets and companion discovery
+
+Status: In progress | Owner: Gameplay
+
+Dependencies: UR04.1, UR03.2
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.
+
+Original acceptance: Account/character scope explicit; replay-safe; local history never grants shared entitlement.
+
+Current evidence: Guarded UNAA-XII travelling companion and three separate discovery records across Willowmere, Cloudgrove and Lebellia; real interaction and archive UI, duplicate rejection, save rollback, no rewards. Eight-frame travel atlas derived from original asset. Candidate Chorlings, remaining secrets, final movement and shared scope still outstanding.
+
+
+
+### UR04.4 - Exploration and encounter gate
+
+Status: Planned | Owner: QA
+
+Dependencies: UR04.2, UR04.3
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Independent native, browser and local two-client field expedition with performance capture.
+
+Original acceptance: No path trap, offscreen runaway, forged reward or regional weather switch.
+
+Current evidence: None recorded
+
+
+
+### UR05.1 - Quest chain and optional stewardship
+
+Status: In progress | Owner: Narrative
+
+Dependencies: UR03.4, UR04.1
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes.
+
+Original acceptance: Branch flags validated; no lore contradiction, repeat reward or mandatory grind.
+
+Current evidence: The Roads That Remember playable native follow-up: three existing kingdom locations, either preservation choice, distinct dialogue and bounded observation/uncertainty. No new ferry/lift routes or ancient-origin reveal; optional stewardship and full quest chain remain outstanding.
+
+
+
+### UR05.2 - Gathering, recipes and equipment
+
+Status: In progress | Owner: Economy
+
+Dependencies: UR04.2, UR05.1
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: 8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks.
+
+Original acceptance: Resource/coin conservation, drop rates, craft requirements and class viability audited.
+
+Current evidence: Crafted equipment, material gathering, barter, defeat IDs and equipped slots reconstructed from bounded local event journal, not serialized balances. Actual staff craft/equip/checkpoint/reload verified; no normal or shared economy writes.
+
+
+
+### UR05.3 - Durable authority and recovery
+
+Status: In progress | Owner: Multiplayer
+
+Dependencies: UR05.2, UR04.3
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence.
+
+Original acceptance: Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback.
+
+Current evidence: Three post-Vault discovery IDs validated against completed Act II and original memory, save rollback/reload and disabled/shared guard exercised. Companion runtime mode resets on reload. No live account entitlement, authenticated PostgreSQL or shared progression.
+
+
+
+### UR05.4 - Progression balance and economy gate
+
+Status: Planned | Owner: QA
+
+Dependencies: UR05.3, UR04.4
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Measure full quest/profession path and solo/shared parity without mixing economies.
+
+Original acceptance: No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.
+
+Current evidence: None recorded
+
+
+
+### UR06.1 - Dungeon: The Lantern Vault
+
+Status: In progress | Owner: World
+
+Dependencies: UR04.4, UR05.1
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit.
+
+Original acceptance: Party/solo route clarity, collision parity, no sealed exit, independent art review.
+
+Current evidence: Actual streamed Lantern Vault with three contiguous chambers, partitions, walkability and reciprocal entrance, locked until four records. Noncombat and separately gated combat paths. Visual blockout, no party/shared parity or independent final art review.
+
+
+
+### UR06.2 - Boss and encounter telegraphs
+
+Status: In progress | Owner: Combat
+
+Dependencies: UR06.1, UR04.2
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs.
+
+Original acceptance: All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests.
+
+Current evidence: Custodian variant atlas 120 cells and two distinct warning geometries. Actual Act II boss regression passes; fixture-assisted finish, final balance/rig outstanding.
+
+
+
+### UR06.3 - Cooperative expedition and rewards
+
+Status: Planned | Owner: Multiplayer
+
+Dependencies: UR06.2, UR05.3
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.
+
+Original acceptance: Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.
+
+Current evidence: None recorded
+
+
+
+### UR06.4 - Dungeon certification gate
+
+Status: Planned | Owner: QA
+
+Dependencies: UR06.3, UR05.4
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Complete dungeon from entry to return with full solo and shared journeys.
+
+Original acceptance: No double payout, grief lockout, checkpoint regression or inaccessible telegraph.
+
+Current evidence: None recorded
+
+
+
+### UR07.1 - Cross-system regression and content freeze
+
+Status: Planned | Owner: Integration
+
+Dependencies: UR06.4
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.
+
+Original acceptance: Zero unresolved critical/high defects; no unreviewed changes; evidence per test.
+
+Current evidence: Previous UNAA, Deep Accord and Hushbell focused regressions passed; full native regression 539/539 passed; total 2845 overlapping checks. No content freeze or shared/Web certification yet.
+
+
+
+### UR07.2 - Device, performance and hosted certification
+
+Status: Blocked | Owner: QA
+
+Dependencies: UR07.1, G03
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Actual iOS Safari/Android Chrome, desktop browsers, real two-client multiplayer, bounded load.
+
+Original acceptance: Physical phones pass; hosted exact build IDs; agreed budgets and 30-client staged cap.
+
+Current evidence: None recorded
+
+
+
+### UR07.3 - Recovery, promotion and rollback
+
+Status: Blocked | Owner: Release
+
+Dependencies: UR07.2, G02
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Verify encrypted prod restore, migrations/RLS, feature flags, matched deployment and rollback.
+
+Original acceptance: Owner-approved window; no data loss; successful rollback rehearsal; exact live manifest/health.
+
+Current evidence: None recorded
+
+
+
+### UR07.4 - 120% polish and launch decision
+
+Status: Blocked | Owner: Integration
+
+Dependencies: UR07.3, G01
+
+Closure focus: P1: finish original deliverable and pass original gate after dependencies; no scope additions
+
+Deliverable: Visual/audio finish, accessibility and player feedback; publish only after required evidence.
+
+Original acceptance: All core and agreed polish checks accepted; post-release monitoring and release notes.
+
+Current evidence: None recorded
+
+
+
+### G01 - Lebellia LB15 closure
+
+Status: Blocked | Owner: Release
+
+Dependencies: none
+
+Closure focus: External: compatible LB15 final certification
+
+Deliverable: Close LB15 with compatible shared features and evidence; preserve existing flags.
+
+Original acceptance: Final native/Web/hosted/physical checks; not presumed from local implementation.
+
+Current evidence: None recorded
+
+
+
+### G02 - Production recovery and database gate
+
+Status: Blocked | Owner: Release
+
+Dependencies: none
+
+Closure focus: External: owner-approved encrypted production backup/restore and migration audit
+
+Deliverable: Verified encrypted production archive + isolated restore including Auth, role checks, ledger 002â€“011.
+
+Original acceptance: Owner-controlled credential and recovery tooling; exact ledger, restricted grants; no stale restore.
+
+Current evidence: None recorded
+
+
+
+### G03 - Matched multiplayer baseline
+
+Status: Blocked | Owner: Release
+
+Dependencies: G02
+
+Closure focus: External: matched hosted client/server and authenticated probes
+
+Deliverable: Synchronize verified client/server after safe migrations; M35 audit and authenticated journey.
+
+Original acceptance: Render/Vercel exact reviewed commit, 4 region probes, save/reconnect and no errors. Revalidate current state.
+
+Current evidence: None recorded
