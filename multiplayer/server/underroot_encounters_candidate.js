@@ -15,6 +15,8 @@ const ROSTER=Object.freeze({
   ["brass_revenant",8,-3,1.8,10,{shape:"ring",inner:1,radius:3.2,delay:1.25,cd:5.4,mult:1.4}]])
 });
 for(const rows of Object.values(ROSTER))for(const r of rows){Object.freeze(r[5]);Object.freeze(r)}
+const HP=Object.freeze({bonewatch:48,root_husk:48,sporeling:30,root_crawler:60,lantern_moth:38,brass_revenant:80});
+const BASE=Object.freeze({bellstaff:[6,12,700],bow:[7,10,650],blades:[2.5,15,500],hammer:[2.6,19,900],windhook:[4,13,650]});
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const point=(x,z)=>({x,z});
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
@@ -36,7 +38,7 @@ function createEncounters(region,instance){
  const foes=ROSTER[region].map(([id,x,z,speed,damage,spec])=>{
   const home=point(cx+x,cz+z);
   if(!clearArrival(region,home))throw Error("invalid authored spawn "+id);
-  return {id,home,pos:clone(home),speed,damage,spec,next:0,tell:null};
+  return {id,home,pos:clone(home),hp:HP[id],speed,damage,spec,next:0,tell:null};
  });
  let elapsed=0,seq=0;
  function step(ms,committed){
@@ -47,6 +49,7 @@ function createEncounters(region,instance){
   const actors=committed.filter(a=>a&&a.alive===true&&a.region===region&&a.instance===instance&&token(a.id)&&finite(a)&&clearArrival(region,a)&&!seen.has(a.id)&&seen.add(a.id)).slice(0,30);
   const events=[];
   for(const foe of foes){
+   if(foe.hp===0)continue;
    if(foe.tell){
     if(!actors.length){foe.tell=null;continue}
     if(elapsed+1e-9<foe.tell.until)continue;
@@ -74,14 +77,25 @@ function createEncounters(region,instance){
   }
   return events;
  }
- function snapshot(){return foes.map(f=>({id:f.id,x:f.pos.x,z:f.pos.z,windup:f.tell?{cast:f.tell.cast,origin:clone(f.tell.origin),axis:clone(f.tell.axis),remaining:Math.max(0,f.tell.until-elapsed)}:null}))}
- return Object.freeze({step,snapshot});
+ function snapshot(){return foes.map(f=>({id:f.id,x:f.pos.x,z:f.pos.z,hp:f.hp,max_hp:HP[f.id],windup:f.tell?{cast:f.tell.cast,origin:clone(f.tell.origin),axis:clone(f.tell.axis),remaining:Math.max(0,f.tell.until-elapsed)}:null}))}
+ function attack(actor,id,kit){
+  const rule=BASE[kit],foe=foes.find(f=>f.id===id);
+  if(!Object.hasOwn(BASE,kit)||!foe||!foe.hp||!finite(actor)||!clearArrival(region,actor))return {ok:false,code:"invalid_target"};
+  const distance=dist(actor,foe.pos);
+  if(distance>rule[0])return {ok:false,code:"out_of_range"};
+  const n=Math.max(1,Math.ceil(distance/.25));
+  for(let i=1;i<n;i++)if(!clearArrival(region,point(actor.x+(foe.pos.x-actor.x)*i/n,actor.z+(foe.pos.z-actor.z)*i/n)))return {ok:false,code:"blocked_target"};
+  foe.hp=Math.max(0,foe.hp-rule[1]);
+  if(foe.hp===0)foe.tell=null;
+  return {ok:true,target:id,hp:foe.hp,max_hp:HP[id],defeated:foe.hp===0};
+ }
+ return Object.freeze({step,snapshot,attack});
 }
 // Optional private transport integration: consume only snapshots accepted by
 // the existing authenticated candidate controller. This emits authoritative
 // encounter events and ephemeral server-owned vitals for QA; no persistent rewards.
 function createEncounterPresence({clock=()=>0}={}){
- const peers=new Map(),worlds=new Map(),vitals=createVitals(clock);let last=clock();
+ const peers=new Map(),worlds=new Map(),attacks=new Map(),vitals=createVitals(clock);let last=clock();
  const identity=(peer,instance)=>({id:JSON.stringify([peer.accountId,peer.characterId,instance])});
  const readVitals=(peer,instance)=>vitals.snapshot(identity(peer,instance));
  function forget(peer){peers.delete(peer)}
@@ -91,6 +105,18 @@ function createEncounterPresence({clock=()=>0}={}){
   if(previous&&previous.epoch===peer.selectionEpoch&&previous.revision>snap.revision)return;
   if(!previous&&peers.size>=120)return;
   peers.set(peer,{peer,epoch:peer.selectionEpoch,character:peer.characterId,revision:snap.revision,region:snap.region,instance:snap.instanceId,x:snap.position.x,z:snap.position.z,current,send,healthKey:previous?.region===snap.region&&previous?.instance===snap.instanceId&&previous?.character===peer.characterId&&previous?.epoch===peer.selectionEpoch?previous.healthKey:undefined});
+ }
+ function attack(peer,snap,target){
+  const e=peers.get(peer),kit=peer.classId;
+  if(!e||!e.current()||e.epoch!==peer.selectionEpoch||e.character!==peer.characterId||e.region!==snap.region||e.instance!==snap.instanceId||e.revision!==snap.revision||!Object.hasOwn(BASE,kit)||readVitals(peer,snap.instanceId).downed)return {ok:false,code:"invalid_target"};
+  const sim=worlds.get(JSON.stringify([e.region,e.instance]));
+  if(!sim)return {ok:false,code:"encounter_not_ready"};
+  const id=identity(peer,e.instance).id,now=clock(),rule=BASE[kit];
+  if((attacks.get(id)||0)>now)return {ok:false,code:"attack_cooldown"};
+  // Trust the committed DB snapshot, never client position/damage/kit.
+  const out=sim.attack(snap.position,target,kit);
+  if(out.ok)attacks.set(id,now+rule[2]);
+  return out;
  }
  function tick(){
   const now=clock(),ms=now-last;if(!Number.isFinite(ms)||ms<50)return;last=now;
@@ -120,7 +146,8 @@ function createEncounterPresence({clock=()=>0}={}){
    }catch{forget(e.peer)}
   }
   vitals.prune(new Set([...peers.values()].map(e=>identity(e.peer,e.instance).id)));
+  for(const [id,until] of attacks)if(until<=now)attacks.delete(id);
  }
- return Object.freeze({commit,forget,tick,readVitals});
+ return Object.freeze({commit,forget,tick,readVitals,attack});
 }
 module.exports={ROSTER,contains,createEncounters,createEncounterPresence};

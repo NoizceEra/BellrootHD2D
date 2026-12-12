@@ -136,3 +136,28 @@ test("server vitals apply each committed hit once, isolate characters and deny d
  a.ok(health(p).hp>0);
  a.equal(health(safe).hp,100);
 });
+
+test("authenticated base attacks use committed coordinates, kit rules, replay and cooldown",async()=>{
+ const {createUnderrootCandidateController}=require("../underroot_presence_candidate");
+ const {PROTOCOL}=require("../underroot_travel_candidate");
+ let time=0;
+ const peer={id:"s",accountId:"account",characterId:"character",classId:"bellstaff",selectionEpoch:1,underrootExclusive:true,underrootCandidate:true,underrootAuthExpiry:1000,inst:{dungeons:{locked:()=>false}}};
+ const row={ok:true,characterId:peer.characterId,instanceId:"test",region,position:{x:752,z:408},revision:0};
+ const c=createUnderrootCandidateController({snapshot:async()=>row},{clock:()=>time,now:()=>time,encounters:true});
+ const send=()=>{},current=()=>true;
+ await c.handle(peer,{type:"underroot_snapshot",protocol:PROTOCOL},current,send);
+ time+=100;c.tick();
+ const attack=(seq,target="lantern_moth",extra={})=>c.handle(peer,{type:"underroot_attack",revision:0,seq,target,...extra},current,send);
+ a.equal((await attack(1,"lantern_moth",{damage:999})).code,"invalid_request");
+ a.equal((await attack(1,"lantern_moth",{revision:99})).code,"stale_revision");
+ a.equal((await attack(1,"bonewatch")).code,"out_of_range");
+ a.equal((await attack(2)).hp,26);
+ a.equal((await attack(2)).code,"stale_input");
+ a.equal((await attack(3)).code,"attack_cooldown");
+ time+=700;c.tick();a.equal((await attack(4)).hp,14);
+ time+=700;c.tick();a.equal((await attack(5)).hp,2);
+ time+=700;c.tick();const final=await attack(6);a.equal(final.hp,0);a.equal(final.defeated,true);
+ time+=700;c.tick();a.equal((await attack(7)).code,"invalid_target");
+ const disabled=createUnderrootCandidateController({snapshot:async()=>row},{clock:()=>time,now:()=>time});
+ a.equal((await disabled.handle(peer,{type:"underroot_attack",revision:0,seq:8,target:"lantern_moth"},current,send)).code,"unauthorized");
+});

@@ -1493,6 +1493,9 @@ var qa_last_result:Dictionary={}
 var qa_previous_physics:=true
 var qa_exchange_enabled:=false
 var qa_economy_enabled:=false
+var qa_encounters_enabled:=false
+var qa_encounter_view:Node3D
+const QA_ENCOUNTERS=preload("res://scripts/underroot/shared_encounter_view.gd")
 var qa_economy:Dictionary={}
 var qa_supplies:Dictionary={}
 var qa_previous_shift:=0
@@ -1551,6 +1554,10 @@ func qa_begin(fixture:Dictionary)->bool:
 func qa_end(reason:String="")->void:
 	if not qa_expedition:return
 	qa_failed=reason
+	qa_encounters_enabled=false
+	if is_instance_valid(qa_encounter_view):
+		qa_encounter_view.free()
+		qa_encounter_view=null
 	qa_exchange_enabled=false
 	qa_economy_enabled=false
 	qa_economy.clear()
@@ -1618,6 +1625,13 @@ func qa_economy_action(action:String,target:String)->bool:
 	elif qa_economy_site()!="forge":return false
 	return _qa_request({"type":"underroot_economy","action":action,"target":target,"revision":qa_revision,"requestId":"economy_%s_%s" % [qa_revision,Time.get_ticks_msec()]})
 
+func qa_attack_nearest()->bool:
+	if not qa_ready or not qa_encounters_enabled or not qa_pending.is_empty() or game.input_locked() or not is_instance_valid(qa_encounter_view) or qa_encounter_view.health.get("downed",false):return false
+	var target:String=qa_encounter_view.nearest(game.player.global_position)
+	if target.is_empty():return false
+	qa_seq+=1
+	return _qa_request({"type":"underroot_attack","revision":qa_revision,"seq":qa_seq,"target":target})
+
 func qa_travel_at_gate()->bool:
 	if not qa_ready or game.input_locked():return false
 	var target:=QA_ROUTES.next_at(game.player.global_position)
@@ -1636,7 +1650,9 @@ func _qa_apply_state(data:Dictionary)->bool:
 	if not at.is_finite() or not region in QA_ROUTES.IDS or QA_ROUTES.at(at)!=region or inst.is_empty():return false
 	if not qa_instance.is_empty() and qa_instance!=inst:return false
 	var changed:=region!=qa_region
-	if changed:_qa_clear_actors()
+	if changed:
+		_qa_clear_actors()
+		if is_instance_valid(qa_encounter_view):qa_encounter_view.clear()
 	qa_region=region
 	qa_instance=inst
 	if qa_exchange_enabled:
@@ -1711,6 +1727,7 @@ func _qa_receive(data:Dictionary)->void:
 		"welcome":
 			if qa_pending!="join" or not "underroot_qa_exclusive_v1" in data.get("features",[]):qa_end("exclusive capability missing");return
 			peer_id=str(data.get("id",""))
+			qa_encounters_enabled="underroot_qa_encounters_v1" in data.get("features",[])
 			qa_exchange_enabled="underroot_qa_exchange_v1" in data.get("features",[])
 			qa_economy_enabled=qa_exchange_enabled and "underroot_qa_economy_v1" in data.get("features",[])
 			connected=true
@@ -1731,12 +1748,26 @@ func _qa_receive(data:Dictionary)->void:
 		"underroot_presence":
 			qa_view=data
 			_qa_apply_view(data)
+		"underroot_encounters","underroot_encounter_vitals":
+			if not qa_ready or not qa_encounters_enabled:return
+			if not is_instance_valid(qa_encounter_view):
+				qa_encounter_view=QA_ENCOUNTERS.new()
+				add_child(qa_encounter_view)
+			if data.type=="underroot_encounters":qa_encounter_view.apply(data,qa_region,qa_instance)
+			else:
+				var was_downed:bool=qa_encounter_view.health.get("downed",false)
+				if qa_encounter_view.apply_health(data,qa_region,qa_instance) and data.downed!=was_downed:
+					game.hud.toast("Downed — recover before moving" if data.downed else "Recovered")
 		"underroot_result":
 			if data.get("action")!=qa_pending:return
 			qa_pending=""
 			qa_last_result=data
 			if data.get("ok")!=true:
 				if not qa_ready or data.get("code") in ["unauthorized","storage_unavailable","stale_revision"]:qa_end(str(data.get("code","denied")))
+				return
+			if data.get("action")=="underroot_attack":
+				if data.get("defeated")==true:game.hud.toast("Encounter defeated — training only")
+				game.sfx.play("ui")
 				return
 			if not _qa_apply_state(data):qa_end("invalid state");return
 			if data.get("action")=="underroot_exchange" and not data.get("replayed",false):game.sfx.play("refuge_exchange")
@@ -1766,6 +1797,7 @@ func _qa_process(delta:float)->void:
 		var data:Variant=JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:_qa_receive(data)
 	if not qa_expedition or not qa_ready or not qa_pending.is_empty() or Time.get_ticks_msec()<qa_send_at:return
+	if is_instance_valid(qa_encounter_view) and qa_encounter_view.health.get("downed",false):return
 	var direction:Vector2=game.player.forced_input
 	if direction==Vector2.ZERO and not game.input_locked():
 		direction=Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))

@@ -50,6 +50,9 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
   }else if(type==="underroot_economy"){
    if(!peer.underrootExclusive||typeof adapter.economy!=="function")return deny("unauthorized");
    if(!exact(msg,["type","revision","requestId","action","target"])||!revision(msg.revision)||!token(msg.requestId)||!["visit","craft","equip","unequip"].includes(msg.action)||typeof msg.target!=="string"||!/^[a-z_]{1,64}$/.test(msg.target))return deny("invalid_request");
+  }else if(type==="underroot_attack"){
+   if(!peer.underrootExclusive||!encounterPresence)return deny("unauthorized");
+   if(!exact(msg,["type","revision","seq","target"])||!revision(msg.revision)||!revision(msg.seq)||!token(msg.target))return deny("invalid_request");
   }else if(type==="underroot_input"){
    if(!exact(msg,["type","revision","seq","dx","dz"])||!revision(msg.revision)||!normalizeIntent(msg))return deny("invalid_input");
   }else return deny("invalid_request");
@@ -68,6 +71,12 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
    if(encounterPresence&&encounterPresence.readVitals(peer,snap.instanceId).downed)return deny("encounter_downed");
    const old=state.get(peer);
    if(!old||old.epoch!==epoch)return deny("snapshot_required");
+   if(type==="underroot_attack"){
+    if(msg.revision!==snap.revision)return deny("stale_revision");
+    if(msg.seq<=old.seq)return deny("stale_input");
+    old.seq=msg.seq;
+    return encounterPresence.attack(peer,snap,msg.target);
+   }
    if(type==="underroot_travel"||type==="underroot_exchange"||type==="underroot_economy"){
     const out=await (type==="underroot_travel"?adapter.travel(account,character,snap.instanceId,msg):type==="underroot_exchange"?adapter.exchange(account,character,snap.instanceId,msg):adapter.economy(account,character,snap.instanceId,msg));
     if(!current())return null;
@@ -86,6 +95,6 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
   }catch{return current()?deny("storage_unavailable"):null}
   finally{peer.underrootBusy=false;inflight.delete(character)}
  }
- return Object.freeze({handle,exchangeEnabled:typeof adapter.exchange==="function",economyEnabled:typeof adapter.economy==="function",forget:peer=>{presence.forget(peer);encounterPresence?.forget(peer)},tick:()=>{presence.tick();encounterPresence?.tick()}});
+ return Object.freeze({handle,encountersEnabled:Boolean(encounterPresence),exchangeEnabled:typeof adapter.exchange==="function",economyEnabled:typeof adapter.economy==="function",forget:peer=>{presence.forget(peer);encounterPresence?.forget(peer)},tick:()=>{presence.tick();encounterPresence?.tick()}});
 }
 module.exports={createUnderrootCandidateAdapter,createUnderrootCandidateController};

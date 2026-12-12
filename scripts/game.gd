@@ -779,6 +779,7 @@ func underroot_craft(id:String)->bool:
 	if not underroot_workbench_allowed():return false
 	return deep_progress.craft(id)
 func spawn_deep_foes(id:String,group:Node3D)->void:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return
 	if not underroot_route_allowed() or not "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4),"sporeling":Vector3(-14,0,-3),"root_crawler":Vector3(14,0,-4),"lantern_moth":Vector3(2,0,8)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
@@ -882,7 +883,12 @@ func underroot_interact()->bool:
 			if record!="":
 				var fresh:bool=deep_progress.observe(record)
 				if record!="spring":
-					hud.show_dialog(field.RECORDS[record].name,field.RECORDS[record].note+(" | Field note recorded." if fresh else " | Already recorded."))
+					var discovery=preload("res://scripts/underroot/companion_discovery.gd")
+					var clues:Array[Dictionary]=discovery.discover(id,deep_progress.observations.keys())
+					var note:String=field.RECORDS[record].note+(" | Field note recorded." if fresh else " | Already recorded.")
+					for clue in clues:
+						note+=" | Survey lead: "+str(clue.name)+". "+str(clue.description)
+					hud.show_dialog(field.RECORDS[record].name,note)
 					return true
 		var site:=catalog.site_at(id,player.global_position-routes.CENTERS[id])
 		if site!="":
@@ -1420,7 +1426,7 @@ func _deny(text: String) -> bool:
 	return false
 
 func cast_slot(i: int) -> bool:
-	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return i==0 and shared_presence.qa_attack_nearest()
 	if input_locked() or not player.can_act() or i < 0 or i >= Skills.SLOT_COUNT:
 		return false
 	var c: Dictionary = Data.CLASSES[player.class_id]
@@ -2001,6 +2007,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.physical_keycode==KEY_E:interact()
+			elif event.physical_keycode==KEY_1:cast_slot(0)
 			elif event.physical_keycode==KEY_ESCAPE:shared_presence.qa_end()
 		get_viewport().set_input_as_handled()
 		return
