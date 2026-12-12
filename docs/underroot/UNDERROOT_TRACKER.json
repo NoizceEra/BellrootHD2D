@@ -195,12 +195,12 @@
         "UR02.1",
         "UR00.3"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits.",
       "acceptance": "No clipping or save traps; mobile wayfinding and readable silhouettes.",
-      "evidence": "Deep closure: 2675 refuge schedule/service/room checks rerun on candidate; mobile wayfinding and final art review remain.",
+      "evidence": "Refuge wayfinding closure: final Standard/Lite geometry 448/448 including capsule sweeps; 34 observed headless journey assertions before controlled timeout and separate rendered mobile-sized 20/20 archive/service/reciprocal travel/save-reload checks. Four final native captures visually reviewed, three readable landmark labels, unobstructed contextual prompts, 14 logical touch targets and no horizontal overflow. Physical-device and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "b220bb5d3eef6e2741f14762e0b64593186b8f08"
     },
     {
       "id": "UR03.2",

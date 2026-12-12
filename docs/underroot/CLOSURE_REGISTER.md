@@ -200,7 +200,7 @@ Current evidence: None recorded
 
 ### UR03.1 - Rootside Refuge blockout and interiors
 
-Status: In progress | Owner: World
+Status: Local verified | Owner: World
 
 Dependencies: UR02.1, UR00.3
 
@@ -669,3 +669,6 @@ Current evidence: None recorded
 - UR05.2: Economy closure: all 13 authored recipes/8 materials/10 gear exported from Godot; 156/156 local finite source and five calling weapon viability checks, 42/42 pooled SQL and 39/39 forge-only incl 14 native workbench checks; separate native gathering 8/8. Actual shared supply/visit/craft/equip/unequip and six survey steps with shared revision, exact deductions and rollback. Local verified; shared combat drops/stewardship/key awakening and full balance UR05.4 remain.
 - UR05.4: Economy closure: exact finite source/recipe audit and native private workbench pass. Optional resource sinks intentionally constrain choices; no economy changes. Full walked shared expedition, combat-derived drops, stewardship, awakening and owner balance review remain.
 - UR07.1: Economy closure: 156 source audit, 42 SQL, 39 forge incl 14 native, separate native gather8 pass. Full native-pair rehearsal and combined focus timed out; root cause unproven, broad regression and hosted/device acceptance remain HOLD.
+
+## Refuge wayfinding closure
+- UR03.1 local verified: b220bb5; 448/448 geometry, 34 observed headless assertions before timeout, 20/20 separate rendered mobile-sized journey and four reviewed screenshots. Final label range/occlusion fixed; physical device and independent acceptance remain. No production changes.

@@ -286,3 +286,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot economy closure
 - fb6c0b205f67517ede16fa2ddb309493bfbfd3de; UR05.2 locally verified, 12/17/6, 156 local and 42 SQL plus 39 forge and native gather8 evidence. Broader timeouts and release HOLD retained.
+
+## Refuge wayfinding closure
+- UR03.1 local verified: b220bb5; 448/448 geometry, 34 observed headless assertions before timeout, 20/20 separate rendered mobile-sized journey and four reviewed screenshots. Final label range/occlusion fixed; physical device and independent acceptance remain. No production changes.

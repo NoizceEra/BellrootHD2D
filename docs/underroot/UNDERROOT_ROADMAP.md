@@ -18,7 +18,7 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 | UR02.2 | Bidirectional travel and checkpoint | Architecture | UR01.4, UR02.1 | Local verified | Register landing and return routes; preserve save revision and safe fallback on missing packs. **Gate:** 100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character. |
 | UR02.3 | Shared region authority and handoff | Multiplayer | UR02.2 | Local verified | Server validates eligibility, spawn, instance, movement, reconnect and protocol negotiation. **Gate:** Two local clients; spoofed coordinates, map ID, eligibility and stale packets rejected. |
 | UR02.4 | Streaming and entry slice gate | QA | UR02.3 | In progress | Real native and browser boot/travel with Lite profile; compare transfer/frame/memory against baseline. **Gate:** 20 minute loop, no monotonic residency growth; missing pack recovery; screenshots. |
-| UR03.1 | Rootside Refuge blockout and interiors | World | UR02.1, UR00.3 | In progress | Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits. **Gate:** No clipping or save traps; mobile wayfinding and readable silhouettes. |
+| UR03.1 | Rootside Refuge blockout and interiors | World | UR02.1, UR00.3 | Local verified | Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits. **Gate:** No clipping or save traps; mobile wayfinding and readable silhouettes. |
 | UR03.2 | Residents, wildlife and local culture | Art | UR03.1, UR00.1 | Local verified | Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts. **Gate:** Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes. |
 | UR03.3 | Community services and ambient life | Gameplay | UR03.1, UR01.2 | In progress | Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops. **Gate:** No duplication, time abuse or solo/shared authority leakage; mute/transition works. |
 | UR03.4 | Refuge integration gate | QA | UR03.2, UR03.3, UR02.4 | In progress | Complete travel-rest-resupply-return journey with two clients where shared support exists. **Gate:** Visual captures, accessibility pass, route replay and NPC lifecycle tests. |
@@ -283,3 +283,6 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 
 ## Economy closure (HOLD)
 - UR05.2 local verified; 12 local verified / 17 in progress / 6 blocked / 0 Accepted. Original scope unchanged; shared combat/economy balance and release gates remain. See ECONOMY_CLOSURE.md.
+
+## Refuge wayfinding closure
+- UR03.1 local verified: b220bb5; 448/448 geometry, 34 observed headless assertions before timeout, 20/20 separate rendered mobile-sized journey and four reviewed screenshots. Final label range/occlusion fixed; physical device and independent acceptance remain. No production changes.
