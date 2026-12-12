@@ -169,9 +169,9 @@
       "status": "In progress",
       "deliverable": "Server validates eligibility, spawn, instance, movement, reconnect and protocol negotiation.",
       "acceptance": "Two local clients; spoofed coordinates, map ID, eligibility and stale packets rejected.",
-      "evidence": "Wave XXIV existing world_presence explicit QA injection: signed OIDC fixture and actual character selection, real PostgreSQL expedition state, two concurrent sockets, native Godot transport, bounded motion and reconnect; 39 checks. pg-mem account repository and sidecar only; no gameplay avatar/AOI or live authority.",
+      "evidence": "Wave XXV private server expedition visibility from committed PostgreSQL state, same-region/instance/radius filtering, remote motion and cleanup; native scratch main scene applies confirmed Archive/Annex positions to actual player and existing remote sprite. 47 checks incl 13 native. Gameplay connection/avatar migration and distributed authority still missing.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ae22a2388a733b79894e8825ea3f65017364e601"
+      "candidate_sha": "db4cb748cb302cd1af1e320ac786eeddf36730d9"
     },
     {
       "id": "UR02.4",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Wave XXIV 55 targeted Node groups, 39 integrated world-server/PostgreSQL checks (6 native socket checks nested), 88 existing PostgreSQL checks. Client runtime unchanged; server QA hook default absent. Full server/native/web regression, independent approval and matched hosted release outstanding.",
+      "evidence": "Wave XXV 58 targeted Node groups incl visibility negatives, 47 integrated world/PG checks (13 native scene checks nested), all pass. Client gameplay runtime unchanged; server candidate modified. No fresh full server/native/web, live deployment or independent approval.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ae22a2388a733b79894e8825ea3f65017364e601"
+      "candidate_sha": "db4cb748cb302cd1af1e320ac786eeddf36730d9"
     },
     {
       "id": "UR07.2",

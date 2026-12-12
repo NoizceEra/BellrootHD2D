@@ -274,3 +274,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot Wave XXIV - Shared-world integration
 - ae22a2388a733b79894e8825ea3f65017364e601; existing world server private QA hook, selected identity bound to real PostgreSQL expedition state and native Godot socket, 39 integrated checks, 55 targeted Node groups and 88 prior PostgreSQL checks pass. No gameplay avatar transfer or production activation; HOLD. See docs/underroot/wave24-evidence.md.
+
+### Underroot Wave XXV - Private expedition avatars and presence
+- db4cb748cb302cd1af1e320ac786eeddf36730d9; same-region/instance proximity roster and native scratch scene avatar handoff, 47 integrated checks and 58 targeted server groups pass. Gameplay connection and production disabled; HOLD. See docs/underroot/wave25-evidence.md.

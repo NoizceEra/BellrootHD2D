@@ -619,3 +619,8 @@ Current evidence: None recorded
 - UR05.3: Wave XXIV parameterized snapshot/travel/step adapter, restricted PostgreSQL functions, epoch/expiry and process-local in-flight character fence; separate travel33/economy18/Vault37 regressions pass. Actual persistent account storage, unified mutations and distributed leases remain.
 - UR07.1: Wave XXIV 55 targeted Node groups, 39 integrated world-server/PostgreSQL checks (6 native socket checks nested), 88 existing PostgreSQL checks. Client runtime unchanged; server QA hook default absent. Full server/native/web regression, independent approval and matched hosted release outstanding.
 - 8 locally verified, 21 in progress, 6 blocked, 0 Accepted. See wave24-evidence.md.
+
+## Wave XXV - Private expedition avatars and presence (HOLD)
+- UR02.3: Wave XXV private server expedition visibility from committed PostgreSQL state, same-region/instance/radius filtering, remote motion and cleanup; native scratch main scene applies confirmed Archive/Annex positions to actual player and existing remote sprite. 47 checks incl 13 native. Gameplay connection/avatar migration and distributed authority still missing.
+- UR07.1: Wave XXV 58 targeted Node groups incl visibility negatives, 47 integrated world/PG checks (13 native scene checks nested), all pass. Client gameplay runtime unchanged; server candidate modified. No fresh full server/native/web, live deployment or independent approval.
+- 8 locally verified, 21 in progress, 6 blocked, 0 Accepted. See wave25-evidence.md.

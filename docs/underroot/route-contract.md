@@ -18,3 +18,6 @@ Real PostgreSQL row lock, atomic mutation/receipt, current-only replay, 32 recei
 
 ## Wave XXIV private presence adapter
 Existing world server explicitly injected QA controller; signed selected-character binding, server-derived instance, revision/expiry/epoch checks, process-local predecessor transaction fence. Real PostgreSQL snapshot and bounded input step with static capsule substeps. Default absent in index.js. Test-only WSL psql bridge and pg-mem account repository, sidecar positions not gameplay avatars; no unified economy/Vault or hosted deployment. See wave24-evidence.md.
+
+## Wave XXV expedition visibility
+Committed sidecar positions feed region/instance/proximity-filtered private roster; epoch/expiry/disconnect cleanup, dirty-only updates, max 29 remote actors. Native scratch main scene applies server replies to actual avatar and existing sprite renderer, keeping built-in presence disconnected. No public gameplay avatar handoff or distributed authority. See wave25-evidence.md.
