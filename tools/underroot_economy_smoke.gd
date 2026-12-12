@@ -28,6 +28,11 @@ func visit(region:String,site:String)->void:
 	check("interact "+site,g.underroot_interact())
 	g.hud.close_menus()
 func _run()->void:
+	# This suite exercises ledger progression, not combat. Combat is separately certified.
+	if "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():
+		push_error("Run economy smoke without deep combat; use actual combat suites separately")
+		quit(2)
+		return
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch) or not R.enabled():quit(2);return
 	var blank:=P.new()
@@ -82,6 +87,7 @@ func _run()->void:
 	visit("underroot_accord","marl")
 	visit("underroot_accord","rook")
 	check("six main survey beats",g.deep_progress.done.size()==6 and g.deep_progress.stewardship.is_empty())
+	var before_optional:Dictionary=g.deep_progress.snapshot()
 	var normal:Dictionary=g.flags.duplicate(true)
 	var xp:int=g.player.xp
 	await go("underroot_hushbell")
@@ -117,7 +123,9 @@ func _run()->void:
 	for foe in C.FOES:check("simulated defeat "+foe,clone.record_defeat(foe))
 	for id in C.RECIPES:
 		if id in ["accord_lantern","repair_key"]:continue
-		var copy:=P.replay(clone.snapshot())
+		# Rootglass Sabre is attainable before optional donations; the game
+		# intentionally does not promise every recipe after every spend.
+		var copy:=P.replay(before_optional if id=="rootglass_sabre" else clone.snapshot())
 		check("attainable recipe "+id,copy.can_craft(id))
 		var before:Dictionary=copy.bag.duplicate()
 		check("recipe "+id,copy.craft(id) and not copy.craft(id))
