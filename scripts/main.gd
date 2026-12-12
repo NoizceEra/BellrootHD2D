@@ -74,6 +74,15 @@ const D_DOOR := Vector3(5.2, 0, 4.2)
 const CAM_OFFSET := Vector3(0, 9.5, 17.0)
 
 func _ready() -> void:
+	var campaign=preload("res://scripts/underroot/campaign_profile.gd")
+	var campaign_args:=OS.get_cmdline_user_args()
+	var campaign_path:=""
+	if campaign.requested(campaign_args):
+		campaign_path=campaign.resolve(campaign_args,OS.get_cmdline_args(),OS.get_environment("BELLROOT_QA_SAVE_ROOT"),OS.get_environment("BELLROOT_WORLD_URL"),OS.has_feature("web"))
+		if campaign_path.is_empty():
+			push_error("World Tree Saga requires an isolated native profile with all campaign flags and no shared world URL.")
+			get_tree().quit(2)
+			return
 	startup_at=Time.get_ticks_usec()
 	world_stream.setup(self)
 	room_stream.setup(self)
@@ -118,7 +127,9 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	game = Game.new()
 	var playtest_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
-	if not playtest_root.is_empty():
+	if not campaign_path.is_empty():
+		game.save_path=campaign_path
+	elif not playtest_root.is_empty():
 		if "--storybook-preview" in args:
 			game.save_path = playtest_root.path_join("storybook_preview.json")
 		elif "--chimecross-playtest" in args:

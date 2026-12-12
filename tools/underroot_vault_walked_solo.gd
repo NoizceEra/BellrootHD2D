@@ -13,6 +13,9 @@ const A = preload("res://scripts/underroot/next_act.gd")
 const Store = preload("res://scripts/save_store.gd")
 const P = preload("res://scripts/underroot/great_plains_story.gd")
 const L = preload("res://scripts/lebellia.gd")
+const C = preload("res://scripts/underroot/deep_catalog.gd")
+const H = preload("res://scripts/underroot/hushbell.gd")
+var expedition_mode:=false
 
 var g: Node
 var checks: int = 0
@@ -54,6 +57,15 @@ func walk_to(target: Vector3, touch: bool, milliseconds: int = 9000) -> bool:
 		var planar: Vector2 = Vector2(delta.x, delta.z)
 		if planar.length() < 0.55:
 			break
+		if expedition_mode and R.at(g.player.global_position) in ["underroot_lumenwater","underroot_archive"]:
+			var nearby: Node = g.nearest_foe(8.0)
+			if is_instance_valid(nearby) and nearby.alive:
+				stop_input()
+				g.target=nearby
+				g.cast_slot(0)
+				g.cast_slot(1)
+				await create_timer(.16).timeout
+				continue
 		var direction: Vector2 = planar.normalized()
 		if touch:
 			used_touch = true
@@ -125,6 +137,99 @@ func interact_site(target: Vector3, expected_stage: int, touch: bool) -> bool:
 	g.interact()
 	return await wait_until(func() -> bool: return g.vault_stage() == expected_stage, 2500)
 
+# Full expedition mode uses actual routes and the authored quest chain.
+# The only fixture is the preceding campaign's eligibility and level/gear.
+func clear_dialog()->void:
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+
+func region_walk(at:Vector3,touch:bool)->bool:
+	var id:=R.at(g.player.global_position)
+	if id=="":return false
+	var z:float=R.CENTERS[id].z
+	var here:Vector3=g.player.global_position
+	if absf(here.z-z)>.7 and not await walk_to(Vector3(here.x,0,z),touch,18000):return false
+	if not await walk_to(Vector3(at.x,0,z),touch,18000):return false
+	return await walk_to(at,touch,18000)
+
+func hop(target:String)->bool:
+	clear_dialog()
+	var source:=R.at(g.player.global_position)
+	var at:=R.arrival(source,target)
+	if not at.is_finite():return false
+	if not await region_walk(at,false):return false
+	# Nearby aggro can prohibit travel. Resolve it through normal casts only.
+	var end:=mini(deadline,Time.get_ticks_msec()+12000)
+	while g.in_combat() and Time.get_ticks_msec()<end:
+		g.target=g.nearest_foe(14.0)
+		g.cast_slot(0)
+		g.cast_slot(1)
+		await create_timer(.16).timeout
+	g.interact()
+	var ok:bool=await wait_until(func()->bool:return R.at(g.player.global_position)==target,3500)
+	check("walked route "+source+" to "+target,ok)
+	return ok
+
+func visit_site(region:String,id:String)->bool:
+	clear_dialog()
+	if R.at(g.player.global_position)!=region:return false
+	if not await region_walk(R.CENTERS[region]+C.SITES[region][id].at,true):return false
+	var end:=mini(deadline,Time.get_ticks_msec()+12000)
+	while g.in_combat() and Time.get_ticks_msec()<end:
+		g.target=g.nearest_foe(14.0)
+		g.cast_slot(0)
+		g.cast_slot(1)
+		await create_timer(.16).timeout
+	g.interact()
+	await process_frame
+	clear_dialog()
+	return true
+
+func full_expedition()->bool:
+	check("memory not preseeded",not g.unaa_awake())
+	check("expedition starts from charter desk",g.underroot_route(R.IDS[0]))
+	await physics_frame
+	await process_frame
+	for id in ["underroot_refuge","underroot_hushbell","underroot_accord"]:
+		if not await hop(id):return false
+	if not await visit_site("underroot_accord","marl"):return false
+	if not await visit_site("underroot_accord","rook"):return false
+	check("two actual witness quests",g.deep_progress.done.has("accord_witness") and g.deep_progress.done.has("rat_testimony"))
+	for id in ["underroot_hushbell","underroot_refuge","underroot_lumenwater"]:
+		if not await hop(id):return false
+	if not await visit_site("underroot_lumenwater","spring"):return false
+	check("gathered actual spring materials",g.deep_progress.done.has("lumen_sample"))
+	if not await hop("underroot_archive"):return false
+	if not await visit_site("underroot_archive","salvage"):return false
+	if not await hop("underroot_accord"):return false
+	if not await visit_site("underroot_accord","forge"):return false
+	check("crafted actual accord lantern",g.deep_progress.done.has("lantern_craft") and g.deep_progress.bag.get("accord_lantern",0)==1)
+	if not await hop("underroot_archive"):return false
+	if not await visit_site("underroot_archive","machine"):return false
+	if not await hop("underroot_accord"):return false
+	if not await visit_site("underroot_accord","marl"):return false
+	check("all six survey quests completed",g.deep_progress.done.size()==6)
+	if not await visit_site("underroot_accord","rook"):return false
+	check("earned repair key",g.deep_progress.bag.get("repair_key",0)==1)
+	if not await hop("underroot_archive"):return false
+	if not await visit_site("underroot_archive","machine"):return false
+	check("awakened UNAA-XII with actual key",g.unaa_awake() and g.deep_progress.key_used)
+	if not await hop("underroot_accord"):return false
+	if not await visit_site("underroot_accord","rook"):return false
+	if not await hop("underroot_hushbell"):return false
+	if not await region_walk(R.CENTERS.underroot_hushbell+H.KEEPERS.keeper.at,true):return false
+	g.interact()
+	await process_frame
+	clear_dialog()
+	for id in ["underroot_accord","underroot_archive","underroot_annex"]:
+		if not await hop(id):return false
+	if not await visit_site("underroot_annex","index"):return false
+	check("all four actual memory records",g.vault_ready() and g.flags.underroot_unaa.records.size()==4)
+	check("conserved and replayable expedition ledger",g.deep_progress.consistent())
+	check("field combat recorded actual defeats",g.deep_progress.defeated.keys().any(func(id):return id in ["bonewatch","root_husk","brass_revenant","sporeling","root_crawler","lantern_moth"]))
+	if not await region_walk(R.port("underroot_annex","east"),false):return false
+	return true
+
 func cleanup(main: Node) -> void:
 	stop_input()
 	main.process_mode = Node.PROCESS_MODE_DISABLED
@@ -138,7 +243,8 @@ func cleanup(main: Node) -> void:
 	await process_frame
 
 func _run() -> void:
-	deadline = Time.get_ticks_msec() + 120000
+	expedition_mode="--full-expedition" in OS.get_cmdline_user_args()
+	deadline = Time.get_ticks_msec() + (260000 if expedition_mode else 120000)
 	var scratch: String = OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):
 		quit(2)
@@ -168,23 +274,31 @@ func _run() -> void:
 	g.dungeon._move(L.at(float(desk.x), float(desk.z)))
 	await physics_frame
 	check("eligible charter accepted", g.accept_underroot_charter())
-	g.flags.underroot_unaa = {"schema": 1, "records": U.ORDER.duplicate()}
+	if not expedition_mode:g.flags.underroot_unaa = {"schema": 1, "records": U.ORDER.duplicate()}
 	g.player.level = 24
 	g.player.xp = 0
 	g.flags.gear = {"weapon": "w_bow2", "armour": "a_medium2"}
 	g.player.refresh_stats()
 	g.player.hp = g.player.max_hp
 	g.player.mana = g.player.max_mana
-	check("fixture is only charter memory level gear", g.vault_ready() and g.vault_stage() == 0)
 	check("fixture checkpoint", g.save_game())
-
-	# Fixture placement ends here: stream Annex and begin at its east gate.
-	check("preview registry", g.world.region_stream.registry.enable_underroot_preview())
-	g.world.region_stream.ensure("underroot_annex")
-	g.dungeon._move(R.port("underroot_annex", "east"))
-	await physics_frame
-	check("starts Annex east gate", R.at(g.player.global_position) == "underroot_annex" and R.next_at(g.player.global_position) == A.REGION)
 	Engine.time_scale=3.0
+	if expedition_mode:
+		var success:bool=await full_expedition()
+		check("entire charter-to-Annex expedition",success)
+		if not success:
+			print("FULL_EXPEDITION_FAILED ",checks," checks, ",failures," failures")
+			Engine.time_scale=1.0
+			await cleanup(main)
+			quit(1)
+			return
+	else:
+		check("fixture is only charter memory level gear", g.vault_ready() and g.vault_stage() == 0)
+		check("preview registry", g.world.region_stream.registry.enable_underroot_preview())
+		g.world.region_stream.ensure("underroot_annex")
+		g.dungeon._move(R.port("underroot_annex", "east"))
+		await physics_frame
+	check("starts Annex east gate", R.at(g.player.global_position) == "underroot_annex" and R.next_at(g.player.global_position) == A.REGION)
 	var ordinary_bag: Dictionary = g.flags.bag.duplicate(true)
 	var ordinary_gear: Dictionary = g.flags.gear.duplicate(true)
 	var ordinary_coins: int = g.flags.coins
@@ -247,7 +361,7 @@ func _run() -> void:
 	Engine.time_scale=1.0
 	check("keyboard and touch exercised", used_keyboard and used_touch)
 	check("reduced motion active", g.hud.access_motion)
-	check("bounded 120 seconds", within_time())
-	print("NATIVE_WALKED_SOLO %d checks, %d failures" % [checks, failures])
+	check("bounded journey time", within_time())
+	print(("FULL_UNDERROOT_EXPEDITION" if expedition_mode else "NATIVE_WALKED_SOLO")+" %d checks, %d failures" % [checks, failures])
 	await cleanup(main)
 	quit(0 if failures == 0 else 1)
