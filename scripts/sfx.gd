@@ -101,7 +101,7 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
-	if zone in ["Great Plains — Outer Watch","Windgrass Reach"]:return "plains_windgrass"
+	if zone in ["Great Plains — Outer Watch","Windgrass Reach","Briarwood Commons","Highwind Ridge"]:return "plains_windgrass"
 	if zone in ["Rootside Refuge","Silt Accord"]:return "root_hearth"
 	if zone in ["Lower Survey Landing","Lumenwater Trail"]:return "root_water"
 	if zone=="Hushbell Hollow":return "root_memorial"

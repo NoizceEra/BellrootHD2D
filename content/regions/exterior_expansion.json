@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "regions": [
+    {
+      "id": "briarwood_commons",
+      "name": "Briarwood Commons",
+      "center": [
+        1600,
+        400
+      ],
+      "half": [
+        50,
+        30
+      ],
+      "arrival": [
+        -45,
+        0
+      ],
+      "exit": [
+        45,
+        0
+      ],
+      "previous": "great_plains_windgrass",
+      "weather": "clear",
+      "sites": [
+        {
+          "id": "squirrel_steward",
+          "title": "Squirrel steward",
+          "at": [
+            -26,
+            8
+          ],
+          "sheet": "woodland_squirrel",
+          "kind": "witness",
+          "speech": "Welcome, traveler. I'm a steward of these seed stores. We help one another keep the woodland paths safe. Check the trail marker before you visit our cartographer."
+        },
+        {
+          "id": "trail_marker",
+          "title": "Woodland trail marker",
+          "at": [
+            -13,
+            0
+          ],
+          "kind": "survey",
+          "speech": "The marker is intact. UNAA-XII records the fork toward the seed stores and the eastern ridge."
+        },
+        {
+          "id": "fox_cartographer",
+          "title": "Fox cartographer",
+          "at": [
+            0,
+            -9
+          ],
+          "sheet": "fox_rowan_courier_cap_wand",
+          "kind": "witness",
+          "speech": "Our maps follow the woodland paths, not every tree. Your survey agrees with the western road. Let the crafter know the route is clear."
+        },
+        {
+          "id": "squirrel_crafter",
+          "title": "Squirrel crafter",
+          "at": [
+            26,
+            8
+          ],
+          "sheet": "woodland_squirrel",
+          "kind": "witness",
+          "speech": "Good news. These lantern housings will travel with the next courier. The ridge is open to walkers; speak to the watch there before venturing farther."
+        }
+      ]
+    },
+    {
+      "id": "highwind_ridge",
+      "name": "Highwind Ridge",
+      "center": [
+        1750,
+        400
+      ],
+      "half": [
+        50,
+        30
+      ],
+      "arrival": [
+        -45,
+        0
+      ],
+      "exit": [
+        45,
+        0
+      ],
+      "previous": "briarwood_commons",
+      "weather": "wind",
+      "sites": [
+        {
+          "id": "raven_keeper",
+          "title": "Raven record keeper",
+          "at": [
+            -25,
+            8
+          ],
+          "sheet": "woodland_raven",
+          "kind": "witness",
+          "speech": "I keep the road book here. Marking paths helps the next traveler find shelter. Read the wind marker, then ask the falcon scout about the ridge."
+        },
+        {
+          "id": "wind_marker",
+          "title": "Ridge wind marker",
+          "at": [
+            -10,
+            0
+          ],
+          "kind": "survey",
+          "speech": "The pennant points east. The sheltered footpath stays below the exposed watch platforms. UNAA-XII records the weather marker."
+        },
+        {
+          "id": "falcon_scout",
+          "title": "Falcon scout",
+          "at": [
+            5,
+            -8
+          ],
+          "sheet": "woodland_falcon",
+          "kind": "witness",
+          "speech": "The sky tells me of storms and sunshine, and I pass my observations to the couriers below. Today the sheltered footpath is clear. Take that report to the owl envoy."
+        },
+        {
+          "id": "owl_envoy",
+          "title": "Owl envoy",
+          "at": [
+            27,
+            8
+          ],
+          "sheet": "owl_archivist",
+          "kind": "witness",
+          "speech": "The interior and exterior watches share a promise, not a single crown. Your journey links their records. The eastern paths await more surveys; return any time."
+        }
+      ]
+    }
+  ]
+}

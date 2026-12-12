@@ -38,6 +38,9 @@ static func fx_sheet(w: String) -> String:
 
 static func zone_at(p: Vector3) -> String:
 	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	var exterior=load("res://scripts/underroot/exterior_story.gd")
+	var beyond:String=exterior.at(p)
+	if plains.enabled() and beyond!="":return exterior.region(beyond).name
 	var wind=load("res://scripts/underroot/windgrass_story.gd")
 	if plains.enabled() and wind.holds(p):return wind.NAME
 	if plains.enabled() and plains.holds(p):return plains.NAME
@@ -70,7 +73,8 @@ static func of_zone(zone: String, restored: bool) -> String:
 		"Lower Survey Landing","Rootside Refuge": return "clear"
 		"Hushbell Hollow","Brass Archive","Mnemonic Annex","Lantern Vault": return "fog"
 		"Silt Accord","Lumenwater Trail": return "clear"
-		"Great Plains — Outer Watch","Windgrass Reach": return "wind"
+		"Great Plains — Outer Watch","Windgrass Reach","Highwind Ridge": return "wind"
+		"Briarwood Commons": return "clear"
 		"Lebellia": return "clear"
 		"Willowmere": return "fog"
 		"Cloudgrove": return "wind"

@@ -1,0 +1,30 @@
+{
+  "original_procedural_art": true,
+  "dimensions": [
+    1200,
+    640
+  ],
+  "records": [
+    {
+      "species": "squirrel",
+      "file": "woodland_squirrel.png",
+      "frames": 120,
+      "unique": 80,
+      "sha256": "fff978eb3f3c28449be1714425ecd98e22681552c10059b3d3847a6d0df1b8e0"
+    },
+    {
+      "species": "raven",
+      "file": "woodland_raven.png",
+      "frames": 120,
+      "unique": 80,
+      "sha256": "237442b8585b8aa3d647d7fc1fcc245e5297663ecbf79d68513d36478daf228f"
+    },
+    {
+      "species": "falcon",
+      "file": "woodland_falcon.png",
+      "frames": 120,
+      "unique": 80,
+      "sha256": "869ba541f166f2d3d1aa9d9fd7ffb6d16b096ca2fe0670dd431d70a36adb2727"
+    }
+  ]
+}

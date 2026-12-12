@@ -29,9 +29,15 @@ func enable_underroot_preview()->bool:
 		entries[plains.ID]={"id":plains.ID,"name":plains.NAME,"kind":"qa_preview","version":VERSION,"arrival":plains.ARRIVAL,"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":plains.ID,"residency":"on_demand"}
 		var wind=load("res://scripts/underroot/windgrass_story.gd")
 		entries[wind.ID]={"id":wind.ID,"name":wind.NAME,"kind":"qa_preview","version":VERSION,"arrival":wind.ARRIVAL,"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":wind.ID,"residency":"on_demand"}
+		var exterior=load("res://scripts/underroot/exterior_story.gd")
+		for r in exterior.regions():
+			entries[r.id]={"id":r.id,"name":r.name,"kind":"qa_preview","version":VERSION,"arrival":exterior.arrival(r.id),"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":r.id,"residency":"on_demand"}
 	return true
 
 func destination(pos:Vector3)->String:
+	var exterior=load("res://scripts/underroot/exterior_story.gd")
+	var beyond:String=exterior.at(pos)
+	if beyond!="" and entries.has(beyond):return beyond
 	var plains=load("res://scripts/underroot/great_plains_story.gd")
 	var wind=load("res://scripts/underroot/windgrass_story.gd")
 	if entries.has(wind.ID) and wind.holds(pos):return wind.ID
