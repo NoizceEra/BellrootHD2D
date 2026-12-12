@@ -32,6 +32,13 @@ static func build(lite:bool)->Node3D:
 		P.box(n,at+Vector3(0,.68,-.9),Vector3(.9,1.15,.65),wall)
 		P.box(n,at+Vector3(0,1.25,-.9),Vector3(1.0,.15,.75),gold)
 		H.label(n,at+Vector3.UP*2.1,{"listen":"Listening Hall","relay":"Resonance Gallery","custodian":"Custodian Court"}[id])
+	# Existing partitions are physical cover; no new collision.
+	for x in [-6.,6.]:
+		H.label(n,Vector3(x,2.5,4.5),"Stone cover")
+	P.cylinder(n,A.REST+Vector3(0,.08,0),1.3,1.4,.16,brass,12)
+	P.lantern(n,A.REST+Vector3(-1.2,0,0),true)
+	H.label(n,A.REST+Vector3.UP*1.9,"Rest shelter")
+	H.label(n,Vector3(-16,2.2,0),"Return to Annex")
 	for i in 12:
 		var t:=TAU*float(i)/12
 		var marker:=P.box(n,Vector3(12+cos(t)*3.5,.05,sin(t)*3.5),Vector3(.16,.08,.7),teal)

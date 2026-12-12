@@ -147,6 +147,8 @@ func init_deep(id:String,at:Vector3)->void:
 	if id=="sporeling":max_hp=30.0;hp=max_hp;damage=5.0;speed=2.2
 	elif id=="root_crawler":max_hp=60.0;hp=max_hp;damage=8.0;speed=1.35
 	elif id=="lantern_moth":max_hp=38.0;hp=max_hp;damage=6.0;speed=2.0;fly=.45
+	elif id=="vault_listener":max_hp=55.0;hp=max_hp;damage=7.0;speed=1.3
+	elif id=="vault_relay":max_hp=85.0;hp=max_hp;damage=9.0;speed=1.6
 	sprite.texture=frame_of(visual_kind,0,0)
 	if id=="vault_custodian":
 		sprite_scale*=1.5

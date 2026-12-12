@@ -523,6 +523,17 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 		m.scale.y=.025
 		_expire(m,spec.delay)
 	else:marker(origin,spec.radius,Color("#a5db6a"),spec.delay)
+	# Static text and geometry identify the counter without relying on hue or flicker.
+	var warning:=Label3D.new()
+	warning.text=spec.name+" | "+("SIDESTEP" if spec.shape=="line" else ("CENTER / OUT" if spec.shape=="ring" else "STEP OUT"))
+	warning.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	warning.font_size=40
+	warning.outline_size=9
+	warning.pixel_size=.009
+	warning.modulate=Color.WHITE
+	add_child(warning)
+	warning.global_position=origin+Vector3.UP*1.7
+	_expire(warning,spec.delay)
 	var source_ref:WeakRef=weakref(src)
 	var source_start:Vector3=src.global_position
 	var route_rules=preload("res://scripts/underroot/routes.gd")
@@ -539,6 +550,11 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 		game.sfx.play("boom")
 		for f in game.frogs():
 			if f.alive and routes.at(f.global_position)==region and rules.contains(spec,origin,axis,f.global_position):
+				if region=="underroot_vault":
+					var q:=PhysicsRayQueryParameters3D.create(source.global_position+Vector3.UP*.75,f.global_position+Vector3.UP*.75,1)
+					q.exclude=[source.get_rid(),f.get_rid()]
+					var blocked:=get_world_3d().direct_space_state.intersect_ray(q)
+					if not blocked.is_empty() and blocked.collider is StaticBody3D:continue
 				f.take_damage(source.damage*spec.mult,"none",source))
 
 func enemy_slam(src: Node, at: Vector3, radius: float, dmg: float, delay: float) -> void:

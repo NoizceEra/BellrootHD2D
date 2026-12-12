@@ -8,6 +8,8 @@ static func spec(id:String,phase_two:bool=false)->Dictionary:
 		"sporeling":return {"shape":"disc","radius":1.25,"delay":1.05,"cd":4.2,"mult":1.05,"name":"Spore burst"}
 		"root_crawler":return {"shape":"line","length":5.4,"width":.85,"delay":1.15,"cd":5.2,"mult":1.3,"name":"Root rake"}
 		"lantern_moth":return {"shape":"ring","inner":1.55,"radius":3.0,"delay":1.4,"cd":5.8,"mult":1.2,"name":"Lantern halo"}
+		"vault_listener":return {"shape":"disc","radius":2.0,"delay":1.4,"cd":5.8,"mult":1.05,"name":"Listening burst"}
+		"vault_relay":return {"shape":"line","length":5.6,"width":1.1,"delay":1.5,"cd":5.5,"mult":1.2,"name":"Relay sweep"}
 		"vault_custodian":
 			return {"shape":"ring","inner":1.15,"radius":3.8,"delay":1.4,"cd":4.2,"mult":1.45,"name":"Archive pulse"} if phase_two else {"shape":"line","length":6.0,"width":2.1,"delay":1.5,"cd":5.5,"mult":1.4,"name":"Custodian sweep"}
 	return {}

@@ -25,6 +25,21 @@ func go(target:String)->void:
 	check("unload "+source,not g.world.region_stream.live.has(source))
 func site(id:String)->void:
 	g.player.global_position=R.CENTERS[A.REGION]+A.SITES[id]
+func resolve_encounter(id:String)->void:
+	var enemies:Array=g.enemies.filter(func(e):return e.alive and e.get_meta("deep_foe","")==id)
+	check("one active "+id,enemies.size()==1)
+	if enemies.size()!=1:return
+	var e:Node=enemies[0]
+	e.set_physics_process(false)
+	e.target=null
+	g.player.global_position=e.global_position+Vector3(0,0,1.5)
+	var hp:float=e.hp
+	g.combat.cast(g.player,g.player.ability(0),e)
+	await create_timer(.65).timeout
+	check("actual ability "+id,e.hp<hp)
+	e.take_damage(1000.0,"none",g.player)
+	check("defeat recorded "+id,g.deep_progress.defeated.has(id) and not e.alive)
+	await create_timer(.6).timeout
 func cleanup(main:Node)->void:
 	main.process_mode=Node.PROCESS_MODE_DISABLED
 	g.sfx.music_on=false
@@ -101,6 +116,16 @@ func _run()->void:
 	check("full fixture saved",g.save_game())
 	await go(A.REGION)
 	check("stage zero",g.vault_stage()==0)
+	var combat:bool="--qa-underroot-deep-combat" in OS.get_cmdline_user_args()
+	g.player.hp=1
+	g.player.mana=0
+	g.player.global_position=R.CENTERS[A.REGION]+A.REST
+	check("shelter heals",g.vault_rest() and g.player.hp==g.player.max_hp and g.player.mana==g.player.max_mana)
+	site("listen")
+	check("remote shelter denied",not g.vault_rest())
+	if combat:
+		check("listener required",not g.vault_advance("listen"))
+		await resolve_encounter("vault_listener")
 	check("wrong step denied",not g.vault_advance("relay"))
 	site("relay")
 	check("out of order denied",not g.vault_advance("relay"))
@@ -119,10 +144,17 @@ func _run()->void:
 	for i in 180:await physics_frame
 	g.player.forced_input=Vector2.ZERO
 	check("walk through actual partition",g.player.global_position.x>start.x+5.0)
+	# Retreat and re-enter after the first chamber; keep the stage and spawn only its successor.
+	await go("underroot_annex")
+	await go(A.REGION)
+	check("first chamber persists",g.vault_stage()==1)
+	site("relay")
+	if combat:
+		check("relay required",not g.vault_advance("relay"))
+		await resolve_encounter("vault_relay")
 	site("relay")
 	check("relay actual interaction",g.underroot_interact() and g.vault_stage()==2)
 	g.hud.close_menus()
-	var combat:bool="--qa-underroot-deep-combat" in OS.get_cmdline_user_args()
 	var foes:Array=g.enemies.filter(func(e):return e.get_meta("deep_foe","")=="vault_custodian")
 	check("boss spawn gate",foes.size()==(1 if combat else 0))
 	site("custodian")
@@ -130,6 +162,66 @@ func _run()->void:
 		check("boss required",not g.vault_advance("custodian"))
 		var e:Node=foes[0]
 		check("boss stats",e.max_hp==180 and e.hp==180)
+		e.set_physics_process(false)
+		e.target=null
+		var patterns=preload("res://scripts/underroot/attack_patterns.gd")
+		var first:=patterns.spec("vault_custodian",false)
+		var second:=patterns.spec("vault_custodian",true)
+		var centre:Vector3=R.CENTERS[A.REGION]
+		var home:Vector3=e.home
+		# Opposite sides of an existing partition: the same tell is blocked by real cover.
+		e.global_position=centre+Vector3(8,0,5)
+		g.player.global_position=centre+Vector3(4,0,5)
+		g.player.hp=g.player.max_hp
+		g.player.since_hurt=0.0
+		g.combat.deep_attack(e,g.player.global_position,first)
+		var labels:Array=g.combat.find_children("*","Label3D",true,false)
+		check("noncolor instruction",labels.any(func(n):return n.text.contains("SIDESTEP")))
+		await create_timer(first.delay+.15).timeout
+		check("stone cover blocks damage",g.player.hp==g.player.max_hp)
+		e.global_position=home
+		g.player.global_position=home+Vector3(0,0,1.5)
+		g.player.hp=g.player.max_hp
+		g.player.since_hurt=0.0
+		g.combat.deep_attack(e,g.player.global_position,first)
+		await create_timer(first.delay+.15).timeout
+		check("uncovered sweep hits",g.player.hp<g.player.max_hp)
+		e.hp=e.max_hp*.49
+		g.player.hp=g.player.max_hp
+		g.player.since_hurt=0.0
+		g.player.global_position=home+Vector3(2,0,0)
+		g.hud.access_motion=true
+		g.combat.deep_attack(e,home,second)
+		check("ring instruction reduced motion",g.combat.find_children("*","Label3D",true,false).any(func(n):return n.text.contains("CENTER / OUT")))
+		await create_timer(second.delay+.15).timeout
+		check("second phase ring hits",g.player.hp<g.player.max_hp)
+		g.player.hp=g.player.max_hp
+		g.player.since_hurt=0.0
+		g.player.global_position=home
+		g.combat.deep_attack(e,home,second)
+		await create_timer(second.delay+.15).timeout
+		check("second phase center safe",g.player.hp==g.player.max_hp)
+		g.hud.access_motion=false
+		var skills=preload("res://scripts/skills.gd")
+		var original_gear:Dictionary=g.flags.gear.duplicate(true)
+		var original_kit:String=g.player.class_id
+		for kit in skills.KITS:
+			g.flags.gear={"weapon":"w_%s0" % skills.KITS[kit].weapon,"armour":"a_%s0" % skills.KITS[kit].armour}
+			g.player.set_class(kit)
+			g.player.refresh_stats()
+			g.player.mana=g.player.max_mana
+			g.player.global_position=home+Vector3(0,0,1.5)
+			e.hp=e.max_hp
+			e.statuses.clear()
+			g.combat.cast(g.player,g.player.ability(0),e)
+			await create_timer(.65).timeout
+			check("boss damage "+kit,e.hp<e.max_hp and e.alive)
+			e.global_position=home
+		g.flags.gear=original_gear
+		g.player.set_class(original_kit)
+		g.player.refresh_stats()
+		g.player.mana=g.player.max_mana
+		e.hp=e.max_hp
 		g.player.global_position=e.global_position+Vector3(0,0,1.8)
 		g.combat.cast(g.player,g.player.ability(0),e)
 		await create_timer(.6).timeout

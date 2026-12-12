@@ -12,6 +12,8 @@ const FOES:={
 	"sporeling":{"name":"Sporeling","art":"sporeling","role":"small delayed disc; retreat","drop":""},
 	"root_crawler":{"name":"Root Crawler","art":"root_crawler","role":"long narrow sweep; step sideways","drop":""},
 	"lantern_moth":{"name":"Lantern Moth","art":"lantern_moth","role":"wide ring; center or retreat","drop":""},
+	"vault_listener":{"name":"Listening Sentinel","art":"automaton","role":"short resonance burst; retreat","drop":""},
+	"vault_relay":{"name":"Relay Keeper","art":"skeleton","role":"narrow sweeping line; sidestep","drop":""},
 	"vault_custodian":{"name":"Vault Custodian","art":"custodian","role":"boss candidate, resonance lock and rotating rings","drop":"brass_fragment"}}
 # Sequence with two independent accounts, a crafted lantern and an undecoded machine.
 const QUESTS:=[

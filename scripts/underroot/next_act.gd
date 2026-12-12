@@ -4,6 +4,13 @@ const REGION:="underroot_vault"
 const NAME:="Lantern Vault"
 const SITES:={"listen":Vector3(-10,0,-4),"relay":Vector3(0,0,-4),"custodian":Vector3(12,0,4)}
 const CHOICES:=["preserve","share"]
+const REST:=Vector3(-15,0,-6)
+const ENCOUNTERS:=["vault_listener","vault_relay","vault_custodian"]
+const SPAWNS:={"vault_listener":Vector3(-12,0,5),"vault_relay":Vector3(0,0,5),"vault_custodian":Vector3(12,0,-4)}
+static func encounter(stage:int)->String:
+	return ENCOUNTERS[stage] if stage>=0 and stage<ENCOUNTERS.size() else ""
+static func rest_at(local:Vector3)->bool:
+	return local.is_finite() and local.distance_to(REST)<=1.8
 static func ready(memory:Variant)->bool:
 	return U.valid(memory) and memory.records.size()==U.ORDER.size()
 static func valid(state:Variant,memory:Variant)->bool:
