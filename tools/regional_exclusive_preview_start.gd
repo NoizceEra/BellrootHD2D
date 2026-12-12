@@ -83,7 +83,7 @@ func _run() -> void:
 	var foe:Node
 	for i in range(20):
 		for e:Node in game.enemies:
-			if is_instance_valid(e) and e.get("kind")==KINDS[kind] and e.alive:
+			if is_instance_valid(e) and e.alive and (e.get("kind")==KINDS[kind] or e.get_meta("deep_foe","")==KINDS[kind]):
 				foe=e
 				break
 		if is_instance_valid(foe):
