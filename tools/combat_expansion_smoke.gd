@@ -1,5 +1,5 @@
 extends SceneTree
-## C01-C08 regression: 220 usable actions, 210 level-gated paid talents, five callings.
+## Census: 255 class-local actions, 220 calling/branch talents, five callings.
 const Skills := preload("res://scripts/skills.gd")
 const Paths := preload("res://scripts/paths.gd")
 const Mastery := preload("res://scripts/branch_mastery.gd")
@@ -22,10 +22,10 @@ func _run() -> void:
 	var calling_count := 0
 	var paths_checked := 0
 	var seen: Dictionary = {}
-	var base_ids: Array = [0, 1, 2, 3, 4, 5, 24, 25]
+	var base_ids: Array = [0, 1, 2, 3, 4, 5, 24, 25, 44, 45, 46, 47, 48, 49, 50]
 	for cls in Data.CLASSES:
-		if CallingTraits.all_for(cls).size() != 6:
-			fail(cls + ": expected six innate talents")
+		if CallingTraits.all_for(cls).size() != 8:
+			fail(cls + ": expected eight innate talents")
 			return
 		var vanilla: Dictionary = Skills.blank()
 		for number in base_ids:
@@ -143,7 +143,7 @@ func _run() -> void:
 				fail(cls + ": missing cast windup sheet")
 				return
 		print("COMBAT_EXPANSION_CALLING_PASS: " + cls)
-	if paths_checked != 45 or ability_count != 220 or mastery_count != 180 or calling_count != 30 or Mastery.DATA.size() != 180:
+	if paths_checked != 45 or ability_count != 255 or mastery_count != 180 or calling_count != 40 or Mastery.DATA.size() != 180:
 		fail("bad census paths=%d abilities=%d masteries=%d innate=%d data=%d" % [paths_checked, ability_count, mastery_count, calling_count, Mastery.DATA.size()])
 		return
 	var frost := Reactions.resolve({"slow": 2.0}, {"element": "ice", "kind": "blast"})
@@ -152,5 +152,5 @@ func _run() -> void:
 	if frost.status != "freeze" or not "slow" in frost.clear or float(breach.mult) <= 1.0 or storm.status != "stun":
 		fail("combat reaction rules")
 		return
-	print("COMBAT_EXPANSION_PASS: 5 callings, 45 advancements, 220 abilities, 210 talents, save-compatible skill IDs, layered VFX and status reactions")
+	print("COMBAT_EXPANSION_PASS: 5 callings, 45 advancements, 255 abilities, 220 calling/branch talents, save-compatible skill IDs, layered VFX and status reactions")
 	quit(0)

@@ -9,6 +9,7 @@ const CallingTraits := preload("res://scripts/calling_traits.gd")
 const BranchMastery := preload("res://scripts/branch_mastery.gd")
 const AdvancedArts := preload("res://scripts/advanced_arts.gd")
 const OuterArts := preload("res://scripts/outer_mastery_arts.gd")
+const FrontierArts := preload("res://scripts/frontier_techniques.gd")
 const LEVEL_CAP := 100
 # Preserve original 1–50 progression. Beyond 50, stats grow more slowly
 # and the extra points emphasize build variety rather than unchecked power.
@@ -185,6 +186,7 @@ static func base(cls: String, id: String) -> Dictionary:
 	var i := index(id)
 	if i < 0 or not KITS.has(from):
 		return {}
+	if FrontierArts.includes(i):return FrontierArts.skill(from,i)
 	if i>=OuterArts.FIRST:return OuterArts.skill(from,i)
 	if i >= Paths.EXTRA_BASE_FIRST and i < Paths.EXTRA_ADVANCEMENT_FIRST:
 		return AdvancedArts.extra_base(from, i - Paths.EXTRA_BASE_FIRST)
@@ -194,6 +196,7 @@ static func base(cls: String, id: String) -> Dictionary:
 
 static func unlock_level(id: String) -> int:
 	var i := index(id)
+	if FrontierArts.includes(i):return FrontierArts.LEVELS[i-FrontierArts.FIRST]
 	if i>=OuterArts.FIRST and i<OuterArts.END_INDEX:return OuterArts.LEVELS[i-OuterArts.FIRST]
 	if i < 0 or i >= Paths.END_INDEX:
 		return LEVEL_CAP + 1
@@ -207,6 +210,9 @@ static func unlock_level(id: String) -> int:
 
 static func knows(build: Dictionary, id: String) -> bool:
 	var i := index(id)
+	if FrontierArts.includes(i):
+		if ":" not in id:return id==str(i)
+		return KITS.has(origin("",id)) and id==origin("",id)+":"+str(i) and id in build.get("learned",[])
 	if i>=OuterArts.FIRST and i<OuterArts.END_INDEX:return ":" not in id and id==str(i)
 	if i < 0 or i >= Paths.END_INDEX:
 		return false
@@ -221,13 +227,22 @@ static func knows(build: Dictionary, id: String) -> bool:
 		return id in build.get("granted", []) or id in Paths.earned_skills(cls, build)
 	return id in build.get("learned", [])
 
-## Learning another kit's ordinary skill costs one point. Path skills cannot cross-learn.
-static func can_learn(build: Dictionary, level: int, id: String) -> bool:
-	var i := index(id)
-	return ":" in id and KITS.has(origin("", id)) and i >= 0 and i < Paths.FIRST and not knows(build, id) and level >= unlock_level(id) and points(build, level) > 0
+## Cross-training is capped separately; old learned base abilities stay unrestricted.
+static func frontier_borrowed_count(build:Dictionary)->int:
+	var count:=0
+	for id in build.get("learned",[]):
+		if id is String and FrontierArts.includes(index(id)):count+=1
+	return count
 
-static func learn(build: Dictionary, level: int, id: String) -> bool:
-	if not can_learn(build, level, id):
+static func can_learn(build: Dictionary, level: int, id: String, cls:String="") -> bool:
+	var i := index(id)
+	var source:=origin("",id)
+	if FrontierArts.includes(i):
+		return KITS.has(cls) and KITS.has(source) and cls!=source and id==source+":"+str(i) and not knows(build,id) and level>=unlock_level(id) and points(build,level)>0 and frontier_borrowed_count(build)<FrontierArts.BORROW_LIMIT
+	return ":" in id and KITS.has(source) and i >= 0 and i < Paths.FIRST and not knows(build, id) and level >= unlock_level(id) and points(build, level) > 0
+
+static func learn(build: Dictionary, level: int, id: String, cls:String="") -> bool:
+	if not can_learn(build, level, id, cls):
 		return false
 	if not build.has("learned"):
 		build.learned = []
@@ -370,5 +385,8 @@ static func effective(cls: String, build: Dictionary, id: String) -> Dictionary:
 	if kind in ["dash","leap"]:a.distance*=1.0+.05*talent(build,"wayfarer_step")
 	a = CallingTraits.apply(cls, build, a)
 	a = BranchMastery.apply(build, a)
+	if FrontierArts.includes(index(id)) and ":" in id and origin(cls,id)!=cls:
+		a.cost*=FrontierArts.BORROW_COST_MULT
+		a.cd*=FrontierArts.BORROW_CD_MULT
 	a.cost = roundi(a.cost)
 	return a

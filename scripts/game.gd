@@ -1658,6 +1658,8 @@ func on_level_up(checkpoint:=true) -> void:
 	if mastery_index>=0:
 		unlocked=" — Outer Mastery: "+Skills.OuterArts.skill(player.class_id,Skills.OuterArts.FIRST+mastery_index).name
 	elif player.level in [60,80]:unlocked=" — new mastery talents available"
+	elif player.level in Skills.FrontierArts.LEVELS:
+		unlocked=" — Frontier cross-training and calling traits unlocked"
 	hud.banner("Level %d" % player.level, "Skill point gained, press K%s" % unlocked)
 	if checkpoint:save_game()
 	if player.level in [Skills.Paths.LEVEL, Skills.Paths.LEVEL2]:
