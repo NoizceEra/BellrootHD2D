@@ -216,7 +216,7 @@ Current evidence: 434-check Refuge geometry regression passes updated walk-in ro
 
 ### UR03.2 - Residents, wildlife and local culture
 
-Status: In progress | Owner: Art
+Status: Local verified | Owner: Art
 
 Dependencies: UR03.1, UR00.1
 
@@ -248,7 +248,7 @@ Current evidence: Actual Tiller Moss provisions window, two one-use temporary ex
 
 ### UR03.4 - Refuge integration gate
 
-Status: Planned | Owner: QA
+Status: In progress | Owner: QA
 
 Dependencies: UR03.2, UR03.3, UR02.4
 
@@ -574,3 +574,10 @@ Current evidence: None recorded
 - UR02.3: Wave XVII 12 Node groups: signed fixture tickets and server-bound identities on two real loopback WebSockets, durable SQLite reopen, spoof/expiry/replay rejection, static collision checks; real game clients/account auth/presence and PostgreSQL still missing.
 - UR05.3: Wave XVII isolated SQLite receipt horizon 32 and stale-receipt rejection after subsequent transitions; signed fixture handoff and rollback tests. Real PostgreSQL roles/concurrency and shared economy remain outstanding.
 - All original gates/statuses unchanged: 4 local verified, 18 in progress, 7 planned, 6 blocked; no Accepted. See wave17-evidence.md and canon-source-matrix.md.
+
+## Wave XVIII - Rootside Renaissance
+- UR00.4: Wave XVIII 5132 focused and 542 full native checks, 12 Node groups pass; graphical repeat 2676 checks with capture separately. Four advisory reviews and seven scoped tasks; independent review pending.
+- UR03.1: Wave XVIII three service inlays and swept capsule entry/exit for both rooms in Standard/Lite. 434 geometry checks, 168 blockout meshes, 8/0 lights. Static collision export unchanged byte-for-byte; mobile wayfinding/art review remains.
+- UR03.2: Wave XVIII eight named residents, three disputed accounts, three decorative wildlife types; sampled deterministic walk/dwell, nearest visible interaction, bounded pose cache and nonblocking wildlife verified in both profiles. Native locally verified; final art/canon approval and independent review remain.
+- UR03.3: Wave XVIII real survey desk journal, rest, moving merchant, Lumenwater gathering and both actual barter offers with repeat/remote/shared guards, conservation and reload. Schedule no longer freezes after closed shop. Four audio loops regression passes. Permanent/shared authority not implemented.
+- UR03.4: Wave XVIII actual native travel-rest-gather-resupply-return and save/reload, 25-region rebuild regression, reduced-motion wildlife check and native capture. Fixture-assisted coordinates; UR02.4 and shared client/physical device certification pending.

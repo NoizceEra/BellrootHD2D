@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave XVII merge exact live UI 3b87185 into Underroot; 2233 focused native +542 full native, 12 Node groups passed. Four advisory reviewers, eight scoped tasks. Independent and owner review still pending.",
+      "evidence": "Wave XVIII 5132 focused and 542 full native checks, 12 Node groups pass; graphical repeat 2676 checks with capture separately. Four advisory reviews and seven scoped tasks; independent review pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "730a133bd7448095be87050b1f098020a574fff8"
+      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
     },
     {
       "id": "UR01.1",
@@ -198,9 +198,9 @@
       "status": "In progress",
       "deliverable": "Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits.",
       "acceptance": "No clipping or save traps; mobile wayfinding and readable silhouettes.",
-      "evidence": "434-check Refuge geometry regression passes updated walk-in room expectations and solid side/back walls, 159 meshes and 8 Standard/0 Lite lights. Physical mobile and final art review remain.",
+      "evidence": "Wave XVIII three service inlays and swept capsule entry/exit for both rooms in Standard/Lite. 434 geometry checks, 168 blockout meshes, 8/0 lights. Static collision export unchanged byte-for-byte; mobile wayfinding/art review remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "4ec8487b64ffb8ad827686647b5b658963e2868f"
+      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
     },
     {
       "id": "UR03.2",
@@ -210,12 +210,12 @@
         "UR03.1",
         "UR00.1"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.",
       "acceptance": "Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.",
-      "evidence": "Five named Refuge residents, two new NPCs Pip Reedstep and Jun Mossthread; ten named NPCs across Refuge/Hushbell/Accord. Two alternating positional schedules use matching dialogue locations and survive region rebuild; instant repositioning not walking animation. Existing regional garments reused, unique new species outfits pending.",
+      "evidence": "Wave XVIII eight named residents, three disputed accounts, three decorative wildlife types; sampled deterministic walk/dwell, nearest visible interaction, bounded pose cache and nonblocking wildlife verified in both profiles. Native locally verified; final art/canon approval and independent review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "2918c730baaca8ebb5eb55f214825cd94e733918"
+      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
     },
     {
       "id": "UR03.3",
@@ -228,9 +228,9 @@
       "status": "In progress",
       "deliverable": "Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.",
       "acceptance": "No duplication, time abuse or solo/shared authority leakage; mute/transition works.",
-      "evidence": "Actual Tiller Moss provisions window, two one-use temporary exchange offers; material conservation, repeated/remote/insufficient rejection and changed NPC location tested. Four regional synthesized loop families with mute/cache/transition checks. No permanent economy or shared services.",
+      "evidence": "Wave XVIII real survey desk journal, rest, moving merchant, Lumenwater gathering and both actual barter offers with repeat/remote/shared guards, conservation and reload. Schedule no longer freezes after closed shop. Four audio loops regression passes. Permanent/shared authority not implemented.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "2918c730baaca8ebb5eb55f214825cd94e733918"
+      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
     },
     {
       "id": "UR03.4",
@@ -241,12 +241,12 @@
         "UR03.3",
         "UR02.4"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Complete travel-rest-resupply-return journey with two clients where shared support exists.",
       "acceptance": "Visual captures, accessibility pass, route replay and NPC lifecycle tests.",
-      "evidence": "",
+      "evidence": "Wave XVIII actual native travel-rest-gather-resupply-return and save/reload, 25-region rebuild regression, reduced-motion wildlife check and native capture. Fixture-assisted coordinates; UR02.4 and shared client/physical device certification pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
     },
     {
       "id": "UR04.1",

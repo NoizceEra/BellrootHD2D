@@ -253,3 +253,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot Wave XVII - Foundations and Integration
 - 730a133bd7448095be87050b1f098020a574fff8 on integration branch; merge c5e240d includes live classic UI. Authored collision export, conservative candidate arrival checks, bounded receipts and signed local two-client storage reopen. 2233 focused native +542 full native, 12 Node groups pass. No release acceptance or production changes. See docs/underroot/wave17-evidence.md.
+
+### Underroot Wave XVIII - Rootside Renaissance
+- 7890162be317f0480647ab8be46347c09fa77d2e; 8 residents, 3 wildlife types, deterministic walk/dwell, integrated local service journey, static collision unchanged. 5132 focused native plus 542 full native and 12 Node groups pass. UR03.2 locally verified; UR03.4 in progress. No deployment. See docs/underroot/wave18-evidence.md.
