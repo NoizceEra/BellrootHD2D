@@ -265,3 +265,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot Wave XXI - Lantern Vault
 - 90d7d380144d85e0db502e4fb4b25825d1e64fd1; three staged encounters, rest, physical cover, noncolor instructions, real isolated PostgreSQL cooperative payout rehearsal. 2345 focused native plus 542 full, 37 PostgreSQL and 12 Node groups pass. UR06.1 locally verified; UR06.3/06.4 in progress. No deploy. See docs/underroot/wave21-evidence.md.
+
+### Underroot Wave XXII - Grand Certification (HOLD)
+- Frozen runtime c10d18573dd442a44dca7ef82861871bc973216e; QA 64605ac4eb3f740b28942a8ceae97bb817eca323; exact Web boot, 3459 overlapping native checks, 55 PostgreSQL and 12 Node groups, 5 release audit tests. Public client/server mismatch reconfirmed. UR02.4/UR07.1 in progress, no deploy. See docs/underroot/wave22-evidence.md.

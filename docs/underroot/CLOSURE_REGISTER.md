@@ -184,7 +184,7 @@ Current evidence: Nine isolated Node travel/store groups passed again. Synthetic
 
 ### UR02.4 - Streaming and entry slice gate
 
-Status: Planned | Owner: QA
+Status: In progress | Owner: QA
 
 Dependencies: UR02.3
 
@@ -456,7 +456,7 @@ Current evidence: None recorded
 
 ### UR07.1 - Cross-system regression and content freeze
 
-Status: Planned | Owner: Integration
+Status: In progress | Owner: Integration
 
 Dependencies: UR06.4
 
@@ -599,3 +599,11 @@ Current evidence: None recorded
 - UR06.2: Wave XXI actual static partition cover, noncolor counter text, both boss attack geometries and damage/counter tests, all five starting calling base casts against real boss. Fixture-assisted phase/finishing damage; full signature/advanced balance and physical touch pending.
 - UR06.3: Wave XXI real isolated PostgreSQL 16 private-run membership, mutual consent, contribution bits, expiry, locked advance, restart recovery, rollback, restricted role, one-time candidate payout ledger. 37 checks pass; trusted synthetic identity/events, no real game client or live reward adapter.
 - UR06.4: Wave XXI combat 176 and noncombat share 153 checks, five exit/re-entry roundtrips each, save faults/reload, geometry, economy/field/arsenal regression. 2345 focused native +542 full, 37 PostgreSQL and 12 Node groups. Real shared journey, physical device, independent balance and owner review remain.
+
+## Wave XXII - Grand Certification
+- UR00.3: Wave XXII verified hashes for 74 regional asset files and all 10 optional sidecars, measured short native Standard/Lite residency. Source declarations only; full license/art/audio and 20-minute device approval outstanding.
+- UR02.4: Wave XXII 256 actual regional transitions in Standard/Lite, stable sampled node/resource counts and balanced region ownership; 100 actual reloads and 10 native optional-pack recovery checks. Actual 20-minute soak, browser Underroot and physical devices outstanding.
+- UR07.1: Wave XXII frozen runtime c10d185 exact Web manifest, 3459 native checks, 55 PostgreSQL checks, 12 Node groups, desktop/mobile-emulated browser boot, asset/package hashes and release hold tests. No runtime edits. Full rights and independent review remain.
+- UR07.2: Wave XXII exact local browser boot and short native memory/transition measurements. No actual physical phones, browser Underroot, hosted two-client or 30-client load evidence; blocked remains.
+- UR07.3: Wave XXII disposable PostgreSQL economy/Vault rehearsals pass again and read-only artifact/acceptance audit returns HOLD. Real encrypted production restore, owner-approved window, migration ledger and matched rollback not done.
+- G03: Wave XXII current public client 3b87185 and Render live 298287e confirmed, neither matches frozen runtime c10d185; public health request unavailable. Matched hosted authenticated journey remains blocked.

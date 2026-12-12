@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Wave XII: eight regional palettes and deterministic decorative dressing, reused original stone/wood/slate textures, four 9.6-second original synthesized looping themes and UNAA awakening cue. Measured 29 extra meshes Standard/16 Lite, no extra dynamic lights or collision. Final hand-authored art, longer soundtracks and physical device budgets pending.",
+      "evidence": "Wave XXII verified hashes for 74 regional asset files and all 10 optional sidecars, measured short native Standard/Lite residency. Source declarations only; full license/art/audio and 20-minute device approval outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "2918c730baaca8ebb5eb55f214825cd94e733918"
+      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
     },
     {
       "id": "UR00.4",
@@ -180,12 +180,12 @@
       "dependencies": [
         "UR02.3"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Real native and browser boot/travel with Lite profile; compare transfer/frame/memory against baseline.",
       "acceptance": "20 minute loop, no monotonic residency growth; missing pack recovery; screenshots.",
-      "evidence": "",
+      "evidence": "Wave XXII 256 actual regional transitions in Standard/Lite, stable sampled node/resource counts and balanced region ownership; 100 actual reloads and 10 native optional-pack recovery checks. Actual 20-minute soak, browser Underroot and physical devices outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
     },
     {
       "id": "UR03.1",
@@ -433,12 +433,12 @@
       "dependencies": [
         "UR06.4"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Previous UNAA, Deep Accord and Hushbell focused regressions passed; full native regression 539/539 passed; total 2845 overlapping checks. No content freeze or shared/Web certification yet.",
+      "evidence": "Wave XXII frozen runtime c10d185 exact Web manifest, 3459 native checks, 55 PostgreSQL checks, 12 Node groups, desktop/mobile-emulated browser boot, asset/package hashes and release hold tests. No runtime edits. Full rights and independent review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
+      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
     },
     {
       "id": "UR07.2",
@@ -451,9 +451,9 @@
       "status": "Blocked",
       "deliverable": "Actual iOS Safari/Android Chrome, desktop browsers, real two-client multiplayer, bounded load.",
       "acceptance": "Physical phones pass; hosted exact build IDs; agreed budgets and 30-client staged cap.",
-      "evidence": "",
+      "evidence": "Wave XXII exact local browser boot and short native memory/transition measurements. No actual physical phones, browser Underroot, hosted two-client or 30-client load evidence; blocked remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
     },
     {
       "id": "UR07.3",
@@ -466,9 +466,9 @@
       "status": "Blocked",
       "deliverable": "Verify encrypted prod restore, migrations/RLS, feature flags, matched deployment and rollback.",
       "acceptance": "Owner-approved window; no data loss; successful rollback rehearsal; exact live manifest/health.",
-      "evidence": "",
+      "evidence": "Wave XXII disposable PostgreSQL economy/Vault rehearsals pass again and read-only artifact/acceptance audit returns HOLD. Real encrypted production restore, owner-approved window, migration ledger and matched rollback not done.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
     },
     {
       "id": "UR07.4",
@@ -519,9 +519,9 @@
       "status": "Blocked",
       "deliverable": "Synchronize verified client/server after safe migrations; M35 audit and authenticated journey.",
       "acceptance": "Render/Vercel exact reviewed commit, 4 region probes, save/reconnect and no errors. Revalidate current state.",
-      "evidence": "",
+      "evidence": "Wave XXII current public client 3b87185 and Render live 298287e confirmed, neither matches frozen runtime c10d185; public health request unavailable. Matched hosted authenticated journey remains blocked.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
     }
   ]
 }
