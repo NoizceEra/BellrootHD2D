@@ -264,7 +264,7 @@ Current evidence: None recorded
 
 ### UR04.1 - Lumenwater trail and landmarks
 
-Status: In progress | Owner: World
+Status: Local verified | Owner: World
 
 Dependencies: UR03.4
 
@@ -312,7 +312,7 @@ Current evidence: Guarded UNAA-XII travelling companion and three separate disco
 
 ### UR04.4 - Exploration and encounter gate
 
-Status: Planned | Owner: QA
+Status: In progress | Owner: QA
 
 Dependencies: UR04.2, UR04.3
 
@@ -581,3 +581,9 @@ Current evidence: None recorded
 - UR03.2: Wave XVIII eight named residents, three disputed accounts, three decorative wildlife types; sampled deterministic walk/dwell, nearest visible interaction, bounded pose cache and nonblocking wildlife verified in both profiles. Native locally verified; final art/canon approval and independent review remain.
 - UR03.3: Wave XVIII real survey desk journal, rest, moving merchant, Lumenwater gathering and both actual barter offers with repeat/remote/shared guards, conservation and reload. Schedule no longer freezes after closed shop. Four audio loops regression passes. Permanent/shared authority not implemented.
 - UR03.4: Wave XVIII actual native travel-rest-gather-resupply-return and save/reload, 25-region rebuild regression, reduced-motion wildlife check and native capture. Fixture-assisted coordinates; UR02.4 and shared client/physical device certification pending.
+
+## Wave XIX - The Living Underroot
+- UR04.1: Wave XIX six labelled public POIs including spring, four hidden records, actual interaction prompts and map markers. Native Standard/Lite sampled capsule clearance and floor support, byte-identical static collision; native capture. Final art/mobile review pending.
+- UR04.2: Wave XIX six regular actual candidate archetypes plus existing boss, distinct telegraph parameters, no silent basic strikes, safe counter and actual hit/cancel tests. All five kits and representative first/second paths tested via real advancement API and base casts. Three new foes no material reward; full signature balance and server AI outstanding.
+- UR04.3: Wave XIX six public and four hidden observations in actual journal, bounded unique observe replay events with save/load, no normal rewards or ownership. UNAA smooth bounded breadcrumb following, no obstacle-aware pathfinding. Two candidate Chorlings and shared ownership contracts outstanding.
+- UR04.4: Wave XIX native actual field expedition, geometry, encounter/replay and graphical capture; 811 field, 233 deep, 615 arsenal, 87 navigator, 63 persistence, 240 collision, 542 full native and 12 Node groups pass. Browser, independent reviewer, performance and two game clients remain pending.

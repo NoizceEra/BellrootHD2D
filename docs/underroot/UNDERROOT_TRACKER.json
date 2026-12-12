@@ -255,12 +255,12 @@
       "dependencies": [
         "UR03.4"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Build second traversable field module with underground stream, fungi, vistas and 6 points of interest.",
       "acceptance": "Path readability, collisions, map markers, safe optional routes, no mandatory darkness.",
-      "evidence": "Eight regions receive noncolliding visual dressing with distinct color palettes; Lumenwater and Accord surface textures improved. No extra dynamic lights. Actual detailed organic layout and more POIs still pending.",
+      "evidence": "Wave XIX six labelled public POIs including spring, four hidden records, actual interaction prompts and map markers. Native Standard/Lite sampled capsule clearance and floor support, byte-identical static collision; native capture. Final art/mobile review pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "2918c730baaca8ebb5eb55f214825cd94e733918"
+      "candidate_sha": "d5e94ffa412f44640ba73a7a808b8a4bd956e892"
     },
     {
       "id": "UR04.2",
@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Distinct Bonewatch line, Root Husk disc, Brass Revenant ring and two-phase Custodian telegraphs; actual ring band/center and dead-source cancellation tested. All five starting kits damage real Revenant. Advanced-tier balance outstanding.",
+      "evidence": "Wave XIX six regular actual candidate archetypes plus existing boss, distinct telegraph parameters, no silent basic strikes, safe counter and actual hit/cancel tests. All five kits and representative first/second paths tested via real advancement API and base casts. Three new foes no material reward; full signature balance and server AI outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "30ea9a27740d5879317bbe8df67ef8204b12b090"
+      "candidate_sha": "d5e94ffa412f44640ba73a7a808b8a4bd956e892"
     },
     {
       "id": "UR04.3",
@@ -287,9 +287,9 @@
       "status": "In progress",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "Guarded UNAA-XII travelling companion and three separate discovery records across Willowmere, Cloudgrove and Lebellia; real interaction and archive UI, duplicate rejection, save rollback, no rewards. Eight-frame travel atlas derived from original asset. Candidate Chorlings, remaining secrets, final movement and shared scope still outstanding.",
+      "evidence": "Wave XIX six public and four hidden observations in actual journal, bounded unique observe replay events with save/load, no normal rewards or ownership. UNAA smooth bounded breadcrumb following, no obstacle-aware pathfinding. Two candidate Chorlings and shared ownership contracts outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8d2232c9d7ba7451a96607530a0c6c20af5d37ee"
+      "candidate_sha": "d5e94ffa412f44640ba73a7a808b8a4bd956e892"
     },
     {
       "id": "UR04.4",
@@ -299,12 +299,12 @@
         "UR04.2",
         "UR04.3"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Independent native, browser and local two-client field expedition with performance capture.",
       "acceptance": "No path trap, offscreen runaway, forged reward or regional weather switch.",
-      "evidence": "",
+      "evidence": "Wave XIX native actual field expedition, geometry, encounter/replay and graphical capture; 811 field, 233 deep, 615 arsenal, 87 navigator, 63 persistence, 240 collision, 542 full native and 12 Node groups pass. Browser, independent reviewer, performance and two game clients remain pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "d5e94ffa412f44640ba73a7a808b8a4bd956e892"
     },
     {
       "id": "UR05.1",

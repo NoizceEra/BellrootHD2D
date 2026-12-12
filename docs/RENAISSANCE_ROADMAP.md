@@ -256,3 +256,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot Wave XVIII - Rootside Renaissance
 - 7890162be317f0480647ab8be46347c09fa77d2e; 8 residents, 3 wildlife types, deterministic walk/dwell, integrated local service journey, static collision unchanged. 5132 focused native plus 542 full native and 12 Node groups pass. UR03.2 locally verified; UR03.4 in progress. No deployment. See docs/underroot/wave18-evidence.md.
+
+### Underroot Wave XIX - The Living Underroot
+- d5e94ffa412f44640ba73a7a808b8a4bd956e892; six public POIs, four secrets, six regular combat archetypes plus boss, representative advanced calling viability, smooth cosmetic UNAA follower. 2049 focused native plus 542 full native, 12 Node groups pass. UR04.1 locally verified; UR04.4 in progress. Candidate Chorlings and shared/server acceptance remain open. No deploy. See docs/underroot/wave19-evidence.md.
