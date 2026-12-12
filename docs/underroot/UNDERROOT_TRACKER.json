@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave XII nine focused native suites 1058 checks, zero failures. Full native regression 539/539 passed; total 1597 overlapping checks.",
+      "evidence": "Wave XIII 2927 focused checks plus 539 full native checks; 3466 total overlapping checks, zero final failures. Hushbell test teardown fixed and rerun clean.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "2918c730baaca8ebb5eb55f214825cd94e733918"
+      "candidate_sha": "30ea9a27740d5879317bbe8df67ef8204b12b090"
     },
     {
       "id": "UR01.1",
@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Bonewatch skeleton, Root Husk and Brass Revenant actual native enemy spawns behind additional combat flag; existing Enemy base/class damage and delayed circle attacks. Temporary material rewards once, unload removes actors. Boss candidate only, unique attacks and all-class/server testing pending.",
+      "evidence": "Distinct Bonewatch line, Root Husk disc, Brass Revenant ring and two-phase Custodian telegraphs; actual ring band/center and dead-source cancellation tested. All five starting kits damage real Revenant. Advanced-tier balance outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "5478e38d494f3f5539d80e3439dfe1df82b41fba"
+      "candidate_sha": "30ea9a27740d5879317bbe8df67ef8204b12b090"
     },
     {
       "id": "UR04.3",
@@ -332,9 +332,9 @@
       "status": "In progress",
       "deliverable": "8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks.",
       "acceptance": "Resource/coin conservation, drop rates, craft requirements and class viability audited.",
-      "evidence": "Two temporary resource barter offers complement existing recipes and equipment catalog. Actual UI and conservation tested; permanent equipment stats and ownership remain unimplemented.",
+      "evidence": "10 equippable regional items, 13 recipes, class eligibility, temporary ownership and stat modifiers, layered tint/armor visuals and actual workbench buttons/icons. All five starting kits tested. No permanent ownership or shared economy.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "2918c730baaca8ebb5eb55f214825cd94e733918"
+      "candidate_sha": "30ea9a27740d5879317bbe8df67ef8204b12b090"
     },
     {
       "id": "UR05.3",
@@ -392,9 +392,9 @@
       "status": "In progress",
       "deliverable": "Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs.",
       "acceptance": "All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests.",
-      "evidence": "Vault Custodian actual enemy spawn, provisional two-phase ring telegraph, existing Bellstaff ability damage and defeat signal verified. Fixture finishing damage used; not all-class balance or full encounter playthrough.",
+      "evidence": "Custodian variant atlas 120 cells and two distinct warning geometries. Actual Act II boss regression passes; fixture-assisted finish, final balance/rig outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
+      "candidate_sha": "30ea9a27740d5879317bbe8df67ef8204b12b090"
     },
     {
       "id": "UR06.3",

@@ -175,3 +175,10 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 - UR03.3: Actual Tiller Moss provisions window, two one-use temporary exchange offers; material conservation, repeated/remote/insufficient rejection and changed NPC location tested. Four regional synthesized loop families with mute/cache/transition checks. No permanent economy or shared services.
 - UR04.1: Eight regions receive noncolliding visual dressing with distinct color palettes; Lumenwater and Accord surface textures improved. No extra dynamic lights. Actual detailed organic layout and more POIs still pending.
 - UR05.2: Two temporary resource barter offers complement existing recipes and equipment catalog. Actual UI and conservation tested; permanent equipment stats and ownership remain unimplemented.
+
+
+## Wave XIII - Arsenal
+- UR00.4: Wave XIII 2927 focused checks plus 539 full native checks; 3466 total overlapping checks, zero final failures. Hushbell test teardown fixed and rerun clean.
+- UR04.2: Distinct Bonewatch line, Root Husk disc, Brass Revenant ring and two-phase Custodian telegraphs; actual ring band/center and dead-source cancellation tested. All five starting kits damage real Revenant. Advanced-tier balance outstanding.
+- UR05.2: 10 equippable regional items, 13 recipes, class eligibility, temporary ownership and stat modifiers, layered tint/armor visuals and actual workbench buttons/icons. All five starting kits tested. No permanent ownership or shared economy.
+- UR06.2: Custodian variant atlas 120 cells and two distinct warning geometries. Actual Act II boss regression passes; fixture-assisted finish, final balance/rig outstanding.

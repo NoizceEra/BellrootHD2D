@@ -224,3 +224,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave XII - Artistic Renaissance (2026-12-11)
 - Code 2918c730baaca8ebb5eb55f214825cd94e733918: eight regional dressing passes, two residents, two barter offers and four original synthesized themes. 1058 focused native checks pass; full native regression 539/539 passed; total 1597 overlapping checks. See docs/underroot/wave12-evidence.md. No production change.
+
+
+## Underroot Wave XIII - Arsenal
+- Code 30ea9a27740d5879317bbe8df67ef8204b12b090; 3466 passing overlapping native checks. See docs/underroot/wave13-evidence.md. No deployment.
