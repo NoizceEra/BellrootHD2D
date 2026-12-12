@@ -284,12 +284,12 @@
         "UR04.1",
         "UR03.2"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "Gleamcoil and Wayroot original noncolliding procedural models now appear in streamed Lumenwater after field-note requirements, with bounded children and no duplicate sightings. Both model smoke tests and 820 field checks pass (three new actual sighting checks); prior seven discovery cases retained. Local notes never grant ownership or rewards. Existing authenticated companion ownership contract integration and independent acceptance remain.",
+      "evidence": "Six discoveries, four secrets, two original candidate Chorlings and streamed sightings verified. Private negotiated account/character-scoped companion ledger uses authoritative position, active ownership, revisioned receipts and atomic writes; local notes never grant shared entitlement. 57 disposable PostgreSQL checks and restart persistence of both companion receipts; two simultaneous signed native clients each 12/12 checks with eligible claim vs forged local journal denial, plus 5 PG pair checks. 820 native field checks and companion validation smoke pass; 33 Node tests pass, one legacy native OIDC fixture skipped (separate signed pair passed). Local verified at candidate SHA; no production ownership registry mutation, no independent/hosted acceptance.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
+      "candidate_sha": "6e37ffdd599ba976e21b7413595d180e0f60658b"
     },
     {
       "id": "UR04.4",
