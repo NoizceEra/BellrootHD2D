@@ -169,9 +169,9 @@
       "status": "In progress",
       "deliverable": "Server validates eligibility, spawn, instance, movement, reconnect and protocol negotiation.",
       "acceptance": "Two local clients; spoofed coordinates, map ID, eligibility and stale packets rejected.",
-      "evidence": "Wave XVII 12 Node groups: signed fixture tickets and server-bound identities on two real loopback WebSockets, durable SQLite reopen, spoof/expiry/replay rejection, static collision checks; real game clients/account auth/presence and PostgreSQL still missing.",
+      "evidence": "Wave XXIII isolated real PostgreSQL travel contract and 30 exact JS/SQL fixtures, two real native Godot socket peers using signed OIDC fixture claims and server-bound character/instance. Separate SQLite transport; actual game presence/account and integrated PostgreSQL adapters still missing.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "730a133bd7448095be87050b1f098020a574fff8"
+      "candidate_sha": "a1f0fa7e2301827ee488f0d280c48fcc0c7ef8a2"
     },
     {
       "id": "UR02.4",
@@ -347,9 +347,9 @@
       "status": "In progress",
       "deliverable": "Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence.",
       "acceptance": "Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback.",
-      "evidence": "Wave XX real isolated PostgreSQL 16: 18 checks pass for two barter offers with synthetic identities, locked CAS, current/stale receipt, rollback, cross-account mismatch and restricted roles. No login adapter, live eligibility, comprehensive shared mutation contracts or hosted data.",
+      "evidence": "Wave XXIII PostgreSQL travel 33 checks: account/instance denial, concurrent CAS, injected rollback, restart/replay, 32 receipts, collision and role checks. Existing economy18/Vault37 regressions pass. Trusted synthetic identity, no integrated live economy or account adapter.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "4864d038d51e6f5b987f624af297cefa385eae13"
+      "candidate_sha": "a1f0fa7e2301827ee488f0d280c48fcc0c7ef8a2"
     },
     {
       "id": "UR05.4",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Wave XXII frozen runtime c10d185 exact Web manifest, 3459 native checks, 55 PostgreSQL checks, 12 Node groups, desktop/mobile-emulated browser boot, asset/package hashes and release hold tests. No runtime edits. Full rights and independent review remain.",
+      "evidence": "Wave XXIII 88 reported PostgreSQL checks and 18 Node groups, including native OIDC socket probe. Runtime and Web freeze preserved; Wave XXII runtime evidence retained. Independent and owner acceptance pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
+      "candidate_sha": "a1f0fa7e2301827ee488f0d280c48fcc0c7ef8a2"
     },
     {
       "id": "UR07.2",

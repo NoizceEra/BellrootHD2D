@@ -12,3 +12,6 @@ Eight registered native QA IDs and reciprocal graph in scripts/underroot/routes.
 
 ## Wave XVII candidate authority
 Authored static box export with 18 capsule-clear portals, Standard/Lite equal. Candidate checks source and reciprocal arrival support and conservative obstacle overlap. Internal edges only. Receipt replay is current revision/region/instance only, bounded last 32 receipts per character; pruned old revision rejected. Signed fixture ticket tests are loopback-only, not live auth or movement. External edges, browser and dynamic packs remain gated. See wave17-evidence.md.
+
+## Wave XXIII disposable PostgreSQL route contract
+Real PostgreSQL row lock, atomic mutation/receipt, current-only replay, 32 receipts, source/destination collision and exact 30-fixture JS/SQL parity. Trusted identity only, no live migration. Native signed OIDC socket harness uses separate SQLite transport; integrated world presence and PostgreSQL adapter remains required. See wave23-evidence.md.

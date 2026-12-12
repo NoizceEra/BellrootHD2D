@@ -607,3 +607,9 @@ Current evidence: None recorded
 - UR07.2: Wave XXII exact local browser boot and short native memory/transition measurements. No actual physical phones, browser Underroot, hosted two-client or 30-client load evidence; blocked remains.
 - UR07.3: Wave XXII disposable PostgreSQL economy/Vault rehearsals pass again and read-only artifact/acceptance audit returns HOLD. Real encrypted production restore, owner-approved window, migration ledger and matched rollback not done.
 - G03: Wave XXII current public client 3b87185 and Render live 298287e confirmed, neither matches frozen runtime c10d185; public health request unavailable. Matched hosted authenticated journey remains blocked.
+
+## Wave XXIII - Durable route authority (HOLD)
+- UR02.3: Wave XXIII isolated real PostgreSQL travel contract and 30 exact JS/SQL fixtures, two real native Godot socket peers using signed OIDC fixture claims and server-bound character/instance. Separate SQLite transport; actual game presence/account and integrated PostgreSQL adapters still missing.
+- UR05.3: Wave XXIII PostgreSQL travel 33 checks: account/instance denial, concurrent CAS, injected rollback, restart/replay, 32 receipts, collision and role checks. Existing economy18/Vault37 regressions pass. Trusted synthetic identity, no integrated live economy or account adapter.
+- UR07.1: Wave XXIII 88 reported PostgreSQL checks and 18 Node groups, including native OIDC socket probe. Runtime and Web freeze preserved; Wave XXII runtime evidence retained. Independent and owner acceptance pending.
+- 8 locally verified, 21 in progress, 6 blocked, 0 Accepted. See wave23-evidence.md.

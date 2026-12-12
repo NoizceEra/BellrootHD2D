@@ -268,3 +268,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot Wave XXII - Grand Certification (HOLD)
 - Frozen runtime c10d18573dd442a44dca7ef82861871bc973216e; QA 64605ac4eb3f740b28942a8ceae97bb817eca323; exact Web boot, 3459 overlapping native checks, 55 PostgreSQL and 12 Node groups, 5 release audit tests. Public client/server mismatch reconfirmed. UR02.4/UR07.1 in progress, no deploy. See docs/underroot/wave22-evidence.md.
+
+### Underroot Wave XXIII - Durable route authority
+- a1f0fa7e2301827ee488f0d280c48fcc0c7ef8a2; actual PostgreSQL candidate, signed native socket fixture, 88 reported PostgreSQL checks and 18 Node groups pass. Separate harnesses; runtime unchanged and release HOLD. See docs/underroot/wave23-evidence.md.
