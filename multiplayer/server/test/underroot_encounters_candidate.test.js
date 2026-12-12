@@ -1,0 +1,72 @@
+"use strict";
+const {test}=require("node:test"),a=require("node:assert/strict");
+const {ROSTER,contains,createEncounters}=require("../underroot_encounters_candidate");
+const {clearArrival}=require("../underroot_travel_candidate");
+const {centers}=require("../content/underroot_routes_candidate.json");
+const fs=require("node:fs"),path=require("node:path");
+const region="underroot_lumenwater",instance="fixture";
+const actor=(x,z,extra={})=>({id:"a",alive:true,region,instance,x,z,...extra});
+const steps=(e,n,actors)=>Array.from({length:n},()=>e.step(100,actors)).flat();
+test("six authored spawns, immutable server parameters and native parity",()=>{
+ const source=fs.readFileSync(path.join(__dirname,"../../../scripts/underroot/attack_patterns.gd"),"utf8");
+ let count=0;
+ for(const [r,rows] of Object.entries(ROSTER)){
+  const e=createEncounters(r,instance);
+  a.equal(e.snapshot().length,rows.length);
+  for(const [id,x,z,speed,damage,spec] of rows){
+   count++;
+   const line=source.split("\n").find(s=>s.includes('"'+id+'":return'));
+   a.ok(line,id);
+   const native=JSON.parse(line.slice(line.indexOf("{")).trim().replace(/:(\.)/g,":0."));
+   for(const [key,value] of Object.entries(spec))a.equal(native[key],value,id+" "+key);
+   a.ok(clearArrival(r,{x:centers[r][0]+x,z:centers[r][1]+z}));
+   a.ok(speed>0&&damage>0&&spec.delay<spec.cd&&Object.isFrozen(spec));
+  }
+ }
+ a.equal(count,6);
+});
+test("ring begins at creature, commits frozen tell and hits only band at resolution",()=>{
+ const e=createEncounters(region,instance),p=actor(754,408);
+ const tell=e.step(100,[p]).find(x=>x.id==="lantern_moth");
+ a.equal(tell.kind,"tell");a.deepEqual(tell.origin,{x:752,z:408});
+ a.ok(!contains(tell.spec,tell.origin,tell.axis,tell.origin));
+ a.ok(contains(tell.spec,tell.origin,tell.axis,p));
+ const hits=steps(e,15,[p,actor(752,408,{id:"center"}),actor(756,408,{id:"outside"}),actor(754,408,{id:"wrong",instance:"other"})]).filter(x=>x.id==="lantern_moth"&&x.kind==="resolve");
+ a.equal(hits.length,1);a.deepEqual(hits[0].targets,["a"]);a.ok(Math.abs(hits[0].damage-7.2)<1e-9);
+ a.equal(steps(e,20,[p]).filter(x=>x.id==="lantern_moth"&&x.kind==="tell").length,0);
+});
+test("all shapes have counter and inclusive geometry boundaries",()=>{
+ const o={x:0,z:0},axis={x:0,z:1};
+ for(const row of Object.values(ROSTER).flat()){
+  const s=row[5],inside=s.shape==="ring"?{x:(s.inner+s.radius)/2,z:0}:o;
+  a.ok(contains(s,o,axis,inside),row[0]);
+  a.ok(!contains(s,o,axis,{x:20,z:20}),row[0]);
+ }
+});
+test("invalid, dead, duplicate and other region actors cannot influence encounter",()=>{
+ const e=createEncounters(region,instance);
+ const bad=[actor(754,408,{alive:false}),actor(754,408,{region:"underroot_archive"}),actor(754,408,{instance:"other"}),actor(NaN,408),actor(10000,408)];
+ a.deepEqual(steps(e,25,bad),[]);
+ const p=actor(754,408);e.step(100,[p,p]);
+ const hit=steps(e,15,[p,p]).find(x=>x.id==="lantern_moth"&&x.kind==="resolve");a.deepEqual(hit.targets,["a"]);
+});
+test("bounded time, scope isolation and cancel on empty region",()=>{
+ const e=createEncounters(region,instance),other=createEncounters(region,"other");
+ const p=actor(754,408);e.step(100,[p]);
+ a.equal(e.step(100000,[p]).filter(x=>x.kind==="resolve").length,0);
+ a.deepEqual(steps(other,20,[p]),[]);
+ a.deepEqual(e.step(100,[]).filter(x=>x.kind==="resolve"),[]);
+ a.equal(e.snapshot().find(x=>x.id==="lantern_moth").windup,null);
+ a.deepEqual(steps(e,30,[]).filter(x=>x.kind==="resolve"),[]);
+});
+test("bounded movement never crosses authored collision or leash",()=>{
+ const e=createEncounters(region,instance);
+ for(let i=0;i<600;i++){
+  e.step(100,[actor(752+(i%30)/10,405)]);
+  for(const f of e.snapshot()){
+   const row=ROSTER[region].find(r=>r[0]===f.id);
+   a.ok(clearArrival(region,f));
+   a.ok(Math.hypot(f.x-750-row[1],f.z-400-row[2])<=13.00001);
+  }
+ }
+});
