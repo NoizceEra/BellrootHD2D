@@ -94,12 +94,15 @@ func _run()->void:
 	Profiles.normalize(malformed)
 	check(malformed.chorlings==["drizzlet"] and malformed.companion=="" and malformed.chorling_bond=={"drizzlet":30} and malformed.chorling_stance=="auto","Normalize legacy/unknown companion references")
 	game.hud.open_menu("wardrobe")
-	check(windows.earned_only and windows.style_page==0,"Earned filter default")
+	check(windows.earned_only,"Owned filter default")
 	windows.earned_only=false
 	windows.field_slot="top"
-	windows.style_page=99
 	windows.redraw()
-	check(windows.style_page<99 and windows.style_page>0,"Wardrobe pagination clamps")
+	var names:Array=windows.body.find_children("*","Button",true,false).map(func(b):return b.text)
+	for id in preload("res://scripts/field_wardrobe.gd").OPTIONS.top:
+		var title:String=preload("res://scripts/field_wardrobe.gd").OPTIONS.top[id]
+		check(title in names or title+" (Worn)" in names,"All style choices accessible: "+title)
+	check(not "Prev" in names and not "Next" in names,"No wardrobe pagination")
 	windows.close()
 	var old_look:Dictionary=game.flags.look.duplicate(true)
 	var original_path:String=game.save_path

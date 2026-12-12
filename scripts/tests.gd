@@ -1002,16 +1002,23 @@ func run() -> void:
 	check(seen.health > p.max_hp and p.hp == full and not game.flags.gear.has("cloak"), "previewing gear changes nothing")
 	var panel: Node = game.hud.skill_panel
 	game.hud.open_menu("skills")
-	for i in 3:
+	for i in 4:
 		panel.show_tab(i)
-		check(panel.body.get_child_count() >= 4, "skills page %d draws" % i)
+		check(panel.visible and panel.tab==i and panel.nav_strip.get_child_count()>0 and panel.body.get_child_count()>=3 and (i!=2 or panel.attribute_buttons.size()==Sk.ATTRS.size()), "character page %d draws with direct navigation" % i)
 	p.level = 6
 	p.builds = {}
+	panel.talent_path="Guard"
 	panel.show_tab(1)
 	panel.tap_talent("vigor")
 	var learned_before := Sk.talent(p.build(), "vigor")
 	panel.tap_talent("vigor")
-	check(learned_before == 0 and Sk.talent(p.build(), "vigor") == 1, "a talent node is inspected, then bought")
+	check(learned_before==0 and Sk.talent(p.build(),"vigor")==0,"repeated talent inspection spends nothing")
+	var buy:Button
+	for child in panel.body.find_children("*","Button",true,false):
+		if child.get_meta("talent_id","")=="vigor":buy=child
+	check(is_instance_valid(buy) and not buy.disabled,"explicit talent purchase visible")
+	if is_instance_valid(buy) and not buy.disabled:buy.pressed.emit()
+	check(Sk.talent(p.build(),"vigor")==1,"explicit talent purchase spends one point")
 	game.hud.close_menu_pages()
 	game.save_game()
 	game.flags.mastery = {}

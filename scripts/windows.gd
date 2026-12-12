@@ -45,12 +45,14 @@ var bag_page := 0
 var settings_section := "Display"
 var journal_filter := "all"
 var journal_region := ""
+var nav_strip:=VBoxContainer.new()
 var scroll_box := ScrollContainer.new()
 var body := VBoxContainer.new()
 var info: Label
 var preview: TextureRect
 var stamp := ""
 var field_slot := "top"
+var wardrobe_direction:=1
 var field_layout := -1
 var companion_status:Label
 var companion_command:Button
@@ -58,16 +60,20 @@ var companion_bond:ProgressBar
 var ui_poll:=0.0
 var preview_key:=""
 var earned_only:=true
-var style_page:=0
-var preset_page:=0
 
 func _ready() -> void:
-	add_child(scroll_box)
+	var shell:=VBoxContainer.new()
+	shell.set_meta("character_shell",true)
+	shell.add_theme_constant_override("separation",6)
+	add_child(shell)
+	shell.add_child(nav_strip)
+	nav_strip.hide()
+	shell.add_child(scroll_box)
 	scroll_box.add_child(body)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	get_viewport().size_changed.connect(func():
 		if visible:
-			if mode == "wardrobe" and tab == 0 and field_layout != _field_layout_mode():
+			if mode == "wardrobe" and field_layout != _field_layout_mode():
 				redraw.call_deferred()
 			else:
 				_recentre.call_deferred())
@@ -81,11 +87,10 @@ func open(new_mode: String, who := "", start := 0) -> void:
 	page = 0
 	category = ""
 	selected = ""
+	if new_mode=="wardrobe":wardrobe_direction=1
 	if new_mode=="bag":
 		bag_section="satchel"
 		bag_page=0
-	style_page=0
-	preset_page=0
 	if new_mode in ["companions","tamer"] and game.flags.chorlings.is_empty():
 		tab=1
 	visible = true
@@ -163,16 +168,23 @@ func redraw() -> void:
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
-	if npc == "":
-		hud.nav_bar(body, mode)
-	var head := _row(body, 10)
-	var name_label: Label = hud._heading(head, title, 24, Color("ffe08a"))
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_coins(head, game.flags.coins, 18)
-	if npc != "":
-		_button(head, "X", close, 40.0)
-	hud.divider(body)
-	if mode in ["bag", "journal", "wardrobe"] and not (mode in ["bag","journal"] and hud.touch.active):
+	for child in nav_strip.get_children():
+		nav_strip.remove_child(child)
+		child.queue_free()
+	nav_strip.visible=mode=="wardrobe"
+	if mode=="wardrobe":
+		hud.character_navigation(nav_strip,"appearance")
+	elif npc=="":
+		hud.nav_bar(body,mode)
+	if mode!="wardrobe":
+		var head := _row(body, 10)
+		var name_label: Label = hud._heading(head, title, 24, Color("ffe08a"))
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_coins(head, game.flags.coins, 18)
+		if npc != "":
+			_button(head, "X", close, 40.0)
+		hud.divider(body)
+	if mode in ["bag", "journal"] and not (mode in ["bag","journal"] and hud.touch.active):
 		_storybook_band()
 	match mode:
 		"bag": _bag()
@@ -243,9 +255,12 @@ func _button(parent: Node, text: String, action: Callable, width: float, enabled
 		action.call()
 		if visible:
 			redraw.call_deferred(), width)
-	b.custom_minimum_size.y = 44
-	b.add_theme_font_size_override("font_size", 15)
+	b.custom_minimum_size.y = 64 if mode=="wardrobe" and hud.touch.active else 44
+	b.add_theme_font_size_override("font_size", 17 if mode=="wardrobe" and hud.touch.active else 15)
 	b.disabled = not enabled
+	if mode=="wardrobe":
+		b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		b.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
 	return b
 
 func _coins(parent: Node, amount: int, size := 15) -> void:
@@ -1582,10 +1597,10 @@ func _animate_preview() -> void:
 	var dir := int(t / 3.0) % 8
 	if step > 2.4:
 		col = 10 + mini(3, int((step - 2.4) / 0.15))
-	# Hold a readable angle while comparing small face and mouth details.
-	if mode == "wardrobe" and tab == 0 and field_slot in ["head", "face", "mouth"]:
-		dir = 1
-		col = int(t * 4.0) % 4
+	# Let players choose a readable angle, rather than constantly rotating away.
+	if mode=="wardrobe":
+		dir=wardrobe_direction
+		col=0 if hud.access_motion else int(t*4.0)%4
 	var id:String=game.player.look_id()
 	var key:="%s/%d/%d/%d" % [id,dir,col,Look.asset_generation]
 	if key!=preview_key:
@@ -1593,14 +1608,18 @@ func _animate_preview() -> void:
 		preview.texture=Hero.sheet_frame(id,dir,col)
 
 func _wardrobe() -> void:
-	FieldJournalUI.tag(body, "DRESSING BOARD  /  REGIONAL OUTFITS", FieldJournalUI.TEAL, hud.title_font)
-	var tabs := _row(body, 6)
-	_button(tabs, "Field Styles", func(): tab = 0, 125.0, tab != 0)
-	_button(tabs, "Classic Wardrobe", func(): tab = 1, 150.0, tab != 1)
-	if tab == 0:
-		_field_wardrobe()
-	else:
-		_classic_wardrobe()
+	var tabs:=_row(body,5)
+	_button(tabs,"Clothes",func():tab=0;scroll_box.scroll_vertical=0,90.0,tab!=0)
+	_button(tabs,"Outfits",func():tab=2;scroll_box.scroll_vertical=0,90.0,tab!=2)
+	_button(tabs,"Classic looks",func():tab=1;scroll_box.scroll_vertical=0,115.0,tab!=1)
+	_text(body,"Appearance only. Changes save as you dress.",14,Color("d7c6ab"),minf(350.0,get_viewport_rect().size.x-115.0))
+	if tab==1:_classic_wardrobe()
+	else:_field_wardrobe()
+
+func _style_filter(parent:Node)->void:
+	var filters:=_row(parent,5)
+	_button(filters,"Owned",func():earned_only=true,100.0,not earned_only)
+	_button(filters,"Show locked",func():earned_only=false,120.0,earned_only)
 
 func _field_layout_mode() -> int:
 	var width := get_viewport_rect().size.x
@@ -1618,35 +1637,60 @@ func _field_grid(parent: Node, columns: int) -> GridContainer:
 	parent.add_child(grid)
 	return grid
 
+func _wardrobe_preview(parent:Node,px:int)->void:
+	var stand:=_col(parent,0.0,5)
+	stand.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+	preview=hud._face(px,px)
+	preview.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+	stand.add_child(preview)
+	_animate_preview()
+	_button(stand,"Turn",func():wardrobe_direction=(wardrobe_direction+2)%8,90.0)
+
 func _field_wardrobe() -> void:
 	field_layout = _field_layout_mode()
 	var compact := field_layout > 0
 	var right: VBoxContainer
 	if compact:
-		preview = hud._face(136, 136)
-		preview.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		body.add_child(preview)
-		right = body
+		var compact_preview:=_row(body,8)
+		_wardrobe_preview(compact_preview,120)
+		right=body
 	else:
 		var cols := _row(body, 18)
-		preview = hud._face(224, 224)
-		preview.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		cols.add_child(preview)
-		right = _col(cols, 0.0, 7)
-	_animate_preview()
+		_wardrobe_preview(cols,224)
+		right=_col(cols,0.0,7)
 	var field: Dictionary = FieldWardrobe.read(game.flags.look)
-	var slot_cols := 4 if field_layout <= 1 else (3 if field_layout == 2 else 2)
-	var item_cols := 3 if field_layout <= 1 else (2 if field_layout == 2 else 1)
+	var item_cols := 3 if field_layout <= 1 else 2 if field_layout == 2 else 1
 	var text_width := 437.0 if field_layout <= 1 else (290.0 if field_layout == 2 else 225.0)
 	var item_width := 142.0 if field_layout == 2 else 150.0
-	var slot_width := 105.0 if field_layout <= 1 else 91.0
-	FieldJournalUI.plaque(right, "GARMENTS & TRAVEL GEAR", hud.title_font, FieldJournalUI.AMBER)
-	hud._heading(right, "Mix and match", 17)
-	_text(right,"Renaissance collections: %d / %d earned" % [WardrobeUnlocks.count(game.flags),WardrobeUnlocks.RULES.size()],13,Color("bfe8c0"),text_width)
-	var slots := _field_grid(right, slot_cols)
-	for key in FieldWardrobe.SLOTS:
-		var slot: String = key
-		_button(slots,FieldWardrobe.SLOT_LABELS[slot],func():field_slot=slot;style_page=0,slot_width,field_slot!=slot)
+	if tab==2:
+		hud._heading(right,"Full outfits",17)
+		_style_filter(right)
+		_text(right,"Choose an outfit to replace your current clothing and skins.",13,Color("c8c0e0"),text_width)
+		var presets:=_field_grid(right,item_cols)
+		for key in FieldWardrobe.PRESETS:
+			var name:String=key
+			var unlocked:=WardrobeUnlocks.preset_earned(game.flags,name)
+			if earned_only and not unlocked:continue
+			_button(presets,name if unlocked else name+" [Locked]",func():field_preset(name),item_width,unlocked)
+		var has_field:=not field.values().all(func(choice):return choice=="")
+		_button(right,"Clear outfit",func():field_preset(""),170.0,has_field)
+		return
+	var picker:=OptionButton.new()
+	picker.name="ClothingSlot"
+	picker.custom_minimum_size=Vector2(160,64 if hud.touch.active else 38)
+	picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	picker.set_meta("readable_body",true)
+	picker.add_theme_font_override("font",hud.readable_font if hud.access_readable else hud.body_font)
+	picker.add_theme_font_size_override("font_size",17 if hud.touch.active else 15)
+	hud.style_character_picker(picker)
+	right.add_child(picker)
+	for i in FieldWardrobe.SLOTS.size():
+		var slot:String=FieldWardrobe.SLOTS[i]
+		picker.add_item(FieldWardrobe.SLOT_LABELS[slot])
+		if slot==field_slot:picker.select(i)
+	picker.item_selected.connect(func(i:int):
+		field_slot=FieldWardrobe.SLOTS[i]
+		redraw.call_deferred())
 	var slot_name: String = FieldWardrobe.SLOT_LABELS[field_slot]
 	var choices: Dictionary = FieldWardrobe.OPTIONS[field_slot]
 	var current: String = field.get(field_slot, "")
@@ -1660,52 +1704,24 @@ func _field_wardrobe() -> void:
 		if FieldWardrobe.WEAPON_FAMILIES.get(current,"") != game.player.weapon() and current != "":
 			staff_hint = "Saved now; shown only with a matching weapon family."
 		_text(right, staff_hint, 13, Color("c8c0e0"), text_width)
-	var filters:=_row(right,5)
-	_button(filters,"Earned",func():earned_only=true;style_page=0;preset_page=0,100.0,not earned_only)
-	_button(filters,"All styles",func():earned_only=false;style_page=0;preset_page=0,100.0,earned_only)
+	_style_filter(right)
 	var keys:Array=choices.keys().filter(func(id):return not earned_only or WardrobeUnlocks.earned(game.flags,id))
-	var per_page:=item_cols*3
-	var pages:=maxi(1,ceili(float(keys.size())/per_page))
-	style_page=clampi(style_page,0,pages-1)
 	var styles := _field_grid(right, item_cols)
 	_button(styles, blank, func(): wear_field(field_slot, ""), item_width, current != "")
-	for key in keys.slice(style_page*per_page,(style_page+1)*per_page):
+	for key in keys:
 		var id: String = key
 		var unlocked:=WardrobeUnlocks.earned(game.flags,id)
 		var item:=_col(styles,0.0,3)
-		var button:=_button(item,choices[id],func(): wear_field(field_slot,id),item_width,unlocked and id!=current)
+		var button:=_button(item,choices[id]+(" (Worn)" if id==current else ""),func(): wear_field(field_slot,id),item_width,unlocked and id!=current)
 		if not unlocked:
 			button.tooltip_text=WardrobeUnlocks.hint(id)
 			_text(item,"Locked: "+WardrobeUnlocks.hint(id),12,Color("c8c0e0"),item_width)
-	if pages>1:
-		var paging:=_row(right,5)
-		_button(paging,"Prev",func():style_page-=1,70.0,style_page>0)
-		_text(paging,"%d / %d" % [style_page+1,pages],14)
-		_button(paging,"Next",func():style_page+=1,70.0,style_page<pages-1)
-	hud.divider(right)
-	hud._heading(right, "Regional sets", 17)
-	_text(right, "A preset replaces all Field Styles. Classic choices and stats stay unchanged.", 13, Color("c8c0e0"), text_width)
-	var presets := _field_grid(right, item_cols)
-	var sets:Array=FieldWardrobe.PRESETS.keys().filter(func(id):return not earned_only or WardrobeUnlocks.preset_earned(game.flags,id))
-	var set_pages:=maxi(1,ceili(float(sets.size())/per_page))
-	preset_page=clampi(preset_page,0,set_pages-1)
-	for key in sets.slice(preset_page*per_page,(preset_page+1)*per_page):
-		var name: String = key
-		var unlocked:=WardrobeUnlocks.preset_earned(game.flags,name)
-		_button(presets, name if unlocked else name+" [Locked]", func(): field_preset(name), item_width, unlocked)
-	if set_pages>1:
-		var paging:=_row(right,5)
-		_button(paging,"Prev",func():preset_page-=1,70.0,preset_page>0)
-		_text(paging,"%d / %d" % [preset_page+1,set_pages],14)
-		_button(paging,"Next",func():preset_page+=1,70.0,preset_page<set_pages-1)
-	var has_field := not field.values().all(func(choice): return choice == "")
-	_button(right, "Clear Field Styles", func(): field_preset(""), 170.0, has_field)
+	_text(right,"Full outfits are under Outfits.",13,Color("c8c0e0"),text_width)
 
 func _classic_wardrobe() -> void:
-	var cols := _row(body, 18)
-	preview = hud._face(240, 240)
-	cols.add_child(preview)
-	_animate_preview()
+	field_layout=_field_layout_mode()
+	var cols:Container=_col(body,0.0,8) if _field_layout_mode()>0 or hud.touch.active else _row(body,18)
+	_wardrobe_preview(cols,136 if _field_layout_mode()>0 or hud.touch.active else 224)
 	var right := _col(cols, 0.0, 8)
 	var look: Dictionary = game.flags.look
 	var outfits := {}
@@ -1720,7 +1736,7 @@ func _classic_wardrobe() -> void:
 	for entry in [["Outfit", "outfit", outfits], ["Hat", "hat", hats]]:
 		hud._heading(right, entry[0], 17)
 		var r := GridContainer.new()
-		r.columns = 3 if entry[1] == "outfit" else 4
+		r.columns = 2 if _field_layout_mode()>0 or hud.touch.active else (3 if entry[1] == "outfit" else 4)
 		right.add_child(r)
 		for id in entry[2]:
 			_button(r, entry[2][id], func(): wear(entry[1], id), 150.0, look.get(entry[1], "") != id)
@@ -1728,7 +1744,7 @@ func _classic_wardrobe() -> void:
 	if not earned.is_empty():
 		hud._heading(right, "Regalia", 17)
 		var grid := GridContainer.new()
-		grid.columns = 4
+		grid.columns = 2 if _field_layout_mode()>0 or hud.touch.active else 4
 		right.add_child(grid)
 		var choices := {"": "Current class", "none": "None"}
 		for id in earned:
@@ -1738,7 +1754,7 @@ func _classic_wardrobe() -> void:
 	var Sky = preload("res://scripts/cloudgrove.gd")
 	hud._heading(right, "Cloudgrove dyes  -  %s (%d)" % [Sky.rank(int(game.flags.sky_rep)), int(game.flags.sky_rep)], 17)
 	var dyes := GridContainer.new()
-	dyes.columns = 3
+	dyes.columns = 2 if _field_layout_mode()>0 or hud.touch.active else 3
 	right.add_child(dyes)
 	_button(dyes, "Undyed", func(): wear("dye", ""), 150.0, look.get("dye", "") != "")
 	for id in Sky.DYES:
@@ -1747,4 +1763,4 @@ func _classic_wardrobe() -> void:
 		var note: String = d[0] if unlocked else "%s (%d%s)" % [d[0], d[2], "" if d[3] == "" else ", " + d[3]]
 		_button(dyes, note, func(): wear("dye", id), 150.0, unlocked and look.get("dye", "") != id)
 	_button(body, "Clear wardrobe", plain_look, 220.0, not look.is_empty())
-	_text(body, "Appearance only. Weapon and armour stats are set on the Character tab (K).", 13, Color("c8c0e0"))
+	_text(body,"Appearance only. Change weapon and armour stats on the Stats page.",13,Color("c8c0e0"),minf(380.0,get_viewport_rect().size.x-115.0))
