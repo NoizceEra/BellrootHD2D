@@ -503,6 +503,41 @@ func _heal(who: Node3D, amount: float) -> void:
 	burst(who.global_position + Vector3(0, 0.5, 0), Color("7dff8a"), 12, 1.5)
 	game.float_text(who.global_position + Vector3(0, 1.6, 0), "+%d" % int(amount), Color("7dff8a"))
 
+func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
+	var rules=preload("res://scripts/underroot/attack_patterns.gd")
+	var origin:Vector3=at
+	var axis:Vector3=at-src.global_position
+	axis.y=0
+	axis=axis.normalized() if axis.length()>.01 else Vector3.FORWARD
+	if spec.shape=="line":
+		var shape:=BoxMesh.new()
+		shape.size=Vector3(spec.width,.04,spec.length)
+		var m:=_mi(shape,origin+Vector3.UP*.10,glow(Color("#ff744d"),1.0,.38))
+		m.rotation.y=atan2(axis.x,axis.z)
+		_expire(m,spec.delay)
+	elif spec.shape=="ring":
+		var shape:=TorusMesh.new()
+		shape.inner_radius=spec.inner
+		shape.outer_radius=spec.radius
+		var m:=_mi(shape,origin+Vector3.UP*.10,glow(Color("#f1a44b"),1.0,.45))
+		m.scale.y=.025
+		_expire(m,spec.delay)
+	else:marker(origin,spec.radius,Color("#a5db6a"),spec.delay)
+	var source_ref:WeakRef=weakref(src)
+	var tw:=create_tween()
+	tw.tween_interval(spec.delay)
+	tw.tween_callback(func():
+		var source:Node=source_ref.get_ref()
+		if not is_instance_valid(source) or not source.alive:return
+		var routes=preload("res://scripts/underroot/routes.gd")
+		var region:=routes.at(source.global_position)
+		if region=="" or not game.underroot_region_allowed(region):return
+		ring(origin,float(spec.get("radius",spec.get("length",4.0)*.5)),Color("#ffb36b"),.3)
+		game.sfx.play("boom")
+		for f in game.frogs():
+			if f.alive and routes.at(f.global_position)==region and rules.contains(spec,origin,axis,f.global_position):
+				f.take_damage(source.damage*spec.mult,"none",source))
+
 func enemy_slam(src: Node, at: Vector3, radius: float, dmg: float, delay: float) -> void:
 	marker(at, radius, Color("ff2a2a"), delay)
 	var source_ref: WeakRef = weakref(src)

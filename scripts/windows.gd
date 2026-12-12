@@ -163,7 +163,7 @@ func _window_stamp()->String:
 		base+="|%s|%s|%s|%s" % [game.flags.chorlings,game.flags.dew,game.flags.get("chorling_bond",{}),ChorlingProfiles.stance(game.flags)]
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
-	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s" % str(game.deep_progress.bag)
+	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s|%s" % [str(game.deep_progress.bag),str(game.deep_progress.equipped)]
 	if mode=="unaa_archive":base+="|%s" % str(game.flags.get("underroot_unaa",{}))
 	return base
 
@@ -254,9 +254,28 @@ func _underroot_workbench()->void:
 		var ingredients:Array[String]=[]
 		for mat in catalog.RECIPES[id]:
 			ingredients.append("%s %d/%d" % [catalog.ITEMS[mat].name,game.deep_progress.bag.get(mat,0),catalog.RECIPES[id][mat]])
-		_text(body,catalog.ITEMS[id].name+" — "+", ".join(ingredients),14,Color("d7c6ab"),340.0)
+		var heading:=_row(body,8)
+		var icon:=TextureRect.new()
+		icon.texture=preload("res://scripts/underroot/arsenal.gd").icon(id)
+		icon.custom_minimum_size=Vector2(36,36)
+		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		heading.add_child(icon)
+		_text(heading,catalog.ITEMS[id].name+" — "+", ".join(ingredients),14,Color("d7c6ab"),280.0)
 		var recipe_id:String=id
 		_button(body,"Craft "+catalog.ITEMS[id].name,func():game.underroot_craft(recipe_id),280.0,game.deep_progress.can_craft(id))
+		var arsenal=preload("res://scripts/underroot/arsenal.gd")
+		if arsenal.GEAR.has(id) and game.deep_progress.bag.get(id,0)==1:
+			var spec:Dictionary=arsenal.GEAR[id]
+			var stats:Array[String]=[]
+			for stat in ["power","ward","haste","cost"]:
+				if spec.has(stat):stats.append("%s %+d%%" % [stat,roundi(spec[stat]*100)])
+			_text(body," / ".join(stats)+" (expedition only)",13,Color("d7c6ab"),340.0)
+			var slot:String=spec.slot
+			if game.deep_progress.equipped.get(slot,"")==id:
+				_button(body,"Unequip "+catalog.ITEMS[id].name,func():game.underroot_unequip(slot),280.0)
+			else:_button(body,"Equip "+catalog.ITEMS[id].name,func():game.underroot_equip(recipe_id),280.0,arsenal.compatible(id,game.player.class_id))
 	_button(body,"Close",close,160.0)
 
 ## A compact illustrated chapter band, using existing original navigation art.

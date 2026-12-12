@@ -53,7 +53,7 @@ static func sheet_of(id: String) -> Texture2D:
 
 static var _deep_sheets:Dictionary={}
 static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
-	if id in ["deep_skeleton","deep_husk","deep_automaton"] and not OS.has_feature("web") and "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():
+	if id in ["deep_skeleton","deep_husk","deep_automaton","deep_custodian"] and not OS.has_feature("web") and "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():
 		var key:=id+("/lite" if Lite.on() else "/standard")
 		if not _deep_sheets.has(key):
 			var im:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/deep/"+id.trim_prefix("deep_")+".png"))
@@ -141,6 +141,9 @@ func init_deep(id:String,at:Vector3)->void:
 	xp=0
 	speed=1.8
 	sprite.texture=frame_of(visual_kind,0,0)
+	if id=="vault_custodian":
+		sprite_scale*=1.5
+		sprite.scale=Vector3.ONE*sprite_scale
 
 func is_guardian() -> bool:
 	return Data.ENEMIES[kind].has("guardian")
@@ -301,12 +304,11 @@ func _physics_process(delta: float) -> void:
 	var reach := 0.7 + sprite_scale * 0.5
 	velocity = Vector3.ZERO
 	if has_meta("deep_foe") and target!=null and slam_cd<=0.0 and to.length()<4.0:
-		var custodian:bool=get_meta("deep_foe")=="vault_custodian"
-		var phase_two:bool=custodian and hp<=max_hp*.5
-		slam_cd=4.2 if phase_two else 5.0
-		winding=1.4 if custodian else 1.1
-		var radius:=3.1 if phase_two else 2.5 if custodian else 2.4 if str(get_meta("deep_foe"))=="brass_revenant" else 1.5
-		game.combat.enemy_slam(self,target.global_position,radius,damage*1.4,winding)
+		var id:String=get_meta("deep_foe")
+		var spec:=preload("res://scripts/underroot/attack_patterns.gd").spec(id,hp<=max_hp*.5)
+		slam_cd=spec.cd
+		winding=spec.delay
+		game.combat.deep_attack(self,target.global_position,spec)
 		return
 	if is_guardian() and target != null and slam_cd <= 0.0:
 		slam_cd = 7.0

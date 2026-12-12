@@ -183,7 +183,11 @@ static func compose_regional(id:String,dir:int,col:int,choices:Dictionary)->Imag
 	if parts.size()<3 or dir<0 or dir>=8 or col<0 or col>=15:return compose(id,dir,col)
 	var pose:String=POSES.get(parts[2].left(-1),"cast")
 	var field:=FieldWardrobe.decode(sections[1]) if sections.size()>1 else {}
+	if choices.get("hat","")=="helm":parts[1]="helm"
 	var names:=_layer_entries(parts,pose,field)
+	var tint:Variant=choices.get("tint","")
+	if tint is String and tint in ["8ad8c7","d5a36d","7ed9ca","c7a16a","b9a0d2","9ac6d8"] and not names.is_empty():
+		names[names.size()-1]=names[-1].get_slice("~",0)+"~"+tint
 	for slot in ["top","pants","feet"]:
 		var piece:Variant=choices.get(slot,"")
 		if not piece is String or REGIONAL_PREVIEW.get(piece,"")!=slot:continue

@@ -6,6 +6,8 @@ var bag:Dictionary={}
 var collected:Dictionary={}
 var defeated:Dictionary={}
 var exchanged:Dictionary={}
+var equipped:Dictionary={}
+const A=preload("res://scripts/underroot/arsenal.gd")
 const BARTER:={"resin":{"cost":"silt_pearl","count":1,"item":"lantern_resin"},"fibre":{"cost":"rootglass","count":1,"item":"reed_fibre"}}
 func reset()->void:
 	done.clear()
@@ -13,6 +15,23 @@ func reset()->void:
 	collected.clear()
 	defeated.clear()
 	exchanged.clear()
+	equipped.clear()
+func equip(id:String,kit:String)->bool:
+	if not A.compatible(id,kit) or int(bag.get(id,0))!=1:return false
+	equipped[A.GEAR[id].slot]=id
+	return true
+func unequip(slot:String)->bool:
+	return equipped.erase(slot)
+func active_gear(kit:String)->Dictionary:
+	var result:Dictionary={}
+	for slot in equipped:
+		var id:String=equipped[slot]
+		if A.compatible(id,kit) and A.GEAR[id].slot==slot and int(bag.get(id,0))==1:result[slot]=id
+	return result
+func gear_bonus(kit:String,key:String)->float:
+	var total:=0.0
+	for id in active_gear(kit).values():total+=float(A.GEAR[id].get(key,0.0))
+	return total
 func can_exchange(id:String)->bool:
 	if not BARTER.has(id) or exchanged.has(id):return false
 	var offer:Dictionary=BARTER[id]

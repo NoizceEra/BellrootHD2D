@@ -127,7 +127,19 @@ func look_id() -> String:
 	return Look.id_of({"outfit": outfit, "hat": hat, "weapon": weapon_art,
 		"regalia": extra, "field": field_style})
 
+var _arsenal_frames:Dictionary={}
 func frame_tex(dir: int, col: int) -> Texture2D:
+	if game!=null and game.underroot_gear_active():
+		var choices:=preload("res://scripts/underroot/arsenal.gd").choices(game.deep_progress.active_gear(class_id),class_id)
+		if not choices.is_empty():
+			var id:=look_id()
+			if not id.begins_with("look:"):
+				id=Look.id_of({"outfit":Items.ITEMS[armour_item()].art,"hat":Items.ITEMS[armour_item()].get("hat",Skills.KITS[class_id].hat),"weapon":Items.ITEMS[weapon_item()].art})
+			var key:="%s/%s/%d/%d" % [id,str(choices),dir,col]
+			if not _arsenal_frames.has(key):
+				if _arsenal_frames.size()>=120:_arsenal_frames.erase(_arsenal_frames.keys().front())
+				_arsenal_frames[key]=ImageTexture.create_from_image(Look.compose_regional(id,dir,col,choices))
+			return _arsenal_frames[key]
 	return sheet_frame(look_id(), dir, col)
 
 ## Sum of one kind of bonus from Murmurs, worn gear and cordials.
@@ -142,6 +154,7 @@ func bonus(key: String) -> float:
 		for need in Data.MURMUR_REWARDS:
 			if game.flags.get("murmurs", []).size() >= need:
 				total += Data.MURMUR_REWARDS[need].get(key, 0.0)
+	if game!=null and game.underroot_gear_active():total+=game.deep_progress.gear_bonus(class_id,key)
 	return minf(total, Items.CAPS.get(key, 1.0))
 
 ## The highest advanced class taken, or {}.

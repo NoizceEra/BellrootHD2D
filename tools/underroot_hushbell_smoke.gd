@@ -114,7 +114,10 @@ func _run()->void:
 	quit(0 if failures==0 else 1)
 
 func silence(main:Node)->void:
+	main.process_mode=Node.PROCESS_MODE_DISABLED
+	main.game.sfx.music_on=false
+	main.game.sfx.set_process(false)
 	for child in main.find_children("*","AudioStreamPlayer",true,false):
 		child.stop()
 		child.stream=null
-	await create_timer(.2).timeout
+	await create_timer(.5).timeout

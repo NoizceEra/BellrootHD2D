@@ -626,6 +626,14 @@ func underroot_workbench_allowed()->bool:
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 	var id:="underroot_accord"
 	return underroot_route_allowed() and started and player.alive and not in_combat() and routes.at(player.global_position)==id and catalog.site_at(id,player.global_position-routes.CENTERS[id])=="forge" and deep_progress.done.has("lantern_craft")
+func underroot_gear_active()->bool:
+	if not started or not is_instance_valid(player) or not player.alive or dungeon.inside():return false
+	var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
+	return region!="" and underroot_region_allowed(region)
+func underroot_equip(id:String)->bool:
+	return underroot_workbench_allowed() and deep_progress.equip(id,player.class_id)
+func underroot_unequip(slot:String)->bool:
+	return underroot_workbench_allowed() and deep_progress.unequip(slot)
 func underroot_craft(id:String)->bool:
 	if not underroot_workbench_allowed():return false
 	return deep_progress.craft(id)
