@@ -17,3 +17,6 @@ Baseline f613f48be682491d0151b71bba7fc8c7575247a3. Branch agent/underroot-author
 ## Closure
 UR05.3 advances Local verified: original isolated PostgreSQL concurrency, forged/replayed requests, restricted roles, rollback and recovery gate now exercised through real account storage, shared expedition revision and native provision interface. This is not production readiness or approval of the remaining gathering/crafting/Vault authority. UR03.3 remains in progress until shared service scope is reviewed; UR03.1 and UR03.4 remain open. UR00.2 remains in progress pending final contract review. Original gates unchanged.
 11 locally verified / 18 in progress / 6 blocked / 0 Accepted. Release HOLD. No push or deploy.
+
+## Isolated failure follow-up
+Both failed legacy tests passed individually after concurrent QA finished (1/1 each). Load sensitivity is plausible; no clean combined rerun or root-cause resolution claimed.

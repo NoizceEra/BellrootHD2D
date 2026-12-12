@@ -663,3 +663,4 @@ Current evidence: None recorded
 - UR05.2: Authority closure: 174 native economy checks pass; original two barter offers now persistent via real native client. Shared gathering/crafting and class/economy balance remain.
 - UR07.1: Authority closure: 3591 focused native checks, 78 pooled checks plus database restart pass. Full server 268 pass/2 legacy timing-related failures/1 skip; isolate and diagnose, no clean full-server gate. Fresh full Web, independent review remain. Full native 542/542 observed.
 - 11 Local verified / 18 In progress / 6 Blocked / 0 Accepted. See AUTHORITY_CLOSURE.md.
+- UR07.1 follow-up: Both failed legacy tests passed individually after concurrent QA finished (1/1 each). Load sensitivity is plausible; no clean combined rerun or root-cause resolution claimed.
