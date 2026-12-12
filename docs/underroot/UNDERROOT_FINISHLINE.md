@@ -23,3 +23,6 @@ Candidate bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a. Core Underroot story path no
 
 ## Core polish — advancement verification (2026-12-12)
 Portable HUD fix and native signature harness 9885ce2d0b92c32e3069c6b6182aa41e56f67067. Real casts across 45 advancement branches / 180 signature arts, 1234/1234. All 14 authored effect kinds exercised. Isolated floor and authored high-HP foe, normal learned/equipped player casts, resource and cooldown check and actual damage/support/mobility observations. Initial 180-cast run exposed stale target HUD errors during fixture teardown; guard fixed and complete rerun passed with no script errors. This is native isolated skill-effect verification, not authoritative multiplayer balance. No milestone status changed. Frozen core content and release HOLD retained.
+
+## Level-100 regression (2026-12-12)
+Expansion progression candidate 96f4ccb1f9c1e62a2a1f6c2d55440f66d07d0cf6 preserves the story finish and pre-50 power/XP thresholds. The real eligible charter-to-fox expedition passed 76/76; no mastery art, talent or level100 requirement added to Underroot. Great Plains exterior story 522 contracts + 59 walked checks passed. No status promotion: remaining engineering, long soak, physical/hosted, recovery and independent release gates are still open. Original frozen core refs preserved.
