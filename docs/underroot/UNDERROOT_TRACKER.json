@@ -374,12 +374,12 @@
         "UR04.4",
         "UR05.1"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit.",
       "acceptance": "Party/solo route clarity, collision parity, no sealed exit, independent art review.",
-      "evidence": "Actual streamed Lantern Vault with three contiguous chambers, partitions, walkability and reciprocal entrance, locked until four records. Noncombat and separately gated combat paths. Visual blockout, no party/shared parity or independent final art review.",
+      "evidence": "Wave XXI three staged actual encounters in existing Vault chambers, rest shelter, return signage, reciprocal retreat/re-entry preserving stage, native collision byte-identical. Local verified; independent art and party route parity pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
+      "candidate_sha": "90d7d380144d85e0db502e4fb4b25825d1e64fd1"
     },
     {
       "id": "UR06.2",
@@ -392,9 +392,9 @@
       "status": "In progress",
       "deliverable": "Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs.",
       "acceptance": "All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests.",
-      "evidence": "Custodian variant atlas 120 cells and two distinct warning geometries. Actual Act II boss regression passes; fixture-assisted finish, final balance/rig outstanding.",
+      "evidence": "Wave XXI actual static partition cover, noncolor counter text, both boss attack geometries and damage/counter tests, all five starting calling base casts against real boss. Fixture-assisted phase/finishing damage; full signature/advanced balance and physical touch pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "30ea9a27740d5879317bbe8df67ef8204b12b090"
+      "candidate_sha": "90d7d380144d85e0db502e4fb4b25825d1e64fd1"
     },
     {
       "id": "UR06.3",
@@ -404,12 +404,12 @@
         "UR06.2",
         "UR05.3"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.",
       "acceptance": "Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.",
-      "evidence": "",
+      "evidence": "Wave XXI real isolated PostgreSQL 16 private-run membership, mutual consent, contribution bits, expiry, locked advance, restart recovery, rollback, restricted role, one-time candidate payout ledger. 37 checks pass; trusted synthetic identity/events, no real game client or live reward adapter.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "90d7d380144d85e0db502e4fb4b25825d1e64fd1"
     },
     {
       "id": "UR06.4",
@@ -419,12 +419,12 @@
         "UR06.3",
         "UR05.4"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Complete dungeon from entry to return with full solo and shared journeys.",
       "acceptance": "No double payout, grief lockout, checkpoint regression or inaccessible telegraph.",
-      "evidence": "",
+      "evidence": "Wave XXI combat 176 and noncombat share 153 checks, five exit/re-entry roundtrips each, save faults/reload, geometry, economy/field/arsenal regression. 2345 focused native +542 full, 37 PostgreSQL and 12 Node groups. Real shared journey, physical device, independent balance and owner review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "90d7d380144d85e0db502e4fb4b25825d1e64fd1"
     },
     {
       "id": "UR07.1",

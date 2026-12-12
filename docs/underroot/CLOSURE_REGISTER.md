@@ -392,7 +392,7 @@ Current evidence: None recorded
 
 ### UR06.1 - Dungeon: The Lantern Vault
 
-Status: In progress | Owner: World
+Status: Local verified | Owner: World
 
 Dependencies: UR04.4, UR05.1
 
@@ -424,7 +424,7 @@ Current evidence: Custodian variant atlas 120 cells and two distinct warning geo
 
 ### UR06.3 - Cooperative expedition and rewards
 
-Status: Planned | Owner: Multiplayer
+Status: In progress | Owner: Multiplayer
 
 Dependencies: UR06.2, UR05.3
 
@@ -440,7 +440,7 @@ Current evidence: None recorded
 
 ### UR06.4 - Dungeon certification gate
 
-Status: Planned | Owner: QA
+Status: In progress | Owner: QA
 
 Dependencies: UR06.3, UR05.4
 
@@ -593,3 +593,9 @@ Current evidence: None recorded
 - UR05.2: Wave XX eight materials/13 recipes preserved, one/three/five craft profession milestones, four one-shot supply grants and two optional material donations. Individual recipe and five-craft route tested on cloned synthetic ledger; timing, vendor balance and full class viability remain.
 - UR05.3: Wave XX real isolated PostgreSQL 16: 18 checks pass for two barter offers with synthetic identities, locked CAS, current/stale receipt, rollback, cross-account mismatch and restricted roles. No login adapter, live eligibility, comprehensive shared mutation contracts or hosted data.
 - UR05.4: Wave XX native quest/profession conservation, 3841 focused native checks, 18 PostgreSQL checks and 12 Node groups; Full native selftest 542/542, zero failures. Shared parity, timed balance and independent owner review pending.
+
+## Wave XXI - Lantern Vault
+- UR06.1: Wave XXI three staged actual encounters in existing Vault chambers, rest shelter, return signage, reciprocal retreat/re-entry preserving stage, native collision byte-identical. Local verified; independent art and party route parity pending.
+- UR06.2: Wave XXI actual static partition cover, noncolor counter text, both boss attack geometries and damage/counter tests, all five starting calling base casts against real boss. Fixture-assisted phase/finishing damage; full signature/advanced balance and physical touch pending.
+- UR06.3: Wave XXI real isolated PostgreSQL 16 private-run membership, mutual consent, contribution bits, expiry, locked advance, restart recovery, rollback, restricted role, one-time candidate payout ledger. 37 checks pass; trusted synthetic identity/events, no real game client or live reward adapter.
+- UR06.4: Wave XXI combat 176 and noncombat share 153 checks, five exit/re-entry roundtrips each, save faults/reload, geometry, economy/field/arsenal regression. 2345 focused native +542 full, 37 PostgreSQL and 12 Node groups. Real shared journey, physical device, independent balance and owner review remain.
