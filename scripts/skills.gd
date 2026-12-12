@@ -334,6 +334,8 @@ static func equip(build: Dictionary, level: int, id: String, slot: int) -> bool:
 static func effective(cls: String, build: Dictionary, id: String) -> Dictionary:
 	var a: Dictionary = base(cls, id).duplicate()
 	a.element = Data.CLASSES[origin(cls, id)].element
+	a.visual_origin=origin(cls,id)
+	a.visual_id=id
 	var rank := int(build.ranks.get(id, 0))
 	a.cost = float(a.cost)
 	for key in ["dmg", "amount"]:

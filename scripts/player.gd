@@ -225,6 +225,8 @@ func dodge() -> void:
 	var v := Vector3(velocity.x, 0, velocity.z)
 	dodge_dir = v.normalized() if v.length() > 0.1 else facing_vector()
 	game.sfx.play("dash")
+	game.combat.motion_cue(self,{"kind":"dash","visual_origin":class_id},global_position,"cast",.85,dodge_dir)
+	begin_combat_pose("dash",.25)
 
 func _physics_process(delta: float) -> void:
 	game.world.region_stream.update(global_position)
