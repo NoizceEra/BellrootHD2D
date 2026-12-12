@@ -1557,6 +1557,8 @@ func refresh(delta: float) -> void:
 	dock.visible = not touch.active and not immersive
 	log_label.visible = not touch.active and not immersive and (full or hud_combat) and view.x >= 960.0
 	weather_tip.visible = full and not touch.active and view.x >= 960.0
+	# Streaming or teardown can invalidate a tracked target between frames.
+	if not is_instance_valid(game.target):game.target=null
 	var t: Node = game.target
 	target_panel.visible = t != null
 	if t != null:

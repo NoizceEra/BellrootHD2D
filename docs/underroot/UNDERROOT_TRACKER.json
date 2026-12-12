@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Prior 270 native base-cast branch/archetype matchups, 180 art resolutions and 1537 arsenal checks retained. New direct server matrix covers all five callings against six field foes (30 combinations), exact damage, defeat replay and isolation. 11 focused encounter tests and 31 Node regression pass, one OIDC skipped; 820 field and 19 native view checks pass. Full shared signature/advancement balance and authenticated two-client combat journey remain open.",
+      "evidence": "Actual native real-cast signature matrix 45 advancement branches / 180 granted arts, 1234/1234 checks, observed appropriate damage/heal/shield/dash/leap/resonance effects and immediate resource/cooldown costs. Isolated authored high-HP brass revenant fixture, fixed floor and reset between trials; not live encounter balance or authoritative shared signature integration. Previous 270 base matchup and field tests retained. Shared field combat, authored balance and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
+      "candidate_sha": "9885ce2d0b92c32e3069c6b6182aa41e56f67067"
     },
     {
       "id": "UR04.3",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Fresh 76 full expedition, 18 startup, 28 charter, 115 art, 462 short stream, 174 economy, 820 field, 46 Node pass/1 skip, 39 disposable PG plus 8/14 native economy. Exact candidate gameplay profile changed only normal local native launch; tests before profile patch use same gameplay runtime. Current profile test passes after patch. Full native/server/browser/physical exact release and independent signoff remain.",
+      "evidence": "New native signature matrix 1234/1234 and freed-target HUD cleanup guard; all 180 real casts across 45 branches. Initial run completed all casts but emitted HUD stale-target errors at teardown; fixed and fresh rerun clean. Prior 76 full expedition, 18 startup, 28 charter, 115 art, 462 short stream, 174 economy, 820 field, 46 Node pass/1 skip, 39 PG plus 8/14 native economy retained. Full exact candidate integration/browser/physical certification and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "bc54d8cc399caec4fb06cb3f6e9305d1faa79e4a"
+      "candidate_sha": "9885ce2d0b92c32e3069c6b6182aa41e56f67067"
     },
     {
       "id": "UR07.2",
