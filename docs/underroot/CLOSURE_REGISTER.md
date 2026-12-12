@@ -613,3 +613,9 @@ Current evidence: None recorded
 - UR05.3: Wave XXIII PostgreSQL travel 33 checks: account/instance denial, concurrent CAS, injected rollback, restart/replay, 32 receipts, collision and role checks. Existing economy18/Vault37 regressions pass. Trusted synthetic identity, no integrated live economy or account adapter.
 - UR07.1: Wave XXIII 88 reported PostgreSQL checks and 18 Node groups, including native OIDC socket probe. Runtime and Web freeze preserved; Wave XXII runtime evidence retained. Independent and owner acceptance pending.
 - 8 locally verified, 21 in progress, 6 blocked, 0 Accepted. See wave23-evidence.md.
+
+## Wave XXIV - Shared-world integration (private QA, HOLD)
+- UR02.3: Wave XXIV existing world_presence explicit QA injection: signed OIDC fixture and actual character selection, real PostgreSQL expedition state, two concurrent sockets, native Godot transport, bounded motion and reconnect; 39 checks. pg-mem account repository and sidecar only; no gameplay avatar/AOI or live authority.
+- UR05.3: Wave XXIV parameterized snapshot/travel/step adapter, restricted PostgreSQL functions, epoch/expiry and process-local in-flight character fence; separate travel33/economy18/Vault37 regressions pass. Actual persistent account storage, unified mutations and distributed leases remain.
+- UR07.1: Wave XXIV 55 targeted Node groups, 39 integrated world-server/PostgreSQL checks (6 native socket checks nested), 88 existing PostgreSQL checks. Client runtime unchanged; server QA hook default absent. Full server/native/web regression, independent approval and matched hosted release outstanding.
+- 8 locally verified, 21 in progress, 6 blocked, 0 Accepted. See wave24-evidence.md.

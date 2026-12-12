@@ -271,3 +271,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot Wave XXIII - Durable route authority
 - a1f0fa7e2301827ee488f0d280c48fcc0c7ef8a2; actual PostgreSQL candidate, signed native socket fixture, 88 reported PostgreSQL checks and 18 Node groups pass. Separate harnesses; runtime unchanged and release HOLD. See docs/underroot/wave23-evidence.md.
+
+### Underroot Wave XXIV - Shared-world integration
+- ae22a2388a733b79894e8825ea3f65017364e601; existing world server private QA hook, selected identity bound to real PostgreSQL expedition state and native Godot socket, 39 integrated checks, 55 targeted Node groups and 88 prior PostgreSQL checks pass. No gameplay avatar transfer or production activation; HOLD. See docs/underroot/wave24-evidence.md.

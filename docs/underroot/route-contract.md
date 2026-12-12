@@ -15,3 +15,6 @@ Authored static box export with 18 capsule-clear portals, Standard/Lite equal. C
 
 ## Wave XXIII disposable PostgreSQL route contract
 Real PostgreSQL row lock, atomic mutation/receipt, current-only replay, 32 receipts, source/destination collision and exact 30-fixture JS/SQL parity. Trusted identity only, no live migration. Native signed OIDC socket harness uses separate SQLite transport; integrated world presence and PostgreSQL adapter remains required. See wave23-evidence.md.
+
+## Wave XXIV private presence adapter
+Existing world server explicitly injected QA controller; signed selected-character binding, server-derived instance, revision/expiry/epoch checks, process-local predecessor transaction fence. Real PostgreSQL snapshot and bounded input step with static capsule substeps. Default absent in index.js. Test-only WSL psql bridge and pg-mem account repository, sidecar positions not gameplay avatars; no unified economy/Vault or hosted deployment. See wave24-evidence.md.
