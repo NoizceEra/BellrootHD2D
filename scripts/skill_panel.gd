@@ -43,6 +43,9 @@ var header_attribute_points:Label
 var attribute_hp:Label
 var attribute_power:Label
 var attribute_refresh_pending:=false
+var stat_matrix:Control
+var matrix_values:Dictionary={}
+var last_narrow:=false
 func _change_attribute(id:String,delta:int)->void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.bellrootMark?.('attribute')")
@@ -56,8 +59,10 @@ func _refresh_attributes()->void:
 	attribute_free.text="%d attribute points available" % free
 	if is_instance_valid(header_attribute_points):header_attribute_points.text="%d stat points" % free
 	attribute_free.modulate=Color.WHITE
+	hud._label_ink(attribute_free,Color("ffd84a") if free>0 else Color("a8a4bc"))
 	attribute_hp.text="%d HP" % p.max_hp
 	attribute_power.text="x%.2f dmg" % p.power()
+	_refresh_matrix()
 	var most:=10
 	for id in Skills.ATTRS:
 		most=maxi(most,Skills.attr(b,id)+free)
@@ -71,6 +76,15 @@ func _refresh_attributes()->void:
 		attribute_meters[id].queue_redraw()
 
 
+func _refresh_matrix()->void:
+	if not is_instance_valid(stat_matrix):return
+	var snap:=Graphs.snapshot(game)
+	stat_matrix.now=Graphs.shares(snap)
+	stat_matrix.queue_redraw()
+	for axis in Graphs.AXES:
+		if is_instance_valid(matrix_values.get(axis[0])):
+			matrix_values[axis[0]].text="%+d%%" % roundi(snap[axis[0]]*100.0)
+
 func _ready() -> void:
 	var shell:=VBoxContainer.new()
 	shell.set_meta("character_shell",true)
@@ -81,7 +95,11 @@ func _ready() -> void:
 	scroll_box.add_child(body)
 	get_viewport().size_changed.connect(func():
 		if visible:
-			hud.fit.call_deferred(scroll_box, body))
+			if last_narrow!=_narrow():
+				ability_section="browse"
+				request_redraw()
+			else:
+				hud.fit.call_deferred(scroll_box,body))
 	body.add_theme_constant_override("separation", 8)
 
 var redraw_count:=0
@@ -163,7 +181,19 @@ func _col(parent: Node, width := 0.0, gap := 6) -> VBoxContainer:
 
 ## Use vertical, scrollable content on narrow screens instead of a scaled-down 900px layout.
 func _narrow() -> bool:
-	return hud.touch.active or hud.root.get_viewport_rect().size.x < 850.0
+	return hud.root.get_viewport_rect().size.x < 1100.0
+
+func _sheet(parent:Node,heading:String,width:float=0.0)->VBoxContainer:
+	var frame:=PanelContainer.new()
+	var light:bool=hud.ui_skin=="storybook"
+	var style:StyleBoxFlat=hud._nav_style(Color("efe1bf") if light else Color("30271f"),Color("b9a47e") if light else Color("856743"))
+	style.set_content_margin_all(10)
+	frame.add_theme_stylebox_override("panel",style)
+	frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	parent.add_child(frame)
+	var inside:=_col(frame,width,5)
+	if heading!="":hud._heading(inside,heading,17,Color("ffe9a8"))
+	return inside
 
 func _content_columns(parent: Node, gap := 14) -> Container:
 	return _col(parent, 0.0, gap) if _narrow() else _row(parent, gap)
@@ -220,6 +250,10 @@ func _apply(change: Callable) -> void:
 
 func redraw() -> void:
 	redraw_count+=1
+	last_narrow=_narrow()
+	body.custom_minimum_size.x=0.0 if _narrow() else 960.0
+	stat_matrix=null
+	matrix_values.clear()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.bellrootMark?.('menu:"+str(tab)+"')")
 	attribute_labels.clear()
@@ -238,10 +272,10 @@ func redraw() -> void:
 	var head:=_row(body,8)
 	var who:=_col(head,0.0,2)
 	who.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	hud._heading(who,"%s - Lv %d" % [p.title,p.level],20,Data.COLORS[p.element])
+	hud._heading(who,"Character sheet" if tab==2 else "%s - Lv %d" % [p.title,p.level],20,Data.COLORS[p.element])
 	var path:Dictionary=p.path()
-	_text(who,Data.CLASSES[p.class_id].title if path.is_empty() else path.name,13,Color("c8c4dc"),minf(220.0,hud.root.get_viewport_rect().size.x-230.0))
-	var points:=_col(head,0.0,2)
+	if tab!=2 or _narrow():_text(who,Data.CLASSES[p.class_id].title if path.is_empty() else path.name,13,Color("c8c4dc"),minf(220.0,hud.root.get_viewport_rect().size.x-230.0))
+	var points:Container=_col(head,0.0,2) if _narrow() else _row(head,16)
 	_text(points,"%d skill points" % left,15,Color("ffd84a") if left>0 else Color("a8a4bc"))
 	header_attribute_points=_text(points,"%d stat points" % Skills.attr_points(build,p.level),14,Color("ffd84a"))
 	hud.divider(body)
@@ -253,7 +287,7 @@ func redraw() -> void:
 		_paths(build, p.level)
 	else:
 		_character(build, p.level)
-	if tab in [0,1,3]:
+	if tab in [1,3]:
 		_text(body,"Respec refunds skills and talents; your class stays.",13,Color("a8a4bc"),minf(400.0,hud.root.get_viewport_rect().size.x-120.0))
 		_btn(body,"Respec skills and talents",func():
 			game.respec()
@@ -287,6 +321,7 @@ func _abilities(build: Dictionary, level: int) -> void:
 	if _narrow() and ability_section=="inspect":
 		_btn(body,"Back to skills",func():back_to_skills(),180.0)
 		_ability_detail(_col(body,0.0,6),build,level)
+		_btn(body,"Respec skills and talents",func():game.respec();request_redraw(),220.0,Skills.spent(build)>0)
 		return
 	var kit_row:=_row(body,6)
 	_text(kit_row,"Skills from",14)
@@ -304,8 +339,8 @@ func _abilities(build: Dictionary, level: int) -> void:
 		select.add_item(Data.CLASSES[other].title+(" (your class)" if other==cls else ""))
 		if other==(cls if kit=="" else kit):select.select(i)
 	select.item_selected.connect(func(index:int):show_kit(choices[index],true))
-	var cols := _content_columns(body, 18)
-	var list := _col(cols, minf(350.0,hud.root.get_viewport_rect().size.x-100.0) if _narrow() else 380.0, 6)
+	var cols := _content_columns(body,12)
+	var list:VBoxContainer=_col(cols,0.0,5) if _narrow() else _sheet(cols,"",470.0)
 	hud._heading(list, "Equipped abilities · slots 1–6", 17)
 	var bar := GridContainer.new()
 	bar.columns=3 if _narrow() and hud.root.get_viewport_rect().size.x<520.0 else 6
@@ -319,6 +354,7 @@ func _abilities(build: Dictionary, level: int) -> void:
 			var t := _ability_tile(bar, build.loadout[slot], 48.0, build, level)
 			hud._heading(t, str(slot + 1), 13, Color("ffe08a")).position = Vector2(5, 0)
 	hud.divider(list)
+	hud._heading(list,"Choose a skill",16)
 	var grid := _skill_grid(list)
 	var basic_ids: Array = [0, 1, 2, 3, 4, 5]
 	if kit == "":
@@ -337,7 +373,8 @@ func _abilities(build: Dictionary, level: int) -> void:
 		elif level >= Paths.LEVEL:
 			_text(list, "Choose a path to unlock its four skills.", 13, Color("a8a4bc"), 366.0)
 	if not _narrow():
-		_ability_detail(_col(cols, minf(470.0, hud.root.get_viewport_rect().size.x - 120.0) if _narrow() else 470.0, 4), build, level)
+		_ability_detail(_sheet(cols,"Selected skill",450.0),build,level)
+	_btn(body,"Respec skills and talents",func():game.respec();request_redraw(),220.0,Skills.spent(build)>0)
 
 func back_to_skills()->bool:
 	if tab!=0 or ability_section!="inspect" or not _narrow():return false
@@ -352,7 +389,7 @@ func _restore_skill_scroll()->void:
 
 func _skill_grid(parent: Node) -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = 2 if _narrow() and hud.root.get_viewport_rect().size.x<450.0 else 3
+	grid.columns = (2 if hud.root.get_viewport_rect().size.x<450.0 else 3) if _narrow() else 2
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 4)
 	parent.add_child(grid)
@@ -361,26 +398,28 @@ func _skill_grid(parent: Node) -> GridContainer:
 func _ability_cell(grid: GridContainer, cls: String, id: String, build: Dictionary, level: int) -> void:
 	var a := Skills.base(cls, id)
 	var slot: int = build.loadout.find(id)
-	var cell := _col(grid, 121.0, 1)
-	var t := _ability_tile(cell, id, 62.0, build, level)
+	var cell:Container=_col(grid,121.0,1) if _narrow() else _row(grid,4)
+	var t := _ability_tile(cell,id,62.0,build,level)
+	var copy:VBoxContainer=cell if _narrow() else _col(cell,152.0,2)
 	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	t.tooltip_text = "%s\n%s\n%s" % [str(a.name), str(a.tip), "Equipped in slot %d" % (slot + 1) if slot >= 0 else "Select to inspect and equip"]
 	if slot >= 0:
 		hud._heading(t, str(slot + 1), 13, Color("ffe08a")).position = Vector2(5, 0)
-	var name_button:=_btn(cell,a.name,func():t.pressed.emit(),121.0)
-	name_button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	var name_button:=_btn(copy,a.name,func():t.pressed.emit(),121.0 if _narrow() else 152.0)
+	name_button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if _narrow() else TextServer.OVERRUN_NO_TRIMMING
+	if not _narrow():name_button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	name_button.tooltip_text=a.name
 	if level < Skills.unlock_level(id) or not Skills.knows(build, id):
 		var why := "Level %d" % Skills.unlock_level(id) if level < Skills.unlock_level(id) else "Not learned"
-		_text(cell, why, 11, Color("ff9a7a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_text(copy, why, 11, Color("ff9a7a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
-		Graphs.pips(cell, int(build.ranks.get(id, 0)), Skills.MAX_RANK).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		Graphs.pips(copy, int(build.ranks.get(id, 0)), Skills.MAX_RANK).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 ## One labelled bar; next previews the upgrade.
 func _stat(parent: Node, label: String, value: float, most: float, tone: Color, next := -1.0, unit := "") -> void:
 	var r := _row(parent, 8)
 	_text(r, label, 13, Color("c8c4dc")).custom_minimum_size.x = 82
-	Graphs.meter(r, value / most, tone, 100.0 if _narrow() else 200.0, 11.0, -1.0 if next < 0.0 else next / most)
+	Graphs.meter(r, value / most, tone, 100.0 if _narrow() else 160.0, 11.0, -1.0 if next < 0.0 else next / most)
 	var shown := ("%.1f" % value) if unit == "s" else str(roundi(value))
 	if next >= 0.0 and absf(next - value) > 0.05:
 		shown += " > " + (("%.1f" % next) if unit == "s" else str(roundi(next)))
@@ -415,9 +454,10 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 		detail.add_child(equip)
 		for slot in Skills.SLOT_COUNT:
 			_btn(equip, str(slot + 1), func(): _apply(func(): return Skills.equip(build, level, id, slot)), 64.0 if hud.touch.active else 48.0, true, build.loadout[slot] == id)
-		var up := _col(detail,0.0,3)
-		_text(up, "Rank", 13).custom_minimum_size.x = 40
-		Graphs.pips(up, rank, Skills.MAX_RANK).custom_minimum_size.x = 54
+		var up:Container=_col(detail,0.0,3) if _narrow() else _row(detail,8)
+		var rank_info:=_col(up,0.0,2)
+		_text(rank_info,"Rank %d / %d" % [rank,Skills.MAX_RANK],13)
+		Graphs.pips(rank_info,rank,Skills.MAX_RANK).custom_minimum_size.x=54
 		_btn(up, "Upgrade rank (1 point)", func(): _apply(func(): return Skills.rank_up(build, level, id)), 200.0, Skills.can_rank(build, level, id))
 	hud.divider(detail)
 	# the same skill one rank higher
@@ -509,8 +549,10 @@ func _talent_row(parent:Node,id:String,t:Dictionary,build:Dictionary,level:int)-
 	elif Skills.path_points(build,t.path)<need:_text(copy,"Needs %d %s points" % [need,t.path],12,Color("ff9a7a"))
 	elif have>=int(t.max):_text(copy,"Maximum rank",12,Color("8ae89a"))
 	elif not enabled:_text(copy,"Requires points or advancement",12,Color("c8c4dc"))
-	var buy:=_btn(copy,"Add point (1)" if have<int(t.max) else "Max rank",func():_apply(func():return Skills.add_talent(build,level,id,game.player.class_id)),142.0,enabled)
+	var action_parent:Node=copy if _narrow() else row
+	var buy:=_btn(action_parent,"Add point (1)" if have<int(t.max) else "Max rank",func():_apply(func():return Skills.add_talent(build,level,id,game.player.class_id)),142.0,enabled)
 	buy.set_meta("talent_id",id)
+	buy.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	hud.divider(parent)
 
 func _talents(build: Dictionary, level: int) -> void:
@@ -522,11 +564,12 @@ func _talents(build: Dictionary, level: int) -> void:
 			talent_more=false
 			scroll_box.scroll_vertical=0
 			request_redraw(),88.0,true,talent_path==branch)
-	_text(body,"Choose a talent. Only Add point spends a skill point.",14,Color("c8c4dc"),290.0)
+	_text(body,"Inspect freely; Add point invests one skill point.",14,Color("c8c4dc"),290.0)
 	hud._heading(body,"%s talents - %d invested" % [talent_path,Skills.path_points(build,talent_path)],17,PATH_TONES[talent_path])
+	var talent_list:VBoxContainer=body if _narrow() else _sheet(body,"",0.0)
 	for id in Skills.TALENTS:
 		var t:Dictionary=Skills.TALENTS[id]
-		if t.path==talent_path:_talent_row(body,id,t,build,level)
+		if t.path==talent_path:_talent_row(talent_list,id,t,build,level)
 	_btn(body,"Hide advanced traits" if talent_more else "Calling traits & masteries",func():
 		talent_more=not talent_more
 		request_redraw(),250.0,true,talent_more)
@@ -665,9 +708,9 @@ func _character(build: Dictionary, level: int) -> void:
 	var cols := _col(body,0.0,10)
 
 	# how the frog measures up
-	var stats := _col(cols, 270.0, 3)
+	var stats := _col(cols, 0.0, 3)
 	var portrait_row:=_row(stats,10)
-	var portrait:TextureRect=hud._face(90,100)
+	var portrait:TextureRect=hud._face(72,76)
 	portrait.texture=Hero.portrait(p.look_id())
 	portrait_row.add_child(portrait)
 	var identity:=_col(portrait_row,145.0,4)
@@ -676,22 +719,29 @@ func _character(build: Dictionary, level: int) -> void:
 	var capped:bool=level>=Skills.LEVEL_CAP
 	_text(identity,"Max level" if capped else "XP %d / %d" % [p.xp,p.xp_needed()],13,Color("ffd84a"),145.0)
 	Graphs.meter(identity,1.0 if capped else float(p.xp)/p.xp_needed(),Color("e8b84a"),145.0,8.0)
-	var big := _row(stats, 14)
+	var big:Container=_row(stats,14) if _narrow() else _col(portrait_row,0.0,3)
+	big.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	attribute_hp=hud._heading(big, "%d HP" % p.max_hp, 20, Color("ff7a86"))
 	attribute_power=hud._heading(big, "x%.2f dmg" % p.power(), 20, Color("ffb07a"))
-	var detail_stats:=_col(cols,270.0,3)
-	var snap := Graphs.snapshot(game)
-	Graphs.radar(detail_stats, hud.title_font, snap, {}, 270.0, 180.0)
+	var detail_stats:=_col(cols,0.0,3)
+	hud._heading(detail_stats,"Stat matrix",18)
+	var snap:=Graphs.snapshot(game)
+	stat_matrix=Graphs.radar(detail_stats,hud.readable_font if hud.access_readable else hud.body_font,snap,{},270.0,200.0)
+	stat_matrix.set("parchment",hud.ui_skin=="storybook")
+	stat_matrix.queue_redraw()
+	var legend:=GridContainer.new()
+	legend.columns=2 if _narrow() else 3
+	legend.add_theme_constant_override("h_separation",12)
+	legend.add_theme_constant_override("v_separation",4)
+	detail_stats.add_child(legend)
 	for axis in Graphs.AXES:
-		var r := _row(detail_stats, 6)
-		_text(r, axis[1], 12, axis[2]).custom_minimum_size.x = 58
-		Graphs.meter(r, Graphs.share(axis[0], snap[axis[0]]), axis[2], 150.0, 9.0)
-		_text(r, "%+d%%" % roundi(snap[axis[0]] * 100.0), 12)
-	_text(detail_stats, "Worn bonuses against their limits.
-Talents and attributes add on top.", 11, Color("a8a4bc"))
+		var line:=_row(legend,6)
+		_text(line,axis[1],13,axis[2]).custom_minimum_size.x=62
+		matrix_values[axis[0]]=_text(line,"%+d%%" % roundi(snap[axis[0]]*100.0),13)
+	_text(detail_stats,"Capped bonuses from gear, mastery and other effects. Attributes and talents are separate.",12,Color("a8a4bc"),270.0)
 
 	# worn and attributes
-	var mid := _col(cols, 0.0, 5)
+	var mid := _col(cols, 0.0, 4)
 	var equipment:=_col(cols,0.0,5)
 	hud._heading(equipment,"Equipment",19)
 	for slot in ["weapon", "armour"]:
@@ -718,36 +768,48 @@ Talents and attributes add on top.", 11, Color("a8a4bc"))
 		most = maxi(most, Skills.attr(build, id) + free)
 	for id in Skills.ATTRS:
 		var r := _row(mid, 5)
-		_text(r, Skills.ATTRS[id].name, 13).custom_minimum_size.x = 60
+		var name_col:=_col(r,0.0,2)
+		name_col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		_text(name_col,Skills.ATTRS[id].name,16).custom_minimum_size.x=60
+		if not _narrow():_text(name_col,Skills.ATTRS[id].tip,12,Color("a8a4bc"),225.0)
 		var minus:=_btn(r,"-",func():_change_attribute(id,-1),44.0,Skills.attr(build,id)>0)
-		attribute_meters[id]=Graphs.meter(r,float(Skills.attr(build,id))/most,Color("e8b84a"),78.0 if _narrow() else 140.0,14.0)
+		minus.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		attribute_meters[id]=Graphs.meter(r,float(Skills.attr(build,id))/most,Color("e8b84a"),78.0 if _narrow() else 70.0,14.0)
 		var value:=_text(r,str(Skills.attr(build,id)),14,Color("ffe08a"))
 		value.custom_minimum_size.x=24
 		attribute_labels[id]=value
 		var plus:=_btn(r,"+",func():_change_attribute(id,1),44.0,free>0)
+		plus.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		value.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		name_col.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 		attribute_buttons[id]=[minus,plus]
-		_text(mid, Skills.ATTRS[id].tip, 11, Color("a8a4bc"), minf(320.0,hud.root.get_viewport_rect().size.x-115.0))
+		if _narrow():_text(mid,Skills.ATTRS[id].tip,11,Color("a8a4bc"),minf(320.0,hud.root.get_viewport_rect().size.x-115.0))
 
 	cols.move_child(mid,1)
-	cols.move_child(equipment,2)
+	cols.move_child(detail_stats,2)
 	if not _narrow():
-		var layout:=_row(body,18)
+		var layout:=_row(body,12)
 		body.move_child(layout,cols.get_index())
-		var primary:=_col(layout,340.0,8)
-		var secondary:=_col(layout,310.0,8)
+		var primary:=_sheet(layout,"",440.0)
+		var secondary:=_sheet(layout,"",420.0)
 		for part in [stats,mid]:
 			part.reparent(primary)
-		for part in [equipment,detail_stats]:
+		for part in [detail_stats,equipment]:
 			part.reparent(secondary)
 		primary.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		secondary.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	# practice with each weapon
 	var prof := _col(cols, 0.0, 5)
 	hud._heading(prof, "Weapon proficiency", 16, Color("ffe9a8"))
+	var proficiency:=GridContainer.new()
+	proficiency.columns=1 if _narrow() else 2
+	proficiency.add_theme_constant_override("h_separation",16)
+	proficiency.add_theme_constant_override("v_separation",6)
+	prof.add_child(proficiency)
 	for type in Skills.WEAPONS:
 		var held: bool = p.weapon() == type
 		var rank := Mastery.rank(game.flags, type)
-		var r := _row(prof, 8)
+		var r := _row(proficiency, 8)
 		var icon: TextureRect = hud.picture(Items.ITEMS["w_%s%d" % [type, mini(2, rank / 2)]].icon, 36)
 		icon.modulate.a = 1.0 if held or rank > 0 else 0.55
 		if icon.get_parent() == null:

@@ -1205,6 +1205,7 @@ func character_navigation(parent:Node,current:String)->void:
 	nav_current="wardrobe" if current=="appearance" else ("hero" if current=="stats" else "skills")
 	var available:=root.get_viewport_rect().size.x
 	var grid:=GridContainer.new()
+	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	grid.columns=3 if available<760.0 else 6
 	grid.add_theme_constant_override("h_separation",5)
 	grid.add_theme_constant_override("v_separation",5)
@@ -1216,10 +1217,12 @@ func character_navigation(parent:Node,current:String)->void:
 		var button:=_nav_button(grid,entry[1],func():
 			if index<0:open_menu("wardrobe")
 			else:open_character_tab(index),current==key,width)
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		if touch.active:
 			button.custom_minimum_size.y=64
 			button.add_theme_font_size_override("font_size",17)
 	var close:=_nav_button(grid,"Close",close_menu_pages,false,width)
+	close.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	if touch.active:
 		close.custom_minimum_size.y=64
 		close.add_theme_font_size_override("font_size",17)

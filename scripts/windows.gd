@@ -1716,12 +1716,11 @@ func _field_wardrobe() -> void:
 		if not unlocked:
 			button.tooltip_text=WardrobeUnlocks.hint(id)
 			_text(item,"Locked: "+WardrobeUnlocks.hint(id),12,Color("c8c0e0"),item_width)
-	_text(right,"Full outfits are under Outfits.",13,Color("c8c0e0"),text_width)
 
 func _classic_wardrobe() -> void:
 	field_layout=_field_layout_mode()
-	var cols:Container=_col(body,0.0,8) if _field_layout_mode()>0 or hud.touch.active else _row(body,18)
-	_wardrobe_preview(cols,136 if _field_layout_mode()>0 or hud.touch.active else 224)
+	var cols:Container=_col(body,0.0,8) if _field_layout_mode()>0 else _row(body,18)
+	_wardrobe_preview(cols,136 if _field_layout_mode()>0 else 224)
 	var right := _col(cols, 0.0, 8)
 	var look: Dictionary = game.flags.look
 	var outfits := {}
@@ -1736,7 +1735,7 @@ func _classic_wardrobe() -> void:
 	for entry in [["Outfit", "outfit", outfits], ["Hat", "hat", hats]]:
 		hud._heading(right, entry[0], 17)
 		var r := GridContainer.new()
-		r.columns = 2 if _field_layout_mode()>0 or hud.touch.active else (3 if entry[1] == "outfit" else 4)
+		r.columns = 2 if _field_layout_mode()>0 else (3 if entry[1] == "outfit" else 4)
 		right.add_child(r)
 		for id in entry[2]:
 			_button(r, entry[2][id], func(): wear(entry[1], id), 150.0, look.get(entry[1], "") != id)
@@ -1744,7 +1743,7 @@ func _classic_wardrobe() -> void:
 	if not earned.is_empty():
 		hud._heading(right, "Regalia", 17)
 		var grid := GridContainer.new()
-		grid.columns = 2 if _field_layout_mode()>0 or hud.touch.active else 4
+		grid.columns = 2 if _field_layout_mode()>0 else 4
 		right.add_child(grid)
 		var choices := {"": "Current class", "none": "None"}
 		for id in earned:
@@ -1754,7 +1753,7 @@ func _classic_wardrobe() -> void:
 	var Sky = preload("res://scripts/cloudgrove.gd")
 	hud._heading(right, "Cloudgrove dyes  -  %s (%d)" % [Sky.rank(int(game.flags.sky_rep)), int(game.flags.sky_rep)], 17)
 	var dyes := GridContainer.new()
-	dyes.columns = 2 if _field_layout_mode()>0 or hud.touch.active else 3
+	dyes.columns = 2 if _field_layout_mode()>0 else 3
 	right.add_child(dyes)
 	_button(dyes, "Undyed", func(): wear("dye", ""), 150.0, look.get("dye", "") != "")
 	for id in Sky.DYES:

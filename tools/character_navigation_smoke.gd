@@ -74,6 +74,13 @@ func _run()->void:
 	panel.attribute_buttons.might[0].pressed.emit()
 	check("stat - refunds exactly one",Skills.attr(build,"might")==0 and Skills.attr_points(build,game.player.level)==points)
 	await fit_check("stats",panel.scroll_box)
+	check("matrix present",is_instance_valid(panel.stat_matrix) and panel.stat_matrix.is_visible_in_tree() and panel.matrix_values.size()==6)
+	check("matrix reflects live bonuses",panel.stat_matrix.now==preload("res://scripts/graphs.gd").shares(preload("res://scripts/graphs.gd").snapshot(game)))
+	if not panel._narrow():
+		var view:Rect2=panel.scroll_box.get_global_rect()
+		check("matrix above fold",view.encloses(panel.stat_matrix.get_global_rect()))
+		check("attribute controls above fold",panel.attribute_buttons.vigor[1].get_global_rect().end.y<=view.end.y+2)
+		check("matrix alongside attributes",panel.stat_matrix.global_position.x>panel.attribute_buttons.vigor[1].global_position.x)
 	var nav_y:float=panel.nav_strip.global_position.y
 	panel.scroll_box.scroll_vertical=400
 	await process_frame
@@ -89,7 +96,10 @@ func _run()->void:
 	await shot(dir,"skills")
 	await press(panel,Skills.base(game.player.class_id,"0").name)
 	check("inspect does not spend",build==before)
-	if mobile:check("detail and back",panel.ability_section=="inspect" and is_instance_valid(button(panel,"Back to skills")))
+	if not panel._narrow():
+		check("wide skills master detail",panel.ability_section=="browse" and is_instance_valid(button(panel,"5")) and button(panel,"Back to skills")==null)
+		check("equip above fold",panel.scroll_box.get_global_rect().encloses(button(panel,"5").get_global_rect()))
+	if panel._narrow():check("detail and back",panel.ability_section=="inspect" and is_instance_valid(button(panel,"Back to skills")))
 	await fit_check("skill detail",panel.scroll_box)
 	await shot(dir,"skill-detail")
 	await press(panel,"5")
@@ -97,7 +107,7 @@ func _run()->void:
 	var rank:int=int(build.ranks.get("0",0))
 	await press(panel,"Upgrade rank (1 point)")
 	check("explicit upgrade",int(build.ranks.get("0",0))==rank+1)
-	if mobile:
+	if panel._narrow():
 		await press(panel,"Back to skills")
 		check("back to browse",panel.ability_section=="browse")
 		await press(panel,Skills.base(game.player.class_id,"0").name)
