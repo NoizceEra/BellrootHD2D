@@ -76,7 +76,9 @@ func _run()->void:
 	verify("cone matches front vs side/rear",PATTERNS.contains(spec,origin,Vector3.LEFT,origin+Vector3.LEFT*2.0) and not PATTERNS.contains(spec,origin,Vector3.LEFT,origin+Vector3.BACK*2.0) and not PATTERNS.contains(spec,origin,Vector3.LEFT,origin+Vector3.RIGHT*2.0))
 	game.dungeon._move(origin+Vector3.LEFT*2.0)
 	foe.slam_cd=0.0
+	foe.facing=Pixel.dir_from(Vector2.RIGHT)
 	await frames(4)
+	verify("first wind-up faces locked cone",foe.facing==Pixel.dir_from(Vector2.LEFT))
 	verify("real first wind-up",foe.winding>1.0 and game.combat.find_child("FallingDripglassBead",true,false)!=null)
 	var life:float=game.player.hp
 	await create_timer(.55).timeout

@@ -410,6 +410,9 @@ func _process_dripglass(delta:float)->void:
 		return
 	target=f
 	if slam_cd>0.0:return
+	var aim:=Vector2(f.global_position.x-home.x,f.global_position.z-home.z)
+	if aim.length_squared()>0.0001:
+		facing=Pixel.dir_from(aim)
 	var spec:=preload("res://scripts/underroot/attack_patterns.gd").spec("dripglass_choir")
 	slam_cd=spec.cd
 	winding=spec.delay
