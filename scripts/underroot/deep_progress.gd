@@ -5,11 +5,25 @@ var done:Dictionary={}
 var bag:Dictionary={}
 var collected:Dictionary={}
 var defeated:Dictionary={}
+var exchanged:Dictionary={}
+const BARTER:={"resin":{"cost":"silt_pearl","count":1,"item":"lantern_resin"},"fibre":{"cost":"rootglass","count":1,"item":"reed_fibre"}}
 func reset()->void:
 	done.clear()
 	bag.clear()
 	collected.clear()
 	defeated.clear()
+	exchanged.clear()
+func can_exchange(id:String)->bool:
+	if not BARTER.has(id) or exchanged.has(id):return false
+	var offer:Dictionary=BARTER[id]
+	return int(bag.get(offer.cost,0))>=offer.count
+func exchange(id:String)->bool:
+	if not can_exchange(id):return false
+	var offer:Dictionary=BARTER[id]
+	bag[offer.cost]=int(bag[offer.cost])-offer.count
+	bag[offer.item]=int(bag.get(offer.item,0))+1
+	exchanged[id]=true
+	return true
 func can_craft(id:String)->bool:
 	if not C.RECIPES.has(id):return false
 	var recipe:Dictionary=C.RECIPES[id]

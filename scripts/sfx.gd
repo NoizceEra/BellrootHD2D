@@ -21,6 +21,10 @@ const REGION_THEMES := {
 	"willowmere":[220.0,293.7,349.2,440.0,392.0,349.2,293.7,261.6],
 	"heights":[261.6,329.6,392.0,523.3,440.0,392.0,329.6,293.7],
 	"depths":[130.8,155.6,196.0,233.1,196.0,155.6,116.5,130.8],
+	"root_hearth":[196.0,246.94,293.66,329.63,293.66,246.94,220.0,196.0],
+	"root_water":[174.61,261.63,293.66,349.23,329.63,261.63,220.0,174.61],
+	"root_memorial":[164.81,196.0,246.94,293.66,246.94,220.0,196.0,164.81],
+	"root_machine":[130.81,196.0,261.63,293.66,261.63,207.65,196.0,130.81],
 }
 var next := 0
 
@@ -96,6 +100,10 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
+	if zone in ["Rootside Refuge","Silt Accord"]:return "root_hearth"
+	if zone in ["Lower Survey Landing","Lumenwater Trail"]:return "root_water"
+	if zone=="Hushbell Hollow":return "root_memorial"
+	if zone in ["Brass Archive","Mnemonic Annex","Lantern Vault"]:return "root_machine"
 	if zone in ["Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall"]:return "lebellia"
 	if zone=="Cloudgrove":return "cloudgrove"
 	if zone=="Willowmere":
@@ -120,13 +128,17 @@ func _regional_stream(key:String)->AudioStream:
 func _ambient(key := "village") -> AudioStreamWAV:
 	var melody: Array = REGION_THEMES.get(key, REGION_THEMES.village)
 	var out := PackedFloat32Array()
-	var each := int((1.2 if key=="village" else 0.6) * RATE)
+	var each := int((1.2 if key=="village" or key.begins_with("root_") else 0.6) * RATE)
 	for k in melody.size():
 		for i in each:
 			var t := float(i) / each
 			var env := sin(PI * t)
 			var pad := sin(TAU * (110.0 if key=="village" else melody[0]*0.5) * (k * each + i) / RATE) * 0.04 * sin(PI * float(k*each+i)/(melody.size()*each))
-			out.append(pad + sin(TAU * melody[k] * i / RATE) * 0.07 * env + sin(TAU * melody[k] * 2.0 * i / RATE) * 0.015 * env)
+			var extra:=0.0
+			if key.begins_with("root_"):
+				var t_sec:=float(i)/RATE
+				extra=(sin(TAU*melody[k]*1.5*t_sec)*.028+sin(TAU*melody[k]*2.76*t_sec)*.012*exp(-t_sec*3.0))*env
+			out.append(pad + sin(TAU * melody[k] * i / RATE) * 0.07 * env + sin(TAU * melody[k] * 2.0 * i / RATE) * 0.015 * env + extra)
 	return _wav(out, true)
 
 func set_region(zone: String) -> void:
@@ -187,6 +199,7 @@ func play(name: String) -> void:
 		match name:
 			"steamveil":streams[name]=_notes([523.0,698.5,932.3],.075,.18)
 			"cinderwind":streams[name]=_notes([392.0,587.3,784.0],.065,.20)
+			"unaa_awake":streams[name]=_notes([261.63,392.0,523.25,659.25],.19,.13)
 			_:return
 	var p := players[next]
 	next = (next + 1) % players.size()

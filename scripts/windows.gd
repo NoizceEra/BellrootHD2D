@@ -123,6 +123,9 @@ func _process(_delta: float) -> void:
 	if mode=="unaa_archive" and not game.unaa_archive_allowed():
 		close()
 		return
+	if mode=="underroot_provisions" and not game.underroot_provisions_allowed():
+		close()
+		return
 	if mode=="underroot_workbench" and not game.underroot_workbench_allowed():
 		close()
 		return
@@ -160,7 +163,7 @@ func _window_stamp()->String:
 		base+="|%s|%s|%s|%s" % [game.flags.chorlings,game.flags.dew,game.flags.get("chorling_bond",{}),ChorlingProfiles.stance(game.flags)]
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
-	if mode=="underroot_workbench":base+="|%s" % str(game.deep_progress.bag)
+	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s" % str(game.deep_progress.bag)
 	if mode=="unaa_archive":base+="|%s" % str(game.flags.get("underroot_unaa",{}))
 	return base
 
@@ -170,7 +173,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","underroot_provisions":"Tiller Moss | Survey supplies","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -200,6 +203,7 @@ func redraw() -> void:
 		"willow_shop": _willow_shop()
 		"lebellia": _lebellia()
 		"underroot_workbench": _underroot_workbench()
+		"underroot_provisions": _underroot_provisions()
 		"unaa_archive": _unaa_archive()
 		"unaa_preserve": _unaa_preserve()
 		"wardrobe": _wardrobe()
@@ -227,6 +231,17 @@ func _unaa_archive()->void:
 		_text(body,"Source: "+row.source+"\nObserved: "+row.observed+"\nUncertain: "+row.uncertainty,14,Color("d7c6ab"),340.0)
 	var goal:Array=game.unaa_goal()
 	if not goal.is_empty():_text(body,"Next: "+str(goal[2]),15,Color("ffe08a"),340.0)
+	_button(body,"Close",close,160.0)
+
+func _underroot_provisions()->void:
+	if not game.underroot_provisions_allowed():return
+	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	_text(body,"Expedition barter only. One exchange per offer per survey; no permanent items or Chimes.",14,Color("d7c6ab"),340.0)
+	for id in game.deep_progress.BARTER:
+		var offer:Dictionary=game.deep_progress.BARTER[id]
+		var key:String=id
+		_text(body,"%s for %d %s" % [catalog.ITEMS[offer.item].name,offer.count,catalog.ITEMS[offer.cost].name],15,Color("ffe08a"),340.0)
+		_button(body,"Exchange "+catalog.ITEMS[offer.item].name,func():game.underroot_exchange(key),280.0,game.deep_progress.can_exchange(id))
 	_button(body,"Close",close,160.0)
 
 func _underroot_workbench()->void:

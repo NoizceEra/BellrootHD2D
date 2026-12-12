@@ -52,9 +52,9 @@ static func build(id:String,lite:bool)->Node3D:
 	n.name="Deep_"+id
 	var is_water:=id=="underroot_lumenwater"
 	var is_accord:=id=="underroot_accord"
-	var stone:=P.material(Color("#3d5554") if is_water else Color("#635449") if is_accord else Color("#38434f"))
+	var stone:=Hollow.tex("stone",Color("#74938e") if is_water else Color("#a5947d") if is_accord else Color("#8491a5"),Vector3(15,10,1))
 	var rock:=P.material(Color("#283f40") if is_water else Color("#493e39") if is_accord else Color("#252c39"))
-	var road:=P.material(Color("#9b927b") if is_accord else Color("#829b96"))
+	var road:=Hollow.tex("stone",Color("#c6b596") if is_accord else Color("#a4b7b0"),Vector3(10,2,1))
 	var glow:=P.material(Color("#84dfc9") if is_water else Color("#f2bb77"),.65)
 	var brass:=P.material(Color("#ad8855"))
 	var water:=P.material(Color("#306d79"),.19)

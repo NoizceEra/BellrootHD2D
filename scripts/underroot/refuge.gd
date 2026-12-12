@@ -37,7 +37,8 @@ static func interior(n:Node3D,a:Vector3,id:String,wall:Material,roof:Material,pa
 	Props.box(root,Vector3(0,1.12,-3.75),Vector3(1.55,.12,.55),brass)
 	var l:=Label3D.new()
 	l.text="Rest at the hearth" if id=="rest" else "Read the survey archive"
-	l.position=Vector3(0,1.9,-2.1)
+	l.position=Vector3(0,1.8,-3.6)
+	l.visibility_range_end=6.0
 	l.font_size=32
 	l.pixel_size=.009
 	l.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -46,11 +47,11 @@ static func interior(n:Node3D,a:Vector3,id:String,wall:Material,roof:Material,pa
 static func build(lite:bool=false)->Node3D:
 	var n:=Node3D.new()
 	n.name="RootsideRefugePrototype"
-	var floor_mat:=Props.material(Color("#384d40"))
+	var floor_mat:=preload("res://scripts/underroot/hushbell.gd").tex("stone",Color("#728477"),Vector3(14,10,1))
 	var wall:=Props.material(Color("#3f3a36"))
-	var timber:=Props.material(Color("#765441"))
-	var roof:=Props.material(Color("#596e59"))
-	var path:=Props.material(Color("#a88d65"))
+	var timber:=preload("res://scripts/underroot/hushbell.gd").tex("wood",Color("#c5a17c"),Vector3(2,2,1))
+	var roof:=preload("res://scripts/underroot/hushbell.gd").tex("slate",Color("#8da28b"),Vector3(2,2,1))
+	var path:=preload("res://scripts/underroot/hushbell.gd").tex("stone",Color("#c3ad8d"),Vector3(5,2,1))
 	var brass:=Props.material(Color("#e9be79"),.35)
 	Landing.solid(n,Vector3(0,-.35,0),Vector3(40,.7,26),floor_mat)
 	for side in [-1,1]:
@@ -70,7 +71,8 @@ static func build(lite:bool=false)->Node3D:
 		Props.box(n,a+Vector3(0,.05,2.2),Vector3(2.4,.10,5.0),path)
 		var label:=Label3D.new()
 		label.text=str(id).replace("_"," ").capitalize()
-		label.position=a+Vector3(0,2.6,.2)
+		label.position=a+Vector3(0,3.2,-.4)
+		label.outline_size=7
 		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		label.font_size=40
 		label.pixel_size=.009

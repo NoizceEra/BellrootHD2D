@@ -474,6 +474,14 @@ func underroot_region_allowed(id:String)->bool:
 	if id=="underroot_vault":return vault_ready()
 	return true
 
+var refuge_shift:=0
+var refuge_shift_timer:=0.0
+func underroot_provisions_allowed()->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var life=preload("res://scripts/underroot/refuge_life.gd")
+	return underroot_region_allowed("underroot_refuge") and started and player.alive and not in_combat() and not dungeon.inside() and routes.at(player.global_position)=="underroot_refuge" and life.nearby(player.global_position-routes.CENTERS.underroot_refuge+Vector3.UP*.65,refuge_shift)=="provisions"
+func underroot_exchange(id:String)->bool:
+	return underroot_provisions_allowed() and deep_progress.exchange(id)
 func underroot_rest()->bool:
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var refuge=preload("res://scripts/underroot/refuge.gd")
@@ -593,6 +601,7 @@ func unaa_interact_machine()->bool:
 		return true
 	deep_progress.bag.erase("repair_key")
 	unaa_sync()
+	sfx.play("unaa_awake")
 	hud.show_dialog(UNAA.NAME,UNAA.BOOT)
 	return true
 func unaa_goal()->Array:
@@ -695,8 +704,10 @@ func underroot_interact()->bool:
 			else:hud.show_dialog("Reader Vale","Keep your survey notes safe. The old routes have more than one account.")
 			return true
 		var life=preload("res://scripts/underroot/refuge_life.gd")
-		var resident:=life.nearby(player.global_position-routes.CENTERS[id]+Vector3.UP*.65,0)
-		if resident!="":
+		var resident:=life.nearby(player.global_position-routes.CENTERS[id]+Vector3.UP*.65,refuge_shift)
+		if resident=="provisions":
+			hud.windows.open("underroot_provisions")
+		elif resident!="":
 			hud.show_dialog(life.PEOPLE[resident].name,life.PEOPLE[resident].speech)
 	elif id=="underroot_hushbell":
 		var hollow=preload("res://scripts/underroot/hushbell.gd")
@@ -1696,6 +1707,13 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		hud.refresh(delta)
 		return
+	if started and is_instance_valid(player) and underroot_region_allowed("underroot_refuge") and preload("res://scripts/underroot/routes.gd").at(player.global_position)=="underroot_refuge":
+		refuge_shift_timer+=delta
+		if refuge_shift_timer>=45.0 and hud.windows.mode!="underroot_provisions":
+			refuge_shift_timer=0.0
+			refuge_shift=1-refuge_shift
+			var entry:Dictionary=world.region_stream.live.get("underroot_refuge",{})
+			if is_instance_valid(entry.get("root")):preload("res://scripts/underroot/refuge_life.gd").update_shift(entry.root,refuge_shift)
 	trauma = maxf(0.0, trauma - delta * 1.2)
 	# Elder Wren breathes and turns to whoever is close
 	var to: Vector3 = player.global_position - villager.position
