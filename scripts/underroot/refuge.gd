@@ -69,6 +69,12 @@ static func build(lite:bool=false)->Node3D:
 			Props.mesh(n,cap,a+Vector3(0,2.8,-2.2),roof)
 			Props.box(n,a+Vector3(0,1.15,-.24),Vector3(1.2,1.8,.15),brass)
 		Props.box(n,a+Vector3(0,.05,2.2),Vector3(2.4,.10,5.0),path)
+		# Distinct visual inlays lead from the central road to each service.
+		# These sit above the authored floor and add no navigation collision.
+		var accent:=Props.material(Color("#d9a35f") if id=="rest_hall" else (Color("#88c5b2") if id=="provisions" else Color("#b8a6cf")),.12)
+		for side in [-1,1]:
+			Props.box(n,a+Vector3(side*1.05,.115,2.1),Vector3(.13,.025,3.5),accent)
+		Props.box(n,a+Vector3(0,.12,.7),Vector3(1.6,.025,.25),accent)
 		var label:=Label3D.new()
 		label.text=str(id).replace("_"," ").capitalize()
 		label.position=a+Vector3(0,3.2,-.4)

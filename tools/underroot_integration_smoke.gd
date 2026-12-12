@@ -90,7 +90,7 @@ func _run()->void:
 		await physics_frame
 		check("only refuge resident",g.world.region_stream.live.has(Routes.IDS[1]) and not g.world.region_stream.live.has(Routes.IDS[0]))
 		var group:Node=g.world.region_stream.live[Routes.IDS[1]].root
-		check("five dressed residents",group.find_children("RegionalGarment","Sprite3D",true,false).size()==5)
+		check("eight dressed residents",group.find_children("RegionalGarment","Sprite3D",true,false).size()==8)
 		for resident in preload("res://scripts/underroot/refuge_life.gd").PEOPLE:
 			check("unique resident "+resident,group.find_children("Resident_"+resident,"Node3D",true,false).size()==1)
 		check("return landing "+str(cycle),g.underroot_route(Routes.IDS[0]))

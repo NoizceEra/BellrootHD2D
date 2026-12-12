@@ -140,7 +140,7 @@ func _install(id:String,arrival:Vector3)->void:
 		"landing":next=Landing.build(lite)
 		"refuge":
 			next=Refuge.build(lite)
-			Life.decorate(next,shift)
+			Life.decorate(next,shift,lite)
 		"lumenwater":next=_trail()
 		_:return
 	_dress(next,id)

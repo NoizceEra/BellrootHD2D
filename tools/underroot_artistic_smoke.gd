@@ -41,7 +41,7 @@ func _run()->void:
 		check("loop "+key,w.loop_mode==AudioStreamWAV.LOOP_FORWARD and w.loop_end==211680)
 		check("quiet seam "+key,abs(w.data.decode_s16(0))<8 and abs(w.data.decode_s16(w.data.size()-2))<8)
 		check("audio length "+key,w.data.size()==423360)
-	check("five residents",Life.PEOPLE.size()==5)
+	check("eight residents",Life.PEOPLE.size()==8)
 	if R.enabled():
 		check("charter",g.accept_underroot_charter())
 		check("landing",g.underroot_route(R.IDS[0]))

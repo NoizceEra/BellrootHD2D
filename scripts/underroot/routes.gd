@@ -70,7 +70,7 @@ static func build(id:String,lite:bool)->Node3D:
 		"underroot_landing":node=Landing.build(lite)
 		"underroot_refuge":
 			node=Refuge.build(lite)
-			Life.decorate(node,0)
+			Life.decorate(node,0,lite)
 		"underroot_hushbell":node=Hushbell.build(lite)
 		"underroot_vault":node=Vault.build(lite)
 		_:node=Deep.build(id,lite)

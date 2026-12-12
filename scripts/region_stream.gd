@@ -147,7 +147,7 @@ func ensure(id:String)->void:
 			var preview:=preload("res://scripts/underroot/routes.gd").build(id,Lite.on())
 			if preview==null:return
 			world.add_child(preview)
-			if id=="underroot_refuge":preload("res://scripts/underroot/refuge_life.gd").update_shift(preview,world.game.refuge_shift)
+			if id=="underroot_refuge":preload("res://scripts/underroot/refuge_life.gd").update_shift(preview,world.game.refuge_shift,world.game.refuge_shift_timer,world.game.hud.access_motion)
 		else:
 			world.build_arena(registry.entries[id].builder)
 		var nodes:=world.get_children().slice(first)

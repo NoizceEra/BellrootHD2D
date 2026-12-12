@@ -479,7 +479,7 @@ var refuge_shift_timer:=0.0
 func underroot_provisions_allowed()->bool:
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var life=preload("res://scripts/underroot/refuge_life.gd")
-	return underroot_region_allowed("underroot_refuge") and started and player.alive and not in_combat() and not dungeon.inside() and routes.at(player.global_position)=="underroot_refuge" and life.nearby(player.global_position-routes.CENTERS.underroot_refuge+Vector3.UP*.65,refuge_shift)=="provisions"
+	return underroot_region_allowed("underroot_refuge") and started and player.alive and not in_combat() and not dungeon.inside() and routes.at(player.global_position)=="underroot_refuge" and life.nearby(player.global_position-routes.CENTERS.underroot_refuge,refuge_shift,refuge_shift_timer)=="provisions"
 func underroot_exchange(id:String)->bool:
 	return underroot_provisions_allowed() and deep_progress.exchange(id)
 func underroot_rest()->bool:
@@ -773,10 +773,10 @@ func underroot_interact()->bool:
 			return true
 		if refuge.at_service("archive",local):
 			if unaa_awake():hud.windows.open("unaa_archive")
-			else:hud.show_dialog("Reader Vale","Keep your survey notes safe. The old routes have more than one account.")
+			else:hud.windows.open("journal","",3)
 			return true
 		var life=preload("res://scripts/underroot/refuge_life.gd")
-		var resident:=life.nearby(player.global_position-routes.CENTERS[id]+Vector3.UP*.65,refuge_shift)
+		var resident:=life.nearby(player.global_position-routes.CENTERS[id],refuge_shift,refuge_shift_timer)
 		if resident=="provisions":
 			hud.windows.open("underroot_provisions")
 		elif resident!="":
@@ -1031,6 +1031,8 @@ func choose_class(id: String) -> void:
 
 func new_game(id: String) -> void:
 	navigator.reset()
+	refuge_shift=0
+	refuge_shift_timer=0.0
 	deep_progress.reset()
 	dungeon.leave(false)
 	player.level = 1
@@ -1695,6 +1697,8 @@ func load_game() -> bool:
 	if not d is Dictionary:
 		return false
 	navigator.reset()
+	refuge_shift=0
+	refuge_shift_timer=0.0
 	deep_progress.reset()
 	d["class"] = OLD_CLASSES.get(d.get("class", ""), d.get("class", ""))
 	if not Data.CLASSES.has(d["class"]):
@@ -1803,12 +1807,15 @@ func _process(delta: float) -> void:
 		hud.refresh(delta)
 		return
 	if started and is_instance_valid(player) and underroot_region_allowed("underroot_refuge") and preload("res://scripts/underroot/routes.gd").at(player.global_position)=="underroot_refuge":
-		refuge_shift_timer+=delta
-		if refuge_shift_timer>=45.0 and hud.windows.mode!="underroot_provisions":
-			refuge_shift_timer=0.0
-			refuge_shift=1-refuge_shift
-			var entry:Dictionary=world.region_stream.live.get("underroot_refuge",{})
-			if is_instance_valid(entry.get("root")):preload("res://scripts/underroot/refuge_life.gd").update_shift(entry.root,refuge_shift)
+		var life=preload("res://scripts/underroot/refuge_life.gd")
+		# Hold the schedule only during an actual service interaction, not a stale mode.
+		if not (hud.windows.visible and hud.windows.mode=="underroot_provisions"):
+			refuge_shift_timer+=clampf(delta,0.0,.25)
+			if refuge_shift_timer>=life.SHIFT_SECONDS:
+				refuge_shift_timer=0.0
+				refuge_shift=1-refuge_shift
+		var entry:Dictionary=world.region_stream.live.get("underroot_refuge",{})
+		if is_instance_valid(entry.get("root")):life.update_shift(entry.root,refuge_shift,refuge_shift_timer,hud.access_motion)
 	trauma = maxf(0.0, trauma - delta * 1.2)
 	# Elder Wren breathes and turns to whoever is close
 	var to: Vector3 = player.global_position - villager.position
