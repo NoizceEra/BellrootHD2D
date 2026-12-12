@@ -10,7 +10,7 @@ const deny=code=>({ok:false,code});
 const exact=(x,keys)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const token=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(x);
 const revision=x=>Number.isSafeInteger(x)&&x>=0;
-function createUnderrootCandidateAdapter(db,{exchange=false}={}){
+function createUnderrootCandidateAdapter(db,{exchange=false,economy=false}={}){
  if(typeof db?.query!=="function")throw Error("database query adapter required");
  async function one(sql,args){
   const rows=(await db.query(sql,args)).rows;
@@ -19,6 +19,7 @@ function createUnderrootCandidateAdapter(db,{exchange=false}={}){
  }
  return Object.freeze({
   ...(exchange?{exchange:(account,character,instance,req)=>one("SELECT travel_qa.exchange($1,$2,$3,$4,$5,$6) AS result",[account,character,instance,req.revision,req.requestId,req.offer])}:{}),
+  ...(economy?{economy:(account,character,instance,req)=>one("SELECT travel_qa.economy_action($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,req.revision,req.requestId,req.action,req.target])}:{}),
   snapshot:(account,character)=>one("SELECT travel_qa.snapshot($1,$2) AS result",[account,character]),
   travel:(account,character,instance,request)=>one("SELECT travel_qa.travel($1,$2,$3,$4,$5::jsonb) AS result",[account,character,instance,PROTOCOL,JSON.stringify(request)]),
   step:(account,character,instance,rev,dx,dz,ms)=>one("SELECT travel_qa.step($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,rev,dx,dz,ms])
@@ -43,6 +44,9 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
   }else if(type==="underroot_exchange"){
    if(!peer.underrootExclusive||typeof adapter.exchange!=="function")return deny("unauthorized");
    if(!exact(msg,["type","revision","requestId","offer"])||!revision(msg.revision)||!token(msg.requestId)||!["resin","fibre"].includes(msg.offer))return deny("invalid_request");
+  }else if(type==="underroot_economy"){
+   if(!peer.underrootExclusive||typeof adapter.economy!=="function")return deny("unauthorized");
+   if(!exact(msg,["type","revision","requestId","action","target"])||!revision(msg.revision)||!token(msg.requestId)||!["visit","craft","equip","unequip"].includes(msg.action)||typeof msg.target!=="string"||!/^[a-z_]{1,64}$/.test(msg.target))return deny("invalid_request");
   }else if(type==="underroot_input"){
    if(!exact(msg,["type","revision","seq","dx","dz"])||!revision(msg.revision)||!normalizeIntent(msg))return deny("invalid_input");
   }else return deny("invalid_request");
@@ -58,8 +62,8 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
    }
    const old=state.get(peer);
    if(!old||old.epoch!==epoch)return deny("snapshot_required");
-   if(type==="underroot_travel"||type==="underroot_exchange"){
-    const out=await (type==="underroot_travel"?adapter.travel(account,character,snap.instanceId,msg):adapter.exchange(account,character,snap.instanceId,msg));
+   if(type==="underroot_travel"||type==="underroot_exchange"||type==="underroot_economy"){
+    const out=await (type==="underroot_travel"?adapter.travel(account,character,snap.instanceId,msg):type==="underroot_exchange"?adapter.exchange(account,character,snap.instanceId,msg):adapter.economy(account,character,snap.instanceId,msg));
     if(!current())return null;
     old.at=clock();
     presence.commit(peer,out,current,send);
@@ -76,6 +80,6 @@ function createUnderrootCandidateController(adapter,{clock=()=>performance.now()
   }catch{return current()?deny("storage_unavailable"):null}
   finally{peer.underrootBusy=false;inflight.delete(character)}
  }
- return Object.freeze({handle,exchangeEnabled:typeof adapter.exchange==="function",forget:peer=>presence.forget(peer),tick:()=>presence.tick()});
+ return Object.freeze({handle,exchangeEnabled:typeof adapter.exchange==="function",economyEnabled:typeof adapter.economy==="function",forget:peer=>presence.forget(peer),tick:()=>presence.tick()});
 }
 module.exports={createUnderrootCandidateAdapter,createUnderrootCandidateController};

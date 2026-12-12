@@ -1492,6 +1492,8 @@ var qa_origin:=Vector3.ZERO
 var qa_last_result:Dictionary={}
 var qa_previous_physics:=true
 var qa_exchange_enabled:=false
+var qa_economy_enabled:=false
+var qa_economy:Dictionary={}
 var qa_supplies:Dictionary={}
 var qa_previous_shift:=0
 var qa_previous_shift_timer:=0.0
@@ -1523,6 +1525,8 @@ func qa_begin(fixture:Dictionary)->bool:
 	game.refuge_shift=0
 	game.refuge_shift_timer=0.0
 	qa_exchange_enabled=false
+	qa_economy_enabled=false
+	qa_economy.clear()
 	qa_supplies.clear()
 	qa_previous_physics=game.player.is_physics_processing()
 	game.player.set_physics_process(false)
@@ -1548,6 +1552,8 @@ func qa_end(reason:String="")->void:
 	if not qa_expedition:return
 	qa_failed=reason
 	qa_exchange_enabled=false
+	qa_economy_enabled=false
+	qa_economy.clear()
 	qa_supplies.clear()
 	qa_ready=false
 	qa_region=""
@@ -1592,6 +1598,24 @@ func qa_exchange(offer:String)->bool:
 	if not qa_can_exchange(offer):return false
 	return _qa_request({"type":"underroot_exchange","offer":offer,"revision":qa_revision,"requestId":"barter_%s_%s" % [qa_revision,Time.get_ticks_msec()]})
 
+func qa_economy_site()->String:
+	if not qa_ready or not qa_economy_enabled or not QA_ROUTES.CENTERS.has(qa_region):return ""
+	return preload("res://scripts/underroot/deep_catalog.gd").site_at(qa_region,game.player.global_position-QA_ROUTES.CENTERS[qa_region])
+
+func qa_can_craft(id:String)->bool:
+	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	if not qa_economy_enabled or not qa_pending.is_empty() or qa_economy_site()!="forge" or not "lantern_craft" in qa_economy.get("done",[]) or not catalog.RECIPES.has(id) or int(qa_supplies.get(id,0))!=0:return false
+	for mat in catalog.RECIPES[id]:
+		if int(qa_supplies.get(mat,0))<int(catalog.RECIPES[id][mat]):return false
+	return true
+
+func qa_economy_action(action:String,target:String)->bool:
+	if not qa_ready or not qa_economy_enabled:return false
+	if action=="visit":
+		if qa_economy_site()!=target:return false
+	elif qa_economy_site()!="forge":return false
+	return _qa_request({"type":"underroot_economy","action":action,"target":target,"revision":qa_revision,"requestId":"economy_%s_%s" % [qa_revision,Time.get_ticks_msec()]})
+
 func qa_travel_at_gate()->bool:
 	if not qa_ready or game.input_locked():return false
 	var target:=QA_ROUTES.next_at(game.player.global_position)
@@ -1622,6 +1646,31 @@ func _qa_apply_state(data:Dictionary)->bool:
 		for key in ["traded_resin","traded_fibre"]:
 			if not supplies.get(key) is bool:return false
 		qa_supplies=supplies.duplicate(true)
+	if qa_economy_enabled:
+		var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+		var arsenal=preload("res://scripts/underroot/arsenal.gd")
+		var economy:Variant=data.get("economy")
+		if not economy is Dictionary:return false
+		for key in qa_supplies:
+			if key in ["traded_resin","traded_fibre"]:continue
+			var v:Variant=qa_supplies[key]
+			if not catalog.ITEMS.has(key) or not (v is int or v is float) or not is_finite(float(v)) or int(v)!=v or v<0 or v>1000:return false
+		var valid_quests:Array=[]
+		for q in catalog.QUESTS:valid_quests.append(q.id)
+		for key in ["collected","done","crafted"]:
+			var values:Variant=economy.get(key)
+			var allowed:Array=catalog.GATHER.keys() if key=="collected" else (valid_quests if key=="done" else catalog.RECIPES.keys())
+			if not values is Array or values.size()>allowed.size():return false
+			var seen:Dictionary={}
+			for id in values:
+				if not id in allowed or seen.has(id):return false
+				seen[id]=true
+		var equipment:Variant=economy.get("equipped")
+		if not equipment is Dictionary or equipment.size()>3:return false
+		for slot in equipment:
+			var id:Variant=equipment[slot]
+			if not id is String or not arsenal.GEAR.has(id) or arsenal.GEAR[id].slot!=slot or not arsenal.compatible(id,game.player.class_id) or int(qa_supplies.get(id,0))!=1:return false
+		qa_economy=economy.duplicate(true)
 	qa_revision=int(rev)
 	qa_ready=true
 	if changed:
@@ -1661,6 +1710,7 @@ func _qa_receive(data:Dictionary)->void:
 			if qa_pending!="join" or not "underroot_qa_exclusive_v1" in data.get("features",[]):qa_end("exclusive capability missing");return
 			peer_id=str(data.get("id",""))
 			qa_exchange_enabled="underroot_qa_exchange_v1" in data.get("features",[])
+			qa_economy_enabled=qa_exchange_enabled and "underroot_qa_economy_v1" in data.get("features",[])
 			connected=true
 			connecting=false
 			qa_pending="account"
@@ -1687,6 +1737,10 @@ func _qa_receive(data:Dictionary)->void:
 				if not qa_ready or data.get("code") in ["unauthorized","storage_unavailable","stale_revision"]:qa_end(str(data.get("code","denied")))
 				return
 			if not _qa_apply_state(data):qa_end("invalid state");return
+			if data.get("action")=="underroot_economy":
+				if qa_economy_site()=="forge" and "lantern_craft" in qa_economy.get("done",[]) and not game.hud.windows.visible:
+					game.hud.windows.open("underroot_workbench")
+				else:game.hud.toast("Expedition record updated")
 			_qa_apply_view(qa_view)
 			qa_send_at=Time.get_ticks_msec()+100
 		"error":

@@ -178,7 +178,7 @@ func _window_stamp()->String:
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
 	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s|%s" % [str(game.deep_progress.bag),str(game.deep_progress.equipped)]
-	if mode=="underroot_provisions" and game.shared_presence.qa_expedition:base+="|%s|%s" % [game.shared_presence.qa_supplies,game.shared_presence.qa_pending]
+	if mode in ["underroot_provisions","underroot_workbench"] and game.shared_presence.qa_expedition:base+="|%s|%s|%s" % [game.shared_presence.qa_supplies,game.shared_presence.qa_pending,game.shared_presence.qa_economy]
 	if mode=="journal" and game.underroot_route_allowed():base+="|"+str(game.deep_progress.journal.size())+"|"+str(game.vault_stage())
 	if mode=="unaa_archive":base+="|%s|%s|%s" % [str(game.flags.get("underroot_unaa",{})),str(game.flags.get("underroot_roads",{})),game.navigator.mode]
 	return base
@@ -291,6 +291,26 @@ func _underroot_workbench()->void:
 		_text(body,"Return to the Accord workbench.",14,Color("d7c6ab"),340.0)
 		return
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	if game.shared_presence.qa_expedition:
+		var p:Node=game.shared_presence
+		var arsenal=preload("res://scripts/underroot/arsenal.gd")
+		var count:int=p.qa_economy.get("crafted",[]).size()
+		_text(body,"Shared expedition satchel - %d recipes crafted. Gear is recorded for the expedition; shared combat is not enabled." % count,14,Color("d7c6ab"),340.0)
+		for id in catalog.RECIPES:
+			var recipe_id:String=id
+			var costs:Array[String]=[]
+			for mat in catalog.RECIPES[id]:
+				costs.append("%s %d/%d" % [catalog.ITEMS[mat].name,int(p.qa_supplies.get(mat,0)),catalog.RECIPES[id][mat]])
+			_text(body,catalog.ITEMS[id].name+" - "+", ".join(costs),14,Color("d7c6ab"),340.0)
+			_button(body,"Craft "+catalog.ITEMS[id].name,func():game.underroot_craft(recipe_id),280.0,p.qa_can_craft(id))
+			if arsenal.GEAR.has(id) and int(p.qa_supplies.get(id,0))==1:
+				var slot:String=arsenal.GEAR[id].slot
+				if p.qa_economy.get("equipped",{}).get(slot,"")==id:
+					_button(body,"Unequip "+catalog.ITEMS[id].name,func():game.underroot_unequip(slot),280.0,p.qa_pending.is_empty())
+				else:
+					_button(body,"Equip "+catalog.ITEMS[id].name,func():game.underroot_equip(recipe_id),280.0,p.qa_pending.is_empty() and arsenal.compatible(id,game.player.class_id))
+		_button(body,"Close",close,160.0)
+		return
 	_text(body,"Expedition satchel. Regional gear stays separate from normal inventory.",14,Color("d7c6ab"),340.0)
 	_text(body,"%s | %d unique recipes crafted" % [game.deep_progress.profession_title(),game.deep_progress.profession_count()],15,Color("ffe08a"),340.0)
 	if game.underroot_persistence_enabled():

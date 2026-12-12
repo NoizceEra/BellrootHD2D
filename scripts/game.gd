@@ -713,6 +713,7 @@ func underroot_goal(current:String,dest:String,local:Vector3,caption:String)->Ar
 	if next=="":return ["Deep Accord survey","No surveyed path to "+routes.NAMES.get(dest,dest),player.global_position]
 	return ["Deep Accord survey","Via "+routes.NAMES[next]+" — "+caption,routes.arrival(current,next)]
 func underroot_workbench_allowed()->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_economy_enabled and shared_presence.qa_economy_site()=="forge" and "lantern_craft" in shared_presence.qa_economy.get("done",[])
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 	var id:="underroot_accord"
@@ -730,10 +731,13 @@ func underroot_gear_active()->bool:
 	var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
 	return region!="" and underroot_region_allowed(region)
 func underroot_equip(id:String)->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_economy_action("equip",id)
 	return underroot_workbench_allowed() and deep_progress.equip(id,player.class_id)
 func underroot_unequip(slot:String)->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_economy_action("unequip",slot)
 	return underroot_workbench_allowed() and deep_progress.unequip(slot)
 func underroot_craft(id:String)->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_economy_action("craft",id)
 	if not underroot_workbench_allowed():return false
 	return deep_progress.craft(id)
 func spawn_deep_foes(id:String,group:Node3D)->void:
@@ -1528,6 +1532,13 @@ func quest_info() -> Array:
 func nearby_prompt() -> String:
 	if input_locked():
 		return ""
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
+		if not shared_presence.qa_ready:return ""
+		if shared_presence.qa_exchange_enabled and underroot_provisions_allowed():return "[E]  Tiller Moss - supplies"
+		var site:String=shared_presence.qa_economy_site()
+		if site!="":return "[E]  "+preload("res://scripts/underroot/deep_catalog.gd").SITES[shared_presence.qa_region][site].name
+		var target_id:String=preload("res://scripts/underroot/routes.gd").next_at(player.global_position)
+		return "[E]  Travel to "+str(preload("res://scripts/underroot/routes.gd").NAMES.get(target_id,"")) if target_id in preload("res://scripts/underroot/routes.gd").IDS else ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
 	var lead:=navigator_lead()
@@ -1603,6 +1614,10 @@ func interact() -> void:
 			hud.close_menus()
 		elif shared_presence.qa_exchange_enabled and underroot_provisions_allowed() and not input_locked():
 			hud.windows.open("underroot_provisions")
+		elif shared_presence.qa_economy_enabled and not input_locked() and shared_presence.qa_economy_site()!="":
+			var site:String=shared_presence.qa_economy_site()
+			if underroot_workbench_allowed():hud.windows.open("underroot_workbench")
+			else:shared_presence.qa_economy_action("visit",site)
 		else:shared_presence.qa_travel_at_gate()
 		return
 	if is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending):return

@@ -1,0 +1,306 @@
+{
+  "gather": {
+    "salvage": {
+      "brass_fragment": 3,
+      "spring_coil": 2
+    },
+    "spring": {
+      "lantern_resin": 2,
+      "reed_fibre": 3,
+      "rootglass": 2,
+      "silt_pearl": 2
+    }
+  },
+  "gear": {
+    "accord_blades": {
+      "kit": "blades",
+      "slot": "weapon"
+    },
+    "brassward_helm": {
+      "kit": "",
+      "slot": "armor"
+    },
+    "hollow_maul": {
+      "kit": "hammer",
+      "slot": "weapon"
+    },
+    "memory_charm": {
+      "kit": "",
+      "slot": "accessory"
+    },
+    "ratchet_bow": {
+      "kit": "bow",
+      "slot": "weapon"
+    },
+    "rootglass_hook": {
+      "kit": "windhook",
+      "slot": "weapon"
+    },
+    "rootglass_sabre": {
+      "kit": "blades",
+      "slot": "weapon"
+    },
+    "siltbound_staff": {
+      "kit": "bellstaff",
+      "slot": "weapon"
+    },
+    "siltguard_mail": {
+      "kit": "",
+      "slot": "armor"
+    },
+    "veilcoat": {
+      "kit": "",
+      "slot": "armor"
+    }
+  },
+  "items": {
+    "accord_blades": {
+      "kind": "weapon",
+      "name": "Accord Twin Blades",
+      "role": "dual sidegrade"
+    },
+    "accord_lantern": {
+      "kind": "utility",
+      "name": "Accord Lantern"
+    },
+    "bone_dust": {
+      "kind": "material",
+      "name": "Pale Bone Dust"
+    },
+    "brass_fragment": {
+      "kind": "material",
+      "name": "Brass Fragment"
+    },
+    "brassward_helm": {
+      "kind": "armor",
+      "name": "Brassward Helm",
+      "role": "utility"
+    },
+    "hollow_maul": {
+      "kind": "weapon",
+      "name": "Hollow Maul",
+      "role": "heavy sidegrade"
+    },
+    "lantern_resin": {
+      "kind": "material",
+      "name": "Lantern Resin"
+    },
+    "memory_charm": {
+      "kind": "accessory",
+      "name": "Memory Charm"
+    },
+    "memory_thread": {
+      "kind": "material",
+      "name": "Memory Thread"
+    },
+    "ratchet_bow": {
+      "kind": "weapon",
+      "name": "Ratchet Bow",
+      "role": "ranged sidegrade"
+    },
+    "reed_fibre": {
+      "kind": "material",
+      "name": "Reed Fibre"
+    },
+    "repair_key": {
+      "kind": "quest",
+      "name": "Harmonic Repair Key"
+    },
+    "rootglass": {
+      "kind": "material",
+      "name": "Rootglass"
+    },
+    "rootglass_hook": {
+      "kind": "weapon",
+      "name": "Rootglass Hook",
+      "role": "windhook sidegrade"
+    },
+    "rootglass_sabre": {
+      "kind": "weapon",
+      "name": "Rootglass Sabre",
+      "role": "melee sidegrade"
+    },
+    "silt_pearl": {
+      "kind": "material",
+      "name": "Silt Pearl"
+    },
+    "silt_salve": {
+      "kind": "consumable",
+      "name": "Silt Salve"
+    },
+    "siltbound_staff": {
+      "kind": "weapon",
+      "name": "Siltbound Staff",
+      "role": "cast sidegrade"
+    },
+    "siltguard_mail": {
+      "kind": "armor",
+      "name": "Siltguard Mail",
+      "role": "guard"
+    },
+    "spring_coil": {
+      "kind": "material",
+      "name": "Spring Coil"
+    },
+    "veilcoat": {
+      "kind": "armor",
+      "name": "Veilweaver Coat",
+      "role": "mobility"
+    }
+  },
+  "quests": [
+    {
+      "id": "accord_witness",
+      "name": "An Accord Older Than Roads",
+      "region": "underroot_accord",
+      "requires": [],
+      "site": "marl",
+      "speech": "The old rat surveyors and our springkeepers rebuilt the flood gates together. Ask Rook what he remembers."
+    },
+    {
+      "id": "rat_testimony",
+      "name": "Two Ledgers",
+      "region": "underroot_accord",
+      "requires": [
+        "accord_witness"
+      ],
+      "site": "rook",
+      "speech": "We have two copies of the same treaty, but neither names its first witnesses. Take both accounts, not a verdict."
+    },
+    {
+      "id": "lumen_sample",
+      "name": "A Light for the Lower Road",
+      "region": "underroot_lumenwater",
+      "requires": [
+        "rat_testimony"
+      ],
+      "site": "spring",
+      "speech": "Gather a fibre and resin here. The accord lantern is a practical tool, not a relic."
+    },
+    {
+      "craft": "accord_lantern",
+      "id": "lantern_craft",
+      "name": "The Shared Flame",
+      "region": "underroot_accord",
+      "requires": [
+        "lumen_sample"
+      ],
+      "site": "forge",
+      "speech": "The springkeepers and rat metalworkers still use this pattern. Carry it to the sealed machine gallery."
+    },
+    {
+      "id": "machine_record",
+      "name": "A Machine Without a Maker",
+      "region": "underroot_archive",
+      "requires": [
+        "lantern_craft"
+      ],
+      "site": "machine",
+      "speech": "The device repeats a rhythm. Its markings are unlike the known ledgers. Neither its maker nor its age is established."
+    },
+    {
+      "id": "report",
+      "name": "What the Roots Remember",
+      "region": "underroot_accord",
+      "requires": [
+        "machine_record"
+      ],
+      "site": "marl",
+      "speech": "We can preserve a copy without claiming we know who built it. Bring this account to Northwatch when the survey closes."
+    }
+  ],
+  "radius": 1.8,
+  "recipes": {
+    "accord_blades": {
+      "brass_fragment": 1,
+      "rootglass": 1
+    },
+    "accord_lantern": {
+      "lantern_resin": 1,
+      "reed_fibre": 1
+    },
+    "brassward_helm": {
+      "brass_fragment": 1,
+      "spring_coil": 1
+    },
+    "hollow_maul": {
+      "brass_fragment": 2,
+      "rootglass": 1
+    },
+    "memory_charm": {
+      "memory_thread": 1,
+      "silt_pearl": 1
+    },
+    "ratchet_bow": {
+      "reed_fibre": 2,
+      "spring_coil": 1
+    },
+    "repair_key": {
+      "brass_fragment": 1,
+      "spring_coil": 1
+    },
+    "rootglass_hook": {
+      "rootglass": 1,
+      "spring_coil": 1
+    },
+    "rootglass_sabre": {
+      "brass_fragment": 1,
+      "rootglass": 2
+    },
+    "silt_salve": {
+      "reed_fibre": 1,
+      "silt_pearl": 1
+    },
+    "siltbound_staff": {
+      "reed_fibre": 2,
+      "rootglass": 1
+    },
+    "siltguard_mail": {
+      "brass_fragment": 2,
+      "reed_fibre": 1
+    },
+    "veilcoat": {
+      "memory_thread": 2,
+      "reed_fibre": 1
+    }
+  },
+  "schema": 1,
+  "sites": {
+    "underroot_accord": {
+      "forge": [
+        950.0,
+        305.0
+      ],
+      "marl": [
+        942.0,
+        297.0
+      ],
+      "rook": [
+        958.0,
+        297.0
+      ]
+    },
+    "underroot_annex": {
+      "index": [
+        1058.0,
+        397.0
+      ]
+    },
+    "underroot_archive": {
+      "machine": [
+        950.0,
+        396.0
+      ],
+      "salvage": [
+        958.0,
+        405.0
+      ]
+    },
+    "underroot_lumenwater": {
+      "spring": [
+        750.0,
+        396.0
+      ]
+    }
+  }
+}

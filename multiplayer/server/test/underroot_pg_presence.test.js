@@ -73,7 +73,7 @@ async function connection(url){
 test("selected-world account binds real PostgreSQL expedition state, movement and reconnect",{skip:!enabled,timeout:150000},async()=>{
  const pooled=process.env.UR_QA_POOLED==="1";
  const pool=pooled?new (require("pg").Pool)({host:"127.0.0.1",port:55521,user:"ur_fixture",password:process.env.UR_POOL_PASSWORD,database:"postgres",max:6,connectionTimeoutMillis:5000,statement_timeout:12000}):null;
- const repo=pool?createWorldRepository(pool):repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(pool||bridge,{exchange:pooled});
+ const repo=pool?createWorldRepository(pool):repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(pool||bridge,{exchange:pooled,economy:pooled});
  const controller=createUnderrootCandidateController(adapter,{now:idp.now});
  const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:repo,oidcVerifier:idp.verifier,signingKey:"isolated-wave24-world-test-signing-key",underrootCandidate:controller});
  server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
@@ -98,8 +98,108 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
  async function seed(account,char,instance,memory){
   await psql("INSERT INTO travel_qa.characters(character_id,account_id,instance_id,revision,region,x,z,charter,memory) VALUES("+[char,account,instance].map(literal).join(",")+",0,'underroot_archive',966,400,true,"+literal(JSON.stringify(memory))+"::jsonb);",false);
  }
+  async function runNative(subject,character,expectedPeer=null,barter=false,mode=null){
+   const dir=fs.mkdtempSync(path.join(tmpdir(),"bellroot-pg-world-native-"));
+   try{
+    const file=path.join(dir,"fixture.json");
+    const config={url:"ws://127.0.0.1:"+server.address().port+"/world",token:idp.token(subject),character};
+    if(expectedPeer)config.peer=expectedPeer;if(mode)config.mode=mode;
+    fs.writeFileSync(file,JSON.stringify(config));
+   const out=await new Promise((resolve,reject)=>{
+    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script",mode?"res://tools/underroot_pg_economy_native.gd":barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
+    let log="";
+    child.stdout.on("data",x=>log+=x);child.stderr.on("data",x=>log+=x);
+    const timer=setTimeout(()=>{console.log(log.trim());child.kill();reject(Error("native probe timeout"))},mode==="forge"?75000:45000);
+    child.once("error",e=>{clearTimeout(timer);reject(e)});
+    child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
+   });
+    console.log(out.log.trim());
+    return out.code===0&&(mode?/NATIVE_PG_ECONOMY (8|14) checks, 0 failures/:barter?/NATIVE_PG_BARTER 15 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
+   }finally{fs.rmSync(dir,{recursive:true,force:true})}
+  }
+  async function exerciseEconomy(aid){
+   const spec=JSON.parse(fs.readFileSync(path.join(__dirname,"../content/underroot_economy_candidate.json"),"utf8"));
+   const ga=await repo.ensureAccount(idp.issuer,"economy"),gc=await repo.createCharacter(ga,"EconomyNative","bow");
+   await seed(ga,gc.character_id,"world-economy",[]);
+   const place=async(region,site,char=gc.character_id)=>{
+    const [x,z]=spec.sites[region][site];
+    await psql("UPDATE travel_qa.characters SET region="+literal(region)+",x="+x+",z="+z+" WHERE character_id="+literal(char)+";",false);
+   };
+   const action=(revision,action,target,requestId="e"+revision,account=ga,character=gc.character_id,instance="world-economy")=>adapter.economy(account,character,instance,{revision,action,target,requestId});
+   await place("underroot_accord","forge");
+   check("craft before lantern quest denied",(await action(0,"craft","ratchet_bow")).code==="quest_required");
+   check("forge before witnesses denied",(await action(0,"visit","forge")).code==="unavailable");
+   await place("underroot_accord","marl");
+   check("first witnessed quest",(await action(0,"visit","marl")).economy.done.includes("accord_witness"));
+   check("same visit receipt replay",(await action(0,"visit","marl")).replayed===true);
+   await place("underroot_accord","rook");
+   check("second witnessed quest",(await action(1,"visit","rook")).economy.done.includes("rat_testimony"));
+   await place("underroot_lumenwater","spring");
+   if(process.env.UR_QA_SQL_ONLY==="1"||process.env.UR_QA_FORGE_ONLY==="1"){
+    const out=await action(2,"visit","spring");
+    check("database spring yield and quest",out.ok&&out.supplies.reed_fibre===3&&out.supplies.lantern_resin===2&&out.economy.done.includes("lumen_sample"));
+   }else check("actual native gathers at spring",await runNative("economy",gc.character_id,null,false,"gather"));
+   await place("underroot_archive","salvage");
+   const salvage=await action(3,"visit","salvage");
+   check("actual catalog salvage yields",salvage.ok&&salvage.supplies.brass_fragment===3&&salvage.supplies.spring_coil===2);
+   check("no salvage farming",(await action(4,"visit","salvage")).code==="unavailable");
+   await place("underroot_accord","forge");
+   if(process.env.UR_QA_SQL_ONLY==="1"){
+    check("database quest lantern crafted",(await action(4,"visit","forge")).supplies.accord_lantern===1);
+    check("database bow crafted",(await action(5,"craft","ratchet_bow")).supplies.ratchet_bow===1);
+    check("database bow equipped",(await action(6,"equip","ratchet_bow")).economy.equipped.weapon==="ratchet_bow");
+    check("database bow unequipped",Object.keys((await action(7,"unequip","weapon")).economy.equipped).length===0);
+   }else check("actual native workbench crafts and equips",await runNative("economy",gc.character_id,null,false,"forge"));
+   const crafted=await adapter.snapshot(ga,gc.character_id);
+   check("both crafted items persist",crafted.revision===8&&crafted.supplies.ratchet_bow===1&&crafted.supplies.accord_lantern===1&&crafted.supplies.reed_fibre===0);
+   check("duplicate craft denied",(await action(8,"craft","ratchet_bow")).code==="unavailable");
+   check("remote site denied",(await action(8,"visit","salvage")).code==="out_of_range");
+   check("other account denied",(await action(8,"equip","ratchet_bow","other",aid)).code==="unauthorized");
+   check("other instance denied",(await action(8,"equip","ratchet_bow","other",ga,gc.character_id,"wrong")).code==="unauthorized");
+   check("missing owned item denied",(await action(8,"equip","hollow_maul")).code==="unavailable");
+   check("equip replay no duplication",(await action(8,"equip","ratchet_bow")).ok&&(await action(8,"equip","ratchet_bow")).replayed===true);
+   await place("underroot_archive","machine");
+   check("machine quest gated by crafted lantern",(await action(9,"visit","machine")).economy.done.includes("machine_record"));
+   await place("underroot_accord","marl");
+   check("six main survey quests complete",(await action(10,"visit","marl")).economy.done.length===6);
+   check("no repeated quest",(await action(11,"visit","marl")).code==="unavailable");
+   // Fixture-only ingredients test every original recipe, exact resource conservation and compatibility.
+   const ca2=await repo.ensureAccount(idp.issuer,"recipes"),cc=await repo.createCharacter(ca2,"RecipeSurvey","bow");
+   await seed(ca2,cc.character_id,"world-recipes",[]);
+   await place("underroot_accord","forge",cc.character_id);
+   await psql("INSERT INTO travel_qa.supplies(character_id,pearl,resin,rootglass,fibre,extra,done) VALUES("+literal(cc.character_id)+",100,100,100,100,"+literal(JSON.stringify({brass_fragment:100,memory_thread:100,bone_dust:100,spring_coil:100}))+"::jsonb,"+literal(JSON.stringify(["lantern_craft"]))+"::jsonb);",false);
+   const act=(revision,action,target,requestId="recipe"+revision)=>adapter.economy(ca2,cc.character_id,"world-recipes",{revision,action,target,requestId});
+   let rev=0;
+   for(const [item,cost] of Object.entries(spec.recipes)){
+    const before=await adapter.snapshot(ca2,cc.character_id);
+    const out=await act(rev,"craft",item);
+    check("exact recipe conservation "+item,out.ok&&out.revision===rev+1&&out.supplies[item]===1&&Object.entries(cost).every(([k,n])=>out.supplies[k]===before.supplies[k]-n));
+    rev++;
+   }
+   check("every recipe recorded",(await adapter.snapshot(ca2,cc.character_id)).economy.crafted.length===13);
+   check("wrong class equipment denied",(await act(rev,"equip","hollow_maul")).code==="unavailable");
+   const race2=await Promise.all([act(rev,"equip","ratchet_bow","equipA"),act(rev,"equip","ratchet_bow","equipB")]);
+   check("concurrent equipment CAS",race2.filter(x=>x.ok).length===1&&race2.filter(x=>x.code==="stale_revision").length===1);
+   rev++;
+   await psql("CREATE FUNCTION travel_qa.fail_economy() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'economy rollback'; END $$; CREATE TRIGGER fail_economy BEFORE INSERT ON travel_qa.economy_receipts FOR EACH ROW EXECUTE FUNCTION travel_qa.fail_economy();",false);
+   await a.rejects(act(rev,"unequip","weapon"),/economy rollback/);
+   const restored=await adapter.snapshot(ca2,cc.character_id);
+   check("equipment transaction rollback",restored.revision===rev&&restored.economy.equipped.weapon==="ratchet_bow");
+   await psql("DROP TRIGGER fail_economy ON travel_qa.economy_receipts;",false);
+   check("retry equipment succeeds",(await act(rev,"unequip","weapon")).ok);
+   await a.rejects(pool.query("UPDATE travel_qa.economy_contract SET spec='{}'"),/permission denied/);
+   checks++;console.log("PASS contract immutable to worker");
+   check("normal economy untouched by crafting",(await pool.query("SELECT count(*)::int AS n FROM public.character_inventory")).rows[0].n===0);
+  }
  try{
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
+  if(process.env.UR_QA_ECONOMY_ONLY==="1"){
+   a.ok(pool,"pooled mode required");
+   const outsider=await repo.ensureAccount(idp.issuer,"economy-outsider");
+   await exerciseEconomy(outsider);
+   console.log((process.env.UR_QA_SQL_ONLY==="1"?"PG_ECONOMY_SQL_ONLY ":process.env.UR_QA_FORGE_ONLY==="1"?"PG_ECONOMY_FORGE_ONLY ":"PG_ECONOMY_FOCUSED ")+checks+" checks, 0 failures");
+   return;
+  }
   const A=await connect(),B=await connect(),guest=await connect(),bad=await connect();
   guest.send({type:"join",name:"GuestFrog",class_id:"bow",underroot_qa:PROTOCOL});
   check("guest capability absent",!(await guest.wait(m=>m.type==="welcome")).features.includes("underroot_qa_sidecar_v1"));
@@ -185,25 +285,6 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   await seed(nativeAccount,nativeChar.character_id,"world-B",["boot"]);
   const nativeBefore=await repo.characterForAccount(nativeAccount,nativeChar.character_id);
   a.ok(process.env.GODOT_QA_BIN,"native executable required for rehearsal");
-  async function runNative(subject,character,expectedPeer=null,barter=false){
-   const dir=fs.mkdtempSync(path.join(tmpdir(),"bellroot-pg-world-native-"));
-   try{
-    const file=path.join(dir,"fixture.json");
-    const config={url:"ws://127.0.0.1:"+server.address().port+"/world",token:idp.token(subject),character};
-    if(expectedPeer)config.peer=expectedPeer;
-    fs.writeFileSync(file,JSON.stringify(config));
-   const out=await new Promise((resolve,reject)=>{
-    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script",barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
-    let log="";
-    child.stdout.on("data",x=>log+=x);child.stderr.on("data",x=>log+=x);
-    const timer=setTimeout(()=>{child.kill();reject(Error("native probe timeout"))},45000);
-    child.once("error",e=>{clearTimeout(timer);reject(e)});
-    child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
-   });
-    console.log(out.log.trim());
-    return out.code===0&&(barter?/NATIVE_PG_BARTER 15 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
-   }finally{fs.rmSync(dir,{recursive:true,force:true})}
-  }
   check("native Godot via real world server and PostgreSQL",await runNative("native",nativeChar.character_id));
   check("native persisted movement",(await adapter.snapshot(nativeAccount,nativeChar.character_id)).revision===2);
   const nativeAfter=await repo.characterForAccount(nativeAccount,nativeChar.character_id);
@@ -283,6 +364,7 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
    await a.rejects(pool.query("UPDATE travel_qa.supplies SET pearl=1000"),/permission denied/);
    checks++;console.log("PASS direct supply edits denied");
    check("normal character inventory untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_inventory")).rows[0].n===0);
+   await exerciseEconomy(aid);
    console.log("POOLED_ACCOUNT_AUTHORITY_PASS");
   }
   idp.advance(301000);
