@@ -317,7 +317,10 @@ func _physics_process(delta: float) -> void:
 		var spec:=preload("res://scripts/underroot/attack_patterns.gd").spec(id,hp<=max_hp*.5)
 		slam_cd=spec.cd
 		winding=spec.delay
-		game.combat.deep_attack(self,target.global_position,spec)
+		# Ring telegraphs expand from the creature; targeting the player would
+		# place them in the safe center without requiring a counter.
+		var aim:Vector3=global_position if spec.shape=="ring" else target.global_position
+		game.combat.deep_attack(self,aim,spec)
 		return
 	if is_guardian() and target != null and slam_cd <= 0.0:
 		slam_cd = 7.0

@@ -108,6 +108,22 @@ func _run()->void:
 		g.combat.deep_attack(e,origin,spec)
 		await create_timer(spec.delay+.12).timeout
 		check("actual safe counter "+id,is_equal_approx(g.player.hp,g.player.max_hp))
+		if id=="lantern_moth":
+			# Exercise the real AI decision, not a manually centered warning.
+			for offset in [Vector3(2,0,0),Vector3.ZERO,Vector3(3.6,0,0)]:
+				e.global_position=origin
+				e.target=g.player
+				e.slam_cd=0.0
+				e.winding=0.0
+				g.player.global_position=origin+offset
+				g.player.hp=g.player.max_hp
+				g.player.since_hurt=99.0
+				e._physics_process(.016)
+				check("actual moth AI starts ring "+str(offset),e.winding>0.0)
+				await create_timer(spec.delay+.12).timeout
+				check("actual moth AI ring counter "+str(offset),(g.player.hp<g.player.max_hp)==(offset.x==2.0))
+			e.target=null
+			e.winding=0.0
 		if id=="sporeling":
 			g.player.global_position=origin
 			g.player.hp=g.player.max_hp
