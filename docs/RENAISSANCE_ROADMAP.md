@@ -216,3 +216,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave X ? The Promise of Tomorrow (2026-12-11)
 - Code 7cf5b6a27d93f54d052828a93d7c3a27e9a88610: eighth region, three-chamber Vault, Custodian encounter, durable preservation choice, 100 actual round trips, 2306 focused checks. Full native regression 539/539 passed; total 2845 overlapping checks. See docs/underroot/ACT_II_GDD.md and wave10-evidence.md. No production change.
+
+
+## Underroot Wave XI - Foundations of the Deep (2026-12-11)
+- Code f98acfb4168282c32ce0bb218c5810f1751cd667: centralized route policy, locked-region eviction, two walk-in refuge interiors and rest service, candidate server travel contract. 1327 native checks and five Node test groups pass. See docs/underroot/wave11-evidence.md. No live or production change.

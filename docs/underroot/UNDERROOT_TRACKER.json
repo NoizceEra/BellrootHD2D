@@ -37,9 +37,9 @@
       "status": "In progress",
       "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
       "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
-      "evidence": "Eight native QA regions, Vault requires four memory records, legacy region IDs unchanged, dependency-validated act save schema and gate-aware routing; shared authority pending.",
+      "evidence": "Wave XI unified native region eligibility for travel, scene construction and occupancy; explicit candidate JSON graph checked against native constants. Server-side travel validator is not connected to live presence or database.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
+      "candidate_sha": "f98acfb4168282c32ce0bb218c5810f1751cd667"
     },
     {
       "id": "UR00.3",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave X 2306 focused checks across nine suites, zero final failures; full native regression 539/539 passed; total 2845 overlapping checks.",
+      "evidence": "Wave XI: 788 focused native checks plus 539 full native checks, 1327 total overlapping checks; five separate Node test groups including two real loopback sockets with synthetic identities. Zero final failures.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
+      "candidate_sha": "f98acfb4168282c32ce0bb218c5810f1751cd667"
     },
     {
       "id": "UR01.1",
@@ -155,9 +155,9 @@
       "status": "In progress",
       "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
       "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
-      "evidence": "100 actual Annex/Vault round trips, each with safe mainland checkpoint write/read; final game reload, no boss respawn after completion. Not 100 actual full reloads or all-route/device coverage; shared authority pending.",
+      "evidence": "Wave XI hardened direct locked destination builds, revoked-region eviction even in eager mode, invalid port handling and safe fallback. Prior Wave X 100 round trips/checkpoints retained; full 100 reload and device acceptance still pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
+      "candidate_sha": "f98acfb4168282c32ce0bb218c5810f1751cd667"
     },
     {
       "id": "UR02.3",
@@ -166,12 +166,12 @@
       "dependencies": [
         "UR02.2"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Server validates eligibility, spawn, instance, movement, reconnect and protocol negotiation.",
       "acceptance": "Two local clients; spoofed coordinates, map ID, eligibility and stale packets rejected.",
-      "evidence": "",
+      "evidence": "Candidate server travel module uses trusted server state, exact request fields, protocol/revision, proximity, adjacency, charter/records and server-owned spawn. Five test groups including independent loopback sockets and reconnect with synthetic in-memory identity. No game-client handoff, authenticated production adapter, movement parity or durable transaction; external routes intentionally denied.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "f98acfb4168282c32ce0bb218c5810f1751cd667"
     },
     {
       "id": "UR02.4",
@@ -198,9 +198,9 @@
       "status": "In progress",
       "deliverable": "Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits.",
       "acceptance": "No clipping or save traps; mobile wayfinding and readable silhouettes.",
-      "evidence": "Rootside Refuge streamed in actual main game with 3 dressed residents and interactable dialogue; main-game 1280x720 capture. Interior services, final environment art and regional minimap remain pending.",
+      "evidence": "Two physical walk-in cutaway interiors in Rootside Refuge: Rest Hall and Survey Archive. Solid walls/open doors, furniture, local minimap markers, actual player walks in and out in Standard and Lite; actual desktop render. Final organic architecture and collision/furniture polish pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c257673b9a3c141150f9cabf5985fbc5edb1a191"
+      "candidate_sha": "f98acfb4168282c32ce0bb218c5810f1751cd667"
     },
     {
       "id": "UR03.2",
@@ -228,9 +228,9 @@
       "status": "In progress",
       "deliverable": "Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.",
       "acceptance": "No duplication, time abuse or solo/shared authority leakage; mute/transition works.",
-      "evidence": "Quiet Roots audio loops across preview regions, graphical playback and mute verified, explicit cleanup. No main-game routing or functional merchant/rest services.",
+      "evidence": "Rest Hall proximity-gated health/mana recovery, no coin/bag/gear mutation, dead/shared denied; combat guarded in code. Survey Archive offers local dialogue or UNAA archive after awakening. Merchant, original audio and shared services remain outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "138bf188fab0aca5195a2e9bc9d1d8a16cfcaea0"
+      "candidate_sha": "f98acfb4168282c32ce0bb218c5810f1751cd667"
     },
     {
       "id": "UR03.4",
