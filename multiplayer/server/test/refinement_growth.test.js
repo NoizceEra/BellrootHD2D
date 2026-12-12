@@ -89,7 +89,7 @@ test("new weapon skins are only accepted for the matching family",()=>{
   assert.equal(sanitizeLook(look,"bellstaff",true),look);
   assert.notEqual(sanitizeLook(look.replace(family+"0","lance0"),"bellstaff",true),look.replace(family+"0","lance0"));
  }
- assert.equal(FIELD_SLOTS.flat().length,83);
+ assert.equal(FIELD_SLOTS.flat().length,87);
  const willow="look:robe0.none.staff0|reedmantle,orchard-breeches,mudstep-boots,willowleaf-cap,reedglass-mask,reed-whistle,tidebell-staff";
  assert.equal(sanitizeLook(willow,"bellstaff",true),willow);
  assert.equal(appearanceFor(willow,false),"look:robe0.none.staff0");
@@ -108,4 +108,9 @@ test("shared earned wardrobe rejects forged local progression and unlocks exact 
  assert.equal(authorizedLook(look,null),base+"|,,acorn-boots,,,,");
  assert.equal(authorizedLook(look,{professionMastery:{smithing:40}}),look);
  assert(wardrobeState(null).locked.includes("ember-sentinel"));
+ const city=base+"|lebellia-watch-cuirass,lebellia-watch-greaves,lebellia-watch-boots,lebellia-watch-crest,,,";
+ assert.equal(sanitizeLook(city,"hammer",true),city);
+ assert.equal(authorizedLook(city,{flags:{testimonies:["lebellia_charter","lebellia_council","lebellia_records"]}}),base);
+ assert.equal(authorizedLook(city,{professionMastery:{tailoring:14}}),base);
+ assert.equal(authorizedLook(city,{professionMastery:{tailoring:15}}),city);
 });

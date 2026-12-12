@@ -33,6 +33,7 @@ static func position_at(points:Array[Vector3],seconds:float,period:float=PERIOD,
 # Period (seconds), duty at first stop, rest at second stop.
 static func profile_for(role:String)->Vector3:
 	match role:
+		"royal_watch":return Vector3(48.0,.34,.22)
 		"merchant":return Vector3(84.0,.48,.20)
 		"brewer":return Vector3(70.0,.42,.23)
 		"farmer":return Vector3(64.0,.36,.22)

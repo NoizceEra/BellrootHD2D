@@ -258,6 +258,7 @@ static func build(world:Node)->void:
 			world._cyl(at(x,z,1.55),.08,.15,3.1,world.mats.wood,6)
 			world._box(at(x,z,2.65),Vector3(.08,1.1,1.5),teal if x<0 else gold)
 	load("res://scripts/settlement_ecosystem.gd").build(world,"lebellia")
+	load("res://scripts/lebellia_civic_life.gd").build(world,data)
 	# Small ambient pedestrian circuits: existing frog sprites only, no service/reward authority.
 	for r in [["merchant","Trader",Vector3(-53,0,7),Vector3(-53,0,12)],["farmer","Gardener",Vector3(-25,0,30),Vector3(-25,0,35)],["gatherer","Scout",Vector3(9,0,-55),Vector3(14,0,-55)],["brewer","Traveler",Vector3(7,0,54),Vector3(12,0,54)]]:
 		var stops:Array[Vector3]=[CENTER+r[2],CENTER+r[3]]

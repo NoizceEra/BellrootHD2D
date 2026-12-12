@@ -26,6 +26,9 @@ const HINTS:Dictionary={
 	"royal":"Claim 3 expedition rewards and choose a Tree oath"
 }
 static func earned(flags:Dictionary,id:String)->bool:
+	if id in Wardrobe.CAPITAL:
+		var seen:Variant=flags.get("testimonies",[])
+		return seen is Array and ["lebellia_charter","lebellia_council","lebellia_records"].all(func(v):return v in seen)
 	var rule:String=RULES.get(id,"")
 	var ren:Dictionary=flags.get("renaissance",{})
 	match rule:
@@ -47,6 +50,7 @@ static func earned(flags:Dictionary,id:String)->bool:
 		"royal":return int(ren.get("expeditions",0))>=3 and str(ren.get("pledge","")) in ["keepers","wayfarers"]
 	return false
 static func hint(id:String)->String:
+	if id in Wardrobe.CAPITAL:return "Hear all three Lebellia charter testimonies"
 	return HINTS.get(RULES.get(id,""),"")
 static func preset_earned(flags:Dictionary,name:String)->bool:
 	if name=="":
@@ -62,4 +66,6 @@ static func count(flags:Dictionary)->int:
 	for id in RULES:
 		if earned(flags,id):
 			n+=1
+	for id in Wardrobe.CAPITAL:
+		if earned(flags,id):n+=1
 	return n

@@ -22,10 +22,10 @@ const DEFAULT_LOOK = Object.freeze({
 // Seven positional FieldWardrobe slots mirror the Godot renderer. No paths,
  // arbitrary colors, scripts or stat data can enter this protocol.
 const FIELD_SLOTS=Object.freeze([
- ["barkplate","reedmantle","mistward-mantle","amberplate","moonweave-coat","rosewood-cloak", "willow-silk-coat","wayfarer-coat","hearth-apron","archive-robe","blossom-festival","marsh-scout","rootwarden-mail","shell-knight","royal-guardian","reedmerchant-vest","fishermans-oilcoat","snowbough-parka","lantern-guard","ember-sentinel","cloudpilgrim-mantle"],
- ["orchard-breeches","reed-trousers","dusk-trousers","amber-breeches","moon-trousers", "lotusweave-trousers","guard-greaves","fisher-waders"],
- ["acorn-boots","mudstep-boots","lantern-treads","brassstep-boots","frost-treads", "reedlace-boots","shellguard-boots","snowbough-boots"],
- ["acorn-circlet","mistcap","hollow-harvest","bellward-greathelm","hushwood-hood","sunleaf-circlet","twilight-cap","amber-greathelm","willowleaf-cap", "shellkeeper-circlet","wayfarer-hat","blossom-crown","rootwarden-crest","royal-laurel","reedbrim-hat","snowbough-bonnet","sunbell-diadem"],
+ ["lebellia-watch-cuirass","barkplate","reedmantle","mistward-mantle","amberplate","moonweave-coat","rosewood-cloak", "willow-silk-coat","wayfarer-coat","hearth-apron","archive-robe","blossom-festival","marsh-scout","rootwarden-mail","shell-knight","royal-guardian","reedmerchant-vest","fishermans-oilcoat","snowbough-parka","lantern-guard","ember-sentinel","cloudpilgrim-mantle"],
+ ["lebellia-watch-greaves","orchard-breeches","reed-trousers","dusk-trousers","amber-breeches","moon-trousers", "lotusweave-trousers","guard-greaves","fisher-waders"],
+ ["lebellia-watch-boots","acorn-boots","mudstep-boots","lantern-treads","brassstep-boots","frost-treads", "reedlace-boots","shellguard-boots","snowbough-boots"],
+ ["lebellia-watch-crest","acorn-circlet","mistcap","hollow-harvest","bellward-greathelm","hushwood-hood","sunleaf-circlet","twilight-cap","amber-greathelm","willowleaf-cap", "shellkeeper-circlet","wayfarer-hat","blossom-crown","rootwarden-crest","royal-laurel","reedbrim-hat","snowbough-bonnet","sunbell-diadem"],
  ["moss-carver-mask","brass-spectacles","porcelain-mask","moonstone-mask","silver-spectacles","reedglass-mask", "pearlveil-mask"],
  ["reed-whistle","grass-blade","amber-whistle", "riversong-whistle"],
  ["rootbound-staff","tidebell-staff","foxfire-staff","moonfire-staff","sunleaf-blade","moonweave-bow","amber-maul","silver-reedhook","lotus-oracle-staff","briar-rapier","galevine-hook","shellforge-hammer","thornsong-bow","starbloom-scepter","amberglass-sword","reedharvest-hook","bellfoundry-maul","silverwing-bow"]
@@ -47,6 +47,8 @@ function sanitizeLook(look, classId, field=false) {
 function appearanceFor(look,field){return field?look:look.split("|")[0]}
 // Shared entitlements are independent of offline achievements.
 const EARNED=Object.freeze({
+ "lebellia-watch-cuirass":["tailoring",15],"lebellia-watch-crest":["tailoring",15],
+ "lebellia-watch-greaves":["tailoring",15],"lebellia-watch-boots":["tailoring",15],
  "wayfarer-coat":["chimecross_beacons",1],"wayfarer-hat":["chimecross_beacons",1],
  "hearth-apron":["tailoring",5],"reedmerchant-vest":["tailoring",15],"reedbrim-hat":["tailoring",15],
  "archive-robe":["research_pealbud",3],"lotus-oracle-staff":["research_pealbud",3],

@@ -45,6 +45,14 @@ func _run()->void:
 	check(festival.get_node("Stillwater").visible and not festival.get_node("Seedwake").visible,"Shared calendar selects physical seasonal display")
 	check(city_root.get_node_or_null("lebellia_embassy")!=null and city_root.get_node_or_null("lebellia_exchange")!=null and city_root.get_node_or_null("lebellia_watch")!=null and city_root.get_node_or_null("lebellia_commons")!=null,"Four outer ward stewards instantiated")
 	check(city_root.get_node_or_null("lebellia_ambient_merchant")!=null,"Ambient residents instantiated")
+	var civic:Array=city_root.get_children().filter(func(n):return str(n.name).begins_with("lebellia_civic_"))
+	check(civic.size()==12,"Twelve additional Lite civic inhabitants")
+	var guard_species:Dictionary={}
+	for resident in civic:
+		if str(resident.sheet_id).begins_with("lebellia_guard_"):
+			guard_species[resident.sheet_id]=true
+			check(resident.texture!=null and resident.occupation=="royal_watch","Official guard costume and occupational circuit")
+	check(guard_species.size()==4,"All four Royal Watch species present in Lite")
 	check(City.holds(City.at(65,0)) and City.holds(City.at(0,59)) and not City.holds(City.at(73,0)),"Expanded city boundary")
 	game.player.global_position=City.at(0,9)
 	check(City.interact(game) and City.Story.count(game.flags)==1,"Guide records charter testimony")
