@@ -948,11 +948,19 @@ func underroot_craft(id:String)->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_economy_action("craft",id)
 	if not underroot_workbench_allowed():return false
 	return deep_progress.craft(id)
+const DRIPGLASS_REGION:="underroot_lumenwater"
+const DRIPGLASS_SHELF:=Vector3(14,0,-10)
+const DRIPGLASS_ART:="res://art/enemies/dripglass_choir.png"
+func dripglass_enabled()->bool:
+	var args:=OS.get_cmdline_user_args()
+	return not OS.has_feature("web") and "--regional-exclusive-preview" in args and "--qa-underroot-deep-combat" in args and underroot_route_allowed() and (ResourceLoader.exists(DRIPGLASS_ART,"Texture2D") or "--qa-dripglass-allow-placeholder" in args)
 func spawn_deep_foes(id:String,group:Node3D)->void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return
 	if not underroot_route_allowed() or not "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4),"sporeling":Vector3(-14,0,-3),"root_crawler":Vector3(14,0,-4),"lantern_moth":Vector3(2,0,8)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
+	if id==DRIPGLASS_REGION and dripglass_enabled():
+		roster[id]["dripglass_choir"]=DRIPGLASS_SHELF
 	if id==ACT.REGION and vault_ready():
 		var encounter:=ACT.encounter(vault_stage())
 		if encounter!="":roster[id]={encounter:ACT.SPAWNS[encounter]}
@@ -1674,6 +1682,10 @@ func _on_enemy_died(e: Node) -> void:
 		e.plate.text=""
 		e.respawn=1e9
 		if target==e:target=null
+		if e.get_meta("deep_foe")=="dripglass_choir":
+			if dripglass_enabled() and e.global_position.distance_to(e.home)<.8 and is_instance_valid(player) and player.alive and player.global_position.distance_to(e.home)<=5.1 and preload("res://scripts/underroot/routes.gd").at(player.global_position)==DRIPGLASS_REGION and deep_progress.record_defeat("dripglass_choir"):
+				hud.toast("Choir Glass recovered")
+			return
 		if underroot_route_allowed() and deep_progress.record_defeat(str(e.get_meta("deep_foe"))):
 			hud.toast("Survey encounter recorded" if preload("res://scripts/underroot/deep_catalog.gd").FOES[str(e.get_meta("deep_foe"))].drop=="" else "Temporary survey material recovered")
 		return

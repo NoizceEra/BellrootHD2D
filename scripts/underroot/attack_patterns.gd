@@ -2,6 +2,7 @@ extends RefCounted
 ## Local candidate telegraphs; every geometry uses the same predicate for warning and hit.
 static func spec(id:String,phase_two:bool=false)->Dictionary:
 	match id:
+		"dripglass_choir":return {"shape":"cone","radius":3.2,"arc":.41,"delay":1.45,"cd":4.5,"mult":1.4,"name":"Dripglass Choir"}
 		"bonewatch":return {"shape":"line","length":4.4,"width":1.25,"delay":.95,"cd":4.8,"mult":1.35,"name":"Bone sweep"}
 		"root_husk":return {"shape":"disc","radius":1.8,"delay":1.35,"cd":5.8,"mult":1.55,"name":"Root eruption"}
 		"brass_revenant":return {"shape":"ring","inner":1.0,"radius":3.2,"delay":1.25,"cd":5.4,"mult":1.4,"name":"Resonance ring"}
@@ -15,6 +16,9 @@ static func spec(id:String,phase_two:bool=false)->Dictionary:
 	return {}
 static func contains(s:Dictionary,origin:Vector3,axis:Vector3,p:Vector3)->bool:
 	var d:=Vector2(p.x-origin.x,p.z-origin.z)
+	if s.shape=="cone":
+		var a:=Vector2(axis.x,axis.z).normalized()
+		return d.length_squared()<=s.radius*s.radius and (d.length_squared()<.0001 or d.normalized().dot(a)>=cos(s.arc))
 	if s.shape=="line":
 		var a:=Vector2(axis.x,axis.z).normalized()
 		return absf(d.dot(a))<=s.length*.5 and absf(d.dot(Vector2(-a.y,a.x)))<=s.width*.5

@@ -144,12 +144,24 @@ func init_deep(id:String,at:Vector3)->void:
 	damage=14.0 if id=="vault_custodian" else 10.0 if id=="brass_revenant" else 6.0
 	xp=0
 	speed=1.8
-	if id=="sporeling":max_hp=30.0;hp=max_hp;damage=5.0;speed=2.2
+	if id=="dripglass_choir":
+		visual_kind="dripglass_choir" if ResourceLoader.exists("res://art/enemies/dripglass_choir.png","Texture2D") else "imp"
+		max_hp=46.0
+		hp=max_hp
+		damage=9.0
+		speed=0.0
+		fly=.23
+	elif id=="sporeling":max_hp=30.0;hp=max_hp;damage=5.0;speed=2.2
 	elif id=="root_crawler":max_hp=60.0;hp=max_hp;damage=8.0;speed=1.35
 	elif id=="lantern_moth":max_hp=38.0;hp=max_hp;damage=6.0;speed=2.0;fly=.45
 	elif id=="vault_listener":max_hp=55.0;hp=max_hp;damage=7.0;speed=1.3
 	elif id=="vault_relay":max_hp=85.0;hp=max_hp;damage=9.0;speed=1.6
 	sprite.texture=frame_of(visual_kind,0,0)
+	if id=="dripglass_choir":
+		var first:=sprite.texture as AtlasTexture
+		cell=int(first.region.size.x)
+		sprite.pixel_size=.025*96.0/cell
+		sprite.offset=Vector2(0,cell*(.5-18.75/96.0) if visual_kind=="dripglass_choir" else cell*(.5-9.0/96.0))
 	if id=="vault_custodian":
 		sprite_scale*=1.5
 		sprite.scale=Vector3.ONE*sprite_scale
@@ -253,7 +265,7 @@ func _physics_process(delta: float) -> void:
 		col = 12 if attack_pose > 0.15 else 13
 	elif flash > 0.0:
 		col = 14
-	if target != null and not frozen:
+	if target != null and not frozen and (get_meta("deep_foe","")!="dripglass_choir" or winding<=0.0):
 		var to_target: Vector3 = target.global_position - global_position
 		facing = Pixel.dir_from(Vector2(to_target.x, to_target.z))
 	elif moving:
@@ -266,6 +278,9 @@ func _physics_process(delta: float) -> void:
 	plate.text = "%s  Lv%d" % [title, level] if selected else ("|".repeat(ceili(hp / max_hp * 12.0)) if near and hp < max_hp else "")
 	plate.modulate = Color("ffd84a") if selected else (Color("e07aff") if is_discord() else Color("ff6a5a"))
 	taunt = maxf(0.0, taunt - delta)
+	if get_meta("deep_foe","")=="dripglass_choir":
+		_process_dripglass(delta)
+		return
 	if target == null or not target.alive:
 		target = null
 		for f in game.frogs():
@@ -340,6 +355,26 @@ func _physics_process(delta: float) -> void:
 		lunge.tween_property(sprite, "position:x", 0.0, 0.18)
 		target.take_damage(damage, element, self)
 		game.combat.burst(target.global_position + Vector3(0, 0.7, 0), Data.COLORS[element], 10)
+
+## Stationary pocket fight: no chase onto the trail, routes or quest sites.
+func _process_dripglass(delta:float)->void:
+	velocity=Vector3.ZERO
+	if winding>0.0:
+		winding=maxf(0.0,winding-delta)
+		return
+	if not can_act():
+		return
+	slam_cd=maxf(0.0,slam_cd-delta)
+	var f:Node3D=game.player
+	if not is_instance_valid(f) or not f.alive or f.global_position.distance_to(home)>3.2:
+		target=null
+		return
+	target=f
+	if slam_cd>0.0:return
+	var spec:=preload("res://scripts/underroot/attack_patterns.gd").spec("dripglass_choir")
+	slam_cd=spec.cd
+	winding=spec.delay
+	game.combat.deep_attack(self,f.global_position,spec)
 
 ## Rootwild attacks use readable ground shapes. The same frozen footprint is used for
 ## the warning and the hit test; re-aiming during a tell would make dodging unfair.
