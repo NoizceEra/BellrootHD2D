@@ -5,6 +5,7 @@ const W=preload("res://scripts/underroot/windgrass_story.gd")
 const E=preload("res://scripts/underroot/exterior_story.gd")
 const S=preload("res://scripts/underroot/exterior_services.gd")
 const Items=preload("res://scripts/items.gd")
+const Skills=preload("res://scripts/skills.gd")
 const Store=preload("res://scripts/save_store.gd")
 var g:Node
 var checks:=0
@@ -47,6 +48,9 @@ func _run()->void:
 	check(g.exterior_services_allowed(),"after core completion")
 	check(S.ids().size()==4,"four commissions")
 	g.flags.coins=1000
+	g.player.level=54
+	g.player.xp=Skills.xp_needed(54)-1
+	g.player.refresh_stats()
 	var bag:Dictionary=g.flags.bag.duplicate(true)
 	var coins:int=g.flags.coins
 	var story:Dictionary=g.flags[E.KEY].duplicate(true)
@@ -79,13 +83,18 @@ func _run()->void:
 				check(await walk(at),"walk "+site.id)
 				check(g.nearby_prompt()!="","prompt "+site.id)
 				var prior:Dictionary=S.row(g.flags,id)
-				if id==F.ID and loop==0 and prior.stage==0:
+				var old_level:int=g.player.level
+				var old_xp:int=g.player.xp
+				var expected:=Skills.advance_xp(old_level,old_xp,S.circuit_xp(old_level,int(prior.completed))) if prior.stage==3 else Vector2i(old_level,old_xp)
+				if id==F.ID and loop==0 and prior.stage in [0,3]:
 					check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"fault fixture")
 					g.interact()
 					check(S.row(g.flags,id)==prior,"failed write rollback")
+					check(g.player.level==old_level and g.player.xp==old_xp,"XP rollback on failed checkpoint")
 					check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove fault")
 				g.interact()
 				await process_frame
+				check(g.player.level==expected.x and g.player.xp==expected.y,"XP only at completed circuit")
 				check(g.hud.dialog_panel.visible,"actual dialogue "+site.id)
 				var after:Dictionary=S.row(g.flags,id)
 				check(after.stage==(0 if prior.stage==3 else prior.stage+1),"actual stage "+site.id)
@@ -94,6 +103,7 @@ func _run()->void:
 				g.interact()
 				await process_frame
 			check(S.row(g.flags,id).completed==loop+1,"circuit completion "+id)
+			if id==F.ID:check(g.player.level==55 and g.player.hp==g.player.max_hp,"earned mastery unlock via circuit")
 		check(await walk(S.center(id)+S.local(shop)),"walk back to vendor "+id)
 		g.interact()
 		check(g.hud.windows.mode=="exterior_provisions","vendor panel after commission")
@@ -146,7 +156,9 @@ func _run()->void:
 	check(saved.get(S.CAMP_KEY)=="highwind_ridge","safe camp stored")
 	check(Vector3(Store.read(g.save_path).pos[0],0,Store.read(g.save_path).pos[1])==preload("res://scripts/lebellia.gd").RETURN,"legacy position stays safe")
 	check(not S.camp_valid("unknown",saved),"unknown camp denied")
+	var expected_progress:=Vector2i(g.player.level,g.player.xp)
 	check(g.load_game(),"actual checkpoint reload")
+	check(Vector2i(g.player.level,g.player.xp)==expected_progress,"XP and circuit persisted together")
 	check(g.player.global_position.distance_to(S.camp_point("highwind_ridge"))<.1,"safe exterior camp resumed")
 	check(g.world.region_stream.live.has("highwind_ridge"),"resume region streamed")
 	check(S.row(g.flags,F.ID).completed==1 and S.row(g.flags,"highwind_ridge").completed==1,"all service records restored")

@@ -47,7 +47,7 @@ static func valid(data: Variant) -> bool:
 			return false
 	if not data["class"] is String or not str(data["class"]) in CLASSES:
 		return false
-	if not _whole(data["level"], 1) or not _whole(data["xp"]):
+	if not _whole(data["level"], 1) or int(data["level"])>100 or not _whole(data["xp"]):
 		return false
 	if not data["pos"] is Array or (data["pos"] as Array).size() != 2:
 		return false

@@ -16,7 +16,9 @@ const Hero := preload("res://scripts/hero.gd")
 const TALENT_ICONS := {"power": "k_strike", "precision": "k_arrow", "execute": "k_blast", "vigor": "k_heal", "ward": "k_shield",
 	"second_wind": "k_party_heal", "focus": "k_resonance", "haste": "k_chain", "fleet": "k_dash",
 	"disciplined_force": "k_strike", "wide_pressure": "k_blast", "deep_wells": "k_resonance",
-	"field_aid": "k_party_heal", "far_signal": "k_arrow", "quick_footwork": "k_dash"}
+	"field_aid": "k_party_heal", "far_signal": "k_arrow", "quick_footwork": "k_dash",
+	"fracture_sense":"k_strike","echo_reach":"k_chain","steadfast_song":"k_shield",
+	"traveller_mercy":"k_party_heal","measured_breath":"k_resonance","wayfarer_step":"k_dash"}
 const PATH_TONES := {"Fury": Color("ff8a5a"), "Guard": Color("8ab4ff"), "Flow": Color("6ae8b0")}
 
 var hud: CanvasLayer
@@ -370,6 +372,12 @@ func _abilities(build: Dictionary, level: int) -> void:
 		var id := str(i) if kit == "" else "%s:%d" % [kit, i]
 		_ability_cell(grid, cls, id, build, level)
 	if kit == "":
+		hud.divider(list)
+		hud._heading(list,"Outer Mastery • Levels 55–95",16,Color("ffe9a8"))
+		_text(list,"Optional late-game arts. Finish the story at your own pace.",13,Color("a8a4bc"),260.0)
+		var mastery_grid:=_skill_grid(list)
+		for i in range(Skills.OuterArts.FIRST,Skills.OuterArts.END_INDEX):
+			_ability_cell(mastery_grid,cls,str(i),build,level)
 		var advanced := Paths.earned_skills(cls, build)
 		if not advanced.is_empty():
 			hud.divider(list)

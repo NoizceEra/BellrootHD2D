@@ -1415,7 +1415,7 @@ func _expeditions() -> void:
 	if game.exterior_services_allowed():
 		var services=preload("res://scripts/underroot/exterior_services.gd")
 		hud._heading(body,"WORLD TREE SAGA — COMPLETE",18,Color("bfe8c0"))
-		_text(body,"The Outer Realms await. Optional regional commissions and services never gate the original campaign.",14,Color("d7c6ab"),290.0)
+		_text(body,"The Outer Realms await. Optional commissions award local XP at circuit completion; they never gate the original campaign.",14,Color("d7c6ab"),290.0)
 		for id in services.ids():
 			var title:String=services.spec(id).title
 			hud._heading(body,title,16,Color("ffe08a"))

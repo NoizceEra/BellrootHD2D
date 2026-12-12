@@ -11,6 +11,11 @@ func check(ok:bool,label:String)->void:
 	if not ok:failures+=1;push_error(label)
 func _initialize()->void:call_deferred("_run")
 func _run()->void:
+	check(S.circuit_xp(50,0)==459,"first circuit bonus")
+	check(S.circuit_xp(50,1)==153,"repeat circuit modest reward")
+	check(S.circuit_xp(99,0)==1341,"late level reward")
+	check(S.circuit_xp(100,0)==0,"capped XP")
+	check(S.circuit_xp(50,999)==0,"completed ledger cannot reward")
 	for ending in ["preserve","share"]:
 		var flags:Dictionary={"coins":1000,"bag":{},"quests":{"m24_lantern":{"n":1,"done":true}},"testimonies":["lebellia_charter","lebellia_council","lebellia_records"],"underroot_charter":{"schema":"underroot-charter-v1","accepted":true},"underroot_unaa":{"schema":1,"records":["boot","accord_ledger","memorial_register","annex_index"]},"underroot_act":{"schema":1,"stage":4,"choice":ending}}
 		check(not S.camp_valid(F.ID,flags),"no camp before first contact")

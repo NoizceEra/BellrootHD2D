@@ -836,14 +836,30 @@ func exterior_service_interact()->bool:
 		hud.show_dialog(s.spec(id).title,"Completed circuits: %d | %s. %s" % [int(prior.completed),s.rank(int(prior.completed)),"Service ledger full." if prior.completed>=s.LIMIT else "Next: "+str(s.next_site(flags,id).name)])
 		return true
 	var old:Variant=flags.get(s.KEY)
+	var old_level:int=player.level
+	var old_xp:int=player.xp
+	var earned:int=s.circuit_xp(old_level,int(prior.completed)) if prior.stage==3 else 0
+	var progress:=Skills.advance_xp(old_level,old_xp,earned) if earned>0 else Vector2i(old_level,old_xp)
 	flags[s.KEY]=proposal
+	player.level=progress.x
+	player.xp=progress.y
+	# XP and service ledger are committed together. Do not call gain_xp:
+	# its intermediate level-up saves would break the transaction.
 	if not save_game():
 		if old==null:flags.erase(s.KEY)
 		else:flags[s.KEY]=old
+		player.level=old_level
+		player.xp=old_xp
 		hud.toast("Commission checkpoint failed; progress retained.")
 		return true
+	if player.level>old_level:
+		player.refresh_stats()
+		player.hp=player.max_hp
+		player.mana=player.max_mana
+		on_level_up(false)
 	var current:Dictionary=s.row(flags,id)
-	hud.show_dialog(s.spec(id).title,(s.spec(id).finish+" | Circuits: "+str(int(current.completed))+" — "+s.rank(int(current.completed))) if prior.stage==3 else site.speech)
+	var reward_note:String=" | +%d XP" % earned if earned>0 else ""
+	hud.show_dialog(s.spec(id).title,(s.spec(id).finish+" | Circuits: "+str(int(current.completed))+" — "+s.rank(int(current.completed))+reward_note) if prior.stage==3 else site.speech)
 	return true
 
 func plains_interact()->bool:
@@ -1626,7 +1642,7 @@ func on_player_hurt() -> void:
 	shake(0.15)
 	hud.hurt_flash()
 
-func on_level_up() -> void:
+func on_level_up(checkpoint:=true) -> void:
 	for a in allies:
 		a.match_level(true)
 	sfx.play("level")
@@ -1638,8 +1654,12 @@ func on_level_up() -> void:
 			unlocked = "  -  new ability: %s" % Skills.EXTRAS[player.class_id][i].name
 	if player.level == Skills.MOD_LEVEL:
 		unlocked = "  -  ability modifiers unlocked"
+	var mastery_index:int=Skills.OuterArts.LEVELS.find(player.level)
+	if mastery_index>=0:
+		unlocked=" — Outer Mastery: "+Skills.OuterArts.skill(player.class_id,Skills.OuterArts.FIRST+mastery_index).name
+	elif player.level in [60,80]:unlocked=" — new mastery talents available"
 	hud.banner("Level %d" % player.level, "Skill point gained, press K%s" % unlocked)
-	save_game()
+	if checkpoint:save_game()
 	if player.level in [Skills.Paths.LEVEL, Skills.Paths.LEVEL2]:
 		hud.banner("A new path opens", "Open Skills, then Paths, to choose an advanced class")
 		say("An advancement is open to you. The choice is for good, so look before you take it.")

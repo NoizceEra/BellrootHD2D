@@ -104,3 +104,10 @@ static func camp_point(id:String)->Vector3:
 	if id==F.ID:return F.ARRIVAL+Vector3(3,0,-3)
 	if id==W.ID:return W.ARRIVAL+Vector3(3,0,-3)
 	return E.arrival(id)+Vector3(3,0,-3)
+
+## Only successful circuit closure earns XP. First completion is a bonus;
+## repeatable service is supplementary progression, not a core requirement.
+static func circuit_xp(level:int,completed_before:int)->int:
+	var skills=preload("res://scripts/skills.gd")
+	if level<1 or level>=skills.LEVEL_CAP or completed_before<0 or completed_before>=LIMIT:return 0
+	return maxi(1,roundi(float(skills.xp_needed(level))*(.15 if completed_before==0 else .05)))

@@ -8,7 +8,24 @@ const Paths := preload("res://scripts/paths.gd")
 const CallingTraits := preload("res://scripts/calling_traits.gd")
 const BranchMastery := preload("res://scripts/branch_mastery.gd")
 const AdvancedArts := preload("res://scripts/advanced_arts.gd")
-const LEVEL_CAP := 50
+const OuterArts := preload("res://scripts/outer_mastery_arts.gd")
+const LEVEL_CAP := 100
+# Preserve original 1–50 progression. Beyond 50, stats grow more slowly
+# and the extra points emphasize build variety rather than unchecked power.
+static func growth_level(level:int)->float:
+	return float(clampi(level,1,50))+float(maxi(0,clampi(level,1,LEVEL_CAP)-50))*.5
+
+static func xp_needed(level:int)->int:
+	return 60+level*60+maxi(0,level-50)*60
+
+# Pure preview for checkpointed rewards; no partial level-up saves or VFX.
+static func advance_xp(level:int,xp:int,earned:int)->Vector2i:
+	var l:=clampi(level,1,LEVEL_CAP)
+	var x:=maxi(0,xp)+maxi(0,earned)
+	while l<LEVEL_CAP and x>=xp_needed(l):
+		x-=xp_needed(l)
+		l+=1
+	return Vector2i(l,0 if l>=LEVEL_CAP else x)
 const MAX_RANK := 3
 const MOD_LEVEL := 4
 const EXTRA_LEVELS := [3, 6]
@@ -72,6 +89,12 @@ const TALENTS := {
 	"field_aid": {"path": "Guard", "name": "Field Aid", "max": 2, "need": 7, "level": 40, "tip": "-7% cost per rank for heals, shields and healing bells."},
 	"far_signal": {"path": "Flow", "name": "Far Signal", "max": 3, "need": 4, "level": 16, "tip": "+6% cast range per rank for bolts, blasts and chain skills."},
 	"quick_footwork": {"path": "Flow", "name": "Quick Footwork", "max": 2, "need": 7, "level": 40, "tip": "-8% cooldown per rank for dashes, charges, pulls and leaps."},
+	"fracture_sense": {"path":"Fury","name":"Fracture Sense","max":2,"need":9,"level":60,"tip":"+5% damage per rank to skills that apply a status."},
+	"echo_reach": {"path":"Fury","name":"Echo Reach","max":2,"need":11,"level":80,"tip":"+1 chain target per rank."},
+	"steadfast_song": {"path":"Guard","name":"Steadfast Song","max":2,"need":9,"level":60,"tip":"+6% shielding strength per rank."},
+	"traveller_mercy": {"path":"Guard","name":"Traveller's Mercy","max":2,"need":11,"level":80,"tip":"+6% healing and resonance strength per rank."},
+	"measured_breath": {"path":"Flow","name":"Measured Breath","max":2,"need":9,"level":60,"tip":"-4% cost per rank for all skills."},
+	"wayfarer_step": {"path":"Flow","name":"Wayfarer's Step","max":2,"need":11,"level":80,"tip":"+5% dash and leap distance per rank."},
 }
 
 ## ---- starting kits, weapons, armour and attributes ----
@@ -129,7 +152,7 @@ static func attr(build: Dictionary, id: String) -> int:
 
 ## Five to start, two more each level.
 static func attr_points(build: Dictionary, level: int) -> int:
-	var n := 5 + 2 * (level - 1)
+	var n := 5 + 2 * (mini(level,50) - 1) + maxi(0,mini(level,LEVEL_CAP)-50)
 	for id in ATTRS:
 		n -= attr(build, id)
 	return n
@@ -162,6 +185,7 @@ static func base(cls: String, id: String) -> Dictionary:
 	var i := index(id)
 	if i < 0 or not KITS.has(from):
 		return {}
+	if i>=OuterArts.FIRST:return OuterArts.skill(from,i)
 	if i >= Paths.EXTRA_BASE_FIRST and i < Paths.EXTRA_ADVANCEMENT_FIRST:
 		return AdvancedArts.extra_base(from, i - Paths.EXTRA_BASE_FIRST)
 	if i >= Paths.FIRST:
@@ -170,6 +194,7 @@ static func base(cls: String, id: String) -> Dictionary:
 
 static func unlock_level(id: String) -> int:
 	var i := index(id)
+	if i>=OuterArts.FIRST and i<OuterArts.END_INDEX:return OuterArts.LEVELS[i-OuterArts.FIRST]
 	if i < 0 or i >= Paths.END_INDEX:
 		return LEVEL_CAP + 1
 	if i >= Paths.EXTRA_BASE_FIRST and i < Paths.EXTRA_ADVANCEMENT_FIRST:
@@ -182,6 +207,7 @@ static func unlock_level(id: String) -> int:
 
 static func knows(build: Dictionary, id: String) -> bool:
 	var i := index(id)
+	if i>=OuterArts.FIRST and i<OuterArts.END_INDEX:return ":" not in id and id==str(i)
 	if i < 0 or i >= Paths.END_INDEX:
 		return false
 	if ":" not in id:
@@ -277,7 +303,7 @@ static func equip(build: Dictionary, level: int, id: String, slot: int) -> bool:
 		return false
 	# Legacy saves have only old signature records. Preserve a newly
 	# equipped derived skill through the existing respec/migration path.
-	if index(id) >= Paths.FIRST:
+	if index(id) >= Paths.FIRST and index(id)<Paths.END_INDEX:
 		if not build.has("granted"):
 			build.granted = []
 		if not id in build.granted:
@@ -336,6 +362,12 @@ static func effective(cls: String, build: Dictionary, id: String) -> Dictionary:
 		a.range *= 1.0 + 0.06 * talent(build, "far_signal")
 	if kind in ["dash", "charge", "pull", "leap"]:
 		a.cd *= 1.0 - 0.08 * talent(build, "quick_footwork")
+	if a.has("dmg") and a.has("status"):a.dmg*=1.0+.05*talent(build,"fracture_sense")
+	if kind=="chain":a.jumps+=talent(build,"echo_reach")
+	if kind in ["shield","party_shield"]:a.amount*=1.0+.06*talent(build,"steadfast_song")
+	if kind in ["heal","party_heal","resonance"]:a.amount*=1.0+.06*talent(build,"traveller_mercy")
+	a.cost*=1.0-.04*talent(build,"measured_breath")
+	if kind in ["dash","leap"]:a.distance*=1.0+.05*talent(build,"wayfarer_step")
 	a = CallingTraits.apply(cls, build, a)
 	a = BranchMastery.apply(build, a)
 	a.cost = roundi(a.cost)
