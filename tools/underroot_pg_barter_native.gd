@@ -43,6 +43,12 @@ func _run()->void:
 	var ready:=await wait_for(func():return p.qa_ready or not p.qa_expedition)
 	check("server-authorized Refuge",ready and p.qa_ready and p.qa_region=="underroot_refuge" and p.qa_exchange_enabled)
 	check("authoritative initial materials",p.qa_supplies.get("silt_pearl")==2 and p.qa_supplies.get("rootglass")==1)
+	game.refuge_shift=1
+	game.refuge_shift_timer=44.0
+	await process_frame
+	await process_frame
+	check("shared schedule cannot drift from server day spot",game.refuge_shift==0 and game.refuge_shift_timer==0.0)
+	check("shared regional ambient theme selected",game.sfx.pending_region==preload("res://scripts/sfx.gd").theme_for("Rootside Refuge"))
 	check("provisioner proximity",game.underroot_provisions_allowed())
 	check("solo gear and interactions cannot leak into shared authority",not game.underroot_gear_active() and not game.underroot_interact() and not game.underroot_rest())
 	check("unimplemented shared combat fails closed",not game.cast_slot(0) and not game.command_chorling())
@@ -62,10 +68,36 @@ func _run()->void:
 	if is_instance_valid(fibre) and not fibre.disabled:fibre.pressed.emit()
 	var second:=await wait_for(func():return p.qa_revision==2 or not p.qa_expedition)
 	check("second exchange persisted",second and p.qa_ready and p.qa_revision==2 and p.qa_supplies.get("rootglass")==0 and p.qa_supplies.get("reed_fibre")==1)
+	game.hud.close_menus()
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var refuge=preload("res://scripts/underroot/refuge.gd")
+	var life=preload("res://scripts/underroot/refuge_life.gd")
+	var centre:Vector3=routes.CENTERS.underroot_refuge
+	var pos:Vector3=game.player.global_position
+	var health:float=game.player.hp
+	var mana:float=game.player.mana
+	var rev:int=p.qa_revision
+	# Local presentation fixtures only: no movement or reward packet is sent.
+	game.player.global_position=centre+life.PEOPLE.weaver.day
+	check("shared civic prompt",game.nearby_prompt().contains("Nell Reedstitch"))
+	game.interact()
+	check("shared civic speech",game.hud.dialog_panel.visible)
+	game.interact()
+	check("shared civic close",not game.hud.dialog_panel.visible)
+	game.player.global_position=centre+refuge.SERVICE_POINTS.archive
+	game.interact()
+	check("shared archive read-only dialog",game.hud.dialog_panel.visible and not game.hud.windows.visible)
+	game.interact()
+	game.player.global_position=centre+refuge.SERVICE_POINTS.rest
+	game.interact()
+	check("shared hearth fails closed",not game.underroot_rest() and game.player.hp==health and game.player.mana==mana)
+	check("read-only services send no mutation",p.qa_pending.is_empty() and p.qa_revision==rev)
+	game.player.global_position=pos
 	check("no local ledger or normal currency change",game.deep_progress.bag==local and game.flags.bag==before.bag and game.flags.coins==before.coins)
 	p.qa_end()
 	await process_frame
 	check("safe close",not p.qa_expedition and not game.hud.windows.visible and game.player.is_physics_processing())
+	check("mainland ambient theme restored",game.sfx.pending_region==preload("res://scripts/sfx.gd").theme_for(game.zone_at(game.player.global_position)))
 	check("save unchanged",saved==(FileAccess.get_file_as_string(game.save_path) if FileAccess.file_exists(game.save_path) else ""))
 	print("NATIVE_PG_BARTER %d checks, %d failures" % [checks,failures])
 	main.process_mode=Node.PROCESS_MODE_DISABLED

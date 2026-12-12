@@ -145,11 +145,22 @@ func _run()->void:
 	var time:float=g.refuge_shift_timer
 	for i in 5:await process_frame
 	check("open shop holds schedule",is_equal_approx(time,g.refuge_shift_timer))
+	# Real save-writer failure must not consume a one-time supply offer.
+	var checkpoint:=FileAccess.get_file_as_string(g.save_path)
+	var prior:Dictionary=g.deep_progress.snapshot()
+	check("block exchange temporary file",DirAccess.make_dir_absolute(g.save_path+".tmp")==OK)
+	check("exchange writer denial",not g.underroot_exchange("resin"))
+	check("exchange rollback",g.deep_progress.snapshot()==prior and g.deep_progress.bag.silt_pearl==2)
+	check("previous checkpoint intact",FileAccess.get_file_as_string(g.save_path)==checkpoint)
+	check("clear fault",DirAccess.remove_absolute(g.save_path+".tmp")==OK)
 	var trade:=btn(g.hud.windows,"Exchange Lantern Resin")
 	check("actual barter button",is_instance_valid(trade) and not trade.disabled)
 	if is_instance_valid(trade):trade.pressed.emit()
 	check("conserve materials",g.deep_progress.bag.silt_pearl==1 and g.deep_progress.bag.lantern_resin==3)
 	check("duplicate barter denied",not g.underroot_exchange("resin"))
+	var committed:Variant=preload("res://scripts/save_store.gd").read(g.save_path)
+	var replayed:RefCounted=g.deep_progress.replay(committed.flags.get("underroot_expedition",{})) if committed is Dictionary else null
+	check("receipt immediately persisted",replayed!=null and replayed.consistent() and replayed.snapshot()==g.deep_progress.snapshot() and replayed.bag==g.deep_progress.bag)
 	g.hud.close_menus()
 	for i in 5:await process_frame
 	check("closed shop resumes schedule",g.refuge_shift_timer>time)

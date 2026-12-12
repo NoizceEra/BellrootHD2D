@@ -1571,7 +1571,9 @@ func qa_end(reason:String="")->void:
 		game.refuge_shift=qa_previous_shift
 		game.refuge_shift_timer=qa_previous_shift_timer
 		game.hud.close_menus()
+		game.hud.dialog_panel.hide()
 		game.dungeon._move(qa_origin)
+		game.sfx.set_region(game.zone_at(qa_origin))
 
 func _qa_clear_actors()->void:
 	for actor in peers.values():

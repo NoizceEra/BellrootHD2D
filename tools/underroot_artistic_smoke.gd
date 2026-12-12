@@ -56,19 +56,18 @@ func _run()->void:
 		var before:Dictionary=g.flags.duplicate(true)
 		g.player.global_position=centre+Life.position_for("provisions",g.refuge_shift)
 		check("unfunded exchange",not g.underroot_exchange("resin"))
-		g.deep_progress.bag.silt_pearl=2
+		g.deep_progress.visit("underroot_lumenwater","spring")
 		check("actual merchant",g.underroot_interact() and g.hud.windows.mode=="underroot_provisions")
 		var button:Button
 		for n in g.hud.windows.find_children("*","Button",true,false):
 			if n.text=="Exchange Lantern Resin":button=n
 		check("exchange button",is_instance_valid(button) and not button.disabled)
 		if is_instance_valid(button):button.pressed.emit()
-		check("conservation",g.deep_progress.bag.silt_pearl==1 and g.deep_progress.bag.get("lantern_resin",0)==1)
+		check("conservation",g.deep_progress.bag.silt_pearl==1 and g.deep_progress.bag.get("lantern_resin",0)==3)
 		check("repeat denied",not g.underroot_exchange("resin"))
 		check("unknown denied",not g.underroot_exchange("bad"))
 		g.hud.close_menus()
 		g.player.global_position=centre
-		g.deep_progress.bag.rootglass=1
 		check("remote denied",not g.underroot_exchange("fibre"))
 		var old_shift:int=g.refuge_shift
 		g.refuge_shift_timer=46.0
@@ -80,7 +79,7 @@ func _run()->void:
 			check("schedule position "+id,actor.position==Life.position_for(id,g.refuge_shift))
 		g.player.global_position=centre+Life.position_for("provisions",g.refuge_shift)
 		check("shift interaction",g.underroot_exchange("fibre"))
-		check("second trade conservation",g.deep_progress.bag.rootglass==0 and g.deep_progress.bag.reed_fibre==1)
+		check("second trade conservation",g.deep_progress.bag.rootglass==1 and g.deep_progress.bag.reed_fibre==4)
 		check("global economy untouched",g.flags.bag==before.bag and g.flags.gear==before.gear and g.flags.coins==before.coins)
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--capture="):

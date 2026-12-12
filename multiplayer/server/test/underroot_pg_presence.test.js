@@ -114,7 +114,7 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
     child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
    });
     console.log(out.log.trim());
-    return out.code===0&&(mode?/NATIVE_PG_ECONOMY (8|14) checks, 0 failures/:barter?/NATIVE_PG_BARTER 15 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
+    return out.code===0&&(mode?/NATIVE_PG_ECONOMY (8|14) checks, 0 failures/:barter?/NATIVE_PG_BARTER 24 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
    }finally{fs.rmSync(dir,{recursive:true,force:true})}
   }
   async function exerciseEconomy(aid){
@@ -193,6 +193,24 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   }
  try{
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
+  if(process.env.UR_QA_REFUGE_ONLY==="1"){
+   a.ok(pool,"pooled mode required");
+   const ea=await repo.ensureAccount(idp.issuer,"refuge"),ec=await repo.createCharacter(ea,"BarterNative","bow");
+   await seed(ea,ec.character_id,"world-refuge",[]);
+   await psql("UPDATE travel_qa.characters SET region='underroot_refuge',x=750,z=296.7 WHERE character_id="+literal(ec.character_id)+"; INSERT INTO travel_qa.supplies(character_id,pearl,rootglass) VALUES("+literal(ec.character_id)+",2,1);",false);
+   check("actual native Refuge services and both barter offers",await runNative("refuge",ec.character_id,null,true));
+   const after=await adapter.snapshot(ea,ec.character_id);
+   check("persistent exact supply balances",after.ok&&after.revision===2&&after.supplies.silt_pearl===1&&after.supplies.lantern_resin===1&&after.supplies.rootglass===0&&after.supplies.reed_fibre===1);
+   check("repeat exchange denied",(await adapter.exchange(ea,ec.character_id,"world-refuge",{revision:2,requestId:"repeat",offer:"resin"})).code==="unavailable");
+   check("wrong instance denied",(await adapter.exchange(ea,ec.character_id,"other",{revision:2,requestId:"foreign",offer:"resin"})).code==="unauthorized");
+   const outsider=await repo.ensureAccount(idp.issuer,"refuge-outsider");
+   check("wrong owner denied",(await adapter.exchange(outsider,ec.character_id,"world-refuge",{revision:2,requestId:"foreign",offer:"fibre"})).code==="unauthorized");
+   await psql("UPDATE travel_qa.characters SET x=734,z=300 WHERE character_id="+literal(ec.character_id)+";",false);
+   check("remote exchange denied",(await adapter.exchange(ea,ec.character_id,"world-refuge",{revision:2,requestId:"remote",offer:"fibre"})).code==="out_of_range");
+   check("normal inventory untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_inventory")).rows[0].n===0);
+   console.log("PG_REFUGE_FOCUSED "+checks+" checks, 0 failures");
+   return;
+  }
   if(process.env.UR_QA_ECONOMY_ONLY==="1"){
    a.ok(pool,"pooled mode required");
    const outsider=await repo.ensureAccount(idp.issuer,"economy-outsider");

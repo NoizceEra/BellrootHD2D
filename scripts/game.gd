@@ -483,7 +483,17 @@ func underroot_provisions_allowed()->bool:
 	return underroot_region_allowed("underroot_refuge") and started and player.alive and not in_combat() and not dungeon.inside() and routes.at(player.global_position)=="underroot_refuge" and life.nearby(player.global_position-routes.CENTERS.underroot_refuge,refuge_shift,refuge_shift_timer)=="provisions"
 func underroot_exchange(id:String)->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_exchange(id)
-	return underroot_provisions_allowed() and deep_progress.exchange(id)
+	if not underroot_provisions_allowed():return false
+	var persist:=underroot_persistence_enabled()
+	if persist and not deep_progress.consistent():return false
+	var before:Dictionary=deep_progress.snapshot()
+	if not deep_progress.exchange(id):return false
+	if persist and not save_game():
+		var restored=deep_progress.replay(before)
+		if restored!=null:deep_progress=restored
+		hud.toast("Supply exchange checkpoint failed; supplies retained")
+		return false
+	return true
 func underroot_steward_allowed(id:String)->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if not underroot_region_allowed("underroot_refuge") or not started or not player.alive or in_combat() or dungeon.inside() or not deep_progress.CARE.has(id):return false
@@ -502,6 +512,31 @@ func underroot_steward(id:String)->bool:
 		return false
 	hud.toast(deep_progress.CARE[id].name+" — recorded")
 	return true
+# Private shared Refuge is intentionally a day-phase survey. Its server
+# merchant proximity contract is fixed; local clocks cannot move that target.
+# Civic speech and the shared survey record are presentation-only.
+func shared_refuge_service()->String:
+	if not is_instance_valid(shared_presence) or not shared_presence.qa_expedition or not shared_presence.qa_ready or not shared_presence.qa_guard() or shared_presence.qa_region!="underroot_refuge" or not shared_presence.qa_pending.is_empty():return ""
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if routes.at(player.global_position)!="underroot_refuge":return ""
+	var local:Vector3=player.global_position-routes.CENTERS.underroot_refuge
+	var refuge=preload("res://scripts/underroot/refuge.gd")
+	if refuge.at_service("rest",local):return "hearth"
+	if refuge.at_service("archive",local):return "survey_archive"
+	return preload("res://scripts/underroot/refuge_life.gd").nearby(local,0,0.0)
+
+func shared_refuge_interact()->bool:
+	var service:=shared_refuge_service()
+	if service=="" or service=="provisions":return false
+	if service=="hearth":
+		hud.toast("Shared rest is not enabled in this survey. Solo health is unchanged.")
+	elif service=="survey_archive":
+		hud.show_dialog("Survey archive","Shared survey steps recorded: %d. This record is read-only." % shared_presence.qa_economy.get("done",[]).size())
+	else:
+		var person:Dictionary=preload("res://scripts/underroot/refuge_life.gd").PEOPLE[service]
+		hud.show_dialog(person.name,person.speech)
+	return true
+
 func underroot_rest()->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	var routes=preload("res://scripts/underroot/routes.gd")
@@ -1535,6 +1570,10 @@ func nearby_prompt() -> String:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		if not shared_presence.qa_ready:return ""
 		if shared_presence.qa_exchange_enabled and underroot_provisions_allowed():return "[E]  Tiller Moss - supplies"
+		var service:=shared_refuge_service()
+		if service=="hearth":return "[E]  Hearth (shared rest unavailable)"
+		if service=="survey_archive":return "[E]  Read shared survey record"
+		if service!="" and service!="provisions":return "[E]  Speak to "+str(preload("res://scripts/underroot/refuge_life.gd").PEOPLE[service].name)
 		var site:String=shared_presence.qa_economy_site()
 		if site!="":return "[E]  "+preload("res://scripts/underroot/deep_catalog.gd").SITES[shared_presence.qa_region][site].name
 		var target_id:String=preload("res://scripts/underroot/routes.gd").next_at(player.global_position)
@@ -1622,10 +1661,13 @@ func nearby_prompt() -> String:
 
 func interact() -> void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
-		if hud.windows.visible:
+		if hud.dialog_panel.visible:
+			hud.dialog_panel.hide()
+		elif hud.windows.visible:
 			hud.close_menus()
 		elif shared_presence.qa_exchange_enabled and underroot_provisions_allowed() and not input_locked():
 			hud.windows.open("underroot_provisions")
+		elif not input_locked() and shared_refuge_interact():pass
 		elif shared_presence.qa_economy_enabled and not input_locked() and shared_presence.qa_economy_site()!="":
 			var site:String=shared_presence.qa_economy_site()
 			if underroot_workbench_allowed():hud.windows.open("underroot_workbench")
@@ -1891,6 +1933,16 @@ func apply_options() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
+		# Shared QA uses the fixed server-authored day spot; do not run
+		# local discovery, reward or progression handlers here.
+		if shared_presence.qa_ready:
+			sfx.set_region(zone_at(player.global_position))
+			if shared_presence.qa_region=="underroot_refuge":
+				refuge_shift=0
+				refuge_shift_timer=0.0
+				var entry:Dictionary=world.region_stream.live.get("underroot_refuge",{})
+				if is_instance_valid(entry.get("root")):
+					preload("res://scripts/underroot/refuge_life.gd").update_shift(entry.root,0,0.0,hud.access_motion)
 		hud.refresh(delta)
 		return
 	if started and is_instance_valid(player):
