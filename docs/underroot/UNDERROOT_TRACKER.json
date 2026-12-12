@@ -314,12 +314,12 @@
         "UR03.4",
         "UR04.1"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes.",
       "acceptance": "Branch flags validated; no lore contradiction, repeat reward or mandatory grind.",
-      "evidence": "The Roads That Remember playable native follow-up: three existing kingdom locations, either preservation choice, distinct dialogue and bounded observation/uncertainty. No new ferry/lift routes or ancient-origin reveal; optional stewardship and full quest chain remain outstanding.",
+      "evidence": "Wave XX eight main beats tracked and actual native noncombat full chain completed, six optional stewardship activities with actual journal buttons, unique replay and save-fault rollback. No mandatory grind added; owner canon and independent review outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8d2232c9d7ba7451a96607530a0c6c20af5d37ee"
+      "candidate_sha": "4864d038d51e6f5b987f624af297cefa385eae13"
     },
     {
       "id": "UR05.2",
@@ -332,9 +332,9 @@
       "status": "In progress",
       "deliverable": "8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks.",
       "acceptance": "Resource/coin conservation, drop rates, craft requirements and class viability audited.",
-      "evidence": "Crafted equipment, material gathering, barter, defeat IDs and equipped slots reconstructed from bounded local event journal, not serialized balances. Actual staff craft/equip/checkpoint/reload verified; no normal or shared economy writes.",
+      "evidence": "Wave XX eight materials/13 recipes preserved, one/three/five craft profession milestones, four one-shot supply grants and two optional material donations. Individual recipe and five-craft route tested on cloned synthetic ledger; timing, vendor balance and full class viability remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "daebb9d132aeaf495f512ff6b66ed887a4ca9fb2"
+      "candidate_sha": "4864d038d51e6f5b987f624af297cefa385eae13"
     },
     {
       "id": "UR05.3",
@@ -347,9 +347,9 @@
       "status": "In progress",
       "deliverable": "Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence.",
       "acceptance": "Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback.",
-      "evidence": "Wave XVII isolated SQLite receipt horizon 32 and stale-receipt rejection after subsequent transitions; signed fixture handoff and rollback tests. Real PostgreSQL roles/concurrency and shared economy remain outstanding.",
+      "evidence": "Wave XX real isolated PostgreSQL 16: 18 checks pass for two barter offers with synthetic identities, locked CAS, current/stale receipt, rollback, cross-account mismatch and restricted roles. No login adapter, live eligibility, comprehensive shared mutation contracts or hosted data.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "730a133bd7448095be87050b1f098020a574fff8"
+      "candidate_sha": "4864d038d51e6f5b987f624af297cefa385eae13"
     },
     {
       "id": "UR05.4",
@@ -359,12 +359,12 @@
         "UR05.3",
         "UR04.4"
       ],
-      "status": "Planned",
+      "status": "In progress",
       "deliverable": "Measure full quest/profession path and solo/shared parity without mixing economies.",
       "acceptance": "No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.",
-      "evidence": "",
+      "evidence": "Wave XX native quest/profession conservation, 3841 focused native checks, 18 PostgreSQL checks and 12 Node groups; Full native selftest 542/542, zero failures. Shared parity, timed balance and independent owner review pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": null
+      "candidate_sha": "4864d038d51e6f5b987f624af297cefa385eae13"
     },
     {
       "id": "UR06.1",

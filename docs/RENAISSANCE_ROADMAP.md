@@ -259,3 +259,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot Wave XIX - The Living Underroot
 - d5e94ffa412f44640ba73a7a808b8a4bd956e892; six public POIs, four secrets, six regular combat archetypes plus boss, representative advanced calling viability, smooth cosmetic UNAA follower. 2049 focused native plus 542 full native, 12 Node groups pass. UR04.1 locally verified; UR04.4 in progress. Candidate Chorlings and shared/server acceptance remain open. No deploy. See docs/underroot/wave19-evidence.md.
+
+### Underroot Wave XX - Progression and Economy
+- 4864d038d51e6f5b987f624af297cefa385eae13; 8 existing main beats, 6 optional stewardship activities, profession milestones, isolated PostgreSQL barter CAS/receipts/restricted roles. 3841 focused native, 18 PostgreSQL, 12 Node groups pass. Full native selftest 542/542, zero failures. UR05.1 locally verified; UR05.4 in progress. No deployment. See docs/underroot/wave20-evidence.md.

@@ -328,7 +328,7 @@ Current evidence: None recorded
 
 ### UR05.1 - Quest chain and optional stewardship
 
-Status: In progress | Owner: Narrative
+Status: Local verified | Owner: Narrative
 
 Dependencies: UR03.4, UR04.1
 
@@ -376,7 +376,7 @@ Current evidence: Three post-Vault discovery IDs validated against completed Act
 
 ### UR05.4 - Progression balance and economy gate
 
-Status: Planned | Owner: QA
+Status: In progress | Owner: QA
 
 Dependencies: UR05.3, UR04.4
 
@@ -587,3 +587,9 @@ Current evidence: None recorded
 - UR04.2: Wave XIX six regular actual candidate archetypes plus existing boss, distinct telegraph parameters, no silent basic strikes, safe counter and actual hit/cancel tests. All five kits and representative first/second paths tested via real advancement API and base casts. Three new foes no material reward; full signature balance and server AI outstanding.
 - UR04.3: Wave XIX six public and four hidden observations in actual journal, bounded unique observe replay events with save/load, no normal rewards or ownership. UNAA smooth bounded breadcrumb following, no obstacle-aware pathfinding. Two candidate Chorlings and shared ownership contracts outstanding.
 - UR04.4: Wave XIX native actual field expedition, geometry, encounter/replay and graphical capture; 811 field, 233 deep, 615 arsenal, 87 navigator, 63 persistence, 240 collision, 542 full native and 12 Node groups pass. Browser, independent reviewer, performance and two game clients remain pending.
+
+## Wave XX - Progression and Economy
+- UR05.1: Wave XX eight main beats tracked and actual native noncombat full chain completed, six optional stewardship activities with actual journal buttons, unique replay and save-fault rollback. No mandatory grind added; owner canon and independent review outstanding.
+- UR05.2: Wave XX eight materials/13 recipes preserved, one/three/five craft profession milestones, four one-shot supply grants and two optional material donations. Individual recipe and five-craft route tested on cloned synthetic ledger; timing, vendor balance and full class viability remain.
+- UR05.3: Wave XX real isolated PostgreSQL 16: 18 checks pass for two barter offers with synthetic identities, locked CAS, current/stale receipt, rollback, cross-account mismatch and restricted roles. No login adapter, live eligibility, comprehensive shared mutation contracts or hosted data.
+- UR05.4: Wave XX native quest/profession conservation, 3841 focused native checks, 18 PostgreSQL checks and 12 Node groups; Full native selftest 542/542, zero failures. Shared parity, timed balance and independent owner review pending.
