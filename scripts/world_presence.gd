@@ -1790,8 +1790,16 @@ func _qa_receive(data:Dictionary)->void:
 				var state:Variant=data.get("companion_state")
 				if not qa_companions_enabled or not QA_DISCOVERY.valid_shared_state(state):qa_end("invalid companion state");return
 				var previous:int=qa_companion_state.get("owned",[]).size()
+				var prior_notes:Array=qa_companion_state.get("observations",[])
+				var initial:bool=qa_companion_state.is_empty()
 				qa_companion_state=state.duplicate(true)
-				if state.owned.size()>previous:game.hud.toast("Chorling befriended — private survey")
+				if not initial and state.owned.size()>previous:game.hud.toast("Chorling befriended — private survey")
+				elif not initial and state.observations.size()>prior_notes.size():
+					for note in state.observations:
+						if not note in prior_notes:
+							var record:Dictionary=QA_DISCOVERY.Field.RECORDS[note]
+							game.hud.show_dialog(record.name,record.note+" | Survey note recorded.")
+							break
 			if not _qa_apply_state(data):qa_end("invalid state");return
 			if data.get("action")=="underroot_exchange" and not data.get("replayed",false):game.sfx.play("refuge_exchange")
 			if data.get("action")=="underroot_economy":

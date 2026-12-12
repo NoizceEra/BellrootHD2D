@@ -70,7 +70,7 @@ async function connection(url){
  const request=async msg=>{send(msg);return wait(x=>x.type==="underroot_result"&&x.action===msg.type)};
  return {ws,send,wait,request,messages};
 }
-test("selected-world account binds real PostgreSQL expedition state, movement and reconnect",{skip:!enabled,timeout:150000},async()=>{
+test("selected-world account binds real PostgreSQL expedition state, movement and reconnect",{skip:!enabled,timeout:process.env.UR_QA_COMPANION_PAIR==="1"?240000:150000},async()=>{
  const pooled=process.env.UR_QA_POOLED==="1";
  const pool=pooled?new (require("pg").Pool)({host:"127.0.0.1",port:55521,user:"ur_fixture",password:process.env.UR_POOL_PASSWORD,database:"postgres",max:6,connectionTimeoutMillis:5000,statement_timeout:12000}):null;
  const repo=pool?createWorldRepository(pool):repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(pool||bridge,{exchange:pooled,economy:pooled,companions:pooled&&process.env.UR_QA_COMPANION_PAIR==="1"});
@@ -106,10 +106,10 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
     if(expectedPeer)config.peer=expectedPeer;if(mode)config.mode=mode;
     fs.writeFileSync(file,JSON.stringify(config));
    const out=await new Promise((resolve,reject)=>{
-    const child=spawn(process.env.GODOT_QA_BIN,["--headless",...(mode==="refuge-pair"?["--max-fps","30"]:[]),"--path",path.resolve(__dirname,"../../.."),"--script",mode==="companion-pair"?"res://tools/underroot_companion_pair.gd":mode==="refuge-pair"?"res://tools/underroot_refuge_pair.gd":mode?"res://tools/underroot_pg_economy_native.gd":barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
+    const child=spawn(process.env.GODOT_QA_BIN,["--headless",...(["refuge-pair","companion-pair"].includes(mode)?["--max-fps","30"]:[]),"--path",path.resolve(__dirname,"../../.."),"--script",mode==="companion-pair"?"res://tools/underroot_companion_pair.gd":mode==="refuge-pair"?"res://tools/underroot_refuge_pair.gd":mode?"res://tools/underroot_pg_economy_native.gd":barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
     let log="";
     child.stdout.on("data",x=>log+=x);child.stderr.on("data",x=>log+=x);
-    const timer=setTimeout(()=>{console.log(log.trim());child.kill();reject(Error("native probe timeout"))},["refuge-pair","companion-pair"].includes(mode)?125000:mode==="forge"?75000:45000);
+    const timer=setTimeout(()=>{console.log(log.trim());child.kill();reject(Error("native probe timeout"))},mode==="companion-pair"?210000:mode==="refuge-pair"?125000:mode==="forge"?75000:45000);
     child.once("error",e=>{clearTimeout(timer);reject(e)});
     child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
    });
@@ -199,17 +199,19 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
    for(const [subject,handle,eligible] of [["companion_a","CompanionA",true],["companion_b","CompanionB",false]]){
     const account=await repo.ensureAccount(idp.issuer,subject),character=await repo.createCharacter(account,handle,"bow");
     await seed(account,character.character_id,"world-companion-pair",[]);
-    await psql("UPDATE travel_qa.characters SET region='underroot_lumenwater',x=755,z=409 WHERE character_id="+literal(character.character_id)+";",false);
-    if(eligible)await psql("INSERT INTO travel_qa.field_observations VALUES("+literal(character.character_id)+",'spring'),("+literal(character.character_id)+",'waterline');",false);
+    await psql("UPDATE travel_qa.characters SET region='underroot_lumenwater',x="+(eligible?750:755)+",z="+(eligible?400:409)+" WHERE character_id="+literal(character.character_id)+";",false);
     pair.push({subject,handle,account,character:character.character_id,eligible});
    }
    const results=await Promise.allSettled(pair.map(p=>runNative(p.subject,p.character,p.eligible?"eligible":"ineligible",false,"companion-pair")));
    console.log("COMPANION_PAIR_RESULTS",JSON.stringify(results));
    check("both signed native clients complete actual discovery journey",results.every(r=>r.status==="fulfilled"&&r.value===true));
    for(const c of pair){
-    const rev=c.eligible?2:1;
-    const out=await adapter.companion(c.account,c.character,"world-companion-pair",{revision:rev,requestId:"reconnect",operation:"state",target:""});
-    check("durable account-scoped receipt "+c.handle,out.ok&&out.companion_state.owned.length===(c.eligible?1:0)&&out.companion_state.observations.length===(c.eligible?3:1));
+    const snap=await adapter.snapshot(c.account,c.character);
+    const out=await adapter.companion(c.account,c.character,"world-companion-pair",{revision:snap.revision,requestId:"reconnect",operation:"state",target:""});
+    check("durable account-scoped receipt "+c.handle,out.ok&&out.companion_state.owned.length===(c.eligible?2:0)&&out.companion_state.observations.length===(c.eligible?10:1));
+    check("movement really committed "+c.handle,c.eligible?snap.revision>12:snap.revision===1);
+    const receiptCount=Number(await psql("SELECT count(*) FROM travel_qa.companion_receipts WHERE character_id="+literal(c.character)+";",false));
+    check("exact mutation receipts "+c.handle,receiptCount===(c.eligible?12:1));
    }
    check("normal inventory untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_inventory")).rows[0].n===0);
    check("normal quest ownership untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_quests WHERE quest_id LIKE 'underroot%'")).rows[0].n===0);

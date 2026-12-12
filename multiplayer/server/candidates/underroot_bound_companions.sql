@@ -44,7 +44,8 @@ BEGIN
  snap:=travel_qa.snapshot(p_account,p_character);
  IF snap->>'ok' IS DISTINCT FROM 'true' THEN RETURN travel_qa.denied('unavailable'); END IF;
  IF p_operation='state' THEN
-  IF p_target<>'' OR p_revision<>s.revision THEN RETURN travel_qa.denied('invalid_request'); END IF;
+  IF p_target<>'' THEN RETURN travel_qa.denied('invalid_request'); END IF;
+  IF p_revision<>s.revision THEN RETURN travel_qa.denied('stale_revision'); END IF;
   RETURN travel_qa.companion_view(p_character,snap);
  END IF;
  IF s.region<>'underroot_lumenwater' THEN RETURN travel_qa.denied('wrong_region'); END IF;

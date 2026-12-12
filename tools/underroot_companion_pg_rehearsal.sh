@@ -22,6 +22,26 @@ psql -f "$root/multiplayer/server/schema/001_world_foundation.sql"
 psql -f "$root/multiplayer/server/candidates/underroot_bound.sql"
 psql -f "$root/multiplayer/server/candidates/underroot_bound_companions.sql"
 psql -f "$root/multiplayer/server/test/underroot_companion_pg.sql"
+# Concurrent, independent restricted database sessions compete for one note.
+for rid in race_a race_b; do
+ (psql <<SQL
+SET ROLE travel_worker;
+SELECT travel_qa.companion_action('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000012','survey-a',0,'$rid','observe','shell_imprint');
+SQL
+ ) >"$scratch/$rid.json" &
+done
+wait
+python3 - "$scratch" <<'PY'
+import json,sys,pathlib
+p=pathlib.Path(sys.argv[1])
+r=[json.loads((p/(name+".json")).read_text()) for name in ("race_a","race_b")]
+assert sum(x.get("ok") is True for x in r)==1,r
+assert sum(x.get("code")=="stale_revision" for x in r)==1,r
+print("PASS concurrent receipt compare-and-swap")
+PY
+race="$(psql -c "SELECT revision||':'||(SELECT count(*) FROM travel_qa.field_observations WHERE character_id='00000000-0000-0000-0000-000000000012')||':'||(SELECT count(*) FROM travel_qa.companion_receipts WHERE character_id='00000000-0000-0000-0000-000000000012') FROM travel_qa.characters WHERE character_id='00000000-0000-0000-0000-000000000012'")"
+test "$race" = '1:1:1'
+echo 'PASS concurrent mutation creates exactly one revision, observation and receipt'
 "$bin/pg_ctl" -D "$scratch/db" -m fast -w stop >/dev/null
 "$bin/pg_ctl" -D "$scratch/db" -l "$scratch/log" -o "-k $scratch/socket -p $PGPORT -c listen_addresses=''" -w start >/dev/null
 result="$(psql <<'SQL'

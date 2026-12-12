@@ -35,3 +35,28 @@ test("strict companion request boundary rejects forged position, journal, scope 
  a.equal(off.companionsEnabled,false);
  a.equal((await off.handle(makePeer(),request,current)).code,"unauthorized");
 });
+
+test("all ten server note positions and both eligibility contracts match native authored field data",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const root=path.resolve(__dirname,"../../..");
+ const field=fs.readFileSync(path.join(root,"scripts/underroot/field_notes.gd"),"utf8");
+ const discovery=fs.readFileSync(path.join(root,"scripts/underroot/companion_discovery.gd"),"utf8");
+ const sql=fs.readFileSync(path.join(root,"multiplayer/server/candidates/underroot_bound_companions.sql"),"utf8");
+ const {centers}=require("../content/underroot_routes_candidate.json");
+ const {clearArrival}=require("../underroot_travel_candidate");
+ const region="underroot_lumenwater",[cx,cz]=centers[region];
+ const records=new Map([...field.matchAll(/"([a-z_]+)":\{"at":Vector3\(([-.0-9]+),0,([-.0-9]+)\)/g)].map(m=>[m[1],[cx+Number(m[2]),cz+Number(m[3])]]));
+ const positions=new Map([...sql.matchAll(/\('([a-z_]+)',([-.0-9]+),([-.0-9]+)\)/g)].map(m=>[m[1],[Number(m[2]),Number(m[3])]]));
+ a.equal(records.size,10);a.equal(positions.size,10);
+ for(const [note,[x,z]] of records){a.deepEqual(positions.get(note),[x,z],note);a.ok(clearArrival(region,{x,z}),note);}
+ const candidates=[...discovery.matchAll(/"id": "(chorling:[a-z]+)",[\s\S]*?"observations": \[([^\]]+)\]/g)];
+ const claims=[...sql.matchAll(/WHEN '(chorling:[a-z]+)' THEN px:=([-.0-9]+); pz:=([-.0-9]+); need:=ARRAY\[([^\]]+)\]/g)];
+ a.equal(candidates.length,2);a.equal(claims.length,2);
+ for(const [,id,requires] of candidates){
+  const row=claims.find(x=>x[1]===id);a.ok(row,id);
+  const need=[...requires.matchAll(/"([a-z_]+)"/g)].map(m=>m[1]);
+  a.deepEqual([...row[4].matchAll(/'([a-z_]+)'/g)].map(m=>m[1]),need);
+  a.deepEqual([Number(row[2]),Number(row[3])],records.get(need.at(-1)));
+ }
+ a.ok(field.includes("var best:=1.6"));a.ok(sql.includes(">2.56"));
+});

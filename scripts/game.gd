@@ -844,13 +844,15 @@ func underroot_sync_companion_views()->void:
 	var clues:Array[Dictionary]=discovery.discover("underroot_lumenwater",notes)
 	var ids:Array=[]
 	for clue in clues:ids.append(clue.id)
-	if is_instance_valid(existing) and existing.get_meta("ids",[])==ids:return
+	var owned:Array=shared_presence.qa_companion_state.get("owned",[]) if shared else []
+	if is_instance_valid(existing) and existing.get_meta("ids",[])==ids and existing.get_meta("owned",[])==owned:return
 	if is_instance_valid(existing):existing.free()
 	if ids.is_empty():return
 	var models=preload("res://scripts/underroot/companion_view.gd")
 	var holder:=Node3D.new()
 	holder.name="SurveyChorlings"
 	holder.set_meta("ids",ids)
+	holder.set_meta("owned",owned.duplicate())
 	group.add_child(holder)
 	for clue in clues:
 		var model:Node3D=models.build(clue.id)
@@ -859,7 +861,7 @@ func underroot_sync_companion_views()->void:
 		model.position=Vector3(5,0,9) if clue.id=="chorling:gleamcoil" else Vector3(-5,0,-8)
 		model.scale=Vector3.ONE*.65
 		var label:=Label3D.new()
-		label.text=clue.name+" | Survey sighting"
+		label.text=clue.name+(" | Befriended" if clue.id in owned else " | Survey sighting")
 		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		label.font_size=30
 		label.outline_size=8
