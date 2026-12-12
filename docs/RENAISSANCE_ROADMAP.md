@@ -232,3 +232,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ## Underroot Wave XIV - The Roots Remember
 - Code daebb9d132aeaf495f512ff6b66ed887a4ca9fb2; 2078 passing overlapping native checks and nine Node test groups. Replayable local expedition checkpoints and candidate SQLite travel transaction. See docs/underroot/wave14-evidence.md. No production change.
+
+
+## Underroot Wave XV - The Navigator
+- Code 8d2232c9d7ba7451a96607530a0c6c20af5d37ee; 2299 passing overlapping native checks. Guarded travelling UNAA-XII and three post-Vault discoveries. See docs/underroot/ROADS_GDD.md and wave15-evidence.md. No production change.

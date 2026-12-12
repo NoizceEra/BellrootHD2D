@@ -189,3 +189,10 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 - UR05.1: Six existing survey beats now persist in opt-in native QA journal; safe mainland checkpoint and re-entry preserve progress. Additional optional quests still outstanding.
 - UR05.2: Crafted equipment, material gathering, barter, defeat IDs and equipped slots reconstructed from bounded local event journal, not serialized balances. Actual staff craft/equip/checkpoint/reload verified; no normal or shared economy writes.
 - UR05.3: Opt-in native checkpoint persists replayable journal, rejects inconsistent balances and malformed/duplicate events; UNAA awakening and key use atomic, fault rollback tested. Candidate SQLite travel CAS and receipts proven in isolated tests, not actual PostgreSQL, production auth or economy integration. Journal is local validation, not authenticated proof; explicit checkpoints/normal saves, not automatic persistence of every interaction.
+
+
+## Wave XV - The Navigator
+- UR00.4: Wave XV 1760 focused +539 full native =2299 overlapping checks, zero final failures. Initial fixture node lookup and shared-transition scheduling check corrected. Deliberate save failure warning expected.
+- UR04.3: Guarded UNAA-XII travelling companion and three separate discovery records across Willowmere, Cloudgrove and Lebellia; real interaction and archive UI, duplicate rejection, save rollback, no rewards. Eight-frame travel atlas derived from original asset. Candidate Chorlings, remaining secrets, final movement and shared scope still outstanding.
+- UR05.1: The Roads That Remember playable native follow-up: three existing kingdom locations, either preservation choice, distinct dialogue and bounded observation/uncertainty. No new ferry/lift routes or ancient-origin reveal; optional stewardship and full quest chain remain outstanding.
+- UR05.3: Three post-Vault discovery IDs validated against completed Act II and original memory, save rollback/reload and disabled/shared guard exercised. Companion runtime mode resets on reload. No live account entitlement, authenticated PostgreSQL or shared progression.

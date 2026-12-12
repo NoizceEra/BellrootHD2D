@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave XIV 1539 focused +539 full native =2078 overlapping checks; nine separate Node test groups, zero failures. Initial test fixture type error corrected; deliberate save failure warning expected.",
+      "evidence": "Wave XV 1760 focused +539 full native =2299 overlapping checks, zero final failures. Initial fixture node lookup and shared-transition scheduling check corrected. Deliberate save failure warning expected.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "daebb9d132aeaf495f512ff6b66ed887a4ca9fb2"
+      "candidate_sha": "8d2232c9d7ba7451a96607530a0c6c20af5d37ee"
     },
     {
       "id": "UR01.1",
@@ -287,9 +287,9 @@
       "status": "In progress",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "Four-record gate, preservation choice, archive and act failed-write fault injection verified with intact prior checkpoint and retry. Isolated native scope only.",
+      "evidence": "Guarded UNAA-XII travelling companion and three separate discovery records across Willowmere, Cloudgrove and Lebellia; real interaction and archive UI, duplicate rejection, save rollback, no rewards. Eight-frame travel atlas derived from original asset. Candidate Chorlings, remaining secrets, final movement and shared scope still outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7cf5b6a27d93f54d052828a93d7c3a27e9a88610"
+      "candidate_sha": "8d2232c9d7ba7451a96607530a0c6c20af5d37ee"
     },
     {
       "id": "UR04.4",
@@ -317,9 +317,9 @@
       "status": "In progress",
       "deliverable": "Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes.",
       "acceptance": "Branch flags validated; no lore contradiction, repeat reward or mandatory grind.",
-      "evidence": "Six existing survey beats now persist in opt-in native QA journal; safe mainland checkpoint and re-entry preserve progress. Additional optional quests still outstanding.",
+      "evidence": "The Roads That Remember playable native follow-up: three existing kingdom locations, either preservation choice, distinct dialogue and bounded observation/uncertainty. No new ferry/lift routes or ancient-origin reveal; optional stewardship and full quest chain remain outstanding.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "daebb9d132aeaf495f512ff6b66ed887a4ca9fb2"
+      "candidate_sha": "8d2232c9d7ba7451a96607530a0c6c20af5d37ee"
     },
     {
       "id": "UR05.2",
@@ -347,9 +347,9 @@
       "status": "In progress",
       "deliverable": "Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence.",
       "acceptance": "Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback.",
-      "evidence": "Opt-in native checkpoint persists replayable journal, rejects inconsistent balances and malformed/duplicate events; UNAA awakening and key use atomic, fault rollback tested. Candidate SQLite travel CAS and receipts proven in isolated tests, not actual PostgreSQL, production auth or economy integration. Journal is local validation, not authenticated proof; explicit checkpoints/normal saves, not automatic persistence of every interaction.",
+      "evidence": "Three post-Vault discovery IDs validated against completed Act II and original memory, save rollback/reload and disabled/shared guard exercised. Companion runtime mode resets on reload. No live account entitlement, authenticated PostgreSQL or shared progression.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "daebb9d132aeaf495f512ff6b66ed887a4ca9fb2"
+      "candidate_sha": "8d2232c9d7ba7451a96607530a0c6c20af5d37ee"
     },
     {
       "id": "UR05.4",
