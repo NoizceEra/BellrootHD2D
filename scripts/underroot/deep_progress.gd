@@ -3,6 +3,41 @@ extends RefCounted
 const C=preload("res://scripts/underroot/deep_catalog.gd")
 const Field=preload("res://scripts/underroot/field_notes.gd")
 var observations:Dictionary={}
+var stewardship:Dictionary={}
+const CARE:={
+	"trail_check":{"resident":"warden","name":"Mark the safe trail","need":"root_span","text":"Confirm the Root Span before reporting to Pip.","give":"rootglass"},
+	"fungal_notes":{"resident":"gardener","name":"Leave the young caps","need":"fungal_bank","text":"Record Glowcap Bank without harvesting young caps.","give":"reed_fibre"},
+	"weave_record":{"resident":"weaver","name":"Compare the reed marks","need":"reed_notch","text":"Bring the notch observation, not a verdict.","give":"memory_thread"},
+	"lamp_care":{"resident":"lamplighter","name":"Stock the spare lamps","need":"lantern_craft","text":"After crafting the survey lantern, donate one resin.","cost":"lantern_resin"},
+	"stone_care":{"resident":"stonemender","name":"Record the paving seam","need":"weathered_mark","text":"Compare the weathered mark and leave one spare rootglass.","cost":"rootglass"},
+	"water_record":{"resident":"archive","name":"Copy the waterline","need":"waterline","text":"Preserve the waterline observation for the archive.","give":"silt_pearl"}
+}
+func profession_count()->int:
+	var count:=0
+	for e in journal:
+		if e[0]=="craft":count+=1
+	return count
+func profession_title()->String:
+	var count:=profession_count()
+	return "Survey artisan" if count>=5 else ("Apprentice maker" if count>=3 else ("Field maker" if count>=1 else "Untrained"))
+func can_steward(id:String)->bool:
+	if not CARE.has(id) or stewardship.has(id) or journal.size()>=64:return false
+	var task:Dictionary=CARE[id]
+	if not observations.has(task.need) and not done.has(task.need):return false
+	if task.has("cost"):
+		# No donations before the mandatory lantern is made.
+		return done.has("lantern_craft") and int(bag.get(task.cost,0))>=1
+	return true
+func steward(id:String)->bool:
+	if not can_steward(id):return false
+	var task:Dictionary=CARE[id]
+	if task.has("cost"):bag[task.cost]=int(bag[task.cost])-1
+	if task.has("give"):bag[task.give]=int(bag.get(task.give,0))+1
+	stewardship[id]=true
+	journal.append(["steward",id])
+	return true
+func main_beats(awake:bool,vault_complete:bool)->int:
+	return done.size()+(1 if awake else 0)+(1 if vault_complete else 0)
 var done:Dictionary={}
 var bag:Dictionary={}
 var collected:Dictionary={}
@@ -15,6 +50,7 @@ const A=preload("res://scripts/underroot/arsenal.gd")
 const BARTER:={"resin":{"cost":"silt_pearl","count":1,"item":"lantern_resin"},"fibre":{"cost":"rootglass","count":1,"item":"reed_fibre"}}
 func reset()->void:
 	observations.clear()
+	stewardship.clear()
 	done.clear()
 	bag.clear()
 	collected.clear()
@@ -135,6 +171,8 @@ static func replay(state:Variant)->RefCounted:
 				if event.size()!=2 or not out.craft(event[1]):return null
 			"exchange":
 				if event.size()!=2 or not out.exchange(event[1]):return null
+			"steward":
+				if event.size()!=2 or not out.steward(event[1]):return null
 			"observe":
 				if event.size()!=2 or not out.observe(event[1]):return null
 			"defeat":
@@ -153,7 +191,7 @@ static func replay(state:Variant)->RefCounted:
 	return out
 func consistent()->bool:
 	var rebuilt:=replay(snapshot())
-	return rebuilt!=null and rebuilt.bag==bag and rebuilt.done==done and rebuilt.collected==collected and rebuilt.defeated==defeated and rebuilt.exchanged==exchanged and rebuilt.key_used==key_used and rebuilt.observations==observations
+	return rebuilt!=null and rebuilt.bag==bag and rebuilt.done==done and rebuilt.collected==collected and rebuilt.defeated==defeated and rebuilt.exchanged==exchanged and rebuilt.key_used==key_used and rebuilt.observations==observations and rebuilt.stewardship==stewardship
 func objective()->String:
 	for q in C.QUESTS:
 		if not done.has(q.id):return q.name

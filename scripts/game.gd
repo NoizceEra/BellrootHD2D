@@ -482,6 +482,23 @@ func underroot_provisions_allowed()->bool:
 	return underroot_region_allowed("underroot_refuge") and started and player.alive and not in_combat() and not dungeon.inside() and routes.at(player.global_position)=="underroot_refuge" and life.nearby(player.global_position-routes.CENTERS.underroot_refuge,refuge_shift,refuge_shift_timer)=="provisions"
 func underroot_exchange(id:String)->bool:
 	return underroot_provisions_allowed() and deep_progress.exchange(id)
+func underroot_steward_allowed(id:String)->bool:
+	if not underroot_region_allowed("underroot_refuge") or not started or not player.alive or in_combat() or dungeon.inside() or not deep_progress.CARE.has(id):return false
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if routes.at(player.global_position)!="underroot_refuge":return false
+	var life=preload("res://scripts/underroot/refuge_life.gd")
+	return life.nearby(player.global_position-routes.CENTERS.underroot_refuge,refuge_shift,refuge_shift_timer)==deep_progress.CARE[id].resident and deep_progress.can_steward(id)
+func underroot_steward(id:String)->bool:
+	if not underroot_steward_allowed(id):return false
+	var before:Dictionary=deep_progress.snapshot()
+	if not deep_progress.steward(id):return false
+	if underroot_persistence_enabled() and not save_game():
+		var restored=deep_progress.replay(before)
+		if restored!=null:deep_progress=restored
+		hud.toast("Stewardship checkpoint failed; supplies retained")
+		return false
+	hud.toast(deep_progress.CARE[id].name+" — recorded")
+	return true
 func underroot_rest()->bool:
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var refuge=preload("res://scripts/underroot/refuge.gd")
@@ -780,7 +797,11 @@ func underroot_interact()->bool:
 		if resident=="provisions":
 			hud.windows.open("underroot_provisions")
 		elif resident!="":
-			hud.show_dialog(life.PEOPLE[resident].name,life.PEOPLE[resident].speech)
+			var line:String=life.PEOPLE[resident].speech
+			for care in deep_progress.CARE:
+				if deep_progress.CARE[care].resident==resident and underroot_steward_allowed(care):
+					line+=" | Optional stewardship available in Journal > Expeditions."
+			hud.show_dialog(life.PEOPLE[resident].name,line)
 	elif id=="underroot_hushbell":
 		var hollow=preload("res://scripts/underroot/hushbell.gd")
 		var resident:=hollow.resident(player.global_position-routes.CENTERS[id])

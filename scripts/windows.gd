@@ -178,6 +178,7 @@ func _window_stamp()->String:
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
 	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s|%s" % [str(game.deep_progress.bag),str(game.deep_progress.equipped)]
+	if mode=="journal" and game.underroot_route_allowed():base+="|"+str(game.deep_progress.journal.size())+"|"+str(game.vault_stage())
 	if mode=="unaa_archive":base+="|%s|%s|%s" % [str(game.flags.get("underroot_unaa",{})),str(game.flags.get("underroot_roads",{})),game.navigator.mode]
 	return base
 
@@ -280,6 +281,7 @@ func _underroot_workbench()->void:
 		return
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 	_text(body,"Expedition satchel. Regional gear stays separate from normal inventory.",14,Color("d7c6ab"),340.0)
+	_text(body,"%s | %d unique recipes crafted" % [game.deep_progress.profession_title(),game.deep_progress.profession_count()],15,Color("ffe08a"),340.0)
 	if game.underroot_persistence_enabled():
 		_button(body,"Preserve expedition checkpoint",func():game.underroot_checkpoint(),280.0)
 	for id in catalog.RECIPES:
@@ -1365,6 +1367,23 @@ func _expeditions() -> void:
 		hud._heading(body,"UNDERROOT - SURVEY CHARTER",17,Color("ffe08a"))
 		var charter_state:=preload("res://scripts/underroot/charter.gd").state(game.flags)
 		_text(body,("Charter accepted. Enter via Northwatch; return through the Landing west gate." if game.underroot_route_allowed() else "Charter accepted. Await the survey route opening.") if charter_state=="accepted" else "Speak to Scout Mica after the crossing and three testimonies.",14,Color("bfe8c0"),340.0)
+		if game.underroot_route_allowed():
+			var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+			var life=preload("res://scripts/underroot/refuge_life.gd")
+			hud._heading(body,"Accord expedition %d/8" % game.deep_progress.main_beats(game.unaa_awake(),game.vault_stage()==4),17,Color("ffe08a"))
+			for q in catalog.QUESTS:
+				_text(body,("Done: " if game.deep_progress.done.has(q.id) else "Open: ")+q.name,13,Color("bfe8c0"),340.0)
+			_text(body,("Done: " if game.unaa_awake() else "Open: ")+"Awaken UNAA-XII",13,Color("bfe8c0"),340.0)
+			_text(body,("Done: " if game.vault_stage()==4 else "Open: ")+"Preserve the Vault transcription",13,Color("bfe8c0"),340.0)
+			hud._heading(body,"Optional stewardship %d/6" % game.deep_progress.stewardship.size(),17,Color("ffe08a"))
+			_text(body,"Never required for the main survey. Local expedition supplies only.",13,Color("d7c6ab"),340.0)
+			for key in game.deep_progress.CARE:
+				var id:String=key
+				var care:Dictionary=game.deep_progress.CARE[id]
+				_text(body,care.name+" | "+life.PEOPLE[care.resident].name,15,Color("ffe08a"),340.0)
+				_text(body,care.text,13,Color("d7c6ab"),340.0)
+				if game.deep_progress.stewardship.has(id):_text(body,"Recorded",13,Color("bfe8c0"),340.0)
+				else:_button(body,"Complete "+care.name,func():game.underroot_steward(id),280.0,game.underroot_steward_allowed(id))
 		hud.divider(body)
 	_text(body, "Repeatable solo expeditions. Accept a contract before entering its dungeon. Complete the modified run, then return here to claim.", 14, Color("c8c0e0"), 340.0)
 	var active := Renaissance.active(game.flags)
