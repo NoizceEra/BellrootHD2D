@@ -232,7 +232,7 @@ Current evidence: Five named Refuge residents, two new NPCs Pip Reedstep and Jun
 
 ### UR03.3 - Community services and ambient life
 
-Status: In progress | Owner: Gameplay
+Status: Local verified | Owner: Gameplay
 
 Dependencies: UR03.1, UR01.2
 
@@ -672,3 +672,6 @@ Current evidence: None recorded
 
 ## Refuge wayfinding closure
 - UR03.1 local verified: b220bb5; 448/448 geometry, 34 observed headless assertions before timeout, 20/20 separate rendered mobile-sized journey and four reviewed screenshots. Final label range/occlusion fixed; physical device and independent acceptance remain. No production changes.
+
+## Refuge services closure
+- UR03.3 Local verified; 5ddd034bb8c3f6e0f1040d4b89b5c205dd317827; 2681 service, 95 art/audio, 7 pooled PG incl 24 nested native checks, restart passed. Shared healing disabled, integrated and independent acceptance remain. 14/15/6; HOLD.

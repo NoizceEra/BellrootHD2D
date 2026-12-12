@@ -20,7 +20,7 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 | UR02.4 | Streaming and entry slice gate | QA | UR02.3 | In progress | Real native and browser boot/travel with Lite profile; compare transfer/frame/memory against baseline. **Gate:** 20 minute loop, no monotonic residency growth; missing pack recovery; screenshots. |
 | UR03.1 | Rootside Refuge blockout and interiors | World | UR02.1, UR00.3 | Local verified | Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits. **Gate:** No clipping or save traps; mobile wayfinding and readable silhouettes. |
 | UR03.2 | Residents, wildlife and local culture | Art | UR03.1, UR00.1 | Local verified | Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts. **Gate:** Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes. |
-| UR03.3 | Community services and ambient life | Gameplay | UR03.1, UR01.2 | In progress | Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops. **Gate:** No duplication, time abuse or solo/shared authority leakage; mute/transition works. |
+| UR03.3 | Community services and ambient life | Gameplay | UR03.1, UR01.2 | Local verified | Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops. **Gate:** No duplication, time abuse or solo/shared authority leakage; mute/transition works. |
 | UR03.4 | Refuge integration gate | QA | UR03.2, UR03.3, UR02.4 | In progress | Complete travel-rest-resupply-return journey with two clients where shared support exists. **Gate:** Visual captures, accessibility pass, route replay and NPC lifecycle tests. |
 | UR04.1 | Lumenwater trail and landmarks | World | UR03.4 | Local verified | Build second traversable field module with underground stream, fungi, vistas and 6 points of interest. **Gate:** Path readability, collisions, map markers, safe optional routes, no mandatory darkness. |
 | UR04.2 | Creature roster and encounter patterns | Combat | UR04.1 | In progress | Create 6 enemy archetypes with readable tells, counters and bounded server AI. **Gate:** All five starting kits and both advancement tiers; no unavoidable damage or farming exploit. |
@@ -286,3 +286,6 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 
 ## Refuge wayfinding closure
 - UR03.1 local verified: b220bb5; 448/448 geometry, 34 observed headless assertions before timeout, 20/20 separate rendered mobile-sized journey and four reviewed screenshots. Final label range/occlusion fixed; physical device and independent acceptance remain. No production changes.
+
+## Refuge services closure
+- UR03.3 Local verified; 5ddd034bb8c3f6e0f1040d4b89b5c205dd317827; 2681 service, 95 art/audio, 7 pooled PG incl 24 nested native checks, restart passed. Shared healing disabled, integrated and independent acceptance remain. 14/15/6; HOLD.

@@ -225,12 +225,12 @@
         "UR03.1",
         "UR01.2"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.",
       "acceptance": "No duplication, time abuse or solo/shared authority leakage; mute/transition works.",
-      "evidence": "Authority closure: 2675 native service/life and 95 art/audio checks, 434 Refuge geometry; real shared provision window and both atomic offers, no normal economy change; shared rest/civic/health authority deliberately unavailable. Final shared-service and independent review remains.",
+      "evidence": "Refuge services closure: 2681 native service/life + 95 art/audio checks, 24 native shared checks nested in 7 pooled PG checks, all pass; actual save-fault rollback and immediate receipt replay, fixed shared day schedule, read-only civic/archive, both merchant offers, exact restart balances, mute/region theme/return. Shared healing explicitly disabled; independent and integrated journey acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
+      "candidate_sha": "5ddd034bb8c3f6e0f1040d4b89b5c205dd317827"
     },
     {
       "id": "UR03.4",
