@@ -1498,6 +1498,10 @@ var qa_vault_enabled:=false
 var qa_vault_state:Dictionary={}
 var qa_vault_refresh_at:=0
 const QA_VAULT=preload("res://scripts/underroot/shared_vault_view.gd")
+const QA_VAULT_ACTOR=preload("res://scripts/underroot/shared_vault_actor.gd")
+var qa_vault_vitals:Dictionary={}
+var qa_vault_actor:Node3D
+var qa_vault_status:Label3D
 var qa_companions_enabled:=false
 var qa_companion_state:Dictionary={}
 const QA_DISCOVERY=preload("res://scripts/underroot/companion_discovery.gd")
@@ -1535,7 +1539,7 @@ func qa_begin(fixture:Dictionary)->bool:
 	game.refuge_shift=0
 	game.refuge_shift_timer=0.0
 	qa_vault_enabled=false
-	qa_vault_state.clear()
+	_qa_clear_vault()
 	qa_vault_refresh_at=0
 	qa_companions_enabled=false
 	qa_companion_state.clear()
@@ -1571,7 +1575,7 @@ func qa_end(reason:String="")->void:
 		qa_encounter_view.free()
 		qa_encounter_view=null
 	qa_vault_enabled=false
-	qa_vault_state.clear()
+	_qa_clear_vault()
 	qa_vault_refresh_at=0
 	qa_companions_enabled=false
 	qa_companion_state.clear()
@@ -1651,11 +1655,52 @@ func qa_companion_interact()->bool:
 	if action.is_empty():return false
 	return _qa_request({"type":"underroot_companion","revision":qa_revision,"requestId":"companion_%s_%s" % [qa_revision,Time.get_ticks_msec()],"operation":action.operation,"target":action.target})
 
+func _qa_clear_vault()->void:
+	qa_vault_state.clear()
+	qa_vault_vitals.clear()
+	if is_instance_valid(qa_vault_actor):qa_vault_actor.free()
+	qa_vault_actor=null
+	if is_instance_valid(qa_vault_status):qa_vault_status.free()
+	qa_vault_status=null
+
+func _qa_apply_vault(data:Dictionary)->bool:
+	var v:Variant=data.get("vault_state")
+	var health:Variant=data.get("vault_vitals")
+	var hazard:Variant=data.get("vault_hazard")
+	if not qa_vault_enabled or qa_region!="underroot_vault" or not QA_VAULT.valid_state(v) or not health is Dictionary or health.size()!=4 or not hazard is Dictionary:return false
+	if not QA_ENCOUNTERS.number(health.get("hp"),0,100) or int(health.hp)!=health.hp or health.get("max_hp")!=100 or not health.get("downed") is bool or health.downed!=(health.hp==0) or not QA_ENCOUNTERS.number(health.get("recovery_ms"),0,20000):return false
+	if not health.downed and health.recovery_ms!=0:return false
+	if not qa_vault_state.is_empty() and v.stage<qa_vault_state.stage:return false
+	var previous:Dictionary=qa_vault_state
+	var was_downed:bool=qa_vault_vitals.get("downed",false)
+	if not is_instance_valid(qa_vault_actor):
+		qa_vault_actor=QA_VAULT_ACTOR.new()
+		add_child(qa_vault_actor)
+	if not qa_vault_actor.apply(v,hazard):return false
+	if not is_instance_valid(qa_vault_status):
+		qa_vault_status=Label3D.new()
+		qa_vault_status.name="PrivateVaultVitals"
+		qa_vault_status.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		qa_vault_status.font_size=32
+		qa_vault_status.outline_size=9
+		qa_vault_status.pixel_size=.008
+		game.player.add_child(qa_vault_status)
+		qa_vault_status.position=Vector3(0,2.3,0)
+	qa_vault_status.text="Vault HP %d/100" % int(health.hp) if not health.downed else "Recovering %ds" % int(ceil(float(health.recovery_ms)/1000.0))
+	qa_vault_vitals=health.duplicate(true)
+	qa_vault_state=v.duplicate(true)
+	qa_vault_refresh_at=Time.get_ticks_msec()+500
+	if not previous.is_empty() and v.claimed and not previous.get("claimed",false):game.hud.toast("Vault reward recorded — private expedition")
+	elif not previous.is_empty() and v.stage>previous.get("stage",0):game.hud.toast("Vault stage cleared")
+	elif health.downed!=was_downed:game.hud.toast("Downed — recover before moving" if health.downed else "Recovered")
+	return true
+
 func qa_vault_action()->Dictionary:
-	if not qa_vault_enabled or not qa_ready or qa_region!="underroot_vault" or not qa_pending.is_empty():return {}
+	if not qa_vault_enabled or not qa_ready or qa_region!="underroot_vault" or not qa_pending.is_empty() or qa_vault_vitals.get("downed",false):return {}
 	return QA_VAULT.prompt(qa_vault_state,game.player.global_position-QA_ROUTES.CENTERS[qa_region])
 
 func qa_vault_interact(strike_only:bool=false)->bool:
+	if game.input_locked():return false
 	var action:=qa_vault_action()
 	if action.is_empty() or (strike_only and action.operation!="strike"):return false
 	return _qa_request({"type":"underroot_vault","revision":qa_revision,"requestId":"vault_%s_%s" % [qa_revision,Time.get_ticks_msec()],"operation":action.operation,"target":action.target})
@@ -1687,7 +1732,7 @@ func _qa_apply_state(data:Dictionary)->bool:
 	if not qa_instance.is_empty() and qa_instance!=inst:return false
 	var changed:=region!=qa_region
 	if changed:
-		qa_vault_state.clear()
+		_qa_clear_vault()
 		qa_vault_refresh_at=0
 		_qa_clear_actors()
 		if is_instance_valid(qa_encounter_view):qa_encounter_view.clear()
@@ -1803,6 +1848,9 @@ func _qa_receive(data:Dictionary)->void:
 			qa_pending=""
 			qa_last_result=data
 			if data.get("ok")!=true:
+				if data.get("code")=="vault_downed" and data.get("characterId")==qa_character and data.get("instanceId")==qa_instance and data.get("region")==qa_region and data.get("revision")==qa_revision:
+					if not _qa_apply_vault(data):qa_end("invalid vault vitals");return
+					return
 				if data.get("action")=="underroot_vault":
 					qa_vault_refresh_at=Time.get_ticks_msec()+500
 					if not data.get("code") in ["attack_cooldown","cooldown"]:game.hud.toast("Vault: "+str(data.get("code","denied")).replace("_"," "))
@@ -1827,14 +1875,8 @@ func _qa_receive(data:Dictionary)->void:
 							game.hud.show_dialog(record.name,record.note+" | Survey note recorded.")
 							break
 			if not _qa_apply_state(data):qa_end("invalid state");return
-			if data.get("action")=="underroot_vault":
-				var v:Variant=data.get("vault_state")
-				if not qa_vault_enabled or not QA_VAULT.valid_state(v):qa_end("invalid vault state");return
-				var previous:Dictionary=qa_vault_state
-				qa_vault_state=v.duplicate(true)
-				qa_vault_refresh_at=Time.get_ticks_msec()+500
-				if not previous.is_empty() and v.claimed and not previous.get("claimed",false):game.hud.toast("Vault reward recorded — private expedition")
-				elif not previous.is_empty() and v.stage>previous.get("stage",0):game.hud.toast("Vault stage cleared")
+			if data.has("vault_state") and qa_region=="underroot_vault":
+				if not _qa_apply_vault(data):qa_end("invalid vault state");return
 			if data.get("action")=="underroot_exchange" and not data.get("replayed",false):game.sfx.play("refuge_exchange")
 			if data.get("action")=="underroot_economy":
 				if qa_economy_site()=="forge" and "lantern_craft" in qa_economy.get("done",[]) and not game.hud.windows.visible:
@@ -1870,7 +1912,7 @@ func _qa_process(delta:float)->void:
 	if direction==Vector2.ZERO and not game.input_locked():
 		direction=Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 		if direction==Vector2.ZERO:direction=game.player.touch_input
-	if game.input_locked():direction=Vector2.ZERO
+	if game.input_locked() or (qa_vault_enabled and qa_vault_vitals.get("downed",false)):direction=Vector2.ZERO
 	if qa_vault_enabled and qa_region=="underroot_vault" and direction==Vector2.ZERO and Time.get_ticks_msec()>=qa_vault_refresh_at:
 		_qa_request({"type":"underroot_vault","revision":qa_revision,"requestId":"vault_state","operation":"state","target":""})
 		return

@@ -70,7 +70,7 @@ async function connection(url){
  const request=async msg=>{send(msg);return wait(x=>x.type==="underroot_result"&&x.action===msg.type)};
  return {ws,send,wait,request,messages};
 }
-test("selected-world account binds real PostgreSQL expedition state, movement and reconnect",{skip:!enabled,timeout:process.env.UR_QA_COMPANION_PAIR==="1"?240000:150000},async()=>{
+test("selected-world account binds real PostgreSQL expedition state, movement and reconnect",{skip:!enabled,timeout:process.env.UR_QA_COMPANION_PAIR==="1"||process.env.UR_QA_VAULT_NATIVE==="1"?240000:150000},async()=>{
  const pooled=process.env.UR_QA_POOLED==="1";
  const pool=pooled?new (require("pg").Pool)({host:"127.0.0.1",port:55521,user:"ur_fixture",password:process.env.UR_POOL_PASSWORD,database:"postgres",max:6,connectionTimeoutMillis:5000,statement_timeout:12000}):null;
  const repo=pool?createWorldRepository(pool):repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(pool||bridge,{exchange:pooled,economy:pooled,companions:pooled&&process.env.UR_QA_COMPANION_PAIR==="1",vault:pooled&&process.env.UR_QA_VAULT_PAIR==="1"});
@@ -106,15 +106,15 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
     if(expectedPeer)config.peer=expectedPeer;if(mode)config.mode=mode;
     fs.writeFileSync(file,JSON.stringify(config));
    const out=await new Promise((resolve,reject)=>{
-    const child=spawn(process.env.GODOT_QA_BIN,["--headless",...(["refuge-pair","companion-pair"].includes(mode)?["--max-fps","30"]:[]),"--path",path.resolve(__dirname,"../../.."),"--script",mode==="companion-pair"?"res://tools/underroot_companion_pair.gd":mode==="refuge-pair"?"res://tools/underroot_refuge_pair.gd":mode?"res://tools/underroot_pg_economy_native.gd":barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
+    const child=spawn(process.env.GODOT_QA_BIN,["--headless",...(["refuge-pair","companion-pair","vault-pair"].includes(mode)?["--max-fps","30"]:[]),"--path",path.resolve(__dirname,"../../.."),"--script",mode==="vault-pair"?"res://tools/underroot_vault_pair.gd":mode==="companion-pair"?"res://tools/underroot_companion_pair.gd":mode==="refuge-pair"?"res://tools/underroot_refuge_pair.gd":mode?"res://tools/underroot_pg_economy_native.gd":barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
     let log="";
     child.stdout.on("data",x=>log+=x);child.stderr.on("data",x=>log+=x);
-    const timer=setTimeout(()=>{console.log(log.trim());child.kill();reject(Error("native probe timeout"))},mode==="companion-pair"?210000:mode==="refuge-pair"?125000:mode==="forge"?75000:45000);
+    const timer=setTimeout(()=>{console.log(log.trim());child.kill();reject(Error("native probe timeout"))},mode==="vault-pair"?155000:mode==="companion-pair"?210000:mode==="refuge-pair"?125000:mode==="forge"?75000:45000);
     child.once("error",e=>{clearTimeout(timer);reject(e)});
     child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
    });
     console.log(out.log.trim());
-    return out.code===0&&(mode==="companion-pair"?/NATIVE_COMPANION_PAIR [0-9]+ checks, 0 failures/:mode==="refuge-pair"?/NATIVE_REFUGE_PAIR 31 checks, 0 failures/:mode?/NATIVE_PG_ECONOMY (8|14) checks, 0 failures/:barter?/NATIVE_PG_BARTER 24 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
+    return out.code===0&&(mode==="vault-pair"?/NATIVE_VAULT_PAIR [0-9]+ checks, 0 failures/:mode==="companion-pair"?/NATIVE_COMPANION_PAIR [0-9]+ checks, 0 failures/:mode==="refuge-pair"?/NATIVE_REFUGE_PAIR 31 checks, 0 failures/:mode?/NATIVE_PG_ECONOMY (8|14) checks, 0 failures/:barter?/NATIVE_PG_BARTER 24 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
    }finally{fs.rmSync(dir,{recursive:true,force:true})}
   }
   async function exerciseEconomy(aid){
@@ -203,6 +203,26 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
     pair.push({sub,account,character:character.character_id,revision:0});
    }
    await psql("INSERT INTO travel_qa.vault_runs(instance_id,expires_at) VALUES('vault-pair',now()+interval '1 hour'); INSERT INTO travel_qa.vault_members(instance_id,account_id,character_id) VALUES "+pair.slice(0,2).map(p=>"('vault-pair',"+literal(p.account)+","+literal(p.character)+")").join(",")+";",false);
+   if(process.env.UR_QA_VAULT_NATIVE==="1"){
+    const active=pair.slice(0,2);
+    for(const p of active)await psql("UPDATE travel_qa.characters SET region='underroot_annex',x=1066,z=400 WHERE character_id="+literal(p.character)+";",false);
+    const handles=["VaultAlpha","VaultBeta"];
+    const results=await Promise.allSettled(active.map((p,i)=>runNative(p.sub,p.character,handles[1-i],false,"vault-pair")));
+    console.log("NATIVE_VAULT_PAIR_RESULTS",JSON.stringify(results));
+    check("both signed native clients walk entry combat reward return",results.every(r=>r.status==="fulfilled"&&r.value===true));
+    for(const p of active){
+     const state=await adapter.snapshot(p.account,p.character);
+     check("actual server return "+p.sub,state.ok&&state.region==="underroot_annex"&&state.revision>10);
+     const out=await adapter.vault(p.account,p.character,instance,{revision:state.revision,requestId:"after_return",operation:"state",target:""});
+     check("durable contributed claim "+p.sub,out.ok&&out.vault_state.stage===3&&out.vault_state.claimed&&out.vault_state.contribution>0);
+     check("exact one receipt "+p.sub,Number(await psql("SELECT count(*) FROM travel_qa.vault_claims WHERE character_id="+literal(p.character)+";",false))===1);
+    }
+    check("exact two rewards",await psql("SELECT count(*)||':'||sum(quantity) FROM travel_qa.vault_claims;",false)==="2:2");
+    check("normal inventory untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_inventory")).rows[0].n===0);
+    check("normal quests untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_quests WHERE quest_id LIKE 'underroot%'")).rows[0].n===0);
+    console.log("PG_NATIVE_VAULT_PAIR "+checks+" checks, 0 failures");
+    return;
+   }
    let rid=0;
    async function join(p){
     p.client=await connect();

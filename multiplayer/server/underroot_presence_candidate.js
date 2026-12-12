@@ -24,8 +24,8 @@ function createUnderrootCandidateAdapter(db,{exchange=false,economy=false,compan
   ...(companions?{companion:(account,character,instance,req)=>one("SELECT travel_qa.companion_action($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,req.revision,req.requestId,req.operation,req.target])}:{}),
   ...(economy?{economy:(account,character,instance,req)=>one("SELECT travel_qa.economy_action($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,req.revision,req.requestId,req.action,req.target])}:{}),
   snapshot:(account,character)=>one("SELECT travel_qa.snapshot($1,$2) AS result",[account,character]),
-  travel:(account,character,instance,request)=>one("SELECT travel_qa.travel($1,$2,$3,$4,$5::jsonb) AS result",[account,character,instance,PROTOCOL,JSON.stringify(request)]),
-  step:(account,character,instance,rev,dx,dz,ms)=>one("SELECT travel_qa.step($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,rev,dx,dz,ms])
+  travel:(account,character,instance,request)=>one(vault?"SELECT travel_qa.vault_travel($1,$2,$3,$4,$5::jsonb) AS result":"SELECT travel_qa.travel($1,$2,$3,$4,$5::jsonb) AS result",[account,character,instance,PROTOCOL,JSON.stringify(request)]),
+  step:(account,character,instance,rev,dx,dz,ms)=>one(vault?"SELECT travel_qa.vault_step($1,$2,$3,$4,$5,$6,$7) AS result":"SELECT travel_qa.step($1,$2,$3,$4,$5,$6,$7) AS result",[account,character,instance,rev,dx,dz,ms])
  });
 }
 function createUnderrootCandidateController(adapter,{clock=()=>performance.now(),now=()=>Date.now(),encounters=false}={}){

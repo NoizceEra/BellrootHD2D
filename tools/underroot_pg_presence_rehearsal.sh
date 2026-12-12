@@ -34,6 +34,10 @@ if [[ "$pooled" = 1 ]]; then
   "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_vault.sql"
   export UR_QA_VAULT_PAIR=1
   export WSLENV="${WSLENV:+$WSLENV:}UR_QA_VAULT_PAIR"
+  if [[ "${UR_QA_VAULT_NATIVE:-0}" = 1 ]]; then
+   export UR_QA_VAULT_NATIVE=1
+   export WSLENV="${WSLENV:+$WSLENV:}UR_QA_VAULT_NATIVE"
+  fi
  fi
  if [[ "${UR_QA_COMPANION_PAIR:-0}" = 1 ]]; then
   "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_companions.sql"
