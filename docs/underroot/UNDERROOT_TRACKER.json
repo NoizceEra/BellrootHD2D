@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Prior 270 base-cast branch/archetype matchups, 180 art resolutions and 1537 arsenal checks retained. Private server-owned base attacks, range/collision/revision/cooldown, enemy HP and defeat; native read-only foe sprites, tells, HP and attack intent. 9 focused server tests, 19 native view checks, 28 Node regressions (one native OIDC skipped), 817 field checks. Full shared signature/advancement balance and two-authenticated-native-client combat rehearsal still open; no payout.",
+      "evidence": "Prior 270 native base-cast branch/archetype matchups, 180 art resolutions and 1537 arsenal checks retained. New direct server matrix covers all five callings against six field foes (30 combinations), exact damage, defeat replay and isolation. 11 focused encounter tests and 31 Node regression pass, one OIDC skipped; 820 field and 19 native view checks pass. Full shared signature/advancement balance and authenticated two-client combat journey remain open.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
+      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
     },
     {
       "id": "UR04.3",
@@ -287,9 +287,9 @@
       "status": "In progress",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "Patch-first agent authored Gleamcoil and Wayroot discovery candidates, integrated into actual Lumenwater field-note interaction; seven focused discovery cases passed and 817 field checks passed. Existing observations are bounded and no local note grants shared ownership or rewards. Actual companion encounter assets, authenticated ownership and independent acceptance remain.",
+      "evidence": "Gleamcoil and Wayroot original noncolliding procedural models now appear in streamed Lumenwater after field-note requirements, with bounded children and no duplicate sightings. Both model smoke tests and 820 field checks pass (three new actual sighting checks); prior seven discovery cases retained. Local notes never grant ownership or rewards. Existing authenticated companion ownership contract integration and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
+      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
     },
     {
       "id": "UR04.4",
@@ -302,9 +302,9 @@
       "status": "In progress",
       "deliverable": "Independent native, browser and local two-client field expedition with performance capture.",
       "acceptance": "No path trap, offscreen runaway, forged reward or regional weather switch.",
-      "evidence": "Shared candidate now has server basic attack, native read-only foe/telegraph/HP view, defeat cleanup and two field-note discovery leads. Focused 19 view, 9 server, 7 discovery, 817 field checks pass. End-to-end shared encounter/companion and independent acceptance remain.",
+      "evidence": "Actual field sighting integration plus server contribution and cap controls; 820 field, 19 native view, 11 focused server tests passed. End-to-end authenticated shared encounter/companion and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
+      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
     },
     {
       "id": "UR05.1",
@@ -392,9 +392,9 @@
       "status": "In progress",
       "deliverable": "Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs.",
       "acceptance": "All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests.",
-      "evidence": "Deep closure: Vault combat, 811 field and 615 arsenal checks pass; all signatures, full balance and physical device acceptance remain.",
+      "evidence": "Prior Vault combat and 615 arsenal checks retained. New 73-check native Vault contract suite covers valid progression, both choices, malformed/incorrect stage ordering, invalid memory, replay, finite site/rest checks. Five-calling server field matrix covers 30 matchups, not Vault balance or signatures. Physical-device and full combat balance remain open.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
     },
     {
       "id": "UR06.3",
@@ -407,9 +407,9 @@
       "status": "In progress",
       "deliverable": "Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.",
       "acceptance": "Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.",
-      "evidence": "Prior 37 private PG Vault checks and two-native-client shared region evidence retained. Opt-in private basic attacks and enemy defeat now server-owned; native read-only presentation and attack intent integrated. No durable cooperative contribution/payout, full Vault authority or two-client combat rehearsal; 9 focused server and 19 native view checks pass.",
+      "evidence": "Session-scoped cooperative contributions now count only actual damage per authenticated identity, capped by remaining enemy HP; duplicate defeat denied, hard 30 participant cap and duplicate socket replacement tested. 11 focused encounter tests pass. Prior 37 private PG Vault checks and two-native-client shared region evidence retained. No durable payout bridge, complete shared Vault or authenticated two-client combat journey yet.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
+      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
     },
     {
       "id": "UR06.4",
@@ -422,9 +422,9 @@
       "status": "In progress",
       "deliverable": "Complete dungeon from entry to return with full solo and shared journeys.",
       "acceptance": "No double payout, grief lockout, checkpoint regression or inaccessible telegraph.",
-      "evidence": "Deep closure: 176 combat checks and five actual round trips, 37 PG Vault; cooperative shared gameplay and independent certification remain.",
+      "evidence": "Prior 176 combat checks, five actual round trips and 37 PG Vault checks retained; new 73 native contract checks and 11 server encounter tests pass. Complete shared dungeon journey, durable contribution/payout and independent certification remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
     },
     {
       "id": "UR07.1",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Patch-first swarm produced three scoped worker deliveries. New read-only 35-ID graph/status/evidence audit passes six synthetic selftests and flags missing blocked evidence for G01/G02/UR07.4; 28 Node pass (one native OIDC skipped), 817 field, 115 art/audio, 43 economy, 19 view, seven discovery cases. Full regression and hosted/device acceptance remain HOLD.",
+      "evidence": "Three scoped workers delivered in breadth III, 31 Node regressions passed (one native OIDC skipped), 820 field, 19 view, 73 Vault contracts, companion model smoke and six audit selftests passed. Corrected initial integration type-inference failure then reran. Existing production gates and missing acceptance evidence remain HOLD.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "f96ae54505ed20f8322a4dbc37a57ef058fac39e"
+      "candidate_sha": "ba9d4bc08809796b1f933c53e631416554a20b89"
     },
     {
       "id": "UR07.2",
