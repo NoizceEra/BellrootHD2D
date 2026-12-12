@@ -404,12 +404,12 @@
         "UR06.2",
         "UR05.3"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.",
       "acceptance": "Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.",
-      "evidence": "M17/18 three isolated workers completed scope-clean native pair harness, boss actor, calling source parity. Coordinator persisted boss cast/vitals and serialized movement/travel before attack resolution. Actual signed WebSocket PG pair 29/29 with both unique reward receipts and actual DB restart; 325 calling runtime and 20 hazard checks; 42 Node passes, one legacy OIDC skip; 73 native contracts and view/actor smokes pass. Native pair harness added; initial compile errors in actor and return assertion corrected, final compile check passed. Full authenticated walked pair completion not yet confirmed. Private reward ledger only, UR06.2 prerequisite and independent acceptance remain.",
+      "evidence": "Two signed native players completed all three encounters with each participating at every stage, each claimed exactly one private receipt, reconnected and exited through the actual gate; 45/45 each, 10/10 enclosing PG checks, actual PG restart and permission boundary. Pacing protection 7/7, 325 calling and 20 hazard checks; prior 29 signed WebSocket checks cover outsider/expiry/replay. Local verified only; upstream UR06.2 and independent/production acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "495f20bd8f5ec14e99e7a20d435d521dde822fab"
+      "candidate_sha": "315d57cee333b92455f39fcd5d9a0b16d2d57324"
     },
     {
       "id": "UR06.4",
@@ -422,9 +422,9 @@
       "status": "In progress",
       "deliverable": "Complete dungeon from entry to return with full solo and shared journeys.",
       "acceptance": "No double payout, grief lockout, checkpoint regression or inaccessible telegraph.",
-      "evidence": "M17/18 native entry-to-return harness exercises both signed players, real movement, consent, three encounters, claim, reconnect and exit; read-only boss actor and private player vitals integrated. PG runtime 325 calling +20 hazard checks, 29 authenticated multiplayer checks, restart and permission checks, 73 native contract checks and view/actor smokes pass. Native pair harness added; initial compile errors in actor and return assertion corrected, final compile check passed. Full authenticated walked pair completion not yet confirmed. Existing solo act evidence retained, full final solo journey and UR05.4 economy prerequisite plus physical/independent gates remain.",
+      "evidence": "Two signed native players completed entry, three shared encounters, individual payout, reconnect and actual exit; 45/45 each and 10 PG checks, restart and permission boundary. Two solo fixture runs 176/176 each, including direct fixture positioning and scripted lethal damage; a no-teleport/no-forced-kill solo journey and UR05.4 dependency remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "495f20bd8f5ec14e99e7a20d435d521dde822fab"
+      "candidate_sha": "315d57cee333b92455f39fcd5d9a0b16d2d57324"
     },
     {
       "id": "UR07.1",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "M17/18 three worker patches integrated after coordinator review, 325 runtime calling and 20 hazard PG checks, 29 signed WebSocket PG checks, restart/permission, 42 Node pass (one skipped), 73 Vault contracts, native actor/state smokes pass. Initial native compile issues corrected; Native pair harness added; initial compile errors in actor and return assertion corrected, final compile check passed. Full authenticated walked pair completion not yet confirmed. No new full field regression pass, no hosted or physical certification.",
+      "evidence": "Prior wave corrected pacing; 452/452 runtime calling/hazard/pacing/native/PG checks, two 176/176 controlled solo integrations, 49 Node pass/1 legacy OIDC skip, 674 wardrobe and 48 streamed Lite city checks. No production or physical acceptance.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "495f20bd8f5ec14e99e7a20d435d521dde822fab"
+      "candidate_sha": "315d57cee333b92455f39fcd5d9a0b16d2d57324"
     },
     {
       "id": "UR07.2",
