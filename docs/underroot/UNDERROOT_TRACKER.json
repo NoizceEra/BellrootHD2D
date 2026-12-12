@@ -287,9 +287,9 @@
       "status": "Local verified",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "Six discoveries, four secrets, two original candidate Chorlings and streamed sightings verified. Private negotiated account/character-scoped companion ledger uses authoritative position, active ownership, revisioned receipts and atomic writes; local notes never grant shared entitlement. 57 disposable PostgreSQL checks and restart persistence of both companion receipts; two simultaneous signed native clients each 12/12 checks with eligible claim vs forged local journal denial, plus 5 PG pair checks. 820 native field checks and companion validation smoke pass; 33 Node tests pass, one legacy native OIDC fixture skipped (separate signed pair passed). Local verified at candidate SHA; no production ownership registry mutation, no independent/hosted acceptance.",
+      "evidence": "Deepened local verification: two independently signed native clients start with empty server observation ledgers and forged complete local histories. One walks all ten authored sites using actual server-committed movement (forced and touch-input paths), reads new field dialogue, befriends both Chorlings and restores exact state after reconnect (83 checks). Other records one note, cannot claim from forged history, reconnects (16 checks); 9 enclosing real PostgreSQL checks prove isolated ownership and exactly 12 vs 1 mutation receipts. Owned labels distinct and bounded; 57 SQL checks, real competing-session CAS and exact single receipt, restart persistence, native/SQL parity all ten positions and both requirements. 820 field checks, companion model/state smokes, 34 Node passes/1 legacy native OIDC skipped. Private candidate only; no mainland pet equipment/assist integration, physical/hosted or independent acceptance.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "6e37ffdd599ba976e21b7413595d180e0f60658b"
+      "candidate_sha": "dfa1a3b793c1c55e3e0323b73372435cb3ce39a4"
     },
     {
       "id": "UR04.4",
