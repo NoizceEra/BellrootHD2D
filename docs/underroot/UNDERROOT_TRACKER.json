@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Combat continuation: corrected live AI ring centering; fresh 817/817 field checks including six actual AI hit/safe-zone assertions, 1311/1311 arsenal checks including all 45 advancement branches, 180 granted art loadout resolutions and 45 actual base casts on Brass Revenant. Candidate Node regression 19 passed, 1 native OIDC fixture skipped. Full matchup/signature balance, bounded server combat AI, independent acceptance and full native release regression remain open.",
+      "evidence": "Combat/audio continuation: original Lumenwater score and three shape-specific tells integrated, 109/109 art/audio and 817/817 field; 1537/1537 arsenal incl 270 actual native base-cast branch/archetype matchups and 180 art loadout resolutions. Six-archetype bounded server simulation integrated into opt-in private controller, committed snapshot positions and instance isolation verified; 26 Node tests pass, 1 native OIDC fixture skipped. Server events do not mutate HP/rewards and native shared combat client not wired. Full signature effects/balance, shared damage/defeat authority and independent acceptance remain open.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "466cdfe9230f41357ff535b6407f030edd002d0d"
+      "candidate_sha": "2404884fa9f00419eba1de97c174a57f762f97b3"
     },
     {
       "id": "UR04.3",
