@@ -179,3 +179,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Character navigation player feedback checkpoint
 - Implementation 4d2b415 on agent/character-navigation-20261211, based on live a6f3348; independent of Underroot. Retains immersive parchment HUD, direct pinned character destinations, immediate stats, explicit skill/talent purchases, simplified clothing/outfits and live preview. Native desktop 71, landscape touch 76, narrow layout fixture 76, Storybook 67 checks passed; touch, combat UI, loadout, hotbar, Chorling and graphical title/layout passed. Full native 542/542 zero failures. Exact Web export passed build. Browser startup test launched against exact export; final result not yet recorded. Physical phone and real-player acceptance remain open. No production changes; existing release gates unchanged. Details: docs/CHARACTER_NAVIGATION_REWORK.md.
+
+
+### Character sheet grand polish
+- 5c644d449b87862045a66c320d34a22b36bcb838; width-aware landscape, prominent stat matrix, compact attribute and master-detail skill pages. Final 234 native focused checks pass; previous revision full 542/542. See docs/CHARACTER_NAVIGATION_POLISH.md. No deployment.
