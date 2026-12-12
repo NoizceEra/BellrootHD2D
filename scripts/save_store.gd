@@ -85,6 +85,8 @@ static func valid(data: Variant) -> bool:
 	var flags: Variant = data["flags"]
 	if not flags is Dictionary:
 		return false
+	if flags.has("underroot_expedition"):
+		if not flags.has("underroot_charter") or preload("res://scripts/underroot/deep_progress.gd").replay(flags.underroot_expedition)==null:return false
 	if flags.has("underroot_charter"):
 		if preload("res://scripts/underroot/charter.gd").state(flags)!="accepted" or not preload("res://scripts/lebellia_story.gd").underroot_briefing_status(flags).briefing_available:
 			return false

@@ -249,7 +249,9 @@ func _underroot_workbench()->void:
 		_text(body,"Return to the Accord workbench.",14,Color("d7c6ab"),340.0)
 		return
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
-	_text(body,"Temporary expedition satchel. Nothing here grants permanent gear.",14,Color("d7c6ab"),340.0)
+	_text(body,"Expedition satchel. Regional gear stays separate from normal inventory.",14,Color("d7c6ab"),340.0)
+	if game.underroot_persistence_enabled():
+		_button(body,"Preserve expedition checkpoint",func():game.underroot_checkpoint(),280.0)
 	for id in catalog.RECIPES:
 		var ingredients:Array[String]=[]
 		for mat in catalog.RECIPES[id]:

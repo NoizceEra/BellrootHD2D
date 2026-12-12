@@ -7,6 +7,8 @@ var collected:Dictionary={}
 var defeated:Dictionary={}
 var exchanged:Dictionary={}
 var equipped:Dictionary={}
+var journal:Array=[]
+var key_used:=false
 const A=preload("res://scripts/underroot/arsenal.gd")
 const BARTER:={"resin":{"cost":"silt_pearl","count":1,"item":"lantern_resin"},"fibre":{"cost":"rootglass","count":1,"item":"reed_fibre"}}
 func reset()->void:
@@ -16,6 +18,8 @@ func reset()->void:
 	defeated.clear()
 	exchanged.clear()
 	equipped.clear()
+	journal.clear()
+	key_used=false
 func equip(id:String,kit:String)->bool:
 	if not A.compatible(id,kit) or int(bag.get(id,0))!=1:return false
 	equipped[A.GEAR[id].slot]=id
@@ -42,6 +46,7 @@ func exchange(id:String)->bool:
 	bag[offer.cost]=int(bag[offer.cost])-offer.count
 	bag[offer.item]=int(bag.get(offer.item,0))+1
 	exchanged[id]=true
+	journal.append(["exchange",id])
 	return true
 func can_craft(id:String)->bool:
 	if not C.RECIPES.has(id):return false
@@ -55,13 +60,16 @@ func craft(id:String)->bool:
 	var recipe:Dictionary=C.RECIPES[id]
 	for mat in recipe:bag[mat]=int(bag[mat])-int(recipe[mat])
 	bag[id]=1
+	journal.append(["craft",id])
 	return true
 func visit(region:String,site:String)->String:
 	if not C.SITES.get(region,{}).has(site):return ""
 	# Gather only at registered site, once per expedition.
 	var material_text:=""
+	var changed:=false
 	if C.GATHER.has(site) and not collected.has(site):
 		collected[site]=true
+		changed=true
 		for item in C.GATHER[site]:
 			bag[item]=int(bag.get(item,0))+int(C.GATHER[site][item])
 		material_text=" Survey materials collected (temporary)."
@@ -70,7 +78,9 @@ func visit(region:String,site:String)->String:
 		if not q.requires.all(func(id):return done.has(id)):continue
 		if q.has("craft") and int(bag.get(q.craft,0))<1 and not craft(q.craft):return "Gather the lantern ingredients at Lumenwater first."
 		done[q.id]=true
+		journal.append(["visit",region,site])
 		return q.name+" — "+q.speech+material_text
+	if changed:journal.append(["visit",region,site])
 	if site=="forge":
 		# Additional recipe operations are intentionally explicit rather than auto-crafting.
 		return "The workbench is ready. The regional recipe catalog is a preview."+material_text
@@ -80,7 +90,60 @@ func record_defeat(id:String)->bool:
 	defeated[id]=true
 	var item:String=C.FOES[id].drop
 	bag[item]=int(bag.get(item,0))+1
+	journal.append(["defeat",id])
 	return true
+func grant_repair_key()->bool:
+	if key_used or not done.has("report") or int(bag.get("repair_key",0))!=0:return false
+	bag.repair_key=1
+	journal.append(["spare"])
+	return true
+func consume_repair_key()->bool:
+	if key_used or not done.has("report") or int(bag.get("repair_key",0))!=1:return false
+	bag.erase("repair_key")
+	key_used=true
+	journal.append(["consume"])
+	return true
+func snapshot()->Dictionary:
+	return {"schema":1,"events":journal.duplicate(true),"equipped":equipped.duplicate(true)}
+## Rebuild derived resource counts from bounded operations, not serialized balances.
+## This is local integrity validation, not proof of authenticated gameplay.
+static func replay(state:Variant)->RefCounted:
+	if not state is Dictionary or state.size()!=3:return null
+	if not (state.get("schema") is int or state.get("schema") is float) or state.schema!=1:return null
+	var events:Variant=state.get("events")
+	var gear:Variant=state.get("equipped")
+	if not events is Array or events.size()>64 or not gear is Dictionary or gear.size()>3:return null
+	var out:RefCounted=load("res://scripts/underroot/deep_progress.gd").new()
+	for event in events:
+		if not event is Array or event.is_empty() or event.size()>3:return null
+		for value in event:
+			if not value is String or value.length()>64:return null
+		var before:int=out.journal.size()
+		match event[0]:
+			"visit":
+				if event.size()!=3:return null
+				out.visit(event[1],event[2])
+			"craft":
+				if event.size()!=2 or not out.craft(event[1]):return null
+			"exchange":
+				if event.size()!=2 or not out.exchange(event[1]):return null
+			"defeat":
+				if event.size()!=2 or not out.record_defeat(event[1]):return null
+			"spare":
+				if event.size()!=1 or not out.grant_repair_key():return null
+			"consume":
+				if event.size()!=1 or not out.consume_repair_key():return null
+			_:return null
+		if out.journal.size()!=before+1 or out.journal[-1]!=event:return null
+	for slot in gear:
+		if not slot is String or not gear[slot] is String:return null
+		var id:String=gear[slot]
+		if not A.GEAR.has(id) or A.GEAR[id].slot!=slot or int(out.bag.get(id,0))!=1:return null
+		out.equipped[slot]=id
+	return out
+func consistent()->bool:
+	var rebuilt:=replay(snapshot())
+	return rebuilt!=null and rebuilt.bag==bag and rebuilt.done==done and rebuilt.collected==collected and rebuilt.defeated==defeated and rebuilt.exchanged==exchanged and rebuilt.key_used==key_used
 func objective()->String:
 	for q in C.QUESTS:
 		if not done.has(q.id):return q.name

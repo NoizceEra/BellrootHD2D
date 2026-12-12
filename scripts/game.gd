@@ -596,10 +596,15 @@ func unaa_interact_machine()->bool:
 	if int(deep_progress.bag.get("repair_key",0))<1:
 		hud.show_dialog("Dormant Navigator","The repair socket is empty. Rook has a spare Harmonic Repair Key.")
 		return true
+	var before:=deep_progress.snapshot()
+	if underroot_persistence_enabled() and not deep_progress.consume_repair_key():return false
 	if not _unaa_commit(UNAA.initial()):
+		if underroot_persistence_enabled():
+			var restored=deep_progress.replay(before)
+			if restored!=null:deep_progress=restored
 		hud.toast("Archive save failed. Your repair key is safe.")
 		return true
-	deep_progress.bag.erase("repair_key")
+	if not underroot_persistence_enabled():deep_progress.consume_repair_key()
 	unaa_sync()
 	sfx.play("unaa_awake")
 	hud.show_dialog(UNAA.NAME,UNAA.BOOT)
@@ -626,6 +631,13 @@ func underroot_workbench_allowed()->bool:
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 	var id:="underroot_accord"
 	return underroot_route_allowed() and started and player.alive and not in_combat() and routes.at(player.global_position)==id and catalog.site_at(id,player.global_position-routes.CENTERS[id])=="forge" and deep_progress.done.has("lantern_craft")
+func underroot_persistence_enabled()->bool:
+	return "--qa-underroot-persistence" in OS.get_cmdline_user_args() and underroot_route_allowed()
+func underroot_checkpoint()->bool:
+	if not underroot_persistence_enabled() or not underroot_workbench_allowed():return false
+	var ok:=save_game()
+	hud.toast("Expedition checkpoint preserved" if ok else "Checkpoint failed; previous save retained")
+	return ok
 func underroot_gear_active()->bool:
 	if not started or not is_instance_valid(player) or not player.alive or dungeon.inside():return false
 	var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
@@ -661,7 +673,7 @@ func underroot_route(target_id:String)->bool:
 		if not save_game():return _deny("Could not save expedition checkpoint")
 		if not world.region_stream.registry.enable_underroot_preview():return false
 		if trade:source="lebellia_trade"
-		else:deep_progress.reset()
+		elif not underroot_persistence_enabled():deep_progress.reset()
 	elif not underroot_region_allowed(source) or routes.next_at(player.global_position)!=target_id:return false
 	var arrival:Vector3
 	if target_id=="lebellia_trade":
@@ -730,7 +742,7 @@ func underroot_interact()->bool:
 		if site!="":
 			if site=="machine" and unaa_interact_machine():return true
 			if site=="rook" and id=="underroot_accord" and deep_progress.done.has("report") and not unaa_awake() and not deep_progress.bag.has("repair_key"):
-				deep_progress.bag.repair_key=1
+				if not deep_progress.grant_repair_key():return false
 				hud.show_dialog("Rook, Rat Surveyor","Here is a spare Harmonic Repair Key. Try it in the navigator's socket.")
 				return true
 			if site=="rook" and unaa_record("accord_ledger"):
@@ -1592,6 +1604,10 @@ func save_game() -> bool:
 	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
 	var save_flags:Dictionary=flags.duplicate(false)
 	save_flags.gear_seen=album
+	save_flags.erase("underroot_expedition")
+	if underroot_persistence_enabled():
+		if not deep_progress.consistent():return false
+		save_flags.underroot_expedition=deep_progress.snapshot()
 	if not underroot_charter_preview():
 		save_flags.erase("underroot_unaa")
 		save_flags.erase("underroot_act")
@@ -1633,6 +1649,10 @@ func load_game() -> bool:
 	choose_class(d["class"])
 	flags = fresh_flags()
 	flags.merge(d.get("flags", {}), true)
+	if underroot_persistence_enabled() and flags.has("underroot_expedition"):
+		var restored=deep_progress.replay(flags.underroot_expedition)
+		if restored!=null:deep_progress=restored
+	flags.erase("underroot_expedition")
 	if not underroot_charter_preview():
 		flags.erase("underroot_unaa")
 		flags.erase("underroot_act")
