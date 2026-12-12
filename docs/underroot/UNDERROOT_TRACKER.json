@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Deep closure: 95 regional art/audio and 176 geometry checks rerun; measured per-device budget and independent art/rights review remain.",
+      "evidence": "All four Underroot regional score keys now use original 32-second mastered loops, covering eight regions. Fresh 115/115 native art/audio checks; previous geometry evidence retained. Physical-device budgets, owner listening/rights and independent art approval remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "aad70a4a8ab72a2194dc61ee562c110b9097d74b"
     },
     {
       "id": "UR00.4",
@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Combat/audio continuation: original Lumenwater score and three shape-specific tells integrated, 109/109 art/audio and 817/817 field; 1537/1537 arsenal incl 270 actual native base-cast branch/archetype matchups and 180 art loadout resolutions. Six-archetype bounded server simulation integrated into opt-in private controller, committed snapshot positions and instance isolation verified; 26 Node tests pass, 1 native OIDC fixture skipped. Server events do not mutate HP/rewards and native shared combat client not wired. Full signature effects/balance, shared damage/defeat authority and independent acceptance remain open.",
+      "evidence": "Prior six archetypes, 270 base-cast branch matchups, 180 art resolutions and 1537 arsenal/817 field checks retained. Private opt-in server now applies session-local health, scoped to account/character/instance, resolves damage once, denies downed mutations and recovers; 8 focused encounter tests and 27 Node regressions pass, 1 native OIDC skipped. Native shared combat client, actual attacks/foe defeat, durable rewards and full signature balance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "2404884fa9f00419eba1de97c174a57f762f97b3"
+      "candidate_sha": "aad70a4a8ab72a2194dc61ee562c110b9097d74b"
     },
     {
       "id": "UR04.3",
@@ -407,9 +407,9 @@
       "status": "In progress",
       "deliverable": "Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.",
       "acceptance": "Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.",
-      "evidence": "Deep closure: 37 private PG Vault checks rerun and actual two native clients now share expedition region; no shared combat contribution/reward adapter yet.",
+      "evidence": "Prior 37 private PG Vault checks and native two-client shared region evidence retained. New opt-in server vitals handle session-local damage/recovery and isolation; 8 focused encounter tests passed. No client combat presentation, player attack/defeat authority, durable reward adapter or full shared combat journey yet.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
+      "candidate_sha": "aad70a4a8ab72a2194dc61ee562c110b9097d74b"
     },
     {
       "id": "UR06.4",
