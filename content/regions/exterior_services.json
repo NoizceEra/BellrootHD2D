@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "regions": {
+    "great_plains_frontier": {
+      "title": "Courier Circuit",
+      "sites": [
+        {
+          "id": "dispatch",
+          "at": [
+            -30,
+            5
+          ],
+          "name": "Courier dispatch desk",
+          "speech": "Carry this sealed route dispatch to the eastern post. Check in at the central relay first."
+        },
+        {
+          "id": "relay",
+          "at": [
+            -3,
+            5
+          ],
+          "name": "Courier relay",
+          "speech": "Dispatch checked. The eastern post is expecting it."
+        },
+        {
+          "id": "delivery",
+          "at": [
+            33,
+            5
+          ],
+          "name": "Eastern dispatch post",
+          "speech": "The dispatch is filed. Return to the courier desk to close your circuit."
+        }
+      ],
+      "finish": "Delivery recorded. Another courier can use the road with confidence."
+    },
+    "great_plains_windgrass": {
+      "title": "Lantern Tenders",
+      "sites": [
+        {
+          "id": "watch",
+          "at": [
+            -34,
+            -6
+          ],
+          "name": "Watch duty board",
+          "speech": "Check the two lanterns along the road and return with their condition."
+        },
+        {
+          "id": "west_lamp",
+          "at": [
+            -13,
+            4
+          ],
+          "name": "Western service lantern",
+          "speech": "The western lantern is steady. Check the eastern light next."
+        },
+        {
+          "id": "east_lamp",
+          "at": [
+            37,
+            4
+          ],
+          "name": "Eastern service lantern",
+          "speech": "The eastern lantern is clear. Report both checks at the duty board."
+        }
+      ],
+      "finish": "The watch log is complete. Thank you for keeping the lights burning."
+    },
+    "briarwood_commons": {
+      "title": "Seed and Lantern Workshop",
+      "sites": [
+        {
+          "id": "seed_desk",
+          "at": [
+            -32,
+            5
+          ],
+          "name": "Seed store work order",
+          "speech": "Carry a sealed seed bundle to the sorting station, then bring its workshop receipt back."
+        },
+        {
+          "id": "sorting",
+          "at": [
+            -3,
+            5
+          ],
+          "name": "Seed sorting bench",
+          "speech": "The bundle is sorted. Take the sealed packet to the workshop."
+        },
+        {
+          "id": "workshop",
+          "at": [
+            32,
+            5
+          ],
+          "name": "Workshop receiving bench",
+          "speech": "The packet is received and its receipt ready. Return to the seed store."
+        }
+      ],
+      "finish": "The seed store ledger is balanced. Your help keeps the commons supplied."
+    },
+    "highwind_ridge": {
+      "title": "Ridge Weather Watch",
+      "sites": [
+        {
+          "id": "archive",
+          "at": [
+            -32,
+            5
+          ],
+          "name": "Weather report desk",
+          "speech": "Observe the two ridge pennants and bring a report back to the archive."
+        },
+        {
+          "id": "west_wind",
+          "at": [
+            -4,
+            5
+          ],
+          "name": "Western ridge pennant",
+          "speech": "The western pennant points steadily east. Compare the far marker."
+        },
+        {
+          "id": "east_wind",
+          "at": [
+            33,
+            5
+          ],
+          "name": "Eastern ridge pennant",
+          "speech": "The sheltered road remains clear. File the report at the archive."
+        }
+      ],
+      "finish": "The weather report is filed. Travelers can consult the new observations."
+    }
+  }
+}

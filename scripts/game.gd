@@ -782,7 +782,44 @@ func windgrass_interact()->bool:
 	hud.show_dialog({"courier":"Fox courier","owl_watch":"Owl watch liaison","waystation":"Waystation automaton"}[id],w.speech(id,flags))
 	return true
 
+func exterior_services_allowed()->bool:
+	return plains_allowed() and load("res://scripts/underroot/great_plains_story.gd").campaign_complete(flags)
+
+func exterior_service_prompt()->String:
+	if not exterior_services_allowed() or not started or not player.alive or in_combat() or dungeon.inside():return ""
+	var s=load("res://scripts/underroot/exterior_services.gd")
+	var id:String=s.region(player.global_position)
+	if not s.eligible(flags,id):return ""
+	var site:Dictionary=s.site_at(id,player.global_position)
+	if site.is_empty():return ""
+	var r:Dictionary=s.row(flags,id)
+	if r.completed>=s.LIMIT:return "[E]  Read service ledger"
+	if s.next_site(flags,id).id!=site.id:return "[E]  Read "+str(site.name)
+	return "[E]  "+("Accept commission" if r.stage==0 else "Complete commission" if r.stage==3 else "Service "+str(site.name))
+
+func exterior_service_interact()->bool:
+	if exterior_service_prompt()=="" or input_locked():return false
+	var s=load("res://scripts/underroot/exterior_services.gd")
+	var id:String=s.region(player.global_position)
+	var site:Dictionary=s.site_at(id,player.global_position)
+	var prior:Dictionary=s.row(flags,id)
+	var proposal:Dictionary=s.propose(flags,id,site.id)
+	if proposal.is_empty():
+		hud.show_dialog(s.spec(id).title,"Completed circuits: %d | %s. %s" % [int(prior.completed),s.rank(int(prior.completed)),"Service ledger full." if prior.completed>=s.LIMIT else "Next: "+str(s.next_site(flags,id).name)])
+		return true
+	var old:Variant=flags.get(s.KEY)
+	flags[s.KEY]=proposal
+	if not save_game():
+		if old==null:flags.erase(s.KEY)
+		else:flags[s.KEY]=old
+		hud.toast("Commission checkpoint failed; progress retained.")
+		return true
+	var current:Dictionary=s.row(flags,id)
+	hud.show_dialog(s.spec(id).title,(s.spec(id).finish+" | Circuits: "+str(int(current.completed))+" — "+s.rank(int(current.completed))) if prior.stage==3 else site.speech)
+	return true
+
 func plains_interact()->bool:
+	if exterior_service_interact():return true
 	if windgrass_interact():return true
 	var plains=load("res://scripts/underroot/great_plains_story.gd")
 	var pos:Vector3=player.global_position
@@ -1729,6 +1766,10 @@ func _item_pos(id: String) -> Vector3:
 
 ## [title, objective, world position of the objective]. Derived from the flags, so any order works.
 func quest_info() -> Array:
+	if started and is_instance_valid(player) and exterior_services_allowed():
+		var services=load("res://scripts/underroot/exterior_services.gd")
+		var duty:Array=services.objective(flags,services.region(player.global_position))
+		if not duty.is_empty():return duty
 	if started and is_instance_valid(player) and plains_allowed():
 		var plains=load("res://scripts/underroot/great_plains_story.gd")
 		var wind=load("res://scripts/underroot/windgrass_story.gd")
@@ -1822,6 +1863,8 @@ func nearby_prompt() -> String:
 		return "[E]  Travel to "+str(preload("res://scripts/underroot/routes.gd").NAMES.get(target_id,"")) if target_id in preload("res://scripts/underroot/routes.gd").IDS else ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var service_prompt:=exterior_service_prompt()
+	if service_prompt!="":return service_prompt
 	if plains_allowed() and player.alive and not in_combat():
 		var plains=load("res://scripts/underroot/great_plains_story.gd")
 		var wind=load("res://scripts/underroot/windgrass_story.gd")
@@ -2076,6 +2119,7 @@ func save_game() -> bool:
 	if not plains_allowed():save_flags.erase("underroot_plains")
 	if not windgrass_allowed():save_flags.erase("underroot_windgrass")
 	if not exterior_allowed("briarwood_commons"):save_flags.erase("exterior_expansion")
+	if not exterior_services_allowed():save_flags.erase("exterior_services")
 	if underroot_persistence_enabled():
 		if not deep_progress.consistent():return false
 		save_flags.underroot_expedition=deep_progress.snapshot()
@@ -2131,6 +2175,7 @@ func load_game() -> bool:
 	if not plains_allowed():flags.erase("underroot_plains")
 	if not windgrass_allowed():flags.erase("underroot_windgrass")
 	if not exterior_allowed("briarwood_commons"):flags.erase("exterior_expansion")
+	if not exterior_services_allowed():flags.erase("exterior_services")
 	if not underroot_charter_preview():
 		flags.erase("underroot_unaa")
 		flags.erase("underroot_act")
