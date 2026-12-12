@@ -37,7 +37,7 @@ func _run()->void:
 	for id in R.IDS:themes[S.theme_for(R.NAMES[id])]=true
 	check("four original themes",themes.size()==4 and not themes.has("village"))
 	for key in themes:
-		if key in ["root_hearth","root_water"]:
+		if key in ["root_hearth","root_water","root_memorial","root_machine"]:
 			var score:AudioStream=g.sfx._regional_stream(key)
 			check("original hearth score is imported",score is AudioStreamOggVorbis)
 			check("original hearth score loops",score is AudioStreamOggVorbis and score.loop)
