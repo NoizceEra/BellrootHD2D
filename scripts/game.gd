@@ -495,6 +495,55 @@ func underroot_rest()->bool:
 var deep_progress:=preload("res://scripts/underroot/deep_progress.gd").new()
 const UNAA=preload("res://scripts/underroot/unaa.gd")
 const ACT=preload("res://scripts/underroot/next_act.gd")
+const ROADS=preload("res://scripts/underroot/roads.gd")
+var navigator:=preload("res://scripts/underroot/navigator.gd").new()
+func navigator_enabled()->bool:
+	return "--qa-underroot-navigator" in OS.get_cmdline_user_args() and underroot_route_allowed() and ROADS.ready(flags.get("underroot_act",{}),flags.get("underroot_unaa",{}))
+func navigator_zone()->String:
+	if not started or not is_instance_valid(player) or not player.alive or dungeon.inside() or Interiors.at(player.global_position)!="":return ""
+	var id:String=world.region_stream.destination(player.global_position)
+	if not world.region_stream.live.has(id):return ""
+	if id in preload("res://scripts/underroot/routes.gd").IDS:return id if underroot_region_allowed(id) else ""
+	if id=="cloudgrove" and not Cloudgrove.walkable(player.global_position.x,player.global_position.z):return ""
+	return id if id in ["willowmere","cloudgrove","lebellia"] else ""
+func navigator_controls_allowed()->bool:
+	return navigator_enabled() and navigator_zone()!="" and not in_combat()
+func navigator_command(action:String)->bool:
+	if not navigator_controls_allowed():return false
+	if not navigator.command(action,navigator_zone(),player.global_position):return false
+	navigator.tick(world,navigator_zone(),player.global_position,true)
+	unaa_sync()
+	return true
+func navigator_lead()->String:
+	if not navigator_controls_allowed() or navigator.mode!="follow":return ""
+	var id:=ROADS.near(navigator_zone(),player.global_position)
+	if id in flags.get("underroot_roads",{}).get("records",[]):return ""
+	return id
+func navigator_record(id:String)->bool:
+	if id=="" or navigator_lead()!=id:return false
+	var proposed:=ROADS.add(flags.get("underroot_roads",{}),id,flags.get("underroot_act",{}),flags.get("underroot_unaa",{}))
+	if proposed.is_empty():return false
+	var previous:Variant=flags.get("underroot_roads")
+	flags.underroot_roads=proposed
+	if not save_game():
+		if previous==null:flags.erase("underroot_roads")
+		else:flags.underroot_roads=previous
+		hud.toast("Discovery could not be saved. Try again.")
+		return false
+	hud.show_dialog(UNAA.NAME,ROADS.RECORDS[id].observed+" "+ROADS.RECORDS[id].uncertainty+" "+ROADS.response(flags.underroot_act.choice))
+	return true
+func navigator_goal()->Array:
+	if not navigator_enabled():return []
+	var id:=ROADS.next_record(flags.get("underroot_roads",{}))
+	if id=="":return ["The Roads That Remember","Three leads preserved. Their connection remains unknown.",player.global_position]
+	var zone:=navigator_zone()
+	if zone==ROADS.RECORDS[id].region:return ["The Roads That Remember",ROADS.RECORDS[id].title,ROADS.location(id)]
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if zone in routes.IDS:
+		if zone=="underroot_landing":return ["The Roads That Remember","Return to the surface via Survey Landing",routes.port(zone,"west")]
+		var next:=routes.hop(zone,"underroot_landing",true,true)
+		if next!="":return ["The Roads That Remember","Via "+routes.NAMES[next],routes.arrival(zone,next)]
+	return ["The Roads That Remember","Travel by the existing route to "+ROADS.RECORDS[id].region.capitalize(),player.global_position]
 func vault_ready()->bool:
 	return unaa_awake() and ACT.ready(flags.get("underroot_unaa",{}))
 func vault_stage()->int:
@@ -551,7 +600,7 @@ func unaa_awake()->bool:
 	return underroot_route_allowed() and UNAA.valid(flags.get("underroot_unaa",{}))
 func unaa_archive_allowed()->bool:
 	var routes=preload("res://scripts/underroot/routes.gd")
-	return started and is_instance_valid(player) and player.alive and not in_combat() and unaa_awake() and routes.at(player.global_position)!=""
+	return started and is_instance_valid(player) and player.alive and not in_combat() and unaa_awake() and (routes.at(player.global_position)!="" or navigator_controls_allowed())
 func _unaa_commit(state:Dictionary)->bool:
 	if not underroot_route_allowed() or not UNAA.valid(state):return false
 	var old:Variant=flags.get("underroot_unaa")
@@ -568,11 +617,14 @@ func unaa_sync()->void:
 	if nodes.is_empty():return
 	var robot:AnimatedSprite3D=nodes[0]
 	var awake:=unaa_awake()
+	robot.visible=not (navigator_enabled() and navigator.mode!="archive")
 	robot.modulate=Color.WHITE if awake else Color("#898783")
 	if awake and not robot.is_playing():robot.play("awake")
 	elif not awake and robot.is_playing():robot.stop()
 	var labels:=group.find_children("UNAA_Name","Label3D",true,false)
-	if not labels.is_empty():labels[0].text=UNAA.NAME if awake else "Dormant Navigator"
+	if not labels.is_empty():
+		labels[0].visible=robot.visible
+		labels[0].text=UNAA.NAME if awake else "Dormant Navigator"
 func unaa_record(id:String)->bool:
 	if not unaa_archive_allowed():return false
 	var routes=preload("res://scripts/underroot/routes.gd")
@@ -978,6 +1030,7 @@ func choose_class(id: String) -> void:
 		shared_presence.activate()
 
 func new_game(id: String) -> void:
+	navigator.reset()
 	deep_progress.reset()
 	dungeon.leave(false)
 	player.level = 1
@@ -1358,6 +1411,8 @@ func _item_pos(id: String) -> Vector3:
 
 ## [title, objective, world position of the objective]. Derived from the flags, so any order works.
 func quest_info() -> Array:
+	if started and is_instance_valid(player) and navigator_enabled() and navigator.mode!="archive" and navigator_zone()!="":
+		return navigator_goal()
 	var routes=preload("res://scripts/underroot/routes.gd")
 	if is_instance_valid(player) and routes.at(player.global_position)!="" and underroot_route_allowed():
 		var catalog=preload("res://scripts/underroot/deep_catalog.gd")
@@ -1420,6 +1475,8 @@ func nearby_prompt() -> String:
 		return ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var lead:=navigator_lead()
+	if lead!="":return "[E]  Preserve "+ROADS.RECORDS[lead].title
 	var city_prompt:=Lebellia.prompt(self)
 	if city_prompt!="":return city_prompt
 	var willow_prompt := Willowmere.prompt(self)
@@ -1486,6 +1543,10 @@ func interact() -> void:
 		return
 	if input_locked():return
 	if dungeon.interact() or dungeon.inside():
+		return
+	var lead:=navigator_lead()
+	if lead!="":
+		navigator_record(lead)
 		return
 	if underroot_interact():return
 	if Lebellia.interact(self):return
@@ -1605,6 +1666,7 @@ func save_game() -> bool:
 	var save_flags:Dictionary=flags.duplicate(false)
 	save_flags.gear_seen=album
 	save_flags.erase("underroot_expedition")
+	if not navigator_enabled():save_flags.erase("underroot_roads")
 	if underroot_persistence_enabled():
 		if not deep_progress.consistent():return false
 		save_flags.underroot_expedition=deep_progress.snapshot()
@@ -1632,6 +1694,7 @@ func load_game() -> bool:
 	var d: Variant = SaveStore.read(save_path)
 	if not d is Dictionary:
 		return false
+	navigator.reset()
 	deep_progress.reset()
 	d["class"] = OLD_CLASSES.get(d.get("class", ""), d.get("class", ""))
 	if not Data.CLASSES.has(d["class"]):
@@ -1653,6 +1716,7 @@ func load_game() -> bool:
 		var restored=deep_progress.replay(flags.underroot_expedition)
 		if restored!=null:deep_progress=restored
 	flags.erase("underroot_expedition")
+	if not navigator_enabled():flags.erase("underroot_roads")
 	if not underroot_charter_preview():
 		flags.erase("underroot_unaa")
 		flags.erase("underroot_act")
@@ -1732,6 +1796,9 @@ func _process(delta: float) -> void:
 		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
 		if region!="" and not underroot_region_allowed(region):
 			dungeon._move(Lebellia.RETURN)
+	if started and is_instance_valid(player):
+		navigator.tick(world,navigator_zone() if navigator_enabled() else "",player.global_position,navigator_enabled())
+		if navigator.mode!="archive":unaa_sync()
 	if get_tree().paused:
 		hud.refresh(delta)
 		return

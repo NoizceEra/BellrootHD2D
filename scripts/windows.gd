@@ -164,7 +164,7 @@ func _window_stamp()->String:
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
 	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s|%s" % [str(game.deep_progress.bag),str(game.deep_progress.equipped)]
-	if mode=="unaa_archive":base+="|%s" % str(game.flags.get("underroot_unaa",{}))
+	if mode=="unaa_archive":base+="|%s|%s|%s" % [str(game.flags.get("underroot_unaa",{})),str(game.flags.get("underroot_roads",{})),game.navigator.mode]
 	return base
 
 func redraw() -> void:
@@ -229,6 +229,22 @@ func _unaa_archive()->void:
 		var row:Dictionary=catalog.RECORDS[id]
 		_text(body,row.title,17,Color("ffe08a"),340.0)
 		_text(body,"Source: "+row.source+"\nObserved: "+row.observed+"\nUncertain: "+row.uncertainty,14,Color("d7c6ab"),340.0)
+	if game.navigator_controls_allowed():
+		_text(body,"The Roads That Remember | "+game.navigator.mode.capitalize(),18,Color("ffe08a"),340.0)
+		match game.navigator.mode:
+			"archive":_button(body,"Invite UNAA-XII",func():game.navigator_command("follow"),280.0)
+			"follow":_button(body,"Wait here",func():game.navigator_command("wait"),280.0)
+			"wait":_button(body,"Recall UNAA-XII",func():game.navigator_command("recall"),280.0)
+		if game.navigator.mode!="archive":_button(body,"Return to archive",func():game.navigator_command("archive"),280.0)
+		var roads=preload("res://scripts/underroot/roads.gd")
+		var known:Array=game.flags.get("underroot_roads",{}).get("records",[])
+		_text(body,"New discoveries: %d / 3" % known.size(),15,Color("d7c6ab"),340.0)
+		for id in roads.ORDER:
+			var row:Dictionary=roads.RECORDS[id]
+			_text(body,row.title+" | "+("Preserved" if id in known else "Unvisited"),16,Color("ffe08a"),340.0)
+			if id in known:_text(body,row.source+"\n"+row.observed+"\n"+row.uncertainty,14,Color("d7c6ab"),340.0)
+		var route:Array=game.navigator_goal()
+		if not route.is_empty():_text(body,str(route[1]),14,Color("d7c6ab"),340.0)
 	var goal:Array=game.unaa_goal()
 	if not goal.is_empty():_text(body,"Next: "+str(goal[2]),15,Color("ffe08a"),340.0)
 	_button(body,"Close",close,160.0)
@@ -1083,6 +1099,7 @@ func _salvage() -> void:
 	_button(body, "Dismantle one", func(): game.town.dismantle(pick), 160.0, Items.can_dismantle(game.flags, pick))
 
 func _journal() -> void:
+	if game.navigator_controls_allowed():_button(body,"UNAA-XII | Navigation archive",func():open("unaa_archive"),290.0)
 	var tabs := GridContainer.new()
 	tabs.columns = 3
 	tabs.add_theme_constant_override("h_separation",5)
