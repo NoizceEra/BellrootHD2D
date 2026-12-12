@@ -1144,6 +1144,17 @@ func _journal() -> void:
 		_loot_bestiary()
 		return
 	if tab == 1:
+		if game.underroot_route_allowed():
+			var field=preload("res://scripts/underroot/field_notes.gd")
+			var observations:Dictionary=game.deep_progress.observations
+			var discoveries:int=field.PUBLIC.filter(func(key):return observations.has(key)).size()
+			var secrets:int=field.SECRETS.filter(func(key):return observations.has(key)).size()
+			hud._heading(body,"Lumenwater survey %d/6 | Hidden notes %d/4" % [discoveries,secrets],17,Color("ffe08a"))
+			_text(body,"Local expedition observations only. No items, XP or account entitlements.",13,Color("d7c6ab"),340.0)
+			for key in field.RECORDS:
+				if observations.has(key):
+					_text(body,field.RECORDS[key].name+": "+field.RECORDS[key].note,14,Color("f4ead4"),340.0)
+			hud.divider(body)
 		var region: String = game.zone_at(game.player.global_position)
 		var known:Array=game.flags.get("discovered_regions",[]).duplicate()
 		if region not in known:known.append(region)

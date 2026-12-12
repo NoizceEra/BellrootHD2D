@@ -1,6 +1,8 @@
 extends RefCounted
 ## Temporary native expedition ledger. No live inventory or save writes.
 const C=preload("res://scripts/underroot/deep_catalog.gd")
+const Field=preload("res://scripts/underroot/field_notes.gd")
+var observations:Dictionary={}
 var done:Dictionary={}
 var bag:Dictionary={}
 var collected:Dictionary={}
@@ -12,6 +14,7 @@ var key_used:=false
 const A=preload("res://scripts/underroot/arsenal.gd")
 const BARTER:={"resin":{"cost":"silt_pearl","count":1,"item":"lantern_resin"},"fibre":{"cost":"rootglass","count":1,"item":"reed_fibre"}}
 func reset()->void:
+	observations.clear()
 	done.clear()
 	bag.clear()
 	collected.clear()
@@ -85,11 +88,16 @@ func visit(region:String,site:String)->String:
 		# Additional recipe operations are intentionally explicit rather than auto-crafting.
 		return "The workbench is ready. The regional recipe catalog is a preview."+material_text
 	return "Survey notes recorded. No further task here yet."+material_text
+func observe(id:String)->bool:
+	if not Field.RECORDS.has(id) or observations.has(id) or journal.size()>=64:return false
+	observations[id]=true
+	journal.append(["observe",id])
+	return true
 func record_defeat(id:String)->bool:
 	if not C.FOES.has(id) or defeated.has(id):return false
 	defeated[id]=true
 	var item:String=C.FOES[id].drop
-	bag[item]=int(bag.get(item,0))+1
+	if item!="":bag[item]=int(bag.get(item,0))+1
 	journal.append(["defeat",id])
 	return true
 func grant_repair_key()->bool:
@@ -127,6 +135,8 @@ static func replay(state:Variant)->RefCounted:
 				if event.size()!=2 or not out.craft(event[1]):return null
 			"exchange":
 				if event.size()!=2 or not out.exchange(event[1]):return null
+			"observe":
+				if event.size()!=2 or not out.observe(event[1]):return null
 			"defeat":
 				if event.size()!=2 or not out.record_defeat(event[1]):return null
 			"spare":
@@ -143,7 +153,7 @@ static func replay(state:Variant)->RefCounted:
 	return out
 func consistent()->bool:
 	var rebuilt:=replay(snapshot())
-	return rebuilt!=null and rebuilt.bag==bag and rebuilt.done==done and rebuilt.collected==collected and rebuilt.defeated==defeated and rebuilt.exchanged==exchanged and rebuilt.key_used==key_used
+	return rebuilt!=null and rebuilt.bag==bag and rebuilt.done==done and rebuilt.collected==collected and rebuilt.defeated==defeated and rebuilt.exchanged==exchanged and rebuilt.key_used==key_used and rebuilt.observations==observations
 func objective()->String:
 	for q in C.QUESTS:
 		if not done.has(q.id):return q.name

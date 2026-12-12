@@ -59,7 +59,7 @@ func _create(world:Node3D,zone:String,pos:Vector3)->void:
 	label.text="UNAA-XII"
 	label.visibility_range_end=9.0
 	region=zone
-func tick(world:Node3D,zone:String,pos:Vector3,allowed:bool)->void:
+func tick(world:Node3D,zone:String,pos:Vector3,allowed:bool,delta:float=.1,reduced:bool=false)->void:
 	if not allowed or mode=="archive" or zone=="" or not pos.is_finite() or (mode=="wait" and zone!=wait_region):
 		clear_actor()
 		return
@@ -71,12 +71,9 @@ func tick(world:Node3D,zone:String,pos:Vector3,allowed:bool)->void:
 		if sprite.animation!="awake":sprite.play("awake")
 		actor.global_position=wait_at
 		return
-	var moving:=last.is_finite() and last.distance_to(pos)>=.35
-	var anim:="travel" if moving and sprite.sprite_frames.has_animation("travel") else "awake"
-	if sprite.animation!=anim:sprite.play(anim)
-	# Sample only positions actually occupied by the player. Reset on jumps,
-	# use bounded breadcrumbs, never pretend to be a navigation/collision agent.
-	if not last.is_finite() or last.distance_to(pos)>4.0:
+	# Follow successive sampled points with bounded motion instead of jumping
+	# to the oldest breadcrumb on each sample. Not an obstacle-aware agent.
+	if not last.is_finite() or last.distance_to(pos)>4.0 or actor.global_position.distance_to(pos)>4.0:
 		trail.clear()
 		actor.global_position=pos
 		last=pos
@@ -84,11 +81,17 @@ func tick(world:Node3D,zone:String,pos:Vector3,allowed:bool)->void:
 	elif last.distance_to(pos)>=.35:
 		last=pos
 		trail.append(pos)
-		while trail.size()>16:trail.pop_front()
-		if trail.size()>4:
-			actor.global_position=trail[0]
-			trail.pop_front()
-	if actor.global_position.distance_to(pos)>4.0:
-		trail.clear()
-		actor.global_position=pos
-		last=pos
+		if trail.size()>16:
+			trail.clear()
+			actor.global_position=pos
+			trail.append(pos)
+	var moving:=false
+	if trail.size()>4:
+		var before:=actor.global_position
+		actor.global_position=before.move_toward(trail[0],clampf(delta,0.0,.15)*5.0)
+		moving=before.distance_to(actor.global_position)>.001
+		if actor.global_position.distance_to(trail[0])<.01:trail.pop_front()
+	var animation:="travel" if moving and not reduced and sprite.sprite_frames.has_animation("travel") else "awake"
+	if sprite.animation!=animation:sprite.play(animation)
+	if reduced:sprite.pause()
+	elif not sprite.is_playing():sprite.play(animation)

@@ -9,6 +9,9 @@ const FOES:={
 	"bonewatch":{"name":"Bonewatch","art":"skeleton","role":"skeleton, delayed sweep; evade side","drop":"bone_dust"},
 	"root_husk":{"name":"Root Husk","art":"husk","role":"root-reanimated husk, slow lunging strike; retreat","drop":"memory_thread"},
 	"brass_revenant":{"name":"Brass Revenant","art":"automaton","role":"automaton, rotating sweep; recovery window","drop":"spring_coil"},
+	"sporeling":{"name":"Sporeling","art":"sporeling","role":"small delayed disc; retreat","drop":""},
+	"root_crawler":{"name":"Root Crawler","art":"root_crawler","role":"long narrow sweep; step sideways","drop":""},
+	"lantern_moth":{"name":"Lantern Moth","art":"lantern_moth","role":"wide ring; center or retreat","drop":""},
 	"vault_custodian":{"name":"Vault Custodian","art":"custodian","role":"boss candidate, resonance lock and rotating rings","drop":"brass_fragment"}}
 # Sequence with two independent accounts, a crafted lantern and an undecoded machine.
 const QUESTS:=[

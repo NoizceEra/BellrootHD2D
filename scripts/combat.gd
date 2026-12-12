@@ -524,14 +524,17 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 		_expire(m,spec.delay)
 	else:marker(origin,spec.radius,Color("#a5db6a"),spec.delay)
 	var source_ref:WeakRef=weakref(src)
+	var source_start:Vector3=src.global_position
+	var route_rules=preload("res://scripts/underroot/routes.gd")
+	var cast_region:String=route_rules.at(source_start)
 	var tw:=create_tween()
 	tw.tween_interval(spec.delay)
 	tw.tween_callback(func():
 		var source:Node=source_ref.get_ref()
-		if not is_instance_valid(source) or not source.alive:return
+		if not is_instance_valid(source) or not source.alive or not source.can_act():return
 		var routes=preload("res://scripts/underroot/routes.gd")
 		var region:=routes.at(source.global_position)
-		if region=="" or not game.underroot_region_allowed(region):return
+		if region=="" or region!=cast_region or routes.at(origin)!=region or source.global_position.distance_to(source_start)>4.0 or source.global_position.distance_to(source.home)>13.0 or not game.underroot_region_allowed(region):return
 		ring(origin,float(spec.get("radius",spec.get("length",4.0)*.5)),Color("#ffb36b"),.3)
 		game.sfx.play("boom")
 		for f in game.frogs():

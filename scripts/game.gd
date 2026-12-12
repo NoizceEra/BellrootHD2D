@@ -704,7 +704,7 @@ func underroot_craft(id:String)->bool:
 func spawn_deep_foes(id:String,group:Node3D)->void:
 	if not underroot_route_allowed() or not "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():return
 	var routes=preload("res://scripts/underroot/routes.gd")
-	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
+	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4),"sporeling":Vector3(-14,0,-3),"root_crawler":Vector3(14,0,-4),"lantern_moth":Vector3(2,0,8)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
 	if id==ACT.REGION and vault_ready() and vault_stage()==2:roster[id]={"vault_custodian":Vector3(12,0,-4)}
 	for foe in roster.get(id,{}):
 		if deep_progress.defeated.has(foe) or group.get_children().any(func(n):return n.has_meta("deep_foe") and n.get_meta("deep_foe")==foe):continue
@@ -790,6 +790,14 @@ func underroot_interact()->bool:
 			else:hud.show_dialog(hollow.KEEPERS[resident].name,hollow.KEEPERS[resident].speech)
 	else:
 		var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+		if id=="underroot_lumenwater":
+			var field=preload("res://scripts/underroot/field_notes.gd")
+			var record:=field.nearby(player.global_position-routes.CENTERS[id])
+			if record!="":
+				var fresh:bool=deep_progress.observe(record)
+				if record!="spring":
+					hud.show_dialog(field.RECORDS[record].name,field.RECORDS[record].note+(" | Field note recorded." if fresh else " | Already recorded."))
+					return true
 		var site:=catalog.site_at(id,player.global_position-routes.CENTERS[id])
 		if site!="":
 			if site=="machine" and unaa_interact_machine():return true
@@ -1359,7 +1367,7 @@ func _on_enemy_died(e: Node) -> void:
 		e.respawn=1e9
 		if target==e:target=null
 		if underroot_route_allowed() and deep_progress.record_defeat(str(e.get_meta("deep_foe"))):
-			hud.toast("Temporary survey material recovered")
+			hud.toast("Survey encounter recorded" if preload("res://scripts/underroot/deep_catalog.gd").FOES[str(e.get_meta("deep_foe"))].drop=="" else "Temporary survey material recovered")
 		return
 	e.dying = 0.5
 	e.plate.text = ""
@@ -1479,6 +1487,12 @@ func nearby_prompt() -> String:
 		return dungeon.prompt()
 	var lead:=navigator_lead()
 	if lead!="":return "[E]  Preserve "+ROADS.RECORDS[lead].title
+	if underroot_route_allowed():
+		var r=preload("res://scripts/underroot/routes.gd")
+		var field=preload("res://scripts/underroot/field_notes.gd")
+		if r.at(player.global_position)==field.REGION:
+			var record:=field.nearby(player.global_position-r.CENTERS[field.REGION])
+			if record!="":return "[E]  Examine "+field.RECORDS[record].name
 	var city_prompt:=Lebellia.prompt(self)
 	if city_prompt!="":return city_prompt
 	var willow_prompt := Willowmere.prompt(self)
@@ -1801,7 +1815,7 @@ func _process(delta: float) -> void:
 		if region!="" and not underroot_region_allowed(region):
 			dungeon._move(Lebellia.RETURN)
 	if started and is_instance_valid(player):
-		navigator.tick(world,navigator_zone() if navigator_enabled() else "",player.global_position,navigator_enabled())
+		navigator.tick(world,navigator_zone() if navigator_enabled() else "",player.global_position,navigator_enabled(),delta,hud.access_motion)
 		if navigator.mode!="archive":unaa_sync()
 	if get_tree().paused:
 		hud.refresh(delta)

@@ -2,6 +2,7 @@ extends RefCounted
 const P=preload("res://scripts/underroot/props.gd")
 const L=preload("res://scripts/underroot/landing.gd")
 const C=preload("res://scripts/underroot/deep_catalog.gd")
+const Field=preload("res://scripts/underroot/field_notes.gd")
 const Species=preload("res://scripts/species_look.gd")
 const Hollow=preload("res://scripts/underroot/hushbell.gd")
 static func label(n:Node3D,at:Vector3,text:String)->void:
@@ -86,6 +87,27 @@ static func build(id:String,lite:bool)->Node3D:
 		P.cylinder(n,Vector3(0,.18,-4),1.65,1.9,.36,rock,12)
 		P.cylinder(n,Vector3(0,.39,-4),1.35,1.35,.06,glow,12)
 		for x in [-12.,12.]:P.root_arch(n,Vector3(x,0,0))
+		var inlay:=P.material(Color("#9ed3b9"),.12)
+		for key in Field.RECORDS:
+			if key=="spring":continue
+			var at:Vector3=Field.RECORDS[key].at
+			var visible_site:bool=key in Field.PUBLIC
+			var marker:=Node3D.new()
+			marker.name="Field_"+key
+			n.add_child(marker)
+			marker.position=at
+			if visible_site:
+				P.cylinder(marker,Vector3(0,.07,0),.65,.72,.14,road,10)
+				P.box(marker,Vector3(0,.16,0),Vector3(.40,.08,.40),inlay)
+				label(marker,Vector3(0,1.9,0),Field.RECORDS[key].name)
+				if key=="fungal_bank":P.glowcap(marker,Vector3(.8,0,.45),1.25)
+				elif key=="survey_post":
+					P.box(marker,Vector3(.6,.55,0),Vector3(.18,1.1,.18),brass)
+					P.box(marker,Vector3(.6,.98,0),Vector3(.85,.23,.18),road)
+				elif key=="stone_vista":P.cylinder(marker,Vector3(.7,.27,.4),.38,.60,.54,rock,7)
+			else:
+				P.box(marker,Vector3(0,.09,0),Vector3(.38,.12,.24),rock)
+				P.box(marker,Vector3(0,.16,0),Vector3(.20,.025,.06),inlay)
 	elif is_accord:
 		var tile:=Hollow.tex("slate",Color("#caa783"),Vector3(2,2,1))
 		var wood:=Hollow.tex("wood",Color("#bda58c"),Vector3(2,2,1))

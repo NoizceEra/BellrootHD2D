@@ -124,6 +124,11 @@ func _underroot_map(id:String)->void:
 	if id=="underroot_refuge":
 		for site in preload("res://scripts/underroot/refuge.gd").SERVICE_POINTS.values():_dot(centre+site,Color("#8fe1c3"),3.0)
 	for site in catalog.SITES.get(id,{}).values():_dot(centre+site.at,Color("#8fe1c3"),3.0)
+	if id=="underroot_lumenwater":
+		var field=preload("res://scripts/underroot/field_notes.gd")
+		for key in field.RECORDS:
+			if key in field.PUBLIC or game.deep_progress.observations.has(key):
+				_dot(centre+field.RECORDS[key].at,Color("#f5d38d") if game.deep_progress.observations.has(key) else Color("#8fe1c3"),3.0)
 	if id=="underroot_hushbell":
 		for resident in preload("res://scripts/underroot/hushbell.gd").KEEPERS.values():_dot(centre+resident.at,Color("#c9bbef"),3.0)
 	for e in game.enemies:

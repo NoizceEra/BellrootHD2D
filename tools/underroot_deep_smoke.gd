@@ -149,7 +149,7 @@ func _run()->void:
 		check("repeat kill denied",not g.deep_progress.record_defeat("brass_revenant"))
 	await go("underroot_lumenwater")
 	deep=g.enemies.filter(func(e):return e.has_meta("deep_foe"))
-	check("field combat gate",deep.size()==(2 if combat_enabled else 0))
+	check("field combat gate",deep.size()==(5 if combat_enabled else 0))
 	if combat_enabled:
 		for e in deep:
 			g.player.global_position=e.global_position+Vector3(0,0,1.5)

@@ -53,6 +53,10 @@ static func sheet_of(id: String) -> Texture2D:
 
 static var _deep_sheets:Dictionary={}
 static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
+	if id.begins_with("deep_") and id.trim_prefix("deep_") in REGIONAL_ART:
+		var candidate:=regional_frame(id.trim_prefix("deep_"),dir,col,Lite.on())
+		if candidate!=null:return candidate
+		return frame_of("imp",dir,col)
 	if id in ["deep_skeleton","deep_husk","deep_automaton","deep_custodian"] and not OS.has_feature("web") and "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():
 		var key:=id+("/lite" if Lite.on() else "/standard")
 		if not _deep_sheets.has(key):
@@ -140,6 +144,9 @@ func init_deep(id:String,at:Vector3)->void:
 	damage=14.0 if id=="vault_custodian" else 10.0 if id=="brass_revenant" else 6.0
 	xp=0
 	speed=1.8
+	if id=="sporeling":max_hp=30.0;hp=max_hp;damage=5.0;speed=2.2
+	elif id=="root_crawler":max_hp=60.0;hp=max_hp;damage=8.0;speed=1.35
+	elif id=="lantern_moth":max_hp=38.0;hp=max_hp;damage=6.0;speed=2.0;fly=.45
 	sprite.texture=frame_of(visual_kind,0,0)
 	if id=="vault_custodian":
 		sprite_scale*=1.5
@@ -320,7 +327,7 @@ func _physics_process(delta: float) -> void:
 			velocity = to.normalized() * speed * speed_mult() * (Weather.fly_mult(local_weather()) if fly > 0.0 else 1.0)
 			move_and_slide()
 			position.y = 0.0
-	elif target != null and attack_cd <= 0.0:
+	elif target != null and attack_cd <= 0.0 and not has_meta("deep_foe"):
 		attack_cd = 1.8
 		attack_pose = 0.35
 		var lunge := create_tween()

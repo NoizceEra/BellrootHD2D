@@ -142,9 +142,48 @@ func _run()->void:
 					await create_timer(.65).timeout
 					check("actual kit damage "+kit,e.hp<e.max_hp)
 					e.global_position=origin
+				# Representative first and second path for every existing calling.
+				# These are real advancement APIs and actual base-ability casts; not a full signature balance matrix.
+				var paths=preload("res://scripts/paths.gd")
+				var old_builds:Dictionary=g.player.builds.duplicate(true)
+				var old_level:int=g.player.level
+				var old_max:float=e.max_hp
+				e.max_hp=100000.0
+				for kit in kits:
+					g.player.builds={}
+					g.flags.gear={"weapon":"w_%s0" % Skills.KITS[kit].weapon,"armour":"a_%s0" % Skills.KITS[kit].armour}
+					g.player.set_class(kit)
+					g.deep_progress.equipped.clear()
+					var first:Dictionary=paths.LIST[kit][0]
+					var second:Dictionary=first.then[0]
+					g.player.level=16
+					var build:Dictionary=g.player.build()
+					check("first tier attributes "+kit,Skills.add_attr(build,16,first.attr,20))
+					check("first tier chosen "+kit,paths.take(kit,build,16,first.id))
+					for tier in [1,2]:
+						if tier==2:
+							g.player.level=40
+							check("second tier attributes "+kit,Skills.add_attr(build,40,second.attr,maxi(0,45-Skills.attr(build,second.attr))))
+							check("second tier chosen "+kit,paths.take(kit,build,40,second.id))
+						g.player.refresh_stats()
+						g.player.mana=g.player.max_mana
+						g.player.global_position=origin+Vector3(0,0,1.5)
+						e.global_position=origin
+						e.hp=e.max_hp
+						e.statuses.clear()
+						var path_id:String=first.id if tier==1 else second.id
+						check("signature granted "+kit+str(tier),paths.skill_id(kit,path_id) in build.granted)
+						g.combat.cast(g.player,g.player.ability(0),e)
+						await create_timer(.65).timeout
+						check("advanced calling damages actual foe "+kit+str(tier),e.hp<e.max_hp)
+				g.player.builds=old_builds
+				g.player.level=old_level
+				e.max_hp=old_max
 				g.deep_progress.equipped.clear()
 				g.flags.gear=before.gear.duplicate(true)
 				g.player.set_class("blades")
+				g.player.refresh_stats()
+				e.global_position=origin
 				e.hp=e.max_hp
 				e.statuses.clear()
 				g.player.global_position=origin+Vector3(2,0,0)
