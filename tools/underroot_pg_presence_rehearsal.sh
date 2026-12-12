@@ -30,6 +30,11 @@ if [[ "$pooled" = 1 ]]; then
  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound.sql"
  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_exchange.sql"
  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_economy.sql"
+ if [[ "${UR_QA_COMPANION_PAIR:-0}" = 1 ]]; then
+  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_companions.sql"
+  export UR_QA_COMPANION_PAIR=1
+  export WSLENV="${WSLENV:+$WSLENV:}UR_QA_COMPANION_PAIR"
+ fi
  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -v economy="$(cat "$root/multiplayer/server/content/underroot_economy_candidate.json")" <<'SQL'
 INSERT INTO travel_qa.economy_contract VALUES(1,:'economy'::jsonb);
 SQL
@@ -47,7 +52,7 @@ export UR_QA_SOCKET="$scratch/socket" UR_QA_USER="$(id -un)"
 export WSLENV="${WSLENV:+$WSLENV:}UR_QA_SOCKET:UR_QA_USER"
 # Default uses the fixed-query socket bridge; pooled mode uses restricted pg on loopback only.
 "/mnt/c/Program Files/nodejs/node.exe" --test "$(wslpath -w "$root/multiplayer/server/test/underroot_pg_presence.test.js")"
-if [[ "$pooled" = 1 && "${UR_QA_ECONOMY_ONLY:-0}" != 1 && "${UR_QA_REFUGE_PAIR:-0}" != 1 ]]; then
+if [[ "$pooled" = 1 && "${UR_QA_ECONOMY_ONLY:-0}" != 1 && "${UR_QA_REFUGE_PAIR:-0}" != 1 && "${UR_QA_COMPANION_PAIR:-0}" != 1 ]]; then
  # Real database stop/start, retaining only this disposable cluster.
  "$bin/pg_ctl" -D "$scratch/db" -m fast -w stop >/dev/null
  "$bin/pg_ctl" -D "$scratch/db" -l "$scratch/log" -o "-k $scratch/socket -p $PGPORT -c listen_addresses=127.0.0.1" -w start >/dev/null

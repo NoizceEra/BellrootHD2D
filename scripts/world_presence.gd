@@ -1494,6 +1494,9 @@ var qa_previous_physics:=true
 var qa_exchange_enabled:=false
 var qa_economy_enabled:=false
 var qa_encounters_enabled:=false
+var qa_companions_enabled:=false
+var qa_companion_state:Dictionary={}
+const QA_DISCOVERY=preload("res://scripts/underroot/companion_discovery.gd")
 var qa_encounter_view:Node3D
 const QA_ENCOUNTERS=preload("res://scripts/underroot/shared_encounter_view.gd")
 var qa_economy:Dictionary={}
@@ -1527,6 +1530,8 @@ func qa_begin(fixture:Dictionary)->bool:
 	qa_previous_shift_timer=game.refuge_shift_timer
 	game.refuge_shift=0
 	game.refuge_shift_timer=0.0
+	qa_companions_enabled=false
+	qa_companion_state.clear()
 	qa_exchange_enabled=false
 	qa_economy_enabled=false
 	qa_economy.clear()
@@ -1558,6 +1563,8 @@ func qa_end(reason:String="")->void:
 	if is_instance_valid(qa_encounter_view):
 		qa_encounter_view.free()
 		qa_encounter_view=null
+	qa_companions_enabled=false
+	qa_companion_state.clear()
 	qa_exchange_enabled=false
 	qa_economy_enabled=false
 	qa_economy.clear()
@@ -1624,6 +1631,15 @@ func qa_economy_action(action:String,target:String)->bool:
 		if qa_economy_site()!=target:return false
 	elif qa_economy_site()!="forge":return false
 	return _qa_request({"type":"underroot_economy","action":action,"target":target,"revision":qa_revision,"requestId":"economy_%s_%s" % [qa_revision,Time.get_ticks_msec()]})
+
+func qa_companion_action()->Dictionary:
+	if not qa_companions_enabled or not qa_ready or qa_region!=QA_DISCOVERY.REGION or not qa_pending.is_empty():return {}
+	return QA_DISCOVERY.shared_action(game.player.global_position-QA_ROUTES.CENTERS[qa_region],qa_companion_state)
+
+func qa_companion_interact()->bool:
+	var action:=qa_companion_action()
+	if action.is_empty():return false
+	return _qa_request({"type":"underroot_companion","revision":qa_revision,"requestId":"companion_%s_%s" % [qa_revision,Time.get_ticks_msec()],"operation":action.operation,"target":action.target})
 
 func qa_attack_nearest()->bool:
 	if not qa_ready or not qa_encounters_enabled or not qa_pending.is_empty() or game.input_locked() or not is_instance_valid(qa_encounter_view) or qa_encounter_view.health.get("downed",false):return false
@@ -1728,6 +1744,7 @@ func _qa_receive(data:Dictionary)->void:
 			if qa_pending!="join" or not "underroot_qa_exclusive_v1" in data.get("features",[]):qa_end("exclusive capability missing");return
 			peer_id=str(data.get("id",""))
 			qa_encounters_enabled="underroot_qa_encounters_v1" in data.get("features",[])
+			qa_companions_enabled="underroot_qa_companions_v1" in data.get("features",[])
 			qa_exchange_enabled="underroot_qa_exchange_v1" in data.get("features",[])
 			qa_economy_enabled=qa_exchange_enabled and "underroot_qa_economy_v1" in data.get("features",[])
 			connected=true
@@ -1769,6 +1786,12 @@ func _qa_receive(data:Dictionary)->void:
 				if data.get("defeated")==true:game.hud.toast("Encounter defeated — training only")
 				game.sfx.play("ui")
 				return
+			if data.get("action")=="underroot_companion":
+				var state:Variant=data.get("companion_state")
+				if not qa_companions_enabled or not QA_DISCOVERY.valid_shared_state(state):qa_end("invalid companion state");return
+				var previous:int=qa_companion_state.get("owned",[]).size()
+				qa_companion_state=state.duplicate(true)
+				if state.owned.size()>previous:game.hud.toast("Chorling befriended — private survey")
 			if not _qa_apply_state(data):qa_end("invalid state");return
 			if data.get("action")=="underroot_exchange" and not data.get("replayed",false):game.sfx.play("refuge_exchange")
 			if data.get("action")=="underroot_economy":
@@ -1798,6 +1821,9 @@ func _qa_process(delta:float)->void:
 		if data is Dictionary:_qa_receive(data)
 	if not qa_expedition or not qa_ready or not qa_pending.is_empty() or Time.get_ticks_msec()<qa_send_at:return
 	if is_instance_valid(qa_encounter_view) and qa_encounter_view.health.get("downed",false):return
+	if qa_companions_enabled and qa_companion_state.is_empty():
+		_qa_request({"type":"underroot_companion","revision":qa_revision,"requestId":"companion_state","operation":"state","target":""})
+		return
 	var direction:Vector2=game.player.forced_input
 	if direction==Vector2.ZERO and not game.input_locked():
 		direction=Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))

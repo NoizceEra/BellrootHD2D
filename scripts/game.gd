@@ -834,12 +834,14 @@ func underroot_sync_companion_views()->void:
 	var group:Node3D=entry.get("root")
 	if not is_instance_valid(group):return
 	var existing:=group.get_node_or_null("SurveyChorlings")
-	var allowed:bool=underroot_region_allowed("underroot_lumenwater") and not (is_instance_valid(shared_presence) and shared_presence.qa_expedition)
+	var shared:bool=is_instance_valid(shared_presence) and shared_presence.qa_expedition
+	var allowed:bool=underroot_region_allowed("underroot_lumenwater") and (not shared or shared_presence.qa_companions_enabled)
 	if not allowed:
 		if is_instance_valid(existing):existing.free()
 		return
 	var discovery=preload("res://scripts/underroot/companion_discovery.gd")
-	var clues:Array[Dictionary]=discovery.discover("underroot_lumenwater",deep_progress.observations.keys())
+	var notes:Array=shared_presence.qa_companion_state.get("observations",[]) if shared else deep_progress.observations.keys()
+	var clues:Array[Dictionary]=discovery.discover("underroot_lumenwater",notes)
 	var ids:Array=[]
 	for clue in clues:ids.append(clue.id)
 	if is_instance_valid(existing) and existing.get_meta("ids",[])==ids:return
@@ -1618,6 +1620,8 @@ func nearby_prompt() -> String:
 		return ""
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		if not shared_presence.qa_ready:return ""
+		var companion_action:Dictionary=shared_presence.qa_companion_action()
+		if not companion_action.is_empty():return "[E]  "+str(companion_action.label)
 		if shared_presence.qa_exchange_enabled and underroot_provisions_allowed():return "[E]  Tiller Moss - supplies"
 		var service:=shared_refuge_service()
 		if service=="hearth":return "[E]  Hearth (shared rest unavailable)"
@@ -1716,6 +1720,7 @@ func interact() -> void:
 			hud.close_menus()
 		elif shared_presence.qa_exchange_enabled and underroot_provisions_allowed() and not input_locked():
 			hud.windows.open("underroot_provisions")
+		elif not input_locked() and shared_presence.qa_companion_interact():pass
 		elif not input_locked() and shared_refuge_interact():pass
 		elif shared_presence.qa_economy_enabled and not input_locked() and shared_presence.qa_economy_site()!="":
 			var site:String=shared_presence.qa_economy_site()
@@ -1985,6 +1990,7 @@ func _process(delta: float) -> void:
 		# Shared QA uses the fixed server-authored day spot; do not run
 		# local discovery, reward or progression handlers here.
 		if shared_presence.qa_ready:
+			if shared_presence.qa_region=="underroot_lumenwater":underroot_sync_companion_views()
 			sfx.set_region(zone_at(player.global_position))
 			if shared_presence.qa_region=="underroot_refuge":
 				refuge_shift=0
