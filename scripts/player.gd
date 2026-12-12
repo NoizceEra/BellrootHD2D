@@ -215,6 +215,7 @@ func take_damage(amount: float, source_element: String, source: Node = null) -> 
 	return super.take_damage(amount * (1.0 - 0.06 * talent("ward")) * (1.0 - bonus("ward")), source_element, source)
 
 func dodge() -> void:
+	if is_instance_valid(game.shared_presence) and game.shared_presence.qa_expedition:return
 	if dodge_cd > 0.0 or not can_act():
 		return
 	dodge_cd = 0.7 if talent("fleet") > 0 else 1.4

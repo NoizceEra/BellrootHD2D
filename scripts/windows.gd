@@ -178,6 +178,7 @@ func _window_stamp()->String:
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
 	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s|%s" % [str(game.deep_progress.bag),str(game.deep_progress.equipped)]
+	if mode=="underroot_provisions" and game.shared_presence.qa_expedition:base+="|%s|%s" % [game.shared_presence.qa_supplies,game.shared_presence.qa_pending]
 	if mode=="journal" and game.underroot_route_allowed():base+="|"+str(game.deep_progress.journal.size())+"|"+str(game.vault_stage())
 	if mode=="unaa_archive":base+="|%s|%s|%s" % [str(game.flags.get("underroot_unaa",{})),str(game.flags.get("underroot_roads",{})),game.navigator.mode]
 	return base
@@ -267,6 +268,16 @@ func _unaa_archive()->void:
 func _underroot_provisions()->void:
 	if not game.underroot_provisions_allowed():return
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+	if game.shared_presence.qa_expedition:
+		var p:Node=game.shared_presence
+		_text(body,"Shared expedition supplies. One exchange per offer; ordinary inventory and Chimes are unchanged.",14,Color("d7c6ab"),340.0)
+		for id in game.deep_progress.BARTER:
+			var offer:Dictionary=game.deep_progress.BARTER[id]
+			var key:String=id
+			_text(body,"%s for %d %s ? have %d" % [catalog.ITEMS[offer.item].name,offer.count,catalog.ITEMS[offer.cost].name,int(p.qa_supplies.get(offer.cost,0))],15,Color("ffe08a"),340.0)
+			_button(body,"Exchange "+catalog.ITEMS[offer.item].name,func():game.underroot_exchange(key),280.0,p.qa_can_exchange(id))
+		_button(body,"Close",close,160.0)
+		return
 	_text(body,"Expedition barter only. One exchange per offer per survey; no permanent items or Chimes.",14,Color("d7c6ab"),340.0)
 	for id in game.deep_progress.BARTER:
 		var offer:Dictionary=game.deep_progress.BARTER[id]

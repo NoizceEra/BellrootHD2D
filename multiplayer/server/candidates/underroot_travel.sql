@@ -54,6 +54,11 @@ BEGIN
  IF FOUND THEN
   IF prior.instance_id<>p_instance OR prior.target<>target OR prior.expected_revision<>rev THEN RETURN travel_qa.denied('request_id_conflict'); END IF;
   IF (prior.result->>'revision')::bigint<>s.revision OR prior.result->>'region'<>s.region OR prior.result->>'instanceId'<>s.instance_id THEN RETURN travel_qa.denied('stale_revision'); END IF;
+  SELECT graph,collision INTO g,c FROM travel_qa.contracts WHERE id=1;
+  IF NOT FOUND THEN RETURN travel_qa.denied('contract_unavailable'); END IF;
+  IF NOT s.alive OR s.in_combat THEN RETURN travel_qa.denied('unavailable'); END IF;
+  IF NOT travel_qa.allowed(g,s.region,s.charter,s.memory) THEN RETURN travel_qa.denied('locked_destination'); END IF;
+  IF NOT travel_qa.clear_arrival(c,s.region,s.x,s.z) THEN RETURN travel_qa.denied('blocked_geometry'); END IF;
   RETURN prior.result||'{"replayed":true}'::jsonb;
  END IF;
  IF rev<>s.revision OR rev>=9007199254740991 THEN RETURN travel_qa.denied('stale_revision'); END IF;

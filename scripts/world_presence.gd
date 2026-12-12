@@ -1491,6 +1491,10 @@ var qa_view:Dictionary={}
 var qa_origin:=Vector3.ZERO
 var qa_last_result:Dictionary={}
 var qa_previous_physics:=true
+var qa_exchange_enabled:=false
+var qa_supplies:Dictionary={}
+var qa_previous_shift:=0
+var qa_previous_shift_timer:=0.0
 
 func qa_guard()->bool:
 	if not QA_ROUTES.enabled() or not "--qa-underroot-live-client" in OS.get_cmdline_user_args():return false
@@ -1514,6 +1518,12 @@ func qa_begin(fixture:Dictionary)->bool:
 	socket=WebSocketPeer.new()
 	if socket.connect_to_url(url)!=OK:return false
 	qa_origin=game.player.global_position
+	qa_previous_shift=game.refuge_shift
+	qa_previous_shift_timer=game.refuge_shift_timer
+	game.refuge_shift=0
+	game.refuge_shift_timer=0.0
+	qa_exchange_enabled=false
+	qa_supplies.clear()
 	qa_previous_physics=game.player.is_physics_processing()
 	game.player.set_physics_process(false)
 	game.player.velocity=Vector3.ZERO
@@ -1537,6 +1547,8 @@ func qa_begin(fixture:Dictionary)->bool:
 func qa_end(reason:String="")->void:
 	if not qa_expedition:return
 	qa_failed=reason
+	qa_exchange_enabled=false
+	qa_supplies.clear()
 	qa_ready=false
 	qa_region=""
 	qa_instance=""
@@ -1550,6 +1562,9 @@ func qa_end(reason:String="")->void:
 	if is_instance_valid(game) and is_instance_valid(game.player):
 		game.player.velocity=Vector3.ZERO
 		game.player.set_physics_process(qa_previous_physics)
+		game.refuge_shift=qa_previous_shift
+		game.refuge_shift_timer=qa_previous_shift_timer
+		game.hud.close_menus()
 		game.dungeon._move(qa_origin)
 
 func _qa_clear_actors()->void:
@@ -1566,6 +1581,16 @@ func _qa_request(packet:Dictionary)->bool:
 	qa_deadline=Time.get_ticks_msec()+12000
 	_send(packet)
 	return true
+
+func qa_can_exchange(offer:String)->bool:
+	if not qa_exchange_enabled or not qa_ready or not qa_pending.is_empty() or not game.underroot_provisions_allowed():return false
+	if offer=="resin":return not qa_supplies.get("traded_resin",false) and int(qa_supplies.get("silt_pearl",0))>=1
+	if offer=="fibre":return not qa_supplies.get("traded_fibre",false) and int(qa_supplies.get("rootglass",0))>=1
+	return false
+
+func qa_exchange(offer:String)->bool:
+	if not qa_can_exchange(offer):return false
+	return _qa_request({"type":"underroot_exchange","offer":offer,"revision":qa_revision,"requestId":"barter_%s_%s" % [qa_revision,Time.get_ticks_msec()]})
 
 func qa_travel_at_gate()->bool:
 	if not qa_ready or game.input_locked():return false
@@ -1588,6 +1613,15 @@ func _qa_apply_state(data:Dictionary)->bool:
 	if changed:_qa_clear_actors()
 	qa_region=region
 	qa_instance=inst
+	if qa_exchange_enabled:
+		var supplies:Variant=data.get("supplies")
+		if not supplies is Dictionary:return false
+		for key in ["silt_pearl","lantern_resin","rootglass","reed_fibre"]:
+			var amount:Variant=supplies.get(key)
+			if not (amount is float or amount is int) or not is_finite(float(amount)) or int(amount)!=amount or amount<0 or amount>1000:return false
+		for key in ["traded_resin","traded_fibre"]:
+			if not supplies.get(key) is bool:return false
+		qa_supplies=supplies.duplicate(true)
 	qa_revision=int(rev)
 	qa_ready=true
 	if changed:
@@ -1626,6 +1660,7 @@ func _qa_receive(data:Dictionary)->void:
 		"welcome":
 			if qa_pending!="join" or not "underroot_qa_exclusive_v1" in data.get("features",[]):qa_end("exclusive capability missing");return
 			peer_id=str(data.get("id",""))
+			qa_exchange_enabled="underroot_qa_exchange_v1" in data.get("features",[])
 			connected=true
 			connecting=false
 			qa_pending="account"

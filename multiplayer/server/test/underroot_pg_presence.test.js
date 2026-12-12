@@ -71,7 +71,9 @@ async function connection(url){
  return {ws,send,wait,request,messages};
 }
 test("selected-world account binds real PostgreSQL expedition state, movement and reconnect",{skip:!enabled,timeout:150000},async()=>{
- const repo=repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(bridge);
+ const pooled=process.env.UR_QA_POOLED==="1";
+ const pool=pooled?new (require("pg").Pool)({host:"127.0.0.1",port:55521,user:"ur_fixture",password:process.env.UR_POOL_PASSWORD,database:"postgres",max:6,connectionTimeoutMillis:5000,statement_timeout:12000}):null;
+ const repo=pool?createWorldRepository(pool):repository(),idp=auth(),adapter=createUnderrootCandidateAdapter(pool||bridge,{exchange:pooled});
  const controller=createUnderrootCandidateController(adapter,{now:idp.now});
  const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository:repo,oidcVerifier:idp.verifier,signingKey:"isolated-wave24-world-test-signing-key",underrootCandidate:controller});
  server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
@@ -129,6 +131,9 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   check("concurrent A transition",ra.ok&&ra.region==="underroot_annex"&&ra.revision===1&&ra.position.x===1034);
   check("concurrent B transition",rb.ok&&rb.region==="underroot_annex"&&rb.instanceId==="world-B");
   check("current replay",(await A.request(qa)).replayed===true);
+  await psql("UPDATE travel_qa.characters SET charter=false WHERE character_id="+literal(ca.character_id)+";",false);
+  check("revoked charter cannot replay travel receipt",(await adapter.travel(aid,ca.character_id,"world-A",qa)).code==="locked_destination");
+  await psql("UPDATE travel_qa.characters SET charter=true WHERE character_id="+literal(ca.character_id)+";",false);
   check("locked vault",(await B.request(travel("underroot_vault",1,"locked"))).code==="locked_destination");
   check("client coordinate denied",(await A.request({type:"underroot_input",revision:1,seq:1,dx:1,dz:0,x:1140})).code==="invalid_input");
   await sleep(250);
@@ -180,7 +185,7 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   await seed(nativeAccount,nativeChar.character_id,"world-B",["boot"]);
   const nativeBefore=await repo.characterForAccount(nativeAccount,nativeChar.character_id);
   a.ok(process.env.GODOT_QA_BIN,"native executable required for rehearsal");
-  async function runNative(subject,character,expectedPeer=null){
+  async function runNative(subject,character,expectedPeer=null,barter=false){
    const dir=fs.mkdtempSync(path.join(tmpdir(),"bellroot-pg-world-native-"));
    try{
     const file=path.join(dir,"fixture.json");
@@ -188,7 +193,7 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
     if(expectedPeer)config.peer=expectedPeer;
     fs.writeFileSync(file,JSON.stringify(config));
    const out=await new Promise((resolve,reject)=>{
-    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script","res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
+    const child=spawn(process.env.GODOT_QA_BIN,["--headless","--path",path.resolve(__dirname,"../../.."),"--script",barter?"res://tools/underroot_pg_barter_native.gd":"res://tools/underroot_pg_world_native.gd","--quit-after","7200","--","--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-live-client"],{env:{...process.env,BELLROOT_QA_FIXTURE:file,BELLROOT_QA_SAVE_ROOT:dir,BELLROOT_WORLD_URL:""},windowsHide:true});
     let log="";
     child.stdout.on("data",x=>log+=x);child.stderr.on("data",x=>log+=x);
     const timer=setTimeout(()=>{child.kill();reject(Error("native probe timeout"))},45000);
@@ -196,7 +201,7 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
     child.once("close",code=>{clearTimeout(timer);resolve({code,log})});
    });
     console.log(out.log.trim());
-    return out.code===0&&/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/.test(out.log);
+    return out.code===0&&(barter?/NATIVE_PG_BARTER 15 checks, 0 failures/:/NATIVE_PG_WORLD_PRESENCE 13 checks, 0 failures/).test(out.log);
    }finally{fs.rmSync(dir,{recursive:true,force:true})}
   }
   check("native Godot via real world server and PostgreSQL",await runNative("native",nativeChar.character_id));
@@ -230,6 +235,56 @@ test("selected-world account binds real PostgreSQL expedition state, movement an
   const persistent=await Promise.all(pair.map(p=>adapter.snapshot(p.account,p.character)));
   check("both real player movements persisted",persistent.every(r=>r.ok&&r.region==="underroot_annex"&&r.revision>=2&&r.position.x>1034));
   check("both real players excluded from mainland",!guest.messages.some(m=>m.type==="player_join"&&pair.some(p=>p.handle===m.player.name)));
+  if(pool){
+   check("real persisted account repository",(await pool.query("SELECT count(*)::int AS n FROM public.player_accounts")).rows[0].n>=5);
+   const replayAccount=await repo.ensureAccount(idp.issuer,"a");
+   check("persistent identity stable",replayAccount===aid);
+   const ids=await Promise.all([repo.ensureAccount(idp.issuer,"concurrent"),repo.ensureAccount(idp.issuer,"concurrent")]);
+   check("real PG account creation concurrency",ids[0]===ids[1]);
+   check("wrong account denied by bound DB authority",!(await adapter.snapshot(bid,ca.character_id)).ok);
+   await psql("UPDATE public.player_accounts SET status='suspended' WHERE account_id="+literal(aid)+"::uuid;",false);
+   check("suspended account denied on existing socket",(await again.request(snap)).code==="unauthorized");
+   check("suspended account denied at direct mutation boundary",(await adapter.travel(aid,ca.character_id,"world-A",travel("underroot_annex",3,"suspended"))).code==="unauthorized");
+   await psql("UPDATE public.player_accounts SET status='active' WHERE account_id="+literal(aid)+"::uuid;",false);
+   check("restored account retains prior revision",(await adapter.snapshot(aid,ca.character_id)).revision===3);
+   await a.rejects(pool.query("SELECT travel_qa.snapshot_inner($1,$2)",[aid,ca.character_id]),/permission denied/);
+   checks++;console.log("PASS internal SQL bypass denied");
+   await a.rejects(pool.query("UPDATE travel_qa.characters SET revision=0"),/permission denied/);
+   checks++;console.log("PASS direct expedition writes denied");
+   check("nonexclusive exchange denied",(await again.request({type:"underroot_exchange",revision:3,requestId:"x",offer:"resin"})).code==="unauthorized");
+   const ea=await repo.ensureAccount(idp.issuer,"barter"),ec=await repo.createCharacter(ea,"BarterNative","bow");
+   await seed(ea,ec.character_id,"world-barter",["boot"]);
+   await psql("UPDATE travel_qa.characters SET region='underroot_refuge',x=750,z=296.7 WHERE character_id="+literal(ec.character_id)+"; INSERT INTO travel_qa.supplies(character_id,pearl,rootglass) VALUES("+literal(ec.character_id)+",2,1);",false);
+   check("actual native provision window completes both exchanges",await runNative("barter",ec.character_id,null,true));
+   const after=await adapter.snapshot(ea,ec.character_id);
+   check("real supply conservation",after.ok&&after.revision===2&&after.supplies.silt_pearl===1&&after.supplies.lantern_resin===1&&after.supplies.rootglass===0&&after.supplies.reed_fibre===1);
+   check("no duplicate exchange", (await adapter.exchange(ea,ec.character_id,"world-barter",{revision:2,requestId:"new",offer:"resin"})).code==="unavailable");
+   check("wrong owner exchange denied",(await adapter.exchange(aid,ec.character_id,"world-barter",{revision:2,requestId:"foreign",offer:"resin"})).code==="unauthorized");
+   check("wrong instance exchange denied",(await adapter.exchange(ea,ec.character_id,"world-other",{revision:2,requestId:"foreign",offer:"resin"})).code==="unauthorized");
+   const fa=await repo.ensureAccount(idp.issuer,"fault"),fc=await repo.createCharacter(fa,"FaultSurvey","bow");
+   await seed(fa,fc.character_id,"world-fault",["boot"]);
+   await psql("UPDATE travel_qa.characters SET region='underroot_refuge',x=750,z=296.7 WHERE character_id="+literal(fc.character_id)+"; INSERT INTO travel_qa.supplies(character_id,pearl,rootglass) VALUES("+literal(fc.character_id)+",2,1);",false);
+   const q={revision:0,requestId:"same",offer:"resin"};
+   const race=await Promise.all([adapter.exchange(fa,fc.character_id,"world-fault",q),adapter.exchange(fa,fc.character_id,"world-fault",{...q,requestId:"different"})]);
+   check("two PG transactions serialize exchange",race.filter(r=>r.ok).length===1&&race.filter(r=>r.code==="stale_revision").length===1);
+   const winner=race[0].ok?q:{...q,requestId:"different"};
+   check("current receipt replays without duplicate",(await adapter.exchange(fa,fc.character_id,"world-fault",winner)).replayed===true);
+   check("altered receipt denied",(await adapter.exchange(fa,fc.character_id,"world-fault",{...winner,offer:"fibre"})).code==="request_id_conflict");
+   await psql("CREATE FUNCTION travel_qa.fail_exchange() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture rollback'; END $$; CREATE TRIGGER fail_exchange BEFORE INSERT ON travel_qa.exchange_receipts FOR EACH ROW EXECUTE FUNCTION travel_qa.fail_exchange();",false);
+   const fq={revision:1,requestId:"fault",offer:"fibre"};
+   await a.rejects(adapter.exchange(fa,fc.character_id,"world-fault",fq),/fixture rollback/);
+   const rolled=await adapter.snapshot(fa,fc.character_id);
+   check("receipt failure rolls back supplies and revision",rolled.revision===1&&rolled.supplies.rootglass===1&&rolled.supplies.reed_fibre===0);
+   await psql("DROP TRIGGER fail_exchange ON travel_qa.exchange_receipts;",false);
+   check("retry after rollback",(await adapter.exchange(fa,fc.character_id,"world-fault",fq)).revision===2);
+   check("old exchange receipt cannot rewind",(await adapter.exchange(fa,fc.character_id,"world-fault",winner)).code==="stale_revision");
+   await psql("UPDATE travel_qa.characters SET x=734,z=300 WHERE character_id="+literal(fc.character_id)+";",false);
+   check("remote merchant action denied",(await adapter.exchange(fa,fc.character_id,"world-fault",{revision:2,requestId:"remote",offer:"fibre"})).code==="out_of_range");
+   await a.rejects(pool.query("UPDATE travel_qa.supplies SET pearl=1000"),/permission denied/);
+   checks++;console.log("PASS direct supply edits denied");
+   check("normal character inventory untouched",(await pool.query("SELECT count(*)::int AS n FROM public.character_inventory")).rows[0].n===0);
+   console.log("POOLED_ACCOUNT_AUTHORITY_PASS");
+  }
   idp.advance(301000);
   check("expired session denied",(await again.request(snap)).code==="unauthorized");
   console.log("PG_WORLD_PRESENCE "+checks+" checks, 0 failures");

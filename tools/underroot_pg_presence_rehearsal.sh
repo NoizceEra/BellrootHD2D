@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+pooled="${UR_QA_POOLED:-0}"
+if [[ "$pooled" != 0 && "$pooled" != 1 ]]; then exit 2; fi
 root="$(cd "$(dirname "$0")/.." && pwd)"
 bin=/usr/lib/postgresql/16/bin
 scratch="$(mktemp -d /tmp/bellroot-ur24.XXXXXX)"
@@ -9,14 +11,51 @@ trap cleanup EXIT
 mkdir "$scratch/socket"
 unset PGSERVICE PGSERVICEFILE PGHOSTADDR PGUSER PGPASSWORD PGDATABASE PGOPTIONS PGSSLMODE
 export PGHOST="$scratch/socket" PGPORT=55521 PGDATABASE=postgres
-"$bin/initdb" -D "$scratch/db" -A trust --no-locale >/dev/null
-"$bin/pg_ctl" -D "$scratch/db" -l "$scratch/log" -o "-k $scratch/socket -p $PGPORT -c listen_addresses=''" -w start >/dev/null
+if [[ "$pooled" = 1 ]]; then
+ "$bin/initdb" -D "$scratch/db" --auth-local=trust --auth-host=scram-sha-256 --no-locale >/dev/null
+ "$bin/pg_ctl" -D "$scratch/db" -l "$scratch/log" -o "-k $scratch/socket -p $PGPORT -c listen_addresses=127.0.0.1" -w start >/dev/null
+else
+ "$bin/initdb" -D "$scratch/db" -A trust --no-locale >/dev/null
+ "$bin/pg_ctl" -D "$scratch/db" -l "$scratch/log" -o "-k $scratch/socket -p $PGPORT -c listen_addresses=''" -w start >/dev/null
+fi
 "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_travel.sql"
 "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_presence.sql"
 "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -v graph="$(cat "$root/multiplayer/server/content/underroot_routes_candidate.json")" -v collision="$(cat "$root/multiplayer/server/content/underroot_collision_candidate.json")" <<'SQL'
 INSERT INTO travel_qa.contracts VALUES(1,:'graph'::jsonb,:'collision'::jsonb);
 SQL
+if [[ "$pooled" = 1 ]]; then
+ for f in 001_world_foundation 002_character_saves; do
+  "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/schema/$f.sql"
+ done
+ "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound.sql"
+ "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -f "$root/multiplayer/server/candidates/underroot_bound_exchange.sql"
+ pw="$(python3 -c 'import secrets;print(secrets.token_hex(24))')"
+ "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -v pw="$pw" <<'SQL'
+CREATE ROLE ur_fixture LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'pw';
+GRANT travel_worker TO ur_fixture;
+GRANT USAGE ON SCHEMA public TO ur_fixture;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.player_accounts,public.auth_identities,public.player_characters,public.character_inventory,public.character_quests,public.world_objects,public.mutation_receipts,public.character_saves TO ur_fixture;
+SQL
+ export UR_POOL_PASSWORD="$pw" UR_QA_POOLED=1
+ export WSLENV="${WSLENV:+$WSLENV:}UR_QA_POOLED:UR_POOL_PASSWORD"
+fi
 export UR_QA_SOCKET="$scratch/socket" UR_QA_USER="$(id -un)"
 export WSLENV="${WSLENV:+$WSLENV:}UR_QA_SOCKET:UR_QA_USER"
-# Windows Node uses a bounded, fixed-query WSL psql test bridge over the private socket.
+# Default uses the fixed-query socket bridge; pooled mode uses restricted pg on loopback only.
 "/mnt/c/Program Files/nodejs/node.exe" --test "$(wslpath -w "$root/multiplayer/server/test/underroot_pg_presence.test.js")"
+if [[ "$pooled" = 1 ]]; then
+ # Real database stop/start, retaining only this disposable cluster.
+ "$bin/pg_ctl" -D "$scratch/db" -m fast -w stop >/dev/null
+ "$bin/pg_ctl" -D "$scratch/db" -l "$scratch/log" -o "-k $scratch/socket -p $PGPORT -c listen_addresses=127.0.0.1" -w start >/dev/null
+ result="$("$bin/psql" -X -qAt -v ON_ERROR_STOP=1 <<'SQL'
+SELECT count(*)||':'||min(t.revision)||':'||min(b.pearl)||':'||min(b.resin)||':'||min(b.rootglass)||':'||min(b.fibre)
+FROM public.player_characters c JOIN public.player_accounts a USING(account_id)
+JOIN travel_qa.characters t ON t.character_id=c.character_id::text AND t.account_id=a.account_id::text
+JOIN travel_qa.supplies b ON b.character_id=t.character_id
+WHERE c.handle='BarterNative' AND a.status='active' AND b.traded_resin AND b.traded_fibre
+AND (SELECT count(*) FROM travel_qa.exchange_receipts e WHERE e.character_id=t.character_id)=2;
+SQL
+)"
+ test "$result" = '1:2:1:1:0:1'
+ echo 'PASS pooled account, revision, supplies and receipts survive PostgreSQL restart'
+fi

@@ -482,8 +482,10 @@ func underroot_provisions_allowed()->bool:
 	var life=preload("res://scripts/underroot/refuge_life.gd")
 	return underroot_region_allowed("underroot_refuge") and started and player.alive and not in_combat() and not dungeon.inside() and routes.at(player.global_position)=="underroot_refuge" and life.nearby(player.global_position-routes.CENTERS.underroot_refuge,refuge_shift,refuge_shift_timer)=="provisions"
 func underroot_exchange(id:String)->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_exchange(id)
 	return underroot_provisions_allowed() and deep_progress.exchange(id)
 func underroot_steward_allowed(id:String)->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if not underroot_region_allowed("underroot_refuge") or not started or not player.alive or in_combat() or dungeon.inside() or not deep_progress.CARE.has(id):return false
 	var routes=preload("res://scripts/underroot/routes.gd")
 	if routes.at(player.global_position)!="underroot_refuge":return false
@@ -501,6 +503,7 @@ func underroot_steward(id:String)->bool:
 	hud.toast(deep_progress.CARE[id].name+" — recorded")
 	return true
 func underroot_rest()->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var refuge=preload("res://scripts/underroot/refuge.gd")
 	if not underroot_region_allowed("underroot_refuge") or not started or not player.alive or in_combat() or dungeon.inside():return false
@@ -722,6 +725,7 @@ func underroot_checkpoint()->bool:
 	hud.toast("Expedition checkpoint preserved" if ok else "Checkpoint failed; previous save retained")
 	return ok
 func underroot_gear_active()->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if not started or not is_instance_valid(player) or not player.alive or dungeon.inside():return false
 	var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
 	return region!="" and underroot_region_allowed(region)
@@ -781,6 +785,7 @@ func underroot_route(target_id:String)->bool:
 	return true
 
 func underroot_interact()->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var id:=routes.at(player.global_position)
 	if id=="":
@@ -908,6 +913,7 @@ func set_chorling_stance(value:String)->bool:
 	return true
 
 func command_chorling(from_menu:=false)->bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if input_locked(from_menu):
 		return false
 	if is_instance_valid(shared_presence) and shared_presence.uses_authoritative_movement():
@@ -1371,6 +1377,7 @@ func _deny(text: String) -> bool:
 	return false
 
 func cast_slot(i: int) -> bool:
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if input_locked() or not player.can_act() or i < 0 or i >= Skills.SLOT_COUNT:
 		return false
 	var c: Dictionary = Data.CLASSES[player.class_id]
@@ -1592,7 +1599,11 @@ func nearby_prompt() -> String:
 
 func interact() -> void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
-		shared_presence.qa_travel_at_gate()
+		if hud.windows.visible:
+			hud.close_menus()
+		elif shared_presence.qa_exchange_enabled and underroot_provisions_allowed() and not input_locked():
+			hud.windows.open("underroot_provisions")
+		else:shared_presence.qa_travel_at_gate()
 		return
 	if is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending):return
 	if hud.dialog_panel.visible:
@@ -1906,7 +1917,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		if event is InputEventKey and event.pressed and not event.echo:
-			if event.physical_keycode==KEY_E:shared_presence.qa_travel_at_gate()
+			if event.physical_keycode==KEY_E:interact()
 			elif event.physical_keycode==KEY_ESCAPE:shared_presence.qa_end()
 		get_viewport().set_input_as_handled()
 		return
