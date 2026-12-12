@@ -25,6 +25,7 @@ static func at(pos:Vector3)->String:
 static func gate(id:String,east:bool)->Vector3:
 	return port(id,"east" if east else "west")
 static func port(id:String,side:String)->Vector3:
+	if not CENTERS.has(id) or not PORTS.has(side):return Vector3.INF
 	return CENTERS[id]+PORTS[side]
 static func next_at(pos:Vector3)->String:
 	var id:=at(pos)

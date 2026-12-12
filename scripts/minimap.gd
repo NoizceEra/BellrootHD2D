@@ -121,6 +121,8 @@ func _underroot_map(id:String)->void:
 		_dot(r.port(id,side),Color("#80808c") if locked else Color("#c49cff"),4.0)
 	if id=="underroot_vault":
 		for site in preload("res://scripts/underroot/next_act.gd").SITES.values():_dot(centre+site,Color("#8fe1c3"),3.0)
+	if id=="underroot_refuge":
+		for site in preload("res://scripts/underroot/refuge.gd").SERVICE_POINTS.values():_dot(centre+site,Color("#8fe1c3"),3.0)
 	for site in catalog.SITES.get(id,{}).values():_dot(centre+site.at,Color("#8fe1c3"),3.0)
 	if id=="underroot_hushbell":
 		for resident in preload("res://scripts/underroot/hushbell.gd").KEEPERS.values():_dot(centre+resident.at,Color("#c9bbef"),3.0)

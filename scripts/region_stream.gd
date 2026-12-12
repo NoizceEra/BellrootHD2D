@@ -115,6 +115,10 @@ func setup(w:Node3D)->void:
 func destination(pos:Vector3)->String:
 	return registry.destination(pos)
 func ensure(id:String)->void:
+	if id in preload("res://scripts/underroot/routes.gd").IDS:
+		if not is_instance_valid(world.game) or not world.game.underroot_region_allowed(id):
+			if live.has(id):_discard(id)
+			return
 	if live.has(id):
 		return
 	if not registry.entries.has(id):
@@ -160,6 +164,11 @@ func ensure(id:String)->void:
 
 func update(pos:Vector3)->void:
 	var id:=destination(pos)
+	# Even eager QA mode must evict inaccessible regions and their actors.
+	for old in live.keys():
+		if old in preload("res://scripts/underroot/routes.gd").IDS and (not is_instance_valid(world.game) or not world.game.underroot_region_allowed(old)):
+			_discard(old)
+	if id in preload("res://scripts/underroot/routes.gd").IDS and (not is_instance_valid(world.game) or not world.game.underroot_region_allowed(id)):id=""
 	if id==current and (id=="" or live.has(id)):
 		return
 	current=id

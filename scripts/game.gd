@@ -466,6 +466,24 @@ func accept_underroot_charter()->bool:
 func underroot_route_allowed()->bool:
 	return preload("res://scripts/underroot/routes.gd").enabled() and underroot_charter_preview() and preload("res://scripts/underroot/charter.gd").state(flags)=="accepted" and Lebellia.Story.underroot_briefing_status(flags).briefing_available
 
+## Single policy for entry, streaming and occupancy. A preview registry is not permission.
+func underroot_region_allowed(id:String)->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	if not id in routes.IDS or not underroot_route_allowed():return false
+	if id=="underroot_annex":return unaa_awake()
+	if id=="underroot_vault":return vault_ready()
+	return true
+
+func underroot_rest()->bool:
+	var routes=preload("res://scripts/underroot/routes.gd")
+	var refuge=preload("res://scripts/underroot/refuge.gd")
+	if not underroot_region_allowed("underroot_refuge") or not started or not player.alive or in_combat() or dungeon.inside():return false
+	if routes.at(player.global_position)!="underroot_refuge" or not refuge.at_service("rest",player.global_position-routes.CENTERS.underroot_refuge):return false
+	player.hp=player.max_hp
+	player.mana=player.max_mana
+	hud.toast("Rested at Keeper Fen's hearth")
+	return true
+
 var deep_progress:=preload("res://scripts/underroot/deep_progress.gd").new()
 const UNAA=preload("res://scripts/underroot/unaa.gd")
 const ACT=preload("res://scripts/underroot/next_act.gd")
@@ -627,7 +645,7 @@ func underroot_route(target_id:String)->bool:
 		if not world.region_stream.registry.enable_underroot_preview():return false
 		if trade:source="lebellia_trade"
 		else:deep_progress.reset()
-	elif routes.next_at(player.global_position)!=target_id:return false
+	elif not underroot_region_allowed(source) or routes.next_at(player.global_position)!=target_id:return false
 	var arrival:Vector3
 	if target_id=="lebellia_trade":
 		if not deep_progress.done.has("report"):return _deny("Complete the Accord survey first")
@@ -636,8 +654,7 @@ func underroot_route(target_id:String)->bool:
 		var desk:=Lebellia.npc("watch")
 		arrival=Lebellia.at(float(desk.x),float(desk.z))
 	elif target_id in routes.IDS:
-		if target_id=="underroot_annex" and not unaa_awake():return _deny("Awaken the Navigator first")
-		if target_id==ACT.REGION and not vault_ready():return _deny("Preserve all four records first")
+		if not underroot_region_allowed(target_id):return _deny("Survey destination is locked")
 		arrival=routes.arrival(target_id,source)
 		if not arrival.is_finite():return false
 		world.region_stream.ensure(target_id)
@@ -657,9 +674,10 @@ func underroot_interact()->bool:
 			if not underroot_route("underroot_accord"):hud.toast("Old trade stair — complete the Accord survey")
 			return true
 		return false
-	if not underroot_route_allowed():
+	if not underroot_region_allowed(id):
 		dungeon._move(routes.RETURN)
 		return true
+	if not started or not player.alive or in_combat() or dungeon.inside():return true
 	var target_id:=routes.next_at(player.global_position)
 	if target_id!="":
 		underroot_route(target_id)
@@ -667,6 +685,15 @@ func underroot_interact()->bool:
 	if id==ACT.REGION:
 		vault_interact()
 	elif id==routes.IDS[1]:
+		var refuge=preload("res://scripts/underroot/refuge.gd")
+		var local:Vector3=player.global_position-routes.CENTERS[id]
+		if refuge.at_service("rest",local):
+			underroot_rest()
+			return true
+		if refuge.at_service("archive",local):
+			if unaa_awake():hud.windows.open("unaa_archive")
+			else:hud.show_dialog("Reader Vale","Keep your survey notes safe. The old routes have more than one account.")
+			return true
 		var life=preload("res://scripts/underroot/refuge_life.gd")
 		var resident:=life.nearby(player.global_position-routes.CENTERS[id]+Vector3.UP*.65,0)
 		if resident!="":
@@ -1662,12 +1689,10 @@ func apply_options() -> void:
 		hud.apply_layout()
 
 func _process(delta: float) -> void:
-	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)!="" and not underroot_route_allowed():
-		dungeon._move(Lebellia.RETURN)
-	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)=="underroot_annex" and not unaa_awake():
-		dungeon._move(Lebellia.RETURN)
-	if started and is_instance_valid(player) and preload("res://scripts/underroot/routes.gd").at(player.global_position)==ACT.REGION and not vault_ready():
-		dungeon._move(Lebellia.RETURN)
+	if started and is_instance_valid(player):
+		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
+		if region!="" and not underroot_region_allowed(region):
+			dungeon._move(Lebellia.RETURN)
 	if get_tree().paused:
 		hud.refresh(delta)
 		return

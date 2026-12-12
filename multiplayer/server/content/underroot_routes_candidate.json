@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "radius": 1.8,
+  "centers": {
+    "underroot_landing": [
+      650.0,
+      300.0
+    ],
+    "underroot_refuge": [
+      750.0,
+      300.0
+    ],
+    "underroot_hushbell": [
+      850.0,
+      300.0
+    ],
+    "underroot_accord": [
+      950.0,
+      300.0
+    ],
+    "underroot_lumenwater": [
+      750.0,
+      400.0
+    ],
+    "underroot_archive": [
+      950.0,
+      400.0
+    ],
+    "underroot_annex": [
+      1050.0,
+      400.0
+    ],
+    "underroot_vault": [
+      1150.0,
+      400.0
+    ]
+  },
+  "ports": {
+    "west": [
+      -16.0,
+      0.0
+    ],
+    "east": [
+      16.0,
+      0.0
+    ],
+    "north": [
+      0.0,
+      -10.0
+    ],
+    "south": [
+      0.0,
+      10.0
+    ],
+    "trade": [
+      -7.0,
+      9.0
+    ]
+  },
+  "links": {
+    "underroot_landing": {
+      "west": "lebellia",
+      "east": "underroot_refuge"
+    },
+    "underroot_refuge": {
+      "west": "underroot_landing",
+      "east": "underroot_hushbell",
+      "south": "underroot_lumenwater"
+    },
+    "underroot_hushbell": {
+      "west": "underroot_refuge",
+      "east": "underroot_accord"
+    },
+    "underroot_accord": {
+      "west": "underroot_hushbell",
+      "east": "underroot_archive",
+      "trade": "lebellia_trade"
+    },
+    "underroot_lumenwater": {
+      "north": "underroot_refuge",
+      "east": "underroot_archive"
+    },
+    "underroot_archive": {
+      "west": "underroot_lumenwater",
+      "north": "underroot_accord",
+      "east": "underroot_annex"
+    },
+    "underroot_annex": {
+      "west": "underroot_archive",
+      "east": "underroot_vault"
+    },
+    "underroot_vault": {
+      "west": "underroot_annex"
+    }
+  }
+}

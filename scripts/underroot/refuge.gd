@@ -5,6 +5,44 @@ const Landing=preload("res://scripts/underroot/landing.gd")
 const START:=Vector3(-16,.65,0)
 const END:=Vector3(16,.65,0)
 const SERVICES:={"rest_hall":Vector3(-10,0,-5),"provisions":Vector3(0,0,-5),"archive":Vector3(10,0,-5)}
+const SERVICE_POINTS:={"rest":Vector3(-10,0,-7.1),"archive":Vector3(10,0,-7.1)}
+static func at_service(id:String,local:Vector3)->bool:
+	return local.is_finite() and SERVICE_POINTS.has(id) and local.distance_to(SERVICE_POINTS[id])<=1.3
+static func interior(n:Node3D,a:Vector3,id:String,wall:Material,roof:Material,path:Material,brass:Material,lite:bool)->void:
+	# Roof-free cutaway rooms, solid side and rear walls, open central doorway.
+	var root:=Node3D.new()
+	root.name="WalkIn_"+id
+	n.add_child(root)
+	root.position=a
+	var fabric:=Props.material(Color("#805e78") if id=="archive" else Color("#8f7655"))
+	Props.box(root,Vector3(0,.02,-2.3),Vector3(5.8,.04,3.8),path)
+	for side in [-1,1]:
+		Landing.solid(root,Vector3(side*2.9,1.05,-2.2),Vector3(.3,2.1,4.0),wall)
+		Landing.solid(root,Vector3(side*2.05,.85,-.24),Vector3(1.65,1.7,.3),wall)
+	Landing.solid(root,Vector3(0,1.1,-4.05),Vector3(6,2.2,.3),wall)
+	Props.box(root,Vector3(0,.055,-2.1),Vector3(2.6,.06,2.5),fabric)
+	Props.box(root,Vector3(0,2.0,-.24),Vector3(2.4,.35,.35),roof)
+	if id=="rest":
+		for side in [-1,1]:
+			Props.box(root,Vector3(side*1.9,.3,-2.65),Vector3(.9,.6,1.8),roof)
+			Props.box(root,Vector3(side*1.9,.64,-2.65),Vector3(.85,.12,1.7),fabric)
+			Props.box(root,Vector3(side*1.9,.73,-3.1),Vector3(.7,.12,.5),path)
+	else:
+		for side in [-1,1]:
+			for level in 3:
+				Props.box(root,Vector3(side*2.3,.45+level*.48,-2.4),Vector3(.7,.10,2.7),roof)
+				for slot in 4:
+					Props.box(root,Vector3(side*2.3,.65+level*.48,-3.3+slot*.56),Vector3(.45,.3,.36),fabric if slot%2==0 else brass)
+	Props.box(root,Vector3(0,.55,-3.75),Vector3(1.5,1.1,.5),roof)
+	Props.box(root,Vector3(0,1.12,-3.75),Vector3(1.55,.12,.55),brass)
+	var l:=Label3D.new()
+	l.text="Rest at the hearth" if id=="rest" else "Read the survey archive"
+	l.position=Vector3(0,1.9,-2.1)
+	l.font_size=32
+	l.pixel_size=.009
+	l.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	root.add_child(l)
+	Props.lantern(root,Vector3(2.1,0,-3.4),lite)
 static func build(lite:bool=false)->Node3D:
 	var n:=Node3D.new()
 	n.name="RootsideRefugePrototype"
@@ -21,12 +59,15 @@ static func build(lite:bool=false)->Node3D:
 	Props.box(n,Vector3(0,.035,0),Vector3(38,.07,4.2),path)
 	for id in SERVICES:
 		var a:Vector3=SERVICES[id]
-		Landing.solid(n,a+Vector3(0,1.1,-2.2),Vector3(6,2.2,3.8),timber)
-		var cap:=PrismMesh.new()
-		cap.size=Vector3(6.8,1.5,4.6)
-		Props.mesh(n,cap,a+Vector3(0,2.8,-2.2),roof)
+		if id in ["rest_hall","archive"]:
+			interior(n,a,"rest" if id=="rest_hall" else "archive",timber,roof,path,brass,lite)
+		else:
+			Landing.solid(n,a+Vector3(0,1.1,-2.2),Vector3(6,2.2,3.8),timber)
+			var cap:=PrismMesh.new()
+			cap.size=Vector3(6.8,1.5,4.6)
+			Props.mesh(n,cap,a+Vector3(0,2.8,-2.2),roof)
+			Props.box(n,a+Vector3(0,1.15,-.24),Vector3(1.2,1.8,.15),brass)
 		Props.box(n,a+Vector3(0,.05,2.2),Vector3(2.4,.10,5.0),path)
-		Props.box(n,a+Vector3(0,1.15,-.24),Vector3(1.2,1.8,.15),brass)
 		var label:=Label3D.new()
 		label.text=str(id).replace("_"," ").capitalize()
 		label.position=a+Vector3(0,2.6,.2)
