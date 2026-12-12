@@ -1200,32 +1200,16 @@ func _nav_button(parent:Node, label:String, action:Callable, selected:bool, widt
 	_button_skin(b)
 	return b
 
-## One direct character navigation row, shared by stats, skills and wardrobe.
+## Classic direct destinations, shared by all non-NPC menus. No hidden group navigation.
 func character_navigation(parent:Node,current:String)->void:
-	nav_current="wardrobe" if current=="appearance" else ("hero" if current=="stats" else "skills")
-	var available:=root.get_viewport_rect().size.x
-	var grid:=GridContainer.new()
-	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	grid.columns=3 if available<760.0 else 6
-	grid.add_theme_constant_override("h_separation",5)
-	grid.add_theme_constant_override("v_separation",5)
-	parent.add_child(grid)
-	var width:=clampf((available-96.0)/grid.columns-5.0,64.0,112.0)
-	for entry in [["stats","Stats",2],["skills","Skills",0],["talents","Talents",1],["paths","Paths",3],["appearance","Appearance",-1]]:
-		var key:String=entry[0]
-		var index:int=entry[2]
-		var button:=_nav_button(grid,entry[1],func():
-			if index<0:open_menu("wardrobe")
-			else:open_character_tab(index),current==key,width)
-		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		if touch.active:
-			button.custom_minimum_size.y=64
-			button.add_theme_font_size_override("font_size",17)
-	var close:=_nav_button(grid,"Close",close_menu_pages,false,width)
-	close.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	if touch.active:
-		close.custom_minimum_size.y=64
-		close.add_theme_font_size_override("font_size",17)
+	var dest:String="wardrobe" if current=="appearance" else ("hero" if current=="stats" else current)
+	nav_bar(parent,dest)
+
+func _classic_menu_tab(id:String)->void:
+	if id=="talents":open_character_tab(1)
+	elif id=="paths":open_character_tab(3)
+	elif id=="close":close_menu_pages()
+	else:open_menu(id)
 
 func style_character_picker(picker:OptionButton)->void:
 	var light:=ui_skin=="storybook"
@@ -1254,35 +1238,34 @@ func open_character_tab(index:int)->void:
 		skill_panel.navigate(index)
 
 func nav_bar(parent: Node, current: String) -> void:
-	if current in ["hero","skills","wardrobe"]:
-		var section:String="appearance" if current=="wardrobe" else ["skills","talents","stats","paths"][skill_panel.tab]
-		character_navigation(parent,section)
-		return
-	nav_current = current
-	var available := root.get_viewport_rect().size.x
-	var compact: bool = available < 850.0 or touch.active
-	var group := menu_group(current)
-	var top := GridContainer.new()
-	top.columns = 4 if available < 610.0 else 7
-	top.add_theme_constant_override("h_separation",5)
-	top.add_theme_constant_override("v_separation",5)
-	parent.add_child(top)
-	var width := clampf((available - 110.0)/float(top.columns)-5.0,66.0,112.0)
-	for i in MENU_GROUPS.size():
-		var entry: Array = MENU_GROUPS[i]
-		var dest: String = entry[1]
-		var title: String = entry[0]
-		_nav_button(top,title,func(): open_menu(dest),i==group,width)
-	_nav_button(top,"Settings",func(): open_menu("options"),current=="options",width)
-	_nav_button(top,"Close",close_menu_pages,false,width)
-	if group >= 0 and MENU_GROUPS[group][2].size()>1:
-		var sub := HBoxContainer.new()
-		sub.add_theme_constant_override("separation",5)
-		parent.add_child(sub)
-		for id in MENU_GROUPS[group][2]:
-			var dest: String = id
-			var label: String = {"hero":"Stats","skills":"Skills","wardrobe":"Wardrobe","companions":"Chorlings","friends":"Friends","guild":"Guild","chat":"Chat"}.get(dest,dest)
-			_nav_button(sub,label,func(): open_menu(dest),current==dest,88.0 if compact else 106.0)
+	nav_current=current
+	var available:=root.get_viewport_rect().size.x
+	var grid:=GridContainer.new()
+	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	grid.columns=4 if available<610.0 else (6 if available<1150.0 else 11)
+	grid.add_theme_constant_override("h_separation",4)
+	grid.add_theme_constant_override("v_separation",4)
+	parent.add_child(grid)
+	var width:=clampf((available-100.0)/grid.columns-4.0,64.0,90.0 if grid.columns==11 else 108.0)
+	var entries:=[["bag","Inventory","Bag"],["hero","Stats","Stats"],["skills","Skills","Skills"],["talents","Talents","Talents"],["paths","Paths","Paths"],["wardrobe","Wardrobe","Wear"],["journal","Journal","Notes"],["map","Map","Map"],["companions","Chorlings","Pets"],["options","Settings","Opts"],["close","Close","Close"]]
+	for entry in entries:
+		var id:String=entry[0]
+		var label:String=entry[2] if available<610.0 else entry[1]
+		var button:=_nav_button(grid,label,func():_classic_menu_tab(id),current==id,width)
+		button.set_meta("classic_destination",id)
+		button.tooltip_text=entry[1]
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		if touch.active:
+			button.custom_minimum_size.y=64
+			button.add_theme_font_size_override("font_size",15 if grid.columns==11 or available<610.0 else 17)
+	if current=="companions":
+		var social:=HBoxContainer.new()
+		social.add_theme_constant_override("separation",5)
+		parent.add_child(social)
+		for id in ["friends","guild","chat"]:
+			var target:String=id
+			_nav_button(social,id.capitalize(),func():open_menu(target),false,88.0)
 
 func close_menu_pages() -> void:
 	if skill_panel.visible:

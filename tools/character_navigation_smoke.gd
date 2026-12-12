@@ -63,7 +63,7 @@ func _run()->void:
 	hud.open_menu("hero")
 	await process_frame
 	check("Stats is direct",panel.visible and panel.tab==2)
-	for label in ["Stats","Skills","Talents","Paths","Appearance","Close"]:
+	for label in ["Stats","Skills","Talents","Paths","Wear" if hud.root.get_viewport_rect().size.x<610.0 else "Wardrobe","Close","Bag" if hud.root.get_viewport_rect().size.x<610.0 else "Inventory"]:
 		check("single navigation "+label,is_instance_valid(button(panel,label)))
 	check("no nested Build tab",button(panel,"Build")==null and button(panel,"Overview")==null)
 	check("attributes visible",panel.attribute_buttons.size()==Skills.ATTRS.size() and panel.attribute_buttons.might[1].is_visible_in_tree())
@@ -80,19 +80,31 @@ func _run()->void:
 		var view:Rect2=panel.scroll_box.get_global_rect()
 		check("matrix above fold",view.encloses(panel.stat_matrix.get_global_rect()))
 		check("attribute controls above fold",panel.attribute_buttons.vigor[1].get_global_rect().end.y<=view.end.y+2)
-		check("matrix alongside attributes",panel.stat_matrix.global_position.x>panel.attribute_buttons.vigor[1].global_position.x)
+		check("original matrix left of attributes",panel.stat_matrix.global_position.x<panel.attribute_buttons.vigor[1].global_position.x)
+		check("immersive frame remains compact",panel.size.x<hud.root.get_viewport_rect().size.x*.94)
 	var nav_y:float=panel.nav_strip.global_position.y
 	panel.scroll_box.scroll_vertical=400
 	await process_frame
-	check("stats nav pinned",is_equal_approx(panel.nav_strip.global_position.y,nav_y) and panel.scroll_box.scroll_vertical>0 and is_instance_valid(button(panel,"Close")))
+	var scroll_range:float=panel.scroll_box.get_v_scroll_bar().max_value-panel.scroll_box.get_v_scroll_bar().page
+	check("stats nav pinned",is_equal_approx(panel.nav_strip.global_position.y,nav_y) and (scroll_range<=2 or panel.scroll_box.scroll_vertical>0) and not panel.scroll_box.is_ancestor_of(panel.nav_strip) and is_instance_valid(button(panel,"Close")))
 	panel.scroll_box.scroll_vertical=0
 	await process_frame
 	await shot(dir,"stats")
+	await press(panel,"Bag" if hud.root.get_viewport_rect().size.x<610.0 else "Inventory")
+	check("direct inventory from stats",hud.windows.visible and hud.windows.mode=="bag" and not panel.visible)
+	await shot(dir,"inventory")
+	await press(hud.windows,"Stats")
+	check("direct stats from inventory",panel.visible and panel.tab==2 and not hud.windows.visible)
 	await press(panel,"Skills")
 	check("one action opens skills",panel.tab==0 and panel.ability_section=="browse")
 	check("no Browse/Selected split",button(panel,"Selected skill")==null and button(panel,"Browse skills")==null)
 	var before:Dictionary=build.duplicate(true)
 	await fit_check("skills",panel.scroll_box)
+	if not panel._narrow():
+		var kit_buttons:=0
+		for b in panel.body.find_children("*","Button",true,false):
+			if b.has_meta("classic_kit"):kit_buttons+=1
+		check("all five calling tabs",kit_buttons==5)
 	await shot(dir,"skills")
 	await press(panel,Skills.base(game.player.class_id,"0").name)
 	check("inspect does not spend",build==before)
@@ -116,6 +128,11 @@ func _run()->void:
 		check("escape backs out of detail",panel.visible and panel.ability_section=="browse")
 	await press(panel,"Talents")
 	check("direct talents",panel.tab==1)
+	if not panel._narrow():
+		var nodes:=0
+		for b in panel.body.find_children("*","Button",true,false):
+			if b.has_meta("talent_node"):nodes+=1
+		check("all original talent branches visible",nodes==Skills.TALENTS.size())
 	await press(panel,"Guard")
 	var talent_before:=Skills.talent(build,"vigor")
 	panel.inspect_talent("vigor")
@@ -131,7 +148,7 @@ func _run()->void:
 	await press(panel,"Paths")
 	check("paths reachable",panel.tab==3)
 	await fit_check("paths",panel.scroll_box)
-	await press(panel,"Appearance")
+	await press(panel,"Wear" if hud.root.get_viewport_rect().size.x<610.0 else "Wardrobe")
 	var win:Node=hud.windows
 	check("appearance one action",win.visible and win.mode=="wardrobe" and not panel.visible and not paused)
 	var gear:Dictionary=game.flags.gear.duplicate(true)

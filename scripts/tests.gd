@@ -1013,6 +1013,7 @@ func run() -> void:
 	var learned_before := Sk.talent(p.build(), "vigor")
 	panel.tap_talent("vigor")
 	check(learned_before==0 and Sk.talent(p.build(),"vigor")==0,"repeated talent inspection spends nothing")
+	panel.redraw()
 	var buy:Button
 	for child in panel.body.find_children("*","Button",true,false):
 		if child.get_meta("talent_id","")=="vigor":buy=child

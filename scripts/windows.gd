@@ -76,9 +76,18 @@ func _ready() -> void:
 			if mode == "wardrobe" and field_layout != _field_layout_mode():
 				redraw.call_deferred()
 			else:
+				_refresh_classic_nav.call_deferred()
 				_recentre.call_deferred())
 	body.add_theme_constant_override("separation", 10)
 	visible = false
+
+func _refresh_classic_nav()->void:
+	if not visible:return
+	for child in nav_strip.get_children():
+		nav_strip.remove_child(child)
+		child.queue_free()
+	nav_strip.visible=npc==""
+	if npc=="":hud.nav_bar(nav_strip,mode)
 
 func open(new_mode: String, who := "", start := 0) -> void:
 	mode = new_mode
@@ -168,14 +177,7 @@ func redraw() -> void:
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
-	for child in nav_strip.get_children():
-		nav_strip.remove_child(child)
-		child.queue_free()
-	nav_strip.visible=mode=="wardrobe"
-	if mode=="wardrobe":
-		hud.character_navigation(nav_strip,"appearance")
-	elif npc=="":
-		hud.nav_bar(body,mode)
+	_refresh_classic_nav()
 	if mode!="wardrobe":
 		var head := _row(body, 10)
 		var name_label: Label = hud._heading(head, title, 24, Color("ffe08a"))
