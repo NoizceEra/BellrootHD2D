@@ -104,7 +104,7 @@ Current evidence: 133 pure charter, 28 actual desk/journal and 5 default-disable
 
 ### UR01.3 - Route preparation and onboarding
 
-Status: In progress | Owner: UX
+Status: Local verified | Owner: UX
 
 Dependencies: UR01.2, UR00.3
 
@@ -168,7 +168,7 @@ Current evidence: 1653-check certification passed 100 actual save/load_game cycl
 
 ### UR02.3 - Shared region authority and handoff
 
-Status: In progress | Owner: Multiplayer
+Status: Local verified | Owner: Multiplayer
 
 Dependencies: UR02.2
 
@@ -624,3 +624,33 @@ Current evidence: None recorded
 - UR02.3: Wave XXV private server expedition visibility from committed PostgreSQL state, same-region/instance/radius filtering, remote motion and cleanup; native scratch main scene applies confirmed Archive/Annex positions to actual player and existing remote sprite. 47 checks incl 13 native. Gameplay connection/avatar migration and distributed authority still missing.
 - UR07.1: Wave XXV 58 targeted Node groups incl visibility negatives, 47 integrated world/PG checks (13 native scene checks nested), all pass. Client gameplay runtime unchanged; server candidate modified. No fresh full server/native/web, live deployment or independent approval.
 - 8 locally verified, 21 in progress, 6 blocked, 0 Accepted. See wave25-evidence.md.
+
+## Deep closure pass ? UR00?UR07 (HOLD)
+- UR00.2: Deep closure: existing region IDs and graph unchanged, native geometry and 100 actual reloads pass; private negotiated exclusive actual gameplay path verified. Complete shared production contract and independent review remain.
+- UR00.3: Deep closure: 95 regional art/audio and 176 geometry checks rerun; measured per-device budget and independent art/rights review remain.
+- UR00.4: Deep closure: eight advisory chapter reviews and scoped integration, 7061 overlapping native checks, 53 integrated and 58 Node plus 88 PG reported checks. Independent graph/canon signoff remains.
+- UR01.1: Deep closure: 28 real charter/desk plus 37 accessible briefing checks; preserve read-only prerequisite predicate and separate consent.
+- UR01.2: Deep closure: real desk/journal, rollback, actual reload, accessible entry and no forced tutorial loop verified; physical touch and acceptance pending.
+- UR01.3: Deep closure: 37/37 accessible landscape fixture; larger readable advice, reduced motion, keyboard focus, touch-sized entry, no horizontal overflow, optional skip/reopen and real entry. Physical touch and independent acceptance pending.
+- UR01.4: Deep closure: eligible and ineligible charter, actual entry and 100 reload journeys; independent review and owner authoring approval remain.
+- UR02.1: Deep closure: 176 native geometry and actual Archive/Annex stream transfers pass; final acceptance pending.
+- UR02.2: Deep closure: 1653 checks and 100 actual reloads, plus private shared reconnect; browser/missing-pack and hosted certification remain.
+- UR02.3: Deep closure: existing WorldPresence socket and actual input/stream path, signed fixture selected character, two simultaneous native clients sharing Annex and persistent PostgreSQL movement, mainland exclusion, identity/eligibility/revision/geometry negatives, reconnect. 53 integrated checks incl three 13-check native subruns. Local QA verified; pg-mem accounts, seeded entitlement, hosted and distributed authority remain.
+- UR03.1: Deep closure: 2675 refuge schedule/service/room checks rerun on candidate; mobile wayfinding and final art review remain.
+- UR03.2: Deep closure: 2675 refuge suite verifies eight residents and three wildlife types, bounded schedule/clearance/reduced motion; acceptance pending.
+- UR03.3: Deep closure: 2675 native refuge service journey and 95 art/audio checks; no new services, final shared/time abuse and independent acceptance remain.
+- UR03.4: Deep closure: refuge real journey and reload suite rerun; final mobile/shared integration review remains.
+- UR04.1: Deep closure: 811 field exploration/combat and 176 geometry checks; acceptance pending.
+- UR04.2: Deep closure: 811 field and 615 arsenal checks including real attacks; full advanced matchup and independent balance remain.
+- UR04.3: Deep closure: field/arsenal and native movement checks pass; two promised Chorlings and shared ownership remain.
+- UR04.4: Deep closure: field, geometry and actual player streaming rerun; complete shared encounter/companion gate remains.
+- UR05.1: Deep closure: 174 native progression/economy checks pass; acceptance pending.
+- UR05.2: Deep closure: 174 economy and 615 arsenal checks; full recipe economy balance and shared crafting remain.
+- UR05.3: Deep closure: existing private PG travel33/economy18/Vault37 checks pass, plus 53 integrated world/PG; shared account storage and unified mutations remain.
+- UR05.4: Deep closure: native progression/economy and representative combat rerun; full balance and independent economy gate remain.
+- UR06.1: Deep closure: 176 native Vault combat, five round trips, geometry, no new chambers; acceptance pending.
+- UR06.2: Deep closure: Vault combat, 811 field and 615 arsenal checks pass; all signatures, full balance and physical device acceptance remain.
+- UR06.3: Deep closure: 37 private PG Vault checks rerun and actual two native clients now share expedition region; no shared combat contribution/reward adapter yet.
+- UR06.4: Deep closure: 176 combat checks and five actual round trips, 37 PG Vault; cooperative shared gameplay and independent certification remain.
+- UR07.1: Deep closure: 7061 overlapping native checks, 53 integrated world/PG checks (three 13-check native subruns), 58 targeted Node and 88 separate PG checks all pass. Exact final readable briefing tested; full native before last font-only tweak. Fresh full server/Web and independent review remain.
+- 10 local verified / 19 in progress / 6 blocked / 0 Accepted. Original gates preserved. See DEEP_CLOSURE.md.

@@ -21,3 +21,6 @@ Existing world server explicitly injected QA controller; signed selected-charact
 
 ## Wave XXV expedition visibility
 Committed sidecar positions feed region/instance/proximity-filtered private roster; epoch/expiry/disconnect cleanup, dirty-only updates, max 29 remote actors. Native scratch main scene applies server replies to actual avatar and existing sprite renderer, keeping built-in presence disconnected. No public gameplay avatar handoff or distributed authority. See wave25-evidence.md.
+
+## Deep closure native exclusive session
+Explicit scratch-profile native-only loopback capability using actual WorldPresence socket and input. Verified selected-character binding, exclusive mainland suppression, streamed state, remote avatar, safe return and two actual native clients. No public activation, live accounts or unified rewards. See DEEP_CLOSURE.md.

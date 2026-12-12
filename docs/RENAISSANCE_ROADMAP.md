@@ -277,3 +277,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Underroot Wave XXV - Private expedition avatars and presence
 - db4cb748cb302cd1af1e320ac786eeddf36730d9; same-region/instance proximity roster and native scratch scene avatar handoff, 47 integrated checks and 58 targeted server groups pass. Gameplay connection and production disabled; HOLD. See docs/underroot/wave25-evidence.md.
+
+### Underroot deep closure pass (UR00?UR07)
+- 8cdbe4cdab6f2661ceb448453fef1bfcf8da96db; actual guarded gameplay client and two-native-client PG integration, accessible briefing, fresh chapter-wide regression. UR01.3 and UR02.3 locally verified. 10/19/6; no accepted milestone or production launch. See docs/underroot/DEEP_CLOSURE.md.

@@ -37,9 +37,9 @@
       "status": "In progress",
       "deliverable": "Freeze region IDs, entry predicates, route graph, save version, shared protocol and authority boundaries.",
       "acceptance": "Review registry and old-save fixtures; no existing IDs changed.",
-      "evidence": "Wave XVII actual authored 75 static box export across eight regions, identical Standard/Lite; 18 capsule-clear portals and conservative candidate server geometry checks. No live protocol adapter, continuous movement or optional pack parity.",
+      "evidence": "Deep closure: existing region IDs and graph unchanged, native geometry and 100 actual reloads pass; private negotiated exclusive actual gameplay path verified. Complete shared production contract and independent review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "730a133bd7448095be87050b1f098020a574fff8"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR00.3",
@@ -51,9 +51,9 @@
       "status": "In progress",
       "deliverable": "Approve three mood boards, palette, asset manifest, lighting tiers, original audio brief and baseline measurement.",
       "acceptance": "Desktop/mobile mockups, rights ledger, per-region memory/download budgets.",
-      "evidence": "Wave XXII verified hashes for 74 regional asset files and all 10 optional sidecars, measured short native Standard/Lite residency. Source declarations only; full license/art/audio and 20-minute device approval outstanding.",
+      "evidence": "Deep closure: 95 regional art/audio and 176 geometry checks rerun; measured per-device budget and independent art/rights review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "c10d18573dd442a44dca7ef82861871bc973216e"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR00.4",
@@ -66,9 +66,9 @@
       "status": "In progress",
       "deliverable": "Define fixtures, test accounts, feature flags, release/rollback matrix, scope lock and swarm worktrees.",
       "acceptance": "Independent review of dependency graph and negative cases; owner canon sign-off.",
-      "evidence": "Wave XVIII 5132 focused and 542 full native checks, 12 Node groups pass; graphical repeat 2676 checks with capture separately. Four advisory reviews and seven scoped tasks; independent review pending.",
+      "evidence": "Deep closure: eight advisory chapter reviews and scoped integration, 7061 overlapping native checks, 53 integrated and 58 Node plus 88 PG reported checks. Independent graph/canon signoff remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR01.1",
@@ -80,9 +80,9 @@
       "status": "Local verified",
       "deliverable": "Reuse existing read-only briefing; audit M24 + three charter testimonies predicate and missing-state copy.",
       "acceptance": "New/legacy/eligible saves show correct copy; no unlock, currency or reward mutations.",
-      "evidence": "Briefing rerun 72/72; original read-only predicate and eligible/ineligible cases preserved.",
+      "evidence": "Deep closure: 28 real charter/desk plus 37 accessible briefing checks; preserve read-only prerequisite predicate and separate consent.",
       "reviewer": "Separate local Qwen review plus coordinator; not human release sign-off",
-      "candidate_sha": "4ec8487b64ffb8ad827686647b5b658963e2868f"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR01.2",
@@ -95,9 +95,9 @@
       "status": "Local verified",
       "deliverable": "Implement bounded opt-in survey quest, clear checklist and consent to travel; no auto-completion.",
       "acceptance": "Legacy migration, repeat interaction and failed-save rollback; journal readable on touch.",
-      "evidence": "Wave XVII 28 real desk/journal checks and failed-write rollback on merged classic UI; 11 default guard checks. Touch character navigation tested separately, not physical charter onboarding.",
+      "evidence": "Deep closure: real desk/journal, rollback, actual reload, accessible entry and no forced tutorial loop verified; physical touch and acceptance pending.",
       "reviewer": "Coordinator source review and deterministic native tests; independent human acceptance pending",
-      "candidate_sha": "730a133bd7448095be87050b1f098020a574fff8"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR01.3",
@@ -107,12 +107,12 @@
         "UR01.2",
         "UR00.3"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Add optional tutorial for light, safe refuges, return route and party requirements; accessible skip.",
       "acceptance": "Keyboard/touch, large-text, reduced-motion, no forced tutorial loops.",
-      "evidence": "Corrected conflicting closed-route instructions, added optional field advice for gates, rest, provisions and solo return; actual desk/journal text and entry button asserted. Touch, large text and reduced-motion review outstanding.",
+      "evidence": "Deep closure: 37/37 accessible landscape fixture; larger readable advice, reduced motion, keyboard focus, touch-sized entry, no horizontal overflow, optional skip/reopen and real entry. Physical touch and independent acceptance pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "4ec8487b64ffb8ad827686647b5b658963e2868f"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR01.4",
@@ -125,9 +125,9 @@
       "status": "In progress",
       "deliverable": "Complete local native journey from eligible and ineligible saves with independent review.",
       "acceptance": "All prerequisites tested, no phantom travel; authoring approval before opening route.",
-      "evidence": "Native ineligible and eligible entry exercised in certification and existing charter/integration suites; remaining onboarding accessibility, independent review and owner approval required.",
+      "evidence": "Deep closure: eligible and ineligible charter, actual entry and 100 reload journeys; independent review and owner authoring approval remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "4ec8487b64ffb8ad827686647b5b658963e2868f"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR02.1",
@@ -140,9 +140,9 @@
       "status": "Local verified",
       "deliverable": "Author one distinct regional module with safe spawn, traversable paths, landmarks and fixed cave conditions.",
       "acceptance": "Collision, nav, bounds and spawn parity; no overlap with existing maps.",
-      "evidence": "Wave XVII actual static authored geometry export Standard/Lite identical, 240 checks; all 18 port capsules clear and floors supported. Server candidate uses conservative static geometry, no live movement authority.",
+      "evidence": "Deep closure: 176 native geometry and actual Archive/Annex stream transfers pass; final acceptance pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "730a133bd7448095be87050b1f098020a574fff8"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR02.2",
@@ -155,9 +155,9 @@
       "status": "Local verified",
       "deliverable": "Register landing and return routes; preserve save revision and safe fallback on missing packs.",
       "acceptance": "100 repeated round trips/reloads on synthetic fixtures; no stuck or lost character.",
-      "evidence": "Wave XVII 1653-check certification rerun on merged UI, 100 actual reloads. Native only; shared save revision and browser missing-pack recovery outstanding.",
+      "evidence": "Deep closure: 1653 checks and 100 actual reloads, plus private shared reconnect; browser/missing-pack and hosted certification remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "730a133bd7448095be87050b1f098020a574fff8"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR02.3",
@@ -166,12 +166,12 @@
       "dependencies": [
         "UR02.2"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Server validates eligibility, spawn, instance, movement, reconnect and protocol negotiation.",
       "acceptance": "Two local clients; spoofed coordinates, map ID, eligibility and stale packets rejected.",
-      "evidence": "Wave XXV private server expedition visibility from committed PostgreSQL state, same-region/instance/radius filtering, remote motion and cleanup; native scratch main scene applies confirmed Archive/Annex positions to actual player and existing remote sprite. 47 checks incl 13 native. Gameplay connection/avatar migration and distributed authority still missing.",
+      "evidence": "Deep closure: existing WorldPresence socket and actual input/stream path, signed fixture selected character, two simultaneous native clients sharing Annex and persistent PostgreSQL movement, mainland exclusion, identity/eligibility/revision/geometry negatives, reconnect. 53 integrated checks incl three 13-check native subruns. Local QA verified; pg-mem accounts, seeded entitlement, hosted and distributed authority remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "db4cb748cb302cd1af1e320ac786eeddf36730d9"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR02.4",
@@ -198,9 +198,9 @@
       "status": "In progress",
       "deliverable": "Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits.",
       "acceptance": "No clipping or save traps; mobile wayfinding and readable silhouettes.",
-      "evidence": "Wave XVIII three service inlays and swept capsule entry/exit for both rooms in Standard/Lite. 434 geometry checks, 168 blockout meshes, 8/0 lights. Static collision export unchanged byte-for-byte; mobile wayfinding/art review remains.",
+      "evidence": "Deep closure: 2675 refuge schedule/service/room checks rerun on candidate; mobile wayfinding and final art review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR03.2",
@@ -213,9 +213,9 @@
       "status": "Local verified",
       "deliverable": "Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts.",
       "acceptance": "Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes.",
-      "evidence": "Wave XVIII eight named residents, three disputed accounts, three decorative wildlife types; sampled deterministic walk/dwell, nearest visible interaction, bounded pose cache and nonblocking wildlife verified in both profiles. Native locally verified; final art/canon approval and independent review remain.",
+      "evidence": "Deep closure: 2675 refuge suite verifies eight residents and three wildlife types, bounded schedule/clearance/reduced motion; acceptance pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR03.3",
@@ -228,9 +228,9 @@
       "status": "In progress",
       "deliverable": "Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops.",
       "acceptance": "No duplication, time abuse or solo/shared authority leakage; mute/transition works.",
-      "evidence": "Wave XVIII real survey desk journal, rest, moving merchant, Lumenwater gathering and both actual barter offers with repeat/remote/shared guards, conservation and reload. Schedule no longer freezes after closed shop. Four audio loops regression passes. Permanent/shared authority not implemented.",
+      "evidence": "Deep closure: 2675 native refuge service journey and 95 art/audio checks; no new services, final shared/time abuse and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR03.4",
@@ -244,9 +244,9 @@
       "status": "In progress",
       "deliverable": "Complete travel-rest-resupply-return journey with two clients where shared support exists.",
       "acceptance": "Visual captures, accessibility pass, route replay and NPC lifecycle tests.",
-      "evidence": "Wave XVIII actual native travel-rest-gather-resupply-return and save/reload, 25-region rebuild regression, reduced-motion wildlife check and native capture. Fixture-assisted coordinates; UR02.4 and shared client/physical device certification pending.",
+      "evidence": "Deep closure: refuge real journey and reload suite rerun; final mobile/shared integration review remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "7890162be317f0480647ab8be46347c09fa77d2e"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR04.1",
@@ -258,9 +258,9 @@
       "status": "Local verified",
       "deliverable": "Build second traversable field module with underground stream, fungi, vistas and 6 points of interest.",
       "acceptance": "Path readability, collisions, map markers, safe optional routes, no mandatory darkness.",
-      "evidence": "Wave XIX six labelled public POIs including spring, four hidden records, actual interaction prompts and map markers. Native Standard/Lite sampled capsule clearance and floor support, byte-identical static collision; native capture. Final art/mobile review pending.",
+      "evidence": "Deep closure: 811 field exploration/combat and 176 geometry checks; acceptance pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "d5e94ffa412f44640ba73a7a808b8a4bd956e892"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR04.2",
@@ -272,9 +272,9 @@
       "status": "In progress",
       "deliverable": "Create 6 enemy archetypes with readable tells, counters and bounded server AI.",
       "acceptance": "All five starting kits and both advancement tiers; no unavoidable damage or farming exploit.",
-      "evidence": "Wave XIX six regular actual candidate archetypes plus existing boss, distinct telegraph parameters, no silent basic strikes, safe counter and actual hit/cancel tests. All five kits and representative first/second paths tested via real advancement API and base casts. Three new foes no material reward; full signature balance and server AI outstanding.",
+      "evidence": "Deep closure: 811 field and 615 arsenal checks including real attacks; full advanced matchup and independent balance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "d5e94ffa412f44640ba73a7a808b8a4bd956e892"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR04.3",
@@ -287,9 +287,9 @@
       "status": "In progress",
       "deliverable": "Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts.",
       "acceptance": "Account/character scope explicit; replay-safe; local history never grants shared entitlement.",
-      "evidence": "Wave XIX six public and four hidden observations in actual journal, bounded unique observe replay events with save/load, no normal rewards or ownership. UNAA smooth bounded breadcrumb following, no obstacle-aware pathfinding. Two candidate Chorlings and shared ownership contracts outstanding.",
+      "evidence": "Deep closure: field/arsenal and native movement checks pass; two promised Chorlings and shared ownership remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "d5e94ffa412f44640ba73a7a808b8a4bd956e892"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR04.4",
@@ -302,9 +302,9 @@
       "status": "In progress",
       "deliverable": "Independent native, browser and local two-client field expedition with performance capture.",
       "acceptance": "No path trap, offscreen runaway, forged reward or regional weather switch.",
-      "evidence": "Wave XIX native actual field expedition, geometry, encounter/replay and graphical capture; 811 field, 233 deep, 615 arsenal, 87 navigator, 63 persistence, 240 collision, 542 full native and 12 Node groups pass. Browser, independent reviewer, performance and two game clients remain pending.",
+      "evidence": "Deep closure: field, geometry and actual player streaming rerun; complete shared encounter/companion gate remains.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "d5e94ffa412f44640ba73a7a808b8a4bd956e892"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR05.1",
@@ -317,9 +317,9 @@
       "status": "Local verified",
       "deliverable": "Author 8 main beats and 6 optional quests with disputed testimony and practical community stakes.",
       "acceptance": "Branch flags validated; no lore contradiction, repeat reward or mandatory grind.",
-      "evidence": "Wave XX eight main beats tracked and actual native noncombat full chain completed, six optional stewardship activities with actual journal buttons, unique replay and save-fault rollback. No mandatory grind added; owner canon and independent review outstanding.",
+      "evidence": "Deep closure: 174 native progression/economy checks pass; acceptance pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "4864d038d51e6f5b987f624af297cefa385eae13"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR05.2",
@@ -332,9 +332,9 @@
       "status": "In progress",
       "deliverable": "8 materials, 12 recipes, 2 sidegrade equipment families, profession milestones and vendor sinks.",
       "acceptance": "Resource/coin conservation, drop rates, craft requirements and class viability audited.",
-      "evidence": "Wave XX eight materials/13 recipes preserved, one/three/five craft profession milestones, four one-shot supply grants and two optional material donations. Individual recipe and five-craft route tested on cloned synthetic ledger; timing, vendor balance and full class viability remain.",
+      "evidence": "Deep closure: 174 economy and 615 arsenal checks; full recipe economy balance and shared crafting remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "4864d038d51e6f5b987f624af297cefa385eae13"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR05.3",
@@ -347,9 +347,9 @@
       "status": "In progress",
       "deliverable": "Transactional mutations, idempotency receipts, restricted DB roles, reconnect and scoped persistence.",
       "acceptance": "Real isolated PostgreSQL concurrency, forged/replayed requests and failure rollback.",
-      "evidence": "Wave XXIV parameterized snapshot/travel/step adapter, restricted PostgreSQL functions, epoch/expiry and process-local in-flight character fence; separate travel33/economy18/Vault37 regressions pass. Actual persistent account storage, unified mutations and distributed leases remain.",
+      "evidence": "Deep closure: existing private PG travel33/economy18/Vault37 checks pass, plus 53 integrated world/PG; shared account storage and unified mutations remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "ae22a2388a733b79894e8825ea3f65017364e601"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR05.4",
@@ -362,9 +362,9 @@
       "status": "In progress",
       "deliverable": "Measure full quest/profession path and solo/shared parity without mixing economies.",
       "acceptance": "No infinite loop or dominant mandatory gear; owner balance review; ledger evidence.",
-      "evidence": "Wave XX native quest/profession conservation, 3841 focused native checks, 18 PostgreSQL checks and 12 Node groups; Full native selftest 542/542, zero failures. Shared parity, timed balance and independent owner review pending.",
+      "evidence": "Deep closure: native progression/economy and representative combat rerun; full balance and independent economy gate remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "4864d038d51e6f5b987f624af297cefa385eae13"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR06.1",
@@ -377,9 +377,9 @@
       "status": "Local verified",
       "deliverable": "Author one dungeon with entrance, three distinct encounters, rest/rejoin anchor and exit.",
       "acceptance": "Party/solo route clarity, collision parity, no sealed exit, independent art review.",
-      "evidence": "Wave XXI three staged actual encounters in existing Vault chambers, rest shelter, return signage, reciprocal retreat/re-entry preserving stage, native collision byte-identical. Local verified; independent art and party route parity pending.",
+      "evidence": "Deep closure: 176 native Vault combat, five round trips, geometry, no new chambers; acceptance pending.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "90d7d380144d85e0db502e4fb4b25825d1e64fd1"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR06.2",
@@ -392,9 +392,9 @@
       "status": "In progress",
       "deliverable": "Implement proposed Rootglass Warden with phase transitions, cover and non-color telegraphs.",
       "acceptance": "All callings viable; keyboard/touch; reduced-motion; deterministic phase and reset tests.",
-      "evidence": "Wave XXI actual static partition cover, noncolor counter text, both boss attack geometries and damage/counter tests, all five starting calling base casts against real boss. Fixture-assisted phase/finishing damage; full signature/advanced balance and physical touch pending.",
+      "evidence": "Deep closure: Vault combat, 811 field and 615 arsenal checks pass; all signatures, full balance and physical device acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "90d7d380144d85e0db502e4fb4b25825d1e64fd1"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR06.3",
@@ -407,9 +407,9 @@
       "status": "In progress",
       "deliverable": "Private instance, party consent, reconnect/expiry, contribution eligibility and durable payout.",
       "acceptance": "Two authenticated clients, restart recovery, duplicate claim rejection and no cross-instance leakage.",
-      "evidence": "Wave XXI real isolated PostgreSQL 16 private-run membership, mutual consent, contribution bits, expiry, locked advance, restart recovery, rollback, restricted role, one-time candidate payout ledger. 37 checks pass; trusted synthetic identity/events, no real game client or live reward adapter.",
+      "evidence": "Deep closure: 37 private PG Vault checks rerun and actual two native clients now share expedition region; no shared combat contribution/reward adapter yet.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "90d7d380144d85e0db502e4fb4b25825d1e64fd1"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR06.4",
@@ -422,9 +422,9 @@
       "status": "In progress",
       "deliverable": "Complete dungeon from entry to return with full solo and shared journeys.",
       "acceptance": "No double payout, grief lockout, checkpoint regression or inaccessible telegraph.",
-      "evidence": "Wave XXI combat 176 and noncombat share 153 checks, five exit/re-entry roundtrips each, save faults/reload, geometry, economy/field/arsenal regression. 2345 focused native +542 full, 37 PostgreSQL and 12 Node groups. Real shared journey, physical device, independent balance and owner review remain.",
+      "evidence": "Deep closure: 176 combat checks and five actual round trips, 37 PG Vault; cooperative shared gameplay and independent certification remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "90d7d380144d85e0db502e4fb4b25825d1e64fd1"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR07.1",
@@ -436,9 +436,9 @@
       "status": "In progress",
       "deliverable": "Exact SHA integration, full native/server/content/web tests, asset license and save contract audit.",
       "acceptance": "Zero unresolved critical/high defects; no unreviewed changes; evidence per test.",
-      "evidence": "Wave XXV 58 targeted Node groups incl visibility negatives, 47 integrated world/PG checks (13 native scene checks nested), all pass. Client gameplay runtime unchanged; server candidate modified. No fresh full server/native/web, live deployment or independent approval.",
+      "evidence": "Deep closure: 7061 overlapping native checks, 53 integrated world/PG checks (three 13-check native subruns), 58 targeted Node and 88 separate PG checks all pass. Exact final readable briefing tested; full native before last font-only tweak. Fresh full server/Web and independent review remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "db4cb748cb302cd1af1e320ac786eeddf36730d9"
+      "candidate_sha": "8cdbe4cdab6f2661ceb448453fef1bfcf8da96db"
     },
     {
       "id": "UR07.2",
