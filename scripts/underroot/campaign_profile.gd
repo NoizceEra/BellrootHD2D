@@ -2,7 +2,7 @@ extends RefCounted
 ## Native playtest profile only. Public clients and normal saves remain unchanged.
 const FLAG:="--qa-world-tree-saga"
 const REQUIRED:=["--qa-underroot-charter","--qa-underroot-routes","--qa-underroot-deep-combat","--qa-underroot-persistence","--qa-great-plains"]
-const OPTIONAL:=["--lite","--low-spec"]
+const OPTIONAL:=["--lite","--low-spec","--regional-exclusive-preview"]
 const FILE:="underroot-wave03.json"
 static func requested(args:Array)->bool:return FLAG in args
 static func resolve(args:Array,engine_args:Array,folder:String,world_url:String,is_web:bool)->String:
