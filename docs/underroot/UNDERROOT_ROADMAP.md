@@ -21,7 +21,7 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 | UR03.1 | Rootside Refuge blockout and interiors | World | UR02.1, UR00.3 | Local verified | Build refuge, 3 service landmarks and two enterable interiors with reciprocal exits. **Gate:** No clipping or save traps; mobile wayfinding and readable silhouettes. |
 | UR03.2 | Residents, wildlife and local culture | Art | UR03.1, UR00.1 | Local verified | Author 8 named residents, 3 wildlife types, bounded schedules and three disputed accounts. **Gate:** Idle/walk/dwell review, deterministic routes, no obstruction or species-wide stereotypes. |
 | UR03.3 | Community services and ambient life | Gameplay | UR03.1, UR01.2 | Local verified | Rest, provision merchant, expedition desk and non-reward civic interactions; add original ambient loops. **Gate:** No duplication, time abuse or solo/shared authority leakage; mute/transition works. |
-| UR03.4 | Refuge integration gate | QA | UR03.2, UR03.3, UR02.4 | In progress | Complete travel-rest-resupply-return journey with two clients where shared support exists. **Gate:** Visual captures, accessibility pass, route replay and NPC lifecycle tests. |
+| UR03.4 | Refuge integration gate | QA | UR03.2, UR03.3, UR02.4 | Local verified | Complete travel-rest-resupply-return journey with two clients where shared support exists. **Gate:** Visual captures, accessibility pass, route replay and NPC lifecycle tests. |
 | UR04.1 | Lumenwater trail and landmarks | World | UR03.4 | Local verified | Build second traversable field module with underground stream, fungi, vistas and 6 points of interest. **Gate:** Path readability, collisions, map markers, safe optional routes, no mandatory darkness. |
 | UR04.2 | Creature roster and encounter patterns | Combat | UR04.1 | In progress | Create 6 enemy archetypes with readable tells, counters and bounded server AI. **Gate:** All five starting kits and both advancement tiers; no unavoidable damage or farming exploit. |
 | UR04.3 | Field notes, secrets and companion discovery | Gameplay | UR04.1, UR03.2 | In progress | Add 6 discoveries, 4 secrets, 2 candidate Chorlings using existing ownership contracts. **Gate:** Account/character scope explicit; replay-safe; local history never grants shared entitlement. |
@@ -289,3 +289,6 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 
 ## Refuge services closure
 - UR03.3 Local verified; 5ddd034bb8c3f6e0f1040d4b89b5c205dd317827; 2681 service, 95 art/audio, 7 pooled PG incl 24 nested native checks, restart passed. Shared healing disabled, integrated and independent acceptance remain. 14/15/6; HOLD.
+
+## Refuge integration closure
+- UR03.4 Local verified; 022ee9e0c1d36ccc720251847a88adb559480192; native pair 31/31 each, PG 12/12, 1123 integration, 2681 service, 101 art/audio, 20 mobile-size render; original soundtrack workflow. UR02.4 endurance/browser and independent acceptance remain; 15/14/6; HOLD.

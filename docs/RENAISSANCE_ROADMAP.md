@@ -292,3 +292,7 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Refuge services closure
 - UR03.3 Local verified; 5ddd034bb8c3f6e0f1040d4b89b5c205dd317827; 2681 service, 95 art/audio, 7 pooled PG incl 24 nested native checks, restart passed. Shared healing disabled, integrated and independent acceptance remain. 14/15/6; HOLD.
+
+### Refuge integration and original audio
+- UR03.4 Local verified; 022ee9e0c1d36ccc720251847a88adb559480192; native pair 31/31 each, PG 12/12, 1123 integration, 2681 service, 101 art/audio, 20 mobile-size render; original soundtrack workflow. UR02.4 endurance/browser and independent acceptance remain; 15/14/6; HOLD.
+- Original scene audio workflow: docs/underroot/AUDIO_WORKFLOW.md; consult local music generation skill before audio work.

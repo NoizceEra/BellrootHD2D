@@ -248,7 +248,7 @@ Current evidence: Actual Tiller Moss provisions window, two one-use temporary ex
 
 ### UR03.4 - Refuge integration gate
 
-Status: In progress | Owner: QA
+Status: Local verified | Owner: QA
 
 Dependencies: UR03.2, UR03.3, UR02.4
 
@@ -675,3 +675,6 @@ Current evidence: None recorded
 
 ## Refuge services closure
 - UR03.3 Local verified; 5ddd034bb8c3f6e0f1040d4b89b5c205dd317827; 2681 service, 95 art/audio, 7 pooled PG incl 24 nested native checks, restart passed. Shared healing disabled, integrated and independent acceptance remain. 14/15/6; HOLD.
+
+## Refuge integration closure
+- UR03.4 Local verified; 022ee9e0c1d36ccc720251847a88adb559480192; native pair 31/31 each, PG 12/12, 1123 integration, 2681 service, 101 art/audio, 20 mobile-size render; original soundtrack workflow. UR02.4 endurance/browser and independent acceptance remain; 15/14/6; HOLD.

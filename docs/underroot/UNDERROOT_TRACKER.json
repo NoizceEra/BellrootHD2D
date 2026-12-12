@@ -241,12 +241,12 @@
         "UR03.3",
         "UR02.4"
       ],
-      "status": "In progress",
+      "status": "Local verified",
       "deliverable": "Complete travel-rest-resupply-return journey with two clients where shared support exists.",
       "acceptance": "Visual captures, accessibility pass, route replay and NPC lifecycle tests.",
-      "evidence": "Authority closure: native service/route/NPC lifecycle and actual private shared barter pass; fresh mobile capture, shared rest-resupply-return and visual review outstanding.",
+      "evidence": "Refuge integration: two real native clients 31/31 each walk Landing-Refuge-hearth-provisions-Landing, mutual presence, exact resupply and return; pooled PG 12/12 incl actual return receipt replay and tamper denial. 1123 integration, 2681 service/lifecycle, 101 art/audio, 20 mobile-size render checks pass; four images reviewed. Solo healing supported; shared healing safely unavailable. UR02.4 browser/endurance and independent acceptance remain.",
       "reviewer": "Unassigned independent reviewer",
-      "candidate_sha": "e8a3a36fe604ee1328a180fd2a6b7fdad212631a"
+      "candidate_sha": "022ee9e0c1d36ccc720251847a88adb559480192"
     },
     {
       "id": "UR04.1",
