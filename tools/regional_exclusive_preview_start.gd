@@ -73,7 +73,7 @@ func _run() -> void:
 		await physics_frame
 		game.dungeon._move(Routes.CENTERS.underroot_lumenwater+Vector3(8,0,-9))
 	else:
-		game.dungeon._move(Vector3(3.5,0,-7.1))
+		game.dungeon._move(Vector3(0.0,0,-17.9))
 	await physics_frame
 	await process_frame
 	if game.zone_at(game.player.global_position)!=expected_zone:
