@@ -150,6 +150,13 @@ func _run()->void:
 		check("repeat harmless "+id,g.underroot_interact() and g.deep_progress.snapshot()==snapshot)
 		g.hud.close_menus()
 	check("ten recorded",g.deep_progress.observations.size()==10 and g.deep_progress.consistent())
+	g.underroot_sync_companion_views()
+	var region_root:Node3D=g.world.region_stream.live[Field.REGION].root
+	var sightings:Node=region_root.get_node_or_null("SurveyChorlings")
+	check("both original companion sightings",is_instance_valid(sightings) and sightings.get_child_count()==2 and sightings.has_node("Gleamcoil") and sightings.has_node("Wayroot"))
+	g.underroot_sync_companion_views()
+	check("no duplicate sightings",region_root.get_node_or_null("SurveyChorlings")==sightings)
+	check("no collision bodies in sightings",is_instance_valid(sightings) and sightings.find_children("*","CollisionObject3D",true,false).is_empty())
 	check("no shared entitlement",g.flags.bag==normal.bag and g.flags.gear==normal.gear and g.flags.coins==normal.coins and g.player.xp==xp)
 	g.hud.windows.open("journal","",1)
 	await process_frame

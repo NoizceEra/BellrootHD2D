@@ -827,6 +827,44 @@ func underroot_route(target_id:String)->bool:
 	hud.toast("Survey preview: "+str(routes.NAMES.get(target_id,"Lebellia")))
 	return true
 
+## Local field discovery models live under the streamed region root. They are
+## deliberately decorative and never become owned pets or shared entitlement.
+func underroot_sync_companion_views()->void:
+	var entry:Dictionary=world.region_stream.live.get("underroot_lumenwater",{})
+	var group:Node3D=entry.get("root")
+	if not is_instance_valid(group):return
+	var existing:=group.get_node_or_null("SurveyChorlings")
+	var allowed:bool=underroot_region_allowed("underroot_lumenwater") and not (is_instance_valid(shared_presence) and shared_presence.qa_expedition)
+	if not allowed:
+		if is_instance_valid(existing):existing.free()
+		return
+	var discovery=preload("res://scripts/underroot/companion_discovery.gd")
+	var clues:Array[Dictionary]=discovery.discover("underroot_lumenwater",deep_progress.observations.keys())
+	var ids:Array=[]
+	for clue in clues:ids.append(clue.id)
+	if is_instance_valid(existing) and existing.get_meta("ids",[])==ids:return
+	if is_instance_valid(existing):existing.free()
+	if ids.is_empty():return
+	var models=preload("res://scripts/underroot/companion_view.gd")
+	var holder:=Node3D.new()
+	holder.name="SurveyChorlings"
+	holder.set_meta("ids",ids)
+	group.add_child(holder)
+	for clue in clues:
+		var model:Node3D=models.build(clue.id)
+		if model==null:continue
+		holder.add_child(model)
+		model.position=Vector3(5,0,9) if clue.id=="chorling:gleamcoil" else Vector3(-5,0,-8)
+		model.scale=Vector3.ONE*.65
+		var label:=Label3D.new()
+		label.text=clue.name+" | Survey sighting"
+		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size=30
+		label.outline_size=8
+		label.pixel_size=.009
+		model.add_child(label)
+		label.position.y=2.0
+
 func underroot_interact()->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	var routes=preload("res://scripts/underroot/routes.gd")
@@ -882,6 +920,7 @@ func underroot_interact()->bool:
 			var record:=field.nearby(player.global_position-routes.CENTERS[id])
 			if record!="":
 				var fresh:bool=deep_progress.observe(record)
+				if fresh:underroot_sync_companion_views()
 				if record!="spring":
 					var discovery=preload("res://scripts/underroot/companion_discovery.gd")
 					var clues:Array[Dictionary]=discovery.discover(id,deep_progress.observations.keys())
@@ -1959,6 +1998,7 @@ func _process(delta: float) -> void:
 		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
 		if region!="" and not underroot_region_allowed(region):
 			dungeon._move(Lebellia.RETURN)
+		if region=="underroot_lumenwater":underroot_sync_companion_views()
 	if started and is_instance_valid(player):
 		navigator.tick(world,navigator_zone() if navigator_enabled() else "",player.global_position,navigator_enabled(),delta,hud.access_motion)
 		if navigator.mode!="archive":unaa_sync()

@@ -1,9 +1,10 @@
 "use strict";
 // Private server encounter simulation. Only trusted, committed position snapshots
-// may be supplied by the caller. No client request, HP, payout or persistent ledger.
+// may be supplied by the caller. Session combat only; no persistent payout ledger.
 const {clearArrival}=require("./underroot_travel_candidate");
 const {centers}=require("./content/underroot_routes_candidate.json");
 const {createVitals}=require("./world_combat_vitals");
+const {createHash}=require("node:crypto");
 const ROSTER=Object.freeze({
  underroot_lumenwater:Object.freeze([
   ["bonewatch",-9,4,1.8,6,{shape:"line",length:4.4,width:1.25,delay:.95,cd:4.8,mult:1.35}],
@@ -16,7 +17,7 @@ const ROSTER=Object.freeze({
 });
 for(const rows of Object.values(ROSTER))for(const r of rows){Object.freeze(r[5]);Object.freeze(r)}
 const HP=Object.freeze({bonewatch:48,root_husk:48,sporeling:30,root_crawler:60,lantern_moth:38,brass_revenant:80});
-const BASE=Object.freeze({bellstaff:[6,12,700],bow:[7,10,650],blades:[2.5,15,500],hammer:[2.6,19,900],windhook:[4,13,650]});
+const BASE=Object.freeze({bellstaff:Object.freeze([6,12,700]),bow:Object.freeze([7,10,650]),blades:Object.freeze([2.5,15,500]),hammer:Object.freeze([2.6,19,900]),windhook:Object.freeze([4,13,650])});
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const point=(x,z)=>({x,z});
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
@@ -38,7 +39,7 @@ function createEncounters(region,instance){
  const foes=ROSTER[region].map(([id,x,z,speed,damage,spec])=>{
   const home=point(cx+x,cz+z);
   if(!clearArrival(region,home))throw Error("invalid authored spawn "+id);
-  return {id,home,pos:clone(home),hp:HP[id],speed,damage,spec,next:0,tell:null};
+  return {id,home,pos:clone(home),hp:HP[id],speed,damage,spec,next:0,tell:null,contributions:new Map()};
  });
  let elapsed=0,seq=0;
  function step(ms,committed){
@@ -78,32 +79,42 @@ function createEncounters(region,instance){
   return events;
  }
  function snapshot(){return foes.map(f=>({id:f.id,x:f.pos.x,z:f.pos.z,hp:f.hp,max_hp:HP[f.id],windup:f.tell?{cast:f.tell.cast,origin:clone(f.tell.origin),axis:clone(f.tell.axis),remaining:Math.max(0,f.tell.until-elapsed)}:null}))}
- function attack(actor,id,kit){
+ function attack(actor,id,kit,contributor=null){
   const rule=BASE[kit],foe=foes.find(f=>f.id===id);
   if(!Object.hasOwn(BASE,kit)||!foe||!foe.hp||!finite(actor)||!clearArrival(region,actor))return {ok:false,code:"invalid_target"};
   const distance=dist(actor,foe.pos);
   if(distance>rule[0])return {ok:false,code:"out_of_range"};
   const n=Math.max(1,Math.ceil(distance/.25));
   for(let i=1;i<n;i++)if(!clearArrival(region,point(actor.x+(foe.pos.x-actor.x)*i/n,actor.z+(foe.pos.z-actor.z)*i/n)))return {ok:false,code:"blocked_target"};
-  foe.hp=Math.max(0,foe.hp-rule[1]);
+  if(contributor!==null&&(!token(contributor)||(!foe.contributions.has(contributor)&&foe.contributions.size>=30)))return {ok:false,code:"encounter_capacity"};
+  const dealt=Math.min(foe.hp,rule[1]);
+  foe.hp-=dealt;
+  if(contributor!==null)foe.contributions.set(contributor,(foe.contributions.get(contributor)||0)+dealt);
   if(foe.hp===0)foe.tell=null;
   return {ok:true,target:id,hp:foe.hp,max_hp:HP[id],defeated:foe.hp===0};
  }
- return Object.freeze({step,snapshot,attack});
+ function contribution(id,identity){
+  const f=foes.find(foe=>foe.id===id);
+  return f&&f.contributions.has(identity)?{damage:f.contributions.get(identity),max_hp:HP[id],defeated:f.hp===0}:null;
+ }
+ return Object.freeze({step,snapshot,attack,contribution});
 }
 // Optional private transport integration: consume only snapshots accepted by
 // the existing authenticated candidate controller. This emits authoritative
 // encounter events and ephemeral server-owned vitals for QA; no persistent rewards.
 function createEncounterPresence({clock=()=>0}={}){
  const peers=new Map(),worlds=new Map(),attacks=new Map(),vitals=createVitals(clock);let last=clock();
- const identity=(peer,instance)=>({id:JSON.stringify([peer.accountId,peer.characterId,instance])});
+ const identity=(peer,instance)=>({id:createHash("sha256").update(JSON.stringify([peer.accountId,peer.characterId,instance])).digest("hex")});
  const readVitals=(peer,instance)=>vitals.snapshot(identity(peer,instance));
  function forget(peer){peers.delete(peer)}
  function commit(peer,snap,current,send){
   if(!peer.underrootExclusive||!current()||!snap?.ok||snap.characterId!==peer.characterId||!token(peer.id)||!token(snap.instanceId)||!Object.hasOwn(ROSTER,snap.region)||!clearArrival(snap.region,snap.position)||!Number.isSafeInteger(snap.revision)||snap.revision<0){forget(peer);return}
   const previous=peers.get(peer);
   if(previous&&previous.epoch===peer.selectionEpoch&&previous.revision>snap.revision)return;
-  if(!previous&&peers.size>=120)return;
+  // One active socket per authenticated character/scope, and a hard group cap.
+  for(const [other,row] of peers)if(other!==peer&&(!row.current()||(other.accountId===peer.accountId&&row.character===peer.characterId)))forget(other);
+  const count=[...peers.values()].filter(row=>row.peer!==peer&&row.region===snap.region&&row.instance===snap.instanceId).length;
+  if(count>=30||(!previous&&peers.size>=120)){forget(peer);return;}
   peers.set(peer,{peer,epoch:peer.selectionEpoch,character:peer.characterId,revision:snap.revision,region:snap.region,instance:snap.instanceId,x:snap.position.x,z:snap.position.z,current,send,healthKey:previous?.region===snap.region&&previous?.instance===snap.instanceId&&previous?.character===peer.characterId&&previous?.epoch===peer.selectionEpoch?previous.healthKey:undefined});
  }
  function attack(peer,snap,target){
@@ -114,8 +125,8 @@ function createEncounterPresence({clock=()=>0}={}){
   const id=identity(peer,e.instance).id,now=clock(),rule=BASE[kit];
   if((attacks.get(id)||0)>now)return {ok:false,code:"attack_cooldown"};
   // Trust the committed DB snapshot, never client position/damage/kit.
-  const out=sim.attack(snap.position,target,kit);
-  if(out.ok)attacks.set(id,now+rule[2]);
+  const out=sim.attack(snap.position,target,kit,id);
+  if(out.ok){attacks.set(id,now+rule[2]);return {...out,contribution:sim.contribution(target,id)};}
   return out;
  }
  function tick(){

@@ -161,3 +161,32 @@ test("authenticated base attacks use committed coordinates, kit rules, replay an
  const disabled=createUnderrootCandidateController({snapshot:async()=>row},{clock:()=>time,now:()=>time});
  a.equal((await disabled.handle(peer,{type:"underroot_attack",revision:0,seq:8,target:"lantern_moth"},current,send)).code,"unauthorized");
 });
+
+test("two participants receive only their own capped session damage; duplicate defeat cannot add contribution",()=>{
+ const e=createEncounters(region,instance),at={x:752,z:408};
+ a.equal(e.attack(at,"lantern_moth","bellstaff","p1").hp,26);
+ a.equal(e.attack(at,"lantern_moth","hammer","p2").hp,7);
+ a.equal(e.attack(at,"lantern_moth","hammer","p2").hp,0);
+ a.deepEqual(e.contribution("lantern_moth","p1"),{damage:12,max_hp:38,defeated:true});
+ a.deepEqual(e.contribution("lantern_moth","p2"),{damage:26,max_hp:38,defeated:true});
+ a.equal(e.contribution("lantern_moth","outsider"),null);
+ a.equal(e.attack(at,"lantern_moth","hammer","p2").ok,false);
+ a.equal(e.contribution("lantern_moth","p2").damage,26);
+ a.equal(createEncounters(region,"other").contribution("lantern_moth","p1"),null);
+});
+test("31st peer cannot attack or receive scoped combat state; duplicate identity replaces previous socket",()=>{
+ const {createEncounterPresence}=require("../underroot_encounters_candidate");
+ let time=0;const c=createEncounterPresence({clock:()=>time});
+ const make=i=>({id:"s"+i,accountId:"a"+i,characterId:"c"+i,classId:"bellstaff",selectionEpoch:1,underrootExclusive:true});
+ const row=p=>({ok:true,characterId:p.characterId,instanceId:"shared",region,position:{x:752,z:408},revision:0});
+ const peers=Array.from({length:31},(_,i)=>make(i)),packets=peers.map(()=>[]);
+ peers.forEach((p,i)=>c.commit(p,row(p),()=>true,m=>packets[i].push(m)));
+ time+=100;c.tick();
+ a.ok(packets[0].length);a.equal(packets[30].length,0);
+ a.equal(c.attack(peers[30],row(peers[30]),"lantern_moth").ok,false);
+ const replacement={...peers[0],id:"replacement"};
+ const received=[];c.commit(replacement,row(replacement),()=>true,m=>received.push(m));
+ a.equal(c.attack(peers[0],row(peers[0]),"lantern_moth").ok,false);
+ a.equal(c.attack(replacement,row(replacement),"lantern_moth").ok,true);
+ time+=100;c.tick();a.ok(received.length);
+});
