@@ -250,3 +250,6 @@ Maintain this active ledger in place, not a new report per completed wave. Keep 
 
 ### Classic character navigation restoration
 - cb2859cf661c9f73ec6c9cac835a8b245231cb20; pre-Storybook reference 856f75c rendered, direct menu destinations and original visual character/skill/talent structures restored without rolling back current mechanics. Final focused 258/258; prior label-only revision full 542/542. See docs/CLASSIC_CHARACTER_NAVIGATION.md. No deployment.
+
+### Underroot Wave XVII - Foundations and Integration
+- 730a133bd7448095be87050b1f098020a574fff8 on integration branch; merge c5e240d includes live classic UI. Authored collision export, conservative candidate arrival checks, bounded receipts and signed local two-client storage reopen. 2233 focused native +542 full native, 12 Node groups pass. No release acceptance or production changes. See docs/underroot/wave17-evidence.md.

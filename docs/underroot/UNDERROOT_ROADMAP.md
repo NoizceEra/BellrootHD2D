@@ -208,3 +208,14 @@ Baseline: `a6f33481c67fe0400bbf22a9d61fd55df782f412` · December 11, 2026 · Pla
 - UR02.2: 1653-check certification passed 100 actual save/load_game cycles, mainland fallback and re-entry; charter, four memories and economy retained, all internal directed edges exercised with fixture-assisted positions. 1048-check legacy integration also passed. No optional pack dependency in native candidate; browser missing-pack recovery and shared save revision remain outstanding.
 - UR03.1: 434-check Refuge geometry regression passes updated walk-in room expectations and solid side/back walls, 159 meshes and 8 Standard/0 Lite lights. Physical mobile and final art review remain.
 - UR02.3: Nine isolated Node travel/store groups passed again. Synthetic SQLite receipts and loopback tests are not authenticated clients or production PostgreSQL.
+
+## Wave XVII - Foundations and Integration
+- UR00.1: Wave XVII repository claim-to-source matrix written; historical teaser and current guarded route distinguished, M24 and Silent Root continuity preserved. External Master GDD and owner review outstanding.
+- UR00.2: Wave XVII actual authored 75 static box export across eight regions, identical Standard/Lite; 18 capsule-clear portals and conservative candidate server geometry checks. No live protocol adapter, continuous movement or optional pack parity.
+- UR00.4: Wave XVII merge exact live UI 3b87185 into Underroot; 2233 focused native +542 full native, 12 Node groups passed. Four advisory reviewers, eight scoped tasks. Independent and owner review still pending.
+- UR01.2: Wave XVII 28 real desk/journal checks and failed-write rollback on merged classic UI; 11 default guard checks. Touch character navigation tested separately, not physical charter onboarding.
+- UR02.1: Wave XVII actual static authored geometry export Standard/Lite identical, 240 checks; all 18 port capsules clear and floors supported. Server candidate uses conservative static geometry, no live movement authority.
+- UR02.2: Wave XVII 1653-check certification rerun on merged UI, 100 actual reloads. Native only; shared save revision and browser missing-pack recovery outstanding.
+- UR02.3: Wave XVII 12 Node groups: signed fixture tickets and server-bound identities on two real loopback WebSockets, durable SQLite reopen, spoof/expiry/replay rejection, static collision checks; real game clients/account auth/presence and PostgreSQL still missing.
+- UR05.3: Wave XVII isolated SQLite receipt horizon 32 and stale-receipt rejection after subsequent transitions; signed fixture handoff and rollback tests. Real PostgreSQL roles/concurrency and shared economy remain outstanding.
+- All original gates/statuses unchanged: 4 local verified, 18 in progress, 7 planned, 6 blocked; no Accepted. See wave17-evidence.md and canon-source-matrix.md.

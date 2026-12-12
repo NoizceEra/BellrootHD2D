@@ -9,3 +9,6 @@ Acceptance: export collision from authored Godot geometry; compare server and cl
 
 ## Wave XVI native contract freeze
 Eight registered native QA IDs and reciprocal graph in scripts/underroot/routes.gd; original proposed graph above is historical. Current save schema and flags remain additive; no new IDs or transport. Native 100 reloads and integrated port geometry passed. Shared candidate JSON and isolated SQLite are not production authority. No release activation.
+
+## Wave XVII candidate authority
+Authored static box export with 18 capsule-clear portals, Standard/Lite equal. Candidate checks source and reciprocal arrival support and conservative obstacle overlap. Internal edges only. Receipt replay is current revision/region/instance only, bounded last 32 receipts per character; pruned old revision rejected. Signed fixture ticket tests are loopback-only, not live auth or movement. External edges, browser and dynamic packs remain gated. See wave17-evidence.md.
