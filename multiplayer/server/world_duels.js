@@ -16,9 +16,9 @@ const signatureFor=p=>{
 function inArena(p){
  return p?.inst?.map===ARENA.map&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x>=ARENA.minX&&p.x<=ARENA.maxX&&p.z>=ARENA.minZ&&p.z<=ARENA.maxZ;
 }
-function createDuels({enabled=false,competitive=false,durableRanked=false,rankedStore=null,everyone,send,ready,blocked=async()=>false,clock=Date.now}){
+function createDuels({enabled=false,competitive=false,durableRanked=false,rankedStore=null,everyone,send,ready,arenaCheck=inArena,blocked=async()=>false,clock=Date.now}){
  const invites=new Map(),matches=new Map(),byPeer=new Map(),lastInvite=new WeakMap();
- const eligible=p=>!!p&&p.joined&&p.mode==="input_v1"&&p.accountId&&p.characterId&&!p.pendingCharacter&&!p.homePhase&&!p.underrootExclusive&&inArena(p)&&ready(p);
+ const eligible=p=>!!p&&p.joined&&p.mode==="input_v1"&&p.accountId&&p.characterId&&!p.pendingCharacter&&!p.homePhase&&!p.underrootExclusive&&arenaCheck(p)&&ready(p);
  const current=(ws,p)=>everyone.get(ws)===p;
  const same=(a,b)=>eligible(a)&&eligible(b)&&a!==b&&a.accountId!==b.accountId&&a.inst===b.inst;
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -67,6 +67,9 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
  function startQueued(mode,entries){
   if(entries.length!==MODES[mode]||entries.some(e=>pending(e.p)))return false;
   return startMatch(mode,entries);
+ }
+ function effect(m,actor,target,action,damage){
+  for(const slot of m.slots)if(current(slot.ws,slot.p))send(slot.ws,{type:"duel_effect",duel_id:m.id,actor_id:actor.p.id,target_id:target.p.id,action,damage});
  }
  function eliminate(m,a,reason){
   a.hp=0;
@@ -182,7 +185,7 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
    if(now<a.guardAt){err(ws,"guard_cooldown");return true}
    if(a.energy<RULES.guardCost){err(ws,"duel_energy");return true}
    a.last=now;a.energy-=RULES.guardCost;a.guardAt=now+RULES.guardCooldown;a.guardUntil=now+RULES.guardMs;
-   notify(m,"duel_state");return true;
+   effect(m,a,a,"guard",0);notify(m,"duel_state");return true;
   }
   const special=msg.type==="duel_signature",profile=signatureFor(a.p);
   if(special&&now<a.signatureAt){err(ws,"signature_cooldown");return true}
@@ -191,7 +194,9 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
   if(dist(a.p,b.p)>(special?profile.range:RULES.range)){err(ws,"out_of_range");return true}
   if(special){a.energy-=RULES.signatureCost;a.signatureAt=now+RULES.signatureCooldown}
   const damage=special?profile.damage:RULES.damage;
+  const oldHP=b.hp;
   b.hp=Math.max(0,b.hp-(now<b.guardUntil?Math.ceil(damage/2):damage));
+  effect(m,a,b,special?"signature":"strike",oldHP-b.hp);
   if(b.hp===0)eliminate(m,b,"knockout");else notify(m,"duel_state");
   return true;
  }

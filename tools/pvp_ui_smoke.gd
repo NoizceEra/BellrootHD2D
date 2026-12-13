@@ -35,7 +35,7 @@ func _run()->void:
 	check(ui.strike.disabled,"local click cooldown")
 	ui.apply_packet({"type":"duel_state","duel_id":"d","hp":80,"opponent_hp":60,"energy":50,"signature":"Ricochet Shot","signature_ready_ms":0,"guard_ready_ms":0})
 	check(ui.own_bar.value==80 and ui.rival_bar.value==60,"server health")
-	check(ui.energy_bar.value>=50 and ui.energy_bar.value<51 and ui.signature_button.text=="Ricochet Shot","server energy and calling")
+	check(ui.energy_bar.value>=50 and ui.energy_bar.value<51 and "Ricochet Shot" in ui.signature_button.text,"server energy and calling")
 	ui.next_strike=0
 	ui._refresh()
 	ui.signature_button.pressed.emit()
@@ -80,5 +80,14 @@ func _run()->void:
 	check("Season 2026-Q4" in ui.notice.text and not "reset on restart" in ui.notice.text,"season standings scope")
 	ui.apply_packet({"type":"duel_rank_receipt","message":"Season rating recorded.","rated":true})
 	check("Season rating recorded." in ui.notice.text,"durable receipt feedback")
+	ui.apply_packet({"type":"duel_start","duel_id":"input","hp":100,"opponent_hp":100,"energy":100,"countdown_ms":3000})
+	var n:=sent.size()
+	check(ui.cast_slot(0) and sent.size()==n,"countdown input consumed without strike")
+	ui.ready_at=Time.get_ticks_msec()-1
+	ui.next_strike=0
+	check(ui.cast_slot(0) and sent.size()==n+1 and sent[-1].type=="duel_strike","normal slot routes strike")
+	check(ui.cast_slot(4) and sent.size()==n+1,"unused slots consumed")
+	ui.apply_packet({"type":"duel_end","reason":"time_limit","hp":100,"opponent_hp":100})
+	check(not ui.cast_slot(0),"normal input restored after match")
 	print("PVP_UI ",checks," checks, ",failures," failures")
 	quit(1 if failures else 0)

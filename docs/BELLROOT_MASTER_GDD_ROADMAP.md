@@ -306,6 +306,9 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — durable seasonal ranking candidate (2026-12-13)
 - Server-only quarterly seasonal ranking candidate integrated behind separate flag; receipt replay rejection, account ownership and repeated-opponent daily limit. Schema 012 not applied to live DB. Final 18 PvP, 30 UI and 20 existing regression checks passed; whole-client/hosted and real database permissions still open. PvP VI remains blocked by exterior map authority. See [PvP ledger](PVP_DUELS.md).
 
+### PvP checkpoint — normal controls and exterior authority candidate (2026-12-13)
+- Three isolated parallel workers implemented duel input routing, queue identity fencing, and native exterior collision/travel contracts. Integrated server-confirmed effects, 23 server tests, 34 panel checks, 14 input checks, 44 native geometry checks and 20 prior-system regressions. Private arena authority tested for Briarwood/Highwind only; production map access and trusted progression persistence not implemented. See [PvP ledger](PVP_DUELS.md).
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.

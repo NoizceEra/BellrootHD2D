@@ -1023,11 +1023,31 @@ func physics_correction(delta: float) -> void:
 			var after: Vector3=game.player.global_position
 			motion.commit(offset,Vector2(after.x-before.x,after.z-before.z))
 
+func duel_input_active()->bool:
+	return duels_enabled and not duel_id.is_empty()
+
+func duel_cast_slot(slot:int)->bool:
+	if not duel_input_active():return false
+	if is_instance_valid(duel_ui):duel_ui.cast_slot(slot)
+	# Active duels consume the input even when the action is unavailable.
+	return true
+
+func _duel_effect(data:Dictionary)->void:
+	if not duel_input_active() or str(data.get("duel_id",""))!=duel_id or not is_instance_valid(game) or not is_instance_valid(game.combat):return
+	var action:=str(data.get("action",""))
+	if action not in ["guard","strike","signature"]:return
+	var id:=str(data.get("target_id",""))
+	var actor:Node3D=game.player if id==peer_id else peers.get(id)
+	if not is_instance_valid(actor):return
+	var color:=Color("#78c6df") if action=="guard" else (Color("#ffcf75") if action=="signature" else Color("#e59a84"))
+	game.combat.ring(actor.global_position,0.85 if action=="guard" else 0.55,color,0.30)
+
 func _receive(data: Dictionary) -> void:
 	if duels_enabled and is_instance_valid(duel_ui) and str(data.get("type","")).begins_with("duel_"):
 		var duel_packet:=data.duplicate()
 		if data.get("type")=="duel_end":duel_packet["won"]=str(data.get("winner_id",""))==peer_id and not peer_id.is_empty()
 		duel_ui.apply_packet(duel_packet)
+		if data.get("type")=="duel_effect":_duel_effect(data)
 	match str(data.get("type","")):
 		"welcome":
 			if joined_map!="" and _map_id()!=joined_map:

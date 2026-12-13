@@ -210,3 +210,26 @@ test("durable ranked storage rejects unavailable schema and emits one confirmed 
  const receipts=out.filter(x=>x.type==="duel_rank_receipt");assert.equal(receipts.length,2);assert(receipts.every(x=>x.rated));
  await d.handle("a",players[0],{type:"duel_ladder"});assert.equal(out.at(-1).scope,"seasonal");
 });
+
+test("private exterior arena authority allows a trusted match, revokes on stale travel",async()=>{
+ const {createExteriorAuthority,PROTOCOL,IDS}=require("../exterior_pvp_candidate");
+ const data=require("../content/exterior_pvp_collision_candidate.json");
+ for(const region of IDS){
+  let now=10000;const inst={map:region,key:region+"#1"},everyone=new Map(),out=[],auth=createExteriorAuthority({now:()=>now});
+  const [x,,z]=data.regions[region].arena;
+  const players=["a","b","c"].map((id,i)=>({id,name:id,accountId:id,characterId:"char"+id,joined:true,mode:"input_v1",inst,x:x+i,z:z+1,classId:"bow",selectionEpoch:1}));
+  for(const a of players)everyone.set(a.id,a);
+  const d=createDuels({enabled:true,everyone,send:(ws,data)=>out.push({ws,...data}),ready:()=>true,arenaCheck:auth.arena,clock:()=>now});
+  const send=(p,type,extra={})=>d.handle(p.id,p,{type,...extra});
+  const [a,b,c]=players;
+  await send(a,"duel_challenge",{target_id:b.id});assert.equal(d.stats().invites,0);
+  for(const p of [a,b])assert(auth.commit(p,{authenticated:true,protocol:PROTOCOL,accountId:p.accountId,characterId:p.characterId,instanceId:inst.key,campaignComplete:true,briarwoodSurveyComplete:true,alive:true,inCombat:false,revision:1,region,position:{x:p.x,z:p.z},expiresAt:now+20000},()=>true));
+  await send(a,"duel_challenge",{target_id:b.id});
+  const invite=out.find(e=>e.type==="duel_invite");
+  await send(b,"duel_accept",{invite_id:invite.invite_id});const m=out.find(e=>e.type==="duel_start").duel_id;
+  now+=RULES.countdown;await send(a,"duel_strike",{duel_id:m});
+  const effects=out.filter(e=>e.type==="duel_effect");assert.equal(effects.length,2);assert(effects.every(e=>e.ws!==c.id&&e.damage===20&&e.target_id===b.id));
+  assert.equal(out.filter(e=>e.type==="duel_state"&&e.ws===b.id).at(-1).hp,80);
+  b.selectionEpoch++;d.tick();assert.equal(d.stats().matches,0);assert.equal(out.filter(e=>e.type==="duel_end").at(-1).reason,"unavailable");
+ }
+});

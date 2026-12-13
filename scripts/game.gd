@@ -1976,6 +1976,9 @@ func _deny(text: String) -> bool:
 
 func cast_slot(i: int) -> bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return i==0 and shared_presence.qa_attack_nearest()
+	if is_instance_valid(shared_presence) and shared_presence.duel_input_active():
+		if input_locked() or not player.can_act():return false
+		return shared_presence.duel_cast_slot(i)
 	if input_locked() or not player.can_act() or i < 0 or i >= Skills.SLOT_COUNT:
 		return false
 	var c: Dictionary = Data.CLASSES[player.class_id]

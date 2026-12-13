@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Server-owned practice duel controls. No campaign HP mutations.
 signal requested(packet:Dictionary)
+const InputRoute=preload("res://scripts/world_pvp_input.gd")
 var toggle:Button
 var panel:PanelContainer
 var notice:Label
@@ -95,21 +96,9 @@ func _ready()->void:
 	own_bar=_bar(box,"Your practice HP")
 	rival_bar=_bar(box,"Rival practice HP")
 	energy_bar=_bar(box,"Practice energy")
-	strike=_button(box,"Practice strike",func():
-		if not strike.disabled:
-			next_strike=Time.get_ticks_msec()+900
-			requested.emit({"type":"duel_strike","duel_id":match_id})
-			_refresh())
-	signature_button=_button(box,"Signature art",func():
-		if not signature_button.disabled:
-			next_strike=Time.get_ticks_msec()+900
-			requested.emit({"type":"duel_signature","duel_id":match_id})
-			_refresh())
-	guard_button=_button(box,"Guard",func():
-		if not guard_button.disabled:
-			next_strike=Time.get_ticks_msec()+900
-			requested.emit({"type":"duel_guard","duel_id":match_id})
-			_refresh())
+	strike=_button(box,"Practice strike",func():cast_slot(0))
+	signature_button=_button(box,"Signature art",func():cast_slot(1))
+	guard_button=_button(box,"Guard",func():cast_slot(2))
 	surrender=_button(box,"Surrender",func():
 		if not match_id.is_empty():requested.emit({"type":"duel_surrender","duel_id":match_id}))
 	set_context(false,false,{})
@@ -133,6 +122,14 @@ func _bar(parent:Container,caption:String)->ProgressBar:
 	b.custom_minimum_size.y=18
 	parent.add_child(b)
 	return b
+
+func cast_slot(slot:int)->bool:
+	var route:=InputRoute.route(not match_id.is_empty(),slot,available,arena,own_bar.value,Time.get_ticks_msec(),ready_at,next_strike,energy_bar.value,signature_at,guard_at)
+	if not str(route.action).is_empty():
+		next_strike=Time.get_ticks_msec()+900
+		requested.emit({"type":route.action,"duel_id":match_id})
+		_refresh()
+	return route.consumed
 
 func _answer(yes:bool)->void:
 	if invite_id.is_empty() or Time.get_ticks_msec()>=invite_until:return
@@ -237,7 +234,7 @@ func _refresh()->void:
 	strike.visible=active
 	surrender.visible=active
 	strike.disabled=not available or not arena or own_bar.value<=0 or now<ready_at or now<next_strike
-	strike.text="Ready in %ds" % ceili(float(ready_at-now)/1000.0) if active and now<ready_at else "Practice strike"
+	strike.text="Ready in %ds" % ceili(float(ready_at-now)/1000.0) if active and now<ready_at else "1 · Practice strike"
 	surrender.disabled=not available or own_bar.value<=0
 	energy_bar.visible=active
 	if active:energy_bar.value=minf(100.0,energy_sample+maxf(0.0,float(now-energy_at)/1000.0)*8.0)
@@ -245,5 +242,5 @@ func _refresh()->void:
 	guard_button.visible=active
 	signature_button.disabled=strike.disabled or now<signature_at or energy_bar.value<30
 	guard_button.disabled=strike.disabled or now<guard_at or energy_bar.value<25
-	signature_button.text=signature_name+" (%ds)" % ceili(float(signature_at-now)/1000.0) if now<signature_at else signature_name
-	guard_button.text="Guard (%ds)" % ceili(float(guard_at-now)/1000.0) if now<guard_at else "Guard"
+	signature_button.text=signature_name+" (%ds)" % ceili(float(signature_at-now)/1000.0) if now<signature_at else "2 · "+signature_name
+	guard_button.text="Guard (%ds)" % ceili(float(guard_at-now)/1000.0) if now<guard_at else "3 · Guard"
