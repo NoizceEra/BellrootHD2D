@@ -1,7 +1,7 @@
  "use strict";
 // Private server adapter, never an admission packet. Uses a trusted resolver.
 const {performance}=require("node:perf_hooks");
-const {PROTOCOL,createExteriorAuthority}=require("./exterior_pvp_candidate");
+const {PROTOCOL,allowed,createExteriorAuthority}=require("./exterior_pvp_candidate");
 function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=Date.now,matchActive=()=>false}){
  const sessions=new WeakMap(),inflight=new Set(),authority=createExteriorAuthority({now}),instances=new Map(),generations=new WeakMap(),accountLeases=new Map(),characterLeases=new Map();
  function instance(s){
@@ -18,7 +18,10 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
   sessions.delete(p);authority.forget(p)
  }
  function leased(p){const e=sessions.get(p);return !!e&&accountLeases.get(e.session.accountId)===p&&characterLeases.get(e.session.characterId)===p}
- function arena(p){return leased(p)&&authority.arena(p)}
+ function validGrant(g,account,character,instance,region){
+  return !!g&&g.authenticated===true&&g.protocol===PROTOCOL&&g.accountId===account&&g.characterId===character&&g.instanceId===instance&&Number.isFinite(g.expiresAt)&&g.expiresAt>now()&&g.alive===true&&g.inCombat===false&&allowed(g,region);
+ }
+ function arena(p){const e=sessions.get(p);return leased(p)&&e.grant.expiresAt>now()&&allowed(e.grant,e.inst.map)&&authority.arena(p)}
  async function handle(p,msg,current){
   if(!p?.accountId||!p.characterId||typeof current!=="function"||!current())return deny("unauthorized");
   const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch;
@@ -33,7 +36,7 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
     const session=await resolve(account,character);
     if(!live())return null;
     if(!session||session.accountId!==account||session.characterId!==character||session.protocol!==PROTOCOL||session.authenticated!==true){forget(p);return deny("unauthorized")}
-    const s=store.read(session);if(!s){forget(p);return deny("unauthorized")}
+    const s=store.read(session);if(!s||!validGrant(session,account,character,s.instanceId,s.region)){forget(p);return deny("unauthorized")}
     for(const owner of [accountLeases.get(account),characterLeases.get(character)]){
      if(owner&&owner!==p){
       const old=sessions.get(owner);
@@ -43,16 +46,18 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
     }
     const previous=sessions.get(p);
     if(previous&&previous.epoch===epoch&&matchActive(p))return deny("match_active");
-    const inst=instance(s);forget(p);generation=generations.get(p);sessions.set(p,{session,epoch,at:clock(),inst,current:live});accountLeases.set(account,p);characterLeases.set(character,p);
+    const inst=instance(s);forget(p);generation=generations.get(p);sessions.set(p,{session,grant:{...session},epoch,at:clock(),inst,current:live});accountLeases.set(account,p);characterLeases.set(character,p);
     return publish(p,s,live);
    }
    const e=sessions.get(p);
    if(!e||e.epoch!==epoch||!leased(p))return deny("snapshot_required");
    const verified=await resolve(account,character);
    if(!live())return null;
-   if(!verified||verified.authenticated!==true||verified.protocol!==PROTOCOL||verified.accountId!==account||verified.characterId!==character||verified.instanceId!==e.session.instanceId){forget(p);return deny("unauthorized")}
+   if(!validGrant(verified,account,character,e.session.instanceId,e.inst.map)){forget(p);return deny("unauthorized")}
+   e.grant={...verified};
    if(msg.type==="exterior_travel"){
     if(matchActive(p))return deny("match_active");
+    if(!allowed(e.grant,msg.target))return deny("locked_destination");
     const r=store.travel(e.session,msg);if(!r.ok)return r;
     e.at=clock();return publish(p,store.read(e.session),live);
    }
@@ -81,7 +86,8 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
   try{
    const s=await resolve(p.accountId,p.characterId);
    if(sessions.get(p)!==e)return false;
-   if(!current()||p.selectionEpoch!==e.epoch||!s||s.authenticated!==true||s.protocol!==PROTOCOL||s.accountId!==p.accountId||s.characterId!==p.characterId||s.instanceId!==e.session.instanceId||!store.read(e.session)){forget(p);return false}
+   if(!current()||p.selectionEpoch!==e.epoch||!validGrant(s,p.accountId,p.characterId,e.session.instanceId,e.inst.map)||!store.read(e.session)){forget(p);return false}
+   e.grant={...s};
    return true;
   }catch{if(sessions.get(p)===e)forget(p);return false}
  }

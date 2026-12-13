@@ -67,3 +67,19 @@ test("exterior admission allows only one live lease per account and character",a
   t.forget(a);assert(t.arena(b));t.forget(b);assert(!t.arena(b));
  }finally{store.close()}
 });
+
+test("current trusted grant revocation and expiry deny previously persisted permission",async()=>{
+ const data=require("../content/exterior_pvp_collision_candidate.json"),[x,,z]=data.regions[IDS[2]].arena;
+ let now=1000;
+ const store=new ExteriorStore(":memory:",{clock:()=>now}),p={accountId:"a",characterId:"c",selectionEpoch:1};
+ const s={...p,authenticated:true,protocol:PROTOCOL,instanceId:"shared#1",campaignComplete:true,briarwoodSurveyComplete:true,alive:true,inCombat:false,revision:0,region:IDS[2],position:{x:x+1,z:z+1},expiresAt:10000};
+ let grant={...s};const t=createExteriorTransport({store,resolve:async()=>grant,now:()=>now,clock:()=>now});
+ try{
+  assert(store.admit(s));const req={type:"exterior_snapshot",protocol:PROTOCOL};
+  assert((await t.handle(p,req,()=>true)).ok);assert(t.arena(p));
+  grant={...s,briarwoodSurveyComplete:false};assert.equal(await t.revalidate(p,()=>true),false);assert(!t.arena(p));
+  grant={...s,expiresAt:1200};assert((await t.handle(p,req,()=>true)).ok);assert(t.arena(p));
+  now=1200;assert(!t.arena(p));assert.equal(await t.revalidate(p,()=>true),false);
+  grant={...s,campaignComplete:false};assert.equal((await t.handle(p,req,()=>true)).code,"unauthorized");
+ }finally{t.forget(p);store.close()}
+});
