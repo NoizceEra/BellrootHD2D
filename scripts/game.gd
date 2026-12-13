@@ -363,10 +363,15 @@ func craft_rain_bell() -> bool:
 	flags.wood -= Data.RAIN_BELL.wood
 	flags.silver -= Data.RAIN_BELL.silver
 	flags.rain_bell = true
+	if not save_game():
+		flags.wood += Data.RAIN_BELL.wood
+		flags.silver += Data.RAIN_BELL.silver
+		flags.rain_bell = false
+		hud.toast("The Rain Bell could not be saved. Materials retained.")
+		return false
 	sfx.play("bell")
 	hud.banner("Rain Bell crafted", "It will answer at the tower gate")
 	update_world()
-	save_game()
 	return true
 
 func gather_murmur(i: int) -> bool:
