@@ -9,6 +9,12 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"reedwatch_circlet": {"name": "Reedwatch Circlet", "kind": "gear", "slot": "head", "tier": 0, "req": 3, "icon": "head_0", "rarity": 1, "value": 150, "stats": {"ward": 0.025, "hp": 0.025}, "desc": "A reed braid worn by the lantern watch on wet nights."},
+	"wayfarer_grips": {"name": "Wayfarer Grips", "kind": "gear", "slot": "gloves", "tier": 0, "req": 4, "icon": "gloves_0", "rarity": 1, "value": 170, "stats": {"ward": 0.025, "haste": 0.02}, "desc": "Soft grips for carrying supplies along the lower roads."},
+	"fogglass_pendant": {"name": "Fogglass Pendant", "kind": "gear", "slot": "amulet", "tier": 1, "req": 12, "icon": "amulet_1", "rarity": 2, "value": 460, "stats": {"ward": 0.055, "cost": 0.035}, "desc": "A mist-polished pendant that steadies a traveler in unfamiliar fog."},
+	"rimeward_wrap": {"name": "Rimeward Wrap", "kind": "gear", "slot": "head", "tier": 1, "req": 18, "icon": "head_1", "rarity": 2, "value": 480, "stats": {"hp": 0.07, "ward": 0.025}, "desc": "A lined wrap made for the Rimeshelf watch."},
+	"skywright_grips": {"name": "Skywright Grips", "kind": "gear", "slot": "gloves", "tier": 2, "req": 26, "icon": "gloves_2", "rarity": 3, "value": 1150, "stats": {"haste": 0.06, "cost": 0.065}, "desc": "A kite rigger’s gloves for careful adjustments in high winds."},
+	"rootward_locket": {"name": "Rootward Locket", "kind": "gear", "slot": "amulet", "tier": 2, "req": 30, "icon": "amulet_2", "rarity": 3, "value": 1230, "stats": {"ward": 0.065, "hp": 0.07}, "desc": "A small keepsake carried on long journeys between the branches."},
 	"loose_slate_cog": {"name":"Loose Slate Cog","kind":"material","icon":"loose_slate_cog","rarity":1,"value":7,"desc":"A roof-slate gear fallen from a Cobblepeck's brass winding pin."},
 	"comb_plume": {"name":"Comb Plume","kind":"material","icon":"comb_plume","rarity":3,"value":34,"desc":"A cobalt plume with gold flecks shed by the Thundercomb Roc."},
 	"glasslily_film": {"name":"Glasslily Film","kind":"material","icon":"glasslily_film","rarity":2,"value":25,"desc":"A thin lilac sheet left floating in a Lilyglass Lurker's wake."},
@@ -170,6 +176,12 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["forge", "reedwatch_circlet", 1, {"wickthread": 3, "bark": 2}, 38],
+	["forge", "wayfarer_grips", 1, {"wickthread": 3, "pith": 2}, 40],
+	["forge", "fogglass_pendant", 1, {"mist": 6, "shard": 3}, 110],
+	["forge", "rimeward_wrap", 1, {"rime_quill": 6, "feather": 3}, 120],
+	["forge", "skywright_grips", 1, {"kite_membrane": 6, "kite_silk": 3}, 260],
+	["forge", "rootward_locket", 1, {"bark": 9, "echo_knot": 6, "shard": 3}, 300],
 	["cauldron", "budbell_tea", 1, {"pealpetal": 2}, 3],
 	["forge", "millfelt_wrap", 1, {"sifted_down": 1}, 3],
 	["forge", "rainwick_wrap", 1, {"wickthread": 3, "bark": 1}, 28],
@@ -516,7 +528,8 @@ static func describe(id: String) -> String:
 		parts.append("+%d%% %s" % [roundi(it.stats[key] * 100.0), STAT_NAMES[key]])
 	if it.has("req"):
 		parts.push_front("Level %d" % it.req)
-	return "%s slot: %s" % [SLOTS[it.slot], ", ".join(parts)]
+	var summary: String = "%s slot: %s" % [SLOTS[it.slot], ", ".join(parts)]
+	return summary+" — "+str(it.desc) if it.has("desc") else summary
 
 ## No stack of gear, songs and talents goes past these.
 const CAPS := {"power": 0.8, "hp": 0.7, "ward": 0.4, "haste": 0.3, "cost": 0.35, "speed": 0.3, "crit": 0.4}

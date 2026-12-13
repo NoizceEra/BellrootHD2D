@@ -1653,7 +1653,7 @@ func _lebellia()->void:
 		_button(body,"Close",close,120.0)
 		return
 	hud._heading(body,str(n.name)+" • "+str(n.role),19,Color("ffe08a"))
-	_text(body,Lebellia.Story.SPEECH.get(id,"Welcome to the capital."),14,Color("f4ead4"),340.0)
+	_text(body,Lebellia.Story.witness(id,game.flags),14,Color("f4ead4"),340.0)
 	if id in ["guide","crown","archive"]:
 		hud._heading(body,"THE CHARTER OF OPEN ROADS",17,Color("ffe08a"))
 		_text(body,Lebellia.Story.stage(game.flags)+" • "+str(Lebellia.Story.count(game.flags))+"/3 charter testimonies",13,Color("bfe8c0"),340.0)

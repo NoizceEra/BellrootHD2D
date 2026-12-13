@@ -469,13 +469,16 @@ func sell(id: String) -> bool:
 	return true
 
 func craft(recipe: Array) -> bool:
+	var previous:Dictionary=game.flags.duplicate(true)
 	if not Items.craft(game.flags, recipe):
 		return game._deny("Missing ingredients")
+	if not game.save_game():
+		game.flags=previous
+		return game._deny("Craft could not be saved. Ingredients and Chimes retained.")
 	game.sfx.play("bell")
 	var item: Dictionary = Items.ITEMS[recipe[1]]
 	var action := "Forged" if recipe[0] == "forge" else ("Refined" if item.get("refined", false) else "Brewed")
 	game.say("%s %s x%d" % [action, item.name, recipe[2]])
-	game.save_game()
 	return true
 
 func dismantle(id: String) -> bool:

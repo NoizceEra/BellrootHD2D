@@ -29,6 +29,25 @@ static func welcome(flags:Dictionary)->String:
 	if flags.get("chorus",false):return "Four local bells ring again. The council would like to hear what you witnessed, without claiming the Great Bell has been repaired."
 	if flags.get("done",false):return "Chimecross has rain again. Bring what you learned to the archive; the other bells still need attention."
 	return "Welcome, traveler. Elder Wren's work in Chimecross remains yours to finish. Our city is open to you even before that."
+# Read-only witness responses: prior discoveries change the local payoff,
+# not the underlying testimony IDs or campaign authorization.
+static func witness(id:String,flags:Dictionary)->String:
+	var base:String=SPEECH.get(id,"Welcome to the capital.")
+	if not VOICES.has(id) and id!="watch":return base
+	if not M24.complete(flags):return base
+	match id:
+		"guide":
+			return "Our charter promises a road home. Your repaired lantern crossing has kept that promise for Chimecross. Now hear how the council and archive maintain roads beyond our square."
+		"crown":
+			return "The council thanks the roadkeepers who made the crossing safe. We can agree on safe passage even when our histories disagree. The independent kingdoms retain their own calendars."
+		"archive":
+			return "The resonance mark at the crossing differs from its local ledger. We record the observation beside the old account, not in its place. That difference is a question, not proof of what broke the Great Bell."
+		"watch":
+			if count(flags)==VOICES.size():
+				return "Your crossing report and the three charter testimonies are enough for a survey briefing. We have reports of abandoned waymarkers below. We do not yet know why the reports disagree."
+			return "The crossing is safe. Before we send anyone beneath the branches, hear the charter, council and archive accounts. A survey must start with evidence."
+	return base
+
 static func count(flags:Dictionary)->int:
 	var seen:Array=flags.get("testimonies",[])
 	var n:=0
