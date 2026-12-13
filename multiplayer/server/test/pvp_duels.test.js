@@ -66,6 +66,7 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
  const old=process.env.BELLROOT_PVP_DUELS_ENABLED;process.env.BELLROOT_PVP_DUELS_ENABLED="1";
  const oldCompetitive=process.env.BELLROOT_PVP_COMPETITIVE_ENABLED;process.env.BELLROOT_PVP_COMPETITIVE_ENABLED="1";
  const oldGuild=process.env.BELLROOT_PVP_GUILD_ENABLED;process.env.BELLROOT_PVP_GUILD_ENABLED="1";
+ const oldTournament=process.env.BELLROOT_PVP_TOURNAMENT_ENABLED;process.env.BELLROOT_PVP_TOURNAMENT_ENABLED="1";
  const records=new Map(),saved=[];
  const repository={
   ensureAccount:async(_,subject)=>subject,
@@ -88,7 +89,7 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   const w=new WebSocket(url);sockets.push(w);w.events=[];w.on("message",raw=>w.events.push(JSON.parse(String(raw))));
   await new Promise((r,j)=>{w.once("open",r);w.once("error",j)});
   send(w,"join",{name,class_id:"bow",oidc_token:name,movement_protocol:"input_v1"});
-  const welcome=await until(w,m=>m.type==="welcome");assert.ok(welcome.features.includes("practice_duels_v1"));assert.ok(welcome.features.includes("pvp_guild_v1"));
+  const welcome=await until(w,m=>m.type==="welcome");assert.ok(welcome.features.includes("practice_duels_v1"));assert.ok(welcome.features.includes("pvp_guild_v1"));assert.ok(welcome.features.includes("pvp_tournament_v1"));
   await until(w,m=>m.type==="account_ready");
   send(w,"character_select",{character_id:"char_"+name});await until(w,m=>m.type==="character_selected");await until(w,m=>m.type==="progression_state");
   return [w,welcome.id];
@@ -131,11 +132,24 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   await queued("team2",[a,fern,c,lily]);
   await queued("team3",[a,fern,c,lily,ash,oak]);
   await queued("guild2",[a,fern,c,lily]);
+  const entrants=[a,fern,c,lily];
+  for(const w of entrants){send(w,"duel_queue_join",{mode:"tournament4"});await until(w,m=>m.type==="duel_queue_state"&&m.queued===true)}
+  const semis=await Promise.all(entrants.map(w=>until(w,m=>m.type==="duel_start"&&m.mode==="tournament4")));
+  assert.equal(new Set(semis.map(x=>x.duel_id)).size,2);
+  await new Promise(r=>setTimeout(r,RULES.countdown+80));
+  send(fern,"duel_surrender",{duel_id:semis[1].duel_id});send(lily,"duel_surrender",{duel_id:semis[3].duel_id});
+  const finals=await Promise.all([a,c].map(w=>until(w,m=>m.type==="duel_start"&&m.mode==="tournament4")));
+  assert.equal(finals[0].duel_id,finals[1].duel_id);
+  await new Promise(r=>setTimeout(r,RULES.countdown+80));
+  send(c,"duel_surrender",{duel_id:finals[1].duel_id});
+  const champions=await Promise.all(entrants.map(w=>until(w,m=>m.type==="duel_tournament_end")));
+  assert(champions.every(m=>m.reason==="complete"&&m.champion==="Moss"));
  }finally{
   for(const w of sockets)w.terminate();await world.close();await new Promise(r=>server.close(r));
   if(old===undefined)delete process.env.BELLROOT_PVP_DUELS_ENABLED;else process.env.BELLROOT_PVP_DUELS_ENABLED=old;
   if(oldCompetitive===undefined)delete process.env.BELLROOT_PVP_COMPETITIVE_ENABLED;else process.env.BELLROOT_PVP_COMPETITIVE_ENABLED=oldCompetitive;
   if(oldGuild===undefined)delete process.env.BELLROOT_PVP_GUILD_ENABLED;else process.env.BELLROOT_PVP_GUILD_ENABLED=oldGuild;
+  if(oldTournament===undefined)delete process.env.BELLROOT_PVP_TOURNAMENT_ENABLED;else process.env.BELLROOT_PVP_TOURNAMENT_ENABLED=oldTournament;
  }
 });
 
@@ -236,5 +250,61 @@ test("private exterior arena authority allows a trusted match, revokes on stale 
   const effects=out.filter(e=>e.type==="duel_effect");assert.equal(effects.length,2);assert(effects.every(e=>e.ws!==c.id&&e.damage===20&&e.target_id===b.id));
   assert.equal(out.filter(e=>e.type==="duel_state"&&e.ws===b.id).at(-1).hp,80);
   b.selectionEpoch++;d.tick();assert.equal(d.stats().matches,0);assert.equal(out.filter(e=>e.type==="duel_end").at(-1).reason,"unavailable");
+ }
+});
+
+test("integrated tournament completes semifinals and final through server combat",async()=>{
+ let now=10000;const inst={map:"chimecross"},everyone=new Map(),out=[];
+ const ps=["a","b","c","d"].map((id,i)=>({id,name:id,accountId:id,characterId:id,joined:true,mode:"input_v1",inst,x:-30+(i%2)*2,z:19,classId:"bow"}));
+ for(const p of ps)everyone.set(p.id,p);
+ const d=createDuels({enabled:true,competitive:true,tournaments:true,everyone,ready:()=>true,send:(ws,data)=>out.push({ws,...data}),clock:()=>now});
+ const send=(p,type,extra={})=>d.handle(p.id,p,{type,...extra});
+ const last=(p,type)=>out.filter(e=>e.ws===p.id&&e.type===type).at(-1);
+ for(const p of ps)await send(p,"duel_queue_join",{mode:"tournament4"});
+ assert.equal(d.stats().matches,2);now+=RULES.countdown;
+ await send(ps[1],"duel_surrender",{duel_id:last(ps[1],"duel_start").duel_id});
+ assert(d.active(ps[0]));await send(ps[0],"duel_queue_join",{mode:"ranked"});assert.equal(last(ps[0],"duel_error").code,"queue_unavailable");
+ await send(ps[3],"duel_surrender",{duel_id:last(ps[3],"duel_start").duel_id});
+ assert.equal(d.stats().matches,1);const final=last(ps[0],"duel_start");assert.equal(final.duel_id,last(ps[2],"duel_start").duel_id);
+ now+=RULES.countdown;await send(ps[2],"duel_surrender",{duel_id:final.duel_id});
+ assert.equal(d.stats().matches,0);assert(ps.every(p=>!d.active(p)));
+ assert.equal(last(ps[0],"duel_tournament_end").champion,"a");
+});
+test("actual duel tactics snapshot the calling and cannot forge costs or bypass cooldown",async()=>{
+ const f=fixture();f.a.classId="bow";const id=await f.start();
+ f.advance(RULES.countdown);
+ await f.send(f.a,"duel_tactic",{duel_id:id,cost:0});assert.equal(f.last("duel_error").code,"invalid_duel_action");
+ await f.send(f.a,"duel_tactic",{duel_id:id});assert.equal(f.last("duel_state","a").energy,80);
+ f.a.classId="hammer";f.advance(RULES.cooldown);await f.send(f.a,"duel_strike",{duel_id:id});assert.equal(f.last("duel_state","b").hp,75);
+ assert.equal(f.last("duel_state","a").tactic,"Briar Mark");
+});
+
+test("private persistent transport drives real duel authority in all three exterior regions",async()=>{
+ const {ExteriorStore}=require("../exterior_pvp_store_candidate"),{createExteriorTransport}=require("../exterior_pvp_transport_candidate"),{PROTOCOL,IDS}=require("../exterior_pvp_candidate");
+ const data=require("../content/exterior_pvp_collision_candidate.json");
+ for(const region of IDS){
+  let now=10000;const everyone=new Map(),out=[],store=new ExteriorStore(":memory:",{clock:()=>now}),records=new Map();
+  const [x,,z]=data.regions[region].arena;
+  const players=["a","b"].map((id,i)=>({id,name:id,accountId:id,characterId:"c"+id,selectionEpoch:1,joined:true,mode:"input_v1",classId:"bow",x:x+i,z:z+1}));
+  let d;
+  const t=createExteriorTransport({store,resolve:async a=>records.get(a),clock:()=>now,now:()=>now,matchActive:p=>d?.active(p)});
+  d=createDuels({enabled:true,everyone,send:(ws,data)=>out.push({ws,...data}),ready:()=>true,arenaCheck:t.arena,clock:()=>now});
+  const send=(p,type,extra={})=>d.handle(p.id,p,{type,...extra});
+  try{
+   for(const p of players){
+    const s={authenticated:true,protocol:PROTOCOL,accountId:p.accountId,characterId:p.characterId,instanceId:"shared#1",campaignComplete:true,briarwoodSurveyComplete:true,alive:true,inCombat:false,revision:0,region,position:{x:p.x,z:p.z},expiresAt:100000};
+    assert(store.admit(s));records.set(p.accountId,s);everyone.set(p.id,p);
+    assert((await t.handle(p,{type:"exterior_snapshot",protocol:PROTOCOL},()=>true)).ok);
+   }
+   const [a,b]=players;
+   assert.equal(a.inst,b.inst);
+   await send(a,"duel_challenge",{target_id:b.id});const i=out.find(e=>e.type==="duel_invite");
+   await send(b,"duel_accept",{invite_id:i.invite_id});const m=out.find(e=>e.type==="duel_start").duel_id;
+   assert.equal((await t.handle(a,{type:"exterior_travel",target:IDS[1],revision:0,requestId:"r"},()=>true)).code,"match_active");
+   now+=RULES.countdown;
+   await send(a,"duel_strike",{duel_id:m});assert.equal(out.filter(e=>e.type==="duel_state"&&e.ws==="b").at(-1).hp,80);
+   for(let n=0;n<4;n++){now+=RULES.cooldown;await send(a,"duel_strike",{duel_id:m})}
+   assert.equal(out.filter(e=>e.type==="duel_end").at(-1).winner_id,"a");assert(!d.active(a));
+  }finally{for(const p of players)t.forget(p);store.close()}
  }
 });

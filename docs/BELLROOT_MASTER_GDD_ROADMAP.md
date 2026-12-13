@@ -315,6 +315,9 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — guild competition and private exterior persistence (2026-12-13)
 - Three parallel streams added server match roster/timer, opt-in verified guild 2v2 and private revision-controlled exterior persistence. 29/29 local server tests, 38/38 native panel, 10/10 standalone view, 20/20 existing regressions. Formal full-client/hosted, trusted campaign admission and production storage gates remain open. See [PvP ledger](PVP_DUELS.md).
 
+### PvP checkpoint — tactical arts, tournament and exterior transport (2026-12-13)
+- Three isolated streams delivered five tactical arts, session tournament and private exterior transport. 38/38 server, 43/43 panel, 14/14 input, 20/20 existing regression checks. Live fixture sockets completed tournament; private persisted adapter exercised knockout in three regions. Public admission and actual full-game/hosted acceptance remain open. See [PvP ledger](PVP_DUELS.md).
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.

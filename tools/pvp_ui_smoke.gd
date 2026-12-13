@@ -99,5 +99,18 @@ func _run()->void:
 	check(ui.match_view.visible and "Fern" in ui.match_view.roster_label.text and "01:30" in ui.match_view.clock_label.text,"server roster and clock")
 	ui.apply_packet({"type":"duel_end","reason":"time_limit"})
 	check(not ui.match_view.visible,"roster cleanup")
+	ui.enable_tournament_mode()
+	ui.enable_tournament_mode()
+	check(ui.mode_names.count("tournament4")==1,"tournament capability idempotent")
+	ui.apply_packet({"type":"duel_tournament_state","round":"semifinals"})
+	check(ui.tournament_active and not ui.challenge.visible,"tournament reservation")
+	ui.apply_packet({"type":"duel_start","duel_id":"t","hp":100,"opponent_hp":100,"energy":100,"tactic":"Briar Mark","tactic_cost":20})
+	ui.ready_at=0
+	ui.next_strike=0
+	check(ui.cast_slot(3) and sent[-1].type=="duel_tactic","tactical slot intent")
+	ui.apply_packet({"type":"duel_end","reason":"knockout"})
+	check(ui.tournament_active and not ui.challenge.visible,"reserved between rounds")
+	ui.apply_packet({"type":"duel_tournament_end","reason":"complete","champion":"Moss"})
+	check(not ui.tournament_active and "Moss" in ui.notice.text,"champion and cleanup")
 	print("PVP_UI ",checks," checks, ",failures," failures")
 	quit(1 if failures else 0)

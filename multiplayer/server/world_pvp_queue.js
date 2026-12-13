@@ -1,5 +1,5 @@
  "use strict";
-const MODES=Object.freeze({ranked:2,team2:4,team3:6});
+const MODES=Object.freeze({ranked:2,team2:4,team3:6,tournament4:4});
 function createQueue({valid,blocked,start,send,clock=Date.now,rating=()=>1000,max=100}){
  const entries=new Map();let draining=false,dirty=false;
  const status=(e,message,queued=false)=>send(e.ws,{type:"duel_queue_state",mode:e.mode,message,queued});

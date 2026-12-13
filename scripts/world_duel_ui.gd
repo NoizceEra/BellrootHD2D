@@ -24,6 +24,11 @@ var decline:Button
 var strike:Button
 var signature_button:Button
 var guard_button:Button
+var tactic_button:Button
+var tactic_at:=0
+var tactic_cost:=0
+var tactic_name:="Tactical art"
+var tournament_active:=false
 var energy_bar:ProgressBar
 var energy_sample:=100.0
 var energy_at:=0
@@ -103,6 +108,7 @@ func _ready()->void:
 	strike=_button(box,"Practice strike",func():cast_slot(0))
 	signature_button=_button(box,"Signature art",func():cast_slot(1))
 	guard_button=_button(box,"Guard",func():cast_slot(2))
+	tactic_button=_button(box,"Tactical art",func():cast_slot(3))
 	surrender=_button(box,"Surrender",func():
 		if not match_id.is_empty():requested.emit({"type":"duel_surrender","duel_id":match_id}))
 	set_context(false,false,{})
@@ -132,8 +138,13 @@ func enable_guild_mode()->void:
 		mode_names.append("guild2")
 		mode_picker.add_item("Guild vs Guild 2v2")
 
+func enable_tournament_mode()->void:
+	if not "tournament4" in mode_names:
+		mode_names.append("tournament4")
+		mode_picker.add_item("Four-player tournament")
+
 func cast_slot(slot:int)->bool:
-	var route:=InputRoute.route(not match_id.is_empty(),slot,available,arena,own_bar.value,Time.get_ticks_msec(),ready_at,next_strike,energy_bar.value,signature_at,guard_at)
+	var route:=InputRoute.route(not match_id.is_empty(),slot,available,arena,own_bar.value,Time.get_ticks_msec(),ready_at,next_strike,energy_bar.value,signature_at,guard_at,tactic_at,tactic_cost)
 	if not str(route.action).is_empty():
 		next_strike=Time.get_ticks_msec()+900
 		requested.emit({"type":route.action,"duel_id":match_id})
@@ -152,6 +163,7 @@ func set_context(enabled:bool,inside:bool,nearby:Dictionary)->void:
 	toggle.visible=enabled
 	if not enabled:
 		match_view.reset()
+		tournament_active=false
 		queued=false
 		panel.hide()
 		invite_id=""
@@ -173,6 +185,15 @@ func apply_packet(data:Dictionary)->void:
 		"duel_queue_state":
 			queued=bool(data.get("queued",false))
 			notice.text=str(data.get("message","Queue updated"))
+		"duel_tournament_state":
+			tournament_active=true
+			if match_id.is_empty():
+				notice.text="Tournament · "+str(data.get("round","")).replace("_"," ")
+				panel.show()
+		"duel_tournament_end":
+			tournament_active=false
+			queued=false
+			notice.text="Tournament champion: "+str(data.get("champion","")) if data.get("reason")=="complete" else "Tournament cancelled."
 		"duel_ladder":
 			var personal:Dictionary=data.get("personal",{})
 			var scope_text: String = "Season "+str(data.get("season",""))+" standings" if data.get("scope")=="seasonal" else "Session standings (reset on restart)"
@@ -202,6 +223,9 @@ func apply_packet(data:Dictionary)->void:
 			signature_at=energy_at+clampi(int(data.get("signature_ready_ms",0)),0,5000)
 			guard_at=energy_at+clampi(int(data.get("guard_ready_ms",0)),0,6000)
 			signature_name=str(data.get("signature","Signature art"))
+			tactic_name=str(data.get("tactic","Tactical art"))
+			tactic_cost=clampi(int(data.get("tactic_cost",0)),0,100)
+			tactic_at=energy_at+clampi(int(data.get("tactic_ready_ms",0)),0,12000)
 			notice.text="Sparring with "+str(data.get("opponent","Rival"))+" · no campaign damage"
 			if str(data.get("mode","practice")) in ["team2","team3","guild2"]:
 				notice.text="Team %d · %d vs %d remaining\nNearest rival: %s" % [match_team+1,int(data.get("team_alive",0)),int(data.get("rival_alive",0)),str(data.get("opponent","Rival"))]
@@ -229,12 +253,12 @@ func _refresh()->void:
 		notice.text="Challenge expired."
 	var active:=not match_id.is_empty()
 	var incoming:=not invite_id.is_empty()
-	target.visible=not active and not incoming and not queued
-	challenge.visible=not active and not incoming and not queued
-	mode_picker.visible=competitive_enabled and not active and not incoming and not queued
+	target.visible=not active and not incoming and not queued and not tournament_active
+	challenge.visible=target.visible
+	mode_picker.visible=competitive_enabled and target.visible
 	queue_join.visible=mode_picker.visible
 	queue_join.disabled=not competitive_enabled or not available or not arena
-	queue_leave.visible=competitive_enabled and queued and not active
+	queue_leave.visible=competitive_enabled and (queued or tournament_active) and not active
 	ladder_button.visible=competitive_enabled and not active and not incoming
 	ladder_button.disabled=not available or not arena
 	challenge.disabled=not available or not arena or ids.is_empty()
@@ -255,3 +279,6 @@ func _refresh()->void:
 	guard_button.disabled=strike.disabled or now<guard_at or energy_bar.value<25
 	signature_button.text=signature_name+" (%ds)" % ceili(float(signature_at-now)/1000.0) if now<signature_at else "2 · "+signature_name
 	guard_button.text="Guard (%ds)" % ceili(float(guard_at-now)/1000.0) if now<guard_at else "3 · Guard"
+	tactic_button.visible=active and tactic_cost>0
+	tactic_button.disabled=strike.disabled or now<tactic_at or energy_bar.value<tactic_cost
+	tactic_button.text=tactic_name+" (%ds)" % ceili(float(tactic_at-now)/1000.0) if now<tactic_at else "4 · "+tactic_name

@@ -1035,11 +1035,11 @@ func duel_cast_slot(slot:int)->bool:
 func _duel_effect(data:Dictionary)->void:
 	if not duel_input_active() or str(data.get("duel_id",""))!=duel_id or not is_instance_valid(game) or not is_instance_valid(game.combat):return
 	var action:=str(data.get("action",""))
-	if action not in ["guard","strike","signature"]:return
+	if action not in ["guard","strike","signature","tactic"]:return
 	var id:=str(data.get("target_id",""))
 	var actor:Node3D=game.player if id==peer_id else peers.get(id)
 	if not is_instance_valid(actor):return
-	var color:=Color("#78c6df") if action=="guard" else (Color("#ffcf75") if action=="signature" else Color("#e59a84"))
+	var color:=Color("#78c6df") if action=="guard" else (Color("#ffcf75") if action=="signature" else (Color("#ba9ce5") if action=="tactic" else Color("#e59a84")))
 	game.combat.ring(actor.global_position,0.85 if action=="guard" else 0.55,color,0.30)
 
 func _receive(data: Dictionary) -> void:
@@ -1094,6 +1094,7 @@ func _receive(data: Dictionary) -> void:
 				duel_ui.competitive_enabled="pvp_queue_v1" in data.get("features",[])
 				if "pvp_ranked_season_v1" in data.get("features",[]):duel_ui.mode_picker.set_item_text(0,"Seasonal ranked 1v1")
 				if "pvp_guild_v1" in data.get("features",[]):duel_ui.enable_guild_mode()
+				if "pvp_tournament_v1" in data.get("features",[]):duel_ui.enable_tournament_mode()
 				if not is_instance_valid(duel_arena):
 					duel_arena=load("res://scripts/world_pvp_arena.gd").new()
 					add_child(duel_arena)
