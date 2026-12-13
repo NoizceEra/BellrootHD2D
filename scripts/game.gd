@@ -2156,6 +2156,18 @@ func quest_info() -> Array:
 		return ["Water Routes", "Open the sluices  %d/2\nNext: %s" % [f.sluices.size(), where], _item_pos("south" if not "south" in f.sluices else "north")]
 	return ["The Bell Tower", "Silence the drought", BOSS_AT]
 
+func _wren_priority() -> bool:
+	var distance: float = villager.global_position.distance_to(player.global_position)
+	if distance >= 2.2:return false
+	# Quest dialogue is otherwise intercepted by walking residents and recruits.
+	var due: bool = not flags.talked or (flags.warden and not flags.done) or (flags.done and not flags.chorus and flags.bells_restored.size() >= Data.GUARDIANS.size())
+	if not due:return false
+	var npc: String = town.nearby()
+	if npc != "" and player.global_position.distance_to(town.npc_position(npc)) < distance:return false
+	for ally in allies:
+		if not ally.recruited and party_count() < Data.PARTY_SIZE and player.global_position.distance_to(ally.global_position) < minf(1.8, distance):return false
+	return true
+
 func nearby_prompt() -> String:
 	if input_locked():
 		return ""
@@ -2239,6 +2251,7 @@ func nearby_prompt() -> String:
 		if flags.rain_bell:
 			return "The workbench smells of fresh shavings"
 		return "[E]  Craft the Rain Bell" if can_craft_rain() else "Rain Bell needs 3 Resonant Wood, 2 Cloudsilver"
+	if _wren_priority():return "[E]  Talk to Elder Wren"
 	var wild := wild_chorling()
 	if wild != "":
 		return "[E]  Offer a Dewberry" if flags.dew > 0 else "The %s sniffs for a Dewberry" % Data.CHORLINGS[wild].name
@@ -2323,6 +2336,9 @@ func interact() -> void:
 		return
 	if player.global_position.distance_to(WORKBENCH) < 2.2 and craft_rain_bell():
 		return
+	if _wren_priority():
+		_talk_wren()
+		return
 	if befriend():
 		return
 	if town.interact():
@@ -2354,6 +2370,9 @@ func interact() -> void:
 			return
 	if not wren_near:
 		return
+	_talk_wren()
+
+func _talk_wren() -> void:
 	var text := ""
 	if not flags.talked:
 		flags.talked = true
