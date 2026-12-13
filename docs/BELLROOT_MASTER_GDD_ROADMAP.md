@@ -343,6 +343,9 @@ These work packages are execution priorities, not promises of new regions, new b
 - Private native transcription control and negotiated capability implemented; native view and parse checks pass, 27/27 targeted server tests. Remaining public and hosted acceptance gates unchanged.
 - Owner-directed next phase after PvP: balance each existing chapter for payoff and mystery, unify narrative, deepen mature regional environments, diversify gear and wearables, validate the updated Chorling designs, and upgrade existing PvE using shared combat boundaries. See [narrative cohesion](NARRATIVE_COHESION_HANDOFF.md) and [equipment, Chorlings and living-world PvE](PVE_EQUIPMENT_LIVING_WORLD_HANDOFF.md). Planning only; no new chapter milestones or content activated.
 
+### PvP checkpoint — native transcription and unified world baseline (2026-12-13)
+- Actual signed native Preserve/Share 30/30, two durable PostgreSQL receipts; chapter checkpoint regression corrected, three runs 300/300; Chorling renewal 1080 frame checks and seven gear looks passed. Shared briefing/public route and hosted/device acceptance remain open. Next-phase narrative/gear/PvE implementation deferred.
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.

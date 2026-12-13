@@ -39,10 +39,12 @@ func verify_wren_step(key:String,earned:int)->void:
 	talk()
 	check(g.player.level==expected.x and g.player.xp==expected.y,"no duplicate "+key+" XP")
 func crossing_fault(q:String,accepting:bool)->void:
+	check(g.save_game(),"before crossing fault "+q)
+	# A successful checkpoint may update the gear album. Compare against the
+	# committed checkpoint, not an earlier in-memory snapshot.
 	var old:Dictionary=g.flags.duplicate(true)
 	var level:int=g.player.level
 	var xp:int=g.player.xp
-	check(g.save_game(),"before crossing fault "+q)
 	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"inject crossing fault "+q)
 	if accepting:check(not g.town.accept(q),"accept failure "+q)
 	else:check(not g.town.finish(q),"turn-in failure "+q)
