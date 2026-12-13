@@ -34,3 +34,15 @@ test("server transaction fences ownership and concurrent record replay",async()=
  assert.equal((await commit(repo,identity,req)).code,"stale_revision");
  assert.equal((await commit({read:async()=>{throw Error("offline")}},identity,req)).code,"storage_unavailable");
 });
+
+test("durable repository validates exact canonical transition before issuing SQL",async()=>{
+ const {createCampaignRepository}=require("../exterior_campaign_repository_candidate");
+ let calls=0;const repo=createCampaignRepository({query:async()=>{calls++;return {rowCount:1}}});
+ const s={...base(),proofId:"proof"},i={accountId:"a",characterId:"c",instanceId:"i"};
+ const req={revision:0,site:SITES[0][1]},next=advance(s,req);
+ assert.equal(await repo.compareAndSet(i,s,{...next,story:SITES.map(x=>x[1])},req),false);
+ assert.equal(await repo.compareAndSet({...i,accountId:"other"},s,next,req),false);
+ assert.equal(await repo.compareAndSet(i,s,next,{...req,site:"waystation"}),false);
+ assert.equal(calls,0);
+ assert(await repo.compareAndSet(i,s,next,req));assert.equal(calls,1);
+});

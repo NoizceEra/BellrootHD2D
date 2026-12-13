@@ -47,7 +47,7 @@ async function commit(repo,identity,req){
   const s=await repo.read(identity);
   if(!valid(s)||Object.keys(identity).some(k=>s[k]!==identity[k]))return deny("unauthorized");
   const next=advance(s,req);if(!next.ok)return next;
-  return await repo.compareAndSet(identity,s,next)?next:deny("stale_revision");
+  return await repo.compareAndSet(identity,s,next,req)?next:deny("stale_revision");
  }catch{return deny("storage_unavailable")}
 }
 module.exports={SITES,grant,advance,commit};
