@@ -8,6 +8,13 @@ var ui_enabled := true
 var streams := {}
 var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
+var settlement_ambience := AudioStreamPlayer.new()
+const SETTLEMENT_BEDS := {
+	"lebellia":"res://art/ambience/lebellia_settlement.ogg",
+	"willowmere":"res://art/ambience/willowmere_settlement.ogg",
+	"cloudgrove":"res://art/ambience/cloudgrove_settlement.ogg",
+	"root_hearth":"res://art/ambience/root_hearth_settlement.ogg"
+}
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
 const SETTLEMENT_TRACKS:={"campaign_finale":"res://art/ambience/campaign_finale.ogg","plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
@@ -53,6 +60,7 @@ func _ready() -> void:
 	}
 	add_child(music)
 	add_child(steps)
+	add_child(settlement_ambience)
 	music.stream = _regional_stream("village")
 	region_tracks.village = music.stream
 	_apply()
@@ -174,6 +182,7 @@ func _process(delta: float) -> void:
 			region_key = pending_region
 			music.stream = region_tracks[region_key]
 			music.play()
+			_select_settlement_bed(region_key)
 			fading_out = false
 		_apply()
 	elif fade < 1.0:
@@ -193,8 +202,22 @@ func footstep(zone: String) -> void:
 	steps.pitch_scale = randf_range(0.91,1.09)
 	steps.play()
 
+func _select_settlement_bed(key:String)->void:
+	settlement_ambience.stop()
+	settlement_ambience.stream=null
+	var path:String=SETTLEMENT_BEDS.get(key,"")
+	if path=="" or not ResourceLoader.exists(path):return
+	var bed:=load(path) as AudioStreamOggVorbis
+	if bed==null:return
+	bed.loop=true
+	settlement_ambience.stream=bed
+	_apply()
+	settlement_ambience.play()
+
 func _apply() -> void:
 	music.volume_db = linear_to_db(maxf(0.0001, volume * fade if music_on else 0.0))
+	# Subtle ambience follows the same master volume, regional fade and music mute.
+	settlement_ambience.volume_db = linear_to_db(maxf(0.0001,volume*fade*.42 if music_on else 0.0))
 
 func set_volume(v: float) -> void:
 	volume = v

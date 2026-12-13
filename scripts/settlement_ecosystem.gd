@@ -34,6 +34,32 @@ static func build(w:Node,id:String)->void:
 			resident.configure_ecosystem(i,str(route[0]) if id=="lebellia" else "")
 			if is_instance_valid(resident.sign):resident.sign.hide()
 		i+=1
+	# A second, bounded group of local citizens. Stable original circuits remain intact.
+	var Activity:=preload("res://scripts/settlement_activity_data.gd")
+	var layout:Dictionary={}
+	if id in ["lebellia","willowmere"]:
+		var path:String="res://content/regions/lebellia.json" if id=="lebellia" else "res://content/regions/willowmere_reedgate.json"
+		var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is Dictionary:layout=parsed
+	for row in Activity.records(id,Lite.on()):
+		if not Activity.clear(id,row,layout):continue
+		var key:="%s_activity_%02d"%[id,i]
+		var points:Array[Vector3]=Activity.points(row)
+		for k in points.size():points[k]+=center
+		Willow._resident(w,str(row[0]),points[0],"",key,points)
+		var resident:Node=w.get_node_or_null(key)
+		if resident!=null:
+			resident.configure_ecosystem(200+i,str(row[1]))
+			if is_instance_valid(resident.sign):resident.sign.hide()
+		i+=1
+	# Local fauna belongs to this streamed region and is not a gameplay actor.
+	if id in ["lebellia","willowmere","cloudgrove"]:
+		var viewer:Node3D=null
+		var options:Node=null
+		if is_instance_valid(w.game):
+			viewer=w.game.player
+			options=w.game.hud
+		preload("res://scripts/settlement_fauna.gd").attach(w as Node3D,id,Lite.on(),viewer,options)
 	# Local environmental details, no service or collision changes.
 	var spots:Array=[]
 	match id:
