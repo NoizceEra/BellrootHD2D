@@ -327,8 +327,10 @@ func _decorate_wave04(pattern: String, color: Color) -> void:
 				fall.tween_interval(winding * .38)
 				fall.tween_property(stone,"position:y",.13,winding*.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		"storm_stripes":
-			var l := _clip_to_pocket([Rules.quiet_stripe(float(profile.radius),float(profile.half_width),-1.0)])
-			var rr := _clip_to_pocket([Rules.quiet_stripe(float(profile.radius),float(profile.half_width),1.0)])
+			var left: Array[PackedVector2Array] = [Rules.quiet_stripe(float(profile.radius),float(profile.half_width),-1.0)]
+			var right: Array[PackedVector2Array] = [Rules.quiet_stripe(float(profile.radius),float(profile.half_width),1.0)]
+			var l := _clip_to_pocket(left)
+			var rr := _clip_to_pocket(right)
 			quiet_shapes = l if _area(l) > _area(rr) else rr
 			for poly in quiet_shapes:
 				_ground_shape(poly,Color("d6ffff"),.15,.54)
