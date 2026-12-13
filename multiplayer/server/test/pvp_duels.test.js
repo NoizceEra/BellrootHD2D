@@ -100,6 +100,9 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   send(b,"duel_accept",{invite_id:invite.invite_id});const start=await until(a,m=>m.type==="duel_start");await until(b,m=>m.type==="duel_start");
   send(c,"duel_strike",{duel_id:start.duel_id});assert.equal((await until(c,m=>m.type==="duel_error")).code,"no_duel");
   await new Promise(r=>setTimeout(r,RULES.countdown+80));
+  for(const type of ["encounter_strike","encounter_skill","world_interact","home_enter","dungeon_action","trade_offer"]){
+   send(a,type);assert.equal((await until(a,m=>m.type==="error"&&m.code==="duel_active")).code,"duel_active");
+  }
   send(a,"duel_strike",{duel_id:start.duel_id});assert.equal((await until(b,m=>m.type==="duel_state")).hp,80);
   for(let hp=60;hp>=20;hp-=20){
    await new Promise(r=>setTimeout(r,RULES.cooldown+30));
@@ -307,4 +310,22 @@ test("private persistent transport drives real duel authority in all three exter
    assert.equal(out.filter(e=>e.type==="duel_end").at(-1).winner_id,"a");assert(!d.active(a));
   }finally{for(const p of players)t.forget(p);store.close()}
  }
+});
+
+test("withdrawal while durable ranked admission is awaiting storage does not queue",async()=>{
+ let release,entered;const gate=new Promise(r=>release=r),ready=new Promise(r=>entered=r);
+ const p={id:"a",name:"A",accountId:"a",characterId:"c",joined:true,mode:"input_v1",inst:{map:"chimecross"},x:-30,z:19};
+ const everyone=new Map([["a",p]]),out=[];
+ const store={ready:async()=>true,standings:async()=>{entered();await gate;return {personal:{rating:1000},leaders:[]}}};
+ const d=createDuels({enabled:true,competitive:true,durableRanked:true,rankedStore:store,everyone,ready:()=>true,send:(_,m)=>out.push(m)});
+ const join=d.handle("a",p,{type:"duel_queue_join",mode:"ranked"});await ready;
+ await d.handle("a",p,{type:"duel_queue_leave"});release();await join;
+ assert.equal(d.stats().queued,0);assert(!out.some(m=>m.type==="duel_queue_state"&&m.queued));
+});
+test("character reselection during async challenge cannot resurrect an invitation",async()=>{
+ let release,entered;const gate=new Promise(r=>release=r),ready=new Promise(r=>entered=r),inst={map:"chimecross"};
+ const a={id:"a",name:"A",accountId:"a",characterId:"a",joined:true,mode:"input_v1",inst,x:-30,z:19,selectionEpoch:1},b={...a,id:"b",name:"B",accountId:"b",characterId:"b",x:-28};
+ const d=createDuels({enabled:true,everyone:new Map([["a",a],["b",b]]),ready:()=>true,blocked:async()=>{entered();await gate;return false},send:()=>{}});
+ const request=d.handle("a",a,{type:"duel_challenge",target_id:"b"});await ready;
+ d.forget(a);a.selectionEpoch++;release();await request;assert.equal(d.stats().invites,0);
 });
