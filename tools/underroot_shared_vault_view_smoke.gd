@@ -71,6 +71,21 @@ func _init() -> void:
 	check(V.prompt(current, Vector3.ZERO).is_empty(), "expired state has no prompt")
 	check(V.prompt(state(), Vector3(INF, 0, 0)).is_empty(), "non-finite location has no prompt")
 
+	var done:=state(3)
+	done.contribution=7
+	done.claimed=true
+	var site:=Vector3(12,0,4)
+	check(V.transcription_available(done,site,true,false),"claimed valid transcription")
+	check(not V.transcription_available(done,site,false,false),"disabled capability")
+	check(not V.transcription_available(done,site,true,true),"already recorded")
+	check(not V.transcription_available(done,Vector3.ZERO,true,false),"out of range")
+	check(not V.transcription_available(state(2),site,true,false),"incomplete vault")
+	for choice in ["preserve","share"]:
+		check(V.transcription_request(done,site,true,false,12,choice)=={"type":"underroot_transcribe","revision":12,"choice":choice},"exact choice packet")
+	check(V.transcription_request(done,site,true,false,12,"other").is_empty(),"invalid choice")
+	check(V.transcription_request(done,site,true,false,-1,"share").is_empty(),"invalid revision")
+	done.expired=true
+	check(not V.transcription_available(done,site,true,false),"expired vault")
 	if failures == 0:
 		print("underroot_shared_vault_view_smoke: PASS")
 	quit(failures)

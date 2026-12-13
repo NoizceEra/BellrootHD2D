@@ -1599,6 +1599,9 @@ var qa_exchange_enabled:=false
 var qa_economy_enabled:=false
 var qa_encounters_enabled:=false
 var qa_vault_enabled:=false
+var qa_transcription_enabled:=false
+var qa_transcription_recorded:=false
+var qa_transcription_dialog:AcceptDialog
 var qa_vault_state:Dictionary={}
 var qa_vault_refresh_at:=0
 const QA_VAULT=preload("res://scripts/underroot/shared_vault_view.gd")
@@ -1643,6 +1646,8 @@ func qa_begin(fixture:Dictionary)->bool:
 	game.refuge_shift=0
 	game.refuge_shift_timer=0.0
 	qa_vault_enabled=false
+	qa_transcription_enabled=false
+	qa_transcription_recorded=false
 	_qa_clear_vault()
 	qa_vault_refresh_at=0
 	qa_companions_enabled=false
@@ -1679,6 +1684,8 @@ func qa_end(reason:String="")->void:
 		qa_encounter_view.free()
 		qa_encounter_view=null
 	qa_vault_enabled=false
+	qa_transcription_enabled=false
+	qa_transcription_recorded=false
 	_qa_clear_vault()
 	qa_vault_refresh_at=0
 	qa_companions_enabled=false
@@ -1760,6 +1767,8 @@ func qa_companion_interact()->bool:
 	return _qa_request({"type":"underroot_companion","revision":qa_revision,"requestId":"companion_%s_%s" % [qa_revision,Time.get_ticks_msec()],"operation":action.operation,"target":action.target})
 
 func _qa_clear_vault()->void:
+	if is_instance_valid(qa_transcription_dialog):qa_transcription_dialog.queue_free()
+	qa_transcription_dialog=null
 	qa_vault_state.clear()
 	qa_vault_vitals.clear()
 	if is_instance_valid(qa_vault_actor):qa_vault_actor.free()
@@ -1801,13 +1810,43 @@ func _qa_apply_vault(data:Dictionary)->bool:
 
 func qa_vault_action()->Dictionary:
 	if not qa_vault_enabled or not qa_ready or qa_region!="underroot_vault" or not qa_pending.is_empty() or qa_vault_vitals.get("downed",false):return {}
-	return QA_VAULT.prompt(qa_vault_state,game.player.global_position-QA_ROUTES.CENTERS[qa_region])
+	var local:Vector3=game.player.global_position-QA_ROUTES.CENTERS[qa_region]
+	if QA_VAULT.transcription_available(qa_vault_state,local,qa_transcription_enabled,qa_transcription_recorded):
+		return {"operation":"transcribe","target":"","label":"Record the Vault transcription"}
+	return QA_VAULT.prompt(qa_vault_state,local)
 
 func qa_vault_interact(strike_only:bool=false)->bool:
 	if game.input_locked():return false
 	var action:=qa_vault_action()
 	if action.is_empty() or (strike_only and action.operation!="strike"):return false
+	if action.operation=="transcribe":
+		return _qa_open_transcription()
 	return _qa_request({"type":"underroot_vault","revision":qa_revision,"requestId":"vault_%s_%s" % [qa_revision,Time.get_ticks_msec()],"operation":action.operation,"target":action.target})
+
+func _qa_open_transcription()->bool:
+	if is_instance_valid(qa_transcription_dialog) and qa_transcription_dialog.visible:return true
+	var dialog:=AcceptDialog.new()
+	qa_transcription_dialog=dialog
+	dialog.title="The Lantern Vault"
+	dialog.dialog_text="UNAA-XII has recovered a transcription. Preserve the original record, or share a witness copy. Neither choice changes your combat power or travel eligibility."
+	dialog.get_ok_button().text="Not now"
+	dialog.add_button("Preserve",true,"preserve")
+	dialog.add_button("Share",true,"share")
+	dialog.custom_action.connect(func(choice:String):
+		dialog.hide()
+		if not qa_expedition or not qa_ready or qa_region!="underroot_vault" or not qa_pending.is_empty() or qa_vault_vitals.get("downed",false):return
+		var local:Vector3=game.player.global_position-QA_ROUTES.CENTERS[qa_region]
+		var packet:Dictionary=QA_VAULT.transcription_request(qa_vault_state,local,qa_transcription_enabled,qa_transcription_recorded,qa_revision,choice)
+		if not packet.is_empty():_qa_request(packet)
+	)
+	dialog.visibility_changed.connect(func():
+		if not dialog.visible:
+			if qa_transcription_dialog==dialog:qa_transcription_dialog=null
+			dialog.queue_free()
+	)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(400,180))
+	return true
 
 func qa_attack_nearest()->bool:
 	if qa_vault_enabled and qa_region=="underroot_vault":return qa_vault_interact(true)
@@ -1916,6 +1955,7 @@ func _qa_receive(data:Dictionary)->void:
 			peer_id=str(data.get("id",""))
 			qa_encounters_enabled="underroot_qa_encounters_v1" in data.get("features",[])
 			qa_vault_enabled="underroot_qa_vault_v1" in data.get("features",[])
+			qa_transcription_enabled=qa_vault_enabled and "underroot_qa_transcription_v1" in data.get("features",[])
 			qa_companions_enabled="underroot_qa_companions_v1" in data.get("features",[])
 			qa_exchange_enabled="underroot_qa_exchange_v1" in data.get("features",[])
 			qa_economy_enabled=qa_exchange_enabled and "underroot_qa_economy_v1" in data.get("features",[])
@@ -1955,11 +1995,18 @@ func _qa_receive(data:Dictionary)->void:
 				if data.get("code")=="vault_downed" and data.get("characterId")==qa_character and data.get("instanceId")==qa_instance and data.get("region")==qa_region and data.get("revision")==qa_revision:
 					if not _qa_apply_vault(data):qa_end("invalid vault vitals");return
 					return
+				if data.get("action")=="underroot_transcribe":game.hud.toast("Transcription: "+str(data.get("code","denied")).replace("_"," "))
 				if data.get("action")=="underroot_vault":
 					qa_vault_refresh_at=Time.get_ticks_msec()+500
 					if data.get("code")=="await_party":game.hud.toast("Hold the final blow — give your ally a chance.")
 					elif not data.get("code") in ["attack_cooldown","cooldown"]:game.hud.toast("Vault: "+str(data.get("code","denied")).replace("_"," "))
 				if not qa_ready or data.get("code") in ["unauthorized","storage_unavailable","stale_revision"]:qa_end(str(data.get("code","denied")))
+				return
+			if data.get("action")=="underroot_transcribe":
+				if not qa_transcription_enabled or qa_region!="underroot_vault" or data.get("revision")!=qa_revision or not data.get("replayed") is bool:qa_end("invalid transcription result");return
+				qa_transcription_recorded=true
+				game.hud.toast("Vault transcription recorded")
+				game.sfx.play("ui")
 				return
 			if data.get("action")=="underroot_attack":
 				if data.get("defeated")==true:game.hud.toast("Encounter defeated — training only")
@@ -2009,6 +2056,7 @@ func _qa_process(delta:float)->void:
 		var data:Variant=JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:_qa_receive(data)
 	if not qa_expedition or not qa_ready or not qa_pending.is_empty() or Time.get_ticks_msec()<qa_send_at:return
+	if is_instance_valid(qa_transcription_dialog) and qa_transcription_dialog.visible:return
 	if is_instance_valid(qa_encounter_view) and qa_encounter_view.health.get("downed",false):return
 	if qa_companions_enabled and qa_companion_state.is_empty():
 		_qa_request({"type":"underroot_companion","revision":qa_revision,"requestId":"companion_state","operation":"state","target":""})

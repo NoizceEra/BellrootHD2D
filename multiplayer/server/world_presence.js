@@ -370,7 +370,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     welcome.features.push(...peer.pvpFeatures);
      if(peer.underrootCandidate)welcome.features.push("underroot_qa_sidecar_v1");
-    if(peer.underrootExclusive){welcome.features=["oidc_identity_v1","character_storage_v1","underroot_qa_exclusive_v1"];welcome.players=[];if(underrootCandidate.exchangeEnabled)welcome.features.push("underroot_qa_exchange_v1");if(underrootCandidate.economyEnabled)welcome.features.push("underroot_qa_economy_v1");if(underrootCandidate.encountersEnabled)welcome.features.push("underroot_qa_encounters_v1");if(underrootCandidate.companionsEnabled)welcome.features.push("underroot_qa_companions_v1");if(underrootCandidate.vaultEnabled)welcome.features.push("underroot_qa_vault_v1");}
+    if(peer.underrootExclusive){welcome.features=["oidc_identity_v1","character_storage_v1","underroot_qa_exclusive_v1"];welcome.players=[];if(underrootCandidate.exchangeEnabled)welcome.features.push("underroot_qa_exchange_v1");if(underrootCandidate.economyEnabled)welcome.features.push("underroot_qa_economy_v1");if(underrootCandidate.encountersEnabled)welcome.features.push("underroot_qa_encounters_v1");if(underrootCandidate.companionsEnabled)welcome.features.push("underroot_qa_companions_v1");if(underrootCandidate.vaultEnabled)welcome.features.push("underroot_qa_vault_v1");if(underrootCandidate.vaultEnabled&&underrootCandidate.transcriptionEnabled)welcome.features.push("underroot_qa_transcription_v1");}
     if(token)welcome.guest_session=token;
     if(msg.meet_ticket&&(!rendezvousInstance||inst.key!==rendezvousInstance))welcome.rendezvous_unavailable=true;
     emit(ws,welcome);

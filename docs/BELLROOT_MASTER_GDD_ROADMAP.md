@@ -339,6 +339,10 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — Vault predecessor receipt bridge (2026-12-13)
 - Private restricted Vault-to-exterior proof issuer and adapter, PostgreSQL 14 checks, 52/52 PvP and 26/26 regression tests. Earned briefing, public handoff and hosted/device acceptance remain open. See [release handoff](PVP_PRODUCTION_HANDOFF.md).
 
+### PvP checkpoint and post-PvP unified world direction (2026-12-13)
+- Private native transcription control and negotiated capability implemented; native view and parse checks pass, 27/27 targeted server tests. Remaining public and hosted acceptance gates unchanged.
+- Owner-directed next phase after PvP: balance each existing chapter for payoff and mystery, unify narrative, deepen mature regional environments, diversify gear and wearables, validate the updated Chorling designs, and upgrade existing PvE using shared combat boundaries. See [narrative cohesion](NARRATIVE_COHESION_HANDOFF.md) and [equipment, Chorlings and living-world PvE](PVE_EQUIPMENT_LIVING_WORLD_HANDOFF.md). Planning only; no new chapter milestones or content activated.
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.

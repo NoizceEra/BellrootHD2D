@@ -53,3 +53,11 @@ static func prompt(state: Dictionary, local: Vector3) -> Dictionary:
 	if stage == 3 and int(state.contribution) > 0 and not state.claimed:
 		return {"operation": "claim", "target": "", "label": "Claim contribution"}
 	return {}
+
+# Private capability only. Local prompt is advisory; server owns proof and position.
+static func transcription_available(state:Dictionary,local:Vector3,enabled:bool,recorded:bool)->bool:
+	return enabled and not recorded and valid_state(state) and not state.expired and state.stage==3 and state.claimed and state.contribution>0 and state.consented and local.is_finite() and local.distance_to(Vector3(12,0,4))<=PROMPT_RANGE
+
+static func transcription_request(state:Dictionary,local:Vector3,enabled:bool,recorded:bool,revision:int,choice:String)->Dictionary:
+	if not transcription_available(state,local,enabled,recorded) or revision<0 or revision>9007199254740991 or not choice in ["preserve","share"]:return {}
+	return {"type":"underroot_transcribe","revision":revision,"choice":choice}
