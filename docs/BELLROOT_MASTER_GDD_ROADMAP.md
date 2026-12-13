@@ -318,6 +318,9 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — tactical arts, tournament and exterior transport (2026-12-13)
 - Three isolated streams delivered five tactical arts, session tournament and private exterior transport. 38/38 server, 43/43 panel, 14/14 input, 20/20 existing regression checks. Live fixture sockets completed tournament; private persisted adapter exercised knockout in three regions. Public admission and actual full-game/hosted acceptance remain open. See [PvP ledger](PVP_DUELS.md).
 
+### PvP checkpoint — full-game and PostgreSQL release rehearsal (2026-12-13)
+- Three parallel worker streams closed local full-game and real PostgreSQL rehearsal gates: Standard 34/34, Lite 34/34 client checks; 41/41 PvP server tests, 20/20 regressions, 10/10 PostgreSQL repository checks, permissions and restore pass. Lite shutdown resource warning remains. Public exterior progression, hosted acceptance and production migration remain OPEN. See [PvP ledger](PVP_DUELS.md).
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.
