@@ -64,3 +64,7 @@ Stored on DEFIANT in SentinelX workspace bellroot-world-tree-wave05i-20261213/ca
 | 22–30 s | Great Plains lantern road and watch settlement | Capture landscape; avoid revealing finale choice |
 | 30–36 s | Storybook landscape crop (no ending text), Bellroot title, bellroot.fun | New plate captures available; title card to edit |
 Use actual gameplay capture only, no invented release features. Original score ends naturally; do not loop it. Produce a landscape master and portrait recut after footage capture and owner listening/art review. Not a completed video or scheduled public post.
+
+
+## December 13 — Release polish and version identity
+Original saga content frozen; deep polish and certification continue. See [status report](WORLD_TREE_SAGA_POLISH_STATUS_2026_12_13.md) and [development release notes](WORLD_TREE_SAGA_RC1_RELEASE_NOTES.md). Website metadata and build labels implemented locally; no production announcement.

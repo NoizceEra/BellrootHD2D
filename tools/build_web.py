@@ -10,6 +10,7 @@ import subprocess
 import urllib.request
 from urllib.parse import urlsplit
 import zipfile
+from release_identity import release_identity, stamp_release_html
 
 VERSION = "4.7.2"
 RELEASE = f"https://github.com/godotengine/godot-builds/releases/download/{VERSION}-stable"
@@ -129,6 +130,7 @@ def main():
         shutil.copyfile(PROJECT / "art" / "fonts" / name, output / name)
     (output / "bellroot-trailer.mp4").unlink(missing_ok=True)
     revision = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
+    hosted_revision = bool(re.fullmatch(r"[0-9a-f]{40}", revision))
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         try:
             revision = subprocess.check_output(
@@ -136,7 +138,11 @@ def main():
             ).strip()
         except (OSError, subprocess.CalledProcessError):
             revision = "unknown"
-    (output / "release.json").write_text(json.dumps({"commit": revision, "world_endpoint": endpoint, "pck_bytes": (output / "index.pck").stat().st_size, "wasm_bytes": (output / "index.wasm").stat().st_size}) + "\n", encoding="utf-8")
+    identity = release_identity(PROJECT, revision, hosted_revision)
+    entry.write_text(stamp_release_html(entry.read_text(encoding="utf-8"), identity, 2), encoding="utf-8")
+    notes = (PROJECT / "web/release-notes.html").read_text(encoding="utf-8")
+    (output / "release-notes.html").write_text(stamp_release_html(notes, identity, 1), encoding="utf-8")
+    (output / "release.json").write_text(json.dumps({**identity, "world_endpoint": endpoint, "pck_bytes": (output / "index.pck").stat().st_size, "wasm_bytes": (output / "index.wasm").stat().st_size}) + "\n", encoding="utf-8")
     for filename in ("index.html", "index.js", "index.wasm", "index.pck"):
         if not (output / filename).is_file() or not (output / filename).stat().st_size:
             raise RuntimeError(f"Godot did not produce {filename}")
