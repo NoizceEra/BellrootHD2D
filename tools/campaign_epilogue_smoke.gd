@@ -101,6 +101,10 @@ func _run()->void:
 	check(has_text("second copy" if chosen=="share" else "entrusted"),"choice-aware reflection")
 	check(has_text("Credits") and has_text("Godot Engine"),"credits visible")
 	check(g.hud.windows.body.has_node("FinalePlate"),"static illustrated plate")
+	var plate:Control=g.hud.windows.body.get_node("FinalePlate")
+	check(plate.mouse_filter==Control.MOUSE_FILTER_IGNORE,"illustration does not intercept input")
+	check(plate.custom_minimum_size.x>=180.0 and absf(plate.custom_minimum_size.y/plate.custom_minimum_size.x-156.0/440.0)<.01,"storybook plate aspect")
+
 	for title in ["I • The first bell","II • The inner roads","III • The charter","IV • The roads that remember","V • The open sky"]:
 		check(has_text(title),"chapter reflection "+title)
 	check(has_text("does not automatically join a shared world"),"explicit local transition")
