@@ -16,6 +16,7 @@ const L = preload("res://scripts/lebellia.gd")
 const C = preload("res://scripts/underroot/deep_catalog.gd")
 const H = preload("res://scripts/underroot/hushbell.gd")
 var expedition_mode:=false
+var walked_charter:=false
 
 var g: Node
 var checks: int = 0
@@ -187,7 +188,19 @@ func visit_site(region:String,id:String)->bool:
 
 func full_expedition()->bool:
 	check("memory not preseeded",not g.unaa_awake())
-	check("expedition starts from charter desk",g.underroot_route(R.IDS[0]))
+	if walked_charter:
+		g.interact()
+		await process_frame
+		var entry:Button
+		for button in g.hud.windows.find_children("*","Button",true,false):
+			if button.text=="Enter Underroot survey preview" and not button.disabled:entry=button
+		check("actual survey entry button",is_instance_valid(entry))
+		if not is_instance_valid(entry):return false
+		entry.pressed.emit()
+		clear_dialog()
+		check("expedition starts from charter desk",R.at(g.player.global_position)==R.IDS[0])
+	else:
+		check("expedition starts from charter desk",g.underroot_route(R.IDS[0]))
 	await physics_frame
 	await process_frame
 	for id in ["underroot_refuge","underroot_hushbell","underroot_accord"]:
@@ -244,6 +257,7 @@ func cleanup(main: Node) -> void:
 
 func _run() -> void:
 	var earned:bool=OS.get_environment("BELLROOT_QA_EARNED")=="1"
+	walked_charter=earned and OS.get_environment("BELLROOT_QA_WALKED_CHARTER")=="1"
 	expedition_mode=earned or OS.get_environment("BELLROOT_QA_FULL_EXPEDITION")=="1" or "--full-expedition" in OS.get_cmdline_user_args()
 	deadline = Time.get_ticks_msec() + (320000 if expedition_mode else 160000)
 	var scratch: String = OS.get_environment("BELLROOT_QA_SAVE_ROOT")
@@ -276,13 +290,32 @@ func _run() -> void:
 		print("EARNED_START level=",g.player.level," xp=",g.player.xp," gear=",g.flags.gear)
 		var items=preload("res://scripts/items.gd")
 		var start_level:int=g.player.level
-		for id in ["w_bow1","boots_1","gloves_1","amulet_1"]:
+		for id in ["w_bow1","a_medium1","boots_1","gloves_1","amulet_1"]:
 			if items.count(g.flags,id)>0:check("equip earned "+id,g.town.use(id))
 		check("no level grant",g.player.level==start_level)
 		var desk:Dictionary=L.npc("watch")
-		# Resume the already visited charter desk. No story, XP or equipment grant.
-		g.dungeon._move(L.at(float(desk.x),float(desk.z)))
-		await physics_frame
+		if walked_charter:
+			Engine.time_scale=3.0
+			check("normal capital return checkpoint",g.player.global_position.distance_to(L.GATE)<2.2)
+			g.interact()
+			if not await wait_until(func()->bool:return L.holds(g.player.global_position),3500):
+				check("normal gate re-entry",false)
+				await cleanup(main)
+				quit(1)
+				return
+			check("normal gate re-entry",true)
+			clear_dialog()
+			for at in [L.at(0,12),L.at(16,12),L.at(16,-20),L.at(22,-34),L.at(22,-55),L.at(0,-55),L.at(float(desk.x),float(desk.z)+1.6)]:
+				var walked:bool=await walk_to(at,true,18000)
+				check("walk to charter desk "+str(at),walked)
+				if not walked:
+					await cleanup(main)
+					quit(1)
+					return
+		else:
+			# Legacy fixture resume; strict walked mode above uses only normal travel.
+			g.dungeon._move(L.at(float(desk.x),float(desk.z)))
+			await physics_frame
 		check("earned charter checkpoint",g.save_game())
 		g.options.touch="on"
 		g.options.readable_text=true
