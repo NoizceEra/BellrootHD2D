@@ -71,10 +71,32 @@ func run(tree: SceneTree, game: Node, foe: Node3D) -> bool:
 	check(foe.facing == Pixel.dir_from(Vector2(bearing.x, bearing.z)), "sprite faces the locked footprint")
 	check(is_instance_valid(foe.warning) and foe.warning.get_child_count() >= 2 and foe.footprint_contains(forward), "drawn warning is backed by hit polygons")
 	check(foe.warning.global_basis.z.normalized().dot(bearing) > .999, "warning mesh orientation agrees with the damage axis")
+	var side := Vector3(bearing.z, 0.0, -bearing.x)
+	var half := float(p.half_width)
+	match p.pattern:
+		"burrow", "globe":
+			check(is_equal_approx(foe.locked_mark, foe.home.distance_to(forward)), "disk centers on the pinned player mark")
+			check(not foe.footprint_contains(foe.home + bearing * .20), "visual path to the spot is not an extra hazard")
+		"dash":
+			check(not foe.footprint_contains(forward + side * (half + .45)), "only the marked dash stripe can hit")
+		"beats":
+			check(not foe.footprint_contains(forward - side * half), "opposite drum flank is quiet")
+		"root_fork":
+			check(not foe.footprint_contains(forward + side * (half + .425)), "there is a safe channel between the two root lanes")
+			check(foe.footprint_contains(forward + side * (half * 2.0 + .85)), "parallel root lane has a real damaging strip")
+		"broken_ring":
+			var opening: Vector3 = foe.home + bearing * 2.0
+			check(not foe.footprint_contains(opening) and not foe.footprint_contains(foe.home - bearing * 2.0), "the broken ring has two open gates")
+			check(not foe.footprint_contains(foe.home + bearing * .2), "stomp does not damage the quiet inner circle")
 	var life: float = game.player.hp
 	await _frames(tree, 12)
 	check(game.player.hp >= life, "windup is non-damaging")
-	await tree.create_timer(float(p.windup) + .12).timeout
+	if p.pattern == "beats":
+		await tree.create_timer(float(p.windup) * .57).timeout
+		check(foe.phase_ticks == 2 and foe.winding > 0.0 and game.player.hp >= life, "both count-in beats complete without dealing damage")
+		await tree.create_timer(float(p.windup) * .48).timeout
+	else:
+		await tree.create_timer(float(p.windup) + .12).timeout
 	check(game.player.hp < life, "staying in the visible footprint takes damage")
 	check(foe.warning == null and foe.recover_time > 0.0, "hit cleans warning and grants a recovery window")
 	game.player.hp = game.player.max_hp

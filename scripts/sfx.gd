@@ -208,6 +208,12 @@ func play(name: String) -> void:
 			"underroot_line":streams[name]=_tone(196.0,293.66,.22,.085,.12)
 			"underroot_disc":streams[name]=_notes([146.83,220.0],.13,.09)
 			"underroot_ring":streams[name]=_bell(440.0,.45,.095)
+			"regional_seam":streams[name]=_tone(205.0,92.0,.22,.12,.25)
+			"regional_glider":streams[name]=_tone(310.0,720.0,.16,.10,.68)
+			"regional_globe":streams[name]=_bell(585.0,.32,.12)
+			"regional_drum":streams[name]=_tone(168.0,98.0,.13,.16,.21)
+			"regional_root":streams[name]=_notes([130.8,196.0,246.94],.11,.13)
+			"regional_hoof":streams[name]=_tone(130.0,59.0,.29,.15,.25)
 			"unaa_awake":streams[name]=_notes([261.63,392.0,523.25,659.25],.19,.13)
 			_:return
 	var p := players[next]

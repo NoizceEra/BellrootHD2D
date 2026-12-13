@@ -9,6 +9,12 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"burrow_wax": {"name":"Burrow Wax","kind":"material","icon":"burrow_wax","rarity":1,"value":6,"desc":"Honey-warm wax from a Candlecap Mole's lantern cap."},
+	"hushdown_tuft": {"name":"Hushdown Tuft","kind":"material","icon":"hushdown_tuft","rarity":2,"value":23,"desc":"Silvery down that keeps a little Cloudgrove air caught between the strands."},
+	"amber_reedglass": {"name":"Amber Reedglass","kind":"material","icon":"amber_reedglass","rarity":2,"value":24,"desc":"An amber droplet hardened inside a Lilyglass reed-cage."},
+	"lapis_drumskin": {"name":"Lapis Drumskin","kind":"material","icon":"lapis_drumskin","rarity":2,"value":25,"desc":"A lapis drum skin from an enchanted Lebellia practice drum."},
+	"fossil_frond": {"name":"Fossil Frond","kind":"material","icon":"fossil_frond","rarity":3,"value":43,"desc":"A petrified fern plate with a bright green seam from the Brass Archive."},
+	"thistle_fleece": {"name":"Thistle Fleece","kind":"material","icon":"thistle_fleece","rarity":2,"value":34,"desc":"Thistle-studded fleece left on the off-road verge at Outer Watch."},
 	"spiral_vane": {"name":"Spiral Vane","kind":"material","icon":"spiral_vane","rarity":2,"value":22,"desc":"A small rotor a Sailwhorl leaves behind at Galecrest Verge."},
 	"willow_fang": {"name":"Willow Fang","kind":"material","icon":"willow_fang","rarity":2,"value":24,"desc":"A polished bankwood fang from a Willowsnap Gharial."},
 	"fountain_patina": {"name":"Fountain Patina","kind":"material","icon":"fountain_patina","rarity":2,"value":25,"desc":"Verdigris shed by the Spoutling Gargoyle in Lebellia's service yard."},

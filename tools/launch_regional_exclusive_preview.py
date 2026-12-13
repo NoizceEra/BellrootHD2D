@@ -14,13 +14,16 @@ FLAGS = ("--qa-world-tree-saga", "--qa-underroot-charter", "--qa-underroot-route
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("encounter", choices=("marmot", "choir", "sailwhorl", "willowsnap_gharial", "spoutling_gargoyle", "rushclaw_grazer"))
+    p.add_argument("encounter", choices=(
+        "marmot", "choir", "sailwhorl", "willowsnap_gharial", "spoutling_gargoyle", "rushclaw_grazer",
+        "candlecap_mole", "hushdraft_fennec", "reedglass_strider", "marchbox", "fossilfern_titan", "thistlebeard_bison",
+    ))
     p.add_argument("--kit", choices=("bellstaff", "bow", "blades", "hammer", "windhook"), default="bellstaff")
     p.add_argument("--godot", default=shutil.which("godot") or shutil.which("godot4"))
     p.add_argument("--lite", action="store_true")
     verification = p.add_mutually_exclusive_group()
     verification.add_argument("--check", action="store_true", help="headless launch check")
-    verification.add_argument("--combat-check", action="store_true", help="headless real combat and drop check for the four Wave 2 foes")
+    verification.add_argument("--combat-check", action="store_true", help="headless real combat and drop check for the Wave 2 and Wave 3 foes")
     args = p.parse_args()
     if args.combat_check and args.encounter in ("marmot", "choir"):
         p.error("Use the individual Wave 1 combat smokes for that encounter.")

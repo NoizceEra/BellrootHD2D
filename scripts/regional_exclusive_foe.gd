@@ -14,6 +14,12 @@ var next_tell := .32
 var was_engaged := false
 var wheel_phase := 0
 var wheel_axis := Vector3.FORWARD
+var phase_ticks := 0
+var locked_mark := 0.0
+const CUE := {
+	"burrow":"regional_seam", "dash":"regional_glider", "globe":"regional_globe",
+	"beats":"regional_drum", "root_fork":"regional_root", "broken_ring":"regional_hoof",
+}
 
 func init_regional(id: String, p: Dictionary) -> bool:
 	var atlas_path := "res://art/enemies/%s.png" % id
@@ -108,6 +114,8 @@ func _physics_process(delta: float) -> void:
 			next_tell = .7
 		else:
 			winding -= delta
+			if profile.pattern == "beats":
+				_drum_count_in()
 			if winding <= 0.0:
 				_resolve()
 	elif recover_time <= 0.0:
@@ -131,7 +139,7 @@ func _update_name(nearby: bool) -> void:
 func _update_visual() -> void:
 	var col := int(anim * (6.0 if fly > 0.0 else 3.0)) % 4
 	if winding > 0.0:
-		col = 11
+		col = 10 if CUE.has(profile.pattern) and winding > float(profile.windup) * .52 else 11
 	elif strike_time > 0.0:
 		col = 12
 	elif flash > 0.0:
@@ -141,8 +149,9 @@ func _update_visual() -> void:
 	if not has_status("freeze"):
 		sprite.texture = frame_of(visual_kind, facing, col)
 	sprite.position.y = 0.0 if fly <= 0.0 or recover_time > 0.0 else fly + sin(anim * 3.0) * .09
-	if strike_time > 0.0 and profile.pattern in ["wake", "rake"]:
-		sprite.position = locked_axis * sin(strike_time / .24 * PI) * .33 + Vector3.UP * sprite.position.y
+	if strike_time > 0.0 and profile.pattern in ["wake", "rake", "dash"]:
+		var lunge := .86 if profile.pattern == "dash" else .33
+		sprite.position = locked_axis * sin(strike_time / .24 * PI) * lunge + Vector3.UP * sprite.position.y
 	else:
 		sprite.position.x = 0.0
 		sprite.position.z = 0.0
@@ -175,8 +184,14 @@ func _begin(frog: Node3D) -> void:
 			wheel_axis = locked_axis
 		locked_axis = wheel_axis.rotated(Vector3.UP, PI / 3.0 if wheel_phase % 2 == 1 else 0.0)
 		wheel_phase += 1
+	elif profile.pattern == "broken_ring":
+		# A quiet opening never begins aimed at the person who triggered the cast.
+		locked_axis = locked_axis.rotated(Vector3.UP, PI * .5)
 	facing = Pixel.dir_from(Vector2(locked_axis.x, locked_axis.z))
-	locked_shapes = _clip_to_pocket(Rules.polygons(str(profile.pattern), float(profile.radius), float(profile.half_width)))
+	var reach := float(profile.radius)
+	var half := float(profile.half_width)
+	locked_mark = Rules.mark_distance(reach, half, aim.length())
+	locked_shapes = _clip_to_pocket(Rules.polygons(str(profile.pattern), reach, half, aim.length()))
 	winding = float(profile.windup)
 	warning = Node3D.new()
 	warning.name = "RegionalFootprint"
@@ -196,7 +211,73 @@ func _begin(frog: Node3D) -> void:
 	label.pixel_size = .007
 	label.position.y = plate.position.y + .43
 	warning.add_child(label)
-	game.sfx.play("underroot_line")
+	phase_ticks = 0
+	_illustrate_tell(str(profile.pattern), tell[1])
+	game.sfx.play(CUE.get(profile.pattern, "underroot_line"))
+
+func _illustrate_tell(pattern: String, color: Color) -> void:
+	match pattern:
+		"burrow":
+			# This thin seam points to the marked disk; it is not a second hazard.
+			for i in 5:
+				var pebble := BoxMesh.new()
+				pebble.size = Vector3(.09, .025, .12)
+				var dot := MeshInstance3D.new()
+				dot.mesh = pebble
+				dot.material_override = _material(Color(color, .40))
+				dot.position = Vector3(0.0, .035, locked_mark * float(i + 1) / 6.0)
+				warning.add_child(dot)
+		"globe":
+			var orb := MeshInstance3D.new()
+			var sphere := SphereMesh.new()
+			sphere.radius = .135
+			sphere.height = .27
+			orb.mesh = sphere
+			orb.material_override = _material(Color("ffe7a2"))
+			orb.position = Vector3(0, 1.18, .25)
+			warning.add_child(orb)
+			var toss := orb.create_tween()
+			toss.tween_property(orb, "position", Vector3(0, 1.8, locked_mark * .60), winding * .6).set_trans(Tween.TRANS_SINE)
+			toss.tween_property(orb, "position", Vector3(0, .16, locked_mark), winding * .4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		"beats":
+			for index in 2:
+				var shell := MeshInstance3D.new()
+				var note := SphereMesh.new()
+				note.radius = .13
+				note.height = .26
+				shell.name = "DrumBeat%d" % index
+				shell.mesh = note
+				shell.material_override = _material(Color(color, .92))
+				shell.position = Vector3(-.39 if index == 0 else .39, 1.8, .1)
+				shell.visible = false
+				warning.add_child(shell)
+		"root_fork":
+			for root_mark in 3:
+				var glint := MeshInstance3D.new()
+				var stone := SphereMesh.new()
+				stone.radius = .10
+				stone.height = .20
+				glint.mesh = stone
+				glint.material_override = _material(Color(color, .89))
+				glint.position = Vector3(0, .7 + .18 * root_mark, .29 - .26 * root_mark)
+				glint.scale = Vector3.ONE * .25
+				warning.add_child(glint)
+				var spark := glint.create_tween()
+				spark.tween_interval(winding * .19 * root_mark)
+				spark.tween_property(glint, "scale", Vector3.ONE, winding * .27)
+
+func _drum_count_in() -> void:
+	if not is_instance_valid(warning):
+		return
+	var progress := 1.0 - winding / float(profile.windup)
+	var due := 0 if progress < .25 else (1 if progress < .54 else 2)
+	if due > phase_ticks:
+		phase_ticks = due
+		game.sfx.play("regional_drum")
+	var a: Node3D = warning.get_node("DrumBeat0")
+	var b: Node3D = warning.get_node("DrumBeat1")
+	a.visible = (progress >= .25 and progress < .46) or progress >= .81
+	b.visible = progress >= .54
 
 func _clip_to_pocket(shapes: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
 	var bounds: Rect2 = profile.get("pocket", Rect2())
@@ -259,7 +340,12 @@ func _resolve() -> void:
 	recover_time = float(profile.recover)
 	next_tell = .85
 	var tell: Array = Rules.TELLS[profile.pattern]
-	game.sfx.play("boom")
+	game.sfx.play(CUE.get(profile.pattern, "boom"))
+	if profile.pattern == "dash":
+		var wake_side := Vector3(locked_axis.z, 0.0, -locked_axis.x)
+		for i in 4:
+			var t := float(i + 1) / 5.0
+			game.combat.burst(home + locked_axis * (t * float(profile.radius)) + wake_side * .33 + Vector3.UP * .26, Color("c8ddf1"), 5, .7)
 	for shape in locked_shapes:
 		var midpoint := Vector2.ZERO
 		for v in shape:

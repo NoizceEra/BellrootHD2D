@@ -18,6 +18,36 @@ func _fail(reason:String) -> void:
 	push_error("Regional exclusive preview: " + reason)
 	quit(2)
 
+func _enter_floor(game: Node, via_archive: bool) -> bool:
+	# Seed only the prerequisites in the disposable save; actual gates still validate.
+	game.flags.quests["m24_lantern"] = {"n":1, "done":true}
+	game.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
+	var desk := Lebellia.npc("watch")
+	game.dungeon._move(Lebellia.at(float(desk.x), float(desk.z)))
+	await physics_frame
+	if not game.accept_underroot_charter() or not game.underroot_route("underroot_landing"):
+		return false
+	await physics_frame
+	game.dungeon._move(Routes.gate("underroot_landing", true))
+	await physics_frame
+	if not game.underroot_route("underroot_refuge"):
+		return false
+	await physics_frame
+	if via_archive:
+		for leg: Array in [["underroot_refuge", "east", "underroot_hushbell"], ["underroot_hushbell", "east", "underroot_accord"], ["underroot_accord", "east", "underroot_archive"]]:
+			game.dungeon._move(Routes.port(leg[0], leg[1]))
+			await physics_frame
+			if not game.underroot_route(leg[2]):
+				return false
+			await physics_frame
+	else:
+		game.dungeon._move(Routes.port("underroot_refuge", "south"))
+		await physics_frame
+		if not game.underroot_route("underroot_lumenwater"):
+			return false
+		await physics_frame
+	return true
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var folder := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
@@ -47,31 +77,14 @@ func _run() -> void:
 	world.arrival.story_available=false
 	var expected_zone:="Chimecross"
 	if kind=="choir":
-		# Only seed earlier story context inside the throwaway save.
+		# The same real gates as the browser campaign, with QA-only prerequisites.
 		game.player.level=20
 		game.player.xp=0
 		game.player.refresh_stats()
 		game.player.hp=game.player.max_hp
 		game.player.mana=game.player.max_mana
-		game.flags.quests["m24_lantern"]={"n":1,"done":true}
-		game.flags.testimonies=["lebellia_charter","lebellia_council","lebellia_records"]
-		var desk := Lebellia.npc("watch")
-		game.dungeon._move(Lebellia.at(float(desk.x),float(desk.z)))
-		await physics_frame
-		if not game.accept_underroot_charter() or not game.underroot_route("underroot_landing"):
-			_fail("isolated charter / landing travel refused")
-			return
-		await physics_frame
-		game.dungeon._move(Routes.gate("underroot_landing",true))
-		await physics_frame
-		if not game.underroot_route("underroot_refuge"):
-			_fail("isolated Refuge link refused")
-			return
-		await physics_frame
-		game.dungeon._move(Routes.port("underroot_refuge","south"))
-		await physics_frame
-		if not game.underroot_route("underroot_lumenwater"):
-			_fail("isolated Lumenwater link refused")
+		if not await _enter_floor(game, false):
+			_fail("isolated Lumenwater travel refused")
 			return
 		expected_zone=Routes.NAMES.underroot_lumenwater
 		await physics_frame
@@ -82,13 +95,13 @@ func _run() -> void:
 		game.player.hp = game.player.max_hp
 		game.player.mana = game.player.max_mana
 		expected_zone = newer.zone
-		if kind == "spoutling_gargoyle":
+		if expected_zone == Lebellia.NAME:
 			game.dungeon._move(Lebellia.GATE)
 			await physics_frame
 			if not Lebellia.interact(game) or not Lebellia.holds(game.player.global_position):
 				_fail("capital travel refused")
 				return
-		elif kind == "rushclaw_grazer":
+		elif expected_zone == Plains.NAME:
 			# The ordinary Outer Watch gate still validates chapter prerequisites.
 			game.flags.quests["m24_lantern"] = {"n":1, "done":true}
 			game.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
@@ -99,6 +112,10 @@ func _run() -> void:
 			await physics_frame
 			if not game.plains_travel(true):
 				_fail("Outer Watch travel refused")
+				return
+		elif newer.get("stream", "") == "underroot_archive":
+			if not await _enter_floor(game, true):
+				_fail("Brass Archive travel refused")
 				return
 		game.dungeon._move(newer.start)
 		game.hud.close_menus()
@@ -112,7 +129,9 @@ func _run() -> void:
 	var title: String = newer.get("name", NAMES.get(kind, ""))
 	var foe: Node
 	if not newer.is_empty():
-		if not game.world.region_stream.live.has(str(newer.get("stream", "lebellia" if kind == "spoutling_gargoyle" else Plains.ID))):
+		var fallback_stream: String = "lebellia" if expected_zone == Lebellia.NAME else (Plains.ID if expected_zone == Plains.NAME else "")
+		var stream: String = newer.get("stream", fallback_stream)
+		if not stream.is_empty() and not game.world.region_stream.live.has(stream):
 			_fail("preview region did not stream")
 			return
 		foe = game.spawn_regional_exclusive_preview(kind)
