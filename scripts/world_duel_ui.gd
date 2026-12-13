@@ -7,6 +7,14 @@ var notice:Label
 var own_bar:ProgressBar
 var rival_bar:ProgressBar
 var target:OptionButton
+var mode_picker:OptionButton
+var queue_join:Button
+var queue_leave:Button
+var ladder_button:Button
+var queued:=false
+var competitive_enabled:=false
+var match_team:=0
+var mode_names:Array[String]=["ranked","team2","team3"]
 var challenge:Button
 var accept:Button
 var decline:Button
@@ -71,6 +79,15 @@ func _ready()->void:
 	challenge=_button(box,"Challenge",func():
 		if target.selected>=0 and target.selected<ids.size():
 			requested.emit({"type":"duel_challenge","target_id":ids[target.selected]}))
+	mode_picker=OptionButton.new()
+	for caption in ["Session ranked 1v1","Team 2v2","Team 3v3"]:mode_picker.add_item(caption)
+	mode_picker.custom_minimum_size.y=40
+	box.add_child(mode_picker)
+	queue_join=_button(box,"Join match queue",func():
+		if not queue_join.disabled and mode_picker.selected>=0:
+			requested.emit({"type":"duel_queue_join","mode":mode_names[mode_picker.selected]}))
+	queue_leave=_button(box,"Leave queue",func():requested.emit({"type":"duel_queue_leave"}))
+	ladder_button=_button(box,"Session standings",func():requested.emit({"type":"duel_ladder"}))
 	var row:=HBoxContainer.new()
 	box.add_child(row)
 	accept=_button(row,"Accept",func():_answer(true))
@@ -128,6 +145,7 @@ func set_context(enabled:bool,inside:bool,nearby:Dictionary)->void:
 	arena=inside
 	toggle.visible=enabled
 	if not enabled:
+		queued=false
 		panel.hide()
 		invite_id=""
 		match_id=""
@@ -144,6 +162,15 @@ func set_context(enabled:bool,inside:bool,nearby:Dictionary)->void:
 
 func apply_packet(data:Dictionary)->void:
 	match str(data.get("type","")):
+		"duel_queue_state":
+			queued=bool(data.get("queued",false))
+			notice.text=str(data.get("message","Queue updated"))
+		"duel_ladder":
+			var personal:Dictionary=data.get("personal",{})
+			var lines:=PackedStringArray(["Session standings (reset on restart)","Your rating: %d" % int(personal.get("rating",1000))])
+			for entry in data.get("leaders",[]):
+				if entry is Dictionary:lines.append("%s · %d" % [str(entry.get("name","Player")),int(entry.get("rating",1000))])
+			notice.text="\n".join(lines)
 		"duel_invite":
 			invite_id=str(data.get("invite_id",""))
 			invite_until=Time.get_ticks_msec()+clampi(int(data.get("remaining_ms",20000)),0,20000)
@@ -151,6 +178,8 @@ func apply_packet(data:Dictionary)->void:
 			panel.show()
 		"duel_start","duel_state":
 			match_id=str(data.get("duel_id",""))
+			queued=false
+			match_team=int(data.get("team",0))
 			invite_id=""
 			if data.get("type")=="duel_start":
 				ready_at=Time.get_ticks_msec()+clampi(int(data.get("countdown_ms",3000)),0,3000)
@@ -163,6 +192,8 @@ func apply_packet(data:Dictionary)->void:
 			guard_at=energy_at+clampi(int(data.get("guard_ready_ms",0)),0,6000)
 			signature_name=str(data.get("signature","Signature art"))
 			notice.text="Sparring with "+str(data.get("opponent","Rival"))+" · no campaign damage"
+			if str(data.get("mode","practice")) in ["team2","team3"]:
+				notice.text="Team %d · %d vs %d remaining\nNearest rival: %s" % [match_team+1,int(data.get("team_alive",0)),int(data.get("rival_alive",0)),str(data.get("opponent","Rival"))]
 			panel.show()
 		"duel_end":
 			match_id=""
@@ -170,7 +201,7 @@ func apply_packet(data:Dictionary)->void:
 			own_bar.value=clampi(int(data.get("hp",0)),0,100)
 			rival_bar.value=clampi(int(data.get("opponent_hp",0)),0,100)
 			var reason:=str(data.get("reason","ended"))
-			notice.text=("Victory! " if data.get("won",false) else ("Defeat. " if reason in ["knockout","surrender"] else "Duel ended. "))+reason.replace("_"," ")
+			notice.text=("Victory! " if data.get("won",false) or (data.get("winner_team")!=null and int(data.get("winner_team"))==match_team) else ("Defeat. " if reason in ["knockout","surrender"] else "Duel ended. "))+reason.replace("_"," ")
 		"duel_notice","duel_error":
 			notice.text=str(data.get("message",data.get("code","Duel unavailable"))).replace("_"," ")
 	_refresh()
@@ -186,8 +217,14 @@ func _refresh()->void:
 		notice.text="Challenge expired."
 	var active:=not match_id.is_empty()
 	var incoming:=not invite_id.is_empty()
-	target.visible=not active and not incoming
-	challenge.visible=not active and not incoming
+	target.visible=not active and not incoming and not queued
+	challenge.visible=not active and not incoming and not queued
+	mode_picker.visible=competitive_enabled and not active and not incoming and not queued
+	queue_join.visible=mode_picker.visible
+	queue_join.disabled=not competitive_enabled or not available or not arena
+	queue_leave.visible=competitive_enabled and queued and not active
+	ladder_button.visible=competitive_enabled and not active and not incoming
+	ladder_button.disabled=not available or not arena
 	challenge.disabled=not available or not arena or ids.is_empty()
 	accept.visible=incoming
 	decline.visible=incoming
@@ -195,9 +232,9 @@ func _refresh()->void:
 	decline.disabled=not available
 	strike.visible=active
 	surrender.visible=active
-	strike.disabled=not available or not arena or now<ready_at or now<next_strike
+	strike.disabled=not available or not arena or own_bar.value<=0 or now<ready_at or now<next_strike
 	strike.text="Ready in %ds" % ceili(float(ready_at-now)/1000.0) if active and now<ready_at else "Practice strike"
-	surrender.disabled=not available
+	surrender.disabled=not available or own_bar.value<=0
 	energy_bar.visible=active
 	if active:energy_bar.value=minf(100.0,energy_sample+maxf(0.0,float(now-energy_at)/1000.0)*8.0)
 	signature_button.visible=active

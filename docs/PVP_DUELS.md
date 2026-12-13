@@ -19,3 +19,13 @@
 
 ## Next acceptance gate
 Full clean Godot candidate boot, two actual game clients with authenticated test accounts, ordinary movement to grounds, click/touch interaction and combat presentation, Web export and device UI, staging with matched Render/Vercel revisions, abuse/latency/soak, then controlled enablement. All-callings talent/loadout/skill-tree PvP balance, arena art, ranked/group competition remain separate future slices. Preserve RC1 and its formal QA gates.
+
+
+## Accelerated PvP I–VI checkpoint — 2026-12-13
+- Parallel lanes: ladder, queue, arena. Each used its own branch/worktree at 13615fb; independent local worker scripts ran concurrently, passed, and were cherry-picked. This is actual parallel scripted work, not autonomous LLM worker execution.
+- PvP I: direct opt-in duels preserved. PvP II: visual-only gold arena outline, four posts and sign, attached under server capability; no collision changes, no rendered-device or spectator acceptance. PvP III: normalized five calling signatures, guard and energy retained; advanced talents/equipment and natural combat controls remain open.
+- PvP IV: opt-in rating-nearest session ranked queue, bounded Elo ledger with duplicate receipt rejection, public handle-only top 20 and personal standings. Ratings reset on server restart. Early surrender is unrated. No durable season, tournament, cosmetic reward or anti-win-trading signoff.
+- PvP V: explicit 2v2/3v3 same-instance queue, all pairwise block checks, identity revalidation, team elimination, nearest living opponent, eliminated players cannot attack; leaving arena/disconnect invalidates whole match without rating. No party or guild rosters or larger battles yet.
+- PvP VI: BLOCKED by absent authoritative Great Plains/Briarwood/Highwind map and travel contracts. Native exterior survey routes are not multiplayer zones. No open-world hostility or campaign gate bypass added.
+- Two switches: BELLROOT_PVP_DUELS_ENABLED=1 for practice; BELLROOT_PVP_COMPETITIVE_ENABLED=1 also required for experimental queue modes. Capability pvp_queue_v1 gates client controls; defaults off. No production config change.
+- Evidence: 15/15 Node tests, including six mock-authenticated world sockets across direct, ranked and team modes; controller elimination to knockout, live team surrender, ranked rating and cleanup. 28/28 standalone Godot panel checks, 8 arena meshes, 1 sign, 0 collision bodies. Native full game and hosted acceptance remain OPEN. Evidence D:/ai-studio/workspace/projects/bellroot-pvp-iii-vi-20261213.

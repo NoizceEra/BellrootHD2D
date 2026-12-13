@@ -20,6 +20,7 @@ var joined := false
 var peer_id := ""
 var duels_enabled := false
 var duel_ui: CanvasLayer
+var duel_arena: Node3D
 var duel_invite := ""
 var duel_id := ""
 var identity := ""
@@ -776,6 +777,8 @@ func _send(payload: Dictionary) -> void:
 func _clear() -> void:
 	if is_instance_valid(duel_ui):duel_ui.queue_free()
 	duel_ui=null
+	if is_instance_valid(duel_arena):duel_arena.queue_free()
+	duel_arena=null
 	duels_enabled=false
 	duel_invite=""
 	duel_id=""
@@ -945,6 +948,7 @@ func _process(delta: float) -> void:
 		return
 	if home_active() or housing_pending:
 		if is_instance_valid(duel_ui):duel_ui.set_context(false,false,{})
+		if is_instance_valid(duel_arena):duel_arena.hide()
 		if is_instance_valid(settlement_view):settlement_view.set_context(false,Vector2.ZERO)
 		return
 	ui_refresh_elapsed+=delta
@@ -952,6 +956,7 @@ func _process(delta: float) -> void:
 	if refresh_ui:
 		ui_refresh_elapsed=0.0
 		if is_instance_valid(duel_ui):
+			if is_instance_valid(duel_arena):duel_arena.visible=connected and not awaiting_character and joined_map=="chimecross"
 			var here:=last_server_position
 			var inside:bool=joined_map=="chimecross" and here.x>=-32 and here.x<=-26 and here.y>=16 and here.y<=22
 			var nearby:Dictionary={}
@@ -1066,6 +1071,12 @@ func _receive(data: Dictionary) -> void:
 					duel_ui=load("res://scripts/world_duel_ui.gd").new()
 					add_child(duel_ui)
 					duel_ui.requested.connect(func(packet:Dictionary):_send(packet))
+				duel_ui.competitive_enabled="pvp_queue_v1" in data.get("features",[])
+				if not is_instance_valid(duel_arena):
+					duel_arena=load("res://scripts/world_pvp_arena.gd").new()
+					add_child(duel_arena)
+					duel_arena.global_position=Vector3.ZERO
+					duel_arena.hide()
 				if is_instance_valid(chat_ui):chat_ui.show_notice("Practice duels enabled. Type /duel for instructions.")
 			if "shared_encounter_v1" in data.get("features", []):
 				_attach_encounter()

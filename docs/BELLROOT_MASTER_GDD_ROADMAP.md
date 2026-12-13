@@ -300,6 +300,9 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — consensual practice duels (2026-12-13)
 - Owner authorized PvP implementation on a separate branch from RC1. See [practice duels](PVP_DUELS.md): feature-gated server authority, selected account consent, isolated health/energy, all five signature names, guard, dedicated UI, 9 Node / 19 native UI checks plus existing regressions. No production enablement; full two-game-client and hosted QA remain open. No ranking, group warfare or campaign save changes.
 
+### PvP checkpoint — parallel arena, ranking and team combat (2026-12-13)
+- Three isolated worker worktrees implemented arena markers, session Elo ladder and matchmaking queue in parallel; combined controller supports ranked 1v1 and 2v2/3v3, with separate competitive capability. 15/15 server tests and 28/28 native panel checks. See [PvP ledger](PVP_DUELS.md). PvP VI remains blocked by authoritative exterior-region/travel support. No production activation.
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.

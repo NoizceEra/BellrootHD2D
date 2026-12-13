@@ -64,6 +64,7 @@ test("social blocks, decline, timeout, surrender, arena exit, disconnect",async(
 test("actual world sockets: selected accounts duel to knockout, spectator cannot strike, rematch and disconnect clear",async()=>{
  const http=require("node:http"),{WebSocket}=require("ws"),{startWorldPresence}=require("../world_presence");
  const old=process.env.BELLROOT_PVP_DUELS_ENABLED;process.env.BELLROOT_PVP_DUELS_ENABLED="1";
+ const oldCompetitive=process.env.BELLROOT_PVP_COMPETITIVE_ENABLED;process.env.BELLROOT_PVP_COMPETITIVE_ENABLED="1";
  const records=new Map(),saved=[];
  const repository={
   ensureAccount:async(_,subject)=>subject,
@@ -73,7 +74,7 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   persistPosition:async(...args)=>{saved.push(args);return true},
   social:{ready:async()=>true,blockedAccounts:async()=>new Set()}
  };
- for(const [name,x] of [["Moss",-30],["Fern",-28],["Reed",-29]])records.set(name,{character_id:"char_"+name,handle:name,calling:"bow",region_id:"chimecross",pos_x:x,pos_z:19});
+ for(const [name,x] of [["Moss",-30],["Fern",-28],["Reed",-30],["Lily",-28],["Ash",-30],["Oak",-28]])records.set(name,{character_id:"char_"+name,handle:name,calling:"bow",region_id:"chimecross",pos_x:x,pos_z:19});
  const verifier={verifyToken:async token=>({issuer:"https://test.invalid",subject:token,expiresAt:Math.floor(Date.now()/1000)+300})};
  const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository,oidcVerifier:verifier,signingKey:"isolated-pvp-test-key-long-enough-for-hmac"});
  const sockets=[];
@@ -109,9 +110,27 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   send(a,"duel_challenge",{target_id:bid});const again=await until(b,m=>m.type==="duel_invite");
   send(b,"duel_accept",{invite_id:again.invite_id});const rematch=await until(a,m=>m.type==="duel_start");assert.notEqual(rematch.duel_id,start.duel_id);assert.equal(rematch.hp,100);
   b.close();assert.equal((await until(a,m=>m.type==="duel_end")).reason,"unavailable");
+  const [fern]=await join("Fern"),[lily]=await join("Lily"),[ash]=await join("Ash"),[oak]=await join("Oak");
+  // Explicit queue consent is transmitted through the real world socket.
+  async function queued(mode,group){
+   for(const w of group){send(w,"duel_queue_join",{mode});await until(w,m=>m.type==="duel_queue_state"&&m.queued===true)}
+   const starts=await Promise.all(group.map(w=>until(w,m=>m.type==="duel_start"&&m.mode===mode)));
+   assert.equal(new Set(starts.map(x=>x.duel_id)).size,1);
+   assert.equal(starts.filter(x=>x.team===0).length,group.length/2);
+   assert.equal(starts.filter(x=>x.team===1).length,group.length/2);
+   if(mode==="ranked")await new Promise(r=>setTimeout(r,RULES.countdown+30));
+   for(let i=0;i<group.length;i++)if(starts[i].team===1)send(group[i],"duel_surrender",{duel_id:starts[i].duel_id});
+   const ends=await Promise.all(group.map(w=>until(w,m=>m.type==="duel_end"&&m.duel_id===starts[0].duel_id)));
+   assert(ends.every(x=>x.winner_team===0));
+  }
+  await queued("ranked",[a,fern]);
+  send(a,"duel_ladder");const ranking=await until(a,m=>m.type==="duel_ladder");assert.equal(ranking.personal.wins,1);
+  await queued("team2",[a,fern,c,lily]);
+  await queued("team3",[a,fern,c,lily,ash,oak]);
  }finally{
   for(const w of sockets)w.terminate();await world.close();await new Promise(r=>server.close(r));
   if(old===undefined)delete process.env.BELLROOT_PVP_DUELS_ENABLED;else process.env.BELLROOT_PVP_DUELS_ENABLED=old;
+  if(oldCompetitive===undefined)delete process.env.BELLROOT_PVP_COMPETITIVE_ENABLED;else process.env.BELLROOT_PVP_COMPETITIVE_ENABLED=oldCompetitive;
  }
 });
 
@@ -135,4 +154,40 @@ test("all five calling signatures, guard reduction, energy and cooldown authorit
   await f.send(f.a,"duel_signature",{duel_id:m,damage:1000});assert.equal(f.last("duel_error").code,"invalid_duel_action");
   f.advance(RULES.signatureCooldown);await f.send(f.a,"duel_signature",{duel_id:m});assert.equal(f.last("duel_state","b").hp,100-Math.ceil(dmg/2)-dmg);
  }
+});
+
+test("queued ranked and group matches use shared authority",async()=>{
+ for(const [mode,count] of [["ranked",2],["team2",4],["team3",6]]){
+  let now=10000;const inst={map:"chimecross"},everyone=new Map(),out=[];
+  const players=Array.from({length:count},(_,i)=>({id:"p"+i,name:"P"+i,accountId:"acct"+i,characterId:"char"+i,joined:true,mode:"input_v1",inst,x:-30+(i%2)*2,z:19,classId:"bow"}));
+  for(const a of players)everyone.set(a.id,a);
+  const d=createDuels({enabled:true,competitive:true,everyone,send:(ws,data)=>out.push({ws,...data}),ready:()=>true,clock:()=>now});
+  const send=(a,type,extra={})=>d.handle(a.id,a,{type,...extra});
+  const last=(a,type)=>out.filter(e=>e.ws===a.id&&e.type===type).at(-1);
+  for(const a of players)await send(a,"duel_queue_join",{mode});
+  assert.equal(d.stats().matches,1);assert.equal(d.stats().queued,0);
+  const m=last(players[0],"duel_start").duel_id;
+  assert.equal(out.filter(x=>x.type==="duel_start").length,count);
+  now+=RULES.countdown;
+  for(let i=1;i<count;i+=2){
+   for(let n=0;n<5;n++){await send(players[0],"duel_strike",{duel_id:m});now+=RULES.cooldown}
+   if(i+2<count){assert.equal(d.stats().matches,1);await send(players[i],"duel_strike",{duel_id:m});assert.equal(last(players[i],"duel_error").code,"eliminated")}
+  }
+  assert.equal(d.stats().matches,0);assert.equal(last(players[0],"duel_end").winner_team,0);
+  await send(players[0],"duel_ladder");
+  assert.equal(last(players[0],"duel_ladder").personal.wins,mode==="ranked"?1:0);
+ }
+});
+
+test("competitive gate and pre-countdown withdrawal are unrated",async()=>{
+ const f=fixture();await f.send(f.a,"duel_queue_join",{mode:"ranked"});assert.equal(f.last("duel_error").code,"competitive_disabled");
+ let now=10000;const inst={map:"chimecross"},out=[],everyone=new Map();
+ const players=["a","b"].map((id,i)=>({id,name:id,accountId:id,characterId:id,joined:true,mode:"input_v1",inst,x:-30+2*i,z:19,classId:"bow"}));
+ for(const p of players)everyone.set(p.id,p);
+ const d=createDuels({enabled:true,competitive:true,everyone,ready:()=>true,send:(ws,data)=>out.push({ws,...data}),clock:()=>now});
+ for(const p of players)await d.handle(p.id,p,{type:"duel_queue_join",mode:"ranked"});
+ const m=out.find(x=>x.type==="duel_start").duel_id;
+ await d.handle("b",players[1],{type:"duel_surrender",duel_id:m});
+ await d.handle("a",players[0],{type:"duel_ladder"});
+ assert.equal(out.at(-1).personal.wins,0);assert.equal(out.at(-1).personal.rating,1000);
 });
