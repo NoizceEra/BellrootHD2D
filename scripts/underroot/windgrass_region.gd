@@ -74,4 +74,5 @@ static func build(lite:bool)->Node3D:
 			var stem:=P.box(n,Vector3(x+j*.18,.38,z),Vector3(.09,.75,.10),wheat)
 			stem.rotation.z=.12*float(j-1)
 	load("res://scripts/underroot/exterior_service_props.gd").build(n,"great_plains_windgrass",lite)
+	load("res://scripts/underroot/plains_settlement.gd").build(n,"great_plains_windgrass",lite)
 	return n

@@ -90,7 +90,6 @@ static func build(lite:bool)->Node3D:
 	H.label(n,Vector3(-15,3.5,14),"Fox Frontier Camp")
 	_sprite(n,Vector3(-14,0,6),"fox_rowan_courier_cap_wand","Rowan • Road Scout")
 	_sprite(n,Vector3(28,0,-6),"fox_rowan_woodland_flowers_sword","Sable • Lantern Keeper")
-	_sprite(n,Vector3(-8,0,15),"turtle_talla","Visiting turtle quartermaster",.95)
 
 	# Owl lookout: a raised but non-enterable landmark beside a clear road spur.
 	for x in [-1.5,1.5]:P.cylinder(n,Vector3(x,1.9,-15),.28,.42,3.8,timber,8)
@@ -125,4 +124,5 @@ static func build(lite:bool)->Node3D:
 
 	load("res://scripts/underroot/great_plains_life.gd").build(n,lite)
 	load("res://scripts/underroot/exterior_service_props.gd").build(n,"great_plains_frontier",lite)
+	load("res://scripts/underroot/plains_settlement.gd").build(n,"great_plains_frontier",lite)
 	return n

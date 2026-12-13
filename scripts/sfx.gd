@@ -10,7 +10,7 @@ var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
-const SETTLEMENT_TRACKS:={"plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
+const SETTLEMENT_TRACKS:={"plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
 var fade := 1.0
@@ -101,7 +101,8 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
-	if zone in ["Great Plains — Outer Watch","Windgrass Reach","Briarwood Commons","Highwind Ridge"]:return "plains_windgrass"
+	if zone=="Great Plains — Outer Watch":return "plains_outer_watch"
+	if zone in ["Windgrass Reach","Briarwood Commons","Highwind Ridge"]:return "plains_windgrass"
 	if zone in ["Rootside Refuge","Silt Accord"]:return "root_hearth"
 	if zone in ["Lower Survey Landing","Lumenwater Trail"]:return "root_water"
 	if zone=="Hushbell Hollow":return "root_memorial"

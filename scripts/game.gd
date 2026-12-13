@@ -872,7 +872,27 @@ func exterior_service_interact()->bool:
 	hud.show_dialog(s.spec(id).title,(s.spec(id).finish+" | Circuits: "+str(int(current.completed))+" — "+s.rank(int(current.completed))+reward_note) if prior.stage==3 else site.speech)
 	return true
 
+func plains_civic_action()->Dictionary:
+	if not plains_allowed() or not started or not player.alive or in_combat() or dungeon.inside() or input_locked():return {}
+	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return {}
+	return preload("res://scripts/underroot/plains_settlement.gd").nearby(flags,player.global_position)
+
+func plains_civic_interact()->bool:
+	var action:=plains_civic_action()
+	if action.is_empty():return false
+	match action.kind:
+		"rest":
+			player.hp=player.max_hp
+			player.mana=player.max_mana
+			sfx.play("refuge_rest")
+			hud.toast("Rested at the road hearth")
+		"archive":
+			hud.show_dialog("Route Archive",preload("res://scripts/underroot/plains_settlement.gd").archive(flags))
+		_:hud.show_dialog(action.name,action.speech)
+	return true
+
 func plains_interact()->bool:
+	if plains_civic_interact():return true
 	if exterior_service_interact():return true
 	if windgrass_interact():return true
 	var plains=load("res://scripts/underroot/great_plains_story.gd")
@@ -2009,6 +2029,8 @@ func nearby_prompt() -> String:
 		return "[E]  Travel to "+str(preload("res://scripts/underroot/routes.gd").NAMES.get(target_id,"")) if target_id in preload("res://scripts/underroot/routes.gd").IDS else ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var civic:=plains_civic_action()
+	if not civic.is_empty():return "[E]  "+str(civic.name) if civic.kind!="person" else "[E]  Speak to "+str(civic.name)
 	var service_prompt:=exterior_service_prompt()
 	if service_prompt!="":return service_prompt
 	if plains_allowed() and player.alive and not in_combat():
@@ -2447,6 +2469,12 @@ func _process(delta: float) -> void:
 				refuge_shift=1-refuge_shift
 		var entry:Dictionary=world.region_stream.live.get("underroot_refuge",{})
 		if is_instance_valid(entry.get("root")):life.update_shift(entry.root,refuge_shift,refuge_shift_timer,hud.access_motion)
+	if started and is_instance_valid(player) and plains_allowed():
+		var civic=preload("res://scripts/underroot/plains_settlement.gd")
+		var id:String=civic.region(player.global_position)
+		if id!="":
+			var entry:Dictionary=world.region_stream.live.get(id,{})
+			if is_instance_valid(entry.get("root")):civic.animate(entry.root,id,player.global_position,hud.access_motion)
 	trauma = maxf(0.0, trauma - delta * 1.2)
 	# Elder Wren breathes and turns to whoever is close
 	var to: Vector3 = player.global_position - villager.position
