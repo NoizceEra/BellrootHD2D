@@ -167,10 +167,13 @@ func apply_packet(data:Dictionary)->void:
 			notice.text=str(data.get("message","Queue updated"))
 		"duel_ladder":
 			var personal:Dictionary=data.get("personal",{})
-			var lines:=PackedStringArray(["Session standings (reset on restart)","Your rating: %d" % int(personal.get("rating",1000))])
+			var scope_text: String = "Season "+str(data.get("season",""))+" standings" if data.get("scope")=="seasonal" else "Session standings (reset on restart)"
+			var lines:=PackedStringArray([scope_text,"Your rating: %d" % int(personal.get("rating",1000))])
 			for entry in data.get("leaders",[]):
 				if entry is Dictionary:lines.append("%s · %d" % [str(entry.get("name","Player")),int(entry.get("rating",1000))])
 			notice.text="\n".join(lines)
+		"duel_rank_receipt":
+			notice.text+="\n"+str(data.get("message","Rating receipt updated."))
 		"duel_invite":
 			invite_id=str(data.get("invite_id",""))
 			invite_until=Time.get_ticks_msec()+clampi(int(data.get("remaining_ms",20000)),0,20000)
@@ -202,6 +205,7 @@ func apply_packet(data:Dictionary)->void:
 			rival_bar.value=clampi(int(data.get("opponent_hp",0)),0,100)
 			var reason:=str(data.get("reason","ended"))
 			notice.text=("Victory! " if data.get("won",false) or (data.get("winner_team")!=null and int(data.get("winner_team"))==match_team) else ("Defeat. " if reason in ["knockout","surrender"] else "Duel ended. "))+reason.replace("_"," ")
+			if data.get("rating_pending",false):notice.text+=" · Rating pending"
 		"duel_notice","duel_error":
 			notice.text=str(data.get("message",data.get("code","Duel unavailable"))).replace("_"," ")
 	_refresh()

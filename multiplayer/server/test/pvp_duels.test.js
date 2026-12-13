@@ -191,3 +191,22 @@ test("competitive gate and pre-countdown withdrawal are unrated",async()=>{
  await d.handle("a",players[0],{type:"duel_ladder"});
  assert.equal(out.at(-1).personal.wins,0);assert.equal(out.at(-1).personal.rating,1000);
 });
+
+test("durable ranked storage rejects unavailable schema and emits one confirmed result",async()=>{
+ let now=Date.UTC(2026,11,13);const inst={map:"chimecross"},out=[],everyone=new Map(),records=[];
+ const players=["a","b"].map((id,i)=>({id,name:id,accountId:id,characterId:id,joined:true,mode:"input_v1",inst,x:-30+2*i,z:19,classId:"bow"}));
+ for(const p of players)everyone.set(p.id,p);
+ let available=false,attempts=0;
+ const store={ready:async()=>available,standings:async(p,season)=>({season,personal:{rating:1000,wins:0,losses:0},leaders:[]}),record:async result=>{attempts++;records.push(result);if(attempts===1)throw Error("transient");return {rated:true,duplicate:false}}};
+ const d=createDuels({enabled:true,competitive:true,durableRanked:true,rankedStore:store,everyone,ready:()=>true,send:(ws,data)=>out.push({ws,...data}),clock:()=>now});
+ await d.handle("a",players[0],{type:"duel_queue_join",mode:"ranked"});assert.equal(d.stats().queued,0);assert.equal(out.at(-1).code,"ranked_storage_unavailable");
+ available=true;
+ for(const p of players)await d.handle(p.id,p,{type:"duel_queue_join",mode:"ranked"});
+ const m=out.find(x=>x.type==="duel_start").duel_id;now+=RULES.countdown;
+ await d.handle("b",players[1],{type:"duel_surrender",duel_id:m});
+ await new Promise(r=>setImmediate(r));
+ assert.equal(attempts,2);assert.deepEqual(records[0],records[1]);assert.equal(records[0].season,"2026-Q4");
+ assert.equal(records[0].winner.characterId,"a");assert.equal(records[0].loser.characterId,"b");
+ const receipts=out.filter(x=>x.type==="duel_rank_receipt");assert.equal(receipts.length,2);assert(receipts.every(x=>x.rated));
+ await d.handle("a",players[0],{type:"duel_ladder"});assert.equal(out.at(-1).scope,"seasonal");
+});

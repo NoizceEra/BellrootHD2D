@@ -1072,6 +1072,7 @@ func _receive(data: Dictionary) -> void:
 					add_child(duel_ui)
 					duel_ui.requested.connect(func(packet:Dictionary):_send(packet))
 				duel_ui.competitive_enabled="pvp_queue_v1" in data.get("features",[])
+				if "pvp_ranked_season_v1" in data.get("features",[]):duel_ui.mode_picker.set_item_text(0,"Seasonal ranked 1v1")
 				if not is_instance_valid(duel_arena):
 					duel_arena=load("res://scripts/world_pvp_arena.gd").new()
 					add_child(duel_arena)

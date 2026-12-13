@@ -3,6 +3,7 @@ const {randomUUID}=require("node:crypto");
 const {content}=require("./world_content");
 const {createLadder}=require("./world_pvp_ladder");
 const {createQueue,MODES}=require("./world_pvp_queue");
+const {seasonFor}=require("./world_pvp_repository");
 // Experimental normalized sparring: no changes to character vitals, XP or inventory.
 const ARENA=Object.freeze({map:"chimecross",minX:-32,maxX:-26,minZ:16,maxZ:22});
 const RULES=Object.freeze({health:100,damage:20,range:3,cooldown:900,inviteMs:20000,countdown:3000,matchMs:90000,energy:100,regenPerSecond:8,guardCost:25,guardMs:1500,guardCooldown:6000,signatureCost:30,signatureCooldown:5000});
@@ -15,24 +16,51 @@ const signatureFor=p=>{
 function inArena(p){
  return p?.inst?.map===ARENA.map&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x>=ARENA.minX&&p.x<=ARENA.maxX&&p.z>=ARENA.minZ&&p.z<=ARENA.maxZ;
 }
-function createDuels({enabled=false,competitive=false,everyone,send,ready,blocked=async()=>false,clock=Date.now}){
+function createDuels({enabled=false,competitive=false,durableRanked=false,rankedStore=null,everyone,send,ready,blocked=async()=>false,clock=Date.now}){
  const invites=new Map(),matches=new Map(),byPeer=new Map(),lastInvite=new WeakMap();
  const eligible=p=>!!p&&p.joined&&p.mode==="input_v1"&&p.accountId&&p.characterId&&!p.pendingCharacter&&!p.homePhase&&!p.underrootExclusive&&inArena(p)&&ready(p);
  const current=(ws,p)=>everyone.get(ws)===p;
  const same=(a,b)=>eligible(a)&&eligible(b)&&a!==b&&a.accountId!==b.accountId&&a.inst===b.inst;
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const err=(ws,code)=>send(ws,{type:"duel_error",code});
- const ladder=createLadder();
+ const ladder=createLadder(),rankPending=new WeakSet(),rankedRatings=new WeakMap();
+ const identity=p=>({accountId:p.accountId,characterId:p.characterId});
+ const sameIdentity=(p,id)=>p.accountId===id.accountId&&p.characterId===id.characterId;
+ const rankFor=p=>durableRanked?(rankedRatings.get(p)?.rating??1000):ladder.rating(p);
+ async function loadRank(ws,p){
+  const id=identity(p),season=seasonFor(clock());
+  try{
+   if(!rankedStore||!await rankedStore.ready())throw Error("storage");
+   const state=await rankedStore.standings(id,season);
+   if(!current(ws,p)||!sameIdentity(p,id)||!eligible(p)||rankPending.has(p))return null;
+   rankedRatings.set(p,{season,rating:state.personal.rating});return state;
+  }catch{err(ws,"ranked_storage_unavailable");return null}
+ }
+ function settleRank(m,winnerSlot){
+  const loserSlot=m.slots.find(s=>s.team!==winnerSlot.team);
+  if(!durableRanked){ladder.record(m.id,m.slots[0].p,m.slots[1].p,winnerSlot.p);return}
+  const participants=m.slots.map(s=>({ws:s.ws,p:s.p,id:{accountId:s.account,characterId:s.character}}));
+  const result={matchId:m.id,season:m.season,winner:{accountId:winnerSlot.account,characterId:winnerSlot.character},loser:{accountId:loserSlot.account,characterId:loserSlot.character},endedAt:clock()};
+  for(const s of participants)rankPending.add(s.p);
+  const complete=(message,rated)=>{
+   for(const s of participants){
+    rankPending.delete(s.p);rankedRatings.delete(s.p);
+    if(current(s.ws,s.p)&&sameIdentity(s.p,s.id))send(s.ws,{type:"duel_rank_receipt",message,rated,season:m.season});
+   }
+  };
+  // A retry uses the exact same server-generated match receipt.
+  Promise.resolve().then(()=>rankedStore.record(result)).catch(()=>rankedStore.record(result)).then(r=>complete(r.rated?"Season rating recorded.":"Unrated: repeated opponent limit.",r.rated)).catch(()=>complete("Rating storage unavailable; receipt not confirmed.",false));
+ }
  const pending=p=>[...invites.values()].some(i=>i.a===p||i.b===p);
- const queue=createQueue({valid:(ws,p)=>current(ws,p)&&eligible(p)&&!byPeer.has(p)&&!pending(p),blocked,start:startQueued,send,clock,rating:ladder.rating,max:24});
+ const queue=createQueue({valid:(ws,p)=>current(ws,p)&&eligible(p)&&!byPeer.has(p)&&!pending(p)&&!rankPending.has(p),blocked,start:startQueued,send,clock,rating:rankFor,max:24});
  function enemy(m,a){
   return m.slots.filter(b=>b.team!==a.team).sort((x,y)=>Number(y.hp>0)-Number(x.hp>0)||dist(a.p,x.p)-dist(a.p,y.p))[0];
  }
  function startMatch(mode,entries){
   if(entries.length<2||!entries.every(e=>current(e.ws,e.p)&&eligible(e.p)&&!byPeer.has(e.p)))return false;
   if(!entries.slice(1).every(e=>same(entries[0].p,e.p))||new Set(entries.map(e=>e.p.accountId)).size!==entries.length)return false;
-  const start=clock()+RULES.countdown,slots=entries.map((e,i)=>({ws:e.ws,p:e.p,character:e.p.characterId,team:i%2,hp:RULES.health,last:-Infinity,energy:RULES.energy,energyAt:start,signatureAt:0,guardAt:0,guardUntil:0}));
-  const m={id:randomUUID(),mode,start,end:start+RULES.matchMs,slots};
+  const start=clock()+RULES.countdown,slots=entries.map((e,i)=>({ws:e.ws,p:e.p,character:e.p.characterId,account:e.p.accountId,team:i%2,hp:RULES.health,last:-Infinity,energy:RULES.energy,energyAt:start,signatureAt:0,guardAt:0,guardUntil:0}));
+  const m={id:randomUUID(),mode,start,end:start+RULES.matchMs,slots,season:seasonFor(start)};
   matches.set(m.id,m);for(const a of slots)byPeer.set(a.p,m);
   notify(m,"duel_start");return true;
  }
@@ -64,10 +92,11 @@ function createDuels({enabled=false,competitive=false,everyone,send,ready,blocke
   if(!matches.delete(m.id))return;
   for(const a of m.slots)byPeer.delete(a.p);
   const winnerSlot=m.slots.find(a=>a.p===winner);
-  if(m.mode==="ranked"&&winnerSlot&&clock()>=m.start&&["knockout","surrender"].includes(reason))ladder.record(m.id,m.slots[0].p,m.slots[1].p,winner);
-  notify(m,"duel_end",{reason,winner_id:winner?.id||null,winner_team:winnerSlot?.team??null});
+  const rated=m.mode==="ranked"&&winnerSlot&&clock()>=m.start&&["knockout","surrender"].includes(reason);
+  notify(m,"duel_end",{reason,winner_id:winner?.id||null,winner_team:winnerSlot?.team??null,rating_pending:Boolean(rated&&durableRanked)});
+  if(rated)settleRank(m,winnerSlot);
  }
- function validMatch(m){const a=m.slots[0];return m.slots.every(s=>current(s.ws,s.p)&&eligible(s.p)&&s.p.characterId===s.character&&(s===a||same(a.p,s.p)))}
+ function validMatch(m){const a=m.slots[0];return m.slots.every(s=>current(s.ws,s.p)&&eligible(s.p)&&s.p.characterId===s.character&&s.p.accountId===s.account&&(s===a||same(a.p,s.p)))}
  function tick(){
   const now=clock();
   queue.tick();
@@ -96,10 +125,23 @@ function createDuels({enabled=false,competitive=false,everyone,send,ready,blocke
   if(!current(ws,p)||!eligible(p)){err(ws,"arena_or_character_required");return true}
   if(msg.type==="duel_queue_join"){
    if(!competitive){err(ws,"competitive_disabled");return true}
-   if(typeof msg.mode!=="string"||Object.keys(msg).some(k=>!["type","mode"].includes(k))||!await queue.join(ws,p,msg.mode))err(ws,"queue_unavailable");
+   if(typeof msg.mode!=="string"||Object.keys(msg).some(k=>!["type","mode"].includes(k))||!Object.hasOwn(MODES,msg.mode)){err(ws,"queue_unavailable");return true}
+   if(msg.mode==="ranked"&&durableRanked){
+    if(rankPending.has(p)){err(ws,"rating_pending");return true}
+    if(!await loadRank(ws,p))return true;
+   }
+   if(!await queue.join(ws,p,msg.mode))err(ws,"queue_unavailable");
    return true;
   }
-  if(msg.type==="duel_ladder"){if(!competitive){err(ws,"competitive_disabled");return true}send(ws,{type:"duel_ladder",scope:"server_session",personal:ladder.personal(p),leaders:ladder.top()});return true}
+  if(msg.type==="duel_ladder"){
+   if(!competitive){err(ws,"competitive_disabled");return true}
+   if(durableRanked){
+    if(rankPending.has(p)){err(ws,"rating_pending");return true}
+    const state=await loadRank(ws,p);
+    if(state)send(ws,{type:"duel_ladder",scope:"seasonal",...state});
+   }else send(ws,{type:"duel_ladder",scope:"server_session",personal:ladder.personal(p),leaders:ladder.top()});
+   return true;
+  }
   if(msg.type==="duel_challenge"){
    if(now-(lastInvite.get(p)??-Infinity)<3000){err(ws,"challenge_cooldown");return true}
    lastInvite.set(p,now);
