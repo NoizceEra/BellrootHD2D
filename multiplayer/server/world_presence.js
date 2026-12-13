@@ -397,6 +397,12 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(peer.underrootBusy){emit(ws,{type:"error",code:"underroot_busy"});return;}
    if(peer.underrootExclusive&&msg.type!=="character_select"){emit(ws,{type:"error",code:"expedition_only"});return;}
    if(typeof msg.type==="string"&&msg.type.startsWith("duel_")){await duels.handle(ws,peer,msg);return;}
+   // Active duel/tournament participants may move, chat, save, or disconnect,
+   // but cannot invoke the separate PvE combat, housing or reward systems.
+   if(duels.active(peer)&&typeof msg.type==="string"&&(
+    ["encounter_strike","encounter_skill","encounter_support","world_interact","home_enter","guild_hall_enter"].includes(msg.type)||
+    /^(dungeon_|living_|settlement_|economy_|trade_|market_|chorling_)/.test(msg.type)
+   )){emit(ws,{type:"error",code:"duel_active"});return;}
     if(peer.homePhase||["home_enter","guild_hall_enter","home_input","home_leave"].includes(msg.type)){await handleHome(ws,peer,msg,now);return}
    peer.worldRequests=(peer.worldRequests||0)+1;worldRequest=true;
    if(peer.accountId&&repository&&!peer.characterId&&
