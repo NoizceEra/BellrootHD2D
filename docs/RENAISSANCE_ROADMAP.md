@@ -67,6 +67,23 @@ Use `python tools/launch_regional_exclusive_preview.py fossilfern_titan` for the
 
 Native evidence: 161 encounter checks and 119 placement checks passed. The base game native selftest passed 543 checks with zero failures. Atlas validation covered all 720 authored cells, full and half size across all eight directions. This is not hosted, multiplayer, browser or physical device verification.
 
+## Regional bestiary Wave 4 — private native playtest
+
+This round adds a third optional exclusive to each region in the private roster (18 of 24 authored concepts are playable). These are solo fixtures with original animated atlases and six first-clear materials, not normal spawns, shared rewards, live content, or new recipes.
+
+| Encounter | Pocket | Counterplay / material |
+|---|---|---|
+| Cobblepeck | Southwest wall verge, Chimecross | Stand between three fixed falling-stone marks / Loose Slate Cog |
+| Thundercomb Roc | Far northwest Galecrest shelf, Cloudgrove | Cross from the amber storm lane to the pale, labelled quiet stripe / Comb Plume |
+| Lilyglass Lurker | Lilyglass Fen northeast bank, Willowmere | Step out of the two solid ripples; the pale rings fade harmlessly / Glasslily Film |
+| Hedge Herald | Northwest archive service yard, Lebellia | Take an open wedge between the three hedges / Gilt Hedge Sprig |
+| Veinlight Borewyrm | Southeast shelf in Silt Accord, Underroot | Sidestep the locked emergence seam; small tracing lights are harmless / Veinlight Scale |
+| Prairie Dustcloak | South-central grass at Outer Watch, Great Plains | Exit the narrowing funnel, then strike the lit tuft / Sunseed Floss |
+
+Use `python tools/launch_regional_exclusive_preview.py thundercomb_roc`, or pass `cobblepeck`, `lilyglass_lurker`, `hedge_herald`, `veinlight_borewyrm`, or `prairie_dustcloak`. The launcher uses Godot's normal terrain and route logic for the encounter but gives it a disposable solo save. All earlier preview IDs remain available.
+
+Native evidence: 161 encounter and 124 placement assertions passed. Atlas validation covered 720 authored cells in both standard and half detail across all eight facings. Full native stock selftest passed all 543 checks, and four Lite launcher checks covered the new Cloudgrove/Silt Accord previews and earlier Lumenwater/Brass Archive routes. No hosted, multiplayer, browser or physical-device checks in this scope.
+
 ## Delivered waves
 | Wave | Focus and evidence |
 |---|---|
