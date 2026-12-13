@@ -52,3 +52,18 @@ test("revocation and disconnect during async resolver cannot restore old authori
   t.forget(p);release();assert.equal(await request,null);assert(!t.arena(p));
  }finally{store.close()}
 });
+
+test("exterior admission allows only one live lease per account and character",async()=>{
+ const data=require("../content/exterior_pvp_collision_candidate.json"),[x,,z]=data.regions[IDS[0]].arena;
+ const store=new ExteriorStore(":memory:",{clock:()=>1000}),a={accountId:"a",characterId:"c",selectionEpoch:1},b={...a};
+ const s={...a,authenticated:true,protocol:PROTOCOL,instanceId:"shared#1",campaignComplete:true,briarwoodSurveyComplete:false,alive:true,inCombat:false,revision:0,region:IDS[0],position:{x:x+1,z:z+1},expiresAt:10000};
+ let firstLive=true;
+ const t=createExteriorTransport({store,resolve:async()=>s,now:()=>1000});
+ try{
+  assert(store.admit(s));const req={type:"exterior_snapshot",protocol:PROTOCOL};
+  assert((await t.handle(a,req,()=>firstLive)).ok);assert(t.arena(a));
+  assert.equal((await t.handle(b,req,()=>true)).code,"already_connected");assert(!t.arena(b));
+  firstLive=false;assert((await t.handle(b,req,()=>true)).ok);assert(!t.arena(a));assert(t.arena(b));
+  t.forget(a);assert(t.arena(b));t.forget(b);assert(!t.arena(b));
+ }finally{store.close()}
+});
