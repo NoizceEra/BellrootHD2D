@@ -1,4 +1,5 @@
 extends RefCounted
+const H=preload("res://scripts/hinterland_data.gd")
 ## Local cartography sourced from authored world geometry. No travel or discovery authority.
 const CLOUD_DISTRICTS := [["Seed-pod Landing", 24.0, -160.0, 12.0, 10.0, "settled"], ["Market", 16.0, -184.0, 28.0, 18.0, "settled"], ["Palace Court", 19.0, -204.0, 22.0, 14.0, "settled"], ["Netters’ Rest", -6.0, -184.0, 16.0, 18.0, "settled"], ["Wind Garden", 50.0, -184.0, 16.0, 18.0, "settled"], ["Dewdrift Nursery", -28.0, -181.0, 16.0, 14.0, "settled"], ["Cloudbell Overlook", 72.0, -181.0, 16.0, 14.0, "settled"], ["Kitefen Terraces", 21.0, -144.0, 18.0, 13.0, "settled"], ["Zephyr Observatory", 19.0, -226.0, 22.0, 14.0, "settled"], ["Driftglass Quay", 94.0, -181.0, 16.0, 14.0, "settled"], ["Silverwind Gardens", 118.0, -184.0, 22.0, 22.0, "settled"], ["Larkglass Reach",148.0,-182.0,20.0,20.0,"settled"], ["West Wilds", -8.0, -212.0, 22.0, 22.0, "wild"], ["East Wilds", 46.0, -212.0, 22.0, 22.0, "wild"], ["Nursery Wilds", -30.0, -208.0, 18.0, 16.0, "wild"], ["Galecrest Verge", 46.0, -244.0, 26.0, 24.0, "wild"]]
 const WILLOW_DISTRICTS := [["Reedgate", -120.0, -93.0, 40, 36, "settled"], ["Lilyglass Fen", -124.0, -161.0, 48, 42, "wild"], ["Sedgewater Gardens", -70, -137, 18, 16, "settled"]]
@@ -10,16 +11,26 @@ const HOME_DISTRICTS := [
  ["Weeping Roots",-24,25,100,25,"wild"],
  ["Bell Tower",42,-20,34,40,"wild"]
 ]
+static func districts(id:String)->Array:
+	var rows:Array=(HOME_DISTRICTS if id=="chimecross" else CLOUD_DISTRICTS if id=="cloudgrove" else WILLOW_DISTRICTS).duplicate(true)
+	var more:Array=H.HOME if id=="chimecross" else H.SKY if id=="cloudgrove" else H.FEN
+	var offset:=Vector2.ZERO if id=="chimecross" else Vector2(30,-170) if id=="cloudgrove" else Vector2(-100,-140)
+	for row in more:
+		var r:Rect2=row[1]
+		rows.append([row[0],r.position.x+offset.x,r.position.y+offset.y,r.size.x,r.size.y,"wild"])
+	return rows
 static func realm(p:Vector3)->String:
+	if H.home_holds(p):return "chimecross"
+	if H.fen_holds(Vector2(p.x+100,p.z+140)):return "willowmere"
 	if (absf(p.x+100)<=20.8 and p.z>=-93.8 and p.z<=-56.2) or (absf(p.x+100)<=24.8 and p.z>=-161.8 and p.z<=-118.2) or Rect2(-76.6,-131.8,7.2,5.6).has_point(Vector2(p.x,p.z)) or Rect2(-70.6,-137.6,19.2,17.2).has_point(Vector2(p.x,p.z)):return "willowmere"
 	if p.x>-70 and p.z<-110:return "cloudgrove"
 	if p.x>=-24 and p.x<76 and p.z>=-50 and p.z<=50:return "chimecross"
 	return ""
 static func bounds(id:String)->Rect2:
 	match id:
-		"cloudgrove":return Rect2(-36,-248,208,120)
-		"willowmere":return Rect2(-132,-166,84,114)
-		"chimecross":return Rect2(-28,-54,108,108)
+		"cloudgrove":return Rect2(-36,-248,244,120)
+		"willowmere":return Rect2(-132,-166,112,114)
+		"chimecross":return Rect2(-88,-54,168,108)
 	return Rect2()
 static func fit(id:String,viewport:Vector2)->Rect2:
 	var b:=bounds(id)

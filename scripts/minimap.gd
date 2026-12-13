@@ -25,7 +25,7 @@ const Lebellia:=preload("res://scripts/lebellia.gd")
 
 func _realm_id()->String:
 	var id:=RealmAtlas.realm(game.player.global_position)
-	if id=="chimecross" and not local_atlas:return ""
+	if id=="chimecross" and not local_atlas and not RealmAtlas.H.home_holds(game.player.global_position):return ""
 	return id
 
 func _to_map(p: Vector3) -> Vector2:
@@ -151,9 +151,12 @@ func _underroot_map(id:String)->void:
 
 func _realm_map(id:String)->void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("243f53") if id=="cloudgrove" else Color("254d4e") if id=="willowmere" else Color("304a38"))
-	var districts:Array=RealmAtlas.CLOUD_DISTRICTS if id=="cloudgrove" else RealmAtlas.WILLOW_DISTRICTS if id=="willowmere" else RealmAtlas.HOME_DISTRICTS
+	var districts:Array=RealmAtlas.districts(id)
 	if id=="chimecross":
 		_painted()
+		for row in RealmAtlas.H.HOME:
+			_area(row[1],Color(row[2]))
+
 	else:
 		if id=="cloudgrove":
 			for r in Cloudgrove.rects():_area(r,Color("8cbaa3"))
@@ -161,6 +164,7 @@ func _realm_map(id:String)->void:
 			_area(Rect2(row[1],row[2],row[3],row[4]),Color("7e937a") if row[5]=="wild" else Color("92b783"))
 		if id=="willowmere":
 			_area(Rect2(-76,-131,6,4),Color("b8a47d"))
+			_area(Rect2(-76,-153,6,6),Color("b8a47d"))
 			for pair in [[-100,-75,"willowmere_reedgate"],[-100,-140,"willowmere_lilyglass"]]:
 				if not willow_chart_layouts.has(pair[2]):
 					willow_chart_layouts[pair[2]]=JSON.parse_string(FileAccess.get_file_as_string("res://content/regions/"+pair[2]+".json"))
@@ -189,7 +193,7 @@ func _realm_map(id:String)->void:
 				draw_circle(p,8.0,Color("344a49"))
 				var side_count:=ceili(districts.size()/2.0)
 				var legend_x:float=10.0 if i<side_count else f.end.x+10.0
-				var legend_y:float=28.0+(i%side_count)*23.0
+				var legend_y:float=22.0+(i%side_count)*minf(23.0,(size.y-36.0)/maxi(1,side_count))
 				draw_string(font,Vector2(legend_x,legend_y),str(i+1)+". "+str(row[0]),HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color("fff2cc"))
 			draw_string_outline(font,p-Vector2(width*.5,-px*.30),title,HORIZONTAL_ALIGNMENT_LEFT,-1,px,3,Color.BLACK)
 			draw_string(font,p-Vector2(width*.5,-px*.30),title,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color("fff2cc"))
@@ -233,7 +237,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		return
 	var local_id:=_realm_id()
-	if local_id!="" and (whole or local_id!="chimecross"):
+	if local_id!="" and (whole or local_id!="chimecross" or RealmAtlas.H.home_holds(game.player.global_position)):
 		_realm_map(local_id)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))

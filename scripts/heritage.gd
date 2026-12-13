@@ -3,6 +3,9 @@ extends RefCounted
 ## Inspection yields a testimony, not objective proof about the Fracture or the ages.
 
 const SITES := {
+	"bramblebrook_ring":{"zone":"Chimecross","at":Vector3(-77,0,-3),"name":"Bramblebrook Ring","material":"bark","count":2,"color":Color("a4bd77"),"record":"A ring of bark tablets records seedlings given to travellers. The last tablet is blank; the keeper says it was left for whoever comes next."},
+	"cloverbell_stone":{"zone":"Chimecross","at":Vector3(-29,0,-17),"name":"Clover Sower’s Stone","material":"mist","count":2,"color":Color("e6bd79"),"record":"The planting dates disagree with the bell calendar. A note suggests that the meadow once kept its own seasons."},
+	"oldroot_ledger":{"zone":"Chimecross","at":Vector3(-31,0,17),"name":"Oldroot Offering","material":"bark","count":2,"color":Color("d5a5c9"),"record":"A weathered tally lists gifts rather than taxes. Whether it belonged to a shrine or a communal storehouse is uncertain."},
 	"orchard_marker": {
 		"zone": "Orchard Boughs", "at": Vector3(38, 0, 9.5), "name": "The Resting Ring",
 		"material": "bark", "count": 2, "color": Color("d8ad5c"),

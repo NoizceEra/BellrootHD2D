@@ -164,6 +164,16 @@ func setup(w: Node3D, p: Node3D) -> void:
 			var beside := at + Vector3(2.0, 0, 1.4)
 			if zone_at(beside) == zone_at(at):
 				_spawn(e[0], beside, ZONE_LEVEL[zone_at(at)])
+	var hinterland=preload("res://scripts/hinterland_data.gd")
+	for f in hinterland.HOME_FOES:
+		var e:=_spawn(f[0],f[1],f[2])
+		e.local_pocket=(hinterland.HOME[f[3]][1] as Rect2).grow(-1)
+		e.local_zone="Chimecross"
+	for f in hinterland.SKY_FOES:
+		var e:=_spawn(f[0],Cloudgrove.CENTRE+Vector3(f[1],0,f[2]),f[3])
+		var r:Rect2=hinterland.SKY[f[4]][1]
+		e.local_pocket=Rect2(r.position+Vector2(Cloudgrove.CENTRE.x,Cloudgrove.CENTRE.z),r.size).grow(-1)
+		e.local_zone="Cloudgrove"
 	for f in WAKING_TREE:
 		_spawn(f[0], f[1], ZONE_LEVEL[zone_at(f[1])])
 	for zone in Zones.LIST:

@@ -29,9 +29,9 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10)]
 ## The wild islands, north of the village and of the garden.
-const WILDS := [Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
+const WILDS := [Rect2(118,-48,20,26),Rect2(138,-48,36,26),Rect2(138,-22,36,30),Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
 ## kind, x, z (relative to CENTRE), level; optional [title, tint, elite].
 ## Frontier names/art tint are local variants of the existing enemy behaviours.
@@ -238,6 +238,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 		for x in [126.8,128.0,129.2]:
 			world._cyl(at.call(x,1.46,-8),.07,.16,.32,gold,8)
 		_landmark_label(world,at.call(128,2.0,-7),"Larkglass Reach")
+	)
+	steps.append(func():
+		preload("res://scripts/hinterland_scenery.gd").districts(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on())
 	)
 	return steps
 

@@ -57,6 +57,7 @@ static func zone_at(p: Vector3) -> String:
 		return Interiors.LIST[room].name
 	if p.z > 80.0:
 		return Zones.arena_name(p)
+	if preload("res://scripts/hinterland_data.gd").home_holds(p):return "Chimecross"
 	return Biome.land(p)
 
 ## `restored` is true once the Parched Warden has fallen: the drought ends.

@@ -5,7 +5,7 @@
   "bounds": [
     -24,
     -21,
-    72,
+    100,
     42
   ],
   "optional_packs": [
@@ -1120,21 +1120,6 @@
       "position": [
         24,
         0.4,
-        -6
-      ],
-      "size": [
-        0.4,
-        0.8,
-        30
-      ],
-      "material": "wood",
-      "solid": true
-    },
-    {
-      "kind": "box",
-      "position": [
-        24,
-        0.4,
         17
       ],
       "size": [
@@ -1243,36 +1228,6 @@
         0.4,
         0.8,
         6
-      ],
-      "material": "wood",
-      "solid": true
-    },
-    {
-      "kind": "box",
-      "position": [
-        48,
-        0.4,
-        11
-      ],
-      "size": [
-        0.4,
-        0.8,
-        16
-      ],
-      "material": "wood",
-      "solid": true
-    },
-    {
-      "kind": "box",
-      "position": [
-        39,
-        0.4,
-        3
-      ],
-      "size": [
-        18,
-        0.8,
-        0.4
       ],
       "material": "wood",
       "solid": true
@@ -1474,6 +1429,197 @@
         16
       ],
       "text": "Sedgewater Gardens"
+    },
+    {
+      "kind": "box",
+      "position": [
+        24,
+        0.4,
+        -17
+      ],
+      "size": [
+        0.4,
+        0.8,
+        8
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        24,
+        0.4,
+        1
+      ],
+      "size": [
+        0.4,
+        0.8,
+        16
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        27,
+        -0.15,
+        -10
+      ],
+      "size": [
+        6,
+        0.3,
+        6
+      ],
+      "material": "wood"
+    },
+    {
+      "kind": "box",
+      "position": [
+        27,
+        0.4,
+        -13
+      ],
+      "size": [
+        6,
+        0.8,
+        0.4
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        27,
+        0.4,
+        -7
+      ],
+      "size": [
+        6,
+        0.8,
+        0.4
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        39,
+        -0.5,
+        -7
+      ],
+      "size": [
+        18,
+        1,
+        20
+      ],
+      "material": "grass"
+    },
+    {
+      "kind": "box",
+      "position": [
+        62,
+        -0.5,
+        -7
+      ],
+      "size": [
+        28,
+        1,
+        20
+      ],
+      "material": "grass"
+    },
+    {
+      "kind": "box",
+      "position": [
+        62,
+        -0.5,
+        11
+      ],
+      "size": [
+        28,
+        1,
+        16
+      ],
+      "material": "grass"
+    },
+    {
+      "kind": "box",
+      "position": [
+        30,
+        0.4,
+        -15
+      ],
+      "size": [
+        0.4,
+        0.8,
+        4
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        30,
+        0.4,
+        -2
+      ],
+      "size": [
+        0.4,
+        0.8,
+        10
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        53,
+        0.4,
+        -17
+      ],
+      "size": [
+        46,
+        0.8,
+        0.4
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        76,
+        0.4,
+        1
+      ],
+      "size": [
+        0.4,
+        0.8,
+        36
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        62,
+        0.4,
+        19
+      ],
+      "size": [
+        28,
+        0.8,
+        0.4
+      ],
+      "material": "wood",
+      "solid": true
     }
   ]
 }

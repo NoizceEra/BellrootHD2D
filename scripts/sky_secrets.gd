@@ -4,6 +4,9 @@ extends RefCounted
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 
 const SITES := {
+	"aetherfern_echo":{"name":"The Fern Compass","at":Vector3(151,0,-196),"item":"sky_dew","xp":25,"record":"A pilot tied a fern frond to her compass and claimed it pointed toward rain. A second pilot recorded only the wind."},
+	"starweft_echo":{"name":"Starweft Fragment","at":Vector3(199,0,-211),"item":"kite_silk","xp":25,"record":"A fragment of silk bears constellations stitched from the underside. Its owner may have watched the sky from below the clouds."},
+	"nimbus_echo":{"name":"The Unfinished Windbell","at":Vector3(198,0,-166),"item":"driftglass","xp":25,"record":"A bell without a clapper rests beside a sketch of a distant island. The maker left three possible names and no final choice."},
 	"dewdrift": {
 		"name": "The Unrung Seed", "at": Vector3(-24, 0, -173),
 		"item": "sky_dew", "xp": 25,

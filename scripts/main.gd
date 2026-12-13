@@ -449,7 +449,10 @@ func _ground() -> void:
 	_box(Vector3(-8, 0.014, 1.2), Vector3(8, 0.04, 1.4), mats.cobble)
 	_collider(Vector3(133, 1, -50), Vector3(316, 2, 0.5))
 	_collider(Vector3(133, 1, 50), Vector3(316, 2, 0.5))
-	_collider(Vector3(-23.5, 1, 0), Vector3(0.5, 2, 100))
+	# Keep the original western boundary except two wide woodland approaches.
+	for edge in [[-50.0,-20.0],[-5.0,5.0],[20.0,50.0]]:
+		_collider(Vector3(-23.5,1,(edge[0]+edge[1])*.5),Vector3(.5,2,edge[1]-edge[0]))
+	preload("res://scripts/hinterland_scenery.gd").home(self,Lite.on())
 	_collider(Vector3(Zones.EAST, 1, 0), Vector3(0.5, 2, 100))
 	for zone in Zones.LIST:
 		var lamp := Vector3(zone.at.x + 22.0, 0, Zones.road_z(zone) - 1.6)

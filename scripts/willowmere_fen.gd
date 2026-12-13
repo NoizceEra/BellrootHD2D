@@ -23,7 +23,7 @@ const CHAPTER_REQUIRED:=["wick_west","wick_east","wick_north","shell"]
 const REWARD:=150
 const PATROL_REWARD:=90
 const SHOP:Dictionary={"potion_red":18,"potion_blue":20,"lantern_broth":52}
-const GATHERS:Dictionary={"fen_reeds":{"at":Vector3(-8,0,14),"item":"wickthread"},"fen_resin":{"at":Vector3(8,0,14),"item":"lantern_amber"}}
+const GATHERS:Dictionary={"moonreed_cache":{"at":Vector3(32,0,-3),"item":"wickthread"},"shellsong_resin":{"at":Vector3(72,0,-14),"item":"lantern_amber"},"tideglass_cache":{"at":Vector3(72,0,7),"item":"wickthread"},"fen_reeds":{"at":Vector3(-8,0,14),"item":"wickthread"},"fen_resin":{"at":Vector3(8,0,14),"item":"lantern_amber"}}
 static func buy(flags:Dictionary,id:String)->bool:
 	if not SHOP.has(id) or int(flags.get("coins",0))<SHOP[id]:
 		return false
@@ -38,7 +38,7 @@ static func gather(flags:Dictionary,id:String)->bool:
 	return true
 static func holds(p:Vector3)->bool:
 	var local:=Vector2(p.x-CENTRE.x,p.z-CENTRE.z)
-	return (absf(local.x)<=24.8 and absf(local.y)<=21.8) or Rect2(23.4,8.2,7.2,5.6).has_point(local) or Rect2(29.4,2.4,19.2,17.2).has_point(local)
+	return (absf(local.x)<=24.8 and absf(local.y)<=21.8) or Rect2(23.4,8.2,7.2,5.6).has_point(local) or Rect2(29.4,2.4,19.2,17.2).has_point(local) or preload("res://scripts/hinterland_data.gd").fen_holds(local)
 static func landing()->Vector3:
 	return CENTRE+Vector3(0,0,19)
 static func state(flags:Dictionary)->Dictionary:
@@ -376,7 +376,7 @@ static func build(world:Node)->void:
 	if not Module.build(world,layout,func(x:float,y:float,z:float):return CENTRE+Vector3(x,y,z),mats,_tree,Cloud._landmark_label):
 		world._box(CENTRE+Vector3(0,-.5,0),Vector3(48,1,42),mats.grass)
 		push_warning("Fen layout unavailable; safe skiff remains")
-	world._box(CENTRE+Vector3(12,-1.05,0),Vector3(96,.08,62),mats.water)
+	world._box(CENTRE+Vector3(26,-1.05,0),Vector3(124,.08,62),mats.water)
 	# Vault threshold is a decorative arch, collision stays outside the walkable doorway.
 	var door:=CENTRE+Vector3(0,0,-17)
 	for x in [-2.1,2.1]:
@@ -386,6 +386,7 @@ static func build(world:Node)->void:
 	world._box(door+Vector3(0,.04,0),Vector3(2.8,.08,1.3),mats.seed_glow)
 	Cloud._landmark_label(world,door+Vector3(0,3.5,0),"Siltbound Vault - Lv14")
 	_flora(world)
+	preload("res://scripts/hinterland_scenery.gd").districts(world,"willowmere",CENTRE,Lite.on())
 	var resident:=Sprite3D.new()
 	resident.name="Tidewatch"
 	resident.texture=Hero.sheet_frame("turtle_bracken",0,0)
@@ -426,3 +427,10 @@ static func build(world:Node)->void:
 			if d.get("elite",false):
 				e.make_elite()
 			# Regional encounters keep canonical species names and drop rules.
+		for i in preload("res://scripts/hinterland_data.gd").FEN_FOES.size():
+			var row:Array=preload("res://scripts/hinterland_data.gd").FEN_FOES[i]
+			var foe:Node3D=world.game._spawn(row[0],CENTRE+Vector3(row[1],0,row[2]),row[3])
+			foe.set_meta("fen_spawn","hinterland_"+str(i))
+			var rect:Rect2=preload("res://scripts/hinterland_data.gd").FEN[row[4]][1]
+			foe.local_pocket=Rect2(rect.position+Vector2(CENTRE.x,CENTRE.z),rect.size).grow(-.8)
+			foe.local_zone="Willowmere"
