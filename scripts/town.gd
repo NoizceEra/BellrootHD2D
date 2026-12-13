@@ -306,17 +306,52 @@ func accept(q: String) -> bool:
 	if game.flags.quests.has(q):
 		return false
 	game.flags.quests[q] = {"n": 0, "done": false}
+	if q in [M24.FIRST,M24.LAST] and not game.save_game():
+		game.flags.quests.erase(q)
+		return game._deny("Quest could not be saved. Please try again.")
 	game.sfx.play("quest")
 	game.say("Quest accepted: %s" % quest_data(q).name)
-	game.save_game()
+	if q not in [M24.FIRST,M24.LAST]:game.save_game()
 	return true
 
 func can_finish(q: String) -> bool:
 	return game.flags.quests.has(q) and not game.flags.quests[q].done and progress(q) >= quest_data(q).count
 
+## The finite campaign crossing is a single durable transaction.
+func _finish_crossing(q:String)->bool:
+	var d:=quest_data(q)
+	var previous:Dictionary=game.flags.duplicate(true)
+	var level:int=game.player.level
+	var xp:int=game.player.xp
+	var next:=preload("res://scripts/skills.gd").advance_xp(level,xp,int(d.xp))
+	if d.kind=="bring":Items.add(game.flags,d.target,-d.count)
+	game.flags.coins+=d.coins
+	for id in d.reward:Items.add(game.flags,id,d.reward[id])
+	game.flags.quests[q].done=true
+	game.player.level=next.x
+	game.player.xp=next.y
+	if not game.save_game():
+		game.flags=previous
+		game.player.level=level
+		game.player.xp=xp
+		return game._deny("Quest could not be saved. Rewards and materials retained.")
+	if next.x>level:
+		game.player.refresh_stats()
+		game.player.hp=game.player.max_hp
+		game.player.mana=game.player.max_mana
+		game.on_level_up(false)
+	for id in d.reward:game.say("Received %s x%d" % [Items.ITEMS[id].name,d.reward[id]])
+	game.sfx.play("level")
+	game.hud.banner("Quest complete","%s   +%d Chimes   +%d XP" % [d.name,d.coins,d.xp])
+	if q==M24.LAST:
+		game.hud.banner("Chimecross Holds","The lantern crossing is safe. The larger Bell remains a mystery.")
+		game.say(M24.sky_acknowledgement(game.flags))
+	return true
+
 func finish(q: String) -> bool:
 	if not can_finish(q):
 		return false
+	if q in [M24.FIRST,M24.LAST]:return _finish_crossing(q)
 	var d := quest_data(q)
 	if d.kind == "bring":
 		Items.add(game.flags, d.target, -d.count)

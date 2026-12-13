@@ -38,6 +38,16 @@ func verify_wren_step(key:String,earned:int)->void:
 	check(saved is Dictionary and saved.flags[key] and int(saved.level)==expected.x and int(saved.xp)==expected.y,"durable "+key+" and XP")
 	talk()
 	check(g.player.level==expected.x and g.player.xp==expected.y,"no duplicate "+key+" XP")
+func crossing_fault(q:String,accepting:bool)->void:
+	var old:Dictionary=g.flags.duplicate(true)
+	var level:int=g.player.level
+	var xp:int=g.player.xp
+	check(g.save_game(),"before crossing fault "+q)
+	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"inject crossing fault "+q)
+	if accepting:check(not g.town.accept(q),"accept failure "+q)
+	else:check(not g.town.finish(q),"turn-in failure "+q)
+	check(g.flags==old and g.player.level==level and g.player.xp==xp,"crossing rollback "+q)
+	check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove crossing fault "+q)
 func press(label:String)->bool:
 	for b in g.hud.windows.find_children("*","Button",true,false):
 		if b.text==label and not b.disabled:
@@ -112,6 +122,7 @@ func _run()->void:
 	verify_wren_step("chorus",1500)
 	check(g.flags.chorus and Finale.stage(g.flags)=="watch","Chorus opens crossing")
 	visit(Items.NPCS["lantern-keeper"].at)
+	crossing_fault(Finale.FIRST,true)
 	check(press("Accept quest"),"real watch quest button")
 	check(g.quest_info()[2]!=Items.NPCS["lantern-keeper"].at,"watch points to hunting area")
 	var kills:=0
@@ -119,14 +130,17 @@ func _run()->void:
 		if e.alive and e.is_discord() and kills<3:e.take_damage(99999,"none");kills+=1
 	check(g.town.can_finish(Finale.FIRST),"three real Discord defeat signals")
 	visit(Items.NPCS["lantern-keeper"].at)
+	crossing_fault(Finale.FIRST,false)
 	check(press("Complete quest"),"watch turn in")
 	visit(Items.NPCS["lantern-keeper"].at)
+	crossing_fault(Finale.LAST,true)
 	check(press("Accept quest"),"brace quest accepted")
 	check(g.quest_info()[1].contains("Rootbark"),"material objective")
 	for e in g.enemies:
 		if e.alive and e.kind=="golem" and Items.count(g.flags,"bark")<4:e.take_damage(99999,"none")
 	check(Items.count(g.flags,"bark")>=4,"earned Rootbark drops")
 	visit(Items.NPCS["lantern-keeper"].at)
+	crossing_fault(Finale.LAST,false)
 	check(press("Complete quest") and Finale.complete(g.flags),"actual crossing completed")
 	check(g.quest_info()[2]==L.GATE,"capital handoff")
 	visit(L.GATE)
