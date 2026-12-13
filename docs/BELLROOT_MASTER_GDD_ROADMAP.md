@@ -333,6 +333,9 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — full-game group acceptance (2026-12-13)
 - Guild 2v2 109/109, tournament 97/97, team 3v3 216/216 native assertions; 345 server tests pass, zero failures, two historical environment-dependent skips. Local group acceptance passed; public exterior, hosted and device/balance gates remain open. See [release handoff](PVP_PRODUCTION_HANDOFF.md).
 
+### PvP checkpoint — release readiness and matchup matrix (2026-12-13)
+- 200 scripted duel-controller matchups, Rootbreak delay tuning, fail-closed schema readiness, exact exterior record transition guard. 52/52 integrated PvP and 24/24 regression tests. Hosted/public/device acceptance open. See [release handoff](PVP_PRODUCTION_HANDOFF.md).
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.
