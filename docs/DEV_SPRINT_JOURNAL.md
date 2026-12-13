@@ -64,3 +64,8 @@ Stored on DEFIANT in SentinelX workspace bellroot-world-tree-wave05i-20261213/ca
 | 22–30 s | Great Plains lantern road and watch settlement | Capture landscape; avoid revealing finale choice |
 | 30–36 s | Storybook landscape crop (no ending text), Bellroot title, bellroot.fun | New plate captures available; title card to edit |
 Use actual gameplay capture only, no invented release features. Original score ends naturally; do not loop it. Produce a landscape master and portrait recut after footage capture and owner listening/art review. Not a completed video or scheduled public post.
+
+## Dec 13 Grand Audit IV — A world that travels lighter
+- Measured local exterior location classification 5.39x faster (81.4% less elapsed time), 619/619 parity checks and 4,096-patch scenery budget passed. Verified code f39a82c, pushed and independently compared. Repeated-region probe timed out before measurements; memory retention and whole-game FPS not certified. Additional streaming edits remain local and excluded.
+- Preview c797361 READY, production 3b87185 unchanged, optimized preview not yet verified. Campaign remains native QA only; READY preview does not imply hosted campaign acceptance. No promotion. Release record: 9125fe7.
+- Content hook: A world that travels lighter. Suggested footage: normal-speed region travel and measured loading overlay after actual soak passes; do not advertise 5.39x as whole-game speed.
