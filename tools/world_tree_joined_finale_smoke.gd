@@ -243,7 +243,8 @@ func cleanup(main: Node) -> void:
 	await process_frame
 
 func _run() -> void:
-	expedition_mode="--full-expedition" in OS.get_cmdline_user_args()
+	var earned:bool=OS.get_environment("BELLROOT_QA_EARNED")=="1"
+	expedition_mode=earned or OS.get_environment("BELLROOT_QA_FULL_EXPEDITION")=="1" or "--full-expedition" in OS.get_cmdline_user_args()
 	deadline = Time.get_ticks_msec() + (320000 if expedition_mode else 160000)
 	var scratch: String = OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):
@@ -266,22 +267,44 @@ func _run() -> void:
 	g.options.reduced_motion = true
 	g.apply_options()
 
-	# Fixture setup only: make the charter legitimately eligible, accept it through
-	# production policy, then install exactly the four reviewed records and a real loadout.
-	g.flags.quests["m24_lantern"] = {"n": 1, "done": true}
-	g.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
-	var desk: Dictionary = L.npc("watch")
-	g.dungeon._move(L.at(float(desk.x), float(desk.z)))
-	await physics_frame
-	check("eligible charter accepted", g.accept_underroot_charter())
-	if not expedition_mode:g.flags.underroot_unaa = {"schema": 1, "records": U.ORDER.duplicate()}
-	g.player.level = 24
-	g.player.xp = 0
-	g.flags.gear = {"weapon": "w_bow2", "armour": "a_medium2"}
-	g.player.refresh_stats()
-	g.player.hp = g.player.max_hp
-	g.player.mana = g.player.max_mana
-	check("fixture checkpoint", g.save_game())
+	if earned:
+		if not g.load_game() or not g.underroot_route_allowed() or g.unaa_awake() or not g.deep_progress.done.is_empty() or g.player.class_id!="bow":
+			push_error("Expected an earned Bow charter checkpoint")
+			await cleanup(main)
+			quit(2)
+			return
+		print("EARNED_START level=",g.player.level," xp=",g.player.xp," gear=",g.flags.gear)
+		var items=preload("res://scripts/items.gd")
+		var start_level:int=g.player.level
+		for id in ["w_bow1","boots_1","gloves_1","amulet_1"]:
+			if items.count(g.flags,id)>0:check("equip earned "+id,g.town.use(id))
+		check("no level grant",g.player.level==start_level)
+		var desk:Dictionary=L.npc("watch")
+		# Resume the already visited charter desk. No story, XP or equipment grant.
+		g.dungeon._move(L.at(float(desk.x),float(desk.z)))
+		await physics_frame
+		check("earned charter checkpoint",g.save_game())
+		g.options.touch="on"
+		g.options.readable_text=true
+		g.options.reduced_motion=true
+		g.apply_options()
+	else:
+		# Fixture setup only: make the charter legitimately eligible, accept it through
+		# production policy, then install exactly the four reviewed records and a real loadout.
+		g.flags.quests["m24_lantern"] = {"n": 1, "done": true}
+		g.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
+		var desk: Dictionary = L.npc("watch")
+		g.dungeon._move(L.at(float(desk.x), float(desk.z)))
+		await physics_frame
+		check("eligible charter accepted", g.accept_underroot_charter())
+		if not expedition_mode:g.flags.underroot_unaa = {"schema": 1, "records": U.ORDER.duplicate()}
+		g.player.level = 24
+		g.player.xp = 0
+		g.flags.gear = {"weapon": "w_bow2", "armour": "a_medium2"}
+		g.player.refresh_stats()
+		g.player.hp = g.player.max_hp
+		g.player.mana = g.player.max_mana
+		check("fixture checkpoint", g.save_game())
 	Engine.time_scale=3.0
 	if expedition_mode:
 		var success:bool=await full_expedition()
@@ -392,6 +415,6 @@ func _run() -> void:
 	check("keyboard and touch exercised", used_keyboard and used_touch)
 	check("reduced motion active", g.hud.access_motion)
 	check("bounded journey time", within_time())
-	print(("JOINED_FULL_EXPEDITION" if expedition_mode else "JOINED_VAULT_FINALE")+" %d checks, %d failures" % [checks, failures])
+	print(("JOINED_EARNED_EXPEDITION" if earned else "JOINED_FULL_EXPEDITION" if expedition_mode else "JOINED_VAULT_FINALE")+" %d checks, %d failures" % [checks, failures])
 	await cleanup(main)
 	quit(0 if failures == 0 else 1)
