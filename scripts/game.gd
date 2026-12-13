@@ -1449,6 +1449,90 @@ func _place_flourpuff_preview() -> void:
 	_label3d(Vector3(-5.1, 1.52, -19.15), "Mill's flour patch →\nSidestep the sneeze", Color("efd59c"))
 
 ## Only the isolated launcher may opt into a Wave 2 encounter. It owns this single foe.
+const PlainsWatch=preload("res://scripts/underroot/plains_watch.gd")
+var plains_watch_actors:Dictionary={}
+
+func plains_watch_enabled()->bool:
+	if not exterior_resume_profile() or not plains_allowed() or "--regional-exclusive-preview" in OS.get_cmdline_user_args():return false
+	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if scratch.is_empty() or save_path.get_base_dir().simplify_path().replace("\\","/")!=scratch.simplify_path().replace("\\","/"):return false
+	if not OS.get_environment("BELLROOT_WORLD_URL").is_empty() or not is_instance_valid(shared_presence):return false
+	return shared_presence.endpoint.is_empty() and shared_presence._arg("world-url").is_empty() and not shared_presence.connected and not shared_presence.connecting and not shared_presence.authed and not shared_presence.qa_expedition and not shared_presence.home_active()
+
+func plains_watch_remove(id:String)->void:
+	var foe:Variant=plains_watch_actors.get(id)
+	plains_watch_actors.erase(id)
+	if not is_instance_valid(foe):return
+	if target==foe:target=null
+	foe._cancel_tell()
+	enemies.erase(foe)
+	foe.queue_free()
+
+func plains_watch_clear()->void:
+	for id in plains_watch_actors.keys():plains_watch_remove(id)
+
+func plains_watch_sync()->void:
+	var current:String=preload("res://scripts/underroot/plains_settlement.gd").region(player.global_position) if plains_watch_enabled() and started else ""
+	for id in PlainsWatch.IDS:
+		var foe:Variant=plains_watch_actors.get(id)
+		var allowed:bool=current==PlainsWatch.region(id) and world.region_stream.live.has(current) and PlainsWatch.eligible(flags,id) and not id in PlainsWatch.cleared(flags)
+		if not allowed:
+			if is_instance_valid(foe):
+				if not foe.alive and foe.dying>0.0 and current==PlainsWatch.region(id):continue
+				plains_watch_remove(id)
+			continue
+		if is_instance_valid(foe):
+			# Failed reward commit: allow the same encounter to be retried
+			# only after the death animation; no free loot or XP.
+			if not foe.alive and foe.dying<=0.0:plains_watch_remove(id)
+			else:continue
+		var row:Dictionary=PlainsWatch.profile(id)
+		var e:=preload("res://scripts/regional_exclusive_foe.gd").new()
+		e.game=self
+		e.process_mode=Node.PROCESS_MODE_PAUSABLE
+		world.add_child(e)
+		if not e.init_regional(id,row):
+			e.queue_free()
+			continue
+		e.set_meta("plains_watch",id)
+		e.died.connect(_on_enemy_died)
+		enemies.append(e)
+		plains_watch_actors[id]=e
+
+func plains_watch_reward(e:Node)->bool:
+	var id:String=str(e.get_meta("plains_watch",""))
+	if not plains_watch_enabled() or plains_watch_actors.get(id)!=e or e.alive or not e.reward_allowed() or not PlainsWatch.reward_possible(flags,id):return false
+	var proposed:Dictionary=PlainsWatch.proposal(flags,id)
+	var old:Variant=flags.get(PlainsWatch.KEY)
+	var bag:Dictionary=flags.bag.duplicate(true)
+	var coins:int=flags.coins
+	var level:int=player.level
+	var xp:int=player.xp
+	var earned:int=PlainsWatch.XP[id]
+	var next:=Skills.advance_xp(level,xp,earned)
+	flags[PlainsWatch.KEY]=proposed
+	Items.add(flags,e.profile.material,1)
+	flags.coins+=PlainsWatch.COINS[id]
+	player.level=next.x
+	player.xp=next.y
+	if not save_game():
+		if old==null:flags.erase(PlainsWatch.KEY)
+		else:flags[PlainsWatch.KEY]=old
+		flags.bag=bag
+		flags.coins=coins
+		player.level=level
+		player.xp=xp
+		hud.toast("Watch report could not be saved. Encounter may be retried.")
+		return false
+	e.set_meta("regional_rewarded",true)
+	if player.level>level:
+		player.refresh_stats()
+		player.hp=player.max_hp
+		player.mana=player.max_mana
+		on_level_up(false)
+	hud.toast("Watch duty complete: "+e.profile.material_name+" • +%d Chimes" % PlainsWatch.COINS[id])
+	return true
+
 func spawn_regional_exclusive_preview(id: String) -> Node3D:
 	if not _flourpuff_preview_allowed() or OS.get_environment("BELLROOT_EXCLUSIVE_ENCOUNTER") != id:
 		return null
@@ -1512,6 +1596,7 @@ func choose_class(id: String) -> void:
 		shared_presence.activate()
 
 func new_game(id: String) -> void:
+	plains_watch_clear()
 	navigator.reset()
 	refuge_shift=0
 	refuge_shift_timer=0.0
@@ -1847,7 +1932,9 @@ func _on_enemy_died(e: Node) -> void:
 		e.plate.text = ""
 		if target == e:
 			target = null
-		if _flourpuff_preview_allowed() and e.reward_allowed():
+		if e.has_meta("plains_watch"):
+			plains_watch_reward(e)
+		elif _flourpuff_preview_allowed() and e.reward_allowed():
 			var old_bag: Dictionary = flags.bag.duplicate(true)
 			Items.add(flags, e.profile.material, 1)
 			if save_game():
@@ -2288,7 +2375,9 @@ func save_game() -> bool:
 	save_flags.gear_seen=album
 	save_flags.erase("underroot_expedition")
 	if not navigator_enabled():save_flags.erase("underroot_roads")
-	if not plains_allowed():save_flags.erase("underroot_plains")
+	if not plains_allowed():
+		save_flags.erase("underroot_plains")
+		save_flags.erase(PlainsWatch.KEY)
 	if not windgrass_allowed():save_flags.erase("underroot_windgrass")
 	if not exterior_allowed("briarwood_commons"):save_flags.erase("exterior_expansion")
 	if not exterior_services_allowed():save_flags.erase("exterior_services")
@@ -2319,6 +2408,7 @@ func load_game() -> bool:
 	var d: Variant = SaveStore.read(save_path)
 	if not d is Dictionary:
 		return false
+	plains_watch_clear()
 	navigator.reset()
 	refuge_shift=0
 	refuge_shift_timer=0.0
@@ -2344,7 +2434,9 @@ func load_game() -> bool:
 		if restored!=null:deep_progress=restored
 	flags.erase("underroot_expedition")
 	if not navigator_enabled():flags.erase("underroot_roads")
-	if not plains_allowed():flags.erase("underroot_plains")
+	if not plains_allowed():
+		flags.erase("underroot_plains")
+		flags.erase(PlainsWatch.KEY)
 	if not windgrass_allowed():flags.erase("underroot_windgrass")
 	if not exterior_allowed("briarwood_commons"):flags.erase("exterior_expansion")
 	if not exterior_services_allowed():flags.erase("exterior_services")
@@ -2475,6 +2567,7 @@ func _process(delta: float) -> void:
 		if id!="":
 			var entry:Dictionary=world.region_stream.live.get(id,{})
 			if is_instance_valid(entry.get("root")):civic.animate(entry.root,id,player.global_position,hud.access_motion)
+	if started and is_instance_valid(player):plains_watch_sync()
 	trauma = maxf(0.0, trauma - delta * 1.2)
 	# Elder Wren breathes and turns to whoever is close
 	var to: Vector3 = player.global_position - villager.position

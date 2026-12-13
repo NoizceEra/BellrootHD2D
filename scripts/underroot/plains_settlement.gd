@@ -38,7 +38,7 @@ static func nearby(flags:Dictionary,pos:Vector3)->Dictionary:
 static func archive(flags:Dictionary)->String:
 	var done:=Chapter.records(flags)
 	var next:=Chapter.next_id(flags)
-	return "Great Plains reports: %d/7. " % done.size()+("The route is complete." if next=="" else "Next: "+Chapter.task(next)+".")+" The archive reflects your recorded journey; no report is added here."
+	return "Great Plains reports: %d/7. " % done.size()+("The route is complete." if next=="" else "Next: "+Chapter.task(next)+".")+" The archive reflects your recorded journey; no report is added here. Optional watch duties are listed in Expeditions."
 static func room(n:Node3D,id:String,kind:String,lite:bool)->void:
 	var root:=Node3D.new()
 	root.name="PlainsRoom_"+kind

@@ -75,4 +75,5 @@ static func build(lite:bool)->Node3D:
 			stem.rotation.z=.12*float(j-1)
 	load("res://scripts/underroot/exterior_service_props.gd").build(n,"great_plains_windgrass",lite)
 	load("res://scripts/underroot/plains_settlement.gd").build(n,"great_plains_windgrass",lite)
+	load("res://scripts/underroot/plains_watch.gd").build(n,"great_plains_windgrass")
 	return n

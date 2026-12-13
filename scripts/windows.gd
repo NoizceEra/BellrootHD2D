@@ -1438,6 +1438,16 @@ func _home() -> void:
 func _expeditions() -> void:
 	if game.exterior_services_allowed():
 		var services=preload("res://scripts/underroot/exterior_services.gd")
+		if game.plains_watch_enabled():
+			var watch=preload("res://scripts/underroot/plains_watch.gd")
+			var cleared:Array=watch.cleared(game.flags)
+			hud._heading(body,"GREAT PLAINS WATCH DUTIES",18,Color("ffe08a"))
+			_text(body,"%d/3 cleared • Optional off-road encounters; never required for the main story." % cleared.size(),14,Color("f4ead4"),340.0)
+			for id in watch.IDS:
+				var row:Dictionary=watch.profile(id)
+				_text(body,("Done: " if id in cleared else "Watch: ")+row.name+" • Lv"+str(row.level),16,Color("bfe8c0") if id in cleared else Color("ffe08a"),340.0)
+				_text(body,row.zone+" | "+str(row.rule)+" First clear: "+row.material_name+", %d Chimes, %d XP." % [watch.COINS[id],watch.XP[id]],14,Color("f4ead4"),340.0)
+			hud.divider(body)
 		hud._heading(body,"REGIONAL COMMISSIONS",18,Color("bfe8c0"))
 		_text(body,"Optional regional commissions award local XP at circuit completion; they never gate the original campaign.",14,Color("d7c6ab"),290.0)
 		for id in services.ids():
