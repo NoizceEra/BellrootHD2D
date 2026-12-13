@@ -112,5 +112,16 @@ func _run()->void:
 	check(ui.tournament_active and not ui.challenge.visible,"reserved between rounds")
 	ui.apply_packet({"type":"duel_tournament_end","reason":"complete","champion":"Moss"})
 	check(not ui.tournament_active and "Moss" in ui.notice.text,"champion and cleanup")
+	ui.set_context(true,true,{"b":"Fern"})
+	check(not ui.own_bar.visible and not ui.rival_bar.visible,"idle health hidden")
+	for dimensions in [Vector2i(360,640),Vector2i(640,360),Vector2i(1280,720)]:
+		root.size=dimensions
+		await process_frame
+		ui._layout()
+		await process_frame
+		var bounds:Rect2=ui.panel.get_global_rect()
+		var viewport:Vector2=root.get_visible_rect().size
+		check(bounds.position.x>=0 and bounds.position.y>=0 and bounds.end.x<=viewport.x+.5 and bounds.end.y<=viewport.y+.5,"panel within viewport "+str(dimensions))
+		check(ui.toggle.get_global_rect().end.x<=viewport.x+.5,"toggle within viewport "+str(dimensions))
 	print("PVP_UI ",checks," checks, ",failures," failures")
 	quit(1 if failures else 0)

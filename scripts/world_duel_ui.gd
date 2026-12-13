@@ -4,6 +4,10 @@ signal requested(packet:Dictionary)
 const InputRoute=preload("res://scripts/world_pvp_input.gd")
 const MatchView=preload("res://scripts/world_pvp_match_view.gd")
 var match_view:VBoxContainer
+var layout_root:Control
+var scroll:ScrollContainer
+var content_box:VBoxContainer
+var bar_labels:Array[Label]=[]
 var toggle:Button
 var panel:PanelContainer
 var notice:Label
@@ -48,6 +52,7 @@ var next_strike:=0
 func _ready()->void:
 	layer=21
 	var root:=Control.new()
+	layout_root=root
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -68,11 +73,13 @@ func _ready()->void:
 	panel.offset_top=-180
 	panel.offset_bottom=180
 	panel.hide()
-	var scroll:=ScrollContainer.new()
+	scroll=ScrollContainer.new()
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	var box:=VBoxContainer.new()
+	content_box=box
 	box.custom_minimum_size.x=210
+	box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
 	var heading:=Label.new()
 	heading.text="PRACTICE DUELS"
@@ -111,7 +118,27 @@ func _ready()->void:
 	tactic_button=_button(box,"Tactical art",func():cast_slot(3))
 	surrender=_button(box,"Surrender",func():
 		if not match_id.is_empty():requested.emit({"type":"duel_surrender","duel_id":match_id}))
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 	set_context(false,false,{})
+
+func _layout()->void:
+	var size:=get_viewport().get_visible_rect().size
+	# Fit both narrow portrait and landscape; retain a scrollable content area.
+	var narrow:=size.x<620 or size.y<420
+	var width:=minf(340.0,maxf(120.0,size.x-(24.0 if narrow else 108.0)))
+	var height:=minf(470.0,maxf(80.0,size.y-112.0))
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	panel.offset_right=-12.0 if narrow else -96.0
+	panel.offset_left=panel.offset_right-width
+	panel.offset_top=-height*.5
+	panel.offset_bottom=height*.5
+	content_box.custom_minimum_size.x=maxf(0.0,width-32.0)
+	toggle.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT if narrow else Control.PRESET_CENTER_RIGHT)
+	toggle.offset_left=-92
+	toggle.offset_right=-12
+	toggle.offset_top=12 if narrow else -22
+	toggle.offset_bottom=56 if narrow else 22
 
 func _button(parent:Container,caption:String,action:Callable)->Button:
 	var b:=Button.new()
@@ -125,6 +152,7 @@ func _button(parent:Container,caption:String,action:Callable)->Button:
 func _bar(parent:Container,caption:String)->ProgressBar:
 	var label:=Label.new()
 	label.text=caption
+	bar_labels.append(label)
 	parent.add_child(label)
 	var b:=ProgressBar.new()
 	b.max_value=100
@@ -271,6 +299,9 @@ func _refresh()->void:
 	strike.disabled=not available or not arena or own_bar.value<=0 or now<ready_at or now<next_strike
 	strike.text="Ready in %ds" % ceili(float(ready_at-now)/1000.0) if active and now<ready_at else "1 · Practice strike"
 	surrender.disabled=not available or own_bar.value<=0
+	own_bar.visible=active
+	rival_bar.visible=active
+	for label in bar_labels:label.visible=active
 	energy_bar.visible=active
 	if active:energy_bar.value=minf(100.0,energy_sample+maxf(0.0,float(now-energy_at)/1000.0)*8.0)
 	signature_button.visible=active
