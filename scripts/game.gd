@@ -1778,8 +1778,12 @@ func quest_info() -> Array:
 		if M24.unlocked(f):
 			match M24.stage(f):
 				"watch":
-					return ["The Last Lantern Watch", "Speak to Mina, the Chimecross Lantern Keeper; keep the crossing clear of Discords.", Items.NPCS["lantern-keeper"].at]
+					if f.quests.has(M24.FIRST) and not town.can_finish(M24.FIRST):
+						return ["The Last Lantern Watch", "Quiet Discords %d/3. Seek the road Discords near the eastern orchard." % town.progress(M24.FIRST), Vector3(34,0,7)]
+					return ["The Last Lantern Watch", "Speak to Mina, the Chimecross Lantern Keeper.", Items.NPCS["lantern-keeper"].at]
 				"lantern":
+					if f.quests.has(M24.LAST) and not town.can_finish(M24.LAST):
+						return ["A Crossing That Holds", "Gather Rootbark %d/4 from Root Wardens; elder variants guarantee two." % Items.count(f,"bark"), Vector3(34,0,15)]
 					return ["A Crossing That Holds", "Bring four Rootbark to Mina and brace the lantern crossing.", Items.NPCS["lantern-keeper"].at]
 				"complete":
 					if underroot_charter_preview():
