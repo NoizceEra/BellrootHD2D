@@ -48,7 +48,9 @@ def render(out):
         d.text((x+28,y+53), name, font=font("georgiab.ttf", 36), fill=INK)
         d.ellipse((x+38,y+112,x+278,y+259), fill="#f3ebd4")
         hero = pose(atlases[n], 0, 3)
-        base.alpha_composite(hero, (x-28,y-64))
+        hero = hero.crop(hero.getbbox())
+        hero.thumbnail((251, 151), Image.Resampling.NEAREST)
+        base.alpha_composite(hero, (x+158-hero.width//2,y+260-hero.height))
         for j, (col, label) in enumerate([(11,"TELL"), (12,"STRIKE"), (13,"RECOVER")]):
             ipos = (x+300+j*114,y+103)
             d.rounded_rectangle((ipos[0]+7,ipos[1],ipos[0]+110,ipos[1]+119), 13, outline=accent, width=1)
@@ -79,7 +81,7 @@ def render(out):
         canvas=template.copy()
         for i,r in enumerate(RECORDS):
             x,y=coords[i]
-            canvas.alpha_composite(pose(atlases[i],col,2), (x+42,y-26))
+            canvas.alpha_composite(pose(atlases[i],col,1).resize((196,196),Image.Resampling.NEAREST), (x+72,y+22))
         dr=ImageDraw.Draw(canvas)
         phase="WINDUP" if col in (10,11) else ("STRIKE" if col==12 else ("RECOVERY" if col==13 else "IDLE"))
         dr.text((360,754),phase,font=font("georgiab.ttf",14),fill=INK,anchor="mm")
