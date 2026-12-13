@@ -35,6 +35,55 @@ Status refers to implemented slices, not percentages or certified completion. Al
 | REN-14 Studio | Region registry, read-only tools, isolated Willowmere pilot draft/validate/diff/save | Apply actual authored scene module with dependency checks, review and safe rollback; richer visual authoring |
 | REN-15 Release | Candidate builds, regression, content compatibility, lean Web export | DB backup/isolated restore, migrations, exact client/server release, real device/browser/hosted acceptance and rollback |
 
+## Regional bestiary preview — Dec. 12 private native wave
+
+This is an isolated playtest, not a production update or a shared-world release. Six of the 24 exclusive concepts now have playable implementations.
+
+| Encounter | Local pocket | Attack / first-clear material |
+|---|---|---|
+| Sailwhorl | Cloudgrove, Galecrest Verge west shoulder | Alternating wind spokes / Spiral Vane |
+| Willowsnap Gharial | Willowmere, Lilyglass Fen southeast bank | Locked V-shaped snap / Willow Fang |
+| Spoutling Gargoyle | Lebellia, southwest service yard | Narrow fountain jet / Fountain Patina |
+| Rushclaw Grazer | Great Plains, Outer Watch southeast field | Rake-claw strip / Rushbarb |
+
+Run `python tools/launch_regional_exclusive_preview.py <id>` with Godot 4.7.2 available and the project already imported. IDs: `sailwhorl`, `willowsnap_gharial`, `spoutling_gargoyle`, `rushclaw_grazer`; the original `marmot` and `choir` previews still use the same launcher. The selected fight runs solo in a disposable save. Four new material drops are registered and earnable; their future craft recipes are not wired.
+
+The native preview verified 101 combat, tell, boundary and reward assertions; placement smokes verified 85 more. The full native game selftest passed 543 checks with zero failures after correcting the stale wardrobe count. Original atlas QA checked 480 actual cells at standard and half size. These runs do not substitute for physical device review, multiplayer authority, or release QA.
+
+## Regional bestiary Wave 3 — private native playtest
+
+This adds a second optional regional exclusive in each of the six regions. Six new first-clear drops are available only in the disposable previews; no crafting recipes, normal spawn-table changes, shared rewards, or deployed changes are included.
+
+| Encounter | Pocket | Counterplay / material |
+|---|---|---|
+| Candlecap Mole | South gate off-road bank, Chimecross | Leave its locked burrow mark / Burrow Wax |
+| Hushdraft Fennec | Nursery-side lower wild shelf, Cloudgrove | Step outside the dash stripe; the wake is harmless / Hushdown Tuft |
+| Reedglass Strider | Lilyglass Fen southwest bank, Willowmere | Dodge the pinned dew globe / Amber Reedglass |
+| Marchbox | Southeastern service yard, Lebellia | Read the two-count windup, cross to the silent side / Lapis Drumskin |
+| Fossilfern Titan | Brass Archive southwest shelf, Underroot | Take the opening between two root lanes / Fossil Frond |
+| Thistlebeard Bison | Outer Watch northwest verge, Great Plains | Take either opening in the broken stomp ring / Thistle Fleece |
+
+Use `python tools/launch_regional_exclusive_preview.py fossilfern_titan` for the Underroot fight, or pass `candlecap_mole`, `hushdraft_fennec`, `reedglass_strider`, `marchbox` or `thistlebeard_bison`. All six earlier encounters can still be selected. The launcher uses an isolated save, with real streamed terrain and gate transitions in the relevant test routes.
+
+Native evidence: 161 encounter checks and 119 placement checks passed. The base game native selftest passed 543 checks with zero failures. Atlas validation covered all 720 authored cells, full and half size across all eight directions. This is not hosted, multiplayer, browser or physical device verification.
+
+## Regional bestiary Wave 4 — private native playtest
+
+This round adds a third optional exclusive to each region in the private roster (18 of 24 authored concepts are playable). These are solo fixtures with original animated atlases and six first-clear materials, not normal spawns, shared rewards, live content, or new recipes.
+
+| Encounter | Pocket | Counterplay / material |
+|---|---|---|
+| Cobblepeck | Southwest wall verge, Chimecross | Stand between three fixed falling-stone marks / Loose Slate Cog |
+| Thundercomb Roc | Far northwest Galecrest shelf, Cloudgrove | Cross from the amber storm lane to the pale, labelled quiet stripe / Comb Plume |
+| Lilyglass Lurker | Lilyglass Fen northeast bank, Willowmere | Step out of the two solid ripples; the pale rings fade harmlessly / Glasslily Film |
+| Hedge Herald | Northwest archive service yard, Lebellia | Take an open wedge between the three hedges / Gilt Hedge Sprig |
+| Veinlight Borewyrm | Southeast shelf in Silt Accord, Underroot | Sidestep the locked emergence seam; small tracing lights are harmless / Veinlight Scale |
+| Prairie Dustcloak | South-central grass at Outer Watch, Great Plains | Exit the narrowing funnel, then strike the lit tuft / Sunseed Floss |
+
+Use `python tools/launch_regional_exclusive_preview.py thundercomb_roc`, or pass `cobblepeck`, `lilyglass_lurker`, `hedge_herald`, `veinlight_borewyrm`, or `prairie_dustcloak`. The launcher uses Godot's normal terrain and route logic for the encounter but gives it a disposable solo save. All earlier preview IDs remain available.
+
+Native evidence: 161 encounter and 124 placement assertions passed. Atlas validation covered 720 authored cells in both standard and half detail across all eight facings. Full native stock selftest passed all 543 checks, and four Lite launcher checks covered the new Cloudgrove/Silt Accord previews and earlier Lumenwater/Brass Archive routes. No hosted, multiplayer, browser or physical-device checks in this scope.
+
 ## Delivered waves
 | Wave | Focus and evidence |
 |---|---|

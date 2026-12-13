@@ -1,0 +1,113 @@
+{
+  "source": "tools/render_exclusive_wave02.py",
+  "facing_rows": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "columns": {
+    "idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "move": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "tell": [
+      10,
+      11
+    ],
+    "strike": [
+      12
+    ],
+    "recover": [
+      13
+    ],
+    "hurt": [
+      14
+    ]
+  },
+  "art": {
+    "sailwhorl": {
+      "name": "Sailwhorl",
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25,
+      "minimum_transparent_margin_px": 25,
+      "binary_alpha": true,
+      "sha256": "06ae295155e588ab3c61380efff351ff8023a7eda1da3af9e5f7873dacdcb0cf",
+      "bytes": 183095
+    },
+    "willowsnap_gharial": {
+      "name": "Willowsnap Gharial",
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25,
+      "minimum_transparent_margin_px": 3,
+      "binary_alpha": true,
+      "sha256": "94682759b26c7be8369d62364eeba9b333b27e1a65304419e2d212fb2e3b4387",
+      "bytes": 90083
+    },
+    "spoutling_gargoyle": {
+      "name": "Spoutling Gargoyle",
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25,
+      "minimum_transparent_margin_px": 9,
+      "binary_alpha": true,
+      "sha256": "8aea06ebe159316626bf956c25de30e5fea3b829235674306b9f8c396f4136ef",
+      "bytes": 203405
+    },
+    "rushclaw_grazer": {
+      "name": "Rushclaw Grazer",
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25,
+      "minimum_transparent_margin_px": 5,
+      "binary_alpha": true,
+      "sha256": "fce3105f48dd7a287ac054c37bd9fc0cb6bd5ef1d606551b323e73011bff2f52",
+      "bytes": 249779
+    }
+  },
+  "facing_contract": "model forward -Y, camera on -Y; positive Z turns yield the Bellroot row order"
+}

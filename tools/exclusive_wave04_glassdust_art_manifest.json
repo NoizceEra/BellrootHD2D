@@ -1,0 +1,44 @@
+{
+  "facing": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "art": {
+    "lilyglass_lurker": {
+      "bytes": 230292,
+      "sha256": "77cf9d48e4d8dcbecaa16a0ff25a3b5924e1c7ecdb491d654f72c6aef0823da0",
+      "min_margin_px": 8,
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25
+    },
+    "prairie_dustcloak": {
+      "bytes": 236741,
+      "sha256": "9eb864b6404a847b68b9941c213c1be43f4f3f2a5d2fec77bd34e7508d2e68d2",
+      "min_margin_px": 16,
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25
+    }
+  }
+}

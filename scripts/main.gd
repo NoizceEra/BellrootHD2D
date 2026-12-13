@@ -130,7 +130,9 @@ func _ready() -> void:
 	if not campaign_path.is_empty():
 		game.save_path=campaign_path
 	elif not playtest_root.is_empty():
-		if "--storybook-preview" in args:
+		if "--regional-exclusive-preview" in args:
+			game.save_path = playtest_root.path_join("regional-exclusive-preview.json")
+		elif "--storybook-preview" in args:
 			game.save_path = playtest_root.path_join("storybook_preview.json")
 		elif "--chimecross-playtest" in args:
 			game.save_path = playtest_root.path_join("chimecross_playtest.json")

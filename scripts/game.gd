@@ -41,6 +41,9 @@ const SaveStore := preload("res://scripts/save_store.gd")
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
 const HOME := Vector3(0.6, 0, 1.8)
+const FLOURPUFF_KIND := "flourpuffmarmot"
+const FLOURPUFF_HOME := Vector3(0.0, 0.0, -21.2)
+const FLOURPUFF_POCKET := Rect2(-4.5, -23.8, 8.6, 4.3)
 const BOSS_AT := Vector3(55, 0, 1)
 const WORKBENCH := Vector3(-8, 0, -1.6)
 ## Waystones are remembered when touched. Travel itself will come from an NPC or an item.
@@ -252,6 +255,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	shared_presence.game = self
 	shared_presence.process_mode = Node.PROCESS_MODE_ALWAYS
 	world.add_child(shared_presence)
+	_place_flourpuff_preview()
 	update_world()
 
 static func fresh_flags() -> Dictionary:
@@ -1032,11 +1036,19 @@ func underroot_craft(id:String)->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return shared_presence.qa_economy_action("craft",id)
 	if not underroot_workbench_allowed():return false
 	return deep_progress.craft(id)
+const DRIPGLASS_REGION:="underroot_lumenwater"
+const DRIPGLASS_SHELF:=Vector3(14,0,-10)
+const DRIPGLASS_ART:="res://art/enemies/dripglass_choir.png"
+func dripglass_enabled()->bool:
+	var args:=OS.get_cmdline_user_args()
+	return not OS.has_feature("web") and "--regional-exclusive-preview" in args and "--qa-underroot-deep-combat" in args and underroot_route_allowed() and (ResourceLoader.exists(DRIPGLASS_ART,"Texture2D") or "--qa-dripglass-allow-placeholder" in args)
 func spawn_deep_foes(id:String,group:Node3D)->void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return
 	if not underroot_route_allowed() or not "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4),"sporeling":Vector3(-14,0,-3),"root_crawler":Vector3(14,0,-4),"lantern_moth":Vector3(2,0,8)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
+	if id==DRIPGLASS_REGION and dripglass_enabled():
+		roster[id]["dripglass_choir"]=DRIPGLASS_SHELF
 	if id==ACT.REGION and vault_ready():
 		var encounter:=ACT.encounter(vault_stage())
 		if encounter!="":roster[id]={encounter:ACT.SPAWNS[encounter]}
@@ -1385,6 +1397,53 @@ func ferry(stone: String) -> bool:
 	sfx.play("quest")
 	save_game()
 	return true
+
+## Optional surface preview: native only, isolated save, no shared-world endpoint.
+func _flourpuff_preview_allowed() -> bool:
+	if OS.has_feature("web") or not "--regional-exclusive-preview" in OS.get_cmdline_user_args():
+		return false
+	var scratch := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):
+		return false
+	if save_path.get_base_dir().simplify_path().replace("\\", "/") != scratch.simplify_path().replace("\\", "/"):
+		return false
+	if not is_instance_valid(shared_presence) or not OS.get_environment("BELLROOT_WORLD_URL").is_empty():
+		return false
+	return shared_presence._arg("world-url").is_empty() and shared_presence.endpoint.is_empty() and not shared_presence.connected and not shared_presence.connecting and not shared_presence.authed and not shared_presence.home_active()
+
+func _place_flourpuff_preview() -> void:
+	if not _flourpuff_preview_allowed() or not ResourceLoader.exists("res://art/enemies/flourpuffmarmot.png", "Texture2D"):
+		return
+	if zone_at(FLOURPUFF_HOME) != "Chimecross":
+		return
+	if enemies.any(func(f): return is_instance_valid(f) and f.kind == FLOURPUFF_KIND):
+		return
+	var marmot := _spawn(FLOURPUFF_KIND, FLOURPUFF_HOME, 1)
+	marmot.local_pocket = FLOURPUFF_POCKET
+	marmot.local_zone = "Chimecross"
+	marmot.rule_cd = 0.0
+	_label3d(Vector3(-5.1, 1.52, -19.15), "Mill's flour patch →\nSidestep the sneeze", Color("efd59c"))
+
+## Only the isolated launcher may opt into a Wave 2 encounter. It owns this single foe.
+func spawn_regional_exclusive_preview(id: String) -> Node3D:
+	if not _flourpuff_preview_allowed() or OS.get_environment("BELLROOT_EXCLUSIVE_ENCOUNTER") != id:
+		return null
+	var p: Dictionary = preload("res://scripts/regional_exclusive_rules.gd").profiles().get(id, {})
+	if p.is_empty() or zone_at(p.home) != p.zone or zone_at(player.global_position) != p.zone:
+		return null
+	for foe in enemies:
+		if is_instance_valid(foe) and foe.has_meta("regional_exclusive"):
+			return foe if foe.get_meta("regional_exclusive") == id else null
+	var e := preload("res://scripts/regional_exclusive_foe.gd").new()
+	e.game = self
+	e.process_mode = Node.PROCESS_MODE_PAUSABLE
+	world.add_child(e)
+	if not e.init_regional(id, p):
+		e.queue_free()
+		return null
+	e.died.connect(_on_enemy_died)
+	enemies.append(e)
+	return e
 
 func _spawn(kind: String, at: Vector3, lvl: int, art:String="") -> Node3D:
 	var e := Enemy.new()
@@ -1759,11 +1818,32 @@ func cast_slot(i: int) -> bool:
 	return true
 
 func _on_enemy_died(e: Node) -> void:
+	if e.has_meta("regional_exclusive"):
+		e.dying = .5
+		e.plate.text = ""
+		if target == e:
+			target = null
+		if _flourpuff_preview_allowed() and e.reward_allowed():
+			var old_bag: Dictionary = flags.bag.duplicate(true)
+			Items.add(flags, e.profile.material, 1)
+			if save_game():
+				e.set_meta("regional_rewarded", true)
+				hud.toast("%s recovered" % e.profile.material_name)
+			else:
+				flags.bag = old_bag
+				hud.toast("Preview loot could not be saved")
+		sfx.play("die")
+		combat.burst(e.global_position + Vector3(0, .6, 0), Data.COLORS[e.element], 30, 2.8)
+		return
 	if e.has_meta("deep_foe"):
 		e.dying=.5
 		e.plate.text=""
 		e.respawn=1e9
 		if target==e:target=null
+		if e.get_meta("deep_foe")=="dripglass_choir":
+			if dripglass_enabled() and e.global_position.distance_to(e.home)<.8 and is_instance_valid(player) and player.alive and player.global_position.distance_to(e.home)<=5.1 and preload("res://scripts/underroot/routes.gd").at(player.global_position)==DRIPGLASS_REGION and deep_progress.record_defeat("dripglass_choir"):
+				hud.toast("Choir Glass recovered")
+			return
 		if underroot_route_allowed() and deep_progress.record_defeat(str(e.get_meta("deep_foe"))):
 			hud.toast("Survey encounter recorded" if preload("res://scripts/underroot/deep_catalog.gd").FOES[str(e.get_meta("deep_foe"))].drop=="" else "Temporary survey material recovered")
 		return
@@ -1789,7 +1869,7 @@ func _on_enemy_died(e: Node) -> void:
 			flags.bells_restored.append(e.kind)
 		hud.banner("%s restored" % Data.GUARDIANS[e.kind].bell, "%d of %d bells ring again" % [flags.bells_restored.size(), Data.GUARDIANS.size()])
 		save_game()
-	elif flags.talked:
+	elif flags.talked and e.kind != FLOURPUFF_KIND:
 		flags.kills += 1
 	Renaissance.record(flags, e.kind)
 	town.on_kill(e)

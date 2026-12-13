@@ -9,6 +9,24 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"loose_slate_cog": {"name":"Loose Slate Cog","kind":"material","icon":"loose_slate_cog","rarity":1,"value":7,"desc":"A roof-slate gear fallen from a Cobblepeck's brass winding pin."},
+	"comb_plume": {"name":"Comb Plume","kind":"material","icon":"comb_plume","rarity":3,"value":34,"desc":"A cobalt plume with gold flecks shed by the Thundercomb Roc."},
+	"glasslily_film": {"name":"Glasslily Film","kind":"material","icon":"glasslily_film","rarity":2,"value":25,"desc":"A thin lilac sheet left floating in a Lilyglass Lurker's wake."},
+	"gilt_hedge_sprig": {"name":"Gilt Hedge Sprig","kind":"material","icon":"gilt_hedge_sprig","rarity":2,"value":26,"desc":"A tidy sprig from the Hedge Herald with one golden eyespot."},
+	"veinlight_scale": {"name":"Veinlight Scale","kind":"material","icon":"veinlight_scale","rarity":3,"value":43,"desc":"A slate-dark scale from a Borewyrm with a thin lit mineral vein."},
+	"sunseed_floss": {"name":"Sunseed Floss","kind":"material","icon":"sunseed_floss","rarity":2,"value":32,"desc":"Windborne silk gathered from the tuft of a Prairie Dustcloak."},
+	"burrow_wax": {"name":"Burrow Wax","kind":"material","icon":"burrow_wax","rarity":1,"value":6,"desc":"Honey-warm wax from a Candlecap Mole's lantern cap."},
+	"hushdown_tuft": {"name":"Hushdown Tuft","kind":"material","icon":"hushdown_tuft","rarity":2,"value":23,"desc":"Silvery down that keeps a little Cloudgrove air caught between the strands."},
+	"amber_reedglass": {"name":"Amber Reedglass","kind":"material","icon":"amber_reedglass","rarity":2,"value":24,"desc":"An amber droplet hardened inside a Lilyglass reed-cage."},
+	"lapis_drumskin": {"name":"Lapis Drumskin","kind":"material","icon":"lapis_drumskin","rarity":2,"value":25,"desc":"A lapis drum skin from an enchanted Lebellia practice drum."},
+	"fossil_frond": {"name":"Fossil Frond","kind":"material","icon":"fossil_frond","rarity":3,"value":43,"desc":"A petrified fern plate with a bright green seam from the Brass Archive."},
+	"thistle_fleece": {"name":"Thistle Fleece","kind":"material","icon":"thistle_fleece","rarity":2,"value":34,"desc":"Thistle-studded fleece left on the off-road verge at Outer Watch."},
+	"spiral_vane": {"name":"Spiral Vane","kind":"material","icon":"spiral_vane","rarity":2,"value":22,"desc":"A small rotor a Sailwhorl leaves behind at Galecrest Verge."},
+	"willow_fang": {"name":"Willow Fang","kind":"material","icon":"willow_fang","rarity":2,"value":24,"desc":"A polished bankwood fang from a Willowsnap Gharial."},
+	"fountain_patina": {"name":"Fountain Patina","kind":"material","icon":"fountain_patina","rarity":2,"value":25,"desc":"Verdigris shed by the Spoutling Gargoyle in Lebellia's service yard."},
+	"rushbarb": {"name":"Rushbarb","kind":"material","icon":"rushbarb","rarity":2,"value":31,"desc":"A tough grass spur from the rake of an Outer Watch Rushclaw Grazer."},
+	"sifted_down": {"name": "Sifted Down", "kind": "material", "icon": "feather", "rarity": 0, "value": 2, "desc": "Flour-pale fluff left behind by a Marmot. Useful for softening a millfelt stitch."},
+	"millfelt_wrap": {"name": "Millfelt Wrap", "kind": "material", "icon": "cloak_0", "rarity": 0, "value": 4, "desc": "A soft hand-stitched mill cloth for trade. It offers no battle bonus."},
 	"pealpetal": {"name": "Pealpetal", "kind": "material", "icon": "pealpetal", "rarity": 1, "value": 10, "desc": "Soft pink petals from a Pealbud. They hum against a cookpot."},
 	"wickthread": {"name": "Rainwick Thread", "kind": "material", "icon": "wickthread", "rarity": 1, "value": 13, "desc": "Braided root fibre that channels rain away from the light."},
 	"echo_knot": {"name": "Echo Knot", "kind": "material", "icon": "echo_knot", "rarity": 1, "value": 18, "desc": "A small wooden knot with one note trapped in the grain."},
@@ -153,6 +171,7 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
 	["cauldron", "budbell_tea", 1, {"pealpetal": 2}, 3],
+	["forge", "millfelt_wrap", 1, {"sifted_down": 1}, 3],
 	["forge", "rainwick_wrap", 1, {"wickthread": 3, "bark": 1}, 28],
 	["forge", "whisper_bell", 1, {"echo_knot": 3, "mist": 2}, 55],
 	["cauldron", "kilnwake", 1, {"kiln_pepper": 2, "pith": 1}, 12],
@@ -261,7 +280,7 @@ const SHOPS := {
 	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
-const DROPS := {"pealbud": "pealpetal", "rainwick": "wickthread", "echoburl": "echo_knot", "kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
+const DROPS := {"flourpuffmarmot": "sifted_down", "pealbud": "pealpetal", "rainwick": "wickthread", "echoburl": "echo_knot", "kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
 
 const SALVAGE_BASE := {
 	"staff": "mist", "sword": "spark", "bow": "feather", "hammer": "bark", "hook": "mist",

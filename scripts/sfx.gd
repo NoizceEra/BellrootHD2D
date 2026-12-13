@@ -208,6 +208,18 @@ func play(name: String) -> void:
 			"underroot_line":streams[name]=_tone(196.0,293.66,.22,.085,.12)
 			"underroot_disc":streams[name]=_notes([146.83,220.0],.13,.09)
 			"underroot_ring":streams[name]=_bell(440.0,.45,.095)
+			"regional_seam":streams[name]=_tone(205.0,92.0,.22,.12,.25)
+			"regional_glider":streams[name]=_tone(310.0,720.0,.16,.10,.68)
+			"regional_globe":streams[name]=_bell(585.0,.32,.12)
+			"regional_drum":streams[name]=_tone(168.0,98.0,.13,.16,.21)
+			"regional_root":streams[name]=_notes([130.8,196.0,246.94],.11,.13)
+			"regional_hoof":streams[name]=_tone(130.0,59.0,.29,.15,.25)
+			"regional_stones":streams[name]=_notes([460.0,390.0,325.0],.06,.11)
+			"regional_storm_feather":streams[name]=_tone(178.0,510.0,.22,.12,.79)
+			"regional_ripples":streams[name]=_notes([588.0,663.0,479.0],.075,.10)
+			"regional_hedges":streams[name]=_tone(345.0,180.0,.21,.10,.58)
+			"regional_veins":streams[name]=_notes([138.6,207.7,311.1],.13,.115)
+			"regional_dust":streams[name]=_tone(250.0,125.0,.21,.10,.76)
 			"unaa_awake":streams[name]=_notes([261.63,392.0,523.25,659.25],.19,.13)
 			_:return
 	var p := players[next]

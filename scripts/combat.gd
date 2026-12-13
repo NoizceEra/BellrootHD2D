@@ -563,13 +563,65 @@ func _heal(who: Node3D, amount: float) -> void:
 	burst(who.global_position + Vector3(0, 0.5, 0), Color("7dff8a"), 12, 1.5)
 	game.float_text(who.global_position + Vector3(0, 1.6, 0), "+%d" % int(amount), Color("7dff8a"))
 
+## Two hanging glimmers are decoys; only the visibly falling bead starts a real attack.
+func _dripglass_warning(origin:Vector3,axis:Vector3,spec:Dictionary)->void:
+	var stage:=Node3D.new()
+	stage.name="DripglassTell"
+	add_child(stage)
+	stage.global_position=origin
+	var side:=Vector3(axis.z,0,-axis.x)
+	for offset in [-.43,.43]:
+		var bulb:=SphereMesh.new()
+		bulb.radius=.075
+		bulb.height=.15
+		var spark:=_mi(bulb,origin+side*float(offset)+Vector3.UP*1.14,glow(Color("#9a82dc"),1.0,.68))
+		spark.reparent(stage)
+	var bead:=SphereMesh.new()
+	bead.radius=.10
+	bead.height=.29
+	var drop:=_mi(bead,origin+axis*.32+Vector3.UP*1.48,glow(Color("#e6fff7"),1.25,.95))
+	drop.name="FallingDripglassBead"
+	drop.reparent(stage)
+	var tw:=stage.create_tween()
+	tw.tween_property(drop,"position:y",.13,.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		if not is_instance_valid(stage):return
+		var fan:=ImmediateMesh.new()
+		fan.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in 20:
+			var a:float=-spec.arc+2.0*spec.arc*float(i)/20.0
+			var b:float=-spec.arc+2.0*spec.arc*float(i+1)/20.0
+			fan.surface_add_vertex(Vector3.ZERO)
+			fan.surface_add_vertex(axis.rotated(Vector3.UP,a)*spec.radius)
+			fan.surface_add_vertex(axis.rotated(Vector3.UP,b)*spec.radius)
+		fan.surface_end()
+		var mat:=glow(Color("#aae9e5"),1.0,.49)
+		mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+		var warning:=_mi(fan,origin+Vector3.UP*.105,mat)
+		warning.name="DripglassLockedCone"
+		warning.reparent(stage)
+		var edge_material:=glow(Color("#f3fcf9"),1.0,.84)
+		for sign in [-1.0,1.0]:
+			var edge_axis:=axis.rotated(Vector3.UP,sign*float(spec.arc))
+			var strip:=BoxMesh.new()
+			strip.size=Vector3(.045,.02,spec.radius)
+			var edge:=_mi(strip,origin+Vector3.UP*.115+edge_axis*(spec.radius*.5),edge_material)
+			edge.rotation.y=atan2(edge_axis.x,edge_axis.z)
+			edge.reparent(stage)
+		drop.queue_free()
+	)
+	_expire(stage,spec.delay)
+
 func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 	var rules=preload("res://scripts/underroot/attack_patterns.gd")
 	var origin:Vector3=at
 	var axis:Vector3=at-src.global_position
 	axis.y=0
 	axis=axis.normalized() if axis.length()>.01 else Vector3.FORWARD
-	if spec.shape=="line":
+	if spec.shape=="cone":
+		origin=src.global_position
+		_dripglass_warning(origin,axis,spec)
+	elif spec.shape=="line":
 		var shape:=BoxMesh.new()
 		shape.size=Vector3(spec.width,.04,spec.length)
 		var m:=_mi(shape,origin+Vector3.UP*.10,glow(Color("#ff744d"),1.0,.38))
@@ -584,10 +636,10 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 		_expire(m,spec.delay)
 	else:marker(origin,spec.radius,Color("#a5db6a"),spec.delay)
 	# Quiet, original shape-specific tells supplement, never replace, geometry.
-	game.sfx.play("underroot_"+str(spec.shape))
+	game.sfx.play("underroot_line" if spec.shape=="cone" else "underroot_"+str(spec.shape))
 	# Static text and geometry identify the counter without relying on hue or flicker.
 	var warning:=Label3D.new()
-	warning.text=spec.name+" | "+("SIDESTEP" if spec.shape=="line" else ("CENTER / OUT" if spec.shape=="ring" else "STEP OUT"))
+	warning.text=spec.name+" | "+("SIDESTEP" if spec.shape in ["line","cone"] else ("CENTER / OUT" if spec.shape=="ring" else "STEP OUT"))
 	warning.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	warning.font_size=40
 	warning.outline_size=9
@@ -608,7 +660,12 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 		var routes=preload("res://scripts/underroot/routes.gd")
 		var region:=routes.at(source.global_position)
 		if region=="" or region!=cast_region or routes.at(origin)!=region or source.global_position.distance_to(source_start)>4.0 or source.global_position.distance_to(source.home)>13.0 or not game.underroot_region_allowed(region):return
-		ring(origin,float(spec.get("radius",spec.get("length",4.0)*.5)),Color("#ffb36b"),.3)
+		if spec.shape=="cone":
+			source.attack_pose=.34
+			for i in range(1,4):
+				burst(origin+axis*spec.radius*(float(i)/4.0)+Vector3.UP*.18,Color("#b8ede3"),7,1.25)
+		else:
+			ring(origin,float(spec.get("radius",spec.get("length",4.0)*.5)),Color("#ffb36b"),.3)
 		game.sfx.play("boom")
 		for f in game.frogs():
 			if f.alive and routes.at(f.global_position)==region and rules.contains(spec,origin,axis,f.global_position):

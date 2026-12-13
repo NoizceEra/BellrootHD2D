@@ -1,0 +1,79 @@
+{
+  "source": "tools/render_exclusive_wave03_giants.py",
+  "facing_rows": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "columns": {
+    "idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "move": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "tell": [
+      10,
+      11
+    ],
+    "strike": [
+      12
+    ],
+    "recover": [
+      13
+    ],
+    "hurt": [
+      14
+    ]
+  },
+  "art": {
+    "fossilfern_titan": {
+      "name": "Fossilfern Titan",
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25,
+      "minimum_transparent_margin_px": 4,
+      "binary_alpha": true,
+      "sha256": "93614238895b4e87c01a49717a5189d4929d68a236cf33eec052aace542af498",
+      "bytes": 154538
+    },
+    "thistlebeard_bison": {
+      "name": "Thistlebeard Bison",
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25,
+      "minimum_transparent_margin_px": 10,
+      "binary_alpha": true,
+      "sha256": "f5f5b061ad3478169b128ba0ee1fac18a053f97da821d9e45b991181ff5c7c72",
+      "bytes": 280041
+    }
+  },
+  "facing_contract": "model forward -Y, camera on -Y; positive Z turns yield the Bellroot row order"
+}

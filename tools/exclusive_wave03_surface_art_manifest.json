@@ -1,0 +1,44 @@
+{
+  "facing": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "art": {
+    "candlecap_mole": {
+      "bytes": 215633,
+      "sha256": "b137f45d80abd3b9615863c44035801da56ffed10bf10f669bb73e5ab2c05e75",
+      "min_margin_px": 7,
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25
+    },
+    "hushdraft_fennec": {
+      "bytes": 182962,
+      "sha256": "2889c8e67499f79cc068983e28047fbef06880900e0e786540b9dbc78c11b832",
+      "min_margin_px": 8,
+      "atlas_px": [
+        1920,
+        1024
+      ],
+      "cell_px": 128,
+      "anchor_px": [
+        64,
+        105
+      ],
+      "feet_padding_equivalent_96px": 17.25
+    }
+  }
+}
