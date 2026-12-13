@@ -17,6 +17,6 @@ test("five tactics apply bounded effects, range and cooldown",()=>{
  assert.equal(B.tactic(b,a,1000,5),"out_of_range");assert.equal(B.tactic(b,a,1000,2),null);
  assert.equal(B.damage(b,a,20,1001),25);assert.equal(B.damage(b,a,20,1002),20);
  const c=slot("blades");B.tactic(c,a,1000,2);assert.equal(B.damage(c,a,20,1001),25);
- const h=slot("hammer");B.tactic(h,a,1000,2);assert.equal(a.delayedUntil,2200);
+ const h=slot("hammer");B.tactic(h,a,1000,2);assert.equal(a.delayedUntil,1900);
  const w=slot("windhook");B.tactic(w,a,1000,2);assert.equal(B.range(a,3,1001),2.4000000000000004);assert.equal(B.range(a,3,4000),3);
 });

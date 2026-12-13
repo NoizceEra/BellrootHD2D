@@ -17,7 +17,7 @@ function tactic(a,b,now,dist){
  if(t.kind==="ward")a.wardUntil=now+2500;
  if(t.kind==="mark")a.markUntil=now+3000;
  if(t.kind==="combo")a.comboUntil=now+2500;
- if(t.kind==="delay")b.delayedUntil=Math.max(b.delayedUntil,now+1200);
+ if(t.kind==="delay")b.delayedUntil=Math.max(b.delayedUntil,now+900);
  if(t.kind==="narrow")b.narrowUntil=now+2500;
  return null;
 }
