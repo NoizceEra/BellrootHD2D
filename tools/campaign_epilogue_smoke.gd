@@ -42,6 +42,9 @@ func _run()->void:
 	g.options.reduced_motion=mobile
 	g.apply_options()
 	check(E.pages(g.flags).is_empty(),"no premature ending")
+	g.hud.windows.open("campaign_epilogue")
+	check(not g.sfx.finale_music,"ineligible ending never overrides music")
+	g.hud.close_menus()
 	# Fixture is the prior completed Vault story, not an end-to-end journey.
 	g.flags.quests["m24_lantern"]={"n":1,"done":true}
 	g.flags.testimonies=["lebellia_charter","lebellia_council","lebellia_records"]
@@ -97,6 +100,27 @@ func _run()->void:
 	check(has_text("THE WORLD TREE SAGA") and has_text("Campaign complete"),"title and completion visible")
 	check(has_text("second copy" if chosen=="share" else "entrusted"),"choice-aware reflection")
 	check(has_text("Credits") and has_text("Godot Engine"),"credits visible")
+	check(g.hud.windows.body.has_node("FinalePlate"),"static illustrated plate")
+	for title in ["I • The first bell","II • The inner roads","III • The charter","IV • The roads that remember","V • The open sky"]:
+		check(has_text(title),"chapter reflection "+title)
+	check(has_text("does not automatically join a shared world"),"explicit local transition")
+	check(is_instance_valid(button("Return to exploration")),"early exit")
+	check(not g.hud.turn_card.visible,"orientation prompt never covers finale")
+	check(g.sfx.finale_music and g.sfx.pending_region=="campaign_finale","finale soundtrack requested")
+	g.sfx.set_region(P.NAME)
+	check(g.sfx.pending_region=="campaign_finale","normal region request cannot interrupt finale")
+	g.sfx.set_region(W.NAME)
+	await create_timer(.9).timeout
+	check(g.sfx.region_key=="campaign_finale" and g.sfx.music.stream is AudioStreamOggVorbis,"actual original theme resource selected")
+	check(g.sfx.music.stream.loop and absf(g.sfx.music.stream.get_length()-48.0)<.1,"48-second looping composition")
+	var music_on:bool=g.sfx.music_on
+	g.sfx.set_music(false)
+	check(g.sfx.music.volume_db<=-79.0,"music preference mute respected")
+	g.sfx.set_music(music_on)
+	check(g.sfx.music_on==music_on,"restore original music preference")
+	if OS.get_environment("BELLROOT_QA_CAPTURE")!="":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(OS.get_environment("BELLROOT_QA_CAPTURE"))
 	check(g.flags.bag==bag and g.flags.coins==coins and g.player.xp==xp,"no reward mutation")
 	var b:=button("Continue exploring")
 	check(is_instance_valid(b) and b.custom_minimum_size.y>=44,"explicit accessible continue")
@@ -105,6 +129,9 @@ func _run()->void:
 	if is_instance_valid(b):b.pressed.emit()
 	await process_frame
 	check(not g.hud.windows.visible,"continue dismisses")
+	check(not g.sfx.finale_music and g.sfx.pending_region=="plains_windgrass","continue restores regional selection")
+	await create_timer(.9).timeout
+	check(g.sfx.region_key=="plains_windgrass","region theme restored")
 	g.interact()
 	await process_frame
 	check(g.hud.windows.mode!="campaign_epilogue","repeat conversation no automatic ending")
@@ -129,8 +156,16 @@ func _run()->void:
 	await process_frame
 	await process_frame
 	check(g.hud.windows.mode=="campaign_epilogue" and has_text("Credits"),"actual ending replay")
+	check(g.sfx.finale_music,"replay selects ending theme")
+	g.hud.windows.open("journal","",3)
+	check(not g.sfx.finale_music,"switching window restores music")
+	b=button("Read ending & credits")
+	if is_instance_valid(b):b.pressed.emit()
+	await process_frame
+	check(g.sfx.finale_music,"reopen after switching")
 	g.hud.escape()
 	check(not g.hud.windows.visible,"escape dismisses")
+	check(not g.sfx.finale_music,"escape releases soundtrack")
 	var forged:Dictionary=g.flags.duplicate(true)
 	forged.erase("underroot_act")
 	check(E.pages(forged).is_empty(),"orphaned record denied")

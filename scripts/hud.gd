@@ -1500,7 +1500,7 @@ func zone_at(p: Vector3) -> String:
 func refresh(delta: float) -> void:
 	var view := root.get_viewport_rect().size
 	# Title/character selection work in portrait; ask for landscape only during gameplay.
-	turn_card.visible = touch.active and game.started and view.y > view.x
+	turn_card.visible = touch.active and game.started and view.y > view.x and not (windows.visible and windows.mode=="campaign_epilogue")
 	var p: Node = game.player
 	hurt = maxf(0.0, hurt - delta * 1.8)
 	var low := 0.0

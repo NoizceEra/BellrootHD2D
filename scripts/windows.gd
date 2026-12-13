@@ -73,12 +73,15 @@ func _ready() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	get_viewport().size_changed.connect(func():
 		if visible:
-			if mode == "wardrobe" and field_layout != _field_layout_mode():
+			if mode=="campaign_epilogue" or (mode == "wardrobe" and field_layout != _field_layout_mode()):
 				redraw.call_deferred()
 			else:
 				_refresh_classic_nav.call_deferred()
 				_recentre.call_deferred())
 	body.add_theme_constant_override("separation", 10)
+	visibility_changed.connect(func():
+		if not visible and is_instance_valid(game) and is_instance_valid(game.sfx):
+			game.sfx.set_finale_music(false))
 	visible = false
 
 func _refresh_classic_nav()->void:
@@ -90,6 +93,7 @@ func _refresh_classic_nav()->void:
 	if nav_strip.visible:hud.nav_bar(nav_strip,mode)
 
 func open(new_mode: String, who := "", start := 0) -> void:
+	if mode=="campaign_epilogue" and new_mode!="campaign_epilogue":game.sfx.set_finale_music(false)
 	mode = new_mode
 	npc = who
 	tab = start
@@ -106,6 +110,9 @@ func open(new_mode: String, who := "", start := 0) -> void:
 	hud.close_overlays()
 	game.sfx.play("ui_page")
 	redraw()
+	if mode=="campaign_epilogue":
+		scroll_box.scroll_vertical=0
+		game.sfx.set_finale_music(game.underroot_charter_preview() and not preload("res://scripts/underroot/campaign_epilogue.gd").pages(game.flags).is_empty())
 
 func close() -> void:
 	visible = false
@@ -131,6 +138,9 @@ func _process(_delta: float) -> void:
 	ui_poll=.12
 	if mode in ["companions","tamer"] and is_instance_valid(companion_status):
 		_refresh_companion_status()
+	if mode=="campaign_epilogue" and (not game.underroot_charter_preview() or not preload("res://scripts/underroot/campaign_completion.gd").complete(game.flags)):
+		close()
+		return
 	if mode=="unaa_preserve" and not game.vault_choice_allowed():
 		close()
 		return
@@ -243,14 +253,28 @@ func _campaign_epilogue()->void:
 		_button(body,"Close",close,160.0)
 		return
 	var width:=clampf(get_viewport_rect().size.x-120.0,180.0,440.0)
+	var plate:=preload("res://scripts/underroot/campaign_finale_art.gd").new()
+	plate.name="FinalePlate"
+	plate.custom_minimum_size=Vector2(width,width*156.0/440.0)
+	body.add_child(plate)
 	var head:=_text(body,pages.heading,23,Color("ffe08a"),width)
 	head.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var sub:=_text(body,pages.subtitle,18,Color("bfe8c0"),width)
 	sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var skip:=_button(body,"Return to exploration",close,minf(width,290.0))
+	skip.custom_minimum_size.y=52
 	hud.divider(body)
 	_text(body,"The Eastern Waystation • Great Plains",17,Color("ffe08a"),width)
-	for key in ["welcome","reflection","choice","closing"]:
-		_text(body,pages[key],16,Color("f4ead4"),width)
+	_text(body,pages.welcome,16,Color("f4ead4"),width)
+	for section in pages.journey:
+		_text(body,section.title,17,Color("ffe08a"),width)
+		_text(body,section.line,16,Color("f4ead4"),width)
+	_text(body,pages.choice,16,Color("f4ead4"),width)
+	hud.divider(body)
+	_text(body,"The road ahead",19,Color("bfe8c0"),width)
+	_text(body,pages.closing,16,Color("f4ead4"),width)
+	_text(body,"Your character and recorded choices remain yours. Continue exploring locally; this ending does not automatically join a shared world.",14,Color("d7c6ab"),width)
+	_text(body,"Closing theme • Beyond the Last Bell",14,Color("d7c6ab"),width)
 	hud.divider(body)
 	_text(body,"Campaign complete",19,Color("bfe8c0"),width)
 	_text(body,"Credits",17,Color("ffe08a"),width)

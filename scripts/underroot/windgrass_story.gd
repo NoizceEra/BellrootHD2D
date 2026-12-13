@@ -37,7 +37,7 @@ static func speech(id:String,flags:Dictionary)->String:
 	if not eligible(flags):return ""
 	match id:
 		"courier":return "Aster here. My satchel holds the western watch report. We carry more than supplies; every report helps the next traveler find their way home. Rowan says you came through the Vault. Take our report to the owl signal keeper. Let the records speak before we guess what lies beyond the horizon."
-		"owl_watch":return "The western report agrees with our signal. Our colleagues inside the Tree work with the turtles; out here, the watch changes with the wind. Four restored bells, one reopened crossing, and now a route we can compare together. Carry this observation to the eastern automaton. The final report will finish your survey, not answer every mystery."
+		"owl_watch":return "The western report agrees with our signal. Our colleagues inside the Tree work with the turtles; out here, the watch changes with the wind. Four restored bells, one reopened crossing, and now a route we can compare together. Carry this observation to the eastern automaton. The final report will finish your survey, not answer every mystery. Wherever you travel next, the watch will keep a lantern for the road home."
 		"waystation":return "Outer Watch route confirmed. Western and eastern lanterns agree. UNAA-XII, record this surveyed road. From the first bell in Chimecross to the last lantern here, your journey holds together. The World Tree Saga is complete. Beyond this post, the Outer Realms await; the map is unfinished."
 	return ""
 static func objective(flags:Dictionary)->String:

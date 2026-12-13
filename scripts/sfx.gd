@@ -10,9 +10,11 @@ var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
-const SETTLEMENT_TRACKS:={"plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
+const SETTLEMENT_TRACKS:={"campaign_finale":"res://art/ambience/campaign_finale.ogg","plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
+var requested_region := "village"
+var finale_music := false
 var fade := 1.0
 var fading_out := false
 const REGION_THEMES := {
@@ -145,11 +147,18 @@ func _ambient(key := "village") -> AudioStreamWAV:
 	return _wav(out, true)
 
 func set_region(zone: String) -> void:
-	var key := theme_for(zone)
-	if key == pending_region:
-		return
-	pending_region = key
-	fading_out = key != region_key
+	requested_region = theme_for(zone)
+	_select_region("campaign_finale" if finale_music else requested_region)
+
+func set_finale_music(on:bool)->void:
+	if finale_music==on:return
+	finale_music=on
+	_select_region("campaign_finale" if finale_music else requested_region)
+
+func _select_region(key:String)->void:
+	if key==pending_region:return
+	pending_region=key
+	fading_out=key!=region_key
 
 func _process(delta: float) -> void:
 	if fading_out:
