@@ -336,6 +336,9 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — release readiness and matchup matrix (2026-12-13)
 - 200 scripted duel-controller matchups, Rootbreak delay tuning, fail-closed schema readiness, exact exterior record transition guard. 52/52 integrated PvP and 24/24 regression tests. Hosted/public/device acceptance open. See [release handoff](PVP_PRODUCTION_HANDOFF.md).
 
+### PvP checkpoint — Vault predecessor receipt bridge (2026-12-13)
+- Private restricted Vault-to-exterior proof issuer and adapter, PostgreSQL 14 checks, 52/52 PvP and 26/26 regression tests. Earned briefing, public handoff and hosted/device acceptance remain open. See [release handoff](PVP_PRODUCTION_HANDOFF.md).
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.

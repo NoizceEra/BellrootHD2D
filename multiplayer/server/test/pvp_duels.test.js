@@ -102,7 +102,7 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   send(b,"duel_accept",{invite_id:invite.invite_id});const start=await until(a,m=>m.type==="duel_start");await until(b,m=>m.type==="duel_start");
   send(c,"duel_strike",{duel_id:start.duel_id});assert.equal((await until(c,m=>m.type==="duel_error")).code,"no_duel");
   await new Promise(r=>setTimeout(r,RULES.countdown+80));
-  for(const type of ["encounter_strike","encounter_skill","world_interact","home_enter","dungeon_action","trade_offer","underroot_snapshot","underroot_input","underroot_attack","underroot_vault"]){
+  for(const type of ["encounter_strike","encounter_skill","world_interact","home_enter","dungeon_action","trade_offer","underroot_snapshot","underroot_input","underroot_attack","underroot_vault","underroot_transcribe"]){
    send(a,type);assert.equal((await until(a,m=>m.type==="error"&&m.code==="duel_active")).code,"duel_active");
   }
   assert.equal(underrootCalls,0);

@@ -54,3 +54,24 @@ test("adapter uses fixed parameterized statements and fails on malformed respons
  a.ok(seen.every(x=>!x.sql.includes(account)&&x.args[0]===account));
  await a.rejects(createUnderrootCandidateAdapter({query:async()=>({rows:[]})}).snapshot("a","b"),/invalid database response/);
 });
+
+test("transcription dispatch is private, revision-bound, and uses trusted identity",async()=>{
+ const p=peer();p.underrootExclusive=true;let calls=[];
+ const c=createUnderrootCandidateController({snapshot:async()=>row,vault:async()=>row,transcribe:async(...args)=>{calls.push(args);return {ok:true,revision:0}}},{now:()=>1});
+ const req={type:"underroot_transcribe",revision:0,choice:"share"};
+ a.equal(c.transcriptionEnabled,true);
+ a.equal((await c.handle(p,req,()=>true)).code,"snapshot_required");
+ await c.handle(p,snap,()=>true);
+ a.equal((await c.handle(p,{...req,accountId:"forged"},()=>true)).code,"invalid_request");
+ a.equal((await c.handle(p,{...req,revision:1},()=>true)).code,"stale_revision");
+ p.underrootExclusive=false;a.equal((await c.handle(p,req,()=>true)).code,"unauthorized");p.underrootExclusive=true;
+ a.equal((await c.handle(p,req,()=>true)).ok,true);
+ a.deepEqual(calls,[["acct","char","world",req]]);
+});
+test("transcription opt-in requires vault and parameterizes SQL",async()=>{
+ const seen=[],db={query:async(sql,args)=>{seen.push({sql,args});return {rows:[{result:{ok:true}}]}}};
+ a.equal(createUnderrootCandidateAdapter(db,{transcription:true}).transcribe,undefined);
+ const adapter=createUnderrootCandidateAdapter(db,{vault:true,transcription:true});
+ await adapter.transcribe("acct","char","world",{revision:4,choice:"preserve"});
+ a.deepEqual(seen,[{sql:"SELECT exterior_qa.transcribe($1,$2,$3,$4,$5) AS result",args:["acct","char","world",4,"preserve"]}]);
+});
