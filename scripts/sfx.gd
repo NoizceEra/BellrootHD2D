@@ -182,6 +182,19 @@ func _ambient(key := "village") -> AudioStreamWAV:
 	return _wav(out, true)
 
 const WORLD_BEDS := {
+	"Bramblebrook Keeper's Cabin":"village",
+	"Cloverbell Seed Pavilion":"village",
+	"Oldroot Wayside Shrine":"village",
+	"Aetherfern Windhouse":"cloudgrove",
+	"Starweft Lens Tower":"cloudgrove",
+	"Nimbus Wayfarer's Camp":"cloudgrove",
+	"Moonreed Reedweaver's Hut":"willowmere",
+	"Shellsong Shellhouse":"willowmere",
+	"Tideglass Stilt Retreat":"willowmere",
+	"The Seedroot Underway":"weeping",
+	"The Suspended Root Gallery":"tower",
+	"The Tidebound Root Cellar":"lumenwater",
+
  "Orchard Boughs": "orchard",
  "Rimeshelf": "rimeshelf",
  "Weeping Roots": "weeping",

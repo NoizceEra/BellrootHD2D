@@ -245,6 +245,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	dungeon.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(dungeon)
 	for id in Interiors.LIST:
+		if Interiors.LIST[id].get("hinterland_local",false):continue
 		_label3d(Interiors.LIST[id].door + Vector3(0, 2.0, 0.1), Interiors.LIST[id].name, Color("ffe9a8"))
 	for id in Zones.DUNGEONS:
 		var d: Dictionary = Zones.DUNGEONS[id]

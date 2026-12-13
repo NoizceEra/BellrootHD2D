@@ -4,6 +4,7 @@ extends RefCounted
 const LodgeLife := preload("res://scripts/lodge_life.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
+const HiddenSites:=preload("res://scripts/hinterland_sites.gd")
 const SPACING := 30.0
 const ROOM_Z := 170.0
 const W := 12.0
@@ -44,11 +45,36 @@ const LIST := {
 	"lebellia_hearth":{"name":"The Hearthroot Inn","kind":"inn","door":Vector3(448,0,31.9),"streamed_door":true,"capital_local":true},
 	"lebellia_guildhall":{"name":"Charter Hall","kind":"guild","door":Vector3(448,0,-40.1),"streamed_door":true,"capital_local":true},
 	"lebellia_archive":{"name":"Rootsong Reading Hall","kind":"archive","door":Vector3(372,0,-40.1),"streamed_door":true,"capital_local":true},
+	"bramble_cabin":{"name":"Bramblebrook Keeper's Cabin","kind":"home","door":Vector3(-80,0,6),"streamed_door":true,"hinterland_local":true},
+	"clover_pavilion":{"name":"Cloverbell Seed Pavilion","kind":"greenhouse","door":Vector3(-48,0,-17),"streamed_door":true,"hinterland_local":true},
+	"oldroot_shrine":{"name":"Oldroot Wayside Shrine","kind":"archive","door":Vector3(-49,0,18),"streamed_door":true,"hinterland_local":true},
+	"aether_windhouse":{"name":"Aetherfern Windhouse","kind":"atelier","door":Vector3(151,0,-214),"streamed_door":true,"hinterland_local":true},
+	"starweft_lens":{"name":"Starweft Lens Tower","kind":"observatory","door":Vector3(190,0,-213),"streamed_door":true,"hinterland_local":true},
+	"nimbus_camp":{"name":"Nimbus Wayfarer's Camp","kind":"home","door":Vector3(183,0,-164),"streamed_door":true,"hinterland_local":true},
+	"moonreed_hut":{"name":"Moonreed Reedweaver's Hut","kind":"atelier","door":Vector3(-65,0,-153),"streamed_door":true,"hinterland_local":true},
+	"shellsong_vault":{"name":"Shellsong Shellhouse","kind":"archive","door":Vector3(-45,0,-153),"streamed_door":true,"hinterland_local":true},
+	"tideglass_lodge":{"name":"Tideglass Stilt Retreat","kind":"home","door":Vector3(-43,0,-124),"streamed_door":true,"hinterland_local":true},
+	"bramble_rootway":{"name":"The Seedroot Underway","kind":"root_chamber","door":Vector3(-80,0,6),"streamed_door":true,"hinterland_local":true},
+	"sky_rootway":{"name":"The Suspended Root Gallery","kind":"root_chamber","door":Vector3(151,0,-214),"streamed_door":true,"hinterland_local":true},
+	"fen_rootway":{"name":"The Tidebound Root Cellar","kind":"root_chamber","door":Vector3(-65,0,-153),"streamed_door":true,"hinterland_local":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
 ## Competing interpretations remain competing interpretations, not canon answers.
 const INSCRIPTIONS := {
+	"bramble_cabin":"The keeper's notes say fallen branches belong to the forest until a traveler needs shelter.",
+	"clover_pavilion":"A seed calendar has twelve seasons, with a thirteenth blank for the unexpected.",
+	"oldroot_shrine":"Two carved roots touch beneath a bell. Pilgrims disagree on whether they mark departure or reunion.",
+	"aether_windhouse":"A windwright's pattern charts a current that returns to the same branch from two directions.",
+	"starweft_lens":"The lens points beneath the branch; an observer recorded stars there, but never named the season.",
+	"nimbus_camp":"The camp log welcomes anyone who can find it. A map on the last page is drawn upside down.",
+	"moonreed_hut":"A woven door bears a tide mark above the tallest turtle's head; its maker called it a memory, not a prediction.",
+	"shellsong_vault":"Shell tablets count journeys rather than years. Several entries seem to describe the same crossing differently.",
+	"tideglass_lodge":"A ledger lists visitors from both sides of the marsh. One guest left a drawing of a passage beneath the roots.",
+	"bramble_rootway":"The roots join two familiar places without explaining how the tree folds its distances.",
+	"sky_rootway":"A root runs sideways beneath the sky. The carved survey arrows point in opposing directions.",
+	"fen_rootway":"A dry shelf beneath the marsh holds two accounts of the same flood; neither has a date.",
+
 	"dewdrift": "An old grower's journal: When the branch lifted, the gardens still followed the bells below. Some say that proves the Tree never let go.",
 	"cloudbell": "The bellmaker's notes describe tones that arrive before the wind. Is it an echo, a warning, or a song someone has not yet sung?",
 	"kitefen": "A windwright sketch labels the same current two ways: THE FREEDOM WIND and THE HOMECOMING WAY. Neither name has been crossed out.",
@@ -78,6 +104,19 @@ static func capital_host_spot(id:String)->Vector3:
 # Two one-time gathering nooks per district. Existing save flags.chests
 # records that the discovery was taken; no new save format is needed.
 const FINDS := {
+	"bramble_cabin":["bark","A small keepsake lies where a traveler left it."],
+	"clover_pavilion":["wickthread","A small keepsake lies where a traveler left it."],
+	"oldroot_shrine":["mist","A small keepsake lies where a traveler left it."],
+	"aether_windhouse":["kite_silk","A small keepsake lies where a traveler left it."],
+	"starweft_lens":["sky_dew","A small keepsake lies where a traveler left it."],
+	"nimbus_camp":["driftglass","A small keepsake lies where a traveler left it."],
+	"moonreed_hut":["wickthread","A small keepsake lies where a traveler left it."],
+	"shellsong_vault":["lantern_amber","A small keepsake lies where a traveler left it."],
+	"tideglass_lodge":["mist","A small keepsake lies where a traveler left it."],
+	"bramble_rootway":["bark","A root-worn cache contains a useful fragment."],
+	"sky_rootway":["driftglass","A root-worn cache contains a useful fragment."],
+	"fen_rootway":["lantern_amber","A root-worn cache contains a useful fragment."],
+
 	"dewdrift": ["sky_dew", "A sprouting seed bobs above the nursery tray."],
 	"kitefen": ["kite_silk", "A spool of windwoven silk unfurls beneath the bench."],
 	"driftglass": ["driftglass", "A forgotten route-shard shimmers behind a ledger."]
@@ -140,15 +179,28 @@ static func willow_counter(game:Node)->bool:
 		var vendor:=group.get_node_or_null("reedtraveller") as Node3D
 		return is_instance_valid(vendor) and vendor.global_position.distance_to(game.player.global_position)<1.8
 	return false
+static func root_stair(id:String)->Vector3:
+	return centre(id)+Vector3(3.0,0,2.15)
+
+static func root_exit(id:String,n:int)->Vector3:
+	return centre(id)+Vector3(-3.7 if n==0 else 3.7,0,2.7)
+
 static func action(game: Node) -> Array:
 	var p: Vector3 = game.player.global_position
 	var inside := at(p)
 	if inside == "":
 		for id in LIST:
+			if HiddenSites.PASSAGES.has(id):continue
 			if p.distance_to(LIST[id].door) < 1.5:
 				return ["enter", id]
 		return []
-	if p.distance_to(entry_spot(inside)) < 1.8:
+	if HiddenSites.PASSAGES.has(inside):
+		for n in 2:
+			if p.distance_to(root_exit(inside,n))<1.25:return ["root_exit",inside,n]
+	else:
+		for root_id in HiddenSites.PASSAGES:
+			if inside in HiddenSites.PASSAGES[root_id] and p.distance_to(root_stair(inside))<1.25:return ["root_enter",root_id]
+	if not HiddenSites.PASSAGES.has(inside) and p.distance_to(entry_spot(inside)) < 1.8:
 		return ["leave", inside]
 	if inside == "bellkeeper_cottage" and p.distance_to(centre(inside)+Vector3(0,0,-1.0)) < 2.0:
 		return ["furnish", inside]
@@ -174,6 +226,8 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="root_enter":return "[E]  Descend through the roots"
+	if a[0]=="root_exit":return "[E]  Emerge at "+LIST[HiddenSites.PASSAGES[a[1]][a[2]]].name
 	if a[0] == "furnish":
 		return "[E]  Furnish your cottage"
 	if a[0] == "enter" and a[1] == "bellkeeper_cottage" and not Renaissance.home_owned(game.flags):
@@ -184,7 +238,7 @@ static func prompt(game: Node) -> String:
 		return "[E]  Talk to the resident"
 	if a[0] == "lodge":
 		return "[E]  Talk to %s" % LodgeLife.LODGES[a[1]].keeper
-	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest", "inspect": "[E]  Read the local records", "gather": "[E]  Gather a Cloudgrove discovery"}[a[0]]
+	return {"enter": "[E]  Enter %s" % LIST[a[1]].name, "leave": "[E]  Step outside", "rest": "[E]  Rest", "chest": "[E]  Open the chest", "inspect": "[E]  Read the local records", "gather": "[E]  Gather a local discovery"}[a[0]]
 
 static func interact(game: Node) -> bool:
 	var a := action(game)
@@ -194,6 +248,20 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"root_enter","root_exit":
+			if game.in_combat():
+				game._deny("Cannot travel while in combat")
+				return true
+			var presence:Node=game.shared_presence
+			if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
+				game._deny("These root passages are local-only.")
+				return true
+			if not game.save_game():
+				game._deny("Could not save before travel")
+				return true
+			var destination:String=id if a[0]=="root_enter" else HiddenSites.PASSAGES[id][a[2]]
+			var arrival:=centre(destination)+Vector3(0,0,1.1) if a[0]=="root_enter" else root_stair(destination)+Vector3(-1.5,0,0)
+			game.dungeon._move(arrival)
 		"capital_host":
 			game.say(CAPITAL_HOST_LINES[id])
 			return true
@@ -208,7 +276,7 @@ static func interact(game: Node) -> bool:
 			game.hud.windows.open("lodge")
 			return true
 		"enter":
-			if LIST[id].get("capital_local",false):
+			if LIST[id].get("capital_local",false) or LIST[id].get("hinterland_local",false):
 				var presence:Node=game.shared_presence
 				if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
 					game._deny("This interior is currently local-only. Return to solo play to enter.")
@@ -233,9 +301,14 @@ static func interact(game: Node) -> bool:
 			var n: int = int(a[2])
 			var key: String = gather_key(id, n)
 			if not game.flags.chests.has(key):
+				var previous:Dictionary=game.flags.duplicate(true)
 				game.flags.chests.append(key)
 				var material_id: String = FINDS[id][0]
 				load("res://scripts/items.gd").add(game.flags, material_id, 1)
+				if LIST[id].get("hinterland_local",false) and not game.save_game():
+					game.flags=previous
+					game._deny("Discovery could not be saved")
+					return true
 				game.say("%s  (+1 %s)" % [FINDS[id][1], load("res://scripts/items.gd").ITEMS[material_id].name])
 		"rest":
 			for f in game.frogs():
@@ -505,6 +578,9 @@ static func _room(world: Node, id: String) -> void:
 			for p in [Vector3(3.8, 0.35, -3.2), Vector3(4.6, 0.35, -2.7), Vector3(4.2, 0.9, -3.1)]:
 				world._box(c + p, Vector3(0.8, 0.65, 0.6), m.plaster, true)
 	if LIST[id].get("capital_local",false):_capital_room(world,id,c)
+	if LIST[id].get("hinterland_local",false):
+		preload("res://scripts/hinterland_architecture.gd").room_details(world,id,c)
+
 	if FINDS.has(id):
 		for n in 2:
 			var found_at: Vector3 = gather_spot(id, n)

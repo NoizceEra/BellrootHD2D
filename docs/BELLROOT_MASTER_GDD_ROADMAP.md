@@ -308,3 +308,7 @@ Each wave records: date; owner decision; track A/B/shared; milestone IDs; base S
 
 ## 11. Source registry and decision authority
 Latest explicit owner direction controls; this master consolidates current policy. See docs/DECISIONS.md, docs/NARRATIVE_GDD.md, docs/WORLD_AND_MULTIPLAYER_GDD.md, docs/MILESTONE_LEDGER.md, docs/ROADMAP.md, docs/RENAISSANCE_ROADMAP.md, docs/LIVING_WORLD_EXPANSION_SPEC.md, docs/LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md, docs/SHARED_WORLD_ROADMAP.md, docs/VISUAL_BEAUTIFICATION_ROADMAP.md, docs/R1_R9_EXECUTION_LEDGER.md, docs/P1_P9_STREAMING_AND_RELEASE_LEDGER.md, docs/underroot/UNDERROOT_TRACKER.json, docs/underroot/UNDERROOT_FINISHLINE.md, docs/underroot/UNDERROOT_GDD.md, docs/underroot/GREAT_PLAINS_GDD.md, docs/underroot/CAMPAIGN_C06_RELEASE.md and docs/outer_realms/OUTER_REALMS_SAGA.md. Historical first-contact-as-ending language is superseded by this revision, not deleted from evidence. Original Drive GDD reconciliation and owner approval of exact finale presentation remain open.
+
+## 2026-12-13 - Secrets of the World Tree
+
+Implementation slice: nine regional buildings, twelve rooms, three two-way root passages, 24 one-time discoveries and nine updated Chorling wildlife sightings. See docs/SECRETS_WORLD_TREE_2026_12_13.md. Isolated 472/472; full acceptance and C01-C06 release certification remain open.

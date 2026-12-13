@@ -70,4 +70,6 @@ static func districts(world:Node,id:String,offset:Vector3,lite:bool)->Node3D:
 			if n is GeometryInstance3D:
 				n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				n.visibility_range_end=40 if lite else 62
+	preload("res://scripts/hinterland_architecture.gd").build_region(world as Node3D,id,lite)
+	preload("res://scripts/hinterland_chorling_habitats.gd").build(world as Node3D,id,lite)
 	return group
