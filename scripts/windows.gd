@@ -2019,6 +2019,12 @@ func _field_wardrobe() -> void:
 	var current: String = field.get(field_slot, "")
 	var blank := "Use classic" if field_slot in ["top", "head", "staff"] else "None"
 	var current_name: String = choices.get(current, blank)
+	if current == "" and field_slot in ["top","head","feet"]:
+		var visible: Dictionary = FieldWardrobe.equipped_art(game.flags.look, game.flags.gear)
+		var worn_id: String = game.flags.gear.get(FieldWardrobe.ORIGINAL_GEAR_SLOTS[field_slot], "")
+		if visible.get(field_slot, "") in FieldWardrobe.ORIGINAL_GEAR_ART[field_slot].values() and Items.ITEMS.has(worn_id):
+			current_name = Items.ITEMS[worn_id].name + " (Equipped)"
+			blank = "Use equipped"
 	_text(right, "%s: %s" % [slot_name, current_name], 16, Color("ffe08a"), text_width)
 	if field_slot in ["face", "mouth"] and FieldWardrobe.is_closed_head(field.get("head", "")):
 		_text(right, "Hidden by closed headgear. Your choice is kept.", 13, Color("c8c0e0"), text_width)

@@ -9,6 +9,12 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"chimecross_seedkeeper_vest": {"name": "Seedkeeper Vest","kind": "gear","slot": "armour","tier": 0,"icon": "chimecross_seedkeeper_vest","rarity": 1,"value": 105,"stats": {"cost": 0.015},"desc": "A seed keeper stitches separate seed pockets into a flax waistcoat for the road.","type": "light","art": "robe0"},
+	"chimecross_reedrunner_harness": {"name": "Reedrunner Harness","kind": "gear","slot": "armour","tier": 0,"icon": "chimecross_reedrunner_harness","rarity": 1,"value": 115,"stats": {"speed": 0.015},"desc": "Diagonal reed straps and a field-map roll keep both hands free on the inner paths.","type": "medium","art": "leather0"},
+	"chimecross_oakbell_cuirass": {"name": "Oakbell Cuirass","kind": "gear","slot": "armour","tier": 0,"icon": "chimecross_oakbell_cuirass","rarity": 1,"value": 125,"stats": {"hp": 0.025},"desc": "Scalloped oak plates shelter a small bronze bell, a reminder of the first crossing.","type": "heavy","art": "plate0"},
+	"chimecross_bellflower_cap": {"name": "Bellflower Cap","kind": "gear","slot": "head","tier": 0,"icon": "chimecross_bellflower_cap","rarity": 1,"value": 110,"stats": {"crit": 0.025},"desc": "Five curved bellflower petals frame an open crown without hiding the wearers eyes."},
+	"chimecross_petalshawl": {"name": "Petalshawl","kind": "gear","slot": "cloak","tier": 0,"icon": "chimecross_petalshawl","rarity": 1,"value": 120,"stats": {"hp": 0.075,"ward": 0.01},"desc": "A five-panel travel shawl with separate brass clasps; it rests over the chest armor."},
+	"chimecross_rootstep_shoes": {"name": "Rootstep Shoes","kind": "gear","slot": "boots","tier": 0,"icon": "chimecross_rootstep_shoes","rarity": 1,"value": 110,"stats": {"speed": 0.035},"desc": "Three woven root ribs protect each broad frog foot while leaving the step supple."},
 	"loose_slate_cog": {"name":"Loose Slate Cog","kind":"material","icon":"loose_slate_cog","rarity":1,"value":7,"desc":"A roof-slate gear fallen from a Cobblepeck's brass winding pin."},
 	"comb_plume": {"name":"Comb Plume","kind":"material","icon":"comb_plume","rarity":3,"value":34,"desc":"A cobalt plume with gold flecks shed by the Thundercomb Roc."},
 	"glasslily_film": {"name":"Glasslily Film","kind":"material","icon":"glasslily_film","rarity":2,"value":25,"desc":"A thin lilac sheet left floating in a Lilyglass Lurker's wake."},
@@ -170,6 +176,12 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["forge","chimecross_seedkeeper_vest",1,{"bark": 2,"pith": 2},8],
+	["forge","chimecross_reedrunner_harness",1,{"bark": 2,"feather": 2},10],
+	["forge","chimecross_oakbell_cuirass",1,{"bark": 4,"spark": 1},12],
+	["forge","chimecross_bellflower_cap",1,{"pealpetal": 2,"feather": 1},8],
+	["forge","chimecross_petalshawl",1,{"pealpetal": 2,"bark": 1},10],
+	["forge","chimecross_rootstep_shoes",1,{"bark": 2,"pith": 1},8],
 	["cauldron", "budbell_tea", 1, {"pealpetal": 2}, 3],
 	["forge", "millfelt_wrap", 1, {"sifted_down": 1}, 3],
 	["forge", "rainwick_wrap", 1, {"wickthread": 3, "bark": 1}, 28],
@@ -276,7 +288,7 @@ const RECIPES := [
 const SHOPS := {
 	"sky": ["w_sky_staff", "w_sky_sword", "w_sky_bow", "w_sky_hammer", "w_sky_hook", "a_sky_robe", "a_sky_ranger", "a_sky_dancer", "a_sky_rider", "a_sky_plate"],
 	"general": ["potion_red", "potion_blue", "stew", "tonic", "home_chime"],
-	"smith": ["bell_0", "cloak_0", "charm_0", "head_0", "gloves_0", "boots_0", "ring_0", "amulet_0", "w_staff0", "w_sword0", "w_bow0", "w_hammer0", "w_hook0", "a_light0", "a_medium0", "a_heavy0"],
+	"smith": ["chimecross_seedkeeper_vest", "chimecross_reedrunner_harness", "chimecross_oakbell_cuirass", "chimecross_bellflower_cap", "chimecross_petalshawl", "chimecross_rootstep_shoes", "bell_0", "cloak_0", "charm_0", "head_0", "gloves_0", "boots_0", "ring_0", "amulet_0", "w_staff0", "w_sword0", "w_bow0", "w_hammer0", "w_hook0", "a_light0", "a_medium0", "a_heavy0"],
 	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 

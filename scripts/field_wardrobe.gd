@@ -73,6 +73,47 @@ const PRESETS := {
 		"head": "hushwood-hood", "face": "", "mouth": "", "staff": "rootbound-staff"}
 }
 
+## Original equipped pieces are display-only and are never stored as cosmetic unlocks.
+## The legacy seven-field wire format remains unchanged unless an original cloak is worn.
+const ORIGINAL_GEAR_ART := {
+	"top":{"chimecross_seedkeeper_vest":"chimecross-seedkeeper-vest","chimecross_reedrunner_harness":"chimecross-reedrunner-harness","chimecross_oakbell_cuirass":"chimecross-oakbell-cuirass"},
+	"head":{"chimecross_bellflower_cap":"chimecross-bellflower-cap"},
+	"feet":{"chimecross_rootstep_shoes":"chimecross-rootstep-shoes"},
+	"cloak":{"chimecross_petalshawl":"chimecross-petalshawl"}
+}
+const ORIGINAL_GEAR_SLOTS := {"top":"armour","head":"head","feet":"boots","cloak":"cloak"}
+
+static func equipped_art(look: Dictionary, gear: Dictionary) -> Dictionary:
+	var choices := read(look)
+	for slot in ORIGINAL_GEAR_SLOTS:
+		if choices.get(slot, "") != "":
+			continue
+		if (slot == "top" and look.has("outfit")) or (slot == "head" and look.has("hat")):
+			continue
+		var id: Variant = gear.get(ORIGINAL_GEAR_SLOTS[slot], "")
+		if id is String:
+			var key: String = ORIGINAL_GEAR_ART[slot].get(id, "")
+			if key != "":
+				choices[slot] = key
+	return choices
+
+static func encode_equipped(look: Dictionary, gear: Dictionary, weapon_family: Variant) -> String:
+	var choices := equipped_art(look, gear)
+	var family: String = ("staff" if weapon_family else "") if weapon_family is bool else str(weapon_family)
+	if WEAPON_FAMILIES.get(choices.staff,"") != family:
+		choices.staff = ""
+	var values := PackedStringArray()
+	var active := false
+	for slot in SLOTS:
+		var value: String = choices[slot]
+		values.append(value)
+		active = active or value != ""
+	var cloak: String = choices.get("cloak", "")
+	if cloak != "":
+		values.append(cloak)
+		active = true
+	return ",".join(values) if active else ""
+
 static func is_closed_head(key: String) -> bool:
 	return key in CLOSED_HEADS
 
@@ -135,6 +176,8 @@ static func decode(encoded: String) -> Dictionary:
 	var decoded := {}
 	for index in mini(values.size(), SLOTS.size()):
 		var slot: String = SLOTS[index]
-		if OPTIONS[slot].has(values[index]):
+		if OPTIONS[slot].has(values[index]) or values[index] in ORIGINAL_GEAR_ART.get(slot, {}).values():
 			decoded[slot] = values[index]
+	if values.size() == SLOTS.size() + 1 and values[SLOTS.size()] in ORIGINAL_GEAR_ART.cloak.values():
+		decoded["cloak"] = values[SLOTS.size()]
 	return decoded

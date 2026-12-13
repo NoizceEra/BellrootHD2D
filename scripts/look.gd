@@ -142,6 +142,9 @@ static func _layer_entries(parts: PackedStringArray, pose: String, field: Dictio
 	entries.append(body if closed else _classic_layer(pose, "body"))
 	var top := _field_layer(pose, field.get("top", ""))
 	entries.append(top if top != "" else _classic_layer(pose, parts[0]))
+	var cloak := _field_layer(pose, field.get("cloak", ""))
+	if cloak != "":
+		entries.append(cloak)
 	for slot in ["pants", "feet"]:
 		var extra := _field_layer(pose, field.get(slot, ""))
 		if extra != "":
