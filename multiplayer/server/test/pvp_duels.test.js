@@ -151,6 +151,16 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   send(c,"duel_surrender",{duel_id:finals[1].duel_id});
   const champions=await Promise.all(entrants.map(w=>until(w,m=>m.type==="duel_tournament_end")));
   assert(champions.every(m=>m.reason==="complete"&&m.champion==="Moss"));
+  repository.social.ready=async()=>false;
+  const unavailable=new WebSocket(url);sockets.push(unavailable);unavailable.events=[];
+  unavailable.on("message",raw=>unavailable.events.push(JSON.parse(String(raw))));
+  await new Promise((r,j)=>{unavailable.once("open",r);unavailable.once("error",j)});
+  records.set("Juniper",{character_id:"char_Juniper",handle:"Juniper",calling:"bow",region_id:"chimecross",pos_x:-30,pos_z:19});
+  send(unavailable,"join",{name:"Juniper",class_id:"bow",oidc_token:"Juniper",movement_protocol:"input_v1"});
+  const offline=await until(unavailable,m=>m.type==="welcome");
+  assert(!offline.features.includes("practice_duels_v1"));
+  send(unavailable,"duel_queue_join",{mode:"ranked"});
+  assert.equal((await until(unavailable,m=>m.type==="duel_error")).code,"pvp_unavailable");
  }finally{
   for(const w of sockets)w.terminate();await world.close();await new Promise(r=>server.close(r));
   if(old===undefined)delete process.env.BELLROOT_PVP_DUELS_ENABLED;else process.env.BELLROOT_PVP_DUELS_ENABLED=old;
