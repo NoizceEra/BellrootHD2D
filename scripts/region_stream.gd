@@ -186,21 +186,33 @@ func ensure(id:String)->void:
 		loads+=1
 	peak_build_usec=maxi(peak_build_usec,Time.get_ticks_usec()-start)
 
+## Check only regions with story gates. Do not cache authorization across frames.
+func _accessible(id:String,exterior_ids:Array)->bool:
+	if id in exterior_ids:
+		return is_instance_valid(world.game) and world.game.exterior_allowed(id)
+	if id=="great_plains_windgrass":
+		return is_instance_valid(world.game) and world.game.windgrass_allowed()
+	if id=="great_plains_frontier":
+		return is_instance_valid(world.game) and world.game.plains_allowed()
+	if id in preload("res://scripts/underroot/routes.gd").IDS:
+		return is_instance_valid(world.game) and world.game.underroot_region_allowed(id)
+	return true
+
 func update(pos:Vector3)->void:
 	var id:=destination(pos)
-	var exterior=load("res://scripts/underroot/exterior_story.gd")
+	var exterior_ids:Array=load("res://scripts/underroot/exterior_story.gd").ids()
+	# Each resident region is checked once. Reuse the destination decision
+	# within this update only, including eager QA mode.
+	var destination_checked:=false
+	var destination_allowed:=true
 	for old in live.keys():
-		if old in exterior.ids() and (not is_instance_valid(world.game) or not world.game.exterior_allowed(old)):_discard(old)
-	if id in exterior.ids() and (not is_instance_valid(world.game) or not world.game.exterior_allowed(id)):id=""
-	if live.has("great_plains_windgrass") and (not is_instance_valid(world.game) or not world.game.windgrass_allowed()):_discard("great_plains_windgrass")
-	if id=="great_plains_windgrass" and (not is_instance_valid(world.game) or not world.game.windgrass_allowed()):id=""
-	if live.has("great_plains_frontier") and (not is_instance_valid(world.game) or not world.game.plains_allowed()):_discard("great_plains_frontier")
-	if id=="great_plains_frontier" and (not is_instance_valid(world.game) or not world.game.plains_allowed()):id=""
-	# Even eager QA mode must evict inaccessible regions and their actors.
-	for old in live.keys():
-		if old in preload("res://scripts/underroot/routes.gd").IDS and (not is_instance_valid(world.game) or not world.game.underroot_region_allowed(old)):
-			_discard(old)
-	if id in preload("res://scripts/underroot/routes.gd").IDS and (not is_instance_valid(world.game) or not world.game.underroot_region_allowed(id)):id=""
+		var allowed:=_accessible(old,exterior_ids)
+		if old==id:
+			destination_checked=true
+			destination_allowed=allowed
+		if not allowed:_discard(old)
+	if not destination_checked:destination_allowed=_accessible(id,exterior_ids)
+	if not destination_allowed:id=""
 	if id==current and (id=="" or live.has(id)):
 		return
 	current=id

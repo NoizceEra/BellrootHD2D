@@ -2,8 +2,15 @@ extends CanvasLayer
 ## An illustrated arrival plate and optional real-time vignette. No video payload.
 const Weather := preload("res://scripts/weather.gd")
 const Interiors := preload("res://scripts/interiors.gd")
-const SKY_CREST := preload("res://art/arrivals/cloudgrove_painted.png")
-const CREST := preload("res://art/arrivals/chimecross_painted.png")
+const SKY_CREST_PATH := "res://art/arrivals/cloudgrove_painted.png"
+const CREST_PATH := "res://art/arrivals/chimecross_painted.png"
+# Preserve the preview/test accessor without keeping both plates resident.
+var SKY_CREST: Texture2D:
+	get:
+		return load(SKY_CREST_PATH) as Texture2D
+var CREST: Texture2D:
+	get:
+		return load(CREST_PATH) as Texture2D
 const HAND := preload("res://art/fonts/BellrootBriarhand.ttf")
 const CHIME := "Chimecross"
 const SKY := "Cloudgrove"
@@ -53,7 +60,6 @@ func setup(w: Node3D, g: Node) -> void:
 	_add_full(shade)
 	shade.color = Color(0.10, 0.11, 0.07, 0.52)
 	root.add_child(crest)
-	crest.texture = CREST
 	crest.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crest.stretch_mode = TextureRect.STRETCH_SCALE
@@ -91,7 +97,9 @@ func _add_full(c: Control) -> void:
 
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
-	var art_size := crest.texture.get_size()
+	var art_size := crest.texture.get_size() if crest.texture != null else Vector2(16.0, 9.0)
+	if art_size.x <= 0.0 or art_size.y <= 0.0:
+		art_size = Vector2(16.0, 9.0)
 	var scale := minf(view.x * 0.88 / art_size.x, view.y * 0.82 / art_size.y)
 	if mode == "return":
 		scale = minf(view.x * 0.60 / art_size.x, view.y * 0.39 / art_size.y)
@@ -204,7 +212,11 @@ func _show_shot(shots: Array, shot_id: int, beat: float) -> void:
 
 func _open(next: String, town: String) -> void:
 	active_town = town
-	crest.texture = SKY_CREST if town == SKY else CREST
+	var plate_path := SKY_CREST_PATH if town == SKY else CREST_PATH
+	if crest.texture == null or crest.texture.resource_path != plate_path:
+		crest.texture = load(plate_path) as Texture2D
+		if crest.texture == null:
+			push_warning("Arrival illustration unavailable: " + plate_path)
 	mode = next
 	elapsed = 0.0
 	last_shot = -1

@@ -28,6 +28,16 @@ static func wildlife_position(id:String,shift:int,elapsed:float,reduced:bool=fal
 		_:return origin+Vector3(.8*cos(phase),.18*sin(phase*2),.6*sin(phase))
 
 const CLOTHES:={"rest_hall":{"top":"rootside-hearth-apron"},"provisions":{"top":"survey-lantern-coat","feet":"survey-step-boots"},"archive":{"top":"rootside-archive-robe"},"warden":{"top":"survey-lantern-coat","feet":"survey-step-boots"},"gardener":{"top":"rootside-hearth-apron"},"weaver":{"top":"rootside-archive-robe"},"lamplighter":{"top":"survey-lantern-coat"},"stonemender":{"top":"rootside-hearth-apron","feet":"survey-step-boots"}}
+## Only fixed, authored idle outfits are retained across region eviction.
+## Animated pose dictionaries stay local to each resident.
+static var idle_outfits:Dictionary={}
+static func _idle_texture(id:String)->ImageTexture:
+	var clothes:Dictionary=CLOTHES[id]
+	var key:=JSON.stringify(clothes)
+	if not idle_outfits.has(key):
+		var look=preload("res://scripts/look.gd")
+		idle_outfits[key]=ImageTexture.create_from_image(look.compose_regional("look:robe0.none.staff0",0,0,clothes))
+	return idle_outfits[key]
 static func decorate(parent:Node3D,shift:int,lite:bool=false)->void:
 	var group:=Node3D.new()
 	group.name="RefugeLife"
@@ -39,11 +49,9 @@ static func decorate(parent:Node3D,shift:int,lite:bool=false)->void:
 		group.add_child(n)
 		n.position=position_for(id,shift)
 		if "--qa-underroot-routes" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
-			var look=preload("res://scripts/look.gd")
-			var image:=look.compose_regional("look:robe0.none.staff0",0,0,CLOTHES[id])
 			var sprite:=Sprite3D.new()
 			sprite.name="RegionalGarment"
-			sprite.texture=ImageTexture.create_from_image(image)
+			sprite.texture=_idle_texture(id)
 			n.set_meta("pose_cache",{"0:0":sprite.texture})
 			n.set_meta("pose_key","0:0")
 			sprite.pixel_size=.025

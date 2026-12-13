@@ -8,7 +8,6 @@ const Look := preload("res://scripts/look.gd")
 const Unit := preload("res://scripts/unit.gd")
 const Player := preload("res://scripts/player.gd")
 const Game := preload("res://scripts/game.gd")
-const Tests := preload("res://scripts/tests.gd")
 const Data := preload("res://scripts/data.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Items := preload("res://scripts/items.gd")
@@ -204,7 +203,7 @@ func _ready() -> void:
 	if "--field-wardrobe-test" in args:
 		var save_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 		game.save_path = save_root.path_join("field_smoke.json") if not save_root.is_empty() else "user://field_smoke.json"
-		tests = Tests.new()
+		tests = load("res://scripts/tests.gd").new()
 		tests.world = self
 		tests.game = game
 		tests.field_wardrobe_checks()
@@ -212,7 +211,7 @@ func _ready() -> void:
 		print("field wardrobe failures: ", tests.fails)
 		get_tree().quit(1 if tests.fails else 0)
 	if "--selftest" in args:
-		tests = Tests.new()
+		tests = load("res://scripts/tests.gd").new()
 		tests.world = self
 		tests.game = game
 		tests.run()
