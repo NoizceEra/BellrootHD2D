@@ -86,8 +86,8 @@ func _refresh_classic_nav()->void:
 	for child in nav_strip.get_children():
 		nav_strip.remove_child(child)
 		child.queue_free()
-	nav_strip.visible=npc==""
-	if npc=="":hud.nav_bar(nav_strip,mode)
+	nav_strip.visible=npc=="" and mode!="campaign_epilogue"
+	if nav_strip.visible:hud.nav_bar(nav_strip,mode)
 
 func open(new_mode: String, who := "", start := 0) -> void:
 	mode = new_mode
@@ -194,7 +194,7 @@ func redraw() -> void:
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
 	_refresh_classic_nav()
-	if mode!="wardrobe":
+	if mode not in ["wardrobe","campaign_epilogue"]:
 		var head := _row(body, 10)
 		var name_label: Label = hud._heading(head, title, 24, Color("ffe08a"))
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -222,9 +222,33 @@ func redraw() -> void:
 		"underroot_provisions": _underroot_provisions()
 		"unaa_archive": _unaa_archive()
 		"unaa_preserve": _unaa_preserve()
+		"campaign_epilogue": _campaign_epilogue()
 		"wardrobe": _wardrobe()
 		"options": _options()
 	_recentre.call_deferred()
+
+func _campaign_epilogue()->void:
+	var pages:=preload("res://scripts/underroot/campaign_epilogue.gd").pages(game.flags)
+	if not game.underroot_charter_preview() or pages.is_empty():
+		_text(body,"Complete the original campaign to read its ending.",15,Color("f4ead4"),240.0)
+		_button(body,"Close",close,160.0)
+		return
+	var width:=clampf(get_viewport_rect().size.x-120.0,180.0,440.0)
+	var head:=_text(body,pages.heading,23,Color("ffe08a"),width)
+	head.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var sub:=_text(body,pages.subtitle,18,Color("bfe8c0"),width)
+	sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	hud.divider(body)
+	_text(body,"Rowan • Outer Watch",17,Color("ffe08a"),width)
+	for key in ["welcome","reflection","choice","closing"]:
+		_text(body,pages[key],16,Color("f4ead4"),width)
+	hud.divider(body)
+	_text(body,"Campaign complete",19,Color("bfe8c0"),width)
+	_text(body,"Credits",17,Color("ffe08a"),width)
+	_text(body,pages.credits,15,Color("d7c6ab"),width)
+	var next:=_button(body,"Continue exploring",close,minf(width,290.0))
+	next.custom_minimum_size.y=52
+	# No autoplay, forced pause, animation or new progression state.
 
 func _unaa_preserve()->void:
 	if not game.vault_choice_allowed():return
@@ -1399,6 +1423,7 @@ func _expeditions() -> void:
 		if plains.campaign_complete(game.flags):
 			hud._heading(body,"WORLD TREE SAGA — COMPLETE",19,Color("bfe8c0"))
 			_text(body,"The four bells ring again, the crossing holds, and first contact beyond the World Tree is recorded. The Outer Realms are optional. Your original adventure is complete.",14,Color("f4ead4"),340.0)
+			_button(body,"Read ending & credits",func():open("campaign_epilogue"),260.0)
 			hud.divider(body)
 		elif Lebellia.Story.M24.complete(game.flags):
 			hud._heading(body,"WORLD TREE SAGA — NEXT CHAPTER",17,Color("ffe08a"))

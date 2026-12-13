@@ -811,6 +811,9 @@ func plains_interact()->bool:
 			return true
 		if id=="fox_scout" and plains.campaign_complete(flags):
 			hud.toast("World Tree Saga complete — the Outer Realms await.")
+			hud.dialog_panel.hide()
+			hud.windows.open("campaign_epilogue")
+			return true
 	hud.show_dialog({"fox_scout":"Fox road scout","owl_liaison":"Owl liaison","automaton_watch":"Outer Watch automaton","fox_keeper":"Fox lantern keeper"}[id],plains.speech(id,flags))
 	return true
 
