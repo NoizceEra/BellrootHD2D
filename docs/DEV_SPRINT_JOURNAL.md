@@ -14,6 +14,7 @@ A content-ready index of verified work, not a release announcement. Source of tr
 | Dec 13 - Four Bells | Three guardian battles, Chorus and saved XP | 135 selected checks; earned level-twenty checkpoint; retry after Storm Crown defeat | Four bells ring together |
 | Dec 13 - Road to Lebellia | Mina's Last Lantern Watch, crossing restored, capital testimonies and survey charter | 118 selected final checks; earned level-22 charter across checkpoint retries; c9262cf and 5c5b023 | The road beneath the roots |
 | Dec 13 - Joined earned campaign | The same character's journey from Chimecross through the capital, Underroot and the Great Plains finale | 108 joined + 136 independent checks; level-22 earned checkpoint, chained runs, not uninterrupted; c8a6eb7 | From the first bell to the last lantern |
+| Dec 13 - Grand Audit I | More readable Vault combat warnings and real dodge validation | 258 selected final checks; legacy timed out at 463 passes; four GPU screenshots; eee0f36 | Read the rhythm of the Vault |
 
 ## Content workflow
 For each subsequent sprint append: date, player-facing changes, engineering evidence, exact commit, limitations, suggested capture list, and a short spoiler-safe hook. Keep internal fixture details out of promotional copy, but do not call a local checkpoint a shipped release. Separate story spoilers from public posts. Use original footage/music, avoid promising unavailable features, and verify the public deployment before using present-tense launch claims.
@@ -23,3 +24,10 @@ For each subsequent sprint append: date, player-facing changes, engineering evid
 - Capture on demand: Wren introduction, gathering and Rain Bell forge, opened sluices, Warden and three guardian encounters, Mina crossing, Lebellia witnesses, Underroot survey and UNAA-XII, fox contact, final lantern and epilogue. Record clean actual gameplay at normal speed; separate portrait short and landscape trailer edits. No continuous sprint recordings currently verified.
 - Public copy starter: "Every bell has a story. We're tightening the journey from Chimecross's first rain to the lantern roads beyond the World Tree, making each chapter more coherent and reliable."
 - Release status: work in integration, not promoted. The World Tree Saga is finite; Outer Realms is the separate post-campaign expansion. No new Outer Realms work during closure.
+
+## Dec 13 Vault capture inventory
+- vault_custodian.png — 517400 bytes; SHA-256 98714030f867d908e7277a683397ce3512022041cbe901f86400b2b22cab6444
+- vault_custodian_phase2.png — 595921 bytes; SHA-256 8c63d0ca6feef7f5fc6073885d035758684264bab6249153738da41441ea52d5
+- vault_listener.png — 552578 bytes; SHA-256 05f06efcbadf748aa00bff9f73351233458b245fa5d060cd0e5675e021d0ef66
+- vault_relay.png — 460081 bytes; SHA-256 b8cb008589e9666565937c826b00cc3aec6782ef777d31e8251a5ba52466f2d4
+Stored on DEFIANT in SentinelX workspace bellroot-world-tree-wave05i-20261213/captures-final. Controlled gameplay fixture captures; not an unassisted playthrough or release footage.
