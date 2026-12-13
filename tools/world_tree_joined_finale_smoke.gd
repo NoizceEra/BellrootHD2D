@@ -124,7 +124,7 @@ func fight(id: String, touch: bool) -> bool:
 		g.cast_slot(1)
 		for label: Node in g.combat.find_children("*", "Label3D", true, false):
 			var words: String = str(label.text)
-			if words.contains("SIDESTEP") or words.contains("CENTER / OUT") or words.contains("RETREAT"):
+			if words.contains("SIDESTEP") or words.contains("CENTER / OUT") or words.contains("RETREAT") or words.contains("STEP OUT"):
 				warning_seen = true
 		await create_timer(0.12).timeout
 	check("ability damage " + id, foe.hp < start_hp)

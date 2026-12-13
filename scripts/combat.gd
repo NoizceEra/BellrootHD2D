@@ -641,12 +641,17 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 	var warning:=Label3D.new()
 	warning.text=spec.name+" | "+("SIDESTEP" if spec.shape in ["line","cone"] else ("CENTER / OUT" if spec.shape=="ring" else "STEP OUT"))
 	warning.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	warning.font_size=40
-	warning.outline_size=9
+	var vault:bool=preload("res://scripts/underroot/routes.gd").at(src.global_position)=="underroot_vault"
+	warning.font_size=42 if vault else 40
+	warning.outline_size=10 if vault else 9
 	warning.pixel_size=.009
 	warning.modulate=Color.WHITE
+	# The Custodian sprite and title must not obscure the brief counter cue.
+	# Only the text is raised; the hazard itself remains on the floor.
+	warning.no_depth_test=vault
+	warning.render_priority=2 if vault else 0
 	add_child(warning)
-	warning.global_position=origin+Vector3.UP*1.7
+	warning.global_position=origin+Vector3.UP*(2.8 if vault else 1.7)
 	_expire(warning,spec.delay)
 	var source_ref:WeakRef=weakref(src)
 	var source_start:Vector3=src.global_position
