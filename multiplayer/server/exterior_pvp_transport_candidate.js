@@ -36,7 +36,7 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
     const session=await resolve(account,character);
     if(!live())return null;
     if(!session||session.accountId!==account||session.characterId!==character||session.protocol!==PROTOCOL||session.authenticated!==true){forget(p);return deny("unauthorized")}
-    const s=store.read(session);if(!s||!validGrant(session,account,character,s.instanceId,s.region)){forget(p);return deny("unauthorized")}
+    let s=store.read(session);if(!s||!validGrant(session,account,character,s.instanceId,s.region)){forget(p);return deny("unauthorized")}
     for(const owner of [accountLeases.get(account),characterLeases.get(character)]){
      if(owner&&owner!==p){
       const old=sessions.get(owner);
@@ -46,6 +46,7 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
     }
     const previous=sessions.get(p);
     if(previous&&previous.epoch===epoch&&matchActive(p))return deny("match_active");
+    s=store.syncGrant(session,session);if(!s){forget(p);return deny("unauthorized")}
     const inst=instance(s);forget(p);generation=generations.get(p);sessions.set(p,{session,grant:{...session},epoch,at:clock(),inst,current:live});accountLeases.set(account,p);characterLeases.set(character,p);
     return publish(p,s,live);
    }
@@ -55,6 +56,13 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
    if(!live())return null;
    if(!validGrant(verified,account,character,e.session.instanceId,e.inst.map)){forget(p);return deny("unauthorized")}
    e.grant={...verified};
+   if(msg.type!=="exterior_travel"&&msg.type!=="exterior_input")return deny("invalid_request");
+   const before=store.read(e.session);
+   const updated=store.syncGrant(e.session,verified);
+   if(!updated){forget(p);return deny("unauthorized")}
+   // A changed grant increments the committed revision; return the new snapshot
+   // instead of applying a mutation against the client's previous revision.
+   if(before&&updated.revision!==before.revision){publish(p,updated,live);return {ok:false,code:"grant_changed",revision:updated.revision,region:updated.region,position:{...updated.position}}}
    if(msg.type==="exterior_travel"){
     if(matchActive(p))return deny("match_active");
     if(!allowed(e.grant,msg.target))return deny("locked_destination");

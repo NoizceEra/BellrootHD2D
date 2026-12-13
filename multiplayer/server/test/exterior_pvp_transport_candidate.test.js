@@ -83,3 +83,17 @@ test("current trusted grant revocation and expiry deny previously persisted perm
   grant={...s,campaignComplete:false};assert.equal((await t.handle(p,req,()=>true)).code,"unauthorized");
  }finally{t.forget(p);store.close()}
 });
+
+test("newly earned Briarwood permission synchronizes travel revision before Highwind",async()=>{
+ let now=1000;const store=new ExteriorStore(":memory:",{clock:()=>now}),p={accountId:"a",characterId:"c",selectionEpoch:1};
+ const s={...p,authenticated:true,protocol:PROTOCOL,instanceId:"shared#1",campaignComplete:true,briarwoodSurveyComplete:false,alive:true,inCombat:false,revision:0,region:IDS[1],position:{x:1645,z:400},expiresAt:10000};
+ let grant={...s};const t=createExteriorTransport({store,resolve:async()=>grant,now:()=>now,clock:()=>now});
+ try{
+  assert(store.admit(s));assert((await t.handle(p,{type:"exterior_snapshot",protocol:PROTOCOL},()=>true)).ok);
+  const req={type:"exterior_travel",target:IDS[2],revision:0,requestId:"r"};
+  assert.equal((await t.handle(p,req,()=>true)).code,"locked_destination");
+  grant={...s,briarwoodSurveyComplete:true};const refresh=await t.handle(p,req,()=>true);
+  assert.equal(refresh.code,"grant_changed");assert.equal(refresh.region,IDS[1]);assert.equal(refresh.revision,1);
+  const moved=await t.handle(p,{...req,revision:1},()=>true);assert(moved.ok);assert.equal(moved.region,IDS[2]);assert.equal(moved.revision,2);
+ }finally{t.forget(p);store.close()}
+});

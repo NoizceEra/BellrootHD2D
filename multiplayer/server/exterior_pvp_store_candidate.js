@@ -21,6 +21,23 @@ class ExteriorStore{
   if(!row)return null;const s=JSON.parse(row.state);
   return s.instanceId===session.instanceId&&s.expiresAt>this.clock()?s:null;
  }
+ // Update only from the trusted resolver; never dispatch this as a client action.
+ // Permission changes do not overwrite movement or extend the original lease.
+ syncGrant(session,grant){
+  if(!grant||grant.authenticated!==true||grant.protocol!==PROTOCOL||grant.accountId!==session.accountId||grant.characterId!==session.characterId||grant.instanceId!==session.instanceId||!Number.isFinite(grant.expiresAt)||grant.expiresAt<=this.clock()||grant.alive!==true||grant.inCombat!==false)return null;
+  try{
+   this.db.exec("BEGIN IMMEDIATE");const s=this.read(session);
+   if(!s||!allowed(grant,s.region)){this.db.exec("ROLLBACK");return null}
+   const next={...s,campaignComplete:true,briarwoodSurveyComplete:grant.briarwoodSurveyComplete===true};
+   if(next.briarwoodSurveyComplete!==s.briarwoodSurveyComplete){
+    if(s.revision>=Number.MAX_SAFE_INTEGER){this.db.exec("ROLLBACK");return null}
+    next.revision++;
+    const u=this.db.prepare("UPDATE exterior_state SET revision=?,state=? WHERE character=? AND revision=?").run(next.revision,JSON.stringify(next),s.characterId,s.revision);
+    if(u.changes!==1){this.db.exec("ROLLBACK");return null}
+   }
+   this.db.exec("COMMIT");return next;
+  }catch{try{this.db.exec("ROLLBACK")}catch{}return null}
+ }
  // Elapsed time comes from the trusted server tick, never the packet.
  step(session,req,elapsedMs){
   if(!req||Object.keys(req).length!==5||!["type","revision","seq","dx","dz"].every(k=>Object.hasOwn(req,k))||req.type!=="exterior_input"||!Number.isSafeInteger(req.revision)||!Number.isSafeInteger(req.seq)||req.seq<0||!Number.isFinite(req.dx)||!Number.isFinite(req.dz)||Math.abs(req.dx)>1||Math.abs(req.dz)>1||!Number.isFinite(elapsedMs)||elapsedMs<=0||elapsedMs>200)return deny("invalid_input");
