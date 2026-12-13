@@ -32,3 +32,5 @@ Candidate b7b7cdab89ece3df085cfbbd483c7e3db01589f9 on agent/world-tree-campaign-
 
 ## C06 presentation and release handoff (2026-12-12)
 Candidate 48c81e2de5f50c750358c102ae3016952e5f56c0 adds the durable choice-aware ending and replayable credits without changing progression. 200 fresh checks passed: 54 epilogue/recovery, 22 guidance, 106 walked finales, 18 profile. Exact private source archive CRC and SHA-256 verified. See CAMPAIGN_C06_RELEASE.md for local launch and release HOLD. Generic credits, no physical/hosted/production acceptance, no full level-one journey and no milestone status promotions.
+## Level-100 regression (2026-12-12)
+Expansion progression candidate 96f4ccb1f9c1e62a2a1f6c2d55440f66d07d0cf6 preserves the story finish and pre-50 power/XP thresholds. The real eligible charter-to-fox expedition passed 76/76; no mastery art, talent or level100 requirement added to Underroot. Great Plains exterior story 522 contracts + 59 walked checks passed. No status promotion: remaining engineering, long soak, physical/hosted, recovery and independent release gates are still open. Original frozen core refs preserved.

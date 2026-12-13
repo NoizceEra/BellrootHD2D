@@ -79,4 +79,5 @@ static func build(id:String,lite:bool)->Node3D:
 		var x:float=-38+float(i)*13
 		var z:float=11.8 if i%2==0 else -12.0
 		W.actor(n,Vector3(x,0,z),sprites[i%3],["Traveler","Craft worker","Watch resident"][i%3])
+	load("res://scripts/underroot/exterior_service_props.gd").build(n,id,lite)
 	return n

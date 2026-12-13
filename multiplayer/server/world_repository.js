@@ -10,11 +10,12 @@ const NAME = /^[A-Za-z0-9_]{2,20}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const REWARD_ITEM="sentinel_leaf";
 const REWARD_QUEST="grove_vigil";
-const MAX_LEVEL=50; // Match the shipped Godot Skills.LEVEL_CAP
+const MAX_LEVEL=100; // Match the native candidate Skills.LEVEL_CAP
+const nextLevelXp=level=>level>=MAX_LEVEL?0:60+level*60+Math.max(0,level-50)*60;
 function advanceXp(level,xp,earned){
  let currentLevel=Number(level),currentXp=Number(xp)+earned;
- while(currentLevel<MAX_LEVEL&&currentXp>=60+currentLevel*60){
-  currentXp-=60+currentLevel*60;currentLevel++;
+ while(currentLevel<MAX_LEVEL&&currentXp>=nextLevelXp(currentLevel)){
+  currentXp-=nextLevelXp(currentLevel);currentLevel++;
  }
  if(currentLevel>=MAX_LEVEL)currentXp=0;
  return {level:currentLevel,xp:currentXp};
@@ -259,3 +260,6 @@ function makePostgresRepository(connectionString){
  return createWorldRepository(pool);
 }
 module.exports={createWorldRepository,makePostgresRepository,parseDatabaseUrl,advanceXp,REWARD_ITEM,REWARD_QUEST};
+
+module.exports.nextLevelXp=nextLevelXp;
+module.exports.MAX_LEVEL=MAX_LEVEL;

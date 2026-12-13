@@ -151,7 +151,7 @@ func _ready() -> void:
 	player.set_physics_process(true)
 	if "--preview-level50" in args and not playtest_root.is_empty() and not game.has_save():
 		game.new_game("bellstaff")
-		player.level = Skills.LEVEL_CAP
+		player.level = 50
 		player.xp = 0
 		player.refresh_stats()
 		player.hp = player.max_hp

@@ -12,6 +12,8 @@ const TRAITS := {
 		{"id": "lumi_radiance", "name": "Golden Motes", "level": 1, "path": "Fury", "tip": "Luminous area attacks gain 8% power per rank.", "max": 2},
 		{"id": "lumi_reserve", "name": "Quiet Benediction", "level": 8, "path": "Flow", "tip": "Support skills spend 6% less spirit per rank.", "max": 2},
 		{"id": "lumi_lilt", "name": "Second Bellbeat", "level": 24, "path": "Flow", "tip": "Magical attack circles recharge 6% faster per rank.", "max": 2},
+		{"id": "lumi_wayhouse", "name": "Wayhouse Keeper", "level": 70, "path": "Guard", "tip": "Healing arts restore 7% more per rank.", "max": 2},
+		{"id": "lumi_shelter", "name": "Sheltering Refrain", "level": 90, "path": "Flow", "tip": "Shield arts cost 6% less per rank.", "max": 2},
 	],
 	"bow": [
 		{"id": "fern_flight", "name": "Second Feather", "level": 1, "path": "Fury", "tip": "Ricochet and chaining arrows find one additional foe per rank.", "max": 2},
@@ -20,6 +22,8 @@ const TRAITS := {
 		{"id": "fern_pierce", "name": "Heartwood Piercer", "level": 1, "path": "Fury", "tip": "Precision and chain arrows hit 7% harder per rank.", "max": 2},
 		{"id": "fern_brambles", "name": "Briar Patience", "level": 8, "path": "Guard", "tip": "Snaring attacks sustain their status 9% longer per rank.", "max": 2},
 		{"id": "fern_escape", "name": "Quick Feather", "level": 24, "path": "Flow", "tip": "Evasive steps recover 8% faster per rank.", "max": 2},
+		{"id": "fern_pin", "name": "Briar Snare", "level": 70, "path": "Guard", "tip": "Status effects on ranged arts last 7% longer per rank.", "max": 2},
+		{"id": "fern_relay", "name": "Courier's Volley", "level": 90, "path": "Fury", "tip": "Chain attacks deal 6% more damage per rank.", "max": 2},
 	],
 	"blades": [
 		{"id": "zappa_tempo", "name": "Quick Clapper", "level": 1, "path": "Flow", "tip": "Close strikes recover 8% faster per rank.", "max": 2},
@@ -28,6 +32,8 @@ const TRAITS := {
 		{"id": "zappa_edge", "name": "Silver Clapper", "level": 1, "path": "Fury", "tip": "Sword and rush attacks hit 8% harder per rank.", "max": 2},
 		{"id": "zappa_arcs", "name": "Spiral Current", "level": 8, "path": "Flow", "tip": "Lightning chains reach one more target per rank.", "max": 2},
 		{"id": "zappa_hide", "name": "Dusk Aegis", "level": 24, "path": "Guard", "tip": "Protective fields strengthen 9% per rank.", "max": 2},
+		{"id": "zappa_slip", "name": "Crosswind Footwork", "level": 70, "path": "Flow", "tip": "Dashes and leaps travel 7% farther per rank.", "max": 2},
+		{"id": "zappa_riposte", "name": "Twilight Edge", "level": 90, "path": "Fury", "tip": "Close strikes deal 6% more damage per rank.", "max": 2},
 	],
 	"hammer": [
 		{"id": "bram_iron", "name": "Iron Toll", "level": 1, "path": "Guard", "tip": "Personal and party shields are 13% stronger per rank.", "max": 2},
@@ -36,6 +42,8 @@ const TRAITS := {
 		{"id": "bram_ground", "name": "Stonebreaker", "level": 1, "path": "Fury", "tip": "Stone shocks and shockwaves deal 8% more damage per rank.", "max": 2},
 		{"id": "bram_circle", "name": "Rootward Reach", "level": 8, "path": "Flow", "tip": "Ground control covers 8% more area per rank.", "max": 2},
 		{"id": "bram_mend", "name": "Steady Palm", "level": 24, "path": "Guard", "tip": "Wards and recovery gain 8% strength per rank.", "max": 2},
+		{"id": "bram_watch", "name": "Watchkeeper", "level": 70, "path": "Guard", "tip": "Shields gain 7% strength per rank.", "max": 2},
+		{"id": "bram_circlewatch", "name": "Stoneward Circle", "level": 90, "path": "Flow", "tip": "Shockwaves cover 6% more radius per rank.", "max": 2},
 	],
 	"windhook": [
 		{"id": "pip_grasp", "name": "Gale Grasp", "level": 1, "path": "Flow", "tip": "Pulls and frost fields grow 12% wider per rank.", "max": 2},
@@ -44,6 +52,8 @@ const TRAITS := {
 		{"id": "pip_sleet", "name": "Rime Petals", "level": 1, "path": "Fury", "tip": "Frost storms gain 8% damage per rank.", "max": 2},
 		{"id": "pip_chain", "name": "Gale Current", "level": 8, "path": "Flow", "tip": "Wind pulls and frost fields grow 8% wider per rank.", "max": 2},
 		{"id": "pip_gust", "name": "Breezy Feet", "level": 24, "path": "Flow", "tip": "Wind movement and pulls cost 6% less per rank.", "max": 2},
+		{"id": "pip_meadow", "name": "Meadow Current", "level": 70, "path": "Flow", "tip": "Pull arts cover 6% more radius per rank.", "max": 2},
+		{"id": "pip_frostwake", "name": "Ridge Frost", "level": 90, "path": "Guard", "tip": "Blast and nova status effects last 7% longer per rank.", "max": 2},
 	],
 }
 
@@ -52,26 +62,36 @@ const EXTRA_EFFECTS := {
 		{"id": "lumi_radiance", "key": "dmg", "power": 0.08, "kinds": ["nova", "blast", "resonance"]},
 		{"id": "lumi_reserve", "key": "cost", "power": 0.06, "kinds": ["heal", "party_heal", "shield", "party_shield", "resonance"]},
 		{"id": "lumi_lilt", "key": "cd", "power": 0.06, "kinds": ["chain", "blast", "nova", "resonance"]},
+		{"id": "lumi_wayhouse", "key": "amount", "power": 0.07, "kinds": ["heal", "party_heal"]},
+		{"id": "lumi_shelter", "key": "cost", "power": 0.06, "kinds": ["shield", "party_shield"]},
 	],
 	"bow": [
 		{"id": "fern_pierce", "key": "dmg", "power": 0.07, "kinds": ["bolt", "chain"]},
 		{"id": "fern_brambles", "key": "dur", "power": 0.09, "kinds": ["bolt", "blast", "nova"]},
 		{"id": "fern_escape", "key": "cd", "power": 0.08, "kinds": ["dash"]},
+		{"id": "fern_pin", "key": "dur", "power": 0.07, "kinds": ["bolt", "blast", "chain"]},
+		{"id": "fern_relay", "key": "dmg", "power": 0.06, "kinds": ["chain"]},
 	],
 	"blades": [
 		{"id": "zappa_edge", "key": "dmg", "power": 0.08, "kinds": ["strike", "charge"]},
 		{"id": "zappa_arcs", "key": "jumps", "power": 1.0, "kinds": ["chain"]},
 		{"id": "zappa_hide", "key": "amount", "power": 0.09, "kinds": ["shield", "party_shield"]},
+		{"id": "zappa_slip", "key": "distance", "power": 0.07, "kinds": ["dash", "leap"]},
+		{"id": "zappa_riposte", "key": "dmg", "power": 0.06, "kinds": ["strike"]},
 	],
 	"hammer": [
 		{"id": "bram_ground", "key": "dmg", "power": 0.08, "kinds": ["nova", "blast"]},
 		{"id": "bram_circle", "key": "radius", "power": 0.08, "kinds": ["nova", "pull", "blast"]},
 		{"id": "bram_mend", "key": "amount", "power": 0.08, "kinds": ["heal", "shield", "party_shield"]},
+		{"id": "bram_watch", "key": "amount", "power": 0.07, "kinds": ["shield", "party_shield"]},
+		{"id": "bram_circlewatch", "key": "radius", "power": 0.06, "kinds": ["nova", "blast"]},
 	],
 	"windhook": [
 		{"id": "pip_sleet", "key": "dmg", "power": 0.08, "kinds": ["blast", "nova"]},
 		{"id": "pip_chain", "key": "radius", "power": 0.08, "kinds": ["pull", "blast", "nova"]},
 		{"id": "pip_gust", "key": "cost", "power": 0.06, "kinds": ["leap", "dash", "pull"]},
+		{"id": "pip_meadow", "key": "radius", "power": 0.06, "kinds": ["pull"]},
+		{"id": "pip_frostwake", "key": "dur", "power": 0.07, "kinds": ["blast", "nova"]},
 	],
 }
 

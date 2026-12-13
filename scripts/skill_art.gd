@@ -6,7 +6,16 @@ static func key(cls: String, id: String) -> String:
 	var raw: String = id.get_slice(":", 1) if ":" in id else id
 	if owner.is_empty() or not raw.is_valid_int():
 		return "k_bolt"
-	return "skill_%s_%d" % [owner, int(raw)]
+	var index:=int(raw)
+	var outer=preload("res://scripts/outer_mastery_arts.gd")
+	if index>=outer.FIRST and index<outer.END_INDEX:
+		var a:Dictionary=outer.skill(owner,index)
+		if not a.is_empty():return "k_"+("arrow" if a.get("style","")=="arrow" and a.kind in ["bolt","chain"] else str(a.kind))
+	var frontier=preload("res://scripts/frontier_techniques.gd")
+	if frontier.includes(index):
+		var a:Dictionary=frontier.skill(owner,index)
+		if not a.is_empty():return "k_"+("arrow" if a.get("style","")=="arrow" and a.kind in ["bolt","chain"] else str(a.kind))
+	return "skill_%s_%d" % [owner, index]
 
 static func path(cls: String, id: String) -> String:
 	return "res://art/storybook/icon_%s.png" % key(cls, id)

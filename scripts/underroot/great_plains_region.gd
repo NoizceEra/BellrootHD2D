@@ -124,4 +124,5 @@ static func build(lite:bool)->Node3D:
 		_grass_clump(n,Vector3(x,0,z),grass_dark)
 
 	load("res://scripts/underroot/great_plains_life.gd").build(n,lite)
+	load("res://scripts/underroot/exterior_service_props.gd").build(n,"great_plains_frontier",lite)
 	return n

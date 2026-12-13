@@ -142,10 +142,11 @@ func tick_statuses(delta: float) -> void:
 		tint = Color(0.7, 0.85, 1.2)
 	elif has_status("break"):
 		tint = Color(1.4, 0.9, 1.4)
-	if flash > 0.0:
+	var quiet:bool=is_instance_valid(game) and bool(game.options.get("reduced_motion",false))
+	if flash > 0.0 and not quiet:
 		tint = Color(3.0, 3.0, 3.0)
 	sprite.modulate = tint
-	var squash := flash / 0.12 * 0.18
+	var squash := 0.0 if quiet else flash / 0.12 * 0.18
 	sprite.scale = Vector3(1.0 + squash, 1.0 - squash, 1.0) * sprite_scale
 
 func can_act() -> bool:

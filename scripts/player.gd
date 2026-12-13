@@ -56,7 +56,8 @@ func ability(slot: int) -> Dictionary:
 	if slot < 0 or slot >= Skills.SLOT_COUNT:
 		return {}
 	var id: String = build().loadout[slot]
-	return {} if id == "" else scaled(id)
+	if id=="" or (Skills.index(id)>=Skills.OuterArts.FIRST and (not Skills.knows(build(),id) or level<Skills.unlock_level(id))):return {}
+	return scaled(id)
 
 ## A skill as this frog casts it: ranks and talents, then attributes, weapon, armour and gear.
 func scaled(id: String) -> Dictionary:
@@ -165,16 +166,16 @@ func talent(id: String) -> int:
 	return Skills.talent(build(), id)
 
 func refresh_stats() -> void:
-	max_hp = roundf((Skills.BASE_HP + (level - 1) * 15.0) * (1.0 + 0.1 * talent("vigor")) * (1.0 + 0.04 * attr("vigor")) * (1.0 + bonus("hp")))
-	max_mana = 100.0 + (level - 1) * 6.0 + 3.0 * attr("spirit")
+	max_hp = roundf((Skills.BASE_HP + (Skills.growth_level(level) - 1.0) * 15.0) * (1.0 + 0.1 * talent("vigor")) * (1.0 + 0.04 * attr("vigor")) * (1.0 + bonus("hp")))
+	max_mana = 100.0 + (Skills.growth_level(level) - 1.0) * 6.0 + 3.0 * attr("spirit")
 	hp = minf(hp, max_hp)
 	mana = minf(mana, max_mana)
 
 func power() -> float:
-	return (1.0 + (level - 1) * 0.1) * (1.0 + 0.08 * talent("power")) * (1.0 + bonus("power"))
+	return (1.0 + (Skills.growth_level(level) - 1.0) * 0.1) * (1.0 + 0.08 * talent("power")) * (1.0 + bonus("power"))
 
 func xp_needed() -> int:
-	return 60 + level * 60
+	return Skills.xp_needed(level)
 
 func gain_xp(amount: int) -> void:
 	if level >= Skills.LEVEL_CAP:
@@ -186,6 +187,7 @@ func gain_xp(amount: int) -> void:
 		refresh_stats()
 		hp = max_hp
 		mana = max_mana
+		if level >= Skills.LEVEL_CAP:xp=0
 		game.on_level_up()
 	if level >= Skills.LEVEL_CAP:
 		xp = 0
@@ -223,6 +225,8 @@ func dodge() -> void:
 	var v := Vector3(velocity.x, 0, velocity.z)
 	dodge_dir = v.normalized() if v.length() > 0.1 else facing_vector()
 	game.sfx.play("dash")
+	game.combat.motion_cue(self,{"kind":"dash","visual_origin":class_id},global_position,"cast",.85,dodge_dir)
+	begin_combat_pose("dash",.25)
 
 func _physics_process(delta: float) -> void:
 	game.world.region_stream.update(global_position)
@@ -260,6 +264,8 @@ func _physics_process(delta: float) -> void:
 		velocity=velocity.limit_length(SPEED)
 	var before_step := global_position
 	move_and_slide()
+	if dodge_time>0.0 and dodge_time+delta>=.25:
+		game.combat.weapon_trail(before_step+Vector3.UP*.8,global_position+Vector3.UP*.8,Data.COLORS[element],"dash")
 	if game.started and dodge_time <= 0.0 and input != Vector2.ZERO and can_act():
 		footstep_distance += minf(before_step.distance_to(global_position),0.3)
 		if footstep_distance >= 1.5:

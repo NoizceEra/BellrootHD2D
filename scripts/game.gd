@@ -782,7 +782,88 @@ func windgrass_interact()->bool:
 	hud.show_dialog({"courier":"Fox courier","owl_watch":"Owl watch liaison","waystation":"Waystation automaton"}[id],w.speech(id,flags))
 	return true
 
+func exterior_services_allowed()->bool:
+	return plains_allowed() and load("res://scripts/underroot/great_plains_story.gd").campaign_complete(flags)
+
+func exterior_shop_id()->String:
+	if not exterior_services_allowed() or not started or not player.alive or in_combat() or dungeon.inside():return ""
+	return load("res://scripts/underroot/exterior_services.gd").shop_at(flags,player.global_position)
+
+func exterior_buy(region:String,item:String)->bool:
+	if not hud.windows.visible or hud.windows.mode!="exterior_provisions" or region=="" or exterior_shop_id()!=region:return false
+	var services=load("res://scripts/underroot/exterior_services.gd")
+	var old_bag:Dictionary=flags.bag.duplicate(true)
+	var old_coins:int=flags.coins
+	if not services.buy(flags,region,item):return false
+	if not save_game():
+		flags.bag=old_bag
+		flags.coins=old_coins
+		hud.toast("Purchase failed; your Chimes and items are unchanged.")
+		return false
+	sfx.play("ui_page")
+	hud.toast("Purchased "+Items.ITEMS[item].name)
+	return true
+
+func exterior_resume_profile()->bool:
+	var profile=load("res://scripts/underroot/campaign_profile.gd")
+	return profile.requested(OS.get_cmdline_user_args()) and underroot_charter_preview()
+
+func exterior_service_prompt()->String:
+	var shop:=exterior_shop_id()
+	if shop!="":return "[E]  Shop at "+str(load("res://scripts/underroot/exterior_services.gd").spec(shop).shop.name)
+	if not exterior_services_allowed() or not started or not player.alive or in_combat() or dungeon.inside():return ""
+	var s=load("res://scripts/underroot/exterior_services.gd")
+	var id:String=s.region(player.global_position)
+	if not s.eligible(flags,id):return ""
+	var site:Dictionary=s.site_at(id,player.global_position)
+	if site.is_empty():return ""
+	var r:Dictionary=s.row(flags,id)
+	if r.completed>=s.LIMIT:return "[E]  Read service ledger"
+	if s.next_site(flags,id).id!=site.id:return "[E]  Read "+str(site.name)
+	return "[E]  "+("Accept commission" if r.stage==0 else "Complete commission" if r.stage==3 else "Service "+str(site.name))
+
+func exterior_service_interact()->bool:
+	if exterior_service_prompt()=="" or input_locked():return false
+	if exterior_shop_id()!="":
+		hud.windows.open("exterior_provisions")
+		return true
+	var s=load("res://scripts/underroot/exterior_services.gd")
+	var id:String=s.region(player.global_position)
+	var site:Dictionary=s.site_at(id,player.global_position)
+	var prior:Dictionary=s.row(flags,id)
+	var proposal:Dictionary=s.propose(flags,id,site.id)
+	if proposal.is_empty():
+		hud.show_dialog(s.spec(id).title,"Completed circuits: %d | %s. %s" % [int(prior.completed),s.rank(int(prior.completed)),"Service ledger full." if prior.completed>=s.LIMIT else "Next: "+str(s.next_site(flags,id).name)])
+		return true
+	var old:Variant=flags.get(s.KEY)
+	var old_level:int=player.level
+	var old_xp:int=player.xp
+	var earned:int=s.circuit_xp(old_level,int(prior.completed)) if prior.stage==3 else 0
+	var progress:=Skills.advance_xp(old_level,old_xp,earned) if earned>0 else Vector2i(old_level,old_xp)
+	flags[s.KEY]=proposal
+	player.level=progress.x
+	player.xp=progress.y
+	# XP and service ledger are committed together. Do not call gain_xp:
+	# its intermediate level-up saves would break the transaction.
+	if not save_game():
+		if old==null:flags.erase(s.KEY)
+		else:flags[s.KEY]=old
+		player.level=old_level
+		player.xp=old_xp
+		hud.toast("Commission checkpoint failed; progress retained.")
+		return true
+	if player.level>old_level:
+		player.refresh_stats()
+		player.hp=player.max_hp
+		player.mana=player.max_mana
+		on_level_up(false)
+	var current:Dictionary=s.row(flags,id)
+	var reward_note:String=" | +%d XP" % earned if earned>0 else ""
+	hud.show_dialog(s.spec(id).title,(s.spec(id).finish+" | Circuits: "+str(int(current.completed))+" — "+s.rank(int(current.completed))+reward_note) if prior.stage==3 else site.speech)
+	return true
+
 func plains_interact()->bool:
+	if exterior_service_interact():return true
 	if windgrass_interact():return true
 	var plains=load("res://scripts/underroot/great_plains_story.gd")
 	var pos:Vector3=player.global_position
@@ -1564,7 +1645,7 @@ func on_player_hurt() -> void:
 	shake(0.15)
 	hud.hurt_flash()
 
-func on_level_up() -> void:
+func on_level_up(checkpoint:=true) -> void:
 	for a in allies:
 		a.match_level(true)
 	sfx.play("level")
@@ -1576,8 +1657,14 @@ func on_level_up() -> void:
 			unlocked = "  -  new ability: %s" % Skills.EXTRAS[player.class_id][i].name
 	if player.level == Skills.MOD_LEVEL:
 		unlocked = "  -  ability modifiers unlocked"
+	var mastery_index:int=Skills.OuterArts.LEVELS.find(player.level)
+	if mastery_index>=0:
+		unlocked=" — Outer Mastery: "+Skills.OuterArts.skill(player.class_id,Skills.OuterArts.FIRST+mastery_index).name
+	elif player.level in [60,80]:unlocked=" — new mastery talents available"
+	elif player.level in Skills.FrontierArts.LEVELS:
+		unlocked=" — Frontier cross-training and calling traits unlocked"
 	hud.banner("Level %d" % player.level, "Skill point gained, press K%s" % unlocked)
-	save_game()
+	if checkpoint:save_game()
 	if player.level in [Skills.Paths.LEVEL, Skills.Paths.LEVEL2]:
 		hud.banner("A new path opens", "Open Skills, then Paths, to choose an advanced class")
 		say("An advancement is open to you. The choice is for good, so look before you take it.")
@@ -1734,6 +1821,10 @@ func _item_pos(id: String) -> Vector3:
 func quest_info() -> Array:
 	# Keep all existing Underroot / exterior / dungeon objectives ahead of
 	# the city handoff. The helper is only called below after those checks.
+	if started and is_instance_valid(player) and exterior_services_allowed():
+		var services=load("res://scripts/underroot/exterior_services.gd")
+		var duty:Array=services.objective(flags,services.region(player.global_position))
+		if not duty.is_empty():return duty
 	if started and is_instance_valid(player) and plains_allowed():
 		var plains=load("res://scripts/underroot/great_plains_story.gd")
 		var wind=load("res://scripts/underroot/windgrass_story.gd")
@@ -1834,6 +1925,8 @@ func nearby_prompt() -> String:
 		return "[E]  Travel to "+str(preload("res://scripts/underroot/routes.gd").NAMES.get(target_id,"")) if target_id in preload("res://scripts/underroot/routes.gd").IDS else ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var service_prompt:=exterior_service_prompt()
+	if service_prompt!="":return service_prompt
 	if plains_allowed() and player.alive and not in_combat():
 		var plains=load("res://scripts/underroot/great_plains_story.gd")
 		var wind=load("res://scripts/underroot/windgrass_story.gd")
@@ -2082,12 +2175,17 @@ func save_game() -> bool:
 		pos = Willowmere.return_spot()
 	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
 	var save_flags:Dictionary=flags.duplicate(false)
+	var exterior_camp=load("res://scripts/underroot/exterior_services.gd")
+	var camp:String=exterior_camp.region(player.global_position) if player.alive and exterior_resume_profile() and not dungeon.inside() else ""
+	save_flags.erase(exterior_camp.CAMP_KEY)
+	if exterior_camp.camp_valid(camp,flags):save_flags[exterior_camp.CAMP_KEY]=camp
 	save_flags.gear_seen=album
 	save_flags.erase("underroot_expedition")
 	if not navigator_enabled():save_flags.erase("underroot_roads")
 	if not plains_allowed():save_flags.erase("underroot_plains")
 	if not windgrass_allowed():save_flags.erase("underroot_windgrass")
 	if not exterior_allowed("briarwood_commons"):save_flags.erase("exterior_expansion")
+	if not exterior_services_allowed():save_flags.erase("exterior_services")
 	if underroot_persistence_enabled():
 		if not deep_progress.consistent():return false
 		save_flags.underroot_expedition=deep_progress.snapshot()
@@ -2143,6 +2241,7 @@ func load_game() -> bool:
 	if not plains_allowed():flags.erase("underroot_plains")
 	if not windgrass_allowed():flags.erase("underroot_windgrass")
 	if not exterior_allowed("briarwood_commons"):flags.erase("exterior_expansion")
+	if not exterior_services_allowed():flags.erase("exterior_services")
 	if not underroot_charter_preview():
 		flags.erase("underroot_unaa")
 		flags.erase("underroot_act")
@@ -2191,6 +2290,12 @@ func load_game() -> bool:
 			e.visible = false
 	update_world()
 	var saved_position:=Vector3(d.pos[0],0,d.pos[1])
+	var services=load("res://scripts/underroot/exterior_services.gd")
+	var camp:Variant=flags.get(services.CAMP_KEY)
+	flags.erase(services.CAMP_KEY)
+	if exterior_resume_profile() and services.camp_valid(camp,flags) and world.region_stream.registry.enable_underroot_preview():
+		world.region_stream.ensure(camp)
+		if world.region_stream.live.has(camp):saved_position=services.camp_point(camp)
 	if preload("res://scripts/underroot/routes.gd").at(saved_position)!="":saved_position=Lebellia.RETURN
 	world.region_stream.update(saved_position)
 	world.room_stream.update(saved_position)

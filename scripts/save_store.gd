@@ -47,7 +47,7 @@ static func valid(data: Variant) -> bool:
 			return false
 	if not data["class"] is String or not str(data["class"]) in CLASSES:
 		return false
-	if not _whole(data["level"], 1) or not _whole(data["xp"]):
+	if not _whole(data["level"], 1) or int(data["level"])>100 or not _whole(data["xp"]):
 		return false
 	if not data["pos"] is Array or (data["pos"] as Array).size() != 2:
 		return false
@@ -92,6 +92,8 @@ static func valid(data: Variant) -> bool:
 			return false
 	if flags.has("underroot_unaa") and (not flags.has("underroot_charter") or not preload("res://scripts/underroot/unaa.gd").valid(flags.underroot_unaa)):
 		return false
+	if flags.has("exterior_camp") and not load("res://scripts/underroot/exterior_services.gd").camp_valid(flags.exterior_camp,flags):return false
+	if flags.has("exterior_services") and not load("res://scripts/underroot/exterior_services.gd").valid(flags.exterior_services,flags):return false
 	if flags.has("exterior_expansion") and not load("res://scripts/underroot/exterior_story.gd").valid(flags.exterior_expansion,flags):return false
 	if flags.has("underroot_windgrass") and not load("res://scripts/underroot/windgrass_story.gd").valid(flags.underroot_windgrass,flags):return false
 	if flags.has("underroot_plains") and not load("res://scripts/underroot/great_plains_story.gd").valid(flags.underroot_plains,flags):return false

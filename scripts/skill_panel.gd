@@ -16,7 +16,9 @@ const Hero := preload("res://scripts/hero.gd")
 const TALENT_ICONS := {"power": "k_strike", "precision": "k_arrow", "execute": "k_blast", "vigor": "k_heal", "ward": "k_shield",
 	"second_wind": "k_party_heal", "focus": "k_resonance", "haste": "k_chain", "fleet": "k_dash",
 	"disciplined_force": "k_strike", "wide_pressure": "k_blast", "deep_wells": "k_resonance",
-	"field_aid": "k_party_heal", "far_signal": "k_arrow", "quick_footwork": "k_dash"}
+	"field_aid": "k_party_heal", "far_signal": "k_arrow", "quick_footwork": "k_dash",
+	"fracture_sense":"k_strike","echo_reach":"k_chain","steadfast_song":"k_shield",
+	"traveller_mercy":"k_party_heal","measured_breath":"k_resonance","wayfarer_step":"k_dash"}
 const PATH_TONES := {"Fury": Color("ff8a5a"), "Guard": Color("8ab4ff"), "Flow": Color("6ae8b0")}
 
 var hud: CanvasLayer
@@ -370,6 +372,12 @@ func _abilities(build: Dictionary, level: int) -> void:
 		var id := str(i) if kit == "" else "%s:%d" % [kit, i]
 		_ability_cell(grid, cls, id, build, level)
 	if kit == "":
+		hud.divider(list)
+		hud._heading(list,"Outer Mastery • Levels 55–95",16,Color("ffe9a8"))
+		_text(list,"Optional late-game arts. Finish the story at your own pace.",13,Color("a8a4bc"),260.0)
+		var mastery_grid:=_skill_grid(list)
+		for i in range(Skills.OuterArts.FIRST,Skills.OuterArts.END_INDEX):
+			_ability_cell(mastery_grid,cls,str(i),build,level)
 		var advanced := Paths.earned_skills(cls, build)
 		if not advanced.is_empty():
 			hud.divider(list)
@@ -379,6 +387,12 @@ func _abilities(build: Dictionary, level: int) -> void:
 				_ability_cell(path_grid, cls, id, build, level)
 		elif level >= Paths.LEVEL:
 			_text(list, "Choose a path to unlock its four skills.", 13, Color("a8a4bc"), 366.0)
+	hud.divider(list)
+	hud._heading(list,"Frontier Cross-training • 70 / 90",16,Color("ffe9a8"))
+	_text(list,"Own techniques unlock by level. Borrow up to two from other callings (1 point each; +10%% cost, +20%% cooldown). %d/2 borrowed." % Skills.frontier_borrowed_count(build),13,Color("a8a4bc"),260.0)
+	var frontier_grid:=_skill_grid(list)
+	for i in range(Skills.FrontierArts.FIRST,Skills.FrontierArts.END_INDEX):
+		_ability_cell(frontier_grid,cls,str(i) if kit=="" else "%s:%d" % [kit,i],build,level)
 	if not _narrow():
 		_ability_detail(_sheet(cols,"Selected skill",450.0),build,level)
 	_btn(body,"Respec skills and talents",func():game.respec();request_redraw(),220.0,Skills.spent(build)>0)
@@ -454,7 +468,9 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 	if locked:
 		_text(detail,"Unlocks at level %d." % Skills.unlock_level(id),15,Color("ff9a7a"))
 	elif not Skills.knows(build,id):
-		_btn(detail,"Learn (1 skill point)",func():_apply(func():return Skills.learn(build,level,id)),240.0,Skills.can_learn(build,level,id))
+		if Skills.FrontierArts.includes(Skills.index(id)):
+			_text(detail,"Borrowed techniques: %d / 2. Respec refunds the point and forgets borrowed arts." % Skills.frontier_borrowed_count(build),13,Color("c8c4dc"),260.0)
+		_btn(detail,"Learn (1 skill point)",func():_apply(func():return Skills.learn(build,level,id,p.class_id)),240.0,Skills.can_learn(build,level,id,p.class_id))
 	else:
 		var equipped:int=build.loadout.find(id)
 		_text(detail,"Equipped in slot %d" % (equipped+1) if equipped>=0 else "Not equipped",14,Color("8ae89a") if equipped>=0 else Color("c8c4dc"))

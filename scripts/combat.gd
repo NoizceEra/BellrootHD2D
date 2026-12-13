@@ -9,6 +9,34 @@ const CombatReactions := preload("res://scripts/combat_reactions.gd")
 const Lite := preload("res://scripts/lite.gd")
 const SquallFX := preload("res://scripts/squall_fx.gd")
 const BLAST_INTERVAL := 0.5
+const Motion=preload("res://scripts/combat_motion.gd")
+const Cue=preload("res://scripts/combat_cue.gd")
+const Trail=preload("res://scripts/combat_trail.gd")
+
+func weapon_trail(a:Vector3,b:Vector3,c:Color,kind:String)->void:
+	Trail.spawn(self,a,b,c,kind,Lite.on(),reduced())
+
+# Non-flickering text on existing, authoritative warning footprints.
+func warning_text(parent:Node3D,at:Vector3,label:String,duration:float)->Label3D:
+	var warning:=Label3D.new()
+	warning.text=label
+	warning.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	warning.font_size=36
+	warning.outline_size=9
+	warning.pixel_size=.009
+	warning.modulate=Color.WHITE
+	parent.add_child(warning)
+	warning.global_position=at+Vector3.UP*1.7
+	_expire(warning,duration)
+	return warning
+
+func reduced()->bool:
+	return is_instance_valid(game) and bool(game.options.get("reduced_motion",false))
+
+func motion_cue(caster:Node3D,a:Dictionary,at:Vector3,phase:String,reach:=.9,dir:=Vector3.ZERO)->void:
+	if not is_instance_valid(caster):return
+	var p:Dictionary=Motion.profile(str(caster.get("class_id")),a)
+	Cue.spawn(self,p,at,dir,phase,reach,Lite.on(),reduced())
 
 ## pixelfx sprite-sheet effects per element (art/vfx). The first sheet that exists wins.
 const SKILL_FX := {
@@ -25,20 +53,21 @@ const SKILL_FX := {
 var game: Node
 
 ## One billboarded pixelfx sheet per cast. Silent when the sheet set is missing.
-func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D) -> void:
+func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D, impact_at:=Vector3.INF) -> void:
 	if not is_instance_valid(caster) or a.get("vfx", "") in ["squall", "stillwinter"]:
 		return
 	var kind: String = a.get("kind", "")
 	var element: String = a.get("element", caster.element)
 	# Mobile stability: avoid uploading large animated combat atlases.
 	# This is visual-only; damage, timing, targets and combat resolution are unchanged.
-	if Lite.on():
+	if Lite.on() or reduced():
 		var at: Vector3=caster.global_position+Vector3(0,.2,0)
-		if is_instance_valid(foe) and kind in ["bolt","nova","chain","strike","pull","slash","leap"]:
+		if impact_at.is_finite():at=impact_at+Vector3(0,.2,0)
+		elif is_instance_valid(foe) and kind in ["bolt","chain","strike","charge"]:
 			at=foe.global_position+Vector3(0,.2,0)
 		mobile_skill_flash(at,Data.COLORS.get(element,Color.WHITE))
 		return
-	var cls: String = str(caster.get("class_id"))
+	var cls: String = str(a.get("visual_origin",caster.get("class_id")))
 	var tier: int = int(a.get("fx_tier", 0))
 	var id: String = CallingVFX.resolved(cls, tier, kind)
 	if id.is_empty():
@@ -54,7 +83,8 @@ func skill_fx(caster: Node3D, a: Dictionary, foe: Node3D) -> void:
 	if id.is_empty():
 		return
 	var at: Vector3 = caster.global_position + Vector3(0, 0.2, 0)
-	if is_instance_valid(foe) and kind in ["bolt", "nova", "chain", "strike", "pull", "slash", "leap"]:
+	if impact_at.is_finite():at=impact_at+Vector3(0,.2,0)
+	elif is_instance_valid(foe) and kind in ["bolt","chain","strike","charge"]:
 		at = foe.global_position + Vector3(0, 0.2, 0)
 	var h: float = CallingVFX.height(tier, Lite.on())
 	var fx := PixelFX.spawn(self, id, at, {"height": h, "additive": true})
@@ -87,6 +117,10 @@ func mobile_skill_flash(at:Vector3,c:Color)->void:
 	var node:=_mi(mobile_flash_mesh,at+Vector3(0,.05,0),m)
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_to_group("mobile_skill_flash")
+	if reduced():
+		node.scale=Vector3(1.0,.15,1.0)
+		_expire(node,.28)
+		return
 	node.scale=Vector3(.2,.15,.2)
 	var tw:=node.create_tween()
 	tw.tween_property(node,"scale",Vector3(1.35,.15,1.35),.28)
@@ -117,7 +151,7 @@ func _expire(node: Node, t: float) -> void:
 	tw.tween_callback(node.queue_free)
 
 func light_flash(at: Vector3, c: Color, energy := 4.0, t := 0.25) -> void:
-	if Lite.on():
+	if Lite.on() or reduced():
 		return
 	var l := OmniLight3D.new()
 	l.light_color = c
@@ -132,6 +166,7 @@ func light_flash(at: Vector3, c: Color, energy := 4.0, t := 0.25) -> void:
 const BURST_CAP_LITE:=10
 const BURST_CAP_FULL:=28
 func burst(at: Vector3, c: Color, count := 24, spread := 2.5) -> void:
+	if reduced():return
 	var active:=0
 	for node in get_tree().get_nodes_in_group("bellroot_impact_burst"):
 		if not node.is_queued_for_deletion():
@@ -165,6 +200,10 @@ func ring(at: Vector3, radius: float, c: Color, t := 0.45) -> void:
 	torus.inner_radius = 0.85
 	torus.outer_radius = 1.0
 	var r := _mi(torus, at + Vector3(0, 0.12, 0), glow(c, 3.0))
+	if reduced():
+		r.scale=Vector3(radius,.3,radius)
+		_expire(r,t)
+		return
 	r.scale = Vector3(0.2, 0.3, 0.2)
 	var tw := r.create_tween()
 	tw.tween_property(r, "scale", Vector3(radius, 0.3, radius), t)
@@ -181,7 +220,7 @@ func zap(a: Vector3, b: Vector3, c: Color) -> void:
 	var prev := a
 	for i in range(1, 7):
 		var nxt := a.lerp(b, i / 6.0)
-		if i < 6:
+		if i < 6 and not reduced():
 			nxt += Vector3(randf_range(-0.25, 0.25), randf_range(-0.25, 0.25), randf_range(-0.25, 0.25))
 		var seg := BoxMesh.new()
 		seg.size = Vector3(0.06, 0.06, maxf(0.01, prev.distance_to(nxt)))
@@ -265,13 +304,16 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 		burst(caster.global_position + Vector3(0, 1, 0), c, 40, 4.0)
 	var from := caster.global_position + Vector3(0, 0.9, 0)
 	var arrow: bool = a.get("style", "") == "arrow"
-	if not Lite.on() and int(a.get("fx_tier", 0)) > 0:
-		var cast_id: String = CallingVFX.cast_accent(str(caster.get("class_id")), int(a.get("fx_tier", 0)))
+	var motion:Dictionary=Motion.profile(str(caster.get("class_id")),a)
+	motion_cue(caster,a,caster.global_position,"cast",.9,caster.facing_vector())
+	if not Lite.on() and not reduced() and int(a.get("fx_tier", 0)) > 0:
+		var cast_id: String = CallingVFX.cast_accent(str(motion.owner), int(a.get("fx_tier", 0)))
 		if not cast_id.is_empty():
 			var windup := PixelFX.spawn(self, cast_id, from, {"height": 1.3, "additive": true, "alpha": 0.65})
 			if windup != null:
 				windup.auto_free()
-	caster.attack_pose = 0.36
+	if caster.has_method("begin_combat_pose"):caster.begin_combat_pose(str(a.kind),float(motion.pose_time))
+	else:caster.attack_pose=.36
 	game.sfx.play(CallingVFX.cast_sound(str(caster.get("class_id")), element, str(a.kind), arrow))
 	match a.kind:
 		"bolt":
@@ -284,10 +326,11 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				s.radius = 0.17
 				s.height = 0.34
 				orb = _mi(s, from, glow(c, 4.0))
-				var light := OmniLight3D.new()
-				light.light_color = c
-				light.omni_range = 3.0
-				orb.add_child(light)
+				if not Lite.on() and not reduced():
+					var light := OmniLight3D.new()
+					light.light_color = c
+					light.omni_range = 3.0
+					orb.add_child(light)
 			var source_ref: WeakRef = weakref(caster)
 			var target_ref: WeakRef = weakref(foe)
 			var tw := orb.create_tween()
@@ -297,6 +340,9 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				var target: Node = target_ref.get_ref()
 				burst(dest, c, 14)
 				_hit(source, target, a, k)
+				if is_instance_valid(source):
+					motion_cue(source,a,dest-Vector3.UP*.6,"impact",.95)
+					skill_fx(source,a,target,dest-Vector3.UP*.6)
 				if a.get("mod", "") == "splinter":
 					var extra := foes_in(dest, 4.0).filter(func(e): return e != target)
 					for e in extra.slice(0, 2):
@@ -306,6 +352,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 		"strike":
 			var dir := (foe.global_position - caster.global_position).normalized()
 			slash(from, dir, c)
+			weapon_trail(from-dir*.35,from+dir*1.4,c,"strike")
 			burst(foe.global_position + Vector3(0, 0.7, 0), c, 12)
 			for e in _melee_targets(foe, a):
 				_hit(caster, e, a, k)
@@ -314,6 +361,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			to.y = 0
 			burst(from, c, 20)
 			caster.move_and_collide(to.normalized() * maxf(0.0, to.length() - 1.0))
+			weapon_trail(from,caster.global_position+Vector3.UP*.9,c,"charge")
 			ring(foe.global_position, 1.4, c, 0.3)
 			for e in _melee_targets(foe, a):
 				_hit(caster, e, a, k)
@@ -329,7 +377,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			var ticks: int = a.get("ticks", 1)
 			var storm: Node3D = null
 			var is_winter_field: bool = a.get("vfx", "") in ["squall", "stillwinter"]
-			if is_winter_field:
+			if is_winter_field and not reduced():
 				storm = SquallFX.spawn(self, at, a.radius, a.delay, ticks, BLAST_INTERVAL, a.get("vfx", "") == "stillwinter")
 			else:
 				marker(at, a.radius, c, a.delay + ticks * BLAST_INTERVAL)
@@ -351,6 +399,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 					var source: Node = source_ref.get_ref()
 					if source == null:
 						return
+					motion_cue(source,a,at,"impact",minf(a.radius,2.4))
 					if is_winter_field:
 						# Main owns the sustained Squall/Stillwinter blizzard system.
 						if is_instance_valid(storm):
@@ -362,8 +411,8 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 						light_flash(at + Vector3(0, 1, 0), c, 5.0, 0.35)
 						game.sfx.play("arrow" if arrow else CallingVFX.impact_sound(element, "blast"))
 						# Non-winter elemental fields keep the added lightweight wave VFX.
-						if not Lite.on():
-							var field_id: String = CallingVFX.resolved(str(source.get("class_id")), int(a.get("fx_tier", 0)), "blast")
+						if not Lite.on() and not reduced():
+							var field_id: String = CallingVFX.resolved(str(a.get("visual_origin",source.get("class_id"))), int(a.get("fx_tier", 0)), "blast")
 							if not field_id.is_empty():
 								var field := PixelFX.spawn(self, field_id, at, {"height": minf(a.radius * 1.5, 7.0), "alpha": 0.65, "additive": true})
 								if field != null:
@@ -371,7 +420,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 						game.shake(0.18)
 
 					if arrow:
-						for n in 9:
+						for n in (3 if Lite.on() or reduced() else 9):
 							var spot := at + Vector3(randf_range(-a.radius, a.radius) * 0.7, 0.2, randf_range(-a.radius, a.radius) * 0.7)
 							var shaft := _arrow(spot + Vector3(-1, 4, 0), spot, c)
 							var fall := shaft.create_tween()
@@ -395,6 +444,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				zap(src, pos, c)
 				hit.append(cur)
 				_hit(caster, cur, a, k * pow(0.8, hit.size() - 1))
+				motion_cue(caster,a,pos-Vector3.UP*.6,"impact",.8)
 				src = pos
 				var nxt: Node3D = null
 				for e in foes_in(pos, 5.0):
@@ -406,12 +456,14 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			if element == "holy" and game.most_wounded() != null:
 				who = game.most_wounded()
 			_heal(who, a.amount * k)
+			motion_cue(caster,a,who.global_position,"impact",1.0)
 		"party_heal":
 			ring(caster.global_position, 4.0, c)
 			for f in game.frogs():
 				if not f.alive and f != game.player:
 					f.revive(0.3)
 				_heal(f, a.amount * k)
+				motion_cue(caster,a,f.global_position,"impact",1.0)
 		"shield":
 			caster.shield = a.amount * k
 			ring(caster.global_position, 1.2, c)
@@ -426,6 +478,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				if f.alive:
 					f.shield = a.amount * k
 					ring(f.global_position, 1.0, c)
+					motion_cue(caster,a,f.global_position,"impact",1.0)
 		"resonance":
 			_resonance(caster, a, k)
 		"pull":
@@ -441,11 +494,13 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			var ahead: Vector3 = caster.facing_vector()
 			burst(from, c, 24)
 			caster.move_and_collide(ahead * a.distance)
+			weapon_trail(from,caster.global_position+Vector3.UP*.9,c,"leap")
 			if a.get("mod", "") == "guarded":
 				caster.shield = maxf(caster.shield, 35.0 * k)
-			var hop: Tween = caster.create_tween()
-			hop.tween_property(caster.sprite, "position:y", 1.3, 0.12)
-			hop.tween_property(caster.sprite, "position:y", 0.0, 0.14)
+			if not reduced():
+				var hop: Tween = caster.create_tween()
+				hop.tween_property(caster.sprite, "position:y", 1.3, 0.12)
+				hop.tween_property(caster.sprite, "position:y", 0.0, 0.14)
 			ring(caster.global_position, a.radius, c)
 			burst(caster.global_position + Vector3(0, 0.3, 0), c, 50, 5.0)
 			light_flash(caster.global_position + Vector3(0, 1, 0), c, 5.0, 0.35)
@@ -456,10 +511,14 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 			var dir: Vector3 = caster.facing_vector()
 			burst(from, c, 20)
 			caster.move_and_collide(dir * a.distance)
+			weapon_trail(from,caster.global_position+Vector3.UP*.9,c,"dash")
 			if a.get("mod", "") == "guarded":
 				caster.shield = maxf(caster.shield, 35.0 * k)
 			zap(from, caster.global_position + Vector3(0, 0.9, 0), c)
-	skill_fx(caster, a, foe)
+	if not a.kind in ["bolt","blast","chain","heal","party_heal","party_shield","resonance"]:
+		var impact:Vector3=foe.global_position if is_instance_valid(foe) and a.kind in ["strike","charge"] else caster.global_position
+		motion_cue(caster,a,impact,"impact",float(a.get("radius",1.1)),caster.facing_vector())
+	if not a.kind in ["bolt","blast"]:skill_fx(caster, a, foe)
 
 ## A planted bell that pulses: harm to foes, mending to frogs.
 func _resonance(caster: Node3D, a: Dictionary, k: float) -> void:
@@ -478,6 +537,7 @@ func _resonance(caster: Node3D, a: Dictionary, k: float) -> void:
 			if source == null:
 				return
 			ring(at, a.radius, c, 0.5)
+			motion_cue(source,a,at,"impact",minf(a.radius,2.4))
 			for e in foes_in(at, a.radius):
 				_hit(source, e, a, k)
 			for f in game.frogs():
@@ -561,6 +621,7 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 
 func enemy_slam(src: Node, at: Vector3, radius: float, dmg: float, delay: float) -> void:
 	marker(at, radius, Color("ff2a2a"), delay)
+	warning_text(self,at,"HEAVY STRIKE | STEP OUT",delay)
 	var source_ref: WeakRef = weakref(src)
 	var tw := create_tween()
 	tw.tween_interval(delay)

@@ -5,6 +5,13 @@ var class_id := "bellstaff"
 var facing := 0
 var anim_time := 0.0
 const ATTACK_TIME := 0.36
+const Motion=preload("res://scripts/combat_motion.gd")
+var pose_kind:="strike"
+var pose_duration:=ATTACK_TIME
+func begin_combat_pose(kind:String,duration:float)->void:
+	pose_kind=kind
+	pose_duration=duration
+	attack_pose=duration
 
 ## Sheets from tools/render_heroes.py: 15 columns by 8 directions of 80x80.
 const CELL := 80
@@ -69,7 +76,7 @@ func animate(delta: float, moving: bool, rate := 8.0) -> void:
 	anim_time += delta * (rate * 1.3 if moving else 3.0)
 	var col := 4 + int(anim_time) % 6 if moving else int(anim_time) % 4
 	if attack_pose > 0.0:
-		col = 10 + clampi(int((1.0 - attack_pose / ATTACK_TIME) * 4.0), 0, 3)
+		col = Motion.pose_column(pose_kind,attack_pose,pose_duration,is_instance_valid(game) and game.options.get("reduced_motion",false))
 	elif flash > 0.0:
 		col = 14
 	sprite.texture = frame_tex(facing, col)

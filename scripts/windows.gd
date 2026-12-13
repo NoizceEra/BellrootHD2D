@@ -137,6 +137,9 @@ func _process(_delta: float) -> void:
 	if mode=="unaa_archive" and not game.unaa_archive_allowed():
 		close()
 		return
+	if mode=="exterior_provisions" and game.exterior_shop_id()=="":
+		close()
+		return
 	if mode=="underroot_provisions" and not game.underroot_provisions_allowed():
 		close()
 		return
@@ -189,7 +192,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","underroot_provisions":"Tiller Moss | Survey supplies","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","underroot_provisions":"Tiller Moss | Survey supplies","exterior_provisions":"Outer Realms provisions","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -220,6 +223,7 @@ func redraw() -> void:
 		"lebellia": _lebellia()
 		"underroot_workbench": _underroot_workbench()
 		"underroot_provisions": _underroot_provisions()
+		"exterior_provisions": _exterior_provisions()
 		"unaa_archive": _unaa_archive()
 		"unaa_preserve": _unaa_preserve()
 		"campaign_epilogue": _campaign_epilogue()
@@ -287,6 +291,20 @@ func _unaa_archive()->void:
 		if not route.is_empty():_text(body,str(route[1]),14,Color("d7c6ab"),340.0)
 	var goal:Array=game.unaa_goal()
 	if not goal.is_empty():_text(body,"Next: "+str(goal[2]),15,Color("ffe08a"),340.0)
+	_button(body,"Close",close,160.0)
+
+func _exterior_provisions()->void:
+	var id:String=game.exterior_shop_id()
+	if id=="":return
+	var services=preload("res://scripts/underroot/exterior_services.gd")
+	_text(body,str(services.spec(id).shop.name),18,Color("ffe08a"),290.0)
+	_text(body,"Local supplies. Complete one regional commission to unlock the second offer.",14,Color("d7c6ab"),290.0)
+	for item in services.offers(game.flags,id):
+		var key:String=item
+		var it:Dictionary=Items.ITEMS[key]
+		_text(body,it.name+" | Owned "+str(Items.count(game.flags,key)),16,Color("ffe08a"),290.0)
+		_text(body,Items.describe(key),14,Color("d7c6ab"),290.0)
+		_button(body,"Buy — "+str(int(it.value))+" Chimes",func():game.exterior_buy(id,key),275.0,services.can_buy(game.flags,id,key))
 	_button(body,"Close",close,160.0)
 
 func _underroot_provisions()->void:
@@ -1418,6 +1436,19 @@ func _home() -> void:
 			game.world.room_stream.refresh_home()
 			return true), 150.0, Interiors.at(game.player.global_position) == "bellkeeper_cottage" and not installed and game.flags.coins >= d.cost and Items.count(game.flags,d.item) >= d.qty)
 func _expeditions() -> void:
+	if game.exterior_services_allowed():
+		var services=preload("res://scripts/underroot/exterior_services.gd")
+		hud._heading(body,"WORLD TREE SAGA — COMPLETE",18,Color("bfe8c0"))
+		_text(body,"The Outer Realms await. Optional commissions award local XP at circuit completion; they never gate the original campaign.",14,Color("d7c6ab"),290.0)
+		for id in services.ids():
+			var title:String=services.spec(id).title
+			hud._heading(body,title,16,Color("ffe08a"))
+			if services.eligible(game.flags,id):
+				var duty:Dictionary=services.row(game.flags,id)
+				_text(body,"%s | %d completed" % [services.rank(int(duty.completed)),int(duty.completed)],14,Color("bfe8c0"),290.0)
+				_text(body,("Next: "+str(services.next_site(game.flags,id).name)) if duty.stage>0 else "Visit the commission desk. "+("Both provision offers available." if duty.completed>0 else "Finish one commission for expanded provisions."),14,Color("d7c6ab"),290.0)
+			else:_text(body,"Unlock by completing the regional story.",14,Color("d7c6ab"),290.0)
+		hud.divider(body)
 	if game.underroot_charter_preview():
 		var plains=preload("res://scripts/underroot/great_plains_story.gd")
 		if plains.campaign_complete(game.flags):
