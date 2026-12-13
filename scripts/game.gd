@@ -460,7 +460,7 @@ func accept_underroot_charter()->bool:
 	if not save_game():
 		flags=previous
 		return _deny("Charter could not be saved")
-	hud.toast("Survey charter recorded. No new passage is open.")
+	hud.toast("Survey charter recorded. The Lower Roads are open." if underroot_route_allowed() else "Survey charter recorded. Await the survey route opening.")
 	return true
 ## Native QA expansion travel uses real streaming and the real player.
 func underroot_route_allowed()->bool:
@@ -650,7 +650,7 @@ func vault_interact()->void:
 		hud.windows.open("unaa_preserve")
 		return
 	if vault_stage()==4:
-		hud.show_dialog(UNAA.NAME,"The transcription is safe. Three possible leads remain: Willowmere, Cloudgrove and Lebellia.")
+		hud.show_dialog(UNAA.NAME,"The transcription is safe. Follow the eastern gate to the Great Plains; the roads beyond the Tree await." if plains_allowed() else "The transcription is safe. Three possible leads remain: Willowmere, Cloudgrove and Lebellia.")
 		return
 	if vault_advance(site):
 		match site:
@@ -1729,6 +1729,8 @@ func _item_pos(id: String) -> Vector3:
 
 ## [title, objective, world position of the objective]. Derived from the flags, so any order works.
 func quest_info() -> Array:
+	# Keep all existing Underroot / exterior / dungeon objectives ahead of
+	# the city handoff. The helper is only called below after those checks.
 	if started and is_instance_valid(player) and plains_allowed():
 		var plains=load("res://scripts/underroot/great_plains_story.gd")
 		var wind=load("res://scripts/underroot/windgrass_story.gd")
@@ -1780,6 +1782,9 @@ func quest_info() -> Array:
 				"lantern":
 					return ["A Crossing That Holds", "Bring four Rootbark to Mina and brace the lantern crossing.", Items.NPCS["lantern-keeper"].at]
 				"complete":
+					if underroot_charter_preview():
+						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
+						if not next.is_empty():return next
 					return ["Chimecross Holds", "The crossing is safer. Other roads, witnesses and unanswered questions remain.", Items.NPCS["lantern-keeper"].at]
 		return ["Chimecross Rings Again", "Explore freely", villager.position]
 	if f.warden:

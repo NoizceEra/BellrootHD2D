@@ -1395,6 +1395,15 @@ func _home() -> void:
 			return true), 150.0, Interiors.at(game.player.global_position) == "bellkeeper_cottage" and not installed and game.flags.coins >= d.cost and Items.count(game.flags,d.item) >= d.qty)
 func _expeditions() -> void:
 	if game.underroot_charter_preview():
+		var plains=preload("res://scripts/underroot/great_plains_story.gd")
+		if plains.campaign_complete(game.flags):
+			hud._heading(body,"WORLD TREE SAGA — COMPLETE",19,Color("bfe8c0"))
+			_text(body,"The four bells ring again, the crossing holds, and first contact beyond the World Tree is recorded. The Outer Realms are optional. Your original adventure is complete.",14,Color("f4ead4"),340.0)
+			hud.divider(body)
+		elif Lebellia.Story.M24.complete(game.flags):
+			hud._heading(body,"WORLD TREE SAGA — NEXT CHAPTER",17,Color("ffe08a"))
+			_text(body,"Visit the guide, council and archive in Lebellia, then accept the survey charter at Northwatch. Your story continues below the Tree.",14,Color("f4ead4"),340.0)
+			hud.divider(body)
 		hud._heading(body,"UNDERROOT - SURVEY CHARTER",17,Color("ffe08a"))
 		var charter_state:=preload("res://scripts/underroot/charter.gd").state(game.flags)
 		_text(body,("Charter accepted. Enter via Northwatch; return through the Landing west gate." if game.underroot_route_allowed() else "Charter accepted. Await the survey route opening.") if charter_state=="accepted" else "Speak to Scout Mica after the crossing and three testimonies.",14,Color("bfe8c0"),340.0)
@@ -1532,7 +1541,10 @@ func _lebellia()->void:
 		_text(body,"Visit the three marked lantern stations in order. This is an optional local journal activity; no items, XP, or shared rewards.",13,Color("c8c0e0"),340.0)
 	if id=="watch":
 		hud._heading(body,"UNDERROOT • EXPEDITION BRIEFING",17,Color("ffe08a"))
-		_text(body,Lebellia.Story.underroot_brief(game.flags),14,Color("f4ead4"),340.0)
+		var briefing:String=Lebellia.Story.underroot_brief(game.flags)
+		if game.underroot_charter_preview() and Lebellia.Story.underroot_briefing_status(game.flags).briefing_available:
+			briefing="The charter testimonies and Chimecross crossing are recorded. Survey the lower roads, recover the archive and find the passage beneath the Tree."
+		_text(body,briefing,14,Color("f4ead4"),340.0)
 		if game.underroot_charter_preview():
 			if preload("res://scripts/underroot/charter.gd").state(game.flags)=="accepted":
 				_text(body,("Charter accepted. Enter via Northwatch; return through the Landing west gate." if game.underroot_route_allowed() else "Charter accepted. Await the survey route opening."),14,Color("bfe8c0"),340.0)

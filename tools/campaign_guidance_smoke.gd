@@ -1,0 +1,90 @@
+extends SceneTree
+const Main=preload("res://main.tscn")
+const Guide=preload("res://scripts/underroot/campaign_guidance.gd")
+const L=preload("res://scripts/lebellia.gd")
+const Data=preload("res://scripts/data.gd")
+const P=preload("res://scripts/underroot/great_plains_story.gd")
+var checks:=0
+var failures:=0
+func check(ok:bool,label:String)->void:
+	checks+=1
+	if not ok:failures+=1;push_error(label)
+func _initialize()->void:call_deferred("_run")
+func _run()->void:
+	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if not DirAccess.dir_exists_absolute(scratch):quit(2);return
+	var main:=Main.instantiate()
+	root.add_child(main)
+	await process_frame
+	var g:Node=main.game
+	g.save_path=scratch.path_join("underroot-wave03.json")
+	g.new_game("bow")
+	g.hud.close_menus()
+	if g.world.arrival.locked():g.world.arrival.finish()
+	g.world.arrival.story_available=false
+	check(g.player.level==1 and g.quest_info()[0]=="The Stopped Wheel","fresh campaign objective")
+	check(Guide.goal(g.flags,L.GATE).is_empty(),"no premature handoff")
+	# Prior campaign completion fixture only. Actual city travel and testimony UI below.
+	g.flags.done=true
+	g.flags.warden=true
+	g.flags.chorus=true
+	g.flags.bells_restored.assign(Data.GUARDIANS.keys())
+	g.flags.quests["m24_watch"]={"n":3,"done":true}
+	check(g.quest_info()[0]=="A Crossing That Holds","M24 remains primary until finished")
+	g.flags.quests["m24_lantern"]={"n":1,"done":true}
+	check(g.quest_info()[2]==L.GATE,"next objective leads to capital")
+	g.dungeon._move(L.GATE)
+	g.interact()
+	await process_frame
+	check(L.holds(g.player.global_position),"real gate interaction")
+	for id in ["guide","crown","archive"]:
+		var at:=Guide.npc_at(id)
+		check(g.quest_info()[2]==at,"next testimony "+id)
+		# Position at authored service, no claims of walked city navigation.
+		g.dungeon._move(at)
+		await process_frame
+		g.interact()
+		await process_frame
+		check(g.hud.windows.mode=="lebellia" and L.Story.VOICES[id] in g.flags.testimonies,"real testimony "+id)
+		g.hud.close_menus()
+	check(g.quest_info()[2]==Guide.npc_at("watch"),"charter handoff")
+	g.dungeon._move(Guide.npc_at("watch"))
+	await process_frame
+	g.interact()
+	await process_frame
+	var button:Button=null
+	for b in g.hud.windows.find_children("*","Button",true,false):
+		if b.text=="Accept survey charter":button=b;break
+	check(is_instance_valid(button) and not button.disabled,"charter control available")
+	if is_instance_valid(button) and not button.disabled:button.pressed.emit()
+	check(g.underroot_route_allowed(),"actual charter acceptance")
+	g.hud.close_menus()
+	check(g.save_game() and g.load_game(),"reload charter")
+	check(g.quest_info()[2]==L.GATE,"reload route back to city")
+	g.dungeon._move(Guide.npc_at("watch"))
+	check(g.quest_info()[2]==Guide.npc_at("watch"),"resume guidance")
+	# Completion-state contract: legitimate ordered records, not a playthrough.
+	g.flags.underroot_unaa={"schema":1,"records":["boot","accord_ledger","memorial_register","annex_index"]}
+	g.flags.underroot_act={"schema":1,"stage":4,"choice":"share"}
+	g.flags[P.KEY]={"schema":1,"records":["fox_scout"]}
+	check(P.campaign_complete(g.flags),"completion fixture valid")
+	check(Guide.goal(g.flags,L.RETURN)[0].contains("Complete"),"persistent completion objective")
+	check(g.save_game() and g.load_game() and P.campaign_complete(g.flags),"completion persists")
+	check(g.quest_info()[0].contains("Complete"),"loaded campaign complete")
+	g.hud.windows.open("journal","",3)
+	await process_frame
+	var completion_visible:=false
+	for label in g.hud.windows.find_children("*","Label",true,false):
+		if label.text.contains("WORLD TREE SAGA") and label.text.contains("COMPLETE"):completion_visible=true
+	check(completion_visible,"actual journal completion heading")
+	main.process_mode=Node.PROCESS_MODE_DISABLED
+	g.sfx.music_on=false
+	g.sfx.set_process(false)
+	for child in main.find_children("*","AudioStreamPlayer",true,false):
+		child.stop()
+		child.stream=null
+	await create_timer(.25).timeout
+	main.queue_free()
+	await process_frame
+	print("CAMPAIGN_GUIDANCE %d checks, %d failures" % [checks,failures])
+	quit(0 if failures==0 else 1)
