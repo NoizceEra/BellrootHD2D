@@ -45,3 +45,6 @@ Stored on DEFIANT in SentinelX workspace bellroot-world-tree-wave05i-20261213/ca
 
 ## Dec 13 Grand Audit II follow-through
 - 13/15 native calling/chamber combinations; 84 completed fixture checks, full Vault and durable choice for hammer, blades, windhook, bow. No balance tuning or release claim. Content hook: Five callings, one Vault.
+
+## Dec 13 Grand Audit II — five callings verified
+- All 15 native Vault encounter combinations complete, 105/105 assertions, five clean exits and durable choices. Bellstaff final isolated retry passed. Controlled fixture evidence, not a normal-speed player balance study or released feature. Future content hook: Five callings, one Vault. Hosting unchanged; campaign certification before PvP.
