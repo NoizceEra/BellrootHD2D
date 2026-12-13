@@ -1,0 +1,23 @@
+# C06 — Grand Polish and Production Release
+
+## Decision: native presentation verified; production HOLD
+
+This is the requested closure milestone, not a new Underroot feature or a replacement for independent acceptance. Core source candidate: 48c81e2de5f50c750358c102ae3016952e5f56c0 (candidate/world-tree-saga-c06). Core worktree branch agent/world-tree-campaign-closure-20261212. Original frozen core and optional level-100/Outer Realms combat branches are preserved. This candidate uses the original core level-50 balance; the level-100 expansion candidate is separate.
+
+### Completed locally
+- Choice-aware static epilogue Beyond the Last Bell after the durable first fox record. Rowan's original speech, separate Preserve/Share reflection, general team credits, explicit Continue exploring and journal replay. No new reward, save key, travel right, forced replay or story gate.
+- Both desktop and simulated portrait-touch Lite layouts: 27 checks each. Actual first-contact interaction, failed checkpoint rollback, visible epilogue and credits, no horizontal overflow, minimum continue control size, dismissal and journal replay after recovery. Corrupt disposable primary and uncommitted temp recovery verified; no production database touched.
+- Campaign guidance 22/22, actual walked finale Preserve 53/53 and Share 53/53, isolated startup 18/18. Walked tests start from the eligible level-24 gear and memory fixture at Annex, not level one. Test adapter derives from committed walked harness, adds three real epilogue checks, stored in workspace walked-candidate-probe.gd; temporary copy removed from worktree. Separate earned-character harness modification left untouched.
+- 200 fresh passing checks across six runs. Three parallel small local advisory workers returned; their output was reviewed and unverified release claims rejected. Coordinator authored integration and conducted parallel native QA through SentinelX.
+- Exact Git source archive, not an installer or web build: bellroot-world-tree-saga-48c81e2-source.zip, 247185694 bytes, SHA-256 0444f71163176efa658c6fd7f862596add5fc5561e0c18facbc0a99f520183df, 5581 ZIP entries with full CRC verification. Stored in SentinelX workspace bellroot-c06-20261212 alongside c06-source-manifest.json and test logs. Excludes uncommitted files by construction.
+
+### Native playtest
+On DEFIANT, use the exact source candidate in a separate checkout or extract the private archive. Godot 4.7.2 import first if needed. Run python tools/launch_world_tree_saga.py --check --lite, then python tools/launch_world_tree_saga.py --lite (omit --lite for Standard). The launcher refuses a shared world URL and requires the explicit isolated native profile. Use a new profile for testing; back up any existing profile before upgrading. Do not mix level-100 saves into this level-50 candidate. Native-only preview flags are intentional; ordinary public web clients do not expose Underroot.
+
+### Outstanding production gates (do not waive)
+1. C02/C03: uninterrupted fresh-character journey, natural-level equipment and combat balance across the five callings; earlier chapter-chain and separately geared expedition do not constitute one continuous playthrough.
+2. C04: exact release performance/long soak, physical mobile and desktop/browser QA, keyboard/focus and owner accessibility/visual signoff. Headless viewport simulation is not actual hardware or screen-reader testing. Credits are general placeholders; confirm named contributors and complete third-party asset/font/license notices before distribution.
+3. C05/shared or online launch: authenticated shared field combat and persistence, matched hosted client/server, current migration compatibility, independent acceptance and capacity. Offline release and online release should have explicit scope, not false certification.
+4. C06 deployment/recovery: intentional production mode decision (currently native QA only); export from exact reviewed commit, hash actual release artifacts, verify staging, test actual supported devices and browser save/continue; obtain owner-approved encrypted backup and isolated restore/recovery with Auth and roles plus rollback rehearsal. Existing tools/m35_production_backup.sh requires interactive operator input and credentials handled outside chat; do not run against production blindly. Only after the applicable evidence and owner authorization, review tools/underroot_release_gate.py and original tracker requirements, deploy the matched reviewed release, verify health and retain the rollback reference.
+
+No public build, deployment, migration, or live backup was performed. The original tracker remains 19 locally verified, 10 in progress, 6 blocked. No status promoted merely because local presentation is done.
