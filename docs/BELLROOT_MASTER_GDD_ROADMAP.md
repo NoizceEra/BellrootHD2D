@@ -328,3 +328,7 @@ Six new cavern/sanctuary rooms, nine additional bidirectional edges, six encount
 ## 2026-12-13 - Living Roots
 
 Nine underground ecology profiles, 18 one-time material nodes, three original 40-second environmental loops. See docs/LIVING_ROOTS_ECOLOGY_2026_12_13.md. 1682 isolated assertions; production HOLD until full release gates pass.
+
+## 2026-12-13 - Living World native stabilization
+
+891 generated asset imports restored in isolated QA checkout. Main/game compile clean, 53-room walkthrough Standard/Lite, 3131 hinterland and 226 audio checks, 217 native interaction/save assertions per mode. See docs/LIVING_WORLD_NATIVE_QA_2026_12_13.md. Full selftest and hosted/device certification open; production HOLD.
