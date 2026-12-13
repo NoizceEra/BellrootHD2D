@@ -1392,28 +1392,40 @@ func chorling_aggro() -> float:
 
 ## Picks up or works one world item.
 func use_item(it: Dictionary) -> void:
+	if not item_available(it):return
+	# The companion cache has an XP reward and its own existing path.
+	if it.type=="cache":
+		flags.cache = true
+		flags.silver += 2
+		hud.banner("Drizzlet found a hidden spring", "+2 Cloudsilver  +200 XP")
+		player.gain_xp(200)
+		sfx.play("quest")
+		update_world()
+		save_game()
+		return
+	var previous:Dictionary=flags.duplicate(true)
+	var message:=""
 	match it.type:
 		"wood", "silver", "dew":
 			flags[it.type] += 1
-			say("+1 %s" % Data.MATERIALS[it.type])
-			if it.type != "dew":
-				flags.taken.append(it.id)
+			if it.type != "dew":flags.taken.append(it.id)
+			message="+1 %s" % Data.MATERIALS[it.type]
 		"sluice":
 			flags.sluices.append(it.id)
-			say("The sluice groans open.  (%d/2)" % flags.sluices.size())
-			if flags.sluices.size() == 2:
-				hud.banner("The channels are clear", "Water can flow again")
+			message="The sluice groans open.  (%d/2)" % flags.sluices.size()
 		"winch":
 			flags.branch = true
-			say("The fallen bough swings down across the stream.")
-		"cache":
-			flags.cache = true
-			flags.silver += 2
-			hud.banner("Drizzlet found a hidden spring", "+2 Cloudsilver  +200 XP")
-			player.gain_xp(200)
+			message="The fallen bough swings down across the stream."
+		_:return
+	if not save_game():
+		flags=previous
+		hud.toast("Progress could not be saved. Try again.")
+		return
+	say(message)
+	if it.type=="sluice" and flags.sluices.size()==2:
+		hud.banner("The channels are clear", "Water can flow again")
 	sfx.play("quest")
 	update_world()
-	save_game()
 
 func nearby_item() -> Dictionary:
 	for it in ITEMS:
@@ -2155,7 +2167,9 @@ func quest_info() -> Array:
 			var wanted: bool = f.wood < 3 if id.begins_with("wood") else f.silver < 2
 			if wanted and not id in f.taken:
 				goal = _item_pos(id)
-		return ["Bellsmithing", "Wood %d/3 (orchard)\nCloudsilver %d/2 (Fogwood, Rimeshelf)" % [f.wood, f.silver], goal]
+		var objective:="Wood %d/3 (orchard)\nCloudsilver %d/2 (Fogwood, Rimeshelf)" % [f.wood, f.silver]
+		if f.wood>=3:objective+="\nCold roads: bring tonics."
+		return ["Bellsmithing", objective, goal]
 	if f.sluices.size() < 2:
 		var where := "Weeping Roots" if not "south" in f.sluices else "Storm Crown"
 		return ["Water Routes", "Open the sluices  %d/2\nNext: %s" % [f.sluices.size(), where], _item_pos("south" if not "south" in f.sluices else "north")]
@@ -2401,7 +2415,7 @@ func _talk_wren() -> void:
 	elif flags.done:
 		text = "Hear the gaps? Three more bells are cracked: in the Fogwood, on the Rimeshelf and on the Storm Crown. Each has a guardian. Take a Chorling with you."
 	elif not flags.rain_bell:
-		text = "A Rain Bell needs resonant wood from the orchard and cloudsilver from the cold places: the Fogwood to the north-east, the Rimeshelf to the north-west. Forge it on your treehouse bench."
+		text = "A Rain Bell needs resonant wood from the orchard and cloudsilver from the cold places: the Fogwood to the north-east, the Rimeshelf to the north-west. Forge it on your treehouse bench. Bring Berry Tonics from Bramble or recruit fellow keepers before the cold roads."
 	elif flags.sluices.size() < 2:
 		text = "Rain is no use with the sluices choked. One lies south in the Weeping Roots, one far east on the Storm Crown."
 	else:
