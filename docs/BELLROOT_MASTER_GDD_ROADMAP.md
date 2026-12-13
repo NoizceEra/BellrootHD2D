@@ -141,6 +141,29 @@ Audit on December 12: public web manifest 3b87185 (HTTP 200); remote GitHub main
 Production target is an exact compatible release, not merely the newest timestamp. Do not push native-only features as publicly playable. Record GitHub push, Vercel actual manifest, Render deployment and health, migration and rollback evidence separately. A candidate upload does not equal production promotion.
 
 ## 10. Successive updates: one operating roadmap
+
+**Owner direction — campaign first (2026-12-12):** Pause new Outer Realms feature work until the World Tree Saga, including the full Great Plains chapter, is properly finished. Existing MMORPG prototypes remain preserved and optional; work only on shared dependencies necessary to finish the campaign. Great Plains must receive the same deliberate authored-content, gameplay, environmental, accessibility and verification treatment as Underroot. It is not merely a lobby, first-contact cinematic or a handful of conversations.
+
+### Great Plains closure work packages (existing C01–C06, not new milestone IDs)
+| Successive work package | Existing closure IDs | Definition of done |
+|---|---|---|
+| Foxes, first contact and chapter coherence | C01, C04 | Named distinct fox roles, meaningful owl/automaton cooperation, correct story ordering, quest journal, safe resume, both ending choices; no premature credits |
+| Authored places and living culture | C01, C04 | Outer Watch and Windgrass feel like lived-in settlements: functional buildings/services, readable paths, purposeful residents, original or cleared art/audio; collision and Standard/Lite checks |
+| Chapter gameplay and encounters | C02, C03 | Meaningful lantern-road tasks and region-specific combat/exploration, earned supplies and gear appropriate to ordinary campaign characters; no grind-to-100 or optional commission requirement; preserve legacy completion records and equivalent ending choices |
+| Climax and transition | C01, C06 | A satisfying concluding survey and epilogue, credible continuation hooks without revealing unresolved lore, intentional postgame exploration; no forced online join or automatic transfer of client-owned progression into shared authority |
+| Whole-saga regression and release | C02–C06 | Audit earlier regional story, quests, loot, companions, NPCs, traversal and UI; actual fresh-character campaign journey, all five callings, persistence/recovery, physical devices, prolonged soak, release evidence and compatible hosted baseline where applicable |
+
+These work packages are execution priorities, not promises of new regions, new bosses or a third product. Do not mark the Great Plains finished solely because its seven existing reports and epilogue pass contracts. The owner must review depth, pacing, first contact and the ending before acceptance. Do not move the finish line into the Outer Realms. Use the integrated baseline and preserve old evidence in Git.
+
+### Latest World Tree Saga checkpoint — Great Plains closure wave 1 (2026-12-12)
+- Base b5b53e6; implementation 265b05b8fc01f976bac7cdf0e8af4472233ab2e6. C01/C04 focused progress, C06 ending regression. Existing first-contact, Outer Watch, Windgrass and completion records retained; no new reward, travel dependency, save key or milestone IDs. No new Outer Realms content.
+- Rowan introduces the outside perspective and fox watch; Sable (lantern keeper) and Aster (road courier) use distinct existing wardrobe sheets and named roles. Seven conversations expanded, including choice-specific UNAA-XII record reflection; no new cosmological revelations. Names are authored defaults pending owner review. Final epilogue recalls Chimecross, Lebellia, Underroot and the surveyed road.
+- Chapter V journal tracks seven ordered reports; out-of-order contacts give next-step guidance rather than advance records. Eligible native isolated profile can save and resume at a bounded Outer Watch arrival pad before first contact. Existing fixed pads, prerequisites and legacy Lebellia fallback remain; do not downgrade isolated pre-contact camp saves to old preview builds.
+- 522 fresh checks, zero failures: 81 walked Preserve (Standard, keyboard input), 81 walked Share (Lite, simulated touch/portrait), 100 Outer Watch story, 102 Windgrass, 123 existing shop/camp contracts, 35 epilogue/recovery. Walked from prior completed Vault fixture, including real movement, pre-contact and Windgrass safe reload, out-of-order contact denial, final epilogue and return travel; verified post-campaign eligibility without traveling into Outer Realms. One expected injected save failure in epilogue regression. No complete level-one campaign, physical device, regional combat balance, shared-world authority or live release certification. Narrative and UI text review still needed. No new sprites/audio produced; existing original art reused.
+- Next campaign work package: author functional fox settlement and route landmarks, practical watch duties and meaningful encounters at natural campaign levels. Then connect earlier earned character to final chapter and finish C02–C06. Master roadmap is active; no separate new tracker.
+- Production not promoted: level-100 candidate and current level-50 hosted server differ. Preserve existing live environment until applicable compatibility and acceptance gates are resolved.
+
+### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.
 3. Finish C04: exact integrated native/standard/Lite, save recovery, long soak, real desktop/browser/phones, accessible visuals and art/audio review.

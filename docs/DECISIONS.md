@@ -194,3 +194,6 @@ Owner requests animations and effects throughout all skills and moves. Use calli
 
 ## 2026-12-12 — Canonical product boundary and master control document
 Owner clarification: the Great Plains is the FINAL main-story chapter of the World Tree Saga. The Outer Realms is the MMORPG aspect and continuing story, with potential other UNAA-XII-related entities on lands, islands or off-world areas (possibilities, not established cosmology). Living World is a systems layer of Outer Realms, not a third game. First fox contact opens the final chapter; implementation uses complete existing Windgrass waystation survey as the proposed durable ending. Preserve old valid contact records, services and entitlements. See docs/BELLROOT_MASTER_GDD_ROADMAP.md for active scope, closure and status. Earlier first-contact-as-finale notes are historical. No release gate waived.
+
+## 2026-12-12 — World Tree Saga first, Great Plains depth
+Owner directs successive chapter-finishing waves of comparable depth to Underroot, before new Outer Realms work. Preserve all existing expansion prototypes. Prioritize original story, fox culture, Great Plains gameplay, finale, whole-saga balance and stabilization; use C01–C06 only. No new Outer Realms content or premature production acceptance.
