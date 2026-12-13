@@ -26,8 +26,13 @@ static func holds(id:String,pos:Vector3)->bool:
 	var d:=pos-center(id)
 	return absf(d.x)<=float(r.half[0])+.7 and absf(d.z)<=float(r.half[1])+.7
 static func at(pos:Vector3)->String:
-	for id in ids():
-		if holds(id,pos):return id
+	if not pos.is_finite():return ""
+	# The ordered catalog is already cached. Classify in one pass without
+	# allocating an ID array and searching the catalog again for each ID.
+	for r in regions():
+		var dx:=pos.x-float(r.center[0])
+		var dz:=pos.z-float(r.center[1])
+		if absf(dx)<=float(r.half[0])+.7 and absf(dz)<=float(r.half[1])+.7:return str(r.id)
 	return ""
 static func base_ready(flags:Dictionary)->bool:
 	var state:Variant=flags.get(W.KEY)
