@@ -37,3 +37,18 @@ test("two trusted peers share instance identity, revocation removes arena author
   for(const p of peers)t.forget(p);
  }finally{store.close()}
 });
+
+test("revocation and disconnect during async resolver cannot restore old authority",async()=>{
+ const data=require("../content/exterior_pvp_collision_candidate.json"),[x,,z]=data.regions[IDS[0]].arena;
+ const store=new ExteriorStore(":memory:",{clock:()=>1000}),p={accountId:"a",characterId:"c",selectionEpoch:1};
+ const s={...p,authenticated:true,protocol:PROTOCOL,instanceId:"shared#1",campaignComplete:true,briarwoodSurveyComplete:false,alive:true,inCombat:false,revision:0,region:IDS[0],position:{x:x+1,z:z+1},expiresAt:10000};
+ let revoked=false,release,entered,delay=false;
+ const gate=new Promise(r=>release=r),ready=new Promise(r=>entered=r);
+ const t=createExteriorTransport({store,resolve:async()=>{if(delay){entered();await gate}return revoked?null:s},now:()=>1000});
+ try{
+  assert(store.admit(s));assert((await t.handle(p,{type:"exterior_snapshot",protocol:PROTOCOL},()=>true)).ok);assert(t.arena(p));
+  revoked=true;assert.equal(await t.revalidate(p,()=>true),false);assert(!t.arena(p));
+  revoked=false;delay=true;const request=t.handle(p,{type:"exterior_snapshot",protocol:PROTOCOL},()=>true);await ready;
+  t.forget(p);release();assert.equal(await request,null);assert(!t.arena(p));
+ }finally{store.close()}
+});

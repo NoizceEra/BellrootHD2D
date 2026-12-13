@@ -3,7 +3,7 @@
 const {performance}=require("node:perf_hooks");
 const {PROTOCOL,createExteriorAuthority}=require("./exterior_pvp_candidate");
 function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=Date.now,matchActive=()=>false}){
- const sessions=new WeakMap(),inflight=new Set(),authority=createExteriorAuthority({now}),instances=new Map();
+ const sessions=new WeakMap(),inflight=new Set(),authority=createExteriorAuthority({now}),instances=new Map(),generations=new WeakMap();
  function instance(s){
   const key=JSON.stringify([s.region,s.instanceId]);let i=instances.get(key);
   if(!i){if(instances.size>=256)throw Error("instance_capacity");i={map:s.region,key:s.instanceId,refs:0,lookup:key};instances.set(key,i)}
@@ -11,11 +11,12 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
  }
  function release(e){if(e&&--e.inst.refs===0)instances.delete(e.inst.lookup)}
  const deny=code=>({ok:false,code});
- function forget(p){release(sessions.get(p));sessions.delete(p);authority.forget(p)}
+ function forget(p){generations.set(p,(generations.get(p)||0)+1);release(sessions.get(p));sessions.delete(p);authority.forget(p)}
  async function handle(p,msg,current){
   if(!p?.accountId||!p.characterId||typeof current!=="function"||!current())return deny("unauthorized");
   const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch;
-  const live=()=>current()&&p.accountId===account&&p.characterId===character&&p.selectionEpoch===epoch;
+  let generation=generations.get(p)||0;
+  const live=()=>current()&&p.accountId===account&&p.characterId===character&&p.selectionEpoch===epoch&&(generations.get(p)||0)===generation;
   if(inflight.has(character))return deny("busy");
   if(!msg||typeof msg.type!=="string")return deny("invalid_request");
   inflight.add(character);
@@ -28,7 +29,7 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
     const s=store.read(session);if(!s){forget(p);return deny("unauthorized")}
     const previous=sessions.get(p);
     if(previous&&previous.epoch===epoch&&matchActive(p))return deny("match_active");
-    const inst=instance(s);forget(p);sessions.set(p,{session,epoch,at:clock(),inst});
+    const inst=instance(s);forget(p);generation=generations.get(p);sessions.set(p,{session,epoch,at:clock(),inst});
     return publish(p,s,live);
    }
    const e=sessions.get(p);
@@ -60,6 +61,16 @@ function createExteriorTransport({store,resolve,clock=()=>performance.now(),now=
   if(!old||s.revision>old.revision){if(!authority.commit(p,s,live))return deny("authority_unavailable")}
   return {ok:true,region:s.region,position:{...s.position},revision:s.revision};
  }
- return {handle,forget,arena:authority.arena};
+ // Trusted host must call this on revocation or lease refresh; no client route.
+ async function revalidate(p,current){
+  const e=sessions.get(p);if(!e)return false;
+  try{
+   const s=await resolve(p.accountId,p.characterId);
+   if(sessions.get(p)!==e)return false;
+   if(!current()||p.selectionEpoch!==e.epoch||!s||s.authenticated!==true||s.protocol!==PROTOCOL||s.accountId!==p.accountId||s.characterId!==p.characterId||s.instanceId!==e.session.instanceId||!store.read(e.session)){forget(p);return false}
+   return true;
+  }catch{if(sessions.get(p)===e)forget(p);return false}
+ }
+ return {handle,forget,revalidate,arena:authority.arena};
 }
 module.exports={createExteriorTransport};
