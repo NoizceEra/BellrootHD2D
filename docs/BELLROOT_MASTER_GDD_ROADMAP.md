@@ -309,6 +309,9 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — normal controls and exterior authority candidate (2026-12-13)
 - Three isolated parallel workers implemented duel input routing, queue identity fencing, and native exterior collision/travel contracts. Integrated server-confirmed effects, 23 server tests, 34 panel checks, 14 input checks, 44 native geometry checks and 20 prior-system regressions. Private arena authority tested for Briarwood/Highwind only; production map access and trusted progression persistence not implemented. See [PvP ledger](PVP_DUELS.md).
 
+### PvP checkpoint — Windgrass entry and native transport (2026-12-13)
+- 88 native geometry, 24 server and 23 native socket checks. Private three-region authority candidate; public travel, actual progression storage and full-game/hosted acceptance still open. See [PvP ledger](PVP_DUELS.md).
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.

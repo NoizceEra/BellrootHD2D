@@ -3,7 +3,7 @@
 // snapshot. Public world_presence never reads client campaign flags for this.
 const {standable,advance}=require("./world_movement");
 const data=require("./content/exterior_pvp_collision_candidate.json");
-const PROTOCOL="exterior_pvp_v1",IDS=["briarwood_commons","highwind_ridge"];
+const PROTOCOL="exterior_pvp_v1",IDS=["great_plains_windgrass","briarwood_commons","highwind_ridge"];
 const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 const own=(o,k)=>Object.hasOwn(o,k);
 const deny=code=>({ok:false,code});
@@ -23,7 +23,7 @@ for(const id of IDS){
  configs[id]=cfg;
 }
 function allowed(s,id){
- return IDS.includes(id)&&s?.campaignComplete===true&&(id===IDS[0]||s.briarwoodSurveyComplete===true);
+ return IDS.includes(id)&&s?.campaignComplete===true&&(id!==IDS[2]||s.briarwoodSurveyComplete===true);
 }
 function clear(id,p){return own(configs,id)&&point(p)&&standable(configs[id],p.x,p.z,.3)}
 function decide(state,req){
@@ -32,7 +32,8 @@ function decide(state,req){
  if(!Number.isSafeInteger(state.revision)||state.revision<0||state.revision>=Number.MAX_SAFE_INTEGER||req.revision!==state.revision)return deny("stale_revision");
  if(state.alive!==true||state.inCombat!==false||!clear(state.region,state.position))return deny("unavailable");
  if(!allowed(state,state.region)||!allowed(state,req.target))return deny("locked_destination");
- const forward=state.region===IDS[0]&&req.target===IDS[1],back=state.region===IDS[1]&&req.target===IDS[0];
+ const from=IDS.indexOf(state.region),to=IDS.indexOf(req.target);
+ const forward=to===from+1,back=to===from-1;
  if(!forward&&!back)return deny("not_adjacent");
  const exit=data.regions[state.region].ports[forward?"exit":"arrival"],dest=data.regions[req.target].ports[forward?"arrival":"exit"];
  if(Math.hypot(state.position.x-exit[0],state.position.z-exit[2])>2)return deny("out_of_range");

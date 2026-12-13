@@ -2,6 +2,8 @@ extends SceneTree
 ## Export native static collision and verify both graphical profiles.
 const E=preload("res://scripts/underroot/exterior_story.gd")
 const R=preload("res://scripts/underroot/exterior_region.gd")
+const W=preload("res://scripts/underroot/windgrass_story.gd")
+const WR=preload("res://scripts/underroot/windgrass_region.gd")
 var failures:=0
 var checks:=0
 func _initialize()->void:call_deferred("_run")
@@ -15,9 +17,10 @@ func _run()->void:
 	var profiles:Dictionary={}
 	for lite in [false,true]:
 		var regions:Dictionary={}
-		for id:String in E.ids():
-			var n:=R.build(id,lite)
-			n.position=E.center(id)
+		for id:String in [W.ID]+E.ids():
+			var n:Node3D=WR.build(lite) if id==W.ID else R.build(id,lite)
+			var center:Vector3=W.CENTER if id==W.ID else E.center(id)
+			n.position=center
 			root.add_child(n)
 			await physics_frame
 			await physics_frame
@@ -32,10 +35,10 @@ func _run()->void:
 				var ext:Vector3=(t.basis.x.abs()*size.x+t.basis.y.abs()*size.y+t.basis.z.abs()*size.z)*.5
 				boxes.append({"min":vec(t.origin-ext),"max":vec(t.origin+ext)})
 			var space:=n.get_world_3d().direct_space_state
-			var r:=E.region(id)
+			var r:Dictionary={"arrival":[-45,0],"exit":[45,0],"previous":"great_plains_frontier"} if id==W.ID else E.region(id)
 			var ports:Dictionary={}
 			for side in ["arrival","exit"]:
-				var pos:=E.point(id,r[side])
+				var pos:=center+E.vector(r[side])
 				var query:=PhysicsShapeQueryParameters3D.new()
 				var shape:=CapsuleShape3D.new()
 				shape.radius=.3
@@ -53,7 +56,7 @@ func _run()->void:
 					var clear:=true
 					for dx in range(-6,7):
 						for dz in range(-6,7):
-							var pos:=E.center(id)+Vector3(local_x+dx*.5,0,local_z+dz*.5)
+							var pos:=center+Vector3(local_x+dx*.5,0,local_z+dz*.5)
 							var query:=PhysicsShapeQueryParameters3D.new()
 							var shape:=CapsuleShape3D.new()
 							shape.radius=.3
@@ -62,11 +65,11 @@ func _run()->void:
 							query.transform=Transform3D(Basis.IDENTITY,pos+Vector3.UP*.65)
 							if not space.intersect_shape(query,1).is_empty():clear=false
 					if clear:
-						var center:=E.center(id)+Vector3(local_x,0,local_z)
-						arena=[center.x-3,center.x+3,center.z-3,center.z+3]
+						var arena_center:=center+Vector3(local_x,0,local_z)
+						arena=[arena_center.x-3,arena_center.x+3,arena_center.z-3,arena_center.z+3]
 						break
 			check(arena.size()==4,id+" arena clearance")
-			regions[id]={"center":vec(E.center(id)),"boxes":boxes,"ports":ports,"arena":arena,"previous":r.previous}
+			regions[id]={"center":vec(center),"boxes":boxes,"ports":ports,"arena":arena,"previous":r.previous}
 			print("EXTERIOR_COLLISION ",id," lite=",lite," boxes=",boxes.size()," arena=",arena)
 			n.queue_free()
 			await process_frame
