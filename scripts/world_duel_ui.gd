@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Server-owned practice duel controls. No campaign HP mutations.
 signal requested(packet:Dictionary)
 const InputRoute=preload("res://scripts/world_pvp_input.gd")
+const MatchView=preload("res://scripts/world_pvp_match_view.gd")
+var match_view:VBoxContainer
 var toggle:Button
 var panel:PanelContainer
 var notice:Label
@@ -89,6 +91,8 @@ func _ready()->void:
 			requested.emit({"type":"duel_queue_join","mode":mode_names[mode_picker.selected]}))
 	queue_leave=_button(box,"Leave queue",func():requested.emit({"type":"duel_queue_leave"}))
 	ladder_button=_button(box,"Session standings",func():requested.emit({"type":"duel_ladder"}))
+	match_view=MatchView.new()
+	box.add_child(match_view)
 	var row:=HBoxContainer.new()
 	box.add_child(row)
 	accept=_button(row,"Accept",func():_answer(true))
@@ -123,6 +127,11 @@ func _bar(parent:Container,caption:String)->ProgressBar:
 	parent.add_child(b)
 	return b
 
+func enable_guild_mode()->void:
+	if not "guild2" in mode_names:
+		mode_names.append("guild2")
+		mode_picker.add_item("Guild vs Guild 2v2")
+
 func cast_slot(slot:int)->bool:
 	var route:=InputRoute.route(not match_id.is_empty(),slot,available,arena,own_bar.value,Time.get_ticks_msec(),ready_at,next_strike,energy_bar.value,signature_at,guard_at)
 	if not str(route.action).is_empty():
@@ -142,6 +151,7 @@ func set_context(enabled:bool,inside:bool,nearby:Dictionary)->void:
 	arena=inside
 	toggle.visible=enabled
 	if not enabled:
+		match_view.reset()
 		queued=false
 		panel.hide()
 		invite_id=""
@@ -158,6 +168,7 @@ func set_context(enabled:bool,inside:bool,nearby:Dictionary)->void:
 	_refresh()
 
 func apply_packet(data:Dictionary)->void:
+	match_view.apply(data)
 	match str(data.get("type","")):
 		"duel_queue_state":
 			queued=bool(data.get("queued",false))
@@ -192,7 +203,7 @@ func apply_packet(data:Dictionary)->void:
 			guard_at=energy_at+clampi(int(data.get("guard_ready_ms",0)),0,6000)
 			signature_name=str(data.get("signature","Signature art"))
 			notice.text="Sparring with "+str(data.get("opponent","Rival"))+" · no campaign damage"
-			if str(data.get("mode","practice")) in ["team2","team3"]:
+			if str(data.get("mode","practice")) in ["team2","team3","guild2"]:
 				notice.text="Team %d · %d vs %d remaining\nNearest rival: %s" % [match_team+1,int(data.get("team_alive",0)),int(data.get("rival_alive",0)),str(data.get("opponent","Rival"))]
 			panel.show()
 		"duel_end":

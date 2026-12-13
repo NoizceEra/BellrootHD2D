@@ -312,6 +312,9 @@ These work packages are execution priorities, not promises of new regions, new b
 ### PvP checkpoint — Windgrass entry and native transport (2026-12-13)
 - 88 native geometry, 24 server and 23 native socket checks. Private three-region authority candidate; public travel, actual progression storage and full-game/hosted acceptance still open. See [PvP ledger](PVP_DUELS.md).
 
+### PvP checkpoint — guild competition and private exterior persistence (2026-12-13)
+- Three parallel streams added server match roster/timer, opt-in verified guild 2v2 and private revision-controlled exterior persistence. 29/29 local server tests, 38/38 native panel, 10/10 standalone view, 20/20 existing regressions. Formal full-client/hosted, trusted campaign admission and production storage gates remain open. See [PvP ledger](PVP_DUELS.md).
+
 ### Overall execution order
 1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
 2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.

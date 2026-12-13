@@ -3,6 +3,7 @@ const {randomUUID}=require("node:crypto");
 const {content}=require("./world_content");
 const {createLadder}=require("./world_pvp_ladder");
 const {createQueue,MODES}=require("./world_pvp_queue");
+const {createGuildQueue}=require("./world_pvp_guild_queue");
 const {seasonFor}=require("./world_pvp_repository");
 // Experimental normalized sparring: no changes to character vitals, XP or inventory.
 const ARENA=Object.freeze({map:"chimecross",minX:-32,maxX:-26,minZ:16,maxZ:22});
@@ -16,7 +17,7 @@ const signatureFor=p=>{
 function inArena(p){
  return p?.inst?.map===ARENA.map&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x>=ARENA.minX&&p.x<=ARENA.maxX&&p.z>=ARENA.minZ&&p.z<=ARENA.maxZ;
 }
-function createDuels({enabled=false,competitive=false,durableRanked=false,rankedStore=null,everyone,send,ready,arenaCheck=inArena,blocked=async()=>false,clock=Date.now}){
+function createDuels({enabled=false,competitive=false,durableRanked=false,rankedStore=null,guildFor=null,everyone,send,ready,arenaCheck=inArena,blocked=async()=>false,clock=Date.now}){
  const invites=new Map(),matches=new Map(),byPeer=new Map(),lastInvite=new WeakMap();
  const eligible=p=>!!p&&p.joined&&p.mode==="input_v1"&&p.accountId&&p.characterId&&!p.pendingCharacter&&!p.homePhase&&!p.underrootExclusive&&arenaCheck(p)&&ready(p);
  const current=(ws,p)=>everyone.get(ws)===p;
@@ -52,7 +53,9 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
   Promise.resolve().then(()=>rankedStore.record(result)).catch(()=>rankedStore.record(result)).then(r=>complete(r.rated?"Season rating recorded.":"Unrated: repeated opponent limit.",r.rated)).catch(()=>complete("Rating storage unavailable; receipt not confirmed.",false));
  }
  const pending=p=>[...invites.values()].some(i=>i.a===p||i.b===p);
- const queue=createQueue({valid:(ws,p)=>current(ws,p)&&eligible(p)&&!byPeer.has(p)&&!pending(p)&&!rankPending.has(p),blocked,start:startQueued,send,clock,rating:rankFor,max:24});
+ const queue=createQueue({valid:(ws,p)=>current(ws,p)&&eligible(p)&&!byPeer.has(p)&&!pending(p)&&!rankPending.has(p)&&!guildQueue?.has(p),blocked,start:startQueued,send,clock,rating:rankFor,max:24});
+ const guildQueue=typeof guildFor==="function"?createGuildQueue({valid:(ws,p)=>current(ws,p)&&eligible(p)&&!byPeer.has(p)&&!pending(p)&&!rankPending.has(p)&&!queue.has(p),guildFor,blocked,start:startQueued,send,clock}):null;
+ const queued=p=>queue.has(p)||Boolean(guildQueue?.has(p));
  function enemy(m,a){
   return m.slots.filter(b=>b.team!==a.team).sort((x,y)=>Number(y.hp>0)-Number(x.hp>0)||dist(a.p,x.p)-dist(a.p,y.p))[0];
  }
@@ -60,12 +63,12 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
   if(entries.length<2||!entries.every(e=>current(e.ws,e.p)&&eligible(e.p)&&!byPeer.has(e.p)))return false;
   if(!entries.slice(1).every(e=>same(entries[0].p,e.p))||new Set(entries.map(e=>e.p.accountId)).size!==entries.length)return false;
   const start=clock()+RULES.countdown,slots=entries.map((e,i)=>({ws:e.ws,p:e.p,character:e.p.characterId,account:e.p.accountId,team:i%2,hp:RULES.health,last:-Infinity,energy:RULES.energy,energyAt:start,signatureAt:0,guardAt:0,guardUntil:0}));
-  const m={id:randomUUID(),mode,start,end:start+RULES.matchMs,slots,season:seasonFor(start)};
+  const m={id:randomUUID(),mode,start,end:start+RULES.matchMs,slots,instance:entries[0].p.inst,season:seasonFor(start)};
   matches.set(m.id,m);for(const a of slots)byPeer.set(a.p,m);
   notify(m,"duel_start");return true;
  }
  function startQueued(mode,entries){
-  if(entries.length!==MODES[mode]||entries.some(e=>pending(e.p)))return false;
+  if(entries.length!==(mode==="guild2"?4:MODES[mode])||entries.some(e=>pending(e.p)))return false;
   return startMatch(mode,entries);
  }
  function effect(m,actor,target,action,damage){
@@ -83,7 +86,7 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
  function packet(m,i,type,extra={}){
   const a=m.slots[i],b=enemy(m,a),now=clock();
   refreshEnergy(a,now);
-  return {type,duel_id:m.id,mode:m.mode,team:a.team,team_alive:m.slots.filter(x=>x.team===a.team&&x.hp>0).length,rival_alive:m.slots.filter(x=>x.team!==a.team&&x.hp>0).length,opponent:b.p.name,hp:a.hp,opponent_hp:b.hp,starts_at:m.start,ends_at:m.end,countdown_ms:Math.max(0,m.start-now),energy:Math.floor(a.energy),signature:signatureFor(a.p).name,signature_ready_ms:Math.max(0,a.signatureAt-now),guard_ready_ms:Math.max(0,a.guardAt-now),guard_remaining_ms:Math.max(0,a.guardUntil-now),...extra};
+  return {type,duel_id:m.id,mode:m.mode,team:a.team,team_alive:m.slots.filter(x=>x.team===a.team&&x.hp>0).length,rival_alive:m.slots.filter(x=>x.team!==a.team&&x.hp>0).length,opponent:b.p.name,remaining_ms:Math.max(0,m.end-now),roster:m.slots.map(s=>({name:s.p.name,hp:s.hp,team:s.team})),hp:a.hp,opponent_hp:b.hp,starts_at:m.start,ends_at:m.end,countdown_ms:Math.max(0,m.start-now),energy:Math.floor(a.energy),signature:signatureFor(a.p).name,signature_ready_ms:Math.max(0,a.signatureAt-now),guard_ready_ms:Math.max(0,a.guardAt-now),guard_remaining_ms:Math.max(0,a.guardUntil-now),...extra};
  }
  function notify(m,type,extra={}){
   for(let i=0;i<m.slots.length;i++){
@@ -99,10 +102,10 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
   notify(m,"duel_end",{reason,winner_id:winner?.id||null,winner_team:winnerSlot?.team??null,rating_pending:Boolean(rated&&durableRanked)});
   if(rated)settleRank(m,winnerSlot);
  }
- function validMatch(m){const a=m.slots[0];return m.slots.every(s=>current(s.ws,s.p)&&eligible(s.p)&&s.p.characterId===s.character&&s.p.accountId===s.account&&(s===a||same(a.p,s.p)))}
+ function validMatch(m){const a=m.slots[0];return m.slots.every(s=>current(s.ws,s.p)&&eligible(s.p)&&s.p.characterId===s.character&&s.p.accountId===s.account&&s.p.inst===m.instance&&(s===a||same(a.p,s.p)))}
  function tick(){
   const now=clock();
-  queue.tick();
+  queue.tick();guildQueue?.tick();
   for(const [id,i] of invites)if(i.expires<=now||!current(i.ws,i.a)||!current(i.targetWs,i.b)||!same(i.a,i.b)||i.a.characterId!==i.aChar||i.b.characterId!==i.bChar)invites.delete(id);
   for(const m of matches.values()){
    if(!validMatch(m))finish(m,"unavailable");
@@ -110,7 +113,7 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
   }
  }
  function forget(p){
-  queue.leave(p,"Queue unavailable.");
+  queue.leave(p,"Queue unavailable.");guildQueue?.leave(p,"Guild queue unavailable.");
   for(const [id,i] of invites)if(i.a===p||i.b===p)invites.delete(id);
   const m=byPeer.get(p);if(m)finish(m,"unavailable");
  }
@@ -119,7 +122,7 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
   if(!enabled){err(ws,"duels_disabled");return true}
   tick();
   const now=clock();
-  if(msg.type==="duel_queue_leave"){if(current(ws,p))queue.leave(p);return true}
+  if(msg.type==="duel_queue_leave"){if(current(ws,p)){queue.leave(p);guildQueue?.leave(p)}return true}
   if(msg.type==="duel_surrender"){
    const m=byPeer.get(p),a=m?.slots.find(s=>s.p===p);
    if(m&&m.id===msg.duel_id&&a?.hp>0&&current(ws,p))eliminate(m,a,"surrender");else err(ws,"no_duel");
@@ -128,7 +131,12 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
   if(!current(ws,p)||!eligible(p)){err(ws,"arena_or_character_required");return true}
   if(msg.type==="duel_queue_join"){
    if(!competitive){err(ws,"competitive_disabled");return true}
-   if(typeof msg.mode!=="string"||Object.keys(msg).some(k=>!["type","mode"].includes(k))||!Object.hasOwn(MODES,msg.mode)){err(ws,"queue_unavailable");return true}
+   if(typeof msg.mode!=="string"||Object.keys(msg).some(k=>!["type","mode"].includes(k))){err(ws,"queue_unavailable");return true}
+   if(msg.mode==="guild2"){
+    if(!guildQueue||!await guildQueue.join(ws,p))err(ws,"guild_queue_unavailable");
+    return true;
+   }
+   if(!Object.hasOwn(MODES,msg.mode)||guildQueue?.has(p)){err(ws,"queue_unavailable");return true}
    if(msg.mode==="ranked"&&durableRanked){
     if(rankPending.has(p)){err(ws,"rating_pending");return true}
     if(!await loadRank(ws,p))return true;
@@ -149,10 +157,10 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
    if(now-(lastInvite.get(p)??-Infinity)<3000){err(ws,"challenge_cooldown");return true}
    lastInvite.set(p,now);
    const entry=[...everyone].find(([,x])=>x.id===msg.target_id);
-   if(!entry||!same(p,entry[1])||dist(p,entry[1])>5||byPeer.has(p)||byPeer.has(entry[1])||queue.has(p)||queue.has(entry[1])){err(ws,"target_unavailable");return true}
+   if(!entry||!same(p,entry[1])||dist(p,entry[1])>5||byPeer.has(p)||byPeer.has(entry[1])||queued(p)||queued(entry[1])){err(ws,"target_unavailable");return true}
    const [targetWs,b]=entry;
    const aChar=p.characterId,bChar=b.characterId;
-   if(await blocked(p,b)||!current(ws,p)||!current(targetWs,b)||!same(p,b)||p.characterId!==aChar||b.characterId!==bChar||dist(p,b)>5||byPeer.has(p)||byPeer.has(b)||queue.has(p)||queue.has(b)){err(ws,"target_unavailable");return true}
+   if(await blocked(p,b)||!current(ws,p)||!current(targetWs,b)||!same(p,b)||p.characterId!==aChar||b.characterId!==bChar||dist(p,b)>5||byPeer.has(p)||byPeer.has(b)||queued(p)||queued(b)){err(ws,"target_unavailable");return true}
    for(const i of invites.values())if(i.a===p||i.b===p||i.a===b||i.b===b){err(ws,"challenge_pending");return true}
    if(invites.size>=100){err(ws,"duels_busy");return true}
    const id=randomUUID();invites.set(id,{ws,a:p,targetWs,b,aChar,bChar,expires:clock()+RULES.inviteMs});
@@ -164,7 +172,7 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
    if(!i||i.b!==p||i.targetWs!==ws){err(ws,"invite_unavailable");return true}
    invites.delete(msg.invite_id);
    if(msg.type==="duel_decline"){send(i.ws,{type:"duel_notice",message:"Challenge declined."});send(ws,{type:"duel_notice",message:"Challenge declined."});return true}
-   if(await blocked(i.a,p)||clock()>=i.expires||!current(i.ws,i.a)||!current(ws,p)||!same(i.a,p)||i.a.characterId!==i.aChar||p.characterId!==i.bChar||dist(i.a,p)>5||byPeer.has(i.a)||byPeer.has(p)||queue.has(i.a)||queue.has(p)){err(ws,"invite_unavailable");return true}
+   if(await blocked(i.a,p)||clock()>=i.expires||!current(i.ws,i.a)||!current(ws,p)||!same(i.a,p)||i.a.characterId!==i.aChar||p.characterId!==i.bChar||dist(i.a,p)>5||byPeer.has(i.a)||byPeer.has(p)||queued(i.a)||queued(p)){err(ws,"invite_unavailable");return true}
    if(!startMatch("practice",[{ws:i.ws,p:i.a},{ws,p}])){err(ws,"invite_unavailable");return true}
    // Remove any other invitations involving these players.
    for(const [id,v] of invites)if(v.a===p||v.b===p||v.a===i.a||v.b===i.a)invites.delete(id);
@@ -200,6 +208,6 @@ function createDuels({enabled=false,competitive=false,durableRanked=false,ranked
   if(b.hp===0)eliminate(m,b,"knockout");else notify(m,"duel_state");
   return true;
  }
- return {handle,tick,forget,stats:()=>({enabled,invites:invites.size,matches:matches.size,queued:queue.stats()})};
+ return {handle,tick,forget,stats:()=>({enabled,invites:invites.size,matches:matches.size,queued:queue.stats()+(guildQueue?.stats()||0)})};
 }
 module.exports={createDuels,ARENA,RULES,inArena,signatureFor};

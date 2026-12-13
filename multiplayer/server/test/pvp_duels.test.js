@@ -65,6 +65,7 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
  const http=require("node:http"),{WebSocket}=require("ws"),{startWorldPresence}=require("../world_presence");
  const old=process.env.BELLROOT_PVP_DUELS_ENABLED;process.env.BELLROOT_PVP_DUELS_ENABLED="1";
  const oldCompetitive=process.env.BELLROOT_PVP_COMPETITIVE_ENABLED;process.env.BELLROOT_PVP_COMPETITIVE_ENABLED="1";
+ const oldGuild=process.env.BELLROOT_PVP_GUILD_ENABLED;process.env.BELLROOT_PVP_GUILD_ENABLED="1";
  const records=new Map(),saved=[];
  const repository={
   ensureAccount:async(_,subject)=>subject,
@@ -72,7 +73,7 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   characterForAccount:async(account,id)=>records.get(account)?.character_id===id?records.get(account):null,
   progressionForAccount:async()=>({level:1,xp:0,coins:0,inventory:{},quests:{}}),
   persistPosition:async(...args)=>{saved.push(args);return true},
-  social:{ready:async()=>true,blockedAccounts:async()=>new Set()}
+  social:{ready:async()=>true,blockedAccounts:async()=>new Set(),pvpGuildFor:async a=>["Moss","Reed"].includes(a)?"guild-oak":["Fern","Lily"].includes(a)?"guild-fern":null}
  };
  for(const [name,x] of [["Moss",-30],["Fern",-28],["Reed",-30],["Lily",-28],["Ash",-30],["Oak",-28]])records.set(name,{character_id:"char_"+name,handle:name,calling:"bow",region_id:"chimecross",pos_x:x,pos_z:19});
  const verifier={verifyToken:async token=>({issuer:"https://test.invalid",subject:token,expiresAt:Math.floor(Date.now()/1000)+300})};
@@ -87,7 +88,7 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   const w=new WebSocket(url);sockets.push(w);w.events=[];w.on("message",raw=>w.events.push(JSON.parse(String(raw))));
   await new Promise((r,j)=>{w.once("open",r);w.once("error",j)});
   send(w,"join",{name,class_id:"bow",oidc_token:name,movement_protocol:"input_v1"});
-  const welcome=await until(w,m=>m.type==="welcome");assert.ok(welcome.features.includes("practice_duels_v1"));
+  const welcome=await until(w,m=>m.type==="welcome");assert.ok(welcome.features.includes("practice_duels_v1"));assert.ok(welcome.features.includes("pvp_guild_v1"));
   await until(w,m=>m.type==="account_ready");
   send(w,"character_select",{character_id:"char_"+name});await until(w,m=>m.type==="character_selected");await until(w,m=>m.type==="progression_state");
   return [w,welcome.id];
@@ -118,6 +119,8 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
    assert.equal(new Set(starts.map(x=>x.duel_id)).size,1);
    assert.equal(starts.filter(x=>x.team===0).length,group.length/2);
    assert.equal(starts.filter(x=>x.team===1).length,group.length/2);
+   assert(starts.every(x=>x.roster.length===group.length&&x.remaining_ms>0));
+   if(mode==="guild2"){assert.equal(starts[0].team,starts[2].team);assert.equal(starts[1].team,starts[3].team);assert(!JSON.stringify(starts).includes("guild-oak"))}
    if(mode==="ranked")await new Promise(r=>setTimeout(r,RULES.countdown+30));
    for(let i=0;i<group.length;i++)if(starts[i].team===1)send(group[i],"duel_surrender",{duel_id:starts[i].duel_id});
    const ends=await Promise.all(group.map(w=>until(w,m=>m.type==="duel_end"&&m.duel_id===starts[0].duel_id)));
@@ -127,10 +130,12 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   send(a,"duel_ladder");const ranking=await until(a,m=>m.type==="duel_ladder");assert.equal(ranking.personal.wins,1);
   await queued("team2",[a,fern,c,lily]);
   await queued("team3",[a,fern,c,lily,ash,oak]);
+  await queued("guild2",[a,fern,c,lily]);
  }finally{
   for(const w of sockets)w.terminate();await world.close();await new Promise(r=>server.close(r));
   if(old===undefined)delete process.env.BELLROOT_PVP_DUELS_ENABLED;else process.env.BELLROOT_PVP_DUELS_ENABLED=old;
   if(oldCompetitive===undefined)delete process.env.BELLROOT_PVP_COMPETITIVE_ENABLED;else process.env.BELLROOT_PVP_COMPETITIVE_ENABLED=oldCompetitive;
+  if(oldGuild===undefined)delete process.env.BELLROOT_PVP_GUILD_ENABLED;else process.env.BELLROOT_PVP_GUILD_ENABLED=oldGuild;
  }
 });
 

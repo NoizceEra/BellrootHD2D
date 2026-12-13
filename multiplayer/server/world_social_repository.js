@@ -249,6 +249,12 @@ function createSocialRepository(pool,tx){
   if(!f?.accepted||pref?.show_presence===false||await blocked(pool,actor,other))fail("social_target_unavailable");
   return other;
  }
+ async function pvpGuildFor(account){
+  if(!await ready())return null;
+  const row=await one(pool,"SELECT status FROM player_accounts WHERE account_id=$1",[account]);
+  if(row?.status!=="active")return null;
+  return (await member(pool,account))?.guild_id||null;
+ }
  async function guildRecipients(actor){return tx(async c=>{
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
   const m=await member(c,actor);if(!m)fail("guild_required");
@@ -266,6 +272,6 @@ function createSocialRepository(pool,tx){
   for(const [goal,name] of [[25,"Lantern Watch"],[100,"Reedgate Restoration"],[250,"Bellkeeper Order"]])if(old<goal&&old+points>=goal)await activity(c,m.guild_id,account,"restoration","Completed "+name+".");
   await activity(c,m.guild_id,account,"renown","Earned "+points+" guild renown.");
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess};
+ return {ready,state,mutate,canMeet,pvpGuildFor,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess};
 }
 module.exports={createSocialRepository,festivalWindow};
