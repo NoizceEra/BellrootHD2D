@@ -4,6 +4,7 @@ extends RefCounted
 const LodgeLife := preload("res://scripts/lodge_life.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
+const Residents:=preload("res://scripts/hinterland_residents.gd")
 const HiddenSites:=preload("res://scripts/hinterland_sites.gd")
 const SPACING := 30.0
 const ROOM_Z := 170.0
@@ -214,6 +215,8 @@ static func action(game: Node) -> Array:
 				return ["gather", inside, n]
 	if CAPITAL_HOST_LINES.has(inside) and p.distance_to(capital_host_spot(inside)) < 1.55:
 		return ["capital_host", inside]
+	if Residents.RESIDENTS.has(inside) and p.distance_to(Residents.spot(centre(inside)))<1.25:
+		return ["resident_request",inside]
 	if INSCRIPTIONS.has(inside) and p.distance_to(inspect_spot(inside)) < 1.55:
 		return ["inspect", inside]
 	if LIST[inside].has("chimes") and not inside in game.flags.chests and p.distance_to(chest_spot(inside)) < 1.8:
@@ -226,6 +229,7 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="resident_request":return "[E]  Talk to "+Residents.RESIDENTS[a[1]].name
 	if a[0]=="root_enter":return "[E]  Descend through the roots"
 	if a[0]=="root_exit":return "[E]  Emerge at "+LIST[HiddenSites.PASSAGES[a[1]][a[2]]].name
 	if a[0] == "furnish":
@@ -248,6 +252,8 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"resident_request":
+			return Residents.converse(game,id)
 		"root_enter","root_exit":
 			if game.in_combat():
 				game._deny("Cannot travel while in combat")
@@ -296,6 +302,10 @@ static func interact(game: Node) -> bool:
 		"leave":
 			game.dungeon._move(LIST[id].door + Vector3(0, 0, 0.7))
 		"inspect":
+			if LIST[id].get("hinterland_local",false):
+				if not Residents.remember(game,id):
+					game._deny("The record could not be saved.")
+					return true
 			game.say(INSCRIPTIONS[id])
 		"gather":
 			var n: int = int(a[2])
@@ -580,6 +590,7 @@ static func _room(world: Node, id: String) -> void:
 	if LIST[id].get("capital_local",false):_capital_room(world,id,c)
 	if LIST[id].get("hinterland_local",false):
 		preload("res://scripts/hinterland_architecture.gd").room_details(world,id,c)
+		Residents.dress(world as Node3D,id,c)
 
 	if FINDS.has(id):
 		for n in 2:

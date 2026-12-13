@@ -312,3 +312,7 @@ Latest explicit owner direction controls; this master consolidates current polic
 ## 2026-12-13 - Secrets of the World Tree
 
 Implementation slice: nine regional buildings, twelve rooms, three two-way root passages, 24 one-time discoveries and nine updated Chorling wildlife sightings. See docs/SECRETS_WORLD_TREE_2026_12_13.md. Isolated 472/472; full acceptance and C01-C06 release certification remain open.
+
+## 2026-12-13 - Voices of the Hinterlands
+
+Nine residents with optional record-discovery requests, 19 material units and 416 Chimes in total, nine profession displays and reduced-motion idle sprites. See docs/VOICES_HINTERLANDS_2026_12_13.md. 181 new + 472 regression assertions passed in isolation; C01-C06 acceptance remains open.
