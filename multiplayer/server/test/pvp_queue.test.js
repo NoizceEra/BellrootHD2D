@@ -17,3 +17,15 @@ test("blocked, cross-instance, withdrawal and expiry",async()=>{
  await f.q.join("a",a,"ranked");await f.q.join("b",b,"ranked");await f.q.join("c",c,"ranked");assert.equal(f.matches.length,0);
  f.q.leave(a);f.advance(60001);assert.equal(f.q.stats(),0);
 });
+
+test("account change, duplicate account and leave during async block check cannot start",async()=>{
+ const f=fixture(),a=f.p("a"),duplicate=f.p("a");
+ assert.equal(await f.q.join("a",a,"team2"),true);
+ assert.equal(await f.q.join("duplicate",duplicate,"team2"),false);
+ a.accountId="changed";f.q.tick();assert.equal(f.q.stats(),0);
+ let release,entered;const started=new Promise(r=>entered=r),gate=new Promise(r=>release=r);
+ const inst={},x={accountId:"x",characterId:"cx",inst},y={accountId:"y",characterId:"cy",inst};
+ let matches=0;const q=createQueue({valid:()=>true,blocked:async()=>{entered();await gate;return false},start:()=>{matches++;return true},send:()=>{}});
+ await q.join("x",x,"ranked");const pending=q.join("y",y,"ranked");
+ await started;q.leave(y);release();await pending;assert.equal(matches,0);assert.equal(q.stats(),1);
+});

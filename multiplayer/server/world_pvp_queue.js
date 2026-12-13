@@ -7,7 +7,7 @@ function createQueue({valid,blocked,start,send,clock=Date.now,rating=()=>1000,ma
   const e=entries.get(p);if(!e)return false;entries.delete(p);status(e,message);return true;
  }
  function prune(){
-  for(const e of entries.values())if(clock()>=e.expires||!valid(e.ws,e.p)||e.p.characterId!==e.character||e.p.inst!==e.inst)leave(e.p,"Queue expired or unavailable.");
+  for(const e of entries.values())if(clock()>=e.expires||!valid(e.ws,e.p)||e.p.characterId!==e.character||e.p.accountId!==e.account||e.p.inst!==e.inst)leave(e.p,"Queue expired or unavailable.");
  }
  async function drain(){
   if(draining){dirty=true;return}draining=true;
@@ -22,12 +22,12 @@ function createQueue({valid,blocked,start,send,clock=Date.now,rating=()=>1000,ma
      const selected=[seed];
      for(const e of pool){
       if(selected.length===MODES[seed.mode])break;
-      if(selected.some(x=>x.p.accountId===e.p.accountId))continue;
+      if(selected.some(x=>x.account===e.account))continue;
       let denied=false;
       for(const x of selected){try{if(await blocked(x.p,e.p)){denied=true;break}}catch{denied=true;break}}
       if(!denied)selected.push(e);
      }
-     if(selected.length!==MODES[seed.mode]||!selected.every(e=>entries.get(e.p)===e&&clock()<e.expires&&valid(e.ws,e.p)&&e.p.characterId===e.character&&e.p.inst===e.inst))continue;
+     if(selected.length!==MODES[seed.mode]||!selected.every(e=>entries.get(e.p)===e&&clock()<e.expires&&valid(e.ws,e.p)&&e.p.characterId===e.character&&e.p.accountId===e.account&&e.p.inst===e.inst))continue;
      for(const e of selected)entries.delete(e.p);
      if(!start(seed.mode,selected))for(const e of selected)status(e,"Match no longer available. Rejoin to try again.");
     }
@@ -36,8 +36,8 @@ function createQueue({valid,blocked,start,send,clock=Date.now,rating=()=>1000,ma
  }
  async function join(ws,p,mode){
   prune();
-  if(!Object.hasOwn(MODES,mode)||!valid(ws,p)||entries.has(p)||entries.size>=max)return false;
-  const e={ws,p,mode,character:p.characterId,inst:p.inst,expires:clock()+60000};entries.set(p,e);status(e,"Queued: "+mode+".",true);await drain();return true;
+  if(!Object.hasOwn(MODES,mode)||!valid(ws,p)||entries.has(p)||[...entries.values()].some(e=>e.account===p.accountId)||entries.size>=max)return false;
+  const e={ws,p,mode,character:p.characterId,account:p.accountId,inst:p.inst,expires:clock()+60000};entries.set(p,e);status(e,"Queued: "+mode+".",true);await drain();return true;
  }
  return {join,leave,has:p=>entries.has(p),tick:prune,stats:()=>entries.size};
 }
