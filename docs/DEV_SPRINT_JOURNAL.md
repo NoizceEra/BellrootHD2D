@@ -48,3 +48,19 @@ Stored on DEFIANT in SentinelX workspace bellroot-world-tree-wave05i-20261213/ca
 
 ## Dec 13 Grand Audit II — five callings verified
 - All 15 native Vault encounter combinations complete, 105/105 assertions, five clean exits and durable choices. Bellstaff final isolated retry passed. Controlled fixture evidence, not a normal-speed player balance study or released feature. Future content hook: Five callings, one Vault. Hosting unchanged; campaign certification before PvP.
+
+## Dec 13 Grand Audit III — From the first bell to the last lantern
+- Finale illustration: new lantern path, lit waystation, sky and layered landscape, desktop and portrait captures. 118/118 rendered regression checks. Implementation 83b23d7. Preserve and Share both verified. Owner art/listening approval pending.
+- Original cinematic cue, 36.0 seconds, 72 BPM, stereo 32 kHz, -20.0 dBFS RMS, -5.41 dBFS peak. Composition source: tools/compose_campaign_teaser.py; SHA-256 ed946e8ddee3e3c0fe70120b221bfa2274e4bed50f3d83e815c39b8f0156c7b0. MP3 SHA-256 6f6c8da49934f168d6de0573e3be1f6d58bbc0a69e9f67ee6585301f058bf5f5; WAV master SHA-256 37336c83195c91fe7c06d8a40b6ec093ff02add93a1e4b90a7ac0f02ce939599. MP3 and generator archived on DEFIANT under SentinelX workspace bellroot-grand-audit-art-20261213. WAV provided to owner in chat, not transferred to DEFIANT. No third-party samples or music-model output; marketing cue only.
+- Captures (controlled fixture, not release footage): desktop.png SHA-256 27cdd42e77e88957c74cd41fc8f62e91911afccdb6e75fdb7c4061238bc878a6; portrait.png SHA-256 046d5f0233d9871b124a2352df15cd22edbdc4822c389f1fbe35d3fde1898d96; same workspace.
+
+### 36-second spoiler-light teaser edit plan
+| Time | Intended shot / title | Capture status |
+|---|---|---|
+| 0–5 s | Chimecross morning and Wren; "Every bell has a story" | Capture actual normal-speed travel |
+| 5–10 s | Bellsmithing and lit village | Capture earned gathering and crafting |
+| 10–16 s | Regional landscape and one guardian warning / dodge | Vault stills archived; capture actual combat motion |
+| 16–22 s | Lebellia roads, lantern and Underroot silhouettes | Capture normal-speed route; avoid revealing UNAA memories |
+| 22–30 s | Great Plains lantern road and watch settlement | Capture landscape; avoid revealing finale choice |
+| 30–36 s | Storybook landscape crop (no ending text), Bellroot title, bellroot.fun | New plate captures available; title card to edit |
+Use actual gameplay capture only, no invented release features. Original score ends naturally; do not loop it. Produce a landscape master and portrait recut after footage capture and owner listening/art review. Not a completed video or scheduled public post.
