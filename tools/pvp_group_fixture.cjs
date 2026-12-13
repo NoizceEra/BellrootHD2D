@@ -1,0 +1,11 @@
+"use strict";
+const http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const {startWorldPresence}=require(path.join(process.argv[2],"world_presence.js"));
+process.env.BELLROOT_PVP_DUELS_ENABLED="1";process.env.BELLROOT_PVP_COMPETITIVE_ENABLED="1";
+delete process.env.BELLROOT_PVP_RANKED_DURABLE;process.env.BELLROOT_PVP_GUILD_ENABLED="1";process.env.BELLROOT_PVP_TOURNAMENT_ENABLED="1";
+const spawnZ=process.env.BELLROOT_QA_WALK_IN==="1"?14:19;
+const records=new Map([["Moss","bow",-30],["Reed","bellstaff",-29],["Fern","hammer",-28],["Lily","blades",-27]].map(([name,calling,x])=>[name,{character_id:"char_"+name,handle:name,calling,region_id:"chimecross",pos_x:x,pos_z:spawnZ}]));
+const repository={ensureAccount:async(_,s)=>s,listCharacters:async a=>[records.get(a)],characterForAccount:async(a,id)=>records.get(a)?.character_id===id?records.get(a):null,progressionForAccount:async()=>({level:1,xp:0,coins:0,inventory:{},quests:{}}),persistPosition:async()=>true,getSave:async()=>null,putSave:async()=>({revision:1}),social:{ready:async()=>true,blockedAccounts:async()=>new Set(),pvpGuildFor:async a=>["Moss","Reed"].includes(a)?"oak":["Fern","Lily"].includes(a)?"fern":null}};
+const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository,oidcVerifier:{verifyToken:async t=>({issuer:"https://qa.invalid",subject:t,expiresAt:Math.floor(Date.now()/1000)+300})},signingKey:"isolated-native-pvp-fixture-key-123456"});
+server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
+server.listen(0,"127.0.0.1",()=>fs.writeFileSync(process.argv[3],String(server.address().port)));
