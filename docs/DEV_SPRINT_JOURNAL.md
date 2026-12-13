@@ -12,8 +12,8 @@ A content-ready index of verified work, not a release announcement. Source of tr
 | Dec 12-13 - Bellsmithing | Save-safe crafting, gathering and guidance for cold roads | 28 then 58 checks; earned level-four Rain Bell; checkpoint retries | Forging the first bell |
 | Dec 13 - Water Routes | Two sluices, Warden defeat and Homecoming | 94 selected checks; earned level-eleven save; boss reward ordering repaired | Rain returns to Chimecross |
 | Dec 13 - Four Bells | Three guardian battles, Chorus and saved XP | 135 selected checks; earned level-twenty checkpoint; retry after Storm Crown defeat | Four bells ring together |
-
 | Dec 13 - Road to Lebellia | Mina's Last Lantern Watch, crossing restored, capital testimonies and survey charter | 118 selected final checks; earned level-22 charter across checkpoint retries; c9262cf and 5c5b023 | The road beneath the roots |
+| Dec 13 - Joined earned campaign | The same character's journey from Chimecross through the capital, Underroot and the Great Plains finale | 108 joined + 136 independent checks; level-22 earned checkpoint, chained runs, not uninterrupted; c8a6eb7 | From the first bell to the last lantern |
 
 ## Content workflow
 For each subsequent sprint append: date, player-facing changes, engineering evidence, exact commit, limitations, suggested capture list, and a short spoiler-safe hook. Keep internal fixture details out of promotional copy, but do not call a local checkpoint a shipped release. Separate story spoilers from public posts. Use original footage/music, avoid promising unavailable features, and verify the public deployment before using present-tense launch claims.
