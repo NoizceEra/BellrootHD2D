@@ -9,7 +9,7 @@ func _initialize()->void:call_deferred("run")
 func run()->void:
 	var s=S.new()
 	root.add_child(s)
-	for zone in ["Lebellia","Willowmere","Cloudgrove","Rootside Refuge"]:
+	for zone in ["Chimecross","Lebellia","Willowmere","Cloudgrove","Rootside Refuge"]:
 		s.set_region(zone)
 		s._process(1.0)
 		s._process(1.0)
@@ -17,7 +17,7 @@ func run()->void:
 		check(track!=null,"audio stream "+zone)
 		if track!=null:
 			check(track.loop,"loop enabled")
-			check(absf(track.get_length()-16.0)<.2,"duration")
+			check(absf(track.get_length()-48.0)<.2,"duration")
 		check(s.settlement_ambience.volume_db<s.music.volume_db,"overlay quieter")
 		s.set_music(false)
 		check(s.settlement_ambience.volume_db<=-79.0,"music mute also mutes bed")
@@ -33,7 +33,19 @@ func run()->void:
 	check(s.settlement_ambience.stream!=null,"restore regional bed")
 	s.set_region("Chimecross")
 	s._process(1.0)
-	check(s.settlement_ambience.stream==null,"outside settlement clears bed")
+	check(s.active_bed=="village" and s.settlement_ambience.stream!=null,"Chimecross bed")
+	s.set_region("Orchard Boughs")
+	check(s.active_bed=="" and s.settlement_ambience.stream==null,"same-theme exit clears bed")
+	s.set_region("Chimecross")
+	check(s.active_bed=="village","same-theme reentry restores bed")
+	var previous:AudioStream=s.settlement_ambience.stream
+	s.set_region("Chimecross")
+	check(s.settlement_ambience.stream==previous,"no restart on repeated zone")
+	# Rapid reversal while the old theme is still playing.
+	s.set_region("Cloudgrove")
+	s.set_region("Chimecross")
+	check(s.active_bed=="village" and not s.fading_out,"cancelled transition")
+
 	s.set_process(false)
 	s.music.stop()
 	s.music.stream=null

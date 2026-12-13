@@ -114,9 +114,12 @@ static func decorate(parent:Node3D,shift:int,lite:bool=false)->void:
 					var wing:=Props.box(animal,Vector3(side*.18,.16,0),Vector3(.29,.035,.24),Props.material(Color("#e4c995"),.16))
 					wing.rotation.z=side*.28
 	preload("res://scripts/settlement_fauna.gd").attach(parent,"underroot",lite)
+	preload("res://scripts/settlement_quiet_corner.gd").attach(parent,"underroot",lite)
 static func update_shift(parent:Node3D,shift:int,elapsed:float=0.0,reduced:bool=false)->void:
 	var fauna:=parent.find_child("RegionalFauna_underroot",true,false)
 	if is_instance_valid(fauna):fauna.tick(float(shift)*SHIFT_SECONDS+elapsed,reduced)
+	var corner:=parent.find_child("QuietCorner_underroot",true,false)
+	if is_instance_valid(corner):corner.animate_at(float(Time.get_ticks_msec())/1000.0,reduced)
 	var group:=parent.find_child("RefugeLife",true,false)
 	if not is_instance_valid(group):return
 	for id in PEOPLE:

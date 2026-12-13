@@ -9,11 +9,14 @@ var streams := {}
 var players: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
 var settlement_ambience := AudioStreamPlayer.new()
+var requested_bed := ""
+var active_bed := ""
 const SETTLEMENT_BEDS := {
-	"lebellia":"res://art/ambience/lebellia_settlement.ogg",
-	"willowmere":"res://art/ambience/willowmere_settlement.ogg",
-	"cloudgrove":"res://art/ambience/cloudgrove_settlement.ogg",
-	"root_hearth":"res://art/ambience/root_hearth_settlement.ogg"
+	"village":"res://art/ambience/village_restscape.ogg",
+	"lebellia":"res://art/ambience/lebellia_restscape.ogg",
+	"willowmere":"res://art/ambience/willowmere_restscape.ogg",
+	"cloudgrove":"res://art/ambience/cloudgrove_restscape.ogg",
+	"root_hearth":"res://art/ambience/root_hearth_restscape.ogg"
 }
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
@@ -154,7 +157,17 @@ func _ambient(key := "village") -> AudioStreamWAV:
 			out.append(pad + sin(TAU * melody[k] * i / RATE) * 0.07 * env + sin(TAU * melody[k] * 2.0 * i / RATE) * 0.015 * env + extra)
 	return _wav(out, true)
 
+static func settlement_bed_for(zone:String)->String:
+	match zone:
+		"Chimecross":return "village"
+		"Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall":return "lebellia"
+		"Willowmere":return "willowmere"
+		"Cloudgrove":return "cloudgrove"
+		"Rootside Refuge","Silt Accord":return "root_hearth"
+	return ""
+
 func set_region(zone: String) -> void:
+	requested_bed=settlement_bed_for(zone)
 	requested_region = theme_for(zone)
 	_select_region("campaign_finale" if finale_music else requested_region)
 
@@ -164,9 +177,16 @@ func set_finale_music(on:bool)->void:
 	_select_region("campaign_finale" if finale_music else requested_region)
 
 func _select_region(key:String)->void:
-	if key==pending_region:return
+	if key==pending_region:
+		if not fading_out:
+			var bed:String="" if finale_music else requested_bed
+			if bed!=active_bed:_select_settlement_bed(bed)
+		return
 	pending_region=key
 	fading_out=key!=region_key
+	if not fading_out:
+		var bed:String="" if finale_music else requested_bed
+		if bed!=active_bed:_select_settlement_bed(bed)
 
 func _process(delta: float) -> void:
 	if fading_out:
@@ -182,7 +202,7 @@ func _process(delta: float) -> void:
 			region_key = pending_region
 			music.stream = region_tracks[region_key]
 			music.play()
-			_select_settlement_bed(region_key)
+			_select_settlement_bed("" if finale_music else requested_bed)
 			fading_out = false
 		_apply()
 	elif fade < 1.0:
@@ -203,6 +223,7 @@ func footstep(zone: String) -> void:
 	steps.play()
 
 func _select_settlement_bed(key:String)->void:
+	active_bed=key
 	settlement_ambience.stop()
 	settlement_ambience.stream=null
 	var path:String=SETTLEMENT_BEDS.get(key,"")

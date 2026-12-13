@@ -60,6 +60,13 @@ static func build(w:Node,id:String)->void:
 			viewer=w.game.player
 			options=w.game.hud
 		preload("res://scripts/settlement_fauna.gd").attach(w as Node3D,id,Lite.on(),viewer,options)
+	# Quiet corners remain local to the settlement stream; no new interaction.
+	var quiet_viewer:Node3D=null
+	var quiet_hud:Node=null
+	if is_instance_valid(w.game):
+		quiet_viewer=w.game.player
+		quiet_hud=w.game.hud
+	preload("res://scripts/settlement_quiet_corner.gd").attach(w as Node3D,id,Lite.on(),quiet_viewer,quiet_hud)
 	# Local environmental details, no service or collision changes.
 	var spots:Array=[]
 	match id:
