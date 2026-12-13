@@ -18,6 +18,10 @@ var connected := false
 var connecting := false
 var joined := false
 var peer_id := ""
+var duels_enabled := false
+var duel_ui: CanvasLayer
+var duel_invite := ""
+var duel_id := ""
 var identity := ""
 var elapsed := 0.0
 var send_elapsed := 0.0
@@ -530,6 +534,30 @@ func _peer_id_for_name(name: String) -> String:
 	return found
 
 func _submit_chat(channel: String, message: String) -> void:
+	if message == "/duel" or message.begins_with("/duel ") or message in ["/duelaccept","/dueldecline","/duelhit","/duelstop","/duelstatus","/duelsignature","/duelguard"]:
+		if not duels_enabled or awaiting_character:
+			chat_ui.show_notice("Practice duels require an enabled server and selected character.")
+			return
+		if message == "/duel":
+			chat_ui.show_notice("Practice arena: Chimecross, x -32 to -26, z 16 to 22. /duel Name, /duelaccept, /dueldecline, /duelhit, /duelsignature, /duelguard, /duelstop, /duelstatus.")
+		elif message.begins_with("/duel "):
+			var target := _peer_id_for_name(message.trim_prefix("/duel ").strip_edges())
+			if target.is_empty():
+				chat_ui.show_notice("Nearby player not found or name ambiguous.")
+			else:
+				_send({"type":"duel_challenge","target_id":target})
+		elif message in ["/duelaccept","/dueldecline"]:
+			if duel_invite.is_empty():
+				chat_ui.show_notice("No pending duel invitation.")
+			else:
+				_send({"type":"duel_accept" if message=="/duelaccept" else "duel_decline","invite_id":duel_invite})
+				duel_invite=""
+		elif not duel_id.is_empty():
+			var action := str({"/duelhit":"duel_strike","/duelstop":"duel_surrender","/duelsignature":"duel_signature","/duelguard":"duel_guard"}.get(message,"duel_status"))
+			_send({"type":action,"duel_id":duel_id})
+		else:
+			chat_ui.show_notice("No active duel.")
+		return
 	if message == "/field":
 		if living_enabled:
 			_attach_living()
@@ -746,6 +774,11 @@ func _send(payload: Dictionary) -> void:
 		socket.send_text(JSON.stringify(payload))
 
 func _clear() -> void:
+	if is_instance_valid(duel_ui):duel_ui.queue_free()
+	duel_ui=null
+	duels_enabled=false
+	duel_invite=""
+	duel_id=""
 	lebellia_calendar.clear()
 	shared_collection.clear()
 	_clear_settlement()
@@ -911,12 +944,20 @@ func _process(delta: float) -> void:
 		_retry_later()
 		return
 	if home_active() or housing_pending:
+		if is_instance_valid(duel_ui):duel_ui.set_context(false,false,{})
 		if is_instance_valid(settlement_view):settlement_view.set_context(false,Vector2.ZERO)
 		return
 	ui_refresh_elapsed+=delta
 	var refresh_ui:=ui_refresh_elapsed>=0.10
 	if refresh_ui:
 		ui_refresh_elapsed=0.0
+		if is_instance_valid(duel_ui):
+			var here:=last_server_position
+			var inside:bool=joined_map=="chimecross" and here.x>=-32 and here.x<=-26 and here.y>=16 and here.y<=22
+			var nearby:Dictionary={}
+			for id in peers.keys():
+				if peer_names.has(id) and is_instance_valid(peers[id]):nearby[id]=peer_names[id]
+			duel_ui.set_context(connected and not awaiting_character and not home_active() and not housing_pending,inside,nearby)
 	if refresh_ui and is_instance_valid(settlement_view) and is_instance_valid(game) and is_instance_valid(game.player):
 		var modal:bool=settlement_view.is_open()
 		var other_panel:bool=(is_instance_valid(dungeon_ui) and dungeon_ui.panel.visible) or (is_instance_valid(economy_ui) and economy_ui.panel.visible) or (is_instance_valid(social_ui) and social_ui.panel.visible)
@@ -978,6 +1019,10 @@ func physics_correction(delta: float) -> void:
 			motion.commit(offset,Vector2(after.x-before.x,after.z-before.z))
 
 func _receive(data: Dictionary) -> void:
+	if duels_enabled and is_instance_valid(duel_ui) and str(data.get("type","")).begins_with("duel_"):
+		var duel_packet:=data.duplicate()
+		if data.get("type")=="duel_end":duel_packet["won"]=str(data.get("winner_id",""))==peer_id and not peer_id.is_empty()
+		duel_ui.apply_packet(duel_packet)
 	match str(data.get("type","")):
 		"welcome":
 			if joined_map!="" and _map_id()!=joined_map:
@@ -1015,6 +1060,13 @@ func _receive(data: Dictionary) -> void:
 			connecting = false
 			if "world_chat_v1" in data.get("features", []):
 				_attach_chat()
+			duels_enabled="practice_duels_v1" in data.get("features",[])
+			if duels_enabled:
+				if not is_instance_valid(duel_ui):
+					duel_ui=load("res://scripts/world_duel_ui.gd").new()
+					add_child(duel_ui)
+					duel_ui.requested.connect(func(packet:Dictionary):_send(packet))
+				if is_instance_valid(chat_ui):chat_ui.show_notice("Practice duels enabled. Type /duel for instructions.")
 			if "shared_encounter_v1" in data.get("features", []):
 				_attach_encounter()
 			if "world_interactables_v1" in data.get("features", []):
@@ -1382,6 +1434,24 @@ func _receive(data: Dictionary) -> void:
 		"chat_report_ack":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Report noted for this server session")
+		"duel_invite":
+			if not duels_enabled:return
+			duel_invite=str(data.get("invite_id",""))
+			if is_instance_valid(chat_ui):chat_ui.show_notice("%s challenges you. /duelaccept or /dueldecline (20 seconds)." % str(data.get("from","Adventurer")))
+		"duel_start","duel_state":
+			if not duels_enabled:return
+			duel_id=str(data.get("duel_id",""))
+			duel_invite=""
+			if is_instance_valid(chat_ui):
+				var prefix: String = "Duel starts in 3 seconds. " if data.get("type")=="duel_start" else ""
+				chat_ui.show_notice(prefix+"Practice HP: %d | %s: %d. /duelhit or /duelstop." % [int(data.get("hp",0)),str(data.get("opponent","Rival")),int(data.get("opponent_hp",0))])
+		"duel_end":
+			if not duels_enabled:return
+			duel_id=""
+			duel_invite=""
+			if is_instance_valid(chat_ui):chat_ui.show_notice("Duel ended: "+str(data.get("reason","ended")).replace("_"," "))
+		"duel_notice","duel_error":
+			if is_instance_valid(chat_ui):chat_ui.show_notice(str(data.get("message",data.get("code","Duel unavailable"))).replace("_"," "))
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				for chat in data.get("messages", []):
