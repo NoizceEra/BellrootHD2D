@@ -137,6 +137,9 @@ func _process(_delta: float) -> void:
 	if mode=="unaa_archive" and not game.unaa_archive_allowed():
 		close()
 		return
+	if mode=="plains_roadwork" and (game.plains_road_site().is_empty() or game.plains_road_site().site!=0):
+		close()
+		return
 	if mode=="exterior_provisions" and game.exterior_shop_id()=="":
 		close()
 		return
@@ -183,6 +186,7 @@ func _window_stamp()->String:
 	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s|%s" % [str(game.deep_progress.bag),str(game.deep_progress.equipped)]
 	if mode in ["underroot_provisions","underroot_workbench"] and game.shared_presence.qa_expedition:base+="|%s|%s|%s" % [game.shared_presence.qa_supplies,game.shared_presence.qa_pending,game.shared_presence.qa_economy]
 	if mode=="journal" and game.underroot_route_allowed():base+="|"+str(game.deep_progress.journal.size())+"|"+str(game.vault_stage())
+	if mode=="plains_roadwork" or mode=="journal":base+="|"+str(game.flags.get("plains_roadwork",{}))+"|"+str(game.flags.get("plains_watch",{}))
 	if mode=="unaa_archive":base+="|%s|%s|%s" % [str(game.flags.get("underroot_unaa",{})),str(game.flags.get("underroot_roads",{})),game.navigator.mode]
 	return base
 
@@ -192,7 +196,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","underroot_provisions":"Tiller Moss | Survey supplies","exterior_provisions":"Outer Realms provisions","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","underroot_provisions":"Tiller Moss | Survey supplies","exterior_provisions":"Regional provisions","plains_roadwork":"Road Service Bench","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -224,6 +228,7 @@ func redraw() -> void:
 		"underroot_workbench": _underroot_workbench()
 		"underroot_provisions": _underroot_provisions()
 		"exterior_provisions": _exterior_provisions()
+		"plains_roadwork": _plains_roadwork()
 		"unaa_archive": _unaa_archive()
 		"unaa_preserve": _unaa_preserve()
 		"campaign_epilogue": _campaign_epilogue()
@@ -291,6 +296,27 @@ func _unaa_archive()->void:
 		if not route.is_empty():_text(body,str(route[1]),14,Color("d7c6ab"),340.0)
 	var goal:Array=game.unaa_goal()
 	if not goal.is_empty():_text(body,"Next: "+str(goal[2]),15,Color("ffe08a"),340.0)
+	_button(body,"Close",close,160.0)
+
+func _plains_roadwork()->void:
+	var site:Dictionary=game.plains_road_site()
+	if site.is_empty() or site.site!=0:return
+	var road=preload("res://scripts/underroot/plains_roadwork.gd")
+	var region:String=site.region
+	var s:int=road.stage(game.flags,region)
+	_text(body,"Lantern-road inspection • %d/4" % s,18,Color("ffe08a"),280.0)
+	_text(body,road.task(game.flags,region)+". One-time supplies: two teas and one broth. Optional, no story gate.",14,Color("f4ead4"),280.0)
+	_button(body,"Accept inspection" if s==0 else "File inspection",func():game.plains_road_inspect(),270.0,s in [0,3])
+	hud.divider(body)
+	_text(body,"Watch material crafting",18,Color("ffe08a"),280.0)
+	for id in road.RECIPES:
+		var key:String=id
+		var r:Dictionary=road.RECIPES[key]
+		if r.region!=region:continue
+		_text(body,Items.ITEMS[r.item].name,16,Color("ffe08a"),280.0)
+		_text(body,Items.describe(r.item),14,Color("f4ead4"),280.0)
+		_text(body,"1 "+Items.ITEMS[r.material].name+" + %d Chimes" % r.price,14,Color("d7c6ab"),280.0)
+		_button(body,"Crafted" if key in road.state(game.flags).made else "Craft "+r.name,func():game.plains_road_craft(key),270.0,road.can_craft(game.flags,key,region))
 	_button(body,"Close",close,160.0)
 
 func _exterior_provisions()->void:
@@ -1447,6 +1473,11 @@ func _expeditions() -> void:
 				var row:Dictionary=watch.profile(id)
 				_text(body,("Done: " if id in cleared else "Watch: ")+row.name+" • Lv"+str(row.level),16,Color("bfe8c0") if id in cleared else Color("ffe08a"),340.0)
 				_text(body,row.zone+" | "+str(row.rule)+" First clear: "+row.material_name+", %d Chimes, %d XP." % [watch.COINS[id],watch.XP[id]],14,Color("f4ead4"),340.0)
+			var road=preload("res://scripts/underroot/plains_roadwork.gd")
+			for id in road.SITES:
+				var s:int=road.stage(game.flags,id)
+				_text(body,("Outer Watch" if id==road.F.ID else "Windgrass")+" inspection: %d/4 — " % s+road.task(game.flags,id),14,Color("f4ead4"),280.0)
+			_text(body,"Visit the road service bench for once-only watch-material gear recipes.",14,Color("d7c6ab"),280.0)
 			hud.divider(body)
 		hud._heading(body,"REGIONAL COMMISSIONS",18,Color("bfe8c0"))
 		_text(body,"Optional regional commissions award local XP at circuit completion; they never gate the original campaign.",14,Color("d7c6ab"),290.0)

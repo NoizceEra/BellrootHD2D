@@ -92,6 +92,7 @@ static func valid(data: Variant) -> bool:
 			return false
 	if flags.has("underroot_unaa") and (not flags.has("underroot_charter") or not preload("res://scripts/underroot/unaa.gd").valid(flags.underroot_unaa)):
 		return false
+	if flags.has("plains_roadwork") and not load("res://scripts/underroot/plains_roadwork.gd").valid(flags.plains_roadwork,flags):return false
 	if flags.has("plains_watch") and not load("res://scripts/underroot/plains_watch.gd").valid(flags.plains_watch,flags):return false
 	if flags.has("exterior_camp") and not load("res://scripts/underroot/exterior_services.gd").camp_valid(flags.exterior_camp,flags):return false
 	if flags.has("exterior_services") and not load("res://scripts/underroot/exterior_services.gd").valid(flags.exterior_services,flags):return false

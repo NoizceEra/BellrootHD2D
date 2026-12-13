@@ -872,6 +872,65 @@ func exterior_service_interact()->bool:
 	hud.show_dialog(s.spec(id).title,(s.spec(id).finish+" | Circuits: "+str(int(current.completed))+" — "+s.rank(int(current.completed))+reward_note) if prior.stage==3 else site.speech)
 	return true
 
+const Roadwork=preload("res://scripts/underroot/plains_roadwork.gd")
+func plains_road_site()->Dictionary:
+	if not plains_watch_enabled() or not started or not player.alive or in_combat() or dungeon.inside():return {}
+	return Roadwork.at(flags,player.global_position)
+
+func plains_road_interact()->bool:
+	var site:=plains_road_site()
+	if site.is_empty() or input_locked():return false
+	if site.site==0:
+		hud.windows.open("plains_roadwork")
+		return true
+	plains_road_inspect()
+	return true
+
+func plains_road_inspect()->bool:
+	var site:=plains_road_site()
+	if site.is_empty():return false
+	if site.site==0 and (not hud.windows.visible or hud.windows.mode!="plains_roadwork"):return false
+	if site.site!=0 and input_locked():return false
+	var next:=Roadwork.inspect(flags,site.region,site.site)
+	if next.is_empty():
+		hud.toast(Roadwork.task(flags,site.region))
+		return false
+	var old:Variant=flags.get(Roadwork.KEY)
+	var bag:Dictionary=flags.bag.duplicate(true)
+	var finished:bool=int(next.stages[site.region])==4
+	if finished and (Items.count(flags,"budbell_tea")>97 or Items.count(flags,"lantern_broth")>=99):
+		hud.toast("Make room for road provisions.")
+		return false
+	flags[Roadwork.KEY]=next
+	if finished:
+		Items.add(flags,"budbell_tea",2)
+		Items.add(flags,"lantern_broth",1)
+	if not save_game():
+		if old==null:flags.erase(Roadwork.KEY)
+		else:flags[Roadwork.KEY]=old
+		flags.bag=bag
+		hud.toast("Inspection could not be saved.")
+		return false
+	hud.toast("Inspection complete — supplies recovered" if finished else Roadwork.task(flags,site.region))
+	return true
+
+func plains_road_craft(id:String)->bool:
+	var site:=plains_road_site()
+	if site.is_empty() or site.site!=0 or not hud.windows.visible or hud.windows.mode!="plains_roadwork":return false
+	var old:Variant=flags.get(Roadwork.KEY)
+	var bag:Dictionary=flags.bag.duplicate(true)
+	var coins:int=flags.coins
+	if not Roadwork.craft(flags,id,site.region):return false
+	if not save_game():
+		if old==null:flags.erase(Roadwork.KEY)
+		else:flags[Roadwork.KEY]=old
+		flags.bag=bag
+		flags.coins=coins
+		hud.toast("Crafting failed; materials and Chimes retained.")
+		return false
+	hud.toast("Crafted "+Items.ITEMS[Roadwork.RECIPES[id].item].name)
+	return true
+
 func plains_civic_action()->Dictionary:
 	if not plains_allowed() or not started or not player.alive or in_combat() or dungeon.inside() or input_locked():return {}
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return {}
@@ -892,6 +951,7 @@ func plains_civic_interact()->bool:
 	return true
 
 func plains_interact()->bool:
+	if plains_road_interact():return true
 	if plains_civic_interact():return true
 	if exterior_service_interact():return true
 	if windgrass_interact():return true
@@ -2116,6 +2176,8 @@ func nearby_prompt() -> String:
 		return "[E]  Travel to "+str(preload("res://scripts/underroot/routes.gd").NAMES.get(target_id,"")) if target_id in preload("res://scripts/underroot/routes.gd").IDS else ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var road:=plains_road_site()
+	if not road.is_empty():return "[E]  Road service bench" if road.site==0 else "[E]  "+Roadwork.LABELS[road.site]
 	var civic:=plains_civic_action()
 	if not civic.is_empty():return "[E]  "+str(civic.name) if civic.kind!="person" else "[E]  Speak to "+str(civic.name)
 	var service_prompt:=exterior_service_prompt()
@@ -2378,6 +2440,7 @@ func save_game() -> bool:
 	if not plains_allowed():
 		save_flags.erase("underroot_plains")
 		save_flags.erase(PlainsWatch.KEY)
+		save_flags.erase(Roadwork.KEY)
 	if not windgrass_allowed():save_flags.erase("underroot_windgrass")
 	if not exterior_allowed("briarwood_commons"):save_flags.erase("exterior_expansion")
 	if not exterior_services_allowed():save_flags.erase("exterior_services")
@@ -2437,6 +2500,7 @@ func load_game() -> bool:
 	if not plains_allowed():
 		flags.erase("underroot_plains")
 		flags.erase(PlainsWatch.KEY)
+		flags.erase(Roadwork.KEY)
 	if not windgrass_allowed():flags.erase("underroot_windgrass")
 	if not exterior_allowed("briarwood_commons"):flags.erase("exterior_expansion")
 	if not exterior_services_allowed():flags.erase("exterior_services")
