@@ -1,0 +1,153 @@
+# Bellroot — Master GDD, Roadmap & Milestone Tracker
+**Revision 2.0 | 2026-12-12 | Owner-directed canon and integration baseline**
+
+> This is the active project control document. Historical ledgers retain detailed requirements and evidence; do not maintain competing active completion totals. Supersedes the reconstructed December 12 Revision 1.0 where scope differs. The original Google Drive GDD has not been independently reconciled; unresolved historical canon remains open.
+
+## 1. Vision and product architecture
+**Every world has a song. Every age has an echo.** Bellroot is a cozy, mysterious HD-2.5D fantasy action RPG: small heroes in a vast lived-in universe, exploring, fighting, crafting, helping communities and recovering history. The Great Tree concerns the architecture of existence; the Great Bell concerns chronology and succession. Local civic bells are not the Great Bell. Regional weather is fixed, not player-switchable. Keep mysteries of the maker, Fracture, Unrung, XII and Beyond unresolved unless the owner approves an answer.
+
+There are TWO product tracks, not three independent games:
+| Track | Definition | Boundary |
+|---|---|---|
+| A — Main story: The World Tree Saga | Finite narrative RPG, Chimecross through the Great Plains | Great Plains is the final chapter; first fox contact begins it, not ends it. |
+| B — Outer Realms | The persistent MMORPG aspect of Bellroot: ongoing stories, cooperative exploration, living economy, world events and new destinations | Continues after the Great Plains finale. Living World is a system layer of Outer Realms, not a separate third product. |
+
+A player should retain their character and meaningful choices through the handoff, subject to authoritative identity and progression rules. Never import arbitrary client-owned XP, inventory, receipts or story flags into shared authority. Core campaign completion is finite; the MMORPG is an evolving world with its own continuing stories and release gates.
+
+## 2. Main story — The World Tree Saga
+| Chapter | Story purpose | Current scope |
+|---|---|---|
+| I — Chimecross | Awakening, Wren, Rain Bell, sluices, Warden, homecoming | Existing playable foundation |
+| II — Inner Realms | Cloudgrove, Reedmarsh, Willowmere, Amber Fields, Glasswater Shore, Emberdeep, Starfall Heights, Silent Root; bells, witnesses, cultures | Existing regional arcs and stewardship; optional paths remain optional |
+| III — Lebellia | Crossing convergence, capital, three charter testimonies, Northwatch | Existing capital and charter candidate |
+| IV — Underroot | Lower Survey Landing, Rootside Refuge, Lumenwater, buried Accord routes, UNAA-XII, Lantern Vault | Six survey beats, crafting, four records, Preserve/Share choice |
+| V — Great Plains | First contact with Rowan, revelation of exterior watch, lantern-road survey | Outer Watch (four contacts) and Windgrass Reach (three contacts). Proposed exact ending: durable final waystation report, then choice-aware epilogue and credits. |
+
+Owner-approved boundary: Great Plains is the final main-story chapter. The precise existing waystation ending is the implementation interpretation for this revision; deepen its presentation or encounters without moving the boundary. Rowan opens the chapter. The validated complete Windgrass record depends on the ordered Outer Watch record and prior Vault/charter prerequisites. First-contact-only preview saves retain records and continue the chapter; do not revoke valid XP, inventory, services or travel. Preserve and Share keep equivalent knowledge and eligibility. Optional commissions and level-100 progression never gate the campaign. The epilogue is replayable after a successful checkpoint, with no extra reward or forced replay.
+
+Canon: owls knew about the exterior; turtles and owls protect the interior, while owls, foxes and automatons cooperate outside. Do not imply universal betrayal or species-wide morality. Frogfolk/toads are starting playable anchors. UNAA-XII is a knowledge keeper and navigator, not a conventional combat pet.
+
+## 3. Outer Realms — MMORPG and continuing story
+Briarwood Commons (squirrels) and Highwind Ridge (ravens/falcons) are the first post-campaign territories. Native prototypes already provide ordered contacts, provisions, commissions, reputation and safe checkpoints. They are NOT a certified persistent MMORPG. The Great Plains remains accessible as a transition region and revisitable social/economic hub.
+
+Future story hooks are approved as possibilities, not established facts: other UNAA-XII-like entities or related automatons may be found on distant lands, islands or off-world locations. Their designation, relationship, origin and capabilities remain to be authored and approved; never canonize the existence of copies, a universal network, their maker or the meaning of XII just from the hook. New realms can introduce distinct communities, cultures, travel modes, discoveries, story arcs, gear, enemies and cooperative adventures. No automatic flight or playable species unlock. Off-world areas require independent route, lore and technical design.
+
+Living World systems belong here: settlements, faction reputation, festivals, caravans, world bosses, professions, banks, marketplace, housing, guild halls, social systems, companion evolution, collections and cooperative expeditions. Main story remains completable without participating in repeatable online events, trading or guild obligations.
+
+## 4. Gameplay and artistic contracts
+- Explore → discover → fight/assist → gather/craft → improve calling/companions → restore community → unlock journeys.
+- Five starting callings: Bellstaff, Bow, Blades, Hammer, Windhook. Level 100 is the target unified ceiling; preserve existing early XP curve and power. Frozen core uses 50, expanded candidate 100. 255 authored class-local actions (40 foundational, 180 signatures across 45 branches, 25 Outer Mastery, 10 Frontier techniques) are portfolio counts; not all equipped simultaneously. Cross-training and talents remain bounded; balance actual equipment and content across levels 1–100.
+- Readable windups, dodges, damage geometry, role-specific cast/impact cues, five calling visual identities, ultimate effects, short weapon trails and reduced-motion alternatives; never sacrifice authoritative hit timing for art. Standard/Lite budgets and non-color warnings.
+- Chorlings, tamers, awakening, gear, region-specific crafting, stewardship, finite rewards and repeatable expeditions. Keep currencies/items conserved, one-time receipts idempotent, economic authority server-owned. Cosmetic gear grants no hidden power.
+- HD-2.5D pixel actors in 3D environments, original or cleared assets, storybook parchment/Briarhand direction, unique regional silhouettes, cozy original lo-fi music. Review actual eight-direction motion, facing, atlas alpha, collisions, audio mix, rights and accessibility. Maintain original asset and music-generation source manifests.
+- Lebellia: 12 wards, 39 existing architectural shells, three enterable civic interiors; deepen building purposes, functional shops, barrels, stalls, furnishings, NPCs, schedules and quests without discarding existing work. LB16 not yet authorized/started in inspected ledger.
+- Regional wildlife: native isolated exclusive waves for Chimecross, Cloudgrove, Willowmere, Lebellia, Underroot and Great Plains. Merge actual tested sprites, encounter definitions, loot and dodge cues; no claims based on concept art alone.
+
+## 5. Technical architecture and release contracts
+Godot 4.7.2 client; GitHub source; Vercel web; Node multiplayer on Render; PostgreSQL/Supabase persistent authority. Bellroot.fun is the public entry. Native QA mode is isolated; explicit flags and disposable saves are not public launch configuration. Shared-world release requires authenticated character ownership, validated movement and collision, proximity, combat, rewards, receipts, rate/quantity bounds, reconnect/restart, role isolation and secure recovery. Optional packs, streaming and Lite rendering preserve gameplay and accessibility.
+
+No production migration or feature activation before encrypted backup, isolated restore with Auth/roles, schema compatibility, matched client/server content/protocol and verified rollback. Promotion requires exact build SHA and artifact hashes, native/server/content tests, staging browser journey and actual supported device acceptance, measured performance/capacity, credits/licensing and owner sign-off. Do not bypass feature gates or represent staged deployment as public availability.
+
+## 6. Active closure tracker — use these existing IDs, not new milestone families
+| ID | Requirement | Status at this revision | Evidence / next acceptance |
+|---|---|---|---|
+| C01 | Narrative and campaign continuity | Revised boundary locally verified | 70 epilogue checks across both choices, 23 guidance and 102 Windgrass contract checks. Full unassisted campaign remains C02. |
+| C02 | Complete campaign journey | Partial | 23 early chapter-chain checks using controlled positions/defeat signals; 76 walked Underroot checks from level-24 fixture; join earned character to complete Great Plains with ordinary play |
+| C03 | Combat and progression balance | Partial | 255 action VFX census, 180 signatures, mastery/borrowed casts; verify all five callings, earned gear, bosses and level 1–100 curve |
+| C04 | World/technical stabilization | Partial | Streaming, touch, save, collision evidence; exact integrated candidate, actual 20-minute soak and physical/browser QA open |
+| C05 | Multiplayer integration | Partial / hosted gate open | Authenticated local transport and cooperative/DB tests; match live client/server, test real accounts, field authority, persistence and capacity |
+| C06 | Grand polish and release | Revised epilogue locally verified; production open | 70 revised epilogue/recovery checks, prior 200 C06 historical checks; real device, attribution, recovery, staging and deployment |
+
+Completion vocabulary: Planned; Implemented; Local verified (relevant exact-scope local evidence); In progress; Blocked (named dependency); Accepted (all applicable original requirements, dependencies and independent/owner review); Released (exact deployment verified). Acceptance and release are distinct. Do not sum overlapping roadmap families or use test assertion totals as completion percentages.
+
+## 7. Portfolio milestone crosswalk (historical IDs remain stable)
+| Family | ID | Recorded implementation / status |
+|---|---|---|
+| Original | M01–M10 (each) | Original definitions unverified; recover scope or approve retrospective criteria |
+| Original | M11 / M12 / M13 / M14 | Cloudgrove history / witnesses / Reedmarsh / safe passage: historically shipped |
+| Original | M15 | Save/touch/Lite native evidence; devices open |
+| Original | M16 / M17 / M18 / M19 / M20 | Amber / Glasswater / Emberdeep / Starfall / Silent Root: implemented first slices |
+| Original | M21 / M22 / M23 | Professions / first-clear dungeons / companion accessibility: implemented pilots, balance/acceptance open |
+| Original | M24 | Crossing climax locally verified; no longer final campaign chapter |
+| Original | M25 | Historical RC1 deployment, full certification open |
+| Shared | M26 / M27 / M28 / M29 | Living Grove / resilience / cooperative harmony / connected readiness: engineering slices |
+| Shared | M30 / M31 | Authoritative combat / private expeditions: substantial engineering, M31 live server deployment historically recorded |
+| Shared | M32 / M33 / M34 / M35 | Social / economy / living world / alpha: candidates; hosted release HOLD |
+| Renaissance | REN01–REN05 | Stability / combat / customization / ecology / environments: implemented slices |
+| Renaissance | REN06–REN10 | Audio / skills / professions / Willowmere / housing: implemented slices |
+| Renaissance | REN11–REN15 | Social events / endgame / narrative / Studio / release: implementation evidence, acceptance open |
+| Living World | LW00 | Release boundary and contracts established |
+| Living World | LW01 / LW02 / LW03 / LW04 / LW05 | Resting Garden / merchant economy / boss kernel / recognition / calendar: candidates, full shared loops open |
+| Living World | LW06 / LW07 / LW08 / LW09 / LW10 | Forms / secrets / collections / escrow / hardening: local and staged engineering evidence; marketplace default-off |
+| Living World | LW11 / LW12 / LW13 / LW14 / LW15 | Caravan / festival / Colossus / collections / release: partial candidates; full authority/hosted acceptance open |
+| Capital | LB00 / LB01 / LB02 / LB03 / LB04 | Governance / streaming / wards / charter / routes: candidate; canon, device and shared acceptance open |
+| Capital | LB05 / LB06 / LB07 / LB08 / LB09 | Species art / interiors / streets / guild / services: local slices; review, shared interiors and role gates open |
+| Capital | LB10 / LB11 / LB12 / LB13 / LB14 / LB15 | Festivals / caravans / boss / archive / onboarding / release: candidate systems; actual authority, approved canon and production open |
+| Capital | LB16 | Deferred; not started in inspected ledger |
+| Shared World | SW01 / SW02 / SW03 / SW04 | Presence / accounts / movement / combat: deployed or local slices; matched journey open |
+| Shared World | SW05 / SW06 / SW07 / SW08 | Persistence / community / readiness / scaling: foundations, acceptance and future capacity open |
+| Visual | V01–V09 | Palette / environment / wardrobe / UI / VFX / architecture / arrivals / cartography / QA: implemented slices, exact device/visual acceptance open |
+| Refinement | R1–R9 | Reliability / identity / gear / rhythms / lore / community / collection / Studio / operations: candidate slices, final acceptance open |
+| Performance | P1–P9 | Release audit / startup / assets / streaming / packs / entities / diagnostics / QA / scaling: candidate architecture, recovery/endurance/device gates open |
+
+The source ledgers retain each original ID's full acceptance criteria. This crosswalk groups identical maturity levels rather than inventing missing definitions. Track A primarily uses M01–M25, relevant Renaissance/Underroot and C01–C06. Track B primarily uses M26–M35, SW, LW and expansion content; capital, visual, refinement and performance serve both.
+
+## 8. Underroot formal evidence tracker
+The original 35 gates are preserved; earlier first-contact tests do not automatically certify the revised Great Plains ending. The exact statuses below are copied from the tracked JSON, not promoted merely because development continued.
+
+Counts: 10 In progress, 19 Local verified, 6 Blocked. None Accepted.
+
+| ID | Original requirement | Status |
+|---|---|---|
+| UR00.1 | Canon and source audit | In progress |
+| UR00.2 | Route and content contracts | In progress |
+| UR00.3 | Art, audio and performance bible | In progress |
+| UR00.4 | Vertical-slice plan and test harness | In progress |
+| UR01.1 | Northwatch expedition briefing | Local verified |
+| UR01.2 | Expedition charter and quest journal | Local verified |
+| UR01.3 | Route preparation and onboarding | Local verified |
+| UR01.4 | Briefing vertical-slice gate | In progress |
+| UR02.1 | Lower Survey Landing geometry | Local verified |
+| UR02.2 | Bidirectional travel and checkpoint | Local verified |
+| UR02.3 | Shared region authority and handoff | Local verified |
+| UR02.4 | Streaming and entry slice gate | In progress |
+| UR03.1 | Rootside Refuge blockout and interiors | Local verified |
+| UR03.2 | Residents, wildlife and local culture | Local verified |
+| UR03.3 | Community services and ambient life | Local verified |
+| UR03.4 | Refuge integration gate | Local verified |
+| UR04.1 | Lumenwater trail and landmarks | Local verified |
+| UR04.2 | Creature roster and encounter patterns | In progress |
+| UR04.3 | Field notes, secrets and companion discovery | Local verified |
+| UR04.4 | Exploration and encounter gate | In progress |
+| UR05.1 | Quest chain and optional stewardship | Local verified |
+| UR05.2 | Gathering, recipes and equipment | Local verified |
+| UR05.3 | Durable authority and recovery | Local verified |
+| UR05.4 | Progression balance and economy gate | In progress |
+| UR06.1 | Dungeon: The Lantern Vault | Local verified |
+| UR06.2 | Boss and encounter telegraphs | Local verified |
+| UR06.3 | Cooperative expedition and rewards | Local verified |
+| UR06.4 | Dungeon certification gate | Local verified |
+| UR07.1 | Cross-system regression and content freeze | In progress |
+| UR07.2 | Device, performance and hosted certification | Blocked |
+| UR07.3 | Recovery, promotion and rollback | Blocked |
+| UR07.4 | 120% polish and launch decision | Blocked |
+| G01 | Lebellia LB15 closure | Blocked |
+| G02 | Production recovery and database gate | Blocked |
+| G03 | Matched multiplayer baseline | Blocked |
+
+## 9. Release baseline and branch convergence
+Audit on December 12: public web manifest 3b87185 (HTTP 200); remote GitHub main b4219e7; Render service live deployment record 298287e (health request timed out). These are different revisions. Core candidate c64e96f; expanded combat/Outer Realms cc3486a; regional bestiary Wave IV snapshot a95dc0c. Integration merges 88c8db4 and 2d1606a preserve those three source histories. Fresh Godot import and 195 focused checks passed: 35 Preserve, 35 Share, 23 guidance, 102 Windgrass. These use eligible prior-Vault fixtures and controlled contact positions; they are not full natural-level playthroughs, physical devices or hosted acceptance. The exact integration candidate still requires broader validation; later independent commits must be reviewed rather than silently assumed included. Original branches and unrelated generated working-tree changes remain preserved.
+
+Production target is an exact compatible release, not merely the newest timestamp. Do not push native-only features as publicly playable. Record GitHub push, Vercel actual manifest, Render deployment and health, migration and rollback evidence separately. A candidate upload does not equal production promotion.
+
+## 10. Successive updates: one operating roadmap
+1. Converge on a pinned integration branch. Review overlapping code, preserve prior refs, test exact candidate. Resolve Great Plains ending and legacy records first.
+2. Finish C02/C03: one actual fresh-character journey through the Great Plains; all five callings viable; no seeded flags, forced defeats or gifted gear in acceptance run.
+3. Finish C04: exact integrated native/standard/Lite, save recovery, long soak, real desktop/browser/phones, accessible visuals and art/audio review.
+4. Finish C05/C06 applicable release scope: authenticated shared tests, durable recovery, matched staging, physical devices, final attribution and rollback. Release the main story without requiring unfinished MMORPG content.
+5. Continue Outer Realms successive waves from the same integrated baseline: deepen Briarwood/Highwind, high-level gear and regional bestiaries, then coherent shared travel/quests, bosses, economy and new lands/islands/off-world stories. Use existing LW/SW/REN/LB gates, not unbounded milestone proliferation.
+
+Each wave records: date; owner decision; track A/B/shared; milestone IDs; base SHA; changed paths; worker and integration evidence; exact test results and limitations; current status; next acceptance action; deployment SHA if actually promoted. Parallel workers own disjoint paths and pinned bases; independent verification precedes integration. No automatic status promotions. Maintain this one master document at each verified checkpoint; update relevant machine-readable tracker and preserve old evidence in Git. Do not overwrite historical GDD notes.
+
+## 11. Source registry and decision authority
+Latest explicit owner direction controls; this master consolidates current policy. See docs/DECISIONS.md, docs/NARRATIVE_GDD.md, docs/WORLD_AND_MULTIPLAYER_GDD.md, docs/MILESTONE_LEDGER.md, docs/ROADMAP.md, docs/RENAISSANCE_ROADMAP.md, docs/LIVING_WORLD_EXPANSION_SPEC.md, docs/LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md, docs/SHARED_WORLD_ROADMAP.md, docs/VISUAL_BEAUTIFICATION_ROADMAP.md, docs/R1_R9_EXECUTION_LEDGER.md, docs/P1_P9_STREAMING_AND_RELEASE_LEDGER.md, docs/underroot/UNDERROOT_TRACKER.json, docs/underroot/UNDERROOT_FINISHLINE.md, docs/underroot/UNDERROOT_GDD.md, docs/underroot/GREAT_PLAINS_GDD.md, docs/underroot/CAMPAIGN_C06_RELEASE.md and docs/outer_realms/OUTER_REALMS_SAGA.md. Historical first-contact-as-ending language is superseded by this revision, not deleted from evidence. Original Drive GDD reconciliation and owner approval of exact finale presentation remain open.

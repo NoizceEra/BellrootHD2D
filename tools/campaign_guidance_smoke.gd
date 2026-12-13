@@ -4,6 +4,8 @@ const Guide=preload("res://scripts/underroot/campaign_guidance.gd")
 const L=preload("res://scripts/lebellia.gd")
 const Data=preload("res://scripts/data.gd")
 const P=preload("res://scripts/underroot/great_plains_story.gd")
+const W=preload("res://scripts/underroot/windgrass_story.gd")
+const C=preload("res://scripts/underroot/campaign_completion.gd")
 var checks:=0
 var failures:=0
 func check(ok:bool,label:String)->void:
@@ -67,9 +69,12 @@ func _run()->void:
 	g.flags.underroot_unaa={"schema":1,"records":["boot","accord_ledger","memorial_register","annex_index"]}
 	g.flags.underroot_act={"schema":1,"stage":4,"choice":"share"}
 	g.flags[P.KEY]={"schema":1,"records":["fox_scout"]}
-	check(P.campaign_complete(g.flags),"completion fixture valid")
+	check(P.first_contact(g.flags) and not C.complete(g.flags),"first contact is not completion")
+	g.flags[P.KEY]={"schema":1,"records":P.ORDER.duplicate()}
+	g.flags[W.KEY]={"schema":1,"records":W.ORDER.duplicate()}
+	check(C.complete(g.flags),"final chapter fixture valid")
 	check(Guide.goal(g.flags,L.RETURN)[0].contains("Complete"),"persistent completion objective")
-	check(g.save_game() and g.load_game() and P.campaign_complete(g.flags),"completion persists")
+	check(g.save_game() and g.load_game() and C.complete(g.flags),"completion persists")
 	check(g.quest_info()[0].contains("Complete"),"loaded campaign complete")
 	g.hud.windows.open("journal","",3)
 	await process_frame

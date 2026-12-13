@@ -1438,8 +1438,8 @@ func _home() -> void:
 func _expeditions() -> void:
 	if game.exterior_services_allowed():
 		var services=preload("res://scripts/underroot/exterior_services.gd")
-		hud._heading(body,"WORLD TREE SAGA — COMPLETE",18,Color("bfe8c0"))
-		_text(body,"The Outer Realms await. Optional commissions award local XP at circuit completion; they never gate the original campaign.",14,Color("d7c6ab"),290.0)
+		hud._heading(body,"REGIONAL COMMISSIONS",18,Color("bfe8c0"))
+		_text(body,"Optional regional commissions award local XP at circuit completion; they never gate the original campaign.",14,Color("d7c6ab"),290.0)
 		for id in services.ids():
 			var title:String=services.spec(id).title
 			hud._heading(body,title,16,Color("ffe08a"))
@@ -1451,10 +1451,14 @@ func _expeditions() -> void:
 		hud.divider(body)
 	if game.underroot_charter_preview():
 		var plains=preload("res://scripts/underroot/great_plains_story.gd")
-		if plains.campaign_complete(game.flags):
+		if preload("res://scripts/underroot/campaign_completion.gd").complete(game.flags):
 			hud._heading(body,"WORLD TREE SAGA — COMPLETE",19,Color("bfe8c0"))
-			_text(body,"The four bells ring again, the crossing holds, and first contact beyond the World Tree is recorded. The Outer Realms are optional. Your original adventure is complete.",14,Color("f4ead4"),340.0)
+			_text(body,"The Great Plains route is surveyed, the watch posts are connected, and the World Tree Saga is complete. Continue exploring or venture into the Outer Realms.",14,Color("f4ead4"),340.0)
 			_button(body,"Read ending & credits",func():open("campaign_epilogue"),260.0)
+			hud.divider(body)
+		elif plains.eligible(game.flags):
+			hud._heading(body,"WORLD TREE SAGA — FINAL CHAPTER",17,Color("ffe08a"))
+			_text(body,"The Great Plains: meet the Outer Watch, survey Windgrass Reach and confirm the waystation.",14,Color("f4ead4"),340.0)
 			hud.divider(body)
 		elif Lebellia.Story.M24.complete(game.flags):
 			hud._heading(body,"WORLD TREE SAGA — NEXT CHAPTER",17,Color("ffe08a"))

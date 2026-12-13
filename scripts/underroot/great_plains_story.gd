@@ -50,9 +50,9 @@ static func valid(state: Variant, flags: Dictionary) -> bool:
 			return false
 	return true
 
-# The core campaign ends at first contact. Derived from the existing durable
-# record, so there is no new reward, entitlement, or save migration.
-static func campaign_complete(flags:Dictionary)->bool:
+# First contact opens the final chapter; it is not campaign completion.
+# Existing saved records and service eligibility are unchanged.
+static func first_contact(flags:Dictionary)->bool:
 	var state:Variant=flags.get(KEY)
 	return valid(state,flags) and state.records[0]=="fox_scout"
 

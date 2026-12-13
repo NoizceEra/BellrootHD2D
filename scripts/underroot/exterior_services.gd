@@ -96,7 +96,7 @@ static func buy(flags:Dictionary,id:String,item:String)->bool:
 # Resume only from fixed known arrival pads, not arbitrary saved coordinates.
 # The main save position stays Lebellia for compatibility with older clients.
 static func camp_valid(value:Variant,flags:Dictionary)->bool:
-	if not value is String or not F.campaign_complete(flags):return false
+	if not value is String or not F.first_contact(flags):return false
 	if value==F.ID:return F.eligible(flags)
 	if value==W.ID:return W.eligible(flags)
 	return value in E.ids() and E.eligible(value,flags)

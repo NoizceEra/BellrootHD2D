@@ -783,11 +783,16 @@ func windgrass_interact()->bool:
 			else:flags[w.KEY]=old
 			hud.toast("Route report could not be saved.")
 			return true
+		if id=="waystation" and preload("res://scripts/underroot/campaign_completion.gd").complete(flags):
+			hud.toast("World Tree Saga complete — the Outer Realms await.")
+			hud.dialog_panel.hide()
+			hud.windows.open("campaign_epilogue")
+			return true
 	hud.show_dialog({"courier":"Fox courier","owl_watch":"Owl watch liaison","waystation":"Waystation automaton"}[id],w.speech(id,flags))
 	return true
 
 func exterior_services_allowed()->bool:
-	return plains_allowed() and load("res://scripts/underroot/great_plains_story.gd").campaign_complete(flags)
+	return plains_allowed() and load("res://scripts/underroot/great_plains_story.gd").first_contact(flags)
 
 func exterior_shop_id()->String:
 	if not exterior_services_allowed() or not started or not player.alive or in_combat() or dungeon.inside():return ""
@@ -894,11 +899,8 @@ func plains_interact()->bool:
 			else:flags[plains.KEY]=old
 			hud.toast("The frontier record could not be saved. Try again.")
 			return true
-		if id=="fox_scout" and plains.campaign_complete(flags):
-			hud.toast("World Tree Saga complete — the Outer Realms await.")
-			hud.dialog_panel.hide()
-			hud.windows.open("campaign_epilogue")
-			return true
+		if id=="fox_scout" and plains.first_contact(flags):
+			hud.toast("Final chapter — The Great Plains")
 	hud.show_dialog({"fox_scout":"Fox road scout","owl_liaison":"Owl liaison","automaton_watch":"Outer Watch automaton","fox_keeper":"Fox lantern keeper"}[id],plains.speech(id,flags))
 	return true
 
@@ -1901,7 +1903,7 @@ func _item_pos(id: String) -> Vector3:
 func quest_info() -> Array:
 	# Keep all existing Underroot / exterior / dungeon objectives ahead of
 	# the city handoff. The helper is only called below after those checks.
-	if started and is_instance_valid(player) and exterior_services_allowed():
+	if started and is_instance_valid(player) and exterior_services_allowed() and preload("res://scripts/underroot/campaign_completion.gd").complete(flags):
 		var services=load("res://scripts/underroot/exterior_services.gd")
 		var duty:Array=services.objective(flags,services.region(player.global_position))
 		if not duty.is_empty():return duty

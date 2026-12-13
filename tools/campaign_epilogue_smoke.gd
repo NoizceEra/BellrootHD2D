@@ -2,6 +2,8 @@ extends SceneTree
 const Main=preload("res://main.tscn")
 const L=preload("res://scripts/lebellia.gd")
 const P=preload("res://scripts/underroot/great_plains_story.gd")
+const W=preload("res://scripts/underroot/windgrass_story.gd")
+const C=preload("res://scripts/underroot/campaign_completion.gd")
 const E=preload("res://scripts/underroot/campaign_epilogue.gd")
 const Store=preload("res://scripts/save_store.gd")
 var checks:=0
@@ -46,27 +48,51 @@ func _run()->void:
 	g.flags.underroot_charter={"schema":"underroot-charter-v1","accepted":true}
 	g.flags.underroot_unaa={"schema":1,"records":["boot","accord_ledger","memorial_register","annex_index"]}
 	g.flags.underroot_act={"schema":1,"stage":4,"choice":chosen}
-	check(P.eligible(g.flags) and not P.campaign_complete(g.flags),"eligible without first contact")
+	check(P.eligible(g.flags) and not P.first_contact(g.flags),"eligible without first contact")
 	check(g.world.region_stream.registry.enable_underroot_preview(),"native region registry")
 	g.world.region_stream.ensure(P.ID)
-	g.dungeon._move(P.CENTER+P.SITES.fox_scout)
+	var bag:Dictionary=g.flags.bag.duplicate(true)
+	var coins:int=g.flags.coins
+	var xp:int=g.player.xp
+	for id in P.ORDER:
+		g.hud.close_menus()
+		g.hud.dialog_panel.hide()
+		g.dungeon._move(P.CENTER+P.SITES[id])
+		await physics_frame
+		g.interact()
+		await process_frame
+		check(not C.complete(g.flags) and E.pages(g.flags).is_empty() and g.hud.windows.mode!="campaign_epilogue","no early ending "+id)
+	check(g.flags[P.KEY].records==P.ORDER,"Outer Watch complete")
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+	g.dungeon._move(W.FRONTIER_EXIT)
+	await physics_frame
+	check(g.windgrass_travel(true),"actual reciprocal gate")
+	for id in ["courier","owl_watch"]:
+		g.hud.close_menus()
+		g.hud.dialog_panel.hide()
+		g.dungeon._move(W.CENTER+W.SITES[id])
+		await physics_frame
+		g.interact()
+		await process_frame
+		check(not C.complete(g.flags) and E.pages(g.flags).is_empty(),"no early ending "+id)
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+	g.dungeon._move(W.CENTER+W.SITES.waystation)
 	await physics_frame
 	await process_frame
 	check(g.save_game(),"prior checkpoint")
 	var prior:=Store.read(g.save_path)
-	var bag:Dictionary=g.flags.bag.duplicate(true)
-	var coins:int=g.flags.coins
-	var xp:int=g.player.xp
 	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"fault fixture")
 	g.interact()
-	check(not P.campaign_complete(g.flags) and g.hud.windows.mode!="campaign_epilogue","failed save does not unlock ending")
-	check(not P.campaign_complete(Store.read(g.save_path).flags),"previous save retained")
+	check(not C.complete(g.flags) and g.hud.windows.mode!="campaign_epilogue","failed final save does not unlock ending")
+	check(not C.complete(Store.read(g.save_path).flags),"previous save retained")
 	check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove fault")
 	g.interact()
 	await process_frame
 	await process_frame
-	check(P.campaign_complete(g.flags),"first contact completion")
-	check(P.campaign_complete(Store.read(g.save_path).flags),"completion committed before presentation")
+	check(C.complete(g.flags),"final chapter completion")
+	check(C.complete(Store.read(g.save_path).flags),"completion committed before presentation")
 	check(g.hud.windows.visible and g.hud.windows.mode=="campaign_epilogue","real epilogue opens")
 	check(has_text("THE WORLD TREE SAGA") and has_text("Campaign complete"),"title and completion visible")
 	check(has_text("second copy" if chosen=="share" else "entrusted"),"choice-aware reflection")
@@ -91,8 +117,8 @@ func _run()->void:
 	var tmp:=FileAccess.open(g.save_path+".tmp",FileAccess.WRITE)
 	tmp.store_string(JSON.stringify(prior))
 	tmp.close()
-	check(P.campaign_complete(Store.read(g.save_path).flags),"recover completed backup, ignore uncommitted tmp")
-	check(g.load_game() and P.campaign_complete(g.flags),"real recovered load")
+	check(C.complete(Store.read(g.save_path).flags),"recover completed backup, ignore uncommitted tmp")
+	check(g.load_game() and C.complete(g.flags),"real recovered load")
 	g.hud.close_menus()
 	check(g.hud.windows.mode!="campaign_epilogue","reload not forced")
 	g.hud.windows.open("journal","",3)

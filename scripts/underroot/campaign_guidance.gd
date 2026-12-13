@@ -9,8 +9,8 @@ static func npc_at(id:String)->Vector3:
 	return City.at(float(row.x),float(row.z)) if not row.is_empty() else City.ARRIVAL
 static func goal(flags:Dictionary,pos:Vector3)->Array:
 	if not City.Story.M24.complete(flags):return []
-	if Plains.campaign_complete(flags):
-		return ["World Tree Saga — Complete","The road beyond the Tree is open. Continue into the optional Outer Realms or explore freely.",pos]
+	if preload("res://scripts/underroot/campaign_completion.gd").complete(flags):
+		return ["World Tree Saga — Complete","The Great Plains route is surveyed. Explore freely or continue into the Outer Realms.",pos]
 	if not City.holds(pos):
 		return ["The Charter of Open Roads","Return to Chimecross and enter the Lebellia wayfarer gate.",City.GATE]
 	for id in ["guide","crown","archive"]:
