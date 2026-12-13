@@ -78,7 +78,9 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
  };
  for(const [name,x] of [["Moss",-30],["Fern",-28],["Reed",-30],["Lily",-28],["Ash",-30],["Oak",-28]])records.set(name,{character_id:"char_"+name,handle:name,calling:"bow",region_id:"chimecross",pos_x:x,pos_z:19});
  const verifier={verifyToken:async token=>({issuer:"https://test.invalid",subject:token,expiresAt:Math.floor(Date.now()/1000)+300})};
- const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository,oidcVerifier:verifier,signingKey:"isolated-pvp-test-key-long-enough-for-hmac"});
+ let underrootCalls=0;
+ const underrootCandidate={handle:async()=>{underrootCalls++;return {ok:false,code:"fixture_only"}},forget:()=>{},tick:()=>{}};
+ const server=http.createServer(),world=startWorldPresence({server,enabled:true,repository,oidcVerifier:verifier,underrootCandidate,signingKey:"isolated-pvp-test-key-long-enough-for-hmac"});
  const sockets=[];
  server.on("upgrade",(req,sock,head)=>world.wss.handleUpgrade(req,sock,head,ws=>world.wss.emit("connection",ws,req)));
  await new Promise(r=>server.listen(0,"127.0.0.1",r));
@@ -100,9 +102,10 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   send(b,"duel_accept",{invite_id:invite.invite_id});const start=await until(a,m=>m.type==="duel_start");await until(b,m=>m.type==="duel_start");
   send(c,"duel_strike",{duel_id:start.duel_id});assert.equal((await until(c,m=>m.type==="duel_error")).code,"no_duel");
   await new Promise(r=>setTimeout(r,RULES.countdown+80));
-  for(const type of ["encounter_strike","encounter_skill","world_interact","home_enter","dungeon_action","trade_offer"]){
+  for(const type of ["encounter_strike","encounter_skill","world_interact","home_enter","dungeon_action","trade_offer","underroot_snapshot","underroot_input","underroot_attack","underroot_vault"]){
    send(a,type);assert.equal((await until(a,m=>m.type==="error"&&m.code==="duel_active")).code,"duel_active");
   }
+  assert.equal(underrootCalls,0);
   send(a,"duel_strike",{duel_id:start.duel_id});assert.equal((await until(b,m=>m.type==="duel_state")).hp,80);
   for(let hp=60;hp>=20;hp-=20){
    await new Promise(r=>setTimeout(r,RULES.cooldown+30));
@@ -112,6 +115,7 @@ test("actual world sockets: selected accounts duel to knockout, spectator cannot
   send(a,"duel_strike",{duel_id:start.duel_id});
   const result=await until(b,m=>m.type==="duel_end");assert.equal(result.hp,0);assert.equal(result.reason,"knockout");assert.equal(result.winner_id,aid);
   assert.equal((await until(a,m=>m.type==="duel_end")).winner_id,aid);
+  send(a,"underroot_snapshot");assert.equal((await until(a,m=>m.type==="underroot_result")).code,"fixture_only");assert.equal(underrootCalls,1);
   send(a,"duel_challenge",{target_id:bid});const again=await until(b,m=>m.type==="duel_invite");
   send(b,"duel_accept",{invite_id:again.invite_id});const rematch=await until(a,m=>m.type==="duel_start");assert.notEqual(rematch.duel_id,start.duel_id);assert.equal(rematch.hp,100);
   b.close();assert.equal((await until(a,m=>m.type==="duel_end")).reason,"unavailable");

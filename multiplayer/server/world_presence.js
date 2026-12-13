@@ -49,7 +49,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const durableRanked=competitiveEnabled&&process.env.BELLROOT_PVP_RANKED_DURABLE==="1";
  const tournamentEnabled=competitiveEnabled&&process.env.BELLROOT_PVP_TOURNAMENT_ENABLED==="1";
  const guildPvpEnabled=competitiveEnabled&&process.env.BELLROOT_PVP_GUILD_ENABLED==="1"&&typeof repository?.social?.pvpGuildFor==="function";
- const duels=createDuels({enabled:duelsEnabled,competitive:competitiveEnabled,tournaments:tournamentEnabled,durableRanked,rankedStore:repository?.pvp,guildFor:guildPvpEnabled?p=>repository.social.pvpGuildFor(p.accountId):null,everyone,send:emit,ready:p=>activeWorld(p)&&!!p.inst&&!p.inst.dungeons.locked(p)&&loadoutFor(p).ready,blocked:async(a,b)=>{if(!repository?.social||!await repository.social.ready())return true;const [x,y]=await Promise.all([repository.social.blockedAccounts(a.accountId),repository.social.blockedAccounts(b.accountId)]);return x.has(b.accountId)||y.has(a.accountId)||a.muted?.has(b.id)||b.muted?.has(a.id)}});
+ const duels=createDuels({enabled:duelsEnabled,competitive:competitiveEnabled,tournaments:tournamentEnabled,durableRanked,rankedStore:repository?.pvp,guildFor:guildPvpEnabled?p=>repository.social.pvpGuildFor(p.accountId):null,everyone,send:emit,ready:p=>activeWorld(p)&&!p.underrootBusy&&!!p.inst&&!p.inst.dungeons.locked(p)&&loadoutFor(p).ready,blocked:async(a,b)=>{if(!repository?.social||!await repository.social.ready())return true;const [x,y]=await Promise.all([repository.social.blockedAccounts(a.accountId),repository.social.blockedAccounts(b.accountId)]);return x.has(b.accountId)||y.has(a.accountId)||a.muted?.has(b.id)||b.muted?.has(a.id)}});
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
@@ -389,6 +389,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     return;
     } catch {emit(ws,{type:"error",code:"world_join_unavailable"});} finally {if(reserved&&reservations.get(reserved)===peer)reservations.delete(reserved);peer.reserved=null;peer.joining=false;}
    }
+   if(duels.active(peer)&&typeof msg.type==="string"&&msg.type.startsWith("underroot_")){emit(ws,{type:"error",code:"duel_active"});return;}
    if(underrootCandidate&&typeof msg.type==="string"&&msg.type.startsWith("underroot_")){
     const result=await underrootCandidate.handle(peer,msg,()=>everyone.get(ws)===peer&&ws.readyState===WebSocket.OPEN,packet=>emit(ws,packet));
     if(result&&everyone.get(ws)===peer&&ws.readyState===WebSocket.OPEN)emit(ws,{type:"underroot_result",action:msg.type,...result});
