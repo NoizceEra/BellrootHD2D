@@ -46,6 +46,7 @@ BEGIN
  IF p_revision IS NULL OR p_revision<0 OR p_choice IS NULL OR p_choice NOT IN ('preserve','share') OR NOT travel_qa.bound_owner(p_account,p_character) THEN RETURN travel_qa.denied('unauthorized'); END IF;
  SELECT * INTO r FROM travel_qa.vault_runs WHERE instance_id=p_instance FOR UPDATE;
  IF NOT FOUND OR r.stage<>3 OR r.hp<>0 THEN RETURN travel_qa.denied('vault_incomplete'); END IF;
+ IF r.expires_at<=clock_timestamp() THEN RETURN travel_qa.denied('vault_expired'); END IF;
  SELECT * INTO s FROM travel_qa.characters WHERE account_id=p_account AND character_id=p_character AND instance_id=p_instance FOR UPDATE;
  IF NOT FOUND OR NOT s.charter OR NOT s.alive OR s.in_combat OR s.region<>'underroot_vault' OR s.memory<>'["boot","accord_ledger","memorial_register","annex_index"]'::jsonb THEN RETURN travel_qa.denied('unavailable'); END IF;
  IF s.revision<>p_revision THEN RETURN travel_qa.denied('stale_revision'); END IF;
