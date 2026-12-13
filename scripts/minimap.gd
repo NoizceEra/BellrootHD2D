@@ -5,6 +5,9 @@ var game: Node
 var span := 36.0
 var whole := false
 var atlas_filter := "all"
+var local_atlas := false
+var willow_chart_layouts:Dictionary={}
+const RealmAtlas:=preload("res://scripts/realm_atlas.gd")
 func shows(kind:String)->bool:
 	return not whole or atlas_filter=="all" or atlas_filter==kind
 ## Briarhand keeps regional map lettering consistent with the storybook HUD.
@@ -20,7 +23,14 @@ const PEAKS := [Vector3(-20, -52, 3.4), Vector3(-14, -53, 2.6), Vector3(-7, -52,
 const BOUNDS := Rect2(-30, -58, 326, 116)
 const Lebellia:=preload("res://scripts/lebellia.gd")
 
+func _realm_id()->String:
+	var id:=RealmAtlas.realm(game.player.global_position)
+	if id=="chimecross" and not local_atlas:return ""
+	return id
+
 func _to_map(p: Vector3) -> Vector2:
+	if whole and _realm_id()!="":
+		return RealmAtlas.project(_realm_id(),p,size)
 	if whole:
 		var bounds:=Rect2(Vector2(Lebellia.CENTER.x,Lebellia.CENTER.z)-Lebellia.SIZE/2,Lebellia.SIZE) if Lebellia.holds(game.player.global_position) else BOUNDS
 		return (Vector2(p.x, p.z) - bounds.position) / bounds.size * size
@@ -37,7 +47,7 @@ func _painted() -> void:
 	var a := _to_map(Vector3(Biome.MAP.position.x, 0, Biome.MAP.position.y))
 	var b := _to_map(Vector3(Biome.MAP.end.x, 0, Biome.MAP.end.y))
 	var full := Rect2(a, b - a)
-	var seen := full.intersection(Rect2(Vector2.ZERO, size))
+	var seen := full.intersection(RealmAtlas.fit("chimecross",size) if whole and _realm_id()=="chimecross" else Rect2(Vector2.ZERO, size))
 	if not seen.has_area():
 		return
 	var tex := Biome.map_texture()
@@ -139,6 +149,68 @@ func _underroot_map(id:String)->void:
 	draw_arc(m,7.0,0,TAU,16,Color("#ffd84a"),2.0)
 	_dot(game.player.global_position,Color.WHITE,4.5)
 
+func _realm_map(id:String)->void:
+	draw_rect(Rect2(Vector2.ZERO,size),Color("243f53") if id=="cloudgrove" else Color("254d4e") if id=="willowmere" else Color("304a38"))
+	var districts:Array=RealmAtlas.CLOUD_DISTRICTS if id=="cloudgrove" else RealmAtlas.WILLOW_DISTRICTS if id=="willowmere" else RealmAtlas.HOME_DISTRICTS
+	if id=="chimecross":
+		_painted()
+	else:
+		if id=="cloudgrove":
+			for r in Cloudgrove.rects():_area(r,Color("8cbaa3"))
+		for row in districts:
+			_area(Rect2(row[1],row[2],row[3],row[4]),Color("7e937a") if row[5]=="wild" else Color("92b783"))
+		if id=="willowmere":
+			_area(Rect2(-76,-131,6,4),Color("b8a47d"))
+			for pair in [[-100,-75,"willowmere_reedgate"],[-100,-140,"willowmere_lilyglass"]]:
+				if not willow_chart_layouts.has(pair[2]):
+					willow_chart_layouts[pair[2]]=JSON.parse_string(FileAccess.get_file_as_string("res://content/regions/"+pair[2]+".json"))
+				var layout:Variant=willow_chart_layouts[pair[2]]
+				if not layout is Dictionary:continue
+				for ob in layout.get("objects",[]):
+					if ob.get("kind")!="box" or not ob.has("size") or not ob.has("position"):continue
+					var m:String=ob.get("material","")
+					if m not in ["path","water","cobble"] and not ob.get("solid",false):continue
+					var a:Array=ob.position
+					var s:Array=ob.size
+					_area(Rect2(float(pair[0])+a[0]-s[0]*.5,float(pair[1])+a[2]-s[2]*.5,s[0],s[2]),Color("427b87") if m=="water" else Color("c8b997") if m in ["path","cobble"] else Color("63594c"))
+			if whole:
+				# Skiff route is schematic; water gap is not traversable land.
+				draw_dashed_line(_to_map(Vector3(-100,0,-91.5)),_to_map(Vector3(-100,0,-121)),Color("d6c697"),2.0,5.0)
+	if whole:
+		var f:=RealmAtlas.fit(id,size)
+		var px:=clampi(int(size.x/82),9,13)
+		var use_legend:bool=f.position.x>110.0
+		for i in districts.size():
+			var row:Array=districts[i]
+			var p:=_to_map(Vector3(row[1]+row[3]*.5,0,row[2]+row[4]*.5))
+			var title:String=str(i+1) if use_legend else row[0]
+			var width:=font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+			if use_legend:
+				draw_circle(p,8.0,Color("344a49"))
+				var side_count:=ceili(districts.size()/2.0)
+				var legend_x:float=10.0 if i<side_count else f.end.x+10.0
+				var legend_y:float=28.0+(i%side_count)*23.0
+				draw_string(font,Vector2(legend_x,legend_y),str(i+1)+". "+str(row[0]),HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color("fff2cc"))
+			draw_string_outline(font,p-Vector2(width*.5,-px*.30),title,HORIZONTAL_ALIGNMENT_LEFT,-1,px,3,Color.BLACK)
+			draw_string(font,p-Vector2(width*.5,-px*.30),title,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color("fff2cc"))
+	if shows("services"):
+		for n in preload("res://scripts/items.gd").NPCS.values():_dot(n.at,Color("7affb0"),3.0)
+		if id=="willowmere":
+			for site in preload("res://scripts/willowmere.gd").SITES.values():_dot(Vector3(-100,0,-75)+site.at,Color("7affb0"),3.5)
+	if shows("danger"):
+		for e in game.enemies:
+			if e.alive:_dot(e.global_position,Color("ff6b5a"),3.0)
+		for d in Zones.DUNGEONS.values():_dot(d.door,Color("ddaaef"),3.5)
+	if shows("travel"):
+		for stone in game.WAYSTONES:_dot(game.WAYSTONES[stone],Color("c49cff"),3.5)
+		if id=="willowmere":
+			_dot(Vector3(-100,0,-60),Color("c49cff"),4.0)
+			_dot(Vector3(-100,0,-91.5),Color("c49cff"),4.0)
+			_dot(Vector3(-100,0,-121),Color("c49cff"),4.0)
+		if id=="cloudgrove":_dot(Cloudgrove.landing(),Color("c49cff"),4.0)
+	_dot(game.player.global_position,Color.WHITE,4.5)
+	if whole:draw_rect(Rect2(Vector2.ZERO,size),Color("c89a3a"),false,3.0)
+
 func _draw() -> void:
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var ur_id:=routes.at(game.player.global_position)
@@ -159,6 +231,10 @@ func _draw() -> void:
 		if shows("services"):
 			for n in Lebellia.layout().get("npcs",[]):_dot(Lebellia.at(float(n.x),float(n.z)),Color("ffe0a1"),3.0)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		return
+	var local_id:=_realm_id()
+	if local_id!="" and (whole or local_id!="chimecross"):
+		_realm_map(local_id)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))
 	_painted()

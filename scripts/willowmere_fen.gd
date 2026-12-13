@@ -37,7 +37,8 @@ static func gather(flags:Dictionary,id:String)->bool:
 	Items.add(flags,GATHERS[id].item,1)
 	return true
 static func holds(p:Vector3)->bool:
-	return absf(p.x-CENTRE.x)<=24.8 and absf(p.z-CENTRE.z)<=21.8
+	var local:=Vector2(p.x-CENTRE.x,p.z-CENTRE.z)
+	return (absf(local.x)<=24.8 and absf(local.y)<=21.8) or Rect2(23.4,8.2,7.2,5.6).has_point(local) or Rect2(29.4,2.4,19.2,17.2).has_point(local)
 static func landing()->Vector3:
 	return CENTRE+Vector3(0,0,19)
 static func state(flags:Dictionary)->Dictionary:
@@ -375,7 +376,7 @@ static func build(world:Node)->void:
 	if not Module.build(world,layout,func(x:float,y:float,z:float):return CENTRE+Vector3(x,y,z),mats,_tree,Cloud._landmark_label):
 		world._box(CENTRE+Vector3(0,-.5,0),Vector3(48,1,42),mats.grass)
 		push_warning("Fen layout unavailable; safe skiff remains")
-	world._box(CENTRE+Vector3(0,-1.05,0),Vector3(72,.08,62),mats.water)
+	world._box(CENTRE+Vector3(12,-1.05,0),Vector3(96,.08,62),mats.water)
 	# Vault threshold is a decorative arch, collision stays outside the walkable doorway.
 	var door:=CENTRE+Vector3(0,0,-17)
 	for x in [-2.1,2.1]:

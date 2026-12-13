@@ -12,6 +12,30 @@ var settlement_ambience := AudioStreamPlayer.new()
 var requested_bed := ""
 var active_bed := ""
 const SETTLEMENT_BEDS := {
+	"orchard":"res://art/ambience/orchard_wildscape.ogg",
+	"rimeshelf":"res://art/ambience/rimeshelf_wildscape.ogg",
+	"weeping":"res://art/ambience/weeping_wildscape.ogg",
+	"fogwood":"res://art/ambience/fogwood_wildscape.ogg",
+	"tower":"res://art/ambience/tower_wildscape.ogg",
+	"storm":"res://art/ambience/storm_wildscape.ogg",
+	"reedmarsh":"res://art/ambience/reedmarsh_wildscape.ogg",
+	"amber":"res://art/ambience/amber_wildscape.ogg",
+	"glasswater":"res://art/ambience/glasswater_wildscape.ogg",
+	"emberdeep":"res://art/ambience/emberdeep_wildscape.ogg",
+	"starfall":"res://art/ambience/starfall_wildscape.ogg",
+	"silent":"res://art/ambience/silent_wildscape.ogg",
+	"landing":"res://art/ambience/landing_wildscape.ogg",
+	"hushbell":"res://art/ambience/hushbell_wildscape.ogg",
+	"accord":"res://art/ambience/accord_wildscape.ogg",
+	"lumenwater":"res://art/ambience/lumenwater_wildscape.ogg",
+	"archive":"res://art/ambience/archive_wildscape.ogg",
+	"annex":"res://art/ambience/annex_wildscape.ogg",
+	"vault":"res://art/ambience/vault_wildscape.ogg",
+	"outerwatch":"res://art/ambience/outerwatch_wildscape.ogg",
+	"windgrass":"res://art/ambience/windgrass_wildscape.ogg",
+	"briarwood":"res://art/ambience/briarwood_wildscape.ogg",
+	"highwind":"res://art/ambience/highwind_wildscape.ogg",
+
 	"village":"res://art/ambience/village_restscape.ogg",
 	"lebellia":"res://art/ambience/lebellia_restscape.ogg",
 	"willowmere":"res://art/ambience/willowmere_restscape.ogg",
@@ -157,14 +181,76 @@ func _ambient(key := "village") -> AudioStreamWAV:
 			out.append(pad + sin(TAU * melody[k] * i / RATE) * 0.07 * env + sin(TAU * melody[k] * 2.0 * i / RATE) * 0.015 * env + extra)
 	return _wav(out, true)
 
+const WORLD_BEDS := {
+ "Orchard Boughs": "orchard",
+ "Rimeshelf": "rimeshelf",
+ "Weeping Roots": "weeping",
+ "Fogwood": "fogwood",
+ "Bell Tower": "tower",
+ "Storm Crown": "storm",
+ "Reedmarsh": "reedmarsh",
+ "Amber Fields": "amber",
+ "Glasswater Shore": "glasswater",
+ "Emberdeep": "emberdeep",
+ "Starfall Heights": "starfall",
+ "The Silent Root": "silent",
+ "Lower Survey Landing": "landing",
+ "Hushbell Hollow": "hushbell",
+ "Silt Accord": "accord",
+ "Lumenwater Trail": "lumenwater",
+ "Brass Archive": "archive",
+ "Mnemonic Annex": "annex",
+ "Lantern Vault": "vault",
+ "Great Plains — Outer Watch": "outerwatch",
+ "Windgrass Reach": "windgrass",
+ "Briarwood Commons": "briarwood",
+ "Highwind Ridge": "highwind",
+ "Hollow Belfry": "tower",
+ "Sunken Hollow": "reedmarsh",
+ "Amber Vault": "amber",
+ "Glass Caverns": "glasswater",
+ "Cinder Forge": "emberdeep",
+ "Skyroot Undercroft": "cloudgrove",
+ "Unrung Deep": "silent",
+ "Siltbound Vault": "lumenwater",
+ "The Drowsy Lily": "village",
+ "Bramble's Storeroom": "village",
+ "Tansy's Smithy": "emberdeep",
+ "Puddle's Brewhouse": "village",
+ "The Mill House": "village",
+ "Reedmarsh Lodge": "reedmarsh",
+ "Amber Lodge": "amber",
+ "Glasswater Lodge": "glasswater",
+ "Emberdeep Lodge": "emberdeep",
+ "Starfall Lodge": "starfall",
+ "Last Lantern Lodge": "silent",
+ "The Skyhall": "cloudgrove",
+ "Windwrights' Guild": "cloudgrove",
+ "The Perch Inn": "cloudgrove",
+ "Reeve's Cottage": "cloudgrove",
+ "Netmender's Cottage": "cloudgrove",
+ "Dewdrift Conservatory": "cloudgrove",
+ "Cloudbell Bellhouse": "cloudgrove",
+ "Kitefen Atelier": "cloudgrove",
+ "Zephyr Observatory": "starfall",
+ "Driftglass Archive": "cloudgrove",
+ "Sunleaf Tailor": "village",
+ "Moonweave Reading Room": "cloudgrove",
+ "Reedwatch House": "reedmarsh",
+ "Amber Seedbank": "amber",
+ "Silverwind Herbarium": "cloudgrove",
+ "Bellkeeper Cottage": "willowmere",
+ "Reedmarket Rest": "willowmere",
+ "Willow Archive": "willowmere"
+}
 static func settlement_bed_for(zone:String)->String:
 	match zone:
 		"Chimecross":return "village"
 		"Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall":return "lebellia"
 		"Willowmere":return "willowmere"
 		"Cloudgrove":return "cloudgrove"
-		"Rootside Refuge","Silt Accord":return "root_hearth"
-	return ""
+		"Rootside Refuge":return "root_hearth"
+	return WORLD_BEDS.get(zone,"")
 
 func set_region(zone: String) -> void:
 	requested_bed=settlement_bed_for(zone)

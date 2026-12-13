@@ -559,6 +559,7 @@ func _scenery() -> void:
 	# models placed by hand above
 	for body in find_children("*", "StaticBody3D", false, false):
 		important.append(Vector3((body as Node3D).position.x, 0, (body as Node3D).position.z))
+	preload("res://scripts/world_scenic_pockets.gd").surface(self,important,Lite.on())
 	scenery_builder.build(self, important)
 	if Lite.on():
 		for node in find_children("*", "GeometryInstance3D", true, false):

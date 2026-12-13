@@ -1,0 +1,35 @@
+extends SceneTree
+const A=preload("res://scripts/realm_atlas.gd")
+const Cloud=preload("res://scripts/cloudgrove.gd")
+const Fen=preload("res://scripts/willowmere_fen.gd")
+const Module=preload("res://scripts/region_module.gd")
+var passed:=0
+var failed:=0
+func check(ok:bool,label:String)->void:
+	if ok:passed+=1
+	else:failed+=1;push_error(label)
+func _initialize()->void:
+	check(A.CLOUD_DISTRICTS.size()==16,"all islands")
+	check(A.WILLOW_DISTRICTS.size()==3,"both wetland areas")
+	check(A.HOME_DISTRICTS.size()==6,"homeland districts")
+	for id in ["chimecross","cloudgrove","willowmere"]:
+		var rows:Array=A.HOME_DISTRICTS if id=="chimecross" else A.CLOUD_DISTRICTS if id=="cloudgrove" else A.WILLOW_DISTRICTS
+		for viewport in [Vector2(900,287),Vector2(400,300),Vector2(287,400)]:
+			var f:=A.fit(id,viewport)
+			check(Rect2(Vector2.ZERO,viewport).grow(.01).encloses(f),"aspect-fit viewport")
+			check(absf(f.size.aspect()-A.bounds(id).size.aspect())<.001,"no distorted coordinates")
+			for row in rows:
+				var pos:=Vector3(row[1]+row[3]*.5,0,row[2]+row[4]*.5)
+				check(f.has_point(A.project(id,pos,viewport)),"district visible "+row[0])
+				check(A.realm(pos)==id,"district classified "+row[0])
+	var layout:=Module.read("res://content/regions/willowmere_lilyglass.json")
+	check(not layout.is_empty(),"expanded layout accepted by original validator")
+	for i in range(107,137):
+		check(Cloud.walkable(Cloud.CENTRE.x+i,Cloud.CENTRE.z-3),"Larkglass connected walking line")
+	for i in range(21,48):
+		check(Fen.holds(Fen.CENTRE+Vector3(i,0,11)),"Sedgewater streamed connection")
+	check(not Cloud.walkable(Cloud.CENTRE.x+114,Cloud.CENTRE.z-7),"off-bridge sky void")
+	check(not Fen.holds(Fen.CENTRE+Vector3(27,0,0)),"off-boardwalk wetland void")
+	check(A.realm(Fen.CENTRE+Vector3(39,0,11))=="willowmere","annex overrides broad Cloud classifier")
+	print("REALM_ATLAS ",passed," passed; ",failed," failures")
+	quit(0 if failed==0 else 1)

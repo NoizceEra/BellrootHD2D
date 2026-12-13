@@ -35,7 +35,7 @@ func run()->void:
 	s._process(1.0)
 	check(s.active_bed=="village" and s.settlement_ambience.stream!=null,"Chimecross bed")
 	s.set_region("Orchard Boughs")
-	check(s.active_bed=="" and s.settlement_ambience.stream==null,"same-theme exit clears bed")
+	check(s.active_bed=="orchard" and s.settlement_ambience.stream!=null,"same-theme exit selects orchard bed")
 	s.set_region("Chimecross")
 	check(s.active_bed=="village","same-theme reentry restores bed")
 	var previous:AudioStream=s.settlement_ambience.stream

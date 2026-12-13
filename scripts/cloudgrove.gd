@@ -19,6 +19,7 @@ const ISLES := [
 	Rect2(-11, -56, 22, 14), # Zephyr Observatory
 	Rect2(64, -11, 16, 14),  # Driftglass Quay
 	Rect2(88, -14, 22, 22),  # Silverwind Gardens
+	Rect2(118, -12, 20, 20), # Larkglass Reach, new scenic island
 ]
 ## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
 const FRONTIER := Rect2(16, -74, 26, 24)
@@ -28,7 +29,7 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4)]
 ## The wild islands, north of the village and of the garden.
 const WILDS := [Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
@@ -220,6 +221,23 @@ static func build_steps(world: Node) -> Array[Callable]:
 	)
 	steps.append(func():
 		preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"cloudgrove",preload("res://scripts/lite.gd").on())
+	)
+	steps.append(func():
+		# New island ground and protective edge rails are built by the canonical rects loop.
+		world._box(at.call(128,0.025,-3),Vector3(16,.05,2.6),m.cobble)
+		for p in [Vector2(121,-9),Vector2(135,-9),Vector2(122,5),Vector2(135,5)]:
+			_tree(world,at.call(p.x,0,p.y),Color("bbd8df"))
+		for x in [124.0,132.0]:
+			world._box(at.call(x,.22,1.2),Vector3(1.65,.44,.6),m.wood)
+			world._cyl(at.call(x,.73,2.0),.19,.34,.42,gold,8)
+		var posts:Material=white
+		for x in [126.0,130.0]:
+			world._cyl(at.call(x,.82,-8),.07,.11,1.64,posts,8)
+			world._cyl(at.call(x,1.66,-8),.14,.27,.28,gold,8)
+		world._box(at.call(128,1.82,-8),Vector3(4.35,.12,.18),blue)
+		for x in [126.8,128.0,129.2]:
+			world._cyl(at.call(x,1.46,-8),.07,.16,.32,gold,8)
+		_landmark_label(world,at.call(128,2.0,-7),"Larkglass Reach")
 	)
 	return steps
 

@@ -817,6 +817,11 @@ func _build_overlays() -> void:
 			atlas_note.text="Travel chart • "+id.capitalize()
 			bigmap.queue_redraw(),88.0)
 		b.custom_minimum_size.y=44
+	var scope:=_button(filters,"Homeland",func():
+		bigmap.local_atlas=not bigmap.local_atlas
+		atlas_note.text="Homeland chart" if bigmap.local_atlas else "Travel chart"
+		bigmap.queue_redraw(),96.0)
+	scope.custom_minimum_size.y=44
 	_pin(map_legend, 0.5, 0.5, Vector2(0, 132))
 	map_legend.visible = false
 	map_close = _button(null, "X", func(): _show_map(false), 56.0)
