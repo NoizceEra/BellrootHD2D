@@ -105,3 +105,5 @@ static func build(world:Node,id:String,c:Vector3)->void:
 	# Narrow shallow visual inlays, not collision barriers; leave two open combat approaches.
 	for x in [-2.1,2.1]:
 		world._box(c+Vector3(x,.022,0),Vector3(.10,.035,5.2),light)
+
+	preload("res://scripts/bark_room_ecology.gd").attach(world as Node3D,id,c,preload("res://scripts/lite.gd").on())

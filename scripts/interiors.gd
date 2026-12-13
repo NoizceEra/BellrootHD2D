@@ -4,6 +4,7 @@ extends RefCounted
 const LodgeLife := preload("res://scripts/lodge_life.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
+const Ecology:=preload("res://scripts/bark_room_ecology.gd")
 const Bark:=preload("res://scripts/bark_caverns.gd")
 const Residents:=preload("res://scripts/hinterland_residents.gd")
 const HiddenSites:=preload("res://scripts/hinterland_sites.gd")
@@ -209,6 +210,8 @@ static func action(game: Node) -> Array:
 		for n in Bark.ROOMS[inside].links.size():
 			if p.distance_to(Bark.exit_spot(centre(inside),n))<1.2:return ["bark_exit",inside,n]
 		if Bark.TRADERS.has(inside) and p.distance_to(Bark.trade_spot(centre(inside)))<1.1:return ["bark_trade",inside]
+		for i in 2:
+			if not Ecology.key(inside,i) in game.flags.chests and p.distance_to(Ecology.spot(centre(inside),i))<1.05:return ["bark_gather",inside,i]
 		if p.distance_to(Bark.cache(centre(inside)))<1.3:return ["bark_cache",inside]
 		return []
 	for id in Bark.ROOMS:
@@ -250,6 +253,7 @@ static func prompt(game: Node) -> String:
 		return ""
 	if a[0]=="bark_enter":return "[E]  Enter "+LIST[a[1]].name
 	if a[0]=="bark_exit":return "[E]  Return to "+LIST[Bark.ROOMS[a[1]].links[a[2]]].name
+	if a[0]=="bark_gather":return "[E]  Gather "+Ecology.resource_name(a[1],a[2])
 	if a[0]=="bark_trade":
 		var trader:Dictionary=Bark.TRADERS[a[1]]
 		return "[E]  Buy "+Bark.Items.ITEMS[trader.item].name+" ("+str(trader.price)+" Chimes)"
@@ -277,6 +281,8 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"bark_gather":
+			return Ecology.gather(game,id,a[2],centre(id))
 		"bark_trade":
 			return Bark.trade(game,id)
 		"bark_cache":

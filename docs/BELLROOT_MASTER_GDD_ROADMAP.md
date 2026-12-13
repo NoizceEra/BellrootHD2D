@@ -324,3 +324,7 @@ Three optional combat chambers, six regional encounters and three guarded caches
 ## 2026-12-13 - Roots Beneath Roots
 
 Six new cavern/sanctuary rooms, nine additional bidirectional edges, six encounters, three wildlife nests and three fixed traders. See docs/ROOTS_BENEATH_ROOTS_2026_12_13.md. 259 new isolated assertions, 774 regression assertions. Release acceptance remains open.
+
+## 2026-12-13 - Living Roots
+
+Nine underground ecology profiles, 18 one-time material nodes, three original 40-second environmental loops. See docs/LIVING_ROOTS_ECOLOGY_2026_12_13.md. 1682 isolated assertions; production HOLD until full release gates pass.

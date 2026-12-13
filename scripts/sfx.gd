@@ -12,6 +12,9 @@ var settlement_ambience := AudioStreamPlayer.new()
 var requested_bed := ""
 var active_bed := ""
 const SETTLEMENT_BEDS := {
+	"seedways":"res://art/ambience/seedways_rootscape.ogg",
+	"celestial_works":"res://art/ambience/celestial_works_rootscape.ogg",
+	"submerged_histories":"res://art/ambience/submerged_histories_rootscape.ogg",
 	"orchard":"res://art/ambience/orchard_wildscape.ogg",
 	"rimeshelf":"res://art/ambience/rimeshelf_wildscape.ogg",
 	"weeping":"res://art/ambience/weeping_wildscape.ogg",
@@ -182,16 +185,16 @@ func _ambient(key := "village") -> AudioStreamWAV:
 	return _wav(out, true)
 
 const WORLD_BEDS := {
-	"Bramble Memory Archive":"weeping",
-	"Starweft Sunken Orrery":"starfall",
-	"Shellsong Ancient Cistern":"lumenwater",
-	"Wickbun Sanctuary":"village",
-	"Starpip Observatory Nest":"cloudgrove",
-	"Inknewt Quiet Pool":"willowmere",
+	"Bramble Memory Archive":"seedways",
+	"Starweft Sunken Orrery":"celestial_works",
+	"Shellsong Ancient Cistern":"submerged_histories",
+	"Wickbun Sanctuary":"seedways",
+	"Starpip Observatory Nest":"celestial_works",
+	"Inknewt Quiet Pool":"submerged_histories",
 
-	"Seedroot Burrow":"weeping",
-	"Starweft Echo Vault":"starfall",
-	"Shellsong Flood Grotto":"lumenwater",
+	"Seedroot Burrow":"seedways",
+	"Starweft Echo Vault":"celestial_works",
+	"Shellsong Flood Grotto":"submerged_histories",
 	"Bramblebrook Keeper's Cabin":"village",
 	"Cloverbell Seed Pavilion":"village",
 	"Oldroot Wayside Shrine":"village",

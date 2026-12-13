@@ -17,7 +17,7 @@ func run()->void:
 		var stream:=load(S.SETTLEMENT_BEDS[key]) as AudioStreamOggVorbis
 		check(stream!=null,"import "+key)
 		if stream!=null:
-			check(absf(stream.get_length()-(32.0 if S.SETTLEMENT_BEDS[key].ends_with("_wildscape.ogg") else 48.0))<.2,"duration")
+			check(absf(stream.get_length()-(32.0 if S.SETTLEMENT_BEDS[key].ends_with("_wildscape.ogg") else 40.0 if S.SETTLEMENT_BEDS[key].ends_with("_rootscape.ogg") else 48.0))<.2,"duration")
 	for zone in ["Chimecross","Cloudgrove","Willowmere","Lebellia","Rootside Refuge"]:
 		check(S.settlement_bed_for(zone)!="","settlement retained")
 	check(S.settlement_bed_for("invalid region")=="","unknown safe fallback")
