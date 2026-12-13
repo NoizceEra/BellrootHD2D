@@ -1178,7 +1178,11 @@ func run() -> void:
 	var house_before: Dictionary = game.flags.get("renaissance",{}).duplicate(true)
 	var house_coins: int = game.flags.coins
 	var Ren = preload("res://scripts/renaissance_journeys.gd")
+	var direct_count:=0
 	for room in Rooms.LIST:
+		# Hidden rooms have recovery coordinates, not exterior entrances.
+		if Rooms.HiddenSites.PASSAGES.has(room) or Rooms.Bark.ROOMS.has(room):continue
+		direct_count+=1
 		game.player.global_position = Rooms.LIST[room].door + Vector3(0, 0, 0.3)
 		for e in game.enemies:
 			e.target = null
@@ -1198,7 +1202,32 @@ func run() -> void:
 		rooms_ok = rooms_ok and went
 	game.flags.renaissance = house_before
 	game.flags.coins = house_coins
-	check(rooms_ok, "every building can be entered and left")
+	check(rooms_ok and direct_count==41, "every exterior building can be entered and left")
+	var hidden_ok:=true
+	var hidden_count:=0
+	for room in Rooms.HiddenSites.PASSAGES:
+		var links:Array=Rooms.HiddenSites.PASSAGES[room]
+		for i in 2:
+			game.dungeon._move(Rooms.root_stair(links[i]))
+			for e in game.enemies:e.target=null
+			var entered:bool=Rooms.interact(game) and Rooms.at(game.player.global_position)==room
+			game.player.global_position=Rooms.root_exit(room,1-i)
+			var exited:bool=Rooms.interact(game) and Rooms.at(game.player.global_position)==links[1-i]
+			hidden_ok=hidden_ok and entered and exited
+			hidden_count+=1
+	check(hidden_ok and hidden_count==6,"all hidden root passages work in both directions")
+	var caverns_ok:=true
+	var cavern_edges:=0
+	for room in Rooms.Bark.ROOMS:
+		var links:Array=Rooms.Bark.ROOMS[room].links
+		for i in links.size():
+			game.dungeon._move(Rooms.Bark.exit_spot(Rooms.centre(room),i))
+			for e in game.enemies:e.target=null
+			var reached:bool=Rooms.interact(game) and Rooms.at(game.player.global_position)==links[i]
+			caverns_ok=caverns_ok and reached
+			cavern_edges+=1
+	check(caverns_ok and cavern_edges==24,"every cavern exit reaches its authored destination")
+	game.dungeon._move(was)
 	game.player.global_position = Rooms.rest_spot("inn")
 	game.player.hp = 1.0
 	check(Rooms.interact(game) and game.player.hp == game.player.max_hp, "resting at the inn restores the party")
@@ -1258,6 +1287,7 @@ func run() -> void:
 	var cg_goals := {}
 	var cg_rooms2 = load("res://scripts/interiors.gd")
 	for room in cg_rooms2.LIST:
+		if cg_rooms2.HiddenSites.PASSAGES.has(room) or cg_rooms2.Bark.ROOMS.has(room):continue
 		if cg_sky.holds(cg_rooms2.LIST[room].door):
 			cg_goals[room] = [cg_rooms2.LIST[room].door, 1.4]
 	for id in cg_people:
@@ -1268,7 +1298,7 @@ func run() -> void:
 			cg_cut_off.append(id)
 	if not cg_cut_off.is_empty():
 		print("unreachable in Cloudgrove: ", cg_cut_off)
-	check(cg_goals.size() == 29 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
+	check(cg_goals.size() == 32 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
 	check(["luma", "finch", "mira", "bellin", "aster"].all(func(n): return cg_sky.walkable(cg_people[n].at.x, cg_people[n].at.z)), "five new Cloudgrove townsfolk stand on walkable islands")
 	var cloud_walks_valid := true
 	for id in ["luma", "bellin", "finch", "aster", "mira"]:
@@ -1278,7 +1308,7 @@ func run() -> void:
 			cloud_walks_valid = cloud_walks_valid and cg_sky.walkable(point.x, point.z)
 	check(cloud_walks_valid, "five Cloudgrove residents have fully walkable daily routes")
 	var echoes = load("res://scripts/sky_secrets.gd")
-	check(echoes.SITES.size() == 5 and echoes.valid_positions(), "five disputed sky records are on walkable Cloudgrove islands")
+	check(echoes.SITES.size() == 8 and echoes.valid_positions(), "all eight disputed sky records are on walkable Cloudgrove islands")
 	var echo_flags := {"chests": []}
 	var echo_unique := true
 	for id in echoes.SITES:
@@ -1287,11 +1317,11 @@ func run() -> void:
 		echo_unique = echo_unique and not echoes.discover(echo_flags, id).is_empty()
 		echo_unique = echo_unique and echoes.nearby(site.at, echo_flags) == ""
 		echo_unique = echo_unique and echoes.discover(echo_flags, id).is_empty()
-	check(echo_unique and echoes.discovered(echo_flags).size() == 5, "sky records can be found once, persist and cannot pay twice")
+	check(echo_unique and echoes.discovered(echo_flags).size() == 8, "sky records can be found once, persist and cannot pay twice")
 	check(["luma", "bellin", "finch", "aster", "mira"].all(func(id): return echoes.keeper_response(echo_flags, id) != ""), "five sky keepers acknowledge recovered local histories")
 	check(echoes.keeper_response({"chests": []}, "mira") == "", "sky keepers do not spoil undiscovered histories")
 	check(echoes.discovered({"chests": []}).is_empty() and echoes.discovered({}).is_empty(), "new saves and old saves hide undiscovered sky histories")
-	check(game.sky_secret_nodes.size() == 5 and game.sky_secret_nodes.keys().all(func(id): return is_instance_valid(game.sky_secret_nodes[id])), "each sky record has a visible in-world marker")
+	check(game.sky_secret_nodes.size() == 8 and game.sky_secret_nodes.keys().all(func(id): return is_instance_valid(game.sky_secret_nodes[id])), "each sky record has a visible in-world marker")
 	var moments = load("res://scripts/world_moments.gd")
 	check(moments.valid_sites(), "historical clue trails and village events belong to their authored regions")
 	var trace_flags: Dictionary = {"chests": [], "bag": {"feather": 4, "kite_silk": 4}, "community_gatherings": {}}

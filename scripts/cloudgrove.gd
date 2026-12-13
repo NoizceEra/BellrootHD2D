@@ -79,7 +79,8 @@ static func apply(world: Node, choice: String) -> void:
 
 static func holds(p: Vector3) -> bool:
 	# All authored sky islands lie east of x=-30. Reserve the far west for Willowmere.
-	return p.z < -110.0 and p.x > -70.0
+	# Willowmere extends eastward into the old broad sky bounds.
+	return p.z < -110.0 and p.x > -70.0 and not load("res://scripts/willowmere_fen.gd").holds(p)
 
 static func landing() -> Vector3:
 	return CENTRE + Vector3(0, 0, 15)
