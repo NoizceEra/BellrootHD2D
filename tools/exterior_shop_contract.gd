@@ -18,7 +18,7 @@ func _run()->void:
 	check(S.circuit_xp(50,999)==0,"completed ledger cannot reward")
 	for ending in ["preserve","share"]:
 		var flags:Dictionary={"coins":1000,"bag":{},"quests":{"m24_lantern":{"n":1,"done":true}},"testimonies":["lebellia_charter","lebellia_council","lebellia_records"],"underroot_charter":{"schema":"underroot-charter-v1","accepted":true},"underroot_unaa":{"schema":1,"records":["boot","accord_ledger","memorial_register","annex_index"]},"underroot_act":{"schema":1,"stage":4,"choice":ending}}
-		check(not S.camp_valid(F.ID,flags),"no camp before first contact")
+		check(S.camp_valid(F.ID,flags),"eligible Vault can resume at Outer Watch before first contact")
 		flags[F.KEY]={"schema":1,"records":["fox_scout"]}
 		check(S.camp_valid(F.ID,flags) and not S.camp_valid(W.ID,flags),"first contact resume only")
 		check(S.offers(flags,F.ID).is_empty(),"local story prerequisite for shop")

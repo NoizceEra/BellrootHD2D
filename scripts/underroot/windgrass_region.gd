@@ -47,7 +47,7 @@ static func build(lite:bool)->Node3D:
 		P.box(n,Vector3(-28+i*.9,.45,14.8),Vector3(.8,.9,.8),wood)
 		P.cylinder(n,Vector3(-26+i*.9,.45,17),.38,.42,.9,wood)
 	H.label(n,Vector3(-22,2.8,14),"Fox Courier Station")
-	actor(n,Vector3(-22,0,7),"fox_rowan_courier_cap_wand","Courier")
+	actor(n,Vector3(-22,0,7),"fox_rowan_festival_circlet_crook","Aster • Road Courier")
 	# Tall lookout with crossed braces and a clear approach.
 	for x in [1.5,6.5]:
 		for z in [-18,-15]:

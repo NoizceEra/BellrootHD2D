@@ -243,7 +243,7 @@ func _campaign_epilogue()->void:
 	var sub:=_text(body,pages.subtitle,18,Color("bfe8c0"),width)
 	sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	hud.divider(body)
-	_text(body,"Rowan • Outer Watch",17,Color("ffe08a"),width)
+	_text(body,"The Eastern Waystation • Great Plains",17,Color("ffe08a"),width)
 	for key in ["welcome","reflection","choice","closing"]:
 		_text(body,pages[key],16,Color("f4ead4"),width)
 	hud.divider(body)
@@ -1458,7 +1458,12 @@ func _expeditions() -> void:
 			hud.divider(body)
 		elif plains.eligible(game.flags):
 			hud._heading(body,"WORLD TREE SAGA — FINAL CHAPTER",17,Color("ffe08a"))
-			_text(body,"The Great Plains: meet the Outer Watch, survey Windgrass Reach and confirm the waystation.",14,Color("f4ead4"),340.0)
+			var chapter=preload("res://scripts/underroot/plains_chapter.gd")
+			var recorded:Array=chapter.records(game.flags)
+			_text(body,"The Great Plains — %d/7 story reports" % recorded.size(),16,Color("ffe08a"),340.0)
+			for id in chapter.F.ORDER+chapter.W.ORDER:
+				_text(body,("Done: " if id in recorded else "Next: " if id==chapter.next_id(game.flags) else "Later: ")+chapter.task(id),14,Color("bfe8c0") if id in recorded else Color("f4ead4"),340.0)
+			_text(body,"Regional commissions are optional. Finish the lantern-road survey to conclude the main story.",14,Color("d7c6ab"),340.0)
 			hud.divider(body)
 		elif Lebellia.Story.M24.complete(game.flags):
 			hud._heading(body,"WORLD TREE SAGA — NEXT CHAPTER",17,Color("ffe08a"))

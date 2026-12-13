@@ -88,8 +88,8 @@ static func build(lite:bool)->Node3D:
 	P.cylinder(n,Vector3(-12,.36,14),.42,.58,.48,P.material(Color("#ef9a4a"),.7),8)
 	P.box(n,Vector3(-7,.65,15),Vector3(3.0,.18,1.4),timber)
 	H.label(n,Vector3(-15,3.5,14),"Fox Frontier Camp")
-	_sprite(n,Vector3(-14,0,6),"fox_rowan_courier_cap_wand","Fox Scout")
-	_sprite(n,Vector3(28,0,-6),"fox_rowan_courier_cap_wand","Fox Keeper")
+	_sprite(n,Vector3(-14,0,6),"fox_rowan_courier_cap_wand","Rowan • Road Scout")
+	_sprite(n,Vector3(28,0,-6),"fox_rowan_woodland_flowers_sword","Sable • Lantern Keeper")
 	_sprite(n,Vector3(-8,0,15),"turtle_talla","Visiting turtle quartermaster",.95)
 
 	# Owl lookout: a raised but non-enterable landmark beside a clear road spur.

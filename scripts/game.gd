@@ -683,7 +683,7 @@ func plains_travel(outward:bool)->bool:
 	if not world.region_stream.live.has(destination):return false
 	hud.close_menus()
 	dungeon._move(plains.ARRIVAL if outward else plains.VAULT_EXIT)
-	hud.toast("Beyond the World Tree — the exterior adventure begins" if outward else "Return to the Lantern Vault")
+	hud.toast("Chapter V — The Great Plains" if outward else "Return to the Lantern Vault")
 	return true
 
 func windgrass_allowed()->bool:
@@ -788,7 +788,8 @@ func windgrass_interact()->bool:
 			hud.dialog_panel.hide()
 			hud.windows.open("campaign_epilogue")
 			return true
-	hud.show_dialog({"courier":"Fox courier","owl_watch":"Owl watch liaison","waystation":"Waystation automaton"}[id],w.speech(id,flags))
+	var chapter=preload("res://scripts/underroot/plains_chapter.gd")
+	hud.show_dialog(chapter.speaker(id),w.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags))
 	return true
 
 func exterior_services_allowed()->bool:
@@ -901,7 +902,8 @@ func plains_interact()->bool:
 			return true
 		if id=="fox_scout" and plains.first_contact(flags):
 			hud.toast("Final chapter — The Great Plains")
-	hud.show_dialog({"fox_scout":"Fox road scout","owl_liaison":"Owl liaison","automaton_watch":"Outer Watch automaton","fox_keeper":"Fox lantern keeper"}[id],plains.speech(id,flags))
+	var chapter=preload("res://scripts/underroot/plains_chapter.gd")
+	hud.show_dialog(chapter.speaker(id),plains.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags))
 	return true
 
 func plains_sync_exit()->void:
@@ -1915,10 +1917,10 @@ func quest_info() -> Array:
 		if id!="" and exterior_allowed(id):return exterior.goal(flags,id)
 		if wind.holds(player.global_position) and windgrass_allowed():
 			if exterior_allowed(exterior.ids()[0]):return ["Beyond the Plains","Follow the road into Briarwood Commons",wind.CENTER+Vector3(45,0,0)]
-			return ["The Eastern Lantern Road",wind.objective(flags),wind.goal(flags)]
+			return ["Chapter V — The Great Plains",wind.objective(flags),wind.goal(flags)]
 		if plains.holds(player.global_position):
-			if windgrass_allowed():return ["The Eastern Lantern Road","Follow the road into Windgrass Reach",wind.FRONTIER_EXIT]
-			return ["Beyond the World Tree",plains.objective(flags),plains.goal(flags)]
+			if windgrass_allowed():return ["Chapter V — The Great Plains","Follow the road into Windgrass Reach",wind.FRONTIER_EXIT]
+			return ["Chapter V — The Great Plains",plains.objective(flags),plains.goal(flags)]
 		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
 		if region!="":return vault_goal(region)
 	if started and is_instance_valid(player) and navigator_enabled() and navigator.mode!="archive" and navigator_zone()!="":
@@ -2025,13 +2027,13 @@ func nearby_prompt() -> String:
 			if wind.holds(player.global_position):
 				if player.global_position.distance_to(wind.ARRIVAL)<=1.8:return "[E]  Return to Outer Watch"
 				var contact:String=wind.at_site(player.global_position)
-				if contact!="":return "[E]  Speak to "+contact.replace("_"," ").capitalize()
+				if contact!="":return "[E]  Speak to "+preload("res://scripts/underroot/plains_chapter.gd").speaker(contact)
 				return ""
 		if player.global_position.distance_to(plains.VAULT_EXIT)<=1.8:return "[E]  Beyond the World Tree"
 		if plains.holds(player.global_position):
 			if player.global_position.distance_to(plains.ARRIVAL)<=1.8:return "[E]  Return to Lantern Vault"
 			var site:String=plains.at_site(player.global_position)
-			if site!="":return "[E]  Speak to "+site.replace("_"," ").capitalize()
+			if site!="":return "[E]  Speak to "+preload("res://scripts/underroot/plains_chapter.gd").speaker(site)
 			return ""
 	var lead:=navigator_lead()
 	if lead!="":return "[E]  Preserve "+ROADS.RECORDS[lead].title

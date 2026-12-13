@@ -73,13 +73,14 @@ static func speech(site_id: String, flags: Dictionary) -> String:
 		return ""
 	match site_id:
 		"fox_scout":
-			return "Easy, traveler. You have come out beneath the World Tree into the Great Plains. I am Rowan, a road scout. The Lantern Vault has opened a long-forgotten crossing. Welcome to the Outer Watch."
+			return "Easy, traveler. You have come out beneath the World Tree into the Great Plains. I am Rowan, a fox road scout. See that tree against the sky? To us it is a landmark; to you it was the whole horizon. The Lantern Vault has opened a long-forgotten crossing. You are welcome at our watch. Speak with the owl liaison; we keep these roads together."
 		"owl_liaison":
-			return "The owls knew these ways continued beyond the roots. Turtles and owls protect the interior; here, owls, foxes and automatons share the outer watch."
+			return "The owls knew these ways continued beyond the roots. Turtles and owls protect the interior; here, owls, foxes and automatons share the outer watch. Not every traveler knows every road, and a record is not the same as an explanation. Your account of the four restored bells matters. Bring UNAA-XII to the automaton watch so we can compare the old crossing with the road we maintain."
 		"automaton_watch":
-			return "UNAA-XII can map the safe route. The lanterns guide travellers between the watch posts. UNAA-XII, synchronize our route marker."
+			var choice:String="The witness copy you prepared can help others compare the record." if flags.underroot_act.choice=="share" else "The record you preserved with UNAA-XII can help us compare the route."
+			return "UNAA-XII, compare our route marker with the Vault transcription. The western lantern agrees. "+choice+" We cannot yet explain every signal or the meaning of XII. Ask Sable about the eastern road."
 		"fox_keeper":
-			return "The next lantern road leads east, through the windgrass. Keep to the markers. The old waterway, signal and ledger observations may still be worth comparing."
+			return "I am Sable, lantern keeper. Fox couriers carry messages, supplies and news between these posts. No one keeps this road alone. Follow the east gate into Windgrass Reach, find Aster at the courier station, then compare the signal at the owl tower. Finish at the eastern waystation so the crossing can be recorded as one continuous route."
 	return ""
 
 static func objective(flags: Dictionary) -> String:
@@ -89,7 +90,7 @@ static func objective(flags: Dictionary) -> String:
 	if state is Dictionary and valid(state, flags):
 		var count: int = state.records.size()
 		if count == ORDER.size():
-			return "First contact complete — follow the eastern lantern road"
+			return "Outer Watch recorded — follow the eastern lantern road"
 		return "Meet " + _site_name(ORDER[count])
 	return "Meet the fox scout beyond the World Tree"
 

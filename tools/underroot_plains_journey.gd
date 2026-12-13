@@ -2,6 +2,9 @@ extends SceneTree
 const Main=preload("res://main.tscn")
 const S=preload("res://scripts/underroot/great_plains_story.gd")
 const W=preload("res://scripts/underroot/windgrass_story.gd")
+const Chapter=preload("res://scripts/underroot/plains_chapter.gd")
+const Complete=preload("res://scripts/underroot/campaign_completion.gd")
+const Services=preload("res://scripts/underroot/exterior_services.gd")
 const Store=preload("res://scripts/save_store.gd")
 var g:Node
 var checks:=0
@@ -16,14 +19,17 @@ func walk(at:Vector3)->bool:
 	var deadline:=Time.get_ticks_msec()+16000
 	while g.player.global_position.distance_to(at)>1.15 and Time.get_ticks_msec()<deadline:
 		var d:Vector3=at-g.player.global_position
-		g.player.forced_input=Vector2(d.x,d.z).normalized()
+		var touch:bool=OS.get_environment("BELLROOT_QA_TOUCH")=="1"
+		g.player.forced_input=Vector2.ZERO if touch else Vector2(d.x,d.z).normalized()
+		g.player.touch_input=Vector2(d.x,d.z).normalized() if touch else Vector2.ZERO
 		await physics_frame
 	g.player.forced_input=Vector2.ZERO
+	g.player.touch_input=Vector2.ZERO
 	return g.player.global_position.distance_to(at)<=1.15
 func _run()->void:
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):quit(2);return
-	root.size=Vector2i(926,428)
+	root.size=Vector2i(390,720) if OS.get_environment("BELLROOT_QA_TOUCH")=="1" else Vector2i(1280,720)
 	var main:Node=Main.instantiate()
 	root.add_child(main)
 	await process_frame
@@ -44,7 +50,7 @@ func _run()->void:
 	g.flags.underroot_unaa={"schema":1,"records":["boot","accord_ledger","memorial_register","annex_index"]}
 	g.flags.underroot_act={"schema":1,"stage":3,"choice":""}
 	check(not g.plains_allowed(),"unfinished Vault denies exterior")
-	g.flags.underroot_act={"schema":1,"stage":4,"choice":"share" if "--share" in OS.get_cmdline_user_args() else "preserve"}
+	g.flags.underroot_act={"schema":1,"stage":4,"choice":"share" if "--share" in OS.get_cmdline_user_args() or OS.get_environment("BELLROOT_QA_CHOICE")=="share" else "preserve"}
 	check(g.plains_allowed(),"completed Vault grants candidate exterior")
 	check(g.world.region_stream.registry.enable_underroot_preview(),"registry enabled")
 	g.world.region_stream.ensure("underroot_vault")
@@ -63,6 +69,19 @@ func _run()->void:
 	check(g.world.region_stream.live.has(S.ID),"frontier streamed")
 	check(g.zone_at(g.player.global_position)==S.NAME,"frontier zone")
 	check(not g.windgrass_allowed(),"Windgrass locked before first contact")
+	check(Chapter.count(g.flags)==0 and Chapter.next_id(g.flags)=="fox_scout","chapter opens at zero")
+	check(not g.exterior_allowed("briarwood_commons"),"Outer Realms gated")
+	check(g.save_game(),"precontact checkpoint")
+	check(Store.read(g.save_path).flags.get(Services.CAMP_KEY)==S.ID,"precontact safe camp saved")
+	check(g.load_game() and g.player.global_position.distance_to(Services.camp_point(S.ID))<.1,"precontact resume at safe arrival")
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+	check(await walk(S.CENTER+S.SITES.owl_liaison),"walk to out-of-order liaison")
+	g.interact()
+	await process_frame
+	check(Chapter.count(g.flags)==0 and g.hud.dialog_panel.visible,"out-of-order no record, guidance shown")
+	g.interact()
+	await process_frame
 	var before:Dictionary=g.flags.bag.duplicate(true)
 	var coins:int=g.flags.coins
 	for id in S.ORDER:
@@ -71,6 +90,8 @@ func _run()->void:
 		g.interact()
 		await process_frame
 		check(id in g.flags.get(S.KEY,{}).get("records",[]),"record "+id)
+		check(Chapter.count(g.flags)==S.ORDER.find(id)+1 and not Complete.complete(g.flags),"chapter progress "+id)
+		check(g.hud.windows.mode!="campaign_epilogue","no premature ending "+id)
 		check(g.hud.dialog_panel.visible,"dialogue "+id)
 		g.interact()
 		await process_frame
@@ -88,18 +109,37 @@ func _run()->void:
 	check(W.holds(g.player.global_position),"arrive Windgrass Reach")
 	check(g.world.region_stream.live.has(W.ID) and not g.world.region_stream.live.has(S.ID),"new region streamed, old evicted")
 	check(g.zone_at(g.player.global_position)==W.NAME,"Windgrass zone")
+	check(g.save_game() and g.load_game() and g.player.global_position.distance_to(Services.camp_point(W.ID))<.1,"Windgrass safe resume")
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
 	for id in W.ORDER:
 		check(await walk(W.CENTER+W.SITES[id]),"walk to "+id)
 		check(g.nearby_prompt().contains("Speak"),"visible eastern prompt "+id)
 		g.interact()
 		await process_frame
 		check(id in g.flags.get(W.KEY,{}).get("records",[]),"eastern record "+id)
-		check(g.hud.dialog_panel.visible,"eastern dialogue "+id)
-		g.interact()
-		await process_frame
+		check(Chapter.count(g.flags)==5+W.ORDER.find(id),"chapter progress "+id)
+		if id=="waystation":
+			check(Complete.complete(g.flags) and g.hud.windows.mode=="campaign_epilogue" and g.hud.windows.visible,"ending opens after final report")
+			var next:Button
+			for b in g.hud.windows.find_children("*","Button",true,false):
+				if b.text=="Continue exploring":next=b
+			check(is_instance_valid(next),"continue exploring control")
+			if is_instance_valid(next):next.pressed.emit()
+			await process_frame
+			check(not g.hud.windows.visible,"ending dismisses")
+		else:
+			check(not Complete.complete(g.flags) and g.hud.dialog_panel.visible,"eastern dialogue "+id)
+			g.interact()
+			await process_frame
 	check(g.flags.get(W.KEY,{}).get("records",[])==W.ORDER,"three eastern route records")
 	check(Store.read(g.save_path).get("flags",{}).get(W.KEY,{}).get("records",[])==W.ORDER,"persist eastern route report")
 	check(g.flags.bag==before and g.flags.coins==coins,"ordinary economy unchanged")
+	check(g.exterior_allowed("briarwood_commons") and Complete.complete(Store.read(g.save_path).flags),"durable handoff eligibility; no exterior travel")
+	check(g.load_game() and Complete.complete(g.flags),"completed chapter reload")
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+	check(g.hud.windows.mode!="campaign_epilogue","reload never forces ending")
 	check(await walk(W.ARRIVAL),"walk Windgrass return gate")
 	g.interact()
 	await physics_frame
@@ -113,6 +153,13 @@ func _run()->void:
 	check(g.player.global_position.distance_to(S.VAULT_EXIT)<1.5,"actual Vault return")
 	check(not g.world.region_stream.live.has(S.ID),"frontier unloaded")
 	Engine.time_scale=1.0
+	main.process_mode=Node.PROCESS_MODE_DISABLED
+	g.sfx.music_on=false
+	g.sfx.set_process(false)
+	for child in main.find_children("*","AudioStreamPlayer",true,false):
+		child.stop()
+		child.stream=null
+	await create_timer(.25).timeout
 	main.queue_free()
 	await process_frame
 	print("PLAINS_AND_WINDGRASS_JOURNEY %d checks, %d failures" % [checks,failures])
