@@ -11,19 +11,19 @@ const CENTRAL_TRAFFIC_HALF_WIDTH:=4.5
 # [id, ward, display name, sheet, role, lite, ax, az, bx, bz]
 # Each circuit is a deliberately short two-point occupational patrol in a clear ward lane.
 const ROUTES:Array=[
-	["crown_baker_nella","crown","Baker Nella","merchant","brewer",false,-10,-34,-6,-34],
+	["crown_baker_nella","crown","Baker Nella","npc_lebellia_nella","brewer",false,-10,-34,-6,-34],
 	["crown_watch_oryx","crown","Royal Watch Oryx","lebellia_guard_frog","tinker",true,10,-34,6,-34],
 	["archive_scribe_wisp","archive","Scribe Wisp","owl_archivist","owl_archivist",false,-51,-36,-47,-36],
 	["archive_watch_quill","archive","Royal Watch Quill","lebellia_guard_owl","tinker",true,-29,-36,-25,-36],
 	["guild_runner_pip","guild","Guild Runner Pip","turtle_bracken","gatherer",true,25,-36,29,-36],
 	["guild_watch_marrow","guild","Royal Watch Marrow","lebellia_guard_turtle","tinker",false,47,-36,51,-36],
-	["market_porter_clove","market","Porter Clove","merchant","merchant",false,-50,-15,-46,-15],
+	["market_porter_clove","market","Porter Clove","npc_lebellia_clove","merchant",false,-50,-15,-46,-15],
 	["market_watch_sable","market","Royal Watch Sable","lebellia_guard_rat","tinker",true,-30,15,-26,15],
 	["artisan_glazier_fenn","artisan","Glazier Fenn","owl_archivist","tinker",true,26,-15,30,-15],
 	["artisan_watch_brass","artisan","Royal Watch Brass","lebellia_guard_frog","tinker",false,46,15,50,15],
 	["garden_tender_petal","garden","Garden Tender Petal","turtle_bracken","gatherer",true,-50,36,-46,36],
 	["garden_watch_ivy","garden","Royal Watch Ivy","lebellia_guard_owl","tinker",false,-30,36,-26,36],
-	["transit_courier_skip","transit","Courier Skip","merchant","gatherer",false,-10,36,-6,36],
+	["transit_courier_skip","transit","Courier Skip","npc_lebellia_skip","gatherer",false,-10,36,-6,36],
 	["transit_watch_stone","transit","Royal Watch Stone","lebellia_guard_turtle","tinker",true,6,36,10,36],
 	["lodge_host_mallow","lodge","Host Mallow","owl_archivist","brewer",true,26,36,30,36],
 	["lodge_watch_russet","lodge","Royal Watch Russet","lebellia_guard_rat","tinker",false,46,36,50,36],

@@ -199,6 +199,7 @@ static func build(world:Node)->void:
 	Dressing.heart(world,wall,gold)
 	Cloud._landmark_label(world,at(0,6.8,2.6),"Heartroot Plaza")
 	Dressing.streets(world,wall)
+	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"lebellia",preload("res://scripts/lite.gd").on())
 	for x in [-71.8,71.8]:
 		world._box(at(x,0,1.0),Vector3(.4,2,SIZE.y),wall,true)
 	for z in [-65.8,65.8]:

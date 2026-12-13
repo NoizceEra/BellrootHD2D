@@ -218,6 +218,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 		world._mesh(pod, at.call(5.0, 1.3, 18.0), m.wood)
 		world._collider(at.call(5.0, 0.5, 18.0), Vector3(2.2, 1, 2.2))
 	)
+	steps.append(func():
+		preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"cloudgrove",preload("res://scripts/lite.gd").on())
+	)
 	return steps
 
 ## Two open-air civic places, deliberately outside the contested royal court.

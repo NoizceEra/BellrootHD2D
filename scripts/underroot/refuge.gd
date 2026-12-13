@@ -100,4 +100,5 @@ static func build(lite:bool=false)->Node3D:
 		Props.box(n,Vector3(x,.23,6.5),Vector3(1.1,.45,1.7),roof)
 	Props.root_arch(n,Vector3(-17,0,0))
 	Props.root_arch(n,Vector3(17,0,0))
+	preload("res://scripts/regional_civic_dressing.gd").decorate(n,"underroot",lite)
 	return n

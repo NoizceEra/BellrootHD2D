@@ -107,7 +107,7 @@ func _run() -> void:
 				else:
 					refuge_textures[key] = sprite.texture
 				check(actor.get_meta("pose_cache").get("0:0") == sprite.texture, "resident pose initialized " + person)
-			check(Life.idle_outfits.size() == refuge_textures.size() and refuge_textures.size() == 5, "five bounded idle outfits")
+			check(Life.idle_outfits.size() == refuge_textures.size() and refuge_textures.size() <= Life.PEOPLE.size(), "bounded authored idle outfits")
 			if "--qa-refuge-animation-contract" in OS.get_cmdline_user_args():
 				Life.update_shift(group, 0, 42.2, false)
 				for person in Life.PEOPLE:

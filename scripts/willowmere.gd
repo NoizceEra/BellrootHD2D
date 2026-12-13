@@ -245,6 +245,7 @@ static func build(world: Node) -> void:
 	# Water surrounds the bounded island, but has no physics or travel surface.
 	world._box(CENTRE+Vector3(0,-1.05,0),Vector3(76,.08,62),mats.water)
 	_garden_instances(world)
+	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"willowmere",Lite.on())
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory","",[CENTRE+Vector3(-13.2,0,3.2),CENTRE+Vector3(-11.7,0,3.2)])
 	_resident(world,"turtle_talla",CENTRE+Vector3(.9,0,-12.9),"Talla - Shellwright","",[CENTRE+Vector3(.9,0,-12.9),CENTRE+Vector3(2.4,0,-12.9)])
 	_resident(world,"owl_archivist",CENTRE+Vector3(13.2,0,3.2),"Archivist - Conservatory Record","",[CENTRE+Vector3(13.2,0,3.2),CENTRE+Vector3(11.7,0,3.2)])

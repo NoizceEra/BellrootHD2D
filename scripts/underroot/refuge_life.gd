@@ -27,16 +27,27 @@ static func wildlife_position(id:String,shift:int,elapsed:float,reduced:bool=fal
 		"beetle":return origin+Vector3(.8*cos(phase*2),0,.4*sin(phase*2))
 		_:return origin+Vector3(.8*cos(phase),.18*sin(phase*2),.6*sin(phase))
 
-const CLOTHES:={"rest_hall":{"top":"rootside-hearth-apron"},"provisions":{"top":"survey-lantern-coat","feet":"survey-step-boots"},"archive":{"top":"rootside-archive-robe"},"warden":{"top":"survey-lantern-coat","feet":"survey-step-boots"},"gardener":{"top":"rootside-hearth-apron"},"weaver":{"top":"rootside-archive-robe"},"lamplighter":{"top":"survey-lantern-coat"},"stonemender":{"top":"rootside-hearth-apron","feet":"survey-step-boots"}}
+const CLOTHES:={"rest_hall":{"sheet":"npc_underroot_fen","top":"rootside-hearth-apron"},"provisions":{"top":"survey-lantern-coat","feet":"survey-step-boots"},"archive":{"sheet":"npc_underroot_vale","top":"rootside-archive-robe"},"warden":{"sheet":"npc_underroot_pip","top":"survey-lantern-coat","feet":"survey-step-boots"},"gardener":{"top":"rootside-hearth-apron"},"weaver":{"top":"rootside-archive-robe"},"lamplighter":{"sheet":"npc_underroot_orrin","top":"survey-lantern-coat"},"stonemender":{"top":"rootside-hearth-apron","feet":"survey-step-boots"}}
 ## Only fixed, authored idle outfits are retained across region eviction.
 ## Animated pose dictionaries stay local to each resident.
 static var idle_outfits:Dictionary={}
+## Baked original costumes are available on both native and web; legacy
+## regional preview clothes retain their existing route-gated fallback.
+static func _resident_frame(id:String,direction:int,frame:int)->ImageTexture:
+	var clothes:Dictionary=CLOTHES[id]
+	var sheet:String=clothes.get("sheet","")
+	if sheet!="":
+		var texture:=load("res://art/heroes/"+sheet+".png") as Texture2D
+		if texture!=null:
+			var image:=texture.get_image()
+			if image!=null and image.get_size()==Vector2i(1200,640):
+				return ImageTexture.create_from_image(image.get_region(Rect2i(frame*80,direction*80,80,80)))
+	return ImageTexture.create_from_image(preload("res://scripts/look.gd").compose_regional("look:robe0.none.staff0",direction,frame,clothes))
 static func _idle_texture(id:String)->ImageTexture:
 	var clothes:Dictionary=CLOTHES[id]
 	var key:=JSON.stringify(clothes)
 	if not idle_outfits.has(key):
-		var look=preload("res://scripts/look.gd")
-		idle_outfits[key]=ImageTexture.create_from_image(look.compose_regional("look:robe0.none.staff0",0,0,clothes))
+		idle_outfits[key]=_resident_frame(id,0,0)
 	return idle_outfits[key]
 static func decorate(parent:Node3D,shift:int,lite:bool=false)->void:
 	var group:=Node3D.new()
@@ -48,7 +59,7 @@ static func decorate(parent:Node3D,shift:int,lite:bool=false)->void:
 		n.name="Resident_"+id
 		group.add_child(n)
 		n.position=position_for(id,shift)
-		if "--qa-underroot-routes" in OS.get_cmdline_user_args() and not OS.has_feature("web"):
+		if CLOTHES[id].has("sheet") or ("--qa-underroot-routes" in OS.get_cmdline_user_args() and not OS.has_feature("web")):
 			var sprite:=Sprite3D.new()
 			sprite.name="RegionalGarment"
 			sprite.texture=_idle_texture(id)
@@ -119,11 +130,13 @@ static func update_shift(parent:Node3D,shift:int,elapsed:float=0.0,reduced:bool=
 			if shift==1:travel=-travel
 			direction=Pixel.dir_from(Vector2(travel.x,travel.z))
 		var frame:=int(elapsed*6.0)%4 if moving and not reduced else 0
+		if moving and not reduced and CLOTHES[id].has("sheet"):
+			frame=[4,5,7,8][frame]
 		var key:="%d:%d" % [direction,frame]
 		if actor.get_meta("pose_key","")!=key:
 			var cache:Dictionary=actor.get_meta("pose_cache",{})
 			if not cache.has(key):
-				cache[key]=ImageTexture.create_from_image(preload("res://scripts/look.gd").compose_regional("look:robe0.none.staff0",direction,frame,CLOTHES[id]))
+				cache[key]=_resident_frame(id,direction,frame)
 			sprite.texture=cache[key]
 			actor.set_meta("pose_cache",cache)
 			actor.set_meta("pose_key",key)
