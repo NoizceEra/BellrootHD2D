@@ -14,12 +14,16 @@ FLAGS = ("--qa-world-tree-saga", "--qa-underroot-charter", "--qa-underroot-route
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("encounter", choices=("marmot", "choir"))
+    p.add_argument("encounter", choices=("marmot", "choir", "sailwhorl", "willowsnap_gharial", "spoutling_gargoyle", "rushclaw_grazer"))
     p.add_argument("--kit", choices=("bellstaff", "bow", "blades", "hammer", "windhook"), default="bellstaff")
     p.add_argument("--godot", default=shutil.which("godot") or shutil.which("godot4"))
     p.add_argument("--lite", action="store_true")
-    p.add_argument("--check", action="store_true", help="headless check of the same player preview")
+    verification = p.add_mutually_exclusive_group()
+    verification.add_argument("--check", action="store_true", help="headless launch check")
+    verification.add_argument("--combat-check", action="store_true", help="headless real combat and drop check for the four Wave 2 foes")
     args = p.parse_args()
+    if args.combat_check and args.encounter in ("marmot", "choir"):
+        p.error("Use the individual Wave 1 combat smokes for that encounter.")
     if not args.godot:
         p.error("Godot 4.7.2 not found; pass --godot with its executable path.")
     if os.environ.get("BELLROOT_WORLD_URL"):
@@ -33,10 +37,11 @@ def main():
         env["BELLROOT_QA_SAVE_ROOT"] = str(folder)
         env["BELLROOT_EXCLUSIVE_ENCOUNTER"] = args.encounter
         env["BELLROOT_EXCLUSIVE_KIT"] = args.kit
-        env["BELLROOT_EXCLUSIVE_CHECK"] = "1" if args.check else "0"
+        env["BELLROOT_EXCLUSIVE_CHECK"] = "1" if args.check or args.combat_check else "0"
+        env["BELLROOT_EXCLUSIVE_COMBAT_CHECK"] = "1" if args.combat_check else "0"
         cmd = [args.godot]
-        if args.check:
-            cmd += ["--headless", "--fixed-fps", "60"]
+        if args.check or args.combat_check:
+            cmd += ["--headless", "--fixed-fps", "60", "--quit-after", "6500"]
         cmd += ["--path", str(ROOT), "--script", "res://tools/regional_exclusive_preview_start.gd", "--", *FLAGS]
         if args.lite:
             cmd.append("--lite")

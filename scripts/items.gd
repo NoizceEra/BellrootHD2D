@@ -9,6 +9,10 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"spiral_vane": {"name":"Spiral Vane","kind":"material","icon":"spiral_vane","rarity":2,"value":22,"desc":"A small rotor a Sailwhorl leaves behind at Galecrest Verge."},
+	"willow_fang": {"name":"Willow Fang","kind":"material","icon":"willow_fang","rarity":2,"value":24,"desc":"A polished bankwood fang from a Willowsnap Gharial."},
+	"fountain_patina": {"name":"Fountain Patina","kind":"material","icon":"fountain_patina","rarity":2,"value":25,"desc":"Verdigris shed by the Spoutling Gargoyle in Lebellia's service yard."},
+	"rushbarb": {"name":"Rushbarb","kind":"material","icon":"rushbarb","rarity":2,"value":31,"desc":"A tough grass spur from the rake of an Outer Watch Rushclaw Grazer."},
 	"sifted_down": {"name": "Sifted Down", "kind": "material", "icon": "feather", "rarity": 0, "value": 2, "desc": "Flour-pale fluff left behind by a Marmot. Useful for softening a millfelt stitch."},
 	"millfelt_wrap": {"name": "Millfelt Wrap", "kind": "material", "icon": "cloak_0", "rarity": 0, "value": 4, "desc": "A soft hand-stitched mill cloth for trade. It offers no battle bonus."},
 	"pealpetal": {"name": "Pealpetal", "kind": "material", "icon": "pealpetal", "rarity": 1, "value": 10, "desc": "Soft pink petals from a Pealbud. They hum against a cookpot."},

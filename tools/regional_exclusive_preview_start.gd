@@ -5,6 +5,9 @@ const Routes := preload("res://scripts/underroot/routes.gd")
 const Lebellia := preload("res://scripts/lebellia.gd")
 const Profile := preload("res://scripts/underroot/campaign_profile.gd")
 const Skills := preload("res://scripts/skills.gd")
+const Plains := preload("res://scripts/underroot/great_plains_story.gd")
+const Rules := preload("res://scripts/regional_exclusive_rules.gd")
+const CombatCheck := preload("res://tools/regional_exclusive_combat_check.gd")
 const KINDS := {"marmot":"flourpuffmarmot", "choir":"dripglass_choir"}
 const NAMES := {"marmot":"Flourpuff Marmot", "choir":"Dripglass Choir"}
 
@@ -20,9 +23,10 @@ func _run() -> void:
 	var folder := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	var kind := OS.get_environment("BELLROOT_EXCLUSIVE_ENCOUNTER")
 	var kit := OS.get_environment("BELLROOT_EXCLUSIVE_KIT")
+	var newer: Dictionary = Rules.profiles().get(kind, {})
 	var is_check := OS.get_environment("BELLROOT_EXCLUSIVE_CHECK")=="1"
 	var save := Profile.resolve(args,OS.get_cmdline_args(),folder,OS.get_environment("BELLROOT_WORLD_URL"),OS.has_feature("web"))
-	if save.is_empty() or "--regional-exclusive-preview" not in args or kind not in KINDS or kit not in Skills.KITS:
+	if save.is_empty() or "--regional-exclusive-preview" not in args or (kind not in KINDS and newer.is_empty()) or kit not in Skills.KITS:
 		_fail("not a valid, isolated native preview")
 		return
 	var world := Main.instantiate()
@@ -72,6 +76,32 @@ func _run() -> void:
 		expected_zone=Routes.NAMES.underroot_lumenwater
 		await physics_frame
 		game.dungeon._move(Routes.CENTERS.underroot_lumenwater+Vector3(8,0,-9))
+	elif not newer.is_empty():
+		game.player.level = int(newer.level)
+		game.player.refresh_stats()
+		game.player.hp = game.player.max_hp
+		game.player.mana = game.player.max_mana
+		expected_zone = newer.zone
+		if kind == "spoutling_gargoyle":
+			game.dungeon._move(Lebellia.GATE)
+			await physics_frame
+			if not Lebellia.interact(game) or not Lebellia.holds(game.player.global_position):
+				_fail("capital travel refused")
+				return
+		elif kind == "rushclaw_grazer":
+			# The ordinary Outer Watch gate still validates chapter prerequisites.
+			game.flags.quests["m24_lantern"] = {"n":1, "done":true}
+			game.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
+			game.flags.underroot_charter = {"schema":"underroot-charter-v1", "accepted":true}
+			game.flags.underroot_unaa = {"schema":1, "records":["boot", "accord_ledger", "memorial_register", "annex_index"]}
+			game.flags.underroot_act = {"schema":1, "stage":4, "choice":"preserve"}
+			game.dungeon._move(Plains.VAULT_EXIT)
+			await physics_frame
+			if not game.plains_travel(true):
+				_fail("Outer Watch travel refused")
+				return
+		game.dungeon._move(newer.start)
+		game.hud.close_menus()
 	else:
 		game.dungeon._move(Vector3(0.0,0,-17.9))
 	await physics_frame
@@ -79,9 +109,16 @@ func _run() -> void:
 	if game.zone_at(game.player.global_position)!=expected_zone:
 		_fail("preview start escaped its intended region: " + game.zone_at(game.player.global_position))
 		return
-	var title:String=NAMES[kind]
-	var foe:Node
+	var title: String = newer.get("name", NAMES.get(kind, ""))
+	var foe: Node
+	if not newer.is_empty():
+		if not game.world.region_stream.live.has(str(newer.get("stream", "lebellia" if kind == "spoutling_gargoyle" else Plains.ID))):
+			_fail("preview region did not stream")
+			return
+		foe = game.spawn_regional_exclusive_preview(kind)
 	for i in range(20):
+		if not newer.is_empty():
+			break
 		for e:Node in game.enemies:
 			if is_instance_valid(e) and e.alive and (e.get("kind")==KINDS[kind] or e.get_meta("deep_foe","")==KINDS[kind]):
 				foe=e
@@ -93,6 +130,9 @@ func _run() -> void:
 		_fail("expected live region-exclusive encounter in its assigned home")
 		return
 	if is_check:
+		var ok := true
+		if OS.get_environment("BELLROOT_EXCLUSIVE_COMBAT_CHECK")=="1":
+			ok = await CombatCheck.new().run(self, game, foe)
 		print("REGIONAL_EXCLUSIVE_PREVIEW PASS: ",title," in ",expected_zone,"; actual main scene, isolated save, and enemy registry.")
 		game.sfx.music_on=false
 		for child in world.find_children("*","AudioStreamPlayer",true,false):
@@ -100,8 +140,11 @@ func _run() -> void:
 			child.stream=null
 		world.queue_free()
 		await process_frame
-		quit(0)
+		quit(0 if ok else 1)
 		return
 	var delta:Vector3=foe.global_position-game.player.global_position
 	var toward:="east" if absf(delta.x)>absf(delta.z) and delta.x>0 else ("west" if absf(delta.x)>absf(delta.z) else ("south" if delta.z>0 else "north"))
-	game.hud.banner(title+" Playtest","Head "+toward+" toward the marked pocket. This run does not touch your campaign save.")
+	var hint: String = newer.get("rule", "This run does not touch your campaign save.")
+	game.hud.banner(title + " Playtest", "Head " + toward + ". " + hint)
+	if not newer.is_empty():
+		game._label3d(foe.home + Vector3.UP * 3.6, title, Color("ffe9ae"))
