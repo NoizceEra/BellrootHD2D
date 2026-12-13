@@ -35,6 +35,21 @@ Status refers to implemented slices, not percentages or certified completion. Al
 | REN-14 Studio | Region registry, read-only tools, isolated Willowmere pilot draft/validate/diff/save | Apply actual authored scene module with dependency checks, review and safe rollback; richer visual authoring |
 | REN-15 Release | Candidate builds, regression, content compatibility, lean Web export | DB backup/isolated restore, migrations, exact client/server release, real device/browser/hosted acceptance and rollback |
 
+## Regional bestiary preview — Dec. 12 private native wave
+
+This is an isolated playtest, not a production update or a shared-world release. Six of the 24 exclusive concepts now have playable implementations.
+
+| Encounter | Local pocket | Attack / first-clear material |
+|---|---|---|
+| Sailwhorl | Cloudgrove, Galecrest Verge west shoulder | Alternating wind spokes / Spiral Vane |
+| Willowsnap Gharial | Willowmere, Lilyglass Fen southeast bank | Locked V-shaped snap / Willow Fang |
+| Spoutling Gargoyle | Lebellia, southwest service yard | Narrow fountain jet / Fountain Patina |
+| Rushclaw Grazer | Great Plains, Outer Watch southeast field | Rake-claw strip / Rushbarb |
+
+Run `python tools/launch_regional_exclusive_preview.py <id>` with Godot 4.7.2 available and the project already imported. IDs: `sailwhorl`, `willowsnap_gharial`, `spoutling_gargoyle`, `rushclaw_grazer`; the original `marmot` and `choir` previews still use the same launcher. The selected fight runs solo in a disposable save. Four new material drops are registered and earnable; their future craft recipes are not wired.
+
+The native preview verified 101 combat, tell, boundary and reward assertions; placement smokes verified 85 more. The full native game selftest passed 543 checks with zero failures after correcting the stale wardrobe count. Original atlas QA checked 480 actual cells at standard and half size. These runs do not substitute for physical device review, multiplayer authority, or release QA.
+
 ## Delivered waves
 | Wave | Focus and evidence |
 |---|---|
