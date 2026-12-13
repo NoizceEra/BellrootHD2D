@@ -116,9 +116,12 @@ test("cloud save is owner-only, validated and revision-controlled",async()=>{
  assert.equal(got.revision,2);assert.equal(JSON.parse(got.data).level,5);
  assert.equal(await repository.getSave(stranger,id),null);
  assert.equal(await repository.putSave(stranger,id,blob,2),null);
- for(const bad of ["",'"x"',"[]","{","x".repeat(200001),JSON.stringify({class:"bow",level:99,xp:0,flags:{}}),JSON.stringify({class:"bow",level:1,xp:-1,flags:{}}),JSON.stringify({level:1,xp:0,flags:{}})])
+ for(const bad of ["",'"x"',"[]","{","x".repeat(200001),JSON.stringify({class:"bow",level:101,xp:0,flags:{}}),JSON.stringify({class:"bow",level:1,xp:-1,flags:{}}),JSON.stringify({level:1,xp:0,flags:{}})])
   await assert.rejects(repository.putSave(owner,id,bad,2),/invalid_save/);
  await assert.rejects(repository.putSave(owner,id,blob,-1),/invalid_save/);
  assert.equal((await repository.getSave(owner,id)).revision,2);
+ const capped=JSON.stringify({class:"bow",level:100,xp:0,flags:{}});
+ assert.deepEqual(await repository.putSave(owner,id,capped,2),{revision:3});
+ assert.equal(JSON.parse((await repository.getSave(owner,id)).data).level,100);
  await repository.close();
 });
