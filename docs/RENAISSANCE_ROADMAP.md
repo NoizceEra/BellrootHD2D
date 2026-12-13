@@ -50,6 +50,23 @@ Run `python tools/launch_regional_exclusive_preview.py <id>` with Godot 4.7.2 av
 
 The native preview verified 101 combat, tell, boundary and reward assertions; placement smokes verified 85 more. The full native game selftest passed 543 checks with zero failures after correcting the stale wardrobe count. Original atlas QA checked 480 actual cells at standard and half size. These runs do not substitute for physical device review, multiplayer authority, or release QA.
 
+## Regional bestiary Wave 3 — private native playtest
+
+This adds a second optional regional exclusive in each of the six regions. Six new first-clear drops are available only in the disposable previews; no crafting recipes, normal spawn-table changes, shared rewards, or deployed changes are included.
+
+| Encounter | Pocket | Counterplay / material |
+|---|---|---|
+| Candlecap Mole | South gate off-road bank, Chimecross | Leave its locked burrow mark / Burrow Wax |
+| Hushdraft Fennec | Nursery-side lower wild shelf, Cloudgrove | Step outside the dash stripe; the wake is harmless / Hushdown Tuft |
+| Reedglass Strider | Lilyglass Fen southwest bank, Willowmere | Dodge the pinned dew globe / Amber Reedglass |
+| Marchbox | Southeastern service yard, Lebellia | Read the two-count windup, cross to the silent side / Lapis Drumskin |
+| Fossilfern Titan | Brass Archive southwest shelf, Underroot | Take the opening between two root lanes / Fossil Frond |
+| Thistlebeard Bison | Outer Watch northwest verge, Great Plains | Take either opening in the broken stomp ring / Thistle Fleece |
+
+Use `python tools/launch_regional_exclusive_preview.py fossilfern_titan` for the Underroot fight, or pass `candlecap_mole`, `hushdraft_fennec`, `reedglass_strider`, `marchbox` or `thistlebeard_bison`. All six earlier encounters can still be selected. The launcher uses an isolated save, with real streamed terrain and gate transitions in the relevant test routes.
+
+Native evidence: 161 encounter checks and 119 placement checks passed. The base game native selftest passed 543 checks with zero failures. Atlas validation covered all 720 authored cells, full and half size across all eight directions. This is not hosted, multiplayer, browser or physical device verification.
+
 ## Delivered waves
 | Wave | Focus and evidence |
 |---|---|
