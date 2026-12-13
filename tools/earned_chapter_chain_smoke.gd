@@ -2,6 +2,7 @@ extends SceneTree
 const Main=preload("res://main.tscn")
 const L=preload("res://scripts/lebellia.gd")
 const Items=preload("res://scripts/items.gd")
+const Store=preload("res://scripts/save_store.gd")
 const Finale=preload("res://scripts/m24_finale.gd")
 const Guide=preload("res://scripts/underroot/campaign_guidance.gd")
 var g:Node
@@ -26,6 +27,19 @@ func press(label:String)->bool:
 			g.hud.close_menus()
 			return true
 	return false
+func check_rewards_saved(label:String)->void:
+	var saved=Store.read(g.save_path)
+	if not saved is Dictionary:
+		check(false,label+" checkpoint exists")
+		return
+	check(int(saved.level)==g.player.level and int(saved.xp)==g.player.xp,label+" saved XP")
+	check(int(saved.flags.coins)==int(g.flags.coins),label+" saved Chimes")
+	check(int(saved.flags.mastery.get(g.player.weapon(),0))==int(g.flags.mastery.get(g.player.weapon(),0)),label+" saved mastery")
+	var bag_ok:bool=saved.flags.bag.size()==g.flags.bag.size()
+	for id in g.flags.bag:
+		bag_ok=bag_ok and int(saved.flags.bag.get(id,0))==int(g.flags.bag[id])
+	check(bag_ok,label+" saved loot")
+	check(saved.flags.warden==g.flags.warden and saved.flags.bells_restored==g.flags.bells_restored,label+" saved story flags")
 func _run()->void:
 	var folder:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):quit(2);return
@@ -70,9 +84,12 @@ func _run()->void:
 	check(g.tower_open(),"both sluices and tower gate")
 	g.boss.take_damage(99999,"none")
 	check(g.flags.warden,"Warden defeat signal")
+	check_rewards_saved("Warden")
 	talk()
 	check(g.flags.done,"homecoming")
-	for id in g.guardians:g.guardians[id].take_damage(99999,"none")
+	for id in g.guardians:
+		g.guardians[id].take_damage(99999,"none")
+		check_rewards_saved(id)
 	check(g.flags.bells_restored.size()==3,"three guardian defeat signals")
 	talk()
 	check(g.flags.chorus and Finale.stage(g.flags)=="watch","Chorus opens crossing")

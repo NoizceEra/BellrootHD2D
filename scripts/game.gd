@@ -2050,13 +2050,11 @@ func _on_enemy_died(e: Node) -> void:
 		flags.warden = true
 		hud.banner("The Parched Warden rings true again", "Rain returns to Chimecross")
 		update_world()
-		save_game()
 	elif e.is_guardian():
 		shake(0.5)
 		if not e.kind in flags.bells_restored:
 			flags.bells_restored.append(e.kind)
 		hud.banner("%s restored" % Data.GUARDIANS[e.kind].bell, "%d of %d bells ring again" % [flags.bells_restored.size(), Data.GUARDIANS.size()])
-		save_game()
 	elif flags.talked and e.kind != FLOURPUFF_KIND:
 		flags.kills += 1
 	Renaissance.record(flags, e.kind)
@@ -2066,6 +2064,10 @@ func _on_enemy_died(e: Node) -> void:
 		player.refresh_stats()
 		hud.banner("%s proficiency %d" % [Skills.WEAPONS[held].name, Mastery.rank(flags, held)], "+%d%% damage with it" % roundi(Mastery.bonus(flags, held, "power") * 100.0))
 	player.gain_xp(e.xp)
+	# A story defeat and its rewards must be written in the same checkpoint,
+	# including when the XP does not trigger the level-up autosave.
+	if not e.has_meta("belfry") and (e==boss or e.is_guardian()):
+		save_game()
 	if e.has_meta("fen_spawn") and Fen.holds(e.home):
 		var old:Dictionary=Fen.state(flags).duplicate(true)
 		if Fen.record(flags,str(e.get_meta("fen_spawn"))):
