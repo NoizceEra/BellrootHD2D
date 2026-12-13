@@ -9,6 +9,12 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"loose_slate_cog": {"name":"Loose Slate Cog","kind":"material","icon":"loose_slate_cog","rarity":1,"value":7,"desc":"A roof-slate gear fallen from a Cobblepeck's brass winding pin."},
+	"comb_plume": {"name":"Comb Plume","kind":"material","icon":"comb_plume","rarity":3,"value":34,"desc":"A cobalt plume with gold flecks shed by the Thundercomb Roc."},
+	"glasslily_film": {"name":"Glasslily Film","kind":"material","icon":"glasslily_film","rarity":2,"value":25,"desc":"A thin lilac sheet left floating in a Lilyglass Lurker's wake."},
+	"gilt_hedge_sprig": {"name":"Gilt Hedge Sprig","kind":"material","icon":"gilt_hedge_sprig","rarity":2,"value":26,"desc":"A tidy sprig from the Hedge Herald with one golden eyespot."},
+	"veinlight_scale": {"name":"Veinlight Scale","kind":"material","icon":"veinlight_scale","rarity":3,"value":43,"desc":"A slate-dark scale from a Borewyrm with a thin lit mineral vein."},
+	"sunseed_floss": {"name":"Sunseed Floss","kind":"material","icon":"sunseed_floss","rarity":2,"value":32,"desc":"Windborne silk gathered from the tuft of a Prairie Dustcloak."},
 	"burrow_wax": {"name":"Burrow Wax","kind":"material","icon":"burrow_wax","rarity":1,"value":6,"desc":"Honey-warm wax from a Candlecap Mole's lantern cap."},
 	"hushdown_tuft": {"name":"Hushdown Tuft","kind":"material","icon":"hushdown_tuft","rarity":2,"value":23,"desc":"Silvery down that keeps a little Cloudgrove air caught between the strands."},
 	"amber_reedglass": {"name":"Amber Reedglass","kind":"material","icon":"amber_reedglass","rarity":2,"value":24,"desc":"An amber droplet hardened inside a Lilyglass reed-cage."},

@@ -18,7 +18,7 @@ func _fail(reason:String) -> void:
 	push_error("Regional exclusive preview: " + reason)
 	quit(2)
 
-func _enter_floor(game: Node, via_archive: bool) -> bool:
+func _enter_floor(game: Node, destination: String) -> bool:
 	# Seed only the prerequisites in the disposable save; actual gates still validate.
 	game.flags.quests["m24_lantern"] = {"n":1, "done":true}
 	game.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
@@ -33,13 +33,15 @@ func _enter_floor(game: Node, via_archive: bool) -> bool:
 	if not game.underroot_route("underroot_refuge"):
 		return false
 	await physics_frame
-	if via_archive:
+	if destination in ["underroot_accord","underroot_archive"]:
 		for leg: Array in [["underroot_refuge", "east", "underroot_hushbell"], ["underroot_hushbell", "east", "underroot_accord"], ["underroot_accord", "east", "underroot_archive"]]:
 			game.dungeon._move(Routes.port(leg[0], leg[1]))
 			await physics_frame
 			if not game.underroot_route(leg[2]):
 				return false
 			await physics_frame
+			if leg[2] == destination:
+				return true
 	else:
 		game.dungeon._move(Routes.port("underroot_refuge", "south"))
 		await physics_frame
@@ -83,7 +85,7 @@ func _run() -> void:
 		game.player.refresh_stats()
 		game.player.hp=game.player.max_hp
 		game.player.mana=game.player.max_mana
-		if not await _enter_floor(game, false):
+		if not await _enter_floor(game, "underroot_lumenwater"):
 			_fail("isolated Lumenwater travel refused")
 			return
 		expected_zone=Routes.NAMES.underroot_lumenwater
@@ -113,9 +115,9 @@ func _run() -> void:
 			if not game.plains_travel(true):
 				_fail("Outer Watch travel refused")
 				return
-		elif newer.get("stream", "") == "underroot_archive":
-			if not await _enter_floor(game, true):
-				_fail("Brass Archive travel refused")
+		elif newer.get("stream", "") in ["underroot_accord","underroot_archive"]:
+			if not await _enter_floor(game, newer.stream):
+				_fail(expected_zone + " travel refused")
 				return
 		game.dungeon._move(newer.start)
 		game.hud.close_menus()

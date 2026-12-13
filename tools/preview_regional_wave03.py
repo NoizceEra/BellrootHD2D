@@ -33,15 +33,15 @@ def pose(atlas, col, scale, row=1):
     return im.resize((128*scale, 128*scale), Image.Resampling.NEAREST)
 
 
-def render(out):
-    atlases = [Image.open(WORK/"art"/"enemies"/f"{r[0]}.png").convert("RGBA") for r in RECORDS]
+def render(out, records=RECORDS, wave='III', title='Six signs of trouble', file_tag='03'):
+    atlases = [Image.open(WORK/"art"/"enemies"/f"{r[0]}.png").convert("RGBA") for r in records]
     base = Image.new("RGBA", (1440, 1198), PARCHMENT)
     d = ImageDraw.Draw(base)
     d.rounded_rectangle((18,18,1421,1179), 26, outline="#ac8c59", width=3)
     d.text((720,49), "B E L L R O O T    /    R E G I O N A L   B E S T I A R Y", font=font("georgia.ttf", 23), fill="#846648", anchor="mm")
-    d.text((720,105), "Six signs of trouble", font=font("georgiab.ttf", 56), fill=INK, anchor="mm")
-    d.text((720,151), "Wave III  •  Original atlas art from the private playtest", font=font("georgia.ttf", 22), fill="#765c44", anchor="mm")
-    for n, (enemy, name, region, loot, loot_id, paper, accent) in enumerate(RECORDS):
+    d.text((720,105), title, font=font("georgiab.ttf", 56), fill=INK, anchor="mm")
+    d.text((720,151), f"Wave {wave}  •  Original atlas art from the private playtest", font=font("georgia.ttf", 22), fill="#765c44", anchor="mm")
+    for n, (enemy, name, region, loot, loot_id, paper, accent) in enumerate(records):
         x, y = 41+685*(n%2), 190+320*(n//2)
         d.rounded_rectangle((x,y,x+661,y+305), 22, fill=paper, outline="#af9d76", width=2)
         d.text((x+29,y+23), region, font=font("georgiab.ttf", 17), fill=accent)
@@ -60,15 +60,15 @@ def render(out):
         base.alpha_composite(icon,(x+297,y+241))
         d.text((x+346,y+253), loot, font=font("georgiab.ttf", 20), fill=INK)
     d.text((720,1168), "Tells and recovery poses shown above. Sprite samples, not gameplay footage.", font=font("georgia.ttf", 18), fill="#846648", anchor="mm")
-    base.convert("RGB").save(out/"Bellroot_Wave03_Actual_Enemy_Sprites.png", optimize=True)
+    base.convert("RGB").save(out/f"Bellroot_Wave{file_tag}_Actual_Enemy_Sprites.png", optimize=True)
 
     # 2-by-3 mobile motion card: real sprite frames, without fabricated gameplay.
     template = Image.new("RGBA",(720,768),PARCHMENT)
     dr = ImageDraw.Draw(template)
-    dr.text((360,29),"BELLROOT   /   WAVE III",font=font("georgiab.ttf",25),fill=INK,anchor="mm")
+    dr.text((360,29),f"BELLROOT   /   WAVE {wave}",font=font("georgiab.ttf",25),fill=INK,anchor="mm")
     dr.text((360,57),"Actual in-game sprite frames",font=font("georgia.ttf",17),fill="#765c44",anchor="mm")
     coords=[]
-    for i,r in enumerate(RECORDS):
+    for i,r in enumerate(records):
         x,y=15+(i%2)*351,77+(i//2)*221
         dr.rounded_rectangle((x,y,x+340,y+209),14,fill=r[5],outline="#a8946f",width=2)
         dr.text((x+170,y+21),r[1],font=font("georgiab.ttf",19),fill=INK,anchor="mm")
@@ -79,14 +79,14 @@ def render(out):
     frames=[]
     for col in cols:
         canvas=template.copy()
-        for i,r in enumerate(RECORDS):
+        for i,r in enumerate(records):
             x,y=coords[i]
             canvas.alpha_composite(pose(atlases[i],col,1).resize((196,196),Image.Resampling.NEAREST), (x+72,y+22))
         dr=ImageDraw.Draw(canvas)
         phase="WINDUP" if col in (10,11) else ("STRIKE" if col==12 else ("RECOVERY" if col==13 else "IDLE"))
         dr.text((360,754),phase,font=font("georgiab.ttf",14),fill=INK,anchor="mm")
         frames.append(canvas.convert("RGB"))
-    frames[0].save(out/"Bellroot_Wave03_Sprite_Motion.gif",save_all=True,append_images=frames[1:],loop=0,duration=[140]*len(cols),optimize=True)
+    frames[0].save(out/f"Bellroot_Wave{file_tag}_Sprite_Motion.gif",save_all=True,append_images=frames[1:],loop=0,duration=[140]*len(cols),optimize=True)
 
 if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)

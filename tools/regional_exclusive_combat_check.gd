@@ -3,6 +3,7 @@ extends RefCounted
 const Items := preload("res://scripts/items.gd")
 const Save := preload("res://scripts/save_store.gd")
 const Pixel := preload("res://scripts/pixel.gd")
+const Rules := preload("res://scripts/regional_exclusive_rules.gd")
 var checks := 0
 var failures := 0
 
@@ -37,6 +38,11 @@ func _test_point(game: Node, foe: Node3D, seek_hit: bool) -> Vector3:
 		for step in 24:
 			var pos: Vector3 = foe.home + ray.rotated(Vector3.UP, float(step) * TAU / 24.0) * float(length)
 			var q := PhysicsRayQueryParameters3D.create(eye, pos + Vector3.UP * .48, 1, omit)
+			if not seek_hit and foe.profile.pattern == "storm_stripes":
+				var offset: Vector3 = pos - foe.home
+				var axis: Vector3 = foe.locked_axis
+				if not Rules.hit(foe.quiet_shapes,Vector2(offset.dot(Vector3(axis.z,0,-axis.x)),offset.dot(axis))):
+					continue
 			if foe._inside_local_pocket(pos) and (seek_hit or not foe.footprint_contains(pos)) and foe.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
 				return pos
 	return Vector3.INF
@@ -88,6 +94,24 @@ func run(tree: SceneTree, game: Node, foe: Node3D) -> bool:
 			var opening: Vector3 = foe.home + bearing * 2.0
 			check(not foe.footprint_contains(opening) and not foe.footprint_contains(foe.home - bearing * 2.0), "the broken ring has two open gates")
 			check(not foe.footprint_contains(foe.home + bearing * .2), "stomp does not damage the quiet inner circle")
+		"scatter":
+			check(foe.locked_shapes.size() == 3, "three visually distinct landing tiles")
+			check(not foe.footprint_contains(forward + side * (half+.18)), "standing in the gap between tiles is safe")
+		"storm_stripes":
+			check(not foe.quiet_shapes.is_empty(), "a real, in-pocket quiet stripe was drawn")
+			for poly in foe.quiet_shapes:
+				check(not Rules.hit(foe.locked_shapes,foe._footprint_center(poly)), "quiet stripe uses no damaging geometry")
+		"ripples":
+			check(foe.locked_shapes.size()==2 and not foe.decoy_spots.is_empty(), "two real ripples and at least one fading decoy")
+			for pos in foe.decoy_spots:
+				check(not Rules.hit(foe.locked_shapes,pos), "visually lighter ripple is a harmless decoy")
+		"hedge_fan":
+			check(foe.locked_shapes.size()==3, "three hedge bands rise within the fan")
+			check(not foe.footprint_contains(foe.home + bearing.rotated(Vector3.UP,1.03)*1.7), "blank hedge fan segment stays safe")
+		"vein_tracks":
+			check(not foe.footprint_contains(foe.home + bearing*.23) and not foe.footprint_contains(forward+side*(half+.27)), "only the marked emergence seam can hit")
+		"dust_funnel":
+			check(not foe.footprint_contains(forward + side * (half*1.45)), "dust outside the fixed funnel cannot hit")
 	var life: float = game.player.hp
 	await _frames(tree, 12)
 	check(game.player.hp >= life, "windup is non-damaging")

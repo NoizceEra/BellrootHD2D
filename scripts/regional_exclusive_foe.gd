@@ -16,9 +16,13 @@ var wheel_phase := 0
 var wheel_axis := Vector3.FORWARD
 var phase_ticks := 0
 var locked_mark := 0.0
+var quiet_shapes: Array[PackedVector2Array] = []
+var decoy_spots := PackedVector2Array()
 const CUE := {
 	"burrow":"regional_seam", "dash":"regional_glider", "globe":"regional_globe",
 	"beats":"regional_drum", "root_fork":"regional_root", "broken_ring":"regional_hoof",
+	"scatter":"regional_stones", "storm_stripes":"regional_storm_feather", "ripples":"regional_ripples",
+	"hedge_fan":"regional_hedges", "vein_tracks":"regional_veins", "dust_funnel":"regional_dust",
 }
 
 func init_regional(id: String, p: Dictionary) -> bool:
@@ -190,7 +194,9 @@ func _begin(frog: Node3D) -> void:
 	facing = Pixel.dir_from(Vector2(locked_axis.x, locked_axis.z))
 	var reach := float(profile.radius)
 	var half := float(profile.half_width)
-	locked_mark = Rules.mark_distance(reach, half, aim.length())
+	locked_mark = Rules.mark_distance(reach, .36 if profile.pattern == "vein_tracks" else half, aim.length())
+	quiet_shapes.clear()
+	decoy_spots.clear()
 	locked_shapes = _clip_to_pocket(Rules.polygons(str(profile.pattern), reach, half, aim.length()))
 	winding = float(profile.windup)
 	warning = Node3D.new()
@@ -265,6 +271,102 @@ func _illustrate_tell(pattern: String, color: Color) -> void:
 				var spark := glint.create_tween()
 				spark.tween_interval(winding * .19 * root_mark)
 				spark.tween_property(glint, "scale", Vector3.ONE, winding * .27)
+	_decorate_wave04(pattern,color)
+
+func _footprint_center(poly: PackedVector2Array) -> Vector2:
+	var mid := Vector2.ZERO
+	for v in poly:
+		mid += v
+	return mid / float(poly.size())
+
+func _area(shapes: Array[PackedVector2Array]) -> float:
+	var sum := 0.0
+	for poly in shapes:
+		var signed := 0.0
+		for i in poly.size():
+			signed += poly[i].cross(poly[(i+1)%poly.size()])
+		sum += absf(signed) * .5
+	return sum
+
+func _bead(at: Vector3, radius: float, color: Color) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = radius
+	sphere.height = 2.0 * radius
+	node.mesh = sphere
+	node.material_override = _material(color)
+	node.position = at
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	warning.add_child(node)
+	return node
+
+func _circle_feint(at: Vector2, radius: float, color: Color) -> void:
+	var torus := TorusMesh.new()
+	torus.inner_radius = radius * .92
+	torus.outer_radius = radius
+	var wheel := MeshInstance3D.new()
+	var glaze := _material(Color(color,.31))
+	wheel.mesh = torus
+	wheel.material_override = glaze
+	wheel.position = Vector3(at.x,.028,at.y)
+	wheel.scale.y = .12
+	wheel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	warning.add_child(wheel)
+	var fade := wheel.create_tween()
+	fade.tween_interval(winding * .23)
+	fade.tween_property(glaze,"albedo_color",Color(color,0),winding*.49)
+	fade.tween_callback(wheel.queue_free)
+
+func _decorate_wave04(pattern: String, color: Color) -> void:
+	match pattern:
+		"scatter":
+			for poly in locked_shapes:
+				var at := _footprint_center(poly)
+				var stone := _bead(Vector3(at.x,1.38,at.y),.095,Color("ffe0a1"))
+				var fall := stone.create_tween()
+				fall.tween_interval(winding * .38)
+				fall.tween_property(stone,"position:y",.13,winding*.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		"storm_stripes":
+			var l := _clip_to_pocket([Rules.quiet_stripe(float(profile.radius),float(profile.half_width),-1.0)])
+			var rr := _clip_to_pocket([Rules.quiet_stripe(float(profile.radius),float(profile.half_width),1.0)])
+			quiet_shapes = l if _area(l) > _area(rr) else rr
+			for poly in quiet_shapes:
+				_ground_shape(poly,Color("d6ffff"),.15,.54)
+			if not quiet_shapes.is_empty():
+				var mid := _footprint_center(quiet_shapes[0])
+				var quiet := Label3D.new()
+				quiet.text = "QUIET"
+				quiet.outline_size = 9
+				quiet.font_size = 26
+				quiet.pixel_size = .007
+				quiet.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				quiet.modulate = Color("dcfff6")
+				quiet.position = Vector3(mid.x,.42,mid.y)
+				warning.add_child(quiet)
+		"ripples":
+			for at: Vector2 in [Vector2(-1.55,locked_mark), Vector2(.0,locked_mark+1.36)]:
+				if not Rules.hit(locked_shapes,at):
+					decoy_spots.append(at)
+					_circle_feint(at,float(profile.half_width)*.73,Color("e0d0ff"))
+		"hedge_fan":
+			for poly in locked_shapes:
+				var at := _footprint_center(poly)
+				for i in 3:
+					var step := at * (.42 + .31 * float(i))
+					_bead(Vector3(step.x,.26+.21*float(i),step.y),.07,color)
+		"vein_tracks":
+			for i in 6:
+				var spark := _bead(Vector3(sin(i*.7)*.17,.06,locked_mark*float(i+1)/6.0),.085,color)
+				spark.scale = Vector3.ONE*.12
+				var ignite := spark.create_tween()
+				ignite.tween_interval(winding*.09*i)
+				ignite.tween_property(spark,"scale",Vector3.ONE,winding*.20)
+		"dust_funnel":
+			for i in 5:
+				var at := (i - 2) * .18
+				var thread := _bead(Vector3(at,.36 + i*.045,locked_mark*1.24 + .31),.051,color)
+				var curl := thread.create_tween()
+				curl.tween_property(thread,"position",Vector3(at*.18,.12 + i*.02,.28),winding*.94).set_trans(Tween.TRANS_SINE)
 
 func _drum_count_in() -> void:
 	if not is_instance_valid(warning):
@@ -304,13 +406,13 @@ func _material(color: Color) -> StandardMaterial3D:
 	mat.albedo_color = color
 	return mat
 
-func _ground_shape(points: PackedVector2Array, color: Color) -> void:
+func _ground_shape(points: PackedVector2Array, color: Color, fill_alpha: float = .51, border_alpha: float = .93) -> void:
 	var mesh := ImmediateMesh.new()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material(Color(color, .51)))
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material(Color(color, fill_alpha)))
 	for i in Geometry2D.triangulate_polygon(points):
 		mesh.surface_add_vertex(Vector3(points[i].x, 0.0, points[i].y))
 	mesh.surface_end()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material(Color(color.lightened(.45), .93)))
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material(Color(color.lightened(.45), border_alpha)))
 	for i in points.size():
 		var a := points[i]
 		var b := points[(i + 1) % points.size()]
