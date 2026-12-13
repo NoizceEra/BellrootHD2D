@@ -82,8 +82,8 @@ const RoomStream=preload("res://scripts/room_stream.gd")
 func run()->void:
 	var game:=Game.new()
 	root.add_child(game)
-	check(R.LIST.size()==47,"append-only room catalogue")
-	for id in B.ROOMS:
+	check(R.LIST.size()==53,"append-only room catalogue")
+	for id in ["seedroot_burrow","starweft_crypt","shellsong_grotto"]:
 		var row:Dictionary=B.ROOMS[id]
 		var c:=R.centre(id)
 		game.flags={"chests":[],"bag":{},"coins":0}
@@ -144,7 +144,7 @@ func run()->void:
 	game.flags={"chests":[],"bag":{},"coins":0}
 	var stream:=RoomStream.new()
 	stream.setup(game.world)
-	for id in B.ROOMS:
+	for id in ["seedroot_burrow","starweft_crypt","shellsong_grotto"]:
 		var c:=R.centre(id)
 		stream.update(c)
 		check(stream.live.has(id) and stream.current==id,"stream loaded room")

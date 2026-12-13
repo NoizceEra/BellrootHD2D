@@ -62,6 +62,12 @@ const LIST := {
 	"seedroot_burrow":{"name":"Seedroot Burrow","kind":"bark_cavern","door":Vector3(-48,0,-17),"streamed_door":true,"hinterland_local":true},
 	"starweft_crypt":{"name":"Starweft Echo Vault","kind":"bark_cavern","door":Vector3(190,0,-213),"streamed_door":true,"hinterland_local":true},
 	"shellsong_grotto":{"name":"Shellsong Flood Grotto","kind":"bark_cavern","door":Vector3(-45,0,-153),"streamed_door":true,"hinterland_local":true},
+	"bramble_archive":{"name":"Bramble Memory Archive","kind":"bark_cavern","door":Vector3(-48,0,-17),"streamed_door":true,"hinterland_local":true},
+	"wickbun_nest":{"name":"Wickbun Sanctuary","kind":"bark_cavern","door":Vector3(-48,0,-17),"streamed_door":true,"hinterland_local":true},
+	"starweft_orrery":{"name":"Starweft Sunken Orrery","kind":"bark_cavern","door":Vector3(190,0,-213),"streamed_door":true,"hinterland_local":true},
+	"starpip_nest":{"name":"Starpip Observatory Nest","kind":"bark_cavern","door":Vector3(190,0,-213),"streamed_door":true,"hinterland_local":true},
+	"shellsong_cistern":{"name":"Shellsong Ancient Cistern","kind":"bark_cavern","door":Vector3(-45,0,-153),"streamed_door":true,"hinterland_local":true},
+	"inknewt_nest":{"name":"Inknewt Quiet Pool","kind":"bark_cavern","door":Vector3(-45,0,-153),"streamed_door":true,"hinterland_local":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -200,8 +206,9 @@ static func action(game: Node) -> Array:
 				return ["enter", id]
 		return []
 	if Bark.ROOMS.has(inside):
-		for n in 2:
+		for n in Bark.ROOMS[inside].links.size():
 			if p.distance_to(Bark.exit_spot(centre(inside),n))<1.2:return ["bark_exit",inside,n]
+		if Bark.TRADERS.has(inside) and p.distance_to(Bark.trade_spot(centre(inside)))<1.1:return ["bark_trade",inside]
 		if p.distance_to(Bark.cache(centre(inside)))<1.3:return ["bark_cache",inside]
 		return []
 	for id in Bark.ROOMS:
@@ -243,7 +250,10 @@ static func prompt(game: Node) -> String:
 		return ""
 	if a[0]=="bark_enter":return "[E]  Enter "+LIST[a[1]].name
 	if a[0]=="bark_exit":return "[E]  Return to "+LIST[Bark.ROOMS[a[1]].links[a[2]]].name
-	if a[0]=="bark_cache":return "[E]  Inspect the guarded cache"
+	if a[0]=="bark_trade":
+		var trader:Dictionary=Bark.TRADERS[a[1]]
+		return "[E]  Buy "+Bark.Items.ITEMS[trader.item].name+" ("+str(trader.price)+" Chimes)"
+	if a[0]=="bark_cache":return "[E]  Inspect the discovery" if Bark.ROOMS[a[1]].foes.is_empty() else "[E]  Inspect the guarded cache"
 	if a[0]=="resident_request":return "[E]  Talk to "+Residents.RESIDENTS[a[1]].name
 	if a[0]=="root_enter":return "[E]  Descend through the roots"
 	if a[0]=="root_exit":return "[E]  Emerge at "+LIST[HiddenSites.PASSAGES[a[1]][a[2]]].name
@@ -267,6 +277,8 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"bark_trade":
+			return Bark.trade(game,id)
 		"bark_cache":
 			return Bark.claim(game,id)
 		"bark_enter","bark_exit":
@@ -281,7 +293,7 @@ static func interact(game: Node) -> bool:
 				game._deny("Could not save before travel")
 				return true
 			var destination:String=id if a[0]=="bark_enter" else Bark.ROOMS[id].links[a[2]]
-			var arrival:=centre(destination)+Vector3(0,0,3.0) if a[0]=="bark_enter" else Bark.portal(centre(destination),HiddenSites.PASSAGES.has(destination))+Vector3(0,0,1.35 if HiddenSites.PASSAGES.has(destination) else -1.35)
+			var arrival:=centre(destination)+Vector3(0,0,3.0) if Bark.ROOMS.has(destination) else Bark.portal(centre(destination),HiddenSites.PASSAGES.has(destination))+Vector3(0,0,1.35 if HiddenSites.PASSAGES.has(destination) else -1.35)
 			game.dungeon._move(arrival)
 		"resident_request":
 			return Residents.converse(game,id)

@@ -320,3 +320,7 @@ Nine residents with optional record-discovery requests, 19 material units and 41
 ## 2026-12-13 - Beneath the Bark
 
 Three optional combat chambers, six regional encounters and three guarded caches connected to the root network. See docs/BENEATH_BARK_2026_12_13.md. 121 new isolated assertions, 653 earlier regressions; C01-C06 acceptance remains open.
+
+## 2026-12-13 - Roots Beneath Roots
+
+Six new cavern/sanctuary rooms, nine additional bidirectional edges, six encounters, three wildlife nests and three fixed traders. See docs/ROOTS_BENEATH_ROOTS_2026_12_13.md. 259 new isolated assertions, 774 regression assertions. Release acceptance remains open.

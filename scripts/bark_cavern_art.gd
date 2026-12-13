@@ -38,13 +38,70 @@ static func build(world:Node,id:String,c:Vector3)->void:
 				"shellsong_grotto":
 					world._cyl(c+Vector3(x,.18,z),.38,.43,.36,stone,10)
 					world._cyl(c+Vector3(x,.45,z),.13,.48,.24,light,9)
-	for n in 2:
+	if r.get("form","")=="archive":
+		for x in [-4.4,4.4]:
+			for z in [-3.2,-1.8,2.0]:
+				world._box(c+Vector3(x,.72,z),Vector3(.8,1.44,.45),stone)
+				for y in [.45,1.02]:world._box(c+Vector3(x,y,z+.26),Vector3(.65,.16,.12),light)
+		match id:
+			"bramble_archive":
+				# Seed weights on a low carved root press.
+				world._box(c+Vector3(0,.32,-1.4),Vector3(1.45,.64,.78),stone)
+				for x in [-.48,0.0,.48]:
+					world._cyl(c+Vector3(x,.76,-1.4),.11,.20,.24,light,7)
+			"starweft_orrery":
+				world._cyl(c+Vector3(0,.26,-1.4),.12,.40,.52,stone,8)
+				for j in 3:
+					var disc:MeshInstance3D=world._cyl(c+Vector3(0,.70+j*.27,-1.4),.57-j*.14,.57-j*.14,.065,light,12)
+					disc.rotation.z=.2*j
+			"shellsong_cistern":
+				world._cyl(c+Vector3(0,.15,-1.4),.80,.9,.30,stone,12)
+				world._cyl(c+Vector3(0,.32,-1.4),.70,.70,.04,light,12)
+				for x in [-.60,.60]:
+					world._cyl(c+Vector3(x,.53,-1.4),.07,.17,.42,stone,7)
+	elif r.get("form","")=="sanctuary":
+		for x in [-4.0,4.0]:
+			for z in [-2.8,1.0]:
+				world._cyl(c+Vector3(x,.14,z),.68,.8,.28,stone,10)
+				world._cyl(c+Vector3(x,.4,z),.25,.48,.24,light,8)
+		world._box(c+Vector3(-2.8,.03,-1.3),Vector3(1.8,.06,1.3),light)
+		match id:
+			"wickbun_nest":
+				for x in [-3.5,-2.1]:
+					world._cyl(c+Vector3(x,.17,-2.0),.13,.28,.34,stone,7)
+			"starpip_nest":
+				for x in [-3.5,-2.1]:
+					world._cyl(c+Vector3(x,.53,-2.0),.04,.20,1.06,light,5)
+			"inknewt_nest":
+				world._cyl(c+Vector3(-2.8,.08,-2.15),.64,.71,.16,stone,12)
+				world._cyl(c+Vector3(-2.8,.18,-2.15),.56,.56,.04,light,12)
+		var habitat=load("res://scripts/hinterland_chorling_habitats.gd").new()
+		habitat.name="NestHabitat_"+id
+		habitat.world=world as Node3D
+		world.add_child(habitat)
+		habitat.add_sighting(r.chorling,c+Vector3(-2.8,0,-1.3))
+	if B.TRADERS.has(id):
+		var trader:Dictionary=B.TRADERS[id]
+		var pos:=B.trade_spot(c)
+		var host:=Node3D.new()
+		host.position=pos
+		world.add_child(host)
+		var sheet:=load("res://art/heroes/"+trader.art+".png") as Texture2D
+		if sheet!=null:
+			var sprite:=preload("res://scripts/hinterland_resident_idle.gd").new()
+			sprite.configure(sheet,world as Node3D)
+			host.add_child(sprite)
+		label(world,pos,trader.name)
+		world._box(pos+Vector3(.75,.25,0),Vector3(.75,.5,.65),stone)
+		world._cyl(pos+Vector3(.75,.62,0),.17,.23,.24,light,8)
+	for n in r.links.size():
 		var at:=B.exit_spot(c,n)
-		entrance(world,at,"Return to "+("the dwelling" if n==0 else "the root passage"))
+		var target:String=r.links[n]
+		entrance(world,at,B.ROOMS[target].name if B.ROOMS.has(target) else target.replace("_"," ").capitalize())
 	var cache:=B.cache(c)
 	world._box(cache+Vector3(0,.21,-.65),Vector3(1,.42,.64),stone)
 	world._box(cache+Vector3(0,.46,-.65),Vector3(1.04,.10,.69),light)
-	label(world,cache,"Guarded root cache")
+	label(world,cache,"Quiet discovery" if r.foes.is_empty() else "Guarded root cache")
 	# Narrow shallow visual inlays, not collision barriers; leave two open combat approaches.
 	for x in [-2.1,2.1]:
 		world._box(c+Vector3(x,.022,0),Vector3(.10,.035,5.2),light)
