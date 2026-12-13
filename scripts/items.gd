@@ -9,6 +9,24 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"innerroads_kiteweaver_tunic": {"name": "Kiteweaver Tunic","kind": "gear","slot": "armour","tier": 1,"req": 6,"icon": "innerroads_kiteweaver_tunic","rarity": 2,"value": 440,"stats": {"cost": 0.06,"hp": 0.055},"desc": "Wind-held sailcloth and a knotted side sash leave the casting arm free.","type": "light","art": "robe1"},
+	"innerroads_rimeglass_jack": {"name": "Rimeglass Jack","kind": "gear","slot": "armour","tier": 1,"req": 6,"icon": "innerroads_rimeglass_jack","rarity": 2,"value": 450,"stats": {"hp": 0.06,"ward": 0.02},"desc": "Glasswater rime ribs protect a padded travel jacket.","type": "medium","art": "leather1"},
+	"innerroads_thunderkeel_plate": {"name": "Thunderkeel Plate","kind": "gear","slot": "armour","tier": 1,"req": 6,"icon": "innerroads_thunderkeel_plate","rarity": 2,"value": 475,"stats": {"hp": 0.07,"ward": 0.015},"desc": "A peaked storm keel and swept pauldrons channel the force of a crossing.","type": "heavy","art": "plate1"},
+	"innerroads_kitecrest": {"name": "Kitecrest","kind": "gear","slot": "head","tier": 1,"req": 6,"icon": "innerroads_kitecrest","rarity": 2,"value": 400,"stats": {"crit": 0.04,"speed": 0.015},"desc": "An open crown with two wind-cut fins and a silver clasp."},
+	"innerroads_sailwing": {"name": "Sailwing","kind": "gear","slot": "cloak","tier": 1,"req": 6,"icon": "innerroads_sailwing","rarity": 2,"value": 420,"stats": {"hp": 0.1,"haste": 0.025},"desc": "Two independent sail panels are held by flax battens."},
+	"innerroads_rimeclasp_sandals": {"name": "Rimeclasp Sandals","kind": "gear","slot": "boots","tier": 1,"req": 6,"icon": "innerroads_rimeclasp_sandals","rarity": 2,"value": 410,"stats": {"speed": 0.065,"ward": 0.015},"desc": "Faceted soles, wrapped ankle straps and a raised heel fin grip frost."},
+	"lebellia_inkscribe_coat": {"name": "Inkscribe Coat","kind": "gear","slot": "armour","tier": 2,"req": 12,"icon": "lebellia_inkscribe_coat","rarity": 3,"value": 1350,"stats": {"hp": 0.13,"cost": 0.05},"desc": "A split archive coat with scroll pockets and the crossed sash of a scribe.","type": "light","art": "robe2"},
+	"lebellia_chorusmarshal_doublet": {"name": "Chorusmarshal Doublet","kind": "gear","slot": "armour","tier": 2,"req": 12,"icon": "lebellia_chorusmarshal_doublet","rarity": 3,"value": 1400,"stats": {"hp": 0.14,"haste": 0.035},"desc": "Quilted civic diamonds and gilded epaulettes mark a marshal of the chorus.","type": "medium","art": "leather2"},
+	"lebellia_council_aegis": {"name": "Council Aegis","kind": "gear","slot": "armour","tier": 2,"req": 12,"icon": "lebellia_council_aegis","rarity": 3,"value": 1450,"stats": {"hp": 0.15,"ward": 0.035},"desc": "Brass arch plates and an enamel medallion echo the council halls.","type": "heavy","art": "plate2"},
+	"lebellia_quill_circlet": {"name": "Quill Circlet","kind": "gear","slot": "head","tier": 2,"req": 12,"icon": "lebellia_quill_circlet","rarity": 3,"value": 1125,"stats": {"crit": 0.07,"cost": 0.02},"desc": "A pen-nib crest recalls the keepers of testimony."},
+	"lebellia_banner_drape": {"name": "Banner Drape","kind": "gear","slot": "cloak","tier": 2,"req": 12,"icon": "lebellia_banner_drape","rarity": 3,"value": 1250,"stats": {"hp": 0.15,"ward": 0.045},"desc": "A notched civic banner, embroidered diamond and two separate clasps."},
+	"lebellia_procession_sabots": {"name": "Procession Sabots","kind": "gear","slot": "boots","tier": 2,"req": 12,"icon": "lebellia_procession_sabots","rarity": 3,"value": 1150,"stats": {"speed": 0.085,"hp": 0.035},"desc": "Carved wood, lapis toes and gold straps for the kingdom processions."},
+	"underroot_mothlight_smock": {"name": "Mothlight Smock","kind": "gear","slot": "armour","tier": 3,"req": 22,"icon": "underroot_mothlight_smock","rarity": 4,"value": 2650,"stats": {"hp": 0.17,"cost": 0.07},"desc": "Folded dust cloth and a shuttered chest lamp for a dark survey.","type": "light","art": "robe2"},
+	"underroot_archive_spine_harness": {"name": "Archive-Spine Harness","kind": "gear","slot": "armour","tier": 3,"req": 22,"icon": "underroot_archive_spine_harness","rarity": 4,"value": 2750,"stats": {"hp": 0.18,"haste": 0.045,"ward": 0.025},"desc": "Fossil ribs brace a rear record frame and copper straps.","type": "medium","art": "leather2"},
+	"underroot_veinlight_bastion": {"name": "Veinlight Bastion","kind": "gear","slot": "armour","tier": 3,"req": 22,"icon": "underroot_veinlight_bastion","rarity": 4,"value": 2850,"stats": {"hp": 0.2,"ward": 0.05},"desc": "Interlocking slate blocks and illuminated mineral seams form a salvage bastion.","type": "heavy","art": "plate2"},
+	"underroot_lenswarden_hood": {"name": "Lenswarden Hood","kind": "gear","slot": "head","tier": 3,"req": 22,"icon": "underroot_lenswarden_hood","rarity": 4,"value": 2500,"stats": {"crit": 0.09,"ward": 0.02},"desc": "An open-faced survey hood bears an asymmetric amber inspection lens."},
+	"underroot_lanternfold": {"name": "Lanternfold","kind": "gear","slot": "cloak","tier": 3,"req": 22,"icon": "underroot_lanternfold","rarity": 4,"value": 2700,"stats": {"hp": 0.21,"ward": 0.065},"desc": "Segmented protective panels fold around separate copper hinges and lamp clasps."},
+	"underroot_boregrip_boots": {"name": "Boregrip Boots","kind": "gear","slot": "boots","tier": 3,"req": 22,"icon": "underroot_boregrip_boots","rarity": 4,"value": 2550,"stats": {"speed": 0.115,"hp": 0.035},"desc": "Cleated toe blocks and reinforced heel armor grip the deep routes."},
 	"chimecross_seedkeeper_vest": {"name": "Seedkeeper Vest","kind": "gear","slot": "armour","tier": 0,"icon": "chimecross_seedkeeper_vest","rarity": 1,"value": 105,"stats": {"cost": 0.015},"desc": "A seed keeper stitches separate seed pockets into a flax waistcoat for the road.","type": "light","art": "robe0"},
 	"chimecross_reedrunner_harness": {"name": "Reedrunner Harness","kind": "gear","slot": "armour","tier": 0,"icon": "chimecross_reedrunner_harness","rarity": 1,"value": 115,"stats": {"speed": 0.015},"desc": "Diagonal reed straps and a field-map roll keep both hands free on the inner paths.","type": "medium","art": "leather0"},
 	"chimecross_oakbell_cuirass": {"name": "Oakbell Cuirass","kind": "gear","slot": "armour","tier": 0,"icon": "chimecross_oakbell_cuirass","rarity": 1,"value": 125,"stats": {"hp": 0.025},"desc": "Scalloped oak plates shelter a small bronze bell, a reminder of the first crossing.","type": "heavy","art": "plate0"},
@@ -176,6 +194,24 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["forge","innerroads_kiteweaver_tunic",1,{"kite_membrane": 3,"feather": 2},65],
+	["forge","innerroads_rimeglass_jack",1,{"rime_quill": 3,"mist": 2},70],
+	["forge","innerroads_thunderkeel_plate",1,{"spark": 4,"shard": 2},80],
+	["forge","innerroads_kitecrest",1,{"kite_membrane": 2,"feather": 3},55],
+	["forge","innerroads_sailwing",1,{"kite_membrane": 3,"wickthread": 2},65],
+	["forge","innerroads_rimeclasp_sandals",1,{"rime_quill": 2,"bark": 3},60],
+	["forge","lebellia_inkscribe_coat",1,{"lapis_drumskin": 3,"amber_reedglass": 2,"mist": 3},180],
+	["forge","lebellia_chorusmarshal_doublet",1,{"lapis_drumskin": 4,"feather": 4,"shard": 2},190],
+	["forge","lebellia_council_aegis",1,{"amber_reedglass": 4,"shard": 4},210],
+	["forge","lebellia_quill_circlet",1,{"lapis_drumskin": 2,"amber_reedglass": 2},145],
+	["forge","lebellia_banner_drape",1,{"lapis_drumskin": 3,"wickthread": 3},180],
+	["forge","lebellia_procession_sabots",1,{"amber_reedglass": 3,"bark": 4},155],
+	["forge","underroot_mothlight_smock",1,{"fossil_frond": 3,"lantern_amber": 3,"mist": 4},290],
+	["forge","underroot_archive_spine_harness",1,{"fossil_frond": 4,"veinlight_scale": 2,"shard": 3},320],
+	["forge","underroot_veinlight_bastion",1,{"veinlight_scale": 4,"fossil_frond": 2,"shard": 4},350],
+	["forge","underroot_lenswarden_hood",1,{"veinlight_scale": 2,"lantern_amber": 2},240],
+	["forge","underroot_lanternfold",1,{"fossil_frond": 3,"wickthread": 3,"lantern_amber": 2},290],
+	["forge","underroot_boregrip_boots",1,{"veinlight_scale": 3,"bark": 3,"shard": 2},260],
 	["forge","chimecross_seedkeeper_vest",1,{"bark": 2,"pith": 2},8],
 	["forge","chimecross_reedrunner_harness",1,{"bark": 2,"feather": 2},10],
 	["forge","chimecross_oakbell_cuirass",1,{"bark": 4,"spark": 1},12],
@@ -289,7 +325,7 @@ const SHOPS := {
 	"sky": ["w_sky_staff", "w_sky_sword", "w_sky_bow", "w_sky_hammer", "w_sky_hook", "a_sky_robe", "a_sky_ranger", "a_sky_dancer", "a_sky_rider", "a_sky_plate"],
 	"general": ["potion_red", "potion_blue", "stew", "tonic", "home_chime"],
 	"smith": ["chimecross_seedkeeper_vest", "chimecross_reedrunner_harness", "chimecross_oakbell_cuirass", "chimecross_bellflower_cap", "chimecross_petalshawl", "chimecross_rootstep_shoes", "bell_0", "cloak_0", "charm_0", "head_0", "gloves_0", "boots_0", "ring_0", "amulet_0", "w_staff0", "w_sword0", "w_bow0", "w_hammer0", "w_hook0", "a_light0", "a_medium0", "a_heavy0"],
-	"tinker": ["bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
+	"tinker": ["innerroads_kiteweaver_tunic", "innerroads_rimeglass_jack", "innerroads_thunderkeel_plate", "innerroads_kitecrest", "innerroads_sailwing", "innerroads_rimeclasp_sandals", "bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
 const DROPS := {"flourpuffmarmot": "sifted_down", "pealbud": "pealpetal", "rainwick": "wickthread", "echoburl": "echo_knot", "kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
@@ -528,7 +564,12 @@ static func describe(id: String) -> String:
 		parts.append("+%d%% %s" % [roundi(it.stats[key] * 100.0), STAT_NAMES[key]])
 	if it.has("req"):
 		parts.push_front("Level %d" % it.req)
-	return "%s slot: %s" % [SLOTS[it.slot], ", ".join(parts)]
+	var summary := "%s slot: %s" % [SLOTS[it.slot], ", ".join(parts)]
+	if id.begins_with("chimecross_") or id.begins_with("innerroads_") or id.begins_with("lebellia_") or id.begins_with("underroot_"):
+		var lore: String = it.get("desc", "")
+		if lore != "":
+			summary += "\n" + lore
+	return summary
 
 ## No stack of gear, songs and talents goes past these.
 const CAPS := {"power": 0.8, "hp": 0.7, "ward": 0.4, "haste": 0.3, "cost": 0.35, "speed": 0.3, "crit": 0.4}

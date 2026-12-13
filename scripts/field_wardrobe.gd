@@ -76,10 +76,10 @@ const PRESETS := {
 ## Original equipped pieces are display-only and are never stored as cosmetic unlocks.
 ## The legacy seven-field wire format remains unchanged unless an original cloak is worn.
 const ORIGINAL_GEAR_ART := {
-	"top":{"chimecross_seedkeeper_vest":"chimecross-seedkeeper-vest","chimecross_reedrunner_harness":"chimecross-reedrunner-harness","chimecross_oakbell_cuirass":"chimecross-oakbell-cuirass"},
-	"head":{"chimecross_bellflower_cap":"chimecross-bellflower-cap"},
-	"feet":{"chimecross_rootstep_shoes":"chimecross-rootstep-shoes"},
-	"cloak":{"chimecross_petalshawl":"chimecross-petalshawl"}
+	"top":{"chimecross_seedkeeper_vest":"chimecross-seedkeeper-vest","chimecross_reedrunner_harness":"chimecross-reedrunner-harness","chimecross_oakbell_cuirass":"chimecross-oakbell-cuirass","innerroads_kiteweaver_tunic":"innerroads-kiteweaver-tunic","innerroads_rimeglass_jack":"innerroads-rimeglass-jack","innerroads_thunderkeel_plate":"innerroads-thunderkeel-plate","lebellia_inkscribe_coat":"lebellia-inkscribe-coat","lebellia_chorusmarshal_doublet":"lebellia-chorusmarshal-doublet","lebellia_council_aegis":"lebellia-council-aegis","underroot_mothlight_smock":"underroot-mothlight-smock","underroot_archive_spine_harness":"underroot-archive-spine-harness","underroot_veinlight_bastion":"underroot-veinlight-bastion"},
+	"head":{"chimecross_bellflower_cap":"chimecross-bellflower-cap","innerroads_kitecrest":"innerroads-kitecrest","lebellia_quill_circlet":"lebellia-quill-circlet","underroot_lenswarden_hood":"underroot-lenswarden-hood"},
+	"feet":{"chimecross_rootstep_shoes":"chimecross-rootstep-shoes","innerroads_rimeclasp_sandals":"innerroads-rimeclasp-sandals","lebellia_procession_sabots":"lebellia-procession-sabots","underroot_boregrip_boots":"underroot-boregrip-boots"},
+	"cloak":{"chimecross_petalshawl":"chimecross-petalshawl","innerroads_sailwing":"innerroads-sailwing","lebellia_banner_drape":"lebellia-banner-drape","underroot_lanternfold":"underroot-lanternfold"}
 }
 const ORIGINAL_GEAR_SLOTS := {"top":"armour","head":"head","feet":"boots","cloak":"cloak"}
 

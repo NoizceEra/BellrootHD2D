@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
-from field_wardrobe_models import orchard_and_fog, marsh_set, face_traits, full_headwear, renaissance, heritage, chimecross_original
+from field_wardrobe_models import orchard_and_fog, marsh_set, face_traits, full_headwear, renaissance, heritage, chimecross_original, regional_original
 def local_module(name,filename,adapt):
     m=types.ModuleType(name)
     path=ROOT/"tools"/filename
@@ -204,7 +204,7 @@ def render_pose(pose,probe,repair,output,collection="classic",check_only=False,b
         groups[name]=obs
         seen.update(obs)
     if collection!="classic":
-        model={"renaissance":renaissance,"heritage":heritage,"chimecross-original":chimecross_original}[collection]
+        model={"renaissance":renaissance,"heritage":heritage,"chimecross-original":chimecross_original,"regional-original":regional_original}[collection]
         model.build(rig,label,rh,pose)
         order=list(groups)
         expected={key for slot,entries in model.ITEMS.items() for key in entries if slot!="staff" or model.WEAPONS[key]==pose}
@@ -302,7 +302,7 @@ if __name__=="__main__":
     parser.add_argument("--probe",action="store_true")
     parser.add_argument("--repair",nargs="*",default=[])
     parser.add_argument("--out-dir")
-    parser.add_argument("--collection",choices=("classic","renaissance","heritage","chimecross-original"),default="classic")
+    parser.add_argument("--collection",choices=("classic","renaissance","heritage","chimecross-original","regional-original"),default="classic")
     parser.add_argument("--geometry-check",action="store_true")
     parser.add_argument("--batch-frames",type=int,choices=(1,4,6,8),default=1)
     parsed=parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])

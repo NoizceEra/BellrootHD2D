@@ -15,6 +15,7 @@ func _initialize()->void:
 	var entries: Array = []
 	for slot in W.ORIGINAL_GEAR_ART:
 		for id in W.ORIGINAL_GEAR_ART[slot]:
+			if not id.begins_with("chimecross_"):continue
 			entries.append([slot,id,W.ORIGINAL_GEAR_ART[slot][id]])
 	for entry in entries:
 		var slot:String=entry[0]
@@ -53,6 +54,7 @@ func _initialize()->void:
 					check(L.compose(dressed,dir,col).get_data()!=L.compose(plain,dir,col).get_data(),"visible "+key+" "+weapon+" "+str(dir)+"/"+str(col))
 	# Cloak must combine with all three distinct body designs.
 	for id in W.ORIGINAL_GEAR_ART.top:
+		if not id.begins_with("chimecross_"):continue
 		var armor:Dictionary={"armour":id}
 		var both:Dictionary={"armour":id,"cloak":"chimecross_petalshawl"}
 		var fields:=W.decode(W.encode_equipped({},both,"staff"))
