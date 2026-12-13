@@ -9,6 +9,30 @@ const RARITY := [Color("f2ead8"), Color("8ae89a"), Color("7ac0ff"), Color("d59af
 
 ## kind: material, use or gear. "value" is the shop price; selling pays 40%.
 const ITEMS := {
+	"chimecross_reedrunner_browband": {"name": "Reedrunner Browband","kind": "gear","slot": "head","tier": 0,"icon": "chimecross_reedrunner_browband","rarity": 1,"value": 110,"stats": {"crit": 0.022,"haste": 0.008},"desc": "A bent twig braid with an asymmetric reed knot keeps sweat out of the eyes."},
+	"chimecross_oakbell_helm": {"name": "Oakbell Helm","kind": "gear","slot": "head","tier": 0,"icon": "chimecross_oakbell_helm","rarity": 1,"value": 130,"stats": {"crit": 0.015,"ward": 0.012},"desc": "An open-faced oak crest carries a tiny hammered bell above its timber ribs."},
+	"chimecross_reedrunner_rollcape": {"name": "Reedrunner Rollcape","kind": "gear","slot": "cloak","tier": 0,"icon": "chimecross_reedrunner_rollcape","rarity": 1,"value": 110,"stats": {"hp": 0.065,"speed": 0.018},"desc": "A rolled travel cloak is lashed diagonally over an uneven split drape."},
+	"chimecross_oakbell_backshield": {"name": "Oakbell Backshield","kind": "gear","slot": "cloak","tier": 0,"icon": "chimecross_oakbell_backshield","rarity": 1,"value": 130,"stats": {"hp": 0.08,"ward": 0.016},"desc": "Three carved shingles protect the spine beneath a leather fastener."},
+	"chimecross_reedrunner_striders": {"name": "Reedrunner Striders","kind": "gear","slot": "boots","tier": 0,"icon": "chimecross_reedrunner_striders","rarity": 1,"value": 110,"stats": {"speed": 0.042},"desc": "Crossed reed straps and stitched heel cuffs make a flexible walking shoe."},
+	"chimecross_oakbell_sabatons": {"name": "Oakbell Sabatons","kind": "gear","slot": "boots","tier": 0,"icon": "chimecross_oakbell_sabatons","rarity": 1,"value": 130,"stats": {"speed": 0.025,"hp": 0.025},"desc": "Two-piece oak toe guards and riveted heels give a sure step under armor."},
+	"innerroads_rimeglass_visor": {"name": "Rimeglass Visor","kind": "gear","slot": "head","tier": 1,"icon": "innerroads_rimeglass_visor","rarity": 2,"value": 430,"stats": {"crit": 0.042,"ward": 0.018},"desc": "Twin frostglass brow panels are framed in steel above the eyes.","req": 6},
+	"innerroads_thunderkeel_crest": {"name": "Thunderkeel Crest","kind": "gear","slot": "head","tier": 1,"icon": "innerroads_thunderkeel_crest","rarity": 2,"value": 450,"stats": {"crit": 0.035,"hp": 0.035},"desc": "Swept metal crests catch the wind around a luminous storm stud.","req": 6},
+	"innerroads_rimeglass_frostveil": {"name": "Rimeglass Frostveil","kind": "gear","slot": "cloak","tier": 1,"icon": "innerroads_rimeglass_frostveil","rarity": 2,"value": 430,"stats": {"hp": 0.115,"ward": 0.035},"desc": "Staggered translucent icicle panels hang from a crescent shoulder loop.","req": 6},
+	"innerroads_thunderkeel_stormtail": {"name": "Thunderkeel Stormtail","kind": "gear","slot": "cloak","tier": 1,"icon": "innerroads_thunderkeel_stormtail","rarity": 2,"value": 450,"stats": {"hp": 0.13,"ward": 0.025},"desc": "Two plated vanes are hinged to a narrow spine brace for storm crossings.","req": 6},
+	"innerroads_rimeglass_treads": {"name": "Rimeglass Treads","kind": "gear","slot": "boots","tier": 1,"icon": "innerroads_rimeglass_treads","rarity": 2,"value": 430,"stats": {"speed": 0.07,"ward": 0.012},"desc": "Wide crystalline wedges protect the instep and heel from frozen stone.","req": 6},
+	"innerroads_thunderkeel_boots": {"name": "Thunderkeel Boots","kind": "gear","slot": "boots","tier": 1,"icon": "innerroads_thunderkeel_boots","rarity": 2,"value": 450,"stats": {"speed": 0.05,"hp": 0.045},"desc": "A steel instep cage and a luminous heel stud reinforce a thick sole.","req": 6},
+	"lebellia_marshal_beret": {"name": "Marshal Beret","kind": "gear","slot": "head","tier": 2,"icon": "lebellia_marshal_beret","rarity": 3,"value": 1230,"stats": {"crit": 0.075,"haste": 0.015},"desc": "A lapis beret with a civic badge and angled ceremonial plume.","req": 12},
+	"lebellia_council_diadem": {"name": "Council Diadem","kind": "gear","slot": "head","tier": 2,"icon": "lebellia_council_diadem","rarity": 3,"value": 1250,"stats": {"crit": 0.055,"ward": 0.04},"desc": "Arched brass panels surround a lapis stone in this open ceremonial crown.","req": 12},
+	"lebellia_marshal_pennant": {"name": "Marshal Pennant","kind": "gear","slot": "cloak","tier": 2,"icon": "lebellia_marshal_pennant","rarity": 3,"value": 1230,"stats": {"hp": 0.16,"haste": 0.04},"desc": "An offset civic pennant bears a gold chevron and a single shoulder clasp.","req": 12},
+	"lebellia_council_velvettrain": {"name": "Council Velvettrain","kind": "gear","slot": "cloak","tier": 2,"icon": "lebellia_council_velvettrain","rarity": 3,"value": 1250,"stats": {"hp": 0.18,"ward": 0.05},"desc": "Scalloped velvet panels and a separate gilded chain honor the council.","req": 12},
+	"lebellia_marshal_marchers": {"name": "Marshal Marchers","kind": "gear","slot": "boots","tier": 2,"icon": "lebellia_marshal_marchers","rarity": 3,"value": 1230,"stats": {"speed": 0.1,"haste": 0.018},"desc": "Stiff lapis gaiters and brass heel straps keep pace in a civic march.","req": 12},
+	"lebellia_council_greaves": {"name": "Council Greaves","kind": "gear","slot": "boots","tier": 2,"icon": "lebellia_council_greaves","rarity": 3,"value": 1250,"stats": {"speed": 0.07,"hp": 0.06},"desc": "Articulated gold arch guards and lapis heel stones protect ceremonial steps.","req": 12},
+	"underroot_mothlight_cap": {"name": "Mothlight Cap","kind": "gear","slot": "head","tier": 3,"icon": "underroot_mothlight_cap","rarity": 4,"value": 2600,"stats": {"crit": 0.085,"cost": 0.03},"desc": "A soft inspection cap bears two cloth fins and a small amber lamp.","req": 22},
+	"underroot_bastion_cage": {"name": "Bastion Cage","kind": "gear","slot": "head","tier": 3,"icon": "underroot_bastion_cage","rarity": 4,"value": 2620,"stats": {"crit": 0.07,"ward": 0.055},"desc": "Rear mineral bars and a luminous crown prism protect an open face.","req": 22},
+	"underroot_mothlight_dustveil": {"name": "Mothlight Dustveil","kind": "gear","slot": "cloak","tier": 3,"icon": "underroot_mothlight_dustveil","rarity": 4,"value": 2600,"stats": {"hp": 0.19,"cost": 0.06},"desc": "Wing-shaped dust panels are stitched in amber thread for low-light surveys.","req": 22},
+	"underroot_bastion_shuttercape": {"name": "Bastion Shuttercape","kind": "gear","slot": "cloak","tier": 3,"icon": "underroot_bastion_shuttercape","rarity": 4,"value": 2620,"stats": {"hp": 0.24,"ward": 0.065},"desc": "Three interlocking mineral slats and a central lamp shield the spine.","req": 22},
+	"underroot_mothlight_slippers": {"name": "Mothlight Slippers","kind": "gear","slot": "boots","tier": 3,"icon": "underroot_mothlight_slippers","rarity": 4,"value": 2600,"stats": {"speed": 0.12,"cost": 0.025},"desc": "Padded survey soles use a dust-repellent flap and copper-thread heel seam.","req": 22},
+	"underroot_bastion_crushers": {"name": "Bastion Crushers","kind": "gear","slot": "boots","tier": 3,"icon": "underroot_bastion_crushers","rarity": 4,"value": 2620,"stats": {"speed": 0.09,"hp": 0.07},"desc": "Segmented mineral toe armor and a glowing rear seam reinforce a heavy boot.","req": 22},
 	"innerroads_kiteweaver_tunic": {"name": "Kiteweaver Tunic","kind": "gear","slot": "armour","tier": 1,"req": 6,"icon": "innerroads_kiteweaver_tunic","rarity": 2,"value": 440,"stats": {"cost": 0.06,"hp": 0.055},"desc": "Wind-held sailcloth and a knotted side sash leave the casting arm free.","type": "light","art": "robe1"},
 	"innerroads_rimeglass_jack": {"name": "Rimeglass Jack","kind": "gear","slot": "armour","tier": 1,"req": 6,"icon": "innerroads_rimeglass_jack","rarity": 2,"value": 450,"stats": {"hp": 0.06,"ward": 0.02},"desc": "Glasswater rime ribs protect a padded travel jacket.","type": "medium","art": "leather1"},
 	"innerroads_thunderkeel_plate": {"name": "Thunderkeel Plate","kind": "gear","slot": "armour","tier": 1,"req": 6,"icon": "innerroads_thunderkeel_plate","rarity": 2,"value": 475,"stats": {"hp": 0.07,"ward": 0.015},"desc": "A peaked storm keel and swept pauldrons channel the force of a crossing.","type": "heavy","art": "plate1"},
@@ -194,6 +218,30 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["forge","chimecross_reedrunner_browband",1,{"bark": 2,"feather": 1},10],
+	["forge","chimecross_oakbell_helm",1,{"bark": 3,"spark": 1},10],
+	["forge","chimecross_reedrunner_rollcape",1,{"bark": 2,"feather": 2},10],
+	["forge","chimecross_oakbell_backshield",1,{"bark": 4,"spark": 1},10],
+	["forge","chimecross_reedrunner_striders",1,{"bark": 1,"feather": 2},10],
+	["forge","chimecross_oakbell_sabatons",1,{"bark": 3,"spark": 1},10],
+	["forge","innerroads_rimeglass_visor",1,{"rime_quill": 2,"mist": 2},65],
+	["forge","innerroads_thunderkeel_crest",1,{"spark": 3,"shard": 1},65],
+	["forge","innerroads_rimeglass_frostveil",1,{"rime_quill": 3,"wickthread": 2},65],
+	["forge","innerroads_thunderkeel_stormtail",1,{"shard": 2,"spark": 3},65],
+	["forge","innerroads_rimeglass_treads",1,{"rime_quill": 2,"bark": 2},65],
+	["forge","innerroads_thunderkeel_boots",1,{"shard": 2,"bark": 2},65],
+	["forge","lebellia_marshal_beret",1,{"lapis_drumskin": 2,"feather": 3},160],
+	["forge","lebellia_council_diadem",1,{"amber_reedglass": 3,"shard": 2},160],
+	["forge","lebellia_marshal_pennant",1,{"lapis_drumskin": 3,"wickthread": 3},160],
+	["forge","lebellia_council_velvettrain",1,{"amber_reedglass": 3,"wickthread": 3,"shard": 1},160],
+	["forge","lebellia_marshal_marchers",1,{"lapis_drumskin": 3,"bark": 3},160],
+	["forge","lebellia_council_greaves",1,{"amber_reedglass": 3,"shard": 2},160],
+	["forge","underroot_mothlight_cap",1,{"lantern_amber": 3,"fossil_frond": 2},270],
+	["forge","underroot_bastion_cage",1,{"veinlight_scale": 3,"shard": 2},270],
+	["forge","underroot_mothlight_dustveil",1,{"fossil_frond": 3,"wickthread": 3,"lantern_amber": 2},270],
+	["forge","underroot_bastion_shuttercape",1,{"veinlight_scale": 4,"shard": 3},270],
+	["forge","underroot_mothlight_slippers",1,{"fossil_frond": 2,"bark": 3,"lantern_amber": 2},270],
+	["forge","underroot_bastion_crushers",1,{"veinlight_scale": 3,"shard": 3,"bark": 2},270],
 	["forge","innerroads_kiteweaver_tunic",1,{"kite_membrane": 3,"feather": 2},65],
 	["forge","innerroads_rimeglass_jack",1,{"rime_quill": 3,"mist": 2},70],
 	["forge","innerroads_thunderkeel_plate",1,{"spark": 4,"shard": 2},80],
@@ -324,8 +372,8 @@ const RECIPES := [
 const SHOPS := {
 	"sky": ["w_sky_staff", "w_sky_sword", "w_sky_bow", "w_sky_hammer", "w_sky_hook", "a_sky_robe", "a_sky_ranger", "a_sky_dancer", "a_sky_rider", "a_sky_plate"],
 	"general": ["potion_red", "potion_blue", "stew", "tonic", "home_chime"],
-	"smith": ["chimecross_seedkeeper_vest", "chimecross_reedrunner_harness", "chimecross_oakbell_cuirass", "chimecross_bellflower_cap", "chimecross_petalshawl", "chimecross_rootstep_shoes", "bell_0", "cloak_0", "charm_0", "head_0", "gloves_0", "boots_0", "ring_0", "amulet_0", "w_staff0", "w_sword0", "w_bow0", "w_hammer0", "w_hook0", "a_light0", "a_medium0", "a_heavy0"],
-	"tinker": ["innerroads_kiteweaver_tunic", "innerroads_rimeglass_jack", "innerroads_thunderkeel_plate", "innerroads_kitecrest", "innerroads_sailwing", "innerroads_rimeclasp_sandals", "bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
+	"smith": ["chimecross_reedrunner_browband", "chimecross_oakbell_helm", "chimecross_reedrunner_rollcape", "chimecross_oakbell_backshield", "chimecross_reedrunner_striders", "chimecross_oakbell_sabatons", "chimecross_seedkeeper_vest", "chimecross_reedrunner_harness", "chimecross_oakbell_cuirass", "chimecross_bellflower_cap", "chimecross_petalshawl", "chimecross_rootstep_shoes", "bell_0", "cloak_0", "charm_0", "head_0", "gloves_0", "boots_0", "ring_0", "amulet_0", "w_staff0", "w_sword0", "w_bow0", "w_hammer0", "w_hook0", "a_light0", "a_medium0", "a_heavy0"],
+	"tinker": ["innerroads_rimeglass_visor", "innerroads_thunderkeel_crest", "innerroads_rimeglass_frostveil", "innerroads_thunderkeel_stormtail", "innerroads_rimeglass_treads", "innerroads_thunderkeel_boots", "innerroads_kiteweaver_tunic", "innerroads_rimeglass_jack", "innerroads_thunderkeel_plate", "innerroads_kitecrest", "innerroads_sailwing", "innerroads_rimeclasp_sandals", "bell_1", "cloak_1", "charm_1", "head_1", "gloves_1", "boots_1", "ring_1", "amulet_1", "tonic", "w_staff1", "w_sword1", "w_bow1", "w_hammer1", "w_hook1", "a_light1", "a_medium1", "a_heavy1"],
 }
 
 const DROPS := {"flourpuffmarmot": "sifted_down", "pealbud": "pealpetal", "rainwick": "wickthread", "echoburl": "echo_knot", "kilnback": "kiln_pepper", "starspool": "star_silk", "hushbloom": "hush_pollen", "lanternsnail": "lantern_amber", "rimehare": "rime_quill", "cloudray": "kite_membrane", "imp": "pith", "golem": "bark", "beetle": "spark", "bat": "feather", "wisp": "mist", "snarl": "shard", "shrill": "shard", "knell": "shard"}
@@ -551,6 +599,29 @@ static func owned(flags: Dictionary, slot: String) -> Array:
 static func sell_price(id: String) -> int:
 	return int(ITEMS[id].value * 0.4)
 
+const ORIGINAL_WEARABLE_SETS := {
+	"chimecross_seedkeeper": {"name": "Seedkeeper","region": "chimecross","archetype": "light","pieces": {"armour": "chimecross_seedkeeper_vest","head": "chimecross_bellflower_cap","cloak": "chimecross_petalshawl","boots": "chimecross_rootstep_shoes"}},
+	"chimecross_reedrunner": {"name": "Reedrunner","region": "chimecross","archetype": "medium","pieces": {"armour": "chimecross_reedrunner_harness","head": "chimecross_reedrunner_browband","cloak": "chimecross_reedrunner_rollcape","boots": "chimecross_reedrunner_striders"}},
+	"chimecross_oakbell": {"name": "Oakbell","region": "chimecross","archetype": "heavy","pieces": {"armour": "chimecross_oakbell_cuirass","head": "chimecross_oakbell_helm","cloak": "chimecross_oakbell_backshield","boots": "chimecross_oakbell_sabatons"}},
+	"innerroads_kiteweaver": {"name": "Kiteweaver","region": "innerroads","archetype": "light","pieces": {"armour": "innerroads_kiteweaver_tunic","head": "innerroads_kitecrest","cloak": "innerroads_sailwing","boots": "innerroads_rimeclasp_sandals"}},
+	"innerroads_rimeglass": {"name": "Rimeglass","region": "innerroads","archetype": "medium","pieces": {"armour": "innerroads_rimeglass_jack","head": "innerroads_rimeglass_visor","cloak": "innerroads_rimeglass_frostveil","boots": "innerroads_rimeglass_treads"}},
+	"innerroads_thunderkeel": {"name": "Thunderkeel","region": "innerroads","archetype": "heavy","pieces": {"armour": "innerroads_thunderkeel_plate","head": "innerroads_thunderkeel_crest","cloak": "innerroads_thunderkeel_stormtail","boots": "innerroads_thunderkeel_boots"}},
+	"lebellia_inkscribe": {"name": "Inkscribe","region": "lebellia","archetype": "light","pieces": {"armour": "lebellia_inkscribe_coat","head": "lebellia_quill_circlet","cloak": "lebellia_banner_drape","boots": "lebellia_procession_sabots"}},
+	"lebellia_chorusmarshal": {"name": "Chorusmarshal","region": "lebellia","archetype": "medium","pieces": {"armour": "lebellia_chorusmarshal_doublet","head": "lebellia_marshal_beret","cloak": "lebellia_marshal_pennant","boots": "lebellia_marshal_marchers"}},
+	"lebellia_council": {"name": "Council","region": "lebellia","archetype": "heavy","pieces": {"armour": "lebellia_council_aegis","head": "lebellia_council_diadem","cloak": "lebellia_council_velvettrain","boots": "lebellia_council_greaves"}},
+	"underroot_mothlight": {"name": "Mothlight","region": "underroot","archetype": "light","pieces": {"armour": "underroot_mothlight_smock","head": "underroot_mothlight_cap","cloak": "underroot_mothlight_dustveil","boots": "underroot_mothlight_slippers"}},
+	"underroot_archive_spine": {"name": "Archive-Spine","region": "underroot","archetype": "medium","pieces": {"armour": "underroot_archive_spine_harness","head": "underroot_lenswarden_hood","cloak": "underroot_lanternfold","boots": "underroot_boregrip_boots"}},
+	"underroot_veinlight_bastion": {"name": "Veinlight Bastion","region": "underroot","archetype": "heavy","pieces": {"armour": "underroot_veinlight_bastion","head": "underroot_bastion_cage","cloak": "underroot_bastion_shuttercape","boots": "underroot_bastion_crushers"}},
+}
+
+## A matching set is a collection label, not a class lock or an unearned stat bonus.
+static func original_set_for(id: String) -> Dictionary:
+	for set_id in ORIGINAL_WEARABLE_SETS:
+		var entry: Dictionary = ORIGINAL_WEARABLE_SETS[set_id]
+		if id in entry.pieces.values():
+			return entry
+	return {}
+
 static func describe(id: String) -> String:
 	var it: Dictionary = ITEMS[id]
 	if it.kind != "gear":
@@ -569,6 +640,9 @@ static func describe(id: String) -> String:
 		var lore: String = it.get("desc", "")
 		if lore != "":
 			summary += "\n" + lore
+	var ensemble := original_set_for(id)
+	if not ensemble.is_empty():
+		summary += "\n" + str(ensemble.name) + " set (" + str(ensemble.archetype).capitalize() + ")"
 	return summary
 
 ## No stack of gear, songs and talents goes past these.
