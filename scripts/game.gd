@@ -2393,25 +2393,42 @@ func interact() -> void:
 		return
 	_talk_wren()
 
+## Commit the story step and all earned XP before any level-up presentation.
+func _commit_wren_step(key:String,earned:int)->bool:
+	var old_level:int=player.level
+	var old_xp:int=player.xp
+	var old_flag:bool=flags[key]
+	var next:=Skills.advance_xp(old_level,old_xp,earned)
+	flags[key]=true
+	player.level=next.x
+	player.xp=next.y
+	if not save_game():
+		flags[key]=old_flag
+		player.level=old_level
+		player.xp=old_xp
+		hud.toast("Wren's report could not be saved. Please try again.")
+		return false
+	if player.level>old_level:
+		player.refresh_stats()
+		player.hp=player.max_hp
+		player.mana=player.max_mana
+		on_level_up(false)
+	return true
+
 func _talk_wren() -> void:
 	var text := ""
 	if not flags.talked:
-		flags.talked = true
+		if not _commit_wren_step("talked",0):return
 		sfx.play("quest")
 		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream, and take companions with you."
-		save_game()
 	elif flags.warden and not flags.done:
-		flags.done = true
-		player.gain_xp(600)
+		if not _commit_wren_step("done",600):return
 		sfx.play("quest")
 		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Lebellia keeps a road for travelers like you; visit when you are ready."
-		save_game()
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
-		flags.chorus = true
-		player.gain_xp(1500)
+		if not _commit_wren_step("chorus",1500):return
 		sfx.play("quest")
 		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP)"
-		save_game()
 	elif flags.chorus:
 		text = "Listen to them. Rest, Bellkeeper, you have earned it. If you wish, take the wayfarer gate to Lebellia. Tell their archive what we repaired, not what we cannot yet explain."
 	elif flags.done:

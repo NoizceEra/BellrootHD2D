@@ -2,6 +2,7 @@ extends SceneTree
 const Main=preload("res://main.tscn")
 const L=preload("res://scripts/lebellia.gd")
 const Items=preload("res://scripts/items.gd")
+const Skills=preload("res://scripts/skills.gd")
 const Store=preload("res://scripts/save_store.gd")
 const Finale=preload("res://scripts/m24_finale.gd")
 const Guide=preload("res://scripts/underroot/campaign_guidance.gd")
@@ -20,6 +21,23 @@ func visit(at:Vector3)->void:
 func talk()->void:
 	visit(g.villager.global_position+Vector3(0,0,-1))
 	g.hud.dialog_panel.hide()
+func verify_wren_step(key:String,earned:int)->void:
+	var level:int=g.player.level
+	var xp:int=g.player.xp
+	var expected:=Skills.advance_xp(level,xp,earned)
+	check(g.save_game(),"pre "+key+" checkpoint")
+	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"inject "+key+" save fault")
+	talk()
+	check(not g.flags[key] and g.player.level==level and g.player.xp==xp,"rollback "+key+" and XP")
+	var saved=Store.read(g.save_path)
+	check(saved is Dictionary and not saved.flags[key] and int(saved.level)==level and int(saved.xp)==xp,"prior "+key+" save intact")
+	check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove "+key+" fault")
+	talk()
+	check(g.flags[key] and g.player.level==expected.x and g.player.xp==expected.y,"exact "+key+" XP on retry")
+	saved=Store.read(g.save_path)
+	check(saved is Dictionary and saved.flags[key] and int(saved.level)==expected.x and int(saved.xp)==expected.y,"durable "+key+" and XP")
+	talk()
+	check(g.player.level==expected.x and g.player.xp==expected.y,"no duplicate "+key+" XP")
 func press(label:String)->bool:
 	for b in g.hud.windows.find_children("*","Button",true,false):
 		if b.text==label and not b.disabled:
@@ -54,7 +72,7 @@ func _run()->void:
 	g.world.arrival.story_available=false
 	g.hud.close_menus()
 	check(g.player.level==1 and not g.flags.talked,"fresh level one")
-	talk()
+	verify_wren_step("talked",0)
 	check(g.flags.talked,"real Wren interaction")
 	# Deterministic lethal damage and travel fixtures; no seeded quest or level flags.
 	for i in 4:g.enemies[i].take_damage(99999,"none")
@@ -85,13 +103,13 @@ func _run()->void:
 	g.boss.take_damage(99999,"none")
 	check(g.flags.warden,"Warden defeat signal")
 	check_rewards_saved("Warden")
-	talk()
+	verify_wren_step("done",600)
 	check(g.flags.done,"homecoming")
 	for id in g.guardians:
 		g.guardians[id].take_damage(99999,"none")
 		check_rewards_saved(id)
 	check(g.flags.bells_restored.size()==3,"three guardian defeat signals")
-	talk()
+	verify_wren_step("chorus",1500)
 	check(g.flags.chorus and Finale.stage(g.flags)=="watch","Chorus opens crossing")
 	visit(Items.NPCS["lantern-keeper"].at)
 	check(press("Accept quest"),"real watch quest button")
