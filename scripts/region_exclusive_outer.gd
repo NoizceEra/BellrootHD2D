@@ -11,7 +11,7 @@ const PROFILES := {
 	},
 	"rushclaw_grazer": {
 		"name":"Rushclaw Grazer","zone":"Great Plains - Outer Watch",
-		"home":Vector3(1335,0,419),"start":Vector3(1329,0,419),
+		"home":Vector3(1337,0,423),"start":Vector3(1331,0,423),
 		"level":24,"material":"rushbarb","material_name":"Rushbarb",
 		"hp":340,"dmg":22,"size":1.55,"fly":0.0,"element":"earth","weak":"fire",
 		"pattern":"rake","windup":1.48,"recover":2.4,"radius":4.3,"half_width":1.05,"aggro":4.4,

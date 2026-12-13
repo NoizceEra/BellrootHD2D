@@ -87,6 +87,8 @@ func _run()->void:
 	for site_id in Plains.ORDER:
 		var site:Vector3=Plains.CENTER+Plains.SITES[site_id]
 		check("bounded strip avoids canonical site "+str(site_id),outer.home.distance_to(site)>outer.aggro+outer.radius+Plains.SITE_RADIUS)
+	for actor in [Vector3(-28,0,-14),Vector3(20,0,-14),Vector3(-32,0,9),Vector3(20,0,16),Vector3(9,0,-18),Vector3(34,0,14)]:
+		check("bounded strip avoids cosmetic settler "+str(actor),outer.home.distance_to(Plains.CENTER+actor)>outer.aggro+outer.radius)
 	check("bounded strip cannot reach road",outer.home.z-outer.aggro-outer.radius>Plains.CENTER.z+7.1)
 	await pocket("rushclaw_grazer",Plains.ID)
 	print("OUTER_REGION_PLACEMENTS: %d checks, %d failures" % [checks,failures])
