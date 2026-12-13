@@ -216,7 +216,8 @@ function createWorldRepository(pool){
   let parsed;try{parsed=JSON.parse(data)}catch{throw Error("invalid_save")}
   if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)||typeof parsed.class!=="string"||
      !Number.isInteger(parsed.level)||parsed.level<1||parsed.level>MAX_LEVEL||
-     !Number.isFinite(parsed.xp)||parsed.xp<0||!parsed.flags||typeof parsed.flags!=="object")throw Error("invalid_save");
+     !Number.isSafeInteger(parsed.xp)||parsed.xp<0||!parsed.flags||typeof parsed.flags!=="object"||Array.isArray(parsed.flags)||
+     (parsed.pos!==undefined&&(!Array.isArray(parsed.pos)||parsed.pos.length!==2||!parsed.pos.every(Number.isFinite))))throw Error("invalid_save");
  }
  async function getSave(accountId,characterId){
   checkId(accountId);checkId(characterId);

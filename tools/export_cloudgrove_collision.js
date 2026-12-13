@@ -34,15 +34,30 @@ function generate(source){
   return items;
  };
  const isles=list("ISLES"),wilds=list("WILDS"),bridges=list("BRIDGES");
- if(isles.length!==11||wilds.length!==4||bridges.length!==14)
+ if(isles.length!==12||wilds.length!==7||bridges.length!==16)
   throw Error(`Unexpected Cloudgrove layout ${isles.length}/${wilds.length}/${bridges.length}`);
+ // These exact six rectangles are a native-only expansion. Fail closed if
+ // their geometry changes; do not silently widen authoritative movement.
+ const excluded=[
+  {minX:148,maxX:168,minZ:-182,maxZ:-162},
+  {minX:148,maxX:168,minZ:-218,maxZ:-192},
+  {minX:168,maxX:204,minZ:-218,maxZ:-192},
+  {minX:168,maxX:204,minZ:-192,maxZ:-162},
+  {minX:140,maxX:148,minZ:-175,maxZ:-171},
+  {minX:154,maxX:162,minZ:-192,maxZ:-182}
+ ];
+ const all=[...isles,...wilds,...bridges];
+ const equal=(a,b)=>Object.keys(b).every(k=>a[k]===b[k]);
+ if(!excluded.every(e=>all.filter(r=>equal(r,e)).length===1))throw Error("Local-only Cloudgrove geometry changed");
+ const shared=all.filter(r=>!excluded.some(e=>equal(r,e)));
+ if(shared.length!==29||shared.some(r=>r.maxX>140))throw Error("Shared Cloudgrove authority expanded");
  const sha=crypto.createHash("sha256").update(source).digest("hex");
  const land=centre.slice(1).map(Number);
  const landing=/static func landing\(\)[\s\S]*?CENTRE\s*\+\s*Vector3\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/.exec(stripped);
  if(!landing)throw Error("Missing landing()");
  const spawn={x:round(cx+Number(landing[1])),z:round(cz+Number(landing[3]))};
  return JSON.stringify({version:1,region:"cloudgrove",source:"scripts/cloudgrove.gd",
-  source_sha256:sha,spawn,walkable:[...isles,...wilds,...bridges]},null,2)+"\n";
+  source_sha256:sha,spawn,walkable:shared},null,2)+"\n";
 }
 function main(){
  const output=generate(fs.readFileSync(SOURCE,"utf8").replace(/\r\n/g,"\n"));

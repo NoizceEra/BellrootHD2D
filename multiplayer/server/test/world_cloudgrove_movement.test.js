@@ -13,6 +13,7 @@ test("Cloudgrove walkable set is exported from the Godot source and reproducible
  assert.equal(result.status,0,result.stderr);
  assert.match(result.stdout,/CLOUDGROVE_COLLISION_SYNC_OK/);
  assert.equal(cfg.walkable.length,29);
+ for(const [x,z] of [[150,-173],[155,-205],[180,-207],[190,-177]])assert(!m.standable(cfg,x,z),"local expansion is not shared");
  assert(m.standable(cfg,cfg.spawn.x,cfg.spawn.z),"landing must be standable");
 });
 test("unknown maps fall back to Chimecross rules",()=>{

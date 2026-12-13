@@ -17,6 +17,9 @@ test("Fen geometry matches native authored obstacles, paths are reachable",()=>{
  const expected=layout.objects.flatMap(o=>{const [x,,z]=o.position;return o.kind==="tree"?[rect(x-100,z-140,.5,.5)]:o.kind==="box"&&o.solid?[rect(x-100,z-140,o.size[0],o.size[2])]:[]});
  for(const x of [-2.1,2.1])expected.push(rect(x-100,-158,.8,.8));
  assert.deepEqual(cfg.blockers,expected);
+ // Native expansion is local-only until the shared map is explicitly admitted.
+ assert.deepEqual(cfg.bounds,{minX:-123.5,maxX:-76.5,minZ:-160.5,maxZ:-119.5});
+ for(const [x,z] of [[-75,-150],[-62,-149],[-31,-142],[-43,-124]])assert(!standable(cfg,x,z), "expanded Fen remains outside shared authority");
  assert(standable(cfg,-100,-121));assert(!standable(cfg,-124,-140));assert(!standable(cfg,-111,-137.6));assert(!standable(cfg,-97.9,-158));
  const seen=new Set(),todo=[[cfg.spawn.x,cfg.spawn.z]];
  for(let i=0;i<todo.length;i++){
