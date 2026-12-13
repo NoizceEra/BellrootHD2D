@@ -1,6 +1,7 @@
 extends RefCounted
 ## On-demand room scene ownership. Coordinates and stable room IDs never change.
 const Rooms:=preload("res://scripts/interiors.gd")
+const Bark:=preload("res://scripts/bark_caverns.gd")
 const KEEP_ROOMS:=2
 var world: Node3D
 var live: Dictionary={}
@@ -87,6 +88,7 @@ func update(pos: Vector3)->void:
 	current=id
 	if id!="":
 		ensure(id)
+	if is_instance_valid(world.game):Bark.sync(world.game,id,Rooms.centre(id) if id!="" else Vector3.ZERO)
 	if eager:
 		return
 	while recent.size()>KEEP_ROOMS:

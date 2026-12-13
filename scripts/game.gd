@@ -2015,6 +2015,17 @@ func cast_slot(i: int) -> bool:
 	return true
 
 func _on_enemy_died(e: Node) -> void:
+	if e.has_meta("bark_room"):
+		e.dying=.5
+		e.plate.text=""
+		e.respawn=1e9
+		if target==e:target=null
+		if preload("res://scripts/bark_caverns.gd").defeat(self,e):
+			hud.toast("Root encounter recorded")
+		else:
+			hud.toast("Encounter not saved; return to retry")
+		return
+
 	if e.has_meta("regional_exclusive"):
 		e.dying = .5
 		e.plate.text = ""

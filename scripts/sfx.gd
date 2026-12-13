@@ -182,6 +182,9 @@ func _ambient(key := "village") -> AudioStreamWAV:
 	return _wav(out, true)
 
 const WORLD_BEDS := {
+	"Seedroot Burrow":"weeping",
+	"Starweft Echo Vault":"starfall",
+	"Shellsong Flood Grotto":"lumenwater",
 	"Bramblebrook Keeper's Cabin":"village",
 	"Cloverbell Seed Pavilion":"village",
 	"Oldroot Wayside Shrine":"village",

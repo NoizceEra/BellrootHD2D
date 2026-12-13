@@ -4,6 +4,7 @@ extends RefCounted
 const LodgeLife := preload("res://scripts/lodge_life.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
+const Bark:=preload("res://scripts/bark_caverns.gd")
 const Residents:=preload("res://scripts/hinterland_residents.gd")
 const HiddenSites:=preload("res://scripts/hinterland_sites.gd")
 const SPACING := 30.0
@@ -58,6 +59,9 @@ const LIST := {
 	"bramble_rootway":{"name":"The Seedroot Underway","kind":"root_chamber","door":Vector3(-80,0,6),"streamed_door":true,"hinterland_local":true},
 	"sky_rootway":{"name":"The Suspended Root Gallery","kind":"root_chamber","door":Vector3(151,0,-214),"streamed_door":true,"hinterland_local":true},
 	"fen_rootway":{"name":"The Tidebound Root Cellar","kind":"root_chamber","door":Vector3(-65,0,-153),"streamed_door":true,"hinterland_local":true},
+	"seedroot_burrow":{"name":"Seedroot Burrow","kind":"bark_cavern","door":Vector3(-48,0,-17),"streamed_door":true,"hinterland_local":true},
+	"starweft_crypt":{"name":"Starweft Echo Vault","kind":"bark_cavern","door":Vector3(190,0,-213),"streamed_door":true,"hinterland_local":true},
+	"shellsong_grotto":{"name":"Shellsong Flood Grotto","kind":"bark_cavern","door":Vector3(-45,0,-153),"streamed_door":true,"hinterland_local":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -191,10 +195,18 @@ static func action(game: Node) -> Array:
 	var inside := at(p)
 	if inside == "":
 		for id in LIST:
-			if HiddenSites.PASSAGES.has(id):continue
+			if HiddenSites.PASSAGES.has(id) or Bark.ROOMS.has(id):continue
 			if p.distance_to(LIST[id].door) < 1.5:
 				return ["enter", id]
 		return []
+	if Bark.ROOMS.has(inside):
+		for n in 2:
+			if p.distance_to(Bark.exit_spot(centre(inside),n))<1.2:return ["bark_exit",inside,n]
+		if p.distance_to(Bark.cache(centre(inside)))<1.3:return ["bark_cache",inside]
+		return []
+	for id in Bark.ROOMS:
+		if inside in Bark.ROOMS[id].links and p.distance_to(Bark.portal(centre(inside),HiddenSites.PASSAGES.has(inside)))<1.2:
+			return ["bark_enter",id]
 	if HiddenSites.PASSAGES.has(inside):
 		for n in 2:
 			if p.distance_to(root_exit(inside,n))<1.25:return ["root_exit",inside,n]
@@ -229,6 +241,9 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="bark_enter":return "[E]  Enter "+LIST[a[1]].name
+	if a[0]=="bark_exit":return "[E]  Return to "+LIST[Bark.ROOMS[a[1]].links[a[2]]].name
+	if a[0]=="bark_cache":return "[E]  Inspect the guarded cache"
 	if a[0]=="resident_request":return "[E]  Talk to "+Residents.RESIDENTS[a[1]].name
 	if a[0]=="root_enter":return "[E]  Descend through the roots"
 	if a[0]=="root_exit":return "[E]  Emerge at "+LIST[HiddenSites.PASSAGES[a[1]][a[2]]].name
@@ -252,6 +267,22 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"bark_cache":
+			return Bark.claim(game,id)
+		"bark_enter","bark_exit":
+			if game.in_combat():
+				game._deny("Cannot travel while in combat")
+				return true
+			var presence:Node=game.shared_presence
+			if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
+				game._deny("These caverns are local-only.")
+				return true
+			if not game.save_game():
+				game._deny("Could not save before travel")
+				return true
+			var destination:String=id if a[0]=="bark_enter" else Bark.ROOMS[id].links[a[2]]
+			var arrival:=centre(destination)+Vector3(0,0,3.0) if a[0]=="bark_enter" else Bark.portal(centre(destination),HiddenSites.PASSAGES.has(destination))+Vector3(0,0,1.35 if HiddenSites.PASSAGES.has(destination) else -1.35)
+			game.dungeon._move(arrival)
 		"resident_request":
 			return Residents.converse(game,id)
 		"root_enter","root_exit":
@@ -461,6 +492,9 @@ static func _room(world: Node, id: String) -> void:
 	var c := centre(id)
 	var m: Dictionary = world.mats
 	var kind: String = LIST[id].kind
+	if Bark.ROOMS.has(id):
+		preload("res://scripts/bark_cavern_art.gd").build(world,id,c)
+		return
 	if id=="willow_reedmarket":
 		var label:=Label3D.new()
 		label.text="Reedmarket provisions"
@@ -591,6 +625,10 @@ static func _room(world: Node, id: String) -> void:
 	if LIST[id].get("hinterland_local",false):
 		preload("res://scripts/hinterland_architecture.gd").room_details(world,id,c)
 		Residents.dress(world as Node3D,id,c)
+		for cavern in Bark.ROOMS:
+			if id in Bark.ROOMS[cavern].links:
+				preload("res://scripts/bark_cavern_art.gd").entrance(world,Bark.portal(c,HiddenSites.PASSAGES.has(id)),Bark.ROOMS[cavern].name)
+
 
 	if FINDS.has(id):
 		for n in 2:

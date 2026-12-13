@@ -316,3 +316,7 @@ Implementation slice: nine regional buildings, twelve rooms, three two-way root 
 ## 2026-12-13 - Voices of the Hinterlands
 
 Nine residents with optional record-discovery requests, 19 material units and 416 Chimes in total, nine profession displays and reduced-motion idle sprites. See docs/VOICES_HINTERLANDS_2026_12_13.md. 181 new + 472 regression assertions passed in isolation; C01-C06 acceptance remains open.
+
+## 2026-12-13 - Beneath the Bark
+
+Three optional combat chambers, six regional encounters and three guarded caches connected to the root network. See docs/BENEATH_BARK_2026_12_13.md. 121 new isolated assertions, 653 earlier regressions; C01-C06 acceptance remains open.
