@@ -1,0 +1,57 @@
+extends RefCounted
+## Native exclusive-preview data. These are single optional field encounters;
+## nothing in this module spawns or awards a creature on its own.
+const PROFILES := {
+	"sailwhorl": {
+		"name": "Sailwhorl",
+		"zone": "Cloudgrove",
+		"stream": "cloudgrove",
+		"landmark": "Galecrest Verge - west shoulder",
+		"home": Vector3(51.5, 0.0, -222.1),
+		"start": Vector3(55.0, 0.0, -221.5),
+		"pocket": Rect2(47.2, -225.4, 6.6, 5.0),
+		"level": 12,
+		"material": "spiral_vane",
+		"material_name": "Spiral Vane",
+		"hp": 60,
+		"dmg": 12,
+		"size": 1.2,
+		"fly": 0.42,
+		"element": "wind",
+		"weak": "lightning",
+		"pattern": "spokes",
+		"windup": 1.2,
+		"recover": 1.4,
+		"radius": 3.1,
+		"half_width": 0.19,
+		"aggro": 3.2,
+		"rule": "When its pennants pull taut, take the gap between the wind spokes. The next blast rotates halfway into those gaps. Hit it when the shell dips.",
+		"flavor": "Wind caught in a fluted shell snaps through four faded salvage pennants."
+	},
+	"willowsnap_gharial": {
+		"name": "Willowsnap Gharial",
+		"zone": "Willowmere",
+		"stream": "willowmere_fen",
+		"landmark": "Lilyglass Fen - southeast bank",
+		"home": Vector3(-83.0, 0.0, -123.0),
+		"start": Vector3(-91.0, 0.0, -127.3),
+		"pocket": Rect2(-88.0, -126.8, 8.3, 6.4),
+		"level": 14,
+		"material": "willow_fang",
+		"material_name": "Willow Fang",
+		"hp": 76,
+		"dmg": 15,
+		"size": 1.32,
+		"fly": 0.0,
+		"element": "earth",
+		"weak": "ice",
+		"pattern": "wake",
+		"windup": 1.1,
+		"recover": 1.5,
+		"radius": 4.3,
+		"half_width": 0.62,
+		"aggro": 4.7,
+		"rule": "Two ripples trace a V as it locks its bite. Step sideways out of the wake, then strike the exposed hinge.",
+		"flavor": "A long, reed-thin jaw and bands of wet bark vanish against the bank."
+	}
+}
