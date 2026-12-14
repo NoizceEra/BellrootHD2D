@@ -88,6 +88,19 @@ $GODOT_HEAD_INCLUDE
 <canvas id="canvas" aria-label="Bellroot game" tabindex="0" hidden>Your browser does not support the game canvas.</canvas>
 <section id="status" class="status" aria-label="Bellroot loading screen" hidden>
   <div class="status-card">
+    <div id="loading-lore" class="loading-lore" hidden>
+      <div class="lore-illustration">
+        <img id="lore-art" alt="" width="960" height="540" decoding="async">
+        <span class="lore-light" aria-hidden="true"></span>
+      </div>
+      <div class="lore-story">
+        <p class="lore-kicker">THE BELLROOT ATLAS</p>
+        <h2 id="lore-name"></h2>
+        <p id="lore-epithet" class="lore-epithet"></p>
+        <p id="lore-copy" class="lore-copy"></p>
+        <p class="lore-tip"><span>WAYFARER'S NOTE</span><br><span id="lore-tip"></span></p>
+      </div>
+    </div>
     <span class="status-symbol" aria-hidden="true">✦</span>
     <p class="eyebrow">THE WORLD TREE CALLS</p>
     <h2 id="status-title">Opening Bellroot</h2>
@@ -97,6 +110,7 @@ $GODOT_HEAD_INCLUDE
     <button id="retry" class="play compact" type="button" hidden>Back to Bellroot</button>
   </div>
 </section>
+<script src="loading-lore/atlas.js" defer></script>
 <script src="$GODOT_URL" defer></script>
 <script>
 window.addEventListener('DOMContentLoaded', () => {
@@ -124,6 +138,9 @@ window.addEventListener('DOMContentLoaded', () => {
     (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4) || quality.value === 'lite' ||
     navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+
+  let loreSafeProfile = false;
+  const loadingAtlas = window.BellrootLoadingAtlas?.mount(status,{lowSpec:()=>loreSafeProfile || lowSpec()});
 
   // ---- identity: remembered on this device only; a real account system can replace this later ----
   let saved = '';
@@ -308,6 +325,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (!graphicsLost && (event === "travel:lebellia:begin" || event.startsWith("travel:lebellia:stage"))) {
       status.hidden = false;
+      if (event === "travel:lebellia:begin") loadingAtlas?.travel("lebellia");
       by("status-title").textContent = "Traveling to Lebellia";
       by("status-message").textContent = "Preparing the capital, district by district…";
       const counts = /^travel:lebellia:stage:([0-9]+)\/([0-9]+)$/.exec(event);
@@ -317,6 +335,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (counts) by("status-message").textContent = "Preparing Lebellia… " + Math.floor(100 * progress.value / progress.max) + "%";
       by("retry").hidden = true;
     } else if (!graphicsLost && ["travel:lebellia:saved","travel:lebellia:failed"].includes(event)) {
+      loadingAtlas?.hide();
       status.hidden = true;
     }
     diagnosticEvents.push({event, at:Date.now()});
@@ -334,6 +353,7 @@ window.addEventListener('DOMContentLoaded', () => {
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     graphicsLost = true;
+    loadingAtlas?.hide();
     window.bellrootMark("context-lost");
     status.hidden = false;
     by('status-title').textContent = 'Graphics interrupted';
@@ -352,6 +372,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }, {passive:false});
 
   const fail = detail => {
+    loadingAtlas?.hide();
     console.error(detail);
     by('status-title').textContent = 'Could not open Bellroot';
     by('status-message').textContent = 'Try reloading in a regular browser tab with hardware acceleration enabled. If the problem continues, check your device and browser settings.';
@@ -390,6 +411,8 @@ window.addEventListener('DOMContentLoaded', () => {
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
       const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded","travel:lebellia:saved"].includes(lastTravel);
       const safeProfile=lowSpec() || interruptedCapital;
+      loreSafeProfile=safeProfile;
+      loadingAtlas?.beginJourney();
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
@@ -407,6 +430,7 @@ window.addEventListener('DOMContentLoaded', () => {
         } else progress.removeAttribute('value');
       }})]);
       window.bellrootMark("boot");
+      loadingAtlas?.hide();
       if (!graphicsLost) status.hidden = true;
       canvas.focus();
     } catch (err) { fail(err); }

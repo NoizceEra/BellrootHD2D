@@ -202,3 +202,43 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,#c98a47,#ffe3a0);bo
 /* Restrict browser gestures only during gameplay, not on the landing page. */
 html.game-active,html.game-active body{overflow:hidden;overscroll-behavior:none}
 html.game-active #canvas{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* The illustrated atlas uses only one small SVG at a time, independent of WebGL. */
+.status.has-lore{background:#101d22;animation:none;padding:clamp(.6rem,2vw,1.5rem)}
+.status.has-lore .status-card{width:min(100%,67rem);padding:clamp(.75rem,2vw,1.4rem);background:#152629;border:1px solid #a28d645c;box-shadow:0 12px 35px #0005;border-radius:12px}
+.loading-lore:not([hidden]){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(.9rem,2vw,1.5rem);text-align:left;align-items:center}
+.lore-illustration{position:relative;overflow:hidden;border-radius:8px;aspect-ratio:16/9;background:#223b3c;border:1px solid #b49b6677}
+.lore-illustration img{display:block;width:100%;height:100%;object-fit:contain}
+.lore-light{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#fff1b011 48%,transparent 61%);animation:atlas-light 9s ease-in-out infinite;opacity:.5}
+@keyframes atlas-light{0%,100%{opacity:.12}50%{opacity:.6}}
+.lore-static .lore-light{animation:none;display:none}
+.lore-kicker{font:600 .65rem/1.2 system-ui,sans-serif;letter-spacing:.2em;color:#d5b67a;margin:0 0 .5rem}
+#lore-name{font-size:clamp(1.75rem,3.9vw,3.1rem);color:#f3dfb2;margin:.15rem 0}
+.lore-epithet{font-style:italic;color:#dbbd86;margin:.4rem 0 .7rem;font-size:1.05rem}
+.lore-copy{font-size:clamp(.94rem,1.65vw,1.1rem);line-height:1.45;color:#e6e5d8;margin:.25rem 0 .75rem}
+.lore-tip{font-size:.86rem;line-height:1.35;color:#d2dcca;margin:0;padding-top:.65rem;border-top:1px solid #ad96634d}
+.lore-tip>span:first-child{font:600 .62rem/1.4 system-ui,sans-serif;letter-spacing:.12em;color:#d5b67a}
+.has-lore .status-symbol,.has-lore .status-card>.eyebrow,.has-lore .status-card>.release-identity{display:none}
+.has-lore #status-title{font-size:1.15rem;margin:.8rem 0 .2rem;color:#edd6a2}
+.has-lore #status-message{font:500 .85rem/1.35 system-ui,sans-serif;margin:.25rem 0;color:#dce5d8}
+.has-lore progress{margin:.55rem auto .2rem;max-width:100%;height:.42rem}
+@media(max-width:650px) and (orientation:portrait){
+ .loading-lore:not([hidden]){grid-template-columns:1fr;gap:.8rem}
+ .lore-illustration{max-height:31vh}
+ #lore-name{font-size:1.9rem}
+ .lore-copy{font-size:.96rem}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .status.has-lore .status-card{padding:.65rem}
+ .loading-lore:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:.75rem}
+ .lore-illustration{max-height:63vh}
+ #lore-name{font-size:1.65rem}.lore-kicker{margin-bottom:.2rem}
+ .lore-epithet{font-size:.9rem;margin:.2rem 0 .35rem}
+ .lore-copy{font-size:.88rem;line-height:1.3;margin:.15rem 0 .4rem}
+ .lore-tip{font-size:.76rem;padding-top:.35rem}
+ .has-lore #status-title{margin:.4rem 0 .15rem;font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){.lore-light{display:none;animation:none}}
+
+/* Travel percentages report completed construction stages, not eased estimates. */
+.has-lore progress::-webkit-progress-value{transition:none}
