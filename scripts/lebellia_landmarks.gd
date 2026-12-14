@@ -137,7 +137,7 @@ static func greenery(w:Node,layout:Dictionary,lite:bool)->void:
 		var a:float=TAU*float(i)/8+.36
 		var d:=Vector3(cos(a),0,sin(a))
 		var cross:=Vector3(-d.z,0,d.x)
-		var pts:Array[Vector3]=[d*2+Vector3.UP*10,d*6+Vector3.UP*7,d*13+cross*2+Vector3.UP*6,d*22+cross*3+Vector3.UP*5.8,d*31+cross*6+Vector3.UP*6.5]
+		var pts:Array[Vector3]=[d*2+Vector3.UP*13.5,d*6+Vector3.UP*13.2,d*13+cross*2+Vector3.UP*12.5,d*22+cross*3+Vector3.UP*12.0,d*31+cross*6+Vector3.UP*12.5]
 		var rr:Array[float]=[1.3,1.05,.67,.40,.10]
 		var n:=tube(root,pts,rr,bark);n.name="HighRoot_"+str(i)
 		# ground roots outside the central reserved footprint are recessed below walk surface

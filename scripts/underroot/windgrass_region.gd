@@ -1,4 +1,5 @@
 extends RefCounted
+const Polish=preload("res://scripts/underroot/frontier_polish.gd")
 const P=preload("res://scripts/underroot/props.gd")
 const L=preload("res://scripts/underroot/landing.gd")
 const H=preload("res://scripts/underroot/hushbell.gd")
@@ -15,10 +16,10 @@ static func actor(n:Node3D,at:Vector3,sheet:String,title:String)->void:
 static func build(lite:bool)->Node3D:
 	var n:=Node3D.new()
 	n.name="WindgrassReach"
-	var ground:=P.material(Color("#a0a257"))
+	var ground:=Polish.ground(Color("#a0a257"),"wheat")
 	var grass:=P.material(Color("#687e41"))
 	var wheat:=P.material(Color("#d3b46c"))
-	var trail:=P.material(Color("#b08a5a"))
+	var trail:=Polish.ground(Color("#b08a5a"),"road")
 	var wood:=P.material(Color("#674631"))
 	var canvas:=P.material(Color("#e4c99b"))
 	var stone:=P.material(Color("#858376"))
@@ -67,12 +68,8 @@ static func build(lite:bool)->Node3D:
 	P.box(n,Vector3(28,1.7,4.54),Vector3(.7,.14,.08),P.material(Color("#8ee5d5"),.8))
 	H.label(n,Vector3(28,2.8,5),"Waystation Automaton")
 	H.label(n,Vector3(28,5,13),"Eastern Waystation")
-	for i in (20 if lite else 46):
-		var x:float=-46+float((i*17)%93)
-		var z:float=(-1.0 if i%2==0 else 1.0)*(20.0+float(i%8))
-		for j in 3:
-			var stem:=P.box(n,Vector3(x+j*.18,.38,z),Vector3(.09,.75,.10),wheat)
-			stem.rotation.z=.12*float(j-1)
+	Polish.cover(n,"wheat",lite,50.0,30.0)
+
 	load("res://scripts/underroot/exterior_service_props.gd").build(n,"great_plains_windgrass",lite)
 	load("res://scripts/underroot/plains_settlement.gd").build(n,"great_plains_windgrass",lite)
 	load("res://scripts/underroot/plains_watch.gd").build(n,"great_plains_windgrass")

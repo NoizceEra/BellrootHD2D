@@ -84,3 +84,7 @@ Original saga content frozen; deep polish and certification continue. See [statu
 
 ## Dec 14 — Living Universe wave 4
 15 Blender models; 39/23 native-preview prop instances across 12 Underroot and exterior regions; 1308 targeted checks passed. Exterior density and full campaign acceptance remain open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
+
+
+## Dec 14 — Living Universe wave 5
+23 Blender environment models, five terrain textures, 384/192 batched frontier clusters, twelve capital ward emblems, three original audio loops, 3738 targeted passes. Full campaign and browser/mobile certification remain open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.

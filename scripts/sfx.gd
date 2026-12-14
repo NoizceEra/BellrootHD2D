@@ -41,13 +41,14 @@ const SETTLEMENT_BEDS := {
 
 	"village":"res://art/ambience/village_restscape.ogg",
 	"lebellia":"res://art/ambience/lebellia_restscape.ogg",
+	"lebellia_royal":"res://art/ambience/lebellia_royal_bed.ogg",
 	"willowmere":"res://art/ambience/willowmere_restscape.ogg",
 	"cloudgrove":"res://art/ambience/cloudgrove_restscape.ogg",
 	"root_hearth":"res://art/ambience/root_hearth_restscape.ogg"
 }
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
-const SETTLEMENT_TRACKS:={"festival_seeddance":"res://art/festival/seeddance.ogg","festival_silkchorus":"res://art/festival/silkchorus.ogg","festival_windribbon":"res://art/festival/windribbon.ogg","festival_reedlily":"res://art/festival/reedlily.ogg","festival_glowlantern":"res://art/festival/glowlantern.ogg","campaign_finale":"res://art/ambience/campaign_finale.ogg","plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
+const SETTLEMENT_TRACKS:={"lebellia_royal":"res://art/ambience/lebellia_royal.ogg","lebellia_chamber":"res://art/ambience/lebellia_chamber.ogg","festival_seeddance":"res://art/festival/seeddance.ogg","festival_silkchorus":"res://art/festival/silkchorus.ogg","festival_windribbon":"res://art/festival/windribbon.ogg","festival_reedlily":"res://art/festival/reedlily.ogg","festival_glowlantern":"res://art/festival/glowlantern.ogg","campaign_finale":"res://art/ambience/campaign_finale.ogg","plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
 var requested_region := "village"
@@ -142,13 +143,15 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
+	if zone=="Lebellia":return "lebellia_royal"
+	if zone in ["The Hearthroot Inn","Charter Hall","Rootsong Reading Hall","Hall of the Crown","Saffron Exchange","Glassbell Foundry","Petalglass Conservatory","House of Many Banners","Golden Freight Hall","Northwatch Observatory","Wayfarer Posthouse"]:return "lebellia_chamber"
 	if zone=="Great Plains — Outer Watch":return "plains_outer_watch"
 	if zone in ["Windgrass Reach","Briarwood Commons","Highwind Ridge"]:return "plains_windgrass"
 	if zone in ["Rootside Refuge","Silt Accord"]:return "root_hearth"
 	if zone in ["Lower Survey Landing","Lumenwater Trail"]:return "root_water"
 	if zone=="Hushbell Hollow":return "root_memorial"
 	if zone in ["Brass Archive","Mnemonic Annex","Lantern Vault"]:return "root_machine"
-	if zone in ["Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall","Heartroot Walk","Silkweaver Terrace","Crownseed Orchards","Northwatch Highlands","Silvervine Cascades","Goldenbough Fields","Deepbark Hollow","Mossveil Grove","Amberway Crossing","Moonquill Woods"]:return "lebellia"
+	if zone in ["Heartroot Walk","Silkweaver Terrace","Crownseed Orchards","Northwatch Highlands","Silvervine Cascades","Goldenbough Fields","Deepbark Hollow","Mossveil Grove","Amberway Crossing","Moonquill Woods"]:return "lebellia"
 	if zone=="Cloudgrove":return "cloudgrove"
 	if zone=="Willowmere":
 		return "willowmere"
@@ -271,9 +274,10 @@ const WORLD_BEDS := {
  "Willow Archive": "willowmere"
 }
 static func settlement_bed_for(zone:String)->String:
+	if zone=="Lebellia" or zone in ["The Hearthroot Inn","Charter Hall","Rootsong Reading Hall","Hall of the Crown","Saffron Exchange","Glassbell Foundry","Petalglass Conservatory","House of Many Banners","Golden Freight Hall","Northwatch Observatory","Wayfarer Posthouse"]:return "lebellia_royal"
 	match zone:
 		"Chimecross":return "village"
-		"Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall","Heartroot Walk","Silkweaver Terrace","Crownseed Orchards","Northwatch Highlands","Silvervine Cascades","Goldenbough Fields","Deepbark Hollow","Mossveil Grove","Amberway Crossing","Moonquill Woods":return "lebellia"
+		"Heartroot Walk","Silkweaver Terrace","Crownseed Orchards","Northwatch Highlands","Silvervine Cascades","Goldenbough Fields","Deepbark Hollow","Mossveil Grove","Amberway Crossing","Moonquill Woods":return "lebellia"
 		"Willowmere":return "willowmere"
 		"Cloudgrove":return "cloudgrove"
 		"Rootside Refuge":return "root_hearth"

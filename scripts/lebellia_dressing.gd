@@ -16,22 +16,12 @@ static func at(x:float,z:float,y:float=0)->Vector3:
 	return CENTER+Vector3(x,y,z)
 static func tag(node:Node,id:String)->void:node.name=id
 static func bench(w:Node,p:Vector3,yaw:float)->void:
-	var group:=Node3D.new()
-	group.position=p
-	group.rotation.y=yaw
-	w.add_child(group)
-	var wood:Material=w.mats.wood
-	for spec in [[Vector3(0,.44,0),Vector3(1.8,.16,.55)],[Vector3(0,.83,-.22),Vector3(1.8,.36,.12)],[Vector3(-.65,.22,0),Vector3(.17,.44,.46)],[Vector3(.65,.22,0),Vector3(.17,.44,.46)]]:
-		var mesh:=BoxMesh.new()
-		mesh.size=spec[1]
-		w._mesh(mesh,spec[0],wood,group)
+	preload("res://scripts/lebellia_environment.gd").prop(w,"royal_bench",p,1.0,yaw,"royal_detail")
 static func planter(w:Node,x:float,z:float,idx:int,stone:Material)->void:
 	preload("res://scripts/lebellia_environment.gd").prop(w,"flower_planter",at(x,z,.02),1.0,float(idx%4)*PI/2)
 
 static func lantern(w:Node,x:float,z:float,light:bool=false)->void:
-	w._cyl(at(x,z,1.05),.07,.12,2.1,w.mats.wood,7)
-	w._box(at(x,z,2.22),Vector3(.34,.42,.34),w.mats.window)
-	w._cyl(at(x,z,2.53),.04,.32,.24,w.mats.roof_blue,6)
+	preload("res://scripts/lebellia_environment.gd").prop(w,"royal_lamp",at(x,z),1.0,0.0,"royal_detail")
 	if light and not Lite.on():w._light(at(x,z,2.15),Color("ffd091"),.8,4.0,false)
 static func bark_texture(base:Color,seed_value:int)->ImageTexture:
 	var rng:=RandomNumberGenerator.new()

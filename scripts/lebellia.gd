@@ -157,10 +157,7 @@ static func build(world:Node)->void:
 	world._cyl(at(0,0,.080),13.7,13.7,.04,plaza,48)
 	world._cyl(at(0,0,.105),8.6,8.6,.04,teal,48)
 	world._cyl(at(0,0,.130),7.9,7.9,.04,plaza,48)
-	for i in 12:
-		var angle:=float(i)*TAU/12.0
-		var tile:MeshInstance3D=world._box(at(cos(angle)*11.2,sin(angle)*11.2,.14),Vector3(.85,.025,.85),gold)
-		tile.rotation.y=-angle+PI/4
+	preload("res://scripts/lebellia_environment.gd").prop(world,"plaza_mosaic",at(0,0,.14),1.0,0.0,"royal_detail")
 	for d in data.get("districts",[]):
 		world._box(at(float(d.x),float(d.z),.014),Vector3(float(d.get("width",35)),.028,float(d.get("depth",29))),grass)
 		world._box(at(float(d.x),float(d.z),.019),Vector3(minf(float(d.get("width",35)),10),.038,minf(float(d.get("depth",29)),10)),stone)
@@ -185,8 +182,7 @@ static func build(world:Node)->void:
 			var ridge:MeshInstance3D=world._mesh(roof,at(x,z,h+rise/2),roofs[tint])
 			ridge.rotation.y=PI/2
 		Dressing.facades(world,b,roofs[tint],wall,gold)
-		if str(b.district) in ["crown","archive","guild","embassy","watch"]:
-			preload("res://scripts/lebellia_environment.gd").prop(world,"facade_crest",at(x,z+depth/2+.30,h*.87),.92)
+		preload("res://scripts/lebellia_environment.gd").prop(world,"wardcrest_"+str(b.district),at(x,z+depth/2+.30,h*.87),.92,0.0,"royal_detail")
 		world._box(at(x,z+depth/2+.025,1.0),Vector3(1.2,2,.08),world.mats.wood)
 		for dx in [-w*.28,w*.28]:
 			world._box(at(x+dx,z+depth/2+.04,h*.62),Vector3(.8,1.0,.09),world.mats.window)

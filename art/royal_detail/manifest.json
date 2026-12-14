@@ -1,0 +1,287 @@
+[
+  {
+    "id": "wardcrest_crown",
+    "triangles": 148,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.193,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 14620
+  },
+  {
+    "id": "wardcrest_archive",
+    "triangles": 408,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.189,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 40576
+  },
+  {
+    "id": "wardcrest_guild",
+    "triangles": 184,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.175,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 18280
+  },
+  {
+    "id": "wardcrest_market",
+    "triangles": 208,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.265,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 18424
+  },
+  {
+    "id": "wardcrest_artisan",
+    "triangles": 148,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.227,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 14628
+  },
+  {
+    "id": "wardcrest_garden",
+    "triangles": 236,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.194,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 29680
+  },
+  {
+    "id": "wardcrest_transit",
+    "triangles": 160,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.221,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 16552
+  },
+  {
+    "id": "wardcrest_lodge",
+    "triangles": 320,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.194,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 31592
+  },
+  {
+    "id": "wardcrest_embassy",
+    "triangles": 120,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.158,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 11556
+  },
+  {
+    "id": "wardcrest_exchange",
+    "triangles": 320,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.197,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 32824
+  },
+  {
+    "id": "wardcrest_watch",
+    "triangles": 316,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.213,
+        0.05
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 30512
+  },
+  {
+    "id": "wardcrest_commons",
+    "triangles": 152,
+    "bounds_xyz": [
+      [
+        -0.48,
+        0.48
+      ],
+      [
+        -0.33,
+        0.07
+      ],
+      [
+        -0.01,
+        0.95
+      ]
+    ],
+    "bytes": 17032
+  },
+  {
+    "id": "royal_bench",
+    "triangles": 644,
+    "bounds_xyz": [
+      [
+        -0.928,
+        0.928
+      ],
+      [
+        -0.26,
+        0.311
+      ],
+      [
+        0.0,
+        1.06
+      ]
+    ],
+    "bytes": 66960
+  },
+  {
+    "id": "royal_lamp",
+    "triangles": 796,
+    "bounds_xyz": [
+      [
+        -0.32,
+        0.32
+      ],
+      [
+        -0.32,
+        0.32
+      ],
+      [
+        0.0,
+        2.73
+      ]
+    ],
+    "bytes": 74204
+  },
+  {
+    "id": "plaza_mosaic",
+    "triangles": 1968,
+    "bounds_xyz": [
+      [
+        -11.64,
+        11.64
+      ],
+      [
+        -11.64,
+        11.64
+      ],
+      [
+        0.0,
+        0.05
+      ]
+    ],
+    "bytes": 215884
+  }
+]

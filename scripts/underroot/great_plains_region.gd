@@ -1,6 +1,7 @@
 extends RefCounted
 ## First Great Plains chapter. Authored in local coordinates; the region coordinator
 ## places this root at the Great Plains global center (1300, 0, 400).
+const Polish=preload("res://scripts/underroot/frontier_polish.gd")
 const P=preload("res://scripts/underroot/props.gd")
 const L=preload("res://scripts/underroot/landing.gd")
 const H=preload("res://scripts/underroot/hushbell.gd")
@@ -33,10 +34,10 @@ static func build(lite:bool)->Node3D:
 	var n:=Node3D.new()
 	n.name="GreatPlainsFirstChapter"
 
-	var grass:=P.material(Color("#668a43"))
+	var grass:=Polish.ground(Color("#668a43"),"meadow")
 	var grass_light:=P.material(Color("#8eaa58"))
 	var grass_dark:=P.material(Color("#486b38"))
-	var earth:=P.material(Color("#b98f59"))
+	var earth:=Polish.ground(Color("#b98f59"),"road")
 	var packed:=P.material(Color("#d0aa70"))
 	var timber:=P.material(Color("#664630"))
 	var canvas:=P.material(Color("#c77745"))
@@ -115,12 +116,7 @@ static func build(lite:bool)->Node3D:
 	P.lantern(n,Vector3(29.8,0,1),lite)
 	H.label(n,Vector3(28,2.75,1),"Lantern Road - Great Plains")
 
-	# Capped foreground grass silhouettes; all are nonblocking visuals.
-	var clumps:=16 if lite else 34
-	for i in clumps:
-		var x:float=-40.0+float((i*17)%81)
-		var z:float=(-1.0 if i%2==0 else 1.0)*(10.5+float((i*11)%15))
-		_grass_clump(n,Vector3(x,0,z),grass_dark)
+	Polish.cover(n,"meadow",lite,44.0,28.0)
 
 	load("res://scripts/underroot/great_plains_life.gd").build(n,lite)
 	load("res://scripts/underroot/exterior_service_props.gd").build(n,"great_plains_frontier",lite)

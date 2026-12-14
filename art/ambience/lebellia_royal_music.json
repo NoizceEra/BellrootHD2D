@@ -1,0 +1,35 @@
+[
+  {
+    "id": "lebellia_royal",
+    "title": "Crown of Living Roots",
+    "duration_s": 48.0,
+    "bpm": 80,
+    "rms_dbfs": -23.97,
+    "peak_dbfs": -9.99,
+    "seam_delta": 0.01185,
+    "bytes": 332007,
+    "sha256": "37ffdb981e0abae42b4d6831bb9cc03ba68a8a888345cc17c95ef41575b72c00"
+  },
+  {
+    "id": "lebellia_chamber",
+    "title": "Pages Beneath the Heartroot",
+    "duration_s": 48.0,
+    "bpm": 80,
+    "rms_dbfs": -23.97,
+    "peak_dbfs": -10.94,
+    "seam_delta": 0.00937,
+    "bytes": 221249,
+    "sha256": "a3744d485580441a5ebea28e9459d7c4fb4b3fc31644ada6a8fd96c394cde5b1"
+  },
+  {
+    "id": "lebellia_royal_bed",
+    "title": "Heartroot Fountains",
+    "duration_s": 48.0,
+    "bpm": null,
+    "rms_dbfs": -34.18,
+    "peak_dbfs": -19.03,
+    "seam_delta": 0.01168,
+    "bytes": 636578,
+    "sha256": "753f3b486117e8b236477b2d2b452eb6e54997738304f3754ced2e94947ec47b"
+  }
+]

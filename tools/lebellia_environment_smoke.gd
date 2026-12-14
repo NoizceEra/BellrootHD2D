@@ -33,7 +33,17 @@ func run()->void:
 	audit(w.region_stream.live.lebellia.root,counts)
 	print("ENV_CAPITAL ",counts)
 	check(counts.get("market_stall",0)==4 and counts.get("plaza_fountain",0)==4,"plaza and market replacements")
-	check(counts.get("facade_crest",0)==17,"civic facades")
+	var crests:=0
+	for b in City.layout().buildings:
+		check(counts.get("wardcrest_"+str(b.district),0)>0,"district heraldry "+str(b.district))
+		crests+=1
+	var actual:=0
+	for key in counts:
+		if key.begins_with("wardcrest_"):actual+=int(counts[key])
+	check(actual==crests and crests==39,"all building heraldry")
+	check(counts.get("royal_bench",0)==8,"royal benches")
+	check(counts.get("royal_lamp",0)==16,"royal lamps")
+	check(counts.get("plaza_mosaic",0)==1,"plaza mosaic")
 	check(counts.get("flower_planter",0)>=16,"capital gardens")
 	for row in preload("res://scripts/lebellia_ward_life.gd").WARDS:
 		check(counts.get("ward_"+str(row[5]),0)==1,"ward "+str(row[0]))

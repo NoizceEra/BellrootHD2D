@@ -1,22 +1,20 @@
 extends RefCounted
 const E=preload("res://scripts/underroot/exterior_story.gd")
+const Polish=preload("res://scripts/underroot/frontier_polish.gd")
 const P=preload("res://scripts/underroot/props.gd")
 const L=preload("res://scripts/underroot/landing.gd")
 const H=preload("res://scripts/underroot/hushbell.gd")
 const W=preload("res://scripts/underroot/windgrass_region.gd")
 static func tree(n:Node3D,at:Vector3,wood:Material,leaf:Material,light:Material)->void:
-	P.cylinder(n,at+Vector3(0,2,0),.34,.65,4,wood,8)
-	P.cylinder(n,at+Vector3(0,4.1,0),.9,2.2,2.8,leaf,8)
-	P.cylinder(n,at+Vector3(-.65,5.1,.25),.55,1.45,1.8,light,8)
-static func cottage(n:Node3D,at:Vector3,wood:Material,wall:Material,roof:Material,title:String)->void:
+	Polish.prop(n,"woodland_tree",at)
+
+static func cottage(n:Node3D,at:Vector3,wood:Material,wall:Material,roof:StandardMaterial3D,title:String)->void:
 	# Solid structure placed outside authored traversal and interaction lanes.
-	L.solid(n,at+Vector3(0,1.5,0),Vector3(7,3,5),wall)
-	for side in [-1,1]:
-		var slope:=P.box(n,at+Vector3(side*1.85,3.6,0),Vector3(4.4,.36,5.9),roof)
-		slope.rotation.z=side*deg_to_rad(-23.0)
-	P.box(n,at+Vector3(0,1.1,-2.53),Vector3(1.35,2.2,.12),wood)
-	for x in [-2,2]:
-		P.box(n,at+Vector3(x,1.9,-2.57),Vector3(.85,.8,.13),P.material(Color("#ffd08a"),.45))
+	var body:=L.solid(n,at+Vector3(0,1.5,0),Vector3(7,3,5),wall)
+	var model:=Polish.prop(n,"cottage_forest" if roof.albedo_color==Color("#8f5142") else "cottage_ridge",at)
+	if model!=null:
+		for m in body.find_children("*","MeshInstance3D",true,false):m.hide()
+
 	H.label(n,at+Vector3(0,4.8,0),title)
 static func build(id:String,lite:bool)->Node3D:
 	var r:=E.region(id)
@@ -24,14 +22,14 @@ static func build(id:String,lite:bool)->Node3D:
 	var forest:=id=="briarwood_commons"
 	var n:=Node3D.new()
 	n.name=id
-	var floor_mat:=P.material(Color("#6e8b4c" if forest else "#9a9a76"))
+	var floor_mat:=Polish.ground(Color("#6e8b4c" if forest else "#9a9a76"),"forest" if forest else "ridge")
 	var dark:=P.material(Color("#48613e" if forest else "#77786b"))
 	var leaf:=P.material(Color("#416c42"))
 	var leaf_light:=P.material(Color("#8dac64"))
 	var wood:=P.material(Color("#735039"))
 	var wall:=P.material(Color("#c4b18a" if forest else "#b5b6ad"))
 	var roof:=P.material(Color("#8f5142" if forest else "#536d85"))
-	var trail:=P.material(Color("#b9a275"))
+	var trail:=Polish.ground(Color("#b9a275"),"road")
 	var stone:=P.material(Color("#8b8a80"))
 	L.solid(n,Vector3(0,-.35,0),Vector3(100,.7,60),floor_mat)
 	for side in [-1,1]:
@@ -61,7 +59,7 @@ static func build(id:String,lite:bool)->Node3D:
 		for i in (10 if lite else 18):
 			var x:float=-44.0+float((i*11)%88)
 			var z:float=(-1.0 if i%2==0 else 1.0)*(24.0+float(i%3))
-			P.cylinder(n,Vector3(x,.65,z),1.2,2.6,1.3,stone,7)
+			Polish.prop(n,"ridge_cairn",Vector3(x,0,z),1.45)
 	for x in [-30,30]:
 		for i in 3:
 			P.box(n,Vector3(x+i*.85,.4,-15),Vector3(.75,.8,.75),wood)
@@ -79,5 +77,6 @@ static func build(id:String,lite:bool)->Node3D:
 		var x:float=-38+float(i)*13
 		var z:float=11.8 if i%2==0 else -12.0
 		W.actor(n,Vector3(x,0,z),sprites[i%3],["Traveler","Craft worker","Watch resident"][i%3])
+	Polish.cover(n,"forest" if forest else "ridge",lite,50.0,30.0)
 	load("res://scripts/underroot/exterior_service_props.gd").build(n,id,lite)
 	return n
