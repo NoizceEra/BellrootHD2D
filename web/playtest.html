@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Bellroot — Explore the World Tree">
 <meta name="twitter:description" content="A playable storybook fantasy RPG in your browser. Begin your adventure.">
 <meta name="twitter:image" content="https://www.bellroot.fun/social-preview.png">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="noindex,nofollow">
 <link rel="preload" href="playtest-cover.webp" as="image">
 <link rel="stylesheet" href="playtest.css">
 $GODOT_HEAD_INCLUDE
@@ -34,6 +34,7 @@ $GODOT_HEAD_INCLUDE
       <span class="brand-caption">A STORYBOOK ADVENTURE</span>
     </header>
     <h1 class="rise" style="--i:1">Bellroot</h1>
+    <p class="story">Grand Capital · Private solo playtest. Progress stays on this browser and is separate from the live game.</p>
     <p class="lead rise" style="--i:2">Explore the World Tree.<br>Hear the song of an age.</p>
     <p class="story rise" style="--i:3">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling and follow the paths of a world waiting to be heard.</p>
     <div id="world-entry" hidden class="world-entry rise" style="--i:4" role="group" aria-label="Create your character">
@@ -102,12 +103,11 @@ window.addEventListener('DOMContentLoaded', () => {
   const config = $GODOT_CONFIG;
   const threaded = $GODOT_THREADS_ENABLED;
   // Public world-presence endpoint. The server may still gate it until ready.
-  const worldEndpoint = 'wss://bellroot-coop-alpha.onrender.com/world';
+  const worldEndpoint = ''; // isolated preview: no shared-world transport
   const optionalPacks = null;
   // Local M25 acceptance may boot the exact exported client without touching
   // public authentication or multiplayer. Never enable this on a public origin.
-  const soloQA = ['127.0.0.1','localhost','[::1]'].includes(location.hostname) &&
-    new URLSearchParams(location.search).get('qa') === 'solo';
+  const soloQA = true; // dedicated isolated build, not a query-switch on production
   const by = id => document.getElementById(id);
   const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
   const identity = by('player-name'), entry = by('world-entry'), msg = by('name-msg'), play = by('play');
@@ -157,11 +157,10 @@ window.addEventListener('DOMContentLoaded', () => {
   identity.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launch(); } });
 
   // ---- guest account: Supabase anonymous session (public publishable key; no password, no email) ----
-  const SB_URL = 'https://hjsxgctwgcwrgorrkdye.supabase.co';
+  const SB_URL = ''; // production authentication unavailable in isolated preview
   const SB_KEY = 'sb_publishable_307yobz1MNEz8VFQKSdBhA_OJxCotU8';
-  const SESSION_KEY = 'bellroot-guest-session';
+  const SESSION_KEY = 'bellroot-isolated-preview-session';
   let session = null;
-  try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch {}
   const saveSession = body => {
     if (!body || !body.access_token) return false;
     session = { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: Date.now() + (body.expires_in || 3600) * 1000 };
@@ -169,6 +168,7 @@ window.addEventListener('DOMContentLoaded', () => {
     return true;
   };
   const sbPost = async (path, payload) => {
+    if (soloQA) return null;
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
     try {
       const res = await fetch(SB_URL + path, { method: 'POST', signal: ctl.signal, headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -179,6 +179,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let pending = null;
   // Resolves to a usable access token, or '' (the game then falls back to anonymous play).
   const ensureSession = () => {
+    if (soloQA) return Promise.resolve('');
     if (tokenFresh()) return Promise.resolve(session.access_token);
     if (pending) return pending;
     pending = (async () => {
@@ -201,9 +202,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // ---- account linking: upgrade the guest to an email account (same user id, so saves carry over) ----
   const keep = by('keep'), keepEmail = by('keep-email'), keepMsg = by('keep-msg'), keepSummary = by('keep-summary');
+  keep.hidden = true; keep.style.display = 'none';
   const keepSay = (t, bad) => { keepMsg.textContent = t; keepMsg.classList.toggle('err', !!bad); };
   const claims = token => { try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return {}; } };
   const sbSend = async (method, path, payload, token) => {
+    if (soloQA) return {ok:false,status:0,body:null};
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
     try {
       const res = await fetch(SB_URL + path, { method, signal: ctl.signal, headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (token || SB_KEY) }, body: JSON.stringify(payload) });
@@ -239,8 +242,8 @@ window.addEventListener('DOMContentLoaded', () => {
     if (r.ok) keepSay('Check your inbox and tap the link to sign in on this device.');
     else keepSay(r.status === 422 || r.status === 400 ? 'No saved hero uses that email yet. Save one from the device you played on first.' : friendly(r), true);
   });
-  // Returning from the email link: Supabase puts the session in the URL fragment.
-  {
+  // No production account tokens are accepted in the isolated preview.
+  if (!soloQA) {
     const frag = new URLSearchParams(location.hash.slice(1));
     if (frag.get('access_token') && frag.get('refresh_token')) {
       saveSession({ access_token: frag.get('access_token'), refresh_token: frag.get('refresh_token'), expires_in: Number(frag.get('expires_in')) || 3600 });
@@ -364,7 +367,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
-      const args = soloQA ? [] : ['--world-url=' + worldEndpoint, '--world-name=' + name];
+      const args = []; // standard local game, no QA progression flags or world endpoint
       const safeProfile=lowSpec();
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
