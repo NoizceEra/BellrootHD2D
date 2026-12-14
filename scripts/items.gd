@@ -197,6 +197,12 @@ const ITEMS := {
 	"boots_4": {"name": "Rootborn Treads", "kind": "gear", "tier": 4, "slot": "boots", "icon": "boots_2", "rarity": 5, "value": 5000, "stats": {"speed": 0.16, "hp": 0.064}},
 	"ring_4": {"name": "Rootborn Signet", "kind": "gear", "tier": 4, "slot": "ring", "icon": "ring_2", "rarity": 5, "value": 5000, "stats": {"power": 0.128, "crit": 0.08}},
 	"amulet_4": {"name": "Rootborn Locket", "kind": "gear", "tier": 4, "slot": "amulet", "icon": "amulet_2", "rarity": 5, "value": 5000, "stats": {"cost": 0.224, "ward": 0.048}},
+	# Lebellia regional forge sidegrades; same power as Chorus tier.
+	"w_lebellia_staff": {"name": "Heartroot Scepter", "kind": "gear", "slot": "weapon", "type": "staff", "tier": 2, "art": "staff2", "icon": "w_lebellia_staff", "rarity": 3, "value": 1300, "req": 12, "stats": {"power": 0.2}, "desc": "A lapis bell cradled by gilded root prongs."},
+	"w_lebellia_sword": {"name": "Crownblade", "kind": "gear", "slot": "weapon", "type": "sword", "tier": 2, "art": "sword2", "icon": "w_lebellia_sword", "rarity": 3, "value": 1300, "req": 12, "stats": {"power": 0.2}, "desc": "A ceremonial edge with an enamel fuller and brass crossguard."},
+	"w_lebellia_bow": {"name": "Bannerbow", "kind": "gear", "slot": "weapon", "type": "bow", "tier": 2, "art": "bow2", "icon": "w_lebellia_bow", "rarity": 3, "value": 1300, "req": 12, "stats": {"power": 0.2}, "desc": "A lapis recurve with gilded limb fittings."},
+	"w_lebellia_hammer": {"name": "Council Maul", "kind": "gear", "slot": "weapon", "type": "hammer", "tier": 2, "art": "hammer2", "icon": "w_lebellia_hammer", "rarity": 3, "value": 1300, "req": 12, "stats": {"power": 0.2}, "desc": "A fluted bronze head with gold bands and an enamel seal."},
+	"w_lebellia_hook": {"name": "Charterhook", "kind": "gear", "slot": "weapon", "type": "hook", "tier": 2, "art": "hook2", "icon": "w_lebellia_hook", "rarity": 3, "value": 1300, "req": 12, "stats": {"power": 0.2}, "desc": "A brass-banded hook from the capital roadwardens."},
 	# Skywrought: level 8 gear sold by Zephyra in Cloudgrove
 	"w_sky_staff": {"name": "Nimbus Staff", "kind": "gear", "slot": "weapon", "type": "staff", "art": "staff3", "icon": "staff3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "haste": 0.05}},
 	"w_sky_sword": {"name": "Zephyr Edge", "kind": "gear", "slot": "weapon", "type": "sword", "art": "sword3", "icon": "sword3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "crit": 0.05}},
@@ -218,6 +224,11 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 
 ## [station, result, count, {ingredients}, coin fee]
 const RECIPES := [
+	["forge", "w_lebellia_staff", 1, {"w_staff1": 1, "lapis_drumskin": 3, "mist": 3}, 350],
+	["forge", "w_lebellia_sword", 1, {"w_sword1": 1, "amber_reedglass": 3, "spark": 3}, 350],
+	["forge", "w_lebellia_bow", 1, {"w_bow1": 1, "lapis_drumskin": 3, "feather": 3}, 350],
+	["forge", "w_lebellia_hammer", 1, {"w_hammer1": 1, "amber_reedglass": 3, "bark": 3}, 350],
+	["forge", "w_lebellia_hook", 1, {"w_hook1": 1, "fountain_patina": 3, "mist": 3}, 350],
 	["forge","chimecross_reedrunner_browband",1,{"bark": 2,"feather": 1},10],
 	["forge","chimecross_oakbell_helm",1,{"bark": 3,"spark": 1},10],
 	["forge","chimecross_reedrunner_rollcape",1,{"bark": 2,"feather": 2},10],

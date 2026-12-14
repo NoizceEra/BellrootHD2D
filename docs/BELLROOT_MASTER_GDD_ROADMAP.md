@@ -400,3 +400,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ### Lebellia HD2.5D style restoration
 - 84 Blender-sourced eight-direction atlases replace smooth live meshes across both profiles; 3197 strict roster and facing checks passed. See docs/LEBELLIA_PIXEL_SPECIES.md.
+
+
+### Lebellia armory and population
+- 24 diverse civilian appearances and circuits, 12 fitted military uniforms, 4 Inkscribe appearances, 5 local forge weapons. 151 Standard / 132 Lite actors verified. 4388 targeted checks passed. See docs/LEBELLIA_ARMORY_AND_POPULATION.md. Shared economy/browser/campaign certification remains open.

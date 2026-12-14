@@ -639,5 +639,293 @@
     "animated": false,
     "triangles": 6034,
     "bytes": 203300
+  },
+  {
+    "id": "roam_var_frog_jade",
+    "species": "frog",
+    "role": "merchant",
+    "animated": true,
+    "triangles": 6012,
+    "bytes": 277476
+  },
+  {
+    "id": "roam_var_frog_amber",
+    "species": "frog",
+    "role": "artisan",
+    "animated": true,
+    "triangles": 6050,
+    "bytes": 281668
+  },
+  {
+    "id": "roam_var_frog_azure",
+    "species": "frog",
+    "role": "garden",
+    "animated": true,
+    "triangles": 6034,
+    "bytes": 279980
+  },
+  {
+    "id": "roam_var_frog_moss",
+    "species": "frog",
+    "role": "scribe",
+    "animated": true,
+    "triangles": 6034,
+    "bytes": 277856
+  },
+  {
+    "id": "roam_var_frog_rose",
+    "species": "frog",
+    "role": "courier",
+    "animated": true,
+    "triangles": 6018,
+    "bytes": 277764
+  },
+  {
+    "id": "roam_var_frog_plum",
+    "species": "frog",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6034,
+    "bytes": 280040
+  },
+  {
+    "id": "roam_var_turtle_jade",
+    "species": "turtle",
+    "role": "artisan",
+    "animated": true,
+    "triangles": 6006,
+    "bytes": 295744
+  },
+  {
+    "id": "roam_var_turtle_ochre",
+    "species": "turtle",
+    "role": "garden",
+    "animated": true,
+    "triangles": 6000,
+    "bytes": 295428
+  },
+  {
+    "id": "roam_var_turtle_slate",
+    "species": "turtle",
+    "role": "scribe",
+    "animated": true,
+    "triangles": 6000,
+    "bytes": 294172
+  },
+  {
+    "id": "roam_var_turtle_olive",
+    "species": "turtle",
+    "role": "courier",
+    "animated": true,
+    "triangles": 5990,
+    "bytes": 293664
+  },
+  {
+    "id": "roam_var_turtle_coral",
+    "species": "turtle",
+    "role": "watch",
+    "animated": true,
+    "triangles": 5996,
+    "bytes": 298620
+  },
+  {
+    "id": "roam_var_turtle_ivory",
+    "species": "turtle",
+    "role": "merchant",
+    "animated": true,
+    "triangles": 5988,
+    "bytes": 294480
+  },
+  {
+    "id": "roam_var_owl_snow",
+    "species": "owl",
+    "role": "garden",
+    "animated": true,
+    "triangles": 6288,
+    "bytes": 323968
+  },
+  {
+    "id": "roam_var_owl_barn",
+    "species": "owl",
+    "role": "scribe",
+    "animated": true,
+    "triangles": 6336,
+    "bytes": 325856
+  },
+  {
+    "id": "roam_var_owl_umber",
+    "species": "owl",
+    "role": "courier",
+    "animated": true,
+    "triangles": 6292,
+    "bytes": 323484
+  },
+  {
+    "id": "roam_var_owl_ash",
+    "species": "owl",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6288,
+    "bytes": 324800
+  },
+  {
+    "id": "roam_var_owl_russet",
+    "species": "owl",
+    "role": "merchant",
+    "animated": true,
+    "triangles": 6266,
+    "bytes": 322240
+  },
+  {
+    "id": "roam_var_owl_dusk",
+    "species": "owl",
+    "role": "artisan",
+    "animated": true,
+    "triangles": 6310,
+    "bytes": 326084
+  },
+  {
+    "id": "roam_var_rat_silver",
+    "species": "rat",
+    "role": "scribe",
+    "animated": true,
+    "triangles": 6110,
+    "bytes": 286380
+  },
+  {
+    "id": "roam_var_rat_cocoa",
+    "species": "rat",
+    "role": "courier",
+    "animated": true,
+    "triangles": 6088,
+    "bytes": 286440
+  },
+  {
+    "id": "roam_var_rat_cream",
+    "species": "rat",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6098,
+    "bytes": 288876
+  },
+  {
+    "id": "roam_var_rat_charcoal",
+    "species": "rat",
+    "role": "merchant",
+    "animated": true,
+    "triangles": 6074,
+    "bytes": 285340
+  },
+  {
+    "id": "roam_var_rat_russet",
+    "species": "rat",
+    "role": "artisan",
+    "animated": true,
+    "triangles": 6118,
+    "bytes": 289568
+  },
+  {
+    "id": "roam_var_rat_blue",
+    "species": "rat",
+    "role": "garden",
+    "animated": true,
+    "triangles": 6098,
+    "bytes": 287844
+  },
+  {
+    "id": "roam_armor_frog_watch",
+    "species": "frog",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6124,
+    "bytes": 295476
+  },
+  {
+    "id": "roam_armor_frog_marshal",
+    "species": "frog",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6119,
+    "bytes": 296924
+  },
+  {
+    "id": "roam_armor_frog_aegis",
+    "species": "frog",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6111,
+    "bytes": 297320
+  },
+  {
+    "id": "roam_armor_turtle_watch",
+    "species": "turtle",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6042,
+    "bytes": 310556
+  },
+  {
+    "id": "roam_armor_turtle_marshal",
+    "species": "turtle",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6037,
+    "bytes": 311488
+  },
+  {
+    "id": "roam_armor_turtle_aegis",
+    "species": "turtle",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6035,
+    "bytes": 312948
+  },
+  {
+    "id": "roam_armor_owl_watch",
+    "species": "owl",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6356,
+    "bytes": 338076
+  },
+  {
+    "id": "roam_armor_owl_marshal",
+    "species": "owl",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6355,
+    "bytes": 339356
+  },
+  {
+    "id": "roam_armor_owl_aegis",
+    "species": "owl",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6339,
+    "bytes": 339576
+  },
+  {
+    "id": "roam_armor_rat_watch",
+    "species": "rat",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6184,
+    "bytes": 302104
+  },
+  {
+    "id": "roam_armor_rat_marshal",
+    "species": "rat",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6179,
+    "bytes": 303040
+  },
+  {
+    "id": "roam_armor_rat_aegis",
+    "species": "rat",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6169,
+    "bytes": 303872
   }
 ]

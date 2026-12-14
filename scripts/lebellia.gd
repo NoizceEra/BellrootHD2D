@@ -264,6 +264,7 @@ static func build(world:Node)->void:
 			world._box(at(x,z,2.65),Vector3(.08,1.1,1.5),teal if x<0 else gold)
 	load("res://scripts/settlement_ecosystem.gd").build(world,"lebellia")
 	load("res://scripts/lebellia_civic_life.gd").build(world,data)
+	load("res://scripts/lebellia_population.gd").build(world,data)
 	var viewer:Node3D=null
 	var options:Node=null
 	if is_instance_valid(world.game):

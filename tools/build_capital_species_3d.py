@@ -88,10 +88,15 @@ ROWS=[
 ('rootwarden', 'turtle', '876b48', 'd4c083', 'courier'),
 ('silkweaver', 'owl', '9c77a0', 'e4d5bd', 'scribe'),
 ('orchardkeeper', 'frog', '819c58', 'efce85', 'garden')]
+VARIANTS={r["id"]:r for r in json.loads((ROOT/"content/regions/lebellia_citizen_variants.json").read_text())}
+VARIANTS.update({r["id"]:r for r in json.loads((ROOT/"content/regions/lebellia_armory.json").read_text())})
+ROWS += [(r["id"],r["species"],r["cloth"],r["trim"],r["role"]) for r in VARIANTS.values()]
+ANATOMY_REMAP={}
 def rgb(h):return tuple(int(h[i:i+2],16) for i in (0,2,4))
 def linear(c):
     x=c/255.;return x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4
 def mat(rgb,glow=False):
+    rgb=ANATOMY_REMAP.get(tuple(rgb),tuple(rgb))
     name='Capital_'+str(tuple(rgb))
     m=bpy.data.materials.get(name)
     if m:return m
@@ -166,17 +171,93 @@ def clothes(rig,kind,cloth,trim,role):
         a.ball(c,(0,y-.075,z+.19),(.075,.03,.08),trim)
         a.rod(c,(.43,.02,-.10),(.43,.02,1.02),.031,leather)
         a.cone(c,(.43,.02,1.11),.095,.016,.24,trim)
+def capital_armour(rig,kind,style,cloth,trim):
+    t,h=rig["torso"],rig["head"]
+    gold=(229,180,88); ivory=(243,226,188); steel=(143,177,186); lapis=(53,81,150); burg=(128,48,78); bronze=(166,111,63); ink=(42,47,65)
+    wide=.39 if kind in ("turtle","owl") else .32
+    front=-.39 if kind in ("turtle","owl") else -.32
+    z=.31 if kind in ("turtle","owl") else .24
+    if kind in ("frog","rat"):
+        a.cone(t,(0,0,.115),.35,.27,.38,cloth)
+        a.cone(t,(0,0,-.06),.36,.345,.055,trim)
+    # Raised shield-shaped breastplate / tailored front, keeping the shell bare.
+    def panel(parent,verts,center,pal):
+        mesh=bpy.data.meshes.new("capital enamel panel")
+        mesh.from_pydata(verts+[center],[],[(i,(i+1)%len(verts),len(verts)) for i in range(len(verts))]);mesh.update()
+        o=bpy.data.objects.new("capital enamel panel",mesh);bpy.context.collection.objects.link(o);o.parent=parent
+        for c in pal:mesh.materials.append(mat(c))
+        for i,poly in enumerate(mesh.polygons):poly.material_index=i%len(pal)
+    if style=="inkscribe":
+        # Split ink coat, parchment pockets and quill badge; no military equipment.
+        for sign in (-1,1):
+            panel(t,[(sign*.04,front,z+.20),(sign*wide,front+.06,z+.15),(sign*wide,front+.035,z-.18),(sign*.08,front-.03,z-.22)],(sign*.17,front-.08,z),[burg,cloth,ivory])
+            a.rod(t,(sign*.25,front+.02,z-.09),(sign*.25,front+.02,z+.13),.042,ivory)
+        a.box(t,(-.18,front-.10,z),(.22,.065,.29),lapis)
+        a.box(t,(-.18,front-.145,z),(.025,.024,.28),gold)
+        return
+    # Full fitted ceremonial protection: arch plates, collar, skirt flaps, boots.
+    base=bronze if style=="aegis" else cloth
+    pal=[gold,ivory,bronze] if style=="aegis" else [cloth,steel,trim]
+    panel(t,[(-wide,front+.06,z+.18),(0,front,z+.24),(wide,front+.06,z+.18),(wide*.85,front,z-.12),(0,front-.035,z-.24),(-wide*.85,front,z-.12)],(0,front-.10,z),pal)
+    for sign in (-1,1):
+        a.ball(t,(sign*wide,0,z+.23),(.16,.17,.105),base)
+        a.rod(t,(sign*(wide-.06),-.14,z+.25),(sign*(wide+.07),.08,z+.25),.038,gold)
+        for j in range(2 if style=="watch" else 3):
+            a.box(t,(sign*(.13+j*.075),front+.015,z-.23),(.115,.075,.19),base,(0,sign*.12,0))
+        a.rod(t,(sign*.10,front-.06,z+.13),(sign*.24,front-.035,z-.05),.021,gold)
+    a.ball(t,(0,front-.12,z+.045),(.081,.029,.084),lapis if style=="aegis" else gold)
+    a.ball(t,(0,front-.15,z+.045),(.036,.016,.039),ivory)
+    legs=rig.get("legs",rig.get("feet",[]))
+    for leg in legs:
+        a.ball(leg,(0,-.10,-.17),(.12,.15,.16),base)
+        a.rod(leg,(-.085,-.23,-.13),(.085,-.23,-.13),.024,trim)
+    # Species-fit open crown: avoid burying the eyes or owl ear tufts.
+    hz=.59 if kind=="owl" else (.47 if kind=="turtle" else .63)
+    a.cone(h,(0,.04,hz),.34,.29,.075,base)
+    for x in [-.20,0,.20]:
+        a.cone(h,(x,-.03,hz+.07),.075,.025,.15,gold)
+    # Compact region-specific gear in three recognizable silhouettes.
+    # Royal Watch: brass bell spear; Chorusmarshal: lapis-edged sabre;
+    # Council Aegis: fluted maul and enamel shield. Equipment stays fitted.
+    if style=="watch":
+        a.rod(t,(.43,.02,-.25),(.43,.02,.83),.028,ink)
+        a.cone(t,(.43,.02,.92),.085,.015,.22,gold)
+        a.ball(t,(.43,.02,.77),(.061,.065,.05),lapis)
+    elif style=="marshal":
+        a.rod(t,(.43,-.10,-.14),(.43,-.10,.18),.036,ink)
+        a.box(t,(.43,-.10,.21),(.22,.08,.055),gold)
+        panel(t,[(.37,-.11,.25),(.49,-.11,.25),(.52,-.11,.66),(.43,-.11,.77),(.38,-.11,.58)],(.45,-.15,.49),[steel,lapis,ivory])
+        a.box(t,(0,.23 if kind!="turtle" else -.06,z-.08),(.29,.05,.32),burg)
+    else:
+        a.rod(t,(.43,.03,-.19),(.43,.03,.56),.042,ink)
+        a.box(t,(.43,.03,.59),(.31,.20,.18),bronze)
+        for x in [.32,.54]:a.box(t,(x,.03,.59),(.045,.23,.21),gold)
+        a.ball(t,(.43,-.10,.59),(.052,.024,.055),lapis)
+        panel(t,[(-.53,-.13,z+.17),(-.25,-.13,z+.17),(-.25,-.14,z-.16),(-.39,-.15,z-.27),(-.53,-.14,z-.16)],(-.39,-.24,z),[gold,lapis,bronze])
+        a.ball(t,(-.39,-.26,z),(.055,.025,.055),ivory)
+
 def build(name,kind,cloth,trim,role):
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
     cloth,trim=rgb(cloth),rgb(trim)
+    ANATOMY_REMAP.clear()
+    variant=VARIANTS.get(name)
+    if variant:
+        skin,belly,dark=(rgb(variant[k]) for k in ("skin","belly","dark"))
+        if kind=="frog":
+            ANATOMY_REMAP.update({(100,163,72):skin,(222,222,151):belly,(55,91,52):dark,(157,193,95):tuple(int((x+y)/2) for x,y in zip(skin,belly))})
+        elif kind=="rat":
+            ANATOMY_REMAP.update({(196,186,190):skin,(250,240,232):belly,(137,123,128):dark,(150,138,146):dark})
+
     if kind=='owl':
         # Apply authored palette to actual robe / wing geometry, no texture painting.
         key='archivist' if role in ('scribe','council') else 'wayfinder'
         old=owl.PALETTES[key].copy();owl.PALETTES[key].update(robe=cloth,trim=trim)
+        if variant:owl.PALETTES[key].update(body=skin,facial=belly,chest=tuple(int((x+y)/2) for x,y in zip(skin,belly)),wings=dark)
         rig=owl.build(key);owl.PALETTES[key]=old
     elif kind=='turtle':
         key='hesh_candidate' if role in ('watch','council') else 'orra_candidate'
         old=turtle.P[key].copy();turtle.P[key].update(robe=cloth,trim=trim)
+        if variant:turtle.P[key].update(skin=skin,belly=belly,shell=dark,rim=tuple(int(x*.72) for x in dark),plate=tuple(int((x+y)/2) for x,y in zip(dark,belly)),cap=cloth)
         rig=turtle.build(key);turtle.P[key]=old
     elif kind=='frog':rig=frog()
     elif kind=='salamander':rig=species.salamander(False)
@@ -186,7 +267,10 @@ def build(name,kind,cloth,trim,role):
         if kind=='rat':
             head=rig['head'];a.ball(head,(0,-.32,.16),(.19,.21,.12),(137,123,128))
             a.ball(head,(0,-.52,.20),(.055,.045,.045),(79,58,64))
-    clothes(rig,kind,cloth,trim,role)
+    ANATOMY_REMAP.clear()
+    if variant and variant.get("armour"):
+        capital_armour(rig,kind,variant["armour"],cloth,trim)
+    else:clothes(rig,kind,cloth,trim,role)
     bpy.context.view_layer.update()
     animated=name.startswith("roam_") or name in ("chorus_harpist","silk_dancer")
     pivots={}

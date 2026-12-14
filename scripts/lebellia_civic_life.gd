@@ -71,6 +71,15 @@ static func build(w:Node,layout:Dictionary)->void:
 		Willow._resident(w,str(route[3]),a,str(route[2]),"lebellia_civic_"+str(route[0]),points)
 		var resident:=w.get_node_or_null("lebellia_civic_"+str(route[0]))
 		if resident!=null:
+			if str(route[3]).begins_with("lebellia_guard_"):
+				var species:String=str(route[3]).trim_prefix("lebellia_guard_")
+				var ward:String=str(route[1])
+				var suit:String="aegis" if ward in ["crown","guild","embassy","watch"] else ("marshal" if ward in ["archive","market","garden","lodge"] else "watch")
+				# Explicit assignment ensures every species wears each of the three suits.
+				var uniform:Dictionary={"crown":"aegis","artisan":"marshal","embassy":"watch","archive":"marshal","garden":"watch","exchange":"aegis","guild":"aegis","transit":"watch","watch":"marshal","market":"watch","lodge":"marshal","commons":"aegis"}
+				suit=uniform[ward]
+				preload("res://scripts/capital_species_3d.gd").attach(resident,"roam_armor_"+species+"_"+suit)
+				resident.set_meta("capital_armour",suit)
 			resident.configure_ecosystem(100+index,"royal_watch" if str(route[3]).begins_with("lebellia_guard_") else str(route[4]))
 			if is_instance_valid(resident.sign):resident.sign.hide()
 		index+=1

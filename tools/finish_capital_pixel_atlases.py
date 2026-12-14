@@ -7,9 +7,14 @@ import json,sys,hashlib
 root=Path(__file__).resolve().parents[1]
 source=Path(sys.argv[1]);out=root/'art/capital_pixel';out.mkdir(exist_ok=True)
 rows=json.loads((root/'art/capital_species_3d/manifest.json').read_text())
+prefix=sys.argv[2] if len(sys.argv)>2 else ""
+previous={r["id"]:r for r in json.loads((out/"manifest.json").read_text())} if prefix else {}
 report=[]
 for row in rows:
- id=row['id'];raw=Image.open(source/(id+'.png')).convert('RGBA')
+ id=row['id']
+ if prefix and not id.startswith(prefix):
+  report.append(previous[id]);continue
+ raw=Image.open(source/(id+'.png')).convert('RGBA')
  assert raw.size==(800,640),id
  result=Image.new('RGBA',raw.size)
  # Limit colours globally for a cohesive palette, without dithering.

@@ -63,7 +63,7 @@ func run()->void:
 	var only:=OS.get_environment("BELLROOT_PIXEL_BAKE_ONLY")
 	for row in manifest:
 		var id:String=row.id
-		if only!="" and id!=only:continue
+		if only!="" and id!=only and not (only.ends_with("*") and id.begins_with(only.trim_suffix("*"))):continue
 		stage=Node3D.new();vp.add_child(stage)
 		var scene:=load("res://art/capital_species_3d/"+id+".glb") as PackedScene
 		if scene==null:push_error("Missing "+id);quit(3);return

@@ -37,7 +37,26 @@ func run()->void:
 	w.region_stream.ensure("lebellia")
 	await process_frame
 	var capital:Node3D=w.region_stream.live.lebellia.root
-	var count:=audit(capital,67 if Lite.on() else 86,"capital")
+	var count:=audit(capital,91 if Lite.on() else 110,"capital")
+	var roster:Array=preload("res://scripts/lebellia_population.gd").records()
+	var seen:Dictionary={}
+	var wards:Dictionary={}
+	for row in roster:
+		wards[row.ward]=int(wards.get(row.ward,0))+1
+	for a in capital.find_children("*","Sprite3D",true,false):
+		var id:String=str(a.get_meta("capital_model_id",""))
+		if id.begins_with("roam_var_"):seen[id]=int(seen.get(id,0))+1
+	check(roster.size()==24 and wards.size()==12 and seen.size()==24,"24 distinct new citizens across 12 wards")
+	for row in roster:
+		check(seen.get(row.id,0)==1 and wards[row.ward]==2,"spawned unique variant "+str(row.id))
+	var armours:Dictionary={}
+	for a in capital.find_children("*","Sprite3D",true,false):
+		var model_id:String=str(a.get_meta("capital_model_id",""))
+		if model_id.begins_with("roam_armor_"):armours[model_id]=int(armours.get(model_id,0))+1
+	check(armours.size()==(6 if Lite.on() else 12),"species-specific guard armour count "+str(armours.size()))
+	for id in armours:check(armours[id]==1,"distinct guard armour "+id)
+
+
 	for a in capital.find_children("*","Sprite3D",true,false):
 		var id:String=str(a.get_meta("capital_model_id",""))
 		if id.is_empty():continue

@@ -1,0 +1,338 @@
+[
+  {
+    "id": "roam_var_frog_jade",
+    "ward": "crown",
+    "base": "merchant",
+    "role": "merchant",
+    "a": [
+      6,
+      -37
+    ],
+    "b": [
+      9,
+      -37
+    ]
+  },
+  {
+    "id": "roam_var_turtle_jade",
+    "ward": "crown",
+    "base": "turtle_bracken",
+    "role": "tinker",
+    "a": [
+      -6,
+      -31
+    ],
+    "b": [
+      -6,
+      -28
+    ]
+  },
+  {
+    "id": "roam_var_owl_snow",
+    "ward": "archive",
+    "base": "owl_archivist",
+    "role": "farmer",
+    "a": [
+      -38,
+      -45
+    ],
+    "b": [
+      -38,
+      -42
+    ]
+  },
+  {
+    "id": "roam_var_rat_silver",
+    "ward": "archive",
+    "base": "lebellia_guard_rat",
+    "role": "owl_archivist",
+    "a": [
+      -38,
+      -30
+    ],
+    "b": [
+      -38,
+      -27
+    ]
+  },
+  {
+    "id": "roam_var_frog_amber",
+    "ward": "guild",
+    "base": "merchant",
+    "role": "tinker",
+    "a": [
+      38,
+      -45
+    ],
+    "b": [
+      38,
+      -42
+    ]
+  },
+  {
+    "id": "roam_var_turtle_ochre",
+    "ward": "guild",
+    "base": "turtle_bracken",
+    "role": "farmer",
+    "a": [
+      38,
+      -30
+    ],
+    "b": [
+      38,
+      -27
+    ]
+  },
+  {
+    "id": "roam_var_owl_barn",
+    "ward": "market",
+    "base": "owl_archivist",
+    "role": "owl_archivist",
+    "a": [
+      -38,
+      6
+    ],
+    "b": [
+      -38,
+      9
+    ]
+  },
+  {
+    "id": "roam_var_rat_cocoa",
+    "ward": "market",
+    "base": "lebellia_guard_rat",
+    "role": "gatherer",
+    "a": [
+      -41,
+      -9
+    ],
+    "b": [
+      -41,
+      -6
+    ]
+  },
+  {
+    "id": "roam_var_frog_azure",
+    "ward": "artisan",
+    "base": "merchant",
+    "role": "farmer",
+    "a": [
+      35,
+      6
+    ],
+    "b": [
+      35,
+      9
+    ]
+  },
+  {
+    "id": "roam_var_turtle_slate",
+    "ward": "artisan",
+    "base": "turtle_bracken",
+    "role": "owl_archivist",
+    "a": [
+      41,
+      -9
+    ],
+    "b": [
+      41,
+      -6
+    ]
+  },
+  {
+    "id": "roam_var_owl_umber",
+    "ward": "garden",
+    "base": "owl_archivist",
+    "role": "gatherer",
+    "a": [
+      -44,
+      30
+    ],
+    "b": [
+      -44,
+      33
+    ]
+  },
+  {
+    "id": "roam_var_rat_cream",
+    "ward": "garden",
+    "base": "lebellia_guard_rat",
+    "role": "royal_watch",
+    "a": [
+      -38,
+      42
+    ],
+    "b": [
+      -38,
+      45
+    ]
+  },
+  {
+    "id": "roam_var_frog_moss",
+    "ward": "transit",
+    "base": "merchant",
+    "role": "owl_archivist",
+    "a": [
+      -6,
+      39
+    ],
+    "b": [
+      -6,
+      42
+    ]
+  },
+  {
+    "id": "roam_var_turtle_olive",
+    "ward": "transit",
+    "base": "turtle_bracken",
+    "role": "gatherer",
+    "a": [
+      6,
+      30
+    ],
+    "b": [
+      6,
+      33
+    ]
+  },
+  {
+    "id": "roam_var_owl_ash",
+    "ward": "lodge",
+    "base": "owl_archivist",
+    "role": "royal_watch",
+    "a": [
+      38,
+      42
+    ],
+    "b": [
+      38,
+      45
+    ]
+  },
+  {
+    "id": "roam_var_rat_charcoal",
+    "ward": "lodge",
+    "base": "lebellia_guard_rat",
+    "role": "merchant",
+    "a": [
+      30,
+      39
+    ],
+    "b": [
+      33,
+      39
+    ]
+  },
+  {
+    "id": "roam_var_frog_rose",
+    "ward": "embassy",
+    "base": "merchant",
+    "role": "gatherer",
+    "a": [
+      -62,
+      -6
+    ],
+    "b": [
+      -59,
+      -6
+    ]
+  },
+  {
+    "id": "roam_var_turtle_coral",
+    "ward": "embassy",
+    "base": "turtle_bracken",
+    "role": "royal_watch",
+    "a": [
+      -62,
+      6
+    ],
+    "b": [
+      -59,
+      6
+    ]
+  },
+  {
+    "id": "roam_var_owl_russet",
+    "ward": "exchange",
+    "base": "owl_archivist",
+    "role": "merchant",
+    "a": [
+      59,
+      -6
+    ],
+    "b": [
+      62,
+      -6
+    ]
+  },
+  {
+    "id": "roam_var_rat_russet",
+    "ward": "exchange",
+    "base": "lebellia_guard_rat",
+    "role": "tinker",
+    "a": [
+      59,
+      6
+    ],
+    "b": [
+      62,
+      6
+    ]
+  },
+  {
+    "id": "roam_var_frog_plum",
+    "ward": "watch",
+    "base": "merchant",
+    "role": "royal_watch",
+    "a": [
+      6,
+      -59
+    ],
+    "b": [
+      9,
+      -59
+    ]
+  },
+  {
+    "id": "roam_var_turtle_ivory",
+    "ward": "watch",
+    "base": "turtle_bracken",
+    "role": "merchant",
+    "a": [
+      6,
+      -56
+    ],
+    "b": [
+      6,
+      -53
+    ]
+  },
+  {
+    "id": "roam_var_owl_dusk",
+    "ward": "commons",
+    "base": "owl_archivist",
+    "role": "tinker",
+    "a": [
+      -6,
+      53
+    ],
+    "b": [
+      -6,
+      56
+    ]
+  },
+  {
+    "id": "roam_var_rat_blue",
+    "ward": "commons",
+    "base": "lebellia_guard_rat",
+    "role": "farmer",
+    "a": [
+      6,
+      53
+    ],
+    "b": [
+      6,
+      56
+    ]
+  }
+]

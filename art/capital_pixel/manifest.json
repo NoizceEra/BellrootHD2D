@@ -586,5 +586,257 @@
     "walk_frames": 6,
     "animated": false,
     "bytes": 100136
+  },
+  {
+    "id": "roam_var_frog_jade",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 130803
+  },
+  {
+    "id": "roam_var_frog_amber",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 140593
+  },
+  {
+    "id": "roam_var_frog_azure",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 129512
+  },
+  {
+    "id": "roam_var_frog_moss",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 142193
+  },
+  {
+    "id": "roam_var_frog_rose",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 142106
+  },
+  {
+    "id": "roam_var_frog_plum",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 118516
+  },
+  {
+    "id": "roam_var_turtle_jade",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 159218
+  },
+  {
+    "id": "roam_var_turtle_ochre",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 149346
+  },
+  {
+    "id": "roam_var_turtle_slate",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 156143
+  },
+  {
+    "id": "roam_var_turtle_olive",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 163042
+  },
+  {
+    "id": "roam_var_turtle_coral",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 168223
+  },
+  {
+    "id": "roam_var_turtle_ivory",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 159490
+  },
+  {
+    "id": "roam_var_owl_snow",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 146056
+  },
+  {
+    "id": "roam_var_owl_barn",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 166601
+  },
+  {
+    "id": "roam_var_owl_umber",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 170922
+  },
+  {
+    "id": "roam_var_owl_ash",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 168943
+  },
+  {
+    "id": "roam_var_owl_russet",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 150058
+  },
+  {
+    "id": "roam_var_owl_dusk",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 166759
+  },
+  {
+    "id": "roam_var_rat_silver",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 130836
+  },
+  {
+    "id": "roam_var_rat_cocoa",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 133843
+  },
+  {
+    "id": "roam_var_rat_cream",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 127499
+  },
+  {
+    "id": "roam_var_rat_charcoal",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 131894
+  },
+  {
+    "id": "roam_var_rat_russet",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 133787
+  },
+  {
+    "id": "roam_var_rat_blue",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 127298
+  },
+  {
+    "id": "roam_armor_frog_watch",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 136730
+  },
+  {
+    "id": "roam_armor_frog_marshal",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 137377
+  },
+  {
+    "id": "roam_armor_frog_aegis",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 134837
+  },
+  {
+    "id": "roam_armor_turtle_watch",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 167769
+  },
+  {
+    "id": "roam_armor_turtle_marshal",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 169258
+  },
+  {
+    "id": "roam_armor_turtle_aegis",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 178373
+  },
+  {
+    "id": "roam_armor_owl_watch",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 162029
+  },
+  {
+    "id": "roam_armor_owl_marshal",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 155050
+  },
+  {
+    "id": "roam_armor_owl_aegis",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 157478
+  },
+  {
+    "id": "roam_armor_rat_watch",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 145683
+  },
+  {
+    "id": "roam_armor_rat_marshal",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 144585
+  },
+  {
+    "id": "roam_armor_rat_aegis",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 143840
   }
 ]
