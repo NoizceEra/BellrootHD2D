@@ -396,3 +396,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ### Lebellia complete NPC 3D roster
 - 127/127 Standard NPCs across capital, interiors, Crownlands, 61 skeletal actor instances; 587 Standard + 130 Lite strict checks passed. See docs/LEBELLIA_ALL_NPCS_3D.md. Browser/device and multiplayer release gates remain.
+
+
+### Lebellia HD2.5D style restoration
+- 84 Blender-sourced eight-direction atlases replace smooth live meshes across both profiles; 3197 strict roster and facing checks passed. See docs/LEBELLIA_PIXEL_SPECIES.md.

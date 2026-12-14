@@ -1,0 +1,590 @@
+[
+  {
+    "id": "ilex",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 105705
+  },
+  {
+    "id": "sapphira",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 132032
+  },
+  {
+    "id": "tern",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 123728
+  },
+  {
+    "id": "anise",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 103951
+  },
+  {
+    "id": "flint",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 114948
+  },
+  {
+    "id": "roselle",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 101425
+  },
+  {
+    "id": "swift",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 115174
+  },
+  {
+    "id": "myrtle",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 103932
+  },
+  {
+    "id": "yarrow",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 128603
+  },
+  {
+    "id": "cask",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 118506
+  },
+  {
+    "id": "rime",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 95383
+  },
+  {
+    "id": "bramblette",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 120235
+  },
+  {
+    "id": "lebellia_court",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 131882
+  },
+  {
+    "id": "lebellia_exchangehall",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 103382
+  },
+  {
+    "id": "lebellia_foundry",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 122742
+  },
+  {
+    "id": "lebellia_conservatory",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 99665
+  },
+  {
+    "id": "lebellia_embassyhall",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 125836
+  },
+  {
+    "id": "lebellia_freighthall",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 115462
+  },
+  {
+    "id": "lebellia_observatory",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 121795
+  },
+  {
+    "id": "lebellia_posthouse",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 115988
+  },
+  {
+    "id": "service_gate",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 123172
+  },
+  {
+    "id": "service_guide",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 128994
+  },
+  {
+    "id": "service_crown",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 104442
+  },
+  {
+    "id": "service_archive",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 132480
+  },
+  {
+    "id": "service_guild",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 126879
+  },
+  {
+    "id": "service_market",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 111862
+  },
+  {
+    "id": "service_artisan",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 119783
+  },
+  {
+    "id": "service_garden",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 110534
+  },
+  {
+    "id": "service_lodge",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 108622
+  },
+  {
+    "id": "service_embassy",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 103250
+  },
+  {
+    "id": "service_exchange",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 115866
+  },
+  {
+    "id": "service_watch",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 96619
+  },
+  {
+    "id": "service_commons",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 118841
+  },
+  {
+    "id": "roam_merchant",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 131072
+  },
+  {
+    "id": "roam_brewer",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 127738
+  },
+  {
+    "id": "roam_farmer",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 126987
+  },
+  {
+    "id": "roam_gatherer",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 137946
+  },
+  {
+    "id": "roam_tinker",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 141566
+  },
+  {
+    "id": "roam_turtle_bracken",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 144670
+  },
+  {
+    "id": "roam_turtle_talla",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 141093
+  },
+  {
+    "id": "roam_owl_archivist",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 169554
+  },
+  {
+    "id": "roam_owl_wayfinder",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 167291
+  },
+  {
+    "id": "roam_npc_lebellia_nella",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 132337
+  },
+  {
+    "id": "roam_npc_lebellia_clove",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 141058
+  },
+  {
+    "id": "roam_npc_lebellia_skip",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 139531
+  },
+  {
+    "id": "roam_lebellia_guard_frog",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 124435
+  },
+  {
+    "id": "roam_lebellia_guard_owl",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 166940
+  },
+  {
+    "id": "roam_lebellia_guard_turtle",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 169496
+  },
+  {
+    "id": "roam_lebellia_guard_rat",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 127911
+  },
+  {
+    "id": "lebellia_hearth",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 105056
+  },
+  {
+    "id": "lebellia_guildhall",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 107932
+  },
+  {
+    "id": "lebellia_archive",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 133653
+  },
+  {
+    "id": "chorus_harpist",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 138853
+  },
+  {
+    "id": "silk_dancer",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": true,
+    "bytes": 145888
+  },
+  {
+    "id": "crown_north_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 111855
+  },
+  {
+    "id": "crown_north_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 99498
+  },
+  {
+    "id": "crown_northeast_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 97580
+  },
+  {
+    "id": "crown_northeast_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 124228
+  },
+  {
+    "id": "crown_southeast_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 99443
+  },
+  {
+    "id": "crown_southeast_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 103524
+  },
+  {
+    "id": "crown_south_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 98341
+  },
+  {
+    "id": "crown_south_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 101809
+  },
+  {
+    "id": "crown_southwest_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 123148
+  },
+  {
+    "id": "crown_southwest_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 100479
+  },
+  {
+    "id": "crown_west_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 105594
+  },
+  {
+    "id": "crown_west_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 132183
+  },
+  {
+    "id": "crown_northwest_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 132323
+  },
+  {
+    "id": "crown_northwest_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 100658
+  },
+  {
+    "id": "lebellia_rootwalk_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 102246
+  },
+  {
+    "id": "lebellia_rootwalk_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 124083
+  },
+  {
+    "id": "lebellia_silkterrace_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 100641
+  },
+  {
+    "id": "lebellia_silkterrace_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 96636
+  },
+  {
+    "id": "lebellia_orchard_0",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 101038
+  },
+  {
+    "id": "lebellia_orchard_1",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 123825
+  },
+  {
+    "id": "crown_north",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 115015
+  },
+  {
+    "id": "crown_northeast",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 97310
+  },
+  {
+    "id": "crown_southeast",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 98336
+  },
+  {
+    "id": "crown_south",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 97289
+  },
+  {
+    "id": "crown_southwest",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 123903
+  },
+  {
+    "id": "crown_west",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 105878
+  },
+  {
+    "id": "crown_northwest",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 130863
+  },
+  {
+    "id": "rootwarden",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 127609
+  },
+  {
+    "id": "silkweaver",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 129447
+  },
+  {
+    "id": "orchardkeeper",
+    "directions": 8,
+    "walk_frames": 6,
+    "animated": false,
+    "bytes": 100136
+  }
+]

@@ -79,7 +79,7 @@ func run()->void:
 		check(game.flags==notice_flags,"Notice read-only "+row[0])
 		game.hud.dialog_panel.visible=false
 		check(g.get_child(i).find_children("*","MeshInstance3D",true,false).size()<=30+(0 if Lite.on() else 1),"Prop budget: pennants, notice and one model")
-		check((not is_instance_valid(g.models[i])) if Lite.on() else (is_instance_valid(g.models[i]) and g.actors[i].modulate.a==0.0),"profile-specific resident representation")
+		check(g.actors[i].modulate.a==1.0 and g.actors[i].texture is AtlasTexture and g.actors[i].texture.atlas.resource_path.begins_with("res://art/capital_pixel/"),"Blender pixel atlas in both profiles")
 	for d in layout.districts:check(seen.has(d.id),"covered "+str(d.id))
 	g.viewer=null
 	g.tick(10,false)

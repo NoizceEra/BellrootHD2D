@@ -91,17 +91,18 @@ func _process(delta:float)->void:
 	var moving:=position-previous
 	var walking:=moving.length_squared()>.000001
 	if walking:facing=Pixel.dir_from(Vector2(moving.x,moving.z))
-	if has_node("Citizen3D"):
-		var reduced:=false
-		var g:Node=player.get("game")
-		if is_instance_valid(g):reduced=bool(g.options.get("reduced_motion",false))
-		preload("res://scripts/capital_species_3d.gd").pose(self,float(facing)*PI/4.0,elapsed,walking,reduced)
 	tick-=delta
 	if tick>0.0:return
 	tick=.12 if ecosystem else .20
 	var col:=4+int(elapsed*7.0)%6 if walking else int(elapsed*3.0)%4
 	var key:="%d/%d"%[facing,col]
 	if key!=last_frame:
-		texture=Hero.sheet_frame(sheet_id,facing,col)
+		if has_meta("capital_model_id"):
+			var reduced:=false
+			var g:Node=player.get("game")
+			if is_instance_valid(g):reduced=bool(g.options.get("reduced_motion",false))
+			if not preload("res://scripts/capital_species_3d.gd").select_frame(self,facing,0 if reduced else col):
+				texture=Hero.sheet_frame(sheet_id,facing,col)
+		else:texture=Hero.sheet_frame(sheet_id,facing,col)
 		last_frame=key
 	if is_instance_valid(sign):sign.position=Vector3(0,2.1,0)

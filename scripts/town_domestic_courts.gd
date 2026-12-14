@@ -129,9 +129,9 @@ func sample(seconds:float)->Vector2:
 func tick(seconds:float,reduced:bool)->void:
 	var s:=sample(seconds) if not reduced else Vector2(-.65,0)
 	residents[0].position.x=s.x
+	residents[0].texture=idle[0] if s.y==0 else walk_frames[0][0 if s.y>0 else 1][posmod(int(seconds*5.0),4)]
 	if region=="lebellia":
 		preload("res://scripts/capital_species_3d.gd").pose(residents[0],PI*.5*s.y,seconds,s.y!=0,reduced)
-	residents[0].texture=idle[0] if s.y==0 else walk_frames[0][0 if s.y>0 else 1][posmod(int(seconds*5.0),4)]
 	for i in cloth.size():cloth[i].rotation.z=cloth_base[i]+(0.0 if reduced else .08*sin(seconds*.75+i))
 func _process(delta:float)->void:
 	clock+=delta;elapsed+=delta

@@ -18,12 +18,10 @@ func audit(root_node:Node,expected:int,kind:String)->int:
 		var a:=raw as Sprite3D
 		if a.has_node("Citizen3D") or a.has_meta("capital_model_id"):
 			count+=1
-			var body:=a.get_node_or_null("Citizen3D")
-			check((body==null and a.modulate.a>0.0) if Lite.on() else (body!=null and a.modulate.a==0.0),"profile "+kind+" "+str(a.name))
-			if body!=null:
-				var meshes:=body.find_children("*","MeshInstance3D",true,false)
-				check(meshes.size()==1,"one surface "+str(a.name))
-				check(not meshes.is_empty() and meshes[0].mesh!=null and meshes[0].material_override!=null,"mesh visible "+str(a.name))
+			check(not a.has_node("Citizen3D") and a.modulate.a==1.0,"visible pixel actor "+str(a.name))
+			var t:=a.texture as AtlasTexture
+			check(t!=null and t.atlas.resource_path=="res://art/capital_pixel/"+str(a.get_meta("capital_model_id"))+".png","new source atlas "+str(a.name))
+			check(t!=null and t.region.size==Vector2(80,80) and a.texture_filter==BaseMaterial3D.TEXTURE_FILTER_NEAREST,"original pixel scale "+str(a.name))
 		else:
 			check(false,"Unconverted NPC sprite "+str(a.get_path()))
 	check(count==expected,"roster coverage "+kind+" "+str(count)+" == "+str(expected))
@@ -40,24 +38,17 @@ func run()->void:
 	await process_frame
 	var capital:Node3D=w.region_stream.live.lebellia.root
 	var count:=audit(capital,67 if Lite.on() else 86,"capital")
-	var rigged:=0
 	for a in capital.find_children("*","Sprite3D",true,false):
-		var body:=a.get_node_or_null("Citizen3D")
-		if body==null:continue
-		var bones:=body.find_children("*","Skeleton3D",true,false)
-		if bones.is_empty():continue
-		var sk:Skeleton3D=bones[0]
-		var leg:=sk.find_bone("Leg0")
-		check(leg>=0 and sk.find_bone("Leg1")>=0 and sk.find_bone("Head")>=0,"rig bones "+str(a.name))
-		if leg>=0:
-			Models.pose(a,PI/2.0,.15,true)
-			var animated:=sk.get_bone_pose_rotation(leg)
-			Models.pose(a,0,.15,true,true)
-			check(not animated.is_equal_approx(sk.get_bone_pose_rotation(leg)),"actual stride changes bone "+str(a.name))
-			check(is_equal_approx(body.rotation.y,0.0),"heading "+str(a.name))
-		rigged+=1
-	if not Lite.on():check(rigged==61,"walking and performer rigs")
-	print("SPECIES_RIGGED ",rigged)
+		var id:String=str(a.get_meta("capital_model_id",""))
+		if id.is_empty():continue
+		for direction in 8:
+			Models.pose(a,float(direction)*PI/4.0,.15,true)
+			var frame:=a.texture as AtlasTexture
+			check(frame!=null and frame.region.position.y==direction*80 and frame.region.position.x>=320,"eight way walk "+id)
+			Models.pose(a,float(direction)*PI/4.0,.15,true,true)
+			frame=a.texture as AtlasTexture
+			check(frame!=null and frame.region.position==Vector2(0,direction*80),"reduced motion "+id)
+		Models.select_frame(a,0,0)
 	for id in Rooms.LIST:
 		if not Rooms.LIST[id].get("capital_local",false):continue
 		w.room_stream.ensure(id)
