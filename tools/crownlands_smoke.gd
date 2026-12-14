@@ -87,6 +87,17 @@ func run()->void:
 				check(game.save_game(),"save")
 				var save:Dictionary=S.read(game.save_path)
 				check(Vector2(save.pos[0],save.pos[1])==Vector2(L.RETURN.x,L.RETURN.z),"legacy safe")
+			var center:Vector3=O.LAYOUT[id].centre if id=="lebellia_rootwalk" else R.DATA[id][1]
+			var community=load("res://scripts/lebellia_ring_community.gd")
+			var residents=world.find_child("CrownlandCommunity",true,false)
+			check(residents!=null and residents.get_child_count()==2,"community "+id)
+			for k in 2:
+				var pos:Vector3=community.spot(center,k)
+				check(clear_at(space,pos),"community walkable "+id)
+				game.dungeon._move(pos)
+				check(game.nearby_prompt().contains(community.PEOPLE[id][k][0]),"community prompt "+id)
+				var before:Dictionary=game.flags.duplicate(true)
+				game.interact();check(game.flags==before,"community no reward "+id)
 			game.dungeon._move(R.gate(id,side))
 			check(not R.target(game.player.global_position).is_empty(),"ring gate "+id)
 			game.interact()

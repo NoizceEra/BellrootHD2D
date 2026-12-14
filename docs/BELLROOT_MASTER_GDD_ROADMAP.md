@@ -376,3 +376,7 @@ Twelve landmark exterior designs, enlarged Heartroot, eight high roots/eight gro
 ## 2026-12-13 - Crownlands Expansion
 
 Seven new outdoor maps complete an eight-direction capital ring. Four themed solo dungeons (14 combat floors), seven exterior halls and residents with original wardrobes, four capital canopy gateways. Severed Root links to Lower Survey Landing only through existing native charter authorization. 3388 numeric native assertions and 53-room regression pass. See docs/CROWNLANDS_EXPANSION_2026_12_13.md. Local-only; production unchanged.
+
+
+### Crownlands community follow-through (2026-12-13)
+- Isolated candidate after ae512fc: 20 additional named residents with unique costumes and dialogue across ten outer districts, 12 civic pocket pennant pairs and four dungeon emblem sets. See docs/CROWNLANDS_COMMUNITY_POLISH_2026_12_13.md. Runtime acceptance pending full asset import; no production promotion or change to milestone totals.

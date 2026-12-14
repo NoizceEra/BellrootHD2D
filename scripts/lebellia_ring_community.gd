@@ -1,0 +1,51 @@
+extends RefCounted
+## Local, streamed civic pockets; no rewards, network authority or new collisions.
+const P=preload("res://scripts/underroot/props.gd")
+const H=preload("res://scripts/hero.gd")
+const PEOPLE={"crown_north":[["Orrin","weather observer","I watch the cloud line so the watchfolk can travel safely.","e4cfa0"],["Lark","trail mender","A well-kept trail is a promise to the next traveler.","e3d9bd"]],"crown_northeast":[["Rill","water keeper","The city fountains begin with these quiet waters.","d3e9d8"],["Pearl","reed basketmaker","I weave the reeds while the cascade sings.","f2cf9d"]],"crown_southeast":[["Barley","seed steward","We save the strongest seeds for the next season.","e9ddb1"],["Honey","orchard courier","Fresh fruit travels to the Hearth Quarter every morning.","f1d58c"]],"crown_south":[["Slate","survey assistant","Northwatch keeps the official charter; these notes are only field observations.","e1bda6"],["Mica","stone conservator","We mend the old stone without disturbing the roots beneath.","e0ca8b"]],"crown_southwest":[["Clover","habitat keeper","Leave a little room for the small creatures in the moss.","eddd9c"],["Sorrel","herbalist","The quiet grove teaches patience better than any book.","d6dba0"]],"crown_west":[["Copper","wheelwright","Every wagon deserves a sound wheel before it takes the road.","d3c2a7"],["Juniper","route clerk","I keep the caravan notices sorted by destination.","e5cf9e"]],"crown_northwest":[["Fable","manuscript keeper","A copied page can survive when the original fades.","e9d4b8"],["Inkwell","paper maker","Good paper starts with fiber, water and patience.","e8d9b1"]],"lebellia_rootwalk":[["Ash","root gardener","We guide the young vines away from the roads.","e4c791"],["Tansy","rest stop keeper","Sit beneath the roots whenever the road feels long.","ebca9a"]],"lebellia_silkterrace":[["Spindle","thread dyer","Every spool has a different shade of the kingdom.","ead2b1"],["Bobbin","loom apprentice","My first finished cloth will go to the capital market.","edcc9d"]],"lebellia_orchard":[["Crabapple","fruit sorter","Bruised fruit goes to the kitchen; perfect fruit goes to the market.","f0d6a1"],["Pollen","blossom tender","The smallest blossoms deserve the gentlest hands.","f2d1a8"]]}
+static func spot(c:Vector3,i:int)->Vector3:
+	return c+Vector3(-8.0 if i==0 else 8.0,0,-5.0)
+static func nearby(game:Node,id:String,c:Vector3)->int:
+	if not PEOPLE.has(id) or not game.world.region_stream.live.has(id):return -1
+	for i in 2:
+		if game.player.global_position.distance_to(spot(c,i))<1.1:return i
+	return -1
+static func prompt(game:Node,id:String,c:Vector3)->String:
+	var i:=nearby(game,id,c)
+	return "[E]  Speak to "+PEOPLE[id][i][0] if i>=0 else ""
+static func interact(game:Node,id:String,c:Vector3)->bool:
+	var i:=nearby(game,id,c)
+	if i<0:return false
+	game.say(PEOPLE[id][i][0]+": "+PEOPLE[id][i][2])
+	return true
+static func build(parent:Node3D,id:String,c:Vector3,lite:bool)->void:
+	var root:=Node3D.new();root.name="CrownlandCommunity";parent.add_child(root)
+	var wood:=P.material(Color("79563e"))
+	var gold:=P.material(Color("e5c982"))
+	for i in 2:
+		var row:Array=PEOPLE[id][i]
+		var n:=Node3D.new();n.name="Resident"+str(i);root.add_child(n);n.position=spot(c,i)
+		var accent:=P.material(Color(row[3]))
+		var a:=Sprite3D.new();a.name="Citizen";a.texture=load("res://art/crownlands/community/"+id+"_"+str(i)+".png")
+		a.pixel_size=H.PIXEL;a.offset=Vector2(0,H.CELL/2.0-H.FEET)
+		a.billboard=BaseMaterial3D.BILLBOARD_ENABLED;a.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		a.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.add_child(a)
+		var l:=Label3D.new();l.text=row[0]+" — "+row[1];l.position=Vector3(0,1.9,0)
+		l.font_size=25;l.pixel_size=.005;l.billboard=BaseMaterial3D.BILLBOARD_ENABLED;l.visibility_range_end=7;n.add_child(l)
+		# Low, rear-facing occupation display, off the central road.
+		for x in [-.53,.53]:P.box(n,Vector3(x,.35,-1.2),Vector3(.13,.7,.58),wood)
+		P.box(n,Vector3(0,.74,-1.2),Vector3(1.45,.12,.76),wood)
+		var kind:String=row[1]
+		if kind.contains("keeper") or kind.contains("steward") or kind.contains("tender") or kind.contains("gardener"):
+			for x in [-.42,.0,.42]:
+				P.cylinder(n,Vector3(x,.94,-1.2),.13,.19,.28,accent,8)
+				P.cylinder(n,Vector3(x,1.15,-1.2),.06,.15,.15,gold,7)
+		else:
+			for x in [-.42,.0,.42]:
+				P.box(n,Vector3(x,.91,-1.2),Vector3(.29,.18,.37),accent)
+				P.box(n,Vector3(x,1.02,-1.2),Vector3(.25,.03,.31),gold)
+		if not lite:
+			P.box(n,Vector3(0,.025,-.15),Vector3(2.2,.04,2.0),accent)
+		for x in [-.8,.8]:P.cylinder(n,Vector3(x,.85,-1.67),.035,.05,1.7,wood,6)
+		P.box(n,Vector3(0,1.65,-1.67),Vector3(1.7,.09,.1),gold)
+		P.box(n,Vector3(0,1.37,-1.67),Vector3(.55,.44,.04),accent)

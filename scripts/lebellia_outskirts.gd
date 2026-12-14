@@ -43,6 +43,7 @@ static func prompt(game:Node)->String:
 	if not t.is_empty():return "[E]  Travel to "+t.name
 	var id:=at(p)
 	if id!="" and game.world.region_stream.live.has(id) and p.distance_to(citizen(id))<1.25:return "[E]  Speak to "+LAYOUT[id].person
+	if id!="":return load("res://scripts/lebellia_ring_community.gd").prompt(game,id,LAYOUT[id].centre)
 	return ""
 static func interact(game:Node)->bool:
 	if not ready(game):return false
@@ -56,6 +57,7 @@ static func interact(game:Node)->bool:
 	if id!="" and game.world.region_stream.live.has(id) and p.distance_to(citizen(id))<1.25:
 		game.say(LAYOUT[id].person+": "+LAYOUT[id].line)
 		return true
+	if id!="":return load("res://scripts/lebellia_ring_community.gd").interact(game,id,LAYOUT[id].centre)
 	return false
 static func label(parent:Node3D,at:Vector3,value:String)->void:
 	var l:=Label3D.new();l.text=value;l.position=at+Vector3(0,2.5,0);l.font_size=32;l.pixel_size=.006
@@ -166,3 +168,4 @@ static func build(world:Node,id:String,lite:bool)->void:
 	root.add_child(actor)
 	label(root,citizen(id),d.person)
 	if id=="lebellia_rootwalk":load("res://scripts/lebellia_ring.gd").rootwalk_markers(root)
+	load("res://scripts/lebellia_ring_community.gd").build(root,id,c,lite)

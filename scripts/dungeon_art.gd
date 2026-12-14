@@ -92,6 +92,19 @@ func _crownland()->void:
 				"severedroot":
 					w._cyl(at+Vector3.UP*1.45,.18,.48,2.9,wall,7)
 					w._box(at+Vector3(-side*.25,1.65,.2),Vector3(.08,.65,.32),tint)
+	# Distinct wall emblems without changing collision or enemy timing.
+	for x in [-5.0,0.0,5.0]:
+		var pos:=c+Vector3(x,2.4,-8.4)
+		w._box(pos,Vector3(.9,1.2,.14),wall)
+		w._box(pos+Vector3(0,.22,.10),Vector3(.55,.12,.07),glow)
+		if id=="frostbell":
+			_cone(pos+Vector3(0,-.12,.15),.25,.6,tint,4)
+		elif id=="silvercistern":
+			w._box(pos+Vector3(0,-.17,.13),Vector3(.54,.13,.08),tint)
+		elif id=="amberreliquary":
+			w._box(pos+Vector3(0,-.13,.15),Vector3(.32,.40,.12),tint)
+		else:
+			w._box(pos+Vector3(0,-.13,.13),Vector3(.11,.54,.08),tint)
 	if id=="severedroot":
 		var note:=Label3D.new()
 		note.text="The survey seal remembers the descent."

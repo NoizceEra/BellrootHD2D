@@ -127,6 +127,10 @@ func build()->void:
 		var l:=Label3D.new();l.text=row[3]+" — "+row[1];l.position=Vector3(0,1.87,0)
 		l.font_size=25;l.pixel_size=.005;l.billboard=BaseMaterial3D.BILLBOARD_ENABLED;l.visibility_range_end=6.0
 		p.add_child(l)
+		# Two small ward-coloured pennants above the existing display, within its footprint.
+		for side in [-1,1]:
+			box(p,Vector3(side*.70,1.32,-.80),Vector3(.24,.27,.04),2)
+			box(p,Vector3(side*.70,1.18,-.80),Vector3(.24,.035,.045),3)
 func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		if not reduced and is_instance_valid(viewer) and actors[i].global_position.distance_squared_to(viewer.global_position)>225:continue

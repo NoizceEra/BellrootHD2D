@@ -65,6 +65,7 @@ static func prompt(game:Node)->String:
 		return "[E]  Descend to Lower Survey Landing" if game.underroot_route_allowed() else "[E]  Consult the Northwatch survey desk"
 	var id:=at(p)
 	if id!="" and p.distance_to(citizen(id))<1.2:return "[E]  Speak to "+DATA[id][5]
+	if id!="":return load("res://scripts/lebellia_ring_community.gd").prompt(game,id,DATA[id][1])
 	return ""
 static func interact(game:Node)->bool:
 	if not load("res://scripts/lebellia_outskirts.gd").ready(game):return false
@@ -85,6 +86,7 @@ static func interact(game:Node)->bool:
 	if id!="" and p.distance_to(citizen(id))<1.2:
 		game.say(DATA[id][5]+": "+DATA[id][7])
 		return true
+	if id!="":return load("res://scripts/lebellia_ring_community.gd").interact(game,id,DATA[id][1])
 	return false
 static func city_markers(world:Node)->void:
 	var n:=Node3D.new();n.name="CrownlandGates";world.add_child(n)
@@ -201,3 +203,4 @@ static func build(world:Node,id:String,lite:bool)->void:
 	actor.texture=load("res://art/crownlands/"+id+".png")
 	actor.pixel_size=H.PIXEL;actor.offset=Vector2(0,H.CELL/2.0-H.FEET);actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED;actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	root.add_child(actor);o.label(root,citizen(id),r[5])
+	load("res://scripts/lebellia_ring_community.gd").build(root,id,c,lite)

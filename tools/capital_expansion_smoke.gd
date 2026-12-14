@@ -86,6 +86,18 @@ func run()->void:
 			var query:=PhysicsPointQueryParameters3D.new()
 			query.position=c+v;query.collision_mask=1
 			check(space.intersect_point(query).any(func(h):return h.collider is StaticBody3D),"solid boundary/hall "+id)
+		var community=load("res://scripts/lebellia_ring_community.gd")
+		var residents=scene.find_child("CrownlandCommunity",true,false)
+		check(residents!=null and residents.get_child_count()==2,"community "+id)
+		for k in 2:
+			var at:Vector3=community.spot(c,k)
+			var point:=PhysicsPointQueryParameters3D.new()
+			point.position=at+Vector3.UP*.7;point.collision_mask=1
+			check(not space.intersect_point(point).any(func(h):return h.collider is StaticBody3D),"resident clearance")
+			game.dungeon._move(at)
+			check(game.nearby_prompt().contains(community.PEOPLE[id][k][0]),"resident dialogue")
+			var before:Dictionary=game.flags.duplicate(true)
+			game.interact();check(game.flags==before,"resident read-only")
 		game.dungeon._move(O.citizen(id))
 		check(game.nearby_prompt().contains(O.LAYOUT[id].person),"citizen dialogue prompt")
 		var old:Dictionary=game.flags.duplicate(true)
