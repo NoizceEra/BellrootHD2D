@@ -448,3 +448,7 @@ Five regional instruments and original short phrases in existing commons; 580 ta
 
 ## Dec 14 — Living commerce and interface audio
 Five original merchandise models and five new UI cues; three existing caravan displays reflect saved stock. 29963 targeted passes, previous 0d784cb native Lite selftest 545/545. New campaign/browser acceptance remains distinct. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
+
+
+## Dec 14 — Adventure audio palette
+28 original combat, reward, crafting and regional footstep cues; 552 targeted assertions and regional/loot contract suites passed. Previous f8e4c08 native Lite selftest 545/545. See docs/LIVING_WORLD_HOURLY_2026_12_14.md for current checkpoint regression status and open audio/browser acceptance.

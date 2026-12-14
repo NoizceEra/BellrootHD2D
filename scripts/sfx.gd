@@ -68,7 +68,18 @@ const REGION_THEMES := {
 	"root_memorial":[164.81,196.0,246.94,293.66,246.94,220.0,196.0,164.81],
 	"root_machine":[130.81,196.0,261.63,293.66,261.63,207.65,196.0,130.81],
 }
+const ADVENTURE_CUES=["cast","arrow","bell_cast","frost_cast","wind_cast","spark_cast","earth_cast","root_cast","frost_hit","spark_hit","earth_hit","strike","hit","hurt","boom","heal","shield","dash","die","loot","treasure","ui_equip","ui_craft","ui_salvage"]
+const WOOD_ROOMS=["The Drowsy Lily","Bramble's Storeroom","Puddle's Brewhouse","The Mill House","The Hearthroot Inn","Rootsong Reading Hall","The Perch Inn","Reeve's Cottage","Netmender's Cottage","Sunleaf Tailor","Moonweave Reading Room","Bellkeeper Cottage","Reedmarket Rest","Willow Archive"]
+const STONE_ROOMS=["Charter Hall","Hall of the Crown","Saffron Exchange","Glassbell Foundry","Petalglass Conservatory","House of Many Banners","Golden Freight Hall","Northwatch Observatory","Wayfarer Posthouse","The Skyhall","Windwrights' Guild","Cloudbell Bellhouse","Zephyr Observatory","Driftglass Archive","Tansy's Smithy"]
 var next := 0
+var last_loot_ms:=-1000
+static func step_surface(zone:String)->String:
+	if zone in WOOD_ROOMS or zone.ends_with("Lodge") or zone.ends_with("Cabin") or zone.ends_with("Hut"):return "wood"
+	if zone in STONE_ROOMS or zone in ["Lebellia","Cloudgrove","Rimeshelf","Storm Crown","Starfall Heights","Lower Survey Landing","Rootside Refuge","Hushbell Hollow","Silt Accord","Brass Archive","Mnemonic Annex","Lantern Vault","Highwind Ridge"]:return "stone"
+	if zone in ["Willowmere","Reedmarsh","Glasswater Shore","Lumenwater Trail","Sunken Hollow","Siltbound Vault","Silvervine Cascades"]:return "water"
+	if theme_for(zone)=="depths":return "stone"
+	return "grass"
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -96,6 +107,10 @@ func _ready() -> void:
 		var path:="res://art/ui_audio/"+file+".wav"
 		if ResourceLoader.exists(path):streams[cue]=load(path)
 		if not streams.has(cue):streams[cue]=_bell(392.0,.12,.065)
+	for cue in ADVENTURE_CUES:
+		var path:="res://art/adventure_audio/"+str(cue)+".wav"
+		if ResourceLoader.exists(path):streams[cue]=load(path)
+		elif not streams.has(cue):streams[cue]=_bell(392.0,.14,.07)
 	add_child(music)
 	add_child(steps)
 	add_child(settlement_ambience)
@@ -340,16 +355,13 @@ func _process(delta: float) -> void:
 		_apply()
 
 func footstep(zone: String) -> void:
-	var key := "step_" + theme_for(zone)
+	var key:="step_"+step_surface(zone)
 	if not streams.has(key):
-		match key:
-			"step_wetland", "step_willowmere": streams[key] = _tone(210,95,0.09,0.11,0.85)
-			"step_heights", "step_cloudgrove": streams[key] = _tone(390,180,0.065,0.08,0.7)
-			"step_depths": streams[key] = _tone(160,65,0.075,0.12,0.55)
-			_: streams[key] = _tone(250,90,0.075,0.09,0.75)
-	steps.stream = streams[key]
-	steps.volume_db = linear_to_db(maxf(0.0001,volume * 0.45))
-	steps.pitch_scale = randf_range(0.91,1.09)
+		var path:="res://art/adventure_audio/"+key+".wav"
+		streams[key]=load(path) if ResourceLoader.exists(path) else _tone(250,90,.075,.09,.75)
+	steps.stream=streams[key]
+	steps.volume_db=linear_to_db(maxf(.0001,volume*.45))
+	steps.pitch_scale=randf_range(.94,1.06)
 	steps.play()
 
 func _select_settlement_bed(key:String)->void:
@@ -406,6 +418,10 @@ func play(name: String) -> void:
 			"regional_dust":streams[name]=_tone(250.0,125.0,.21,.10,.76)
 			"unaa_awake":streams[name]=_notes([261.63,392.0,523.25,659.25],.19,.13)
 			_:return
+	if name=="loot":
+		var now:=Time.get_ticks_msec()
+		if now-last_loot_ms<180:return
+		last_loot_ms=now
 	var p := players[next]
 	next = (next + 1) % players.size()
 	p.stream = streams[name]

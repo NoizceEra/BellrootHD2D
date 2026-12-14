@@ -417,6 +417,7 @@ func on_kill(e: Node) -> void:
 	if not drop.is_empty() and (drop.chance >= 1.0 or randf() < drop.chance):
 		Items.add(game.flags, drop.id, drop.count)
 		game.say("Looted %s x%d" % [Items.ITEMS[drop.id].name, drop.count])
+		game.sfx.play("loot")
 	var chance := LootGuide.gear_chance(e.kind)
 	if chance >= 1.0 or (chance > 0.0 and randf() < chance):
 		drop_gear(gear_tier(e.level))
@@ -433,6 +434,7 @@ func drop_gear(tier := 1) -> String:
 	Items.add(game.flags, id, 1)
 	game.say("Found %s!" % Items.ITEMS[id].name)
 	game.hud.banner("Treasure", Items.ITEMS[id].name)
+	game.sfx.play("treasure")
 	return id
 
 # ---------- shops, crafting, items ----------
@@ -451,7 +453,7 @@ func buy(id: String,merchant: String="") -> bool:
 		game.flags.bag=before
 		game.flags.coins+=price
 		return game._deny("Purchase save failed; Chimes returned")
-	game.sfx.play("quest")
+	game.sfx.play("ui_confirm")
 	return true
 
 func sell(id: String) -> bool:
@@ -471,7 +473,7 @@ func sell(id: String) -> bool:
 func craft(recipe: Array) -> bool:
 	if not Items.craft(game.flags, recipe):
 		return game._deny("Missing ingredients")
-	game.sfx.play("bell")
+	game.sfx.play("ui_craft")
 	var item: Dictionary = Items.ITEMS[recipe[1]]
 	var action := "Forged" if recipe[0] == "forge" else ("Refined" if item.get("refined", false) else "Brewed")
 	game.say("%s %s x%d" % [action, item.name, recipe[2]])
@@ -487,7 +489,7 @@ func dismantle(id: String) -> bool:
 	var materials := PackedStringArray()
 	for material in recovered:
 		materials.append("%s x%d" % [Items.ITEMS[material].name, recovered[material]])
-	game.sfx.play("bell")
+	game.sfx.play("ui_salvage")
 	game.say("Dismantled %s: %s" % [Items.ITEMS[id].name, ", ".join(materials)])
 	game.save_game()
 	return true
@@ -506,7 +508,7 @@ func use(id: String) -> bool:
 		Items.equip(game.flags, id)
 		p.refresh_stats()
 		game.hud.rebuild_hotbar()
-		game.sfx.play("shield")
+		game.sfx.play("ui_equip")
 		game.save_game()
 		return true
 	if it.kind != "use" or not p.alive:

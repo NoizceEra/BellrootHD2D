@@ -1,0 +1,198 @@
+[
+  {
+    "id": "cast",
+    "seconds": 0.24997732426303854,
+    "peak": 0.15,
+    "bytes": 11068,
+    "sha256": "74577731958cebf4a578b41ed0fe86d3806b250c951eda5092c7c75e6d3c8909"
+  },
+  {
+    "id": "arrow",
+    "seconds": 0.14,
+    "peak": 0.13,
+    "bytes": 6218,
+    "sha256": "590fc1b61a8b2e1762130d8febbacfca588cae01fcdb96810e988530790ebd2e"
+  },
+  {
+    "id": "bell_cast",
+    "seconds": 0.42,
+    "peak": 0.17,
+    "bytes": 18566,
+    "sha256": "180f77aab7c0b14e254a35315f3eb1115dead309085df3a30ed6f0771ccecf64"
+  },
+  {
+    "id": "frost_cast",
+    "seconds": 0.34,
+    "peak": 0.15,
+    "bytes": 15038,
+    "sha256": "e2c9a4985bf208db43e243a2a64d910dbf2ab4965b0fa3c8edc7884869d3781d"
+  },
+  {
+    "id": "wind_cast",
+    "seconds": 0.28,
+    "peak": 0.14,
+    "bytes": 12392,
+    "sha256": "08d168757021669f9c82f66648fd68b1241e33af4bc41fbb9abcf3580648ea91"
+  },
+  {
+    "id": "spark_cast",
+    "seconds": 0.17002267573696145,
+    "peak": 0.16,
+    "bytes": 7542,
+    "sha256": "d19bbbda7d3fe07e824ee5b172c36fe15d113f7d45bd0f7eb63a7b745e29cdbf"
+  },
+  {
+    "id": "earth_cast",
+    "seconds": 0.28997732426303857,
+    "peak": 0.18,
+    "bytes": 12832,
+    "sha256": "d6a9f1bd589b8136e207755f1c267cc33f7c5ffcbab64af59825902c943c3356"
+  },
+  {
+    "id": "root_cast",
+    "seconds": 0.26,
+    "peak": 0.14,
+    "bytes": 11510,
+    "sha256": "674371e22cba3334956dd1edeb278918185ea70c72115850f3dc114917f1f537"
+  },
+  {
+    "id": "frost_hit",
+    "seconds": 0.22,
+    "peak": 0.15,
+    "bytes": 9746,
+    "sha256": "087914acb113be9f47a99f069f0feae0f7a6ece2d5035b97464ebb1d84e3c5c2"
+  },
+  {
+    "id": "spark_hit",
+    "seconds": 0.16,
+    "peak": 0.16,
+    "bytes": 7100,
+    "sha256": "f464daedb889d5b305f74e1260d95f2ea54a631d061f286bb1f031c8325d3b18"
+  },
+  {
+    "id": "earth_hit",
+    "seconds": 0.24997732426303854,
+    "peak": 0.19,
+    "bytes": 11068,
+    "sha256": "32cb3f4ffd7459e697de74586b9e5b39136919a9731d55d165716e04b64502db"
+  },
+  {
+    "id": "strike",
+    "seconds": 0.15002267573696146,
+    "peak": 0.17,
+    "bytes": 6660,
+    "sha256": "c7d7353a7590325b54f2841d39275818cf8b271df6606f15176eed3cd7caee71"
+  },
+  {
+    "id": "hit",
+    "seconds": 0.12,
+    "peak": 0.15,
+    "bytes": 5336,
+    "sha256": "b187bebf060f1082ac8734e3234f5bc30dbea0a1a95840d6a37d27929c2704d3"
+  },
+  {
+    "id": "hurt",
+    "seconds": 0.2,
+    "peak": 0.16,
+    "bytes": 8864,
+    "sha256": "e7e6e29f9928759d602e8a117cfba0ae39c70e097d08ea83da2536ebd09cbdfd"
+  },
+  {
+    "id": "boom",
+    "seconds": 0.46,
+    "peak": 0.19,
+    "bytes": 20330,
+    "sha256": "c1ce0254bd620fe78f614ab51e9abe36c33979c3b313d1b6d5676fd0aacb7945"
+  },
+  {
+    "id": "heal",
+    "seconds": 0.36,
+    "peak": 0.13,
+    "bytes": 15920,
+    "sha256": "39151c761824b3942ca2172dc9fdd7985bf6989dc6924d9d5547ff3ca392a81f"
+  },
+  {
+    "id": "shield",
+    "seconds": 0.3,
+    "peak": 0.14,
+    "bytes": 13274,
+    "sha256": "539aed4b83b2a4a42f1cc36bb8a829ad172bfebe3dc0ba89d6202d3112dc4a4a"
+  },
+  {
+    "id": "dash",
+    "seconds": 0.19002267573696144,
+    "peak": 0.13,
+    "bytes": 8424,
+    "sha256": "552f9bbb1c47132434270bb3b47bda60a369a7ec602c04a2634065ec0bba93fc"
+  },
+  {
+    "id": "die",
+    "seconds": 0.3,
+    "peak": 0.14,
+    "bytes": 13274,
+    "sha256": "227ecfe03247d61c6f18dd97c3ac8efe1d33833be4ba3aa77beb9274979a154c"
+  },
+  {
+    "id": "loot",
+    "seconds": 0.19002267573696144,
+    "peak": 0.09,
+    "bytes": 8424,
+    "sha256": "568ac439cfd1418ec08364dfe414d6d7266006eff82ac912a0798818c9cdfe3c"
+  },
+  {
+    "id": "treasure",
+    "seconds": 0.36,
+    "peak": 0.13,
+    "bytes": 15920,
+    "sha256": "db5066d1ff677bba898dd2230fb7565da7af1a43c0171ba9c0a7cdddcf7a94d5"
+  },
+  {
+    "id": "ui_equip",
+    "seconds": 0.18,
+    "peak": 0.105,
+    "bytes": 7982,
+    "sha256": "77f729ea622a69f681ffc59d53bbd68d11aad9fc7db2190e85a7916ae3cfaf34"
+  },
+  {
+    "id": "ui_craft",
+    "seconds": 0.2700226757369614,
+    "peak": 0.115,
+    "bytes": 11952,
+    "sha256": "758be3ad2e6146ca15c38f2760f68426bc19cdac9f57bde1d478bb281749087a"
+  },
+  {
+    "id": "ui_salvage",
+    "seconds": 0.20997732426303856,
+    "peak": 0.1,
+    "bytes": 9304,
+    "sha256": "6452566bf72598520426620c113a2a4b70e502c6f90697a9322fea41bf21d50f"
+  },
+  {
+    "id": "step_grass",
+    "seconds": 0.12997732426303854,
+    "peak": 0.085,
+    "bytes": 5776,
+    "sha256": "6e8856cae9a88becc04e424fd3c3e41f704066d27f710994022dac82abf8f443"
+  },
+  {
+    "id": "step_wood",
+    "seconds": 0.12,
+    "peak": 0.09,
+    "bytes": 5336,
+    "sha256": "2da058a20bd268d7dcb2340297e3be15dca37ee4138ec3611bbded05ec9445cc"
+  },
+  {
+    "id": "step_stone",
+    "seconds": 0.1,
+    "peak": 0.085,
+    "bytes": 4454,
+    "sha256": "32e152b9967187e78a563edce54e5124ad522f3f9792b094e9cbb68a5f539229"
+  },
+  {
+    "id": "step_water",
+    "seconds": 0.19002267573696144,
+    "peak": 0.085,
+    "bytes": 8424,
+    "sha256": "cd34acc7daf3b513145a2ac4662516d2ace5869fbf47f362088b0f57a73177a4"
+  }
+]
