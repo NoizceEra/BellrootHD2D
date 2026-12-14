@@ -1,0 +1,6 @@
+﻿# Wayfarer Posthouse dispatch cabinet
+- **Roadmap:** LB06/LB07, detail an existing Lebellia civic interior.
+- **Asset ID:** `lebellia_assets_dispatch_cabinet_v1`.
+- **Scene:** `dispatch_cabinet.tscn`. Original Godot primitive geometry; no external assets. Floor origin, +Z front, scale 1. Walnut, brass and parchment. Size 0.94 × 0.76 × 0.44 m; six meshes, 72 triangles, three shared materials. No lights, scripts, particles or extra collider.
+- **Build handoff:** In `lebellia_posthouse`, replace the right-hand `furniture_posthouse` visual at `Vector3(3.7, 0, -1.9)` relative to the civic interior root. Keep the existing side-display collider centered at `Vector3(3.7, .44, -1.9)` and the other display, register, host, entry and aisle unchanged. Do not add a collider or a new interaction. Using the existing collider keeps the cabinet inside the prior blocked footprint; give players no new obstacle.
+- **Verified in isolation:** Godot 4.7.2 loaded and rendered the exact scene in Compatibility, and its measured footprint fits fully inside the intended existing display collider, clear of the central aisle. This commit contains the asset only; Build still needs to wire and play through the placement.
