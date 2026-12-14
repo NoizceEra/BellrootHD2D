@@ -31,6 +31,15 @@ func run()->void:
 	check(s.region_key=="cloudgrove" and s.music.stream.resource_path.ends_with("cloudgrove_skyline.ogg"),"Cloudgrove skyline theme")
 	check(s.settlement_ambience.stream.resource_path.ends_with("cloudgrove_air.ogg"),"Cloudgrove air bed")
 
+	for region in ["Chimecross","Willowmere"]:
+		s.set_region(region);s._process(1.0);s._process(1.0)
+		var key:String="village" if region=="Chimecross" else "willowmere"
+		var expected:String="chimecross_home.ogg" if region=="Chimecross" else "willowmere_reeds.ogg"
+		var track:=s.music.stream as AudioStreamOggVorbis
+		check(s.region_key==key and track!=null and track.resource_path.ends_with(expected),"new theme "+region)
+		check(track!=null and track.loop and absf(track.get_length()-48.0)<.2,"loop "+region)
+		check(s.active_bed==key and s.settlement_ambience.stream!=null,"existing bed "+region)
+		check(s.region_tracks.size()<=2,"bounded cache "+region)
 	s.set_region("Lebellia");s._process(1.0);s._process(1.0)
 	var previous:AudioStream=s.music.stream
 	s.set_region("Lebellia");check(s.music.stream==previous and not s.fading_out,"no unnecessary restart")

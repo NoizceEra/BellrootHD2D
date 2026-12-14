@@ -15,11 +15,12 @@ static func build(w:Node,id:String,c:Vector3)->void:
 	var accent:=P.material(Color(d[3]))
 	var gold:=P.material(Color(d[4]),.25)
 	var dark:=P.material(Color("56505c"))
-	box(n,Vector3(0,.04,.2),Vector3(3.2,.025,4.6),accent)
-	for x in [-1.5,1.5]:box(n,Vector3(x,.06,.2),Vector3(.09,.02,4.4),gold)
-	# Records pedestal stays just behind the existing inspect point.
-	box(n,Vector3(0,.48,-2.15),Vector3(1.1,.96,.55),wood)
-	box(n,Vector3(0,.99,-2.15),Vector3(.65,.08,.35),ivory)
+
+	# The original inspect point stays in front of the authored record stand.
+	var kind:String=id.trim_prefix("lebellia_")
+	var env=preload("res://scripts/lebellia_environment.gd")
+	env.prop(n,"record_"+kind,Vector3(0,0,-2.15),1.0,0.0,"royal_interiors")
+
 	for x in [-4.6,4.6]:
 		box(n,Vector3(x,1.9,-4.11),Vector3(.92,1.42,.09),accent)
 		box(n,Vector3(x,2.48,-4.03),Vector3(1.03,.10,.15),gold)
@@ -28,86 +29,46 @@ static func build(w:Node,id:String,c:Vector3)->void:
 		"hall":
 			for x in [-3.6,3.6]:
 				for z in [-2.8,-.9]:
-					box(n,Vector3(x,.28,z),Vector3(1.7,.56,.6),wood)
+					env.prop(n,"furniture_"+kind,Vector3(x,0,z),1.0,0.0,"royal_interiors")
 					w._collider(c+Vector3(x,.35,z),Vector3(1.7,.7,.6))
-					box(n,Vector3(x,.63,z),Vector3(1.6,.12,.58),accent)
 			for x in [-2.6,2.6]:
 				box(n,Vector3(x,2.0,-4.1),Vector3(.85,1.45,.08),accent)
 				cyl(n,Vector3(x,2.04,-3.99),.17,.17,.08,gold)
-		"market":
-			for x in [-3.7,3.7]:
-				box(n,Vector3(x,.42,-1.9),Vector3(1.8,.84,.9),wood)
-				w._collider(c+Vector3(x,.42,-1.9),Vector3(1.8,.84,.9))
-				for j in 3:
-					cyl(n,Vector3(x-.55+j*.55,1.0,-1.9),.19,.25,.28,accent)
-			for x in [-4.5,4.5]:
-				box(n,Vector3(x,.35,.1),Vector3(.9,.7,.9),wood)
-				w._collider(c+Vector3(x,.35,.1),Vector3(.9,.7,.9))
-				box(n,Vector3(x,.71,.1),Vector3(.93,.09,.93),gold)
-			cyl(n,Vector3(3.7,1.35,-1.9),.055,.09,.6,gold)
-			box(n,Vector3(3.7,1.58,-1.9),Vector3(1.0,.06,.10),gold)
 		"foundry":
-			box(n,Vector3(-3.7,.78,-2.8),Vector3(1.9,1.56,1.1),dark)
+			env.prop(n,"furniture_"+kind,Vector3(-3.7,0,-2.8),1.0,0.0,"royal_interiors")
 			w._collider(c+Vector3(-3.7,.78,-2.8),Vector3(1.9,1.56,1.1))
-			box(n,Vector3(-3.7,.72,-2.23),Vector3(.95,.62,.08),P.material(Color("e7a35d"),.65))
 			box(n,Vector3(3.7,.44,-1.8),Vector3(1.8,.88,.9),wood)
 			w._collider(c+Vector3(3.7,.44,-1.8),Vector3(1.8,.88,.9))
-			for j in 3:
-				cyl(n,Vector3(3.2+j*.48,1.08,-1.8),.08,.22,.4,accent)
-			for j in 3:
-				box(n,Vector3(-4.6,1.0+j*.42,-.8),Vector3(.10,.13,1.4),gold)
+			for j in 3:cyl(n,Vector3(3.2+j*.48,1.08,-1.8),.08,.22,.4,accent)
 		"garden":
 			for x in [-4.6,4.6]:
 				for z in [-2.8,-.9]:
-					box(n,Vector3(x,.29,z),Vector3(1.0,.58,1.25),wood)
+					env.prop(n,"furniture_"+kind,Vector3(x,0,z),1.0,0.0,"royal_interiors")
 					w._collider(c+Vector3(x,.35,z),Vector3(1.0,.7,1.25))
-					for j in 3:
-						cyl(n,Vector3(x,.8,z-.38+j*.38),.045,.10,.44,accent)
-						cyl(n,Vector3(x,1.04,z-.38+j*.38),.05,.17,.13,gold)
-			box(n,Vector3(3.6,1.1,-3.9),Vector3(1.45,1.05,.08),accent)
-		"embassy":
+		_:
 			for x in [-3.7,3.7]:
-				box(n,Vector3(x,.44,-1.9),Vector3(1.8,.88,.9),wood)
+				env.prop(n,"furniture_"+kind,Vector3(x,0,-1.9),1.0,0.0,"royal_interiors")
 				w._collider(c+Vector3(x,.44,-1.9),Vector3(1.8,.88,.9))
-				for j in 3:
-					box(n,Vector3(x-.52+j*.52,1.0,-1.9),Vector3(.32,.10,.42),ivory)
-					box(n,Vector3(x-.52+j*.52,1.1,-1.9),Vector3(.13,.08,.14),accent)
-			for j in 5:
-				var tint:=P.material(Color(["849cba","a78ab9","80a278","bf9563","bd7b78"][j]))
-				box(n,Vector3(-2.4+j*1.2,2.12,-4.02),Vector3(.72,1.0,.06),tint)
-		"freight":
-			for x in [-3.7,3.7]:
-				box(n,Vector3(x,.44,-1.9),Vector3(1.8,.88,.9),wood)
-				w._collider(c+Vector3(x,.44,-1.9),Vector3(1.8,.88,.9))
-				for j in 3:
-					box(n,Vector3(x-.52+j*.52,1.12,-1.9),Vector3(.42,.44,.56),accent)
-					box(n,Vector3(x-.52+j*.52,1.36,-1.9),Vector3(.10,.04,.57),gold)
-			for x in [-4.5,4.5]:
-				cyl(n,Vector3(x,.42,-.3),.38,.42,.84,wood)
-				w._collider(c+Vector3(x,.42,-.3),Vector3(.84,.84,.84))
-				cyl(n,Vector3(x,.85,-.3),.36,.36,.04,gold)
-		"survey":
-			for x in [-3.7,3.7]:
-				box(n,Vector3(x,.44,-1.9),Vector3(1.8,.88,.9),wood)
-				w._collider(c+Vector3(x,.44,-1.9),Vector3(1.8,.88,.9))
-			box(n,Vector3(-3.7,.91,-1.9),Vector3(1.45,.04,.68),ivory)
-			for j in 3:
-				box(n,Vector3(-4.2+j*.5,.96,-1.9),Vector3(.045,.04,.62),accent)
-			cyl(n,Vector3(3.7,1.2,-1.9),.12,.20,.62,gold)
-			var scope:=P.cylinder(n,Vector3(3.7,1.67,-1.9),.18,.26,.95,accent,10)
-			scope.rotation.z=-.8
-		"post":
-			for x in [-3.7,3.7]:
-				box(n,Vector3(x,.44,-1.9),Vector3(1.8,.88,.9),wood)
-				w._collider(c+Vector3(x,.44,-1.9),Vector3(1.8,.88,.9))
-				for j in 3:
-					box(n,Vector3(x-.52+j*.52,.97,-1.9),Vector3(.40,.12,.45),ivory)
-					box(n,Vector3(x-.52+j*.52,1.05,-1.9),Vector3(.12,.03,.12),gold)
-			for x in [-4.5,4.5]:
-				box(n,Vector3(x,1.32,-3.9),Vector3(1.6,1.4,.48),wood)
-				for j in 3:
-					for k in 2:
-						box(n,Vector3(x-.5+j*.5,1.1+k*.55,-3.63),Vector3(.34,.26,.06),accent)
+			match str(d[0]):
+				"market":
+					for x in [-4.5,4.5]:
+						box(n,Vector3(x,.35,.1),Vector3(.9,.7,.9),wood)
+						w._collider(c+Vector3(x,.35,.1),Vector3(.9,.7,.9))
+						box(n,Vector3(x,.71,.1),Vector3(.93,.09,.93),gold)
+				"embassy":
+					for j in 5:
+						var tint:=P.material(Color(["849cba","a78ab9","80a278","bf9563","bd7b78"][j]))
+						box(n,Vector3(-2.4+j*1.2,2.12,-4.02),Vector3(.72,1.0,.06),tint)
+				"freight":
+					for x in [-4.5,4.5]:
+						cyl(n,Vector3(x,.42,-.3),.38,.42,.84,wood)
+						w._collider(c+Vector3(x,.42,-.3),Vector3(.84,.84,.84))
+				"post":
+					for x in [-4.5,4.5]:
+						box(n,Vector3(x,1.32,-3.9),Vector3(1.6,1.4,.48),wood)
+						for j in 3:
+							for k in 2:box(n,Vector3(x-.5+j*.5,1.1+k*.55,-3.63),Vector3(.34,.26,.06),accent)
+
 	var label:=Label3D.new();label.name="CapitalRoomRecord";label.text=d[1];label.position=Vector3(0,1.65,-2.15)
 	label.font_size=28;label.pixel_size=.005;label.billboard=BaseMaterial3D.BILLBOARD_ENABLED;n.add_child(label)
 	var actor:=Sprite3D.new();actor.name="CapitalRoomHost";actor.position=Vector3(-3.9,0,2.2)

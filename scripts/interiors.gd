@@ -434,9 +434,7 @@ static func _capital_room(world:Node,id:String,c:Vector3)->void:
 	var mat:=StandardMaterial3D.new()
 	mat.albedo_color=accent
 	var gold:Material=world._glow(Color("efcf8e"),.35)
-	world._box(c+Vector3(0,.055,0),Vector3(3.9,.025,2.2),mat)
-	for x in [-1.65,1.65]:
-		world._box(c+Vector3(x,.077,0),Vector3(.12,.016,2.1),gold)
+
 	for x in [-5.0,5.0]:
 		world._box(c+Vector3(x,1.9,-4.15),Vector3(.95,1.35,.10),mat)
 		world._box(c+Vector3(x,2.55,-4.07),Vector3(1.08,.12,.16),gold)
@@ -444,8 +442,8 @@ static func _capital_room(world:Node,id:String,c:Vector3)->void:
 	for x in [-5.25,5.25]:
 		world._prop(load("res://art/models/fern.glb"),c+Vector3(x,0,2.6),.65)
 		world._prop(load("res://art/models/spirit_lantern.glb"),c+Vector3(x,0,-.2),.55)
-	world._box(c+Vector3(0,.48,-2.0),Vector3(1.3,.95,.65),world.mats.wood)
-	world._box(c+Vector3(0,.99,-2.0),Vector3(.6,.09,.35),gold)
+	preload("res://scripts/lebellia_environment.gd").prop(world,"record_"+id.trim_prefix("lebellia_"),c+Vector3(0,0,-2.0),1.0,0.0,"royal_interiors")
+
 	var sign:=Label3D.new()
 	sign.name="CapitalRoomRecord"
 	sign.text="Guestbook" if id=="lebellia_hearth" else ("Charter records" if id=="lebellia_guildhall" else "Disputed ledgers")
@@ -458,8 +456,7 @@ static func _capital_room(world:Node,id:String,c:Vector3)->void:
 	var wood:Material=world.mats.wood
 	var plaster:Material=world.mats.plaster
 	var dark:Material=world.mats.stone
-	for z in [-1.1,1.1]:
-		world._box(c+Vector3(0,.079,z),Vector3(3.3,.016,.12),gold)
+
 	for x in [-4.6,4.6]:
 		world._box(c+Vector3(x,.08,2.9),Vector3(1.8,.03,1.5),mat)
 	if id=="lebellia_hearth":
@@ -562,14 +559,20 @@ static func _room(world: Node, id: String) -> void:
 	for x in [-3.5, 0.0, 3.5]:
 		world._box(c + Vector3(x, 1.7, -D / 2.0 + 0.02), Vector3(0.9, 0.8, 0.06), m.window)
 	world._box(c + Vector3(0, 0.03, D / 2.0 - 0.7), Vector3(1.6, 0.05, 0.9), world._glow(Color("5ad08a"), 0.9))
-	world._box(c + Vector3(0, 0.02, 0.3), Vector3(4.2, 0.03, 2.6), m.roof_blue if kind == "lodge" else m.roof_red)      # rug
+	if not LIST[id].get("capital_local",false):
+		world._box(c + Vector3(0, 0.02, 0.3), Vector3(4.2, 0.03, 2.6), m.roof_blue if kind == "lodge" else m.roof_red)
+
 	for x in [-3.4, 3.4]:
 		world._light(c + Vector3(x, 2.4, 0.4), Color("ffbe70"), 1.7, 7.5, false)
-	# shelves along the back wall
-	for x in [-1.8, 1.8]:
-		world._box(c + Vector3(x, 1.0, -D / 2.0 + 0.3), Vector3(1.3, 0.12, 0.45), m.wood)
-		for n in 4:
-			world._box(c + Vector3(x - 0.45 + n * 0.3, 1.22, -D / 2.0 + 0.3), Vector3(0.18, 0.3, 0.18), world._glow([Color("e0506a"), Color("50a0e0"), Color("e0c050"), Color("60c080")][n], 0.5))
+	if LIST[id].get("capital_local",false):
+		preload("res://scripts/royal_room_detail.gd").build(world as Node3D,id,c)
+	else:
+		# Generic shelves belong only to non-capital rooms.
+		for x in [-1.8, 1.8]:
+			world._box(c + Vector3(x, 1.0, -D / 2.0 + 0.3), Vector3(1.3, 0.12, 0.45), m.wood)
+			for n in 4:
+				world._box(c + Vector3(x - 0.45 + n * 0.3, 1.22, -D / 2.0 + 0.3), Vector3(0.18, 0.3, 0.18), world._glow([Color("e0506a"), Color("50a0e0"), Color("e0c050"), Color("60c080")][n], 0.5))
+
 	match kind:
 		"inn", "lodge":
 			for n in (3 if kind == "inn" else 1):

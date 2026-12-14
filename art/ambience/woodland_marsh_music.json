@@ -1,0 +1,22 @@
+[
+  {
+    "id": "chimecross_home",
+    "title": "Where the First Bell Rings",
+    "duration_s": 48.0,
+    "bpm": 80,
+    "rms_dbfs": -23.97,
+    "peak_dbfs": -11.03,
+    "bytes": 326566,
+    "sha256": "20db264c34bc10eefab90c008c594a2a11dc16af8bbe74c6f4d8925d2c756390"
+  },
+  {
+    "id": "willowmere_reeds",
+    "title": "Lanterns on Stillwater",
+    "duration_s": 48.0,
+    "bpm": 80,
+    "rms_dbfs": -23.97,
+    "peak_dbfs": -11.63,
+    "bytes": 237211,
+    "sha256": "518458d8022af97420fcac7b0479771b66c2562a7bb12eab095a735347a47ba2"
+  }
+]

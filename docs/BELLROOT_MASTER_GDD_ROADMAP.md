@@ -428,3 +428,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ## Dec 14 — Royal architecture and regional music refinement
 12 Blender facade models applied to all 39 buildings; two new musical arrangements and two ambient beds; 2770 targeted checks passed. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
+
+
+## Dec 14 — Royal interiors and woodland/marsh scores
+19 Blender furnishings, 11 unique room textiles, 22 reused heraldic decorations, two original scores; 844 final targeted checks passed. See docs/LIVING_WORLD_HOURLY_2026_12_14.md. Full campaign and browser acceptance open.
