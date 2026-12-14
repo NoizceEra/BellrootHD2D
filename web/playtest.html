@@ -302,7 +302,19 @@ window.addEventListener('DOMContentLoaded', () => {
   try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
   window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
   window.bellrootMark = event => {
-    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:lebellia:(begin|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:lebellia:(begin|stage|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (event.startsWith("travel:lebellia:")) {
+      try { localStorage.setItem("bellroot-capital-travel-stage", event); } catch {}
+    }
+    if (event === "travel:lebellia:begin" || event === "travel:lebellia:stage") {
+      status.hidden = false;
+      by("status-title").textContent = "Traveling to Lebellia";
+      by("status-message").textContent = "Preparing the capital, district by district…";
+      progress.hidden = true;
+      by("retry").hidden = true;
+    } else if (!graphicsLost && ["travel:lebellia:saved","travel:lebellia:failed"].includes(event)) {
+      status.hidden = true;
+    }
     diagnosticEvents.push({event, at:Date.now()});
     if (diagnosticEvents.length>32) diagnosticEvents.shift();
     try { localStorage.setItem(diagnosticKey, JSON.stringify(diagnosticEvents)); } catch {}
@@ -368,8 +380,9 @@ window.addEventListener('DOMContentLoaded', () => {
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
       const args = []; // standard local game, no QA progression flags or world endpoint
-      const lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
-      const interruptedCapital = lastTravel === "travel:lebellia:begin" || lastTravel === "travel:lebellia:loaded";
+      let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
+      try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
+      const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded"].includes(lastTravel);
       const safeProfile=lowSpec() || interruptedCapital;
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');

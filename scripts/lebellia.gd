@@ -50,6 +50,10 @@ static func travel_mark(stage:String)->void:
 		JavaScriptBridge.eval("window.bellrootMark?.("+JSON.stringify("travel:lebellia:"+stage)+")")
 static func move(game:Node,destination:Vector3,fee:int=0)->bool:
 	if not available(game) or game.flags.coins<fee:return false
+	if game.world.region_stream.capital_transition:return false
+	if holds(destination) and not holds(game.player.global_position) and not game.world.region_stream.live.has("lebellia") and (OS.has_feature("web") or "--qa-staged-capital" in OS.get_cmdline_user_args()):
+		_staged_move(game,destination,fee)
+		return true
 	var previous:Vector3=game.player.global_position
 	var coins:int=game.flags.coins
 	game.flags.coins-=fee
@@ -73,6 +77,29 @@ static func move(game:Node,destination:Vector3,fee:int=0)->bool:
 	if entering:travel_mark("saved")
 	game.hud.banner(NAME if holds(destination) else game.zone_at(destination),"City of a Thousand Chimes" if holds(destination) else "Wayfarer passage")
 	return true
+static func _staged_move(game:Node,destination:Vector3,fee:int)->void:
+	var stream=game.world.region_stream
+	var tree:SceneTree=game.get_tree()
+	var was_paused:=tree.paused
+	var source:Vector3=game.player.global_position
+	stream.capital_transition=true
+	tree.paused=true
+	travel_mark("begin")
+	# Yield before the first expensive resource operation, then one bounded stage per frame.
+	await tree.process_frame
+	var ready:bool=await stream.prepare_capital()
+	if ready and is_instance_valid(game) and game.player.alive and game.player.global_position==source:
+		# The existing synchronous movement transaction still owns coin/save rollback.
+		stream.capital_transition=false
+		var ok:=move(game,destination,fee)
+		if not ok:
+			stream.cancel_capital()
+			travel_mark("failed")
+	else:
+		stream.cancel_capital()
+		travel_mark("failed")
+	stream.capital_transition=false
+	tree.paused=was_paused
 static func route_names(game:Node)->Array:
 	var names:Array=["Chimecross"]
 	for id in game.WAYSTONES:
@@ -141,7 +168,7 @@ static func _festival_models(world:Node)->void:
 		node.name="LebelliaParkedCaravan"
 		world.add_child(node)
 
-static func build(world:Node)->void:
+static func build_steps(world:Node)->Array[Callable]:
 	var data:=layout()
 	var pixel:=preload("res://scripts/pixel.gd")
 	var stone:Material=world._mat(pixel.noise_tex(Color("b7a88a"),"cobble",413),.34,.85)
@@ -152,130 +179,162 @@ static func build(world:Node)->void:
 	var gold:=_material(Color("d9b76d"))
 	var teal:Material=world._mat(pixel.noise_tex(Color("497d78"),"cobble",419),.52,.86)
 	var wall:=_material(Color("88785b"))
-	world._box(CENTER+Vector3(0,-2.0,0),Vector3(SIZE.x+2,3,SIZE.y+2),wall)
-	world._box(CENTER+Vector3(0,-.5,0),Vector3(SIZE.x,1,SIZE.y),grass)
-	# Connected avenues, broad central square and uninterrupted north/south walk.
-	for x in [-19.0,19.0]:
-		world._box(at(x,0,.018),Vector3(5,.036,SIZE.y-4),stone)
-	for z in [-18.0,18.0]:
-		world._box(at(0,z,.018),Vector3(SIZE.x-4,.036,5),stone)
-	world._box(at(0,0,.026),Vector3(34,.052,34),stone)
-	# Low, flat mosaic bands under the civic bell. No extra collision.
-	world._cyl(at(0,0,.055),14.2,14.2,.04,wall,48)
-	world._cyl(at(0,0,.080),13.7,13.7,.04,plaza,48)
-	world._cyl(at(0,0,.105),8.6,8.6,.04,teal,48)
-	world._cyl(at(0,0,.130),7.9,7.9,.04,plaza,48)
-	preload("res://scripts/lebellia_environment.gd").prop(world,"plaza_mosaic",at(0,0,.14),1.0,0.0,"royal_detail")
-	for d in data.get("districts",[]):
-		world._box(at(float(d.x),float(d.z),.014),Vector3(float(d.get("width",35)),.028,float(d.get("depth",29))),grass)
-		world._box(at(float(d.x),float(d.z),.019),Vector3(minf(float(d.get("width",35)),10),.038,minf(float(d.get("depth",29)),10)),stone)
-		Cloud._landmark_label(world,at(float(d.x),float(d.z)+(2.0 if str(d.id)=="crown" else -3.0),2.6),str(d.name))
-	# Architectural blocks use the same footprint as server movement collision.
+	var steps:Array[Callable]=[]
+	steps.append(func():
+		world._box(CENTER+Vector3(0,-2.0,0),Vector3(SIZE.x+2,3,SIZE.y+2),wall)
+		world._box(CENTER+Vector3(0,-.5,0),Vector3(SIZE.x,1,SIZE.y),grass)
+		# Connected avenues, broad central square and uninterrupted north/south walk.
+		for x in [-19.0,19.0]:
+			world._box(at(x,0,.018),Vector3(5,.036,SIZE.y-4),stone)
+		for z in [-18.0,18.0]:
+			world._box(at(0,z,.018),Vector3(SIZE.x-4,.036,5),stone)
+		world._box(at(0,0,.026),Vector3(34,.052,34),stone)
+		# Low, flat mosaic bands under the civic bell. No extra collision.
+		world._cyl(at(0,0,.055),14.2,14.2,.04,wall,48)
+		world._cyl(at(0,0,.080),13.7,13.7,.04,plaza,48)
+		world._cyl(at(0,0,.105),8.6,8.6,.04,teal,48)
+		world._cyl(at(0,0,.130),7.9,7.9,.04,plaza,48)
+		preload("res://scripts/lebellia_environment.gd").prop(world,"plaza_mosaic",at(0,0,.14),1.0,0.0,"royal_detail")
+		for d in data.get("districts",[]):
+			world._box(at(float(d.x),float(d.z),.014),Vector3(float(d.get("width",35)),.028,float(d.get("depth",29))),grass)
+			world._box(at(float(d.x),float(d.z),.019),Vector3(minf(float(d.get("width",35)),10),.038,minf(float(d.get("depth",29)),10)),stone)
+			Cloud._landmark_label(world,at(float(d.x),float(d.z)+(2.0 if str(d.id)=="crown" else -3.0),2.6),str(d.name))
+	)
 	var roofs:Dictionary={}
 	for b in data.get("buildings",[]):
-		var x:=float(b.x)
-		var z:=float(b.z)
-		var w:=float(b.w)
-		var depth:=float(b.d)
-		var h:=float(b.h)
-		var tint:=str(b.roof)
-		if not roofs.has(tint):roofs[tint]=world._mat(pixel.noise_tex(Color(tint),"roof",500+roofs.size()),.8,.85)
-		world._box(at(x,z,h/2),Vector3(w,h,depth),white,true)
-		var landmarks=preload("res://scripts/lebellia_landmarks.gd")
-		if landmarks.landmark(b):landmarks.roof(world,b,roofs[tint],wall,gold)
-		else:
-			var roof:=PrismMesh.new()
-			var rise:float=2.8 if str(b.district) in ["crown","archive","guild"] else 2.0
-			roof.size=Vector3(depth+.8,rise,w+.6)
-			var ridge:MeshInstance3D=world._mesh(roof,at(x,z,h+rise/2),roofs[tint])
-			ridge.rotation.y=PI/2
-		Dressing.facades(world,b,roofs[tint],wall,gold)
-		preload("res://scripts/lebellia_environment.gd").prop(world,"wardcrest_"+str(b.district),at(x,z+depth/2+.30,h*.87),.92,0.0,"royal_detail")
-		world._box(at(x,z+depth/2+.025,1.0),Vector3(1.2,2,.08),world.mats.wood)
+		steps.append(func():
+			var x:=float(b.x)
+			var z:=float(b.z)
+			var w:=float(b.w)
+			var depth:=float(b.d)
+			var h:=float(b.h)
+			var tint:=str(b.roof)
+			if not roofs.has(tint):roofs[tint]=world._mat(pixel.noise_tex(Color(tint),"roof",500+roofs.size()),.8,.85)
+			world._box(at(x,z,h/2),Vector3(w,h,depth),white,true)
+			var landmarks=preload("res://scripts/lebellia_landmarks.gd")
+			if landmarks.landmark(b):landmarks.roof(world,b,roofs[tint],wall,gold)
+			else:
+				var roof:=PrismMesh.new()
+				var rise:float=2.8 if str(b.district) in ["crown","archive","guild"] else 2.0
+				roof.size=Vector3(depth+.8,rise,w+.6)
+				var ridge:MeshInstance3D=world._mesh(roof,at(x,z,h+rise/2),roofs[tint])
+				ridge.rotation.y=PI/2
+			Dressing.facades(world,b,roofs[tint],wall,gold)
+			preload("res://scripts/lebellia_environment.gd").prop(world,"wardcrest_"+str(b.district),at(x,z+depth/2+.30,h*.87),.92,0.0,"royal_detail")
+			world._box(at(x,z+depth/2+.025,1.0),Vector3(1.2,2,.08),world.mats.wood)
+		)
+	steps.append(func():
+		# The Heartroot replaces the giant bell; civic bells remain around the plaza.
+		Dressing.heart(world,wall,gold)
+		Cloud._landmark_label(world,at(0,6.8,2.6),"Heartroot Plaza")
+	)
+	steps.append(func():
+		Dressing.streets(world,wall)
+	)
+	steps.append(func():
+		preload("res://scripts/lebellia_landmarks.gd").greenery(world,data,preload("res://scripts/lite.gd").on())
+		preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"lebellia",preload("res://scripts/lite.gd").on())
+	)
+	steps.append(func():
+		for x in [-71.8,71.8]:
+			world._box(at(x,0,1.0),Vector3(.4,2,SIZE.y),wall,true)
+		for z in [-65.8,65.8]:
+			world._box(at(0,z,1.0),Vector3(SIZE.x,2,.4),wall,true)
+		# The ring road links new outer precincts without enclosing the old city.
+		for x in [-57.0,57.0]:world._box(at(x,0,.024),Vector3(4,.048,126),stone)
+		for z in [-52.0,52.0]:world._box(at(0,z,.024),Vector3(140,.048,4),stone)
+		# Bastion perimeter towers sit over the existing wall, never in a street.
+		for x in [-71.1,71.1]:
+			for z in [-64.8,64.8]:
+				world._cyl(at(x,z,2.5),.8,1.2,5.0,wall,8)
+				world._cyl(at(x,z,5.9),.08,1.45,1.8,teal,8)
+		for x in [-56.0,56.0]:
+			for z in [-48.0,-32.0,-16.0,0.0,16.0,32.0,48.0]:
+				world._cyl(at(x,z,1.15),.17,.26,2.3,world.mats.wood,6)
+				world._cyl(at(x,z,2.6),.85,1.3,1.9,world.mats.leaf,8)
+		for x in [-8.0,8.0]:
+			for z in [-14.0,14.0,30.0]:
+				world._cyl(at(x,z,1.2),.12,.22,2.4,world.mats.wood,8)
+				world._cyl(at(x,z,2.5),.38,.38,.5,world.mats.window,8)
+	)
+	steps.append(func():
+		# Crown towers, merchant awnings and the seasonal garden distinguish wards.
+		for x in [-15.0,15.0]:
+			world._cyl(at(x,-44,8.4),2.5,2.5,3.8,wall,10)
+			world._cyl(at(x,-44,11.7),0.12,3.0,3.8,world.mats.roof_blue,10)
+			world._cyl(at(x,-44,13.8),.12,.16,.7,gold,8)
+		for x in [-48.0,-28.0]:
+			for z in [-3.0,3.0]:
+				preload("res://scripts/lebellia_environment.gd").prop(world,"market_stall",at(x,z),1.0,0.0 if z<0 else PI)
 
-	# The Heartroot replaces the giant bell; civic bells remain around the plaza.
-	Dressing.heart(world,wall,gold)
-	Cloud._landmark_label(world,at(0,6.8,2.6),"Heartroot Plaza")
-	Dressing.streets(world,wall)
-	preload("res://scripts/lebellia_landmarks.gd").greenery(world,data,preload("res://scripts/lite.gd").on())
-	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"lebellia",preload("res://scripts/lite.gd").on())
-	for x in [-71.8,71.8]:
-		world._box(at(x,0,1.0),Vector3(.4,2,SIZE.y),wall,true)
-	for z in [-65.8,65.8]:
-		world._box(at(0,z,1.0),Vector3(SIZE.x,2,.4),wall,true)
-	# The ring road links new outer precincts without enclosing the old city.
-	for x in [-57.0,57.0]:world._box(at(x,0,.024),Vector3(4,.048,126),stone)
-	for z in [-52.0,52.0]:world._box(at(0,z,.024),Vector3(140,.048,4),stone)
-	# Bastion perimeter towers sit over the existing wall, never in a street.
-	for x in [-71.1,71.1]:
-		for z in [-64.8,64.8]:
-			world._cyl(at(x,z,2.5),.8,1.2,5.0,wall,8)
-			world._cyl(at(x,z,5.9),.08,1.45,1.8,teal,8)
-	for x in [-56.0,56.0]:
-		for z in [-48.0,-32.0,-16.0,0.0,16.0,32.0,48.0]:
-			world._cyl(at(x,z,1.15),.17,.26,2.3,world.mats.wood,6)
-			world._cyl(at(x,z,2.6),.85,1.3,1.9,world.mats.leaf,8)
-	for x in [-8.0,8.0]:
-		for z in [-14.0,14.0,30.0]:
-			world._cyl(at(x,z,1.2),.12,.22,2.4,world.mats.wood,8)
-			world._cyl(at(x,z,2.5),.38,.38,.5,world.mats.window,8)
-	# Crown towers, merchant awnings and the seasonal garden distinguish wards.
-	for x in [-15.0,15.0]:
-		world._cyl(at(x,-44,8.4),2.5,2.5,3.8,wall,10)
-		world._cyl(at(x,-44,11.7),0.12,3.0,3.8,world.mats.roof_blue,10)
-		world._cyl(at(x,-44,13.8),.12,.16,.7,gold,8)
-	for x in [-48.0,-28.0]:
-		for z in [-3.0,3.0]:
-			preload("res://scripts/lebellia_environment.gd").prop(world,"market_stall",at(x,z),1.0,0.0 if z<0 else PI)
+		for z in [-6.0,6.0]:
+			world._cyl(at(44,z,.25),1.2,1.4,.5,wall,10)
+			world._cyl(at(44,z,.85),.7,1.1,.7,world.mats.brick,10)
+	)
+	steps.append(func():
+		_festival_models(world)
+		Festival.build(world)
+	)
+	steps.append(func():
+		# Four planted pockets frame the central square; small details keep streets legible.
+		for x in [-13.0,13.0]:
+			for z in [-13.0,13.0]:
+				world._box(at(x,z,.155),Vector3(3.1,.07,2.2),moss)
+				for dx in [-.9,0.0,.9]:
+					world._cyl(at(x+dx,z,.38),.28,.36,.42,world.mats.leaf,7)
+					world._cyl(at(x+dx,z,.66),.12,.23,.16,gold,7)
+		# Replace four low plaza ornaments with sculpted civic fountains.
+		for x in [-11.0,11.0]:
+			for z in [-11.0,11.0]:
+				preload("res://scripts/lebellia_environment.gd").prop(world,"plaza_fountain",at(x,z,.15),.90)
 
-	for z in [-6.0,6.0]:
-		world._cyl(at(44,z,.25),1.2,1.4,.5,wall,10)
-		world._cyl(at(44,z,.85),.7,1.1,.7,world.mats.brick,10)
-	_festival_models(world)
-	Festival.build(world)
-	# Four planted pockets frame the central square; small details keep streets legible.
-	for x in [-13.0,13.0]:
-		for z in [-13.0,13.0]:
-			world._box(at(x,z,.155),Vector3(3.1,.07,2.2),moss)
-			for dx in [-.9,0.0,.9]:
-				world._cyl(at(x+dx,z,.38),.28,.36,.42,world.mats.leaf,7)
-				world._cyl(at(x+dx,z,.66),.12,.23,.16,gold,7)
-	# Replace four low plaza ornaments with sculpted civic fountains.
-	for x in [-11.0,11.0]:
-		for z in [-11.0,11.0]:
-			preload("res://scripts/lebellia_environment.gd").prop(world,"plaza_fountain",at(x,z,.15),.90)
-
-	for x in [-13.0,13.0]:
-		world._box(at(x,58,.18),Vector3(8,.36,5),stone)
-		for off in [-3.0,3.0]:
-			world._cyl(at(x+off,58,1.6),.15,.2,3.2,world.mats.wood,6)
-		world._box(at(x,58,3.3),Vector3(8.2,.16,5.2),teal)
-	for x in [-63.0,63.0]:
-		for z in [-9.0,9.0]:
-			world._cyl(at(x,z,1.55),.08,.15,3.1,world.mats.wood,6)
-			world._box(at(x,z,2.65),Vector3(.08,1.1,1.5),teal if x<0 else gold)
-	load("res://scripts/settlement_ecosystem.gd").build(world,"lebellia")
-	load("res://scripts/lebellia_civic_life.gd").build(world,data)
-	load("res://scripts/lebellia_population.gd").build(world,data)
-	var viewer:Node3D=null
-	var options:Node=null
-	if is_instance_valid(world.game):
-		viewer=world.game.player
-		options=world.game.hud
-	load("res://scripts/lebellia_ward_life.gd").attach(world as Node3D,preload("res://scripts/lite.gd").on(),viewer,options)
-	# Small ambient pedestrian circuits: existing frog sprites only, no service/reward authority.
-	for r in [["merchant","Trader",Vector3(-53,0,7),Vector3(-53,0,12)],["farmer","Gardener",Vector3(-25,0,30),Vector3(-25,0,35)],["gatherer","Scout",Vector3(9,0,-55),Vector3(14,0,-55)],["brewer","Traveler",Vector3(7,0,54),Vector3(12,0,54)]]:
-		var stops:Array[Vector3]=[CENTER+r[2],CENTER+r[3]]
-		Willow._resident(world,str(r[0]),stops[0],str(r[1]),"lebellia_ambient_"+str(r[0]),stops)
-	for n in data.get("npcs",[]):
-		Willow._resident(world,str(n.sheet),at(float(n.x),float(n.z)),str(n.name)+" — "+str(n.role),"lebellia_"+str(n.id))
-		var steward:=world.get_node_or_null("lebellia_"+str(n.id)) as Sprite3D
-		if steward!=null:preload("res://scripts/capital_species_3d.gd").attach(steward,"service_"+str(n.id))
-	load("res://scripts/lebellia_building_directory.gd").build(world,data)
-	load("res://scripts/interiors.gd").build_capital_doors(world)
-	load("res://scripts/lebellia_outskirts.gd").capital_marker(world)
-	load("res://scripts/lebellia_ring.gd").city_markers(world)
-	load("res://scripts/lebellia_crownland_dressing.gd").build(world,preload("res://scripts/lite.gd").on())
-	Cloud._landmark_label(world,ARRIVAL+Vector3(0,2.4,0),"Lebellia • Wayfarer Gate")
+		for x in [-13.0,13.0]:
+			world._box(at(x,58,.18),Vector3(8,.36,5),stone)
+			for off in [-3.0,3.0]:
+				world._cyl(at(x+off,58,1.6),.15,.2,3.2,world.mats.wood,6)
+			world._box(at(x,58,3.3),Vector3(8.2,.16,5.2),teal)
+		for x in [-63.0,63.0]:
+			for z in [-9.0,9.0]:
+				world._cyl(at(x,z,1.55),.08,.15,3.1,world.mats.wood,6)
+				world._box(at(x,z,2.65),Vector3(.08,1.1,1.5),teal if x<0 else gold)
+	)
+	steps.append(func():
+		load("res://scripts/settlement_ecosystem.gd").build(world,"lebellia")
+	)
+	steps.append(func():
+		load("res://scripts/lebellia_civic_life.gd").build(world,data)
+	)
+	steps.append(func():
+		load("res://scripts/lebellia_population.gd").build(world,data)
+	)
+	steps.append(func():
+		var viewer:Node3D=null
+		var options:Node=null
+		if is_instance_valid(world.game):
+			viewer=world.game.player
+			options=world.game.hud
+		load("res://scripts/lebellia_ward_life.gd").attach(world as Node3D,preload("res://scripts/lite.gd").on(),viewer,options)
+	)
+	steps.append(func():
+		# Small ambient pedestrian circuits: existing frog sprites only, no service/reward authority.
+		for r in [["merchant","Trader",Vector3(-53,0,7),Vector3(-53,0,12)],["farmer","Gardener",Vector3(-25,0,30),Vector3(-25,0,35)],["gatherer","Scout",Vector3(9,0,-55),Vector3(14,0,-55)],["brewer","Traveler",Vector3(7,0,54),Vector3(12,0,54)]]:
+			var stops:Array[Vector3]=[CENTER+r[2],CENTER+r[3]]
+			Willow._resident(world,str(r[0]),stops[0],str(r[1]),"lebellia_ambient_"+str(r[0]),stops)
+		for n in data.get("npcs",[]):
+			Willow._resident(world,str(n.sheet),at(float(n.x),float(n.z)),str(n.name)+" — "+str(n.role),"lebellia_"+str(n.id))
+			var steward:=world.get_node_or_null("lebellia_"+str(n.id)) as Sprite3D
+			if steward!=null:preload("res://scripts/capital_species_3d.gd").attach(steward,"service_"+str(n.id))
+	)
+	steps.append(func():
+		load("res://scripts/lebellia_building_directory.gd").build(world,data)
+		load("res://scripts/interiors.gd").build_capital_doors(world)
+		load("res://scripts/lebellia_outskirts.gd").capital_marker(world)
+		load("res://scripts/lebellia_ring.gd").city_markers(world)
+		load("res://scripts/lebellia_crownland_dressing.gd").build(world,preload("res://scripts/lite.gd").on())
+		Cloud._landmark_label(world,ARRIVAL+Vector3(0,2.4,0),"Lebellia • Wayfarer Gate")
+	)
+	return steps
+static func build(world:Node)->void:
+	for step in build_steps(world):step.call()
 static func build_entry(world:Node)->void:
 	Cloud._landmark_label(world,GATE+Vector3(0,2.3,0),"Lebellia wayfarer gate")

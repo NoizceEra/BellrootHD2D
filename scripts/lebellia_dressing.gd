@@ -100,20 +100,21 @@ static func facades(w:Node,b:Dictionary,roof:Material,stone:Material,gold:Materi
 		facade.set_meta("royal_facade",str(b.district))
 	# Keep foundations, side elevations and the original independent door.
 	w._box(at(x,z,.22),Vector3(width,.44,depth),stone)
-	# The side elevations are visible along the broad streets as well.
-	for side in [-1.0,1.0]:
-		var sx:float=x+float(side)*(width/2+.04)
-		w._box(at(sx,z,h*.46),Vector3(.12,.18,depth),wood)
-		for off in [-.27,.27]:
-			var pz:float=z+float(off)*depth
-			w._box(at(sx,pz,1.5),Vector3(.10,.92,.74),w.mats.window)
-			w._box(at(sx+float(side)*.07,pz,1.5),Vector3(.10,.96,.09),wood)
-			w._box(at(sx+float(side)*.07,pz,1.5),Vector3(.10,.10,.8),wood)
+	if not Lite.capital_compact():
+		# The side elevations are visible along the broad streets as well.
+		for side in [-1.0,1.0]:
+			var sx:float=x+float(side)*(width/2+.04)
+			w._box(at(sx,z,h*.46),Vector3(.12,.18,depth),wood)
+			for off in [-.27,.27]:
+				var pz:float=z+float(off)*depth
+				w._box(at(sx,pz,1.5),Vector3(.10,.92,.74),w.mats.window)
+				w._box(at(sx+float(side)*.07,pz,1.5),Vector3(.10,.96,.09),wood)
+				w._box(at(sx+float(side)*.07,pz,1.5),Vector3(.10,.10,.8),wood)
 	# Entry trim stays independent of facade scaling.
 	for off in [-.84,.84]:
 		w._cyl(at(x+off,front+.16,1.15),.10,.16,2.30,stone,8)
 	w._box(at(x,front+.15,2.32),Vector3(2.12,.20,.32),gold)
-	if not civic:
+	if not civic and not Lite.capital_compact():
 		w._box(at(x+width*.28,z-.4,h+1.5),Vector3(.65,1.5,.62),w.mats.brick)
 		w._box(at(x+width*.28,z-.4,h+2.28),Vector3(.8,.17,.78),stone)
 
@@ -181,12 +182,12 @@ static func streets(w:Node,stone:Material)->void:
 			planter(w,x+signf(x)*2,z+1.2,i,stone)
 			i+=1
 	for x in [-54.0,54.0]:
-		for z in [-48.0,-28.0,-9.0,9.0,28.0,48.0]:
+		for z in ([-48.0,-9.0,28.0] if Lite.capital_compact() else [-48.0,-28.0,-9.0,9.0,28.0,48.0]):
 			w._prop(TREES[i%3],at(x,z),.9)
 			w._prop(FERN,at(x+signf(x)*1.6,z+1.6),.8)
 			i+=1
 	for x in [-24.0,24.0]:
-		for z in [-34.0,-2.0,34.0,55.0]:
+		for z in ([-34.0,34.0,55.0] if Lite.capital_compact() else [-34.0,-2.0,34.0,55.0]):
 			lantern(w,x,z)
 			planter(w,x,z+2,i,stone)
 			i+=1

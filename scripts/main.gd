@@ -92,7 +92,7 @@ func _ready() -> void:
 	Look.request_wardrobe_pack=optional_packs.request_pack
 	if Lite.on():
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
-		get_viewport().scaling_3d_scale = 0.7
+		get_viewport().scaling_3d_scale = 0.55 if Lite.capital_compact() else 0.7
 	rng.seed = 11
 	_materials()
 	startup_stages["materials"]=Time.get_ticks_usec()-startup_at

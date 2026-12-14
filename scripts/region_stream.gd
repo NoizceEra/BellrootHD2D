@@ -23,6 +23,44 @@ var prefetched:=false
 var prepared_steps:=0
 var peak_step_usec:=0
 var cancelled_preparations:=0
+var capital_transition:=false
+var capital_steps_done:=0
+var capital_peak_step_usec:=0
+func prepare_capital()->bool:
+	if live.has("lebellia"):return true
+	_cancel_cloud()
+	var city=load("res://scripts/lebellia.gd")
+	var group:=Node3D.new()
+	group.name="Region_lebellia"
+	group.visible=false
+	world.add_child(group)
+	var lamp_start:int=world.lamps.size()
+	var steps:Array[Callable]=city.build_steps(world)
+	capital_steps_done=0
+	capital_peak_step_usec=0
+	for step in steps:
+		var first:=world.get_child_count()
+		var start:=Time.get_ticks_usec()
+		step.call()
+		for n in world.get_children().slice(first):n.reparent(group,true)
+		capital_peak_step_usec=maxi(capital_peak_step_usec,Time.get_ticks_usec()-start)
+		capital_steps_done+=1
+		if OS.has_feature("web") and capital_steps_done%5==0:city.travel_mark("stage")
+		await world.get_tree().process_frame
+	if is_instance_valid(world.game) and world.game.underroot_route_allowed():
+		var first:=world.get_child_count()
+		var routes=preload("res://scripts/underroot/routes.gd")
+		routes.marker(world,routes.TRADE_GATE,"Accord trade stair")
+		for n in world.get_children().slice(first):n.reparent(group,true)
+	steps.clear()
+	_apply_lite(group)
+	group.visible=true
+	live["lebellia"]={"root":group,"lamps":world.lamps.slice(lamp_start)}
+	loads+=1
+	return true
+func cancel_capital()->void:
+	if live.has("lebellia") and current!="lebellia":_discard("lebellia")
+
 func _start_cloud()->void:
 	if prep_root!=null or live.has("cloudgrove"):
 		return

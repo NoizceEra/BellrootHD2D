@@ -142,7 +142,10 @@ static func greenery(w:Node,layout:Dictionary,lite:bool)->void:
 		n=tube(root,ground,gr,bark);n.name="RootInlay_"+str(i)
 	var leaf_groups:Dictionary={}
 	var vine_count:=0
+	var building_index:=0
 	for b in layout.buildings:
+		building_index+=1
+		if preload("res://scripts/lite.gd").capital_compact() and building_index%2==0:continue
 		var x:float=b.x;var z:float=b.z;var width:float=b.w;var depth:float=b.d;var h:float=b.h
 		var sides:Array=[-1,1] if not lite else [-1]
 		for side in sides:

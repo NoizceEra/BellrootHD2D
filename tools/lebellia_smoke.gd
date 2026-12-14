@@ -29,7 +29,17 @@ func _run()->void:
 	check(not world.region_stream.live.has("lebellia"),"Capital unloaded at startup")
 	game.player.global_position=City.GATE
 	check(City.prompt(game).contains("Lebellia"),"Gate interaction exists")
-	check(City.interact(game) and City.holds(game.player.global_position),"Travel enters capital")
+	check(City.interact(game),"Gate accepts travel")
+	if "--qa-staged-capital" in OS.get_cmdline_user_args():
+		check(world.region_stream.capital_transition and game.player.global_position==City.GATE and not world.region_stream.live.has("lebellia"),"Travel waits at origin")
+		check(not City.move(game,City.ARRIVAL),"Duplicate travel blocked")
+		for i in 240:
+			if not world.region_stream.capital_transition:break
+			await process_frame
+		check(world.region_stream.capital_steps_done>=50 and not paused,"Staged capital finished and unpaused")
+		print("CAPITAL_STAGES ",world.region_stream.capital_steps_done," peak_us=",world.region_stream.capital_peak_step_usec)
+	check(City.holds(game.player.global_position),"Travel enters capital")
+	if not world.region_stream.live.has("lebellia"):quit(1);return
 	check(world.region_stream.live.has("lebellia") and game.zone_at(game.player.global_position)=="Lebellia","Region streamed and classified")
 	var city_root:Node3D=world.region_stream.live.lebellia.root
 	check(city_root.get_child_count()>150,"City geometry instantiated")
@@ -98,9 +108,24 @@ func _run()->void:
 	world.region_stream.update(City.WILLOW_GATE)
 	var willow_root:Node3D=world.region_stream.live.willowmere.root
 	check(willow_root.get_node_or_null("willowmere_ecosystem_00")!=null and willow_root.get_node_or_null("willowmere_ecosystem_03")!=null,"Willowmere local resident circuits streamed")
-	check(City.prompt(game).contains("Lebellia") and City.interact(game) and City.holds(game.player.global_position),"Willowmere charter route connects to capital")
+	check(City.prompt(game).contains("Lebellia") and City.interact(game),"Willowmere charter passage accepted")
+	if "--qa-staged-capital" in OS.get_cmdline_user_args():
+		for i in 240:
+			if not world.region_stream.capital_transition:break
+			await process_frame
+	check(City.holds(game.player.global_position),"Willowmere charter route connects to capital")
 	game.player.global_position=City.at(0,33)
 	check(City.travel(game,"Chimecross"),"Free capital return after Willowmere route")
+	if "--qa-staged-capital" in OS.get_cmdline_user_args():
+		var old_save:String=game.save_path
+		game.save_path=qa.path_join("missing/rollback.json")
+		game.player.global_position=City.GATE
+		check(City.interact(game),"Rollback travel accepted")
+		for i in 240:
+			if not world.region_stream.capital_transition:break
+			await process_frame
+		check(game.player.global_position==City.GATE and not world.region_stream.live.has("lebellia") and not paused,"Failed checkpoint returns to origin")
+		game.save_path=old_save
 	game.dungeon._move(City.Cloud.landing())
 	var sky_root:Node3D=world.region_stream.live.cloudgrove.root
 	check(sky_root.get_node_or_null("cloudgrove_ecosystem_00")!=null and sky_root.get_node_or_null("cloudgrove_ecosystem_05")!=null,"Cloudgrove local resident circuits streamed")

@@ -27,3 +27,9 @@ static func on() -> bool:
 ## Every global weather particle system uses the same bounded lite profile.
 static func particles(full: int, lite_count: int) -> int:
 	return lite_count if on() else full
+
+
+## More conservative capital rendering on browser Performance profile.
+## Native QA can exercise the same path without pretending it is a phone.
+static func capital_compact()->bool:
+	return on() and (OS.has_feature("web") or "--qa-mobile-capital" in OS.get_cmdline_user_args())
