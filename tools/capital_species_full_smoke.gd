@@ -20,7 +20,7 @@ func audit(root_node:Node,expected:int,kind:String)->int:
 			count+=1
 			check(not a.has_node("Citizen3D") and a.modulate.a==1.0,"visible pixel actor "+str(a.name))
 			var t:=a.texture as AtlasTexture
-			check(t!=null and t.atlas.resource_path=="res://art/capital_pixel/"+str(a.get_meta("capital_model_id"))+".png","new source atlas "+str(a.name))
+			check(t!=null and t.atlas.resource_path=="res://art/capital_pixel/"+Models.atlas_id(str(a.get_meta("capital_model_id")),Lite.on())+".png","new source atlas "+str(a.name))
 			check(t!=null and t.region.size==Vector2(80,80) and a.texture_filter==BaseMaterial3D.TEXTURE_FILTER_NEAREST,"original pixel scale "+str(a.name))
 		else:
 			check(false,"Unconverted NPC sprite "+str(a.get_path()))

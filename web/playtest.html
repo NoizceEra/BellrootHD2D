@@ -302,7 +302,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
   window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
   window.bellrootMark = event => {
-    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:lebellia:(begin|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
     diagnosticEvents.push({event, at:Date.now()});
     if (diagnosticEvents.length>32) diagnosticEvents.shift();
     try { localStorage.setItem(diagnosticKey, JSON.stringify(diagnosticEvents)); } catch {}
@@ -368,7 +368,9 @@ window.addEventListener('DOMContentLoaded', () => {
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
       const args = []; // standard local game, no QA progression flags or world endpoint
-      const safeProfile=lowSpec();
+      const lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
+      const interruptedCapital = lastTravel === "travel:lebellia:begin" || lastTravel === "travel:lebellia:loaded";
+      const safeProfile=lowSpec() || interruptedCapital;
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));

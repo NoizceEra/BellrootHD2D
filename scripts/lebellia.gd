@@ -45,6 +45,9 @@ static func prompt(game:Node)->String:
 	return load("res://scripts/lebellia_ward_life.gd").prompt(game)
 static func available(game:Node)->bool:
 	return game.player.alive and not game.in_combat() and not game.dungeon.inside()
+static func travel_mark(stage:String)->void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.bellrootMark?.("+JSON.stringify("travel:lebellia:"+stage)+")")
 static func move(game:Node,destination:Vector3,fee:int=0)->bool:
 	if not available(game) or game.flags.coins<fee:return false
 	var previous:Vector3=game.player.global_position
@@ -57,12 +60,17 @@ static func move(game:Node,destination:Vector3,fee:int=0)->bool:
 		presence._clear()
 		presence.reconnect_attempts=0
 		presence._retry_later()
+	var entering:=holds(destination) and not holds(previous)
+	if entering:travel_mark("begin")
 	game.dungeon._move(destination)
+	if entering:travel_mark("loaded")
 	if not game.save_game():
+		if entering:travel_mark("failed")
 		game.flags.coins=coins
 		game.dungeon._move(previous)
 		game._deny("Could not save travel checkpoint")
 		return false
+	if entering:travel_mark("saved")
 	game.hud.banner(NAME if holds(destination) else game.zone_at(destination),"City of a Thousand Chimes" if holds(destination) else "Wayfarer passage")
 	return true
 static func route_names(game:Node)->Array:

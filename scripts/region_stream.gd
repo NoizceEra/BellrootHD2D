@@ -79,6 +79,7 @@ func _discard(id:String)->void:
 	world.remove_child(group)
 	group.queue_free()
 	live.erase(id)
+	if id=="lebellia":preload("res://scripts/capital_species_3d.gd").release_cache()
 	unloads+=1
 func _cancel_cloud()->void:
 	if prep_root!=null:
