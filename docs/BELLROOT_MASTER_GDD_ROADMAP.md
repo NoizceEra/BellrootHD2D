@@ -352,3 +352,7 @@ Nine named interactive residents and errands, three limited stock supply baskets
 ## 2026-12-13 - Domestic Courts
 
 Five public residential garden scenes; ten Standard/five Lite background residents; 128 Standard/94 Lite props. 2756 native assertions and 53-room regression passed. Full selftest result pending at checkpoint; not certified. See docs/DOMESTIC_COURTS_2026_12_13.md. Development branch only.
+
+## 2026-12-13 - Roaming Merchants
+
+Three local moving merchants with six stops, finite save-backed supplies and 100-second scenic route cycles. 33130 native assertions and 53-room regression passed. Full selftest result pending at checkpoint; not certified. See docs/ROAMING_MERCHANTS_2026_12_13.md. Development branch only.
