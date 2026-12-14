@@ -1277,6 +1277,7 @@ func underroot_interact()->bool:
 				if deep_progress.CARE[care].resident==resident and underroot_steward_allowed(care):
 					line+=" | Optional stewardship available in Journal > Expeditions."
 			hud.show_dialog(life.PEOPLE[resident].name,line)
+		else:preload("res://scripts/regional_festivals.gd").interact(self)
 	elif id=="underroot_hushbell":
 		var hollow=preload("res://scripts/underroot/hushbell.gd")
 		var resident:=hollow.resident(player.global_position-routes.CENTERS[id])
@@ -2277,10 +2278,12 @@ func nearby_prompt() -> String:
 			var resident:String=life.nearby(local,refuge_shift,refuge_shift_timer)
 			if resident=="provisions":return "[E]  Tiller Moss - supplies"
 			if resident!="":return "[E]  Speak to "+str(life.PEOPLE[resident].name)
-			return ""
+			return preload("res://scripts/regional_festivals.gd").prompt(self)
 		if r.at(player.global_position)==field.REGION:
 			var record:=field.nearby(player.global_position-r.CENTERS[field.REGION])
 			if record!="":return "[E]  Examine "+field.RECORDS[record].name
+	var festival_prompt:String=preload("res://scripts/regional_festivals.gd").prompt(self)
+	if festival_prompt!="":return festival_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2374,6 +2377,7 @@ func interact() -> void:
 		navigator_record(lead)
 		return
 	if underroot_interact():return
+	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if Lebellia.interact(self):return
@@ -2727,6 +2731,7 @@ func _process(delta: float) -> void:
 	for it in ITEMS:
 		item_nodes[it.id].visible = item_available(it)
 	player.sprite.rotation.z = 0.0 if player.alive else PI / 2.0
+	sfx.set_festival(preload("res://scripts/regional_festivals.gd").music_key(self) if started else "")
 	if started and player.alive:
 		var current_zone: String = zone_at(player.global_position)
 		if current_zone != last_discovery_zone:

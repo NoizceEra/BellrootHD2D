@@ -356,3 +356,7 @@ Five public residential garden scenes; ten Standard/five Lite background residen
 ## 2026-12-13 - Roaming Merchants
 
 Three local moving merchants with six stops, finite save-backed supplies and 100-second scenic route cycles. 33130 native assertions and 53-room regression passed. Full selftest result pending at checkpoint; not certified. See docs/ROAMING_MERCHANTS_2026_12_13.md. Development branch only.
+
+## 2026-12-13 - Festival Culture
+
+Five regional cultural scenes, ten distinct original festival garments and five original 16-second instrumental loops. 2214 native assertions and 53-room regression passed; standalone audio exit cleanup warning remains. Full selftest result pending at checkpoint; not certified. See docs/FESTIVAL_CULTURE_2026_12_13.md. Isolated development.

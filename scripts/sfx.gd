@@ -47,10 +47,11 @@ const SETTLEMENT_BEDS := {
 }
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
-const SETTLEMENT_TRACKS:={"campaign_finale":"res://art/ambience/campaign_finale.ogg","plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
+const SETTLEMENT_TRACKS:={"festival_seeddance":"res://art/festival/seeddance.ogg","festival_silkchorus":"res://art/festival/silkchorus.ogg","festival_windribbon":"res://art/festival/windribbon.ogg","festival_reedlily":"res://art/festival/reedlily.ogg","festival_glowlantern":"res://art/festival/glowlantern.ogg","campaign_finale":"res://art/ambience/campaign_finale.ogg","plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
 var requested_region := "village"
+var festival_region := ""
 var finale_music := false
 var fade := 1.0
 var fading_out := false
@@ -281,12 +282,17 @@ static func settlement_bed_for(zone:String)->String:
 func set_region(zone: String) -> void:
 	requested_bed=settlement_bed_for(zone)
 	requested_region = theme_for(zone)
-	_select_region("campaign_finale" if finale_music else requested_region)
+	_select_region("campaign_finale" if finale_music else (festival_region if festival_region!="" else requested_region))
+
+func set_festival(key:String)->void:
+	if key==festival_region:return
+	festival_region=key
+	_select_region("campaign_finale" if finale_music else (festival_region if festival_region!="" else requested_region))
 
 func set_finale_music(on:bool)->void:
 	if finale_music==on:return
 	finale_music=on
-	_select_region("campaign_finale" if finale_music else requested_region)
+	_select_region("campaign_finale" if finale_music else (festival_region if festival_region!="" else requested_region))
 
 func _select_region(key:String)->void:
 	if key==pending_region:
