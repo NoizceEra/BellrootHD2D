@@ -104,13 +104,26 @@ func build()->void:
 		shelter(p,row[6])
 		citizen(p,row[4])
 		var label:=Label3D.new()
-		label.text=row[1]+" · "+row[5]
+		var voices=load("res://scripts/wayside_voices.gd")
+		label.text=voices.PEOPLE[row[0]][0]+" · "+row[5]+" — "+row[1]
 		label.position=Vector3(0,1.92,0)
 		label.font_size=24
 		label.pixel_size=.005
 		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		label.visibility_range_end=7.0
 		p.add_child(label)
+		if voices.STOCK.has(row[0]):
+			if lite_mode:
+				cyl(p,Vector3(-.88,.16,.42),.18,.16,.32,0)
+				cyl(p,Vector3(-.88,.36,.42),.13,.18,.08,2)
+			var sign:=Label3D.new()
+			sign.text="Supplies"
+			sign.position=Vector3(-.88,.9,.42)
+			sign.font_size=25
+			sign.pixel_size=.005
+			sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			sign.visibility_range_end=5.0
+			p.add_child(sign)
 func tick(seconds:float,reduced:bool,viewer:Node3D=null)->void:
 	for i in actors.size():
 		var a:=actors[i]

@@ -344,3 +344,7 @@ Ten decorative gathering places, 20 Standard/10 Lite citizens and 94 Standard/76
 ## 2026-12-13 - Wayside Life
 
 Nine roadside shelters and background residents in all nine hinterland districts. 4227 native assertions and 53-room regression passed. Full selftest exit 0; 545 PASS lines; 0 FAIL lines; 62.14 seconds. See docs/WAYSIDE_LIFE_2026_12_13.md. Isolated development; production unchanged.
+
+## 2026-12-13 - Wayside Voices
+
+Nine named interactive residents and errands, three limited stock supply baskets, 19 materials/426 Chimes in one-time rewards. 3640 native assertions and 53-room regression passed. Full selftest in progress at checkpoint; not certified. See docs/WAYSIDE_VOICES_2026_12_13.md. Local-only, development branch, release unchanged.

@@ -2281,6 +2281,8 @@ func nearby_prompt() -> String:
 		if r.at(player.global_position)==field.REGION:
 			var record:=field.nearby(player.global_position-r.CENTERS[field.REGION])
 			if record!="":return "[E]  Examine "+field.RECORDS[record].name
+	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
+	if wayside_prompt!="":return wayside_prompt
 	var city_prompt:=Lebellia.prompt(self)
 	if city_prompt!="":return city_prompt
 	var willow_prompt := Willowmere.prompt(self)
@@ -2370,6 +2372,7 @@ func interact() -> void:
 		navigator_record(lead)
 		return
 	if underroot_interact():return
+	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if Lebellia.interact(self):return
 	if Willowmere.interact(self):
 		return
