@@ -157,3 +157,7 @@ See [Lebellia Capital GDD and Roadmap](LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md). Own
 
 ## Underroot expedition bridge (Wave VIII)
 The owner directed a Lebellia expansion leading into Underroot. See [expansion guide](LEBELLIA_UNDERROOT_EXPANSIONS.md). Northwatch offers a read-only report only after M24 and three charter testimonies; reports are disputed and no passage is open. This is not a retcon of Silent Root or a cosmological answer.
+
+
+## Dec 14 — Planetary energy and the Bell (writer-side canon)
+See [Living Resonance](underroot/LIVING_RESONANCE_CANON.md). The World Tree absorbs and emits unidentified planetary energy; ancient use animated some machines and materials. The Great Bell's signal carries this energy with both disruptive and healing effects. This supplements the chronology framework without settling the Bell's origin, crack, creators or final restoration. Reveal through observations, not early exposition.

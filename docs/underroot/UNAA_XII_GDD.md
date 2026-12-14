@@ -14,3 +14,7 @@ Shortest-hop route guidance uses only registered reciprocal internal links and t
 
 ## Long-term development packages
 UA01 awakening and character identity; UA02 memory collection and validated isolated persistence; UA03 route advice and accessible archive UI; UA04 travelling companion with opt-in non-combat utility, recoverable location and accessibility; UA05 cross-region memory fragments tied to Willowmere, Cloudgrove, Lebellia and later unknown regions; UA06 preservation choices, ethical disagreement and copies of knowledge; UA07 advanced original rig, animation, portrait and original sound motif; UA08 shared-world progression, protocol and durable ownership review. UA04 and UA05 now have guarded native candidate implementations, UA06 has choice-sensitive dialogue, and UA07 has a candidate travel animation. Full acceptance, advanced rig and UA08 shared authority remain open. None is a live production feature. Preserve established lore ambiguity, maintain separate release gates and do not invent final plot answers.
+
+
+## Dec 14 — Owner-directed memory continuity clarification
+UNAA-XII is a planetary-energy automaton whose information is retained in the world itself. See [Living Resonance](LIVING_RESONANCE_CANON.md). This is writer-side canon; the existing cautious observations and incomplete recovered records remain player-facing. Its exact retrieval mechanism, makers, age, consciousness and the meaning of XII remain unknown. No new abilities or save authority are implied.
