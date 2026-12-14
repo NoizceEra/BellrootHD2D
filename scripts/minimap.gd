@@ -29,6 +29,11 @@ func _realm_id()->String:
 	return id
 
 func _to_map(p: Vector3) -> Vector2:
+	var outer=load("res://scripts/lebellia_outskirts.gd")
+	var oid:String=outer.at(game.player.global_position)
+	if whole and oid!="":
+		var bounds:Rect2=outer.bounds(oid)
+		return (Vector2(p.x,p.z)-bounds.position)/bounds.size*size
 	if whole and _realm_id()!="":
 		return RealmAtlas.project(_realm_id(),p,size)
 	if whole:
@@ -216,6 +221,20 @@ func _realm_map(id:String)->void:
 	if whole:draw_rect(Rect2(Vector2.ZERO,size),Color("c89a3a"),false,3.0)
 
 func _draw() -> void:
+	var outer=load("res://scripts/lebellia_outskirts.gd")
+	var oid:String=outer.at(game.player.global_position)
+	if oid!="":
+		draw_rect(Rect2(Vector2.ZERO,size),Color("304d42"))
+		var r:Rect2=outer.bounds(oid)
+		_area(r,Color("8d9e70"))
+		var c:Vector3=outer.LAYOUT[oid].centre
+		_area(Rect2(c.x-23,-2.3,46,4.6),Color("cfba90"))
+		_area(Rect2(c.x-4.5,-13,9,6),Color("695144"))
+		_dot(outer.gate(oid,-1),Color("f5ce80"),4.0)
+		if oid!=outer.IDS[-1]:_dot(outer.gate(oid,1),Color("f5ce80"),4.0)
+		_dot(outer.citizen(oid),Color("b9eab2"),3.5)
+		_dot(game.player.global_position,Color.WHITE,4.5)
+		return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var ur_id:=routes.at(game.player.global_position)
 	if ur_id!="" and game.underroot_route_allowed():

@@ -14,6 +14,9 @@ func _init()->void:
 	entries["cloudgrove"]={"id":"cloudgrove","name":Cloud.NAME,"kind":"kingdom","version":VERSION,"arrival":Cloud.landing(),"entry_level":Cloud.LEVEL,"entry_fee":Cloud.FEE,"optional_packs":["falling-leaves"],"builder":"cloudgrove","residency":"on_demand"}
 	entries["willowmere"]={"id":"willowmere","name":Willow.NAME,"kind":"kingdom","version":VERSION,"arrival":Willow.landing(),"entry_level":Willow.LEVEL,"entry_fee":0,"optional_packs":["fog"],"builder":"willowmere","residency":"on_demand"}
 	entries["willowmere_fen"]={"id":"willowmere_fen","name":"Lilyglass Fen","kind":"kingdom","version":VERSION,"arrival":Fen.landing(),"entry_level":Willow.LEVEL,"entry_fee":0,"optional_packs":["fog"],"builder":"willowmere_fen","residency":"on_demand"}
+	var outer=load("res://scripts/lebellia_outskirts.gd")
+	for id in outer.IDS:
+		entries[id]={"id":id,"name":outer.name_of(id),"kind":"kingdom","version":VERSION,"arrival":outer.gate(id,-1)+Vector3(2.2,0,0),"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}
 	for id in Zones.DUNGEONS:
 		var d:Dictionary=Zones.DUNGEONS[id]
 		var key:String="dungeon:"+id
@@ -46,6 +49,8 @@ func destination(pos:Vector3)->String:
 	if candidate!="" and entries.has(candidate):return candidate
 	# Preserve legacy save and world coordinate classification.
 	if Lebellia.holds(pos):return "lebellia"
+	var outskirts:String=load("res://scripts/lebellia_outskirts.gd").at(pos)
+	if outskirts!="":return outskirts
 	if Fen.holds(pos):
 		return "willowmere_fen"
 	if Willow.holds(pos):

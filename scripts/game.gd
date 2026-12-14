@@ -2290,6 +2290,8 @@ func nearby_prompt() -> String:
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
 	if wayside_prompt!="":return wayside_prompt
+	var outskirts_prompt:String=load("res://scripts/lebellia_outskirts.gd").prompt(self)
+	if outskirts_prompt!="":return outskirts_prompt
 	var city_prompt:=Lebellia.prompt(self)
 	if city_prompt!="":return city_prompt
 	var willow_prompt := Willowmere.prompt(self)
@@ -2383,6 +2385,7 @@ func interact() -> void:
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
+	if load("res://scripts/lebellia_outskirts.gd").interact(self):return
 	if Lebellia.interact(self):return
 	if Willowmere.interact(self):
 		return
@@ -2517,7 +2520,7 @@ func save_game() -> bool:
 		pos = Interiors.LIST[Interiors.at(pos)].door + Vector3(0, 0, 0.7)
 	# Older clients cannot safely load an unknown disconnected island.
 	if preload("res://scripts/underroot/routes.gd").at(pos)!="" or load("res://scripts/underroot/great_plains_story.gd").holds(pos) or load("res://scripts/underroot/windgrass_story.gd").holds(pos) or load("res://scripts/underroot/exterior_story.gd").at(pos)!="":pos=Lebellia.RETURN
-	if Lebellia.holds(pos):pos=Lebellia.RETURN
+	if Lebellia.holds(pos) or load("res://scripts/lebellia_outskirts.gd").at(pos)!="":pos=Lebellia.RETURN
 	if Willowmere.holds(pos):
 		pos = Willowmere.return_spot()
 	var album:=preload("res://scripts/local_gear_album.gd").history(flags)

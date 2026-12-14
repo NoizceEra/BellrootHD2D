@@ -368,3 +368,7 @@ Nine inhabited cultivation pockets, nine unique NPC garments, 201 Standard/143 L
 ## 2026-12-13 - Capital Ward Life
 
 All twelve Lebellia wards gain distinct civic pockets, named residents and unique NPC outfits. 173 Standard/145 Lite prop instances. 3566 numeric native assertions, civic contract and 53-room regression passed. See docs/CAPITAL_WARD_LIFE_2026_12_13.md. Isolated development.
+
+## 2026-12-13 - The Living Capital
+
+Twelve landmark exterior designs, enlarged Heartroot, eight high roots/eight ground inlays, vines on 39 facades. Three connected local-only outer maps, three halls and named citizens with bespoke garments, 5184 square world units. 2807 numeric native assertions plus regional save recovery and 53-room regression passed. See docs/LIVING_CAPITAL_EXPANSION_2026_12_13.md. Local development only.

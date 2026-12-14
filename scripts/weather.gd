@@ -48,6 +48,9 @@ static func zone_at(p: Vector3) -> String:
 	var candidate:=routes.at(p)
 	if candidate!="" and routes.enabled():return routes.NAMES[candidate]
 	if preload("res://scripts/lebellia.gd").holds(p):return "Lebellia"
+	var outer=load("res://scripts/lebellia_outskirts.gd")
+	var id:String=outer.at(p)
+	if id!="":return outer.name_of(id)
 	if Willowmere.holds(p):
 		return Willowmere.NAME
 	if Cloudgrove.holds(p):
@@ -76,7 +79,7 @@ static func of_zone(zone: String, restored: bool) -> String:
 		"Silt Accord","Lumenwater Trail": return "clear"
 		"Great Plains — Outer Watch","Windgrass Reach","Highwind Ridge": return "wind"
 		"Briarwood Commons": return "clear"
-		"Lebellia": return "clear"
+		"Lebellia","Heartroot Walk","Silkweaver Terrace","Crownseed Orchards": return "clear"
 		"Willowmere": return "fog"
 		"Cloudgrove": return "wind"
 		"Orchard Boughs": return "wind"

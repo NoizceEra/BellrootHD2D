@@ -176,11 +176,14 @@ static func build(world:Node)->void:
 		var tint:=str(b.roof)
 		if not roofs.has(tint):roofs[tint]=world._mat(pixel.noise_tex(Color(tint),"roof",500+roofs.size()),.8,.85)
 		world._box(at(x,z,h/2),Vector3(w,h,depth),white,true)
-		var roof:=PrismMesh.new()
-		var rise:float=2.8 if str(b.district) in ["crown","archive","guild"] else 2.0
-		roof.size=Vector3(depth+.8,rise,w+.6)
-		var ridge:MeshInstance3D=world._mesh(roof,at(x,z,h+rise/2),roofs[tint])
-		ridge.rotation.y=PI/2
+		var landmarks=preload("res://scripts/lebellia_landmarks.gd")
+		if landmarks.landmark(b):landmarks.roof(world,b,roofs[tint],wall,gold)
+		else:
+			var roof:=PrismMesh.new()
+			var rise:float=2.8 if str(b.district) in ["crown","archive","guild"] else 2.0
+			roof.size=Vector3(depth+.8,rise,w+.6)
+			var ridge:MeshInstance3D=world._mesh(roof,at(x,z,h+rise/2),roofs[tint])
+			ridge.rotation.y=PI/2
 		Dressing.facades(world,b,roofs[tint],wall,gold)
 		world._box(at(x,z+depth/2+.025,1.0),Vector3(1.2,2,.08),world.mats.wood)
 		for dx in [-w*.28,w*.28]:
@@ -199,6 +202,7 @@ static func build(world:Node)->void:
 	Dressing.heart(world,wall,gold)
 	Cloud._landmark_label(world,at(0,6.8,2.6),"Heartroot Plaza")
 	Dressing.streets(world,wall)
+	preload("res://scripts/lebellia_landmarks.gd").greenery(world,data,preload("res://scripts/lite.gd").on())
 	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"lebellia",preload("res://scripts/lite.gd").on())
 	for x in [-71.8,71.8]:
 		world._box(at(x,0,1.0),Vector3(.4,2,SIZE.y),wall,true)
@@ -273,6 +277,7 @@ static func build(world:Node)->void:
 	for n in data.get("npcs",[]):
 		Willow._resident(world,str(n.sheet),at(float(n.x),float(n.z)),str(n.name)+" — "+str(n.role),"lebellia_"+str(n.id))
 	load("res://scripts/interiors.gd").build_capital_doors(world)
+	load("res://scripts/lebellia_outskirts.gd").capital_marker(world)
 	Cloud._landmark_label(world,ARRIVAL+Vector3(0,2.4,0),"Lebellia • Wayfarer Gate")
 static func build_entry(world:Node)->void:
 	Cloud._landmark_label(world,GATE+Vector3(0,2.3,0),"Lebellia wayfarer gate")

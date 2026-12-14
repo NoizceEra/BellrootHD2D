@@ -53,7 +53,7 @@ static func heart(w:Node,wall:Material,gold:Material)->void:
 	w._collider(at(0,0,1.0),Vector3(12,2,12))
 	var tree:Node3D=w._prop(TRUNK,at(0,0),1.0)
 	tree.name="LebelliaHeartroot"
-	tree.scale=Vector3(.64,1.18,.64)
+	tree.scale=Vector3(.64,1.85,.64)
 	var bark:Material=w._mat(bark_texture(Color("79563d"),831),.32)
 	var dark_bark:Material=w._mat(bark_texture(Color("503d2c"),832),.36)
 	for mesh_node in tree.find_children("*","MeshInstance3D",true,false):
@@ -67,11 +67,11 @@ static func heart(w:Node,wall:Material,gold:Material)->void:
 	for i in 9:
 		var angle:=float(i)*TAU/9
 		var crown:=SphereMesh.new()
-		crown.radius=3.9
-		crown.height=5.2
+		crown.radius=6.0
+		crown.height=7.8
 		crown.radial_segments=9
 		crown.rings=5
-		w._mesh(crown,at(cos(angle)*5.0,sin(angle)*4.4,25.0+sin(angle*3)*1.8),leaf if i%3 else leaf2)
+		w._mesh(crown,at(cos(angle)*8.4,sin(angle)*7.4,39.0+sin(angle*3)*2.6),leaf if i%3 else leaf2)
 	# Old masonry foundation, lantern niches and civic bells in the ring.
 	w._cyl(at(0,0,.18),6.0,6.0,.36,wall,16)
 	for i in 8:

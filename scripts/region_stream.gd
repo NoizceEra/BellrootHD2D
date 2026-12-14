@@ -146,6 +146,8 @@ func ensure(id:String)->void:
 			if is_instance_valid(world.game) and world.game.underroot_route_allowed():
 				var routes=preload("res://scripts/underroot/routes.gd")
 				routes.marker(world,routes.TRADE_GATE,"Accord trade stair")
+		elif id in load("res://scripts/lebellia_outskirts.gd").IDS:
+			load("res://scripts/lebellia_outskirts.gd").build(world,id,Lite.on())
 		elif id=="willowmere":
 			Willow.build(world)
 			load("res://scripts/settlement_ecosystem.gd").build(world,"willowmere")
