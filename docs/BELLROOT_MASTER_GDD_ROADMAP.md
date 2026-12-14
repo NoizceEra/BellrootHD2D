@@ -404,3 +404,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ### Lebellia armory and population
 - 24 diverse civilian appearances and circuits, 12 fitted military uniforms, 4 Inkscribe appearances, 5 local forge weapons. 151 Standard / 132 Lite actors verified. 4388 targeted checks passed. See docs/LEBELLIA_ARMORY_AND_POPULATION.md. Shared economy/browser/campaign certification remains open.
+
+
+## Dec 14 — Living Universe wave 1
+25 Blender meshes, 114 instances, 11 maps, 6667 targeted checks passed. Full selftest open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.

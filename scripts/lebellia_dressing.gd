@@ -26,9 +26,8 @@ static func bench(w:Node,p:Vector3,yaw:float)->void:
 		mesh.size=spec[1]
 		w._mesh(mesh,spec[0],wood,group)
 static func planter(w:Node,x:float,z:float,idx:int,stone:Material)->void:
-	w._cyl(at(x,z,.15),.91,1.04,.30,stone,10)
-	w._cyl(at(x,z,.31),.79,.79,.05,w.mats.grass,10)
-	w._prop(FLOWERS[idx%FLOWERS.size()],at(x,z,.34),.83)
+	preload("res://scripts/lebellia_environment.gd").prop(w,"flower_planter",at(x,z,.02),1.0,float(idx%4)*PI/2)
+
 static func lantern(w:Node,x:float,z:float,light:bool=false)->void:
 	w._cyl(at(x,z,1.05),.07,.12,2.1,w.mats.wood,7)
 	w._box(at(x,z,2.22),Vector3(.34,.42,.34),w.mats.window)

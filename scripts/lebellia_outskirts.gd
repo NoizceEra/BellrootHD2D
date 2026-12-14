@@ -126,37 +126,17 @@ static func build(world:Node,id:String,lite:bool)->void:
 	# Small domestic workspaces, regional planting, and high root arches.
 	for x in [-14.0,-7.0,7.0,14.0]:
 		for z in [-10.0,10.0]:
+			if absf(x)==14.0:
+				preload("res://scripts/lebellia_environment.gd").prop(root,"flower_planter",c+Vector3(x,0,z),.85)
+				continue
 			P.box(root,c+Vector3(x,.14,z),Vector3(2.3,.28,1.65),mats[1])
 			for j in (2 if lite else 4):
 				var dx:float=-.66+j*.44
 				P.cylinder(root,c+Vector3(x+dx,.50,z),.05,.10,.65,mats[3],6)
 				P.cylinder(root,c+Vector3(x+dx,.85,z),.10,.25,.20,mats[2],7)
-	# Each district's worksite uses different objects and geometry, not just a tint.
-	match id:
-		"lebellia_rootwalk":
-			for x in [-5.5,5.5]:
-				P.cylinder(root,c+Vector3(x,.30,10),1.0,1.15,.60,mats[1],12)
-				P.cylinder(root,c+Vector3(x,.62,10),.83,.83,.05,mats[0],12)
-				for j in (3 if lite else 6):
-					var a:float=TAU*j/6.0
-					P.cylinder(root,c+Vector3(x+cos(a)*.55,.88,10+sin(a)*.55),.16,.27,.43,mats[3],7)
-		"lebellia_silkterrace":
-			for x in [-5.5,5.5]:
-				for dx in [-.7,.7]:P.box(root,c+Vector3(x+dx,.82,10),Vector3(.14,1.64,.65),mats[1])
-				P.box(root,c+Vector3(x,1.62,10),Vector3(1.65,.15,.7),mats[2])
-				P.box(root,c+Vector3(x,.51,10),Vector3(1.65,.15,.7),mats[2])
-				for j in (4 if lite else 8):
-					P.box(root,c+Vector3(x-.52+j*.15,1.07,10),Vector3(.035,1.0,.045),mats[2])
-				P.box(root,c+Vector3(x,.82,10.03),Vector3(1.15,.56,.07),mats[3])
-		"lebellia_orchard":
-			for x in [-5.5,5.5]:
-				P.cylinder(root,c+Vector3(x,.88,10),.14,.24,1.76,mats[1],8)
-				var crown:=SphereMesh.new();crown.radius=1.05;crown.height=1.7;crown.radial_segments=9;crown.rings=5
-				P.mesh(root,crown,c+Vector3(x,2.1,10),mats[3])
-				for j in (3 if lite else 6):
-					var a:float=TAU*j/6.0
-					var fruit:=SphereMesh.new();fruit.radius=.14;fruit.height=.28;fruit.radial_segments=6;fruit.rings=3
-					P.mesh(root,fruit,c+Vector3(x+cos(a)*.76,1.95,10+sin(a)*.76),mats[2])
+	# Original Blender worksite meshes in the existing occupation pockets.
+	preload("res://scripts/lebellia_environment.gd").outer(root,id,c,lite)
+
 	for x in [-11.0,11.0]:
 		var pts:Array[Vector3]=[c+Vector3(x,0,-16),c+Vector3(x+1,2,-11),c+Vector3(x+2,5,-5),c+Vector3(x,5,4),c+Vector3(x-1,2,12),c+Vector3(x,0,16)]
 		var radii:Array[float]=[.7,.52,.43,.36,.35,.25]

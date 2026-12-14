@@ -146,6 +146,9 @@ static func build(world:Node,id:String,lite:bool)->void:
 	for x in [-15,-9,9,15]:
 		for z in [-12,10]:
 			if DUNGEON_DOORS.has(id) and (c+Vector3(x,0,z)).distance_to(DUNGEON_DOORS[id])<4:continue
+			if absi(x)==15:
+				preload("res://scripts/lebellia_environment.gd").prop(root,"flower_planter",c+Vector3(x,0,z),.78)
+				continue
 			P.cylinder(root,c+Vector3(x,.25,z),.65,.8,.5,stone,8)
 			for j in (2 if lite else 4):
 				P.cylinder(root,c+Vector3(x-.35+j*.23,.65,z),.045,.08,.6,leaf,6)
@@ -154,51 +157,9 @@ static func build(world:Node,id:String,lite:bool)->void:
 		var points:Array[Vector3]=[c+Vector3(x,0,-16),c+Vector3(x+1,3,-8),c+Vector3(x,5,0),c+Vector3(x-1,3,9),c+Vector3(x,0,16)]
 		var rr:Array[float]=[.65,.45,.3,.35,.23]
 		load("res://scripts/lebellia_landmarks.gd").tube(root,points,rr,stone)
-	# Distinct regional landscape vignettes; avoid the road, gate and citizen coordinates.
-	var vignette:=Node3D.new();vignette.name="RegionalVista";vignette.position=c+Vector3(6,0,8);root.add_child(vignette)
-	match id:
-		"crown_north":
-			P.cylinder(vignette,Vector3(0,.35,0),.8,1.0,.7,stone,10)
-			P.cylinder(vignette,Vector3(0,1.25,0),.11,.18,1.2,stone,8)
-			var scope:=P.cylinder(vignette,Vector3(0,2.0,0),.23,.32,1.65,accent,10);scope.rotation.z=-.87
-		"crown_northeast":
-			P.box(vignette,Vector3(0,1.2,-.5),Vector3(2.1,2.4,.6),stone)
-			for j in (3 if lite else 5):
-				var x:float=-.8+j*(.8 if lite else .4)
-				P.box(vignette,Vector3(x,1.15,-.12),Vector3(.27,2.25,.09),accent)
-			P.cylinder(vignette,Vector3(0,.13,.3),1.35,1.5,.26,stone,12)
-			P.cylinder(vignette,Vector3(0,.28,.3),1.13,1.13,.04,accent,12)
-		"crown_southeast":
-			for x in [-.85,.85]:
-				P.box(vignette,Vector3(x,.27,0),Vector3(1.1,.54,.9),stone)
-				for j in (3 if lite else 6):
-					P.cylinder(vignette,Vector3(x-.33+j*.13,.77,0),.055,.07,.8,accent,6)
-			P.box(vignette,Vector3(0,.28,1),Vector3(.7,.56,.7),stone)
-		"crown_south":
-			for x in [-.7,.7]:
-				P.cylinder(vignette,Vector3(x,1.0,0),.18,.31,2.0,stone,7)
-				P.box(vignette,Vector3(x,1.65,.23),Vector3(.21,.42,.07),accent)
-			P.box(vignette,Vector3(0,2.1,0),Vector3(1.95,.22,.46),stone)
-			P.box(vignette,Vector3(0,1.4,0),Vector3(.48,.48,.12),accent)
-		"crown_southwest":
-			for x in [-.9,.9]:
-				P.cylinder(vignette,Vector3(x,.15,0),.62,.73,.30,stone,9)
-				for j in (2 if lite else 4):
-					var a:float=TAU*j/4.0
-					P.cylinder(vignette,Vector3(x+cos(a)*.29,.52,sin(a)*.29),.09,.12,.44,leaf,7)
-					P.cylinder(vignette,Vector3(x+cos(a)*.29,.78,sin(a)*.29),.03,.25,.14,accent,8)
-		"crown_west":
-			P.box(vignette,Vector3(0,.72,0),Vector3(1.75,.72,1.0),stone)
-			for x in [-.65,.65]:
-				for z in [-.63,.63]:
-					var wheel:=P.cylinder(vignette,Vector3(x,.36,z),.36,.36,.14,accent,10);wheel.rotation.x=PI/2
-			P.box(vignette,Vector3(0,1.42,0),Vector3(1.82,.15,1.08),accent)
-			for x in [-.7,.7]:P.cylinder(vignette,Vector3(x,1.1,0),.05,.07,.65,stone,6)
-		"crown_northwest":
-			for x in [-.75,.75]:
-				P.box(vignette,Vector3(x,.72,0),Vector3(.95,1.44,.65),stone)
-				for y in [.28,.71,1.14]:P.box(vignette,Vector3(x,y,.34),Vector3(.87,.12,.08),accent)
-			P.box(vignette,Vector3(0,.25,.8),Vector3(.62,.5,.5),stone)
+	# Original Blender regional worksite replaces the procedural vignette.
+	preload("res://scripts/lebellia_environment.gd").outer(root,id,c,lite)
+
 	var actor:=Sprite3D.new();actor.name="CrownlandCitizen";actor.position=citizen(id)
 	actor.texture=load("res://art/crownlands/"+id+".png")
 	actor.pixel_size=H.PIXEL;actor.offset=Vector2(0,H.CELL/2.0-H.FEET);actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED;actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST

@@ -68,3 +68,7 @@ Use actual gameplay capture only, no invented release features. Original score e
 
 ## December 13 — Release polish and version identity
 Original saga content frozen; deep polish and certification continue. See [status report](WORLD_TREE_SAGA_POLISH_STATUS_2026_12_13.md) and [development release notes](WORLD_TREE_SAGA_RC1_RELEASE_NOTES.md). Website metadata and build labels implemented locally; no production announcement.
+
+
+## Dec 14 — Living Universe wave 1
+25 Blender meshes, 114 instances, 11 maps, 6667 targeted checks passed. Full selftest open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.

@@ -50,7 +50,7 @@ func run()->void:
 		seen[row[0]]=true
 		check(not costumes.has(row[4]),"unique garment")
 		costumes[row[4]]=true
-		check(g.frames[i][0].atlas!=null and g.frames[i][0].atlas.get_size()==Vector2(320,80),"imported wardrobe "+row[0])
+		check(g.frames[i][0].atlas!=null and g.frames[i][0].atlas.get_size()==Vector2(800,640) and g.frames[i][0].region.size==Vector2(80,80),"imported wardrobe "+row[0])
 		check(L.holds(p) and C._point_clear(v,layout),"capital bounds "+row[0])
 		check(absf(v.x)>=6 and absf(v.y)>=6 and absf(absf(v.x)-19)>=4.1 and absf(absf(v.y)-18)>=4.1,"main roads clear")
 		for r in routes:check(Geometry2D.get_closest_point_to_segment(v,r[0],r[1]).distance_to(v)>=2.6,"circuit clearance "+row[0])

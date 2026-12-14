@@ -55,60 +55,9 @@ func display(p:Node3D,kind:String)->void:
 	box(p,Vector3(0,1.45,-.78),Vector3(2.28,.08,.11),3)
 	var f:=box(p,Vector3(0,1.18,-.78),Vector3(.55,.46,.045),2)
 	flags.append(f)
-	match kind:
-		"garden":
-			for x in [-.64,.64]:
-				cyl(p,Vector3(x,.19,-.35),.27,.31,.38,0)
-				for j in (2 if lite_mode else 3):
-					var dx:float=-.12+.12*j
-					cyl(p,Vector3(x+dx,.53,-.35),.028,.05,.28,4)
-					cyl(p,Vector3(x+dx,.71,-.35),.04,.11,.12,2)
-		"freight":
-			for x in [-.44,.44]:
-				box(p,Vector3(x,.24,-.32),Vector3(.64,.48,.62),0)
-				box(p,Vector3(x,.49,-.32),Vector3(.10,.05,.65),3)
-			box(p,Vector3(-.44,.65,-.32),Vector3(.48,.30,.46),1)
-		"story":
-			for x in [-.68,.68]:
-				box(p,Vector3(x,.16,-.35),Vector3(.40,.32,.55),0)
-				box(p,Vector3(x,.35,-.35),Vector3(.46,.10,.60),2)
-			cyl(p,Vector3(0,.27,-.35),.10,.21,.54,3)
-			box(p,Vector3(0,.57,-.35),Vector3(.45,.075,.40),1)
-		_:
-			table(p)
-			match kind:
-				"seal":
-					box(p,Vector3(-.23,.65,-.36),Vector3(.37,.045,.41),3)
-					cyl(p,Vector3(.28,.75,-.36),.08,.11,.24,2)
-				"books":
-					for x in [-.33,0,.33]:
-						box(p,Vector3(x,.65,-.36),Vector3(.20,.10,.36),2)
-						box(p,Vector3(x,.72,-.36),Vector3(.18,.035,.33),3)
-				"tools":
-					for x in [-.3,0,.3]:
-						box(p,Vector3(x,.65,-.36),Vector3(.09,.09,.38),0)
-						box(p,Vector3(x,.71,-.23),Vector3(.23,.10,.12),3)
-				"produce":
-					for x in [-.32,0,.32]:
-						cyl(p,Vector3(x,.72,-.36),.13,.10,.22,0)
-						cyl(p,Vector3(x,.84,-.36),.06,.12,.10,2)
-				"glass":
-					for x in [-.32,0,.32]:
-						cyl(p,Vector3(x,.76,-.36),.045,.11,.30,2)
-				"parcels":
-					for x in [-.27,.27]:
-						box(p,Vector3(x,.75,-.36),Vector3(.39,.29,.45),0)
-						box(p,Vector3(x,.90,-.36),Vector3(.065,.03,.46),3)
-				"tea":
-					cyl(p,Vector3(0,.77,-.36),.12,.17,.30,2)
-					for x in [-.30,.30]:cyl(p,Vector3(x,.69,-.36),.08,.065,.15,3)
-				"flags":
-					for x in [-.35,.35]:
-						cyl(p,Vector3(x,.87,-.36),.025,.035,.55,0)
-						box(p,Vector3(x+.12,1.03,-.36),Vector3(.24,.24,.045),2 if x<0 else 3)
-				"survey":
-					box(p,Vector3(0,.65,-.36),Vector3(.86,.035,.48),3)
-					for x in [-.24,.24]:box(p,Vector3(x,.68,-.36),Vector3(.04,.04,.38),0)
+	# Authored three-dimensional work display stays within the original reserved pocket.
+	preload("res://scripts/lebellia_environment.gd").prop(p,"ward_"+kind,Vector3(0,0,-.36),.95)
+
 	if not lite_mode:
 		cyl(p,Vector3(-1.04,.15,.34),.13,.17,.30,0)
 		cyl(p,Vector3(-1.04,.31,.34),.09,.14,.06,4)

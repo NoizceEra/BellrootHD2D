@@ -185,6 +185,8 @@ static func build(world:Node)->void:
 			var ridge:MeshInstance3D=world._mesh(roof,at(x,z,h+rise/2),roofs[tint])
 			ridge.rotation.y=PI/2
 		Dressing.facades(world,b,roofs[tint],wall,gold)
+		if str(b.district) in ["crown","archive","guild","embassy","watch"]:
+			preload("res://scripts/lebellia_environment.gd").prop(world,"facade_crest",at(x,z+depth/2+.30,h*.87),.92)
 		world._box(at(x,z+depth/2+.025,1.0),Vector3(1.2,2,.08),world.mats.wood)
 		for dx in [-w*.28,w*.28]:
 			world._box(at(x+dx,z+depth/2+.04,h*.62),Vector3(.8,1.0,.09),world.mats.window)
@@ -231,10 +233,8 @@ static func build(world:Node)->void:
 		world._cyl(at(x,-44,13.8),.12,.16,.7,gold,8)
 	for x in [-48.0,-28.0]:
 		for z in [-3.0,3.0]:
-			world._box(at(x,z,1.05),Vector3(3,.4,1.4),world.mats.wood)
-			world._box(at(x,z,2.35),Vector3(3.5,.22,2.5),teal if z<0 else gold)
-			for dx in [-1.5,1.5]:
-				world._cyl(at(x+dx,z,1.2),.07,.1,2.4,world.mats.wood,6)
+			preload("res://scripts/lebellia_environment.gd").prop(world,"market_stall",at(x,z),1.0,0.0 if z<0 else PI)
+
 	for z in [-6.0,6.0]:
 		world._cyl(at(44,z,.25),1.2,1.4,.5,wall,10)
 		world._cyl(at(44,z,.85),.7,1.1,.7,world.mats.brick,10)
@@ -247,12 +247,11 @@ static func build(world:Node)->void:
 			for dx in [-.9,0.0,.9]:
 				world._cyl(at(x+dx,z,.38),.28,.36,.42,world.mats.leaf,7)
 				world._cyl(at(x+dx,z,.66),.12,.23,.16,gold,7)
-	# Public assembly and embassy pavilions: visual-only ornament, paths stay clear.
+	# Replace four low plaza ornaments with sculpted civic fountains.
 	for x in [-11.0,11.0]:
 		for z in [-11.0,11.0]:
-			world._cyl(at(x,z,.14),1.8,1.8,.28,wall,12)
-			world._cyl(at(x,z,.30),1.55,1.65,.10,teal,12)
-			world._cyl(at(x,z,.64),.17,.35,.6,gold,8)
+			preload("res://scripts/lebellia_environment.gd").prop(world,"plaza_fountain",at(x,z,.15),.90)
+
 	for x in [-13.0,13.0]:
 		world._box(at(x,58,.18),Vector3(8,.36,5),stone)
 		for off in [-3.0,3.0]:
