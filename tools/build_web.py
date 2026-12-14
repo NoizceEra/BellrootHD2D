@@ -143,8 +143,12 @@ def main():
         shutil.copyfile(PROJECT / "web" / name, output / name)
     lore_dir = output / "loading-lore"
     lore_dir.mkdir(exist_ok=True)
-    for name in ("atlas.js", "chimecross.svg", "cloudgrove.svg", "lebellia.svg", "willowmere.svg", "underroot.svg", "great-plains.svg"):
+    for name in ("atlas.js", "cinematics.json"):
         shutil.copyfile(PROJECT / "web/loading-lore" / name, lore_dir / name)
+    for region in ("chimecross","cloudgrove","lebellia","willowmere","underroot","great-plains"):
+        for suffix in (".svg",".webp","-lite.webp","-actors.webp"):
+            name=region+suffix
+            shutil.copyfile(PROJECT / "web/loading-lore" / name, lore_dir / name)
     for name in ("Briarhand-Regular.ttf", "Briarhand-Bold.ttf"):
         shutil.copyfile(PROJECT / "art" / "fonts" / name, output / name)
     (output / "bellroot-trailer.mp4").unlink(missing_ok=True)

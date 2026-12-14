@@ -1,0 +1,98 @@
+[
+  {
+    "id": "chimecross",
+    "source_sha256": "52636dd26588037c1eef6fb46cf6dbabefb8cc3a48edc6afcc55b27902c4cda4",
+    "source_size": [
+      1672,
+      941
+    ],
+    "actors": [
+      "knight",
+      "blades"
+    ],
+    "activity": "spar",
+    "desktop_bytes": 128320,
+    "lite_bytes": 59788,
+    "actors_bytes": 12904
+  },
+  {
+    "id": "cloudgrove",
+    "source_sha256": "a33a2b471db25be8ec3be51b3bdde005964e1ef7efef5a7fc75a5b8b93434d44",
+    "source_size": [
+      1672,
+      941
+    ],
+    "actors": [
+      "owl_wayfinder",
+      "archer"
+    ],
+    "activity": "walk",
+    "desktop_bytes": 141874,
+    "lite_bytes": 57336,
+    "actors_bytes": 8844
+  },
+  {
+    "id": "lebellia",
+    "source_sha256": "97704399350bdb6f90d93b9114580078b726522190f2aa359eac8046d2574ca8",
+    "source_size": [
+      1672,
+      941
+    ],
+    "actors": [
+      "lebellia_guard_frog",
+      "lebellia_guard_owl"
+    ],
+    "activity": "spar",
+    "desktop_bytes": 132892,
+    "lite_bytes": 57024,
+    "actors_bytes": 7176
+  },
+  {
+    "id": "willowmere",
+    "source_sha256": "6f7775d10ebe7b833d8c0907c207a12c3c50cc889b0afbf7e909fb60ead74628",
+    "source_size": [
+      1672,
+      941
+    ],
+    "actors": [
+      "turtle_bracken",
+      "turtle_orra_work"
+    ],
+    "activity": "walk",
+    "desktop_bytes": 124146,
+    "lite_bytes": 57412,
+    "actors_bytes": 5770
+  },
+  {
+    "id": "underroot",
+    "source_sha256": "6ae459049fc02f89f2249695be91ea8bea93dd836d7ecd662ccb5c29baccbe66",
+    "source_size": [
+      1672,
+      941
+    ],
+    "actors": [
+      "salamander_marl",
+      "npc_underroot_fen"
+    ],
+    "activity": "spar",
+    "desktop_bytes": 144520,
+    "lite_bytes": 57100,
+    "actors_bytes": 10534
+  },
+  {
+    "id": "great-plains",
+    "source_sha256": "0035990825fb206abf0856676bfd74527dce40e8127626bb2a680d429aed9074",
+    "source_size": [
+      1672,
+      941
+    ],
+    "actors": [
+      "fox_rowan",
+      "bow"
+    ],
+    "activity": "walk",
+    "desktop_bytes": 128024,
+    "lite_bytes": 56202,
+    "actors_bytes": 8376
+  }
+]

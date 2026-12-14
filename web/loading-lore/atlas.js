@@ -10,6 +10,18 @@
     "great-plains": {name:"Great Plains", epithet:"Beyond the sheltering boughs", lore:"Where the roots give way to open horizons, distant camps and winding roads mark the frontier. A wider world waits beyond the tree.", tip:"Seek out frontier routes as the story unfolds, and replenish your supplies along the way."}
   });
   const keys=Object.keys(cards);
+  const vignettes=Object.freeze({
+    chimecross:"Bellkeeper training",cloudgrove:"Canopy travelers",lebellia:"Royal Watch sparring",
+    willowmere:"Reedmarket neighbors",underroot:"Underroot training", "great-plains":"Frontier travelers"
+  });
+  const returnNotes={
+    chimecross:["The village commons are a place to meet artisans and travelers.","Return to town to prepare for the next journey."],
+    cloudgrove:["Look for paths and bridges linking the high settlements.","Take time to speak with the residents of the canopy."],
+    lebellia:["Explore the capital's guildhall, archive and public squares.","The Heartroot is a landmark for finding your way through the capital."],
+    willowmere:["Local waterways and gathering places tell their own stories.","Rest and resupply in the reed settlements before exploring."],
+    underroot:["Ancient mechanisms and forgotten testimonies are scattered below the roots.","Bring supplies before seeking the deeper ruins."],
+    "great-plains":["Waystations offer respite between long journeys.","Follow the story's frontier routes to discover new settlements."]
+  };
   function mount(status, {lowSpec=()=>false}={}) {
     const art=status.querySelector("#lore-art");
     const section=status.querySelector("#loading-lore");
@@ -17,30 +29,57 @@
     const subtitle=status.querySelector("#lore-epithet");
     const lore=status.querySelector("#lore-copy");
     const tip=status.querySelector("#lore-tip");
-    let region="",timer=null,phase="";
+    const actors=status.querySelector("#lore-actors");
+    const vignette=status.querySelector("#lore-vignette");
+    const vignetteLabel=status.querySelector("#lore-vignette-label");
+    const visitKey="bellroot-atlas-visits-v1";
+    let region="",timer=null,phase="",variant="";
+    function visits() {
+      try { const data=JSON.parse(localStorage.getItem(visitKey)||"{}"); return data && typeof data==="object" && !Array.isArray(data)?data:{}; }
+      catch {return {};}
+    }
+    function recordVisit() {
+      if(phase!=="travel"||!Object.hasOwn(cards,region))return;
+      try {const data=visits();data[region]=Math.min(9999,Math.max(0,Number(data[region])||0)+1);localStorage.setItem(visitKey,JSON.stringify(data));}catch{}
+    }
+    function clearActors() {
+      actors.style.removeProperty("background-image");
+      vignette.hidden=true;
+    }
     function stop() { if(timer!==null) clearInterval(timer); timer=null; }
     function show(key, mode="travel") {
       if(!Object.hasOwn(cards,key)) return false;
       const card=cards[key];
       phase=mode;
       status.classList.add("has-lore");
-      status.classList.toggle("lore-static",lowSpec() || matchMedia("(prefers-reduced-motion: reduce)").matches);
-      if(region!==key || !art.hasAttribute("src")) {
+      const still=lowSpec() || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      status.classList.toggle("lore-static",still);
+      const nextVariant=still?"lite":"full";
+      if(region!==key || variant!==nextVariant || !art.hasAttribute("src")) {
+        clearActors();
         region=key;
-        art.src="loading-lore/"+key+".svg";
+        variant=nextVariant;
+        art.dataset.fallback="loading-lore/"+key+".svg";
+        art.src="loading-lore/"+key+(still?"-lite":"")+".webp";
         name.textContent=card.name;
         subtitle.textContent=card.epithet;
         lore.textContent=card.lore;
-        tip.textContent=card.tip;
+        if(!still) {
+          actors.style.backgroundImage='url("loading-lore/'+key+'-actors.webp")';
+          vignetteLabel.textContent=vignettes[key];
+          vignette.hidden=false;
+        }
       }
+      const count=Math.max(0,Number(visits()[key])||0);
+      tip.textContent=mode==="travel"&&count>0?returnNotes[key][(count-1)%returnNotes[key].length]:card.tip;
       section.hidden=false;
       return true;
     }
     function hide() {
-      stop();phase="";region="";
+      stop();phase="";region="";variant="";clearActors();
       status.classList.remove("has-lore","lore-static");
       section.hidden=true;
-      art.removeAttribute("src");
+      art.removeAttribute("src");delete art.dataset.fallback;
     }
     function beginJourney() {
       stop();
@@ -52,8 +91,12 @@
         timer=setInterval(()=>{if(status.hidden || phase!=="boot"){stop();return;}show(keys[(++i)%keys.length],"boot");},7000);
     }
     function travel(key) {stop();return show(key,"travel");}
-    art.addEventListener("error",()=>{art.removeAttribute("src");});
-    return Object.freeze({beginJourney,travel,hide,show,keys});
+    art.addEventListener("error",()=>{
+      if(art.dataset.fallback && art.getAttribute("src")!==art.dataset.fallback) {
+        art.src=art.dataset.fallback;
+      } else art.removeAttribute("src");
+    });
+    return Object.freeze({beginJourney,travel,hide,show,recordVisit,keys});
   }
   window.BellrootLoadingAtlas=Object.freeze({cards,keys,mount});
 })();

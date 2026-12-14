@@ -92,6 +92,10 @@ $GODOT_HEAD_INCLUDE
       <div class="lore-illustration">
         <img id="lore-art" alt="" width="960" height="540" decoding="async">
         <span class="lore-light" aria-hidden="true"></span>
+        <div id="lore-vignette" class="lore-vignette" aria-hidden="true" hidden>
+          <div id="lore-actors" class="lore-actors"></div>
+          <span id="lore-vignette-label"></span>
+        </div>
       </div>
       <div class="lore-story">
         <p class="lore-kicker">THE BELLROOT ATLAS</p>
@@ -335,6 +339,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (counts) by("status-message").textContent = "Preparing Lebellia… " + Math.floor(100 * progress.value / progress.max) + "%";
       by("retry").hidden = true;
     } else if (!graphicsLost && ["travel:lebellia:saved","travel:lebellia:failed"].includes(event)) {
+      if(event==="travel:lebellia:saved") loadingAtlas?.recordVisit();
       loadingAtlas?.hide();
       status.hidden = true;
     }

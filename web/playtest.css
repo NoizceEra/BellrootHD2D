@@ -242,3 +242,13 @@ html.game-active #canvas{touch-action:none;overscroll-behavior:none;-webkit-user
 
 /* Travel percentages report completed construction stages, not eased estimates. */
 .has-lore progress::-webkit-progress-value{transition:none}
+
+/* Painted atlas, real character-frame vignettes. No animation in Lite/reduced-motion. */
+.lore-vignette{position:absolute;left:4%;bottom:5%;width:39%;z-index:2;pointer-events:none;text-align:center}
+.lore-vignette:before{content:"";position:absolute;inset:18% -4% 10%;background:radial-gradient(ellipse at 50% 72%,#0a171b88,transparent 68%);z-index:-1}
+.lore-actors{aspect-ratio:2/1;background-size:2000% 100%;background-repeat:no-repeat;background-position:0 0;image-rendering:pixelated;animation:lore-actors 3.2s steps(20,end) infinite}
+@keyframes lore-actors{to{background-position:105.2631579% 0}}
+#lore-vignette-label{display:inline-block;max-width:100%;padding:.12rem .45rem;border:1px solid #d0ad6d66;border-radius:3px;background:#152629dd;color:#f6e1b9;font:600 clamp(.48rem,.8vw,.68rem)/1.3 system-ui,sans-serif;letter-spacing:.05em}
+.lore-static .lore-vignette{display:none}
+.lore-static .lore-actors{animation:none}
+@media(prefers-reduced-motion:reduce){.lore-vignette{display:none}.lore-actors{animation:none}}
