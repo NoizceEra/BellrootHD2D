@@ -17,8 +17,8 @@ ROWS=[
 ('ilex','turtle','705143','e3bd7b','council'),('sapphira','owl','786096','e0c4ae','scribe'),
 ('tern','turtle','4a8780','d3c18a','artisan'),('anise','frog','ad6543','e3c887','merchant'),
 ('flint','frog','805f4b','e2a564','artisan'),('roselle','frog','78955a','efb8c3','garden'),
-('swift','mouse','507a92','c9e1d7','courier'),('myrtle','frog','985a76','f3d3ae','merchant'),
-('yarrow','owl','625783','e5ce9a','council'),('cask','mouse','84633e','d5b56c','courier'),
+('swift', 'frog','507a92','c9e1d7','courier'),('myrtle','frog','985a76','f3d3ae','merchant'),
+('yarrow','owl','625783','e5ce9a','council'),('cask', 'frog','84633e','d5b56c','courier'),
 ('rime','rat','526780','a6bdc4','watch'),('bramblette','frog','628360','e7c799','scribe'),
 ('lebellia_court','owl','916b52','efca85','council'),('lebellia_exchangehall','frog','b88b55','ead2a3','merchant'),
 ('lebellia_foundry','turtle','5f9294','e8bc78','artisan'),('lebellia_conservatory','frog','75975d','e2c2d0','garden'),
@@ -36,7 +36,58 @@ ROWS=[
 ('service_embassy','frog','78618e','e2c597','council'),
 ('service_exchange','frog','82734a','e8c282','courier'),
 ('service_watch','frog','50677f','b4c7d7','watch'),
-('service_commons','frog','698759','f1d19c','scribe')]
+('service_commons','frog','698759','f1d19c','scribe'),
+('roam_merchant', 'frog', 'b47e49', 'ead09a', 'merchant'),
+('roam_brewer', 'frog', '8b617d', 'f0d4b7', 'merchant'),
+('roam_farmer', 'frog', '84934d', 'e4c284', 'garden'),
+('roam_gatherer', 'frog', '647d91', 'e3cfa8', 'courier'),
+('roam_tinker', 'frog', '84603e', 'e3b36e', 'artisan'),
+('roam_turtle_bracken', 'turtle', '577f70', 'ebc783', 'merchant'),
+('roam_turtle_talla', 'turtle', '806a8e', 'e3cb9a', 'council'),
+('roam_owl_archivist', 'owl', '527c89', 'ddc690', 'scribe'),
+('roam_owl_wayfinder', 'owl', '8b657a', 'e8d1a6', 'courier'),
+('roam_npc_lebellia_nella', 'frog', 'b97674', 'eed8ac', 'merchant'),
+('roam_npc_lebellia_clove', 'frog', 'a6804d', 'e8cb9a', 'courier'),
+('roam_npc_lebellia_skip', 'frog', '578ca5', 'e6cd8b', 'courier'),
+('roam_lebellia_guard_frog', 'frog', '344d68', 'dab46c', 'watch'),
+('roam_lebellia_guard_owl', 'owl', '344d68', 'dab46c', 'watch'),
+('roam_lebellia_guard_turtle', 'turtle', '344d68', 'dab46c', 'watch'),
+('roam_lebellia_guard_rat', 'rat', '344d68', 'dab46c', 'watch'),
+('lebellia_hearth', 'frog', 'a86b66', 'efd2a4', 'merchant'),
+('lebellia_guildhall', 'turtle', '6a738b', 'e9bf80', 'council'),
+('lebellia_archive', 'owl', '826b91', 'f0d9ad', 'scribe'),
+('chorus_harpist', 'frog', '93669e', 'e8cc83', 'scribe'),
+('silk_dancer', 'owl', 'bd799a', 'f2d38f', 'garden'),
+('crown_north_0', 'owl', '829fc2', 'e4cfa0', 'courier'),
+('crown_north_1', 'frog', 'a5a36e', 'e3d9bd', 'garden'),
+('crown_northeast_0', 'frog', '659caa', 'd3e9d8', 'garden'),
+('crown_northeast_1', 'turtle', '8ea878', 'f2cf9d', 'artisan'),
+('crown_southeast_0', 'frog', 'bd9957', 'e9ddb1', 'garden'),
+('crown_southeast_1', 'frog', 'c28b70', 'f1d58c', 'merchant'),
+('crown_south_0', 'frog', '8e7d9f', 'e1bda6', 'watch'),
+('crown_south_1', 'frog', '9a8d72', 'e0ca8b', 'garden'),
+('crown_southwest_0', 'turtle', '759a68', 'eddd9c', 'artisan'),
+('crown_southwest_1', 'frog', 'a06d84', 'd6dba0', 'garden'),
+('crown_west_0', 'frog', 'b77e52', 'd3c2a7', 'merchant'),
+('crown_west_1', 'owl', '738f9c', 'e5cf9e', 'scribe'),
+('crown_northwest_0', 'owl', '9584b3', 'e9d4b8', 'scribe'),
+('crown_northwest_1', 'frog', '787ba2', 'e8d9b1', 'garden'),
+('lebellia_rootwalk_0', 'frog', '748e55', 'e4c791', 'garden'),
+('lebellia_rootwalk_1', 'turtle', 'a5946d', 'ebca9a', 'artisan'),
+('lebellia_silkterrace_0', 'frog', '9679a7', 'ead2b1', 'merchant'),
+('lebellia_silkterrace_1', 'frog', '7c9ea4', 'edcc9d', 'garden'),
+('lebellia_orchard_0', 'frog', 'b38764', 'f0d6a1', 'garden'),
+('lebellia_orchard_1', 'turtle', '9bb56d', 'f2d1a8', 'artisan'),
+('crown_north', 'owl', '789bb7', 'eedfbd', 'courier'),
+('crown_northeast', 'frog', '6daba0', 'e3efbc', 'garden'),
+('crown_southeast', 'frog', 'bba357', 'f7dba6', 'garden'),
+('crown_south', 'frog', '998274', 'd7c8a4', 'watch'),
+('crown_southwest', 'turtle', '729354', 'e4db8c', 'artisan'),
+('crown_west', 'frog', 'bd8a54', 'f5cf85', 'merchant'),
+('crown_northwest', 'owl', '897ba9', 'e3d4ea', 'scribe'),
+('rootwarden', 'turtle', '876b48', 'd4c083', 'courier'),
+('silkweaver', 'owl', '9c77a0', 'e4d5bd', 'scribe'),
+('orchardkeeper', 'frog', '819c58', 'efce85', 'garden')]
 def rgb(h):return tuple(int(h[i:i+2],16) for i in (0,2,4))
 def linear(c):
     x=c/255.;return x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4
@@ -70,7 +121,7 @@ def clothes(rig,kind,cloth,trim,role):
     c=rig['torso'];h=rig['head'];leather=(104,72,49);linen=(235,220,187)
     dark=tuple(int(x*.68) for x in cloth)
     # New dimensional clothing, tailored around each existing anatomy.
-    if kind in ('frog','mouse','rat'):
+    if kind in ('frog','mouse','rat','salamander'):
         a.cone(c,(0,0,.115),.345,.27,.35,cloth)
         a.cone(c,(0,0,-.06),.36,.345,.055,trim)
         a.cone(c,(0,0,.32),.29,.245,.09,dark)
@@ -128,6 +179,7 @@ def build(name,kind,cloth,trim,role):
         old=turtle.P[key].copy();turtle.P[key].update(robe=cloth,trim=trim)
         rig=turtle.build(key);turtle.P[key]=old
     elif kind=='frog':rig=frog()
+    elif kind=='salamander':rig=species.salamander(False)
     else:
         # Rat anatomy derives from the mouse rig but has a longer snout and darker fur.
         rig=species.mouse(False)
@@ -136,10 +188,23 @@ def build(name,kind,cloth,trim,role):
             a.ball(head,(0,-.52,.20),(.055,.045,.045),(79,58,64))
     clothes(rig,kind,cloth,trim,role)
     bpy.context.view_layer.update()
+    animated=name.startswith("roam_") or name in ("chorus_harpist","silk_dancer")
+    pivots={}
+    if animated:
+        pivots={"Torso":rig["torso"],"Head":rig["head"]}
+        for label,parts in (("Leg",rig.get("legs",rig.get("feet",[]))),("Arm",rig.get("arms",rig.get("wings",[])))):
+            for i,part in enumerate(parts):pivots[label+str(i)]=part
+        locations={k:o.matrix_world.translation.copy() for k,o in pivots.items()}
+        by_object={o:k for k,o in pivots.items()}
     # Exclude alternate eyelid poses. Bake transforms and all material hues into one mesh.
     meshes=[o for o in bpy.context.scene.objects if o.type=='MESH' and not o.hide_render]
     bpy.ops.object.select_all(action='DESELECT')
     for obj in meshes:
+        if animated:
+            ancestor=obj.parent
+            while ancestor is not None and ancestor not in by_object:ancestor=ancestor.parent
+            group=obj.vertex_groups.new(name=by_object.get(ancestor,"Torso"))
+            group.add(list(range(len(obj.data.vertices))),1.0,"REPLACE")
         obj.select_set(True)
         world=obj.matrix_world.copy();obj.parent=None;obj.matrix_world=world
     bpy.context.view_layer.objects.active=meshes[0]
@@ -164,9 +229,25 @@ def build(name,kind,cloth,trim,role):
     # One surface, bounded geometry. Preserve vertex colours.
     mod=obj.modifiers.new('Mobile mesh budget','DECIMATE');mod.ratio=min(1.,6500/max(1,len(mesh.polygons)*2))
     bpy.ops.object.modifier_apply(modifier=mod.name)
+    if animated:
+        arm_data=bpy.data.armatures.new("CitizenRig")
+        arm=bpy.data.objects.new("CitizenRig",arm_data)
+        bpy.context.collection.objects.link(arm)
+        bpy.context.view_layer.objects.active=arm
+        arm.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        for key,loc in locations.items():
+            bone=arm_data.edit_bones.new(key)
+            bone.head=Vector((loc.x*factor,loc.y*factor,(loc.z-zmin)*factor))
+            bone.tail=bone.head+Vector((0,0,.2))
+            if key.startswith("Arm") or key=="Head":bone.parent=arm_data.edit_bones["Torso"]
+        bpy.ops.object.mode_set(mode="OBJECT")
+        obj.parent=arm
+        mod=obj.modifiers.new("CitizenSkin","ARMATURE");mod.object=arm
+        obj.select_set(True);arm.select_set(True)
     bpy.ops.export_scene.gltf(filepath=str(OUT/(name+'.glb')),export_format='GLB',use_selection=True,export_yup=True,export_materials='EXPORT',export_normals=True)
     obj.data.calc_loop_triangles()
-    return dict(id=name,species=kind,role=role,triangles=len(obj.data.loop_triangles),bytes=(OUT/(name+'.glb')).stat().st_size)
+    return dict(id=name,species=kind,role=role,animated=animated,triangles=len(obj.data.loop_triangles),bytes=(OUT/(name+'.glb')).stat().st_size)
 selected=set(sys.argv[sys.argv.index('--')+1:]) if '--' in sys.argv else set()
 results=[]
 previous={r['id']:r for r in json.loads((OUT/'manifest.json').read_text())} if selected and (OUT/'manifest.json').exists() else {}

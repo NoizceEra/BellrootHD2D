@@ -392,3 +392,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ### Lebellia species 3D pilot
 - 33 Blender-built models for stationary civic residents, verified Standard and Lite ward contracts; walking rigs and mobile art parity open. See docs/LEBELLIA_SPECIES_3D_PILOT.md.
+
+
+### Lebellia complete NPC 3D roster
+- 127/127 Standard NPCs across capital, interiors, Crownlands, 61 skeletal actor instances; 587 Standard + 130 Lite strict checks passed. See docs/LEBELLIA_ALL_NPCS_3D.md. Browser/device and multiplayer release gates remain.

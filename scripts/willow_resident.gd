@@ -91,6 +91,11 @@ func _process(delta:float)->void:
 	var moving:=position-previous
 	var walking:=moving.length_squared()>.000001
 	if walking:facing=Pixel.dir_from(Vector2(moving.x,moving.z))
+	if has_node("Citizen3D"):
+		var reduced:=false
+		var g:Node=player.get("game")
+		if is_instance_valid(g):reduced=bool(g.options.get("reduced_motion",false))
+		preload("res://scripts/capital_species_3d.gd").pose(self,float(facing)*PI/4.0,elapsed,walking,reduced)
 	tick-=delta
 	if tick>0.0:return
 	tick=.12 if ecosystem else .20

@@ -96,6 +96,7 @@ func actor(p:Node3D,sheet:String,x:float,index:int)->void:
 	for i in 4:f.append(Hero.sheet_frame(sheet,0,i))
 	n.texture=f[0]
 	p.add_child(n)
+	if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(n,"roam_"+sheet)
 	actors.append(n);poses.append(f)
 func build()->void:
 	for i in Daily.COLORS[region].size():mats.append(P.material(Color(Daily.COLORS[region][i]),.16 if i==3 else 0.0))
@@ -120,6 +121,7 @@ func tick(seconds:float,reduced:bool)->void:
 		var a:=actors[i]
 		if not reduced and is_instance_valid(viewer) and a.global_position.distance_squared_to(viewer.global_position)>225:continue
 		a.texture=poses[i][0 if reduced else posmod(int(seconds*2.0+i*1.3),4)]
+		if region=="lebellia":preload("res://scripts/capital_species_3d.gd").pose(a,0,seconds+i,false,reduced)
 	for i in flags.size():
 		flags[i].rotation.z=flag_rotations[i]+(0.0 if reduced else .09*sin(seconds*.9+i))
 func _process(delta:float)->void:

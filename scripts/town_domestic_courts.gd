@@ -73,6 +73,7 @@ func resident(sheet:String,visitor:bool)->void:
 	var f:=H.sheet_frame(sheet,0,0)
 	s.texture=f
 	add_child(s)
+	if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(s,"roam_"+sheet)
 	residents.append(s);idle.append(f)
 	var routes:Array=[]
 	for direction in [Pixel.dir_from(Vector2(1,0)),Pixel.dir_from(Vector2(-1,0))]:
@@ -128,6 +129,8 @@ func sample(seconds:float)->Vector2:
 func tick(seconds:float,reduced:bool)->void:
 	var s:=sample(seconds) if not reduced else Vector2(-.65,0)
 	residents[0].position.x=s.x
+	if region=="lebellia":
+		preload("res://scripts/capital_species_3d.gd").pose(residents[0],PI*.5*s.y,seconds,s.y!=0,reduced)
 	residents[0].texture=idle[0] if s.y==0 else walk_frames[0][0 if s.y>0 else 1][posmod(int(seconds*5.0),4)]
 	for i in cloth.size():cloth[i].rotation.z=cloth_base[i]+(0.0 if reduced else .08*sin(seconds*.75+i))
 func _process(delta:float)->void:

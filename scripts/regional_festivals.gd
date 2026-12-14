@@ -61,6 +61,7 @@ func performer(id:String,x:float)->void:
 		pose.append(f)
 	actor.texture=pose[0]
 	add_child(actor);actors.append(actor);frames.append(pose)
+	if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(actor,id)
 func build()->void:
 	for i in Daily.COLORS[region].size():mats.append(P.material(Color(Daily.COLORS[region][i]),.15 if i==3 else 0.0))
 	var row:Array=SHOWS[region]
@@ -130,6 +131,7 @@ func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		var a:=actors[i]
 		a.texture=frames[i][0 if reduced else posmod(int(seconds*2.5+i),4)]
+		if region=="lebellia":preload("res://scripts/capital_species_3d.gd").pose(a,0,seconds+i,false,reduced,true)
 		a.rotation.z=0 if reduced else .055*sin(seconds*2.4+i)
 		a.position.y=.08 if reduced else .08+.035*(1.0+sin(seconds*3.0+i))
 	for i in ornaments.size():ornaments[i].rotation.z=baseline[i]+(0 if reduced else .09*sin(seconds*.9+i))

@@ -203,4 +203,5 @@ static func build(world:Node,id:String,lite:bool)->void:
 	actor.texture=load("res://art/crownlands/"+id+".png")
 	actor.pixel_size=H.PIXEL;actor.offset=Vector2(0,H.CELL/2.0-H.FEET);actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED;actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	root.add_child(actor);o.label(root,citizen(id),r[5])
+	preload("res://scripts/capital_species_3d.gd").attach(actor,id)
 	load("res://scripts/lebellia_ring_community.gd").build(root,id,c,lite)

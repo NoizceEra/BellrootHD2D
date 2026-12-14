@@ -30,6 +30,7 @@ static func build(parent:Node3D,id:String,c:Vector3,lite:bool)->void:
 		a.pixel_size=H.PIXEL;a.offset=Vector2(0,H.CELL/2.0-H.FEET)
 		a.billboard=BaseMaterial3D.BILLBOARD_ENABLED;a.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		a.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.add_child(a)
+		preload("res://scripts/capital_species_3d.gd").attach(a,id+"_"+str(i))
 		var l:=Label3D.new();l.text=row[0]+" — "+row[1];l.position=Vector3(0,1.9,0)
 		l.font_size=25;l.pixel_size=.005;l.billboard=BaseMaterial3D.BILLBOARD_ENABLED;l.visibility_range_end=7;n.add_child(l)
 		# Low, rear-facing occupation display, off the central road.

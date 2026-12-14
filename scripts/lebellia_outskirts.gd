@@ -166,6 +166,7 @@ static func build(world:Node,id:String,lite:bool)->void:
 	actor.pixel_size=H.PIXEL;actor.offset=Vector2(0,H.CELL/2.0-H.FEET)
 	actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED;actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	root.add_child(actor)
+	preload("res://scripts/capital_species_3d.gd").attach(actor,str(d.sheet))
 	label(root,citizen(id),d.person)
 	if id=="lebellia_rootwalk":load("res://scripts/lebellia_ring.gd").rootwalk_markers(root)
 	load("res://scripts/lebellia_ring_community.gd").build(root,id,c,lite)

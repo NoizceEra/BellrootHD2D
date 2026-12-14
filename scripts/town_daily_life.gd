@@ -145,6 +145,7 @@ func build()->void:
 			poses.append(f)
 		actor.texture=poses[0]
 		scene.add_child(actor)
+		if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(actor,"roam_"+str(row[2]))
 		sprites.append(actor);frames.append(poses)
 		var label:=Label3D.new()
 		label.text=row[1]
@@ -159,6 +160,7 @@ func tick(seconds:float,reduced:bool)->void:
 		var n:=sprites[i]
 		if is_instance_valid(viewer) and n.global_position.distance_squared_to(viewer.global_position)>225.0:continue
 		n.texture=frames[i][0 if reduced else int(seconds*2.4+i*1.7)%4]
+		if region=="lebellia":preload("res://scripts/capital_species_3d.gd").pose(n,0,seconds+i,false,reduced,true)
 	for i in ornaments.size():
 		var n:=ornaments[i]
 		n.position=origins[i]+Vector3(0,0 if reduced else .035*sin(seconds*.8+i),0)

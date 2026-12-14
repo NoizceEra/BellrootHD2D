@@ -145,6 +145,8 @@ static func _resident(world: Node, id: String, pos: Vector3, name: String, node_
 	label.position=Vector3(0,2.1,0)
 	sprite.add_child(label)
 	sprite.sign=label
+	if node_id.begins_with("lebellia_") and not stops.is_empty():
+		preload("res://scripts/capital_species_3d.gd").attach(sprite,"roam_"+id)
 
 static func _vigil(world:Node,mats:Dictionary)->void:
 	Cloud._landmark_label(world,FESTIVAL+Vector3(0,1.8,0),"Lantern Vigil")

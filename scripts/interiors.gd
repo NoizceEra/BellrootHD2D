@@ -501,6 +501,8 @@ static func _capital_room(world:Node,id:String,c:Vector3)->void:
 	var resident:=load("res://scripts/willowmere.gd")
 	var sheet:String="brewer" if id=="lebellia_hearth" else ("turtle_talla" if id=="lebellia_guildhall" else "owl_archivist")
 	resident._resident(world,sheet,capital_host_spot(id),"Innkeeper" if id=="lebellia_hearth" else "Resident steward","CapitalRoomHost")
+	var host:=world.get_node_or_null("CapitalRoomHost") as Sprite3D
+	if host!=null:preload("res://scripts/capital_species_3d.gd").attach(host,id)
 
 
 static func build(world: Node) -> void:

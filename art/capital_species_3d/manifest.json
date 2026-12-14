@@ -43,10 +43,11 @@
   },
   {
     "id": "swift",
-    "species": "mouse",
+    "species": "frog",
     "role": "courier",
-    "triangles": 6096,
-    "bytes": 207556
+    "animated": false,
+    "triangles": 6018,
+    "bytes": 201604
   },
   {
     "id": "myrtle",
@@ -64,10 +65,11 @@
   },
   {
     "id": "cask",
-    "species": "mouse",
+    "species": "frog",
     "role": "courier",
-    "triangles": 6096,
-    "bytes": 207556
+    "animated": false,
+    "triangles": 6018,
+    "bytes": 201564
   },
   {
     "id": "rime",
@@ -229,5 +231,413 @@
     "role": "scribe",
     "triangles": 6018,
     "bytes": 201616
+  },
+  {
+    "id": "roam_merchant",
+    "species": "frog",
+    "role": "merchant",
+    "animated": true,
+    "triangles": 6012,
+    "bytes": 277468
+  },
+  {
+    "id": "roam_brewer",
+    "species": "frog",
+    "role": "merchant",
+    "animated": true,
+    "triangles": 6012,
+    "bytes": 277472
+  },
+  {
+    "id": "roam_farmer",
+    "species": "frog",
+    "role": "garden",
+    "animated": true,
+    "triangles": 6034,
+    "bytes": 280036
+  },
+  {
+    "id": "roam_gatherer",
+    "species": "frog",
+    "role": "courier",
+    "animated": true,
+    "triangles": 6018,
+    "bytes": 277568
+  },
+  {
+    "id": "roam_tinker",
+    "species": "frog",
+    "role": "artisan",
+    "animated": true,
+    "triangles": 6050,
+    "bytes": 281660
+  },
+  {
+    "id": "roam_turtle_bracken",
+    "species": "turtle",
+    "role": "merchant",
+    "animated": true,
+    "triangles": 5988,
+    "bytes": 294224
+  },
+  {
+    "id": "roam_turtle_talla",
+    "species": "turtle",
+    "role": "council",
+    "animated": true,
+    "triangles": 5988,
+    "bytes": 298320
+  },
+  {
+    "id": "roam_owl_archivist",
+    "species": "owl",
+    "role": "scribe",
+    "animated": true,
+    "triangles": 6296,
+    "bytes": 322928
+  },
+  {
+    "id": "roam_owl_wayfinder",
+    "species": "owl",
+    "role": "courier",
+    "animated": true,
+    "triangles": 6292,
+    "bytes": 323420
+  },
+  {
+    "id": "roam_npc_lebellia_nella",
+    "species": "frog",
+    "role": "merchant",
+    "animated": true,
+    "triangles": 6012,
+    "bytes": 277484
+  },
+  {
+    "id": "roam_npc_lebellia_clove",
+    "species": "frog",
+    "role": "courier",
+    "animated": true,
+    "triangles": 6018,
+    "bytes": 277576
+  },
+  {
+    "id": "roam_npc_lebellia_skip",
+    "species": "frog",
+    "role": "courier",
+    "animated": true,
+    "triangles": 6018,
+    "bytes": 277704
+  },
+  {
+    "id": "roam_lebellia_guard_frog",
+    "species": "frog",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6034,
+    "bytes": 280048
+  },
+  {
+    "id": "roam_lebellia_guard_owl",
+    "species": "owl",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6288,
+    "bytes": 324808
+  },
+  {
+    "id": "roam_lebellia_guard_turtle",
+    "species": "turtle",
+    "role": "watch",
+    "animated": true,
+    "triangles": 5996,
+    "bytes": 298688
+  },
+  {
+    "id": "roam_lebellia_guard_rat",
+    "species": "rat",
+    "role": "watch",
+    "animated": true,
+    "triangles": 6098,
+    "bytes": 288944
+  },
+  {
+    "id": "lebellia_hearth",
+    "species": "frog",
+    "role": "merchant",
+    "animated": false,
+    "triangles": 6012,
+    "bytes": 201496
+  },
+  {
+    "id": "lebellia_guildhall",
+    "species": "turtle",
+    "role": "council",
+    "animated": false,
+    "triangles": 5988,
+    "bytes": 215872
+  },
+  {
+    "id": "lebellia_archive",
+    "species": "owl",
+    "role": "scribe",
+    "animated": false,
+    "triangles": 6296,
+    "bytes": 233164
+  },
+  {
+    "id": "chorus_harpist",
+    "species": "frog",
+    "role": "scribe",
+    "animated": true,
+    "triangles": 6018,
+    "bytes": 277696
+  },
+  {
+    "id": "silk_dancer",
+    "species": "owl",
+    "role": "garden",
+    "animated": true,
+    "triangles": 6288,
+    "bytes": 324088
+  },
+  {
+    "id": "crown_north_0",
+    "species": "owl",
+    "role": "courier",
+    "animated": false,
+    "triangles": 6292,
+    "bytes": 233620
+  },
+  {
+    "id": "crown_north_1",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203300
+  },
+  {
+    "id": "crown_northeast_0",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203304
+  },
+  {
+    "id": "crown_northeast_1",
+    "species": "turtle",
+    "role": "artisan",
+    "animated": false,
+    "triangles": 6006,
+    "bytes": 214000
+  },
+  {
+    "id": "crown_southeast_0",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203260
+  },
+  {
+    "id": "crown_southeast_1",
+    "species": "frog",
+    "role": "merchant",
+    "animated": false,
+    "triangles": 6012,
+    "bytes": 201456
+  },
+  {
+    "id": "crown_south_0",
+    "species": "frog",
+    "role": "watch",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203296
+  },
+  {
+    "id": "crown_south_1",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203212
+  },
+  {
+    "id": "crown_southwest_0",
+    "species": "turtle",
+    "role": "artisan",
+    "animated": false,
+    "triangles": 6006,
+    "bytes": 214044
+  },
+  {
+    "id": "crown_southwest_1",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203304
+  },
+  {
+    "id": "crown_west_0",
+    "species": "frog",
+    "role": "merchant",
+    "animated": false,
+    "triangles": 6012,
+    "bytes": 201496
+  },
+  {
+    "id": "crown_west_1",
+    "species": "owl",
+    "role": "scribe",
+    "animated": false,
+    "triangles": 6296,
+    "bytes": 233204
+  },
+  {
+    "id": "crown_northwest_0",
+    "species": "owl",
+    "role": "scribe",
+    "animated": false,
+    "triangles": 6296,
+    "bytes": 233252
+  },
+  {
+    "id": "crown_northwest_1",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203304
+  },
+  {
+    "id": "lebellia_rootwalk_0",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203264
+  },
+  {
+    "id": "lebellia_rootwalk_1",
+    "species": "turtle",
+    "role": "artisan",
+    "animated": false,
+    "triangles": 6006,
+    "bytes": 214048
+  },
+  {
+    "id": "lebellia_silkterrace_0",
+    "species": "frog",
+    "role": "merchant",
+    "animated": false,
+    "triangles": 6012,
+    "bytes": 201504
+  },
+  {
+    "id": "lebellia_silkterrace_1",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203352
+  },
+  {
+    "id": "lebellia_orchard_0",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203348
+  },
+  {
+    "id": "lebellia_orchard_1",
+    "species": "turtle",
+    "role": "artisan",
+    "animated": false,
+    "triangles": 6006,
+    "bytes": 214000
+  },
+  {
+    "id": "crown_north",
+    "species": "owl",
+    "role": "courier",
+    "animated": false,
+    "triangles": 6292,
+    "bytes": 233576
+  },
+  {
+    "id": "crown_northeast",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203260
+  },
+  {
+    "id": "crown_southeast",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203348
+  },
+  {
+    "id": "crown_south",
+    "species": "frog",
+    "role": "watch",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203248
+  },
+  {
+    "id": "crown_southwest",
+    "species": "turtle",
+    "role": "artisan",
+    "animated": false,
+    "triangles": 6006,
+    "bytes": 214000
+  },
+  {
+    "id": "crown_west",
+    "species": "frog",
+    "role": "merchant",
+    "animated": false,
+    "triangles": 6012,
+    "bytes": 201492
+  },
+  {
+    "id": "crown_northwest",
+    "species": "owl",
+    "role": "scribe",
+    "animated": false,
+    "triangles": 6296,
+    "bytes": 233208
+  },
+  {
+    "id": "rootwarden",
+    "species": "turtle",
+    "role": "courier",
+    "animated": false,
+    "triangles": 5990,
+    "bytes": 212576
+  },
+  {
+    "id": "silkweaver",
+    "species": "owl",
+    "role": "scribe",
+    "animated": false,
+    "triangles": 6296,
+    "bytes": 233248
+  },
+  {
+    "id": "orchardkeeper",
+    "species": "frog",
+    "role": "garden",
+    "animated": false,
+    "triangles": 6034,
+    "bytes": 203300
   }
 ]
