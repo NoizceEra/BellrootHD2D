@@ -3,6 +3,7 @@ extends Node3D
 const P=preload("res://scripts/underroot/props.gd")
 const Hero=preload("res://scripts/hero.gd")
 const Daily=preload("res://scripts/town_daily_life.gd")
+const CivicPose=preload("res://scripts/civic_performance.gd")
 # [id,title,style,x,z,first sheet,second sheet]
 const PLACES={
  "chimecross":[["produce","Orchard Exchange","produce",-10,-15,"farmer","merchant"],["porch","Patchwork Court","cloth",-17,3,"brewer","gatherer"]],
@@ -97,6 +98,10 @@ func actor(p:Node3D,sheet:String,x:float,index:int)->void:
 	n.texture=f[0]
 	p.add_child(n)
 	if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(n,"roam_"+sheet)
+	n.set_meta("civic_sheet",sheet)
+	n.set_meta("civic_side",index)
+	n.set_meta("civic_place",get_child_count()-1)
+	f[0]=n.texture
 	actors.append(n);poses.append(f)
 func build()->void:
 	for i in Daily.COLORS[region].size():mats.append(P.material(Color(Daily.COLORS[region][i]),.16 if i==3 else 0.0))
@@ -120,8 +125,12 @@ func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		var a:=actors[i]
 		if not reduced and is_instance_valid(viewer) and a.global_position.distance_squared_to(viewer.global_position)>225:continue
-		a.texture=poses[i][0 if reduced else posmod(int(seconds*2.0+i*1.3),4)]
-		if region=="lebellia":preload("res://scripts/capital_species_3d.gd").pose(a,0,seconds+i,false,reduced)
+		if reduced:
+			a.texture=poses[i][0];a.set_meta("civic_activity",0)
+		else:
+			var sample:=CivicPose.conversation(seconds,int(a.get_meta("civic_place")),int(a.get_meta("civic_side")),not lite_mode)
+			CivicPose.apply(a,str(a.get_meta("civic_sheet")),sample)
+
 	for i in flags.size():
 		flags[i].rotation.z=flag_rotations[i]+(0.0 if reduced else .09*sin(seconds*.9+i))
 func _process(delta:float)->void:

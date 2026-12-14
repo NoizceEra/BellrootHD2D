@@ -2,6 +2,7 @@ extends Node3D
 ## Twelve civic pockets, one per capital ward; no new network, collision or economy authority.
 const P=preload("res://scripts/underroot/props.gd")
 const H=preload("res://scripts/hero.gd")
+const CivicPose=preload("res://scripts/civic_performance.gd")
 const CENTER:=Vector3(420,0,0)
 # ward, title, local position, resident, costume, work, speech, palette accent
 const WARDS=[
@@ -95,7 +96,17 @@ func build()->void:
 func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		if not reduced and is_instance_valid(viewer) and actors[i].global_position.distance_squared_to(viewer.global_position)>225:continue
-		actors[i].texture=frames[i][0 if reduced else posmod(int(seconds*2.2+i),4)]
+		var actor:=actors[i]
+		if reduced:
+			actor.texture=frames[i][0];actor.set_meta("civic_activity",0)
+		else:
+			var facing_visitor:=-1
+			if is_instance_valid(viewer):
+				var offset:=viewer.global_position-actor.global_position
+				if offset.length_squared()<=5.0625 and offset.length_squared()>.0025:
+					facing_visitor=Pixel.dir_from(Vector2(offset.x,offset.z))
+			CivicPose.apply(actor,str(WARDS[i][4]),CivicPose.work(seconds,i,5,facing_visitor))
+
 		flags[i].rotation.z=0.0 if reduced else .065*sin(seconds*.8+i)
 func _process(delta:float)->void:
 	clock+=delta;elapsed+=delta

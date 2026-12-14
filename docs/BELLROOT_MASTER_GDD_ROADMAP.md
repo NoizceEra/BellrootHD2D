@@ -432,3 +432,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ## Dec 14 — Royal interiors and woodland/marsh scores
 19 Blender furnishings, 11 unique room textiles, 22 reused heraldic decorations, two original scores; 844 final targeted checks passed. See docs/LIVING_WORLD_HOURLY_2026_12_14.md. Full campaign and browser acceptance open.
+
+
+## Dec 14 — Civic performance refinement
+Ten commons, fifteen work scenes and twelve Lebellia ward workers gain directional activity and social pose cycles; 7806 targeted checks passed. See docs/LIVING_WORLD_HOURLY_2026_12_14.md. Full campaign certification open.

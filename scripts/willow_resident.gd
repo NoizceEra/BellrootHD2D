@@ -95,14 +95,15 @@ func _process(delta:float)->void:
 	if tick>0.0:return
 	tick=.12 if ecosystem else .20
 	var col:=4+int(elapsed*7.0)%6 if walking else int(elapsed*3.0)%4
-	var key:="%d/%d"%[facing,col]
+	var reduced:=false
+	if has_meta("capital_model_id"):
+		var g:Node=player.get("game")
+		if is_instance_valid(g):reduced=bool(g.options.get("reduced_motion",false))
+	var selected:=0 if reduced else col
+	var key:="%d/%d/%s"%[facing,selected,str(reduced)]
 	if key!=last_frame:
-		if has_meta("capital_model_id"):
-			var reduced:=false
-			var g:Node=player.get("game")
-			if is_instance_valid(g):reduced=bool(g.options.get("reduced_motion",false))
-			if not preload("res://scripts/capital_species_3d.gd").select_frame(self,facing,0 if reduced else col):
-				texture=Hero.sheet_frame(sheet_id,facing,col)
-		else:texture=Hero.sheet_frame(sheet_id,facing,col)
+		if not preload("res://scripts/capital_species_3d.gd").select_frame(self,facing,selected):
+			texture=Hero.sheet_frame(sheet_id,facing,selected)
 		last_frame=key
+
 	if is_instance_valid(sign):sign.position=Vector3(0,2.1,0)

@@ -1,6 +1,7 @@
 extends Node3D
 ## Town-owned, noninteractive work scenes. No collision, loot or server authority.
 const P=preload("res://scripts/underroot/props.gd")
+const CivicPose=preload("res://scripts/civic_performance.gd")
 const CENTRES={"chimecross":Vector3.ZERO,"lebellia":Vector3(420,0,0),"willowmere":Vector3(-100,0,-75),"cloudgrove":Vector3(30,0,-170),"underroot":Vector3.ZERO}
 # [id, label, sheet, style, local x, local z, actor in Lite]
 const SCENES={
@@ -146,6 +147,8 @@ func build()->void:
 		actor.texture=poses[0]
 		scene.add_child(actor)
 		if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(actor,"roam_"+str(row[2]))
+		actor.set_meta("civic_sheet",str(row[2]))
+		poses[0]=actor.texture
 		sprites.append(actor);frames.append(poses)
 		var label:=Label3D.new()
 		label.text=row[1]
@@ -158,9 +161,12 @@ func build()->void:
 func tick(seconds:float,reduced:bool)->void:
 	for i in sprites.size():
 		var n:=sprites[i]
-		if is_instance_valid(viewer) and n.global_position.distance_squared_to(viewer.global_position)>225.0:continue
-		n.texture=frames[i][0 if reduced else int(seconds*2.4+i*1.7)%4]
-		if region=="lebellia":preload("res://scripts/capital_species_3d.gd").pose(n,0,seconds+i,false,reduced,true)
+		if not reduced and is_instance_valid(viewer) and n.global_position.distance_squared_to(viewer.global_position)>225.0:continue
+		if reduced:
+			n.texture=frames[i][0];n.set_meta("civic_activity",0)
+		else:
+			CivicPose.apply(n,str(n.get_meta("civic_sheet")),CivicPose.work(seconds,i,6))
+
 	for i in ornaments.size():
 		var n:=ornaments[i]
 		n.position=origins[i]+Vector3(0,0 if reduced else .035*sin(seconds*.8+i),0)
