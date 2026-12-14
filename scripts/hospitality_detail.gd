@@ -38,3 +38,29 @@ static func rug(world:Node,id:String,c:Vector3)->bool:
 	n.material_override=mat;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.position=c+Vector3(0,.036,.3);world.add_child(n)
 	return true
+
+const GARDEN_THEME={"chimecross":"woodland","lebellia":"royal","cloudgrove":"sky","willowmere":"marsh","underroot":"root"}
+static func architecture(parent:Node3D,id:String,at:Vector3,yaw:float=0.0)->Node3D:
+	var n:=Model.prop(parent,id,at,1.0,yaw,"hospitality_architecture")
+	if n!=null:
+		n.remove_meta("capital_environment_id")
+		n.set_meta("hospitality_architecture",id)
+	return n
+static func wall_details(world:Node,id:String,c:Vector3)->bool:
+	if not ROOMS.has(id):return false
+	var theme:String=ROOMS[id]
+	# All new wall ornamentation is cosmetic and confined to wall margins.
+	for x in [-1.8,1.8]:
+		architecture(world,"shelf_"+theme,c+Vector3(x,1.9 if theme=="royal" else .94,-4.38))
+		if theme!="royal":
+			architecture(world,"panel_"+theme,c+Vector3(x,1.86,-4.38))
+	if theme=="royal":
+		for side in [-1.0,1.0]:
+			architecture(world,"panel_"+theme,c+Vector3(side*5.91,1.02,.8),-side*PI/2.0)
+	return true
+static func garden(parent:Node3D,region:String,lite:bool)->void:
+	var theme:String=GARDEN_THEME[region]
+	# Rear edge of the existing public gathering pocket, clear of actor positions.
+	architecture(parent,"garden_"+theme,Vector3(0,0,-.70))
+	if not lite:
+		architecture(parent,"garden_"+theme,Vector3(-.60,0,-.67))

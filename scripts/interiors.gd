@@ -461,9 +461,10 @@ static func _capital_room(world:Node,id:String,c:Vector3)->void:
 		world._box(c+Vector3(x,.08,2.9),Vector3(1.8,.03,1.5),mat)
 	if id=="lebellia_hearth":
 		# Warm decorative hearth on the far side, teacups and benches; no shop.
-		world._box(c+Vector3(4.65,.62,-3.52),Vector3(1.7,1.22,1.25),dark)
-		world._box(c+Vector3(4.65,.48,-2.86),Vector3(1.08,.62,.06),world._glow(Color("eaa15f"),1.1))
-		world._box(c+Vector3(4.65,1.31,-3.48),Vector3(1.92,.17,1.32),wood)
+		if preload("res://scripts/hospitality_detail.gd").architecture(world,"hearth_royal",c+Vector3(4.65,0,-3.52))==null:
+			world._box(c+Vector3(4.65,.62,-3.52),Vector3(1.7,1.22,1.25),dark)
+			world._box(c+Vector3(4.65,.48,-2.86),Vector3(1.08,.62,.06),world._glow(Color("eaa15f"),1.1))
+			world._box(c+Vector3(4.65,1.31,-3.48),Vector3(1.92,.17,1.32),wood)
 		world._prop(load("res://art/models/logs.glb"),c+Vector3(3.4,0,-3.25),.45)
 		for z in [.36,2.02]:
 			world._box(c+Vector3(2.6,.42,z),Vector3(1.25,.12,.34),wood)
@@ -568,8 +569,9 @@ static func _room(world: Node, id: String) -> void:
 		world._light(c + Vector3(x, 2.4, 0.4), Color("ffbe70"), 1.7, 7.5, false)
 	if LIST[id].get("capital_local",false):
 		preload("res://scripts/royal_room_detail.gd").build(world as Node3D,id,c)
-	else:
-		# Generic shelves belong only to non-capital rooms.
+		hospitality.wall_details(world,id,c)
+	elif not hospitality.wall_details(world,id,c):
+		# Generic shelves belong only to other non-capital rooms.
 		for x in [-1.8, 1.8]:
 			world._box(c + Vector3(x, 1.0, -D / 2.0 + 0.3), Vector3(1.3, 0.12, 0.45), m.wood)
 			for n in 4:
@@ -588,6 +590,7 @@ static func _room(world: Node, id: String) -> void:
 				_table(world,c+Vector3(2.6,0,1.2))
 			if kind == "lodge":
 				LodgeLife.furnish(world, id, c)
+			preload("res://scripts/lodging_patrons.gd").attach(world,id,c,preload("res://scripts/lite.gd").on())
 		"store":
 			world._box(c + Vector3(1.6, 0.5, -1.4), Vector3(3.4, 1.0, 0.8), m.wood, true)
 			for p in [Vector3(-4.8, 0.4, -3.2), Vector3(-4.0, 0.4, -3.4), Vector3(-4.6, 1.2, -3.3), Vector3(4.9, 0.4, -3.2), Vector3(4.9, 0.4, 1.8)]:

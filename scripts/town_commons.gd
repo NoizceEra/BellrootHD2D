@@ -54,22 +54,29 @@ func cyl(p:Node3D,at:Vector3,a:float,b:float,h:float,i:int)->MeshInstance3D:
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
 func canopy(p:Node3D)->void:
-	for x in [-.64,.64]:
-		cyl(p,Vector3(x,.61,-.26),.035,.05,1.22,0)
-	box(p,Vector3(0,1.24,-.26),Vector3(1.40,.07,.64),4)
-	if not lite_mode:
-		var pennant:=box(p,Vector3(0,1.10,.08),Vector3(.25,.23,.035),3)
-		flags.append(pennant);flag_rotations.append(pennant.rotation.z)
+	var theme:String=Hospitality.GARDEN_THEME[region]
+	if Hospitality.architecture(p,"canopy_"+theme,Vector3.ZERO)==null:
+		for x in [-.64,.64]:
+			cyl(p,Vector3(x,.61,-.26),.035,.05,1.22,0)
+		box(p,Vector3(0,1.24,-.26),Vector3(1.40,.07,.64),4)
+
 func make_place(p:Node3D,style:String,id:String)->void:
 	# Ground textile marks an occupied pocket without changing physics.
 	box(p,Vector3(0,.022,0),Vector3(1.50,.035,1.12),1)
 	if style in ["produce","cloth","ribbons"]:canopy(p)
 	var model_id:String=Hospitality.COMMONS[region][id]
 	Hospitality.prop(p,model_id,Vector3.ZERO)
+	Hospitality.garden(p,region,lite_mode)
+	# A low ornamental lantern on the rear margin, outside the citizen positions.
+	var lantern:=preload("res://scripts/lebellia_environment.gd").prop(p,"lantern_pair",Vector3(.60,0,-.72),.58,0.0,"hospitality")
+	if lantern!=null:
+		lantern.remove_meta("capital_environment_id")
+		lantern.set_meta("commons_lantern",true)
+
 	if style in ["cloth","ribbons"]:
 		for i in (2 if lite_mode else 4):
 			var x:float=-.42+.28*i
-			var fabric:=box(p,Vector3(x,.86,-.22),Vector3(.19,.53,.035),2 if i%2==0 else 3)
+			var fabric:=box(p,Vector3(x,.91,-.43),Vector3(.19,.53,.035),2 if i%2==0 else 3)
 			flags.append(fabric);flag_rotations.append(fabric.rotation.z)
 	if id in ["netters","supper"]:
 		p.set_meta("civic_sound_style","dining")
