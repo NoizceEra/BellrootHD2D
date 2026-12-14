@@ -115,13 +115,28 @@ def main():
     entry = output / "index.html"
     html = entry.read_text(encoding="utf-8")
     marker = "'wss://bellroot-coop-alpha.onrender.com/world'"
-    if html.count(marker) != 1:
+    # Dedicated isolated playtest branch: fail closed if its exact local-only
+    # launch/auth contract changes. Never substitute a world endpoint here.
+    isolated_marker = "const soloQA = true; // dedicated isolated build, not a query-switch on production"
+    isolated = html.count(isolated_marker) == 1
+    if isolated:
+        required = (
+            "const worldEndpoint = ''; // isolated preview: no shared-world transport",
+            "const SB_URL = ''; // production authentication unavailable in isolated preview",
+            "const args = []; // standard local game, no QA progression flags or world endpoint",
+            "if (soloQA) return Promise.resolve('');",
+            "if (soloQA) return {ok:false,status:0,body:null};",
+        )
+        if html.count(marker) or not all(html.count(v) == 1 for v in required):
+            raise RuntimeError("Unexpected isolated playtest launch contract")
+        endpoint = ""
+    elif html.count(marker) != 1:
         raise RuntimeError("Unexpected web entry endpoint marker")
     pack_marker = "const optionalPacks = null;"
     if html.count(pack_marker) != 1:
         raise RuntimeError("Unexpected optional pack marker")
     html = html.replace(pack_marker, "const optionalPacks = " + json.dumps(manifest) + ";")
-    entry.write_text(html.replace(marker, json.dumps(endpoint)), encoding="utf-8")
+    entry.write_text(html if isolated else html.replace(marker, json.dumps(endpoint)), encoding="utf-8")
     # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
     # Reserve the video in web/ for a future X/Discord edit, not the landing page.
     for name in ("playtest.css", "playtest-cover.webp", "favicon.ico", "favicon.svg", "social-preview.png", "cloudgrove-discover.webp", "chimecross-discover.webp", "robots.txt", "sitemap.xml", "Bellroot_Vertical_Teaser_01.mp4"):
