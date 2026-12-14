@@ -348,3 +348,7 @@ Nine roadside shelters and background residents in all nine hinterland districts
 ## 2026-12-13 - Wayside Voices
 
 Nine named interactive residents and errands, three limited stock supply baskets, 19 materials/426 Chimes in one-time rewards. 3640 native assertions and 53-room regression passed. Full selftest in progress at checkpoint; not certified. See docs/WAYSIDE_VOICES_2026_12_13.md. Local-only, development branch, release unchanged.
+
+## 2026-12-13 - Domestic Courts
+
+Five public residential garden scenes; ten Standard/five Lite background residents; 128 Standard/94 Lite props. 2756 native assertions and 53-room regression passed. Full selftest result pending at checkpoint; not certified. See docs/DOMESTIC_COURTS_2026_12_13.md. Development branch only.

@@ -117,6 +117,7 @@ static func decorate(parent:Node3D,shift:int,lite:bool=false)->void:
 	preload("res://scripts/settlement_quiet_corner.gd").attach(parent,"underroot",lite)
 	load("res://scripts/town_daily_life.gd").attach(parent,"underroot",lite)
 	load("res://scripts/town_commons.gd").attach(parent,"underroot",lite)
+	load("res://scripts/town_domestic_courts.gd").attach(parent,"underroot",lite)
 static func update_shift(parent:Node3D,shift:int,elapsed:float=0.0,reduced:bool=false)->void:
 	var fauna:=parent.find_child("RegionalFauna_underroot",true,false)
 	if is_instance_valid(fauna):fauna.tick(float(shift)*SHIFT_SECONDS+elapsed,reduced)
@@ -126,6 +127,8 @@ static func update_shift(parent:Node3D,shift:int,elapsed:float=0.0,reduced:bool=
 	if is_instance_valid(work):work.tick(float(shift)*SHIFT_SECONDS+elapsed,reduced)
 	var commons:=parent.find_child("TownCommons_underroot",true,false)
 	if is_instance_valid(commons):commons.tick(float(shift)*SHIFT_SECONDS+elapsed,reduced)
+	var court:=parent.find_child("DomesticCourt_underroot",true,false)
+	if is_instance_valid(court):court.tick(float(shift)*SHIFT_SECONDS+elapsed,reduced)
 	var group:=parent.find_child("RefugeLife",true,false)
 	if not is_instance_valid(group):return
 	for id in PEOPLE:

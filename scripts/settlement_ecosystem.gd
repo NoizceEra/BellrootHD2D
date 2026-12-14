@@ -108,3 +108,4 @@ static func build(w:Node,id:String)->void:
 
 	load("res://scripts/town_daily_life.gd").attach(w as Node3D,id,Lite.on(),quiet_viewer,quiet_hud)
 	load("res://scripts/town_commons.gd").attach(w as Node3D,id,Lite.on(),quiet_viewer,quiet_hud)
+	load("res://scripts/town_domestic_courts.gd").attach(w as Node3D,id,Lite.on(),quiet_viewer,quiet_hud)
