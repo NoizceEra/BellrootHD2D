@@ -340,3 +340,7 @@ Fifteen cosmetic occupational scenes and 15 Standard / 10 Lite background worker
 ## 2026-12-13 - Town Commons
 
 Ten decorative gathering places, 20 Standard/10 Lite citizens and 94 Standard/76 Lite props. Combined daily-life and commons passes: 25 scenes, 35 Standard/20 Lite citizens, 227 Standard/179 Lite props. 1186 native assertions and 53-room regression passed. See docs/TOWN_COMMONS_2026_12_13.md. Isolated development; no hosting change.
+
+## 2026-12-13 - Wayside Life
+
+Nine roadside shelters and background residents in all nine hinterland districts. 4227 native assertions and 53-room regression passed. Full selftest exit 0; 545 PASS lines; 0 FAIL lines; 62.14 seconds. See docs/WAYSIDE_LIFE_2026_12_13.md. Isolated development; production unchanged.
