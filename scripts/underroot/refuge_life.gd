@@ -91,28 +91,11 @@ static func decorate(parent:Node3D,shift:int,lite:bool=false)->void:
 		animal.name="Wildlife_"+id
 		group.add_child(animal)
 		animal.position=WILDLIFE[id]
-		var body:=SphereMesh.new()
-		body.radius=.16
-		body.height=.24
-		body.radial_segments=6 if lite else 10
-		body.rings=3
-		var material:=Props.material(Color("#c8bb8c") if id=="snail" else Color("#83b9a4"))
-		Props.mesh(animal,body,Vector3(0,.16,0),material)
-		match id:
-			"snail":
-				var shell:=SphereMesh.new()
-				shell.radius=.20
-				shell.height=.4
-				shell.radial_segments=8
-				shell.rings=4
-				Props.mesh(animal,shell,Vector3(-.1,.27,0),Props.material(Color("#ad805e")))
-			"beetle":
-				for side in [-1,1]:
-					Props.box(animal,Vector3(0,.22,side*.09),Vector3(.28,.12,.14),Props.material(Color("#476a70")))
-			"moth":
-				for side in [-1,1]:
-					var wing:=Props.box(animal,Vector3(side*.18,.16,0),Vector3(.29,.035,.24),Props.material(Color("#e4c995"),.16))
-					wing.rotation.z=side*.28
+		var prop:=preload("res://scripts/lebellia_environment.gd").prop(animal,"wildlife_"+id,Vector3.ZERO,1.0,0.0,"outer_environment")
+		if prop!=null:
+			prop.remove_meta("capital_environment_id")
+			prop.set_meta("outer_heritage_id",id)
+
 	preload("res://scripts/settlement_fauna.gd").attach(parent,"underroot",lite)
 	preload("res://scripts/settlement_quiet_corner.gd").attach(parent,"underroot",lite)
 	load("res://scripts/town_daily_life.gd").attach(parent,"underroot",lite)

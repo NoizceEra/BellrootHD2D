@@ -26,14 +26,11 @@ static func build(n:Node3D,id:String,lite:bool)->void:
 	counter.name="ProvisionCounter"
 	counter.position=S.local(shop)
 	n.add_child(counter)
-	var canvas:=P.material(Color("#c6794a" if id=="great_plains_frontier" else "#8fa578" if id=="briarwood_commons" else "#668c9c"))
-	P.box(counter,Vector3(0,2.0,-1.8),Vector3(4.4,.18,2.7),canvas)
-	for x in [-2.0,2.0]:P.cylinder(counter,Vector3(x,1.0,-1.8),.13,.16,2.0,wood)
-	P.box(counter,Vector3(0,.75,-1.4),Vector3(2.6,.18,.9),wood)
-	for x in [-.75,0.0,.75]:P.cylinder(counter,Vector3(x,.99,-1.4),.18,.22,.3,trim,8)
-	if not lite:
-		P.box(counter,Vector3(2.1,.36,-2),Vector3(.65,.72,.65),wood)
-		P.cylinder(counter,Vector3(-2.1,.43,-2),.34,.4,.86,wood)
+	var themes:Dictionary={"great_plains_frontier":"frontier","great_plains_windgrass":"windgrass","briarwood_commons":"briarwood","highwind_ridge":"highwind"}
+	var prop:=preload("res://scripts/lebellia_environment.gd").prop(counter,"counter_"+str(themes[id]),Vector3(0,0,-1.8),1.0,0.0,"outer_environment")
+	if prop!=null:
+		prop.remove_meta("capital_environment_id")
+		prop.set_meta("outer_heritage_id",id)
 	# Inline sprite avoids dependency cycles with the region builders.
 	var vendor:=Sprite3D.new()
 	vendor.position=Vector3(0,1,-.2)

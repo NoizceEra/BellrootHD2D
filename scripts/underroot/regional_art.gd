@@ -37,9 +37,11 @@ static func dress(parent:Node3D,id:String,lite:bool)->void:
 		var x:float=-14+28.0*float(i)/float(7 if lite else 13)
 		var tile:=P.box(n,Vector3(x,.081,1.5*sin(x*.26)),Vector3(.9,.035,.65),trim)
 		tile.rotation.y=.15*sin(x)
-	# Unique regional ornament: engraved floor studs on the back verge.
+	# Replace identical survey studs with locally authored Blender instruments.
 	for i in (3 if lite else 5):
 		var x:float=-14+28.0*float(i)/float(2 if lite else 4)
 		if absf(x)<2.0:continue
-		var gem:=P.cylinder(n,Vector3(x,.12,-10.3),.17,.32,.24,shine,5)
-		gem.rotation.y=float(i)*.8
+		var prop:=preload("res://scripts/lebellia_environment.gd").prop(n,"machine_"+id.trim_prefix("underroot_"),Vector3(x,0,-10.3),.85,0.0,"outer_environment")
+		if prop!=null:
+			prop.remove_meta("capital_environment_id")
+			prop.set_meta("outer_heritage_id",id)

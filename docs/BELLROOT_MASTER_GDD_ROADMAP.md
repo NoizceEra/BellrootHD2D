@@ -416,3 +416,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ## Dec 14 — Living Universe wave 3
 18 Blender assets; 144/72 streamed biome clusters and 24 arena wall reliefs; 10,471 targeted checks passed. Full campaign and production acceptance open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
+
+
+## Dec 14 — Living Universe wave 4
+15 Blender models; 39/23 native-preview prop instances across 12 Underroot and exterior regions; 1308 targeted checks passed. Exterior density and full campaign acceptance remain open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
