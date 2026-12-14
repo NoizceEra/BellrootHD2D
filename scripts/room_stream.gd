@@ -98,6 +98,21 @@ func update(pos: Vector3)->void:
 		group.queue_free()
 		live.erase(old)
 		unloads+=1
+## Drop inactive room scenes without touching the currently occupied room.
+func trim_inactive()->int:
+	if eager:return 0
+	var count:=0
+	for id in live.keys():
+		if id==current:continue
+		var n:Node=live[id]
+		world.remove_child(n)
+		n.queue_free()
+		live.erase(id)
+		recent.erase(id)
+		count+=1
+	unloads+=count
+	return count
+
 func stats()->Dictionary:
 	var count:=0
 	for group in live.values():

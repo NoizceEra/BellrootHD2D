@@ -87,7 +87,7 @@ static func _staged_move(game:Node,destination:Vector3,fee:int)->void:
 	travel_mark("begin")
 	# Yield before the first expensive resource operation, then one bounded stage per frame.
 	await tree.process_frame
-	var ready:bool=await stream.prepare_capital()
+	var ready:bool=await stream.prepare_capital(source)
 	if ready and is_instance_valid(game) and game.player.alive and game.player.global_position==source:
 		# The existing synchronous movement transaction still owns coin/save rollback.
 		stream.capital_transition=false
@@ -98,8 +98,15 @@ static func _staged_move(game:Node,destination:Vector3,fee:int)->void:
 	else:
 		stream.cancel_capital()
 		travel_mark("failed")
+	if not holds(game.player.global_position):
+		# Restore the source visual working set after cancellation or save rollback.
+		game.world.world_stream.update(game.player.global_position,true)
 	stream.capital_transition=false
 	tree.paused=was_paused
+	if ready and holds(game.player.global_position) and OS.has_feature("web"):
+		await tree.process_frame
+		await RenderingServer.frame_post_draw
+		if is_instance_valid(game) and holds(game.player.global_position):travel_mark("rendered")
 static func route_names(game:Node)->Array:
 	var names:Array=["Chimecross"]
 	for id in game.WAYSTONES:

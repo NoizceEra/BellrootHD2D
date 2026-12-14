@@ -2685,6 +2685,7 @@ func apply_options() -> void:
 		hud.apply_layout()
 
 func _process(delta: float) -> void:
+	if world.region_stream.capital_transition:return
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		# Shared QA uses the fixed server-authored day spot; do not run
 		# local discovery, reward or progression handlers here.

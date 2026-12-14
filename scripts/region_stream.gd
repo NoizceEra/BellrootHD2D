@@ -26,9 +26,20 @@ var cancelled_preparations:=0
 var capital_transition:=false
 var capital_steps_done:=0
 var capital_peak_step_usec:=0
-func prepare_capital()->bool:
+var capital_steps_total:=0
+var capital_trimmed_patches:=0
+var capital_trimmed_rooms:=0
+func prepare_capital(source:Vector3)->bool:
 	if live.has("lebellia"):return true
 	_cancel_cloud()
+	# Allow queued frees to run before constructing the disconnected capital.
+	capital_trimmed_patches=world.world_stream.trim_for_transition()
+	capital_trimmed_rooms=world.room_stream.trim_inactive()
+	preload("res://scripts/hero.gd").release_frame_cache()
+	preload("res://scripts/capital_species_3d.gd").release_cache()
+	await world.get_tree().process_frame
+	await world.get_tree().process_frame
+	if not is_instance_valid(world.game) or not world.game.player.alive or world.game.player.global_position!=source:return false
 	var city=load("res://scripts/lebellia.gd")
 	var group:=Node3D.new()
 	group.name="Region_lebellia"
@@ -37,6 +48,7 @@ func prepare_capital()->bool:
 	var lamp_start:int=world.lamps.size()
 	var steps:Array[Callable]=city.build_steps(world)
 	capital_steps_done=0
+	capital_steps_total=steps.size()
 	capital_peak_step_usec=0
 	for step in steps:
 		var first:=world.get_child_count()
@@ -45,8 +57,16 @@ func prepare_capital()->bool:
 		for n in world.get_children().slice(first):n.reparent(group,true)
 		capital_peak_step_usec=maxi(capital_peak_step_usec,Time.get_ticks_usec()-start)
 		capital_steps_done+=1
-		if OS.has_feature("web") and capital_steps_done%5==0:city.travel_mark("stage")
+		if OS.has_feature("web") and (capital_steps_done%5==0 or capital_steps_done==capital_steps_total):
+			city.travel_mark("stage:%d/%d"%[capital_steps_done,capital_steps_total])
 		await world.get_tree().process_frame
+		if not is_instance_valid(world.game) or not world.game.player.alive or world.game.player.global_position!=source:
+			for lamp in world.lamps.slice(lamp_start):world.lamps.erase(lamp)
+			world.remove_child(group)
+			group.queue_free()
+			steps.clear()
+			preload("res://scripts/capital_species_3d.gd").release_cache()
+			return false
 	if is_instance_valid(world.game) and world.game.underroot_route_allowed():
 		var first:=world.get_child_count()
 		var routes=preload("res://scripts/underroot/routes.gd")

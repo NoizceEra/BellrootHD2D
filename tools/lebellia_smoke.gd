@@ -28,8 +28,14 @@ func _run()->void:
 	check(City.layout().get("districts",[]).size()==12 and City.layout().get("buildings",[]).size()==39,"Twelve wards and 39 buildings")
 	check(not world.region_stream.live.has("lebellia"),"Capital unloaded at startup")
 	game.player.global_position=City.GATE
+	if "--qa-staged-capital" in OS.get_cmdline_user_args():
+		world.world_stream.update(City.GATE,true)
+		world.room_stream.ensure("inn")
+		world.room_stream.ensure("lodge_marsh")
+		check(world.world_stream.live.size()>0 and world.room_stream.live.size()==2,"Source caches populated")
 	check(City.prompt(game).contains("Lebellia"),"Gate interaction exists")
-	check(City.interact(game),"Gate accepts travel")
+	game.interact()
+	check(world.region_stream.capital_transition or City.holds(game.player.global_position),"Actual interaction dispatcher accepts gate travel")
 	if "--qa-staged-capital" in OS.get_cmdline_user_args():
 		check(world.region_stream.capital_transition and game.player.global_position==City.GATE and not world.region_stream.live.has("lebellia"),"Travel waits at origin")
 		check(not City.move(game,City.ARRIVAL),"Duplicate travel blocked")
@@ -37,6 +43,11 @@ func _run()->void:
 			if not world.region_stream.capital_transition:break
 			await process_frame
 		check(world.region_stream.capital_steps_done>=50 and not paused,"Staged capital finished and unpaused")
+		check(world.region_stream.capital_steps_done==world.region_stream.capital_steps_total,"All reported stages completed")
+		check(world.region_stream.capital_trimmed_patches>0 and world.region_stream.capital_trimmed_rooms==2,"Inactive scenery and rooms released before city")
+		check(world.room_stream.live.is_empty(),"No inactive room residency during capital travel")
+		check(world.world_stream.live.is_empty(),"No mainland visual patch overlap at arrival")
+
 		print("CAPITAL_STAGES ",world.region_stream.capital_steps_done," peak_us=",world.region_stream.capital_peak_step_usec)
 	check(City.holds(game.player.global_position),"Travel enters capital")
 	if not world.region_stream.live.has("lebellia"):quit(1);return
@@ -108,7 +119,9 @@ func _run()->void:
 	world.region_stream.update(City.WILLOW_GATE)
 	var willow_root:Node3D=world.region_stream.live.willowmere.root
 	check(willow_root.get_node_or_null("willowmere_ecosystem_00")!=null and willow_root.get_node_or_null("willowmere_ecosystem_03")!=null,"Willowmere local resident circuits streamed")
-	check(City.prompt(game).contains("Lebellia") and City.interact(game),"Willowmere charter passage accepted")
+	check(City.prompt(game).contains("Lebellia"),"Willowmere charter passage prompt")
+	game.interact()
+	check(world.region_stream.capital_transition or City.holds(game.player.global_position),"Actual dispatcher accepts Willowmere charter passage")
 	if "--qa-staged-capital" in OS.get_cmdline_user_args():
 		for i in 240:
 			if not world.region_stream.capital_transition:break
@@ -126,6 +139,21 @@ func _run()->void:
 			await process_frame
 		check(game.player.global_position==City.GATE and not world.region_stream.live.has("lebellia") and not paused,"Failed checkpoint returns to origin")
 		game.save_path=old_save
+		var lamp_count:int=world.lamps.size()
+		var original_save:Dictionary=Save.read(game.save_path)
+		game.player.global_position=City.GATE
+		check(City.interact(game),"Cancellation travel accepted")
+		for i in 90:
+			if world.region_stream.capital_steps_done>=5 and world.get_node_or_null("Region_lebellia")!=null:break
+			await process_frame
+		game.player.global_position=City.RETURN
+		for i in 240:
+			if not world.region_stream.capital_transition:break
+			await process_frame
+		check(not paused and not world.region_stream.live.has("lebellia") and world.get_node_or_null("Region_lebellia")==null,"Interrupted preparation discards partial capital")
+		check(world.lamps.size()==lamp_count,"Partial transition does not leak lamps")
+		check(world.world_stream.live.size()>0,"Source visual patches restored")
+		check(Save.read(game.save_path)==original_save,"Interrupted transition leaves checkpoint unchanged")
 	game.dungeon._move(City.Cloud.landing())
 	var sky_root:Node3D=world.region_stream.live.cloudgrove.root
 	check(sky_root.get_node_or_null("cloudgrove_ecosystem_00")!=null and sky_root.get_node_or_null("cloudgrove_ecosystem_05")!=null,"Cloudgrove local resident circuits streamed")

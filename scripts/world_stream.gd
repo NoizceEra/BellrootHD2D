@@ -107,6 +107,20 @@ func update(pos: Vector3, immediate:=false) -> void:
 		_make(pending.pop_front())
 		built+=1
 	peak_usec=maxi(peak_usec,Time.get_ticks_usec()-start)
+## Only disposable visual batches; physical terrain and story state remain resident.
+func trim_for_transition()->int:
+	if eager_qa:return 0
+	var count:=live.size()
+	for id in live.keys():
+		var n:Node=live[id]
+		parent.remove_child(n)
+		n.queue_free()
+	live.clear()
+	pending.clear()
+	last_center=Vector3.INF
+	unloads+=count
+	return count
+
 func stats() -> Dictionary:
 	var instances:=0
 	for id in live:

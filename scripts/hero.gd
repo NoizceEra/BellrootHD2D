@@ -37,6 +37,10 @@ static func sheet_frame(id: String, dir: int, col: int) -> Texture2D:
 		_frames[key] = t
 	return _frames[key]
 
+## Live sprites and UI retain their own texture references.
+static func release_frame_cache()->void:
+	_frames.clear()
+
 ## Tightly cropped front view for menus and unit frames.
 static func portrait(id: String) -> AtlasTexture:
 	var key := id + "/portrait/" + str(Look.asset_generation if id.begins_with("look:") else 0)
