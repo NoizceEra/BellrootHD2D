@@ -332,3 +332,7 @@ Nine underground ecology profiles, 18 one-time material nodes, three original 40
 ## 2026-12-13 - Living World native stabilization
 
 891 generated asset imports restored in isolated QA checkout. Main/game compile clean, 53-room walkthrough Standard/Lite, 3131 hinterland and 226 audio checks, 217 native interaction/save assertions per mode. See docs/LIVING_WORLD_NATIVE_QA_2026_12_13.md. Full selftest and hosted/device certification open; production HOLD.
+
+## 2026-12-13 - Town Daily Life
+
+Fifteen cosmetic occupational scenes and 15 Standard / 10 Lite background workers across five settlements. 328 Lite and 338 Standard native checks; 53-room Lite regression. See docs/TOWN_DAILY_LIFE_2026_12_13.md. Isolated development only; release candidate unchanged.

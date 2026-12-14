@@ -105,3 +105,5 @@ static func build(w:Node,id:String)->void:
 	dot.material=mat
 	particles.draw_pass_1=dot
 	w.add_child(particles)
+
+	load("res://scripts/town_daily_life.gd").attach(w as Node3D,id,Lite.on(),quiet_viewer,quiet_hud)
