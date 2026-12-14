@@ -114,5 +114,6 @@ static func build(w:Node,id:String,c:Vector3)->void:
 	actor.texture=load("res://art/capital_civic_interiors/"+id+".png")
 	actor.pixel_size=H.PIXEL;actor.offset=Vector2(0,H.CELL/2.0-H.FEET)
 	actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED;actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST;n.add_child(actor)
+	preload("res://scripts/capital_species_3d.gd").attach(actor,id)
 	var title:=Label3D.new();title.text=d[2];title.position=actor.position+Vector3(0,1.9,0)
 	title.font_size=24;title.pixel_size=.005;title.billboard=BaseMaterial3D.BILLBOARD_ENABLED;title.visibility_range_end=6;n.add_child(title)

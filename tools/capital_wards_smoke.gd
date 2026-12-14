@@ -78,7 +78,8 @@ func run()->void:
 		game.interact()
 		check(game.flags==notice_flags,"Notice read-only "+row[0])
 		game.hud.dialog_panel.visible=false
-		check(g.get_child(i).find_children("*","MeshInstance3D",true,false).size()<=30,"Prop budget: pennants and notice")
+		check(g.get_child(i).find_children("*","MeshInstance3D",true,false).size()<=30+(0 if Lite.on() else 1),"Prop budget: pennants, notice and one model")
+		check((not is_instance_valid(g.models[i])) if Lite.on() else (is_instance_valid(g.models[i]) and g.actors[i].modulate.a==0.0),"profile-specific resident representation")
 	for d in layout.districts:check(seen.has(d.id),"covered "+str(d.id))
 	g.viewer=null
 	g.tick(10,false)

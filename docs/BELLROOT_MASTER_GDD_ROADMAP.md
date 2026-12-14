@@ -388,3 +388,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ### Grand Capital final civic wave (2026-12-13)
 - Four more enterable institutions (11 capital total), unique residents and records; 261 civic checks and 61-room traversal passed. See docs/LEBELLIA_GRAND_CAPITAL_FINAL_2026_12_13.md. Full campaign and matched hosting release gates remain open.
+
+
+### Lebellia species 3D pilot
+- 33 Blender-built models for stationary civic residents, verified Standard and Lite ward contracts; walking rigs and mobile art parity open. See docs/LEBELLIA_SPECIES_3D_PILOT.md.

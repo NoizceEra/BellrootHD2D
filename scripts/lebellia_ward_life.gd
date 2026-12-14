@@ -24,6 +24,7 @@ var viewer:Node3D
 var hud:Node
 var actors:Array[Sprite3D]=[]
 var frames:Array=[]
+var models:Array[Node3D]=[]
 var flags:Array[Node3D]=[]
 var mats:Array[StandardMaterial3D]=[]
 var elapsed:=0.0
@@ -125,6 +126,7 @@ func build()->void:
 		for j in 4:
 			var f:=AtlasTexture.new();f.atlas=sheet;f.region=Rect2(j*80,0,80,80);poses.append(f)
 		a.texture=poses[0];p.add_child(a);actors.append(a);frames.append(poses)
+		models.append(preload("res://scripts/capital_species_3d.gd").attach(a,row[4]))
 		var l:=Label3D.new();l.text=row[3]+" — "+row[1];l.position=Vector3(0,1.87,0)
 		l.font_size=25;l.pixel_size=.005;l.billboard=BaseMaterial3D.BILLBOARD_ENABLED;l.visibility_range_end=6.0
 		p.add_child(l)
@@ -140,6 +142,8 @@ func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		if not reduced and is_instance_valid(viewer) and actors[i].global_position.distance_squared_to(viewer.global_position)>225:continue
 		actors[i].texture=frames[i][0 if reduced else posmod(int(seconds*2.2+i),4)]
+		if is_instance_valid(models[i]):
+			models[i].rotation.y=0.0 if reduced else .09*sin(seconds*.7+i)
 		flags[i].rotation.z=0.0 if reduced else .065*sin(seconds*.8+i)
 func _process(delta:float)->void:
 	clock+=delta;elapsed+=delta

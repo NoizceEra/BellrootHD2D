@@ -1,0 +1,233 @@
+[
+  {
+    "id": "ilex",
+    "species": "turtle",
+    "role": "council",
+    "triangles": 5988,
+    "bytes": 215856
+  },
+  {
+    "id": "sapphira",
+    "species": "owl",
+    "role": "scribe",
+    "triangles": 6296,
+    "bytes": 233156
+  },
+  {
+    "id": "tern",
+    "species": "turtle",
+    "role": "artisan",
+    "triangles": 6006,
+    "bytes": 214032
+  },
+  {
+    "id": "anise",
+    "species": "frog",
+    "role": "merchant",
+    "triangles": 6012,
+    "bytes": 201488
+  },
+  {
+    "id": "flint",
+    "species": "frog",
+    "role": "artisan",
+    "triangles": 6050,
+    "bytes": 204484
+  },
+  {
+    "id": "roselle",
+    "species": "frog",
+    "role": "garden",
+    "triangles": 6034,
+    "bytes": 203336
+  },
+  {
+    "id": "swift",
+    "species": "mouse",
+    "role": "courier",
+    "triangles": 6096,
+    "bytes": 207556
+  },
+  {
+    "id": "myrtle",
+    "species": "frog",
+    "role": "merchant",
+    "triangles": 6012,
+    "bytes": 201488
+  },
+  {
+    "id": "yarrow",
+    "species": "owl",
+    "role": "council",
+    "triangles": 6282,
+    "bytes": 232720
+  },
+  {
+    "id": "cask",
+    "species": "mouse",
+    "role": "courier",
+    "triangles": 6096,
+    "bytes": 207556
+  },
+  {
+    "id": "rime",
+    "species": "rat",
+    "role": "watch",
+    "triangles": 6098,
+    "bytes": 209480
+  },
+  {
+    "id": "bramblette",
+    "species": "frog",
+    "role": "scribe",
+    "triangles": 6018,
+    "bytes": 201656
+  },
+  {
+    "id": "lebellia_court",
+    "species": "owl",
+    "role": "council",
+    "triangles": 6282,
+    "bytes": 232728
+  },
+  {
+    "id": "lebellia_exchangehall",
+    "species": "frog",
+    "role": "merchant",
+    "triangles": 6012,
+    "bytes": 201504
+  },
+  {
+    "id": "lebellia_foundry",
+    "species": "turtle",
+    "role": "artisan",
+    "triangles": 6006,
+    "bytes": 214176
+  },
+  {
+    "id": "lebellia_conservatory",
+    "species": "frog",
+    "role": "garden",
+    "triangles": 6034,
+    "bytes": 203308
+  },
+  {
+    "id": "lebellia_embassyhall",
+    "species": "owl",
+    "role": "council",
+    "triangles": 6282,
+    "bytes": 232776
+  },
+  {
+    "id": "lebellia_freighthall",
+    "species": "frog",
+    "role": "courier",
+    "triangles": 6018,
+    "bytes": 201624
+  },
+  {
+    "id": "lebellia_observatory",
+    "species": "turtle",
+    "role": "watch",
+    "triangles": 5996,
+    "bytes": 216008
+  },
+  {
+    "id": "lebellia_posthouse",
+    "species": "frog",
+    "role": "courier",
+    "triangles": 6018,
+    "bytes": 201664
+  },
+  {
+    "id": "service_gate",
+    "species": "turtle",
+    "role": "courier",
+    "triangles": 5990,
+    "bytes": 212532
+  },
+  {
+    "id": "service_guide",
+    "species": "owl",
+    "role": "council",
+    "triangles": 6282,
+    "bytes": 232684
+  },
+  {
+    "id": "service_crown",
+    "species": "turtle",
+    "role": "council",
+    "triangles": 5988,
+    "bytes": 215912
+  },
+  {
+    "id": "service_archive",
+    "species": "owl",
+    "role": "scribe",
+    "triangles": 6296,
+    "bytes": 233252
+  },
+  {
+    "id": "service_guild",
+    "species": "turtle",
+    "role": "watch",
+    "triangles": 5996,
+    "bytes": 215916
+  },
+  {
+    "id": "service_market",
+    "species": "turtle",
+    "role": "merchant",
+    "triangles": 5988,
+    "bytes": 213052
+  },
+  {
+    "id": "service_artisan",
+    "species": "owl",
+    "role": "artisan",
+    "triangles": 6310,
+    "bytes": 235360
+  },
+  {
+    "id": "service_garden",
+    "species": "turtle",
+    "role": "garden",
+    "triangles": 6000,
+    "bytes": 213944
+  },
+  {
+    "id": "service_lodge",
+    "species": "turtle",
+    "role": "merchant",
+    "triangles": 5988,
+    "bytes": 213140
+  },
+  {
+    "id": "service_embassy",
+    "species": "frog",
+    "role": "council",
+    "triangles": 6014,
+    "bytes": 201156
+  },
+  {
+    "id": "service_exchange",
+    "species": "frog",
+    "role": "courier",
+    "triangles": 6018,
+    "bytes": 201664
+  },
+  {
+    "id": "service_watch",
+    "species": "frog",
+    "role": "watch",
+    "triangles": 6034,
+    "bytes": 203340
+  },
+  {
+    "id": "service_commons",
+    "species": "frog",
+    "role": "scribe",
+    "triangles": 6018,
+    "bytes": 201616
+  }
+]
