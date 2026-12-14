@@ -93,21 +93,13 @@ static func facades(w:Node,b:Dictionary,roof:Material,stone:Material,gold:Materi
 	var front:=z+depth/2
 	var wood:Material=w.mats.wood
 	var civic:bool=str(b.district) in ["archive","crown","guild","embassy","watch"]
-	# Window mullions, stone footings, horizontal timber bands and roof cornices.
+	# Street-facing sculpted facade uses the exact original width/height.
+	var facade:=preload("res://scripts/lebellia_environment.gd").prop(w,"facade_"+str(b.district),at(x,front+.025),1.0,0.0,"royal_architecture")
+	if facade!=null:
+		facade.scale=Vector3(width/10.0,h/4.0,1.0)
+		facade.set_meta("royal_facade",str(b.district))
+	# Keep foundations, side elevations and the original independent door.
 	w._box(at(x,z,.22),Vector3(width,.44,depth),stone)
-	for side in [-1.0,1.0]:
-		for yy in [1.45,h*.62]:
-			var wx:float=x+float(side)*width*.29
-			w._box(at(wx,front+.065,yy),Vector3(.8,.95,.10),w.mats.window)
-			w._box(at(wx,front+.12,yy),Vector3(.10,1.0,.09),wood)
-			w._box(at(wx,front+.12,yy),Vector3(.90,.10,.09),wood)
-			w._box(at(wx,front+.15,yy-.52),Vector3(1.05,.13,.28),stone)
-		w._box(at(x+side*(width/2-.25),front+.05,h/2),Vector3(.26,h,.15),wood)
-		w._box(at(x+side*(width/2-.45),z,h-.15),Vector3(.28,.3,depth),gold)
-	w._box(at(x,front+.08,h*.46),Vector3(width,.17,.19),wood)
-	w._box(at(x,front+.08,h-.12),Vector3(width,.19,.19),wood)
-	w._box(at(x,front+.1,1.12),Vector3(1.55,2.2,.16),wood)
-	w._box(at(x,front+.19,2.26),Vector3(1.82,.16,.25),gold)
 	# The side elevations are visible along the broad streets as well.
 	for side in [-1.0,1.0]:
 		var sx:float=x+float(side)*(width/2+.04)
@@ -117,16 +109,14 @@ static func facades(w:Node,b:Dictionary,roof:Material,stone:Material,gold:Materi
 			w._box(at(sx,pz,1.5),Vector3(.10,.92,.74),w.mats.window)
 			w._box(at(sx+float(side)*.07,pz,1.5),Vector3(.10,.96,.09),wood)
 			w._box(at(sx+float(side)*.07,pz,1.5),Vector3(.10,.10,.8),wood)
-	if civic:
-		for off in [-1.15,1.15]:
-			w._cyl(at(x+off,front+.2,1.28),.15,.20,2.55,stone,8)
-			w._box(at(x+off,front+.2,2.62),Vector3(.48,.22,.42),gold)
-		w._box(at(x,front+.16,2.76),Vector3(3.0,.25,.45),stone)
-	else:
+	# Entry trim stays independent of facade scaling.
+	for off in [-.84,.84]:
+		w._cyl(at(x+off,front+.16,1.15),.10,.16,2.30,stone,8)
+	w._box(at(x,front+.15,2.32),Vector3(2.12,.20,.32),gold)
+	if not civic:
 		w._box(at(x+width*.28,z-.4,h+1.5),Vector3(.65,1.5,.62),w.mats.brick)
 		w._box(at(x+width*.28,z-.4,h+2.28),Vector3(.8,.17,.78),stone)
-		var awning:MeshInstance3D=w._box(at(x,front+.42,2.65),Vector3(2.7,.14,1.3),roof)
-		awning.rotation.x=-.16
+
 static func flower_carpet(w:Node)->void:
 	# Two shared meshes, colored per instance, no individual nodes or collision.
 	var stem:=CylinderMesh.new()

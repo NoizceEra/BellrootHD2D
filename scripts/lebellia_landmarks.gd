@@ -105,11 +105,7 @@ static func roof(w:Node,b:Dictionary,mat:Material,stone:Material,gold:Material)-
 				cyl(p,Vector3(i*width*.32,1.2,depth*.25),.45,.62,2.4,stone)
 				cyl(p,Vector3(i*width*.32,2.9,depth*.25),.05,.75,1.1,mat,8)
 			box(p,Vector3(0,2.4,depth*.45),Vector3(1.3,.65,.15),gold)
-	var label:=Label3D.new()
-	label.text=LANDMARKS[id][2];label.font_size=30;label.pixel_size=.006
-	label.position=Vector3(0,-h+2.8,depth*.5+.30)
-	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED;label.visibility_range_end=12
-	p.add_child(label)
+
 ## A tapered curved tube, faceted to match the storybook style. Mesh nodes are batched by path.
 static func tube(parent:Node3D,points:Array[Vector3],radii:Array[float],mat:Material,sides:int=7)->MeshInstance3D:
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)

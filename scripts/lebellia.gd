@@ -161,7 +161,7 @@ static func build(world:Node)->void:
 	for d in data.get("districts",[]):
 		world._box(at(float(d.x),float(d.z),.014),Vector3(float(d.get("width",35)),.028,float(d.get("depth",29))),grass)
 		world._box(at(float(d.x),float(d.z),.019),Vector3(minf(float(d.get("width",35)),10),.038,minf(float(d.get("depth",29)),10)),stone)
-		Cloud._landmark_label(world,at(float(d.x),float(d.z)-3,2.6),str(d.name))
+		Cloud._landmark_label(world,at(float(d.x),float(d.z)+(2.0 if str(d.id)=="crown" else -3.0),2.6),str(d.name))
 	# Architectural blocks use the same footprint as server movement collision.
 	var roofs:Dictionary={}
 	for b in data.get("buildings",[]):
@@ -184,18 +184,7 @@ static func build(world:Node)->void:
 		Dressing.facades(world,b,roofs[tint],wall,gold)
 		preload("res://scripts/lebellia_environment.gd").prop(world,"wardcrest_"+str(b.district),at(x,z+depth/2+.30,h*.87),.92,0.0,"royal_detail")
 		world._box(at(x,z+depth/2+.025,1.0),Vector3(1.2,2,.08),world.mats.wood)
-		for dx in [-w*.28,w*.28]:
-			world._box(at(x+dx,z+depth/2+.04,h*.62),Vector3(.8,1.0,.09),world.mats.window)
-		world._box(at(x,z+depth/2+.06,h*.84),Vector3(w,.18,.12),gold)
-		# District-specific facade detailing, within the existing collision footprint.
-		for sign_value in [-1.0,1.0]:
-			world._box(at(x+sign_value*(w/2-.32),z+depth/2+.055,h/2),Vector3(.28,h,.16),wall)
-			world._box(at(x+sign_value*w*.28,z+depth/2+.10,h*.61),Vector3(1.0,.12,.20),gold)
-		if str(b.district) in ["crown","guild","archive"]:
-			world._box(at(x,z+depth/2+.08,h*.48),Vector3(w*.8,.17,.25),gold)
-			world._box(at(x,z+depth/2+.10,h*.84+.3),Vector3(w*.6,.32,.15),roofs[tint])
-		elif str(b.district) in ["market","artisan","exchange"]:
-			world._box(at(x,z+depth/2-.04,2.3),Vector3(w*.7,.17,.24),gold)
+
 	# The Heartroot replaces the giant bell; civic bells remain around the plaza.
 	Dressing.heart(world,wall,gold)
 	Cloud._landmark_label(world,at(0,6.8,2.6),"Heartroot Plaza")

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "crownlands_pastoral",
+    "title": "Roads Beneath the Crown",
+    "duration_s": 48.0,
+    "bpm": 80,
+    "rms_dbfs": -23.98,
+    "peak_dbfs": -11.28,
+    "bytes": 209748,
+    "sha256": "4a9bcd5cd8b0acc03303c7d9e46403d08f5b14e17196e02ff6e7c7af4ccd8292"
+  },
+  {
+    "id": "cloudgrove_skyline",
+    "title": "Sails Above the Canopy",
+    "duration_s": 48.0,
+    "bpm": 80,
+    "rms_dbfs": -23.99,
+    "peak_dbfs": -10.07,
+    "bytes": 307896,
+    "sha256": "c81c8c20ddd4110cc477797ad0379df2b6f053d320628d9e58f8036171be979b"
+  },
+  {
+    "id": "crownlands_air",
+    "title": "Crownlands Breeze",
+    "duration_s": 48.0,
+    "bpm": null,
+    "rms_dbfs": -34.18,
+    "peak_dbfs": -19.86,
+    "bytes": 581067,
+    "sha256": "afc848a334f1af3590fbe29a3c67e3e8241df4ad192626f9690fd618763fe506"
+  },
+  {
+    "id": "cloudgrove_air",
+    "title": "High Canopy Wind",
+    "duration_s": 48.0,
+    "bpm": null,
+    "rms_dbfs": -34.18,
+    "peak_dbfs": -19.1,
+    "bytes": 581270,
+    "sha256": "98bd3f3a57850160fef474b6ee65624c502e805708dad1176142d138a1daa62c"
+  }
+]

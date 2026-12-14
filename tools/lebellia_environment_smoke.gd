@@ -41,6 +41,13 @@ func run()->void:
 	for key in counts:
 		if key.begins_with("wardcrest_"):actual+=int(counts[key])
 	check(actual==crests and crests==39,"all building heraldry")
+	var facades:=0
+	for key in counts:
+		if key.begins_with("facade_"):facades+=int(counts[key])
+	check(facades==39,"39 sculpted facades")
+	for ward in City.layout().districts:
+		check(counts.get("facade_"+str(ward.id),0)>0,"unique ward facade "+str(ward.id))
+
 	check(counts.get("royal_bench",0)==8,"royal benches")
 	check(counts.get("royal_lamp",0)==16,"royal lamps")
 	check(counts.get("plaza_mosaic",0)==1,"plaza mosaic")

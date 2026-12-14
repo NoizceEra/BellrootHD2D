@@ -40,15 +40,15 @@ const SETTLEMENT_BEDS := {
 	"highwind":"res://art/ambience/highwind_wildscape.ogg",
 
 	"village":"res://art/ambience/village_restscape.ogg",
-	"lebellia":"res://art/ambience/lebellia_restscape.ogg",
+	"lebellia":"res://art/ambience/crownlands_air.ogg",
 	"lebellia_royal":"res://art/ambience/lebellia_royal_bed.ogg",
 	"willowmere":"res://art/ambience/willowmere_restscape.ogg",
-	"cloudgrove":"res://art/ambience/cloudgrove_restscape.ogg",
+	"cloudgrove":"res://art/ambience/cloudgrove_air.ogg",
 	"root_hearth":"res://art/ambience/root_hearth_restscape.ogg"
 }
 var steps := AudioStreamPlayer.new()
 var region_tracks := {}
-const SETTLEMENT_TRACKS:={"lebellia_royal":"res://art/ambience/lebellia_royal.ogg","lebellia_chamber":"res://art/ambience/lebellia_chamber.ogg","festival_seeddance":"res://art/festival/seeddance.ogg","festival_silkchorus":"res://art/festival/silkchorus.ogg","festival_windribbon":"res://art/festival/windribbon.ogg","festival_reedlily":"res://art/festival/reedlily.ogg","festival_glowlantern":"res://art/festival/glowlantern.ogg","campaign_finale":"res://art/ambience/campaign_finale.ogg","plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/lebellia.ogg","cloudgrove":"res://art/ambience/cloudgrove.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
+const SETTLEMENT_TRACKS:={"lebellia_royal":"res://art/ambience/lebellia_royal.ogg","lebellia_chamber":"res://art/ambience/lebellia_chamber.ogg","festival_seeddance":"res://art/festival/seeddance.ogg","festival_silkchorus":"res://art/festival/silkchorus.ogg","festival_windribbon":"res://art/festival/windribbon.ogg","festival_reedlily":"res://art/festival/reedlily.ogg","festival_glowlantern":"res://art/festival/glowlantern.ogg","campaign_finale":"res://art/ambience/campaign_finale.ogg","plains_outer_watch":"res://art/ambience/plains_outer_watch.ogg","plains_windgrass":"res://art/ambience/plains_windgrass.ogg","root_memorial":"res://art/ambience/root_memorial.ogg","root_machine":"res://art/ambience/root_machine.ogg","root_water":"res://art/ambience/root_water.ogg","root_hearth":"res://art/ambience/root_hearth.ogg","village":"res://art/ambience/village.ogg","lebellia":"res://art/ambience/crownlands_pastoral.ogg","cloudgrove":"res://art/ambience/cloudgrove_skyline.ogg","willowmere":"res://art/ambience/willowmere.ogg","wetland":"res://art/ambience/wetland.ogg"}
 var region_key := "village"
 var pending_region := "village"
 var requested_region := "village"

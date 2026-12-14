@@ -417,11 +417,12 @@ static func build_capital_doors(world:Node)->void:
 		var label:=Label3D.new()
 		label.name="Door_"+id
 		label.text=LIST[id].name
-		label.position=pos+Vector3(0,2.6,-.5)
-		label.font_size=32
-		label.pixel_size=.006
+		label.position=pos+Vector3(0,1.98,.16)
+		label.font_size=23
+		label.pixel_size=.005
 		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		label.modulate=Color("ffe4b0")
+		label.visibility_range_end=3.5
 		world.add_child(label)
 
 static func _capital_room(world:Node,id:String,c:Vector3)->void:

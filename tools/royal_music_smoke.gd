@@ -25,7 +25,12 @@ func run()->void:
 		check(s.music.volume_db<=-79 and s.settlement_ambience.volume_db<=-79,"mute")
 		s.set_music(true)
 	s.set_region("Heartroot Walk");s._process(1.0);s._process(1.0)
-	check(s.region_key=="lebellia" and s.active_bed=="lebellia","Crownlands retain original theme")
+	check(s.region_key=="lebellia" and s.active_bed=="lebellia","Crownlands region key preserved")
+	check(s.music.stream.resource_path.ends_with("crownlands_pastoral.ogg") and s.settlement_ambience.stream.resource_path.ends_with("crownlands_air.ogg"),"Crownlands pastoral variation")
+	s.set_region("Cloudgrove");s._process(1.0);s._process(1.0)
+	check(s.region_key=="cloudgrove" and s.music.stream.resource_path.ends_with("cloudgrove_skyline.ogg"),"Cloudgrove skyline theme")
+	check(s.settlement_ambience.stream.resource_path.ends_with("cloudgrove_air.ogg"),"Cloudgrove air bed")
+
 	s.set_region("Lebellia");s._process(1.0);s._process(1.0)
 	var previous:AudioStream=s.music.stream
 	s.set_region("Lebellia");check(s.music.stream==previous and not s.fading_out,"no unnecessary restart")
