@@ -17,6 +17,9 @@ func _init()->void:
 	var outer=load("res://scripts/lebellia_outskirts.gd")
 	for id in outer.IDS:
 		entries[id]={"id":id,"name":outer.name_of(id),"kind":"kingdom","version":VERSION,"arrival":outer.gate(id,-1)+Vector3(2.2,0,0),"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}
+	var ring=load("res://scripts/lebellia_ring.gd")
+	for id in ring.IDS:
+		entries[id]={"id":id,"name":ring.name_of(id),"kind":"kingdom","version":VERSION,"arrival":ring.arrival(id,-1),"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}
 	for id in Zones.DUNGEONS:
 		var d:Dictionary=Zones.DUNGEONS[id]
 		var key:String="dungeon:"+id
@@ -51,6 +54,8 @@ func destination(pos:Vector3)->String:
 	if Lebellia.holds(pos):return "lebellia"
 	var outskirts:String=load("res://scripts/lebellia_outskirts.gd").at(pos)
 	if outskirts!="":return outskirts
+	var crownland:String=load("res://scripts/lebellia_ring.gd").at(pos)
+	if crownland!="":return crownland
 	if Fen.holds(pos):
 		return "willowmere_fen"
 	if Willow.holds(pos):

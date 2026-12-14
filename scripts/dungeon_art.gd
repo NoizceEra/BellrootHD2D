@@ -4,6 +4,10 @@ extends RefCounted
 
 const Lite := preload("res://scripts/lite.gd")
 const THEMES := {
+	"frostbell":{"wall":"#7190b8","floor":"#9bb4c2","kind":"brick","ground":"cobble"},
+	"silvercistern":{"wall":"#417b78","floor":"#648f85","kind":"brick","ground":"cobble"},
+	"amberreliquary":{"wall":"#94734a","floor":"#9b835f","kind":"brick","ground":"cobble"},
+	"severedroot":{"wall":"#594761","floor":"#5c526a","kind":"plank","ground":"cobble"},
 	"siltvault":{"wall":"#467974","floor":"#72968c","kind":"brick","ground":"cobble"},
 	"belfry": {},
 	"sunken": {"wall": "#4f6e4c", "floor": "#667a55", "kind": "brick", "ground": "cobble"},
@@ -66,6 +70,34 @@ func dress() -> void:
 		"deep": _deep()
 		"undercroft": _undercroft()
 		"siltvault": _siltvault()
+		"frostbell","silvercistern","amberreliquary","severedroot": _crownland()
+
+func _crownland()->void:
+	# Distinct wall-side dressing; no collision in the existing combat lanes.
+	var glow:Material=w._glow(Color("e5d3a3"),.55)
+	var tint:Material=w._mat(Pixel.noise_tex(Color(preload("res://scripts/zones.gd").DUNGEONS[id].color),"",824),.55)
+	for side in [-1,1]:
+		for z in range(-6,7,3 if Lite.on() else 2):
+			var at:=c+Vector3(side*9.35,0,z)
+			match id:
+				"frostbell":
+					_cone(at+Vector3.UP*1.1,.46,2.2,tint,5,Vector3(.1,0,.14*side))
+					_cone(at+Vector3(.25*side,.55,.4),.28,1.1,glow,5)
+				"silvercistern":
+					w._cyl(at+Vector3.UP*.25,.53,.65,.5,wall,10)
+					w._cyl(at+Vector3.UP*.51,.44,.44,.04,tint,10)
+				"amberreliquary":
+					w._box(at+Vector3.UP*.55,Vector3(.85,1.1,.85),wall)
+					w._box(at+Vector3.UP*1.16,Vector3(.96,.14,.96),glow)
+				"severedroot":
+					w._cyl(at+Vector3.UP*1.45,.18,.48,2.9,wall,7)
+					w._box(at+Vector3(-side*.25,1.65,.2),Vector3(.08,.65,.32),tint)
+	if id=="severedroot":
+		var note:=Label3D.new()
+		note.text="The survey seal remembers the descent."
+		note.position=c+Vector3(0,3,-7.6)
+		note.font_size=32;note.pixel_size=.005;note.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		w.add_child(note)
 
 func _siltvault()->void:
 	var pool:Material=_glass(Color("4aaeb2"),.5,.3)

@@ -3,6 +3,10 @@ extends RefCounted
 ## arena, foe roster, floor count, level band and upgrade/reward rules.
 
 const ROUTES := {
+	"frostbell":["lanes","pincer"],
+	"silvercistern":["runes","lanes"],
+	"amberreliquary":["vanguard","pincer","runes"],
+	"severedroot":["runes","pincer","lanes"],
 	"siltvault":["runes","lanes"],
 	"belfry": ["vanguard", "lanes", "pincer", "runes"],
 	"sunken": ["runes", "pincer"],

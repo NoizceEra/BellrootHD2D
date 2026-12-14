@@ -15,7 +15,9 @@ enum { HAZARD_REST, HAZARD_WARNING, HAZARD_FLASH }
 const BOSSES := ["boss", "fogwarden", "rimewarden", "stormwarden"]
 ## Finite dungeon guardians award their ordinary tier gear on each clear.
 ## One additional material cache is awarded only on the first completed run.
+const CROWN_DUNGEONS=["frostbell","silvercistern","amberreliquary","severedroot"]
 const FIRST_CLEAR_BONUSES := {
+	"frostbell":{"mist":3},"silvercistern":{"lantern_amber":3},"amberreliquary":{"pith":3},"severedroot":{"shard":2},
 	"sunken": {"bark": 3}, "vault": {"pith": 3},
 	"caverns": {"mist": 3}, "forge": {"spark": 3},
 	"undercroft": {"feather": 3}, "deep": {"shard": 2}, "siltvault":{"lantern_amber":3}
@@ -64,6 +66,12 @@ func start_floor() -> int:
 func enter(which := "belfry",trial:=false) -> bool:
 	if inside() or not game.player.alive or not Zones.DUNGEONS.has(which):
 		return false
+	if which in CROWN_DUNGEONS:
+		if door_here()!=which or game.player.level<int(Zones.DUNGEONS[which].level):
+			return game._deny("Reach the doorway and the required level first")
+		if is_instance_valid(game.shared_presence) and (game.shared_presence.connected or game.shared_presence.connecting or game.shared_presence.qa_expedition):
+			return game._deny("These crownland dungeons are solo expeditions")
+		if not game.save_game():return game._deny("Could not save expedition checkpoint")
 	if which=="siltvault" and Fen.shared_active(game):
 		return game._deny("Return to the solo Fen before entering Siltbound Vault")
 	if which=="siltvault" and (Fen.phase(game.flags)!=3 or game.player.level<14):
@@ -218,7 +226,7 @@ func _reward() -> void:
 func reward_tier() -> int:
 	if id == "belfry":
 		return clampi(1 + floor_no / 10, 1, 4)
-	return {"sunken": 1, "vault": 2, "caverns": 2, "forge": 3, "deep": 4, "undercroft": 1, "siltvault":1}[id]
+	return {"sunken": 1, "vault": 2, "caverns": 2, "forge": 3, "deep": 4, "undercroft": 1, "siltvault":1,"frostbell":2,"silvercistern":2,"amberreliquary":3,"severedroot":3}[id]
 
 ## Something of this tier, not yet owned if possible.
 func prize_of(tier: int) -> String:

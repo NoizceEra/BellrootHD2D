@@ -148,7 +148,7 @@ static func theme_for(zone: String) -> String:
 	if zone in ["Lower Survey Landing","Lumenwater Trail"]:return "root_water"
 	if zone=="Hushbell Hollow":return "root_memorial"
 	if zone in ["Brass Archive","Mnemonic Annex","Lantern Vault"]:return "root_machine"
-	if zone in ["Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall","Heartroot Walk","Silkweaver Terrace","Crownseed Orchards"]:return "lebellia"
+	if zone in ["Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall","Heartroot Walk","Silkweaver Terrace","Crownseed Orchards","Northwatch Highlands","Silvervine Cascades","Goldenbough Fields","Deepbark Hollow","Mossveil Grove","Amberway Crossing","Moonquill Woods"]:return "lebellia"
 	if zone=="Cloudgrove":return "cloudgrove"
 	if zone=="Willowmere":
 		return "willowmere"
@@ -273,7 +273,7 @@ const WORLD_BEDS := {
 static func settlement_bed_for(zone:String)->String:
 	match zone:
 		"Chimecross":return "village"
-		"Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall","Heartroot Walk","Silkweaver Terrace","Crownseed Orchards":return "lebellia"
+		"Lebellia","The Hearthroot Inn","Charter Hall","Rootsong Reading Hall","Heartroot Walk","Silkweaver Terrace","Crownseed Orchards","Northwatch Highlands","Silvervine Cascades","Goldenbough Fields","Deepbark Hollow","Mossveil Grove","Amberway Crossing","Moonquill Woods":return "lebellia"
 		"Willowmere":return "willowmere"
 		"Cloudgrove":return "cloudgrove"
 		"Rootside Refuge":return "root_hearth"

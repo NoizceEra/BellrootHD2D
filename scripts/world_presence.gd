@@ -417,7 +417,7 @@ func _map_id() -> String:
 	if game == null or game.player == null:
 		return "chimecross"
 	var p: Vector3=game.player.global_position
-	if preload("res://scripts/hinterland_data.gd").local_only(p) or load("res://scripts/lebellia_outskirts.gd").at(p)!="":return ""
+	if preload("res://scripts/hinterland_data.gd").local_only(p) or load("res://scripts/lebellia_outskirts.gd").at(p)!="" or load("res://scripts/lebellia_ring.gd").at(p)!="":return ""
 	if preload("res://scripts/lebellia.gd").holds(p):return "lebellia"
 	if Fen.holds(p):
 		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else ""

@@ -165,3 +165,4 @@ static func build(world:Node,id:String,lite:bool)->void:
 	actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED;actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	root.add_child(actor)
 	label(root,citizen(id),d.person)
+	if id=="lebellia_rootwalk":load("res://scripts/lebellia_ring.gd").rootwalk_markers(root)

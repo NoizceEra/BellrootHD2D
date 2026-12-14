@@ -29,6 +29,11 @@ func _realm_id()->String:
 	return id
 
 func _to_map(p: Vector3) -> Vector2:
+	var ring=load("res://scripts/lebellia_ring.gd")
+	var rid:String=ring.at(game.player.global_position)
+	if whole and rid!="":
+		var rb:Rect2=ring.bounds(rid)
+		return (Vector2(p.x,p.z)-rb.position)/rb.size*size
 	var outer=load("res://scripts/lebellia_outskirts.gd")
 	var oid:String=outer.at(game.player.global_position)
 	if whole and oid!="":
@@ -221,6 +226,20 @@ func _realm_map(id:String)->void:
 	if whole:draw_rect(Rect2(Vector2.ZERO,size),Color("c89a3a"),false,3.0)
 
 func _draw() -> void:
+	var ring=load("res://scripts/lebellia_ring.gd")
+	var rid:String=ring.at(game.player.global_position)
+	if rid!="":
+		draw_rect(Rect2(Vector2.ZERO,size),Color("304d42"))
+		_area(ring.bounds(rid),Color(ring.DATA[rid][2]))
+		var c:Vector3=ring.DATA[rid][1]
+		_area(Rect2(c.x-23,c.z-2.3,46,4.6),Color("cfba90"))
+		_area(Rect2(c.x-4,c.z-12.5,8,5),Color("695144"))
+		for side in [-1,1]:_dot(ring.gate(rid,side),Color("f5ce80"),4.0)
+		if ring.CITY_GATES.has(rid):_dot(ring.inner_gate(rid),Color("f5ce80"),4.0)
+		if ring.DUNGEON_DOORS.has(rid):_dot(ring.DUNGEON_DOORS[rid],Color("b988e2"),4.0)
+		_dot(ring.citizen(rid),Color("b9eab2"),3.5)
+		_dot(game.player.global_position,Color.WHITE,4.5)
+		return
 	var outer=load("res://scripts/lebellia_outskirts.gd")
 	var oid:String=outer.at(game.player.global_position)
 	if oid!="":

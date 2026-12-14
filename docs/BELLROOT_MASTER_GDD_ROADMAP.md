@@ -372,3 +372,7 @@ All twelve Lebellia wards gain distinct civic pockets, named residents and uniqu
 ## 2026-12-13 - The Living Capital
 
 Twelve landmark exterior designs, enlarged Heartroot, eight high roots/eight ground inlays, vines on 39 facades. Three connected local-only outer maps, three halls and named citizens with bespoke garments, 5184 square world units. 2807 numeric native assertions plus regional save recovery and 53-room regression passed. See docs/LIVING_CAPITAL_EXPANSION_2026_12_13.md. Local development only.
+
+## 2026-12-13 - Crownlands Expansion
+
+Seven new outdoor maps complete an eight-direction capital ring. Four themed solo dungeons (14 combat floors), seven exterior halls and residents with original wardrobes, four capital canopy gateways. Severed Root links to Lower Survey Landing only through existing native charter authorization. 3388 numeric native assertions and 53-room regression pass. See docs/CROWNLANDS_EXPANSION_2026_12_13.md. Local-only; production unchanged.

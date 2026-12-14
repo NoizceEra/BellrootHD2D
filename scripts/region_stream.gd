@@ -148,6 +148,8 @@ func ensure(id:String)->void:
 				routes.marker(world,routes.TRADE_GATE,"Accord trade stair")
 		elif id in load("res://scripts/lebellia_outskirts.gd").IDS:
 			load("res://scripts/lebellia_outskirts.gd").build(world,id,Lite.on())
+		elif id in load("res://scripts/lebellia_ring.gd").IDS:
+			load("res://scripts/lebellia_ring.gd").build(world,id,Lite.on())
 		elif id=="willowmere":
 			Willow.build(world)
 			load("res://scripts/settlement_ecosystem.gd").build(world,"willowmere")

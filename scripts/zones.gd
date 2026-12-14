@@ -49,6 +49,10 @@ static func foe_at(zone: Dictionary, index: int) -> String:
 
 ## "floors" 0 climbs for ever. Arena n stands at x = 60n, far south of the map.
 const DUNGEONS := {
+	"frostbell":{"name":"Frostbell Spire","slot":8,"door":Vector3(430,0,-119),"floors":3,"level":20,"color":Color("9bbbe3"),"foes":["wisp","rimehare","bat","golem"],"boss":"rimewarden"},
+	"silvercistern":{"name":"Silvervine Cistern","slot":9,"door":Vector3(530,0,-119),"floors":3,"level":24,"color":Color("75c9ba"),"foes":["rainwick","lanternsnail","wisp","golem"],"boss":"fogwarden"},
+	"amberreliquary":{"name":"Amberdeep Reliquary","slot":10,"door":Vector3(330,0,-9),"floors":4,"level":28,"color":Color("dba65d"),"foes":["beetle","golem","kilnback","imp"],"boss":"stormwarden"},
+	"severedroot":{"name":"The Severed Root","slot":11,"door":Vector3(430,0,221),"floors":4,"level":32,"color":Color("a995c9"),"foes":["echoburl","hushbloom","knell","golem"],"boss":"boss"},
 	"belfry": {"name": "Hollow Belfry", "slot": 0, "door": Vector3(5.2, 0, 4.2), "floors": 0, "level": 1, "color": Color("7a4ad0"),
 		"foes": ["imp", "bat", "golem", "beetle", "wisp"], "boss": ""},
 	"sunken": {"name": "Sunken Hollow", "slot": 1, "door": Vector3(150, 0, -41), "floors": 3, "level": 12, "color": Color("4ab06a"),

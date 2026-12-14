@@ -1473,11 +1473,12 @@ func run() -> void:
 			if reached[next]:
 				queue.append(next)
 	var goals: Array = game.WAYSTONES.values().map(func(v): return v + Vector3(0, 0, 1.2))
-	goals.append_array(load("res://scripts/zones.gd").DUNGEONS.values().filter(func(d): return d.door.z > -100.0).map(func(d): return d.door + Vector3(0, 0, 1.0)))
+	# Disconnected crownland entrances have their own real streamed-region flood fill in crownlands_smoke.
+	goals.append_array(load("res://scripts/zones.gd").DUNGEONS.values().filter(func(d): return d.door.z > -100.0 and load("res://scripts/lebellia_ring.gd").at(d.door)=="").map(func(d): return d.door + Vector3(0, 0, 1.0)))
 	var cut_off: Array = goals.filter(func(v): return not reached.get(Vector2i((Vector2(v.x, v.z) / cell).round()), false))
 	if not cut_off.is_empty():
 		print("unreachable: ", cut_off)
-	check(cut_off.is_empty(), "every waystone and dungeon door is reachable on foot")
+	check(cut_off.is_empty(), "every mainland waystone and dungeon door is reachable on foot")
 	var moved: Array = []
 	for e in game.enemies:
 		var p3: Vector3 = e.home
@@ -1530,7 +1531,7 @@ func run() -> void:
 		quiet = quiet and not run.interact()
 		p.global_position = run.exit_spot()
 		quiet = quiet and run.interact() and not run.inside() and p.global_position.distance_to(d.door) < 2.0
-	check(quiet, "all seven finite dungeons run to their guardian and back")
+	check(quiet, "all %d finite dungeons run to their guardian and back" % (Far.DUNGEONS.size()-1))
 	game.save_game()
 	game.flags.dungeons = {}
 	check(game.load_game() and game.flags.dungeons.size() == Far.DUNGEONS.size()-1, "dungeon victories are saved")

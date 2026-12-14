@@ -278,6 +278,8 @@ static func build(world:Node)->void:
 		Willow._resident(world,str(n.sheet),at(float(n.x),float(n.z)),str(n.name)+" — "+str(n.role),"lebellia_"+str(n.id))
 	load("res://scripts/interiors.gd").build_capital_doors(world)
 	load("res://scripts/lebellia_outskirts.gd").capital_marker(world)
+	load("res://scripts/lebellia_ring.gd").city_markers(world)
+	load("res://scripts/lebellia_crownland_dressing.gd").build(world,preload("res://scripts/lite.gd").on())
 	Cloud._landmark_label(world,ARRIVAL+Vector3(0,2.4,0),"Lebellia • Wayfarer Gate")
 static func build_entry(world:Node)->void:
 	Cloud._landmark_label(world,GATE+Vector3(0,2.3,0),"Lebellia wayfarer gate")
