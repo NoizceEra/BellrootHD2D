@@ -47,14 +47,26 @@ func run()->void:
 					var blocked:bool=space.intersect_point(query).any(func(hit):return hit.collider is StaticBody3D)
 					check(not blocked,"clear "+id+"/"+str(scene.name)+" at "+str(p))
 					if id=="cloudgrove":check(Cloud.walkable(p.x,p.z),"sky ground")
+		var stations:=0
+		for n in group.find_children("*","Node3D",true,false):
+			if n.has_meta("civic_work_model"):
+				stations+=1
+				var meshes:=n.find_children("*","MeshInstance3D",true,false)
+				check(meshes.size()==1 and meshes[0].mesh.get_surface_count()==1,"authored station "+id)
+		check(stations==3,"three sculpted stations "+id)
+		check(group.work_tools.size()<=group.sprites.size(),"tool budget "+id)
 		group.viewer=null
 		group.tick(14400,false)
 		for i in group.sprites.size():
 			check(group.frames[i].size()==4 and group.sprites[i].texture!=null,"imported sprite "+id)
 		for i in group.ornaments.size():check(group.ornaments[i].position.distance_to(group.origins[i])<=.036,"bounded animation "+id)
+		for i in group.work_tools.size():
+			check(group.work_tools[i].position.distance_to(group.tool_origins[i])<=.032,"bounded tool motion "+id)
 		group.tick(14400,true)
 		for i in group.sprites.size():check(group.sprites[i].texture==group.frames[i][0],"reduced motion "+id)
 		for i in group.ornaments.size():check(group.ornaments[i].position==group.origins[i],"reduced ornament "+id)
+		for i in group.work_tools.size():
+			check(group.work_tools[i].position==group.tool_origins[i] and group.work_tools[i].rotation.z==0.0,"reduced tool motion "+id)
 		print("TOWN_DAILY_LIFE_REGION ",id," workers=",group.sprites.size()," meshes=",group.find_children("*","MeshInstance3D",true,false).size())
 		if id=="underroot":host.queue_free()
 		elif id!="chimecross":world.region_stream._discard(id)

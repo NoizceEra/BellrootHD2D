@@ -100,3 +100,7 @@ Original saga content frozen; deep polish and certification continue. See [statu
 
 ## Dec 14 — Civic performance refinement
 Ten commons, fifteen work scenes and twelve Lebellia ward workers gain directional activity and social pose cycles; 7806 targeted checks passed. See docs/LIVING_WORLD_HOURLY_2026_12_14.md. Full campaign certification open.
+
+
+## Dec 14 — Occupational workshops and spatial sound
+10 Blender models, 15 refined workstations, six original cues and one pooled spatial voice; 1040 targeted passes. Worksite mesh budgets improved. See docs/LIVING_WORLD_HOURLY_2026_12_14.md; campaign/browser acceptance remains a separate gate.

@@ -93,6 +93,8 @@ func _ready() -> void:
 	add_child(music)
 	add_child(steps)
 	add_child(settlement_ambience)
+	if get_parent().has_method("in_combat"):
+		add_child(preload("res://scripts/civic_soundscape.gd").new())
 	music.stream = _regional_stream("village")
 	region_tracks.village = music.stream
 	_apply()

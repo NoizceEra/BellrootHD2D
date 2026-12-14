@@ -25,6 +25,11 @@ var frames:Array=[]
 var ornaments:Array[Node3D]=[]
 var origins:Array[Vector3]=[]
 var mats:Array[StandardMaterial3D]=[]
+const REUSED=["books","glass","parcels","survey","tea"]
+const Tools={"books":"quill","parcels":"quill","survey":"quill","seed":"shuttle","weave":"shuttle","sail":"shuttle","glass":"hammer","shell":"hammer","lantern":"hammer"}
+var work_tools:Array[Node3D]=[]
+var tool_workers:Array[Sprite3D]=[]
+var tool_origins:Array[Vector3]=[]
 var region:=""
 var lite_mode:=false
 var clock:=0.0
@@ -111,6 +116,21 @@ func display(parent:Node3D,style:String)->void:
 				"tea":
 					for x in [-.25,.25]:cyl(parent,Vector3(x,.64,0),.10,.075,.18,3)
 					cyl(parent,Vector3(0,.7,0),.12,.17,.30,2)
+func authored_display(stand:Node3D,style:String)->void:
+	var shared:bool=style in REUSED
+	var item:=preload("res://scripts/lebellia_environment.gd").prop(stand,("ward_" if shared else "station_")+style,Vector3.ZERO,.72,0.0,"capital_environment" if shared else "civic_work")
+	if item==null:
+		display(stand,style)
+		return
+	item.remove_meta("capital_environment_id")
+	item.set_meta("civic_work_model",style)
+func work_tool(stand:Node3D,style:String,actor:Sprite3D)->void:
+	if not Tools.has(style):return
+	var item:=preload("res://scripts/lebellia_environment.gd").prop(stand,"tool_"+str(Tools[style]),Vector3(.28,.47,.16),.9,0.0,"civic_work")
+	if item==null:return
+	item.remove_meta("capital_environment_id")
+	item.set_meta("civic_work_tool",style)
+	work_tools.append(item);tool_workers.append(actor);tool_origins.append(item.position)
 func build()->void:
 	for i in COLORS[region].size():mats.append(P.material(Color(COLORS[region][i]),.13 if i==3 else 0.0))
 	for row in SCENES[region]:
@@ -122,7 +142,7 @@ func build()->void:
 		stand.name="WorkDisplay"
 		stand.position=Vector3(-.42,0,0)
 		scene.add_child(stand)
-		display(stand,row[3])
+		authored_display(stand,row[3])
 		if not lite_mode:
 			cyl(stand,Vector3(.37,.12,.38),.16,.13,.24,0)
 			cyl(stand,Vector3(.37,.26,.38),.10,.13,.05,2)
@@ -148,8 +168,11 @@ func build()->void:
 		scene.add_child(actor)
 		if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(actor,"roam_"+str(row[2]))
 		actor.set_meta("civic_sheet",str(row[2]))
+		scene.set_meta("civic_sound_style",str(row[3]))
+		scene.add_to_group("civic_sound_source")
 		poses[0]=actor.texture
 		sprites.append(actor);frames.append(poses)
+		work_tool(stand,str(row[3]),actor)
 		var label:=Label3D.new()
 		label.text=row[1]
 		label.font_size=26
@@ -167,6 +190,14 @@ func tick(seconds:float,reduced:bool)->void:
 		else:
 			CivicPose.apply(n,str(n.get_meta("civic_sheet")),CivicPose.work(seconds,i,6))
 
+	for i in work_tools.size():
+		var item:=work_tools[i]
+		var worker:=tool_workers[i]
+		var working:bool=not reduced and int(worker.get_meta("civic_activity",0))==1
+		if working and is_instance_valid(viewer) and worker.global_position.distance_squared_to(viewer.global_position)>225.0:continue
+		var pulse:=sin(seconds*5.0+i)
+		item.position=tool_origins[i]+(Vector3(.025*pulse,.018*absf(pulse),0) if working else Vector3.ZERO)
+		item.rotation.z=.17*pulse if working else 0.0
 	for i in ornaments.size():
 		var n:=ornaments[i]
 		n.position=origins[i]+Vector3(0,0 if reduced else .035*sin(seconds*.8+i),0)

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "paper",
+    "seconds": 1.2499773242630385,
+    "peak": 0.19,
+    "sha256": "8e45e5b4152feea5d640d99b64e466ac3cdcc4cf29350328f528a880eb67086f",
+    "bytes": 55168
+  },
+  {
+    "id": "wood",
+    "seconds": 1.2499773242630385,
+    "peak": 0.19,
+    "sha256": "61e358e16c550d33e93b1dce0ae461d85e9eedec0c35e4db383e5debba4b535e",
+    "bytes": 55168
+  },
+  {
+    "id": "glass",
+    "seconds": 1.2499773242630385,
+    "peak": 0.19,
+    "sha256": "616e2e04438cad4db15510901e04a05bd753b6076bf7b6d342f3e1193c95ccc1",
+    "bytes": 55168
+  },
+  {
+    "id": "cloth",
+    "seconds": 1.2499773242630385,
+    "peak": 0.19,
+    "sha256": "217d89239ef84aa08d1c1febcc7301e22bc054c01a291799c5f1f137d47c7bf9",
+    "bytes": 55168
+  },
+  {
+    "id": "tea",
+    "seconds": 1.2499773242630385,
+    "peak": 0.19,
+    "sha256": "f86f773e55f8741ebf770b4656d2e0eceddc7fd563c013e0991332aad2835064",
+    "bytes": 55168
+  },
+  {
+    "id": "metal",
+    "seconds": 1.2499773242630385,
+    "peak": 0.18999999999999997,
+    "sha256": "6d19f1088b3d1ed6796c525e1d09439edd0b5364902a502ea05eb59ab682e578",
+    "bytes": 55168
+  }
+]
