@@ -58,25 +58,8 @@ func shelter(p:Node3D,style:String)->void:
 			cloth.append(flag);rest_angles.append(flag.rotation.z)
 	box(p,Vector3(-.34,.34,-.24),Vector3(.92,.13,.5),0)
 	for x in [-.66,-.06]:box(p,Vector3(x,.14,-.24),Vector3(.14,.28,.42),0)
-	match style:
-		"timber":
-			for i in 3:cyl(p,Vector3(-.6+i*.24,.49,-.24),.11,.12,.17,1).rotation.z=PI*.5
-		"basket","parcel":
-			for x in [-.6,-.17]:
-				cyl(p,Vector3(x,.54,-.24),.17,.15,.26,1) if style=="basket" else box(p,Vector3(x,.54,-.24),Vector3(.31,.27,.34),1)
-				box(p,Vector3(x,.69,-.24),Vector3(.075,.035,.29),3)
-		"cloth","reed":
-			for i in 3:box(p,Vector3(-.61+i*.25,.49,-.24),Vector3(.19,.14,.37),4 if i%2==0 else 2)
-		"sail","chart":
-			box(p,Vector3(-.34,.44,-.24),Vector3(.73,.04,.4),3)
-			for i in 3:box(p,Vector3(-.56+i*.22,.48,-.24),Vector3(.035,.04,.3),2)
-		"shell":
-			for x in [-.6,-.17]:
-				cyl(p,Vector3(x,.48,-.24),.04,.15,.17,4)
-				cyl(p,Vector3(x,.6,-.24),.04,.11,.09,3)
-		"tea":
-			cyl(p,Vector3(-.32,.60,-.24),.10,.17,.35,2)
-			for x in [-.65,.02]:cyl(p,Vector3(x,.49,-.24),.085,.06,.16,3)
+	preload("res://scripts/hinterland_environment.gd").add(p,"station_"+style,Vector3(-.34,.405,-.24),.95)
+
 	if not lite_mode:
 		cyl(p,Vector3(-.88,.16,.42),.18,.16,.32,0)
 		cyl(p,Vector3(-.88,.36,.42),.13,.18,.08,2)

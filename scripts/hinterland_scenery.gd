@@ -46,18 +46,10 @@ static func districts(world:Node,id:String,offset:Vector3,lite:bool)->Node3D:
 						var stem:=P.box(patch,v+Vector3(.11*k,.31,0),Vector3(.045,.62,.045),base)
 						stem.rotation.z=.14*k
 					P.cylinder(patch,v+Vector3(.18,.67,0),.08,.18,.14,accent,7)
-		# Distinct center landmark: open landmark rather than a locked passage.
-		match i:
-			0:
-				P.cylinder(patch,Vector3(0,.12,0),.8,.9,.24,wood,10)
-				P.cylinder(patch,Vector3(0,.38,0),.15,.28,.28,accent,7)
-			1:
-				for x in [-.8,.8]:
-					P.cylinder(patch,Vector3(x,.46,0),.12,.24,.92,base,6)
-					P.cylinder(patch,Vector3(x,1.02,0),.08,.22,.20,accent,6)
-			2:
-				P.box(patch,Vector3(0,.28,0),Vector3(1.5,.12,.5),wood)
-				for x in [-.55,.55]:P.box(patch,Vector3(x,.13,0),Vector3(.16,.26,.42),base)
+		# Sculpted regional heritage objects in the previous center footprint.
+		var heritage=preload("res://scripts/hinterland_environment.gd")
+		heritage.add(patch,"district_"+heritage.DISTRICTS[id][i],Vector3.ZERO)
+
 		var label:=Label3D.new()
 		label.text=row[0]
 		label.font_size=32

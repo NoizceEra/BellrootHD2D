@@ -408,3 +408,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ## Dec 14 — Living Universe wave 1
 25 Blender meshes, 114 instances, 11 maps, 6667 targeted checks passed. Full selftest open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
+
+
+## Dec 14 — Living Universe wave 2
+21 Blender heritage assets at nine districts, nine waysides and three merchant wagons; 18,636 targeted checks passed. Full selftest timeout after 72 passes; full art density and release acceptance open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.

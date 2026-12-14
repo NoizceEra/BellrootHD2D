@@ -57,18 +57,9 @@ func cylinder(p:Node3D,at:Vector3,a:float,b:float,h:float,i:int)->MeshInstance3D
 func build()->void:
 	for c in W.PALETTES[region]:mats.append(P.material(Color(c)))
 	cart=Node3D.new();cart.name="TradeWagon";add_child(cart)
-	box(cart,Vector3(0,.46,0),Vector3(1.45,.22,.95),0)
-	box(cart,Vector3(0,.72,0),Vector3(1.38,.36,.85),1)
-	for x in [-.47,.47]:
-		for z in [-.52,.52]:
-			var wheel:=cylinder(cart,Vector3(x,.30,z),.27,.27,.12,0)
-			wheel.rotation.x=PI*.5
-	for x in [-.62,.62]:cylinder(cart,Vector3(x,1.16,-.33),.04,.04,.95,0)
-	box(cart,Vector3(0,1.64,-.18),Vector3(1.55,.08,1.04),2)
-	box(cart,Vector3(0,1.54,.35),Vector3(1.49,.18,.045),4)
-	for x in [-.43,0,.43]:
-		box(cart,Vector3(x,.98,0),Vector3(.35,.27,.40),1)
-		if not lite_mode:box(cart,Vector3(x,1.13,0),Vector3(.07,.035,.41),3)
+	var heritage=preload("res://scripts/hinterland_environment.gd")
+	heritage.add(cart,"wagon_"+heritage.WAGONS[region],Vector3.ZERO)
+
 	actor=Sprite3D.new()
 	actor.name="Merchant";actor.position=Vector3(0,0,1.10)
 	actor.pixel_size=H.PIXEL;actor.offset=Vector2(0,H.CELL/2.0-H.FEET)

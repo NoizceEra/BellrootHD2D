@@ -2,8 +2,8 @@ extends RefCounted
 ## Region-stream-owned, one-surface Blender prop kit. Cosmetic, no gameplay authority.
 const SHADER=preload("res://shaders/capital_species_3d.gdshader")
 static var material:ShaderMaterial
-static func prop(parent:Node3D,id:String,at:Vector3,scale_factor:float=1.0,yaw:float=0.0)->Node3D:
-	var path:="res://art/capital_environment/"+id+".glb"
+static func prop(parent:Node3D,id:String,at:Vector3,scale_factor:float=1.0,yaw:float=0.0,folder:String="capital_environment")->Node3D:
+	var path:="res://art/"+folder+"/"+id+".glb"
 	if not ResourceLoader.exists(path,"PackedScene"):return null
 	var scene:=load(path) as PackedScene
 	if scene==null:return null
