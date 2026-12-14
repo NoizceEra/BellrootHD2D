@@ -69,6 +69,10 @@ const LIST := {
 	"starpip_nest":{"name":"Starpip Observatory Nest","kind":"bark_cavern","door":Vector3(190,0,-213),"streamed_door":true,"hinterland_local":true},
 	"shellsong_cistern":{"name":"Shellsong Ancient Cistern","kind":"bark_cavern","door":Vector3(-45,0,-153),"streamed_door":true,"hinterland_local":true},
 	"inknewt_nest":{"name":"Inknewt Quiet Pool","kind":"bark_cavern","door":Vector3(-45,0,-153),"streamed_door":true,"hinterland_local":true},
+	"lebellia_court":{"name":"Hall of the Crown","kind":"civic","door":Vector3(420,0,-38.1),"streamed_door":true,"capital_local":true},
+	"lebellia_exchangehall":{"name":"Saffron Exchange","kind":"civic","door":Vector3(372,0,-4.1),"streamed_door":true,"capital_local":true},
+	"lebellia_foundry":{"name":"Glassbell Foundry","kind":"civic","door":Vector3(468,0,-4.1),"streamed_door":true,"capital_local":true},
+	"lebellia_conservatory":{"name":"Petalglass Conservatory","kind":"civic","door":Vector3(371,0,48.4),"streamed_door":true,"capital_local":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -101,6 +105,10 @@ const INSCRIPTIONS := {
 	"lebellia_guildhall":"The charter keeps an empty place at the table for travelers whose kingdom is not yet on the map. An invitation is not an oath of allegiance.",
 	"lebellia_archive":"Two ledgers describe the same crossing, but their dates differ. The archivist has bound them side by side instead of correcting either.",
 	"lebellia_hearth":"The innkeeper's guestbook is full of different hands and unfamiliar dates. Every page ends with the same wish: a safe road home.",
+	"lebellia_court":"The public ledger lists petitions from every ward; a blank line is reserved for travelers without a home kingdom.",
+	"lebellia_exchangehall":"The posted weights are checked by both stallholders and visitors. A margin reminds merchants that honest measures keep roads open.",
+	"lebellia_foundry":"A glassmaker's pattern records the same bell shape in three different materials. The final design has not been chosen.",
+	"lebellia_conservatory":"The register keeps seeds from distant settlements in separate trays, each named for the gardener who brought them.",
 }
 
 # Optional resident conversations are local flavor, never a guild/quest/economy authority.
@@ -108,6 +116,10 @@ const CAPITAL_HOST_LINES := {
 	"lebellia_hearth": "Set your pack down a moment. Travelers tell different stories of the roads, but everyone needs a warm seat and a safe return.",
 	"lebellia_guildhall": "The empty place at our table is for any visitor. You need not join a guild to sit here. When a road is repaired, its neighbors decide where it leads.",
 	"lebellia_archive": "Leave a little room in your notes for doubt. Two witnesses can remember a crossing differently, and both accounts deserve a shelf.",
+	"lebellia_court":"Council clerk Alderwick: A council hearing begins with the citizen who has been waiting longest.",
+	"lebellia_exchangehall":"Factor Cassia: The capital measures its wealth in safe roads as well as full baskets.",
+	"lebellia_foundry":"Glasswright Opal: We polish a bell until it rings true. Nobody needs to rush the first lesson.",
+	"lebellia_conservatory":"Seedkeeper Primrose: A kingdom is a garden tended by many hands; we keep some space for unfamiliar seeds.",
 }
 
 static func capital_host_spot(id:String)->Vector3:
@@ -401,6 +413,10 @@ static func build_capital_doors(world:Node)->void:
 		world.add_child(label)
 
 static func _capital_room(world:Node,id:String,c:Vector3)->void:
+	var civic=load("res://scripts/lebellia_civic_interiors.gd")
+	if civic.DETAILS.has(id):
+		civic.build(world,id,c)
+		return
 	var accent:=Color("688d77") if id=="lebellia_hearth" else (Color("557f8b") if id=="lebellia_guildhall" else Color("8b729e"))
 	var mat:=StandardMaterial3D.new()
 	mat.albedo_color=accent

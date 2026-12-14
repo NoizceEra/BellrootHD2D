@@ -276,6 +276,7 @@ static func build(world:Node)->void:
 		Willow._resident(world,str(r[0]),stops[0],str(r[1]),"lebellia_ambient_"+str(r[0]),stops)
 	for n in data.get("npcs",[]):
 		Willow._resident(world,str(n.sheet),at(float(n.x),float(n.z)),str(n.name)+" — "+str(n.role),"lebellia_"+str(n.id))
+	load("res://scripts/lebellia_building_directory.gd").build(world,data)
 	load("res://scripts/interiors.gd").build_capital_doors(world)
 	load("res://scripts/lebellia_outskirts.gd").capital_marker(world)
 	load("res://scripts/lebellia_ring.gd").city_markers(world)

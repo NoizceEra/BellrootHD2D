@@ -70,7 +70,15 @@ func run()->void:
 		var old:Dictionary=game.flags.duplicate(true)
 		game.interact()
 		check(game.flags==old,"no economic or progression mutation")
-		check(g.get_child(i).find_children("*","MeshInstance3D",true,false).size()<=23,"prop budget")
+		game.hud.dialog_panel.visible=false
+		game.player.global_position=W.notice_spot(i)
+		check(W.nearby(game)==-1 and W.notice_nearby(game)==i,"Distinct notice range "+row[0])
+		check(game.nearby_prompt().contains(W.NOTICES[i][0]),"Ward notice prompt "+row[0])
+		var notice_flags:Dictionary=game.flags.duplicate(true)
+		game.interact()
+		check(game.flags==notice_flags,"Notice read-only "+row[0])
+		game.hud.dialog_panel.visible=false
+		check(g.get_child(i).find_children("*","MeshInstance3D",true,false).size()<=30,"Prop budget: pennants and notice")
 	for d in layout.districts:check(seen.has(d.id),"covered "+str(d.id))
 	g.viewer=null
 	g.tick(10,false)

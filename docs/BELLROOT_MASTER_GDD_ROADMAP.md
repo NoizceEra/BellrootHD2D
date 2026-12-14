@@ -380,3 +380,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ### Crownlands community follow-through (2026-12-13)
 - Isolated candidate after ae512fc: 20 additional named residents with unique costumes and dialogue across ten outer districts, 12 civic pocket pennant pairs and four dungeon emblem sets. See docs/CROWNLANDS_COMMUNITY_POLISH_2026_12_13.md. Runtime acceptance pending full asset import; no production promotion or change to milestone totals.
+
+
+### Grand Capital civic identity (2026-12-13)
+- 39 named building facades, four newly enterable civic interiors (seven capital total), four original costume overlays, twelve readable ward notices. Native 7476 selected checks passed and 57 room traversal; one Standard outskirts cleanup warning open. Prior Crownlands community runtime now checked in both modes. See docs/LEBELLIA_GRAND_CAPITAL_2026_12_13.md. No release acceptance or milestone promotion.

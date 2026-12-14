@@ -93,6 +93,56 @@ func _run()->void:
 		game.player.global_position=Rooms.entry_spot(id)
 		check(Rooms.interact(game) and game.player.global_position.distance_to(door+Vector3(0,0,.7))<.01,"Return to correct door "+id)
 		check(world.region_stream.live.has("lebellia") and world.room_stream.live.size()<=2,"Capital reload and room residency budget")
+	var directory:Node3D=world.region_stream.live.lebellia.root.find_child("CapitalBuildingDirectory",true,false)
+	check(directory!=null and directory.get_child_count()==39,"Named facade for every existing building")
+	var new_ids=["lebellia_court","lebellia_exchangehall","lebellia_foundry","lebellia_conservatory"]
+	for id in new_ids:
+		var door:Vector3=Rooms.LIST[id].door
+		game.dungeon._move(door)
+		await physics_frame
+		await physics_frame
+		var space=world.get_world_3d().direct_space_state
+		var query:=PhysicsPointQueryParameters3D.new()
+		query.position=door+Vector3.UP*.7;query.collision_mask=1
+		check(not space.intersect_point(query).any(func(hit):return hit.collider is StaticBody3D),"Walkable civic doorway "+id)
+		game.hud.dialog_panel.visible=false
+		check(game.nearby_prompt().contains(Rooms.LIST[id].name),"Real game prompt "+id)
+		game.interact()
+		check(Rooms.at(game.player.global_position)==id,"Real game entrance "+id)
+		if not world.room_stream.live.has(id):continue
+		var room:Node3D=world.room_stream.live[id]
+		var host:Sprite3D=room.find_child("CapitalRoomHost",true,false)
+		check(host!=null and host.texture!=null and host.texture.get_size()==Vector2(80,80),"Custom resident "+id)
+		check(room.find_child("CapitalRoomRecord",true,false)!=null,"Authored readable record "+id)
+		check(game.zone_at(game.player.global_position)==Rooms.LIST[id].name,"Named room "+id)
+		await physics_frame
+		await physics_frame
+		space=world.get_world_3d().direct_space_state
+		for z in [-1.3,0.0,1.0,2.0,3.0]:
+			query.position=Rooms.centre(id)+Vector3(0,.5,z)
+			check(not space.intersect_point(query).any(func(hit):return hit.collider is StaticBody3D),"Interior aisle clear "+id)
+		var solid:Dictionary={"lebellia_court":Vector3(-3.6,.4,-2.8),"lebellia_exchangehall":Vector3(-3.7,.4,-1.9),"lebellia_foundry":Vector3(-3.7,.4,-2.8),"lebellia_conservatory":Vector3(-4.6,.4,-2.8)}
+		query.position=Rooms.centre(id)+solid[id]
+		check(space.intersect_point(query).any(func(hit):return hit.collider is StaticBody3D),"Solid civic furniture "+id)
+		check(game.save_game() and Save.read(game.save_path).pos==[City.RETURN.x,City.RETURN.z],"Legacy-safe civic interior save "+id)
+		var before:Dictionary=game.flags.duplicate(true)
+		game.dungeon._move(Rooms.capital_host_spot(id))
+		check(Rooms.action(game)==["capital_host",id],"Host action "+id)
+		check(Rooms.interact(game) and before==game.flags,"Conversation does not grant progress "+id)
+		game.hud.dialog_panel.visible=false
+		game.dungeon._move(Rooms.inspect_spot(id))
+		check(Rooms.action(game)==["inspect",id],"Inspect action "+id)
+		check(Rooms.interact(game) and before==game.flags,"Read record does not grant progress "+id)
+		game.hud.dialog_panel.visible=false
+		game.dungeon._move(Rooms.entry_spot(id))
+		check(Rooms.interact(game) and game.player.global_position.distance_to(door+Vector3(0,0,.7))<.01,"Correct return "+id)
+		check(world.room_stream.live.size()<=2,"Room residency bounded "+id)
+		if is_instance_valid(shared):
+			game.dungeon._move(door)
+			shared.connected=true
+			check(Rooms.interact(game) and Rooms.at(game.player.global_position)=="","Shared entry denied "+id)
+			shared.connected=false
+			game.hud.dialog_panel.visible=false
 	check(world.room_stream.live.size()<=2,"Room cache bounded")
 	var Album:=preload("res://scripts/local_gear_album.gd")
 	var Items:=preload("res://scripts/items.gd")

@@ -18,6 +18,7 @@ const WARDS=[
  ["watch","Frontier Chart Desk",Vector2(-6,-59),"Rime","rime","survey","An empty spot on a map is a question, not an answer.","869eae"],
  ["commons","Public Story Circle",Vector2(-6,59),"Bramblette","bramblette","story","Tell a tale from home and the city becomes a little larger.","9aaa69"]
 ]
+const NOTICES=[["Council notice","Visitors may read petitions in the Hall of the Crown. Steward Talla keeps the city's official council business."],["Archive notice","The Rootsong Reading Hall preserves conflicting accounts. Archivist Luma can direct travelers to the local records."],["Guild notice","The Charter Hall welcomes visitors. Marshal Reed handles guild services; the academy courtyard is for apprentices."],["Market notice","Saffron Exchange keeps the trade weights. Merchant Bracken is the market guide."],["Craft notice","The Glassbell Foundry displays apprentice patterns. Artificer Finch can explain the city's crafting services."],["Garden notice","Petalglass Conservatory preserves gifts from other gardens. Ask Keeper Moss about the seasonal festival."],["Travel notice","Wayfarer Pip handles routes to the known world. The outer roads have signposts at each gate."],["Hearth notice","The Hearthroot Inn offers shelter. Tamer Aster tends the capital's Chorling services."],["Embassy notice","Visitors from different kingdoms may disagree without surrendering their records. Envoy Bramble keeps the charter desk."],["Freight notice","Quartermaster Sedge records caravan manifests. Check the destination before leaving the capital."],["Survey notice","Scout Mica keeps the frontier reports. The Deepbark survey seal does not replace an authorized Underroot charter."],["Commons notice","This public circle welcomes stories from every kingdom. Host Fern greets visitors near the southern commons."]]
 var lite_mode:=false
 var viewer:Node3D
 var hud:Node
@@ -131,6 +132,10 @@ func build()->void:
 		for side in [-1,1]:
 			box(p,Vector3(side*.70,1.32,-.80),Vector3(.24,.27,.04),2)
 			box(p,Vector3(side*.70,1.18,-.80),Vector3(.24,.035,.045),3)
+		# Public ward notice, in the existing civic footprint.
+		box(p,Vector3(-.66,.45,.56),Vector3(.08,.90,.08),0)
+		box(p,Vector3(-.66,.90,.56),Vector3(.58,.40,.08),3)
+		box(p,Vector3(-.66,.90,.61),Vector3(.48,.30,.015),1)
 func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		if not reduced and is_instance_valid(viewer) and actors[i].global_position.distance_squared_to(viewer.global_position)>225:continue
@@ -151,11 +156,26 @@ static func nearby(game:Node)->int:
 	for i in WARDS.size():
 		if game.player.global_position.distance_to(spot(i))<=.82:return i
 	return -1
+static func notice_spot(i:int)->Vector3:
+	var v:Vector2=WARDS[i][2]
+	return CENTER+Vector3(v.x-.66,0,v.y+.56)
+static func notice_nearby(game:Node)->int:
+	if not is_instance_valid(game.player) or not game.player.alive or game.in_combat() or game.dungeon.inside():return -1
+	if game.get_tree().get_nodes_in_group("capital_ward_life").is_empty():return -1
+	for i in WARDS.size():
+		if game.player.global_position.distance_to(notice_spot(i))<=.65:return i
+	return -1
 static func prompt(game:Node)->String:
 	var i:=nearby(game)
-	return "[E]  Speak to "+WARDS[i][3] if i>=0 else ""
+	if i>=0:return "[E]  Speak to "+WARDS[i][3]
+	i=notice_nearby(game)
+	return "[E]  Read "+NOTICES[i][0] if i>=0 else ""
 static func interact(game:Node)->bool:
 	var i:=nearby(game)
+	if i>=0:
+		game.say(WARDS[i][3]+": "+WARDS[i][6])
+		return true
+	i=notice_nearby(game)
 	if i<0:return false
-	game.say(WARDS[i][3]+": "+WARDS[i][6])
+	game.say(NOTICES[i][1])
 	return true
