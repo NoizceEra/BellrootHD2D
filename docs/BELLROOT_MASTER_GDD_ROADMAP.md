@@ -336,3 +336,7 @@ Nine underground ecology profiles, 18 one-time material nodes, three original 40
 ## 2026-12-13 - Town Daily Life
 
 Fifteen cosmetic occupational scenes and 15 Standard / 10 Lite background workers across five settlements. 328 Lite and 338 Standard native checks; 53-room Lite regression. See docs/TOWN_DAILY_LIFE_2026_12_13.md. Isolated development only; release candidate unchanged.
+
+## 2026-12-13 - Town Commons
+
+Ten decorative gathering places, 20 Standard/10 Lite citizens and 94 Standard/76 Lite props. Combined daily-life and commons passes: 25 scenes, 35 Standard/20 Lite citizens, 227 Standard/179 Lite props. 1186 native assertions and 53-room regression passed. See docs/TOWN_COMMONS_2026_12_13.md. Isolated development; no hosting change.

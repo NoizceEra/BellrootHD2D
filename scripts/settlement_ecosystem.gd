@@ -107,3 +107,4 @@ static func build(w:Node,id:String)->void:
 	w.add_child(particles)
 
 	load("res://scripts/town_daily_life.gd").attach(w as Node3D,id,Lite.on(),quiet_viewer,quiet_hud)
+	load("res://scripts/town_commons.gd").attach(w as Node3D,id,Lite.on(),quiet_viewer,quiet_hud)

@@ -1,0 +1,129 @@
+extends Node3D
+## Small public gathering places, decorative local actors (never network peers).
+const P=preload("res://scripts/underroot/props.gd")
+const Hero=preload("res://scripts/hero.gd")
+const Daily=preload("res://scripts/town_daily_life.gd")
+# [id,title,style,x,z,first sheet,second sheet]
+const PLACES={
+ "chimecross":[["produce","Orchard Exchange","produce",-10,-15,"farmer","merchant"],["porch","Patchwork Court","cloth",-17,3,"brewer","gatherer"]],
+ "lebellia":[["salon","Poetry Circle","books",-54,-19,"owl_archivist","npc_lebellia_skip"],["bazaar","Festival Bazaar","produce",54,18,"merchant","turtle_bracken"]],
+ "cloudgrove":[["netters","Netters' Tea","tea",-25,0,"owl_wayfinder","gatherer"],["ribbons","Wind Ribbon Court","ribbons",101,-7,"owl_archivist","farmer"]],
+ "willowmere":[["tea","Reedbank Tea Circle","tea",-4,-9,"turtle_talla","turtle_bracken"],["garden","Floating Garden Exchange","garden",4,-9,"turtle_orra_work","turtle_hesh_work"]],
+ "underroot":[["supper","Surveyors' Supper","tea",-10,8,"npc_underroot_fen","gatherer"],["lights","Lantern Circle","lantern",10,8,"npc_underroot_pip","npc_underroot_vale"]]
+}
+var region:=""
+var lite_mode:=false
+var viewer:Node3D
+var hud:Node
+var actors:Array[Sprite3D]=[]
+var poses:Array=[]
+var flags:Array[Node3D]=[]
+var flag_rotations:Array[float]=[]
+var mats:Array[StandardMaterial3D]=[]
+var clock:=0.0
+var accumulator:=0.0
+static func attach(parent:Node3D,id:String,lite:bool,player:Node3D=null,options:Node=null)->Node3D:
+	if not PLACES.has(id):return null
+	var node_id:="TownCommons_"+id
+	var old:=parent.get_node_or_null(node_id) as Node3D
+	if old!=null:return old
+	var n=load("res://scripts/town_commons.gd").new()
+	n.name=node_id
+	n.position=Daily.CENTRES[id]
+	n.region=id
+	n.lite_mode=lite
+	n.viewer=player
+	n.hud=options
+	parent.add_child(n)
+	n.build()
+	n.set_process(is_instance_valid(player))
+	return n
+func box(p:Node3D,at:Vector3,size:Vector3,i:int)->MeshInstance3D:
+	var n:=P.box(p,at,size,mats[i])
+	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
+func cyl(p:Node3D,at:Vector3,a:float,b:float,h:float,i:int)->MeshInstance3D:
+	var n:=P.cylinder(p,at,a,b,h,mats[i],7)
+	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
+func canopy(p:Node3D)->void:
+	for x in [-.64,.64]:
+		cyl(p,Vector3(x,.61,-.26),.035,.05,1.22,0)
+	box(p,Vector3(0,1.24,-.26),Vector3(1.40,.07,.64),4)
+	if not lite_mode:
+		var pennant:=box(p,Vector3(0,1.10,.08),Vector3(.25,.23,.035),3)
+		flags.append(pennant);flag_rotations.append(pennant.rotation.z)
+func make_place(p:Node3D,style:String)->void:
+	# Ground textile marks an occupied pocket without changing physics.
+	box(p,Vector3(0,.022,0),Vector3(1.50,.035,1.12),1)
+	if style in ["produce","cloth","ribbons"]:canopy(p)
+	if style in ["tea","books","produce","garden"]:
+		cyl(p,Vector3(0,.23,0),.12,.22,.46,0)
+		cyl(p,Vector3(0,.49,0),.36,.36,.10,1)
+	match style:
+		"produce","garden":
+			for x in [-.22,0,.22]:
+				cyl(p,Vector3(x,.63,0),.10,.13,.18,0)
+				cyl(p,Vector3(x,.75,0),.08,.12,.10,2)
+		"tea":
+			cyl(p,Vector3(0,.71,0),.10,.14,.32,2)
+			for x in [-.24,.24]:cyl(p,Vector3(x,.60,0),.075,.065,.12,3)
+		"books":
+			for x in [-.18,.18]:box(p,Vector3(x,.61,0),Vector3(.22,.13,.28),4)
+			box(p,Vector3(0,.70,.06),Vector3(.29,.025,.22),3)
+		"cloth","ribbons":
+			for i in (2 if lite_mode else 4):
+				var x:float=-.42+.28*i
+				var fabric:=box(p,Vector3(x,.86,-.22),Vector3(.19,.53,.035),2 if i%2==0 else 3)
+				flags.append(fabric);flag_rotations.append(fabric.rotation.z)
+		"lantern":
+			for x in [-.27,.27]:
+				cyl(p,Vector3(x,.18,0),.15,.20,.36,0)
+				cyl(p,Vector3(x,.45,0),.12,.13,.26,3)
+				cyl(p,Vector3(x,.63,0),.04,.17,.10,1)
+	if not lite_mode:
+		cyl(p,Vector3(0,.13,.47),.12,.15,.23,0)
+func actor(p:Node3D,sheet:String,x:float,index:int)->void:
+	var n:=Sprite3D.new()
+	n.name="Citizen_"+str(index)
+	n.position=Vector3(x,0,.10)
+	n.pixel_size=Hero.PIXEL
+	n.offset=Vector2(0,Hero.CELL/2.0-Hero.FEET)
+	n.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	n.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var f:Array[Texture2D]=[]
+	for i in 4:f.append(Hero.sheet_frame(sheet,0,i))
+	n.texture=f[0]
+	p.add_child(n)
+	actors.append(n);poses.append(f)
+func build()->void:
+	for i in Daily.COLORS[region].size():mats.append(P.material(Color(Daily.COLORS[region][i]),.16 if i==3 else 0.0))
+	for row in PLACES[region]:
+		var p:=Node3D.new()
+		p.name="Gather_"+str(row[0])
+		p.position=Vector3(row[3],0,row[4])
+		add_child(p)
+		make_place(p,row[2])
+		actor(p,row[5],.91,0)
+		if not lite_mode:actor(p,row[6],-.91,1)
+		var l:=Label3D.new()
+		l.text=row[1]
+		l.font_size=24
+		l.pixel_size=.005
+		l.position=Vector3(0,1.78,0)
+		l.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		l.visibility_range_end=5.0
+		p.add_child(l)
+func tick(seconds:float,reduced:bool)->void:
+	for i in actors.size():
+		var a:=actors[i]
+		if not reduced and is_instance_valid(viewer) and a.global_position.distance_squared_to(viewer.global_position)>225:continue
+		a.texture=poses[i][0 if reduced else posmod(int(seconds*2.0+i*1.3),4)]
+	for i in flags.size():
+		flags[i].rotation.z=flag_rotations[i]+(0.0 if reduced else .09*sin(seconds*.9+i))
+func _process(delta:float)->void:
+	clock+=delta;accumulator+=delta
+	if accumulator<.2:return
+	accumulator=0
+	tick(clock,is_instance_valid(hud) and bool(hud.get("access_motion")))
