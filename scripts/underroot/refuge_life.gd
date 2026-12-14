@@ -8,7 +8,7 @@ const PEOPLE:={
 	"warden":{"name":"Pip Reedstep","role":"Path warden","day":Vector3(-12,0,4.8),"night":Vector3(-9,0,4.8),"speech":"Follow the lanterns to the next gate. If the road is quiet, listen for the stream."},
 	"gardener":{"name":"Jun Mossthread","role":"Glowcap gardener","day":Vector3(9,0,4.8),"night":Vector3(12,0,4.8),"speech":"These caps prefer damp roots. I leave the smaller ones for the next traveller."},
 	"weaver":{"name":"Nell Reedstitch","role":"Basket weaver","day":Vector3(-5,0,5.5),"night":Vector3(-3,0,5.5),"speech":"Some call the old marks measures for baskets. Vale thinks they are route marks. I cannot tell which."},
-	"lamplighter":{"name":"Orrin Wick","role":"Lamplighter","day":Vector3(3,0,5.5),"night":Vector3(5,0,5.5),"speech":"I hear the water rise after the lanterns dim. Pip says the two events may be unrelated."},
+	"lamplighter":{"name":"Orrin Wick","role":"Lamplighter","day":Vector3(3,0,5.5),"night":Vector3(5,0,5.5),"speech":"The old brass walkers collect root-mist in their condensers. But some keep their lights even when the pipes go cold."},
 	"stonemender":{"name":"Bram Pebble","role":"Stone mender","day":Vector3(-16,0,-5),"night":Vector3(-15,0,-5),"speech":"One paving seam looks older than the others. Jun says damp stone can look old before its time."}
 }
 const SHIFT_SECONDS:=45.0

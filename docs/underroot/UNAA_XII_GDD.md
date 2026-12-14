@@ -18,3 +18,10 @@ UA01 awakening and character identity; UA02 memory collection and validated isol
 
 ## Dec 14 — Owner-directed memory continuity clarification
 UNAA-XII is a planetary-energy automaton whose information is retained in the world itself. See [Living Resonance](LIVING_RESONANCE_CANON.md). This is writer-side canon; the existing cautious observations and incomplete recovered records remain player-facing. Its exact retrieval mechanism, makers, age, consciousness and the meaning of XII remain unknown. No new abilities or save authority are implied.
+
+
+## Dec 14 — Hybrid navigator continuity (supersedes the earlier separate-family proposal)
+UNAA-XII is an advanced mechanical-resonant hybrid. Its condenser, pressure systems and actuators take advantage of root humidity when available; its core can operate in other regions using abundant planetary energy. Its information is retained in the planet, not exclusively in the shell. Universal navigation means design compatibility with the world's energy field, not knowledge of all roads or authority over them. It has incomplete access and continues to recover evidence through the existing archive arc. Keep the awakening, repair key, four stable record IDs, restricted navigation, choice-sensitive preservation and warm literal voice. Do not establish other units as discovered, the meaning of XII, consciousness, maker or origin. See [Living Resonance](LIVING_RESONANCE_CANON.md).
+
+### Visual revision
+The new 3D-derived sprite retains the antique brass, glass eyes and chest compass identity while adding a visible resonant heart, gold fittings, piston boots, condenser cylinders, gauge, satchel and scroll. No attack animation or combat capabilities are introduced. Maintain dormant and awakened appearance states.

@@ -3,7 +3,7 @@ extends RefCounted
 const P=preload("res://scripts/underroot/props.gd")
 const L=preload("res://scripts/underroot/landing.gd")
 const NAME:="Hushbell Hollow"
-const KEEPERS:={"keeper":{"name":"The Lantern Keeper","at":Vector3(-10,0,-2.9),"speech":"I leave a lamp for the travellers who have not found their way home."},"weaver":{"name":"Veil Weaver","at":Vector3(9,0,-2.9),"speech":"The roots remember footsteps. Or so the old weavers say."},"echo":{"name":"The Quiet Echo","at":Vector3(0,0,5.2),"speech":"Some call me a memory. Others call me a trick of the lantern light."}}
+const KEEPERS:={"keeper":{"name":"The Lantern Keeper","at":Vector3(-10,0,-2.9),"speech":"When the Bell sounded, one lamp shattered and another lit again. I leave a light for the travellers who have not found their way home."},"weaver":{"name":"Veil Weaver","at":Vector3(9,0,-2.9),"speech":"The roots remember footsteps. Or so the old weavers say."},"echo":{"name":"The Quiet Echo","at":Vector3(0,0,5.2),"speech":"Some call me a memory. Others call me a trick of the lantern light."}}
 static func resident(at:Vector3)->String:
 	if not at.is_finite():return ""
 	for id in KEEPERS:

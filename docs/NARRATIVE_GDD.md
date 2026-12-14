@@ -161,3 +161,7 @@ The owner directed a Lebellia expansion leading into Underroot. See [expansion g
 
 ## Dec 14 — Planetary energy and the Bell (writer-side canon)
 See [Living Resonance](underroot/LIVING_RESONANCE_CANON.md). The World Tree absorbs and emits unidentified planetary energy; ancient use animated some machines and materials. The Great Bell's signal carries this energy with both disruptive and healing effects. This supplements the chronology framework without settling the Bell's origin, crack, creators or final restoration. Reveal through observations, not early exposition.
+
+
+## Dec 14 — Hybrid automaton revision
+The owner selected hybrid constructs instead of two separate families. Mechanical support uses moisture and ambient conditions; resonant cores draw planetary energy. UNAA-XII is adapted for universal travel wherever the field is available, with world-retained records and bounded access. See [Living Resonance](underroot/LIVING_RESONANCE_CANON.md). No new progression or network authority.

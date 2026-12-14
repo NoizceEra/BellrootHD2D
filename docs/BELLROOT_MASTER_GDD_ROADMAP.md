@@ -483,4 +483,8 @@ Six original generated painterly region masters transferred to Defiant and retai
 
 
 ## Dec 14 — Owner-directed Living Resonance canon
-See [Living Resonance](underroot/LIVING_RESONANCE_CANON.md): moisture/ambient-energy mechanical automatons, planetary-energy automatons, UNAA-XII's world-retained information, and the Bell's differently healing and disruptive energy signal. Writer-side foundation, gradual reveal; existing chronology, progression and unresolved origin mysteries remain. Documentation only.
+See [Living Resonance](underroot/LIVING_RESONANCE_CANON.md): hybrid mechanical-resonant automatons, UNAA-XII's world-retained information, and the Bell's differently healing and disruptive energy signal. Writer-side foundation, gradual reveal; existing chronology, progression and unresolved origin mysteries remain. Documentation only.
+
+
+## Dec 14 — Hybrid automaton revision
+The owner selected hybrid constructs instead of two separate families. Mechanical support uses moisture and ambient conditions; resonant cores draw planetary energy. UNAA-XII is adapted for universal travel wherever the field is available, with world-retained records and bounded access. See [Living Resonance](underroot/LIVING_RESONANCE_CANON.md). No new progression or network authority.

@@ -1313,7 +1313,7 @@ func underroot_interact()->bool:
 				hud.show_dialog("Rook, Rat Surveyor","Two copies, not one truth. UNAA-XII may keep both accounts.")
 				return true
 			if site=="index" and id=="underroot_annex":
-				if unaa_record("annex_index"):hud.show_dialog(UNAA.NAME,"Index fragment preserved. Destination field absent. I will not invent it.")
+				if unaa_record("annex_index"):hud.show_dialog(UNAA.NAME,"Index fragment preserved. The casing was damaged. The record was not. Destination field absent. I will not invent it.")
 				elif unaa_awake():hud.windows.open("unaa_archive")
 				return true
 			var line:=deep_progress.visit(id,site)

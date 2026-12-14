@@ -4,10 +4,10 @@ const NAME:="UNAA-XII"
 const FULL:="Universal Navigational Adventure Assistant"
 const BOOT:="Designation: UNAA-XII. Universal Navigational Adventure Assistant. Welcome, traveller. My maps are incomplete. Shall we make them less so?"
 const RECORDS:={
-	"boot":{"title":"Boot record","source":"Brass Archive / UNAA-XII","observed":"Designation UNAA-XII. Navigation and archival functions available. Memory sectors incomplete.","uncertainty":"The meaning of XII, maker and age are unknown."},
-	"accord_ledger":{"title":"Two copies, one accord","source":"Silt Accord / Rook","observed":"Two treaty copies describe shared flood gates; neither names the first witnesses.","uncertainty":"The copies may be later transcriptions; date and original authors remain disputed."},
-	"memorial_register":{"title":"Lantern register","source":"Hushbell / Lantern Keeper","observed":"A memorial register pairs lantern maintenance with unnamed travellers.","uncertainty":"The record does not establish what the spectral residents are."},
-	"annex_index":{"title":"The incomplete index","source":"Mnemonic Annex / index stone","observed":"Three repeated navigation marks appear beside an empty destination field.","uncertainty":"The marks may describe routes, inventory or a damaged instruction. Destination unknown."}}
+	"boot":{"title":"Boot record","source":"Brass Archive / UNAA-XII","observed":"Designation UNAA-XII. Navigation and archival functions available. Memory sectors incomplete. A faint core pulse follows the nearby roots.","uncertainty":"The meaning of XII, maker and age are unknown."},
+	"accord_ledger":{"title":"Two copies, one accord","source":"Silt Accord / Rook","observed":"Two treaty copies describe shared flood gates. A maintenance note describes collecting root-mist in a condenser; neither copy names the first witnesses.","uncertainty":"The copies may be later transcriptions; date and original authors remain disputed."},
+	"memorial_register":{"title":"Lantern register","source":"Hushbell / Lantern Keeper","observed":"A memorial register pairs lantern maintenance with unnamed travellers. One lamp shattered at the toll; another was recorded relit.","uncertainty":"The record does not establish why the lamps responded differently, or what the spectral residents are."},
+	"annex_index":{"title":"The incomplete index","source":"Mnemonic Annex / index stone","observed":"Three repeated navigation marks appear beside an empty destination field. A fragment returns near the index stone despite an unreadable local sector.","uncertainty":"The marks may describe routes, inventory or a damaged instruction. The retrieval mechanism and destination remain unknown."}}
 const ORDER:=["boot","accord_ledger","memorial_register","annex_index"]
 static func valid(state:Variant)->bool:
 	if not state is Dictionary or state.size()!=2:return false
