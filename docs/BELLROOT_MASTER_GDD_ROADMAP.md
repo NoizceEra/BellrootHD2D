@@ -360,3 +360,7 @@ Three local moving merchants with six stops, finite save-backed supplies and 100
 ## 2026-12-13 - Festival Culture
 
 Five regional cultural scenes, ten distinct original festival garments and five original 16-second instrumental loops. 2214 native assertions and 53-room regression passed; standalone audio exit cleanup warning remains. Full selftest result pending at checkpoint; not certified. See docs/FESTIVAL_CULTURE_2026_12_13.md. Isolated development.
+
+## 2026-12-13 - Hamlet Gardens
+
+Nine inhabited cultivation pockets, nine unique NPC garments, 201 Standard/143 Lite props, nine one-time gifts. 1875 native assertions and 53-room regression passed. See docs/HAMLET_GARDENS_2026_12_13.md. Local development only.

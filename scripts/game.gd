@@ -2284,6 +2284,8 @@ func nearby_prompt() -> String:
 			if record!="":return "[E]  Examine "+field.RECORDS[record].name
 	var festival_prompt:String=preload("res://scripts/regional_festivals.gd").prompt(self)
 	if festival_prompt!="":return festival_prompt
+	var garden_prompt:String=preload("res://scripts/hamlet_gardens.gd").prompt(self)
+	if garden_prompt!="":return garden_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2378,6 +2380,7 @@ func interact() -> void:
 		return
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
+	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if Lebellia.interact(self):return

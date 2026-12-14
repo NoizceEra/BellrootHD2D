@@ -74,4 +74,5 @@ static func districts(world:Node,id:String,offset:Vector3,lite:bool)->Node3D:
 	preload("res://scripts/hinterland_chorling_habitats.gd").build(world as Node3D,id,lite)
 	load("res://scripts/hinterland_waystations.gd").attach(world as Node3D,id,offset,lite)
 	load("res://scripts/hinterland_merchants.gd").attach(world as Node3D,id,offset,lite)
+	load("res://scripts/hamlet_gardens.gd").attach(world as Node3D,id,offset,lite)
 	return group
