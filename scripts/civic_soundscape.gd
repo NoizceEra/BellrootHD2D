@@ -24,6 +24,8 @@ static func choose(pos:Vector3,candidates:Array)->Node3D:
 		var style:=str(n.get_meta("civic_sound_style",""))
 		if style in PERFORMANCES:
 			if not bool(n.get_meta("performance_active",false)):continue
+		elif style=="dining":
+			if not bool(n.get_meta("dining_active",false)):continue
 		else:
 			var worker:=n.get_node_or_null("Worker") as Sprite3D
 			if worker==null or int(worker.get_meta("civic_activity",0))!=1:continue
@@ -52,14 +54,14 @@ func update_voice(pos:Vector3,dt:float,enabled:bool,master:float,candidates:Arra
 	var source:=choose(pos,candidates)
 	if source==null:return
 	var style:=str(source.get_meta("civic_sound_style"))
-	var cue:String=style if style in PERFORMANCES else CUES[style]
+	var cue:String=style if style in PERFORMANCES or style=="dining" else CUES[style]
 	if not cache.has(cue):
 		cache[cue]=load("res://art/civic_audio/"+cue+".wav")
 	if cache[cue]==null:return
 	active_source=source
 	global_position=source.global_position+(Vector3(.48,.55,.40) if style in PERFORMANCES else Vector3(-.42,.65,0))
 	stream=cache[cue]
-	cooldown=10.0 if style in PERFORMANCES else 4.5
+	cooldown=10.0 if style in PERFORMANCES else (7.0 if style=="dining" else 4.5)
 	emitted+=1
 	play()
 func _process(delta:float)->void:

@@ -116,3 +116,7 @@ Five original merchandise models and five new UI cues; three existing caravan di
 
 ## Dec 14 — Adventure audio palette
 28 original combat, reward, crafting and regional footstep cues; 552 targeted assertions and regional/loot contract suites passed. Previous f8e4c08 native Lite selftest 545/545. See docs/LIVING_WORLD_HOURLY_2026_12_14.md for current checkpoint regression status and open audio/browser acceptance.
+
+
+## Dec 14 — Regional hospitality and furnished lodgings
+31 original Blender assets, eight original woven rugs, ten commons and ten inns/lodges decorated; one pooled dining cue, loot/treasure interaction feedback. 767 targeted assertions passed; 61-room walkthrough passed. Previous 9cae440 full native Lite selftest 545/545. See docs/LIVING_WORLD_HOURLY_2026_12_14.md for release limitations.

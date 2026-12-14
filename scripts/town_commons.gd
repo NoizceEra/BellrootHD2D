@@ -3,6 +3,7 @@ extends Node3D
 const P=preload("res://scripts/underroot/props.gd")
 const Hero=preload("res://scripts/hero.gd")
 const Daily=preload("res://scripts/town_daily_life.gd")
+const Hospitality=preload("res://scripts/hospitality_detail.gd")
 const CivicPose=preload("res://scripts/civic_performance.gd")
 # [id,title,style,x,z,first sheet,second sheet]
 const PLACES={
@@ -59,34 +60,22 @@ func canopy(p:Node3D)->void:
 	if not lite_mode:
 		var pennant:=box(p,Vector3(0,1.10,.08),Vector3(.25,.23,.035),3)
 		flags.append(pennant);flag_rotations.append(pennant.rotation.z)
-func make_place(p:Node3D,style:String)->void:
+func make_place(p:Node3D,style:String,id:String)->void:
 	# Ground textile marks an occupied pocket without changing physics.
 	box(p,Vector3(0,.022,0),Vector3(1.50,.035,1.12),1)
 	if style in ["produce","cloth","ribbons"]:canopy(p)
-	if style in ["tea","books","produce","garden"]:
-		cyl(p,Vector3(0,.23,0),.12,.22,.46,0)
-		cyl(p,Vector3(0,.49,0),.36,.36,.10,1)
-	match style:
-		"produce","garden":
-			for x in [-.22,0,.22]:
-				cyl(p,Vector3(x,.63,0),.10,.13,.18,0)
-				cyl(p,Vector3(x,.75,0),.08,.12,.10,2)
-		"tea":
-			cyl(p,Vector3(0,.71,0),.10,.14,.32,2)
-			for x in [-.24,.24]:cyl(p,Vector3(x,.60,0),.075,.065,.12,3)
-		"books":
-			for x in [-.18,.18]:box(p,Vector3(x,.61,0),Vector3(.22,.13,.28),4)
-			box(p,Vector3(0,.70,.06),Vector3(.29,.025,.22),3)
-		"cloth","ribbons":
-			for i in (2 if lite_mode else 4):
-				var x:float=-.42+.28*i
-				var fabric:=box(p,Vector3(x,.86,-.22),Vector3(.19,.53,.035),2 if i%2==0 else 3)
-				flags.append(fabric);flag_rotations.append(fabric.rotation.z)
-		"lantern":
-			for x in [-.27,.27]:
-				cyl(p,Vector3(x,.18,0),.15,.20,.36,0)
-				cyl(p,Vector3(x,.45,0),.12,.13,.26,3)
-				cyl(p,Vector3(x,.63,0),.04,.17,.10,1)
+	var model_id:String=Hospitality.COMMONS[region][id]
+	Hospitality.prop(p,model_id,Vector3.ZERO)
+	if style in ["cloth","ribbons"]:
+		for i in (2 if lite_mode else 4):
+			var x:float=-.42+.28*i
+			var fabric:=box(p,Vector3(x,.86,-.22),Vector3(.19,.53,.035),2 if i%2==0 else 3)
+			flags.append(fabric);flag_rotations.append(fabric.rotation.z)
+	if id in ["netters","supper"]:
+		p.set_meta("civic_sound_style","dining")
+		p.set_meta("dining_active",false)
+		p.add_to_group("civic_sound_source")
+
 	if not lite_mode:
 		cyl(p,Vector3(0,.13,.47),.12,.15,.23,0)
 func actor(p:Node3D,sheet:String,x:float,index:int)->void:
@@ -115,7 +104,7 @@ func build()->void:
 		p.name="Gather_"+str(row[0])
 		p.position=Vector3(row[3],0,row[4])
 		add_child(p)
-		make_place(p,row[2])
+		make_place(p,row[2],row[0])
 		actor(p,row[5],.91,0)
 		if not lite_mode:actor(p,row[6],-.91,1)
 		if str(row[0])==str(STAGES[region][0]):
@@ -148,6 +137,10 @@ func tick(seconds:float,reduced:bool)->void:
 			var sample:=CivicPose.conversation(seconds,int(a.get_meta("civic_place")),int(a.get_meta("civic_side")),not lite_mode)
 			CivicPose.apply(a,str(a.get_meta("civic_sheet")),sample)
 
+	for gathering in get_children():
+		if gathering.get_meta("civic_sound_style","")!="dining":continue
+		var nearby:bool=not is_instance_valid(viewer) or viewer.global_position.distance_squared_to(gathering.global_position)<=225.0
+		gathering.set_meta("dining_active",nearby and not reduced and fposmod(seconds,18.0)<7.0)
 	# Short music intervals alternate with the existing conversation routine.
 	if is_instance_valid(instrument):
 		var active:bool=not reduced and fposmod(seconds,24.0)<7.0

@@ -403,7 +403,7 @@ static func interact(game: Node) -> bool:
 			game.flags.chests.append(id)
 			game.flags.coins += LIST[id].chimes
 			game.say("The chest holds %d Chimes." % LIST[id].chimes)
-	game.sfx.play("quest")
+	game.sfx.play("treasure" if a[0]=="chest" else ("loot" if a[0]=="gather" else "quest"))
 	game.save_game()
 	return true
 
@@ -556,10 +556,12 @@ static func _room(world: Node, id: String) -> void:
 		world._box(c + Vector3(side * (W / 2.0 + 0.25), 0.9, 0), Vector3(0.5, 1.8, D), m.brick, true)
 		world._box(c + Vector3(side * (W / 4.0 + 0.7), 0.15, D / 2.0 + 0.2), Vector3(W / 2.0 - 1.4, 0.3, 0.4), m.brick)
 	world._collider(c + Vector3(0, 1, D / 2.0 + 0.2), Vector3(W, 2, 0.4))
-	for x in [-3.5, 0.0, 3.5]:
-		world._box(c + Vector3(x, 1.7, -D / 2.0 + 0.02), Vector3(0.9, 0.8, 0.06), m.window)
+	var hospitality=preload("res://scripts/hospitality_detail.gd")
+	for x in [-3.5,0.0,3.5]:
+		if not hospitality.lodging_model(world,id,c+Vector3(x,1.3,-D/2.0+.07),"window"):
+			world._box(c+Vector3(x,1.7,-D/2.0+.02),Vector3(.9,.8,.06),m.window)
 	world._box(c + Vector3(0, 0.03, D / 2.0 - 0.7), Vector3(1.6, 0.05, 0.9), world._glow(Color("5ad08a"), 0.9))
-	if not LIST[id].get("capital_local",false):
+	if not LIST[id].get("capital_local",false) and not hospitality.rug(world,id,c):
 		world._box(c + Vector3(0, 0.02, 0.3), Vector3(4.2, 0.03, 2.6), m.roof_blue if kind == "lodge" else m.roof_red)
 
 	for x in [-3.4, 3.4]:
@@ -577,10 +579,13 @@ static func _room(world: Node, id: String) -> void:
 		"inn", "lodge":
 			for n in (3 if kind == "inn" else 1):
 				var bed := c + Vector3(-W / 2.0 + 1.1 + n * 1.5, 0, -D / 2.0 + 1.5)
-				world._box(bed + Vector3(0, 0.25, 0), Vector3(1.1, 0.5, 2.0), m.wood, true)
-				world._box(bed + Vector3(0, 0.55, 0.15), Vector3(1.0, 0.14, 1.5), m.roof_blue)
-				world._box(bed + Vector3(0, 0.6, -0.75), Vector3(0.8, 0.18, 0.4), m.plaster)
-			_table(world, c + Vector3(2.6, 0, 1.2))
+				if not hospitality.lodging_model(world,id,bed,"bed"):
+					world._box(bed+Vector3(0,.25,0),Vector3(1.1,.5,2),m.wood,true)
+					world._box(bed+Vector3(0,.55,.15),Vector3(1,.14,1.5),m.roof_blue)
+					world._box(bed+Vector3(0,.6,-.75),Vector3(.8,.18,.4),m.plaster)
+
+			if not preload("res://scripts/hospitality_detail.gd").room(world,id,c+Vector3(2.6,0,1.2)):
+				_table(world,c+Vector3(2.6,0,1.2))
 			if kind == "lodge":
 				LodgeLife.furnish(world, id, c)
 		"store":
