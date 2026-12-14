@@ -45,7 +45,8 @@ func prepare_capital()->bool:
 		for n in world.get_children().slice(first):n.reparent(group,true)
 		capital_peak_step_usec=maxi(capital_peak_step_usec,Time.get_ticks_usec()-start)
 		capital_steps_done+=1
-		if OS.has_feature("web") and capital_steps_done%5==0:city.travel_mark("stage")
+		if OS.has_feature("web") and (capital_steps_done%5==0 or capital_steps_done==steps.size()):
+			city.travel_mark("stage:%d/%d"%[capital_steps_done,steps.size()])
 		await world.get_tree().process_frame
 	if is_instance_valid(world.game) and world.game.underroot_route_allowed():
 		var first:=world.get_child_count()

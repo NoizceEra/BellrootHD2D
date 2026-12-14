@@ -87,7 +87,9 @@ $GODOT_HEAD_INCLUDE
 </main>
 <canvas id="canvas" aria-label="Bellroot game" tabindex="0" hidden>Your browser does not support the game canvas.</canvas>
 <section id="status" class="status" aria-label="Bellroot loading screen" hidden>
+  <img id="atlas-art" class="atlas-art" alt="" decoding="async">
   <div class="status-card">
+    <h2 id="atlas-name" class="atlas-name" aria-hidden="true"></h2>
     <span class="status-symbol" aria-hidden="true">✦</span>
     <p class="eyebrow">THE WORLD TREE CALLS</p>
     <h2 id="status-title">Opening Bellroot</h2>
@@ -97,6 +99,7 @@ $GODOT_HEAD_INCLUDE
     <button id="retry" class="play compact" type="button" hidden>Back to Bellroot</button>
   </div>
 </section>
+<script src="loading-lore/atlas.js" defer></script>
 <script src="$GODOT_URL" defer></script>
 <script>
 window.addEventListener('DOMContentLoaded', () => {
@@ -296,23 +299,36 @@ window.addEventListener('DOMContentLoaded', () => {
   let launching = false, announced = -1;
   by('retry').addEventListener('click', () => { window.bellrootMark?.('manual-reload'); window.location.reload(); });
   let graphicsLost = false;
+  const atlas=window.BellrootLandscapeAtlas?.mount(status);
+  let atlasLite=true;
   const diagnosticKey = "bellroot-stability-v2";
   const diagnosticEvents = [];
   let priorDiagnostics = [];
   try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
   window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
   window.bellrootMark = event => {
-    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:lebellia:(begin|stage|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:lebellia:(begin|stage(?::[0-9]{1,3}\/[0-9]{1,3})?|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
     if (event.startsWith("travel:lebellia:")) {
-      try { localStorage.setItem("bellroot-capital-travel-stage", event); } catch {}
+      try { localStorage.setItem("bellroot-capital-travel-stage", event.startsWith("travel:lebellia:stage:")?"travel:lebellia:stage":event); } catch {}
     }
-    if (event === "travel:lebellia:begin" || event === "travel:lebellia:stage") {
+    if (!graphicsLost && (event === "travel:lebellia:begin" || event.startsWith("travel:lebellia:stage"))) {
       status.hidden = false;
+      if(event==="travel:lebellia:begin") {
+        atlas?.show("lebellia",atlasLite);
+        progress.removeAttribute("value");
+        progress.setAttribute("aria-label","Capital construction progress");
+      }
       by("status-title").textContent = "Traveling to Lebellia";
       by("status-message").textContent = "Preparing the capital, district by district…";
-      progress.hidden = true;
+      const counts=/^travel:lebellia:stage:([0-9]+)\/([0-9]+)$/.exec(event);
+      progress.hidden=false;
+      if(counts && Number(counts[2])>0 && Number(counts[1])<=Number(counts[2])) {
+        progress.max=Number(counts[2]);progress.value=Number(counts[1]);
+        by("status-message").textContent="Preparing Lebellia, "+counts[1]+" of "+counts[2]+" construction stages";
+      }
       by("retry").hidden = true;
     } else if (!graphicsLost && ["travel:lebellia:saved","travel:lebellia:failed"].includes(event)) {
+      atlas?.hide();
       status.hidden = true;
     }
     diagnosticEvents.push({event, at:Date.now()});
@@ -330,6 +346,7 @@ window.addEventListener('DOMContentLoaded', () => {
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     graphicsLost = true;
+    atlas?.hide();
     window.bellrootMark("context-lost");
     status.hidden = false;
     by('status-title').textContent = 'Graphics interrupted';
@@ -348,6 +365,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }, {passive:false});
 
   const fail = detail => {
+    atlas?.hide();
     console.error(detail);
     by('status-title').textContent = 'Could not open Bellroot';
     by('status-message').textContent = 'Try reloading in a regular browser tab with hardware acceleration enabled. If the problem continues, check your device and browser settings.';
@@ -367,6 +385,8 @@ window.addEventListener('DOMContentLoaded', () => {
     await new Promise(r => setTimeout(r, reduced ? 0 : 420));
     stopFlies();
     landing.hidden = true;
+    removeEventListener("resize",fit);
+    ff.width=1;ff.height=1;flies=[];
     canvas.hidden = false;
     document.documentElement.classList.add("game-active");
     status.hidden = false;
@@ -384,6 +404,9 @@ window.addEventListener('DOMContentLoaded', () => {
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
       const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded"].includes(lastTravel);
       const safeProfile=lowSpec() || interruptedCapital;
+      atlasLite=safeProfile || reduced;
+      // One region per boot, no rotating decodes or imposed viewing delay.
+      if(atlas)atlas.show(atlas.keys[Math.floor(Math.random()*atlas.keys.length)],atlasLite);
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
@@ -401,6 +424,7 @@ window.addEventListener('DOMContentLoaded', () => {
         } else progress.removeAttribute('value');
       }})]);
       window.bellrootMark("boot");
+      atlas?.hide();
       if (!graphicsLost) status.hidden = true;
       canvas.focus();
     } catch (err) { fail(err); }

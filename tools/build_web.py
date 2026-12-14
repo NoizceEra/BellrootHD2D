@@ -141,6 +141,13 @@ def main():
     # Reserve the video in web/ for a future X/Discord edit, not the landing page.
     for name in ("playtest.css", "playtest-cover.webp", "favicon.ico", "favicon.svg", "social-preview.png", "cloudgrove-discover.webp", "chimecross-discover.webp", "robots.txt", "sitemap.xml", "Bellroot_Vertical_Teaser_01.mp4"):
         shutil.copyfile(PROJECT / "web" / name, output / name)
+    atlas_dir = output / "loading-lore"
+    atlas_dir.mkdir(exist_ok=True)
+    shutil.copyfile(PROJECT / "web/loading-lore/atlas.js", atlas_dir / "atlas.js")
+    for region in ("chimecross","cloudgrove","lebellia","willowmere","underroot","great-plains"):
+        for suffix in (".webp","-lite.webp"):
+            name = region + suffix
+            shutil.copyfile(PROJECT / "web/loading-lore" / name, atlas_dir / name)
     for name in ("Briarhand-Regular.ttf", "Briarhand-Bold.ttf"):
         shutil.copyfile(PROJECT / "art" / "fonts" / name, output / name)
     (output / "bellroot-trailer.mp4").unlink(missing_ok=True)
