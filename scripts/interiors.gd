@@ -73,6 +73,10 @@ const LIST := {
 	"lebellia_exchangehall":{"name":"Saffron Exchange","kind":"civic","door":Vector3(372,0,-4.1),"streamed_door":true,"capital_local":true},
 	"lebellia_foundry":{"name":"Glassbell Foundry","kind":"civic","door":Vector3(468,0,-4.1),"streamed_door":true,"capital_local":true},
 	"lebellia_conservatory":{"name":"Petalglass Conservatory","kind":"civic","door":Vector3(371,0,48.4),"streamed_door":true,"capital_local":true},
+	"lebellia_embassyhall":{"name":"House of Many Banners","kind":"civic","door":Vector3(354,0,-12.6),"streamed_door":true,"capital_local":true},
+	"lebellia_freighthall":{"name":"Golden Freight Hall","kind":"civic","door":Vector3(486,0,-12.6),"streamed_door":true,"capital_local":true},
+	"lebellia_observatory":{"name":"Northwatch Observatory","kind":"civic","door":Vector3(393,0,-55.6),"streamed_door":true,"capital_local":true},
+	"lebellia_posthouse":{"name":"Wayfarer Posthouse","kind":"civic","door":Vector3(407,0,48.9),"streamed_door":true,"capital_local":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -109,6 +113,10 @@ const INSCRIPTIONS := {
 	"lebellia_exchangehall":"The posted weights are checked by both stallholders and visitors. A margin reminds merchants that honest measures keep roads open.",
 	"lebellia_foundry":"A glassmaker's pattern records the same bell shape in three different materials. The final design has not been chosen.",
 	"lebellia_conservatory":"The register keeps seeds from distant settlements in separate trays, each named for the gardener who brought them.",
+	"lebellia_embassyhall":"The banners mark visiting communities, not territories claimed by the Crown. Guests may keep their own customs.",
+	"lebellia_freighthall":"The cargo ledger records seed baskets, lamp glass and woven cloth beside the names of their makers.",
+	"lebellia_observatory":"The notebook sketches the southern root seal and marks Lower Survey Landing as a route requiring the official charter.",
+	"lebellia_posthouse":"Letters wait in numbered pigeonholes for journeys along known roads. Uncharted destinations are left blank.",
 }
 
 # Optional resident conversations are local flavor, never a guild/quest/economy authority.
@@ -120,6 +128,10 @@ const CAPITAL_HOST_LINES := {
 	"lebellia_exchangehall":"Factor Cassia: The capital measures its wealth in safe roads as well as full baskets.",
 	"lebellia_foundry":"Glasswright Opal: We polish a bell until it rings true. Nobody needs to rush the first lesson.",
 	"lebellia_conservatory":"Seedkeeper Primrose: A kingdom is a garden tended by many hands; we keep some space for unfamiliar seeds.",
+	"lebellia_embassyhall":"Interpreter Hazel: A greeting is a bridge, not a treaty.",
+	"lebellia_freighthall":"Dispatcher Cinnabar: We check every seal before a caravan leaves; the road is long enough without lost cargo.",
+	"lebellia_observatory":"Surveyor Vesper: Look at a chart before you trust a rumor. The charter desk still governs the descent.",
+	"lebellia_posthouse":"Postkeeper Lint: Every letter has a home, even when its traveler is far away.",
 }
 
 static func capital_host_spot(id:String)->Vector3:

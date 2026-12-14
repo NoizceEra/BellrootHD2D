@@ -1202,7 +1202,7 @@ func run() -> void:
 		rooms_ok = rooms_ok and went
 	game.flags.renaissance = house_before
 	game.flags.coins = house_coins
-	check(rooms_ok and direct_count==41, "every exterior building can be entered and left")
+	check(rooms_ok and direct_count==49, "every exterior building can be entered and left")
 	var hidden_ok:=true
 	var hidden_count:=0
 	for room in Rooms.HiddenSites.PASSAGES:

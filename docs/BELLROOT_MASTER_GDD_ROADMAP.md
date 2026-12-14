@@ -384,3 +384,7 @@ Seven new outdoor maps complete an eight-direction capital ring. Four themed sol
 
 ### Grand Capital civic identity (2026-12-13)
 - 39 named building facades, four newly enterable civic interiors (seven capital total), four original costume overlays, twelve readable ward notices. Native 7476 selected checks passed and 57 room traversal; one Standard outskirts cleanup warning open. Prior Crownlands community runtime now checked in both modes. See docs/LEBELLIA_GRAND_CAPITAL_2026_12_13.md. No release acceptance or milestone promotion.
+
+
+### Grand Capital final civic wave (2026-12-13)
+- Four more enterable institutions (11 capital total), unique residents and records; 261 civic checks and 61-room traversal passed. See docs/LEBELLIA_GRAND_CAPITAL_FINAL_2026_12_13.md. Full campaign and matched hosting release gates remain open.

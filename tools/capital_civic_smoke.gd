@@ -95,7 +95,7 @@ func _run()->void:
 		check(world.region_stream.live.has("lebellia") and world.room_stream.live.size()<=2,"Capital reload and room residency budget")
 	var directory:Node3D=world.region_stream.live.lebellia.root.find_child("CapitalBuildingDirectory",true,false)
 	check(directory!=null and directory.get_child_count()==39,"Named facade for every existing building")
-	var new_ids=["lebellia_court","lebellia_exchangehall","lebellia_foundry","lebellia_conservatory"]
+	var new_ids=["lebellia_court", "lebellia_exchangehall", "lebellia_foundry", "lebellia_conservatory", "lebellia_embassyhall", "lebellia_freighthall", "lebellia_observatory", "lebellia_posthouse"]
 	for id in new_ids:
 		var door:Vector3=Rooms.LIST[id].door
 		game.dungeon._move(door)
@@ -121,7 +121,7 @@ func _run()->void:
 		for z in [-1.3,0.0,1.0,2.0,3.0]:
 			query.position=Rooms.centre(id)+Vector3(0,.5,z)
 			check(not space.intersect_point(query).any(func(hit):return hit.collider is StaticBody3D),"Interior aisle clear "+id)
-		var solid:Dictionary={"lebellia_court":Vector3(-3.6,.4,-2.8),"lebellia_exchangehall":Vector3(-3.7,.4,-1.9),"lebellia_foundry":Vector3(-3.7,.4,-2.8),"lebellia_conservatory":Vector3(-4.6,.4,-2.8)}
+		var solid:Dictionary={"lebellia_court":Vector3(-3.6,.4,-2.8),"lebellia_exchangehall":Vector3(-3.7,.4,-1.9),"lebellia_foundry":Vector3(-3.7,.4,-2.8),"lebellia_conservatory":Vector3(-4.6,.4,-2.8),"lebellia_embassyhall":Vector3(-3.7,.4,-1.9),"lebellia_freighthall":Vector3(-3.7,.4,-1.9),"lebellia_observatory":Vector3(-3.7,.4,-1.9),"lebellia_posthouse":Vector3(-3.7,.4,-1.9)}
 		query.position=Rooms.centre(id)+solid[id]
 		check(space.intersect_point(query).any(func(hit):return hit.collider is StaticBody3D),"Solid civic furniture "+id)
 		check(game.save_game() and Save.read(game.save_path).pos==[City.RETURN.x,City.RETURN.z],"Legacy-safe civic interior save "+id)
