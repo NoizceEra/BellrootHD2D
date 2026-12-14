@@ -12,6 +12,11 @@ const PLACES={
  "willowmere":[["tea","Reedbank Tea Circle","tea",-4,-9,"turtle_talla","turtle_bracken"],["garden","Floating Garden Exchange","garden",4,-9,"turtle_orra_work","turtle_hesh_work"]],
  "underroot":[["supper","Surveyors' Supper","tea",-10,8,"npc_underroot_fen","gatherer"],["lights","Lantern Circle","lantern",10,8,"npc_underroot_pip","npc_underroot_vale"]]
 }
+const STAGES={"chimecross":["porch","woodland"],"lebellia":["salon","royal"],"cloudgrove":["ribbons","sky"],"willowmere":["tea","marsh"],"underroot":["lights","root"]}
+var instrument:Node3D
+var performer:Sprite3D
+var stage:Node3D
+var instrument_origin:=Vector3.ZERO
 var region:=""
 var lite_mode:=false
 var viewer:Node3D
@@ -113,6 +118,18 @@ func build()->void:
 		make_place(p,row[2])
 		actor(p,row[5],.91,0)
 		if not lite_mode:actor(p,row[6],-.91,1)
+		if str(row[0])==str(STAGES[region][0]):
+			stage=p
+			performer=p.get_node("Citizen_0")
+			instrument=preload("res://scripts/lebellia_environment.gd").prop(p,str(STAGES[region][1]),Vector3(.48,.02,.40),.90,0.0,"civic_instruments")
+			if instrument!=null:
+				instrument.remove_meta("capital_environment_id")
+				instrument.set_meta("civic_instrument",str(STAGES[region][1]))
+				instrument_origin=instrument.position
+				p.set_meta("civic_sound_style","performance_"+str(STAGES[region][1]))
+				p.set_meta("performance_active",false)
+				p.add_to_group("civic_sound_source")
+
 		var l:=Label3D.new()
 		l.text=row[1]
 		l.font_size=24
@@ -131,6 +148,15 @@ func tick(seconds:float,reduced:bool)->void:
 			var sample:=CivicPose.conversation(seconds,int(a.get_meta("civic_place")),int(a.get_meta("civic_side")),not lite_mode)
 			CivicPose.apply(a,str(a.get_meta("civic_sheet")),sample)
 
+	# Short music intervals alternate with the existing conversation routine.
+	if is_instance_valid(instrument):
+		var active:bool=not reduced and fposmod(seconds,24.0)<7.0
+		if is_instance_valid(viewer) and viewer.global_position.distance_squared_to(stage.global_position)>225.0:active=false
+		stage.set_meta("performance_active",active)
+		if active:
+			CivicPose.apply(performer,str(performer.get_meta("civic_sheet")),Vector3i(5,posmod(int(seconds*3.0),4),1))
+		instrument.position=instrument_origin
+		instrument.rotation.z=.035*sin(seconds*5.0) if active else 0.0
 	for i in flags.size():
 		flags[i].rotation.z=flag_rotations[i]+(0.0 if reduced else .09*sin(seconds*.9+i))
 func _process(delta:float)->void:

@@ -104,3 +104,7 @@ Ten commons, fifteen work scenes and twelve Lebellia ward workers gain direction
 
 ## Dec 14 — Occupational workshops and spatial sound
 10 Blender models, 15 refined workstations, six original cues and one pooled spatial voice; 1040 targeted passes. Worksite mesh budgets improved. See docs/LIVING_WORLD_HOURLY_2026_12_14.md; campaign/browser acceptance remains a separate gate.
+
+
+## Dec 14 — Songs of the kingdoms
+Five regional instruments and original short phrases in existing commons; 580 targeted passes. Previous 7d9005b completed 545/545 native Lite selftest. New checkpoint campaign and hosted acceptance distinct. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
