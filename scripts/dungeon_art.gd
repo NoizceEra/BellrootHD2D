@@ -71,6 +71,13 @@ func dress() -> void:
 		"undercroft": _undercroft()
 		"siltvault": _siltvault()
 		"frostbell","silvercistern","amberreliquary","severedroot": _crownland()
+	# Flat-backed authored relics occupy unused north-wall panels, away from stairs.
+	for x in [-4.9,4.9]:
+		var relic:=preload("res://scripts/lebellia_environment.gd").prop(w,"relic_"+id,c+Vector3(x,1.12,-7.94),1.0,0.0,"inner_environment")
+		if relic!=null:
+			relic.remove_meta("capital_environment_id")
+			relic.set_meta("inner_relic",id)
+
 
 func _crownland()->void:
 	# Distinct wall-side dressing; no collision in the existing combat lanes.

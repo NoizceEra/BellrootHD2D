@@ -33,13 +33,19 @@ func build(w: Node3D, important: Array) -> void:
 	_storm()
 	_tower_yard()
 	_far_reaches()
+	_inner_heritage()
 
 func mesh_of(id: String) -> Mesh:
 	if not meshes.has(id):
-		var n: Node = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
+		var path:="res://art/inner_environment/%s.glb"%id if id.begins_with("field_") else "res://art/models/%s.glb"%id
+		var n: Node = (load(path) as PackedScene).instantiate()
 		var found: Array = n.find_children("*", "MeshInstance3D", true, false)
 		meshes[id] = (found[0] as MeshInstance3D).mesh
 		n.free()
+		if id.begins_with("field_"):
+			var material:=ShaderMaterial.new()
+			material.shader=preload("res://shaders/capital_species_3d.gdshader")
+			(meshes[id] as Mesh).surface_set_material(0,material)
 		if (meshes[id] as Mesh).get_aabb().end.y > 1.6:
 			see_through(meshes[id])
 	return meshes[id]
@@ -407,3 +413,36 @@ func _drift(id: String, count: int, area: Rect2, land: String, lo: float, hi: fl
 			continue
 		spots.append(_xform(at, rng.randf_range(lo, hi)))
 	_instances(id, spots.slice(0,int(spots.size()*0.35)) if Lite.on() else spots, false)
+
+## Low heritage clusters augment the existing far-zone flora. Deterministic,
+## separately seeded and streamed; no added collision, lights or enemy changes.
+func _inner_heritage()->void:
+	var kinds:=["reed","amber","glass","ember","star","root"]
+	var random:=RandomNumberGenerator.new()
+	random.seed=314219
+	var evidence:Dictionary={}
+	for i in Zones.LIST.size():
+		var zone:Dictionary=Zones.LIST[i]
+		var area:=Zones.rect(zone).grow(-2.0)
+		var spots:Array[Transform3D]=[]
+		var points:Array[Vector3]=[]
+		var goal:=12 if Lite.on() else 24
+		for attempt in 800:
+			if spots.size()>=goal:break
+			var at:=Vector3(random.randf_range(area.position.x,area.end.x),0,random.randf_range(area.position.y,area.end.y))
+			if Biome.land(at)!=zone.name or walkway(at,1.0) or Biome.water_distance(Vector2(at.x,at.z))<1.1 or not _open(at,2.1):continue
+			if points.any(func(other):return other.distance_to(at)<2.5):continue
+			if at.distance_to(Zones.waystone(zone))<3.0:continue
+			var blocked:=false
+			for d in Zones.DUNGEONS.values():
+				if at.distance_to(d.door)<3.0:blocked=true;break
+			if blocked:continue
+			for j in Zones.SPOTS.size():
+				if at.distance_to(Zones.spawn_at(zone,j))<3.0:blocked=true;break
+			if blocked:continue
+			points.append(at)
+			spots.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)).scaled(Vector3.ONE*random.randf_range(.65,1.0)),at))
+		var start:int=world.world_stream.records.size()
+		_instances("field_"+kinds[i],spots,false)
+		evidence[zone.name]={"id":"field_"+kinds[i],"points":points,"first":start,"end":world.world_stream.records.size()}
+	world.set_meta("inner_heritage",evidence)

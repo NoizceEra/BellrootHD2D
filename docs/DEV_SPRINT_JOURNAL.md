@@ -76,3 +76,7 @@ Original saga content frozen; deep polish and certification continue. See [statu
 
 ## Dec 14 — Living Universe wave 2
 21 Blender heritage assets at nine districts, nine waysides and three merchant wagons; 18,636 targeted checks passed. Full selftest timeout after 72 passes; full art density and release acceptance open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
+
+
+## Dec 14 — Living Universe wave 3
+18 Blender assets; 144/72 streamed biome clusters and 24 arena wall reliefs; 10,471 targeted checks passed. Full campaign and production acceptance open. See docs/LIVING_WORLD_HOURLY_2026_12_14.md.
