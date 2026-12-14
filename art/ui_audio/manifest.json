@@ -1,0 +1,37 @@
+[
+  {
+    "id": "press",
+    "seconds": 0.10498866213151928,
+    "peak": 0.105,
+    "sha256": "31ec5ead8b4dc4e4b24296f9256c2a91bf90f7e035e0332d700d5e590619439e",
+    "bytes": 4674
+  },
+  {
+    "id": "page",
+    "seconds": 0.19002267573696144,
+    "peak": 0.085,
+    "sha256": "7ca4ba84dbdab2cc3fc6801f727d48a0dc30607c64a8c988b842eae24f7d2730",
+    "bytes": 8424
+  },
+  {
+    "id": "confirm",
+    "seconds": 0.24997732426303854,
+    "peak": 0.11,
+    "sha256": "8011321e9f5725f9483e05190eb9aeb53eaabec3fc55d45eb34cfa3afa577bd1",
+    "bytes": 11068
+  },
+  {
+    "id": "interact",
+    "seconds": 0.2,
+    "peak": 0.1,
+    "sha256": "2240da00c6571ed047938fbeeef2fc02c323d10c1397453c3f63caee0f53724d",
+    "bytes": 8864
+  },
+  {
+    "id": "deny",
+    "seconds": 0.20997732426303856,
+    "peak": 0.105,
+    "sha256": "ccabe006fc5ee2252b863426856e8c7263b93ddb947630aee3ebc7789163b701",
+    "bytes": 9304
+  }
+]

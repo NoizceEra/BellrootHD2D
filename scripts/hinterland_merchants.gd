@@ -1,5 +1,6 @@
 extends Node3D
 ## Local-only roaming merchants. Existing shared Lantern Caravan is untouched.
+const Pixel=preload("res://scripts/pixel.gd")
 const P=preload("res://scripts/underroot/props.gd")
 const H=preload("res://scripts/hero.gd")
 const W=preload("res://scripts/hinterland_waystations.gd")
@@ -27,6 +28,23 @@ var elapsed:=0.0
 var stop_index:=-1
 var last_time:=0.0
 var mats:Array[StandardMaterial3D]=[]
+var stock_displays:Array=[]
+var travel_facing:=0
+func owner_game()->Node:
+	var n:=get_parent()
+	while is_instance_valid(n):
+		if "game" in n:
+			var g:Variant=n.get("game")
+			if is_instance_valid(g):return g
+		n=n.get_parent()
+	return null
+func refresh_stock()->void:
+	var g:=owner_game()
+	for i in stock_displays.size():
+		var left:int=LIMIT-used(g.flags,region,i) if is_instance_valid(g) else LIMIT
+		for j in stock_displays[i].size():
+			stock_displays[i][j].visible=stop_index==i and j<left
+
 static func schedule(id:String,seconds:float)->Dictionary:
 	var row:Array=ROUTES[id]
 	var a:Vector2=row[2]
@@ -59,6 +77,17 @@ func build()->void:
 	cart=Node3D.new();cart.name="TradeWagon";add_child(cart)
 	var heritage=preload("res://scripts/hinterland_environment.gd")
 	heritage.add(cart,"wagon_"+heritage.WAGONS[region],Vector3.ZERO)
+	for stop in 2:
+		var goods:Array=[]
+		for j in LIMIT:
+			var item:=preload("res://scripts/lebellia_environment.gd").prop(cart,product(region,stop),Vector3(-.42+j*.42,.92,.49),.94,0.0,"caravan_stock")
+			if item!=null:
+				item.remove_meta("capital_environment_id")
+				item.set_meta("caravan_product",product(region,stop))
+				item.hide()
+				goods.append(item)
+		stock_displays.append(goods)
+
 
 	actor=Sprite3D.new()
 	actor.name="Merchant";actor.position=Vector3(0,0,1.10)
@@ -80,9 +109,17 @@ func tick(seconds:float)->void:
 	position=origin+Vector3(at.x,0,at.y)
 	stop_index=info.stop;last_time=seconds
 	label.text=ROUTES[region][0]+(" — "+str(ROUTES[region][4+stop_index]) if stop_index>=0 else " — On the road")
-	var g:Variant=get_parent().get("game")
+	var g:=owner_game()
 	var reduced:bool=is_instance_valid(g) and is_instance_valid(g.hud) and bool(g.hud.get("access_motion"))
-	actor.texture=frames[0 if reduced else posmod(int(seconds*2.2),4)]
+	if stop_index<0:
+		var row:Array=ROUTES[region]
+		var direction:Vector2=row[3]-row[2]
+		if fposmod(seconds,PERIOD)>=2*DWELL+TRAVEL:direction=-direction
+		travel_facing=Pixel.dir_from(direction)
+	else:travel_facing=0
+	actor.texture=H.sheet_frame(ROUTES[region][1],travel_facing,0 if reduced else posmod(int(seconds*2.2),4))
+	refresh_stock()
+
 func _process(delta:float)->void:
 	elapsed+=delta
 	if elapsed<.2:return
@@ -141,5 +178,8 @@ static func interact(game:Node)->bool:
 	if not game.save_game():
 		game.flags=old
 		game._deny("The caravan trade could not be saved.")
-	else:game.say("Purchased "+I.ITEMS[product(id,s)].name+" from "+ROUTES[id][0]+".")
+	else:
+		game.sfx.play("ui_confirm")
+		game.say("Purchased "+I.ITEMS[product(id,s)].name+" from "+ROUTES[id][0]+".")
+		n.refresh_stock()
 	return true

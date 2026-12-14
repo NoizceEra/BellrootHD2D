@@ -38,6 +38,8 @@ func run()->void:
 		check(g.find_children("*","Light3D",true,false).is_empty(),"no lights")
 		check(g.find_children("*","MeshInstance3D",true,false).size()<=18,"mesh budget")
 		check(g.frames.size()==4 and g.actor.texture!=null,"resident art")
+		check(g.stock_displays.size()==2 and g.stock_displays[0].size()==3 and g.stock_displays[1].size()==3,"bounded product displays")
+
 		var rows:Array=D.HOME if id=="chimecross" else D.SKY if id=="cloudgrove" else D.FEN
 		var foes:Array=D.HOME_FOES if id=="chimecross" else D.SKY_FOES if id=="cloudgrove" else D.FEN_FOES
 		var space=world.get_world_3d().direct_space_state
@@ -67,6 +69,12 @@ func run()->void:
 		var first:Vector3=g.position
 		g.tick(35)
 		check(g.stop_index==-1 and g.position.distance_to(first)>1.0,"movement")
+		check(g.stock_displays[0].all(func(n):return not n.visible) and g.stock_displays[1].all(func(n):return not n.visible),"stock hidden in transit")
+		var facing:int=g.travel_facing
+		g.tick(85)
+		check(posmod(facing+4,8)==g.travel_facing,"directional return trip")
+		g.tick(35)
+
 		game.dungeon._move(g.actor.global_position)
 		check(M.nearby(game)==null,"no trading en route")
 		g.tick(50)
@@ -95,7 +103,11 @@ func run()->void:
 			game.shared_presence.connecting=true
 			check(M.interact(game) and game.flags==prior,"shared guard")
 			game.shared_presence.connecting=false
-			for j in M.LIMIT:game.interact()
+			check(g.stock_displays[s].all(func(n):return n.visible and n.get_meta("caravan_product")==product),"actual stock before purchase")
+			for j in M.LIMIT:
+				game.interact()
+				check(g.stock_displays[s].filter(func(n):return n.visible).size()==M.LIMIT-j-1,"display follows committed purchase")
+
 			check(I.count(game.flags,product)==count+M.LIMIT and game.flags.coins==coins-M.LIMIT*price,"transaction")
 			game.interact()
 			check(M.used(game.flags,id,s)==M.LIMIT and game.flags.coins==coins-M.LIMIT*price,"sold out")

@@ -90,6 +90,12 @@ func _ready() -> void:
 		"level": _notes([523, 659, 784, 1047], 0.11, 0.25), "quest": _notes([659, 784, 988], 0.14, 0.22),
 		"ui": _bell(659.25, 0.095, 0.075), "ui_page": _tone(340, 480, 0.13, 0.055, 0.42), "bell": _bell(392.0, 1.4, 0.3), "deny": _tone(180, 150, 0.1, 0.2, 0.0),
 	}
+	# Original soft-touch samples replace harsh synthetic UI feedback.
+	for cue in {"ui":"press","ui_page":"page","ui_confirm":"confirm","ui_interact":"interact","deny":"deny"}:
+		var file:String={"ui":"press","ui_page":"page","ui_confirm":"confirm","ui_interact":"interact","deny":"deny"}[cue]
+		var path:="res://art/ui_audio/"+file+".wav"
+		if ResourceLoader.exists(path):streams[cue]=load(path)
+		if not streams.has(cue):streams[cue]=_bell(392.0,.12,.065)
 	add_child(music)
 	add_child(steps)
 	add_child(settlement_ambience)
@@ -404,5 +410,5 @@ func play(name: String) -> void:
 	next = (next + 1) % players.size()
 	p.stream = streams[name]
 	p.volume_db = linear_to_db(maxf(0.0001, volume))
-	p.pitch_scale = randf_range(0.94, 1.06)
+	p.pitch_scale = randf_range(0.985, 1.015) if name.begins_with("ui") or name=="deny" else randf_range(0.94, 1.06)
 	p.play()

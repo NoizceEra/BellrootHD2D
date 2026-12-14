@@ -255,7 +255,7 @@ func interact() -> bool:
 	var id := nearby()
 	if id == "":
 		return false
-	game.sfx.play("ui")
+	game.sfx.play("ui_interact")
 	game.hud.windows.talk(id)
 	return true
 
@@ -465,7 +465,7 @@ func sell(id: String) -> bool:
 		game.flags.bag=before
 		game.flags.coins-=value
 		return game._deny("Sale save failed; item returned")
-	game.sfx.play("ui")
+	game.sfx.play("ui_confirm")
 	return true
 
 func craft(recipe: Array) -> bool:

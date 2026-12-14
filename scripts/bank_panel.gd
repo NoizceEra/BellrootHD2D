@@ -64,7 +64,7 @@ static func _move(window: Node, id: String, amount: int, depositing: bool) -> vo
 	var game: Node = window.game
 	var success := Bank.deposit(game.flags, id, amount) if depositing else Bank.withdraw(game.flags, id, amount)
 	if success:
-		game.sfx.play("ui")
+		game.sfx.play("ui_confirm")
 		game.save_game()
 
 
@@ -89,5 +89,5 @@ static func _move_chimes(window: Node, amount: int, depositing: bool) -> void:
 	var game: Node = window.game
 	var success := Bank.deposit_chimes(game.flags, amount) if depositing else Bank.withdraw_chimes(game.flags, amount)
 	if success:
-		game.sfx.play("ui")
+		game.sfx.play("ui_confirm")
 		game.save_game()
