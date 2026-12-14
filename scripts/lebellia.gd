@@ -42,7 +42,7 @@ static func prompt(game:Node)->String:
 	var id:=nearby(game.player.global_position)
 	if id=="entry":return "[E]  Lebellia wayfarer gate"
 	if id!="":return "[E]  "+str(npc(id).get("name","City steward"))+" — "+str(npc(id).get("role",""))
-	return ""
+	return load("res://scripts/lebellia_ward_life.gd").prompt(game)
 static func available(game:Node)->bool:
 	return game.player.alive and not game.in_combat() and not game.dungeon.inside()
 static func move(game:Node,destination:Vector3,fee:int=0)->bool:
@@ -84,7 +84,7 @@ static func travel(game:Node,id:String)->bool:
 static func interact(game:Node)->bool:
 	if Festival.interact(game):return true
 	var id:=nearby(game.player.global_position)
-	if id=="":return false
+	if id=="":return load("res://scripts/lebellia_ward_life.gd").interact(game)
 	if not available(game):
 		game._deny("Cannot use city services in combat")
 		return true
@@ -260,6 +260,12 @@ static func build(world:Node)->void:
 			world._box(at(x,z,2.65),Vector3(.08,1.1,1.5),teal if x<0 else gold)
 	load("res://scripts/settlement_ecosystem.gd").build(world,"lebellia")
 	load("res://scripts/lebellia_civic_life.gd").build(world,data)
+	var viewer:Node3D=null
+	var options:Node=null
+	if is_instance_valid(world.game):
+		viewer=world.game.player
+		options=world.game.hud
+	load("res://scripts/lebellia_ward_life.gd").attach(world as Node3D,preload("res://scripts/lite.gd").on(),viewer,options)
 	# Small ambient pedestrian circuits: existing frog sprites only, no service/reward authority.
 	for r in [["merchant","Trader",Vector3(-53,0,7),Vector3(-53,0,12)],["farmer","Gardener",Vector3(-25,0,30),Vector3(-25,0,35)],["gatherer","Scout",Vector3(9,0,-55),Vector3(14,0,-55)],["brewer","Traveler",Vector3(7,0,54),Vector3(12,0,54)]]:
 		var stops:Array[Vector3]=[CENTER+r[2],CENTER+r[3]]

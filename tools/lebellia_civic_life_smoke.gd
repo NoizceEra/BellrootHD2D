@@ -21,7 +21,12 @@ func _init()->void:
 		if sheet.begins_with("lebellia_guard_"):
 			guards[sheet]=int(guards.get(sheet,0))+1
 			if bool(route[5]):lite_guards[sheet]=int(lite_guards.get(sheet,0))+1
-		else:civilians[sheet]=int(civilians.get(sheet,0))+1
+		else:
+			# Named wardrobe variants are frog anatomy, not additional species.
+			var species:String={"npc_lebellia_nella":"frog","npc_lebellia_clove":"frog","npc_lebellia_skip":"frog","merchant":"frog","owl_archivist":"owl","turtle_bracken":"turtle"}.get(sheet,"")
+			if species=="":failures.append("unclassified civilian sheet: "+sheet)
+			else:civilians[species]=int(civilians.get(species,0))+1
+			if not ResourceLoader.exists("res://art/heroes/"+sheet+".png"):failures.append("missing civilian texture: "+sheet)
 		if bool(route[5]):lite_count+=1
 	var expected_wards:=["crown","archive","guild","market","artisan","garden","transit","lodge","embassy","exchange","watch","commons"]
 	if Civic.ROUTES.size()!=24:failures.append("standard count is not 24")

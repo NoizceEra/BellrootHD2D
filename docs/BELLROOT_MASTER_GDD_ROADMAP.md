@@ -364,3 +364,7 @@ Five regional cultural scenes, ten distinct original festival garments and five 
 ## 2026-12-13 - Hamlet Gardens
 
 Nine inhabited cultivation pockets, nine unique NPC garments, 201 Standard/143 Lite props, nine one-time gifts. 1875 native assertions and 53-room regression passed. See docs/HAMLET_GARDENS_2026_12_13.md. Local development only.
+
+## 2026-12-13 - Capital Ward Life
+
+All twelve Lebellia wards gain distinct civic pockets, named residents and unique NPC outfits. 173 Standard/145 Lite prop instances. 3566 numeric native assertions, civic contract and 53-room regression passed. See docs/CAPITAL_WARD_LIFE_2026_12_13.md. Isolated development.
