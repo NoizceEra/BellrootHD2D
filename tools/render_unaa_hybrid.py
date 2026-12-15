@@ -32,8 +32,17 @@ for sign in [-1,1]:
  a.ball(head,(sign*.442,-.01,.19),(.027,.102,.103),GOLD)
 # Delicate head crown, carved crest and compass sensor, not a weapon.
 a.cone(head,(0,0,.51),.22,.13,.065,GOLD)
-a.rod(head,(0,.02,.53),(.045,.02,.69),.027,BRASS)
-a.ball(head,(.045,.02,.7),(.055,.055,.055),GLOW,True)
+# Root-grown living crown: a small cream bellflower on a copper collar.
+a.ball(head,(0,.015,.545),(.122,.105,.043),(64,111,66))
+a.rod(head,(0,.015,.55),(-.035,.015,.675),.024,(73,138,70))
+a.rod(head,(-.035,.015,.675),(-.015,.015,.75),.021,(99,164,83))
+a.ball(head,(-.092,.012,.638),(.105,.042,.049),(86,154,72))
+a.ball(head,(.070,.025,.675),(.093,.040,.047),(121,181,80))
+for i in range(5):
+ t=i*math.tau/5
+ a.ball(head,(-.015+.062*math.cos(t),.015+.062*math.sin(t),.755),(.052,.052,.038),(248,223,153))
+a.ball(head,(-.015,.015,.785),(.042,.042,.032),(231,157,56))
+
 a.rod(head,(-.085,-.265,.09),(.085,-.265,.09),.013,GOLD)
 # Torso: ribbed enamel shell, gold trim, visible luminous resonant heart.
 a.ball(body,(0,.025,.25),(.36,.28,.36),TEAL)
@@ -112,15 +121,32 @@ sc.render.image_settings.file_format="PNG"
 pose(0)
 bpy.ops.wm.save_as_mainfile(filepath=str(out/"unaa_hybrid.blend"))
 sheet=np.zeros((640,800,4),np.float32)
-with tempfile.TemporaryDirectory(prefix="unaa-pixels-") as tmp:
- sc.render.filepath=str(Path(tmp)/"frame.png")
+mesh_objects=[o for o in sc.objects if o.type=="MESH"]
+tile_width=sc.camera.data.ortho_scale
+sc.camera.data.ortho_scale=tile_width*10
+sc.render.resolution_x=800
+sc.render.resolution_y=80
+for o in mesh_objects:o.hide_render=True
+with tempfile.TemporaryDirectory(prefix="unaa-pixel-strips-") as tmp:
+ sc.render.filepath=str(Path(tmp)/"row.png")
  for direction in range(8):
   root.rotation_euler.z=direction*math.pi/4
+  clones=[]
   for col in range(10):
-   pose(col);bpy.ops.render.render(write_still=True)
-   img=bpy.data.images.load(sc.render.filepath,check_existing=False)
-   px=np.empty(80*80*4,np.float32);img.pixels.foreach_get(px);bpy.data.images.remove(img)
-   sheet[(7-direction)*80:(8-direction)*80,col*80:(col+1)*80]=a.outline(px.reshape(80,80,4))
+   pose(col);bpy.context.view_layer.update()
+   for o in mesh_objects:
+    world=o.matrix_world.copy()
+    world.translation.x+=(col-4.5)*tile_width
+    clone=o.copy();clone.parent=None;sc.collection.objects.link(clone);clone.matrix_world=world;clone.hide_render=False
+    clones.append(clone)
+  bpy.context.view_layer.update()
+  bpy.ops.render.render(write_still=True)
+  img=bpy.data.images.load(sc.render.filepath,check_existing=False)
+  px=np.empty(80*800*4,np.float32);img.pixels.foreach_get(px);bpy.data.images.remove(img)
+  row=px.reshape(80,800,4)
+  for col in range(10):
+   sheet[(7-direction)*80:(8-direction)*80,col*80:(col+1)*80]=a.outline(row[:,col*80:(col+1)*80].copy())
+  for o in clones:bpy.data.objects.remove(o,do_unlink=True)
   print("UNAA_DIRECTION",direction,flush=True)
 im=bpy.data.images.new("UNAA-XII 8x10",800,640,alpha=True)
 im.pixels.foreach_set(sheet.ravel());im.filepath_raw=str(out/"unaa_hybrid.png");im.file_format="PNG";im.save()

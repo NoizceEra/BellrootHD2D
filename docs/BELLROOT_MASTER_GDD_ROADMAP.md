@@ -488,3 +488,6 @@ See [Living Resonance](underroot/LIVING_RESONANCE_CANON.md): hybrid mechanical-r
 
 ## Dec 14 — Hybrid automaton revision
 The owner selected hybrid constructs instead of two separate families. Mechanical support uses moisture and ambient conditions; resonant cores draw planetary energy. UNAA-XII is adapted for universal travel wherever the field is available, with world-retained records and bounded access. See [Living Resonance](underroot/LIVING_RESONANCE_CANON.md). No new progression or network authority.
+
+## UNAA-series living crown motif
+Owner approved recurring hidden UNAA encounters across future regions and games. XII's antenna is replaced by a living flower; other units may bear region-specific flora and distinct archival fragments. Preserve mystery and stable existing progression. See underroot/LIVING_RESONANCE_CANON.md.
