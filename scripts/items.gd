@@ -460,6 +460,8 @@ const NPCS := {
 		"line": "No wind, no water, no flour. Ring the sky awake and this stone turns again."},
 	# ---------- Cloudgrove ----------
 	# Original sky scholars use Blender-baked 8-direction atlases.
+	"sky-royal-aldren":{"name":"Aldren","title":"Royal Aerie Steward","sheet":"sky:sky_royal","at":Vector3(270,0,-145.1),"line":"Our register honors the bridge crews and seed keepers as much as the learned orders. Bring your service records to the salon."},
+	"sky-royal-ceris":{"name":"Ceris","title":"Aerie Guard","sheet":"sky:sky_explorer","at":Vector3(278,0,-145.1),"line":"The lamps mark safe ground in a storm. Our duty is not to guard a wall, but to keep the paths between islands open."},
 	"sky-harbor-soren":{"name":"Soren","title":"Skyship Captain","sheet":"sky:sky_explorer","at":Vector3(240,0,-145.5),"line":"We follow the wind bells, not the stars, when the cloud sea grows thick. The nursery manifest is in the harbor office."},
 	"sky-harbor-elara":{"name":"Elara","title":"Harbor Dispatcher","sheet":"sky:sky_archivist","at":Vector3(252,0,-145.5),"line":"Every seed crate, letter and parcel has its own line in my ledger. A ship is only as useful as the people awaiting it."},
 	"sky-garden-iona":{"name":"Iona","title":"Mist Botanist","sheet":"sky:sky_sage","at":Vector3(242,0,-129.6),"line":"Our hanging roots catch the falling mist. The young plants will travel to the lower terraces when their leaves are strong."},
