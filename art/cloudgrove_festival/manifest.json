@@ -1,0 +1,97 @@
+[
+  {
+    "id": "festival_stage",
+    "triangles": 760,
+    "bounds_xyz": [
+      [
+        -2.65,
+        2.65
+      ],
+      [
+        -2.65,
+        2.65
+      ],
+      [
+        0.0,
+        2.76
+      ]
+    ],
+    "bytes": 75392
+  },
+  {
+    "id": "festival_chimes",
+    "triangles": 496,
+    "bounds_xyz": [
+      [
+        -0.704,
+        0.704
+      ],
+      [
+        -0.74,
+        0.74
+      ],
+      [
+        0.0,
+        3.04
+      ]
+    ],
+    "bytes": 43364
+  },
+  {
+    "id": "festival_feast",
+    "triangles": 464,
+    "bounds_xyz": [
+      [
+        -1.19,
+        1.19
+      ],
+      [
+        -0.55,
+        0.55
+      ],
+      [
+        0.0,
+        1.29
+      ]
+    ],
+    "bytes": 52676
+  },
+  {
+    "id": "festival_banner",
+    "triangles": 756,
+    "bounds_xyz": [
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -0.35,
+        0.35
+      ],
+      [
+        0.0,
+        3.09
+      ]
+    ],
+    "bytes": 75008
+  },
+  {
+    "id": "festival_ticket",
+    "triangles": 232,
+    "bounds_xyz": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        0.0,
+        1.9
+      ]
+    ],
+    "bytes": 26404
+  }
+]
