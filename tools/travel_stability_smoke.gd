@@ -62,5 +62,8 @@ func run()->void:
  stream.capital_transition=false
  await process_frame
  w.free()
- print("TRAVEL_STABILITY_PASS: "+str(checks)+" checks") if failures==0 else print("TRAVEL_STABILITY_FAIL: "+str(failures)+" failures")
+ if failures==0:
+  print("TRAVEL_STABILITY_PASS: "+str(checks)+" checks")
+ else:
+  print("TRAVEL_STABILITY_FAIL: "+str(failures)+" failures")
  quit(0 if failures==0 else 1)
