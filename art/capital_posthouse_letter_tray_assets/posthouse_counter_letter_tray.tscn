@@ -1,0 +1,136 @@
+[gd_scene load_steps=20 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Oak"]
+albedo_color = Color(0.255, 0.122, 0.076, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="Mat_Brass"]
+albedo_color = Color(0.86, 0.56, 0.25, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="Mat_Jade"]
+albedo_color = Color(0.12, 0.42, 0.34, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="Mat_Paper"]
+albedo_color = Color(0.90, 0.76, 0.51, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wax"]
+albedo_color = Color(0.76, 0.23, 0.12, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="Mat_JadeSeal"]
+albedo_color = Color(0.18, 0.56, 0.38, 1)
+roughness = 0.74
+
+[sub_resource type="BoxMesh" id="Mesh_OakPlinth"]
+size = Vector3(0.46, 0.045, 0.25)
+material = SubResource("Mat_Oak")
+
+[sub_resource type="BoxMesh" id="Mesh_BevelRim"]
+size = Vector3(0.48, 0.018, 0.26)
+material = SubResource("Mat_Brass")
+
+[sub_resource type="BoxMesh" id="Mesh_CeramicBed"]
+size = Vector3(0.439, 0.016, 0.23)
+material = SubResource("Mat_Jade")
+
+[sub_resource type="BoxMesh" id="Mesh_RearRail"]
+size = Vector3(0.45, 0.055, 0.024)
+material = SubResource("Mat_Oak")
+
+[sub_resource type="BoxMesh" id="Mesh_LeftRail"]
+size = Vector3(0.027, 0.036, 0.2)
+material = SubResource("Mat_Oak")
+
+[sub_resource type="BoxMesh" id="Mesh_RightRail"]
+size = Vector3(0.027, 0.036, 0.2)
+material = SubResource("Mat_Oak")
+
+[sub_resource type="BoxMesh" id="Mesh_Divider"]
+size = Vector3(0.013, 0.042, 0.175)
+material = SubResource("Mat_Brass")
+
+[sub_resource type="BoxMesh" id="Mesh_WestLetter"]
+size = Vector3(0.126, 0.017, 0.089)
+material = SubResource("Mat_Paper")
+
+[sub_resource type="BoxMesh" id="Mesh_WestSeal"]
+size = Vector3(0.031, 0.01, 0.028)
+material = SubResource("Mat_Wax")
+
+[sub_resource type="BoxMesh" id="Mesh_EastLetter"]
+size = Vector3(0.136, 0.021, 0.096)
+material = SubResource("Mat_Paper")
+
+[sub_resource type="BoxMesh" id="Mesh_EastSeal"]
+size = Vector3(0.03, 0.01, 0.03)
+material = SubResource("Mat_JadeSeal")
+
+[sub_resource type="BoxMesh" id="Mesh_FrontBadge"]
+size = Vector3(0.094, 0.031, 0.012)
+material = SubResource("Mat_Brass")
+
+[sub_resource type="BoxMesh" id="Mesh_BadgeDiamond"]
+size = Vector3(0.023, 0.02, 0.008)
+material = SubResource("Mat_Wax")
+
+[node name="PosthouseCounterLetterTray" type="Node3D"]
+scale = Vector3(1, 1, 0.55)
+
+[node name="OakPlinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0225, 0)
+mesh = SubResource("Mesh_OakPlinth")
+
+[node name="BevelRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.055, 0)
+mesh = SubResource("Mesh_BevelRim")
+
+[node name="CeramicBed" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.071, 0)
+mesh = SubResource("Mesh_CeramicBed")
+
+[node name="RearRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.105, -0.104)
+mesh = SubResource("Mesh_RearRail")
+
+[node name="LeftRail" type="MeshInstance3D" parent="."]
+position = Vector3(-0.218, 0.096, 0)
+mesh = SubResource("Mesh_LeftRail")
+
+[node name="RightRail" type="MeshInstance3D" parent="."]
+position = Vector3(0.218, 0.096, 0)
+mesh = SubResource("Mesh_RightRail")
+
+[node name="Divider" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.102, -0.01)
+mesh = SubResource("Mesh_Divider")
+
+[node name="WestLetter" type="MeshInstance3D" parent="."]
+position = Vector3(-0.12, 0.091, 0.01)
+rotation = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_WestLetter")
+
+[node name="WestSeal" type="MeshInstance3D" parent="."]
+position = Vector3(-0.12, 0.103, 0.01)
+rotation = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_WestSeal")
+
+[node name="EastLetter" type="MeshInstance3D" parent="."]
+position = Vector3(0.111, 0.092, -0.024)
+rotation = Vector3(0, -0.12, 0)
+mesh = SubResource("Mesh_EastLetter")
+
+[node name="EastSeal" type="MeshInstance3D" parent="."]
+position = Vector3(0.109, 0.104, -0.024)
+rotation = Vector3(0, -0.12, 0)
+mesh = SubResource("Mesh_EastSeal")
+
+[node name="FrontBadge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.056, 0.132)
+mesh = SubResource("Mesh_FrontBadge")
+
+[node name="BadgeDiamond" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.056, 0.142)
+mesh = SubResource("Mesh_BadgeDiamond")
