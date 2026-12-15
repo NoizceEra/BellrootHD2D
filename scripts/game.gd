@@ -1755,7 +1755,7 @@ func respec() -> bool:
 		var keep: Array = player.build().loadout
 		var fresh := Skills.blank()
 		var old: Dictionary = player.builds.get(player.class_id, {})
-		for key in ["attrs", "path", "path2", "granted"]:
+		for key in ["attrs", "path", "path2", "granted", Skills.AcademyArts.Dissertation.KEY]:
 			if old.has(key):
 				fresh[key] = old[key]
 		# forgotten skills leave their slot to an unused one from the starting kit

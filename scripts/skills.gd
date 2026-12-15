@@ -187,7 +187,7 @@ static func base(cls: String, id: String) -> Dictionary:
 	var i := index(id)
 	if i < 0 or not KITS.has(from):
 		return {}
-	if AcademyArts.includes(i):return AcademyArts.skill(i) if id==str(i) else {}
+	if AcademyArts.includes(i):return AcademyArts.skill(i,from) if id==str(i) else {}
 	if FrontierArts.includes(i):return FrontierArts.skill(from,i)
 	if i>=OuterArts.FIRST:return OuterArts.skill(from,i)
 	if i >= Paths.EXTRA_BASE_FIRST and i < Paths.EXTRA_ADVANCEMENT_FIRST:

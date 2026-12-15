@@ -471,6 +471,13 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 		_text(detail,"Steamveil: hitting a burning foe consumes burn and slows it briefly.",12,Color("a1ded7"),260.0)
 	elif a.has("dmg") and a.get("element","")=="wind" and a.kind in ["pull","nova","blast","leap"]:
 		_text(detail,"Cinderwind: consumes burn for 16% extra base damage on this hit.",12,Color("ffce93"),260.0)
+	if Skills.index(id)==Skills.AcademyArts.Dissertation.ID:
+		var thesis=Skills.AcademyArts.Dissertation
+		var faculty:Dictionary=thesis.FACULTY[p.class_id]
+		_text(detail,str(faculty.title)+" | Professor "+str(faculty.professor),14,Color("ffe9a8"),260.0)
+		_text(detail,"Research "+str(thesis.notes(build).size())+"/4 | Foundation: "+str(Skills.AcademyArts.skill(int(faculty.foundation)).name),13,Color("c8c4dc"),260.0)
+		var remaining:String=thesis.missing(build)
+		if not remaining.is_empty():_text(detail,"Records to study: "+remaining,13,Color("c8c4dc"),260.0)
 	var rank:=int(build.ranks.get(id,0))
 	if locked:
 		_text(detail,"Unlocks at level %d." % Skills.unlock_level(id),15,Color("ff9a7a"))

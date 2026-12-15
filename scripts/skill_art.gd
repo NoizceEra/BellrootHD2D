@@ -8,7 +8,9 @@ static func key(cls: String, id: String) -> String:
 		return "k_bolt"
 	var index:=int(raw)
 	var academy=preload("res://scripts/academy_arts.gd")
-	if academy.includes(index):return "k_"+str(academy.skill(index).kind)
+	if academy.includes(index):
+		var a:Dictionary=academy.skill(index,owner)
+		return "k_"+("arrow" if a.get("style","")=="arrow" else str(a.get("kind","bolt")))
 	var outer=preload("res://scripts/outer_mastery_arts.gd")
 	if index>=outer.FIRST and index<outer.END_INDEX:
 		var a:Dictionary=outer.skill(owner,index)

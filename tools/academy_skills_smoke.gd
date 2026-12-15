@@ -11,7 +11,7 @@ func check(ok:bool,label:String)->void:
 func _initialize()->void:
 	for cls in S.KITS:
 		var b:=S.blank()
-		for i in range(S.AcademyArts.FIRST,S.AcademyArts.END_INDEX):
+		for i in range(S.AcademyArts.FIRST,S.AcademyArts.BASIC_END):
 			var id:=str(i)
 			var level:=S.unlock_level(id)
 			check(not S.knows(b,id),"starts locked")
