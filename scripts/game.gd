@@ -2022,6 +2022,16 @@ func cast_slot(i: int) -> bool:
 	return true
 
 func _on_enemy_died(e: Node) -> void:
+	if e.has_meta("forgotten_trial"):
+		e.dying=.5
+		e.plate.text=""
+		e.respawn=1e9
+		if target==e:target=null
+		if preload("res://scripts/cloudgrove_forgotten.gd").defeat(self,e):
+			hud.toast("Automaton recorded. Return to the anchor engine.")
+		else:
+			hud.toast("Encounter not saved; retry at the anchor engine.")
+		return
 	if e.has_meta("eternal_trial"):
 		e.dying=.5
 		e.plate.text=""

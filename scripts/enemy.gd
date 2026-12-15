@@ -4,6 +4,7 @@ var kind := "imp"
 var visual_kind:=""
 const FEN_ART:Dictionary={"rainwick":"fen_rainwick","echoburl":"fen_echoburl","lanternsnail":"fen_lanternsnail"}
 static func variant_for(kind_id:String,requested:String)->String:
+	if {"echoburl":"forgotten_guardian_survey","starspool":"forgotten_guardian_warden"}.get(kind_id,"")==requested and requested!="" and ResourceLoader.exists("res://art/enemies/"+requested+".png","Texture2D"):return requested
 	if {"cloudray":"eternal_guardian_echo","echoburl":"eternal_guardian_root"}.get(kind_id,"")==requested and requested!="" and ResourceLoader.exists("res://art/enemies/"+requested+".png","Texture2D"):return requested
 	if {"cloudray":"grand_guardian_wind","echoburl":"grand_guardian_crown","starspool":"grand_guardian_star"}.get(kind_id,"")==requested and requested!="" and ResourceLoader.exists("res://art/enemies/"+requested+".png","Texture2D"):return requested
 	if FEN_ART.get(kind_id,"") == requested and requested!="" and ResourceLoader.exists("res://art/enemies/"+requested+".png","Texture2D"):
