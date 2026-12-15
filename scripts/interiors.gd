@@ -8,6 +8,7 @@ const Dissertation := preload("res://scripts/academy_dissertation.gd")
 const Orders := preload("res://scripts/academy_orders.gd")
 const Proving := preload("res://scripts/astral_proving.gd")
 const Grand := preload("res://scripts/grandmaster_trial.gd")
+const Eternal := preload("res://scripts/eternal_trial.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -89,6 +90,8 @@ const LIST := {
 	"cloudgrove_convocation":{"name":"Hall of the Five Orders","kind":"academy_orders","door":Vector3(158,0,-131.0)},
 	"cloudgrove_proving":{"name":"Astral Proving Grounds","kind":"astral_proving","door":Vector3(138,0,-131.0)},
 	"cloudgrove_grandmaster":{"name":"Grandmaster Sanctum","kind":"grandmaster_trial","door":Vector3(178,0,-131.0)},
+	"cloudgrove_eternal_palace":{"name":"Palace of the Eternal Scholars","kind":"eternal_trial","door":Vector3(198,0,-130.5)},
+	"cloudgrove_forbidden_library":{"name":"Forbidden Library","kind":"eternal_library","door":Vector3(198,0,-148.0)},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -279,6 +282,10 @@ static func action(game: Node) -> Array:
 		return ["capital_host", inside]
 	if Residents.RESIDENTS.has(inside) and p.distance_to(Residents.spot(centre(inside)))<1.25:
 		return ["resident_request",inside]
+	if inside==Eternal.LIBRARY and p.distance_to(inspect_spot(inside))<1.25:
+		return ["eternal_research",inside]
+	if inside==Eternal.ROOM and p.distance_to(centre(inside)+Vector3(3,0,-1.95))<1.2:
+		return ["eternal_claim",inside]
 	if inside==Grand.ROOM and p.distance_to(centre(inside)+Vector3(3,0,-1.95))<1.2:
 		return ["grand_claim",inside]
 	if inside==Proving.ROOM and p.distance_to(centre(inside)+Vector3(3,0,-1.95))<1.2:
@@ -305,6 +312,8 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="eternal_research":return "[E]  Read the suppressed folio"
+	if a[0]=="eternal_claim":return "[E]  Advance final accord / claim reward"
 	if a[0]=="grand_claim":return "[E]  Advance trial / claim grandmaster reward"
 	if a[0]=="astral_claim":return "[E]  Claim Astral mastery"
 	if a[0]=="academy_order":return "[E]  Consult convocation / commission regalia"
@@ -344,6 +353,10 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"eternal_research":
+			return Eternal.read_library(game)
+		"eternal_claim":
+			return Eternal.claim(game,centre(id))
 		"grand_claim":
 			return Grand.claim(game,centre(id))
 		"astral_claim":
@@ -510,6 +523,9 @@ static func interact(game: Node) -> bool:
 			game.hud.windows.open("lodge")
 			return true
 		"enter":
+			if id==Eternal.ROOM and not Eternal.eligible(game):
+				game._deny("Complete Grandmaster Ascension, both Starweft records and the Forbidden Library at level 100.")
+				return true
 			if id==Grand.ROOM and not Grand.eligible(game):
 				game._deny("Grandmaster trials require level 80 and completed Astral mastery in solo play.")
 				return true
@@ -764,6 +780,17 @@ static func _room(world: Node, id: String) -> void:
 			faculty_label.position=dissertation_spot()+Vector3(0,1.6,-.5)
 			faculty_label.visibility_range_end=7.5
 			world.add_child(faculty_label)
+		"eternal_trial","eternal_library":
+			preload("res://scripts/eternal_art.gd").furnish(world as Node3D,c,kind=="eternal_library")
+			var sign:=Label3D.new()
+			sign.text="Suppressed folio" if kind=="eternal_library" else "Reliquary of the Final Accord"
+			sign.font_size=26
+			sign.pixel_size=.0048
+			sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			sign.modulate=Color("ffe4a6")
+			sign.position=(inspect_spot(id) if kind=="eternal_library" else c+Vector3(3,0,-1.95))+Vector3(0,1.6,-.5)
+			sign.visibility_range_end=7.5
+			world.add_child(sign)
 		"grandmaster_trial":
 			preload("res://scripts/grandmaster_art.gd").furnish(world as Node3D,c)
 		"astral_proving":

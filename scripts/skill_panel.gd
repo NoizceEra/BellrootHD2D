@@ -491,6 +491,13 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 		_text(detail,"Grandmaster Sanctum | Level 80",15,Color("ffe9a8"),260.0)
 		_text(detail,"Complete Astral mastery, then defeat three constructs in sequence.",13,Color("c8c4dc"),260.0)
 		_text(detail,"Constructs defeated: "+str(grand.progress(game.flags,p.class_id))+"/3",13,Color("c8c4dc"),260.0)
+	if Skills.index(id)==Skills.AcademyArts.Eternal.ID:
+		var eternal=preload("res://scripts/eternal_trial.gd")
+		_text(detail,"Palace of the Eternal Scholars | Level 100",15,Color("ffe9a8"),260.0)
+		_text(detail,"Complete Grandmaster Ascension and read the Forbidden Library folio.",13,Color("c8c4dc"),260.0)
+		var missing:Array=eternal.missing_records(game.flags)
+		if not missing.is_empty():_text(detail,"Guarded records: "+", ".join(PackedStringArray(missing)),13,Color("c8c4dc"),260.0)
+		_text(detail,"Final guardians: "+str(eternal.progress(game.flags,p.class_id))+"/2",13,Color("c8c4dc"),260.0)
 	var rank:=int(build.ranks.get(id,0))
 	if locked:
 		_text(detail,"Unlocks at level %d." % Skills.unlock_level(id),15,Color("ff9a7a"))

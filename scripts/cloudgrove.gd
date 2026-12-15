@@ -28,6 +28,8 @@ const ISLES := [
 	Rect2(120,32,16,10), # Convocation Hall
 	Rect2(102,32,12,10), # Astral Proving Grounds
 	Rect2(142,32,12,10), # Grandmaster Sanctum
+	Rect2(160,32,16,10), # Palace of the Eternal Scholars
+	Rect2(160,14,16,12), # Forbidden Library
 ]
 ## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
 const FRONTIER := Rect2(16, -74, 26, 24)
@@ -37,7 +39,7 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6),Rect2(114,35,6,4),Rect2(136,35,6,4)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6),Rect2(114,35,6,4),Rect2(136,35,6,4),Rect2(154,35,6,4),Rect2(166,26,4,6)]
 ## The wild islands, north of the village and of the garden.
 const WILDS := [Rect2(118,-48,20,26),Rect2(138,-48,36,26),Rect2(138,-22,36,30),Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
@@ -287,6 +289,19 @@ static func build_steps(world: Node) -> Array[Callable]:
 			grand.prop(world as Node3D,"guardian_crown",at.call(x,0,39.0))
 			world._collider(at.call(x,.5,39.0),Vector3(2.05,1,1.21))
 		_landmark_label(world,at.call(148,3.3,40.5),"Grandmaster Sanctum")
+		var eternal=preload("res://scripts/eternal_art.gd")
+		if eternal.prop(world as Node3D,"palace",at.call(168,0,37.0))!=null:
+			world._collider(at.call(168,1,37.0),Vector3(8,2,4.5))
+		else:
+			_house(world,at.call(168,0,37.0),8,4.5,5.7,white,blue,gold)
+		for x in [162.5,173.5]:
+			proving.prop(world as Node3D,"beacon",at.call(x,0,39.0))
+			world._collider(at.call(x,.5,39.0),Vector3(1.1,1,1.12))
+		_landmark_label(world,at.call(168,3.5,40.4),"Palace of the Eternal Scholars")
+		_house(world,at.call(168,0,20.0),7.0,3.6,4.2,white,blue,gold)
+		depth.courtyard(world as Node3D,at.call(168,0,20.0))
+		preload("res://scripts/cloudgrove_academy.gd").prop(world as Node3D,"roof_crown",at.call(168,5.7,20.0))
+		_landmark_label(world,at.call(168,3.3,23.5),"Forbidden Library")
 	)
 	steps.append(func():
 		preload("res://scripts/hinterland_scenery.gd").districts(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on())
