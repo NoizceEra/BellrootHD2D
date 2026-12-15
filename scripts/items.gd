@@ -460,6 +460,10 @@ const NPCS := {
 		"line": "No wind, no water, no flour. Ring the sky awake and this stone turns again."},
 	# ---------- Cloudgrove ----------
 	# Original sky scholars use Blender-baked 8-direction atlases.
+	"sky-aerie-maris":{"name":"Maris","title":"Commons Steward","sheet":"sky:sky_royal","at":Vector3(217,0,-145.2),"line":"No scholar is too grand to mend a bridge. Our dispatch desk has work for any willing visitor."},
+	"sky-aerie-vey":{"name":"Vey","title":"Cloud Garden Keeper","sheet":"sky:sky_sage","at":Vector3(223.5,0,-145.8),"line":"I collect the mist in our fountain before sunrise. The flowers here need no spell, only someone to tend them."},
+	"sky-exchange-orrin":{"name":"Orrin","title":"Windwright Foreman","sheet":"sky:sky_explorer","at":Vector3(217,0,-128.9),"line":"The Exchange signs off the maintenance schedules. Once the Commons has your receipt, we can offer you repair silk."},
+	"sky-exchange-nella":{"name":"Nella","title":"Exchange Record Keeper","sheet":"sky:sky_archivist","at":Vector3(223,0,-128.9),"line":"Our oldest receipts name a root lift nobody remembers. A ledger tells us what somebody wrote, not whether they were right."},
 	"sky-othriel": {"name": "Othriel", "title": "Arcane Lecturer", "sheet": "sky:sky_wizard", "at": Vector3(154,0,-175),
 		"line": "A spell is a question asked of the wind. Bellstaff students, begin with Aether Lens. My Celestial Arcanist correspondence is at the Academy faculty desk."},
 	"sky-lyssara": {"name": "Lyssara", "title": "Sage of the Terraces", "sheet": "sky:sky_sage", "at": Vector3(162,0,-175),
