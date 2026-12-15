@@ -88,7 +88,9 @@ func update(pos: Vector3)->void:
 	current=id
 	if id!="":
 		ensure(id)
-	if is_instance_valid(world.game):Bark.sync(world.game,id,Rooms.centre(id) if id!="" else Vector3.ZERO)
+	if is_instance_valid(world.game):
+		Bark.sync(world.game,id,Rooms.centre(id) if id!="" else Vector3.ZERO)
+		preload("res://scripts/astral_proving.gd").sync(world.game,id,Rooms.centre(id) if id!="" else Vector3.ZERO)
 	if eager:
 		return
 	while recent.size()>KEEP_ROOMS:

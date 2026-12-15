@@ -1802,6 +1802,8 @@ func earned_classes() -> Dictionary:
 	return out
 
 func _can_change_class() -> bool:
+	if Interiors.at(player.global_position)=="cloudgrove_proving":
+		return _deny("Leave the Astral Proving Grounds before changing calling.")
 	if in_combat():
 		return _deny("Not during combat")
 	if dungeon.inside():
@@ -2020,6 +2022,16 @@ func cast_slot(i: int) -> bool:
 	return true
 
 func _on_enemy_died(e: Node) -> void:
+	if e.has_meta("astral_trial"):
+		e.dying=.5
+		e.plate.text=""
+		e.respawn=1e9
+		if target==e:target=null
+		if preload("res://scripts/astral_proving.gd").defeat(self,e):
+			hud.toast("Astral guardian recorded")
+		else:
+			hud.toast("Encounter not saved; return to retry")
+		return
 	if e.has_meta("bark_room"):
 		e.dying=.5
 		e.plate.text=""
