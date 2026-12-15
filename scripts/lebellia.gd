@@ -51,8 +51,12 @@ static func travel_mark(stage:String)->void:
 static func move(game:Node,destination:Vector3,fee:int=0)->bool:
 	if not available(game) or game.flags.coins<fee:return false
 	if game.world.region_stream.capital_transition:return false
-	if holds(destination) and not holds(game.player.global_position) and not game.world.region_stream.live.has("lebellia") and (OS.has_feature("web") or "--qa-staged-capital" in OS.get_cmdline_user_args()):
-		_staged_move(game,destination,fee)
+	var stream=game.world.region_stream
+	var region:String=stream.destination(destination)
+	var staged:bool=OS.has_feature("web") or (region=="lebellia" and "--qa-staged-capital" in OS.get_cmdline_user_args()) or (region=="cloudgrove" and "--qa-staged-cloud" in OS.get_cmdline_user_args())
+	if staged and region in ["lebellia","cloudgrove"] and region!=stream.destination(game.player.global_position) and not stream.live.has(region):
+		if not game.save_game():return game._deny("Could not preserve the travel checkpoint")
+		_staged_move(game,destination,fee,region)
 		return true
 	var previous:Vector3=game.player.global_position
 	var coins:int=game.flags.coins
@@ -77,28 +81,33 @@ static func move(game:Node,destination:Vector3,fee:int=0)->bool:
 	if entering:travel_mark("saved")
 	game.hud.banner(NAME if holds(destination) else game.zone_at(destination),"City of a Thousand Chimes" if holds(destination) else "Wayfarer passage")
 	return true
-static func _staged_move(game:Node,destination:Vector3,fee:int)->void:
+static func _staged_move(game:Node,destination:Vector3,fee:int,region:String="lebellia")->void:
 	var stream=game.world.region_stream
 	var tree:SceneTree=game.get_tree()
 	var was_paused:=tree.paused
 	var source:Vector3=game.player.global_position
 	stream.capital_transition=true
 	tree.paused=true
-	travel_mark("begin")
-	# Yield before the first expensive resource operation, then one bounded stage per frame.
+	stream.travel_mark(region,"begin")
 	await tree.process_frame
-	var ready:bool=await stream.prepare_capital()
-	if ready and is_instance_valid(game) and game.player.alive and game.player.global_position==source:
-		# The existing synchronous movement transaction still owns coin/save rollback.
-		stream.capital_transition=false
-		var ok:=move(game,destination,fee)
-		if not ok:
-			stream.cancel_capital()
-			travel_mark("failed")
+	stream.release_for_staged_travel(region)
+	# Let queued scene and texture references retire before the first heavy stage.
+	await tree.process_frame
+	await tree.process_frame
+	var ready:bool=false
+	if region=="cloudgrove":
+		ready=await stream.prepare_cloud()
 	else:
-		stream.cancel_capital()
-		travel_mark("failed")
+		ready=await stream.prepare_capital()
 	stream.capital_transition=false
+	var ok:=false
+	if ready and is_instance_valid(game) and game.player.alive and game.player.global_position==source:
+		stream.travel_mark(region,"loaded")
+		ok=move(game,destination,fee)
+	if not ok:
+		stream.cancel_prepared(region)
+		if is_instance_valid(game):stream.update(game.player.global_position)
+	stream.travel_mark(region,"saved" if ok else "failed")
 	tree.paused=was_paused
 static func route_names(game:Node)->Array:
 	var names:Array=["Chimecross"]
