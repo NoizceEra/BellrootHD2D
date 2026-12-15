@@ -12,6 +12,7 @@ const Eternal := preload("res://scripts/eternal_trial.gd")
 const Civic := preload("res://scripts/cloudgrove_civic.gd")
 const Harbor := preload("res://scripts/cloudgrove_harbor.gd")
 const Royal := preload("res://scripts/cloudgrove_royal.gd")
+const SkyFestival := preload("res://scripts/cloudgrove_festival.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -100,6 +101,7 @@ const LIST := {
 	"cloudgrove_celestial_harbor":{"name":"Celestial Harbor","kind":"cloudgrove_harbor","door":Vector3(246,0,-147.8)},
 	"cloudgrove_hanging_gardens":{"name":"Hanging Gardens","kind":"cloudgrove_harbor","door":Vector3(246,0,-129.8)},
 	"cloudgrove_royal_aerie":{"name":"Royal Aerie","kind":"cloudgrove_royal","door":Vector3(274,0,-147.7)},
+	"cloudgrove_wind_festival":{"name":"Festival of the Winds","kind":"cloudgrove_festival","door":Vector3(274,0,-131.8)},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -252,6 +254,8 @@ static func action(game: Node) -> Array:
 	var p: Vector3 = game.player.global_position
 	var inside := at(p)
 	if inside == "":
+		var sky_action:=SkyFestival.outdoor(p)
+		if not sky_action.is_empty():return sky_action
 		for id in LIST:
 			if HiddenSites.PASSAGES.has(id) or Bark.ROOMS.has(id):continue
 			if p.distance_to(LIST[id].door) < 1.5:
@@ -290,6 +294,8 @@ static func action(game: Node) -> Array:
 		return ["capital_host", inside]
 	if Residents.RESIDENTS.has(inside) and p.distance_to(Residents.spot(centre(inside)))<1.25:
 		return ["resident_request",inside]
+	if inside==SkyFestival.ROOM and p.distance_to(inspect_spot(inside))<1.25:
+		return ["festival_activity","register"]
 	if inside==Royal.ROOM and p.distance_to(inspect_spot(inside))<1.25:
 		return ["royal_register",inside]
 	if inside in [Harbor.HARBOR,Harbor.GARDENS] and p.distance_to(inspect_spot(inside))<1.25:
@@ -328,6 +334,8 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="sky_shuttle":return "[E]  Sky shuttle to "+("Celestial Harbor" if a[1]=="landing" else "Seed-pod Landing")
+	if a[0]=="festival_activity":return {"register":"[E]  Festival register","chimes":"[E]  Ring the wind chimes","feast":"[E]  Prepare the communal feast"}[a[1]]
 	if a[0]=="royal_register":return "[E]  Read the royal register of service"
 	if a[0]=="harbor_manifest":return "[E]  Consult the nursery manifest"
 	if a[0]=="civic_purchase":return "[E]  Windwright supplies (42 Chimes)"
@@ -373,6 +381,10 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"sky_shuttle":
+			return SkyFestival.shuttle(game,id)
+		"festival_activity":
+			return SkyFestival.attend(game,id)
 		"royal_register":
 			return Royal.visit(game)
 		"harbor_manifest":
@@ -808,6 +820,17 @@ static func _room(world: Node, id: String) -> void:
 			faculty_label.position=dissertation_spot()+Vector3(0,1.6,-.5)
 			faculty_label.visibility_range_end=7.5
 			world.add_child(faculty_label)
+		"cloudgrove_festival":
+			preload("res://scripts/cloudgrove_festival_art.gd").furnish(world as Node3D,c)
+			var sign:=Label3D.new()
+			sign.text="Festival register"
+			sign.font_size=25
+			sign.pixel_size=.0048
+			sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			sign.modulate=Color("ffe4a6")
+			sign.position=inspect_spot(id)+Vector3(0,1.6,-.5)
+			sign.visibility_range_end=7.5
+			world.add_child(sign)
 		"cloudgrove_royal":
 			preload("res://scripts/cloudgrove_royal_art.gd").furnish(world as Node3D,c)
 			var sign:=Label3D.new()
