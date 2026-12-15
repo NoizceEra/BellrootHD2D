@@ -64,6 +64,9 @@ static func build(w:Node,id:String,c:Vector3)->void:
 						cyl(n,Vector3(x,.42,-.3),.38,.42,.84,wood)
 						w._collider(c+Vector3(x,.42,-.3),Vector3(.84,.84,.84))
 				"post":
+					var tray := preload("res://art/capital_posthouse_letter_tray_assets/posthouse_counter_letter_tray.tscn").instantiate() as Node3D
+					tray.position = Vector3(3.7, 0.85, -1.585)
+					n.add_child(tray)
 					for x in [-4.5,4.5]:
 						box(n,Vector3(x,1.32,-3.9),Vector3(1.6,1.4,.48),wood)
 						for j in 3:
