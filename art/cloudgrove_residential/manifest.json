@@ -1,0 +1,116 @@
+[
+  {
+    "id": "residential_home_lapis",
+    "triangles": 1148,
+    "bounds_xyz": [
+      [
+        -2.95,
+        2.95
+      ],
+      [
+        -2.83,
+        2.83
+      ],
+      [
+        0.0,
+        4.15
+      ]
+    ],
+    "bytes": 125424
+  },
+  {
+    "id": "residential_home_sage",
+    "triangles": 1148,
+    "bounds_xyz": [
+      [
+        -2.95,
+        2.95
+      ],
+      [
+        -2.83,
+        2.83
+      ],
+      [
+        0.0,
+        4.15
+      ]
+    ],
+    "bytes": 125432
+  },
+  {
+    "id": "residential_bed",
+    "triangles": 436,
+    "bounds_xyz": [
+      [
+        -0.785,
+        0.785
+      ],
+      [
+        -1.095,
+        1.015
+      ],
+      [
+        0.0,
+        1.48
+      ]
+    ],
+    "bytes": 47228
+  },
+  {
+    "id": "residential_stove",
+    "triangles": 312,
+    "bounds_xyz": [
+      [
+        -0.675,
+        0.675
+      ],
+      [
+        -0.525,
+        0.47
+      ],
+      [
+        0.0,
+        2.145
+      ]
+    ],
+    "bytes": 31168
+  },
+  {
+    "id": "residential_table",
+    "triangles": 392,
+    "bounds_xyz": [
+      [
+        -0.88,
+        0.88
+      ],
+      [
+        -0.51,
+        0.51
+      ],
+      [
+        0.0,
+        1.195
+      ]
+    ],
+    "bytes": 38516
+  },
+  {
+    "id": "residential_loom",
+    "triangles": 572,
+    "bounds_xyz": [
+      [
+        -0.74,
+        0.74
+      ],
+      [
+        -0.4,
+        0.4
+      ],
+      [
+        0.0,
+        1.7
+      ]
+    ],
+    "bytes": 55972
+  }
+]
