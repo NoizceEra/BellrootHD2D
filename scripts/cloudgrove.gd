@@ -1,6 +1,7 @@
 extends RefCounted
 ## Cloudgrove: the sky kingdom that drifted from the trunk. It sits far north of the map and is reached by seed-pod.
 
+const Celestial=preload("res://scripts/cloudgrove_celestial.gd")
 const CENTRE := Vector3(30, 0, -170)
 const NAME := "Cloudgrove"
 const LEVEL := 8       # needed to ride up
@@ -253,6 +254,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 	steps.append(func():
 		preload("res://scripts/cloudgrove_sky_isles.gd").dress(world as Node3D,CENTRE,BRIDGES,preload("res://scripts/lite.gd").on())
 	)
+	steps.append(func():
+		Celestial.populate(world as Node3D,CENTRE,preload("res://scripts/lite.gd").on())
+	)
 	return steps
 
 ## Two open-air civic places, deliberately outside the contested royal court.
@@ -260,22 +264,24 @@ static func build_steps(world: Node) -> Array[Callable]:
 static func _cloudbell_overlook(world: Node, at: Callable, stone: Material, roof: Material, glow: Material) -> void:
 	var base: Vector3 = at.call(50.0, 0.0, -1.0)
 	world._cyl(base + Vector3(0, 0.25, 0), 3.4, 3.4, 0.5, stone, 12)
-	for side in [-2.1, 2.1]:
-		world._cyl(base + Vector3(side, 1.2, -2.0), 0.18, 0.18, 2.4, world.mats.wood, 6)
-	world._box(base + Vector3(0, 2.45, -2), Vector3(5, 0.25, 1), roof)
-	world._cyl(base + Vector3(0, 1.5, -2), 0.68, 0.95, 1.0, glow, 8)
+	if Celestial.prop(world as Node3D,"bell",base+Vector3(0,.5,-2))==null:
+		for side in [-2.1, 2.1]:
+			world._cyl(base + Vector3(side, 1.2, -2.0), 0.18, 0.18, 2.4, world.mats.wood, 6)
+		world._box(base + Vector3(0, 2.45, -2), Vector3(5, 0.25, 1), roof)
+		world._cyl(base + Vector3(0, 1.5, -2), 0.68, 0.95, 1.0, glow, 8)
 	world._collider(base + Vector3(0, 0.5, -2), Vector3(1.6, 1, 1.6))
 	_tree(world, at.call(45.0, 0, -9.0), Color("a4d0e8"))
 	_tree(world, at.call(55.0, 0, -9.0), Color("dbb8f1"))
-	_landmark_label(world, base + Vector3(0, 2.7, 0), "Cloudbell Overlook")
+	_landmark_label(world, base + Vector3(0, 4.15, 0), "Cloudbell Overlook")
 
 static func _dewdrift_nursery(world: Node, at: Callable, grass: Material, glow: Material) -> void:
 	var base: Vector3 = at.call(-50.0, 0.0, -4.0)
 	world._box(base + Vector3(0, 0.08, 0), Vector3(8, 0.12, 5), grass)
 	for x in [-3.0, 3.0]:
 		for z in [-1.6, 1.6]:
-			world._cyl(base + Vector3(x, 0.35, z), 0.35, 0.5, 0.65, world.mats.wood, 7)
-			world._cyl(base + Vector3(x, 0.8, z), 0.32, 0.45, 0.22, glow, 7)
+			if Celestial.prop(world as Node3D,"planter",base+Vector3(x,.14,z))==null:
+				world._cyl(base + Vector3(x, 0.35, z), 0.35, 0.5, 0.65, world.mats.wood, 7)
+				world._cyl(base + Vector3(x, 0.8, z), 0.32, 0.45, 0.22, glow, 7)
 	_tree(world, at.call(-55.0, 0, -9.0), Color("aedcb8"))
 	_tree(world, at.call(-45.0, 0, -9.0), Color("e8b8cc"))
 	_landmark_label(world, base + Vector3(0, 2.5, 0), "Dewdrift Nursery")
@@ -299,7 +305,8 @@ static func _new_districts(world: Node, at: Callable, grass: Material, white: Ma
 	_house(world, at.call(0, 0, -51), 7.2, 4.0, 3.7, white, blue, gold)
 	for x in [-8.0, 8.0]:
 		_tower(world, at.call(x, 0, -50), 4.2, white, blue, gold)
-	world._cyl(at.call(0, 5.15, -51), 1.6, 1.6, 0.22, gold, 12)
+	if Celestial.prop(world as Node3D,"lens",at.call(0,5.20,-51))==null:
+		world._cyl(at.call(0, 5.15, -51), 1.6, 1.6, 0.22, gold, 12)
 	_landmark_label(world, at.call(0, 3, -44.5), "Zephyr Observatory")
 	for x in [-8.0, 8.0]:
 		_tree(world, at.call(x, 0, -43.5), Color("bfccff"))
@@ -540,20 +547,23 @@ static func _frontier(world: Node, gold: Material) -> void:
 	world.add_child(sign)
 
 static func _house(world: Node, pos: Vector3, w: float, d: float, h: float, wall: Material, roof: Material, gold: Material) -> void:
-	world._box(pos + Vector3(0, h / 2.0, 0), Vector3(w, h, d), wall)
+	var authored:=Celestial.prop(world as Node3D,"house",pos,Vector3(w,h,d))
 	world._collider(pos + Vector3(0, 1, 0), Vector3(w, 2, d))
-	var prism := PrismMesh.new()
-	prism.size = Vector3(w + 0.7, 1.3, d + 0.6)
-	world._mesh(prism, pos + Vector3(0, h + 0.65, 0), roof)
-	world._box(pos + Vector3(0, h + 0.05, d / 2.0 + 0.05), Vector3(w + 0.3, 0.16, 0.12), gold)
+	if authored==null:
+		world._box(pos + Vector3(0, h / 2.0, 0), Vector3(w, h, d), wall)
+		var prism := PrismMesh.new()
+		prism.size = Vector3(w + 0.7, 1.3, d + 0.6)
+		world._mesh(prism, pos + Vector3(0, h + 0.65, 0), roof)
+		world._box(pos + Vector3(0, h + 0.05, d / 2.0 + 0.05), Vector3(w + 0.3, 0.16, 0.12), gold)
 	world._box(pos + Vector3(0, 0.7, d / 2.0 + 0.04), Vector3(0.85, 1.4, 0.08), world.mats.wood)
 	for side in [-1.0, 1.0]:
 		world._box(pos + Vector3(side * w * 0.3, 1.3, d / 2.0 + 0.04), Vector3(0.6, 0.7, 0.08), world.mats.window)
 
 static func _tower(world: Node, pos: Vector3, h: float, wall: Material, roof: Material, gold: Material) -> void:
 	world._cyl(pos + Vector3(0, h / 2.0, 0), 0.9, 1.05, h, wall, 10)
-	world._cyl(pos + Vector3(0, h + 0.9, 0), 0.0, 1.35, 1.8, roof, 10)
-	world._cyl(pos + Vector3(0, h + 2.0, 0), 0.12, 0.12, 0.35, gold, 6)
+	if Celestial.prop(world as Node3D,"tower",pos+Vector3(0,h,0))==null:
+		world._cyl(pos + Vector3(0, h + 0.9, 0), 0.0, 1.35, 1.8, roof, 10)
+		world._cyl(pos + Vector3(0, h + 2.0, 0), 0.12, 0.12, 0.35, gold, 6)
 	world._box(pos + Vector3(0, h * 0.7, 0.96), Vector3(0.35, 0.6, 0.1), world.mats.window)
 	world._collider(pos + Vector3(0, 1, 0), Vector3(1.9, 2, 1.9))
 

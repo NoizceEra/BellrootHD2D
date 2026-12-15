@@ -43,7 +43,7 @@ const SETTLEMENT_BEDS := {
 	"lebellia":"res://art/ambience/crownlands_air.ogg",
 	"lebellia_royal":"res://art/ambience/lebellia_royal_bed.ogg",
 	"willowmere":"res://art/ambience/willowmere_restscape.ogg",
-	"cloudgrove":"res://art/ambience/cloudgrove_air.ogg",
+	"cloudgrove":"res://art/ambience/cloudgrove_celestial_bed.ogg",
 	"root_hearth":"res://art/ambience/root_hearth_restscape.ogg"
 }
 var steps := AudioStreamPlayer.new()
