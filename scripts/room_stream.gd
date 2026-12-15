@@ -103,6 +103,18 @@ func update(pos: Vector3)->void:
 		group.queue_free()
 		live.erase(old)
 		unloads+=1
+## Drop unused interiors before preparing a distant destination.
+func trim_for_travel()->void:
+	if eager:return
+	for old in live.keys():
+		if old==current:continue
+		var group:Node=live[old]
+		world.remove_child(group)
+		group.queue_free()
+		live.erase(old)
+		recent.erase(old)
+		unloads+=1
+
 func stats()->Dictionary:
 	var count:=0
 	for group in live.values():
