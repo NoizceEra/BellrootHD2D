@@ -931,6 +931,7 @@ func _screenshot(path: String) -> void:
 			var foe: Node3D = game.enemies.filter(func(e): return e.kind == kind)[0]
 			foe.home = at + Vector3(-3.5 + i * 3.5, 0, -3.5)
 			foe.global_position = foe.home
+			foe.wake_art()
 			foe.process_mode = Node.PROCESS_MODE_DISABLED
 			i += 1
 		i = 0
