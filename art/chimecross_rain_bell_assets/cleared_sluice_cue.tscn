@@ -1,0 +1,79 @@
+[gd_scene load_steps=11 format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat_stone"]
+albedo_color = Color(0.28, 0.29, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_stone"]
+material = SubResource("mat_stone")
+size = Vector3(0.24, 0.15, 0.48)
+
+[sub_resource type="StandardMaterial3D" id="mat_water"]
+albedo_color = Color(0.19, 0.57, 0.49, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_water"]
+material = SubResource("mat_water")
+size = Vector3(0.35, 0.035, 0.52)
+
+[sub_resource type="StandardMaterial3D" id="mat_ripple"]
+albedo_color = Color(0.55, 0.88, 0.69, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_ripple"]
+material = SubResource("mat_ripple")
+size = Vector3(0.24, 0.022, 0.043)
+
+[sub_resource type="StandardMaterial3D" id="mat_bronze"]
+albedo_color = Color(0.59, 0.38, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_bronze"]
+material = SubResource("mat_bronze")
+size = Vector3(0.67, 0.075, 0.085)
+
+[sub_resource type="StandardMaterial3D" id="mat_post"]
+albedo_color = Color(0.39, 0.24, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_post"]
+material = SubResource("mat_post")
+size = Vector3(0.09, 0.39, 0.09)
+
+[node name="ClearedSluiceCue" type="Node3D"]
+
+[node name="LeftStone" type="MeshInstance3D" parent="."]
+position = Vector3(-0.27, 0.08, 0)
+mesh = SubResource("mesh_stone")
+
+[node name="RightStone" type="MeshInstance3D" parent="."]
+position = Vector3(0.27, 0.08, 0)
+mesh = SubResource("mesh_stone")
+
+[node name="OpenChannel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.042, 0)
+mesh = SubResource("mesh_water")
+
+[node name="RippleNear" type="MeshInstance3D" parent="."]
+position = Vector3(0.015, 0.071, 0.17)
+mesh = SubResource("mesh_ripple")
+
+[node name="RippleMiddle" type="MeshInstance3D" parent="."]
+position = Vector3(-0.03, 0.071, 0.015)
+mesh = SubResource("mesh_ripple")
+
+[node name="RippleFar" type="MeshInstance3D" parent="."]
+position = Vector3(0.026, 0.071, -0.14)
+mesh = SubResource("mesh_ripple")
+
+[node name="RaisedBar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.38, -0.09)
+mesh = SubResource("mesh_bronze")
+
+[node name="LeftPost" type="MeshInstance3D" parent="."]
+position = Vector3(-0.26, 0.2, -0.09)
+mesh = SubResource("mesh_post")
+
+[node name="RightPost" type="MeshInstance3D" parent="."]
+position = Vector3(0.26, 0.2, -0.09)
+mesh = SubResource("mesh_post")
