@@ -796,7 +796,7 @@ func _set_weather_fx(w: String) -> void:
 
 func _optional_weather_ready(id:String)->void:
 	Look.optional_ready(id)
-	if (id.begins_with("wardrobe-") or id.begins_with("heritage-")) and is_instance_valid(game) and game.started:
+	if not id in OptionalPacks.Catalog.AMBIENT and is_instance_valid(game) and game.started:
 		game.hud.portrait.texture=Hero.portrait(game.player.look_id())
 	if Weather.fx_sheet(weather_now)=="optional/"+id and not is_instance_valid(weather_fx):
 		_set_weather_fx(weather_now)
@@ -833,8 +833,8 @@ func _update_weather(delta: float) -> void:
 	var w := Weather.at(player.position, game.flags.warden)
 	if w != weather_now:
 		set_atmosphere(w)
-	elif not Lite.on() and OS.has_feature("web") and w in ["wind","fog"]:
-		optional_packs.request_pack("fog" if w=="fog" else "falling-leaves")
+	elif not Lite.on() and OS.has_feature("web") and Weather.fx_sheet(w).begins_with("optional/"):
+		optional_packs.request_pack(Weather.fx_sheet(w).trim_prefix("optional/"))
 	flash = maxf(0.0, flash - delta * 5.0)
 	if w == "storm":
 		flash_in -= delta

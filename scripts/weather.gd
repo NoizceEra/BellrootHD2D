@@ -33,7 +33,7 @@ static func fx_sheet(w: String) -> String:
 	if OS.has_feature("web") and w in ["fog","wind"]:
 		return "optional/fog" if w=="fog" else "optional/falling-leaves"
 	if OS.has_feature("web") and w in ["clear","drought"]:
-		return id+"-web"
+		return "optional/god-rays" if w=="clear" else "optional/fireflies"
 	return id
 
 static func zone_at(p: Vector3) -> String:
