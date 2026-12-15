@@ -1760,7 +1760,7 @@ func respec() -> bool:
 				fresh[key] = old[key]
 		# forgotten skills leave their slot to an unused one from the starting kit
 		for i in Skills.SLOT_COUNT:
-			if ":" in keep[i] and not keep[i] in fresh.get("granted", []):
+			if Skills.AcademyArts.includes(Skills.index(keep[i])) or (":" in keep[i] and not keep[i] in fresh.get("granted", [])):
 				keep[i] = ""
 		for i in 4:
 			if keep[i] != "":
@@ -1993,6 +1993,8 @@ func cast_slot(i: int) -> bool:
 	if input_locked() or not player.can_act() or i < 0 or i >= Skills.SLOT_COUNT:
 		return false
 	var c: Dictionary = Data.CLASSES[player.class_id]
+	if Skills.AcademyArts.includes(Skills.index(str(player.build().loadout[i]))) and is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active()):
+		return _deny("Academy arts are currently solo-only.")
 	var a: Dictionary = player.ability(i)
 	if a.is_empty():
 		return false

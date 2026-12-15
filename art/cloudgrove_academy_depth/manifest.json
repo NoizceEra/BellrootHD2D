@@ -1,0 +1,116 @@
+[
+  {
+    "id": "academy_astrolabe",
+    "triangles": 820,
+    "bounds_xyz": [
+      [
+        -0.6,
+        0.6
+      ],
+      [
+        -0.6,
+        0.6
+      ],
+      [
+        0.0,
+        1.795
+      ]
+    ],
+    "bytes": 75932
+  },
+  {
+    "id": "academy_alchemy",
+    "triangles": 744,
+    "bounds_xyz": [
+      [
+        -0.81,
+        0.81
+      ],
+      [
+        -0.44,
+        0.44
+      ],
+      [
+        0.0,
+        1.23
+      ]
+    ],
+    "bytes": 68352
+  },
+  {
+    "id": "academy_scrollrack",
+    "triangles": 1024,
+    "bounds_xyz": [
+      [
+        -0.775,
+        0.775
+      ],
+      [
+        -0.34,
+        0.31
+      ],
+      [
+        0.0,
+        1.67
+      ]
+    ],
+    "bytes": 91948
+  },
+  {
+    "id": "academy_scriptorium",
+    "triangles": 664,
+    "bounds_xyz": [
+      [
+        -0.8,
+        0.8
+      ],
+      [
+        -0.41,
+        0.41
+      ],
+      [
+        0.0,
+        1.372
+      ]
+    ],
+    "bytes": 64444
+  },
+  {
+    "id": "academy_garden",
+    "triangles": 1248,
+    "bounds_xyz": [
+      [
+        -0.6,
+        0.6
+      ],
+      [
+        -0.6,
+        0.6
+      ],
+      [
+        0.0,
+        1.03
+      ]
+    ],
+    "bytes": 153836
+  },
+  {
+    "id": "academy_banner",
+    "triangles": 472,
+    "bounds_xyz": [
+      [
+        -0.59,
+        0.59
+      ],
+      [
+        -0.25,
+        0.25
+      ],
+      [
+        0.0,
+        2.55
+      ]
+    ],
+    "bytes": 45128
+  }
+]

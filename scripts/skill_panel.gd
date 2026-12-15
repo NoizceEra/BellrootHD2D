@@ -388,6 +388,13 @@ func _abilities(build: Dictionary, level: int) -> void:
 		elif level >= Paths.LEVEL:
 			_text(list, "Choose a path to unlock its four skills.", 13, Color("a8a4bc"), 366.0)
 	hud.divider(list)
+	if kit=="":
+		hud._heading(list,"Cloudgrove Academy Arts",16,Color("ffe9a8"))
+		_text(list,"Study in the sky kingdom to learn these arts. Each costs one skill point; respec forgets them.",13,Color("a8a4bc"),260.0)
+		var academy_grid:=_skill_grid(list)
+		for i in range(Skills.AcademyArts.FIRST,Skills.AcademyArts.END_INDEX):
+			_ability_cell(academy_grid,cls,str(i),build,level)
+		hud.divider(list)
 	hud._heading(list,"Frontier Cross-training • 70 / 90",16,Color("ffe9a8"))
 	_text(list,"Own techniques unlock by level. Borrow up to two from other callings (1 point each; +10%% cost, +20%% cooldown). %d/2 borrowed." % Skills.frontier_borrowed_count(build),13,Color("a8a4bc"),260.0)
 	var frontier_grid:=_skill_grid(list)
@@ -467,6 +474,10 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 	var rank:=int(build.ranks.get(id,0))
 	if locked:
 		_text(detail,"Unlocks at level %d." % Skills.unlock_level(id),15,Color("ff9a7a"))
+		if Skills.AcademyArts.includes(Skills.index(id)):
+			_text(detail,"Visit "+str(Skills.AcademyArts.PLACES[Skills.index(id)-Skills.AcademyArts.FIRST])+" to study.",14,Color("ffe9a8"),260.0)
+	elif not Skills.knows(build,id) and Skills.AcademyArts.includes(Skills.index(id)):
+		_text(detail,"Study at "+str(Skills.AcademyArts.PLACES[Skills.index(id)-Skills.AcademyArts.FIRST])+" (1 skill point).",14,Color("ffe9a8"),260.0)
 	elif not Skills.knows(build,id):
 		if Skills.FrontierArts.includes(Skills.index(id)):
 			_text(detail,"Borrowed techniques: %d / 2. Respec refunds the point and forgets borrowed arts." % Skills.frontier_borrowed_count(build),13,Color("c8c4dc"),260.0)
