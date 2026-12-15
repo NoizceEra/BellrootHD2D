@@ -460,6 +460,10 @@ const NPCS := {
 		"line": "No wind, no water, no flour. Ring the sky awake and this stone turns again."},
 	# ---------- Cloudgrove ----------
 	# Original sky scholars use Blender-baked 8-direction atlases.
+	"sky-harbor-soren":{"name":"Soren","title":"Skyship Captain","sheet":"sky:sky_explorer","at":Vector3(240,0,-145.5),"line":"We follow the wind bells, not the stars, when the cloud sea grows thick. The nursery manifest is in the harbor office."},
+	"sky-harbor-elara":{"name":"Elara","title":"Harbor Dispatcher","sheet":"sky:sky_archivist","at":Vector3(252,0,-145.5),"line":"Every seed crate, letter and parcel has its own line in my ledger. A ship is only as useful as the people awaiting it."},
+	"sky-garden-iona":{"name":"Iona","title":"Mist Botanist","sheet":"sky:sky_sage","at":Vector3(242,0,-129.6),"line":"Our hanging roots catch the falling mist. The young plants will travel to the lower terraces when their leaves are strong."},
+	"sky-garden-tess":{"name":"Tess","title":"Trellis Keeper","sheet":"sky:sky_archaeologist","at":Vector3(240,0,-132.8),"line":"The roots do not need to touch the ground to bind a community together. We prune them before the strong winds arrive."},
 	"sky-aerie-maris":{"name":"Maris","title":"Commons Steward","sheet":"sky:sky_royal","at":Vector3(217,0,-145.2),"line":"No scholar is too grand to mend a bridge. Our dispatch desk has work for any willing visitor."},
 	"sky-aerie-vey":{"name":"Vey","title":"Cloud Garden Keeper","sheet":"sky:sky_sage","at":Vector3(223.5,0,-145.8),"line":"I collect the mist in our fountain before sunrise. The flowers here need no spell, only someone to tend them."},
 	"sky-exchange-orrin":{"name":"Orrin","title":"Windwright Foreman","sheet":"sky:sky_explorer","at":Vector3(217,0,-128.9),"line":"The Exchange signs off the maintenance schedules. Once the Commons has your receipt, we can offer you repair silk."},
