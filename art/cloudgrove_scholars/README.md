@@ -1,0 +1,7 @@
+﻿# Cloudgrove scholarly wardrobe — isolated art delivery
+Base: fd61b427e55d8ad6b7bcbe7d410ce0ec96663d12
+Eight static Blender-authored owl roles: wizard, sage, archivist, historian, archaeologist, royal, explorer, astronomer. Uses the existing Bellroot owl anatomy and new dimensional occupational clothing and accessories. All mesh IDs are unique. This package does not edit citizen tables, routes, interiors, or archive scripts.
+Build: blender -b --factory-startup --python-exit-code 3 -P tools/build_sky_scholars.py -- REPO_PATH OUTPUT_DIR
+Validation: python tools/validate_sky_scholars.py OUTPUT_DIR
+Godot 4.7.2 imported the GLBs in an isolated compatibility project and baked them using the existing capital atlas baker and shader. Eight atlases, 800x640, 80 populated cells each. Each GLB is one primitive, has vertex colors and normals, and is below 6500 triangles. Static rest poses only; the repeated columns are idle variants, not certified walking cycles. No in-game placement or visual-review signoff yet.
+Handoff: merge the asset-only slice after the Archive candidate is stable; map these IDs to suitable owl residents in the Archive, palace and learning districts, add animated rigs for roaming citizens, test spawn and bridge routes and Lite memory. Proposed next areas: lower arrival gardens, middle scholarly halls, upper observatories and crown citadel; preserve all existing island names and connectors. No new topology is implemented here.
