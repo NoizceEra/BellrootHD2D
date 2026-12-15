@@ -885,7 +885,8 @@ func _process(delta: float) -> void:
 	camera.h_offset = randf_range(-1, 1) * t * 0.9
 	camera.v_offset = randf_range(-1, 1) * t * 0.9
 	for i in lamps.size():
-		lamps[i].light_energy = 2.2 + sin(clock * 9.0 + i * 2.1) * 0.12 + sin(clock * 23.0 + i) * 0.06
+		if lamps[i].visible:     # Lite hides far lamps; do not write them
+			lamps[i].light_energy = (2.2 + sin(clock * 9.0 + i * 2.1) * 0.12 + sin(clock * 23.0 + i) * 0.06) * light_scale
 
 func _party(at: Vector3, ids: Array) -> void:
 	player.position = at
