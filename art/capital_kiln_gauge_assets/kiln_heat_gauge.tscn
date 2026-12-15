@@ -1,0 +1,115 @@
+[gd_scene load_steps=15 format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.28, 0.18, 0.135, 1)
+roughness = 0.73
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.76, 0.53, 0.29, 1)
+roughness = 0.73
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.11, 0.34, 0.29, 1)
+roughness = 0.73
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(1.0, 0.39, 0.15, 1)
+roughness = 0.73
+
+[sub_resource type="BoxMesh" id="ClayBack"]
+size = Vector3(0.32, 0.43, 0.055)
+material = SubResource("mat0")
+
+[sub_resource type="BoxMesh" id="BrassLedge"]
+size = Vector3(0.25, 0.033, 0.065)
+material = SubResource("mat1")
+
+[sub_resource type="BoxMesh" id="CoolTick"]
+size = Vector3(0.016, 0.025, 0.012)
+material = SubResource("mat1")
+
+[sub_resource type="BoxMesh" id="ReadyTick"]
+size = Vector3(0.013, 0.032, 0.012)
+material = SubResource("mat1")
+
+[sub_resource type="BoxMesh" id="HotTick"]
+size = Vector3(0.016, 0.025, 0.012)
+material = SubResource("mat1")
+
+[sub_resource type="BoxMesh" id="EmberNeedle"]
+size = Vector3(0.016, 0.105, 0.012)
+material = SubResource("mat3")
+
+[sub_resource type="BoxMesh" id="MakerMark"]
+size = Vector3(0.105, 0.019, 0.012)
+material = SubResource("mat1")
+
+[sub_resource type="CylinderMesh" id="DialRim"]
+material = SubResource("mat1")
+top_radius = 0.116
+bottom_radius = 0.116
+height = 0.024
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CeladonDial"]
+material = SubResource("mat2")
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.018
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Pin"]
+material = SubResource("mat1")
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.014
+radial_segments = 8
+rings = 0
+
+[node name="KilnHeatGauge" type="Node3D"]
+
+[node name="ClayBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.22, -0.025)
+mesh = SubResource("ClayBack")
+
+[node name="BrassLedge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.035, 0)
+mesh = SubResource("BrassLedge")
+
+[node name="CoolTick" type="MeshInstance3D" parent="."]
+position = Vector3(-0.069, 0.269, 0.051)
+mesh = SubResource("CoolTick")
+
+[node name="ReadyTick" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.326, 0.051)
+mesh = SubResource("ReadyTick")
+
+[node name="HotTick" type="MeshInstance3D" parent="."]
+position = Vector3(0.069, 0.269, 0.051)
+mesh = SubResource("HotTick")
+
+[node name="EmberNeedle" type="MeshInstance3D" parent="."]
+position = Vector3(0.02, 0.254, 0.06)
+rotation = Vector3(0, 0, -0.66)
+mesh = SubResource("EmberNeedle")
+
+[node name="MakerMark" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.075, 0.018)
+mesh = SubResource("MakerMark")
+
+[node name="DialRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.225, 0.027)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("DialRim")
+
+[node name="CeladonDial" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.225, 0.045)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CeladonDial")
+
+[node name="Pin" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.225, 0.065)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Pin")
