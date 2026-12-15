@@ -1,6 +1,12 @@
 #!/bin/sh
 # Fantasy UI textures, drawn with ImageMagick. Run from the project root.
 set -e
+MAGICK="${MAGICK:-$(command -v magick || true)}"
+if [ -z "$MAGICK" ] || ! "$MAGICK" -version >/dev/null 2>&1; then
+  echo "build_ui: ImageMagick 7 'magick' not found. Put it on PATH or set MAGICK to its full path." >&2
+  exit 1
+fi
+magick() { "$MAGICK" "$@"; }
 mkdir -p art/ui
 DARK='#241306'; LIGHT='#fff0b8'
 T=art/ui/_

@@ -11,3 +11,17 @@
 - Run the selftest after changes; it must report 0 failures.
 - `10-projects/games/frog-diorama` is the separate predecessor. Leave it as is.
 - Maintain the active master GDD/roadmap and C01–C06 in docs/BELLROOT_MASTER_GDD_ROADMAP.md. Preserve detailed existing milestone ledgers and update their evidence; preserve historical evidence in Git and archive completed Obsidian notes. Never count an implementation slice as certified release.
+
+## Cautions
+
+- No `Engine.time_scale` hit-stop. It also slows the selftest's `wait()` timers and is wrong in shared-world play; hold the hit actor's pose instead. (Smokes that speed themselves up with `time_scale` are test-only.)
+- Art comes from the Blender render scripts, not image-generation pipelines.
+- MusicGen/AudioGen output is non-commercial (CC-BY-NC): never ship it. New audio needs a committed score script or a recorded licence; see `docs/underroot/AUDIO_WORKFLOW.md`. Audit 2026-12-15: all 116 audio files under `art/` trace to synthesis scripts in `tools/`, none to a music model. The AAC track in `web/*.mp4` and `marketing/week1/*.mp4` has no recorded source; confirm it before further promotion.
+- Two Godot MCPs exist: the enabled `addons/godot_ai` plugin here and the separate `godot-mcp` in `studio-game-toolchain`. Never run both at once against this project.
+- The web build uses the Compatibility renderer, which has no depth of field or volumetric fog. Check visual changes there too: `godot --rendering-method gl_compatibility --path . -- --shot out.png` (not `--headless`).
+
+## Art tools
+
+- Blender is `D:\ai-studio\blender.exe` (5.2.1, not on PATH): `python tools/run_blender.py tools/render_enemies.py -- imp`. `BLENDER` overrides the path.
+- `tools/build_ui.sh` needs ImageMagick 7 `magick` (PATH or `MAGICK`); it was not installed on the studio machine on 2026-12-15.
+- Render acceptance gate, before committing new renders: `python tools/art_gate.py art/enemies/imp.png` compares with the committed sheet (size, alpha edges, scale, pivot, palette) and writes a 1:1 contact sheet to `build/art_gate/`. `--against DIR` for renders kept elsewhere. A pass is not owner art approval. Test: `python -m unittest discover -s tools -p test_art_gate.py` (needs Pillow).
