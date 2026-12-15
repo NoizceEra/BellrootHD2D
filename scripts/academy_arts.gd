@@ -2,12 +2,13 @@ extends RefCounted
 ## Study-only arts, appended after frontier IDs.
 const FIRST:=51
 const BASIC_END:=54
-const END_INDEX:=56
+const END_INDEX:=57
+const Grandmaster:=preload("res://scripts/grandmaster_arts.gd")
 const Mastery:=preload("res://scripts/astral_mastery.gd")
 const Dissertation:=preload("res://scripts/academy_dissertation.gd")
-const LEVELS:=[8,12,16,24,60]
+const LEVELS:=[8,12,16,24,60,80]
 const ROOMS:=["cloudgrove_academy","cloudgrove_laboratory","cloudgrove_scriptorium"]
-const PLACES:=["Grand Academy of Wisdom","Lenswright Laboratory","Windscript Scriptorium","Grand Academy dissertation desk","Astral Proving Grounds"]
+const PLACES:=["Grand Academy of Wisdom","Lenswright Laboratory","Windscript Scriptorium","Grand Academy dissertation desk","Astral Proving Grounds","Grandmaster Sanctum"]
 const ARTS:=[
 	{"name":"Skyward Aegis","kind":"shield","amount":42,"cost":24,"cd":16.0,"scales":"spirit","tip":"A personal barrier. Spirit and Guard talents strengthen it."},
 	{"name":"Aether Lens","kind":"blast","dmg":25,"cost":24,"cd":13.0,"range":9.0,"radius":2.7,"delay":.5,"status":"slow","dur":2.0,"scales":"spirit","tip":"Focus a delayed field of slowing wind. Build for area damage or control."},
@@ -21,6 +22,7 @@ const LORE:=[
 static func includes(i:int)->bool:
 	return i>=FIRST and i<END_INDEX
 static func skill(i:int,cls:String="")->Dictionary:
+	if i==Grandmaster.ID:return Grandmaster.skill(cls)
 	if i==Mastery.ID:return Mastery.skill(cls)
 	if i==Dissertation.ID:return Dissertation.skill(cls)
 	return ARTS[i-FIRST] if i>=FIRST and i<BASIC_END else {}

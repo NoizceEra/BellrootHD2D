@@ -213,6 +213,11 @@ const ITEMS := {
 	"w_order_sword":{"name":"Tempest Quillblade","kind":"gear","slot":"weapon","type":"sword","art":"sword3","icon":"sword3","rarity":3,"value":1500,"req":60,"stats":{"power":.23,"haste":.07}},
 	"w_order_hammer":{"name":"Crown Aegis Maul","kind":"gear","slot":"weapon","type":"hammer","art":"hammer3","icon":"hammer3","rarity":3,"value":1500,"req":60,"stats":{"power":.23,"ward":.06}},
 	"w_order_hook":{"name":"Axis Roothook","kind":"gear","slot":"weapon","type":"hook","art":"hook3","icon":"hook3","rarity":3,"value":1500,"req":60,"stats":{"power":.23,"cost":.09}},
+	"w_grand_staff":{"name":"First Flight Scepter","kind":"gear","slot":"weapon","type":"staff","art":"staff3","icon":"staff3","rarity":4,"value":1900,"req":80,"stats":{"power":.30,"cost":.12}},
+	"w_grand_bow":{"name":"Cometstring Bow","kind":"gear","slot":"weapon","type":"bow","art":"bow3","icon":"bow3","rarity":4,"value":1900,"req":80,"stats":{"power":.30,"crit":.08}},
+	"w_grand_sword":{"name":"Sevenfold Quillblade","kind":"gear","slot":"weapon","type":"sword","art":"sword3","icon":"sword3","rarity":4,"value":1900,"req":80,"stats":{"power":.30,"haste":.09}},
+	"w_grand_hammer":{"name":"Unbroken Citadel Maul","kind":"gear","slot":"weapon","type":"hammer","art":"hammer3","icon":"hammer3","rarity":4,"value":1900,"req":80,"stats":{"power":.30,"ward":.08}},
+	"w_grand_hook":{"name":"Heartroot Axis Hook","kind":"gear","slot":"weapon","type":"hook","art":"hook3","icon":"hook3","rarity":4,"value":1900,"req":80,"stats":{"power":.30,"cost":.12}},
 	# Skywrought: level 8 gear sold by Zephyra in Cloudgrove
 	"w_sky_staff": {"name": "Nimbus Staff", "kind": "gear", "slot": "weapon", "type": "staff", "art": "staff3", "icon": "staff3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "haste": 0.05}},
 	"w_sky_sword": {"name": "Zephyr Edge", "kind": "gear", "slot": "weapon", "type": "sword", "art": "sword3", "icon": "sword3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "crit": 0.05}},
