@@ -4,6 +4,10 @@ const Data := preload("res://scripts/data.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
 
 const PROFILES := {
+	"gloambob": {"role": "Foraging companion", "skill": "Dewglow",
+		"active": "Its lantern glows near a ripe Dewberry bush. Gloambob does not use a battle command.",
+		"passive": "Forager’s Light: pick Dewberries from farther away while Gloambob follows you.",
+		"clue": "Look southwest of Chimecross square, just east of the Dewberry bush.", "stat": "dew_reach", "amount": 0.65},
 	"lilychime":{"role":"Battle resource support","skill":"Lilyglass Echo","active":"During combat, restores 12% maximum mana when your mana is below half.","passive":"Stillwater Shell: 3% additional damage resistance.","clue":"Restore the Listening Waters in Lilyglass Fen, then offer a Dewberry near the return skiff.","stat":"ward","amount":.03},
 	"drizzlet": {"role": "Ranged control", "skill": "Rain Spit",
 		"active": "Spits an icy water jet at an engaged foe, dealing damage and slowing it.",

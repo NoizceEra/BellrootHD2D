@@ -549,6 +549,12 @@ func run() -> void:
 		await wait(0.4)
 		check(prey.hp < 2000.0 or prey.has_status("break"), "%s helps in a fight" % id)
 		prey.reset()
+	var last_companion:String=game.flags.companion
+	use.call("dew")
+	p.global_position = game.chorlings.gloambob.global_position + Vector3(0.7, 0, 0)
+	game.interact()
+	check("gloambob" in game.flags.chorlings, "Gloambob joins through the Dewberry interaction")
+	game.select_chorling(last_companion)
 	var dews: Dictionary = game.ITEMS.filter(func(it): return it.id == "dew")[0]
 	check(not game.item_available(dews), "dewberries stop once every Chorling is yours")
 
@@ -564,10 +570,11 @@ func run() -> void:
 		check(p.hp < p.max_hp, "%s special attack lands" % id)
 		g.take_damage(999999, "none")
 	check(game.flags.bells_restored.size() == 3 and game.quest_info()[0] == "The Chorus", "three bells restored")
+	var saved_chorlings:Array=game.flags.chorlings.duplicate()
 	game.save_game()
 	game.new_game("windhook")
 	check(game.guardians.fogwarden.alive and game.flags.chorlings.is_empty(), "new game revives guardians")
-	check(game.load_game() and not game.guardians.fogwarden.alive and game.flags.chorlings.size() == 8, "bells and Chorlings survive loading")
+	check(game.load_game() and not game.guardians.fogwarden.alive and game.flags.chorlings == saved_chorlings and "gloambob" in game.flags.chorlings, "bells and the exact befriended Chorling roster survive loading")
 	talk.call()
 	check(game.flags.chorus, "chorus turned in")
 
@@ -1205,10 +1212,10 @@ func run() -> void:
 			game.player.global_position = outside
 			game.player.level = 100
 			var cls: String = game.player.class_id
-			var b: Dictionary = game.player.build()
-			b[Rooms.Orders.CERT] = cls
+			var room_build: Dictionary = game.player.build()
+			room_build[Rooms.Orders.CERT] = cls
 			for skill_id in [str(Rooms.Proving.Mastery.ID), str(Rooms.Grand.Arts.ID)]:
-				if not skill_id in b.learned:b.learned.append(skill_id)
+				if not skill_id in room_build.learned:room_build.learned.append(skill_id)
 			# Completed encounter records prevent unrelated combat during the geometry check.
 			for n in 2:
 				game.flags.chests.append(Rooms.Proving.key(cls,n))

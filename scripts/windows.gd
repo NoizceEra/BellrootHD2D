@@ -995,8 +995,11 @@ func _refresh_companion_status()->void:
 	var shared:bool=is_instance_valid(game.shared_presence) and game.shared_presence.uses_authoritative_movement()
 	if shared and has_friend:
 		companion_status.text="Shared area: active skills unavailable"
+	var has_battle_skill:bool=ChorlingProfiles.COOLDOWNS.has(active)
+	if has_friend and not has_battle_skill and not shared:
+		companion_status.text="Foraging light is active"
 	if is_instance_valid(companion_command):
-		companion_command.disabled=not has_friend or cooldown>0.0 or shared
+		companion_command.disabled=not has_friend or not has_battle_skill or cooldown>0.0 or shared
 
 func _shared_tamer()->void:
 	var presence:Node=game.shared_presence
@@ -1105,8 +1108,9 @@ func _tamer() -> void:
 	_text(desc,profile.role,14,Color("bfe8c0"),maxf(150.0,width-102))
 	if selected in owned:
 		_text(desc,"%s bond  %d / 30" % [ChorlingProfiles.rank(game.flags,selected),ChorlingProfiles.bond(game.flags,selected)],13,Color("bfe8c0"),maxf(150.0,width-102))
-	var ability:float=ChorlingProfiles.COOLDOWNS[selected]
-	_text(body,"%s  |  %.1fs cooldown" % [profile.skill,ability],16,Color("ffe08a"),width)
+	var ability:float=ChorlingProfiles.COOLDOWNS.get(selected,0.0)
+	var skill_line := "%s  |  %.1fs cooldown" % [profile.skill,ability] if ability > 0.0 else "%s  |  Field effect" % profile.skill
+	_text(body,skill_line,16,Color("ffe08a"),width)
 	_text(body,profile.active,14,Color("f4ead4"),width)
 	_text(body,profile.passive,14,Color("bfe8c0"),width)
 	if selected in owned:

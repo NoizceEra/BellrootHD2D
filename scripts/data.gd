@@ -100,6 +100,7 @@ const GUARDIANS := {
 
 ## Every Chorling is won with a Dewberry; you walk with one at a time (Q).
 const CHORLINGS := {
+	"gloambob": {"name": "Gloambob", "spot": Vector3(-12.8, 0, 12.1), "color": Color("a8e5b5"), "tip": "Its dew lantern helps you reach ripe Dewberries."},
 	"drizzlet": {"name": "Drizzlet", "spot": Vector3(20, 0, 32), "color": Color("9ad8ff"), "tip": "Soaks foes, finds hidden water"},
 	"puffernote": {"name": "Puffernote", "spot": Vector3(30, 0, -13), "color": Color("b8f0d0"), "tip": "You move 20% faster"},
 	"mossbell": {"name": "Mossbell", "spot": Vector3(-9, 0, 38), "color": Color("c8e07a"), "tip": "Mends the most wounded frog"},

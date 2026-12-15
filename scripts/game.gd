@@ -1440,9 +1440,23 @@ func use_item(it: Dictionary) -> void:
 	sfx.play("quest")
 	update_world()
 
+## A local gathering quality-of-life perk, not a new resource source.
+func gloambob_dewglow(radius: float) -> bool:
+	if ChorlingProfiles.bonus(flags, "dew_reach") <= 0.0:
+		return false
+	if is_instance_valid(shared_presence) and shared_presence.uses_authoritative_movement():
+		return false
+	for it in ITEMS:
+		if it.type == "dew" and item_available(it):
+			return player.global_position.distance_to(it.pos) < radius
+	return false
+
 func nearby_item() -> Dictionary:
 	for it in ITEMS:
-		if player.global_position.distance_to(it.pos) < 1.9 and item_available(it):
+		var reach := 1.9
+		if it.type == "dew" and gloambob_dewglow(3.0):
+			reach += ChorlingProfiles.bonus(flags, "dew_reach")
+		if player.global_position.distance_to(it.pos) < reach and item_available(it):
 			return it
 	return {}
 

@@ -96,6 +96,9 @@ func _process(delta: float) -> void:
 	var awakened:bool=game.shared_presence.shared_chorling_awakened(id) if shared else Profiles.LivingWorld.evolved(game.flags,id)
 	sprite.scale=Vector3.ONE*(1.12 if awakened else 1.0)
 	sprite.modulate=Data.CHORLINGS[id].get("tint",Color.WHITE).lerp(Profiles.LivingWorld.awakening_color(id),.38 if awakened else 0.0)
+	if id == "gloambob" and following() and game.gloambob_dewglow(7.0):
+		var glow := 0.22 if game.options.reduced_motion else 0.16 + 0.09 * sin(anim * 3.0)
+		sprite.modulate = sprite.modulate.lerp(Color(1.25, 1.32, 1.14), glow)
 	plate.visible=not following()
 
 func assist()->bool:
