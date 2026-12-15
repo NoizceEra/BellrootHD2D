@@ -302,13 +302,14 @@ func update(pos:Vector3)->void:
 		prefetched=false
 	else:
 		_cancel_cloud()
+	# In normal streaming, detach the source before allocating destination
+	# geometry. Staged travel additionally yields to retire queued resources.
+	if not eager:
+		for old in live.keys():
+			if old!=id:
+				_discard(old)
 	if id!="":
 		ensure(id)
-	if eager:
-		return
-	for old in live.keys():
-		if old!=id:
-			_discard(old)
 
 func stats()->Dictionary:
 	var nodes:=0

@@ -1545,11 +1545,18 @@ func ferry(stone: String) -> bool:
 	var fee := ferry_fee(stone)
 	if flags.coins < fee:
 		return _deny("Not enough Chimes")
+	if world.region_stream.capital_transition:return false
+	if not save_game():return _deny("Could not preserve the travel checkpoint")
+	var previous:Vector3=player.global_position
+	var previous_coins:int=flags.coins
 	flags.coins -= fee
 	dungeon._move(WAYSTONES[stone] + Vector3(0, 0, 1.2))
+	if not save_game():
+		flags.coins=previous_coins
+		dungeon._move(previous)
+		return _deny("Could not save arrival; returned to the departure point")
 	say("Skipper Lotte hops you to %s for %d Chimes." % [stone, fee])
 	sfx.play("quest")
-	save_game()
 	return true
 
 ## Optional surface preview: native only, isolated save, no shared-world endpoint.
