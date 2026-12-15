@@ -3,6 +3,7 @@ extends RefCounted
 const Rooms:=preload("res://scripts/interiors.gd")
 const Bark:=preload("res://scripts/bark_caverns.gd")
 const KEEP_ROOMS:=2
+const StaticBatch:=preload("res://scripts/static_batch.gd")
 var world: Node3D
 var live: Dictionary={}
 var recent: Array[String]=[]
@@ -30,6 +31,7 @@ func ensure(id: String)->void:
 	world.add_child(group)
 	for n in nodes:
 		n.reparent(group,true)
+	StaticBatch.merge(group)
 	live[id]=group
 	if id=="bellkeeper_cottage":
 		refresh_home()

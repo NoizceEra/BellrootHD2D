@@ -19,6 +19,7 @@ const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
+const StaticBatch := preload("res://scripts/static_batch.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Arrival := preload("res://scripts/town_arrival.gd")
 const VisualGrade := preload("res://scripts/visual_grade.gd")
@@ -97,6 +98,7 @@ func _ready() -> void:
 	_materials()
 	startup_stages["materials"]=Time.get_ticks_usec()-startup_at
 	_environment()
+	var static_from := get_child_count()
 	_ground()
 	startup_stages["ground"]=Time.get_ticks_usec()-startup_at
 	_village()
@@ -109,6 +111,7 @@ func _ready() -> void:
 	RegionVistas.build(self, Lite.on())
 	_tower()
 	_belfry()
+	StaticBatch.merge(self, static_from)
 	if region_stream.eager:
 		region_stream.ensure("cloudgrove")
 		for id in Zones.DUNGEONS:

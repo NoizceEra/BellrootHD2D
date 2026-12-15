@@ -7,6 +7,7 @@ const Willow:=preload("res://scripts/willowmere.gd")
 const Zones:=preload("res://scripts/zones.gd")
 const Rooms:=preload("res://scripts/interiors.gd")
 const Lite:=preload("res://scripts/lite.gd")
+const StaticBatch:=preload("res://scripts/static_batch.gd")
 const Registry:=preload("res://scripts/region_registry.gd")
 var registry:=Registry.new()
 var world:Node3D
@@ -75,7 +76,9 @@ func prepare_capital()->bool:
 		var first:=world.get_child_count()
 		var start:=Time.get_ticks_usec()
 		step.call()
+		var placed:=group.get_child_count()
 		for n in world.get_children().slice(first):n.reparent(group,true)
+		StaticBatch.merge(group,placed)
 		capital_peak_step_usec=maxi(capital_peak_step_usec,Time.get_ticks_usec()-start)
 		capital_steps_done+=1
 		if OS.has_feature("web") and (capital_steps_done%5==0 or capital_steps_done==steps.size()):
@@ -111,8 +114,10 @@ func _cloud_step()->void:
 	var first_lamp:int=world.lamps.size()
 	var step:Callable=prep_steps.pop_front()
 	step.call()
+	var placed:=prep_root.get_child_count()
 	for n in world.get_children().slice(first):
 		n.reparent(prep_root,true)
+	StaticBatch.merge(prep_root,placed)
 	prep_lamps.append_array(world.lamps.slice(first_lamp))
 	prepared_steps+=1
 	var elapsed:=Time.get_ticks_usec()-start
@@ -266,6 +271,7 @@ func ensure(id:String)->void:
 			n.reparent(group,true)
 		if id in preload("res://scripts/underroot/routes.gd").IDS and is_instance_valid(world.game):
 			world.game.spawn_deep_foes(id,group)
+		StaticBatch.merge(group)
 		_apply_lite(group)
 		live[id]={"root":group,"lamps":world.lamps.slice(first_lamp)}
 		loads+=1
