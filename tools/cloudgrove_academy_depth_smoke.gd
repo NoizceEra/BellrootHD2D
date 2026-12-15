@@ -21,7 +21,7 @@ func check(ok:bool,msg:String)->void:
 func _initialize()->void:call_deferred("run")
 func run()->void:
 	var build:Dictionary={"learned":[]}
-	for i in range(Arts.FIRST,Arts.END_INDEX):
+	for i in range(Arts.FIRST,Arts.BASIC_END):
 		var level:int=Arts.LEVELS[i-Arts.FIRST]
 		check(Arts.lesson(Arts.ROOMS[i-Arts.FIRST])==i,"room binding")
 		check(not Arts.grant(build,level-1,i,1),"level gate")

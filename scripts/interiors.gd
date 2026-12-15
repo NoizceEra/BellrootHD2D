@@ -4,6 +4,7 @@ extends RefCounted
 const LodgeLife := preload("res://scripts/lodge_life.gd")
 const AcademyArts := preload("res://scripts/academy_arts.gd")
 const AcademySkills := preload("res://scripts/skills.gd")
+const Dissertation := preload("res://scripts/academy_dissertation.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -170,6 +171,9 @@ static func gather_spot(id: String, n: int) -> Vector3:
 static func gather_key(id: String, n: int) -> String:
 	return "cloud_find_%s_%d" % [id, n]
 
+static func dissertation_spot()->Vector3:
+	return centre("cloudgrove_academy")+Vector3(4.65,0,.6)
+
 static func inspect_spot(id: String) -> Vector3:
 	return centre(id) + Vector3(0, 0, -1.3)
 
@@ -269,6 +273,10 @@ static func action(game: Node) -> Array:
 		return ["capital_host", inside]
 	if Residents.RESIDENTS.has(inside) and p.distance_to(Residents.spot(centre(inside)))<1.25:
 		return ["resident_request",inside]
+	if inside=="cloudgrove_academy" and p.distance_to(dissertation_spot())<1.05:
+		return ["academy_dissertation",inside]
+	if inside in Dissertation.SOURCES and p.distance_to(inspect_spot(inside))<1.25:
+		return ["academy_research",inside]
 	if AcademyArts.lesson(inside)>=0 and p.distance_to(inspect_spot(inside))<1.25:
 		return ["academy_study",inside]
 	if INSCRIPTIONS.has(inside) and p.distance_to(inspect_spot(inside)) < 1.55:
@@ -283,6 +291,8 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="academy_research":return "[E]  Read and record research"
+	if a[0]=="academy_dissertation":return "[E]  Consult faculty / dissertation"
 	if a[0]=="academy_study":
 		var i:=AcademyArts.lesson(a[1])
 		return "[E]  Read lesson: "+str(AcademyArts.skill(i).name) if AcademySkills.knows(game.player.build(),str(i)) else "[E]  Study "+str(AcademyArts.skill(i).name)+" (1 skill point)"
@@ -316,6 +326,50 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"academy_research","academy_dissertation":
+			var p:Node=game.player
+			var b:Dictionary=p.build()
+			if game.in_combat():
+				game._deny("Cannot conduct research in combat.")
+				return true
+			var presence:Node=game.shared_presence
+			if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
+				game._deny("Academy research is currently solo-only.")
+				return true
+			if a[0]=="academy_research":
+				var note:String=INSCRIPTIONS.get(id,"")+" "+Dissertation.NOTES[Dissertation.SOURCES.find(id)]
+				var previous:Array=Dissertation.notes(b)
+				var changed:=Dissertation.record(b,id)
+				# Preserve the original root-gallery resident request record in the same save.
+				var legacy_key:=Residents.record(id)
+				var legacy_added:bool=LIST[id].get("hinterland_local",false) and not legacy_key in game.flags.chests
+				if legacy_added:game.flags.chests.append(legacy_key)
+				if changed or legacy_added:
+					if not game.save_game():
+						b[Dissertation.KEY]=previous
+						if legacy_added:game.flags.chests.erase(legacy_key)
+						game._deny("Research could not be saved.")
+						return true
+				game.say(note+" Research: "+str(Dissertation.notes(b).size())+"/4.")
+				return true
+			var faculty:Dictionary=Dissertation.FACULTY.get(p.class_id,{})
+			if faculty.is_empty():return true
+			var heading:String=str(faculty.professor)+" | "+str(faculty.title)+": "
+			if AcademySkills.knows(b,str(Dissertation.ID)):
+				game.say(heading+" Your dissertation is complete. The surviving records do not settle the mystery of the first flight.")
+				return true
+			var why:=Dissertation.requirements(b,p.class_id,p.level,AcademySkills.points(b,p.level))
+			if not why.is_empty():
+				game.say(heading+" "+why+" Foundation: "+str(AcademyArts.skill(int(faculty.foundation)).name)+". Research "+str(Dissertation.notes(b).size())+"/4.")
+				return true
+			var old:Array=b.get("learned",[]).duplicate()
+			if not Dissertation.grant(b,p.class_id,p.level,AcademySkills.points(b,p.level)):return true
+			if not game.save_game():
+				b.learned=old
+				game._deny("Dissertation could not be saved.")
+				return true
+			game.say(heading+" Dissertation accepted. Learned "+str(Dissertation.skill(p.class_id).name)+". Equip it in Skills.")
+			return true
 		"academy_study":
 			var i:=AcademyArts.lesson(id)
 			var lore:String=AcademyArts.LORE[i-AcademyArts.FIRST]
@@ -627,6 +681,18 @@ static func _room(world: Node, id: String) -> void:
 	match kind:
 		"academy":
 			preload("res://scripts/cloudgrove_academy.gd").furnish(world as Node3D,c)
+			var desk=preload("res://scripts/cloudgrove_academy_depth.gd").prop(world as Node3D,"scriptorium",c+Vector3(4.7,0,-.6))
+			if desk!=null:
+				world._collider(c+Vector3(4.7,.5,-.6),Vector3(1.6,1,.82))
+			var faculty_label:=Label3D.new()
+			faculty_label.text="Faculty correspondence | Dissertation"
+			faculty_label.font_size=25
+			faculty_label.pixel_size=.0048
+			faculty_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			faculty_label.modulate=Color("ffe4a6")
+			faculty_label.position=dissertation_spot()+Vector3(0,1.6,-.5)
+			faculty_label.visibility_range_end=7.5
+			world.add_child(faculty_label)
 		"academy_depth":
 			preload("res://scripts/cloudgrove_academy_depth.gd").furnish(world as Node3D,id,c)
 		"inn", "lodge":
