@@ -11,6 +11,7 @@ const Enemy := preload("res://scripts/enemy.gd")
 const Combat := preload("res://scripts/combat.gd")
 const Hud := preload("res://scripts/hud.gd")
 const Sfx := preload("res://scripts/sfx.gd")
+const Gamepad := preload("res://scripts/gamepad.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Chorling := preload("res://scripts/chorling.gd")
 const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
@@ -104,6 +105,7 @@ var item_nodes := {}
 var waystones: Array = ["Chimecross"]
 var death_timer := 0.0
 var trauma := 0.0
+var gamepad: Node
 var heritage_nodes := {}
 var sky_secret_nodes := {}
 var world_moment_nodes := {}
@@ -256,6 +258,9 @@ func setup(w: Node3D, p: Node3D) -> void:
 	hud.game = self
 	add_child(hud)
 	hud.build()
+	gamepad = Gamepad.new()
+	gamepad.game = self
+	add_child(gamepad)
 	apply_options()
 	# Optional F8 developer preview, never auto-connects or changes solo saves.
 	online = Online.new()

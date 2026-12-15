@@ -24,6 +24,107 @@ func walk(from: Vector3, input: Vector2, seconds: float) -> Vector3:
 	p.forced_input = Vector2.ZERO
 	return p.position
 
+func frames(count: int) -> void:
+	for i in count:
+		await world.get_tree().process_frame
+
+func pad_button(button: JoyButton) -> void:
+	for down in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = down
+		Input.parse_input_event(event)
+		await frames(2)
+
+func pad_axis(axis: JoyAxis, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+	await frames(2)
+
+func key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
+	await frames(2)
+
+func gamepad_checks() -> void:
+	var p: Node = game.player
+	var hud: Node = game.hud
+	var pad: Node = game.gamepad
+	var win: Node = hud.windows
+	hud.close_menus()
+	var accept := InputEventJoypadButton.new()
+	accept.button_index = JOY_BUTTON_A
+	accept.pressed = true
+	check(InputMap.event_is_action(accept, "ui_accept"), "controller A confirms in menus")
+
+	p.position = Vector3(0, 0, 2)
+	await pad_axis(JOY_AXIS_LEFT_X, 0.15)
+	check(pad.move() == Vector2.ZERO, "stick drift stays inside the deadzone")
+	await pad_axis(JOY_AXIS_LEFT_X, 1.0)
+	await wait(0.4)
+	await pad_axis(JOY_AXIS_LEFT_X, 0.0)
+	check(p.position.x > 0.8 and pad.pad_active, "left stick walks the frog")
+	p.position = Vector3(0, 0, 2)
+	await key(KEY_D, true)
+	await wait(0.4)
+	await key(KEY_D, false)
+	check(p.position.x > 0.8 and not pad.pad_active, "keyboard still walks and takes the hints back")
+
+	p.position = game.villager.position + Vector3(0, 0, 1.0)
+	p.dodge_cd = 0.0
+	await pad_button(JOY_BUTTON_B)
+	check(p.dodge_cd > 0.0, "controller B dodges")
+	await wait(0.4)
+	p.position = game.villager.position + Vector3(0, 0, 1.0)
+	await frames(2)
+	check(hud.prompt.text.begins_with("(A)"), "the interact prompt names the controller button")
+	await pad_button(JOY_BUTTON_A)
+	check(hud.dialog_panel.visible, "controller A talks")
+	check(world.get_viewport().gui_get_focus_owner() == hud.dialog_continue, "a dialog focuses Continue")
+	await pad_button(JOY_BUTTON_A)
+	check(not hud.dialog_panel.visible, "controller A closes the dialog")
+
+	await pad_button(JOY_BUTTON_BACK)
+	var focus: Control = world.get_viewport().gui_get_focus_owner()
+	check(win.visible and win.mode == "bag" and focus != null and win.is_ancestor_of(focus), "View opens the bag with a focused button")
+	await pad_button(JOY_BUTTON_RIGHT_SHOULDER)
+	check(win.mode != "bag" or not win.visible, "RB turns the menu page")
+	await pad_button(JOY_BUTTON_B)
+	if hud.skill_panel.visible or win.visible or hud.bigmap.visible:
+		await pad_button(JOY_BUTTON_BACK)
+	check(not win.visible and not hud.skill_panel.visible and not hud.bigmap.visible, "the controller closes menus")
+
+	await pad_button(JOY_BUTTON_START)
+	focus = world.get_viewport().gui_get_focus_owner()
+	check(hud.pause_menu.visible and focus != null and hud.pause_menu.is_ancestor_of(focus), "Start pauses with a focused button")
+	await pad_button(JOY_BUTTON_DPAD_DOWN)
+	check(world.get_viewport().gui_get_focus_owner() != focus, "the d-pad moves menu focus")
+	await pad_button(JOY_BUTTON_START)
+	check(not hud.pause_menu.visible and not world.get_tree().paused, "Start resumes")
+
+	var foe: Node = game.enemies[0]
+	var mode: int = foe.process_mode
+	var home: Vector3 = foe.global_position
+	foe.process_mode = Node.PROCESS_MODE_DISABLED
+	foe.reset()
+	foe.global_position = p.global_position + Vector3(1.2, 0, 0)
+	game.target = foe
+	p.mana = p.max_mana
+	p.cooldowns[0] = 0.0
+	await pad_button(JOY_BUTTON_X)
+	check(p.cooldowns[0] > 0.0, "controller X casts the first skill")
+	await wait(0.5)
+	foe.reset()
+	foe.global_position = home
+	foe.process_mode = mode
+	game.target = null
+	await key(KEY_SHIFT, true)
+	await key(KEY_SHIFT, false)
+
 func progression_depth_checks() -> void:
 	var Paths = preload("res://scripts/paths.gd")
 	var Items = preload("res://scripts/items.gd")
@@ -928,6 +1029,8 @@ func run() -> void:
 	redo.store_string(before_menu)
 	redo.close()
 	check(game.load_game(), "state restored after menu checks")
+	await gamepad_checks()
+	check(game.load_game(), "state restored after controller checks")
 
 	# the Hollow Belfry
 	game.save_game()
