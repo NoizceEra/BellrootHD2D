@@ -25,6 +25,7 @@ const ISLES := [
 	Rect2(120,14,16,12), # Grand Academy island
 	Rect2(102,14,12,12), # Lenswright laboratory
 	Rect2(142,14,12,12), # Windscript scriptorium
+	Rect2(120,32,16,10), # Convocation Hall
 ]
 ## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
 const FRONTIER := Rect2(16, -74, 26, 24)
@@ -34,7 +35,7 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6)]
 ## The wild islands, north of the village and of the garden.
 const WILDS := [Rect2(118,-48,20,26),Rect2(138,-48,36,26),Rect2(138,-22,36,30),Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
@@ -266,6 +267,10 @@ static func build_steps(world: Node) -> Array[Callable]:
 			_house(world,at.call(x,0,20.0),5.6,3.0,3.5,white,blue,gold)
 			depth.courtyard(world as Node3D,at.call(x,0,20.0))
 			_landmark_label(world,at.call(x,3.0,23.5),"Lenswright Laboratory" if x<128.0 else "Windscript Scriptorium")
+		_house(world,at.call(128,0,37.0),7.2,3.6,4.6,white,blue,gold)
+		depth.courtyard(world as Node3D,at.call(128,0,37.0))
+		preload("res://scripts/cloudgrove_academy.gd").prop(world as Node3D,"roof_crown",at.call(128,6.1,37.0))
+		_landmark_label(world,at.call(128,3.2,40.2),"Hall of the Five Orders")
 	)
 	steps.append(func():
 		preload("res://scripts/hinterland_scenery.gd").districts(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on())

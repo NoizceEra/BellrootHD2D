@@ -286,7 +286,7 @@ const WORLD_BEDS := {
  "Cloudbell Bellhouse": "cloudgrove",
  "Kitefen Atelier": "cloudgrove",
  "Zephyr Observatory": "starfall",
- "Driftglass Archive": "cloudgrove", "Grand Academy of Wisdom": "cloudgrove", "Lenswright Laboratory": "cloudgrove", "Windscript Scriptorium": "cloudgrove",
+ "Driftglass Archive": "cloudgrove", "Grand Academy of Wisdom": "cloudgrove", "Lenswright Laboratory": "cloudgrove", "Windscript Scriptorium": "cloudgrove", "Hall of the Five Orders": "cloudgrove",
  "Sunleaf Tailor": "village",
  "Moonweave Reading Room": "cloudgrove",
  "Reedwatch House": "reedmarsh",
