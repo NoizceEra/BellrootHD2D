@@ -1467,6 +1467,7 @@ func in_combat() -> bool:
 
 ## The seed-pod between Lotte and Cloudgrove. Going up costs Chimes and needs some experience; coming down is free.
 func sky_ferry(up: bool) -> bool:
+	if world.region_stream.capital_transition:return false
 	if not player.alive or town.nearby() != ("hopper" if up else "gale"):
 		return false
 	if in_combat():
@@ -1476,17 +1477,56 @@ func sky_ferry(up: bool) -> bool:
 			return _deny("Reach level %d first" % Cloudgrove.LEVEL)
 		if flags.coins < Cloudgrove.FEE:
 			return _deny("Not enough Chimes")
+	var staged:bool=OS.has_feature("web") or "--qa-staged-cloud" in OS.get_cmdline_user_args()
+	if staged:
+		if not save_game():return _deny("Could not preserve the travel checkpoint")
+		if up and not world.region_stream.live.has("cloudgrove"):
+			_staged_sky_ferry()
+			return true
+	var previous:Vector3=player.global_position
+	var old_coins:int=flags.coins
+	var had_intro:bool=flags.has("cloudgrove_intro_seen")
+	var old_intro:Variant=flags.get("cloudgrove_intro_seen")
+	if up:
 		flags.coins -= Cloudgrove.FEE
-		if arrival_enabled() and not flags.has("cloudgrove_intro_seen"):
+		if arrival_enabled() and not had_intro:
 			flags["cloudgrove_intro_seen"] = Cloudgrove.NAME in flags.get("discovered_regions", [])
 		dungeon._move(Cloudgrove.landing())
-		say("The seed-pod climbs into the clouds.")
 	else:
 		dungeon._move(Items.NPCS.hopper.at + Vector3(0.4, 0, 1.2))
-		say("The seed-pod sets you down in Chimecross.")
+	if not save_game():
+		flags.coins=old_coins
+		if had_intro:flags["cloudgrove_intro_seen"]=old_intro
+		else:flags.erase("cloudgrove_intro_seen")
+		dungeon._move(previous)
+		return _deny("Could not save arrival; returned to the departure point")
+	say("The seed-pod climbs into the clouds." if up else "The seed-pod sets you down in Chimecross.")
 	sfx.play("quest")
-	save_game()
 	return true
+
+func _staged_sky_ferry()->void:
+	var stream=world.region_stream
+	var tree:=get_tree()
+	var was_paused:=tree.paused
+	var source:Vector3=player.global_position
+	stream.capital_transition=true
+	tree.paused=true
+	stream.travel_mark("cloudgrove","begin")
+	await tree.process_frame
+	stream.release_for_staged_travel("cloudgrove")
+	await tree.process_frame
+	await tree.process_frame
+	var ready:bool=await stream.prepare_cloud()
+	stream.capital_transition=false
+	var ok:=false
+	if ready and player.alive and player.global_position==source:
+		stream.travel_mark("cloudgrove","loaded")
+		ok=sky_ferry(true)
+	if not ok:
+		stream.cancel_prepared("cloudgrove")
+		stream.update(player.global_position)
+	stream.travel_mark("cloudgrove","saved" if ok else "failed")
+	tree.paused=was_paused
 
 ## Skipper Lotte's fee grows with how dangerous the far end is.
 func ferry_fee(stone: String) -> int:
@@ -2729,6 +2769,7 @@ func apply_options() -> void:
 		hud.apply_layout()
 
 func _process(delta: float) -> void:
+	if world.region_stream.capital_transition:return
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		# Shared QA uses the fixed server-authored day spot; do not run
 		# local discovery, reward or progression handlers here.
