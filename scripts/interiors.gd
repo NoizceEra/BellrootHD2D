@@ -5,6 +5,7 @@ const LodgeLife := preload("res://scripts/lodge_life.gd")
 const AcademyArts := preload("res://scripts/academy_arts.gd")
 const AcademySkills := preload("res://scripts/skills.gd")
 const Dissertation := preload("res://scripts/academy_dissertation.gd")
+const Orders := preload("res://scripts/academy_orders.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -83,6 +84,7 @@ const LIST := {
 	"cloudgrove_academy":{"name":"Grand Academy of Wisdom","kind":"academy","door":Vector3(158,0,-147.1)},
 	"cloudgrove_laboratory":{"name":"Lenswright Laboratory","kind":"academy_depth","door":Vector3(138,0,-148.3)},
 	"cloudgrove_scriptorium":{"name":"Windscript Scriptorium","kind":"academy_depth","door":Vector3(178,0,-148.3)},
+	"cloudgrove_convocation":{"name":"Hall of the Five Orders","kind":"academy_orders","door":Vector3(158,0,-131.0)},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -273,6 +275,10 @@ static func action(game: Node) -> Array:
 		return ["capital_host", inside]
 	if Residents.RESIDENTS.has(inside) and p.distance_to(Residents.spot(centre(inside)))<1.25:
 		return ["resident_request",inside]
+	if inside=="cloudgrove_convocation" and p.distance_to(inspect_spot(inside))<1.25:
+		return ["academy_order",inside]
+	if inside in Orders.SOURCES and p.distance_to(inspect_spot(inside))<1.25:
+		return ["academy_mastery_record",inside]
 	if inside=="cloudgrove_academy" and p.distance_to(dissertation_spot())<1.05:
 		return ["academy_dissertation",inside]
 	if inside in Dissertation.SOURCES and p.distance_to(inspect_spot(inside))<1.25:
@@ -291,6 +297,8 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="academy_order":return "[E]  Consult convocation / commission regalia"
+	if a[0]=="academy_mastery_record":return "[E]  Record advanced research"
 	if a[0]=="academy_research":return "[E]  Read and record research"
 	if a[0]=="academy_dissertation":return "[E]  Consult faculty / dissertation"
 	if a[0]=="academy_study":
@@ -326,6 +334,49 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"academy_order","academy_mastery_record":
+			var p:Node=game.player
+			var b:Dictionary=p.build()
+			if game.in_combat():
+				game._deny("Cannot study in combat.")
+				return true
+			var presence:Node=game.shared_presence
+			if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
+				game._deny("Order commissions and advanced study are solo-only.")
+				return true
+			if a[0]=="academy_mastery_record":
+				var before:=Orders.notes(b)
+				if Orders.record(b,id) and not game.save_game():
+					b[Orders.KEY]=before
+					game._deny("Research could not be saved.")
+					return true
+				game.say(INSCRIPTIONS.get(id,"")+" "+Orders.NOTES[Orders.SOURCES.find(id)]+" Advanced records "+str(Orders.notes(b).size())+"/3.")
+				return true
+			var cls:String=p.class_id
+			if not Orders.certified(b,cls):
+				var why:=Orders.requirements(b,cls,p.level)
+				if not why.is_empty():
+					game.say("Faculty review: "+why+" Advanced records "+str(Orders.notes(b).size())+"/3.")
+					return true
+				if not Orders.certify(b,cls,p.level):return true
+				if not game.save_game():
+					b.erase(Orders.CERT)
+					game._deny("Certification could not be saved.")
+					return true
+				game.say("Faculty certification awarded. Return to commission your ceremonial regalia: "+Orders.recipe_text(cls))
+				return true
+			var prior_bag:Dictionary=game.flags.bag.duplicate(true)
+			var prior_coins:int=game.flags.coins
+			if not Orders.craft(b,game.flags,cls,p.level):
+				game.say("Commission requirements (level 40; one owned set at a time): "+Orders.recipe_text(cls))
+				return true
+			if not game.save_game():
+				game.flags.bag=prior_bag
+				game.flags.coins=prior_coins
+				game._deny("Commission could not be saved.")
+				return true
+			game.say("Your order regalia is ready. Equip it from your bag.")
+			return true
 		"academy_research","academy_dissertation":
 			var p:Node=game.player
 			var b:Dictionary=p.build()
@@ -693,6 +744,25 @@ static func _room(world: Node, id: String) -> void:
 			faculty_label.position=dissertation_spot()+Vector3(0,1.6,-.5)
 			faculty_label.visibility_range_end=7.5
 			world.add_child(faculty_label)
+		"academy_orders":
+			var depth=preload("res://scripts/cloudgrove_academy_depth.gd")
+			for x in [-4.4,4.4]:
+				depth.prop(world as Node3D,"scrollrack",c+Vector3(x,0,-3.2))
+				world._collider(c+Vector3(x,.5,-3.2),Vector3(1.55,1,.68))
+			for x in [-3.2,3.2]:
+				depth.prop(world as Node3D,"banner",c+Vector3(x,0,.2))
+				world._collider(c+Vector3(x,.5,.2),Vector3(.56,1,.50))
+			depth.prop(world as Node3D,"scriptorium",c+Vector3(0,0,-2.7))
+			world._collider(c+Vector3(0,.5,-2.7),Vector3(1.6,1,.82))
+			var sign:=Label3D.new()
+			sign.text="Faculty review | Order regalia commissions"
+			sign.font_size=26
+			sign.pixel_size=.0048
+			sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			sign.modulate=Color("ffe4a6")
+			sign.position=inspect_spot(id)+Vector3(0,1.6,-.5)
+			sign.visibility_range_end=7.5
+			world.add_child(sign)
 		"academy_depth":
 			preload("res://scripts/cloudgrove_academy_depth.gd").furnish(world as Node3D,id,c)
 		"inn", "lodge":

@@ -18,14 +18,14 @@ const CELL := 80
 const OUTFITS := {"robe0": "Cloth Robe", "robe1": "Mistweave Robe", "robe2": "Chorus Vestment",
 	"leather0": "Leather Jerkin", "leather1": "Rootbark Jerkin", "leather2": "Chorus Leathers",
 	"plate0": "Plate Armour", "plate1": "Silverpeal Plate", "plate2": "Chorus Plate",
-	"sky_robe": "Skyweaver Robe", "sky_ranger": "Galefeather Mantle", "sky_dancer": "Stormdancer Garb", "sky_rider": "Windrider Harness", "sky_plate": "Bastion Cloudplate"}
+	"sky_robe": "Skyweaver Robe", "sky_ranger": "Galefeather Mantle", "sky_dancer": "Stormdancer Garb", "sky_rider": "Windrider Harness", "sky_plate": "Bastion Cloudplate","order_arcanist":"Astral Concord Vestments","order_ranger":"Starline Regalia","order_windblade":"Quillstorm Attire","order_knight":"Citadel Vow Plate","order_skywarden":"Rootwind Harness"}
 const HATS := {"none": "Bare Head", "hood": "Halo Hood", "wizard": "Pointed Hat", "helm": "Crested Helm"}
 ## weapon type -> pose set the layers were rendered in
 const POSES := {"staff": "cast", "sword": "melee", "hook": "melee", "hammer": "heavy", "bow": "shoot", "lance": "heavy"}
 const TIERS := 3
 ## Headgear that comes with a particular armour; offered in the wardrobe once that armour is owned.
 const SET_HATS := {"skyhalo": "Skyweaver Circlet", "skyfeather": "Galefeather Cap", "skymask": "Stormdancer Cowl",
-	"skygoggles": "Windrider Helm", "skybastion": "Bastion Great Helm"}
+	"skygoggles": "Windrider Helm", "skybastion": "Bastion Great Helm","order_arcanist_crest":"Concord Circlet","order_ranger_crest":"Starline Cap","order_windblade_crest":"Quillstorm Cowl","order_knight_crest":"Citadel Helm","order_skywarden_crest":"Rootwind Helm"}
 const RIM := Color(0.07, 0.04, 0.11, 1.0)
 
 static var _images := {}
