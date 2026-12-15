@@ -1205,10 +1205,10 @@ func run() -> void:
 			game.player.global_position = outside
 			game.player.level = 100
 			var cls: String = game.player.class_id
-			var b: Dictionary = game.player.build()
-			b[Rooms.Orders.CERT] = cls
+			var gate_build: Dictionary = game.player.build()
+			gate_build[Rooms.Orders.CERT] = cls
 			for skill_id in [str(Rooms.Proving.Mastery.ID), str(Rooms.Grand.Arts.ID)]:
-				if not skill_id in b.learned:b.learned.append(skill_id)
+				if not skill_id in gate_build.learned:gate_build.learned.append(skill_id)
 			# Completed encounter records prevent unrelated combat during the geometry check.
 			for n in 2:
 				game.flags.chests.append(Rooms.Proving.key(cls,n))
