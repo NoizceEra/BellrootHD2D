@@ -81,7 +81,11 @@ static func id_of(look: Dictionary) -> String:
 
 static func _image(stem: String) -> Image:
 	if _images.has(stem):
-		return _images[stem]
+		var cached_image:Image=_images[stem]
+		# Promote hits so the sheets used by current actors survive eviction.
+		_images.erase(stem)
+		_images[stem]=cached_image
+		return cached_image
 	var path := stem + ".png"
 	var img:Image
 	if stem.begins_with(REN_OPTIONAL) or stem.begins_with(HER_OPTIONAL) or (stem.begins_with(REGIONAL_DIR) and not OS.has_feature("web")):
@@ -102,7 +106,8 @@ static func _image(stem: String) -> Image:
 	if img.is_compressed() and img.decompress() != OK:
 		return null
 	img.convert(Image.FORMAT_RGBA8)
-	if _images.size() >= IMAGE_CAP:
+	var cap: int=12 if preload("res://scripts/lite.gd").on() else IMAGE_CAP
+	while _images.size() >= cap:
 		_images.erase(_images.keys().front())
 	_images[stem] = img
 	return img

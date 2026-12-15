@@ -22,6 +22,13 @@ static var _frames := {}
 const Look := preload("res://scripts/look.gd")
 const SpeciesLook := preload("res://scripts/species_look.gd")
 
+## Scene sprites still hold their own texture references. Drop cached sky
+## atlases only after the sky region is detached, retaining other actors.
+static func release_sky_cache()->void:
+	for key in _frames.keys():
+		if str(key).begins_with("sky:"):
+			_frames.erase(key)
+
 static func sheet_frame(id: String, dir: int, col: int) -> Texture2D:
 	if id.begins_with("look:"):
 		return Look.frame(id, dir, col)

@@ -279,6 +279,8 @@ static func build_steps(world: Node) -> Array[Callable]:
 			Citadel.prop(world as Node3D,"wisdom_terrace",at.call(x,0,3.6))
 		Citadel.prop(world as Node3D,"wisdom_tablet",at.call(128,0,-8.6),Vector3(.8,.75,.8))
 		_landmark_label(world,at.call(128,2.0,-7),"Larkglass Reach")
+	)
+	steps.append(func():
 		# New southern annex: approach via the existing rail-aware deck builder.
 		world._box(at.call(128,.025,17.0),Vector3(3.4,.05,6.0),m.cobble)
 		_house(world,at.call(128,0,21.0),7.0,3.4,4.0,white,blue,gold)
@@ -286,15 +288,22 @@ static func build_steps(world: Node) -> Array[Callable]:
 		for x in [122.2,133.8]:
 			_tree(world,at.call(x,0,24),Color("c2dce8"))
 		_landmark_label(world,at.call(128,3.1,17.6),"Grand Academy of Wisdom")
+	)
+	steps.append(func():
 		var depth=preload("res://scripts/cloudgrove_academy_depth.gd")
 		for x in [108.0,148.0]:
 			_house(world,at.call(x,0,20.0),5.6,3.0,3.5,white,blue,gold)
 			depth.courtyard(world as Node3D,at.call(x,0,20.0))
 			_landmark_label(world,at.call(x,3.0,23.5),"Lenswright Laboratory" if x<128.0 else "Windscript Scriptorium")
+	)
+	steps.append(func():
+		var depth=preload("res://scripts/cloudgrove_academy_depth.gd")
 		_house(world,at.call(128,0,37.0),7.2,3.6,4.6,white,blue,gold)
 		depth.courtyard(world as Node3D,at.call(128,0,37.0))
 		preload("res://scripts/cloudgrove_academy.gd").prop(world as Node3D,"roof_crown",at.call(128,6.1,37.0))
 		_landmark_label(world,at.call(128,3.2,40.2),"Hall of the Five Orders")
+	)
+	steps.append(func():
 		_house(world,at.call(108,0,37.0),6.0,3.6,4.4,white,blue,gold)
 		var proving=preload("res://scripts/astral_proving_art.gd")
 		proving.prop(world as Node3D,"arch",at.call(108,0,39.3))
@@ -302,6 +311,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 			proving.prop(world as Node3D,"beacon",at.call(x,0,39.6))
 			world._collider(at.call(x,.5,39.6),Vector3(1.1,1,1.12))
 		_landmark_label(world,at.call(108,3.3,40.5),"Astral Proving Grounds")
+	)
+	steps.append(func():
+		var proving=preload("res://scripts/astral_proving_art.gd")
 		_house(world,at.call(148,0,37.0),6.4,3.6,5.0,white,blue,gold)
 		proving.prop(world as Node3D,"arch",at.call(148,0,39.3))
 		var grand=preload("res://scripts/grandmaster_art.gd")
@@ -310,6 +322,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 			grand.prop(world as Node3D,"guardian_crown",at.call(x,0,33.5))
 			world._collider(at.call(x,.5,33.5),Vector3(2.05,1,1.21))
 		_landmark_label(world,at.call(148,3.3,40.5),"Grandmaster Sanctum")
+	)
+	steps.append(func():
+		var proving=preload("res://scripts/astral_proving_art.gd")
 		var eternal=preload("res://scripts/eternal_art.gd")
 		if eternal.prop(world as Node3D,"palace",at.call(168,0,37.0))!=null:
 			world._collider(at.call(168,1,37.0),Vector3(8,2,4.5))
@@ -319,10 +334,15 @@ static func build_steps(world: Node) -> Array[Callable]:
 			proving.prop(world as Node3D,"beacon",at.call(x,0,39.0))
 			world._collider(at.call(x,.5,39.0),Vector3(1.1,1,1.12))
 		_landmark_label(world,at.call(168,3.5,40.4),"Palace of the Eternal Scholars")
+	)
+	steps.append(func():
+		var depth=preload("res://scripts/cloudgrove_academy_depth.gd")
 		_house(world,at.call(168,0,20.0),7.0,3.6,4.2,white,blue,gold)
 		depth.courtyard(world as Node3D,at.call(168,0,20.0))
 		preload("res://scripts/cloudgrove_academy.gd").prop(world as Node3D,"roof_crown",at.call(168,5.7,20.0))
 		_landmark_label(world,at.call(168,3.3,23.5),"Forbidden Library")
+	)
+	steps.append(func():
 		var civic=preload("res://scripts/cloudgrove_civic_art.gd")
 		for z in [20.0,37.0]:
 			_house(world,at.call(190,0,z),6.0,3.2,3.8,white,blue,gold)
@@ -340,8 +360,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 			_landmark_label(world,at.call(216,3.3,z+3.2),"Celestial Harbor" if z<30.0 else "Hanging Gardens")
 	)
 	steps.append(func():
-		preload("res://scripts/hinterland_scenery.gd").districts(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on())
+		preload("res://scripts/hinterland_scenery.gd").districts(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on(),false)
 	)
+	steps.append_array(preload("res://scripts/hinterland_scenery.gd").site_steps(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on()))
 	steps.append(func():
 		preload("res://scripts/cloudfall_gardens.gd").decorate(world as Node3D,CENTRE,preload("res://scripts/lite.gd").on())
 	)

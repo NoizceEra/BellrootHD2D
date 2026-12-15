@@ -12,7 +12,7 @@ static func home(world:Node,lite:bool)->void:
 	world._collider(Vector3(-84,1,0),Vector3(.5,2,44))
 	districts(world,"chimecross",Vector3.ZERO,lite)
 
-static func districts(world:Node,id:String,offset:Vector3,lite:bool)->Node3D:
+static func districts(world:Node,id:String,offset:Vector3,lite:bool,include_sites:bool=true)->Node3D:
 	var group:=Node3D.new()
 	group.name="Hinterlands_"+id
 	world.add_child(group)
@@ -62,9 +62,28 @@ static func districts(world:Node,id:String,offset:Vector3,lite:bool)->Node3D:
 			if n is GeometryInstance3D:
 				n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				n.visibility_range_end=40 if lite else 62
-	preload("res://scripts/hinterland_architecture.gd").build_region(world as Node3D,id,lite)
-	preload("res://scripts/hinterland_chorling_habitats.gd").build(world as Node3D,id,lite)
-	load("res://scripts/hinterland_waystations.gd").attach(world as Node3D,id,offset,lite)
-	load("res://scripts/hinterland_merchants.gd").attach(world as Node3D,id,offset,lite)
-	load("res://scripts/hamlet_gardens.gd").attach(world as Node3D,id,offset,lite)
+	if include_sites:
+		for step in site_steps(world,id,offset,lite):
+			step.call()
 	return group
+
+## Keep the same ordered regional builders, but allow the sky streamer to
+## distribute their resource allocation over separate frames.
+static func site_steps(world:Node,id:String,offset:Vector3,lite:bool)->Array[Callable]:
+	var steps:Array[Callable]=[]
+	steps.append(func():
+		preload("res://scripts/hinterland_architecture.gd").build_region(world as Node3D,id,lite)
+	)
+	steps.append(func():
+		preload("res://scripts/hinterland_chorling_habitats.gd").build(world as Node3D,id,lite)
+	)
+	steps.append(func():
+		load("res://scripts/hinterland_waystations.gd").attach(world as Node3D,id,offset,lite)
+	)
+	steps.append(func():
+		load("res://scripts/hinterland_merchants.gd").attach(world as Node3D,id,offset,lite)
+	)
+	steps.append(func():
+		load("res://scripts/hamlet_gardens.gd").attach(world as Node3D,id,offset,lite)
+	)
+	return steps

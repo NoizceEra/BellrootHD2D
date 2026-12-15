@@ -22,6 +22,7 @@ var prep_lamps:Array=[]
 var prefetched:=false
 var prepared_steps:=0
 var peak_step_usec:=0
+var last_cloud_step_usec:Array[int]=[]
 var cancelled_preparations:=0
 var capital_transition:=false
 var capital_steps_done:=0
@@ -97,6 +98,7 @@ func cancel_capital()->void:
 func _start_cloud()->void:
 	if prep_root!=null or live.has("cloudgrove"):
 		return
+	last_cloud_step_usec.clear()
 	prep_root=Node3D.new()
 	prep_root.name="Region_cloudgrove"
 	prep_root.visible=false
@@ -113,7 +115,9 @@ func _cloud_step()->void:
 		n.reparent(prep_root,true)
 	prep_lamps.append_array(world.lamps.slice(first_lamp))
 	prepared_steps+=1
-	peak_step_usec=maxi(peak_step_usec,Time.get_ticks_usec()-start)
+	var elapsed:=Time.get_ticks_usec()-start
+	last_cloud_step_usec.append(elapsed)
+	peak_step_usec=maxi(peak_step_usec,elapsed)
 	if prep_steps.is_empty():
 		_finish_cloud()
 func _finish_cloud()->void:
@@ -153,6 +157,7 @@ func _discard(id:String)->void:
 	group.queue_free()
 	live.erase(id)
 	if id=="lebellia":preload("res://scripts/capital_species_3d.gd").release_cache()
+	if id=="cloudgrove":preload("res://scripts/hero.gd").release_sky_cache()
 	unloads+=1
 func _cancel_cloud()->void:
 	if prep_root!=null:
@@ -315,4 +320,4 @@ func stats()->Dictionary:
 	var nodes:=0
 	for entry in live.values():
 		nodes+=entry.root.get_child_count()
-	return {"registered":registry.entries.size(),"active":live.size(),"nodes":nodes,"current":current,"loads":loads,"unloads":unloads,"peak_build_usec":peak_build_usec,"prepared_steps":prepared_steps,"peak_step_usec":peak_step_usec,"cancelled_preparations":cancelled_preparations}
+	return {"registered":registry.entries.size(),"active":live.size(),"nodes":nodes,"current":current,"loads":loads,"unloads":unloads,"peak_build_usec":peak_build_usec,"prepared_steps":prepared_steps,"peak_step_usec":peak_step_usec,"cancelled_preparations":cancelled_preparations,"last_cloud_step_usec":last_cloud_step_usec.duplicate()}
