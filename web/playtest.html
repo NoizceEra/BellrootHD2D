@@ -307,9 +307,32 @@ window.addEventListener('DOMContentLoaded', () => {
   try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
   window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
   window.bellrootMark = event => {
-    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:lebellia:(begin|stage(?::[0-9]{1,3}\/[0-9]{1,3})?|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:(?:lebellia|cloudgrove):(begin|stage(?::[0-9]{1,3}\/[0-9]{1,3})?|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
     if (event.startsWith("travel:lebellia:")) {
       try { localStorage.setItem("bellroot-capital-travel-stage", event.startsWith("travel:lebellia:stage:")?"travel:lebellia:stage":event); } catch {}
+    }
+    if (event.startsWith("travel:cloudgrove:")) {
+      try { localStorage.setItem("bellroot-cloud-travel-stage", event.startsWith("travel:cloudgrove:stage:")?"travel:cloudgrove:stage":event); } catch {}
+    }
+    if (!graphicsLost && (event === "travel:cloudgrove:begin" || event.startsWith("travel:cloudgrove:stage"))) {
+      status.hidden = false;
+      if(event==="travel:cloudgrove:begin") {
+        atlas?.hide(); // Do not decode an extra landscape during the memory-sensitive handoff.
+        progress.removeAttribute("value");
+        progress.setAttribute("aria-label","Cloudgrove construction progress");
+      }
+      by("status-title").textContent = "Traveling to Cloudgrove";
+      by("status-message").textContent = "Preparing the sky kingdom, district by district…";
+      const counts=/^travel:cloudgrove:stage:([0-9]+)\/([0-9]+)$/.exec(event);
+      progress.hidden=false;
+      if(counts && Number(counts[2])>0 && Number(counts[1])<=Number(counts[2])) {
+        progress.max=Number(counts[2]);progress.value=Number(counts[1]);
+        by("status-message").textContent="Preparing Cloudgrove, "+counts[1]+" of "+counts[2]+" construction stages";
+      }
+      by("retry").hidden = true;
+    } else if (!graphicsLost && ["travel:cloudgrove:saved","travel:cloudgrove:failed"].includes(event)) {
+      atlas?.hide();
+      status.hidden = true;
     }
     if (!graphicsLost && (event === "travel:lebellia:begin" || event.startsWith("travel:lebellia:stage"))) {
       status.hidden = false;
@@ -403,7 +426,10 @@ window.addEventListener('DOMContentLoaded', () => {
       let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
       const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded"].includes(lastTravel);
-      const safeProfile=lowSpec() || interruptedCapital;
+      let lastCloud = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:cloudgrove:")).at(-1)?.event;
+      try { lastCloud = localStorage.getItem("bellroot-cloud-travel-stage") || lastCloud; } catch {}
+      const interruptedCloud = typeof lastCloud === "string" && /^(travel:cloudgrove:(begin|stage(?::[0-9]+\/[0-9]+)?|loaded))$/.test(lastCloud);
+      const safeProfile=lowSpec() || interruptedCapital || interruptedCloud;
       atlasLite=safeProfile || reduced;
       // One region per boot, no rotating decodes or imposed viewing delay.
       if(atlas)atlas.show(atlas.keys[Math.floor(Math.random()*atlas.keys.length)],atlasLite);
