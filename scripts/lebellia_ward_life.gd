@@ -67,22 +67,28 @@ func build()->void:
 		mats=[P.material(Color("594953")),P.material(Color("bca483")),P.material(Color(row[7])),P.material(Color("e5cf97")),P.material(Color("709660"))]
 		var p:=Node3D.new();p.name="Ward_"+row[0];p.position=Vector3(row[2].x,0,row[2].y)
 		add_child(p);display(p,row[5])
-		var sheet:=load("res://art/capital_wards/"+row[4]+".png") as Texture2D
+		var model_id:String=row[4]
+		var PixelModels:=preload("res://scripts/capital_species_3d.gd")
+		var rat:bool=not PixelModels.rat_model(model_id).is_empty()
+		var sheet:Texture2D
+		if not rat:sheet=load("res://art/capital_wards/"+model_id+".png") as Texture2D
 		var a:=Sprite3D.new();a.name="Citizen";a.position=Vector3(.52,0,.57)
 		a.pixel_size=H.PIXEL;a.offset=Vector2(0,H.CELL/2.0-H.FEET)
 		a.billboard=BaseMaterial3D.BILLBOARD_ENABLED;a.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		a.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var poses:Array[AtlasTexture]=[]
 		for j in 4:
-			var f:=AtlasTexture.new();f.atlas=sheet;f.region=Rect2(j*80,0,80,80);poses.append(f)
+			var f:=PixelModels.frame(model_id,0,j) if rat else null
+			if f==null and not rat:
+				f=AtlasTexture.new();f.atlas=sheet;f.region=Rect2(j*80,0,80,80)
+			poses.append(f)
 		a.texture=poses[0];p.add_child(a);actors.append(a);frames.append(poses)
-		var PixelModels:=preload("res://scripts/capital_species_3d.gd")
-		models.append(PixelModels.attach(a,row[4]))
+		models.append(PixelModels.attach(a,model_id))
 		for j in 4:
 			var rendered:=PixelModels.frame(row[4],0,j)
 			if rendered!=null:poses[j]=rendered
 		a.texture=poses[0]
-		var l:=Label3D.new();l.text=row[3]+" — "+row[1];l.position=Vector3(0,1.87,0)
+		var l:=Label3D.new();l.text=row[3]+" â€” "+row[1];l.position=Vector3(0,1.87,0)
 		l.font_size=25;l.pixel_size=.005;l.billboard=BaseMaterial3D.BILLBOARD_ENABLED;l.visibility_range_end=6.0
 		p.add_child(l)
 		# Two small ward-coloured pennants above the existing display, within its footprint.

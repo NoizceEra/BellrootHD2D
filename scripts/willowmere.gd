@@ -120,8 +120,11 @@ static func interact(game: Node) -> bool:
 			return true
 	return false
 static func _resident(world: Node, id: String, pos: Vector3, name: String, node_id: String="", stops: Array[Vector3]=[]) -> void:
-	if not ResourceLoader.exists("res://art/heroes/"+id+".png","Texture2D"):
-		return
+	var models:=preload("res://scripts/capital_species_3d.gd")
+	var rat:=models.rat_model(id)
+	if rat.is_empty():
+		if not ResourceLoader.exists("res://art/heroes/"+id+".png","Texture2D"):return
+	elif models.frame(rat,0,0)==null:return
 	var sprite:=preload("res://scripts/willow_resident.gd").new()
 	sprite.name=id if node_id=="" else node_id
 	sprite.sheet_id=id
