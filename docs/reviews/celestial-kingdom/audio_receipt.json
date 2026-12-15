@@ -1,0 +1,10 @@
+{
+  "duration": 48,
+  "sample_rate": 22050,
+  "channels": 2,
+  "peak": 0.24000000000000002,
+  "rms_dbfs": -27.533290481790836,
+  "seam_step": 0.0,
+  "bytes": 273071,
+  "source": "original procedural synthesis; no external samples or model weights"
+}

@@ -1,0 +1,21 @@
+{
+  "phase_frames": 12,
+  "changed_pixels_threshold": 3,
+  "changed_pixels": [
+    2967,
+    4890,
+    6258,
+    7102,
+    7086,
+    6975,
+    6971,
+    6847,
+    5989,
+    4744,
+    2947
+  ],
+  "resolution": [
+    720,
+    480
+  ]
+}

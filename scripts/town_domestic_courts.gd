@@ -3,6 +3,9 @@ extends Node3D
 const P=preload("res://scripts/underroot/props.gd")
 const H=preload("res://scripts/hero.gd")
 const Daily=preload("res://scripts/town_daily_life.gd")
+const Model=preload("res://scripts/lebellia_environment.gd")
+const Models=preload("res://scripts/capital_species_3d.gd")
+const Pose=preload("res://scripts/civic_performance.gd")
 const Pixel=preload("res://scripts/pixel.gd")
 # [id, title, x,z, style, caretaker art, visitor art]
 const COURTS={
@@ -11,6 +14,14 @@ const COURTS={
  "cloudgrove":["windhome","Windflower Homes",-29,-3.5,"wind","owl_wayfinder","owl_archivist"],
  "willowmere":["reedhome","Reed Hearth Garden",-4,-14,"reed","turtle_orra_work","turtle_talla"],
  "underroot":["glowhome","Glowpot Courtyard",-4,7,"glow","npc_underroot_fen","npc_underroot_pip"]
+}
+# Reuse actual Blender-rendered directional citizens, not legacy flat preview art.
+const COURT_MODELS={
+ "chimecross":["roam_farmer","roam_gatherer","roam_brewer"],
+ "lebellia":["roam_npc_lebellia_skip","roam_merchant","roam_owl_archivist"],
+ "cloudgrove":["roam_owl_wayfinder","roam_owl_archivist","roam_var_owl_snow"],
+ "willowmere":["roam_var_turtle_olive","roam_turtle_talla","roam_turtle_bracken"],
+ "underroot":["roam_var_rat_cocoa","roam_var_frog_moss","roam_var_rat_silver"]
 }
 var region:=""
 var lite_mode:=false
@@ -70,15 +81,21 @@ func resident(sheet:String,visitor:bool)->void:
 	s.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	s.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var f:=H.sheet_frame(sheet,0,0)
-	s.texture=f
+	var model_id:String=COURT_MODELS[region][residents.size()]
+	var f:Texture2D=Models.frame(model_id,0,0)
+	s.texture=f if f!=null else H.sheet_frame(sheet,0,0)
 	add_child(s)
-	if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(s,"roam_"+sheet)
-	residents.append(s);idle.append(f)
+	if f!=null:Models.attach(s,model_id)
+	s.pixel_size=.0195
+	s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.set_meta("court_sheet",sheet)
+	residents.append(s);idle.append(s.texture)
 	var routes:Array=[]
-	for direction in [Pixel.dir_from(Vector2(1,0)),Pixel.dir_from(Vector2(-1,0))]:
+	for direction in ([] if visitor else [Pixel.dir_from(Vector2(1,0)),Pixel.dir_from(Vector2(-1,0))]):
 		var frames:Array[Texture2D]=[]
-		for j in [4,5,7,8]:frames.append(H.sheet_frame(sheet,direction,j))
+		for j in [4,5,7,8]:
+			var t:Texture2D=Models.frame(model_id,direction,j)
+			frames.append(t if t!=null else H.sheet_frame(sheet,direction,j))
 		routes.append(frames)
 	walk_frames.append(routes)
 func build()->void:
@@ -86,32 +103,51 @@ func build()->void:
 	var row:Array=COURTS[region]
 	var kind:String=row[4]
 	box(Vector3(0,.025,0),Vector3(2.9,.04,2.4),1)
-	# Back-edge trellis with clear approach, no collision or service authority.
-	for x in [-1.26,1.26]:
-		cyl(Vector3(x,.62,-.90),.045,.065,1.24,0)
-	box(Vector3(0,1.23,-.90),Vector3(2.65,.085,.11),0)
-	planter(Vector3(-.79,0,-.43),kind)
-	planter(Vector3(.30,0,-.43),kind)
+	# Replace the primitive back-edge trellis and planters with one authored
+	# composition. Same reserved court footprint, clear public approach.
+	var theme:String={"orchard":"woodland","linen":"royal","wind":"sky","reed":"marsh","glow":"root"}[kind]
+	var garden:=Model.prop(self,"court_"+theme,Vector3.ZERO,1.0,0.0,"storybook_courts")
+	if garden!=null:
+		garden.remove_meta("capital_environment_id")
+		garden.set_meta("storybook_court",theme)
+	else:
+		# Back-edge trellis with clear approach, no collision or service authority.
+		for x in [-1.26,1.26]:
+			cyl(Vector3(x,.62,-.90),.045,.065,1.24,0)
+		box(Vector3(0,1.23,-.90),Vector3(2.65,.085,.11),0)
+		planter(Vector3(-.79,0,-.43),kind)
+		planter(Vector3(.30,0,-.43),kind)
 	match kind:
 		"linen","wind":
+			if garden!=null:box(Vector3(0,1.19,-.84),Vector3(1.45,.035,.035),0)
 			for j in (2 if lite_mode else 4):
-				var f:=box(Vector3(-.78+j*.51,.93,-.91),Vector3(.38,.45,.04),4 if j%2==0 else 3)
+				var f:=box(Vector3(-.54+j*.36,.99,-.82),Vector3(.28,.36,.04),4 if j%2==0 else 3)
 				cloth.append(f);cloth_base.append(f.rotation.z)
 		"orchard":
-			for x in [-1.03,-.72]:cyl(Vector3(x,.15,.34),.13,.16,.30,0)
-			cyl(Vector3(-1.03,.32,.34),.10,.13,.10,3)
+			if garden==null:
+				for x in [-1.03,-.72]:cyl(Vector3(x,.15,.34),.13,.16,.30,0)
+				cyl(Vector3(-1.03,.32,.34),.10,.13,.10,3)
 		"reed":
-			for x in [-.8,-.4]:box(Vector3(x,.12,.28),Vector3(.29,.24,.35),2)
-			box(Vector3(-.6,.28,.28),Vector3(.12,.05,.44),3)
+			if garden==null:
+				for x in [-.8,-.4]:box(Vector3(x,.12,.28),Vector3(.29,.24,.35),2)
+				box(Vector3(-.6,.28,.28),Vector3(.12,.05,.44),3)
 		"glow":
-			for x in [-.75,-.35]:
-				cyl(Vector3(x,.17,.28),.10,.14,.34,0)
-				cyl(Vector3(x,.39,.28),.07,.12,.13,3)
-	if not lite_mode:
+			if garden==null:
+				for x in [-.75,-.35]:
+					cyl(Vector3(x,.17,.28),.10,.14,.34,0)
+					cyl(Vector3(x,.39,.28),.07,.12,.13,3)
+	if not lite_mode and garden==null:
 		box(Vector3(1.05,.21,-.45),Vector3(.43,.42,.38),0)
 		box(Vector3(1.05,.46,-.45),Vector3(.47,.08,.42),1)
 	resident(row[5],false)
-	if not lite_mode:resident(row[6],true)
+	if not lite_mode:
+		resident(row[6],true)
+		var visitor_sheet:String={"chimecross":"brewer","lebellia":"owl_archivist","cloudgrove":"farmer","willowmere":"turtle_bracken","underroot":"npc_underroot_orrin"}[region]
+		# A seated/standing conversational visitor stays at the left margin.
+		resident(visitor_sheet,true)
+		residents[2].name="VisitingNeighbor"
+		residents[2].position=Vector3(-1.12,0,.18)
+		residents[2].set_meta("storybook_visitor",true)
 	var l:=Label3D.new()
 	l.text=row[1]
 	l.font_size=26;l.pixel_size=.005
@@ -130,8 +166,13 @@ func tick(seconds:float,reduced:bool)->void:
 	var s:=sample(seconds) if not reduced else Vector2(-.65,0)
 	residents[0].position.x=s.x
 	residents[0].texture=idle[0] if s.y==0 else walk_frames[0][0 if s.y>0 else 1][posmod(int(seconds*5.0),4)]
-	if region=="lebellia":
-		preload("res://scripts/capital_species_3d.gd").pose(residents[0],PI*.5*s.y,seconds,s.y!=0,reduced)
+	for i in range(1,residents.size()):
+		var actor:=residents[i]
+		if reduced:
+			actor.texture=idle[i]
+			actor.set_meta("civic_activity",0)
+		else:
+			Pose.apply(actor,str(actor.get_meta("court_sheet")),Pose.conversation(seconds,1,i-1,true))
 	for i in cloth.size():cloth[i].rotation.z=cloth_base[i]+(0.0 if reduced else .08*sin(seconds*.75+i))
 func _process(delta:float)->void:
 	clock+=delta;elapsed+=delta
