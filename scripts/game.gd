@@ -291,6 +291,7 @@ func _item_node(it: Dictionary) -> Node3D:
 	shine.light_energy = 0.8
 	shine.omni_range = 2.5
 	shine.position = Vector3(0, 1.0, 0.5)
+	world.tune_light(shine)
 	n.add_child(shine)
 	var label := Label3D.new()
 	label.font = preload("res://art/fonts/Briarhand-Bold.ttf")
@@ -2987,6 +2988,7 @@ func _heritage_marker(id: String) -> Node3D:
 	glow.light_energy = 0.4
 	glow.omni_range = 2.8
 	glow.position.y = 1.1
+	world.tune_light(glow)
 	root.add_child(glow)
 	var caption := Label3D.new()
 	caption.font = preload("res://art/fonts/Briarhand-Bold.ttf")

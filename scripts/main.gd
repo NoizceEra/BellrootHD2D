@@ -659,6 +659,13 @@ func _light(pos: Vector3, color: Color, energy: float, reach: float, shadows: bo
 	add_child(l)
 	return l
 
+## The same renderer scale and Lite distance culling for lights made outside _light().
+## `cull` is what Lite hides; pass a holder when other code toggles the light itself.
+func tune_light(l: OmniLight3D, cull: Node3D = null) -> void:
+	l.light_energy *= light_scale
+	if Lite.on():
+		(cull if cull != null else l).add_to_group("lite_light")
+
 func _lamp(pos: Vector3, shadows := true) -> void:
 	_cyl(pos + Vector3(0, 1.1, 0), 0.06, 0.09, 2.2, mats.wood, 6)
 	_box(pos + Vector3(0, 2.35, 0), Vector3(0.28, 0.34, 0.28), mats.window)

@@ -107,8 +107,12 @@ func setup(g: Node) -> void:
 	finale_light.light_color = Color("ffe6a2")
 	finale_light.light_energy = 1.2
 	finale_light.omni_range = 6.0
-	finale_light.position = Vector3(4.7, 2.2, 2.7)
-	game.world.add_child(finale_light)
+	# Lite hides the holder by distance; the story still shows or hides the light.
+	var finale_holder := Node3D.new()
+	finale_holder.position = Vector3(4.7, 2.2, 2.7)
+	finale_holder.add_child(finale_light)
+	game.world.tune_light(finale_light, finale_holder)
+	game.world.add_child(finale_holder)
 	finale_beacon = _finale_beacon()
 	game.world.add_child(finale_beacon)
 	finale_sign = _label(Vector3(4.7, 2.48, 2.7), "SAFE LANTERN CROSSING", Color("fbe7b5"), 30)
