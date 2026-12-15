@@ -1,0 +1,134 @@
+[gd_scene load_steps=16 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.27, 0.23, 0.2, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.89, 0.63, 0.26, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_ochre"]
+albedo_color = Color(0.58, 0.34, 0.14, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_edge"]
+albedo_color = Color(0.98, 0.79, 0.44, 1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="Mesh_WallPlate"]
+material = SubResource("Mat_iron")
+size = Vector3(0.095, 0.57, 0.075)
+
+[sub_resource type="BoxMesh" id="Mesh_BrassInset"]
+material = SubResource("Mat_brass")
+size = Vector3(0.047, 0.5, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_Overhang"]
+material = SubResource("Mat_iron")
+size = Vector3(0.48, 0.055, 0.079)
+
+[sub_resource type="BoxMesh" id="Mesh_RisingBrace"]
+material = SubResource("Mat_ochre")
+size = Vector3(0.414, 0.044, 0.046)
+
+[sub_resource type="BoxMesh" id="Mesh_Hanger"]
+material = SubResource("Mat_iron")
+size = Vector3(0.033, 0.119, 0.04)
+
+[sub_resource type="CylinderMesh" id="Mesh_BellBoss"]
+material = SubResource("Mat_edge")
+top_radius = 0.04
+bottom_radius = 0.06
+height = 0.071
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_TaperedBell"]
+material = SubResource("Mat_brass")
+top_radius = 0.068
+bottom_radius = 0.128
+height = 0.143
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Rim"]
+material = SubResource("Mat_edge")
+top_radius = 0.129
+bottom_radius = 0.145
+height = 0.032
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Clapper"]
+material = SubResource("Mat_ochre")
+top_radius = 0.023
+bottom_radius = 0.035
+height = 0.062
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_RivetTop"]
+material = SubResource("Mat_brass")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.019
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_RivetBottom"]
+material = SubResource("Mat_brass")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.019
+radial_segments = 8
+rings = 0
+
+[node name="ArtisanBellBracket" type="Node3D"]
+
+[node name="WallPlate" type="MeshInstance3D" parent="."]
+position = Vector3(-0.24, 0.37, 0)
+mesh = SubResource("Mesh_WallPlate")
+
+[node name="BrassInset" type="MeshInstance3D" parent="."]
+position = Vector3(-0.24, 0.37, 0.037)
+mesh = SubResource("Mesh_BrassInset")
+
+[node name="Overhang" type="MeshInstance3D" parent="."]
+position = Vector3(-0.052, 0.62, 0.013)
+mesh = SubResource("Mesh_Overhang")
+
+[node name="RisingBrace" type="MeshInstance3D" parent="."]
+position = Vector3(-0.105, 0.434, 0.014)
+rotation = Vector3(0, 0, 0.79)
+mesh = SubResource("Mesh_RisingBrace")
+
+[node name="Hanger" type="MeshInstance3D" parent="."]
+position = Vector3(0.136, 0.552, 0.014)
+mesh = SubResource("Mesh_Hanger")
+
+[node name="BellBoss" type="MeshInstance3D" parent="."]
+position = Vector3(0.136, 0.483, 0.014)
+mesh = SubResource("Mesh_BellBoss")
+
+[node name="TaperedBell" type="MeshInstance3D" parent="."]
+position = Vector3(0.136, 0.388, 0.014)
+mesh = SubResource("Mesh_TaperedBell")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+position = Vector3(0.136, 0.31, 0.008)
+mesh = SubResource("Mesh_Rim")
+
+[node name="Clapper" type="MeshInstance3D" parent="."]
+position = Vector3(0.136, 0.273, 0.014)
+mesh = SubResource("Mesh_Clapper")
+
+[node name="RivetTop" type="MeshInstance3D" parent="."]
+position = Vector3(-0.24, 0.579, 0.055)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_RivetTop")
+
+[node name="RivetBottom" type="MeshInstance3D" parent="."]
+position = Vector3(-0.24, 0.166, 0.056)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_RivetBottom")

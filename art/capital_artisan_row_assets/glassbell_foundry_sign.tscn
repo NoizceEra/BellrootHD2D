@@ -1,0 +1,142 @@
+[gd_scene load_steps=19 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_walnut"]
+albedo_color = Color(0.23, 0.12, 0.079, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_jade"]
+albedo_color = Color(0.12, 0.29, 0.26, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_ochre"]
+albedo_color = Color(0.58, 0.34, 0.14, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.89, 0.63, 0.26, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_edge"]
+albedo_color = Color(0.98, 0.79, 0.44, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+albedo_color = Color(0.56, 0.88, 0.82, 1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="Mesh_CarvedWalnut"]
+material = SubResource("Mat_walnut")
+size = Vector3(0.83, 0.54, 0.105)
+
+[sub_resource type="BoxMesh" id="Mesh_InsetJade"]
+material = SubResource("Mat_jade")
+size = Vector3(0.72, 0.43, 0.026)
+
+[sub_resource type="BoxMesh" id="Mesh_Cap"]
+material = SubResource("Mat_ochre")
+size = Vector3(0.87, 0.065, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_Moulding"]
+material = SubResource("Mat_ochre")
+size = Vector3(0.78, 0.07, 0.13)
+
+[sub_resource type="BoxMesh" id="Mesh_EngravedHaloNE"]
+material = SubResource("Mat_brass")
+size = Vector3(0.15, 0.025, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_EngravedHaloNW"]
+material = SubResource("Mat_brass")
+size = Vector3(0.15, 0.025, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_EngravedHaloSW"]
+material = SubResource("Mat_brass")
+size = Vector3(0.15, 0.025, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_EngravedHaloSE"]
+material = SubResource("Mat_brass")
+size = Vector3(0.15, 0.025, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_FurnaceHearth"]
+material = SubResource("Mat_edge")
+size = Vector3(0.137, 0.023, 0.025)
+
+[sub_resource type="CylinderMesh" id="Mesh_EnamelDrop"]
+material = SubResource("Mat_glass")
+top_radius = 0.067
+bottom_radius = 0.067
+height = 0.023
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_LeftStud"]
+material = SubResource("Mat_brass")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.024
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_RightStud"]
+material = SubResource("Mat_brass")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.024
+radial_segments = 8
+rings = 0
+
+[node name="GlassbellFoundrySign" type="Node3D"]
+
+[node name="CarvedWalnut" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.32, 0)
+mesh = SubResource("Mesh_CarvedWalnut")
+
+[node name="InsetJade" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.32, 0.041)
+mesh = SubResource("Mesh_InsetJade")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.604, 0.009)
+mesh = SubResource("Mesh_Cap")
+
+[node name="Moulding" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.043, 0.008)
+mesh = SubResource("Mesh_Moulding")
+
+[node name="EngravedHaloNE" type="MeshInstance3D" parent="."]
+position = Vector3(0.126, 0.37, 0.058)
+rotation = Vector3(0, 0, -0.78)
+mesh = SubResource("Mesh_EngravedHaloNE")
+
+[node name="EngravedHaloNW" type="MeshInstance3D" parent="."]
+position = Vector3(-0.126, 0.37, 0.058)
+rotation = Vector3(0, 0, 0.78)
+mesh = SubResource("Mesh_EngravedHaloNW")
+
+[node name="EngravedHaloSW" type="MeshInstance3D" parent="."]
+position = Vector3(-0.126, 0.257, 0.058)
+rotation = Vector3(0, 0, -0.78)
+mesh = SubResource("Mesh_EngravedHaloSW")
+
+[node name="EngravedHaloSE" type="MeshInstance3D" parent="."]
+position = Vector3(0.126, 0.257, 0.058)
+rotation = Vector3(0, 0, 0.78)
+mesh = SubResource("Mesh_EngravedHaloSE")
+
+[node name="FurnaceHearth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.212, 0.066)
+mesh = SubResource("Mesh_FurnaceHearth")
+
+[node name="EnamelDrop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.319, 0.062)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_EnamelDrop")
+
+[node name="LeftStud" type="MeshInstance3D" parent="."]
+position = Vector3(-0.306, 0.32, 0.057)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_LeftStud")
+
+[node name="RightStud" type="MeshInstance3D" parent="."]
+position = Vector3(0.306, 0.32, 0.057)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_RightStud")
