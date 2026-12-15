@@ -306,8 +306,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 		proving.prop(world as Node3D,"arch",at.call(148,0,39.3))
 		var grand=preload("res://scripts/grandmaster_art.gd")
 		for x in [143.5,152.5]:
-			grand.prop(world as Node3D,"guardian_crown",at.call(x,0,39.0))
-			world._collider(at.call(x,.5,39.0),Vector3(2.05,1,1.21))
+			# Keep the bridge-to-door corridor open; rear statues flank the sanctum.
+			grand.prop(world as Node3D,"guardian_crown",at.call(x,0,33.5))
+			world._collider(at.call(x,.5,33.5),Vector3(2.05,1,1.21))
 		_landmark_label(world,at.call(148,3.3,40.5),"Grandmaster Sanctum")
 		var eternal=preload("res://scripts/eternal_art.gd")
 		if eternal.prop(world as Node3D,"palace",at.call(168,0,37.0))!=null:
