@@ -4,6 +4,8 @@ src=repo/'tools/build_capital_species_3d.py'
 __file__=str(src)
 code=src.read_text(encoding='utf-8').split("selected=set(sys.argv")[0]
 code=code.replace("OUT=ROOT/'art/capital_species_3d';OUT.mkdir(exist_ok=True)","OUT=out;OUT.mkdir(exist_ok=True)")
+code=code.replace("animated=name.startswith(", "animated=name.startswith('sky_') or name.startswith(",1)
+assert "animated=name.startswith('sky_')" in code
 exec(code)
 base_clothes=clothes
 def clothes(rig,kind,cloth,trim,role):

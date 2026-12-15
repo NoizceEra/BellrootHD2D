@@ -77,11 +77,13 @@ const LIST := {
 	"lebellia_freighthall":{"name":"Golden Freight Hall","kind":"civic","door":Vector3(486,0,-12.6),"streamed_door":true,"capital_local":true},
 	"lebellia_observatory":{"name":"Northwatch Observatory","kind":"civic","door":Vector3(393,0,-55.6),"streamed_door":true,"capital_local":true},
 	"lebellia_posthouse":{"name":"Wayfarer Posthouse","kind":"civic","door":Vector3(407,0,48.9),"streamed_door":true,"capital_local":true},
+	"cloudgrove_academy":{"name":"Grand Academy of Wisdom","kind":"academy","door":Vector3(158,0,-147.1)},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
 ## Competing interpretations remain competing interpretations, not canon answers.
 const INSCRIPTIONS := {
+	"cloudgrove_academy":"A lecture slate preserves three accounts of the first flight. Beside each is a blank space for the next generation.",
 	"bramble_cabin":"The keeper's notes say fallen branches belong to the forest until a traveler needs shelter.",
 	"clover_pavilion":"A seed calendar has twelve seasons, with a thirteenth blank for the unexpected.",
 	"oldroot_shrine":"Two carved roots touch beneath a bell. Pilgrims disagree on whether they mark departure or reunion.",
@@ -578,6 +580,8 @@ static func _room(world: Node, id: String) -> void:
 				world._box(c + Vector3(x - 0.45 + n * 0.3, 1.22, -D / 2.0 + 0.3), Vector3(0.18, 0.3, 0.18), world._glow([Color("e0506a"), Color("50a0e0"), Color("e0c050"), Color("60c080")][n], 0.5))
 
 	match kind:
+		"academy":
+			preload("res://scripts/cloudgrove_academy.gd").furnish(world as Node3D,c)
 		"inn", "lodge":
 			for n in (3 if kind == "inn" else 1):
 				var bed := c + Vector3(-W / 2.0 + 1.1 + n * 1.5, 0, -D / 2.0 + 1.5)

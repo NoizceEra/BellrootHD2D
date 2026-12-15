@@ -14,6 +14,11 @@ const REACH := 2.1
 ## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
 ## stay where players expect to find them; roamers have different paces and rests.
 const WALKS := {
+	# Short local walks for scholars on the open Larkglass deck.
+	"sky-othriel":{"speed":.62,"start":1.4,"rests":[3.2,2.4,2.8],"points":[Vector3(152,0,-175),Vector3(152,0,-176.4)]},
+	"sky-lyssara":{"speed":.49,"start":3.1,"rests":[4.0,2.5,3.6],"points":[Vector3(164,0,-175),Vector3(164,0,-176.2)]},
+	"sky-rune":{"speed":.58,"start":2.2,"rests":[2.6,3.0,2.0],"points":[Vector3(158,0,-170.6),Vector3(159.2,0,-171.5)]},
+	"sky-caelum":{"speed":.78,"start":1.0,"rests":[1.7,2.4,2.2],"points":[Vector3(157.4,0,-164.5),Vector3(159,0,-164.5)]},
 	"silverwind-gardener":{"speed":.65,"start":1.1,"rests":[2.0,2.8,1.5],"points":[Vector3(126,0,-172),Vector3(126,0,-174)]},
 	"silverwind-pilot":{"speed":.8,"start":2.0,"rests":[1.7,2.5,1.8],"points":[Vector3(131,0,-168),Vector3(131,0,-166)]},
 	"sunleaf-apprentice": {"speed":.72,"start":1.2,"rests":[2.1,2.4,1.8],"points":[Vector3(-13.5,0,-5.8),Vector3(-15,0,-5.8)]},

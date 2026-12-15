@@ -9,7 +9,7 @@ func check(ok:bool,label:String)->void:
 	if ok:passed+=1
 	else:failed+=1;push_error(label)
 func _initialize()->void:
-	check(A.CLOUD_DISTRICTS.size()==16,"all islands")
+	check(A.CLOUD_DISTRICTS.size()==17,"all islands")
 	check(A.WILLOW_DISTRICTS.size()==3,"both wetland areas")
 	check(A.HOME_DISTRICTS.size()==6,"homeland districts")
 	for id in ["chimecross","cloudgrove","willowmere"]:
@@ -29,6 +29,9 @@ func _initialize()->void:
 	for i in range(21,48):
 		check(Fen.holds(Fen.CENTRE+Vector3(i,0,11)),"Sedgewater streamed connection")
 	check(not Cloud.walkable(Cloud.CENTRE.x+114,Cloud.CENTRE.z-7),"off-bridge sky void")
+	for z in range(7,25):
+		check(Cloud.walkable(158.0,Cloud.CENTRE.z+z),"Academy bridge and island ground")
+	check(not Cloud.walkable(154.0,-159.0),"Academy bridge side void")
 	check(not Fen.holds(Fen.CENTRE+Vector3(27,0,0)),"off-boardwalk wetland void")
 	check(A.realm(Fen.CENTRE+Vector3(39,0,11))=="willowmere","annex overrides broad Cloud classifier")
 	print("REALM_ATLAS ",passed," passed; ",failed," failures")

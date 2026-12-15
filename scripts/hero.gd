@@ -30,7 +30,7 @@ static func sheet_frame(id: String, dir: int, col: int) -> Texture2D:
 	var key := "%s/%d/%d" % [id, dir, col]
 	if not _frames.has(key):
 		var t := AtlasTexture.new()
-		t.atlas = load("res://art/heroes/%s.png" % id)
+		t.atlas = load("res://art/capital_pixel/%s.png" % id.trim_prefix("sky:")) if id.begins_with("sky:") else load("res://art/heroes/%s.png" % id)
 		t.region = Rect2(col * CELL, dir * CELL, CELL, CELL)
 		if _frames.size()>=FRAME_CACHE_CAP:
 			_frames.erase(_frames.keys().front())
@@ -42,7 +42,7 @@ static func portrait(id: String) -> AtlasTexture:
 	var key := id + "/portrait/" + str(Look.asset_generation if id.begins_with("look:") else 0)
 	if not _frames.has(key):
 		var t := AtlasTexture.new()
-		t.atlas = Look.frame(id, 0, 0) if id.begins_with("look:") else (SpeciesLook.frame(id, 0, 0) if id.begins_with("species:") else load("res://art/heroes/%s.png" % id))
+		t.atlas = Look.frame(id, 0, 0) if id.begins_with("look:") else (sheet_frame(id, 0, 0) if id.begins_with("sky:") else (SpeciesLook.frame(id, 0, 0) if id.begins_with("species:") else load("res://art/heroes/%s.png" % id)))
 		t.region = Rect2(8, 2, 64, 72)
 		if _frames.size()>=FRAME_CACHE_CAP:
 			_frames.erase(_frames.keys().front())
