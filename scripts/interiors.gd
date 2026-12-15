@@ -6,6 +6,7 @@ const AcademyArts := preload("res://scripts/academy_arts.gd")
 const AcademySkills := preload("res://scripts/skills.gd")
 const Dissertation := preload("res://scripts/academy_dissertation.gd")
 const Orders := preload("res://scripts/academy_orders.gd")
+const Proving := preload("res://scripts/astral_proving.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -85,6 +86,7 @@ const LIST := {
 	"cloudgrove_laboratory":{"name":"Lenswright Laboratory","kind":"academy_depth","door":Vector3(138,0,-148.3)},
 	"cloudgrove_scriptorium":{"name":"Windscript Scriptorium","kind":"academy_depth","door":Vector3(178,0,-148.3)},
 	"cloudgrove_convocation":{"name":"Hall of the Five Orders","kind":"academy_orders","door":Vector3(158,0,-131.0)},
+	"cloudgrove_proving":{"name":"Astral Proving Grounds","kind":"astral_proving","door":Vector3(138,0,-131.0)},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -275,6 +277,8 @@ static func action(game: Node) -> Array:
 		return ["capital_host", inside]
 	if Residents.RESIDENTS.has(inside) and p.distance_to(Residents.spot(centre(inside)))<1.25:
 		return ["resident_request",inside]
+	if inside==Proving.ROOM and p.distance_to(centre(inside)+Vector3(3,0,-1.95))<1.2:
+		return ["astral_claim",inside]
 	if inside=="cloudgrove_convocation" and p.distance_to(inspect_spot(inside))<1.25:
 		return ["academy_order",inside]
 	if inside in Orders.SOURCES and p.distance_to(inspect_spot(inside))<1.25:
@@ -297,6 +301,7 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="astral_claim":return "[E]  Claim Astral mastery"
 	if a[0]=="academy_order":return "[E]  Consult convocation / commission regalia"
 	if a[0]=="academy_mastery_record":return "[E]  Record advanced research"
 	if a[0]=="academy_research":return "[E]  Read and record research"
@@ -334,6 +339,8 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"astral_claim":
+			return Proving.claim(game)
 		"academy_order","academy_mastery_record":
 			var p:Node=game.player
 			var b:Dictionary=p.build()
@@ -496,6 +503,9 @@ static func interact(game: Node) -> bool:
 			game.hud.windows.open("lodge")
 			return true
 		"enter":
+			if id==Proving.ROOM and not Proving.eligible(game):
+				game._deny("Astral trials require level 60, faculty certification and solo play.")
+				return true
 			if LIST[id].get("capital_local",false) or LIST[id].get("hinterland_local",false):
 				var presence:Node=game.shared_presence
 				if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
@@ -744,6 +754,8 @@ static func _room(world: Node, id: String) -> void:
 			faculty_label.position=dissertation_spot()+Vector3(0,1.6,-.5)
 			faculty_label.visibility_range_end=7.5
 			world.add_child(faculty_label)
+		"astral_proving":
+			preload("res://scripts/astral_proving_art.gd").furnish(world as Node3D,c)
 		"academy_orders":
 			var depth=preload("res://scripts/cloudgrove_academy_depth.gd")
 			for x in [-4.4,4.4]:

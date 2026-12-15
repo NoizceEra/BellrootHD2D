@@ -208,6 +208,11 @@ const ITEMS := {
 	"a_order_windblade":{"name":"Quillstorm Attire","kind":"gear","slot":"armour","type":"medium","art":"order_windblade","hat":"order_windblade_crest","icon":"order_windblade","rarity":3,"value":900,"req":40,"stats":{"hp":.14,"crit":.07,"haste":.04}},
 	"a_order_knight":{"name":"Citadel Vow Plate","kind":"gear","slot":"armour","type":"heavy","art":"order_knight","hat":"order_knight_crest","icon":"order_knight","rarity":3,"value":900,"req":40,"stats":{"hp":.18,"ward":.08}},
 	"a_order_skywarden":{"name":"Rootwind Harness","kind":"gear","slot":"armour","type":"medium","art":"order_skywarden","hat":"order_skywarden_crest","icon":"order_skywarden","rarity":3,"value":900,"req":40,"stats":{"hp":.14,"haste":.07,"cost":.06}},
+	"w_order_staff":{"name":"Celestial Chorus Scepter","kind":"gear","slot":"weapon","type":"staff","art":"staff3","icon":"staff3","rarity":3,"value":1500,"req":60,"stats":{"power":.23,"cost":.09}},
+	"w_order_bow":{"name":"Zenith Bow","kind":"gear","slot":"weapon","type":"bow","art":"bow3","icon":"bow3","rarity":3,"value":1500,"req":60,"stats":{"power":.23,"crit":.06}},
+	"w_order_sword":{"name":"Tempest Quillblade","kind":"gear","slot":"weapon","type":"sword","art":"sword3","icon":"sword3","rarity":3,"value":1500,"req":60,"stats":{"power":.23,"haste":.07}},
+	"w_order_hammer":{"name":"Crown Aegis Maul","kind":"gear","slot":"weapon","type":"hammer","art":"hammer3","icon":"hammer3","rarity":3,"value":1500,"req":60,"stats":{"power":.23,"ward":.06}},
+	"w_order_hook":{"name":"Axis Roothook","kind":"gear","slot":"weapon","type":"hook","art":"hook3","icon":"hook3","rarity":3,"value":1500,"req":60,"stats":{"power":.23,"cost":.09}},
 	# Skywrought: level 8 gear sold by Zephyra in Cloudgrove
 	"w_sky_staff": {"name": "Nimbus Staff", "kind": "gear", "slot": "weapon", "type": "staff", "art": "staff3", "icon": "staff3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "haste": 0.05}},
 	"w_sky_sword": {"name": "Zephyr Edge", "kind": "gear", "slot": "weapon", "type": "sword", "art": "sword3", "icon": "sword3", "rarity": 2, "value": 700, "req": 8, "stats": {"power": 0.15, "crit": 0.05}},
