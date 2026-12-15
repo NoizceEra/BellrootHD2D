@@ -1,0 +1,78 @@
+[
+  {
+    "id": "forgotten_citadel",
+    "triangles": 1684,
+    "bounds_xyz": [
+      [
+        -3.875,
+        3.875
+      ],
+      [
+        -2.2,
+        2.2
+      ],
+      [
+        0.0,
+        3.96
+      ]
+    ],
+    "bytes": 171052
+  },
+  {
+    "id": "forgotten_engine",
+    "triangles": 380,
+    "bounds_xyz": [
+      [
+        -0.94,
+        0.94
+      ],
+      [
+        -0.94,
+        0.94
+      ],
+      [
+        0.0,
+        1.83
+      ]
+    ],
+    "bytes": 35628
+  },
+  {
+    "id": "forgotten_guardian_survey",
+    "triangles": 880,
+    "bounds_xyz": [
+      [
+        -0.825,
+        0.825
+      ],
+      [
+        -0.42,
+        0.42
+      ],
+      [
+        0.035,
+        2.029
+      ]
+    ],
+    "bytes": 88824
+  },
+  {
+    "id": "forgotten_guardian_warden",
+    "triangles": 1028,
+    "bounds_xyz": [
+      [
+        -0.825,
+        0.825
+      ],
+      [
+        -0.42,
+        0.42
+      ],
+      [
+        0.035,
+        2.029
+      ]
+    ],
+    "bytes": 103968
+  }
+]

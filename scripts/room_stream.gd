@@ -93,6 +93,7 @@ func update(pos: Vector3)->void:
 		preload("res://scripts/astral_proving.gd").sync(world.game,id,Rooms.centre(id) if id!="" else Vector3.ZERO)
 		preload("res://scripts/grandmaster_trial.gd").sync(world.game,id,Rooms.centre(id) if id!="" else Vector3.ZERO)
 		preload("res://scripts/eternal_trial.gd").sync(world.game,id,Rooms.centre(id) if id!="" else Vector3.ZERO)
+		preload("res://scripts/cloudgrove_forgotten.gd").sync(world.game,id,Rooms.centre(id) if id!="" else Vector3.ZERO)
 	if eager:
 		return
 	while recent.size()>KEEP_ROOMS:
