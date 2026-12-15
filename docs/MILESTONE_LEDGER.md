@@ -58,9 +58,9 @@ M11 -> M12 -> M13 -> M14 -> M15 (platform gate) -> M16-M24 (solo content/story) 
 | M27 | CONDITIONAL | Server-authoritative room/session transport, validated identity, reconnect and termination |
 | M28 | CONDITIONAL | Server-validated combat, inventories, reward provenance and anti-dupe / lag testing |
 | M29 | CONDITIONAL | Bounded replicated Resonance Events, global stewardship without weather control or griefing |
-| M30 | CONDITIONAL | Bellkeeper Orders/Bellhalls, moderation, reports, mute, safe chat and privacy |
-| M31 | CONDITIONAL | Private multiplayer alpha, load tests, operational dashboards and rollback drills |
-| M32 | CONDITIONAL | Owner-gated wider online release, operations budget and launch criteria |
+| M30 (historical proposal) | CONDITIONAL | Bellkeeper Orders/Bellhalls, moderation, reports, mute, safe chat and privacy |
+| M31 (historical proposal) | CONDITIONAL | Private multiplayer alpha, load tests, operational dashboards and rollback drills |
+| M32 (historical proposal) | CONDITIONAL | Owner-gated wider online release, operations budget and launch criteria |
 
 ## Optional independent backlog, NOT authorized
 Additional playable races or turtle unlocks, account-wide species unlocks, player housing ownership, unrestricted trading, future kingdoms, additional protagonist campaigns, definitive answers to Great Bell cosmology, live raid schedules, or monetization. Approval requires separate GDD decisions and tests. Turtles are NPCs; frog/toad protagonists only for now.
@@ -81,7 +81,7 @@ This chat has no confirmed actual subagent-spawn tool. These are parallel workst
 6. Do not call an untested platform supported or a local multiplayer prototype a public MMO.
 
 ## December 8 multiplayer implementation continuation (current numbering)
-The conditional M26–M32 proposal above is retained as historical scope, not a completion claim. The subsequently authorized engineering sequence uses these implementation slices; production and owner certification are still separate. See the linked dedicated reports and current ROADMAP.md entries.
+The conditional M26–M32 proposal above is retained as historical scope, not a completion claim. The historical M30–M32 labels are qualified above so the current implementation rows below are the unique canonical IDs. The subsequently authorized engineering sequence uses these implementation slices; production and owner certification are still separate. See the linked dedicated reports and current ROADMAP.md entries.
 
 | Current milestone | Implementation | Remaining certification |
 |---|---|---|
