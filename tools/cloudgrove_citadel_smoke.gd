@@ -46,7 +46,7 @@ func run()->void:
 				var bounds:=mesh.global_transform*mesh.get_aabb()
 				check(bounds.position.z>C.CENTRE.z+2.7 and bounds.end.z<C.CENTRE.z+4.5,"off main path")
 				check(mesh.mesh.get_surface_count()==1,"single garden surface")
-		check(host.get_child_count()==18,"instance count")
+		check(host.get_child_count()==C.ISLES.size()+6,"instance count")
 		check(host.find_children("*","CollisionObject3D",true,false).is_empty(),"no collision authority")
 		check(host.find_children("*","Light3D",true,false).is_empty(),"no new lights")
 		host.free()

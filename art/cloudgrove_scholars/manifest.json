@@ -3,64 +3,64 @@
     "id": "sky_wizard",
     "species": "owl",
     "role": "wizard",
-    "animated": false,
+    "animated": true,
     "triangles": 6288,
-    "bytes": 235572
+    "bytes": 326456
   },
   {
     "id": "sky_sage",
     "species": "owl",
     "role": "sage",
-    "animated": false,
+    "animated": true,
     "triangles": 6254,
-    "bytes": 233036
+    "bytes": 322800
   },
   {
     "id": "sky_archivist",
     "species": "owl",
     "role": "archivist",
-    "animated": false,
+    "animated": true,
     "triangles": 6294,
-    "bytes": 235304
+    "bytes": 325920
   },
   {
     "id": "sky_historian",
     "species": "owl",
     "role": "historian",
-    "animated": false,
+    "animated": true,
     "triangles": 6294,
-    "bytes": 235128
+    "bytes": 325728
   },
   {
     "id": "sky_archaeologist",
     "species": "owl",
     "role": "archaeologist",
-    "animated": false,
+    "animated": true,
     "triangles": 6294,
-    "bytes": 235220
+    "bytes": 325928
   },
   {
     "id": "sky_royal",
     "species": "owl",
     "role": "royal",
-    "animated": false,
+    "animated": true,
     "triangles": 6298,
-    "bytes": 238316
+    "bytes": 330360
   },
   {
     "id": "sky_explorer",
     "species": "owl",
     "role": "explorer",
-    "animated": false,
+    "animated": true,
     "triangles": 6302,
-    "bytes": 235000
+    "bytes": 325524
   },
   {
     "id": "sky_astronomer",
     "species": "owl",
     "role": "astronomer",
-    "animated": false,
+    "animated": true,
     "triangles": 6282,
-    "bytes": 235676
+    "bytes": 326496
   }
 ]
