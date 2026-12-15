@@ -4,6 +4,7 @@ const P=preload("res://scripts/underroot/props.gd")
 const Hero=preload("res://scripts/hero.gd")
 const Daily=preload("res://scripts/town_daily_life.gd")
 const Hospitality=preload("res://scripts/hospitality_detail.gd")
+const Models=preload("res://scripts/capital_species_3d.gd")
 const CivicPose=preload("res://scripts/civic_performance.gd")
 # [id,title,style,x,z,first sheet,second sheet]
 const PLACES={
@@ -14,6 +15,14 @@ const PLACES={
  "underroot":[["supper","Surveyors' Supper","tea",-10,8,"npc_underroot_fen","gatherer"],["lights","Lantern Circle","lantern",10,8,"npc_underroot_pip","npc_underroot_vale"]]
 }
 const STAGES={"chimecross":["porch","woodland"],"lebellia":["salon","royal"],"cloudgrove":["ribbons","sky"],"willowmere":["tea","marsh"],"underroot":["lights","root"]}
+# Use actual dimensional citizen atlases. Keep service identities and actor counts.
+const ART={
+ "chimecross":["roam_farmer","roam_merchant","roam_brewer","roam_gatherer"],
+ "lebellia":["roam_owl_archivist","roam_npc_lebellia_skip","roam_merchant","roam_turtle_bracken"],
+ "cloudgrove":["roam_owl_wayfinder","roam_var_owl_snow","roam_owl_archivist","roam_var_owl_umber"],
+ "willowmere":["roam_turtle_talla","roam_turtle_bracken","roam_var_turtle_olive","roam_var_turtle_coral"],
+ "underroot":["roam_var_rat_cocoa","roam_var_frog_moss","roam_var_rat_silver","roam_var_frog_plum"]
+}
 var instrument:Node3D
 var performer:Sprite3D
 var stage:Node3D
@@ -94,11 +103,16 @@ func actor(p:Node3D,sheet:String,x:float,index:int)->void:
 	n.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	n.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var model_id:String=ART[region][(get_child_count()-1)*2+index]
 	var f:Array[Texture2D]=[]
-	for i in 4:f.append(Hero.sheet_frame(sheet,0,i))
+	for i in 4:
+		var t:Texture2D=Models.frame(model_id,0,i)
+		f.append(t if t!=null else Hero.sheet_frame(sheet,0,i))
 	n.texture=f[0]
 	p.add_child(n)
-	if region=="lebellia":preload("res://scripts/capital_species_3d.gd").attach(n,"roam_"+sheet)
+	if Models.frame(model_id,0,0)!=null:Models.attach(n,model_id)
+	n.pixel_size=.0195
+	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.set_meta("civic_sheet",sheet)
 	n.set_meta("civic_side",index)
 	n.set_meta("civic_place",get_child_count()-1)
