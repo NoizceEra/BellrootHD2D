@@ -6,7 +6,11 @@ from pathlib import Path
 REPO,DEST=map(Path,sys.argv[sys.argv.index("--")+1:])
 kit=REPO/"tools/build_lebellia_environment.py"
 __file__=str(kit)
-exec(kit.read_text(encoding="utf8").split("rows=[]\njobs=")[0])
+kit_source=kit.read_text(encoding="utf8").split("rows=[]\njobs=")[0]
+water_materials=['capital_75b5ca', 'capital_b6e0e2', 'capital_5ba4c1', 'capital_cde9e5']
+kit_source=kit_source.replace("colors=mesh.color_attributes.new", "for layer in list(mesh.uv_layers):mesh.uv_layers.remove(layer)\n    flow_uv=mesh.uv_layers.new(name='FlowMask')\n    colors=mesh.color_attributes.new")
+kit_source=kit_source.replace("for i in poly.loop_indices:colors.data[i].color=c","for i in poly.loop_indices:\n            colors.data[i].color=c\n            flow_uv.data[i].uv=(1.0 if any(mesh.materials[poly.material_index].name.startswith(name) for name in water_materials) else 0.0,0.0)")
+exec(kit_source)
 OUT=DEST;OUT.mkdir(parents=True,exist_ok=True)
 def cliff(rx,ry,depth):
     # Irregular continuous tapered cliff rings, rather than repeated rock spheres.

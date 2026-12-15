@@ -39,7 +39,7 @@
   },
   {
     "id": "cloudfall_garden",
-    "triangles": 1996,
+    "triangles": 3036,
     "bounds_xyz": [
       [
         -1.599,
@@ -54,6 +54,6 @@
         -0.05
       ]
     ],
-    "bytes": 235616
+    "bytes": 334784
   }
 ]

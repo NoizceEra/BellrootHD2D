@@ -19,6 +19,7 @@ static func decorate(world:Node3D,center:Vector3,lite:bool)->void:
 		if n!=null:
 			n.remove_meta("capital_environment_id")
 			n.set_meta("cloudfall_site",row[0])
+			if row[1]!="garden":preload("res://scripts/cloudfall_flow.gd").attach(n,world,lite)
 
 ## Leave small viewing windows in the cloud bank at active cliff features.
 static func rim_gap(point:Vector2,center:Vector3,lite:bool)->bool:

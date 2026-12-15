@@ -19,6 +19,7 @@ static func dress(parent:Node3D,center:Vector3,bridges:Array,lite:bool)->void:
 		if n!=null:
 			n.remove_meta("capital_environment_id")
 			n.set_meta("sky_satellite",row[0])
+			if row[1]=="waterfall":preload("res://scripts/cloudfall_flow.gd").attach(n,parent,lite)
 	for i in BRIDGE_INDICES.size():
 		if lite and i not in [0,5]:continue
 		var idx:int=BRIDGE_INDICES[i]
