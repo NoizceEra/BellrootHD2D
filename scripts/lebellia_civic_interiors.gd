@@ -64,6 +64,9 @@ static func build(w:Node,id:String,c:Vector3)->void:
 						cyl(n,Vector3(x,.42,-.3),.38,.42,.84,wood)
 						w._collider(c+Vector3(x,.42,-.3),Vector3(.84,.84,.84))
 				"post":
+					var plaque := preload("res://art/capital_posthouse_sorting_rack_assets/posthouse_dispatch_route_plaque.tscn").instantiate() as Node3D
+					plaque.position = Vector3(1.65, 1.10, -4.454)
+					n.add_child(plaque)
 					var tray := preload("res://art/capital_posthouse_letter_tray_assets/posthouse_counter_letter_tray.tscn").instantiate() as Node3D
 					tray.position = Vector3(3.7, 0.85, -1.585)
 					n.add_child(tray)
