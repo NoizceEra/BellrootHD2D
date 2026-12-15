@@ -144,7 +144,8 @@ func field_wardrobe_checks() -> void:
 		game.player.global_position=Rooms.LIST[room].door
 		check(Rooms.action(game)==["enter",room],"New door interaction: "+room)
 		game.player.global_position=Rooms.inspect_spot(room)
-		check(Rooms.action(game)==["inspect",room],"New lore interaction: "+room)
+		var lore_action: String = "academy_research" if room == "moonweave_reading" else "inspect"
+		check(Rooms.action(game)==[lore_action,room] and not Rooms.prompt(game).is_empty(),"New lore interaction: "+room)
 		game.player.global_position=Rooms.entry_spot(room)
 		check(Rooms.action(game)==["leave",room],"New room exit interaction: "+room)
 	game.player.global_position=Vector3(.6,0,1.8)
@@ -1179,6 +1180,8 @@ func run() -> void:
 	var house_coins: int = game.flags.coins
 	var Ren = preload("res://scripts/renaissance_journeys.gd")
 	var direct_count:=0
+	var gated_rooms: Array = [Rooms.Proving.ROOM, Rooms.Grand.ROOM, Rooms.Eternal.ROOM, Rooms.Forgotten.ROOM]
+	var gates_tested := 0
 	for room in Rooms.LIST:
 		# Hidden rooms have recovery coordinates, not exterior entrances.
 		if Rooms.HiddenSites.PASSAGES.has(room) or Rooms.Bark.ROOMS.has(room):continue
@@ -1191,6 +1194,31 @@ func run() -> void:
 			game.hud.windows.close()
 			game.flags.coins = maxi(game.flags.coins,Ren.HOME_PRICE)
 			check(Ren.buy_home(game.flags),"purchased cottage deed")
+		# Exercise both denial and eligible traversal for progression-gated chambers.
+		var gate_level: int = game.player.level
+		var gate_builds: Dictionary = game.player.builds.duplicate(true)
+		var gate_chests: Array = game.flags.chests.duplicate(true)
+		if room in gated_rooms:
+			var outside: Vector3 = game.player.global_position
+			game.player.level = 1
+			check(Rooms.interact(game) and game.player.global_position == outside, "progression gate denies early entry: "+room)
+			game.player.global_position = outside
+			game.player.level = 100
+			var cls: String = game.player.class_id
+			var b: Dictionary = game.player.build()
+			b[Rooms.Orders.CERT] = cls
+			for skill_id in [str(Rooms.Proving.Mastery.ID), str(Rooms.Grand.Arts.ID)]:
+				if not skill_id in b.learned:b.learned.append(skill_id)
+			# Completed encounter records prevent unrelated combat during the geometry check.
+			for n in 2:
+				game.flags.chests.append(Rooms.Proving.key(cls,n))
+				game.flags.chests.append(Rooms.Eternal.key(cls,n))
+				game.flags.chests.append(Rooms.Forgotten.key(n))
+			for n in 3:game.flags.chests.append(Rooms.Grand.key(cls,n))
+			for id in Rooms.Eternal.SOURCES:game.flags.chests.append(Rooms.Bark.claim_key(id))
+			game.flags.chests.append(Rooms.Eternal.research_key(cls))
+			game.flags.chests.append(Rooms.Skyroot.SOLVED)
+			gates_tested += 1
 		var went: bool = Rooms.interact(game) and Rooms.at(game.player.global_position) == room and game.zone_at(game.player.global_position) == Rooms.LIST[room].name
 		var spot := PhysicsPointQueryParameters3D.new()
 		spot.position = game.player.global_position + Vector3(0, 0.5, 0)
@@ -1200,9 +1228,13 @@ func run() -> void:
 		if not went:
 			print("room failed: ", room)
 		rooms_ok = rooms_ok and went
+		if room in gated_rooms:
+			game.player.level = gate_level
+			game.player.builds = gate_builds
+			game.flags.chests = gate_chests
 	game.flags.renaissance = house_before
 	game.flags.coins = house_coins
-	check(rooms_ok and direct_count==49, "every exterior building can be entered and left")
+	check(rooms_ok and direct_count==67 and gates_tested==4, "all 67 exterior buildings can be entered and left when eligible")
 	var hidden_ok:=true
 	var hidden_count:=0
 	for room in Rooms.HiddenSites.PASSAGES:
@@ -1298,7 +1330,8 @@ func run() -> void:
 			cg_cut_off.append(id)
 	if not cg_cut_off.is_empty():
 		print("unreachable in Cloudgrove: ", cg_cut_off)
-	check(cg_goals.size() == 32 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
+	var new_sky_doors: Array = cg_rooms2.LIST.keys().filter(func(id): return str(id).begins_with("cloudgrove_"))
+	check(new_sky_doors.size() == 18 and new_sky_doors.all(func(id): return cg_goals.has(id)) and cg_goals.size() >= 50 and cg_cut_off.is_empty(), "every Cloudgrove door and person is reachable")
 	check(["luma", "finch", "mira", "bellin", "aster"].all(func(n): return cg_sky.walkable(cg_people[n].at.x, cg_people[n].at.z)), "five new Cloudgrove townsfolk stand on walkable islands")
 	var cloud_walks_valid := true
 	for id in ["luma", "bellin", "finch", "aster", "mira"]:
@@ -1361,7 +1394,8 @@ func run() -> void:
 	var sky_inspections := true
 	for room_id in sky_new_rooms:
 		game.player.global_position = cg_rooms2.inspect_spot(room_id)
-		sky_inspections = sky_inspections and cg_rooms2.action(game) == ["inspect", room_id]
+		var lore_action: String = "academy_mastery_record" if room_id in cg_rooms2.Orders.SOURCES else ("academy_research" if room_id in cg_rooms2.Dissertation.SOURCES else "inspect")
+		sky_inspections = sky_inspections and cg_rooms2.INSCRIPTIONS.has(room_id) and cg_rooms2.action(game) == [lore_action, room_id] and not cg_rooms2.prompt(game).is_empty()
 	check(sky_inspections, "five new Cloudgrove interiors have readable local lore")
 	check([["aurel", "throne"], ["zephyra", "guild"], ["cirro", "perch"], ["tamsin", "reeve"], ["sedge", "netmender"]].all(func(p): return cg_rooms2.at(cg_people[p[0]].at) == p[1]), "each Cloudgrove keeper stands indoors")
 	game.player.global_position = cg_people.gale.at + Vector3(0, 0, 1.2)
