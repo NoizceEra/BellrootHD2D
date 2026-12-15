@@ -26,6 +26,38 @@ var cancelled_preparations:=0
 var capital_transition:=false
 var capital_steps_done:=0
 var capital_peak_step_usec:=0
+
+## The existing transition flag also locks staged sky travel.
+func travel_mark(region:String,stage:String)->void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.bellrootMark?.("+JSON.stringify("travel:"+region+":"+stage)+")")
+
+## Called only after a durable departure checkpoint and input lock. The caller
+## yields before building, and restores the source region if travel is refused.
+func release_for_staged_travel(id:String)->void:
+	if eager:return
+	if id!="cloudgrove":_cancel_cloud()
+	for old in live.keys():
+		if old!=id:_discard(old)
+	world.room_stream.trim_for_travel()
+
+func prepare_cloud()->bool:
+	if live.has("cloudgrove"):return true
+	_start_cloud()
+	prefetched=false
+	var total:=prep_steps.size()
+	var done:=0
+	while not prep_steps.is_empty():
+		_cloud_step()
+		done+=1
+		travel_mark("cloudgrove","stage:%d/%d"%[done,total])
+		await world.get_tree().process_frame
+	return live.has("cloudgrove")
+
+func cancel_prepared(id:String)->void:
+	if id=="cloudgrove":_cancel_cloud()
+	if live.has(id) and current!=id:_discard(id)
+
 func prepare_capital()->bool:
 	if live.has("lebellia"):return true
 	_cancel_cloud()
@@ -67,6 +99,7 @@ func _start_cloud()->void:
 		return
 	prep_root=Node3D.new()
 	prep_root.name="Region_cloudgrove"
+	prep_root.visible=false
 	world.add_child(prep_root)
 	prep_steps=Cloud.build_steps(world)
 	prep_steps.append(func():load("res://scripts/settlement_ecosystem.gd").build(world,"cloudgrove"))
@@ -85,6 +118,7 @@ func _cloud_step()->void:
 		_finish_cloud()
 func _finish_cloud()->void:
 	_apply_lite(prep_root)
+	prep_root.visible=true
 	live["cloudgrove"]={"root":prep_root,"lamps":prep_lamps.duplicate()}
 	prep_root=null
 	prep_lamps.clear()
@@ -136,7 +170,9 @@ func _cancel_cloud()->void:
 ## At most one step per rendered frame near the ferry, only eligible characters.
 ## No partial destination is entered; ensure completes any outstanding steps.
 func prepare_near_ferry(pos:Vector3,eligible:bool)->void:
-	if eager or current!="":
+	# Web clients build only after explicitly choosing the ferry; repeated
+	# approaches otherwise churn a whole kingdom while the player is walking.
+	if eager or capital_transition or current!="" or OS.has_feature("web"):
 		return
 	var near:=pos.distance_squared_to(Vector3(-5.8,0,5.0))<=(100.0 if prefetched else 64.0)
 	if not eligible or not near:
@@ -243,6 +279,8 @@ func _accessible(id:String,exterior_ids:Array)->bool:
 	return true
 
 func update(pos:Vector3)->void:
+	# Keep the preparation transaction isolated from the normal position poll.
+	if capital_transition:return
 	var id:=destination(pos)
 	var exterior_ids:Array=load("res://scripts/underroot/exterior_story.gd").ids()
 	# Each resident region is checked once. Reuse the destination decision
