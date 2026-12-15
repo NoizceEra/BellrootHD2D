@@ -30,6 +30,8 @@ const ISLES := [
 	Rect2(142,32,12,10), # Grandmaster Sanctum
 	Rect2(160,32,16,10), # Palace of the Eternal Scholars
 	Rect2(160,14,16,12), # Forbidden Library
+	Rect2(182,14,16,12), # Aerie Commons
+	Rect2(182,32,16,10), # Windwright Exchange
 ]
 ## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
 const FRONTIER := Rect2(16, -74, 26, 24)
@@ -39,7 +41,7 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6),Rect2(114,35,6,4),Rect2(136,35,6,4),Rect2(154,35,6,4),Rect2(166,26,4,6)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6),Rect2(114,35,6,4),Rect2(136,35,6,4),Rect2(154,35,6,4),Rect2(166,26,4,6),Rect2(176,18,6,4),Rect2(176,35,6,4),Rect2(188,26,4,6)]
 ## The wild islands, north of the village and of the garden.
 const WILDS := [Rect2(118,-48,20,26),Rect2(138,-48,36,26),Rect2(138,-22,36,30),Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
@@ -302,6 +304,12 @@ static func build_steps(world: Node) -> Array[Callable]:
 		depth.courtyard(world as Node3D,at.call(168,0,20.0))
 		preload("res://scripts/cloudgrove_academy.gd").prop(world as Node3D,"roof_crown",at.call(168,5.7,20.0))
 		_landmark_label(world,at.call(168,3.3,23.5),"Forbidden Library")
+		var civic=preload("res://scripts/cloudgrove_civic_art.gd")
+		for z in [20.0,37.0]:
+			_house(world,at.call(190,0,z),6.0,3.2,3.8,white,blue,gold)
+			preload("res://scripts/cloudgrove_academy.gd").prop(world as Node3D,"roof_crown",at.call(190,5.2,z))
+			civic.decorate(world as Node3D,at.call(190,0,z),z<30.0)
+			_landmark_label(world,at.call(190,3.3,z+3.1),"Aerie Commons" if z<30.0 else "Windwright Exchange")
 	)
 	steps.append(func():
 		preload("res://scripts/hinterland_scenery.gd").districts(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on())

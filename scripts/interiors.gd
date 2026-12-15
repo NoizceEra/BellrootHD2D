@@ -9,6 +9,7 @@ const Orders := preload("res://scripts/academy_orders.gd")
 const Proving := preload("res://scripts/astral_proving.gd")
 const Grand := preload("res://scripts/grandmaster_trial.gd")
 const Eternal := preload("res://scripts/eternal_trial.gd")
+const Civic := preload("res://scripts/cloudgrove_civic.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -92,6 +93,8 @@ const LIST := {
 	"cloudgrove_grandmaster":{"name":"Grandmaster Sanctum","kind":"grandmaster_trial","door":Vector3(178,0,-131.0)},
 	"cloudgrove_eternal_palace":{"name":"Palace of the Eternal Scholars","kind":"eternal_trial","door":Vector3(198,0,-130.5)},
 	"cloudgrove_forbidden_library":{"name":"Forbidden Library","kind":"eternal_library","door":Vector3(198,0,-148.0)},
+	"cloudgrove_aerie_commons":{"name":"Aerie Commons","kind":"cloudgrove_civic","door":Vector3(220,0,-148.1)},
+	"cloudgrove_windwright_exchange":{"name":"Windwright Exchange","kind":"cloudgrove_civic","door":Vector3(220,0,-131.1)},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -282,6 +285,10 @@ static func action(game: Node) -> Array:
 		return ["capital_host", inside]
 	if Residents.RESIDENTS.has(inside) and p.distance_to(Residents.spot(centre(inside)))<1.25:
 		return ["resident_request",inside]
+	if inside==Civic.EXCHANGE and p.distance_to(centre(inside)+Vector3(3.7,0,-1.35))<1.15:
+		return ["civic_purchase",inside]
+	if inside in [Civic.COMMONS,Civic.EXCHANGE] and p.distance_to(inspect_spot(inside))<1.25:
+		return ["civic_dispatch",inside]
 	if inside==Eternal.LIBRARY and p.distance_to(inspect_spot(inside))<1.25:
 		return ["eternal_research",inside]
 	if inside==Eternal.ROOM and p.distance_to(centre(inside)+Vector3(3,0,-1.95))<1.2:
@@ -312,6 +319,8 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="civic_purchase":return "[E]  Windwright supplies (42 Chimes)"
+	if a[0]=="civic_dispatch":return "[E]  Consult civic dispatch"
 	if a[0]=="eternal_research":return "[E]  Read the suppressed folio"
 	if a[0]=="eternal_claim":return "[E]  Advance final accord / claim reward"
 	if a[0]=="grand_claim":return "[E]  Advance trial / claim grandmaster reward"
@@ -353,6 +362,10 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"civic_dispatch":
+			return Civic.visit(game,id)
+		"civic_purchase":
+			return Civic.purchase(game)
 		"eternal_research":
 			return Eternal.read_library(game)
 		"eternal_claim":
@@ -780,6 +793,18 @@ static func _room(world: Node, id: String) -> void:
 			faculty_label.position=dissertation_spot()+Vector3(0,1.6,-.5)
 			faculty_label.visibility_range_end=7.5
 			world.add_child(faculty_label)
+		"cloudgrove_civic":
+			preload("res://scripts/cloudgrove_civic_art.gd").furnish(world as Node3D,c,id==Civic.COMMONS)
+			for spot in [inspect_spot(id)] if id==Civic.COMMONS else [inspect_spot(id),c+Vector3(3.7,0,-1.35)]:
+				var sign:=Label3D.new()
+				sign.text="Civic dispatch" if spot==inspect_spot(id) else "Windwright supplies"
+				sign.font_size=25
+				sign.pixel_size=.0048
+				sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+				sign.modulate=Color("ffe4a6")
+				sign.position=spot+Vector3(0,1.6,-.5)
+				sign.visibility_range_end=7.5
+				world.add_child(sign)
 		"eternal_trial","eternal_library":
 			preload("res://scripts/eternal_art.gd").furnish(world as Node3D,c,kind=="eternal_library")
 			var sign:=Label3D.new()

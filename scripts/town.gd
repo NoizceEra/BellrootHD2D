@@ -15,6 +15,8 @@ const REACH := 2.1
 ## stay where players expect to find them; roamers have different paces and rests.
 const WALKS := {
 	# Short local walks for scholars on the open Larkglass deck.
+	"sky-aerie-maris":{"speed":.55,"start":1.1,"rests":[3.0,2.5,3.0],"points":[Vector3(217,0,-145.2),Vector3(217,0,-146.6)]},
+	"sky-exchange-nella":{"speed":.50,"start":2.2,"rests":[3.4,2.8,2.6],"points":[Vector3(223,0,-128.9),Vector3(223,0,-130.2)]},
 	"sky-othriel":{"speed":.62,"start":1.4,"rests":[3.2,2.4,2.8],"points":[Vector3(152,0,-175),Vector3(152,0,-176.4)]},
 	"sky-lyssara":{"speed":.49,"start":3.1,"rests":[4.0,2.5,3.6],"points":[Vector3(164,0,-175),Vector3(164,0,-176.2)]},
 	"sky-rune":{"speed":.58,"start":2.2,"rests":[2.6,3.0,2.0],"points":[Vector3(158,0,-170.6),Vector3(159.2,0,-171.5)]},
