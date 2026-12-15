@@ -36,6 +36,7 @@ const ISLES := [
 	Rect2(204,32,24,12), # Hanging Gardens
 	Rect2(234,14,20,12), # Royal Aerie
 	Rect2(234,32,20,12), # Festival of the Winds
+	Rect2(-33,-60,16,14), # Skyroot Memory Archive
 ]
 ## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
 const FRONTIER := Rect2(16, -74, 26, 24)
@@ -45,7 +46,7 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6),Rect2(114,35,6,4),Rect2(136,35,6,4),Rect2(154,35,6,4),Rect2(166,26,4,6),Rect2(176,18,6,4),Rect2(176,35,6,4),Rect2(188,26,4,6),Rect2(198,18,6,4),Rect2(198,35,6,4),Rect2(214,26,4,6),Rect2(228,18,6,4),Rect2(228,36,6,4),Rect2(242,26,4,6)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6),Rect2(114,35,6,4),Rect2(136,35,6,4),Rect2(154,35,6,4),Rect2(166,26,4,6),Rect2(176,18,6,4),Rect2(176,35,6,4),Rect2(188,26,4,6),Rect2(198,18,6,4),Rect2(198,35,6,4),Rect2(214,26,4,6),Rect2(228,18,6,4),Rect2(228,36,6,4),Rect2(242,26,4,6),Rect2(-17,-50,6,4)]
 ## The wild islands, north of the village and of the garden.
 const WILDS := [Rect2(118,-48,20,26),Rect2(138,-48,36,26),Rect2(138,-22,36,30),Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
@@ -360,6 +361,11 @@ static func build_steps(world: Node) -> Array[Callable]:
 		_landmark_label(world,festival.BASE+Vector3(0,3.2,-2.4),"Festival of the Winds")
 		for id in festival.STOPS:
 			_landmark_label(world,festival.STOPS[id]+Vector3(0,2.0,-1.25),"Sky shuttle")
+	)
+	steps.append(func():
+		var skyroot=preload("res://scripts/cloudgrove_skyroot.gd")
+		preload("res://scripts/cloudgrove_skyroot_art.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
+		_landmark_label(world,skyroot.BASE+Vector3(0,4.1,2.6),"Skyroot Memory Archive")
 	)
 	return steps
 

@@ -287,7 +287,7 @@ const WORLD_BEDS := {
  "Cloudbell Bellhouse": "cloudgrove",
  "Kitefen Atelier": "cloudgrove",
  "Zephyr Observatory": "starfall",
- "Driftglass Archive": "cloudgrove", "Grand Academy of Wisdom": "cloudgrove", "Lenswright Laboratory": "cloudgrove", "Windscript Scriptorium": "cloudgrove", "Hall of the Five Orders": "cloudgrove", "Astral Proving Grounds": "cloudgrove", "Grandmaster Sanctum": "cloudgrove", "Palace of the Eternal Scholars": "cloudgrove", "Forbidden Library": "cloudgrove", "Aerie Commons": "cloudgrove", "Windwright Exchange": "cloudgrove", "Celestial Harbor": "cloudgrove", "Hanging Gardens": "cloudgrove", "Royal Aerie": "cloudgrove", "Festival of the Winds": "cloudgrove",
+ "Driftglass Archive": "cloudgrove", "Grand Academy of Wisdom": "cloudgrove", "Lenswright Laboratory": "cloudgrove", "Windscript Scriptorium": "cloudgrove", "Hall of the Five Orders": "cloudgrove", "Astral Proving Grounds": "cloudgrove", "Grandmaster Sanctum": "cloudgrove", "Palace of the Eternal Scholars": "cloudgrove", "Forbidden Library": "cloudgrove", "Aerie Commons": "cloudgrove", "Windwright Exchange": "cloudgrove", "Celestial Harbor": "cloudgrove", "Hanging Gardens": "cloudgrove", "Royal Aerie": "cloudgrove", "Festival of the Winds": "cloudgrove", "Skyroot Memory Archive": "cloudgrove",
  "Sunleaf Tailor": "village",
  "Moonweave Reading Room": "cloudgrove",
  "Reedwatch House": "reedmarsh",

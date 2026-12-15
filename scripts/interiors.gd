@@ -13,6 +13,7 @@ const Civic := preload("res://scripts/cloudgrove_civic.gd")
 const Harbor := preload("res://scripts/cloudgrove_harbor.gd")
 const Royal := preload("res://scripts/cloudgrove_royal.gd")
 const SkyFestival := preload("res://scripts/cloudgrove_festival.gd")
+const Skyroot := preload("res://scripts/cloudgrove_skyroot.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -102,6 +103,7 @@ const LIST := {
 	"cloudgrove_hanging_gardens":{"name":"Hanging Gardens","kind":"cloudgrove_harbor","door":Vector3(246,0,-129.8)},
 	"cloudgrove_royal_aerie":{"name":"Royal Aerie","kind":"cloudgrove_royal","door":Vector3(274,0,-147.7)},
 	"cloudgrove_wind_festival":{"name":"Festival of the Winds","kind":"cloudgrove_festival","door":Vector3(274,0,-131.8)},
+	"cloudgrove_skyroot_archive":{"name":"Skyroot Memory Archive","kind":"cloudgrove_skyroot","door":Vector3(5,0,-220.3)},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -261,6 +263,8 @@ static func action(game: Node) -> Array:
 			if p.distance_to(LIST[id].door) < 1.5:
 				return ["enter", id]
 		return []
+	var root_action:=Skyroot.action(p,inside,centre(inside))
+	if not root_action.is_empty():return root_action
 	if Bark.ROOMS.has(inside):
 		for n in Bark.ROOMS[inside].links.size():
 			if p.distance_to(Bark.exit_spot(centre(inside),n))<1.2:return ["bark_exit",inside,n]
@@ -334,6 +338,9 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="skyroot_read":return "[E]  Read the ancient survey"
+	if a[0]=="skyroot_resonate":return "[E]  Sound "+str(a[1]).capitalize()+" resonator"
+	if a[0]=="skyroot_cross":return "[E]  Enter the restored root passage"
 	if a[0]=="sky_shuttle":return "[E]  Sky shuttle to "+("Celestial Harbor" if a[1]=="landing" else "Seed-pod Landing")
 	if a[0]=="festival_activity":return {"register":"[E]  Festival register","chimes":"[E]  Ring the wind chimes","feast":"[E]  Prepare the communal feast"}[a[1]]
 	if a[0]=="royal_register":return "[E]  Read the royal register of service"
@@ -381,6 +388,12 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"skyroot_read":
+			return Skyroot.read_record(game)
+		"skyroot_resonate":
+			return Skyroot.resonate(game,id)
+		"skyroot_cross":
+			return Skyroot.cross(game,id,centre(id),centre(Skyroot.ORRERY if id==Skyroot.ROOM else Skyroot.ROOM))
 		"sky_shuttle":
 			return SkyFestival.shuttle(game,id)
 		"festival_activity":
@@ -758,6 +771,7 @@ static func _room(world: Node, id: String) -> void:
 	var kind: String = LIST[id].kind
 	if Bark.ROOMS.has(id):
 		preload("res://scripts/bark_cavern_art.gd").build(world,id,c)
+		if id==Skyroot.ORRERY:preload("res://scripts/cloudgrove_skyroot_art.gd").orrery(world as Node3D,c)
 		return
 	if id=="willow_reedmarket":
 		var label:=Label3D.new()
@@ -820,6 +834,8 @@ static func _room(world: Node, id: String) -> void:
 			faculty_label.position=dissertation_spot()+Vector3(0,1.6,-.5)
 			faculty_label.visibility_range_end=7.5
 			world.add_child(faculty_label)
+		"cloudgrove_skyroot":
+			preload("res://scripts/cloudgrove_skyroot_art.gd").furnish(world as Node3D,c)
 		"cloudgrove_festival":
 			preload("res://scripts/cloudgrove_festival_art.gd").furnish(world as Node3D,c)
 			var sign:=Label3D.new()

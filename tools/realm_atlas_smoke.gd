@@ -9,7 +9,7 @@ func check(ok:bool,label:String)->void:
 	if ok:passed+=1
 	else:failed+=1;push_error(label)
 func _initialize()->void:
-	check(A.CLOUD_DISTRICTS.size()==30,"all islands")
+	check(A.CLOUD_DISTRICTS.size()==31,"all islands")
 	check(A.WILLOW_DISTRICTS.size()==3,"both wetland areas")
 	check(A.HOME_DISTRICTS.size()==6,"homeland districts")
 	for id in ["chimecross","cloudgrove","willowmere"]:
