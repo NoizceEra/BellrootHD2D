@@ -1802,7 +1802,7 @@ func earned_classes() -> Dictionary:
 	return out
 
 func _can_change_class() -> bool:
-	if Interiors.at(player.global_position) in ["cloudgrove_proving","cloudgrove_grandmaster"]:
+	if Interiors.at(player.global_position) in ["cloudgrove_proving","cloudgrove_grandmaster","cloudgrove_eternal_palace"]:
 		return _deny("Leave the Astral Proving Grounds before changing calling.")
 	if in_combat():
 		return _deny("Not during combat")
@@ -2022,6 +2022,16 @@ func cast_slot(i: int) -> bool:
 	return true
 
 func _on_enemy_died(e: Node) -> void:
+	if e.has_meta("eternal_trial"):
+		e.dying=.5
+		e.plate.text=""
+		e.respawn=1e9
+		if target==e:target=null
+		if preload("res://scripts/eternal_trial.gd").defeat(self,e):
+			hud.toast("Eternal guardian recorded. Return to the reliquary.")
+		else:
+			hud.toast("Encounter not saved; retry at the reliquary.")
+		return
 	if e.has_meta("grand_trial"):
 		e.dying=.5
 		e.plate.text=""
