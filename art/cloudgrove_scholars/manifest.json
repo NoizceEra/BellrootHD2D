@@ -1,0 +1,66 @@
+[
+  {
+    "id": "sky_wizard",
+    "species": "owl",
+    "role": "wizard",
+    "animated": false,
+    "triangles": 6288,
+    "bytes": 235572
+  },
+  {
+    "id": "sky_sage",
+    "species": "owl",
+    "role": "sage",
+    "animated": false,
+    "triangles": 6254,
+    "bytes": 233036
+  },
+  {
+    "id": "sky_archivist",
+    "species": "owl",
+    "role": "archivist",
+    "animated": false,
+    "triangles": 6294,
+    "bytes": 235304
+  },
+  {
+    "id": "sky_historian",
+    "species": "owl",
+    "role": "historian",
+    "animated": false,
+    "triangles": 6294,
+    "bytes": 235128
+  },
+  {
+    "id": "sky_archaeologist",
+    "species": "owl",
+    "role": "archaeologist",
+    "animated": false,
+    "triangles": 6294,
+    "bytes": 235220
+  },
+  {
+    "id": "sky_royal",
+    "species": "owl",
+    "role": "royal",
+    "animated": false,
+    "triangles": 6298,
+    "bytes": 238316
+  },
+  {
+    "id": "sky_explorer",
+    "species": "owl",
+    "role": "explorer",
+    "animated": false,
+    "triangles": 6302,
+    "bytes": 235000
+  },
+  {
+    "id": "sky_astronomer",
+    "species": "owl",
+    "role": "astronomer",
+    "animated": false,
+    "triangles": 6282,
+    "bytes": 235676
+  }
+]
