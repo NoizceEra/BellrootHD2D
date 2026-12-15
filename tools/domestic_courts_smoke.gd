@@ -29,7 +29,7 @@ func run()->void:
 		var g:Node3D=host.find_child("DomesticCourt_"+id,true,false)
 		check(is_instance_valid(g),"integrated "+id)
 		if g==null:continue
-		check(g.residents.size()==(1 if Lite.on() else 2),"resident budget")
+		check(g.residents.size()==(1 if Lite.on() else 3),"resident budget")
 		check(g.find_children("*","CollisionObject3D",true,false).is_empty(),"no added collider")
 		check(g.find_children("*","Light3D",true,false).is_empty(),"no added light")
 		check(g.find_children("*","MeshInstance3D",true,false).size()<=27,"mesh budget")

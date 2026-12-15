@@ -27,7 +27,7 @@ static func wildlife_position(id:String,shift:int,elapsed:float,reduced:bool=fal
 		"beetle":return origin+Vector3(.8*cos(phase*2),0,.4*sin(phase*2))
 		_:return origin+Vector3(.8*cos(phase),.18*sin(phase*2),.6*sin(phase))
 
-const CLOTHES:={"rest_hall":{"sheet":"npc_underroot_fen","top":"rootside-hearth-apron"},"provisions":{"top":"survey-lantern-coat","feet":"survey-step-boots"},"archive":{"sheet":"npc_underroot_vale","top":"rootside-archive-robe"},"warden":{"sheet":"npc_underroot_pip","top":"survey-lantern-coat","feet":"survey-step-boots"},"gardener":{"top":"rootside-hearth-apron"},"weaver":{"top":"rootside-archive-robe"},"lamplighter":{"sheet":"npc_underroot_orrin","top":"survey-lantern-coat"},"stonemender":{"top":"rootside-hearth-apron","feet":"survey-step-boots"}}
+const CLOTHES:={"rest_hall":{"sheet":"npc_underroot_fen","top":"rootside-hearth-apron"},"provisions":{"sheet":"salamander_marl","top":"survey-lantern-coat","feet":"survey-step-boots"},"archive":{"sheet":"npc_underroot_vale","top":"rootside-archive-robe"},"warden":{"sheet":"npc_underroot_pip","top":"survey-lantern-coat","feet":"survey-step-boots"},"gardener":{"sheet":"salamander_marl_shell_mushroom_flute","top":"rootside-hearth-apron"},"weaver":{"sheet":"salamander_marl_leaf_lily_lantern","top":"rootside-archive-robe"},"lamplighter":{"sheet":"npc_underroot_orrin","top":"survey-lantern-coat"},"stonemender":{"sheet":"tinker","top":"rootside-hearth-apron","feet":"survey-step-boots"}}
 ## Only fixed, authored idle outfits are retained across region eviction.
 ## Animated pose dictionaries stay local to each resident.
 static var idle_outfits:Dictionary={}
