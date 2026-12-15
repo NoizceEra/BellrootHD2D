@@ -152,7 +152,11 @@ static func build_steps(world: Node) -> Array[Callable]:
 			puff.height = puff.radius * 0.7
 			puff.radial_segments = 10
 			puff.rings = 5
-			world._mesh(puff, at.call(rng.randf_range(-70, 70), rng.randf_range(-14, -9), rng.randf_range(-60, 40)), cloud)
+			var px:=rng.randf_range(-70,70)
+			var py:=rng.randf_range(-14,-9)
+			var pz:=rng.randf_range(-60,40)
+			if not preload("res://scripts/cloudgrove_sky_isles.gd").cloud_gap(Vector2(px,pz),puff.radius,preload("res://scripts/lite.gd").on()):
+				world._mesh(puff,at.call(px,py,pz),cloud)
 	)
 	steps.append(func():
 		# paved ways
@@ -242,6 +246,12 @@ static func build_steps(world: Node) -> Array[Callable]:
 	)
 	steps.append(func():
 		preload("res://scripts/hinterland_scenery.gd").districts(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on())
+	)
+	steps.append(func():
+		preload("res://scripts/cloudfall_gardens.gd").decorate(world as Node3D,CENTRE,preload("res://scripts/lite.gd").on())
+	)
+	steps.append(func():
+		preload("res://scripts/cloudgrove_sky_isles.gd").dress(world as Node3D,CENTRE,BRIDGES,preload("res://scripts/lite.gd").on())
 	)
 	return steps
 
@@ -375,6 +385,8 @@ static func _rim(world: Node) -> void:
 				for layer in 2:
 					var size := rng.randf_range(0.7, 1.15) * (1.0 if layer == 0 else 1.4) * (1.2 if step == 2 else 1.0)
 					var p: Vector2 = from + along.normalized() * (i + rng.randf_range(-0.3, 0.3)) + out * (size * 0.75 + layer * 0.9)
+					if preload("res://scripts/cloudfall_gardens.gd").rim_gap(p,CENTRE,step==2):
+						continue
 					# never over ground someone can stand on
 					if walkable(p.x, p.y) or walkable(p.x - out.x * size, p.y - out.y * size) and not r.grow(0.1).has_point(p - out * size):
 						continue

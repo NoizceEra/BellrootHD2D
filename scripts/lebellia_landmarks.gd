@@ -1,5 +1,6 @@
 extends RefCounted
 ## Bespoke capital silhouettes. Existing building bases and collision are retained.
+const Model=preload("res://scripts/lebellia_environment.gd")
 const P=preload("res://scripts/underroot/props.gd")
 const C:=Vector3(420,0,0)
 # one named architectural landmark per ward, placed on an existing building
@@ -123,19 +124,44 @@ static func tube(parent:Node3D,points:Array[Vector3],radii:Array[float],mat:Mate
 	st.generate_normals()
 	var n:=P.mesh(parent,st.commit(),Vector3.ZERO,mat);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
+## Baked single-surface branch mesh; preserve eight existing names and footprints.
+static func canopy_mesh(lite:bool)->Mesh:
+	var path:="res://art/heartroot_canopy/heartroot_branch"+("_lite" if lite else "")+".glb"
+	if not ResourceLoader.exists(path,"PackedScene"):return null
+	var scene:=load(path) as PackedScene
+	if scene==null:return null
+	var temp:=scene.instantiate()
+	var meshes:=temp.find_children("*","MeshInstance3D",true,false)
+	var mesh:Mesh=null
+	if meshes.size()==1 and meshes[0].transform==Transform3D.IDENTITY:
+		mesh=meshes[0].mesh
+	temp.free()
+	return mesh
+
 static func greenery(w:Node,layout:Dictionary,lite:bool)->void:
 	var root:=Node3D.new();root.name="CapitalLivingRoots";root.position=C;w.add_child(root)
 	var bark:=P.material(Color("74563d"))
 	var vine:=P.material(Color("517647"))
 	var leaf:=P.material(Color("87a65b"))
-	# Four major high branch-roots and four ground-inlaid radial tendrils; no street obstacle.
+	var canopy:=canopy_mesh(lite)
+	var canopy_material:=ShaderMaterial.new()
+	canopy_material.shader=Model.SHADER
+	# Eight elevated branch-roots and eight ground-inlaid radial tendrils.
+	# Same number of meshes; detail is baked into the single surface.
 	for i in 8:
 		var a:float=TAU*float(i)/8+.36
 		var d:=Vector3(cos(a),0,sin(a))
 		var cross:=Vector3(-d.z,0,d.x)
 		var pts:Array[Vector3]=[d*2+Vector3.UP*13.5,d*6+Vector3.UP*13.2,d*13+cross*2+Vector3.UP*12.5,d*22+cross*3+Vector3.UP*12.0,d*31+cross*6+Vector3.UP*12.5]
 		var rr:Array[float]=[1.3,1.05,.67,.40,.10]
-		var n:=tube(root,pts,rr,bark);n.name="HighRoot_"+str(i)
+		var n:MeshInstance3D
+		if canopy!=null:
+			n=P.mesh(root,canopy,Vector3.ZERO,canopy_material)
+			n.rotation.y=-a
+			n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n.set_meta("authored_canopy",true)
+		else:n=tube(root,pts,rr,bark)
+		n.name="HighRoot_"+str(i)
 		# ground roots outside the central reserved footprint are recessed below walk surface
 		var ground:Array[Vector3]=[d*5+Vector3(0,.04,0),d*10+cross*.5+Vector3(0,-.12,0),d*17+cross*1.6+Vector3(0,-.10,0),d*25+cross*3.2+Vector3(0,-.04,0),d*32+cross*3+Vector3(0,.01,0)]
 		var gr:Array[float]=[.25,.19,.16,.09,.03]

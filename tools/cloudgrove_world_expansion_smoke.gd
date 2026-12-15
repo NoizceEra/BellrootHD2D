@@ -6,6 +6,7 @@ class Walker extends Node3D:
 class GameStub extends Node:
 	var player: Node3D
 	var flags: Dictionary = {"chests": []}
+	var world: Dictionary = {"region_stream":{"live":{}}}
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -43,7 +44,12 @@ func _run() -> void:
 			quit(1)
 			return
 		print("CLOUD_WORLD_PASS: enterable room and readable records " + id)
-	if CloudRealm.walkable(CloudRealm.CENTRE.x + 84, CloudRealm.CENTRE.z - 4):
+	# The old open-sky probe at (84,-4) now belongs to the Silverwind bridge.
+	if not CloudRealm.walkable(CloudRealm.CENTRE.x + 84, CloudRealm.CENTRE.z - 4):
+		push_error("CLOUD_WORLD_FAIL: Silverwind bridge disconnected")
+		quit(1)
+		return
+	if CloudRealm.walkable(CloudRealm.CENTRE.x + 84, CloudRealm.CENTRE.z + 4):
 		push_error("CLOUD_WORLD_FAIL: east outer edge became walkable")
 		quit(1)
 		return

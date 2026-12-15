@@ -1,0 +1,40 @@
+extends RefCounted
+## Scenic satellite islands, below all walkable routes. No new terrain authority.
+const Model=preload("res://scripts/lebellia_environment.gd")
+const ISLANDS=[
+	["seedfall","waterfall",Vector3(-19,-3.0,27),.95,0.0],
+	["pilgrim_bell","shrine",Vector3(13,-3.6,24),.9,.4],
+	["nursery_bloom","garden",Vector3(-43,-4.0,11),1.05,.2],
+	["silverwind_veil","waterfall",Vector3(115,-4.0,15),1.2,-.2],
+	["larkglass_bloom","garden",Vector3(131,-4.1,17),1.1,.3]
+]
+# Existing bridge indices, never alter rectangles or rails.
+const BRIDGE_INDICES=[0,3,7,8,13,14]
+static func dress(parent:Node3D,center:Vector3,bridges:Array,lite:bool)->void:
+	for i in ISLANDS.size():
+		if lite and i not in [0,2]:continue
+		var row:Array=ISLANDS[i]
+		var at:Vector3=center+row[2]
+		var n:=Model.prop(parent,"sky_"+str(row[1]),at,float(row[3]),float(row[4]),"sky_isles")
+		if n!=null:
+			n.remove_meta("capital_environment_id")
+			n.set_meta("sky_satellite",row[0])
+	for i in BRIDGE_INDICES.size():
+		if lite and i not in [0,5]:continue
+		var idx:int=BRIDGE_INDICES[i]
+		var r:Rect2=bridges[idx]
+		var mid:=r.get_center()
+		var along_x:=r.size.x>r.size.y
+		var at:=center+Vector3(mid.x,-.20,r.end.y+.04) if along_x else center+Vector3(r.position.x-.04,-.20,mid.y)
+		var n:=Model.prop(parent,"sky_swag",at,1.0,0.0 if along_x else -PI/2,"sky_isles")
+		if n!=null:
+			n.remove_meta("capital_environment_id")
+			n.set_meta("sky_bridge_swag",idx)
+
+## Preserve the cloud sea while leaving windows around authored satellite islands.
+static func cloud_gap(point:Vector2,radius:float,lite:bool)->bool:
+	for i in ISLANDS.size():
+		if lite and i not in [0,2]:continue
+		var at:Vector3=ISLANDS[i][2]
+		if point.distance_to(Vector2(at.x,at.z))<radius+3.2:return true
+	return false
