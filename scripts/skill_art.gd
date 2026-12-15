@@ -7,6 +7,8 @@ static func key(cls: String, id: String) -> String:
 	if owner.is_empty() or not raw.is_valid_int():
 		return "k_bolt"
 	var index:=int(raw)
+	var academy=preload("res://scripts/academy_arts.gd")
+	if academy.includes(index):return "k_"+str(academy.skill(index).kind)
 	var outer=preload("res://scripts/outer_mastery_arts.gd")
 	if index>=outer.FIRST and index<outer.END_INDEX:
 		var a:Dictionary=outer.skill(owner,index)

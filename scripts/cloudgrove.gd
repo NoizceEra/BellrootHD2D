@@ -23,6 +23,8 @@ const ISLES := [
 	Rect2(88, -14, 22, 22),  # Silverwind Gardens
 	Rect2(118, -12, 20, 20), # Larkglass Reach, new scenic island
 	Rect2(120,14,16,12), # Grand Academy island
+	Rect2(102,14,12,12), # Lenswright laboratory
+	Rect2(142,14,12,12), # Windscript scriptorium
 ]
 ## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
 const FRONTIER := Rect2(16, -74, 26, 24)
@@ -32,7 +34,7 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4)]
 ## The wild islands, north of the village and of the garden.
 const WILDS := [Rect2(118,-48,20,26),Rect2(138,-48,36,26),Rect2(138,-22,36,30),Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
@@ -259,6 +261,11 @@ static func build_steps(world: Node) -> Array[Callable]:
 		for x in [122.2,133.8]:
 			_tree(world,at.call(x,0,24),Color("c2dce8"))
 		_landmark_label(world,at.call(128,3.1,17.6),"Grand Academy of Wisdom")
+		var depth=preload("res://scripts/cloudgrove_academy_depth.gd")
+		for x in [108.0,148.0]:
+			_house(world,at.call(x,0,20.0),5.6,3.0,3.5,white,blue,gold)
+			depth.courtyard(world as Node3D,at.call(x,0,20.0))
+			_landmark_label(world,at.call(x,3.0,23.5),"Lenswright Laboratory" if x<128.0 else "Windscript Scriptorium")
 	)
 	steps.append(func():
 		preload("res://scripts/hinterland_scenery.gd").districts(world,"cloudgrove",CENTRE,preload("res://scripts/lite.gd").on())

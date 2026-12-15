@@ -2,6 +2,8 @@ extends RefCounted
 ## Buildings you can walk into. Each room sits far south of the map; its door stands out in the world.
 
 const LodgeLife := preload("res://scripts/lodge_life.gd")
+const AcademyArts := preload("res://scripts/academy_arts.gd")
+const AcademySkills := preload("res://scripts/skills.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -78,6 +80,8 @@ const LIST := {
 	"lebellia_observatory":{"name":"Northwatch Observatory","kind":"civic","door":Vector3(393,0,-55.6),"streamed_door":true,"capital_local":true},
 	"lebellia_posthouse":{"name":"Wayfarer Posthouse","kind":"civic","door":Vector3(407,0,48.9),"streamed_door":true,"capital_local":true},
 	"cloudgrove_academy":{"name":"Grand Academy of Wisdom","kind":"academy","door":Vector3(158,0,-147.1)},
+	"cloudgrove_laboratory":{"name":"Lenswright Laboratory","kind":"academy_depth","door":Vector3(138,0,-148.3)},
+	"cloudgrove_scriptorium":{"name":"Windscript Scriptorium","kind":"academy_depth","door":Vector3(178,0,-148.3)},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -265,6 +269,8 @@ static func action(game: Node) -> Array:
 		return ["capital_host", inside]
 	if Residents.RESIDENTS.has(inside) and p.distance_to(Residents.spot(centre(inside)))<1.25:
 		return ["resident_request",inside]
+	if AcademyArts.lesson(inside)>=0 and p.distance_to(inspect_spot(inside))<1.25:
+		return ["academy_study",inside]
 	if INSCRIPTIONS.has(inside) and p.distance_to(inspect_spot(inside)) < 1.55:
 		return ["inspect", inside]
 	if LIST[inside].has("chimes") and not inside in game.flags.chests and p.distance_to(chest_spot(inside)) < 1.8:
@@ -277,6 +283,9 @@ static func prompt(game: Node) -> String:
 	var a := action(game)
 	if a.is_empty():
 		return ""
+	if a[0]=="academy_study":
+		var i:=AcademyArts.lesson(a[1])
+		return "[E]  Read lesson: "+str(AcademyArts.skill(i).name) if AcademySkills.knows(game.player.build(),str(i)) else "[E]  Study "+str(AcademyArts.skill(i).name)+" (1 skill point)"
 	if a[0]=="bark_enter":return "[E]  Enter "+LIST[a[1]].name
 	if a[0]=="bark_exit":return "[E]  Return to "+LIST[Bark.ROOMS[a[1]].links[a[2]]].name
 	if a[0]=="bark_gather":return "[E]  Gather "+Ecology.resource_name(a[1],a[2])
@@ -307,6 +316,31 @@ static func interact(game: Node) -> bool:
 	if a[0]!="enter":
 		game.world.room_stream.update(game.player.global_position)
 	match a[0]:
+		"academy_study":
+			var i:=AcademyArts.lesson(id)
+			var lore:String=AcademyArts.LORE[i-AcademyArts.FIRST]
+			var p:Node=game.player
+			var b:Dictionary=p.build()
+			if AcademySkills.knows(b,str(i)):
+				game.say(lore)
+				return true
+			if game.in_combat():
+				game._deny("Cannot study while in combat")
+				return true
+			var presence:Node=game.shared_presence
+			if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
+				game._deny("Academy training is currently solo-only.")
+				return true
+			var old:Array=b.get("learned",[]).duplicate()
+			if not AcademyArts.grant(b,p.level,i,AcademySkills.points(b,p.level)):
+				game.say(lore+" Study requires level "+str(AcademySkills.unlock_level(str(i)))+" and one available skill point.")
+				return true
+			if not game.save_game():
+				b.learned=old
+				game._deny("Lesson could not be saved.")
+				return true
+			game.say(lore+" Learned "+str(AcademyArts.skill(i).name)+". Equip it in Skills.")
+			return true
 		"bark_gather":
 			return Ecology.gather(game,id,a[2],centre(id))
 		"bark_trade":
@@ -579,9 +613,22 @@ static func _room(world: Node, id: String) -> void:
 			for n in 4:
 				world._box(c + Vector3(x - 0.45 + n * 0.3, 1.22, -D / 2.0 + 0.3), Vector3(0.18, 0.3, 0.18), world._glow([Color("e0506a"), Color("50a0e0"), Color("e0c050"), Color("60c080")][n], 0.5))
 
+	if AcademyArts.lesson(id)>=0:
+		var art_id:=AcademyArts.lesson(id)
+		var study_label:=Label3D.new()
+		study_label.text=str(AcademyArts.skill(art_id).name)+" | Study at level "+str(AcademySkills.unlock_level(str(art_id)))
+		study_label.font_size=26
+		study_label.pixel_size=.0048
+		study_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		study_label.modulate=Color("ffe4a6")
+		study_label.position=inspect_spot(id)+Vector3(0,1.6,0)
+		study_label.visibility_range_end=7.5
+		world.add_child(study_label)
 	match kind:
 		"academy":
 			preload("res://scripts/cloudgrove_academy.gd").furnish(world as Node3D,c)
+		"academy_depth":
+			preload("res://scripts/cloudgrove_academy_depth.gd").furnish(world as Node3D,id,c)
 		"inn", "lodge":
 			for n in (3 if kind == "inn" else 1):
 				var bed := c + Vector3(-W / 2.0 + 1.1 + n * 1.5, 0, -D / 2.0 + 1.5)

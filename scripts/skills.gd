@@ -10,6 +10,7 @@ const BranchMastery := preload("res://scripts/branch_mastery.gd")
 const AdvancedArts := preload("res://scripts/advanced_arts.gd")
 const OuterArts := preload("res://scripts/outer_mastery_arts.gd")
 const FrontierArts := preload("res://scripts/frontier_techniques.gd")
+const AcademyArts := preload("res://scripts/academy_arts.gd")
 const LEVEL_CAP := 100
 # Preserve original 1–50 progression. Beyond 50, stats grow more slowly
 # and the extra points emphasize build variety rather than unchecked power.
@@ -186,6 +187,7 @@ static func base(cls: String, id: String) -> Dictionary:
 	var i := index(id)
 	if i < 0 or not KITS.has(from):
 		return {}
+	if AcademyArts.includes(i):return AcademyArts.skill(i) if id==str(i) else {}
 	if FrontierArts.includes(i):return FrontierArts.skill(from,i)
 	if i>=OuterArts.FIRST:return OuterArts.skill(from,i)
 	if i >= Paths.EXTRA_BASE_FIRST and i < Paths.EXTRA_ADVANCEMENT_FIRST:
@@ -196,6 +198,7 @@ static func base(cls: String, id: String) -> Dictionary:
 
 static func unlock_level(id: String) -> int:
 	var i := index(id)
+	if AcademyArts.includes(i):return AcademyArts.LEVELS[i-AcademyArts.FIRST] if id==str(i) else LEVEL_CAP+1
 	if FrontierArts.includes(i):return FrontierArts.LEVELS[i-FrontierArts.FIRST]
 	if i>=OuterArts.FIRST and i<OuterArts.END_INDEX:return OuterArts.LEVELS[i-OuterArts.FIRST]
 	if i < 0 or i >= Paths.END_INDEX:
@@ -210,6 +213,7 @@ static func unlock_level(id: String) -> int:
 
 static func knows(build: Dictionary, id: String) -> bool:
 	var i := index(id)
+	if AcademyArts.includes(i):return id==str(i) and id in build.get("learned",[])
 	if FrontierArts.includes(i):
 		if ":" not in id:return id==str(i)
 		return KITS.has(origin("",id)) and id==origin("",id)+":"+str(i) and id in build.get("learned",[])
