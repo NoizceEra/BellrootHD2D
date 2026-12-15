@@ -26,7 +26,7 @@ func run()->void:
 			check(model.find_children("*","CollisionObject3D",true,false).is_empty(),"no new collision")
 		var people:=Kit.populate(host,C.CENTRE,lite)
 		people.set_process(false)
-		check(people.actors.size()==(3 if lite else 6),"population budget")
+		check(people.actors.size()==(4 if lite else 8),"population budget")
 		var positions:Array=[]
 		for actor in people.actors:
 			positions.append(actor.position)

@@ -9,7 +9,9 @@ const RESIDENTS=[
 	["Bell attendant","roam_owl_archivist",Vector3(44.5,0,.45)],
 	["Sky pilgrim","roam_var_turtle_ivory",Vector3(55.5,0,.45)],
 	["Silverwind gardener","roam_var_owl_russet",Vector3(93.3,0,5.5)],
-	["Visiting archivist","roam_owl_wayfinder",Vector3(103.8,0,5.5)]
+	["Visiting archivist","roam_owl_wayfinder",Vector3(103.8,0,5.5)],
+	["Larkglass sage","roam_var_turtle_ivory",Vector3(123.1,0,1.2)],
+	["Chart apprentice","roam_var_owl_barn",Vector3(131.1,0,1.2)]
 ]
 var source:WeakRef
 var actors:Array[Sprite3D]=[]

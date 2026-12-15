@@ -1,0 +1,116 @@
+[
+  {
+    "id": "citadel_cliff_crown",
+    "triangles": 1652,
+    "bounds_xyz": [
+      [
+        -0.469,
+        0.485
+      ],
+      [
+        -0.488,
+        0.454
+      ],
+      [
+        -6.288,
+        -0.02
+      ]
+    ],
+    "bytes": 160160
+  },
+  {
+    "id": "citadel_cliff_garden",
+    "triangles": 1372,
+    "bounds_xyz": [
+      [
+        -0.478,
+        0.485
+      ],
+      [
+        -0.47,
+        0.5
+      ],
+      [
+        -6.288,
+        -0.02
+      ]
+    ],
+    "bytes": 153208
+  },
+  {
+    "id": "citadel_archive_spire",
+    "triangles": 1124,
+    "bounds_xyz": [
+      [
+        -1.4,
+        1.4
+      ],
+      [
+        -1.4,
+        1.4
+      ],
+      [
+        0.0,
+        4.56
+      ]
+    ],
+    "bytes": 109444
+  },
+  {
+    "id": "citadel_wisdom_tablet",
+    "triangles": 1848,
+    "bounds_xyz": [
+      [
+        -0.7,
+        0.7
+      ],
+      [
+        -0.36,
+        0.36
+      ],
+      [
+        0.0,
+        1.66
+      ]
+    ],
+    "bytes": 175396
+  },
+  {
+    "id": "citadel_scholar_desk",
+    "triangles": 1308,
+    "bounds_xyz": [
+      [
+        -0.59,
+        0.59
+      ],
+      [
+        -0.358,
+        0.325
+      ],
+      [
+        0.0,
+        1.072
+      ]
+    ],
+    "bytes": 126132
+  },
+  {
+    "id": "citadel_wisdom_terrace",
+    "triangles": 3232,
+    "bounds_xyz": [
+      [
+        -1.565,
+        1.565
+      ],
+      [
+        -0.495,
+        0.495
+      ],
+      [
+        0.0,
+        0.907
+      ]
+    ],
+    "bytes": 381348
+  }
+]

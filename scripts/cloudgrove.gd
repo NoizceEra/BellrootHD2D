@@ -1,6 +1,7 @@
 extends RefCounted
 ## Cloudgrove: the sky kingdom that drifted from the trunk. It sits far north of the map and is reached by seed-pod.
 
+const Citadel=preload("res://scripts/cloudgrove_citadel.gd")
 const Celestial=preload("res://scripts/cloudgrove_celestial.gd")
 const CENTRE := Vector3(30, 0, -170)
 const NAME := "Cloudgrove"
@@ -115,12 +116,13 @@ static func build_steps(world: Node) -> Array[Callable]:
 	var steps: Array[Callable]=[]
 	steps.append(func():
 		# ground, rock underneath, and a cloud sea far below
-		for r in ISLES:
+		for index in ISLES.size():
+			var r:Rect2=ISLES[index]
 			var mid: Vector2 = r.get_center()
 			world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), grass)
-			var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
-			rock.scale = Vector3(r.size.x, 1.0, r.size.y)
-			rock.scale *= Vector3(0.9, 1.0, 0.9)
+			if Citadel.foundation(world as Node3D,CENTRE,r,index)==null:
+				var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
+				rock.scale = Vector3(r.size.x*.9, 1.0, r.size.y*.9)
 		var wild: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("6c8aa8"), "", 34))
 		var verge: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("7386b4"), "", 43))
 		for r in WILDS:
@@ -174,6 +176,7 @@ static func build_steps(world: Node) -> Array[Callable]:
 	steps.append(func():
 		# the palace, with two towers behind the Skyhall door
 		_house(world, at.call(0, 0, -30.9), 8.0, 3.4, 3.6, white, blue, gold)
+		Citadel.archive(world as Node3D,CENTRE)
 		for side in [-1.0, 1.0]:
 			_tower(world, at.call(side * 6.0, 0, -30.9), 6.0, white, blue, gold)
 			world._box(at.call(side * 2.2, 1.9, -29.1), Vector3(0.6, 1.8, 0.08), world._glow(Color("5a8cff"), 0.9))
@@ -234,7 +237,8 @@ static func build_steps(world: Node) -> Array[Callable]:
 		for p in [Vector2(121,-9),Vector2(135,-9),Vector2(122,5),Vector2(135,5)]:
 			_tree(world,at.call(p.x,0,p.y),Color("bbd8df"))
 		for x in [124.0,132.0]:
-			world._box(at.call(x,.22,1.2),Vector3(1.65,.44,.6),m.wood)
+			if Citadel.prop(world as Node3D,"scholar_desk",at.call(x,0,1.2),Vector3(1.0,.9,.82))==null:
+				world._box(at.call(x,.22,1.2),Vector3(1.65,.44,.6),m.wood)
 			world._cyl(at.call(x,.73,2.0),.19,.34,.42,gold,8)
 		var posts:Material=white
 		for x in [126.0,130.0]:
@@ -243,6 +247,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 		world._box(at.call(128,1.82,-8),Vector3(4.35,.12,.18),blue)
 		for x in [126.8,128.0,129.2]:
 			world._cyl(at.call(x,1.46,-8),.07,.16,.32,gold,8)
+		for x in [124.0,132.0]:
+			Citadel.prop(world as Node3D,"wisdom_terrace",at.call(x,0,3.6))
+		Citadel.prop(world as Node3D,"wisdom_tablet",at.call(128,0,-8.6),Vector3(.8,.75,.8))
 		_landmark_label(world,at.call(128,2.0,-7),"Larkglass Reach")
 	)
 	steps.append(func():
