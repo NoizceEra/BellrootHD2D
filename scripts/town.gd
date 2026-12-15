@@ -15,6 +15,7 @@ const REACH := 2.1
 ## stay where players expect to find them; roamers have different paces and rests.
 const WALKS := {
 	# Short local walks for scholars on the open Larkglass deck.
+	"sky-royal-ceris":{"speed":.56,"start":2.4,"rests":[3.0,2.6,3.1],"points":[Vector3(278,0,-145.1),Vector3(277,0,-145.1)]},
 	"sky-harbor-soren":{"speed":.66,"start":1.6,"rests":[2.5,3.0,2.2],"points":[Vector3(240,0,-145.5),Vector3(240,0,-147.0)]},
 	"sky-harbor-elara":{"speed":.52,"start":2.8,"rests":[3.1,2.8,2.6],"points":[Vector3(252,0,-145.5),Vector3(252,0,-147.0)]},
 	"sky-aerie-maris":{"speed":.55,"start":1.1,"rests":[3.0,2.5,3.0],"points":[Vector3(217,0,-145.2),Vector3(217,0,-146.6)]},
