@@ -486,6 +486,11 @@ func _ability_detail(detail: VBoxContainer, build: Dictionary, level: int) -> vo
 		var why:String=orders.requirements(build,p.class_id,level)
 		if not orders.certified(build,p.class_id) and not why.is_empty():_text(detail,why,13,Color("c8c4dc"),260.0)
 		_text(detail,"Hall of the Five Orders commission: "+orders.recipe_text(p.class_id),13,Color("c8c4dc"),260.0)
+	if Skills.index(id)==Skills.AcademyArts.Grandmaster.ID:
+		var grand=preload("res://scripts/grandmaster_trial.gd")
+		_text(detail,"Grandmaster Sanctum | Level 80",15,Color("ffe9a8"),260.0)
+		_text(detail,"Complete Astral mastery, then defeat three constructs in sequence.",13,Color("c8c4dc"),260.0)
+		_text(detail,"Constructs defeated: "+str(grand.progress(game.flags,p.class_id))+"/3",13,Color("c8c4dc"),260.0)
 	var rank:=int(build.ranks.get(id,0))
 	if locked:
 		_text(detail,"Unlocks at level %d." % Skills.unlock_level(id),15,Color("ff9a7a"))
