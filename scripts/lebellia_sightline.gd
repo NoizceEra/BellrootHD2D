@@ -41,8 +41,11 @@ var source:Sprite3D
 var hero:Node3D
 var shown_texture:Texture2D
 
+static var _city:GDScript
+
 static func covers(p:Vector3)->bool:
-	return load("res://scripts/lebellia.gd").holds(p) or Outskirts.at(p)!="" or Ring.at(p)!=""
+	if _city==null:_city=load("res://scripts/lebellia.gd")
+	return _city.holds(p) or Outskirts.at(p)!="" or Ring.at(p)!=""
 
 static func attach(world:Node)->void:
 	if not is_instance_valid(world.game) or not is_instance_valid(world.game.player):return

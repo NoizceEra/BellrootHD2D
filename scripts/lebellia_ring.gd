@@ -35,7 +35,8 @@ static func gate(id:String,side:int)->Vector3:
 static func citizen(id:String)->Vector3:return DATA[id][1]+Vector3(-4,0,6)
 static func inner_gate(id:String)->Vector3:return DATA[id][1]+Vector3(0,0,13)
 static func arrival(id:String,side:int)->Vector3:
-	if id=="lebellia_rootwalk":return gate(id,side)+Vector3(0,0,-side*2.4)
+	# The lodge hall stands 3 to 9 units in from the north gate; land beyond its front wall.
+	if id=="lebellia_rootwalk":return gate(id,side)+Vector3(0,0,-side*7.0)
 	return gate(id,side)+Vector3(-side*2.4,0,0)
 static func target(p:Vector3)->Dictionary:
 	for id in CITY_GATES:
