@@ -51,8 +51,25 @@ func _run() -> void:
 	check(City.interact(game), "Portal reentry succeeds")
 	await process_frame
 	await process_frame
-	check(arrival.mode == "capital", "Every gate entry can replay")
+	check(not arrival.locked(), "Film does not replay on a second visit")
+	check(game.load_game() and game.flags.get("lebellia_intro_seen", false), "Seen flag survives the save")
+	game.flags.erase("lebellia_intro_seen")
+	game.flags.discovered_regions.erase("Lebellia")
+	game.player.global_position = Vector3.ZERO
+	arrival.begin_play(false, game.arrival_enabled())
+	await process_frame
+	game.player.global_position = City.GATE
+	await process_frame
+	check(City.interact(game), "First visit on an unseen save")
+	await process_frame
+	await process_frame
+	check(arrival.mode == "capital", "Unseen save gets the film")
 	arrival.film.finished.emit()
 	check(not arrival.locked() and not arrival.film.visible, "Completion closes video")
+	game.flags.erase("lebellia_intro_seen")
+	game.flags.discovered_regions.append("Lebellia")
+	game.player.global_position = Vector3.ZERO
+	arrival.begin_play(false, game.arrival_enabled())
+	check(game.flags.get("lebellia_intro_seen", false), "Earlier visitors are not shown the film again")
 	print("Capital arrival failures: ", failures)
 	quit(failures)
