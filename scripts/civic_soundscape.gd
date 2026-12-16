@@ -11,6 +11,7 @@ var cache:Dictionary={}
 var emitted:=0
 func _ready()->void:
 	name="CivicSoundscape"
+	bus="Ambience"
 	unit_size=8.0
 	max_distance=24.0
 	attenuation_model=AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE

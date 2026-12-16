@@ -87,6 +87,8 @@ func facing_vector() -> Vector3:
 
 ## Columns: idle 0-3, walk 4-9, attack 10-13, hurt 14.
 func animate(delta: float, moving: bool, rate := 8.0) -> void:
+	if pose_held():
+		return
 	anim_time += delta * (rate * 1.3 if moving else 3.0)
 	var col := 4 + int(anim_time) % 6 if moving else int(anim_time) % 4
 	if attack_pose > 0.0:

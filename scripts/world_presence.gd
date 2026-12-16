@@ -1913,6 +1913,7 @@ func _qa_process(delta:float)->void:
 	var direction:Vector2=game.player.forced_input
 	if direction==Vector2.ZERO and not game.input_locked():
 		direction=Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+		if direction==Vector2.ZERO:direction=preload("res://scripts/gamepad.gd").move()
 		if direction==Vector2.ZERO:direction=game.player.touch_input
 	if game.input_locked() or (qa_vault_enabled and qa_vault_vitals.get("downed",false)):direction=Vector2.ZERO
 	if qa_vault_enabled and qa_region=="underroot_vault" and direction==Vector2.ZERO and Time.get_ticks_msec()>=qa_vault_refresh_at:

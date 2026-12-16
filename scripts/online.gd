@@ -319,6 +319,8 @@ func _process(delta: float) -> void:
 			float(not typing and (Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))) - float(not typing and (Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))),
 			float(not typing and (Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))) - float(not typing and (Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
 		).normalized()
+		if d == Vector2.ZERO and not typing:
+			d = preload("res://scripts/gamepad.gd").move().normalized()
 		seq += 1
 		_send({"type": "input", "seq": seq, "dx": d.x, "dz": d.y})
 

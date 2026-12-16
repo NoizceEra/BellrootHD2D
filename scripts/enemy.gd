@@ -325,7 +325,7 @@ func _physics_process(delta: float) -> void:
 		facing = Pixel.dir_from(Vector2(to_target.x, to_target.z))
 	elif moving:
 		facing = Pixel.dir_from(Vector2(velocity.x, velocity.z))
-	if not frozen:
+	if not frozen and not pose_held():
 		sprite.texture = frame_of(visual_kind, facing, col)
 	sprite.position.y = fly + (sin(anim * 3.0) * 0.12 if fly > 0.0 and not frozen else 0.0)
 	var selected: bool = game.target == self

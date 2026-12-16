@@ -5,6 +5,7 @@ const Paths := preload("res://scripts/paths.gd")
 const Skills := preload("res://scripts/skills.gd")
 const FieldWardrobe := preload("res://scripts/field_wardrobe.gd")
 const Items := preload("res://scripts/items.gd")
+const Gamepad := preload("res://scripts/gamepad.gd")
 
 const SPEED := 4.0
 
@@ -246,14 +247,16 @@ func _physics_process(delta: float) -> void:
 	if since_hurt > 5.0:
 		hp = minf(max_hp, hp + max_hp * 0.05 * delta)
 	var input := forced_input
+	var stick := Vector2.ZERO
 	if input == Vector2.ZERO and not game.input_locked():
 		var x := float(_held(KEY_D, KEY_RIGHT)) - float(_held(KEY_A, KEY_LEFT))
 		var y := float(_held(KEY_S, KEY_DOWN)) - float(_held(KEY_W, KEY_UP))
 		input = Vector2(x, y)
 		if input == Vector2.ZERO:
-			input = touch_input
+			stick = Gamepad.move()
+			input = stick if stick != Vector2.ZERO else touch_input
 	input = input.limit_length(1.0)
-	var run := 1.55 if Input.is_physical_key_pressed(KEY_SHIFT) or touch_input.length() > 0.98 else 1.0
+	var run := 1.55 if Input.is_physical_key_pressed(KEY_SHIFT) or touch_input.length() > 0.98 or stick.length() > 0.98 else 1.0
 	velocity = Vector3(input.x, 0, input.y) * SPEED * run * speed_mult() * (1.2 if talent("fleet") > 0 else 1.0) * game.chorling_speed() * (1.0 + bonus("speed"))
 	if not can_act():
 		velocity = Vector3.ZERO

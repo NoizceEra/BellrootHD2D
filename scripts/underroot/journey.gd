@@ -41,6 +41,8 @@ func start(flags:Dictionary,low_detail:bool=false)->bool:
 	Props.mesh(actor,skin,Vector3.ZERO,Props.material(Color("#d5c278")))
 	add_child(actor)
 	sound=AudioStreamPlayer.new()
+	preload("res://scripts/sfx.gd").ensure_buses()
+	sound.bus="Music"
 	var stream:=AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path("res://art/underroot/quiet_roots.ogg"))
 	if stream!=null:
 		stream.loop=true

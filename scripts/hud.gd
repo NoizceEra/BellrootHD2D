@@ -73,6 +73,8 @@ var toast_panel: PanelContainer
 var banner_box: VBoxContainer
 var banner_title: Label
 var banner_sub: Label
+var help_keys: Label
+var help_pad: Label
 var help_panel: PanelContainer
 var skill_panel: PanelContainer
 var windows: PanelContainer
@@ -687,7 +689,7 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	cool.add_theme_color_override("font_shadow_color", Color("251d20"))
 	cool.add_theme_constant_override("shadow_offset_x", 1)
 	cool.add_theme_constant_override("shadow_offset_y", 2)
-	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px}
+	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px, "cap": cap, "key": key}
 
 func _build_bottom() -> void:
 	dock = _panel(12, "bloom_belt")
@@ -788,7 +790,12 @@ func _build_overlays() -> void:
 	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
 	dialog_panel.visible = false
 	help_panel = _panel(22)
-	_label(help_panel, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nR F G    drink potions\nEsc    close / pause\nTouch: left stick moves, buttons on the right act, tap a foe to target. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	var help_row := HBoxContainer.new()
+	help_row.add_theme_constant_override("separation", 28)
+	help_panel.add_child(help_row)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nR F G    drink potions\nEsc    close / pause\nTouch: left stick moves, buttons on the right act, tap a foe to target. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
+	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
 	help_panel.visible = false
 	help_panel.gui_input.connect(func(ev):
@@ -1073,15 +1080,17 @@ func _build_pause() -> void:
 	vol.value = game.options.volume
 	vol.custom_minimum_size = Vector2(260, 20)
 	vol.value_changed.connect(func(x):
-		game.options.volume = x
-		game.apply_options())
+		game.set_audio_option("volume", x))
 	pv.add_child(vol)
 	for opt in [["music", "Music"], ["shake", "Screen shake"], ["numbers", "Damage numbers"]]:
 		var cb := CheckButton.new()
 		cb.text = opt[1]
 		cb.button_pressed = game.options[opt[0]]
-		cb.focus_mode = Control.FOCUS_NONE
+		cb.focus_mode = Control.FOCUS_ALL
 		cb.toggled.connect(func(on):
+			if opt[0] == "music":
+				game.set_audio_option("music", on)
+				return
 			game.options[opt[0]] = on
 			game.apply_options())
 		pv.add_child(cb)
@@ -1543,7 +1552,7 @@ func refresh(delta: float) -> void:
 	else:
 		_set_bar(xp_bar, p.xp, p.xp_needed(), "XP %d / %d" % [p.xp, p.xp_needed()])
 	var free: int = SkillPanel.Skills.points(p.build(), p.level)
-	points_label.text = "%d skill point%s  -  %s" % [free, "" if free == 1 else "s", "open the menu" if touch.active else "press K"] if free > 0 and prompt.text == "" and not tooltip.visible and not blocking() and not bigmap.visible and not windows.visible and not help_panel.visible else ""
+	points_label.text = "%d skill point%s  -  %s" % [free, "" if free == 1 else "s", "open the menu" if touch.active else ("press View" if is_instance_valid(game.gamepad) and game.gamepad.pad_active else "press K")] if free > 0 and prompt.text == "" and not tooltip.visible and not blocking() and not bigmap.visible and not windows.visible and not help_panel.visible else ""
 	_refresh_weather()
 	var party: Array = game.allies.filter(func(a): return a.recruited)
 	for i in party_frames.size():
@@ -1627,8 +1636,20 @@ func refresh(delta: float) -> void:
 		prompt_held = false
 		prompt_now = game.nearby_prompt()
 	prompt.text = prompt_now
+	var pad: bool = is_instance_valid(game.gamepad) and game.gamepad.pad_active
 	if touch.active:
 		prompt.text = prompt.text.replace("[E]  ", "")
+	elif pad:
+		prompt.text = prompt.text.replace("[E]", "(A)")
+		dodge_label.text = dodge_label.text.replace("Space", "(B)")
+	help_keys.visible = not pad
+	help_pad.visible = pad
+	for i in slots.size():
+		slots[i].cap.text = game.gamepad.SLOT_GLYPHS[i] if pad else slots[i].key
+	for i in quick_slots.size():
+		quick_slots[i].cap.text = game.gamepad.QUICK_GLYPHS[i] if pad else quick_slots[i].key
+	if dialog_panel.visible and not touch.active:
+		dialog_continue.text = "Continue  (A)" if pad else "Continue  [E]"
 	prompt_panel.visible = prompt.text != "" and not blocking()
 	toast_time -= delta
 	toast_panel.visible = toast_time > 0.0

@@ -23,6 +23,31 @@ var burn_tick := 0.0
 var sprite_scale := 1.0
 var flash := 0.0
 var attack_pose := 0.0
+## Hit pause: this actor's drawn pose freezes for a moment. Simulation and time scale run on.
+var hold := 0.0
+var _hold_rest := 0.0
+var _hold_drawn := false
+
+const HIT_HOLD := 0.055
+const HEAVY_HOLD := 0.09
+## Breathing space after a hold, so rapid hits cannot freeze an actor solid.
+const HOLD_GAP := 0.15
+
+func hit_hold(seconds: float) -> void:
+	if _hold_rest > 0.0 or (is_instance_valid(game) and bool(game.options.get("reduced_motion", false))):
+		return
+	hold = seconds
+	_hold_rest = seconds + HOLD_GAP
+	_hold_drawn = false
+
+## True while the current sprite frame should stay. The first held tick still draws, so the struck pose shows.
+func pose_held() -> bool:
+	if hold <= 0.0:
+		return false
+	if not _hold_drawn:
+		_hold_drawn = true
+		return false
+	return true
 
 static func setup_sprite(s: Sprite3D, texture: Texture2D) -> void:
 	s.texture = texture
@@ -97,6 +122,12 @@ func take_damage(amount: float, source_element: String, source: Node = null) -> 
 	game.float_text(global_position + Vector3(0, plate.position.y - 0.3, 0), str(roundi(dealt)) + tag,
 		Data.COLORS[source_element] if team == "foe" else Color("ff5a5a"), 1.4 if tag.ends_with("!") else 1.0)
 	on_hurt(source)
+	# Direct hits only: damage over time has no source and never pauses anyone.
+	if source != null and dealt > 0.0:
+		var weight := HEAVY_HOLD if hp <= 0.0 or tag.ends_with("!") else HIT_HOLD
+		hit_hold(weight)
+		if source != self and source.has_method("hit_hold"):
+			source.hit_hold(weight)
 	if hp <= 0.0 and not cheat_death():
 		hp = 0.0
 		alive = false
@@ -129,7 +160,10 @@ func tick_statuses(delta: float) -> void:
 		statuses[s] -= delta
 		if statuses[s] <= 0.0:
 			statuses.erase(s)
-	flash = maxf(0.0, flash - delta)
+	if hold <= 0.0:
+		flash = maxf(0.0, flash - delta)
+	hold = maxf(0.0, hold - delta)
+	_hold_rest = maxf(0.0, _hold_rest - delta)
 	attack_pose = maxf(0.0, attack_pose - delta)
 	var tint := base_tint
 	if has_status("freeze"):

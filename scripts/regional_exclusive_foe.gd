@@ -150,7 +150,7 @@ func _update_visual() -> void:
 		col = 14
 	elif recover_time > 0.0:
 		col = 13
-	if not has_status("freeze"):
+	if not has_status("freeze") and not pose_held():
 		sprite.texture = frame_of(visual_kind, facing, col)
 	sprite.position.y = 0.0 if fly <= 0.0 or recover_time > 0.0 else fly + sin(anim * 3.0) * .09
 	if strike_time > 0.0 and profile.pattern in ["wake", "rake", "dash"]:

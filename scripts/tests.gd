@@ -24,6 +24,182 @@ func walk(from: Vector3, input: Vector2, seconds: float) -> Vector3:
 	p.forced_input = Vector2.ZERO
 	return p.position
 
+func frames(count: int) -> void:
+	for i in count:
+		await world.get_tree().process_frame
+
+func pad_button(button: JoyButton) -> void:
+	for down in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = down
+		Input.parse_input_event(event)
+		await frames(2)
+
+func pad_axis(axis: JoyAxis, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+	await frames(2)
+
+func key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
+	await frames(2)
+
+func gamepad_checks() -> void:
+	var p: Node = game.player
+	var hud: Node = game.hud
+	var pad: Node = game.gamepad
+	var win: Node = hud.windows
+	hud.close_menus()
+	var accept := InputEventJoypadButton.new()
+	accept.button_index = JOY_BUTTON_A
+	accept.pressed = true
+	check(InputMap.event_is_action(accept, "ui_accept"), "controller A confirms in menus")
+
+	p.position = Vector3(0, 0, 2)
+	await pad_axis(JOY_AXIS_LEFT_X, 0.15)
+	check(pad.move() == Vector2.ZERO, "stick drift stays inside the deadzone")
+	await pad_axis(JOY_AXIS_LEFT_X, 1.0)
+	await wait(0.4)
+	await pad_axis(JOY_AXIS_LEFT_X, 0.0)
+	check(p.position.x > 0.8 and pad.pad_active, "left stick walks the frog")
+	p.position = Vector3(0, 0, 2)
+	await key(KEY_D, true)
+	await wait(0.4)
+	await key(KEY_D, false)
+	check(p.position.x > 0.8 and not pad.pad_active, "keyboard still walks and takes the hints back")
+
+	p.position = game.villager.position + Vector3(0, 0, 1.0)
+	p.dodge_cd = 0.0
+	await pad_button(JOY_BUTTON_B)
+	check(p.dodge_cd > 0.0, "controller B dodges")
+	await wait(0.4)
+	p.position = game.villager.position + Vector3(0, 0, 1.0)
+	await frames(2)
+	check(hud.prompt.text.begins_with("(A)"), "the interact prompt names the controller button")
+	await pad_button(JOY_BUTTON_A)
+	check(hud.dialog_panel.visible, "controller A talks")
+	check(world.get_viewport().gui_get_focus_owner() == hud.dialog_continue, "a dialog focuses Continue")
+	await pad_button(JOY_BUTTON_A)
+	check(not hud.dialog_panel.visible, "controller A closes the dialog")
+
+	await pad_button(JOY_BUTTON_BACK)
+	var focus: Control = world.get_viewport().gui_get_focus_owner()
+	check(win.visible and win.mode == "bag" and focus != null and win.is_ancestor_of(focus), "View opens the bag with a focused button")
+	await pad_button(JOY_BUTTON_RIGHT_SHOULDER)
+	check(win.mode != "bag" or not win.visible, "RB turns the menu page")
+	await pad_button(JOY_BUTTON_B)
+	if hud.skill_panel.visible or win.visible or hud.bigmap.visible:
+		await pad_button(JOY_BUTTON_BACK)
+	check(not win.visible and not hud.skill_panel.visible and not hud.bigmap.visible, "the controller closes menus")
+
+	await pad_button(JOY_BUTTON_START)
+	focus = world.get_viewport().gui_get_focus_owner()
+	check(hud.pause_menu.visible and focus != null and hud.pause_menu.is_ancestor_of(focus), "Start pauses with a focused button")
+	await pad_button(JOY_BUTTON_DPAD_DOWN)
+	check(world.get_viewport().gui_get_focus_owner() != focus, "the d-pad moves menu focus")
+	await pad_button(JOY_BUTTON_START)
+	check(not hud.pause_menu.visible and not world.get_tree().paused, "Start resumes")
+
+	var foe: Node = game.enemies[0]
+	var mode: int = foe.process_mode
+	var home: Vector3 = foe.global_position
+	foe.process_mode = Node.PROCESS_MODE_DISABLED
+	foe.reset()
+	foe.global_position = p.global_position + Vector3(1.2, 0, 0)
+	game.target = foe
+	p.mana = p.max_mana
+	p.cooldowns[0] = 0.0
+	await pad_button(JOY_BUTTON_X)
+	check(p.cooldowns[0] > 0.0, "controller X casts the first skill")
+	await wait(0.5)
+	foe.reset()
+	foe.global_position = home
+	foe.process_mode = mode
+	game.target = null
+	await key(KEY_SHIFT, true)
+	await key(KEY_SHIFT, false)
+
+func combat_feel_checks() -> void:
+	var Feel = preload("res://scripts/camera_feel.gd")
+	var smooth := true
+	var moved := 0.0
+	var last: Vector2 = Feel.offset(0.0, 0.5)
+	for i in range(1, 120):
+		var at: Vector2 = Feel.offset(i / 60.0, 0.5)
+		smooth = smooth and at.distance_to(last) < 0.2 and at.length() < 0.5
+		moved += at.distance_to(last)
+		last = at
+	check(smooth and moved > 0.5, "screen shake moves smoothly and stays small")
+	check(Feel.offset(1.0, 0.1).length() < Feel.offset(1.0, 0.5).length() and Feel.offset(1.0, 0.0) == Vector2.ZERO, "shake scales with trauma and ends at rest")
+	var p: Node = game.player
+	var foe: Node = game.enemies[0]
+	var mode: int = foe.process_mode
+	foe.process_mode = Node.PROCESS_MODE_DISABLED
+	foe.reset()
+	p.tick_statuses(1.0)
+	foe.tick_statuses(1.0)
+	foe.take_damage(1.0, "none", p)
+	check(foe.hold > 0.0 and p.hold > 0.0 and foe.hold < 0.1 and is_equal_approx(Engine.time_scale, 1.0), "a hit briefly holds both poses without slowing time")
+	check(not foe.pose_held() and foe.pose_held(), "the struck pose is drawn once, then held")
+	foe.tick_statuses(0.1)
+	p.tick_statuses(0.1)
+	check(foe.hold == 0.0 and not foe.pose_held(), "the hit pause ends on its own")
+	foe.take_damage(1.0, "none", p)
+	check(foe.hold == 0.0, "rapid hits cannot chain the pause")
+	foe.tick_statuses(1.0)
+	p.tick_statuses(1.0)
+	foe.take_damage(1.0, "none")
+	check(foe.hold == 0.0, "damage over time does not pause")
+	game.options.reduced_motion = true
+	foe.tick_statuses(1.0)
+	foe.take_damage(1.0, "none", p)
+	game.trauma = 0.0
+	game.shake(0.5)
+	check(foe.hold == 0.0 and game.trauma == 0.0, "reduced motion turns off hit pause and shake")
+	game.options.reduced_motion = false
+	foe.reset()
+	foe.process_mode = mode
+
+func audio_checks() -> void:
+	var sfx: Node = game.sfx
+	var Settings = preload("res://scripts/audio_settings.gd")
+	check(sfx.BUSES.all(func(bus): return AudioServer.get_bus_index(bus) > 0 and AudioServer.get_bus_send(AudioServer.get_bus_index(bus)) == &"Master"), "music, ambience and effects have their own buses")
+	check(sfx.music.bus == &"Music" and sfx.settlement_ambience.bus == &"Ambience" and sfx.steps.bus == &"SFX" and sfx.players.all(func(a): return a.bus == &"SFX"), "every voice is routed to its bus")
+	var saved: Dictionary = game.options.duplicate()
+	var level := func(bus: String) -> float: return db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus)))
+	sfx.duck = 1.0
+	game.options.music_volume = 0.5
+	game.options.sfx_volume = 0.0
+	game.options.ambience_volume = 1.0
+	game.apply_options()
+	check(is_equal_approx(level.call("Music"), 0.5) and is_equal_approx(level.call("Ambience"), 1.0) and AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "each slider drives only its own bus")
+	game.options.sfx_volume = 1.0
+	game.apply_options()
+	sfx.play("level")
+	for i in 30:
+		sfx.update_duck(1.0 / 60.0)
+	check(level.call("Music") < 0.3 and level.call("Ambience") < 0.6 and is_equal_approx(level.call("SFX"), 1.0), "a fanfare ducks music and ambience but not effects")
+	for i in 300:
+		sfx.update_duck(1.0 / 60.0)
+	check(is_equal_approx(sfx.duck, sfx.duck_target()) and sfx.stinger_time == 0.0, "the mix recovers after the cue")
+	var file := OS.get_environment("BELLROOT_QA_SAVE_ROOT").path_join("audio_roundtrip.cfg")
+	if OS.get_environment("BELLROOT_QA_SAVE_ROOT").is_empty():
+		file = "user://audio_roundtrip.cfg"
+	var out := {"volume": 0.35, "music": false, "music_volume": 0.25, "ambience_volume": 0.5, "sfx_volume": 0.75, "ui_sounds": false}
+	var back := {"volume": 1.0, "music": true, "shake": true}
+	check(Settings.write(out, file), "sound settings can be written")
+	Settings.read_into(back, file)
+	check(back.volume == 0.35 and back.music == false and back.music_volume == 0.25 and back.ambience_volume == 0.5 and back.sfx_volume == 0.75 and back.ui_sounds == false and back.shake == true, "sound settings survive a round trip without touching other options")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	game.options = saved
+	game.apply_options()
+
 func progression_depth_checks() -> void:
 	var Paths = preload("res://scripts/paths.gd")
 	var Items = preload("res://scripts/items.gd")
@@ -928,6 +1104,10 @@ func run() -> void:
 	redo.store_string(before_menu)
 	redo.close()
 	check(game.load_game(), "state restored after menu checks")
+	await gamepad_checks()
+	check(game.load_game(), "state restored after controller checks")
+	combat_feel_checks()
+	audio_checks()
 
 	# the Hollow Belfry
 	game.save_game()

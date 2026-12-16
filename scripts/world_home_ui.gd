@@ -235,6 +235,7 @@ func _process(delta:float)->void:
 	var direction:=held
 	if direction==Vector2.ZERO:
 		direction=Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+		if direction==Vector2.ZERO:direction=preload("res://scripts/gamepad.gd").move()
 	direction=direction.limit_length(1.0)
 	sequence+=1
 	requested.emit({"type":"home_input","seq":sequence,"dx":direction.x,"dz":direction.y})
