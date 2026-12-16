@@ -1,0 +1,58 @@
+extends SceneTree
+const Main := preload("res://main.tscn")
+const City := preload("res://scripts/lebellia.gd")
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(ok: bool, description: String) -> void:
+	print("PASS " if ok else "FAIL ", description)
+	if not ok:
+		failures += 1
+
+func _run() -> void:
+	var qa := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	if qa.is_empty() or not DirAccess.dir_exists_absolute(qa):
+		quit(2)
+		return
+	var world = Main.instantiate()
+	root.add_child(world)
+	await process_frame
+	var game = world.game
+	game.save_path = qa.path_join("arrival.json")
+	game.new_game("hammer")
+	game.started = true
+	game.hud.close_menus()
+	var arrival = world.arrival
+	arrival.finish()
+	game.player.global_position = City.GATE
+	arrival.begin_play(false, game.arrival_enabled())
+	check(not game.arrival_enabled(), "Web-style arguments disable only village tours")
+	check(City.interact(game), "Enter via Chimecross portal")
+	await process_frame
+	await process_frame
+	check(arrival.locked() and arrival.mode == "capital" and game.input_locked(), "Capital film opens and locks input")
+	check(arrival.film.stream is VideoStreamTheora and arrival.film.is_playing(), "Godot plays the clean OGV")
+	check(not game.hud.visible and not arrival.crest.visible and not arrival.caption.visible, "No HUD, titles, or captions")
+	await create_timer(0.45).timeout
+	check(arrival.film.stream_position > 0.0, "Playback advances")
+	arrival.skip.pressed.emit()
+	check(not arrival.locked() and game.hud.visible and world.camera.current, "Skip returns normal view and HUD")
+	await process_frame
+	await process_frame
+	check(not arrival.locked(), "No replay while remaining in Lebellia")
+	arrival.begin_play(false, game.arrival_enabled())
+	await process_frame
+	check(not arrival.locked(), "Loading already in the city does not retrigger")
+	game.player.global_position = City.GATE
+	await process_frame
+	await process_frame
+	check(City.interact(game), "Portal reentry succeeds")
+	await process_frame
+	await process_frame
+	check(arrival.mode == "capital", "Every gate entry can replay")
+	arrival.film.finished.emit()
+	check(not arrival.locked() and not arrival.film.visible, "Completion closes video")
+	print("Capital arrival failures: ", failures)
+	quit(failures)

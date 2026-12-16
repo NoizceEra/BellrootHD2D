@@ -1712,8 +1712,8 @@ func new_game(id: String) -> void:
 	update_world()
 	var next_step := "The wheel has stopped. Walk to Elder Wren, then tap the hand icon." if hud.touch.active else "The wheel has stopped. Walk to Elder Wren and press E to talk."
 	hud.banner("Chimecross", next_step)
-	if arrival_enabled():
-		world.arrival.begin_play(true)
+	if is_instance_valid(world.arrival):
+		world.arrival.begin_play(true, arrival_enabled())
 
 ## Every frog wears a weapon and armour. Older saves get their calling's set, or the type they had chosen.
 func ensure_gear() -> void:
@@ -2714,8 +2714,8 @@ func load_game() -> bool:
 	player.refresh_stats()
 	player.hp = player.max_hp
 	hud.banner("Welcome back", "%s, level %d" % [player.title, player.level])
-	if arrival_enabled():
-		world.arrival.begin_play(false)
+	if is_instance_valid(world.arrival):
+		world.arrival.begin_play(false, arrival_enabled())
 	return true
 
 func apply_options() -> void:

@@ -3,6 +3,8 @@
 
 > This is the active project control document. Historical ledgers retain detailed requirements and evidence; do not maintain competing active completion totals. Supersedes the reconstructed December 12 Revision 1.0 where scope differs. The original Google Drive GDD has not been independently reconciled; unresolved historical canon remains open.
 
+> Lebellia arrival: actual transitions into the capital play a clean, skippable attractions film. Continuing an existing city save does not replay it.
+
 ## 1. Vision and product architecture
 **Every world has a song. Every age has an echo.** Bellroot is a cozy, mysterious HD-2.5D fantasy action RPG: small heroes in a vast lived-in universe, exploring, fighting, crafting, helping communities and recovering history. The Great Tree concerns the architecture of existence; the Great Bell concerns chronology and succession. Local civic bells are not the Great Bell. Regional weather is fixed, not player-switchable. Keep mysteries of the maker, Fracture, Unrung, XII and Beyond unresolved unless the owner approves an answer.
 

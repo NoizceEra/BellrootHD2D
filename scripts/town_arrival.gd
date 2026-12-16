@@ -1,5 +1,5 @@
 extends CanvasLayer
-## An illustrated arrival plate and optional real-time vignette. No video payload.
+## Illustrated village tours and a clean, skippable capital arrival film.
 const Weather := preload("res://scripts/weather.gd")
 const Interiors := preload("res://scripts/interiors.gd")
 const SKY_CREST_PATH := "res://art/arrivals/cloudgrove_painted.png"
@@ -14,6 +14,9 @@ var CREST: Texture2D:
 const HAND := preload("res://art/fonts/BellrootBriarhand.ttf")
 const CHIME := "Chimecross"
 const SKY := "Cloudgrove"
+const CAPITAL := "Lebellia"
+const CAPITAL_FILM := "res://art/arrivals/lebellia_arrival.ogv"
+const CAPITAL_TIMEOUT := 43.0
 const TITLE_BEAT := 1.9
 const SHOT_BEAT := 1.65
 const RETURN_BEAT := 2.05
@@ -38,6 +41,10 @@ var crest := TextureRect.new()
 var caption := Label.new()
 var skip := Button.new()
 var root := Control.new()
+var film := VideoStreamPlayer.new()
+var capital_inside := false
+var capital_pending := false
+var village_tours_enabled := true
 var mode := ""
 var elapsed := 0.0
 var last_zone := ""
@@ -72,6 +79,11 @@ func setup(w: Node3D, g: Node) -> void:
 	caption.add_theme_color_override("font_color", Color("fff1c5"))
 	caption.add_theme_color_override("font_outline_color", Color("2a211a"))
 	caption.add_theme_constant_override("outline_size", 12)
+	root.add_child(film)
+	film.expand = true
+	film.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	film.finished.connect(finish)
+	film.hide()
 	root.add_child(skip)
 	skip.text = "Skip tour"
 	skip.focus_mode = Control.FOCUS_NONE
@@ -97,6 +109,9 @@ func _add_full(c: Control) -> void:
 
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
+	var film_scale := minf(view.x / 16.0, view.y / 9.0)
+	film.size = Vector2(16, 9) * film_scale
+	film.position = (view - film.size) * 0.5
 	var art_size := crest.texture.get_size() if crest.texture != null else Vector2(16.0, 9.0)
 	if art_size.x <= 0.0 or art_size.y <= 0.0:
 		art_size = Vector2(16.0, 9.0)
@@ -115,21 +130,24 @@ func _layout() -> void:
 	caption.position = Vector2(view.x * 0.08, view.y - 94)
 	caption.add_theme_font_size_override("font_size", clampi(roundi(view.y * 0.061), 27, 45))
 
-func begin_play(fresh: bool) -> void:
+func begin_play(fresh: bool, village_tours: bool = true) -> void:
 	if mode != "":
 		finish()
 	last_zone = ""
+	capital_inside = Weather.zone_at(game.player.global_position) == CAPITAL
+	capital_pending = false
+	village_tours_enabled = village_tours
 	town_state = {CHIME: {"away": 0.0, "pending": false, "first": false}, SKY: {"away": 0.0, "pending": false, "first": false}}
-	if not fresh and not game.flags.has("cloudgrove_intro_seen"):
+	if village_tours_enabled and not fresh and not game.flags.has("cloudgrove_intro_seen"):
 		# Keep veteran saves quiet. New arrivals still get the tour after loading in another region.
 		game.flags["cloudgrove_intro_seen"] = SKY in game.flags.get("discovered_regions", []) or Weather.zone_at(game.player.global_position) == SKY
-	if not fresh and game.flags.get("cloudgrove_intro_seen") == false and Weather.zone_at(game.player.global_position) == SKY:
+	if village_tours_enabled and not fresh and game.flags.get("cloudgrove_intro_seen") == false and Weather.zone_at(game.player.global_position) == SKY:
 		town_state[SKY].first = true
 	story_available = fresh
 	set_process(true)
 
 func locked() -> bool:
-	return mode == "story"
+	return mode == "story" or mode == "capital"
 
 func _input(event: InputEvent) -> void:
 	if locked() and event is InputEventKey and event.pressed and not event.echo:
@@ -150,6 +168,19 @@ func _process(delta: float) -> void:
 		if Interiors.at(at) != "":
 			return
 		var zone := Weather.zone_at(at)
+		var inside := zone == CAPITAL
+		if inside and not capital_inside:
+			capital_pending = true
+		elif not inside:
+			capital_pending = false
+		capital_inside = inside
+		if capital_pending and not game.input_locked() and not game.in_combat():
+			capital_pending = false
+			_open_capital()
+			if mode == "capital":
+				return
+		if not village_tours_enabled:
+			return
 		for town in [CHIME, SKY]:
 			var state: Dictionary = town_state[town]
 			if zone != town:
@@ -177,6 +208,10 @@ func _process(delta: float) -> void:
 		last_zone = zone
 		return
 	elapsed += delta
+	if mode == "capital":
+		if Weather.zone_at(game.player.global_position) != CAPITAL or elapsed >= CAPITAL_TIMEOUT or (elapsed > 2.75 and film.stream_position <= 0.01):
+			finish()
+		return
 	if mode == "return":
 		if Weather.zone_at(game.player.global_position) != active_town or game.hud.blocking() or elapsed >= RETURN_BEAT:
 			finish()
@@ -240,8 +275,38 @@ func _open(next: String, town: String) -> void:
 		game.player.touch_input = Vector2.ZERO
 	crest.modulate.a = 0.0
 
+func _open_capital() -> void:
+	if not ResourceLoader.exists(CAPITAL_FILM):
+		return
+	var stream := load(CAPITAL_FILM) as VideoStream
+	if stream == null:
+		return
+	mode = "capital"
+	elapsed = 0.0
+	old_hud_visible = game.hud.visible
+	game.hud.hide()
+	game.player.velocity = Vector3.ZERO
+	game.player.dodge_time = 0.0
+	game.player.touch_input = Vector2.ZERO
+	_layout()
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	shade.color = Color.BLACK
+	shade.show()
+	crest.hide()
+	caption.hide()
+	skip.show()
+	film.stream = stream
+	film.show()
+	root.show()
+	film.play()
+
 func finish() -> void:
-	if locked():
+	if mode == "capital":
+		film.stop()
+		film.hide()
+		film.stream = null
+		game.hud.visible = old_hud_visible
+	elif locked():
 		if active_town == SKY:
 			game.flags["cloudgrove_intro_seen"] = true
 			game.save_game()
