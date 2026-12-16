@@ -797,25 +797,23 @@ func _options() -> void:
 	grid.add_theme_constant_override("v_separation", 10)
 	body.add_child(grid)
 	if settings_section=="Audio":
-		_text(grid, "Volume", 15)
-		var vol := HSlider.new()
-		vol.max_value = 1.0
-		vol.step = 0.05
-		vol.value = o.volume
-		vol.custom_minimum_size = Vector2(330, 28)
-		vol.value_changed.connect(func(x):
-			o.volume = x
-			game.apply_options())
-		grid.add_child(vol)
+		for entry in [["volume", "Volume"], ["music_volume", "Music volume"], ["ambience_volume", "Ambience volume"], ["sfx_volume", "Effects volume"]]:
+			var key: String = entry[0]
+			_text(grid, entry[1], 15)
+			var vol := HSlider.new()
+			vol.max_value = 1.0
+			vol.step = 0.05
+			vol.value = o.get(key, 1.0)
+			vol.custom_minimum_size = Vector2(330, 28)
+			vol.value_changed.connect(func(x): game.set_audio_option(key, x))
+			grid.add_child(vol)
 		for entry in [["music", "Music"]]:
 			_text(grid, entry[1], 15)
 			_button(grid, "On" if o[entry[0]] else "Off", func():
-				o[entry[0]] = not o[entry[0]]
-				game.apply_options(), 110.0)
+				game.set_audio_option(entry[0], not o[entry[0]]), 110.0)
 		_text(grid,"Interface sounds",15)
 		_button(grid,"On" if o.get("ui_sounds",true) else "Off",func():
-			o.ui_sounds=not o.get("ui_sounds",true)
-			game.apply_options()
+			game.set_audio_option("ui_sounds",not o.get("ui_sounds",true))
 			game.save_game(),110.0)
 	elif settings_section=="Display":
 		_text(grid, "Interface size", 15)

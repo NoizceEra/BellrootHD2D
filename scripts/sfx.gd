@@ -2,6 +2,18 @@ extends Node
 ## Original regional music, synthesised cues and safe procedural fallback.
 
 const RATE := 22050
+const BUSES := ["Music", "Ambience", "SFX"]
+## Ducking is done on bus volume, not with a compressor: web sample playback has no bus effects.
+const DUCK_COMBAT := 0.6
+const DUCK_DIALOG := 0.55
+const DUCK_STINGER := 0.45
+## Cues that music and ambience make room for, with how long.
+const STINGERS := {"level":1.2,"quest":0.9,"bell":1.4,"treasure":0.8,"die":0.6,"unaa_awake":1.2}
+var bus_volume := {"Music": 1.0, "Ambience": 1.0, "SFX": 1.0}
+var duck := 1.0
+var stinger_time := 0.0
+var _duck_target := 1.0
+var _duck_poll := 0.0
 var volume := 0.7
 var music_on := true
 var ui_enabled := true
@@ -81,10 +93,23 @@ static func step_surface(zone:String)->String:
 	return "grass"
 
 
+## default_bus_layout.tres provides these; this covers a run that loaded without it.
+static func ensure_buses() -> void:
+	for bus in BUSES:
+		if AudioServer.get_bus_index(bus) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	ensure_buses()
+	music.bus = "Music"
+	settlement_ambience.bus = "Ambience"
+	steps.bus = "SFX"
 	for i in 10:
 		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
 		add_child(p)
 		players.append(p)
 	streams = {
@@ -119,6 +144,7 @@ func _ready() -> void:
 	music.stream = _regional_stream("village")
 	region_tracks.village = music.stream
 	_apply()
+	_apply_buses()
 	music.play()
 
 func _wav(samples: PackedFloat32Array, loop := false) -> AudioStreamWAV:
@@ -334,7 +360,43 @@ func _select_region(key:String)->void:
 		var bed:String="" if finale_music else requested_bed
 		if bed!=active_bed:_select_settlement_bed(bed)
 
+func _apply_buses() -> void:
+	for bus in BUSES:
+		var level: float = bus_volume[bus] * (1.0 if bus == "SFX" else duck)
+		var index := AudioServer.get_bus_index(bus)
+		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(0.0001, level)))
+		AudioServer.set_bus_mute(index, level <= 0.0)
+
+func set_bus_volume(bus: String, v: float) -> void:
+	bus_volume[bus] = clampf(v, 0.0, 1.0)
+	_apply_buses()
+
+## How low music and ambience should sit right now.
+func duck_target() -> float:
+	var target := DUCK_STINGER if stinger_time > 0.0 else 1.0
+	var game := get_parent()
+	if game != null and game.has_method("in_combat") and bool(game.get("started")) and is_instance_valid(game.get("player")):
+		if game.in_combat():
+			target = minf(target, DUCK_COMBAT)
+		var hud: Variant = game.get("hud")
+		if is_instance_valid(hud) and is_instance_valid(hud.dialog_panel) and hud.dialog_panel.visible:
+			target = minf(target, DUCK_DIALOG)
+	return target
+
+func update_duck(delta: float) -> void:
+	stinger_time = maxf(0.0, stinger_time - delta)
+	_duck_poll -= delta
+	if _duck_poll <= 0.0:
+		_duck_poll = 0.2
+		_duck_target = duck_target()
+	if duck == _duck_target:
+		return
+	# Down quickly so the cue is heard, back up gently.
+	duck = move_toward(duck, _duck_target, delta * (4.0 if _duck_target < duck else 0.9))
+	_apply_buses()
+
 func _process(delta: float) -> void:
+	update_duck(delta)
 	if fading_out:
 		fade = maxf(0.0, fade - delta * 2.5)
 		_apply()
@@ -423,6 +485,9 @@ func play(name: String) -> void:
 		var now:=Time.get_ticks_msec()
 		if now-last_loot_ms<180:return
 		last_loot_ms=now
+	if STINGERS.has(name):
+		stinger_time = maxf(stinger_time, STINGERS[name])
+		_duck_poll = 0.0
 	var p := players[next]
 	next = (next + 1) % players.size()
 	p.stream = streams[name]

@@ -11,6 +11,7 @@ const Enemy := preload("res://scripts/enemy.gd")
 const Combat := preload("res://scripts/combat.gd")
 const Hud := preload("res://scripts/hud.gd")
 const Sfx := preload("res://scripts/sfx.gd")
+const AudioSettings := preload("res://scripts/audio_settings.gd")
 const Gamepad := preload("res://scripts/gamepad.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Chorling := preload("res://scripts/chorling.gd")
@@ -126,7 +127,7 @@ var started := false
 var save_path := "user://save.json"
 const DEFAULT_UI_SKIN := "storybook"
 
-var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full"}
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "music_volume": 1.0, "ambience_volume": 1.0, "sfx_volume": 1.0, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full"}
 
 func setup(w: Node3D, p: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -257,6 +258,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	hud = Hud.new()
 	hud.game = self
 	add_child(hud)
+	AudioSettings.read_into(options)
 	hud.build()
 	gamepad = Gamepad.new()
 	gamepad.game = self
@@ -2636,6 +2638,8 @@ func load_game() -> bool:
 	# Saves made before interface styles inherit the current default.
 	options.ui_skin = DEFAULT_UI_SKIN
 	options.merge(d.get("options", {}), true)
+	# Sound preferences belong to the player, not to the checkpoint being loaded.
+	AudioSettings.read_into(options)
 	apply_options()
 	player.builds = d.get("builds", {})
 	choose_class(d["class"])
@@ -2723,8 +2727,16 @@ func load_game() -> bool:
 		world.arrival.begin_play(false)
 	return true
 
+## A sound setting changed by the player: apply it and remember it at once.
+func set_audio_option(key: String, value: Variant) -> void:
+	options[key] = value
+	apply_options()
+	AudioSettings.write(options)
+
 func apply_options() -> void:
 	sfx.set_volume(options.volume)
+	for pair in [["Music", "music_volume"], ["Ambience", "ambience_volume"], ["SFX", "sfx_volume"]]:
+		sfx.set_bus_volume(pair[0], float(options.get(pair[1], 1.0)))
 	sfx.set_music(options.music)
 	sfx.ui_enabled=bool(options.get("ui_sounds",true))
 	if hud != null and hud.touch != null:

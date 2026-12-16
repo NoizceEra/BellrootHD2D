@@ -166,6 +166,40 @@ func combat_feel_checks() -> void:
 	foe.reset()
 	foe.process_mode = mode
 
+func audio_checks() -> void:
+	var sfx: Node = game.sfx
+	var Settings = preload("res://scripts/audio_settings.gd")
+	check(sfx.BUSES.all(func(bus): return AudioServer.get_bus_index(bus) > 0 and AudioServer.get_bus_send(AudioServer.get_bus_index(bus)) == &"Master"), "music, ambience and effects have their own buses")
+	check(sfx.music.bus == &"Music" and sfx.settlement_ambience.bus == &"Ambience" and sfx.steps.bus == &"SFX" and sfx.players.all(func(a): return a.bus == &"SFX"), "every voice is routed to its bus")
+	var saved: Dictionary = game.options.duplicate()
+	var level := func(bus: String) -> float: return db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus)))
+	sfx.duck = 1.0
+	game.options.music_volume = 0.5
+	game.options.sfx_volume = 0.0
+	game.options.ambience_volume = 1.0
+	game.apply_options()
+	check(is_equal_approx(level.call("Music"), 0.5) and is_equal_approx(level.call("Ambience"), 1.0) and AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "each slider drives only its own bus")
+	game.options.sfx_volume = 1.0
+	game.apply_options()
+	sfx.play("level")
+	for i in 30:
+		sfx.update_duck(1.0 / 60.0)
+	check(level.call("Music") < 0.3 and level.call("Ambience") < 0.6 and is_equal_approx(level.call("SFX"), 1.0), "a fanfare ducks music and ambience but not effects")
+	for i in 300:
+		sfx.update_duck(1.0 / 60.0)
+	check(is_equal_approx(sfx.duck, sfx.duck_target()) and sfx.stinger_time == 0.0, "the mix recovers after the cue")
+	var file := OS.get_environment("BELLROOT_QA_SAVE_ROOT").path_join("audio_roundtrip.cfg")
+	if OS.get_environment("BELLROOT_QA_SAVE_ROOT").is_empty():
+		file = "user://audio_roundtrip.cfg"
+	var out := {"volume": 0.35, "music": false, "music_volume": 0.25, "ambience_volume": 0.5, "sfx_volume": 0.75, "ui_sounds": false}
+	var back := {"volume": 1.0, "music": true, "shake": true}
+	check(Settings.write(out, file), "sound settings can be written")
+	Settings.read_into(back, file)
+	check(back.volume == 0.35 and back.music == false and back.music_volume == 0.25 and back.ambience_volume == 0.5 and back.sfx_volume == 0.75 and back.ui_sounds == false and back.shake == true, "sound settings survive a round trip without touching other options")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	game.options = saved
+	game.apply_options()
+
 func progression_depth_checks() -> void:
 	var Paths = preload("res://scripts/paths.gd")
 	var Items = preload("res://scripts/items.gd")
@@ -1073,6 +1107,7 @@ func run() -> void:
 	await gamepad_checks()
 	check(game.load_game(), "state restored after controller checks")
 	combat_feel_checks()
+	audio_checks()
 
 	# the Hollow Belfry
 	game.save_game()

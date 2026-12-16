@@ -1075,8 +1075,7 @@ func _build_pause() -> void:
 	vol.value = game.options.volume
 	vol.custom_minimum_size = Vector2(260, 20)
 	vol.value_changed.connect(func(x):
-		game.options.volume = x
-		game.apply_options())
+		game.set_audio_option("volume", x))
 	pv.add_child(vol)
 	for opt in [["music", "Music"], ["shake", "Screen shake"], ["numbers", "Damage numbers"]]:
 		var cb := CheckButton.new()
@@ -1084,6 +1083,9 @@ func _build_pause() -> void:
 		cb.button_pressed = game.options[opt[0]]
 		cb.focus_mode = Control.FOCUS_ALL
 		cb.toggled.connect(func(on):
+			if opt[0] == "music":
+				game.set_audio_option("music", on)
+				return
 			game.options[opt[0]] = on
 			game.apply_options())
 		pv.add_child(cb)
