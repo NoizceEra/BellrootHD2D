@@ -15,6 +15,9 @@ test("Cloudgrove walkable set is exported from the Godot source and reproducible
  assert.equal(cfg.walkable.length,29);
  for(const [x,z] of [[150,-173],[155,-205],[180,-207],[190,-177]])assert(!m.standable(cfg,x,z),"local expansion is not shared");
  assert(m.standable(cfg,cfg.spawn.x,cfg.spawn.z),"landing must be standable");
+ // The sanctuary and its bridge are native-only until a coordinated server release.
+ assert(!m.standable(cfg,30,-238),"Crown Grove is not shared");
+ assert(!m.standable(cfg,30,-228),"Crown Grove bridge is not shared");
 });
 test("unknown maps fall back to Chimecross rules",()=>{
  assert.equal(m.mapConfig("nowhere"),m.MAPS.chimecross);
@@ -45,4 +48,18 @@ test("Silverwind Gardens bridge joins Driftglass Quay; new house and sky edge bl
  assert(m.standable(cfg,124,-177));
  assert(!m.standable(cfg,124,-178.9));
  assert(!m.standable(cfg,141,-174));
+});
+
+
+test("Cloudgrove exporter refuses unreviewed geometry changes",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const {generate}=require("../../../tools/export_cloudgrove_collision");
+ const source=fs.readFileSync(path.resolve(__dirname,"../../../scripts/cloudgrove.gd"),"utf8").replace(/\r\n/g,"\n");
+ assert.equal(JSON.parse(generate(source)).walkable.length,29);
+ const shifted=source.replace("Rect2(-12,-76,24,16)","Rect2(-12,-77,24,16)");
+ assert.notEqual(shifted,source);
+ assert.throws(()=>generate(shifted),/Unreviewed Cloudgrove geometry/);
+ const movedShared=source.replace("Rect2(-6, 10, 12, 10)","Rect2(-6, 9, 12, 10)");
+ assert.notEqual(movedShared,source);
+ assert.throws(()=>generate(movedShared),/Unreviewed Cloudgrove geometry/);
 });

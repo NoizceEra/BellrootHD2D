@@ -39,6 +39,7 @@ const ISLES := [
 	Rect2(-33,-60,16,14), # Skyroot Memory Archive
 	Rect2(-33,-78,16,12), # Forgotten Citadel
 	Rect2(260,14,20,12), # Silkwind Row
+	Rect2(-12,-76,24,16), # Crown Grove, sanctuary behind the Observatory
 ]
 ## A harder optional wild isle beyond the east wilds, well outside the inhabited routes.
 const FRONTIER := Rect2(16, -74, 26, 24)
@@ -48,7 +49,7 @@ const BRIDGES := [Rect2(-2, 4, 4, 6), Rect2(-2, -20, 4, 6), Rect2(-20, -7, 6, 4)
 	Rect2(-30, -20, 4, 6), Rect2(26, -20, 4, 6), FRONTIER_BRIDGE,
 	Rect2(-42, -6, 6, 4), Rect2(36, -6, 6, 4),
 	Rect2(-2, 20, 4, 6), Rect2(-2, -42, 4, 8), Rect2(58, -6, 6, 4),
-	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6),Rect2(114,35,6,4),Rect2(136,35,6,4),Rect2(154,35,6,4),Rect2(166,26,4,6),Rect2(176,18,6,4),Rect2(176,35,6,4),Rect2(188,26,4,6),Rect2(198,18,6,4),Rect2(198,35,6,4),Rect2(214,26,4,6),Rect2(228,18,6,4),Rect2(228,36,6,4),Rect2(242,26,4,6),Rect2(-17,-50,6,4),Rect2(-27,-66,4,6),Rect2(254,18,6,4)]
+	Rect2(-52, -22, 4, 11), Rect2(80, -6, 8, 4), Rect2(110, -5, 8, 4),Rect2(124,-22,8,10),Rect2(126,8,4,6),Rect2(114,18,6,4),Rect2(136,18,6,4),Rect2(126,26,4,6),Rect2(114,35,6,4),Rect2(136,35,6,4),Rect2(154,35,6,4),Rect2(166,26,4,6),Rect2(176,18,6,4),Rect2(176,35,6,4),Rect2(188,26,4,6),Rect2(198,18,6,4),Rect2(198,35,6,4),Rect2(214,26,4,6),Rect2(228,18,6,4),Rect2(228,36,6,4),Rect2(242,26,4,6),Rect2(-17,-50,6,4),Rect2(-27,-66,4,6),Rect2(254,18,6,4),Rect2(-2,-60,4,4)]
 ## The wild islands, north of the village and of the garden.
 const WILDS := [Rect2(118,-48,20,26),Rect2(138,-48,36,26),Rect2(138,-22,36,30),Rect2(-38, -42, 22, 22), Rect2(16, -42, 22, 22),
 	Rect2(-60, -38, 18, 16), FRONTIER]
@@ -225,6 +226,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 	)
 	steps.append(func():
 		_new_districts(world, at, grass, white, blue, gold)
+	)
+	steps.append(func():
+		_crown_grove(world, at, white)
 	)
 	steps.append(func():
 		_silverwind(world,at,white,blue,gold)
@@ -454,6 +458,28 @@ static func _new_districts(world: Node, at: Callable, grass: Material, white: Ma
 	# Existing western/eastern hubs receive genuinely enterable buildings.
 	_house(world, at.call(-50, 0, -8), 6.0, 3.0, 2.9, m.plaster, blue, gold)
 	_house(world, at.call(50, 0, -8), 5.5, 3.0, 3.2, white, blue, gold)
+
+## A quiet flowering sanctuary. The central promenade and bridge stay clear.
+static func _crown_grove(world: Node, at: Callable, stone: Material) -> void:
+	# The Observatory blocks the direct line. Give visitors two legible
+	# walkways around the building without changing its door or collision.
+	for side in [-1.0,1.0]:
+		world._box(at.call(side*2.75,.028,-46.25),Vector3(5.5,.052,1.25),world.mats.cobble)
+		world._box(at.call(side*5.5,.028,-50.4),Vector3(1.5,.052,8.5),world.mats.cobble)
+	world._box(at.call(0,.028,-54.65),Vector3(11,.052,1.35),world.mats.cobble)
+	# Low carved rail caps guide the approach; the existing walkable union
+	# still controls the bridge edges, so no new movement blockers are added.
+	for side in [-1.0,1.0]:
+		world._box(at.call(side*1.85,.23,-58),Vector3(.2,.46,3.7),stone)
+		world._box(at.call(side*1.85,.49,-58),Vector3(.28,.12,3.7),world.mats.wood)
+	world._box(at.call(0, 0.025, -67), Vector3(4, 0.05, 14), world.mats.cobble)
+	for x in [-9.5, -5.5, 5.5, 9.5]:
+		for z in [-73.5, -62.5]:
+			_tree(world, at.call(x, 0, z), Color("c1e6dd") if x < 0 else Color("dec4ee"))
+	for x in [-7.0, 7.0]:
+		world._box(at.call(x, 0.5, -68), Vector3(3, 1, 0.8), stone)
+		world._collider(at.call(x, 0.5, -68), Vector3(3, 1, 0.8))
+	_landmark_label(world, at.call(0, 3, -61), "Crown Grove")
 
 ## A new walkable civic island: open garden paths, an ornamental pavilion,
 ## and a furnished herbarium. Keep the eastbound bridge and door clear.

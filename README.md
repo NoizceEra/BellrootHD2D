@@ -205,3 +205,7 @@ The sky kingdom (`scripts/cloudgrove.gd`). At level 8, Skipper Lotte flies you u
 | Skyreel Hook | Bastion Cloudplate (heavy) |
 
 Owned sets also unlock their hats in the Wardrobe. Shop view: `-- --shot x.png --skyshop`.
+
+## Cloudgrove: Crown Grove
+
+A 24 by 16 sanctuary north of the Zephyr Observatory, with flowering trees and stone seating, reached by one bridge. Quiet scenic sanctuary: flowering trees, clearly marked Observatory bypass paths, bridge rail caps and stone seating. No quests or foes. Solo exploration only until a separate shared-world movement certification. Capture it with `-- --shot <path> --crown-grove`.

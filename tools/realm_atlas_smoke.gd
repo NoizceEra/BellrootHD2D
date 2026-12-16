@@ -9,7 +9,7 @@ func check(ok:bool,label:String)->void:
 	if ok:passed+=1
 	else:failed+=1;push_error(label)
 func _initialize()->void:
-	check(A.CLOUD_DISTRICTS.size()==33,"all islands")
+	check(A.CLOUD_DISTRICTS.size()==34,"all islands")
 	check(A.WILLOW_DISTRICTS.size()==3,"both wetland areas")
 	check(A.HOME_DISTRICTS.size()==6,"homeland districts")
 	for id in ["chimecross","cloudgrove","willowmere"]:
@@ -37,5 +37,13 @@ func _initialize()->void:
 	check(not Cloud.walkable(Cloud.CENTRE.x+117,Cloud.CENTRE.z+16),"wing bridge side void")
 	check(not Fen.holds(Fen.CENTRE+Vector3(27,0,0)),"off-boardwalk wetland void")
 	check(A.realm(Fen.CENTRE+Vector3(39,0,11))=="willowmere","annex overrides broad Cloud classifier")
+	var grove_rows:=A.CLOUD_DISTRICTS.filter(func(row):return row[0]=="Crown Grove")
+	check(grove_rows.size()==1,"Crown Grove appears once")
+	if grove_rows.size()==1:
+		check(grove_rows[0]==["Crown Grove",18.0,-246.0,24.0,16.0,"settled"],"Crown Grove atlas geometry")
+	for z in range(-74,-54):
+		check(Cloud.walkable(30.0,Cloud.CENTRE.z+z),"Crown Grove bridge and island")
+	check(not Cloud.walkable(33.0,-228.0),"Crown Grove bridge side remains void")
+	check(not Cloud.walkable(30.0,-247.0),"Crown Grove north edge remains void")
 	print("REALM_ATLAS ",passed," passed; ",failed," failures")
 	quit(0 if failed==0 else 1)

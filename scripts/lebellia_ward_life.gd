@@ -88,7 +88,7 @@ func build()->void:
 			var rendered:=PixelModels.frame(row[4],0,j)
 			if rendered!=null:poses[j]=rendered
 		a.texture=poses[0]
-		var l:=Label3D.new();l.text=row[3]+" â€” "+row[1];l.position=Vector3(0,1.87,0)
+		var l:=Label3D.new();l.text=row[3]+" — "+row[1];l.position=Vector3(0,1.87,0)
 		l.font_size=25;l.pixel_size=.005;l.billboard=BaseMaterial3D.BILLBOARD_ENABLED;l.visibility_range_end=6.0
 		p.add_child(l)
 		# Two small ward-coloured pennants above the existing display, within its footprint.

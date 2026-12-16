@@ -1055,7 +1055,7 @@ func _screenshot(path: String) -> void:
 	for room in Interiors.LIST:
 		if "--room=%s" % room in args:
 			_party(Interiors.centre(room) + Vector3(0, 0, 1.6), ["bow", "hammer"])
-	for view in [["--sky", Vector3(0, 0, 14)], ["--market", Vector3(0, 0, -4)], ["--palace", Vector3(0, 0, -25)], ["--village", Vector3(-27, 0, -3)], ["--wilds", Vector3(-28, 0, -23)], ["--croft", Vector3(-8, 0, -23.6)]]:
+	for view in [["--crown-grove", Vector3(0, 0, -68)], ["--sky", Vector3(0, 0, 14)], ["--market", Vector3(0, 0, -4)], ["--palace", Vector3(0, 0, -25)], ["--village", Vector3(-27, 0, -3)], ["--wilds", Vector3(-28, 0, -23)], ["--croft", Vector3(-8, 0, -23.6)]]:
 		if view[0] in args:
 			_party(Cloudgrove.CENTRE + view[1], ["bow", "hammer"])
 	for ending in ["tie", "free"]:
