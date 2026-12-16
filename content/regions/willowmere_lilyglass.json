@@ -1103,12 +1103,27 @@
     {
       "kind": "box",
       "position": [
-        0,
+        -13,
         0.4,
         21
       ],
       "size": [
-        48,
+        22,
+        0.8,
+        0.4
+      ],
+      "material": "wood",
+      "solid": true
+    },
+    {
+      "kind": "box",
+      "position": [
+        13,
+        0.4,
+        21
+      ],
+      "size": [
+        22,
         0.8,
         0.4
       ],

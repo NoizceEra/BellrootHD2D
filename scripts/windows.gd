@@ -162,6 +162,9 @@ func _process(_delta: float) -> void:
 	if mode=="willow_shop" and not Interiors.willow_counter(game):
 		close()
 		return
+	if mode=="sedge_shop" and not Interiors.sedge_counter(game):
+		close()
+		return
 	if mode == "home" and not _at_home():
 		close()
 		return
@@ -206,7 +209,7 @@ func redraw() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","underroot_provisions":"Tiller Moss | Survey supplies","exterior_provisions":"Regional provisions","plains_roadwork":"Road Service Bench","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
+	var titles := {"bag": "Inventory", "journal": "Journal", "wardrobe": "Wardrobe", "options": "Options", "lodge": "Lodge Counter", "salvage": "Dismantle Gear", "home": "Bellkeeper Cottage", "companions":"Chorling companions","willow_shop":"Reedmarket provisions","sedge_shop":"Sedgewater seed kiosk","lebellia":"Lebellia • City of a Thousand Chimes","underroot_workbench":"Accord Workbench","underroot_provisions":"Tiller Moss | Survey supplies","exterior_provisions":"Regional provisions","plains_roadwork":"Road Service Bench","unaa_archive":"UNAA-XII | Memory Archive","unaa_preserve":"The Promise of Tomorrow"}
 	var title: String = titles.get(mode, "")
 	if npc != "":
 		title = "%s  -  %s" % [Items.NPCS[npc].name, Items.NPCS[npc].title]
@@ -234,6 +237,7 @@ func redraw() -> void:
 		"journal": _journal()
 		"home": _home()
 		"willow_shop": _willow_shop()
+		"sedge_shop": _sedge_shop()
 		"lebellia": _lebellia()
 		"underroot_workbench": _underroot_workbench()
 		"underroot_provisions": _underroot_provisions()
@@ -1581,6 +1585,18 @@ func _willow_shop()->void:
 		_button(row,"%d Chimes" % Fen.SHOP[id],func():
 			if Interiors.willow_counter(game):
 				Fen.transaction(game,func():return Fen.buy(game.flags,id)),115.0,game.flags.coins>=Fen.SHOP[id])
+	_button(body,"Close",close,120.0)
+
+func _sedge_shop()->void:
+	var Sedge:=preload("res://scripts/willowmere_sedge.gd")
+	_text(body,"Sedgewater seed kiosk provisions. All prices and purchases use your local save.",14,Color("c8c0e0"),320.0)
+	for id in Sedge.SHOP:
+		var row:=_row(body,6)
+		_icon_in(row,Items.ITEMS[id].icon,32)
+		_text(row,Items.ITEMS[id].name,14,Color("f4ead4"),135.0)
+		_button(row,"%d Chimes" % Sedge.SHOP[id],func():
+			if Interiors.sedge_counter(game):
+				Sedge.transaction(game,func():return Sedge.buy(game.flags,id)),115.0,game.flags.coins>=Sedge.SHOP[id])
 	_button(body,"Close",close,120.0)
 
 func _local_gear_album()->void:

@@ -52,7 +52,7 @@ var mote_zone := ""
 var region_arrivals := {}
 ## Petals at home, golden pollen, teal spores, violet wisps, frost glitter, sparks.
 const MOTES := {"Chimecross": Color("ffb6d4"), "Orchard Boughs": Color("ffd86a"), "Weeping Roots": Color("6affd0"),
-	"Fogwood": Color("c4a8ff"), "Rimeshelf": Color("d8f0ff"), "Storm Crown": Color("ffe35a"), "Bell Tower": Color("ffb060"), "Hollow Belfry": Color("c49cff")}
+	"Fogwood": Color("c4a8ff"), "Rimeshelf": Color("d8f0ff"), "Storm Crown": Color("ffe35a"), "Bell Tower": Color("ffb060"), "Hollow Belfry": Color("c49cff"), "Willowmere": Color("d6ef8a")}
 var env := Environment.new()
 var sun := DirectionalLight3D.new()
 var rain: GPUParticles3D
@@ -747,15 +747,7 @@ func _weather_particles(amount: int, size: Vector2, velocity: Vector3, color: Co
 func set_atmosphere(w: String, instant := false) -> void:
 	weather_now = w
 	# ambient colour, ambient energy, sun colour, sun energy, fog density, fog colour
-	var look: Array = {
-		"clear": [Color("5a6cc4"), 0.7, Color("ffc7a6"), 0.85, 0.008, Color("8f93c4")],
-		"drought": [Color("a07a70"), 0.7, Color("ffc080"), 1.3, 0.007, Color("d8a878")],
-		"wind": [Color("6a86b4"), 0.75, Color("eef2d0"), 1.1, 0.006, Color("a8c8a8")],
-		"rain": [Color("5a70b8"), 1.1, Color("aac4f0"), 0.7, 0.016, Color("6a80b0")],
-		"fog": [Color("7a78a8"), 0.85, Color("c8c0ff"), 0.4, 0.045, Color("b8b4d8")],
-		"frost": [Color("8aa8d8"), 0.8, Color("e0f0ff"), 0.8, 0.014, Color("c0d4f0")],
-		"storm": [Color("5058a0"), 1.2, Color("a0b4f0"), 0.65, 0.022, Color("50609a")],
-	}[w]
+	var look: Array = Weather.look(w, Weather.zone_at(player.position))
 	rain.emitting = w == "rain" or w == "storm"
 	gusts.emitting = w == "wind" or w == "storm"
 	snow.emitting = w == "frost"
@@ -818,7 +810,9 @@ func _update_weather(delta: float) -> void:
 	var zone := Weather.zone_at(player.position)
 	# Cosmetic, gradually blended grading never changes the local weather.
 	VisualGrade.apply(env, zone, Lite.on(), delta)
+	var zone_changed:=false
 	if zone != mote_zone:
+		zone_changed=true
 		mote_zone = zone
 		var far := Zones.named(zone)
 		# A restrained chapter card on first arrival, using the existing HUD.
@@ -832,6 +826,9 @@ func _update_weather(delta: float) -> void:
 		mote_mat.emission = c
 	var w := Weather.at(player.position, game.flags.warden)
 	if w != weather_now:
+		set_atmosphere(w)
+	elif zone_changed and weather_now=="fog":
+		# Re-grade fog when crossing between fog zones (Willowmere <-> Fogwood / Silent Root).
 		set_atmosphere(w)
 	elif not Lite.on() and OS.has_feature("web") and w in ["wind","fog"]:
 		optional_packs.request_pack("fog" if w=="fog" else "falling-leaves")

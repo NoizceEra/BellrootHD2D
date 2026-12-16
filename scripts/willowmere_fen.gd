@@ -7,6 +7,9 @@ const Cloud:=preload("res://scripts/cloudgrove.gd")
 const PixelArt:=preload("res://scripts/pixel.gd")
 const Lite:=preload("res://scripts/lite.gd")
 const CENTRE:=Vector3(-100,0,-140)
+const QUAY_CENTRE:=Vector3(-100,0,-110)
+const Quay:=preload("res://scripts/willowmere_quay.gd")
+const Sedge:=preload("res://scripts/willowmere_sedge.gd")
 const GATE:=Vector3(-100,0,-91.5)
 const STATION:=Vector3(-100,0,-126)
 const SHARED_DOCK:=Vector3(-96,0,-122)
@@ -36,9 +39,13 @@ static func gather(flags:Dictionary,id:String)->bool:
 	flags.chests.append(id)
 	Items.add(flags,GATHERS[id].item,1)
 	return true
+static func quay_holds(p:Vector3)->bool:
+	return absf(p.x-QUAY_CENTRE.x)<=12.0 and p.z>=QUAY_CENTRE.z-8.0 and p.z<=QUAY_CENTRE.z+8.0
+static func quay_bridge_holds(p:Vector3)->bool:
+	return absf(p.x-QUAY_CENTRE.x)<=2.0 and p.z>-119.6 and p.z<-117.9
 static func holds(p:Vector3)->bool:
 	var local:=Vector2(p.x-CENTRE.x,p.z-CENTRE.z)
-	return (absf(local.x)<=24.8 and absf(local.y)<=21.8) or Rect2(23.4,8.2,7.2,5.6).has_point(local) or Rect2(29.4,2.4,19.2,17.2).has_point(local) or preload("res://scripts/hinterland_data.gd").fen_holds(local)
+	return (absf(local.x)<=24.8 and absf(local.y)<=21.8) or Rect2(23.4,8.2,7.2,5.6).has_point(local) or Rect2(29.4,2.4,19.2,17.2).has_point(local) or preload("res://scripts/hinterland_data.gd").fen_holds(local) or quay_holds(p) or quay_bridge_holds(p)
 static func landing()->Vector3:
 	return CENTRE+Vector3(0,0,19)
 static func state(flags:Dictionary)->Dictionary:
@@ -372,6 +379,7 @@ static func build(world:Node)->void:
 	for key in {"grass":"5e925b","path":"bcb597","cobble":"829d8a","water":"327d8a","lily":"75a56e","white":"dfd5b6","blue":"367a7c","gold":"dbb670","seed_glow":"b4e0af"}:
 		var color:Color=Color({"grass":"5e925b","path":"bcb597","cobble":"829d8a","water":"327d8a","lily":"75a56e","white":"dfd5b6","blue":"367a7c","gold":"dbb670","seed_glow":"b4e0af"}[key])
 		mats[key]=world._glow(color,.35) if key in ["gold","seed_glow"] else world._mat(PixelArt.noise_tex(color,"cobble" if key in ["path","cobble"] else "",73))
+	mats["water"]=preload("res://scripts/willowmere_swamp.gd").water_mat()
 	var layout:=Module.read("res://content/regions/willowmere_lilyglass.json")
 	if not Module.build(world,layout,func(x:float,y:float,z:float):return CENTRE+Vector3(x,y,z),mats,_tree,Cloud._landmark_label):
 		world._box(CENTRE+Vector3(0,-.5,0),Vector3(48,1,42),mats.grass)
@@ -386,6 +394,9 @@ static func build(world:Node)->void:
 	world._box(door+Vector3(0,.04,0),Vector3(2.8,.08,1.3),mats.seed_glow)
 	Cloud._landmark_label(world,door+Vector3(0,3.5,0),"Siltbound Vault - Lv14")
 	_flora(world)
+	_quay(world,mats)
+	_sedge(world,mats)
+	preload("res://scripts/willowmere_swamp.gd").decorate(world as Node3D,"fen",Lite.on())
 	preload("res://scripts/hinterland_scenery.gd").districts(world,"willowmere",CENTRE,Lite.on())
 	var resident:=Sprite3D.new()
 	resident.name="Tidewatch"
@@ -434,3 +445,48 @@ static func build(world:Node)->void:
 			var rect:Rect2=preload("res://scripts/hinterland_data.gd").FEN[row[4]][1]
 			foe.local_pocket=Rect2(rect.position+Vector2(CENTRE.x,CENTRE.z),rect.size).grow(-.8)
 			foe.local_zone="Willowmere"
+
+## Lantern Quay: the fen's stilt harbor south of the landing. A boardwalk crosses
+## the gap left in the layout's south rail (local x -2..2, local z 21).
+static func _quay(world:Node, mats:Dictionary)->void:
+	var base:Vector3=QUAY_CENTRE
+	world._box(base+Vector3(0,-.5,0),Vector3(24,1,16),mats.grass)
+	world._box(base+Vector3(0,.04,-3.5),Vector3(4,.08,9),mats.path)
+	world._box(base+Vector3(0,.04,0),Vector3(22,.08,4),mats.path)
+	world._box(Vector3(base.x,-.14,-118.6),Vector3(4,.28,1.6),mats.wood)
+	for x in [-1.85,1.85]:
+		for z in [-119.05,-118.15]:
+			world._cyl(Vector3(base.x+x,.36,z),.09,.11,.72,mats.wood,6)
+	# Edge rails: north side keeps the boardwalk opening at local x -2..2.
+	for x in [-7.0,7.0]:
+		world._box(base+Vector3(x,.4,-8),Vector3(10,.8,.45),mats.wood,true)
+	world._box(base+Vector3(0,.4,8),Vector3(24,.8,.45),mats.wood,true)
+	for x in [-12.0,12.0]:
+		world._box(base+Vector3(x,.4,0),Vector3(.45,.8,16),mats.wood,true)
+	for p in [Vector2(-10.4,-6.3),Vector2(10.4,-6.3),Vector2(10.4,6.4)]:
+		_tree(world,base+Vector3(p.x,0,p.y),Color("7fa58c"))
+	preload("res://scripts/willowmere_quay_art.gd").decorate(world as Node3D,Lite.on())
+	var rooms:=preload("res://scripts/interiors.gd")
+	var door:Vector3=rooms.LIST[Quay.HUT].door
+	world._box(door+Vector3(0,.05,0),Vector3(1.6,.08,.8),mats.gold)
+	Cloud._landmark_label(world,base+Vector3(0,2.9,-4.6),"Lantern Quay")
+	var willow=load("res://scripts/willowmere.gd")
+	var keeper_stops:Array[Vector3]=[base+Vector3(-2.8,0,2.9),base+Vector3(2.2,0,2.9)]
+	var ferry_stops:Array[Vector3]=[base+Vector3(9.4,0,-3.4),base+Vector3(6.4,0,-3.4)]
+	willow._resident(world,"turtle_talla",base+Vector3(-2.8,0,2.9),"Maren - Quay Keeper","quay_keeper",keeper_stops)
+	willow._resident(world,"owl_wayfinder_rain",base+Vector3(9.4,0,-3.4),"Pell - Ferryman","quay_ferryman",ferry_stops)
+
+## Sedgewater Gardens seed kiosk: dressing, door path and two growers in the walled garden.
+## The kiosk stands on the north side of the garden lane (world z -129).
+static func _sedge(world:Node, mats:Dictionary)->void:
+	preload("res://scripts/willowmere_sedge_art.gd").decorate(world as Node3D,Lite.on())
+	world._box(Vector3(-60.5,.045,-130.85),Vector3(2.2,.08,1.7),mats.path)
+	var rooms:=preload("res://scripts/interiors.gd")
+	var door:Vector3=rooms.LIST[Sedge.KIOSK].door
+	world._box(door+Vector3(0,.05,0),Vector3(1.6,.08,.8),mats.gold)
+	Cloud._landmark_label(world,Sedge.BASE+Vector3(0.5,4.35,-5.0),"Sedgewater Seed Kiosk")
+	var willow=load("res://scripts/willowmere.gd")
+	var tilly_stops:Array[Vector3]=[Vector3(-59.0,0,-131.3),Vector3(-62.2,0,-131.3)]
+	var bram_stops:Array[Vector3]=[Vector3(-66.0,0,-131.6),Vector3(-64.2,0,-131.6)]
+	willow._resident(world,"mouse_tuck",Vector3(-59.0,0,-131.3),"Tilly - Seedkeeper","sedge_tilly",tilly_stops)
+	willow._resident(world,"beetle_brindle",Vector3(-66.0,0,-131.6),"Bram - Grower","sedge_bram",bram_stops)
