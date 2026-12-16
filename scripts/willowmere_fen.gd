@@ -9,6 +9,7 @@ const Lite:=preload("res://scripts/lite.gd")
 const CENTRE:=Vector3(-100,0,-140)
 const QUAY_CENTRE:=Vector3(-100,0,-110)
 const Quay:=preload("res://scripts/willowmere_quay.gd")
+const Sedge:=preload("res://scripts/willowmere_sedge.gd")
 const GATE:=Vector3(-100,0,-91.5)
 const STATION:=Vector3(-100,0,-126)
 const SHARED_DOCK:=Vector3(-96,0,-122)
@@ -393,6 +394,7 @@ static func build(world:Node)->void:
 	Cloud._landmark_label(world,door+Vector3(0,3.5,0),"Siltbound Vault - Lv14")
 	_flora(world)
 	_quay(world,mats)
+	_sedge(world,mats)
 	preload("res://scripts/hinterland_scenery.gd").districts(world,"willowmere",CENTRE,Lite.on())
 	var resident:=Sprite3D.new()
 	resident.name="Tidewatch"
@@ -471,3 +473,18 @@ static func _quay(world:Node, mats:Dictionary)->void:
 	var ferry_stops:Array[Vector3]=[base+Vector3(9.4,0,-3.4),base+Vector3(6.4,0,-3.4)]
 	willow._resident(world,"turtle_talla",base+Vector3(-2.8,0,2.9),"Maren - Quay Keeper","quay_keeper",keeper_stops)
 	willow._resident(world,"owl_wayfinder_rain",base+Vector3(9.4,0,-3.4),"Pell - Ferryman","quay_ferryman",ferry_stops)
+
+## Sedgewater Gardens seed kiosk: dressing, door path and two growers in the walled garden.
+## The kiosk stands on the north side of the garden lane (world z -129).
+static func _sedge(world:Node, mats:Dictionary)->void:
+	preload("res://scripts/willowmere_sedge_art.gd").decorate(world as Node3D,Lite.on())
+	world._box(Vector3(-60.5,.045,-130.85),Vector3(2.2,.08,1.7),mats.path)
+	var rooms:=preload("res://scripts/interiors.gd")
+	var door:Vector3=rooms.LIST[Sedge.KIOSK].door
+	world._box(door+Vector3(0,.05,0),Vector3(1.6,.08,.8),mats.gold)
+	Cloud._landmark_label(world,Sedge.BASE+Vector3(0.5,4.35,-5.0),"Sedgewater Seed Kiosk")
+	var willow=load("res://scripts/willowmere.gd")
+	var tilly_stops:Array[Vector3]=[Vector3(-59.0,0,-131.3),Vector3(-62.2,0,-131.3)]
+	var bram_stops:Array[Vector3]=[Vector3(-66.0,0,-131.6),Vector3(-64.2,0,-131.6)]
+	willow._resident(world,"mouse_tuck",Vector3(-59.0,0,-131.3),"Tilly - Seedkeeper","sedge_tilly",tilly_stops)
+	willow._resident(world,"beetle_brindle",Vector3(-66.0,0,-131.6),"Bram - Grower","sedge_bram",bram_stops)

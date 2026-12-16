@@ -18,6 +18,7 @@ const Forgotten := preload("res://scripts/cloudgrove_forgotten.gd")
 const Homes := preload("res://scripts/cloudgrove_residential.gd")
 const Row := preload("res://scripts/willowmere_row.gd")
 const Quay := preload("res://scripts/willowmere_quay.gd")
+const Sedge := preload("res://scripts/willowmere_sedge.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -114,6 +115,7 @@ const LIST := {
 	"willow_row_reed":{"name":"Reedsmith Cottage","kind":"willow_row","door":Vector3(-145,0,-79.1),"streamed_door":true},
 	"willow_row_heron":{"name":"Heron House","kind":"willow_row","door":Vector3(-135,0,-79.1),"streamed_door":true},
 	"willow_quay_hut":{"name":"Quay Keeper's Hut","kind":"willow_quay","door":Vector3(-106.5,0,-108.6),"streamed_door":true},
+	"willow_sedge_kiosk":{"name":"Sedgewater Seed Kiosk","kind":"willow_sedge","door":Vector3(-60.5,0,-131.35),"streamed_door":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -256,6 +258,10 @@ static func willow_counter(game:Node)->bool:
 		var vendor:=group.get_node_or_null("reedtraveller") as Node3D
 		return is_instance_valid(vendor) and vendor.global_position.distance_to(game.player.global_position)<1.8
 	return false
+static func sedge_counter(game:Node)->bool:
+	if at(game.player.global_position)=="willow_sedge_kiosk":
+		return game.player.global_position.distance_to(centre("willow_sedge_kiosk")+Vector3(-3.4,0,-1.7))<1.7
+	return false
 static func root_stair(id:String)->Vector3:
 	return centre(id)+Vector3(3.0,0,2.15)
 
@@ -302,6 +308,9 @@ static func action(game: Node) -> Array:
 		return ["furnish", inside]
 	if willow_counter(game):
 		return ["willow_shop",inside]
+	if sedge_counter(game):
+		return ["sedge_shop",inside]
+	if inside==Sedge.KIOSK and p.distance_to(inspect_spot(inside))<1.25:return ["willow_sedge_visit",inside]
 	if _can_rest(inside) and p.distance_to(rest_spot(inside)) < 2.0:
 		return ["rest", inside]
 	if FINDS.has(inside):
@@ -355,6 +364,8 @@ static func prompt(game: Node) -> String:
 	if a[0]=="household_visit":return "[E]  Consult the household table"
 	if a[0]=="willow_row_visit":return "[E]  "+("Consult the lantern braids" if a[1]==Row.REED else "Consult the heron hearth")
 	if a[0]=="willow_quay_visit":return "[E]  Consult the lantern ledger"
+	if a[0]=="willow_sedge_visit":return "[E]  Consult the seed ledger"
+	if a[0]=="sedge_shop":return "[E]  Browse the seed kiosk"
 	if a[0]=="forgotten_engine":return "[E]  Consult the anchor engine"
 	if a[0]=="skyroot_read":return "[E]  Read the ancient survey"
 	if a[0]=="skyroot_resonate":return "[E]  Sound "+str(a[1]).capitalize()+" resonator"
@@ -412,6 +423,11 @@ static func interact(game: Node) -> bool:
 			return Row.visit(game,id)
 		"willow_quay_visit":
 			return Quay.visit(game)
+		"willow_sedge_visit":
+			return Sedge.visit(game)
+		"sedge_shop":
+			game.hud.windows.open("sedge_shop")
+			return true
 		"forgotten_engine":
 			return Forgotten.inspect(game,centre(id))
 		"skyroot_read":
@@ -887,6 +903,17 @@ static func _room(world: Node, id: String) -> void:
 			quay_sign.position=inspect_spot(id)+Vector3(0,1.6,-.5)
 			quay_sign.visibility_range_end=7.5
 			world.add_child(quay_sign)
+		"willow_sedge":
+			preload("res://scripts/willowmere_sedge_art.gd").furnish(world as Node3D,c)
+			var sedge_sign:=Label3D.new()
+			sedge_sign.text="Seed ledger"
+			sedge_sign.font_size=25
+			sedge_sign.pixel_size=.0048
+			sedge_sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			sedge_sign.modulate=Color("ffe4a6")
+			sedge_sign.position=inspect_spot(id)+Vector3(0,1.6,-.5)
+			sedge_sign.visibility_range_end=7.5
+			world.add_child(sedge_sign)
 		"cloudgrove_forgotten":
 			preload("res://scripts/cloudgrove_forgotten_art.gd").furnish(world as Node3D,c)
 		"cloudgrove_skyroot":
