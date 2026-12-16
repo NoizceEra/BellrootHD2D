@@ -857,6 +857,7 @@ func _camera() -> void:
 	cam_attr.dof_blur_amount = 0.07
 	camera.attributes = cam_attr
 	add_child(camera)
+	preload("res://scripts/web_dof.gd").attach(self)
 	_follow(1.0)
 
 func _follow(weight: float) -> void:
