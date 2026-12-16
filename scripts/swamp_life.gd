@@ -5,13 +5,14 @@ extends Node3D
 var t:=0.0
 var items:Array=[]
 var wisps:Array=[]
-const SWAY:=["cypress","mangrove","reeds","fungus"]
+const SWAY:=["cypress","mangrove","reeds","fungus","giant","fern","bush","moss_curtain","vine_curtain"]
 func register(n:Node3D,id:String)->void:
 	var sway:=id in SWAY
 	var bob:=id=="lilies"
 	if not sway and not bob:
 		return
-	items.append({"node":n,"y0":n.position.y,"phase":randf()*TAU,"speed":randf_range(.55,1.05),"amp":randf_range(.018,.045) if sway else 0.0,"bob":.022 if bob else 0.0})
+	var amp:=.012 if id=="giant" else randf_range(.018,.05)
+	items.append({"node":n,"y0":n.position.y,"phase":randf()*TAU,"speed":randf_range(.55,1.05),"amp":amp if sway else 0.0,"bob":.022 if bob else 0.0})
 func add_wisp(centre:Vector3,radius:float,height:float,speed:float,size:float,tex:Texture2D)->void:
 	var q:=QuadMesh.new()
 	q.size=Vector2(size,size)
@@ -33,13 +34,16 @@ func add_wisp(centre:Vector3,radius:float,height:float,speed:float,size:float,te
 func _process(delta:float)->void:
 	t+=delta
 	for it in items:
-		var n:Node3D=it.node
+		var n=it.node
 		if not is_instance_valid(n):
 			continue
 		n.rotation.z=sin(t*float(it.speed)+float(it.phase))*float(it.amp)
 		if float(it.bob)>0.0:
 			n.position.y=float(it.y0)+sin(t*1.3+float(it.phase))*float(it.bob)
 	for w in wisps:
+		var node=w.node
+		if not is_instance_valid(node):
+			continue
 		var a:=t*float(w.speed)+float(w.phase)
 		var c:Vector3=w.centre
-		(w.node as Node3D).position=Vector3(c.x+cos(a)*float(w.radius),c.y+sin(t*.8+float(w.phase))*.22,c.z+sin(a)*float(w.radius))
+		node.position=Vector3(c.x+cos(a)*float(w.radius),c.y+sin(t*.8+float(w.phase))*.22,c.z+sin(a)*float(w.radius))

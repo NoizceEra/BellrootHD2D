@@ -19,6 +19,9 @@ class W extends Node3D:
 	var boxes:Array=[]
 	var lamps:Array=[]
 	var texts:Array=[]
+	var cyls:=0
+	func _mat(_tex:Texture2D)->Material:return StandardMaterial3D.new()
+	func _cyl(_pos:Vector3,_top:float,_bottom:float,_h:float,_mat:Material,_sides:int=10)->void:cyls+=1
 	func _collider(at:Vector3,size:Vector3)->void:
 		bounds.append(Rect2(Vector2(at.x,at.z)-Vector2(size.x,size.z)*.5,Vector2(size.x,size.z)))
 	func _box(pos:Vector3,size:Vector3,_mat:Material)->void:

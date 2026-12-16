@@ -65,7 +65,7 @@ func _run() -> void:
 	# Snap the Willowmere swamp fog palette and grade (normally blended over 1.5 s).
 	world.set_atmosphere("fog", true)
 	Grade.apply(world.env, "Willowmere", false, 20.0)
-	_cam(Willow.CENTRE + Vector3(0, 46, 44), Willow.CENTRE + Vector3(0, 0.8, -2), 40.0)
+	_cam(Willow.CENTRE + Vector3(0, 56, 32), Willow.CENTRE + Vector3(0, 0.8, -1), 42.0)
 	await _shot("01-reedgate-overview")
 	game.dungeon._move(Row.BASE + Vector3(7.0, 0, 0.4))
 	_cam(Row.BASE + Vector3(0, 14.5, 19.0), Row.BASE + Vector3(0, 1.0, -3.0), 42.0)
@@ -103,12 +103,12 @@ func _run() -> void:
 	await _shot("13-sedgewater-kiosk-interior")
 	# ---- Swamp ambience (wave 5): waterline views of marsh flora, mist and fireflies ----
 	game.dungeon._move(Willow.CENTRE + Vector3(6, 0, 6))
-	_cam(Willow.CENTRE + Vector3(26, 3.6, 22), Willow.CENTRE + Vector3(-3, 0.8, -5), 50.0)
+	_cam(Willow.CENTRE + Vector3(24, 5.2, 21), Willow.CENTRE + Vector3(-2, 0.9, -5), 50.0)
 	await _shot("14-reedgate-waterline")
-	game.dungeon._move(Fen.CENTRE + Vector3(-4, 0, 8))
-	_cam(Fen.CENTRE + Vector3(-33, 3.8, 28), Fen.CENTRE + Vector3(2, 0.7, -6), 50.0)
+	game.dungeon._move(Fen.CENTRE + Vector3(0, 0, 6))
+	_cam(Fen.CENTRE + Vector3(2.5, 6.2, 22.5), Fen.CENTRE + Vector3(-1, 0.6, -14), 52.0)
 	await _shot("15-fen-waterline")
-	_cam(Vector3(-45, 13.0, -117), Vector3(-47, 0.6, -141), 44.0)
+	_cam(Vector3(-43, 22.0, -113), Vector3(-46, 0.6, -141), 44.0)
 	await _shot("16-fen-annex-swamp")
 	# ---- Wave 6: Moonreed Pools, Shellsong Marsh and Tideglass Grove ----
 	game.dungeon._move(Fen.CENTRE + Vector3(35, 0, -5))
@@ -122,6 +122,10 @@ func _run() -> void:
 	await _shot("20-moonreed-basin-close")
 	_cam(Vector3(-47, 30.0, -113), Vector3(-46, 0.5, -141), 44.0)
 	await _shot("21-marsh-annex-overview")
+	# ---- Wave 8 polish: Reedgate lane garlands, island dressing, interior clutter ----
+	game.dungeon._move(Willow.CENTRE + Vector3(0, 0, 4))
+	_cam(Willow.CENTRE + Vector3(0, 2.2, 8.5), Willow.CENTRE + Vector3(0, 2.0, -5), 56.0)
+	await _shot("22-reedgate-garlands")
 	print("WILLOWMERE_WAVES_PREVIEW saved=", saved, " failed=", failed)
 	world.queue_free()
 	await process_frame
