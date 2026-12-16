@@ -92,6 +92,7 @@ static func city_markers(world:Node)->void:
 	var n:=Node3D.new();n.name="CrownlandGates";world.add_child(n)
 	var o=load("res://scripts/lebellia_outskirts.gd")
 	for id in CITY_GATES:o.marker(n,CITY_GATES[id],name_of(id))
+	preload("res://scripts/static_batch.gd").merge(n)
 static func rootwalk_markers(root:Node3D)->void:
 	var o=load("res://scripts/lebellia_outskirts.gd")
 	o.marker(root,ROOTWALK_NORTH,name_of("crown_northeast"))
@@ -153,8 +154,8 @@ static func build(world:Node,id:String,lite:bool)->void:
 			for j in (2 if lite else 4):
 				P.cylinder(root,c+Vector3(x-.35+j*.23,.65,z),.045,.08,.6,leaf,6)
 				P.cylinder(root,c+Vector3(x-.35+j*.23,1,z),.05,.17,.12,accent,7)
-	for x in [-12,12]:
-		var points:Array[Vector3]=[c+Vector3(x,0,-16),c+Vector3(x+1,3,-8),c+Vector3(x,5,0),c+Vector3(x-1,3,9),c+Vector3(x,0,16)]
+	for x in [-22.6,22.6]:
+		var points:Array[Vector3]=[c+Vector3(x,0,-16),c+Vector3(x+.5,1.6,-8),c+Vector3(x,2.4,0),c+Vector3(x-.5,1.4,9),c+Vector3(x,0,16)]
 		var rr:Array[float]=[.65,.45,.3,.35,.23]
 		load("res://scripts/lebellia_landmarks.gd").tube(root,points,rr,stone)
 	# Original Blender regional worksite replaces the procedural vignette.
@@ -166,3 +167,5 @@ static func build(world:Node,id:String,lite:bool)->void:
 	root.add_child(actor);o.label(root,citizen(id),r[5])
 	preload("res://scripts/capital_species_3d.gd").attach(actor,id)
 	load("res://scripts/lebellia_ring_community.gd").build(root,id,c,lite)
+	var batch=preload("res://scripts/static_batch.gd")
+	batch.merge(hall);batch.merge(root)

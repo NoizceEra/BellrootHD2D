@@ -34,3 +34,4 @@ static func outer(root:Node3D,id:String,c:Vector3,lite:bool)->void:
 		prop(group,"outer_"+kind,c+Vector3(6,0,8))
 	else:
 		for x in [-5.5,5.5]:prop(group,"outer_"+kind,c+Vector3(x,0,10),.9)
+	load("res://scripts/lebellia_outer_recipes.gd").build(root,id,c,lite)

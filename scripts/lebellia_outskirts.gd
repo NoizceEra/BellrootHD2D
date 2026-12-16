@@ -69,10 +69,23 @@ static func marker(parent:Node3D,pos:Vector3,value:String)->void:
 	for z in [-1.0,1.0]:P.cylinder(parent,pos+Vector3(0,1.4,z),.11,.18,2.8,stone,8)
 	P.box(parent,pos+Vector3(0,2.8,0),Vector3(.35,.28,2.4),gold)
 	P.box(parent,pos+Vector3(0,.035,0),Vector3(1.7,.07,2.1),gold)
+	# Pennants, a hanging lantern and planted bases. Emissive only, no light.
+	var cloth:=P.material(Color("b9584c"));var wood:=P.material(Color("6b4a36"))
+	var leaf:=P.material(Color("6f9a4c"));var glow:=P.material(Color("ffd27d"),1.0)
+	P.box(parent,pos+Vector3(0,2.52,0),Vector3(.04,.3,.04),wood)
+	P.box(parent,pos+Vector3(0,2.26,0),Vector3(.24,.28,.24),glow)
+	P.box(parent,pos+Vector3(0,2.43,0),Vector3(.32,.06,.32),wood)
+	for z in [-1.0,1.0]:
+		P.box(parent,pos+Vector3(0,2.3,z*1.27),Vector3(.05,.8,.34),cloth)
+		P.box(parent,pos+Vector3(0,2.72,z*1.24),Vector3(.09,.07,.46),wood)
+		P.box(parent,pos+Vector3(0,.2,z*1.45),Vector3(.62,.4,.62),stone)
+		P.cylinder(parent,pos+Vector3(0,.55,z*1.45),.14,.36,.36,leaf,7)
+		P.cylinder(parent,pos+Vector3(0,.8,z*1.45),.04,.14,.16,cloth,6)
 	label(parent,pos+Vector3(0,.7,0),value)
 static func capital_marker(world:Node)->void:
 	var n:=Node3D.new();n.name="CapitalOutskirtsGate";world.add_child(n)
 	marker(n,CAPITAL_GATE,"Heartroot Walk")
+	preload("res://scripts/static_batch.gd").merge(n)
 static func hall(world:Node,root:Node3D,id:String,c:Vector3,mats:Array)->void:
 	var data:Dictionary=LAYOUT[id]
 	var b:=Node3D.new();b.name="UniqueHall";b.position=c+Vector3(0,0,-10)
@@ -100,10 +113,6 @@ static func hall(world:Node,root:Node3D,id:String,c:Vector3,mats:Array)->void:
 				P.mesh(b,r,Vector3(x,4.3,0),mats[3]).rotation.y=PI/2
 			P.cylinder(b,Vector3(3.4,4.4,-1.4),.58,.64,2.2,mats[1],8)
 			P.cylinder(b,Vector3(3.4,5.85,-1.4),.07,.82,.7,gold,8)
-	for x in [-3.0,3.0]:
-		P.box(b,Vector3(x,1.8,3.05),Vector3(1.1,1.3,.12),gold)
-		P.box(b,Vector3(x,1.8,3.13),Vector3(.10,1.3,.10),mats[1])
-	P.box(b,Vector3(0,1.1,3.05),Vector3(1.5,2.2,.12),mats[0])
 	label(b,Vector3(0,.5,3.3),data.hall)
 static func build(world:Node,id:String,lite:bool)->void:
 	var d:Dictionary=LAYOUT[id]
@@ -137,8 +146,8 @@ static func build(world:Node,id:String,lite:bool)->void:
 	# Original Blender worksite meshes in the existing occupation pockets.
 	preload("res://scripts/lebellia_environment.gd").outer(root,id,c,lite)
 
-	for x in [-11.0,11.0]:
-		var pts:Array[Vector3]=[c+Vector3(x,0,-16),c+Vector3(x+1,2,-11),c+Vector3(x+2,5,-5),c+Vector3(x,5,4),c+Vector3(x-1,2,12),c+Vector3(x,0,16)]
+	for x in [-22.6,22.6]:
+		var pts:Array[Vector3]=[c+Vector3(x,0,-16),c+Vector3(x+.4,1.3,-11),c+Vector3(x+.6,2.5,-5),c+Vector3(x,2.3,4),c+Vector3(x-.5,1.1,12),c+Vector3(x,0,16)]
 		var radii:Array[float]=[.7,.52,.43,.36,.35,.25]
 		load("res://scripts/lebellia_landmarks.gd").tube(root,pts,radii,mats[1])
 	var actor:=Sprite3D.new();actor.name="OutskirtsCitizen";actor.position=citizen(id)
@@ -150,3 +159,5 @@ static func build(world:Node,id:String,lite:bool)->void:
 	label(root,citizen(id),d.person)
 	if id=="lebellia_rootwalk":load("res://scripts/lebellia_ring.gd").rootwalk_markers(root)
 	load("res://scripts/lebellia_ring_community.gd").build(root,id,c,lite)
+	var batch=preload("res://scripts/static_batch.gd")
+	batch.merge(root.get_node("UniqueHall"));batch.merge(root)
