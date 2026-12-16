@@ -42,7 +42,7 @@ func _run() -> void:
 		return
 	var group: Node3D=world.region_stream.live.willowmere.root
 	var child_count := group.get_child_count()
-	if not check(child_count>=137 and child_count<=230,"Region node budget"):
+	if not check(child_count>=137 and child_count<=400,"Region node budget"):
 		return
 	if not check(group.get_node_or_null("turtle_bracken")!=null and group.get_node_or_null("turtle_talla")!=null and group.get_node_or_null("owl_archivist")!=null,"Resident art missing"):
 		return
@@ -53,8 +53,14 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	var probe:=PhysicsPointQueryParameters3D.new()
-	probe.position=Willow.CENTRE+Vector3(-20,.4,0)
+	probe.position=Willow.CENTRE+Vector3(-20,.4,10)
 	if not check(not world.get_world_3d().direct_space_state.intersect_point(probe).is_empty(),"Boundary collision missing"):
+		return
+	probe.position=Willow.CENTRE+Vector3(-24,.4,0)
+	if not check(world.get_world_3d().direct_space_state.intersect_point(probe).is_empty(),"Lilygate bridge opening blocked"):
+		return
+	probe.position=Willow.Row.BASE+Vector3(0,.4,11)
+	if not check(not world.get_world_3d().direct_space_state.intersect_point(probe).is_empty(),"Lilygate Row rail missing"):
 		return
 	for id in Willow.SITES:
 		game.player.global_position=Willow.CENTRE+Willow.SITES[id].at
@@ -74,7 +80,7 @@ func _run() -> void:
 	var count:=0
 	for slot in Wardrobe.SLOTS:
 		count+=Wardrobe.OPTIONS[slot].size()
-	if not check(count==83,"Wardrobe count"):
+	if not check(count==87,"Wardrobe count"):
 		return
 	game.hud.windows.open("journal","",4)
 	if not check(game.hud.windows.body.get_child_count()>8,"Chronicle UI"):

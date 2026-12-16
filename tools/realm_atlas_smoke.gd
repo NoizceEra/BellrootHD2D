@@ -2,6 +2,7 @@ extends SceneTree
 const A=preload("res://scripts/realm_atlas.gd")
 const Cloud=preload("res://scripts/cloudgrove.gd")
 const Fen=preload("res://scripts/willowmere_fen.gd")
+const Willow=preload("res://scripts/willowmere.gd")
 const Module=preload("res://scripts/region_module.gd")
 var passed:=0
 var failed:=0
@@ -9,8 +10,11 @@ func check(ok:bool,label:String)->void:
 	if ok:passed+=1
 	else:failed+=1;push_error(label)
 func _initialize()->void:
-	check(A.CLOUD_DISTRICTS.size()==33,"all islands")
-	check(A.WILLOW_DISTRICTS.size()==3,"both wetland areas")
+	check(A.CLOUD_DISTRICTS.size()==34,"all islands")
+	check(A.WILLOW_DISTRICTS.size()==4,"all wetland areas")
+	check(Willow.holds(Vector3(-140,0,-75)) and not Willow.holds(Vector3(-140,0,-62.5)),"Lilygate Row ground")
+	for x in range(-128,-119):
+		check(Willow.holds(Vector3(float(x),0,-75)) and A.realm(Vector3(float(x),0,-75))=="willowmere","Lilygate bridge connection")
 	check(A.HOME_DISTRICTS.size()==6,"homeland districts")
 	for id in ["chimecross","cloudgrove","willowmere"]:
 		var rows:Array=A.HOME_DISTRICTS if id=="chimecross" else A.CLOUD_DISTRICTS if id=="cloudgrove" else A.WILLOW_DISTRICTS

@@ -13,6 +13,7 @@ const FESTIVAL:=CENTRE+Vector3(4.6,0,11.0)
 const FESTIVAL_COST:Dictionary={"wickthread":2,"lantern_amber":1}
 const FESTIVAL_REWARD:=60
 const Items:=preload("res://scripts/items.gd")
+const Row:=preload("res://scripts/willowmere_row.gd")
 static func festival_ready(flags:Dictionary)->bool:
 	return Fen.phase(flags)==3 and not flags.get("willow_festival",false) and FESTIVAL_COST.keys().all(func(id):return Items.count(flags,id)>=FESTIVAL_COST[id])
 static func offer_festival(flags:Dictionary)->bool:
@@ -43,8 +44,12 @@ const SITES := {
 	"willowmere_glass":{"at":Vector3(12,0,3.8),"name":"Conservatory Record","note":"A lantern seed is recorded under three different calendars. The gardeners keep all three."},
 	"willowmere_shell":{"at":Vector3(0,0,-12),"name":"Shellwright Testimony","note":"The shellwrights speak of a branch beneath the waters, not lost, but sleeping."}
 }
+static func row_holds(p:Vector3)->bool:
+	return absf(p.x-Row.BASE.x)<=12.0 and absf(p.z-Row.BASE.z)<=11.0
+static func row_bridge_holds(p:Vector3)->bool:
+	return p.x>=-128.6 and p.x<=-120.0 and absf(p.z-Row.BASE.z)<=2.0
 static func holds(p: Vector3) -> bool:
-	return reedgate_holds(p) or Fen.holds(p)
+	return reedgate_holds(p) or row_holds(p) or row_bridge_holds(p) or Fen.holds(p)
 static func reedgate_holds(p:Vector3)->bool:
 	return absf(p.x-CENTRE.x)<=20.8 and absf(p.z-CENTRE.z)<=18.8
 static func landing() -> Vector3:
@@ -249,6 +254,7 @@ static func build(world: Node) -> void:
 		push_warning("Willowmere layout unavailable; safe return remains")
 	# Water surrounds the bounded island, but has no physics or travel surface.
 	world._box(CENTRE+Vector3(0,-1.05,0),Vector3(76,.08,62),mats.water)
+	_row(world,mats)
 	_garden_instances(world)
 	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"willowmere",Lite.on())
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory","",[CENTRE+Vector3(-13.2,0,3.2),CENTRE+Vector3(-11.7,0,3.2)])
@@ -263,6 +269,43 @@ static func build(world: Node) -> void:
 		world._box(room.door+Vector3(0,.04,0),Vector3(1.6,.08,.8),mats.gold)
 
 	for x in [-20.0,20.0]:
-		world._box(CENTRE+Vector3(x,.4,0),Vector3(.45,.8,36),mats.wood,true)
+		if x<0.0:
+			# The west gate opens onto the Lilygate Row bridge at local z -2..2.
+			for z in [-10.0,10.0]:
+				world._box(CENTRE+Vector3(x,.4,z),Vector3(.45,.8,16),mats.wood,true)
+		else:
+			world._box(CENTRE+Vector3(x,.4,0),Vector3(.45,.8,36),mats.wood,true)
 	for z in [-18.0,18.0]:
 		world._box(CENTRE+Vector3(0,.4,z),Vector3(40,.8,.45),mats.wood,true)
+
+## Lilygate Row: a woven-reed hamlet west of Reedgate's gate, joined by a plank bridge.
+## The bridge spans the gap left in Reedgate's west rail; the island is 24 by 22 units.
+static func _row(world: Node, mats: Dictionary) -> void:
+	var base:Vector3=Row.BASE
+	world._box(base+Vector3(0,-.5,0),Vector3(24,1,22),mats.grass)
+	world._box(Vector3(base.x-8,-1.05,base.z),Vector3(20,.08,30),mats.water)
+	world._box(base+Vector3(2,.04,0),Vector3(20,.08,4),mats.path)
+	for side in [-5.0,5.0]:
+		world._box(base+Vector3(side,.045,-2.4),Vector3(2.0,.08,3.6),mats.path)
+	# Plank bridge with solid side rails and ornamental posts.
+	world._box(Vector3(-124,-.14,-75),Vector3(8.4,.28,4),mats.wood)
+	for z in [-77.1,-72.9]:
+		world._box(Vector3(-124,.4,z),Vector3(8.4,.8,.45),mats.wood,true)
+		for x in [-127.2,-125.6,-124.0,-122.4,-120.8]:
+			world._cyl(Vector3(x,.56,z),.07,.09,.56,mats.wood,6)
+	# Island edge rails with the bridge opening on the east side.
+	world._box(base+Vector3(0,.4,-11),Vector3(24,.8,.45),mats.wood,true)
+	world._box(base+Vector3(0,.4,11),Vector3(24,.8,.45),mats.wood,true)
+	world._box(base+Vector3(-12,.4,0),Vector3(.45,.8,22),mats.wood,true)
+	for z in [-6.5,6.5]:
+		world._box(base+Vector3(12,.4,z),Vector3(.45,.8,9),mats.wood,true)
+	for p in [Vector2(-10.6,-9.4),Vector2(10.6,-9.4),Vector2(-10.6,9.2),Vector2(10.6,9.2)]:
+		_willow_tree(world,base+Vector3(p.x,0,p.y),Color("8fb27a"))
+	preload("res://scripts/willowmere_row_art.gd").decorate(world as Node3D,Lite.on())
+	var rooms:=preload("res://scripts/interiors.gd")
+	for id in [Row.REED,Row.HERON]:
+		var door:Vector3=rooms.LIST[id].door
+		world._box(door+Vector3(0,.05,0),Vector3(1.6,.08,.8),mats.gold)
+	Cloud._landmark_label(world,base+Vector3(0,2.9,3.2),"Lilygate Row")
+	_resident(world,"turtle_orra_rain",base+Vector3(-3.2,0,-2.6),"Orra - Reedsmith","row_orra",[base+Vector3(-3.2,0,-2.6),base+Vector3(-7.4,0,-2.6)])
+	_resident(world,"turtle_hesh_work",base+Vector3(7.0,0,-2.6),"Hesh - Heron House","row_hesh",[base+Vector3(7.0,0,-2.6),base+Vector3(3.6,0,-2.6)])
