@@ -34,6 +34,35 @@ Future story hooks are approved as possibilities, not established facts: other U
 
 Living World systems belong here: settlements, faction reputation, festivals, caravans, world bosses, professions, banks, marketplace, housing, guild halls, social systems, companion evolution, collections and cooperative expeditions. Main story remains completable without participating in repeatable online events, trading or guild obligations.
 
+## Active narrative integration — The Roads That Hold (2026-12-15)
+Owner direction: weave the existing storyline into Unfinished Universe before further map proliferation. Active C01/C02 workstream, not another milestone family. Hermes owns Willowmere implementation; do not overwrite it. Cloudgrove and Lebellia narrative coordination uses existing characters, routes, choices and spaces.
+
+Dramatic spine: a novice Bellkeeper learns that restoring harmony is not imposing agreement. Wren teaches care for home; independent kingdoms teach disagreement; Lebellia teaches cooperation; Underroot teaches preservation without certainty; the Great Plains teaches humility before the unknown. The finite campaign resolves the road-home promise, not the Fracture.
+
+| Chapter | Existing anchor | Proposed narrative bridge and payoff |
+|---|---|---|
+| Chimecross | Wren, Rain Bell, sluices, Warden, Chorus | Establish a traveler's right to a road home; local repair leads to crossing and charter |
+| Cloudgrove | tie/free choice, Starweft, Skyroot Archive, Forgotten Citadel | Disputed missing-year records and lower-root signal; stability versus autonomy; optional academic mastery remains optional |
+| Reedmarsh / Willowmere | Orra/Hesh, ferry, turtle communities | Hermes handoff: contrasting flood measures, oral versus written history, practical crossings; no universal turtle belief |
+| Amber / Glasswater / Emberdeep / Starfall / Silent Root | five witness trails | Preserve observations and competing readings; earned optional records converge at M24 and archive |
+| Lebellia | Heartroot, Crown Bastion, Rootsong Archive, charter, Northwatch | Negotiated road-home promise, not imperial rule; prior crossing leads to lower-road survey |
+| Underroot | Rook, Accord, Brass Archive, XII, Lantern Vault | Compare sky/root records without proving common origin; preserve/share equally valid |
+| Great Plains | Rowan, Outer Watch, Windgrass report, epilogue | Road-home promise extends beyond Tree; credits conclude core; H1 optional afterward |
+
+### Narrative execution
+Audit actual dialogue, flags, entry/exit cues and journal across chapters; distinguish scenery, optional lore and mandatory earned story. Cloudgrove entry establishes local stakes; tie/free resolution respects saved choice; optional discoveries never gate credits. Lebellia guide links Wren's crossing to charter, council acknowledges independent kingdoms, archive distinguishes evidence from inference, Northwatch gives actual next action. Reuse three testimonies. Hermes handoff should include resident names, quest IDs, observed facts, choices, routes and proposed lines; no edits to its owned files or claims about private work. XII and Plains callbacks must reflect earned facts only. No new core gates, save fields or rewards for dialogue alone.
+
+Every new district needs purpose, resident motivation, chapter or optional discovery connection, entry/exit cue and observable consequence, or explicit scenic-only label. Build owns scoped runtime/tests; polish owns presentation; assets owns art/audio; Hermes owns Willowmere; coordinator owns shared wiring and clue ledger. Preserve leases and separate worktrees. Test both Cloudgrove and Vault choices, absent optional records, legacy saves, failed-save rollback, keyboard/touch and unassisted journey. Twelve Standard/Lite failures remain open; compare baseline and repair before new foundational systems. No completion status changes.
+
+### First scene treatment (proposed)
+Wren: "A bell is no use to a traveler who cannot get home. Mend the crossing first. The larger questions will still be there."
+Cloudgrove scholar: "We agree on the measurement. We disagree on what it means."
+Lebellia guide: "You kept a crossing open in Chimecross. Here we try to keep that promise between kingdoms."
+XII: "Observation preserved. Interpretation unresolved. Shall we continue?"
+Rowan: "The road doesn't end at the Tree. It just stops being the road you know."
+
+
+
 ## 4. Gameplay and artistic contracts
 - Explore → discover → fight/assist → gather/craft → improve calling/companions → restore community → unlock journeys.
 - Five starting callings: Bellstaff, Bow, Blades, Hammer, Windhook. Level 100 is the target unified ceiling; preserve existing early XP curve and power. Frozen core uses 50, expanded candidate 100. 255 authored class-local actions (40 foundational, 180 signatures across 45 branches, 25 Outer Mastery, 10 Frontier techniques) are portfolio counts; not all equipped simultaneously. Cross-training and talents remain bounded; balance actual equipment and content across levels 1–100.
@@ -526,3 +555,6 @@ Owner reported flat rat sprites in Lebellia. Verified the previous public PCK co
 ## Dec 15 - Crown Grove sanctuary and dimensional NPC acceptance
 Continued from the deployed rat hotfix 52100ce and the unmerged Crown Grove sanctuary 836bdbf. Retained the 24x16 sanctuary and 4x4 bridge north of the Zephyr Observatory. Added twin cobbled bypass paths around the Observatory's existing collider and low bridge rail caps; no foes, rewards, quests, save fields or new player species. Crown Grove is local campaign scenery only: the server's original 29 authorized walkable rectangles are pinned unchanged; all 45 local-only rectangles are explicitly reviewed and unapproved geometry edits fail closed. Regenerated the collision fixture source hash without modifying movement boundaries. The realm atlas now has 34 districts.
 Corrected corrupted ward-label punctuation. The all-species audit now explicitly validates the authored Standard-only Silk & Lily Court visitor and the one-Lite/two-Standard Hearthroot Inn patrons; no NPCs were removed to satisfy the test. Native logs: atlas 434, actual streamed Crown Grove 352 Standard + 352 Lite, all-capital/Crownlands species 2304 Standard (154 NPCs) + 1914 Lite (133 NPCs), rat bake 3383 Standard + 3295 Lite, citadel 450, total 12484 checks and zero reported failures. Server collision suite 7/7. The PowerShell batch failed to retain individual engine exit codes although each native test printed zero failures and no matching errors; full selftest and export are separate gates. Physical browser/mobile and shared-world certification remain pending.
+
+## Dec 15 — Unfinished Universe creative direction (planned)
+The owner requested a deeper speculative franchise roadmap. Adopt [The Unfinished Universe](outer_realms/UNFINISHED_UNIVERSE_GDD.md) as the long-range design proposal and H1 planning reference. Preserve the finite Great Plains finale, existing two-track architecture, Great Tree/existence and Great Bell/chronology distinction, and unresolved maker/Fracture/XII/Beyond canon. Seven Horizons are planning categories, not established cosmology or new closure IDs. First execution: C01–C06 stabilization (12 full Standard/Lite progression failures at 26297a6, baseline comparison pending), then deepen Outer Watch, Windgrass, Briarwood and Highwind before one Lanternback Caravan vertical slice. H2–H7 require separate approval; no new runtime, deployment, shared authority, completion claims or cap changes from this document.

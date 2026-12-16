@@ -215,3 +215,6 @@ See [LE01–LE08 and UR00–UR07](LEBELLIA_UNDERROOT_EXPANSIONS.md) for staged d
 
 ### Wave X recovery preflight — isolated development candidate
 See [Lebellia and Underroot expansion ledger](LEBELLIA_UNDERROOT_EXPANSIONS.md). LW15 read-only escrow reconciliation checks and focused tests added; hosted recovery and full release certification remain HOLD. No production deployment implied.
+
+## Dec 15 — Long-range Outer Realms direction
+See [Master GDD](BELLROOT_MASTER_GDD_ROADMAP.md) and [Unfinished Universe creative bible and execution plan](outer_realms/UNFINISHED_UNIVERSE_GDD.md). H1 is planned after existing campaign stabilization; H2–H7 are speculative reserves, not new active milestone families. Existing closure and release gates remain authoritative.

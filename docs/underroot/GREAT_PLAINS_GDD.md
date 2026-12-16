@@ -30,3 +30,6 @@ World Tree Saga complete is now derived from a valid first fox contact record an
 
 ## Saga handoff
 The World Tree Saga completion is now reachable in an uninterrupted native expedition from the eligible charter desk. The explicit isolated launcher starts the original game without preseeded progress and can continue into all four previously implemented exterior regions. See ../outer_realms/OUTER_REALMS_SAGA.md for the post-campaign direction. Do not make expansion content a prerequisite for core completion.
+
+## Dec 15 — Current campaign boundary
+The [Master GDD](../BELLROOT_MASTER_GDD_ROADMAP.md) supersedes historical first-contact-only ending notes above: Rowan opens the final Great Plains chapter, Windgrass report and epilogue close it. [Unfinished Universe](../outer_realms/UNFINISHED_UNIVERSE_GDD.md) defines proposed post-campaign directions without adding core prerequisites or changing existing routes.
