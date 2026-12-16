@@ -86,7 +86,7 @@ func run()->void:
 		var host:=W.new()
 		root.add_child(host)
 		Art.furnish(host as Node3D,Vector3.ZERO,reed)
-		check(host.get_child_count()==7,"interior furnishing")
+		check(host.get_child_count()==13,"interior furnishing")
 		check(host.bounds.size()==3,"furniture colliders")
 		for i in host.bounds.size():
 			var b:Rect2=host.bounds[i]

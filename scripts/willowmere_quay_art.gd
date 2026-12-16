@@ -32,3 +32,4 @@ static func decorate(world:Node3D,lite:bool)->void:
 static func furnish(world:Node3D,c:Vector3)->void:
 	place(world,KIT,c)
 	preload("res://scripts/swamp_deep.gd").ceiling_vines(world,c)
+	preload("res://scripts/swamp_deep.gd").interior_dressing(world,c)

@@ -60,6 +60,7 @@ func run()->void:
 		var flies:=0
 		var dragons:=0
 		var deep:=0
+		var land:=0
 		var giants:=0
 		for node in host.get_children():
 			if node.has_meta("swamp_asset"):
@@ -85,6 +86,14 @@ func run()->void:
 				check(dp.y>-1.3 and dp.y<-0.3,"deep prop at water level: "+did+" "+str(dp.y))
 				var dm:=node.find_children("*","MeshInstance3D",true,false)
 				check(dm.size()==1 and dm[0].mesh.get_surface_count()==1,"imported deep GLB "+did)
+			elif node.has_meta("land_asset"):
+				land+=1
+				var lid:String=node.get_meta("land_asset")
+				check(lid in ["garland","stone_lantern","flower","boulder","bench","rug","crate","barrel","jars","herb_bundle"],"known land prop "+lid)
+				var lp:Vector3=node.position
+				check(Swamp._blocked(Vector3(lp.x,0,lp.z)),"land prop on island ground: "+lid+" "+str(lp))
+				var lm:=node.find_children("*","MeshInstance3D",true,false)
+				check(lm.size()==1 and lm[0].mesh.get_surface_count()==1,"imported land GLB "+lid)
 			elif node is MultiMeshInstance3D:
 				mist+=1
 				check((node as MultiMeshInstance3D).multimesh.instance_count>0,"mist cards")
@@ -99,9 +108,10 @@ func run()->void:
 		check(giants>=2 if lite else giants>=6,"backdrop giants %d"%giants)
 		check(host.cyls>=3 if lite else host.cyls==6,"mud islets %d"%host.cyls)
 		check(mist==3 and flies==3 and dragons==3,"ambience emitters")
-		check(host.lamps.size()==4,"lantern glows")
+		check(land>=10 if lite else land>=25,"land props count %d"%land)
+		check(host.lamps.size()==8,"lantern glows")
 		for lamp in host.lamps:
-			check(lamp is OmniLight3D and lamp.light_energy>1.0 and lamp.omni_range>=6.0 and lamp.light_color==Color("ffc27a"),"warm lantern light")
+			check(lamp is OmniLight3D and lamp.light_energy>=1.2 and lamp.omni_range>=6.0 and lamp.light_color in [Color("ffc27a"),Color("ffe0a0")],"warm lantern light")
 		check(host.colliders==0,"ring decor adds no colliders")
 		if not lite:
 			set_meta("std_reed",flora)
@@ -116,6 +126,7 @@ func run()->void:
 	var fflies:=0
 	var fdragons:=0
 	var fmist:=0
+	var fland:=0
 	for node in fh.get_children():
 		if node.has_meta("swamp_asset"):
 			fflora+=1
@@ -128,6 +139,10 @@ func run()->void:
 			var dp:Vector3=node.position
 			check(not Swamp._blocked(Vector3(dp.x,0,dp.z)),"fen deep prop clear of districts: "+str(dp))
 			check(Swamp._in_water(Vector3(dp.x,0,dp.z),"fen"),"fen deep prop in fen water: "+str(dp))
+		elif node.has_meta("land_asset"):
+			fland+=1
+			var lp2:Vector3=node.position
+			check(Swamp._blocked(Vector3(lp2.x,0,lp2.z)),"fen land prop on district ground: "+str(lp2))
 		elif node is GPUParticles3D:
 			if String(node.get_meta("swamp_fx",""))=="dragonflies":
 				fdragons+=1
@@ -139,7 +154,8 @@ func run()->void:
 	check(fdeep>=110,"fen deep props count %d"%fdeep)
 	check(fh.cyls==7,"fen mud islets %d"%fh.cyls)
 	check(fmist==3 and fflies==4 and fdragons==4,"fen ambience emitters")
-	check(fh.lamps.size()==5,"fen lantern glows")
+	check(fland>=20,"fen land props count %d"%fland)
+	check(fh.lamps.size()==7,"fen lantern glows")
 	check(fh.colliders==0,"fen decor adds no colliders")
 	fh.free()
 	# 5. Guards used by the scatter really reject walkable/blocked spots.

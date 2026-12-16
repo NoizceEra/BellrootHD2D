@@ -122,6 +122,10 @@ func _run() -> void:
 	await _shot("20-moonreed-basin-close")
 	_cam(Vector3(-47, 30.0, -113), Vector3(-46, 0.5, -141), 44.0)
 	await _shot("21-marsh-annex-overview")
+	# ---- Wave 8 polish: Reedgate lane garlands, island dressing, interior clutter ----
+	game.dungeon._move(Willow.CENTRE + Vector3(0, 0, 4))
+	_cam(Willow.CENTRE + Vector3(0, 2.2, 8.5), Willow.CENTRE + Vector3(0, 2.0, -5), 56.0)
+	await _shot("22-reedgate-garlands")
 	print("WILLOWMERE_WAVES_PREVIEW saved=", saved, " failed=", failed)
 	world.queue_free()
 	await process_frame
