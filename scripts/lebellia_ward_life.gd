@@ -14,8 +14,8 @@ const WARDS=[
  ["garden","Orchid Conservatory",Vector2(-40,39),"Roselle","roselle","garden","The capital keeps a garden for every branch of the tree.","8ab46d"],
  ["transit","Wayfarer Post",Vector2(-6,33),"Swift","swift","parcels","Letters travel farther than their writers sometimes can.","6da6ad"],
  ["lodge","Guest Tea Terrace",Vector2(35,34),"Myrtle","myrtle","tea","There is always another cup for someone on the road.","c27b83"],
- ["embassy","Charter Pavilion",Vector2(-65,6),"Yarrow","yarrow","flags","Every kingdom has its own greeting. We learn them all.","9982bd"],
- ["exchange","Freight Ledger",Vector2(65,6),"Cask","cask","freight","Count the crates twice; the roads deserve honest traders.","bc9b64"],
+ ["embassy","Charter Pavilion",Vector2(-61,6),"Yarrow","yarrow","flags","Every kingdom has its own greeting. We learn them all.","9982bd"],
+ ["exchange","Freight Ledger",Vector2(61,6),"Cask","cask","freight","Count the crates twice; the roads deserve honest traders.","bc9b64"],
  ["watch","Frontier Chart Desk",Vector2(-6,-59),"Rime","rime","survey","An empty spot on a map is a question, not an answer.","869eae"],
  ["commons","Public Story Circle",Vector2(-6,59),"Bramblette","bramblette","story","Tell a tale from home and the city becomes a little larger.","9aaa69"]
 ]

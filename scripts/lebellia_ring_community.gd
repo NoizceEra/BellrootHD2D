@@ -50,3 +50,26 @@ static func build(parent:Node3D,id:String,c:Vector3,lite:bool)->void:
 		for x in [-.8,.8]:P.cylinder(n,Vector3(x,.85,-1.67),.035,.05,1.7,wood,6)
 		P.box(n,Vector3(0,1.65,-1.67),Vector3(1.7,.09,.1),gold)
 		P.box(n,Vector3(0,1.37,-1.67),Vector3(.55,.44,.04),accent)
+	_ambient(parent,root,id,c,lite)
+## Small creatures, and the three residents stroll while nobody is at their post.
+static func _ambient(parent:Node3D,root:Node3D,id:String,c:Vector3,lite:bool)->void:
+	var viewer:Node3D=null
+	var options:Node=null
+	var world:Node=parent.get_parent()
+	while world!=null and not "game" in world:world=world.get_parent()
+	if world!=null and is_instance_valid(world.game):
+		viewer=world.game.player
+		options=world.game.hud
+	var life:=preload("res://scripts/lebellia_small_life.gd").outer(parent,id,c,lite,viewer,options)
+	for i in 2:
+		var n:=root.get_child(i)
+		var labels:=n.find_children("*","Label3D",false,false)
+		# Toward the middle of the clearing, ahead of the stall.
+		life.add_stroller(n.get_node("Citizen"),Vector3(3.6 if i==0 else -3.6,0,1.5),labels[0] if not labels.is_empty() else null,i*5.0)
+	var citizen:=parent.get_node_or_null("CrownlandCitizen") as Sprite3D
+	if citizen==null:citizen=parent.get_node_or_null("OutskirtsCitizen") as Sprite3D
+	if citizen==null:return
+	var title:Label3D=null
+	for l in parent.find_children("*","Label3D",false,false):
+		if l.position.distance_to(citizen.position+Vector3(0,2.5,0))<.1:title=l
+	life.add_stroller(citizen,Vector3(-4.0 if id.begins_with("crown_") else 4.0,0,-.5),title,9.0)
