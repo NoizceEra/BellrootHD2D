@@ -47,6 +47,12 @@ static func flora(world:Node3D,id:String,at:Vector3,yaw:float,scale_by:float)->N
 	return n
 
 ## True when this water point must stay clear (rails, bridges or any district ground).
+## Island footprints (world-space rects) that get a marsh ring, backdrop wall and lily rafts.
+static func islands(kind:String)->Array:
+	if kind=="reedgate":
+		return [Rect2(-120,-93,40,36)]
+	return [Rect2(-124.8,-161.8,49.6,43.6),Rect2(-70.6,-137.6,19.2,17.2),Rect2(-70,-157,18,20),Rect2(-52,-157,28,20),Rect2(-52,-137.6,28,16.4),Rect2(-112,-118,24,16)]
+
 static func _blocked(p:Vector3)->bool:
 	if absf(p.x-REEDGATE_CENTRE.x)<=21.2 and absf(p.z-REEDGATE_CENTRE.z)<=19.2:return true
 	if absf(p.x-ROW_BASE.x)<=13.2 and absf(p.z-ROW_BASE.z)<=12.2:return true
@@ -179,6 +185,7 @@ static func fireflies(world:Node3D,at:Vector3,extent:Vector3,amount:int)->void:
 	m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode=BaseMaterial3D.BILLBOARD_PARTICLES
 	q.material=m
+	p.set_meta("swamp_fx","fireflies")
 	p.draw_pass_1=q
 	p.position=at
 	world.add_child(p)
@@ -217,7 +224,7 @@ static func _life(world:Node3D,kind:String,lite:bool)->Node3D:
 static func decorate(world:Node3D,kind:String,lite:bool)->void:
 	_life(world,kind,lite)
 	if kind=="reedgate":
-		ring(world,[Rect2(-120,-93,40,36)],"reedgate",lite,55031)
+		ring(world,islands("reedgate"),"reedgate",lite,55031)
 		mist(world,REEDGATE_CENTRE,Vector2(21,17),7 if lite else 16)
 		mist(world,ROW_BASE,Vector2(12,11),3 if lite else 8)
 		mist(world,GARDEN_BASE,Vector2(11,10),3 if lite else 7)
@@ -226,7 +233,7 @@ static func decorate(world:Node3D,kind:String,lite:bool)->void:
 		fireflies(world,GARDEN_BASE+Vector3(0,1.4,0),Vector3(11,1.0,10),16 if lite else 40)
 		glow(world,[ROW_BASE+Vector3(-10.4,1.8,2.9),ROW_BASE+Vector3(10.2,1.8,2.9),GARDEN_BASE+Vector3(-9.6,1.5,2.8),GARDEN_BASE+Vector3(9.6,1.5,2.8)],Color("ffc27a"),1.35)
 	else:
-		ring(world,[Rect2(-124.8,-161.8,49.6,43.6),Rect2(-70.6,-137.6,19.2,17.2),Rect2(-70,-157,18,20),Rect2(-52,-157,28,20),Rect2(-52,-137.6,28,16.4),Rect2(-112,-118,24,16)],"fen",lite,80517)
+		ring(world,islands("fen"),"fen",lite,80517)
 		mist(world,FEN_CENTRE,Vector2(25,21),8 if lite else 16)
 		mist(world,QUAY_BASE,Vector2(12,8),3 if lite else 8)
 		mist(world,SEDGE_BASE,Vector2(10,9),3 if lite else 6)
@@ -235,3 +242,4 @@ static func decorate(world:Node3D,kind:String,lite:bool)->void:
 		fireflies(world,SEDGE_BASE+Vector3(0,1.4,0),Vector3(10,1.0,9),16 if lite else 38)
 		fireflies(world,Vector3(-44,1.4,-142),Vector3(15,1.0,13),18 if lite else 40)
 		glow(world,[QUAY_BASE+Vector3(-10.2,1.8,3.2),QUAY_BASE+Vector3(10.2,1.8,-3.2),QUAY_BASE+Vector3(7.4,1.6,3.6),SEDGE_BASE+Vector3(-6.0,2.0,0.0),SEDGE_BASE+Vector3(6.2,2.0,0.0)],Color("ffc27a"),1.35)
+	preload("res://scripts/swamp_deep.gd").decorate(world,kind,lite)

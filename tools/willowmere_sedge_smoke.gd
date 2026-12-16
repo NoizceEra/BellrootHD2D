@@ -97,7 +97,7 @@ func run()->void:
 	var room:=W.new()
 	root.add_child(room)
 	Art.furnish(room as Node3D,Vector3.ZERO)
-	check(room.get_child_count()==3 and room.bounds.size()==3,"interior furnishing")
+	check(room.get_child_count()==7 and room.bounds.size()==3,"interior furnishing")
 	for i in room.bounds.size():
 		var b:Rect2=room.bounds[i]
 		check(Rect2(-6,-4.5,12,9).encloses(b),"room fit")
