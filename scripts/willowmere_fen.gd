@@ -10,6 +10,7 @@ const CENTRE:=Vector3(-100,0,-140)
 const QUAY_CENTRE:=Vector3(-100,0,-110)
 const Quay:=preload("res://scripts/willowmere_quay.gd")
 const Sedge:=preload("res://scripts/willowmere_sedge.gd")
+const Marsh:=preload("res://scripts/willowmere_marsh.gd")
 const GATE:=Vector3(-100,0,-91.5)
 const STATION:=Vector3(-100,0,-126)
 const SHARED_DOCK:=Vector3(-96,0,-122)
@@ -204,6 +205,9 @@ static func prompt(game:Node)->String:
 	for id in CHOICES:
 		if p.distance_to(CENTRE+CHOICES[id])<1.5:
 			return "[E]  Claim heritage testimony" if heritage_ready(game.flags) and id==state(game.flags).get("choice","") else "[E]  "+("Preserve the record" if id=="preserve" else "Carry the song")
+	for s in Marsh.SPOTS:
+		if p.distance_to(s.at)<Marsh.TOUCH:
+			return "[E]  Look into the "+String(s.title)
 	return ""
 static func transaction(game:Node,action:Callable)->bool:
 	var old:Dictionary=game.flags.duplicate(true)
@@ -274,6 +278,18 @@ static func interact(game:Node,records:bool)->bool:
 				game.hud.banner("The Listening Waters","+%d Chimes and Lantern Broth" % REWARD)
 			else:
 				game.hud.show_dialog("Testimony",objective(game.flags))
+			return true
+	for s in Marsh.SPOTS:
+		if p.distance_to(s.at)<Marsh.TOUCH:
+			if Marsh.seen(game.flags,s.id):
+				game.hud.show_dialog(s.title,Marsh.looks(game.flags,s.id))
+				return true
+			var was_complete:=Marsh.complete(game.flags)
+			if transaction(game,func():return Marsh.reflect(game.flags,String(s.id))>0):
+				if not was_complete and Marsh.complete(game.flags):
+					game.hud.banner("Three Reflections","+%d Chimes and two Lantern Broth" % Marsh.REWARD)
+				else:
+					game.hud.banner(String(s.title),"Reflection recorded - %d of %d" % [Marsh.count(game.flags),Marsh.SPOTS.size()])
 			return true
 	return false
 static func _tree(world:Node,p:Vector3,tint:Color)->void:
@@ -396,6 +412,7 @@ static func build(world:Node)->void:
 	_flora(world)
 	_quay(world,mats)
 	_sedge(world,mats)
+	_marsh(world,mats)
 	preload("res://scripts/willowmere_swamp.gd").decorate(world as Node3D,"fen",Lite.on())
 	preload("res://scripts/hinterland_scenery.gd").districts(world,"willowmere",CENTRE,Lite.on())
 	var resident:=Sprite3D.new()
@@ -490,3 +507,25 @@ static func _sedge(world:Node, mats:Dictionary)->void:
 	var bram_stops:Array[Vector3]=[Vector3(-66.0,0,-131.6),Vector3(-64.2,0,-131.6)]
 	willow._resident(world,"mouse_tuck",Vector3(-59.0,0,-131.3),"Tilly - Seedkeeper","sedge_tilly",tilly_stops)
 	willow._resident(world,"beetle_brindle",Vector3(-66.0,0,-131.6),"Bram - Grower","sedge_bram",bram_stops)
+
+## Moonreed Pools, Shellsong Marsh and Tideglass Grove: the three marsh districts of the
+## fen annex east of the landing. Centrepieces, marsh paths, lamps and labels.
+## Path pads link the moonreed bridge head (-73,-150) to all three gather spots.
+static func _marsh(world:Node, mats:Dictionary)->void:
+	preload("res://scripts/willowmere_marsh_art.gd").decorate(world as Node3D,Lite.on())
+	var paths:Array=[
+		[Vector3(-61,.045,-147),Vector3(6.0,.06,5.4)],
+		[Vector3(-67.4,.045,-149.2),Vector3(8.6,.06,2.0)],
+		[Vector3(-66.9,.045,-143.5),Vector3(5.4,.06,1.7)],
+		[Vector3(-63.9,.045,-145.4),Vector3(1.8,.06,3.6)],
+		[Vector3(-49.5,.045,-147),Vector3(18.0,.06,1.9)],
+		[Vector3(-38,.045,-147),Vector3(6.0,.06,5.4)],
+		[Vector3(-31.0,.045,-154),Vector3(9.4,.06,1.7)],
+		[Vector3(-35.4,.045,-151.6),Vector3(1.7,.06,5.2)],
+		[Vector3(-38,.045,-138.2),Vector3(1.9,.06,12.6)],
+		[Vector3(-38,.045,-129),Vector3(6.2,.06,5.8)],
+		[Vector3(-31.0,.045,-133),Vector3(9.2,.06,1.7)],
+		[Vector3(-35.3,.045,-132.6),Vector3(1.8,.06,3.0)],
+	]
+	for p in paths:
+		world._box(p[0],p[1],mats.path)

@@ -42,6 +42,8 @@ static func flora(world:Node3D,id:String,at:Vector3,yaw:float,scale_by:float)->N
 	if n!=null:
 		n.remove_meta("capital_environment_id")
 		n.set_meta("swamp_asset",id)
+		if world.has_meta("swamp_life") and is_instance_valid(world.get_meta("swamp_life")):
+			(world.get_meta("swamp_life") as Node).call("register",n,id)
 	return n
 
 ## True when this water point must stay clear (rails, bridges or any district ground).
@@ -191,7 +193,29 @@ static func glow(world:Node3D,points:Array,tint:Color=Color("ffc27a"),energy:flo
 ## Whole-region swamp dressing, shared by the Reedgate and Fen region builders.
 ## kind: "reedgate" (Reedgate + Lilygate Row + Dewfall Garden) or "fen" (Lilyglass Fen,
 ## Lantern Quay, Sedgewater Gardens and the eastern annex).
+## Creates the SwampLife node first so every ring prop registers for gentle sway.
+static func _life(world:Node3D,kind:String,lite:bool)->Node3D:
+	var life:Node3D=preload("res://scripts/swamp_life.gd").new()
+	life.name="SwampLife"
+	world.add_child(life)
+	world.set_meta("swamp_life",life)
+	var tex:=soft_texture()
+	var spots:Array
+	if kind=="reedgate":
+		spots=[Vector2(-121,-88),Vector2(-79,-62),Vector2(-118,-60),Vector2(-80,-90),Vector2(-140,-63),Vector2(-65,-65)]
+	else:
+		spots=[Vector2(-126,-150),Vector2(-126,-128),Vector2(-100,-163),Vector2(-76,-161),Vector2(-45,-155),Vector2(-30,-144),Vector2(-46,-123)]
+	if lite:
+		spots=spots.slice(0,3)
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=901+kind.length()
+	for s in spots:
+		var p:Vector2=s
+		life.call("add_wisp",Vector3(p.x,0,p.y),rng.randf_range(2.8,5.2),rng.randf_range(.75,1.5),rng.randf_range(.12,.30),rng.randf_range(.20,.30),tex)
+	return life
+
 static func decorate(world:Node3D,kind:String,lite:bool)->void:
+	_life(world,kind,lite)
 	if kind=="reedgate":
 		ring(world,[Rect2(-120,-93,40,36)],"reedgate",lite,55031)
 		mist(world,REEDGATE_CENTRE,Vector2(21,17),7 if lite else 16)
