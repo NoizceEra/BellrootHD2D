@@ -241,6 +241,9 @@ static func build_steps(world:Node)->Array[Callable]:
 		Dressing.streets(world,wall)
 	)
 	steps.append(func():
+		preload("res://scripts/lebellia_district_identity.gd").build(world,preload("res://scripts/lite.gd").on())
+	)
+	steps.append(func():
 		preload("res://scripts/lebellia_landmarks.gd").greenery(world,data,preload("res://scripts/lite.gd").on())
 		preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"lebellia",preload("res://scripts/lite.gd").on())
 	)
