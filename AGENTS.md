@@ -18,7 +18,7 @@
 - Art comes from the Blender render scripts, not image-generation pipelines.
 - MusicGen/AudioGen output is non-commercial (CC-BY-NC): never ship it. New audio needs a committed score script or a recorded licence; see `docs/underroot/AUDIO_WORKFLOW.md`. Audit 2026-12-15: all 116 audio files under `art/` trace to synthesis scripts in `tools/`, none to a music model. The AAC track in `web/*.mp4` and `marketing/week1/*.mp4` has no recorded source; confirm it before further promotion.
 - Two Godot MCPs exist: the enabled `addons/godot_ai` plugin here and the separate `godot-mcp` in `studio-game-toolchain`. Never run both at once against this project.
-- The web build uses the Compatibility renderer, which has no depth of field or volumetric fog. Check visual changes there too: `godot --rendering-method gl_compatibility --path . -- --shot out.png` (not `--headless`).
+- The web build uses the Compatibility renderer, which has no depth of field or volumetric fog (`scripts/web_dof.gd` fakes the depth blur with screen bands; retune `shaders/web_tilt_shift.gdshader` if the camera angle or FOV changes). Check visual changes there too: `godot --rendering-method gl_compatibility --path . -- --shot out.png` (not `--headless`).
 
 ## Art tools
 
