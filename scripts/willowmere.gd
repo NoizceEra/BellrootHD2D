@@ -14,6 +14,7 @@ const FESTIVAL_COST:Dictionary={"wickthread":2,"lantern_amber":1}
 const FESTIVAL_REWARD:=60
 const Items:=preload("res://scripts/items.gd")
 const Row:=preload("res://scripts/willowmere_row.gd")
+const Garden:=preload("res://scripts/willowmere_garden.gd")
 static func festival_ready(flags:Dictionary)->bool:
 	return Fen.phase(flags)==3 and not flags.get("willow_festival",false) and FESTIVAL_COST.keys().all(func(id):return Items.count(flags,id)>=FESTIVAL_COST[id])
 static func offer_festival(flags:Dictionary)->bool:
@@ -42,14 +43,19 @@ static func refresh_festival(game:Node)->void:
 const SITES := {
 	"willowmere_market":{"at":Vector3(-12,0,3.8),"name":"Market Memory","note":"The old ferrymen say the shells remember every flood, but none agree which flood came first."},
 	"willowmere_glass":{"at":Vector3(12,0,3.8),"name":"Conservatory Record","note":"A lantern seed is recorded under three different calendars. The gardeners keep all three."},
-	"willowmere_shell":{"at":Vector3(0,0,-12),"name":"Shellwright Testimony","note":"The shellwrights speak of a branch beneath the waters, not lost, but sleeping."}
+	"willowmere_shell":{"at":Vector3(0,0,-12),"name":"Shellwright Testimony","note":"The shellwrights speak of a branch beneath the waters, not lost, but sleeping."},
+	"willowmere_dewfall":{"at":Vector3(35,0,-9.2),"name":"Dewfall Stone","note":"The gardeners read the weather in dew on these stones. They say the rain was never taken; it only forgot the way home for a while."}
 }
 static func row_holds(p:Vector3)->bool:
 	return absf(p.x-Row.BASE.x)<=12.0 and absf(p.z-Row.BASE.z)<=11.0
 static func row_bridge_holds(p:Vector3)->bool:
 	return p.x>=-128.6 and p.x<=-120.0 and absf(p.z-Row.BASE.z)<=2.0
+static func garden_holds(p:Vector3)->bool:
+	return absf(p.x-Garden.BASE.x)<=11.0 and absf(p.z-Garden.BASE.z)<=10.0
+static func garden_bridge_holds(p:Vector3)->bool:
+	return p.x>=-80.0 and p.x<=-75.9 and absf(p.z-Garden.BASE.z)<=2.0
 static func holds(p: Vector3) -> bool:
-	return reedgate_holds(p) or row_holds(p) or row_bridge_holds(p) or Fen.holds(p)
+	return reedgate_holds(p) or row_holds(p) or row_bridge_holds(p) or garden_holds(p) or garden_bridge_holds(p) or Fen.holds(p)
 static func reedgate_holds(p:Vector3)->bool:
 	return absf(p.x-CENTRE.x)<=20.8 and absf(p.z-CENTRE.z)<=18.8
 static func landing() -> Vector3:
@@ -63,7 +69,7 @@ static func prompt(game: Node) -> String:
 	var fen_prompt:=Fen.prompt(game)
 	if fen_prompt!="":
 		return fen_prompt
-	if reedgate_holds(p):
+	if reedgate_holds(p) or garden_holds(p):
 		if p.distance_to(landing())<2.0:
 			return "[E]  Return to Chimecross"
 		if p.distance_to(FESTIVAL)<1.6:
@@ -255,6 +261,7 @@ static func build(world: Node) -> void:
 	# Water surrounds the bounded island, but has no physics or travel surface.
 	world._box(CENTRE+Vector3(0,-1.05,0),Vector3(76,.08,62),mats.water)
 	_row(world,mats)
+	_garden(world,mats)
 	_garden_instances(world)
 	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"willowmere",Lite.on())
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory","",[CENTRE+Vector3(-13.2,0,3.2),CENTRE+Vector3(-11.7,0,3.2)])
@@ -269,14 +276,37 @@ static func build(world: Node) -> void:
 		world._box(room.door+Vector3(0,.04,0),Vector3(1.6,.08,.8),mats.gold)
 
 	for x in [-20.0,20.0]:
-		if x<0.0:
-			# The west gate opens onto the Lilygate Row bridge at local z -2..2.
-			for z in [-10.0,10.0]:
-				world._box(CENTRE+Vector3(x,.4,z),Vector3(.45,.8,16),mats.wood,true)
-		else:
-			world._box(CENTRE+Vector3(x,.4,0),Vector3(.45,.8,36),mats.wood,true)
+		# Both gates open onto bridges at local z -2..2 (Lilygate Row west, Dewfall Garden east).
+		for z in [-10.0,10.0]:
+			world._box(CENTRE+Vector3(x,.4,z),Vector3(.45,.8,16),mats.wood,true)
 	for z in [-18.0,18.0]:
 		world._box(CENTRE+Vector3(0,.4,z),Vector3(40,.8,.45),mats.wood,true)
+
+## Dewfall Garden: a flowering sanctuary east of Reedgate, joined by a short plank bridge.
+## Its dew-basin shrine holds the fourth Reedgate testimony.
+static func _garden(world: Node, mats: Dictionary) -> void:
+	var base:Vector3=Garden.BASE
+	world._box(base+Vector3(0,-.5,0),Vector3(22,1,20),mats.grass)
+	world._box(base+Vector3(0,.04,0),Vector3(20,.08,4),mats.path)
+	world._box(Vector3(-78,-.14,-76),Vector3(4.4,.28,4),mats.wood)
+	for z in [-78.1,-73.9]:
+		world._box(Vector3(-78,.4,z),Vector3(4.4,.8,.45),mats.wood,true)
+	# Dew pool at the heart of the garden, edged with pale stone.
+	world._box(base+Vector3(0,.05,-5.2),Vector3(4.6,.06,3.0),mats.water)
+	for z in [-6.75,-3.65]:
+		world._box(base+Vector3(0,.11,z),Vector3(4.9,.10,.18),mats.white)
+	for x in [-2.45,2.45]:
+		world._box(base+Vector3(x,.11,-5.2),Vector3(.18,.10,3.1),mats.white)
+	world._box(base+Vector3(0,.4,-10),Vector3(22,.8,.45),mats.wood,true)
+	world._box(base+Vector3(0,.4,10),Vector3(22,.8,.45),mats.wood,true)
+	world._box(base+Vector3(11,.4,0),Vector3(.45,.8,20),mats.wood,true)
+	for z in [-6.0,6.0]:
+		world._box(base+Vector3(-11,.4,z),Vector3(.45,.8,8),mats.wood,true)
+	for p in [Vector2(-9.4,-8.6),Vector2(9.4,-8.6),Vector2(-9.4,8.4),Vector2(9.4,8.4)]:
+		_willow_tree(world,base+Vector3(p.x,0,p.y),Color("c1a8d8") if p.x<0.0 else Color("d8a8c8"))
+	preload("res://scripts/willowmere_dew_art.gd").decorate(world as Node3D,Lite.on())
+	Cloud._landmark_label(world,Garden.shrine()+Vector3(0,3.0,0),"Dewfall Garden")
+	_resident(world,"owl_archivist_rain",base+Vector3(-2.6,0,-2.9),"Nim - Dew-keeper","garden_nim",[base+Vector3(-2.6,0,-2.9),base+Vector3(2.4,0,-2.9)])
 
 ## Lilygate Row: a woven-reed hamlet west of Reedgate's gate, joined by a plank bridge.
 ## The bridge spans the gap left in Reedgate's west rail; the island is 24 by 22 units.

@@ -11,7 +11,7 @@ func check(ok:bool,label:String)->void:
 	else:failed+=1;push_error(label)
 func _initialize()->void:
 	check(A.CLOUD_DISTRICTS.size()==34,"all islands")
-	check(A.WILLOW_DISTRICTS.size()==5,"all wetland areas")
+	check(A.WILLOW_DISTRICTS.size()==6,"all wetland areas")
 	check(Willow.holds(Vector3(-140,0,-75)) and not Willow.holds(Vector3(-140,0,-62.5)),"Lilygate Row ground")
 	for x in range(-128,-119):
 		check(Willow.holds(Vector3(float(x),0,-75)) and A.realm(Vector3(float(x),0,-75))=="willowmere","Lilygate bridge connection")
@@ -20,6 +20,10 @@ func _initialize()->void:
 		check(Fen.holds(Vector3(-100,0,float(z))) and A.realm(Vector3(-100,0,float(z)))=="willowmere","Lantern Quay boardwalk")
 	check(A.realm(Vector3(-100,0,-110))=="willowmere" and Fen.holds(Vector3(-100,0,-110)),"Lantern Quay in the fen stream")
 	check(not Fen.holds(Vector3(-87.5,0,-110)) and not Fen.holds(Vector3(-100,0,-101.5)),"Lantern Quay edge void")
+	check(Willow.garden_holds(Vector3(-65,0,-76)) and not Willow.holds(Vector3(-65,0,-65.5)),"Dewfall Garden ground")
+	for x in range(-80,-75):
+		check(Willow.garden_bridge_holds(Vector3(float(x),0,-76)) and A.realm(Vector3(float(x),0,-76))=="willowmere","Dewfall bridge connection")
+	check(A.realm(Vector3(-65,0,-76))=="willowmere" and Willow.holds(Vector3(-65,0,-84.2)),"Dewfall Garden realm")
 	check(A.HOME_DISTRICTS.size()==6,"homeland districts")
 	for id in ["chimecross","cloudgrove","willowmere"]:
 		var rows:Array=A.HOME_DISTRICTS if id=="chimecross" else A.CLOUD_DISTRICTS if id=="cloudgrove" else A.WILLOW_DISTRICTS
