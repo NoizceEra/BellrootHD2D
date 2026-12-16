@@ -1,7 +1,7 @@
 "use strict";
 // Walkable-area fixture exported from the ISLES/WILDS/BRIDGES constants in the
-// actual Godot Cloudgrove source (cloudgrove.gd). Cloudgrove has no walls: you
-// may stand anywhere inside the union of these rectangles and nowhere else.
+// actual Godot Cloudgrove source (cloudgrove.gd). The walkable union is
+// ground authority; separate reviewed static blockers still apply on the server.
 // Run: node tools/export_cloudgrove_collision.js [--check]
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const ROOT=path.resolve(__dirname,"..");
@@ -34,23 +34,95 @@ function generate(source){
   return items;
  };
  const isles=list("ISLES"),wilds=list("WILDS"),bridges=list("BRIDGES");
- if(isles.length!==12||wilds.length!==7||bridges.length!==16)
-  throw Error(`Unexpected Cloudgrove layout ${isles.length}/${wilds.length}/${bridges.length}`);
- // These exact six rectangles are a native-only expansion. Fail closed if
- // their geometry changes; do not silently widen authoritative movement.
- const excluded=[
-  {minX:148,maxX:168,minZ:-182,maxZ:-162},
-  {minX:148,maxX:168,minZ:-218,maxZ:-192},
-  {minX:168,maxX:204,minZ:-218,maxZ:-192},
-  {minX:168,maxX:204,minZ:-192,maxZ:-162},
-  {minX:140,maxX:148,minZ:-175,maxZ:-171},
-  {minX:154,maxX:162,minZ:-192,maxZ:-182}
+ // Explicitly pin the shared and native-only decks. Cloudgrove's later
+ // single-player districts (including Crown Grove) are not shared movement
+ // authority. Any unreviewed change, even with unchanged counts, fails closed.
+ const pinnedShared=[
+  [24,36,-160,-150],
+  [16,44,-184,-166],
+  [19,41,-204,-190],
+  [-6,10,-184,-166],
+  [50,66,-184,-166],
+  [-28,-12,-181,-167],
+  [72,88,-181,-167],
+  [21,39,-144,-131],
+  [19,41,-226,-212],
+  [94,110,-181,-167],
+  [118,140,-184,-162],
+  [-8,14,-212,-190],
+  [46,68,-212,-190],
+  [-30,-12,-208,-192],
+  [46,72,-244,-220],
+  [28,32,-166,-160],
+  [28,32,-190,-184],
+  [10,16,-177,-173],
+  [44,50,-177,-173],
+  [0,4,-190,-184],
+  [56,60,-190,-184],
+  [54,60,-220,-212],
+  [-12,-6,-176,-172],
+  [66,72,-176,-172],
+  [28,32,-150,-144],
+  [28,32,-212,-204],
+  [88,94,-176,-172],
+  [-22,-18,-192,-181],
+  [110,118,-176,-172],
+ ];
+ const pinnedLocal=[
+  [148,168,-182,-162],
+  [150,166,-156,-144],
+  [132,144,-156,-144],
+  [172,184,-156,-144],
+  [150,166,-138,-128],
+  [132,144,-138,-128],
+  [172,184,-138,-128],
+  [190,206,-138,-128],
+  [190,206,-156,-144],
+  [212,228,-156,-144],
+  [212,228,-138,-128],
+  [234,258,-156,-144],
+  [234,258,-138,-126],
+  [264,284,-156,-144],
+  [264,284,-138,-126],
+  [-3,13,-230,-216],
+  [-3,13,-248,-236],
+  [290,310,-156,-144],
+  [18,42,-246,-230],
+  [148,168,-218,-192],
+  [168,204,-218,-192],
+  [168,204,-192,-162],
+  [140,148,-175,-171],
+  [154,162,-192,-182],
+  [156,160,-162,-156],
+  [144,150,-152,-148],
+  [166,172,-152,-148],
+  [156,160,-144,-138],
+  [144,150,-135,-131],
+  [166,172,-135,-131],
+  [184,190,-135,-131],
+  [196,200,-144,-138],
+  [206,212,-152,-148],
+  [206,212,-135,-131],
+  [218,222,-144,-138],
+  [228,234,-152,-148],
+  [228,234,-135,-131],
+  [244,248,-144,-138],
+  [258,264,-152,-148],
+  [258,264,-134,-130],
+  [272,276,-144,-138],
+  [13,19,-220,-216],
+  [3,7,-236,-230],
+  [284,290,-152,-148],
+  [28,32,-230,-226],
  ];
  const all=[...isles,...wilds,...bridges];
- const equal=(a,b)=>Object.keys(b).every(k=>a[k]===b[k]);
- if(!excluded.every(e=>all.filter(r=>equal(r,e)).length===1))throw Error("Local-only Cloudgrove geometry changed");
- const shared=all.filter(r=>!excluded.some(e=>equal(r,e)));
- if(shared.length!==29||shared.some(r=>r.maxX>140))throw Error("Shared Cloudgrove authority expanded");
+ const key=r=>JSON.stringify([r.minX,r.maxX,r.minZ,r.maxZ]);
+ const actual=all.map(key);
+ const approved=[...pinnedShared,...pinnedLocal].map(r=>JSON.stringify(r));
+ if(actual.length!==approved.length||new Set(actual).size!==actual.length||
+    !approved.every(k=>actual.includes(k)))
+  throw Error("Unreviewed Cloudgrove geometry; shared authority unchanged");
+ const shared=pinnedShared.map(([minX,maxX,minZ,maxZ])=>({minX,maxX,minZ,maxZ}));
  const sha=crypto.createHash("sha256").update(source).digest("hex");
  const land=centre.slice(1).map(Number);
  const landing=/static func landing\(\)[\s\S]*?CENTRE\s*\+\s*Vector3\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/.exec(stripped);

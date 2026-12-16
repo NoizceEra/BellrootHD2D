@@ -37,7 +37,13 @@ func run()->void:
 	w.region_stream.ensure("lebellia")
 	await process_frame
 	var capital:Node3D=w.region_stream.live.lebellia.root
-	var count:=audit(capital,91 if Lite.on() else 110,"capital")
+	# The third Silk & Lily Court visitor was authored in befb47a (Standard only).
+	var count:=audit(capital,91 if Lite.on() else 111,"capital")
+	var court:=capital.get_node_or_null("DomesticCourt_lebellia")
+	check(court!=null,"Silk & Lily Court present")
+	if court!=null:
+		var visitor:=court.get_node_or_null("VisitingNeighbor") as Sprite3D
+		check((visitor==null) if Lite.on() else (visitor!=null and visitor.get_meta("storybook_visitor",false)==true and visitor.get_meta("capital_model_id","")=="roam_owl_archivist"),"authored Standard court visitor identity")
 	var roster:Array=preload("res://scripts/lebellia_population.gd").records()
 	var seen:Dictionary={}
 	var wards:Dictionary={}
@@ -71,7 +77,18 @@ func run()->void:
 	for id in Rooms.LIST:
 		if not Rooms.LIST[id].get("capital_local",false):continue
 		w.room_stream.ensure(id)
-		count+=audit(w.room_stream.live[id],1,id)
+		var room:Node=w.room_stream.live[id]
+		# Hospitality wave 56ab889 adds one Lite or two Standard patrons to the inn.
+		count+=audit(room,(2 if Lite.on() else 3) if id=="lebellia_hearth" else 1,id)
+		if id=="lebellia_hearth":
+			var patrons:=room.get_node_or_null("LodgingPatrons")
+			check(patrons!=null,"Hearthroot Inn patrons present")
+			if patrons!=null:
+				check(patrons.get_child_count()==(1 if Lite.on() else 2),"Hearthroot Inn exact patron count")
+				for i in range(1 if Lite.on() else 2):
+					var patron:=patrons.get_node_or_null("Patron_"+str(i)) as Sprite3D
+					var expected_id: String=["roam_owl_archivist","roam_turtle_bracken"][i]
+					check(patron!=null and patron.get_meta("capital_model_id","")==expected_id,"Hearthroot Inn exact patron identity "+expected_id)
 		w.room_stream.update(Rooms.centre(id))
 	for id in Ring.IDS+Out.IDS:
 		w.region_stream.ensure(id)

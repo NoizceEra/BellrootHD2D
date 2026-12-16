@@ -461,6 +461,17 @@ static func _new_districts(world: Node, at: Callable, grass: Material, white: Ma
 
 ## A quiet flowering sanctuary. The central promenade and bridge stay clear.
 static func _crown_grove(world: Node, at: Callable, stone: Material) -> void:
+	# The Observatory blocks the direct line. Give visitors two legible
+	# walkways around the building without changing its door or collision.
+	for side in [-1.0,1.0]:
+		world._box(at.call(side*2.75,.028,-46.25),Vector3(5.5,.052,1.25),world.mats.cobble)
+		world._box(at.call(side*5.5,.028,-50.4),Vector3(1.5,.052,8.5),world.mats.cobble)
+	world._box(at.call(0,.028,-54.65),Vector3(11,.052,1.35),world.mats.cobble)
+	# Low carved rail caps guide the approach; the existing walkable union
+	# still controls the bridge edges, so no new movement blockers are added.
+	for side in [-1.0,1.0]:
+		world._box(at.call(side*1.85,.23,-58),Vector3(.2,.46,3.7),stone)
+		world._box(at.call(side*1.85,.49,-58),Vector3(.28,.12,3.7),world.mats.wood)
 	world._box(at.call(0, 0.025, -67), Vector3(4, 0.05, 14), world.mats.cobble)
 	for x in [-9.5, -5.5, 5.5, 9.5]:
 		for z in [-73.5, -62.5]:

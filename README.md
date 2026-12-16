@@ -208,4 +208,4 @@ Owned sets also unlock their hats in the Wardrobe. Shop view: `-- --shot x.png -
 
 ## Cloudgrove: Crown Grove
 
-A 24 by 16 sanctuary north of the Zephyr Observatory, with flowering trees and stone seating, reached by one bridge. Scenery only: no quests or foes. Capture it with `-- --shot <path> --crown-grove`.
+A 24 by 16 sanctuary north of the Zephyr Observatory, with flowering trees and stone seating, reached by one bridge. Quiet scenic sanctuary: flowering trees, clearly marked Observatory bypass paths, bridge rail caps and stone seating. No quests or foes. Solo exploration only until a separate shared-world movement certification. Capture it with `-- --shot <path> --crown-grove`.
