@@ -45,8 +45,12 @@ func _initialize()->void:
 		for pair in [["top","barkplate"],["pants","orchard-breeches"],["head","bellward-greathelm"],["face","brass-spectacles"]]:
 			var look:Dictionary={}
 			Wardrobe.set_slot(look,pair[0],pair[1])
-			var plain:Image=Look.compose("look:robe0.none.staff0",0,0)
-			var dressed:Image=Look.compose("look:robe0.none.staff0|"+Wardrobe.encode(look,"staff"),0,0)
-			check(plain.get_data()!=dressed.get_data(),"Piece did not draw: "+pair[1])
+			# Some pieces are hidden from one side (breeches under a robe seen head on), so try every direction.
+			var drew:=false
+			for dir in 8:
+				var plain:Image=Look.compose("look:robe0.none.staff0",dir,0)
+				var dressed:Image=Look.compose("look:robe0.none.staff0|"+Wardrobe.encode(look,"staff"),dir,0)
+				drew=drew or plain.get_data()!=dressed.get_data()
+			check(drew,"Piece did not draw: "+pair[1])
 	print("FIELD_PACK_SMOKE sheets=",seen.size()," failures=",failures)
 	quit(0 if failures==0 else 1)
