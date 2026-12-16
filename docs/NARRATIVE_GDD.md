@@ -157,3 +157,6 @@ See [Lebellia Capital GDD and Roadmap](LEBELLIA_CAPITAL_GDD_AND_ROADMAP.md). Own
 
 ## Underroot expedition bridge (Wave VIII)
 The owner directed a Lebellia expansion leading into Underroot. See [expansion guide](LEBELLIA_UNDERROOT_EXPANSIONS.md). Northwatch offers a read-only report only after M24 and three charter testimonies; reports are disputed and no passage is open. This is not a retcon of Silent Root or a cosmological answer.
+
+## Dec 15 — Unfinished Universe design extension
+See [Unfinished Universe](outer_realms/UNFINISHED_UNIVERSE_GDD.md) for proposed horizons, contradictory clues, cultures and story vignettes. The existing Tree/Bell distinction and open mysteries remain authoritative; no proposed cosmological answer is established canon.
