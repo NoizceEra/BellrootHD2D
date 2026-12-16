@@ -36,6 +36,28 @@ static func fx_sheet(w: String) -> String:
 		return id+"-web"
 	return id
 
+## Sky, fog, sun and particles for each weather:
+## ambient colour, ambient energy, sun colour, sun energy, fog density, fog albedo.
+const LOOKS := {
+	"clear": [Color("5a6cc4"), 0.7, Color("ffc7a6"), 0.85, 0.008, Color("8f93c4")],
+	"drought": [Color("a07a70"), 0.7, Color("ffc080"), 1.3, 0.007, Color("d8a878")],
+	"wind": [Color("6a86b4"), 0.75, Color("eef2d0"), 1.1, 0.006, Color("a8c8a8")],
+	"rain": [Color("5a70b8"), 1.1, Color("aac4f0"), 0.7, 0.016, Color("6a80b0")],
+	"fog": [Color("7a78a8"), 0.85, Color("c8c0ff"), 0.4, 0.045, Color("b8b4d8")],
+	"frost": [Color("8aa8d8"), 0.8, Color("e0f0ff"), 0.8, 0.014, Color("c0d4f0")],
+	"storm": [Color("5058a0"), 1.2, Color("a0b4f0"), 0.65, 0.022, Color("50609a")],
+}
+## Cosmetic zone variants over the same fixed weather. Willowmere's fog is murkier and
+## greener than the upland fog banks; the fog mechanic (creatures notice you late) is unchanged.
+const ZONE_LOOKS := {
+	"Willowmere|fog": [Color("63857a"), 0.82, Color("d2e4c8"), 0.42, 0.050, Color("9db89d")],
+}
+static func look(w: String, zone: String) -> Array:
+	var key:=zone+"|"+w
+	if ZONE_LOOKS.has(key):
+		return ZONE_LOOKS[key]
+	return LOOKS.get(w,LOOKS["clear"])
+
 static func zone_at(p: Vector3) -> String:
 	var plains=load("res://scripts/underroot/great_plains_story.gd")
 	var exterior=load("res://scripts/underroot/exterior_story.gd")

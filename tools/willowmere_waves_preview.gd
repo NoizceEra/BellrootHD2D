@@ -9,6 +9,7 @@ const Row := preload("res://scripts/willowmere_row.gd")
 const Quay := preload("res://scripts/willowmere_quay.gd")
 const Garden := preload("res://scripts/willowmere_garden.gd")
 const Sedge := preload("res://scripts/willowmere_sedge.gd")
+const Grade := preload("res://scripts/visual_grade.gd")
 const Rooms := preload("res://scripts/interiors.gd")
 const Lite := preload("res://scripts/lite.gd")
 const OUT := "res://build/qa/willowmere_waves"
@@ -60,6 +61,9 @@ func _run() -> void:
 	game.set_process(false)
 	game.player.set_physics_process(false)
 	world.camera.attributes = null
+	# Snap the Willowmere swamp fog palette and grade (normally blended over 1.5 s).
+	world.set_atmosphere("fog", true)
+	Grade.apply(world.env, "Willowmere", false, 20.0)
 	_cam(Willow.CENTRE + Vector3(0, 46, 44), Willow.CENTRE + Vector3(0, 0.8, -2), 40.0)
 	await _shot("01-reedgate-overview")
 	game.dungeon._move(Row.BASE + Vector3(7.0, 0, 0.4))
@@ -96,6 +100,15 @@ func _run() -> void:
 	game.dungeon._move(Rooms.entry_spot(Sedge.KIOSK) + Vector3(0, 0, -1.2))
 	_cam(Rooms.centre(Sedge.KIOSK) + Vector3(0, 5.0, 7.8), Rooms.centre(Sedge.KIOSK) + Vector3(0, 0.9, -1.8), 48.0)
 	await _shot("13-sedgewater-kiosk-interior")
+	# ---- Swamp ambience (wave 5): waterline views of marsh flora, mist and fireflies ----
+	game.dungeon._move(Willow.CENTRE + Vector3(6, 0, 6))
+	_cam(Willow.CENTRE + Vector3(26, 3.6, 22), Willow.CENTRE + Vector3(-3, 0.8, -5), 50.0)
+	await _shot("14-reedgate-waterline")
+	game.dungeon._move(Fen.CENTRE + Vector3(-4, 0, 8))
+	_cam(Fen.CENTRE + Vector3(-33, 3.8, 28), Fen.CENTRE + Vector3(2, 0.7, -6), 50.0)
+	await _shot("15-fen-waterline")
+	_cam(Vector3(-45, 13.0, -117), Vector3(-47, 0.6, -141), 44.0)
+	await _shot("16-fen-annex-swamp")
 	print("WILLOWMERE_WAVES_PREVIEW saved=", saved, " failed=", failed)
 	world.queue_free()
 	await process_frame

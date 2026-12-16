@@ -379,6 +379,7 @@ static func build(world:Node)->void:
 	for key in {"grass":"5e925b","path":"bcb597","cobble":"829d8a","water":"327d8a","lily":"75a56e","white":"dfd5b6","blue":"367a7c","gold":"dbb670","seed_glow":"b4e0af"}:
 		var color:Color=Color({"grass":"5e925b","path":"bcb597","cobble":"829d8a","water":"327d8a","lily":"75a56e","white":"dfd5b6","blue":"367a7c","gold":"dbb670","seed_glow":"b4e0af"}[key])
 		mats[key]=world._glow(color,.35) if key in ["gold","seed_glow"] else world._mat(PixelArt.noise_tex(color,"cobble" if key in ["path","cobble"] else "",73))
+	mats["water"]=preload("res://scripts/willowmere_swamp.gd").water_mat()
 	var layout:=Module.read("res://content/regions/willowmere_lilyglass.json")
 	if not Module.build(world,layout,func(x:float,y:float,z:float):return CENTRE+Vector3(x,y,z),mats,_tree,Cloud._landmark_label):
 		world._box(CENTRE+Vector3(0,-.5,0),Vector3(48,1,42),mats.grass)
@@ -395,6 +396,7 @@ static func build(world:Node)->void:
 	_flora(world)
 	_quay(world,mats)
 	_sedge(world,mats)
+	preload("res://scripts/willowmere_swamp.gd").decorate(world as Node3D,"fen",Lite.on())
 	preload("res://scripts/hinterland_scenery.gd").districts(world,"willowmere",CENTRE,Lite.on())
 	var resident:=Sprite3D.new()
 	resident.name="Tidewatch"

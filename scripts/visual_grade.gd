@@ -8,6 +8,7 @@ const GRADES := {
     "Emberdeep": Vector2(1.12, 1.08),
     "Starfall Heights": Vector2(1.09, 1.06),
     "The Silent Root": Vector2(0.90, 1.07),
+    "Willowmere": Vector2(1.06, 1.09),
 }
 const NEUTRAL := Vector2(1.10, 1.06)
 

@@ -42,7 +42,7 @@ func _run() -> void:
 		return
 	var group: Node3D=world.region_stream.live.willowmere.root
 	var child_count := group.get_child_count()
-	if not check(child_count>=137 and child_count<=400,"Region node budget"):
+	if not check(child_count>=137 and child_count<=520,"Region node budget"):
 		return
 	if not check(group.get_node_or_null("turtle_bracken")!=null and group.get_node_or_null("turtle_talla")!=null and group.get_node_or_null("owl_archivist")!=null,"Resident art missing"):
 		return

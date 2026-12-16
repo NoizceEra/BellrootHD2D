@@ -244,7 +244,7 @@ static func build(world: Node) -> void:
 		"cobble":world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("758e70"),"cobble",41)),
 		"grass":world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("648f51"),"",44)),
 		"path":world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("b9b290"),"cobble",45)),
-		"water":world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("287d88"),"",46),.28),
+		"water":preload("res://scripts/willowmere_swamp.gd").water_mat(),
 		"lily":world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("4f8555"),"",47)),
 		"wood":world.mats.wood,
 		"white":world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("e5dec2"),"brick",42)),
@@ -263,6 +263,7 @@ static func build(world: Node) -> void:
 	_row(world,mats)
 	_garden(world,mats)
 	_garden_instances(world)
+	preload("res://scripts/willowmere_swamp.gd").decorate(world as Node3D,"reedgate",Lite.on())
 	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"willowmere",Lite.on())
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory","",[CENTRE+Vector3(-13.2,0,3.2),CENTRE+Vector3(-11.7,0,3.2)])
 	_resident(world,"turtle_talla",CENTRE+Vector3(.9,0,-12.9),"Talla - Shellwright","",[CENTRE+Vector3(.9,0,-12.9),CENTRE+Vector3(2.4,0,-12.9)])
