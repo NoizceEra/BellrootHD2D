@@ -30,6 +30,28 @@ static func cyl(p:Node3D,at:Vector3,a:float,b:float,h:float,m:Material,sides:int
 static func gable(p:Node3D,at:Vector3,w:float,d:float,h:float,m:Material)->void:
 	var r:=PrismMesh.new();r.size=Vector3(d,h,w)
 	var n:=P.mesh(p,r,at,m);n.rotation.y=PI/2
+## Four thin strips round a deck edge; a full gold slab reads as bare tan from the game camera.
+static func rim(p:Node3D,y:float,w:float,d:float,h:float,m:Material)->void:
+	var parts:Array=[]
+	for i in [-1,1]:
+		parts.append([Vector3(0,y,i*(d*.5-.09)),Vector3(w,h,.18)])
+		parts.append([Vector3(i*(w*.5-.09),y,0),Vector3(.18,h,d-.36)])
+	joined(p,parts,m)
+## One mesh for a set of same-material trim boxes [centre, size, optional z tilt]: one node, one draw.
+static func joined(p:Node3D,parts:Array,m:Material)->void:
+	var st:=SurfaceTool.new()
+	for part in parts:
+		var shape:=BoxMesh.new();shape.size=part[1]
+		st.append_from(shape,0,Transform3D(Basis(Vector3.BACK,part[2] if part.size()>2 else 0.0),part[0]))
+	var n:=P.mesh(p,st.commit(),Vector3.ZERO,m);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+## Closed half-ellipse end of the conservatory vault, seen from either side.
+static func arch_end(p:Node3D,arc:Array[Vector2],z:float,m:Material)->void:
+	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hub:=Vector3(0,.24,z)
+	for j in arc.size()-1:
+		for v in [hub,Vector3(arc[j].x,arc[j].y,z),Vector3(arc[j+1].x,arc[j+1].y,z)]:st.add_vertex(v)
+	st.generate_normals()
+	var n:=P.mesh(p,st.commit(),Vector3.ZERO,m);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 static func roof(w:Node,b:Dictionary,mat:Material,stone:Material,gold:Material)->void:
 	var id:String=b.district
 	var x:float=b.x;var z:float=b.z;var width:float=b.w;var depth:float=b.d;var h:float=b.h
@@ -38,14 +60,16 @@ static func roof(w:Node,b:Dictionary,mat:Material,stone:Material,gold:Material)-
 	w.add_child(p)
 	var dark:=P.material(Color("59473a"))
 	var glass:=P.material(Color("91b9bb"))
-	box(p,Vector3(0,.12,0),Vector3(width,.24,depth),gold)
+	# Tiled deck with a thin gilded eave, so the roof never reads as a bare slab.
+	box(p,Vector3(0,.12,0),Vector3(width,.24,depth),mat)
+	rim(p,.27,width,depth,.12,gold)
 	match id:
 		"crown":
 			for j in 3:
 				var a:float=1.0-float(j)*.23
-				box(p,Vector3(0,.65+j*.90,0),Vector3(width*a,.90,depth*a),mat)
-				box(p,Vector3(0,1.14+j*.90,0),Vector3(width*a,.10,depth*a),gold)
-			cyl(p,Vector3(0,3.65,0),.18,1.30,1.45,gold,8)
+				box(p,Vector3(0,.55+j*.62,0),Vector3(width*a,.62,depth*a),mat)
+				rim(p,.89+j*.62,width*a+.08,depth*a+.08,.09,gold)
+			cyl(p,Vector3(0,2.60,0),.14,1.0,1.02,gold,8)
 		"archive":
 			gable(p,Vector3(0,1.35,0),width,depth,2.7,mat)
 			for i in [-1,1]:
@@ -58,22 +82,42 @@ static func roof(w:Node,b:Dictionary,mat:Material,stone:Material,gold:Material)-
 			box(p,Vector3(0,2.85,0),Vector3(.8,.60,.8),stone)
 			cyl(p,Vector3(0,3.57,0),.08,.66,.84,gold,6)
 		"market":
+			var seams:Array=[]
 			for j in 4:
-				var n:=box(p,Vector3(-width*.375+j*width*.25,1.20,0),Vector3(width*.24,.25,depth),mat if j%2==0 else gold)
-				n.rotation.z=.14 if j%2==0 else -.14
-			for xx in [-width*.44,width*.44]:cyl(p,Vector3(xx,.60,0),.075,.11,1.20,stone)
+				var slope:float=.14 if j%2==0 else -.14
+				var n:=box(p,Vector3(-width*.375+j*width*.25,1.20,0),Vector3(width*.254,.22,depth),mat)
+				n.rotation.z=slope
+				# Gilded seams give the awning stripes without leaving a flat panel.
+				for k in [-1,1]:
+					seams.append([n.position+Vector3(k*width*.06,k*width*.06*tan(slope)+.13,0),Vector3(.16,.05,depth+.04),slope])
+			joined(p,seams,gold)
+			joined(p,[[Vector3(-width*.25,1.20+width*.0177+.13,0),Vector3(.24,.12,depth+.12)],[Vector3(width*.25,1.20+width*.0177+.13,0),Vector3(.24,.12,depth+.12)]],stone)
+			for xx in [-width*.47,0.0,width*.47]:
+				for zz in [-depth*.44,depth*.44]:cyl(p,Vector3(xx,.62,zz),.075,.11,1.0,stone,6)
 		"artisan":
 			gable(p,Vector3(0,1.15,0),width,depth,2.3,mat)
 			for i in [-1,1]:
 				box(p,Vector3(i*width*.32,2.3,-depth*.20),Vector3(.95,2.7,.95),dark)
 				box(p,Vector3(i*width*.32,3.72,-depth*.20),Vector3(1.25,.19,1.25),gold)
 		"garden":
+			# A closed barrel vault: each pane spans its own chord, with gilded seams.
+			var arc:Array[Vector2]=[]
+			for j in 7:
+				var a:float=-PI*.5+j*PI/6
+				arc.append(Vector2(sin(a)*width*.45,cos(a)*2.3+.28))
 			for j in 6:
-				var a:float=-PI*.5+(j+.5)*PI/6
-				var rib:=box(p,Vector3(sin(a)*width*.40,cos(a)*2.3+.25,0),Vector3(width*.17,.16,depth),glass)
-				rib.rotation.z=-a
-			for i in [-1,1]:box(p,Vector3(0,.55,i*depth*.47),Vector3(width*.82,1.1,.1),glass)
-			box(p,Vector3(0,2.62,0),Vector3(.22,.16,depth),gold)
+				var from:Vector2=arc[j];var to:Vector2=arc[j+1]
+				var mid:Vector2=(from+to)*.5
+				var pane:=box(p,Vector3(mid.x,mid.y,0),Vector3(from.distance_to(to)+.06,.14,depth*.94),glass)
+				pane.rotation.z=(to-from).angle()
+			var gilt:Array=[]
+			for j in range(1,6):gilt.append([Vector3(arc[j].x,arc[j].y+.07,0),Vector3(.14,.14,depth*.97)])
+			var pane_end:=P.material(Color("7fa7ad"))
+			pane_end.cull_mode=BaseMaterial3D.CULL_DISABLED
+			for i in [-1,1]:
+				arch_end(p,arc,i*depth*.45,pane_end)
+				for j in range(1,6):gilt.append([Vector3(arc[j].x,(arc[j].y+.24)*.5,i*depth*.46),Vector3(.1,arc[j].y-.24,.08)])
+			joined(p,gilt,gold)
 		"transit":
 			gable(p,Vector3(0,1.5,0),width,depth,3.0,mat)
 			box(p,Vector3(0,2.65,0),Vector3(1.4,1.3,1.4),stone)
@@ -94,12 +138,19 @@ static func roof(w:Node,b:Dictionary,mat:Material,stone:Material,gold:Material)-
 				box(p,Vector3(i*width*.34,.0+2.4,depth*.26),Vector3(.8,.85,.07),mat if i<0 else gold)
 		"exchange":
 			for i in [-1,0,1]:
-				gable(p,Vector3(i*width*.29,.95,0),width*.30,depth,1.9,mat)
-			box(p,Vector3(0,2.05,0),Vector3(width*.8,.12,.25),gold)
+				gable(p,Vector3(i*width*.31,1.19,0),width*.33,depth,1.9,mat)
+			box(p,Vector3(0,2.19,0),Vector3(width*.9,.12,.25),gold)
 		"watch":
 			cyl(p,Vector3(0,1.2,0),1.65,1.85,2.4,stone,12)
 			cyl(p,Vector3(0,2.95,0),.95,1.78,1.1,mat,12)
 			var tube:=cyl(p,Vector3(0,3.45,0),.32,.38,2.3,gold,10);tube.rotation.z=-.92
+			# Crenellated parapet around the observatory deck.
+			var parapet:Array=[]
+			for i in [-1,1]:
+				parapet.append([Vector3(0,.48,i*(depth*.5-.12)),Vector3(width,.48,.24)])
+				parapet.append([Vector3(i*(width*.5-.12),.48,0),Vector3(.24,.48,depth-.48)])
+				for k in 5:parapet.append([Vector3((k-2)*(width-.5)*.25,.86,i*(depth*.5-.12)),Vector3(.5,.28,.26)])
+			joined(p,parapet,stone)
 		"commons":
 			gable(p,Vector3(0,1.1,0),width,depth,2.2,mat)
 			for i in [-1,1]:

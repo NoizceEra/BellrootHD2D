@@ -247,8 +247,10 @@ static func build_steps(world:Node)->Array[Callable]:
 	steps.append(func():
 		for x in [-71.8,71.8]:
 			world._box(at(x,0,1.0),Vector3(.4,2,SIZE.y),wall,true)
-		for z in [-65.8,65.8]:
-			world._box(at(0,z,1.0),Vector3(SIZE.x,2,.4),wall,true)
+		world._box(at(0,-65.8,1.0),Vector3(SIZE.x,2,.4),wall,true)
+		# The south wall sits between the camera and the hero: same collider, lower stonework.
+		world._collider(at(0,65.8,1.0),Vector3(SIZE.x,2,.4))
+		world._box(at(0,65.8,.55),Vector3(SIZE.x,1.1,.4),wall)
 		# The ring road links new outer precincts without enclosing the old city.
 		for x in [-57.0,57.0]:world._box(at(x,0,.024),Vector3(4,.048,126),stone)
 		for z in [-52.0,52.0]:world._box(at(0,z,.024),Vector3(140,.048,4),stone)
@@ -335,6 +337,7 @@ static func build_steps(world:Node)->Array[Callable]:
 			if steward!=null:preload("res://scripts/capital_species_3d.gd").attach(steward,"service_"+str(n.id))
 	)
 	steps.append(func():
+		load("res://scripts/lebellia_sightline.gd").attach(world)
 		load("res://scripts/lebellia_building_directory.gd").build(world,data)
 		load("res://scripts/interiors.gd").build_capital_doors(world)
 		load("res://scripts/lebellia_outskirts.gd").capital_marker(world)
