@@ -432,7 +432,7 @@ const NPCS := {
 
 	"ledger": {"name": "Ledger", "title": "Chimecross Banker", "sheet": "npc_chimecross_ledger", "at": Vector3(-11.0, 0, 4.4), "bank": true,
 		"line": "Your pack is for the road, Bellkeeper. Leave spare equipment and supplies in your own chest. They will be here when you return."},
-	"reed-tamer": {"name": "Reed", "title": "Chorling Tamer", "sheet": "gatherer", "tint": Color(1.08, 0.98, 0.83), "at": Vector3(3.35, 0, 5.05), "tamer": true,
+	"reed-tamer": {"name": "Reed", "title": "Chorling Tamer", "sheet": "gatherer", "tint": Color(1.08, 0.98, 0.83), "at": Vector3(-1.6, 0, 4.4), "tamer": true,
 		"line": "A Chorling won't follow a whistle it doesn't know. Bring a Dewberry to one in the wild. Once you have its trust, come here to choose a companion for the road."},
 	"market-runner": {"name": "Copper", "title": "Market Runner", "sheet": "gatherer", "tint": Color(1.17, 0.89, 0.79), "at": Vector3(-3.4, 0, 2.0),
 		"line": "Bramble sends me across the square twice for every note he writes. The town would run faster if he wrote both things at once."},

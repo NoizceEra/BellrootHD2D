@@ -15,8 +15,9 @@ static func on() -> bool:
 		cached=1
 		return true
 	if OS.has_feature("web"):
-		var constrained: Variant=JavaScriptBridge.eval("(matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0) || (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)")
-		if constrained==true:
+		var constrained: Variant=JavaScriptBridge.eval("(matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0) || (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 1 : 0")
+		# The bridge hands numbers back as int or float; comparing those to a bool is a runtime error.
+		if constrained!=null and int(constrained)==1:
 			cached=1
 			return true
 	# A desktop touchscreen is not a phone: never downgrade desktop WebGL
