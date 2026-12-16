@@ -52,7 +52,11 @@ static func _layer_stems(p: PackedStringArray) -> Array:
 
 static func _image(stem: String) -> Image:
 	if _images.has(stem):
-		return _images[stem]
+		var cached_image:Image=_images[stem]
+		# Promote hits so the sheets used by current actors survive eviction.
+		_images.erase(stem)
+		_images[stem]=cached_image
+		return cached_image
 	var path := stem + ".png"
 	if not ResourceLoader.exists(path, "Texture2D"):
 		return null
@@ -65,7 +69,8 @@ static func _image(stem: String) -> Image:
 	if img.is_compressed() and img.decompress() != OK:
 		return null
 	img.convert(Image.FORMAT_RGBA8)
-	if _images.size() >= IMAGE_CAP:
+	var cap: int=8 if preload("res://scripts/lite.gd").on() else IMAGE_CAP
+	while _images.size() >= cap:
 		_images.erase(_images.keys().front())
 	_images[stem] = img
 	return img

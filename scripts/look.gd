@@ -3,6 +3,8 @@
 
 const FieldWardrobe := preload("res://scripts/field_wardrobe.gd")
 const FIELD_DIR := "res://art/field_wardrobe/"
+const FIELD_OPTIONAL := "res://bellroot_optional/field/"
+const Packs := preload("res://scripts/pack_catalog.gd")
 const REN_DIR := "res://art/renaissance_wardrobe/"
 const REN_OPTIONAL := "res://bellroot_optional/wardrobe/"
 const HER_DIR := "res://art/heritage_wardrobe/"
@@ -32,10 +34,11 @@ static var _images := {}
 static var _frames := {}
 static var request_wardrobe_pack:Callable
 static var _pack_retry:Dictionary={}
+static var _pack_present:Dictionary={}
 static var asset_generation:=0
 
 static func optional_ready(id:String)->void:
-	if id.begins_with("wardrobe-") or id.begins_with("heritage-"):
+	if not id in Packs.AMBIENT:
 		_pack_retry.erase(id)
 		_frames.clear()
 		asset_generation+=1
@@ -55,13 +58,22 @@ static func _ensure_pack(id:String)->void:
 	for key in parts[1].split(","):
 		ren=ren or key in FieldWardrobe.RENAISSANCE
 		her=her or key in FieldWardrobe.HERITAGE
+		var group:=FieldWardrobe.art_group(key)
+		if group!="":
+			_request_collection(group+"-",FIELD_OPTIONAL,key,pose)
+		if FieldWardrobe.is_closed_head(key):
+			_request_collection("fieldtrim-",FIELD_OPTIONAL,"covered-body-base",pose)
 	if ren:
 		_request_collection("wardrobe-",REN_OPTIONAL,"wayfarer-coat",pose)
 	if her:
 		_request_collection("heritage-",HER_OPTIONAL,"reedmerchant-vest",pose)
 
 static func _request_collection(prefix:String,folder:String,sample:String,pose:String)->void:
-	if FileAccess.file_exists(folder+pose+"_"+sample+".png"):
+	var file:=pose+"_"+sample+".png"
+	if _pack_present.has(folder+file):
+		return
+	if FileAccess.file_exists(folder+file) or (folder==FIELD_OPTIONAL and ResourceLoader.exists(FIELD_DIR+file,"Texture2D")):
+		_pack_present[folder+file]=true
 		return
 	var pack:=prefix+pose
 	var now:=Time.get_ticks_msec()
@@ -81,10 +93,14 @@ static func id_of(look: Dictionary) -> String:
 
 static func _image(stem: String) -> Image:
 	if _images.has(stem):
-		return _images[stem]
+		var cached_image:Image=_images[stem]
+		# Promote hits so the sheets used by current actors survive eviction.
+		_images.erase(stem)
+		_images[stem]=cached_image
+		return cached_image
 	var path := stem + ".png"
 	var img:Image
-	if stem.begins_with(REN_OPTIONAL) or stem.begins_with(HER_OPTIONAL) or (stem.begins_with(REGIONAL_DIR) and not OS.has_feature("web")):
+	if stem.begins_with(FIELD_OPTIONAL) or stem.begins_with(REN_OPTIONAL) or stem.begins_with(HER_OPTIONAL) or (stem.begins_with(REGIONAL_DIR) and not OS.has_feature("web")):
 		if not FileAccess.file_exists(path):
 			return null
 		img=Image.new()
@@ -102,7 +118,8 @@ static func _image(stem: String) -> Image:
 	if img.is_compressed() and img.decompress() != OK:
 		return null
 	img.convert(Image.FORMAT_RGBA8)
-	if _images.size() >= IMAGE_CAP:
+	var cap: int=12 if preload("res://scripts/lite.gd").on() else IMAGE_CAP
+	while _images.size() >= cap:
 		_images.erase(_images.keys().front())
 	_images[stem] = img
 	return img
@@ -111,6 +128,8 @@ static func _field_layer(pose: String, key: String) -> String:
 	if key == "":
 		return ""
 	var stem := FIELD_DIR + "%s_%s" % [pose, key]
+	if not ResourceLoader.exists(stem+".png","Texture2D"):
+		stem=FIELD_OPTIONAL+"%s_%s" % [pose,key]
 	if key in FieldWardrobe.RENAISSANCE:
 		stem=REN_DIR+"%s_%s" % [pose,key]
 		if not ResourceLoader.exists(stem+".png","Texture2D"):

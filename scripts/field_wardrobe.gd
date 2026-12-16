@@ -73,6 +73,42 @@ const PRESETS := {
 		"head": "hushwood-hood", "face": "", "mouth": "", "staff": "rootbound-staff"}
 }
 
+## Web export leaves art/field_wardrobe out; this names the optional pack family holding a piece.
+## Renaissance and heritage pieces have their own packs and return "".
+static var _groups := {}   # memo: the web build asks for every frame drawn
+static func art_group(key: String) -> String:
+	if not _groups.has(key):
+		_groups[key] = _find_group(key)
+	return _groups[key]
+
+static func _find_group(key: String) -> String:
+	if key == "covered-body-base":
+		return "fieldtrim"
+	if key == "" or key in RENAISSANCE or key in HERITAGE:
+		return ""
+	for slot in ORIGINAL_GEAR_ART:
+		if key in ORIGINAL_GEAR_ART[slot].values():
+			return "gear" if slot in ["top", "cloak"] else "geartrim"
+	for slot in OPTIONS:
+		if OPTIONS[slot].has(key):
+			return "field" if slot in ["top", "pants"] else "fieldtrim"
+	return ""
+
+## Every piece stored in art/field_wardrobe that belongs to one family.
+static func group_keys(group: String) -> Array[String]:
+	var keys: Array[String] = ["covered-body-base"]
+	for slot in OPTIONS:
+		for key: String in OPTIONS[slot]:
+			keys.append(key)
+	for slot in ORIGINAL_GEAR_ART:
+		for key: String in ORIGINAL_GEAR_ART[slot].values():
+			keys.append(key)
+	var result: Array[String] = []
+	for key in keys:
+		if art_group(key) == group and not key in result:
+			result.append(key)
+	return result
+
 ## Original equipped pieces are display-only and are never stored as cosmetic unlocks.
 ## The legacy seven-field wire format remains unchanged unless an original cloak is worn.
 const ORIGINAL_GEAR_ART := {

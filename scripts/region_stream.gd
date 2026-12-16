@@ -7,6 +7,7 @@ const Willow:=preload("res://scripts/willowmere.gd")
 const Zones:=preload("res://scripts/zones.gd")
 const Rooms:=preload("res://scripts/interiors.gd")
 const Lite:=preload("res://scripts/lite.gd")
+const StaticBatch:=preload("res://scripts/static_batch.gd")
 const Registry:=preload("res://scripts/region_registry.gd")
 var registry:=Registry.new()
 var world:Node3D
@@ -22,10 +23,43 @@ var prep_lamps:Array=[]
 var prefetched:=false
 var prepared_steps:=0
 var peak_step_usec:=0
+var last_cloud_step_usec:Array[int]=[]
 var cancelled_preparations:=0
 var capital_transition:=false
 var capital_steps_done:=0
 var capital_peak_step_usec:=0
+
+## The existing transition flag also locks staged sky travel.
+func travel_mark(region:String,stage:String)->void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.bellrootMark?.("+JSON.stringify("travel:"+region+":"+stage)+")")
+
+## Called only after a durable departure checkpoint and input lock. The caller
+## yields before building, and restores the source region if travel is refused.
+func release_for_staged_travel(id:String)->void:
+	if eager:return
+	if id!="cloudgrove":_cancel_cloud()
+	for old in live.keys():
+		if old!=id:_discard(old)
+	world.room_stream.trim_for_travel()
+
+func prepare_cloud()->bool:
+	if live.has("cloudgrove"):return true
+	_start_cloud()
+	prefetched=false
+	var total:=prep_steps.size()
+	var done:=0
+	while not prep_steps.is_empty():
+		_cloud_step()
+		done+=1
+		travel_mark("cloudgrove","stage:%d/%d"%[done,total])
+		await world.get_tree().process_frame
+	return live.has("cloudgrove")
+
+func cancel_prepared(id:String)->void:
+	if id=="cloudgrove":_cancel_cloud()
+	if live.has(id) and current!=id:_discard(id)
+
 func prepare_capital()->bool:
 	if live.has("lebellia"):return true
 	_cancel_cloud()
@@ -42,7 +76,9 @@ func prepare_capital()->bool:
 		var first:=world.get_child_count()
 		var start:=Time.get_ticks_usec()
 		step.call()
+		var placed:=group.get_child_count()
 		for n in world.get_children().slice(first):n.reparent(group,true)
+		StaticBatch.merge(group,placed)
 		capital_peak_step_usec=maxi(capital_peak_step_usec,Time.get_ticks_usec()-start)
 		capital_steps_done+=1
 		if OS.has_feature("web") and (capital_steps_done%5==0 or capital_steps_done==steps.size()):
@@ -65,8 +101,10 @@ func cancel_capital()->void:
 func _start_cloud()->void:
 	if prep_root!=null or live.has("cloudgrove"):
 		return
+	last_cloud_step_usec.clear()
 	prep_root=Node3D.new()
 	prep_root.name="Region_cloudgrove"
+	prep_root.visible=false
 	world.add_child(prep_root)
 	prep_steps=Cloud.build_steps(world)
 	prep_steps.append(func():load("res://scripts/settlement_ecosystem.gd").build(world,"cloudgrove"))
@@ -76,15 +114,20 @@ func _cloud_step()->void:
 	var first_lamp:int=world.lamps.size()
 	var step:Callable=prep_steps.pop_front()
 	step.call()
+	var placed:=prep_root.get_child_count()
 	for n in world.get_children().slice(first):
 		n.reparent(prep_root,true)
+	StaticBatch.merge(prep_root,placed)
 	prep_lamps.append_array(world.lamps.slice(first_lamp))
 	prepared_steps+=1
-	peak_step_usec=maxi(peak_step_usec,Time.get_ticks_usec()-start)
+	var elapsed:=Time.get_ticks_usec()-start
+	last_cloud_step_usec.append(elapsed)
+	peak_step_usec=maxi(peak_step_usec,elapsed)
 	if prep_steps.is_empty():
 		_finish_cloud()
 func _finish_cloud()->void:
 	_apply_lite(prep_root)
+	prep_root.visible=true
 	live["cloudgrove"]={"root":prep_root,"lamps":prep_lamps.duplicate()}
 	prep_root=null
 	prep_lamps.clear()
@@ -119,6 +162,7 @@ func _discard(id:String)->void:
 	group.queue_free()
 	live.erase(id)
 	if id=="lebellia":preload("res://scripts/capital_species_3d.gd").release_cache()
+	if id=="cloudgrove":preload("res://scripts/hero.gd").release_sky_cache()
 	unloads+=1
 func _cancel_cloud()->void:
 	if prep_root!=null:
@@ -136,7 +180,9 @@ func _cancel_cloud()->void:
 ## At most one step per rendered frame near the ferry, only eligible characters.
 ## No partial destination is entered; ensure completes any outstanding steps.
 func prepare_near_ferry(pos:Vector3,eligible:bool)->void:
-	if eager or current!="":
+	# Web clients build only after explicitly choosing the ferry; repeated
+	# approaches otherwise churn a whole kingdom while the player is walking.
+	if eager or capital_transition or current!="" or OS.has_feature("web"):
 		return
 	var near:=pos.distance_squared_to(Vector3(-5.8,0,5.0))<=(100.0 if prefetched else 64.0)
 	if not eligible or not near:
@@ -225,6 +271,7 @@ func ensure(id:String)->void:
 			n.reparent(group,true)
 		if id in preload("res://scripts/underroot/routes.gd").IDS and is_instance_valid(world.game):
 			world.game.spawn_deep_foes(id,group)
+		StaticBatch.merge(group)
 		_apply_lite(group)
 		live[id]={"root":group,"lamps":world.lamps.slice(first_lamp)}
 		loads+=1
@@ -243,6 +290,8 @@ func _accessible(id:String,exterior_ids:Array)->bool:
 	return true
 
 func update(pos:Vector3)->void:
+	# Keep the preparation transaction isolated from the normal position poll.
+	if capital_transition:return
 	var id:=destination(pos)
 	var exterior_ids:Array=load("res://scripts/underroot/exterior_story.gd").ids()
 	# Each resident region is checked once. Reuse the destination decision
@@ -264,16 +313,17 @@ func update(pos:Vector3)->void:
 		prefetched=false
 	else:
 		_cancel_cloud()
+	# In normal streaming, detach the source before allocating destination
+	# geometry. Staged travel additionally yields to retire queued resources.
+	if not eager:
+		for old in live.keys():
+			if old!=id:
+				_discard(old)
 	if id!="":
 		ensure(id)
-	if eager:
-		return
-	for old in live.keys():
-		if old!=id:
-			_discard(old)
 
 func stats()->Dictionary:
 	var nodes:=0
 	for entry in live.values():
 		nodes+=entry.root.get_child_count()
-	return {"registered":registry.entries.size(),"active":live.size(),"nodes":nodes,"current":current,"loads":loads,"unloads":unloads,"peak_build_usec":peak_build_usec,"prepared_steps":prepared_steps,"peak_step_usec":peak_step_usec,"cancelled_preparations":cancelled_preparations}
+	return {"registered":registry.entries.size(),"active":live.size(),"nodes":nodes,"current":current,"loads":loads,"unloads":unloads,"peak_build_usec":peak_build_usec,"prepared_steps":prepared_steps,"peak_step_usec":peak_step_usec,"cancelled_preparations":cancelled_preparations,"last_cloud_step_usec":last_cloud_step_usec.duplicate()}

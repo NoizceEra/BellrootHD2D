@@ -3,6 +3,7 @@ extends RefCounted
 const Rooms:=preload("res://scripts/interiors.gd")
 const Bark:=preload("res://scripts/bark_caverns.gd")
 const KEEP_ROOMS:=2
+const StaticBatch:=preload("res://scripts/static_batch.gd")
 var world: Node3D
 var live: Dictionary={}
 var recent: Array[String]=[]
@@ -30,6 +31,7 @@ func ensure(id: String)->void:
 	world.add_child(group)
 	for n in nodes:
 		n.reparent(group,true)
+	StaticBatch.merge(group)
 	live[id]=group
 	if id=="bellkeeper_cottage":
 		refresh_home()
@@ -103,6 +105,18 @@ func update(pos: Vector3)->void:
 		group.queue_free()
 		live.erase(old)
 		unloads+=1
+## Drop unused interiors before preparing a distant destination.
+func trim_for_travel()->void:
+	if eager:return
+	for old in live.keys():
+		if old==current:continue
+		var group:Node=live[old]
+		world.remove_child(group)
+		group.queue_free()
+		live.erase(old)
+		recent.erase(old)
+		unloads+=1
+
 func stats()->Dictionary:
 	var count:=0
 	for group in live.values():

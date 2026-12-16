@@ -9,7 +9,7 @@ if(-not(Test-Path $GodotExe)){throw "Godot missing: $GodotExe"}
 $out=Join-Path $ProjectPath 'build/audit/m1-m25'
 New-Item -ItemType Directory -Force -Path $out|Out-Null
 $groups=@{
- 'pre11'=@('cloudgrove_patrol','cloudgrove_echo','cloudgrove_content','cloudgrove_expansion')
+ 'pre11'=@('cloudgrove_patrol','cloudgrove_echo','cloudgrove_content','cloudgrove_expansion','travel_stability')
  'M11'=@('world_moments')
  'M12'=@('fieldwork','world_visual')
  'M13'=@('marsh_record','reedmarsh_npc')

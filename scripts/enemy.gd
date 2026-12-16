@@ -58,6 +58,31 @@ static func sheet_of(id: String) -> Texture2D:
 		_sheets[id] = sheet
 	return _sheets[id]
 
+## A foe's sheet (up to 18 MB decoded) loads when the party first comes near, not at boot.
+## Until then it wears a clear frame of the right size, so the cell size is listed here.
+const WAKE_RADIUS := 44.0
+const BIG_CELLS := {"boss":192,"fogwarden":192,"rimewarden":192,"stormwarden":192,
+	"candlecap_mole":128,"cobblepeck":128,"dripglass_choir":128,"flourpuffmarmot":128,"fossilfern_titan":128,"hedge_herald":128,"hushdraft_fennec":128,"lilyglass_lurker":128,"marchbox":128,"prairie_dustcloak":128,"reedglass_strider":128,"rushclaw_grazer":128,"sailwhorl":128,"spoutling_gargoyle":128,"thistlebeard_bison":128,"thundercomb_roc":128,"veinlight_borewyrm":128,"willowsnap_gharial":128}
+static var _blanks := {}
+static var _woke_on := -1
+var art_asleep := false
+
+static func cell_of(id: String) -> int:
+	var full: int = BIG_CELLS.get(id, 96)
+	return full / 2 if Lite.on() else full
+
+static func _blank_frame(size: int) -> AtlasTexture:
+	if not _blanks.has(size):
+		var frame := AtlasTexture.new()
+		frame.atlas = ImageTexture.create_from_image(Image.create_empty(size, size, false, Image.FORMAT_RGBA8))
+		frame.region = Rect2(0, 0, size, size)
+		_blanks[size] = frame
+	return _blanks[size]
+
+func wake_art() -> void:
+	art_asleep = false
+	sprite.texture = frame_of(visual_kind, facing, 0)
+
 static var _deep_sheets:Dictionary={}
 static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 	if id.begins_with("deep_") and id.trim_prefix("deep_") in REGIONAL_ART:
@@ -126,7 +151,8 @@ func init(id: String, at: Vector3, lvl := 1, art: String="") -> void:
 	home = at
 	position = at
 	anim = randf() * 10.0
-	var first := frame_of(visual_kind, 0, 0)
+	art_asleep = not _sheets.has(visual_kind)
+	var first := _blank_frame(cell_of(visual_kind)) if art_asleep else frame_of(visual_kind, 0, 0)
 	cell = int(first.region.size.x)
 	var pixel := 0.025 * 96.0 / cell
 	build_body(first, e.size, pixel)
@@ -268,6 +294,11 @@ func _physics_process(delta: float) -> void:
 			if respawn <= 0.0:
 				reset()
 		return
+	# One new sheet per physics frame, so walking into a camp does not stall on all of them.
+	if art_asleep and _woke_on != Engine.get_physics_frames() and global_position.distance_squared_to(game.player.global_position) < WAKE_RADIUS * WAKE_RADIUS:
+		if not _sheets.has(visual_kind):
+			_woke_on = Engine.get_physics_frames()
+		wake_art()
 	# far-off monsters sleep
 	if target == null and global_position.distance_to(game.player.global_position) > 28.0:
 		return

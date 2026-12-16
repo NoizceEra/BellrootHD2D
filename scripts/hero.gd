@@ -23,6 +23,13 @@ const Look := preload("res://scripts/look.gd")
 const SpeciesLook := preload("res://scripts/species_look.gd")
 const CapitalModels := preload("res://scripts/capital_species_3d.gd")
 
+## Scene sprites still hold their own texture references. Drop cached sky
+## atlases only after the sky region is detached, retaining other actors.
+static func release_sky_cache()->void:
+	for key in _frames.keys():
+		if str(key).begins_with("sky:"):
+			_frames.erase(key)
+
 static func sheet_frame(id: String, dir: int, col: int) -> Texture2D:
 	var rat:=CapitalModels.rat_model(id)
 	if not rat.is_empty():return CapitalModels.frame(rat,dir,col)

@@ -20,6 +20,7 @@ func _ready() -> void:
 	light.light_energy = 0.7
 	light.omni_range = 2.6
 	light.position.y = 0.9
+	game.world.tune_light(light)
 	add_child(light)
 
 func _process(delta: float) -> void:

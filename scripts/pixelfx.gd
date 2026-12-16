@@ -71,7 +71,7 @@ static func texture_path(id:String)->String:
 ## pixelfx writes art/vfx/<category>/<name>/<name>.png, so accept both
 ## "holy/heal" and "holy/heal/heal".
 static func resolve(fx_id: String) -> String:
-	if fx_id in ["optional/falling-leaves","optional/fog"]:
+	if fx_id.begins_with("optional/"):
 		return fx_id if FileAccess.file_exists(texture_path(fx_id)) else ""
 	if ResourceLoader.exists(ROOT + fx_id + ".png"):
 		return fx_id

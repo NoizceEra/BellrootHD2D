@@ -19,6 +19,7 @@ const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
+const StaticBatch := preload("res://scripts/static_batch.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Arrival := preload("res://scripts/town_arrival.gd")
 const VisualGrade := preload("res://scripts/visual_grade.gd")
@@ -97,6 +98,7 @@ func _ready() -> void:
 	_materials()
 	startup_stages["materials"]=Time.get_ticks_usec()-startup_at
 	_environment()
+	var static_from := get_child_count()
 	_ground()
 	startup_stages["ground"]=Time.get_ticks_usec()-startup_at
 	_village()
@@ -109,6 +111,7 @@ func _ready() -> void:
 	RegionVistas.build(self, Lite.on())
 	_tower()
 	_belfry()
+	StaticBatch.merge(self, static_from)
 	if region_stream.eager:
 		region_stream.ensure("cloudgrove")
 		for id in Zones.DUNGEONS:
@@ -659,6 +662,13 @@ func _light(pos: Vector3, color: Color, energy: float, reach: float, shadows: bo
 	add_child(l)
 	return l
 
+## The same renderer scale and Lite distance culling for lights made outside _light().
+## `cull` is what Lite hides; pass a holder when other code toggles the light itself.
+func tune_light(l: OmniLight3D, cull: Node3D = null) -> void:
+	l.light_energy *= light_scale
+	if Lite.on():
+		(cull if cull != null else l).add_to_group("lite_light")
+
 func _lamp(pos: Vector3, shadows := true) -> void:
 	_cyl(pos + Vector3(0, 1.1, 0), 0.06, 0.09, 2.2, mats.wood, 6)
 	_box(pos + Vector3(0, 2.35, 0), Vector3(0.28, 0.34, 0.28), mats.window)
@@ -788,7 +798,7 @@ func _set_weather_fx(w: String) -> void:
 
 func _optional_weather_ready(id:String)->void:
 	Look.optional_ready(id)
-	if (id.begins_with("wardrobe-") or id.begins_with("heritage-")) and is_instance_valid(game) and game.started:
+	if not id in OptionalPacks.Catalog.AMBIENT and is_instance_valid(game) and game.started:
 		game.hud.portrait.texture=Hero.portrait(game.player.look_id())
 	if Weather.fx_sheet(weather_now)=="optional/"+id and not is_instance_valid(weather_fx):
 		_set_weather_fx(weather_now)
@@ -830,8 +840,8 @@ func _update_weather(delta: float) -> void:
 	elif zone_changed and weather_now=="fog":
 		# Re-grade fog when crossing between fog zones (Willowmere <-> Fogwood / Silent Root).
 		set_atmosphere(w)
-	elif not Lite.on() and OS.has_feature("web") and w in ["wind","fog"]:
-		optional_packs.request_pack("fog" if w=="fog" else "falling-leaves")
+	elif not Lite.on() and OS.has_feature("web") and Weather.fx_sheet(w).begins_with("optional/"):
+		optional_packs.request_pack(Weather.fx_sheet(w).trim_prefix("optional/"))
 	flash = maxf(0.0, flash - delta * 5.0)
 	if w == "storm":
 		flash_in -= delta
@@ -882,7 +892,8 @@ func _process(delta: float) -> void:
 	camera.h_offset = randf_range(-1, 1) * t * 0.9
 	camera.v_offset = randf_range(-1, 1) * t * 0.9
 	for i in lamps.size():
-		lamps[i].light_energy = 2.2 + sin(clock * 9.0 + i * 2.1) * 0.12 + sin(clock * 23.0 + i) * 0.06
+		if lamps[i].visible:     # Lite hides far lamps; do not write them
+			lamps[i].light_energy = (2.2 + sin(clock * 9.0 + i * 2.1) * 0.12 + sin(clock * 23.0 + i) * 0.06) * light_scale
 
 func _party(at: Vector3, ids: Array) -> void:
 	player.position = at
@@ -920,6 +931,7 @@ func _screenshot(path: String) -> void:
 			var foe: Node3D = game.enemies.filter(func(e): return e.kind == kind)[0]
 			foe.home = at + Vector3(-3.5 + i * 3.5, 0, -3.5)
 			foe.global_position = foe.home
+			foe.wake_art()
 			foe.process_mode = Node.PROCESS_MODE_DISABLED
 			i += 1
 		i = 0
