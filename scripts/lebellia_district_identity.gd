@@ -551,7 +551,7 @@ static func _crown(bake:Bake)->void:
 static func _arrival(bake:Bake)->void:
 	var teal:=Color(ACCENT.transit[0])
 	var flower:=Color(ACCENT.transit[1])
-	# Welcome arch just north of the arrival point, well outside the walk lane.
+	# Welcome pillars just north of the arrival point. No crossbar: from the camera it hid the hero.
 	var half:=7.4
 	for wide in [7.2,7.4,7.6]:
 		half=wide
@@ -564,11 +564,6 @@ static func _arrival(bake:Bake)->void:
 		bake.cone(p+Vector3(0,4.05,0),.7,.5,teal)
 		for k in (3 if bake.lite else 8):
 			bake.ball(p+Vector3(.2*sin(k*2.3),.7+(3.6 if bake.lite else 1.3)*k/4.0,.2*cos(k*2.3)),Vector3(.34,.3,.34),LEAF2)
-	bake.box(Vector3(0,3.62,37.8),Vector3(half*2.0,.22,.22),WOOD)
-	for i in 11:
-		var x:=-5.0+i
-		bake.box(Vector3(x,3.28,37.8),Vector3(.52,.42,.05),teal if i%2 else CLOTH)
-		bake.ball(Vector3(x+.5,3.78,37.8),Vector3(.3,.24,.3),flower if i%2 else GOLD)
 	if bake.spot(-6.6,48.5,.6):bake.signpost(Vector3(-6.6,0,48.5),teal)
 	for r in [[6.6,48.0],[-6.8,35.5],[9.6,35.0],[-6.6,42.6]]:
 		if bake.spot(r[0],r[1],.65):bake.parcels(Vector3(r[0],0,r[1]))
