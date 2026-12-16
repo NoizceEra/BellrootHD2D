@@ -44,6 +44,13 @@ func _run()->void:
 	check(not Festival.valid({"Seedwake":{"week":200,"steps":3,"completed":true,"reward":100}}),"Unknown reward data rejected")
 	game.player.global_position=City.GATE
 	check(City.interact(game),"Enter capital")
+	# Every arrival plays a skippable film that holds prompts and interaction.
+	for frame in 5:
+		if world.arrival.mode=="capital":break
+		await process_frame
+	check(world.arrival.mode=="capital" and game.input_locked() and game.nearby_prompt()=="","Arrival film holds interaction")
+	world.arrival.skip.pressed.emit()
+	check(not game.input_locked(),"Skip releases interaction")
 	var city:Node=world.region_stream.live.lebellia.root
 	for i in 16:
 		var resident:Node=city.get_node_or_null("lebellia_ecosystem_%02d"%i)

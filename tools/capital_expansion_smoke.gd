@@ -27,6 +27,13 @@ func run()->void:
 	game.dungeon._move(L.ARRIVAL)
 	await physics_frame
 	await physics_frame
+	# Every arrival plays a skippable film that holds prompts and interaction.
+	for frame in 5:
+		if world.arrival.mode=="capital":break
+		await process_frame
+	check(world.arrival.mode=="capital" and game.input_locked() and game.nearby_prompt()=="","Arrival film holds interaction")
+	world.arrival.skip.pressed.emit()
+	check(not game.input_locked(),"Skip releases interaction")
 	var group:Node3D=world.region_stream.live.lebellia.root
 	var tree:Node3D=group.find_child("LebelliaHeartroot",true,false)
 	check(tree!=null and tree.scale==Vector3(.64,1.85,.64),"enlarged tree")
