@@ -36,22 +36,30 @@ static func fx_sheet(w: String) -> String:
 		return "optional/god-rays" if w=="clear" else "optional/fireflies"
 	return id
 
+## zone_at runs for every awake actor each physics frame; look the story scripts up once.
+## (load, not preload: these scripts reach back to this one.)
+static var _scripts := {}
+static func _script(path: String) -> GDScript:
+	if not _scripts.has(path):
+		_scripts[path] = load(path)
+	return _scripts[path]
+
 static func zone_at(p: Vector3) -> String:
-	var plains=load("res://scripts/underroot/great_plains_story.gd")
-	var exterior=load("res://scripts/underroot/exterior_story.gd")
+	var plains=_script("res://scripts/underroot/great_plains_story.gd")
+	var exterior=_script("res://scripts/underroot/exterior_story.gd")
 	var beyond:String=exterior.at(p)
 	if plains.enabled() and beyond!="":return exterior.region(beyond).name
-	var wind=load("res://scripts/underroot/windgrass_story.gd")
+	var wind=_script("res://scripts/underroot/windgrass_story.gd")
 	if plains.enabled() and wind.holds(p):return wind.NAME
 	if plains.enabled() and plains.holds(p):return plains.NAME
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var candidate:=routes.at(p)
 	if candidate!="" and routes.enabled():return routes.NAMES[candidate]
 	if preload("res://scripts/lebellia.gd").holds(p):return "Lebellia"
-	var outer=load("res://scripts/lebellia_outskirts.gd")
+	var outer=_script("res://scripts/lebellia_outskirts.gd")
 	var id:String=outer.at(p)
 	if id!="":return outer.name_of(id)
-	var ring=load("res://scripts/lebellia_ring.gd")
+	var ring=_script("res://scripts/lebellia_ring.gd")
 	var rid:String=ring.at(p)
 	if rid!="":return ring.name_of(rid)
 	if Willowmere.holds(p):

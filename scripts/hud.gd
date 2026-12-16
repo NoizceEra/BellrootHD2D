@@ -169,6 +169,11 @@ func _apply_label_ink(l: Label) -> void:
 	l.add_theme_constant_override("outline_size", 0 if plain or light else 4)
 
 func _label_ink(l: Label, c: Color) -> void:
+	# Re-applying an override fires theme_changed and reshapes text, so skip when nothing moved.
+	var state := [c, ui_skin, l.is_inside_tree()]
+	if l.has_meta("ui_ink_state") and l.get_meta("ui_ink_state") == state:
+		return
+	l.set_meta("ui_ink_state", state)
 	l.set_meta("ui_ink", c)
 	_apply_label_ink(l)
 
@@ -1502,6 +1507,13 @@ func hurt_flash() -> void:
 func zone_at(p: Vector3) -> String:
 	return game.zone_at(p)
 
+const TEXT_POLL := 0.1
+var text_wait := 0.0
+var quest_now: Array = []
+var side_now: Array = []
+var prompt_now := ""
+var prompt_held := false
+
 func refresh(delta: float) -> void:
 	var view := root.get_viewport_rect().size
 	# Title/character selection work in portrait; ask for landscape only during gameplay.
@@ -1542,11 +1554,19 @@ func refresh(delta: float) -> void:
 			f.face.texture = Hero.portrait(a.class_id)
 			f.name.text = "%s  Lv%d  -  %s" % [a.title, a.level, Data.CLASSES[a.class_id].role]
 			_set_bar(f.hp, a.hp if a.alive else 0.0, a.max_hp, ("%d" % ceili(a.hp)) if a.alive else "DOWN")
-	var q: Array = game.quest_info()
+	# Quest and prompt text walk long story chains: poll them like the minimap.
+	# A zero delta is an explicit redraw and always polls.
+	text_wait -= delta
+	var poll_text := text_wait <= 0.0 or delta <= 0.0
+	if poll_text:
+		text_wait = TEXT_POLL
+		quest_now = game.quest_info()
+		side_now = game.town.active_quests().map(func(id): return "%s%s" % ["(done) " if game.town.can_finish(id) else "", game.town.objective(id)])
+	var q: Array = quest_now
 	quest_title.text = q[0]
 	var dist := Vector2(q[2].x - p.global_position.x, q[2].z - p.global_position.z).length()
 	quest_text.text = "%s\n%d paces away" % [q[1], int(dist)]
-	var side: Array = game.town.active_quests().map(func(id): return "%s%s" % ["(done) " if game.town.can_finish(id) else "", game.town.objective(id)])
+	var side: Array = side_now
 	bag_label.text = "\n".join(side)
 	# Keep essential navigation and interaction available; declutter secondary text.
 	hud_combat_poll -= delta
@@ -1600,7 +1620,13 @@ func refresh(delta: float) -> void:
 		s.icon.modulate.a = 1.0 if have > 0 else 0.3
 		s.shade.size = Vector2(s.px - 8.0, (s.px - 8.0) * clampf(game.town.use_cd / 5.0, 0.0, 1.0))
 	dodge_label.text = "Space  dodge " + ("ready" if p.dodge_cd <= 0.0 else "%.1f" % p.dodge_cd)
-	prompt.text = "" if windows.visible else game.nearby_prompt()
+	if windows.visible:
+		prompt_now = ""
+		prompt_held = true     # ask again on the first frame after the window closes
+	elif poll_text or prompt_held:
+		prompt_held = false
+		prompt_now = game.nearby_prompt()
+	prompt.text = prompt_now
 	if touch.active:
 		prompt.text = prompt.text.replace("[E]  ", "")
 	prompt_panel.visible = prompt.text != "" and not blocking()
