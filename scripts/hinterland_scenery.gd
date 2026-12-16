@@ -47,8 +47,11 @@ static func districts(world:Node,id:String,offset:Vector3,lite:bool)->Node3D:
 						stem.rotation.z=.14*k
 					P.cylinder(patch,v+Vector3(.18,.67,0),.08,.18,.14,accent,7)
 		# Sculpted regional heritage objects in the previous center footprint.
+		# Moonreed Pools, Shellsong Marsh and Tideglass Grove carry their own bespoke
+		# centrepieces from willowmere_marsh_art instead of the shared reed basin/fountain/tea.
 		var heritage=preload("res://scripts/hinterland_environment.gd")
-		heritage.add(patch,"district_"+heritage.DISTRICTS[id][i],Vector3.ZERO)
+		if not (id=="willowmere" and str(row[0]) in ["Moonreed Pools","Shellsong Marsh","Tideglass Grove"]):
+			heritage.add(patch,"district_"+heritage.DISTRICTS[id][i],Vector3.ZERO)
 
 		var label:=Label3D.new()
 		label.text=row[0]
