@@ -16,6 +16,10 @@ test("Fen geometry matches native authored obstacles, paths are reachable",()=>{
  const rect=(x,z,w,d)=>({minX:+(x-w/2).toFixed(4),maxX:+(x+w/2).toFixed(4),minZ:+(z-d/2).toFixed(4),maxZ:+(z+d/2).toFixed(4)});
  const expected=layout.objects.flatMap(o=>{const [x,,z]=o.position;return o.kind==="tree"?[rect(x-100,z-140,.5,.5)]:o.kind==="box"&&o.solid?[rect(x-100,z-140,o.size[0],o.size[2])]:[]});
  for(const x of [-2.1,2.1])expected.push(rect(x-100,-158,.8,.8));
+ // The Lantern Quay boardwalk gap is native-only: the server keeps the south rail solid.
+ const halves=[rect(-113,-119,22,.4),rect(-87,-119,22,.4)].map(h=>expected.findIndex(r=>["minX","maxX","minZ","maxZ"].every(k=>r[k]===h[k])));
+ assert(halves[0]>=0&&halves[1]===halves[0]+1,"split south rail present in the native layout");
+ expected.splice(halves[0],2,rect(-100,-119,48,.4));
  assert.deepEqual(cfg.blockers,expected);
  // Native expansion is local-only until the shared map is explicitly admitted.
  assert.deepEqual(cfg.bounds,{minX:-123.5,maxX:-76.5,minZ:-160.5,maxZ:-119.5});
