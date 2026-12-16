@@ -1,5 +1,13 @@
 # Bellroot agent brief
 
+## Read first (every agent, every session)
+
+1. **Main copy:** GitHub `NoizceEra/BellrootHD2D`, branch `main`. It is the live game at bellroot.fun. Work on a branch off `main` and open a pull request; nothing merges to `main` or deploys without the owner's yes.
+2. **Story:** `docs/STORY_BIBLE.md`. Read it before writing dialogue, quests, journal or marketing text. Items marked PROPOSED are not canon yet.
+3. **Scope and status:** `docs/BELLROOT_MASTER_GDD_ROADMAP.md`, then `docs/DECISIONS.md`.
+4. **Current wave and daily rhythm:** `docs/WAVE_PLAN.md`. Take the next open item in the current wave; don't start work outside it without asking.
+5. **Lanes:** one agent per lane. Willowmere belongs to the Hermes lane. Check open pull requests before touching a file another branch is changing.
+
 - Godot 4.7.2, GDScript, everything built in code. Design authority: latest owner decisions, `docs/BELLROOT_MASTER_GDD_ROADMAP.md` (active consolidated control document), and `docs/DECISIONS.md`. Preserve unresolved original Google Drive GDD canon until reconciled.
 - Weather is fixed per region (`scripts/weather.gd`). The owner rejected player-switched bell weather; do not reintroduce it.
 - Five callings are starting kits (`skills.gd` KITS); builds mix freely. Keep skill ids: "0".."5" own kit, "kit:n" learned. Murmurs are our own addition: the GDD does not define them.
