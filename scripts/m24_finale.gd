@@ -32,4 +32,4 @@ static func sky_acknowledgement(flags: Dictionary) -> String:
 static func ending(flags: Dictionary) -> String:
 	if not complete(flags):
 		return ""
-	return "Chimecross's lantern crossing is secure. The watch held back the Discords, and the Rootbark braces keep the route steady. People can travel again. " + sky_acknowledgement(flags) + " An old resonance mark on the bell frame does not match the local ledger. Nobody claims to know who made it. Your journey continues."
+	return "Chimecross's lantern crossing is secure. The watch held back the Discords, and the Rootbark braces keep the route steady. People can travel again. A road home is a promise worth keeping. " + sky_acknowledgement(flags) + " An old resonance mark on the bell frame does not match the local ledger. Nobody claims to know who made it. Your journey continues."

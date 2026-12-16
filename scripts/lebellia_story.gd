@@ -5,8 +5,8 @@ const Convergence:=preload("res://scripts/story_convergence.gd")
 const VOICES:={"guide":"lebellia_charter","crown":"lebellia_council","archive":"lebellia_records"}
 const SPEECH:={
  "guide":"Our charter began with a simple promise: a traveler should have a road home. The Heartroot shelters our square. The small bells hung around it are civic instruments, not the Great Bell. Visit the Crown Bastion and Rootsong Archive to learn why the roads matter.",
- "crown":"The council speaks for this city, not the whole Tree. We keep a seat for independent kingdoms, even those that do not agree with our calendar.",
- "archive":"A chart can show where a road goes today without proving where it went a century ago. Bring your recovered observations; we keep the disagreements beside them.",
+ "crown":"The council speaks for this city, not the whole Tree. We keep a seat for independent kingdoms, even those that do not agree with our calendar. A shared road need not mean a shared history.",
+ "archive":"A chart can show where a road goes today without proving where it went a century ago. Bring your recovered observations; we keep the disagreements beside them. A witness may be mistaken without being dishonest.",
  "guild":"Adventurers may gather here before setting out. A charter is an invitation to cooperate, not a command to join a guild.",
  "market":"Trade keeps the roads alive. Our Bellmarket uses the same shared stock as the trading post; a different roof does not make new wealth.",
  "artisan":"A useful tool is worth more than a perfect theory. We repair instruments, provisions and wayfarer gear; specialist masterworks still belong to their own workshops.",
@@ -25,7 +25,7 @@ static func stage(flags:Dictionary)->String:
 	if flags.get("talked",false):return "A Bellkeeper's first road"
 	return "A visitor from Chimecross"
 static func welcome(flags:Dictionary)->String:
-	if M24.complete(flags):return "Word of the safer crossing has reached our charter desk. Your local work matters here; the greater Fracture remains unresolved."
+	if M24.complete(flags):return "Word of the safer crossing has reached our charter desk. You kept a road home open in Chimecross. Here we try to keep that promise between kingdoms. The greater Fracture remains unresolved."
 	if flags.get("chorus",false):return "Four local bells ring again. The council would like to hear what you witnessed, without claiming the Great Bell has been repaired."
 	if flags.get("done",false):return "Chimecross has rain again. Bring what you learned to the archive; the other bells still need attention."
 	return "Welcome, traveler. Elder Wren's work in Chimecross remains yours to finish. Our city is open to you even before that."
