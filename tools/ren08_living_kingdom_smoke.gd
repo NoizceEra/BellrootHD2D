@@ -69,7 +69,7 @@ func _run()->void:
 		return
 	Lite.cached=0 if "--ren08-full" in OS.get_cmdline_user_args() else 1
 	var layout:=Module.read("res://content/regions/willowmere_lilyglass.json")
-	check(layout.get("objects",[]).size()==89,"Valid Fen layout")
+	check(layout.get("objects",[]).size()==125,"Valid Fen layout")
 	var world:=Main.instantiate()
 	root.add_child(world)
 	var game:Node=world.game
@@ -117,7 +117,7 @@ func _run()->void:
 	check("Willowmere" in Loot.habitats("rainwick",[]),"Unloaded bestiary habitat")
 	var group:Node3D=world.region_stream.live.willowmere_fen.root
 	var nodes:=group.get_child_count()
-	check(nodes>=89 and nodes<200,"Fen node budget")
+	check(nodes>=125 and nodes<340,"Fen node budget")
 	await physics_frame
 	await physics_frame
 	var probe:=PhysicsPointQueryParameters3D.new()

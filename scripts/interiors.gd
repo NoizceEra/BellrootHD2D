@@ -17,6 +17,7 @@ const Skyroot := preload("res://scripts/cloudgrove_skyroot.gd")
 const Forgotten := preload("res://scripts/cloudgrove_forgotten.gd")
 const Homes := preload("res://scripts/cloudgrove_residential.gd")
 const Row := preload("res://scripts/willowmere_row.gd")
+const Quay := preload("res://scripts/willowmere_quay.gd")
 const Renaissance := preload("res://scripts/renaissance_journeys.gd")
 
 const Ecology:=preload("res://scripts/bark_room_ecology.gd")
@@ -112,6 +113,7 @@ const LIST := {
 	"cloudgrove_sage_house":{"name":"Sage House","kind":"cloudgrove_residential","door":Vector3(305,0,-146.5)},
 	"willow_row_reed":{"name":"Reedsmith Cottage","kind":"willow_row","door":Vector3(-145,0,-79.1),"streamed_door":true},
 	"willow_row_heron":{"name":"Heron House","kind":"willow_row","door":Vector3(-135,0,-79.1),"streamed_door":true},
+	"willow_quay_hut":{"name":"Quay Keeper's Hut","kind":"willow_quay","door":Vector3(-106.5,0,-108.6),"streamed_door":true},
 }
 
 ## Small optional discoveries inside the new Cloudgrove rooms.
@@ -273,6 +275,7 @@ static func action(game: Node) -> Array:
 		return []
 	if inside in [Homes.HEARTH,Homes.LOOM] and p.distance_to(inspect_spot(inside))<1.25:return ["household_visit",inside]
 	if inside in [Row.REED,Row.HERON] and p.distance_to(inspect_spot(inside))<1.25:return ["willow_row_visit",inside]
+	if inside==Quay.HUT and p.distance_to(inspect_spot(inside))<1.25:return ["willow_quay_visit",inside]
 	if inside==Forgotten.ROOM and p.distance_to(centre(inside)+Vector3(3.8,0,-1.55))<1.15:return ["forgotten_engine",inside]
 	var root_action:=Skyroot.action(p,inside,centre(inside))
 	if not root_action.is_empty():return root_action
@@ -351,6 +354,7 @@ static func prompt(game: Node) -> String:
 		return ""
 	if a[0]=="household_visit":return "[E]  Consult the household table"
 	if a[0]=="willow_row_visit":return "[E]  "+("Consult the lantern braids" if a[1]==Row.REED else "Consult the heron hearth")
+	if a[0]=="willow_quay_visit":return "[E]  Consult the lantern ledger"
 	if a[0]=="forgotten_engine":return "[E]  Consult the anchor engine"
 	if a[0]=="skyroot_read":return "[E]  Read the ancient survey"
 	if a[0]=="skyroot_resonate":return "[E]  Sound "+str(a[1]).capitalize()+" resonator"
@@ -406,6 +410,8 @@ static func interact(game: Node) -> bool:
 			return Homes.visit(game,id)
 		"willow_row_visit":
 			return Row.visit(game,id)
+		"willow_quay_visit":
+			return Quay.visit(game)
 		"forgotten_engine":
 			return Forgotten.inspect(game,centre(id))
 		"skyroot_read":
@@ -870,6 +876,17 @@ static func _room(world: Node, id: String) -> void:
 			row_sign.position=inspect_spot(id)+Vector3(0,1.6,-.5)
 			row_sign.visibility_range_end=7.5
 			world.add_child(row_sign)
+		"willow_quay":
+			preload("res://scripts/willowmere_quay_art.gd").furnish(world as Node3D,c)
+			var quay_sign:=Label3D.new()
+			quay_sign.text="Quay lantern ledger"
+			quay_sign.font_size=25
+			quay_sign.pixel_size=.0048
+			quay_sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			quay_sign.modulate=Color("ffe4a6")
+			quay_sign.position=inspect_spot(id)+Vector3(0,1.6,-.5)
+			quay_sign.visibility_range_end=7.5
+			world.add_child(quay_sign)
 		"cloudgrove_forgotten":
 			preload("res://scripts/cloudgrove_forgotten_art.gd").furnish(world as Node3D,c)
 		"cloudgrove_skyroot":
