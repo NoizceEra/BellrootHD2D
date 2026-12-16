@@ -232,3 +232,4 @@ static func streets(w:Node,stone:Material)->void:
 	inst.material_override=w.mats.leaf
 	inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.add_child(inst)
+	preload("res://scripts/lebellia_district_identity.gd").build(w,Lite.on())
