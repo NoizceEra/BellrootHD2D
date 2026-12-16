@@ -125,6 +125,47 @@ func gamepad_checks() -> void:
 	await key(KEY_SHIFT, true)
 	await key(KEY_SHIFT, false)
 
+func combat_feel_checks() -> void:
+	var Feel = preload("res://scripts/camera_feel.gd")
+	var smooth := true
+	var moved := 0.0
+	var last: Vector2 = Feel.offset(0.0, 0.5)
+	for i in range(1, 120):
+		var at: Vector2 = Feel.offset(i / 60.0, 0.5)
+		smooth = smooth and at.distance_to(last) < 0.2 and at.length() < 0.5
+		moved += at.distance_to(last)
+		last = at
+	check(smooth and moved > 0.5, "screen shake moves smoothly and stays small")
+	check(Feel.offset(1.0, 0.1).length() < Feel.offset(1.0, 0.5).length() and Feel.offset(1.0, 0.0) == Vector2.ZERO, "shake scales with trauma and ends at rest")
+	var p: Node = game.player
+	var foe: Node = game.enemies[0]
+	var mode: int = foe.process_mode
+	foe.process_mode = Node.PROCESS_MODE_DISABLED
+	foe.reset()
+	p.tick_statuses(1.0)
+	foe.tick_statuses(1.0)
+	foe.take_damage(1.0, "none", p)
+	check(foe.hold > 0.0 and p.hold > 0.0 and foe.hold < 0.1 and is_equal_approx(Engine.time_scale, 1.0), "a hit briefly holds both poses without slowing time")
+	check(not foe.pose_held() and foe.pose_held(), "the struck pose is drawn once, then held")
+	foe.tick_statuses(0.1)
+	p.tick_statuses(0.1)
+	check(foe.hold == 0.0 and not foe.pose_held(), "the hit pause ends on its own")
+	foe.take_damage(1.0, "none", p)
+	check(foe.hold == 0.0, "rapid hits cannot chain the pause")
+	foe.tick_statuses(1.0)
+	p.tick_statuses(1.0)
+	foe.take_damage(1.0, "none")
+	check(foe.hold == 0.0, "damage over time does not pause")
+	game.options.reduced_motion = true
+	foe.tick_statuses(1.0)
+	foe.take_damage(1.0, "none", p)
+	game.trauma = 0.0
+	game.shake(0.5)
+	check(foe.hold == 0.0 and game.trauma == 0.0, "reduced motion turns off hit pause and shake")
+	game.options.reduced_motion = false
+	foe.reset()
+	foe.process_mode = mode
+
 func progression_depth_checks() -> void:
 	var Paths = preload("res://scripts/paths.gd")
 	var Items = preload("res://scripts/items.gd")
@@ -1031,6 +1072,7 @@ func run() -> void:
 	check(game.load_game(), "state restored after menu checks")
 	await gamepad_checks()
 	check(game.load_game(), "state restored after controller checks")
+	combat_feel_checks()
 
 	# the Hollow Belfry
 	game.save_game()

@@ -881,9 +881,11 @@ func _process(delta: float) -> void:
 	rain.position = player.position + Vector3(0, 9, 0)
 	gusts.position = player.position + Vector3(-6, 1.5, 0)
 	wheel.rotation.z -= delta * wheel_speed
-	var t: float = game.trauma * game.trauma
-	camera.h_offset = randf_range(-1, 1) * t * 0.9
-	camera.v_offset = randf_range(-1, 1) * t * 0.9
+	# Checked here too, so turning the option off stops a shake already running.
+	var shaking: bool = game.options.shake and not game.options.get("reduced_motion", false)
+	var jolt: Vector2 = preload("res://scripts/camera_feel.gd").offset(clock, game.trauma if shaking else 0.0)
+	camera.h_offset = jolt.x
+	camera.v_offset = jolt.y
 	for i in lamps.size():
 		lamps[i].light_energy = 2.2 + sin(clock * 9.0 + i * 2.1) * 0.12 + sin(clock * 23.0 + i) * 0.06
 
