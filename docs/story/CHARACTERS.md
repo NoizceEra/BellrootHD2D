@@ -26,7 +26,7 @@ These five appear in more than one chapter. They carry the book.
 - **Voice:** short, practical, dry. "Mend the crossing first."
 - **Chapters:** I, III, V.
 
-### Sedge — the missing keeper (PROPOSED, all of it)
+### Sedge — the missing keeper (the thread is approved; the details are PROPOSED)
 - Never a quest-giver. Present only as evidence: a route map (I), a traveller's memory (II), a ledger leaf (III), a survey note (IV), a lit lantern (V).
 - **What the player slowly learns:** Sedge was not lost. Sedge chose to go further, and always meant to send word, and the road closed behind them.
 - **Voice, in notes only:** precise, affectionate, never dramatic. "Tell Wren the third step on the east stair is loose."

@@ -17,13 +17,15 @@
 ---
 
 ## Milestone 1 · Everyone on one page
-- [ ] **C01.1** 🧑 Answer the ten questions in story bible section 11, plus: keep Sedge? keep Talla as the Unison's voice? *Done when:* answers are dated in `docs/DECISIONS.md`.
+- [ ] **C01.1** 🧑 Answer the rest of story bible section 11, keep or replace Talla as the Unison's voice, and pick the villains in section 5b. *(Answered 16 December: Sedge stays; several forces with factions and villains; Underroot and Plains open to web.)* *Done when:* answers are dated in `docs/DECISIONS.md`.
 - [ ] **C01.2** 🧑 Approve and merge the story bible pull request. Needs C01.1.
 - [ ] **C04.1** 🧑 Decide what happens to the unmerged branches and unpushed studio-PC work (Wave XV Lebellia lore, the arrival-film fix, the CI fix). *Done when:* each is merged, pushed or marked archived.
 
 ## Milestone 2 · It runs smoothly
 - [ ] **C04.2** Village frame cost: stop lamp shadows and use one sun shadow on web. *Measured:* about 3,700 → 1,800 draw calls and 86 → 49 ms a frame on a Quadro P3200. *Done when:* merged and re-measured.
 - [ ] **C04.3** Startup: the page freezes about 90 seconds on a first visit on Windows Chromium while about 344 shaders compile. *Done when:* first visit is under 30 seconds, or the loading screen stays alive with honest progress.
+- [ ] **C04.7** Bake built-up assemblies into single lightweight models (one mesh, few materials, same look, moving parts left separate). Pilot one Chimecross house first. *Done when:* before and after screenshots match, draw calls and load size are measured, and the owner likes it. Then roll out area by area.
+- [ ] **C04.8** Until then: no new decoration that raises a village's draw calls. New dressing is baked, or replaces something.
 - [ ] **C04.4** Village still above budget on integrated graphics. *Done when:* 30 frames a second on an Intel UHD 630 in Chimecross.
 - [ ] **C04.5** Real phone pass: one Android and one iPhone, 20 minutes each.
 - [ ] **C04.6** Repair or retire stale tests; make the needed launch options part of the test runner. *Done when:* one command runs green.
@@ -38,7 +40,7 @@
 - [ ] **C01.9** Rename the duplicate characters (two Asters, two Reeds, two Brams). Needs C01.1.
 
 ## Milestone 4 · Chapters IV–V reach players
-- [ ] **C02.1** 🧑 Decide: open Underroot and Great Plains on web, and when.
+- [x] **C02.1** 🧑 Underroot and the Great Plains will open on web (owner, 16 December). Release still needs its own approval.
 - [ ] **C02.2** Browser-ready Underroot: load size, save compatibility, phone budget. Needs C02.1.
 - [ ] **C02.3** Browser-ready Great Plains, epilogue and credits. Needs C02.2.
 - [ ] **C02.4** Sedge's thread in IV and V (IV-03, IV-06, V-04, V-06). Needs C01.1, C02.2.

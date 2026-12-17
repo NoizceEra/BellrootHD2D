@@ -135,6 +135,22 @@ Today the story has no opposing force with a face, which is a large part of why 
 
 ---
 
+## 5b. The forces at work
+Owner direction (16 December 2026): several forces pull on the world at once, with factions and villains inside the World Tree and others outside it that no one inside knows about. **The table's four layers are the owner's; every named faction and villain below is PROPOSED.**
+
+| Layer | What it wants | Inside the Tree | Outside, unknown to them |
+|---|---|---|---|
+| Nature | To grow, rest and heal in its own time | Seasons out of step; orchards that cannot sleep | Land that never had a Bell and manages fine |
+| Cosmic | Nothing a person would recognise | The Fracture and the Silence | Whatever is ringing back from beyond the roots |
+| Individual | A private hope or fear | Sedge, Wren, Talla | A stranger who has been collecting the Tree's lost letters |
+| Peoples and organisations | To keep their own way safe | Bellkeepers, Lebellia's council, the Unison, the Accord | A company that trades in things the Tree has forgotten it lost |
+
+**Villains (PROPOSED, pick or replace):**
+- **Inside, the Magpie Company:** cheerful travelling dealers who buy up small bells "for safekeeping", so villages quietly lose their voices. Their leader, Mother Pennywhistle, really believes she is rescuing them.
+- **Outside, the Listener:** never named in the first four chapters. Lost sounds go to it. The Great Plains gives the first proof it exists; the saga does not defeat it.
+
+Villains stay storybook-sized: memorable, a little funny, frightening in the way a fairy tale is, and never gory.
+
 ## 6. The main story: The World Tree Saga
 
 Five chapters, Chimecross to the Great Plains. The chapter list and boundaries are CANON (master roadmap, 12 Dec). Beats marked BUILT exist in the game. Beats marked PROPOSED are new.
@@ -193,6 +209,8 @@ The five epilogue cards already exist. **PROPOSED:** add Wren reading the hero's
 
 ## 8. Writing rules for every agent
 
+**Tone first (owner direction):** light, cozy, storybook and fun. Every scene, menu, model and sound should feel warm and enjoyable. Danger is real but never grim; a chapter always ends with a light on.
+
 1. Give a concrete objective before any lore.
 2. Introduce one new lore term at a time.
 3. Characters speak from their own knowledge. The writer knows more than anyone in the world.
@@ -241,6 +259,8 @@ The five epilogue cards already exist. **PROPOSED:** add Wren reading the hero's
 ---
 
 ## 11. Questions for the owner
+
+*Answered 16 December 2026, see `DECISIONS.md`: Sedge stays; there are several forces, with factions and villains; Underroot and the Great Plains are to open to web players.*
 
 1. **Logline and theme:** does the logline in section 1 say what Bellroot is about?
 2. **Wren and Sedge:** should the campaign have a personal thread (Wren's lost partner) that ends at the Great Plains? Keep, rename or drop Sedge?

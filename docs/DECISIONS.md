@@ -197,3 +197,10 @@ Owner clarification: the Great Plains is the FINAL main-story chapter of the Wor
 
 ## 2026-12-12 — World Tree Saga first, Great Plains depth
 Owner directs successive chapter-finishing waves of comparable depth to Underroot, before new Outer Realms work. Preserve all existing expansion prototypes. Prioritize original story, fox culture, Great Plains gameplay, finale, whole-saga balance and stabilization; use C01–C06 only. No new Outer Realms content or premature production acceptance.
+
+## 2026-12-16 — Story and production direction (owner)
+- Sedge, Elder Wren's lost road partner, stays as the thread through the saga. Individual scenes are still drafts.
+- Several forces are at work: nature, cosmic, individual, and organisations or species. There are factions and villains inside the World Tree, and others outside it that its people do not know about. Named factions and villains are not yet approved.
+- Underroot and the Great Plains should open to web players as the next major goal. This is not a release authorisation.
+- Too much stacked decoration is a concern. Turn built-up model assemblies into lightweight single assets that look the same, instead of adding more on top.
+- Tone: light, cozy, storybook and fun; warm and enjoyable throughout.
