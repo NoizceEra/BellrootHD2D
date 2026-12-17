@@ -296,6 +296,7 @@ static func build(world: Node) -> void:
 	preload("res://scripts/willowmere_swamp.gd").decorate(world as Node3D,"reedgate",Lite.on())
 	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"willowmere",Lite.on())
 	preload("res://scripts/willowmere_storybook.gd").decorate(world,Lite.on())
+	preload("res://scripts/willowmere_props.gd").decorate(world,Lite.on())
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory","",[CENTRE+Vector3(-13.2,0,3.2),CENTRE+Vector3(-11.7,0,3.2)])
 	_resident(world,"turtle_talla",CENTRE+Vector3(.9,0,-12.9),"Cowrie - Shellwright","",[CENTRE+Vector3(.9,0,-12.9),CENTRE+Vector3(2.4,0,-12.9)])
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-3.2,0,12.6),"Moss - Kettle-keeper","moss_kettle",[CENTRE+Vector3(-3.2,0,12.6),CENTRE+Vector3(-3.2,0,13.4)])

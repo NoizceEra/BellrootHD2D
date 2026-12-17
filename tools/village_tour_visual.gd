@@ -1,7 +1,7 @@
 extends SceneTree
 ## Chimecross from the player camera at several spots. Needs BELLROOT_QA_SAVE_ROOT. -- --dir=<folder>
 const WILLOW:=Vector3(-100,0,-75)
-const SETS:={"willow":{"centre":Vector3(0,0,0),"east":Vector3(12,0,0),"west":Vector3(-12,0,0),"north":Vector3(0,0,-11),"south":Vector3(0,0,10),"festival":Vector3(4.6,0,11),"market":Vector3(-12,0,3.8),"ne":Vector3(10,0,-9),"sw":Vector3(-11,0,10)}}
+const SETS:={"willow":{"centre":Vector3(0,0,0),"east":Vector3(12,0,0),"west":Vector3(-12,0,0),"north":Vector3(0,0,-11),"south":Vector3(0,0,10),"festival":Vector3(4.6,0,11),"market":Vector3(-12,0,3.8),"ne":Vector3(10,0,-9),"sw":Vector3(-11,0,10),"edge_w":Vector3(-13,0,-9),"edge_e":Vector3(13,0,8)}}
 const SPOTS:={"centre":Vector3(-8,0,0),"north":Vector3(-8,0,-12),"nw":Vector3(-16,0,-11),"west":Vector3(-17,0,2),"sw":Vector3(-14,0,9),"south":Vector3(-8,0,12),"east":Vector3(1,0,2)}
 func _initialize()->void:
 	call_deferred("_run")
