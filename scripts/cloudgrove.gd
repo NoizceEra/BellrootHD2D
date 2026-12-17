@@ -106,15 +106,18 @@ static func landing() -> Vector3:
 	return CENTRE + Vector3(0, 0, 15)
 
 static func rects() -> Array:
-	return (ISLES + WILDS + BRIDGES).map(func(r): return Rect2(r.position + Vector2(CENTRE.x, CENTRE.z), r.size))
+	return (BRIDGES + load("res://scripts/cloudgrove_shape.gd").land_rects()).map(func(r): return Rect2(r.position + Vector2(CENTRE.x, CENTRE.z), r.size))
 
 static func walkable(x: float, z: float) -> bool:
 	var local := Vector2(x - CENTRE.x, z - CENTRE.z)
+	var shape = load("res://scripts/cloudgrove_shape.gd")
+	if shape.is_carved(local):
+		return false
 	for islands in [ISLES, WILDS, BRIDGES]:
 		for area: Rect2 in islands:
 			if area.has_point(local):
 				return true
-	return false
+	return shape.has_extra(local)
 
 static func build(world: Node) -> void:
 	for step in build_steps(world):
@@ -137,15 +140,19 @@ static func build_steps(world: Node) -> Array[Callable]:
 		for index in ISLES.size():
 			var r:Rect2=ISLES[index]
 			var mid: Vector2 = r.get_center()
-			world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), grass)
-			if Citadel.foundation(world as Node3D,CENTRE,r,index)==null:
-				var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
-				rock.scale = Vector3(r.size.x*.9, 1.0, r.size.y*.9)
+			var land = load("res://scripts/cloudgrove_shape.gd").ground(world, index, CENTRE, grass, m.stone)
+			if land == null:
+				world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), grass)
+
+		load("res://scripts/cloudgrove_shape.gd").roots(world, CENTRE, m.stone)
 		var wild: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("6c8aa8"), "", 34))
 		var verge: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("7386b4"), "", 43))
-		for r in WILDS:
+		for wi in WILDS.size():
+			var r: Rect2 = WILDS[wi]
 			var mid: Vector2 = r.get_center()
-			world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), verge if r == FRONTIER else wild)
+			var wmat: Material = verge if r == FRONTIER else wild
+			if load("res://scripts/cloudgrove_shape.gd").ground(world, ISLES.size() + wi, CENTRE, wmat, m.stone) == null:
+				world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), wmat)
 			var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
 			rock.scale = Vector3(r.size.x * 0.9, 1.0, r.size.y * 0.9)
 		for p in [Vector2(-36, -23), Vector2(-17, -33), Vector2(-28, -41), Vector2(37, -22), Vector2(17, -33), Vector2(24, -41), Vector2(-17, -23), Vector2(37, -40)]:
@@ -558,23 +565,21 @@ static func _rim(world: Node) -> void:
 	rng.seed = 909
 	var step := 2 if preload("res://scripts/lite.gd").on() else 1
 	var spots: Array = []
-	for local in ISLES + WILDS:
-		var r := Rect2(local.position + Vector2(CENTRE.x, CENTRE.z), local.size)
-		var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-		for side in 4:
-			var from: Vector2 = corners[side]
-			var along: Vector2 = corners[(side + 1) % 4] - from
-			var out := Vector2(along.y, -along.x).normalized()
-			for i in range(0, int(along.length()) + 1, step):
-				for layer in 2:
-					var size := rng.randf_range(0.7, 1.15) * (1.0 if layer == 0 else 1.4) * (1.2 if step == 2 else 1.0)
-					var p: Vector2 = from + along.normalized() * (i + rng.randf_range(-0.3, 0.3)) + out * (size * 0.75 + layer * 0.9)
-					if preload("res://scripts/cloudfall_gardens.gd").rim_gap(p,CENTRE,step==2):
-						continue
-					# never over ground someone can stand on
-					if walkable(p.x, p.y) or walkable(p.x - out.x * size, p.y - out.y * size) and not r.grow(0.1).has_point(p - out * size):
-						continue
-					spots.append(Transform3D(Basis().scaled(Vector3(size, size * 0.55, size)), Vector3(p.x, -0.8 - layer * 0.6 + rng.randf_range(-0.15, 0.15), p.y)))
+	var shape = load("res://scripts/cloudgrove_shape.gd")
+	var count := ISLES.size() + WILDS.size()
+	for index in count:
+		for smp in shape.samples(index, float(step), rng):
+			var p0: Vector2 = smp[0] + Vector2(CENTRE.x, CENTRE.z)
+			var out: Vector2 = smp[1]
+			for layer in 2:
+				var size := rng.randf_range(0.7, 1.15) * (1.0 if layer == 0 else 1.4) * (1.2 if step == 2 else 1.0)
+				var p: Vector2 = p0 + out * (size * 0.75 + layer * 0.9)
+				if preload("res://scripts/cloudfall_gardens.gd").rim_gap(p,CENTRE,step==2):
+					continue
+				# never over ground someone can stand on
+				if walkable(p.x, p.y):
+					continue
+				spots.append(Transform3D(Basis().scaled(Vector3(size, size * 0.55, size)), Vector3(p.x, -0.8 - layer * 0.6 + rng.randf_range(-0.15, 0.15), p.y)))
 	var ball := SphereMesh.new()
 	ball.radius = 1.0
 	ball.height = 2.0
@@ -650,7 +655,7 @@ static func _rails(world: Node, gold: Material) -> void:
 				if not runs.has(line):
 					runs[line] = []
 				runs[line].append(iz if dir.x != 0.0 else ix)
-				if (ix + iz) % 2 == 0:
+				if (ix + iz) % 2 == 0 and not load("res://scripts/cloudgrove_shape.gd").shaped(c - Vector2(CENTRE.x, CENTRE.z)):
 					var at: Vector2 = c + dir * 0.45
 					posts.append(Vector3(at.x, 0.35, at.y))
 	for line: Vector2i in runs:

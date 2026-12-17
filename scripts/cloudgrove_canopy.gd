@@ -20,6 +20,7 @@ var lite := false
 var rng := RandomNumberGenerator.new()
 var batches := {}
 var isles: Array = []
+var shape = null
 var blockers: Array = []
 var islets: Array = []
 var stats := {"instances": 0, "kinds": 0}
@@ -31,6 +32,7 @@ static func decorate(world: Node3D, is_lite: bool) -> Dictionary:
 
 func run(world: Node3D) -> Dictionary:
 	cloud = load("res://scripts/cloudgrove.gd")
+	shape = load("res://scripts/cloudgrove_shape.gd")
 	rng.seed = 24681
 	isles = cloud.ISLES
 	for r in cloud.ISLES:
@@ -91,6 +93,8 @@ func _flush(group: Node3D) -> void:
 
 # ---- helpers --------------------------------------------------------------------------------------------------------
 func _blocked(p: Vector2, margin: float) -> bool:
+	if shape.has_extra(p) or shape.has_extra(p + Vector2(margin, 0)) or shape.has_extra(p - Vector2(margin, 0)) or shape.has_extra(p + Vector2(0, margin)) or shape.has_extra(p - Vector2(0, margin)):
+		return true
 	for r in blockers:
 		if (r as Rect2).grow(margin).has_point(p):
 			return true
@@ -98,19 +102,12 @@ func _blocked(p: Vector2, margin: float) -> bool:
 
 ## Points along an island's perimeter: position, outward normal, yaw along the edge.
 func _perimeter(r: Rect2, step: float) -> Array:
-	var out := []
-	var sides := [
-		[Vector2(r.position.x, r.position.y), Vector2(1, 0), Vector2(0, -1)],
-		[Vector2(r.position.x, r.end.y), Vector2(1, 0), Vector2(0, 1)],
-		[Vector2(r.position.x, r.position.y), Vector2(0, 1), Vector2(-1, 0)],
-		[Vector2(r.end.x, r.position.y), Vector2(0, 1), Vector2(1, 0)]]
-	for s in sides:
-		var length: float = r.size.x if s[1].x != 0.0 else r.size.y
-		var t := 1.6 + rng.randf_range(0.0, step * 0.5)
-		while t < length - 1.6:
-			out.append([s[0] + s[1] * t, s[2], atan2(s[1].x, s[1].y)])
-			t += step * rng.randf_range(0.8, 1.25)
-	return out
+	var idx := isles.find(r)
+	if idx >= 0:
+		var pts: Array = shape.samples(idx, step, rng)
+		if not pts.is_empty():
+			return pts
+	return []
 
 # ---- the pieces -----------------------------------------------------------------------------------------------------
 func _edges() -> void:
@@ -130,12 +127,14 @@ func _edges() -> void:
 			if _blocked(pos2 + n2 * 1.0, 0.2):
 				continue
 			_add("res://art/cloudgrove_canopy/canopy_vine.glb", Vector3(pos2.x + n2.x * 0.35, -0.12, pos2.y + n2.y * 0.35), rng.randf_range(0, TAU), rng.randf_range(0.9, 1.4))
-		# crystal clusters on the corners
-		for c in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
-			if rng.randf() < (0.35 if lite else 0.6):
-				var out: Vector2 = (c - r.get_center()).normalized()
-				if not _blocked(c + out * 1.6, 0.2):
-					_add("res://art/cloudgrove_canopy/canopy_crystal_cluster.glb", Vector3(c.x + out.x * 0.5, 0.0, c.y + out.y * 0.5), rng.randf_range(0, TAU), rng.randf_range(0.9, 1.4))
+		# crystal clusters on the outline
+		var pts: Array = _perimeter(r, 14.0)
+		for p3 in pts:
+			if rng.randf() < (0.3 if lite else 0.55):
+				var pos3: Vector2 = p3[0]
+				var n3: Vector2 = p3[1]
+				if not _blocked(pos3 + n3 * 1.8, 0.2):
+					_add("res://art/cloudgrove_canopy/canopy_crystal_cluster.glb", Vector3(pos3.x + n3.x * 0.4, 0.0, pos3.y + n3.y * 0.4), rng.randf_range(0, TAU), rng.randf_range(0.9, 1.4))
 	# canopy peeking over the lips
 	for r in isles:
 		for k in (1 if lite else 2):
@@ -191,7 +190,7 @@ func _lanterns() -> void:
 
 func _slot(r: Rect2, kind: String, dx: float, dz_from_bottom: float, scale: float, path: String = YARDS) -> void:
 	var pos := Vector2(r.get_center().x + dx, r.end.y - dz_from_bottom)
-	if not r.grow(-1.2).has_point(pos):
+	if not r.grow(-1.2).has_point(pos) or not cloud.walkable(CENTRE.x + pos.x, CENTRE.z + pos.y):
 		return
 	for b in cloud.BRIDGES:
 		if (b as Rect2).grow(1.0).has_point(pos):
@@ -246,6 +245,8 @@ func _corners(r: Rect2) -> void:
 		for b in cloud.BRIDGES:
 			if (b as Rect2).grow(1.2).has_point(c):
 				skip = true
+		if not cloud.walkable(CENTRE.x + c.x, CENTRE.z + c.y):
+			skip = true
 		if not skip and rng.randf() < (0.5 if lite else 0.85):
 			_add(PROPS % ("puff_bush" if rng.randf() < 0.6 else "seed_pods"), Vector3(c.x, 0.0, c.y), rng.randf_range(0, TAU), 1.3)
 
