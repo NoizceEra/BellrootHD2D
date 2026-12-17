@@ -419,6 +419,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 	steps.append(func():
 		load("res://scripts/cloudgrove_shape.gd").relocate(world, CENTRE)
 	)
+	steps.append(func():
+		load("res://scripts/cloudgrove_batch.gd").batch(world as Node3D, CENTRE)
+	)
 	return steps
 
 ## Two open-air civic places, deliberately outside the contested royal court.
@@ -566,18 +569,18 @@ static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 static func _rim(world: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 909
-	var step := 2 if preload("res://scripts/lite.gd").on() else 1
+	var step := 2.6 if preload("res://scripts/lite.gd").on() else 1.6
 	var spots: Array = []
 	var shape = load("res://scripts/cloudgrove_shape.gd")
 	var count := ISLES.size() + WILDS.size()
 	for index in count:
-		for smp in shape.samples(index, float(step), rng):
+		for smp in shape.samples(index, step, rng):
 			var p0: Vector2 = smp[0] + Vector2(CENTRE.x, CENTRE.z)
 			var out: Vector2 = smp[1]
 			for layer in 2:
-				var size := rng.randf_range(0.7, 1.15) * (1.0 if layer == 0 else 1.4) * (1.2 if step == 2 else 1.0)
+				var size := rng.randf_range(0.7, 1.15) * (1.0 if layer == 0 else 1.4) * (1.25 if step > 2.0 else 1.1)
 				var p: Vector2 = p0 + out * (size * 0.75 + layer * 0.9)
-				if preload("res://scripts/cloudfall_gardens.gd").rim_gap(p,CENTRE,step==2):
+				if preload("res://scripts/cloudfall_gardens.gd").rim_gap(p,CENTRE,step>2.0):
 					continue
 				# never over ground someone can stand on
 				if walkable(p.x, p.y):
@@ -586,8 +589,8 @@ static func _rim(world: Node) -> void:
 	var ball := SphereMesh.new()
 	ball.radius = 1.0
 	ball.height = 2.0
-	ball.radial_segments = 10
-	ball.rings = 5
+	ball.radial_segments = 8
+	ball.rings = 4
 	var soft := StandardMaterial3D.new()
 	soft.albedo_color = Color("f4f6ff")
 	soft.emission_enabled = true
