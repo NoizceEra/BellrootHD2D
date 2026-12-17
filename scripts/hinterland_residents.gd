@@ -25,7 +25,7 @@ const RESIDENTS := {
   "coins": 20
  },
  "oldroot_shrine": {
-  "name": "Sedge",
+  "name": "Burdock",
   "role": "Wayside keeper",
   "art": "priest",
   "target": "clover_pavilion",

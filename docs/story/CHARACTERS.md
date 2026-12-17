@@ -119,7 +119,7 @@ Proposal: keep the Chimecross and calling names, and rename the later ones.
 Willowmere already has a turtle, "Talla - Shellwright", and Lebellia has Steward Talla. Rename one before writing either.
 
 ## Sedge is already taken (RESOLVED 16 Dec 2026: the netmender is now "Tassel")
-Owner chose to rename the netmender. Display name in `scripts/items.gd` is now **Tassel** (internal id `sedge` and quest `cg_seed` unchanged, so saves and tests are safe). **Still open:** a wayside keeper named Sedge at the Oldroot shrine (`scripts/hinterland_residents.gd`, id `oldroot_shrine`) also shares the name; rename it too (suggest Sorrel's neighbour "Burdock") when the owner agrees. Original options, for the record:
+Owner chose to rename the netmender. Display name in `scripts/items.gd` is now **Tassel** (internal id `sedge` and quest `cg_seed` unchanged, so saves and tests are safe). The Oldroot shrine wayside keeper (`scripts/hinterland_residents.gd`, id `oldroot_shrine`) also shared the name and is now **Burdock**. Original options, for the record:
 1. Rename the netmender's display name (a one-line change; the internal id and tests stay), recommended.
 2. Rename Wren's partner.
 3. Make them the same person: the netmender is a Sedge who stayed in Cloudgrove. This conflicts with the Great Plains lantern ending and is not recommended.

@@ -217,4 +217,4 @@ Recorded in story bible section 1b: frogs sheltered in a beautiful enclosure; th
 Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Company and Plumb Line are set aside. Leader names and details are drafts.
 
 ## 2026-12-16 Sedge name clash
-- Owner: rename the Cloudgrove netmender. Display name is now Tassel (items.gd; id sedge and quest cg_seed unchanged). Wren partner stays Sedge. Oldroot wayside keeper Sedge still to rename.
+- Owner: rename the Cloudgrove netmender. Display name is now Tassel (items.gd; id sedge and quest cg_seed unchanged). Wren partner stays Sedge. Oldroot wayside keeper also renamed to Burdock.
