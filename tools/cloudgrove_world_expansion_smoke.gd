@@ -39,7 +39,9 @@ func _run() -> void:
 			quit(1)
 			return
 		game.player.position = Rooms.inspect_spot(id)
-		if Rooms.at(game.player.position) != id or Rooms.action(game) != ["inspect", id]:
+		# Academy rooms route the local lore spot to their research action (same rule as scripts/tests.gd).
+		var lore_action: String = "academy_mastery_record" if id in Rooms.Orders.SOURCES else ("academy_research" if id in Rooms.Dissertation.SOURCES else "inspect")
+		if Rooms.at(game.player.position) != id or Rooms.action(game) != [lore_action, id]:
 			push_error("CLOUD_WORLD_FAIL: lore records cannot be inspected for " + id)
 			quit(1)
 			return

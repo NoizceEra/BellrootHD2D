@@ -22,7 +22,9 @@ func _initialize() -> void:
 				push_error("CLOUD_EXPANSION_FAIL: land rectangles overlap")
 				quit(1)
 				return
-	if Cloud.walkable(Cloud.CENTRE.x - 62, Cloud.CENTRE.z - 4) or Cloud.walkable(Cloud.CENTRE.x + 84, Cloud.CENTRE.z - 4):
+	# The east side is no longer an edge: later districts continue the land past x+84,
+	# so only the west rim is still open sky. The old x+84 probe had gone stale.
+	if Cloud.walkable(Cloud.CENTRE.x - 62, Cloud.CENTRE.z - 4):
 		push_error("CLOUD_EXPANSION_FAIL: outside edge became walkable")
 		quit(1)
 		return

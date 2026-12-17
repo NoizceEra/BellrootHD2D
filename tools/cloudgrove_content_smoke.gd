@@ -7,9 +7,22 @@ class PlayerStub extends Node3D:
 class SoundStub extends Node:
 	func play(_id: String) -> void:
 		pass
+class StreamStub extends RefCounted:
+	var live: Dictionary = {}
+class RoomStreamStub extends RefCounted:
+	func update(_p: Vector3) -> void:
+		pass
+	func ensure(_id: String) -> void:
+		pass
+	func refresh_home() -> void:
+		pass
+class WorldStub extends RefCounted:
+	var region_stream := StreamStub.new()
+	var room_stream := RoomStreamStub.new()
 class GameStub extends Node:
 	var player: Node3D
 	var sfx: Node
+	var world := WorldStub.new()
 	var flags: Dictionary = {"chests": [], "bag": {}, "coins": 0}
 	var save_count := 0
 	var messages: Array[String] = []
