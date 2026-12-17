@@ -1763,9 +1763,16 @@ func new_game(id: String) -> void:
 		c.assist_probe=0.0
 		c.skill_anim=0.0
 	choose_class(id)
+	## Chapter 0: Drizzlet took the hero's Dewberry and walks with them from the first step.
+	if chorlings.has("drizzlet"):
+		flags.chorlings = ["drizzlet"]
+		flags.companion = "drizzlet"
+		chorlings["drizzlet"].global_position = player.global_position + Vector3(0.9, 0, 0.7)
+		ChorlingProfiles.normalize(flags)
 	ensure_gear()
 	update_world()
-	var next_step := "The wheel has stopped. Walk to Elder Wren, then tap the hand icon." if hud.touch.active else "The wheel has stopped. Walk to Elder Wren and press E to talk."
+	var next_step := "The wheel has stopped. Look around the village; Elder Wren will call for you."
+	wren_call_left = WREN_CALL_AFTER
 	hud.banner("Chimecross", next_step)
 	if is_instance_valid(world.arrival):
 		world.arrival.begin_play(true, arrival_enabled())
@@ -2795,7 +2802,22 @@ func apply_options() -> void:
 		hud.apply_accessibility()
 		hud.apply_layout()
 
+## Chapter I opens with free exploring. After a short while Wren calls, once, until the hero has spoken to her.
+const WREN_CALL_AFTER := 60.0
+var wren_call_left := -1.0
+func tick_wren_call(delta: float) -> bool:
+	if wren_call_left < 0.0 or flags.talked:
+		wren_call_left = -1.0
+		return false
+	wren_call_left -= delta
+	if wren_call_left > 0.0:
+		return false
+	wren_call_left = -1.0
+	hud.banner("Elder Wren", "Bellkeeper! To me! The wheel has stopped.")
+	return true
+
 func _process(delta: float) -> void:
+	tick_wren_call(delta)
 	if world.region_stream.capital_transition:return
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		# Shared QA uses the fixed server-authored day spot; do not run

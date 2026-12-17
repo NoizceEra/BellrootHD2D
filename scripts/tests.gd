@@ -269,6 +269,9 @@ func field_wardrobe_checks() -> void:
 	var Wardrobe = preload("res://scripts/field_wardrobe.gd")
 	var Compositor = preload("res://scripts/look.gd")
 	game.new_game("bellstaff")
+	check(game.wren_call_left > 0.0, "a new journey leaves the village free to explore before Wren calls")
+	check(game.tick_wren_call(100.0) and game.wren_call_left < 0.0, "Wren calls once after the wait")
+	check(not game.tick_wren_call(100.0), "Wren does not call twice")
 	var windows: Node = game.hud.windows
 	windows.open("wardrobe")
 	var original_gear: Dictionary = game.flags.gear.duplicate(true)
@@ -666,6 +669,11 @@ func run() -> void:
 	use.call("winch")
 	check((await walk(Vector3(5.0, 0, 20), Vector2.RIGHT, 1.5)).x > 9.0, "winch lowers the shortcut")
 
+	check(game.flags.companion == "drizzlet" and game.flags.chorlings == ["drizzlet"], "a new journey starts with Drizzlet")
+	check(game.wren_call_left < 0.0 or game.flags.talked, "Wren stops calling once you have spoken to her")
+	# Re-open the Dewberry friendship path for coverage: start as if Drizzlet is still wild.
+	game.flags.chorlings.clear()
+	game.flags.companion = ""
 	use.call("dew")
 	p.global_position = game.chorlings.drizzlet.global_position + Vector3(0.8, 0, 0)
 	game.interact()
@@ -742,7 +750,7 @@ func run() -> void:
 	check(game.flags.bells_restored.size() == 3 and game.quest_info()[0] == "The Chorus", "three bells restored")
 	game.save_game()
 	game.new_game("windhook")
-	check(game.guardians.fogwarden.alive and game.flags.chorlings.is_empty(), "new game revives guardians")
+	check(game.guardians.fogwarden.alive and game.flags.chorlings == ["drizzlet"], "new game revives guardians and starts with Drizzlet")
 	check(game.load_game() and not game.guardians.fogwarden.alive and game.flags.chorlings.size() == 8, "bells and Chorlings survive loading")
 	talk.call()
 	check(game.flags.chorus, "chorus turned in")
