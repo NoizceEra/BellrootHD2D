@@ -218,3 +218,6 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 
 ## 2026-12-16 Sedge name clash
 - Owner: rename the Cloudgrove netmender. Display name is now Tassel (items.gd; id sedge and quest cg_seed unchanged). Wren partner stays Sedge. Oldroot wayside keeper also renamed to Burdock.
+
+## 2026-12-16 Willowmere design wave
+- Region design drafted in docs/story/WILLOWMERE_DESIGN.md (all PROPOSED). Questions for owner in its section 7.

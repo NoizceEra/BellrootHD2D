@@ -35,6 +35,7 @@
 - [x] **C01.15** 🧑 Settle the name clash: Wren's partner Sedge versus the Cloudgrove netmender Sedge. *(Owner chose to rename the netmender: now "Tassel". The Oldroot wayside keeper, also Sedge, is now Burdock.)*
 - [ ] **C01.11** 🧑 Review `story/COMPANIONS.md`; then build the party-of-two rules and the first companion (Orra).
 - [ ] **C03.7** Build a test fight harness so companion balance is measured, not guessed.
+- [ ] **C03.8** Willowmere design wave: owner answers the six questions in `docs/story/WILLOWMERE_DESIGN.md` section 7, then agents build WM-1 to WM-11 in order. *Done when:* a scripted walk through II-A runs with zero script errors.
 - [ ] **C01.12** 🧑 Review the three cabals in `story/PEOPLES.md` (leaders, aims, chapter clues). Then write each one's scenes.
 - [ ] **C01.14** 🧑 Review `story/CHORLINGS.md`, then write the nine Chorling moments and the bond scenes.
 - [ ] **C01.13** Check chapters II and III against the chain of whispers (bible section 1b): Willowmere first, then the owls and rats of Lebellia. Cloudgrove is the owls' home, so it comes after Willowmere and before Lebellia.
