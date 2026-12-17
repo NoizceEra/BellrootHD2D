@@ -39,9 +39,10 @@ func _run() -> void:
 		if not info.has(p.kind):
 			continue
 		var size: Array = info[p.kind].size_m
-		var sx: float = size[0]
-		var sh: float = size[1]
-		var sz: float = size[2]
+		var k: float = float(Props.SCALE.get(p.kind, 1.0)); check(k >= 1.0 and k <= 1.5, "scale sane " + str(p.kind))
+		var sx: float = float(size[0]) * k
+		var sh: float = float(size[1]) * k
+		var sz: float = float(size[2]) * k
 		var hx := sx / 2.0
 		var hz := sz / 2.0
 		if absf(sin(p.yaw)) > .5:

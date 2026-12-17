@@ -51,14 +51,21 @@ const HALF := {
 	"hanging_planter": Vector2(.43, .18), "bunting_string": Vector2(2.13, .13), "rope_crate_stack": Vector2(.74, .54),
 	"signpost": Vector2(.95, .16), "cloud_moss_tuft": Vector2(.41, .35), "market_awning": Vector2(1.35, .63), "bell_lantern": Vector2(.43, .21),
 }
+## Uniform scale per kind (pivot is base-centre). Small props were too small at the game camera distance;
+## big ones (stall, crates, strings) get a lighter bump so they do not crowd the islands.
+const SCALE := {
+	"wind_chime_cluster": 1.35, "kite_pole": 1.3, "laundry_line": 1.15, "hanging_planter": 1.35,
+	"bunting_string": 1.15, "rope_crate_stack": 1.2, "signpost": 1.3, "cloud_moss_tuft": 1.4,
+	"market_awning": 1.15, "bell_lantern": 1.35,
+}
 const BRIDGE_CLEAR := 1.6
-const NUDGES := [0.0, .05, -.05, .1, -.1, .15, -.15, .2, -.2, .25, -.25]
+const NUDGES := [0.0, .05, -.05, .1, -.1, .15, -.15, .2, -.2, .25, -.25, .3, -.3, .35, -.35, .4, -.4]
 
 ## One piece on an island edge, slid along the edge off any bridge mouth; empty if there is no clear spot.
 static func _place(island: int, r: Rect2, kind: String, edge: String, t0: float) -> Dictionary:
 	var along_x := edge == "N" or edge == "S"
 	var yaw := 0.0 if along_x else PI / 2.0
-	var h: Vector2 = HALF.get(kind, Vector2(.5, .5))
+	var h: Vector2 = HALF.get(kind, Vector2(.5, .5)) * float(SCALE.get(kind, 1.0))
 	var half := h if along_x else Vector2(h.y, h.x)
 	for d in NUDGES:
 		var t: float = t0 + d
@@ -113,7 +120,7 @@ static func dress(parent: Node3D, center: Vector3, _bridges: Array, lite: bool) 
 		mm.instance_count = list.size()
 		for i in list.size():
 			var p: Dictionary = list[i]
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, p.yaw), center + p.local) * mi.transform)
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, p.yaw).scaled(Vector3.ONE * float(SCALE.get(kind, 1.0))), center + p.local) * mi.transform)
 		var node := MultiMeshInstance3D.new()
 		node.name = "Props_" + kind
 		node.multimesh = mm
