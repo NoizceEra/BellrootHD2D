@@ -14,12 +14,22 @@ func run()->void:
 		SkyIsles.dress(host,Cloud.CENTRE,Cloud.BRIDGES,lite)
 		# Decor wave 2 (ee3d478) hooks cloudgrove_decor_wave2.dress() into SkyIsles.dress(), which adds exactly one
 		# merged rim-dressing MeshInstance3D to this host, so the budget is the old 4/11 plus that one node.
-		check(host.get_child_count()==(5 if lite else 12),"instance budget")
+		# Props wave 2 (scripts/cloudgrove_props_wave2.gd) adds one more wrapper node holding one MultiMesh per prop kind.
+		check(host.get_child_count()==(6 if lite else 13),"instance budget")
 		check(host.find_children("*","CollisionObject3D",true,false).is_empty(),"no collision authority")
 		check(host.find_children("*","Light3D",true,false).is_empty(),"no dynamic lights")
 		var ids:Dictionary={}
 		var decor:=0
+		var props:=0
 		for n in host.get_children():
+			if n.has_meta("cloudgrove_props_wave2"):
+				# Props wave 2 sits ON the walkable rims, so the below-surface and satellite rules do not apply;
+				# it must still be only MultiMeshes with no shadows, collision or lights.
+				props+=1
+				check(n.get_child_count()>0 and n.get_child_count()<=10,"props one draw per kind")
+				for pm in n.get_children():
+					check(pm is MultiMeshInstance3D and (pm as MultiMeshInstance3D).cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"props multimesh no shadows")
+				continue
 			if n.has_meta("cloudgrove_decor_wave2"):
 				# Decor wave 2 rim dressing intentionally sits ON the walkable rims (above y=0), so the
 				# below-surface and satellite rules do not apply; it must still be a single surface, no shadows.
@@ -51,6 +61,7 @@ func run()->void:
 				var mid:Vector2=Cloud.BRIDGES[idx].get_center()+Vector2(Cloud.CENTRE.x,Cloud.CENTRE.z)
 				check(Cloud.walkable(mid.x,mid.y),"existing bridge walkable")
 		check(decor==1,"one decor wave 2 mesh")
+		check(props==1,"one props wave 2 wrapper")
 		check(ids.size()==(2 if lite else 5),"satellite budget")
 		host.free()
 		check(not is_instance_valid(host),"stream ownership cleanup")
