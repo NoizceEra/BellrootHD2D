@@ -16,4 +16,4 @@
 
 ## Seen in the camera (2026-12-17, Compatibility renderer)
 
-No clipping into buildings, no floating pieces, nothing on bridges. The relocated satellites read well below the Convocation row. Honest critiques: the bell lanterns are pale on the white cloud rim and barely read; props are small at the game camera distance, so only bunting and the striped stalls stand out. Not measured: frame time. Not approved by the owner.
+No clipping into buildings, no floating pieces, nothing on bridges. The relocated satellites read well below the Convocation row. The first pass skipped the shared vertex-colour material (`lebellia_environment.gd`), so the kit rendered flat and the bell lanterns were pale on the cloud rim; the module now applies that material and the lantern has dark wood and an amber glow. Props are still small at the game camera distance, so mostly bunting and the striped stalls stand out. Not measured: frame time. Not approved by the owner.
