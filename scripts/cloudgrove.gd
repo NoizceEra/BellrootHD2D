@@ -416,6 +416,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 		preload("res://scripts/cloudgrove_props.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
 		load("res://scripts/cloudgrove_canopy.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
 	)
+	steps.append(func():
+		load("res://scripts/cloudgrove_shape.gd").relocate(world, CENTRE)
+	)
 	return steps
 
 ## Two open-air civic places, deliberately outside the contested royal court.

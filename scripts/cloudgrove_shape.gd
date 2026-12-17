@@ -59,6 +59,22 @@ static func build() -> void:
 		for key in JSON.parse_string(FileAccess.get_file_as_string("res://data/cloudgrove_occupied.json")):
 			_protect[key] = true
 	var c = _cg()
+	# people and dungeon doors must keep their footing: protect a ring around every authored NPC and door
+	var anchors: Array = []
+	for k in load("res://scripts/items.gd").NPCS:
+		var npc = load("res://scripts/items.gd").NPCS[k]
+		if npc is Dictionary and npc.has("at") and npc.at is Vector3:
+			anchors.append(npc.at)
+	for k in load("res://scripts/zones.gd").DUNGEONS:
+		var dg = load("res://scripts/zones.gd").DUNGEONS[k]
+		if dg is Dictionary and dg.has("door"):
+			anchors.append(dg.door + Vector3(-1.4, 0, 1.4))
+	for a in anchors:
+		var lx := floori((a as Vector3).x - c.CENTRE.x)
+		var lz := floori((a as Vector3).z - c.CENTRE.z)
+		for dx in range(-2, 3):
+			for dz in range(-2, 3):
+				_protect["%d,%d" % [lx + dx, lz + dz]] = true
 	var rs: Array = areas()
 	var owner := {}
 	for i in rs.size():
@@ -79,7 +95,7 @@ static func build() -> void:
 		crng.seed = 5100 + i
 		var big := minf(r.size.x, r.size.y)
 		for corner in 4:
-			var rad := minf(crng.randf_range(4.0, 7.0), big * 0.4)
+			var rad := minf(crng.randf_range(4.5, 8.0), big * 0.44)
 			var sx := -1 if corner % 2 == 0 else 1
 			var sz := -1 if corner < 2 else 1
 			var cx := r.position.x if sx < 0 else r.end.x
@@ -104,11 +120,11 @@ static func build() -> void:
 		for x in range(int(r.position.x), int(r.end.x)):
 			for z in range(int(r.position.y), int(r.end.y)):
 				var edge := minf(minf(x + 0.5 - r.position.x, r.end.x - x - 0.5), minf(z + 0.5 - r.position.y, r.end.y - z - 0.5))
-				if edge > 4.4:
+				if edge > 5.4:
 					continue
 				var q := Vector2(x + 0.5, z + 0.5)
 				var n := _noise(q * 1.45, float(i) * 3.1)
-				var depth := 4.2 if n < 0.24 else (2.6 if n < 0.36 else (1.4 if n < 0.46 else 0.0))
+				var depth := 5.2 if n < 0.24 else (3.2 if n < 0.37 else (1.8 if n < 0.48 else 0.0))
 				if depth <= 0.0 or edge > depth:
 					continue
 				if protected_cell(x, z):
@@ -436,3 +452,54 @@ static func roots(world: Node, centre: Vector3, mat: Material) -> void:
 	node.name = "IslandRoots"
 	node.multimesh = many
 	world.add_child(node)
+
+## Slides every small prop that stands on a cut cell inward onto the nearest land. Run once, after all scenery is built.
+static func relocate(world: Node, centre: Vector3) -> int:
+	build()
+	if _carved.is_empty():
+		return 0
+	var cg = _cg()
+	var cache := {}
+	var moved := 0
+	var stack: Array = [world]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if not (n is MeshInstance3D):
+			continue
+		var m := n as MeshInstance3D
+		if m.mesh == null or m.name.begins_with("IslandGround") or m.name == "IslandRoots":
+			continue
+		var box: AABB = m.global_transform * m.get_aabb()
+		if box.size.x > 2.6 or box.size.z > 2.6 or box.end.y > 3.4 or box.end.y < 0.05:
+			continue
+		var mid := box.get_center()
+		var local := Vector2(mid.x - centre.x, mid.z - centre.z)
+		var cell := Vector2i(floori(local.x), floori(local.y))
+		if not _carved.has(cell):
+			continue
+		if not cache.has(cell):
+			var best := Vector2.ZERO
+			var found := false
+			for ring in range(1, 20):
+				var bd := 99.0
+				for dx in range(-ring, ring + 1):
+					for dz in range(-ring, ring + 1):
+						if maxi(absi(dx), absi(dz)) != ring:
+							continue
+						var q := Vector2(cell.x + dx + 0.5, cell.y + dz + 0.5)
+						if cg.walkable(centre.x + q.x, centre.z + q.y) and not _carved.has(Vector2i(floori(q.x), floori(q.y))):
+							var dd := q.distance_to(local)
+							if dd < bd:
+								bd = dd
+								best = q
+				if bd < 98.0:
+					found = true
+					break
+			cache[cell] = (best - local + (best - local).normalized() * 0.9) if found else Vector2.ZERO
+		var delta: Vector2 = cache[cell]
+		if delta != Vector2.ZERO:
+			m.global_position += Vector3(delta.x, 0.0, delta.y)
+			moved += 1
+	return moved

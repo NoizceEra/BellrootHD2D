@@ -289,3 +289,10 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 - Not rebuilt: Royal Aerie, the Silkwind/Lapis-Hearth-style homes and the festival stage use their own separate art kits and still look flatter.
 - Spreading: islands were NOT physically moved. Cloudgrove coordinates are hardcoded in ~15 modules plus game/interiors/items/zones, so relocating clusters would mean editing hundreds of values and re-verifying every quest, NPC and tour. Instead `cloudgrove_shape.gd` now cuts bays up to 4 cells deep wherever no scenery stands, using `data/cloudgrove_occupied.json` (dumped by `tools/cloudgrove_occupied_dump.gd`; re-run it after moving scenery). 420 cells cut. Gaps widen only modestly because lamp posts and edge props line most island rims.
 - Real spreading is available as its own job: move perimeter props inward (or retire them), then widen the bays; or do the full coordinate relocation with a mapping table and test pass.
+
+## 2026-12-17 Cloudgrove: rim props move inward, cuts widened (owner: "Move the rim props inward and widen the cuts")
+- The occupied-cell map (`data/cloudgrove_occupied.json`) now protects only FIXED structures (footprint > 2.6 or taller than 3.4); small low props are "movable". Every authored NPC and dungeon door also protects a 2-cell ring so people keep their footing.
+- Cuts are deeper: corner rounding 4.5-8 cells (<= 44% of the island), bays up to 5.2 cells where nothing fixed stands; 777 cells cut (was 420). Bridge mouths keep land (3.4-cell apron).
+- New final build step `cloudgrove_shape.relocate()` slides every small prop that ends up on a cut cell inward to the nearest land (lamp posts, bushes, trees, planters). Their invisible colliders are not moved (they sit over empty air, harmless).
+- Still not moved: island centres and buildings (coordinates are hardcoded in ~15 modules plus game/interiors/items/zones). Moved props can bunch along the new rim; looks fine from the game camera.
+- Verified: selftest 0 failures, shape/canopy/props/buildings smokes green, far-zoom and game-camera tours viewed.
