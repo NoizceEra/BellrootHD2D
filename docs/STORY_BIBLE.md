@@ -42,10 +42,17 @@ Where anything else in this book disagrees with this section, this section wins.
 |---|---|---|
 | Frogs | Chimecross | Sheltered. Speak only with the turtles. |
 | Turtles | Willowmere | Speak with the frogs and report back to the owls. |
-| Owls | Lebellia | Run the capital. |
+| Owls | Cloudgrove (home); they run Lebellia | Hear from the turtles. Know of the whole Tree, the Great Plains and the foxes. |
 | Rats | Lebellia | Tunnels and trade networks through the middle of the Tree carry what everyone knows. That is why Lebellia is the capital. |
 | Salamanders | Underroot, beneath Lebellia | Work alongside ancient technology that produces energy the World Tree feeds on. UNAA-XII is met here. |
 | Foxes | The Great Plains | Pick the hero up and show that this is not the only world, or the only tree: the Great Beyond. The adventure starts all over again, far larger. |
+
+**Cloudgrove and the owls (CANON).** Cloudgrove is where the owls reside. They talk with the turtles, know of both the World Tree and the Great Plains, and know the foxes. They know far more than the frogs have ever been told.
+
+**Chorlings matter (CANON).** Chorlings are to have a much more prominent role in the whole story.
+**PROPOSED how:** each Chorling is a small voice of the living Tree that hears what people cannot. One finds the hero in the prologue; every chapter has a moment only a Chorling can solve (hearing a lost bell, waking a root, finding the way in the dark); together they are how the saga's last message gets home. The cabals want them because they can hear.
+
+**The party (CANON):** the party is limited to two. **Read here as** the hero and one companion, with the Chorling travelling alongside and not counted.
 
 **The deep mystery.** Do the machines manufacture the energy the Tree feeds on, or does the earth give it off and the Tree simply drink it? Do not answer this.
 

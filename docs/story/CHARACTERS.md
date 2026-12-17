@@ -106,14 +106,14 @@ Proposal: keep the Chimecross and calling names, and rename the later ones.
 | Species | Who | Own class | Joins after | Plays like |
 |---|---|---|---|---|
 | Turtle | Orra | Reedwarden | Chapter II | Shields and slows |
-| Owl | An owl wayfinder, to be named | Starwright | Chapter III | Marks foes, reveals secrets |
+| Owl | An owl from Cloudgrove, to be named | Starwright | Chapter III | Marks foes, reveals secrets |
 | Rat | Rook | Tunneller | Chapter III or IV | Traps and quick repositioning |
 | Salamander | Marl | Springkeeper | Chapter IV | Steady healing over time |
 | Fox | Rowan | Pathfinder | Chapter V | Opens routes, sets up combos |
 
-**PROPOSED balance rules:** only one other-species companion at a time; it takes a normal party slot; it is never stronger than the player's own calling; no chapter requires a particular one.
+**PROPOSED balance rules:** the party is the hero and one companion (owner: limit the party to two), so frog and other-species companions share that single place; it is never stronger than the player's own calling; no chapter requires a particular one.
 
-**OPEN:** today the game lets you recruit other frog callings into a party of up to three (`PARTY_SIZE` in `scripts/data.gd`). Do the frog companions stay, and do the newcomers share those slots?
+**Change needed in the game:** today the hero can recruit three frogs (`PARTY_SIZE := 3` in `scripts/data.gd` does not count the hero). See checklist C03.5.
 
 ## One more name clash
 Willowmere already has a turtle, "Talla - Shellwright", and Lebellia has Steward Talla. Rename one before writing either.

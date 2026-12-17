@@ -207,3 +207,8 @@ Owner directs successive chapter-finishing waves of comparable depth to Underroo
 
 ## 2026-12-16 — The heart of the story (owner)
 Recorded in story bible section 1b: frogs sheltered in a beautiful enclosure; the chain of whispers from frogs to turtles to owls and rats to salamanders to foxes; the energy that feeds the World Tree as an unresolved mystery; robots from a long-gone civilisation; multi-species cabals and factions within species; one companion per species with its own class, joining after its story, carefully balanced; the prologue and five chapters must be polished before expanding beyond the Great Plains.
+
+## 2026-12-16 — Party size, Chorlings and the owls (owner)
+- Limit the party to two (recorded as the hero plus one companion). Not yet changed in the game.
+- Chorlings are to have a much more prominent role in the story.
+- Cloudgrove is where the owls reside. They communicate with the turtles, know of the World Tree and the Great Plains, and know the foxes.

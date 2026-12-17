@@ -34,7 +34,7 @@
 - [ ] **C01.10** Write and build the prologue (P-01 to P-04).
 - [ ] **C01.11** Companion design: one per species, own class, balance numbers, and how they share party slots with the frog companions. 🧑 owner approves before building.
 - [ ] **C01.12** Cabals and factions sheet: aims, leaders and the clue each chapter drops.
-- [ ] **C01.13** Check chapters II and III against the chain of whispers (bible section 1b): Willowmere first, then the owls and rats of Lebellia. Decide where Cloudgrove sits.
+- [ ] **C01.13** Check chapters II and III against the chain of whispers (bible section 1b): Willowmere first, then the owls and rats of Lebellia. Cloudgrove is the owls' home, so it comes after Willowmere and before Lebellia.
 - [ ] **C01.3** Wren's hook (scene I-10). Needs C01.1.
 - [ ] **C01.4** Cloudgrove stakes and aftermath (II-01, II-03). Needs C01.1.
 - [ ] **C01.5** Speaking scenes for the five witness pairs (II-06 to II-10). Needs C01.1.
@@ -52,6 +52,8 @@
 
 ## Milestone 5 · Good to play
 - [ ] **C03.1** All five callings finish the campaign; level and gear curve checked. Needs C02.5.
+- [ ] **C03.5** Limit the party to the hero and one companion. Keep old saves safe (extra companions wait in town, nothing lost) and rebalance fights built for four.
+- [ ] **C03.6** Give Chorlings a story role in every chapter (bible section 1b). 🧑 owner approves the design first.
 - [ ] **C03.2** Chorling attunement quests replace the Dewberry recruit.
 - [ ] **C03.3** Controller support, key remapping, reduced motion.
 - [ ] **C03.4** 🧑 Travelling treehouse: build or drop.
