@@ -7,7 +7,7 @@
 3. **Scope and status:** `docs/BELLROOT_MASTER_GDD_ROADMAP.md`, then `docs/DECISIONS.md`.
 4. **Feel and weight:** light, cozy, storybook. Don't stack more decoration on an area; see checklist C04.7 and C04.8.
 5. **What to do next:** `docs/MILESTONE_CHECKLIST.md`. Take the first item whose needs are met; don't start work outside it without asking. Daily rhythm: `docs/WAVE_PLAN.md`.
-5. **Lanes:** one agent per lane. Willowmere belongs to the Hermes lane. Check open pull requests before touching a file another branch is changing.
+6. **Lanes:** one agent per lane. Willowmere belongs to the Hermes lane. Check open pull requests before touching a file another branch is changing.
 
 - Godot 4.7.2, GDScript, everything built in code. Design authority: latest owner decisions, `docs/BELLROOT_MASTER_GDD_ROADMAP.md` (active consolidated control document), and `docs/DECISIONS.md`. Preserve unresolved original Google Drive GDD canon until reconciled.
 - Weather is fixed per region (`scripts/weather.gd`). The owner rejected player-switched bell weather; do not reintroduce it.
