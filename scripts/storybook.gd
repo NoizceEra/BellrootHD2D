@@ -16,6 +16,8 @@ const SHEET_FRAMES := 30
 const SHEET_FPS := 10.0
 var pages: Array = []
 var art_dir := ""             ## "res://art/prologue/page_%d.jpg" style pattern, 1-based
+var voice_dir := ""           ## "res://art/narration/p%d.ogg" pattern, optional spoken narration
+var voice: AudioStreamPlayer
 var sheet_dir := ""           ## "res://art/prologue/sheet_%d.jpg" pattern, optional
 var chapter_label := ""
 var game = null               ## optional: Game, for page-turn sound
@@ -53,6 +55,9 @@ func _ready() -> void:
 	art_rect.pivot_offset = Vector2(0, 0)
 	add_child(art_rect)
 	art_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	voice = AudioStreamPlayer.new()
+	voice.volume_db = -3.0
+	add_child(voice)
 	flip = TextureRect.new()
 	flip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	flip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -179,6 +184,11 @@ func _show() -> void:
 		choice_row.visible = false
 	if _tween != null:
 		_tween.kill()
+	voice.stop()
+	voice.stream = null
+	var vpath := String(p.get("voice", _page_path(voice_dir, page + 1)))
+	if vpath != "" and ResourceLoader.exists(vpath) and not _quiet():
+		voice.stream = load(vpath)
 	# The paper rises first (a clip when we have one), then the parchment springs up and the words type themselves.
 	var sheet := String(p.get("sheet", _page_path(sheet_dir, page + 1)))
 	var rising := false
@@ -204,9 +214,13 @@ func _show() -> void:
 		_tween.tween_interval(0.15)
 	_tween.tween_callback(func():
 		if serial == _show_serial:
-			panel.pivot_offset = Vector2(panel.size.x * 0.5, panel.size.y))
+			panel.pivot_offset = Vector2(panel.size.x * 0.5, panel.size.y)
+			if voice.stream != null:
+				voice.play())
 	_tween.tween_property(panel, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var secs := clampf(String(p.text).length() * TYPE_SPEED, 0.6, 7.0)
+	if voice.stream != null:
+		secs = maxf(secs, voice.stream.get_length() * 0.9)   ## the words follow the voice
 	_tween.tween_property(body_label, "visible_ratio", 1.0, secs)
 	_tween.tween_callback(func(): typing = false)
 
@@ -220,6 +234,10 @@ func _set_frame(f: float) -> void:
 	var fh := float(tex.get_height()) / rows
 	var i := clampi(int(f), 0, SHEET_FRAMES - 1)
 	flip_atlas.region = Rect2((i % cols) * fw, (i / cols) * fh, fw, fh)
+
+## QA, headless and test runs stay silent.
+func _quiet() -> bool:
+	return DisplayServer.get_name() == "headless" or OS.get_environment("BELLROOT_QA_SAVE_ROOT") != ""
 
 func _complete_typing() -> void:
 	if _tween != null:
@@ -253,6 +271,7 @@ func _finish(skipped: bool) -> void:
 	if done:
 		return
 	done = true
+	voice.stop()
 	on_finish(skipped)
 	finished.emit(skipped)
 	queue_free()

@@ -284,7 +284,7 @@ func chapter_one_checks() -> void:
 	var art_ok := true
 	for id in SP.STORIES:
 		for pg in SP.STORIES[id].pages:
-			art_ok = art_ok and ResourceLoader.exists(String(pg.art)) and String(pg.text).length() > 60
+			art_ok = art_ok and ResourceLoader.exists(String(pg.art)) and String(pg.text).length() > 60 and ResourceLoader.exists(String(pg.get("voice", "")))
 	check(art_ok, "every Chapter I picture-book page has art and copy")
 	f.chorus = true
 	check(C1.drawer_ready(f) and C1.drawer_choice(f) == -1, "Wren's drawer is ready after the four bells")

@@ -14,6 +14,10 @@ func _run()->void:
 	check(SP.make("nope")==null,"unknown story is null")
 	for id in SP.STORIES:
 		check(SP.make(id)!=null,"story "+id+" builds")
+	for id in SP.STORIES:
+		for pg in SP.STORIES[id].pages:
+			var st:=load(String(pg.voice)) as AudioStream
+			check(st!=null and st.get_length()>8.0,"narration loads for "+id)
 	var finished:Array=[]
 	var chosen:Array=[]
 	var b:=SP.make("ch1_drawer")

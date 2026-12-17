@@ -28,6 +28,7 @@ func _init() -> void:
 	pages = PAGES
 	art_dir = "res://art/prologue/page_%d.jpg"
 	sheet_dir = "res://art/prologue/sheet_%d.jpg"
+	voice_dir = "res://art/narration/p%d.ogg"
 	chapter_label = "CHAPTER 0  ·  THE GARDEN WALL"
 
 func on_finish(_skipped: bool) -> void:
