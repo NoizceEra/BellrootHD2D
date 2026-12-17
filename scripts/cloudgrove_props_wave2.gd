@@ -3,6 +3,7 @@ extends RefCounted
 ## left bare. One MultiMesh per prop kind (<=10 draw calls), no collision, no lights, no shadows, no weather.
 ## Tall props stay off the camera-facing south rim; nothing sits at a bridge mouth.
 const Cloud := preload("res://scripts/cloudgrove.gd")
+const Env := preload("res://scripts/lebellia_environment.gd")
 const KIT := "res://art/models/cloudgrove_wave2/"
 const INSET := .8
 ## Plan rows: [index in Cloudgrove.ISLES, [[kind, edge N|S|W|E, t along that edge 0..1], ...]]
@@ -117,6 +118,12 @@ static func dress(parent: Node3D, center: Vector3, _bridges: Array, lite: bool) 
 		node.name = "Props_" + kind
 		node.multimesh = mm
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Same vertex-colour shader every other Blender environment prop uses (lebellia_environment.gd);
+		# without it the GLB's vertex colours do not render and the kit shows up flat white.
+		if Env.material == null:
+			Env.material = ShaderMaterial.new()
+			Env.material.shader = Env.SHADER
+		node.material_override = Env.material
 		node.set_meta("cloudgrove_prop_kind", kind)
 		host.add_child(node)
 		inst.free()

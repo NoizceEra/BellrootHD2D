@@ -225,13 +225,15 @@ def market_awning():
 
 
 def bell_lantern():
-    pole(0, 0, 2.2, .06)
-    L((0, 0, 2.15), (.5, 0, 2.15), .04, .035, 'wood')
-    L((0, 0, 1.9), (.4, 0, 2.12), .03, .025, 'wood')
+    # Warm palette: dark wood post and arms read against the pale cloud rim; an amber glow, larger than the
+    # first version, gives the lantern a warm focal point at the game camera distance.
+    pole(0, 0, 2.2, .06, 'darkwood')
+    L((0, 0, 2.15), (.5, 0, 2.15), .04, .035, 'darkwood')
+    L((0, 0, 1.9), (.4, 0, 2.12), .03, .025, 'darkwood')
     L((.5, 0, 2.12), (.5, 0, 1.92), .01, .01, 'brass', 4)
     C((.5, 0, 1.82), .02, .09, .14, 'brass', 8)
     C((.5, 0, 1.62), .20, .09, .26, 'brass', 10)
-    S((.5, 0, 1.62), (.11, .11, .14), 'sun')
+    S((.5, 0, 1.62), (.15, .15, .19), 'ffa940')
     ring((.5, 0, 1.49), .20, .02, 'brass', maj=10, mnr=3)
     S((.5, 0, 1.45), (.045, .045, .05), 'cream')
     L((.5, 0, 1.45), (.5, 0, 1.30), .006, .006, 'rope', 4)

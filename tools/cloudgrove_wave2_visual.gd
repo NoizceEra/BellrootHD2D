@@ -19,6 +19,7 @@ const VIEWS := [
 	["11_satellites_south", Vector3(128, 0, 20), Vector3(124, -4, 48), Vector3(0, 12, 22)],
 	["12_crown_grove", Vector3(0, 0, -68), Vector3(0, 0, -68), Vector3(10, 8, 14)],
 	["13_palace_court", Vector3(0, 0, -27), Vector3(0, 0, -27), Vector3(10, 8, 14)],
+	["14_lantern_closeup", Vector3(0, 0, -27), Vector3(-10.2, 1.6, -30.5), Vector3(6, 2.5, 8)],
 ]
 
 func _initialize() -> void:
