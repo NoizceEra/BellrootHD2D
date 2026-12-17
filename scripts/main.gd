@@ -321,6 +321,8 @@ func _environment() -> void:
 	sun.light_energy = 0.8
 	sun.shadow_enabled = not Lite.on()
 	sun.directional_shadow_max_distance = 50.0
+	if OS.has_feature("web"):  # one shadow pass instead of two
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
 	# the web renderer has no volumetric fog or depth blur and comes out much brighter
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
@@ -655,7 +657,9 @@ func _light(pos: Vector3, color: Color, energy: float, reach: float, shadows: bo
 	l.light_color = color
 	l.light_energy = energy * light_scale
 	l.omni_range = reach
-	l.shadow_enabled = shadows and not Lite.on()
+	# Browsers redraw every lit object once more for each shadow-casting lamp: six lamps
+	# were nearly half the village frame. Lamp shadows are native-only.
+	l.shadow_enabled = shadows and not Lite.on() and not OS.has_feature("web")
 	if Lite.on():
 		l.add_to_group("lite_light")
 	l.light_volumetric_fog_energy = 2.0
