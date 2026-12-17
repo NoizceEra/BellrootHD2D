@@ -405,6 +405,9 @@ static func build_steps(world: Node) -> Array[Callable]:
 		preload("res://scripts/cloudgrove_residential_art.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
 		_landmark_label(world,homes.BASE+Vector3(0,3.2,3.7),"Silkwind Row")
 	)
+	steps.append(func():
+		preload("res://scripts/cloudgrove_props.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
+	)
 	return steps
 
 ## Two open-air civic places, deliberately outside the contested royal court.

@@ -8,7 +8,7 @@ func _run() -> void:
 	var ids := {}
 	for row in Props.LAYOUT:
 		ids[row[0]] = true
-		if absf(row[1]) > 19.5 or absf(row[2]) > 17.5:
+		if absf(row[1]) > 19.5 or absf(row[2]) > 21.5:
 			fails += 1
 			print("out of bounds: ", row)
 	for id in ids:

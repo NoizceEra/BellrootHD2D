@@ -50,7 +50,7 @@ const LOOKS := {
 ## Cosmetic zone variants over the same fixed weather. Willowmere's fog is murkier and
 ## greener than the upland fog banks; the fog mechanic (creatures notice you late) is unchanged.
 const ZONE_LOOKS := {
-	"Willowmere|fog": [Color("86ab94"), 1.02, Color("ffe9bf"), 0.85, 0.047, Color("c9dcc0")],
+	"Willowmere|fog": [Color("9bbba0"), 1.28, Color("fff0c8"), 1.0, 0.047, Color("d2e4c6")],
 }
 static func look(w: String, zone: String) -> Array:
 	var key:=zone+"|"+w
