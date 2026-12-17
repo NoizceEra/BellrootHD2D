@@ -138,3 +138,10 @@ Each is small and independent. Ticked boxes live in [MILESTONE_CHECKLIST.md](../
 - **Turtle lifespans:** very long-lived. Elders remember voyages from before the frogs came; Moss, Cantor Lull and the ledger leaf may reference them.
 - **Orra's kit:** defensive reed-wall support (reed barriers, slow, gentle heal). Calm, protective, never flashy. Recorded in COMPANIONS.md.
 - **BUILT this round:** Moss, Pebble, Bracken and Cowrie now talk (`TALK` table in `scripts/willowmere.gd`; first line then a repeat line; remembered as `willow_talk_<id>` in saved chests). Test: `tools/willowmere_talk_smoke.gd`, 17 checks pass.
+
+### Round 3 (16 Dec 2026)
+- **Quiet Chorus:** hear it, Hushcap goes still, Cantor Lull says the line. No choice. BUILT at the Shellsong end of the marsh annex.
+- **Lilychime's memory:** a hazy picture of a few frogs and a lantern in the reeds; no answer given. BUILT (needs Lilychime won).
+- **Ending:** the bottle floats away carrying the hero's name, at Pell's pier, after the chorus is heard and Lilychime is won. BUILT without the tide-letter system. **Orra joining is not yet built** (needs the party-of-two change, C03.5).
+- **Baking pilot:** owner chose to bake one cluster (Lilygate Row cottages). NOT started: needs a Blender pass and before/after draw-call numbers.
+- Code: `scripts/willowmere_story.gd` (state in saved chests as `willow_chorus_heard`, `willow_lily_memory`, `willow_bottle_sent`), wired into `willowmere_fen.gd`. Test: `tools/willowmere_story_smoke.gd`, 18 checks; marsh, quay and dew smoke tests still pass.

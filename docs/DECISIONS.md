@@ -225,3 +225,4 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 ## 2026-12-16 Willowmere questionnaire round 1
 - Rename Willowmere Talla -> Cowrie (done). Keep Cantor Lull. Approve Moss (kettle-keeper) and Pebble (hatchling): placed as residents in willowmere.gd. Tide-letter system skipped for now.
 - Round 2: walk or ferry in; kettle optional; turtles very long-lived; Orra defensive reed-wall kit. Moss/Pebble/Bracken/Cowrie now speak (willowmere.gd TALK table).
+- Round 3: Quiet Chorus scene (no choice), Lilychime memory hazy, ending = bottle at Pell pier; bake Lilygate Row cottages as the pilot. Built: willowmere_story.gd. Orra join and bake still to do.
