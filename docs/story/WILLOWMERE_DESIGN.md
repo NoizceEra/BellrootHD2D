@@ -131,3 +131,10 @@ Each is small and independent. Ticked boxes live in [MILESTONE_CHECKLIST.md](../
 
 ## 9. Owner decisions log (16 Dec 2026, questionnaire round 1)
 - Talla: **Cowrie** (done). Cantor Lull: **kept**. Moss and Pebble: **approved** (placed). Tide-letters: **skipped for now** (WM-5 shelved; the bottle ending cutscene is still open to decide).
+
+### Round 2 (16 Dec 2026)
+- **Road in:** walk or ferry from the start (no special first arrival). The level-12 ferry gate stays as built.
+- **Kettle moment:** optional only. Moss offers tea; the player may skip it. BUILT as a Moss conversation (first line, then a repeat line), no required step.
+- **Turtle lifespans:** very long-lived. Elders remember voyages from before the frogs came; Moss, Cantor Lull and the ledger leaf may reference them.
+- **Orra's kit:** defensive reed-wall support (reed barriers, slow, gentle heal). Calm, protective, never flashy. Recorded in COMPANIONS.md.
+- **BUILT this round:** Moss, Pebble, Bracken and Cowrie now talk (`TALK` table in `scripts/willowmere.gd`; first line then a repeat line; remembered as `willow_talk_<id>` in saved chests). Test: `tools/willowmere_talk_smoke.gd`, 17 checks pass.

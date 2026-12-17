@@ -48,3 +48,5 @@ The hero can say yes or "not yet". Saying "not yet" is fine; they stay and ask a
 
 ## Chorlings are not companions
 A Chorling is a small voice, a friend who hums, and is always with you. It is not a party member, does not take the party's place, and can never be left behind. Its role is the story's heart (see [CHORLINGS.md](CHORLINGS.md)).
+
+**Orra, owner-confirmed 16 Dec 2026:** the Reedwarden is a defensive support: plants reed barriers, slows enemies, heals gently. Calm and protective, never flashy. Skill numbers still go through the C03.7 balance harness.

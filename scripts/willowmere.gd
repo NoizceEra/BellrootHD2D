@@ -32,6 +32,27 @@ static func merchant_near(game:Node)->bool:
 	var group:Node3D=game.world.region_stream.live.willowmere.root
 	var vendor:=group.get_node_or_null("reedtraveller") as Node3D
 	return is_instance_valid(vendor) and vendor.global_position.distance_to(game.player.global_position)<1.8
+const TALK:={
+	"moss_kettle":["Moss - Kettle-keeper","Sit, sit. The kettle is not ready, and neither are you. Nobody here minds the waiting. It is half the tea.","The kettle is singing. Drink slowly; the fen will still be here when the cup is empty."],
+	"pebble_hatchling":["Pebble - Hatchling","The owls bring us letters every tide. Who do the frogs get letters from?","I asked Moss how old the fen is. She said it is older than her and she is very old."],
+	"turtle_bracken":["Bracken - Market Memory","We tell the owls everything. Do they tell you anything?","I remember every trade in this market. I have never been asked about the trades I did not make."],
+	"turtle_talla":["Cowrie - Shellwright","A shell is patient. It builds one ring at a time and never apologises for how long that takes.","Mind the small shells on the bench; the hatchling collects them."]
+}
+static func talker_near(game:Node)->String:
+	if not reedgate_holds(game.player.global_position) or not game.world.region_stream.live.has("willowmere"):
+		return ""
+	var group:Node3D=game.world.region_stream.live.willowmere.root
+	for id in TALK:
+		var n:=group.get_node_or_null(id) as Node3D
+		if is_instance_valid(n) and n.global_position.distance_to(game.player.global_position)<1.8:
+			return id
+	return ""
+static func talk(game:Node,id:String)->void:
+	var key:="willow_talk_"+id
+	var second:bool=key in game.flags.chests
+	if not second:
+		game.flags.chests.append(key)
+	game.hud.show_dialog(TALK[id][0],TALK[id][2] if second else TALK[id][1])
 static func refresh_festival(game:Node)->void:
 	if not game.world.region_stream.live.has("willowmere"):
 		return
@@ -76,6 +97,8 @@ static func prompt(game: Node) -> String:
 			return "[E]  Lantern Vigil"
 		if merchant_near(game):
 			return "[E]  Browse travelling merchant"
+		if talker_near(game)!="":
+			return "[E]  Talk"
 		for id in SITES:
 			if p.distance_to(CENTRE+SITES[id].at)<1.8:
 				return "[E]  Read "+SITES[id].name
@@ -118,6 +141,10 @@ static func interact(game: Node) -> bool:
 		return true
 	if merchant_near(game):
 		game.hud.windows.open("willow_shop")
+		return true
+	var talker:=talker_near(game)
+	if talker!="":
+		talk(game,talker)
 		return true
 	for id in SITES:
 		if p.distance_to(CENTRE+SITES[id].at)<1.8:
