@@ -1,0 +1,207 @@
+{
+  "kit": "cloudgrove_wave2",
+  "generator": "tools/build_cloudgrove_wave2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "wind_chime_cluster",
+      "tris": 340,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex"
+      ],
+      "size_m": [
+        0.871,
+        2.5,
+        0.4
+      ],
+      "aabb_min_godot": [
+        -0.121,
+        0.0,
+        -0.2
+      ],
+      "bytes": 32460,
+      "description": "Pole-mounted brass-and-crystal wind chimes"
+    },
+    {
+      "id": "kite_pole",
+      "tris": 164,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.001"
+      ],
+      "size_m": [
+        1.28,
+        4.32,
+        0.272
+      ],
+      "aabb_min_godot": [
+        -0.11,
+        0.0,
+        -0.11
+      ],
+      "bytes": 17072,
+      "description": "Pole with a kite on a line and ribbon tail"
+    },
+    {
+      "id": "laundry_line",
+      "tris": 216,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.002"
+      ],
+      "size_m": [
+        3.242,
+        2.2,
+        0.242
+      ],
+      "aabb_min_godot": [
+        -1.621,
+        0.0,
+        -0.121
+      ],
+      "bytes": 20556,
+      "description": "Two posts, sagging rope, six hanging cloths"
+    },
+    {
+      "id": "hanging_planter",
+      "tris": 368,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.003"
+      ],
+      "size_m": [
+        0.849,
+        2.2,
+        0.356
+      ],
+      "aabb_min_godot": [
+        -0.121,
+        0.0,
+        -0.178
+      ],
+      "bytes": 40136,
+      "description": "Bracket post with hanging planter and trailing vines"
+    },
+    {
+      "id": "bunting_string",
+      "tris": 276,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.004"
+      ],
+      "size_m": [
+        4.264,
+        3.06,
+        0.264
+      ],
+      "aabb_min_godot": [
+        -2.132,
+        0.0,
+        -0.132
+      ],
+      "bytes": 29104,
+      "description": "Two poles carrying a swag of triangular bunting"
+    },
+    {
+      "id": "rope_crate_stack",
+      "tris": 528,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.005"
+      ],
+      "size_m": [
+        1.48,
+        0.83,
+        1.074
+      ],
+      "aabb_min_godot": [
+        -0.81,
+        0.0,
+        -0.32
+      ],
+      "bytes": 50956,
+      "description": "Crate stack, rope coil and a clay jar"
+    },
+    {
+      "id": "signpost",
+      "tris": 260,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.006"
+      ],
+      "size_m": [
+        1.89,
+        2.6,
+        0.308
+      ],
+      "aabb_min_godot": [
+        -0.91,
+        0.0,
+        -0.154
+      ],
+      "bytes": 29000,
+      "description": "Directional signpost with three boards"
+    },
+    {
+      "id": "cloud_moss_tuft",
+      "tris": 296,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.007"
+      ],
+      "size_m": [
+        0.824,
+        0.432,
+        0.689
+      ],
+      "aabb_min_godot": [
+        -0.407,
+        -0.01,
+        -0.344
+      ],
+      "bytes": 38048,
+      "description": "Ground tuft of cloud-moss with tiny blooms"
+    },
+    {
+      "id": "market_awning",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.008"
+      ],
+      "size_m": [
+        2.7,
+        2.5,
+        1.252
+      ],
+      "aabb_min_godot": [
+        -1.35,
+        0.0,
+        -0.632
+      ],
+      "bytes": 39648,
+      "description": "Striped awning stall with a counter and goods"
+    },
+    {
+      "id": "bell_lantern",
+      "tris": 288,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveWave2Vertex.009"
+      ],
+      "size_m": [
+        0.852,
+        2.2,
+        0.418
+      ],
+      "aabb_min_godot": [
+        -0.132,
+        0.0,
+        -0.209
+      ],
+      "bytes": 28384,
+      "description": "Bracket post with a bell-shaped glowing lantern"
+    }
+  ]
+}
