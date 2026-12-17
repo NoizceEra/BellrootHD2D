@@ -234,3 +234,10 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 ## 2026-12-16 Prologue art and voice
 - Owner: the prologue must read as a real story-time book and open with "Once upon a time...". Page 1 is now titled "Once upon a time" and narrated in storybook voice ("One morning...", "Just then...", "And so our story begins").
 - Owner: pages use papercraft pop-up scenes with paper versions of the game's characters (frogs, Wren, Bracken, a Chorling) in cozy Chimecross settings. Six renders in art/prologue/page_1..6.jpg, made with the papercraft skill (three.js, rendered with capture.py); the scene source lives at D:\ai-studio\bellroot-work\prologue-papercraft\templates\popup-3d\scene.js (?page=1..6). The book shows the picture full-bleed with a parchment text panel.
+
+## 2026-12-16 Chapter I questionnaire (round 8)
+- Hedge gap (I-06): a look-through peek spot. A visible gap in the hedge with a viewpoint showing a glimpse beyond. No leaving yet; nobody explains it.
+- Tansy's crooked Rain Bell (I-04): its own slightly crooked ring, reused in the rain-return scene and later in Chimecross. Not a game-wide motif.
+- Wren's drawer choice (I-10): saved as a flag; Wren and Sedge's later scenes each add one line that remembers it. Nothing branches.
+- Drizzlet Chapter I beats: owner skipped the question (no beats chosen). Not built; ask again later.
+- Status: all four are decisions only. None is built yet.
