@@ -30,6 +30,7 @@ const REGION_ACCENTS := {
 
 const BELLSTRIKE := preload("res://art/fonts/BellrootBellstrike.ttf")
 const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
+const PrologueBook := preload("res://scripts/prologue_book.gd")
 
 ## Keep original main-branch title and glyph art. The actual custom Briarhand
 ## face is primary for body copy and falls back to the bundled serif when needed.
@@ -936,7 +937,7 @@ func _build_title() -> void:
 	continue_button = _button(menu, "Continue", func(): game.load_game(), 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
-	var new_button := _button(menu, "New Journey", func(): show_select(), 300.0)
+	var new_button := _button(menu, "New Journey", func(): start_journey(), 300.0)
 	new_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_button.set_meta("ui_nav_flat",not game.has_save())
 	continue_button.set_meta("ui_nav_flat",game.has_save())
@@ -1151,6 +1152,19 @@ func close_overlays() -> void:
 	help_panel.visible = false
 	tooltip.visible = false
 	_show_map(false)
+
+## Chapter 0 storybook, then the calling screen. Shown on the first journey, always skippable.
+func start_journey() -> void:
+	if PrologueBook.seen() or OS.get_environment("BELLROOT_QA_SAVE_ROOT")!="":
+		show_select()
+		return
+	show_prologue()
+
+func show_prologue() -> void:
+	var book:=PrologueBook.new()
+	book.finished.connect(func(_skipped:bool): show_select())
+	_set_title_menu(false)
+	root.add_child(book)
 
 func show_select() -> void:
 	select_panel.visible = true

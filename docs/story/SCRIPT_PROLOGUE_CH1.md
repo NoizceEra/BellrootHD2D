@@ -168,3 +168,12 @@ Wren opens a drawer. A map of roads, in two different hands. One route is circle
 | Rewrite Wren's "take companions" lines for a party of two | `_talk_wren` | Tiny |
 
 No new rewards, XP or gates. Every NEW line is skippable.
+
+---
+
+## Owner decisions on the Prologue (16 Dec 2026, questionnaire)
+- **Wren recognises the seal** and has been waiting years. Her silence is the first mystery. (Resolves the open question in P-03.)
+- **Form:** non-interactive storybook pages, always skippable. BUILT as `scripts/prologue_book.gd` (six pages, Skip, Back, Next; keyboard Right/Enter, Left, Esc). Shown from "New Journey" on the first journey only (`user://prologue_seen.flag`). The calling screen follows it. Automated QA runs (with a QA save root) skip it so existing tests are unchanged.
+- **Calling choice:** at the end of the prologue, when the bell cracks ("How will you answer?"). BUILT: the last page's button is "Choose your calling".
+- **Drizzlet joins on the Dewberry** in the prologue (page 5). Story copy BUILT; making Drizzlet actually walk with the new hero from the start is **not yet built** (today it is earned in Chimecross).
+- **Visuals:** pages are text on tinted paper with the Chimecross painting behind page 1. Hand-painted page art is a later pass.

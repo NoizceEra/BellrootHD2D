@@ -228,3 +228,4 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 - Round 3: Quiet Chorus scene (no choice), Lilychime memory hazy, ending = bottle at Pell pier; bake Lilygate Row cottages as the pilot. Built: willowmere_story.gd. Orra join and bake still to do.
 - Round 4: party cap = one companion + the walking Chorling (Chorling not in the slot). Frogs to be replaced by species companions as built. Data.PARTY_SIZE=1; old saves load with extras waiting; Wren line says "a companion".
 - Round 5: Orra kit and numbers drafted in COMPANIONS.md (ward = new kind, separate Data.COMPANIONS table, do not add to CLASSES). Frogs retire once all five species companions exist. Orra build = checklist C03.9.
+- Round 6 (Chapter 0): Wren recognises the seal; prologue = skippable storybook pages (built, prologue_book.gd); calling chosen at end of prologue; Drizzlet joins on the dewberry (copy built; walking-from-start not yet).
