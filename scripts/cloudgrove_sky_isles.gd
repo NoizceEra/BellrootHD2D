@@ -5,8 +5,10 @@ const ISLANDS=[
 	["seedfall","waterfall",Vector3(-19,-3.0,27),.95,0.0],
 	["pilgrim_bell","shrine",Vector3(13,-3.6,24),.9,.4],
 	["nursery_bloom","garden",Vector3(-43,-4.0,11),1.05,.2],
-	["silverwind_veil","waterfall",Vector3(115,-4.0,15),1.2,-.2],
-	["larkglass_bloom","garden",Vector3(131,-4.1,17),1.1,.3]
+	# The east side was later built over (Grand Academy, Lenswright lab, connectors, land to z~44), which left
+	# these two inside or under that land at z=15..17. z=48 is the nearest open sky at least 3 units clear of it.
+	["silverwind_veil","waterfall",Vector3(116,-4.0,48),1.2,-.2],
+	["larkglass_bloom","garden",Vector3(132,-4.1,48),1.1,.3]
 ]
 # Existing bridge indices, never alter rectangles or rails.
 const BRIDGE_INDICES=[0,3,7,8,13,14]
