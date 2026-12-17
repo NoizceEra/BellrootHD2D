@@ -18,6 +18,8 @@ var pages: Array = []
 var art_dir := ""             ## "res://art/prologue/page_%d.jpg" style pattern, 1-based
 var voice_dir := ""           ## "res://art/narration/p%d.ogg" pattern, optional spoken narration
 var voice: AudioStreamPlayer
+var bed: AudioStreamPlayer
+var _bed_name := ""
 var sheet_dir := ""           ## "res://art/prologue/sheet_%d.jpg" pattern, optional
 var chapter_label := ""
 var game = null               ## optional: Game, for page-turn sound
@@ -55,6 +57,9 @@ func _ready() -> void:
 	art_rect.pivot_offset = Vector2(0, 0)
 	add_child(art_rect)
 	art_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bed = AudioStreamPlayer.new()
+	bed.volume_db = -17.0
+	add_child(bed)
 	voice = AudioStreamPlayer.new()
 	voice.volume_db = -3.0
 	add_child(voice)
@@ -184,6 +189,7 @@ func _show() -> void:
 		choice_row.visible = false
 	if _tween != null:
 		_tween.kill()
+	_set_bed(String(p.get("bed", "")))
 	voice.stop()
 	voice.stream = null
 	var vpath := String(p.get("voice", _page_path(voice_dir, page + 1)))
@@ -235,6 +241,22 @@ func _set_frame(f: float) -> void:
 	var i := clampi(int(f), 0, SHEET_FRAMES - 1)
 	flip_atlas.region = Rect2((i % cols) * fw, (i / cols) * fh, fw, fh)
 
+## A quiet looping ambience under the page (garden, forge, rain, hush, dusk). Kept running across pages that share it.
+func _set_bed(name: String) -> void:
+	if name == _bed_name:
+		return
+	_bed_name = name
+	var path := "res://art/narration/bed_%s.ogg" % name
+	if name == "" or not ResourceLoader.exists(path) or _quiet():
+		bed.stop()
+		return
+	var s: AudioStreamOggVorbis = (load(path) as AudioStreamOggVorbis).duplicate()
+	s.loop = true
+	bed.stream = s
+	bed.volume_db = -40.0
+	bed.play()
+	create_tween().tween_property(bed, "volume_db", -17.0, 1.6)
+
 ## QA, headless and test runs stay silent.
 func _quiet() -> bool:
 	return DisplayServer.get_name() == "headless" or OS.get_environment("BELLROOT_QA_SAVE_ROOT") != ""
@@ -272,6 +294,7 @@ func _finish(skipped: bool) -> void:
 		return
 	done = true
 	voice.stop()
+	bed.stop()
 	on_finish(skipped)
 	finished.emit(skipped)
 	queue_free()

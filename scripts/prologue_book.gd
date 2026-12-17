@@ -25,10 +25,12 @@ static func mark_seen() -> void:
 		f.store_string("1")
 
 func _init() -> void:
-	pages = PAGES
+	pages = PAGES.duplicate(true)
 	art_dir = "res://art/prologue/page_%d.jpg"
 	sheet_dir = "res://art/prologue/sheet_%d.jpg"
 	voice_dir = "res://art/narration/p%d.ogg"
+	for i in pages.size():
+		pages[i]["bed"] = "dusk" if i == pages.size() - 1 else "garden"
 	chapter_label = "CHAPTER 0  ·  THE GARDEN WALL"
 
 func on_finish(_skipped: bool) -> void:

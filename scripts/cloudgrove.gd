@@ -539,8 +539,11 @@ static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 	sign.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	sign.text = words
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sign.font_size = 36
-	sign.pixel_size = 0.01
+	sign.font_size = 30
+	sign.pixel_size = 0.0058
+	sign.outline_size = 10
+	sign.visibility_range_end = 14.0
+	sign.visibility_range_end_margin = 3.0
 	sign.position = pos
 	sign.modulate = Color("fbf1d5")
 	world.add_child(sign)
