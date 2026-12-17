@@ -56,3 +56,26 @@ A Chorling is a small voice, a friend who hums, and is always with you. It is no
 - **Frogs are being replaced by species companions** (Orra, the Cloudgrove owl, Rook, Marl, Rowan) as they are built. Until Orra exists the single slot can still hold one of the old frog allies.
 - **Built now:** `Data.PARTY_SIZE` is 1. A saved game with a bigger party loads with one companion and the others waiting in the square. Selftest: 0 failures.
 - **Not yet built:** retiring the frog allies, and the species companions themselves.
+
+## Orra, the Reedwarden: kit and numbers (DESIGN v0.1, 16 Dec 2026, PROPOSED numbers)
+Numbers use the same fields as `Data.CLASSES` abilities so the existing combat code can run them. Each damage and heal value is about 60 per cent of a player calling's comparable skill (guardrail 1). Final values are set by the balance harness (C03.7), not by this table.
+
+| Slot | Skill | Kind (existing unless marked) | Numbers | What it feels like |
+|---|---|---|---|---|
+| 1 (basic) | **Reed Tap** | `bolt` | dmg 9, cost 4, cd 1.0, range 8 | A flick of a reed. Never flashy. |
+| 2 | **Reed Wall** | `ward` (**NEW kind**: shield on the most wounded friend, not self) | amount 40, cost 20, cd 14 | A low wall of reeds rises and takes a hit for someone. |
+| 3 | **Tangle** | `nova` with slow | dmg 10, radius 3.0, status slow, dur 2.5, cost 18, cd 9 | Reeds catch at the enemy's feet. |
+| 4 (special) | **Tide Mend** | `heal` | amount 20, cost 22, cd 8 | Calm water; a gentle heal on the most wounded friend. |
+| Passive | **Patience** | stat | -10% damage taken while standing still for 1 s | Rewards letting her hold the line. |
+
+**Base stats:** HP 140 (between Bellstaff 110 and Bram 170), element `water`, resource `Calm`, power curve as `Ally.power()`.
+**AI (as `ally.gd`):** hangs back at range 8 (not melee), special every 10 s uses Tide Mend if anyone is under 65% HP, otherwise Reed Wall, otherwise Tangle.
+
+### How to build her (for the agent who takes C03.9)
+Allies today are built from `Data.CLASSES`, which also drives the player's calling choice, so a new entry there would make Orra a playable calling. Do not do that. Plan:
+1. Add `Data.COMPANIONS` (separate dictionary, same ability fields as above) and let `Ally.init()` read either table.
+2. Add a `ward` case in `combat.gd` (shield the target the heal logic would pick).
+3. Spawn her only after the Willowmere quest beat (a flag such as `orra_asked`), at the Row, using her existing `turtle_orra_*` sprites (check that `hero.gd build_hero()` can take a non-calling sheet; if not, give `Ally` a resident-sprite fallback).
+4. Dismiss and re-recruit via the existing "waits in the square" logic; save the party id in the same `party` array.
+5. Tests: selftest still 0 failures; a new companion smoke test (recruit, fight one wave, ward absorbs, save and load keeps her); C03.7 harness records her fight numbers.
+6. Retire the frog allies only after all five species companions exist.
