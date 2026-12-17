@@ -7,6 +7,9 @@ extends RefCounted
 ## cloudgrove.gd is reached through load() at runtime (it preloads this file).
 const AMP := 4.2
 const GAP := 3.4
+## Set true by tools/cloudgrove_occupied_dump.gd so the scenery map is taken from the plain rectangles.
+static var disabled := false
+static var _protect := {}   # "x,z" cells that hold scenery (from res://data/cloudgrove_occupied.json)
 static var _done := false
 static var _extra := {}     # Vector2i -> island index
 static var _runs: Array = []
@@ -22,6 +25,13 @@ static func areas() -> Array:
 	var c = _cg()
 	return c.ISLES + c.WILDS
 
+static func protected_cell(x: int, z: int) -> bool:
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			if _protect.has("%d,%d" % [x + dx, z + dz]):
+				return true
+	return false
+
 static func _noise(p: Vector2, s: float) -> float:
 	return 0.5 + 0.125 * (sin(p.x * 0.41 + s) + sin(p.y * 0.37 + s * 1.7) + sin((p.x + p.y) * 0.23 - s * 0.6) + sin((p.x - p.y) * 0.29 + s * 0.5))
 
@@ -34,6 +44,20 @@ static func build() -> void:
 	if _done:
 		return
 	_done = true
+	if disabled:
+		var c0 = _cg()
+		for i in areas().size():
+			var all0 := {}
+			var r0: Rect2 = areas()[i]
+			for x in range(int(r0.position.x), int(r0.end.x)):
+				for z in range(int(r0.position.y), int(r0.end.y)):
+					all0[Vector2i(x, z)] = true
+			_cells[i] = all0
+			_runs.append_array(_decompose(all0))
+		return
+	if FileAccess.file_exists("res://data/cloudgrove_occupied.json"):
+		for key in JSON.parse_string(FileAccess.get_file_as_string("res://data/cloudgrove_occupied.json")):
+			_protect[key] = true
 	var c = _cg()
 	var rs: Array = areas()
 	var owner := {}
@@ -71,24 +95,27 @@ static func build() -> void:
 						for b in c.BRIDGES:
 							if (b as Rect2).grow(0.6).has_point(q):
 								in_bridge = true
-						if not in_bridge:
+						if not in_bridge and not protected_cell(cell.x, cell.y):
 							_carved[cell] = true
-	# shallow bays: edge cells (one cell deep) wash out where a slow noise dips, never near a bridge mouth
+	# bays: edge cells wash out where a slow noise dips; deep (up to 4 cells) wherever no scenery stands, never at a bridge mouth.
+	# This is what pulls the islands visibly apart without moving a single building.
 	for i in isle_count:
 		var r: Rect2 = rs[i]
 		for x in range(int(r.position.x), int(r.end.x)):
 			for z in range(int(r.position.y), int(r.end.y)):
 				var edge := minf(minf(x + 0.5 - r.position.x, r.end.x - x - 0.5), minf(z + 0.5 - r.position.y, r.end.y - z - 0.5))
-				if edge > 2.4:
+				if edge > 4.4:
 					continue
 				var q := Vector2(x + 0.5, z + 0.5)
-				var n := _noise(q * 1.7, float(i) * 3.1)
-				var depth := 2.2 if n < 0.2 else (1.2 if n < 0.34 else 0.0)
+				var n := _noise(q * 1.45, float(i) * 3.1)
+				var depth := 4.2 if n < 0.24 else (2.6 if n < 0.36 else (1.4 if n < 0.46 else 0.0))
 				if depth <= 0.0 or edge > depth:
+					continue
+				if protected_cell(x, z):
 					continue
 				var near_bridge := false
 				for b in c.BRIDGES:
-					if (b as Rect2).grow(3.2).has_point(q):
+					if (b as Rect2).grow(3.4).has_point(q):
 						near_bridge = true
 				if not near_bridge:
 					_carved[Vector2i(x, z)] = true

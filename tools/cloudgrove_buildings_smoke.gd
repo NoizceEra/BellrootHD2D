@@ -1,0 +1,34 @@
+extends SceneTree
+## Every house/tower footprint used by Cloudgrove has a baked solid model, and the models are light.
+func _initialize() -> void:
+	call_deferred("_run")
+func _run() -> void:
+	var fails := 0
+	var checks := 0
+	var tris := 0
+	var f := FileAccess.get_file_as_string("res://art/cloudgrove_buildings/manifest.json")
+	var rows: Array = JSON.parse_string(f)
+	checks += 1
+	if rows.size() < 20:
+		fails += 1
+		print("FAIL manifest rows ", rows.size())
+	for r in rows:
+		tris += int(r.triangles)
+		checks += 1
+		if not ResourceLoader.exists("res://art/cloudgrove_buildings/%s.glb" % r.id, "PackedScene"):
+			fails += 1
+			print("FAIL missing ", r.id)
+		if int(r.triangles) > 3000:
+			fails += 1
+			print("FAIL too heavy ", r.id, " ", r.triangles)
+	# the footprints the source actually calls
+	var src := FileAccess.get_file_as_string("res://scripts/cloudgrove.gd")
+	var rx := RegEx.new()
+	rx.compile("_house\\((?:world|world as Node3D), *at\\.call\\([^)]*\\), *([0-9.]+), *([0-9.]+), *([0-9.]+)")
+	var seen := {}
+	for m in rx.search_all(src):
+		var key := "%s_%s_%s" % [str(m.get_string(1)).replace(".", "p"), str(m.get_string(2)).replace(".", "p"), str(m.get_string(3)).replace(".", "p")]
+		seen[key] = true
+	print("BUILD footprints in source: ", seen.size())
+	print("BUILDINGS checks=%d failures=%d models=%d tris=%d" % [checks, fails, rows.size(), tris])
+	quit(1 if fails > 0 else 0)

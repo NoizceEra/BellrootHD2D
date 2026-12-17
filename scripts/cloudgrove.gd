@@ -728,9 +728,16 @@ static func _frontier(world: Node, gold: Material) -> void:
 	sign.modulate = Color("c4d7ff")
 	world.add_child(sign)
 
+## Solid baked buildings (tools/build_cloudgrove_buildings.py): one mesh per footprint, door/windows/roof all in the model.
+static func _f1(v: float) -> String:
+	return ("%.1f" % v).replace(".", "p")
+
 static func _house(world: Node, pos: Vector3, w: float, d: float, h: float, wall: Material, roof: Material, gold: Material) -> void:
-	var authored:=Celestial.prop(world as Node3D,"house",pos,Vector3(w,h,d))
+	var id := "bld_house_%s_%s_%s_%s" % [_f1(w), _f1(d), _f1(h), "p" if wall == world.mats.plaster else "c"]
 	world._collider(pos + Vector3(0, 1, 0), Vector3(w, 2, d))
+	if preload("res://scripts/lebellia_environment.gd").prop(world as Node3D, id, pos, 1.0, 0.0, "cloudgrove_buildings") != null:
+		return
+	var authored:=Celestial.prop(world as Node3D,"house",pos,Vector3(w,h,d))
 	if authored==null:
 		world._box(pos + Vector3(0, h / 2.0, 0), Vector3(w, h, d), wall)
 		var prism := PrismMesh.new()
@@ -742,12 +749,14 @@ static func _house(world: Node, pos: Vector3, w: float, d: float, h: float, wall
 		world._box(pos + Vector3(side * w * 0.3, 1.3, d / 2.0 + 0.04), Vector3(0.6, 0.7, 0.08), world.mats.window)
 
 static func _tower(world: Node, pos: Vector3, h: float, wall: Material, roof: Material, gold: Material) -> void:
+	world._collider(pos + Vector3(0, 1, 0), Vector3(1.9, 2, 1.9))
+	if preload("res://scripts/lebellia_environment.gd").prop(world as Node3D, "bld_tower_" + _f1(h), pos, 1.0, 0.0, "cloudgrove_buildings") != null:
+		return
 	world._cyl(pos + Vector3(0, h / 2.0, 0), 0.9, 1.05, h, wall, 10)
 	if Celestial.prop(world as Node3D,"tower",pos+Vector3(0,h,0))==null:
 		world._cyl(pos + Vector3(0, h + 0.9, 0), 0.0, 1.35, 1.8, roof, 10)
 		world._cyl(pos + Vector3(0, h + 2.0, 0), 0.12, 0.12, 0.35, gold, 6)
 	world._box(pos + Vector3(0, h * 0.7, 0.96), Vector3(0.35, 0.6, 0.1), world.mats.window)
-	world._collider(pos + Vector3(0, 1, 0), Vector3(1.9, 2, 1.9))
 
 static func _tree(world: Node, pos: Vector3, c: Color) -> void:
 	world._cyl(pos + Vector3(0, 0.8, 0), 0.14, 0.22, 1.6, world.mats.wood, 6)
