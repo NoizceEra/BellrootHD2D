@@ -33,7 +33,8 @@
 ## Milestone 3 · Chapters I–III read as a story
 - [ ] **C01.10** Write and build the prologue (P-01 to P-04).
 - [ ] **C01.11** Companion design: one per species, own class, balance numbers, and how they share party slots with the frog companions. 🧑 owner approves before building.
-- [ ] **C01.12** Cabals and factions sheet: aims, leaders and the clue each chapter drops.
+- [ ] **C01.12** 🧑 Review the cabal seeds in `story/PEOPLES.md`, then write each one's leader, aim and chapter clue.
+- [ ] **C01.14** 🧑 Review `story/CHORLINGS.md`, then write the nine Chorling moments and the bond scenes.
 - [ ] **C01.13** Check chapters II and III against the chain of whispers (bible section 1b): Willowmere first, then the owls and rats of Lebellia. Cloudgrove is the owls' home, so it comes after Willowmere and before Lebellia.
 - [ ] **C01.3** Wren's hook (scene I-10). Needs C01.1.
 - [ ] **C01.4** Cloudgrove stakes and aftermath (II-01, II-03). Needs C01.1.
