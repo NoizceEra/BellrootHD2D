@@ -407,6 +407,7 @@ static func build_steps(world: Node) -> Array[Callable]:
 	)
 	steps.append(func():
 		preload("res://scripts/cloudgrove_props.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
+		load("res://scripts/cloudgrove_canopy.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
 	)
 	return steps
 
