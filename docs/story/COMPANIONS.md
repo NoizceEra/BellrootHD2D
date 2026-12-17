@@ -1,0 +1,50 @@
+# Companions
+
+**Version 0.1 · 16 December 2026 · For owner review.** Part of the [story bible](../STORY_BIBLE.md).
+**CANON (owner):** the hero brings one companion from another species; each has its own class; they join the party after their story is complete; they must be balanced so they cannot be abused. The party is limited to two. Everything else is **PROPOSED**.
+
+## How the party works
+- The party is **the hero plus one companion**. The Chorling travels alongside and is not counted.
+- **The companion is the story's partner first.** During their chapter they walk with the hero as a guest, then, when the quest ends, they may join.
+- **Frog companions.** Today the hero can recruit up to three frog callings (`PARTY_SIZE` in `scripts/data.gd`, not counting the hero). With the new limit, frog and other-species companions all compete for the one place. **OPEN:** what happens to the existing frog companions in the story? Recommended: they stay in Chimecross as the hero's friends and can still be chosen as the partner, so no existing save loses anything.
+- Swapping partners is free in a safe place (a town or the treehouse), never mid-fight.
+
+## The five (all existing characters except the owl)
+| Species | Who | Own class | Joins after | Their story arc |
+|---|---|---|---|---|
+| Turtle | **Orra** | Reedwarden | Chapter II, Willowmere | Learns to trust measurements as much as memory |
+| Owl | **An owl from Cloudgrove** (to be named from the existing roster) | Starwright | Chapter II, Cloudgrove | Admits why the frogs were never told |
+| Rat | **Rook** | Tunneller | Chapter III (Lebellia) or IV (Underroot) | Shares a record instead of keeping it |
+| Salamander | **Marl** | Springkeeper | Chapter IV | Gets to say "I don't know" in front of someone |
+| Fox | **Rowan** | Pathfinder | Chapter V | Stays somewhere long enough to say goodbye |
+
+## Kits (first-draft placeholders: tune by test)
+Every companion has **three active skills and one passive.**
+
+| Class | Role | Skill 1 | Skill 2 | Skill 3 | Passive |
+|---|---|---|---|---|---|
+| **Reedwarden** | Shield and slow | *Reed Screen*: a shield on the hero | *Tangle*: slows foes in a small area | *Waterline*: a short wall that blocks projectiles | A reed wall once per fight when the hero is nearly beaten |
+| **Starwright** | Mark and reveal | *Mark*: marked foe takes more damage | *Starlight*: reveals hidden chests and Murmurs nearby | *Wayfind*: shows the way to the next objective | Sees in the dark |
+| **Tunneller** | Trap and move | *Snare*: roots a foe briefly | *Burrow-step*: the hero hops a short way | *Deep Pocket*: carries a few extra items | Notices shortcuts |
+| **Springkeeper** | Gentle healing | *Warm Spring*: healing over time | *Still Water*: clears a harmful effect | *Hush the Hearth*: a short calm that lowers damage | Slowly mends the hero out of combat |
+| **Pathfinder** | Speed and set-up | *Trailblaze*: the hero moves faster | *Opening*: marks a foe so the hero's next skill hits harder | *Long Look*: shows a wider map | Warns of danger just before it arrives |
+
+## Balance guardrails (the "no abuse" rules)
+1. **One partner at a time.** No stacking two other-species companions.
+2. **A companion's power is a fraction of the player's calling.** Target: no more than about 60% of the damage or healing a player of that level gets, and never stronger than the hero in any measure.
+3. **No gear.** A companion scales with the hero's level but never has its own equipment.
+4. **No effect stacks beyond a cap.** Shields, heals, slows and damage bonuses each have a ceiling and a cooldown floor.
+5. **Never required.** Every chapter is solo-completable. A companion makes things easier or cosier, never possible.
+6. **Never needed to open anything.** The Starwright reveals secrets; it never holds the only key.
+7. **Not in the shared world.** Companions are a single-player feature; the Outer Realms use their own rules.
+8. **Tested before shipped.** A test fight harness runs each partner against each boss and checks the hero's time to win stays within a band of the solo time.
+
+## Joining the party: how it feels
+When a chapter ends, the companion does not "unlock", they *ask*. A short scene, quiet and warm:
+
+> **Orra:** "I have kept the reeds for as long as I remember. I think I would like to see what they grow into elsewhere. May I walk with you?"
+
+The hero can say yes or "not yet". Saying "not yet" is fine; they stay and ask again later.
+
+## Chorlings are not companions
+A Chorling is a small voice, a friend who hums, and is always with you. It is not a party member, does not take the party's place, and can never be left behind. Its role is the story's heart (see [CHORLINGS.md](CHORLINGS.md)).

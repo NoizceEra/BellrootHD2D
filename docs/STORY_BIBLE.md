@@ -2,7 +2,7 @@
 
 **Version 0.2 · 16 December 2026 · For owner review**
 
-The book: this file (world, rules, open questions), [characters and arcs](story/CHARACTERS.md), [chapters scene by scene](story/CHAPTERS.md), [Chorlings](story/CHORLINGS.md) and [the peoples](story/PEOPLES.md). Work to be done is in the [milestone checklist](MILESTONE_CHECKLIST.md).
+The book: this file (world, rules, open questions), [characters and arcs](story/CHARACTERS.md), [chapters scene by scene](story/CHAPTERS.md), [Chorlings](story/CHORLINGS.md), [the peoples and cabals](story/PEOPLES.md), [companions](story/COMPANIONS.md), [the prologue and Chapter I as a script](story/SCRIPT_PROLOGUE_CH1.md), [beats for Chapters II to V](story/BEATS_II_V.md) and [the clue ledger](story/CLUE_LEDGER.md). Work to be done is in the [milestone checklist](MILESTONE_CHECKLIST.md).
 
 This is the one place to learn Bellroot's story. It pulls together what already exists across the repo, the Google Drive GDD and two unmerged lore branches, points out where they disagree, and fills the gaps with proposals. Read it before writing dialogue, quests, journal text or marketing copy.
 

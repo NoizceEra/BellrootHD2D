@@ -31,8 +31,10 @@
 - [ ] **C04.6** Repair or retire stale tests; make the needed launch options part of the test runner. *Done when:* one command runs green.
 
 ## Milestone 3 · Chapters I–III read as a story
-- [ ] **C01.10** Write and build the prologue (P-01 to P-04).
-- [ ] **C01.11** Companion design: one per species, own class, balance numbers, and how they share party slots with the frog companions. 🧑 owner approves before building.
+- [ ] **C01.10** Build the prologue and Chapter I additions from `story/SCRIPT_PROLOGUE_CH1.md` (needs the owner to approve the script, and C01.15).
+- [ ] **C01.15** 🧑 Settle the name clash: Wren's partner Sedge versus the Cloudgrove netmender Sedge.
+- [ ] **C01.11** 🧑 Review `story/COMPANIONS.md`; then build the party-of-two rules and the first companion (Orra).
+- [ ] **C03.7** Build a test fight harness so companion balance is measured, not guessed.
 - [ ] **C01.12** 🧑 Review the three cabals in `story/PEOPLES.md` (leaders, aims, chapter clues). Then write each one's scenes.
 - [ ] **C01.14** 🧑 Review `story/CHORLINGS.md`, then write the nine Chorling moments and the bond scenes.
 - [ ] **C01.13** Check chapters II and III against the chain of whispers (bible section 1b): Willowmere first, then the owls and rats of Lebellia. Cloudgrove is the owls' home, so it comes after Willowmere and before Lebellia.

@@ -117,3 +117,9 @@ Proposal: keep the Chimecross and calling names, and rename the later ones.
 
 ## One more name clash
 Willowmere already has a turtle, "Talla - Shellwright", and Lebellia has Steward Talla. Rename one before writing either.
+
+## Sedge is already taken
+Cloudgrove has a Netmender named **Sedge** (`scripts/items.gd`, id `sedge`, quest `cg_seed` "Drops for the Seedbeds"). Wren's lost partner shares the name. Options, for the owner:
+1. Rename the netmender's display name (a one-line change; the internal id and tests stay), recommended.
+2. Rename Wren's partner.
+3. Make them the same person: the netmender is a Sedge who stayed in Cloudgrove. This conflicts with the Great Plains lantern ending and is not recommended.
