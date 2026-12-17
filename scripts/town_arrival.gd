@@ -44,6 +44,7 @@ var root := Control.new()
 var film := VideoStreamPlayer.new()
 var capital_inside := false
 var capital_pending := false
+var capital_unsaved := false
 var village_tours_enabled := true
 var mode := ""
 var elapsed := 0.0
@@ -136,7 +137,11 @@ func begin_play(fresh: bool, village_tours: bool = true) -> void:
 	last_zone = ""
 	capital_inside = Weather.zone_at(game.player.global_position) == CAPITAL
 	capital_pending = false
+	capital_unsaved = false
 	village_tours_enabled = village_tours
+	# Saves that already reached the capital do not get the film again.
+	if not fresh and (capital_inside or CAPITAL in game.flags.get("discovered_regions", [])):
+		game.flags["lebellia_intro_seen"] = true
 	town_state = {CHIME: {"away": 0.0, "pending": false, "first": false}, SKY: {"away": 0.0, "pending": false, "first": false}}
 	if village_tours_enabled and not fresh and not game.flags.has("cloudgrove_intro_seen"):
 		# Keep veteran saves quiet. New arrivals still get the tour after loading in another region.
@@ -169,7 +174,7 @@ func _process(delta: float) -> void:
 			return
 		var zone := Weather.zone_at(at)
 		var inside := zone == CAPITAL
-		if inside and not capital_inside:
+		if inside and not capital_inside and not game.flags.get("lebellia_intro_seen", false):
 			capital_pending = true
 		elif not inside:
 			capital_pending = false
@@ -209,6 +214,10 @@ func _process(delta: float) -> void:
 		return
 	elapsed += delta
 	if mode == "capital":
+		# Counts as seen once it really plays, so a video that fails to start can retry.
+		if film.stream_position > 0.01 and not game.flags.get("lebellia_intro_seen", false):
+			game.flags["lebellia_intro_seen"] = true
+			capital_unsaved = true
 		if Weather.zone_at(game.player.global_position) != CAPITAL or elapsed >= CAPITAL_TIMEOUT or (elapsed > 2.75 and film.stream_position <= 0.01):
 			finish()
 		return
@@ -306,6 +315,9 @@ func finish() -> void:
 		film.hide()
 		film.stream = null
 		game.hud.visible = old_hud_visible
+		if capital_unsaved and game.started and game.player.alive:
+			capital_unsaved = false
+			game.save_game()
 	elif locked():
 		if active_town == SKY:
 			game.flags["cloudgrove_intro_seen"] = true
