@@ -8,7 +8,7 @@ const DUCK_COMBAT := 0.6
 const DUCK_DIALOG := 0.55
 const DUCK_STINGER := 0.45
 ## Cues that music and ambience make room for, with how long.
-const STINGERS := {"level":1.2,"quest":0.9,"bell":1.4,"treasure":0.8,"die":0.6,"unaa_awake":1.2}
+const STINGERS := {"level":1.2,"quest":0.9,"bell":1.4,"treasure":0.8,"die":0.6,"unaa_awake":1.2,"rain_bell":1.8}
 var bus_volume := {"Music": 1.0, "Ambience": 1.0, "SFX": 1.0}
 var duck := 1.0
 var stinger_time := 0.0
@@ -189,6 +189,16 @@ func _bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
 		var t := float(i) / RATE
 		var v := sin(TAU * freq * t) + 0.55 * sin(TAU * freq * 2.76 * t) * exp(-t * 2.0) + 0.35 * sin(TAU * freq * 5.4 * t) * exp(-t * 5.0)
 		out.append(v * amp * 0.55 * exp(-t * 2.8) * minf(1.0, i / 60.0))
+	return _wav(out)
+
+## The Rain Bell: a bell that is deliberately a little crooked (two close, beating partials and a slow wobble).
+func _crooked_bell(freq: float, dur: float, amp: float) -> AudioStreamWAV:
+	var out := PackedFloat32Array()
+	for i in int(dur * RATE):
+		var t := float(i) / RATE
+		var v := sin(TAU * freq * t) + 0.8 * sin(TAU * freq * 1.013 * t) + 0.5 * sin(TAU * freq * 2.52 * t) * exp(-t * 2.2) + 0.3 * sin(TAU * freq * 4.1 * t) * exp(-t * 4.5)
+		var wobble := 1.0 + 0.08 * sin(TAU * 3.1 * t)
+		out.append(v * amp * 0.4 * wobble * exp(-t * 1.9) * minf(1.0, i / 60.0))
 	return _wav(out)
 
 static func theme_for(zone: String) -> String:
@@ -480,6 +490,7 @@ func play(name: String) -> void:
 			"regional_veins":streams[name]=_notes([138.6,207.7,311.1],.13,.115)
 			"regional_dust":streams[name]=_tone(250.0,125.0,.21,.10,.76)
 			"unaa_awake":streams[name]=_notes([261.63,392.0,523.25,659.25],.19,.13)
+			"rain_bell":streams[name]=_crooked_bell(523.25,1.9,.3)
 			_:return
 	if name=="loot":
 		var now:=Time.get_ticks_msec()

@@ -241,3 +241,10 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 - Wren's drawer choice (I-10): saved as a flag; Wren and Sedge's later scenes each add one line that remembers it. Nothing branches.
 - Drizzlet Chapter I beats: owner skipped the question (no beats chosen). Not built; ask again later.
 - Status: all four are decisions only. None is built yet.
+
+## 2026-12-17 Chapter I built; picture book system
+- Owner: build the Chapter I items and carry players between chapters with a 3D papercraft picture book (pop-up animation, narration, key scenes).
+- Built: `storybook.gd` (reusable book: stop-motion pop-up rise from a 30-frame flipbook sheet, springing parchment panel, typewriter narration, tap-to-finish, optional end choices, always skippable), `story_pages.gd` (six Chapter I interludes, each shown once, remembered as `story_<id>` in flags.chests): the stopped wheel (first Wren talk), a crooked bell (Rain Bell crafted), the rain returns (Warden defeated), a gap in the hedge, Wren's drawer (with the three-way answer), and a light across the water.
+- Built: `chapter_one.gd`: the look-through hedge gap (north wall, appears once the rain has returned; "[E] Look through the gap"), Wren's drawer choice saved as `wren_drawer_walk|sorry|sit` with one remembering line from Wren, the crooked Rain Bell sound (`rain_bell`, played when crafted and when the rain returns).
+- Page art: 12 papercraft renders (6 prologue, 6 Chapter I) from D:\ai-studio\bellroot-work\prologue-papercraft (scene.js, ?page=1..12). Theora video was tried and dropped (ffmpeg's encoder wrote broken streams); flipbook sheets are used instead.
+- Not done: Sedge's later scene does not exist yet, so only Wren echoes the drawer answer. Narration is on-screen text only; spoken narration is not built (needs an owner decision on a voice).

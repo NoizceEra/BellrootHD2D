@@ -23,11 +23,18 @@ func _run()->void:
 	get_root().add_child(b)
 	await process_frame
 	check(b.page==0 and b.back_button.disabled,"starts on page 1, back disabled")
-	b._go(1);b._go(1)
+	check(b.typing,"page starts typing")
+	b._go(1)
+	check(b.page==0 and not b.typing and b.body_label.visible_ratio==1.0,"a tap while typing finishes the words, not the page")
+	b._complete_typing();b._go(1)
+	b._complete_typing();b._go(1)
 	check(b.page==2 and not b.back_button.disabled,"next twice")
 	b._go(-1)
 	check(b.page==1,"back")
-	for i in 10:b._go(1)
+	b._complete_typing()
+	for i in 10:
+		b._complete_typing()
+		b._go(1)
 	check(results==[false],"finished once, not skipped")
 	check(Book.seen(),"seen marker written")
 	await process_frame

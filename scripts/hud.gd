@@ -31,6 +31,7 @@ const REGION_ACCENTS := {
 const BELLSTRIKE := preload("res://art/fonts/BellrootBellstrike.ttf")
 const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
 const PrologueBook := preload("res://scripts/prologue_book.gd")
+const StoryPages := preload("res://scripts/story_pages.gd")
 
 ## Keep original main-branch title and glyph art. The actual custom Briarhand
 ## face is primary for body copy and falls back to the bundled serif when needed.
@@ -1160,8 +1161,31 @@ func start_journey() -> void:
 		return
 	show_prologue()
 
+## A picture-book interlude (story_pages.gd). Pauses the world while it is open. Headless and QA runs skip it.
+var story_book: Control = null
+func open_story(id: String, on_done: Callable = Callable(), on_choice: Callable = Callable()) -> void:
+	var book: Control = null if OS.get_environment("BELLROOT_QA_SAVE_ROOT") != "" or DisplayServer.get_name() == "headless" else StoryPages.make(id, game)
+	if book == null or is_instance_valid(story_book):
+		if on_done.is_valid():
+			on_done.call()
+		return
+	var was_paused := get_tree().paused
+	book.process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = true
+	story_book = book
+	if on_choice.is_valid():
+		book.chosen.connect(func(i: int): on_choice.call(i))
+	book.finished.connect(func(_skipped: bool):
+		story_book = null
+		if not was_paused:
+			get_tree().paused = false
+		if on_done.is_valid():
+			on_done.call())
+	root.add_child(book)
+
 func show_prologue() -> void:
 	var book:=PrologueBook.new()
+	book.game=game
 	book.finished.connect(func(_skipped:bool): show_select())
 	_set_title_menu(false)
 	root.add_child(book)
@@ -1397,7 +1421,7 @@ func close_menus() -> void:
 	hud_root.visible = true
 
 func blocking() -> bool:
-	return title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
+	return is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
 
 func set_paused(on: bool) -> void:
 	pause_menu.visible = on

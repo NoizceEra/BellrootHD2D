@@ -1,0 +1,275 @@
+extends Control
+## The Bellroot storybook: a pop-up paper picture book that carries the player between scenes and chapters.
+## Each page is a papercraft diorama. If it has a flipbook sheet (30 frames, 5 x 6, 10 fps) the page first "pops up"
+## (flat cards rising, stop-motion), then the full-size still holds; the narration appears on a parchment panel that
+## springs up and types itself out. (Theora video was tried and dropped: ffmpeg's encoder wrote broken streams.)
+## Subclasses (or story_pages.gd) fill `pages`, `art_dir`, `sheet_dir` and `chapter_label`.
+## A page is {"title", "text", "tint", optional "art", "sheet", "choices": [String]}.
+## Always skippable. Emits finished(skipped) and, when a last page has choices, chosen(index) first.
+signal finished(skipped: bool)
+signal chosen(index: int)
+const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
+const TYPE_SPEED := 0.018     ## seconds per character
+const POP_DELAY := 2.6        ## the panel waits for the paper to rise
+const SHEET_COLS := 5
+const SHEET_FRAMES := 30
+const SHEET_FPS := 10.0
+var pages: Array = []
+var art_dir := ""             ## "res://art/prologue/page_%d.jpg" style pattern, 1-based
+var sheet_dir := ""           ## "res://art/prologue/sheet_%d.jpg" pattern, optional
+var chapter_label := ""
+var game = null               ## optional: Game, for page-turn sound
+var page := 0
+var title_label: Label
+var body_label: Label
+var tint_rect: ColorRect
+var art_rect: TextureRect
+var flip: TextureRect
+var flip_atlas: AtlasTexture
+var panel: PanelContainer
+var next_button: Button
+var back_button: Button
+var counter: Label
+var choice_row: HBoxContainer
+var done := false
+var typing := false
+var _tween: Tween
+var _show_serial := 0
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var base := ColorRect.new()
+	base.color = Color("1c1530")
+	add_child(base)
+	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tint_rect = ColorRect.new()
+	add_child(tint_rect)
+	tint_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tint_rect.color = Color(0, 0, 0, 0)
+	art_rect = TextureRect.new()
+	art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art_rect.pivot_offset = Vector2(0, 0)
+	add_child(art_rect)
+	art_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flip = TextureRect.new()
+	flip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	flip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flip.visible = false
+	flip_atlas = AtlasTexture.new()
+	flip.texture = flip_atlas
+	add_child(flip)
+	flip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 80)
+	margin.add_theme_constant_override("margin_right", 80)
+	margin.add_theme_constant_override("margin_top", 40)
+	margin.add_theme_constant_override("margin_bottom", 22)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bottom := VBoxContainer.new()
+	bottom.alignment = BoxContainer.ALIGNMENT_END
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(bottom)
+	panel = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.985, 0.945, 0.84, 0.94)
+	sb.set_corner_radius_all(22)
+	sb.set_border_width_all(4)
+	sb.border_color = Color("9a7a50")
+	sb.content_margin_left = 40
+	sb.content_margin_right = 40
+	sb.content_margin_top = 14
+	sb.content_margin_bottom = 14
+	sb.shadow_color = Color(0.15, 0.08, 0.02, 0.35)
+	sb.shadow_size = 12
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bottom.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	panel.add_child(column)
+	var header := Label.new()
+	header.text = chapter_label
+	header.add_theme_font_override("font", BRIARHAND)
+	header.add_theme_font_size_override("font_size", 16)
+	header.add_theme_color_override("font_color", Color("8a7048"))
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(header)
+	title_label = Label.new()
+	title_label.add_theme_font_override("font", BRIARHAND)
+	title_label.add_theme_font_size_override("font_size", 40)
+	title_label.add_theme_color_override("font_color", Color("5a3a22"))
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title_label)
+	body_label = Label.new()
+	body_label.add_theme_font_override("font", BRIARHAND)
+	body_label.add_theme_font_size_override("font_size", 22)
+	body_label.add_theme_color_override("font_color", Color("2b2118"))
+	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body_label.custom_minimum_size = Vector2(980, 0)
+	column.add_child(body_label)
+	choice_row = HBoxContainer.new()
+	choice_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	choice_row.add_theme_constant_override("separation", 14)
+	column.add_child(choice_row)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	column.add_child(row)
+	back_button = Button.new()
+	back_button.text = "Back"
+	back_button.pressed.connect(func(): _go(-1))
+	row.add_child(back_button)
+	counter = Label.new()
+	counter.add_theme_font_override("font", BRIARHAND)
+	counter.add_theme_color_override("font_color", Color("5b4a30"))
+	row.add_child(counter)
+	next_button = Button.new()
+	next_button.pressed.connect(func(): _go(1))
+	row.add_child(next_button)
+	var skip := Button.new()
+	skip.text = "Skip"
+	skip.pressed.connect(func(): _finish(true))
+	skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	skip.position = Vector2(-120, 24)
+	add_child(skip)
+	_show()
+	next_button.grab_focus()
+
+func _page_path(pattern: String, n: int) -> String:
+	return pattern % n if pattern != "" and "%d" in pattern else ""
+
+func _is_last() -> bool:
+	return page == pages.size() - 1
+
+func _has_choices() -> bool:
+	return _is_last() and not (pages[page].get("choices", []) as Array).is_empty()
+
+func _show() -> void:
+	_show_serial += 1
+	var serial := _show_serial
+	var p: Dictionary = pages[page]
+	title_label.text = p.title
+	body_label.text = p.text
+	var path := String(p.get("art", _page_path(art_dir, page + 1)))
+	art_rect.texture = load(path) if path != "" and ResourceLoader.exists(path) else null
+	tint_rect.color = Color(p.tint.r, p.tint.g, p.tint.b, 0.0 if art_rect.texture != null else 0.94)
+	back_button.disabled = page == 0
+	counter.text = "%d of %d" % [page + 1, pages.size()]
+	next_button.text = String(p.get("last_label", "Continue")) if _is_last() else "Next"
+	next_button.visible = not _has_choices()
+	for c in choice_row.get_children():
+		c.queue_free()
+	if _has_choices():
+		var i := 0
+		for label in p.choices:
+			var b := Button.new()
+			b.text = label
+			var idx := i
+			b.pressed.connect(func(): _choose(idx))
+			choice_row.add_child(b)
+			i += 1
+		choice_row.visible = true
+	else:
+		choice_row.visible = false
+	if _tween != null:
+		_tween.kill()
+	# The paper rises first (a clip when we have one), then the parchment springs up and the words type themselves.
+	var sheet := String(p.get("sheet", _page_path(sheet_dir, page + 1)))
+	var rising := false
+	flip.visible = false
+	if sheet != "" and ResourceLoader.exists(sheet):
+		var tex: Texture2D = load(sheet)
+		flip_atlas.atlas = tex
+		_set_frame(0)
+		flip.visible = true
+		rising = true
+	if game != null and is_instance_valid(game) and game.get("sfx") != null:
+		game.sfx.play("ui_page")
+	panel.scale = Vector2(1, 0.001)
+	panel.pivot_offset = Vector2(panel.size.x * 0.5, panel.size.y)
+	body_label.visible_ratio = 0.0
+	typing = true
+	_tween = create_tween()
+	if rising:
+		# The paper rises in stop-motion, then the still takes over (same frame, so no jump).
+		_tween.tween_method(_set_frame, 0.0, float(SHEET_FRAMES - 1), (SHEET_FRAMES - 1) / SHEET_FPS)
+		_tween.tween_callback(func(): flip.visible = false)
+	else:
+		_tween.tween_interval(0.15)
+	_tween.tween_callback(func():
+		if serial == _show_serial:
+			panel.pivot_offset = Vector2(panel.size.x * 0.5, panel.size.y))
+	_tween.tween_property(panel, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var secs := clampf(String(p.text).length() * TYPE_SPEED, 0.6, 7.0)
+	_tween.tween_property(body_label, "visible_ratio", 1.0, secs)
+	_tween.tween_callback(func(): typing = false)
+
+func _set_frame(f: float) -> void:
+	if flip_atlas == null or flip_atlas.atlas == null:
+		return
+	var tex: Texture2D = flip_atlas.atlas
+	var cols := SHEET_COLS
+	var rows := ceili(float(SHEET_FRAMES) / cols)
+	var fw := float(tex.get_width()) / cols
+	var fh := float(tex.get_height()) / rows
+	var i := clampi(int(f), 0, SHEET_FRAMES - 1)
+	flip_atlas.region = Rect2((i % cols) * fw, (i / cols) * fh, fw, fh)
+
+func _complete_typing() -> void:
+	if _tween != null:
+		_tween.kill()
+	flip.visible = false
+	panel.scale = Vector2.ONE
+	body_label.visible_ratio = 1.0
+	typing = false
+
+func _go(step: int) -> void:
+	if done:
+		return
+	if step > 0 and typing:
+		_complete_typing()
+		return
+	if step > 0 and _is_last():
+		if _has_choices():
+			return
+		_finish(false)
+		return
+	page = clampi(page + step, 0, pages.size() - 1)
+	_show()
+
+func _choose(index: int) -> void:
+	if done:
+		return
+	chosen.emit(index)
+	_finish(false)
+
+func _finish(skipped: bool) -> void:
+	if done:
+		return
+	done = true
+	on_finish(skipped)
+	finished.emit(skipped)
+	queue_free()
+
+## Subclasses record "seen" here.
+func on_finish(_skipped: bool) -> void:
+	pass
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if done or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_accept"):
+		_go(1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_left"):
+		_go(-1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel"):
+		_finish(true)
+		get_viewport().set_input_as_handled()

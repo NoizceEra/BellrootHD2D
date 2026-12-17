@@ -265,6 +265,39 @@ func progression_depth_checks() -> void:
 	check(Cloud.walkable(sky.x + 27.0, sky.z - 46.0) and Cloud.walkable(sky.x + 28.0, sky.z - 61.0) and not Cloud.walkable(sky.x + 23.0, sky.z - 46.0), "Cloudgrove's Galecrest Verge has a walkable bridge with safe edges")
 
 
+func chapter_one_checks() -> void:
+	var C1 = preload("res://scripts/chapter_one.gd")
+	var SP = preload("res://scripts/story_pages.gd")
+	var f: Dictionary = game.flags
+	var done_before = f.done
+	var chorus_before = f.chorus
+	var chests_before: Array = f.chests.duplicate()
+	var pos_before: Vector3 = game.player.global_position
+	f.done = false
+	game.player.global_position = C1.PEEK
+	check(C1.prompt(game) == "", "the hedge gap stays closed until the rain returns")
+	f.done = true
+	check(C1.prompt(game).contains("gap"), "the hedge gap opens once the rain has returned")
+	check(C1.interact(game) and SP.seen(f, "ch1_gap"), "looking through the gap records the beat")
+	game.player.global_position = Vector3(0, 0, 5)
+	check(C1.prompt(game) == "" and not C1.interact(game), "no gap prompt away from the hedge")
+	var art_ok := true
+	for id in SP.STORIES:
+		for pg in SP.STORIES[id].pages:
+			art_ok = art_ok and ResourceLoader.exists(String(pg.art)) and String(pg.text).length() > 60
+	check(art_ok, "every Chapter I picture-book page has art and copy")
+	f.chorus = true
+	check(C1.drawer_ready(f) and C1.drawer_choice(f) == -1, "Wren's drawer is ready after the four bells")
+	check(C1.choose_drawer(game, 1) and C1.drawer_choice(f) == 1, "the drawer choice is saved")
+	check(not C1.choose_drawer(game, 0) and C1.drawer_choice(f) == 1, "only one drawer answer is kept")
+	check(C1.echo(f).contains("sorry") and not C1.drawer_ready(f), "Wren remembers the answer and the scene does not repeat")
+	game.sfx.play("rain_bell")
+	check(game.sfx.players.is_empty() or game.sfx.streams.has("rain_bell"), "the crooked Rain Bell has its own sound")
+	f.done = done_before
+	f.chorus = chorus_before
+	f.chests = chests_before
+	game.player.global_position = pos_before
+
 func field_wardrobe_checks() -> void:
 	var Wardrobe = preload("res://scripts/field_wardrobe.gd")
 	var Compositor = preload("res://scripts/look.gd")
@@ -1805,6 +1838,7 @@ func run() -> void:
 	game.hud.toggle_skills()
 	field_wardrobe_checks()
 	await chimecross_checks()
+	chapter_one_checks()
 	progression_depth_checks()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("selftest failures: ", fails)
