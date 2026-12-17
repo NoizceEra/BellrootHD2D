@@ -2562,7 +2562,7 @@ func _talk_wren() -> void:
 	if not flags.talked:
 		if not _commit_wren_step("talked",0):return
 		sfx.play("quest")
-		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream, and take companions with you."
+		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream, and take a companion with you."
 	elif flags.warden and not flags.done:
 		if not _commit_wren_step("done",600):return
 		sfx.play("quest")
@@ -2763,9 +2763,11 @@ func load_game() -> bool:
 	world.region_stream.update(saved_position)
 	world.room_stream.update(saved_position)
 	player.global_position = saved_position
+	var joined := 0
 	for a in allies:
-		a.recruited = a.class_id in d.party
+		a.recruited = a.class_id in d.party and joined < Data.PARTY_SIZE
 		if a.recruited:
+			joined += 1
 			a.global_position = player.global_position + Vector3(-1.5, 0, 0.5)
 	_reslot()
 	player.refresh_stats()

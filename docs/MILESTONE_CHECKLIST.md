@@ -56,7 +56,7 @@
 
 ## Milestone 5 · Good to play
 - [ ] **C03.1** All five callings finish the campaign; level and gear curve checked. Needs C02.5.
-- [ ] **C03.5** Limit the party to the hero and one companion. Keep old saves safe (extra companions wait in town, nothing lost) and rebalance fights built for four.
+- [ ] **C03.5** Limit the party to the hero and one companion. Keep old saves safe (extra companions wait in town, nothing lost) and rebalance fights built for four. *(16 Dec: cap and old-save safety BUILT, selftest 0 failures; fight rebalance and retiring the frog allies still open.)*
 - [ ] **C03.6** Give Chorlings a story role in every chapter (bible section 1b). 🧑 owner approves the design first.
 - [ ] **C03.2** Chorling attunement quests replace the Dewberry recruit.
 - [ ] **C03.3** Controller support, key remapping, reduced motion.

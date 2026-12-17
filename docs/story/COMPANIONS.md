@@ -50,3 +50,9 @@ The hero can say yes or "not yet". Saying "not yet" is fine; they stay and ask a
 A Chorling is a small voice, a friend who hums, and is always with you. It is not a party member, does not take the party's place, and can never be left behind. Its role is the story's heart (see [CHORLINGS.md](CHORLINGS.md)).
 
 **Orra, owner-confirmed 16 Dec 2026:** the Reedwarden is a defensive support: plants reed barriers, slows enemies, heals gently. Calm and protective, never flashy. Skill numbers still go through the C03.7 balance harness.
+
+## Party rules, owner-confirmed 16 Dec 2026
+- **The cap is one companion.** The hero walks with one companion and one Chorling (the Chorling does not count against the companion slot; today's Q-key Chorling stays as built). These are the "two" in "party of two".
+- **Frogs are being replaced by species companions** (Orra, the Cloudgrove owl, Rook, Marl, Rowan) as they are built. Until Orra exists the single slot can still hold one of the old frog allies.
+- **Built now:** `Data.PARTY_SIZE` is 1. A saved game with a bigger party loads with one companion and the others waiting in the square. Selftest: 0 failures.
+- **Not yet built:** retiring the frog allies, and the species companions themselves.
