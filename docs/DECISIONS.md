@@ -296,3 +296,10 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 - New final build step `cloudgrove_shape.relocate()` slides every small prop that ends up on a cut cell inward to the nearest land (lamp posts, bushes, trees, planters). Their invisible colliders are not moved (they sit over empty air, harmless).
 - Still not moved: island centres and buildings (coordinates are hardcoded in ~15 modules plus game/interiors/items/zones). Moved props can bunch along the new rim; looks fine from the game camera.
 - Verified: selftest 0 failures, shape/canopy/props/buildings smokes green, far-zoom and game-camera tours viewed.
+
+## 2026-12-17 Cloudgrove batching and web measurement (owner: "Do 1 and 2, then measure on hardware")
+- Item 1 (rebuild flat buildings): checked the Royal Aerie, residential homes and festival stage in game-camera tours; they are already single baked Blender meshes (own art kits) and read as solid buildings. Nothing to rebuild.
+- Item 2 (bake clutter): new final build step `cloudgrove_batch.gd` folds loose static primitive meshes (untagged, unscripted, no children, non-shader) into one mesh per material per 40 m chunk: 900 -> 549 meshes, 210 -> 55 materials, academy draw calls 311 -> 120. The 5,494 rim puffs (120 tris each, 659k tris) were the real cost after the reshape: now 3,461 at 80 tris (277k); frame primitives 900k -> 514k.
+- Web measurement (Intel UHD 630, Chromium): the picture-book jpgs were importing LOSSLESS (4-5 MB each); set them to lossy WebP 0.78, so index.pck is 92 MB instead of 148 MB (live main is 78 MB, +14 MB is the new art). Their .import files are now committed.
+- The story branch was 3 commits behind main and lacked 6f570df (one sun shadow pass on web): its web build ran the title scene at about 2x the frame time of main. Merged origin/main into the branch; in the same harness the title scene is now equal to main (133 ms vs 133 ms headless; startup 173 s vs 179 s headless, which is far slower than a real window).
+- Not measured: Cloudgrove itself in the browser (no teleport hook; needs a crafted save), phone, sound levels.
