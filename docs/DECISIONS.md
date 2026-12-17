@@ -221,3 +221,6 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 
 ## 2026-12-16 Willowmere design wave
 - Region design drafted in docs/story/WILLOWMERE_DESIGN.md (all PROPOSED). Questions for owner in its section 7.
+
+## 2026-12-16 Willowmere questionnaire round 1
+- Rename Willowmere Talla -> Cowrie (done). Keep Cantor Lull. Approve Moss (kettle-keeper) and Pebble (hatchling): placed as residents in willowmere.gd. Tide-letter system skipped for now.

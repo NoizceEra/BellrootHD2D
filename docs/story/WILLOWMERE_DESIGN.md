@@ -117,8 +117,8 @@ Each is small and independent. Ticked boxes live in [MILESTONE_CHECKLIST.md](../
 
 | ID | Package | Needs |
 |---|---|---|
-| WM-1 | Rename Willowmere's Talla (display name only) | Owner approves name |
-| WM-2 | Arrival tea: the "wait for the kettle" moment | Moss approved |
+| WM-1 | Rename Willowmere's Talla (display name only) | **DONE 16 Dec: now Cowrie** |
+| WM-2 | Arrival tea: the "wait for the kettle" moment | Moss approved; **Moss and Pebble now stand in Reedgate as residents (no speech yet)** |
 | WM-3 | Bracken's question dialogue branch | Script approved |
 | WM-4 | Orra and Hesh joined ending line | Script approved |
 | WM-5 | Tide-letter bottle: first send, first reply | Design approved |
@@ -128,3 +128,6 @@ Each is small and independent. Ticked boxes live in [MILESTONE_CHECKLIST.md](../
 | WM-9 | Bake one Willowmere cluster into a single model (pilot) | C04.7 |
 | WM-10 | Sound pass (night, quay, choir) | none |
 | WM-11 | Test: scripted walk through II-A, zero script errors | WM-2 to WM-8 |
+
+## 9. Owner decisions log (16 Dec 2026, questionnaire round 1)
+- Talla: **Cowrie** (done). Cantor Lull: **kept**. Moss and Pebble: **approved** (placed). Tide-letters: **skipped for now** (WM-5 shelved; the bottle ending cutscene is still open to decide).
