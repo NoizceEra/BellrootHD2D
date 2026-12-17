@@ -1,5 +1,7 @@
 extends SceneTree
 ## Chimecross from the player camera at several spots. Needs BELLROOT_QA_SAVE_ROOT. -- --dir=<folder>
+const WILLOW:=Vector3(-100,0,-75)
+const SETS:={"willow":{"centre":Vector3(0,0,0),"east":Vector3(12,0,0),"west":Vector3(-12,0,0),"north":Vector3(0,0,-11),"south":Vector3(0,0,10),"festival":Vector3(4.6,0,11),"market":Vector3(-12,0,3.8),"ne":Vector3(10,0,-9),"sw":Vector3(-11,0,10)}}
 const SPOTS:={"centre":Vector3(-8,0,0),"north":Vector3(-8,0,-12),"nw":Vector3(-16,0,-11),"west":Vector3(-17,0,2),"sw":Vector3(-14,0,9),"south":Vector3(-8,0,12),"east":Vector3(1,0,2)}
 func _initialize()->void:
 	call_deferred("_run")
@@ -19,10 +21,18 @@ func _run()->void:
 		w.arrival._process(0.01)
 	g.hud.visible=false
 	await create_timer(1.0).timeout
-	for k in SPOTS:
-		g.player.global_position=SPOTS[k]
+	var spots:Dictionary=SPOTS
+	var origin:=Vector3.ZERO
+	var tag:=""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--set="):
+			tag=a.substr(6)
+			spots=SETS[tag]
+			origin=WILLOW
+	for k in spots:
+		g.player.global_position=origin+spots[k]
 		g.player.velocity=Vector3.ZERO
-		await create_timer(1.6).timeout
-		root.get_texture().get_image().save_png(dir.path_join("tour_%s.png"%k))
+		await create_timer(2.6 if tag!="" else 1.6).timeout
+		root.get_texture().get_image().save_png(dir.path_join("tour_%s%s.png"%[tag,k]))
 	print("TOUR done")
 	quit()

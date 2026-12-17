@@ -181,7 +181,10 @@ static func _resident(world: Node, id: String, pos: Vector3, name: String, node_
 	label.text=name
 	label.font=preload("res://art/fonts/Briarhand-Bold.ttf")
 	label.font_size=32
-	label.pixel_size=.008
+	label.pixel_size=.0055
+	label.outline_size=8
+	label.visibility_range_end=9.0
+	label.visibility_range_end_margin=3.0
 	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	label.position=Vector3(0,2.1,0)
 	sprite.add_child(label)
@@ -292,6 +295,7 @@ static func build(world: Node) -> void:
 	_garden_instances(world)
 	preload("res://scripts/willowmere_swamp.gd").decorate(world as Node3D,"reedgate",Lite.on())
 	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"willowmere",Lite.on())
+	preload("res://scripts/willowmere_storybook.gd").decorate(world,Lite.on())
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory","",[CENTRE+Vector3(-13.2,0,3.2),CENTRE+Vector3(-11.7,0,3.2)])
 	_resident(world,"turtle_talla",CENTRE+Vector3(.9,0,-12.9),"Cowrie - Shellwright","",[CENTRE+Vector3(.9,0,-12.9),CENTRE+Vector3(2.4,0,-12.9)])
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-3.2,0,12.6),"Moss - Kettle-keeper","moss_kettle",[CENTRE+Vector3(-3.2,0,12.6),CENTRE+Vector3(-3.2,0,13.4)])
