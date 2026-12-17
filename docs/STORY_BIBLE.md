@@ -180,9 +180,7 @@ Owner direction (16 December 2026): several forces pull on the world at once, wi
 
 The owner has since confirmed multi-species cabals (section 1b).
 
-**Villains (PROPOSED, pick or replace):**
-- **Inside, the Magpie Company:** cheerful travelling dealers who buy up small bells "for safekeeping", so villages quietly lose their voices. Their leader, Mother Pennywhistle, really believes she is rescuing them.
-- **Outside, the Listener:** never named in the first four chapters. Lost sounds go to it. The Great Plains gives the first proof it exists; the saga does not defeat it.
+**Villains:** the owner chose three cabals: the Quiet Chorus, the Hollow Hand and the Court of Listeners. Details are in [the peoples](story/PEOPLES.md). Another idea, the Magpie Company, is set aside.
 
 Villains stay storybook-sized: memorable, a little funny, frightening in the way a fairy tale is, and never gory.
 

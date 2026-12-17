@@ -212,3 +212,6 @@ Recorded in story bible section 1b: frogs sheltered in a beautiful enclosure; th
 - Limit the party to two (recorded as the hero plus one companion). Not yet changed in the game.
 - Chorlings are to have a much more prominent role in the story.
 - Cloudgrove is where the owls reside. They communicate with the turtles, know of the World Tree and the Great Plains, and know the foxes.
+
+## 2026-12-16 — Cabals chosen (owner)
+Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Company and Plumb Line are set aside. Leader names and details are drafts.
