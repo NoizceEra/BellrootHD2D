@@ -61,6 +61,7 @@ static func build(w:Node,id:String)->void:
 			options=w.game.hud
 		preload("res://scripts/settlement_fauna.gd").attach(w as Node3D,id,Lite.on(),viewer,options)
 		if id=="lebellia":preload("res://scripts/lebellia_small_life.gd").city(w as Node3D,center,Lite.on(),viewer,options)
+		if id=="cloudgrove":preload("res://scripts/cloudgrove_life_wave2.gd").attach(w as Node3D,center,Lite.on(),viewer,options)
 	# Quiet corners remain local to the settlement stream; no new interaction.
 	var quiet_viewer:Node3D=null
 	var quiet_hud:Node=null
