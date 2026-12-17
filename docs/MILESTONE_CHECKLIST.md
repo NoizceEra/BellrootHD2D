@@ -1,0 +1,73 @@
+# Bellroot milestone checklist
+
+**16 December 2026.** The single ordered to-do list for every agent. Items sit under the six closure IDs in the [master roadmap](BELLROOT_MASTER_GDD_ROADMAP.md) (C01–C06); this file does not add a second milestone system.
+
+## How an agent uses this
+1. Take the **first unchecked item whose "needs" are all checked** and that no open pull request already claims.
+2. Claim it by putting its ID in the pull request title, for example `[C04.2] Faster village frame`.
+3. Meet the "done when" line, with evidence in the pull request. A passing test with seeded flags is not proof that a player can do it.
+4. Tick the box in the same pull request. Nothing merges or deploys without the owner.
+5. 🧑 means the owner has to decide or approve. Skip to the next item while waiting.
+
+## Where the game stands (16 December 2026)
+- bellroot.fun plays **Chapters I–III** and ends at Lebellia.
+- **Chapters IV–V are not in the web version.** `scripts/underroot/routes.gd` and `great_plains_story.gd` return false on web and require developer test flags.
+- Stability baseline: all 282 smoke tests were run. No player-facing script bug was found by them; several tests are out of date (C04.6).
+
+---
+
+## Milestone 1 · Everyone on one page
+- [ ] **C01.1** 🧑 Answer the ten questions in story bible section 11, plus: keep Sedge? keep Talla as the Unison's voice? *Done when:* answers are dated in `docs/DECISIONS.md`.
+- [ ] **C01.2** 🧑 Approve and merge the story bible pull request. Needs C01.1.
+- [ ] **C04.1** 🧑 Decide what happens to the unmerged branches and unpushed studio-PC work (Wave XV Lebellia lore, the arrival-film fix, the CI fix). *Done when:* each is merged, pushed or marked archived.
+
+## Milestone 2 · It runs smoothly
+- [ ] **C04.2** Village frame cost: stop lamp shadows and use one sun shadow on web. *Measured:* about 3,700 → 1,800 draw calls and 86 → 49 ms a frame on a Quadro P3200. *Done when:* merged and re-measured.
+- [ ] **C04.3** Startup: the page freezes about 90 seconds on a first visit on Windows Chromium while about 344 shaders compile. *Done when:* first visit is under 30 seconds, or the loading screen stays alive with honest progress.
+- [ ] **C04.4** Village still above budget on integrated graphics. *Done when:* 30 frames a second on an Intel UHD 630 in Chimecross.
+- [ ] **C04.5** Real phone pass: one Android and one iPhone, 20 minutes each.
+- [ ] **C04.6** Repair or retire stale tests; make the needed launch options part of the test runner. *Done when:* one command runs green.
+
+## Milestone 3 · Chapters I–III read as a story
+- [ ] **C01.3** Wren's hook (scene I-10). Needs C01.1.
+- [ ] **C01.4** Cloudgrove stakes and aftermath (II-01, II-03). Needs C01.1.
+- [ ] **C01.5** Speaking scenes for the five witness pairs (II-06 to II-10). Needs C01.1.
+- [ ] **C01.6** Sedge memories in two kingdoms (II-11). Needs C01.1.
+- [ ] **C01.7** Talla's petition and the council hearing (III-04, III-05). Needs C01.1.
+- [ ] **C01.8** The ledger leaf and Wren's reason (III-06). Needs C01.3.
+- [ ] **C01.9** Rename the duplicate characters (two Asters, two Reeds, two Brams). Needs C01.1.
+
+## Milestone 4 · Chapters IV–V reach players
+- [ ] **C02.1** 🧑 Decide: open Underroot and Great Plains on web, and when.
+- [ ] **C02.2** Browser-ready Underroot: load size, save compatibility, phone budget. Needs C02.1.
+- [ ] **C02.3** Browser-ready Great Plains, epilogue and credits. Needs C02.2.
+- [ ] **C02.4** Sedge's thread in IV and V (IV-03, IV-06, V-04, V-06). Needs C01.1, C02.2.
+- [ ] **C02.5** One unassisted run from a new save to the credits, in a browser, no test flags. Needs C02.3.
+
+## Milestone 5 · Good to play
+- [ ] **C03.1** All five callings finish the campaign; level and gear curve checked. Needs C02.5.
+- [ ] **C03.2** Chorling attunement quests replace the Dewberry recruit.
+- [ ] **C03.3** Controller support, key remapping, reduced motion.
+- [ ] **C03.4** 🧑 Travelling treehouse: build or drop.
+
+## Milestone 6 · Ship the saga
+- [ ] **C05.1** Shared world matches the live client and server, with real accounts and recovery. The campaign does not wait for it.
+- [ ] **C06.1** Credits, licences and attribution complete.
+- [ ] **C06.2** Release candidate the owner plays start to finish. Needs C02.5, C03.1, C04.3, C04.5.
+- [ ] **C06.3** 🧑 Release.
+
+---
+
+## Gameplay checklist: what a player must be able to do
+Run this on the web build before any release.
+
+- [ ] Load the game and start a new journey without the page looking dead.
+- [ ] Pick a calling, move, fight, dodge and use a potion with keyboard, then with touch.
+- [ ] Finish Chimecross through the Rain Bell and the lantern crossing.
+- [ ] Gather, craft, equip, buy and bank an item.
+- [ ] Recruit and level a Chorling.
+- [ ] Reach Cloudgrove and Willowmere and come back.
+- [ ] Reach Lebellia, hear the three testimonies, file the Northwatch report.
+- [ ] Go on into Underroot and the Great Plains (blocked until C02).
+- [ ] See the epilogue and credits (blocked until C02).
+- [ ] Close the tab, return, and find everything saved.

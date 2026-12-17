@@ -2,6 +2,8 @@
 
 **16 December 2026 · Proposal for owner approval**
 
+The item-by-item list is in [MILESTONE_CHECKLIST.md](MILESTONE_CHECKLIST.md); this file describes the waves and the daily rhythm. Where they differ, the checklist wins.
+
 Bellroot is built but scattered. Work now goes in waves: one theme at a time, small daily steps, and nothing merges to `main` without the owner's yes. Every agent reads `AGENTS.md` first.
 
 ## Wave 1 · Story foundation (this pull request)

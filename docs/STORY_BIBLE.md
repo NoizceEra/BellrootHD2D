@@ -1,6 +1,8 @@
 # Bellroot Story Bible
 
-**Version 0.1 · 16 December 2026 · For owner review**
+**Version 0.2 · 16 December 2026 · For owner review**
+
+The book is in three parts: this file (world, rules, open questions), [characters and arcs](story/CHARACTERS.md) and [chapters scene by scene](story/CHAPTERS.md). Work to be done is in the [milestone checklist](MILESTONE_CHECKLIST.md).
 
 This is the one place to learn Bellroot's story. It pulls together what already exists across the repo, the Google Drive GDD and two unmerged lore branches, points out where they disagree, and fills the gaps with proposals. Read it before writing dialogue, quests, journal text or marketing copy.
 
@@ -9,7 +11,7 @@ This is the one place to learn Bellroot's story. It pulls together what already 
 | Label | Meaning |
 |---|---|
 | **CANON** | Owner-approved. Source given. Do not change without the owner. |
-| **BUILT** | In the game on `main`, whether or not formally approved. |
+| **BUILT** | In the code on `main`, whether or not formally approved. Underroot and the Great Plains are built but **switched off in the web version**. |
 | **PROPOSED** | New in this bible. Not canon until the owner says yes. |
 | **OPEN** | A question only the owner can settle. See section 11. |
 
