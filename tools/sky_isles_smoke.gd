@@ -12,11 +12,21 @@ func run()->void:
 	for lite in [true,false]:
 		var host:=Node3D.new();root.add_child(host)
 		SkyIsles.dress(host,Cloud.CENTRE,Cloud.BRIDGES,lite)
-		check(host.get_child_count()==(4 if lite else 11),"instance budget")
+		# Decor wave 2 (ee3d478) hooks cloudgrove_decor_wave2.dress() into SkyIsles.dress(), which adds exactly one
+		# merged rim-dressing MeshInstance3D to this host, so the budget is the old 4/11 plus that one node.
+		check(host.get_child_count()==(5 if lite else 12),"instance budget")
 		check(host.find_children("*","CollisionObject3D",true,false).is_empty(),"no collision authority")
 		check(host.find_children("*","Light3D",true,false).is_empty(),"no dynamic lights")
 		var ids:Dictionary={}
+		var decor:=0
 		for n in host.get_children():
+			if n.has_meta("cloudgrove_decor_wave2"):
+				# Decor wave 2 rim dressing intentionally sits ON the walkable rims (above y=0), so the
+				# below-surface and satellite rules do not apply; it must still be a single surface, no shadows.
+				decor+=1
+				check(n is MeshInstance3D and (n as MeshInstance3D).mesh.get_surface_count()==1,"decor one surface")
+				check((n as MeshInstance3D).cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"decor no shadows")
+				continue
 			var meshes:=n.find_children("*","MeshInstance3D",true,false)
 			check(meshes.size()==1,"one mesh")
 			if meshes.size()!=1:continue
@@ -40,6 +50,7 @@ func run()->void:
 				var idx:int=n.get_meta("sky_bridge_swag")
 				var mid:Vector2=Cloud.BRIDGES[idx].get_center()+Vector2(Cloud.CENTRE.x,Cloud.CENTRE.z)
 				check(Cloud.walkable(mid.x,mid.y),"existing bridge walkable")
+		check(decor==1,"one decor wave 2 mesh")
 		check(ids.size()==(2 if lite else 5),"satellite budget")
 		host.free()
 		check(not is_instance_valid(host),"stream ownership cleanup")
