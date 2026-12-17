@@ -32,7 +32,7 @@
 
 ## Milestone 3 · Chapters I–III read as a story
 - [ ] **C01.10** Build the prologue and Chapter I additions from `story/SCRIPT_PROLOGUE_CH1.md` (needs the owner to approve the script, and C01.15).
-- [ ] **C01.15** 🧑 Settle the name clash: Wren's partner Sedge versus the Cloudgrove netmender Sedge.
+- [x] **C01.15** 🧑 Settle the name clash: Wren's partner Sedge versus the Cloudgrove netmender Sedge. *(Owner chose to rename the netmender: now "Tassel". Follow-up: the Oldroot wayside keeper is also called Sedge; rename pending owner OK.)*
 - [ ] **C01.11** 🧑 Review `story/COMPANIONS.md`; then build the party-of-two rules and the first companion (Orra).
 - [ ] **C03.7** Build a test fight harness so companion balance is measured, not guessed.
 - [ ] **C01.12** 🧑 Review the three cabals in `story/PEOPLES.md` (leaders, aims, chapter clues). Then write each one's scenes.
