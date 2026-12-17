@@ -97,3 +97,23 @@ Each witness pair agrees on what they saw and disagrees on what it means. **Neit
 3. **Bram.** The Hammer calling's default frog and the Amber Fields salvage worker.
 
 Proposal: keep the Chimecross and calling names, and rename the later ones.
+
+## Travelling companions from other species
+**CANON (owner):** the hero can bring along one person from each species met. Whatever calling the player picks, a character of another class works with them in the story, and joins as a companion once their story or quest is complete. Companions have their own classes and must be carefully balanced so they cannot be abused.
+
+**PROPOSED line-up, using characters already in the game:**
+
+| Species | Who | Own class | Joins after | Plays like |
+|---|---|---|---|---|
+| Turtle | Orra | Reedwarden | Chapter II | Shields and slows |
+| Owl | An owl wayfinder, to be named | Starwright | Chapter III | Marks foes, reveals secrets |
+| Rat | Rook | Tunneller | Chapter III or IV | Traps and quick repositioning |
+| Salamander | Marl | Springkeeper | Chapter IV | Steady healing over time |
+| Fox | Rowan | Pathfinder | Chapter V | Opens routes, sets up combos |
+
+**PROPOSED balance rules:** only one other-species companion at a time; it takes a normal party slot; it is never stronger than the player's own calling; no chapter requires a particular one.
+
+**OPEN:** today the game lets you recruit other frog callings into a party of up to three (`PARTY_SIZE` in `scripts/data.gd`). Do the frog companions stay, and do the newcomers share those slots?
+
+## One more name clash
+Willowmere already has a turtle, "Talla - Shellwright", and Lebellia has Steward Talla. Rename one before writing either.

@@ -9,6 +9,16 @@ Chapter shape: **open** (a road is closed) → **work** (help the people it cut 
 
 ---
 
+## Prologue · The Garden Wall — Chimecross
+**Lesson:** the world is bigger than home. **PROPOSED.** The owner is unsure whether the hero should go to Willowmere straight away; the recommendation is **no**: something arrives from there, Chapter I stays home, and Willowmere opens Chapter II.
+
+| ID | Scene | Status |
+|---|---|---|
+| P-01 | A warm ordinary day inside the wall: chores, lanterns, the pond. Nobody wonders what is outside. | ✍️ |
+| P-02 | The turtle ferry arrives, a rare and happy visit. | ✍️ |
+| P-03 | Among the parcels is one the turtles did not pack: a little bell under an owl's seal. The turtles go very quiet. | ✍️ |
+| P-04 | The mill wheel stops. Wren asks the hero to mend home first. | ✍️ (leads into I-01) |
+
 ## I · The First Bell — Chimecross
 **Lesson:** care starts with your neighbours. **Closed road (PROPOSED):** the mill crossing. **Novel length:** about five chapters.
 

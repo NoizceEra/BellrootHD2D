@@ -31,6 +31,10 @@
 - [ ] **C04.6** Repair or retire stale tests; make the needed launch options part of the test runner. *Done when:* one command runs green.
 
 ## Milestone 3 · Chapters I–III read as a story
+- [ ] **C01.10** Write and build the prologue (P-01 to P-04).
+- [ ] **C01.11** Companion design: one per species, own class, balance numbers, and how they share party slots with the frog companions. 🧑 owner approves before building.
+- [ ] **C01.12** Cabals and factions sheet: aims, leaders and the clue each chapter drops.
+- [ ] **C01.13** Check chapters II and III against the chain of whispers (bible section 1b): Willowmere first, then the owls and rats of Lebellia. Decide where Cloudgrove sits.
 - [ ] **C01.3** Wren's hook (scene I-10). Needs C01.1.
 - [ ] **C01.4** Cloudgrove stakes and aftermath (II-01, II-03). Needs C01.1.
 - [ ] **C01.5** Speaking scenes for the five witness pairs (II-06 to II-10). Needs C01.1.

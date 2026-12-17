@@ -204,3 +204,6 @@ Owner directs successive chapter-finishing waves of comparable depth to Underroo
 - Underroot and the Great Plains should open to web players as the next major goal. This is not a release authorisation.
 - Too much stacked decoration is a concern. Turn built-up model assemblies into lightweight single assets that look the same, instead of adding more on top.
 - Tone: light, cozy, storybook and fun; warm and enjoyable throughout.
+
+## 2026-12-16 — The heart of the story (owner)
+Recorded in story bible section 1b: frogs sheltered in a beautiful enclosure; the chain of whispers from frogs to turtles to owls and rats to salamanders to foxes; the energy that feeds the World Tree as an unresolved mystery; robots from a long-gone civilisation; multi-species cabals and factions within species; one companion per species with its own class, joining after its story, carefully balanced; the prologue and five chapters must be polished before expanding beyond the Great Plains.

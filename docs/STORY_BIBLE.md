@@ -31,6 +31,32 @@ Where this bible and `docs/BELLROOT_MASTER_GDD_ROADMAP.md` disagree on scope or 
 
 ---
 
+## 1b. The heart of the story (CANON, owner, 16 December 2026)
+Where anything else in this book disagrees with this section, this section wins.
+
+**The garden wall.** The frogs have been kept in a perfectly beautiful, well-tended enclosure. They talk now and then with the turtles and have never really thought about other species. Then something happens between the frogs and turtles in Chimecross, and the wall starts to open.
+
+**The chain of whispers.** News travels one neighbour at a time:
+
+| Who | Where | Their place in the chain |
+|---|---|---|
+| Frogs | Chimecross | Sheltered. Speak only with the turtles. |
+| Turtles | Willowmere | Speak with the frogs and report back to the owls. |
+| Owls | Lebellia | Run the capital. |
+| Rats | Lebellia | Tunnels and trade networks through the middle of the Tree carry what everyone knows. That is why Lebellia is the capital. |
+| Salamanders | Underroot, beneath Lebellia | Work alongside ancient technology that produces energy the World Tree feeds on. UNAA-XII is met here. |
+| Foxes | The Great Plains | Pick the hero up and show that this is not the only world, or the only tree: the Great Beyond. The adventure starts all over again, far larger. |
+
+**The deep mystery.** Do the machines manufacture the energy the Tree feeds on, or does the earth give it off and the Tree simply drink it? Do not answer this.
+
+**A different age.** The World Tree has been there for ages beyond counting. The robots are ancient technology from a long-gone advanced civilisation, which may not be any species we know: something legendary, or something we invent. Do not answer this either.
+
+**Cabals and factions.** Every species has its own factions, and there are wicked frogs, turtles, rats, owls, salamanders and foxes. Cabals cross species, working to bring down the World Tree or toward other wicked ends. No species is good or evil as a whole. Their aims and leaders are still open.
+
+**What it must feel like.** Captivating, cozy, emotional, storybook.
+
+**The bar.** The prologue and five chapters must be beautiful and as close to flawless as we can make them, so players are immersed and curious, before anything beyond the Great Plains is built.
+
 ## 2. The world
 
 ### 2.1 The Great Tree (CANON)
@@ -144,6 +170,8 @@ Owner direction (16 December 2026): several forces pull on the world at once, wi
 | Cosmic | Nothing a person would recognise | The Fracture and the Silence | Whatever is ringing back from beyond the roots |
 | Individual | A private hope or fear | Sedge, Wren, Talla | A stranger who has been collecting the Tree's lost letters |
 | Peoples and organisations | To keep their own way safe | Bellkeepers, Lebellia's council, the Unison, the Accord | A company that trades in things the Tree has forgotten it lost |
+
+The owner has since confirmed multi-species cabals (section 1b).
 
 **Villains (PROPOSED, pick or replace):**
 - **Inside, the Magpie Company:** cheerful travelling dealers who buy up small bells "for safekeeping", so villages quietly lose their voices. Their leader, Mother Pennywhistle, really believes she is rescuing them.
