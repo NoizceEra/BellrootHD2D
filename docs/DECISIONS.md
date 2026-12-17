@@ -230,3 +230,7 @@ Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Compan
 - Round 5: Orra kit and numbers drafted in COMPANIONS.md (ward = new kind, separate Data.COMPANIONS table, do not add to CLASSES). Frogs retire once all five species companions exist. Orra build = checklist C03.9.
 - Round 6 (Chapter 0): Wren recognises the seal; prologue = skippable storybook pages (built, prologue_book.gd); calling chosen at end of prologue; Drizzlet joins on the dewberry (copy built; walking-from-start not yet).
 - Round 7: Drizzlet walks with the new hero from the start (new_game sets companion). Chapter I opens with free exploring; Wren calls once after 60 s unless already talked to. Prologue pages to be rebuilt in papercraft (storybook pop-up look, game assets in paper).
+
+## 2026-12-16 Prologue art and voice
+- Owner: the prologue must read as a real story-time book and open with "Once upon a time...". Page 1 is now titled "Once upon a time" and narrated in storybook voice ("One morning...", "Just then...", "And so our story begins").
+- Owner: pages use papercraft pop-up scenes with paper versions of the game's characters (frogs, Wren, Bracken, a Chorling) in cozy Chimecross settings. Six renders in art/prologue/page_1..6.jpg, made with the papercraft skill (three.js, rendered with capture.py); the scene source lives at D:\ai-studio\bellroot-work\prologue-papercraft\templates\popup-3d\scene.js (?page=1..6). The book shows the picture full-bleed with a parchment text panel.

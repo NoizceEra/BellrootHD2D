@@ -177,3 +177,5 @@ No new rewards, XP or gates. Every NEW line is skippable.
 - **Calling choice:** at the end of the prologue, when the bell cracks ("How will you answer?"). BUILT: the last page's button is "Choose your calling".
 - **Drizzlet joins on the Dewberry** in the prologue (page 5). Story copy BUILT; making Drizzlet actually walk with the new hero from the start is **not yet built** (today it is earned in Chimecross).
 - **Visuals:** pages are text on tinted paper with the Chimecross painting behind page 1. Hand-painted page art is a later pass.
+
+Art and voice (owner, 16 Dec 2026): the book opens with "Once upon a time..." and is narrated like a story-time book. Pages are papercraft pop-up scenes (art/prologue/page_1..6.jpg). Page text in prologue_book.gd is the short on-screen version of the scenes above.
