@@ -31,6 +31,7 @@ static func dress(parent:Node3D,center:Vector3,bridges:Array,lite:bool)->void:
 		if n!=null:
 			n.remove_meta("capital_environment_id")
 			n.set_meta("sky_bridge_swag",idx)
+	preload("res://scripts/cloudgrove_decor_wave2.gd").dress(parent,center,bridges,lite)
 
 ## Preserve the cloud sea while leaving windows around authored satellite islands.
 static func cloud_gap(point:Vector2,radius:float,lite:bool)->bool:
