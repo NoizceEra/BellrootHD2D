@@ -2229,6 +2229,8 @@ func quest_info() -> Array:
 			if exterior_allowed(exterior.ids()[0]):return ["Beyond the Plains","Follow the road into Briarwood Commons",wind.CENTER+Vector3(45,0,0)]
 			return ["Chapter V — The Great Plains",wind.objective(flags),wind.goal(flags)]
 		if plains.holds(player.global_position):
+			var court_objective:Array=preload("res://scripts/plains_court_proof.gd").objective(flags)
+			if not court_objective.is_empty():return court_objective
 			if windgrass_allowed():return ["Chapter V — The Great Plains","Follow the road into Windgrass Reach",wind.FRONTIER_EXIT]
 			return ["Chapter V — The Great Plains",plains.objective(flags),plains.goal(flags)]
 		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
@@ -2483,6 +2485,8 @@ func nearby_prompt() -> String:
 	if hob_prompt!="":return hob_prompt
 	var unaa_wakes_prompt:String=preload("res://scripts/underroot_unaa_wakes.gd").prompt(self)
 	if unaa_wakes_prompt!="":return unaa_wakes_prompt
+	var court_prompt:String=preload("res://scripts/plains_court_proof.gd").prompt(self)
+	if court_prompt!="":return court_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2579,6 +2583,7 @@ func interact() -> void:
 	if lead!="":
 		navigator_record(lead)
 		return
+	if preload("res://scripts/plains_court_proof.gd").interact(self):return
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
