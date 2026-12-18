@@ -19,6 +19,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
   specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
   pulled kit avg bytes back under the ratchet ledger max.
+- hinterland_interiors batch 1 built AND placed in-room: 12 props,
+  2 resident-trade props each in bramble_cabin/clover_pavilion/
+  oldroot_shrine/moonreed_hut/shellsong_vault/tideglass_lodge
+  (thin hinterland enrichment; lean avg 46.0KB/461 tris). Batch 2
+  next assets slice: Cloudgrove trio aether_windhouse/
+  starweft_lens/nimbus_camp.
 - Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
   rootside_refuge (#99), chimecross_market (#101),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
@@ -33,7 +39,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
   eastern_waystation (#143, Windgrass SE terrace + north roadside),
   cloudgrove_interiors_b2 + sunleaf_satellites (this PR, 24 props
   inside the final 9 rooms).
-  Kit audit 2026-12-18: 317/449 props placed (71%).
+  Kit audit 2026-12-18: 329/461 props placed (71%, after hinterland batch 1).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
@@ -95,8 +101,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   early sky rooms (guild/reeve/netmender batch 2 kit merged #141).
   sunleaf_satellites built for sunleaf_tailor/reedwatch_house/
   amber_seedbank + bramble/sky/fen rootways; batch 2 +
-  sunleaf_satellites placed this PR. Inside audit: 83/83 (100%).
-  Next placement: exterior queue, alternating thin-room enrichment.
+  sunleaf_satellites placed. Inside audit: 83/83 (100%).
+  Thin-room enrichment: hinterland batch 1 placed (6 rooms, above);
+  batch 2 Cloudgrove trio next. Next placement: exterior queue,
+  alternating thin-room enrichment.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit

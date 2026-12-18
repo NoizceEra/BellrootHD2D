@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 61537,
-    "kit_avg_tris_max": 1004,
-    "kit_glb_count_min": 449,
-    "smoke_file_count_min": 369,
-    "total_glb_count_min": 1003
+    "kit_avg_bytes_max": 61132,
+    "kit_avg_tris_max": 990,
+    "kit_glb_count_min": 461,
+    "smoke_file_count_min": 370,
+    "total_glb_count_min": 1015
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -31,10 +31,17 @@
     },
     {
       "date": "2026-12-18",
-      "wave": "foundry/pack-kits-3",
-      "improved": "Packed 6 kits (72 GLBs) via tools/pack_kit_glbs.py (gltfpack -vpf only): sunleaf_satellites (the post-seed regression kit) + wren_epilogue, vfx, plains_outerwatch, underroot_brass, rootside_refuge (substituted: eastern_waystation/cloudgrove_interiors/lantern_bell_family/lebellia_archive/northwatch were packed by #152 while this wave verified). 6946088 -> 3983344 bytes, saved 2962744 (-42.7%); kit_avg_bytes 68136 (ledger max on 5e8a365) -> 61537. Original regression on 1112bc2: 75015 > 74509. Tris/bounds/COLOR_0 asserted identical per file; glb_color_audit 0 failures.",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%",
-      "metrics": "449 kit GLBs, 0 colour failures, 27.63 MB kits (avg 61537 B / 1004 tris), 1003 total GLBs, 369 smoke files"
+      "wave": "ember/foundry-hinterland-interiors",
+      "improved": "Hinterland interiors batch 1: 12 lean props (avg 46.0KB/461 tris) built+placed in 6 thin hinterland rooms; kit avg bytes 66.5->66.0KB; manual interior coverage locked at 100% (83/83, finale #151) and placement coverage at 71% (329/461).",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
+      "metrics": "461 kit GLBs, 0 colour failures, 31.14 MB kits avg 66.0KB/990 tris, 1015 total GLBs, placement 329/461 (71%), interiors 83/83 (100%)"
+    },
+    {
+      "date": "2026-12-18",
+      "wave": "ember/foundry-hinterland-interiors",
+      "improved": "Hinterland interiors batch 1: 12 lean props (avg 46.0KB/461 tris) built+placed in 6 thin hinterland rooms; manual interior coverage locked at 100% (83/83, finale #151) and placement coverage at 71% (329/461).",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
+      "metrics": "461 kit GLBs, 0 colour failures, placement 329/461 (71%), interiors 83/83 (100%)"
     }
   ],
   "main_at_seed": "cba07ca",
@@ -46,8 +53,8 @@
     "dialogue_pct_min": 82,
     "fogwood_draw_calls_max": 1042,
     "fogwood_prims_max": 194322,
-    "interior_coverage_pct_min": 89,
-    "placement_coverage_pct_min": 66,
+    "interior_coverage_pct_min": 100,
+    "placement_coverage_pct_min": 71,
     "png_count_max": 2652,
     "scenes_pct_min": 79
   },
