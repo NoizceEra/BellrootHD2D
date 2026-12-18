@@ -1,9 +1,14 @@
 # Underroot story kit
 
 11 low-poly GLB props in `art/models/underroot_story/`. Built by the Bellroot Asset
-Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placement in
-`scripts/scenery.gd` is pending the foundry coordinator (this kit ships unplaced;
-no scenery edits in this change). Not owner art approval.
+Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placed by
+`scripts/underroot/story_kit_props.gd` (foundry placement batch 1, hooked from
+`scripts/underroot/routes.gd`): perch/planter at the Landing, warm lamp set at
+Rootside Refuge and the Lantern Vault, Hushbell post + chalk-hand switch in
+Hushbell Hollow, Silt Accord table + salamander workbench at the Accord,
+Lumenwater basin on Lumenwater Trail, Brass Archive shelves in the Archive and
+Mnemonic Annex, root lift beside the Archive's sealed root-lift exit, Lantern
+Vault arch in the Vault's north chamber. Not owner art approval.
 
 ## Lore served
 - Underroot lower roots: brass, root moisture and heat, damp stone and moss, and

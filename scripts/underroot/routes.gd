@@ -75,6 +75,7 @@ static func build(id:String,lite:bool)->Node3D:
 		"underroot_vault":node=Vault.build(lite)
 		_:node=Deep.build(id,lite)
 	preload("res://scripts/underroot/regional_art.gd").dress(node,id,lite)
+	preload("res://scripts/underroot/story_kit_props.gd").dress_underroot(node,id,lite)
 	node.position=CENTERS[id]
 	for side in LINKS[id]:
 		var target:String=LINKS[id][side]
