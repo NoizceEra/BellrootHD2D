@@ -106,8 +106,15 @@ func _run() -> void:
 		"ch3 ordered after ch2")
 	for page_id in ch3_keys:
 		var page: Dictionary = Book.page_by_id(page_id)
-		check(str(page.unlock) == ch3_keys[page_id],
-			"ch3 real unlock key " + page_id)
+		if page_id == "ch3_hearing":
+			check(page.unlock == ["lebellia_hearing_spoke_one",
+				"lebellia_hearing_spoke_many"], "ch3 hearing any-side unlock")
+			check(Book.is_unlocked(page,
+				{"chests": ["lebellia_hearing_spoke_one"]}),
+				"ch3 hearing unlocked spoke_one side too")
+		else:
+			check(str(page.unlock) == ch3_keys[page_id],
+				"ch3 real unlock key " + page_id)
 		check(not Book.is_unlocked(page, empty), "ch3 locked pre-beat " + page_id)
 		check(Book.is_unlocked(page, {"chests": [ch3_keys[page_id]]}),
 			"ch3 unlocked by beat " + page_id)

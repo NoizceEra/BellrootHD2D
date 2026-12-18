@@ -82,7 +82,7 @@ const PAGES := [
 		"So the Bellkeeper signed the witness line — not for, not against, just: heard, in full — and Talla read the signature twice.",
 		"Then she lit the queue-rope lantern though the council steps were bright, \"for whoever is still deciding whether to come and ask.\""]},
 	{"id": "ch3_hearing", "chapter": 3, "title": "The Hearing Room",
-		"unlock": "lebellia_hearing_spoke_many", "written": true, "lines": [
+		"unlock": ["lebellia_hearing_spoke_one", "lebellia_hearing_spoke_many"], "written": true, "lines": [
 		"The council benches were fuller than the hour deserved, and Warden Bellin rang the little lectern bell once — not for silence; for attention.",
 		"\"Steward Talla's petition is heard,\" said Bellin. \"It is a good argument. It deserves a good answer, not a loud one.\"",
 		"The Bellkeeper spoke as conscience kept its count — for one calendar or for many, the roads themselves had already given their evidence.",
