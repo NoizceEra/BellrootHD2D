@@ -1,0 +1,259 @@
+{
+  "kit": "lumenwater_silt",
+  "generator": "tools/build_lumenwater_silt.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "lumenwater_channel_segment",
+      "tris": 968,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.44,
+        0.955,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.72,
+        0.0,
+        -1.1
+      ],
+      "bytes": 86004,
+      "description": "Lumenwater channel segment: stone channel with glowing teal water strip and ripple dashes, stone kerbs, root banks, reeds and boulders",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "silt_accord_table",
+      "tris": 980,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.329,
+        1.399,
+        2.34
+      ],
+      "aabb_min_godot": [
+        -1.664,
+        0.0,
+        -1.17
+      ],
+      "bytes": 77420,
+      "description": "Silt Accord table: long table with two facing benches and cushions, blank accord scroll open under a central lumen jar, equal blank books and mugs both sides",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "two_schools_lectern_pair",
+      "tris": 776,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.234,
+        1.626,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.617,
+        0.0,
+        -1.05
+      ],
+      "bytes": 60584,
+      "description": "Two-schools lectern pair facing across a lumen strip: brass/root lectern vs stone/moss lectern, same height, same blank books, neither raised above the other",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "lumen_jar_rack",
+      "tris": 1020,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        2.853,
+        2.245,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.427,
+        0.0,
+        -0.9
+      ],
+      "bytes": 73764,
+      "description": "Lumen jar rack: three root shelves of glowing lumen jars behind brass rails, hanging jars at both ends, empty jar crates below",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "silt_sample_shelves",
+      "tris": 1440,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        2.948,
+        2.65,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.474,
+        0.0,
+        -0.95
+      ],
+      "bytes": 104804,
+      "description": "Silt sample shelves: layered-silt jars with blank labels, core-sample tubes on top, blank ledger, sample sack",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "underroot_waterwheel_small",
+      "tris": 1208,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.113,
+        2.492,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.556,
+        0.0,
+        -1.1
+      ],
+      "bytes": 96372,
+      "description": "Small Underroot waterwheel in a stone channel frame: eight wet paddles, brass axle cap, lumen drips falling into the glowing strip",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "accord_bench_row",
+      "tris": 752,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.62,
+        1.174,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.81,
+        0.0,
+        -0.95
+      ],
+      "bytes": 56608,
+      "description": "Accord bench row: five curved seat slabs with backrests and alternating cushions, lumen jars on stone plinths at both ends",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "lumen_pool_rim",
+      "tris": 1232,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.138,
+        1.195,
+        2.9
+      ],
+      "aabb_min_godot": [
+        -1.569,
+        0.0,
+        -1.45
+      ],
+      "bytes": 105420,
+      "description": "Lumen pool rim: round stone-rimmed pool with glowing surface, rim boulders, stepping stones across, reeds and lumen jars",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "silt_bucket_row",
+      "tris": 1198,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.203,
+        1.79,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.681,
+        -0.025,
+        -0.95
+      ],
+      "bytes": 92276,
+      "description": "Silt bucket row: four buckets heaped with layered silt, shovel stuck in one, sieve, sample jars and spilled silt piles",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "root_pipe_valve",
+      "tris": 1154,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.31,
+        2.35,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.685,
+        0.0,
+        -1.0
+      ],
+      "bytes": 88720,
+      "description": "Root pipe valve: fat root pipe arcing over a lumen drip basin, russet brass valve wheel mid-turn, blank gauge with needle and no markings",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "blank_argument_board",
+      "tris": 692,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        3.043,
+        2.595,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.522,
+        0.0,
+        -0.9
+      ],
+      "bytes": 53232,
+      "description": "Blank argument board: two equal blank columns split by a brass divider, chalk stubs and erasers on both sides equally, nothing written, bench in front",
+      "kit": "lumenwater_silt"
+    },
+    {
+      "id": "chorling_open_perch_lumen",
+      "tris": 1244,
+      "meshes": 1,
+      "materials": [
+        "LumenwaterSiltVertex"
+      ],
+      "size_m": [
+        2.895,
+        2.26,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.468,
+        0.0,
+        -1.1
+      ],
+      "bytes": 104540,
+      "description": "Open Chorling perch over a lumen basin: branch, swing cushion, nest bowl, berry dish, reeds and lumen jar, never caged",
+      "kit": "lumenwater_silt"
+    }
+  ]
+}
