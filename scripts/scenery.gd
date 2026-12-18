@@ -129,6 +129,34 @@ func _icons_placement() -> void:
 	landmark("icons/chorling_perch_emblem", Vector3(20, 0, 20), 1.15, 0.2, 1.0)
 	landmark("icons/garden_wall_gate_emblem", Vector3(-15.5, 0, -12), 1.15, 0.0, 1.0)
 
+## Foundry kits carry all colour in COLOR_0; their GLB material baseColor is
+## white and Godot's glTF import leaves vertex_color_use_as_albedo off, so
+## placed kit props rendered grey/white (owner report 2026-12-18). Every kit
+## material is identical (roughness 0.9, metallic 0, double-sided), so one
+## shared vertex-colour material replaces 300+ imported duplicates: colour
+## fixed for every current/future kit and fewer material state changes.
+static var _vertex_material: StandardMaterial3D
+static var _vertex_fade_material: StandardMaterial3D
+
+static func vertex_material(fade: bool) -> StandardMaterial3D:
+	if fade and _vertex_fade_material != null:
+		return _vertex_fade_material
+	if not fade and _vertex_material != null:
+		return _vertex_material
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.9
+	m.metallic = 0.0
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if fade:
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		m.distance_fade_min_distance = 14.0
+		m.distance_fade_max_distance = 18.0
+		_vertex_fade_material = m
+	else:
+		_vertex_material = m
+	return m
+
 func mesh_of(id: String) -> Mesh:
 	if not meshes.has(id):
 		var path:="res://art/inner_environment/%s.glb"%id if id.begins_with("field_") else "res://art/models/%s.glb"%id
@@ -140,7 +168,12 @@ func mesh_of(id: String) -> Mesh:
 			var material:=ShaderMaterial.new()
 			material.shader=preload("res://shaders/capital_species_3d.gdshader")
 			(meshes[id] as Mesh).surface_set_material(0,material)
-		if (meshes[id] as Mesh).get_aabb().end.y > 1.6:
+		var tall: bool = (meshes[id] as Mesh).get_aabb().end.y > 1.6
+		for s in (meshes[id] as Mesh).get_surface_count():
+			var colours: PackedColorArray = (meshes[id] as Mesh).surface_get_arrays(s)[Mesh.ARRAY_COLOR]
+			if not colours.is_empty() and (meshes[id] as Mesh).surface_get_material(s) is BaseMaterial3D:
+				(meshes[id] as Mesh).surface_set_material(s, vertex_material(tall))
+		if tall:
 			see_through(meshes[id])
 	return meshes[id]
 
@@ -247,6 +280,11 @@ func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> Me
 	mi.position = at
 	mi.scale = Vector3.ONE * s
 	mi.rotation.y = yaw
+	if id.contains("/"):
+		# Kit landmarks are local dressing: cull beyond the streamed-scenery
+		# radius instead of drawing every placed kit across the whole map.
+		mi.visibility_range_end = 58.0
+		mi.visibility_range_end_margin = 6.0
 	world.add_child(mi)
 	if block > 0.0:
 		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block))
