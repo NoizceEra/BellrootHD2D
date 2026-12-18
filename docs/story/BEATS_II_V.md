@@ -105,3 +105,15 @@ Each pair of witnesses agrees on what they saw and disagrees on what it means. N
 - Every cabal clue is a small oddity, never an ambush.
 - Nobody is a villain because of their species.
 - Every companion is told to the player as a person first.
+
+---
+
+## Owner decisions, rounds 9-16 (17 December 2026)
+Full wording in [DECISIONS.md](../DECISIONS.md). These supersede any beat above they contradict.
+- **Chapter I to II:** a turtle hatchling is lost in Chimecross; returning it opens the wall. The Quiet Chorus hides the owls' secrets. Orra is Pebble's grandparent.
+- **Cloudgrove:** the owls believed they were protecting the frogs, and some were ordered by the Court of Listeners to keep silent. The companion is a young wayfinder who wants to see the world below.
+- **Lebellia:** Talla's petition is the whole "Unison". The hearing changes only a cosmetic echo. Rook is a young apprentice archivist and a thief going straight.
+- **Underroot:** the Hollow Hand wants the machines for itself. UNAA-XII is gentle, precise and endlessly curious. Marl is a warm refuge-keeper and a cheerful Makers engineer.
+- **Great Plains:** the Court of Listeners is owls and foxes together. Rowan is a scout, Sedge's apprentice and friendly with the Court, guarding the hero on later adventures. Sedge is alive, his lantern lit, gone further east.
+- **Finale:** come out of Underroot into open sky, cross a long bridge defending it in waves with Chorlings and companions. The bridge is ancient technology that wakes, and from it you see other trees and floating realms. Cabal rivals (one each, met 2-3 times) join as allies. Hopeful horizon, nothing explained. Free roam afterwards.
+- **Across all chapters:** Chorlings change by chapter (hear and show on the map, a small cooldown ability, a guide's commentary); older ones swap in at any lantern. Companions swap freely at inns and lanterns. Wren's letters wait in inn mailboxes. Six narrated picture-book pages per chapter.
