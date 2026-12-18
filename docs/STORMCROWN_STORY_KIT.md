@@ -1,8 +1,7 @@
 # Storm Crown story kit
 
 10 low-poly GLB props in `art/models/stormcrown_story/`. Built by the Bellroot Asset
-Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placement pending
-coordinator in `scripts/scenery.gd` — this kit deliberately does not edit it.
+Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placed by the coordinator in `scripts/scenery.gd` (`_stormcrown_story()`, called from `_storm()`).
 Not owner art approval.
 
 ## Lore served
