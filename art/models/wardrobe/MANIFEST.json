@@ -1,0 +1,259 @@
+{
+  "kit": "wardrobe",
+  "generator": "tools/build_wardrobe.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "cloak_rack_bell_trim",
+      "tris": 992,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.9,
+        1.91,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.95
+      ],
+      "bytes": 94336,
+      "description": "Cloak rack with three bell-trim cloaks on hangers, folded spares in a crate",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "hat_stand_wide_brim",
+      "tris": 1236,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.7,
+        2.08,
+        1.758
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 101924,
+      "description": "Hat stand with five wide-brim hats on peg arms, one resting on the rug, hatbox beside",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "scarf_carousel",
+      "tris": 960,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.8,
+        1.95,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 78012,
+      "description": "Scarf carousel: brass ring of six striped scarves with fringe, yarn balls below",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "boot_pair_display",
+      "tris": 1408,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.9,
+        1.308,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.95
+      ],
+      "bytes": 109576,
+      "description": "Two-tier boot display with five pairs of cuffed boots",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "glove_tree",
+      "tris": 1020,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.7,
+        1.921,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 84628,
+      "description": "Glove tree: potted little tree with five gloves on its branches",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "apron_rail",
+      "tris": 636,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.906,
+        1.845,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.95
+      ],
+      "bytes": 52440,
+      "description": "Apron rail with three pocket aprons, utensil crock and folded linens",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "festival_sash_stand",
+      "tris": 774,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.9,
+        1.8,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.95
+      ],
+      "bytes": 64156,
+      "description": "Festival sash stand: four tasseled sashes under bunting, ribbon basket below",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "rain_cape_stand",
+      "tris": 752,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.947,
+        1.82,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.997,
+        0.0,
+        -0.95
+      ],
+      "bytes": 65276,
+      "description": "Rain cape stand with three hooded capes, closed umbrella and drip bucket",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "mitten_basket",
+      "tris": 848,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.855,
+        1.149,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        -0.005,
+        -0.9
+      ],
+      "bytes": 76636,
+      "description": "Mitten basket: handled basket heaped with five mittens, spares and yarn beside",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "belt_coil_display",
+      "tris": 1076,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.9,
+        0.935,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.95
+      ],
+      "bytes": 89436,
+      "description": "Belt display table: four coiled belts with buckles, three hanging over the edge",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "shawl_frame",
+      "tris": 552,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.9,
+        1.72,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.95
+      ],
+      "bytes": 47184,
+      "description": "Shawl A-frame with three fringed triangular shawls and a crate of folded shawls",
+      "kit": "wardrobe"
+    },
+    {
+      "id": "chorling_cloak_perch",
+      "tris": 1064,
+      "meshes": 1,
+      "materials": [
+        "WardrobeVertex"
+      ],
+      "size_m": [
+        1.735,
+        1.43,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.8,
+        0.0,
+        -0.8
+      ],
+      "bytes": 102332,
+      "description": "Chorling cloak perch: open branch perch and cushion nest beside a rail of three tiny cloaks, never caged",
+      "kit": "wardrobe"
+    }
+  ]
+}
