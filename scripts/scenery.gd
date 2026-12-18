@@ -36,6 +36,7 @@ func build(w: Node3D, important: Array) -> void:
 	_willowmere_story()
 	_lantern_chorling_placement()
 	_witness_regions()
+	_icons_placement()
 	_inner_heritage()
 
 ## Lantern/bell family (#62) + Chorling habitats (#63) placement, coordinator-serialized.
@@ -104,6 +105,29 @@ func _witness_regions() -> void:
 	# The Silent Root clearing (x 230-290, z 0-50, road z~36-38, cross x~260-266)
 	landmark("witness_regions/silent_root_hushed_bell_frame", Vector3(248, 0, 14), 1.2, 0.1, 1.0)
 	landmark("witness_regions/silent_root_listening_bench", Vector3(252.5, 0, 17.5), 1.15, -0.15, 0.0)
+
+## Icons kit (#78, art/models/icons, docs/ICONS_KIT.md): 12 waymarker emblem
+## stands placed spread across regions so no village frame gains more than
+## ~2 draw calls (C04.8); each prop is 1 mesh / 1 material, ~0.85-1.2k tris.
+## Chain of whispers in order (frog pond -> turtle ferry -> owl watch ->
+## rat post -> salamander spring -> fox trail), bell at the Chimecross east
+## entry, cabal hints sparingly where a player lingers (hints only, no
+## reveal), open Chorling perch by the feeding bowl, garden gate by the
+## garden wall. Tall pieces north of their road or well south of it so they
+## never hide the road/camera line; plinth colliders only, scale 1.1-1.2.
+func _icons_placement() -> void:
+	landmark("icons/bell_emblem_stand", Vector3(6, 0, -7), 1.2, 0.0, 1.0)
+	landmark("icons/frog_waymarker_emblem", Vector3(-6.5, 0, 14), 1.15, 0.15, 1.0)
+	landmark("icons/turtle_ferry_emblem", Vector3(149, 0, -44.5), 1.15, -0.1, 1.0)
+	landmark("icons/owl_watch_emblem", Vector3(75, 0, -44), 1.15, 0.1, 1.0)
+	landmark("icons/rat_post_emblem", Vector3(124, 0, 28), 1.15, -0.15, 1.0)
+	landmark("icons/salamander_spring_emblem", Vector3(62, 0, 27.5), 1.15, 0.1, 1.0)
+	landmark("icons/fox_trail_emblem", Vector3(74, 0, -28), 1.15, -0.2, 1.0)
+	landmark("icons/moss_bell_emblem", Vector3(58, 0, -47.5), 1.1, 0.1, 1.0)
+	landmark("icons/chalk_hand_emblem", Vector3(258, 0, 27), 1.1, -0.1, 1.0)
+	landmark("icons/ring_of_ears_seal_emblem", Vector3(238, 0, -44), 1.1, 0.1, 1.0)
+	landmark("icons/chorling_perch_emblem", Vector3(20, 0, 20), 1.15, 0.2, 1.0)
+	landmark("icons/garden_wall_gate_emblem", Vector3(-15.5, 0, -12), 1.15, 0.0, 1.0)
 
 func mesh_of(id: String) -> Mesh:
 	if not meshes.has(id):

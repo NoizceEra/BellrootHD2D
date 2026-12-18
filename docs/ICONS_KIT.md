@@ -3,8 +3,10 @@
 12 low-poly GLB emblem props in `art/models/icons/` — large readable
 waymarker emblems on rug/plinth stands (1.8 m footprint, ~2.05 m tall).
 Built by the Bellroot Asset Foundry (autonomous asset cycle, owner-approved
-2026-12-17). Placement in `scripts/scenery.gd` is pending the foundry
-coordinator (this kit ships unplaced; no scenery edits in this change).
+2026-12-17). Placed in `scripts/scenery.gd` (`_icons_placement`): all 12 spread across
+regions (chain of whispers in order, bell at Chimecross east entry, cabal
+hints sparingly, open Chorling perch, garden gate by the garden wall),
+tall pieces north of their road, plinth colliders, scale 1.1-1.2.
 Not owner art approval.
 
 ## Lore served
@@ -63,6 +65,4 @@ not emission.
 `tools/icons_assets_smoke.gd` loads every GLB in the manifest and checks
 mesh/material counts, tris vs manifest and budget, AABB vs manifest, base
 pivot. Run after `godot --headless --path . --import`.
-Godot import/smoke/check-only PENDING coordinator serialized verification
-(not run in this slice, per efficiency cap). Blender asserts, prune and
-trimesh checks passed; see the PR body.
+Godot import, icons smoke and full selftest run at placement (see PR body).
