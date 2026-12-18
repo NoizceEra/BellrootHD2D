@@ -383,6 +383,23 @@ func _storm() -> void:
 	flora("flowers_gold", 130, area, 0.7, 1.1)
 	flora("flowers_blue", 130, area, 0.7, 1.1)
 	flora("fern", 110, area, 0.7, 1.1)
+	_stormcrown_story(area)
+
+## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
+## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
+## (x~80-82.5), observatories and the camera line; colliders on landmarks only.
+func _stormcrown_story(area: Rect2) -> void:
+	landmark("stormcrown_story/thunder_toll_shrine", Vector3(96, 0, -45), 1.25, 0.0, 1.2)
+	landmark("stormcrown_story/lightning_rod_cluster", Vector3(85, 0, -44), 1.2, 0.2, 1.0)
+	landmark("stormcrown_story/storm_bell_post", Vector3(107, 0, -45), 1.2, -0.15, 0.7)
+	landmark("stormcrown_story/storm_bell_post", Vector3(89, 0, 28), 1.15, 0.1, 0.7)
+	landmark("stormcrown_story/observatory_dish_small", Vector3(98, 0, -26), 1.2, -0.3, 1.0)
+	landmark("stormcrown_story/sky_anchor_rock", Vector3(104, 0, -24), 1.2, 0.25, 1.0)
+	landmark("stormcrown_story/wind_vane_post", Vector3(88, 0, -18), 1.2, 0.0, 0.6)
+	landmark("stormcrown_story/cog_marker", Vector3(86, 0, -8), 1.2, 0.15, 0.7)
+	landmark("stormcrown_story/rain_chain_barrel", Vector3(93, 0, 12), 1.15, -0.1, 0.9)
+	grove("stormcrown_story/charged_stone", 7, area, 1.0, 1.25, 0.7)
+	grove("stormcrown_story/storm_cairn", 7, area, 1.0, 1.2, 0.6)
 
 ## Parched gardens around the tower, waiting for rain.
 func _tower_yard() -> void:
