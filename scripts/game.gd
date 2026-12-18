@@ -2391,6 +2391,8 @@ func nearby_prompt() -> String:
 	if garden_prompt!="":return garden_prompt
 	var pebble_prompt:String=preload("res://scripts/pebble_return.gd").prompt(self)
 	if pebble_prompt!="":return pebble_prompt
+	var fogwood_prompt:String=preload("res://scripts/fogwood_clues.gd").prompt(self)
+	if fogwood_prompt!="":return fogwood_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2491,6 +2493,7 @@ func interact() -> void:
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
 	if preload("res://scripts/pebble_return.gd").interact(self):return
+	if preload("res://scripts/fogwood_clues.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
