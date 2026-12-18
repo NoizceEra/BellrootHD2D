@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 49168,
-    "kit_avg_tris_max": 974,
-    "kit_glb_count_min": 497,
-    "smoke_file_count_min": 378,
-    "total_glb_count_min": 1051
+    "kit_avg_bytes_max": 49052,
+    "kit_avg_tris_max": 972,
+    "kit_glb_count_min": 509,
+    "smoke_file_count_min": 382,
+    "total_glb_count_min": 1063
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -63,6 +63,13 @@
       "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
       "metrics": "497 kit GLBs/43 kits all packed, 0 colour failures, 24.44 MB kits avg 48.0KB/974 tris, 1051 total GLBs, 378 smoke files",
       "wave": "opt/batch-pack-5-draw-cull"
+    },
+    {
+      "date": "2026-12-18",
+      "wave": "foundry 16:00 placement+rimeshelf-batch2",
+      "improved": "Placement coverage (ratchet weakest foundry-actionable): stormcrown_batch2 placed (Ember #172, kit audit 389/497=78%); duplicate foundry placement #173 closed. Rimeshelf batch2 12 props packed at build -40.7% avg 892 tris/44.3KB so averages improve with new content.",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; opt batch-pack-5 + 58m cull #171 landed, re-measure pending), then systems, then placement",
+      "metrics": "509 kit GLBs avg 47.9KB/972 tris, 0 colour failures, 1063 total GLBs, 382 smoke files, ratchet holds"
     }
   ],
   "main_at_seed": "cba07ca",
