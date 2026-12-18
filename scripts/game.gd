@@ -16,6 +16,7 @@ const Gamepad := preload("res://scripts/gamepad.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Chorling := preload("res://scripts/chorling.gd")
 const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
+const ChorlingGuide := preload("res://scripts/chorling_guide.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
 const Murmur := preload("res://scripts/murmur.gd")
 const Town := preload("res://scripts/town.gd")
@@ -460,6 +461,13 @@ func select_chorling(id: String) -> bool:
 		return _deny("Companion selection could not be saved")
 	sfx.play("ui")
 	hud.toast("Companion resting" if id == "" else "%s is following you" % Data.CHORLINGS[id].name)
+	if id != "":
+		# Chapter guide commentary (backlog #45): the road-friend who
+		# chose to walk with you says what it hears at this chapter.
+		# Read-only derivation from existing beat keys; toast above
+		# keeps its exact semantics.
+		hud.banner("%s walks with you" % Data.CHORLINGS[id].name,
+			ChorlingGuide.guide_line(id, ChorlingGuide.chapter_stage(flags)))
 	return true
 
 # Local service actions are disallowed in authoritative shared play and during combat.
