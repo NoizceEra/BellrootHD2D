@@ -384,6 +384,7 @@ func _chimecross() -> void:
 			world._collider(at + Vector3(x, 0.5, 0), Vector3(0.3, 1, 0.3))
 		world._light(at + Vector3(0, 2.0, 0.4), Color("ffc98a"), 1.2, 4.5, false)
 	_chimecross_story()
+	_chimecross_market()
 
 ## Warm farmland: golden and fruit boughs, a windmill, drifts of flowers.
 func _orchard() -> void:
@@ -498,6 +499,50 @@ func _chimecross_story() -> void:
 	landmark("chimecross_story/route_map_table", Vector3(-9, 0, 7.5), 1.15, 0.15, 0.9)
 	grove("chimecross_story/dewberry_bush", 8, Rect2(-22, -12, 18, 30), 1.0, 1.3, 0.6)
 	flora("chimecross_story/cracked_earth_mound", 12, Rect2(-6, 10, 12, 12), 1.0, 1.35)
+
+## Chimecross Market & Harvest kit (art/models/chimecross_market,
+## docs/CHIMECROSS_MARKET_KIT.md): market green south/west of the cobbled
+## square, harvest pieces by the north garden wall. Stall/jam/flower
+## carts ring the green off the road line (middle road z~1.2, west cobble
+## path z~1.2), pepper arch at the green's west entrance, lantern poles
+## on the south way out, well at the green's south-east edge, bread oven
+## behind the square by the north houses, rain barrel under the south-west
+## cottage eave, notice board on the west path's north side, Chorling
+## perch out of the walkway, harvest cart + scarecrow toward the garden
+## plots. Spawn/square centre, bell post, gates, houses, NPC routes
+## (farmer/brewer/merchant/gatherer) and existing story props stay clear;
+## colliders on landmarks only, arch/poles collide on feet only.
+## Kit landmarks cull at 58 m, shared vertex-colour material, no new
+## lights: 12 draw calls only near the village (C04.7/C04.8).
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const CHIMECROSS_MARKET_PLAN := [
+	["bell_pepper_garland_arch", -5.5, 5.2, 1.15, 0.0, -1.0],
+	["market_stall_canopy_crates", -7.0, 10.5, 1.15, 0.25, 1.6],
+	["dewberry_jam_stand", -11.5, 5.0, 1.15, -0.2, 1.4],
+	["flower_cart_umbrella", 4.9, 7.8, 1.15, -0.3, 1.4],
+	["lantern_string_market_poles", 0.5, 10.8, 1.15, 0.0, -1.0],
+	["village_well_bucket", 3.8, 11.8, 1.15, 0.1, 1.3],
+	["bread_oven_outdoor", -4.2, -9.6, 1.15, 0.0, 1.4],
+	["rain_barrel_gutter_spout", -15.0, 10.8, 1.1, 0.15, 0.9],
+	["notice_board_blank_ribbons", -11.0, -1.1, 1.1, 0.1, 0.7],
+	["chorling_market_perch", -2.5, 12.2, 1.1, -0.15, 0.9],
+	["harvest_cart_wheelbarrow", -11.5, -13.8, 1.15, 0.3, 1.2],
+	["harvest_scarecrow_friendly", -17.0, -12.8, 1.15, -0.1, 0.8],
+]
+
+func _chimecross_market() -> void:
+	for row in CHIMECROSS_MARKET_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("chimecross_market/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		if block < 0.0:
+			# Arch / lantern poles: colliders on the two feet only.
+			var feet: float = 1.45 if row[0] == "bell_pepper_garland_arch" else 1.7
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * feet, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
 
 
 ## Fogwood wave 1 kit (art/models/fogwood_wave1, docs/FOGWOOD_ASSET_KIT_WAVE1.md):

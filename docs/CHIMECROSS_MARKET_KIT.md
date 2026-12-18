@@ -4,10 +4,15 @@
 `art/models/chimecross_market/` for Chapter I: the Chimecross market
 square and harvest life in the village's fixed gentle rain. Built by
 the Bellroot Asset Foundry (Ember assets lane, owner blanket authority
-2026-12-18). Ships UNPLACED: placement in `scripts/scenery.gd` is the
-foundry coordinator's serialized step (no scenery edits in this change,
-per C04.8 — no new decoration raising village draw calls until placed
-deliberately). Not owner art approval. Does not duplicate the
+2026-12-18). PLACED 2026-12-18 (placement lane): all 12 props in
+`scripts/scenery.gd` CHIMECROSS_MARKET_PLAN — market green south/west
+of the cobbled square, harvest cart + scarecrow by the north garden
+wall, bread oven behind the square, rain barrel under the south-west
+cottage eave, notice board on the west path. Kit landmarks cull at
+58 m, shared vertex-colour material, no new lights (C04.7/C04.8);
+colliders on landmarks, arch/lantern poles on feet only. Smoke:
+`tools/chimecross_market_placement_smoke.gd` 429/0; shot tool
+`tools/chimecross_market_shot.gd`. Not owner art approval. Does not duplicate the
 `chimecross_story` / `chimecross_interiors` kits.
 
 ## Lore / use served
