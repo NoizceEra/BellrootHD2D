@@ -2393,6 +2393,8 @@ func nearby_prompt() -> String:
 	if pebble_prompt!="":return pebble_prompt
 	var fogwood_prompt:String=preload("res://scripts/fogwood_clues.gd").prompt(self)
 	if fogwood_prompt!="":return fogwood_prompt
+	var shrine_prompt:String=preload("res://scripts/guardian_shrines.gd").prompt(self)
+	if shrine_prompt!="":return shrine_prompt
 	var mailbox_prompt:String=preload("res://scripts/inn_mailbox.gd").prompt(self)
 	if mailbox_prompt!="":return mailbox_prompt
 	var tansy_prompt:String=preload("res://scripts/tansy_rain_return.gd").prompt(self)
@@ -2498,6 +2500,7 @@ func interact() -> void:
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
 	if preload("res://scripts/pebble_return.gd").interact(self):return
 	if preload("res://scripts/fogwood_clues.gd").interact(self):return
+	if preload("res://scripts/guardian_shrines.gd").interact(self):return
 	if preload("res://scripts/inn_mailbox.gd").interact(self):return
 	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
