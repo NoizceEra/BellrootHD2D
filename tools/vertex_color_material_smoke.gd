@@ -88,6 +88,33 @@ func _init() -> void:
 			print(id, " surface ", s, " material=", mat, " vertex_albedo=", uses_vertex,
 				" albedo=", (mat as BaseMaterial3D).albedo_color if mat is BaseMaterial3D else "shader")
 			check(uses_vertex, id + " surface %d material uses vertex colour as albedo" % s)
+	# Environment pack 1 (opt/pack-environment-1): shipped non-kit COLOR_0
+	# dirs packed with gltfpack -vpf; colour + AABB must survive import.
+	for path in [
+		"res://art/royal_architecture/facade_archive.glb",
+		"res://art/capital_environment/plaza_fountain.glb",
+		"res://art/hinterland_environment/district_root_bell.glb",
+		"res://art/hospitality/lantern_pair.glb",
+	]:
+		var scene := load(path) as PackedScene
+		check(scene != null, path + " loads")
+		if scene == null:
+			continue
+		var inst := scene.instantiate()
+		for mi in inst.find_children("*", "MeshInstance3D", true, false):
+			var m: Mesh = (mi as MeshInstance3D).mesh
+			check(m.get_aabb().size.length() > 0.05, path + " AABB sane")
+			for surf in m.get_surface_count():
+				var cols: Variant = m.surface_get_arrays(surf)[Mesh.ARRAY_COLOR]
+				check(cols != null and not cols.is_empty(), path + " COLOR_0 present")
+				var varied := false
+				if cols != null:
+					for c in cols:
+						if c.r < 0.98 or c.g < 0.98 or c.b < 0.98:
+							varied = true
+							break
+				check(varied, path + " colour not all white")
+		inst.free()
 	# Draw-call ratchet: every placed-prop path range-culls at 58 m.
 	var host := Node3D.new()
 	get_root().add_child(host)

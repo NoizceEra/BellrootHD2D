@@ -56,8 +56,22 @@ def summary(gltf):
     return tris, bounds, has_color
 
 
+def already_packed(gltf):
+    """Packed form: COLOR_0 stored as normalized ubytes (5121)."""
+    for mesh in gltf.get("meshes", []):
+        for prim in mesh.get("primitives", []):
+            acc = gltf["accessors"][prim["attributes"]["COLOR_0"]]
+            if acc["componentType"] != 5121:
+                return False
+    return True
+
+
 def pack_one(path, gltfpack):
     before, _ = read_glb(path)
+    if already_packed(before):
+        size = Path(path).stat().st_size
+        print("%s already packed, skipped" % path)
+        return size, size
     tris0, bounds0, color0 = summary(before)
     size0 = Path(path).stat().st_size
     with tempfile.NamedTemporaryFile(suffix=".glb", delete=False) as tmp:
@@ -80,6 +94,15 @@ def pack_one(path, gltfpack):
                              if e != "KHR_mesh_quantization"]
                 if not gltf[key]:
                     del gltf[key]
+        def norm(o):
+            if isinstance(o, float):
+                return round(o, 6)
+            if isinstance(o, dict):
+                return {k: norm(v) for k, v in o.items()}
+            if isinstance(o, list):
+                return [norm(v) for v in o]
+            return o
+        assert norm(gltf.get("materials")) == norm(before.get("materials")), path
         tris1, bounds1, color1 = summary(gltf)
         assert tris0 == tris1, (path, tris0, tris1)
         assert color0 == color1 and color1, path
@@ -100,7 +123,13 @@ def main():
     total0 = total1 = 0
     for arg in sys.argv[1:]:
         for glb in sorted(Path(arg).glob("*.glb")):
-            s0, s1 = pack_one(glb, gltfpack)
+            try:
+                s0, s1 = pack_one(glb, gltfpack)
+            except AssertionError as e:
+                # e.g. gltfpack would drop degenerate tris: leave the
+                # original untouched rather than change geometry.
+                print("SKIP (assert) %s" % (e,))
+                s0 = s1 = glb.stat().st_size
             total0 += s0
             total1 += s1
     print("TOTAL %d -> %d bytes (-%.1f%%)" % (total0, total1,

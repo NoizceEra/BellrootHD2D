@@ -192,3 +192,22 @@ Note: hinterland_environment_smoke fails 3 HERITAGE district models
 on main too (pre-existing, verified by stashing this wave's scripts).
 Next: texture payload audit (PNG .ctex dominates PCK), per-region
 draw-call capture, landmark instancing for repeats.
+
+## Environment pack 1 (2026-12-18 16:45 MST wave, opt/pack-environment-1)
+
+Kits were all packed, but ~380 shipped non-kit COLOR_0 GLBs (~27 MB,
+environment/architecture dirs) had never been packed. Packed the six
+largest dirs (royal_architecture, capital_environment, royal_interiors,
+hospitality, hinterland_environment, hospitality_architecture):
+87 GLBs 8,502,900 -> 4,186,608 bytes (-50.8%, -4.32 MB); tris/bounds/
+COLOR_0/materials asserted identical per file. 36 GLBs skipped untouched:
+gltfpack would drop degenerate tris (geometry change, e.g. hospitality
+inn_* 1216->1078) — packer now skips assert failures instead of aborting,
+is idempotent (already-packed COLOR_0 ubyte detection), and asserts
+materials preserved. Colour audit: 44 kits, 509 GLB, 0 failures (incl.
+new rimeshelf batch 2). Colour smoke extended to packed environment
+props. Remaining unpacked shipped COLOR_0 dirs (~15 MB: storybook_*,
+willowmere_*, outer/inner_environment, sky_isles, cloudgrove_*,
+cloudfall_gardens, celestial_kingdom, etc.) continue a few per wave;
+skinned cloudgrove_scholars and web-excluded capital_species_3d excluded.
+Draw calls remain weakest (Fogwood 1042 vs 400; re-measure pending).
