@@ -2433,6 +2433,8 @@ func nearby_prompt() -> String:
 	if petition_prompt!="":return petition_prompt
 	var hearing_prompt:String=preload("res://scripts/lebellia_hearing.gd").prompt(self)
 	if hearing_prompt!="":return hearing_prompt
+	var ledger_prompt:String=preload("res://scripts/lebellia_ledger.gd").prompt(self)
+	if ledger_prompt!="":return ledger_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2549,6 +2551,7 @@ func interact() -> void:
 	if preload("res://scripts/orra_ask.gd").interact(self):return
 	if preload("res://scripts/lebellia_petition.gd").interact(self):return
 	if preload("res://scripts/lebellia_hearing.gd").interact(self):return
+	if preload("res://scripts/lebellia_ledger.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
