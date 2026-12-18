@@ -306,7 +306,9 @@ func _environment() -> void:
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.08
 	env.glow_hdr_threshold = 1.0
-	env.ssao_enabled = not Lite.on()
+	# Compatibility (web) has no SSAO or volumetric fog; asking for them there
+	# is at best ignored, so gate both the same way.
+	env.ssao_enabled = not Lite.on() and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	env.volumetric_fog_enabled = not Lite.on() and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	env.volumetric_fog_density = 0.008
 	env.volumetric_fog_albedo = Color("8f93c4")
@@ -615,15 +617,18 @@ func _tufts() -> void:
 		mm.mesh = set_[0]
 		mm.instance_count = Lite.particles(set_[2],600)
 		var placed := 0
-		while placed < set_[2]:
+		# Place only the instances that exist: Lite used to rejection-sample
+		# all 2600 positions and discard 2000, paying full startup cost.
+		while placed < mm.instance_count:
 			var at := Vector3(rng.randf_range(-23.0, 6.0), 0.1, rng.randf_range(-21.5, 21.5))
 			if (absf(at.x) < 4.7 and at.z > -3.2 and at.z < 4.2) or absf(at.x - Biome.river_x(at.z)) < 1.2 or (absf(at.x) < 1.1 and at.z > 3) or absf(at.z - 1.2) < 1.0 :
 				continue
 			var t:=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), at)
-			if placed<mm.instance_count:
-				mm.set_instance_transform(placed,t)
+			mm.set_instance_transform(placed,t)
 			placed += 1
 		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "VillageTufts"
+		mmi.set_meta("placed_instances", placed)  # headless RS keeps no multimesh buffer to read back
 		mmi.multimesh = mm
 		mmi.material_override = set_[1]
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -856,8 +861,10 @@ func _update_weather(delta: float) -> void:
 
 func _camera() -> void:
 	camera.fov = 30.0
-	cam_attr.dof_blur_far_enabled = not Lite.on()
-	cam_attr.dof_blur_near_enabled = not Lite.on()
+	# CameraAttributes blur does nothing in Compatibility; web_dof.gd fakes it there.
+	var dof := not Lite.on() and RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	cam_attr.dof_blur_far_enabled = dof
+	cam_attr.dof_blur_near_enabled = dof
 	cam_attr.dof_blur_amount = 0.07
 	camera.attributes = cam_attr
 	add_child(camera)
