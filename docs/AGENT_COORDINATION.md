@@ -37,7 +37,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   (tools/export_filter_audit.py, 25 effects/13.6MiB); 11 dead ambience OGGs
   excluded (2.36MiB). rootwild (151/0) + lebellia_arrival_film (16/16)
   repaired; scenery.mesh_of null-colour guard (was 33 SCRIPT ERRORs/run).
-  Next QA: sky_isles_smoke status, texture compression.
+  sky_isles repaired (724/0): story-kit hook (#56) wrapper was unknown to
+  the smoke (budget 7/14, story branch 6 lite/12 std rim props); Dec 17
+  satellite failures were a separate real bug already fixed in 0725389d.
+  Next QA: texture compression for essential payload.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
