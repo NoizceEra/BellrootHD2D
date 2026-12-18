@@ -1,0 +1,250 @@
+{
+  "kit": "underroot_story",
+  "generator": "tools/build_underroot_story.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "hushbell_lantern_post",
+      "tris": 792,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        1.666,
+        2.274,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.816,
+        0.0,
+        -0.8
+      ],
+      "bytes": 63696,
+      "description": "Hushbell post: moss-muffled brass bell beside a warm lamp on a root post",
+      "kit": "underroot_story",
+      "bytes_before_purify": 76748
+    },
+    {
+      "id": "chalk_hand_switch",
+      "tris": 708,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        1.7,
+        2.02,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 60564,
+      "description": "Dark brass switch panel with one small Hollow Hand chalk hand (clue only)",
+      "kit": "underroot_story",
+      "bytes_before_purify": 73028
+    },
+    {
+      "id": "brass_archive_shelf",
+      "tris": 1322,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        2.1,
+        2.615,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        0.0,
+        -1.05
+      ],
+      "bytes": 100576,
+      "description": "Brass Archive root-and-brass shelves of scrolls and unlabelled ledgers",
+      "kit": "underroot_story",
+      "bytes_before_purify": 121116
+    },
+    {
+      "id": "lantern_vault_cluster",
+      "tris": 1444,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        2.699,
+        2.658,
+        2.5
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -1.25
+      ],
+      "bytes": 114208,
+      "description": "Lantern Vault root arch of kept lanterns over a stepping-stone route",
+      "kit": "underroot_story",
+      "bytes_before_purify": 137616
+    },
+    {
+      "id": "refuge_warm_lamp_set",
+      "tris": 1140,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        2.648,
+        1.824,
+        2.5
+      ],
+      "aabb_min_godot": [
+        -1.324,
+        0.0,
+        -1.25
+      ],
+      "bytes": 87504,
+      "description": "Rootside Refuge low table, cushions, mugs and warm lamps nobody lit",
+      "kit": "underroot_story",
+      "bytes_before_purify": 105388
+    },
+    {
+      "id": "lumenwater_basin",
+      "tris": 964,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        2.0,
+        1.768,
+        2.152
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        0.0,
+        -1.0
+      ],
+      "bytes": 81016,
+      "description": "Lumenwater basin glowing under a dripping root spout",
+      "kit": "underroot_story",
+      "bytes_before_purify": 97700
+    },
+    {
+      "id": "root_lift_platform",
+      "tris": 1294,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        2.357,
+        2.475,
+        2.268
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        0.0,
+        -1.168
+      ],
+      "bytes": 100404,
+      "description": "Root lift platform slung between root posts with brass pulleys and rope",
+      "kit": "underroot_story",
+      "bytes_before_purify": 120944
+    },
+    {
+      "id": "silt_accord_table",
+      "tris": 1076,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        3.03,
+        1.329,
+        2.104
+      ],
+      "aabb_min_godot": [
+        -1.515,
+        0.0,
+        -1.054
+      ],
+      "bytes": 83544,
+      "description": "Silt Accord round table with unlabelled silt map, two seats and two cups",
+      "kit": "underroot_story",
+      "bytes_before_purify": 100624
+    },
+    {
+      "id": "cream_gold_flower_planter",
+      "tris": 1464,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        1.9,
+        1.433,
+        1.907
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.957
+      ],
+      "bytes": 120844,
+      "description": "Cream-and-gold flowers in a brass-ringed root planter",
+      "kit": "underroot_story",
+      "bytes_before_purify": 145692
+    },
+    {
+      "id": "salamander_workbench",
+      "tris": 1438,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        2.2,
+        1.985,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        0.0,
+        -1.1
+      ],
+      "bytes": 117400,
+      "description": "Salamander workbench with ancient-machine parts, small tools and lamplight",
+      "kit": "underroot_story",
+      "bytes_before_purify": 141520
+    },
+    {
+      "id": "chorling_warm_note_perch",
+      "tris": 876,
+      "meshes": 1,
+      "materials": [
+        "UnderrootStoryVertex"
+      ],
+      "size_m": [
+        1.9,
+        2.009,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.95
+      ],
+      "bytes": 73496,
+      "description": "Open Chorling warm-note perch with cushion, lamp and pinned notes, never caged",
+      "kit": "underroot_story",
+      "bytes_before_purify": 88612
+    }
+  ],
+  "purify": "gltf-transform prune each GLB (unused UV accessor removed; COLOR_0 + single material verified); gltfpack skipped per policy (KHR_mesh_quantization unverified on Godot 4.7.2)"
+}
