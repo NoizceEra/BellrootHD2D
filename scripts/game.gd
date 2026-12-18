@@ -2484,6 +2484,8 @@ func nearby_prompt() -> String:
 	if shrine_prompt!="":return shrine_prompt
 	var mailbox_prompt:String=preload("res://scripts/inn_mailbox.gd").prompt(self)
 	if mailbox_prompt!="":return mailbox_prompt
+	var picture_book_prompt:String=preload("res://scripts/picture_book.gd").prompt(self)
+	if picture_book_prompt!="":return picture_book_prompt
 	var tansy_prompt:String=preload("res://scripts/tansy_rain_return.gd").prompt(self)
 	if tansy_prompt!="":return tansy_prompt
 	var mina_prompt:String=preload("res://scripts/mina_resonance.gd").prompt(self)
@@ -2689,6 +2691,7 @@ func interact() -> void:
 	if preload("res://scripts/fogwood_clues.gd").interact(self):return
 	if preload("res://scripts/guardian_shrines.gd").interact(self):return
 	if preload("res://scripts/inn_mailbox.gd").interact(self):return
+	if preload("res://scripts/picture_book.gd").interact(self):return
 	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
 	if preload("res://scripts/mina_resonance.gd").interact(self):return
 	if preload("res://scripts/willowmere_arrival.gd").interact(self):return
