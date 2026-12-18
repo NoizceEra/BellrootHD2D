@@ -2425,6 +2425,8 @@ func nearby_prompt() -> String:
 	if witness2_prompt!="":return witness2_prompt
 	var frog_prompt:String=preload("res://scripts/lantern_frog_travellers.gd").prompt(self)
 	if frog_prompt!="":return frog_prompt
+	var aftermath_prompt:String=preload("res://scripts/cloudgrove_aftermath.gd").prompt(self)
+	if aftermath_prompt!="":return aftermath_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2537,6 +2539,7 @@ func interact() -> void:
 	if preload("res://scripts/witness_amber_glasswater.gd").interact(self):return
 	if preload("res://scripts/witness_ember_star_silent.gd").interact(self):return
 	if preload("res://scripts/lantern_frog_travellers.gd").interact(self):return
+	if preload("res://scripts/cloudgrove_aftermath.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
