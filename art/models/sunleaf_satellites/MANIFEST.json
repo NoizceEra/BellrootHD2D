@@ -1,0 +1,259 @@
+{
+  "kit": "sunleaf_satellites",
+  "generator": "tools/build_sunleaf_satellites.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "sunleaf_cutting_table",
+      "tris": 1008,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.525,
+        1.095,
+        1.653
+      ],
+      "aabb_min_godot": [
+        -1.15,
+        -0.003,
+        -0.525
+      ],
+      "bytes": 95316,
+      "description": "Cutting table with sun-gold cloth, blank pattern pieces, shears, thread spools and measuring ribbon (sunleaf_tailor)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "sunleaf_pattern_wall",
+      "tris": 980,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.645,
+        2.118,
+        0.885
+      ],
+      "aabb_min_godot": [
+        -1.325,
+        -0.013,
+        -0.44
+      ],
+      "bytes": 104128,
+      "description": "Pattern board with oldest beside newest blank patterns pinned over moss, finished cloaks on pegs (sunleaf_tailor)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "sunleaf_dress_forms",
+      "tris": 1064,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        3.342,
+        1.848,
+        1.36
+      ],
+      "aabb_min_godot": [
+        -1.642,
+        -0.018,
+        -0.477
+      ],
+      "bytes": 104540,
+      "description": "Three dress forms in keeper colours with sashes, blank tags and a cloth-bolt basket (sunleaf_tailor)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "reedwatch_water_bells",
+      "tris": 1016,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.995,
+        2.134,
+        1.169
+      ],
+      "aabb_min_godot": [
+        -1.565,
+        -0.014,
+        -0.536
+      ],
+      "bytes": 97476,
+      "description": "Four rising-water bells (fourth hangs lower, waiting), blank tags and a water gauge post (reedwatch_house)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "reedwatch_reed_screen",
+      "tris": 834,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.32,
+        1.952,
+        1.19
+      ],
+      "aabb_min_godot": [
+        -1.16,
+        0.0,
+        -0.295
+      ],
+      "bytes": 80308,
+      "description": "Woven reed screen with reed heads, lily pads, cushions and frog-green rug (reedwatch_house)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "reedwatch_keeper_desk",
+      "tris": 726,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        1.94,
+        1.635,
+        1.504
+      ],
+      "aabb_min_godot": [
+        -0.96,
+        -0.008,
+        -0.45
+      ],
+      "bytes": 71628,
+      "description": "Keeper desk with blank water log, tide staff, lantern and mended wading boots (reedwatch_house)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "amber_seed_vault",
+      "tris": 1380,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.445,
+        2.19,
+        1.505
+      ],
+      "aabb_min_godot": [
+        -1.225,
+        0.0,
+        -0.46
+      ],
+      "bytes": 133868,
+      "description": "Amber-glass seed vault cabinet with blank labels and glowing seed jars (amber_seedbank)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "amber_germination_trays",
+      "tris": 984,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.812,
+        1.383,
+        1.579
+      ],
+      "aabb_min_godot": [
+        -1.408,
+        -0.003,
+        -0.475
+      ],
+      "bytes": 105740,
+      "description": "Germination trays under amber glass domes with seedlings and blank labels (amber_seedbank)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "amber_seed_sorting",
+      "tris": 678,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        3.157,
+        1.518,
+        1.235
+      ],
+      "aabb_min_godot": [
+        -1.568,
+        0.0,
+        -0.505
+      ],
+      "bytes": 67884,
+      "description": "Seed sorting table with bowls, balance scale, blank ledger and seed sacks (amber_seedbank)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "bramble_seedroot_arch",
+      "tris": 768,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.785,
+        2.159,
+        1.365
+      ],
+      "aabb_min_godot": [
+        -1.36,
+        -0.022,
+        -0.388
+      ],
+      "bytes": 72320,
+      "description": "Seedroot arch with hanging seed pods, root-worn cache chest and fallen-branch bench (bramble_rootway)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "sky_root_gallery_rail",
+      "tris": 760,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.758,
+        1.873,
+        1.461
+      ],
+      "aabb_min_godot": [
+        -1.253,
+        -0.003,
+        -0.404
+      ],
+      "bytes": 80368,
+      "description": "Suspended root gallery rail with opposing blank survey arrows and sky-dew globes (sky_rootway)",
+      "kit": "sunleaf_satellites"
+    },
+    {
+      "id": "fen_tide_cellar_shelf",
+      "tris": 1142,
+      "meshes": 1,
+      "materials": [
+        "SunleafSatellitesVertex"
+      ],
+      "size_m": [
+        2.806,
+        2.054,
+        1.433
+      ],
+      "aabb_min_godot": [
+        -1.445,
+        -0.008,
+        -0.455
+      ],
+      "bytes": 106600,
+      "description": "Dry shelf above the tide line with sealed jars, two undated blank flood ledgers and tide staff (fen_rootway)",
+      "kit": "sunleaf_satellites"
+    }
+  ]
+}

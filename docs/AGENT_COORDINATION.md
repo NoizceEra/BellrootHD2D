@@ -19,15 +19,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
   open_sky_bridge (#129, 12 props unplaced),
   wren_epilogue (#140, 12 props unplaced),
-  cloudgrove_interiors_b2 (#141, 12 props unplaced, interiors next).
+  cloudgrove_interiors_b2 (#141, 12 props unplaced),
+  sunleaf_satellites (this PR, 12 props unplaced for
+  sunleaf_tailor/reedwatch_house/amber_seedbank + 3 rootways).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
   willowmere_interiors (#133, inside 6 rooms, 2 props each),
   cloudgrove_interiors (#138, inside 9 rooms),
   eastern_waystation (this PR, Windgrass SE terrace + north roadside).
-  Kit audit 2026-12-18: 25/37 kits, 281/425 props placed (66%) after
-  eastern_waystation placed (wren #140 + cloudgrove b2 #141 in totals).
+  Kit audit 2026-12-18: 25/38 kits, 281/437 props placed (64%) after
+  sunleaf_satellites built (unplaced).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
@@ -56,10 +58,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - Done: Lebellia 11/11, lodges 6/6 (thin, enrich later), bark 9/9,
   Cloudgrove bespoke 18, hinterland 9 (thin), Chimecross 6/7,
   Willowmere 6/6.
-- Queue: sunleaf_tailor -> Cloudgrove guild/reeve/netmender
-  (batch 2 kit) -> lodge satellites (reedwatch_house,
-  amber_seedbank) -> rootways 3 (bramble/sky/fen). Next interior
-  slice: sunleaf_tailor / cloudgrove batch 2.
+- Queue: place cloudgrove_interiors_b2 (guild/reeve/netmender)
+  + sunleaf_satellites (sunleaf_tailor/reedwatch_house/
+  amber_seedbank/bramble_rootway/sky_rootway/fen_rootway);
+  then audit thin lodges/hinterland for enrichment.
 - Placement slices alternate interior/exterior until queue clears.
   Dress inside 12x9 footprint, stream with room, shared vertex-colour
   material, no new lights, keep entry/rest/counter/chest/inspect spots,
@@ -79,10 +81,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   placed inside the six Willowmere rooms (#133);
   cloudgrove_interiors batch 1 placed (#138) in nine Cloudgrove
   early sky rooms (guild/reeve/netmender batch 2 kit merged #141).
-  Inside audit: 74/83 (89%, unchanged by this exterior slice).
-  Next interior slice: cloudgrove batch 2 rooms (guild/reeve/netmender)
-  (guild/reeve/netmender), then sunleaf_tailor / lodge satellites /
-  rootways 3. Next placement: interior batch 2 (alternate rule).
+  sunleaf_satellites (this PR) built for sunleaf_tailor/
+  reedwatch_house/amber_seedbank + bramble/sky/fen rootways.
+  Inside audit: 74/83 (89%) until both kits placed (then 83/83).
+  Next placement: interior kits b2 + sunleaf_satellites in rooms.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
