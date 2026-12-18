@@ -385,6 +385,7 @@ func _chimecross() -> void:
 		world._light(at + Vector3(0, 2.0, 0.4), Color("ffc98a"), 1.2, 4.5, false)
 	_chimecross_story()
 	_chimecross_market()
+	_chimecross_picture_book()
 
 ## Warm farmland: golden and fruit boughs, a windmill, drifts of flowers.
 func _orchard() -> void:
@@ -543,6 +544,42 @@ func _chimecross_market() -> void:
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * feet, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
+
+## Picture Book kit (art/models/picture_book, docs/PICTURE_BOOK.md):
+## cozy story circle on the grass just south of the Chimecross south
+## wall / Roots Gate, south-east of the market green (the walled
+## village is full: market, houses, NPC routes). Story rug at the
+## centre (-1.2, 21.2), the other eleven props in an ellipse ring
+## (rx 5.6, rz 5.0) angled in toward it, tall pieces on the north /
+## east / west arc so they never hide the circle from the camera,
+## low seats and the book stack on the south arc. Clear of the
+## middle road (z~1.2), market rows, spawn/square, south gate lane
+## (x~-8.1), pond (-11, 18), river and fallen-log gate (7.5, 20).
+## Pages stay blank / cozy motifs; the Chorling perch is open,
+## never caged. Colliders on landmarks only (docs/PICTURE_BOOK.md);
+## rug, seats and dressing stay walk-through. Kit landmarks cull
+## at 58 m and skip the shadow pass inside landmark(): 12 draw
+## calls only near the village, no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none)].
+const PICTURE_BOOK_PLAN := [
+	["story_circle_rug", -1.2, 21.2, 1.15, 0.0, 0.0],
+	["open_picture_book_stand", -1.2, 16.2, 1.15, 0.0, 0.9],
+	["page_turning_lectern", 1.83, 16.99, 1.1, -0.2, 0.9],
+	["picture_frame_easel", 3.89, 19.12, 1.1, -0.35, 0.0],
+	["chorling_story_perch", 4.34, 21.91, 1.1, -0.35, 0.9],
+	["dewberry_snack_bowl_table", 3.03, 24.47, 1.1, -0.25, 0.0],
+	["cushion_ring_seat", 0.38, 26.0, 1.1, -0.1, 0.0],
+	["closed_picture_book_stack", -2.78, 26.0, 1.1, 0.1, 0.0],
+	["bookmark_ribbon_stand", -5.43, 24.47, 1.1, 0.25, 0.0],
+	["inkwell_quill_desk", -6.74, 21.91, 1.1, 0.35, 0.0],
+	["garden_wall_story_gate_miniature", -6.29, 19.12, 1.1, 0.35, 0.8],
+	["lantern_reading_post", -4.23, 16.99, 1.1, 0.2, 0.7],
+]
+
+func _chimecross_picture_book() -> void:
+	for row in PICTURE_BOOK_PLAN:
+		landmark("picture_book/" + row[0], Vector3(row[1], 0, row[2]),
+			row[3], row[4], row[5])
 
 
 ## Fogwood wave 1 kit (art/models/fogwood_wave1, docs/FOGWOOD_ASSET_KIT_WAVE1.md):
