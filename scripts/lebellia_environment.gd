@@ -21,6 +21,11 @@ static func prop(parent:Node3D,id:String,at:Vector3,scale_factor:float=1.0,yaw:f
 	for mesh in n.find_children("*","MeshInstance3D",true,false):
 		mesh.material_override=material
 		mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Draw-call ratchet: same 58 m streamed-scenery cull as kit landmarks
+		# in scenery.landmark(), so far capital/cloudgrove/interior props
+		# never submit draws (camera sits ~19.5 m from the party).
+		mesh.visibility_range_end=58.0
+		mesh.visibility_range_end_margin=6.0
 	return n
 static func outer(root:Node3D,id:String,c:Vector3,lite:bool)->void:
 	var kinds:Dictionary={"crown_north":"observatory","crown_northeast":"watermill","crown_southeast":"granary","crown_south":"survey","crown_southwest":"sanctuary","crown_west":"caravan","crown_northwest":"scriptorium","lebellia_rootwalk":"sanctuary","lebellia_silkterrace":"loom","lebellia_orchard":"orchard"}

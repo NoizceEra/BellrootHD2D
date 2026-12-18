@@ -22,10 +22,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - hinterland_interiors batch 1 built AND placed in-room: 12 props,
   2 resident-trade props each in bramble_cabin/clover_pavilion/
   oldroot_shrine/moonreed_hut/shellsong_vault/tideglass_lodge
-  (thin hinterland enrichment; lean avg 46.0KB/461 tris). Batch 2
-  next assets slice: Cloudgrove trio aether_windhouse/
-  starweft_lens/nimbus_camp.
-- Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
+  (thin hinterland enrichment; lean avg 46.0KB/461 tris).
+- hinterland_interiors_b2 built AND placed in-room: 12 props,
+  4 resident-trade props each in aether_windhouse (Cirrus
+  sailwright) / starweft_lens (Vesper sky observer) / nimbus_camp
+  (Lark cartographer), lean avg 46.9KB/467 tris. Thin-room
+  enrichment queue complete: 9/9 hinterland resident rooms.
+  Kit audit after batch 2 + picture_book placed (#163) +
+  plains_outerwatch placed (#169) + storm_crown batch 2 placed
+  (Ember assets, 12 props east of the Storm Crown cross road):
+  389/497 props placed (78%). Next assets slice: exterior
+  placement queue kit or next Foundry kit; keep alternating
+  interior audit for generic/repeated rooms.
+- Placement queue: wardrobe, vfx, underroot_brass,
   rootside_refuge (#99),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
   open_sky_bridge (#129, 12 props unplaced),
@@ -40,8 +49,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   cloudgrove_interiors_b2 + sunleaf_satellites (this PR, 24 props
   inside the final 9 rooms).
   chimecross_market placed (12 props, village market green +
-  north garden wall). Kit audit 2026-12-18: 341/461 props placed
-  (74%, after hinterland batch 1 + chimecross_market).
+  north garden wall), plains_outerwatch placed (12 props, Great
+  Plains Outer Watch: road arch west gate, SW rest camp, NE
+  bridgehead; arch feet colliders now rotate with yaw in
+  story_kit_props). Kit audit 2026-12-18: 377/497 props placed
+  (76%, after plains_outerwatch). Next placement: lumenwater_silt
+  (Underroot lumenwater) or underroot_brass.
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
@@ -68,8 +81,15 @@ early; merge on green (selftest 0 failures); delete merged branches.
   capital_species_3d are web-excluded, not shipped) uniform
   lossless/no-mip, UIDs unique; export_filter_audit now fails any
   shipped PNG missing a sidecar or gaining mipmaps (1417/1417).
-  Next QA: shipped OGG/WAV/GLB .import gaps (44/45/389 missing at
-  2026-12-18 measure), texture compression for essential payload.
+  All shipped audio now pinned: last 89 sidecars (45 WAV + 44 OGG
+  of 98 shipped; 11 dead ambience + living_world/audio excluded)
+  uniform defaults (WAV compress/mode=2 + loop_mode=0, OGG
+  loop=false, runtime looping in sfx.gd), UIDs unique;
+  export_filter_audit fails any shipped WAV/OGG missing a sidecar
+  or drifting (98/98, 18/18 tests).
+  Next QA: shipped GLB .import gap (389 missing, all outside
+  art/models/; generate via Godot import, never hand-template
+  UIDs), texture compression for essential payload.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
@@ -108,9 +128,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   sunleaf_satellites built for sunleaf_tailor/reedwatch_house/
   amber_seedbank + bramble/sky/fen rootways; batch 2 +
   sunleaf_satellites placed. Inside audit: 83/83 (100%).
-  Thin-room enrichment: hinterland batch 1 placed (6 rooms, above);
-  batch 2 Cloudgrove trio next. Next placement: exterior queue,
-  alternating thin-room enrichment.
+  Thin-room enrichment: hinterland batch 1 (6 rooms) + batch 2
+  Cloudgrove trio (3 rooms, 4 props each) placed; queue complete.
+  Next placement: exterior queue, alternating interior audit.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit

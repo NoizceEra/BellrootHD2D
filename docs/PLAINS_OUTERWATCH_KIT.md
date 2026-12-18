@@ -4,9 +4,20 @@
 Chapter V: Outer Watch fox posts, the eastern waystation with Sedge's
 lantern still lit, Windgrass Reach, ancient bridge segments and horizon
 other-tree silhouettes. Built by the Bellroot Asset Foundry (autonomous
-asset cycle, owner-approved 2026-12-17). Ships UNPLACED: placement in
-`scripts/scenery.gd` is the foundry coordinator's serialized step (no
-scenery edits in this change). Not owner art approval.
+asset cycle, owner-approved 2026-12-17). PLACED 2026-12-18: all 12
+props in Great Plains — Outer Watch via
+`scripts/underroot/story_kit_props.gd` `PLAINS_PLANS["great_plains"]`
+(Windgrass already carries the eastern waystation camp): watch arch
+spanning the road at the west approach (feet collided only, rotated
+with its pi/2 yaw), answering lanterns + fox waymarker on the verges,
+bench shelter + fire ring + Sedge's shrine + Chorling perch as the SW
+rest camp, streamer pole north verge, tuft cluster low south, bridge
+segment + rail pylon at the NE bridgehead, horizon other-tree on the
+east skyline. Roads/NPC/prompt spots clear, shared vertex-colour
+material, shadow off, no new lights (12 draw calls only while Great
+Plains is streamed). Smoke `tools/plains_outerwatch_placement_smoke.gd`
+482/0; shot `tools/plains_outerwatch_shot.gd` (west/east focus). Not
+owner art approval.
 
 Note: `sedges_lantern_shrine` and `windgrass_reach_tuft_cluster` are the
 Outer Watch variants of the suggested waystation-lantern-shrine /

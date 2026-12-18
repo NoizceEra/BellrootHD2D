@@ -33,6 +33,13 @@ behaviour hid two things (measured 2026-12-18):
     shipped PNG lacks a sidecar or gains mipmaps. (28 painted
     arrivals sheets intentionally import lossy compress/mode=1, so
     mode is only pinned in PINNED_IMPORT_DIRS, not bundle-wide.)
+  * 89 shipped audio files (of 98: 45 WAV + 44 OGG) likewise had no
+    tracked .import sidecar. All 89 are now pinned at the uniform
+    generated defaults (WAV compress/mode=2, edit/loop_mode=0; OGG
+    loop=false -- ambience looping is set at runtime in sfx.gd);
+    this audit fails if any shipped WAV/OGG lacks a sidecar or
+    drifts from those params. Excluded audio (11 dead ambience
+    OGGs, art/living_world/audio) needs no sidecar.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -249,6 +256,37 @@ def audit(root: Path = ROOT) -> dict:
                     f"{relative}.import drifted from shipped-PNG "
                     "mipmaps/generate=false")
 
+    # --- every shipped audio file: .import sidecar + pinned params ---
+    shipped_audio = shipped_audio_missing = 0
+    if art_root.exists():
+        audio_paths = sorted(
+            list(art_root.rglob("*.wav")) + list(art_root.rglob("*.ogg")))
+        for path in audio_paths:
+            relative = path.relative_to(root).as_posix()
+            if _excluded(relative, exclude):
+                continue
+            shipped_audio += 1
+            sidecar = path.with_name(path.name + ".import")
+            if not sidecar.exists():
+                shipped_audio_missing += 1
+                problems.append(
+                    f"{relative} ships but has no tracked .import "
+                    "sidecar; import it in Godot and commit the "
+                    ".import so fresh clones and web exports use the "
+                    "pinned settings")
+                continue
+            params = sidecar.read_text(encoding="utf-8", errors="ignore")
+            if path.suffix == ".ogg":
+                if not re.search(r"^loop=false$", params, re.M):
+                    problems.append(
+                        f"{relative}.import drifted from shipped-OGG "
+                        "loop=false (looping is set at runtime)")
+            elif ("compress/mode=2" not in params
+                    or "edit/loop_mode=0" not in params):
+                problems.append(
+                    f"{relative}.import drifted from shipped-WAV "
+                    "compress/mode=2 + edit/loop_mode=0")
+
     return {
         "problems": problems,
         "pinned_imports": {
@@ -259,6 +297,10 @@ def audit(root: Path = ROOT) -> dict:
         "shipped_png_imports": {
             "files": shipped_pngs,
             "missing": shipped_png_missing,
+        },
+        "shipped_audio_imports": {
+            "files": shipped_audio,
+            "missing": shipped_audio_missing,
         },
         "vfx": {
             "files": len(vfx_files),
@@ -302,6 +344,9 @@ def main() -> int:
     shipped_png = result["shipped_png_imports"]
     print(f"shipped PNG imports: {shipped_png['files']} shipped PNGs, "
           f"{shipped_png['missing']} missing .import")
+    shipped_audio = result["shipped_audio_imports"]
+    print(f"shipped audio imports: {shipped_audio['files']} shipped "
+          f"WAV/OGG, {shipped_audio['missing']} missing .import")
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")

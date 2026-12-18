@@ -42,6 +42,10 @@ const KITS := [
 	"four_bells_homecoming/memory_ribbon_tree",
 	"four_bells_homecoming/root_heart_planter",
 	"four_bells_homecoming/welcome_stepping_stones",
+	# Batch pack 5 (opt/batch-pack-5-draw-cull): final unpacked kits.
+	"chimecross_story/chime_lantern_post",
+	"hinterland_interiors/bramble_keeper_tool_wall",
+	"hinterland_interiors_b2/aether_kite_silk_rack",
 ]
 var checks := 0
 var failures := 0
@@ -84,5 +88,23 @@ func _init() -> void:
 			print(id, " surface ", s, " material=", mat, " vertex_albedo=", uses_vertex,
 				" albedo=", (mat as BaseMaterial3D).albedo_color if mat is BaseMaterial3D else "shader")
 			check(uses_vertex, id + " surface %d material uses vertex colour as albedo" % s)
+	# Draw-call ratchet: every placed-prop path range-culls at 58 m.
+	var host := Node3D.new()
+	get_root().add_child(host)
+	scenery.world = host
+	var kit_mi: MeshInstance3D = scenery.landmark("fogwood_wave1/fog_bell_post", Vector3.ZERO)
+	check(kit_mi.visibility_range_end == 58.0, "kit landmark visibility_range_end 58")
+	check(kit_mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "kit landmark shadow off")
+	var plain_mi: MeshInstance3D = scenery.landmark("lantern_string", Vector3.ZERO)
+	check(plain_mi.visibility_range_end == 58.0, "non-kit landmark visibility_range_end 58")
+	var trunk_mi: MeshInstance3D = scenery.landmark("great_trunk", Vector3.ZERO)
+	check(trunk_mi.visibility_range_end == 0.0, "great_trunk backdrop exempt from cull")
+	var Env := preload("res://scripts/lebellia_environment.gd")
+	var prop_node: Node3D = Env.prop(host, "flower_planter", Vector3.ZERO)
+	check(prop_node != null, "lebellia_environment prop loads")
+	if prop_node != null:
+		for mesh in prop_node.find_children("*", "MeshInstance3D", true, false):
+			check(mesh.visibility_range_end == 58.0, "environment prop visibility_range_end 58")
+			check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "environment prop shadow off")
 	print("vertex_color_material_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

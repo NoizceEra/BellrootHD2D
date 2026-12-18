@@ -77,6 +77,35 @@ const PLAINS_PLANS := {
 		["great_plains_story", "windgrass_tuft_cluster", -4.0, -9.0, -0.2, 1.1, 0.0],
 		["great_plains_story", "windgrass_tuft_cluster", 8.0, 9.0, 0.15, 1.2, 0.0],
 		["great_plains_story", "windgrass_tuft_cluster", 34.0, 7.0, -0.3, 1.1, 0.0],
+		# Plains Outer Watch kit (art/models/plains_outerwatch,
+		# docs/PLAINS_OUTERWATCH_KIT.md): the fox watch-post scene in
+		# its namesake region (Windgrass already carries the eastern
+		# waystation camp). Watch arch spans the road at the west
+		# approach (yaw pi/2, feet collided only, walk-through open;
+		# arrival (-39,0) clear), answering lanterns + fox waymarker
+		# on the verges, bench shelter + fire ring + Sedge's shrine +
+		# Chorling perch as the SW rest camp west of the fox tents,
+		# streamer pole on the north verge, tuft cluster low south,
+		# bridge segment + rail pylon at the NE bridgehead clear of
+		# the bridge-defence prompt (38,-16), horizon other-tree on
+		# the east skyline clear of the east gate (39,0). Road
+		# polyline, NPC/prompt spots, camps, rooms and hills kept
+		# clear; yaw ~0 (arch excepted) keeps streamers blowing +X.
+		# Colliders on landmarks only; shared vertex-colour shader
+		# material, shadow off, no new lights (12 draw calls only
+		# while Great Plains is streamed, C04.7/C04.8).
+		["plains_outerwatch", "outer_watch_post_arch", -35.5, 1.0, 1.5708, 1.2, -1.0],
+		["plains_outerwatch", "answering_lantern_pair_posts", -33.0, -7.0, 0.0, 1.15, 0.0],
+		["plains_outerwatch", "fox_scout_waymarker", -28.5, 9.5, 0.1, 1.15, 0.0],
+		["plains_outerwatch", "waystation_bench_shelter", -36.0, 14.5, 0.0, 1.2, 1.2],
+		["plains_outerwatch", "traveller_rest_fire_ring", -31.0, 15.5, 0.1, 1.15, 0.0],
+		["plains_outerwatch", "sedges_lantern_shrine", -26.0, 15.0, 0.0, 1.2, 0.8],
+		["plains_outerwatch", "chorling_perch_windgrass_arch", -22.0, 19.0, 0.0, 1.15, -1.0],
+		["plains_outerwatch", "windgrass_streamer_pole", -12.0, -7.0, 0.0, 1.2, 0.55],
+		["plains_outerwatch", "windgrass_reach_tuft_cluster", 4.0, 14.0, 0.2, 1.15, 0.0],
+		["plains_outerwatch", "ancient_bridge_segment_arch", 33.0, -14.0, 0.0, 1.2, 1.4],
+		["plains_outerwatch", "ancient_bridge_rail_pylon", 28.5, -13.5, 0.0, 1.15, 0.9],
+		["plains_outerwatch", "horizon_other_tree_silhouette", 40.0, -12.0, 0.1, 1.3, 0.0],
 	],
 	"windgrass": [
 		["great_plains_story", "waystation_lantern_shrine", 21.0, 11.0, 0.1, 1.2, 0.8],
@@ -167,9 +196,12 @@ static func _dress(parent: Node3D, plan: Array, host_name: String) -> void:
 			_collider(host, node.position, Vector3(block * 2.0, 2.0, block * 2.0))
 		elif block < 0.0:
 			# Arch: collide the two feet only, walk-through stays open.
+			# Feet offset rotates with yaw so a road-spanning arch
+			# (yaw pi/2) collides its posts, not the road centre.
 			for side in [-1.0, 1.0]:
-				_collider(host, node.position + Vector3(side * 1.35 * row[5], 0.0, 0.0),
-					Vector3(0.6, 2.0, 0.6))
+				var foot := Vector3(side * 1.35 * row[5], 0.0, 0.0) \
+					.rotated(Vector3.UP, row[4])
+				_collider(host, node.position + foot, Vector3(0.6, 2.0, 0.6))
 
 static func _collider(host: Node3D, at: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new()
