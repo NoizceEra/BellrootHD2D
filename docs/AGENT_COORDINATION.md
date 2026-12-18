@@ -66,3 +66,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - Done: chimecross_interiors placed (#121); willowmere_interiors
   batch 1 built unplaced (this PR) for placement into the six
   Willowmere rooms above. Inside audit: 63/83 (76%, see above).
+
+## Vercel deploy throttle (owner-approved 2026-12-18)
+- Hourly merges exhausted the free-tier Vercel build rate limit
+  ("Deployment rate limited — retry in 24 hours", 2026-12-18), so
+  Git deploys are now opt-in: `vercel.json` `ignoreCommand` skips
+  the build (exit 0) unless the HEAD commit SUBJECT contains the
+  literal marker `[deploy]`, in which case it builds (exit 1).
+- Waves merge to main freely; merging no longer deploys. To ship a
+  batch release, land a commit whose subject contains `[deploy]`
+  (e.g. `Release: batch wave merges [deploy]`) — an empty commit is
+  fine. Only the subject line counts, so mentioning the marker in a
+  PR body/commit body does not trigger a build.
+- Batch releases: prefer one `[deploy]` commit per play session/day
+  over per-wave deploys to conserve the build quota.
