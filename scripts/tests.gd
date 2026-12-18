@@ -814,7 +814,7 @@ func run() -> void:
 	var old := FileAccess.open(game.save_path, FileAccess.WRITE)
 	old.store_string(JSON.stringify({"class": "knight", "level": 5, "xp": 0, "flags": {}, "waystones": ["Chimecross"], "builds": {}, "pos": [0, 5], "party": ["priest", "archer"], "options": {}}))
 	old.close()
-	check(game.load_game() and p.class_id == "hammer" and game.party_count() == 2, "old save moves to the new callings")
+	check(game.load_game() and p.class_id == "hammer" and game.party_count() == 1, "old save moves to callings, party of two keeps one")
 
 	# town: inventory, gear, shops, crafting, quests, loot
 	var Items = preload("res://scripts/items.gd")

@@ -1716,7 +1716,9 @@ func _spawn(kind: String, at: Vector3, lvl: int, art:String="") -> Node3D:
 	enemies.append(e)
 	return e
 
-## Every class the player did not pick waits in the square to be recruited.
+## Every class the player did not pick waits in the square to be
+## recruited; species companions (backlog #46) wait at their home
+## once their ask is promised. One companion slot for all of them.
 func _make_allies() -> void:
 	for a in allies:
 		a.queue_free()
@@ -1732,6 +1734,36 @@ func _make_allies() -> void:
 		a.init(id, RECRUIT_SPOTS[i])
 		allies.append(a)
 		i += 1
+	for id in Data.COMPANIONS:
+		var a := Ally.new()
+		a.game = self
+		a.process_mode = Node.PROCESS_MODE_PAUSABLE
+		world.add_child(a)
+		a.init(id, Data.COMPANIONS[id].home)
+		allies.append(a)
+
+## The one companion walking with the hero, or null.
+func current_companion() -> Node:
+	for a in allies:
+		if a.recruited:
+			return a
+	return null
+
+## A companion can be met/swapped only once their gate flag is set.
+func companion_available(a: Node) -> bool:
+	var gate: String = Data.companion_def(a.class_id).get("gate", "")
+	return a.recruited or gate.is_empty() or gate in flags.get("chests", [])
+
+## Party of two: keep the first saved companion, the rest wait at
+## home. Nothing is lost from an old, bigger party.
+func _trim_party() -> void:
+	var kept := false
+	for a in allies:
+		if a.recruited and kept:
+			a.recruited = false
+			a.global_position = a.home
+		elif a.recruited:
+			kept = true
 
 func choose_class(id: String) -> void:
 	player.set_class(id)
@@ -1928,6 +1960,7 @@ func _become(r: Dictionary, fresh: bool) -> void:
 		a.recruited = a.class_id in party
 		if a.recruited:
 			a.global_position = player.global_position + Vector3(-1.5, 0, 0.5)
+	_trim_party()
 	_reslot()
 	hud.portrait.texture = Hero.portrait(player.look_id())
 	save_game()
@@ -2566,13 +2599,16 @@ func nearby_prompt() -> String:
 		var work: Dictionary = WorldMoments.EVENTS[gathering]
 		return "[E]  %s (%d %s)" % [work.name, int(work.cost), Items.ITEMS[work.item].name]
 	for a in allies:
-		if a.global_position.distance_to(player.global_position) < 1.8:
-			var c: Dictionary = Data.CLASSES[a.class_id]
+		if a.global_position.distance_to(player.global_position) < 1.8 and companion_available(a):
+			var c: Dictionary = Data.companion_def(a.class_id)
 			if a.recruited:
-				if player.global_position.x <= 6.0:
-					return "[E]  Dismiss %s" % a.title
+				if player.global_position.distance_to(a.home) <= 6.0:
+					return "[E]  %s waits here" % a.title
 				continue
-			return "[E]  Recruit %s the %s (%s)" % [a.title, c.title, c.role] if party_count() < Data.PARTY_SIZE else "Party full (%d)" % Data.PARTY_SIZE
+			var current: Node = current_companion()
+			if current == null:
+				return "[E]  Walk with %s the %s (%s)" % [a.title, c.title, c.role]
+			return "[E]  Swap: %s walks, %s waits" % [a.title, current.title]
 	if villager.global_position.distance_to(player.global_position) < 2.2:
 		return "[E]  Talk to Elder Wren"
 	if town.nearby() != "":
@@ -2582,6 +2618,36 @@ func nearby_prompt() -> String:
 	if Interiors.prompt(self) != "":
 		return Interiors.prompt(self)
 	return ""
+
+## Recruit/swap/dismiss the one companion. Runs before town NPCs
+## so E always does what the prompt says (prompt lists allies first).
+func _ally_interact() -> bool:
+	var wren_near: bool = villager.global_position.distance_to(player.global_position) <= 2.2
+	for a in allies:
+		if a.global_position.distance_to(player.global_position) < 1.8 and companion_available(a):
+			if ally_target() != null:
+				_deny("Not mid-fight. Companions swap in a safe place.")
+				return true
+			if not a.recruited:
+				var current: Node = current_companion()
+				if current != null:
+					current.recruited = false
+					current.global_position = current.home
+					say("%s waits at home, kettle on." % current.title)
+				a.recruited = true
+				a.hp = a.max_hp
+				say("%s walks with you now. Party of two, plus management." % a.title)
+			elif a.recruited and player.global_position.distance_to(a.home) <= 6.0 and not wren_near:
+				a.recruited = false
+				a.global_position = a.home
+				say("%s waits here." % a.title)
+			else:
+				continue
+			_reslot()
+			sfx.play("quest")
+			save_game()
+			return true
+	return false
 
 func interact() -> void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
@@ -2668,6 +2734,8 @@ func interact() -> void:
 		return
 	if befriend():
 		return
+	if _ally_interact():
+		return
 	if town.interact():
 		return
 	if interact_heritage():
@@ -2679,22 +2747,6 @@ func interact() -> void:
 	if Interiors.interact(self):
 		return
 	var wren_near: bool = villager.global_position.distance_to(player.global_position) <= 2.2
-	for a in allies:
-		if a.global_position.distance_to(player.global_position) < 1.8:
-			if not a.recruited and party_count() < Data.PARTY_SIZE:
-				a.recruited = true
-				a.hp = a.max_hp
-				say("%s joined your party." % a.title)
-			elif a.recruited and player.global_position.x <= 6.0 and not wren_near:
-				a.recruited = false
-				a.global_position = a.home
-				say("%s waits in the square." % a.title)
-			else:
-				continue
-			_reslot()
-			sfx.play("quest")
-			save_game()
-			return
 	if not wren_near:
 		return
 	_talk_wren()
@@ -2931,6 +2983,7 @@ func load_game() -> bool:
 		a.recruited = a.class_id in d.party
 		if a.recruited:
 			a.global_position = player.global_position + Vector3(-1.5, 0, 0.5)
+	_trim_party()
 	_reslot()
 	player.refresh_stats()
 	player.hp = player.max_hp

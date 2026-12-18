@@ -67,10 +67,14 @@ early; merge on green (selftest 0 failures); delete merged branches.
   smoke now expects that contract like lebellia_rat_bake_smoke (3383/0).
   capital_pixel/underroot .import pinned (216 sidecars: 128+87 PNG +
   quiet_roots.ogg, uniform lossless/no-mip, UIDs unique);
-  export_filter_audit guards both dirs. Next QA: pin remaining
-  shipped-PNG .import dirs (736 shipped PNGs lacked sidecars at #142
-  measure; field_wardrobe/storybook/capital_species_3d largest),
-  texture compression for essential payload.
+  export_filter_audit guards both dirs. All shipped PNGs now pinned:
+  last 512 sidecars (storybook 220, icons 74, layers 71, enemies 25,
+  heroes 21, crownlands 27, rest scattered; field_wardrobe +
+  capital_species_3d are web-excluded, not shipped) uniform
+  lossless/no-mip, UIDs unique; export_filter_audit now fails any
+  shipped PNG missing a sidecar or gaining mipmaps (1417/1417).
+  Next QA: shipped OGG/WAV/GLB .import gaps (44/45/389 missing at
+  2026-12-18 measure), texture compression for essential payload.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

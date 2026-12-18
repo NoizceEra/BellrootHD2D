@@ -1,0 +1,271 @@
+{
+  "kit": "stormcrown_batch2",
+  "generator": "tools/build_stormcrown_batch2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "rain_chime_post",
+      "tris": 862,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.592,
+        2.49,
+        1.806
+      ],
+      "aabb_min_godot": [
+        -1.291,
+        0.0,
+        -0.95
+      ],
+      "bytes": 40096,
+      "description": "Rain chime post: darkwood post under a slate rain cap with five hanging chime tubes in copper, brass and ceramic, striker bead on a cord, drip puddle and lit lantern beside it",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 81380
+    },
+    {
+      "id": "storm_lantern_tripod",
+      "tris": 670,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.717,
+        2.58,
+        1.923
+      ],
+      "aabb_min_godot": [
+        -1.365,
+        0.0,
+        -1.0
+      ],
+      "bytes": 33052,
+      "description": "Storm lantern tripod: three splayed legs under a wide slate rain hood with copper rim, one big lit lantern hanging in the middle, rain beads on drip chains, puddle below",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 67640
+    },
+    {
+      "id": "kite_mending_bench",
+      "tris": 810,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.836,
+        1.135,
+        2.067
+      ],
+      "aabb_min_godot": [
+        -1.414,
+        -0.0,
+        -1.05
+      ],
+      "bytes": 38832,
+      "description": "Kite mending bench: work bench with a teal diamond kite laid out for mending, cross spars, rose and gold patches, bow tail trailing off the edge, string spool and shears, stool and lit lantern",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 78768
+    },
+    {
+      "id": "wind_sock_mast",
+      "tris": 778,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.747,
+        3.01,
+        1.806
+      ],
+      "aabb_min_godot": [
+        -1.267,
+        0.0,
+        -0.95
+      ],
+      "bytes": 35752,
+      "description": "Wind sock mast: tall mast with an orange and cream striped wind sock streaming sideways, teal pennant, guy ropes to stone anchors, puddle and lit lantern",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 72604
+    },
+    {
+      "id": "puddle_stepping_stones",
+      "tris": 1062,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        3.047,
+        0.877,
+        2.186
+      ],
+      "aabb_min_godot": [
+        -1.511,
+        0.0,
+        -1.15
+      ],
+      "bytes": 56292,
+      "description": "Puddle stepping stones: one wide friendly puddle crossed by five flat stepping stones with ripple rings, reeds at the edge, a small frog sitting on the middle stone, lit lantern on the far bank",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 115160
+    },
+    {
+      "id": "thunder_drum_stand",
+      "tris": 1044,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.828,
+        2.165,
+        1.996
+      ],
+      "aabb_min_godot": [
+        -1.414,
+        0.0,
+        -1.05
+      ],
+      "bytes": 50064,
+      "description": "Thunder drum stand: festive rope-laced russet drum with cream heads and a plain sun emblem on a stand between two bunting posts, two padded mallets resting on the head, lit lantern beside it",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 102896
+    },
+    {
+      "id": "cloud_watching_perch",
+      "tris": 926,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        3.076,
+        2.608,
+        2.091
+      ],
+      "aabb_min_godot": [
+        -1.555,
+        0.0,
+        -1.1
+      ],
+      "bytes": 45876,
+      "description": "Cloud watching perch: open branch arch carrying soft cloud puffs, open swing perch and nest bowl with warm song-light for Chorlings (never caged), reclined cushion bench below, small lit lanterns",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 94712
+    },
+    {
+      "id": "rain_gauge_garden",
+      "tris": 860,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.535,
+        2.058,
+        1.873
+      ],
+      "aabb_min_godot": [
+        -1.267,
+        0.0,
+        -0.95
+      ],
+      "bytes": 39484,
+      "description": "Rain gauge garden: copper funnel into a pale-blue measuring tube with brass ticks and gathered rain, tipping bucket on a pivot frame, blank tally board, heather bed and lit lantern",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 80320
+    },
+    {
+      "id": "storm_shutter_lean_to",
+      "tris": 860,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        3.038,
+        2.14,
+        2.132
+      ],
+      "aabb_min_godot": [
+        -1.508,
+        0.0,
+        -1.1
+      ],
+      "bytes": 39840,
+      "description": "Storm shutter lean-to: plank shelter with slanted slate roof and copper eave, teal storm shutters swung open, cushioned bench inside, hanging lit lantern, stacked firewood and drip puddle",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 81380
+    },
+    {
+      "id": "umbrella_stand_cluster",
+      "tris": 872,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.644,
+        2.175,
+        1.94
+      ],
+      "aabb_min_godot": [
+        -1.322,
+        0.0,
+        -0.95
+      ],
+      "bytes": 41112,
+      "description": "Umbrella stand cluster: barrel stand with one open rose umbrella and two folded umbrellas leaning in it, a pair of russet boots underneath, drip puddle and lit lantern",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 84448
+    },
+    {
+      "id": "boot_and_cloak_drying_rack",
+      "tris": 1040,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.904,
+        1.85,
+        1.996
+      ],
+      "aabb_min_godot": [
+        -1.414,
+        0.0,
+        -1.05
+      ],
+      "bytes": 49200,
+      "description": "Boot and cloak drying rack: A-frame rack with teal and russet storm cloaks and mittens hung to dry, boots up on pegs, drip puddle below and a lit lantern",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 100424
+    },
+    {
+      "id": "dawn_after_storm_marker",
+      "tris": 1132,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch2Vertex"
+      ],
+      "size_m": [
+        2.83,
+        2.48,
+        2.022
+      ],
+      "aabb_min_godot": [
+        -1.415,
+        0.0,
+        -1.05
+      ],
+      "bytes": 53832,
+      "description": "Dawn after storm marker: stone post with a big lit lantern (the chapter ends on a light), rainbow bead arc overhead, plain gold sun disc rising behind, bunting, flowers and a puddle catching the light",
+      "kit": "stormcrown_batch2",
+      "bytes_before_pack": 110036
+    }
+  ]
+}

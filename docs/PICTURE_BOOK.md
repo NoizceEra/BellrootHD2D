@@ -8,9 +8,8 @@ circle rug, cushion ring seat, lantern reading post, bookmark ribbon
 stand, inkwell and quill desk, picture frame easel, open Chorling
 story perch, dewberry snack bowl table and a garden-wall story gate
 miniature. Built by the Bellroot Asset Foundry (autonomous asset
-cycle, owner-approved 2026-12-17). Ships UNPLACED: placement in
-`scripts/scenery.gd` is the foundry coordinator's serialized step (no
-scenery edits in this change). Not owner art approval.
+cycle, owner-approved 2026-12-17). Placed as a story circle in
+Chimecross (see Placement). Not owner art approval.
 
 ## Lore / use served
 - The picture-book pages: `open_picture_book_stand` is the hero
@@ -40,18 +39,26 @@ scenery edits in this change). Not owner art approval.
 No open mystery is answered visually: no Bell maker/crack, no energy
 source, no XII, no Listener, no wall builder, no Chorling origins.
 
-## Placement guidance (coordinator)
-- Scale 1.1–1.3, pivot base centre, -Y faces camera; keep roads and
-  the camera line clear; colliders on landmarks only
+## Placement
+- `scripts/scenery.gd` `PICTURE_BOOK_PLAN` / `_chimecross_picture_book()`
+  (called from `_chimecross()` after `_chimecross_market()`): story
+  circle on the grass just south of the Chimecross south wall /
+  Roots Gate, south-east of the market green — the walled village
+  itself is full (market, houses, NPC routes). `story_circle_rug`
+  at the centre (-1.2, 21.2), the other eleven props in an ellipse
+  ring (rx 5.6, rz 5.0) angled in toward it: open book stand north,
+  lectern / easel / Chorling perch east, dewberry table / cushion
+  ring / book stack south, ribbon stand / inkwell desk / miniature /
+  lantern post west. Tall pieces sit on the north/east/west arc so
+  they never hide the circle from the camera.
+- Scale 1.1–1.15; clear of the middle road (z~1.2), market rows,
+  spawn/square, south gate lane, pond (-11, 18) and river /
+  fallen-log gate (7.5, 20); colliders on landmarks only
   (`open_picture_book_stand`, `page_turning_lectern`,
   `lantern_reading_post`, `chorling_story_perch`,
-  `garden_wall_story_gate_miniature`).
-- Cluster as a story corner at an inn, library nook, Chimecross
-  garden edge or epilogue crossing: open book stand + story rug +
-  cushion ring as the lit focal group, lectern and easel flanking,
-  ribbon stand / book stack / inkwell desk as dressing, Chorling
-  perch and dewberry table as the cozy counterpoints, miniature as
-  a tabletop prop. Replace/merge decor, no stacking.
+  `garden_wall_story_gate_miniature`), rug/seats/dressing
+  walk-through. Kit landmarks cull at 58 m, shadow-off, no new
+  lights. Asserted by `tools/picture_book_placement_smoke.gd`.
 
 ## Props
 | id | tris | size m (x,y,z) | bytes |
