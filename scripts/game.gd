@@ -2310,6 +2310,8 @@ func quest_info() -> Array:
 					if not hob_objective.is_empty():return hob_objective
 					var unaa_wakes_objective:Array=preload("res://scripts/underroot_unaa_wakes.gd").objective(f)
 					if not unaa_wakes_objective.is_empty():return unaa_wakes_objective
+					var lift_up_objective:Array=preload("res://scripts/underroot_lift_up.gd").objective(f)
+					if not lift_up_objective.is_empty():return lift_up_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2483,6 +2485,8 @@ func nearby_prompt() -> String:
 	if hob_prompt!="":return hob_prompt
 	var unaa_wakes_prompt:String=preload("res://scripts/underroot_unaa_wakes.gd").prompt(self)
 	if unaa_wakes_prompt!="":return unaa_wakes_prompt
+	var lift_up_prompt:String=preload("res://scripts/underroot_lift_up.gd").prompt(self)
+	if lift_up_prompt!="":return lift_up_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2612,6 +2616,7 @@ func interact() -> void:
 	if preload("res://scripts/underroot_lantern_vault.gd").interact(self):return
 	if preload("res://scripts/underroot_hob_wickerby.gd").interact(self):return
 	if preload("res://scripts/underroot_unaa_wakes.gd").interact(self):return
+	if preload("res://scripts/underroot_lift_up.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
