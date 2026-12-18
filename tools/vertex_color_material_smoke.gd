@@ -20,6 +20,8 @@ const KITS := [
 	"lebellia_archive/rolling_ladder",
 	"hollow_hand/dark_switch_machine",
 	"lumenwater_silt/underroot_waterwheel_small",
+	"cloudgrove_interiors/cloudbell_bell_frame",
+	"eastern_waystation/blank_note_board",
 	# Meshopt-packed kit (gltfpack -cc -vpf): every prop, colour + AABB
 	# must survive quantization/compression through Godot import.
 	"four_bells_homecoming/bell_polishing_bench",

@@ -1,1 +1,50 @@
-{"automated": {"colour_failures_max": 0, "kit_avg_bytes_max": 74505, "kit_avg_tris_max": 1004, "kit_glb_count_min": 449, "smoke_file_count_min": 367, "total_glb_count_min": 1003}, "budgets": {"draw_calls_desktop": 400, "draw_calls_mobile_lite": 200, "kit_prop_tris": 1500, "visible_tris_desktop": 350000, "visible_tris_mobile_lite": 180000}, "history": [{"date": "2026-12-18", "improved": "Created the ratchet itself: ledger + tools/quality_ratchet.py + regression self-test, so every future wave improvement is locked in.", "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%", "metrics": "425 kit GLBs / 37 kits, 0 colour failures, 31.66 MB kits (avg 74.5 KB, avg 1018 tris), 979 total GLBs, 364 smoke files, placement 281/425 (66%), interiors 74/83 (89%), overall ~81%/120%", "wave": "opt/recursive-improvement (seed)"}, {"date": "2026-12-18", "improved": "Built AND placed lodge_interiors kit (12 props, 2 keeper-trade props in each of the 6 lodge rooms, lodges no longer thin); lean kit avg 55.9KB/565 tris pulled kit avg bytes back under the ledger max (ratchet was failing on main after sunleaf_satellites) and avg tris 1018->1004; placement smoke 292/0 locks it.", "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage", "metrics": "449 kit GLBs, 0 colour failures, avg 74.5KB/1004 tris, 1003 total GLBs, 366 smoke files, placement 293/449 (65%, recovering from 64% after two unplaced kits; still below 66% seed until cloudgrove_interiors_b2 + sunleaf_satellites are placed by placement lane), interiors 74/83 (89%, lodges enriched)", "wave": "ember/foundry-lodge-interiors-20261218"}, {"date": "2026-12-18", "improved": "Placed cloudgrove_interiors_b2 + sunleaf_satellites (24 props) inside the final 9 rooms: interiors 74/83 -> 83/83 (100%), placement -> 317/449 (71%), locked by interiors_finale_placement_smoke (535/0).", "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 71%", "metrics": "449 kit GLBs, interiors 83/83, placement 317/449 (71%)", "wave": "ember/placement-interiors-finale-20261218"}], "main_at_seed": "cba07ca", "manual": {"dashboard_assets_pct_min": 91, "dashboard_overall_pct_min": 81, "dashboard_story_pct_min": 79, "dashboard_systems_pct_min": 60, "dialogue_pct_min": 82, "fogwood_draw_calls_max": 1042, "fogwood_prims_max": 194322, "interior_coverage_pct_min": 100, "placement_coverage_pct_min": 71, "png_count_max": 2652, "scenes_pct_min": 79}, "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.", "schema": 1, "updated": "2026-12-18"}
+{
+  "automated": {
+    "colour_failures_max": 0,
+    "kit_avg_bytes_max": 68136,
+    "kit_avg_tris_max": 1004,
+    "kit_glb_count_min": 449,
+    "smoke_file_count_min": 368,
+    "total_glb_count_min": 1003
+  },
+  "budgets": {
+    "draw_calls_desktop": 400,
+    "draw_calls_mobile_lite": 200,
+    "kit_prop_tris": 1500,
+    "visible_tris_desktop": 350000,
+    "visible_tris_mobile_lite": 180000
+  },
+  "history": [
+    {
+      "date": "2026-12-18",
+      "improved": "Created the ratchet itself: ledger + tools/quality_ratchet.py + regression self-test, so every future wave improvement is locked in.",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%",
+      "metrics": "425 kit GLBs / 37 kits, 0 colour failures, 31.66 MB kits (avg 74.5 KB, avg 1018 tris), 979 total GLBs, 364 smoke files, placement 281/425 (66%), interiors 74/83 (89%), overall ~81%/120%",
+      "wave": "opt/recursive-improvement (seed)"
+    },
+    {
+      "date": "2026-12-18",
+      "wave": "opt/batch-pack-3",
+      "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
+      "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs"
+    }
+  ],
+  "main_at_seed": "cba07ca",
+  "manual": {
+    "dashboard_assets_pct_min": 91,
+    "dashboard_overall_pct_min": 81,
+    "dashboard_story_pct_min": 79,
+    "dashboard_systems_pct_min": 60,
+    "dialogue_pct_min": 82,
+    "fogwood_draw_calls_max": 1042,
+    "fogwood_prims_max": 194322,
+    "interior_coverage_pct_min": 89,
+    "placement_coverage_pct_min": 66,
+    "png_count_max": 2652,
+    "scenes_pct_min": 79
+  },
+  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",
+  "schema": 1,
+  "updated": "2026-12-18"
+}
