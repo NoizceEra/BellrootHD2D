@@ -2296,6 +2296,8 @@ func quest_info() -> Array:
 					if not lift_objective.is_empty():return lift_objective
 					var marl_objective:Array=preload("res://scripts/rootside_marl_records.gd").objective(f)
 					if not marl_objective.is_empty():return marl_objective
+					var hushbell_objective:Array=preload("res://scripts/underroot_hushbell.gd").objective(f)
+					if not hushbell_objective.is_empty():return hushbell_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2455,6 +2457,8 @@ func nearby_prompt() -> String:
 	if lift_prompt!="":return lift_prompt
 	var marl_prompt:String=preload("res://scripts/rootside_marl_records.gd").prompt(self)
 	if marl_prompt!="":return marl_prompt
+	var hushbell_prompt:String=preload("res://scripts/underroot_hushbell.gd").prompt(self)
+	if hushbell_prompt!="":return hushbell_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2577,6 +2581,7 @@ func interact() -> void:
 	if preload("res://scripts/lebellia_northwatch.gd").interact(self):return
 	if preload("res://scripts/lebellia_underroot_lift.gd").interact(self):return
 	if preload("res://scripts/rootside_marl_records.gd").interact(self):return
+	if preload("res://scripts/underroot_hushbell.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
