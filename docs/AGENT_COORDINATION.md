@@ -12,12 +12,15 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
 
 ## Shared state (2026-12-18)
-- Main through #100. Story backlog next: after #33 lift (merged #100).
-- Placement queue: lebellia_archive, northwatch, chimecross_interiors,
+- Main through #105. Story backlog next: after #34 (merged #102).
+- Placement queue: northwatch, chimecross_interiors,
   wardrobe, vfx, plains_outerwatch, underroot_brass, bell_tower_drought (#98),
-  rootside_refuge (#99). Placed: icons (#96),
-  lebellia_charter (#93), lebellia_post (ember/placement-lebellia-post).
-- PR #44 may duplicate lebellia_archive kit — check before merging.
+  rootside_refuge (#99), chimecross_market (#101). Placed: icons (#96),
+  lebellia_charter (#93), lebellia_post (#105),
+  lebellia_archive (ember/placement-lebellia-archive-20261218).
+  Kit audit 2026-12-18: 18/28 kits, 197/317 props placed before archive.
+- PR #44 checked 2026-12-18: distinct civic props, zero path overlap
+  with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
 - Every wave reports to owner with pictures + % board. Target 120%.
 

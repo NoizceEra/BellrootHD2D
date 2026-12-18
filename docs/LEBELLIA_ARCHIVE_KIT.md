@@ -3,9 +3,11 @@
 12 low-poly GLB archive props in `art/models/lebellia_archive/` for
 Chapter III III-06, the Luma ledger-leaf beat in the Lebellia archive
 (capital of 12 wards; owls run Lebellia). Built by the Bellroot Asset
-Foundry (autonomous asset cycle, owner-approved 2026-12-17). Ships
-UNPLACED: placement in `scripts/scenery.gd` is the foundry coordinator's
-serialized step (no scenery edits in this change). Not owner art approval.
+Foundry (autonomous asset cycle, owner-approved 2026-12-17). PLACED
+2026-12-18 by Ember placement lane: all 12 props in the Rootsong
+Archive courtyard via `scripts/lebellia_archive_props.gd`, streamed
+with the capital in `lebellia.gd` build_steps (12 draw calls only
+while Lebellia is loaded). Not owner art approval.
 
 ## Lore / use served
 - The ledger leaf: `ledger_leaf_display_case` shows the Missing Ledger
