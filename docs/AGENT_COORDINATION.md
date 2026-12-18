@@ -97,3 +97,14 @@ early; merge on green (selftest 0 failures); delete merged branches.
   PR body/commit body does not trigger a build.
 - Batch releases: prefer one `[deploy]` commit per play session/day
   over per-wave deploys to conserve the build quota.
+
+## Recursive improvement ratchet (owner request 2026-12-18, all lanes)
+- Every wave (Ember + studio): measure vs `docs/quality-ledger.json`
+  (`python3 tools/quality_ratchet.py`), improve the lowest-scoring
+  dimension or any regression beyond new content, lock the gain with
+  a smoke/audit, update the ledger (`--update` + history entry).
+  Full loop: `docs/RECURSIVE_IMPROVEMENT.md`.
+- Merge rule: no silent regression of a tracked metric — explicit
+  regression note in PR + ledger history, or it does not merge.
+- Weakest at seed: draw calls (Fogwood 1042 vs 400 budget), systems
+  ~60%/120%, placement coverage 66%.
