@@ -1,92 +1,99 @@
 {
-  "automated": {
-    "colour_failures_max": 0,
-    "kit_avg_bytes_max": 49052,
-    "kit_avg_tris_max": 972,
-    "kit_glb_count_min": 509,
-    "smoke_file_count_min": 382,
-    "total_glb_count_min": 1063
+ "automated": {
+  "colour_failures_max": 0,
+  "kit_avg_bytes_max": 49052,
+  "kit_avg_tris_max": 972,
+  "kit_glb_count_min": 509,
+  "smoke_file_count_min": 383,
+  "total_glb_count_min": 1063
+ },
+ "budgets": {
+  "draw_calls_desktop": 400,
+  "draw_calls_mobile_lite": 200,
+  "kit_prop_tris": 1500,
+  "visible_tris_desktop": 350000,
+  "visible_tris_mobile_lite": 180000
+ },
+ "history": [
+  {
+   "date": "2026-12-18",
+   "improved": "Created the ratchet itself: ledger + tools/quality_ratchet.py + regression self-test, so every future wave improvement is locked in.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%",
+   "metrics": "425 kit GLBs / 37 kits, 0 colour failures, 31.66 MB kits (avg 74.5 KB, avg 1018 tris), 979 total GLBs, 364 smoke files, placement 281/425 (66%), interiors 74/83 (89%), overall ~81%/120%",
+   "wave": "opt/recursive-improvement (seed)"
   },
-  "budgets": {
-    "draw_calls_desktop": 400,
-    "draw_calls_mobile_lite": 200,
-    "kit_prop_tris": 1500,
-    "visible_tris_desktop": 350000,
-    "visible_tris_mobile_lite": 180000
+  {
+   "date": "2026-12-18",
+   "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
+   "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs",
+   "wave": "opt/batch-pack-3"
   },
-  "history": [
-    {
-      "date": "2026-12-18",
-      "improved": "Created the ratchet itself: ledger + tools/quality_ratchet.py + regression self-test, so every future wave improvement is locked in.",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%",
-      "metrics": "425 kit GLBs / 37 kits, 0 colour failures, 31.66 MB kits (avg 74.5 KB, avg 1018 tris), 979 total GLBs, 364 smoke files, placement 281/425 (66%), interiors 74/83 (89%), overall ~81%/120%",
-      "wave": "opt/recursive-improvement (seed)"
-    },
-    {
-      "date": "2026-12-18",
-      "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
-      "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs",
-      "wave": "opt/batch-pack-3"
-    },
-    {
-      "date": "2026-12-18",
-      "improved": "Packed 6 kits (72 GLBs) via tools/pack_kit_glbs.py (gltfpack -vpf only): sunleaf_satellites (the post-seed regression kit) + wren_epilogue, vfx, plains_outerwatch, underroot_brass, rootside_refuge (substituted: eastern_waystation/cloudgrove_interiors/lantern_bell_family/lebellia_archive/northwatch were packed by #152 while this wave verified). 6946088 -> 3983344 bytes, saved 2962744 (-42.7%); kit_avg_bytes 68136 (ledger max on 5e8a365) -> 61537. Original regression on 1112bc2: 75015 > 74509. Tris/bounds/COLOR_0 asserted identical per file; glb_color_audit 0 failures.",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%",
-      "metrics": "449 kit GLBs, 0 colour failures, 27.63 MB kits (avg 61537 B / 1004 tris), 1003 total GLBs, 369 smoke files",
-      "wave": "foundry/pack-kits-3"
-    },
-    {
-      "date": "2026-12-18",
-      "improved": "Batch-pack 4: 7 largest unpacked kits/83 GLBs (bell_tower_drought, chimecross_market, open_sky_bridge, hollow_hand, underroot_story, lumenwater_silt, wardrobe) 8056700 -> 4757124 bytes (-41.0%); colour smoke extended to 4 packed kits (150/0); 32/39 kits packed",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage",
-      "metrics": "449 kit GLBs/39 kits, 0 colour failures, 23.2 MB kits (avg 54189 B / 1004 tris), 1003 total GLBs, 369 smoke files",
-      "wave": "opt/batch-pack-4"
-    },
-    {
-      "date": "2026-12-18",
-      "improved": "Placement coverage (weakest foundry-actionable dimension): picture_book kit 12 props placed as Chimecross story circle (#163, placement smoke 465/0). Storm Crown batch 2 kit 12 props packed at build 1069768->523432B (-51.1%, #164); kit trimmed to avg 910 tris to avoid kit_avg_tris regression.",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage",
-      "metrics": "485 kit GLBs, 0 colour failures, avg 53541B/986 tris, 1039 total GLBs, 377 smoke files",
-      "wave": "foundry 15:00 picture-book placement + stormcrown-batch-2"
-    },
-    {
-      "date": "2026-12-18",
-      "improved": "Hinterland interiors batch 2: 12 lean props (avg 46.9KB/467 tris) built+placed, 4 per Cloudgrove trio room (aether_windhouse/starweft_lens/nimbus_camp); thin-room enrichment queue complete (9/9 hinterland resident rooms); placement coverage locked at 73% (365/497 after picture_book placement #163 + storm_crown batch 2 #164), interiors 83/83 (100%).",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
-      "metrics": "497 kit GLBs, 0 colour failures, 26.53 MB kits avg 52.1KB/974 tris, 1051 total GLBs, placement 365/497 (73%), interiors 83/83 (100%)",
-      "wave": "ember/foundry-cloudgrove-trio-20261218"
-    },
-    {
-      "date": "2026-12-18",
-      "improved": "Batch-pack 5 (final unpacked kits): 9 kits/94 GLBs 4512096 -> 2418304 bytes (-46.4%); all 43 kits now packed, kit_avg_bytes_max 53381 -> 49168. Draw calls (weakest): 58m visibility cull extended to lebellia_environment.prop() meshes and non-kit scenery landmarks (great_trunk backdrop exempt); vertex_color_material_smoke 172/0 asserts colour+AABB for packed samples and cull/shadow on all three placement paths.",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
-      "metrics": "497 kit GLBs/43 kits all packed, 0 colour failures, 24.44 MB kits avg 48.0KB/974 tris, 1051 total GLBs, 378 smoke files",
-      "wave": "opt/batch-pack-5-draw-cull"
-    },
-    {
-      "date": "2026-12-18",
-      "wave": "foundry 16:00 placement+rimeshelf-batch2",
-      "improved": "Placement coverage (ratchet weakest foundry-actionable): stormcrown_batch2 placed (Ember #172, kit audit 389/497=78%); duplicate foundry placement #173 closed. Rimeshelf batch2 12 props packed at build -40.7% avg 892 tris/44.3KB so averages improve with new content.",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; opt batch-pack-5 + 58m cull #171 landed, re-measure pending), then systems, then placement",
-      "metrics": "509 kit GLBs avg 47.9KB/972 tris, 0 colour failures, 1063 total GLBs, 382 smoke files, ratchet holds"
-    }
-  ],
-  "main_at_seed": "cba07ca",
-  "manual": {
-    "dashboard_assets_pct_min": 91,
-    "dashboard_overall_pct_min": 81,
-    "dashboard_story_pct_min": 79,
-    "dashboard_systems_pct_min": 60,
-    "dialogue_pct_min": 82,
-    "fogwood_draw_calls_max": 1042,
-    "fogwood_prims_max": 194322,
-    "interior_coverage_pct_min": 89,
-    "placement_coverage_pct_min": 73,
-    "png_count_max": 2652,
-    "scenes_pct_min": 79
+  {
+   "date": "2026-12-18",
+   "improved": "Packed 6 kits (72 GLBs) via tools/pack_kit_glbs.py (gltfpack -vpf only): sunleaf_satellites (the post-seed regression kit) + wren_epilogue, vfx, plains_outerwatch, underroot_brass, rootside_refuge (substituted: eastern_waystation/cloudgrove_interiors/lantern_bell_family/lebellia_archive/northwatch were packed by #152 while this wave verified). 6946088 -> 3983344 bytes, saved 2962744 (-42.7%); kit_avg_bytes 68136 (ledger max on 5e8a365) -> 61537. Original regression on 1112bc2: 75015 > 74509. Tris/bounds/COLOR_0 asserted identical per file; glb_color_audit 0 failures.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%",
+   "metrics": "449 kit GLBs, 0 colour failures, 27.63 MB kits (avg 61537 B / 1004 tris), 1003 total GLBs, 369 smoke files",
+   "wave": "foundry/pack-kits-3"
   },
-  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",
-  "schema": 1,
-  "updated": "2026-12-18"
+  {
+   "date": "2026-12-18",
+   "improved": "Batch-pack 4: 7 largest unpacked kits/83 GLBs (bell_tower_drought, chimecross_market, open_sky_bridge, hollow_hand, underroot_story, lumenwater_silt, wardrobe) 8056700 -> 4757124 bytes (-41.0%); colour smoke extended to 4 packed kits (150/0); 32/39 kits packed",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage",
+   "metrics": "449 kit GLBs/39 kits, 0 colour failures, 23.2 MB kits (avg 54189 B / 1004 tris), 1003 total GLBs, 369 smoke files",
+   "wave": "opt/batch-pack-4"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage (weakest foundry-actionable dimension): picture_book kit 12 props placed as Chimecross story circle (#163, placement smoke 465/0). Storm Crown batch 2 kit 12 props packed at build 1069768->523432B (-51.1%, #164); kit trimmed to avg 910 tris to avoid kit_avg_tris regression.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage",
+   "metrics": "485 kit GLBs, 0 colour failures, avg 53541B/986 tris, 1039 total GLBs, 377 smoke files",
+   "wave": "foundry 15:00 picture-book placement + stormcrown-batch-2"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Hinterland interiors batch 2: 12 lean props (avg 46.9KB/467 tris) built+placed, 4 per Cloudgrove trio room (aether_windhouse/starweft_lens/nimbus_camp); thin-room enrichment queue complete (9/9 hinterland resident rooms); placement coverage locked at 73% (365/497 after picture_book placement #163 + storm_crown batch 2 #164), interiors 83/83 (100%).",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
+   "metrics": "497 kit GLBs, 0 colour failures, 26.53 MB kits avg 52.1KB/974 tris, 1051 total GLBs, placement 365/497 (73%), interiors 83/83 (100%)",
+   "wave": "ember/foundry-cloudgrove-trio-20261218"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Batch-pack 5 (final unpacked kits): 9 kits/94 GLBs 4512096 -> 2418304 bytes (-46.4%); all 43 kits now packed, kit_avg_bytes_max 53381 -> 49168. Draw calls (weakest): 58m visibility cull extended to lebellia_environment.prop() meshes and non-kit scenery landmarks (great_trunk backdrop exempt); vertex_color_material_smoke 172/0 asserts colour+AABB for packed samples and cull/shadow on all three placement paths.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
+   "metrics": "497 kit GLBs/43 kits all packed, 0 colour failures, 24.44 MB kits avg 48.0KB/974 tris, 1051 total GLBs, 378 smoke files",
+   "wave": "opt/batch-pack-5-draw-cull"
+  },
+  {
+   "date": "2026-12-18",
+   "wave": "foundry 16:00 placement+rimeshelf-batch2",
+   "improved": "Placement coverage (ratchet weakest foundry-actionable): stormcrown_batch2 placed (Ember #172, kit audit 389/497=78%); duplicate foundry placement #173 closed. Rimeshelf batch2 12 props packed at build -40.7% avg 892 tris/44.3KB so averages improve with new content.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; opt batch-pack-5 + 58m cull #171 landed, re-measure pending), then systems, then placement",
+   "metrics": "509 kit GLBs avg 47.9KB/972 tris, 0 colour failures, 1063 total GLBs, 382 smoke files, ratchet holds"
+  },
+  {
+   "date": "2026-12-18",
+   "wave": "story 15:30 picture-book + chorling abilities",
+   "improved": "Systems dimension (weakest story-actionable): picture-book pages framework 24 slots + Ch II 6 pages at story circle (#174, smoke 132/0) and Chorling hear/show-map abilities + session cooldown for all 9 Chorlings (#168, smoke 348/0). Smoke files 377->383.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~63%/120%, then placement coverage",
+   "metrics": "509 kit GLBs, 0 colour failures, avg 47.9KB/972 tris, 1063 total GLBs, 383 smoke files"
+  }
+ ],
+ "main_at_seed": "cba07ca",
+ "manual": {
+  "dashboard_assets_pct_min": 91,
+  "dashboard_overall_pct_min": 81,
+  "dashboard_story_pct_min": 79,
+  "dashboard_systems_pct_min": 60,
+  "dialogue_pct_min": 82,
+  "fogwood_draw_calls_max": 1042,
+  "fogwood_prims_max": 194322,
+  "interior_coverage_pct_min": 89,
+  "placement_coverage_pct_min": 73,
+  "png_count_max": 2652,
+  "scenes_pct_min": 79
+ },
+ "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",
+ "schema": 1,
+ "updated": "2026-12-18"
 }
