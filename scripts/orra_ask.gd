@@ -2,8 +2,8 @@ extends RefCounted
 ## Chapter II companion ask (story bible, backlog #18): Orra, Pebble's
 ## grandmother and Reedwarden of the Reedmarsh ferry, asks to walk the
 ## Inner Roads with you when the road calls. The ask/promise scene only,
-## like the owl wayfinder's: the party slot / Reedwarden kit is backlog
-## #46, so no roster or companion change happens here. Optional beat
+## like the owl wayfinder's: the party slot / Reedwarden kit landed
+## in backlog #46 (she waits by the ferry post once promised). Optional beat
 ## after the kettle welcome: no gate, no reward, no objective, ends on
 ## a light. State only in flags.chests.
 const PROMISED := "orra_ask_promised"

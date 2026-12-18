@@ -453,7 +453,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				cur = nxt
 		"heal":
 			var who: Node3D = caster
-			if element == "holy" and game.most_wounded() != null:
+			if (element == "holy" or caster != game.player) and game.most_wounded() != null:
 				who = game.most_wounded()
 			_heal(who, a.amount * k)
 			motion_cue(caster,a,who.global_position,"impact",1.0)
@@ -464,6 +464,13 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 					f.revive(0.3)
 				_heal(f, a.amount * k)
 				motion_cue(caster,a,f.global_position,"impact",1.0)
+		"ward":
+			# Reed Wall: shield the friend the heal logic would pick.
+			var warded: Node3D = game.most_wounded() if game.most_wounded() != null else caster
+			warded.shield = maxf(warded.shield, a.amount * k)
+			ring(warded.global_position, 1.2, c)
+			burst(warded.global_position + Vector3(0, 0.9, 0), c, 20, 1.5)
+			motion_cue(caster,a,warded.global_position,"impact",1.0)
 		"shield":
 			caster.shield = a.amount * k
 			ring(caster.global_position, 1.2, c)

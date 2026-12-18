@@ -1561,7 +1561,7 @@ func refresh(delta: float) -> void:
 		if i < party.size():
 			var a: Node = party[i]
 			f.face.texture = Hero.portrait(a.class_id)
-			f.name.text = "%s  Lv%d  -  %s" % [a.title, a.level, Data.CLASSES[a.class_id].role]
+			f.name.text = "%s  Lv%d  -  %s" % [a.title, a.level, Data.companion_def(a.class_id).role]
 			_set_bar(f.hp, a.hp if a.alive else 0.0, a.max_hp, ("%d" % ceili(a.hp)) if a.alive else "DOWN")
 	# Quest and prompt text walk long story chains: poll them like the minimap.
 	# A zero delta is an explicit redraw and always polls.
