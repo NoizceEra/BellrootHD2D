@@ -1,0 +1,272 @@
+{
+  "kit": "willowmere_story",
+  "generator": "tools/build_willowmere_story.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "tide_letter_bottle",
+      "tris": 1232,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        1.892,
+        1.267,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.955,
+        -0.002,
+        -0.85
+      ],
+      "bytes": 94540,
+      "description": "Tide-letter bottles in shallow water, one arrived and tipped open",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 113856
+    },
+    {
+      "id": "quay_desk",
+      "tris": 996,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        2.0,
+        1.543,
+        1.22
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        0.01,
+        -0.61
+      ],
+      "bytes": 78784,
+      "description": "Quay desk with open tide ledger, bottles, ink and turtle-shell paperweight",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 94924
+    },
+    {
+      "id": "kettle_landing_set",
+      "tris": 968,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        2.213,
+        1.672,
+        1.399
+      ],
+      "aabb_min_godot": [
+        -1.158,
+        -0.002,
+        -0.66
+      ],
+      "bytes": 82128,
+      "description": "Kettle moment: steaming kettle, two cups and cushions at the landing",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 99032
+    },
+    {
+      "id": "choir_stone",
+      "tris": 1196,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        2.252,
+        1.925,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.062,
+        -0.021,
+        -1.05
+      ],
+      "bytes": 105908,
+      "description": "Three Reflections choir stones around a mirror pool, moss quiet bell",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 127800
+    },
+    {
+      "id": "dew_basin",
+      "tris": 944,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        1.969,
+        1.813,
+        1.589
+      ],
+      "aabb_min_godot": [
+        -0.987,
+        -0.01,
+        -0.795
+      ],
+      "bytes": 83584,
+      "description": "Dew-basin shrine with lily water and hanging dew drops",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 100848
+    },
+    {
+      "id": "stilt_cottage_cluster",
+      "tris": 1216,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        3.917,
+        2.432,
+        3.8
+      ],
+      "aabb_min_godot": [
+        -2.025,
+        -0.002,
+        -1.9
+      ],
+      "bytes": 100032,
+      "description": "Lilygate Row stilt cottages baked on one walkway, windows lit",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 120588
+    },
+    {
+      "id": "lantern_quay_post",
+      "tris": 832,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        1.742,
+        2.374,
+        1.187
+      ],
+      "aabb_min_godot": [
+        -0.895,
+        -0.003,
+        -0.617
+      ],
+      "bytes": 68168,
+      "description": "Lantern Quay post with two amber lanterns and rope coil",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 82156
+    },
+    {
+      "id": "reedgate_arch",
+      "tris": 1316,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        3.382,
+        2.658,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -1.673,
+        -0.01,
+        -0.586
+      ],
+      "bytes": 107028,
+      "description": "Reedgate arch of bound reed bundles with lanterns",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 129008
+    },
+    {
+      "id": "lilygate_sign",
+      "tris": 708,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        2.04,
+        2.184,
+        1.05
+      ],
+      "aabb_min_godot": [
+        -1.02,
+        -0.004,
+        -0.481
+      ],
+      "bytes": 63276,
+      "description": "Lilygate signpost with lily crest and painted boards",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 76340
+    },
+    {
+      "id": "ferry_bell_post",
+      "tris": 784,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        2.067,
+        2.329,
+        1.39
+      ],
+      "aabb_min_godot": [
+        -0.959,
+        -0.004,
+        -0.609
+      ],
+      "bytes": 65392,
+      "description": "Turtle ferry bell post with pull rope and shell stones",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 78828
+    },
+    {
+      "id": "waterline_marker",
+      "tris": 856,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        1.621,
+        2.123,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.813,
+        -0.003,
+        -0.8
+      ],
+      "bytes": 71008,
+      "description": "Waterline marker keeping two remembered lines, neither erased",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 85596
+    },
+    {
+      "id": "chorling_lily_perch",
+      "tris": 856,
+      "meshes": 1,
+      "materials": [
+        "WillowmereStoryVertex"
+      ],
+      "size_m": [
+        2.277,
+        1.492,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.184,
+        -0.002,
+        -1.0
+      ],
+      "bytes": 85668,
+      "description": "Lilychime open lily perch with flowers and dewberries, never caged",
+      "kit": "willowmere_story",
+      "bytes_before_purify": 103520
+    }
+  ],
+  "purify": "gltf-transform inspect + prune each GLB (unused UV accessor removed); gltfpack skipped (KHR_mesh_quantization unverified on Godot 4.7.2)"
+}
