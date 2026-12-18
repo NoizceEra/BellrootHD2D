@@ -293,6 +293,7 @@ func _fogwood() -> void:
 	flora("flowers_blue", 160, area)
 	flora("shroom_violet", 80, area, 0.15, 0.3)
 	pond(Vector3(48, 0, -45), 2.8)
+	_fogwood_wave1(area)
 	_fogwood_wave2(area)
 
 ## Fogwood wave 2 kit (art/models/fogwood_wave2, docs/FOGWOOD_CHIMECROSS_KITS.md).
@@ -324,6 +325,30 @@ func _chimecross_story() -> void:
 	landmark("chimecross_story/route_map_table", Vector3(-9, 0, 7.5), 1.15, 0.15, 0.9)
 	grove("chimecross_story/dewberry_bush", 8, Rect2(-22, -12, 18, 30), 1.0, 1.3, 0.6)
 	flora("chimecross_story/cracked_earth_mound", 12, Rect2(-6, 10, 12, 12), 1.0, 1.35)
+
+
+## Fogwood wave 1 kit (art/models/fogwood_wave1, docs/FOGWOOD_ASSET_KIT_WAVE1.md):
+## trail furniture and violet-echo dressing; landmarks keep off the road/camera line.
+func _fogwood_wave1(area: Rect2) -> void:
+	for at in [Vector3(17, 0, -29), Vector3(31, 0, -41), Vector3(47, 0, -30), Vector3(63, 0, -42)]:
+		landmark("fogwood_wave1/fog_bell_post", at, 1.15, 0.0, 0.5)
+	for at in [Vector3(26, 0, -31.5), Vector3(55, 0, -36.5)]:
+		landmark("fogwood_wave1/lantern_string_fog", at, 1.1)
+		for x in [-1.85, 1.85]:
+			world._collider(at + Vector3(x, 0.5, 0), Vector3(0.35, 1, 0.35))
+		world._light(at + Vector3(0, 2.0, 0.4), Color("9ae8ff"), 1.1, 5.0, false)
+	for at in [Vector3(21, 0, -44), Vector3(39, 0, -27), Vector3(68, 0, -30)]:
+		landmark("fogwood_wave1/echo_stone", at, 1.25, 0.4, 0.8)
+	for at in [Vector3(14, 0, -38), Vector3(58, 0, -27.5)]:
+		landmark("fogwood_wave1/root_bench", at, 1.15, 0.2, 0.9)
+	landmark("fogwood_wave1/hollow_log", Vector3(36, 0, -46), 1.1, 0.5, 1.2)
+	landmark("fogwood_wave1/hollow_log", Vector3(66, 0, -46.5), 0.95, -0.4, 1.1)
+	landmark("fogwood_wave1/mist_catcher", Vector3(44, 0, -41.5), 1.1, 0.0, 0.9)
+	landmark("fogwood_wave1/waymarker_shard", Vector3(24.5, 0, -25.5), 1.2, -0.3, 0.7)
+	landmark("fogwood_wave1/waymarker_shard", Vector3(60, 0, -33), 1.05, 0.6, 0.7)
+	grove("fogwood_wave1/pale_willow_sapling", 10, area, 0.85, 1.25, 0.45)
+	flora("fogwood_wave1/fog_moss_tuft", 130, area, 0.9, 1.5)
+	flora("fogwood_wave1/fog_reed_cluster", 40, Rect2(42, -49, 14, 9), 0.85, 1.25)
 
 ## Snow shelf: silver-blue trees, crystal spires and frozen pools.
 func _rimeshelf() -> void:
