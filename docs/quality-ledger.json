@@ -1,7 +1,7 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 53381,
+    "kit_avg_bytes_max": 49168,
     "kit_avg_tris_max": 974,
     "kit_glb_count_min": 497,
     "smoke_file_count_min": 378,
@@ -56,6 +56,13 @@
       "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
       "metrics": "497 kit GLBs, 0 colour failures, 26.53 MB kits avg 52.1KB/974 tris, 1051 total GLBs, placement 365/497 (73%), interiors 83/83 (100%)",
       "wave": "ember/foundry-cloudgrove-trio-20261218"
+    },
+    {
+      "date": "2026-12-18",
+      "improved": "Batch-pack 5 (final unpacked kits): 9 kits/94 GLBs 4512096 -> 2418304 bytes (-46.4%); all 43 kits now packed, kit_avg_bytes_max 53381 -> 49168. Draw calls (weakest): 58m visibility cull extended to lebellia_environment.prop() meshes and non-kit scenery landmarks (great_trunk backdrop exempt); vertex_color_material_smoke 172/0 asserts colour+AABB for packed samples and cull/shadow on all three placement paths.",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget), then systems 60%/120%",
+      "metrics": "497 kit GLBs/43 kits all packed, 0 colour failures, 24.44 MB kits avg 48.0KB/974 tris, 1051 total GLBs, 378 smoke files",
+      "wave": "opt/batch-pack-5-draw-cull"
     }
   ],
   "main_at_seed": "cba07ca",

@@ -172,3 +172,23 @@ Packed so far: 32 of 39 kits. Remaining unpacked (7, smallest):
 chimecross_story, cloudgrove_wave2, fogwood_wave1, fogwood_wave2,
 lodge_interiors (placed), rimeshelf_story, stormcrown_story —
 next wave finishes the set, then texture audit is the long pole.
+
+## Batch pack 5 + draw cull (2026-12-18 15:45 MST wave, opt/batch-pack-5-draw-cull)
+
+Packed the final 9 unpacked kits (94 GLBs): chimecross_story,
+cloudgrove_wave2, fogwood_wave1, fogwood_wave2, lodge_interiors,
+rimeshelf_story, stormcrown_story, hinterland_interiors,
+hinterland_interiors_b2. Total 4,512,096 -> 2,418,304 bytes (-46.4%);
+tris/bounds/COLOR_0 asserted identical per file. **All 43 kits packed.**
+Colour audit: 43 kits, 497 GLB, 23.3 MB, 0 failures; kit avg
+52.1 -> 48.0 KB, ratchet kit_avg_bytes_max 53,381 -> 49,168.
+Draw calls (weakest dimension): 58 m visibility cull extended to
+`lebellia_environment.prop()` meshes (capital/cloudgrove/interior
+props, shadow already off) and non-kit `scenery.landmark()` props
+(shadows kept; `great_trunk` backdrop exempt). Smoke
+vertex_color_material 172/0; placement smokes hinterland_b2 298/0,
+hinterland_interiors 316/0, lodge 292/0, fogwood assets 102+148/0.
+Note: hinterland_environment_smoke fails 3 HERITAGE district models
+on main too (pre-existing, verified by stashing this wave's scripts).
+Next: texture payload audit (PNG .ctex dominates PCK), per-region
+draw-call capture, landmark instancing for repeats.

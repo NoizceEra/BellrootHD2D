@@ -290,6 +290,12 @@ func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> Me
 		mi.visibility_range_end_margin = 6.0
 		# Flat vertex-colour dressing: skip shadow pass (draw-call ratchet).
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif id != "great_trunk":
+		# Draw-call ratchet: pre-foundry landmarks (observatory, windmill,
+		# lantern strings...) get the same range cull; shadows stay, they
+		# are solid structures. great_trunk is the far backdrop, exempt.
+		mi.visibility_range_end = 58.0
+		mi.visibility_range_end_margin = 6.0
 	world.add_child(mi)
 	if block > 0.0:
 		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block))
