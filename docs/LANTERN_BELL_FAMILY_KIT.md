@@ -1,9 +1,8 @@
 # Lantern & local-bell family kit
 
 12 low-poly GLB props in `art/models/lantern_bell_family/`. Built by the Bellroot Asset
-Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placement in
-`scripts/scenery.gd` is pending the foundry coordinator (this kit ships unplaced;
-no scenery edits in this change). Not owner art approval.
+Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placed 2026-12-18 by the foundry coordinator in `scripts/scenery.gd`
+(`_lantern_chorling_placement()`). Not owner art approval.
 
 ## Lore served
 - Cross-cutting, every chapter: every chapter ends on a light, so the family covers
