@@ -14,9 +14,9 @@ drum, a cloud-watching Chorling perch, a rain gauge garden, a
 storm-shutter lean-to, an umbrella stand, a boot-and-cloak drying
 rack and a dawn-after-storm marker. Built by the Bellroot Asset
 Foundry (autonomous asset cycle, owner-approved 2026-12-17).
-Ships UNPLACED: placement in `scripts/scenery.gd` is the foundry
-coordinator's serialized step (no scenery edits in this change).
-Not owner art approval.
+Placed in `scripts/scenery.gd` (`_stormcrown_batch2`, called from
+`_storm()` before the groves; ratchet placement-coverage slice,
+2026-12-18). Not owner art approval.
 
 ## Lore / use served
 - Storm weather as something the village dresses for, mends in and
@@ -53,6 +53,38 @@ gauge's tally board is blank; nothing is written anywhere.
   dressing, kite bench and thunder drum as the festive pair,
   stepping stones across a path dip, cloud perch and dawn marker
   as lit focal points. Replace/merge decor, no stacking.
+
+## Placement (2026-12-18, foundry/stormcrown-batch2-placement)
+All 12 props placed once via `STORMCROWN_BATCH2_PLAN` in
+`scripts/scenery.gd`, scale 1.15–1.25, inside the Storm area
+(Rect2(77,-49.5,32,99)), >=4 units from existing observatories,
+`storm_rod` glow spots, float rocks, `stormcrown_story`
+landmarks and the thundersnoot post, clear of the north/south
+roads and the cross road (x~80-82.5); tall pieces north of the
+north road or far enough south of it to never hide it, dawn
+marker north of the south road. Colliders on the five landmarks
+named above only; the rest is walk-through dressing. No new
+lights; kit landmarks cull at 58 m and skip shadows.
+
+| id | x | z | scale | collider |
+|---|---|---|---|---|
+| wind_sock_mast | 91 | -43 | 1.25 | 0.7 |
+| cloud_watching_perch | 102 | -45 | 1.2 | 1.0 |
+| rain_chime_post | 100 | -19 | 1.15 | — |
+| rain_gauge_garden | 94 | -14 | 1.15 | — |
+| thunder_drum_stand | 99 | -11 | 1.2 | — |
+| kite_mending_bench | 94 | -2 | 1.15 | — |
+| storm_shutter_lean_to | 100 | 3 | 1.2 | 1.0 |
+| umbrella_stand_cluster | 95 | 6 | 1.15 | — |
+| boot_and_cloak_drying_rack | 101 | 10 | 1.15 | — |
+| storm_lantern_tripod | 88 | 18 | 1.25 | 0.8 |
+| puddle_stepping_stones | 99 | 24 | 1.2 | — |
+| dawn_after_storm_marker | 105 | 31 | 1.25 | 1.0 |
+
+Verified by `tools/stormcrown_batch2_placement_smoke.gd`
+(manifest coverage, footprint in area, road/camera clearance,
+>=4 spacing from existing landmarks and each other, scale/yaw,
+collider policy) alongside `tools/stormcrown_batch2_assets_smoke.gd`.
 
 ## Props
 | id | tris | size m (x,y,z) | bytes before pack | bytes packed |
