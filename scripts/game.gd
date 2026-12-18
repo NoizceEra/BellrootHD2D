@@ -2399,6 +2399,8 @@ func nearby_prompt() -> String:
 	if mailbox_prompt!="":return mailbox_prompt
 	var tansy_prompt:String=preload("res://scripts/tansy_rain_return.gd").prompt(self)
 	if tansy_prompt!="":return tansy_prompt
+	var mina_prompt:String=preload("res://scripts/mina_resonance.gd").prompt(self)
+	if mina_prompt!="":return mina_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2503,6 +2505,7 @@ func interact() -> void:
 	if preload("res://scripts/guardian_shrines.gd").interact(self):return
 	if preload("res://scripts/inn_mailbox.gd").interact(self):return
 	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
+	if preload("res://scripts/mina_resonance.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
@@ -2587,7 +2590,7 @@ func _talk_wren() -> void:
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
 		if not _commit_wren_step("chorus",1500):return
 		sfx.play("quest")
-		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP)"
+		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP) Then, quietly, almost to herself: \"I heard it once before. With someone else. We were younger.\" She does not say who."
 	elif flags.chorus:
 		text = "Listen to them. Rest, Bellkeeper, you have earned it. If you wish, take the wayfarer gate to Lebellia. Tell their archive what we repaired, not what we cannot yet explain."
 	elif flags.done:
