@@ -158,3 +158,17 @@ Draw calls (weakest dimension): kit landmarks in scenery.landmark()
 now cast_shadow OFF (flat vertex-colour dressing skips shadow pass),
 on top of existing 58 m visibility cull. Ledger updated.
 Vercel production deploys throttled to [deploy] commits only.
+
+## Batch pack 4 (2026-12-18 14:45 MST wave, opt/batch-pack-4)
+
+Packed 7 largest remaining unpacked kits (83 GLBs): bell_tower_drought
+(placed), chimecross_market, open_sky_bridge, hollow_hand,
+underroot_story, lumenwater_silt, wardrobe. Total 8,056,700 ->
+4,757,124 bytes (-41.0%, -3.30 MB); tris/bounds/COLOR_0 asserted
+identical per file by the packer. Colour audit: 39 kits, 449 GLB,
+23.2 MB, 0 failures. Colour smoke sample extended to
+bell_tower_drought/chimecross_market/open_sky_bridge/wardrobe.
+Packed so far: 32 of 39 kits. Remaining unpacked (7, smallest):
+chimecross_story, cloudgrove_wave2, fogwood_wave1, fogwood_wave2,
+lodge_interiors (placed), rimeshelf_story, stormcrown_story —
+next wave finishes the set, then texture audit is the long pole.
