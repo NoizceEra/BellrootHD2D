@@ -53,7 +53,7 @@ func _lantern_chorling_placement() -> void:
 	for x in [-1.9, 1.9]:
 		world._collider(Vector3(-18 + x, 0.5, 8), Vector3(0.6, 1, 0.6))
 	world._light(Vector3(-18, 2.6, 8.5), Color("ffc98a"), 1.2, 5.0, false)
-	landmark("lantern_bell_family/bell_post_small", Vector3(24, 0, -12), 1.15, 0.1, 0.7)
+	landmark("lantern_bell_family/bell_post_small", Vector3(27, 0, -12), 1.15, 0.1, 0.7)  # east of cross road x~23.9 at z=-12 (was on it: selftest road block)
 	landmark("lantern_bell_family/hand_bell_set", Vector3(18, 0, 14), 1.1, 0.2, 0.5)
 	landmark("lantern_bell_family/wind_chime_bells", Vector3(34, 0, -13), 1.15, -0.1, 0.6)
 	landmark("lantern_bell_family/moss_quiet_bell_post", Vector3(30, 0, -42), 1.15, 0.15, 0.7)
