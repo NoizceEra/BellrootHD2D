@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors",
+  "generator": "tools/build_cloudgrove_interiors.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "perch_inn_counter",
+      "tris": 1062,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.36,
+        2.193,
+        1.594
+      ],
+      "aabb_min_godot": [
+        -1.18,
+        -0.003,
+        -0.49
+      ],
+      "bytes": 85136,
+      "description": "Perch Inn counter with perch-rail front, feather inlay, hanging lanterns, blank ledger and mugs (perch)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "perch_roost_bunk",
+      "tris": 696,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.419,
+        1.55,
+        1.465
+      ],
+      "aabb_min_godot": [
+        -1.125,
+        0.0,
+        -0.475
+      ],
+      "bytes": 57580,
+      "description": "Roost bunk with perch bar, feather-striped sky quilt, nest cushion and hanging nest basket (perch)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "dewdrift_nursery_tray",
+      "tris": 1372,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.388,
+        2.063,
+        1.101
+      ],
+      "aabb_min_godot": [
+        -1.137,
+        -0.008,
+        -0.345
+      ],
+      "bytes": 126468,
+      "description": "Suspended seedling nursery trays with dew globes, watering can and dew jars (dewdrift)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "cloudbell_bell_frame",
+      "tris": 794,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.658,
+        2.135,
+        1.25
+      ],
+      "aabb_min_godot": [
+        -1.375,
+        -0.015,
+        -0.525
+      ],
+      "bytes": 65284,
+      "description": "Bellhouse timber frame with fixed building bell, rope coil, tuning mallets and blank tone tablet (cloudbell)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "kitefen_kite_workbench",
+      "tris": 956,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.355,
+        2.158,
+        1.609
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        -0.003,
+        -0.505
+      ],
+      "bytes": 78216,
+      "description": "Kite workbench with diamond kite frame and silk panels, tail bows, spools and shears (kitefen)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "kitefen_silk_rack",
+      "tris": 1372,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.625,
+        1.951,
+        1.106
+      ],
+      "aabb_min_godot": [
+        -1.313,
+        0.0,
+        -0.35
+      ],
+      "bytes": 113768,
+      "description": "Silk bolt and spool rack with draped silk ends and hanging kite tails (kitefen)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "zephyr_star_chart_table",
+      "tris": 1442,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.423,
+        1.48,
+        2.074
+      ],
+      "aabb_min_godot": [
+        -1.16,
+        -0.003,
+        -0.97
+      ],
+      "bytes": 119040,
+      "description": "Star chart table with blank chart rings and star studs, brass astrolabe and chart discs (zephyr)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "zephyr_lens_telescope",
+      "tris": 944,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.333,
+        2.014,
+        1.63
+      ],
+      "aabb_min_godot": [
+        -1.258,
+        -0.013,
+        -0.676
+      ],
+      "bytes": 74216,
+      "description": "Brass-banded telescope on tripod with finder scope, lens disc stand and blank log (zephyr)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "driftglass_route_shelf",
+      "tris": 1332,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.725,
+        2.18,
+        1.068
+      ],
+      "aabb_min_godot": [
+        -1.283,
+        0.0,
+        -0.34
+      ],
+      "bytes": 111736,
+      "description": "Archive shelf of route-shard glass panes, blank-labelled ledgers and scroll tubes (driftglass)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "moonweave_reading_nook",
+      "tris": 1156,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.641,
+        2.171,
+        2.008
+      ],
+      "aabb_min_godot": [
+        -1.32,
+        -0.001,
+        -1.008
+      ],
+      "bytes": 102188,
+      "description": "Crescent reading nook with moon crest, cushions, book stand and moon lanterns (moonweave_reading)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "silverwind_herbarium_baskets",
+      "tris": 1448,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.405,
+        2.157,
+        1.458
+      ],
+      "aabb_min_godot": [
+        -1.225,
+        -0.007,
+        -0.38
+      ],
+      "bytes": 110160,
+      "description": "Suspended root baskets of silver herbs with blank labels and a drying rack (silverwind_herbarium)",
+      "kit": "cloudgrove_interiors"
+    },
+    {
+      "id": "skyhall_windscript_dais",
+      "tris": 1216,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsVertex"
+      ],
+      "size_m": [
+        2.9,
+        2.195,
+        2.6
+      ],
+      "aabb_min_godot": [
+        -1.45,
+        0.0,
+        -1.4
+      ],
+      "bytes": 102256,
+      "description": "Skyhall dais with perch seat, feather crest fan and windscript banner poles (throne)",
+      "kit": "cloudgrove_interiors"
+    }
+  ]
+}

@@ -2226,6 +2226,8 @@ func quest_info() -> Array:
 		var id:String=exterior.at(player.global_position)
 		if id!="" and exterior_allowed(id):return exterior.goal(flags,id)
 		if wind.holds(player.global_position) and windgrass_allowed():
+			var waystation_objective:Array=preload("res://scripts/plains_waystation_lantern.gd").objective(flags)
+			if not waystation_objective.is_empty():return waystation_objective
 			if exterior_allowed(exterior.ids()[0]):return ["Beyond the Plains","Follow the road into Briarwood Commons",wind.CENTER+Vector3(45,0,0)]
 			return ["Chapter V — The Great Plains",wind.objective(flags),wind.goal(flags)]
 		if plains.holds(player.global_position):
@@ -2312,6 +2314,8 @@ func quest_info() -> Array:
 					if not hob_objective.is_empty():return hob_objective
 					var unaa_wakes_objective:Array=preload("res://scripts/underroot_unaa_wakes.gd").objective(f)
 					if not unaa_wakes_objective.is_empty():return unaa_wakes_objective
+					var lift_up_objective:Array=preload("res://scripts/underroot_lift_up.gd").objective(f)
+					if not lift_up_objective.is_empty():return lift_up_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2483,10 +2487,14 @@ func nearby_prompt() -> String:
 	if vault_prompt!="":return vault_prompt
 	var hob_prompt:String=preload("res://scripts/underroot_hob_wickerby.gd").prompt(self)
 	if hob_prompt!="":return hob_prompt
+	var waystation_prompt:String=preload("res://scripts/plains_waystation_lantern.gd").prompt(self)
+	if waystation_prompt!="":return waystation_prompt
 	var unaa_wakes_prompt:String=preload("res://scripts/underroot_unaa_wakes.gd").prompt(self)
 	if unaa_wakes_prompt!="":return unaa_wakes_prompt
 	var court_prompt:String=preload("res://scripts/plains_court_proof.gd").prompt(self)
 	if court_prompt!="":return court_prompt
+	var lift_up_prompt:String=preload("res://scripts/underroot_lift_up.gd").prompt(self)
+	if lift_up_prompt!="":return lift_up_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2584,6 +2592,7 @@ func interact() -> void:
 		navigator_record(lead)
 		return
 	if preload("res://scripts/plains_court_proof.gd").interact(self):return
+	if preload("res://scripts/plains_waystation_lantern.gd").interact(self):return
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
@@ -2617,6 +2626,7 @@ func interact() -> void:
 	if preload("res://scripts/underroot_lantern_vault.gd").interact(self):return
 	if preload("res://scripts/underroot_hob_wickerby.gd").interact(self):return
 	if preload("res://scripts/underroot_unaa_wakes.gd").interact(self):return
+	if preload("res://scripts/underroot_lift_up.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
