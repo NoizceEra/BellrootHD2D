@@ -1,0 +1,249 @@
+{
+  "kit": "great_plains_story",
+  "generator": "tools/build_great_plains_story.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "outer_watch_post",
+      "tris": 1188,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        2.448,
+        3.568,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.097,
+        -0.018,
+        -1.05
+      ],
+      "bytes": 93804,
+      "description": "Outer Watch lookout post with lit lantern and east-streaming banner",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 113016
+    },
+    {
+      "id": "waystation_lantern_shrine",
+      "tris": 1116,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        2.672,
+        2.306,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.103,
+        -0.006,
+        -1.0
+      ],
+      "bytes": 92604,
+      "description": "Sedge's lantern still lit at the eastern waystation, note pinned beside it",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 111648
+    },
+    {
+      "id": "windgrass_tuft_cluster",
+      "tris": 1220,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        2.251,
+        1.381,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        -0.016,
+        -1.1
+      ],
+      "bytes": 99916,
+      "description": "Windgrass tufts all leaning east in the fixed wind, gold seed heads",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 120440
+    },
+    {
+      "id": "ancient_bridge_segment",
+      "tris": 1248,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        4.14,
+        2.166,
+        2.37
+      ],
+      "aabb_min_godot": [
+        -2.07,
+        -0.006,
+        -1.195
+      ],
+      "bytes": 104404,
+      "description": "Ancient-tech bridge span: pale stone, teal inlay, arch and pylons",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 125888
+    },
+    {
+      "id": "horizon_tree_silhouette",
+      "tris": 704,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        4.085,
+        4.199,
+        3.1
+      ],
+      "aabb_min_godot": [
+        -2.208,
+        -0.02,
+        -1.7
+      ],
+      "bytes": 63596,
+      "description": "Great Beyond: a far great tree blue with distance, tiny lit windows",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 76732
+    },
+    {
+      "id": "fox_scout_cairn",
+      "tris": 1092,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        2.189,
+        1.726,
+        1.907
+      ],
+      "aabb_min_godot": [
+        -1.145,
+        -0.006,
+        -0.957
+      ],
+      "bytes": 101512,
+      "description": "Fox scout cairn with orange pennant and a sitting fox keeping watch",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 122564
+    },
+    {
+      "id": "wind_ribbon_pole",
+      "tris": 1216,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        2.629,
+        3.084,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.984,
+        -0.024,
+        -0.9
+      ],
+      "bytes": 102368,
+      "description": "Wind ribbon pole: three ribbons streaming east, small wind bells",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 123440
+    },
+    {
+      "id": "road_home_signpost",
+      "tris": 926,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        2.734,
+        2.346,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.18,
+        -0.006,
+        -0.95
+      ],
+      "bytes": 78236,
+      "description": "Road-home signpost: east to waystation, west home, lantern for both",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 94336
+    },
+    {
+      "id": "bridge_lantern_pair",
+      "tris": 940,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        3.185,
+        1.775,
+        1.521
+      ],
+      "aabb_min_godot": [
+        -1.383,
+        -0.015,
+        -0.946
+      ],
+      "bytes": 82392,
+      "description": "Twin bridge-approach lanterns strung with small lights",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 99396
+    },
+    {
+      "id": "waystation_supply_cache",
+      "tris": 1080,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        3.01,
+        2.12,
+        2.3
+      ],
+      "aabb_min_godot": [
+        -1.371,
+        -0.02,
+        -1.15
+      ],
+      "bytes": 88532,
+      "description": "Waystation supply cache under a tarp: crates, sacks, barrel, note board",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 106708
+    },
+    {
+      "id": "chorling_road_friend_perch",
+      "tris": 1100,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsStoryVertex"
+      ],
+      "size_m": [
+        2.455,
+        2.176,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.037,
+        -0.006,
+        -0.95
+      ],
+      "bytes": 97872,
+      "description": "Open Chorling road-friend perch with nest cushion and glow motes, never caged",
+      "kit": "great_plains_story",
+      "bytes_before_purify": 118100
+    }
+  ]
+}
