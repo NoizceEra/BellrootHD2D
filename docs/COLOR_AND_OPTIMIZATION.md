@@ -117,3 +117,15 @@ allow, no per-kit material duplicates.
 - Next: batch-pack remaining kits a few per wave with pack_kit_glbs.py
   (placed kits first for load time), re-running colour + placement
   smokes per kit; then texture audit (still the bigger driver).
+
+## Batch pack 1 (2026-12-18, opt/pack-placed-kits-1)
+
+Packed 5 placed kits via tools/pack_kit_glbs.py (57 GLBs):
+orchard_boughs_story, weeping_roots_story, cloudgrove_story,
+chimecross_interiors, lebellia_post.
+Total 5,967,156 -> 3,491,408 bytes (-41.5%); tris/bounds/COLOR_0
+asserted identical per file by the packer. Colour audit after:
+31 kits, 353 GLB, 26.2 MB, 0 failures. Godot 4.7.2 import exit 0;
+vertex_color_material_smoke 120/0; kit smokes 90/90/98/98/90,
+chimecross placement smoke 182/0. Remaining unpacked kits continue
+a few per wave, placed first.
