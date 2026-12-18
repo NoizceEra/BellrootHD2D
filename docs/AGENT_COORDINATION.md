@@ -26,8 +26,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
 - QA: run_smokes exit-2 SKIP hole closed; web vfx essential set is explicit
   (tools/export_filter_audit.py, 25 effects/13.6MiB); 11 dead ambience OGGs
-  excluded (2.36MiB). Pre-existing headless smoke failures: rootwild (27),
-  lebellia_arrival_film (1).
+  excluded (2.36MiB). rootwild (151/0) + lebellia_arrival_film (16/16)
+  repaired; scenery.mesh_of null-colour guard (was 33 SCRIPT ERRORs/run).
+  Next QA: sky_isles_smoke status, texture compression.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

@@ -170,8 +170,11 @@ func mesh_of(id: String) -> Mesh:
 			(meshes[id] as Mesh).surface_set_material(0,material)
 		var tall: bool = (meshes[id] as Mesh).get_aabb().end.y > 1.6
 		for s in (meshes[id] as Mesh).get_surface_count():
-			var colours: PackedColorArray = (meshes[id] as Mesh).surface_get_arrays(s)[Mesh.ARRAY_COLOR]
-			if not colours.is_empty() and (meshes[id] as Mesh).surface_get_material(s) is BaseMaterial3D:
+			# Surfaces without COLOR_0 report Nil here; assigning that to a
+			# PackedColorArray errors and aborts mesh_of, returning null to
+			# grove()/landmark() callers.
+			var colours: Variant = (meshes[id] as Mesh).surface_get_arrays(s)[Mesh.ARRAY_COLOR]
+			if colours != null and not colours.is_empty() and (meshes[id] as Mesh).surface_get_material(s) is BaseMaterial3D:
 				(meshes[id] as Mesh).surface_set_material(s, vertex_material(tall))
 		if tall:
 			see_through(meshes[id])
