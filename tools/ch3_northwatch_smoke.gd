@@ -7,6 +7,7 @@ extends SceneTree
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . --script res://tools/ch3_northwatch_smoke.gd
 const Main = preload("res://main.tscn")
 const Northwatch = preload("res://scripts/lebellia_northwatch.gd")
+const NorthwatchProps = preload("res://scripts/lebellia_northwatch_props.gd")
 const Store = preload("res://scripts/save_store.gd")
 var checks := 0
 var failures := 0
@@ -87,6 +88,19 @@ func _run() -> void:
 	check(Northwatch.AGAIN.contains("Same size"), "again variant")
 	for word in ["Listener", "XII", "Bell maker", "crack", "wall builder", "energy", "Court of Listeners", "caged", "underroot_route"]:
 		check(not Northwatch.INTRO.contains(word) and not Northwatch.opened_line(g.flags).contains(word) and not Northwatch.AGAIN.contains(word), "no mystery/cabal answer: " + word)
+	# Foundry kit placement: all 12 props planned, kinds match the
+	# manifest, prompt/door points and ring-road centre kept clear.
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/models/northwatch/MANIFEST.json"))
+	var kinds: Array = []
+	for row in NorthwatchProps.PLAN:
+		kinds.append(row[0])
+		var at := Vector2(row[1], row[2])
+		check(at.distance_to(Vector2(-31, -52)) > 2.2, "prop clear of gate prompt: " + row[0])
+		check(at.distance_to(Vector2(-27, -55.6)) > 2.2, "prop clear of observatory door: " + row[0])
+		check(absf(at.y + 52.0) > 2.0, "prop off ring-road centre: " + row[0])
+	check(kinds.size() == 12, "northwatch plan places 12 props")
+	for prop in man.get("props", []):
+		check(prop.id in kinds, "manifest prop placed: " + prop.id)
 	print("ch3 northwatch smoke: %d checks, failures: %d" % [checks, failures])
 	main.queue_free()
 	await process_frame

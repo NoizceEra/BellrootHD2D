@@ -4,9 +4,12 @@
 the Northwatch lower road opening — watch-post lanterns answering each
 other down the road, passage opened as a welcome, chapter ends on a
 light. Built by the Bellroot Asset Foundry (autonomous asset cycle,
-owner-approved 2026-12-17). Ships UNPLACED: placement in
-`scripts/scenery.gd` is the foundry coordinator's serialized step (no
-scenery edits in this change). Not owner art approval.
+owner-approved 2026-12-17). PLACED 2026-12-18 by Ember placement lane in
+`scripts/lebellia_northwatch_props.gd` (streamed with the capital via
+`lebellia.gd` build_steps): gate arch walk-through over the gate spot
+(-31,-52), lanterns answering west to east down the north ring road,
+rest stop on the Northwatch Terrace west end, lookout on the east
+rise. Not owner art approval.
 
 ## Lore / use served
 - The opening: `lower_road_gate_arch` stands wide open (gate leaves
@@ -65,7 +68,7 @@ Regenerate (then re-run prune): `blender --background --factory-startup --python
 | `northwatch/chorling_perch_gate_post` | Open Chorling perch on a gate post: branch, swing, dewberry dish, never caged | 860 | 2.138 x 1.98 x 1.409 | 92036 -> 76280 |
 
 `art/models/northwatch/MANIFEST.json` is authoritative. Placement
-guidance for the coordinator (lower road, unplaced): gate arch across
+guidance followed (lower road): gate arch across
 the road mouth with boundary stones + Chorling perch flanking,
 lantern pair stands and beacon posts alternating down both verges so
 the lights answer each other, milestone + signpost at the first
