@@ -1,0 +1,259 @@
+{
+  "kit": "hollow_hand",
+  "generator": "tools/build_hollow_hand.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "chalk_hand_switch_post",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        2.568,
+        2.469,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.284,
+        0.0,
+        -0.95
+      ],
+      "bytes": 74664,
+      "description": "Switch post with big lever thrown OFF, white chalk hand print on the slate panel, chalk pot and unlit lamp at its foot",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "dark_switch_machine",
+      "tris": 1114,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        3.155,
+        2.28,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.52,
+        0.0,
+        -1.0
+      ],
+      "bytes": 92048,
+      "description": "Brass-and-root switch machine gone dark: unlit lamp on top, blank dials at rest, lever OFF, chalk hand on the front plate, cable unplugged and coiled (what it powered is not shown)",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "hob_wickerby_workbench",
+      "tris": 1236,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        3.138,
+        2.15,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.569,
+        0.0,
+        -1.05
+      ],
+      "bytes": 100848,
+      "description": "Hob Wickerby's workbench: hammer, wrench and rope on a dark back board with a chalk hand, blank notebook, chalk sticks, mug, unlit lamp, stool and chalk bucket",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "chalk_hand_lamp_unlit",
+      "tris": 812,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        2.378,
+        2.93,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.189,
+        -0.0,
+        -0.9
+      ],
+      "bytes": 70600,
+      "description": "Lamp post gone dark with unlit amber glass, chalk hand pressed on its stone base, small switch box with lever OFF",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "hand_hollow_wall_panel",
+      "tris": 1388,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        3.348,
+        2.75,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.674,
+        0.0,
+        -0.85
+      ],
+      "bytes": 126244,
+      "description": "Root-and-stone wall panel with a hand-shaped hollow (dark hand silhouette with chalk-dusted rim), small chalk hand prints either side, unlit lamp and stool",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "switch_lever_row",
+      "tris": 1034,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        3.3,
+        1.95,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.65,
+        0.0,
+        -0.95
+      ],
+      "bytes": 88320,
+      "description": "Row of three big switch levers on a root frame, middle lever down/OFF with dark tell-tale and chalk hand beneath it, one cable unplugged and coiled",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "chalk_bucket_tools",
+      "tris": 1164,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        2.608,
+        1.482,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.306,
+        0.0,
+        -0.95
+      ],
+      "bytes": 93532,
+      "description": "Chalking kit left by a switch: bucket of chalk sticks with chalk hand on its side, tray of spare sticks, chalky brush, dust cloth, stool, mug and one warm lamp still lit",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "coiled_cable_spool",
+      "tris": 1284,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        2.744,
+        1.834,
+        2.232
+      ],
+      "aabb_min_godot": [
+        -1.331,
+        0.0,
+        -1.126
+      ],
+      "bytes": 102644,
+      "description": "Big cable spool with dark cable coiled on the drum, loose end trailing to an unplugged brass plug, chalk hand on the flange",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "salamander_warming_stone",
+      "tris": 974,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        2.758,
+        1.208,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.379,
+        0.0,
+        -1.0
+      ],
+      "bytes": 91412,
+      "description": "Flat salamander warming stone with warm amber patch, cushion ring, moss mounds, water and snack dishes, small unlit lamp and chalk hand on the edge (no animal figure)",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "lamp_tender_stool_lantern",
+      "tris": 942,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        2.552,
+        2.028,
+        1.903
+      ],
+      "aabb_min_godot": [
+        -1.316,
+        0.0,
+        -0.95
+      ],
+      "bytes": 79652,
+      "description": "Lamp-tender's rest: stool with a dark lantern resting on it, blank notebook on a crate, mug, spare unlit lantern hanging from a root crook, chalk hand on the post",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "blank_off_notice_board",
+      "tris": 1170,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        3.248,
+        2.75,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.624,
+        0.0,
+        -0.85
+      ],
+      "bytes": 95484,
+      "description": "Blank OFF notice board: big blank sheet and pinned blank notes, nothing written, chalk hand in the corner, small lever OFF beside it, bench and unlit lamp below",
+      "kit": "hollow_hand"
+    },
+    {
+      "id": "chorling_open_perch_chalk",
+      "tris": 1460,
+      "meshes": 1,
+      "materials": [
+        "HollowHandVertex"
+      ],
+      "size_m": [
+        2.706,
+        2.1,
+        1.91
+      ],
+      "aabb_min_godot": [
+        -1.331,
+        0.0,
+        -0.95
+      ],
+      "bytes": 131564,
+      "description": "Open Chorling perch dusted with chalk: branch, swing cushion, nest bowl, berry and water dishes, warm lamp lit, dark switch box OFF behind, never caged",
+      "kit": "hollow_hand"
+    }
+  ]
+}
