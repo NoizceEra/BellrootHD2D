@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 60769,
     "kit_avg_tris_max": 988,
     "kit_glb_count_min": 473,
-    "smoke_file_count_min": 372,
+    "smoke_file_count_min": 373,
     "total_glb_count_min": 1027
   },
   "budgets": {
@@ -42,6 +42,13 @@
       "lowest_dimension": "draw calls (Fogwood 1042 vs 400), then systems 60%/120%, then placement coverage 66%",
       "metrics": "461 kit GLBs, 0 colour failures, avg ~59.7KB/1002 tris, 1015 total GLBs, 370 smoke files",
       "wave": "foundry/picture-book-batch-1"
+    },
+    {
+      "date": "2026-12-18",
+      "improved": "Story chapter-gate regression suite (tools/story_chapter_gates_smoke.gd, 229 checks) locks systems/tests dimension: distinct flags.chests beat keys Ch I-V, gate ordering via modules' available()/done(), no new top-level flags writes, one-time guard+rollback. Interiors now 83/83 (#151).",
+      "lowest_dimension": "draw calls Fogwood 1042 vs 400 budget, then systems, then placement coverage",
+      "metrics": "smoke files +1 (story_chapter_gates_smoke), interiors 83/83 (100%); automated metrics per ratchet --update on current main",
+      "wave": "dev/story-smoke-suite"
     }
   ],
   "main_at_seed": "cba07ca",
@@ -53,7 +60,7 @@
     "dialogue_pct_min": 82,
     "fogwood_draw_calls_max": 1042,
     "fogwood_prims_max": 194322,
-    "interior_coverage_pct_min": 89,
+    "interior_coverage_pct_min": 100,
     "placement_coverage_pct_min": 66,
     "png_count_max": 2652,
     "scenes_pct_min": 79
