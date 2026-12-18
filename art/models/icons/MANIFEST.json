@@ -1,0 +1,259 @@
+{
+  "kit": "icons",
+  "generator": "tools/build_icons.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "bell_emblem_stand",
+      "tris": 942,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 76896,
+      "description": "Bell emblem stand: golden bell with sound arcs on a teal shield waymarker",
+      "kit": "icons"
+    },
+    {
+      "id": "frog_waymarker_emblem",
+      "tris": 928,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 83664,
+      "description": "Frog waymarker emblem (chain of whispers 1): smiling frog with lily pad and pond flower",
+      "kit": "icons"
+    },
+    {
+      "id": "turtle_ferry_emblem",
+      "tris": 924,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 83852,
+      "description": "Turtle ferry emblem (chain of whispers 2): spotted turtle with a ferry lantern over a water line",
+      "kit": "icons"
+    },
+    {
+      "id": "owl_watch_emblem",
+      "tris": 884,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 79140,
+      "description": "Owl watch emblem (chain of whispers 3): wide-eyed owl on a branch under an early star",
+      "kit": "icons"
+    },
+    {
+      "id": "rat_post_emblem",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 73860,
+      "description": "Rat post emblem (chain of whispers 4): post rat with curled tail holding a sealed letter",
+      "kit": "icons"
+    },
+    {
+      "id": "salamander_spring_emblem",
+      "tris": 1018,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 88888,
+      "description": "Salamander spring emblem (chain of whispers 5): spotted salamander by a spring pool with droplets",
+      "kit": "icons"
+    },
+    {
+      "id": "fox_trail_emblem",
+      "tris": 876,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.067,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 77940,
+      "description": "Fox trail emblem (chain of whispers 6): fox face with tall ears, curled tail and trail paw prints",
+      "kit": "icons"
+    },
+    {
+      "id": "moss_bell_emblem",
+      "tris": 1126,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 96072,
+      "description": "Moss bell emblem (Quiet Chorus hint): moss-grown bell ringed by small hanging bells, no reveal",
+      "kit": "icons"
+    },
+    {
+      "id": "chalk_hand_emblem",
+      "tris": 900,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.075,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 78228,
+      "description": "Chalk hand emblem (Hollow Hand hint): friendly open chalk handprint on dark slate, no reveal",
+      "kit": "icons"
+    },
+    {
+      "id": "ring_of_ears_seal_emblem",
+      "tris": 1196,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 109544,
+      "description": "Ring-of-ears seal emblem (Court of Listeners hint): ring of eight small ears around a warm seal dot, no reveal",
+      "kit": "icons"
+    },
+    {
+      "id": "chorling_perch_emblem",
+      "tris": 848,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.045,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 73176,
+      "description": "Chorling perch emblem: open branch perch with leaf canopy, cushion nest and bell charms, never caged",
+      "kit": "icons"
+    },
+    {
+      "id": "garden_wall_gate_emblem",
+      "tris": 1040,
+      "meshes": 1,
+      "materials": [
+        "IconsVertex"
+      ],
+      "size_m": [
+        1.8,
+        2.105,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.9
+      ],
+      "bytes": 88660,
+      "description": "Garden wall gate emblem: mossy stone wall and arch with open wooden gates and a light above",
+      "kit": "icons"
+    }
+  ]
+}
