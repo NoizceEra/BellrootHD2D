@@ -144,3 +144,17 @@ Packed so far: four_bells + batch 1 (5 kits) + batch 2 (6 kits)
 = 12 of 35 kits. Remaining unpacked kits continue a few per wave,
 placed first. Vercel production deploys are throttled to [deploy]
 release commits (next scheduled Dec 19) — merges do not deploy.
+
+## Batch pack 3 + draw-call ratchet (2026-12-18 13:45 MST wave, opt/batch-pack-3)
+
+Packed 7 kits (84 GLBs): eastern_waystation, cloudgrove_interiors,
+cloudgrove_interiors_b2, lantern_bell_family, icons,
+lebellia_archive, northwatch. Total 6,975,172 -> 4,115,344 bytes
+(-41.0%); tris/bounds/COLOR_0 asserted identical per file.
+Colour audit: 38 kits, 437 GLB, 28.5 MB, 0 failures.
+Ratchet: kit_avg_bytes had regressed (75,015 > 74,509 ledger max)
+from new unpacked kits; packing brings avg to 66.9 KB, ratchet holds.
+Draw calls (weakest dimension): kit landmarks in scenery.landmark()
+now cast_shadow OFF (flat vertex-colour dressing skips shadow pass),
+on top of existing 58 m visibility cull. Ledger updated.
+Vercel production deploys throttled to [deploy] commits only.

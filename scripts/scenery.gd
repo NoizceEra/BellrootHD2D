@@ -288,6 +288,8 @@ func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> Me
 		# radius instead of drawing every placed kit across the whole map.
 		mi.visibility_range_end = 58.0
 		mi.visibility_range_end_margin = 6.0
+		# Flat vertex-colour dressing: skip shadow pass (draw-call ratchet).
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(mi)
 	if block > 0.0:
 		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block))
