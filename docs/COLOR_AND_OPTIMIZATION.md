@@ -129,3 +129,18 @@ asserted identical per file by the packer. Colour audit after:
 vertex_color_material_smoke 120/0; kit smokes 90/90/98/98/90,
 chimecross placement smoke 182/0. Remaining unpacked kits continue
 a few per wave, placed first.
+
+## Batch pack 2 (2026-12-18 12:45 MST wave, opt/pack-placed-kits-2)
+
+Packed 6 more placed kits via tools/pack_kit_glbs.py (71 GLBs):
+willowmere_interiors, lebellia_charter, chorling_habitats,
+witness_regions, willowmere_story, great_plains_story.
+Total 6,276,400 -> 3,702,340 bytes (-41.0%); tris/bounds/COLOR_0
+asserted identical per file by the packer. Colour audit before:
+35 kits, 401 GLB, 30.5 MB, 0 failures (includes new kits
+cloudgrove_interiors, open_sky_bridge, eastern_waystation,
+willowmere_interiors). After: 28.0 MB, 0 failures.
+Packed so far: four_bells + batch 1 (5 kits) + batch 2 (6 kits)
+= 12 of 35 kits. Remaining unpacked kits continue a few per wave,
+placed first. Vercel production deploys are throttled to [deploy]
+release commits (next scheduled Dec 19) — merges do not deploy.
