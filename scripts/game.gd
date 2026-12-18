@@ -2281,6 +2281,9 @@ func quest_info() -> Array:
 						if not arrival_objective.is_empty():return arrival_objective
 						var chorus_objective:Array=preload("res://scripts/willowmere_chorus.gd").objective(f)
 						if not chorus_objective.is_empty():return chorus_objective
+					if Cloudgrove.holds(player.global_position) and Cloudgrove.walkable(player.global_position.x,player.global_position.z):
+						var skyway_objective:Array=preload("res://scripts/cloudgrove_skyway.gd").objective(f)
+						if not skyway_objective.is_empty():return skyway_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2410,6 +2413,8 @@ func nearby_prompt() -> String:
 	if arrival_prompt!="":return arrival_prompt
 	var chorus_prompt:String=preload("res://scripts/willowmere_chorus.gd").prompt(self)
 	if chorus_prompt!="":return chorus_prompt
+	var skyway_prompt:String=preload("res://scripts/cloudgrove_skyway.gd").prompt(self)
+	if skyway_prompt!="":return skyway_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2517,6 +2522,7 @@ func interact() -> void:
 	if preload("res://scripts/mina_resonance.gd").interact(self):return
 	if preload("res://scripts/willowmere_arrival.gd").interact(self):return
 	if preload("res://scripts/willowmere_chorus.gd").interact(self):return
+	if preload("res://scripts/cloudgrove_skyway.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
