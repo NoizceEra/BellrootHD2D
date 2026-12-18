@@ -33,7 +33,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
   (73%). Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
+- Placement queue: wardrobe, vfx, underroot_brass,
   rootside_refuge (#99),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
   open_sky_bridge (#129, 12 props unplaced),
@@ -48,8 +48,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   cloudgrove_interiors_b2 + sunleaf_satellites (this PR, 24 props
   inside the final 9 rooms).
   chimecross_market placed (12 props, village market green +
-  north garden wall). Kit audit 2026-12-18: 341/461 props placed
-  (74%, after hinterland batch 1 + chimecross_market).
+  north garden wall), plains_outerwatch placed (12 props, Great
+  Plains Outer Watch: road arch west gate, SW rest camp, NE
+  bridgehead; arch feet colliders now rotate with yaw in
+  story_kit_props). Kit audit 2026-12-18: 377/497 props placed
+  (76%, after plains_outerwatch). Next placement: lumenwater_silt
+  (Underroot lumenwater) or underroot_brass.
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
