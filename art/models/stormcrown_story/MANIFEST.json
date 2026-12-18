@@ -1,0 +1,228 @@
+{
+  "kit": "stormcrown_story",
+  "generator": "tools/build_stormcrown_story.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "thunder_toll_shrine",
+      "tris": 628,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.984,
+        3.0,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.992,
+        0.0,
+        -0.95
+      ],
+      "bytes": 54628,
+      "description": "Thunder Toll guardian shrine: brass bell, roof rods, gold bolt plaque",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 65888
+    },
+    {
+      "id": "storm_bell_post",
+      "tris": 632,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.44,
+        2.72,
+        0.833
+      ],
+      "aabb_min_godot": [
+        -0.72,
+        0.0,
+        -0.402
+      ],
+      "bytes": 51644,
+      "description": "Storm bell post: three bells under a rain cap, copper rod",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 62232
+    },
+    {
+      "id": "lightning_rod_cluster",
+      "tris": 528,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.761,
+        3.18,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 43868,
+      "description": "Copper lightning rods with friendly gold arcs between tips",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 52860
+    },
+    {
+      "id": "charged_stone",
+      "tris": 348,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.968,
+        1.558,
+        1.344
+      ],
+      "aabb_min_godot": [
+        -0.984,
+        0.0,
+        -0.522
+      ],
+      "bytes": 34236,
+      "description": "Charged stone: violet crystals and gold charge veins on slate",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 41332
+    },
+    {
+      "id": "cog_marker",
+      "tris": 360,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.543,
+        2.155,
+        1.24
+      ],
+      "aabb_min_godot": [
+        -0.74,
+        0.0,
+        -0.62
+      ],
+      "bytes": 28544,
+      "description": "Cog's brass cog trail marker with a gold bolt at its heart",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 34356
+    },
+    {
+      "id": "observatory_dish_small",
+      "tris": 468,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.716,
+        2.381,
+        1.669
+      ],
+      "aabb_min_godot": [
+        -0.858,
+        0.0,
+        -0.689
+      ],
+      "bytes": 36344,
+      "description": "Small observatory dish tilted at the impossible sky, gold feed orb",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 43744
+    },
+    {
+      "id": "storm_cairn",
+      "tris": 464,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.421,
+        2.02,
+        0.988
+      ],
+      "aabb_min_godot": [
+        -0.649,
+        0.0,
+        -0.488
+      ],
+      "bytes": 41684,
+      "description": "Storm cairn with copper band, little bell and rod tip",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 50288
+    },
+    {
+      "id": "wind_vane_post",
+      "tris": 332,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        2.03,
+        2.94,
+        1.014
+      ],
+      "aabb_min_godot": [
+        -1.02,
+        0.0,
+        -0.507
+      ],
+      "bytes": 32124,
+      "description": "Wind vane post with cardinal cross and a plump storm-bird",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 38768
+    },
+    {
+      "id": "rain_chain_barrel",
+      "tris": 988,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.77,
+        2.382,
+        1.575
+      ],
+      "aabb_min_godot": [
+        -0.993,
+        0.0,
+        -0.535
+      ],
+      "bytes": 77616,
+      "description": "Copper rain chain dripping into a banded barrel and puddle",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 93500
+    },
+    {
+      "id": "sky_anchor_rock",
+      "tris": 640,
+      "meshes": 1,
+      "materials": [
+        "StormCrownStoryVertex"
+      ],
+      "size_m": [
+        1.994,
+        2.362,
+        1.106
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.493
+      ],
+      "bytes": 58672,
+      "description": "Sky anchor rock: copper ring, chain that stops, floating shards",
+      "kit": "stormcrown_story",
+      "bytes_before_purify": 70812
+    }
+  ],
+  "purify": "gltf-transform inspect + prune (unused TEXCOORD_0 removed; COLOR_0 + material preserved, trimesh-verified); gltfpack skipped: KHR_mesh_quantization unverified on Godot 4.7.2"
+}
