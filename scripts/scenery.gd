@@ -365,6 +365,25 @@ func _rimeshelf() -> void:
 		world._cyl(Vector3(p[0], 0.02, p[1]), p[2], p[2], 0.02, ice, 16)
 	for at in [Vector3(-17, 0, -38), Vector3(-6, 0, -29), Vector3(3, 0, -40)]:
 		_glowing("ice_spire", at, Color("8ad8ff"), 1.6, 6.0, 1.6, 1.4)
+	_rimeshelf_story(area)
+
+## Rimeshelf story kit (art/models/rimeshelf_story, docs/RIMESHELF_STORY_KIT.md):
+## Frozen Peal shrine/waystone north of the trail (road z~-36), bell posts and
+## Hoarwen's marker along the north edge, lanterns low south of the road where
+## they cannot hide it; colliders on landmarks only.
+func _rimeshelf_story(area: Rect2) -> void:
+	landmark("rimeshelf_story/frozen_peal_shrine", Vector3(-12, 0, -45), 1.25, 0.0, 1.2)
+	landmark("rimeshelf_story/glacier_waystone", Vector3(-2, 0, -45.5), 1.2, 0.2, 1.0)
+	landmark("rimeshelf_story/hoarwen_marker", Vector3(-19, 0, -41), 1.2, 0.1, 0.8)
+	landmark("rimeshelf_story/frost_bell_post", Vector3(-8, 0, -40), 1.2, -0.1, 0.6)
+	landmark("rimeshelf_story/frost_bell_post", Vector3(4, 0, -44), 1.15, 0.15, 0.6)
+	landmark("rimeshelf_story/ice_lantern", Vector3(-16, 0, -32), 1.2, 0.0, 0.5)
+	landmark("rimeshelf_story/ice_lantern", Vector3(0, 0, -31), 1.15, -0.2, 0.5)
+	landmark("rimeshelf_story/frozen_pool_rim", Vector3(-10, 0, -28), 1.2, 0.3, 1.0)
+	grove("rimeshelf_story/rime_pine_sapling", 8, area, 1.0, 1.25, 0.5)
+	grove("rimeshelf_story/snow_cairn", 6, area, 1.0, 1.2, 0.6)
+	grove("rimeshelf_story/ice_sound_shard", 5, area, 1.0, 1.2, 0.7)
+	flora("rimeshelf_story/snowdrift_mound", 10, area, 1.0, 1.3)
 
 ## Observatories, lightning rods and rocks the storm holds aloft.
 func _storm() -> void:
@@ -383,6 +402,23 @@ func _storm() -> void:
 	flora("flowers_gold", 130, area, 0.7, 1.1)
 	flora("flowers_blue", 130, area, 0.7, 1.1)
 	flora("fern", 110, area, 0.7, 1.1)
+	_stormcrown_story(area)
+
+## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
+## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
+## (x~80-82.5), observatories and the camera line; colliders on landmarks only.
+func _stormcrown_story(area: Rect2) -> void:
+	landmark("stormcrown_story/thunder_toll_shrine", Vector3(96, 0, -45), 1.25, 0.0, 1.2)
+	landmark("stormcrown_story/lightning_rod_cluster", Vector3(85, 0, -44), 1.2, 0.2, 1.0)
+	landmark("stormcrown_story/storm_bell_post", Vector3(107, 0, -45), 1.2, -0.15, 0.7)
+	landmark("stormcrown_story/storm_bell_post", Vector3(89, 0, 28), 1.15, 0.1, 0.7)
+	landmark("stormcrown_story/observatory_dish_small", Vector3(98, 0, -26), 1.2, -0.3, 1.0)
+	landmark("stormcrown_story/sky_anchor_rock", Vector3(104, 0, -24), 1.2, 0.25, 1.0)
+	landmark("stormcrown_story/wind_vane_post", Vector3(88, 0, -18), 1.2, 0.0, 0.6)
+	landmark("stormcrown_story/cog_marker", Vector3(86, 0, -8), 1.2, 0.15, 0.7)
+	landmark("stormcrown_story/rain_chain_barrel", Vector3(93, 0, 12), 1.15, -0.1, 0.9)
+	grove("stormcrown_story/charged_stone", 7, area, 1.0, 1.25, 0.7)
+	grove("stormcrown_story/storm_cairn", 7, area, 1.0, 1.2, 0.6)
 
 ## Parched gardens around the tower, waiting for rain.
 func _tower_yard() -> void:

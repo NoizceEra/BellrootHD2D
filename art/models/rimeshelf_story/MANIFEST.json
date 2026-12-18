@@ -1,0 +1,228 @@
+{
+  "kit": "rimeshelf_story",
+  "generator": "tools/build_rimeshelf_story.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "frozen_peal_shrine",
+      "tris": 820,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        2.251,
+        2.4,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.118,
+        -0.02,
+        -0.95
+      ],
+      "bytes": 67080,
+      "description": "Frozen Peal guardian shrine: silver bell kept in an ice shell between ice pillars",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 80844
+    },
+    {
+      "id": "frost_bell_post",
+      "tris": 888,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        1.598,
+        2.24,
+        0.946
+      ],
+      "aabb_min_godot": [
+        -0.662,
+        -0.02,
+        -0.425
+      ],
+      "bytes": 77500,
+      "description": "Trail post with three frost bells under snow caps and icicles",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 93488
+    },
+    {
+      "id": "snow_cairn",
+      "tris": 388,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        1.41,
+        1.88,
+        1.296
+      ],
+      "aabb_min_godot": [
+        -0.705,
+        -0.01,
+        -0.648
+      ],
+      "bytes": 44500,
+      "description": "Stacked-stone snow cairn with glow marker shard and violet ribbons",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 53824
+    },
+    {
+      "id": "ice_sound_shard",
+      "tris": 708,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        1.844,
+        1.724,
+        1.77
+      ],
+      "aabb_min_godot": [
+        -0.915,
+        -0.024,
+        -0.885
+      ],
+      "bytes": 62632,
+      "description": "Sound kept in ice: glow-hearted shard cluster with still rings and note-beads",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 75552
+    },
+    {
+      "id": "hoarwen_marker",
+      "tris": 512,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        1.915,
+        2.04,
+        0.99
+      ],
+      "aabb_min_godot": [
+        -1.015,
+        -0.02,
+        -0.487
+      ],
+      "bytes": 44820,
+      "description": "Hoarwen's road marker: bell-glyph stone, warm niche light, violet scarf",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 54048
+    },
+    {
+      "id": "frozen_pool_rim",
+      "tris": 1116,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        2.625,
+        0.816,
+        2.566
+      ],
+      "aabb_min_godot": [
+        -1.312,
+        -0.02,
+        -1.283
+      ],
+      "bytes": 114980,
+      "description": "Frozen pool with crack lines, trapped bubbles, snow-shouldered rim stones",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 138988
+    },
+    {
+      "id": "rime_pine_sapling",
+      "tris": 560,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        1.549,
+        2.5,
+        1.513
+      ],
+      "aabb_min_godot": [
+        -0.768,
+        -0.01,
+        -0.78
+      ],
+      "bytes": 51092,
+      "description": "Young pine with snow shelves, rime beads and frost-glow tip",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 61644
+    },
+    {
+      "id": "snowdrift_mound",
+      "tris": 584,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        2.441,
+        0.76,
+        1.882
+      ],
+      "aabb_min_godot": [
+        -1.187,
+        -0.02,
+        -0.807
+      ],
+      "bytes": 60048,
+      "description": "Silver-blue snowdrift with half-buried bell, ice shards, sparkle flecks",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 72564
+    },
+    {
+      "id": "ice_lantern",
+      "tris": 460,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        1.379,
+        1.61,
+        1.065
+      ],
+      "aabb_min_godot": [
+        -0.683,
+        -0.02,
+        -0.52
+      ],
+      "bytes": 38668,
+      "description": "Ice-pane lantern with glow core, warm heart, snow roof and side bell",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 46596
+    },
+    {
+      "id": "glacier_waystone",
+      "tris": 412,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfStoryVertex"
+      ],
+      "size_m": [
+        2.051,
+        2.475,
+        1.206
+      ],
+      "aabb_min_godot": [
+        -1.018,
+        -0.025,
+        -0.604
+      ],
+      "bytes": 34936,
+      "description": "Leaning glacier waystone with glow chevrons pointing the road home",
+      "kit": "rimeshelf_story",
+      "bytes_before_purify": 42096
+    }
+  ],
+  "purify": "gltf-transform inspect + prune (unused UV accessor removed; COLOR_0 vertex colours + single material preserved, trimesh-verified tris/mesh count); gltfpack skipped - KHR_mesh_quantization output unverified on Godot 4.7.2"
+}
