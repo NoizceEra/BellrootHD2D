@@ -2,9 +2,10 @@
 
 12 low-poly GLB props in `art/models/witness_regions/` for Chapter II's five
 optional witness regions. Built by the Bellroot Asset Foundry (autonomous
-asset cycle, owner-approved 2026-12-17). Placement in `scripts/scenery.gd`
-is pending the foundry coordinator (this kit ships unplaced; no scenery
-edits in this change). Not owner art approval.
+asset cycle, owner-approved 2026-12-17). Placed in `scripts/scenery.gd` (`_witness_regions()`, foundry
+placement batch 1): shrine/sheaves at the Amber Fields scene point,
+pool/reeds/buoy at Glasswater ponds, Emberdeep craft yard, Starfall
+shard+telescope, Silent Root bell+bench clearing. Not owner art approval.
 
 ## Lore served
 - **Amber Fields** — dormant seed *or* stone: the shrine cradles the great
