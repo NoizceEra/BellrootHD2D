@@ -31,12 +31,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Kit audit after batch 2 + picture_book placed (#163) +
   plains_outerwatch placed (#169) + storm_crown batch 2 placed
   (Ember assets, 12 props east of the Storm Crown cross road):
-  389/497 props placed (78%). Next assets slice: exterior
+  401/509 props placed (79%, incl. lumenwater_silt placed
+  + rimeshelf batch 2 unplaced). Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
 - Placement queue: wardrobe, vfx, underroot_brass,
   rootside_refuge (#99),
-  hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
+  hollow_hand (#109), four_bells_homecoming (#116),
   open_sky_bridge (#129, 12 props unplaced),
   wren_epilogue (#140, 12 props unplaced).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
@@ -52,9 +53,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   north garden wall), plains_outerwatch placed (12 props, Great
   Plains Outer Watch: road arch west gate, SW rest camp, NE
   bridgehead; arch feet colliders now rotate with yaw in
-  story_kit_props). Kit audit 2026-12-18: 377/497 props placed
-  (76%, after plains_outerwatch). Next placement: lumenwater_silt
-  (Underroot lumenwater) or underroot_brass.
+  story_kit_props), lumenwater_silt placed (12 props, Underroot
+  Lumenwater: accord NW, lecterns E of spring, shelves/rack NE,
+  perch/pipe SW, pool/wheel SE; smoke 484/0). Kit audit
+  2026-12-18: 401/509 props placed (79%, after lumenwater_silt
+  + rimeshelf batch 2 unplaced).
+  Next placement: underroot_brass or interior alternation.
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.

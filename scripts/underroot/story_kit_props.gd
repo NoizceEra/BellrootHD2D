@@ -39,6 +39,34 @@ const UNDERROOT_PLANS := {
 	"underroot_lumenwater": [
 		# North-west of the spring (0,-4); pools flank the south crossing.
 		["underroot_story", "lumenwater_basin", -8.0, -6.0, 0.1, 1.2, 0.8],
+		# Lumenwater Silt kit (art/models/lumenwater_silt,
+		# docs/LUMENWATER_SILT_KIT.md): the Silt Accord / two-schools
+		# scene in its namesake region (40x26, cross roads |x|<1.9,
+		# |z|<1.85, spring (0,-4), south pools z 4..8.5). Accord
+		# table + bench row + blank board NW, channel segment runs
+		# west from the spring toward the basin, bucket row north
+		# clear of the north port (0,-10), lectern pair east of the
+		# spring facing the water, sample shelves + jar rack NE
+		# work edge; south strip (clear of pools/sealed exit
+		# (-7,10.7)): open Chorling perch SW, root pipe valve,
+		# pool rim + small waterwheel SE. Field-note sites, enemy
+		# spots, ports and roads kept clear; yaw ~0 keeps fronts
+		# reading from the camera. Colliders on landmarks only
+		# (board/shelves/pipe/pool/wheel); shared vertex-colour
+		# shader material, shadow off, no new lights (12 draw
+		# calls only while Lumenwater is streamed, C04.7/C04.8).
+		["lumenwater_silt", "silt_accord_table", -14.5, -7.0, 0.1, 1.2, 0.0],
+		["lumenwater_silt", "accord_bench_row", -14.5, -10.6, 0.0, 1.15, 0.0],
+		["lumenwater_silt", "blank_argument_board", -9.0, -9.8, 0.0, 1.15, 0.9],
+		["lumenwater_silt", "lumenwater_channel_segment", -4.5, -5.5, 0.05, 1.15, 0.0],
+		["lumenwater_silt", "silt_bucket_row", 4.0, -10.0, -0.1, 1.15, 0.0],
+		["lumenwater_silt", "two_schools_lectern_pair", 8.0, -4.5, 0.0, 1.2, 0.0],
+		["lumenwater_silt", "silt_sample_shelves", 11.0, -9.3, 0.0, 1.15, 0.9],
+		["lumenwater_silt", "lumen_jar_rack", 15.5, -9.3, 0.1, 1.15, 0.0],
+		["lumenwater_silt", "chorling_open_perch_lumen", -17.0, 10.4, 0.15, 1.15, 0.0],
+		["lumenwater_silt", "root_pipe_valve", -11.0, 10.4, 0.0, 1.15, 0.8],
+		["lumenwater_silt", "lumen_pool_rim", 9.0, 10.4, 0.0, 1.2, 1.0],
+		["lumenwater_silt", "underroot_waterwheel_small", 14.5, 10.3, 0.0, 1.15, 1.0],
 	],
 	"underroot_archive": [
 		# Shelf west of the machine gallery pillars (x -12..12, z -7); root lift

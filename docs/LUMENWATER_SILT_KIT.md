@@ -3,9 +3,18 @@
 12 low-poly GLB props in `art/models/lumenwater_silt/` for Chapter IV:
 Lumenwater, the Silt Accord and the two-schools energy argument
 (story #37 next). Built by the Bellroot Asset Foundry (autonomous
-asset cycle, owner-approved 2026-12-17). Ships UNPLACED: placement
-in `scripts/scenery.gd` is the foundry coordinator's serialized step
-(no scenery edits in this change). Not owner art approval.
+asset cycle, owner-approved 2026-12-17). PLACED 2026-12-18 (Ember placement lane): all 12 props in
+Underroot Lumenwater via `story_kit_props.gd`
+UNDERROOT_PLANS["underroot_lumenwater"] — accord table/bench/
+blank board NW, channel west from the spring, bucket row north,
+lectern pair east of the spring, sample shelves + jar rack NE,
+Chorling perch + root pipe SW south strip, pool rim + waterwheel
+SE. Roads/ports/spring/field notes/enemy spots/sealed exit kept
+clear; colliders on board/shelves/pipe/pool/wheel only; shared
+vertex-colour material, shadow off, no new lights (12 draw calls
+only while Lumenwater streams). Smoke:
+`tools/lumenwater_silt_placement_smoke.gd` (484/0); QA shot
+`tools/lumenwater_silt_shot.gd`. Not owner art approval.
 
 ## Lore / use served
 - The argument, never settled: `two_schools_lectern_pair` (brass/root
@@ -36,7 +45,7 @@ in `scripts/scenery.gd` is the foundry coordinator's serialized step
 No open mystery is answered visually: no energy-source explanation,
 blank boards/labels/books/scrolls only, glow shown but never sourced.
 
-## Placement guidance (unplaced)
+## Placement guidance (as placed)
 - Suggested cluster: channel segments leading to `lumen_pool_rim`,
   with `underroot_waterwheel_small` and `root_pipe_valve` on the
   channel run; accord cluster (`silt_accord_table`,
