@@ -365,6 +365,25 @@ func _rimeshelf() -> void:
 		world._cyl(Vector3(p[0], 0.02, p[1]), p[2], p[2], 0.02, ice, 16)
 	for at in [Vector3(-17, 0, -38), Vector3(-6, 0, -29), Vector3(3, 0, -40)]:
 		_glowing("ice_spire", at, Color("8ad8ff"), 1.6, 6.0, 1.6, 1.4)
+	_rimeshelf_story(area)
+
+## Rimeshelf story kit (art/models/rimeshelf_story, docs/RIMESHELF_STORY_KIT.md):
+## Frozen Peal shrine/waystone north of the trail (road z~-36), bell posts and
+## Hoarwen's marker along the north edge, lanterns low south of the road where
+## they cannot hide it; colliders on landmarks only.
+func _rimeshelf_story(area: Rect2) -> void:
+	landmark("rimeshelf_story/frozen_peal_shrine", Vector3(-12, 0, -45), 1.25, 0.0, 1.2)
+	landmark("rimeshelf_story/glacier_waystone", Vector3(-2, 0, -45.5), 1.2, 0.2, 1.0)
+	landmark("rimeshelf_story/hoarwen_marker", Vector3(-19, 0, -41), 1.2, 0.1, 0.8)
+	landmark("rimeshelf_story/frost_bell_post", Vector3(-8, 0, -40), 1.2, -0.1, 0.6)
+	landmark("rimeshelf_story/frost_bell_post", Vector3(4, 0, -44), 1.15, 0.15, 0.6)
+	landmark("rimeshelf_story/ice_lantern", Vector3(-16, 0, -32), 1.2, 0.0, 0.5)
+	landmark("rimeshelf_story/ice_lantern", Vector3(0, 0, -31), 1.15, -0.2, 0.5)
+	landmark("rimeshelf_story/frozen_pool_rim", Vector3(-10, 0, -28), 1.2, 0.3, 1.0)
+	grove("rimeshelf_story/rime_pine_sapling", 8, area, 1.0, 1.25, 0.5)
+	grove("rimeshelf_story/snow_cairn", 6, area, 1.0, 1.2, 0.6)
+	grove("rimeshelf_story/ice_sound_shard", 5, area, 1.0, 1.2, 0.7)
+	flora("rimeshelf_story/snowdrift_mound", 10, area, 1.0, 1.3)
 
 ## Observatories, lightning rods and rocks the storm holds aloft.
 func _storm() -> void:
