@@ -262,6 +262,23 @@ func _orchard() -> void:
 	pond(Vector3(13, 0, 9), 2.0)
 	for at in [Vector3(16, 0, -2.6), Vector3(28.5, 0, -8)]:
 		landmark("lantern_string", at, 0.9, 0.0, 0.0)
+	_orchard_boughs_story()
+
+## Orchard Boughs story kit (art/models/orchard_boughs_story, docs/ORCHARD_BOUGHS_STORY_KIT.md):
+## tall wind pieces north of the middle road (z~1), work pieces in southern clearings;
+## cross road (x~22), windmill and pond kept clear, colliders on landmarks only.
+func _orchard_boughs_story() -> void:
+	landmark("orchard_boughs_story/streamer_pole_set", Vector3(14, 0, -14), 1.15, 0.1, 1.1)
+	landmark("orchard_boughs_story/orchard_bell_post", Vector3(30, 0, -15), 1.2, -0.1, 0.8)
+	landmark("orchard_boughs_story/windbent_sapling", Vector3(37, 0, -9), 1.15, 0.2, 0.8)
+	landmark("orchard_boughs_story/kind_scarecrow", Vector3(16, 0, -8), 1.15, -0.15, 0.7)
+	landmark("orchard_boughs_story/chorling_blossom_perch", Vector3(11.5, 0, -16), 1.1, 0.25, 0.9)
+	landmark("orchard_boughs_story/wind_chime_post", Vector3(27, 0, -7), 1.15, 0.0, 0.6)
+	landmark("orchard_boughs_story/harvest_ladder_cart", Vector3(15, 0, 6), 1.15, 0.3, 1.0)
+	landmark("orchard_boughs_story/cider_press", Vector3(29, 0, 7), 1.15, -0.2, 1.0)
+	landmark("orchard_boughs_story/fruit_crate_cluster", Vector3(17, 0, 13), 1.15, 0.1, 1.1)
+	landmark("orchard_boughs_story/grafting_bench", Vector3(33, 0, 4), 1.15, -0.3, 0.9)
+	landmark("orchard_boughs_story/harvest_basket_cluster", Vector3(11, 0, 15), 1.1, 0.4, 0.9)
 
 ## Glowing fungal wetland under willows, laced with sap pools and root arches.
 func _roots() -> void:
