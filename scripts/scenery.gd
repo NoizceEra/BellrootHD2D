@@ -280,6 +280,25 @@ func _roots() -> void:
 	flora("flowers_blue", 150, area)
 	for at in [Vector3(-12, 0, 33), Vector3(17, 0, 40), Vector3(35, 0, 32), Vector3(58, 0, 40), Vector3(71, 0, 29)]:
 		world._light(at + Vector3(0, 1.6, 0), Color("68ffd0"), 1.3, 7.0, false)
+	_weeping_roots_story()
+
+## Weeping Roots story kit (art/models/weeping_roots_story, docs/WEEPING_ROOTS_STORY_KIT.md):
+## tall landmarks north of the z~36 road so they never hide it from the camera,
+## low rain pieces south of it; cross road (x~22) and ponds kept clear.
+func _weeping_roots_story() -> void:
+	landmark("weeping_roots_story/morel_shelter", Vector3(12, 0, 29), 1.2, 0.1, 1.4)
+	landmark("weeping_roots_story/wet_root_arch", Vector3(38, 0, 29), 1.15, -0.15, 1.4)
+	landmark("weeping_roots_story/old_root_doorframe", Vector3(58, 0, 29), 1.2, 0.0, 1.3)
+	landmark("weeping_roots_story/chorling_rain_perch", Vector3(72, 0, 29), 1.15, -0.2, 0.9)
+	landmark("weeping_roots_story/rain_chain_post", Vector3(-8, 0, 31), 1.15, 0.2, 0.6)
+	landmark("weeping_roots_story/rain_chain_post", Vector3(48, 0, 31), 1.1, -0.3, 0.6)
+	_glowing("weeping_roots_story/root_lantern_post", Vector3(16, 0, 30), Color("ffc98a"), 1.2, 5.0, 1.15, 0.6)
+	_glowing("weeping_roots_story/root_lantern_post", Vector3(64, 0, 29), Color("ffc98a"), 1.2, 5.0, 1.1, 0.6)
+	landmark("weeping_roots_story/drip_basin_cluster", Vector3(-4, 0, 42), 1.15, 0.3, 0.9)
+	landmark("weeping_roots_story/mushroom_umbrella_cluster", Vector3(-14, 0, 41), 1.15, -0.1, 1.0)
+	landmark("weeping_roots_story/root_bench_moss", Vector3(10, 0, 42), 1.15, 0.15, 0.9)
+	landmark("weeping_roots_story/sap_pool_rim", Vector3(27, 0, 42), 1.15, 0.0, 0.9)
+	landmark("weeping_roots_story/rain_barrel_set", Vector3(52, 0, 42), 1.15, -0.2, 1.0)
 
 ## A hush of pale willows, spirit lanterns and violet mushrooms.
 func _fogwood() -> void:
