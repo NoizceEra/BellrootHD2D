@@ -1103,6 +1103,7 @@ static func _room(world: Node, id: String) -> void:
 			for p in [Vector3(3.8, 0.35, -3.2), Vector3(4.6, 0.35, -2.7), Vector3(4.2, 0.9, -3.1)]:
 				world._box(c + p, Vector3(0.8, 0.65, 0.6), m.plaster, true)
 	preload("res://scripts/chimecross_interior_props.gd").build(world,id,c)
+	preload("res://scripts/willowmere_interior_props.gd").build(world,id,c)
 	if LIST[id].get("capital_local",false):_capital_room(world,id,c)
 	if LIST[id].get("hinterland_local",false):
 		preload("res://scripts/hinterland_architecture.gd").room_details(world,id,c)

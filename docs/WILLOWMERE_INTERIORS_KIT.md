@@ -4,8 +4,8 @@
 area-specific turtle reed/shell/marsh-trade dressing (interiors mandate,
 owner 2026-12-18) — distinct from the Chimecross frog inn kit and from
 generic furniture. Built by Ember assets lane (owner blanket authority
-2026-12-18). Ships UNPLACED for the placement lane: no scenery/interior
-edits in this change (C04.7/C04.8 — streamed with the room when placed,
+2026-12-18). PLACED by the placement lane (scripts/willowmere_interior_props.gd,
+2 props in each of the six rooms below, streamed via Interiors._room) (C04.7/C04.8 — streamed with the room when placed,
 shared vertex-colour material via scenery.mesh_of(), no new lights,
 colliders only where a prop blocks). Not owner art approval.
 
