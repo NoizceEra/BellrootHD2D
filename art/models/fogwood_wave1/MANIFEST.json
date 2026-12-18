@@ -1,0 +1,207 @@
+{
+  "kit": "fogwood_wave1",
+  "generator": "tools/build_fogwood_wave1.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "fog_bell_post",
+      "tris": 312,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex"
+      ],
+      "size_m": [
+        1.135,
+        2.309,
+        0.514
+      ],
+      "aabb_min_godot": [
+        -0.323,
+        0.0,
+        -0.26
+      ],
+      "bytes": 31472,
+      "description": "Crooked trail post with hanging brass bell and violet ribbons"
+    },
+    {
+      "id": "echo_stone",
+      "tris": 332,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.001"
+      ],
+      "size_m": [
+        1.142,
+        0.928,
+        1.184
+      ],
+      "aabb_min_godot": [
+        -0.535,
+        -0.009,
+        -0.594
+      ],
+      "bytes": 37984,
+      "description": "Violet echo crystal shards in a ring of standing stones"
+    },
+    {
+      "id": "pale_willow_sapling",
+      "tris": 872,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.002"
+      ],
+      "size_m": [
+        1.736,
+        2.591,
+        1.147
+      ],
+      "aabb_min_godot": [
+        -0.926,
+        -0.01,
+        -0.573
+      ],
+      "bytes": 107520,
+      "description": "Young pale willow with drooping strands and glow buds"
+    },
+    {
+      "id": "fog_moss_tuft",
+      "tris": 400,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.003"
+      ],
+      "size_m": [
+        0.96,
+        0.462,
+        0.782
+      ],
+      "aabb_min_godot": [
+        -0.485,
+        -0.01,
+        -0.385
+      ],
+      "bytes": 51348,
+      "description": "Blue-green moss clump with violet flecks"
+    },
+    {
+      "id": "lantern_string_fog",
+      "tris": 916,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.004"
+      ],
+      "size_m": [
+        3.868,
+        2.63,
+        0.456
+      ],
+      "aabb_min_godot": [
+        -1.934,
+        0.0,
+        -0.24
+      ],
+      "bytes": 93416,
+      "description": "Two posts with sagging line of paper spirit lanterns"
+    },
+    {
+      "id": "hollow_log",
+      "tris": 568,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.005"
+      ],
+      "size_m": [
+        2.809,
+        0.985,
+        1.157
+      ],
+      "aabb_min_godot": [
+        -1.529,
+        -0.01,
+        -0.646
+      ],
+      "bytes": 62112,
+      "description": "Fallen hollow trunk with moss and violet mushrooms"
+    },
+    {
+      "id": "root_bench",
+      "tris": 392,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.006"
+      ],
+      "size_m": [
+        1.73,
+        1.1,
+        0.739
+      ],
+      "aabb_min_godot": [
+        -0.825,
+        -0.015,
+        -0.357
+      ],
+      "bytes": 40284,
+      "description": "Root-leg bench with moss cushion and vine backrest"
+    },
+    {
+      "id": "fog_reed_cluster",
+      "tris": 412,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.007"
+      ],
+      "size_m": [
+        0.901,
+        1.378,
+        0.842
+      ],
+      "aabb_min_godot": [
+        -0.454,
+        0.0,
+        -0.4
+      ],
+      "bytes": 41372,
+      "description": "Pale pond-edge reeds with glowing cattail tips"
+    },
+    {
+      "id": "waymarker_shard",
+      "tris": 204,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.008"
+      ],
+      "size_m": [
+        1.388,
+        1.344,
+        0.789
+      ],
+      "aabb_min_godot": [
+        -0.687,
+        -0.01,
+        -0.378
+      ],
+      "bytes": 25788,
+      "description": "Broken tilted stone waymarker with violet rune band"
+    },
+    {
+      "id": "mist_catcher",
+      "tris": 724,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave1Vertex.009"
+      ],
+      "size_m": [
+        1.888,
+        1.81,
+        0.728
+      ],
+      "aabb_min_godot": [
+        -0.943,
+        -0.017,
+        -0.384
+      ],
+      "bytes": 85056,
+      "description": "A-frame dew net with collection jar"
+    }
+  ]
+}
