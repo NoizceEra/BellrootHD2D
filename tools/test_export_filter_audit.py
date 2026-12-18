@@ -100,6 +100,33 @@ class ExportFilterAudit(unittest.TestCase):
         self.assertTrue(any("byte-identical to shipped" in p
                             for p in result["problems"]))
 
+    def _pinned_tree(self, sidecar=b"compress/mode=0\n"
+                     b"mipmaps/generate=false\n"):
+        _write(self.root, "art/capital_pixel/rat.png")
+        if sidecar is not None:
+            _write(self.root, "art/capital_pixel/rat.png.import", sidecar)
+
+    def test_pinned_import_passes(self):
+        self._pinned_tree()
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["pinned_imports"]["files"], 1)
+        self.assertEqual(result["pinned_imports"]["missing"], 0)
+
+    def test_pinned_import_missing_sidecar_fails(self):
+        self._pinned_tree(sidecar=None)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["pinned_imports"]["missing"], 1)
+        self.assertTrue(any("no tracked .import" in p
+                            for p in result["problems"]))
+
+    def test_pinned_import_param_drift_fails(self):
+        self._pinned_tree(sidecar=b"compress/mode=2\n"
+                          b"mipmaps/generate=true\n")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("drifted from pinned" in p
+                            for p in result["problems"]))
+
 
 if __name__ == "__main__":
     unittest.main()

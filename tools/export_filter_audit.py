@@ -62,6 +62,11 @@ ESSENTIAL_VFX = (
 )
 
 
+# Dirs whose .import sidecars are pinned in git (see module docstring).
+PINNED_IMPORT_DIRS = ("art/capital_pixel", "art/underroot")
+PINNED_IMPORT_EXTS = (".png", ".ogg")
+
+
 def _filters(root: Path) -> tuple[list, list]:
     cfg = (root / "export_presets.cfg").read_text(encoding="utf-8")
     def grab(key):
@@ -185,8 +190,41 @@ def audit(root: Path = ROOT) -> dict:
                 f"art/layers/{stem}.png is byte-identical to shipped "
                 f"{twin}.png; alias + exclude it or differentiate the art")
 
+    # --- pinned .import dirs: sidecar present + lossless/no-mip params ---
+    pinned_files = pinned_missing = 0
+    for pinned_dir in PINNED_IMPORT_DIRS:
+        base = root / pinned_dir
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or path.suffix not in PINNED_IMPORT_EXTS:
+                continue
+            pinned_files += 1
+            relative = path.relative_to(root).as_posix()
+            sidecar = path.with_name(path.name + ".import")
+            if not sidecar.exists():
+                pinned_missing += 1
+                problems.append(
+                    f"{relative} has no tracked .import sidecar; import "
+                    "it in Godot and commit the .import so fresh clones "
+                    "and web exports use the pinned settings")
+                continue
+            if path.suffix == ".png":
+                params = sidecar.read_text(encoding="utf-8",
+                                            errors="ignore")
+                if ("compress/mode=0" not in params
+                        or "mipmaps/generate=false" not in params):
+                    problems.append(
+                        f"{relative}.import drifted from pinned lossless "
+                        "compress/mode=0 + mipmaps/generate=false")
+
     return {
         "problems": problems,
+        "pinned_imports": {
+            "dirs": list(PINNED_IMPORT_DIRS),
+            "files": pinned_files,
+            "missing": pinned_missing,
+        },
         "vfx": {
             "files": len(vfx_files),
             "essential_effects": len(ESSENTIAL_VFX),
@@ -222,6 +260,10 @@ def main() -> int:
     print(f"layers: {layers['files']} sheets, {layers['aliases']} "
           f"byte-identical aliases excluded "
           f"({layers['alias_saved_mib']} MiB source saved)")
+    pinned = result["pinned_imports"]
+    print(f"pinned imports: {pinned['files']} files in "
+          f"{', '.join(pinned['dirs'])}, {pinned['missing']} missing "
+          ".import")
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")

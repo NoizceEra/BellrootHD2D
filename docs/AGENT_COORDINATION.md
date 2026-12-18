@@ -52,7 +52,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   rat guard intentionally resolves to the Blender-baked
   capital_pixel/roam_lebellia_guard_rat atlas (800x640, 10 cols clamped),
   smoke now expects that contract like lebellia_rat_bake_smoke (3383/0).
-  Next QA: pin tracked .import for capital_pixel/underroot.
+  capital_pixel/underroot .import pinned (216 sidecars: 128+87 PNG +
+  quiet_roots.ogg, uniform lossless/no-mip, UIDs unique);
+  export_filter_audit guards both dirs. Next QA: pin remaining
+  shipped-PNG .import dirs (736 shipped PNGs lacked sidecars at #142
+  measure; field_wardrobe/storybook/capital_species_3d largest),
+  texture compression for essential payload.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
