@@ -25,6 +25,7 @@ const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const StoryConvergence := preload("res://scripts/story_convergence.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
+const VillagerMorning := preload("res://scripts/villager_morning.gd")
 const Professions := preload("res://scripts/professions.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 
@@ -125,6 +126,7 @@ func toggle(new_mode: String) -> void:
 		open(new_mode)
 
 func talk(who: String) -> void:
+	VillagerMorning.visit(game, who)
 	open("talk", who)
 
 func _process(_delta: float) -> void:
@@ -908,6 +910,9 @@ func _talk() -> void:
 		row.add_child(face)
 	var col := _col(row, 440.0, 10)
 	_text(col, n.get("after_line", {}).get(game.flags.sky, Narrative.greeting(npc,n.line)), 16, Color("f4ead4"), 440.0)
+	var morning_line: String = VillagerMorning.pending(npc)
+	if morning_line != "":
+		_text(col, morning_line, 14, Color("ffe9b8"), 440.0)
 	var oath_line:=Renaissance.oath_response(game.flags,npc)
 	if oath_line!="":_text(col,oath_line,14,Color("ffe08a"),440.0)
 	var response: String = Community.reaction(game.flags, npc)
