@@ -1,0 +1,271 @@
+{
+  "kit": "rimeshelf_batch2",
+  "generator": "tools/build_rimeshelf_batch2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "snow_lantern_post",
+      "tris": 794,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        2.592,
+        2.46,
+        1.81
+      ],
+      "aabb_min_godot": [
+        -1.324,
+        -0.01,
+        -0.954
+      ],
+      "bytes": 38860,
+      "description": "Snow lantern post: darkwood trail post with a pine-and-snow cap, icicle fringe, blank sign planks and one big lit lantern hanging from its arm, snowdrift and small pine beside it",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 65308
+    },
+    {
+      "id": "ice_chime_frame",
+      "tris": 888,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        2.913,
+        2.089,
+        1.901
+      ],
+      "aabb_min_godot": [
+        -1.499,
+        -0.009,
+        -1.0
+      ],
+      "bytes": 43492,
+      "description": "Ice chime frame: two posts under a snow-topped beam with seven hanging ice chime shards in ice blue and silver, brass beads, striker on a cord, icicle fringe and a lit lantern",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 73120
+    },
+    {
+      "id": "frozen_peal_echo_stone",
+      "tris": 794,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        2.838,
+        2.519,
+        1.996
+      ],
+      "aabb_min_godot": [
+        -1.391,
+        -0.009,
+        -1.05
+      ],
+      "bytes": 41496,
+      "description": "Frozen Peal echo stone (hint only): standing stone with a small plain silver bell resting in snow, still ice echo rings around it, note-beads in the snow and a lit lantern; answers nothing about the bell",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 70072
+    },
+    {
+      "id": "sled_bench",
+      "tris": 830,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        3.14,
+        1.389,
+        1.996
+      ],
+      "aabb_min_godot": [
+        -1.55,
+        -0.009,
+        -1.05
+      ],
+      "bytes": 39912,
+      "description": "Sled bench: parked sled with curled runners and slat seat used as a bench, rose cushion, folded teal blanket, back slats with snow, pull rope and a lit lantern",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 67164
+    },
+    {
+      "id": "snowshoe_rack",
+      "tris": 948,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        2.749,
+        1.629,
+        1.901
+      ],
+      "aabb_min_godot": [
+        -1.365,
+        -0.009,
+        -1.0
+      ],
+      "bytes": 45412,
+      "description": "Snowshoe rack: snow-topped rack holding four webbed snowshoes in russet, teal, plum and pine, two leaning poles with brass baskets, snowdrift and lit lantern",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 76288
+    },
+    {
+      "id": "icicle_arch_small",
+      "tris": 824,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        3.028,
+        2.56,
+        1.996
+      ],
+      "aabb_min_godot": [
+        -1.514,
+        -0.01,
+        -1.05
+      ],
+      "bytes": 41316,
+      "description": "Icicle arch small: friendly walk-under arch of ice blocks with snow cap, icicle fringe, warm amber bead at the keystone, bunting and lit lanterns at both feet",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 69376
+    },
+    {
+      "id": "frost_kettle_hearth",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        2.855,
+        2.194,
+        1.996
+      ],
+      "aabb_min_godot": [
+        -1.441,
+        -0.009,
+        -1.05
+      ],
+      "bytes": 42396,
+      "description": "Frost kettle hearth: stone-ring outdoor hearth with log fire, tripod and hanging kettle with steam puffs, mugs on a stump table, snow kept back and a lit lantern",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 71444
+    },
+    {
+      "id": "pine_snow_cluster",
+      "tris": 1080,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        3.034,
+        2.296,
+        2.091
+      ],
+      "aabb_min_godot": [
+        -1.484,
+        -0.009,
+        -1.1
+      ],
+      "bytes": 52092,
+      "description": "Pine snow cluster: four snow-laden pines of graded heights with berry sprigs and snow skirts, fallen cones, festive bunting between the tall pair and a lit lantern",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 87688
+    },
+    {
+      "id": "ice_fishing_hole",
+      "tris": 786,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        2.934,
+        1.047,
+        2.091
+      ],
+      "aabb_min_godot": [
+        -1.52,
+        -0.009,
+        -1.1
+      ],
+      "bytes": 39048,
+      "description": "Ice fishing hole: frozen pond disc with a dark fishing hole and snow rim, ice chunks, rod on a fork with bobber, bucket with two little fish, stool and lit lantern",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 65616
+    },
+    {
+      "id": "wool_blanket_line",
+      "tris": 956,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        3.087,
+        2.059,
+        1.901
+      ],
+      "aabb_min_godot": [
+        -1.544,
+        -0.009,
+        -1.0
+      ],
+      "bytes": 47620,
+      "description": "Wool blanket line: two sagging lines between posts with three striped wool blankets under snow folds, scarves with fringe, mittens, snowdrifts and a lit lantern",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 80748
+    },
+    {
+      "id": "rime_crystal_cluster",
+      "tris": 854,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        2.859,
+        1.874,
+        1.92
+      ],
+      "aabb_min_godot": [
+        -1.45,
+        -0.009,
+        -1.01
+      ],
+      "bytes": 41736,
+      "description": "Rime crystal cluster: rocky snow base sprouting tall ice crystal spikes with frost bands and amber sparkle beads, small shards and a frost ring, lit lantern beside it",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 70352
+    },
+    {
+      "id": "chorling_snow_perch",
+      "tris": 1110,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch2Vertex"
+      ],
+      "size_m": [
+        3.052,
+        2.588,
+        2.091
+      ],
+      "aabb_min_godot": [
+        -1.511,
+        -0.009,
+        -1.1
+      ],
+      "bytes": 57916,
+      "description": "Chorling snow perch: open branch arch with snow puffs and berry sprigs, open swing perch and nest bowl with warm song-light for Chorlings (never caged, no door, no bars), cushion bench below, bunting and mini lit lanterns",
+      "kit": "rimeshelf_batch2",
+      "bytes_before_pack": 98348
+    }
+  ]
+}
