@@ -18,6 +18,10 @@ func _run()->void:
 	if args.size()!=1 or not args[0].begins_with("http://127.0.0.1:"):
 		quit(2)
 		return
+	if not FileAccess.file_exists("res://build/qa/pseries4/packs/manifest.json"):
+		print("SKIP pseries_optional_http: run tools/pseries_optional_http_fixture.py first to build build/qa/pseries4/packs")
+		quit(2)
+		return
 	var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://build/qa/pseries4/packs/manifest.json"))
 	var p:=Packs.new()
 	root.add_child(p)

@@ -51,6 +51,7 @@ func _initialize()->void:
 	report["occupied_cells"]=occupied.size()
 	report["legacy_usec"]=legacy_usec
 	report["index_usec"]=index_usec
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries5"))
 	var f:=FileAccess.open("res://build/qa/pseries5/registry.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(report,"  "))
 	f.close()

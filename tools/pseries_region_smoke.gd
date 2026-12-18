@@ -73,6 +73,7 @@ func _run()->void:
 			return
 		checks+=1
 	var report:Dictionary={"mode":"eager" if eager else "stream","initial":initial,"final":stream.stats(),"initial_nodes":nodes,"static_memory":memory,"startup_stages_usec":stages,"cloud_direct_nodes":cloud_first,"transition_checks":checks,"walkthrough_usec":Time.get_ticks_usec()-start}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries3"))
 	var file:=FileAccess.open("res://build/qa/pseries3/regions-"+report.mode+".json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"  "))
 	file.close()
