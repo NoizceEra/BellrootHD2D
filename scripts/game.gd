@@ -2226,6 +2226,8 @@ func quest_info() -> Array:
 		var id:String=exterior.at(player.global_position)
 		if id!="" and exterior_allowed(id):return exterior.goal(flags,id)
 		if wind.holds(player.global_position) and windgrass_allowed():
+			var waystation_objective:Array=preload("res://scripts/plains_waystation_lantern.gd").objective(flags)
+			if not waystation_objective.is_empty():return waystation_objective
 			if exterior_allowed(exterior.ids()[0]):return ["Beyond the Plains","Follow the road into Briarwood Commons",wind.CENTER+Vector3(45,0,0)]
 			return ["Chapter V — The Great Plains",wind.objective(flags),wind.goal(flags)]
 		if plains.holds(player.global_position):
@@ -2483,6 +2485,8 @@ func nearby_prompt() -> String:
 	if vault_prompt!="":return vault_prompt
 	var hob_prompt:String=preload("res://scripts/underroot_hob_wickerby.gd").prompt(self)
 	if hob_prompt!="":return hob_prompt
+	var waystation_prompt:String=preload("res://scripts/plains_waystation_lantern.gd").prompt(self)
+	if waystation_prompt!="":return waystation_prompt
 	var unaa_wakes_prompt:String=preload("res://scripts/underroot_unaa_wakes.gd").prompt(self)
 	if unaa_wakes_prompt!="":return unaa_wakes_prompt
 	var lift_up_prompt:String=preload("res://scripts/underroot_lift_up.gd").prompt(self)
@@ -2583,6 +2587,7 @@ func interact() -> void:
 	if lead!="":
 		navigator_record(lead)
 		return
+	if preload("res://scripts/plains_waystation_lantern.gd").interact(self):return
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
