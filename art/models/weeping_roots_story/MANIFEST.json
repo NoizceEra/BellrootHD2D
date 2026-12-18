@@ -1,0 +1,249 @@
+{
+  "kit": "weeping_roots_story",
+  "generator": "tools/build_weeping_roots_story.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "rain_chain_post",
+      "tris": 1248,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        2.38,
+        2.668,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.18,
+        -0.002,
+        -0.95
+      ],
+      "bytes": 114832,
+      "description": "Rain-chain post: funnel, brass chain and drip basin guiding roof-rain down",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 138632
+    },
+    {
+      "id": "drip_basin_cluster",
+      "tris": 1484,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        2.777,
+        1.776,
+        2.437
+      ],
+      "aabb_min_godot": [
+        -1.38,
+        -0.016,
+        -1.25
+      ],
+      "bytes": 128880,
+      "description": "Three moss-rimmed drip basins under root spouts",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 155492
+    },
+    {
+      "id": "morel_shelter",
+      "tris": 1424,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        2.475,
+        2.96,
+        2.413
+      ],
+      "aabb_min_godot": [
+        -1.179,
+        -0.0,
+        -1.163
+      ],
+      "bytes": 131424,
+      "description": "Morel's shelter: honeycombed morel cap over a cream stem-house, window lit",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 158684
+    },
+    {
+      "id": "wet_root_arch",
+      "tris": 1316,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        3.627,
+        2.906,
+        2.4
+      ],
+      "aabb_min_godot": [
+        -1.78,
+        -0.016,
+        -1.2
+      ],
+      "bytes": 118408,
+      "description": "Wet root arch with moss, hanging lantern and mushrooms",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 142912
+    },
+    {
+      "id": "root_lantern_post",
+      "tris": 1120,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        1.98,
+        2.354,
+        1.733
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.017,
+        -0.783
+      ],
+      "bytes": 102980,
+      "description": "Gnarled root lantern post with two amber lanterns",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 124320
+    },
+    {
+      "id": "sap_pool_rim",
+      "tris": 968,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        2.645,
+        1.121,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.38,
+        -0.023,
+        -1.05
+      ],
+      "bytes": 94716,
+      "description": "Sap pool in a gnarled root rim, sap dripping from a root spout",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 114424
+    },
+    {
+      "id": "mushroom_umbrella_cluster",
+      "tris": 1016,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        2.977,
+        2.306,
+        2.3
+      ],
+      "aabb_min_godot": [
+        -1.43,
+        -0.0,
+        -1.0
+      ],
+      "bytes": 94724,
+      "description": "Mushroom umbrellas sheltering a moss stone seat and a waiting cup",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 114368
+    },
+    {
+      "id": "root_bench_moss",
+      "tris": 1132,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        2.896,
+        1.395,
+        2.279
+      ],
+      "aabb_min_godot": [
+        -1.35,
+        0.0,
+        -0.779
+      ],
+      "bytes": 102728,
+      "description": "Root bench with moss cushions under the dripping backrest roots",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 124004
+    },
+    {
+      "id": "rain_barrel_set",
+      "tris": 1464,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        2.884,
+        2.458,
+        2.338
+      ],
+      "aabb_min_godot": [
+        -1.338,
+        -0.0,
+        -0.938
+      ],
+      "bytes": 121460,
+      "description": "Rain barrels with funnel and chain, dipper and bucket",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 146448
+    },
+    {
+      "id": "chorling_rain_perch",
+      "tris": 1106,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        2.627,
+        2.973,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.33,
+        -0.011,
+        -0.95
+      ],
+      "bytes": 101820,
+      "description": "Open Chorling rain perch under a leaf canopy, nest and berries, never caged",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 122920
+    },
+    {
+      "id": "old_root_doorframe",
+      "tris": 1458,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsStoryVertex"
+      ],
+      "size_m": [
+        3.252,
+        2.993,
+        2.38
+      ],
+      "aabb_min_godot": [
+        -1.556,
+        -0.013,
+        -0.73
+      ],
+      "bytes": 133812,
+      "description": "Old root doorframe, door closed and lantern lit beside it, no reveal",
+      "kit": "weeping_roots_story",
+      "bytes_before_prune": 161552
+    }
+  ]
+}
