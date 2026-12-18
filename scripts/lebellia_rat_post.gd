@@ -8,8 +8,8 @@ extends RefCounted
 ## rats are proud workers, never villains; the beat ends on a light.
 ## Gated on having spoken at the council hearing (#28, itself gated on
 ## the petition #27 — neither can soft-lock). No reward. State only in
-## flags.chests. Lebellia post kit props (#64) ship unplaced; this
-## prompt stands at the guided post-tunnel hatch by the Posthouse.
+## flags.chests. Lebellia post kit props (#64) are placed by
+## lebellia_post_props.gd around this guided post-tunnel hatch.
 const DONE := "lebellia_rat_post_seal_found"
 const HEARING_ONE := "lebellia_hearing_spoke_one"
 const HEARING_MANY := "lebellia_hearing_spoke_many"
