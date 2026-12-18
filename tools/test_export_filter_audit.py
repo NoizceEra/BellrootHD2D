@@ -28,6 +28,8 @@ class ExportFilterAudit(unittest.TestCase):
         _write(self.root, "scripts/sfx.gd",
                b'const BEDS := {"village": "res://art/ambience/home.ogg"}\n')
         _write(self.root, "art/vfx/fire/fireball/fireball.png")
+        _write(self.root, "art/vfx/fire/fireball/fireball.png.import",
+               b"compress/mode=0\nmipmaps/generate=false\n")
         _write(self.root, "art/vfx/fire/brazier/brazier.png")
         _write(self.root, "art/ambience/home.ogg")
         _write(self.root, "art/ambience/dead.ogg")
@@ -65,6 +67,8 @@ class ExportFilterAudit(unittest.TestCase):
 
     def _layer_tree(self, alias_bytes=b"same", exclude_alias=True):
         _write(self.root, "art/layers/cast_robe.png", b"same")
+        _write(self.root, "art/layers/cast_robe.png.import",
+               b"compress/mode=0\nmipmaps/generate=false\n")
         _write(self.root, "art/layers/cast_robe_d.png", alias_bytes)
         _write(self.root, "scripts/look.gd", (
             'const LAYER_ALIASES := {\n'
@@ -126,6 +130,31 @@ class ExportFilterAudit(unittest.TestCase):
         result = audit_mod.audit(self.root)
         self.assertTrue(any("drifted from pinned" in p
                             for p in result["problems"]))
+
+    def test_shipped_png_missing_sidecar_fails(self):
+        _write(self.root, "art/storybook/page.png")
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["shipped_png_imports"]["missing"], 1)
+        self.assertTrue(any("ships but has no tracked .import" in p
+                            for p in result["problems"]))
+
+    def test_shipped_png_mipmap_drift_fails(self):
+        _write(self.root, "art/storybook/page.png")
+        _write(self.root, "art/storybook/page.png.import",
+               b"compress/mode=1\nmipmaps/generate=true\n")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("drifted from shipped-PNG" in p
+                            for p in result["problems"]))
+
+    def test_excluded_png_needs_no_sidecar(self):
+        _write(self.root, "art/vfx/fire/brazier/extra.png")
+        cfg = (self.root / "export_presets.cfg").read_text()
+        cfg = cfg.replace('art/ambience/dead.ogg"',
+                          'art/ambience/dead.ogg, '
+                          'art/vfx/fire/brazier/extra.png"')
+        (self.root / "export_presets.cfg").write_text(cfg)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
 
 
 if __name__ == "__main__":
