@@ -1,0 +1,271 @@
+{
+  "kit": "lantern_bell_family",
+  "generator": "tools/build_lantern_bell_family.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "roadside_lantern_post_tall",
+      "tris": 776,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        1.715,
+        3.345,
+        0.951
+      ],
+      "aabb_min_godot": [
+        -0.915,
+        -0.016,
+        -0.437
+      ],
+      "bytes": 66444,
+      "description": "Tall roadside lantern post, arm-hung framed lantern over the road edge",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 80120
+    },
+    {
+      "id": "hanging_porch_lantern",
+      "tris": 694,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        1.842,
+        2.81,
+        1.221
+      ],
+      "aabb_min_godot": [
+        -1.122,
+        -0.011,
+        -0.575
+      ],
+      "bytes": 61264,
+      "description": "Porch-corner lantern on a chain over a welcome mat and herb pot",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 73900
+    },
+    {
+      "id": "floating_water_lantern",
+      "tris": 720,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        1.882,
+        1.14,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.926,
+        0.0,
+        -0.95
+      ],
+      "bytes": 62052,
+      "description": "Paper water lantern afloat on a raft with paper boat and wish ribbon",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 74828
+    },
+    {
+      "id": "hand_carry_lantern",
+      "tris": 604,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        1.677,
+        1.526,
+        1.351
+      ],
+      "aabb_min_godot": [
+        -0.865,
+        -0.016,
+        -0.834
+      ],
+      "bytes": 50352,
+      "description": "Traveller's carry lantern set on a stone, bail handle up, candle beside",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 60684
+    },
+    {
+      "id": "lantern_arch_gate",
+      "tris": 1388,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        3.823,
+        3.303,
+        1.115
+      ],
+      "aabb_min_godot": [
+        -1.958,
+        -0.015,
+        -0.516
+      ],
+      "bytes": 117840,
+      "description": "Lantern arch gate: two posts, curved arch, three lanterns and ribbons",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 142120
+    },
+    {
+      "id": "bell_post_small",
+      "tris": 768,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        2.382,
+        2.511,
+        1.548
+      ],
+      "aabb_min_godot": [
+        -1.172,
+        -0.015,
+        -0.514
+      ],
+      "bytes": 64504,
+      "description": "Small village bell on a wooden frame with notice board and pull rope",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 77760
+    },
+    {
+      "id": "hand_bell_set",
+      "tris": 952,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        1.5,
+        1.41,
+        0.631
+      ],
+      "aabb_min_godot": [
+        -0.75,
+        0.0,
+        -0.31
+      ],
+      "bytes": 76576,
+      "description": "Three hand bells of three sizes on a stand with felt pads",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 92280
+    },
+    {
+      "id": "wind_chime_bells",
+      "tris": 1412,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        1.642,
+        2.389,
+        1.414
+      ],
+      "aabb_min_godot": [
+        -0.83,
+        -0.015,
+        -0.535
+      ],
+      "bytes": 122772,
+      "description": "Wind-chime of five small bells and glass drops under a driftwood bar",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 148116
+    },
+    {
+      "id": "moss_quiet_bell_post",
+      "tris": 1102,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        2.167,
+        1.994,
+        1.466
+      ],
+      "aabb_min_godot": [
+        -1.073,
+        -0.014,
+        -0.518
+      ],
+      "bytes": 101728,
+      "description": "Quiet Chorus clue: local bell with a moss-wrapped clapper, hushed",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 122812
+    },
+    {
+      "id": "chalk_hand_switch_post",
+      "tris": 794,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        1.644,
+        2.347,
+        1.058
+      ],
+      "aabb_min_godot": [
+        -0.874,
+        -0.017,
+        -0.564
+      ],
+      "bytes": 74180,
+      "description": "Hollow Hand clue: chalk hand mark pressed on an ordinary switch post",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 89552
+    },
+    {
+      "id": "ear_ring_seal_postbox",
+      "tris": 880,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        1.94,
+        2.076,
+        1.619
+      ],
+      "aabb_min_godot": [
+        -1.122,
+        -0.016,
+        -0.557
+      ],
+      "bytes": 83332,
+      "description": "Court of Listeners clue: sender-less post box with ring-of-ears seal",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 100624
+    },
+    {
+      "id": "picture_book_page_frame",
+      "tris": 682,
+      "meshes": 1,
+      "materials": [
+        "LanternBellFamilyVertex"
+      ],
+      "size_m": [
+        2.429,
+        2.258,
+        1.49
+      ],
+      "aabb_min_godot": [
+        -1.167,
+        -0.013,
+        -0.556
+      ],
+      "bytes": 57812,
+      "description": "Standing picture-book frame, page blank but for a lantern doodle",
+      "kit": "lantern_bell_family",
+      "bytes_before_purify": 69696
+    }
+  ]
+}
