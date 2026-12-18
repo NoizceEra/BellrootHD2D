@@ -2302,6 +2302,8 @@ func quest_info() -> Array:
 					if not schools_objective.is_empty():return schools_objective
 					var chalk_objective:Array=preload("res://scripts/underroot_chalk_hand.gd").objective(f)
 					if not chalk_objective.is_empty():return chalk_objective
+					var survey_objective:Array=preload("res://scripts/underroot_survey_note.gd").objective(f)
+					if not survey_objective.is_empty():return survey_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2467,6 +2469,8 @@ func nearby_prompt() -> String:
 	if schools_prompt!="":return schools_prompt
 	var chalk_prompt:String=preload("res://scripts/underroot_chalk_hand.gd").prompt(self)
 	if chalk_prompt!="":return chalk_prompt
+	var survey_prompt:String=preload("res://scripts/underroot_survey_note.gd").prompt(self)
+	if survey_prompt!="":return survey_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2592,6 +2596,7 @@ func interact() -> void:
 	if preload("res://scripts/underroot_hushbell.gd").interact(self):return
 	if preload("res://scripts/underroot_two_schools.gd").interact(self):return
 	if preload("res://scripts/underroot_chalk_hand.gd").interact(self):return
+	if preload("res://scripts/underroot_survey_note.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
