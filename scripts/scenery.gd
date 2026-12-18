@@ -34,7 +34,44 @@ func build(w: Node3D, important: Array) -> void:
 	_tower_yard()
 	_far_reaches()
 	_willowmere_story()
+	_lantern_chorling_placement()
 	_inner_heritage()
+
+## Lantern/bell family (#62) + Chorling habitats (#63) placement, coordinator-serialized.
+## Tall pieces north of their roads, low pieces south; colliders on landmarks only,
+## arch feet collided individually so the walk-through stays open. Chorling spots are
+## open resting/perch/feeding places offered, never enclosures. Cabal clue props
+## (moss quiet bell, chalk-hand switch, ear-ring postbox) sit where a player lingers.
+func _lantern_chorling_placement() -> void:
+	# Lantern/bell family
+	_glowing("lantern_bell_family/roadside_lantern_post_tall", Vector3(-16, 0, -8), Color("ffc98a"), 1.2, 5.0, 1.15, 0.6)
+	_glowing("lantern_bell_family/hanging_porch_lantern", Vector3(-9, 0, -14), Color("ffc98a"), 1.1, 4.5, 1.1, 0.6)
+	landmark("lantern_bell_family/floating_water_lantern", Vector3(-9.5, 0, 16.5), 1.1, 0.3, 0.0)
+	landmark("lantern_bell_family/hand_carry_lantern", Vector3(14, 0, 10), 1.1, -0.2, 0.5)
+	landmark("lantern_bell_family/lantern_arch_gate", Vector3(-18, 0, 8), 1.15, 0.0, 0.0)
+	for x in [-1.9, 1.9]:
+		world._collider(Vector3(-18 + x, 0.5, 8), Vector3(0.6, 1, 0.6))
+	world._light(Vector3(-18, 2.6, 8.5), Color("ffc98a"), 1.2, 5.0, false)
+	landmark("lantern_bell_family/bell_post_small", Vector3(24, 0, -12), 1.15, 0.1, 0.7)
+	landmark("lantern_bell_family/hand_bell_set", Vector3(18, 0, 14), 1.1, 0.2, 0.5)
+	landmark("lantern_bell_family/wind_chime_bells", Vector3(34, 0, -13), 1.15, -0.1, 0.6)
+	landmark("lantern_bell_family/moss_quiet_bell_post", Vector3(30, 0, -42), 1.15, 0.15, 0.7)
+	landmark("lantern_bell_family/chalk_hand_switch_post", Vector3(52, 0, 30), 1.15, -0.2, 0.6)
+	landmark("lantern_bell_family/ear_ring_seal_postbox", Vector3(-6, 0, -18), 1.1, 0.1, 0.7)
+	landmark("lantern_bell_family/picture_book_page_frame", Vector3(2, 0, -16), 1.1, -0.15, 0.7)
+	# Chorling habitats, near their element
+	landmark("chorling_habitats/drizzlet_rain_basin", Vector3(-14, 0, 14), 1.15, 0.2, 0.8)
+	landmark("chorling_habitats/puffernote_wind_perch", Vector3(36, 0, -16), 1.15, -0.2, 0.6)
+	landmark("chorling_habitats/mossbell_moss_cradle", Vector3(16, 0, -44), 1.15, 0.3, 0.7)
+	landmark("chorling_habitats/hushcap_quiet_nook", Vector3(44, 0, -44), 1.15, 0.0, 0.7)
+	_glowing("chorling_habitats/cindersong_ember_hearth", Vector3(-18, 0, -6), Color("ffb84c"), 1.0, 4.0, 1.15, 0.8)
+	landmark("chorling_habitats/knockroot_root_drum", Vector3(66, 0, 30), 1.15, -0.25, 0.8)
+	landmark("chorling_habitats/thundersnoot_storm_post", Vector3(92, 0, -32), 1.15, 0.1, 0.6)
+	_glowing("chorling_habitats/glimmermoth_lantern_perch", Vector3(58, 0, -42), Color("ffc98a"), 1.1, 4.5, 1.15, 0.6)
+	landmark("chorling_habitats/lilychime_lily_pad_ring", Vector3(163, 0, -40), 1.15, 0.2, 0.0)
+	landmark("chorling_habitats/dewberry_feeding_bowl", Vector3(12, 0, 16), 1.1, -0.3, 0.7)
+	landmark("chorling_habitats/chorling_song_stones", Vector3(20, 0, 42), 1.15, 0.15, 0.0)
+	landmark("chorling_habitats/chorling_travel_cushion", Vector3(-12, 0, -18), 1.1, 0.4, 0.6)
 
 func mesh_of(id: String) -> Mesh:
 	if not meshes.has(id):
