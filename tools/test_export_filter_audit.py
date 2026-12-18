@@ -63,5 +63,43 @@ class ExportFilterAudit(unittest.TestCase):
         self.assertTrue(any("holy/gone" in p for p in result["problems"]))
 
 
+    def _layer_tree(self, alias_bytes=b"same", exclude_alias=True):
+        _write(self.root, "art/layers/cast_robe.png", b"same")
+        _write(self.root, "art/layers/cast_robe_d.png", alias_bytes)
+        _write(self.root, "scripts/look.gd", (
+            'const LAYER_ALIASES := {\n'
+            '\t"cast_robe_d": "cast_robe",\n}\n').encode())
+        cfg = (self.root / "export_presets.cfg").read_text()
+        if exclude_alias:
+            cfg = cfg.replace('art/ambience/dead.ogg"',
+                              'art/ambience/dead.ogg, '
+                              'art/layers/cast_robe_d.png"')
+            (self.root / "export_presets.cfg").write_text(cfg)
+
+    def test_layer_alias_passes_and_reports_saving(self):
+        self._layer_tree()
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["layers"]["aliases"], 1)
+
+    def test_diverged_layer_alias_fails(self):
+        self._layer_tree(alias_bytes=b"different")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("diverged" in p for p in result["problems"]))
+
+    def test_unexcluded_layer_alias_fails(self):
+        self._layer_tree(exclude_alias=False)
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("still ships twice" in p
+                            for p in result["problems"]))
+
+    def test_unaliased_duplicate_layer_fails(self):
+        _write(self.root, "art/layers/cast_a.png", b"twin")
+        _write(self.root, "art/layers/cast_b.png", b"twin")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("byte-identical to shipped" in p
+                            for p in result["problems"]))
+
+
 if __name__ == "__main__":
     unittest.main()
