@@ -13,17 +13,36 @@ early; merge on green (selftest 0 failures); delete merged branches.
 
 ## Shared state (2026-12-18)
 - Main through #116. Story backlog next: after #38 (merged #115).
-- Placement queue: chimecross_interiors,
-  wardrobe, vfx, plains_outerwatch, underroot_brass, bell_tower_drought (#98),
-  rootside_refuge (#99), chimecross_market (#101), hollow_hand (#109),
-  lumenwater_silt (#110), four_bells_homecoming (#116). Placed: icons (#96),
-  lebellia_charter (#93), lebellia_post (#105), lebellia_archive (#114),
-  northwatch (ember/placement-northwatch-20261218).
-  Kit audit 2026-12-18: 20/31 kits, 221/353 props placed after northwatch.
+- Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
+  bell_tower_drought (#98), rootside_refuge (#99), chimecross_market (#101),
+  hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116).
+  Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
+  lebellia_archive (#114), northwatch (#117), chimecross_interiors
+  (ember/placement-chimecross-interiors-20261218, inside rooms).
+  Kit audit 2026-12-18: 21/31 kits, 233/353 props placed after
+  chimecross_interiors.
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
 - Every wave reports to owner with pictures + % board. Target 120%.
+
+## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
+- Inside: 63/83 uniquely dressed (76%) after chimecross_interiors placed
+  inn/store/smithy/brewery/mill/bellkeeper_cottage. Counted: room/region
+  detail layer beyond generic kind furniture. Hospitality-themed only
+  (perch, willow_reedmarket) and generic rooms do not count.
+- Done: Lebellia 11/11, lodges 6/6 (thin, enrich later), bark 9/9,
+  Cloudgrove bespoke 18, hinterland 9 (thin), Chimecross 6/7.
+- Queue: sunleaf_tailor -> Willowmere (willow_archive,
+  willow_reedmarket top-up) -> Cloudgrove early sky rooms 12
+  (throne/guild/perch, reeve/netmender, dewdrift/cloudbell/kitefen/
+  zephyr/driftglass/moonweave_reading/silverwind_herbarium) -> lodge
+  satellites (reedwatch_house, amber_seedbank) -> rootways 3
+  (bramble/sky/fen). Next interior slice: sunleaf_tailor + Willowmere.
+- Placement slices alternate interior/exterior until queue clears.
+  Dress inside 12x9 footprint, stream with room, shared vertex-colour
+  material, no new lights, keep entry/rest/counter/chest/inspect spots,
+  NPC discs and camera line clear; room smoke + selftest 0 failures.
 
 ## Colour + optimization lane (studio agent, owner request 2026-12-18)
 - `opt/*` branches: vertex-colour/material correctness, shared materials,

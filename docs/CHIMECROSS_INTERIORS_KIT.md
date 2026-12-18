@@ -1,9 +1,12 @@
 # Chimecross interiors kit
 
 12 low-poly GLB props in `art/models/chimecross_interiors/`. Built by the Bellroot
-Asset Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placement in
-`scripts/scenery.gd` is pending the foundry coordinator (this kit ships unplaced;
-no scenery edits in this change). Not owner art approval.
+Asset Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placed
+2026-12-18 by `scripts/chimecross_interior_props.gd` (built from
+`Interiors._room`, streamed with each room): inn hearth/long table/chandelier/
+mailbox cubbies/rain window seat, store counter shelves, smithy kettle stove,
+brewery herb rack, mill quilt bed, Bellkeeper Cottage desk/picture-book
+stand/Chorling nest. Not owner art approval.
 
 ## Lore served
 - Chapter I Chimecross polish: the inn interior (hearth fireplace, long table with
