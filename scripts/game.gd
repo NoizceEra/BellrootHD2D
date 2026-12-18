@@ -17,6 +17,7 @@ const Weather := preload("res://scripts/weather.gd")
 const Chorling := preload("res://scripts/chorling.gd")
 const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
 const ChorlingGuide := preload("res://scripts/chorling_guide.gd")
+const ChorlingAbilities := preload("res://scripts/chorling_abilities.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
 const Murmur := preload("res://scripts/murmur.gd")
 const Town := preload("res://scripts/town.gd")
@@ -101,6 +102,8 @@ var boss: Node3D
 ## Story, inventory and world progress. Everything here is saved.
 var flags := {}
 var chorlings := {}
+## Session-only hear/show-map cooldowns (backlog #45); never saved.
+var chorling_ability_state := {}
 var town: Node
 var guardians := {}
 var item_nodes := {}
@@ -1409,6 +1412,28 @@ func swap_chorling() -> void:
 	if own.is_empty() or (own.size() == 1 and flags.companion == own[0]):
 		return
 	select_chorling(own[(own.find(flags.companion) + 1) % own.size()])
+
+## Hear / show-map (backlog #45): ask the Chorling walking with
+## you what it hears nearby; it points at the map, too. Text
+## only — no gates, no rewards, cooldown is session-only state
+## (chorling_ability_state), never written to flags or the save.
+func use_chorling_ability() -> bool:
+	if input_locked():
+		return false
+	var id: String = flags.companion
+	if id == "" or not id in flags.chorlings or not chorlings.has(id) or not player.alive:
+		return _deny("Choose a companion first")
+	var result := ChorlingAbilities.use(chorling_ability_state, id, flags,
+		Time.get_ticks_msec() / 1000.0)
+	chorling_ability_state = result.state
+	if not result.ok:
+		return _deny(str(result.hear))
+	sfx.play("ui")
+	hud.banner("%s listens" % Data.CHORLINGS[id].name,
+		"%s\n%s" % [result.hear, result.map])
+	if not hud.bigmap.visible:
+		hud.toggle_map()
+	return true
 
 func chorling_bonus(key: String) -> float:
 	return ChorlingProfiles.bonus(flags, key)
@@ -3142,6 +3167,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.windows.toggle("companions")
 		elif k == KEY_T and not hud.windows.visible and not hud.bigmap.visible:
 			command_chorling()
+		elif k == KEY_Y and not hud.windows.visible and not hud.bigmap.visible:
+			use_chorling_ability()
 		elif k == KEY_V:
 			hud.windows.toggle("wardrobe")
 		elif k == KEY_J:
