@@ -246,6 +246,7 @@ func _chimecross() -> void:
 		for x in [-2.0, 2.0]:
 			world._collider(at + Vector3(x, 0.5, 0), Vector3(0.3, 1, 0.3))
 		world._light(at + Vector3(0, 2.0, 0.4), Color("ffc98a"), 1.2, 4.5, false)
+	_chimecross_story()
 
 ## Warm farmland: golden and fruit boughs, a windmill, drifts of flowers.
 func _orchard() -> void:
@@ -293,6 +294,38 @@ func _fogwood() -> void:
 	flora("shroom_violet", 80, area, 0.15, 0.3)
 	pond(Vector3(48, 0, -45), 2.8)
 	_fogwood_wave1(area)
+	_fogwood_wave2(area)
+
+## Fogwood wave 2 kit (art/models/fogwood_wave2, docs/FOGWOOD_CHIMECROSS_KITS.md).
+## Tall landmarks sit north of the trail (away from the camera); colliders on landmarks only.
+func _fogwood_wave2(area: Rect2) -> void:
+	landmark("fogwood_wave2/veiled_chime_shrine", Vector3(48, 0, -47.5), 1.25, 0.0, 1.1)
+	landmark("fogwood_wave2/wick_lantern_workbench", Vector3(27, 0, -30.5), 1.2, 0.15, 1.0)
+	landmark("fogwood_wave2/quiet_bell_moss", Vector3(63, 0, -45), 1.2, -0.2, 0.8)
+	landmark("fogwood_wave2/senderless_letter_post", Vector3(38, 0, -30.8), 1.15, 0.1, 0.5)
+	landmark("fogwood_wave2/spiderweb_arch", Vector3(16, 0, -43), 1.2, 0.3, 1.3)
+	landmark("fogwood_wave2/drowned_signpost", Vector3(56, 0, -30.5), 1.2, -0.15, 0.5)
+	landmark("fogwood_wave2/fog_brazier", Vector3(33, 0, -44), 1.2, 0.0, 0.7)
+	landmark("fogwood_wave2/fog_brazier", Vector3(69, 0, -31), 1.1, 0.4, 0.7)
+	flora("fogwood_wave2/mushroom_ring", 14, area, 1.0, 1.4)
+	flora("fogwood_wave2/footprint_stones", 10, Rect2(14, -40, 56, 12), 1.1, 1.3)
+
+## Chimecross story kit (art/models/chimecross_story): garden wall, Rain Bell, inn mailbox.
+## Wall pieces dress the west/north garden edge; the gate stands open, roads/square clear.
+func _chimecross_story() -> void:
+	landmark("chimecross_story/garden_wall_gate", Vector3(-19.5, 0, -15), 1.2, 0.0, 1.6)
+	landmark("chimecross_story/garden_wall_segment", Vector3(-19.5, 0, -19.5), 1.2, 0.0, 1.4)
+	landmark("chimecross_story/garden_wall_segment", Vector3(-14.5, 0, -20.5), 1.2, 0.0, 1.4)
+	landmark("chimecross_story/garden_wall_segment", Vector3(-9.5, 0, -20.5), 1.2, 0.0, 1.4)
+	landmark("chimecross_story/rain_bell_shrine", Vector3(-17, 0, 11), 1.25, 0.2, 1.1)
+	landmark("chimecross_story/inn_mailbox", Vector3(-7.5, 0, -6.5), 1.2, 0.1, 0.5)
+	landmark("chimecross_story/chime_lantern_post", Vector3(-12, 0, -3), 1.2, 0.0, 0.4)
+	landmark("chimecross_story/chime_lantern_post", Vector3(3, 0, -15), 1.2, -0.3, 0.4)
+	landmark("chimecross_story/sluice_gate", Vector3(-16.5, 0, 18.5), 1.2, 0.4, 1.2)
+	landmark("chimecross_story/route_map_table", Vector3(-9, 0, 7.5), 1.15, 0.15, 0.9)
+	grove("chimecross_story/dewberry_bush", 8, Rect2(-22, -12, 18, 30), 1.0, 1.3, 0.6)
+	flora("chimecross_story/cracked_earth_mound", 12, Rect2(-6, 10, 12, 12), 1.0, 1.35)
+
 
 ## Fogwood wave 1 kit (art/models/fogwood_wave1, docs/FOGWOOD_ASSET_KIT_WAVE1.md):
 ## trail furniture and violet-echo dressing; landmarks keep off the road/camera line.

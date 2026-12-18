@@ -1,0 +1,206 @@
+{
+  "kit": "chimecross_story",
+  "generator": "tools/build_fogwood_wave2_chimecross.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "garden_wall_gate",
+      "tris": 480,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        3.938,
+        1.95,
+        0.947
+      ],
+      "aabb_min_godot": [
+        -1.969,
+        0.0,
+        -0.275
+      ],
+      "bytes": 48068,
+      "description": "Garden wall and hedge with gate swung open, blossom at foot",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 58060
+    },
+    {
+      "id": "garden_wall_segment",
+      "tris": 320,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        2.786,
+        1.57,
+        0.754
+      ],
+      "aabb_min_godot": [
+        -1.393,
+        -0.01,
+        -0.352
+      ],
+      "bytes": 35468,
+      "description": "Tended plaster garden wall segment under hedge and blossom",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 42868
+    },
+    {
+      "id": "rain_bell_shrine",
+      "tris": 548,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        1.968,
+        2.651,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -0.984,
+        0.0,
+        -0.9
+      ],
+      "bytes": 48476,
+      "description": "Local Rain Bell shrine with silver resonance mark and runnel",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 58468
+    },
+    {
+      "id": "inn_mailbox",
+      "tris": 220,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        1.194,
+        1.713,
+        0.776
+      ],
+      "aabb_min_godot": [
+        -0.475,
+        0.0,
+        -0.382
+      ],
+      "bytes": 20144,
+      "description": "Inn mailbox with waiting letter and side lantern",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 24276
+    },
+    {
+      "id": "chime_lantern_post",
+      "tris": 380,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        1.171,
+        2.327,
+        0.608
+      ],
+      "aabb_min_godot": [
+        -0.46,
+        0.0,
+        -0.308
+      ],
+      "bytes": 33720,
+      "description": "Lantern post with little silver chime bell",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 40656
+    },
+    {
+      "id": "sluice_gate",
+      "tris": 300,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        2.386,
+        2.295,
+        1.361
+      ],
+      "aabb_min_godot": [
+        -1.193,
+        0.0,
+        -0.461
+      ],
+      "bytes": 25808,
+      "description": "Stone sluice gate, one board raised, water finding its road",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 31092
+    },
+    {
+      "id": "dewberry_bush",
+      "tris": 520,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        1.633,
+        1.381,
+        1.151
+      ],
+      "aabb_min_godot": [
+        -0.808,
+        -0.008,
+        -0.591
+      ],
+      "bytes": 59556,
+      "description": "Dewberry bush: shared meal for Chorlings, never a leash",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 72044
+    },
+    {
+      "id": "route_map_table",
+      "tris": 332,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        1.825,
+        1.24,
+        0.919
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.425
+      ],
+      "bytes": 31336,
+      "description": "Route map table with red road line, lantern and letter",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 37804
+    },
+    {
+      "id": "cracked_earth_mound",
+      "tris": 260,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossStoryVertex"
+      ],
+      "size_m": [
+        1.821,
+        0.65,
+        1.649
+      ],
+      "aabb_min_godot": [
+        -0.984,
+        -0.01,
+        -0.85
+      ],
+      "bytes": 23660,
+      "description": "Drought-cracked earth plates with hopeful green shoots",
+      "kit": "chimecross_story",
+      "bytes_before_purify": 28512
+    }
+  ],
+  "purify": "gltf-transform prune (unused TEXCOORD_0 removed; COLOR_0 + material preserved, trimesh-verified); gltfpack skipped: KHR_mesh_quantization unverified on Godot 4.7.2"
+}

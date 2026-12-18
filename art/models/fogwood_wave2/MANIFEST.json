@@ -1,0 +1,206 @@
+{
+  "kit": "fogwood_wave2",
+  "generator": "tools/build_fogwood_wave2_chimecross.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "wick_lantern_workbench",
+      "tris": 412,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        2.045,
+        1.706,
+        0.924
+      ],
+      "aabb_min_godot": [
+        -1.034,
+        -0.01,
+        -0.455
+      ],
+      "bytes": 36020,
+      "description": "Wick lantern-mending workbench with paper lanterns in repair",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 43420
+    },
+    {
+      "id": "veiled_chime_shrine",
+      "tris": 424,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        1.7,
+        2.13,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 35564,
+      "description": "Veiled Chime guardian shrine: silver bell under pale veils",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 42852
+    },
+    {
+      "id": "footprint_stones",
+      "tris": 664,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        2.386,
+        0.175,
+        0.904
+      ],
+      "aabb_min_godot": [
+        -1.193,
+        -0.01,
+        -0.452
+      ],
+      "bytes": 70360,
+      "description": "Footsteps That Return paired stones, later prints glowing",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 85056
+    },
+    {
+      "id": "mushroom_ring",
+      "tris": 808,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        1.971,
+        0.522,
+        1.661
+      ],
+      "aabb_min_godot": [
+        -0.968,
+        0.0,
+        -0.86
+      ],
+      "bytes": 82428,
+      "description": "Violet mushroom ring around a moss heart",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 99620
+    },
+    {
+      "id": "spiderweb_arch",
+      "tris": 752,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        2.658,
+        2.47,
+        0.415
+      ],
+      "aabb_min_godot": [
+        -1.329,
+        -0.01,
+        -0.328
+      ],
+      "bytes": 69800,
+      "description": "Root arch with dew-beaded web and tiny weaver",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 84260
+    },
+    {
+      "id": "drowned_signpost",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        1.94,
+        1.706,
+        0.94
+      ],
+      "aabb_min_godot": [
+        -0.97,
+        -0.003,
+        -0.47
+      ],
+      "bytes": 26700,
+      "description": "Trail signpost standing in its own drowned ring, algae strands",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 32144
+    },
+    {
+      "id": "fog_brazier",
+      "tris": 396,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        1.19,
+        1.861,
+        1.19
+      ],
+      "aabb_min_godot": [
+        -0.595,
+        0.0,
+        -0.595
+      ],
+      "bytes": 33800,
+      "description": "Stone brazier with pale fog-flame, not fire",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 40736
+    },
+    {
+      "id": "quiet_bell_moss",
+      "tris": 532,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        1.506,
+        1.562,
+        0.736
+      ],
+      "aabb_min_godot": [
+        -0.752,
+        -0.01,
+        -0.368
+      ],
+      "bytes": 50916,
+      "description": "Quiet Chorus clue: moss-wrapped bell, bound clapper",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 61472
+    },
+    {
+      "id": "senderless_letter_post",
+      "tris": 384,
+      "meshes": 1,
+      "materials": [
+        "FogwoodWave2Vertex"
+      ],
+      "size_m": [
+        1.074,
+        2.095,
+        0.824
+      ],
+      "aabb_min_godot": [
+        -0.531,
+        -0.01,
+        -0.314
+      ],
+      "bytes": 37368,
+      "description": "Court of Listeners clue: sender-less letters, ring-of-ears seal",
+      "kit": "fogwood_wave2",
+      "bytes_before_purify": 45104
+    }
+  ],
+  "purify": "gltf-transform prune (unused TEXCOORD_0 removed; COLOR_0 + material preserved, trimesh-verified); gltfpack skipped: KHR_mesh_quantization unverified on Godot 4.7.2"
+}
