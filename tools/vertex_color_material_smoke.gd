@@ -22,6 +22,12 @@ const KITS := [
 	"lumenwater_silt/underroot_waterwheel_small",
 	"cloudgrove_interiors/cloudbell_bell_frame",
 	"eastern_waystation/blank_note_board",
+	# Batch pack 4 (opt/batch-pack-4): largest unpacked kits, colour+AABB
+	# must survive gltfpack -vpf quantization through Godot import.
+	"bell_tower_drought/cracked_bell_frame_arch",
+	"chimecross_market/bell_pepper_garland_arch",
+	"open_sky_bridge/ancient_bridge_deck_wide",
+	"wardrobe/cloak_rack_bell_trim",
 	# Meshopt-packed kit (gltfpack -cc -vpf): every prop, colour + AABB
 	# must survive quantization/compression through Godot import.
 	"four_bells_homecoming/bell_polishing_bench",

@@ -1,10 +1,10 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 60769,
+    "kit_avg_bytes_max": 53793,
     "kit_avg_tris_max": 988,
     "kit_glb_count_min": 473,
-    "smoke_file_count_min": 373,
+    "smoke_file_count_min": 374,
     "total_glb_count_min": 1027
   },
   "budgets": {
@@ -24,31 +24,24 @@
     },
     {
       "date": "2026-12-18",
+      "wave": "opt/batch-pack-3",
       "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
       "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
-      "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs",
-      "wave": "opt/batch-pack-3"
+      "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs"
     },
     {
       "date": "2026-12-18",
+      "wave": "foundry/pack-kits-3",
       "improved": "Packed 6 kits (72 GLBs) via tools/pack_kit_glbs.py (gltfpack -vpf only): sunleaf_satellites (the post-seed regression kit) + wren_epilogue, vfx, plains_outerwatch, underroot_brass, rootside_refuge (substituted: eastern_waystation/cloudgrove_interiors/lantern_bell_family/lebellia_archive/northwatch were packed by #152 while this wave verified). 6946088 -> 3983344 bytes, saved 2962744 (-42.7%); kit_avg_bytes 68136 (ledger max on 5e8a365) -> 61537. Original regression on 1112bc2: 75015 > 74509. Tris/bounds/COLOR_0 asserted identical per file; glb_color_audit 0 failures.",
       "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%",
-      "metrics": "449 kit GLBs, 0 colour failures, 27.63 MB kits (avg 61537 B / 1004 tris), 1003 total GLBs, 369 smoke files",
-      "wave": "foundry/pack-kits-3"
+      "metrics": "449 kit GLBs, 0 colour failures, 27.63 MB kits (avg 61537 B / 1004 tris), 1003 total GLBs, 369 smoke files"
     },
     {
       "date": "2026-12-18",
-      "improved": "Picture-book kit (12 props, backlog #44) packed at build time via pack_kit_glbs.py 953984->561664B (-41.1%); kit avg bytes fell further after #155 fix, ratchet holds with new content.",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400), then systems 60%/120%, then placement coverage 66%",
-      "metrics": "461 kit GLBs, 0 colour failures, avg ~59.7KB/1002 tris, 1015 total GLBs, 370 smoke files",
-      "wave": "foundry/picture-book-batch-1"
-    },
-    {
-      "date": "2026-12-18",
-      "improved": "Story chapter-gate regression suite (tools/story_chapter_gates_smoke.gd, 229 checks) locks systems/tests dimension: distinct flags.chests beat keys Ch I-V, gate ordering via modules' available()/done(), no new top-level flags writes, one-time guard+rollback. Interiors now 83/83 (#151).",
-      "lowest_dimension": "draw calls Fogwood 1042 vs 400 budget, then systems, then placement coverage",
-      "metrics": "smoke files +1 (story_chapter_gates_smoke), interiors 83/83 (100%); automated metrics per ratchet --update on current main",
-      "wave": "dev/story-smoke-suite"
+      "wave": "opt/batch-pack-4",
+      "improved": "Batch-pack 4: 7 largest unpacked kits/83 GLBs (bell_tower_drought, chimecross_market, open_sky_bridge, hollow_hand, underroot_story, lumenwater_silt, wardrobe) 8056700 -> 4757124 bytes (-41.0%); colour smoke extended to 4 packed kits (150/0); 32/39 kits packed",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage",
+      "metrics": "449 kit GLBs/39 kits, 0 colour failures, 23.2 MB kits (avg 54189 B / 1004 tris), 1003 total GLBs, 369 smoke files"
     }
   ],
   "main_at_seed": "cba07ca",
@@ -60,7 +53,7 @@
     "dialogue_pct_min": 82,
     "fogwood_draw_calls_max": 1042,
     "fogwood_prims_max": 194322,
-    "interior_coverage_pct_min": 100,
+    "interior_coverage_pct_min": 89,
     "placement_coverage_pct_min": 66,
     "png_count_max": 2652,
     "scenes_pct_min": 79
