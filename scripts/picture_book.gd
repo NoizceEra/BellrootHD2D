@@ -1,5 +1,5 @@
 extends RefCounted
-## Picture-book pages framework + Chapter II set (backlog #44).
+## Picture-book pages framework + Chapter II-III sets (backlog #44).
 ## Six narrated pages per chapter II-V (24 slots) read at the
 ## Chimecross story circle (kit #156, scenery.gd PICTURE_BOOK_PLAN:
 ## story_circle_rug at (-1.2, 21.2), south of the south wall).
@@ -7,8 +7,8 @@ extends RefCounted
 ## (read-only check of an existing flags.chests beat key written by
 ## that beat's own slice); reading marks it read with its own
 ## flags.chests string key, transactionally, like inn_mailbox.gd.
-## Chapter II's six pages are written; III-V slots carry their real
-## unlock keys and titles but no narration yet (written = false) —
+## Chapter II and III's six pages each are written; IV-V slots carry
+## their real unlock keys and titles but no narration yet (written = false) —
 ## unwritten pages are never offered, so later waves fill them in
 ## chapter by chapter. No reward, no gate, no save-format change,
 ## no mystery answered; every written page ends on a light, and
@@ -72,19 +72,55 @@ const PAGES := [
 		"Old Fenwick, who had voted the other way, was nevertheless the one who hung a lantern on the post that morning.",
 		"\"So friends can find us,\" he grumbled, and then, quieter, \"whoever they turn out to be.\"",
 		"And the ribbons stirred in the updraft, and the lantern faced outward over the cloud sea, and Cloudgrove kept its light where the road could see it."]},
-	# --- Chapter III: Lebellia (slots; narration in later waves) ---
+	# --- Chapter III: Lebellia calendars, ledgers, rat post (written) ---
 	{"id": "ch3_petition", "chapter": 3, "title": "The Petition Queue",
-		"unlock": "lebellia_talla_petition_heard", "written": false, "lines": []},
+		"unlock": "lebellia_talla_petition_heard", "written": true, "lines": [
+		"In Lebellia, Steward Talla fed petitions into the drop-slot box one at a time, squaring each page against the desk edge before it fell.",
+		"\"One calendar,\" she said. \"For every branch. That is the whole of my petition, and I have written it forty-one times.\"",
+		"Once, a caravan had counted the days one honest way and the road-keepers another, and waited nine days at a gate already closed, in the rain.",
+		"\"Nobody was wicked, Bellkeeper,\" said Talla. \"That is the worst of it. Nobody was wicked, and it still happened.\"",
+		"So the Bellkeeper signed the witness line — not for, not against, just: heard, in full — and Talla read the signature twice.",
+		"Then she lit the queue-rope lantern though the council steps were bright, \"for whoever is still deciding whether to come and ask.\""]},
 	{"id": "ch3_hearing", "chapter": 3, "title": "The Hearing Room",
-		"unlock": "lebellia_hearing_spoke_many", "written": false, "lines": []},
+		"unlock": "lebellia_hearing_spoke_many", "written": true, "lines": [
+		"The council benches were fuller than the hour deserved, and Warden Bellin rang the little lectern bell once — not for silence; for attention.",
+		"\"Steward Talla's petition is heard,\" said Bellin. \"It is a good argument. It deserves a good answer, not a loud one.\"",
+		"The Bellkeeper spoke as conscience kept its count — for one calendar or for many, the roads themselves had already given their evidence.",
+		"\"The charter stays open,\" said Bellin. \"Cooperation is a promise, not a rule. We will keep the promise the slow way.\"",
+		"\"The slow way had better include better gate notices,\" said Talla, closing her petition book like something sleeping. \"It will. You may write them.\"",
+		"And somebody — nobody later agreed who — lit the hearing-room lanterns early, so the record could be read by anyone coming in out of the dusk."]},
 	{"id": "ch3_ledger", "chapter": 3, "title": "A Leaf from the Ledger",
-		"unlock": "lebellia_ledger_leaf_read", "written": false, "lines": []},
+		"unlock": "lebellia_ledger_leaf_read", "written": true, "lines": [
+		"Archivist Luma kept the Rootsong Reading Hall the way other people keep gardens: everything labelled, nothing weeded out for disagreeing.",
+		"\"This is the archive of disagreements,\" she said, where two honest accounts of the same road stand spine to spine, and neither is underlined.",
+		"One leaf was gone from its ledger — Sedge's last survey, a clean pale gap like a tooth the book was still expecting back.",
+		"It was found between two accounts that agreed on nothing except the weather: ford stones sound, orchard wall propped, a milestone bell flat in the morning and true by noon.",
+		"\"Alive, east, and still arguing with a milestone bell,\" said Luma. \"That is a trace, not an ending.\"",
+		"And she shelved the leaf under the reading lamp and lit it early, though the hall was bright, \"for whoever comes in next, looking for somebody.\""]},
 	{"id": "ch3_rat_post", "chapter": 3, "title": "The Rat Post",
-		"unlock": "lebellia_rat_post_seal_found", "written": false, "lines": []},
+		"unlock": "lebellia_rat_post_seal_found", "written": true, "lines": [
+		"Below the Wayfarer Posthouse, post-runner Wicket sorted Lebellia's letters at a speed that suggested the letters were helping.",
+		"\"We sort by smell first,\" she said, \"then by bell-tone. Address is third. Anybody can read an address.\"",
+		"Except for one tray, every morning: letters with no sender at all, no smell of anywhere, no bell in the paper.",
+		"Under the tray lay one more, its wax still warm, sealed with a ring of small ears, every ear tilted the same way — a mark the Bellkeeper had seen before, and that was all anyone could honestly say.",
+		"\"Post is post,\" said Wicket, and set it on its shelf, the one that was no street she ran.",
+		"Then she trimmed her tunnel lamp up bright, so whatever shelf that was, it would be lit when they came for it."]},
 	{"id": "ch3_rook", "chapter": 3, "title": "Rook",
-		"unlock": "lebellia_rook_met", "written": false, "lines": []},
+		"unlock": "lebellia_rook_met", "written": true, "lines": [
+		"A young rat stood on a stool by the disagreement shelves, sliding a leaf back into a ledger with the care of someone defusing a compliment.",
+		"\"This is not what it looks like,\" said Rook. \"Well. It is exactly what it looks like, only backwards. I'm putting it back.\"",
+		"He had borrowed it a year ago, without the asking part, and Luma had known the whole time — she had left the gap labelled, with his name on the label.",
+		"\"She trusts me with the disagreements,\" he said, half proud, half bewildered, and wrote the return in the day-book: one leaf, returned late, sorry.",
+		"\"Someday I want to walk the roads I keep filing,\" he said. \"When that day comes, Bellkeeper — if you're walking one, ask me. I'll bring the day-book.\"",
+		"And Luma set the reading lamp down beside him and lit it early, \"for the apprentice, so he can see the shelf he's mending.\""]},
 	{"id": "ch3_northwatch", "chapter": 3, "title": "The Northwatch Road",
-		"unlock": "lebellia_northwatch_road_open", "written": false, "lines": []},
+		"unlock": "lebellia_northwatch_road_open", "written": true, "lines": [
+		"The lower-road gate below Northwatch had stood shut so long the road-keepers oiled its hinges out of habit, the way you water a plant you are not sure is yours.",
+		"\"Charter stays open, gate notices get written proper, and this road opens today,\" said Pell, whose sash had more pockets than the charter had clauses.",
+		"Steward Talla had written the notices herself: both calendars, side by side, same size letters. She had measured.",
+		"Pell lifted the bar, and the gate swung out over the lower road with a sound like a book deciding to be read.",
+		"Then, one by one, the watch-post lanterns answered each other down the road — near post, bend, far rise — a dotted line of small warm answers going down into the morning.",
+		"And the lanterns stayed lit a while longer than they needed to, because some mornings deserve it."]},
 	# --- Chapter IV: Underroot (slots; narration in later waves) ---
 	{"id": "ch4_lift", "chapter": 4, "title": "Down the Lift",
 		"unlock": "lebellia_underroot_lift_descended", "written": false, "lines": []},
