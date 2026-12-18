@@ -2274,6 +2274,8 @@ func quest_info() -> Array:
 						return ["A Crossing That Holds", "Gather Rootbark %d/4 from Root Wardens; elder variants guarantee two." % Items.count(f,"bark"), Vector3(34,0,15)]
 					return ["A Crossing That Holds", "Bring four Rootbark to Mina and brace the lantern crossing.", Items.NPCS["lantern-keeper"].at]
 				"complete":
+					var pebble_objective:Array=preload("res://scripts/pebble_return.gd").objective(f)
+					if not pebble_objective.is_empty() and preload("res://scripts/pebble_return.gd").stage(f)!="returned":return pebble_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2387,6 +2389,8 @@ func nearby_prompt() -> String:
 	if festival_prompt!="":return festival_prompt
 	var garden_prompt:String=preload("res://scripts/hamlet_gardens.gd").prompt(self)
 	if garden_prompt!="":return garden_prompt
+	var pebble_prompt:String=preload("res://scripts/pebble_return.gd").prompt(self)
+	if pebble_prompt!="":return pebble_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2486,6 +2490,7 @@ func interact() -> void:
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
+	if preload("res://scripts/pebble_return.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
