@@ -27,7 +27,7 @@ func _init() -> void:
 		print("underroot_companion_smoke: 0 failures")
 	else:
 		push_error("underroot_companion_smoke: %d failures" % failures)
-	quit(failures)
+	quit(1 if failures else 0)
 
 
 func _expect_ids(label: String, candidates: Array, expected: Array) -> void:

@@ -152,7 +152,7 @@ func _run() -> void:
 	if DisplayServer.get_name() != "headless" and failures == 0:
 		await _photo(world, game, dir)
 	print("ROOTWILD FAILURES ", failures)
-	quit(failures)
+	quit(1 if failures else 0)
 
 func _photo(world: Node, game: Node, dir: String) -> void:
 	var player: Node3D = game.player

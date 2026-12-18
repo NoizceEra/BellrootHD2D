@@ -47,4 +47,4 @@ func _init() -> void:
 	check(view.apply(expired), "expired state accepted")
 	check(view.get_child_count() == 0, "expiry clears projection")
 	print("underroot_shared_vault_actor_smoke: %d failure(s)" % failures)
-	quit(failures)
+	quit(1 if failures else 0)

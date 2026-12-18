@@ -73,4 +73,4 @@ func _init() -> void:
 
 	if failures == 0:
 		print("underroot_shared_vault_view_smoke: PASS")
-	quit(failures)
+	quit(1 if failures else 0)

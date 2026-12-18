@@ -72,4 +72,4 @@ func _run() -> void:
 	arrival.begin_play(false, game.arrival_enabled())
 	check(game.flags.get("lebellia_intro_seen", false), "Earlier visitors are not shown the film again")
 	print("Capital arrival failures: ", failures)
-	quit(failures)
+	quit(1 if failures else 0)
