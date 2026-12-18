@@ -2393,6 +2393,8 @@ func nearby_prompt() -> String:
 	if pebble_prompt!="":return pebble_prompt
 	var fogwood_prompt:String=preload("res://scripts/fogwood_clues.gd").prompt(self)
 	if fogwood_prompt!="":return fogwood_prompt
+	var mailbox_prompt:String=preload("res://scripts/inn_mailbox.gd").prompt(self)
+	if mailbox_prompt!="":return mailbox_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2494,6 +2496,7 @@ func interact() -> void:
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
 	if preload("res://scripts/pebble_return.gd").interact(self):return
 	if preload("res://scripts/fogwood_clues.gd").interact(self):return
+	if preload("res://scripts/inn_mailbox.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
@@ -2570,7 +2573,7 @@ func _talk_wren() -> void:
 	if not flags.talked:
 		if not _commit_wren_step("talked",0):return
 		sfx.play("quest")
-		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream, and take companions with you."
+		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream. Walk as a party of two: one companion at your side, and a Chorling humming along beside you both. That is how Bellkeepers have always travelled."
 	elif flags.warden and not flags.done:
 		if not _commit_wren_step("done",600):return
 		sfx.play("quest")
