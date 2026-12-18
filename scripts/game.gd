@@ -2239,6 +2239,9 @@ func quest_info() -> Array:
 			return ["Chapter V — The Great Plains",plains.objective(flags),plains.goal(flags)]
 		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
 		if region!="":return vault_goal(region)
+	if started and is_instance_valid(player) and player.global_position.distance_to(preload("res://scripts/wren_epilogue.gd").AT) < 140.0:
+		var epilogue_objective:Array=preload("res://scripts/wren_epilogue.gd").objective(flags)
+		if not epilogue_objective.is_empty():return epilogue_objective
 	if started and is_instance_valid(player) and navigator_enabled() and navigator.mode!="archive" and navigator_zone()!="":
 		return navigator_goal()
 	var routes=preload("res://scripts/underroot/routes.gd")
@@ -2497,6 +2500,8 @@ func nearby_prompt() -> String:
 	if court_prompt!="":return court_prompt
 	var rowan_prompt:String=preload("res://scripts/plains_rowan_companion.gd").prompt(self)
 	if rowan_prompt!="":return rowan_prompt
+	var epilogue_prompt:String=preload("res://scripts/wren_epilogue.gd").prompt(self)
+	if epilogue_prompt!="":return epilogue_prompt
 	var lift_up_prompt:String=preload("res://scripts/underroot_lift_up.gd").prompt(self)
 	if lift_up_prompt!="":return lift_up_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
@@ -2597,6 +2602,7 @@ func interact() -> void:
 		return
 	if preload("res://scripts/plains_court_proof.gd").interact(self):return
 	if preload("res://scripts/plains_rowan_companion.gd").interact(self):return
+	if preload("res://scripts/wren_epilogue.gd").interact(self):return
 	if preload("res://scripts/plains_waystation_lantern.gd").interact(self):return
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
