@@ -100,9 +100,52 @@ func _run() -> void:
 	check(g.flags.chests.count(Shrines.COG_MARKER_SEEN) == 1, "no duplicate cog key")
 	check(int(g.flags.coins) == coins, "no coin reward from shrines")
 
+	# Early visitor still gets the warmer hearing once the bell rings:
+	# quiet visit first, then restoration, with a save fault on the
+	# warmer moment rolling back state and leaving the prior save intact.
+	for key in [Shrines.FROZEN_SHRINE_SEEN, Shrines.FROZEN_SHRINE_RESTORED,
+			Shrines.THUNDER_SHRINE_SEEN, Shrines.THUNDER_SHRINE_RESTORED]:
+		g.flags.chests.erase(key)
+	g.flags.bells_restored = []
+	g.dungeon._move(Shrines.FROZEN_SHRINE_AT)
+	g.interact()
+	g.hud.dialog_panel.hide()
+	check(Shrines.FROZEN_SHRINE_SEEN in g.flags.chests and not Shrines.FROZEN_SHRINE_RESTORED in g.flags.chests, "early frozen visit is the quiet hearing")
+	g.flags.bells_restored = ["rimewarden"]
+	check(DirAccess.make_dir_absolute(g.save_path + ".tmp") == OK, "inject save fault at restored shrine")
+	g.interact()
+	g.hud.dialog_panel.hide()
+	check(not Shrines.FROZEN_SHRINE_RESTORED in g.flags.chests, "warmer hearing rolled back on save fault")
+	saved = Store.read(g.save_path)
+	check(saved is Dictionary and not Shrines.FROZEN_SHRINE_RESTORED in saved.flags.chests, "prior save intact after warmer fault")
+	check(DirAccess.remove_absolute(g.save_path + ".tmp") == OK, "remove restored save fault")
+	g.interact()
+	check(Shrines.FROZEN_SHRINE_RESTORED in g.flags.chests, "warmer hearing committed on retry")
+	check(g.hud.dialog_panel.visible, "warmer dialogue shown")
+	g.hud.dialog_panel.hide()
+	g.interact()
+	g.hud.dialog_panel.hide()
+	check(g.flags.chests.count(Shrines.FROZEN_SHRINE_RESTORED) == 1, "no duplicate warmer key")
+	check(g.flags.chests.count(Shrines.FROZEN_SHRINE_SEEN) == 1, "seen key still single after warmer hearing")
+
+	# The Rime Bell alone must not warm the Thunder Toll shrine.
+	g.dungeon._move(Shrines.THUNDER_SHRINE_AT)
+	g.interact()
+	g.hud.dialog_panel.hide()
+	check(Shrines.THUNDER_SHRINE_SEEN in g.flags.chests and not Shrines.THUNDER_SHRINE_RESTORED in g.flags.chests, "rime bell does not warm thunder shrine")
+	g.flags.bells_restored = ["rimewarden", "stormwarden"]
+	g.interact()
+	g.hud.dialog_panel.hide()
+	check(Shrines.THUNDER_SHRINE_RESTORED in g.flags.chests, "thunder warmer hearing after storm bell")
+	g.interact()
+	g.hud.dialog_panel.hide()
+	check(g.flags.chests.count(Shrines.THUNDER_SHRINE_RESTORED) == 1, "no duplicate thunder warmer key")
+	check(int(g.flags.coins) == coins, "still no coin reward from shrines")
+
 	# Legacy save without the keys loads and validates; shrines still available.
-	for key in [Shrines.FROZEN_SHRINE_SEEN, Shrines.HOARWEN_MARKER_SEEN,
-			Shrines.THUNDER_SHRINE_SEEN, Shrines.COG_MARKER_SEEN]:
+	for key in [Shrines.FROZEN_SHRINE_SEEN, Shrines.FROZEN_SHRINE_RESTORED,
+			Shrines.HOARWEN_MARKER_SEEN, Shrines.THUNDER_SHRINE_SEEN,
+			Shrines.THUNDER_SHRINE_RESTORED, Shrines.COG_MARKER_SEEN]:
 		g.flags.chests.erase(key)
 	check(g.save_game(), "legacy-shaped save writes")
 	check(g.load_game(), "legacy-shaped save loads")
