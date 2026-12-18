@@ -4,7 +4,7 @@ Base: ee362aded737e3f89ec677877e8beca47cf27180
 Owner direction: continue building a living, explorable world, reward curiosity, avoid hallway progression.
 
 ## Content and mechanics
-- Nine named residents in the nine existing new dwellings: Alder (woodland keeper), Pippa (seed gardener), Sedge (wayside keeper); Cirrus (sailwright), Vesper (sky observer), Lark (traveling cartographer); Nerin (reedweaver), Tallow (shell archivist), Mallow (marsh host).
+- Nine named residents in the nine existing new dwellings: Alder (woodland keeper), Pippa (seed gardener), Burdock (wayside keeper, was Sedge); Cirrus (sailwright), Vesper (sky observer), Lark (traveling cartographer); Nerin (reedweaver), Tallow (shell archivist), Mallow (marsh host).
 - Nine optional requests linked to real existing lore inscriptions in neighboring rooms or the three hidden root chambers. Visit and read, return to resident. Previously read records count after accepting. No mandatory main quest, arbitrary grind, or new travel gates. Unique accept/read/resolve flags in existing saved chests array; transactional rollback for failed saves; duplicate reward prevention; solo-only request guard.
 - Nine existing appropriate regional character sheets, verified and imported; not new unique character art. Four-frame idle animation, proximity updates and reduced-motion setting. Nine original small profession-specific work displays, no added collision. Room-stream ownership via existing builder.
 - Maximum combined rewards 19 material units and 416 Chimes; original item catalogue and inventory APIs. Static reward values provisional for balance; no new item IDs.

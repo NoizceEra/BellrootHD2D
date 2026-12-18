@@ -27,7 +27,7 @@ func _ready() -> void:
 	if Lite.on():
 		sprite.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		sprite.visibility_range_end=40.0
-		plate.visibility_range_end=25.0
+		plate.visibility_range_end=11.0
 	sprite.modulate=Data.CHORLINGS[id].get("tint",Color.WHITE)
 	add_child(sprite)
 	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED

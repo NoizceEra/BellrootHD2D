@@ -3,7 +3,7 @@
 const WEAK_MULT := 1.6
 const RESIST_MULT := 0.5
 const SHATTER_MULT := 1.5
-const PARTY_SIZE := 3
+const PARTY_SIZE := 1  ## one companion walks with the hero (owner decision, 16 Dec 2026)
 
 const COLORS := {
 	"fire": Color("ff6a2a"), "ice": Color("7fd8ff"), "lightning": Color("ffe34a"), "earth": Color("b8d65a"),

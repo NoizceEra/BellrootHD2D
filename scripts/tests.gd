@@ -265,10 +265,46 @@ func progression_depth_checks() -> void:
 	check(Cloud.walkable(sky.x + 27.0, sky.z - 46.0) and Cloud.walkable(sky.x + 28.0, sky.z - 61.0) and not Cloud.walkable(sky.x + 23.0, sky.z - 46.0), "Cloudgrove's Galecrest Verge has a walkable bridge with safe edges")
 
 
+func chapter_one_checks() -> void:
+	var C1 = preload("res://scripts/chapter_one.gd")
+	var SP = preload("res://scripts/story_pages.gd")
+	var f: Dictionary = game.flags
+	var done_before = f.done
+	var chorus_before = f.chorus
+	var chests_before: Array = f.chests.duplicate()
+	var pos_before: Vector3 = game.player.global_position
+	f.done = false
+	game.player.global_position = C1.PEEK
+	check(C1.prompt(game) == "", "the hedge gap stays closed until the rain returns")
+	f.done = true
+	check(C1.prompt(game).contains("gap"), "the hedge gap opens once the rain has returned")
+	check(C1.interact(game) and SP.seen(f, "ch1_gap"), "looking through the gap records the beat")
+	game.player.global_position = Vector3(0, 0, 5)
+	check(C1.prompt(game) == "" and not C1.interact(game), "no gap prompt away from the hedge")
+	var art_ok := true
+	for id in SP.STORIES:
+		for pg in SP.STORIES[id].pages:
+			art_ok = art_ok and ResourceLoader.exists(String(pg.art)) and String(pg.text).length() > 60 and ResourceLoader.exists(String(pg.get("voice", "")))
+	check(art_ok, "every Chapter I picture-book page has art and copy")
+	f.chorus = true
+	check(C1.drawer_ready(f) and C1.drawer_choice(f) == -1, "Wren's drawer is ready after the four bells")
+	check(C1.choose_drawer(game, 1) and C1.drawer_choice(f) == 1, "the drawer choice is saved")
+	check(not C1.choose_drawer(game, 0) and C1.drawer_choice(f) == 1, "only one drawer answer is kept")
+	check(C1.echo(f).contains("sorry") and not C1.drawer_ready(f), "Wren remembers the answer and the scene does not repeat")
+	game.sfx.play("rain_bell")
+	check(game.sfx.players.is_empty() or game.sfx.streams.has("rain_bell"), "the crooked Rain Bell has its own sound")
+	f.done = done_before
+	f.chorus = chorus_before
+	f.chests = chests_before
+	game.player.global_position = pos_before
+
 func field_wardrobe_checks() -> void:
 	var Wardrobe = preload("res://scripts/field_wardrobe.gd")
 	var Compositor = preload("res://scripts/look.gd")
 	game.new_game("bellstaff")
+	check(game.wren_call_left > 0.0, "a new journey leaves the village free to explore before Wren calls")
+	check(game.tick_wren_call(100.0) and game.wren_call_left < 0.0, "Wren calls once after the wait")
+	check(not game.tick_wren_call(100.0), "Wren does not call twice")
 	var windows: Node = game.hud.windows
 	windows.open("wardrobe")
 	var original_gear: Dictionary = game.flags.gear.duplicate(true)
@@ -666,6 +702,11 @@ func run() -> void:
 	use.call("winch")
 	check((await walk(Vector3(5.0, 0, 20), Vector2.RIGHT, 1.5)).x > 9.0, "winch lowers the shortcut")
 
+	check(game.flags.companion == "drizzlet" and game.flags.chorlings == ["drizzlet"], "a new journey starts with Drizzlet")
+	check(game.wren_call_left < 0.0 or game.flags.talked, "Wren stops calling once you have spoken to her")
+	# Re-open the Dewberry friendship path for coverage: start as if Drizzlet is still wild.
+	game.flags.chorlings.clear()
+	game.flags.companion = ""
 	use.call("dew")
 	p.global_position = game.chorlings.drizzlet.global_position + Vector3(0.8, 0, 0)
 	game.interact()
@@ -742,7 +783,7 @@ func run() -> void:
 	check(game.flags.bells_restored.size() == 3 and game.quest_info()[0] == "The Chorus", "three bells restored")
 	game.save_game()
 	game.new_game("windhook")
-	check(game.guardians.fogwarden.alive and game.flags.chorlings.is_empty(), "new game revives guardians")
+	check(game.guardians.fogwarden.alive and game.flags.chorlings == ["drizzlet"], "new game revives guardians and starts with Drizzlet")
 	check(game.load_game() and not game.guardians.fogwarden.alive and game.flags.chorlings.size() == 8, "bells and Chorlings survive loading")
 	talk.call()
 	check(game.flags.chorus, "chorus turned in")
@@ -814,7 +855,7 @@ func run() -> void:
 	var old := FileAccess.open(game.save_path, FileAccess.WRITE)
 	old.store_string(JSON.stringify({"class": "knight", "level": 5, "xp": 0, "flags": {}, "waystones": ["Chimecross"], "builds": {}, "pos": [0, 5], "party": ["priest", "archer"], "options": {}}))
 	old.close()
-	check(game.load_game() and p.class_id == "hammer" and game.party_count() == 2, "old save moves to the new callings")
+	check(game.load_game() and p.class_id == "hammer" and game.party_count() == Data.PARTY_SIZE, "old save moves to the new callings, extra companions wait in the square")
 
 	# town: inventory, gear, shops, crafting, quests, loot
 	var Items = preload("res://scripts/items.gd")
@@ -1797,6 +1838,7 @@ func run() -> void:
 	game.hud.toggle_skills()
 	field_wardrobe_checks()
 	await chimecross_checks()
+	chapter_one_checks()
 	progression_depth_checks()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("selftest failures: ", fails)

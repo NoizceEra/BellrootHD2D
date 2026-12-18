@@ -11,6 +11,7 @@ const QUAY_CENTRE:=Vector3(-100,0,-110)
 const Quay:=preload("res://scripts/willowmere_quay.gd")
 const Sedge:=preload("res://scripts/willowmere_sedge.gd")
 const Marsh:=preload("res://scripts/willowmere_marsh.gd")
+const Story:=preload("res://scripts/willowmere_story.gd")
 const GATE:=Vector3(-100,0,-91.5)
 const STATION:=Vector3(-100,0,-126)
 const SHARED_DOCK:=Vector3(-96,0,-122)
@@ -208,6 +209,9 @@ static func prompt(game:Node)->String:
 	for s in Marsh.SPOTS:
 		if p.distance_to(s.at)<Marsh.TOUCH:
 			return "[E]  Look into the "+String(s.title)
+	var story_prompt:=Story.prompt(p)
+	if story_prompt!="":
+		return story_prompt
 	return ""
 static func transaction(game:Node,action:Callable)->bool:
 	var old:Dictionary=game.flags.duplicate(true)
@@ -279,6 +283,14 @@ static func interact(game:Node,records:bool)->bool:
 			else:
 				game.hud.show_dialog("Testimony",objective(game.flags))
 			return true
+	var story_id:=Story.near(p)
+	if story_id!="":
+		var shown:=[""]
+		if transaction(game,func():
+			shown[0]=Story.visit(game.flags,story_id)
+			return true):
+			game.hud.show_dialog(String(Story.spot(story_id).title),shown[0])
+		return true
 	for s in Marsh.SPOTS:
 		if p.distance_to(s.at)<Marsh.TOUCH:
 			if Marsh.seen(game.flags,s.id):

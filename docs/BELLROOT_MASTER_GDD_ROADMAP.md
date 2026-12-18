@@ -5,6 +5,8 @@
 
 > Lebellia arrival: actual transitions into the capital play a clean, skippable attractions film. Continuing an existing city save does not replay it.
 
+> Story: [STORY_BIBLE.md](STORY_BIBLE.md). Ordered work list under C01–C06: [MILESTONE_CHECKLIST.md](MILESTONE_CHECKLIST.md).
+
 ## 1. Vision and product architecture
 **Every world has a song. Every age has an echo.** Bellroot is a cozy, mysterious HD-2.5D fantasy action RPG: small heroes in a vast lived-in universe, exploring, fighting, crafting, helping communities and recovering history. The Great Tree concerns the architecture of existence; the Great Bell concerns chronology and succession. Local civic bells are not the Great Bell. Regional weather is fixed, not player-switchable. Keep mysteries of the maker, Fracture, Unrung, XII and Beyond unresolved unless the owner approves an answer.
 

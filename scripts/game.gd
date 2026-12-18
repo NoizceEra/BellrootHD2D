@@ -47,6 +47,8 @@ const FLOURPUFF_KIND := "flourpuffmarmot"
 const FLOURPUFF_HOME := Vector3(0.0, 0.0, -21.2)
 const FLOURPUFF_POCKET := Rect2(-4.5, -23.8, 8.6, 4.3)
 const BOSS_AT := Vector3(55, 0, 1)
+const ChapterOne := preload("res://scripts/chapter_one.gd")
+const StoryPages := preload("res://scripts/story_pages.gd")
 const WORKBENCH := Vector3(-8, 0, -1.6)
 ## Waystones are remembered when touched. Travel itself will come from an NPC or an item.
 const WAYSTONES := {
@@ -330,6 +332,7 @@ func tower_open() -> bool:
 
 ## Gates, items, stream and waterwheel follow the story flags.
 func update_world() -> void:
+	ChapterOne.apply(world, flags)
 	Cloudgrove.apply(world, flags.sky)
 	update_heritage()
 	for id in sky_secret_nodes:
@@ -388,9 +391,11 @@ func craft_rain_bell() -> bool:
 		flags.rain_bell = false
 		hud.toast("The Rain Bell could not be saved. Materials retained.")
 		return false
-	sfx.play("bell")
+	sfx.play("rain_bell")
 	hud.banner("Rain Bell crafted", "It will answer at the tower gate")
 	update_world()
+	if not StoryPages.seen(flags, "ch1_bell") and StoryPages.mark(self, "ch1_bell"):
+		hud.open_story.call_deferred("ch1_bell")
 	return true
 
 func gather_murmur(i: int) -> bool:
@@ -1763,9 +1768,16 @@ func new_game(id: String) -> void:
 		c.assist_probe=0.0
 		c.skill_anim=0.0
 	choose_class(id)
+	## Chapter 0: Drizzlet took the hero's Dewberry and walks with them from the first step.
+	if chorlings.has("drizzlet"):
+		flags.chorlings = ["drizzlet"]
+		flags.companion = "drizzlet"
+		chorlings["drizzlet"].global_position = player.global_position + Vector3(0.9, 0, 0.7)
+		ChorlingProfiles.normalize(flags)
 	ensure_gear()
 	update_world()
-	var next_step := "The wheel has stopped. Walk to Elder Wren, then tap the hand icon." if hud.touch.active else "The wheel has stopped. Walk to Elder Wren and press E to talk."
+	var next_step := "The wheel has stopped. Look around the village; Elder Wren will call for you."
+	wren_call_left = WREN_CALL_AFTER
 	hud.banner("Chimecross", next_step)
 	if is_instance_valid(world.arrival):
 		world.arrival.begin_play(true, arrival_enabled())
@@ -2173,7 +2185,10 @@ func _on_enemy_died(e: Node) -> void:
 		shake(0.5)
 		flags.warden = true
 		hud.banner("The Parched Warden rings true again", "Rain returns to Chimecross")
+		sfx.play("rain_bell")
 		update_world()
+		if not StoryPages.seen(flags, "ch1_rain") and StoryPages.mark(self, "ch1_rain"):
+			hud.open_story.call_deferred("ch1_rain")
 	elif e.is_guardian():
 		shake(0.5)
 		if not e.kind in flags.bells_restored:
@@ -2400,6 +2415,9 @@ func nearby_prompt() -> String:
 	var willow_prompt := Willowmere.prompt(self)
 	if willow_prompt != "":
 		return willow_prompt
+	var gap_prompt := ChapterOne.prompt(self)
+	if gap_prompt != "":
+		return gap_prompt
 	var it := nearby_item()
 	if not it.is_empty():
 		return "[E]  " + {"wood": "Gather Resonant Wood", "silver": "Gather Cloudsilver", "dew": "Pick a Dewberry",
@@ -2493,6 +2511,8 @@ func interact() -> void:
 	if Lebellia.interact(self):return
 	if Willowmere.interact(self):
 		return
+	if ChapterOne.interact(self):
+		return
 	var it := nearby_item()
 	if not it.is_empty():
 		use_item(it)
@@ -2562,7 +2582,10 @@ func _talk_wren() -> void:
 	if not flags.talked:
 		if not _commit_wren_step("talked",0):return
 		sfx.play("quest")
-		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream, and take companions with you."
+		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream, and take a companion with you."
+		if not StoryPages.seen(flags, "ch1_wheel") and StoryPages.mark(self, "ch1_wheel"):
+			hud.open_story("ch1_wheel", func(): hud.show_dialog("Elder Wren", text))
+			return
 	elif flags.warden and not flags.done:
 		if not _commit_wren_step("done",600):return
 		sfx.play("quest")
@@ -2571,8 +2594,14 @@ func _talk_wren() -> void:
 		if not _commit_wren_step("chorus",1500):return
 		sfx.play("quest")
 		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP)"
+	elif flags.chorus and ChapterOne.drawer_ready(flags):
+		ChapterOne.play_drawer(self)
+		return
 	elif flags.chorus:
 		text = "Listen to them. Rest, Bellkeeper, you have earned it. If you wish, take the wayfarer gate to Lebellia. Tell their archive what we repaired, not what we cannot yet explain."
+		var echo := ChapterOne.echo(flags)
+		if echo != "":
+			text += "\n\n" + echo
 	elif flags.done:
 		text = "Hear the gaps? Three more bells are cracked: in the Fogwood, on the Rimeshelf and on the Storm Crown. Each has a guardian. Take a Chorling with you."
 	elif not flags.rain_bell:
@@ -2763,9 +2792,11 @@ func load_game() -> bool:
 	world.region_stream.update(saved_position)
 	world.room_stream.update(saved_position)
 	player.global_position = saved_position
+	var joined := 0
 	for a in allies:
-		a.recruited = a.class_id in d.party
+		a.recruited = a.class_id in d.party and joined < Data.PARTY_SIZE
 		if a.recruited:
+			joined += 1
 			a.global_position = player.global_position + Vector3(-1.5, 0, 0.5)
 	_reslot()
 	player.refresh_stats()
@@ -2793,7 +2824,22 @@ func apply_options() -> void:
 		hud.apply_accessibility()
 		hud.apply_layout()
 
+## Chapter I opens with free exploring. After a short while Wren calls, once, until the hero has spoken to her.
+const WREN_CALL_AFTER := 60.0
+var wren_call_left := -1.0
+func tick_wren_call(delta: float) -> bool:
+	if wren_call_left < 0.0 or flags.talked:
+		wren_call_left = -1.0
+		return false
+	wren_call_left -= delta
+	if wren_call_left > 0.0:
+		return false
+	wren_call_left = -1.0
+	hud.banner("Elder Wren", "Bellkeeper! To me! The wheel has stopped.")
+	return true
+
 func _process(delta: float) -> void:
+	tick_wren_call(delta)
 	if world.region_stream.capital_transition:return
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		# Shared QA uses the fixed server-authored day spot; do not run
