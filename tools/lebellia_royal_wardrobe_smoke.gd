@@ -35,12 +35,17 @@ func _run()->void:
 		check(L.compose(id,0,0).get_data()!=L.compose(base,0,0).get_data(),"Distinct outfit "+family)
 	for species in ["frog","owl","turtle","rat"]:
 		var id:String="lebellia_guard_"+species
-		var atlas:=load("res://art/heroes/"+id+".png") as Texture2D
-		check(atlas!=null and atlas.get_size()==Vector2(1200,640),"Imported full guard atlas "+species)
+		# Rat guard resolves to its Blender-baked capital_pixel atlas
+		# (capital_species_3d LEGACY_RATS, 10 cols, col clamped), never the
+		# legacy flat heroes sheet; other guards keep the 15-col native sheet.
+		var rat:bool=species=="rat"
+		var atlas:=load("res://art/capital_pixel/roam_lebellia_guard_rat.png" if rat else "res://art/heroes/"+id+".png") as Texture2D
+		check(atlas!=null and atlas.get_size()==(Vector2(800,640) if rat else Vector2(1200,640)),"Imported full guard atlas "+species)
 		if atlas==null:continue
 		for direction in 8:
 			for frame in 15:
 				var pic:=H.sheet_frame(id,direction,frame) as AtlasTexture
-				check(pic!=null and pic.atlas==atlas and pic.region==Rect2(frame*80,direction*80,80,80),"Native guard frame "+species)
+				var col:=mini(frame,9) if rat else frame
+				check(pic!=null and pic.atlas==atlas and pic.region==Rect2(col*80,direction*80,80,80),"Native guard frame "+species)
 	print("LEBELLIA_ROYAL_WARDROBE ",checks," checks, ",failures," failures")
 	quit(0 if failures==0 else 1)

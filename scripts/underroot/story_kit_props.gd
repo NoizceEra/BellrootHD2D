@@ -91,6 +91,35 @@ const PLAINS_PLANS := {
 		["great_plains_story", "windgrass_tuft_cluster", -8.0, 8.0, -0.15, 1.1, 0.0],
 		["great_plains_story", "windgrass_tuft_cluster", 12.0, 10.0, 0.2, 1.2, 0.0],
 		["great_plains_story", "windgrass_tuft_cluster", 14.0, -8.0, -0.25, 1.1, 0.0],
+		# Eastern Waystation kit (art/models/eastern_waystation,
+		# docs/EASTERN_WAYSTATION_KIT.md): tended traveller's stop on
+		# the SE terrace south of the platform (28,13), arc opening
+		# north to road/platform. Sedge's shrine post + blank note
+		# board are the lit focal pair west, offset clear of the
+		# existing shrine interact ring (21,11, r2.2) and road-friend
+		# perch (22,18); shelter/hearth/bench/trough/supplies camp
+		# centre-east, clear of the supply cache (35,11); Chorling
+		# arch + open perch south edge; streamer poles east edge,
+		# fox totem + route cairn mark the route east on the north
+		# roadside, clear of road (z~-1..2), bridge segment (42,-9),
+		# lantern pair (42,7.5) and horizon label (45,0). Automaton
+		# (28,5), roadwork site (25,-3) and service lantern (37,4)
+		# stay clear; yaw ~0 keeps streamers blowing +X. Colliders
+		# on landmarks only, arch feet only; shared vertex-colour
+		# material, shadow off, no new lights (12 draw calls only
+		# while Windgrass is streamed, C04.7/C04.8).
+		["eastern_waystation", "sedge_lantern_shrine_post", 17.5, 14.5, 0.1, 1.2, 0.8],
+		["eastern_waystation", "blank_note_board", 16.5, 19.5, -0.1, 1.15, 0.9],
+		["eastern_waystation", "chorling_carry_home_arch", 20.0, 24.5, 0.0, 1.2, -1.0],
+		["eastern_waystation", "chorling_open_perch_waystation", 24.5, 26.0, 0.15, 1.15, 0.0],
+		["eastern_waystation", "waystation_shelter", 29.0, 22.5, -0.05, 1.25, 1.2],
+		["eastern_waystation", "kettle_hearth_ring", 33.5, 20.0, 0.1, 1.15, 0.0],
+		["eastern_waystation", "traveller_bench_blanket", 33.0, 24.5, -0.15, 1.15, 0.0],
+		["eastern_waystation", "water_trough_bucket", 37.5, 22.0, 0.05, 1.15, 0.0],
+		["eastern_waystation", "supply_crate_stack", 39.0, 17.0, -0.1, 1.2, 0.9],
+		["eastern_waystation", "windgrass_streamer_poles", 45.0, 18.0, 0.0, 1.2, 0.0],
+		["eastern_waystation", "fox_waymarker_totem", 39.5, -5.5, 0.1, 1.2, 0.0],
+		["eastern_waystation", "route_cairn", 45.0, -5.2, -0.1, 1.2, 0.9],
 	],
 }
 

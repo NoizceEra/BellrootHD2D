@@ -12,21 +12,24 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
 
 ## Shared state (2026-12-18)
-- Main through #133 + this PR (cloudgrove_interiors kit, assets
-  lane). Story backlog next: after #42 lift-up (Ch IV ending image;
-  Ch V Rowan next).
+- Main through #141 (cloudgrove_interiors_b2 kit) + this PR (eastern_waystation
+  placement). Story backlog: #43 Rowan merged (#139); next unnamed.
 - Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
   rootside_refuge (#99), chimecross_market (#101),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
-  eastern_waystation (#125, 12 props unplaced),
-  open_sky_bridge (#129, 12 props unplaced).
+  open_sky_bridge (#129, 12 props unplaced),
+  wren_epilogue (#140, 12 props unplaced),
+  cloudgrove_interiors_b2 (#141, 12 props unplaced),
+  sunleaf_satellites (this PR, 12 props unplaced for
+  sunleaf_tailor/reedwatch_house/amber_seedbank + 3 rootways).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
   willowmere_interiors (#133, inside 6 rooms, 2 props each),
-  cloudgrove_interiors (this PR, inside 9 rooms).
-  Kit audit 2026-12-18: 24/35 kits, 269/401 props placed after
-  cloudgrove_interiors placed.
+  cloudgrove_interiors (#138, inside 9 rooms),
+  eastern_waystation (this PR, Windgrass SE terrace + north roadside).
+  Kit audit 2026-12-18: 25/38 kits, 281/437 props placed (64%) after
+  sunleaf_satellites built (unplaced).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
@@ -41,9 +44,11 @@ early; merge on green (selftest 0 failures); delete merged branches.
   already beats WebP q85 for capital_pixel/enemies/heroes); 85
   byte-identical art/layers sheets now ship once via look.gd
   LAYER_ALIASES + preset exclusions (~3.4 MiB .ctex), guarded by
-  export_filter_audit. Next QA: lebellia_royal_wardrobe_smoke stale
-  (120 fails on unmodified main, "Native guard frame rat"); pin tracked
-  .import for capital_pixel/underroot.
+  export_filter_audit. lebellia_royal_wardrobe_smoke repaired (674/0):
+  rat guard intentionally resolves to the Blender-baked
+  capital_pixel/roam_lebellia_guard_rat atlas (800x640, 10 cols clamped),
+  smoke now expects that contract like lebellia_rat_bake_smoke (3383/0).
+  Next QA: pin tracked .import for capital_pixel/underroot.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
@@ -55,10 +60,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - Done: Lebellia 11/11, lodges 6/6 (thin, enrich later), bark 9/9,
   Cloudgrove bespoke 18, hinterland 9 (thin), Chimecross 6/7,
   Willowmere 6/6.
-- Queue: sunleaf_tailor -> Cloudgrove guild/reeve/netmender
-  (batch 2 kit) -> lodge satellites (reedwatch_house,
-  amber_seedbank) -> rootways 3 (bramble/sky/fen). Next interior
-  slice: sunleaf_tailor / cloudgrove batch 2.
+- Queue: place cloudgrove_interiors_b2 (guild/reeve/netmender)
+  + sunleaf_satellites (sunleaf_tailor/reedwatch_house/
+  amber_seedbank/bramble_rootway/sky_rootway/fen_rootway);
+  then audit thin lodges/hinterland for enrichment.
 - Placement slices alternate interior/exterior until queue clears.
   Dress inside 12x9 footprint, stream with room, shared vertex-colour
   material, no new lights, keep entry/rest/counter/chest/inspect spots,
@@ -76,12 +81,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   slice until all 83 rooms uniquely dressed; no generic copy-paste.
 - Done: chimecross_interiors placed (#121); willowmere_interiors
   placed inside the six Willowmere rooms (#133);
-  cloudgrove_interiors batch 1 placed (this PR) in nine Cloudgrove
-  early sky rooms (guild/reeve/netmender still need a batch 2).
-  Inside audit: 74/83 (89%). Next interior assets slice:
-  sunleaf_tailor or cloudgrove batch 2 (guild/reeve/netmender);
-  next placement: exterior kit (eastern_waystation/open_sky_bridge)
-  or batch 2 rooms when built.
+  cloudgrove_interiors batch 1 placed (#138) in nine Cloudgrove
+  early sky rooms (guild/reeve/netmender batch 2 kit merged #141).
+  sunleaf_satellites (this PR) built for sunleaf_tailor/
+  reedwatch_house/amber_seedbank + bramble/sky/fen rootways.
+  Inside audit: 74/83 (89%) until both kits placed (then 83/83).
+  Next placement: interior kits b2 + sunleaf_satellites in rooms.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
@@ -96,3 +101,14 @@ early; merge on green (selftest 0 failures); delete merged branches.
   PR body/commit body does not trigger a build.
 - Batch releases: prefer one `[deploy]` commit per play session/day
   over per-wave deploys to conserve the build quota.
+
+## Recursive improvement ratchet (owner request 2026-12-18, all lanes)
+- Every wave (Ember + studio): measure vs `docs/quality-ledger.json`
+  (`python3 tools/quality_ratchet.py`), improve the lowest-scoring
+  dimension or any regression beyond new content, lock the gain with
+  a smoke/audit, update the ledger (`--update` + history entry).
+  Full loop: `docs/RECURSIVE_IMPROVEMENT.md`.
+- Merge rule: no silent regression of a tracked metric — explicit
+  regression note in PR + ledger history, or it does not merge.
+- Weakest at seed: draw calls (Fogwood 1042 vs 400 budget), systems
+  ~60%/120%, placement coverage 66%.
