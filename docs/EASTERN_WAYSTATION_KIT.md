@@ -10,9 +10,12 @@ windgrass streamer poles, route cairn with blank marker stones,
 supply crate stack with sacks, a friendly carved fox waymarker, a
 small-lights Chorling carry-home perch arch and an open Chorling
 perch. Built by the Bellroot Asset Foundry (autonomous asset cycle,
-owner-approved 2026-12-17). Ships UNPLACED: placement in
-`scripts/scenery.gd` is the foundry coordinator's serialized step (no
-scenery edits in this change). Not owner art approval.
+owner-approved 2026-12-17). PLACED 2026-12-18 (placement lane): all 12 props in Windgrass Reach
+via `scripts/underroot/story_kit_props.gd` PLAINS_PLANS["windgrass"]
+(SE terrace camp south of the platform + fox totem/route cairn on the
+north roadside; shrine post offset clear of the existing shrine
+interact ring). Smoke: `tools/eastern_waystation_placement_smoke.gd`.
+Not owner art approval.
 
 ## Lore / use served
 - Sedge's lantern still lit: `sedge_lantern_shrine_post` is the hero
