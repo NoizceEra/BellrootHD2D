@@ -3,6 +3,7 @@ extends SceneTree
 ## browser delivery, digest verification and fallback design passes acceptance.
 func _initialize()->void:
 	var path:="res://build/qa/pseries/ambient-pilot.pck"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries"))
 	var packer:=PCKPacker.new()
 	if packer.pck_start(path)!=OK:
 		quit(1)

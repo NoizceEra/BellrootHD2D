@@ -56,6 +56,7 @@ func _run()->void:
 	world.game.dungeon._move(home)
 	await process_frame
 	var report:Dictionary={"prepared_children":n,"steps":s.prepared_steps,"peak_step_usec":s.peak_step_usec,"prepared_transition_usec":transition,"cancelled_preparations":s.cancelled_preparations,"loads":s.loads,"unloads":s.unloads}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries5"))
 	var f:=FileAccess.open("res://build/qa/pseries5/prefetch.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(report))
 	f.close()
