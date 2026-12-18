@@ -315,7 +315,7 @@ def amber_seed_sorting():
     S((.5, .18, 1.3), (.09, .08, .05), 'gold2', 0)
     book(-.7, .3, .89, 'russet', .42, .3, .06, .1)           # blank ledger
     for i, (x, c) in enumerate(((-1.3, 'twine'), (1.32, 'leaf'))):  # seed sacks
-        S((x, -.45, .3), (.3, .27, .34), c, 0)
+        S((x, -.45, .36), (.3, .27, .34), c, 0)
         ring((x, -.45, .58), .16, .04, 'rope', maj=9, mnr=2)
         B((x, -.72, .34), (.22, .02, .16), 'paper')
     mug(.15, -.62, 0, 'gold')
