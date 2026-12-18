@@ -14,6 +14,26 @@ const KITS := [
 	"lebellia_charter/calendar_keeper_peg_counter",
 	"willowmere_story/reedgate_arch",
 	"chimecross_story/garden_wall_gate",
+	# Kits merged after the colour fix: placed (northwatch, archive) and
+	# unplaced (hollow_hand, lumenwater_silt) must inherit colour too.
+	"northwatch/lower_road_gate_arch",
+	"lebellia_archive/rolling_ladder",
+	"hollow_hand/dark_switch_machine",
+	"lumenwater_silt/underroot_waterwheel_small",
+	# Meshopt-packed kit (gltfpack -cc -vpf): every prop, colour + AABB
+	# must survive quantization/compression through Godot import.
+	"four_bells_homecoming/bell_polishing_bench",
+	"four_bells_homecoming/blank_banner_poles",
+	"four_bells_homecoming/chorling_chorus_perch",
+	"four_bells_homecoming/chorus_risers_ribbons",
+	"four_bells_homecoming/dawn_lantern_ring",
+	"four_bells_homecoming/feast_long_table",
+	"four_bells_homecoming/four_bell_stands_blank",
+	"four_bells_homecoming/homecoming_garland_arch",
+	"four_bells_homecoming/lantern_choir_perch",
+	"four_bells_homecoming/memory_ribbon_tree",
+	"four_bells_homecoming/root_heart_planter",
+	"four_bells_homecoming/welcome_stepping_stones",
 ]
 var checks := 0
 var failures := 0
@@ -31,6 +51,12 @@ func _init() -> void:
 		check(mesh != null, id + " mesh loads")
 		if mesh == null:
 			continue
+		# mesh_of() discards node transforms, so a kit whose scale/offset
+		# lives on the node (integer-quantized positions) would render
+		# gigantic; the AABB must be prop-sized in mesh space.
+		var aabb := mesh.get_aabb()
+		check(aabb.size.length() > 0.05 and aabb.size.length() < 30.0,
+			id + " AABB prop-sized, got " + str(aabb.size))
 		for s in mesh.get_surface_count():
 			var arrays := mesh.surface_get_arrays(s)
 			var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
