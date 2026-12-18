@@ -88,3 +88,32 @@ allow, no per-kit material duplicates.
    the existing patch/MultiMesh path where colliders allow.
 5. Per-region draw-call/tris capture with `--shot` stats line
    (draws/prims already printed) on desktop + Lite, tracked per wave.
+
+## Wave 2026-12-18 11:45 — colour verified all kits; meshopt kit shipped
+
+- `tools/glb_color_audit.py` (no Godot needed): all **353 kit GLBs across
+  31 kits** (29.2 MB, 353,114 tris) carry non-white `COLOR_0` — including
+  kits merged after the fix (northwatch placed #117 via the Lebellia
+  shader path, lebellia_archive placed #114, hollow_hand #109,
+  lumenwater_silt #110, four_bells_homecoming #116). Colour smoke sample
+  extended to those kits. Run the audit on every new kit before merge.
+- Meshopt end-to-end test result: **blocked by the engine**. Godot
+  4.7.2's glTF importer rejects both `EXT_meshopt_compression` and
+  `KHR_mesh_quantization` (import writes `valid=false`; error: "required
+  extension 'KHR_mesh_quantization' is not supported"), so `gltfpack -cc`
+  output (-81.9% bytes) will not load. Revisit on engine upgrade.
+- Shipped instead: `tools/pack_kit_glbs.py` — `gltfpack -vpf` quantizes
+  normals (normalized byte) + COLOR_0 (normalized ubyte), both core glTF
+  types, then strips the KHR_mesh_quantization declaration after
+  verifying core types / no node transform / tris+bounds+colour intact.
+  four_bells_homecoming: **1,500,912 -> 883,464 bytes (-41.1%)**, tris
+  identical, colour smoke 120/0, kit smoke 98/0. Projected across all
+  kits: 29.2 MB -> ~17.2 MB.
+- **Always `-vpf` (float positions), never plain `-cc`/integer
+  quantization**: that moves scale/offset onto the glTF node, and
+  `scenery.mesh_of()` discards node transforms — props would render
+  ~16,000 units wide. The colour smoke asserts a prop-sized AABB for
+  every packed prop so this cannot regress.
+- Next: batch-pack remaining kits a few per wave with pack_kit_glbs.py
+  (placed kits first for load time), re-running colour + placement
+  smokes per kit; then texture audit (still the bigger driver).
