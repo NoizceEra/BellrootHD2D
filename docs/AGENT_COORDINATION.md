@@ -14,6 +14,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
 ## Shared state (2026-12-18)
 - Main through #141 (cloudgrove_interiors_b2 kit) + this PR (eastern_waystation
   placement). Story backlog: #43 Rowan merged (#139); next unnamed.
+- lodge_interiors kit built AND placed in-room (this PR): 12 props,
+  2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
+  specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
+  pulled kit avg bytes back under the ratchet ledger max.
 - Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
   rootside_refuge (#99), chimecross_market (#101),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
@@ -27,6 +31,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
   willowmere_interiors (#133, inside 6 rooms, 2 props each),
   cloudgrove_interiors (#138, inside 9 rooms),
+  lodge_interiors (this PR, inside 6 lodge rooms, 2 props each),
   eastern_waystation (this PR, Windgrass SE terrace + north roadside).
   Kit audit 2026-12-18: 25/38 kits, 281/437 props placed (64%) after
   sunleaf_satellites built (unplaced).
@@ -57,13 +62,14 @@ early; merge on green (selftest 0 failures); delete merged branches.
   moonweave_reading/silverwind_herbarium/throne (all 9 newly
   counted). Counted: room/region detail layer beyond generic kind
   furniture.
-- Done: Lebellia 11/11, lodges 6/6 (thin, enrich later), bark 9/9,
+- Done: Lebellia 11/11, lodges 6/6 (enriched, lodge_interiors
+  2 keeper-trade props each), bark 9/9,
   Cloudgrove bespoke 18, hinterland 9 (thin), Chimecross 6/7,
   Willowmere 6/6.
 - Queue: place cloudgrove_interiors_b2 (guild/reeve/netmender)
   + sunleaf_satellites (sunleaf_tailor/reedwatch_house/
   amber_seedbank/bramble_rootway/sky_rootway/fen_rootway);
-  then audit thin lodges/hinterland for enrichment.
+  then audit thin hinterland for enrichment.
 - Placement slices alternate interior/exterior until queue clears.
   Dress inside 12x9 footprint, stream with room, shared vertex-colour
   material, no new lights, keep entry/rest/counter/chest/inspect spots,
