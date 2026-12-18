@@ -2233,6 +2233,8 @@ func quest_info() -> Array:
 		if plains.holds(player.global_position):
 			var court_objective:Array=preload("res://scripts/plains_court_proof.gd").objective(flags)
 			if not court_objective.is_empty():return court_objective
+			var rowan_objective:Array=preload("res://scripts/plains_rowan_companion.gd").objective(flags)
+			if not rowan_objective.is_empty():return rowan_objective
 			if windgrass_allowed():return ["Chapter V — The Great Plains","Follow the road into Windgrass Reach",wind.FRONTIER_EXIT]
 			return ["Chapter V — The Great Plains",plains.objective(flags),plains.goal(flags)]
 		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
@@ -2493,6 +2495,8 @@ func nearby_prompt() -> String:
 	if unaa_wakes_prompt!="":return unaa_wakes_prompt
 	var court_prompt:String=preload("res://scripts/plains_court_proof.gd").prompt(self)
 	if court_prompt!="":return court_prompt
+	var rowan_prompt:String=preload("res://scripts/plains_rowan_companion.gd").prompt(self)
+	if rowan_prompt!="":return rowan_prompt
 	var lift_up_prompt:String=preload("res://scripts/underroot_lift_up.gd").prompt(self)
 	if lift_up_prompt!="":return lift_up_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
@@ -2592,6 +2596,7 @@ func interact() -> void:
 		navigator_record(lead)
 		return
 	if preload("res://scripts/plains_court_proof.gd").interact(self):return
+	if preload("res://scripts/plains_rowan_companion.gd").interact(self):return
 	if preload("res://scripts/plains_waystation_lantern.gd").interact(self):return
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
