@@ -10,6 +10,56 @@ const REN_OPTIONAL := "res://bellroot_optional/wardrobe/"
 const HER_DIR := "res://art/heritage_wardrobe/"
 const HER_OPTIONAL := "res://bellroot_optional/heritage/"
 const CLASSIC_DIR := "res://art/layers/"
+## Byte-identical classic-layer sheets (placeholder depth maps, regalia
+## shared across poses) ship once on web: the alias PNGs are excluded in
+## export_presets.cfg and resolved to their canonical sheet here.
+## tools/export_filter_audit.py fails if an alias diverges from its
+## canonical, loses its exclusion, or a new duplicate ships unaliased.
+const LAYER_ALIASES := {
+	"cast_helm_d": "cast_boughcap_d", "cast_leather1_d": "cast_boughwarden_d",
+	"cast_sky_dancer_d": "cast_order_windblade_d", "cast_sky_plate_d": "cast_order_knight_d",
+	"cast_sky_ranger_d": "cast_order_ranger_d", "cast_sky_rider_d": "cast_order_skywarden_d",
+	"cast_sky_robe_d": "cast_order_arcanist_d", "cast_skybastion_d": "cast_order_knight_crest_d",
+	"cast_skyfeather_d": "cast_order_ranger_crest_d", "cast_skygoggles_d": "cast_order_skywarden_crest_d",
+	"cast_skyhalo_d": "cast_order_arcanist_crest_d", "cast_skymask_d": "cast_order_windblade_crest_d",
+	"cast_staff4_d": "cast_staff1_d", "heavy_helm_d": "heavy_boughcap_d",
+	"heavy_leather1_d": "heavy_boughwarden_d", "heavy_sky_dancer_d": "heavy_order_windblade_d",
+	"heavy_sky_plate_d": "heavy_order_knight_d", "heavy_sky_ranger_d": "heavy_order_ranger_d",
+	"heavy_sky_rider_d": "heavy_order_skywarden_d", "heavy_sky_robe_d": "heavy_order_arcanist_d",
+	"heavy_skybastion_d": "heavy_order_knight_crest_d", "heavy_skyfeather_d": "heavy_order_ranger_crest_d",
+	"heavy_skygoggles_d": "heavy_order_skywarden_crest_d", "heavy_skyhalo_d": "heavy_order_arcanist_crest_d",
+	"heavy_skymask_d": "heavy_order_windblade_crest_d", "melee_antlers": "heavy_antlers",
+	"melee_antlers_d": "heavy_antlers_d", "melee_banner": "heavy_banner",
+	"melee_banner_d": "heavy_banner_d", "melee_boughcap": "heavy_boughcap",
+	"melee_boughcap_d": "heavy_boughcap_d", "melee_cape": "heavy_cape",
+	"melee_cape_d": "heavy_cape_d", "melee_crown": "heavy_crown",
+	"melee_crown_d": "heavy_crown_d", "melee_halo": "heavy_halo",
+	"melee_halo_d": "heavy_halo_d", "melee_helm": "heavy_helm",
+	"melee_helm_d": "heavy_boughcap_d", "melee_hood": "heavy_hood",
+	"melee_hood_d": "heavy_hood_d", "melee_leather1_d": "melee_boughwarden_d",
+	"melee_mantle": "heavy_mantle", "melee_mantle_d": "heavy_mantle_d",
+	"melee_order_arcanist_crest": "heavy_order_arcanist_crest", "melee_order_arcanist_crest_d": "heavy_order_arcanist_crest_d",
+	"melee_order_knight_crest": "heavy_order_knight_crest", "melee_order_knight_crest_d": "heavy_order_knight_crest_d",
+	"melee_order_ranger_crest_d": "heavy_order_ranger_crest_d", "melee_order_skywarden_crest": "heavy_order_skywarden_crest",
+	"melee_order_skywarden_crest_d": "heavy_order_skywarden_crest_d", "melee_order_windblade_crest": "heavy_order_windblade_crest",
+	"melee_order_windblade_crest_d": "heavy_order_windblade_crest_d", "melee_sky_dancer_d": "melee_order_windblade_d",
+	"melee_sky_plate_d": "melee_order_knight_d", "melee_sky_ranger_d": "melee_order_ranger_d",
+	"melee_sky_rider_d": "melee_order_skywarden_d", "melee_sky_robe_d": "melee_order_arcanist_d",
+	"melee_skybastion": "heavy_skybastion", "melee_skybastion_d": "heavy_order_knight_crest_d",
+	"melee_skyfeather_d": "heavy_order_ranger_crest_d", "melee_skygoggles": "heavy_skygoggles",
+	"melee_skygoggles_d": "heavy_order_skywarden_crest_d", "melee_skyhalo": "heavy_skyhalo",
+	"melee_skyhalo_d": "heavy_order_arcanist_crest_d", "melee_skymask": "heavy_skymask",
+	"melee_skymask_d": "heavy_order_windblade_crest_d", "melee_veil": "heavy_veil",
+	"melee_veil_d": "heavy_veil_d", "melee_wings": "heavy_wings",
+	"melee_wings_d": "heavy_wings_d", "melee_wizard": "heavy_wizard",
+	"melee_wizard_d": "heavy_wizard_d", "shoot_helm_d": "shoot_boughcap_d",
+	"shoot_leather1_d": "shoot_boughwarden_d", "shoot_sky_dancer_d": "shoot_order_windblade_d",
+	"shoot_sky_plate_d": "shoot_order_knight_d", "shoot_sky_ranger_d": "shoot_order_ranger_d",
+	"shoot_sky_rider_d": "shoot_order_skywarden_d", "shoot_sky_robe_d": "shoot_order_arcanist_d",
+	"shoot_skybastion_d": "shoot_order_knight_crest_d", "shoot_skyfeather_d": "shoot_order_ranger_crest_d",
+	"shoot_skygoggles_d": "shoot_order_skywarden_crest_d", "shoot_skyhalo_d": "shoot_order_arcanist_crest_d",
+	"shoot_skymask_d": "shoot_order_windblade_crest_d",
+}
 const IMAGE_CAP := 40
 const FRAME_CAP := 384
 const HEAD_REGALIA := ["crown", "antlers", "halo", "veil"]
@@ -92,6 +142,10 @@ static func id_of(look: Dictionary) -> String:
 	return id
 
 static func _image(stem: String) -> Image:
+	if stem.begins_with(CLASSIC_DIR):
+		var layer_name := stem.trim_prefix(CLASSIC_DIR)
+		if LAYER_ALIASES.has(layer_name):
+			stem = CLASSIC_DIR + LAYER_ALIASES[layer_name]
 	if _images.has(stem):
 		var cached_image:Image=_images[stem]
 		# Promote hits so the sheets used by current actors survive eviction.

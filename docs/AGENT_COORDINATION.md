@@ -37,7 +37,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   sky_isles repaired (724/0): story-kit hook (#56) wrapper was unknown to
   the smoke (budget 7/14, story branch 6 lite/12 std rim props); Dec 17
   satellite failures were a separate real bug already fixed in 0725389d.
-  Next QA: texture compression for essential payload.
+  Texture payload: lossy/VRAM measured and rejected (lossless .ctex
+  already beats WebP q85 for capital_pixel/enemies/heroes); 85
+  byte-identical art/layers sheets now ship once via look.gd
+  LAYER_ALIASES + preset exclusions (~3.4 MiB .ctex), guarded by
+  export_filter_audit. Next QA: lebellia_royal_wardrobe_smoke stale
+  (120 fails on unmodified main, "Native guard frame rat"); pin tracked
+  .import for capital_pixel/underroot.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

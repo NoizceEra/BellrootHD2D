@@ -17,6 +17,15 @@ behaviour hid two things (measured 2026-12-18):
     tracks and *_settlement beds), now excluded in export_presets.cfg.
     Any ambience OGG that is neither referenced from scripts/ nor excluded
     fails this audit.
+  * 85 byte-identical art/layers sheets (5.56 MiB source, ~3.4 MiB of
+    lossless .ctex; placeholder order_* depth maps, regalia shared across
+    poses) shipped twice. They now ship once: alias PNGs are excluded in
+    the preset and scripts/look.gd LAYER_ALIASES resolves them to their
+    canonical sheet. Lossy import was measured and rejected for these
+    classes: lossless .ctex already beats WebP q85 for capital_pixel /
+    enemies / heroes, and layers would trade pixel-art fidelity for a
+    similar saving. This audit fails if an alias diverges from its
+    canonical, loses its exclusion, or a new duplicate ships unaliased.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -26,6 +35,7 @@ Exit code: 0 when every effect/track is classified, 1 otherwise.
 """
 import argparse
 import fnmatch
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -121,6 +131,60 @@ def audit(root: Path = ROOT) -> dict:
             "ambience OGGs shipped but unreferenced from scripts/: "
             + ", ".join(dead_shipped))
 
+
+    # --- art/layers: byte-identical sheets ship once via LAYER_ALIASES ---
+    look_path = root / "scripts" / "look.gd"
+    aliases = {}
+    if look_path.exists():
+        block = re.search(r"LAYER_ALIASES\s*:=\s*\{(.*?)\n\}",
+                          look_path.read_text(encoding="utf-8",
+                                              errors="ignore"), re.S)
+        if block:
+            aliases = dict(re.findall(r'"([^"]+)":\s*"([^"]+)"',
+                                      block.group(1)))
+    layer_files = {p.stem: p for p in
+                   sorted((root / "art" / "layers").glob("*.png"))}
+    digests = {stem: hashlib.md5(p.read_bytes()).hexdigest()
+               for stem, p in layer_files.items()}
+    alias_saved = 0
+    for alias, canonical in sorted(aliases.items()):
+        if alias not in layer_files or canonical not in layer_files:
+            problems.append(
+                f"LAYER_ALIASES {alias} -> {canonical}: file missing")
+            continue
+        if canonical in aliases:
+            problems.append(
+                f"LAYER_ALIASES {alias} -> {canonical}: canonical is "
+                "itself an alias (chains are not resolved)")
+        if digests[alias] != digests[canonical]:
+            problems.append(
+                f"LAYER_ALIASES {alias} -> {canonical}: sheets diverged; "
+                "remove the alias + exclusion so both ship")
+        if not _excluded(f"art/layers/{alias}.png", exclude):
+            problems.append(
+                f"LAYER_ALIASES {alias}: not excluded in export preset, "
+                "so it still ships twice")
+        if _excluded(f"art/layers/{canonical}.png", exclude):
+            problems.append(
+                f"LAYER_ALIASES {alias} -> {canonical}: canonical sheet "
+                "is excluded, so the alias resolves to nothing on web")
+        alias_saved += layer_files[alias].stat().st_size
+    for stem in sorted(layer_files):
+        if (_excluded(f"art/layers/{stem}.png", exclude)
+                and stem not in aliases):
+            problems.append(
+                f"art/layers/{stem}.png excluded but not in "
+                "LAYER_ALIASES; look.gd would load nothing for it on web")
+    shipped_digests = {}
+    for stem in sorted(layer_files):
+        if _excluded(f"art/layers/{stem}.png", exclude):
+            continue
+        twin = shipped_digests.setdefault(digests[stem], stem)
+        if twin != stem:
+            problems.append(
+                f"art/layers/{stem}.png is byte-identical to shipped "
+                f"{twin}.png; alias + exclude it or differentiate the art")
+
     return {
         "problems": problems,
         "vfx": {
@@ -129,6 +193,11 @@ def audit(root: Path = ROOT) -> dict:
             "essential_mib": round(essential_bytes / 1048576, 2),
             "excluded_mib": round(excluded_bytes / 1048576, 2),
             "unclassified": unclassified,
+        },
+        "layers": {
+            "files": len(layer_files),
+            "aliases": len(aliases),
+            "alias_saved_mib": round(alias_saved / 1048576, 2),
         },
         "ambience": {
             "shipped_mib": round(ambience_bytes / 1048576, 2),
@@ -145,10 +214,14 @@ def main() -> int:
     args = parser.parse_args()
     result = audit()
     vfx, amb = result["vfx"], result["ambience"]
+    layers = result["layers"]
     print(f"vfx: {vfx['files']} files, {vfx['essential_effects']} essential "
           f"effects {vfx['essential_mib']} MiB shipped, "
           f"{vfx['excluded_mib']} MiB excluded, "
           f"{len(vfx['unclassified'])} unclassified")
+    print(f"layers: {layers['files']} sheets, {layers['aliases']} "
+          f"byte-identical aliases excluded "
+          f"({layers['alias_saved_mib']} MiB source saved)")
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")
