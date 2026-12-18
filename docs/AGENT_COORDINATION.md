@@ -44,9 +44,11 @@ early; merge on green (selftest 0 failures); delete merged branches.
   already beats WebP q85 for capital_pixel/enemies/heroes); 85
   byte-identical art/layers sheets now ship once via look.gd
   LAYER_ALIASES + preset exclusions (~3.4 MiB .ctex), guarded by
-  export_filter_audit. Next QA: lebellia_royal_wardrobe_smoke stale
-  (120 fails on unmodified main, "Native guard frame rat"); pin tracked
-  .import for capital_pixel/underroot.
+  export_filter_audit. lebellia_royal_wardrobe_smoke repaired (674/0):
+  rat guard intentionally resolves to the Blender-baked
+  capital_pixel/roam_lebellia_guard_rat atlas (800x640, 10 cols clamped),
+  smoke now expects that contract like lebellia_rat_bake_smoke (3383/0).
+  Next QA: pin tracked .import for capital_pixel/underroot.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
