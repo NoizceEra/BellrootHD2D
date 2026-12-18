@@ -1,9 +1,25 @@
 extends RefCounted
 ## Read-only presentation derived from the validated Great Plains chapter.
+## Backlog #45: the ending now remembers the Chapter V finale beats
+## the player actually lived — the long bridge held with the three
+## cabals as allies (#41, key plains_bridge_held, written "for the
+## epilogue") and Wren's second lantern at the mended crossing
+## (#44, key chimecross_wren_letter_seen). Reads existing
+## flags.chests keys only; no new save fields, no gate, no reward.
+## Saves without those beats read exactly as before.
 const Plains=preload("res://scripts/underroot/great_plains_story.gd")
+const BRIDGE_HELD:="plains_bridge_held"
+const SECOND_LANTERN:="chimecross_wren_letter_seen"
 static func pages(flags:Dictionary)->Dictionary:
 	if not preload("res://scripts/underroot/campaign_completion.gd").complete(flags):return {}
 	var share:bool=flags.underroot_act.choice=="share"
+	var chests:Array=flags.get("chests",[]) if flags.get("chests",[]) is Array else []
+	var sky:="Rowan welcomed you beyond the Tree. With foxes, owls and automatons, you connected the watch posts from the western lantern to the eastern waystation."
+	if BRIDGE_HELD in chests:
+		sky+=" And when the Discords came to hush the long bridge, the Quiet Chorus, the Hollow Hand and the Court of Listeners stood on the same deck and held it until dawn — rivals no longer, whatever else they still argue about."
+	var closing:="The western and eastern lanterns agree. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. Other lands and uncharted horizons may hold echoes we have yet to understand."
+	if SECOND_LANTERN in chests:
+		closing="The western and eastern lanterns agree. And far behind you, at the mended crossing in Chimecross, Wren has lit a second lantern beside the first — one for the road home, one for the road out — so whoever is still out there, being listened for kindly and from far away, has a light to walk toward. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. Other lands and uncharted horizons may hold echoes we have yet to understand."
 	return {
 		"heading":"THE WORLD TREE SAGA",
 		"subtitle":"Beyond the last bell",
@@ -14,10 +30,10 @@ static func pages(flags:Dictionary)->Dictionary:
 			{"title":"II • The inner roads","line":"The four bells ring again. The crossing holds, and the voices of the realms are no longer separated by the silence."},
 			{"title":"III • The charter","line":"The witnesses of Lebellia entrusted you with the survey. Their words led you beneath the roots."},
 			{"title":"IV • The roads that remember","line":"You recovered the Accord's records and awakened UNAA-XII. The memories you carried are a beginning, not every answer."},
-			{"title":"V • The open sky","line":"Rowan welcomed you beyond the Tree. With foxes, owls and automatons, you connected the watch posts from the western lantern to the eastern waystation."}
+			{"title":"V • The open sky","line":sky}
 		],
 		"choice":"You prepared a second copy of the records for the Accord witnesses." if share else "You entrusted the preserved records to UNAA-XII.",
-		"closing":"The western and eastern lanterns agree. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. Other lands and uncharted horizons may hold echoes we have yet to understand.",
+		"closing":closing,
 		"credits":"Bellroot development team • World, story, art, audio and gameplay
 Built with Godot Engine (MIT license).
 Thank you for walking these roads."
