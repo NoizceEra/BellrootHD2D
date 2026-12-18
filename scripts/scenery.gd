@@ -597,6 +597,51 @@ func _tower_yard() -> void:
 		_glowing("spirit_lantern", at, Color("ffc070"), 1.2, 5.0, 1.2)
 	for at in [Vector3(49, 0, -13), Vector3(61, 0, -13), Vector3(49, 0, 13), Vector3(61, 0, 13)]:
 		landmark("gold_tree", at, 0.8, 0.0, 0.7)
+	_bell_tower_drought()
+
+## Bell Tower Drought kit (art/models/bell_tower_drought,
+## docs/BELL_TOWER_DROUGHT_KIT.md): the Chapter I arena ring inside
+## the walled yard (walls x 42/68, z +-18; gate west at (42,1.2),
+## tower (55,-7), Parched Warden spawn (55,1)). Empty bell frame as
+## north backdrop west of the tower (never hidden behind it),
+## Warden perch + resonance stone flanking;
+## crafting side (rope post, log rack, ingot cradle) along the east
+## wall; drought->rain gradient west to south/east (dry well + cracked
+## field west, Chorling basin / puddle basin / rain barrel / sluice
+## along the south and south-east). Arena centre, gate approach,
+## lamps (46/62, z -9/8), gold trees and corner lanterns stay clear;
+## tall pieces north so they never hide the arena from the camera.
+## Kit landmarks cull at 58 m, shared vertex-colour material, no new
+## lights: 12 draw calls only near the tower (C04.7/C04.8).
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = arch feet only, walk-through stays open)].
+const TOWER_DROUGHT_PLAN := [
+	["cracked_bell_frame_arch", 51.5, -15.2, 1.25, 0.0, -1.0],
+	["parched_warden_perch_ring", 46.5, -12.5, 1.15, 0.1, 1.2],
+	["resonance_mark_stone", 62.5, -15.0, 1.15, -0.1, 1.0],
+	["bell_rope_coil_post", 65.5, -5.0, 1.1, 0.0, 0.8],
+	["resonant_wood_log_rack", 65.5, 0.0, 1.1, 0.0, 0.9],
+	["cloudsilver_ingot_cradle", 65.5, 5.0, 1.1, 0.1, 0.8],
+	["dry_well_bucket", 45.0, -6.0, 1.15, 0.15, 1.2],
+	["drought_cracked_field_patch", 46.0, 11.0, 1.2, -0.1, 0.0],
+	["chorling_drizzlet_perch_basin", 51.0, 15.0, 1.1, 0.2, 0.0],
+	["rain_return_puddle_basin", 56.0, 14.5, 1.15, 0.0, 1.0],
+	["first_rain_barrel", 60.5, 15.5, 1.1, -0.15, 0.9],
+	["sluice_wheel_stand", 66.0, 11.0, 1.15, 0.0, 0.9],
+]
+
+func _bell_tower_drought() -> void:
+	for row in TOWER_DROUGHT_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("bell_tower_drought/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		if block < 0.0:
+			# Empty frame: colliders on the two posts only
+			# (half-width 2.02 m at scale 1.25, yaw 0).
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.7, 0.5, 0),
+					Vector3(0.7, 1, 1.2))
 
 ## Willowmere story set in Reedmarsh (turtles, tide-letters, kettle landing).
 ## Landmarks keep roads (z=-36, x=140) and spawns clear; clusters baked, no stacking.

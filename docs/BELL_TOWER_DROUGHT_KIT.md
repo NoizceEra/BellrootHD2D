@@ -3,9 +3,15 @@
 12 low-poly GLB props in `art/models/bell_tower_drought/` for the
 Chapter I climax: the Parched Warden / Bell Tower arena, drought giving
 way to first rain. Built by the Bellroot Asset Foundry (autonomous
-asset cycle, owner-approved 2026-12-17). Ships UNPLACED: placement in
-`scripts/scenery.gd` is the foundry coordinator's serialized step (no
-scenery edits in this change). Not owner art approval.
+asset cycle, owner-approved 2026-12-17). Placed 2026-12-18 by the
+Ember placement lane in `scripts/scenery.gd` (`_bell_tower_drought`,
+`TOWER_DROUGHT_PLAN`): empty frame as north backdrop centre, Warden
+perch + resonance stone flanking, crafting side along the east wall,
+drought west (dry well, cracked field) giving way to rain along the
+south/south-east (Chorling basin, puddle basin, rain barrel, sluice).
+Arena centre, gate approach, tower, lamps and trees clear; kit
+landmarks cull at 58 m, shared vertex-colour material, no new lights.
+Not owner art approval.
 
 Tower-arena variants, distinct from the existing `chimecross_story`
 `rain_bell_shrine` / `sluice_gate`: the frame here is empty-slung and

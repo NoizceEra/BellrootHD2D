@@ -12,19 +12,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
 
 ## Shared state (2026-12-18)
-- Main through #122 + this PR (willowmere_interiors kit, assets lane).
-  Story backlog next: after #40 (merged #119).
+- Main through #126. Story backlog next: after #40 (merged #119).
 - Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
-  bell_tower_drought (#98), rootside_refuge (#99), chimecross_market (#101),
+  rootside_refuge (#99), chimecross_market (#101),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
-  willowmere_interiors (this PR; interior kit batch 1, 12 props,
-  target rooms willow_reedmarket/archive/row_reed/row_heron/
-  quay_hut/sedge_kiosk — see docs/WILLOWMERE_INTERIORS_KIT.md).
+  willowmere_interiors (interior kit batch 1, 12 props, target rooms
+  willow_reedmarket/archive/row_reed/row_heron/quay_hut/sedge_kiosk —
+  see docs/WILLOWMERE_INTERIORS_KIT.md), eastern_waystation (#125).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
-  lebellia_archive (#114), northwatch (#117), chimecross_interiors (#121,
-  inside rooms).
-  Kit audit 2026-12-18: 21/32 kits, 233/365 props placed after
-  chimecross_interiors + willowmere_interiors (unplaced).
+  lebellia_archive (#114), northwatch (#117), chimecross_interiors
+  (#121, inside rooms), bell_tower_drought
+  (ember/placement-bell-tower-drought-20261218, tower yard ring).
+  Kit audit 2026-12-18: 22/33 kits, 245/377 props placed after
+  bell_tower_drought.
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
