@@ -34,13 +34,14 @@ func _run()->void:
 	if not s.live.has("cloudgrove") or s.prep_root!=null:
 		fail("Prefetch incomplete")
 		return
-	var n:int=s.live.cloudgrove.root.get_child_count()
+	var root_before:Node=s.live.cloudgrove.root
+	var n:int=root_before.get_child_count()
 	var before:int=s.prepared_steps
 	var start:=Time.get_ticks_usec()
 	world.game.dungeon._move(Cloud.landing())
 	var transition:=Time.get_ticks_usec()-start
-	if s.prepared_steps!=before or s.current!="cloudgrove" or n!=703:
-		fail("Ready scene rebuilt or changed")
+	if s.prepared_steps!=before or s.current!="cloudgrove" or s.live.cloudgrove.root!=root_before or s.live.cloudgrove.root.get_child_count()!=n or n==0:
+		fail("Ready scene rebuilt or changed steps %d->%d current=%s children=%d"%[before,s.prepared_steps,s.current,n])
 		return
 	world.game.dungeon._move(home)
 	await process_frame
