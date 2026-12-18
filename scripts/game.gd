@@ -2279,6 +2279,8 @@ func quest_info() -> Array:
 					if Willowmere.holds(player.global_position):
 						var arrival_objective:Array=preload("res://scripts/willowmere_arrival.gd").objective(f)
 						if not arrival_objective.is_empty():return arrival_objective
+						var chorus_objective:Array=preload("res://scripts/willowmere_chorus.gd").objective(f)
+						if not chorus_objective.is_empty():return chorus_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2406,6 +2408,8 @@ func nearby_prompt() -> String:
 	if mina_prompt!="":return mina_prompt
 	var arrival_prompt:String=preload("res://scripts/willowmere_arrival.gd").prompt(self)
 	if arrival_prompt!="":return arrival_prompt
+	var chorus_prompt:String=preload("res://scripts/willowmere_chorus.gd").prompt(self)
+	if chorus_prompt!="":return chorus_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2512,6 +2516,7 @@ func interact() -> void:
 	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
 	if preload("res://scripts/mina_resonance.gd").interact(self):return
 	if preload("res://scripts/willowmere_arrival.gd").interact(self):return
+	if preload("res://scripts/willowmere_chorus.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
