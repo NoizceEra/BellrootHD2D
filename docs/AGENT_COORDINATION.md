@@ -29,8 +29,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   (Lark cartographer), lean avg 46.9KB/467 tris. Thin-room
   enrichment queue complete: 9/9 hinterland resident rooms.
   Kit audit after batch 2 + picture_book placed (#163) +
-  storm_crown batch 2 unplaced (#164): 365/497 props placed
-  (73%). Next assets slice: exterior
+  plains_outerwatch placed (#169) + storm_crown batch 2 placed
+  (Ember assets, 12 props east of the Storm Crown cross road):
+  389/497 props placed (78%). Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
 - Placement queue: wardrobe, vfx, underroot_brass,

@@ -664,6 +664,7 @@ func _storm() -> void:
 	flora("flowers_blue", 130, area, 0.7, 1.1)
 	flora("fern", 110, area, 0.7, 1.1)
 	_stormcrown_story(area)
+	_stormcrown_batch2()
 
 ## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
 ## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
@@ -680,6 +681,41 @@ func _stormcrown_story(area: Rect2) -> void:
 	landmark("stormcrown_story/rain_chain_barrel", Vector3(93, 0, 12), 1.15, -0.1, 0.9)
 	grove("stormcrown_story/charged_stone", 7, area, 1.0, 1.25, 0.7)
 	grove("stormcrown_story/storm_cairn", 7, area, 1.0, 1.2, 0.6)
+
+## Storm Crown batch 2 kit (art/models/stormcrown_batch2,
+## docs/STORMCROWN_BATCH2.md): cozy storm-weather dressing as a
+## village edge east of the cross road (x~80-82.5), clear of the
+## long roads (z~+-36), Cog's stall (85.4, 6.4), the observatories
+## (102, -39) / (104, 17), the Stormglass Stand (92, 18), the
+## stormwarden (101, 33) and the camera line. Weather-watching
+## trio north by the wind vane, festive kite bench + thunder drum
+## mid-east, "coming in out of the rain" lean-to / umbrella stand /
+## drying rack by Cog's approach, stepping stones and lantern
+## tripod on the south path dip, cloud perch and dawn marker as
+## lit east focal points. Colliders on landmarks only (kit doc);
+## bench, stones and dressing stay walk-through. Kit landmarks
+## cull at 58 m and skip the shadow pass inside landmark():
+## 12 draw calls only near Storm Crown, no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none)].
+const STORMCROWN_BATCH2_PLAN := [
+	["wind_sock_mast", 91.0, -13.0, 1.2, 0.15, 0.7],
+	["rain_chime_post", 95.0, -10.0, 1.15, -0.1, 0.0],
+	["rain_gauge_garden", 99.0, -13.0, 1.15, 0.1, 0.0],
+	["kite_mending_bench", 94.0, 0.0, 1.15, -0.15, 0.0],
+	["thunder_drum_stand", 99.0, -4.0, 1.2, 0.1, 0.0],
+	["storm_shutter_lean_to", 90.0, 7.0, 1.2, 0.0, 0.9],
+	["umbrella_stand_cluster", 90.0, 11.0, 1.15, 0.2, 0.0],
+	["boot_and_cloak_drying_rack", 95.0, 9.0, 1.15, -0.1, 0.0],
+	["storm_lantern_tripod", 88.0, 21.0, 1.2, 0.0, 0.7],
+	["puddle_stepping_stones", 97.0, 21.0, 1.15, 0.1, 0.0],
+	["cloud_watching_perch", 106.0, 24.0, 1.2, -0.2, 0.9],
+	["dawn_after_storm_marker", 107.0, -14.0, 1.25, 0.0, 0.9],
+]
+
+func _stormcrown_batch2() -> void:
+	for row in STORMCROWN_BATCH2_PLAN:
+		landmark("stormcrown_batch2/" + row[0], Vector3(row[1], 0, row[2]),
+			row[3], row[4], row[5])
 
 ## Parched gardens around the tower, waiting for rain.
 func _tower_yard() -> void:

@@ -14,8 +14,14 @@ drum, a cloud-watching Chorling perch, a rain gauge garden, a
 storm-shutter lean-to, an umbrella stand, a boot-and-cloak drying
 rack and a dawn-after-storm marker. Built by the Bellroot Asset
 Foundry (autonomous asset cycle, owner-approved 2026-12-17).
-Ships UNPLACED: placement in `scripts/scenery.gd` is the foundry
-coordinator's serialized step (no scenery edits in this change).
+Placed 2026-12-18 (Ember assets lane): all 12 props in
+`scripts/scenery.gd` `STORMCROWN_BATCH2_PLAN` as a storm-dressing
+village edge east of the cross road — weather-watching trio north
+by the wind vane, kite bench + thunder drum mid-east, lean-to /
+umbrella stand / drying rack by Cog's approach, lantern tripod +
+stepping stones on the south path dip, cloud perch and dawn marker
+as lit east focal points. Guarded by
+`tools/stormcrown_batch2_placement_smoke.gd` (405 checks).
 Not owner art approval.
 
 ## Lore / use served
