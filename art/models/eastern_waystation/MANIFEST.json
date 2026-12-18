@@ -1,0 +1,259 @@
+{
+  "kit": "eastern_waystation",
+  "generator": "tools/build_eastern_waystation.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "waystation_shelter",
+      "tris": 906,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        3.565,
+        2.261,
+        2.3
+      ],
+      "aabb_min_godot": [
+        -1.67,
+        0.0,
+        -1.15
+      ],
+      "bytes": 71720,
+      "description": "Open wind-bent lean-to shelter: sloped canvas roof with weathered slats, plank windbreak, bedroll and blanket, traveller pack, crate and a lit lantern hanging from the front beam",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "sedge_lantern_shrine_post",
+      "tris": 1138,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        2.79,
+        2.928,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.296,
+        0.0,
+        -1.0
+      ],
+      "bytes": 101356,
+      "description": "Sedge's lantern shrine post (hero): wind-bent post with little roof and crossarm, the lantern still lit amber, ribbons and streamers blowing east, blank tag board, dotted small lights at the stone base",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "blank_note_board",
+      "tris": 776,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        3.297,
+        2.627,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.452,
+        0.0,
+        -0.95
+      ],
+      "bytes": 61076,
+      "description": "Blank note board under a small canvas roof: one big blank unreadable sheet pinned centre with smaller blank notes beside it, nothing written anywhere, lit lantern and bench below",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "traveller_bench_blanket",
+      "tris": 852,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        3.429,
+        0.977,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.602,
+        0.0,
+        -1.0
+      ],
+      "bytes": 67344,
+      "description": "Traveller's bench with a sky-blue blanket draped over it, pillow, mug, blank closed book, pack with bedroll and a lit lantern on the grass",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "kettle_hearth_ring",
+      "tris": 1136,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        3.137,
+        1.516,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.526,
+        0.0,
+        -1.05
+      ],
+      "bytes": 99240,
+      "description": "Kettle hearth ring: circle of stones, low warm embers under teepeed logs, tripod with a brass kettle, sitting stones with mugs and a firewood stack",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "water_trough_bucket",
+      "tris": 806,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        3.348,
+        1.1,
+        2.31
+      ],
+      "aabb_min_godot": [
+        -1.57,
+        -0.01,
+        -1.0
+      ],
+      "bytes": 64432,
+      "description": "Water trough with sky-blue water and iron bands, bucket and dipper beside it, spilled puddle and wind-bent reeds",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "windgrass_streamer_poles",
+      "tris": 1168,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        4.071,
+        2.785,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.729,
+        0.0,
+        -0.95
+      ],
+      "bytes": 99152,
+      "description": "Row of three route streamer poles with sky, cream and gold streamers all fixed by the same wind blowing east, windgrass seed heads leaning the same way",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "route_cairn",
+      "tris": 1092,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        2.69,
+        2.313,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.246,
+        0.0,
+        -1.0
+      ],
+      "bytes": 106200,
+      "description": "Route cairn of stacked stones with flat blank marker stones leaning at the front (nothing carved), small streamers on top and a lit lantern at its foot",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "supply_crate_stack",
+      "tris": 1252,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        3.436,
+        2.447,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.608,
+        0.0,
+        -1.05
+      ],
+      "bytes": 100080,
+      "description": "Waystation supply stack: crates, tied sacks, banded barrel, canvas tarp with wind-lifted corner, coiled rope and a lit lantern on top",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "fox_waymarker_totem",
+      "tris": 926,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        2.613,
+        2.628,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.236,
+        0.0,
+        -1.0
+      ],
+      "bytes": 78796,
+      "description": "Friendly carved fox waymarker totem: ears up, cream cheeks and forehead blaze, tail curled round the post with cream tip, blank tag board below, lit lantern at its foot",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "chorling_carry_home_arch",
+      "tris": 1420,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        3.49,
+        2.613,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.646,
+        0.0,
+        -1.05
+      ],
+      "bytes": 122772,
+      "description": "Chorling carry-home perch arch: open arch dotted with warm small lights, side perch branches with nest bowls, open swing cushion in the middle, berry and water dishes, never caged",
+      "kit": "eastern_waystation"
+    },
+    {
+      "id": "chorling_open_perch_waystation",
+      "tris": 1144,
+      "meshes": 1,
+      "materials": [
+        "EasternWaystationVertex"
+      ],
+      "size_m": [
+        2.846,
+        2.16,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.352,
+        0.0,
+        -1.0
+      ],
+      "bytes": 99348,
+      "description": "Open Chorling perch at the waystation: branch, swing cushion, nest bowl, berry and water dishes, lit lantern, streamer blowing east and dotted small lights trailing toward home, never caged",
+      "kit": "eastern_waystation"
+    }
+  ]
+}
