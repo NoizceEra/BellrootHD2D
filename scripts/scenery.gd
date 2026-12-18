@@ -33,6 +33,7 @@ func build(w: Node3D, important: Array) -> void:
 	_storm()
 	_tower_yard()
 	_far_reaches()
+	_willowmere_story()
 	_inner_heritage()
 
 func mesh_of(id: String) -> Mesh:
@@ -426,6 +427,22 @@ func _tower_yard() -> void:
 		_glowing("spirit_lantern", at, Color("ffc070"), 1.2, 5.0, 1.2)
 	for at in [Vector3(49, 0, -13), Vector3(61, 0, -13), Vector3(49, 0, 13), Vector3(61, 0, 13)]:
 		landmark("gold_tree", at, 0.8, 0.0, 0.7)
+
+## Willowmere story set in Reedmarsh (turtles, tide-letters, kettle landing).
+## Landmarks keep roads (z=-36, x=140) and spawns clear; clusters baked, no stacking.
+func _willowmere_story() -> void:
+	landmark("willowmere_story/reedgate_arch", Vector3(118, 0, -44), 1.2, 0.3, 1.4)
+	landmark("willowmere_story/lilygate_sign", Vector3(121, 0, -41), 1.15, -0.2, 0.7)
+	landmark("willowmere_story/stilt_cottage_cluster", Vector3(128, 0, -46), 1.2, 0.1, 2.2)
+	landmark("willowmere_story/lantern_quay_post", Vector3(133, 0, -42), 1.2, 0.0, 0.7)
+	landmark("willowmere_story/quay_desk", Vector3(135.5, 0, -44), 1.15, -0.4, 1.0)
+	landmark("willowmere_story/kettle_landing_set", Vector3(131, 0, -39.5), 1.1, 0.5, 0.9)
+	landmark("willowmere_story/ferry_bell_post", Vector3(146, 0, -43), 1.2, 0.2, 0.8)
+	landmark("willowmere_story/choir_stone", Vector3(154, 0, -45), 1.25, 0.0, 1.6)
+	landmark("willowmere_story/dew_basin", Vector3(160, 0, -41), 1.15, -0.3, 1.0)
+	landmark("willowmere_story/waterline_marker", Vector3(150, 0, -29), 1.15, 0.4, 0.7)
+	landmark("willowmere_story/chorling_lily_perch", Vector3(157, 0, -27), 1.1, 0.0, 0.8)
+	flora("willowmere_story/tide_letter_bottle", 14, Rect2(116, -48, 48, 7), 0.9, 1.25)
 
 ## Each far zone is dressed from its own list of trees, plants and lights.
 func _far_reaches() -> void:
