@@ -2395,6 +2395,8 @@ func nearby_prompt() -> String:
 	if fogwood_prompt!="":return fogwood_prompt
 	var mailbox_prompt:String=preload("res://scripts/inn_mailbox.gd").prompt(self)
 	if mailbox_prompt!="":return mailbox_prompt
+	var tansy_prompt:String=preload("res://scripts/tansy_rain_return.gd").prompt(self)
+	if tansy_prompt!="":return tansy_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2497,6 +2499,7 @@ func interact() -> void:
 	if preload("res://scripts/pebble_return.gd").interact(self):return
 	if preload("res://scripts/fogwood_clues.gd").interact(self):return
 	if preload("res://scripts/inn_mailbox.gd").interact(self):return
+	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
