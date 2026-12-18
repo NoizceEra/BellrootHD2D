@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors_b2",
+  "generator": "tools/build_cloudgrove_interiors_b2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "guild_charter_table",
+      "tris": 1168,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.617,
+        1.292,
+        2.148
+      ],
+      "aabb_min_godot": [
+        -1.242,
+        0.0,
+        -1.02
+      ],
+      "bytes": 92452,
+      "description": "Round guild charter table with blank charter scroll, feather quills and blank wax seal stamps (guild)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "guild_banner_stand",
+      "tris": 872,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.32,
+        2.165,
+        1.139
+      ],
+      "aabb_min_godot": [
+        -1.16,
+        -0.0,
+        -0.25
+      ],
+      "bytes": 71964,
+      "description": "Twin banner poles with blank cream banners, small bell finials and perch rail (guild)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "guild_feather_ledger_desk",
+      "tris": 824,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.317,
+        1.978,
+        1.604
+      ],
+      "aabb_min_godot": [
+        -1.109,
+        -0.004,
+        -0.5
+      ],
+      "bytes": 67748,
+      "description": "Ledger desk with feather inlay, blank open ledger and ink pots (guild)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "guild_meeting_perch_ring",
+      "tris": 1084,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.786,
+        1.262,
+        3.082
+      ],
+      "aabb_min_godot": [
+        -1.393,
+        0.0,
+        -1.396
+      ],
+      "bytes": 89012,
+      "description": "Ring of owl perches around a low dais with cushions (guild)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "reeve_skyway_toll_desk",
+      "tris": 964,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.395,
+        2.058,
+        1.614
+      ],
+      "aabb_min_godot": [
+        -1.295,
+        -0.003,
+        -0.51
+      ],
+      "bytes": 74124,
+      "description": "Skyway toll desk with coin tray, blank toll board and lantern (reeve)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "reeve_route_board",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.98,
+        2.082,
+        0.961
+      ],
+      "aabb_min_godot": [
+        -1.425,
+        -0.012,
+        -0.375
+      ],
+      "bytes": 74040,
+      "description": "Route board stand with blank route cards pegged and loose string lines, no route settled (reeve)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "reeve_lantern_rack",
+      "tris": 948,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.5,
+        2.051,
+        1.231
+      ],
+      "aabb_min_godot": [
+        -1.34,
+        -0.011,
+        -0.32
+      ],
+      "bytes": 81076,
+      "description": "Rack of skyway lanterns, some lit amber, some dark glass (reeve)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "reeve_pigeonhole_cabinet",
+      "tris": 1390,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.827,
+        2.14,
+        1.131
+      ],
+      "aabb_min_godot": [
+        -1.353,
+        0.0,
+        -0.37
+      ],
+      "bytes": 109572,
+      "description": "Document pigeonhole cabinet with blank scrolls and packets (reeve)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "netmender_net_frame",
+      "tris": 1034,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.598,
+        2.188,
+        1.061
+      ],
+      "aabb_min_godot": [
+        -1.17,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 95704,
+      "description": "Large net-mending frame with knotted net grid, cork floats and shuttle (netmender)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "netmender_rope_spool_rack",
+      "tris": 1370,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.535,
+        2.06,
+        1.334
+      ],
+      "aabb_min_godot": [
+        -1.13,
+        0.0,
+        -0.34
+      ],
+      "bytes": 102756,
+      "description": "Rope spool rack with coils and hooks (netmender)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "netmender_mending_bench",
+      "tris": 958,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.423,
+        1.258,
+        1.609
+      ],
+      "aabb_min_godot": [
+        -1.348,
+        -0.003,
+        -0.505
+      ],
+      "bytes": 80284,
+      "description": "Mending work bench with shuttle tools, folded net and stool (netmender)",
+      "kit": "cloudgrove_interiors_b2"
+    },
+    {
+      "id": "sky_chorling_perch_open",
+      "tris": 1086,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveInteriorsB2Vertex"
+      ],
+      "size_m": [
+        2.233,
+        2.112,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.116,
+        -0.007,
+        -0.6
+      ],
+      "bytes": 94152,
+      "description": "Open sky perch arch with hanging dewberry bowl, never caged (guild/reeve shared)",
+      "kit": "cloudgrove_interiors_b2"
+    }
+  ]
+}
