@@ -12,7 +12,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
 
 ## Shared state (2026-12-18)
-- Main through #116. Story backlog next: after #38 (merged #115).
+- Main through #121. Story backlog next: after #38 (merged #115).
 - Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
   bell_tower_drought (#98), rootside_refuge (#99), chimecross_market (#101),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116).
@@ -24,6 +24,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
+- QA: run_smokes exit-2 SKIP hole closed; web vfx essential set is explicit
+  (tools/export_filter_audit.py, 25 effects/13.6MiB); 11 dead ambience OGGs
+  excluded (2.36MiB). Pre-existing headless smoke failures: rootwild (27),
+  lebellia_arrival_film (1).
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
