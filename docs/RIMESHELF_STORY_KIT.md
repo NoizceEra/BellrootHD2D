@@ -1,8 +1,7 @@
 # Rimeshelf story kit
 
 10 low-poly GLB props in `art/models/rimeshelf_story/`. Built by the Bellroot Asset Foundry
-(autonomous asset cycle, owner-approved 2026-12-17). Placement in `scripts/scenery.gd` is
-pending the coordinator (not touched by this kit). Not owner art approval.
+(autonomous asset cycle, owner-approved 2026-12-17). Placed by the coordinator in `scripts/scenery.gd` (`_rimeshelf_story()`, called from `_rimeshelf()`). Not owner art approval.
 
 ## Lore served
 Rimeshelf is snow country where sounds stay in the ice (Chapter I guardian region): the
