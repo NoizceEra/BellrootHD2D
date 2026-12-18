@@ -59,10 +59,17 @@ func _run() -> void:
 		var zone: String = test[1]
 		var drops: String = test[2]
 		var crafted: String = test[3]
-		var foes: Array = game.enemies.filter(func(f): return f.kind == id)
-		check(foes.size() == 3, id + " spawns three times")
-		if foes.is_empty():
+		# Later hinterland waves added extra spawns of these species outside
+		# their home region (and extra cloudrays inside Cloudgrove), so the
+		# contract is at least three home-region spawns; exercise three.
+		var foes: Array = game.enemies.filter(func(f): return f.kind == id and game.zone_at(f.home) == zone)
+		check(foes.size() >= 3, id + " spawns at least three times in " + zone)
+		if foes.size() < 3:
 			continue
+		# Pocket-gated hinterland spawns refuse damage from outside their
+		# pocket, so exercise the plain home spawns first.
+		foes.sort_custom(func(a, b): return not a.local_pocket.has_area() and b.local_pocket.has_area())
+		foes = foes.slice(0, 3)
 		for f in foes:
 			check(game.zone_at(f.home) == zone and (zone != "Cloudgrove" or Cloud.walkable(f.home.x, f.home.z)), id + " has a valid regional home")
 			if id in ["pealbud", "rainwick", "echoburl"]:

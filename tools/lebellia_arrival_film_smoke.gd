@@ -28,7 +28,13 @@ func _run() -> void:
 	arrival.finish()
 	game.player.global_position = City.GATE
 	arrival.begin_play(false, game.arrival_enabled())
-	check(not game.arrival_enabled(), "Web-style arguments disable only village tours")
+	# arrival_enabled() mirrors the launch args: web-style args (anything
+	# beyond --lite/--low-spec, without --chimecross-arrival) disable village
+	# tours; a bare runner invocation leaves them enabled. Assert whichever
+	# contract this invocation actually carries.
+	var args := OS.get_cmdline_user_args()
+	var tours_expected: bool = "--chimecross-arrival" in args or Array(args).all(func(arg): return arg in ["--lite", "--low-spec"])
+	check(game.arrival_enabled() == tours_expected, "Web-style arguments disable only village tours")
 	check(City.interact(game), "Enter via Chimecross portal")
 	await process_frame
 	await process_frame
