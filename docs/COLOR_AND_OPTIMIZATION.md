@@ -1,0 +1,90 @@
+# Colour + optimization lane (2026-12-18)
+
+Owner report: newly placed foundry assets populate the map but render with
+no colour/style. Diagnosed and fixed; audit numbers below are from main
+`02fc98a` (2026-12-18).
+
+## Root cause (proven, not assumed)
+
+- Pre-foundry props (e.g. `art/models/blossom_tree.glb`) carry colour in
+  per-material `baseColorFactor`, no `COLOR_0` — they always rendered fine.
+- All 317 foundry kit GLBs (`art/models/<kit>/*.glb`) carry colour **only**
+  in `COLOR_0`; their single material has no `baseColorFactor` (white),
+  roughness 0.9, metallic 0, double-sided — identical across every kit.
+- Godot 4.7.2 glTF import creates a `StandardMaterial3D` with
+  `vertex_color_use_as_albedo = false` and white albedo for these, so
+  `scenery.landmark/flora/grove` placements (which set no material override)
+  rendered grey/white. Probe before fix: 7 of 8 sampled kits
+  `vertex_albedo=false, albedo=(1,1,1,1)` with varied `COLOR_0` present.
+- Placements through `lebellia_environment.gd` (Lebellia charter/post,
+  Cloudgrove, Underroot) already used the `capital_species_3d` COLOR shader,
+  so those were coloured; the overworld scenery path was not.
+
+## Fix (pipeline level, all current + future kits)
+
+`scripts/scenery.gd::mesh_of()` now detects a surface with a colour array
+and assigns **one shared** `StandardMaterial3D`
+(`vertex_color_use_as_albedo = true`, roughness 0.9, metallic 0, cull
+disabled; a second shared variant carries the tall-prop distance fade).
+No GLB regeneration needed; future kits are coloured automatically.
+Regression smoke: `tools/vertex_color_material_smoke.gd` asserts COLOR_0
+present, non-white, and material uses vertex colour as albedo for sampled
+kits across regions.
+
+Optimization wins in the same change:
+
+- 317 identical imported materials collapse to 1 shared material
+  (2 with fade variant): fewer material state changes per frame.
+- Kit landmarks (`landmark()` with a `<kit>/<prop>` id) get
+  `visibility_range_end = 58` (the streamed-scenery load radius), so placed
+  kits across the whole map no longer draw when far away. Backdrop/old
+  props are untouched.
+
+## Audit numbers (main 02fc98a)
+
+- GLBs under `art/`: 871 files, 97.2 MB. Foundry kits: 317 files,
+  26.9 MB, avg 85 KB, avg 977 tris, 310k tris total across all kits
+  (only placed/visible subsets draw).
+- `art/` total 371 MB; biggest dirs: `art/vfx` 115 MB (mostly excluded
+  from web export), `art/field_wardrobe` 38 MB (excluded),
+  `art/models` 33 MB, `art/layers` 30 MB, `art/capital_species_3d`
+  29 MB (excluded). 2,652 PNGs — textures/audio, not GLBs, dominate
+  PCK/web size.
+- Scenery: 147 landmark/glowing call sites, 111 distinct kit props placed
+  via scenery; flora/groves already MultiMesh + patch-streamed
+  (`world_stream.gd`, load 58 / unload 82, Lite thinning + 52-unit cull).
+- Import settings already good: LOD generation, shadow meshes, tangents,
+  compression allowed on GLB `.import` files; web preset has VRAM texture
+  compression for desktop+mobile.
+
+## gltfpack / meshopt test
+
+`gltfpack -cc` on `icons/bell_emblem_stand.glb`: 76,896 -> 14,332 bytes
+(-81%), `COLOR_0` preserved, material preserved; adds
+`KHR_mesh_quantization` + `EXT_meshopt_compression`. Projected across
+foundry kits: 26.9 MB -> ~5 MB. **Not yet applied**: must verify Godot
+4.7.2 web (Compatibility) imports/renders meshopt-compressed GLBs with
+colour intact, and that quantization does not shift pivots/colliders,
+before mass-converting. Test one kit end-to-end (import, smoke, screenshot,
+web export) as the next optimization slice.
+
+Fogwood `--shot` (Compatibility, same spot): before draws=1091 prims=193334;
+after draws=1042 prims=194322 (prims vary with combat FX frame; -49 draws
+from kit landmark culling). Texture memory 452 MB in that frame is the
+bigger load/memory driver — see texture audit below.
+
+## Budgets + next queue
+
+Targets: visible tris < 350k desktop / < 180k mobile (Lite), draw calls
+< 400 desktop / < 200 mobile, first-load PCK as small as texture/audio
+allow, no per-kit material duplicates.
+
+1. Meshopt end-to-end test on one kit, then batch-convert foundry kits
+   (keep build scripts as source of truth; packed GLB is the shipped form).
+2. Texture audit: 2,652 PNGs — check import compression/quality per class,
+   atlas small UI/icon textures, exclude source-only art from web preset.
+3. Audio: ambience/music bitrates and preload vs stream settings.
+4. Landmark instancing for repeated kit props (same id placed 2-4x) via
+   the existing patch/MultiMesh path where colliders allow.
+5. Per-region draw-call/tris capture with `--shot` stats line
+   (draws/prims already printed) on desktop + Lite, tracked per wave.

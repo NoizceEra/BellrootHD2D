@@ -20,3 +20,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - PR #44 may duplicate lebellia_archive kit — check before merging.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
 - Every wave reports to owner with pictures + % board. Target 120%.
+
+## Colour + optimization lane (studio agent, owner request 2026-12-18)
+- `opt/*` branches: vertex-colour/material correctness, shared materials,
+  visibility culling, meshopt/texture/audio weight, draw-call budgets.
+  See docs/COLOR_AND_OPTIMIZATION.md. Foundry kits: colour is COLOR_0-only;
+  scenery.mesh_of() assigns the shared vertex-colour material — new
+  placement paths must do the same (or use lebellia_environment shader).
