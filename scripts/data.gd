@@ -3,7 +3,10 @@
 const WEAK_MULT := 1.6
 const RESIST_MULT := 0.5
 const SHATTER_MULT := 1.5
-const PARTY_SIZE := 3
+## Party of two (owner-confirmed 16 Dec 2026): hero + ONE companion
+## + Chorling (not counted). Old saves load with one companion;
+## the rest wait at home, nothing lost (backlog #46).
+const PARTY_SIZE := 1
 
 const COLORS := {
 	"fire": Color("ff6a2a"), "ice": Color("7fd8ff"), "lightning": Color("ffe34a"), "earth": Color("b8d65a"),
@@ -56,6 +59,26 @@ const CLASSES := {
 			{"name": "Updraft", "kind": "shield", "amount": 45, "cost": 18, "cd": 10.0, "tip": "Wind turns blows aside."},
 		]},
 }
+
+## Species companions (backlog #46, story bible COMPANIONS.md):
+## separate from CLASSES so they never become playable callings.
+## Kit numbers are the bible's PROPOSED ~60% values, pending the
+## C03.7 balance harness. Element "earth" stands in for the
+## bible's water (no water colour/weakness table exists yet).
+const COMPANIONS := {
+	"orra": {"name": "Orra", "title": "Reedwarden", "role": "Shield and slow", "hp": 140, "resource": "Calm", "element": "earth", "robe": Color("5a7a4a"), "sheet": "turtle_orra_work", "home": Vector3(130.5, 0, -32.5), "gate": "orra_ask_promised",
+		"blurb": "Plants reed barriers, slows enemies, heals gently. Calm and protective, never flashy.",
+		"abilities": [
+			{"name": "Reed Tap", "kind": "bolt", "dmg": 9, "cost": 4, "cd": 1.0, "range": 8.0, "tip": "A flick of a reed. Never flashy."},
+			{"name": "Reed Wall", "kind": "ward", "amount": 40, "cost": 20, "cd": 14.0, "tip": "A low wall of reeds rises and takes a hit for someone."},
+			{"name": "Tangle", "kind": "nova", "dmg": 10, "cost": 18, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "Reeds catch at the enemy's feet."},
+			{"name": "Tide Mend", "kind": "heal", "amount": 20, "cost": 22, "cd": 8.0, "tip": "Calm water; a gentle heal on the most wounded friend."},
+		]},
+}
+
+## A companion id resolves in COMPANIONS, a calling in CLASSES.
+static func companion_def(id: String) -> Dictionary:
+	return COMPANIONS.get(id, CLASSES.get(id, {}))
 
 ## Foragers swarm, Wardens guard, Drummers harry, Flyers dart.
 ## Discords are creatures the broken song has twisted; each follows its own unstable rule.
