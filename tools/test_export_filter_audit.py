@@ -32,6 +32,8 @@ class ExportFilterAudit(unittest.TestCase):
                b"compress/mode=0\nmipmaps/generate=false\n")
         _write(self.root, "art/vfx/fire/brazier/brazier.png")
         _write(self.root, "art/ambience/home.ogg")
+        _write(self.root, "art/ambience/home.ogg.import",
+               b"loop=false\nloop_offset=0\n")
         _write(self.root, "art/ambience/dead.ogg")
         self._essential = audit_mod.ESSENTIAL_VFX
         audit_mod.ESSENTIAL_VFX = ("fire/fireball",)
@@ -145,6 +147,35 @@ class ExportFilterAudit(unittest.TestCase):
         result = audit_mod.audit(self.root)
         self.assertTrue(any("drifted from shipped-PNG" in p
                             for p in result["problems"]))
+
+    def test_shipped_wav_missing_sidecar_fails(self):
+        _write(self.root, "art/adventure_audio/hit.wav")
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["shipped_audio_imports"]["missing"], 1)
+        self.assertTrue(any("hit.wav ships but has no tracked .import"
+                            in p for p in result["problems"]))
+
+    def test_shipped_ogg_loop_drift_fails(self):
+        _write(self.root, "art/ambience/home.ogg.import",
+               b"loop=true\nloop_offset=0\n")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("drifted from shipped-OGG" in p
+                            for p in result["problems"]))
+
+    def test_shipped_wav_param_drift_fails(self):
+        _write(self.root, "art/ui_audio/click.wav")
+        _write(self.root, "art/ui_audio/click.wav.import",
+               b"compress/mode=0\nedit/loop_mode=1\n")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("drifted from shipped-WAV" in p
+                            for p in result["problems"]))
+
+    def test_excluded_audio_needs_no_sidecar(self):
+        # dead.ogg is excluded in setUp and has no sidecar.
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["shipped_audio_imports"]["files"], 1)
+        self.assertEqual(result["shipped_audio_imports"]["missing"], 0)
 
     def test_excluded_png_needs_no_sidecar(self):
         _write(self.root, "art/vfx/fire/brazier/extra.png")

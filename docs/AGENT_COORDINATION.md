@@ -76,8 +76,15 @@ early; merge on green (selftest 0 failures); delete merged branches.
   capital_species_3d are web-excluded, not shipped) uniform
   lossless/no-mip, UIDs unique; export_filter_audit now fails any
   shipped PNG missing a sidecar or gaining mipmaps (1417/1417).
-  Next QA: shipped OGG/WAV/GLB .import gaps (44/45/389 missing at
-  2026-12-18 measure), texture compression for essential payload.
+  All shipped audio now pinned: last 89 sidecars (45 WAV + 44 OGG
+  of 98 shipped; 11 dead ambience + living_world/audio excluded)
+  uniform defaults (WAV compress/mode=2 + loop_mode=0, OGG
+  loop=false, runtime looping in sfx.gd), UIDs unique;
+  export_filter_audit fails any shipped WAV/OGG missing a sidecar
+  or drifting (98/98, 18/18 tests).
+  Next QA: shipped GLB .import gap (389 missing, all outside
+  art/models/; generate via Godot import, never hand-template
+  UIDs), texture compression for essential payload.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
