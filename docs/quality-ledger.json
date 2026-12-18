@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 49052,
   "kit_avg_tris_max": 972,
   "kit_glb_count_min": 509,
-  "smoke_file_count_min": 383,
+  "smoke_file_count_min": 384,
   "total_glb_count_min": 1063
  },
  "budgets": {
@@ -77,6 +77,13 @@
    "improved": "Systems dimension (weakest story-actionable): picture-book pages framework 24 slots + Ch II 6 pages at story circle (#174, smoke 132/0) and Chorling hear/show-map abilities + session cooldown for all 9 Chorlings (#168, smoke 348/0). Smoke files 377->383.",
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~63%/120%, then placement coverage",
    "metrics": "509 kit GLBs, 0 colour failures, avg 47.9KB/972 tris, 1063 total GLBs, 383 smoke files"
+  },
+  {
+   "date": "2026-12-18",
+   "wave": "opt/pack-environment-1",
+   "improved": "Environment pack 1: 87 shipped non-kit COLOR_0 GLBs (6 largest env/architecture dirs) 8502900 -> 4186608 bytes (-50.8%, -4.32MB); tris/bounds/COLOR_0/materials asserted; 36 skipped untouched (gltfpack degenerate-tri drop); packer now idempotent + skip-on-assert + material assert; colour smoke extended to packed env props; colour audit 44 kits/509 GLB/0 failures",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, re-measure pending), then systems ~63%/120%, then placement coverage",
+   "metrics": "509 kit GLBs, 0 colour failures, 1063 total GLBs, smoke files 384"
   }
  ],
  "main_at_seed": "cba07ca",
