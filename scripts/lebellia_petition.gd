@@ -7,8 +7,8 @@ extends RefCounted
 ## never a cabal's. Witnessing records that you heard her, not that you
 ## agree; the hearing itself is backlog #28. Optional beat, no gate, no
 ## reward, no objective, ends on a light. State only in flags.chests.
-## Charter kit props (#83) ship unplaced; this prompt stands where the
-## petition desk + queue ropes are guided to go.
+## Charter kit props (#83) placed in lebellia_charter_props.gd; this
+## prompt stands west of the petition desk, at the head of the queue ropes.
 const HEARD := "lebellia_talla_petition_heard"
 ## Southeast of Steward Talla's council spot (420,0,-33), clear of her
 ## ordinary talk prompt (Lebellia nearby radius 2.5) and of the crown

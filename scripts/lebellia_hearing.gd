@@ -8,8 +8,8 @@ extends RefCounted
 ## witnessed Talla's petition (#27). Evidence lines name only what this
 ## save actually did. No reward, no objective, ends on a light; the
 ## Northwatch lower-road opening scene is backlog #32, not claimed here.
-## State only in flags.chests. Charter kit props (#83) ship unplaced;
-## these spots stand where the bench row + lectern are guided to go.
+## State only in flags.chests. Charter kit props (#83) placed in
+## lebellia_charter_props.gd; these spots flank the placed lectern.
 const PETITION := "lebellia_talla_petition_heard"
 const SPOKE_ONE := "lebellia_hearing_spoke_one"
 const SPOKE_MANY := "lebellia_hearing_spoke_many"
