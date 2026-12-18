@@ -5,9 +5,16 @@ III · The Charter: Talla's one-calendar petition and the council hearing
 in Lebellia, the capital of 12 wards (owls run Lebellia; rat post tunnels
 carry all news; cooperation without a shared history). Built by the
 Bellroot Asset Foundry (autonomous asset cycle, owner-approved
-2026-12-17). Ships UNPLACED: placement in `scripts/scenery.gd` is the
-foundry coordinator's serialized step (no scenery edits in this change).
-Not owner art approval.
+2026-12-17). Placed 2026-12-18 by the placement/perf lane in the Crown
+Bastion forecourt (`scripts/lebellia_charter_props.gd`, streamed with
+the capital from `lebellia.gd` build_steps — not permanent overworld
+scenery): hearing bench row/lectern/lantern west, one-calendar board +
+peg counter flanking the council door approach, petition queue ropes ->
+desk -> stamp table east of Talla's prompt spots, notice board and
+waiting bench on the approach, scroll rack and Chorling perch by the
+door. Prompt points (petition 424.5,-29.5; hearing 423/-417,-26) and
+the centre walk kept clear, colliders on landmarks only, scale
+1.1-1.15, shadow off, no new lights. Not owner art approval.
 
 ## Lore / use served
 - The petition: `petition_desk` (blank petitions, drop-slot box),
