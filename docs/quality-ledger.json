@@ -1,10 +1,10 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 68136,
+    "kit_avg_bytes_max": 61537,
     "kit_avg_tris_max": 1004,
     "kit_glb_count_min": 449,
-    "smoke_file_count_min": 368,
+    "smoke_file_count_min": 369,
     "total_glb_count_min": 1003
   },
   "budgets": {
@@ -28,6 +28,13 @@
       "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
       "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
       "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs"
+    },
+    {
+      "date": "2026-12-18",
+      "wave": "foundry/pack-kits-3",
+      "improved": "Packed 6 kits (72 GLBs) via tools/pack_kit_glbs.py (gltfpack -vpf only): sunleaf_satellites (the post-seed regression kit) + wren_epilogue, vfx, plains_outerwatch, underroot_brass, rootside_refuge (substituted: eastern_waystation/cloudgrove_interiors/lantern_bell_family/lebellia_archive/northwatch were packed by #152 while this wave verified). 6946088 -> 3983344 bytes, saved 2962744 (-42.7%); kit_avg_bytes 68136 (ledger max on 5e8a365) -> 61537. Original regression on 1112bc2: 75015 > 74509. Tris/bounds/COLOR_0 asserted identical per file; glb_color_audit 0 failures.",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget), then systems 60%/120%, then placement coverage 66%",
+      "metrics": "449 kit GLBs, 0 colour failures, 27.63 MB kits (avg 61537 B / 1004 tris), 1003 total GLBs, 369 smoke files"
     }
   ],
   "main_at_seed": "cba07ca",
