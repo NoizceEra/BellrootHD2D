@@ -26,6 +26,13 @@ behaviour hid two things (measured 2026-12-18):
     enemies / heroes, and layers would trade pixel-art fidelity for a
     similar saving. This audit fails if an alias diverges from its
     canonical, loses its exclusion, or a new duplicate ships unaliased.
+  * 512 shipped PNGs (of 1,417) had no tracked .import sidecar, so
+    fresh clones/web exports re-imported them on exporter-machine
+    defaults (storybook 220, icons 74, layers 71, rest scattered).
+    All 512 are now pinned lossless/no-mip; this audit fails if any
+    shipped PNG lacks a sidecar or gains mipmaps. (28 painted
+    arrivals sheets intentionally import lossy compress/mode=1, so
+    mode is only pinned in PINNED_IMPORT_DIRS, not bundle-wide.)
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -218,12 +225,40 @@ def audit(root: Path = ROOT) -> dict:
                         f"{relative}.import drifted from pinned lossless "
                         "compress/mode=0 + mipmaps/generate=false")
 
+    # --- every shipped PNG: .import sidecar present, no mipmaps ---
+    shipped_pngs = shipped_png_missing = 0
+    art_root = root / "art"
+    if art_root.exists():
+        for path in sorted(art_root.rglob("*.png")):
+            relative = path.relative_to(root).as_posix()
+            if _excluded(relative, exclude):
+                continue
+            shipped_pngs += 1
+            sidecar = path.with_name(path.name + ".import")
+            if not sidecar.exists():
+                shipped_png_missing += 1
+                problems.append(
+                    f"{relative} ships but has no tracked .import "
+                    "sidecar; import it in Godot and commit the "
+                    ".import so fresh clones and web exports use the "
+                    "pinned settings")
+                continue
+            params = sidecar.read_text(encoding="utf-8", errors="ignore")
+            if "mipmaps/generate=false" not in params:
+                problems.append(
+                    f"{relative}.import drifted from shipped-PNG "
+                    "mipmaps/generate=false")
+
     return {
         "problems": problems,
         "pinned_imports": {
             "dirs": list(PINNED_IMPORT_DIRS),
             "files": pinned_files,
             "missing": pinned_missing,
+        },
+        "shipped_png_imports": {
+            "files": shipped_pngs,
+            "missing": shipped_png_missing,
         },
         "vfx": {
             "files": len(vfx_files),
@@ -264,6 +299,9 @@ def main() -> int:
     print(f"pinned imports: {pinned['files']} files in "
           f"{', '.join(pinned['dirs'])}, {pinned['missing']} missing "
           ".import")
+    shipped_png = result["shipped_png_imports"]
+    print(f"shipped PNG imports: {shipped_png['files']} shipped PNGs, "
+          f"{shipped_png['missing']} missing .import")
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")
