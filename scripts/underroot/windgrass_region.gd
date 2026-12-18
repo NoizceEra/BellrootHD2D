@@ -74,4 +74,5 @@ static func build(lite:bool)->Node3D:
 	load("res://scripts/underroot/plains_settlement.gd").build(n,"great_plains_windgrass",lite)
 	load("res://scripts/underroot/plains_watch.gd").build(n,"great_plains_windgrass")
 	load("res://scripts/underroot/plains_roadwork.gd").build(n,"great_plains_windgrass")
+	load("res://scripts/underroot/story_kit_props.gd").dress_plains(n,"windgrass",lite)
 	return n

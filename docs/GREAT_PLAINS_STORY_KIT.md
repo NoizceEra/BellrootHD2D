@@ -1,8 +1,13 @@
 # Great Plains story kit
 
 11 low-poly GLB props in `art/models/great_plains_story/`. Built by the Bellroot Asset
-Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placement is pending
-(this kit ships unplaced; no scenery edits in this change): there is no Great Plains
+Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placed by
+`scripts/underroot/story_kit_props.gd` (foundry placement batch 1, hooked from
+the two region builders below): Outer Watch post, fox cairn, wind ribbon pole,
+horizon tree and windgrass tufts in the Outer Watch region; waystation shrine,
+supply cache, road-home signpost, Chorling perch, bridge segment + lantern
+pair (eastern-horizon approach; no finale bridge region exists yet), ribbon
+pole, fox cairn and tufts in Windgrass Reach. There is no Great Plains
 area in `scripts/scenery.gd` (the overworld lands end at Amber Fields/Reedmarsh) —
 the Plains are authored regions, so placement belongs in
 `scripts/underroot/great_plains_region.gd` (Outer Watch, local coords, road winding

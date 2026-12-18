@@ -1,0 +1,162 @@
+extends RefCounted
+## Places the Underroot story kit (#57, art/models/underroot_story,
+## docs/UNDERROOT_STORY_KIT.md) and Great Plains story kit (#60,
+## art/models/great_plains_story, docs/GREAT_PLAINS_STORY_KIT.md) in the
+## authored local-coordinate regions (routes.gd / great_plains_region.gd /
+## windgrass_region.gd). Pattern follows scripts/cloudgrove_story_props.gd:
+## one MeshInstance3D per prop, vertex-colour shader material, no lights.
+## Tall pieces north of the road (z < road) so they never hide it from the
+## camera, low pieces south; roads, ports, NPC approaches and labels kept
+## clear; colliders on landmarks only; scale 1.1-1.3. No save-format or
+## gameplay authority. Glow is vertex colour, not emission.
+const Env := preload("res://scripts/lebellia_environment.gd")
+
+## Plan rows: [kit, kind, local x, local z, yaw, scale, collider half-extent
+## (0 = none; arch feet collided individually via two rows' host offsets)].
+## Underroot regions are 40x26 local (landing 40x22), road along z~0,
+## ports at (+-16,0)/(0,+-10) per routes.gd PORTS.
+const UNDERROOT_PLANS := {
+	"underroot_landing": [
+		["underroot_story", "chorling_warm_note_perch", -8.0, -7.8, 0.15, 1.15, 0.0],
+		["underroot_story", "cream_gold_flower_planter", -8.0, 7.8, -0.2, 1.1, 0.0],
+	],
+	"underroot_refuge": [
+		# South rest stop, clear of the glowcap row (z 8.7) and service paths.
+		["underroot_story", "refuge_warm_lamp_set", 7.5, 6.6, -0.15, 1.2, 0.0],
+	],
+	"underroot_hushbell": [
+		# Between the north houses (x 4.6 and 13.9, z -7.2); chalk clue south
+		# where a player lingers, clear of the moss verges' walking line.
+		["underroot_story", "hushbell_lantern_post", 9.0, -4.2, 0.0, 1.2, 0.55],
+		["underroot_story", "chalk_hand_switch", 12.0, 6.0, -0.25, 1.15, 0.6],
+	],
+	"underroot_accord": [
+		# Silt table south-west of the authored accord table (0,5.8), clear of
+		# Marl (-8,-3) / Rook (8,-3); salamander bench north-east of the houses.
+		["underroot_story", "silt_accord_table", -6.5, 7.5, 0.2, 1.2, 0.0],
+		["underroot_story", "salamander_workbench", 16.0, -4.5, -0.15, 1.15, 0.8],
+	],
+	"underroot_lumenwater": [
+		# North-west of the spring (0,-4); pools flank the south crossing.
+		["underroot_story", "lumenwater_basin", -8.0, -6.0, 0.1, 1.2, 0.8],
+	],
+	"underroot_archive": [
+		# Shelf west of the machine gallery pillars (x -12..12, z -7); root lift
+		# beside the sealed "Cloudgrove — uncharted root lift" exit (-7,10.7),
+		# against the south wall so it stays off the road/camera line.
+		["underroot_story", "brass_archive_shelf", -16.0, -6.0, 0.1, 1.2, 0.9],
+		["underroot_story", "root_lift_platform", -12.5, 8.5, 0.0, 1.2, 1.0],
+	],
+	"underroot_annex": [
+		# West of the index shelves, clear of the western exit port (-16,0).
+		["underroot_story", "brass_archive_shelf", -16.5, -4.5, -0.1, 1.15, 0.9],
+	],
+	"underroot_vault": [
+		# Lantern arch in the north chamber between the partition walls
+		# (x +-6), clear of listen (-10,-4) / relay (0,-4) sites and rest
+		# shelter (-15,-6); walk-through kept open, feet collided only.
+		["underroot_story", "lantern_vault_cluster", 0.0, -8.5, 0.0, 1.25, -1.0],
+		["underroot_story", "refuge_warm_lamp_set", 3.0, 8.5, 0.2, 1.15, 0.0],
+		["underroot_story", "chorling_warm_note_perch", 16.0, 8.0, -0.15, 1.15, 0.0],
+	],
+}
+
+## Great Plains (88x56, road winding along z~0, fox camp ~(-18,14), owl
+## lookout ~(0,-15), outer watch ~(14,13), milestone ~(28,1)) and Windgrass
+## Reach (100x60, eastern waystation ~(28,13), courier station ~(-22,14),
+## owl tower ~(4,-16.5)). No finale bridge region exists yet, so the bridge
+## segment + lantern pair stand at the Windgrass eastern-horizon road end
+## (label at (45,0)) as the bridge approach, road kept clear between them.
+const PLAINS_PLANS := {
+	"great_plains": [
+		["great_plains_story", "outer_watch_post", 21.0, -10.0, -0.1, 1.2, 0.9],
+		["great_plains_story", "fox_scout_cairn", -24.0, 10.0, 0.2, 1.15, 0.0],
+		["great_plains_story", "wind_ribbon_pole", -30.0, -10.0, 0.0, 1.2, 0.55],
+		["great_plains_story", "horizon_tree_silhouette", 38.0, -21.0, 0.1, 1.3, 0.0],
+		["great_plains_story", "windgrass_tuft_cluster", -34.0, 8.0, 0.3, 1.15, 0.0],
+		["great_plains_story", "windgrass_tuft_cluster", -4.0, -9.0, -0.2, 1.1, 0.0],
+		["great_plains_story", "windgrass_tuft_cluster", 8.0, 9.0, 0.15, 1.2, 0.0],
+		["great_plains_story", "windgrass_tuft_cluster", 34.0, 7.0, -0.3, 1.1, 0.0],
+	],
+	"windgrass": [
+		["great_plains_story", "waystation_lantern_shrine", 21.0, 11.0, 0.1, 1.2, 0.8],
+		["great_plains_story", "waystation_supply_cache", 35.0, 11.0, -0.15, 1.15, 0.9],
+		["great_plains_story", "road_home_signpost", 24.0, -5.5, 0.0, 1.2, 0.6],
+		["great_plains_story", "chorling_road_friend_perch", 22.0, 18.0, 0.2, 1.15, 0.0],
+		["great_plains_story", "ancient_bridge_segment", 42.0, -9.0, 0.0, 1.25, 1.6],
+		["great_plains_story", "bridge_lantern_pair", 42.0, 7.5, 0.0, 1.2, 0.0],
+		["great_plains_story", "wind_ribbon_pole", -40.0, -9.0, 0.1, 1.15, 0.55],
+		["great_plains_story", "fox_scout_cairn", -30.0, 9.0, -0.2, 1.1, 0.0],
+		["great_plains_story", "windgrass_tuft_cluster", -36.0, -8.0, 0.25, 1.15, 0.0],
+		["great_plains_story", "windgrass_tuft_cluster", -8.0, 8.0, -0.15, 1.1, 0.0],
+		["great_plains_story", "windgrass_tuft_cluster", 12.0, 10.0, 0.2, 1.2, 0.0],
+		["great_plains_story", "windgrass_tuft_cluster", 14.0, -8.0, -0.25, 1.1, 0.0],
+	],
+}
+
+static func dress_underroot(parent: Node3D, region_id: String, _lite: bool) -> void:
+	_dress(parent, UNDERROOT_PLANS.get(region_id, []), "UnderrootStoryProps")
+
+static func dress_plains(parent: Node3D, region_id: String, _lite: bool) -> void:
+	_dress(parent, PLAINS_PLANS.get(region_id, []), "GreatPlainsStoryProps")
+
+static func _dress(parent: Node3D, plan: Array, host_name: String) -> void:
+	if plan.is_empty():
+		return
+	var host := Node3D.new()
+	host.name = host_name
+	host.set_meta("story_kit_props", true)
+	parent.add_child(host)
+	if Env.material == null:
+		Env.material = ShaderMaterial.new()
+		Env.material.shader = Env.SHADER
+	for row in plan:
+		var path: String = "res://art/models/" + row[0] + "/" + row[1] + ".glb"
+		if not ResourceLoader.exists(path, "PackedScene"):
+			continue
+		var scene := load(path) as PackedScene
+		if scene == null:
+			continue
+		var inst := scene.instantiate()
+		var mi := _first_mesh(inst)
+		if mi == null:
+			inst.free()
+			continue
+		var node := MeshInstance3D.new()
+		node.name = "Story_" + row[1]
+		node.mesh = mi.mesh
+		node.material_override = Env.material
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.position = Vector3(row[2], 0.0, row[3])
+		node.rotation.y = row[4]
+		node.scale = Vector3.ONE * row[5]
+		node.set_meta("story_kit_kind", row[1])
+		host.add_child(node)
+		inst.free()
+		var block: float = row[6]
+		if block > 0.0:
+			_collider(host, node.position, Vector3(block * 2.0, 2.0, block * 2.0))
+		elif block < 0.0:
+			# Arch: collide the two feet only, walk-through stays open.
+			for side in [-1.0, 1.0]:
+				_collider(host, node.position + Vector3(side * 1.35 * row[5], 0.0, 0.0),
+					Vector3(0.6, 2.0, 0.6))
+
+static func _collider(host: Node3D, at: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = at + Vector3.UP * size.y * 0.5
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var hit := CollisionShape3D.new()
+	hit.shape = shape
+	body.add_child(hit)
+	host.add_child(body)
+
+static func _first_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D:
+		return n
+	for c in n.get_children():
+		var m := _first_mesh(c)
+		if m != null:
+			return m
+	return null
