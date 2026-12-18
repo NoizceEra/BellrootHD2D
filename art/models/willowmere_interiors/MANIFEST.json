@@ -1,0 +1,259 @@
+{
+  "kit": "willowmere_interiors",
+  "generator": "tools/build_willowmere_interiors.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "reed_woven_counter",
+      "tris": 1068,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.708,
+        1.689,
+        1.032
+      ],
+      "aabb_min_godot": [
+        -1.528,
+        -0.001,
+        -0.47
+      ],
+      "bytes": 88124,
+      "description": "Woven-reed market counter with shell inlay discs, shell-cream top, jars, basket, blank ledger and lantern (willow_reedmarket)",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "shell_tablet_shelf",
+      "tris": 1332,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.641,
+        2.2,
+        0.793
+      ],
+      "aabb_min_godot": [
+        -1.213,
+        0.0,
+        -0.3
+      ],
+      "bytes": 104672,
+      "description": "Archive shelf of blank shell tablets and scroll tubes with shell crest and lantern (willow_archive)",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "marsh_tea_hearth",
+      "tris": 884,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.63,
+        1.433,
+        1.514
+      ],
+      "aabb_min_godot": [
+        -1.33,
+        -0.003,
+        -0.84
+      ],
+      "bytes": 71040,
+      "description": "Low clay tea hearth with kettle on tripod, tea tray and cups, stool and reed bundle (willow_reedmarket, willow_row_reed)",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "turtle_shell_bed_nook",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.47,
+        1.775,
+        1.567
+      ],
+      "aabb_min_godot": [
+        -1.37,
+        -0.005,
+        -0.647
+      ],
+      "bytes": 45128,
+      "description": "Bed nook under a great curved shell canopy with marsh quilt, bedside mat and lantern (willow_row_reed, willow_quay_hut)",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "reed_basket_stack",
+      "tris": 1352,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.111,
+        1.58,
+        1.331
+      ],
+      "aabb_min_godot": [
+        -1.014,
+        0.0,
+        -0.612
+      ],
+      "bytes": 115160,
+      "description": "Stacked woven reed baskets with marsh goods, gourds, blank board and lantern (willow_sedge_kiosk, willow_reedmarket)",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "quay_ledger_desk",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.463,
+        1.491,
+        1.647
+      ],
+      "aabb_min_godot": [
+        -1.488,
+        -0.003,
+        -0.543
+      ],
+      "bytes": 66552,
+      "description": "Quay keeper desk with shell front discs, blank open ledger, tide shells, letter basket and lantern (willow_quay_hut)",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "sedge_seed_cabinet",
+      "tris": 1316,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.894,
+        2.083,
+        0.924
+      ],
+      "aabb_min_godot": [
+        -1.478,
+        -0.003,
+        -0.32
+      ],
+      "bytes": 100632,
+      "description": "Pigeonhole seed cabinet of blank-labelled seed jars with reed seed-head finials (willow_sedge_kiosk)",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "heron_feather_screen",
+      "tris": 1004,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        3.094,
+        1.923,
+        1.193
+      ],
+      "aabb_min_godot": [
+        -1.548,
+        -0.003,
+        -0.329
+      ],
+      "bytes": 83576,
+      "description": "Three-panel folding screen with abstract heron-feather motifs, lantern and cushion stool (willow_row_heron)",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "lily_lantern_stand",
+      "tris": 796,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        1.619,
+        1.743,
+        1.1
+      ],
+      "aabb_min_godot": [
+        -0.82,
+        -0.002,
+        -0.55
+      ],
+      "bytes": 71952,
+      "description": "Lily basin lantern stand: water basin, lily pads and blooms, reed-stem hanging lantern",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "woven_reed_rug_set",
+      "tris": 656,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.662,
+        0.701,
+        1.708
+      ],
+      "aabb_min_godot": [
+        -1.367,
+        0.0,
+        -0.877
+      ],
+      "bytes": 54968,
+      "description": "Layered woven reed rugs with floor cushions, low tea tray and lantern",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "shell_chime_curtain",
+      "tris": 1372,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.55,
+        2.12,
+        0.701
+      ],
+      "aabb_min_godot": [
+        -1.275,
+        0.0,
+        -0.215
+      ],
+      "bytes": 132780,
+      "description": "Reed-frame doorway curtain of hanging shell strands (shells, not bells) with lanterns",
+      "kit": "willowmere_interiors"
+    },
+    {
+      "id": "marsh_trade_scale",
+      "tris": 1032,
+      "meshes": 1,
+      "materials": [
+        "WillowmereInteriorsVertex"
+      ],
+      "size_m": [
+        2.423,
+        2.11,
+        1.112
+      ],
+      "aabb_min_godot": [
+        -1.378,
+        0.0,
+        -0.45
+      ],
+      "bytes": 86236,
+      "description": "Marsh trade balance scale with shell pans, counterweights, blank tally sheet and goods basket (willow_reedmarket, willow_sedge_kiosk)",
+      "kit": "willowmere_interiors"
+    }
+  ]
+}

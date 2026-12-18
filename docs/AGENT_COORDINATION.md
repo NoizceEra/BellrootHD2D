@@ -12,15 +12,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
 
 ## Shared state (2026-12-18)
-- Main through #121. Story backlog next: after #38 (merged #115).
+- Main through #122 + this PR (willowmere_interiors kit, assets lane).
+  Story backlog next: after #40 (merged #119).
 - Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
   bell_tower_drought (#98), rootside_refuge (#99), chimecross_market (#101),
-  hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116).
+  hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
+  willowmere_interiors (this PR; interior kit batch 1, 12 props,
+  target rooms willow_reedmarket/archive/row_reed/row_heron/
+  quay_hut/sedge_kiosk — see docs/WILLOWMERE_INTERIORS_KIT.md).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
-  lebellia_archive (#114), northwatch (#117), chimecross_interiors
-  (ember/placement-chimecross-interiors-20261218, inside rooms).
-  Kit audit 2026-12-18: 21/31 kits, 233/353 props placed after
-  chimecross_interiors.
+  lebellia_archive (#114), northwatch (#117), chimecross_interiors (#121,
+  inside rooms).
+  Kit audit 2026-12-18: 21/32 kits, 233/365 props placed after
+  chimecross_interiors + willowmere_interiors (unplaced).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
@@ -54,3 +58,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   See docs/COLOR_AND_OPTIMIZATION.md. Foundry kits: colour is COLOR_0-only;
   scenery.mesh_of() assigns the shared vertex-colour material — new
   placement paths must do the same (or use lebellia_environment shader).
+
+## Interior queue (owner mandate 2026-12-18)
+- Area-specific interior kits/population at least every other assets
+  slice until all 83 rooms uniquely dressed; no generic copy-paste.
+- Done: chimecross_interiors placed (#121); willowmere_interiors
+  batch 1 built unplaced (this PR) for placement into the six
+  Willowmere rooms above. Inside audit: 63/83 (76%, see above).
