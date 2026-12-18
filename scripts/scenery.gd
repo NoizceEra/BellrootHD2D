@@ -35,6 +35,7 @@ func build(w: Node3D, important: Array) -> void:
 	_far_reaches()
 	_willowmere_story()
 	_lantern_chorling_placement()
+	_witness_regions()
 	_inner_heritage()
 
 ## Lantern/bell family (#62) + Chorling habitats (#63) placement, coordinator-serialized.
@@ -72,6 +73,37 @@ func _lantern_chorling_placement() -> void:
 	landmark("chorling_habitats/dewberry_feeding_bowl", Vector3(12, 0, 16), 1.1, -0.3, 0.7)
 	landmark("chorling_habitats/chorling_song_stones", Vector3(20, 0, 42), 1.15, 0.15, 0.0)
 	landmark("chorling_habitats/chorling_travel_cushion", Vector3(-12, 0, -18), 1.1, 0.4, 0.6)
+
+## Witness regions kit (#71, art/models/witness_regions, docs/WITNESS_REGIONS_KIT.md):
+## the five Chapter II optional witness regions (zones.gd LIST rects). Amber shrine
+## sits just north of the #73 speaking-scene point (137,23) between Ilex/Bram;
+## Glasswater pool beside its scene point (198,-26.5), reeds/buoy on the real
+## Biome.PONDS shores (184,-17) and (216,-14). Roads (z=+-36, cross x=140/200/260),
+## dungeon doors, waystones and creature spawns kept clear; tall pieces north of
+## their road or far enough south of the north road to never hide it; colliders
+## on landmarks only (shrine, forge, telescope, bell frame), scale 1.1-1.25.
+func _witness_regions() -> void:
+	# Amber Fields (x 110-170, z 0-50, road z~36-38, cross x~140-146)
+	landmark("witness_regions/amber_seed_shrine", Vector3(137, 0, 20.5), 1.25, 0.0, 1.1)
+	world._light(Vector3(137, 1.8, 21.5), Color("ffc98a"), 1.1, 4.5, false)
+	landmark("witness_regions/amber_grain_sheaf_cluster", Vector3(132.5, 0, 17.5), 1.15, 0.2, 0.0)
+	landmark("witness_regions/amber_grain_sheaf_cluster", Vector3(130.5, 0, 26.5), 1.1, -0.3, 0.0)
+	# Glasswater Shore (x 170-230, z -50-0, road z~-36, cross x~194-200)
+	landmark("witness_regions/glasswater_mirror_pool_rim", Vector3(200.5, 0, -24), 1.2, 0.1, 0.0)
+	landmark("witness_regions/glasswater_glass_reed_cluster", Vector3(188.5, 0, -14.5), 1.15, 0.2, 0.0)
+	landmark("witness_regions/glasswater_glass_reed_cluster", Vector3(211, 0, -11), 1.1, -0.25, 0.0)
+	landmark("witness_regions/glasswater_reflection_buoy", Vector3(184, 0, -17), 1.1, 0.3, 0.0)
+	# Emberdeep craft yard (x 170-230, z 0-50, road z~36-38, forge door 210,31)
+	_glowing("witness_regions/emberdeep_forge_heart", Vector3(186, 0, 14), Color("ff9a40"), 1.2, 5.0, 1.2, 1.1)
+	landmark("witness_regions/emberdeep_bellows_workbench", Vector3(191, 0, 17.5), 1.15, -0.2, 0.0)
+	landmark("witness_regions/emberdeep_ember_basket_cluster", Vector3(182, 0, 18), 1.15, 0.25, 0.0)
+	landmark("witness_regions/emberdeep_ember_basket_cluster", Vector3(183, 0, 9), 1.1, -0.15, 0.0)
+	# Starfall Heights (x 230-290, z -50-0, road z~-36, cross x~254-260)
+	landmark("witness_regions/starfall_fallen_star_shard", Vector3(250, 0, -15), 1.2, 0.15, 0.0)
+	landmark("witness_regions/starfall_observatory_telescope", Vector3(244, 0, -24), 1.2, -0.2, 0.8)
+	# The Silent Root clearing (x 230-290, z 0-50, road z~36-38, cross x~260-266)
+	landmark("witness_regions/silent_root_hushed_bell_frame", Vector3(248, 0, 14), 1.2, 0.1, 1.0)
+	landmark("witness_regions/silent_root_listening_bench", Vector3(252.5, 0, 17.5), 1.15, -0.15, 0.0)
 
 func mesh_of(id: String) -> Mesh:
 	if not meshes.has(id):
