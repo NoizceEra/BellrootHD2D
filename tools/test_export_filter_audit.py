@@ -177,6 +177,35 @@ class ExportFilterAudit(unittest.TestCase):
         self.assertEqual(result["shipped_audio_imports"]["files"], 1)
         self.assertEqual(result["shipped_audio_imports"]["missing"], 0)
 
+    def test_shipped_glb_missing_sidecar_fails(self):
+        _write(self.root, "art/royal_interiors/throne.glb")
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["shipped_glb_imports"]["missing"], 1)
+        self.assertTrue(any("throne.glb ships but has no tracked "
+                            ".import" in p
+                            for p in result["problems"]))
+
+    def test_shipped_glb_param_drift_fails(self):
+        _write(self.root, "art/royal_interiors/throne.glb")
+        _write(self.root, "art/royal_interiors/throne.glb.import",
+               b"meshes/generate_lods=false\n"
+               b"meshes/create_shadow_meshes=true\n"
+               b"animation/import=true\n")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("drifted from shipped-GLB" in p
+                            for p in result["problems"]))
+
+    def test_excluded_glb_needs_no_sidecar(self):
+        _write(self.root, "art/capital_species_3d/rat.glb")
+        cfg = (self.root / "export_presets.cfg").read_text()
+        cfg = cfg.replace('art/ambience/dead.ogg"',
+                          'art/ambience/dead.ogg, '
+                          'art/capital_species_3d/*"')
+        (self.root / "export_presets.cfg").write_text(cfg)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["shipped_glb_imports"]["files"], 0)
+
     def test_excluded_png_needs_no_sidecar(self):
         _write(self.root, "art/vfx/fire/brazier/extra.png")
         cfg = (self.root / "export_presets.cfg").read_text()
