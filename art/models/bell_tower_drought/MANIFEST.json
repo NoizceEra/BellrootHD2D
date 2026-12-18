@@ -1,0 +1,259 @@
+{
+  "kit": "bell_tower_drought",
+  "generator": "tools/build_bell_tower_drought.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "cracked_bell_frame_arch",
+      "tris": 1378,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        3.234,
+        3.379,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.617,
+        0.0,
+        -1.05
+      ],
+      "bytes": 116256,
+      "description": "Weathered empty bell frame arch: slate-footed posts, arched yoke, pulley and waiting rope loop, slate roof cheeks, twin lanterns, first puddle (no bell, no cause shown)",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "parched_warden_perch_ring",
+      "tris": 1250,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.758,
+        3.2,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.379,
+        0.0,
+        -1.0
+      ],
+      "bytes": 103724,
+      "description": "Parched Warden perch ring: tall lookout post, wide open straw-tucked perch ring, blank banner, lantern and a bucket of returning rain",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "drought_cracked_field_patch",
+      "tris": 1052,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        3.138,
+        1.71,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.569,
+        0.0,
+        -1.1
+      ],
+      "bytes": 89896,
+      "description": "Drought-cracked field patch: tilted parched plates, bowed dry stalks, blank marker board with empty bucket, first green corner and puddle",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "rain_return_puddle_basin",
+      "tris": 1300,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.937,
+        1.608,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.51,
+        0.0,
+        -1.15
+      ],
+      "bytes": 106576,
+      "description": "Rain-return puddle basin: slate-rimmed basin of rippling rain water fed by a drip spout, moss creeping back, full bucket and sprouts",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "resonance_mark_stone",
+      "tris": 1172,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.473,
+        2.73,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.236,
+        0.0,
+        -0.95
+      ],
+      "bytes": 95936,
+      "description": "Resonance mark stone: standing stone with plain concentric brass/teal resonance rings and warm centre, smaller echo stones, lantern and puddle",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "cloudsilver_ingot_cradle",
+      "tris": 1008,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.574,
+        1.127,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.29,
+        0.0,
+        -0.95
+      ],
+      "bytes": 79908,
+      "description": "Cloudsilver ingot cradle: tiered rack of pale tapered ingots with bright tops, lantern and rain bucket",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "resonant_wood_log_rack",
+      "tris": 1426,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.853,
+        1.531,
+        2.016
+      ],
+      "aabb_min_godot": [
+        -1.427,
+        0.0,
+        -1.0
+      ],
+      "bytes": 112424,
+      "description": "Resonant-wood log rack: stacked logs with ringed end grain, one log raised on trestles with a resting mallet",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "sluice_wheel_stand",
+      "tris": 1192,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.758,
+        2.503,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.379,
+        0.0,
+        -1.0
+      ],
+      "bytes": 98176,
+      "description": "Tower-arena sluice wheel stand: spoked paddle wheel with crank over a narrow rain channel, drips and lantern",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "dry_well_bucket",
+      "tris": 1362,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.642,
+        2.024,
+        2.003
+      ],
+      "aabb_min_godot": [
+        -1.358,
+        0.0,
+        -1.003
+      ],
+      "bytes": 112816,
+      "description": "Dry well with windlass and empty bucket resting on the rim, blank board, lantern and the first puddle at its foot",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "first_rain_barrel",
+      "tris": 1468,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.741,
+        2.238,
+        2.045
+      ],
+      "aabb_min_godot": [
+        -1.41,
+        0.0,
+        -1.0
+      ],
+      "bytes": 114752,
+      "description": "First-rain barrel under a gutter spout with falling droplets, second lidded barrel, full bucket, ladle and cups of rain",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "bell_rope_coil_post",
+      "tris": 1386,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.476,
+        2.47,
+        1.966
+      ],
+      "aabb_min_godot": [
+        -1.236,
+        0.0,
+        -0.95
+      ],
+      "bytes": 110396,
+      "description": "Bell-rope coil post: stout post with cross arm, pulley, hand loop and tassel, spare rope coils stacked at its foot, blank board",
+      "kit": "bell_tower_drought"
+    },
+    {
+      "id": "chorling_drizzlet_perch_basin",
+      "tris": 1328,
+      "meshes": 1,
+      "materials": [
+        "BellTowerDroughtVertex"
+      ],
+      "size_m": [
+        2.758,
+        2.08,
+        2.079
+      ],
+      "aabb_min_godot": [
+        -1.379,
+        0.0,
+        -1.0
+      ],
+      "bytes": 113792,
+      "description": "Open Chorling drizzlet perch (branch, swing, berry dish) over a shallow rippling drizzle basin, never caged",
+      "kit": "bell_tower_drought"
+    }
+  ]
+}
