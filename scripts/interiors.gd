@@ -1106,6 +1106,8 @@ static func _room(world: Node, id: String) -> void:
 	preload("res://scripts/willowmere_interior_props.gd").build(world,id,c)
 	preload("res://scripts/cloudgrove_interior_props.gd").build(world,id,c)
 	preload("res://scripts/lodge_interior_props.gd").build(world,id,c)
+	preload("res://scripts/cloudgrove_b2_interior_props.gd").build(world,id,c)
+	preload("res://scripts/sunleaf_interior_props.gd").build(world,id,c)
 	if LIST[id].get("capital_local",false):_capital_room(world,id,c)
 	if LIST[id].get("hinterland_local",false):
 		preload("res://scripts/hinterland_architecture.gd").room_details(world,id,c)

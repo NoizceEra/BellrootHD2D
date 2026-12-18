@@ -3,10 +3,11 @@
 12 low-poly GLB interior props in `art/models/cloudgrove_interiors_b2/`,
 for the Cloudgrove guild / reeve / netmender rooms (coordination queue
 in `docs/AGENT_COORDINATION.md`), following batch 1
-(`docs/CLOUDGROVE_INTERIORS_KIT.md`). Ships UNPLACED for the placement
-lane: no scenery/interior edits in this change (streamed with the room
-when placed, shared vertex-colour material via scenery.mesh_of(), no
-new lights, colliders only where a prop blocks). Not owner art approval.
+(`docs/CLOUDGROVE_INTERIORS_KIT.md`). PLACED 2026-12-18 by the placement lane
+(scripts/cloudgrove_b2_interior_props.gd, streamed with the room,
+shared vertex-colour material, no new lights, colliders only where
+a prop blocks; smoke tools/interiors_finale_placement_smoke.gd
+535/0). Not owner art approval.
 
 ## Target rooms (placement guidance)
 - Guild room: `guild_charter_table` (centrepiece; keep a walk ring

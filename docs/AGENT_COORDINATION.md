@@ -12,9 +12,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
 
 ## Shared state (2026-12-18)
-- Main through #141 (cloudgrove_interiors_b2 kit) + this PR (eastern_waystation
-  placement). Story backlog: #43 Rowan merged (#139); next unnamed.
-- lodge_interiors kit built AND placed in-room (this PR): 12 props,
+- Main through #150 (lodge_interiors) + this PR (interiors finale).
+  Story backlog: #44 Wren letter merged (#144), bridge defence
+  #41 merged (#145); next unnamed.
+- lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
   specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
   pulled kit avg bytes back under the ratchet ledger max.
@@ -22,19 +23,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   rootside_refuge (#99), chimecross_market (#101),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
   open_sky_bridge (#129, 12 props unplaced),
-  wren_epilogue (#140, 12 props unplaced),
-  cloudgrove_interiors_b2 (#141, 12 props unplaced),
-  sunleaf_satellites (this PR, 12 props unplaced for
-  sunleaf_tailor/reedwatch_house/amber_seedbank + 3 rootways).
+  wren_epilogue (#140, 12 props unplaced).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
   willowmere_interiors (#133, inside 6 rooms, 2 props each),
   cloudgrove_interiors (#138, inside 9 rooms),
-  lodge_interiors (this PR, inside 6 lodge rooms, 2 props each),
-  eastern_waystation (this PR, Windgrass SE terrace + north roadside).
-  Kit audit 2026-12-18: 25/38 kits, 281/437 props placed (64%) after
-  sunleaf_satellites built (unplaced).
+  lodge_interiors (#150, inside 6 lodge rooms, 2 props each),
+  eastern_waystation (#143, Windgrass SE terrace + north roadside),
+  cloudgrove_interiors_b2 + sunleaf_satellites (this PR, 24 props
+  inside the final 9 rooms).
+  Kit audit 2026-12-18: 317/449 props placed (71%).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
@@ -89,10 +88,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   placed inside the six Willowmere rooms (#133);
   cloudgrove_interiors batch 1 placed (#138) in nine Cloudgrove
   early sky rooms (guild/reeve/netmender batch 2 kit merged #141).
-  sunleaf_satellites (this PR) built for sunleaf_tailor/
-  reedwatch_house/amber_seedbank + bramble/sky/fen rootways.
-  Inside audit: 74/83 (89%) until both kits placed (then 83/83).
-  Next placement: interior kits b2 + sunleaf_satellites in rooms.
+  sunleaf_satellites built for sunleaf_tailor/reedwatch_house/
+  amber_seedbank + bramble/sky/fen rootways; batch 2 +
+  sunleaf_satellites placed this PR. Inside audit: 83/83 (100%).
+  Next placement: exterior queue, alternating thin-room enrichment.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
