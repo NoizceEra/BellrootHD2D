@@ -4,11 +4,14 @@
 area-specific owl sky/academy dressing (interiors mandate, owner
 2026-12-18) — distinct from the Chimecross frog inn kit, the Willowmere
 turtle marsh kit, and generic furniture. Built by Ember assets lane
-(owner blanket authority 2026-12-18). Ships UNPLACED for the placement
-lane: no scenery/interior edits in this change (C04.7/C04.8 — streamed
-with the room when placed, shared vertex-colour material via
-scenery.mesh_of(), no new lights, colliders only where a prop blocks).
-Not owner art approval. Inside audit stays 63/83 until placement.
+(owner blanket authority 2026-12-18). Built unplaced; PLACED
+2026-12-18 by the placement lane via
+`scripts/cloudgrove_interior_props.gd` (hook in Interiors._room):
+all 12 props inside their 9 target rooms below, streamed with the
+room, shared vertex-colour material, shadow off, no new lights,
+colliders on large furniture only (C04.7/C04.8). Skyhall dais sits
+on the existing hall platform at scale 0.8, lift 0.3. Not owner art
+approval. Inside audit after placement: 74/83 uniquely dressed.
 
 ## Target rooms (placement queue)
 - `perch` (The Perch Inn): perch_inn_counter, perch_roost_bunk.
