@@ -20,7 +20,7 @@ func _init() -> void:
 		print("underroot_vault_contract_smoke: %d checks, 0 failures" % checks)
 	else:
 		push_error("underroot_vault_contract_smoke: %d failure(s)" % failures)
-	quit(failures)
+	quit(1 if failures else 0)
 
 
 func _complete_memory() -> Dictionary:

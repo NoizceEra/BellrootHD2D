@@ -9,8 +9,11 @@ player profile or a shared world.
 Result classification (exit codes are the contract; output is a cross-check):
   PASS    exit 0 and no FAIL / SCRIPT ERROR / "failures: N>0" in output
   SKIP    exit 2 (the smokes' environmental gate, e.g. a missing fixture or
-          an unset QA root) -- reported, never silently counted as a pass
-  FAIL    any other exit, or failure markers despite exit 0
+          an unset QA root) with no failure markers in output -- reported,
+          never silently counted as a pass. Failure markers win over exit 2:
+          a smoke that quit(failures) with exactly 2 failures used to land
+          here and the run still exited 0.
+  FAIL    any other exit, or failure markers despite exit 0/2
   TIMEOUT exceeded --timeout; counts as a failure unless --timeout-ok
 
 Usage:
@@ -33,7 +36,11 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FAIL_RE = re.compile(r"SCRIPT ERROR|^FAIL|FAIL:|failures:\s*[1-9]", re.M)
+# Failure markers as the smokes actually print them: "FAIL ...", "X_FAIL:",
+# "failures: 2", "2 failure(s)", "FAILURES 2". "0 failures" must not match.
+FAIL_RE = re.compile(
+    r"SCRIPT ERROR|^FAIL|_FAIL\b|FAIL:|failures?:\s*[1-9]|[1-9]\d* failure\(s\)"
+    r"|FAILURES?\s+[1-9]", re.M)
 RESULT_RE = re.compile(r"PASS|FAIL|failures")
 
 
@@ -45,9 +52,11 @@ def discover(patterns):
 
 
 def classify(code, text):
+    if FAIL_RE.search(text):
+        return "FAIL"
     if code == 2:
         return "SKIP"
-    if code == 0 and not FAIL_RE.search(text):
+    if code == 0:
         return "PASS"
     return "FAIL"
 

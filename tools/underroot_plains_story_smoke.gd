@@ -21,7 +21,7 @@ func _init() -> void:
 		print("underroot_plains_story_smoke: %d checks, 0 failures" % checks)
 	else:
 		push_error("underroot_plains_story_smoke: %d failure(s)" % failures)
-	quit(failures)
+	quit(1 if failures else 0)
 
 
 func _check(condition: bool, message: String) -> void:
