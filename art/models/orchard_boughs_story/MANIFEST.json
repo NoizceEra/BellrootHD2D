@@ -1,0 +1,249 @@
+{
+  "kit": "orchard_boughs_story",
+  "generator": "tools/build_orchard_boughs_story.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "harvest_ladder_cart",
+      "tris": 1164,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        3.277,
+        2.677,
+        1.399
+      ],
+      "aabb_min_godot": [
+        -1.709,
+        -0.005,
+        -0.7
+      ],
+      "bytes": 101592,
+      "description": "Two-wheel harvest cart with leaning ladder, apple crate and basket",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 122564
+    },
+    {
+      "id": "wind_chime_post",
+      "tris": 932,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        1.879,
+        2.782,
+        1.233
+      ],
+      "aabb_min_godot": [
+        -0.879,
+        -0.01,
+        -0.42
+      ],
+      "bytes": 81100,
+      "description": "Wind chime post with brass tubes, clapper disc and streamer tails",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 97828
+    },
+    {
+      "id": "cider_press",
+      "tris": 1460,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        2.457,
+        2.265,
+        1.726
+      ],
+      "aabb_min_godot": [
+        -1.4,
+        0.0,
+        -0.641
+      ],
+      "bytes": 123064,
+      "description": "Screw cider press with pomace basket, juice spout and cider barrel",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 148420
+    },
+    {
+      "id": "fruit_crate_cluster",
+      "tris": 1412,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        3.175,
+        1.365,
+        2.017
+      ],
+      "aabb_min_godot": [
+        -1.565,
+        -0.01,
+        -0.697
+      ],
+      "bytes": 127348,
+      "description": "Baked fruit crate cluster with hand truck and chalk tally board",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 153712
+    },
+    {
+      "id": "streamer_pole_set",
+      "tris": 1136,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        3.75,
+        3.1,
+        1.732
+      ],
+      "aabb_min_godot": [
+        -1.35,
+        -0.01,
+        -0.65
+      ],
+      "bytes": 99696,
+      "description": "Three streamer poles, ribbons streaming downwind, blossom garland",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 120284
+    },
+    {
+      "id": "grafting_bench",
+      "tris": 1446,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        2.057,
+        2.314,
+        1.019
+      ],
+      "aabb_min_godot": [
+        -1.057,
+        0.0,
+        -0.475
+      ],
+      "bytes": 127508,
+      "description": "Grafter's bench with potted grafts, twine, wax pot and shears",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 153868
+    },
+    {
+      "id": "orchard_bell_post",
+      "tris": 1168,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        2.439,
+        2.967,
+        1.567
+      ],
+      "aabb_min_godot": [
+        -1.21,
+        -0.01,
+        -0.647
+      ],
+      "bytes": 103992,
+      "description": "Orchard harvest bell post with wind vane and lanterns",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 125492
+    },
+    {
+      "id": "kind_scarecrow",
+      "tris": 1204,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        2.563,
+        2.658,
+        1.483
+      ],
+      "aabb_min_godot": [
+        -1.282,
+        0.0,
+        -0.62
+      ],
+      "bytes": 107924,
+      "description": "Kind pumpkin-headed scarecrow with a bird perched unafraid",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 130256
+    },
+    {
+      "id": "harvest_basket_cluster",
+      "tris": 1466,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        2.598,
+        0.995,
+        2.383
+      ],
+      "aabb_min_godot": [
+        -1.316,
+        -0.01,
+        -1.292
+      ],
+      "bytes": 128472,
+      "description": "Harvest baskets, one tipped with apples spilled downwind",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 155012
+    },
+    {
+      "id": "windbent_sapling",
+      "tris": 1260,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        3.477,
+        3.261,
+        2.013
+      ],
+      "aabb_min_godot": [
+        -1.081,
+        -0.003,
+        -0.85
+      ],
+      "bytes": 121280,
+      "description": "Wind-bent orchard sapling, canopy and apples leaning downwind",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 146500
+    },
+    {
+      "id": "chorling_blossom_perch",
+      "tris": 1472,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsStoryVertex"
+      ],
+      "size_m": [
+        3.189,
+        2.964,
+        2.013
+      ],
+      "aabb_min_godot": [
+        -1.439,
+        -0.01,
+        -0.9
+      ],
+      "bytes": 143000,
+      "description": "Open blossom bough perch for Chorlings, never caged",
+      "kit": "orchard_boughs_story",
+      "bytes_before_prune": 172764
+    }
+  ]
+}
