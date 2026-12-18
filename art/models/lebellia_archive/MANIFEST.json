@@ -1,0 +1,271 @@
+{
+  "kit": "lebellia_archive",
+  "generator": "tools/build_lebellia_archive.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "archive_ledger_shelf",
+      "tris": 1264,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        2.586,
+        2.961,
+        1.0
+      ],
+      "aabb_min_godot": [
+        -1.293,
+        0.0,
+        -0.5
+      ],
+      "bytes": 102500,
+      "description": "Tall archive ledger shelf with coloured ledger spines (blank bands), flat ledgers, shelf lantern and ladder rail",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 123552
+    },
+    {
+      "id": "rolling_ladder",
+      "tris": 712,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        1.5,
+        2.673,
+        1.5
+      ],
+      "aabb_min_godot": [
+        -0.75,
+        0.0,
+        -0.75
+      ],
+      "bytes": 56748,
+      "description": "Rolling archive ladder with treads, brass wheels and top rollers, ledger left on a tread",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 68372
+    },
+    {
+      "id": "luma_reading_desk_lamp",
+      "tris": 684,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        2.4,
+        1.853,
+        1.845
+      ],
+      "aabb_min_godot": [
+        -1.2,
+        -0.0,
+        -0.8
+      ],
+      "bytes": 54656,
+      "description": "Luma's reading desk: open blank ledger on a sloped rest, brass lamp, ink pot and cushioned chair",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 65832
+    },
+    {
+      "id": "ledger_leaf_display_case",
+      "tris": 640,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        1.766,
+        1.511,
+        1.403
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.7
+      ],
+      "bytes": 54660,
+      "description": "Sealed ledger-leaf display case on a pedestal: plain blank leaf under a tinted cover, wax seal and blank plaque (no readable content)",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 65904
+    },
+    {
+      "id": "map_tube_rack",
+      "tris": 1100,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        2.205,
+        1.645,
+        1.2
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        -0.0,
+        -0.6
+      ],
+      "bytes": 85644,
+      "description": "Map tube rack with coloured tubes and blank tags, blank map sheet weighted on top",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 103160
+    },
+    {
+      "id": "ink_quill_side_table",
+      "tris": 840,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        1.4,
+        1.844,
+        1.3
+      ],
+      "aabb_min_godot": [
+        -0.7,
+        0.0,
+        -0.65
+      ],
+      "bytes": 65212,
+      "description": "Round ink-and-quill side table with ink pots, quill jar, blank leaves and a ledger below",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 78532
+    },
+    {
+      "id": "archive_step_stool",
+      "tris": 608,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        1.6,
+        1.44,
+        1.4
+      ],
+      "aabb_min_godot": [
+        -0.8,
+        0.0,
+        -0.7
+      ],
+      "bytes": 50420,
+      "description": "Three-step archive stool with carpet runners, hand rails, ledger and brass spectacles",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 60768
+    },
+    {
+      "id": "ward_record_pigeonholes",
+      "tris": 1488,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        2.4,
+        2.35,
+        1.295
+      ],
+      "aabb_min_godot": [
+        -1.2,
+        0.0,
+        -0.55
+      ],
+      "bytes": 116344,
+      "description": "Ward record pigeonholes: 12 unlabelled cubbies with scrolls, letter bundles and ward ledgers",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 140160
+    },
+    {
+      "id": "reading_bench_cushions",
+      "tris": 792,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        3.089,
+        1.4,
+        1.798
+      ],
+      "aabb_min_godot": [
+        -1.4,
+        0.0,
+        -0.75
+      ],
+      "bytes": 68944,
+      "description": "Reading bench with cushions, folded blanket, open blank book, floor cushions and book stack",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 83164
+    },
+    {
+      "id": "brass_archive_core_stand",
+      "tris": 984,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        1.62,
+        1.788,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.8,
+        0.0,
+        -0.8
+      ],
+      "bytes": 84152,
+      "description": "Plain brass archive core stand: open cradle ring holding a plain unmarked warm core, blank plaque",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 101492
+    },
+    {
+      "id": "quiet_reading_lantern_stand",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        1.5,
+        2.002,
+        1.57
+      ],
+      "aabb_min_godot": [
+        -0.75,
+        0.0,
+        -0.75
+      ],
+      "bytes": 70032,
+      "description": "Quiet reading lantern stand with teal shade, counterweight hand bell and book rest",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 84428
+    },
+    {
+      "id": "chorling_perch_archive_window",
+      "tris": 1132,
+      "meshes": 1,
+      "materials": [
+        "LebelliaArchiveVertex"
+      ],
+      "size_m": [
+        2.3,
+        2.7,
+        1.54
+      ],
+      "aabb_min_godot": [
+        -1.15,
+        0.0,
+        -0.7
+      ],
+      "bytes": 98732,
+      "description": "Open Chorling perch (branch, swing, dewberry dish) by the warm archive window, never caged",
+      "kit": "lebellia_archive",
+      "bytes_before_prune": 119112
+    }
+  ]
+}
