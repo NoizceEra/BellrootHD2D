@@ -2290,6 +2290,8 @@ func quest_info() -> Array:
 						if not rat_post_objective.is_empty():return rat_post_objective
 						var rook_objective:Array=preload("res://scripts/lebellia_rook.gd").objective(f)
 						if not rook_objective.is_empty():return rook_objective
+					var northwatch_objective:Array=preload("res://scripts/lebellia_northwatch.gd").objective(f)
+					if not northwatch_objective.is_empty():return northwatch_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2443,6 +2445,8 @@ func nearby_prompt() -> String:
 	if rat_post_prompt!="":return rat_post_prompt
 	var rook_prompt:String=preload("res://scripts/lebellia_rook.gd").prompt(self)
 	if rook_prompt!="":return rook_prompt
+	var northwatch_prompt:String=preload("res://scripts/lebellia_northwatch.gd").prompt(self)
+	if northwatch_prompt!="":return northwatch_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2562,6 +2566,7 @@ func interact() -> void:
 	if preload("res://scripts/lebellia_ledger.gd").interact(self):return
 	if preload("res://scripts/lebellia_rat_post.gd").interact(self):return
 	if preload("res://scripts/lebellia_rook.gd").interact(self):return
+	if preload("res://scripts/lebellia_northwatch.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
