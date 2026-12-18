@@ -26,7 +26,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
   next assets slice: Cloudgrove trio aether_windhouse/
   starweft_lens/nimbus_camp.
 - Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
-  rootside_refuge (#99), chimecross_market (#101),
+  rootside_refuge (#99),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
   open_sky_bridge (#129, 12 props unplaced),
   wren_epilogue (#140, 12 props unplaced).
@@ -39,7 +39,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   eastern_waystation (#143, Windgrass SE terrace + north roadside),
   cloudgrove_interiors_b2 + sunleaf_satellites (this PR, 24 props
   inside the final 9 rooms).
-  Kit audit 2026-12-18: 329/461 props placed (71%, after hinterland batch 1).
+  chimecross_market placed (12 props, village market green +
+  north garden wall). Kit audit 2026-12-18: 341/461 props placed
+  (74%, after hinterland batch 1 + chimecross_market).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
