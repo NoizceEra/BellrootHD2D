@@ -1,9 +1,16 @@
 # Lebellia post-tunnel story kit
 
 11 low-poly GLB props in `art/models/lebellia_post/`. Built by the Bellroot Asset
-Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placement in
-`scripts/scenery.gd` is pending the foundry coordinator (this kit ships unplaced;
-no scenery edits in this change). Not owner art approval.
+Foundry (autonomous asset cycle, owner-approved 2026-12-17). Placed
+2026-12-18 by `scripts/lebellia_post_props.gd`, streamed with the capital
+from `lebellia.gd` build_steps (11 draw calls only while Lebellia is loaded):
+sorting table + sender-less rack by the rat-post prompt, mail sacks on the
+posthouse east flank, gate dressing over the arrival walk, twelve-wards
+signpost at the x=19/z=18 crossroads, council benches east of the charter
+forecourt, ledger shelf in the archive corridor, charter stones + tunnel
+lantern on the South Commons, parcel scale at the Caravan Exchange, Chorling
+perch in the Hearth Quarter. Roads/camera line and prompt points kept clear,
+colliders on landmarks only. Not owner art approval.
 
 ## Lore served
 - Chapter III The Charter (Lebellia, 12 wards): rats carry all news through the post
@@ -56,11 +63,11 @@ Regenerate (then re-run prune): `blender --background --factory-startup --python
 | `lebellia_post/parcel_scale_counter` | Parcel counter with balance scale, honest weights and waybills | 1216 | 2.6 x 1.849 x 2.6 | 123932 → 102768 |
 | `lebellia_post/chorling_tunnel_lamp_perch` | Open tunnel-lamp perch for a Chorling, dewberries, never caged | 968 | 2.1 x 2.46 x 2.1 | 114164 → 94504 |
 
-`art/models/lebellia_post/MANIFEST.json` is authoritative. Placement guidance
-for the coordinator: gate/charter/archive are landmarks (colliders on landmarks
-only, off the road and camera line), post furniture clusters near tunnel mouths and
-the council/archive doors, signpost at a ward crossroads, scale 1.0–1.2. Glow is
-vertex colour, not emission.
+`art/models/lebellia_post/MANIFEST.json` is authoritative. Placement followed
+the coordinator guidance: gate/charter/archive landmarks (colliders on
+landmarks only, off the road and camera line), post furniture near tunnel
+mouths and the council/archive doors, signpost at a ward crossroads, scale
+1.0–1.15. Glow is vertex colour, not emission.
 
 ## Verification
 `tools/lebellia_post_assets_smoke.gd` loads every GLB in the manifest and checks

@@ -12,9 +12,11 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
 
 ## Shared state (2026-12-18)
-- Main through #90. Story backlog next: #31 Rook offers the map.
-- Placement queue: icons (in flight), lebellia_post, lebellia_charter,
-  lebellia_archive, northwatch, chimecross_interiors, wardrobe, vfx.
+- Main through #100. Story backlog next: after #33 lift (merged #100).
+- Placement queue: lebellia_archive, northwatch, chimecross_interiors,
+  wardrobe, vfx, plains_outerwatch, underroot_brass, bell_tower_drought (#98),
+  rootside_refuge (#99). Placed: icons (#96),
+  lebellia_charter (#93), lebellia_post (ember/placement-lebellia-post).
 - PR #44 may duplicate lebellia_archive kit — check before merging.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
 - Every wave reports to owner with pictures + % board. Target 120%.
