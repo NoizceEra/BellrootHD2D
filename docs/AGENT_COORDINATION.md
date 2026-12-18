@@ -12,21 +12,22 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
 
 ## Shared state (2026-12-18)
-- Main through #133 + this PR (cloudgrove_interiors kit, assets
-  lane). Story backlog next: after #42 lift-up (Ch IV ending image;
-  Ch V Rowan next).
+- Main through #141 (cloudgrove_interiors_b2 kit) + this PR (eastern_waystation
+  placement). Story backlog: #43 Rowan merged (#139); next unnamed.
 - Placement queue: wardrobe, vfx, plains_outerwatch, underroot_brass,
   rootside_refuge (#99), chimecross_market (#101),
   hollow_hand (#109), lumenwater_silt (#110), four_bells_homecoming (#116),
-  eastern_waystation (#125, 12 props unplaced),
-  open_sky_bridge (#129, 12 props unplaced).
+  open_sky_bridge (#129, 12 props unplaced),
+  wren_epilogue (#140, 12 props unplaced),
+  cloudgrove_interiors_b2 (#141, 12 props unplaced, interiors next).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
   willowmere_interiors (#133, inside 6 rooms, 2 props each),
-  cloudgrove_interiors (this PR, inside 9 rooms).
-  Kit audit 2026-12-18: 24/35 kits, 269/401 props placed after
-  cloudgrove_interiors placed.
+  cloudgrove_interiors (#138, inside 9 rooms),
+  eastern_waystation (this PR, Windgrass SE terrace + north roadside).
+  Kit audit 2026-12-18: 25/37 kits, 281/425 props placed (66%) after
+  eastern_waystation placed (wren #140 + cloudgrove b2 #141 in totals).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
@@ -76,12 +77,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   slice until all 83 rooms uniquely dressed; no generic copy-paste.
 - Done: chimecross_interiors placed (#121); willowmere_interiors
   placed inside the six Willowmere rooms (#133);
-  cloudgrove_interiors batch 1 placed (this PR) in nine Cloudgrove
-  early sky rooms (guild/reeve/netmender still need a batch 2).
-  Inside audit: 74/83 (89%). Next interior assets slice:
-  sunleaf_tailor or cloudgrove batch 2 (guild/reeve/netmender);
-  next placement: exterior kit (eastern_waystation/open_sky_bridge)
-  or batch 2 rooms when built.
+  cloudgrove_interiors batch 1 placed (#138) in nine Cloudgrove
+  early sky rooms (guild/reeve/netmender batch 2 kit merged #141).
+  Inside audit: 74/83 (89%, unchanged by this exterior slice).
+  Next interior slice: cloudgrove batch 2 rooms (guild/reeve/netmender)
+  (guild/reeve/netmender), then sunleaf_tailor / lodge satellites /
+  rootways 3. Next placement: interior batch 2 (alternate rule).
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
