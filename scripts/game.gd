@@ -2235,6 +2235,8 @@ func quest_info() -> Array:
 			if not court_objective.is_empty():return court_objective
 			var rowan_objective:Array=preload("res://scripts/plains_rowan_companion.gd").objective(flags)
 			if not rowan_objective.is_empty():return rowan_objective
+			var bridge_objective:Array=preload("res://scripts/plains_bridge_defence.gd").objective(flags)
+			if not bridge_objective.is_empty():return bridge_objective
 			var wren_objective:Array=preload("res://scripts/chimecross_wren_letter.gd").objective(flags)
 			if not wren_objective.is_empty():return wren_objective
 			if windgrass_allowed():return ["Chapter V — The Great Plains","Follow the road into Windgrass Reach",wind.FRONTIER_EXIT]
@@ -2499,6 +2501,8 @@ func nearby_prompt() -> String:
 	if court_prompt!="":return court_prompt
 	var rowan_prompt:String=preload("res://scripts/plains_rowan_companion.gd").prompt(self)
 	if rowan_prompt!="":return rowan_prompt
+	var bridge_prompt:String=preload("res://scripts/plains_bridge_defence.gd").prompt(self)
+	if bridge_prompt!="":return bridge_prompt
 	var wren_prompt:String=preload("res://scripts/chimecross_wren_letter.gd").prompt(self)
 	if wren_prompt!="":return wren_prompt
 	var lift_up_prompt:String=preload("res://scripts/underroot_lift_up.gd").prompt(self)
@@ -2601,6 +2605,7 @@ func interact() -> void:
 		return
 	if preload("res://scripts/plains_court_proof.gd").interact(self):return
 	if preload("res://scripts/plains_rowan_companion.gd").interact(self):return
+	if preload("res://scripts/plains_bridge_defence.gd").interact(self):return
 	if preload("res://scripts/chimecross_wren_letter.gd").interact(self):return
 	if preload("res://scripts/plains_waystation_lantern.gd").interact(self):return
 	if underroot_interact():return
