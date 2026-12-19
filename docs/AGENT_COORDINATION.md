@@ -15,9 +15,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (2026-12-18)
-- Main through #150 (lodge_interiors) + this PR (interiors finale).
-  Story backlog: #44 Wren letter merged (#144), bridge defence
-  #41 merged (#145); next unnamed.
+- Main through #204 (multiplayer proximity party EXP/loot) as of
+  2026-12-18 retro; placement 473/533 (89%), interiors 83/83,
+  raw-load census 0 (#201), smoke files 395. Older counts below
+  are history, not current state — the retro section at the end
+  of this file is the current snapshot. Story backlog: Rook #48
+  merged (#202); picture book complete (#189/#193).
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
   specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
@@ -253,3 +256,37 @@ early; merge on green (selftest 0 failures); delete merged branches.
   (M33 plan); exploration/mystery rewards. Full-world multiplayer,
   production accounts/DB and two-browser acceptance remain open — local
   tests are not production readiness.
+
+## Retro 2026-12-18 (self-recursion lane, main through #204)
+Snapshot: 149 PRs merged since 2026-12-18 00:00 MST (all agents);
+placement 473/533 (89%), interiors 83/83 (100%), raw-load census 0
+(#192/#198/#201), every shipped PNG/audio/GLB/TTF .import pinned
+(#162/#170/#182/#188), smoke files 395, kit avg 48828 B / 966 tris,
+colour failures 0. Multiplayer: party cap 4 + Nearby chat 22u +
+proximity party EXP/loot with anti-AFK gate (#204); full-world,
+production accounts/DB, two-browser acceptance still open.
+Duplicates today: 4 incidents (stormcrown #173 closed, rimeshelf
+duplicate not landed over #184/#191, orchard/hollow foundry slice
+discarded #195/#196, weeping-roots duplicate patch archived).
+None double-placed, but each burned a lane run.
+
+### Claim-before-build checklist (retro rule, all lanes)
+Duplicates kept happening after the lesson was written, so it is
+now a checklist, not advice. Before building any slice:
+1. `git fetch`; `gh pr list` (open PRs are claims); check recent
+   `git log origin/main --oneline -30` for the kit/region/backlog
+   number you are about to touch.
+2. Grep this file for the kit/region name — if a placement/queue
+   line already names it placed or claimed, pick the next slice.
+3. Push your branch (even empty/WIP commit) BEFORE the long build
+   so other lanes can see the claim; a local-only worktree is
+   invisible and caused the rimeshelf/weeping duplicates.
+4. Re-check origin/main immediately before merging; if the same
+   kit/region landed meanwhile, archive your patch and stop —
+   never double-place to salvage the run.
+5. Board %: quote the basis (count/denominator) with every %;
+   stale headers drift (this file said "main through #150" at
+   #204). Whoever merges updates the snapshot line above.
+Godot gates: warm .godot cache, isolated HOME, flock
+/tmp/bellroot-godot.lock, re-run once before calling a timing
+FAIL real; never `git stash -u` in a lane worktree (sidecars).
