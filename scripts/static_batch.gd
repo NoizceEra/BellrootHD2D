@@ -432,12 +432,24 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 ## BaseMaterial3D only, no overrides, layers==1; animated pieces
 ## opt out with meta (waterwheel holder, float_rock) since a joined
 ## piece can no longer move on its own.
+##
+## Material-fingerprint grouping (placement 2026-12-19 08:15): the
+## group key was the material's instance id, so identical materials
+## owned by different prop types never joined — every kit ships its
+## own vertex-colour material resource and merged_prop_mesh bakes a
+## per-prop duplicate, all property-identical. Surfaces now group
+## by full material fingerprint (every stored property incl.
+## albedo/emission/energy; textures and next_pass by identity, so
+## emissive-atlas surfaces with different atlases stay separate),
+## and shadow-on groups also key cast_shadow (ON vs DOUBLE_SIDED
+## previously baked into whichever mode seeded the group).
 const LANDMARK_CELL := 16.0
 const ARRAYMESH_CLUSTER_RADIUS := 10.0  # shadow-on proximity cluster
 
 static func join_kit_landmarks(parent: Node, first := 0) -> int:
 	var groups := {}
 	var shadow_groups := {}
+	var prints := {}
 	var pieces: Array[MeshInstance3D] = []
 	# [node, transform from parent] — descend plain unnamed holders
 	# only, exactly like cull_unmerged; named/meta/grouped/scripted
@@ -496,21 +508,23 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 			continue
 		pieces.append(piece)
 		for s in mesh.get_surface_count():
+			var material := mesh.surface_get_material(s) as BaseMaterial3D
+			var print_key := _join_material_key(material, prints)
 			if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				var cell := Vector2i(floori(place.origin.x / LANDMARK_CELL),
 					floori(place.origin.z / LANDMARK_CELL))
-				var key := [cell, mesh.surface_get_material(s).get_instance_id()]
+				var key := [cell, print_key]
 				if not groups.has(key):
 					groups[key] = {"cell": cell, "cell_size": LANDMARK_CELL,
-						"material": mesh.surface_get_material(s),
+						"material": material,
 						"cast_shadow": piece.cast_shadow,
 						"entries": [], "pieces": {}}
 				groups[key].entries.append([piece, s, place])
 				groups[key].pieces[piece.get_instance_id()] = piece
 			else:
-				var key := mesh.surface_get_material(s).get_instance_id()
+				var key := print_key + "|shadow:" + str(piece.cast_shadow)
 				if not shadow_groups.has(key):
-					shadow_groups[key] = {"material": mesh.surface_get_material(s),
+					shadow_groups[key] = {"material": material,
 						"cast_shadow": piece.cast_shadow,
 						"entries": [], "pieces": {}, "places": {}}
 				shadow_groups[key].entries.append([piece, s, place])
@@ -698,6 +712,19 @@ static func _is_static(node: Node) -> bool:
 		return false
 	var s := piece.scale
 	return is_equal_approx(s.x, s.y) and is_equal_approx(s.y, s.z) and s.x > 0.0 and mesh.get_aabb().size.length() * s.x < MAX_SIZE
+
+## Group key for join_kit_landmarks: full fingerprint for
+## StandardMaterial3D (identical materials from different prop types
+## share a surface), instance identity for other BaseMaterial3D
+## subclasses whose extra properties the fingerprint does not cover.
+## prints caches one fingerprint per material object for the call.
+static func _join_material_key(material: BaseMaterial3D, prints: Dictionary) -> String:
+	if not material is StandardMaterial3D:
+		return "id:" + str(material.get_instance_id())
+	var id := material.get_instance_id()
+	if not prints.has(id):
+		prints[id] = "fp:" + _fingerprint(material as StandardMaterial3D)
+	return prints[id]
 
 static func _fingerprint(material: StandardMaterial3D) -> String:
 	if _properties.is_empty():
