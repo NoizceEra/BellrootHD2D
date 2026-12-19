@@ -25,6 +25,13 @@ extends RefCounted
 ## first brought the player to them, on top of the testimony gate:
 ## kindness received becomes kindness passed on, still flags.chests
 ## keys only.
+##
+## Wave 14 (Ch IV second + third asks): every Rootside Refuge
+## resident now gives a second and a third errand too, each
+## chain-gated ("after") on completing their own previous errand
+## and carrying the kindness to a new pairing (no resident is asked
+## to revisit the neighbour their earlier errand sent them to).
+## Still flags.chests keys only; no new voices.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 
@@ -141,6 +148,166 @@ const QUESTS := {
 		"done": "The dark stretch is edged in pale pebbles that catch the lantern light, and Pip's round feels shorter for it. Follow the lanterns home; the path is safe, and the stream keeps its own counsel.",
 		"material": "mist", "count": 3, "coins": 105,
 	},
+	"fen_quiet_corner_list": {
+		"giver": "underroot-fen", "target": "underroot-vale",
+		"after": "fen_second_cot",
+		"name": "A List of Quiet Corners",
+		"ask": "The hearth cot is lit every night now, so here is my next kindness: ask Vale whether the archive would keep a short list of the refuge's quiet corners, for arrivals who need silence before they need supper. Both readings of quiet, if Vale insists.",
+		"remind": "Vale shelves the survey archive by disagreement. Ask about a list of quiet corners for tired arrivals, whenever your road bends that way.",
+		"target_line": "Fen's quiet corners? Gladly. I will shelve the list beside the route maps, margin wide, and note which corners stay quiet even when the stream is loud. Tell Fen the archive lamp is lit for whoever comes looking.",
+		"done": "The list is shelved, three corners marked and one left honestly blank for the next arrival to find. The rest-hall lamp burns warm over the made beds tonight.",
+		"material": "wickthread", "count": 2, "coins": 110,
+	},
+	"tiller_dusk_round_snack": {
+		"giver": "underroot-tiller", "target": "underroot-pip",
+		"after": "tiller_berry_twist",
+		"name": "A Snack for the Dusk Round",
+		"ask": "The late pickers have their berries, so the shelves can spare one more kindness: tell Pip there is a wrapped snack set by for the dusk round, counted twice, once for the warden and once for whoever Pip meets between lanterns.",
+		"remind": "Pip walks the refuge paths at dusk, lantern to lantern. A wrapped snack for the round, whenever you pass the warden's path.",
+		"target_line": "Tiller set a snack by for the round? Then the darkest stretch gets walked fed, and anyone I meet there gets half. Tell Tiller the last lantern will point us both home.",
+		"done": "Pip shared the snack with a late arrival between lanterns, and neither walked the dark stretch hungry. Every lamp on the round burned steady home.",
+		"material": "stew", "count": 1, "coins": 110,
+	},
+	"vale_shelf_for_baskets": {
+		"giver": "underroot-vale", "target": "underroot-bram",
+		"after": "vale_wide_margin",
+		"name": "A Shelf That Does Not Wobble",
+		"ask": "Nell's marks are copied both ways, so the archive owes the refuge a kindness: ask Bram whether the low shelf by the door can be steadied, so the basket of returned route notes stops sliding toward the lamp. A shelf should hold questions without dropping them.",
+		"remind": "Bram mends the refuge paving seam by seam. Ask about steadying the archive's low shelf, whenever your road bends that way.",
+		"target_line": "Vale's wobbling shelf? I will wedge it true with a pale pebble offcut, same as the cap beds. Tell Vale a safe shelf, like a safe path, is a mender's whole job.",
+		"done": "The shelf stands true and the route notes rest where they were left, neither reading tidied away. The archive lamp stays lit a little later for the next reader.",
+		"material": "mist", "count": 3, "coins": 115,
+	},
+	"pip_woven_lantern_sleeve": {
+		"giver": "underroot-pip", "target": "underroot-nell",
+		"after": "pip_last_lantern",
+		"name": "A Sleeve for the Windy Lantern",
+		"ask": "The last lantern stands straight now, so my round can spare a kindness: ask Nell whether she would weave a loose sleeve for the gate lantern, so the wind off the stream stops worrying its flame. Loose, mind, so any Chorling resting near it can come and go as it pleases.",
+		"remind": "Nell weaves at the refuge edge. Ask about a loose woven sleeve for the gate lantern, whenever you pass her baskets.",
+		"target_line": "Pip wants a sleeve for the windy lantern? Wide rim, loose weave, nothing held that wants to leave. Tell Pip it will be ready before the dusk round, and mind the Chorlings in the finished baskets.",
+		"done": "The sleeve hangs loose and the gate flame burns even in the stream wind, bright enough to walk home by. Pip's round felt shorter tonight, lantern to lantern.",
+		"material": "wickthread", "count": 2, "coins": 115,
+	},
+	"jun_lamp_by_the_beds": {
+		"giver": "underroot-jun", "target": "underroot-orrin",
+		"after": "jun_smaller_caps",
+		"name": "A Lamp the Beds Can Borrow",
+		"ask": "The cap beds are edged in pale pebbles, so here is my next kindness: ask Orrin whether the soft lamp by the beds may join the evening round, lit in the same order as the rest, so late pickers are never the last light burning alone.",
+		"remind": "Orrin lights the refuge lanterns in the same order every evening. Ask whether the beds' soft lamp may join the round, whenever you pass.",
+		"target_line": "Jun's bed lamp on the round? Gladly; I will light it between the gate and the stream path, and write it in the book with both observations. Tell Jun no picker walks home unlit.",
+		"done": "The bed lamp joins the round every evening now, small and steady among the taller lights. The smaller caps stand untouched, and the path home is warm with lamplight.",
+		"material": "lantern_amber", "count": 2, "coins": 110,
+	},
+	"nell_rim_for_the_shelves": {
+		"giver": "underroot-nell", "target": "underroot-tiller",
+		"after": "nell_blanket_basket",
+		"name": "A Rim for the Berry Shelf",
+		"ask": "Fen's blanket basket sits by the hearth cot, so my loom owes another kindness: tell Tiller I have woven a low rim for the provision shelf where the berry twists wait, so nothing rolls off in the night and every late picker finds supper where it was left.",
+		"remind": "Tiller keeps the provision shelves, just across the refuge. A woven rim for the berry shelf, whenever your road bends that way.",
+		"target_line": "Nell wove a rim for the berry shelf? Then the twists stay counted, twice over, and nobody's supper rolls into the dark. Tell Nell the shelves send their thanks, warm as lamplight.",
+		"done": "The rim sits neat along the shelf and every berry twist stayed put through the night. Tiller left the provision lamp lit for whoever arrives late and hungry.",
+		"material": "stew", "count": 1, "coins": 115,
+	},
+	"orrin_rest_hall_lamp": {
+		"giver": "underroot-orrin", "target": "underroot-fen",
+		"after": "orrin_both_observations",
+		"name": "The Rest-Hall Lamp, on the Round",
+		"ask": "My page is shelved with both observations, so the round can grow by one kindness: ask Fen whether the rest-hall lamp may be lit last on my round each evening, so tired arrivals see it come on and know the beds are made before they are needed.",
+		"remind": "Fen keeps the rest hall and its hearth cot. Ask about lighting the rest-hall lamp last on the round, whenever you pass.",
+		"target_line": "Orrin would light our lamp last, so arrivals see it come on? Yes, gladly. Whoever arrives too tired to choose deserves to arrive to light, and now they will watch it arrive first.",
+		"done": "The rest-hall lamp comes on last every evening now, a small ceremony of welcome at the end of the round. Every bed was made, and the light stayed warm until morning.",
+		"material": "lantern_amber", "count": 2, "coins": 120,
+	},
+	"bram_pebbles_for_the_beds_path": {
+		"giver": "underroot-bram", "target": "underroot-jun",
+		"after": "bram_pebbles_to_gate",
+		"name": "Pebbles Where the Path Turns",
+		"ask": "The dark stretch is edged pale, so my barrow can spare another kindness: ask Jun where the path to the glowcap beds turns slickest after the stream mist, and I will set flat pebbles there so late pickers keep their footing and their supper both.",
+		"remind": "Jun tends the glowcap beds by the damp roots. Ask where the beds path turns slickest, whenever your road bends that way.",
+		"target_line": "Bram wants the slick turn? Just past the tall caps, where the mist settles first. Tell Bram the beds thank him, and the smaller caps will watch his pebbles settle in.",
+		"done": "Flat pebbles mark the slick turn now, catching the bed lamp's glow like a row of small moons. No late picker slipped, and everyone walked home warm and fed.",
+		"material": "mist", "count": 3, "coins": 120,
+	},
+	"fen_suppers_for_the_round": {
+		"giver": "underroot-fen", "target": "underroot-jun",
+		"after": "fen_quiet_corner_list",
+		"name": "Suppers Where the Beds Glow",
+		"ask": "The quiet corners are listed, so the rest hall owes the beds a kindness: tell Jun the kitchen will send a covered supper down on misty evenings, for pickers who stay late among the caps. Nobody should have to choose between the harvest and a warm meal.",
+		"remind": "Jun tends the glowcap beds by the damp roots. A covered supper on misty evenings, whenever your road bends that way.",
+		"target_line": "Fen would send suppers down to the beds? Then the late hands eat warm and the smaller caps still stand for tomorrow. Tell Fen the bed lamp will thank the kitchen every misty evening.",
+		"done": "The first covered supper arrived with the mist, still warm, and the pickers ate among the glowing caps. The walk home was short, lit, and unhurried.",
+		"material": "stew", "count": 1, "coins": 125,
+	},
+	"tiller_thread_for_the_loom": {
+		"giver": "underroot-tiller", "target": "underroot-nell",
+		"after": "tiller_dusk_round_snack",
+		"name": "Strong Thread, Counted Twice",
+		"ask": "Pip's round is fed, so the shelves owe the loom a kindness: tell Nell a twist of strong thread is set by for her basket rims, counted twice, once for the weaving and once for whatever warm hollow a Chorling chooses in the finished work.",
+		"remind": "Nell weaves at the refuge edge. Strong thread set by for her basket rims, whenever you pass her baskets.",
+		"target_line": "Tiller set thread by for my rims? Then the next blanket basket will hold its shape through a whole winter of tired arrivals. Tell Tiller the loom sends its thanks, warm as a lit window.",
+		"done": "The thread went into a wide-rimmed basket before the week was out, and one warm hollow was claimed by a sleeping Chorling, free to leave at waking. The refuge lamps burned kind and steady.",
+		"material": "wickthread", "count": 3, "coins": 125,
+	},
+	"vale_lamp_page_for_orrin": {
+		"giver": "underroot-vale", "target": "underroot-orrin",
+		"after": "vale_shelf_for_baskets",
+		"name": "A Page for the Lighting Order",
+		"ask": "The low shelf stands true, so the archive owes the round a kindness: ask Orrin whether the lighting order may be copied onto the archive's first page, lamp by lamp, so any newcomer can learn the way home by reading it once at dusk.",
+		"remind": "Orrin lights the refuge lanterns in the same order every evening. Ask about copying the lighting order into the archive, whenever you pass.",
+		"target_line": "Vale wants the lighting order on the first page? Gladly, both observations and all. Tell Vale that whoever reads it at dusk will never be far from a lit door.",
+		"done": "The lighting order opens the archive now, lamp by lamp in a careful hand. A newcomer read it at dusk and walked the whole round home without once losing the light.",
+		"material": "lantern_amber", "count": 3, "coins": 130,
+	},
+	"pip_quiet_corner_check": {
+		"giver": "underroot-pip", "target": "underroot-fen",
+		"after": "pip_woven_lantern_sleeve",
+		"name": "Quiet Corners, Walked Gently",
+		"ask": "The gate flame burns even now, so my round owes the rest hall a kindness: tell Fen I will walk the quiet corners at dusk without a lantern raised, so arrivals resting there are checked on kindly and never startled awake by light or questions.",
+		"remind": "Fen keeps the rest hall and its hearth cot. Quiet corners walked gently at dusk, whenever your road bends that way.",
+		"target_line": "Pip would check the quiet corners without raising a lantern? That is the kindest kind of warden work. Tell Pip the rest hall thanks them, and a warm supper waits at the end of the round.",
+		"done": "The quiet corners were walked gently and nobody was startled; one arrival slept through until the lamps came on. The rest-hall light stayed warm over every made bed.",
+		"material": "mist", "count": 3, "coins": 125,
+	},
+	"jun_marks_for_the_archive": {
+		"giver": "underroot-jun", "target": "underroot-vale",
+		"after": "jun_lamp_by_the_beds",
+		"name": "Bed Marks, Both Readings",
+		"ask": "The bed lamp joins the round, so the beds owe the archive a kindness: ask Vale whether the glowcap bed marks may be copied beside Nell's reed marks, both readings kept, so pickers and archivists alike can see where the smaller caps were left standing.",
+		"remind": "Vale shelves the survey archive by disagreement. Ask about copying the bed marks beside the reed marks, whenever your road bends that way.",
+		"target_line": "Jun's bed marks beside Nell's, both readings? Gladly. The margin is wide enough for gardens and routes alike. Tell Jun the archive lamp is lit early for the late pickers.",
+		"done": "The bed marks are shelved spine to spine with the reed marks, smaller caps and all. The bed lamp glowed soft that evening, and every picker found the way home.",
+		"material": "wickthread", "count": 3, "coins": 125,
+	},
+	"nell_sleeve_for_the_round": {
+		"giver": "underroot-nell", "target": "underroot-pip",
+		"after": "nell_rim_for_the_shelves",
+		"name": "A Sleeve for Every Windy Corner",
+		"ask": "The berry shelf keeps its twists, so my loom owes the round a kindness: tell Pip I have woven loose sleeves for the two windiest lanterns on the dusk round, wide and open, so the flames burn even and nothing resting near them is ever held.",
+		"remind": "Pip walks the refuge paths at dusk, lantern to lantern. Loose woven sleeves for the windiest lanterns, whenever you pass the warden.",
+		"target_line": "Nell wove sleeves for the windy corners? Then the whole round burns even, gate to stream path. Tell Nell the last lantern will point everyone home, steadier than ever.",
+		"done": "Both windy lanterns burn even now, their loose sleeves stirring gently in the stream air. Pip's round ended with every light lit and the path home warm.",
+		"material": "lantern_amber", "count": 3, "coins": 130,
+	},
+	"orrin_flat_stones_for_bram": {
+		"giver": "underroot-orrin", "target": "underroot-bram",
+		"after": "orrin_rest_hall_lamp",
+		"name": "Where the Round Wears Thin",
+		"ask": "The rest-hall lamp comes on last now, so the round owes the mender a kindness: tell Bram I have marked where my boots wear the paving thinnest between lanterns, so his flat stones can go where the walking actually happens, not where the map guesses.",
+		"remind": "Bram mends the refuge paving seam by seam. Marks where the round wears the paving thinnest, whenever your road bends that way.",
+		"target_line": "Orrin marked the worn places by boot leather? That is better surveying than most maps. Tell Orrin the flat stones will follow the round, and the path home will hold everyone kindly.",
+		"done": "Flat stones now sit exactly where the round wears thin, catching each lantern's light in turn. Nobody tripped on the quiet, and every walker reached a warm door.",
+		"material": "mist", "count": 4, "coins": 130,
+	},
+	"bram_shelf_stone_for_tiller": {
+		"giver": "underroot-bram", "target": "underroot-tiller",
+		"after": "bram_pebbles_for_the_beds_path",
+		"name": "A Cool Stone for the Shelves",
+		"ask": "The beds path holds its footing, so my barrow owes the shelves a kindness: tell Tiller I have dressed a cool flat stone for the provision shelf, so the berry twists and wrapped snacks keep fresh through the warm evenings by the lamp.",
+		"remind": "Tiller keeps the provision shelves, just across the refuge. A cool flat stone for the shelf, whenever your road bends that way.",
+		"target_line": "Bram dressed a cool stone for my shelves? Then every twist and snack keeps fresh, counted twice and cool besides. Tell Bram the provision lamp will thank him every evening it burns.",
+		"done": "The cool stone sits under the berry twists and nothing spoiled through the warm week. Tiller left the shelf lamp lit late, and the last arrival ate well before bed.",
+		"material": "stew", "count": 2, "coins": 130,
+	},
 	"briar_empty_bench": {
 		"giver": "plains-briar", "target": "plains-envoy",
 		"name": "Supplies for the Empty Bench",
@@ -191,9 +358,12 @@ static func met_key(quest_id: String) -> String:
 static func done_key(quest_id: String) -> String:
 	return "ch45_done_" + quest_id
 
-static func quest_of_giver(voice_id: String) -> String:
+## The giver's current errand: their first unfinished one, so a
+## completed ask gives way to the chain-gated next ask.
+static func quest_of_giver(flags: Dictionary, voice_id: String) -> String:
 	for quest_id in QUESTS:
-		if QUESTS[quest_id].giver == voice_id:
+		if QUESTS[quest_id].giver == voice_id \
+				and state(flags, quest_id) != "complete":
 			return quest_id
 	return ""
 
@@ -229,6 +399,7 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 	if not flags.has("chests") or not flags.has("testimonies"):
 		return result
 	var lines: Array = []
+	var met_any := false
 	# Carrying a word: talking to an accepted errand's target neighbour
 	# marks it met, once, and earns their reply line.
 	for quest_id in QUESTS:
@@ -237,6 +408,7 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 		if state(flags, quest_id) == "seeking":
 			flags.chests.append(met_key(quest_id))
 			result.changed = true
+			met_any = true
 			lines.append(str(QUESTS[quest_id].target_line))
 	# First talk: record the oral history, exactly once. The errand
 	# waits for a later conversation (after-gate).
@@ -247,8 +419,11 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 		lines.append("\n\n%s: %s (Oral history recorded in your journal.)" % [str(Lore.voice(voice_id)[0]), str(Lore.voice(voice_id)[1])])
 		result.line = " ".join(lines)
 		return result
+	if met_any:
+		result.line = " ".join(lines)
+		return result
 	# Later talks: this neighbour's own follow-up errand, if any.
-	var quest_id := quest_of_giver(voice_id)
+	var quest_id := quest_of_giver(flags, voice_id)
 	if quest_id != "":
 		var quest: Dictionary = QUESTS[quest_id]
 		match state(flags, quest_id):

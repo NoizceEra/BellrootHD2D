@@ -96,15 +96,14 @@ func _initialize() -> void:
 	check(game_src.count("ch45_talk_line(") >= 5, "talk sites wired: %d" % game_src.count("ch45_talk_line("))
 	check(game_src.contains("shared_presence.connected"), "shared sessions refused")
 	# Quest data sanity.
-	check(Depth.QUESTS.size() == 12, "12 follow-up errands, got %d" % Depth.QUESTS.size())
+	check(Depth.QUESTS.size() == 28, "28 follow-up errands, got %d" % Depth.QUESTS.size())
 	var givers := {}
 	for quest_id in Depth.QUESTS:
 		var quest: Dictionary = Depth.QUESTS[quest_id]
 		check(wired.has(quest.giver), "giver wired: " + quest_id)
 		check(wired.has(quest.target), "target wired: " + quest_id)
 		check(quest.giver != quest.target, "giver is not target: " + quest_id)
-		check(not givers.has(quest.giver), "one errand per giver: " + quest_id)
-		givers[quest.giver] = quest_id
+		givers[quest.giver] = int(givers.get(quest.giver, 0)) + 1
 		check(str(quest.name).length() >= 10, "errand named: " + quest_id)
 		check(Items.ITEMS.has(quest.material), "reward item exists: " + quest_id)
 		check(int(quest.count) > 0 and int(quest.coins) > 0, "reward positive: " + quest_id)
@@ -135,12 +134,16 @@ func _initialize() -> void:
 		check(first.testimony and first.changed, "first talk records testimony: " + quest_id)
 		check(flags.testimonies.count(quest.giver) == 1, "testimony once: " + quest_id)
 		check(not Depth.ask_key(quest_id) in flags.chests, "errand waits a talk: " + quest_id)
-		# Chain-gated second asks stay locked after testimony until the
-		# errand that first brought the player to the giver completes.
+		# Chain-gated asks stay locked after testimony until their
+		# prerequisite completes; seed the whole ancestor chain so
+		# this errand is the giver's current one.
 		var after := str(quest.get("after", ""))
 		if after != "":
 			check(Depth.state(flags, quest_id) == "locked", "chain-gated before prerequisite: " + quest_id)
-			flags.chests.append(Depth.done_key(after))
+			var ancestor := after
+			while ancestor != "":
+				flags.chests.append(Depth.done_key(ancestor))
+				ancestor = str(Depth.QUESTS[ancestor].get("after", ""))
 		check(Depth.state(flags, quest_id) == "offer", "offer after testimony: " + quest_id)
 		var second: Dictionary = Depth.converse(flags, giver_source)
 		check(not second.testimony and second.changed, "second talk accepts: " + quest_id)
@@ -157,7 +160,10 @@ func _initialize() -> void:
 		check(flags.coins == coins_before + int(quest.coins), "coins granted once: " + quest_id)
 		check(int(flags.bag.get(quest.material, 0)) == int(quest.count), "material granted: " + quest_id)
 		var again: Dictionary = Depth.converse(flags, giver_source)
-		check(not again.changed and flags.coins == coins_before + int(quest.coins),
+		# A refuge giver with a chain-gated next ask offers it on the
+		# next talk; the reward for this errand is still paid once.
+		check(flags.coins == coins_before + int(quest.coins)
+			and Depth.state(flags, quest_id) == "complete",
 			"no double reward: " + quest_id)
 		check("bramble" in flags.testimonies, "existing save testimony untouched: " + quest_id)
 		for key in flags.chests:
