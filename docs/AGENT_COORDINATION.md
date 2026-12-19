@@ -222,7 +222,11 @@ early; merge on green (selftest 0 failures); delete merged branches.
   hidden-places/root-network LIST==53 -> append-only >=53 (now 83),
   MockPlayer gained class_id/level/build (trial sync SCRIPT ERRORs).
   Draw-call re-measure needs non-headless --shot --fogwood (no headless
-  tool; opt lane census #227 covers it).
+  tool; opt lane census #227 covers it). hinterland_environment_smoke
+  repaired (152/0): Willowmere districts assert bespoke marsh
+  centrepieces (moon_basin/shell_cairn/mirror_pool) + heritage skipped,
+  not shared district props. Next QA: dead hero variants 1.05 MiB
+  DEAD_EXCLUDED / census guard extension.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

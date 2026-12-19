@@ -188,8 +188,9 @@ props, shadow already off) and non-kit `scenery.landmark()` props
 (shadows kept; `great_trunk` backdrop exempt). Smoke
 vertex_color_material 172/0; placement smokes hinterland_b2 298/0,
 hinterland_interiors 316/0, lodge 292/0, fogwood assets 102+148/0.
-Note: hinterland_environment_smoke fails 3 HERITAGE district models
-on main too (pre-existing, verified by stashing this wave's scripts).
+Note: hinterland_environment_smoke's 3 HERITAGE district failures were
+stale expectations (Willowmere districts use bespoke marsh centrepieces,
+not shared heritage props); smoke repaired 2026-12-18 QA lane.
 Next: texture payload audit (PNG .ctex dominates PCK), per-region
 draw-call capture, landmark instancing for repeats.
 
