@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 43142,
   "kit_avg_tris_max": 857,
   "kit_glb_count_min": 893,
-  "smoke_file_count_min": 570,
+  "smoke_file_count_min": 571,
   "total_glb_count_min": 1450
  },
  "budgets": {
@@ -964,6 +964,13 @@
    "improved": "Wave 29 #457 landed via [deploy] merge b2309fe9 (release lane) after ward eleventh #456 + ring eighth #455 + registration #459 moved main: ward eleventh kept as #456 ids (final offset, ward 120->132, every resident reached every other ward exactly once; duplicate #457 ward dialogue not double-registered), open-sky ninth 72->81, hinterland seventh 54->63, journal waymarks 646->664, chain-integrity 29814/0 (673 errands/97 residents), wave29 smoke 2532/0, journal smoke 7366/0, check-only clean, flags.chests only, no save-format change, no mystery answered. Finisher rebase verified identical union resolution on main; chain smoke timed out once at 600s under parallel load and was killed once by VM restart, clean 261s rerun on main.",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
    "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 570, smoke floor 570 (ratcheted in #461), journal 664, chain 673/97, overall ~98%/120% held"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "opt/wave-1045 colour+optimization",
+   "improved": "Classic wardrobe colour sheets Basis Universal: 220 art/layers colour sheets mode=4, resident ~645->~161 MiB, ctex 10.13MB vs 11.02MB PNG; 219 depth sheets kept lossless (nearest-depth compositing); layers smoke 453/0 guards split; vertex smoke extended orchard5+weeping6 471/0; colour audit 75 kits/881/0",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 571, overall ~98%/120% held"
   }
  ],
  "main_at_seed": "cba07ca",

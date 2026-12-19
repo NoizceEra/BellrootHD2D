@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_order_ranger.png-9e5070cbd1aabc1f601d89f
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

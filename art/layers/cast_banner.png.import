@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_banner.png-0c307f834f76a8577ae1848d73b21
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

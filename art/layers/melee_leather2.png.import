@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/melee_leather2.png-a739b1ed9a70ed0ab9e5040d1f
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/shoot_skybastion.png-abd1b5b1314b7277e3017ddb
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

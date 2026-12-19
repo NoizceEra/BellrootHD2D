@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/shoot_hood.png-2eaba3b2a334e1bb8a6c871c964cab
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

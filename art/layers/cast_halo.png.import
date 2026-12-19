@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_halo.png-bf3cce0844d949565ba1cd8a08fea6f
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

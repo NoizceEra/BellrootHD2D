@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_innkeeper.png-bf77e3b506ce32c3b479f77895
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

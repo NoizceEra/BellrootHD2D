@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_skymask.png-d21fa9bef724b20cfa1e7ef9f82e
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

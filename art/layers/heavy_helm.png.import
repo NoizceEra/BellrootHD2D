@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/heavy_helm.png-07e4c33c370ddd5482416a0567eea3
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

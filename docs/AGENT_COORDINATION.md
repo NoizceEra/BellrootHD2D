@@ -1299,3 +1299,16 @@ identical on main. Counts: journal waymarks 664, chain-integrity
 ~98%/120% held. Caveat: chain smoke needs >600s under parallel
 load (261s clean on main); selftest fourth-ask failure from #461
 still QA queue.
+## Opt classic wardrobe layers Basis 2026-12-19 (opt/wave-1045)
+Colour+optimization lane. 220 art/layers colour sheets (1200x640)
+Basis Universal (compress/mode=4): resident ~645->~161 MiB set-wide,
+stored ctex 10.13 MB vs 11.02 MB PNG. 219 *_d depth sheets stay
+lossless on purpose (look.gd nearest-depth compositing, ~1-level
+ramps; Basis error could flip ordering) — new
+layers_texture_budget_smoke 453/0 guards both halves + compose path.
+Colour audit 75 kits/881/0, vertex smoke extended to
+orchard_boughs_batch5+weeping_roots_batch6 471/0, draw 338/0.
+Ratchet holds: 881 kit avg 42.4KB/862, 1438 GLBs, colour 0,
+placement 100%.
+Next opt: species layers + underroot wardrobe Basis (colour/depth
+split check), orchard census, arrivals.

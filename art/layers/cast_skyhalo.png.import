@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_skyhalo.png-4942e33e89f3c336e1a6fe24ccec
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

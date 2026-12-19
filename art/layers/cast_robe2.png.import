@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_robe2.png-d7910dba82653a686fe7c4daf30b18
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

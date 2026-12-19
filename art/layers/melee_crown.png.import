@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/melee_crown.png-5eabc48940a90cbac40e7e9a4fb1b
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

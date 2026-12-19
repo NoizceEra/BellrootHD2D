@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/melee_boughwarden.png-7e3d03cc910256f14342511
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

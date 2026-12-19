@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_veil.png-f3dc35f7cb8ca95269e1cb25b736a46
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

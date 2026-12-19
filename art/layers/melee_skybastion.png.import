@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/melee_skybastion.png-472eb645e72a0de75a455d9f
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

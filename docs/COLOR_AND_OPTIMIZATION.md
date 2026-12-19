@@ -741,3 +741,31 @@ Next: wardrobe+species layers Basis (art/layers 363 shipped sheets
 1063.5 MiB resident set-wide is now the largest lossless pool;
 underroot wardrobe 187.5 + species layers 117.2 MiB), orchard
 texture census, arrival painted sheets.
+
+## Wave 2026-12-19 10:45 — classic wardrobe colour sheets Basis Universal
+
+Ratchet first: holds (881 kit GLBs avg 42.4 KB/862 tris, 0 colour
+failures, 1438 total GLBs, 567 smoke files at wave start). Colour
+audit 75 kits/881 GLBs/0 failures; vertex-colour smoke extended to
+newest kits orchard_boughs_batch5 + weeping_roots_batch6, 471/0.
+Weakest: draw calls, then texture memory — this wave took texture
+memory, the 09:45 queue item (largest remaining lossless pool).
+
+Profile: art/layers classic wardrobe, 448 sheets at 1200x640. The 220
+imported colour sheets sat resident at 4 B/px (~645 MiB set-wide).
+Shipped: Basis Universal (compress/mode=4) on all 220 colour-sheet
+imports. Resident ~645 -> ~161 MiB set-wide (1 B/px transcoded
+DXT5/ETC2); stored .ctex 10.13 MB vs 11.02 MB source PNG, so web
+download shrinks too. The 219 *_d depth sheets deliberately stay
+lossless: look.gd composites by nearest depth value and the depth
+ramps step by ~1 grey level, so Basis error could flip layer ordering
+where layers sit close. Colour check (decompressed vs source):
+cast_body lit MAE 2.23/255, cast_robe0 1.33, melee_sword1 3.28;
+alpha>=0.5 mask diff 0.000% on all three; frame side-by-side at 4x
+identical. Guards: new layers_texture_budget_smoke 453/0 (every
+colour sheet mode=4, every depth sheet mode=0, sample resident
+<=1.01 B/px, full 1200x640, look.compose frame lit); vertex 471/0,
+draw 338/0, capital 139/0, hero 99/0.
+
+Next: species layers + underroot wardrobe Basis (same colour/depth
+split check first), orchard texture census, arrival painted sheets.

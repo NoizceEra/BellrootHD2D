@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/shoot_boughcap.png-8b4a1c19760a5356d4dc4714b1
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
