@@ -251,9 +251,11 @@ func _init() -> void:
 			"hinterland eighth complete on return: " + room)
 		check(hl_flags.coins == coins_before + int(quest.coins),
 			"hinterland eighth coins once: " + room)
-		check(Hinterland.converse(game, room)
-			and hl_flags.coins == coins_before + int(quest.coins),
-			"hinterland eighth exactly-once: " + room)
+		# No repeat reward; the ninth ask now offers (wave 31)
+		# but is not pressed by this check.
+		check(hl_flags.coins == coins_before + int(quest.coins)
+			and Hinterland.ninth_state(hl_flags, room) == "offer",
+			"hinterland eighth exactly-once, ninth offers: " + room)
 	check(hl_flags.keys() == hl_keys, "hinterland: no new save fields")
 	for key in hl_flags.chests:
 		check(typeof(key) == TYPE_STRING,

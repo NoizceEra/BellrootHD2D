@@ -759,6 +759,96 @@ const EIGHTH := {
   "material": "mist", "count": 2, "coins": 163
  },
 }
+## Ninth asks (wave 31): the final door for every resident --
+## chain-gated on their own eighth ask, to the one neighbour
+## no round since the second sent them to. After this round
+## each resident has sent a kindness to every other resident
+## exactly once across rounds two to nine. State lives only
+## in flags.chests string keys (ch2hr_ask9_/ch2hr_met9_/
+## ch2hr_done9_ + giver room): no new save fields.
+const NINTH := {
+ "bramble_cabin": {
+  "target": "tideglass_lodge",
+  "title": "Tally Line for Mallow, Ninth Ask",
+  "ask": "The last door I had not sent you to, and a glad one: ask Mallow at the Tideglass Lodge whether a tally line from my grandfather's box, a promise and never a debt, may rest in the guestbook margin, journeys beside seeds.",
+  "remind": "Mallow hosts the Tideglass Lodge in the marsh. A tally line for the guestbook margin, the last door of the round, whenever your road descends kindly.",
+  "target_line": "Alder's tally line in my guestbook? Gladly. Journeys instead of years, and now seeds beside them. Tell Alder the porch lantern thanks the cabin.",
+  "done": "The tally line rests in the guestbook margin in warm lamplight, every door of the round now visited kindly. Alder left the cabin lamp burning for the next traveler.",
+  "material": "wickthread", "count": 2, "coins": 164
+ },
+ "clover_pavilion": {
+  "target": "oldroot_shrine",
+  "title": "Pavilion Seeds for Sedge, Ninth Ask",
+  "ask": "One last door I have not sent you to: ask Sedge at the Oldroot Shrine whether a pinch of pavilion seeds would serve along the shrine shelf edge, both calendars agreeing it is a good day for them.",
+  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. Pavilion seeds for the shelf edge, whenever your road turns inland.",
+  "target_line": "Pippa's seeds on my shelf? Gladly. Both accounts, both banks, and now a garden coming. Tell Pippa the shrine lamp glows thanks.",
+  "done": "The seeds rest along the shrine shelf edge in warm light, star note and ribbon keeping them company. Pippa waters the empty tray anyway, under a steady lamp.",
+  "material": "lantern_amber", "count": 3, "coins": 165
+ },
+ "oldroot_shrine": {
+  "target": "moonreed_hut",
+  "title": "Root Mark for Nerin, Ninth Ask",
+  "ask": "The chain of small kindnesses should not stop at my door, and this is its last unvisited one: tell Nerin, who weaves reeds at the Moonreed Hut, that a root mark from the shrine shelf waits for the reed door whenever the road is kind.",
+  "remind": "Nerin weaves reeds at the Moonreed Hut in the Willowmere marsh. Word that a root mark waits for the reed door, no hurry on it at all.",
+  "target_line": "Sedge thought of my door? Then the day improves. Two dates woven in, a sky journey, and now roots beside them. Tell Sedge the hut lantern thanks the shrine.",
+  "done": "Word delivered and gift received at the Moonreed Hut reed door, both readings of the day kept side by side. Sedge put the warm kettle on by lamplight.",
+  "material": "bark", "count": 2, "coins": 166
+ },
+ "aether_windhouse": {
+  "target": "starweft_lens",
+  "title": "Sail Patch for Vesper, Ninth Ask",
+  "ask": "One last kindness, then, and a glad one: carry a spare sail patch, light as breath, to Vesper at the Starweft Lens for the ledger cover, and tell them it comes with thanks and no hurry attached, both arrows still open.",
+  "remind": "Vesper watches the sky from the Starweft Lens. A sail patch for the ledger cover, whenever your road climbs to the tower.",
+  "target_line": "Cirrus sends sailcloth to the tower? Gladly. A sky beneath a sky, and now a little wind in the ledger. Tell Cirrus the tower lamp thanks the windhouse.",
+  "done": "It rests on the Starweft Lens ledger in warm lamplight, received like it was always expected. Cirrus left the windhouse lantern lit for whoever lands next.",
+  "material": "stew", "count": 1, "coins": 167
+ },
+ "starweft_lens": {
+  "target": "nimbus_camp",
+  "title": "Star Note for Lark, Ninth Ask",
+  "ask": "The last door I have not sent you to: ask Lark at Nimbus Camp whether a dated star note would serve in the travelling map's margin, beside the tally line, saying nothing either way about where the tree ends.",
+  "remind": "Lark charts the sky roads from Nimbus Camp. A dated star note for the map's margin, whenever your road climbs to the campfire.",
+  "target_line": "Vesper's star note on my map? Gladly. Seeds, crossings, wind, and now the stars counted kindly. Tell Vesper the campfire thanks the tower.",
+  "done": "It serves, and then some: the map's margin looks kinder for it in the evening light. Vesper counts that a fair trade, tower lamp trimmed warm.",
+  "material": "feather", "count": 3, "coins": 168
+ },
+ "nimbus_camp": {
+  "target": "aether_windhouse",
+  "title": "Journey Line for Cirrus, Ninth Ask",
+  "ask": "Do not let the kindness cool at my threshold, not on its last door: ask Cirrus at the Aether Windhouse to accept a journey line from the campfire chart for the survey margin, neighbour to neighbour, neither route crossed out.",
+  "remind": "Cirrus keeps the Aether Windhouse above Cloudgrove. A campfire journey line for the survey margin, neighbour to neighbour, whenever you pass.",
+  "target_line": "Neighbour to neighbour, from Lark? Accepted with both hands. Marsh water, returning wind, and now a sky journey among them. Tell Lark the windhouse lantern glows thanks.",
+  "done": "Accepted with both hands at the Aether Windhouse survey, door answering door down the road. Lark left the threshold lamp lit for the next arrival.",
+  "material": "mist", "count": 2, "coins": 169
+ },
+ "moonreed_hut": {
+  "target": "bramble_cabin",
+  "title": "Reed Tie for Alder, Ninth Ask",
+  "ask": "One last kindness, then, and a glad one: carry a moonreed tie, woven high-water strong, to Alder at Bramble Cabin for the tally box, and tell them it comes with thanks and no hurry attached.",
+  "remind": "Alder keeps Bramble Cabin and his grandfather's seed tally. A moonreed tie for the tally box, whenever your road turns homeward.",
+  "target_line": "From Nerin, by your carrying? Then yes, gladly. Journeys beside seeds, and now the marsh tying them kindly. Tell Nerin the cabin lamp thanks the hut.",
+  "done": "It rests at Bramble Cabin in warm lamplight, received like it was always expected. Nerin left the hut lantern burning for the road home.",
+  "material": "wickthread", "count": 2, "coins": 170
+ },
+ "shellsong_vault": {
+  "target": "clover_pavilion",
+  "title": "Archive Shell for Pippa, Ninth Ask",
+  "ask": "The last door I have not sent you to: ask Pippa at the Clover Pavilion whether a smooth archive shell would serve among the seed trays, from my hands to theirs by way of yours, its journey undated and welcome anyway.",
+  "remind": "Pippa tends the seed trays at the Clover Pavilion. A smooth archive shell for the trays, whenever your road descends to the garden.",
+  "target_line": "Tallow's shell among my trays? Gladly. Watered soil, kept places, and now the marsh keeping company. Tell Tallow the pavilion glows green thanks.",
+  "done": "It serves, and then some: the seed trays look kinder for it in the evening light, and Tallow chalked the kindness done without keeping score, under a steady lamp.",
+  "material": "lantern_amber", "count": 3, "coins": 171
+ },
+ "tideglass_lodge": {
+  "target": "shellsong_vault",
+  "title": "Guestbook Crossing for Tallow, Ninth Ask",
+  "ask": "The chain of small kindnesses should not stop at my door, and this is its last unvisited one: tell Tallow, who keeps the Shellsong Vault archive, that a guestbook crossing, journeys instead of years, waits for the archive shelf whenever the road is kind.",
+  "remind": "Tallow keeps the Shellsong Vault in the marsh. Word that a guestbook crossing waits for the archive shelf, written as a journey, no hurry on it.",
+  "target_line": "Passed onward from Mallow? That is the best kind. Dated and undated side by side, and a crossing beside them. Tell Mallow the archive lamp thanks the porch.",
+  "done": "Word delivered and gift received at the Shellsong Vault archive, both readings of the day kept side by side. Mallow put the warm kettle on by lamplight.",
+  "material": "bark", "count": 2, "coins": 172
+ },
+}
 static func voice_id(id:String)->String:return VOICES.get(id,"")
 static func second_ask(id:String)->String:return "ch2hr_ask_"+id
 static func second_met(id:String)->String:return "ch2hr_met_"+id
@@ -841,6 +931,17 @@ static func eighth_state(flags:Dictionary,id:String)->String:
 		return "ready" if eighth_met(id) in flags.chests else "seeking"
 	if seventh_state(flags,id)!="complete":return "locked"
 	return "offer"
+static func ninth_ask(id:String)->String:return "ch2hr_ask9_"+id
+static func ninth_met(id:String)->String:return "ch2hr_met9_"+id
+static func ninth_done(id:String)->String:return "ch2hr_done9_"+id
+## Chain-gated: locked until the giver's eighth ask is complete.
+static func ninth_state(flags:Dictionary,id:String)->String:
+	if not NINTH.has(id):return ""
+	if ninth_done(id) in flags.chests:return "complete"
+	if ninth_ask(id) in flags.chests:
+		return "ready" if ninth_met(id) in flags.chests else "seeking"
+	if eighth_state(flags,id)!="complete":return "locked"
+	return "offer"
 static func spot(centre:Vector3)->Vector3:
 	return centre+Vector3(-3.55,0,2.65)
 static func accepted(id:String)->String:return "hinterland_request_"+id
@@ -869,7 +970,17 @@ static func converse(game:Node,id:String)->bool:
 	# A fourth ask carried to this resident lands first, then a
 	# third, then a second, whatever stage their own requests
 	# are at; the next talk resumes those.
-	# An eighth ask carried to this resident lands first of all.
+	# A ninth ask carried to this resident lands first of all.
+	for giver in NINTH:
+		if NINTH[giver].target==id and ninth_state(game.flags,giver)=="seeking":
+			game.flags.chests.append(ninth_met(giver))
+			if not game.save_game():
+				game.flags.chests.erase(ninth_met(giver))
+				game._deny("The kindness could not be saved.")
+				return true
+			game.say(r.name+": "+NINTH[giver].target_line)
+			return true
+	# An eighth ask carried to this resident lands next.
 	for giver in EIGHTH:
 		if EIGHTH[giver].target==id and eighth_state(game.flags,giver)=="seeking":
 			game.flags.chests.append(eighth_met(giver))
@@ -1054,7 +1165,31 @@ static func converse(game:Node,id:String)->bool:
 															return true
 														game.say(r.name+": "+eighth.done+" (+"+str(eighth.count)+" "+Items.ITEMS[eighth.material].name+", +"+str(eighth.coins)+" Chimes)")
 													"complete":
-														game.say(r.name+": "+eighth.done)
+														var ninth:Dictionary=NINTH.get(id,{})
+														match ninth_state(game.flags,id):
+															"offer":
+																game.flags.chests.append(ninth_ask(id))
+																if not game.save_game():
+																	game.flags.chests.erase(ninth_ask(id))
+																	game._deny("The request could not be saved.")
+																	return true
+																game.say(r.name+" - "+ninth.title+": "+ninth.ask)
+															"seeking":
+																game.say(r.name+": "+ninth.remind)
+															"ready":
+																var previous9:Dictionary=game.flags.duplicate(true)
+																game.flags.chests.append(ninth_done(id))
+																Items.add(game.flags,ninth.material,ninth.count)
+																game.flags.coins=int(game.flags.get("coins",0))+int(ninth.coins)
+																if not game.save_game():
+																	game.flags=previous9
+																	game._deny("The reward could not be saved.")
+																	return true
+																game.say(r.name+": "+ninth.done+" (+"+str(ninth.count)+" "+Items.ITEMS[ninth.material].name+", +"+str(ninth.coins)+" Chimes)")
+															"complete":
+																game.say(r.name+": "+ninth.done)
+															_:
+																game.say(r.name+": "+eighth.done)
 													_:
 														game.say(r.name+": "+seventh.done)
 											_:

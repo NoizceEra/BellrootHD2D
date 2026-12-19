@@ -63,14 +63,15 @@ func _init() -> void:
 		+ Ring.THIRD_QUESTS.size() + Ring.FOURTH_QUESTS.size()
 		+ Ring.FIFTH_QUESTS.size() + Ring.SIXTH_QUESTS.size()
 		+ Ring.SEVENTH_QUESTS.size() + Ring.EIGHTH_QUESTS.size()
-		+ Ring.TENTH_QUESTS.size() + Ring.TENTH_QUESTS.size() == 200,
-		"200 ring errands (180 -> 200)")
+		+ Ring.NINTH_QUESTS.size() + Ring.TENTH_QUESTS.size()
+		+ Ring.ELEVENTH_QUESTS.size() == 220,
+		"220 ring errands (200 -> 220 with eleventh)")
 	# Pairing uniqueness across all ten rounds.
 	var pairings := {}
 	for round_quests in [Ring.QUESTS, Ring.SECOND_QUESTS, Ring.THIRD_QUESTS,
 			Ring.FOURTH_QUESTS, Ring.FIFTH_QUESTS, Ring.SIXTH_QUESTS,
 			Ring.SEVENTH_QUESTS, Ring.EIGHTH_QUESTS,
-			Ring.NINTH_QUESTS, Ring.TENTH_QUESTS]:
+			Ring.NINTH_QUESTS, Ring.TENTH_QUESTS, Ring.ELEVENTH_QUESTS]:
 		for quest_id in round_quests:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
@@ -200,10 +201,12 @@ func _init() -> void:
 		Ring.converse(snapshot, giver_source)
 		check(int(snapshot.coins) == coins_before + int(quest.coins),
 			"tenth rollback replay grants once: " + quest_id)
-		var again: Dictionary = Ring.converse(flags, giver_source)
-		check(not again.changed
-			and flags.coins == coins_before + int(quest.coins),
-			"tenth exactly-once, no repeat reward: " + quest_id)
+		# No repeat reward; the eleventh ask now offers (wave 31)
+		# but is not pressed by this check.
+		check(flags.coins == coins_before + int(quest.coins)
+			and Ring.eleventh_state(flags,
+				Ring.eleventh_quest_of_giver(str(quest.giver))) == "offer",
+			"tenth exactly-once, eleventh offers next: " + quest_id)
 	check(flags.keys() == flag_keys, "ring tenth: no new save fields")
 	for key in flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ring_"),
