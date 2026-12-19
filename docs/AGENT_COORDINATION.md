@@ -31,9 +31,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Kit audit after batch 2 + picture_book placed (#163) +
   plains_outerwatch placed (#169) + storm_crown batch 2 placed
   (Ember assets, 12 props east of the Storm Crown cross road):
-  425/521 props placed (82%, incl. lumenwater_silt,
-  rimeshelf batch 2 and underroot_brass placed; orchard
-  batch 2 unplaced).
+  437/521 props placed (84%, incl. lumenwater_silt,
+  rimeshelf batch 2, underroot_brass and orchard batch 2
+  placed).
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
@@ -62,10 +62,14 @@ early; merge on green (selftest 0 failures); delete merged branches.
   archive cradle/panel/valve, annex shelf arch, vault lantern
   row + promise plinth, refuge table + machine bench, landing
   muffled-bell post, accord planter + open perch, lumenwater
-  glow basin; max 3/region streamed, smoke 303/0). Kit audit
-  2026-12-18: 425/521 props placed (82%, after underroot_brass;
-  orchard batch 2 still unplaced).
-  Next placement: orchard batch 2 or rootside_refuge (#99),
+  glow basin; max 3/region streamed, smoke 303/0),
+  orchard_boughs_batch2 placed (12 props in Orchard Boughs:
+  blossom arch straddling cross road north end, north
+  festival/work row, east market weigh/sorting, south cozy
+  pie/wheelbarrow/cider/swing/fox stump; smoke 981/0).
+  Kit audit 2026-12-18: 437/521 props placed (84%, after
+  orchard batch 2).
+  Next placement: rootside_refuge (#99) or wardrobe,
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
@@ -126,11 +130,15 @@ early; merge on green (selftest 0 failures); delete merged branches.
   art/underroot ships dead under all_resources. Hushbell raw
   loads -> ResourceLoader (tex() was a live web bug: Plains rooms
   rendered flat tint; echo sprite shared one texture now) +
-  shrink-only raw-load census in export_filter_audit (6 calls /
-  5 files left: enemy x2, online_visual, arsenal, deep_regions,
-  journey; no gate flips without owner call). Next QA slice:
-  enemy/arsenal/deep_regions raw-load -> ResourceLoader.
-  Next QA: texture compression for essential payload, C02 web
+  shrink-only raw-load census in export_filter_audit. Census
+  6 -> 2 (2026-12-18 QA): enemy deep+regional sheets, arsenal
+  icons, deep_regions art -> ResourceLoader (standard shares the
+  imported texture, Lite resizes a get_image() copy; missing deep
+  sheet falls back to imp); raw_load_resource_smoke 35/0 standard
+  + Lite. Left: online_visual pre-import dev fallback, journey
+  ogg stream; no gate flips without owner call. Next QA: finish
+  census 2 -> 0 (journey ogg duplicate+loop, online_visual
+  fallback), texture compression for essential payload, C02 web
   IV-V gate analysis.
 - Every wave reports to owner with pictures + % board. Target 120%.
 

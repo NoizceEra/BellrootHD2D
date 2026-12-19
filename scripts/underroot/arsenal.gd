@@ -19,9 +19,9 @@ static func icon(id:String)->Texture2D:
 	if index<0 and id!="rootglass_hook":return null
 	var key:="hook_icon" if id=="rootglass_hook" else "items"
 	if not _icons.has(key):
-		var im:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/deep/"+key+".png"))
-		if im==null:return null
-		_icons[key]=ImageTexture.create_from_image(im)
+		var tex:=ResourceLoader.load("res://art/underroot/deep/"+key+".png") as Texture2D
+		if tex==null:return null
+		_icons[key]=tex
 	if index<0:return _icons[key]
 	var out:=AtlasTexture.new()
 	out.atlas=_icons[key]

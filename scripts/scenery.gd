@@ -396,6 +396,7 @@ func _chimecross() -> void:
 ## Warm farmland: golden and fruit boughs, a windmill, drifts of flowers.
 func _orchard() -> void:
 	var area := Rect2(9, -19.5, 32, 39)
+	_orchard_boughs_batch2()
 	landmark("windmill", Vector3(36.5, 0, -17.0), 1.15, -0.3, 2.4)
 	grove("gold_tree", 14, area, 0.75, 1.1, 0.7)
 	grove("blossom_tree", 5, area, 0.7, 0.95, 0.7)
@@ -423,6 +424,43 @@ func _orchard_boughs_story() -> void:
 	landmark("orchard_boughs_story/fruit_crate_cluster", Vector3(17, 0, 13), 1.15, 0.1, 1.1)
 	landmark("orchard_boughs_story/grafting_bench", Vector3(33, 0, 4), 1.15, -0.3, 0.9)
 	landmark("orchard_boughs_story/harvest_basket_cluster", Vector3(11, 0, 15), 1.1, 0.4, 0.9)
+
+## Orchard Boughs batch 2 kit (art/models/orchard_boughs_batch2,
+## docs/ORCHARD_BOUGHS_BATCH2_KIT.md): [kind, x, z, scale, yaw, block].
+## Festival/work row along the north edge, work pieces north-central,
+## market pieces east, cozy pieces south; blossom arch straddles the
+## cross road at its north end (feet colliders only, block -1).
+## Middle road, cross road, pond, windmill, Barley, waystones, spawns
+## and story-kit landmarks kept clear; colliders on landmarks only.
+const ORCHARD_BOUGHS_BATCH2_PLAN := [
+	["blossom_archway", 22.5, -18.0, 1.2, 0.0, -1.0],
+	["sapling_nursery_row", 19.0, -18.5, 1.15, 0.1, 0.0],
+	["apple_bobbing_tub", 26.0, -18.5, 1.15, -0.1, 0.0],
+	["beehive_skep_row", 20.0, -9.5, 1.15, 0.15, 0.0],
+	["pruning_tool_post", 32.5, -9.5, 1.15, -0.2, 0.0],
+	["harvest_weigh_station", 40.0, -2.5, 1.15, 0.1, 0.9],
+	["apple_sorting_table", 27.5, 3.5, 1.15, -0.15, 0.0],
+	["pie_cooling_rack", 20.0, 8.0, 1.15, 0.1, 0.0],
+	["windfall_wheelbarrow", 10.0, 11.5, 1.1, 0.3, 0.0],
+	["cider_barrel_stand", 15.5, 18.0, 1.15, -0.1, 0.0],
+	["chorling_song_swing", 19.5, 18.5, 1.15, 0.0, 0.9],
+	["fox_offering_stump", 40.0, 13.0, 1.15, -0.25, 0.0],
+]
+
+func _orchard_boughs_batch2() -> void:
+	for row in ORCHARD_BOUGHS_BATCH2_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("orchard_boughs_batch2/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Blossom arch: colliders on the two feet only
+			# (half-width 1.81 m at scale 1.2, yaw 0); the cross
+			# road stays walkable underneath.
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.45, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
 
 ## Glowing fungal wetland under willows, laced with sap pools and root arches.
 func _roots() -> void:

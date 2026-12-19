@@ -12,8 +12,9 @@ a fox offering stump, an apple sorting table, a windfall
 wheelbarrow, an apple-bobbing tub, a harvest weigh station, a
 sapling nursery row and an open Chorling song swing. Built by the
 Bellroot Asset Foundry (autonomous asset cycle, owner-approved
-2026-12-17). Ships UNPLACED: placement in `scripts/scenery.gd` is a
-later serialized slice (no scenery edits in this change).
+2026-12-17). PLACED 2026-12-18 (Ember placement lane):
+`ORCHARD_BOUGHS_BATCH2_PLAN` in `scripts/scenery.gd`, guarded by
+`tools/orchard_boughs_batch2_placement_smoke.gd` (981/0).
 Not owner art approval.
 
 ## Lore / use served
@@ -69,10 +70,25 @@ quality-ratchet budgets (avg ≤900 tris, avg ≤45KB packed). Total
   GLB from the manifest and checks mesh/material counts, tris, AABB
   and base pivot.
 
-## Placement guidance (later serialized slice)
-- Scale 1.1–1.3, roads and camera line clear, colliders on
-  landmarks only (`blossom_archway`, `chorling_song_swing`,
-  `harvest_weigh_station`).
+## Placement (2026-12-18, Ember placement lane)
+- Scale 1.1–1.2, roads and camera line clear, colliders on
+  landmarks only (`blossom_archway` feet, `chorling_song_swing`,
+  `harvest_weigh_station`); 58 m visibility cull + shadow off via
+  `landmark()`, no new lights.
+- `blossom_archway` (22.5,-18) straddles the cross road at its
+  north end, walk-under. North festival/work row:
+  `sapling_nursery_row` (19,-18.5), `apple_bobbing_tub` (26,-18.5).
+  North-central work: `beehive_skep_row` (20,-9.5),
+  `pruning_tool_post` (32.5,-9.5). East market:
+  `harvest_weigh_station` (40,-2.5), `apple_sorting_table`
+  (27.5,3.5). South cozy: `pie_cooling_rack` (20,8),
+  `windfall_wheelbarrow` (10,11.5), `cider_barrel_stand` (15.5,18),
+  `chorling_song_swing` (19.5,18.5) open south edge,
+  `fox_offering_stump` (40,13) quiet SE edge near the Resting Ring.
+- Smoke asserts footprints clear of both roads, pond, windmill,
+  Barley, waystones, spawns, story spots and story-kit landmarks.
+
+## Placement guidance (as built)
 - `blossom_archway`: straddling an orchard path (walk-under).
   `beehive_skep_row`, `sapling_nursery_row`, `pruning_tool_post`:
   orchard work edges. `cider_barrel_stand`, `pie_cooling_rack`,
