@@ -46,14 +46,18 @@ test("letter to an offline known player is stored and delivered as a notice on l
  assert.equal(list.letters.length,1);
  assert.equal(list.letters[0].from,"Alice");
  assert.equal(list.letters[0].read,false);
+ assert.equal(list.unread,1,"list carries unread count for the badge");
  assert.match(list.letters[0].preview,/roots are singing/);
  await s.mail.handle(b.ws,b.peer,{type:"mail_read",id:list.letters[0].id});
  const letter=s.of(b.ws,"mail_letter")[0];
  assert.equal(letter.text,"the roots are singing");assert.equal(letter.from,"Alice");
+ assert.equal(letter.unread,0,"reading clears the unread count");
  await s.mail.handle(b.ws,b.peer,{type:"mail_list"});
  assert.equal(s.of(b.ws,"mail_list")[1].letters[0].read,true,"read flag sticks");
+ assert.equal(s.of(b.ws,"mail_list")[1].unread,0,"list unread count stays cleared");
  await s.mail.handle(b.ws,b.peer,{type:"mail_delete",id:list.letters[0].id});
  assert.equal(s.of(b.ws,"mail_deleted")[0].remaining,0);
+ assert.equal(s.of(b.ws,"mail_deleted")[0].unread,0,"delete carries unread count");
  assert.equal(s.mail.inboxSize("acct-b"),0);
  await s.mail.handle(b.ws,b.peer,{type:"mail_read",id:list.letters[0].id});
  assert.deepEqual(s.errors(b.ws),["mail_not_found"]);
@@ -233,4 +237,23 @@ test("repository directory + controller routing over durable social storage",asy
   await new Promise(r=>setTimeout(r,20));
   assert(events.some(e=>e.ws===wsR&&e.m.type==="mail_notice"&&e.m.unread===1));
  }finally{await repository.close()}
+});
+test("unread count on list/read/delete drives the badge and never goes negative",async()=>{
+ const s=setup();const a=s.join("Alice"),b=s.join("Bob");
+ await s.mail.handle(a.ws,a.peer,{type:"mail_send",handle:"Bob",text:"first letter"});
+ a.peer.lastChatAt=0;
+ await s.mail.handle(a.ws,a.peer,{type:"mail_send",handle:"Bob",text:"second letter"});
+ await s.mail.handle(b.ws,b.peer,{type:"mail_list"});
+ const list=s.of(b.ws,"mail_list")[0];
+ assert.equal(list.unread,2);
+ // Deleting an unread letter decrements the badge count.
+ await s.mail.handle(b.ws,b.peer,{type:"mail_delete",id:list.letters[0].id});
+ assert.equal(s.of(b.ws,"mail_deleted")[0].unread,1);
+ // Reading the remaining letter clears it; re-reading stays at zero.
+ await s.mail.handle(b.ws,b.peer,{type:"mail_read",id:list.letters[1].id});
+ assert.equal(s.of(b.ws,"mail_letter")[0].unread,0);
+ await s.mail.handle(b.ws,b.peer,{type:"mail_read",id:list.letters[1].id});
+ assert.equal(s.of(b.ws,"mail_letter")[1].unread,0,"re-read does not go negative");
+ await s.mail.handle(b.ws,b.peer,{type:"mail_list"});
+ assert.equal(s.of(b.ws,"mail_list")[1].unread,0);
 });

@@ -140,7 +140,8 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
   }
   if(msg.type==="mail_list"){
    const box=await loadBox(peer.accountId,now);
-   send(ws,{type:"mail_list",letters:box.map(m=>({id:m.id,from:m.from_handle,at:m.at,read:m.read,
+   send(ws,{type:"mail_list",unread:box.filter(m=>!m.read).length,
+    letters:box.map(m=>({id:m.id,from:m.from_handle,at:m.at,read:m.read,
     preview:m.text.length>60?m.text.slice(0,57)+"…":m.text}))});
    return true;
   }
@@ -160,7 +161,8 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
      if(memory.length)inboxes.set(peer.accountId,memory);else inboxes.delete(peer.accountId);
      remaining=box.length-1;
     }
-    send(ws,{type:"mail_deleted",id:msg.id,remaining});
+    send(ws,{type:"mail_deleted",id:msg.id,remaining,
+     unread:box.filter(m=>!m.read).length-(found.read?0:1)});
    }else{
     let m=found;
     if(found.durable){
@@ -170,7 +172,8 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
      const memory=prune(peer.accountId,now),entry=memory.find(x=>x.id===msg.id);
      if(entry)entry.read=true;
     }
-    send(ws,{type:"mail_letter",id:m.id,from:m.from_handle,text:m.text,at:m.at});
+    send(ws,{type:"mail_letter",id:m.id,from:m.from_handle,text:m.text,at:m.at,
+     unread:box.filter(x=>!x.read).length-(found.read?0:1)});
    }
    return true;
   }

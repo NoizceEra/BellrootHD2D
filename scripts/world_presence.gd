@@ -133,6 +133,7 @@ var last_whisper_from_name := ""
 var mail_enabled := false # mail_v1: offline letters via /mail (server store, bounded)
 var guild_presence_enabled := false # guild_presence_v1: roster online/last-seen + login notices
 var mail_ids: Array = [] # letter ids from the last /mail list, for /mail read|delete N
+var mail_unread := 0 # unread letters, drives the chat mail badge
 var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
@@ -903,6 +904,12 @@ func _attach_chat() -> void:
 	chat_ui = ChatUI.new()
 	add_child(chat_ui)
 	chat_ui.submitted.connect(_submit_chat)
+	chat_ui.mail_requested.connect(func():
+		if mail_enabled:
+			_send({"type":"mail_list"})
+		else:
+			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
+	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
 	chat_ui.show_notice("Commands: /w Name message, /r message, /mail, /invite Name, /accept, /leave, /mute Name, /report Name spam, /emotes")
 
@@ -916,6 +923,11 @@ func _send(payload: Dictionary) -> void:
 	if (home_active() or housing_pending) and not payload.get("type","") in ["home_enter","guild_hall_enter","home_input","home_leave"]:return
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.send_text(JSON.stringify(payload))
+
+func _set_mail_unread(count: int) -> void:
+	mail_unread = maxi(0, count)
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_mail_unread(mail_unread)
 
 func _clear() -> void:
 	lebellia_calendar.clear()
@@ -953,6 +965,10 @@ func _clear() -> void:
 		economy_ui.queue_free()
 	economy_ui = null
 	social_enabled = false
+	mail_enabled = false
+	guild_presence_enabled = false
+	mail_ids = []
+	_set_mail_unread(0)
 	if social_ui != null and is_instance_valid(social_ui):
 		social_ui.queue_free()
 	social_ui = null
@@ -1600,15 +1616,19 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Report noted for this server session")
 		"mail_notice":
-			if chat_ui != null and is_instance_valid(chat_ui):
-				var unread := int(data.get("unread", 0))
-				chat_ui.show_notice("You have %d unread letter%s — /mail list to read" % [unread, "" if unread == 1 else "s"])
+			_set_mail_unread(int(data.get("unread", 0)))
+			if mail_unread > 0 and chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("You have %d unread letter%s — /mail list to read" % [mail_unread, "" if mail_unread == 1 else "s"])
 		"mail_sent":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Letter sent to " + str(data.get("handle", "Adventurer")))
 		"mail_list":
 			mail_ids = []
 			var letters: Array = data.get("letters", [])
+			if data.has("unread"):
+				_set_mail_unread(int(data.unread))
+			else:
+				_set_mail_unread(letters.filter(func(l): return l is Dictionary and not bool(l.get("read", false))).size())
 			for letter in letters:
 				if letter is Dictionary:
 					mail_ids.append(str(letter.get("id", "")))
@@ -1621,10 +1641,14 @@ func _receive(data: Dictionary) -> void:
 						var letter: Dictionary = letters[i]
 						chat_ui.show_notice("%d. %s%s: %s" % [i + 1, "• " if not bool(letter.get("read", false)) else "", str(letter.get("from", "Adventurer")), str(letter.get("preview", ""))])
 		"mail_letter":
+			if data.has("unread"):
+				_set_mail_unread(int(data.unread))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.add_message(str(data.get("from", "Adventurer")), str(data.get("text", "")), "mail")
 		"mail_deleted":
 			mail_ids.erase(str(data.get("id", "")))
+			if data.has("unread"):
+				_set_mail_unread(int(data.unread))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Letter deleted (%d remaining)" % int(data.get("remaining", 0)))
 		"guild_presence":
@@ -1639,6 +1663,8 @@ func _receive(data: Dictionary) -> void:
 		"guild_presence_event":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("%s %s the shared world" % [str(data.get("handle", "A guildmate")), "joined" if bool(data.get("online", false)) else "left"])
+			if social_panel_open() and social_ui.section == "guild":
+				_send({"type":"social_get"})
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				for chat in data.get("messages", []):
