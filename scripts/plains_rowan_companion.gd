@@ -6,8 +6,10 @@ extends RefCounted
 ## the hero's road as companion-to-be, for his own reason: Sedge
 ## taught him a road is a promise, and he means to walk one to
 ## its end, eastward, guarding the Bellkeeper toward Sedge.
-## Person first, never a unit: no mechanical recruitment here
-## (that is C01.11/C03.9, Orra first); this is the story beat.
+## Person first, never a unit: this beat is the story; the
+## mechanical recruitment it promised now lives in data.gd
+## COMPANIONS (Rowan waits east of this site once DONE is set,
+## one party-of-two slot, swaps with Orra/Rook).
 ## Gated on the Court proof. Own state only in flags.chests.
 ## Prompt-only, precedent #27-#42. No mystery answered.
 const DONE := "plains_rowan_companion_seen"

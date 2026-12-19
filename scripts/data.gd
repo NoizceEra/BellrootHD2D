@@ -88,6 +88,23 @@ const COMPANIONS := {
 			{"name": "Burrow-step", "kind": "dash", "distance": 4.5, "cost": 12, "cd": 6.0, "tip": "Under, along, and up where the record says the ground is thin."},
 			{"name": "Deep Pocket", "kind": "party_shield", "amount": 24, "cost": 20, "cd": 14.0, "tip": "A spare strap, a stopper, and a second copy of everything."},
 		]},
+	# Rowan the Road Scout: third species companion, joins the one
+	# party-of-two slot after he says goodbye and hello east of the
+	# Outer Watch post (plains_rowan_companion_seen, #43 — the beat
+	# that left mechanical recruitment for later). Kit drawn from
+	# that beat: waymark shot, road lantern held high, windward
+	# step, the post bell's two rings. Numbers PROPOSED ~60% like
+	# Orra/Rook, pending the C03.7 harness. Sheet is the baked fox
+	# atlas in art/heroes. Home is 4.5 m east of the #43 site so the
+	# story again-prompt (radius 1.1) never shadows recruiting.
+	"rowan": {"name": "Rowan", "title": "Road Scout", "role": "Guard and warn", "hp": 120, "resource": "Nerve", "element": "wind", "robe": Color("8a5a34"), "sheet": "fox_rowan", "home": Vector3(1300, 0, 413), "gate": "plains_rowan_companion_seen",
+		"blurb": "Sedge's apprentice, walking one promise to its end. Guards the road eastward, lantern lit in bright sky.",
+		"abilities": [
+			{"name": "Waymark Shot", "kind": "bolt", "dmg": 9, "cost": 4, "cd": 1.0, "range": 8.0, "tip": "A scout's shot: placed, not hurried."},
+			{"name": "Lantern Held High", "kind": "party_shield", "amount": 22, "cost": 20, "cd": 14.0, "tip": "For being seen by. Kindly. From far away."},
+			{"name": "Windward Step", "kind": "dash", "distance": 5.0, "cost": 12, "cd": 6.0, "tip": "Half a step behind, and to the windward side."},
+			{"name": "Two Rings", "kind": "nova", "dmg": 10, "cost": 18, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "Two rings after dark if the road feels wrong."},
+		]},
 }
 
 ## A companion id resolves in COMPANIONS, a calling in CLASSES.

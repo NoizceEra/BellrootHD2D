@@ -2493,7 +2493,8 @@ func nearby_prompt() -> String:
 			if player.global_position.distance_to(plains.ARRIVAL)<=1.8:return "[E]  Return to Lantern Vault"
 			var site:String=plains.at_site(player.global_position)
 			if site!="":return "[E]  Speak to "+preload("res://scripts/underroot/plains_chapter.gd").speaker(site)
-			return ""
+			# No plains site here: fall through so Chapter V story
+			# beats and companion recruiting (Rowan) can prompt.
 	var lead:=navigator_lead()
 	if lead!="":return "[E]  Preserve "+ROADS.RECORDS[lead].title
 	if underroot_route_allowed():
