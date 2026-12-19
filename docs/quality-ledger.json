@@ -313,6 +313,13 @@
    "lowest_dimension": "draw calls (orchard 2338 / fogwood 1035 vs 400 budget), then systems ~71%/120%, then placement 100%",
    "metrics": "605 kit GLBs avg 46.8KB/947 tris, 0 colour failures, 1159 total GLBs, 431 smoke files, placement 605/605 (100%), ratchet holds",
    "wave": "ember/assets willowmere-b2 22:15"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Draw calls (weakest): MultiMesh patch streaming - cloudgrove_props_wave2 per-kind batches (spanned ~340m of islands) split into 60m x-bands, lebellia flower carpet into quadrants, ground-cover strips into 4 patches; all recentred on centroid (world positions unchanged, RNG order preserved) and range-culled 58m+spread/+6 margin. Census visibility floor 83->86 (incl. #269 fauna) with named guards; opt smoke 1062->1114/0, cloudgrove props smoke 7230/0, colour audit 51 kits/593 GLB/0, vertex-colour smoke 248/0. Runtime re-measure owed next opt wave.",
+   "lowest_dimension": "draw calls (orchard 2338/fogwood 1035 vs 400; patch streaming landed, runtime re-measure owed), then systems ~72%/120%, placement 100%",
+   "metrics": "605 kit GLBs avg 46.8KB/947 tris, 0 colour failures, 1159 total GLBs, 431 smoke files, ratchet holds",
+   "wave": "opt/color-opt-2245 patch streaming"
   }
  ],
  "main_at_seed": "cba07ca",

@@ -154,24 +154,48 @@ static func flower_carpet(w:Node)->void:
 			poses.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*h),at(c.x+dx,c.y+dz,y+.08)))
 			blossoms.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*h),at(c.x+dx,c.y+dz,y+.19*h)))
 			shades.append([Color("f5bfda"),Color("f2d58b"),Color("b6d9ed"),Color("fff4dc")][rng.randi_range(0,3)])
+	# Patch streaming (opt 2026-12-18 22:45): one batch per kind spanned
+	# the whole capital (+/-54 m), so it drew whenever any flower was in
+	# frustum. Split into quadrants recentred on their centroid (instance
+	# world positions unchanged), range-culled at 58 m + quadrant spread.
 	for kind in 2:
-		var mm:=MultiMesh.new()
-		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.use_colors=true
-		mm.mesh=stem if kind==0 else petal
-		mm.instance_count=plants
-		for i in plants:
-			mm.set_instance_transform(i,poses[i] if kind==0 else blossoms[i])
-			mm.set_instance_color(i,Color("6b9350") if kind==0 else shades[i])
 		var mat:=StandardMaterial3D.new()
 		mat.vertex_color_use_as_albedo=true
 		mat.roughness=1.0
-		var node:=MultiMeshInstance3D.new()
-		node.name="LebelliaFlowerStems" if kind==0 else "LebelliaFlowerCarpet"
-		node.multimesh=mm
-		node.material_override=mat
-		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		w.add_child(node)
+		for q in 4:
+			var idx:Array[int]=[]
+			for i in plants:
+				var rel:Vector3=(poses[i] as Transform3D).origin-CENTER
+				if (1 if rel.x>=0.0 else 0)+(2 if rel.z>=0.0 else 0)==q:
+					idx.append(i)
+			if idx.is_empty():
+				continue
+			var centroid:=Vector3.ZERO
+			for i in idx:
+				centroid+=(poses[i] as Transform3D).origin
+			centroid/=idx.size()
+			var spread:=0.0
+			for i in idx:
+				spread=maxf(spread,centroid.distance_to((poses[i] as Transform3D).origin))
+			var mm:=MultiMesh.new()
+			mm.transform_format=MultiMesh.TRANSFORM_3D
+			mm.use_colors=true
+			mm.mesh=stem if kind==0 else petal
+			mm.instance_count=idx.size()
+			for j in idx.size():
+				var i:=idx[j]
+				var t:Transform3D=poses[i] if kind==0 else blossoms[i]
+				mm.set_instance_transform(j,Transform3D(t.basis,t.origin-centroid))
+				mm.set_instance_color(j,Color("6b9350") if kind==0 else shades[i])
+			var node:=MultiMeshInstance3D.new()
+			node.name=("LebelliaFlowerStems_Q%d" if kind==0 else "LebelliaFlowerCarpet_Q%d")%q
+			node.position=centroid
+			node.multimesh=mm
+			node.material_override=mat
+			node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.visibility_range_end=58.0+spread
+			node.visibility_range_end_margin=6.0
+			w.add_child(node)
 static func streets(w:Node,stone:Material)->void:
 	# Dense, deliberate clusters at walking scale, rather than filling every tile.
 	flower_carpet(w)
@@ -208,27 +232,53 @@ static func streets(w:Node,stone:Material)->void:
 			w._prop(FLOWERS[i%3],at(x,z),1.1)
 			w._prop(ROCK,at(x+1.2,z+1.1),.65)
 			i+=1
+	ground_cover(w,w.mats.leaf)
+
+static func ground_cover(w:Node,leaf:Material)->void:
 	# Low visual-only ground-cover instances: tiny, cheap, coherent clusters.
+	# Patch streaming (opt 2026-12-18 22:45): the east/west strips spanned
+	# z -61..61 in one batch; split by strip side + z sign into patches
+	# recentred on their centroid (world positions unchanged), range-
+	# culled at 58 m + patch spread.
 	var mesh:=CylinderMesh.new()
 	mesh.top_radius=0
 	mesh.bottom_radius=.08
 	mesh.height=.24
 	mesh.radial_segments=4
-	var mm:=MultiMesh.new()
-	mm.transform_format=MultiMesh.TRANSFORM_3D
-	mm.mesh=mesh
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=9303
 	var count:=Lite.particles(340,100)
-	mm.instance_count=count
+	var patches:Dictionary={}
 	for j in count:
 		var side:float=-1.0 if j%2==0 else 1.0
 		var x:float=side*rng.randf_range(67.0,70.0)
 		var z:float=rng.randf_range(-61.0,61.0)
-		mm.set_instance_transform(j,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*rng.randf_range(.7,1.2)),at(x,z,.12)))
-	var inst:=MultiMeshInstance3D.new()
-	inst.name="LebelliaGroundCover"
-	inst.multimesh=mm
-	inst.material_override=w.mats.leaf
-	inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	w.add_child(inst)
+		var key:=(1 if side>0.0 else 0)+(2 if z>=0.0 else 0)
+		if not patches.has(key):
+			patches[key]=[]
+		patches[key].append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*rng.randf_range(.7,1.2)),at(x,z,.12)))
+	for key in patches:
+		var list:Array=patches[key]
+		var centroid:=Vector3.ZERO
+		for t:Transform3D in list:
+			centroid+=t.origin
+		centroid/=list.size()
+		var spread:=0.0
+		for t:Transform3D in list:
+			spread=maxf(spread,centroid.distance_to(t.origin))
+		var mm:=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.mesh=mesh
+		mm.instance_count=list.size()
+		for j in list.size():
+			var t:Transform3D=list[j]
+			mm.set_instance_transform(j,Transform3D(t.basis,t.origin-centroid))
+		var inst:=MultiMeshInstance3D.new()
+		inst.name="LebelliaGroundCover" if key==0 else "LebelliaGroundCover_P%d"%key
+		inst.position=centroid
+		inst.multimesh=mm
+		inst.material_override=leaf
+		inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inst.visibility_range_end=58.0+spread
+		inst.visibility_range_end_margin=6.0
+		w.add_child(inst)

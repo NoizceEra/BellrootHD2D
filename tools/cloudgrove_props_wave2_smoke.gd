@@ -75,7 +75,11 @@ func _run() -> void:
 				total += (n as MultiMeshInstance3D).multimesh.instance_count
 				check((n as MultiMeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no shadows")
 		check(total == (lite.size() if is_lite else full.size()), "instance count matches plan lite=%s" % str(is_lite))
-		check(wrap.get_child_count() <= 10, "at most one draw per kind")
+		check(wrap.get_child_count() > 10, "patch streaming splits kinds into bands: %d" % wrap.get_child_count())
+		for n in wrap.get_children():
+			var mmn := n as MultiMeshInstance3D
+			check(mmn.visibility_range_end >= 58.0, "band patch culled " + str(n.name))
+			check(mmn.visibility_range_end_margin == 6.0, "band patch margin " + str(n.name))
 		check(host.find_children("*", "CollisionObject3D", true, false).is_empty(), "no collision")
 		check(host.find_children("*", "Light3D", true, false).is_empty(), "no lights")
 		host.free()

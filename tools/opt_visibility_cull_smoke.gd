@@ -151,5 +151,32 @@ func _init() -> void:
 				check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 					"fauna mesh shadow off " + id)
 	print("settlement fauna meshes culled: %d" % fauna_meshes)
+	# MultiMesh patch streaming (opt 2026-12-18 22:45): lebellia flower
+	# carpet quadrants + ground-cover patches recentred and range-culled;
+	# instance totals preserved vs the pre-split single batches.
+	var dress_parent := Node3D.new()
+	root.add_child(dress_parent)
+	var Dressing := preload("res://scripts/lebellia_dressing.gd")
+	Dressing.flower_carpet(dress_parent)
+	Dressing.ground_cover(dress_parent, StandardMaterial3D.new())
+	var flower_patches := 0
+	var flower_instances := 0
+	var cover_patches := 0
+	var cover_instances := 0
+	for m in dress_parent.find_children("*", "MultiMeshInstance3D", true, false):
+		check(m.visibility_range_end >= 58.0, "patch culled " + str(m.name))
+		check(m.visibility_range_end_margin == 6.0, "patch margin " + str(m.name))
+		check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "patch shadow off " + str(m.name))
+		check(m.position.distance_to(Vector3(420, 0, 0)) > 1.0, "patch recentred off capital origin " + str(m.name))
+		if str(m.name).begins_with("LebelliaFlower"):
+			flower_patches += 1
+			flower_instances += m.multimesh.instance_count
+		elif str(m.name).begins_with("LebelliaGroundCover"):
+			cover_patches += 1
+			cover_instances += m.multimesh.instance_count
+	check(flower_patches == 8, "flower quadrant patches: %d" % flower_patches)
+	check(flower_instances > 0 and flower_instances % 2 == 0, "flower stems+petals preserved: %d" % flower_instances)
+	check(cover_patches == 4, "ground-cover patches: %d" % cover_patches)
+	check(cover_instances >= 100, "ground-cover instances preserved: %d" % cover_instances)
 	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)
