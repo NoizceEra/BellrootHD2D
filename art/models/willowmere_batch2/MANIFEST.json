@@ -1,0 +1,271 @@
+{
+  "kit": "willowmere_batch2",
+  "generator": "tools/build_willowmere_batch2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "reed_ferry_dock_post",
+      "tris": 1052,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.328,
+        1.89,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.589,
+        0.0,
+        -1.1
+      ],
+      "bytes": 53352,
+      "description": "Reed ferry dock post: plank jetty over marsh water, mooring post with rope coils and mooring rope, lit lantern on an arm, tide-letter satchel, blank tide-letter and a waiting frog",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 108668
+    },
+    {
+      "id": "frog_choir_lily_pads",
+      "tris": 1458,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.286,
+        1.358,
+        2.3
+      ],
+      "aabb_min_godot": [
+        -1.603,
+        0.0,
+        -1.15
+      ],
+      "bytes": 83628,
+      "description": "Frog choir lily pads: six frogs on flowering lily pads in a ring around a stone with a small Quiet Chorus moss bell, blank sheet-music reed stand and dotted lights",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 172704
+    },
+    {
+      "id": "turtle_basking_stones",
+      "tris": 1396,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.457,
+        1.3,
+        2.567
+      ],
+      "aabb_min_godot": [
+        -1.718,
+        0.0,
+        -1.25
+      ],
+      "bytes": 75332,
+      "description": "Turtle basking stones: three turtles basking on warm flat stones, blank tide-letters drying on a reed line, tide-letter bottle rack and a lit lantern",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 155252
+    },
+    {
+      "id": "owl_roost_arch",
+      "tris": 1198,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.371,
+        3.03,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.638,
+        0.0,
+        -1.05
+      ],
+      "bytes": 59868,
+      "description": "Owl roost arch: open wooden arch with three nest bowls, hanging feather tokens, blank letter drop box and a lit lantern below",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 122912
+    },
+    {
+      "id": "moss_bell_buoy",
+      "tris": 1490,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.309,
+        2.147,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.66,
+        0.0,
+        -1.1
+      ],
+      "bytes": 76264,
+      "description": "Moss bell buoy: floating reed-ring buoy with three small Quiet Chorus moss bells on a crossarm, anchor rope to a shore stone, frog lookout and bobbing lanterns",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 156560
+    },
+    {
+      "id": "reed_weaver_frame",
+      "tris": 1498,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.241,
+        1.95,
+        2.109
+      ],
+      "aabb_min_godot": [
+        -1.616,
+        0.0,
+        -1.05
+      ],
+      "bytes": 68144,
+      "description": "Reed weaver frame: loom frame with a half-woven reed mat in reed/sage/lily rows, reed bundles, basket of cut reeds, stool and a lit lantern",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 142128
+    },
+    {
+      "id": "marsh_lantern_row",
+      "tris": 1472,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.612,
+        2.385,
+        2.15
+      ],
+      "aabb_min_godot": [
+        -1.766,
+        0.0,
+        -1.0
+      ],
+      "bytes": 75424,
+      "description": "Marsh lantern row: three rising lantern posts with festoon light swags, stepping stones and a frog guide at the end of the path",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 154728
+    },
+    {
+      "id": "willow_root_bench",
+      "tris": 910,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.29,
+        2.8,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.69,
+        0.0,
+        -1.1
+      ],
+      "bytes": 46500,
+      "description": "Willow root bench: cushioned bench grown from willow roots under a drooping canopy curtain, blank book, mug, Chorling light dots and a lit lantern",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 95444
+    },
+    {
+      "id": "dew_net_gate",
+      "tris": 1424,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.47,
+        2.39,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.69,
+        0.0,
+        -1.05
+      ],
+      "bytes": 75148,
+      "description": "Dew net gate: dew-collecting net gate swung open, dew-beaded rope net, hanging dew strands, dew jars, frog gatekeeper and a lit lantern",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 154536
+    },
+    {
+      "id": "heron_fishing_perch",
+      "tris": 1034,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.165,
+        2.44,
+        2.27
+      ],
+      "aabb_min_godot": [
+        -1.474,
+        0.0,
+        -1.17
+      ],
+      "bytes": 53124,
+      "description": "Heron fishing perch: open leaning snag over the water with a woven nest platform, feather tokens, fish basket, blank catch tally board and a lit lantern",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 108296
+    },
+    {
+      "id": "peat_tea_table",
+      "tris": 1498,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.39,
+        1.56,
+        2.51
+      ],
+      "aabb_min_godot": [
+        -1.658,
+        0.0,
+        -1.41
+      ],
+      "bytes": 73432,
+      "description": "Peat tea table: low round table with a steaming kettle on a peat brazier, three cups, cushions, blank tide-letter, frog guest and a lit lantern",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 149528
+    },
+    {
+      "id": "chorling_reed_swing",
+      "tris": 1436,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch2Vertex"
+      ],
+      "size_m": [
+        3.32,
+        3.08,
+        2.216
+      ],
+      "aabb_min_godot": [
+        -1.69,
+        0.0,
+        -1.1
+      ],
+      "bytes": 76420,
+      "description": "Chorling reed swing: open willow arch with a wide cushion swing on reed ropes (open, never caged), berry and water dishes, light dots and twin lit lanterns",
+      "kit": "willowmere_batch2",
+      "bytes_before_purify": 157172
+    }
+  ]
+}
