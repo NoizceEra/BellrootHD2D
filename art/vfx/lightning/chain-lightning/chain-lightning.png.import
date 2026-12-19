@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/chain-lightning.png-56a578cc01f0cba68c50c3c89
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.75
 compress/uastc_level=0

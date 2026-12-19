@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/spirit-flame.png-b6fc18d3e23c005803b6f022e927
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

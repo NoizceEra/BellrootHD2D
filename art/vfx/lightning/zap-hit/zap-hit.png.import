@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/zap-hit.png-d3918dc1d8710b34b061d23682dee9a0.
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.75
 compress/uastc_level=0

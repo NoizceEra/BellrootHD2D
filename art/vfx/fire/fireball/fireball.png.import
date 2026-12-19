@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/fireball.png-f3e78197b21288bf56f00fe14e5bdbb4
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.75
 compress/uastc_level=0
