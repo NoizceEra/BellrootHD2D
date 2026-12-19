@@ -1,0 +1,259 @@
+{
+  "kit": "orchard_boughs_batch4",
+  "generator": "tools/build_orchard_boughs_batch4.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "quiet_chorus_moss_bell_arch",
+      "tris": 746,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.231,
+        2.19,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.173,
+        0.0,
+        -0.9
+      ],
+      "bytes": 37240,
+      "description": "Quiet Chorus moss bell arch: wooden arch with three moss-wrapped quiet bells hanging soft over an open walk-under, blossom puffs, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "hollow_hand_chalk_gatepost",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.078,
+        2.0,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 22168,
+      "description": "Hollow Hand chalk gatepost: plain stone gatepost with two chalk hands pressed on it (Hollow Hand mark), moss and blossom at the foot, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "listeners_ring_ear_post",
+      "tris": 616,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.078,
+        2.32,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 29380,
+      "description": "Listeners ring-of-ears post: round wooden seal sign with a ring of eight small ears (Court of Listeners mark only, no Listener shown), blank notice board, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "chapter_light_lantern_tree",
+      "tris": 720,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.078,
+        2.53,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 37444,
+      "description": "Chapter light lantern tree: small blossom orchard tree carrying a tall lit chapter lantern with two smaller answering lanterns and hanging fruit (chapter ends on a light)",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "chorling_blossom_ring_perch",
+      "tris": 576,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.132,
+        1.91,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 28900,
+      "description": "Chorling blossom ring perch: open wooden ring on blossom branch posts with cushion and warm song-light resting in it (never caged, no door, no bars), bunting, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "blossom_tea_stall",
+      "tris": 448,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.078,
+        1.947,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 22252,
+      "description": "Blossom tea stall: blossom-pink awning over a counter with teapot and waiting cups, blossom garland, hanging lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "frog_whisper_pond_stone",
+      "tris": 532,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.162,
+        0.98,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 28520,
+      "description": "Frog whisper pond stone: round frog sitting on a flat stone beside a little whisper pond basin with lily pad and reeds, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "turtle_whisper_sun_stone",
+      "tris": 598,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.132,
+        1.1,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 32272,
+      "description": "Turtle whisper sun stone: friendly turtle basking on a broad sun-warmed stone, blossom puff, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "rat_whisper_message_post",
+      "tris": 520,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.19,
+        1.676,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.123,
+        0.0,
+        -0.9
+      ],
+      "bytes": 26884,
+      "description": "Rat whisper message post: teal message box on a post with a letter going in, little rat postie with satchel beside it (whisper chain letter carrier), lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "salamander_whisper_warm_stone",
+      "tris": 568,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.162,
+        0.765,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 30536,
+      "description": "Salamander whisper warm stone: friendly spotted salamander basking on a warm flat stone with curling tail, blossom puff, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "blossom_sundial",
+      "tris": 564,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.178,
+        1.264,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.085,
+        0.0,
+        -0.9
+      ],
+      "bytes": 29428,
+      "description": "Blossom sundial: stone pedestal dial ringed with hour blossoms instead of numerals, brass gnomon, stepping stones, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    },
+    {
+      "id": "orchard_rain_barrel",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch4Vertex"
+      ],
+      "size_m": [
+        2.162,
+        1.53,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.039,
+        0.0,
+        -0.9
+      ],
+      "bytes": 23740,
+      "description": "Orchard rain barrel: hooped wooden rain barrel with rainwater surface and downspout, watering can and flowers nearby, lit lantern",
+      "kit": "orchard_boughs_batch4"
+    }
+  ]
+}
