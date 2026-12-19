@@ -603,6 +603,13 @@ const QUESTS := {
 		"ask": "Four Gale Feathers, please. For tea. Do not ask."},
 	"pests": {"giver": "barley", "name": "Pests in the Orchard", "kind": "kill", "target": "imp", "count": 5, "coins": 90, "xp": 220, "reward": {"potion_red": 3},
 		"ask": "Send five Pith Foragers packing before they strip the boughs."},
+	# Chimecross follow-ups: each opens only after that giver's first ask.
+	"tansy_quench": {"giver": "tansy", "name": "Quench the Casting", "kind": "bring", "target": "mist", "count": 5, "after": ["metal"], "coins": 60, "xp": 200, "reward": {"tonic": 1},
+		"ask": "Your bell rings true, so hear the next lesson: five Mist Drops to quench the new casting. Gently, mind — bells remember rough hands."},
+	"puddle_second_pot": {"giver": "puddle", "name": "The Second Pot", "kind": "bring", "target": "pith", "count": 5, "after": ["tea"], "coins": 70, "xp": 210, "reward": {"potion_blue": 2},
+		"ask": "The feather tea took. Now five Ember Pith to keep the second pot warm — a cold brew tells no stories, and mine are just getting good."},
+	"barley_fence": {"giver": "barley", "name": "Mend the Orchard Fence", "kind": "bring", "target": "bark", "count": 5, "after": ["pests"], "coins": 100, "xp": 240, "reward": {"potion_red": 3},
+		"ask": "You sent the Foragers packing, bless you. Five Rootbark to mend the rails they gnawed, and the boughs can rest easy again."},
 	"seed_notes": {"giver": "ilex", "name": "Preserve the Evidence", "kind": "bring", "target": "bark", "count": 5, "coins": 180, "xp": 300, "reward": {"tonic": 1},
 		"ask": "Five Rootbark pieces can protect the fragile field notes without forcing the amber open. We are saving evidence, not proving the seed lives."},
 	"shore_charts": {"giver": "neri", "name": "Keep Both Shore Charts", "kind": "bring", "target": "mist", "count": 5, "coins": 210, "xp": 380, "reward": {"potion_blue": 2},
