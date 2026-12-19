@@ -17,6 +17,10 @@ extends RefCounted
 const CIRCLE_AT := Vector3(-1.2, 0, 21.2)
 const RADIUS := 3.2
 
+## Shown once every written page has been read: the book closes
+## warm, not finished — the road is still being written.
+const COMPLETE_LINE := "That is every page the book holds, for now — twenty-four roads' worth of kettles and petitions, lifts and lanterns, read aloud at the story circle where they belong. The Chorling hums three notes from the open perch, and somebody refills the dewberry bowl without being asked. The reading lantern stays lit a while longer than it needs to. Some books you finish. This one you keep company with, until the next page is written."
+
 const BLANK_LINE := "The big picture book lies open on its stand, pages cream and mostly blank, waiting the way a garden waits in early spring. A frog is painted on one page, a lantern on the other, and between them there is room for every road you have not walked yet. The reading lantern is lit. The cushions are warm from the sun. Somebody has left dewberries in a bowl, for listeners."
 
 ## Page slots in reading order. unlock: a flags.chests beat key, an
@@ -255,6 +259,21 @@ static func next_unread(flags: Dictionary) -> Dictionary:
 			return page
 	return {}
 
+## How many written pages have been read (0-24).
+static func read_count(flags: Dictionary) -> int:
+	var n := 0
+	for page in PAGES:
+		if page.written and is_read(page, flags):
+			n += 1
+	return n
+
+## True once every written page has been read.
+static func all_read(flags: Dictionary) -> bool:
+	for page in PAGES:
+		if page.written and not is_read(page, flags):
+			return false
+	return true
+
 ## Most recent read page in reading order (for rereading), or {}.
 static func latest_read(flags: Dictionary) -> Dictionary:
 	var found: Dictionary = {}
@@ -275,7 +294,10 @@ static func prompt(game: Node) -> String:
 	if not _near(game):
 		return ""
 	if not next_unread(game.flags).is_empty():
-		return "[E]  Read a new picture-book page"
+		return "[E]  Read a new picture-book page (%d/24 read)" \
+			% read_count(game.flags)
+	if all_read(game.flags):
+		return "[E]  The picture book (every page read)"
 	return "[E]  The picture book"
 
 static func _commit(game: Node, page: Dictionary) -> bool:
@@ -296,11 +318,17 @@ static func interact(game: Node) -> bool:
 	if not page.is_empty():
 		if _commit(game, page):
 			game.sfx.play("quest")
-			game.hud.show_dialog("Picture Book — " + str(page.title), narration(page))
+			var text := narration(page)
+			if all_read(game.flags):
+				text += "\n\n" + COMPLETE_LINE
+			game.hud.show_dialog("Picture Book — " + str(page.title), text)
 		return true
 	var again := latest_read(game.flags)
 	if not again.is_empty():
-		game.hud.show_dialog("Picture Book — " + str(again.title), narration(again))
+		var text := narration(again)
+		if all_read(game.flags):
+			text += "\n\n" + COMPLETE_LINE
+		game.hud.show_dialog("Picture Book — " + str(again.title), text)
 	else:
 		game.hud.show_dialog("The Picture Book", BLANK_LINE)
 	return true
