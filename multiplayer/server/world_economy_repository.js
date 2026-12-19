@@ -9,7 +9,7 @@ const fail=code=>{throw Error(code)};
 const qty=n=>Number.isSafeInteger(n)&&n>=1&&n<=99;
 const safeCoins=n=>Number.isSafeInteger(n)&&n>=0&&n<=MAX_COINS;
 function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
- const {items,recipes,compatible,defaults,active,CAP,STACK}=catalog;
+ const {items,recipes,compatible,defaults,active,discoverable,known,CAP,STACK}=catalog;
  const discoveryEnabled=process.env.BELLROOT_DISCOVERY_HISTORY_ENABLED==="1";
  const rows=async(c,q,a=[])=> (await c.query(q,a)).rows;
  const one=async(c,q,a=[])=> (await rows(c,q,a))[0]||null;
@@ -52,12 +52,28 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   const xp=Math.min(1000,Number(prior?.stage||0)+Math.max(1,tier));
   await c.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,$3) ON CONFLICT(character_id,quest_id) DO UPDATE SET stage=EXCLUDED.stage",[id,key,xp]);
  }
+ const recipeKey=id=>"_server_recipe_"+id;
+ async function learnedRecipes(c,id){
+  const ledger=await rows(c,"SELECT quest_id FROM character_quests WHERE character_id=$1",[id]);
+  return new Set(ledger.filter(r=>r.quest_id.startsWith("_server_recipe_")).map(r=>r.quest_id.slice("_server_recipe_".length)).filter(id=>Object.hasOwn(recipes,id)));
+ }
+ // Persist knowledge derived from what the character holds (signature
+ // material or finished piece) so selling the last one never un-learns it.
+ // bags: before+after of a mutation, so a same-transaction sale still counts.
+ async function learnDerived(c,id,bags){
+  const learned=await learnedRecipes(c,id),union={};
+  for(const bag of bags)for(const [item,n]of Object.entries(bag))union[item]=Math.max(union[item]||0,n);
+  for(const r of Object.values(recipes))if(discoverable(r)&&!learned.has(r.id)&&known(r,learned,union)){
+   await c.query("INSERT INTO character_quests(character_id,quest_id,stage) VALUES($1,$2,1) ON CONFLICT(character_id,quest_id) DO NOTHING",[id,recipeKey(r.id)]);learned.add(r.id);
+  }
+  return Object.values(recipes).filter(r=>known(r,learned,union)).map(r=>r.id).sort();
+ }
  async function provisionBonus(c,id){
   const row=await one(c,"SELECT stage FROM character_quests WHERE character_id=$1 AND quest_id=$2",[id,PROVISION_KEY]);
   return validBonus(Number(row?.stage||0));
  }
  async function snapshot(identity){
-  return tx(async c=>{const row=await lock(c,identity),gear=await init(c,row);return {coins:row.coins,inventory:await inventory(c,row.character_id),equipment:gear,calling:row.calling,capacity:CAP,stack_limit:STACK,professions:await professions(c,row.character_id),provision_bonus:await provisionBonus(c,row.character_id)}});
+  return tx(async c=>{const row=await lock(c,identity),gear=await init(c,row),bag=await inventory(c,row.character_id);return {coins:row.coins,inventory:bag,equipment:gear,calling:row.calling,capacity:CAP,stack_limit:STACK,professions:await professions(c,row.character_id),provision_bonus:await provisionBonus(c,row.character_id),known_recipes:await learnDerived(c,row.character_id,[bag])}});
  }
  async function currentEquipment(id){return enabled?equipment(pool,id):null}
  function delta(bag,id,n){
@@ -138,6 +154,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
     if(r.profession==="cooking"){
      if((await professions(c,id)).cooking.xp<r.mastery)fail("economy_profession_locked");
     }else if(!compatible(row.calling,r.output,items[r.output].kind))fail("economy_incompatible_item");
+    if(discoverable(r)&&!known(r,await learnedRecipes(c,id),bag))fail("economy_recipe_unknown");
     if(coins<r.coins)fail("economy_insufficient_coins");
     for(const [id,n]of Object.entries(r.materials))delta(bag,id,-n);
     delta(bag,r.output,1);coins-=r.coins;training=r.profession==="cooking"?{discipline:"cooking",tier:r.experience}:{discipline:items[r.output].kind==="weapon"?"smithing":"tailoring",tier:items[r.output].tier};
@@ -153,8 +170,9 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
    if(gearSlot)await c.query("UPDATE economy_equipment SET item_id=$3 WHERE character_id=$1 AND slot=$2",[id,gearSlot,gear[gearSlot]]);
    await saveBag(c,id,before,bag);
    if(discoveryEnabled)await recordAcquisitions(c,id,before,bag);
+   const knownRecipes=await learnDerived(c,id,[before,bag]);
    if(training)await train(c,id,training.discipline,training.tier);
-   const result={signature,action,coins,inventory:bag,equipment:gear,provision_bonus:await provisionBonus(c,id),...(training?{professions:await professions(c,id)}:{})};
+   const result={signature,action,coins,inventory:bag,equipment:gear,provision_bonus:await provisionBonus(c,id),known_recipes:knownRecipes,...(training?{professions:await professions(c,id)}:{})};
    await writeReceipt(c,id,mutation,"economy",result,coins);return result;
   });
  }
@@ -188,7 +206,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
     const coins=row.coins-give.coins+take.coins;if(!safeCoins(coins))fail("economy_coin_limit");
     validateBag(before,bag,gear);plans.push({p,before,bag,coins});
    }
-   for(const plan of plans){await saveBag(c,plan.p.characterId,plan.before,plan.bag);if(discoveryEnabled)await recordAcquisitions(c,plan.p.characterId,plan.before,plan.bag)}
+   for(const plan of plans){await saveBag(c,plan.p.characterId,plan.before,plan.bag);if(discoveryEnabled)await recordAcquisitions(c,plan.p.characterId,plan.before,plan.bag);await learnDerived(c,plan.p.characterId,[plan.before,plan.bag])}
    const result={signature,action:"trade",settled:true};
    await writeReceipt(c,a.characterId,mutation,"economy_trade",result,plans[0].coins);
    await c.query("UPDATE player_characters SET coins=$2,revision=revision+1,updated_at=now() WHERE character_id=$1",[b.characterId,plans[1].coins]);return result;

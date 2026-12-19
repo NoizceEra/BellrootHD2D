@@ -312,6 +312,11 @@ func _render() -> void:
 					_label("Fen masterworks and regional cooking require two Twin Sluices credits. Buy and sell in Chimecross.")
 			for recipe in state.get("recipes",[]):
 				var id := str(recipe.get("id",""))
+				if not bool(recipe.get("known",true)):
+					var hint := str(recipe.get("hint",""))
+					_label("Undiscovered recipe / find %s in the wild to learn it" % (_name(hint) if hint!="" else "its signature material"))
+					_button(body,"Craft",func(): _action("craft",{"item_id":id}),true)
+					continue
 				var costs: Array[String] = ["%d Bells" % int(recipe.get("coins",0))]
 				var available := bool(recipe.get("available_here",merchant)) and int(state.get("coins",0))>=int(recipe.get("coins",0))
 				for mat in recipe.get("materials",{}):

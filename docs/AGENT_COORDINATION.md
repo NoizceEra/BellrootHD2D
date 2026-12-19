@@ -482,9 +482,16 @@ quoting seed 1042 after culls #171/#194/#226/#227; census floors
 exist, runtime number does not) + systems % basis audit (~70%
 est. has no count/denominator yet).
 
-## Multiplayer recipe discovery claim 2026-12-18 (ember/multiplayer-recipe-discovery-20261218)
-Claimed: server-authoritative recipe discovery (M33 follow-up) —
-world_economy_repository/controller + world_repository quest filter +
-economy UI locked state + m33 tests. Tier>=2 gear recipes locked until
-discovered by exploration (signature material / owning the piece);
-tier 1 + cooking unchanged. No schema migration, no prod change.
+## Multiplayer recipe discovery 2026-12-18 (ember/multiplayer-recipe-discovery-20261218)
+Tier>=2 gear recipes locked until discovered: holding the tier signature
+material (T2 Driftglass, T3 Vault Shard, T4 regional Peal Petal/Star
+Silk/Fog Amber — none merchant-sold) or owning the finished piece teaches
+the recipe; learning persists in character_quests `_server_recipe_<id>`
+(profession-XP pattern, no schema migration, filtered from client quest
+map) and survives selling the last material/piece. Craft gate
+`economy_recipe_unknown` inside the economy tx after receipt replay;
+economy_state redacts unknown costs + sends hint; Field Satchel shows
+undiscovered locked. Tier 1 + cooking unchanged; legacy holders learn
+derived recipes on next snapshot/mutation. Next multiplayer:
+bell/dungeon payout recency; exploration/mystery rewards; two-browser
+acceptance after Vercel quota resets.
