@@ -19,7 +19,7 @@ Floors raised 2026-12-18 22:00 foundry wave (StaticBatch singleton
 buckets culled in place: visibility 81 -> 82); opt 22:45 MultiMesh
 patch streaming (cloudgrove props bands + lebellia flower/ground-cover
 patches: visibility 82 -> 85); QA orchard/roots wave (joined prop GLBs
-culled in _prop: visibility 86 -> 87).
+culled in _prop: visibility 86 -> 90).
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 87,
+    "visibility_range_end_assignments": 90,
     "shadow_off_assignments": 106,
     "static_batch_merge_calls": 12,
 }

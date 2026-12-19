@@ -139,7 +139,6 @@ func _init() -> void:
 	check(named.visibility_range_end == 0.0, "named piece left unculled")
 	check(backdrop.visibility_range_end == 0.0, "oversize backdrop left unculled")
 
-<<<<<<< HEAD
 	# Willowmere MultiMesh ambience batches (foundry 23:00): garden
 	# reeds/flowers, fen flora and swamp mist used world-space instance
 	# transforms on nodes at the world origin with no range cull, so
@@ -218,7 +217,6 @@ func _init() -> void:
 	vis_sites -= 1  # static_batch.gd guard comparison, not an assignment
 	check(vis_sites >= 86, "census floor: visibility assignments >= 86, got %d" % vis_sites)
 	check(shadow_sites >= 106, "census floor: shadow-off sites >= 106, got %d" % shadow_sites)
-=======
 	# Merged prop GLBs (QA orchard/roots slice): fruit_tree's 75 mesh
 	# nodes join into one surface per material (7), geometry preserved
 	# (vertex total + AABB match the authored instance), and the joined
@@ -254,7 +252,6 @@ func _init() -> void:
 			"joined AABB inside authored %s vs %s" % [joined.get_aabb(), authored_aabb])
 		check(StaticBatch.merged_prop_mesh(fruit) == joined, "joined mesh cached/shared")
 		authored_root.free()
->>>>>>> 37c037fc (QA: merge multi-node prop GLBs by material + 58m cull (orchard/roots draw slice))
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
