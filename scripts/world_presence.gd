@@ -144,6 +144,7 @@ var who_enabled := false # who_v1: /who server-wide online list (guests too)
 var who_names: Dictionary = {} # id -> name from last /who, for /w resolution only
 var lfg_enabled := false # lfg_v1: /lfg looking-for-group board (guests too, in-memory server-side)
 var lfg_names: Dictionary = {} # id -> name from last /lfg list, for /invite + /w resolution
+var inspect_enabled := false # inspect_v1: /inspect Name profile card (nearby or party, silent)
 var mail_ids: Array = [] # letter ids from the last /mail list, for /mail read|delete N
 var mail_unread := 0 # unread letters, drives the chat mail badge
 var server_input_mode := false
@@ -566,6 +567,24 @@ func _peer_id_for_name(name: String) -> String:
 				found = str(id)
 	return found
 
+# /inspect resolves nearby names plus party roster and last /who (party
+# members can be inspected at any distance; the server refuses the rest
+# generically). Unique match only, like _peer_id_for_name.
+func _inspect_id_for_name(name: String) -> String:
+	var found := _peer_id_for_name(name)
+	var candidates: Dictionary = {}
+	for member in party_members:
+		if member is Dictionary and bool(member.get("online", false)):
+			candidates[str(member.get("id", ""))] = str(member.get("name", ""))
+	for id in who_names.keys():
+		candidates[str(id)] = str(who_names[id])
+	for id in candidates.keys():
+		if str(candidates[id]).to_lower() == name.to_lower() and str(id) != found:
+			if not found.is_empty():
+				return ""
+			found = str(id)
+	return found
+
 # Split "/w <Name> <message>" by longest known-name prefix, so names with
 # spaces work. Candidates: nearby/chat-seen peers plus online party roster
 # (whispers reach party members at any distance). Returns [id, text] or []
@@ -831,6 +850,20 @@ func _submit_chat(channel: String, message: String) -> void:
 			else:
 				_send({"type":"duel","action":"challenge","target_id":duel_target_id})
 		return
+	if message == "/inspect" or message.begins_with("/inspect ") or message == "/profile" or message.begins_with("/profile "):
+		if not inspect_enabled:
+			chat_ui.show_notice("Player profiles need a newer shared-world server — try again after it updates")
+			return
+		var inspect_rest := message.trim_prefix("/profile" if message.begins_with("/profile") else "/inspect").strip_edges()
+		if inspect_rest.is_empty():
+			_send({"type":"inspect","target_id":peer_id})
+			return
+		var inspect_target_id := _inspect_id_for_name(inspect_rest)
+		if inspect_target_id.is_empty():
+			chat_ui.show_notice("Player not found or name ambiguous — inspect someone nearby, a party member, or run /who first")
+		else:
+			_send({"type":"inspect","target_id":inspect_target_id})
+		return
 	if message.begins_with("/mute ") or message.begins_with("/unmute "):
 		var unmute := message.begins_with("/unmute ")
 		var prefix := "/unmute " if unmute else "/mute "
@@ -1038,7 +1071,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1106,6 +1139,7 @@ func _clear() -> void:
 	who_names.clear()
 	lfg_enabled = false
 	lfg_names.clear()
+	inspect_enabled = false
 	mail_ids = []
 	_set_mail_unread(0)
 	if social_ui != null and is_instance_valid(social_ui):
@@ -1368,6 +1402,7 @@ func _receive(data: Dictionary) -> void:
 			if social_ui != null and is_instance_valid(social_ui):social_ui.lfg_enabled=lfg_enabled
 			ready_check_enabled = "ready_check_v1" in data.get("features", [])
 			duel_enabled = "duel_v1" in data.get("features", [])
+			inspect_enabled = "inspect_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
@@ -1926,6 +1961,31 @@ func _receive(data: Dictionary) -> void:
 			for entry in players:
 				if entry is Dictionary and str(entry.get("id", "")) != peer_id:
 					who_names[str(entry.get("id", ""))] = str(entry.get("name", ""))
+		"inspect":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var card := "● " + str(data.get("name", "Adventurer"))
+				var card_calling := str(data.get("class_id", "")).replace("_", " ").capitalize()
+				if not card_calling.is_empty():
+					card += " — " + card_calling
+				if data.get("level") != null:
+					card += " Lv" + str(int(data.level))
+				var card_region := str(data.get("region", "")).replace("_", " ").capitalize()
+				if not card_region.is_empty():
+					card += " · " + card_region
+				if bool(data.get("self", false)):
+					card += " (you)"
+				chat_ui.show_notice(card)
+				var card_bits: Array[String] = []
+				var companion := str(data.get("companion", "")).capitalize()
+				if not companion.is_empty():
+					card_bits.append("companion " + companion)
+				if bool(data.get("same_party", false)):
+					card_bits.append("in your party")
+				elif bool(data.get("in_party", false)):
+					card_bits.append("in a party")
+				if bool(data.get("looking_for_group", false)):
+					card_bits.append("looking for a group — /invite or /w them")
+				chat_ui.show_notice("  " + (" · ".join(card_bits) if not card_bits.is_empty() else "wandering the roots"))
 		"lfg":
 			lfg_names.clear()
 			var seekers: Array = data.get("players", [])
@@ -2065,8 +2125,8 @@ func _receive(data: Dictionary) -> void:
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
 							social_ui.notice(friendly)
-				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown"]:
-					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them"}[code])
+				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown", "inspect_unavailable", "inspect_cooldown"]:
+					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them", "inspect_unavailable": "That profile is not available right now — inspect someone nearby or in your party", "inspect_cooldown": "Give profiles a breath — try /inspect again in a moment"}[code])
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):
 					if social_ui == null or not is_instance_valid(social_ui) or not social_ui.panel.visible:
 						chat_ui.show_notice(_social_error_text(code))
