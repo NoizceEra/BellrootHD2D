@@ -87,6 +87,15 @@ static func _join(parent: Node, pieces: Array) -> void:
 	merged.mesh = mesh
 	merged.material_override = (pieces[0] as MeshInstance3D).material_override
 	merged.cast_shadow = (pieces[0] as MeshInstance3D).cast_shadow
+	# Draw-call ratchet (foundry 20:00): merged 8 m cells were the last
+	# unculled placement family — every cell on the mainland / in Lebellia /
+	# Cloudgrove / streamed rooms drew at any distance, while single-prop
+	# placers range-cull at 58 m. Same range + fade margin as scenery
+	# landmarks; pieces are <14 m in an 8 m cell, so nothing here is a
+	# far backdrop. Guarded by tools/draw_call_cull_smoke.gd and
+	# tools/draw_call_census.py.
+	merged.visibility_range_end = 58.0
+	merged.visibility_range_end_margin = 6.0
 	merged.position = centre
 	parent.add_child(merged)
 	for piece: MeshInstance3D in pieces:

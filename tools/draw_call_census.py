@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Draw-call census: static cull/shadow coverage audit (ratchet guard).
+
+Draw calls are the weakest tracked dimension (Fogwood 1042 vs the 400
+desktop budget in docs/quality-ledger.json). Runtime draw calls need a
+--shot capture to re-measure, but the *coverage* that keeps them down —
+range culls and shadow-pass skips on every placement family — is visible
+in source and must never silently regress. This census counts that
+coverage across scripts/**/*.gd and fails (--check, the default) if any
+floor drops or a named guard disappears.
+
+It is a coverage census, not a runtime profiler: counts are assignment
+sites in source, so one placer helper covering thousands of props counts
+once. Floors are set at the 2026-12-18 20:00 foundry wave values (after
+merged static-batch cells gained the 58 m cull); raise them when a wave
+extends coverage, never lower them without a ledger regression note.
+
+Usage:
+  python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
+  python3 tools/draw_call_census.py --json    # machine-readable report
+  python3 tools/draw_call_census.py --selftest  # prove regression detection works
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# metric -> floor (minimum assignment sites across scripts/**/*.gd)
+FLOORS = {
+    "visibility_range_end_assignments": 63,
+    "shadow_off_assignments": 106,
+    "static_batch_merge_calls": 12,
+}
+
+# Named guards: file -> substrings that must all be present. Each is a
+# placement family that range-culls (or streams) instead of drawing
+# across the whole map; losing one is a draw-call regression even if the
+# raw counts above are propped up elsewhere.
+GUARDS = {
+    "scripts/static_batch.gd": [
+        "merged.visibility_range_end = 58.0",
+        "merged.visibility_range_end_margin = 6.0",
+    ],
+    "scripts/scenery.gd": ["mi.visibility_range_end = 58.0"],
+    "scripts/lebellia_environment.gd": ["visibility_range_end=58.0"],
+    "scripts/underroot/story_kit_props.gd": ["visibility_range_end"],
+    "scripts/cloudgrove_story_props.gd": ["visibility_range_end"],
+    "scripts/world_stream.gd": ["UNLOAD_RADIUS := 82.0", "LOAD_RADIUS := 58.0"],
+    "scripts/region_stream.gd": ["visibility_range_end=52.0"],
+}
+
+PATTERNS = {
+    "visibility_range_end_assignments": r"\.visibility_range_end\s*=",
+    "shadow_off_assignments": r"cast_shadow\s*=.*SHADOW_CASTING_SETTING_OFF",
+    "mesh_instance_sites": r"MeshInstance3D\.new\(\)",
+    "multimesh_instance_sites": r"MultiMeshInstance3D\.new\(\)",
+    "static_batch_merge_calls": r"StaticBatch\.merge\(|static_batch\.gd\"\)\.merge\(|batch\.merge\(",
+}
+
+
+def measure(root=ROOT):
+    files = sorted((root / "scripts").rglob("*.gd"))
+    texts = {f: f.read_text(errors="ignore") for f in files}
+    counts = {
+        name: sum(len(re.findall(pat, text)) for text in texts.values())
+        for name, pat in PATTERNS.items()
+    }
+    counts["script_files"] = len(files)
+    missing = []
+    for rel, needles in GUARDS.items():
+        text = (root / rel).read_text(errors="ignore") if (root / rel).exists() else ""
+        for needle in needles:
+            if needle not in text:
+                missing.append(f"{rel}: guard missing: {needle}")
+    return counts, missing
+
+
+def check(counts, missing, floors=FLOORS):
+    regressions = list(missing)
+    for metric, floor in floors.items():
+        if counts.get(metric, 0) < floor:
+            regressions.append(
+                f"{metric} {counts.get(metric, 0)} < floor {floor}")
+    return regressions
+
+
+def main(argv):
+    if "--selftest" in argv:
+        counts, missing = measure()
+        assert not check(counts, missing), check(counts, missing)
+        broken = dict(counts, visibility_range_end_assignments=0)
+        assert check(broken, []), "floor regression not detected"
+        assert check(counts, ["x: guard missing: y"]), "guard loss not detected"
+        print("draw_call_census selftest: ok")
+        return 0
+    counts, missing = measure()
+    regressions = check(counts, missing)
+    if "--json" in argv:
+        print(json.dumps({"counts": counts, "floors": FLOORS,
+                          "regressions": regressions}, indent=1, sort_keys=True))
+    else:
+        print("draw-call census (source coverage, scripts/**/*.gd):")
+        for name in sorted(counts):
+            floor = FLOORS.get(name)
+            suffix = f" (floor {floor})" if floor is not None else ""
+            print(f"  {name}: {counts[name]}{suffix}")
+        if regressions:
+            print("REGRESSIONS:")
+            for r in regressions:
+                print(f"  {r}")
+        else:
+            print("census holds: cull/shadow coverage at or above floors")
+    return 1 if regressions else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
