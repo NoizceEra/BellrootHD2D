@@ -462,6 +462,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   only); 12 new keeper props (4 per room) built + placed
   in-room same slice. Chimecross thin rooms claimed by
   placement thin-rooms b3, untouched.
+  lebellia_civic_interiors_b4 built AND placed in-room (Ember
+  assets 00:45): 12 lean props (avg 23.4KB/464 tris), 4 keeper/
+  inspect-text props each in lebellia_hearth/lebellia_guildhall/
+  lebellia_archive; docs/LEBELLIA_CIVIC_INTERIORS_B4_KIT.md.
+  Placement 677/677 (100%), Inside 83/83, smoke 458/0, selftest
+  609/0. Next interior slice: chimecross b2 audit (smithy/
+  tailor thinnest) or bark-cavern enrichment.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
