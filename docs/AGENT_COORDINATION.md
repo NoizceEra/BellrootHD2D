@@ -195,6 +195,14 @@ early; merge on green (selftest 0 failures); delete merged branches.
   safe next slice = single campaign_enabled() policy predicate,
   zero behavior change, flip stays one owner line.
   Next QA: campaign_enabled() predicate / texture compression.
+  Post-C02-flip audit 2026-12-18 (QA): no excluded-but-needed campaign
+  assets in web preset (499 script literals + dynamic constructions
+  checked); shared_encounter_view deep-foe art now via
+  campaign_policy.deep_combat_enabled(). Stale-smoke repair: bark/
+  hidden-places/root-network LIST==53 -> append-only >=53 (now 83),
+  MockPlayer gained class_id/level/build (trial sync SCRIPT ERRORs).
+  Draw-call re-measure needs non-headless --shot --fogwood (no headless
+  tool; opt lane census #227 covers it).
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
