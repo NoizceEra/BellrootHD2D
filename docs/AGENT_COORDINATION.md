@@ -158,6 +158,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   15-21 meshes/region std, census floor 82->83. Next: vfx kit
   anchor/animate (only unplaced kit, 12/12) alternating interior
   audit; Cloudgrove six landed b3 (#257), thinnest re-audit due.
+  CLAIM 2026-12-18 22:53 placement: vfx anchor motion (12 placed
+  #243, static) — slow Y spin + base pulse driver, reduced-motion
+  + range gated; scenery.gd VFX rows + new driver + smoke.
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
