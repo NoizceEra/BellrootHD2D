@@ -31,11 +31,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Kit audit after batch 2 + picture_book placed (#163) +
   plains_outerwatch placed (#169) + storm_crown batch 2 placed
   (Ember assets, 12 props east of the Storm Crown cross road):
-  401/509 props placed (79%, incl. lumenwater_silt placed
-  + rimeshelf batch 2 unplaced). Next assets slice: exterior
+  425/521 props placed (82%, incl. lumenwater_silt,
+  rimeshelf batch 2 and underroot_brass placed; orchard
+  batch 2 unplaced).
+  Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: wardrobe, vfx, underroot_brass,
+- Placement queue: wardrobe, vfx,
   rootside_refuge (#99),
   hollow_hand (#109), four_bells_homecoming (#116),
   open_sky_bridge (#129, 12 props unplaced),
@@ -55,10 +57,16 @@ early; merge on green (selftest 0 failures); delete merged branches.
   bridgehead; arch feet colliders now rotate with yaw in
   story_kit_props), lumenwater_silt placed (12 props, Underroot
   Lumenwater: accord NW, lecterns E of spring, shelves/rack NE,
-  perch/pipe SW, pool/wheel SE; smoke 484/0). Kit audit
-  2026-12-18: 401/509 props placed (79%, after lumenwater_silt
-  + rimeshelf batch 2 unplaced).
-  Next placement: underroot_brass or interior alternation.
+  perch/pipe SW, pool/wheel SE; smoke 484/0), underroot_brass
+  placed (12 props across 7 Chapter IV Underroot regions:
+  archive cradle/panel/valve, annex shelf arch, vault lantern
+  row + promise plinth, refuge table + machine bench, landing
+  muffled-bell post, accord planter + open perch, lumenwater
+  glow basin; max 3/region streamed, smoke 303/0). Kit audit
+  2026-12-18: 425/521 props placed (82%, after underroot_brass;
+  orchard batch 2 still unplaced).
+  Next placement: orchard batch 2 or rootside_refuge (#99),
+  alternating interior audit (Inside 83/83).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
