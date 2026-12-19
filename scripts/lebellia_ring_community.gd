@@ -16,7 +16,26 @@ static func prompt(game:Node,id:String,c:Vector3)->String:
 static func interact(game:Node,id:String,c:Vector3)->bool:
 	var i:=nearby(game,id,c)
 	if i<0:return false
-	game.say(PEOPLE[id][i][0]+": "+PEOPLE[id][i][2])
+	var line:String=PEOPLE[id][i][0]+": "+PEOPLE[id][i][2]
+	# Ring-resident wiring: first talk records the resident's oral
+	# history, later talks carry after-gated ring errands
+	# (ring_resident_depth). Solo only; shared sessions keep
+	# presentation-only speech, mirroring lebellia_ward_life.
+	var shared:Variant=game.get("shared_presence")
+	if not (is_instance_valid(shared) and (shared.connected or shared.connecting or shared.home_active())):
+		var depth=preload("res://scripts/ring_resident_depth.gd")
+		var before:Dictionary=game.flags.duplicate(true)
+		var result:Dictionary=depth.converse(game.flags,id+":"+str(i))
+		if result.changed:
+			if not game.save_game():
+				game.flags=before
+				game.hud.toast("The conversation could not be saved.")
+			else:
+				if result.testimony:
+					game.sfx.play("quest")
+					game.hud.toast("An oral history was recorded in your journal")
+				if str(result.line)!="":line+="\n\n"+str(result.line)
+	game.say(line)
 	return true
 static func build(parent:Node3D,id:String,c:Vector3,lite:bool)->void:
 	var root:=Node3D.new();root.name="CrownlandCommunity";parent.add_child(root)
