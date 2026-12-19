@@ -23,6 +23,7 @@ const CompanionSwap := preload("res://scripts/companion_swap.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
 const Murmur := preload("res://scripts/murmur.gd")
 const Town := preload("res://scripts/town.gd")
+const StaticBatch := preload("res://scripts/static_batch.gd")
 const Mastery := preload("res://scripts/mastery.gd")
 const Dungeon := preload("res://scripts/dungeon.gd")
 const Zones := preload("res://scripts/zones.gd")
@@ -303,8 +304,22 @@ func _item_node(it: Dictionary) -> Node3D:
 		"dew": [Color("ff6a9a"), Vector3(0.5, 0.5, 0.5), "Dewberry bush"], "sluice": [Color("a07a52"), Vector3(1.5, 1.0, 0.4), "Choked sluice"],
 		"winch": [Color("a0a0b0"), Vector3(0.4, 0.7, 0.4), "Winch"], "cache": [Color("7ac8ff"), Vector3(0.8, 0.45, 0.6), "Hidden spring"]}[it.type]
 	var model: String = {"wood": "logs", "silver": "silver_ore", "dew": "dewbush", "sluice": "sluice", "winch": "winch", "cache": "chest"}[it.type]
-	var prop: Node3D = (load("res://art/models/%s.glb" % model) as PackedScene).instantiate()
-	n.add_child(prop)
+	# Draw-call ratchet (opt 2026-12-19 02:45): raw multi-node GLB
+	# instances bypassed merged_prop_mesh — 10 gatherables were 117
+	# unculled surfaces (sluice alone 23). Join to one mesh per
+	# material (albedo-collapsed) and range-cull 58+6 like _prop;
+	# holder n still owns visible toggling. Fallback instantiates
+	# exactly as before if the join ever refuses a model.
+	var scene := load("res://art/models/%s.glb" % model) as PackedScene
+	var merged := StaticBatch.merged_prop_mesh(scene)
+	if merged != null:
+		var mi := MeshInstance3D.new()
+		mi.mesh = merged
+		mi.visibility_range_end = 58.0
+		mi.visibility_range_end_margin = 6.0
+		n.add_child(mi)
+	else:
+		n.add_child(scene.instantiate())
 	var shine := OmniLight3D.new()
 	shine.light_color = look[0]
 	shine.light_energy = 0.8

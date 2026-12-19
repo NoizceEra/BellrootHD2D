@@ -481,5 +481,62 @@ func _init() -> void:
 	check(cloud_src.contains("sign.visibility_range_end = 58.0"),
 		"cloudgrove landmark signs cull at 58")
 
+	# Nested holder cull (opt 2026-12-19 02:45): unnamed small
+	# primitives under plain holder groups were the largest remaining
+	# far-unculled family at orchard/roots (30+ surfaces >82 m/spot);
+	# cull_unmerged now descends plain unnamed holders only.
+	var nest_host := Node3D.new()
+	get_root().add_child(nest_host)
+	var holder := Node3D.new()
+	nest_host.add_child(holder)
+	var inner := Node3D.new()
+	holder.add_child(inner)
+	var nested_piece := _piece(inner, Vector3(300, 0, 0), mat, true)
+	var named_holder := Node3D.new()
+	named_holder.name = "KeepHolder"
+	nest_host.add_child(named_holder)
+	var held_piece := _piece(named_holder, Vector3(300, 0, 0), mat, true)
+	var meta_holder := Node3D.new()
+	meta_holder.set_meta("keep", true)
+	nest_host.add_child(meta_holder)
+	var meta_held := _piece(meta_holder, Vector3(300, 0, 0), mat, true)
+	var scaled_holder := Node3D.new()
+	scaled_holder.scale = Vector3(20, 20, 20)
+	nest_host.add_child(scaled_holder)
+	var scaled_piece := _piece(scaled_holder, Vector3(15, 0, 0), mat, true)
+	StaticBatch.cull_unmerged(nest_host)
+	check(nested_piece.visibility_range_end == 58.0 \
+			and nested_piece.visibility_range_end_margin == 6.0,
+		"nested unnamed piece under plain holders culls 58+6, got %s" \
+			% nested_piece.visibility_range_end)
+	check(nested_piece.get_parent() == inner, "nested cull removes nothing")
+	check(held_piece.visibility_range_end == 0.0,
+		"piece under named holder keeps authored range")
+	check(meta_held.visibility_range_end == 0.0,
+		"piece under meta holder keeps authored range")
+	check(scaled_piece.visibility_range_end == 0.0,
+		"piece rendered oversize by holder scale keeps authored range")
+
+	# Raw GLB gatherables/town props (opt 2026-12-19 02:45): game
+	# _item_node + town NPC props instantiated multi-node GLBs raw —
+	# 117 + 95 unculled surfaces. They now join via merged_prop_mesh
+	# (game) / world._prop (town); every model must merge, to a
+	# surface count far below its raw node count.
+	for model in ["logs", "silver_ore", "dewbush", "sluice", "winch",
+			"chest", "stall", "forge", "cauldron", "noticeboard"]:
+		var scene := load("res://art/models/%s.glb" % model) as PackedScene
+		var joined_prop := StaticBatch.merged_prop_mesh(scene)
+		check(joined_prop != null, model + " merges (no raw fallback)")
+		if joined_prop != null:
+			check(joined_prop.get_surface_count() <= 9,
+				"%s joined_prop surfaces <= 9, got %d" \
+					% [model, joined_prop.get_surface_count()])
+	var game_item_src := FileAccess.get_file_as_string("res://scripts/game.gd")
+	check(game_item_src.contains("StaticBatch.merged_prop_mesh(scene)"),
+		"game gatherables join via merged_prop_mesh")
+	var town_prop_src := FileAccess.get_file_as_string("res://scripts/town.gd")
+	check(town_prop_src.contains("game.world._prop(load("),
+		"town NPC props place via world._prop (joined + culled)")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

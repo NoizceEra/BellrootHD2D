@@ -74,9 +74,10 @@ func setup(g: Node) -> void:
 	for id in Items.NPCS:
 		var n: Dictionary = Items.NPCS[id]
 		if n.has("prop"):
-			var prop: Node3D = (load("res://art/models/%s.glb" % n.prop) as PackedScene).instantiate()
-			prop.position = n.prop_at
-			game.world.add_child(prop)
+			# Draw-call ratchet (opt 2026-12-19 02:45): raw GLB
+			# instances were 95 unculled surfaces (stall 30 x2);
+			# world._prop joins per material and culls 58+6.
+			game.world._prop(load("res://art/models/%s.glb" % n.prop) as PackedScene, n.prop_at)
 			var size := Vector3(2.1, 1, 0.9) if n.prop in ["stall", "forge"] else Vector3(1.1, 1, 0.9)
 			game.world._collider(n.prop_at + Vector3(0, 0.5, 0), size)
 			game.world._light(n.prop_at + Vector3(0, 1.4, 0.9), Color("ffc070"), 0.9, 3.5, false)
