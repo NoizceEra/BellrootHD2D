@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/ball-lightning.png-d96c92bc6e8c1ab6023736e0e3
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

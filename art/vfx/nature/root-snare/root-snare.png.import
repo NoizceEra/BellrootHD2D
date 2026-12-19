@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/root-snare.png-d0b2252a787daf7316ee5d0407cc7c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

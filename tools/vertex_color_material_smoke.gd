@@ -68,6 +68,11 @@ const KITS := [
 	"orchard_boughs_batch4/chapter_light_lantern_tree",
 	"great_plains_batch2/rat_courier_cart",
 	"great_plains_batch2/waystation_bread_oven",
+	# Newest kits (opt 2026-12-19 06:45 colour verification).
+	"weeping_roots_batch5/chalk_hand_rain_shelter",
+	"weeping_roots_batch5/chapter_light_rain_lantern_tree",
+	"stormcrown_batch6/chalk_hand_storm_cairn",
+	"stormcrown_batch6/dawn_lantern_gateposts",
 ]
 var checks := 0
 var failures := 0

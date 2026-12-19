@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/halo.png-6b8c470525c5d428001d510308939ae5.cte
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.75
 compress/uastc_level=0

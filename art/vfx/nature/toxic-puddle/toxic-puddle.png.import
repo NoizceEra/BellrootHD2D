@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/toxic-puddle.png-0d3c7906fdee633b74f9a426d785
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

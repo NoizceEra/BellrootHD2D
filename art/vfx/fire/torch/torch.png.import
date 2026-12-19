@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/torch.png-99fef8fdd5da58c6794dcffd38361075.ct
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
