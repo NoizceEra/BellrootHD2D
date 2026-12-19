@@ -286,15 +286,15 @@ func _init() -> void:
 	# Journal gathers the whole road: 614 errands, new rounds
 	# listed under their families (120 / 72 / 140).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 614, "journal total 614, got %d" % totals.total)
+	check(totals.total == 646, "journal total 646, got %d" % totals.total)
 	var seen := {}
 	var family_rows := {}
 	for row in Waymarks.entries({}):
 		seen[row.family + "/" + row.id] = true
 		family_rows[row.family] = int(family_rows.get(row.family, 0)) + 1
-	check(family_rows.get("lebellia", 0) == 120, "lebellia journal rows 120")
+	check(family_rows.get("lebellia", 0) == 132, "lebellia journal rows 132")
 	check(family_rows.get("open_sky", 0) == 72, "open_sky journal rows 72")
-	check(family_rows.get("ring", 0) == 140, "ring journal rows 140")
+	check(family_rows.get("ring", 0) == 160, "ring journal rows 160")
 	for quest_id in WARD_TENTH:
 		check(seen.has("lebellia/" + quest_id),
 			"journal lists ward tenth: " + quest_id)

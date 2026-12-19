@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 43422,
   "kit_avg_tris_max": 862,
   "kit_glb_count_min": 881,
-  "smoke_file_count_min": 564,
+  "smoke_file_count_min": 567,
   "total_glb_count_min": 1438
  },
  "budgets": {
@@ -943,6 +943,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
    "metrics": "881 kit GLBs avg 42.4KB/862 tris (was 857 avg 42.7KB/868), 1438 total GLBs, colour 0, placement 100%, smoke files 564, overall ~98%/120% held",
    "wave": "foundry/weeping6+orchard5 10:00"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Story 10:30 wave: ward eleventh asks #456 (final offset, ward 120->132, every resident reached every other ward exactly once, smoke 2538/0) + ring eighth asks #455 (crossed-circuit shift, ring 140->160, smoke 1529/0); registration journal 614->646, chain-integrity 28993/0 (655 errands/97 residents), journal smoke 7168/0. Ratchet holds, smoke floor 564->567 (ratchet --update values; indent-preserving manual write).",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 567, overall ~98%/120% held",
+   "wave": "story 10:30 ward11+ring8 registration"
   }
  ],
  "main_at_seed": "cba07ca",
