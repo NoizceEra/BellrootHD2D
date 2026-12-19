@@ -49,37 +49,55 @@ func _init() -> void:
 	other.vertex_color_use_as_albedo = true
 
 	# Three same-material pieces in one 16 m cell join into one cell;
-	# a fourth with another material in the same cell stays singleton.
+	# a fourth whose material is a distinct but property-identical
+	# object joins too (material-fingerprint grouping, placement
+	# 2026-12-19 08:15 — per-kit vertex materials are exactly this).
 	var host := Node3D.new()
 	get_root().add_child(host)
 	_landmark(host, Vector3(1, 0, 1), mat, Color.RED)
 	_landmark(host, Vector3(2, 0, 2), mat, Color.GREEN)
 	_landmark(host, Vector3(3, 0, 3), mat, Color.BLUE)
-	var lone := _landmark(host, Vector3(4, 0, 4), other, Color.WHITE)
+	_landmark(host, Vector3(4, 0, 4), other, Color.WHITE)
 	var joined := StaticBatch.join_kit_landmarks(host)
-	check(joined == 3, "three pieces join, got %d" % joined)
+	check(joined == 4, "four pieces join across identical materials, got %d" % joined)
 	var cells: Array = []
 	for child in host.get_children():
 		if child.has_meta("kit_landmark_cell"):
 			cells.append(child)
 	check(cells.size() == 1, "one joined cell, got %d" % cells.size())
-	check(lone.get_parent() == host, "singleton-material piece stays")
 	if cells.size() == 1:
 		var cell := cells[0] as MeshInstance3D
-		check(int(cell.get_meta("kit_landmark_cell")) == 3, "cell holds 3 pieces")
+		check(int(cell.get_meta("kit_landmark_cell")) == 4, "cell holds 4 pieces")
 		check(cell.visibility_range_end == 58.0
 			and cell.visibility_range_end_margin == 6.0, "cell keeps 58+6 range")
 		check(cell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"cell keeps shadow-off")
 		check(cell.mesh.get_surface_count() == 1, "cell is one surface")
 		var arrays := cell.mesh.surface_get_arrays(0)
-		check((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 9,
-			"cell bakes all 9 vertices")
+		check((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 12,
+			"cell bakes all 12 vertices")
 		var colours := arrays[Mesh.ARRAY_COLOR] as PackedColorArray
-		check(colours.size() == 9 and colours.has(Color.RED)
-			and colours.has(Color.GREEN) and colours.has(Color.BLUE),
+		check(colours.size() == 12 and colours.has(Color.RED)
+			and colours.has(Color.GREEN) and colours.has(Color.BLUE)
+			and colours.has(Color.WHITE),
 			"vertex colours survive the join")
-		check(cell.mesh.surface_get_material(0) == mat, "cell keeps material")
+		check(cell.mesh.surface_get_material(0) == mat
+			or cell.mesh.surface_get_material(0) == other,
+			"cell keeps an identical material")
+
+	# A material differing in any property (roughness here) is its
+	# own fingerprint: singleton in the cell, stays as authored.
+	var host1b := Node3D.new()
+	get_root().add_child(host1b)
+	var rough := StandardMaterial3D.new()
+	rough.vertex_color_use_as_albedo = true
+	rough.roughness = 0.25
+	_landmark(host1b, Vector3(1, 0, 1), mat, Color.RED)
+	_landmark(host1b, Vector3(2, 0, 2), other, Color.RED)
+	var lone := _landmark(host1b, Vector3(3, 0, 3), rough, Color.WHITE)
+	check(StaticBatch.join_kit_landmarks(host1b) == 2,
+		"identical pair joins beside roughness singleton")
+	check(lone.get_parent() == host1b, "singleton-fingerprint piece stays")
 
 	# Guards: named, meta, shadow-casting and primitive pieces in the
 	# same cell never join, even beside a joinable pair.

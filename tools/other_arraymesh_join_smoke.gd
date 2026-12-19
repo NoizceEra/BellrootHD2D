@@ -145,5 +145,72 @@ func _init() -> void:
 	check(scenery_src.contains("rock.set_meta(\"keep_unjoined\""),
 		"float_rock opts out of the join")
 
+	# Material-fingerprint grouping (placement 2026-12-19 08:15): two
+	# prop types whose body/glow materials are distinct objects with
+	# identical properties (per-kit vertex materials, per-prop baked
+	# duplicates) join across types — 4 surfaces -> 2 cells, prims
+	# identical (2 tris per cell), colours preserved.
+	var host4 := Node3D.new()
+	get_root().add_child(host4)
+	var body_b := body.duplicate() as StandardMaterial3D
+	var glow_b := glow.duplicate() as StandardMaterial3D
+	check(body_b != body and glow_b != glow, "cross-type materials are distinct objects")
+	_prop(host4, Vector3(1, 0, 1), body, glow, Color.RED)
+	_prop(host4, Vector3(2, 0, 2), body_b, glow_b, Color.GREEN)
+	check(StaticBatch.join_kit_landmarks(host4) == 2,
+		"identical-material props join across types")
+	var cells4 := _cells(host4)
+	check(cells4.size() == 2, "cross-type join makes 2 cells, got %d" % cells4.size())
+	for cell_node in cells4:
+		var cell := cell_node as MeshInstance3D
+		var arrays := cell.mesh.surface_get_arrays(0)
+		check((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 6
+			and (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() == 6,
+			"cross-type cell prims identical (2 tris)")
+		check(cell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			and cell.visibility_range_end == 58.0
+			and cell.visibility_range_end_margin == 6.0,
+			"cross-type cell keeps shadow + 58+6 range")
+		if (cell.mesh.surface_get_material(0) as StandardMaterial3D).vertex_color_use_as_albedo:
+			var colours := arrays[Mesh.ARRAY_COLOR] as PackedColorArray
+			check(colours.has(Color.RED) and colours.has(Color.GREEN),
+				"cross-type vertex colours survive")
+
+	# Fingerprint separation: a body differing only in roughness (and
+	# a glow differing only in emission energy) must not merge — the
+	# cascade then keeps both props whole.
+	var host5 := Node3D.new()
+	get_root().add_child(host5)
+	var body_rough := body.duplicate() as StandardMaterial3D
+	body_rough.roughness = 0.25
+	_prop(host5, Vector3(1, 0, 1), body, glow, Color.RED)
+	var rough_prop := _prop(host5, Vector3(2, 0, 2), body_rough, glow_b, Color.RED)
+	check(StaticBatch.join_kit_landmarks(host5) == 0,
+		"roughness-differing bodies never merge")
+	check(rough_prop.get_parent() != null, "roughness twin stays whole")
+	var host5b := Node3D.new()
+	get_root().add_child(host5b)
+	var glow_hot := glow.duplicate() as StandardMaterial3D
+	glow_hot.emission_energy_multiplier = 2.0
+	_prop(host5b, Vector3(1, 0, 1), body, glow, Color.RED)
+	var hot_prop := _prop(host5b, Vector3(2, 0, 2), body_b, glow_hot, Color.RED)
+	check(StaticBatch.join_kit_landmarks(host5b) == 0,
+		"emission-energy-differing glows never merge")
+	check(hot_prop.get_parent() != null, "emission twin stays whole")
+
+	# cast_shadow separation inside shadow-on: a DOUBLE_SIDED twin
+	# beside an ON pair stays whole instead of baking into ON.
+	var host6 := Node3D.new()
+	get_root().add_child(host6)
+	_prop(host6, Vector3(1, 0, 1), body, glow, Color.RED)
+	_prop(host6, Vector3(2, 0, 2), body_b, glow_b, Color.RED)
+	var doubles := _prop(host6, Vector3(3, 0, 3), body, glow, Color.RED)
+	doubles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	check(StaticBatch.join_kit_landmarks(host6) == 2,
+		"shadow-on pair joins without the double-sided twin")
+	check(doubles.get_parent() != null
+		and doubles.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
+		"double-sided twin stays whole")
+
 	print("other_arraymesh_join_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
