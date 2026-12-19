@@ -46,6 +46,13 @@ const KITS := [
 	"chimecross_story/chime_lantern_post",
 	"hinterland_interiors/bramble_keeper_tool_wall",
 	"hinterland_interiors_b2/aether_kite_silk_rack",
+	# Newest kits (opt 2026-12-19 02:45 colour verification): packed at
+	# build, placed; colour+AABB must survive through Godot import.
+	"orchard_boughs_batch3/harvest_festival_arch",
+	"orchard_boughs_batch3/apple_shade_hammock",
+	"rimeshelf_batch3/aurora_lookout_stand",
+	"weeping_roots_batch3/bark_signpost_blank",
+	"stormcrown_batch4/rainbow_prism_arch",
 ]
 var checks := 0
 var failures := 0

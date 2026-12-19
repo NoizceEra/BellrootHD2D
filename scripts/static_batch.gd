@@ -220,8 +220,25 @@ static func merge(parent: Node, first := 0) -> void:
 ## live distance. Same findable guards as _is_static (unnamed, no
 ## script/groups/meta/children) plus PrimitiveMesh under MAX_SIZE, so
 ## named landmarks, ground slabs and far backdrops keep their range.
+## Nested pieces (opt 2026-12-19 02:45 census): the largest remaining
+## far-unculled family at orchard/roots was unnamed small primitives
+## under plain holder groups (Sphere/Torus/Cylinder/Prism, 30+ surfaces
+## >82 m per spot) — direct-children-only passes never reached them.
+## The walk therefore descends through plain unnamed Node3D holders
+## (no script/groups/meta) and applies the same guards at any depth;
+## scripted, named, grouped or meta holders are not descended into, so
+## actor rigs and findable composites keep their authored range.
 static func cull_unmerged(parent: Node, first := 0) -> void:
-	for child in parent.get_children().slice(first):
+	var stack: Array = parent.get_children().slice(first)
+	while not stack.is_empty():
+		var child: Node = stack.pop_back()
+		if child is Node3D and not child is GeometryInstance3D \
+				and child.get_script() == null \
+				and str(child.name).begins_with("@") \
+				and child.get_groups().is_empty() \
+				and child.get_meta_list().is_empty():
+			stack.append_array(child.get_children())
+			continue
 		# Label3D signs (draw ratchet 2026-12-19): unnamed sign labels
 		# placers add straight to the world/group (interior house signs
 		# and kin) drew at any distance — 82 far-unculled Label3D
@@ -250,7 +267,15 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 		var mesh := piece.mesh as PrimitiveMesh
 		if mesh == null:
 			continue
-		var diag := (mesh.get_aabb().size * piece.scale.abs()).length()
+		# Rendered size, not local size: accumulate holder scales so a
+		# nested piece under a scaled holder is measured as drawn.
+		# (global_transform is not yet valid during early build calls.)
+		var world_scale := piece.scale.abs()
+		var ancestor := piece.get_parent()
+		while ancestor is Node3D:
+			world_scale *= (ancestor as Node3D).scale.abs()
+			ancestor = ancestor.get_parent()
+		var diag := (mesh.get_aabb().size * world_scale).length()
 		if diag >= MAX_SIZE:
 			continue
 		piece.visibility_range_end = 58.0

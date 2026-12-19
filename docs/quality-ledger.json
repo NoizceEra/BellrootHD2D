@@ -516,6 +516,13 @@
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
    "metrics": "ratchet holds, 464 smoke files, 701 kit avg 44.7KB/907 tris, 1258 GLBs, colour 0",
    "wave": "dev/ch4-lumenwater-brass-depth (general wave 5 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Draw calls (weakest): raw multi-node GLB gatherables (game _item_node, 117 surfaces) + town NPC props (95) now join via merged_prop_mesh/world._prop and cull 58+6; cull_unmerged descends plain unnamed holders. Census surfaces orchard 2767->2602, roots 2732->2567; shadow casters orchard 606->501, roots 460->343; --shot orchard draws 814 prims 396466, roots 1045/508412 (ledger maxima ratcheted). Colour: glb audit 60 kits/701 GLBs 0 failures, vertex smoke 337/0 incl newest orchard_b3/rimeshelf_b3/weeping_b3/stormcrown_b4, orchard screenshot saturated. Draw smoke 317/0, selftest 0.",
+   "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then systems, placement 100%",
+   "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, ratchet holds",
+   "wave": "opt/wave-0245"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -528,12 +535,12 @@
   "fogwood_draw_calls_max": 468,
   "fogwood_prims_max": 153784,
   "interior_coverage_pct_min": 100,
-  "orchard_draw_calls_max": 1000,
-  "orchard_prims_max": 397210,
+  "orchard_draw_calls_max": 814,
+  "orchard_prims_max": 396466,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
-  "roots_draw_calls_max": 1162,
-  "roots_prims_max": 522494,
+  "roots_draw_calls_max": 1045,
+  "roots_prims_max": 508412,
   "scenes_pct_min": 79
  },
  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",

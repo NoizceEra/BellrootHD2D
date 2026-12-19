@@ -76,6 +76,10 @@ GUARDS = {
         "static func merged_prop_mesh",
         # Label3D sign pass in cull_unmerged (foundry 2026-12-19).
         "sign.visibility_range_end = 58.0",
+        # Nested holder walk in cull_unmerged (opt 2026-12-19 02:45):
+        # unnamed small primitives under plain holders were the top
+        # far-unculled family at orchard/roots.
+        "stack.append_array(child.get_children())",
     ],
     # _prop placements of joined GLBs range-cull like kit landmarks.
     # Sun shadow splits (draw ratchet 2026-12-19): explicit 2-split PSSM,
