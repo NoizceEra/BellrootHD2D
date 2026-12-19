@@ -313,9 +313,14 @@ func _init() -> void:
 	# Region vista scenic models (QA Fogwood profile): 6 zones x
 	# (3 details + 2 silhouettes + 1 landmark) were raw multi-node
 	# GLB instances, unculled and shadow-casting from every spot
-	# (arch 72 nodes x2). Each must now be one joined MeshInstance,
-	# range-culled 58+6, shadow off, <= 9 surfaces (stall, the most
-	# materials of the set).
+	# (arch 72 nodes x2). Each became one joined MeshInstance,
+	# range-culled 58+6, shadow off. Named scenic join (placement
+	# 2026-12-19 11:15): those named pieces then escaped the cell
+	# join (36 pieces / 85 surfaces: ScenicDetail 43,
+	# CulturalSilhouette 29, IdentityLandmark 13); region_vistas now
+	# opts each holder into join_kit_landmarks, so co-cluster
+	# surfaces bake into arraymesh_cell nodes and named remainders
+	# keep only their unjoined surfaces. Total <= 70, prims intact.
 	var vista_host := Node3D.new()
 	get_root().add_child(vista_host)
 	RegionVistas.build(vista_host, false)
@@ -323,12 +328,17 @@ func _init() -> void:
 	for node in vista_host.find_children("*", "MeshInstance3D", true, false):
 		var nm := str(node.name)
 		if nm.begins_with("ScenicDetail") or nm.begins_with("CulturalSilhouette") \
-				or nm == "IdentityLandmark":
+				or nm == "IdentityLandmark" or node.has_meta("arraymesh_cell"):
 			scenic.append(node)
-	check(scenic.size() == 36, "vista scenic models 36, got %d" % scenic.size())
+	check(scenic.size() >= 36,
+		"vista scenic remainders + cells present, got %d" % scenic.size())
 	var scenic_surfaces := 0
+	var scenic_prims := 0
+	var scenic_cells := 0
 	for node in scenic:
 		var mi := node as MeshInstance3D
+		if mi.has_meta("arraymesh_cell"):
+			scenic_cells += 1
 		check(mi.get_child_count() == 0,
 			"%s is a single joined mesh, no GLB node tree" % mi.name)
 		check(mi.visibility_range_end == 58.0,
@@ -341,8 +351,16 @@ func _init() -> void:
 				mi.mesh.get_surface_count() if mi.mesh else -1])
 		if mi.mesh != null:
 			scenic_surfaces += mi.mesh.get_surface_count()
-	check(scenic_surfaces <= 180,
-		"vista scenic surfaces total <= 180 (was ~700 raw nodes), got %d" % scenic_surfaces)
+			for s in mi.mesh.get_surface_count():
+				var idx: Variant = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX]
+				var verts: Variant = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+				scenic_prims += (idx.size() if idx != null and not idx.is_empty()
+					else verts.size()) / 3
+	check(scenic_cells >= 12, "vista scenic cluster cells baked, got %d" % scenic_cells)
+	check(scenic_surfaces <= 70,
+		"vista scenic surfaces total <= 70 (85 before named join), got %d" % scenic_surfaces)
+	check(scenic_prims == 26132,
+		"vista scenic prims preserved 26132, got %d" % scenic_prims)
 
 	# Sun shadow splits (draw ratchet 2026-12-19): main.gd must pin
 	# 2-split PSSM explicitly; the engine default (4 splits) redraws

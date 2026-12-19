@@ -462,10 +462,29 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 ## casters <50 m 399 -> 396, roots in-frustum 164 flat; frustum prims
 ## est +0.4% from cell AABBs, the usual join tradeoff). Returns pieces
 ## fully joined (removed), as before.
+##
+## Named scenic opt-in (placement 2026-12-19 11:15 census): region
+## vista ScenicDetail (43 surfaces) / CulturalSilhouette (29) /
+## IdentityLandmark (13) pieces are already merged_prop_mesh-joined
+## per model, range-culled 58+6 and shadow-off, but their names and
+## their named, grouped Vista_ holders excluded them from this join
+## entirely — 36 pieces / 85 resident surfaces that never share a
+## cell. Nothing looks them up by name (only the holder group is
+## findable, and it stays), so region_vistas opts its own holder in
+## with named_scenic: named/grouped holders are descended and named
+## pieces accepted, every other guard (script/meta/children, layers,
+## range, material, size) unchanged. Scenic pieces sit in authored
+## pairs ~7-9 m apart that straddle 16 m cell borders (grid join
+## measured only 85 -> 78), so named_scenic shadow-off pieces use
+## the same 10 m proximity clusters as shadow-on pieces instead of
+## the grid; range/shadow/material semantics identical. Measured:
+## 85 -> 68 surfaces, prims identical. The default call (main world
+## sweep) still never touches a named piece.
 const LANDMARK_CELL := 16.0
 const ARRAYMESH_CLUSTER_RADIUS := 10.0  # shadow-on proximity cluster
 
-static func join_kit_landmarks(parent: Node, first := 0) -> int:
+static func join_kit_landmarks(parent: Node, first := 0,
+		named_scenic := false) -> int:
 	var groups := {}
 	var shadow_groups := {}
 	var prints := {}
@@ -482,8 +501,8 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 		var holder_xform: Transform3D = entry[1]
 		if child is Node3D and not child is GeometryInstance3D \
 				and child.get_script() == null \
-				and str(child.name).begins_with("@") \
-				and child.get_groups().is_empty() \
+				and (named_scenic or (str(child.name).begins_with("@") \
+					and child.get_groups().is_empty())) \
 				and child.get_meta_list().is_empty() \
 				and (child as Node3D).visible:
 			var xform := holder_xform * (child as Node3D).transform
@@ -494,7 +513,8 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 				or child.get_child_count() > 0:
 			continue
 		var piece := child as MeshInstance3D
-		if not str(piece.name).begins_with("@") or not piece.get_groups().is_empty() \
+		if (not named_scenic and not str(piece.name).begins_with("@")) \
+				or not piece.get_groups().is_empty() \
 				or not piece.get_meta_list().is_empty() or not piece.visible \
 				or piece.material_override != null or piece.layers != 1 \
 				or not is_equal_approx(piece.visibility_range_end, 58.0):
@@ -529,7 +549,8 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 		for s in mesh.get_surface_count():
 			var material := mesh.surface_get_material(s) as BaseMaterial3D
 			var print_key := _join_material_key(material, prints)
-			if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
+					and not named_scenic:
 				var cell := Vector2i(floori(place.origin.x / LANDMARK_CELL),
 					floori(place.origin.z / LANDMARK_CELL))
 				var key := [cell, print_key]
