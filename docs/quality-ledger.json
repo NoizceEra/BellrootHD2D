@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 46928,
   "kit_avg_tris_max": 928,
   "kit_glb_count_min": 641,
-  "smoke_file_count_min": 438,
+  "smoke_file_count_min": 439,
   "total_glb_count_min": 1195
  },
  "budgets": {
@@ -355,6 +355,13 @@
    "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 514 vs 400 budget), then systems ~72%/120% est., then placement 100%",
    "metrics": "641 kit GLBs avg 45.8KB/928 tris, 0 colour failures, 1195 total GLBs, 438 smoke files, placement 641/641 (100%), ratchet holds",
    "wave": "ember/assets hinterland-b3 23:25"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Systems depth: Chimecross commons first quests marigold_porch_lantern/miller_quiet_stones/nettle_green_one/flint_almost_tin/sorrel_second_ledger (items.gd only, existing targets/rewards, no save/mystery; smoke chimecross_commons_quest 255/0). Five of ten #249 oral-history commons now quested; hopper/ledger/reed-tamer/market-runner/street-gardener remain.",
+   "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 514 vs 400 budget), then systems ~72%/120% est., then placement 100%",
+   "metrics": "641 kit GLBs avg 45.8KB/928 tris, 0 colour failures, 1195 total GLBs, 439 smoke files, placement 641/641 (100%), ratchet holds",
+   "wave": "ember/story chimecross-commons-quests 00:00"
   }
  ],
  "main_at_seed": "cba07ca",
