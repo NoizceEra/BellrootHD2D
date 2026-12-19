@@ -1,5 +1,5 @@
 extends RefCounted
-## Picture-book pages framework + Chapter II-III sets (backlog #44).
+## Picture-book pages framework + Chapter II-V sets (backlog #44).
 ## Six narrated pages per chapter II-V (24 slots) read at the
 ## Chimecross story circle (kit #156, scenery.gd PICTURE_BOOK_PLAN:
 ## story_circle_rug at (-1.2, 21.2), south of the south wall).
@@ -7,10 +7,11 @@ extends RefCounted
 ## (read-only check of an existing flags.chests beat key written by
 ## that beat's own slice); reading marks it read with its own
 ## flags.chests string key, transactionally, like inn_mailbox.gd.
-## Chapter II and III's six pages each are written; IV-V slots carry
-## their real unlock keys and titles but no narration yet (written = false) —
-## unwritten pages are never offered, so later waves fill them in
-## chapter by chapter. No reward, no gate, no save-format change,
+## All twenty-four pages are written, six per chapter II-V. The final
+## two Chapter V pages share the Wren-letter beat key (the road home
+## and the closing page it makes possible), so they are offered in
+## reading order after that beat and never before it. No reward, no
+## gate, no save-format change,
 ## no mystery answered; every written page ends on a light, and
 ## Chorlings listen from the open perch, never caged or owned.
 const CIRCLE_AT := Vector3(-1.2, 0, 21.2)
@@ -121,32 +122,104 @@ const PAGES := [
 		"Pell lifted the bar, and the gate swung out over the lower road with a sound like a book deciding to be read.",
 		"Then, one by one, the watch-post lanterns answered each other down the road — near post, bend, far rise — a dotted line of small warm answers going down into the morning.",
 		"And the lanterns stayed lit a while longer than they needed to, because some mornings deserve it."]},
-	# --- Chapter IV: Underroot (slots; narration in later waves) ---
+	# --- Chapter IV: Underroot (written) ---
 	{"id": "ch4_lift", "chapter": 4, "title": "Down the Lift",
-		"unlock": "lebellia_underroot_lift_descended", "written": false, "lines": []},
+		"unlock": "lebellia_underroot_lift_descended", "written": true, "lines": [
+		"Past the Northwatch gate, the lower road handed the Bellkeeper over to a survey platform, a brass-railed lift, and a drop going down past root and stone.",
+		"Below were lamps in row on row, warm and amber, and nobody up here had lit them.",
+		"\"Mind the rail,\" said Tender Sallow, oiling the counterweight chain, unhurried as geology. \"We tend the lift. The lamps tend themselves.\"",
+		"The Chorling leaned out over the rail — free as ever, and listening — and hummed one soft note down into the dark, and far below, very faintly, something hummed it back.",
+		"Down went the lift, past root-walls beaded with condensation and old survey marks in three different hands, and the Bellkeeper stood a while in the lamplit quiet, listening before acting.",
+		"Then Sallow cranked the lift back up toward the morning, and the watch-post lanterns along the lower road were still lit behind them, answering each other all the way home."]},
 	{"id": "ch4_hushbell", "chapter": 4, "title": "The Hushbell",
-		"unlock": "underroot_hushbell_seen", "written": false, "lines": []},
+		"unlock": "underroot_hushbell_seen", "written": true, "lines": [
+		"Southwest of the lift, somebody kept a row of lanterns on a low stone shelf, each one trimmed, each labelled in pencil — not with names, but with tea.",
+		"\"Two sugars, no fuss,\" said one label. \"Weak, and don't apologise for it,\" said another.",
+		"Above the shelf hung a bell with no rope, and when the road-wind moved through it, it did not ring. It hushed, and the whole bend of road went still.",
+		"\"Hushbell,\" said the Lantern Keeper, softly. \"Rings the other way. Most folks walk straight through it talking. You stopped.\"",
+		"Then she showed the lantern kept apart on its own bracket, with no tea label at all: Sedge's, oil standing exactly half-full, trimmed every week for a walk back that was expected, never mourned.",
+		"And she lit Sedge's lantern early, though the road was bright enough — \"for the walk back, whenever that walk comes\" — and its light stood patient at the end of the shelf."]},
 	{"id": "ch4_two_schools", "chapter": 4, "title": "Two Schools",
-		"unlock": "underroot_two_schools_heard", "written": false, "lines": []},
+		"unlock": "underroot_two_schools_heard", "written": true, "lines": [
+		"East of the lift, two salamanders were having the oldest argument in the Underroot, at a bench worn smooth by it.",
+		"\"Springs,\" said the springkeeper, calm as deep water. \"The Tree breathes warm through the roots, and the lamps borrow it.\"",
+		"\"Machines,\" said the Maker, cheerful as a struck bell. \"Old ones, kind ones, ticking under the stone. We oil what we can reach and thank what we can't.\"",
+		"Marl passed with the kettle and did not slow down. \"Careful,\" she said. \"Whichever you pick, the other one feeds you soup.\"",
+		"So the Bellkeeper felt the slow pulse in the warm pipe, and then the faint regular ticking three steps further, and the Chorling hummed one note at each and held both, untroubled.",
+		"And when the bench lamp guttered, springkeeper and Maker reached for it together — one with the oil, one with the trimmer — and lit it between them, and the light belonged to neither and warmed both."]},
 	{"id": "ch4_chalk_hand", "chapter": 4, "title": "The Chalk Hand",
-		"unlock": "underroot_chalk_hand_seen", "written": false, "lines": []},
+		"unlock": "underroot_chalk_hand_seen", "written": true, "lines": [
+		"Past the argument bench, the refuge lamps ran in a row toward the deep road — and tonight the row had gaps in it.",
+		"Not broken lamps. Dark ones, trimmed and full and simply not lit: every third post at first, and then, further on, every second.",
+		"On each dark switch-post was a small hand, chalked white, fingers spread, neat as a signature.",
+		"\"You've met the Hollow Hand,\" said Marl, coming down the row with her kettle. \"Folk who reckon whatever keeps this place warm ought to belong to somebody. To them, ideally.\"",
+		"\"Leave the mark,\" she said. \"A mark you can see is a mark you can watch.\" And she handed the Bellkeeper the lamplighter's pole.",
+		"Together they relit the nearest lamp — her oil, the Bellkeeper's reach, the Chorling humming one steady note until the flame took — and one light stood lit beside the chalk hand, which was a beginning."]},
 	{"id": "ch4_lantern_vault", "chapter": 4, "title": "The Lantern Vault",
-		"unlock": "underroot_lantern_vault_seen", "written": false, "lines": []},
+		"unlock": "underroot_lantern_vault_seen", "written": true, "lines": [
+		"Past the survey fork, the downward road levelled out at a door of root and brass, and generations of somebodies had kept two rows of lanterns before it.",
+		"The left row burned exactly as it was found: old glass, old oil, not one lamp moved.",
+		"The right row was the same row copied, lamp for lamp, in newer brass, and a traveller's tag hung from each copy: take the pattern, leave the light.",
+		"\"Preserve, and nothing is lost and nobody new learns,\" said Marl, setting the kettle down in the exact middle. \"Share, and everybody learns, and something always smudges in the copying. Both rows are lit, love. Both keepers were right.\"",
+		"Above the lintel, worn smooth by hands, the old carving read: a route is not a place. A route is a promise.",
+		"And Marl trimmed the nearest lamp of each row — one wick left exactly as found, one copied fresh — and both flames stood up together in the still air, and neither light apologised for the other."]},
 	{"id": "ch4_unaa", "chapter": 4, "title": "Unaa Wakes",
-		"unlock": "underroot_unaa_wakes_heard", "written": false, "lines": []},
-	# --- Chapter V: the Plains road (slots; narration in later waves) ---
+		"unlock": "underroot_unaa_wakes_heard", "written": true, "lines": [
+		"Past Hob's bend, where the deep road narrowed between root-walls, a listening grille of green brass was set into the wall at Chorling height.",
+		"The Chorling stopped before it, unprompted and free to leave, and hummed one note, then the note again a breath lower, the way it hums at lanterns it trusts.",
+		"The grille ticked. Somewhere behind the root-wall, something very old and very patient cleared a throat it may not have.",
+		"\"Observation preserved,\" said the voice, gentle and precise as a librarian shelving rain. \"Interpretation unresolved. Shall we continue?\"",
+		"It asked about the lamps on the row above — which ones were dark, in what order, and whether anybody had written it down — and it offered a third note, like a question it was in no hurry to have answered.",
+		"And behind the grille a small lamp kindled, not to see by but to be seen by, a light answering a light, and for a while nobody in the archive was in any hurry at all."]},
+	# --- Chapter V: the Plains road (written) ---
 	{"id": "ch5_waystation", "chapter": 5, "title": "The Waystation Lantern",
-		"unlock": "plains_waystation_lantern_seen", "written": false, "lines": []},
+		"unlock": "plains_waystation_lantern_seen", "written": true, "lines": [
+		"The eastern waystation was mostly wind: canvas, crates, a bench shelter, and grass running east in long green weather.",
+		"At the shrine beside the road, a lantern was burning in full daylight, trimmed and tended, with oil flasks set ready in a row.",
+		"The Bellkeeper knew that flame the way you know a handwriting: half-full, amber and patient. Sedge's lantern, still lit, all the way out here under the open sky.",
+		"Pinned beside it, under a stone against the wind, was a note in a surveyor's square hand: \"Route surveyed. Out, not down. Lantern lit for whoever follows. If you are reading this, the road held.\"",
+		"The Chorling circled the shrine once, slowly, and somewhere in the grass other small lights answered, circling too, unowned and unbothered.",
+		"So the Bellkeeper added one drop of oil — no more; half-full is how Sedge likes it — and trimmed the wick, and the lantern flame stood up in the wind and did not go out."]},
 	{"id": "ch5_court", "chapter": 5, "title": "Proof at Court",
-		"unlock": "plains_court_proof_seen", "written": false, "lines": []},
+		"unlock": "plains_court_proof_seen", "written": true, "lines": [
+		"Rowan the fox scout was waiting where the Outer Watch road bends, satchel open, holding a letter the way you hold something that has already decided to be important.",
+		"The letter had no sender anyone could name. It had a seal: a ring of small ears in pale wax, every ear turned the same way, listening — a mark the Bellkeeper had seen before, and that was all anyone could honestly say.",
+		"\"I carry them sometimes,\" said Rowan. \"Sealed. Unopened. That's the whole of my part, and I keep it whole.\"",
+		"\"For the fox who rang twice,\" said the front of the letter, and Rowan told how the post bell had rung twice after dark, and from past the windgrass, clear as a spoon on a cup, a bell had rung back.",
+		"\"That is proof somebody heard me,\" he said. \"It is not proof of anything else, and I won't pretend it is.\"",
+		"Then he put the letter back in his satchel, unopened, and lit the watch lantern though the sky was still bright, because some lights are not for seeing by, but for being seen by, kindly, from far away."]},
 	{"id": "ch5_rowan", "chapter": 5, "title": "Rowan",
-		"unlock": "plains_rowan_companion_seen", "written": false, "lines": []},
+		"unlock": "plains_rowan_companion_seen", "written": true, "lines": [
+		"Rowan was standing east of the Outer Watch post with his pack already on, which is how the Bellkeeper knew before he said a word.",
+		"\"Walk with me a moment,\" he said. \"There's a thing I have to say twice, once in each direction, and I'd rather say it where the road can hear both.\"",
+		"\"Goodbye first,\" he said to the post, properly, out loud, the way Sedge taught him everything. \"Goodbye, rail and kettle and the third stair that complains. You kept me honest. Keep the next one honest too.\"",
+		"He put the post bell's rope in the young fox's paws and closed the paws around it gently, the way you hand someone a bird, and straightened the young fox's cap without comment.",
+		"\"Hello,\" he said then, turning east, and grinned. \"Sedge taught me a road is a promise. I want to walk one promise to its end. Party of two, then — plus management.\"",
+		"And he lit his own road lantern and held it up so the light fell on the road ahead of all three of them — \"for being seen by, kindly, from far away. Now: east.\""]},
 	{"id": "ch5_bridge", "chapter": 5, "title": "The Bridge That Held",
-		"unlock": "plains_bridge_held", "written": false, "lines": []},
+		"unlock": "plains_bridge_held", "written": true, "lines": [
+		"East of the Outer Watch, where the windgrass gave up and the ground fell away into a gorge full of slow cloud, the road kept going, on a bridge.",
+		"Long and pale and patient it crossed toward other trees wearing their own weather, and the far beacon was dark, and the Discords came drifting in against the wind to hush the crossing.",
+		"First came a singer of the Quiet Chorus, with moss in her cuffs and a quiet bell wrapped in green felt, and where her note landed, the Discords forgot which way was down.",
+		"Then a Hollow Hand engineer, chalk on her gloves and a sandwich in her other hand, minded the old switches she had marked that morning. \"A switch you have chalked,\" she said, \"is a switch you have promised to mind.\"",
+		"Last, at the hour when the sky was deciding, Rowan walked to the dark far beacon carrying a sealed letter, and rang the bridge bell twice — and from far past the gorge, a bell rang back, twice, same notes, same pause.",
+		"And Rowan lit the far beacon with hands that only shook a little, and the Discords went unharmed into the grey morning, and the bridge held, and its light went ahead down the long bright deck."]},
 	{"id": "ch5_road_home", "chapter": 5, "title": "The Road Home",
-		"unlock": "", "written": false, "lines": []},
+		"unlock": "chimecross_wren_letter_seen", "written": true, "lines": [
+		"Elder Wren was standing at the mended crossing with a letter in both hands, unopened, which told the Bellkeeper she had been saving it.",
+		"\"Your letter arrived three days before you did,\" she said. \"Rat post, owl relay, and the last mile by Chorling, who charged one dewberry and considered it a bargain. Some letters are read where the road can hear them.\"",
+		"She read the Bellkeeper's own words back in her own voice, which made them sound braver than remembered: the open sky, the watch posts answering, Rowan walking the road as its guard.",
+		"And then, twice, the second time slower: Sedge is alive, the waystation lantern still lit and half-full, the road east watched and promised. Out, not down.",
+		"\"Out, not down,\" said Wren, and folded the letter exactly along its creases, like a thing filed under beginnings.",
+		"Then she filled and trimmed and lit a second lantern with her own hands and hung it beside the first — one light for the road home, one for the road out, and neither apologising for the other."]},
 	{"id": "ch5_last_page", "chapter": 5, "title": "The Last Page (For Now)",
-		"unlock": "", "written": false, "lines": []},
+		"unlock": "chimecross_wren_letter_seen", "written": true, "lines": [
+		"This is the last page of the picture book, for now, and it is not an ending. Endings are for roads that stop, and this one has not.",
+		"Behind the Bellkeeper: a kettle that waited, an owl who said it plainly, a petition heard in full, a lift going down and a voice that preserves first and understands at leisure.",
+		"Ahead: grass running east, a lantern half-full at a waystation, a fox with a pack and a reason, and a bridge whose far beacon is lit.",
+		"Some questions in this book are still questions, and the book is not ashamed of them. A page can hold a question the way a shelf holds a lantern: trimmed, labelled, and ready.",
+		"The Chorling settles on the open perch beside the story circle — nobody's, everyone's friend, free to come and free to go — and hums three notes now, where once it hummed two.",
+		"And the reading lantern is lit, and the cushions are warm, and there are dewberries in a bowl for listeners, and the next page, whenever it is written, already has a light to be written by."]},
 ]
 
 static func read_key(page_id: String) -> String:

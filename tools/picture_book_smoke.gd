@@ -1,9 +1,9 @@
 extends SceneTree
-## Picture-book pages framework + Ch II-III sets (backlog #44): 24 slots
-## (6 per chapter II-V), Ch II-III pages unlock only on their existing
-## beat keys, reading marks read once transactionally, reread works,
-## locked/unwritten pages are never offered, no new top-level flags,
-## no mystery terms in any narration.
+## Picture-book pages framework + Ch II-V sets (backlog #44): 24 pages
+## (6 per chapter II-V, all written), pages unlock only on their
+## existing beat keys, reading marks read once transactionally (with
+## rollback on save fault), reread works, locked pages are never
+## offered, no new top-level flags, no mystery terms in any narration.
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . --script res://tools/picture_book_smoke.gd
 const Main = preload("res://main.tscn")
 const Book = preload("res://scripts/picture_book.gd")
@@ -34,28 +34,26 @@ func _run() -> void:
 	for chapter in [2, 3, 4, 5]:
 		check(int(per_chapter.get(chapter, 0)) == 6,
 			"6 slots chapter " + str(chapter))
-	var ch2_written := 0
-	var ch3_written := 0
+	var written_per_chapter := {}
+	var total_written := 0
 	for page in Book.PAGES:
-		if page.chapter == 2:
-			check(page.written, "ch2 page written " + str(page.id))
-			check(page.lines.size() >= 4, "ch2 narration lines " + str(page.id))
-			check(str(page.unlock) != "" or page.unlock is Array,
-				"ch2 unlock key " + str(page.id))
-			ch2_written += 1
-		elif page.chapter == 3:
-			check(page.written, "ch3 page written " + str(page.id))
-			check(page.lines.size() == 6, "ch3 six lines " + str(page.id))
-			check(str(page.unlock) != "", "ch3 unlock key " + str(page.id))
-			var last := str(page.lines[page.lines.size() - 1]).to_lower()
-			check("lantern" in last or "lamp" in last or "light" in last
-				or "lit" in last, "ch3 ends on a light " + str(page.id))
-			ch3_written += 1
-		else:
-			check(not page.written, "later slot unwritten " + str(page.id))
-			check(page.lines.is_empty(), "later slot no lines " + str(page.id))
-	check(ch2_written == 6, "ch2 set complete")
-	check(ch3_written == 6, "ch3 set complete")
+		var tag := "ch" + str(page.chapter) + " " + str(page.id)
+		check(page.written, tag + " page written")
+		check(page.lines.size() == 6, tag + " six lines")
+		check(str(page.unlock) != "" or page.unlock is Array,
+			tag + " unlock key")
+		var last := str(page.lines[page.lines.size() - 1]).to_lower()
+		check("lantern" in last or "lamp" in last or "light" in last
+			or "lit" in last, tag + " ends on a light")
+		for line in page.lines:
+			check(str(line) != "", tag + " no blank line")
+		written_per_chapter[page.chapter] = \
+			int(written_per_chapter.get(page.chapter, 0)) + 1
+		total_written += 1
+	for chapter in [2, 3, 4, 5]:
+		check(int(written_per_chapter.get(chapter, 0)) == 6,
+			"ch" + str(chapter) + " set complete")
+	check(total_written == 24, "all 24 pages written")
 
 	# No mystery terms anywhere in written narration or framing text.
 	var all_text := Book.BLANK_LINE
@@ -68,7 +66,7 @@ func _run() -> void:
 		check(not term in all_text, "no mystery term: " + term)
 
 	# Unlock logic: locked without the beat, unlocked with it,
-	# any-of for the tie/free page, unwritten never offered.
+	# any-of for the tie/free page, locked pages never offered.
 	var empty := {"chests": []}
 	check(Book.next_unread(empty).is_empty(), "nothing unlocked on fresh flags")
 	var kettle: Dictionary = Book.page_by_id("ch2_kettle")
@@ -86,9 +84,9 @@ func _run() -> void:
 		"underroot_two_schools_heard", "underroot_chalk_hand_seen",
 		"underroot_lantern_vault_seen", "underroot_unaa_wakes_heard",
 		"plains_waystation_lantern_seen", "plains_court_proof_seen",
-		"plains_rowan_companion_seen"]}
-	check(Book.next_unread(all_beats).is_empty(),
-		"unwritten ch4/ch5 pages never offered")
+		"plains_rowan_companion_seen", "chimecross_wren_letter_seen"]}
+	check(str(Book.next_unread(all_beats).id) == "ch4_lift",
+		"ch4/ch5 beats offer ch4 lift first in reading order")
 
 	# Ch III gating: each page locked pre-beat, unlocked by its own
 	# key alone, and ordered after every Ch II page.
@@ -130,6 +128,68 @@ func _run() -> void:
 		"ch3 read marking advances order")
 	check(Book.is_read(Book.page_by_id("ch3_petition"), ch3_all),
 		"ch3 petition marked read")
+	# Ch IV/V gating: each page locked pre-beat, unlocked by its own
+	# real beat key alone, ordered after every Ch III page. The final
+	# two Ch V pages share the Wren-letter key: road home is offered
+	# first, the last page only once road home is read.
+	var ch45_keys := {
+		"ch4_lift": "lebellia_underroot_lift_descended",
+		"ch4_hushbell": "underroot_hushbell_seen",
+		"ch4_two_schools": "underroot_two_schools_heard",
+		"ch4_chalk_hand": "underroot_chalk_hand_seen",
+		"ch4_lantern_vault": "underroot_lantern_vault_seen",
+		"ch4_unaa": "underroot_unaa_wakes_heard",
+		"ch5_waystation": "plains_waystation_lantern_seen",
+		"ch5_court": "plains_court_proof_seen",
+		"ch5_rowan": "plains_rowan_companion_seen",
+		"ch5_bridge": "plains_bridge_held",
+		"ch5_road_home": "chimecross_wren_letter_seen",
+		"ch5_last_page": "chimecross_wren_letter_seen"}
+	check(order.find("ch4_lift") > order.find("ch3_northwatch"),
+		"ch4 ordered after ch3")
+	check(order.find("ch5_waystation") > order.find("ch4_unaa"),
+		"ch5 ordered after ch4")
+	check(order.find("ch5_last_page") == order.size() - 1,
+		"last page is last in reading order")
+	for page_id in ch45_keys:
+		var page: Dictionary = Book.page_by_id(page_id)
+		check(str(page.unlock) == ch45_keys[page_id],
+			"ch4/ch5 real unlock key " + page_id)
+		check(not Book.is_unlocked(page, empty),
+			"ch4/ch5 locked pre-beat " + page_id)
+		check(Book.is_unlocked(page, {"chests": [ch45_keys[page_id]]}),
+			"ch4/ch5 unlocked by beat " + page_id)
+		if page_id != "ch5_last_page":
+			check(str(Book.next_unread(
+				{"chests": [ch45_keys[page_id]]}).id) == page_id,
+				"ch4/ch5 offered alone " + page_id)
+	var wren_only := {"chests": ["chimecross_wren_letter_seen"]}
+	check(str(Book.next_unread(wren_only).id) == "ch5_road_home",
+		"wren beat offers road home before last page")
+	wren_only.chests.append(Book.read_key("ch5_road_home"))
+	check(str(Book.next_unread(wren_only).id) == "ch5_last_page",
+		"last page offered after road home read")
+	wren_only.chests.append(Book.read_key("ch5_last_page"))
+	check(Book.next_unread(wren_only).is_empty(),
+		"book caught up after last page")
+	# All Ch IV/V beats at once: reading order walks lift -> hushbell,
+	# and reading every page in order exhausts the book exactly once.
+	var ch45_all := {"chests": []}
+	for key in ch45_keys.values():
+		if not key in ch45_all.chests:
+			ch45_all.chests.append(key)
+	check(str(Book.next_unread(ch45_all).id) == "ch4_lift",
+		"ch4/ch5 reading order starts at lift")
+	var walked: Array = []
+	while not Book.next_unread(ch45_all).is_empty():
+		var nxt: Dictionary = Book.next_unread(ch45_all)
+		walked.append(str(nxt.id))
+		ch45_all.chests.append(Book.read_key(str(nxt.id)))
+	check(walked.size() == 12, "ch4/ch5 walk reads 12 pages")
+	check(walked[0] == "ch4_lift" and walked[5] == "ch4_unaa"
+		and walked[6] == "ch5_waystation"
+		and walked[11] == "ch5_last_page",
+		"ch4/ch5 walk order lift..unaa..waystation..last page")
 	check(Book.next_unread({"chests": "broken"}).is_empty(),
 		"malformed chests read as locked")
 	check(Book.read_key("ch2_kettle") == "picture_page_ch2_kettle_read",
@@ -231,6 +291,72 @@ func _run() -> void:
 	check(saved is Dictionary
 		and Book.read_key("ch3_rook") in saved.flags.chests,
 		"ch3 read durable in save")
+
+	# Ch IV/V in-game: unlock Unaa before the lift; reading order
+	# still offers the lift first. A save fault rolls the read back.
+	g.flags.chests.append("underroot_unaa_wakes_heard")
+	g.flags.chests.append("lebellia_underroot_lift_descended")
+	check(str(Book.next_unread(g.flags).id) == "ch4_lift",
+		"ch4 lift before unaa in game")
+	check(g.save_game(), "ch4 pre-read checkpoint")
+	check(DirAccess.make_dir_absolute(g.save_path + ".tmp") == OK,
+		"inject ch4 save fault")
+	g.interact()
+	g.hud.dialog_panel.hide()
+	check(not Book.read_key("ch4_lift") in g.flags.chests,
+		"ch4 read rolled back on save fault")
+	saved = Store.read(g.save_path)
+	check(saved is Dictionary
+		and not Book.read_key("ch4_lift") in saved.flags.chests,
+		"ch4 prior save intact after fault")
+	check(DirAccess.remove_absolute(g.save_path + ".tmp") == OK,
+		"remove ch4 save fault")
+	g.interact()
+	check(Book.read_key("ch4_lift") in g.flags.chests, "ch4 lift read marked")
+	check(g.hud.dialog_name.text.contains("Down the Lift"),
+		"ch4 lift title shown")
+	check(g.hud.dialog_label.text == Book.narration(
+		Book.page_by_id("ch4_lift")), "ch4 lift narration shown")
+	g.hud.dialog_panel.hide()
+	check(str(Book.next_unread(g.flags).id) == "ch4_unaa",
+		"ch4 locked middle pages skipped in game")
+	g.interact()
+	check(Book.read_key("ch4_unaa") in g.flags.chests, "ch4 unaa read marked")
+	check(g.hud.dialog_name.text.contains("Unaa"), "ch4 unaa title shown")
+	g.hud.dialog_panel.hide()
+
+	# Ch V finale in-game: the Wren beat offers road home, then the
+	# last page; reread then shows the last page and commits nothing.
+	g.flags.chests.append("chimecross_wren_letter_seen")
+	check(str(Book.next_unread(g.flags).id) == "ch5_road_home",
+		"ch5 road home offered in game")
+	g.interact()
+	check(Book.read_key("ch5_road_home") in g.flags.chests,
+		"ch5 road home read marked")
+	check(g.hud.dialog_name.text.contains("Road Home"),
+		"ch5 road home title shown")
+	g.hud.dialog_panel.hide()
+	check(str(Book.next_unread(g.flags).id) == "ch5_last_page",
+		"ch5 last page next in game")
+	g.interact()
+	check(Book.read_key("ch5_last_page") in g.flags.chests,
+		"ch5 last page read marked")
+	check(g.hud.dialog_name.text.contains("Last Page"),
+		"ch5 last page title shown")
+	g.hud.dialog_panel.hide()
+	check(g.flags.chests.count(Book.read_key("ch5_last_page")) == 1,
+		"no duplicate last-page read key")
+	saved = Store.read(g.save_path)
+	check(saved is Dictionary
+		and Book.read_key("ch5_last_page") in saved.flags.chests,
+		"ch5 last page read durable in save")
+	var chest_count_v: int = g.flags.chests.size()
+	g.interact()
+	check(g.hud.dialog_name.text.contains("Last Page"),
+		"reread shows last page")
+	g.hud.dialog_panel.hide()
+	check(g.flags.chests.size() == chest_count_v,
+		"ch5 reread commits nothing")
 
 	# Existing-save safety: no new top-level flags; legacy-shaped
 	# save (no picture keys) loads and the book still works.
