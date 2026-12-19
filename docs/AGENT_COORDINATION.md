@@ -43,10 +43,8 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: wardrobe, vfx,
-  four_bells_homecoming (#116),
-  open_sky_bridge (#129, 12 props unplaced),
-  wren_epilogue (#140, 12 props unplaced).
+- Placement queue: vfx, fogwood_batch3,
+  open_sky_bridge (#129, 12 props unplaced).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
@@ -90,11 +88,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   bellkeeper_cottage Chorling cloak perch + glove tree, brewery
   apron rail + mitten basket, mill belt table + shawl frame;
   room-streamed, smoke 292/0).
-  Kit audit 2026-12-18: 497/533 props placed (93%, after
-  wardrobe + wren_epilogue #212). Remaining unplaced kits
-  (12 each): four_bells_homecoming, open_sky_bridge, vfx.
-  Next placement: four_bells_homecoming (claimed in-flight
-  2026-12-18 evening) or open_sky_bridge,
+  four_bells_homecoming placed (12 props in Chimecross: SW
+  celebration green outside Roots Gate west of mill pond with
+  chorus risers/bell stands centrepiece/stepping stones, garland
+  arch over west arrival path, lantern choir perch + polishing
+  bench west, feast table north garden, banner poles + lantern
+  ring north square, memory tree + root-heart north garden quiet
+  corners, Chorling chorus perch outside north wall; clear of
+  wren_epilogue nook #212; smoke 837/0).
+  Kit audit 2026-12-18: 509/545 props placed (93%, after
+  four_bells_homecoming; fogwood_batch3 kit #215 unplaced).
+  Remaining unplaced kits (12 each): open_sky_bridge, vfx,
+  fogwood_batch3.
+  Next placement: open_sky_bridge or fogwood_batch3,
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal

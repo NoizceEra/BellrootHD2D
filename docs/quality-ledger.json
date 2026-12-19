@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48809,
   "kit_avg_tris_max": 964,
   "kit_glb_count_min": 545,
-  "smoke_file_count_min": 401,
+  "smoke_file_count_min": 404,
   "total_glb_count_min": 1099
  },
  "budgets": {
@@ -187,6 +187,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane re-measure), then systems ~67%/120%, then placement 497/545 (91%)",
    "metrics": "545 kit GLBs avg 47.7KB/964 tris, 0 colour failures, 1099 total GLBs, 401 smoke files, placement 497/545 (91%; fogwood_batch3 12 unplaced dilutes 93% pre-kit)",
    "wave": "foundry/19:00 wren placement + fogwood_batch3"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage: four_bells_homecoming 12 props placed in Chimecross (SW celebration green outside Roots Gate: chorus risers/bell stands centrepiece/stepping stones, garland arch over west arrival path, lantern choir perch + polishing bench west, feast table north garden, banner poles + lantern ring north square, memory tree + root-heart north garden, Chorling chorus perch outside north wall; clear of wren_epilogue nook #212), kit audit 497/545 -> 509/545 (93%); remaining unplaced kits open_sky_bridge/vfx/fogwood_batch3. Shared vertex-colour material, shadow off, 58m cull, no new lights, landmark colliders only (arch/banner feet), Chorling perches open, roads/camera clear (2.5D). Interiors stay 83/83.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~67%/120%, then placement coverage 93%",
+   "metrics": "545 kit GLBs, 0 colour failures, 404 smoke files, placement 509/545 (93%), interiors 83/83 (100%)",
+   "wave": "ember/foundry-four-bells-placement-20261218"
   }
  ],
  "main_at_seed": "cba07ca",
