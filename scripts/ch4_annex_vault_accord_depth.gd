@@ -29,6 +29,11 @@ extends RefCounted
 ## now gives a third errand too, chain-gated ("after") on
 ## completing their own second errand and carrying the kindness to
 ## another new cross-area pairing. Still flags.chests keys only.
+##
+## Wave 20 (Ch IV fourth asks): a fourth errand per resident,
+## chain-gated on their own third, to a new cross-area pairing
+## no earlier round used. Still flags.chests keys only; no new
+## voices, so lore.gd is untouched.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Props = preload("res://scripts/underroot/props.gd")
@@ -61,8 +66,8 @@ const VOICE_BY_SOURCE := {
 	"vault_court": "vault-amos",
 }
 
-## After-gated follow-ups: giver/target are VOICES ids, three
-## errands per resident (first ring, second and third asks), each crossing
+## After-gated follow-ups: giver/target are VOICES ids, four
+## errands per resident (first ring, second, third, fourth asks), each crossing
 ## between Accord, Annex and Vault to a new pairing.
 ## Rewards are existing materials plus Chimes, granted exactly once.
 const QUESTS := {
@@ -330,6 +335,96 @@ const QUESTS := {
 		"target_line": "Amos sends oil for my margin lamp? Gladly. Future readers get a handrail and a warm light to read it by. Tell him the margins glow thanks tonight.",
 		"done": "The margin lamp burns low and steady over the open page, pebble holding it kindly still, and readers pause there a moment longer in the warm light.",
 		"material": "stew", "count": 1, "coins": 165,
+	},
+	"petra_cutting_for_gallery": {
+		"giver": "accord-petra", "target": "vault-rhea",
+		"after": "petra_cutting_for_lens",
+		"name": "A Cutting for the Gallery",
+		"ask": "Emrys's lens has its cutting, so one green kindness more: ask Rhea whether a planter cutting would like the gallery lamps, silt and ash and patience in that order.",
+		"remind": "Rhea sweeps the Vault gallery from the lamps inward. A planter cutting for the gallery, if it would thrive there.",
+		"target_line": "Petra's cutting by my gallery lamps? Gladly — stone remembers feet, and now something green will remember the light too. Tell her the gallery thanks the planters.",
+		"done": "The cutting settles under the gallery lamps, green against the stone. Petra watered the planters at dusk, anything green down here earning its place twice, lamplit.",
+		"material": "mist", "count": 3, "coins": 170,
+	},
+	"noor_ribbon_for_planters": {
+		"giver": "annex-noor", "target": "accord-petra",
+		"after": "noor_ribbon_for_stair",
+		"name": "A Shelf Ribbon for the Planters",
+		"ask": "Juno's stair has its ribbon, so one marker more: ask Petra whether shelf ribbons would mark the planter rows, so a tired gardener can find the row again.",
+		"remind": "Petra keeps the Accord planters. Shelf ribbons for the planter rows, if they would serve.",
+		"target_line": "Noor marks my planter rows? Gladly — silt, ash, patience, and now a ribbon to find them by. Tell her the planter lamp thanks the shelf ends.",
+		"done": "The ribbons mark each planter row in soft lamplight. Noor marked the shelf ends for the night readers and left the shelves to their own counsel.",
+		"material": "wickthread", "count": 3, "coins": 165,
+	},
+	"basil_lantern_for_shelf_ends": {
+		"giver": "vault-basil", "target": "annex-noor",
+		"after": "basil_lantern_for_margins",
+		"name": "A Lantern for the Shelf Ends",
+		"ask": "Cleo's margins have their lantern, so one lamp more: ask Noor whether a trimmed lantern at the shelf ends would help tired readers find their row again.",
+		"remind": "Noor tends the Annex shelf ends. A trimmed lantern for the rows, if it would serve.",
+		"target_line": "Basil's lantern at my shelf ends? Gladly — a tired reader finds the row, and the shelves keep their counsel in warm light. Tell him the Annex thanks the Vault.",
+		"done": "The lantern burns steady at the shelf ends. Basil trimmed the wick, minded the oil, and let the lantern do the rest itself, all evening.",
+		"material": "lantern_amber", "count": 2, "coins": 169,
+	},
+	"silas_copy_for_margins": {
+		"giver": "accord-silas", "target": "annex-cleo",
+		"after": "silas_rota_for_court",
+		"name": "A Fair Copy for the Margins",
+		"ask": "Amos's court has its rota, so one copy more: ask Cleo whether a fair copy of the margin notes would serve, smudges and all, a handrail and not a new road.",
+		"remind": "Cleo annotates the Annex margins. A fair copy of the margin notes, if it would serve.",
+		"target_line": "Silas copies my margins, smudges included? Gladly — future readers deserve the handrail exactly as it was built. Tell him the margin lamp thanks the copy desk.",
+		"done": "The fair copy rests beside the original, warts and all. Silas copied both ledgers page for page by lamplight and changed nothing.",
+		"material": "wickthread", "count": 2, "coins": 166,
+	},
+	"emrys_cloth_for_court_lamps": {
+		"giver": "annex-emrys", "target": "vault-amos",
+		"after": "emrys_cloth_for_planters",
+		"name": "A Soft Cloth for the Court Lamps",
+		"ask": "Petra's planters have their cloth, so one cloth more: ask Amos whether a lens-soft cloth would polish the court lamps kindly, every evening, low and steady.",
+		"remind": "Amos keeps the Vault court lamps. A soft cloth for polishing them, if it would serve.",
+		"target_line": "Emrys's cloth for my court lamps? Gladly — neither flaring nor sulking, and now polished besides. Tell him whoever passes will see their own feet in warm light.",
+		"done": "The court lamps shine soft and steady under Emrys's cloth. Amos left them burning low for whoever passes through on the way home.",
+		"material": "lantern_amber", "count": 2, "coins": 167,
+	},
+	"rhea_sweepings_for_copies": {
+		"giver": "vault-rhea", "target": "accord-silas",
+		"after": "rhea_pebble_for_shelves",
+		"name": "A Swept Path for the Copy Desk",
+		"ask": "Noor's shelves have their pebble, so one kindness back: tell Silas the gallery path to the copy desk is swept from the lamps inward, so copies travel by the lit road.",
+		"remind": "Silas copies the Accord ledgers page for page. Word that the gallery path is swept and lit for carrying copies.",
+		"target_line": "Rhea sweeps my carrying path? Then both ledgers travel by lamplight, smudges safe. Tell her the copy desk thanks the gallery.",
+		"done": "The swept path runs lamp to lamp between gallery and desk. Rhea tidied the stone's memory of feet and left the last lamp lit for late carriers.",
+		"material": "mist", "count": 2, "coins": 164,
+	},
+	"juno_greeting_for_lens": {
+		"giver": "accord-juno", "target": "annex-emrys",
+		"after": "juno_cushion_for_lanterns",
+		"name": "A Bench Greeting for the Lens Keeper",
+		"ask": "Basil's lanterns have their cushion, so one greeting more: ask Emrys whether a stair bench cushion would serve the lens keeper's evening rest, out of breath and unsure no longer.",
+		"remind": "Emrys keeps the Annex lens, cloth in hand each evening. A bench cushion for the evening rest, if it would serve.",
+		"target_line": "Juno sends a cushion for my rest? Gladly — a clean lens, a soft cloth, and now a soft seat. Tell her the lens lamp thanks the stair.",
+		"done": "The cushion rests by the lens, warm from the evening lamp. Juno greeted the last arrival at the stair with a bench and a smile, lamplit.",
+		"material": "feather", "count": 2, "coins": 165,
+	},
+	"cleo_cards_for_lanterns": {
+		"giver": "annex-cleo", "target": "vault-basil",
+		"after": "cleo_cards_for_copies",
+		"name": "Margin Cards for the Lantern Tender",
+		"ask": "Silas's copies have their cards, so one set more: ask Basil whether margin cards by each lantern would help, writing only what the flame already says, smaller.",
+		"remind": "Basil tends the Vault lanterns, wick and oil. Margin cards by the lanterns, if they would serve.",
+		"target_line": "Cleo's cards by my lanterns? Gladly — trim the wick, mind the oil, and read the small kind notes. Tell her the Vault is brighter for them.",
+		"done": "The cards sit by each lantern in Cleo's small careful hand. Basil lit them one by one at dusk, and the Vault glowed warm end to end.",
+		"material": "lantern_amber", "count": 2, "coins": 168,
+	},
+	"amos_oil_for_stair_lamp": {
+		"giver": "vault-amos", "target": "accord-juno",
+		"after": "amos_oil_for_margin_lamp",
+		"name": "Court Oil for the Stair Lamp",
+		"ask": "Cleo's margin lamp has its oil, so one flask more: ask Juno whether court-lamp oil would keep the stair lamp low and steady for arrivals finding their feet.",
+		"remind": "Juno greets arrivals at the Accord trade stair. Court-lamp oil for the stair lamp, if it would serve.",
+		"target_line": "Amos sends oil for my stair lamp? Gladly — everyone arrives a little unsure, and a steady lamp fixes most of it. Tell him the stair thanks the court.",
+		"done": "The stair lamp burns low and steady over the bench. Amos left the court lamps lit behind him and walked home by their light.",
+		"material": "lantern_amber", "count": 2, "coins": 169,
 	},
 }
 

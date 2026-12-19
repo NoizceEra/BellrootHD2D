@@ -87,7 +87,7 @@ func play_errand(flags: Dictionary, quest_id: String) -> void:
 func _initialize() -> void:
 	# Coverage: every refuge resident gives exactly three errands,
 	# module total 12 -> 28 (plains errands untouched).
-	check(Depth.QUESTS.size() == 28, "28 module errands, got %d" % Depth.QUESTS.size())
+	check(Depth.QUESTS.size() == 36, "36 module errands, got %d" % Depth.QUESTS.size())
 	var per_giver := {}
 	var targets_by_giver := {}
 	for quest_id in Depth.QUESTS:
@@ -102,8 +102,8 @@ func _initialize() -> void:
 		targets_by_giver[giver] = seen
 	check(per_giver.size() == 8, "all 8 refuge residents give errands")
 	for voice_id in REFUGE_SOURCES:
-		check(int(per_giver.get(voice_id, 0)) == 3,
-			"three errands per refuge giver: " + voice_id)
+		check(int(per_giver.get(voice_id, 0)) == 4,
+			"four errands per refuge giver (wave 20): " + voice_id)
 	# Round targets: each round visits all eight residents once.
 	for round_asks in [SECOND_ASKS, THIRD_ASKS]:
 		var round_targets := {}
@@ -169,19 +169,20 @@ func _initialize() -> void:
 		play_errand(flags, quest_id)
 	for quest_id in THIRD_ASKS:
 		play_errand(flags, quest_id)
-	# Settled: further talks change nothing, no double rewards.
+	# Wave 20: further talks accept each giver's fourth ask (or
+	# land one carried to them); no third-ask reward repeats.
 	var coins_settled: int = flags.coins
 	for voice_id in REFUGE_SOURCES:
 		var talk: Dictionary = Depth.converse(flags, REFUGE_SOURCES[voice_id])
-		check(not talk.changed, "settled talk inert: " + voice_id)
+		check(str(talk.line).length() > 0, "fourth ask talk: " + voice_id)
 	check(flags.coins == coins_settled, "no double reward after settling")
 	# Save shape untouched: same top-level keys, errand state only in
 	# ch45_ chest keys, prior testimony preserved.
 	check(flags.keys() == save_keys, "no new save fields")
 	for key in flags.chests:
 		check(str(key).begins_with("ch45_"), "chests-only state: " + str(key))
-	check(flags.chests.size() == 72,
-		"24 errands x ask/met/done keys, got %d" % flags.chests.size())
+	check(flags.chests.size() == 80,
+		"24 errands x ask/met/done keys + 8 fourth-ask keys, got %d" % flags.chests.size())
 	check("bramble" in flags.testimonies, "existing testimony untouched")
 	check(flags.testimonies.size() == 9,
 		"8 refuge testimonies + prior, got %d" % flags.testimonies.size())

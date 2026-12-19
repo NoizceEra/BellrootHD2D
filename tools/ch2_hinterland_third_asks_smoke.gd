@@ -125,7 +125,12 @@ func run() -> void:
 		var paid_coins: int = game.flags.coins
 		Residents.converse(game, id)
 		check(game.flags.coins == paid_coins, "no repeat payout " + id)
-		check(game.spoken.contains(t.done), "done line after complete " + id)
+		# Wave 20: that talk accepts the giver's fourth ask instead
+		# of repeating the third done line.
+		check(Residents.fourth_state(game.flags, id) == "seeking",
+			"fourth ask offered after third " + id)
+		check(game.spoken.contains(Residents.FOURTH[id].title),
+			"fourth title spoken " + id)
 		# Only this giver's ch2hr_ third-ask keys were added.
 		for key in game.flags.chests:
 			if str(key).begins_with("ch2hr_") and ("3_" in str(key)):

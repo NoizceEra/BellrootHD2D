@@ -314,6 +314,98 @@ const THIRD := {
   "material": "sky_dew", "count": 3, "coins": 100
  }
 }
+## Fourth asks (wave 20, Chapter II Inner Roads depth): each
+## hinterland resident carries one more kindness onward once
+## their THIRD ask is complete. The ring turns once more so no
+## pairing repeats a second or third errand and every resident
+## is visited exactly once. State lives only in flags.chests
+## string keys (ch2hr_ask4_/ch2hr_met4_/ch2hr_done4_ + giver
+## room): no new save fields, no schema change, old saves load
+## untouched. Cozy errands only; Chorlings come and go as they
+## please and nothing here settles an old mystery.
+const FOURTH := {
+ "bramble_cabin": {
+  "target": "starweft_lens",
+  "title": "A Tally Line for the Blank Page",
+  "ask": "Three lines share the tally now, so carry a fourth skyward: ask Vesper whether a tally line may rest beside the blank page, a promise for the next observer, never a debt.",
+  "remind": "Vesper watches the sky from the Starweft Lens. A tally line beside the blank page, whenever you climb.",
+  "target_line": "Alder's line by my blank page? Gladly. A sky beneath a sky, a garden beneath the ledger, and now the woodland keeping count kindly. Tell him the tower lamp thanks the cabin.",
+  "done": "The tally line rests beside the blank page in lamplight, unhurried. Alder left the cabin lamp burning warm for the next traveler down the rootway.",
+  "material": "wickthread", "count": 3, "coins": 104
+ },
+ "starweft_lens": {
+  "target": "aether_windhouse",
+  "title": "A Star Note for the Windhouse Survey",
+  "ask": "Pippa's trays have their chart, so pass one note onward: ask Cirrus whether a dated star note may pin beside the survey, both arrows still open beneath it.",
+  "remind": "Cirrus keeps the Aether Windhouse above Cloudgrove. A star note beside the survey, whenever your road climbs.",
+  "target_line": "Vesper's star note by my survey? Gladly. Marsh crossing, returning wind, and now the stars above both routes. Tell her the windhouse lantern thanks the tower.",
+  "done": "The star note pins beside the survey in warm lamplight. Vesper left the ledger open at the blank page, waiting kindly for the next observer.",
+  "material": "sky_dew", "count": 3, "coins": 108
+ },
+ "aether_windhouse": {
+  "target": "clover_pavilion",
+  "title": "A Sail Patch for the Seed Trays",
+  "ask": "Sedge's shelf has its ribbon, so pass the kindness down: ask Pippa whether a spare sail patch would shade the seed trays on bright mornings, light as breath.",
+  "remind": "Pippa tends the seed trays at the Clover Pavilion. A sail patch for tray shade, whenever your road turns homeward.",
+  "target_line": "Cirrus sends sailcloth to the pavilion? Gladly. Watered soil, a kept place, and a little sky for shade. Tell Cirrus the pavilion glows green thanks.",
+  "done": "The sail patch shades Pippa's trays like a small patient sail, empty tray and all, in the warm dusk light.",
+  "material": "kite_silk", "count": 2, "coins": 102
+ },
+ "clover_pavilion": {
+  "target": "shellsong_vault",
+  "title": "Seeds for the Shell Archive",
+  "ask": "Mallow's porch has its seedlings, so carry a pinch marshward: ask Tallow whether pavilion seeds may shelve beside the guest drawing, for the archivist who gardens after shelving.",
+  "remind": "Tallow keeps the Shellsong Vault in the marsh. Pavilion seeds for the archive shelf, whenever you descend to Willowmere.",
+  "target_line": "Pippa's seeds in my archive? Gladly. Dated, undated, rooted, and now growing, side by side. Tell her the archive lamp thanks the pavilion.",
+  "done": "The seeds rest on the archive shelf under warm lamplight, unplanted and unhurried, and the shells keep their echoes to themselves, mostly.",
+  "material": "bark", "count": 3, "coins": 100
+ },
+ "shellsong_vault": {
+  "target": "tideglass_lodge",
+  "title": "A Shell for the Lodge Porch",
+  "ask": "Lark's map carries its shell, so carry one echo home: ask Mallow whether a smooth archive shell may rest on the lodge porch, beside Pippa's seedlings, saying nothing either way.",
+  "remind": "Mallow hosts the Tideglass Lodge in the marsh. A smooth shell for the porch, whenever you descend.",
+  "target_line": "Tallow's shell on my porch? Gladly. Journeys in the guestbook, green on the porch, and the marsh humming quietly beside both. Tell Tallow the porch lantern thanks the vault.",
+  "done": "The shell rests on the lodge porch in the warm evening light, seedlings beside it, and Mallow puts the kettle on for whoever arrives next.",
+  "material": "driftglass", "count": 2, "coins": 106
+ },
+ "tideglass_lodge": {
+  "target": "moonreed_hut",
+  "title": "A Guestbook Crossing for the Reed Door",
+  "ask": "Cirrus's survey has its crossing note, so carry one marshward: ask Nerin whether a guestbook crossing may weave into the reed door, journeys instead of years, kettle mentioned kindly.",
+  "remind": "Nerin weaves reeds at the Moonreed Hut. A guestbook crossing for the reed door, whenever you descend.",
+  "target_line": "Mallow's crossing in my door? Gladly. Two dates, a little sky, a woodland peg, and now a journey holding them together. Tell Mallow the hut lantern glows thanks.",
+  "done": "The crossing weaves into the reed door, catching marsh light through the sail patch, and the kettle is on for whoever crosses next.",
+  "material": "mist", "count": 3, "coins": 103
+ },
+ "moonreed_hut": {
+  "target": "nimbus_camp",
+  "title": "A Reed Tie for the Travelling Map",
+  "ask": "Vesper's ledger has its marker, so pass one tie skyward: ask Lark whether a moonreed tie would bind the travelling map kindly, charted only as far as we can see.",
+  "remind": "Lark charts the sky roads from Nimbus Camp. A reed tie for the travelling map, whenever you climb.",
+  "target_line": "Nerin's tie for my map? Gladly. Root mark, sky crossing, marsh shell, and now the reeds holding it all together. Tell Nerin the campfire thanks the hut.",
+  "done": "The reed tie binds Lark's map by campfire light, no claim about where the tree ends, and every road on it stays drawn kindly.",
+  "material": "wickthread", "count": 3, "coins": 105
+ },
+ "nimbus_camp": {
+  "target": "oldroot_shrine",
+  "title": "A Journey Line for the Shrine Shelf",
+  "ask": "Alder's tally has its sky line, so carry one journey inland: ask Sedge whether a sky journey may rest on the shrine shelf, beside both calendars, saying nothing either way.",
+  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. A journey line for the shelf, whenever your road turns inland.",
+  "target_line": "Lark's journey on my shelf? Gladly. Both accounts, the marsh's quiet, the sky's, and now the road between them. Tell Lark the shrine lamp approves, and Chorlings may perch nearby.",
+  "done": "The journey line rests between the two calendars in the shrine's warm light, and the quiet hour stays kind for whoever rests there.",
+  "material": "sky_dew", "count": 3, "coins": 107
+ },
+ "oldroot_shrine": {
+  "target": "bramble_cabin",
+  "title": "A Root Mark for the Seed Tally",
+  "ask": "Tallow's archive has the calendar copy, so carry one mark home: ask Alder whether a root mark may join the seed tally, beside the windhouse line, the crossings and the sky.",
+  "remind": "Alder keeps Bramble Cabin and his grandfather's seed tally. A root mark for the tally, whenever your road turns homeward.",
+  "target_line": "Sedge's root mark in my tally? Gladly. Seeds, crossings, wind, sky, and now the roots beneath them all — a promise, never a debt. Tell Sedge the cabin lamp thanks the shrine.",
+  "done": "The root mark joins the tally under warm lamplight, Chorlings hiding jokes among the lines, and the road home stays open for the next traveler.",
+  "material": "bark", "count": 3, "coins": 101
+ },
+}
 static func voice_id(id:String)->String:return VOICES.get(id,"")
 static func second_ask(id:String)->String:return "ch2hr_ask_"+id
 static func second_met(id:String)->String:return "ch2hr_met_"+id
@@ -340,6 +432,18 @@ static func third_state(flags:Dictionary,id:String)->String:
 		return "ready" if third_met(id) in flags.chests else "seeking"
 	if second_state(flags,id)!="complete":return "locked"
 	return "offer"
+static func fourth_ask(id:String)->String:return "ch2hr_ask4_"+id
+static func fourth_met(id:String)->String:return "ch2hr_met4_"+id
+static func fourth_done(id:String)->String:return "ch2hr_done4_"+id
+## Chain-gated: locked until the giver's third ask is complete
+## (which already implies first, second and testimony done).
+static func fourth_state(flags:Dictionary,id:String)->String:
+	if not FOURTH.has(id):return ""
+	if fourth_done(id) in flags.chests:return "complete"
+	if fourth_ask(id) in flags.chests:
+		return "ready" if fourth_met(id) in flags.chests else "seeking"
+	if third_state(flags,id)!="complete":return "locked"
+	return "offer"
 static func spot(centre:Vector3)->Vector3:
 	return centre+Vector3(-3.55,0,2.65)
 static func accepted(id:String)->String:return "hinterland_request_"+id
@@ -365,9 +469,18 @@ static func converse(game:Node,id:String)->bool:
 	if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
 		game._deny("Local requests are available in solo play.")
 		return true
-	# A third ask carried to this resident lands first, then a
-	# second ask, whatever stage their own requests are at; the
-	# next talk resumes those.
+	# A fourth ask carried to this resident lands first, then a
+	# third, then a second, whatever stage their own requests
+	# are at; the next talk resumes those.
+	for giver in FOURTH:
+		if FOURTH[giver].target==id and fourth_state(game.flags,giver)=="seeking":
+			game.flags.chests.append(fourth_met(giver))
+			if not game.save_game():
+				game.flags.chests.erase(fourth_met(giver))
+				game._deny("The kindness could not be saved.")
+				return true
+			game.say(r.name+": "+FOURTH[giver].target_line)
+			return true
 	for giver in THIRD:
 		if THIRD[giver].target==id and third_state(game.flags,giver)=="seeking":
 			game.flags.chests.append(third_met(giver))
@@ -396,6 +509,33 @@ static func converse(game:Node,id:String)->bool:
 		var second:Dictionary=SECOND.get(id,{})
 		if second_state(game.flags,id)=="complete":
 			var third:Dictionary=THIRD.get(id,{})
+			if third_state(game.flags,id)=="complete":
+				var fourth:Dictionary=FOURTH.get(id,{})
+				match fourth_state(game.flags,id):
+					"offer":
+						game.flags.chests.append(fourth_ask(id))
+						if not game.save_game():
+							game.flags.chests.erase(fourth_ask(id))
+							game._deny("The request could not be saved.")
+							return true
+						game.say(r.name+" - "+fourth.title+": "+fourth.ask)
+					"seeking":
+						game.say(r.name+": "+fourth.remind)
+					"ready":
+						var previous4:Dictionary=game.flags.duplicate(true)
+						game.flags.chests.append(fourth_done(id))
+						Items.add(game.flags,fourth.material,fourth.count)
+						game.flags.coins=int(game.flags.get("coins",0))+int(fourth.coins)
+						if not game.save_game():
+							game.flags=previous4
+							game._deny("The reward could not be saved.")
+							return true
+						game.say(r.name+": "+fourth.done+" (+"+str(fourth.count)+" "+Items.ITEMS[fourth.material].name+", +"+str(fourth.coins)+" Chimes)")
+					"complete":
+						game.say(r.name+": "+fourth.done)
+					_:
+						game.say(r.name+": "+third.done)
+				return true
 			match third_state(game.flags,id):
 				"offer":
 					game.flags.chests.append(third_ask(id))

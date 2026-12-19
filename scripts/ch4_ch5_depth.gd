@@ -32,6 +32,12 @@ extends RefCounted
 ## and carrying the kindness to a new pairing (no resident is asked
 ## to revisit the neighbour their earlier errand sent them to).
 ## Still flags.chests keys only; no new voices.
+##
+## Wave 20 (Ch IV fourth asks): every Rootside Refuge resident
+## gives a fourth errand too, chain-gated ("after") on their own
+## third, to a pairing no earlier round used. The four Ch V
+## plains neighbours in this module still give one ask each;
+## their second asks are a later slice.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 
@@ -307,6 +313,86 @@ const QUESTS := {
 		"target_line": "Bram dressed a cool stone for my shelves? Then every twist and snack keeps fresh, counted twice and cool besides. Tell Bram the provision lamp will thank him every evening it burns.",
 		"done": "The cool stone sits under the berry twists and nothing spoiled through the warm week. Tiller left the shelf lamp lit late, and the last arrival ate well before bed.",
 		"material": "stew", "count": 2, "coins": 130,
+	},
+	"fen_lamp_for_the_round": {
+		"giver": "underroot-fen", "target": "underroot-orrin",
+		"after": "fen_suppers_for_the_round",
+		"name": "A Lamp Kept for the Round",
+		"ask": "The round suppers are settled, so one more kindness: ask Orrin whether a spare rest-hall lamp may stand at the round's darkest bend, lit for whoever walks it last.",
+		"remind": "Orrin lights the refuge lanterns in the same order every evening. A spare lamp for the darkest bend of the round.",
+		"target_line": "Fen offers a rest-hall lamp for the round? Gladly — I will set it where the path bends and light it first, so the last walker home is never the darkest. Tell Fen the round thanks the hearth.",
+		"done": "The spare lamp stands at the bend, lit first each evening. Fen made the hearth cot up fresh beneath its glow, for whoever arrives too tired to choose.",
+		"material": "lantern_amber", "count": 2, "coins": 170,
+	},
+	"tiller_stone_shelf_snack": {
+		"giver": "underroot-tiller", "target": "underroot-bram",
+		"after": "tiller_thread_for_the_loom",
+		"name": "A Snack Shelf by the Stonework",
+		"ask": "Nell's loom has its thread, so pass one kindness to the stonework: ask Bram whether a flat shelf stone by his seam could hold a wrapped snack for late menders, counted twice as always.",
+		"remind": "Bram mends the refuge paving seam by seam. A flat shelf stone for a late mender's snack, if his barrow can spare one.",
+		"target_line": "Tiller wants a snack shelf by my seam? Take the flat stone from beside the older-looking join — snacks rest level, nobody trips, and the question stays edged. Tell Tiller the lamp by the seam will keep it warm company.",
+		"done": "The shelf stone sits level by Bram's seam, snack wrapped and waiting. Tiller counted it twice, once for the refuge and once for the road home.",
+		"material": "stew", "count": 1, "coins": 165,
+	},
+	"vale_seedlings_for_the_beds": {
+		"giver": "underroot-vale", "target": "underroot-jun",
+		"after": "vale_lamp_page_for_orrin",
+		"name": "A Page for the Cap Beds",
+		"ask": "Orrin's lamp page is shelved, so carry one page the other way: ask Jun whether the archive may copy the glowcap beds' planting days into a bedside page, both readings of the season kept.",
+		"remind": "Jun tends the glowcap beds by the damp roots. A bedside page of planting days, copied from the archive.",
+		"target_line": "Vale would copy our planting days? Gladly — the beds keep their own calendar, and a page by the beds means late pickers read by cap-light. Tell Vale the smaller caps approve.",
+		"done": "The planting page rests by the beds under Jun's soft lamp, both readings side by side. Late pickers find their way home by its light.",
+		"material": "mist", "count": 3, "coins": 167,
+	},
+	"pip_stores_for_the_watch": {
+		"giver": "underroot-pip", "target": "underroot-tiller",
+		"after": "pip_quiet_corner_check",
+		"name": "Stores for the Quiet Watch",
+		"ask": "The quiet corner is checked, so one warden's kindness more: tell Tiller the watch could use a small stores basket by the gate, for whoever keeps the quiet hours and forgets supper.",
+		"remind": "Tiller keeps the provision shelves across the refuge. A small stores basket for the gate watch.",
+		"target_line": "Pip's watch forgets supper? Then the basket goes by the gate, counted twice — once for the quiet hours, once for the road. Tell Pip quiet is not the same as hungry.",
+		"done": "The stores basket sits by the gate, and the quiet watch eats warm. Pip left the gate lantern lit a little longer tonight, for whoever comes home late.",
+		"material": "stew", "count": 1, "coins": 163,
+	},
+	"jun_rim_for_the_blankets": {
+		"giver": "underroot-jun", "target": "underroot-nell",
+		"after": "jun_marks_for_the_archive",
+		"name": "A Reed Rim for the Blanket Basket",
+		"ask": "The archive has the bed marks, so carry one kindness to the loom: ask Nell whether a glowcap-dyed reed rim would suit the blanket basket, so tired hands find it in the dim.",
+		"remind": "Nell weaves at the refuge edge. A pale reed rim for the blanket basket, if her loom can spare the strip.",
+		"target_line": "Jun sends cap-dyed reed for my basket rim? Gladly — a rim that glows faintly is a kindness tired hands can find. Tell Jun the finished baskets send their thanks, Chorlings and all.",
+		"done": "The pale rim circles the blanket basket, glowing faintly by the hearth cot. Nell folded the blankets neat beneath the rest-hall lamp.",
+		"material": "wickthread", "count": 3, "coins": 166,
+	},
+	"nell_shelf_page_for_vale": {
+		"giver": "underroot-nell", "target": "underroot-vale",
+		"after": "nell_sleeve_for_the_round",
+		"name": "A Woven Page for the Archive",
+		"ask": "Pip's sleeve is woven, so one kindness for the shelves: ask Vale whether a woven page of basket patterns may shelve in the archive, both readings of every rim kept side by side.",
+		"remind": "Vale shelves the survey archive by disagreement. A woven page of basket patterns for the shelves.",
+		"target_line": "Nell's patterns in the archive? Gladly — a basket rim can hold two truths, and so can a shelf. Tell Nell the archive lamp will keep her page warm company.",
+		"done": "The woven page shelves spine to spine with the survey maps. Nell left a small basket by the archive door, rim high, under the lamplight.",
+		"material": "wickthread", "count": 2, "coins": 164,
+	},
+	"orrin_snack_for_the_watch": {
+		"giver": "underroot-orrin", "target": "underroot-pip",
+		"after": "orrin_flat_stones_for_bram",
+		"name": "A Lantern for the Quiet Corner",
+		"ask": "Bram's flat stones are set, so one kindness back along the round: tell Pip the quiet corner gets a lantern of its own tonight, lit first and trimmed last, so quiet never means dim.",
+		"remind": "Pip keeps the warden's round past the next gate. Word that the quiet corner gets its own lantern tonight.",
+		"target_line": "Orrin lights the quiet corner first? Then the round starts bright and ends brighter. Tell Orrin the water will sound louder, and we will write down both observations.",
+		"done": "The quiet corner lantern burns steady, first lit and last trimmed. Orrin walked the round home by its light, and the stream sounded exactly as loud as it pleased.",
+		"material": "lantern_amber", "count": 2, "coins": 169,
+	},
+	"bram_cot_stone_for_fen": {
+		"giver": "underroot-bram", "target": "underroot-fen",
+		"after": "bram_shelf_stone_for_tiller",
+		"name": "A Warm Stone for the Hearth Cot",
+		"ask": "Tiller's shelf stone is set, so one kindness for the rest hall: ask Fen whether a hearth-warmed flat stone at the cot's foot would serve tired feet, seam smooth and question edged.",
+		"remind": "Fen keeps the rest hall and its hearth cot. A warm flat stone for the cot's foot, if it would serve.",
+		"target_line": "Bram sends a warm stone for tired feet? Set it at the cot's foot — whoever arrives too tired to choose deserves warm toes as well as light. Tell Bram the hearth thanks the stonework.",
+		"done": "The warm stone rests at the cot's foot, blankets folded above it. Fen lit the hearth lamp early, for whoever is tiredest tonight.",
+		"material": "lantern_amber", "count": 2, "coins": 168,
 	},
 	"briar_empty_bench": {
 		"giver": "plains-briar", "target": "plains-envoy",
