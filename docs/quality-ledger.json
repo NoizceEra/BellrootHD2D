@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42631,
   "kit_avg_tris_max": 847,
   "kit_glb_count_min": 941,
-  "smoke_file_count_min": 586,
+  "smoke_file_count_min": 590,
   "total_glb_count_min": 1498
  },
  "budgets": {
@@ -1027,6 +1027,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt/placement lanes), then texture memory (arrivals painted, species review sheets), then systems",
    "metrics": "941 kit GLBs avg 41.6KB/847 tris, 1498 total GLBs, colour 0, placement 100%, smoke files 586 (floor 583->586), overall ~98%/120% held",
    "wave": "opt/wave-1245 colour+optimization"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "General wave 30: core/keepers sixth + hinterland eighth (63->72) + open-sky tenth (81->90) asks, 26 chain-gated errands (#485, smoke 1633/0, selftest 0); in-panel mail Read/Delete over existing mail_read/mail_delete ops with confirm-before-delete (#484, smoke 19/0, selftest 0); journal 742->760 + chain-integrity hinterland-eighth/open-sky-tenth registration (journal 8422/0, chain 34006/0, 760 errands/97 residents). Underroot batch 3 (#486) landed meanwhile. Smoke floor 586->590 locks new smokes.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt/placement lanes), then texture memory, then systems",
+   "metrics": "953 kit GLBs avg 41.4KB/843 tris, 1510 total GLBs, colour 0, placement 100%, smoke files 590 (floor 586->590), overall ~98%/120% held",
+   "wave": "general wave 30 registration+ledger"
   }
  ],
  "main_at_seed": "cba07ca",
