@@ -156,11 +156,11 @@ func _init() -> void:
 	# Scatter surface collapse (QA 2026-12-18): pre-foundry GLBs carry
 	# colour in material albedo only; mesh_of() merges non-emissive
 	# surfaces into one vertex-colour surface (willow 5->2, fern 2->1)
-	# and leaves emissive surfaces verbatim. Geometry must be preserved
-	# exactly (verts, indices, AABB) and blossom (1 non-emissive surface)
-	# must stay authored.
+	# and collapses emissive surfaces differing only in albedo/emission
+	# into one atlas surface (blossom 4->2, placement 2026-12-19).
+	# Geometry must be preserved exactly (verts, indices, AABB).
 	for row in [["willow", 2], ["fern", 1], ["mossy_rock", 1], ["great_trunk", 2],
-			["windmill", 2], ["blossom_tree", 4], ["flowers_gold", 3], ["shroom_teal", 3]]:
+			["windmill", 2], ["blossom_tree", 2], ["flowers_gold", 3], ["shroom_teal", 3]]:
 		var id: String = row[0]
 		var mesh: Mesh = scenery.mesh_of(id)
 		check(mesh != null, id + " scatter mesh loads")

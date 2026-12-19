@@ -6,6 +6,7 @@ const Data := preload("res://scripts/data.gd")
 const Zones := preload("res://scripts/zones.gd")
 const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
+const StaticBatch := preload("res://scripts/static_batch.gd")
 
 var world: Node3D
 var rng := RandomNumberGenerator.new()
@@ -165,9 +166,12 @@ static func vertex_material(fade: bool) -> StandardMaterial3D:
 ## 5 surfaces (+5 shadow) per MultiMesh patch. Collapse the non-emissive
 ## surfaces into one vertex-colour surface, baking each material's albedo
 ## per-vertex (QA 2026-12-18 scatter slice: willow 5->2, fern/mossy_rock
-## 2->1, great_trunk/windmill 4/5->2). Emissive surfaces stay verbatim:
-## StandardMaterial3D cannot drive emission from vertex colour, so merging
-## them would lose the glow hue/strength. Anything unexpected (COLOR_0
+## 2->1, great_trunk/windmill 4/5->2). Emissive surfaces differing
+## only in albedo/emission collapse the same way via a constant-UV
+## colour atlas (placement 2026-12-19: lantern_string 5->2,
+## blossom/gold tree 4->2; StaticBatch.emissive_atlas_key) — vertex
+## colour cannot drive emission, the atlas textures can. Anything
+## unexpected (COLOR_0
 ## kits, textures, transparency, tangents/bones/custom arrays, multi-node
 ## scenes) returns null and the authored mesh is used exactly as before.
 static func _collapse_scatter(found: Array) -> ArrayMesh:
@@ -178,6 +182,8 @@ static func _collapse_scatter(found: Array) -> ArrayMesh:
 		return null
 	var buckets := {}
 	var bucket_of := {}
+	var glow_buckets := {}
+	var glow_bucket_of := {}
 	for s in src.get_surface_count():
 		var arrays := src.surface_get_arrays(s)
 		if arrays[Mesh.ARRAY_COLOR] != null \
@@ -190,7 +196,15 @@ static func _collapse_scatter(found: Array) -> ArrayMesh:
 				or material.albedo_texture != null or material.next_pass != null \
 				or material.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED:
 			return null
-		if material.emission_enabled or material.albedo_color.a < 1.0:
+		if material.emission_enabled:
+			var glow_key := StaticBatch.emissive_atlas_key(material)
+			if not glow_key.is_empty():
+				if not glow_buckets.has(glow_key):
+					glow_buckets[glow_key] = []
+				glow_buckets[glow_key].append(s)
+				glow_bucket_of[s] = glow_key
+			continue
+		if material.albedo_color.a < 1.0:
 			continue
 		var key := [material.roughness, material.metallic, material.cull_mode,
 			material.shading_mode, material.diffuse_mode, material.specular_mode]
@@ -202,11 +216,69 @@ static func _collapse_scatter(found: Array) -> ArrayMesh:
 	for key in buckets:
 		if buckets[key].size() > 1:
 			merged_keys[key] = true
-	if merged_keys.is_empty():
+	var merged_glow := {}
+	for key in glow_buckets:
+		if glow_buckets[key].size() > 1:
+			merged_glow[key] = true
+	if merged_keys.is_empty() and merged_glow.is_empty():
 		return null
 	var out := ArrayMesh.new()
 	var emitted := {}
 	for s in src.get_surface_count():
+		var glow_key: Variant = glow_bucket_of.get(s)
+		if glow_key != null and merged_glow.has(glow_key):
+			if emitted.has(glow_key):
+				continue
+			emitted[glow_key] = true
+			# One atlas surface for the whole emissive bucket: pairs in
+			# bucket order, every vertex UV pinned to its texel centre.
+			# No COLOR_0 array: mesh_of() would swap in the shared
+			# vertex-colour material and lose the emission.
+			var members: Array = glow_buckets[glow_key]
+			var pairs: Array = []
+			var verts := PackedVector3Array()
+			var normals := PackedVector3Array()
+			var tangents := PackedFloat32Array()
+			var uvs := PackedVector2Array()
+			var indices := PackedInt32Array()
+			for slot in members.size():
+				var member: int = members[slot]
+				var member_mat := src.surface_get_material(member) as BaseMaterial3D
+				pairs.append([member_mat.albedo_color,
+					member_mat.emission * member_mat.emission_energy_multiplier])
+				var arrays := src.surface_get_arrays(member)
+				var member_verts := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+				var base := verts.size()
+				verts.append_array(member_verts)
+				normals.append_array(arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+				var member_tangents := arrays[Mesh.ARRAY_TANGENT] as PackedFloat32Array
+				if member_tangents.size() == member_verts.size() * 4:
+					tangents.append_array(member_tangents)
+				else:
+					for i in member_verts.size():
+						tangents.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+				var texel := Vector2((slot + 0.5) / members.size(), 0.5)
+				for i in member_verts.size():
+					uvs.append(texel)
+				var member_indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
+				if member_indices.is_empty():
+					for i in member_verts.size():
+						indices.append(base + i)
+				else:
+					for index in member_indices:
+						indices.append(base + index)
+			var data := []
+			data.resize(Mesh.ARRAY_MAX)
+			data[Mesh.ARRAY_VERTEX] = verts
+			data[Mesh.ARRAY_NORMAL] = normals
+			data[Mesh.ARRAY_TANGENT] = tangents
+			data[Mesh.ARRAY_TEX_UV] = uvs
+			data[Mesh.ARRAY_INDEX] = indices
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+			out.surface_set_material(out.get_surface_count() - 1,
+				StaticBatch.emissive_atlas_material(
+					src.surface_get_material(members[0]) as BaseMaterial3D, pairs))
+			continue
 		var key: Variant = bucket_of.get(s)
 		if key != null and merged_keys.has(key):
 			if emitted.has(key):

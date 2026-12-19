@@ -74,16 +74,33 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 					and material.billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED \
 					and material.albedo_color.a >= 1.0 \
 					and (surf_colours == null or surf_colours.is_empty())
-			var group_key: Variant = _collapse_key(material) if collapsible else material
+			var emissive_key := "" if collapsible else emissive_atlas_key(material)
+			var group_key: Variant = _collapse_key(material) if collapsible \
+					else ("emissive:" + emissive_key if not emissive_key.is_empty() else material)
 			if not groups.has(group_key):
 				groups[group_key] = {
 					"vertex": PackedVector3Array(), "normal": PackedVector3Array(),
 					"tangent": PackedFloat32Array(), "uv": PackedVector2Array(),
 					"index": PackedInt32Array(), "color": PackedColorArray(),
 					"material": material, "collapsed": collapsible,
-					"has_color": collapsible or (surf_colours != null and not surf_colours.is_empty()),
+					"emissive": not emissive_key.is_empty(),
+					"pairs": [], "pair_index": {}, "materials": {},
+					"has_color": collapsible or (emissive_key.is_empty()
+						and surf_colours != null and not surf_colours.is_empty()),
 				}
 				order.append(group_key)
+			var emissive_uv := Vector2.ZERO
+			if not emissive_key.is_empty():
+				var pair := [material.albedo_color,
+					material.emission * material.emission_energy_multiplier]
+				var pair_key := var_to_str(pair)
+				var known: Dictionary = groups[group_key]
+				if not known.pair_index.has(pair_key):
+					known.pair_index[pair_key] = known.pairs.size()
+					known.pairs.append(pair)
+				known.materials[material.get_instance_id()] = true
+				groups[group_key] = known
+				emissive_uv = Vector2(known.pair_index[pair_key] + 0.5, 0.5)
 			# Packed arrays are value types: accumulate in locals pulled
 			# from the group, then store them back once per surface.
 			var g: Dictionary = groups[group_key]
@@ -116,7 +133,10 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 					out_tangent.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
 			var uvs := arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array
 			for i in verts.size():
-				out_uv.append(uvs[i] if i < uvs.size() else Vector2.ZERO)
+				# Emissive-atlas groups: UV is the atlas texel (x still in
+				# texel units; divided by the pair count once known).
+				out_uv.append(emissive_uv if not emissive_key.is_empty()
+					else (uvs[i] if i < uvs.size() else Vector2.ZERO))
 			var indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
 			if indices.is_empty():
 				for i in verts.size():
@@ -139,6 +159,11 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 		var g: Dictionary = groups[group_key]
 		var data := []
 		data.resize(Mesh.ARRAY_MAX)
+		if g.emissive and g.pairs.size() > 1:
+			var scaled_uv := PackedVector2Array()
+			for uv in g.uv:
+				scaled_uv.append(Vector2(uv.x / g.pairs.size(), uv.y))
+			g["uv"] = scaled_uv
 		data[Mesh.ARRAY_VERTEX] = g.vertex
 		data[Mesh.ARRAY_NORMAL] = g.normal
 		data[Mesh.ARRAY_TANGENT] = g.tangent
@@ -148,7 +173,9 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 			data[Mesh.ARRAY_COLOR] = g.color
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 		var surface_material: Material = g.material
-		if g.collapsed:
+		if g.emissive and g.materials.size() > 1 and g.pairs.size() > 1:
+			surface_material = emissive_atlas_material(g.material, g.pairs)
+		elif g.collapsed:
 			# Duplicate, never mutate the imported material: albedo now
 			# lives per-vertex, everything else authored-identical.
 			var baked := (g.material as BaseMaterial3D).duplicate() as BaseMaterial3D
@@ -174,6 +201,77 @@ static func _collapse_key(material: BaseMaterial3D) -> String:
 		var value: Variant = material.get(name)
 		values.append(str(value.get_instance_id()) if value is Object else var_to_str(value))
 	return "collapsed:" + "|".join(values)
+
+## Emissive atlas collapse (placement 2026-12-19 07:15 census:
+## lantern_string was the largest named in-frustum family at the
+## orchard spot, 2 instances x 5 surfaces = 10, four of them emissive
+## lantern hues; blossom/gold trees carried 3 emissive surfaces per
+## MultiMesh patch, stall 5). Vertex colour cannot drive emission,
+## but a constant-UV atlas can: emissive materials identical in every
+## stored property except albedo/emission/energy share one surface
+## whose albedo_texture and emission_texture are 1-row atlases of the
+## authored colours (sRGB-encoded texels, nearest filter, UV pinned
+## to the texel centre, so sampling is exact up to 8-bit texel
+## quantisation) and whose emission energy is the largest authored
+## emission channel, factored out of the emission texels. Diffuse,
+## emission hue/strength, roughness, culling and shadow behaviour are
+## unchanged. Anything textured, transparent, billboarded, triplanar,
+## UV-transformed or vertex-colour-driven returns "" and stays
+## verbatim, as does a lone emissive material (no win, no atlas).
+static func emissive_atlas_key(material: BaseMaterial3D) -> String:
+	if not material.emission_enabled or material.next_pass != null \
+			or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
+			or material.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED \
+			or material.vertex_color_use_as_albedo \
+			or material.emission_operator != BaseMaterial3D.EMISSION_OP_ADD \
+			or material.emission_on_uv2 or material.uv1_triplanar \
+			or material.uv1_scale != Vector3.ONE or material.uv1_offset != Vector3.ZERO \
+			or material.albedo_color.a < 1.0 \
+			or material.albedo_texture != null or material.emission_texture != null:
+		return ""
+	if _properties.is_empty():
+		for prop in material.get_property_list():
+			if prop.usage & PROPERTY_USAGE_STORAGE and not str(prop.name).begins_with("resource_"):
+				_properties.append(StringName(prop.name))
+	var values := PackedStringArray()
+	for name in _properties:
+		if name in [&"albedo_color", &"emission", &"emission_energy_multiplier",
+				&"albedo_texture", &"emission_texture", &"texture_filter"]:
+			continue
+		var value: Variant = material.get(name)
+		if value is Texture2D:
+			return ""
+		values.append(str(value.get_instance_id()) if value is Object else var_to_str(value))
+	return "|".join(values)
+
+
+## Build the shared atlas material for one emissive group. pairs are
+## [albedo, emission * energy] per distinct authored material, in
+## texel order; the caller pins each vertex UV to (i + 0.5) / n, 0.5.
+static func emissive_atlas_material(template: BaseMaterial3D, pairs: Array) -> BaseMaterial3D:
+	var peak := 0.0
+	for pair in pairs:
+		var glow: Color = pair[1]
+		peak = maxf(peak, maxf(glow.r, maxf(glow.g, glow.b)))
+	if peak <= 0.0:
+		peak = 1.0
+	var albedo_img := Image.create(pairs.size(), 1, false, Image.FORMAT_RGBA8)
+	var emission_img := Image.create(pairs.size(), 1, false, Image.FORMAT_RGBA8)
+	for i in pairs.size():
+		var albedo: Color = pairs[i][0]
+		var glow: Color = pairs[i][1]
+		albedo_img.set_pixel(i, 0, Color(albedo.r, albedo.g, albedo.b).linear_to_srgb())
+		emission_img.set_pixel(i, 0,
+			Color(glow.r / peak, glow.g / peak, glow.b / peak).linear_to_srgb())
+	var baked := template.duplicate() as BaseMaterial3D
+	baked.albedo_color = Color.WHITE
+	baked.albedo_texture = ImageTexture.create_from_image(albedo_img)
+	baked.emission = Color.WHITE
+	baked.emission_energy_multiplier = peak
+	baked.emission_texture = ImageTexture.create_from_image(emission_img)
+	baked.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	return baked
+
 
 static func merge(parent: Node, first := 0) -> void:
 	var buckets := {}
