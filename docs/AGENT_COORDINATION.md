@@ -1057,3 +1057,21 @@ Friendly errors, no raw codes. Node world_ready_check 7/7; full suite
 identical on clean f4eb3a22); ready_check_smoke 16/0.
 Next MP: LFG panel UI, guild MOTD, duel request; two-browser after
 [deploy]; apply schema 012/013 in prod.
+
+## Ember-cover placement+QA 2026-12-19 (04:15 wave, #356 + #362)
+Ember-cover wave (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer; wave-11 owned MP LFG + Ch II, so this wave rotated
+Placement/Perf + QA/Systems). #356 kit landmarks joined into 16m
+cells: census 221 unnamed direct-child landmark meshes (2 materials,
+already 58+6 culled/shadow-off) -> 179 pieces in 54 cells + 42
+singletons = 96 nodes; in-frustum surfaces roots 20->15, fogwood
+12->8, orchard 17 flat (cell AABBs); 8m cells measured worse.
+Smoke 15/0, draw smoke 332/0, selftest 0. #362 cross-chapter
+chain-integrity smoke 4048/0: 88 Ch III-V errands / 59 residents,
+both gating patterns unified, unique ids/flags keys, acyclic chains,
+all play through converse() on one shared save forward+reverse;
+no bug found, tools-only. Ratchet holds: 749 kit avg 44.0KB/894,
+1306 GLBs, 492 smokes, colour 0, placement 100%.
+Next cover: other-ArrayMesh in-frustum family (37 inst/62 surfaces
+orchard), fold hinterland residents into chain-integrity smoke,
+resident actor sprite range (opt), MP two-browser after [deploy].
