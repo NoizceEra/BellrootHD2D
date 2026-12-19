@@ -115,7 +115,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   }
   return best||makeInstance(map,highest+1);
  }
- function retire(inst){if(inst.n>1&&inst.peers.size===0&&inst.dungeons.count()===0)instances.delete(inst.key)}
+ function retire(inst){if(inst.n>1&&inst.peers.size===0&&inst.dungeons.count()===0&&inst.parties.partyCount()===0)instances.delete(inst.key)}
  for(const m of MAPS)makeInstance(m,1);
  if(lebelliaEnabled===true)makeInstance("lebellia",1);
  function syncAOI(ws,peer){
@@ -144,7 +144,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  // A cottage is a separate simulation, not an overworld coordinate or dungeon.
  function hideForHome(ws,p){
   const inst=p.inst;
-  economyController.disconnect(p);inst.parties.onDisconnect(ws,p);inst.dungeons.onSwitch(p);
+  economyController.disconnect(p);inst.parties.onDisconnect(ws,p,{grace:false});inst.dungeons.onSwitch(p);
   inst.interactables.onCharacterSwitch(p);inst.encounter.onDisconnect(p);inst.living.remove(p);
   checkpoint(ws,p,inst,true);
   inst.peers.delete(ws);transport.remove(ws);
@@ -249,6 +249,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    }
   }
   for(const inst of instances.values()){
+  inst.parties.tick();
   if(inst.map===DEFAULT_MAP||inst.map==="cloudgrove")inst.encounter.update();inst.living.update();if(inst.map===DEFAULT_MAP)inst.interactables.update();if(inst.map===DEFAULT_MAP||inst.map==="willowmere_fen")inst.dungeons.update();retire(inst);
   for(const [ws,peer] of inst.peers){
    if(peer.homePhase==="entering"||!peer.joined||peer.mode!=="input_v1"||(peer.pendingCharacter&&!peer.selectionCommitted)||peer.accountId&&repository&&!peer.characterId)continue;
@@ -368,7 +369,10 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.guildHallEnabled=Boolean(homes&&peer.socialEnabled&&msg.guild_hall===true&&typeof repository.social.guildHallAccess==="function");
     const rendezvousInstance=peer.socialEnabled&&typeof msg.meet_ticket==="string"?await socialController.redeem(peer.accountId,msg.meet_ticket,map):null;
     if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
-    const inst=place(map,rendezvousInstance||msg.instance);
+    let heldInstance=null;
+    if(requestedIdentity&&!rendezvousInstance)for(const cand of instances.values())
+     if(cand.map===map&&cand.parties.heldSeatFor(requestedIdentity)){heldInstance=cand.key;break}
+    const inst=place(map,rendezvousInstance||heldInstance||msg.instance);
     peer.inst=inst;inst.peers.set(ws,peer);peer.extendedSkills=msg.extended_skills===true;peer.batchMovement=msg.batch_movement===true;peer.fieldWardrobe=msg.field_wardrobe===true;peer.companionVisual=msg.companion_visual===true;peer.companionAuthority=msg.chorling_authority===true;peer.chorlingForms=Boolean(peer.companionAuthority&&peer.accountId&&msg.chorling_forms===true&&typeof repository?.setCompanionForm==="function");peer.companion=peer.companionVisual&&!peer.companionAuthority?companionLook(msg.companion):"";peer.tacticsEnabled=msg.tactics===true;peer.fieldGuideEnabled=msg.field_guide===true;peer.regionalCombat=map!=="lebellia"&&msg.regional_combat===true;peer.livingWorld=map!=="lebellia"&&msg.living_world===true;peer.spatialDungeon=msg.spatial_dungeon===true;peer.dungeonEnabled=(map===DEFAULT_MAP||map==="willowmere_fen"&&fenCap&&peer.spatialDungeon)&&msg.dungeons===true;
     const spawn=mapConfig(map).spawn;peer.x=spawn.x;peer.z=spawn.z;
     peer.underrootCandidate=Boolean(underrootCandidate&&peer.accountId&&msg.underroot_qa==="underroot_travel_v1");
@@ -396,6 +400,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
      if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
     }
+    const restoredSeat=inst.parties.restore(ws,peer);
+    if(restoredSeat)peer.seatCharacterId=restoredSeat.characterId;
     inst.progression.onJoin(ws,peer);if(activeWorld(peer)){inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);}
     if(peer.accountId && repository){
       try {emit(ws,{type:"account_ready",characters:await repository.listCharacters(peer.accountId)})}
@@ -580,6 +586,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
        const inst=peer.inst;
        const previouslySelected=Boolean(peer.characterId);
+       if(peer.partyId&&(previouslySelected&&peer.characterId!==char.character_id||peer.seatCharacterId&&peer.seatCharacterId!==char.character_id))
+        peer.inst.parties.leave(ws,peer);
+       peer.seatCharacterId=null;
        economyController.disconnect(peer);
        inst.interactables.onCharacterSwitch(peer);
        inst.encounter.onCharacterSwitch(peer);inst.living.remove(peer);if(previouslySelected&&peer.characterId!==char.character_id)inst.dungeons.onSwitch(peer);
@@ -638,14 +647,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    }catch{emit(ws,{type:"error",code:"world_request_unavailable"});}
    finally{if(worldRequest)peer.worldRequests--}
   });
-  ws.on("close",()=>{
+  ws.on("close",code=>{
    underrootCandidate?.forget?.(peer);
    if(homes&&peer.homePhase)void homes.leave(ws);
    transport.remove(ws);if(peer.reserved&&reservations.get(peer.reserved)===peer)reservations.delete(peer.reserved);
    economyController.disconnect(peer);
    const inst=peer.inst;
    if(inst&&peer.joined)checkpoint(ws,peer,inst,true);
-   if(inst&&inst.peers.has(ws)){inst.parties.onDisconnect(ws,peer);inst.interactables.onDisconnect(ws,peer);inst.encounter.onDisconnect(peer);inst.dungeons.onDisconnect(peer);inst.living.remove(peer)}
+   if(inst&&inst.peers.has(ws)){inst.parties.onDisconnect(ws,peer,{grace:![1000,1005,1008,1009].includes(code)});inst.interactables.onDisconnect(ws,peer);inst.encounter.onDisconnect(peer);inst.dungeons.onDisconnect(peer);inst.living.remove(peer)}
    clearTimeout(timeout);everyone.delete(ws);
    if(inst){
     inst.peers.delete(ws);

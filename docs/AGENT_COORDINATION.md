@@ -868,3 +868,18 @@ Next improvement: systems % denominator audit (carried 3 retros;
 QA lane, by next retro — count systems shipped vs planned or
 drop the %) + roots/orchard profile with combined #292+#294
 re-measure (qa-roots claim already active).
+## Multiplayer party reconnect grace 2026-12-19 (ember/multiplayer-party-reconnect-grace-20261219)
+Abnormal disconnect (network drop/tab close/heartbeat terminate; close codes
+other than 1000/1005/1008/1009) holds the party seat 120s instead of
+immediate leave: roster shows the member away (client "(away)" suffix), seat
+counts toward cap 4 + invite budget, first online member acts as leader for
+invites while leader is away (original resumes on return), expiry via
+presence ticker promotes/dissolves. Reconnect with same identity (guest
+session token or OIDC) prefers the instance holding the seat and restores
+party_state without re-invite; seat held for a character is dropped if a
+different character is selected, and same-socket character switch now leaves
+the party. Explicit party_leave, clean/abuse closes, and cottage entry
+create no seat. Offline member gets no chat (no backlog) and no rewards
+(live-peer routing + proximity/recency gates unchanged). Server 335/0/2skip.
+Next multiplayer: party kick + invite decline, chat duplicate suppression;
+two-browser after Vercel quota.

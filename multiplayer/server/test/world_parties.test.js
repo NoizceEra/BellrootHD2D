@@ -18,8 +18,11 @@ test("parties require nearby consensual invitation, cap membership and clean up"
  parties.handle(b,bob,{type:"party_accept",invite_id:invite.invite_id});
  assert.equal(parties.partyCount(),1);assert.equal(alice.partyId,bob.partyId);
  assert(events.some(e=>e.ws===b&&e.msg.type==="party_state"&&e.msg.members.length===2));
+ // Abnormal disconnects hold grace seats; the party dissolves only when
+ // the last held seat expires.
  parties.onDisconnect(a,alice);assert.equal(parties.partyCount(),1);
- parties.onDisconnect(b,bob);assert.equal(parties.partyCount(),0);
+ parties.onDisconnect(b,bob);assert.equal(parties.partyCount(),1);
+ now+=120001;parties.tick();assert.equal(parties.partyCount(),0);
 });
 test("party invites dedupe per target and cap at open party slots",()=>{
  let now=100000;const events=[],peers=new Map();
@@ -93,4 +96,58 @@ test("dead invites are purged on disconnect/accept and stale partyId recovers",(
  const inv=invitesTo(d.ws).at(-1).msg;
  parties.handle(d.ws,d.p,{type:"party_accept",invite_id:inv.invite_id});
  assert.equal(a.p.partyId,d.p.partyId);
+});
+
+test("reconnect grace holds seat, acting leader invites, restore reclaims",()=>{
+ let now=400000;const events=[],peers=new Map();
+ const mk=id=>{const p={id,name:id.toUpperCase(),joined:true,x:0,z:0},ws={};peers.set(ws,p);return{ws,p}};
+ const a=mk("a"),b=mk("b"),c=mk("c"),d=mk("d"),e=mk("e");
+ const parties=createWorldParties({peers,send:(ws,msg)=>events.push({ws,msg}),near:()=>true,clock:()=>now});
+ const inviteTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite").at(-1).msg;
+ const lastState=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_state").at(-1).msg;
+ const join=(from,to)=>{now+=3000;parties.handle(from.ws,from.p,{type:"party_invite",target_id:to.p.id});
+  parties.handle(to.ws,to.p,{type:"party_accept",invite_id:inviteTo(to.ws).invite_id})};
+ join(a,b);join(a,c);
+ // Leader drops abnormally: seat held, roster shows them away, the first
+ // online member acts as leader and can still invite.
+ peers.delete(a.ws);parties.onDisconnect(a.ws,a.p);
+ assert.equal(parties.partyCount(),1);
+ assert.deepEqual(lastState(b.ws).members.map(m=>[m.id,m.online]),[["a",false],["b",true],["c",true]]);
+ assert.equal(lastState(b.ws).leader,"b");
+ assert.equal(parties.memberPeers(b.p).length,2);
+ join(b,d);
+ // Held seat counts toward the cap: party is full at 3 online + 1 away.
+ now+=3000;parties.handle(b.ws,b.p,{type:"party_invite",target_id:"e"});
+ assert.equal(events.filter(ev=>ev.ws===b.ws&&ev.msg.type==="error").at(-1).msg.code,"party_full");
+ // Reconnect with the same identity reclaims the seat and leadership.
+ const a2={id:"a",name:"A",joined:true,x:0,z:0},a2ws={};peers.set(a2ws,a2);
+ assert.ok(parties.heldSeatFor("a"));
+ assert.ok(parties.restore(a2ws,a2));
+ assert.equal(a2.partyId,b.p.partyId);
+ assert.equal(lastState(b.ws).leader,"a");
+ assert.deepEqual(lastState(b.ws).members.map(m=>m.online),[true,true,true,true]);
+ assert.equal(parties.restore(a2ws,a2),null);
+});
+test("grace expiry promotes leader; clean leave and no-grace create no seat",()=>{
+ let now=600000;const events=[],peers=new Map();
+ const mk=id=>{const p={id,name:id.toUpperCase(),joined:true,x:0,z:0},ws={};peers.set(ws,p);return{ws,p}};
+ const a=mk("a"),b=mk("b"),c=mk("c");
+ const parties=createWorldParties({peers,send:(ws,msg)=>events.push({ws,msg}),near:()=>true,clock:()=>now});
+ const inviteTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite").at(-1).msg;
+ const lastState=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_state").at(-1).msg;
+ const join=(from,to)=>{now+=3000;parties.handle(from.ws,from.p,{type:"party_invite",target_id:to.p.id});
+  parties.handle(to.ws,to.p,{type:"party_accept",invite_id:inviteTo(to.ws).invite_id})};
+ join(a,b);join(a,c);
+ peers.delete(a.ws);parties.onDisconnect(a.ws,a.p);
+ now+=120001;parties.tick();
+ assert.equal(parties.heldSeatFor("a"),null);
+ assert.deepEqual(lastState(b.ws).members.map(m=>m.id),["b","c"]);
+ assert.equal(lastState(b.ws).leader,"b");
+ // Explicit leave: no seat to reclaim.
+ parties.handle(c.ws,c.p,{type:"party_leave"});
+ assert.equal(parties.heldSeatFor("c"),null);
+ // Clean close (grace:false): no seat either, solo party dissolves.
+ peers.delete(b.ws);parties.onDisconnect(b.ws,b.p,{grace:false});
+ assert.equal(parties.partyCount(),0);
+ assert.equal(parties.heldSeatFor("b"),null);
 });

@@ -2,26 +2,65 @@
 // Ephemeral invitation-only groups (max 4). Authored for shared-world social
 // play; membership alone grants nothing — rewards additionally require
 // server-validated proximity + recent contribution (world_progression.js).
+//
+// Reconnect grace: an abnormal disconnect (network drop, tab close, heartbeat
+// terminate) holds the member's seat for PARTY_GRACE_MS instead of removing
+// them, so a client auto-reconnect (backoff caps at 60s) rejoins its party
+// without a fresh invite. The held seat still counts toward the cap of 4 and
+// the invite budget; an offline member receives no chat and no rewards (both
+// route through live peers only) and cannot anchor a shared payout. Explicit
+// party_leave and clean/abuse closes never create a seat.
 const {randomUUID}=require("node:crypto");
-const MAX_MEMBERS=4, INVITE_TTL_MS=30000;
+const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 function createWorldParties({peers,send,near,clock=Date.now}){
  const parties=new Map(),invites=new Map();
  function peerById(id){for(const [ws,p]of peers)if(p.joined&&p.id===id)return {ws,p};return null}
- function members(party){return [...party.members].map(id=>peerById(id)?.p).filter(Boolean).map(p=>({id:p.id,name:p.name}))}
- function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry)send(entry.ws,{type:"party_state",id:party.id,leader:party.leader,members:members(party)})}}
+ function members(party){return [...party.members].map(id=>{
+  // The departing peer is still in the peers map when the away roster
+  // broadcasts, so a held seat wins over a live lookup.
+  const seat=party.offline.get(id);
+  if(seat)return {id,name:seat.name,online:false};
+  const live=peerById(id)?.p;
+  return live?{id,name:live.name,online:true}:null;
+ }).filter(Boolean)}
+ // While the leader's seat is held offline, the first online member acts as
+ // leader for invite/accept so the party is not invite-locked; the original
+ // leader resumes on return, promotion only happens when a seat expires.
+ function effectiveLeader(party){
+  if(!party.offline.has(party.leader))return party.leader;
+  for(const id of party.members)if(!party.offline.has(id))return id;
+  return party.leader;
+ }
+ function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry)send(entry.ws,{type:"party_state",id:party.id,leader:effectiveLeader(party),members:members(party)})}}
  // Dead invites must not hold anti-spam slots: purge every pending invite
  // touching a peer who disconnects/switches character or who just joined a
  // party (their other invites can no longer be accepted).
  function purgeInvitesFor(id){for(const [inviteId,pending]of invites)if(pending.source===id||pending.target===id)invites.delete(inviteId)}
- // A partyId naming no live party (defensive: partial teardown) must not
- // wedge the peer out of inviting/accepting forever.
- function normalize(p){if(p.partyId&&!parties.has(p.partyId))p.partyId=null}
+ // A partyId naming no live party (defensive: partial teardown) or a party
+ // the peer no longer belongs to must not wedge the peer out of
+ // inviting/accepting forever, nor share rewards with a party they left.
+ function normalize(p){if(p.partyId&&!parties.get(p.partyId)?.members.has(p.id))p.partyId=null}
+ function removeMember(party,id){
+  party.members.delete(id);party.offline.delete(id);
+  if(party.members.size===0){parties.delete(party.id);return}
+  if(party.leader===id)party.leader=party.members.values().next().value;
+  broadcastParty(party);
+ }
+ // Expired grace seats leave exactly like an explicit leave. Called from the
+ // presence ticker and lazily before seat lookups, so a stale seat never
+ // restores and never blocks the cap past its window.
+ function tick(){
+  const now=clock();
+  for(const party of [...parties.values()])
+   for(const [id,seat]of [...party.offline])
+    if(seat.expiresAt<=now&&parties.has(party.id))removeMember(party,id);
+ }
  function invite(ws,p,msg,blockedAccounts){
-  normalize(p);
+  tick();normalize(p);
   const target=peerById(msg.target_id);
   if(target)normalize(target.p);
   if(typeof msg.target_id!=="string"||!target||target.p.id===p.id||target.p.partyId||
-     blockedAccounts.has(target.p.accountId)||!near(p,target.p,20)||p.partyId&&parties.get(p.partyId)?.leader!==p.id){
+     blockedAccounts.has(target.p.accountId)||!near(p,target.p,20)||p.partyId&&effectiveLeader(parties.get(p.partyId))!==p.id){
    send(ws,{type:"error",code:"party_target_unavailable"});return;
   }
   const party=p.partyId?parties.get(p.partyId):null;
@@ -47,6 +86,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   send(ws,{type:"party_invite_sent",target:target.p.id});
  }
  function accept(ws,p,msg,blockedAccounts){
+  tick();
   if(typeof msg.invite_id!=="string")return send(ws,{type:"error",code:"invalid_party_invite"});
   const inv=invites.get(msg.invite_id);
   if(!inv || inv.target!==p.id){send(ws,{type:"error",code:"invalid_party_invite"});return}
@@ -58,23 +98,52 @@ function createWorldParties({peers,send,near,clock=Date.now}){
    send(ws,{type:"error",code:"invalid_party_invite"});return;
   }
   let party=sender.p.partyId?parties.get(sender.p.partyId):null;
-  if(party && (party.leader!==sender.p.id||party.members.size>=MAX_MEMBERS)){
+  if(party && (effectiveLeader(party)!==sender.p.id||party.members.size>=MAX_MEMBERS)){
    send(ws,{type:"error",code:"party_full"});return;
   }
-  if(!party){party={id:randomUUID(),leader:sender.p.id,members:new Set([sender.p.id])};
+  if(!party){party={id:randomUUID(),leader:sender.p.id,members:new Set([sender.p.id]),offline:new Map()};
    sender.p.partyId=party.id;parties.set(party.id,party);}
   party.members.add(p.id);p.partyId=party.id;purgeInvitesFor(p.id);broadcastParty(party);
  }
  function leave(ws,p){
   if(!p.partyId)return;
-  if(!parties.has(p.partyId)){p.partyId=null;send(ws,{type:"party_left"});return}
-  const party=parties.get(p.partyId);party.members.delete(p.id);p.partyId=null;
-  send(ws,{type:"party_left"});
-  if(party.members.size===0){parties.delete(party.id);return;}
-  if(party.leader===p.id)party.leader=party.members.values().next().value;
+  if(!parties.has(p.partyId)){p.partyId=null;if(ws)send(ws,{type:"party_left"});return}
+  const party=parties.get(p.partyId);p.partyId=null;
+  if(ws)send(ws,{type:"party_left"});
+  removeMember(party,p.id);
+ }
+ function onDisconnect(ws,p,{grace=true}={}){
+  purgeInvitesFor(p.id);
+  const party=p.partyId?parties.get(p.partyId):null;
+  // A seat is only worth holding when someone remains to return to; a solo
+  // party dissolves immediately either way.
+  if(!grace||!party||party.members.size<2||!party.members.has(p.id)){leave(ws,p);return}
+  party.offline.set(p.id,{name:p.name,characterId:p.characterId||null,expiresAt:clock()+PARTY_GRACE_MS});
+  p.partyId=null;
   broadcastParty(party);
  }
- function onDisconnect(ws,p){purgeInvitesFor(p.id);leave(ws,p)}
+ // Seat lookup for placement: presence prefers the instance holding the
+ // returner's seat so restore lands where the party actually is.
+ function heldSeatFor(id){
+  if(!id)return null;
+  tick();
+  for(const party of parties.values()){
+   const seat=party.offline.get(id);
+   if(seat)return {partyId:party.id,characterId:seat.characterId,expiresAt:seat.expiresAt};
+  }
+  return null;
+ }
+ // Reclaim a held seat on (re)join with the same identity. Returns the seat
+ // record (characterId the seat was held for) or null. Consumed exactly
+ // once; concurrent duplicate identities are rejected before join.
+ function restore(ws,p){
+  const held=heldSeatFor(p.id);
+  if(!held||p.partyId)return null;
+  const party=parties.get(held.partyId);
+  party.offline.delete(p.id);p.partyId=party.id;purgeInvitesFor(p.id);
+  broadcastParty(party);
+  return held;
+ }
  function handle(ws,p,msg,blockedAccounts=new Set()){
   if(!["party_invite","party_accept","party_leave"].includes(msg.type))return false;
   if(!p.joined)return true;
@@ -84,7 +153,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return true;
  }
  function memberPeers(peer){const party=peer?.partyId?parties.get(peer.partyId):null;
-  return party?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
- return {handle,onDisconnect,partyCount:()=>parties.size,memberPeers};
+  return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
+ return {handle,onDisconnect,leave,restore,heldSeatFor,tick,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties,MAX_MEMBERS};
+module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS};
