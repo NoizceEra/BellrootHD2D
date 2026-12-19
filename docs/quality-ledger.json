@@ -257,6 +257,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane re-measure), then systems ~70%/120%, then placement 545/557 (98%)",
    "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 417 smoke files, placement 545/557 (98%), interiors 83/83 (100%)",
    "wave": "ember/placement-fogwood3-20261218"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage 98% -> 100%: last unplaced kit vfx (12 non-physical ambient anchors at thematic spots) placed via landmark() 58m cull/shadow-off (draw-call weakest: 12 draws only within 58m); vfx placement smoke locks roads/water/camera/colliders/cull, selftest 0 failures. Fogwood_batch3 duplicate dropped: Ember #242 placed it concurrently.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; runtime re-measure owed), then systems ~70%/120%, then placement 100%",
+   "metrics": "557 kit GLBs avg 48.1KB/972 tris, 0 colour failures, 1111 total GLBs, placement 557/557 (100%), ratchet holds",
+   "wave": "foundry/fogwood-vfx-placement-2100"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -269,7 +276,7 @@
   "fogwood_draw_calls_max": 1042,
   "fogwood_prims_max": 194322,
   "interior_coverage_pct_min": 100,
-  "placement_coverage_pct_min": 98,
+  "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
   "scenes_pct_min": 79
  },
