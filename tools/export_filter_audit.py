@@ -86,7 +86,7 @@ behaviour hid two things (measured 2026-12-18):
     the excluded owl ones). Now excluded; DEAD_EXCLUDED below
     fails if an exclusion drops or a token reappears in scripts/
     (art live again). Not excluded: art/underroot (4.07 MiB,
-    web-gated Ch IV-V -- a C02 owner flip needs it shipped) and
+    Ch IV-V campaign, live on web since the C02 owner flip 2026-12-18) and
     5 unplaced model kits (3.42 MiB, placement queue).
 
 This is a source-side estimate only (pre-import-conversion bytes); the
@@ -140,7 +140,7 @@ RAW_LOAD_ALLOWLIST = {}
 # 3.12 MiB of source that shipped under all_resources. If a token
 # appears in scripts/, the art is live again: remove the exclusion and
 # this entry together, or web loads nothing. Deliberately NOT here:
-# art/underroot (web-gated Ch IV-V, C02 owner flip would need it back)
+# art/underroot (Ch IV-V campaign, live on web since C02 flip 2026-12-18)
 # and the 5 unplaced model kits (placement lane; excluding risks
 # props silently vanishing when placed).
 DEAD_EXCLUDED = (

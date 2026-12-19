@@ -14,7 +14,7 @@ const GEAR:={
 const ICON_ORDER:=["rootglass","reed_fibre","silt_pearl","brass_fragment","memory_thread","bone_dust","lantern_resin","spring_coil","accord_lantern","silt_salve","rootglass_sabre","siltbound_staff","ratchet_bow","hollow_maul","accord_blades","veilcoat","siltguard_mail","brassward_helm","memory_charm","repair_key"]
 static var _icons:Dictionary={}
 static func icon(id:String)->Texture2D:
-	if OS.has_feature("web") or not "--qa-underroot-routes" in OS.get_cmdline_user_args():return null
+	if not preload("res://scripts/underroot/campaign_policy.gd").art_enabled():return null
 	var index:=ICON_ORDER.find(id)
 	if index<0 and id!="rootglass_hook":return null
 	var key:="hook_icon" if id=="rootglass_hook" else "items"

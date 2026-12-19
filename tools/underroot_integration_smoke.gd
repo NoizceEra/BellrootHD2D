@@ -52,7 +52,7 @@ func _run()->void:
 	check("entry button actual desk",Lebellia.interact(g))
 	var b:Button
 	for n in g.hud.windows.find_children("*","Button",true,false):
-		if n.text=="Enter Underroot survey preview":b=n
+		if n.text=="Enter the Underroot":b=n
 	check("entry button present",is_instance_valid(b))
 	if not is_instance_valid(b):quit(1);return
 	b.pressed.emit()

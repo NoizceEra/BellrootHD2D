@@ -59,7 +59,7 @@ static func decorate(parent:Node3D,shift:int,lite:bool=false)->void:
 		n.name="Resident_"+id
 		group.add_child(n)
 		n.position=position_for(id,shift)
-		if CLOTHES[id].has("sheet") or ("--qa-underroot-routes" in OS.get_cmdline_user_args() and not OS.has_feature("web")):
+		if CLOTHES[id].has("sheet") or preload("res://scripts/underroot/campaign_policy.gd").art_enabled():
 			var sprite:=Sprite3D.new()
 			sprite.name="RegionalGarment"
 			sprite.texture=_idle_texture(id)

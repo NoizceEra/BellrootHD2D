@@ -193,7 +193,7 @@ func full_expedition()->bool:
 		await process_frame
 		var entry:Button
 		for button in g.hud.windows.find_children("*","Button",true,false):
-			if button.text=="Enter Underroot survey preview" and not button.disabled:entry=button
+			if button.text=="Enter the Underroot" and not button.disabled:entry=button
 		check("actual survey entry button",is_instance_valid(entry))
 		if not is_instance_valid(entry):return false
 		entry.pressed.emit()
