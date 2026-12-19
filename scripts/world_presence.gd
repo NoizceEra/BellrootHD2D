@@ -135,6 +135,7 @@ var last_whisper_from_id := "" # /r replies to the last incoming whisper sender
 var last_whisper_from_name := ""
 var mail_enabled := false # mail_v1: offline letters via /mail (server store, bounded)
 var guild_presence_enabled := false # guild_presence_v1: roster online/last-seen + login notices
+var guild_motd_enabled := false # guild_motd_v1: guild message of the day (/motd, login notice, guild tab)
 var who_enabled := false # who_v1: /who server-wide online list (guests too)
 var who_names: Dictionary = {} # id -> name from last /who, for /w resolution only
 var lfg_enabled := false # lfg_v1: /lfg looking-for-group board (guests too, in-memory server-side)
@@ -665,6 +666,18 @@ func _submit_chat(channel: String, message: String) -> void:
 	if message.begins_with("/g "):
 		_send({"type":"social_guild_chat","text":message.trim_prefix("/g ").strip_edges()})
 		return
+	if message == "/motd" or message.begins_with("/motd ") or message == "/guild motd" or message.begins_with("/guild motd "):
+		if not guild_motd_enabled:
+			if is_instance_valid(chat_ui): chat_ui.show_notice("Guild message of the day needs a verified account and a newer shared-world server.")
+			return
+		var motd_text := message.trim_prefix("/guild motd").trim_prefix("/motd").strip_edges()
+		if motd_text.is_empty():
+			_send({"type":"guild_motd"})
+		elif motd_text.to_lower() == "clear":
+			_send({"type":"social_action","action":"guild_motd","text":""})
+		else:
+			_send({"type":"social_action","action":"guild_motd","text":motd_text})
+		return
 	var mail_command := _parse_mail_command(message)
 	if not mail_command.is_empty():
 		if not mail_enabled:
@@ -943,6 +956,7 @@ func _attach_social() -> void:
 	social_ui.housing_enabled=housing_enabled
 	social_ui.ignore_enabled=ignore_enabled
 	social_ui.guild_hall_enabled=guild_hall_enabled
+	social_ui.guild_motd_enabled=guild_motd_enabled
 	social_ui.lfg_enabled=lfg_enabled
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
@@ -1046,6 +1060,7 @@ func _clear() -> void:
 	ignore_enabled = false
 	mail_enabled = false
 	guild_presence_enabled = false
+	guild_motd_enabled = false
 	who_enabled = false
 	who_names.clear()
 	lfg_enabled = false
@@ -1305,6 +1320,8 @@ func _receive(data: Dictionary) -> void:
 			social_enabled = "persistent_social_v1" in data.get("features", [])
 			mail_enabled = "mail_v1" in data.get("features", [])
 			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
+			guild_motd_enabled = "guild_motd_v1" in data.get("features", [])
+			if social_ui != null and is_instance_valid(social_ui): social_ui.guild_motd_enabled=guild_motd_enabled
 			who_enabled = "who_v1" in data.get("features", [])
 			lfg_enabled = "lfg_v1" in data.get("features", [])
 			if social_ui != null and is_instance_valid(social_ui):social_ui.lfg_enabled=lfg_enabled
@@ -1322,7 +1339,7 @@ func _receive(data: Dictionary) -> void:
 			if economy_enabled and chat_ui != null:
 				chat_ui.show_notice("Economy: /inventory, /market, /craft, /trade")
 			if social_enabled and chat_ui != null:
-				chat_ui.show_notice("Social: /friends, /guild, /g message" + (", /mail, /guild roster" if mail_enabled else ""))
+				chat_ui.show_notice("Social: /friends, /guild, /g message" + (", /mail, /guild roster" if mail_enabled else "") + (", /motd" if guild_motd_enabled else ""))
 				if data.get("rendezvous_unavailable",false):
 					chat_ui.show_notice("Rendezvous expired or friend's instance is full.")
 			appearance_enabled = "world_appearance_v1" in data.get("features", [])
@@ -1786,6 +1803,16 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.show_notice("%s %s the shared world" % [str(data.get("handle", "A guildmate")), "joined" if bool(data.get("online", false)) else "left"])
 			if social_panel_open() and social_ui.section == "guild":
 				_send({"type":"social_get"})
+		"guild_motd_event":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var motd_text := str(data.get("text", ""))
+				if motd_text.is_empty():
+					chat_ui.show_notice("Your guild message of the day was cleared.")
+				else:
+					var motd_by := str(data.get("by", ""))
+					chat_ui.show_notice("Guild message of the day: " + motd_text + ((" — " + motd_by) if not motd_by.is_empty() else ""))
+			if social_panel_open() and social_ui.section == "guild":
+				_send({"type":"social_get"})
 		"who":
 			who_names.clear()
 			var players: Array = data.get("players", [])
@@ -1982,6 +2009,8 @@ static func _social_error_text(code: String) -> String:
 		"guild_permission_denied": "Your guild role cannot do that.",
 		"guild_target_unavailable": "That guild member cannot be changed right now.",
 		"guild_transfer_required": "Transfer guild leadership before leaving.",
+		"guild_motd_invalid": "That message of the day could not be set (keep it under 160 characters, no links).",
+		"guild_motd_unavailable": "Guild message of the day is not available on this server yet.",
 	}.get(code, "That could not be completed — try again shortly.")
 
 func _presence(player_data: Dictionary) -> void:
