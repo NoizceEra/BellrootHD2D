@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 45948,
-  "kit_avg_tris_max": 910,
-  "kit_glb_count_min": 677,
-  "smoke_file_count_min": 449,
-  "total_glb_count_min": 1234
+  "kit_avg_bytes_max": 45853,
+  "kit_avg_tris_max": 908,
+  "kit_glb_count_min": 689,
+  "smoke_file_count_min": 451,
+  "total_glb_count_min": 1246
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -439,6 +439,13 @@
    "lowest_dimension": "draw calls (roots ~1290/orchard ~1085 vs 400), then systems ~73%/120%, placement 100%",
    "metrics": "677 kit GLBs avg 44.9KB/910 tris, 0 colour, 1234 GLBs, 449 smokes",
    "wave": "story 01:30 dev/chimecross-commons-followups"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Omni-light distance fade (opt): census profiled 194 visible omni lights, 87-121 beyond 58m at orchard/roots/fogwood, all live on desktop/web (Lite-only hiding before); _light/tune_light now fade 42->58m, census distance_fade=194/194, named guards added, shadow-off census floor 112->116.",
+   "lowest_dimension": "draw calls (roots/orchard vs 400 budget), then systems ~72%/120% est., placement 100%",
+   "metrics": "689 kit GLBs avg 44.8KB/908 tris, 0 colour failures, 1246 total GLBs, 451 smoke files, ratchet holds",
+   "wave": "opt/wave-0145"
   }
  ],
  "main_at_seed": "cba07ca",

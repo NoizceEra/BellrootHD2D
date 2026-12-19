@@ -25,7 +25,8 @@ raw multi-node GLB placer: visibility 90 -> 92, shadow-off
 106 -> 112; shadow floor had lagged actuals since the settlement
 fauna / vfx waves, now locked at measured). Draw ratchet 2026-12-19
 (world_stream patches cull 58+spread on desktop: visibility 92 -> 93).
-Ember-cover 2026-12-19: frontier cover patches (last queued unculled
+Opt 2026-12-19 01:45: omni-light distance fade guard + shadow floor
+112 -> 116 (= measured actual). Ember-cover 2026-12-19: frontier cover patches (last queued unculled
 MultiMesh family; regional_civic_dressing split stays rejected per
 #289): visibility 93 -> 94. Placement 2026-12-19: hinterland
 domiciles (91 meshes/9 sites) range-cull 62/40: visibility 94 -> 95.
@@ -45,7 +46,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
     "visibility_range_end_assignments": 95,
-    "shadow_off_assignments": 112,
+    "shadow_off_assignments": 116,
     "static_batch_merge_calls": 12,
 }
 
@@ -72,7 +73,12 @@ GUARDS = {
                         "SHADOW_PARALLEL_2_SPLITS",
                         # Shadow range 36 m (opt 2026-12-19): fixed camera
                         # shows no ground past ~30 m.
-                        "directional_shadow_max_distance = 36.0"],
+                        "directional_shadow_max_distance = 36.0",
+                        # Omni distance fade (opt 2026-12-19): far lamps
+                        # fade out by the 58 m cull range on desktop/web,
+                        # not only Lite-hidden.
+                        "distance_fade_enabled = true",
+                        "distance_fade_begin = 42.0"],
     # Enemy actors (opt 2026-12-19): desktop sprite/plate range-cull
     # like chorlings; was Lite-only, ~278 far-unculled surfaces.
     "scripts/enemy.gd": [
