@@ -74,6 +74,20 @@ const COMPANIONS := {
 			{"name": "Tangle", "kind": "nova", "dmg": 10, "cost": 18, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "Reeds catch at the enemy's feet."},
 			{"name": "Tide Mend", "kind": "heal", "amount": 20, "cost": 22, "cd": 8.0, "tip": "Calm water; a gentle heal on the most wounded friend."},
 		]},
+	# Rook the Tunneller (backlog #48): joins after the Reading Hall
+	# leaf is put back (lebellia_rook_met, #31). Bible kit mapped to
+	# existing kinds: Snare's root is a brief stun stand-in (no root
+	# status yet), Deep Pocket's spare gear is a small party shield;
+	# numbers PROPOSED ~60%, pending the C03.7 harness. Sheet is the
+	# baked russet rat atlas (capital_pixel, via rat_model).
+	"rook": {"name": "Rook", "title": "Tunneller", "role": "Trap and move", "hp": 115, "resource": "Nerve", "element": "steel", "robe": Color("6a5a48"), "sheet": "roam_var_rat_russet", "home": Vector3(370, 0, -48), "gate": "lebellia_rook_met",
+		"blurb": "Apprentice archivist, third shelf, going straight. Snares, burrow-steps, and always has a spare copy.",
+		"abilities": [
+			{"name": "Survey Tap", "kind": "strike", "dmg": 9, "cost": 4, "cd": 0.6, "range": 2.6, "tip": "A surveyor's tap: measured, twice-checked."},
+			{"name": "Snare", "kind": "strike", "dmg": 5, "cost": 16, "cd": 10.0, "range": 2.6, "status": "stun", "dur": 1.0, "tip": "A cord, a peg, a labelled gap in the foe's plans."},
+			{"name": "Burrow-step", "kind": "dash", "distance": 4.5, "cost": 12, "cd": 6.0, "tip": "Under, along, and up where the record says the ground is thin."},
+			{"name": "Deep Pocket", "kind": "party_shield", "amount": 24, "cost": 20, "cd": 14.0, "tip": "A spare strap, a stopper, and a second copy of everything."},
+		]},
 }
 
 ## A companion id resolves in COMPANIONS, a calling in CLASSES.
