@@ -1,0 +1,259 @@
+{
+  "kit": "willowmere_interiors_b2",
+  "generator": "tools/build_willowmere_interiors_b2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "reedmarket_peat_tea_urn_stand",
+      "tris": 440,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.06,
+        1.652,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.06,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 21112,
+      "description": "Peat-tea urn stand with shell cups and reed mat (willow_reedmarket)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "reedmarket_open_chorling_perch",
+      "tris": 474,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.1,
+        1.935,
+        1.558
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        -0.015,
+        -0.639
+      ],
+      "bytes": 24456,
+      "description": "Open Chorling perch with nest basket and hanging lanterns (willow_reedmarket)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "archive_flood_mark_pole",
+      "tris": 534,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        1.923,
+        2.2,
+        1.434
+      ],
+      "aabb_min_godot": [
+        -0.991,
+        -0.0,
+        -0.627
+      ],
+      "bytes": 27220,
+      "description": "Flood-mark pole with blank shell tags and tablet basket (willow_archive)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "archive_shell_tablet_press",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.034,
+        1.762,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.034,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 25292,
+      "description": "Shell-tablet press bench with blank tablets and jars (willow_archive)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "reedsmith_lantern_braid_rack",
+      "tris": 856,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.16,
+        2.031,
+        1.302
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.013,
+        -0.4
+      ],
+      "bytes": 41512,
+      "description": "Lantern braid rack with reed bundles (willow_row_reed)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "reedsmith_reed_bundle_sorter",
+      "tris": 706,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.077,
+        1.681,
+        1.499
+      ],
+      "aabb_min_godot": [
+        -1.077,
+        0.0,
+        -0.5
+      ],
+      "bytes": 34100,
+      "description": "Reed bundle sorting bench with cut lengths (willow_row_reed)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "heron_egg_warming_basket_stand",
+      "tris": 410,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.754,
+        1.415
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        -0.014,
+        -0.536
+      ],
+      "bytes": 22752,
+      "description": "Heron egg warming basket stand with feather (willow_row_heron)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "heron_marsh_herb_drying_rack",
+      "tris": 842,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.114,
+        1.982,
+        1.277
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.39
+      ],
+      "bytes": 38784,
+      "description": "Marsh herb drying rack with dried-herb jars (willow_row_heron)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "quay_mooring_rope_coil_stand",
+      "tris": 646,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        1.963,
+        1.76,
+        1.444
+      ],
+      "aabb_min_godot": [
+        -1.013,
+        0.0,
+        -0.525
+      ],
+      "bytes": 31360,
+      "description": "Mooring rope coil stand with lantern (willow_quay_hut)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "quay_tide_bell_frame",
+      "tris": 534,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.06,
+        2.031,
+        1.394
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.013,
+        -0.5
+      ],
+      "bytes": 26128,
+      "description": "Tide bell frame with blank-banded tide staff (willow_quay_hut)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "sedge_seed_winnowing_tray_stand",
+      "tris": 486,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.012,
+        1.363,
+        1.876
+      ],
+      "aabb_min_godot": [
+        -1.013,
+        -0.012,
+        -0.877
+      ],
+      "bytes": 26092,
+      "description": "Seed winnowing tray stand with seed baskets (willow_sedge_kiosk)",
+      "kit": "willowmere_interiors_b2"
+    },
+    {
+      "id": "sedge_sprout_nursery_rack",
+      "tris": 696,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB2Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.279
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.4
+      ],
+      "bytes": 35632,
+      "description": "Sprout nursery rack with potted seedlings (willow_sedge_kiosk)",
+      "kit": "willowmere_interiors_b2"
+    }
+  ]
+}
