@@ -98,6 +98,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~65%/120%, then placement coverage 82%",
    "metrics": "521 kit GLBs avg 47.8KB/969 tris, 0 colour failures, 1075 total GLBs, 388 smoke files, placement 425/521 (82%), interiors 83/83 (100%)",
    "wave": "ember placement underroot_brass"
+  },
+  {
+   "date": "2026-12-18",
+   "wave": "story 17:30 (#180/#187/#189)",
+   "improved": "Systems (ratchet weakest story-actionable): Chorling show-map drawn map marker + compass readout (#187, smoke 742/0); picture-book all 24 pages written Ch IV+V (#189, smoke 460/0); Drizzlet prologue join merged (#180, smoke 40/0)",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400, opt lane re-measure) > systems ~67% > placement ~79%",
+   "metrics": "521 kit GLBs avg 47.8KB/969 tris, 0 colour failures, 1075 total GLBs, 388 smoke files, ratchet holds"
   }
  ],
  "main_at_seed": "cba07ca",
