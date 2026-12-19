@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cask.png-2c707a34fa884d34899721c779ca91bb.cte
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

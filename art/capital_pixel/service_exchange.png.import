@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/service_exchange.png-65fa12906a853b9e9ce4fe68
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

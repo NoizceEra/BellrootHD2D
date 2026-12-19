@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/crown_southwest_1.png-722d9cd1120ef936d679371
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

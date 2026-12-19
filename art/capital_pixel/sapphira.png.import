@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/sapphira.png-80da5d12d81c2f8a129c9ebc24b19e03
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_var_frog_jade.png-0242fb5ceb26d3b0fcf097
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

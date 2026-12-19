@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/service_gate.png-9089b3b265b6f92a4ec1a67f08ce
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

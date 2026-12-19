@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_armor_turtle_marshal.png-ef276f57a5ce934
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

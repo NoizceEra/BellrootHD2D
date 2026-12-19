@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_armor_frog_watch.png-0e2bb2d74a1b4e931a5
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

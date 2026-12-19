@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/tern.png-b7a970a35e5f3db490a38ad043bc893d.cte
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

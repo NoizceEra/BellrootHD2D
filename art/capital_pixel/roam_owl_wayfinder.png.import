@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_owl_wayfinder.png-1bef5543310532a3e189ef
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

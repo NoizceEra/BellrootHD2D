@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/silk_dancer.png-480933af4ead704b40b9da46a1e8d
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
