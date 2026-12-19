@@ -119,7 +119,7 @@ func play_single(m, label: String, expect_fourth: int) -> void:
 			label + " no new save fields: " + quest_id)
 
 func _initialize() -> void:
-	play_single(Rootside, "rootside", 8)
+	play_single(Rootside, "rootside", 12) # +4 plains fourth asks (wave 22)
 	play_single(LumenBrass, "lumen_brass", 8)
 	play_single(Accord, "accord_annex_vault", 9)
 	# Ch V open-sky: separate FOURTH_QUESTS dictionary.
@@ -218,7 +218,7 @@ func _initialize() -> void:
 		game.free()
 	# Journal waymarks surface all 43 fourth asks (312 total with wave 21).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 312, "journal total 312, got %d" % totals.total)
+	check(totals.total == 316, "journal total 316, got %d" % totals.total)
 	var fourth_rows := 0
 	for row in Waymarks.entries({}):
 		if row.state == "locked":

@@ -96,7 +96,7 @@ func _initialize() -> void:
 	check(game_src.count("ch45_talk_line(") >= 5, "talk sites wired: %d" % game_src.count("ch45_talk_line("))
 	check(game_src.contains("shared_presence.connected"), "shared sessions refused")
 	# Quest data sanity.
-	check(Depth.QUESTS.size() == 44, "44 follow-up errands, got %d" % Depth.QUESTS.size())
+	check(Depth.QUESTS.size() == 48, "48 follow-up errands, got %d" % Depth.QUESTS.size())
 	var givers := {}
 	for quest_id in Depth.QUESTS:
 		var quest: Dictionary = Depth.QUESTS[quest_id]

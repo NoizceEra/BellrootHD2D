@@ -69,12 +69,12 @@ func _initialize() -> void:
 			if not per_giver.has(quest.giver):
 				per_giver[quest.giver] = []
 			per_giver[quest.giver].append(quest_id)
-	check(Plains.QUESTS.size() == 44,
-		"44 ch45 errands, got %d" % Plains.QUESTS.size())
+	check(Plains.QUESTS.size() == 48,
+		"48 ch45 errands, got %d" % Plains.QUESTS.size())
 	for giver in plains_givers:
 		var ids: Array = per_giver.get(giver, [])
-		check(ids.size() == 3, giver + " gives three asks, got %d" % ids.size())
-		if ids.size() != 3:
+		check(ids.size() == 4, giver + " gives four asks, got %d" % ids.size())
+		if ids.size() != 4:
 			continue
 		# Chain: second gated on own first, third on own second;
 		# targets distinct across the three rounds.
@@ -82,6 +82,8 @@ func _initialize() -> void:
 			giver + " second gated on own first")
 		check(str(Plains.QUESTS[ids[2]].get("after", "")) == ids[1],
 			giver + " third gated on own second")
+		check(str(Plains.QUESTS[ids[3]].get("after", "")) == ids[2],
+			giver + " fourth gated on own third")
 		var targets := {}
 		for quest_id in ids:
 			var quest: Dictionary = Plains.QUESTS[quest_id]
@@ -203,7 +205,9 @@ func _initialize() -> void:
 
 	# Journal waymarks gather both new rounds.
 	var totals: Dictionary = Waymarks.summary(fresh())
-	check(totals.total == 312, "journal total 312, got %d" % totals.total)
+	# Wave 22 plains fourth asks gather automatically (312 -> 316);
+	# open-sky fifth asks await coordinator journal wiring.
+	check(totals.total == 316, "journal total 316, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries(fresh()):
 		seen[row.family + "/" + row.id] = true
