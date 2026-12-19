@@ -24,7 +24,7 @@ func _initialize() -> void:
 			{"chests": "ring_done_x", "testimonies": 42},
 			{"chests": [42, null, {}], "testimonies": [null]}]:
 		var totals: Dictionary = Waymarks.summary(flags)
-		check(totals.total == 552, "total errands 552, got %d" % totals.total)
+		check(totals.total == 561, "total errands 561, got %d" % totals.total)
 		check(totals.complete == 0 and totals.seeking == 0 and totals.ready == 0,
 			"empty save: nothing in hand")
 		check(Waymarks.active(flags).is_empty(), "empty save: no active errands")
@@ -33,7 +33,7 @@ func _initialize() -> void:
 	var expected := {
 		"hinterland": 54, "lebellia": 96, "rootside": 126,
 		"lumen_brass": 48, "accord_annex_vault": 54,
-		"open_sky": 54, "ring": 120,
+		"open_sky": 63, "ring": 120,
 	}
 	var families: Array = Waymarks.family_rows({})
 	check(families.size() == expected.size(), "seven families")
