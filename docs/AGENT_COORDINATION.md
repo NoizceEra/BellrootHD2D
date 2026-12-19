@@ -249,6 +249,18 @@ early; merge on green (selftest 0 failures); delete merged branches.
   by a contributor active within 30s; nearby party members (max 4) share,
   far/stale/AFK contributors and far party members get nothing. Defeat
   context is required by awardDefeat so proximity cannot be bypassed.
+- Live alpha verified 2026-12-18 19:06 MST: Render bellroot-coop-alpha
+  deployed main 6c26b0f2 (dep-dciuckgn74is73a1crtg), /health 200 with
+  matching commit, PUBLIC_WORLD_ENABLED=true with OIDC + DATABASE_URL
+  wired (welcome features include oidc_identity_v1/character_storage_v1).
+  Two-client live check PASS (test/remote_party_chat_check.js, proxy-aware):
+  /world welcome chimecross#1 cap 30, nearby (22u) chat, party invite/accept
+  (2 members, inviter leader), party chat, world chat with forged name
+  rejected (server identity), party_leave; /ws join without ticket refused
+  invalid_join. Web client still isolated (worldEndpoint='', soloQA=true,
+  bellroot.fun release 2026.12.13-rc.1 world_endpoint="") — reconnect is
+  the QA lane's ember/qa-c02-web-flip-20261218 claim; server side is ready
+  for it. Two-browser acceptance still open until that flip lands+deploys.
 - Next: recipient-side persistent block in world_social (blockedAccounts is
   currently applied sender-side for world/nearby/party) + account-keyed
   durable mute; then same proximity/recency gate for living-world mob and
