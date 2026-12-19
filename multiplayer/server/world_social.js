@@ -31,6 +31,16 @@ const WHO_CAP=50, WHO_COOLDOWN_MS=2000, WHO_FILTER=/^[a-zA-Z0-9 _-]{1,20}$/;
 // mute/block in either direction silently, exactly like /who.
 const LFG_CAP=50, LFG_BOARD_MAX=200, LFG_NOTE_MAX=80;
 const LFG_TTL_MS=30*60*1000, LFG_LIST_COOLDOWN_MS=2000;
+// Player inspect / profile card (inspect_v1): read-only card for a nearby
+// player, a party member at any distance, or yourself. In-memory only,
+// nothing persisted, target is never notified. Card carries name/calling/
+// level/region/companion/party+LFG status only — never coordinates,
+// account ids, or emails. Hidden presence and mute/block in either
+// direction refuse with one generic inspect_unavailable (same as far,
+// offline, home, or unknown), so probing reveals nothing. 2s cooldown
+// like /who; refusals never spend it.
+const INSPECT_RANGE=28, INSPECT_COOLDOWN_MS=2000;
+const INSPECT_COMPANIONS=new Set(["drizzlet","puffernote","mossbell","hushcap","cindersong","knockroot","thundersnoot","glimmermoth","lilychime"]);
 function sanitizeMessage(input){
  if(typeof input!=="string"||input.length>500)return null;
  const content=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
@@ -145,6 +155,34 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    send(ws,{type:"error",code:"invalid_lfg"});
    return true;
   }
+  if(msg.type==="inspect"){
+   const now=clock();
+   let target=null;
+   if(typeof msg.target_id==="string")
+    for(const other of world.values())if(other.joined&&other.id===msg.target_id){target=other;break}
+   const self=target===peer;
+   const sameParty=!!(target&&peer.partyId&&target.partyId===peer.partyId);
+   const nearby=!!(target&&[...peers.values()].includes(target)&&near(peer,target,INSPECT_RANGE));
+   if(!target||!canReceive(target)||target.homePhase||target.underrootExclusive||
+      (!self&&!sameParty&&!nearby)||
+      (!self&&(target.showPresence===false||filtered(target,peer)||filtered(peer,target)))){
+    send(ws,{type:"error",code:"inspect_unavailable"});return true;
+   }
+   if(now-(peer.lastInspectAt||0)<INSPECT_COOLDOWN_MS){
+    send(ws,{type:"error",code:"inspect_cooldown"});return true;
+   }
+   peer.lastInspectAt=now;peer.lastInspectTargetId=target.id;
+   const level=Number.isInteger(target.trialProgress?.level)
+    ?Math.min(999,Math.max(1,target.trialProgress.level)):null;
+   const listing=lfg.get(target.id);
+   send(ws,{type:"inspect",name:target.name,
+    class_id:typeof target.classId==="string"?target.classId:null,
+    level,region:typeof target.inst?.map==="string"?target.inst.map:null,
+    companion:INSPECT_COMPANIONS.has(target.companion)?target.companion:"",
+    in_party:!!target.partyId,same_party:sameParty,
+    looking_for_group:!!(listing&&listing.expiresAt>now),self});
+   return true;
+  }
   if(msg.type==="chat_mute"){
    const target=typeof msg.target_id==="string"&&msg.target_id!==peer.id?findPeer(msg.target_id):null;
    if(!target){
@@ -247,4 +285,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  }
  return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
 }
-module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS};
+module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS};
