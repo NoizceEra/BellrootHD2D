@@ -676,6 +676,7 @@ func _roots() -> void:
 	_weeping_roots_batch2()
 	_weeping_roots_batch3()
 	_weeping_roots_batch4()
+	_weeping_roots_batch5()
 	grove("willow", 22, area, 0.75, 1.15, 0.8)
 	grove("shroom_violet", 16, area, 0.7, 1.5, 0.7)
 	grove("shroom_teal", 14, area, 0.7, 1.4, 0.7)
@@ -820,6 +821,44 @@ const WEEPING_ROOTS_BATCH4_PLAN := [
 
 func _weeping_roots_batch4() -> void:
 	_place_plan("weeping_roots_batch4", WEEPING_ROOTS_BATCH4_PLAN)
+
+## --- Weeping Roots batch 5 (foundry slice A, 2026-12-19 06:00) ---
+## Weeping Roots batch 5 kit (art/models/weeping_roots_batch5,
+## docs/WEEPING_ROOTS_BATCH5_KIT.md): whisper-chain and cabal-clue
+## dressing in the clearings story/batch2/batch3/batch4 left. Tall
+## pieces north of the z~36-38.8 road (frog steps, owl roost, moss
+## bell frame, chalk shelter, ring-of-ears shrine, Chorling dew
+## ring, chapter-light lantern tree) or on the far south row
+## z 47.5 (tea cart, glowcap library) so they never hide the road;
+## low/cozy pieces (turtle bench, fox nook, drip basin) south clear
+## of cross road (x~22), ponds, waystone, gateways, rainwick NPCs,
+## Chorling spots, murmurs, sluice/cache/tablet and
+## story/batch2/batch3/batch4 props (>=3.4 m). Placed before the
+## groves so trees/shrooms avoid the props. Colliders on landmarks
+## only (chapter-light tree, turtle bench, Chorling ring, tea cart
+## solid; moss bell frame feet only, walk-through open). Kit
+## landmarks cull at 58 m, shared vertex-colour material, shadow
+## off, no new lights: 12 draw calls only near the region.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const WEEPING_ROOTS_BATCH5_PLAN := [
+	["frog_whisper_rain_steps", -6.0, 27.5, 1.15, 0.1, 0.0],
+	["owl_whisper_roost_post", 29.0, 28.5, 1.15, -0.1, 0.0],
+	["moss_bell_rain_chain_frame", -20.0, 32.5, 1.15, 0.0, -1.0],
+	["chalk_hand_rain_shelter", 1.0, 32.5, 1.15, 0.05, 0.0],
+	["ring_of_ears_rain_shrine", 10.5, 32.5, 1.15, -0.1, 0.0],
+	["chorling_dew_ring_stand", 56.0, 32.5, 1.15, 0.0, 0.9],
+	["chapter_light_rain_lantern_tree", 72.0, 32.5, 1.2, -0.1, 0.7],
+	["turtle_rain_shelter_bench", 33.0, 42.5, 1.15, 0.1, 0.9],
+	["fox_whisper_fern_nook", 48.0, 40.5, 1.15, -0.1, 0.0],
+	["rain_chain_drip_basin", 73.0, 42.5, 1.15, 0.1, 0.0],
+	["root_tea_rain_cart", -10.0, 47.5, 1.15, 0.1, 0.9],
+	["glowcap_rain_library", 67.0, 47.5, 1.15, -0.1, 0.0],
+]
+
+func _weeping_roots_batch5() -> void:
+	_place_plan("weeping_roots_batch5", WEEPING_ROOTS_BATCH5_PLAN)
+## --- end Weeping Roots batch 5 ---
 
 ## Fogwood batch 3 kit (art/models/fogwood_batch3, docs/FOGWOOD_BATCH3_KIT.md):
 ## cozy fog/pond/frog dressing complementing wave1/wave2. Tall pieces
