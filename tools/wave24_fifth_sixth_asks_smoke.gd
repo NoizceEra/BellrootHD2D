@@ -4,7 +4,7 @@ extends SceneTree
 ## reached a fourth ask -- hinterland (9), Crownland ring (20),
 ## Lumenwater/Brass (8), Accord/Annex/Vault (9) and the twelve
 ## Rootside/plains fourth-round givers -- 67 new chain-gated
-## errands, journal 367 -> 434. Every new pairing is one the
+## errands, journal 367 -> 434 (446 with ward seventh). Every new pairing is one the
 ## giver never used in an earlier round (open-sky and
 ## Lumenwater/Brass pass kindness home-side, their cross-region
 ## rotations being exhausted), targets are visited once per
@@ -143,9 +143,9 @@ func _initialize() -> void:
 		flags.chests.append(Ring.fourth_done_key(str(quest.after)))
 		check(Ring.fifth_state(flags, quest_id) == "offer",
 			"ring fifth offers after fourth: " + quest_id)
-	# Journal gathers the whole road: 434 errands.
+	# Journal gathers the whole road: 446 errands.
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 434, "journal total 434, got %d" % totals.total)
+	check(totals.total == 446, "journal total 446, got %d" % totals.total)
 	print("wave24_fifth_sixth_asks_smoke: %d checks, %d failures"
 		% [checks, failures])
 	quit(1 if failures > 0 else 0)
