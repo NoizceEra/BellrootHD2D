@@ -379,6 +379,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Inside 83/83. Next interior slice: lodge interiors b2 (six
   lodges at 2 bespoke each) or lebellia civic b3 (observatory +
   posthouse).
+  CLAIM 2026-12-18 23:01 assets: lodge_interiors_b2 for the six
+  lodges (lodge_marsh/lodge_amber/lodge_glass/lodge_ember/
+  lodge_star/lodge_root), thinnest set at 2 bespoke GLBs each
+  after willowmere b2 (#271); 12 new area props built + placed
+  in-room same slice.
+  lodge_interiors_b2 built AND placed in-room (Ember assets
+  23:01): 12 lean props (avg 28.0KB/559 tris), 2 keeper/guest
+  props each in the six lodges above, south wall flanking entry;
+  docs/LODGE_INTERIORS_B2_KIT.md. Placement 629/629 (100%),
+  Inside 83/83. Next interior slice: lebellia civic b3
+  (observatory + posthouse) or chimecross b2 audit.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit

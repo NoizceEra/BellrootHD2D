@@ -1,0 +1,259 @@
+{
+  "kit": "lodge_interiors_b2",
+  "generator": "tools/build_lodge_interiors_b2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "marsh_wader_drying_rack",
+      "tris": 738,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.375
+      ],
+      "bytes": 33992,
+      "description": "Guest wader drying rack with reed jars (lodge_marsh)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "marsh_lily_tea_cart",
+      "tris": 734,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.112,
+        1.565,
+        1.154
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.0,
+        -0.627
+      ],
+      "bytes": 34628,
+      "description": "Lily tea cart with peat urn and shell cups (lodge_marsh)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "amber_resin_lamp_stand",
+      "tris": 428,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.653,
+        1.349
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        -0.013,
+        -0.47
+      ],
+      "bytes": 23228,
+      "description": "Resin lamp stand with amber lumps (lodge_amber)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "amber_travel_cloak_stand",
+      "tris": 554,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.077,
+        2.031,
+        1.339
+      ],
+      "aabb_min_godot": [
+        -1.047,
+        -0.013,
+        -0.46
+      ],
+      "bytes": 27148,
+      "description": "Guest travel cloak stand with amber clasps and boots (lodge_amber)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "glass_stillwater_filter_stand",
+      "tris": 566,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.06,
+        2.031,
+        1.377
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.013,
+        -0.49
+      ],
+      "bytes": 27460,
+      "description": "Stillwater filter stand with glass vessels (lodge_glass)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "glass_mist_vial_warmer",
+      "tris": 572,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.612,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 28200,
+      "description": "Mist vial warmer bench with glass vials (lodge_glass)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "ember_coal_scupper_stand",
+      "tris": 398,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.083,
+        1.504,
+        1.766
+      ],
+      "aabb_min_godot": [
+        -0.883,
+        -0.014,
+        -0.817
+      ],
+      "bytes": 23248,
+      "description": "Coal scupper stand with shovel and embers (lodge_ember)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "ember_ash_glaze_shelf",
+      "tris": 632,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.279
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.4
+      ],
+      "bytes": 28576,
+      "description": "Ash-glaze kiln ware shelf (lodge_ember)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "star_meteor_shard_case",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        1.955,
+        1.91,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 25352,
+      "description": "Meteor shard display case with blank star chart (lodge_star)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "star_night_watch_perch",
+      "tris": 426,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.1,
+        2.025,
+        1.558
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        -0.015,
+        -0.639
+      ],
+      "bytes": 22732,
+      "description": "Open Chorling night-watch perch with star lanterns (lodge_star)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "root_guest_lantern_shelf",
+      "tris": 734,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.334
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.4
+      ],
+      "bytes": 36824,
+      "description": "Guest lantern shelf, lanterns ready (lodge_root)",
+      "kit": "lodge_interiors_b2"
+    },
+    {
+      "id": "root_rootheart_quilt_rack",
+      "tris": 452,
+      "meshes": 1,
+      "materials": [
+        "LodgeB2Vertex"
+      ],
+      "size_m": [
+        2.06,
+        2.031,
+        1.254
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.013,
+        -0.375
+      ],
+      "bytes": 25200,
+      "description": "Root-heart guest quilt rack with cushions (lodge_root)",
+      "kit": "lodge_interiors_b2"
+    }
+  ]
+}
