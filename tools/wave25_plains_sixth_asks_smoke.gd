@@ -5,7 +5,7 @@ extends SceneTree
 ## and every group that had reached a fifth ask gives a sixth:
 ## Crownland ring (20), hinterland (9), Rootside Refuge (8),
 ## Lumenwater/Brass (8) and Accord/Annex/Vault (9) -- 72 new
-## chain-gated errands, journal 446 -> 518 (434 at dispatch, +12 ward seventh on main). Every new pairing
+## chain-gated errands, journal 446 -> 518 (540 after wave 26) (434 at dispatch, +12 ward seventh on main). Every new pairing
 ## is one the giver never used in an earlier round (the
 ## Lumenwater/Brass and Accord/Annex/Vault sixth asks turn
 ## home-side, their cross-area rotations being spent), targets
@@ -100,8 +100,8 @@ func check_gates(label: String, module, quests: Dictionary,
 func _initialize() -> void:
 	# Plains nine third + fourth asks, Rootside sixth asks all
 	# ride the ch4_ch5 single dictionary (78 -> 104).
-	check(Rootside.QUESTS.size() == 104,
-		"ch45 module total 104, got %d" % Rootside.QUESTS.size())
+	check(Rootside.QUESTS.size() == 126,
+		"ch45 module total 126, got %d" % Rootside.QUESTS.size())
 	var plains_third := split_suffix(Rootside.QUESTS, "_third")
 	# Earlier rounds for the third-ask pairing check exclude
 	# the fourth/sixth rounds added alongside it.
@@ -119,7 +119,7 @@ func _initialize() -> void:
 			before_fourth[quest_id] = plains_fourth[0][quest_id]
 	check_round("plains fourth", [before_fourth], plains_fourth[1], 9)
 	check_gates("plains fourth", Rootside, Rootside.QUESTS, plains_fourth[1])
-	# Each plains-nine giver now gives exactly four asks, each
+	# Each plains-nine giver now gives exactly six asks (wave 26), each
 	# chained on their own previous one.
 	var plains_nine := ["plains-envoy", "plains-rowan",
 		"plains-owl-liaison", "plains-automaton-watch", "plains-sable",
@@ -130,15 +130,15 @@ func _initialize() -> void:
 		for quest_id in Rootside.QUESTS:
 			if Rootside.QUESTS[quest_id].giver == giver:
 				ids.append(quest_id)
-		check(ids.size() == 4, giver + " gives four asks, got %d" % ids.size())
-		if ids.size() == 4:
+		check(ids.size() == 6, giver + " gives six asks, got %d" % ids.size())
+		if ids.size() == 6:
 			check(str(Rootside.QUESTS[ids[2]].after) == ids[1],
 				giver + " third gated on own second")
 			check(str(Rootside.QUESTS[ids[3]].after) == ids[2],
 				giver + " fourth gated on own third")
 	var rootside_sixth := split_suffix(Rootside.QUESTS, "_sixth")
-	check_round("rootside sixth", [rootside_sixth[0]], rootside_sixth[1], 8)
-	check_gates("rootside sixth", Rootside, Rootside.QUESTS, rootside_sixth[1])
+	check_round("rootside-plains sixth", [rootside_sixth[0]], rootside_sixth[1], 21)
+	check_gates("rootside-plains sixth", Rootside, Rootside.QUESTS, rootside_sixth[1])
 	# Lumenwater/Brass and Accord/Annex/Vault sixth asks.
 	for family in [["lumen-brass sixth", LumenBrass, 8, 48],
 			["accord sixth", Accord, 9, 54]]:
@@ -185,10 +185,10 @@ func _initialize() -> void:
 		flags.chests = [Hinterland.fifth_done(room)]
 		check(Hinterland.sixth_state(flags, room) == "offer",
 			"hinterland sixth offers after fifth: " + room)
-	# Journal gathers the whole road: 518 errands, with the new
+	# Journal gathers the whole road: 540 errands, with the new
 	# rounds listed under their families.
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 518, "journal total 518, got %d" % totals.total)
+	check(totals.total == 540, "journal total 540, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries({}):
 		seen[row.family + "/" + row.id] = true
