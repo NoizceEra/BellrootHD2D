@@ -658,6 +658,15 @@ const QUESTS := {
 		"ask": "Six Mist Echoes drown out the snow. Quiet them."},
 	"salvage": {"giver": "cog", "name": "Static Salvage", "kind": "kill", "target": "beetle", "count": 6, "coins": 260, "xp": 460, "reward": {"spark": 5},
 		"ask": "Six Storm Drummers. I want to hear them stop."},
+	# Road-keeper follow-ups: each opens only after that giver's first ask.
+	"bramble_second_shelf": {"giver": "bramble", "name": "A Shelf for Travellers", "kind": "bring", "target": "bark", "count": 5, "after": ["stall"], "coins": 100, "xp": 200, "reward": {"stew": 2},
+		"ask": "The pith sold before noon, bless you. Five Rootbark now, to build a second shelf for travellers' parcels and lost gloves — a stall should feel a little like home."},
+	"morel_rain_caps": {"giver": "morel", "name": "Steep Them Gently", "kind": "bring", "target": "mist", "count": 5, "after": ["medicine"], "coins": 150, "xp": 320, "reward": {"tonic": 2},
+		"ask": "The glowcap medicine took, and the caps are brighter after rain. Five Mist Drops to steep the next batch gently — a remedy goes down easier beside a warm hearth."},
+	"wick_fog_lamps": {"giver": "wick", "name": "Trim the Fog Lamps", "kind": "bring", "target": "pith", "count": 5, "after": ["lanterns"], "coins": 120, "xp": 380, "reward": {"potion_blue": 3},
+		"ask": "The road lights are holding, thanks to you. Five Ember Pith to warm the fog-lamp housings before the next damp night — keep to the lanterns, and their light will see you home."},
+	"cog_storm_jars": {"giver": "cog", "name": "Jars for the Next Storm", "kind": "bring", "target": "spark", "count": 5, "after": ["salvage"], "coins": 300, "xp": 520, "reward": {"tonic": 2},
+		"ask": "Quiet at last, and my ears thank you. Five Drumsparks, carefully jarred, to light the tinker bench through the next storm — free power is best shared warm."},
 }
 
 ## The board offers these in turn, forever.
