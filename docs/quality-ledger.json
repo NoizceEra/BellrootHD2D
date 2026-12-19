@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 42631,
-  "kit_avg_tris_max": 847,
-  "kit_glb_count_min": 941,
-  "smoke_file_count_min": 590,
-  "total_glb_count_min": 1498
+  "kit_avg_bytes_max": 42324,
+  "kit_avg_tris_max": 841,
+  "kit_glb_count_min": 965,
+  "smoke_file_count_min": 594,
+  "total_glb_count_min": 1522
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1034,6 +1034,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt/placement lanes), then texture memory, then systems",
    "metrics": "953 kit GLBs avg 41.4KB/843 tris, 1510 total GLBs, colour 0, placement 100%, smoke files 590 (floor 586->590), overall ~98%/120% held",
    "wave": "general wave 30 registration+ledger"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Wave 31: Prologue 'The Second Cup' beat, far side answers Fern's blue cup (#489, smoke 35/0, selftest 0); ring eleventh asks 200->220 + hinterland ninth asks 72->81, chain complete door-to-door, 29 chain-gated errands (#490); journal 760->789, chain-integrity 35318/0 errands=789, selftest 0. Stormcrown batch 9 thunder-toll reply kit (#488) landed meanwhile. Smoke floor 590->594 locks new smokes; kit/total/avg thresholds ratcheted to measured values.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt/placement lanes), then texture memory, then systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 594 (floor 590->594), journal 789, overall ~98%/120% held",
+   "wave": "wave 31 ledger"
   }
  ],
  "main_at_seed": "cba07ca",
