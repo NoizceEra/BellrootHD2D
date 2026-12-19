@@ -340,6 +340,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   #252); docs/CLOUDGROVE_INTERIORS_B3_KIT.md. Placement 581/581
   (100%), Inside 83/83. Next interior slice: rootways
   bramble/sky/fen + smithy, then lebellia civic b3.
+  CLAIM 2026-12-18 22:15 assets: willowmere_interiors_b2 for the
+  six Willowmere rooms (willow_reedmarket/willow_archive/
+  willow_row_reed/willow_row_heron/willow_quay_hut/
+  willow_sedge_kiosk), next thinnest set at 2 bespoke GLBs each
+  after cloudgrove b3 (#257) + smithy/rootways (#259); 12 new
+  area props built + placed in-room same slice.
+  willowmere_interiors_b2 built AND placed in-room (Ember assets
+  22:15): 12 lean props (avg 29.5KB/593 tris), 2 area-specific
+  props each in the six Willowmere rooms above;
+  docs/WILLOWMERE_INTERIORS_B2_KIT.md. Placement 605/605 (100%),
+  Inside 83/83. Next interior slice: lodge interiors b2 (six
+  lodges at 2 bespoke each) or lebellia civic b3 (observatory +
+  posthouse).
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
