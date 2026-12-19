@@ -481,3 +481,10 @@ Next improvement: runtime Fogwood draw-call re-measure (still
 quoting seed 1042 after culls #171/#194/#226/#227; census floors
 exist, runtime number does not) + systems % basis audit (~70%
 est. has no count/denominator yet).
+
+## Multiplayer recipe discovery claim 2026-12-18 (ember/multiplayer-recipe-discovery-20261218)
+Claimed: server-authoritative recipe discovery (M33 follow-up) —
+world_economy_repository/controller + world_repository quest filter +
+economy UI locked state + m33 tests. Tier>=2 gear recipes locked until
+discovered by exploration (signature material / owning the piece);
+tier 1 + cooking unchanged. No schema migration, no prod change.
