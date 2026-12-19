@@ -15,19 +15,25 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (2026-12-18)
-- Main through #269 as of 2026-12-18 22:46 MST retro (snapshot is
+- Main through #296 as of 2026-12-19 00:46 MST retro (snapshot is
   retro-owned, refreshed every 2h; lanes append queue lines, do
-  not edit this snapshot). Placement 593/593 (100%, held since
-  #243 by built+placed-same-PR kits #247/#257/#263), interiors
-  83/83, raw-load census 0, smoke files 430 (floor = actual),
-  kit avg ~47.1KB/954 tris (ratchet maxima 48268B/954),
-  Fogwood runtime draw calls 1035 (#255 re-measure; seed 1042 —
-  culls elsewhere barely moved the weakest dimension, profile
-  Fogwood before more generic culls), systems ~70%/120% est.
-  (still no denominator), Multi ~68% est. merged-not-live
-  (exploration XP #260; bellroot.fun deploy still blocked on
-  Vercel quota #231, retry ~Dec 19 20:00 MST). Older counts
-  below are history, not current state.
+  not edit this snapshot; quote snapshot numbers ONLY with this
+  as-of PR — they rot within hours at current merge rate).
+  Placement 665/665 (100%), interiors 83/83, raw-load census 0,
+  smoke files 446 (floor = actual, tightened 445->446 this
+  retro), kit avg 45.3KB/918 tris (ratchet maxima 46354B/918).
+  Draw calls: Fogwood 509 verified (#289; ledger 468) after
+  profile-first fix #284 (1035->514) — weakest dimension rotated
+  to roots 1344 / orchard 1150 (#294, combined re-measure with
+  #292 scatter collapse still owed) vs 400 budget. Systems
+  ~72%/120% est. (still no denominator — QA lane owns basis
+  audit by next retro), Multi ~72% est. merged-not-live
+  (recipe toast #291, invite lifecycle #293; bellroot.fun deploy
+  still blocked on Vercel quota #231, retry ~Dec 19 20:00 MST).
+  Known-red: m32_social_ui_smoke "friend and guild rows" fails on
+  clean main (noted #293) — name it separately in gate reports,
+  never fold into "green", MP lane owns fix/quarantine. Older
+  counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
   specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
@@ -827,3 +833,38 @@ stored properties must match, emissive verbatim). Same-build
 prims roots 590224 / orchard 453310 / fogwood 152272. Next QA:
 combined re-measure with #294/#297, then emissive-leaf tree
 collapse or kit-landmark cell join.
+## Retro 2026-12-19 00:46 MST (self-recursion lane, main through #296)
+Window since 22:46 retro (#273): 24 merges (#274-#296 + lebellia
+civic b3), duplicates 0, closed-unmerged 0, ledger-only PRs 0
+(fold rule held, #282), blocked 1 (Vercel quota, unchanged),
+direct-to-main 1, known-red smoke 1, smoke floor 445->446
+(= actual), placement 593/593 -> 665/665 100% held, kit maxima
+48268B/954 -> 46354B/918, Fogwood 1035 -> 509 verified,
+Multi ~68% -> ~72% est. merged-not-live.
+Lessons -> rules (all lanes):
+1. Profile-first pays, generic culls don't: Fogwood sat at
+   1042->1035 through many cull slices, then one profile +
+   census-attribution fix (#284) halved it 1035->514, verified
+   509 (#289). Weakest dimension rotates (roots 1344 / orchard
+   1150, #294): profile the NEW weakest spot before culling it,
+   and re-measure combined when two perf slices land on different
+   bases (#292 scatter prims vs #294 draws — combined number owed).
+2. No direct-to-main pushes: lebellia civic b3 (44ca7c42) landed
+   with no PR — invisible claim, no PR number for audit/retro,
+   breaks claim-before-build visibility even when work is good.
+   Every slice goes branch -> PR -> squash-merge, however fast.
+   Same economy: split kit/place PRs (#276 unplaced -> #278
+   placed 1 min later) burn an extra push/preview vs built+placed
+   same PR (#280/#285/#290 held 100% with no dip).
+3. Known-red must not normalize: m32_social_ui_smoke fails on
+   clean main (#293 note). Gate reports name known-reds
+   separately with owner; a red nobody owns becomes invisible
+   and then masks real regressions in the same smoke.
+4. Snapshot numbers rot in <2h at ~12 merges/h (header quoted
+   Fogwood 1035 / smoke 430 long after 514 / 446 landed): quote
+   any snapshot figure with its as-of PR, and check the quality
+   ledger history tail before quoting draw/smoke/kit numbers.
+Next improvement: systems % denominator audit (carried 3 retros;
+QA lane, by next retro — count systems shipped vs planned or
+drop the %) + roots/orchard profile with combined #292+#294
+re-measure (qa-roots claim already active).
