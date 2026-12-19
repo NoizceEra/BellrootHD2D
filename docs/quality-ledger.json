@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 49223,
   "kit_avg_tris_max": 972,
   "kit_glb_count_min": 557,
-  "smoke_file_count_min": 412,
+  "smoke_file_count_min": 415,
   "total_glb_count_min": 1111
  },
  "budgets": {
@@ -222,6 +222,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; merged-cell cull landed, runtime re-measure still owed), then systems ~69%, then placement ~93%",
    "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 412 smokes. REGRESSION NOTE: willowmere_batch2 avg 1322 tris/68KB raised kit avg bytes 48809->49223 and tris 964->972; maxima raised to current ONLY with this note (also in PR #230 body); next kit must be lean (avg <=850 tris) to pull averages back under prior maxima.",
    "wave": "foundry 20:00 drawcall+willowmere-b2"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Systems (ratchet weakest after draw calls): 4 after-gated quest follow-ups completing Inner Roads witness set + 2 Cloudgrove (PR #235, smoke 145/0); 12 Cloudgrove oral histories VOICES 24->36 (PR #236, smoke 316/0, ch2 lore regression guard relaxed to >=).",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; cull family landed #227, runtime re-measure owed), then systems ~70%/120%, then placement ~94%",
+   "metrics": "557 kit GLBs avg 48.1KB/972 tris, 0 colour failures, 1111 total GLBs, 415 smoke files (floor raised 412->415)",
+   "wave": "story 20:30 dev/ch2-quest-chain-2 + dev/npc-depth-cloudgrove"
   }
  ],
  "main_at_seed": "cba07ca",
