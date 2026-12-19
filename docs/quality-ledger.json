@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44360,
   "kit_avg_tris_max": 881,
   "kit_glb_count_min": 797,
-  "smoke_file_count_min": 517,
+  "smoke_file_count_min": 519,
   "total_glb_count_min": 1354
  },
  "budgets": {
@@ -768,6 +768,13 @@
    "lowest_dimension": "draw calls (opt lane), then MMORPG/shared ~54%/120%",
    "metrics": "ratchet holds post-rebase over #392, smoke files 517 (floor 516->517)",
    "wave": "mp/friend-notes-w19"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "General wave 20: Ch II/IV/V fourth asks (#396, 43 chain-gated errands completing fourth-ask coverage for those chapters, journal errands 241->284, smoke 802/0, chain-integrity 13330/0, selftest 613 PASS/0) + player titles titles_v1 (#395, cozy server-authored earnable set, /title, nameplate/who/inspect/LFG display, session-only no schema, node 55/55, titles smoke 14/0). flags.chests only, no save-format change, no mystery answered.",
+   "lowest_dimension": "draw calls (opt lane; orchard 761-799 / roots 1034 vs 400 budget), then MMORPG/shared ~58%/120%",
+   "metrics": "797 kit GLBs avg 43.3KB/881 tris, 1354 total GLBs, colour 0 failures, placement 100%, smoke files 519 (floor 517->519), ratchet holds on merged main 07c12af9",
+   "wave": "general wave 20 coordinator ledger"
   }
  ],
  "main_at_seed": "cba07ca",
