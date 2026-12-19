@@ -819,6 +819,20 @@ const QUESTS := {
 		"ask": "The mended rails are holding and the boughs rest easier, bless you. Five Mist Drops to wash the ladder rungs clean before pruning — a keeper climbs careful, leaves one hollow branch for whoever naps there at noon, and comes down to supper while the orchard still holds the warm light."},
 	"bramble_parcel_lantern": {"giver": "bramble", "name": "A Lantern over the Parcels", "kind": "bring", "target": "pith", "count": 5, "after": ["bramble_second_shelf"], "coins": 120, "xp": 250, "reward": {"stew": 3},
 		"ask": "The second shelf filled with travellers' parcels and lost gloves, every one of them claimed but the gloves, which are becoming a collection. Five Ember Pith for a lantern over that shelf, so late arrivals can find their names in the warm light and feel a little like home."},
+	# Chapter I fourth asks (wave 06:30): the Chimecross core each
+	# opens a fourth ask after their third, carrying the bench, the
+	# spare cups, the hollow branch and the glove collection one
+	# neighbourly step further. Existing givers/materials/rewards
+	# only; no new quest fields (no save-format change); no old
+	# question settled; Chorlings free; every ask ends on light.
+	"tansy_bench_cushions": {"giver": "tansy", "name": "Cushions for the Listening Bench", "kind": "bring", "target": "feather", "count": 5, "after": ["tansy_listening_bench"], "coins": 100, "xp": 300, "reward": {"tonic": 3},
+		"ask": "The listening bench has heard three apprentices this week, and every one of them sat longer than the lesson asked. Five Gale Feathers to cushion it, so the next pair of rough hands can settle in and learn patience before the hammer — bells remember kind ones, and a soft seat in the forge light teaches faster than a scolding."},
+	"puddle_fourth_chair": {"giver": "puddle", "name": "A Fourth Chair by the Cauldron", "kind": "bring", "target": "bark", "count": 5, "after": ["puddle_third_cup"], "coins": 110, "xp": 310, "reward": {"potion_blue": 3},
+		"ask": "The spare cups are lined and ready, and the chipped cup has not sat alone all week — so now the cauldron wants a fourth chair. Five Rootbark to build it sturdy, for whoever the road brings in next; a brew judged by its bubbles deserves company, and nobody should have to stand while the last ladleful walks them home by lantern light."},
+	"barley_hollow_lantern": {"giver": "barley", "name": "A Lantern for the Hollow Branch", "kind": "bring", "target": "pith", "count": 5, "after": ["barley_ladder_rungs"], "coins": 140, "xp": 340, "reward": {"potion_red": 3},
+		"ask": "The ladder rungs are clean and the pruning is done, bless you — all but the hollow branch I leave for whoever naps there at noon. Five Ember Pith for a small lantern hung beneath it, so the napper wakes gentle and finds the path down; a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_gloves_claimed": {"giver": "bramble", "name": "The Gloves, Claimed at Last", "kind": "bring", "target": "mist", "count": 5, "after": ["bramble_parcel_lantern"], "coins": 140, "xp": 300, "reward": {"stew": 3},
+		"ask": "Under the parcel lantern, the lost gloves finally got claimed — a traveller came back for them, laughed at the collection, and left a spare pair for the next cold hands. Five Mist Drops to wash the whole shelf of them soft, so late arrivals find warm gloves waiting beside their names and feel a little like home."},
 	"morel_glowcap_bed": {"giver": "morel", "name": "A Bed for the Glowcaps", "kind": "bring", "target": "feather", "count": 5, "after": ["morel_rain_caps"], "coins": 170, "xp": 370, "reward": {"tonic": 3},
 		"ask": "The steeped batch went down gentle and the caps glow brighter after rain, as they do. Five Gale Feathers to mulch a soft bed at the roots' edge — gatherers take what is offered, never all of it, and the path back stays marked by that small green glow."},
 	"wick_lantern_bench": {"giver": "wick", "name": "A Bench at the Fog's Edge", "kind": "bring", "target": "bark", "count": 5, "after": ["wick_fog_lamps"], "coins": 140, "xp": 430, "reward": {"potion_blue": 3},

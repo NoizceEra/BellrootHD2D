@@ -878,7 +878,10 @@ func run() -> void:
 	check(town.finish("bramble_second_shelf") and town.quest_of("bramble") == "bramble_parcel_lantern", "finished follow-up is not offered again, its third ask is")
 	check(town.accept("bramble_parcel_lantern"), "third ask can be accepted")
 	Items.add(f, "pith", 5)
-	check(town.finish("bramble_parcel_lantern") and town.quest_of("bramble") == "", "finished third ask is not offered again")
+	check(town.finish("bramble_parcel_lantern") and town.quest_of("bramble") == "bramble_gloves_claimed", "finished third ask is not offered again, its fourth ask is")
+	check(town.accept("bramble_gloves_claimed"), "fourth ask can be accepted")
+	Items.add(f, "mist", 5)
+	check(town.finish("bramble_gloves_claimed") and town.quest_of("bramble") == "", "finished fourth ask is not offered again")
 	town.accept("pests")
 	var imp: Node = game.enemies.filter(func(e): return e.kind == "imp")[0]
 	coins_before = f.coins
