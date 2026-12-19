@@ -105,6 +105,26 @@ const COMPANIONS := {
 			{"name": "Windward Step", "kind": "dash", "distance": 5.0, "cost": 12, "cd": 6.0, "tip": "Half a step behind, and to the windward side."},
 			{"name": "Two Rings", "kind": "nova", "dmg": 10, "cost": 18, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "Two rings after dark if the road feels wrong."},
 		]},
+	# Marl the Springkeeper (backlog #50): fourth species companion,
+	# joins the one party-of-two slot after her ask-to-walk promise
+	# at the Rootside Refuge hearth (rootside_marl_ask_promised,
+	# #34 — the beat that left mechanical recruitment for later).
+	# Bible kit mapped to existing kinds: Warm Spring's healing
+	# over time is a gentle heal, Still Water's clear is a party
+	# shield, Hush the Hearth's calm is a slowing nova; numbers
+	# PROPOSED ~60% like Orra/Rook/Rowan, pending the C03.7
+	# harness. Element "earth" stands in for water (as Orra).
+	# Sheet is the baked salamander atlas in art/heroes. Home is
+	# 4 m east of the hearth site so the story again-prompt
+	# (radius 1.1) never shadows recruiting.
+	"marl": {"name": "Marl", "title": "Springkeeper", "role": "Gentle healing", "hp": 125, "resource": "Warmth", "element": "earth", "robe": Color("c87a6a"), "sheet": "salamander_marl", "home": Vector3(405, 0, -63), "gate": "rootside_marl_ask_promised",
+		"blurb": "Refuge-keeper and engineer. Keeps the hearth, the ledger, and both pages travelling.",
+		"abilities": [
+			{"name": "Springwater Flick", "kind": "bolt", "dmg": 8, "cost": 4, "cd": 1.0, "range": 8.0, "tip": "Warm water, aimed kindly."},
+			{"name": "Still Water", "kind": "party_shield", "amount": 22, "cost": 20, "cd": 14.0, "tip": "Hands warm. Breathing slower. Nothing festers."},
+			{"name": "Hush the Hearth", "kind": "nova", "dmg": 6, "cost": 16, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "A short calm, banked like coals."},
+			{"name": "Warm Spring", "kind": "heal", "amount": 24, "cost": 20, "cd": 8.0, "tip": "Soup, steam, and a kept page. Mends the most wounded friend."},
+		]},
 }
 
 ## A companion id resolves in COMPANIONS, a calling in CLASSES.
