@@ -94,7 +94,7 @@ func run_group(depth, second_asks: Dictionary, residents: int,
 		per_giver[giver] = int(per_giver.get(giver, 0)) + 1
 	check(per_giver.size() == residents, label + " giver count")
 	for giver in per_giver:
-		check(per_giver[giver] == 2, "two errands per resident: " + giver)
+		check(per_giver[giver] == 3, "three errands per resident: " + giver)
 	for quest_id in second_asks:
 		check(depth.QUESTS.has(quest_id), "second ask exists: " + quest_id)
 		if not depth.QUESTS.has(quest_id):
@@ -159,7 +159,10 @@ func run_group(depth, second_asks: Dictionary, residents: int,
 			str(depth.QUESTS[quest_id].giver))
 		var coins_before: int = flags.coins
 		var again: Dictionary = depth.converse(flags, giver_source)
-		check(not again.changed and flags.coins == coins_before,
+		# Wave 13: talking again now offers the third ask; it must
+		# not re-pay the second ask's reward.
+		check(flags.coins == coins_before
+			and not str(again.line).contains(str(depth.QUESTS[quest_id].done)),
 			"no double reward after second ask: " + quest_id)
 	# Save shape untouched: same top-level keys, errand state only
 	# in this module's chest keys, prior testimony preserved.
@@ -194,8 +197,8 @@ func run_group(depth, second_asks: Dictionary, residents: int,
 		label + " unknown quest state empty")
 
 func _init() -> void:
-	run_group(LumenBrass, LB_SECOND_ASKS, 8, 16, "ch4lb_", "lumen/brass")
-	run_group(AnnexVaultAccord, AVA_SECOND_ASKS, 9, 18, "ch4ava_",
+	run_group(LumenBrass, LB_SECOND_ASKS, 8, 24, "ch4lb_", "lumen/brass")
+	run_group(AnnexVaultAccord, AVA_SECOND_ASKS, 9, 27, "ch4ava_",
 		"accord/annex/vault")
 	print("CH4_SECOND_ASKS_SMOKE checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
