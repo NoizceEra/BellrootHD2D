@@ -126,8 +126,10 @@ func _init() -> void:
 		check(int(flags.bag.get(quest.material, 0)) >= int(quest.count),
 			"material granted: " + quest_id)
 		var settled: Dictionary = Depth.converse(flags, giver_source)
-		check(not settled.changed and flags.coins == coins_before + int(quest.coins),
-			"no double reward: " + quest_id)
+		check(flags.coins == coins_before + int(quest.coins)
+			and Depth.eighth_state(flags,
+				Depth.eighth_quest_of_giver(str(quest.giver))) == "seeking",
+			"no double reward, eighth ask opens (wave 28): " + quest_id)
 		var rolled: Dictionary = snapshot
 		Depth.converse(rolled, giver_source)
 		check(Depth.seventh_state(rolled, quest_id) == "complete"

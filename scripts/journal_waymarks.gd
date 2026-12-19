@@ -1,6 +1,6 @@
 extends RefCounted
 ## Journal waymarks (wave 18): the resident kindness errands --
-## 573 chain-gated asks across seven neighbour modules -- lived
+## 614 chain-gated asks across seven neighbour modules -- lived
 ## only in flags.chests string keys. The journal's Story tab
 ## showed Items.QUESTS alone, so an accepted errand had no
 ## objective line, no reminder, and no count anywhere a player
@@ -110,6 +110,8 @@ static func entries(flags: Dictionary) -> Array:
 		OpenSky.SIXTH_QUESTS, OpenSky.sixth_state)
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.SEVENTH_QUESTS, OpenSky.seventh_state)
+	_append_family(rows, view, "open_sky", "Open-sky neighbours",
+		OpenSky.EIGHTH_QUESTS, OpenSky.eighth_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.QUESTS, Ring.state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
@@ -122,6 +124,8 @@ static func entries(flags: Dictionary) -> Array:
 		Ring.FIFTH_QUESTS, Ring.fifth_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.SIXTH_QUESTS, Ring.sixth_state)
+	_append_family(rows, view, "ring", "Crownland ring neighbours",
+		Ring.SEVENTH_QUESTS, Ring.seventh_state)
 	return rows
 
 ## First-round hinterland asks send you to a place to read its

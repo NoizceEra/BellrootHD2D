@@ -769,6 +769,109 @@ const SEVENTH_QUESTS := {
 	},
 }
 
+## Eighth asks (wave 28): one more errand per neighbour,
+## chain-gated on completing their own seventh errand. Still
+## home-side (cross-region pairings were spent by the fifth
+## round): the four frontier givers each had exactly one
+## same-side door unvisited, and this round visits it, so
+## frontier home-side rotation is now complete; the five
+## Windgrass givers each keep one same-side door for a ninth.
+## Every pairing new, each target visited once. State lives
+## only in flags.chests string keys
+## (ch5os_ask8_/ch5os_met8_/ch5os_done8_).
+const EIGHTH_QUESTS := {
+	"poppy_supper_for_milestone": {
+		"giver": "plains-poppy", "target": "plains-marlowe",
+		"after": "poppy_bowl_for_bridgehead",
+		"name": "Camp Supper for the Reading Stone",
+		"ask": "Willa has her covered bowl, so the last frontier door I have not sent you to: tell Marlowe at the lantern-road milestone that camp supper is his by the reading stone, soup first, and the miles can wait until the bowl is empty.",
+		"remind": "Marlowe mends the milestone on the Great Plains. Camp supper by the reading stone, whenever your road passes the lantern stone.",
+		"target_line": "Poppy's supper for my stone? Gladly. Readers rest better fed, and the milestone lantern will keep the bowl warm company until the last spoonful.",
+		"done": "Marlowe ate by the cushion and ribbon as the milestone lamp came on, chalking a small bowl beside the kind miles. Poppy left the camp lantern lit for whoever arrives hungry home.",
+		"material": "stew", "count": 1, "coins": 208,
+	},
+	"hollis_slate_for_bridgehead": {
+		"giver": "plains-hollis", "target": "plains-willa",
+		"after": "hollis_slate_for_camp",
+		"name": "A Weather Slate for the Bridgehead",
+		"ask": "Poppy has her supper slate, so the last frontier door left to me: ask Willa at the Open Sky bridgehead whether tonight's weather may chalk by the standards, so bridge hours plan themselves around the sky, kindly.",
+		"remind": "Willa keeps the Open Sky bridgehead. Tonight's weather chalked by the standards, whenever your road crosses the quiet bridge.",
+		"target_line": "Hollis sends weather for my bridge? Gladly. A quiet bridge and an honest sky — the standards and I will keep both, by lantern light.",
+		"done": "The slate leans by the standards in the bridgehead glow, fair chalked under the ally colours. Hollis kept the lookout lamp steady, and the owls kept their own counsel above.",
+		"material": "feather", "count": 3, "coins": 209,
+	},
+	"marlowe_miles_for_camp": {
+		"giver": "plains-marlowe", "target": "plains-poppy",
+		"after": "marlowe_miles_for_lookout",
+		"name": "Kind Miles Chalked for the Fox Camp",
+		"ask": "Hollis has his kind miles, so the count comes home-side to the last door: tell Poppy at the fox camp that the milestone now reckons her fire among the kind miles, so hungry travellers know the warmest mile by name.",
+		"remind": "Poppy cooks at the fox camp. Word that the milestone counts her fire a kind mile, whenever your road passes the camp gate.",
+		"target_line": "Marlowe counts my fire a kind mile? Then the soup stays on for every mile after. Tell him the camp lantern glows thanks, warm as supper.",
+		"done": "Poppy chalked a small milestone beside the fire in the lantern glow, soup and kind miles agreeing. Marlowe left the stone's lamp warm for tired readers heading home.",
+		"material": "mist", "count": 3, "coins": 210,
+	},
+	"willa_standard_for_lookout": {
+		"giver": "plains-willa", "target": "plains-hollis",
+		"after": "willa_ribbon_for_reading_stone",
+		"name": "A Small Standard for the Lookout Ladder",
+		"ask": "Marlowe has his ribbon, so one standard home-side to my last unvisited door: ask Hollis at the owl lookout whether a small ally standard may tie by the ladder, so climbers see a friendly colour before the weather slate.",
+		"remind": "Hollis tends the owl lookout. A small standard by the ladder, friendly colours first, whenever your road passes under the lookout.",
+		"target_line": "Willa's standard for my ladder? Gladly. Climbers greeted kindly climb steadier, and the lookout lantern will keep the colours warm company.",
+		"done": "The standard stirs by the ladder in the evening light, ally colours above the weather slate. Willa swept the bridgehead stones and left its lantern lit for the road home.",
+		"material": "wickthread", "count": 3, "coins": 211,
+	},
+	"otto_strap_for_kettle_bench": {
+		"giver": "windgrass-otto", "target": "windgrass-mabel",
+		"after": "otto_loop_for_note_board",
+		"name": "A Checked Strap for the Kettle Bench",
+		"ask": "Ivo has his loop, so one strap home-side: tell Mabel at the Eastern Waystation kettle that a checked-twice strap is hers for the bench cushion, so the soft seat stays put for every traveller who sits down tired.",
+		"remind": "Mabel keeps the Eastern Waystation kettle. A checked strap for the bench cushion, whenever your road passes the waystation bench.",
+		"target_line": "Otto's strap for my bench? Gladly. Kettle on, bench dry, cushion held kind — tell him the waystation lamp glows thanks over all three.",
+		"done": "The strap holds the cushion true in the warm lamplight, sat on twice before dusk and thanked both times. Otto oiled the buckles and left the station lamp warm home.",
+		"material": "bark", "count": 2, "coins": 212,
+	},
+	"nessa_line_for_saddle_bench": {
+		"giver": "windgrass-nessa", "target": "windgrass-otto",
+		"after": "nessa_guyline_for_streamers",
+		"name": "A Tower Line for the Saddle Bench",
+		"ask": "Sorrel has her guy-line, so one length home-side: ask Otto at the courier station whether a sound tower line would serve above the saddle bench, for hanging straps to dry where the station lamp can admire them.",
+		"remind": "Otto saddles the couriers in Windgrass. A tower line above the saddle bench for drying straps, whenever you pass the station.",
+		"target_line": "Nessa's line for my bench? Gladly. Straps checked twice deserve a kind place to dry, and the station lantern will keep them warm company.",
+		"done": "The line holds true above the bench in the station glow, straps drying in a neat kind row. Nessa minded the tower knots by lantern light and left the light steady.",
+		"material": "wickthread", "count": 3, "coins": 213,
+	},
+	"ivo_note_for_streamers": {
+		"giver": "windgrass-ivo", "target": "windgrass-sorrel",
+		"after": "ivo_thanks_for_saddle_bench",
+		"name": "A Wind Note for the Streamer Poles",
+		"ask": "Otto has his thanks, so one note home-side: ask Sorrel at the horizon streamer poles whether a traveller's wind note from my board may pin by the ribbons, so the next reader learns what the wind was kind about yesterday.",
+		"remind": "Sorrel tends the horizon streamers. A traveller's wind note pinned by the ribbons, whenever your road passes the streamer poles.",
+		"target_line": "Ivo's note for my poles? Gladly. Ribbons tell today's wind and the note keeps yesterday's kindness — tell him the streamer lanterns glow thanks.",
+		"done": "The note pins soft among the ribbons in the warm dusk, read once and smiled at twice. Ivo kept one corner of his board empty still, lamp lit for whoever arrives next.",
+		"material": "feather", "count": 3, "coins": 214,
+	},
+	"mabel_tea_for_note_board": {
+		"giver": "windgrass-mabel", "target": "windgrass-ivo",
+		"after": "mabel_tea_for_tower",
+		"name": "Kettle Tea for the Note-Board Keeper",
+		"ask": "Nessa has her tea, so one flask home-side: tell Ivo at the waystation note board that kettle tea is his for the pinning hour, beside the chalk tin, for cold fingers sorting kind words into their corners.",
+		"remind": "Ivo keeps the waystation note board. Kettle tea for the pinning hour, whenever your road passes the board's warm lamp.",
+		"target_line": "Mabel's tea by my board? Gladly. Notes, weather, chalk, and one empty corner, all warmer for it — tell her the board lamp glows thanks.",
+		"done": "The flask stands by the chalk tin in the awning's lamplight, half shared with a traveller pinning thanks. Mabel put the kettle back on, warm for whoever crosses next, homeward.",
+		"material": "lantern_amber", "count": 2, "coins": 215,
+	},
+	"sorrel_ribbon_for_tower": {
+		"giver": "windgrass-sorrel", "target": "windgrass-nessa",
+		"after": "sorrel_ribbon_for_kettle",
+		"name": "A Horizon Ribbon for the Tower Light",
+		"ask": "Mabel has her ribbon, so one more home-side: tell Nessa at the signal tower that a horizon ribbon is hers to tie below the light, so the tower announces the wind kindly before the signal ever needs to speak.",
+		"remind": "Nessa keeps the signal tower ropes. A horizon ribbon below the tower light, whenever your road passes under the tower.",
+		"target_line": "Sorrel's ribbon for my tower? Gladly. Rope, pulley, patience, and now the wind introduced politely — tell her the tower lantern burns warm thanks.",
+		"done": "The ribbon turns slow circles below the steady light in the evening glow. Sorrel untangled the last streamer by lantern light and left the poles shining for the road home.",
+		"material": "mist", "count": 2, "coins": 216,
+	},
+}
+
 static func voice_for(source_id: String) -> String:
 	return str(VOICE_BY_SOURCE.get(source_id, ""))
 
@@ -985,6 +1088,37 @@ static func seventh_state(flags: Dictionary, quest_id: String) -> String:
 		return "locked"
 	return "offer"
 
+static func eighth_ask_key(quest_id: String) -> String:
+	return "ch5os_ask8_" + quest_id
+
+static func eighth_met_key(quest_id: String) -> String:
+	return "ch5os_met8_" + quest_id
+
+static func eighth_done_key(quest_id: String) -> String:
+	return "ch5os_done8_" + quest_id
+
+static func eighth_quest_of_giver(voice_id: String) -> String:
+	for quest_id in EIGHTH_QUESTS:
+		if EIGHTH_QUESTS[quest_id].giver == voice_id:
+			return quest_id
+	return ""
+
+## Chain-gated: locked until the giver's seventh errand is
+## complete and their testimony has been heard.
+static func eighth_state(flags: Dictionary, quest_id: String) -> String:
+	if not EIGHTH_QUESTS.has(quest_id):
+		return ""
+	var chests: Array = flags.get("chests", [])
+	if eighth_done_key(quest_id) in chests:
+		return "complete"
+	if eighth_ask_key(quest_id) in chests:
+		return "ready" if eighth_met_key(quest_id) in chests else "seeking"
+	if not EIGHTH_QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	if seventh_state(flags, str(EIGHTH_QUESTS[quest_id].after)) != "complete":
+		return "locked"
+	return "offer"
+
 ## Nearest resident of a region within talking distance, or "".
 static func nearby(region_id: String, local: Vector3) -> String:
 	if not local.is_finite() or absf(local.y) > 1.6:
@@ -1099,6 +1233,14 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 			result.changed = true
 			met_any = true
 			lines.append(str(SEVENTH_QUESTS[quest_id].target_line))
+	for quest_id in EIGHTH_QUESTS:
+		if EIGHTH_QUESTS[quest_id].target != voice_id:
+			continue
+		if eighth_state(flags, quest_id) == "seeking":
+			flags.chests.append(eighth_met_key(quest_id))
+			result.changed = true
+			met_any = true
+			lines.append(str(EIGHTH_QUESTS[quest_id].target_line))
 	if not voice_id in flags.testimonies:
 		flags.testimonies.append(voice_id)
 		result.changed = true
@@ -1256,6 +1398,7 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 																	var seventh_id := seventh_quest_of_giver(voice_id)
 																	if seventh_id != "":
 																		var seventh: Dictionary = SEVENTH_QUESTS[seventh_id]
+																		var seventh_was_complete := seventh_state(flags, seventh_id) == "complete"
 																		match seventh_state(flags, seventh_id):
 																			"offer":
 																				flags.chests.append(seventh_ask_key(seventh_id))
@@ -1272,7 +1415,33 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 																					int(seventh.count), str(Items.ITEMS[seventh.material].name),
 																					int(seventh.coins)])
 																			"complete":
-																				lines.append(str(seventh.done))
+																				# Eighth ask opens on a later talk, not the
+																				# seventh-completing one.
+																				if seventh_was_complete:
+																					var eighth_id := eighth_quest_of_giver(voice_id)
+																					if eighth_id != "":
+																						var eighth: Dictionary = EIGHTH_QUESTS[eighth_id]
+																						match eighth_state(flags, eighth_id):
+																							"offer":
+																								flags.chests.append(eighth_ask_key(eighth_id))
+																								result.changed = true
+																								lines.append("%s — %s" % [str(eighth.name), str(eighth.ask)])
+																							"seeking":
+																								lines.append(str(eighth.remind))
+																							"ready":
+																								flags.chests.append(eighth_done_key(eighth_id))
+																								Items.add(flags, str(eighth.material), int(eighth.count))
+																								flags.coins = int(flags.get("coins", 0)) + int(eighth.coins)
+																								result.changed = true
+																								lines.append("%s (+%d %s, +%d Chimes)" % [str(eighth.done),
+																									int(eighth.count), str(Items.ITEMS[eighth.material].name),
+																									int(eighth.coins)])
+																							"complete":
+																								lines.append(str(eighth.done))
+																							_:
+																								pass
+																				else:
+																					lines.append(str(seventh.done))
 																			_:
 																				pass
 																else:

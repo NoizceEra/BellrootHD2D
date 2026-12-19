@@ -94,7 +94,7 @@ func play_errand(flags: Dictionary, quest_id: String) -> String:
 func _init() -> void:
 	# Coverage: 108 ward errands, nine per resident, no pairing
 	# repeated, ninth-round targets unique within the round.
-	check(Ch3.QUESTS.size() == 108, "108 ward errands, got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 120, "120 ward errands, got %d" % Ch3.QUESTS.size())
 	var per_giver := {}
 	var pairings := {}
 	for quest_id in Ch3.QUESTS:
@@ -105,7 +105,7 @@ func _init() -> void:
 		pairings[pairing] = quest_id
 	check(per_giver.size() == 12, "12 givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 9, "nine errands per resident: " + giver)
+		check(per_giver[giver] == 10, "ten errands per resident (tenth asks wave 28): " + giver)
 	var ninth_targets := {}
 	for quest_id in NINTH_ASKS:
 		var target: String = NINTH_ASKS[quest_id][1]
@@ -177,8 +177,9 @@ func _init() -> void:
 		var giver_source := source_of(str(Ch3.QUESTS[quest_id].giver))
 		var coins_before: int = flags.coins
 		var again: Dictionary = Ch3.converse(flags, giver_source)
-		check(not again.changed and flags.coins == coins_before,
-			"exactly-once, no tenth ask pressed: " + quest_id)
+		check(flags.coins == coins_before
+			and not str(again.line).contains(str(Ch3.QUESTS[quest_id].done)),
+			"exactly-once coins (tenth ask may now offer, wave 28): " + quest_id)
 	check(flags.keys() == save_keys, "no new save fields")
 	for key in flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch3_"),
@@ -246,14 +247,14 @@ func _init() -> void:
 	# Journal gathers the whole road: 573 errands, ninth asks
 	# listed under the lebellia family (108).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 573, "journal total 573, got %d" % totals.total)
+	check(totals.total == 614, "journal total 614, got %d" % totals.total)
 	var seen := {}
 	var lebellia_rows := 0
 	for row in Waymarks.entries({}):
 		seen[row.family + "/" + row.id] = true
 		if row.family == "lebellia":
 			lebellia_rows += 1
-	check(lebellia_rows == 108, "lebellia journal rows 108, got %d" % lebellia_rows)
+	check(lebellia_rows == 120, "lebellia journal rows 120, got %d" % lebellia_rows)
 	for quest_id in NINTH_ASKS:
 		check(seen.has("lebellia/" + quest_id),
 			"journal lists ninth ask: " + quest_id)

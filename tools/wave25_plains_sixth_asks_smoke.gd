@@ -188,7 +188,7 @@ func _initialize() -> void:
 	# Journal gathers the whole road: 540 errands, with the new
 	# rounds listed under their families.
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 573, "journal total 573, got %d" % totals.total)
+	check(totals.total == 614, "journal total 614, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries({}):
 		seen[row.family + "/" + row.id] = true

@@ -113,12 +113,12 @@ class WaysideGame:
 # below the real count would let a whole tier drop silently
 # while another module's growth masked it in the total.
 const MODULES := [
-	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 108, 12],
+	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 120, 12],
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 48, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 54, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 126, 21],
-	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 63, 9],
-	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 120, 20],
+	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 72, 9],
+	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 140, 20],
 ]
 var checks := 0
 var failures := 0
@@ -181,6 +181,13 @@ func seventh_quests(m) -> Dictionary:
 	var v = m.get("SEVENTH_QUESTS")
 	return v if v is Dictionary else {}
 
+# Eighth asks (wave 28): open-sky neighbours keep them in
+# EIGHTH_QUESTS with eighth_state()/ask8 keys, gated on the
+# seventh ask completing. Ring seventh asks ride SEVENTH_QUESTS.
+func eighth_quests(m) -> Dictionary:
+	var v = m.get("EIGHTH_QUESTS")
+	return v if v is Dictionary else {}
+
 func all_quests(m) -> Dictionary:
 	var merged: Dictionary = m.QUESTS.duplicate()
 	for quest_id in second_quests(m):
@@ -195,9 +202,13 @@ func all_quests(m) -> Dictionary:
 		merged[quest_id] = sixth_quests(m)[quest_id]
 	for quest_id in seventh_quests(m):
 		merged[quest_id] = seventh_quests(m)[quest_id]
+	for quest_id in eighth_quests(m):
+		merged[quest_id] = eighth_quests(m)[quest_id]
 	return merged
 
 func state_of(m, flags: Dictionary, quest_id: String) -> String:
+	if eighth_quests(m).has(quest_id):
+		return m.eighth_state(flags, quest_id)
 	if seventh_quests(m).has(quest_id):
 		return m.seventh_state(flags, quest_id)
 	if sixth_quests(m).has(quest_id):
@@ -213,6 +224,9 @@ func state_of(m, flags: Dictionary, quest_id: String) -> String:
 	return m.state(flags, quest_id)
 
 func keys_of(m, quest_id: String) -> Array:
+	if eighth_quests(m).has(quest_id):
+		return [m.eighth_ask_key(quest_id), m.eighth_met_key(quest_id),
+			m.eighth_done_key(quest_id)]
 	if seventh_quests(m).has(quest_id):
 		return [m.seventh_ask_key(quest_id), m.seventh_met_key(quest_id),
 			m.seventh_done_key(quest_id)]
@@ -350,7 +364,8 @@ func structural() -> void:
 		check(all_quests(m).size() == m.QUESTS.size()
 			+ second_quests(m).size() + third_quests(m).size()
 			+ fourth_quests(m).size() + fifth_quests(m).size()
-			+ sixth_quests(m).size() + seventh_quests(m).size(),
+			+ sixth_quests(m).size() + seventh_quests(m).size()
+			+ eighth_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],

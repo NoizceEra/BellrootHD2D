@@ -74,6 +74,8 @@ func _initialize() -> void:
 		"20 fifth errands, got %d" % Depth.FIFTH_QUESTS.size())
 	check(Depth.SIXTH_QUESTS.size() == 20,
 		"20 sixth errands, got %d" % Depth.SIXTH_QUESTS.size())
+	check(Depth.SEVENTH_QUESTS.size() == 20,
+		"20 seventh errands, got %d" % Depth.SEVENTH_QUESTS.size())
 	var ring_src := FileAccess.get_file_as_string(
 		"res://scripts/lebellia_ring_community.gd")
 	check(ring_src.contains("ring_resident_depth.gd"),
@@ -272,6 +274,10 @@ func _initialize() -> void:
 		expected_coins += int(Depth.SIXTH_QUESTS[quest_id].coins)
 		check(Depth.sixth_state(flags, quest_id) == "locked",
 			"sixth locked before testimony/fifth errand: " + quest_id)
+	for quest_id in Depth.SEVENTH_QUESTS:
+		expected_coins += int(Depth.SEVENTH_QUESTS[quest_id].coins)
+		check(Depth.seventh_state(flags, quest_id) == "locked",
+			"seventh locked before testimony/sixth errand: " + quest_id)
 	# After-gate spot check: a first talk records testimony only.
 	var gate := fresh_flags()
 	var gate_first: Dictionary = Depth.converse(gate, "crown_north:0")
@@ -443,6 +449,23 @@ func _initialize() -> void:
 			guard += 1
 		check(Depth.sixth_state(flags, quest_id) == "complete",
 			"sixth complete after return: " + quest_id)
+	# Seventh asks playthrough (wave 28): same bounded loop.
+	for quest_id in Depth.SEVENTH_QUESTS:
+		var quest: Dictionary = Depth.SEVENTH_QUESTS[quest_id]
+		var giver_src: String = source_of[quest.giver]
+		var target_src: String = source_of[quest.target]
+		check(Depth.seventh_state(flags, quest_id) != "locked",
+			"seventh chain gate open: " + quest_id)
+		var guard := 0
+		while Depth.seventh_state(flags, quest_id) != "complete" and guard < 16:
+			match Depth.seventh_state(flags, quest_id):
+				"seeking":
+					Depth.converse(flags, target_src)
+				_:
+					Depth.converse(flags, giver_src)
+			guard += 1
+		check(Depth.seventh_state(flags, quest_id) == "complete",
+			"seventh complete after return: " + quest_id)
 	# No double rewards: talking to every giver again changes
 	# neither coins nor state keys.
 	var coins_before := int(flags.coins)
@@ -459,8 +482,8 @@ func _initialize() -> void:
 	check(flags.testimonies.size() == 20, "20 testimonies recorded")
 	check(int(flags.coins) == expected_coins,
 		"coins granted exactly once: %d == %d" % [int(flags.coins), expected_coins])
-	check(flags.chests.size() == 360,
-		"360 ring_* state keys, got %d" % flags.chests.size())
+	check(flags.chests.size() == 420,
+		"420 ring_* state keys, got %d" % flags.chests.size())
 	for key in flags.chests:
 		check(str(key).begins_with("ring_ask_") or str(key).begins_with("ring_met_")
 			or str(key).begins_with("ring_done_")
@@ -473,7 +496,9 @@ func _initialize() -> void:
 			or str(key).begins_with("ring_ask5_") or str(key).begins_with("ring_met5_")
 			or str(key).begins_with("ring_done5_")
 			or str(key).begins_with("ring_ask6_") or str(key).begins_with("ring_met6_")
-			or str(key).begins_with("ring_done6_"),
+			or str(key).begins_with("ring_done6_")
+			or str(key).begins_with("ring_ask7_") or str(key).begins_with("ring_met7_")
+			or str(key).begins_with("ring_done7_"),
 			"state only flags.chests ring_* keys: " + str(key))
 	# Unknown source / old-save shapes are no-ops.
 	var noop: Dictionary = Depth.converse(flags, "crown_north:9")
