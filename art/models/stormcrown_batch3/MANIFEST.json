@@ -1,0 +1,271 @@
+{
+  "kit": "stormcrown_batch3",
+  "generator": "tools/build_stormcrown_batch3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "storm_jar_shelf",
+      "tris": 960,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.437,
+        2.125,
+        1.725
+      ],
+      "aabb_min_godot": [
+        -1.219,
+        0.0,
+        -0.9
+      ],
+      "bytes": 46564,
+      "description": "Storm jar shelf: three-shelf darkwood stand under a slate cap holding eight sealed keepsake jars of plain coloured glass with cloud puffs inside (no charge or energy claim), lit lantern and drip puddle beside it",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 95524
+    },
+    {
+      "id": "puddle_mirror_basin",
+      "tris": 570,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.557,
+        0.85,
+        1.84
+      ],
+      "aabb_min_godot": [
+        -1.267,
+        0.0,
+        -0.984
+      ],
+      "bytes": 28984,
+      "description": "Puddle mirror basin: round stone basin of still puddle water reflecting a cloud puff and amber light, ripple ring, rim stones, reeds and a lit lantern",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 58344
+    },
+    {
+      "id": "anemometer_cup_post",
+      "tris": 614,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.437,
+        2.55,
+        1.734
+      ],
+      "aabb_min_godot": [
+        -1.219,
+        0.0,
+        -0.9
+      ],
+      "bytes": 29128,
+      "description": "Anemometer cup post: darkwood post with three coloured wind cups on brass arms, blank tally dial with ticks only (nothing written), lit lantern and puddle",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 59484
+    },
+    {
+      "id": "kite_spool_bench",
+      "tris": 696,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.73,
+        2.4,
+        1.901
+      ],
+      "aabb_min_godot": [
+        -1.365,
+        0.0,
+        -1.0
+      ],
+      "bytes": 32368,
+      "description": "Kite spool bench: bench with one big cream string spool in a frame, string running up to a small rose kite aloft, two spare spools and a lit lantern",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 65148
+    },
+    {
+      "id": "chorling_rain_perch",
+      "tris": 662,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.535,
+        2.17,
+        1.813
+      ],
+      "aabb_min_godot": [
+        -1.267,
+        0.0,
+        -0.95
+      ],
+      "bytes": 32536,
+      "description": "Chorling rain perch: open branch with a teal leaf-umbrella canopy over an open swing perch and nest bowl with warm song-light (never caged, no door, no bars), rain beads dripping, lit lantern below",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 66376
+    },
+    {
+      "id": "boot_wash_trough",
+      "tris": 600,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.632,
+        1.297,
+        1.882
+      ],
+      "aabb_min_godot": [
+        -1.316,
+        0.0,
+        -0.95
+      ],
+      "bytes": 29164,
+      "description": "Boot wash trough: wooden trough of wash water with a copper hand pump streaming in, scrub brushes on the rim, clean teal boots beside it, lit lantern and puddle",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 59484
+    },
+    {
+      "id": "barometer_kiosk",
+      "tris": 768,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.437,
+        2.08,
+        1.905
+      ],
+      "aabb_min_godot": [
+        -1.219,
+        0.0,
+        -1.08
+      ],
+      "bytes": 35808,
+      "description": "Barometer kiosk: roofed board with a brass-rimmed blank dial (ticks and needle only, nothing written), glass tube beside it, bunting, lit lantern and puddle",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 72900
+    },
+    {
+      "id": "storm_flag_gate",
+      "tris": 956,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.984,
+        2.31,
+        1.901
+      ],
+      "aabb_min_godot": [
+        -1.474,
+        0.0,
+        -1.0
+      ],
+      "bytes": 45808,
+      "description": "Storm flag gate: two darkwood posts with teal and rose pennants and double bunting strings over a stepping-stone path, lit lanterns both sides",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 93720
+    },
+    {
+      "id": "cloud_wool_cart",
+      "tris": 724,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.775,
+        1.976,
+        1.914
+      ],
+      "aabb_min_godot": [
+        -1.365,
+        0.0,
+        -1.0
+      ],
+      "bytes": 36136,
+      "description": "Cloud wool cart: wooden hand cart heaped with soft cloud-wool puffs, spoked wheels, handles and a lit lantern on a pole",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 73764
+    },
+    {
+      "id": "hailstone_sorting_table",
+      "tris": 772,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.646,
+        1.19,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.316,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 41368,
+      "description": "Hailstone sorting table: work table with three bowls of pale hailstones sorted by size, blank tally slate, brass scoop, basket of sorted stones and a lit lantern",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 84488
+    },
+    {
+      "id": "wind_ribbon_fence",
+      "tris": 968,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        3.12,
+        1.48,
+        1.806
+      ],
+      "aabb_min_godot": [
+        -1.462,
+        0.0,
+        -0.95
+      ],
+      "bytes": 48772,
+      "description": "Wind ribbon fence: four-post fence with six coloured ribbons streaming sideways in the wind, lit lantern and puddle in front",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 99800
+    },
+    {
+      "id": "thunder_tea_cart",
+      "tris": 1014,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch3Vertex"
+      ],
+      "size_m": [
+        2.736,
+        2.17,
+        1.901
+      ],
+      "aabb_min_godot": [
+        -1.365,
+        0.0,
+        -1.0
+      ],
+      "bytes": 47116,
+      "description": "Thunder tea cart: teal tea cart under a rose canopy with a copper kettle, two steaming cups, teapot jar, bunting and a lit cart lantern (the chapter ends on a light)",
+      "kit": "stormcrown_batch3",
+      "bytes_before_pack": 96008
+    }
+  ]
+}
