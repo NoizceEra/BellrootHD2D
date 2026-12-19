@@ -9,6 +9,10 @@
 // moderation evidence or moderation dashboard yet.
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const CHANNELS=new Set(["world","nearby","party","whisper"]);
+// Proximity emotes: fixed allowlist, server-authored verb phrase (clients
+// send only the id, never text, so nothing can be injected). Delivered to
+// peers within nearby range (22) plus the sender echo; never in history.
+const EMOTES={wave:"waves",bow:"bows",cheer:"cheers",clap:"claps",laugh:"laughs",dance:"dances among the roots",sit:"sits down to rest",thank:"offers thanks"};
 const REASONS=new Set(["spam","harassment","abuse","other"]);
 const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
 function sanitizeMessage(input){
@@ -55,6 +59,31 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    reports.push({source_id:peer.id,target_id:msg.target_id,reason:msg.reason,at:now});
    if(reports.length>100)reports.shift();
    send(ws,{type:"chat_report_ack",target_id:msg.target_id});
+   return true;
+  }
+  if(msg.type==="emote"){
+   const verb=typeof msg.emote==="string"&&Object.hasOwn(EMOTES,msg.emote)?EMOTES[msg.emote]:undefined;
+   if(!verb){send(ws,{type:"error",code:"invalid_emote"});return true}
+   // Optional target must be online, in nearby range and receivable;
+   // refused before the cooldown is spent, like whisper_unavailable.
+   let target=null;
+   if(msg.target_id!==undefined){
+    if(typeof msg.target_id!=="string"||msg.target_id===peer.id){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
+    for(const other of peers.values())if(other.joined&&other.id===msg.target_id){target=other;break}
+    if(!target||!canReceive(target)||!near(peer,target,22)){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
+   }
+   const now=clock();
+   const dedupeChannel="emote:"+msg.emote+(target?":"+target.id:"");
+   if(isDuplicateChat(peer.recentChats,dedupeChannel,verb,now)){send(ws,{type:"error",code:"chat_duplicate"});return true}
+   if(now-(peer.lastChatAt||0)<COOLDOWN_MS){send(ws,{type:"error",code:"chat_cooldown"});return true}
+   peer.lastChatAt=now;
+   rememberChat(peer.recentChats||=[],dedupeChannel,verb,now);
+   const event={type:"emote",emote:msg.emote,id:peer.id,name:peer.name,text:verb,at:now};
+   if(target){event.target_id=target.id;event.target_name=target.name}
+   for(const [otherWs,other]of peers){
+    if(other!==peer&&(!canReceive(other)||filtered(other,peer)||!near(peer,other,22)))continue;
+    send(otherWs,event);
+   }
    return true;
   }
   if(msg.type!=="chat")return false;
@@ -105,4 +134,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  }
  return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
 }
-module.exports={createWorldSocial,sanitizeMessage};
+module.exports={createWorldSocial,sanitizeMessage,EMOTES};
