@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45792,
   "kit_avg_tris_max": 907,
   "kit_glb_count_min": 701,
-  "smoke_file_count_min": 465,
+  "smoke_file_count_min": 466,
   "total_glb_count_min": 1258
  },
  "budgets": {
@@ -530,6 +530,13 @@
    "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared ~27%/120%, placement 100%",
    "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 465 smoke files, ratchet holds",
    "wave": "mp/social-proximity-wave5"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "MMORPG/social: offline mail + guild presence (mail_v1/guild_presence_v1) \u2014 letters to offline known handles in a bounded in-memory store (20/inbox, 280 chars, 14-day expiry, mute/block silent, shared cooldown+dedupe, unread notice on login, /mail list|read|delete|send, never in chat history); guild roster online/offline+last-seen in social_state and /guild roster, login/logout broadcast to online guildmates only, show_presence opt-out honoured. Read-only repository directory queries, no schema/save/protocol break. Node mail 8/8, social set 48/48, mail_presence smoke 37/0, whisper 18/0, emote 10/0, check-only clean.",
+   "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared ~28%/120%, placement 100%",
+   "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 466 smoke files, ratchet holds",
+   "wave": "mp/offline-mail-guild-presence"
   }
  ],
  "main_at_seed": "cba07ca",

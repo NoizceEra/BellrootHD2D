@@ -2,8 +2,10 @@
 const {randomUUID}=require("node:crypto");
 const {sanitizeMessage}=require("./world_social");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
+const {createMailPresence}=require("./world_mail");
 function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
+ const mailPresence=createMailPresence({send,everyone,clock,directory:social||null});
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
  async function snapshot(ws,p){
@@ -15,17 +17,23 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null};
   });
   const housing=typeof social.homeState==="function"?await social.homeState(account,character):{available:false};
+  let guild=state.guild;
+  if(guild&&typeof social.guildRoster==="function"){
+   const roster=await social.guildRoster(account);
+   if(roster)guild={...guild,members:mailPresence.rosterView(roster,account).members};
+  }
   if(everyone.get(ws)!==p||p.accountId!==account||p.characterId!==character||(p.selectionEpoch||0)!==epoch)return;
-  send(ws,{type:"social_state",...state,friends,housing});
+  send(ws,{type:"social_state",...state,friends,housing,guild});
  }
  function error(ws,code){send(ws,{type:"error",code})}
  async function handle(ws,p,msg){
-  if(!["social_get","social_action","social_guild_chat"].includes(msg.type))return false;
+  if(!["social_get","social_action","social_guild_chat","mail_send","mail_list","mail_read","mail_delete","guild_presence"].includes(msg.type))return false;
   if(!social||!usable(p)){error(ws,"social_account_required");return true}
   if(p.socialBusy||clock()-(p.lastSocial||0)<600){error(ws,"social_cooldown");return true}
   p.socialBusy=true;p.lastSocial=clock();
   try{
    if(msg.type==="social_get"){await snapshot(ws,p);return true}
+   if(msg.type.startsWith("mail_")||msg.type==="guild_presence"){await mailPresence.handle(ws,p,msg);return true}
    if(msg.type==="social_guild_chat"){
     const content=sanitizeMessage(msg.text);
     if(!content)throw Error("invalid_chat");
@@ -69,7 +77,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    if(onMutate)onMutate(p,action);
    await snapshot(ws,p);
    send(ws,{type:"social_notice",notice:"Social records updated."});
-  }catch(e){error(ws,/^(social_|guild_|invalid_chat$|chat_cooldown$|chat_duplicate$)/.test(e.message)?e.message:"social_storage_unavailable")}
+  }catch(e){error(ws,/^(social_|guild_|mail_|invalid_chat$|invalid_mail$|chat_cooldown$|chat_duplicate$)/.test(e.message)?e.message:"social_storage_unavailable")}
   finally{p.socialBusy=false}
   return true;
  }
@@ -81,6 +89,10 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
   if(online(t.target)?.[1]!==target[1])return null;
   travel.delete(ticket);return target[1].inst.key;
  }
- return {handle,snapshot,redeem};
+ // Login/logout hooks for mail delivery + guild presence broadcast;
+ // fire-and-forget from world_presence, never block join/close on them.
+ const presenceJoin=(ws,p)=>{if(p.socialEnabled)void mailPresence.onJoin(ws,p).catch(()=>{})};
+ const presenceLeave=p=>{void mailPresence.onLeave(p).catch(()=>{})};
+ return {handle,snapshot,redeem,presenceJoin,presenceLeave};
 }
 module.exports={createSocialController};
