@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45792,
   "kit_avg_tris_max": 907,
   "kit_glb_count_min": 701,
-  "smoke_file_count_min": 467,
+  "smoke_file_count_min": 469,
   "total_glb_count_min": 1258
  },
  "budgets": {
@@ -551,6 +551,13 @@
    "lowest_dimension": "draw calls (roots/orchard hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
    "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 468 smoke files, ratchet holds",
    "wave": "mp/durable-mail (general wave 7 slice B)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Chapter V open-sky neighbours (Ch V ~65%): 9 new residents placed by the fox camp, owl lookout, lantern-road milestone, Open Sky bridgehead, courier station, signal tower and Eastern Waystation camp, converse->testimony (VOICES 164->173), 9 after-gated errands crossing Great Plains frontier<->Windgrass Reach, flags.chests ch5os_ keys only. Locked by tools/ch5_open_sky_neighbours_smoke.gd (512/0); smoke floor 467->469 (incl. #335 smoke).",
+   "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
+   "metrics": "ratchet holds, 469 smoke files, 701 kit avg 44.7KB/907 tris, 1258 GLBs, colour 0",
+   "wave": "dev/ch5-open-sky-neighbours (general wave 7 slice A)"
   }
  ],
  "main_at_seed": "cba07ca",

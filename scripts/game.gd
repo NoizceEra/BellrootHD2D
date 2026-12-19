@@ -1037,11 +1037,49 @@ func plains_civic_interact()->bool:
 			hud.show_dialog(action.name,civic_line)
 	return true
 
+## Solo-only neighbour talk for the Chapter V open-sky residents
+## (ch5_open_sky_neighbours), mirroring annex_vault_accord_talk:
+## shared sessions see the greeting only, state changes save or
+## roll back whole. Positions are clear of every story prompt, so
+## this never shadows a site, shrine, bench or travel gate.
+func open_sky_neighbour_id()->String:
+	if not started or not is_instance_valid(player) or not player.alive or in_combat() or dungeon.inside():return ""
+	var depth=preload("res://scripts/ch5_open_sky_neighbours.gd")
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	var wind=load("res://scripts/underroot/windgrass_story.gd")
+	if plains_allowed() and plains.holds(player.global_position):
+		return depth.nearby(plains.ID,player.global_position-plains.CENTER)
+	if windgrass_allowed() and wind.holds(player.global_position):
+		return depth.nearby(wind.ID,player.global_position-wind.CENTER)
+	return ""
+
+func open_sky_talk()->bool:
+	var resident_id:=open_sky_neighbour_id()
+	if resident_id=="":return false
+	var depth=preload("res://scripts/ch5_open_sky_neighbours.gd")
+	var resident:Dictionary=depth.RESIDENTS[resident_id]
+	var line:String=resident.name+" — "+resident.role+": "+resident.speech
+	if not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())):
+		var before:Dictionary=flags.duplicate(true)
+		var result:Dictionary=depth.converse(flags,resident_id)
+		if result.changed:
+			if not save_game():
+				flags=before
+				hud.toast("The conversation could not be saved.")
+			else:
+				if result.testimony:
+					sfx.play("quest")
+					hud.toast("An oral history was recorded in your journal")
+				if str(result.line)!="":line+=" "+str(result.line)
+	hud.show_dialog(resident.name,line)
+	return true
+
 func plains_interact()->bool:
 	if plains_road_interact():return true
 	if plains_civic_interact():return true
 	if exterior_service_interact():return true
 	if windgrass_interact():return true
+	if open_sky_talk():return true
 	var plains=load("res://scripts/underroot/great_plains_story.gd")
 	var pos:Vector3=player.global_position
 	if not plains.holds(pos):
@@ -2600,12 +2638,16 @@ func nearby_prompt() -> String:
 				if player.global_position.distance_to(wind.ARRIVAL)<=1.8:return "[E]  Return to Outer Watch"
 				var contact:String=wind.at_site(player.global_position)
 				if contact!="":return "[E]  Speak to "+preload("res://scripts/underroot/plains_chapter.gd").speaker(contact)
+				var neighbour:String=open_sky_neighbour_id()
+				if neighbour!="":return "[E]  Speak to "+str(preload("res://scripts/ch5_open_sky_neighbours.gd").RESIDENTS[neighbour].name)
 				return ""
 		if player.global_position.distance_to(plains.VAULT_EXIT)<=1.8:return "[E]  Beyond the World Tree"
 		if plains.holds(player.global_position):
 			if player.global_position.distance_to(plains.ARRIVAL)<=1.8:return "[E]  Return to Lantern Vault"
 			var site:String=plains.at_site(player.global_position)
 			if site!="":return "[E]  Speak to "+preload("res://scripts/underroot/plains_chapter.gd").speaker(site)
+			var neighbour:String=open_sky_neighbour_id()
+			if neighbour!="":return "[E]  Speak to "+str(preload("res://scripts/ch5_open_sky_neighbours.gd").RESIDENTS[neighbour].name)
 			# No plains site here: fall through so Chapter V story
 			# beats and companion recruiting (Rowan) can prompt.
 	var lead:=navigator_lead()

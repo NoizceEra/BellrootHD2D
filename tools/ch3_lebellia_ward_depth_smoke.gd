@@ -41,7 +41,7 @@ func _init() -> void:
 		check(Lore.VOICES.has(voice_id), "voice exists: " + voice_id)
 		check(str(Lore.voice(voice_id)[1]).contains(str(row[3]).split(" ")[0]),
 			"voice names resident: " + voice_id)
-	check(Lore.VOICES.size() == 147, "VOICES 141 -> 147")
+	check(Lore.VOICES.size() >= 147, "VOICES 141 -> 147+")
 	# One errand per resident, targets are other ward residents,
 	# rewards are real items, dialogue ends on light, no mystery.
 	check(Depth.QUESTS.size() == 12, "12 ward errands")
