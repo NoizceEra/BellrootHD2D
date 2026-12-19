@@ -145,6 +145,13 @@ var guild_motd_enabled := false # guild_motd_v1: guild message of the day (/motd
 var guild_events_enabled := false # guild_events_v1: guild event board (/events, /event post|cancel|rsvp)
 var guild_event_remind_enabled := false # guild_event_remind_v1: /event remind N pings signed-up guildmates (poster/officer)
 var guild_event_ids: Array = [] # board ids from last /events list, for /event cancel|rsvp N
+# Event board search (client-only, session-only, guild_events_filter_v1):
+# the query from "/events <word>" is kept locally, never sent — the same
+# guild_events list packet goes out and already-received events are
+# narrowed on render, keeping their original numbers so /event
+# rsvp|remind|cancel N still points at the same event. Consumed by the
+# list it was typed for, so a later plain /events is never filtered.
+var guild_event_filter_query := ""
 var who_enabled := false # who_v1: /who server-wide online list (guests too)
 var who_names: Dictionary = {} # id -> name from last /who, for /w resolution only
 var lfg_enabled := false # lfg_v1: /lfg looking-for-group board (guests too, in-memory server-side)
@@ -672,6 +679,24 @@ func _parse_mail_command(message: String) -> Dictionary:
 		return {"action": "usage"}
 	return {}
 
+# One event against the board search. "mine" matches events you are
+# signed up for; anything else is a case-insensitive substring of
+# title, when, note, poster, or a going name. The event id is never
+# matched or shown, so a search cannot probe hidden identifiers.
+static func guild_event_matches(ev: Dictionary, query: String) -> bool:
+	var q := query.strip_edges().to_lower()
+	if q.is_empty():
+		return true
+	if q == "mine":
+		return bool(ev.get("rsvped", false))
+	for field in ["title", "when", "note", "by"]:
+		if str(ev.get(field, "")).to_lower().contains(q):
+			return true
+	for name in ev.get("rsvps", []):
+		if str(name).to_lower().contains(q):
+			return true
+	return false
+
 func _submit_chat(channel: String, message: String) -> void:
 	if message == "/field":
 		if living_enabled:
@@ -727,7 +752,8 @@ func _submit_chat(channel: String, message: String) -> void:
 			if is_instance_valid(chat_ui): chat_ui.show_notice("The guild event board needs a verified account and a newer shared-world server.")
 			return
 		var rest := message.trim_prefix("/events").trim_prefix("/event").strip_edges()
-		if rest.is_empty() or rest == "list":
+		if rest.is_empty() or rest == "list" or rest.begins_with("list "):
+			guild_event_filter_query = rest.trim_prefix("list").strip_edges().substr(0, 40)
 			_send({"type":"guild_events","action":"list"})
 		elif rest.begins_with("post "):
 			var parts := rest.trim_prefix("post ").split("|")
@@ -745,8 +771,11 @@ func _submit_chat(channel: String, message: String) -> void:
 				chat_ui.show_notice("No event #%d in your last /events list — run /events first" % (index + 1))
 			else:
 				_send({"type":"guild_events","action":verb,"id":int(guild_event_ids[index])})
+		elif rest in ["post", "cancel", "rsvp", "remind"]:
+			chat_ui.show_notice("Guild events: /events [word|mine], /event post Title | when | note, /event rsvp N, /event remind N, /event cancel N")
 		else:
-			chat_ui.show_notice("Guild events: /events, /event post Title | when | note, /event rsvp N, /event remind N, /event cancel N")
+			guild_event_filter_query = rest.substr(0, 40)
+			_send({"type":"guild_events","action":"list"})
 		return
 	var mail_command := _parse_mail_command(message)
 	if not mail_command.is_empty():
@@ -1332,6 +1361,7 @@ func _clear() -> void:
 	guild_events_enabled = false
 	guild_event_remind_enabled = false
 	guild_event_ids = []
+	guild_event_filter_query = ""
 	who_enabled = false
 	who_names.clear()
 	lfg_enabled = false
@@ -2245,10 +2275,21 @@ func _receive(data: Dictionary) -> void:
 			for ev0 in board:
 				if ev0 is Dictionary: guild_event_ids.append(int(ev0.get("id", 0)))
 			if chat_ui != null and is_instance_valid(chat_ui):
+				var query := guild_event_filter_query
+				guild_event_filter_query = ""
 				if board.is_empty():
 					chat_ui.show_notice("No guild events posted — add one with /event post Title | when | note")
 				else:
-					chat_ui.show_notice("Guild events (%s):" % str(data.get("name", "your guild")))
+					var shown := 0
+					for ev0 in board:
+						if ev0 is Dictionary and guild_event_matches(ev0, query):
+							shown += 1
+					if query.strip_edges().is_empty():
+						chat_ui.show_notice("Guild events (%s):" % str(data.get("name", "your guild")))
+					else:
+						chat_ui.show_notice("Guild events (%s, %d of %d matching \"%s\") — numbers unchanged:" % [str(data.get("name", "your guild")), shown, board.size(), query.strip_edges()])
+						if shown == 0:
+							chat_ui.show_notice("No guild events match — /events shows the whole board.")
 					for i in board.size():
 						var ev: Dictionary = board[i]
 						var line := "%d. %s — %s (by %s)" % [i + 1, str(ev.get("title", "")), str(ev.get("when", "")), str(ev.get("by", ""))]
@@ -2259,7 +2300,8 @@ func _receive(data: Dictionary) -> void:
 						line += " · /event rsvp %d" % (i + 1)
 						if bool(ev.get("can_remind", false)) and guild_event_remind_enabled: line += ", /event remind %d" % (i + 1)
 						if bool(ev.get("can_cancel", false)): line += ", /event cancel %d" % (i + 1)
-						chat_ui.show_notice(line)
+						if guild_event_matches(ev, query):
+							chat_ui.show_notice(line)
 		"guild_event_reminder":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Guild event reminder: %s — %s (from %s). You are signed up; /events shows the board." % [str(data.get("title", "")), str(data.get("when", "")), str(data.get("by", ""))])
