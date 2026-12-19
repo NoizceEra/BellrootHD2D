@@ -19,6 +19,8 @@ var confirm_until:=0
 var add_friend_button:Button
 var create_guild_button:Button
 var block_button:Button
+var ignore_button:Button
+var ignore_enabled:=false
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	show_section("homes",false)
@@ -96,6 +98,7 @@ func _ready() -> void:
 	add_friend_button = _button(tools, "Add friend", func(): _act("friend_request", {"handle":entry.text.strip_edges()}))
 	create_guild_button = _button(tools, "Create guild", func(): _act("guild_create", {"name":entry.text.strip_edges()}))
 	block_button = _button(tools, "Block", func(): _act("block", {"handle":entry.text.strip_edges()}))
+	ignore_button = _button(tools, "Ignore", func(): _act("mute", {"handle":entry.text.strip_edges()}))
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(300, 145)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -123,10 +126,10 @@ func _button(parent: Node, label: String, callback: Callable) -> Button:
 	return b
 
 func _act(action: String, extra: Dictionary = {}) -> void:
-	if action in ["friend_request","guild_create","block","guild_invite","home_view"] and str(extra.get("handle",extra.get("name",""))).strip_edges().is_empty():
+	if action in ["friend_request","guild_create","block","mute","guild_invite","home_view"] and str(extra.get("handle",extra.get("name",""))).strip_edges().is_empty():
 		notice("Enter a character handle or guild name first.")
 		return
-	if action in ["block","friend_remove","guild_leave","guild_kick","guild_transfer"] and (pending_action != {"action":action,"extra":extra} or Time.get_ticks_msec()>confirm_until):
+	if action in ["block","mute","friend_remove","guild_leave","guild_kick","guild_transfer"] and (pending_action != {"action":action,"extra":extra} or Time.get_ticks_msec()>confirm_until):
 		pending_action={"action":action,"extra":extra.duplicate(true)}
 		confirm_until=Time.get_ticks_msec()+8000
 		notice("Press the same action again to confirm: "+action.replace("_"," "))
@@ -205,6 +208,7 @@ func apply_state(data: Dictionary) -> void:
 	var previous_scroll:=scroll.scroll_vertical
 	add_friend_button.visible=section=="friends"
 	block_button.visible=section=="friends"
+	ignore_button.visible=section=="friends" and ignore_enabled
 	create_guild_button.visible=section=="guild" and not state.get("guild") is Dictionary
 	for key in section_buttons:
 		section_buttons[key].disabled=key==section
@@ -216,23 +220,48 @@ func apply_state(data: Dictionary) -> void:
 		_button(body, "Accept rendezvous", func(): _act("meet_accept",{"invite_id":pending_meet}); pending_meet=""; apply_state(state))
 		_button(body, "Dismiss", func(): pending_meet=""; apply_state(state))
 	if section=="friends":
-		_label("FRIENDS")
+		var friend_rows: Array = state.get("friends",[])
+		var online_count := friend_rows.filter(func(f): return f is Dictionary and str(f.get("status",""))=="friend" and bool(f.get("online",false))).size()
+		_label("FRIENDS (%d online)" % online_count)
 		var visible_to_friends := bool(state.get("show_presence",true))
 		_button(body, "Presence: "+("Visible" if visible_to_friends else "Hidden"), func(): _act("privacy",{"enabled":not visible_to_friends}))
-		for f in state.get("friends",[]):
+		if friend_rows.is_empty():
+			_label("No friends yet — enter a character handle above and choose Add friend.")
+		for f in friend_rows:
 			var handle := str(f.get("handle",""))
 			var kind := str(f.get("status",""))
 			if kind == "friend" and f.has("online"):
-				_presence_row(handle+" / "+(str(f.get("region")) if f.get("online",false) else "offline"), bool(f.get("online",false)))
+				var is_online := bool(f.get("online",false))
+				var seen := ""
+				if not is_online and f.get("last_seen") != null:
+					seen = " / " + last_seen_text(int(f.last_seen), int(Time.get_unix_time_from_system() * 1000.0))
+				_presence_row(handle+" / "+(str(f.get("region")) if is_online else "offline"+seen), is_online)
+			elif kind == "incoming":
+				_label(handle+" / wants to be friends")
+			elif kind == "outgoing":
+				_label(handle+" / request sent")
 			else:
 				_label(handle+" / "+(str(f.get("region")) if f.get("online",false) else kind))
 			var r := _row()
 			if kind == "incoming":
 				_button(r,"Accept",func(): _act("friend_accept",{"handle":handle}))
 			if kind == "friend" and f.get("online",false):
+				_button(r,"Whisper",func(): requested.emit({"type":"_whisper_arm","handle":handle}))
 				_button(r,"Meet",func(): _act("friend_meet",{"handle":handle}))
 			_button(r,"Remove",func(): _act("friend_remove",{"handle":handle}))
-		for handle_value in state.get("blocks",[]):
+		if ignore_enabled:
+			_label("IGNORED")
+			var ignored: Array = state.get("mutes",[])
+			if ignored.is_empty():
+				_label("Nobody ignored. Ignoring hides their chat, whispers, letters and presence from you; they are not told.")
+			for handle_value in ignored:
+				var handle := str(handle_value)
+				_button(body,"Unignore "+handle,func(): _act("unmute",{"handle":handle}))
+		_label("BLOCKED")
+		var blocked_rows: Array = state.get("blocks",[])
+		if blocked_rows.is_empty():
+			_label("Nobody blocked.")
+		for handle_value in blocked_rows:
 			var handle := str(handle_value)
 			_button(body,"Unblock "+handle,func(): _act("unblock",{"handle":handle}))
 	if section=="homes":

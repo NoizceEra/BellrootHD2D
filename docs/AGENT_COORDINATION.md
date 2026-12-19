@@ -984,3 +984,28 @@ lookup is now server-wide, so listed players are actually reachable.
 Node social set 61/61 (new world_who 5), who_online_smoke, mail_presence
 + whisper/emote smokes, check-only clean. No save/schema change.
 Next MP: friends/ignore UI depth, LFG, two-browser after [deploy].
+
+## MP friends/ignore UI 2026-12-19 (mp/friends-ignore-ui-w10, general wave 10 slice B)
+Ember-cover MMORPG slice. Audit: friends backend + panel already existed
+(request/accept/remove/meet, presence dots + region, show_presence toggle,
+block/unblock list) and mute/block already filtered chat/whisper/mail/who
+server-side; missing were any ignore list (mute was /mute-nearby only, no
+way to see or undo it), friend last-seen, and friendly social errors
+(raw codes were shown). New friends_ignore_v1 (capability-gated):
+social_action mute/unmute by handle, online or offline, server-
+authoritative over the existing account mute (durable via schema 012
+when applied, session ignore + recipient-side filter otherwise; /mute
+records into the same list, refresh preserves session ignores);
+social_state gains mutes/mutes_available (handles only, deduped, cap
+100) and friend last_seen (accepted + share_presence + offline only,
+opt-out stays simply offline). Panel: FRIENDS (n online), last-seen
+rows, friendly incoming/outgoing labels, Whisper arm for online
+friends, IGNORED + BLOCKED sections with empty states, Ignore-by-name
+two-press confirm; /ignore + /unignore commands; all social/guild
+errors friendly, no raw codes. No save/schema/protocol break (additive
+fields + gated feature). Node full suite 377 pass / 1 pre-existing
+cloudgrove movement failure / 2 skipped (new world_friends_ignore 4);
+friends_ignore_smoke 31/0, m32/mail_presence 56/0/who 17/0/whisper
+18/0/emote 10/0, check-only clean, ratchet holds (smokes 478->479).
+Next MP: LFG, two-browser after deploy; apply schema 012 in prod to
+make ignores durable.

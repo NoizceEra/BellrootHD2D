@@ -34,7 +34,7 @@ func _run() -> void:
 	world._receive({"type":"social_state","show_presence":true,"friends":[{"handle":"Fern","status":"incoming","online":false}],"guild":{"name":"Root Guild","role":"owner","renown":9,"members":[{"handle":"Moss","role":"owner"}]},"blocks":[],"invites":[]})
 	# The panel is tabbed (friends/guild/homes): each section renders only
 	# its own rows, so walk the tabs instead of expecting one combined list.
-	if not _check(ui.panel.visible and ui.section=="friends" and "Fern / incoming" in _labels(ui),"friend rows"):
+	if not _check(ui.panel.visible and ui.section=="friends" and "Fern / wants to be friends" in _labels(ui),"friend rows"):
 		return
 	var accept: Button = _find_button(ui,"Accept")
 	if not _check(accept!=null,"friend consent control"):

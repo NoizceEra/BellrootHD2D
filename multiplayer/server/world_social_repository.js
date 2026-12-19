@@ -155,7 +155,11 @@ function createSocialRepository(pool,tx){
    guild={...g,festival:await guildFestival(g.guild_id),activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
   }
   const invites=await rows(pool,"SELECT i.guild_id,g.name FROM social_guild_invites i JOIN social_guilds g ON g.guild_id=i.guild_id WHERE i.account_id=$1 AND i.expires_at>now()",[account]);
-  return {show_presence:prefs?.show_presence!==false,friends,blocks:await Promise.all(blocks.map(b=>handleFor(pool,b.blocked))),guild,invites};
+  // Ignore list (account mutes) as public handles only; empty until schema
+  // 012 is applied, when the controller unions in this session's ignores.
+  const mutes_available=await mutesReady();
+  const mutes=mutes_available?await muteHandles(account):[];
+  return {show_presence:prefs?.show_presence!==false,friends,blocks:await Promise.all(blocks.map(b=>handleFor(pool,b.blocked))),mutes,mutes_available,guild,invites};
  }
  async function mutate(actor,action,data={}){
   return tx(async c=>{
@@ -278,6 +282,22 @@ function createSocialRepository(pool,tx){
   await pool.query("INSERT INTO social_mutes(muter,muted) VALUES($1,$2) ON CONFLICT DO NOTHING",[actor,other]);
   return true;
  }
+ // Ignore list for the friends panel: public handles, sorted, bounded.
+ async function muteHandles(actor){
+  if(!await mutesReady())return [];
+  const list=await rows(pool,"SELECT muted FROM social_mutes WHERE muter=$1 LIMIT $2",[actor,MAX_MUTES]);
+  return (await Promise.all(list.map(r=>handleFor(pool,r.muted)))).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+ }
+ // Ignore/unignore by character handle (works while they are offline).
+ // Resolves like every other social target: malformed, unknown and self
+ // handles fail the same friendly way, and no account id reaches the wire
+ // (the controller strips it). persisted=false means schema 012 is not
+ // applied yet and the caller keeps the ignore for this session only.
+ async function setMuteByHandle(actor,handle,muted){
+  const other=await target(pool,handle,actor);
+  const persisted=await setMute(actor,other,muted!==false);
+  return {account_id:other,handle:await handleFor(pool,other),persisted};
+ }
  async function canMeet(actor,handle){
   const other=await target(pool,handle,actor),f=await link(pool,actor,other);
   const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[other]);
@@ -383,6 +403,6 @@ function createSocialRepository(pool,tx){
   if(!gone)return null;
   return count(pool,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[account]);
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete};
 }
 module.exports={createSocialRepository,festivalWindow};

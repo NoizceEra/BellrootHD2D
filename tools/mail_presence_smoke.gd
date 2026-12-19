@@ -140,7 +140,7 @@ func _run() -> void:
 		stack.append_array(node2.get_children())
 	_check(texts.any(func(l): return l == "Fern / chimecross"), "online friend dotted with region")
 	_check(texts.any(func(l): return l == "Moss / offline"), "offline friend dotted")
-	_check(texts.any(func(l): return l == "Reed / incoming"), "incoming request plain")
+	_check(texts.any(func(l): return l == "Reed / wants to be friends"), "incoming request plain")
 	# Friendly last-seen buckets.
 	var SocialUI = preload("res://scripts/world_social_ui.gd")
 	_check(SocialUI.last_seen_text(now_ms - 30000, now_ms) == "last seen just now", "last-seen just now")

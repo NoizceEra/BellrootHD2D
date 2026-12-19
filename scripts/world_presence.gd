@@ -74,6 +74,7 @@ var marketplace_enabled:=false
 var lebellia_calendar:Dictionary={}
 var social_ui: CanvasLayer
 var social_enabled := false
+var ignore_enabled := false # friends_ignore_v1: ignore list in the friends panel
 var housing_enabled:=false
 var guild_hall_enabled:=false
 var housing_pending:=false
@@ -771,6 +772,17 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		_send({"type":"chat_mute","target_id":target_id,"muted":not unmute})
 		return
+	if message.begins_with("/ignore ") or message.begins_with("/unignore "):
+		var unignore := message.begins_with("/unignore ")
+		var ignore_name := message.trim_prefix("/unignore " if unignore else "/ignore ").strip_edges()
+		if ignore_name.is_empty() or ignore_name.contains(" "):
+			chat_ui.show_notice("Use /ignore Name or /unignore Name — it works even while they are offline")
+			return
+		if not ignore_enabled:
+			chat_ui.show_notice("The ignore list needs a verified account on a newer shared-world server — /mute Name still works nearby")
+			return
+		_send({"type":"social_action","action":"unmute" if unignore else "mute","handle":ignore_name})
+		return
 	if message.begins_with("/report "):
 		var parts := message.split(" ", false)
 		if parts.size() != 3 or not (parts[2] in ["spam","harassment","abuse","other"]):
@@ -886,10 +898,15 @@ func _attach_social() -> void:
 	social_ui = preload("res://scripts/world_social_ui.gd").new()
 	add_child(social_ui)
 	social_ui.housing_enabled=housing_enabled
+	social_ui.ignore_enabled=ignore_enabled
 	social_ui.guild_hall_enabled=guild_hall_enabled
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
-		if packet.get("type","") in ["home_enter","guild_hall_enter"]:
+		if packet.get("type","") == "_whisper_arm":
+			social_ui.panel.hide()
+			_attach_chat()
+			chat_ui.prefill("/w "+str(packet.get("handle",""))+" ")
+		elif packet.get("type","") in ["home_enter","guild_hall_enter"]:
 			_request_home(packet)
 		else:
 			_send(packet))
@@ -926,7 +943,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /w Name message, /r message, /mail, /invite Name, /accept, /leave, /mute Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /w Name message, /r message, /mail, /invite Name, /accept, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -980,6 +997,7 @@ func _clear() -> void:
 		economy_ui.queue_free()
 	economy_ui = null
 	social_enabled = false
+	ignore_enabled = false
 	mail_enabled = false
 	guild_presence_enabled = false
 	who_enabled = false
@@ -1240,6 +1258,7 @@ func _receive(data: Dictionary) -> void:
 			mail_enabled = "mail_v1" in data.get("features", [])
 			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
 			who_enabled = "who_v1" in data.get("features", [])
+			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
@@ -1767,7 +1786,7 @@ func _receive(data: Dictionary) -> void:
 			if economy_ui != null and is_instance_valid(economy_ui) and str(data.get("code","")).begins_with("economy_"):
 				economy_ui.notice(str(data.get("code","")).replace("_"," "))
 			if social_ui != null and is_instance_valid(social_ui) and (str(data.get("code","")).begins_with("social_") or str(data.get("code","")).begins_with("guild_")):
-				social_ui.notice(str(data.get("code","")).replace("_"," "))
+				social_ui.notice(_social_error_text(str(data.get("code",""))))
 			var code: String = str(data.get("code", "error"))
 			if housing_pending and code.begins_with("social_home_"):
 				housing_pending=false
@@ -1799,8 +1818,37 @@ func _receive(data: Dictionary) -> void:
 					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list"}.get(code, "Message not sent: " + code))
 				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable"]:
 					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member"}[code])
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):
+					if social_ui == null or not is_instance_valid(social_ui) or not social_ui.panel.visible:
+						chat_ui.show_notice(_social_error_text(code))
 				else:
 					_warn("Shared world: " + code)
+
+static func _social_error_text(code: String) -> String:
+	return {
+		"social_account_required": "Friends and ignoring need a verified account in the shared world.",
+		"social_cooldown": "Give the grove a breath, then try again.",
+		"social_invalid_handle": "That handle does not look like a character name.",
+		"social_target_unavailable": "No known player by that name — check the spelling.",
+		"social_request_unavailable": "That friend request is no longer waiting.",
+		"social_request_exists": "You already have a friend link or request with them.",
+		"social_friend_limit": "Your friends list is full.",
+		"social_block_limit": "Your blocked list is full.",
+		"social_mute_limit": "Your ignore list is full.",
+		"social_mute_unavailable": "Ignoring is not available on this server yet.",
+		"social_invalid_action": "That social action is not available.",
+		"social_busy": "The grove is busy — try again in a moment.",
+		"social_storage_unavailable": "Social records are unavailable right now — try again shortly.",
+		"guild_required": "You are not in a guild yet.",
+		"guild_invalid_name_or_member": "That guild name cannot be used, or you are already in a guild.",
+		"guild_name_taken": "That guild name is taken.",
+		"guild_invite_unavailable": "That guild invitation is no longer available.",
+		"guild_invite_limit": "Too many guild invitations are outstanding.",
+		"guild_full": "That guild is full.",
+		"guild_permission_denied": "Your guild role cannot do that.",
+		"guild_target_unavailable": "That guild member cannot be changed right now.",
+		"guild_transfer_required": "Transfer guild leadership before leaving.",
+	}.get(code, "That could not be completed — try again shortly.")
 
 func _presence(player_data: Dictionary) -> void:
 	var id: String = str(player_data.get("id",""))
