@@ -273,5 +273,47 @@ func _init() -> void:
 		total_surfaces += piece.mesh.get_surface_count()
 	check(total_surfaces == 4, "6 authored surfaces -> 4 after split join, got %d" % total_surfaces)
 
+	# Named scenic opt-in (placement 2026-12-19 11:15): vista
+	# ScenicDetail/CulturalSilhouette pieces are named under a named,
+	# grouped holder, so the default world sweep must still never
+	# touch them; only the holder's own named_scenic call joins them
+	# (shadow-off 10 m proximity clusters). Meta stays excluded.
+	var host8 := Node3D.new()
+	host8.name = "Vista_Test"
+	host8.add_to_group("bellroot_regional_vistas")
+	get_root().add_child(host8)
+	var scenic_a := _prop(host8, Vector3(1, 0, 1), body, glow, Color.RED)
+	scenic_a.name = "ScenicDetail_0"
+	scenic_a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var scenic_b := _prop(host8, Vector3(2, 0, 2), body_b, glow_b, Color.GREEN)
+	scenic_b.name = "CulturalSilhouette_0"
+	scenic_b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var scenic_meta := _prop(host8, Vector3(3, 0, 3), body, glow, Color.BLUE)
+	scenic_meta.name = "IdentityLandmark"
+	scenic_meta.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	scenic_meta.set_meta("keep_unjoined", true)
+	check(StaticBatch.join_kit_landmarks(host8) == 0,
+		"default sweep never joins named scenic pieces")
+	check(scenic_a.get_parent() != null and scenic_b.get_parent() != null,
+		"named scenic pieces untouched by default sweep")
+	check(StaticBatch.join_kit_landmarks(host8, 0, true) == 2,
+		"named_scenic opt-in joins the named pair")
+	var cells8 := _cells(host8)
+	check(cells8.size() == 2, "named scenic join makes 2 cells, got %d" % cells8.size())
+	for cell_node in cells8:
+		var cell := cell_node as MeshInstance3D
+		check(cell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			and cell.visibility_range_end == 58.0
+			and cell.visibility_range_end_margin == 6.0,
+			"named scenic cell keeps shadow-off + 58+6 range")
+	check(scenic_meta.get_parent() != null
+		and scenic_meta.mesh.get_surface_count() == 2,
+		"meta scenic piece stays whole under opt-in")
+	check(host8.is_in_group("bellroot_regional_vistas"),
+		"vista holder group untouched by scenic join")
+	var vistas_src := FileAccess.get_file_as_string("res://scripts/region_vistas.gd")
+	check(vistas_src.contains("StaticBatch.join_kit_landmarks(holder, 0, true)"),
+		"region_vistas opts each holder into the named scenic join")
+
 	print("other_arraymesh_join_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

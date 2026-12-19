@@ -146,6 +146,15 @@ static func build(host: Node3D, lite: bool) -> void:
         # A nonblocking scenic model announces the biome without obstructing roads.
         var center: Vector3 = Vector3(anchor.x + Zones.WIDTH * 0.5, 0.0, anchor.z + Zones.DEPTH * 0.48)
         _landmark(holder, zone_name, center, colors, lite)
+        # Named scenic join (placement 2026-12-19 11:15): the detail /
+        # silhouette / landmark pieces above are named, so the world
+        # join sweep never reaches them (85 resident surfaces across
+        # the 6 zones). Opt this holder in explicitly — 10 m
+        # proximity clusters, 58+6 range and material guards, prims and
+        # colours identical, holder group/name untouched. Flora
+        # MultiMesh and the WayfinderStone primitive are not ArrayMesh
+        # pieces and stay as authored.
+        StaticBatch.join_kit_landmarks(holder, 0, true)
         # The established model is the region's readable landmark. No
         # extra blocking rock cluster is placed on the player's sightline.
 
