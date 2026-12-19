@@ -8,8 +8,15 @@ reading nook, a spore glow cluster, a mist curtain frame, a dew web
 gate, a toadstool tea table, a whisper reed cluster, an old mossy
 signpost, a puddle mirror basin and an open Chorling fog perch.
 Built by the Bellroot Asset Foundry (autonomous asset cycle,
-owner-approved 2026-12-17). Ships unplaced; placement guidance below
-is for the placement slice. Not owner art approval.
+owner-approved 2026-12-17). Placed 2026-12-18 (placement lane): scenery
+`FOGWOOD_BATCH3_PLAN`, tall row north of the z~-36 road
+(dew gate, reading nook, spore cluster, moss bell arch,
+mist frame, open Chorling perch), low row south of it
+(puddle basin, signpost, tea table, frog choir, reeds,
+buoy post); roads/cross road/pond/wave1/wave2 clear,
+feet-only colliders on arch/frame/gate/perch, no new
+lights, 58 m cull. Smoke:
+`tools/fogwood_batch3_placement_smoke.gd`. Not owner art approval.
 
 ## Lore / use served
 - Chain of whispers, first link: frogs are prominent — choir stones

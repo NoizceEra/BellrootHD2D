@@ -90,8 +90,14 @@ early; merge on green (selftest 0 failures); delete merged branches.
   bellkeeper_cottage Chorling cloak perch + glove tree, brewery
   apron rail + mitten basket, mill belt table + shawl frame;
   room-streamed, smoke 292/0).
-  Kit audit 2026-12-18: 497/533 props placed (93%, after
-  wardrobe + wren_epilogue #212). Remaining unplaced kits
+  fogwood_batch3 placed (12 props in Fogwood: north tall
+  row dew gate/reading nook/spore cluster/moss bell arch/
+  mist frame/open Chorling perch, south low row puddle
+  basin/signpost/tea table/frog choir/reeds/buoy post;
+  roads/pond/wave1/wave2 clear, feet-only arch colliders,
+  no new lights).
+  Kit audit 2026-12-18: 509/545 props placed (93%, after
+  fogwood_batch3; 497/545 before). Remaining unplaced kits
   (12 each): four_bells_homecoming, open_sky_bridge, vfx.
   Next placement: four_bells_homecoming (claimed in-flight
   2026-12-18 evening) or open_sky_bridge,

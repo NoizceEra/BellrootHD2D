@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48809,
   "kit_avg_tris_max": 964,
   "kit_glb_count_min": 545,
-  "smoke_file_count_min": 401,
+  "smoke_file_count_min": 402,
   "total_glb_count_min": 1099
  },
  "budgets": {
@@ -187,6 +187,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane re-measure), then systems ~67%/120%, then placement 497/545 (91%)",
    "metrics": "545 kit GLBs avg 47.7KB/964 tris, 0 colour failures, 1099 total GLBs, 401 smoke files, placement 497/545 (91%; fogwood_batch3 12 unplaced dilutes 93% pre-kit)",
    "wave": "foundry/19:00 wren placement + fogwood_batch3"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage: fogwood_batch3 12 props placed in Fogwood (north tall row dew gate/reading nook/spore cluster/moss bell arch/mist frame/open Chorling perch, south low row puddle basin/signpost/tea table/frog choir/reeds/buoy post; placement smoke 573/0). Placed after groves to preserve shared scatter RNG (earlier remember shifted a tree onto creature at 132,-8). Remaining unplaced: four_bells_homecoming/open_sky_bridge/vfx (36).",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane re-measure), then systems ~67%/120%, then placement 509/545 (93%)",
+   "metrics": "545 kit GLBs avg 47.7KB/964 tris, 0 colour failures, 1099 total GLBs, 402 smoke files, placement 509/545 (93%), interiors 83/83 (100%)",
+   "wave": "ember/placement-fogwood3-20261218"
   }
  ],
  "main_at_seed": "cba07ca",
