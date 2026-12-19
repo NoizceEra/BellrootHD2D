@@ -16,7 +16,7 @@ const LIGHT_WORDS := ["light", "home", "warm", "hearth", "lamp", "lantern", "glo
 const BANNED := ["bell maker", "who made the bell", "cracked the bell",
 	"energy source", "the listener is", "wall builder", "built the wall",
 	"chorlings came from", "caged", "cage them", "own a chorling"]
-const BASE_COUNT := 118
+const BASE_COUNT := 130
 var checks := 0
 var failures := 0
 

@@ -113,7 +113,7 @@ class WaysideGame:
 # below the real count would let a whole tier drop silently
 # while another module's growth masked it in the total.
 const MODULES := [
-	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 96, 12],
+	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 108, 12],
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 48, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 54, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 126, 21],
@@ -174,9 +174,9 @@ func sixth_quests(m) -> Dictionary:
 	var v = m.get("SIXTH_QUESTS")
 	return v if v is Dictionary else {}
 
-# Seventh asks (story wave 2026-12-19 09:30): open-sky neighbours
-# keep them in SEVENTH_QUESTS with seventh_state()/ask7 keys,
-# gated on the sixth ask completing.
+# Seventh asks (story wave 09:30, registered wave 27): open-sky
+# neighbours keep them in SEVENTH_QUESTS with seventh_state()/
+# ask7 keys, gated on the sixth ask completing.
 func seventh_quests(m) -> Dictionary:
 	var v = m.get("SEVENTH_QUESTS")
 	return v if v is Dictionary else {}
@@ -350,8 +350,7 @@ func structural() -> void:
 		check(all_quests(m).size() == m.QUESTS.size()
 			+ second_quests(m).size() + third_quests(m).size()
 			+ fourth_quests(m).size() + fifth_quests(m).size()
-			+ sixth_quests(m).size()
-			+ seventh_quests(m).size(),
+			+ sixth_quests(m).size() + seventh_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
