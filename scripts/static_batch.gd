@@ -316,47 +316,150 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 ## pieces, primitives, material overrides and shadow casters are
 ## never touched, singleton cells stay as authored, and a piece with
 ## any unjoinable surface stays whole. Returns pieces joined.
+##
+## Other-ArrayMesh extension (placement 2026-12-19 06:15 census): the
+## next in-frustum family was the remaining unnamed ArrayMesh pieces
+## the kit signature excluded — 28 inst/53 surfaces orchard, 24/36
+## roots, 15/27 fogwood. Dominant: two-surface merged_prop_mesh props
+## (vertex-colour + emissive) under plain unnamed _prop holders and
+## pre-foundry scenery landmarks, shadow ON; plus multi-surface GLB
+## landmarks (lantern_string 5 surfaces). The same join now also
+## walks plain unnamed holders (accumulating their transforms),
+## groups by cast_shadow (shadow-off keep #356's 16 m grid;
+## shadow-on cluster by 10 m proximity — 16 m grid AABBs regressed
+## roots census surfaces 167 -> 180, 8 m grid joined ~nothing), and
+## accepts surfaces without vertex colours when the material does
+## not use them as albedo (white-filled in the bake). Guards:
+## <14 m diagonal (backdrops stay), opaque non-billboard
+## BaseMaterial3D only, no overrides, layers==1; animated pieces
+## opt out with meta (waterwheel holder, float_rock) since a joined
+## piece can no longer move on its own.
 const LANDMARK_CELL := 16.0
+const ARRAYMESH_CLUSTER_RADIUS := 10.0  # shadow-on proximity cluster
 
 static func join_kit_landmarks(parent: Node, first := 0) -> int:
 	var groups := {}
+	var shadow_groups := {}
 	var pieces: Array[MeshInstance3D] = []
+	# [node, transform from parent] — descend plain unnamed holders
+	# only, exactly like cull_unmerged; named/meta/grouped/scripted
+	# holders (festival stations, heartroot, waterwheel) keep theirs.
+	var stack: Array = []
 	for child in parent.get_children().slice(first):
+		stack.append([child, Transform3D.IDENTITY])
+	while not stack.is_empty():
+		var entry: Array = stack.pop_back()
+		var child: Node = entry[0]
+		var holder_xform: Transform3D = entry[1]
+		if child is Node3D and not child is GeometryInstance3D \
+				and child.get_script() == null \
+				and str(child.name).begins_with("@") \
+				and child.get_groups().is_empty() \
+				and child.get_meta_list().is_empty() \
+				and (child as Node3D).visible:
+			var xform := holder_xform * (child as Node3D).transform
+			for grandchild in child.get_children():
+				stack.append([grandchild, xform])
+			continue
 		if not child is MeshInstance3D or child.get_script() != null \
 				or child.get_child_count() > 0:
 			continue
 		var piece := child as MeshInstance3D
 		if not str(piece.name).begins_with("@") or not piece.get_groups().is_empty() \
 				or not piece.get_meta_list().is_empty() or not piece.visible \
-				or piece.material_override != null \
-				or not is_equal_approx(piece.visibility_range_end, 58.0) \
-				or piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				or piece.material_override != null or piece.layers != 1 \
+				or not is_equal_approx(piece.visibility_range_end, 58.0):
 			continue
 		var mesh := piece.mesh as ArrayMesh
 		if mesh == null or mesh.get_surface_count() == 0:
 			continue
+		var place := holder_xform * piece.transform
+		if (mesh.get_aabb().size * place.basis.get_scale().abs()).length() >= MAX_SIZE:
+			continue
 		var joinable := true
 		for s in mesh.get_surface_count():
+			var material := mesh.surface_get_material(s) as BaseMaterial3D
 			var arrays := mesh.surface_get_arrays(s)
 			var colours: Variant = arrays[Mesh.ARRAY_COLOR]
 			var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
-			if mesh.surface_get_material(s) == null \
-					or colours == null or colours.is_empty() \
-					or normals == null or normals.is_empty():
+			var verts: Variant = arrays[Mesh.ARRAY_VERTEX]
+			if material == null or piece.get_surface_override_material(s) != null \
+					or mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES \
+					or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
+					or material.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED \
+					or (material.uv1_triplanar and not material.uv1_world_triplanar) \
+					or verts == null or verts.is_empty() \
+					or normals == null or normals.is_empty() \
+					or (material.vertex_color_use_as_albedo \
+						and (colours == null or colours.is_empty())):
 				joinable = false
 				break
 		if not joinable:
 			continue
 		pieces.append(piece)
-		var cell := Vector2i(floori(piece.position.x / LANDMARK_CELL),
-			floori(piece.position.z / LANDMARK_CELL))
 		for s in mesh.get_surface_count():
-			var key := [cell, mesh.surface_get_material(s).get_instance_id()]
-			if not groups.has(key):
-				groups[key] = {"cell": cell, "material": mesh.surface_get_material(s),
-					"entries": [], "pieces": {}}
-			groups[key].entries.append([piece, s])
-			groups[key].pieces[piece.get_instance_id()] = piece
+			if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				var cell := Vector2i(floori(place.origin.x / LANDMARK_CELL),
+					floori(place.origin.z / LANDMARK_CELL))
+				var key := [cell, mesh.surface_get_material(s).get_instance_id()]
+				if not groups.has(key):
+					groups[key] = {"cell": cell, "cell_size": LANDMARK_CELL,
+						"material": mesh.surface_get_material(s),
+						"cast_shadow": piece.cast_shadow,
+						"entries": [], "pieces": {}}
+				groups[key].entries.append([piece, s, place])
+				groups[key].pieces[piece.get_instance_id()] = piece
+			else:
+				var key := mesh.surface_get_material(s).get_instance_id()
+				if not shadow_groups.has(key):
+					shadow_groups[key] = {"material": mesh.surface_get_material(s),
+						"cast_shadow": piece.cast_shadow,
+						"entries": [], "pieces": {}, "places": {}}
+				shadow_groups[key].entries.append([piece, s, place])
+				shadow_groups[key].pieces[piece.get_instance_id()] = piece
+				shadow_groups[key].places[piece.get_instance_id()] = place.origin
+	# Shadow-on pieces cluster by proximity, not grid cell: a 16 m
+	# grid cell's AABB pulled whole cells into the roots frustum
+	# (census surfaces 167 -> 180) and 8 m grid joined ~nothing
+	# (same-type props sit >8 m apart). Greedy seed clusters within
+	# ARRAYMESH_CLUSTER_RADIUS keep the baked AABB tight to the
+	# actual pieces. Deterministic: pieces sorted by x, then z.
+	for key in shadow_groups:
+		var pool: Dictionary = shadow_groups[key]
+		var ordered: Array = pool.pieces.values()
+		ordered.sort_custom(func(a: MeshInstance3D, b: MeshInstance3D) -> bool:
+			var pa: Vector3 = pool.places[a.get_instance_id()]
+			var pb: Vector3 = pool.places[b.get_instance_id()]
+			return pa.x < pb.x or (is_equal_approx(pa.x, pb.x) and pa.z < pb.z))
+		var assigned := {}
+		var cluster_index := 0
+		for seed: MeshInstance3D in ordered:
+			if assigned.has(seed.get_instance_id()):
+				continue
+			var seed_at: Vector3 = pool.places[seed.get_instance_id()]
+			var members: Array = []
+			for piece: MeshInstance3D in ordered:
+				if assigned.has(piece.get_instance_id()):
+					continue
+				var at: Vector3 = pool.places[piece.get_instance_id()]
+				if Vector2(at.x - seed_at.x, at.z - seed_at.z).length() \
+						<= ARRAYMESH_CLUSTER_RADIUS:
+					members.append(piece)
+					assigned[piece.get_instance_id()] = true
+			var centre := Vector3.ZERO
+			for piece: MeshInstance3D in members:
+				centre += pool.places[piece.get_instance_id()]
+			centre /= members.size()
+			centre.y = 0.0
+			var group := {"centre": centre, "material": pool.material,
+				"cast_shadow": pool.cast_shadow, "entries": [], "pieces": {}}
+			for piece: MeshInstance3D in members:
+				group.pieces[piece.get_instance_id()] = piece
+			for entry: Array in pool.entries:
+				if group.pieces.has((entry[0] as MeshInstance3D).get_instance_id()):
+					group.entries.append(entry)
+			groups[[key, cluster_index]] = group
+			cluster_index += 1
 	# A piece leaves only if every surface lands in a multi-piece group.
 	var joined := {}
 	for key in groups:
@@ -387,9 +490,14 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 		var group: Dictionary = groups[key]
 		if group.pieces.size() < 2:
 			continue
-		var cell: Vector2i = group.cell
-		var centre := Vector3((cell.x + 0.5) * LANDMARK_CELL, 0.0,
-			(cell.y + 0.5) * LANDMARK_CELL)
+		var centre: Vector3
+		if group.has("centre"):
+			centre = group.centre
+		else:
+			var cell: Vector2i = group.cell
+			var cell_size: float = group.cell_size
+			centre = Vector3((cell.x + 0.5) * cell_size, 0.0,
+				(cell.y + 0.5) * cell_size)
 		var vertices := PackedVector3Array()
 		var normals := PackedVector3Array()
 		var tangents := PackedFloat32Array()
@@ -403,7 +511,7 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 				continue
 			members += 1
 			var arrays := (piece.mesh as ArrayMesh).surface_get_arrays(entry[1])
-			var place := piece.transform
+			var place: Transform3D = entry[2]
 			place.origin -= centre
 			var base := vertices.size()
 			vertices.append_array(place * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
@@ -429,7 +537,15 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 			else:
 				for i in vert_count:
 					uvs.append(Vector2.ZERO)
-			colours.append_array(arrays[Mesh.ARRAY_COLOR] as PackedColorArray)
+			var src_colours: Variant = arrays[Mesh.ARRAY_COLOR]
+			if src_colours != null and src_colours.size() == vert_count:
+				colours.append_array(src_colours)
+			else:
+				# Material does not read vertex colour as albedo
+				# (guard above); white keeps the array well-formed
+				# beside coloured pieces sharing the material.
+				for i in vert_count:
+					colours.append(Color.WHITE)
 			var src_indices: Variant = arrays[Mesh.ARRAY_INDEX]
 			if src_indices != null and not src_indices.is_empty():
 				for index in src_indices:
@@ -452,16 +568,17 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 		mesh.surface_set_material(0, group.material)
 		var cell_node := MeshInstance3D.new()
 		cell_node.mesh = mesh
-		cell_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cell_node.cast_shadow = group.cast_shadow
 		cell_node.visibility_range_end = 58.0
 		cell_node.visibility_range_end_margin = 6.0
 		cell_node.position = centre
 		cell_node.set_meta("kit_landmark_cell", members)
+		cell_node.set_meta("arraymesh_cell", members)
 		parent.add_child(cell_node)
 	for piece in pieces:
 		if joined[piece.get_instance_id()]:
 			count += 1
-			parent.remove_child(piece)
+			piece.get_parent().remove_child(piece)
 			piece.queue_free()
 	return count
 

@@ -130,7 +130,9 @@ func _ready() -> void:
 	StaticBatch.cull_unmerged(self, static_from)
 	# Placement 2026-12-19: kit landmarks (221 one-surface pieces, two
 	# shared vertex-colour materials) join into 16 m cells here, after
-	# scenery built them; same 58+6 range + shadow-off per cell.
+	# scenery built them; same 58+6 range + shadow-off per cell. The
+	# 06:15 other-ArrayMesh extension also joins shadow-on merged
+	# props / pre-foundry landmarks per material + shadow (10 m clusters).
 	StaticBatch.join_kit_landmarks(self, static_from)
 	world_stream.update(player.position,true)
 	startup_stages["initial_patches"]=Time.get_ticks_usec()-startup_at
@@ -523,6 +525,7 @@ func _village() -> void:
 	_collider(Vector3(-8, 0.8, -3.4), Vector3(3.5, 1.6, 2.2))
 	_light(Vector3(-7.4, 1.8, -1.8), Color("ffb45e"), 1.6, 4.0, false)
 	wheel = _prop(preload("res://art/models/waterwheel.glb"), Vector3(7.3, 1.55, -5.4))
+	wheel.set_meta("keep_unjoined", true)  # rotates in _process; cell join must not bake it
 	_collider(Vector3(7.2, 0.8, -5.4), Vector3(3.2, 1.6, 1.2))
 	for z in [-6.2, -4.6]:
 		_box(Vector3(5.9, 0.8, z), Vector3(0.22, 1.6, 0.22), mats.wood)

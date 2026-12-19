@@ -1344,6 +1344,7 @@ func _storm() -> void:
 		_glowing("storm_rod", at, Color("ffe35a"), 1.2, 5.0)
 	for p in [[87, -26, 1.0], [106, -20, 1.4], [94, 18, 0.8], [107, 40, 1.2], [86, 40, 0.9], [98, -44, 1.1], [91, -38, 0.7]]:
 		var rock := landmark("float_rock", Vector3(p[0], p[2] * 0.4, p[1]), p[2], 0.0, 1.2)
+		rock.set_meta("keep_unjoined", true)  # bobbing tween below; cell join must not bake it
 		var tw := rock.create_tween().set_loops()
 		tw.tween_property(rock, "position:y", rock.position.y + 0.45, rng.randf_range(1.8, 2.8)).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(rock, "position:y", rock.position.y, rng.randf_range(1.8, 2.8)).set_trans(Tween.TRANS_SINE)

@@ -1,0 +1,149 @@
+extends SceneTree
+## Other-ArrayMesh cell join smoke (placement 2026-12-19 06:15): after
+## #356 joined kit landmarks, the next in-frustum family was the
+## remaining unnamed ArrayMesh pieces (28 inst/53 surfaces orchard,
+## 24/36 roots, 15/27 fogwood) — two-surface merged_prop_mesh props
+## (vertex-colour + emissive, shadow ON) under plain unnamed _prop
+## holders, pre-foundry landmarks, multi-surface GLB landmarks.
+## StaticBatch.join_kit_landmarks now walks plain holders, groups by
+## cast_shadow (10 m proximity clusters; grid cells regressed roots), and accepts
+## colourless surfaces whose material ignores vertex colour.
+## Guards locked here: meta holders (waterwheel) and meta pieces
+## (float_rock) never join, transparent materials stay, shadow modes
+## never mix in one cell, singletons/cascades stay whole.
+const StaticBatch := preload("res://scripts/static_batch.gd")
+
+var checks := 0
+var failures := 0
+
+
+func check(cond: bool, label: String) -> void:
+	checks += 1
+	if not cond:
+		failures += 1
+		push_error("FAIL: " + label)
+
+
+## Two-surface prop like merged_prop_mesh output: vertex-colour body +
+## colourless emissive surface, shadow on, 58+6 range.
+func _prop(parent: Node3D, at: Vector3, body: Material, glow: Material,
+		colour: Color) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	var body_data := []
+	body_data.resize(Mesh.ARRAY_MAX)
+	body_data[Mesh.ARRAY_VERTEX] = PackedVector3Array(
+		[Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	body_data[Mesh.ARRAY_NORMAL] = PackedVector3Array(
+		[Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	body_data[Mesh.ARRAY_COLOR] = PackedColorArray([colour, colour, colour])
+	body_data[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, body_data)
+	mesh.surface_set_material(0, body)
+	var glow_data := []
+	glow_data.resize(Mesh.ARRAY_MAX)
+	glow_data[Mesh.ARRAY_VERTEX] = PackedVector3Array(
+		[Vector3(0, 1, 0), Vector3(1, 1, 0), Vector3(0, 2, 0)])
+	glow_data[Mesh.ARRAY_NORMAL] = PackedVector3Array(
+		[Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	glow_data[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, glow_data)
+	mesh.surface_set_material(1, glow)
+	var holder := Node3D.new()
+	holder.position = at
+	parent.add_child(holder)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.visibility_range_end = 58.0
+	mi.visibility_range_end_margin = 6.0
+	holder.add_child(mi)
+	return mi
+
+
+func _cells(host: Node3D) -> Array:
+	var out: Array = []
+	for child in host.get_children():
+		if child.has_meta("arraymesh_cell"):
+			out.append(child)
+	return out
+
+
+func _init() -> void:
+	var body := StandardMaterial3D.new()
+	body.vertex_color_use_as_albedo = true
+	var glow := StandardMaterial3D.new()
+	glow.emission_enabled = true
+
+	# Three nested shadow-on props in one 10 m cluster join per material:
+	# 6 surfaces -> 2 cell surfaces, shadow/range preserved, holder
+	# transforms and vertex colours baked, colourless glow white-filled.
+	var host := Node3D.new()
+	get_root().add_child(host)
+	_prop(host, Vector3(1, 0, 1), body, glow, Color.RED)
+	_prop(host, Vector3(2, 0, 2), body, glow, Color.GREEN)
+	_prop(host, Vector3(3, 0, 3), body, glow, Color.BLUE)
+	var joined := StaticBatch.join_kit_landmarks(host)
+	check(joined == 3, "three nested props join, got %d" % joined)
+	var cells := _cells(host)
+	check(cells.size() == 2, "one cell per material, got %d" % cells.size())
+	for cell_node in cells:
+		var cell := cell_node as MeshInstance3D
+		check(int(cell.get_meta("arraymesh_cell")) == 3, "cell holds 3 pieces")
+		check(cell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
+			"shadow-on cell keeps casting")
+		check(cell.visibility_range_end == 58.0
+			and cell.visibility_range_end_margin == 6.0, "cell keeps 58+6 range")
+		check(cell.mesh.get_surface_count() == 1, "cell is one surface")
+		var arrays := cell.mesh.surface_get_arrays(0)
+		check((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 9,
+			"cell bakes all 9 vertices")
+		check((arrays[Mesh.ARRAY_COLOR] as PackedColorArray).size() == 9,
+			"cell colour array is complete")
+		if cell.mesh.surface_get_material(0) == body:
+			var colours := arrays[Mesh.ARRAY_COLOR] as PackedColorArray
+			check(colours.has(Color.RED) and colours.has(Color.GREEN)
+				and colours.has(Color.BLUE), "body vertex colours survive")
+
+	# Guards: meta holder (animated waterwheel), meta piece
+	# (tweened float_rock) and transparent material never join, even
+	# beside a joinable pair in the same cell.
+	var host2 := Node3D.new()
+	get_root().add_child(host2)
+	_prop(host2, Vector3(1, 0, 1), body, glow, Color.RED)
+	_prop(host2, Vector3(2, 0, 2), body, glow, Color.RED)
+	var wheel := _prop(host2, Vector3(3, 0, 3), body, glow, Color.RED)
+	wheel.get_parent().set_meta("keep_unjoined", true)
+	var rock := _prop(host2, Vector3(4, 0, 4), body, glow, Color.RED)
+	rock.set_meta("keep_unjoined", true)
+	var ghost_mat := StandardMaterial3D.new()
+	ghost_mat.vertex_color_use_as_albedo = true
+	ghost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var ghost := _prop(host2, Vector3(5, 0, 5), ghost_mat, glow, Color.RED)
+	var joined2 := StaticBatch.join_kit_landmarks(host2)
+	check(joined2 == 2, "only the plain pair joins, got %d" % joined2)
+	check(wheel.get_parent() != null and wheel.get_parent() != null,
+		"meta-holder piece stays")
+	check(rock.get_parent() != null and ghost.get_parent() != null,
+		"meta and transparent pieces stay")
+
+	# Shadow modes never mix: a shadow-off twin beside a shadow-on
+	# pair is a singleton in its own group and stays whole.
+	var host3 := Node3D.new()
+	get_root().add_child(host3)
+	_prop(host3, Vector3(1, 0, 1), body, glow, Color.RED)
+	_prop(host3, Vector3(2, 0, 2), body, glow, Color.RED)
+	var off := _prop(host3, Vector3(3, 0, 3), body, glow, Color.RED)
+	off.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	check(StaticBatch.join_kit_landmarks(host3) == 2,
+		"shadow-on pair joins without the shadow-off twin")
+	check(off.get_parent() != null, "shadow-off singleton stays whole")
+
+	# Animated opt-outs stay wired at their creation sites.
+	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	check(main_src.contains("wheel.set_meta(\"keep_unjoined\""),
+		"waterwheel opts out of the join")
+	var scenery_src := FileAccess.get_file_as_string("res://scripts/scenery.gd")
+	check(scenery_src.contains("rock.set_meta(\"keep_unjoined\""),
+		"float_rock opts out of the join")
+
+	print("other_arraymesh_join_smoke: %d checks, %d failures" % [checks, failures])
+	quit(1 if failures > 0 else 0)
