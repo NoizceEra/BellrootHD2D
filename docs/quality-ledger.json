@@ -362,6 +362,13 @@
    "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 514 vs 400 budget), then systems ~72%/120% est., then placement 100%",
    "metrics": "641 kit GLBs avg 45.8KB/928 tris, 0 colour failures, 1195 total GLBs, 439 smoke files, placement 641/641 (100%), ratchet holds",
    "wave": "ember/story chimecross-commons-quests 00:00"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Scatter perf (QA): mesh_of() collapses pre-foundry non-emissive surfaces into one vertex-colour surface (willow 5->2, fern/mossy_rock 2->1, great_trunk 4->2, windmill 5->2; emissive verbatim, geometry/AABB exact, vertex_color_material_smoke 300/0) and flowers_* rebuilt lean (1064 -> 350 tris, petal disc + eye cone + tapered leaf, same heads/materials). draw_spot_census gains prim attribution (base-LOD tris x instances). Runtime --shot trio: roots 1444/744908 -> 1385/594688, orchard 1278/706606 -> 1233/456262, fogwood 514/179556 -> 468/153784. Census frustum surfaces roots 225->215, orchard 250->240, fogwood 118->108.",
+   "lowest_dimension": "draw calls (roots 1385/orchard 1233/fogwood 468 vs 400 budget; roots/orchard prims 595k/456k vs 350k), then systems ~72%/120% est. (no denominator), placement 100%",
+   "metrics": "roots 1385 draws/594688 prims, orchard 1233/456262, fogwood 468/153784 (same-build --shot trio), flowers 350 tris, smoke 300/0",
+   "wave": "qa/scatter-collapse-20261218"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -371,13 +378,15 @@
   "dashboard_story_pct_min": 79,
   "dashboard_systems_pct_min": 60,
   "dialogue_pct_min": 82,
-  "fogwood_draw_calls_max": 514,
-  "fogwood_prims_max": 179556,
+  "fogwood_draw_calls_max": 468,
+  "fogwood_prims_max": 153784,
   "interior_coverage_pct_min": 100,
-  "orchard_draw_calls_max": 1278,
+  "orchard_draw_calls_max": 1233,
+  "orchard_prims_max": 456262,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
-  "roots_draw_calls_max": 1444,
+  "roots_draw_calls_max": 1385,
+  "roots_prims_max": 594688,
   "scenes_pct_min": 79
  },
  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",

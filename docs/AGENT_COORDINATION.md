@@ -324,6 +324,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mean min(120,120*400/draws) over frozen spots ~= 39/120.
   Next QA: roots/orchard prims (flora MultiMesh tri count) /
   pre-foundry scatter surface collapse in mesh_of (willow 5->2).
+  Scatter slice done (QA 2026-12-18): mesh_of collapses pre-foundry
+  non-emissive surfaces into one vertex-colour surface (willow 5->2,
+  fern/mossy_rock 2->1, great_trunk 4->2, windmill 5->2; emissive
+  verbatim — StandardMaterial cannot emit from vertex colour;
+  import-generated tangents must be preserved or collapse bails).
+  Flowers rebuilt lean 1064 -> 350 tris (disc/eye/leaf heads; they
+  were ~75% of roots authored prims with shrooms). Census gains
+  prim attribution. Runtime: roots 1385/594688, orchard
+  1233/456262, fogwood 468/153784; ledger maxima tightened +
+  roots/orchard prim maxima added. Smoke 300/0 + 249/0, selftest
+  609/0. Next QA: lean shroom variant for tiny flora scale (984
+  tris at 0.18-0.38 scale in roots/fogwood) / blossom-gold-snow
+  emissive-leaf merge via shader with dither fade.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

@@ -126,6 +126,69 @@ func _init() -> void:
 							break
 				check(varied, path + " colour not all white")
 		inst.free()
+	# Scatter surface collapse (QA 2026-12-18): pre-foundry GLBs carry
+	# colour in material albedo only; mesh_of() merges non-emissive
+	# surfaces into one vertex-colour surface (willow 5->2, fern 2->1)
+	# and leaves emissive surfaces verbatim. Geometry must be preserved
+	# exactly (verts, indices, AABB) and blossom (1 non-emissive surface)
+	# must stay authored.
+	for row in [["willow", 2], ["fern", 1], ["mossy_rock", 1], ["great_trunk", 2],
+			["windmill", 2], ["blossom_tree", 4], ["flowers_gold", 3], ["shroom_teal", 3]]:
+		var id: String = row[0]
+		var mesh: Mesh = scenery.mesh_of(id)
+		check(mesh != null, id + " scatter mesh loads")
+		if mesh == null:
+			continue
+		check(mesh.get_surface_count() == row[1],
+			"%s surfaces %d == %d" % [id, mesh.get_surface_count(), row[1]])
+		var raw := (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
+		var raw_mesh: Mesh = (raw.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		var verts := 0
+		var indices := 0
+		var raw_verts := 0
+		var raw_indices := 0
+		for s in mesh.get_surface_count():
+			var arrays := mesh.surface_get_arrays(s)
+			verts += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			indices += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+		for s in raw_mesh.get_surface_count():
+			var arrays := raw_mesh.surface_get_arrays(s)
+			raw_verts += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			raw_indices += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+		check(verts == raw_verts, "%s verts preserved %d == %d" % [id, verts, raw_verts])
+		check(indices == raw_indices, "%s indices preserved %d == %d" % [id, indices, raw_indices])
+		check(mesh.get_aabb().is_equal_approx(raw_mesh.get_aabb()), id + " AABB preserved")
+		raw.free()
+	# Willow merged surface: vertex colour varied (bark+3 leaf albedos),
+	# material uses it as albedo, glow surface keeps emission, and the
+	# tall see-through fade covers both surfaces.
+	var willow: Mesh = scenery.mesh_of("willow")
+	var willow_colours: Variant = willow.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var distinct := {}
+	if willow_colours != null:
+		for c in willow_colours:
+			distinct[c] = true
+	check(distinct.size() >= 4, "willow merged surface bakes >=4 albedos, got %d" % distinct.size())
+	var willow_mat := willow.surface_get_material(0) as BaseMaterial3D
+	check(willow_mat != null and willow_mat.vertex_color_use_as_albedo,
+		"willow merged material uses vertex colour")
+	check(absf(willow_mat.roughness - 0.85) < 0.001, "willow merged roughness preserved 0.85")
+	var glow_mat := willow.surface_get_material(1) as BaseMaterial3D
+	check(glow_mat != null and glow_mat.emission_enabled, "willow glow emission intact")
+	for s in willow.get_surface_count():
+		var m := willow.surface_get_material(s) as BaseMaterial3D
+		check(m != null and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER,
+			"willow surface %d keeps see-through fade" % s)
+	# Lean flowers (QA 2026-12-18): 1064 tris -> disc/eye/leaf heads.
+	# Guard the diet so a rebuild cannot silently re-bloat the scatter.
+	for id in ["flowers_pink", "flowers_blue", "flowers_gold"]:
+		var mesh: Mesh = scenery.mesh_of(id)
+		var tris := 0
+		for s in mesh.get_surface_count():
+			tris += (mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		check(tris > 0 and tris <= 500, "%s lean tris %d <= 500 (was 1064)" % [id, tris])
+		check(mesh.get_aabb().size.y > 0.2 and mesh.get_aabb().size.y < 0.6,
+			"%s AABB height sane %s" % [id, mesh.get_aabb().size])
 	# Draw-call ratchet: every placed-prop path range-culls at 58 m.
 	var host := Node3D.new()
 	get_root().add_child(host)
