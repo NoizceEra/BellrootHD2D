@@ -170,4 +170,6 @@ static func build(id:String,lite:bool)->Node3D:
 		label(n,Vector3(-7,3.1,10.7),future)
 	if id in ["underroot_lumenwater","underroot_archive"]:
 		preload("res://scripts/ch4_lumen_brass_depth.gd").decorate(n,id)
+	if id in ["underroot_accord","underroot_annex"]:
+		preload("res://scripts/ch4_annex_vault_accord_depth.gd").decorate(n,id)
 	return n

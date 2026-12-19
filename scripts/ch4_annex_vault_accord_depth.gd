@@ -1,0 +1,267 @@
+extends RefCounted
+## Chapter IV playable depth: Silt Accord, Mnemonic Annex and
+## Lantern Vault residents. The Accord had Marl and Rook keeping
+## the survey, the Annex had shelves and a damaged index stone,
+## and the Vault had its chambers and lamps, but nobody simply
+## living in any of them; nine neighbours now keep the planters,
+## the ledger copies and the trade stair at the Accord, the shelf
+## ends, the lens and the margins in the Annex, and the lanterns,
+## gallery and court lamps in the Vault. converse() mirrors
+## ch4_lumen_brass_depth: first talk records the oral history
+## (existing flags.testimonies), only a later talk offers that
+## resident's errand, and every errand carries a kindness across
+## to another of the three areas, so the ring walks the deep
+## roads. Errand state lives only in flags.chests string keys
+## (ch4ava_ask_/ch4ava_met_/ch4ava_done_): no new save fields, no
+## schema change, old saves load untouched. Solo play only; the
+## game.gd wrapper refuses shared sessions. Cozy errands,
+## Chorlings come and go as they please, the index stone, the
+## ledgers and the Vault chambers stay unexplained, and nothing
+## here settles an old mystery.
+const Lore = preload("res://scripts/lore.gd")
+const Items = preload("res://scripts/items.gd")
+const Props = preload("res://scripts/underroot/props.gd")
+
+## Source key -> resident. Positions are region-local, clear of
+## the roads, ports, houses, shelves, partitions, the index
+## stone, Marl/Rook/the forge, and the Vault sites, spawns and
+## rest shelter, so no resident shadows a story interaction.
+const RESIDENTS := {
+	"accord_planter": {"region": "underroot_accord", "name": "Petra Loamhand", "role": "Planter keeper", "at": Vector3(-13.2, 0, -4.0), "tint": "#7a8a5c", "speech": "The planters get silt, ash and patience, in that order. Anything green down here has earned its place twice."},
+	"accord_copies": {"region": "underroot_accord", "name": "Silas Paircopy", "role": "Ledger copyist", "at": Vector3(-4.6, 0, -6.6), "tint": "#8a7a5e", "speech": "I copy both ledgers page for page and change nothing, not even the smudges. A copy should look like its parent, warts and all."},
+	"accord_stair": {"region": "underroot_accord", "name": "Juno Stairwatch", "role": "Trade-stair greeter", "at": Vector3(5.6, 0, 7.9), "tint": "#6d8a7a", "speech": "Everyone arrives at the stair a little out of breath and a little unsure. A greeting and a bench fix most of both."},
+	"annex_shelves": {"region": "underroot_annex", "name": "Noor Shelfmark", "role": "Shelf tender", "at": Vector3(-8.6, 0, -5.6), "tint": "#6a6a8a", "speech": "I mark the shelf ends so a tired reader can find the row again. The shelves keep their own counsel about the rest."},
+	"annex_lens": {"region": "underroot_annex", "name": "Emrys Lenspolish", "role": "Lens keeper", "at": Vector3(-8.6, 0, 5.9), "tint": "#5c7a8a", "speech": "A clean lens and a soft cloth, every evening. What the lens is for, it has never felt the need to tell me."},
+	"annex_margins": {"region": "underroot_annex", "name": "Cleo Marginnote", "role": "Margin annotator", "at": Vector3(13.4, 0, -5.9), "tint": "#8a6a7a", "speech": "I write in the margins only what the page already says, smaller. Future readers deserve a handrail, not a new road."},
+	"vault_lanterns": {"region": "underroot_vault", "name": "Basil Wicktrim", "role": "Lantern tender", "at": Vector3(-14.6, 0, -1.6), "tint": "#a28762", "speech": "Trim the wick, mind the oil, and a lantern will do the rest itself. The Vault is dark enough without my help."},
+	"vault_gallery": {"region": "underroot_vault", "name": "Rhea Gallerykeep", "role": "Gallery sweeper", "at": Vector3(3.2, 0, -6.9), "tint": "#96805e", "speech": "I sweep the gallery from the lamps inward, so the dust leaves by the lit road. Stone remembers feet; I just tidy the memory."},
+	"vault_court": {"region": "underroot_vault", "name": "Amos Courtlamp", "role": "Court lamp keeper", "at": Vector3(15.6, 0, -5.4), "tint": "#7d7466", "speech": "The court lamps burn low and steady, neither flaring nor sulking. Whoever passes through deserves to see their own feet."},
+}
+
+const VOICE_BY_SOURCE := {
+	"accord_planter": "accord-petra",
+	"accord_copies": "accord-silas",
+	"accord_stair": "accord-juno",
+	"annex_shelves": "annex-noor",
+	"annex_lens": "annex-emrys",
+	"annex_margins": "annex-cleo",
+	"vault_lanterns": "vault-basil",
+	"vault_gallery": "vault-rhea",
+	"vault_court": "vault-amos",
+}
+
+## After-gated follow-ups: giver/target are VOICES ids, one errand
+## per resident, each crossing between Accord, Annex and Vault.
+## Rewards are existing materials plus Chimes, granted exactly once.
+const QUESTS := {
+	"petra_cutting_for_shelves": {
+		"giver": "accord-petra", "target": "annex-noor",
+		"name": "A Cutting for the Shelf Ends",
+		"ask": "Since you listened: ask Noor in the Mnemonic Annex whether a planter cutting in a silt pot would soften the shelf ends, so tired readers find something green at the row's end.",
+		"remind": "Noor tends the Annex shelf ends. A planter cutting for the row's end, whenever your road crosses east.",
+		"target_line": "Petra's cutting for my shelf ends? Gladly. A little green at the end of a long row, and the shelf lamp will warm it. Tell her the Annex thanks the planters.",
+		"done": "The cutting sits at the shelf end in its silt pot, leaves catching the warm lamp glow, and readers pause there a moment longer than they used to.",
+		"material": "mist", "count": 3, "coins": 105,
+	},
+	"noor_ribbon_for_lanterns": {
+		"giver": "annex-noor", "target": "vault-basil",
+		"name": "Ribbon for the Lantern Hooks",
+		"ask": "Since you heard me out: ask Basil in the Lantern Vault whether shelf-mark ribbon would serve for tying the lantern hooks, so a trimmed lantern finds its own hook again in the dark.",
+		"remind": "Basil tends the Vault lanterns. Shelf-mark ribbon for the hooks, if it would serve.",
+		"target_line": "Noor's ribbon for my hooks? Gladly. Every lantern back on its own hook, warm and accounted for. Tell her the Vault glows a little tidier tonight.",
+		"done": "The hooks wear their ribbons in lamplight, each lantern home again, and Basil left the west lamp burning steady for late arrivals.",
+		"material": "wickthread", "count": 2, "coins": 105,
+	},
+	"basil_oil_for_copies": {
+		"giver": "vault-basil", "target": "accord-silas",
+		"name": "Lamp Oil for the Copy Desk",
+		"ask": "You sat with the lanterns a moment, so carry this: tell Silas at the Silt Accord that a flask of clean lamp oil is his for the copy desk, trimmed low so the pages never smoke.",
+		"remind": "Silas copies the ledgers at the Accord. Clean lamp oil for the desk, whenever you cross west.",
+		"target_line": "Basil's oil for my desk? Then the copies get a clear, warm light and not one smudge more than the parent page. Tell him the desk lamp thanks the Vault.",
+		"done": "The copy desk burns clear and low now, both ledgers open in warm light, and Silas copies on past the hour he meant to stop.",
+		"material": "lantern_amber", "count": 2, "coins": 110,
+	},
+	"silas_sheet_for_lens": {
+		"giver": "accord-silas", "target": "annex-emrys",
+		"name": "A Rota Sheet for the Lens",
+		"ask": "Since you listened: ask Emrys in the Mnemonic Annex whether a copied rota sheet would serve by the lens, so the evening polishing is written down kindly and nobody has to remember it alone.",
+		"remind": "Emrys keeps the Annex lens. A copied rota sheet for the polishing, if it would serve.",
+		"target_line": "Silas offers a rota sheet? Gladly, wide margins and all. The lens gets its cloth every evening, and the sheet glows warm beside it. Tell him the Annex thanks the copy desk.",
+		"done": "The rota sheet hangs by the lens in the lamplight, each evening ticked in a careful hand, and the lens shines the steadier for it.",
+		"material": "feather", "count": 3, "coins": 110,
+	},
+	"emrys_cloth_for_gallery": {
+		"giver": "annex-emrys", "target": "vault-rhea",
+		"name": "A Soft Cloth for the Gallery",
+		"ask": "Since you rested by the lens: ask Rhea in the Lantern Vault whether a spare lens cloth would serve for the gallery glass, soft enough to leave no scratch and no smear.",
+		"remind": "Rhea sweeps the Vault gallery. A soft lens cloth for the glass, whenever you cross east.",
+		"target_line": "Emrys sends a lens cloth? Gladly. The gallery glass will clear without a scratch, and the lamps will double themselves in it. Tell him the gallery glows thanks.",
+		"done": "The gallery glass is clear now, lamp reflections warm on the stone, and Rhea sweeps from the light inward as always.",
+		"material": "wickthread", "count": 2, "coins": 115,
+	},
+	"rhea_stone_for_stair": {
+		"giver": "vault-rhea", "target": "accord-juno",
+		"name": "A Warm Stone for the Stair Bench",
+		"ask": "You heard me out, so carry this: tell Juno at the Silt Accord trade stair that the gallery has a smooth stone to spare, warm from the lamps, for the greeter's bench on cold evenings.",
+		"remind": "Juno greets travellers at the Accord stair. A lamp-warm stone for the bench, whenever you cross west.",
+		"target_line": "Rhea's warm stone for my bench? Then the next out-of-breath traveller sits down warm and unsure of nothing. Tell her the stair lamp thanks the gallery.",
+		"done": "The stone rests on the stair bench catching the lantern glow, and Juno's greetings have a warm seat to offer now.",
+		"material": "mist", "count": 3, "coins": 115,
+	},
+	"juno_note_for_margins": {
+		"giver": "accord-juno", "target": "annex-cleo",
+		"name": "A Kind Note for the Margins",
+		"ask": "Since you listened at the stair: ask Cleo in the Mnemonic Annex where a traveller's kind note, left on the bench with thanks for the greeting, should live so it is kept and not lost.",
+		"remind": "Cleo annotates the Annex margins. Where a traveller's kind note should live, if she has a shelf for thanks.",
+		"target_line": "Juno kept a traveller's thanks? Then it lives in the margin of the guest row, smaller than the page and twice as warm. Tell her the margin lamp approves.",
+		"done": "The note rests in the guest row margin under warm light, a handrail of thanks for whoever reads there next.",
+		"material": "lantern_amber", "count": 2, "coins": 120,
+	},
+	"cleo_markers_for_court": {
+		"giver": "annex-cleo", "target": "vault-amos",
+		"name": "Margin Markers for the Court Log",
+		"ask": "Since you heard the whole of my rule: ask Amos in the Lantern Vault whether ribbon margin markers would serve the court lamp log, so each evening's lighting is easy to find again.",
+		"remind": "Amos keeps the Vault court lamps. Ribbon markers for the lamp log, whenever you cross east.",
+		"target_line": "Cleo's markers for my log? Gladly. Every evening's lighting found again in a moment, low and steady. Tell her the court lamps glow thanks.",
+		"done": "The log wears its ribbon markers in the lamplight, each evening easy to find, and the court burns low and steady as ever.",
+		"material": "feather", "count": 3, "coins": 120,
+	},
+	"amos_ash_for_planters": {
+		"giver": "vault-amos", "target": "accord-petra",
+		"name": "Lamp Ash for the Planters",
+		"ask": "Since you listened by the court lamps: tell Petra at the Silt Accord that the court lamp ash is saved in a tin for her planters, silt and ash and patience, in that order.",
+		"remind": "Petra keeps the Accord planters. A tin of court lamp ash for the soil, whenever you cross west.",
+		"target_line": "Amos saved the ash? Then the planters get their second ingredient and something green earns its place again. Tell him the planter lantern glows warm at dusk now.",
+		"done": "Ash worked into the planter soil under warm lantern light, and the green things down here stand a little taller for it.",
+		"material": "stew", "count": 1, "coins": 125,
+	},
+}
+
+static func voice_for(source_id: String) -> String:
+	return str(VOICE_BY_SOURCE.get(source_id, ""))
+
+static func ask_key(quest_id: String) -> String:
+	return "ch4ava_ask_" + quest_id
+
+static func met_key(quest_id: String) -> String:
+	return "ch4ava_met_" + quest_id
+
+static func done_key(quest_id: String) -> String:
+	return "ch4ava_done_" + quest_id
+
+static func quest_of_giver(voice_id: String) -> String:
+	for quest_id in QUESTS:
+		if QUESTS[quest_id].giver == voice_id:
+			return quest_id
+	return ""
+
+static func state(flags: Dictionary, quest_id: String) -> String:
+	if not QUESTS.has(quest_id):
+		return ""
+	var chests: Array = flags.get("chests", [])
+	if done_key(quest_id) in chests:
+		return "complete"
+	if ask_key(quest_id) in chests:
+		return "ready" if met_key(quest_id) in chests else "seeking"
+	if not QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	return "offer"
+
+## Nearest resident of a region within talking distance, or "".
+static func nearby(region_id: String, local: Vector3) -> String:
+	if not local.is_finite() or absf(local.y) > 1.6:
+		return ""
+	var nearest := ""
+	var best := 2.0
+	for source_id in RESIDENTS:
+		if RESIDENTS[source_id].region != region_id:
+			continue
+		var at: Vector3 = RESIDENTS[source_id].at
+		var distance := Vector2(local.x - at.x, local.z - at.z).length()
+		if distance <= best:
+			best = distance
+			nearest = source_id
+	return nearest
+
+## Place this region's residents: simple code-built figures with a
+## range-culled nameplate, matching the refuge fallback figures.
+static func decorate(parent: Node3D, region_id: String) -> void:
+	var group := Node3D.new()
+	group.name = "AnnexVaultAccordResidents"
+	parent.add_child(group)
+	for source_id in RESIDENTS:
+		var resident: Dictionary = RESIDENTS[source_id]
+		if resident.region != region_id:
+			continue
+		var node := Node3D.new()
+		node.name = "Resident_" + source_id
+		node.position = resident.at
+		group.add_child(node)
+		Props.cylinder(node, Vector3(0, .43, 0), .32, .45, .68,
+			Props.material(Color(str(resident.tint))), 8)
+		var head := SphereMesh.new()
+		head.radius = .33
+		head.height = .53
+		Props.mesh(node, head, Vector3(0, .97, 0),
+			Props.material(Color("#c9b18c")))
+		var label := Label3D.new()
+		label.text = str(resident.name)
+		label.font_size = 32
+		label.pixel_size = .009
+		label.position = Vector3(0, 1.65, 0)
+		label.visibility_range_end = 12.0
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		node.add_child(label)
+
+## One conversation with a resident. Mutates flags in place
+## (testimonies / chests / bag / coins only) and returns
+## {line, changed, testimony}, mirroring ch4_lumen_brass_depth.
+static func converse(flags: Dictionary, source_id: String) -> Dictionary:
+	var result := {"line": "", "changed": false, "testimony": false}
+	var voice_id := voice_for(source_id)
+	if voice_id == "" or not Lore.VOICES.has(voice_id):
+		return result
+	if not flags.has("chests") or not flags.has("testimonies"):
+		return result
+	var lines: Array = []
+	var met_any := false
+	for quest_id in QUESTS:
+		if QUESTS[quest_id].target != voice_id:
+			continue
+		if state(flags, quest_id) == "seeking":
+			flags.chests.append(met_key(quest_id))
+			result.changed = true
+			met_any = true
+			lines.append(str(QUESTS[quest_id].target_line))
+	if not voice_id in flags.testimonies:
+		flags.testimonies.append(voice_id)
+		result.changed = true
+		result.testimony = true
+		lines.append("\n\n%s: %s (Oral history recorded in your journal.)" % [str(Lore.voice(voice_id)[0]), str(Lore.voice(voice_id)[1])])
+		result.line = " ".join(lines)
+		return result
+	if met_any:
+		result.line = " ".join(lines)
+		return result
+	var quest_id := quest_of_giver(voice_id)
+	if quest_id != "":
+		var quest: Dictionary = QUESTS[quest_id]
+		match state(flags, quest_id):
+			"offer":
+				flags.chests.append(ask_key(quest_id))
+				result.changed = true
+				lines.append("%s — %s" % [str(quest.name), str(quest.ask)])
+			"seeking":
+				lines.append(str(quest.remind))
+			"ready":
+				flags.chests.append(done_key(quest_id))
+				Items.add(flags, str(quest.material), int(quest.count))
+				flags.coins = int(flags.get("coins", 0)) + int(quest.coins)
+				result.changed = true
+				lines.append("%s (+%d %s, +%d Chimes)" % [str(quest.done),
+					int(quest.count), str(Items.ITEMS[quest.material].name),
+					int(quest.coins)])
+			_:
+				pass
+	result.line = " ".join(lines)
+	return result

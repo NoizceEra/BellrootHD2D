@@ -48,7 +48,7 @@ func _init() -> void:
 	check(int(per_region.get("underroot_archive", 0)) == 4, "4 Brass Archive residents")
 	check(Depth.nearby("underroot_lumenwater", Vector3(0, 0, 0)) == "", "road centre empty")
 	check(Depth.nearby("underroot_archive", Vector3(0, 0, -4)) == "", "navigator not a resident")
-	check(Lore.VOICES.size() == 155, "VOICES 147 -> 155")
+	check(Lore.VOICES.size() >= 155, "VOICES 147 -> 155+")
 	# One errand per resident, targets are residents in the other region,
 	# rewards are real items, dialogue ends on light, no mystery.
 	check(Depth.QUESTS.size() == 8, "8 cross-region errands")

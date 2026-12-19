@@ -1328,6 +1328,31 @@ func underroot_sync_companion_views()->void:
 		model.add_child(label)
 		label.position.y=2.0
 
+## Solo-only neighbour talk for the Accord/Annex/Vault residents
+## (ch4_annex_vault_accord_depth), mirroring the Lumenwater/Brass
+## block in underroot_interact: shared sessions see the greeting
+## only, state changes save or roll back whole.
+func annex_vault_accord_talk(id:String,local:Vector3)->bool:
+	var depth=preload("res://scripts/ch4_annex_vault_accord_depth.gd")
+	var resident_id:=depth.nearby(id,local)
+	if resident_id=="":return false
+	var resident:Dictionary=depth.RESIDENTS[resident_id]
+	var line:String=resident.name+" — "+resident.role+": "+resident.speech
+	if not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())):
+		var before:Dictionary=flags.duplicate(true)
+		var result:Dictionary=depth.converse(flags,resident_id)
+		if result.changed:
+			if not save_game():
+				flags=before
+				hud.toast("The conversation could not be saved.")
+			else:
+				if result.testimony:
+					sfx.play("quest")
+					hud.toast("An oral history was recorded in your journal")
+				if str(result.line)!="":line+=" "+str(result.line)
+	hud.show_dialog(resident.name,line)
+	return true
+
 func underroot_interact()->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if plains_interact():return true
@@ -1347,7 +1372,8 @@ func underroot_interact()->bool:
 		underroot_route(target_id)
 		return true
 	if id==ACT.REGION:
-		if ACT.rest_at(player.global_position-routes.CENTERS[id]):vault_rest()
+		if annex_vault_accord_talk(id,player.global_position-routes.CENTERS[id]):pass
+		elif ACT.rest_at(player.global_position-routes.CENTERS[id]):vault_rest()
 		else:vault_interact()
 	elif id==routes.IDS[1]:
 		var refuge=preload("res://scripts/underroot/refuge.gd")
@@ -1418,6 +1444,8 @@ func underroot_interact()->bool:
 							if str(result.line)!="":line+=" "+str(result.line)
 				hud.show_dialog(resident.name,line)
 				return true
+		if id in ["underroot_accord","underroot_annex"]:
+			if annex_vault_accord_talk(id,player.global_position-routes.CENTERS[id]):return true
 		var site:=catalog.site_at(id,player.global_position-routes.CENTERS[id])
 		if site!="":
 			if site=="machine" and unaa_interact_machine():return true
