@@ -544,6 +544,13 @@
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
    "metrics": "ratchet holds, 467 smoke files, 701 kit avg 44.7KB/907 tris, 1258 GLBs, colour 0",
    "wave": "dev/ch4-annex-vault-accord-depth (general wave 6 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "MMORPG/social: durable offline mail (mail_v1 follow-up) \u2014 schema 013 social_mail (RLS/restricted-role hardened like 012) + repository store probed like durable mutes; letters survive restart when applied, bounded in-memory fallback unchanged when not, both stores merge on read so pre-schema letters stay deliverable. All #334 semantics preserved (20/inbox enforced in insert transaction, 280 chars, 14-day expiry pruned from table, mute/block silent, cooldown/dedupe, unread notice, never chat history, account ids server-only); store failure after probe errors instead of false ack. No protocol/save-format break. Node durable-mail 5/5 (restart-simulation, cap, expiry, filtered, fallback, merge), mail+social+migration+chat 27/27.",
+   "lowest_dimension": "draw calls (roots/orchard hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
+   "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 468 smoke files, ratchet holds",
+   "wave": "mp/durable-mail (general wave 7 slice B)"
   }
  ],
  "main_at_seed": "cba07ca",

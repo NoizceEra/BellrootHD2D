@@ -3,12 +3,15 @@
 //
 // Mail: a letter to a KNOWN player (a character handle that exists in
 // durable social storage, resolved by the repository directory) who may be
-// offline. Letters live in a bounded in-memory store keyed by recipient
-// account: at most MAX_INBOX per recipient, MAX_BODY characters each,
-// expiring after EXPIRY_MS, pruned on access. In-memory is deliberate for
-// this slice (same precedent as chat reports): no schema change, no save
-// format change, and a server restart simply loses undelivered letters —
-// a durable social_mail table is the documented follow-up. Delivery is a
+// offline. Letters are bounded per recipient account: at most MAX_INBOX,
+// MAX_BODY characters each, expiring after EXPIRY_MS, pruned on access.
+// When the durable social_mail table (schema 013) is applied, letters are
+// stored there and survive a server restart; until then the repository
+// probe reports not-ready and the original bounded in-memory store is
+// used unchanged (a restart loses undelivered letters, as before). The
+// two stores merge on read, so letters written in-memory just before the
+// schema lands stay deliverable. No protocol or save-format change.
+// Delivery is a
 // mail_notice (unread count) on character select plus /mail list|read|
 // delete; letters never enter world chat history. A recipient who blocked
 // or muted the sender is respected silently: the sender gets the same
@@ -38,6 +41,14 @@ function sanitizeMail(input){
 //   -> {account_id,handle}|null; async mailFiltered(recipient,sender)
 //   -> bool; async guildRoster(account)
 //   -> {name,members:[{account_id,handle,role,show_presence}]}|null.
+// Optional durable store on the same directory: mailReady() -> bool
+// (schema 013 probe), mailInbox(account,cutoffMs) -> letters pruned of
+// expiry, mailInsert(letter,cutoffMs,limit) -> bool (false = inbox full),
+// mailMarkRead(account,id,cutoffMs) -> letter|null,
+// mailDelete(account,id,cutoffMs) -> remaining|null. A directory without
+// the store (or with the schema unapplied) gets in-memory mail exactly
+// as before; a store that errors after probing ready propagates, so the
+// sender gets social_storage_unavailable instead of a false mail_sent.
 function createMailPresence({send,everyone,clock=Date.now,directory=null}){
  const inboxes=new Map(); // accountId -> [{id,from_handle,text,at,read}]
  const lastSeen=new Map(); // accountId -> ms timestamp of last logout
@@ -47,6 +58,22 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
   const kept=box.filter(m=>now-m.at<EXPIRY_MS);
   if(kept.length)inboxes.set(accountId,kept);else inboxes.delete(accountId);
   return kept;
+ }
+ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ const hasStore=()=>!!directory&&["mailReady","mailInbox","mailInsert","mailMarkRead","mailDelete"]
+  .every(k=>typeof directory[k]==="function");
+ async function durable(){
+  if(!hasStore())return false;
+  try{return await directory.mailReady()}catch{return false}
+ }
+ // Merged view: durable letters plus any still in memory, oldest first.
+ async function loadBox(accountId,now){
+  const memory=prune(accountId,now).map(m=>({...m,durable:false}));
+  if(!await durable())return memory;
+  const stored=(await directory.mailInbox(accountId,now-EXPIRY_MS)).map(m=>({...m,durable:true}));
+  const ids=new Set(stored.map(m=>m.id));
+  return [...stored,...memory.filter(m=>!ids.has(m.id))]
+   .sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)));
  }
  function noteSeen(accountId,now){
   lastSeen.delete(accountId);lastSeen.set(accountId,now);
@@ -84,7 +111,9 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
   noteSeen(peer.accountId,clock());
   if(!peer.mailNoticed){
    peer.mailNoticed=true;
-   const unread=prune(peer.accountId,clock()).filter(m=>!m.read).length;
+   let unread;
+   try{unread=(await loadBox(peer.accountId,clock())).filter(m=>!m.read).length}
+   catch{unread=prune(peer.accountId,clock()).filter(m=>!m.read).length}
    if(unread>0)send(ws,{type:"mail_notice",unread});
   }
   if(!peer.presenceAnnounced){peer.presenceAnnounced=true;await broadcastPresence(peer,true)}
@@ -110,22 +139,37 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
    return true;
   }
   if(msg.type==="mail_list"){
-   const box=prune(peer.accountId,now);
+   const box=await loadBox(peer.accountId,now);
    send(ws,{type:"mail_list",letters:box.map(m=>({id:m.id,from:m.from_handle,at:m.at,read:m.read,
     preview:m.text.length>60?m.text.slice(0,57)+"…":m.text}))});
    return true;
   }
   if(msg.type==="mail_read"||msg.type==="mail_delete"){
-   const box=prune(peer.accountId,now);
-   const index=box.findIndex(m=>m.id===msg.id);
-   if(index<0){error("mail_not_found");return true}
+   if(typeof msg.id!=="string"||!UUID.test(msg.id)){error("mail_not_found");return true}
+   const box=await loadBox(peer.accountId,now);
+   const found=box.find(m=>m.id===msg.id);
+   if(!found){error("mail_not_found");return true}
    if(msg.type==="mail_delete"){
-    box.splice(index,1);
-    if(box.length)inboxes.set(peer.accountId,box);else inboxes.delete(peer.accountId);
-    send(ws,{type:"mail_deleted",id:msg.id,remaining:box.length});
+    let remaining;
+    if(found.durable){
+     const left=await directory.mailDelete(peer.accountId,msg.id,now-EXPIRY_MS);
+     if(left===null){error("mail_not_found");return true}
+     remaining=left+box.filter(m=>!m.durable).length;
+    }else{
+     const memory=prune(peer.accountId,now).filter(m=>m.id!==msg.id);
+     if(memory.length)inboxes.set(peer.accountId,memory);else inboxes.delete(peer.accountId);
+     remaining=box.length-1;
+    }
+    send(ws,{type:"mail_deleted",id:msg.id,remaining});
    }else{
-    box[index].read=true;
-    const m=box[index];
+    let m=found;
+    if(found.durable){
+     m=await directory.mailMarkRead(peer.accountId,msg.id,now-EXPIRY_MS);
+     if(!m){error("mail_not_found");return true}
+    }else{
+     const memory=prune(peer.accountId,now),entry=memory.find(x=>x.id===msg.id);
+     if(entry)entry.read=true;
+    }
     send(ws,{type:"mail_letter",id:m.id,from:m.from_handle,text:m.text,at:m.at});
    }
    return true;
@@ -143,13 +187,27 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
   // Mute/block: ack identically, store nothing, signal nothing.
   const filtered=typeof directory.mailFiltered==="function"&&await directory.mailFiltered(target.account_id,peer.accountId);
   if(!filtered){
-   const box=prune(target.account_id,now);
-   if(box.length>=MAX_INBOX){error("mail_inbox_full");return true}
-   if(!inboxes.has(target.account_id)&&inboxes.size>=MAX_ACCOUNTS){error("mail_unavailable");return true}
-   box.push({id:randomUUID(),from_handle:peer.name,text:body,at:now,read:false});
-   inboxes.set(target.account_id,box);
+   const memory=prune(target.account_id,now);
+   let unread;
+   if(await durable()){
+    // Cap counts both stores; the repository enforces its share inside
+    // the insert transaction so concurrent senders cannot overfill.
+    if(memory.length>=MAX_INBOX){error("mail_inbox_full");return true}
+    const stored=await directory.mailInsert(
+     {id:randomUUID(),recipient:target.account_id,sender:peer.accountId,
+      from_handle:peer.name,text:body,at:now},
+     now-EXPIRY_MS,MAX_INBOX-memory.length);
+    if(!stored){error("mail_inbox_full");return true}
+    unread=(await loadBox(target.account_id,now)).filter(m=>!m.read).length;
+   }else{
+    if(memory.length>=MAX_INBOX){error("mail_inbox_full");return true}
+    if(!inboxes.has(target.account_id)&&inboxes.size>=MAX_ACCOUNTS){error("mail_unavailable");return true}
+    memory.push({id:randomUUID(),from_handle:peer.name,text:body,at:now,read:false});
+    inboxes.set(target.account_id,memory);
+    unread=memory.filter(m=>!m.read).length;
+   }
    const entry=onlineEntry(target.account_id);
-   if(entry&&entry[1].socialEnabled)send(entry[0],{type:"mail_notice",unread:box.filter(m=>!m.read).length});
+   if(entry&&entry[1].socialEnabled)send(entry[0],{type:"mail_notice",unread});
   }
   peer.lastChatAt=now;
   rememberChat(peer.recentChats||=[],dedupeChannel,body,now);
