@@ -141,11 +141,15 @@ early; merge on green (selftest 0 failures); delete merged branches.
   icons, deep_regions art -> ResourceLoader (standard shares the
   imported texture, Lite resizes a get_image() copy; missing deep
   sheet falls back to imp); raw_load_resource_smoke 35/0 standard
-  + Lite. Left: online_visual pre-import dev fallback, journey
-  ogg stream; no gate flips without owner call. Next QA: finish
-  census 2 -> 0 (journey ogg duplicate+loop, online_visual
-  fallback), texture compression for essential payload, C02 web
-  IV-V gate analysis.
+  + Lite. Census 2 -> 0 (2026-12-18 QA): journey ogg via
+  ResourceLoader duplicated before loop=true (shared cached stream
+  stays loop=false, smoke-asserted), online_visual pre-import raw
+  fallback deleted (pinned imports; null = missing sheet warning);
+  RAW_LOAD_ALLOWLIST empty, any new raw load fails the audit;
+  raw_load_resource_smoke 39/0, underroot_journey 391/0. No raw
+  filesystem asset loads remain in scripts/; no gate flips without
+  owner call. Next QA: texture compression for essential payload,
+  C02 web IV-V gate analysis.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

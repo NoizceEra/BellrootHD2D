@@ -1,12 +1,15 @@
 extends SceneTree
-## C02 raw-load census 6 -> 2: enemy deep/regional sheets, arsenal icons
-## and deep_regions art load via ResourceLoader (export-safe), not raw
-## filesystem loads. Run:
+## C02 raw-load census 6 -> 2 -> 0: enemy deep/regional sheets, arsenal
+## icons, deep_regions art, the journey ogg stream and online_visual
+## sheets load via ResourceLoader (export-safe), not raw filesystem
+## loads. Run:
 ##   godot --headless --path . --script tools/raw_load_resource_smoke.gd \
 ##     -- --qa-underroot-deep-combat --qa-underroot-routes
 const Enemy=preload("res://scripts/enemy.gd")
 const Arsenal=preload("res://scripts/underroot/arsenal.gd")
 const DeepRegions=preload("res://scripts/underroot/deep_regions.gd")
+const Journey=preload("res://scripts/underroot/journey.gd")
+const OnlineVisual=preload("res://scripts/online_visual.gd")
 var checks:=0
 var failures:=0
 func check(label:String,ok:bool)->void:
@@ -37,5 +40,14 @@ func _initialize()->void:
 	check("deep_regions unaa",unaa!=null and unaa.get_width()>0)
 	check("deep_regions items",DeepRegions.art("items")!=null)
 	check("deep_regions bad id",DeepRegions.art("nope_xyz")==null)
+	var music:=Journey._music_stream()
+	check("journey music",music!=null and music.loop)
+	var cached:=ResourceLoader.load("res://art/underroot/quiet_roots.ogg") as AudioStreamOggVorbis
+	check("journey music duplicate",cached!=null and not cached.loop and music!=cached)
+	for kind in ["bellstaff","imp"]:
+		var visual:=OnlineVisual.new()
+		visual.configure("Smoke",kind,kind=="imp")
+		check("online_visual "+kind,visual.sheet!=null and visual.cell>0)
+		visual.free()
 	print("raw_load_resource_smoke: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures>0 else 0)
