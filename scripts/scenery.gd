@@ -1155,6 +1155,7 @@ func _storm() -> void:
 	_stormcrown_story(area)
 	_stormcrown_batch2()
 	_stormcrown_batch3()
+	_stormcrown_batch4()
 
 ## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
 ## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
@@ -1235,6 +1236,49 @@ func _stormcrown_batch3() -> void:
 	for row in STORMCROWN_BATCH3_PLAN:
 		landmark("stormcrown_batch3/" + row[0], Vector3(row[1], 0, row[2]),
 			row[3], row[4], row[5])
+
+
+## Storm Crown batch 4 kit (art/models/stormcrown_batch4,
+## docs/STORMCROWN_BATCH4.md): lean after-storm dressing.
+## Rainbow arch + owl roost + salamander nook + frog stones
+## north (z~-19..-33, clear of long road z~-36, dish/sky rock
+## and weather row); story stools/sail shade/barrel planters/
+## bell-rope frame south village edge (z~32-33, clear of
+## stormwarden (101,33) and road z~36); nursery/kite-tail/
+## Chorling swing/lookout steps far south (z~41, clear of the
+## storm rod (92,44)). Colliders landmarks only; arch feet
+## only (walk-under open), swing open and uncaged; kit
+## landmarks cull 58m/shadow-off in landmark(), no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = arch feet only, walk-through stays open)].
+const STORMCROWN_BATCH4_PLAN := [
+	["rainbow_prism_arch", 96.0, -20.0, 1.2, 0.0, -1.0],
+	["storm_owl_whisper_roost", 102.0, -18.0, 1.15, -0.1, 0.0],
+	["salamander_warm_stone_nook", 87.0, -24.0, 1.15, 0.1, 0.0],
+	["frog_whisper_stones", 85.0, -31.5, 1.15, 0.0, 0.0],
+	["storm_story_circle_stools", 92.0, 32.0, 1.15, 0.1, 0.0],
+	["canvas_sail_shade", 96.0, 31.5, 1.2, -0.1, 0.9],
+	["rain_barrel_planter_row", 88.0, 33.0, 1.15, 0.0, 0.0],
+	["bell_rope_drying_frame", 106.0, 32.0, 1.15, 0.1, 0.9],
+	["cloud_seed_nursery_beds", 89.0, 41.0, 1.15, 0.0, 0.0],
+	["kite_tail_repair_table", 96.0, 43.0, 1.15, -0.1, 0.0],
+	["chorling_storm_swing", 100.5, 41.0, 1.15, 0.0, 0.0],
+	["lantern_lookout_steps", 106.0, 41.0, 1.2, 0.1, 0.9],
+]
+
+func _stormcrown_batch4() -> void:
+	for row in STORMCROWN_BATCH4_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("stormcrown_batch4/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Rainbow arch: colliders on the two feet only
+			# (feet at x +-1.15 m, scale 1.2, yaw 0).
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.38, 0.5, 0),
+					Vector3(0.7, 1, 0.9))
 
 ## Parched gardens around the tower, waiting for rain.
 func _tower_yard() -> void:
