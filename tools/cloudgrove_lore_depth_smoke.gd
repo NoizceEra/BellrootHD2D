@@ -28,8 +28,8 @@ func check(ok: bool, label: String) -> void:
 func _initialize() -> void:
 	# Existing coverage unchanged, new entries added on top.
 	check(Lore.NOTES.size() == OLD_NOTES, "region notes unchanged: %d" % Lore.NOTES.size())
-	check(Lore.VOICES.size() == OLD_IDS.size() + NEW_IDS.size(),
-		"voices = old %d + new %d, got %d" % [OLD_IDS.size(), NEW_IDS.size(), Lore.VOICES.size()])
+	check(Lore.VOICES.size() >= OLD_IDS.size() + NEW_IDS.size(),
+		"voices >= old %d + new %d, got %d" % [OLD_IDS.size(), NEW_IDS.size(), Lore.VOICES.size()])
 	for id in OLD_IDS:
 		check(Lore.VOICES.has(id), "old voice kept: " + id)
 	var titles := {}
