@@ -18,6 +18,12 @@ extends RefCounted
 ## Chorlings come and go as they please, the index stone, the
 ## ledgers and the Vault chambers stay unexplained, and nothing
 ## here settles an old mystery.
+##
+## Wave 10 (Ch IV second asks): every Accord/Annex/Vault resident
+## now gives a second errand too, chain-gated ("after") on
+## completing their own first errand and carrying the kindness to
+## a new cross-area pairing. Still flags.chests keys only; no new
+## voices, so lore.gd is untouched.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Props = preload("res://scripts/underroot/props.gd")
@@ -50,8 +56,9 @@ const VOICE_BY_SOURCE := {
 	"vault_court": "vault-amos",
 }
 
-## After-gated follow-ups: giver/target are VOICES ids, one errand
-## per resident, each crossing between Accord, Annex and Vault.
+## After-gated follow-ups: giver/target are VOICES ids, two errands
+## per resident (first ring, then second asks), each crossing
+## between Accord, Annex and Vault to a new pairing.
 ## Rewards are existing materials plus Chimes, granted exactly once.
 const QUESTS := {
 	"petra_cutting_for_shelves": {
@@ -135,6 +142,98 @@ const QUESTS := {
 		"done": "Ash worked into the planter soil under warm lantern light, and the green things down here stand a little taller for it.",
 		"material": "stew", "count": 1, "coins": 125,
 	},
+	# Second asks (wave 10): chain-gated on the giver's own first
+	# errand, each carrying a kindness to a new cross-area pairing.
+	"petra_herbs_for_lanterns": {
+		"giver": "accord-petra", "target": "vault-basil",
+		"after": "petra_cutting_for_shelves",
+		"name": "Planter Herbs for the Lantern Tender",
+		"ask": "Noor's shelf ends have something green now, so pass the kindness on: ask Basil in the Lantern Vault whether a bundle of planter herbs would serve for tea between the evening trimmings.",
+		"remind": "Basil tends the Vault lanterns. Planter herbs for tea between trimmings, silt and patience included, whenever your road crosses east.",
+		"target_line": "Petra's herbs for my tea? Gladly. Trim the wick, mind the oil, then sit a moment warm. Tell her the Vault thanks the planters kindly.",
+		"done": "The herbs steam beside Basil's trimmed lanterns, and the west lamp burns steady and warm for whoever arrives late through the Vault.",
+		"material": "mist", "count": 3, "coins": 125,
+	},
+	"noor_ribbon_for_copies": {
+		"giver": "annex-noor", "target": "accord-silas",
+		"after": "noor_ribbon_for_lanterns",
+		"name": "Shelf Ribbon for the Ledger Copies",
+		"ask": "Basil's lanterns each found their own hook again, so one more kindness: ask Silas at the Silt Accord whether shelf-mark ribbon would serve as bookmarks in both ledger copies.",
+		"remind": "Silas copies the ledgers at the Accord. Shelf-mark ribbon for bookmarks, page for page and smudges and all, if it would serve him.",
+		"target_line": "Noor's ribbon in both copies? Gladly. Each ledger keeps its place, and neither copy pretends to be the other. Tell her the desk lamp approves.",
+		"done": "Ribbons rest in both ledgers under warm desk light, each copy open at its own page, and Silas copies on past the hour he meant to stop.",
+		"material": "wickthread", "count": 2, "coins": 125,
+	},
+	"basil_lantern_for_lens": {
+		"giver": "vault-basil", "target": "annex-emrys",
+		"after": "basil_oil_for_copies",
+		"name": "A Trimmed Lantern for the Lens",
+		"ask": "Silas copies by clear lamplight now, so carry this onward: ask Emrys in the Mnemonic Annex whether a spare trimmed lantern would serve for the evening lens polishing.",
+		"remind": "Emrys keeps the Annex lens. A spare trimmed lantern for the evening polishing, soft cloth and all, whenever you cross toward the Annex.",
+		"target_line": "Basil sends a lantern? Gladly. A clean lens, a soft cloth, and now a steady light to polish by. Tell him the lens glows thanks tonight.",
+		"done": "The spare lantern burns warm beside the lens each evening, the rota ticked in a careful hand, and the glass shines the steadier for it.",
+		"material": "lantern_amber", "count": 2, "coins": 130,
+	},
+	"silas_rota_for_gallery": {
+		"giver": "accord-silas", "target": "vault-rhea",
+		"after": "silas_sheet_for_lens",
+		"name": "A Copied Rota for the Gallery",
+		"ask": "Emrys ticks his polishing rota kindly now, so here is the next kindness: ask Rhea in the Lantern Vault whether a copied sweeping rota would serve by the gallery lamps.",
+		"remind": "Rhea sweeps the Vault gallery from the lamps inward. A copied rota sheet for the sweeping, if the gallery wall would welcome it.",
+		"target_line": "Silas offers a rota? Gladly, wide margins and all. Sweep from the light inward, written down so nobody remembers it alone. Tell him thanks.",
+		"done": "The rota hangs by the gallery lamps in warm light, each evening's sweeping ticked kindly, and the dust leaves by the lit road as always.",
+		"material": "feather", "count": 3, "coins": 130,
+	},
+	"emrys_cloth_for_stair": {
+		"giver": "annex-emrys", "target": "accord-juno",
+		"after": "emrys_cloth_for_gallery",
+		"name": "A Soft Cloth for the Stair Sign",
+		"ask": "Rhea's gallery glass clears without a scratch now, so pass it on: ask Juno at the Silt Accord trade stair whether a spare lens cloth would serve for polishing the greeting sign.",
+		"remind": "Juno greets travellers at the Accord stair. A soft lens cloth for the greeting sign, so arrivals read it kindly in the lamplight.",
+		"target_line": "Emrys sends a cloth? Gladly. A greeting and a bench fix most things, and a readable sign fixes the rest. Tell him the stair lamp thanks him.",
+		"done": "The greeting sign shines clear above the stair bench now, catching warm lantern glow, and no traveller arrives unsure where to rest.",
+		"material": "wickthread", "count": 2, "coins": 135,
+	},
+	"rhea_pebble_for_margins": {
+		"giver": "vault-rhea", "target": "annex-cleo",
+		"after": "rhea_stone_for_stair",
+		"name": "A Gallery Pebble for the Margins",
+		"ask": "Juno's bench offers a warm seat now, so carry this onward: ask Cleo in the Mnemonic Annex whether a smooth gallery pebble would serve as a page weight for her margin work.",
+		"remind": "Cleo annotates the Annex margins, smaller than the page. A smooth pebble as a page weight, warm from the gallery lamps, if it would serve.",
+		"target_line": "Rhea's pebble for my pages? Gladly. A handrail for future readers, and a small warm weight to hold the road open. Tell her the margin lamp approves.",
+		"done": "The pebble rests on Cleo's open page under warm lamplight, holding the margin notes kindly still for whoever reads there next.",
+		"material": "mist", "count": 3, "coins": 135,
+	},
+	"juno_cushion_for_court": {
+		"giver": "accord-juno", "target": "vault-amos",
+		"after": "juno_note_for_margins",
+		"name": "A Bench Cushion for the Court Keeper",
+		"ask": "A traveller's thanks lives safely in Cleo's margins now, so one more: ask Amos in the Lantern Vault whether a spare bench cushion would serve the court lamp keeper on long evenings.",
+		"remind": "Amos keeps the Vault court lamps, low and steady. A spare bench cushion for the long evenings, whenever your road crosses east to the court.",
+		"target_line": "Juno sends a cushion? Then the court lamps get a keeper who sits warm and watches steady. Tell her whoever passes still sees their own feet.",
+		"done": "The cushion rests by the court lamps in their low warm glow, and Amos keeps the evening watch a little more kindly for it.",
+		"material": "lantern_amber", "count": 2, "coins": 140,
+	},
+	"cleo_cards_for_planters": {
+		"giver": "annex-cleo", "target": "accord-petra",
+		"after": "cleo_markers_for_court",
+		"name": "Margin Cards for the Planters",
+		"ask": "Amos finds each evening's lighting in a moment now, so pass the kindness on: ask Petra at the Silt Accord whether margin-note cards would serve as labels for the planter rows.",
+		"remind": "Petra keeps the Accord planters, silt and ash and patience. Margin-note cards for the planter labels, if her rows would welcome them.",
+		"target_line": "Cleo's cards for my planters? Gladly. What was planted, when, and a margin for what it teaches us. Tell her the planter lantern glows thanks.",
+		"done": "Cards stand in the planter rows under warm lantern light, each green thing labelled kindly, earning its place twice as always.",
+		"material": "feather", "count": 3, "coins": 140,
+	},
+	"amos_oil_for_shelf_lamp": {
+		"giver": "vault-amos", "target": "annex-noor",
+		"after": "amos_ash_for_planters",
+		"name": "Court Lamp Oil for the Shelf Lamp",
+		"ask": "Petra's planters stand taller for the ash now, so close the ring kindly: tell Noor in the Mnemonic Annex that a flask of court lamp oil is hers for the shelf lamp, low and steady.",
+		"remind": "Noor tends the Annex shelf ends and their lamp. A flask of court lamp oil, trimmed low and steady, whenever you cross toward the Annex.",
+		"target_line": "Amos sends oil for my shelf lamp? Gladly. Tired readers will find the row again by warm light. Tell him the shelf ends glow thanks tonight.",
+		"done": "The shelf lamp burns low and steady over the row ends now, Petra's cutting green in its glow, and readers pause there a moment longer.",
+		"material": "stew", "count": 1, "coins": 145,
+	},
 }
 
 static func voice_for(source_id: String) -> String:
@@ -149,9 +248,12 @@ static func met_key(quest_id: String) -> String:
 static func done_key(quest_id: String) -> String:
 	return "ch4ava_done_" + quest_id
 
-static func quest_of_giver(voice_id: String) -> String:
+## The giver's current errand: their first unfinished one, so a
+## completed first ask gives way to the chain-gated second ask.
+static func quest_of_giver(flags: Dictionary, voice_id: String) -> String:
 	for quest_id in QUESTS:
-		if QUESTS[quest_id].giver == voice_id:
+		if QUESTS[quest_id].giver == voice_id \
+				and state(flags, quest_id) != "complete":
 			return quest_id
 	return ""
 
@@ -164,6 +266,11 @@ static func state(flags: Dictionary, quest_id: String) -> String:
 	if ask_key(quest_id) in chests:
 		return "ready" if met_key(quest_id) in chests else "seeking"
 	if not QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	# Chain-gate (second asks): the giver's own first errand must be
+	# complete before their second ask opens.
+	var after := str(QUESTS[quest_id].get("after", ""))
+	if after != "" and not done_key(after) in chests:
 		return "locked"
 	return "offer"
 
@@ -243,7 +350,7 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 	if met_any:
 		result.line = " ".join(lines)
 		return result
-	var quest_id := quest_of_giver(voice_id)
+	var quest_id := quest_of_giver(flags, voice_id)
 	if quest_id != "":
 		var quest: Dictionary = QUESTS[quest_id]
 		match state(flags, quest_id):

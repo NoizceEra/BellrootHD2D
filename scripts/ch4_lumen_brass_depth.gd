@@ -15,6 +15,12 @@ extends RefCounted
 ## Chorlings come and go as they please, the silt marks and the
 ## dormant navigator stay unexplained, and nothing here settles an
 ## old mystery.
+##
+## Wave 10 (Ch IV second asks): every Lumenwater/Brass Archive
+## resident now gives a second errand too, chain-gated ("after")
+## on completing their own first errand and carrying the kindness
+## to a new cross-region pairing. Still flags.chests keys only;
+## no new voices, so lore.gd is untouched.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Props = preload("res://scripts/underroot/props.gd")
@@ -43,8 +49,9 @@ const VOICE_BY_SOURCE := {
 	"brass_stacks": "brass-hollis",
 }
 
-## After-gated follow-ups: giver/target are VOICES ids, one errand
-## per resident, each crossing between Lumenwater and the Archive.
+## After-gated follow-ups: giver/target are VOICES ids, two errands
+## per resident (first ring, then second asks), each crossing
+## between Lumenwater and the Archive to a new pairing.
 ## Rewards are existing materials plus Chimes, granted exactly once.
 const QUESTS := {
 	"sella_jar_for_plates": {
@@ -119,6 +126,88 @@ const QUESTS := {
 		"done": "Two cups wait on the spring shelf, catching the last light, and the water runs clear for whoever arrives next.",
 		"material": "stew", "count": 1, "coins": 115,
 	},
+	# Second asks (wave 10): chain-gated on the giver's own first
+	# errand, each carrying a kindness to a new cross-region pairing.
+	"sella_spring_stone_for_bench": {
+		"giver": "lumenwater-sella", "target": "brass-ansel",
+		"after": "sella_jar_for_plates",
+		"name": "A Spring Stone for the Bench",
+		"ask": "Odette's plates were washed in clear spring water, so pass the kindness on: ask Ansel at the brass bench whether a smooth spring stone would serve as a steady weight for small mending work.",
+		"remind": "Ansel mends brass in the Archive. A smooth spring stone as a bench weight, whenever your road crosses east in the lamplight.",
+		"target_line": "Sella sends a spring stone? Gladly. A steady weight, a bent tooth coaxed true, and nothing hurried. Tell her the bench lamp thanks the spring.",
+		"done": "The spring stone rests on Ansel's bench under warm lamplight, holding small work steady while the mending goes gently on.",
+		"material": "mist", "count": 3, "coins": 120,
+	},
+	"odette_margin_cards_for_reeds": {
+		"giver": "brass-odette", "target": "lumenwater-mab",
+		"after": "odette_label_for_silt",
+		"name": "Wide-Margin Cards for the Reed Beds",
+		"ask": "Corin's jars wear their doubts proudly now, so one more kindness: ask Mab at the reed beds whether wide-margin cards would serve for noting which beds were cut high and when.",
+		"remind": "Mab binds reeds at Lumenwater. Wide-margin cards for the cutting notes, if her bundles would welcome them by lantern light.",
+		"target_line": "Odette's cards for my reed beds? Gladly. Cut high, note it plainly, and leave a margin for what the bed decides by spring. Tell her thanks.",
+		"done": "The cards hang by the reed bundles in the warm evening glow, each bed's story written kindly and nothing cut low for it.",
+		"material": "wickthread", "count": 2, "coins": 120,
+	},
+	"corin_silt_reading_for_index": {
+		"giver": "lumenwater-corin", "target": "brass-willa",
+		"after": "corin_coil_for_bench",
+		"name": "A Silt Reading for the Index",
+		"ask": "Ansel's lantern burns steady on its found coil, so carry this onward: ask Willa at the index desk whether one silt reading, doubts and all, may keep a card among the archive questions.",
+		"remind": "Willa keeps the Archive index. A card for one honest silt reading, doubts included, whenever you cross east toward the desk lamp.",
+		"target_line": "Corin's reading in my index? Gladly. Where it was last seen, what it claimed, and a wide margin for where it wanders next. Tell him yes.",
+		"done": "The reading card rests in the index drawer under warm lamplight, its doubts written as carefully as its depths, and nothing hurried.",
+		"material": "lantern_amber", "count": 2, "coins": 125,
+	},
+	"ansel_hinge_for_wheel": {
+		"giver": "brass-ansel", "target": "lumenwater-tobin",
+		"after": "ansel_clasp_for_reeds",
+		"name": "A Quiet Hinge for the Wheel Shed",
+		"ask": "Mab's wide clasp holds her bundles neat, so here is the next kindness: ask Tobin at the waterwheel whether a mended hinge would quiet the wheel-shed door on windy evenings.",
+		"remind": "Tobin tends the Lumenwater wheel. A mended hinge for the shed door, made slowly and fitted kindly, whenever you cross west.",
+		"target_line": "Ansel offers a hinge? The door has been announcing itself all season. Fit it quiet, tell him, and the wheel can keep its own counsel.",
+		"done": "The shed door swings without a squeak now, and Tobin's lantern glows warm through the evening while the wheel turns at the water's pace.",
+		"material": "feather", "count": 3, "coins": 125,
+	},
+	"mab_reed_shade_for_stacks": {
+		"giver": "lumenwater-mab", "target": "brass-hollis",
+		"after": "mab_mat_for_index",
+		"name": "A Reed Shade for the Stack Lantern",
+		"ask": "Willa's cards rest easy on their reed mat, so pass the kindness on: ask Hollis among the stacks whether a woven reed shade would soften the stack lantern for late readers.",
+		"remind": "Hollis keeps the Archive stacks and ladders. A woven reed shade for the stack lantern, cut high and bound kind, if it would serve.",
+		"target_line": "Mab's shade for my lantern? Gladly. Dust the stacks, mind the ladders, and let the light fall soft. Tell her the last reader thanks her.",
+		"done": "The reed shade softens the stack lantern's glow, and Hollis leaves it lit a little later, warm over the quiet shelves and ladders.",
+		"material": "wickthread", "count": 2, "coins": 130,
+	},
+	"willa_card_for_spring_shelf": {
+		"giver": "brass-willa", "target": "lumenwater-sella",
+		"after": "willa_card_for_wheel",
+		"name": "An Index Card for the Spring Shelf",
+		"ask": "The wheel keeps its index card, last seen turning, so one more: tell Sella at the spring that the index now holds a card for the spring shelf too, cups and all, last seen waiting kindly.",
+		"remind": "Sella tends the Lumenwater spring. Word that the index keeps a card for the spring shelf, cups included, whenever you cross west.",
+		"target_line": "Willa indexed my shelf? Then two cups, clear water, and no ledger anywhere. Tell her the shelf glows warm at dusk, brass and water together.",
+		"done": "Willa stamped the shelf card with the evening's date, and the spring shelf catches the last warm light for whoever arrives thirsty.",
+		"material": "mist", "count": 3, "coins": 130,
+	},
+	"tobin_wheel_pegs_for_plates": {
+		"giver": "lumenwater-tobin", "target": "brass-odette",
+		"after": "tobin_oil_for_stacks",
+		"name": "Wheel Pegs for the Plate Shelves",
+		"ask": "Hollis climbs his ladders quiet now, so carry this onward: ask Odette at the Brass Archive whether spare wheel pegs, smooth and true, would serve as dividers between the plate stacks.",
+		"remind": "Odette shelves the archive plates by the question they ask. Smooth wheel pegs as dividers, if the shelves would welcome them.",
+		"target_line": "Tobin's pegs between my plates? Gladly. Every question keeps its own place, and nothing leans on its neighbour. Tell him the archive lamp approves.",
+		"done": "The pegs stand between the plate stacks in warm lamplight, each question shelved kindly apart, and the wheel turns on across the road.",
+		"material": "lantern_amber", "count": 2, "coins": 135,
+	},
+	"hollis_rung_for_silt_shelves": {
+		"giver": "brass-hollis", "target": "lumenwater-corin",
+		"after": "hollis_cup_for_spring",
+		"name": "A Ladder Rung for the Silt Shelves",
+		"ask": "Two cups wait on Sella's spring shelf now, so close the ring kindly: ask Corin at the silt shelves whether a spare ladder rung would serve as a riser, so the deep jars catch the light too.",
+		"remind": "Corin jars the Lumenwater silt by depth. A spare ladder rung as a shelf riser, so every jar is seen, whenever you cross west.",
+		"target_line": "Hollis sends a rung? Then the deepest jars rise into the lamplight and disagree where everyone can read them. Tell him the shelves glow thanks.",
+		"done": "The deep jars stand raised in the warm shelf light now, readings and doubts side by side, and Corin reads late without stooping.",
+		"material": "stew", "count": 1, "coins": 135,
+	},
 }
 
 static func voice_for(source_id: String) -> String:
@@ -133,9 +222,12 @@ static func met_key(quest_id: String) -> String:
 static func done_key(quest_id: String) -> String:
 	return "ch4lb_done_" + quest_id
 
-static func quest_of_giver(voice_id: String) -> String:
+## The giver's current errand: their first unfinished one, so a
+## completed first ask gives way to the chain-gated second ask.
+static func quest_of_giver(flags: Dictionary, voice_id: String) -> String:
 	for quest_id in QUESTS:
-		if QUESTS[quest_id].giver == voice_id:
+		if QUESTS[quest_id].giver == voice_id \
+				and state(flags, quest_id) != "complete":
 			return quest_id
 	return ""
 
@@ -148,6 +240,11 @@ static func state(flags: Dictionary, quest_id: String) -> String:
 	if ask_key(quest_id) in chests:
 		return "ready" if met_key(quest_id) in chests else "seeking"
 	if not QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	# Chain-gate (second asks): the giver's own first errand must be
+	# complete before their second ask opens.
+	var after := str(QUESTS[quest_id].get("after", ""))
+	if after != "" and not done_key(after) in chests:
 		return "locked"
 	return "offer"
 
@@ -227,7 +324,7 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 	if met_any:
 		result.line = " ".join(lines)
 		return result
-	var quest_id := quest_of_giver(voice_id)
+	var quest_id := quest_of_giver(flags, voice_id)
 	if quest_id != "":
 		var quest: Dictionary = QUESTS[quest_id]
 		match state(flags, quest_id):
