@@ -179,7 +179,7 @@ func _init() -> void:
 		check(Depth.fifth_state(flags, fifth_id) == "complete",
 			"fifth ask completes: " + quest_id)
 		# Wave 24: the next talk offers the sixth ask; complete it
-		# in passing, then a repeat talk grants nothing twice.
+		# in passing (seventh follows, settled check below).
 		var sixth_id := Depth.sixth_quest_of_giver(str(quest.giver))
 		var sixth_offer: Dictionary = Depth.converse(flags, giver_source)
 		check(sixth_offer.changed
@@ -189,6 +189,17 @@ func _init() -> void:
 		Depth.converse(flags, giver_source)
 		check(Depth.sixth_state(flags, sixth_id) == "complete",
 			"sixth ask completes: " + quest_id)
+		# Wave 2026-12-19: likewise the seventh ask; complete it
+		# in passing, then a repeat talk grants nothing twice.
+		var seventh_id := Depth.seventh_quest_of_giver(str(quest.giver))
+		var seventh_offer: Dictionary = Depth.converse(flags, giver_source)
+		check(seventh_offer.changed
+			and Depth.seventh_state(flags, seventh_id) == "seeking",
+			"seventh ask offered, sixth not re-paid: " + quest_id)
+		Depth.converse(flags, source_of(str(Depth.SEVENTH_QUESTS[seventh_id].target)))
+		Depth.converse(flags, giver_source)
+		check(Depth.seventh_state(flags, seventh_id) == "complete",
+			"seventh ask completes: " + quest_id)
 		var settled: Dictionary = Depth.converse(flags, giver_source)
 		check(not settled.changed, "no double reward: " + quest_id)
 	# State lives only in flags.chests string keys; no new fields.
