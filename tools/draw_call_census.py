@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 80,
+    "visibility_range_end_assignments": 81,
     "shadow_off_assignments": 106,
     "static_batch_merge_calls": 12,
 }
@@ -51,6 +51,8 @@ GUARDS = {
     "scripts/world_stream.gd": ["UNLOAD_RADIUS := 82.0", "LOAD_RADIUS := 58.0"],
     "scripts/region_stream.gd": ["visibility_range_end=52.0"],
     "scripts/lebellia_landmarks.gd": ["batch.visibility_range_end=75.0"],
+    # Small-life clusters (opt 2026-12-18 21:45): local 12 m AABB batches.
+    "scripts/lebellia_small_life.gd": ["node.visibility_range_end=58.0"],
     "scripts/lebellia_outer_recipes.gd": ["batch.visibility_range_end=73.0"],
     # Settlement attach families (placement 2026-12-18): wrapper-built
     # meshes cull 62 m standard / 40 m Lite; roots never StaticBatch-merge.

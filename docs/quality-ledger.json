@@ -278,6 +278,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; runtime re-measure owed), then systems ~71%/120%, then placement 100%",
    "metrics": "569 kit GLBs avg 47.8KB/966 tris, 0 colour failures, 1123 total GLBs, 422 smoke files, placement 100%, ratchet holds",
    "wave": "story/2130-quest-lore-depth"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Runtime --shot draw re-measure (6 spots): Fogwood draws 1042->1035, prims 194322->187068, ledger maxima ratcheted down; worst spots now central orchard 2338/roots 1983 draws (58m cull radius overlaps dense regions; prims flora-dominated). Lebellia small-life clusters range-culled 58m+6; census visibility floor 80->81; opt smoke 1062/0; colour audit 569/0.",
+   "lowest_dimension": "draw calls (orchard 2338 / fogwood 1035 vs 400 budget), then systems ~71%/120%, then placement 100%",
+   "metrics": "569 kit GLBs avg 47.8KB/966 tris, 0 colour failures, 1123 total GLBs, 422 smoke files, placement 100%, ratchet holds",
+   "wave": "opt/draw-measure-2145"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -287,8 +294,8 @@
   "dashboard_story_pct_min": 79,
   "dashboard_systems_pct_min": 60,
   "dialogue_pct_min": 82,
-  "fogwood_draw_calls_max": 1042,
-  "fogwood_prims_max": 194322,
+  "fogwood_draw_calls_max": 1035,
+  "fogwood_prims_max": 187068,
   "interior_coverage_pct_min": 100,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
