@@ -364,5 +364,39 @@ func _init() -> void:
 	check(enemy_src.contains("plate.visibility_range_end = 30.0 if Lite.on() else 40.0"),
 		"enemy plate culls 40 desktop / 30 Lite")
 
+	# Cull-only pass (QA 2026-12-19): pieces merge() rejects — shader
+	# material, transparent material, non-uniform scale — still get
+	# the 58+6 range in place; nothing is removed. Named, meta'd,
+	# oversized and already-ranged pieces keep their authored state.
+	var cull_host := Node3D.new()
+	get_root().add_child(cull_host)
+	var shader_piece := _piece(cull_host, Vector3.ZERO, mat, true)
+	shader_piece.material_override = ShaderMaterial.new()
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(1, 1, 1, 0.5)
+	var glass_piece := _piece(cull_host, Vector3(4, 0, 0), glass, true)
+	var stretched := _piece(cull_host, Vector3(8, 0, 0), mat, true)
+	stretched.scale = Vector3(2.0, 0.5, 1.0)
+	var named_piece := _piece(cull_host, Vector3(12, 0, 0), mat, true)
+	named_piece.name = "KeepMe"
+	var meta_piece := _piece(cull_host, Vector3(16, 0, 0), mat, true)
+	meta_piece.set_meta("keep", true)
+	var slab := _piece(cull_host, Vector3(40, 0, 0), mat, true)
+	slab.scale = Vector3(20.0, 1.0, 20.0)
+	var ranged := _piece(cull_host, Vector3(60, 0, 0), mat, true)
+	ranged.visibility_range_end = 120.0
+	StaticBatch.cull_unmerged(cull_host)
+	for piece in [shader_piece, glass_piece, stretched]:
+		check(piece.visibility_range_end == 58.0 and piece.visibility_range_end_margin == 6.0,
+			"cull_unmerged ranges unmergeable piece %s" % piece.name)
+		check(piece.get_parent() == cull_host, "cull_unmerged removes nothing")
+	check(named_piece.visibility_range_end == 0.0, "named piece keeps authored range")
+	check(meta_piece.visibility_range_end == 0.0, "meta piece keeps authored range")
+	check(slab.visibility_range_end == 0.0, "oversized slab keeps authored range")
+	check(ranged.visibility_range_end == 120.0, "already-ranged piece untouched")
+	check(main_src.contains("StaticBatch.cull_unmerged(self, static_from)"),
+		"main culls post-merge build phases")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
