@@ -1,0 +1,259 @@
+{
+  "kit": "orchard_boughs_batch2",
+  "generator": "tools/build_orchard_boughs_batch2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "beehive_skep_row",
+      "tris": 836,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        2.864,
+        1.695,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.479,
+        0.0,
+        -1.05
+      ],
+      "bytes": 40660,
+      "description": "Beehive skep row: three straw skeps with dark entrances on a bench, five tiny bees, honey pots, flower tufts and a lit lantern",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "blossom_archway",
+      "tris": 848,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        3.012,
+        2.719,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.499,
+        0.0,
+        -1.05
+      ],
+      "bytes": 44812,
+      "description": "Blossom archway: two orchard trunks arching into pink and white blossom puffs with young green fruit, fallen petals, bunting and lit lanterns at both feet",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "cider_barrel_stand",
+      "tris": 676,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        2.705,
+        1.819,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.32,
+        0.0,
+        -1.05
+      ],
+      "bytes": 34176,
+      "description": "Cider barrel stand: two hooped barrels on a wooden stand with apples on the lids, brass tap filling a mug with foaming cider, blank sign and lit lantern",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "pie_cooling_rack",
+      "tris": 720,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        2.75,
+        2.15,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.331,
+        0.0,
+        -1.0
+      ],
+      "bytes": 36104,
+      "description": "Pie cooling rack: roofed three-shelf rack with five lattice-topped pies cooling, steam wisps, folded cloth and a lit lantern",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "pruning_tool_post",
+      "tris": 868,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        2.774,
+        2.363,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.355,
+        0.0,
+        -1.0
+      ],
+      "bytes": 44432,
+      "description": "Pruning tool post: leafy-capped post with hanging shears, saw, sickle and trowel, graft ribbons, watering can, apple bucket and lit lantern",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "fox_offering_stump",
+      "tris": 828,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        3.062,
+        1.337,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.419,
+        0.0,
+        -1.05
+      ],
+      "bytes": 44812,
+      "description": "Fox offering stump: ringed tree stump with an offering bowl of apples and a honey jar, a friendly sitting fox with cream chest and tail tip beside it (chain of whispers), mushrooms and lit lantern",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "apple_sorting_table",
+      "tris": 872,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        2.747,
+        1.613,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.399,
+        0.0,
+        -1.05
+      ],
+      "bytes": 49156,
+      "description": "Apple sorting table: three labelled bins of red, gold and green apples on a trestle table, basket and sack below, lit lantern behind",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "windfall_wheelbarrow",
+      "tris": 918,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        2.965,
+        1.375,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.425,
+        -0.015,
+        -1.05
+      ],
+      "bytes": 48964,
+      "description": "Windfall wheelbarrow: teal wheelbarrow heaped with windfall apples and leaves, spoked wheel, leaning rake, fallen apples and lit lantern",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "apple_bobbing_tub",
+      "tris": 924,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        3.058,
+        2.1,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.519,
+        0.0,
+        -1.05
+      ],
+      "bytes": 48268,
+      "description": "Apple bobbing tub: hooped harvest-festival tub of water with six bobbing apples and a ripple ring, bunting posts, towel stack, basket and lit lanterns",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "harvest_weigh_station",
+      "tris": 902,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        2.864,
+        2.33,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.385,
+        0.0,
+        -1.05
+      ],
+      "bytes": 48136,
+      "description": "Harvest weigh station: beam frame with hanging brass scale pan of apples, cream dial with red needle, stone weights on a bench, apple crate and lit lantern",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "sapling_nursery_row",
+      "tris": 918,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        3.201,
+        2.064,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.693,
+        0.0,
+        -1.05
+      ],
+      "bytes": 49312,
+      "description": "Sapling nursery row: three potted grafted saplings with coloured graft ribbons and labels before a fence, watering can, apple basket and lit lantern",
+      "kit": "orchard_boughs_batch2"
+    },
+    {
+      "id": "chorling_song_swing",
+      "tris": 850,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch2Vertex"
+      ],
+      "size_m": [
+        2.856,
+        2.612,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.511,
+        0.0,
+        -1.1
+      ],
+      "bytes": 44224,
+      "description": "Chorling song swing: open blossom branch arch with open swing perch and nest bowl with warm song-light for Chorlings (never caged, no door, no bars), cushion bench below, bunting and mini lit lanterns",
+      "kit": "orchard_boughs_batch2"
+    }
+  ]
+}
