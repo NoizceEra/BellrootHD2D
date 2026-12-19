@@ -19,6 +19,16 @@
 // check finishes (all answered, expiry via tick, or the roster shrinks).
 // Payloads carry names + ready flags only — no coordinates/account ids.
 //
+// Party markers (party_markers_v1): the effective leader tags online
+// members with one cozy marker each (bell/leaf/star/moon/acorn/feather,
+// each marker unique in the party — reassigning moves it) so a group can
+// say "follow the bell" without coordinates. In-memory on the party, no
+// schema/save change. Anyone may clear their own marker; only the leader
+// sets or clears others'. A member who muted/blocked the setter is not
+// sent that marker (broadcast or /marks list) and is never told why.
+// Markers die with membership and on disconnect (away seats unmarked).
+// Payloads carry names + marker ids only — no coordinates/account ids.
+//
 // Kick/decline: only the effective leader (the acting leader while the
 // original's seat is held away, same rule as invites) may kick, including
 // an away member — kicking a held seat drops it, so a later reconnect does
@@ -27,6 +37,7 @@
 const {randomUUID}=require("node:crypto");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 const READY_TTL_MS=30000, READY_COOLDOWN_MS=10000;
+const MARKERS=["bell","leaf","star","moon","acorn","feather"], MARKER_COOLDOWN_MS=1000;
 function createWorldParties({peers,send,near,clock=Date.now}){
  const parties=new Map(),invites=new Map();
  function peerById(id){for(const [ws,p]of peers)if(p.joined&&p.id===id)return {ws,p};return null}
@@ -46,7 +57,49 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   for(const id of party.members)if(!party.offline.has(id))return id;
   return party.leader;
  }
- function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry)send(entry.ws,{type:"party_state",id:party.id,leader:effectiveLeader(party),members:members(party)})}}
+ function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry){send(entry.ws,{type:"party_state",id:party.id,leader:effectiveLeader(party),members:members(party)});sendMarkers(entry.ws,entry.p,party)}}}
+ function markerRows(party,viewer){const rows=[];
+  for(const [id,m] of party.markers||[]){const live=peerById(id)?.p;if(!live||party.offline.has(id))continue;
+   const setter=peerById(m.by)?.p;
+   if(setter&&viewer.id!==m.by&&filtered(viewer,setter))continue;
+   rows.push({id,name:live.name,marker:m.marker});}
+  return rows}
+ function sendMarkers(ws,viewer,party){send(ws,{type:"party_markers",markers:markerRows(party,viewer)})}
+ function broadcastMarkers(party){for(const id of party.members){const entry=peerById(id);if(entry)sendMarkers(entry.ws,entry.p,party)}}
+ function handleMarker(ws,p,msg){
+  tick();normalize(p);
+  const party=p.partyId?parties.get(p.partyId):null;
+  const unavailable=()=>send(ws,{type:"error",code:"party_marker_unavailable"});
+  if(!party||!party.members.has(p.id))return unavailable();
+  party.markers??=new Map();
+  if(msg.action==="list"){sendMarkers(ws,p,party);return}
+  const leader=effectiveLeader(party)===p.id;
+  if(msg.action==="clear_all"){
+   if(!leader)return unavailable();
+   if(party.markers.size===0){sendMarkers(ws,p,party);return}
+   if(clock()-(p.lastPartyMarkerAt||0)<MARKER_COOLDOWN_MS)
+    return send(ws,{type:"error",code:"party_marker_cooldown"});
+   p.lastPartyMarkerAt=clock();party.markers.clear();broadcastMarkers(party);return;
+  }
+  if(msg.action!=="set"&&msg.action!=="clear")return unavailable();
+  if(typeof msg.target_id!=="string"||!party.members.has(msg.target_id)||party.offline.has(msg.target_id)||!peerById(msg.target_id))
+   return unavailable();
+  // Leader sets/clears anyone; a member may only clear their own marker.
+  if(!leader&&!(msg.action==="clear"&&msg.target_id===p.id))return unavailable();
+  if(msg.action==="set"&&!MARKERS.includes(msg.marker))return unavailable();
+  const current=party.markers.get(msg.target_id);
+  // Dedupe: repeating the same assignment (or clearing nothing) echoes
+  // state to the sender only — no broadcast, no cooldown spent.
+  if(msg.action==="set"&&current?.marker===msg.marker){sendMarkers(ws,p,party);return}
+  if(msg.action==="clear"&&!current){sendMarkers(ws,p,party);return}
+  if(clock()-(p.lastPartyMarkerAt||0)<MARKER_COOLDOWN_MS)
+   return send(ws,{type:"error",code:"party_marker_cooldown"});
+  p.lastPartyMarkerAt=clock();
+  if(msg.action==="clear")party.markers.delete(msg.target_id);
+  else{for(const [id,m] of party.markers)if(m.marker===msg.marker)party.markers.delete(id);
+   party.markers.set(msg.target_id,{marker:msg.marker,by:p.id});}
+  broadcastMarkers(party);
+ }
  // Dead invites must not hold anti-spam slots: purge every pending invite
  // touching a peer who disconnects/switches character or who just joined a
  // party (their other invites can no longer be accepted).
@@ -125,7 +178,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   maybeFinishReady(party);
  }
  function removeMember(party,id){
-  party.members.delete(id);party.offline.delete(id);
+  party.members.delete(id);party.offline.delete(id);party.markers?.delete(id);
   if(party.members.size===0){parties.delete(party.id);return}
   if(party.leader===id)party.leader=party.members.values().next().value;
   broadcastParty(party);
@@ -264,6 +317,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   // A seat is only worth holding when someone remains to return to; a solo
   // party dissolves immediately either way.
   if(!grace||!party||party.members.size<2||!party.members.has(p.id)){leave(ws,p);return}
+  party.markers?.delete(p.id);
   party.offline.set(p.id,{name:p.name,characterId:p.characterId||null,expiresAt:clock()+PARTY_GRACE_MS});
   p.partyId=null;
   broadcastParty(party);
@@ -293,7 +347,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return held;
  }
  function handle(ws,p,msg,blockedAccounts=new Set()){
-  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check"].includes(msg.type))return false;
+  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker"].includes(msg.type))return false;
   if(!p.joined)return true;
   if(msg.type==="party_invite")invite(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_accept")accept(ws,p,msg,blockedAccounts);
@@ -305,6 +359,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
    else if(msg.action==="respond")respondReady(ws,p,msg);
    else send(ws,{type:"error",code:"ready_check_unavailable"});
   }
+  else if(msg.type==="party_marker")handleMarker(ws,p,msg);
   else leave(ws,p);
   return true;
  }
@@ -312,4 +367,4 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
  return {handle,onDisconnect,leave,restore,heldSeatFor,tick,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS};
+module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS};
