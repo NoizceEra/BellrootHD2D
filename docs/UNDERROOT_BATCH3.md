@@ -56,9 +56,9 @@ builder, no Chorling origins.
   open, perch never caged).
 - Landing: steps (-15,7.5), pipe chimes (8,-8). Refuge:
   Chorling swing (11,7). Hushbell: moss bell niche (-8,8.5),
-  ear-ring arch (0,-8.5). Accord: chalk ladder (-11,-8.5),
+  ear-ring arch (-4.5,-8.5). Accord: chalk ladder (-11,-8.5),
   bottle crates (11,-8.5). Lumenwater: salamander kettle
-  (17,4.5). Archive: tool rack (-2,8.5). Annex: cistern
+  (17,4.5). Archive: tool rack (-4,8.5). Annex: cistern
   (-5,-8.5), preserve bins (16,-8.5). Vault: chapter-light
   stand (-8,-8.5). Shared vertex-colour material, shadow
   off, 58 m cull, no new lights: max 2 draw calls per

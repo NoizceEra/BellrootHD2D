@@ -114,7 +114,7 @@ const UNDERROOT_PLANS := {
 		["hollow_hand", "blank_off_notice_board", -17.3, 6.5, 0.1, 1.15, 0.0],
 		["underroot_batch2", "moss_bell_root_chime", -8.0, -8.5, 0.1, 1.15, 0.0],
 		["underroot_batch3", "moss_bell_cellar_niche", -8.0, 8.5, 0.1, 1.15, 0.0],
-		["underroot_batch3", "ring_of_ears_cellar_arch", 0.0, -8.5, 0.0, 1.15, -1.0],
+		["underroot_batch3", "ring_of_ears_cellar_arch", -4.5, -8.5, 0.0, 1.15, -1.0],
 	],
 	"underroot_accord": [
 		# Silt table south-west of the authored accord table (0,5.8), clear of
@@ -195,7 +195,7 @@ const UNDERROOT_PLANS := {
 		["hollow_hand", "hand_hollow_wall_panel", -17.2, 5.5, 0.1, 1.15, 0.95],
 		["underroot_batch2", "salamander_warm_pipe_perch", -16.0, -10.3, 0.0, 1.15, 0.0],
 		["underroot_batch2", "owl_root_letter_stand", 4.5, 8.5, -0.1, 1.15, 0.0],
-		["underroot_batch3", "root_cellar_tool_peg_rack", -2.0, 8.5, 0.1, 1.15, 0.9],
+		["underroot_batch3", "root_cellar_tool_peg_rack", -4.0, 8.5, 0.1, 1.15, 0.9],
 	],
 	"underroot_annex": [
 		# West of the index shelves, clear of the western exit port (-16,0).
