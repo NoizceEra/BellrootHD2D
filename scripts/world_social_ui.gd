@@ -25,15 +25,20 @@ var ignore_enabled:=false
 var friend_notes_enabled:=false # friend_notes_v1: private note under each friend row
 var lfg_enabled:=false # lfg_v1: Group tab over the /lfg board
 var lfg_state:Dictionary={} # last lfg list packet; empty until first load
-# Guild roster search/filter (client-only, session-only): narrows the
-# already-received member rows by handle/role, optionally online-only.
-# Nothing is sent, stored, or disclosed; presence the server withheld
-# (show_presence opt-out / older server) stays withheld.
+# Guild roster search/filter/sort (client-only, session-only): narrows
+# and orders the already-received member rows by handle/role,
+# optionally online-only. Nothing is sent, stored, or disclosed;
+# presence the server withheld (show_presence opt-out / older server)
+# stays withheld. This panel has no UI-prefs persistence pattern, so
+# the sort choice is session-only like the filter beside it.
+const ROSTER_SORTS:=["online","name","role"]
 var roster_filter_row:HBoxContainer
 var roster_search:LineEdit
 var roster_online_only:CheckBox
+var roster_sort_button:Button
 var roster_query:=""
 var roster_online:=false
+var roster_sort:="online"
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	show_section("homes",false)
@@ -135,14 +140,26 @@ func _ready() -> void:
 		roster_online=on
 		apply_state(state))
 	roster_filter_row.add_child(roster_online_only)
+	roster_sort_button = Button.new()
+	roster_sort_button.custom_minimum_size.y=44
+	roster_sort_button.add_theme_font_size_override("font_size",15)
+	roster_sort_button.tooltip_text = "Cycle roster order: online first, name A–Z, or role then name"
+	roster_sort_button.pressed.connect(func():
+		roster_sort=roster_next_sort(roster_sort)
+		_update_roster_sort_button()
+		apply_state(state))
+	_update_roster_sort_button()
+	roster_filter_row.add_child(roster_sort_button)
 	var roster_clear := Button.new()
 	roster_clear.text = "Clear"
 	roster_clear.custom_minimum_size.y=44
 	roster_clear.pressed.connect(func():
 		roster_query=""
 		roster_online=false
+		roster_sort="online"
 		roster_search.text=""
 		roster_online_only.set_pressed_no_signal(false)
+		_update_roster_sort_button()
 		apply_state(state))
 	roster_filter_row.add_child(roster_clear)
 	roster_filter_row.hide()
@@ -287,6 +304,60 @@ static func roster_matches(member:Dictionary, query:String, online_only:bool)->b
 	if q.is_empty():
 		return true
 	return str(member.get("handle","")).to_lower().contains(q) or str(member.get("role","")).to_lower().contains(q)
+
+static func roster_next_sort(mode:String)->String:
+	var index:=ROSTER_SORTS.find(mode)
+	return ROSTER_SORTS[(index+1)%ROSTER_SORTS.size()] if index>=0 else "online"
+
+static func roster_sort_label(mode:String)->String:
+	match mode:
+		"name": return "Sort: Name"
+		"role": return "Sort: Role"
+		_: return "Sort: Online"
+
+func _update_roster_sort_button()->void:
+	if roster_sort_button!=null:
+		roster_sort_button.text=roster_sort_label(roster_sort)
+
+static func _roster_role_rank(role:String)->int:
+	match role.to_lower():
+		"owner": return 0
+		"officer": return 1
+		"member": return 2
+		_: return 3
+
+# Order already-received roster rows without mutating the caller's
+# array. Ties keep server order (stable via the decorated index), so
+# "online" only lifts explicitly-online rows above unknown-presence
+# rows, then known-offline rows; unknown is never rendered offline.
+static func roster_sorted(members:Array, mode:String)->Array:
+	var decorated:Array=[]
+	for index in members.size():
+		decorated.append({"member":members[index],"index":index})
+	decorated.sort_custom(func(a:Dictionary,b:Dictionary)->bool:
+		var left:Dictionary=a.member if a.member is Dictionary else {}
+		var right:Dictionary=b.member if b.member is Dictionary else {}
+		if mode=="name":
+			var left_name:=str(left.get("handle","")).to_lower()
+			var right_name:=str(right.get("handle","")).to_lower()
+			if left_name!=right_name:return left_name<right_name
+		elif mode=="role":
+			var left_rank:=_roster_role_rank(str(left.get("role","")))
+			var right_rank:=_roster_role_rank(str(right.get("role","")))
+			if left_rank!=right_rank:return left_rank<right_rank
+			if left_rank==3:
+				var left_role:=str(left.get("role","")).to_lower()
+				var right_role:=str(right.get("role","")).to_lower()
+				if left_role!=right_role:return left_role<right_role
+			var left_name:=str(left.get("handle","")).to_lower()
+			var right_name:=str(right.get("handle","")).to_lower()
+			if left_name!=right_name:return left_name<right_name
+		else:
+			var left_presence:=0 if left.has("online") and bool(left.get("online",false)) else (2 if left.has("online") else 1)
+			var right_presence:=0 if right.has("online") and bool(right.get("online",false)) else (2 if right.has("online") else 1)
+			if left_presence!=right_presence:return left_presence<right_presence
+		return int(a.index)<int(b.index))
+	return decorated.map(func(entry:Dictionary):return entry.member)
 
 func notice(value: String) -> void:
 	status.text = value
@@ -488,7 +559,7 @@ func apply_state(data: Dictionary) -> void:
 			var members: Array = guild.get("members",[])
 			if members.any(func(m): return m is Dictionary and m.has("online")):
 				_label("● %d of %d online" % [members.filter(func(m): return m is Dictionary and bool(m.get("online",false))).size(), members.size()])
-			var shown: Array = members.filter(func(m): return m is Dictionary and roster_matches(m, roster_query, roster_online))
+			var shown: Array = roster_sorted(members.filter(func(m): return m is Dictionary and roster_matches(m, roster_query, roster_online)), roster_sort)
 			if not roster_query.is_empty() or roster_online:
 				_label("Showing %d of %d members" % [shown.size(), members.size()])
 				if shown.is_empty():
