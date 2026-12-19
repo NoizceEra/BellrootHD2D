@@ -375,6 +375,9 @@ func _forest_rim() -> void:
 
 ## Home: blossom, flower beds, lantern strings and a mill pond.
 func _chimecross() -> void:
+	# Wren epilogue first: its spots are remembered so the groves
+	# below scatter around the placed props instead of through them.
+	_chimecross_wren_epilogue()
 	var area := Rect2(-23, -24, 29, 48)
 	grove("blossom_tree", 16, Rect2(-23, -24, 28, 12), 0.8, 1.15, 0.7)
 	grove("blossom_tree", 9, Rect2(-23, 5, 13, 19), 0.7, 1.0, 0.7)
@@ -669,6 +672,58 @@ func _chimecross_picture_book() -> void:
 		landmark("picture_book/" + row[0], Vector3(row[1], 0, row[2]),
 			row[3], row[4], row[5])
 
+
+## Wren Epilogue kit (art/models/wren_epilogue, docs/WREN_EPILOGUE_KIT.md):
+## epilogue garden nook in a west/south crescent around the Chimecross
+## story circle (picture_book ring, centre -1.2, 21.2) and south wall:
+## mended garden gate + garden bench on the home side, second lantern
+## post glowing as the lit focal piece, mended rail, open Chorling
+## carry-home perch (feet colliders only, walk-through open, never
+## caged), letter tray + reading desk + picture-book frame + dewberry
+## table + companion-swap bench along the south arc, crossing bell by
+## the river crossing and dawn horizon marker facing the south-east
+## light. Clear of the picture_book ring props, pond (-11, 18),
+## sluice gate, south gate lane, river (x~7.5-10), south road
+## (z~36+) and rain-chain post (-8, 31). Colliders on landmarks only
+## (docs/WREN_EPILOGUE_KIT.md); desks/benches/tables stay walk-through.
+## Kit landmarks cull at 58 m, shared vertex-colour material, shadow
+## off: 12 draw calls only near the village, one new light (the
+## second lantern). Rows: [kind, x, z, scale, yaw, collider block
+## (0 = none, -1 = feet only, walk-through stays open)].
+const WREN_EPILOGUE_PLAN := [
+	["garden_wall_mended_gate", -18.0, 22.5, 1.2, 0.0, 1.6],
+	["wren_garden_bench", -13.8, 23.0, 1.15, 0.15, 0.0],
+	["second_lantern_post", -9.2, 25.8, 1.2, 0.0, 0.7],
+	["mended_crossing_rail", -18.0, 27.0, 1.15, 0.0, 1.4],
+	["chorling_carry_home_perch", -13.8, 27.5, 1.15, -0.1, -1.0],
+	["crossing_bell_post", 5.6, 27.8, 1.15, -0.2, 0.8],
+	["hero_letter_tray", -18.0, 31.5, 1.15, 0.1, 0.0],
+	["wren_letter_reading_desk", -13.8, 32.0, 1.15, -0.1, 0.0],
+	["picture_book_frame_stand", -9.3, 33.2, 1.15, 0.15, 0.0],
+	["dewberry_bowl_table", -5.0, 33.0, 1.15, -0.15, 0.0],
+	["companion_swap_bench", -0.8, 33.8, 1.15, 0.1, 0.0],
+	["dawn_horizon_marker", 3.8, 31.0, 1.2, -0.2, 1.0],
+]
+
+func _chimecross_wren_epilogue() -> void:
+	for row in WREN_EPILOGUE_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		if row[0] == "second_lantern_post":
+			# The epilogue light: one lit lantern, the second waiting.
+			_glowing("wren_epilogue/second_lantern_post", at,
+				Color("ffc98a"), 1.3, 5.0, row[3], block)
+		else:
+			landmark("wren_epilogue/" + row[0], at, row[3], row[4],
+				block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Chorling perch: colliders on the two feet only
+			# (half-width ~1.9 m at scale 1.15); the arch stays
+			# open — a perch offered, never a cage.
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.5, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
 
 ## Fogwood wave 1 kit (art/models/fogwood_wave1, docs/FOGWOOD_ASSET_KIT_WAVE1.md):
 ## trail furniture and violet-echo dressing; landmarks keep off the road/camera line.
