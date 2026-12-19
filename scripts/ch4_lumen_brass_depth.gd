@@ -26,6 +26,12 @@ extends RefCounted
 ## resident now gives a third errand too, chain-gated ("after") on
 ## completing their own second errand and carrying the kindness to
 ## another new cross-region pairing. Still flags.chests keys only.
+##
+## Wave 20 (Ch IV fourth asks): a fourth errand per resident,
+## chain-gated on their own third, completing the cross-region
+## rotation -- every resident has now carried a kindness to
+## every neighbour across the water/brass divide. Still
+## flags.chests keys only; no new voices.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Props = preload("res://scripts/underroot/props.gd")
@@ -54,8 +60,8 @@ const VOICE_BY_SOURCE := {
 	"brass_stacks": "brass-hollis",
 }
 
-## After-gated follow-ups: giver/target are VOICES ids, three
-## errands per resident (first ring, second and third asks), each crossing
+## After-gated follow-ups: giver/target are VOICES ids, four
+## errands per resident (first ring, second, third, fourth asks), each crossing
 ## between Lumenwater and the Archive to a new pairing.
 ## Rewards are existing materials plus Chimes, granted exactly once.
 const QUESTS := {
@@ -294,6 +300,86 @@ const QUESTS := {
 		"target_line": "Hollis sends a rung for the beds? Gladly. Cut high, step careful, and leave the bed its margin to forgive us by spring. Tell him the reed shade glows thanks.",
 		"done": "The rung steps over the wettest bed, catching warm evening light, and careful feet cross without borrowing trouble from the reeds.",
 		"material": "stew", "count": 1, "coins": 155,
+	},
+	"sella_clear_cup_for_stacks": {
+		"giver": "lumenwater-sella", "target": "brass-hollis",
+		"after": "sella_shelf_card_for_index",
+		"name": "Clear Water for the Stacks",
+		"ask": "Willa's shelf card is filed, so one kindness across: tell Hollis the spring ran clear again, so the stack-dusting cloths can be rinsed without settling. Clear water, no ledger.",
+		"remind": "Hollis keeps the plate stacks and minds the ladders. Word that the spring ran clear for rinsing the dusting cloths.",
+		"target_line": "Sella's spring ran clear? Then the cloths rinse today and no warm plate gets shelved damp. Tell her the stack lamp thanks the water.",
+		"done": "Hollis rinsed every dusting cloth and sent back a cup for the spring shelf. Sella filled it for whoever arrives thirsty after dark, under the spring lamp.",
+		"material": "mist", "count": 3, "coins": 171,
+	},
+	"corin_doubt_label_for_plates": {
+		"giver": "lumenwater-corin", "target": "brass-odette",
+		"after": "corin_reading_for_stacks",
+		"name": "A Doubt Label for the Plates",
+		"ask": "The stacks have my reading, so carry one label back: ask Odette whether a silt label that admits doubt may shelve with the plates, reading and uncertainty in the same careful hand.",
+		"remind": "Odette shelves the archive plates by the question they ask. A doubt-admitting silt label for the plate shelves.",
+		"target_line": "Corin's label admits doubt? Then it shelves with the questions, where it belongs. Tell him the archive lamp thanks the silt shelves.",
+		"done": "The doubt label shelves among the plates, neither tidied away. Corin jarred the day's silt by lamplight and labelled what he saw, not what he hoped.",
+		"material": "mist", "count": 2, "coins": 165,
+	},
+	"mab_reed_for_the_bench": {
+		"giver": "lumenwater-mab", "target": "brass-ansel",
+		"after": "mab_reed_mat_for_plates",
+		"name": "A Reed Mat for the Brass Bench",
+		"ask": "The plates rest on reed now, so one mat more: ask Ansel whether a reed mat under the brass bench would catch the filings kindly, cut high so the bed forgives us.",
+		"remind": "Ansel mends brass at the archive bench. A reed mat to catch the filings, if it would serve.",
+		"target_line": "Mab's reed under my bench? Gladly — filings caught, floor forgiven, and a bent tooth still not a broken wheel. Tell her the bench lamp thanks the reed beds.",
+		"done": "The reed mat lies under Ansel's bench, filings and all. Mab cut the next reeds high, and the bed glowed green in the evening light.",
+		"material": "wickthread", "count": 3, "coins": 166,
+	},
+	"tobin_pegs_for_the_index": {
+		"giver": "lumenwater-tobin", "target": "brass-willa",
+		"after": "tobin_pegs_for_bench",
+		"name": "Wheel Pegs for the Index Desk",
+		"ask": "Ansel's bench has its pegs, so carry a set onward: ask Willa whether wheel pegs would serve as index markers, each peg where a card was last seen and free to wander.",
+		"remind": "Willa keeps the archive index. Wheel pegs for index markers, if they would serve.",
+		"target_line": "Tobin's pegs as markers? Gladly — the index says where things were last seen, and pegs are honest about standing still. Tell him the desk lamp thanks the wheel.",
+		"done": "The pegs mark Willa's index rows in neat, unhurried order. Tobin oiled the wheel at dusk and listened to it turn at the water's pace, lamplit.",
+		"material": "wickthread", "count": 2, "coins": 164,
+	},
+	"odette_cup_for_the_spring": {
+		"giver": "brass-odette", "target": "lumenwater-sella",
+		"after": "odette_card_for_wheel_shed",
+		"name": "A Polished Cup for the Spring",
+		"ask": "Tobin's shed has its card, so one kindness back to the water: tell Sella a polished plate-cup waits for the spring shelf, shelved by the question it asks — who is thirsty?",
+		"remind": "Sella tends the Lumenwater spring. Word of a polished cup for the spring shelf.",
+		"target_line": "Odette sends a cup that asks who is thirsty? Then it lives on the spring shelf, filled for the next arrival. Tell her the spring does not keep a ledger, and neither do I.",
+		"done": "The polished cup sits on the spring shelf, catching lamplight. Sella filled it at dusk for whoever comes down the trail thirsty and tired.",
+		"material": "mist", "count": 3, "coins": 169,
+	},
+	"ansel_clasp_for_silt_jars": {
+		"giver": "brass-ansel", "target": "lumenwater-corin",
+		"after": "ansel_cup_hook_for_spring",
+		"name": "A Clasp for the Silt Jars",
+		"ask": "Sella's cup hook is set, so one mending more: ask Corin whether brass clasps would hold the silt jar lids kindly, mended where worn and left where merely old.",
+		"remind": "Corin jars the Lumenwater silt by depth. Brass clasps for the jar lids, if they would serve.",
+		"target_line": "Ansel's clasps for my jars? Gladly — the jars disagree politely, and now their lids stay on while they do it. Tell him the silt-shelf lamp thanks the bench.",
+		"done": "The clasps hold every jar lid snug, readings and doubts together. Ansel banked the bench lamp warm and left what was merely old exactly as it was.",
+		"material": "lantern_amber", "count": 2, "coins": 167,
+	},
+	"willa_card_for_reed_beds": {
+		"giver": "brass-willa", "target": "lumenwater-mab",
+		"after": "willa_card_for_silt_shelves",
+		"name": "An Index Card for the Reed Beds",
+		"ask": "The silt shelves have their card, so one card more: ask Mab whether an index card for the reed beds would help, marking where each cutting was last seen and where the bed forgave it.",
+		"remind": "Mab binds reeds at the Lumenwater beds. An index card for the cuttings, if it would serve.",
+		"target_line": "Willa indexes my reed beds? Gladly — cut high, forgiven by spring, and now written down kindly. Tell her the reed-bed lantern thanks the index desk.",
+		"done": "The card marks each cutting row in Willa's careful hand. Mab hung it by the beds where the evening light catches it, for the next binder.",
+		"material": "wickthread", "count": 3, "coins": 165,
+	},
+	"hollis_rung_for_wheel_ladder": {
+		"giver": "brass-hollis", "target": "lumenwater-tobin",
+		"after": "hollis_rung_for_reed_beds",
+		"name": "A Rung for the Wheel Ladder",
+		"ask": "The reed beds have their rung, so one rung more: ask Tobin whether a stack-ladder rung would mend the wheel ladder, dusted first and never shelved warm.",
+		"remind": "Tobin tends the Lumenwater waterwheel. A sound rung for the wheel ladder, if it would serve.",
+		"target_line": "Hollis sends a rung? Gladly — the wheel turns at the water's pace, and now I climb to oil it just as unhurriedly. Tell him the wheel lamp thanks the stacks.",
+		"done": "The rung sits sound in the wheel ladder. Hollis dusted the stacks by lamplight, minded the ladders, and shelved nothing warm.",
+		"material": "lantern_amber", "count": 2, "coins": 168,
 	},
 }
 

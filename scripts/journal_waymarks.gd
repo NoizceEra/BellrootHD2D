@@ -1,6 +1,6 @@
 extends RefCounted
 ## Journal waymarks (wave 18): the resident kindness errands --
-## 241 chain-gated asks across seven neighbour modules -- lived
+## 284 chain-gated asks across seven neighbour modules -- lived
 ## only in flags.chests string keys. The journal's Story tab
 ## showed Items.QUESTS alone, so an accepted errand had no
 ## objective line, no reminder, and no count anywhere a player
@@ -77,6 +77,9 @@ static func entries(flags: Dictionary) -> Array:
 	for id in Hinterland.THIRD:
 		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.THIRD[id]),
 			Hinterland.third_state(view, id)))
+	for id in Hinterland.FOURTH:
+		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.FOURTH[id]),
+			Hinterland.fourth_state(view, id)))
 	# Single-dictionary families (chain-gated inside QUESTS).
 	_append_family(rows, view, "lebellia", "Lebellia ward neighbours",
 		Lebellia.QUESTS, Lebellia.state)
@@ -86,13 +89,15 @@ static func entries(flags: Dictionary) -> Array:
 		LumenBrass.QUESTS, LumenBrass.state)
 	_append_family(rows, view, "accord_annex_vault", "Accord, Annex & Vault neighbours",
 		AccordAnnexVault.QUESTS, AccordAnnexVault.state)
-	# Three-dictionary families (one dictionary per round).
+	# Multi-dictionary families (one dictionary per round).
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.QUESTS, OpenSky.state)
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.SECOND_QUESTS, OpenSky.second_state)
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.THIRD_QUESTS, OpenSky.third_state)
+	_append_family(rows, view, "open_sky", "Open-sky neighbours",
+		OpenSky.FOURTH_QUESTS, OpenSky.fourth_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.QUESTS, Ring.state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",

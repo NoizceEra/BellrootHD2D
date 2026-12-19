@@ -74,7 +74,7 @@ func _initialize() -> void:
 			refuge_givers[giver] = int(refuge_givers.get(giver, 0)) + 1
 	check(refuge_givers.size() == 8, "all 8 refuge residents give an errand, got %d" % refuge_givers.size())
 	for giver in refuge_givers:
-		check(int(refuge_givers[giver]) == 3, "three errands per refuge giver: " + giver)
+		check(int(refuge_givers[giver]) == 4, "four errands per refuge giver (wave 20): " + giver)
 	for voice_id in REFUGE_SOURCES:
 		check(refuge_givers.has(voice_id), "refuge giver covered: " + voice_id)
 		check(Depth.voice_for(REFUGE_SOURCES[voice_id]) == voice_id,

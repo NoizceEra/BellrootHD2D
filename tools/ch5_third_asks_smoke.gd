@@ -141,10 +141,13 @@ func _init() -> void:
 			"coins once: " + quest_id)
 		check(Items.count(flags, str(quest.material)) >= int(quest.count),
 			"material paid: " + quest_id)
+		# Wave 20: the next talk accepts the giver's fourth ask
+		# instead of re-paying the third.
+		var fourth_id := Depth.fourth_quest_of_giver(str(quest.giver))
 		var again: Dictionary = Depth.converse(flags, giver_source)
-		check(not again.changed
-			and str(again.line).contains(str(quest.done)),
-			"no double-complete, done line kept: " + quest_id)
+		check(again.changed
+			and Depth.fourth_state(flags, fourth_id) == "seeking",
+			"fourth ask offered, third not re-paid: " + quest_id)
 		check(flags.coins == coins_before + int(quest.coins),
 			"coins still once (rollback-safe): " + quest_id)
 		check(flags.keys().size() == 4, "no new save fields: " + quest_id)

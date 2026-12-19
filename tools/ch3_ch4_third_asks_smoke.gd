@@ -180,6 +180,11 @@ func run_group(depth, third_asks: Dictionary, residents: int,
 			"third ask opens after second completes: " + quest_id)
 	for quest_id in third_asks:
 		play_errand(depth, flags, quest_id)
+	# Wave 20: a further talk may accept the giver's fourth ask
+	# (or land a fourth ask carried to them); either way the
+	# third ask must not pay out twice. Done after every third
+	# ask plays, so an accepted fourth cannot shadow a third.
+	for quest_id in third_asks:
 		var giver_source := source_of(depth,
 			str(depth.QUESTS[quest_id].giver))
 		var coins_before: int = flags.coins
@@ -223,8 +228,8 @@ func run_group(depth, third_asks: Dictionary, residents: int,
 
 func _init() -> void:
 	run_group(Ch3, CH3_THIRD_ASKS, 12, 48, "ch3_", "lebellia wards", false)
-	run_group(LumenBrass, LB_THIRD_ASKS, 8, 24, "ch4lb_", "lumen/brass", true)
-	run_group(AnnexVaultAccord, AVA_THIRD_ASKS, 9, 27, "ch4ava_",
+	run_group(LumenBrass, LB_THIRD_ASKS, 8, 32, "ch4lb_", "lumen/brass", true)
+	run_group(AnnexVaultAccord, AVA_THIRD_ASKS, 9, 36, "ch4ava_",
 		"accord/annex/vault", true)
 	print("CH3_CH4_THIRD_ASKS_SMOKE checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)

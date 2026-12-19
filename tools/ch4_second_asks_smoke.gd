@@ -94,7 +94,7 @@ func run_group(depth, second_asks: Dictionary, residents: int,
 		per_giver[giver] = int(per_giver.get(giver, 0)) + 1
 	check(per_giver.size() == residents, label + " giver count")
 	for giver in per_giver:
-		check(per_giver[giver] == 3, "three errands per resident: " + giver)
+		check(per_giver[giver] == 4, "four errands per resident (wave 20): " + giver)
 	for quest_id in second_asks:
 		check(depth.QUESTS.has(quest_id), "second ask exists: " + quest_id)
 		if not depth.QUESTS.has(quest_id):
@@ -197,8 +197,8 @@ func run_group(depth, second_asks: Dictionary, residents: int,
 		label + " unknown quest state empty")
 
 func _init() -> void:
-	run_group(LumenBrass, LB_SECOND_ASKS, 8, 24, "ch4lb_", "lumen/brass")
-	run_group(AnnexVaultAccord, AVA_SECOND_ASKS, 9, 27, "ch4ava_",
+	run_group(LumenBrass, LB_SECOND_ASKS, 8, 32, "ch4lb_", "lumen/brass")
+	run_group(AnnexVaultAccord, AVA_SECOND_ASKS, 9, 36, "ch4ava_",
 		"accord/annex/vault")
 	print("CH4_SECOND_ASKS_SMOKE checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
