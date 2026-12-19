@@ -53,19 +53,20 @@ func _init() -> void:
 	# covered end to end by ch4_second_asks_smoke), targets are
 	# residents in the other region, rewards are real items,
 	# dialogue ends on light, no mystery.
-	check(Depth.QUESTS.size() == 48, "48 errands (wave 25 sixth asks, home-side)")
+	check(Depth.QUESTS.size() == 56, "56 errands (seventh asks, home-side)")
 	var givers := {}
 	for quest_id in Depth.QUESTS:
 		var quest: Dictionary = Depth.QUESTS[quest_id]
 		givers[quest.giver] = int(givers.get(quest.giver, 0)) + 1
-		check(givers[quest.giver] <= 6, "at most six errands per giver (wave 25): " + quest_id)
+		check(givers[quest.giver] <= 7, "at most seven errands per giver: " + quest_id)
 		check(source_of(str(quest.giver)) != "", "giver is resident: " + quest_id)
 		check(source_of(str(quest.target)) != "", "target is resident: " + quest_id)
 		check(quest.giver != quest.target, "giver != target: " + quest_id)
-		# Rounds 1-4 cross regions; the wave-24 fifth round is
-		# home-side (cross rotation exhausted), pairing still new.
+		# Rounds 1-4 cross regions; fifth, sixth and seventh
+		# rounds are home-side (cross rotation exhausted),
+		# pairing still new for the giver.
 		var same_region: bool = Depth.RESIDENTS[source_of(str(quest.giver))].region == Depth.RESIDENTS[source_of(str(quest.target))].region
-		check(same_region == (quest_id.ends_with("_fifth") or quest_id.ends_with("_sixth")), "errand region rule: " + quest_id)
+		check(same_region == (quest_id.ends_with("_fifth") or quest_id.ends_with("_sixth") or quest_id.ends_with("_seventh")), "errand region rule: " + quest_id)
 		check(Items.ITEMS.has(quest.material), "material exists: " + quest_id)
 		for field in ["name", "ask", "remind", "target_line", "done"]:
 			check(str(quest[field]).length() > 20, field + " authored: " + quest_id)

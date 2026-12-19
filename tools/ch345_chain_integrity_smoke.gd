@@ -114,11 +114,11 @@ class WaysideGame:
 # while another module's growth masked it in the total.
 const MODULES := [
 	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 132, 12],
-	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 48, 8],
-	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 54, 9],
-	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 126, 21],
+	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 56, 8],
+	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 63, 9],
+	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 134, 21],
 	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 81, 9],
-	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 160, 20],
+	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 180, 20],
 ]
 var checks := 0
 var failures := 0
@@ -188,9 +188,10 @@ func eighth_quests(m) -> Dictionary:
 	var v = m.get("EIGHTH_QUESTS")
 	return v if v is Dictionary else {}
 
-# Ninth asks (wave 29): open-sky neighbours keep them in
-# NINTH_QUESTS with ninth_state()/ask9 keys, gated on the
-# eighth ask completing.
+# Ninth asks (wave 29 open-sky; story 11:30 ring): both keep
+# them in NINTH_QUESTS with ninth_state()/ask9 keys, gated on
+# the eighth ask completing. Ch IV seventh asks ride the
+# single QUESTS-with-after pattern and need no accessor.
 func ninth_quests(m) -> Dictionary:
 	var v = m.get("NINTH_QUESTS")
 	return v if v is Dictionary else {}
