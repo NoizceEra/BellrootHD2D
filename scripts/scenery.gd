@@ -33,6 +33,8 @@ func build(w: Node3D, important: Array) -> void:
 	_storm()
 	_tower_yard()
 	_willowmere_batch2()  # before organic scatter: groves avoid it
+	_fogwood_batch3()  # remembered before far scatter
+	_vfx_placement()
 	_far_reaches()
 	_willowmere_story()
 	_lantern_chorling_placement()
@@ -1083,6 +1085,64 @@ func _willowmere_batch2() -> void:
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.7, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
+
+## Fogwood batch 3 kit (art/models/fogwood_batch3, docs/FOGWOOD_BATCH3_KIT.md)
+## + VFX kit (art/models/vfx, docs/VFX_KIT.md) placement, foundry 21:00 wave.
+## Last unplaced kits: placement 533/557 -> 557/557. Tall Fogwood pieces sit
+## north of the trail (z~-36) or well south of it; pond pieces on banks, never
+## open water; arches/gates feet-only colliders, walk-through open; Chorling
+## perch open, never caged. VFX proxies are non-physical ambient anchors at
+## thematic shrine/region spots, no colliders. All via landmark(): 58 m
+## visibility cull + shadow off + shared vertex-colour material, no new
+## lights (draw-call ratchet: 24 draws only within 58 m of each prop).
+## Rows: [kind, x, z, scale, yaw, block (0 none, -1 feet only)].
+const FOGWOOD_BATCH3_PLAN := [
+	["moss_bell_arch", 22.0, -40.0, 1.2, 0.0, -1.0],
+	["frog_choir_stones", 52.0, -42.0, 1.15, -0.1, 0.0],
+	["fog_lantern_buoy_post", 43.0, -41.5, 1.15, 0.1, 0.0],
+	["hollow_log_reading_nook", 11.0, -41.0, 1.15, 0.2, 1.1],
+	["spore_glow_cluster", 70.0, -44.0, 1.15, -0.15, 0.0],
+	["mist_curtain_frame", 58.0, -39.0, 1.2, 0.0, -1.0],
+	["dew_web_gate", 30.0, -47.0, 1.15, 0.1, -1.0],
+	["toadstool_tea_table", 18.0, -26.0, 1.15, -0.2, 0.0],
+	["whisper_reed_cluster", 44.0, -48.5, 1.15, 0.15, 0.0],
+	["old_signpost_moss", 26.0, -23.0, 1.15, -0.1, 0.6],
+	["puddle_mirror_basin", 64.0, -26.0, 1.15, 0.2, 0.0],
+	["chorling_fog_perch", 41.0, -45.5, 1.15, 0.0, 0.9],
+]
+const VFX_PLAN := [
+	["bell_chime_rings", -13.0, 14.0, 1.2, 0.0, 0.0],
+	["rain_bell_splash", 53.0, -47.0, 1.15, 0.1, 0.0],
+	["frost_peal_burst", -8.0, -47.0, 1.2, 0.0, 0.0],
+	["thunder_toll_arc", 92.0, -38.0, 1.2, -0.1, 0.0],
+	["moss_spore_puff", 14.0, -46.0, 1.15, 0.2, 0.0],
+	["ember_spark_swirl", 186.0, 14.0, 1.15, 0.0, 0.0],
+	["dew_mist_curl", 131.0, -11.0, 1.15, -0.15, 0.0],
+	["leaf_gust_spiral", 30.0, 16.0, 1.15, 0.1, 0.0],
+	["starfall_glimmer", 252.0, -24.0, 1.2, 0.0, 0.0],
+	["root_growth_burst", 16.0, 42.0, 1.15, -0.2, 0.0],
+	["tide_foam_ring", 190.0, -22.0, 1.15, 0.15, 0.0],
+	["lantern_glow_halo", 8.0, -12.0, 1.15, 0.0, 0.0],
+]
+
+func _place_plan(kit: String, plan: Array) -> void:
+	for row in plan:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark(kit + "/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.6, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
+func _fogwood_batch3() -> void:
+	_place_plan("fogwood_batch3", FOGWOOD_BATCH3_PLAN)
+
+func _vfx_placement() -> void:
+	_place_plan("vfx", VFX_PLAN)
+
 
 ## Each far zone is dressed from its own list of trees, plants and lights.
 func _far_reaches() -> void:
