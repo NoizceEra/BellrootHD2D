@@ -29,6 +29,18 @@
 // Markers die with membership and on disconnect (away seats unmarked).
 // Payloads carry names + marker ids only — no coordinates/account ids.
 //
+// Party loot rules (loot_rules_v1): the effective leader sets the party's
+// sharing agreement — free_for_all (default), round_robin (a turn pointer
+// for the next pick, advanced by the turn holder or leader with /loot
+// next), or need_greed (members /roll need|greed|pass, server rolls
+// 1-100). This is a social agreement layer only: it never changes server
+// payouts (eligible nearby members still each receive shared rewards),
+// moves no items, and touches no economy/save state, so it cannot dup or
+// lose anything. In-memory on the party, no schema change. A member who
+// muted/blocked the setter sees the default free-for-all view and is not
+// sent that setter's rolls; nobody is told why. Payloads carry names,
+// rule ids and roll numbers only — no coordinates/account ids.
+//
 // Kick/decline: only the effective leader (the acting leader while the
 // original's seat is held away, same rule as invites) may kick, including
 // an away member — kicking a held seat drops it, so a later reconnect does
@@ -38,7 +50,8 @@ const {randomUUID}=require("node:crypto");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 const READY_TTL_MS=30000, READY_COOLDOWN_MS=10000;
 const MARKERS=["bell","leaf","star","moon","acorn","feather"], MARKER_COOLDOWN_MS=1000;
-function createWorldParties({peers,send,near,clock=Date.now}){
+const LOOT_RULES=["free_for_all","round_robin","need_greed"], LOOT_COOLDOWN_MS=2000, LOOT_NEXT_COOLDOWN_MS=1000, ROLL_COOLDOWN_MS=3000;
+function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  const parties=new Map(),invites=new Map();
  function peerById(id){for(const [ws,p]of peers)if(p.joined&&p.id===id)return {ws,p};return null}
  function members(party){return [...party.members].map(id=>{
@@ -57,7 +70,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   for(const id of party.members)if(!party.offline.has(id))return id;
   return party.leader;
  }
- function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry){send(entry.ws,{type:"party_state",id:party.id,leader:effectiveLeader(party),members:members(party)});sendMarkers(entry.ws,entry.p,party)}}}
+ function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry){send(entry.ws,{type:"party_state",id:party.id,leader:effectiveLeader(party),members:members(party)});sendMarkers(entry.ws,entry.p,party);sendLoot(entry.ws,entry.p,party,false)}}}
  function markerRows(party,viewer){const rows=[];
   for(const [id,m] of party.markers||[]){const live=peerById(id)?.p;if(!live||party.offline.has(id))continue;
    const setter=peerById(m.by)?.p;
@@ -66,6 +79,77 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return rows}
  function sendMarkers(ws,viewer,party){send(ws,{type:"party_markers",markers:markerRows(party,viewer)})}
  function broadcastMarkers(party){for(const id of party.members){const entry=peerById(id);if(entry)sendMarkers(entry.ws,entry.p,party)}}
+ function lootOf(party){return party.loot??={rule:"free_for_all",by:null,byName:"",byAccountId:null,turnId:null}}
+ function onlineIds(party){return [...party.members].filter(id=>!party.offline.has(id)&&peerById(id))}
+ // Turn pointer only ever names an online member; when its holder leaves
+ // or disconnects it advances to the next online member in join order.
+ function advanceTurn(party,fromId){
+  const order=[...party.members],start=order.indexOf(fromId);
+  for(let step=1;step<=order.length;step++){
+   const id=order[(start+step)%order.length];
+   if(id!==fromId&&!party.offline.has(id)&&peerById(id)){lootOf(party).turnId=id;return}
+  }
+  lootOf(party).turnId=onlineIds(party)[0]||null;
+ }
+ function lootView(party,viewer){
+  const loot=lootOf(party);
+  // Mute/block of the setter: silently show the default agreement.
+  if(loot.by&&viewer.id!==loot.by&&filtered(viewer,{id:loot.by,accountId:loot.byAccountId}))
+   return {rule:"free_for_all",by_name:"",turn:null};
+  let turn=null;
+  if(loot.rule==="round_robin"){
+   if(!loot.turnId||party.offline.has(loot.turnId)||!peerById(loot.turnId))
+    loot.turnId=onlineIds(party)[0]||null;
+   const holder=loot.turnId?peerById(loot.turnId)?.p:null;
+   if(holder)turn={id:holder.id,name:holder.name};
+  }
+  return {rule:loot.rule,by_name:loot.byName,turn};
+ }
+ function sendLoot(ws,viewer,party,announce){send(ws,{type:"party_loot_rule",...lootView(party,viewer),announce:!!announce})}
+ function broadcastLoot(party){for(const id of party.members){const entry=peerById(id);if(entry)sendLoot(entry.ws,entry.p,party,true)}}
+ function handleLoot(ws,p,msg){
+  tick();normalize(p);
+  const party=p.partyId?parties.get(p.partyId):null;
+  const unavailable=()=>send(ws,{type:"error",code:"party_loot_unavailable"});
+  if(!party||!party.members.has(p.id))return unavailable();
+  const loot=lootOf(party),leader=effectiveLeader(party)===p.id;
+  if(msg.action==="list"){sendLoot(ws,p,party,true);return}
+  if(msg.action==="set"){
+   if(!leader||!LOOT_RULES.includes(msg.rule))return unavailable();
+   // Dedupe: re-setting the current rule echoes state to the sender only.
+   if(loot.rule===msg.rule){sendLoot(ws,p,party,true);return}
+   if(clock()-(p.lastLootRuleAt||0)<LOOT_COOLDOWN_MS)
+    return send(ws,{type:"error",code:"party_loot_cooldown"});
+   p.lastLootRuleAt=clock();
+   loot.rule=msg.rule;loot.by=p.id;loot.byName=p.name;loot.byAccountId=p.accountId||null;
+   loot.turnId=msg.rule==="round_robin"?(onlineIds(party).includes(p.id)?p.id:onlineIds(party)[0]||null):null;
+   broadcastLoot(party);return;
+  }
+  if(msg.action==="next"){
+   if(loot.rule!=="round_robin")return unavailable();
+   lootView(party,p); // settle a stale turn pointer before judging
+   if(!leader&&loot.turnId!==p.id)return unavailable();
+   if(onlineIds(party).length<2){sendLoot(ws,p,party,true);return}
+   if(clock()-(p.lastLootNextAt||0)<LOOT_NEXT_COOLDOWN_MS)
+    return send(ws,{type:"error",code:"party_loot_cooldown"});
+   p.lastLootNextAt=clock();
+   advanceTurn(party,loot.turnId);
+   broadcastLoot(party);return;
+  }
+  if(msg.action==="roll"){
+   if(loot.rule!=="need_greed"||!["need","greed","pass"].includes(msg.choice))
+    return unavailable();
+   if(clock()-(p.lastLootRollAt||0)<ROLL_COOLDOWN_MS)
+    return send(ws,{type:"error",code:"party_roll_cooldown"});
+   p.lastLootRollAt=clock();
+   const roll=msg.choice==="pass"?0:1+Math.floor(rng()*100);
+   for(const id of party.members){const entry=peerById(id);
+    if(entry&&(id===p.id||!filtered(entry.p,p)))
+     send(entry.ws,{type:"party_loot_roll",id:p.id,name:p.name,choice:msg.choice,roll});}
+   return;
+  }
+  return unavailable();
+ }
  function handleMarker(ws,p,msg){
   tick();normalize(p);
   const party=p.partyId?parties.get(p.partyId):null;
@@ -178,6 +262,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   maybeFinishReady(party);
  }
  function removeMember(party,id){
+  if(party.loot?.rule==="round_robin"&&party.loot.turnId===id)advanceTurn(party,id);
   party.members.delete(id);party.offline.delete(id);party.markers?.delete(id);
   if(party.members.size===0){parties.delete(party.id);return}
   if(party.leader===id)party.leader=party.members.values().next().value;
@@ -318,6 +403,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   // party dissolves immediately either way.
   if(!grace||!party||party.members.size<2||!party.members.has(p.id)){leave(ws,p);return}
   party.markers?.delete(p.id);
+  if(party.loot?.rule==="round_robin"&&party.loot.turnId===p.id)advanceTurn(party,p.id);
   party.offline.set(p.id,{name:p.name,characterId:p.characterId||null,expiresAt:clock()+PARTY_GRACE_MS});
   p.partyId=null;
   broadcastParty(party);
@@ -347,7 +433,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return held;
  }
  function handle(ws,p,msg,blockedAccounts=new Set()){
-  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker"].includes(msg.type))return false;
+  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot"].includes(msg.type))return false;
   if(!p.joined)return true;
   if(msg.type==="party_invite")invite(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_accept")accept(ws,p,msg,blockedAccounts);
@@ -360,6 +446,7 @@ function createWorldParties({peers,send,near,clock=Date.now}){
    else send(ws,{type:"error",code:"ready_check_unavailable"});
   }
   else if(msg.type==="party_marker")handleMarker(ws,p,msg);
+  else if(msg.type==="party_loot")handleLoot(ws,p,msg);
   else leave(ws,p);
   return true;
  }
@@ -367,4 +454,4 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
  return {handle,onDisconnect,leave,restore,heldSeatFor,tick,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS};
+module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS};
