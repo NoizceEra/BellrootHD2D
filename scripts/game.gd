@@ -2577,6 +2577,8 @@ func quest_info() -> Array:
 	if not parcel_objective.is_empty():return parcel_objective
 	var ferry_objective:Array=preload("res://scripts/prologue_ferry_bell.gd").objective(f)
 	if not ferry_objective.is_empty():return ferry_objective
+	var cup_objective:Array=preload("res://scripts/prologue_second_cup.gd").objective(f)
+	if not cup_objective.is_empty():return cup_objective
 	var dawn_objective:Array=preload("res://scripts/prologue_dawn_tending.gd").objective(f)
 	if not dawn_objective.is_empty():return dawn_objective
 	if f.kills < 4:
@@ -2694,6 +2696,8 @@ func nearby_prompt() -> String:
 	if pebble_prompt!="":return pebble_prompt
 	var ferry_prompt:String=preload("res://scripts/prologue_ferry_bell.gd").prompt(self)
 	if ferry_prompt!="":return ferry_prompt
+	var cup_prompt:String=preload("res://scripts/prologue_second_cup.gd").prompt(self)
+	if cup_prompt!="":return cup_prompt
 	var dawn_prompt:String=preload("res://scripts/prologue_dawn_tending.gd").prompt(self)
 	if dawn_prompt!="":return dawn_prompt
 	var fogwood_prompt:String=preload("res://scripts/fogwood_clues.gd").prompt(self)
@@ -2936,6 +2940,7 @@ func interact() -> void:
 	if preload("res://scripts/prologue_parcel.gd").interact(self):return
 	if preload("res://scripts/pebble_return.gd").interact(self):return
 	if preload("res://scripts/prologue_ferry_bell.gd").interact(self):return
+	if preload("res://scripts/prologue_second_cup.gd").interact(self):return
 	if preload("res://scripts/prologue_dawn_tending.gd").interact(self):return
 	if preload("res://scripts/fogwood_clues.gd").interact(self):return
 	if preload("res://scripts/guardian_shrines.gd").interact(self):return
