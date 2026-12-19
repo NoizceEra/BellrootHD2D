@@ -1333,3 +1333,18 @@ Ratchet: 893 kit avg 42.1KB/857, 1450 GLBs, colour 0, placement 100%,
 smoke floor 571->573.
 Next cover: unculled shadow MultiMesh, streamed-region join census,
 MP two-browser post-[deploy]; apply schemas 012/013/014/015 prod.
+## Opt species+underroot Basis 2026-12-19 (opt/wave-1145)
+Colour+optimization lane. 72 colour sheets Basis Universal
+(compress/mode=4): 40 art/species/layers (alpha-over, no depth
+sheets) + 32 art/underroot/wardrobe colour; resident ~211->~53 MiB
+set-wide, stored ctex 3.28 MB vs 3.43 MB PNG. 32 underroot *_d depth
+sheets stay lossless (nearest-depth compositing). Colour check: lit
+MAE 1.56-3.21/255, alpha mask diff 0.000% (fox/beetle/survey-coat/
+hearth-apron). Colour audit 78 kits/917/0, vertex 486/0 (no new
+merged kit; #469/#464 open), layers 453/0, draw 410/0, new
+species_underroot budget 124/0, check-only clean.
+Ratchet holds: 893 kit avg 42.1KB/857, 1450 GLBs, smoke floor
+577->578, colour 0, placement 100%.
+Next opt: field_wardrobe Basis (188 colour, ~551 MiB; check
+394 no-.import PNG shipped/optional split), renaissance+heritage
+wardrobe, orchard census, arrivals.

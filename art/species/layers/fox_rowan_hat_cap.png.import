@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/fox_rowan_hat_cap.png-795937a3ecb42d860e8c97e
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

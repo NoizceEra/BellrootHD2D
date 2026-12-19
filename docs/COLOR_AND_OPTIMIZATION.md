@@ -764,8 +764,39 @@ cast_body lit MAE 2.23/255, cast_robe0 1.33, melee_sword1 3.28;
 alpha>=0.5 mask diff 0.000% on all three; frame side-by-side at 4x
 identical. Guards: new layers_texture_budget_smoke 453/0 (every
 colour sheet mode=4, every depth sheet mode=0, sample resident
-<=1.01 B/px, full 1200x640, look.compose frame lit); vertex 471/0,
+<=1.01 B/px, full 1200x640, look.compose frame lit); vertex 486/0,
 draw 338/0, capital 139/0, hero 99/0.
 
 Next: species layers + underroot wardrobe Basis (same colour/depth
 split check first), orchard texture census, arrival painted sheets.
+
+## Wave 2026-12-19 11:45 — species + underroot wardrobe Basis Universal
+
+Ratchet first: holds (893 kit GLBs avg 42.1 KB/857 tris, 0 colour
+failures, 1450 total GLBs, 573 smoke files at wave start). Colour
+audit 78 kits/917 GLBs/0 failures; vertex-colour smoke extended to stormcrown_batch8+rimeshelf_batch6 (merged mid-wave #469/#464) 486/0 (no new
+merged kit since 10:45; stormcrown_batch8/rimeshelf_batch6 still open
+PRs #469/#464). Weakest: draw calls, then texture memory — this wave
+took texture memory, the 10:45 queue item.
+
+Profile: species layers (art/species/layers, 40 sheets 1200x640,
+alpha-over compositing, no depth sheets) + underroot wardrobe colour
+sheets (art/underroot/wardrobe, 32 of 64) imported lossless, resident
+~211 MiB set-wide. Shipped: Basis Universal (compress/mode=4) on all
+72 colour-sheet imports. Resident ~211 -> ~53 MiB (1 B/px transcoded
+DXT5/ETC2); stored .ctex 3.28 MB vs 3.43 MB source PNG. The 32
+underroot *_d depth sheets deliberately stay lossless (nearest-depth
+compositing, ~1-grey-level ramps). Colour check (decompressed vs
+source): fox_rowan_body lit MAE 2.74/255, beetle knight outfit 3.21,
+survey-lantern coat 1.74, rootside-hearth apron 1.56; alpha>=0.5 mask
+diff 0.000% on all four. Guards: new
+species_underroot_texture_budget_smoke 124/0 (every colour sheet
+mode=4, every depth sheet mode=0, sample resident <=1.01 B/px, full
+1200x640, species compose frame lit); layers 453/0, vertex 486/0,
+draw 410/0, check-only clean. Smoke floor 577 -> 578 (rebased over foundry 11:00).
+
+Next: field_wardrobe Basis (188 colour sheets, ~551 MiB resident —
+largest remaining lossless pool; 394 PNGs lack committed .import,
+check shipped/optional-pack split first), renaissance (61 colour,
+~179 MiB) + heritage (49 colour, ~143 MiB) wardrobe, orchard census,
+arrival painted sheets.

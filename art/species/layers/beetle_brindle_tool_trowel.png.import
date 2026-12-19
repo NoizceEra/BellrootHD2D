@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/beetle_brindle_tool_trowel.png-cae7c4aa6f5255
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
