@@ -253,6 +253,54 @@ function createWorldProgression({send,peers,repository=null}){
    send(ws,stateOf(p));
   }
  }
- return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,stateOf};
+ async function awardExploration(ws,p,landmark){
+  // Once per character, ever: the deterministic receipt id makes reconnects,
+  // restarts and re-entries idempotent in the repository. A duplicate
+  // receipt means a previous session already discovered it — mark seen and
+  // stay silent instead of re-toasting. Guests are session-only.
+  if(!p.joined||p.mode!=="input_v1"||p.homePhase)return false;
+  const key=(p.characterId||"guest")+":"+landmark.id;
+  const seen=p.explorationSeen||(p.explorationSeen=new Set());
+  if(seen.has(key))return false;
+  if(Date.now()<(p.explorationRetryAt||0))return false;
+  seen.add(key);
+  const earned={xp:landmark.xp,coins:0};
+  const packet=scope=>({type:"progression_reward",scope,
+   source:"exploration:"+landmark.id,name:landmark.name,earned});
+  if(p.accountId&&repository){
+   if(!p.characterId){seen.delete(key);return false}
+   const selected=p.characterId,epoch=p.selectionEpoch||0;
+   const mutationId=rewardId("explore:"+landmark.id,0,selected);
+   try{
+    const receipt=await repository.applyEarnedReward({accountId:p.accountId,
+     characterId:selected,mutationId,xp:landmark.xp,coins:0,items:{},quests:{}});
+    if(receipt.duplicate)return false;
+    if(!current(ws,p,selected,epoch))return true;
+    const snapshot=await repository.progressionForAccount(p.accountId,selected);
+    if(!current(ws,p,selected,epoch))return true;
+    if(!snapshot)throw Error("character_not_found");
+    adopt(p,snapshot,selected,epoch);
+    send(ws,{...packet("verified_character"),receipt_id:mutationId});
+    send(ws,stateOf(p,true));
+    return true;
+   }catch{
+    // Transient save failure: un-mark so a later tick retries; never fall
+    // back to guest rewards for a verified character.
+    seen.delete(key);
+    p.explorationRetryAt=Date.now()+10000;
+    send(ws,{type:"error",code:"progression_save_unavailable"});
+    return false;
+   }
+  }
+  if(p.accountId){seen.delete(key);return false}
+  const state=p.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
+  const raised=advanceXp(state.level,state.xp,landmark.xp);
+  state.level=raised.level;state.xp=raised.xp;
+  p.trialProgress=state;
+  send(ws,packet("session_only"));
+  send(ws,stateOf(p));
+  return true;
+ }
+ return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,awardExploration,stateOf};
 }
 module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS,defeatEligible,nearDefeat};

@@ -1210,7 +1210,9 @@ func _receive(data: Dictionary) -> void:
 				var earned: Dictionary = data.get("earned", {})
 				var source := str(data.get("source", "grove_sentinel"))
 				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else ("Sky Warden" if source == "sky_warden" else ("Underroot Vault" if source == "underroot_vault" else "Grove Sentinel"))
-				if source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
+				if source.begins_with("exploration:"):
+					label="Discovered "+str(data.get("name","a new place"))
+				elif source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
 					label=source.replace("_"," ").capitalize()
 				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
 		"world_interactable_state":

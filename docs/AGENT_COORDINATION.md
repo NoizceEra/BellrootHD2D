@@ -401,7 +401,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   (dodge refreshes an existing contributor; downed-at-clear gets a 60s
   window; one-hit-then-AFK pays 0). Payout-failure retry reuses the
   earned snapshot from clear time, ungated. Server 319/0/2skip.
-- Next: exploration/mystery rewards; M33 crafting follow-ups; two-
+- Exploration/mystery rewards 2026-12-18 (ember/multiplayer-exploration-
+  mystery-20261218): 17 server landmarks across chimecross/cloudgrove/
+  reedmarsh/fen/lebellia (gather sites + far corners/quarters, all
+  standable-verified, none within discovery radius 4u of spawn — nearest
+  4.8u). Ticker checks authoritative input_v1 position every 500ms
+  (never legacy/home/dungeon-locked); first arrival pays XP 12/18/24
+  once per character ever via deterministic explore:<id> receipt,
+  duplicate silent, guests session-only, coins 0. No client claim
+  message exists. Feature flag exploration_discovery_v1; client toast
+  "Discovered <name>". Audit: no durable-XP exploit; direct-join map
+  choice remains ungated (pre-existing). Server 324/0/2skip, selftest
+  609/0. Landmark ids are permanent — renaming re-awards.
+- Next: M33 crafting follow-ups; two-
   browser acceptance after Vercel quota/deploy. Full-world multiplayer,
   production accounts/DB and two-browser acceptance remain open —
   local tests are not production readiness; merged is not live.
