@@ -2009,6 +2009,16 @@ func ensure_gear() -> void:
 		if not flags.gear.has(slot):
 			flags.gear[slot] = "%s_%s0" % [slot.left(1), b.get(slot, kit[slot])]
 		b.erase(slot)
+	# Unknown gear ids (corrupt save, or an item this client predates) are
+	# dereferenced unguarded by stat/bonus reads; drop them so the slot
+	# falls back to the calling's starting piece instead of erroring on
+	# every refresh and re-saving the corruption.
+	for slot in flags.gear.keys():
+		if not Items.ITEMS.has(flags.gear[slot]):
+			flags.gear.erase(slot)
+	for slot in ["weapon", "armour"]:
+		if not flags.gear.has(slot):
+			flags.gear[slot] = "%s_%s0" % [slot.left(1), kit[slot]]
 	for key in ["outfit", "hat"]:
 		var allowed: Dictionary = Look.OUTFITS if key == "outfit" else Look.HATS.merged(Look.SET_HATS)
 		if flags.look.has(key) and not allowed.has(flags.look[key]):
