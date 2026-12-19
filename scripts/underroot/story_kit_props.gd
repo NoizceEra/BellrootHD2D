@@ -272,6 +272,25 @@ const PLAINS_PLANS := {
 		["open_sky_bridge", "floating_realm_islet", 25.0, -25.0, -0.15, 1.25, 0.0],
 		["open_sky_bridge", "dawn_light_beacon", 42.0, -19.0, 0.0, 1.2, 1.0],
 		["open_sky_bridge", "chorling_open_perch_lights", 30.0, 18.5, 0.15, 1.15, 0.0],
+		# Great Plains batch 2 kit (art/models/great_plains_batch2,
+		# docs/GREAT_PLAINS_BATCH2.md), Great Plains half: chapter
+		# lantern tall on the north verge east of the owl lookout
+		# (route archive (12,-10), owl liaison (0,-8) clear); cabal
+		# trio + bread oven + open Chorling ring along the quiet
+		# south perimeter row (fox camp, SW rest camp, ally
+		# standards and hills clear). Windgrass half below carries
+		# the whisper chain. Road polyline, NPC/prompt spots,
+		# camps, rooms and existing props kept clear; yaw ~0 keeps
+		# streamers blowing +X. Colliders on landmarks only;
+		# shared vertex-colour material, shadow off, 58 m cull,
+		# no new lights (6 draw calls only while Great Plains is
+		# streamed, C04.7/C04.8).
+		["great_plains_batch2", "plains_chapter_lantern", 4.0, -11.0, 0.0, 1.2, 0.9],
+		["great_plains_batch2", "moss_bell_roadside_shrine", -34.0, 22.5, 0.05, 1.15, 0.9],
+		["great_plains_batch2", "chalk_hand_road_marker", -24.0, 23.0, -0.05, 1.15, 0.8],
+		["great_plains_batch2", "waystation_bread_oven", -14.0, 23.5, 0.0, 1.15, 0.9],
+		["great_plains_batch2", "chorling_open_wind_ring", 2.0, 23.5, 0.1, 1.15, 0.0],
+		["great_plains_batch2", "ring_of_ears_milestone", 18.0, 23.5, -0.05, 1.15, 0.8],
 	],
 	"windgrass": [
 		["great_plains_story", "waystation_lantern_shrine", 21.0, 11.0, 0.1, 1.2, 0.8],
@@ -315,6 +334,24 @@ const PLAINS_PLANS := {
 		["eastern_waystation", "windgrass_streamer_poles", 45.0, 18.0, 0.0, 1.2, 0.0],
 		["eastern_waystation", "fox_waymarker_totem", 39.5, -5.5, 0.1, 1.2, 0.0],
 		["eastern_waystation", "route_cairn", 45.0, -5.2, -0.1, 1.2, 0.9],
+		# Great Plains batch 2 kit, Windgrass half: the whole
+		# chain of whispers as roadside neighbours in the quiet
+		# west/central gaps — frog pond, turtle shade and owl
+		# perch on the north verge (owl tower (4,-16.5), signpost
+		# and roadwork clear), rat courier cart, salamander bench
+		# and fox picnic on the south-west/central grass (courier
+		# station (-22,14), eastern terrace and shrine ring
+		# clear). Road band z~-2..2 kept clear; yaw ~0 keeps
+		# streamers blowing +X. No colliders (walk-through
+		# dressing); shared vertex-colour material, shadow off,
+		# 58 m cull, no new lights (6 draw calls only while
+		# Windgrass is streamed, C04.7/C04.8).
+		["great_plains_batch2", "frog_whisper_pond_stones", -28.0, -12.5, 0.1, 1.15, 0.0],
+		["great_plains_batch2", "turtle_waystation_shade", -4.0, -13.5, -0.05, 1.15, 0.0],
+		["great_plains_batch2", "owl_whisper_lookout_perch", 18.0, -14.5, 0.0, 1.15, 0.0],
+		["great_plains_batch2", "rat_courier_cart", -36.0, 13.0, -0.1, 1.15, 0.0],
+		["great_plains_batch2", "salamander_warm_stone_bench", -12.0, 17.0, 0.05, 1.15, 0.0],
+		["great_plains_batch2", "fox_roadside_picnic", 6.0, 19.5, -0.1, 1.15, 0.0],
 	],
 }
 
