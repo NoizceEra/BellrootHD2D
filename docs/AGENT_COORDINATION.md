@@ -456,6 +456,12 @@ early; merge on green (selftest 0 failures); delete merged branches.
   flanking entry; docs/LEBELLIA_CIVIC_INTERIORS_B3_KIT.md.
   Placement 653/653 (100%), Inside 83/83, smoke 352/0, selftest
   609/0. Next interior slice: chimecross b2 audit.
+  CLAIM 2026-12-19 00:45 assets: lebellia_civic_interiors_b4
+  for lebellia_hearth/lebellia_guildhall/lebellia_archive, the
+  three capital rooms with zero bespoke GLBs (code furniture
+  only); 12 new keeper props (4 per room) built + placed
+  in-room same slice. Chimecross thin rooms claimed by
+  placement thin-rooms b3, untouched.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
