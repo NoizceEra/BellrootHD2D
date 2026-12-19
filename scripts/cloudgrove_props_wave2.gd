@@ -1,6 +1,7 @@
 extends RefCounted
 ## Places the Cloudgrove wave 2 GLB prop kit (art/models/cloudgrove_wave2) on the islands that decor wave 2
-## left bare. One MultiMesh per prop kind (<=10 draw calls), no collision, no lights, no shadows, no weather.
+## left bare. One MultiMesh per prop kind per 60 m x-band, range-culled (patch
+## streaming, opt 2026-12-18), no collision, no lights, no shadows, no weather.
 ## Tall props stay off the camera-facing south rim; nothing sits at a bridge mouth.
 const Cloud := preload("res://scripts/cloudgrove.gd")
 const Env := preload("res://scripts/lebellia_environment.gd")
@@ -113,26 +114,50 @@ static func dress(parent: Node3D, center: Vector3, _bridges: Array, lite: bool) 
 		if mi == null:
 			inst.free()
 			continue
-		var list: Array = by_kind[kind]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mi.mesh
-		mm.instance_count = list.size()
-		for i in list.size():
-			var p: Dictionary = list[i]
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, p.yaw).scaled(Vector3.ONE * float(SCALE.get(kind, 1.0))), center + p.local) * mi.transform)
-		var node := MultiMeshInstance3D.new()
-		node.name = "Props_" + kind
-		node.multimesh = mm
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# Same vertex-colour shader every other Blender environment prop uses (lebellia_environment.gd);
-		# without it the GLB's vertex colours do not render and the kit shows up flat white.
-		if Env.material == null:
-			Env.material = ShaderMaterial.new()
-			Env.material.shader = Env.SHADER
-		node.material_override = Env.material
-		node.set_meta("cloudgrove_prop_kind", kind)
-		host.add_child(node)
+		# Patch streaming (opt 2026-12-18 22:45): one batch per kind spanned
+		# every island (~340 m), so its AABB was always in frustum and all
+		# kinds drew map-wide. Split each kind into 60 m x-bands recentred
+		# on their centroid (instance world positions unchanged) and range-
+		# cull at 58 m + band spread, so the nearest prop in a band stays
+		# visible to the standard 58 m while far bands stop drawing.
+		var bands := {}
+		for p: Dictionary in by_kind[kind]:
+			var band := int(floor((p.local as Vector3).x / 60.0))
+			if not bands.has(band):
+				bands[band] = []
+			bands[band].append(p)
+		for band in bands:
+			var list: Array = bands[band]
+			var centroid := Vector3.ZERO
+			for p: Dictionary in list:
+				centroid += center + p.local
+			centroid /= list.size()
+			var spread := 0.0
+			for p: Dictionary in list:
+				spread = maxf(spread, centroid.distance_to(center + p.local))
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = mi.mesh
+			mm.instance_count = list.size()
+			for i in list.size():
+				var p: Dictionary = list[i]
+				mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, p.yaw).scaled(Vector3.ONE * float(SCALE.get(kind, 1.0))), center + p.local - centroid) * mi.transform)
+			var node := MultiMeshInstance3D.new()
+			node.name = "Props_%s_%d" % [kind, band]
+			node.position = centroid
+			node.multimesh = mm
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.visibility_range_end = 58.0 + spread
+			node.visibility_range_end_margin = 6.0
+			# Same vertex-colour shader every other Blender environment prop uses (lebellia_environment.gd);
+			# without it the GLB's vertex colours do not render and the kit shows up flat white.
+			if Env.material == null:
+				Env.material = ShaderMaterial.new()
+				Env.material.shader = Env.SHADER
+			node.material_override = Env.material
+			node.set_meta("cloudgrove_prop_kind", kind)
+			node.set_meta("cloudgrove_prop_band", band)
+			host.add_child(node)
 		inst.free()
 
 static func _first_mesh(n: Node) -> MeshInstance3D:

@@ -358,3 +358,32 @@ margin, shadow already off. Census visibility floor 80 -> 81 with named
 guard; opt_visibility_cull_smoke extended (1062 checks, 0 failures).
 Colour audit: 49 kits / 569 GLBs / 0 failures; vertex-colour smoke
 248/0. Orchard screenshot colour-verified (props/foliage saturated).
+
+## Wave 2026-12-18 22:45 — MultiMesh patch streaming
+
+Ratchet first: holds (593 kit GLBs avg 47.1 KB/954 tris, 0 colour
+failures, 1147 total GLBs, 430 smoke files); weakest dimension remains
+draw calls (orchard 2338 / Fogwood 1035 vs 400 desktop budget).
+
+The 19:45/20:45 waves deferred region-wide MultiMeshes because an
+origin-distance cull would pop whole batches. This wave does the
+patch split instead: `cloudgrove_props_wave2` per-kind batches spanned
+~340 m of islands (AABB always in frustum, every kind drew map-wide) —
+now split into 60 m x-bands; `lebellia_dressing` flower carpet
+(+/-54 m) split into quadrants and the east/west ground-cover strips
+(z -61..61) into 4 patches. Every patch recentres on its centroid
+(instance world positions unchanged; flower/ground-cover RNG order
+preserved, so placement is identical) and range-culls at
+58 m + patch spread (+6 margin), keeping the nearest instance visible
+to the standard 58 m. Trade-off accepted: a few more batches near the
+camera in exchange for far patches submitting zero draws/prims.
+
+Guards: census visibility floor 82 -> 85 with named guards for both
+files; `opt_visibility_cull_smoke` 1062 -> 1114 checks/0 (flower
+quadrants + ground-cover patches, totals preserved);
+`cloudgrove_props_wave2_smoke` 7230/0 (band split + cull asserted,
+instance total matches plan full/lite). Colour audit 51 kits/593
+GLBs/0 failures; vertex-colour smoke 248/0. No GLB/byte changes.
+Next: runtime `--shot` draw re-measure (orchard/roots/fogwood +
+cloudgrove/lebellia spots) to quantify; remaining region-wide batches:
+regional_civic_dressing, willowmere_fen flora, frontier cover strips.

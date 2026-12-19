@@ -16,7 +16,9 @@ outer-recipe halves gained range culls: visibility 63 -> 65; settlement
 attach families 65 -> 80, placement wave 2026-12-18 21:22); raise them when a wave
 extends coverage, never lower them without a ledger regression note.
 Floors raised 2026-12-18 22:00 foundry wave (StaticBatch singleton
-buckets culled in place: visibility 81 -> 82).
+buckets culled in place: visibility 81 -> 82); opt 22:45 MultiMesh
+patch streaming (cloudgrove props bands + lebellia flower/ground-cover
+patches: visibility 82 -> 85).
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -32,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 83,
+    "visibility_range_end_assignments": 86,
     "shadow_off_assignments": 106,
     "static_batch_merge_calls": 12,
 }
@@ -62,6 +64,13 @@ GUARDS = {
     # Settlement fauna (placement 2026-12-18): critter parts cull
     # 48 m standard / 32 m Lite; root never StaticBatch-merges.
     "scripts/settlement_fauna.gd": ["m.visibility_range_end=32.0 if lite else 48.0"],
+    # MultiMesh patch streaming (opt 2026-12-18 22:45): region-wide batches
+    # split into recentred patches, culled at 58 m + patch spread.
+    "scripts/cloudgrove_props_wave2.gd": ["node.visibility_range_end = 58.0 + spread"],
+    "scripts/lebellia_dressing.gd": [
+        "node.visibility_range_end=58.0+spread",
+        "inst.visibility_range_end=58.0+spread",
+    ],
     "scripts/lebellia_outer_recipes.gd": ["batch.visibility_range_end=73.0"],
     # Settlement attach families (placement 2026-12-18): wrapper-built
     # meshes cull 62 m standard / 40 m Lite; roots never StaticBatch-merge.
