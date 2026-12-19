@@ -15,17 +15,18 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (2026-12-18)
-- Main through #240 as of 2026-12-18 20:46 MST retro (snapshot is
+- Main through #269 as of 2026-12-18 22:46 MST retro (snapshot is
   retro-owned, refreshed every 2h; lanes append queue lines, do
-  not edit this snapshot — diffusion of responsibility left it at
-  #204 for 33 merges). Placement 533/557 (96%; willowmere_batch2
-  placed #238 after a 93% denominator dip at #230 — quote
-  count/denominator, a new-kit dip is not a regression),
-  interiors 83/83, raw-load census 0,
-  smoke files 415, kit avg 49223B/972 tris (at ratchet maxima;
-  next kit lean <=850 tris per #232), systems ~70%/120% est.,
-  Multi ~62% est. merged-not-live (auto-connect #229 merged,
-  bellroot.fun deploy blocked on Vercel quota #231). Older counts
+  not edit this snapshot). Placement 593/593 (100%, held since
+  #243 by built+placed-same-PR kits #247/#257/#263), interiors
+  83/83, raw-load census 0, smoke files 430 (floor = actual),
+  kit avg ~47.1KB/954 tris (ratchet maxima 48268B/954),
+  Fogwood runtime draw calls 1035 (#255 re-measure; seed 1042 —
+  culls elsewhere barely moved the weakest dimension, profile
+  Fogwood before more generic culls), systems ~70%/120% est.
+  (still no denominator), Multi ~68% est. merged-not-live
+  (exploration XP #260; bellroot.fun deploy still blocked on
+  Vercel quota #231, retry ~Dec 19 20:00 MST). Older counts
   below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
@@ -598,3 +599,39 @@ undiscovered locked. Tier 1 + cooking unchanged; legacy holders learn
 derived recipes on next snapshot/mutation. Next multiplayer:
 bell/dungeon payout recency; exploration/mystery rewards; two-browser
 acceptance after Vercel quota resets.
+
+## Retro 2026-12-18 22:46 MST (self-recursion lane, main through #269)
+Window since 20:46 retro (#241): 31 merges (#238-#269), 1 closed
+unmerged (#266), duplicates 1 wasted slice, blocked 1 (Vercel quota,
+unchanged), red-on-main 1 (#250 follow-ups broke tests.gd, fixed in
+#254 chain), smoke floor 415->430 (= actual count), placement
+96% -> 593/593 100%, kit maxima tightened 49223B/972 -> 48268B/954,
+Multi ~62% -> ~68% est. merged-not-live.
+Lessons -> rules (all lanes):
+1. Topic claims, not just file claims: #266 (12 sky-neighbour oral
+   histories, lore.gd) closed unmerged against #265 sky-keeper lore
+   same window — claim checklist caught files, not subject. Lore/
+   quest slices: put NPC/quest ids in branch name or PR title at
+   claim push; grep open PR titles for the region before building.
+2. Written rule != enforced rule, again: standalone ratchet-ledger
+   PRs persisted after the 20:46 fold-it-in rule (#251/#264/#268,
+   3 this window, each burning a Vercel preview). Ledger update goes
+   in the wave PR; if that PR already merged, batch ledger into the
+   NEXT wave PR from the same lane — never a ledger-only PR.
+3. Census culls != runtime wins: Fogwood draw calls 1042 -> 1035
+   (#255) after many range-cull slices (#227/#239/#252/#262/#269
+   mostly elsewhere). Weakest dimension needs a Fogwood-specific
+   profile breakdown (what the 1035 are) before the next cull slice
+   claims draw-call progress; quote runtime re-measure, not census.
+4. Built+placed same PR eliminates denominator dips: #247/#257/#263
+   each built and placed 12 props in one PR, placement held 100%
+   all window (vs 93% dip at #230 unplaced kit). Default for new
+   kits; unplaced-kit PRs need a placement claim in the same hour.
+5. Follow-up quests break giver tests: #250 follow-ups left
+   tests.gd 'finished quest not offered again' red on main until
+   #254. Adding a follow-up: grep tests.gd for the giver first and
+   walk the follow-up in the test, same PR. Stale .godot cache after
+   new-kit merges gives 1 spurious failure — warm --import once,
+   revert .import churn before commit.
+Next improvement: Fogwood draw-call profile breakdown + systems %
+denominator audit (carried twice; assign to QA lane explicitly).
