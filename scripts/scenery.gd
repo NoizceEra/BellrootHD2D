@@ -1331,6 +1331,7 @@ func _rimeshelf() -> void:
 	_rimeshelf_batch3()
 	_rimeshelf_batch4()
 	_rimeshelf_batch5()
+	_rimeshelf_batch6()
 	grove("snow_tree", 20, area, 0.7, 1.15, 0.7)
 	grove("ice_spire", 18, area, 0.6, 1.5, 1.0)
 	flora("ice_spire", 90, area, 0.12, 0.3)
@@ -1526,6 +1527,40 @@ func _rimeshelf_batch5() -> void:
 	for row in RIMESHELF_BATCH5_PLAN:
 		var at := Vector3(row[1], 0, row[2])
 		landmark("rimeshelf_batch5/" + row[0], at, row[3], row[4], row[5])
+		_remember(at)
+
+## Rimeshelf batch 6 kit (art/models/rimeshelf_batch6,
+## docs/RIMESHELF_BATCH6_KIT.md): lean compact thaw-and-lantern
+## dressing in the last gaps between story/batch-2..5 props,
+## clear of the north road (z~-36 bending south), Frozen Peal
+## shrine, glacier waystone/rimewarden, Hoarwen, Listening Stone,
+## Rimeshelf waystone, Cindersong, spawns, frozen discs and the
+## camera line (tall pieces north of the road or west of x=-9,
+## low pieces south of it). Frozen Peal sound-in-ice, frog/turtle
+## whisper chain, cabal hints only; Chorling thaw bough open and
+## uncaged. Colliders on landmarks only; kit landmarks cull at
+## 58 m and skip the shadow pass inside landmark(): 12 draw
+## calls only near Rimeshelf, no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none)].
+const RIMESHELF_BATCH6_PLAN := [
+	["frozen_sound_arc_sculpture", -22.8, -49.0, 1.15, 0.1, 0.8],
+	["icicle_organ_pipe_frame", 2.0, -45.4, 1.15, -0.1, 0.9],
+	["chalk_hand_ice_window", -6.4, -38.2, 1.15, 0.1, 0.9],
+	["chorling_thaw_bough_perch", -19.1, -36.8, 1.15, 0.0, 0.0],
+	["ear_ring_thaw_wreath", -1.6, -35.9, 1.15, -0.1, 0.0],
+	["moss_bell_thaw_cradle", -22.8, -35.2, 1.15, 0.1, 0.0],
+	["frog_frozen_pond_choir", 6.8, -33.4, 1.1, -0.1, 0.0],
+	["turtle_lantern_sled", -4.2, -32.1, 1.1, 0.1, 0.0],
+	["lantern_meltpond_raft", 2.4, -31.4, 1.1, -0.1, 0.0],
+	["thaw_drip_bell_basin", -19.7, -30.3, 1.15, 0.1, 0.8],
+	["whisper_trail_signpost", -22.8, -26.4, 1.15, -0.1, 0.0],
+	["snowmelt_bridgelet", 6.8, -26.1, 1.1, 0.1, 0.0],
+]
+
+func _rimeshelf_batch6() -> void:
+	for row in RIMESHELF_BATCH6_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		landmark("rimeshelf_batch6/" + row[0], at, row[3], row[4], row[5])
 		_remember(at)
 
 ## Observatories, lightning rods and rocks the storm holds aloft.
