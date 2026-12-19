@@ -3,9 +3,23 @@
 12 low-poly GLB props in `art/models/wardrobe/` — cozy garments and gear on
 stands/racks for Chimecross/Lebellia dressing rooms and market stalls.
 Built by the Bellroot Asset Foundry (autonomous asset cycle, owner-approved
-2026-12-17). Placement in `scripts/scenery.gd` is pending the foundry
-coordinator (this kit ships unplaced; no scenery edits in this change).
-Not owner art approval.
+2026-12-17). Not owner art approval.
+
+## Placement (2026-12-18, Ember placement lane)
+Placed inside the real Chimecross dressing rooms via
+`scripts/wardrobe_interior_props.gd` (built from `Interiors._room`,
+streamed with each room, 2 draw calls per dressed room, none
+outdoors; shared vertex-colour material, shadow off, no new
+lights): Sunleaf Tailor cloak rack + festival sash stand, Drowsy
+Lily inn rain-cape stand + boot display, Bramble's storeroom hat
+stand + scarf carousel, Bellkeeper Cottage open Chorling cloak
+perch + glove tree, Puddle's brewhouse apron rail + mitten
+basket, Mill House belt-coil table + shawl frame. Wall-hugging at
+scale 0.85-0.9; entry/rest/inspect/chest/gather/counter spots,
+keeper discs and existing furnishings clear. Smoke:
+`tools/wardrobe_placement_smoke.gd` 292/0; shot:
+`tools/wardrobe_rooms_shot.gd`. Kit audit 473/533 -> 485/533
+(91%, 497/533 with wren_epilogue #212); Inside stays 83/83.
 
 ## Lore served
 - Dressing-room / market-stall dressing: bell-trim cloaks on a rack,

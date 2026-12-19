@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48828,
   "kit_avg_tris_max": 966,
   "kit_glb_count_min": 533,
-  "smoke_file_count_min": 398,
+  "smoke_file_count_min": 400,
   "total_glb_count_min": 1087
  },
  "budgets": {
@@ -173,6 +173,13 @@
    "wave": "story 18:30 rerun",
    "improved": "systems: Ch I quest chain #205 + companion swap farewell/rollback #210; smoke floor 395->398",
    "weakest": "draw calls 1042 vs 400 > systems > placement"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage + interiors: wardrobe 12 props placed inside 6 Chimecross dressing rooms, 2 each (sunleaf_tailor cloak rack + festival sash, inn rain cape + boots, store hat stand + scarf carousel, bellkeeper_cottage Chorling cloak perch + glove tree, brewery apron rail + mitten basket, mill belt table + shawl frame), kit audit 473/533 -> 485/533 (89% -> 91%; 497/533 = 93% with wren_epilogue #212); remaining unplaced kits four_bells_homecoming/open_sky_bridge/vfx. Room-streamed (2 draw calls/dressed room, none outdoors), shared vertex-colour material, shadow off, no new lights, entry/rest/inspect/chest/gather/counter spots clear (2.5D). Interiors stay 83/83. Smoke 292/0.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane re-measure), then systems ~67%/120%, then placement coverage 93%",
+   "metrics": "533 kit GLBs avg 47.7KB/966 tris, 0 colour failures, 1087 total GLBs, 400 smoke files, placement 497/533 (93%), interiors 83/83 (100%)",
+   "wave": "ember/placement-wardrobe-20261218"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -185,7 +192,7 @@
   "fogwood_draw_calls_max": 1042,
   "fogwood_prims_max": 194322,
   "interior_coverage_pct_min": 100,
-  "placement_coverage_pct_min": 89,
+  "placement_coverage_pct_min": 93,
   "png_count_max": 2652,
   "scenes_pct_min": 79
  },

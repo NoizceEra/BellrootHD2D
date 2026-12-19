@@ -84,11 +84,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   arch/rain gauge/cellar hatch, south cozy puddle stones/leaf
   bench/spore lamps/root bridge/fern planters/Chorling rain
   swing; smoke 688/0).
-  Kit audit 2026-12-18: 473/533 props placed (89%, after
-  weeping_roots_batch2). Remaining unplaced kits (12 each):
-  four_bells_homecoming, open_sky_bridge, vfx, wardrobe,
-  wren_epilogue.
-  Next placement: four_bells_homecoming or wardrobe,
+  wardrobe placed (12 props inside 6 Chimecross dressing rooms,
+  2 each: sunleaf_tailor cloak rack + festival sash, inn rain
+  cape + boots, store hat stand + scarf carousel,
+  bellkeeper_cottage Chorling cloak perch + glove tree, brewery
+  apron rail + mitten basket, mill belt table + shawl frame;
+  room-streamed, smoke 292/0).
+  Kit audit 2026-12-18: 497/533 props placed (93%, after
+  wardrobe + wren_epilogue #212). Remaining unplaced kits
+  (12 each): four_bells_homecoming, open_sky_bridge, vfx.
+  Next placement: four_bells_homecoming (claimed in-flight
+  2026-12-18 evening) or open_sky_bridge,
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
