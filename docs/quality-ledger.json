@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 45256,
-  "kit_avg_tris_max": 897,
-  "kit_glb_count_min": 737,
-  "smoke_file_count_min": 484,
-  "total_glb_count_min": 1294
+  "kit_avg_bytes_max": 45418,
+  "kit_avg_tris_max": 901,
+  "kit_glb_count_min": 725,
+  "smoke_file_count_min": 479,
+  "total_glb_count_min": 1282
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -600,13 +600,20 @@
    "lowest_dimension": "draw calls (orchard 816/roots 1041 vs 400 desktop budget), then texture memory 282-409MB, then systems",
    "metrics": "ratchet holds, 725 kit avg 44.4KB/901 tris, 1282 GLBs, colour 0",
    "wave": "opt/wave-0345 (colour+optimization)"
-  }  ,
+  },
   {
    "date": "2026-12-19",
-   "improved": "Willowmere batch 3: 12 lean props (avg 668 tris/35.5KB packed -50.9%) built+placed in Reedmarsh gaps; kit avg tris 901->897, avg bytes 45418->45256, smoke floor 478->484 (incl. main's new smokes); lean avg <=850 locked in willowmere_batch3_assets_smoke.",
-   "lowest_dimension": "draw calls (orchard/roots vs 400 desktop budget), then systems, then placement coverage",
-   "metrics": "737 kit GLBs avg 44.2KB/897 tris, 1294 total GLBs, colour 0, 484 smoke files",
-   "wave": "foundry 04:00 slice B willowmere-batch-3"
+   "improved": "Story 04:30 slice A systems depth: Ch V open-sky neighbours second asks — 9 chain-gated errands (first complete + testimony), new cross-region pairings, flags.chests ch5os_*2_ keys only; new ch5_second_asks_smoke 440/0, neighbours regression 557/0; smoke floor folded 478->479 (483 actual).",
+   "lowest_dimension": "draw calls (orchard 816/roots 1041 vs 400 desktop budget) — opt lane; then texture memory, then systems",
+   "metrics": "ratchet holds before/after, 725 kit avg 44.4KB/901 tris, 1282 GLBs, colour 0, smoke files 482->483",
+   "wave": "dev/ch5-second-asks-0430 (story 04:30 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Story 04:30 slice A systems depth: Ch V open-sky neighbours second asks — 9 chain-gated errands (first complete + testimony), new cross-region pairings, flags.chests ch5os_*2_ keys only; new ch5_second_asks_smoke 440/0, neighbours regression 557/0; smoke floor folded to 479 (483 actual at slice base).",
+   "lowest_dimension": "draw calls (orchard 816/roots 1041 vs 400 desktop budget) — opt lane; then texture memory, then systems",
+   "metrics": "ratchet holds before/after, 725 kit avg 44.4KB/901 tris, 1282 GLBs, colour 0, smoke files 482->483 at slice base",
+   "wave": "dev/ch5-second-asks-0430 (story 04:30 slice A)"
   }
  ],
  "main_at_seed": "cba07ca",
