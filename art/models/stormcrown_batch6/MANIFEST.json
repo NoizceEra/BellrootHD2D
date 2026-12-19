@@ -1,0 +1,271 @@
+{
+  "kit": "stormcrown_batch6",
+  "generator": "tools/build_stormcrown_batch6.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "lightning_rod_garden_post",
+      "tris": 670,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.488,
+        2.59,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 32584,
+      "description": "Lightning rod garden post: tall copper rod with ball tip and insulator rings over charged stones and a keeper bench, lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 66612
+    },
+    {
+      "id": "cog_tool_cart",
+      "tris": 636,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.543,
+        1.63,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.272,
+        -0.01,
+        -0.95
+      ],
+      "bytes": 30592,
+      "description": "Cog tool cart: teal tinker cart on brass gear wheels with tools, spare gear and oil jar (Cog the Storm Tinker), lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 62004
+    },
+    {
+      "id": "thunder_toll_bowl_stand",
+      "tris": 776,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.296,
+        1.54,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.162,
+        0.0,
+        -0.95
+      ],
+      "bytes": 37420,
+      "description": "Thunder Toll bowl stand: wide brass toll bowl of smooth stones on a plinth between two small storm bells, bunting, lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 76216
+    },
+    {
+      "id": "fox_whisper_signpost",
+      "tris": 612,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.75,
+        2.439,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.46,
+        0.0,
+        -0.95
+      ],
+      "bytes": 31032,
+      "description": "Fox whisper signpost: blank direction boards on a post with a round fox sitting at its foot ready to run a whisper on, lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 63700
+    },
+    {
+      "id": "turtle_whisper_pond_stones",
+      "tris": 744,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.506,
+        1.261,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.235,
+        0.0,
+        -0.95
+      ],
+      "bytes": 37588,
+      "description": "Turtle whisper pond stones: friendly turtle basking in a shallow pond with stepping stones, reeds and a sprout on its shell, lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 76648
+    },
+    {
+      "id": "rat_whisper_tunnel_door",
+      "tris": 676,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.657,
+        1.06,
+        1.92
+      ],
+      "aabb_min_godot": [
+        -1.291,
+        -0.0,
+        -0.97
+      ],
+      "bytes": 33832,
+      "description": "Rat whisper tunnel door: round wooden door in a grass mound with path stones and a little rat carrying a letter, lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 69040
+    },
+    {
+      "id": "moss_bell_wind_frame",
+      "tris": 826,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.616,
+        1.95,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 40120,
+      "description": "Moss bell wind frame: three moss-wrapped quiet bells hanging in a wooden frame over a listening bench (Quiet Chorus), lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 82492
+    },
+    {
+      "id": "chalk_hand_storm_cairn",
+      "tris": 532,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.513,
+        1.45,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 25636,
+      "description": "Chalk hand storm cairn: stacked stone cairn with a flat face bearing one chalk hand (Hollow Hand mark), moss cap, lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 52400
+    },
+    {
+      "id": "ring_of_ears_notice_ring",
+      "tris": 744,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.296,
+        2.259,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 34464,
+      "description": "Ring-of-ears notice ring: standing wooden seal ring of eight small ears holding a blank notice (Court of Listeners mark only), lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 70836
+    },
+    {
+      "id": "chorling_open_song_ring",
+      "tris": 680,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.336,
+        2.175,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 33844,
+      "description": "Chorling open song ring: open wooden ring on a broad stump with cushion and warm song-light resting in it (never caged, no door, no bars), lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 69836
+    },
+    {
+      "id": "dawn_lantern_gateposts",
+      "tris": 768,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.606,
+        2.344,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.251,
+        0.0,
+        -0.95
+      ],
+      "bytes": 35812,
+      "description": "Dawn lantern gateposts: twin lit lantern gateposts with bunting and stepping stones through the gate (chapter ends on a light)",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 73352
+    },
+    {
+      "id": "storm_bell_rope_pulley",
+      "tris": 614,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch6Vertex"
+      ],
+      "size_m": [
+        2.616,
+        2.03,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 29124,
+      "description": "Storm bell rope pulley: storm bell hanging from a pulley frame with rope coil on a crate, lit lantern",
+      "kit": "stormcrown_batch6",
+      "bytes_before_pack": 59664
+    }
+  ]
+}

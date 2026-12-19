@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 44674,
-  "kit_avg_tris_max": 886,
-  "kit_glb_count_min": 773,
-  "smoke_file_count_min": 504,
-  "total_glb_count_min": 1330
+  "kit_avg_bytes_max": 44503,
+  "kit_avg_tris_max": 883,
+  "kit_glb_count_min": 785,
+  "smoke_file_count_min": 507,
+  "total_glb_count_min": 1342
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -712,6 +712,13 @@
    "lowest_dimension": "draw calls (orchard 780/roots 1014 shot vs 400 desktop budget, opt lane), then texture memory (340MB orchard), then systems",
    "metrics": "ratchet holds, 773 kit avg 43.6KB/886 tris, 1330 total GLBs, colour 0, smoke files 503->504 (floor ->504)",
    "wave": "opt/wave-0545 (colour+optimization 05:45)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Storm Crown batch 6 lean kit (foundry 06:00 slice B): 12 props built+placed 100% in weakest region, avg 690 tris / 33504 packed bytes (822800->402048, -51.1% pack), pulling kit averages down; assets smoke 98/0, placement smoke 825/0 lock it in; ledger tightened kit_avg_bytes 44674->44503, kit_avg_tris 886->883, smoke floor 504->507.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 desktop budget, opt lane), then texture memory, then systems; Storm Crown dressing deepened",
+   "metrics": "785 kit GLBs avg 43.5KB/883 tris, 1342 total GLBs, colour 0, 507 smoke files, placement 100%, ratchet holds",
+   "wave": "foundry/stormcrown-batch-6 (06:00 slice B)"
   }
  ],
  "main_at_seed": "cba07ca",
