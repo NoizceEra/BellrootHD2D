@@ -66,13 +66,13 @@ test("failed durable transaction never turns into guest rewards",async()=>{
 test("Harmony Bell verified-character reward is server-issued, atomic and isolated from Sentinel quest",async()=>{
  const socket={},out=[],calls=[];
  const peer={id:"verified",joined:true,mode:"input_v1",accountId:"owner",characterId:"char",
-  name:"Moss",classId:"bow"};
+  name:"Moss",classId:"bow",x:2.2,z:1.8};
  const repository={
   applyEarnedReward:async args=>{calls.push(args);return {duplicate:false}},
   progressionForAccount:async()=>({level:1,xp:12,coins:3,inventory:{},quests:{}})
  };
  const progression=createWorldProgression({send:(ws,msg)=>out.push(msg),peers:new Map([[socket,peer]]),repository});
- const reward=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"char"}]]),17);
+ const reward=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"char"}]]),17,{x:2.2,z:1.8,at:10000});
  assert.equal(reward.length,1);
  assert.equal(calls.length,1);
  assert.equal(calls[0].xp,12);
@@ -82,7 +82,21 @@ test("Harmony Bell verified-character reward is server-issued, atomic and isolat
  assert.match(calls[0].mutationId,/^[a-f0-9-]{36}$/);
  assert(out.some(m=>m.type==="progression_reward"&&m.source==="chimecross_harmony_bell"&&m.scope==="verified_character"));
  const before=calls.length;
- const stale=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"old_char"}]]),18);
+ const stale=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"old_char"}]]),18,{x:2.2,z:1.8,at:10000});
  assert.deepEqual(stale,[]);
  assert.equal(calls.length,before);
+});
+
+test("Harmony Bell pays only ringers still near the bell at completion, fail-closed without context",async()=>{
+ const nearWs={},farWs={},out=[];
+ const near={id:"near",joined:true,mode:"input_v1",x:2.2,z:1.8};
+ const far={id:"far",joined:true,mode:"input_v1",x:80,z:80};
+ const progression=createWorldProgression({send:(ws,msg)=>out.push(msg),
+  peers:new Map([[nearWs,near],[farWs,far]])});
+ const who=new Map([["near",{}],["far",{}]]);
+ await assert.rejects(()=>progression.awardBellActivation(who,1),/invalid_bell_context/);
+ const paid=await progression.awardBellActivation(who,2,{x:2.2,z:1.8,at:10000});
+ assert.deepEqual(paid.map(r=>r.id),["near"]);
+ assert.equal(near.trialProgress.xp,12);
+ assert.equal(far.trialProgress,undefined);
 });

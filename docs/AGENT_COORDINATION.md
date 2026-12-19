@@ -366,14 +366,18 @@ early; merge on green (selftest 0 failures); delete merged branches.
   backup/restricted-role checks). Cache staleness bound: a block created
   from another session while the blocker is online here applies at next
   join/refresh.
-- Claim 2026-12-18 21:34 MST (ember/multiplayer-bell-dungeon-recency-
-  20261218): bell payout proximity-at-completion + dungeon payout
-  contribution recency (anti-AFK), following #240/#246 audit follow-ups.
-- Next: same proximity/recency gate for living-world mob and Colossus
-  boss-bridge payouts; recipe discovery + crafting transactions (M33
-  plan); exploration/mystery rewards. Full-world multiplayer, production
-  accounts/DB and two-browser acceptance remain open — local tests are not
-  production readiness.
+- Bell/dungeon payout gate 2026-12-18 (ember/multiplayer-bell-dungeon-
+  recency-20261218): Harmony Bell pays only ringers still within 22u of
+  the bell at completion (context required, fail-closed; ring-and-leave
+  no longer collects). Dungeon clears (Underroot + Fen, shared code)
+  pay only members who struck/supported within 30s of the final blow
+  (dodge refreshes an existing contributor; downed-at-clear gets a 60s
+  window; one-hit-then-AFK pays 0). Payout-failure retry reuses the
+  earned snapshot from clear time, ungated. Server 319/0/2skip.
+- Next: exploration/mystery rewards; M33 crafting follow-ups; two-
+  browser acceptance after Vercel quota/deploy. Full-world multiplayer,
+  production accounts/DB and two-browser acceptance remain open —
+  local tests are not production readiness; merged is not live.
 
 ## Retro 2026-12-18 (self-recursion lane, main through #204)
 Snapshot: 149 PRs merged since 2026-12-18 00:00 MST (all agents);

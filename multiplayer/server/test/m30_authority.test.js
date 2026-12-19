@@ -37,7 +37,7 @@ test("guest reward callback replay is rejected per source",async()=>{
  const progression=createWorldProgression({peers:new Map([[a,p]]),send:(_,msg)=>out.push(msg)});
  const c=new Map([["a",{damage:1,lastHit:10000}]]);
  await progression.awardDefeat(c,4,"grove_sentinel",{x:5,z:4,at:10000});await progression.awardDefeat(c,4,"grove_sentinel",{x:5,z:4,at:10000});
- await progression.awardBellActivation(c,4);await progression.awardBellActivation(c,4);
+ await progression.awardBellActivation(c,4,{x:5,z:4,at:10000});await progression.awardBellActivation(c,4,{x:5,z:4,at:10000});
  assert.equal(p.trialProgress.xp,42);assert.equal(p.trialProgress.coins,9);
  assert.equal(out.filter(m=>m.type==="progression_reward").length,2);
 });

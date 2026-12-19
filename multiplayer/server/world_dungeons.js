@@ -6,6 +6,14 @@ const {createVitals,SUPPORT,REVIVE}=require("./world_combat_vitals");
 const {damageWithLoadout}=require("./world_loadout");
 const {createSpace,CHECKPOINT}=require("./world_dungeon_space");
 const GATE={x:.6,z:1.8}, CAP=4, TTL=60000, RUN_MS=300000;
+// Payout recency (owner mandate 2026-12-18, aligned with
+// world_progression CONTRIBUTION_WINDOW_MS): a clear pays only members
+// who struck/supported within this window of the final blow, so one
+// early hit cannot AFK-leech the vault. Members downed at clear earn
+// with a doubled window — incapacitated in the instance is presence,
+// not leeching, but AFK long enough to be pulse-downed still pays 0. Retry of a failed payout reuses the earned
+// snapshot taken at clear, ungated, like the Colossus claim reconcile.
+const PAYOUT_RECENCY_MS=30000;
 const WAVES=[{name:"Rootbound Guardian",hp:90},{name:"Vault Keeper",hp:150}];
 function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=()=>{},region="chimecross",chorlingCooldowns=createTacticCooldowns(clock)}){
  const fen=region==="willowmere_fen";
@@ -60,7 +68,7 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
    const members=[...peers.values()].filter(q=>q.partyId===p.partyId);
    if(members.length<2||members.length>CAP||members.some(q=>!valid(q)||!nearby(q)||membership.has(q.id)||(fen&&!q.spatialDungeon)))return fail("dungeon_party_not_ready");
    r={id:randomUUID(),roster:new Map(members.map(q=>[q.id,{...identity(q),name:q.name,classId:q.classId}])),accepted:new Set([p.id]),runes:new Map(),phase:"invite",wave:0,hp:0,deadline:clock()+TTL,
-    space:members.every(q=>q.spatialDungeon)?createSpace(members.map(q=>q.id)):null,resources:createCombatResources(clock),vitals:createVitals(clock),dodged:new Set(),contributions:new Set(),notice:"Accept the expedition invitation.",pulse:0,nextPulse:0};
+    space:members.every(q=>q.spatialDungeon)?createSpace(members.map(q=>q.id)):null,resources:createCombatResources(clock),vitals:createVitals(clock),dodged:new Set(),contributions:new Map(),notice:"Accept the expedition invitation.",pulse:0,nextPulse:0};
    runs.set(r.id,r);for(const id of r.roster.keys())membership.set(id,r.id);broadcast(r);return true;
   }
   if(!r)return fail("dungeon_not_found");
@@ -111,7 +119,7 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
   if(msg.action==="dodge"){
    if(!r.pulse)return fail("dungeon_no_pulse");
    if(r.space&&r.space.near(p.id,r.space.enemy(r.wave),2.5))return fail("dungeon_move_out_of_pulse");
-   r.dodged.add(p.id);send(ws,packet(r,p));return true;
+   r.dodged.add(p.id);if(r.contributions.has(p.id))r.contributions.set(p.id,clock());send(ws,packet(r,p));return true;
   }
   if(msg.action==="strike"||msg.action==="chorling"){
    if(r.space&&!r.space.near(p.id,r.space.enemy(r.wave),2.1))return fail("dungeon_enemy_out_of_range");
@@ -141,13 +149,13 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
     if(r.markUntil>clock()){damage=Math.round(damage*(100+r.markPower)/100);r.markUntil=0}
     r.notice=p.name+" struck for "+damage+".";
    }
-   r.hp=Math.max(0,r.hp-damage);r.contributions.add(p.id);
+   r.hp=Math.max(0,r.hp-damage);r.contributions.set(p.id,clock());
    if(r.hp===0){
     r.pulse=0;r.dodged.clear();r.markUntil=0;
     if(r.wave===0){r.wave=1;r.phase="checkpoint";r.notice="Guardian defeated. Rally at the checkpoint."}
     else{
      r.phase="complete";r.deadline=clock()+TTL;r.notice="Vault cleared. Rewards are being recorded.";
-     r.earned=active(r).filter(([_,q])=>r.contributions.has(q.id));r.rewardPending=true;
+     r.earned=active(r).filter(([_,q])=>{const last=r.contributions.get(q.id);return last!==undefined&&(clock()-last<=PAYOUT_RECENCY_MS||(r.vitals.snapshot(q).downed&&clock()-last<=2*PAYOUT_RECENCY_MS))});r.rewardPending=true;
      void Promise.resolve(onClear(r.id,r.earned)).then(()=>{r.notice="Vault cleared. Check your quest journal.";}).catch(()=>{r.rewardFailed=true;r.notice="Reward storage unavailable. Refresh to retry.";}).finally(()=>{r.rewardPending=false;if(runs.has(r.id))broadcast(r)});
     }
    }
@@ -158,9 +166,9 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
   const target=active(r).map(([_,q])=>({q,v:r.vitals.snapshot(q)})).filter(({q})=>!r.space||r.space.near(p.id,r.space.positions.get(q.id),3.5)).filter(({q,v})=>ability.id==="revive"?q!==p&&v.downed:ability.id==="mend"?!v.downed&&v.hp<v.max_hp:!v.downed&&v.shield<25).sort((a,b)=>a.v.hp-b.v.hp||a.q.id.localeCompare(b.q.id))[0];
   if(!target)return fail("support_no_target");
   const rejected=r.resources.consumeSupport(p,ability);if(rejected)return fail(rejected);
-  r.vitals[ability.id](target.q);if(target.q!==p&&(ability.id!=="guard"||target.v.hp<target.v.max_hp))r.contributions.add(p.id);
+  r.vitals[ability.id](target.q);if(target.q!==p&&(ability.id!=="guard"||target.v.hp<target.v.max_hp))r.contributions.set(p.id,clock());
   r.notice=p.name+" supported "+target.q.name+".";broadcast(r);return true;
  }
  return {handle,update,onJoin,onDisconnect,onSwitch,locked,count:()=>runs.size};
 }
-module.exports={createDungeons};
+module.exports={createDungeons,PAYOUT_RECENCY_MS};
