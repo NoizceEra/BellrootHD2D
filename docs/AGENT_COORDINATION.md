@@ -475,6 +475,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Placement 677/677 (100%), Inside 83/83, smoke 458/0, selftest
   609/0. Next interior slice: chimecross b2 audit (smithy/
   tailor thinnest) or bark-cavern enrichment.
+  CLAIM 2026-12-19 01:05 placement/perf: hinterland domicile
+  range-cull — 9 resident buildings (91 meshes) in
+  hinterland_architecture.exterior() cull 62m/40m Lite +6,
+  census floor 94->95 + guard, smoke asserts per mesh. Thin-
+  rooms b3 (chimecross) untouched. Next perf: frontier
+  region-root small meshes (Plains/Windgrass) or hushbell
+  Label3D cull; next interior: chimecross b2 audit.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
