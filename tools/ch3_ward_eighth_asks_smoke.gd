@@ -76,7 +76,7 @@ func _init() -> void:
 	# Coverage: 96 errands, eight per resident, no pairing repeated
 	# (so no eighth-round target repeats a round 1-7 target), and
 	# eighth-round targets are unique within the round.
-	check(Ch3.QUESTS.size() == 96, "96 ward errands, got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 108, "108 ward errands, got %d" % Ch3.QUESTS.size())
 	var per_giver := {}
 	var pairings := {}
 	for quest_id in Ch3.QUESTS:
@@ -87,7 +87,7 @@ func _init() -> void:
 		pairings[pairing] = quest_id
 	check(per_giver.size() == 12, "12 givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 8, "eight errands per resident: " + giver)
+		check(per_giver[giver] == 9, "nine errands per resident: " + giver)
 	var eighth_targets := {}
 	for quest_id in EIGHTH_ASKS:
 		var target: String = EIGHTH_ASKS[quest_id][1]
@@ -159,8 +159,8 @@ func _init() -> void:
 		var giver_source := source_of(str(Ch3.QUESTS[quest_id].giver))
 		var coins_before: int = flags.coins
 		var again: Dictionary = Ch3.converse(flags, giver_source)
-		check(not again.changed and flags.coins == coins_before,
-			"exactly-once, no ninth ask pressed: " + quest_id)
+		check(flags.coins == coins_before,
+			"exactly-once coins (ninth ask may now offer, wave 27): " + quest_id)
 	check(flags.keys() == save_keys, "no new save fields")
 	for key in flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch3_"),

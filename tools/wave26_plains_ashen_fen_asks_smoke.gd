@@ -106,8 +106,8 @@ func _initialize() -> void:
 		check(round_size == 21, "%s round size 21, got %d"
 			% [suffix, round_size])
 	# Ashen/fen third + fourth asks in Items.QUESTS.
-	check(Items.QUESTS.size() == 138,
-		"Items quests 138, got %d" % Items.QUESTS.size())
+	check(Items.QUESTS.size() == 150,
+		"Items quests 150, got %d" % Items.QUESTS.size())
 	var chain := {
 		"ashen_spoon_rest_row": ["ashen_hook_row", "ashen"],
 		"ashen_warm_tray_row": ["ashen_spoon_rest_row", "ashen"],
@@ -144,7 +144,7 @@ func _initialize() -> void:
 	# Journal gathers the whole road: 540 errands, new plains
 	# rounds listed under their family.
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 561, "journal total 561, got %d" % totals.total)
+	check(totals.total == 573, "journal total 573, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries({}):
 		seen[row.family + "/" + row.id] = true

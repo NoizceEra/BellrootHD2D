@@ -207,7 +207,7 @@ func _initialize() -> void:
 
 	# Journal waymarks gather both new rounds.
 	var totals: Dictionary = Waymarks.summary(fresh())
-	check(totals.total == 561, "journal total 561, got %d" % totals.total)
+	check(totals.total == 573, "journal total 573, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries(fresh()):
 		seen[row.family + "/" + row.id] = true
