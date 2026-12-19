@@ -43,8 +43,8 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: vfx, fogwood_batch3,
-  open_sky_bridge (#129, 12 props unplaced).
+- Placement queue: vfx, fogwood_batch3
+  (open_sky_bridge #129 placed at Great Plains bridgehead).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
@@ -96,16 +96,23 @@ early; merge on green (selftest 0 failures); delete merged branches.
   ring north square, memory tree + root-heart north garden quiet
   corners, Chorling chorus perch outside north wall; clear of
   wren_epilogue nook #212; smoke 837/0).
+  open_sky_bridge placed (12 props in Great Plains east
+  bridgehead: wide deck + answering pylon + rail lantern post
+  + dawn beacon north skyline, horizon other-trees + floating
+  islet north edge, three ally standards + open Chorling perch
+  + planter barricade + bell-defence chime frame south-east
+  muster green; bridge-defence prompt/road/east gate clear;
+  smoke 467/0).
   fogwood_batch3 placed (12 props in Fogwood: north tall
   row dew gate/reading nook/spore cluster/moss bell arch/
   mist frame/open Chorling perch, south low row puddle
   basin/signpost/tea table/frog choir/reeds/buoy post;
   roads/pond/wave1/wave2 clear, feet-only arch colliders,
   no new lights; smoke 573/0).
-  Kit audit 2026-12-18: 521/545 props placed (96%, after
-  fogwood_batch3 + four_bells_homecoming #222).
-  Remaining unplaced kits (12 each): open_sky_bridge, vfx.
-  Next placement: open_sky_bridge,
+  Kit audit 2026-12-18: 533/545 props placed (98%, after
+  fogwood_batch3 + open_sky_bridge #228).
+  Remaining unplaced kits (12 each): vfx.
+  Next placement: vfx,
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
@@ -357,3 +364,23 @@ art/underroot already shipped; no export preset change. Deploy =
 [deploy] in squash subject (Vercel bellroot-hd2d -> www.bellroot.fun);
 rollback = promote previous deployment (2026.12.13-rc.1 @ 1dd743ad)
 or revert + [deploy].
+
+## Multiplayer auto-connect 2026-12-18 (ember/multiplayer-auto-connect-20261218)
+Owner mandate: multiplayer on bellroot.fun always-on, no link to click.
+Web client bakes DEFAULT_WORLD_URL=wss://bellroot-coop-alpha.onrender.com/world
+(scripts/world_presence.gd resolve_endpoint: --world-url arg > BELLROOT_WORLD_URL
+env > web default; "off" disables; native stays opt-in so QA isolation guards
+unchanged). Guest identity + stored guest session as before; activate() already
+fires on character select/continue. Reconnect is now persistent exponential
+backoff capped 60s (was 3 attempts then offline) for free-Render cold starts/
+deploys; toasts only first 3 attempts. Chat default channel = Nearby
+(proximity, 22u server-side); World/Party still selectable. Smoke:
+tools/world_auto_connect_smoke.gd. Ships with [deploy] per owner directive;
+two-browser acceptance after Vercel deploy. Stay free Render until consistent
+players/prolonged growth (scale triggers in load slice note above).
+Next multiplayer: living-world/Colossus proximity payout gate; M33 crafting.
+Movement stays legacy for auto-connect guests this slice: input_v1 welcome
+teleports to server spawn, which would yank continuing/reconnecting players;
+server-authoritative movement needs spawn=validated client position first
+(next slice candidate). Presence + Nearby chat work in legacy; rewards remain
+server-gated (#204).
