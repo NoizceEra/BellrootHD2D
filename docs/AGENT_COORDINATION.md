@@ -443,6 +443,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   flanking entry; docs/HINTERLAND_INTERIORS_B3_KIT.md. Placement
   641/641 (100%), Inside 83/83. Next interior slice: lebellia
   civic b3 (observatory + posthouse) or chimecross b2 audit.
+  CLAIM 2026-12-19 00:04 assets: lebellia_civic_interiors_b3
+  for the six batch-2 civic rooms (lebellia_court/
+  lebellia_exchangehall/lebellia_foundry/lebellia_conservatory/
+  lebellia_embassyhall/lebellia_freighthall), 2 bespoke GLBs
+  each; 12 new keeper/inspect-text props built + placed in-room
+  same slice, south wall flanking entry. Observatory/posthouse
+  already dressed by thin-room batch 2, untouched.
+  lebellia_civic_interiors_b3 built AND placed in-room (Ember
+  assets 00:04): 12 lean props (avg 24.6KB/473 tris), 2 keeper/
+  inspect-text props each in the six rooms above, south wall
+  flanking entry; docs/LEBELLIA_CIVIC_INTERIORS_B3_KIT.md.
+  Placement 653/653 (100%), Inside 83/83, smoke 352/0, selftest
+  609/0. Next interior slice: chimecross b2 audit.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit

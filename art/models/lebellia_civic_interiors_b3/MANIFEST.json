@@ -1,0 +1,259 @@
+{
+  "kit": "lebellia_civic_interiors_b3",
+  "generator": "tools/build_lebellia_civic_interiors_b3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "court_blank_line_board",
+      "tris": 404,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.222
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.32
+      ],
+      "bytes": 21972,
+      "description": "Public petition ledger board with the reserved blank line ringed in gold (lebellia_court)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "court_waiting_bench",
+      "tris": 404,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.309,
+        1.665,
+        1.434
+      ],
+      "aabb_min_godot": [
+        -1.025,
+        0.0,
+        -0.5
+      ],
+      "bytes": 21372,
+      "description": "Waiting bench with cushions and blank petition rolls, longest-waiting first (lebellia_court)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "exchange_honest_measure_board",
+      "tris": 514,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.207
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.32
+      ],
+      "bytes": 24208,
+      "description": "Posted-weights board with blank measure rows and check weights (lebellia_exchangehall)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "exchange_saffron_sack_rack",
+      "tris": 540,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.16,
+        1.982,
+        1.322
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.014,
+        -0.395
+      ],
+      "bytes": 31124,
+      "description": "Tiered rack of tied saffron sacks over an open crate (lebellia_exchangehall)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "foundry_three_material_shelf",
+      "tris": 428,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.334,
+        2.033,
+        1.272
+      ],
+      "aabb_min_godot": [
+        -1.254,
+        -0.013,
+        -0.4
+      ],
+      "bytes": 22212,
+      "description": "Same bell shape in glass, brass and goldglass with blank pattern cards (lebellia_foundry)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "foundry_cooling_rack",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        1.995,
+        2.021,
+        1.249
+      ],
+      "aabb_min_godot": [
+        -1.07,
+        -0.001,
+        -0.355
+      ],
+      "bytes": 23932,
+      "description": "Slatted cooling rack of warm glass bells over a quench bucket (lebellia_foundry)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "conservatory_gardener_tray_shelf",
+      "tris": 628,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.16,
+        2.16,
+        1.297
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        0.0,
+        -0.395
+      ],
+      "bytes": 34524,
+      "description": "Seed trays with blank gardener name tags on a palewood shelf (lebellia_conservatory)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "conservatory_misting_stand",
+      "tris": 592,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.722,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 29060,
+      "description": "Misting bell sprayers with mist puffs and seedling pots (lebellia_conservatory)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "embassy_customs_screen",
+      "tris": 300,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.086,
+        2.06,
+        1.17
+      ],
+      "aabb_min_godot": [
+        -1.043,
+        0.0,
+        -0.39
+      ],
+      "bytes": 15364,
+      "description": "Three-panel guest customs screen with blank crest fields and cards (lebellia_embassyhall)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "embassy_banner_pole_rack",
+      "tris": 572,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.16,
+        2.024,
+        1.312
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.014,
+        -0.41
+      ],
+      "bytes": 28708,
+      "description": "Rack of visiting banner poles with small blank banners (lebellia_embassyhall)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "freight_maker_basket_rack",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.16,
+        1.982,
+        1.309
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.014,
+        -0.395
+      ],
+      "bytes": 25504,
+      "description": "Seed baskets with blank maker tags over a woven cloth crate (lebellia_freighthall)",
+      "kit": "lebellia_civic_interiors_b3"
+    },
+    {
+      "id": "freight_lampglass_crate_stack",
+      "tris": 336,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB3Vertex"
+      ],
+      "size_m": [
+        2.34,
+        1.7,
+        1.317
+      ],
+      "aabb_min_godot": [
+        -1.11,
+        0.0,
+        -0.39
+      ],
+      "bytes": 17640,
+      "description": "Stacked lamp-glass crates with blank panes and a finished lamp (lebellia_freighthall)",
+      "kit": "lebellia_civic_interiors_b3"
+    }
+  ]
+}

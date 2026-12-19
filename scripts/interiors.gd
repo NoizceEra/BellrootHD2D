@@ -1112,6 +1112,7 @@ static func _room(world: Node, id: String) -> void:
 	preload("res://scripts/hinterland_b2_interior_props.gd").build(world,id,c)
 	preload("res://scripts/wardrobe_interior_props.gd").build(world,id,c)
 	preload("res://scripts/lebellia_civic_b2_props.gd").build(world,id,c)
+	preload("res://scripts/lebellia_civic_b3_props.gd").build(world,id,c)
 	preload("res://scripts/cloudgrove_b3_interior_props.gd").build(world,id,c)
 	preload("res://scripts/thin_room_interior_props.gd").build(world,id,c)
 	preload("res://scripts/willowmere_b2_interior_props.gd").build(world,id,c)
