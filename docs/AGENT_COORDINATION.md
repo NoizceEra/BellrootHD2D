@@ -1141,3 +1141,28 @@ great_plains_batch2, draw smoke 338/0, weather_texture_budget
 20/0. Smoke floor 503->504.
 Next opt: combat VFX sheets after alpha-cut edge check,
 capital/cloudgrove citizen sprites, orchard texture census.
+
+## Ember-cover Placement+QA 2026-12-19 (06:15 wave, #389 + #385)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer
+(MP inspect #379 in flight, avoided its files). #389 other-ArrayMesh
+join: unnamed-holder merged_prop_mesh family (vertex-colour body +
+colourless emissive, shadow-on) now joins by material+cast_shadow —
+shadow-off keeps #356 16m grid, shadow-on 10m proximity clusters
+(16m grid regressed roots census via cell AABBs). keep_unjoined on
+rotating waterwheel + bobbing float_rock. Census in-frustum surfaces
+orchard 177->170, roots 167 flat, fogwood 87->86; orchard shot
+draws 773->761, roots 989; orchard prims +1.9% tradeoff. Smokes
+22/0 + 15/0 + draw 338/0, selftest 0. #385 chain-integrity extended:
+wayside voices 9/9 (visit-key ring permutation, stalls), Crownland
+ring 20 residents/40 errands, Ch V third asks, plains-* frontier
+locked by family; after rebase over #383/#386 errands 160->250,
+residents 68->97, 11443 checks/0 on one shared save fwd+rev. Smoke
+was red on main (18 failures — smoke lagging content, fixed here).
+Pre-existing stale: frontier_testimony_wiring_smoke 107/9 on main.
+Ratchet holds: 797 kit avg 43.3KB/881, 1354 GLBs, 516 smokes
+(floor 515->516), colour 0, placement 100%. Milestone-certification
++ Vercel checks fail on all recent merged PRs (baseline/rate-limit);
+local smokes/selftest/check-only are the gate used.
+Next cover: frontier_testimony_wiring_smoke repair, material-
+fingerprint grouping across prop types, lantern_string emissive
+collapse, MP two-browser after [deploy]; apply schema 012/013/014.
