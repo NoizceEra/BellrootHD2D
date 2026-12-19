@@ -71,6 +71,7 @@ var alive := true
 var label_name := "Bellkeeper"
 var party_marker := "" # party_markers_v1 tag, e.g. "bell" -> plate "[bell] Name"
 var title_label := "" # titles_v1 server-authored label -> plate "Name · Title"
+var away := false # away_status_v1 flag -> plate "Name (away)", note stays in /who
 
 func configure(name: String, kind: String, is_enemy := false, appearance := "") -> void:
 	label_name = name
@@ -204,6 +205,12 @@ func set_title(title: String) -> void:
 	title_label = title
 	_render_health()
 
+func set_away(is_away: bool) -> void:
+	if is_away == away:
+		return
+	away = is_away
+	_render_health()
+
 func set_party_marker(marker: String) -> void:
 	if marker == party_marker:
 		return
@@ -214,6 +221,8 @@ func _render_health() -> void:
 	var shown_name := ("[%s] %s" % [party_marker, label_name]) if not party_marker.is_empty() else label_name
 	if not title_label.is_empty():
 		shown_name += " · " + title_label
+	if away:
+		shown_name += " (away)"
 	plate.text = shown_name if presence_only else "%s  %d/%d%s" % [shown_name, hp, max_hp, "" if alive else "  KO"]
 	plate.modulate = Color("f5d2b5") if enemy else (Color("ff9999") if not alive else Color("d1f6e7"))
 	sprite.modulate = Color(0.55, 0.55, 0.6, 0.7) if not alive else Color.WHITE

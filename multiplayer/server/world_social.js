@@ -58,6 +58,22 @@ const TITLES=[
  {id:"good_company",label:"Good Company",requirement:"choose it while in a party",earned:p=>!!p.partyId},
 ];
 const TITLE_COOLDOWN_MS=2000;
+// Away status (away_status_v1): /away [note] + /back. Session-only like
+// titles/LFG: nothing persisted, disconnect/character switch clears it,
+// no schema. Note goes through the chat sanitizer (control/bidi stripped,
+// links refused) with an 80-char bound like the LFG note; empty note gets
+// a cozy server default. Shown as a flag on nameplates (summary/
+// away_event, no note text there) and with the note in /who + /inspect;
+// those surfaces already honour show_presence opt-out and mute/block,
+// and the change broadcast skips anyone who muted/blocked the player.
+// Whispering an away player earns the sender one away_notice with the
+// note, at most once a minute per sender/target pair — never when the
+// target muted/blocked the sender or hid their presence, so the notice
+// can never leak what those settings hide. Names + note only on the
+// wire: never coordinates, account ids, or emails.
+const AWAY_NOTE_MAX=80, AWAY_COOLDOWN_MS=2000, AWAY_NOTICE_MS=60000;
+const AWAY_DEFAULT="resting a moment";
+function awayState(p){return p.awayMessage?{away:true,away_message:p.awayMessage}:{away:false,away_message:""}}
 function levelOf(p){return Number.isInteger(p.trialProgress?.level)?Math.min(999,Math.max(1,p.trialProgress.level)):0}
 function titleLabel(p){const t=TITLES.find(t=>t.id===p.titleId);return t?t.label:""}
 const INSPECT_COMPANIONS=new Set(["drizzlet","puffernote","mossbell","hushcap","cindersong","knockroot","thundersnoot","glimmermoth","lilychime"]);
@@ -96,7 +112,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
     if(!self&&(other.showPresence===false||filtered(other,peer)||filtered(peer,other)))continue;
     const region=typeof other.inst?.map==="string"?other.inst.map:null;
     if(needle&&!other.name.toLowerCase().includes(needle)&&!(region||"").toLowerCase().includes(needle))continue;
-    rows.push({id:other.id,name:other.name,title:titleLabel(other),class_id:typeof other.classId==="string"?other.classId:null,region,in_party:!!other.partyId,self});
+    rows.push({id:other.id,name:other.name,title:titleLabel(other),...awayState(other),class_id:typeof other.classId==="string"?other.classId:null,region,in_party:!!other.partyId,self});
    }
    rows.sort((a,b)=>(b.self-a.self)||String(a.region).localeCompare(String(b.region))||a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
    send(ws,{type:"who",total:rows.length,truncated:rows.length>WHO_CAP,players:rows.slice(0,WHO_CAP)});
@@ -195,7 +211,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    const level=Number.isInteger(target.trialProgress?.level)
     ?Math.min(999,Math.max(1,target.trialProgress.level)):null;
    const listing=lfg.get(target.id);
-   send(ws,{type:"inspect",name:target.name,title:titleLabel(target),
+   send(ws,{type:"inspect",name:target.name,title:titleLabel(target),...awayState(target),
     class_id:typeof target.classId==="string"?target.classId:null,
     level,region:typeof target.inst?.map==="string"?target.inst.map:null,
     companion:INSPECT_COMPANIONS.has(target.companion)?target.companion:"",
@@ -231,6 +247,36 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
     return true;
    }
    send(ws,{type:"error",code:"invalid_title"});
+   return true;
+  }
+  if(msg.type==="away"){
+   const now=clock();
+   const view=()=>({type:"away",...awayState(peer),hidden:peer.showPresence===false});
+   if(msg.action==="list"){send(ws,view());return true}
+   if(msg.action==="clear"||msg.action==="set"){
+    let next=null;
+    if(msg.action==="set"){
+     if(msg.note===undefined||msg.note==="")next=AWAY_DEFAULT;
+     else{
+      next=typeof msg.note==="string"?sanitizeMessage(msg.note):null;
+      if(!next||next.length>AWAY_NOTE_MAX){send(ws,{type:"error",code:"invalid_away"});return true}
+     }
+     // Re-setting the identical note is a duplicate broadcast, refused
+     // before the cooldown is spent, like chat dedupe.
+     if(peer.awayMessage===next){send(ws,{type:"error",code:"chat_duplicate"});return true}
+    }else if(!peer.awayMessage){send(ws,view());return true}
+    if(now-(peer.lastAwayAt||0)<AWAY_COOLDOWN_MS){send(ws,{type:"error",code:"away_cooldown"});return true}
+    peer.lastAwayAt=now;peer.awayMessage=next;send(ws,view());
+    // Nearby nameplates update now; muted/blocked viewers are skipped
+    // silently, exactly like chat/emotes/titles. Flag only, no note.
+    const event={type:"away_event",id:peer.id,name:peer.name,away:!!next};
+    for(const [otherWs,other]of peers){
+     if(other===peer||!canReceive(other)||filtered(other,peer))continue;
+     send(otherWs,event);
+    }
+    return true;
+   }
+   send(ws,{type:"error",code:"invalid_away"});
    return true;
   }
   if(msg.type==="chat_mute"){
@@ -318,7 +364,20 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    // recipient muted/blocked the sender, which stays silent both ways).
    event.target_id=whisperTarget.id;event.target_name=whisperTarget.name;
    send(ws,event);
-   if(!filtered(whisperTarget,peer))send(whisperWs,event);
+   if(!filtered(whisperTarget,peer)){
+    send(whisperWs,event);
+    // Away auto-notice: once a minute per pair, and only when presence
+    // is not hidden (mute/block already excluded above), so it never
+    // reveals more than /who would.
+    if(whisperTarget.awayMessage&&whisperTarget.showPresence!==false){
+     const seen=peer.awayNoticeAt||(peer.awayNoticeAt=new Map());
+     if(now-(seen.get(whisperTarget.id)||0)>=AWAY_NOTICE_MS){
+      seen.set(whisperTarget.id,now);
+      if(seen.size>50)seen.delete(seen.keys().next().value);
+      send(ws,{type:"away_notice",name:whisperTarget.name,message:whisperTarget.awayMessage});
+     }
+    }
+   }
    return true;
   }
   if(channel==="world"){history.push({event,accountId:peer.accountId||null});if(history.length>HISTORY)history.shift()}
@@ -335,4 +394,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  }
  return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
 }
-module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel};
+module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
