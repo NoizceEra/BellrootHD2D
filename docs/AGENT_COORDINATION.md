@@ -91,9 +91,16 @@ early; merge on green (selftest 0 failures); delete merged branches.
   loop=false, runtime looping in sfx.gd), UIDs unique;
   export_filter_audit fails any shipped WAV/OGG missing a sidecar
   or drifting (98/98, 18/18 tests).
-  Next QA: shipped GLB .import gap (389 missing, all outside
-  art/models/; generate via Godot import, never hand-template
-  UIDs), texture compression for essential payload.
+  All shipped GLBs now pinned: last 389 sidecars (of 928 shipped,
+  all outside art/models/; 123 excluded capital_species_3d +
+  living_world/models need none) Godot-generated, params identical
+  to the 511 tracked art/models sidecars, UIDs unique;
+  export_filter_audit fails any shipped GLB missing a sidecar or
+  drifting from generate_lods/create_shadow_meshes/animation
+  import (928/928, 21/21 tests). Every shipped asset class (PNG,
+  audio, GLB) now has a tracked .import.
+  Next QA: texture compression for essential payload, C02 web
+  IV-V gate analysis.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

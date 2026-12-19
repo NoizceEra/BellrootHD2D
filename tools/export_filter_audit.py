@@ -40,6 +40,15 @@ behaviour hid two things (measured 2026-12-18):
     this audit fails if any shipped WAV/OGG lacks a sidecar or
     drifts from those params. Excluded audio (11 dead ambience
     OGGs, art/living_world/audio) needs no sidecar.
+  * 389 shipped GLBs (of 928; every one outside art/models/) had
+    no tracked .import sidecar either. All 389 are now pinned at
+    the uniform Godot-generated scene-import defaults (params
+    byte-identical to the 511 tracked art/models sidecars; the
+    other 28 tracked carry one extra legacy mesh_library key);
+    this audit fails if any shipped GLB lacks a sidecar or drifts
+    from meshes/generate_lods=true, meshes/create_shadow_meshes=
+    true, animation/import=true. Excluded GLBs (123:
+    art/capital_species_3d, art/living_world/models) need none.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -287,6 +296,34 @@ def audit(root: Path = ROOT) -> dict:
                     f"{relative}.import drifted from shipped-WAV "
                     "compress/mode=2 + edit/loop_mode=0")
 
+    # --- every shipped GLB: .import sidecar + pinned scene params ---
+    shipped_glbs = shipped_glb_missing = 0
+    if art_root.exists():
+        for path in sorted(art_root.rglob("*.glb")):
+            relative = path.relative_to(root).as_posix()
+            if _excluded(relative, exclude):
+                continue
+            shipped_glbs += 1
+            sidecar = path.with_name(path.name + ".import")
+            if not sidecar.exists():
+                shipped_glb_missing += 1
+                problems.append(
+                    f"{relative} ships but has no tracked .import "
+                    "sidecar; import it in Godot and commit the "
+                    ".import so fresh clones and web exports use the "
+                    "pinned settings")
+                continue
+            params = sidecar.read_text(encoding="utf-8",
+                                       errors="ignore")
+            if ("meshes/generate_lods=true" not in params
+                    or "meshes/create_shadow_meshes=true" not in params
+                    or "animation/import=true" not in params):
+                problems.append(
+                    f"{relative}.import drifted from shipped-GLB "
+                    "meshes/generate_lods=true + "
+                    "meshes/create_shadow_meshes=true + "
+                    "animation/import=true")
+
     return {
         "problems": problems,
         "pinned_imports": {
@@ -301,6 +338,10 @@ def audit(root: Path = ROOT) -> dict:
         "shipped_audio_imports": {
             "files": shipped_audio,
             "missing": shipped_audio_missing,
+        },
+        "shipped_glb_imports": {
+            "files": shipped_glbs,
+            "missing": shipped_glb_missing,
         },
         "vfx": {
             "files": len(vfx_files),
@@ -347,6 +388,9 @@ def main() -> int:
     shipped_audio = result["shipped_audio_imports"]
     print(f"shipped audio imports: {shipped_audio['files']} shipped "
           f"WAV/OGG, {shipped_audio['missing']} missing .import")
+    shipped_glb = result["shipped_glb_imports"]
+    print(f"shipped GLB imports: {shipped_glb['files']} shipped "
+          f"GLBs, {shipped_glb['missing']} missing .import")
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")
