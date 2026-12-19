@@ -628,10 +628,20 @@ func run() -> void:
 
 	# party, quest chain, save and load
 	game.new_game("bellstaff")
-	for i in 4:
-		p.global_position = game.allies[i].global_position
-		game.interact()
-		game.hud.dialog_panel.visible = false
+	# Backlog #52: no frog-calling recruits in the square any more;
+	# the one companion slot belongs to the five species friends,
+	# each gated on their ask-to-walk promise.
+	check(game.allies.size() == Data.COMPANIONS.size() and game.allies.all(func(a): return a.class_id in Data.COMPANIONS), "allies are the five species companions only")
+	check(game.party_count() == 0, "companion slot starts open")
+	game.flags.chests.append("orra_ask_promised")
+	game.flags["lebellia_intro_seen"] = true
+	game.flags["chimecross_intro_seen"] = true
+	game.flags["cloudgrove_intro_seen"] = true
+	for a in game.allies:
+		if a.class_id == "orra":
+			p.global_position = a.global_position
+			game.interact()
+			game.hud.dialog_panel.visible = false
 	check(game.party_count() == Data.PARTY_SIZE, "party capped at %d" % Data.PARTY_SIZE)
 	var use := func(id: String):
 		p.global_position = game._item_pos(id) + Vector3(0, 0, 0.8)
@@ -816,7 +826,9 @@ func run() -> void:
 	var old := FileAccess.open(game.save_path, FileAccess.WRITE)
 	old.store_string(JSON.stringify({"class": "knight", "level": 5, "xp": 0, "flags": {}, "waystones": ["Chimecross"], "builds": {}, "pos": [0, 5], "party": ["priest", "archer"], "options": {}}))
 	old.close()
-	check(game.load_game() and p.class_id == "hammer" and game.party_count() == 1, "old save moves to callings, party of two keeps one")
+	# Backlog #52: the old frog companions in that party retire on
+	# load; the companion slot opens instead of breaking the save.
+	check(game.load_game() and p.class_id == "hammer" and game.party_count() == 0, "old save moves to callings, frog companions retire")
 
 	# town: inventory, gear, shops, crafting, quests, loot
 	var Items = preload("res://scripts/items.gd")
@@ -1769,8 +1781,11 @@ func run() -> void:
 	game.hud.set_paused(false)
 
 	# live fight: enemy attacks, allies help, knockout and respawn
+	# (backlog #52: the ally is a species companion now, not a frog)
 	for a in game.allies:
 		a.process_mode = Node.PROCESS_MODE_PAUSABLE
+		a.recruited = a.class_id == "orra"
+		a.visible = a.recruited
 	var foe: Node = game.enemies[2]
 	foe.process_mode = Node.PROCESS_MODE_PAUSABLE
 	foe.reset()

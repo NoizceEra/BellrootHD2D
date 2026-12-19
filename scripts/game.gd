@@ -88,6 +88,9 @@ const ITEMS := [
 	{"id": "winch", "type": "winch", "pos": Vector3(9.8, 0, 21.6)},
 	{"id": "cache", "type": "cache", "pos": Vector3(40, 0, 43)},
 ]
+## Legacy square keep-clear points (main.gd scenery): the frog
+## recruits who stood here retired in backlog #52, but the square
+## stays open ground either way.
 const RECRUIT_SPOTS := [Vector3(-3.0, 0, 1.8), Vector3(2.6, 0, 3.0), Vector3(-0.2, 0, -2.4), Vector3(-3.2, 0, -2.2), Vector3(3.6, 0, 0.4), Vector3(-1.6, 0, 3.6), Vector3(1.4, 0, 4.4)]
 
 var world: Node3D
@@ -1786,24 +1789,17 @@ func _spawn(kind: String, at: Vector3, lvl: int, art:String="") -> Node3D:
 	enemies.append(e)
 	return e
 
-## Every class the player did not pick waits in the square to be
-## recruited; species companions (backlog #46) wait at their home
-## once their ask is promised. One companion slot for all of them.
+## Species companions only (backlog #52): all five exist now
+## (Orra/Rook/Rowan/Marl/Vega), so the old frog-calling recruits
+## retire from the square, per the story bible's owner-confirmed
+## party rules. Each companion waits at their home once their ask
+## is promised; one companion slot for all of them, plus the
+## Chorling, who never counts against it. The five callings stay
+## exactly what they always were: the hero's own starting kits.
 func _make_allies() -> void:
 	for a in allies:
 		a.queue_free()
 	allies.clear()
-	var i := 0
-	for id in Data.CLASSES:
-		if id == player.class_id:
-			continue
-		var a := Ally.new()
-		a.game = self
-		a.process_mode = Node.PROCESS_MODE_PAUSABLE
-		world.add_child(a)
-		a.init(id, RECRUIT_SPOTS[i])
-		allies.append(a)
-		i += 1
 	for id in Data.COMPANIONS:
 		var a := Ally.new()
 		a.game = self
@@ -2894,7 +2890,7 @@ func _talk_wren() -> void:
 	elif flags.done:
 		text = "Hear the gaps? Three more bells are cracked: in the Fogwood, on the Rimeshelf and on the Storm Crown. Each has a guardian. Take a Chorling with you."
 	elif not flags.rain_bell:
-		text = "A Rain Bell needs resonant wood from the orchard and cloudsilver from the cold places: the Fogwood to the north-east, the Rimeshelf to the north-west. Forge it on your treehouse bench. Bring Berry Tonics from Bramble or recruit fellow keepers before the cold roads."
+		text = "A Rain Bell needs resonant wood from the orchard and cloudsilver from the cold places: the Fogwood to the north-east, the Rimeshelf to the north-west. Forge it on your treehouse bench. Bring Berry Tonics from Bramble, and take your Chorling with you on the cold roads."
 	elif flags.sluices.size() < 2:
 		text = "Rain is no use with the sluices choked. One lies south in the Weeping Roots, one far east on the Storm Crown."
 	else:
@@ -3097,6 +3093,12 @@ func load_game() -> bool:
 	_reslot()
 	player.refresh_stats()
 	player.hp = player.max_hp
+	# Backlog #52: an old save whose companion was a frog calling
+	# loads with the slot open, not broken -- the fellow keeper
+	# keeps the home lantern in Chimecross now, and the road's one
+	# companion place belongs to the five species friends.
+	if party_count() == 0 and d.party.any(func(id): return id in Data.CLASSES):
+		say("Your fellow keeper keeps the home lantern in Chimecross now. When a friend of another shore asks to walk with you, the place beside you is theirs.")
 	hud.banner("Welcome back", "%s, level %d" % [player.title, player.level])
 	if is_instance_valid(world.arrival):
 		world.arrival.begin_play(false, arrival_enabled())
