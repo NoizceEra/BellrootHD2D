@@ -417,6 +417,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   hinterland 2-GLB rooms; civic b3 no longer needed for
   observatory/posthouse. Next perf: range-cull next family
   after settlement/fauna (Fogwood = QA claim).
+  CLAIM 2026-12-18 23:25 assets: hinterland_interiors_b3 for
+  the six batch-1 hinterland resident rooms (bramble_cabin/
+  clover_pavilion/oldroot_shrine/moonreed_hut/shellsong_vault/
+  tideglass_lodge), thinnest set at 2 bespoke GLBs each after
+  lodge b2 (#280); 12 new resident-trade props built + placed
+  in-room same slice. Lebellia civic b2 + thin-rooms2 claimed
+  elsewhere, untouched.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
