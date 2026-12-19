@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_var_turtle_ochre.png-b9409877430a405bd68
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

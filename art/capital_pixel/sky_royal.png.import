@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/sky_royal.png-d53d3536e87c42d371bfb4c8eea408b
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

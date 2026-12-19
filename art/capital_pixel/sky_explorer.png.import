@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/sky_explorer.png-7759a9544b1ce9a24b75d5661409
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

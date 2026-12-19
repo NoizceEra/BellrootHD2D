@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_var_frog_azure.png-5d3649257036d6b402deb
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

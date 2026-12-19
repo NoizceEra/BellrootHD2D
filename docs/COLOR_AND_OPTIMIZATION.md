@@ -711,3 +711,33 @@ species layers 117.2 MiB; field/renaissance/heritage wardrobes are
 optional-pack sets, check pack path first), capital_pixel citizen
 sheets (250.0 MiB), orchard texture census, willowmere_batch5
 vertex-colour smoke extension.
+
+## Wave 2026-12-19 09:45 — capital citizen sheets Basis Universal
+
+Ratchet first: holds (857 kit GLBs avg 42.7 KB/868 tris, 0 colour
+failures, 1414 total GLBs, 552 smoke files at wave start). Colour
+audit 73 kits/857 GLBs/0 failures; vertex-colour smoke extended to
+newest kit stormcrown_batch7, 451/0. Weakest: draw calls, then
+texture memory — this wave took texture memory, the 08:45 queue item.
+
+Profile: 128 capital citizen sheets (art/capital_pixel, all 800x640)
+imported lossless, resident 250.0 MiB set-wide (1.95 MiB per sheet).
+Shipped: Basis Universal (compress/mode=4) on all 128 imports.
+Resident 250.0 -> 62.5 MiB set-wide (1 B/px transcoded DXT5/ETC2);
+stored .ctex 8.36 MB vs 16.36 MB source PNG, so web download halves
+too. Colour check (decompressed vs source): anise lit MAE 4.73/255,
+chorus_harpist 4.14, crown_north 3.61; alpha>=0.5 mask differs on
+0.000% of pixels on all three; anise frame side-by-side at 2x
+visually identical, colour intact (fix_alpha_border already on).
+Guards: new capital_pixel_texture_budget_smoke 139/0 (every sheet
+mode=4, sample resident <=1.01 B/px, full 800x640 resolution);
+hero 99/0, enemy 77/0, draw 338/0, check-only clean, selftest
+0 failures (blit_rect compressed-format errors are pre-existing
+from hero Basis at tests.gd:459, not this wave). Smoke floor
+552 -> 553. Note: fresh-checkout first import now Basis-encodes
+128 more sheets (one-time); reuse import caches.
+
+Next: wardrobe+species layers Basis (art/layers 363 shipped sheets
+1063.5 MiB resident set-wide is now the largest lossless pool;
+underroot wardrobe 187.5 + species layers 117.2 MiB), orchard
+texture census, arrival painted sheets.

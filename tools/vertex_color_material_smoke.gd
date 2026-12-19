@@ -78,6 +78,9 @@ const KITS := [
 	"willowmere_batch4/marsh_moth_lantern_garden",
 	"rimeshelf_batch5/chalk_hand_snowman_pair",
 	"rimeshelf_batch5/ice_mirror_aurora_panel",
+	# Newest kit (opt 2026-12-19 09:45 colour verification).
+	"stormcrown_batch7/dawn_chapter_lantern_arch",
+	"stormcrown_batch7/moss_bell_dawn_shrine_steps",
 ]
 var checks := 0
 var failures := 0

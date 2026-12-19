@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/lebellia_posthouse.png-799c00ac0c9f100f6a935a
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

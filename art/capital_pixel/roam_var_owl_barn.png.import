@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_var_owl_barn.png-5a9f69274e73e573bfbb341
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

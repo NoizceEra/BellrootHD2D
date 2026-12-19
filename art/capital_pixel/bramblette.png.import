@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/bramblette.png-5903ea2a402447eb17b76670f32050
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

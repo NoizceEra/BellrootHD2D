@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/sky_archivist.png-38b5e852e193f506fae5c392499
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_lebellia_guard_frog.png-a687d959cd6ada84
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

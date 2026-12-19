@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/rime.png-a4c87a9307aa5627ed6699b15879c7fc.cte
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

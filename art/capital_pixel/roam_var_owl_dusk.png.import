@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/roam_var_owl_dusk.png-b83c8f9c87237468eb3f764
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/service_watch.png-a0b8f10b83d7c5bc80d0a0bf2f1
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

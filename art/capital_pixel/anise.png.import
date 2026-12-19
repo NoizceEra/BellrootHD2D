@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/anise.png-5efa30bf6aa9d3fd58cc79d7bb4a4b9e.ct
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
