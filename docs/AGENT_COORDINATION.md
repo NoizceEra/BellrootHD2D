@@ -1110,3 +1110,20 @@ friends_ignore 31/0, m32 PASS, check-only clean x3. Ratchet holds,
 smoke floor 495->496 combined with Rootside #367.
 Next MP: duel request, two-browser after [deploy]; apply schema
 012/013/014 in prod.
+
+## Ember-cover QA+MP 2026-12-19 (05:15 wave, #368 + #371)
+Ember-cover wave (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer; opt owned draw cull, story owned depth, so rotated
+QA/Systems + Multiplayer). #368 hinterland residents folded into
+chain-integrity smoke: 18 errands played via converse()/remember()
+forward+reverse on shared save, floors >=122 errands/>=68 residents,
+6943 checks/0, no bug, tools-only. Hinterland pattern differs
+(record-place completion, testimony after) — checked as-is.
+hinterland_residents_smoke not rerun: disk quota forced clearing
+worktree .godot/imported cache; new worktrees also hit quota —
+reuse merged worktrees. #371 guild MOTD (see entry above).
+Ratchet holds: 773 kit avg 43.6KB/886, 1330 GLBs, 500 smokes,
+colour 0, placement 100%.
+Next cover: other-ArrayMesh in-frustum family, chain cover for
+wayside/frontier voices, duel request, MP two-browser after
+[deploy]; apply schema 012/013/014 in prod.
