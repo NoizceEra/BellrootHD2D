@@ -50,6 +50,11 @@ static func dress(parent: Node3D, center: Vector3, _bridges: Array, lite: bool) 
 		node.mesh = mi.mesh
 		node.material_override = Env.material
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Draw-call ratchet: same 58 m range cull as scenery.landmark /
+		# lebellia_environment.prop; story props are local dressing and
+		# must not draw from across the map.
+		node.visibility_range_end = 58.0
+		node.visibility_range_end_margin = 6.0
 		node.position = center + Vector3(row[1], 0.0, row[2])
 		node.rotation.y = row[3]
 		node.scale = Vector3.ONE * SCALE
