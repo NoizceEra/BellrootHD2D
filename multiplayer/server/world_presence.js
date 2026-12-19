@@ -52,7 +52,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
  const socialController=createSocialController({repository,everyone,send:emit,onMutate:(p,action)=>{
   // A mid-session block/unblock must filter chat without a reconnect.
-  if(action==="block"||action==="unblock")void refreshSocialFilters(p).catch(()=>{});
+  if(action==="block"||action==="unblock"||action==="privacy")void refreshSocialFilters(p).catch(()=>{});
  }});
  const economyController=createEconomyController({repository,everyone,send:emit});
  const settlementController=createSettlementController({repository,everyone,send:emit});
@@ -78,8 +78,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  // after block/unblock so delivery needs no per-message DB query and never
  // depends on the sender's lookup succeeding.
  async function refreshSocialFilters(p){
-  p.blockedAccounts=new Set();p.mutedAccounts=new Set();
+  p.blockedAccounts=new Set();p.mutedAccounts=new Set();p.showPresence=true;
   if(!p.accountId||!repository?.social||!await repository.social.ready())return;
+  if(typeof repository.social.showPresence==="function")p.showPresence=await repository.social.showPresence(p.accountId);
   if(typeof repository.social.blockedBy==="function")p.blockedAccounts=await repository.social.blockedBy(p.accountId);
   if(typeof repository.social.mutedAccounts==="function")p.mutedAccounts=await repository.social.mutedAccounts(p.accountId);
  }
@@ -90,7 +91,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
-  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld});
+  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
@@ -383,7 +384,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:[...(map==="lebellia"?["lebellia_v1"]:[]),...(peer.settlementEnabled?["settlements_v1"]:[]),...(peer.marketplaceEnabled?["marketplace_v1"]:[]),...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(fenCap?["willowmere_fen_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1","mail_v1","guild_presence_v1"]:[]),...(peer.housingEnabled?["shared_housing_v1"]:[]),...(peer.guildHallEnabled?["guild_hall_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","motion_sample_v2","native_static_collision_v1","silverwind_v1","nearby_presence_v1","world_appearance_v1",...(peer.fieldGuideEnabled?["field_guide_v1"]:[]),...(peer.tacticsEnabled?["tactical_arts_v1"]:[]),...(peer.fieldWardrobe?["field_wardrobe_v1"]:[]),...(peer.companionVisual?["companion_visual_v1"]:[]),...(peer.companionAuthority?["chorling_authority_v1"]:[]),...(peer.chorlingForms?["chorling_forms_v1"]:[]),"world_chat_v1","party_chat_v1","emotes_v1","parties_v1","exploration_discovery_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1",...(peer.extendedSkills?["extended_skills_v1"]:[]),"encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
+      features:[...(map==="lebellia"?["lebellia_v1"]:[]),...(peer.settlementEnabled?["settlements_v1"]:[]),...(peer.marketplaceEnabled?["marketplace_v1"]:[]),...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(fenCap?["willowmere_fen_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1","mail_v1","guild_presence_v1"]:[]),...(peer.housingEnabled?["shared_housing_v1"]:[]),...(peer.guildHallEnabled?["guild_hall_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","motion_sample_v2","native_static_collision_v1","silverwind_v1","nearby_presence_v1","world_appearance_v1",...(peer.fieldGuideEnabled?["field_guide_v1"]:[]),...(peer.tacticsEnabled?["tactical_arts_v1"]:[]),...(peer.fieldWardrobe?["field_wardrobe_v1"]:[]),...(peer.companionVisual?["companion_visual_v1"]:[]),...(peer.companionAuthority?["chorling_authority_v1"]:[]),...(peer.chorlingForms?["chorling_forms_v1"]:[]),"world_chat_v1","party_chat_v1","emotes_v1","who_v1","parties_v1","exploration_discovery_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1",...(peer.extendedSkills?["extended_skills_v1"]:[]),"encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(peer.underrootCandidate)welcome.features.push("underroot_qa_sidecar_v1");
     if(peer.underrootExclusive){welcome.features=["oidc_identity_v1","character_storage_v1","underroot_qa_exclusive_v1"];welcome.players=[];if(underrootCandidate.exchangeEnabled)welcome.features.push("underroot_qa_exchange_v1");if(underrootCandidate.economyEnabled)welcome.features.push("underroot_qa_economy_v1");if(underrootCandidate.encountersEnabled)welcome.features.push("underroot_qa_encounters_v1");if(underrootCandidate.companionsEnabled)welcome.features.push("underroot_qa_companions_v1");if(underrootCandidate.vaultEnabled)welcome.features.push("underroot_qa_vault_v1");}
@@ -420,7 +421,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(peer.homePhase||["home_enter","guild_hall_enter","home_input","home_leave"].includes(msg.type)){await handleHome(ws,peer,msg,now);return}
    peer.worldRequests=(peer.worldRequests||0)+1;worldRequest=true;
    if(peer.accountId&&repository&&!peer.characterId&&
-      ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","party_invite","party_accept","party_decline","party_kick","party_promote","appearance","save_get","save_put"].includes(msg.type)){
+      ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","who","party_invite","party_accept","party_decline","party_kick","party_promote","appearance","save_get","save_put"].includes(msg.type)){
     emit(ws,{type:"error",code:"character_selection_required"});return;
    }
    if(msg.type==="lebellia_get"){
@@ -510,7 +511,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      emit(otherWs,{type:"player_appearance",id:peer.id,look:appearanceFor(look,other.fieldWardrobe),x:peer.x,z:peer.z});
     return;
    }
-   if(["chat","chat_mute","chat_report"].includes(msg.type)){
+   if(["chat","chat_mute","chat_report","emote","who"].includes(msg.type)){
     // Resolve the mute target's account before the session handler runs so
     // the mute can also persist account-keyed (schema 012; best-effort
     // until applied, session mute applies either way).

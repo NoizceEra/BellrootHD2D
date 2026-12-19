@@ -318,6 +318,11 @@ function createSocialRepository(pool,tx){
   if(await mutesReady()&&await one(pool,"SELECT muter FROM social_mutes WHERE muter=$1 AND muted=$2",[recipient,sender]))return true;
   return false;
  }
+ // /who presence opt-out, cached on the peer at join/privacy change.
+ async function showPresence(account){
+  const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
+  return pref?.show_presence!==false;
+ }
  // Guild presence roster (world_mail.js): membership + presence opt-out.
  // Account ids stay server-side; the controller strips them before sending.
  async function guildRoster(account){
@@ -378,6 +383,6 @@ function createSocialRepository(pool,tx){
   if(!gone)return null;
   return count(pool,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[account]);
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete};
 }
 module.exports={createSocialRepository,festivalWindow};
