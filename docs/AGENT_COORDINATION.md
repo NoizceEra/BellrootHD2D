@@ -968,3 +968,19 @@ in-frustum unchanged; draw_call_cull_smoke 322/0, selftest 0). Slice B
 change. Ratchet holds, smoke floor 467->468.
 Next QA: marker_lore sprites 6, WayfinderStone named 6, >14 m slabs,
 kit-landmark cell join; MP two-browser after Vercel quota.
+
+## MP /who online list 2026-12-19 (mp/who-online-w9, general wave 9 slice B)
+Ember-cover MMORPG slice. Audit: no /who existed (guild roster + friend
+presence only); also found emote packets unrouted in world_presence.js
+dispatch (advertised emotes_v1 never reached world_social) — routed now.
+New who_v1: client /who [name-or-region filter], server-authoritative
+server-wide list (cap 50 + total/truncated, 2s cooldown, filter
+allowlist), entries name/calling/region/in-party/self only — never
+coordinates or account ids. Presence opt-out (show_presence cached on
+peer at join/privacy change via repository showPresence) and mute/block
+in either direction hide silently; requester always sees self. Guests
+included. /who names arm client whisper resolution and whisper target
+lookup is now server-wide, so listed players are actually reachable.
+Node social set 61/61 (new world_who 5), who_online_smoke, mail_presence
++ whisper/emote smokes, check-only clean. No save/schema change.
+Next MP: friends/ignore UI depth, LFG, two-browser after [deploy].

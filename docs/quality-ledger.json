@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45418,
   "kit_avg_tris_max": 901,
   "kit_glb_count_min": 725,
-  "smoke_file_count_min": 476,
+  "smoke_file_count_min": 478,
   "total_glb_count_min": 1282
  },
  "budgets": {
@@ -586,6 +586,13 @@
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
    "metrics": "ratchet holds, 477 smoke files, 725 kit avg 44.4KB/901 tris, 1282 GLBs, colour 0, placement 100%",
    "wave": "dev/ch34-second-asks-w9 (general wave 9 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "MMORPG /who online list (who_v1): server-wide bounded list with region/calling/party, presence opt-out + mute/block silence, cross-instance whisper reach; smoke floor 476->478.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400), then MMORPG ~33%/120%",
+   "metrics": "725 kit GLBs avg 44.4KB/901 tris, 1282 total GLBs, colour 0, 478 smoke files",
+   "wave": "general wave 9 slice B mp/who-online-w9"
   }
  ],
  "main_at_seed": "cba07ca",

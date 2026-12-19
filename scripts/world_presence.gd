@@ -132,6 +132,8 @@ var last_whisper_from_id := "" # /r replies to the last incoming whisper sender
 var last_whisper_from_name := ""
 var mail_enabled := false # mail_v1: offline letters via /mail (server store, bounded)
 var guild_presence_enabled := false # guild_presence_v1: roster online/last-seen + login notices
+var who_enabled := false # who_v1: /who server-wide online list (guests too)
+var who_names: Dictionary = {} # id -> name from last /who, for /w resolution only
 var mail_ids: Array = [] # letter ids from the last /mail list, for /mail read|delete N
 var mail_unread := 0 # unread letters, drives the chat mail badge
 var server_input_mode := false
@@ -565,6 +567,9 @@ func _resolve_whisper(rest: String) -> Array:
 	for member in party_members:
 		if member is Dictionary and bool(member.get("online", false)) and str(member.get("id", "")) != peer_id:
 			candidates[str(member.get("id", ""))] = str(member.get("name", ""))
+	for id in who_names.keys():
+		if str(id) != peer_id and not candidates.has(str(id)):
+			candidates[str(id)] = str(who_names[id])
 	var best_id := ""
 	var best_name := ""
 	var ambiguous := false
@@ -777,6 +782,16 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		_send({"type":"chat_report","target_id":target_id,"reason":parts[2]})
 		return
+	if message == "/who" or message.begins_with("/who "):
+		if not who_enabled:
+			chat_ui.show_notice("The online list needs a newer shared-world server — try again after it updates")
+			return
+		var filter := message.trim_prefix("/who").strip_edges()
+		if filter.length() > 20:
+			chat_ui.show_notice("Use /who, or /who name-or-region to filter the online list")
+			return
+		_send({"type":"who"} if filter.is_empty() else {"type":"who","filter":filter})
+		return
 	if message == "/emotes":
 		chat_ui.show_notice("Emotes (nearby players see them): /wave, /bow, /cheer, /clap, /laugh, /dance, /sit, /thank — add a name to aim one, e.g. /wave Fern")
 		return
@@ -911,7 +926,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /w Name message, /r message, /mail, /invite Name, /accept, /leave, /mute Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /w Name message, /r message, /mail, /invite Name, /accept, /leave, /mute Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -967,6 +982,8 @@ func _clear() -> void:
 	social_enabled = false
 	mail_enabled = false
 	guild_presence_enabled = false
+	who_enabled = false
+	who_names.clear()
 	mail_ids = []
 	_set_mail_unread(0)
 	if social_ui != null and is_instance_valid(social_ui):
@@ -1222,6 +1239,7 @@ func _receive(data: Dictionary) -> void:
 			social_enabled = "persistent_social_v1" in data.get("features", [])
 			mail_enabled = "mail_v1" in data.get("features", [])
 			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
+			who_enabled = "who_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
@@ -1665,6 +1683,31 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.show_notice("%s %s the shared world" % [str(data.get("handle", "A guildmate")), "joined" if bool(data.get("online", false)) else "left"])
 			if social_panel_open() and social_ui.section == "guild":
 				_send({"type":"social_get"})
+		"who":
+			who_names.clear()
+			var players: Array = data.get("players", [])
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Online in the shared world (%d):" % int(data.get("total", players.size())))
+				for entry in players:
+					if entry is Dictionary:
+						var line := "● " + str(entry.get("name", "Adventurer"))
+						var calling := str(entry.get("class_id", "")).replace("_", " ").capitalize()
+						var region := str(entry.get("region", "")).replace("_", " ").capitalize()
+						if not calling.is_empty():
+							line += " — " + calling
+						if not region.is_empty():
+							line += " · " + region
+						if bool(entry.get("in_party", false)):
+							line += " (in a party)"
+						if bool(entry.get("self", false)):
+							line += " (you)"
+						chat_ui.show_notice(line)
+				if bool(data.get("truncated", false)):
+					chat_ui.show_notice("…and more — filter with /who name-or-region")
+				chat_ui.show_notice("Whisper anyone listed with /w Name message")
+			for entry in players:
+				if entry is Dictionary and str(entry.get("id", "")) != peer_id:
+					who_names[str(entry.get("id", ""))] = str(entry.get("name", ""))
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				for chat in data.get("messages", []):
@@ -1752,8 +1795,8 @@ func _receive(data: Dictionary) -> void:
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
-				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required"]):
-					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet"}.get(code, "Message not sent: " + code))
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who"]):
+					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list"}.get(code, "Message not sent: " + code))
 				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable"]:
 					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member"}[code])
 				else:

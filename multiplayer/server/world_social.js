@@ -15,13 +15,19 @@ const CHANNELS=new Set(["world","nearby","party","whisper"]);
 const EMOTES={wave:"waves",bow:"bows",cheer:"cheers",clap:"claps",laugh:"laughs",dance:"dances among the roots",sit:"sits down to rest",thank:"offers thanks"};
 const REASONS=new Set(["spam","harassment","abuse","other"]);
 const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
+// /who online list (who_v1): server-wide, bounded, region-only (never
+// coordinates or account ids). Presence opt-out (showPresence===false,
+// cached from social_preferences) and mute/block in either direction
+// hide a player silently; the requester always sees themselves.
+const WHO_CAP=50, WHO_COOLDOWN_MS=2000, WHO_FILTER=/^[a-zA-Z0-9 _-]{1,20}$/;
 function sanitizeMessage(input){
  if(typeof input!=="string"||input.length>500)return null;
  const content=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
  return content;
 }
-function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null}){
+ const world=everyone||peers; // server-wide view for /who + whisper reach
  const history=[],reports=[];
  function findPeer(id){return [...peers.values()].find(p=>p.joined&&p.id===id)||null}
  function idExists(id){return !!findPeer(id)}
@@ -32,6 +38,26 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  }
  function handle(ws,peer,msg){
   if(!peer.joined)return false;
+  if(msg.type==="who"){
+   const filter=msg.filter===undefined?"":msg.filter;
+   if(typeof filter!=="string"||(filter&&!WHO_FILTER.test(filter))){send(ws,{type:"error",code:"invalid_who"});return true}
+   const now=clock();
+   if(now-(peer.lastWhoAt||0)<WHO_COOLDOWN_MS){send(ws,{type:"error",code:"who_cooldown"});return true}
+   peer.lastWhoAt=now;
+   const needle=filter.trim().toLowerCase(),seenIds=new Set(),rows=[];
+   for(const other of world.values()){
+    if(!other.joined||seenIds.has(other.id)||!canReceive(other)||other.homePhase||other.underrootExclusive)continue;
+    seenIds.add(other.id);
+    const self=other===peer;
+    if(!self&&(other.showPresence===false||filtered(other,peer)||filtered(peer,other)))continue;
+    const region=typeof other.inst?.map==="string"?other.inst.map:null;
+    if(needle&&!other.name.toLowerCase().includes(needle)&&!(region||"").toLowerCase().includes(needle))continue;
+    rows.push({id:other.id,name:other.name,class_id:typeof other.classId==="string"?other.classId:null,region,in_party:!!other.partyId,self});
+   }
+   rows.sort((a,b)=>(b.self-a.self)||String(a.region).localeCompare(String(b.region))||a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+   send(ws,{type:"who",total:rows.length,truncated:rows.length>WHO_CAP,players:rows.slice(0,WHO_CAP)});
+   return true;
+  }
   if(msg.type==="chat_mute"){
    const target=typeof msg.target_id==="string"&&msg.target_id!==peer.id?findPeer(msg.target_id):null;
    if(!target){
@@ -98,7 +124,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   let whisperTarget=null,whisperWs=null;
   if(channel==="whisper"){
    if(typeof msg.target_id!=="string"||msg.target_id===peer.id){send(ws,{type:"error",code:"whisper_unavailable"});return true}
-   for(const [otherWs,other]of peers)if(other.joined&&other.id===msg.target_id){whisperWs=otherWs;whisperTarget=other;break}
+   for(const [otherWs,other]of world)if(other.joined&&other.id===msg.target_id){whisperWs=otherWs;whisperTarget=other;break}
    if(!whisperTarget||!canReceive(whisperTarget)){send(ws,{type:"error",code:"whisper_unavailable"});return true}
   }
   const now=clock();
@@ -134,4 +160,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  }
  return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
 }
-module.exports={createWorldSocial,sanitizeMessage,EMOTES};
+module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP};
