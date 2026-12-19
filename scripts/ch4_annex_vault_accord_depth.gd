@@ -39,6 +39,11 @@ extends RefCounted
 ## chain-gated on their own fourth, each crossing between
 ## Accord, Annex and Vault to a pairing no earlier round used.
 ## Still flags.chests keys only; no new voices.
+## Wave 25 (sixth asks): every resident gives a sixth errand,
+## chain-gated on their own fifth, to a pairing no earlier
+## round used for that giver. Still flags.chests keys only;
+## no mystery answered.
+
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Props = preload("res://scripts/underroot/props.gd")
@@ -520,6 +525,96 @@ const QUESTS := {
 		"target_line": "Amos thought of us? Then the day improves. Tell Amos the thanks here are warm and the bench is dry.",
 		"done": "Word delivered and gift received at the paired ledgers, both readings of the day kept side by side. Amos put the warm kettle on for whoever arrives next.",
 		"material": "mist", "count": 2, "coins": 182,
+	},
+	"petra_onward_silas_sixth": {
+		"giver": "accord-petra", "target": "accord-silas",
+		"after": "petra_onward_cleo_fifth",
+		"name": "Planter Herbs for Silas, Sixth Ask",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Silas, who keeps the paired ledgers, that a bundle of planter herbs waits for them whenever the road is kind.",
+		"remind": "Silas keeps the paired ledgers. Word that a bundle of planter herbs waits, no hurry on it.",
+		"target_line": "Passed onward from Petra? That is the best kind. Tell Petra it landed soft and the lamp here answers theirs.",
+		"done": "Word delivered and gift received at the paired ledgers, both readings of the day kept side by side. Petra put the warm kettle on for whoever arrives next, by lamplight.",
+		"material": "mist", "count": 2, "coins": 200,
+	},
+	"noor_onward_emrys_sixth": {
+		"giver": "annex-noor", "target": "annex-emrys",
+		"after": "noor_onward_amos_fifth",
+		"name": "Shelf End for Emrys, Sixth Ask",
+		"ask": "Pass this onward for me: a bookend for the shelf ends, for Emrys at the Annex lens. A kindness received is only finished when it is moving again.",
+		"remind": "Emrys at the Annex lens. A bookend for the shelf ends, passed onward whenever your road bends there.",
+		"target_line": "For us, from Noor? Gladly, and tell Noor the thanks go back with interest paid in lamplight.",
+		"done": "The kindness landed soft at the Annex lens and is already being talked of as something to pass on. Noor smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 201,
+	},
+	"basil_onward_rhea_sixth": {
+		"giver": "vault-basil", "target": "vault-rhea",
+		"after": "basil_onward_petra_fifth",
+		"name": "Gallery Bench for Rhea, Sixth Ask",
+		"ask": "Do not let the kindness cool at my threshold. Ask Rhea at the Vault gallery to accept a cushion for the gallery bench, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Rhea at the Vault gallery. Neighbour to neighbour: a cushion for the gallery bench, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Basil? Accepted with both hands. Tell Basil our door answers theirs, always, and a lantern hangs beside it.",
+		"done": "Accepted with both hands at the Vault gallery, door answering door down the road. Basil left the threshold lamp lit for the next arrival.",
+		"material": "bark", "count": 2, "coins": 202,
+	},
+	"silas_onward_juno_sixth": {
+		"giver": "accord-silas", "target": "accord-juno",
+		"after": "silas_onward_noor_fifth",
+		"name": "Trade Stair for Juno, Sixth Ask",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Juno at the trade stair bench: a swept step on the trade stair is theirs, with thanks and no hurry attached.",
+		"remind": "Juno keeps the trade stair bench. A swept step on the trade stair for them, whenever your road passes kindly.",
+		"target_line": "Silas's gift, carried onward? Gladly. Tell Silas the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "Received with interest at the trade stair bench: thanks, lamplight, and a promise to pass the next kindness on. Silas counts that a fair trade.",
+		"material": "stew", "count": 1, "coins": 203,
+	},
+	"emrys_onward_cleo_sixth": {
+		"giver": "annex-emrys", "target": "annex-cleo",
+		"after": "emrys_onward_basil_fifth",
+		"name": "Lens Cloth for Cleo, Sixth Ask",
+		"ask": "One more kindness, then, and a glad one: carry a soft cloth for the lens to Cleo at the Annex margins, and tell them it comes with thanks and no hurry attached.",
+		"remind": "Cleo at the Annex margins. A soft cloth for the lens for them, whenever your road passes kindly.",
+		"target_line": "From Emrys, by your carrying? Then yes, gladly. Tell Emrys thanks travels back the same road it came, and the lamp here is lit for the walk home.",
+		"done": "It rests at the Annex margins in warm lamplight, received like it was always expected. Emrys left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 204,
+	},
+	"rhea_onward_amos_sixth": {
+		"giver": "vault-rhea", "target": "vault-amos",
+		"after": "rhea_onward_emrys_fifth",
+		"name": "Lantern Glass for Amos, Sixth Ask",
+		"ask": "One more door I have not sent you to: ask Amos at the court lamps whether a clean lantern glass, wrapped soft would serve, from my hands to theirs by way of yours.",
+		"remind": "Amos at the court lamps. Ask whether a clean lantern glass, wrapped soft would serve, whenever you pass.",
+		"target_line": "Rhea thought of us? Then the day improves. Tell Rhea the thanks here are warm, the bench is dry, and the kettle is on.",
+		"done": "It serves, and then some: the court lamps looks kinder for it in the evening light, and Rhea chalked the kindness done without keeping score, under a steady lamp.",
+		"material": "feather", "count": 3, "coins": 205,
+	},
+	"juno_onward_petra_sixth": {
+		"giver": "accord-juno", "target": "accord-petra",
+		"after": "juno_onward_rhea_fifth",
+		"name": "Ledger Copy for Petra, Sixth Ask",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Petra, who keeps the Accord planters, that a fair ledger copy, both readings kept waits for them whenever the road is kind.",
+		"remind": "Petra keeps the Accord planters. Word that a fair ledger copy, both readings kept waits, no hurry on it.",
+		"target_line": "Passed onward from Juno? That is the best kind. Tell Juno it landed soft and the lamp here answers theirs.",
+		"done": "Word delivered and gift received at the Accord planters, both readings of the day kept side by side. Juno put the warm kettle on for whoever arrives next, by lamplight.",
+		"material": "mist", "count": 2, "coins": 206,
+	},
+	"cleo_onward_noor_sixth": {
+		"giver": "annex-cleo", "target": "annex-noor",
+		"after": "cleo_onward_juno_fifth",
+		"name": "Margin Note for Noor, Sixth Ask",
+		"ask": "Pass this onward for me: a margin note with room to disagree, for Noor at the Annex shelf ends. A kindness received is only finished when it is moving again.",
+		"remind": "Noor at the Annex shelf ends. A margin note with room to disagree, passed onward whenever your road bends there.",
+		"target_line": "For us, from Cleo? Gladly, and tell Cleo the thanks go back with interest paid in lamplight.",
+		"done": "The kindness landed soft at the Annex shelf ends and is already being talked of as something to pass on. Cleo smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 207,
+	},
+	"amos_onward_basil_sixth": {
+		"giver": "vault-amos", "target": "vault-basil",
+		"after": "amos_onward_silas_fifth",
+		"name": "Court Lamp for Basil, Sixth Ask",
+		"ask": "Do not let the kindness cool at my threshold. Ask Basil at the Vault lanterns to accept oil for the court lamps, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Basil at the Vault lanterns. Neighbour to neighbour: oil for the court lamps, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Amos? Accepted with both hands. Tell Amos our door answers theirs, always, and a lantern hangs beside it.",
+		"done": "Accepted with both hands at the Vault lanterns, door answering door down the road. Amos left the threshold lamp lit for the next arrival.",
+		"material": "bark", "count": 2, "coins": 208,
 	},
 }
 

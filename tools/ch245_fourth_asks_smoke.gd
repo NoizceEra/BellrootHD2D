@@ -49,7 +49,7 @@ func source_of(m, voice_id: String) -> String:
 
 # Single-dictionary modules (Ch IV): fourth asks are the quests
 # whose prerequisite chain is three deep for that giver.
-func play_single(m, label: String, expect_fourth: int) -> void:
+func play_single(m, label: String, expect_fourth: int, unique_targets: bool = true) -> void:
 	var fourth_ids: Array = []
 	var pairings := {}
 	var per_giver := {}
@@ -69,8 +69,9 @@ func play_single(m, label: String, expect_fourth: int) -> void:
 	var targets := {}
 	for quest_id in fourth_ids:
 		var quest: Dictionary = m.QUESTS[quest_id]
-		check(not targets.has(quest.target),
-			label + " fourth target unique: " + str(quest.target))
+		if unique_targets:
+			check(not targets.has(quest.target),
+				label + " fourth target unique: " + str(quest.target))
 		targets[quest.target] = quest_id
 		check(m.QUESTS[str(quest.after)].giver == quest.giver,
 			label + " gated on own third: " + quest_id)
@@ -119,7 +120,11 @@ func play_single(m, label: String, expect_fourth: int) -> void:
 			label + " no new save fields: " + quest_id)
 
 func _initialize() -> void:
-	play_single(Rootside, "rootside", 12) # +4 plains fourth asks (wave 22)
+	# 21 fourth asks: wave-20/22 twelve plus the plains nine
+	# fourth asks (wave 25), two sub-rounds whose targets may
+	# overlap across sub-rounds (unique within each, checked
+	# by the wave-25 smoke).
+	play_single(Rootside, "rootside", 21, false)
 	play_single(LumenBrass, "lumen_brass", 8)
 	play_single(Accord, "accord_annex_vault", 9)
 	# Ch V open-sky: separate FOURTH_QUESTS dictionary.
@@ -216,9 +221,9 @@ func _initialize() -> void:
 		check(game.flags.keys().size() == 4,
 			"hinterland no new save fields: " + room)
 		game.free()
-	# Journal waymarks surface all 43 fourth asks (446 total with wave 23 sixth asks).
+	# Journal waymarks surface all 43 fourth asks (518 total with wave 23 sixth asks).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 446, "journal total 446, got %d" % totals.total)
+	check(totals.total == 518, "journal total 518, got %d" % totals.total)
 	var fourth_rows := 0
 	for row in Waymarks.entries({}):
 		if row.state == "locked":
