@@ -276,3 +276,30 @@ COLOR_0 is only the degenerate-skip set plus excluded
 cloudgrove_scholars (animated) and capital_species_3d (web-excluded).
 Next: per-region draw-call re-measure, MultiMesh patch streaming,
 texture payload audit.
+
+## District-cell + rug cull, texture audit (2026-12-18 19:45 MST wave, opt/color-ratchet-1945)
+
+Ratchet first: holds (545 kit GLBs avg 47.7 KB/964 tris, 0 colour
+failures, 1099 total GLBs, 404 smoke files); weakest dimension remains
+draw calls (Fogwood 1042 vs 400 desktop budget; re-measure pending).
+All 545 kit GLBs already packed (COLOR_0 ubyte), incl. new
+four_bells_homecoming + fogwood_batch3 — colour verified, no repack win.
+
+Draw calls: `lebellia_district_identity` bakes decor into 36 meshes, one
+per 30 m cell, but had no visibility range, so every cell drew whenever
+in frustum. Cells now cull at 80 m (+10 margin; cell half-diagonal
+~21 m keeps nearest decor visible to ~59 m). Interior rugs
+(hospitality_detail, royal_room_detail) get the standard 58 m (+6) cull.
+Named nodes are excluded from StaticBatch, so ranges cannot block
+batching. New `tools/opt_visibility_cull_smoke.gd`: 77 checks, 0 failures
+(36 cells + both rugs asserted).
+
+Texture payload audit (shipped = not in export exclude_filter): PNG
+89.8 MB source of 247.6 MB total (weather/VFX optional packs excluded),
+GLB 50.2 MB, OGG 9.2 MB. The 28 largest shipped textures (21.7 MB:
+arrivals, title, big VFX sheets) already import lossy (mode=1,
+q0.75-0.85), so PCK cost is far below source size; remaining 1383
+lossless PNGs (68.1 MB source) are mostly pixel-art sprites/layers
+where lossy would blur edges — left lossless deliberately. Duplicate
+shipped PNGs waste only 0.96 MB (16 groups, mostly wardrobe variants).
+Next: per-region draw-call re-measure, MultiMesh patch streaming.

@@ -36,6 +36,7 @@ static func rug(world:Node,id:String,c:Vector3)->bool:
 	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	mat.roughness=1.0
 	n.material_override=mat;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=58.0;n.visibility_range_end_margin=6.0
 	n.position=c+Vector3(0,.036,.3);world.add_child(n)
 	return true
 

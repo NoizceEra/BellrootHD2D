@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48809,
   "kit_avg_tris_max": 964,
   "kit_glb_count_min": 545,
-  "smoke_file_count_min": 406,
+  "smoke_file_count_min": 407,
   "total_glb_count_min": 1099
  },
  "budgets": {
@@ -201,6 +201,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~69%/120%, then placement coverage 93%",
    "metrics": "545 kit GLBs avg 47.7KB/964 tris, 0 colour failures, 1099 total GLBs, 406 smoke files, placement 509/545 (93%)",
    "wave": "story 19:30 dev/ch2-quest-chain + dev/npc-depth-ch2"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Draw calls (weakest): Lebellia district-identity 36 per-30m-cell meshes cull at 80m+10, hospitality/royal interior rugs cull 58m+6; new opt_visibility_cull_smoke 77/0. Texture audit: shipped PNG 89.8MB source, 28 largest already lossy-import, pixel sprites stay lossless by design.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; re-measure pending), then systems, then placement",
+   "metrics": "545 kit GLBs avg 47.7KB/964 tris all packed, 0 colour failures, 1099 total GLBs, 407 smoke files",
+   "wave": "opt/color-ratchet-1945"
   }
  ],
  "main_at_seed": "cba07ca",
