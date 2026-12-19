@@ -636,6 +636,14 @@ const QUESTS := {
 		"ask": "The chimes can hear themselves again, bless you. Five Gale Feathers to pad their frames, so the next song starts soft and nobody has to shout over the wind."},
 	"tamsin_spare_net": {"giver": "tamsin", "name": "A Net Held in Reserve", "kind": "bring", "target": "bark", "count": 5, "after": ["cg_nets"], "rep": 90, "coins": 160, "xp": 380, "reward": {"stew": 2},
 		"ask": "The nets hold, and Netters' Rest eats. Five Rootbark for the reserve-net frames — a village that feeds a capital should never be one tear from hunger."},
+	"hale_two_rosters": {"giver": "hale", "name": "Two Rosters, One Skyway", "kind": "bring", "target": "bark", "count": 5, "after": ["cg_watch"], "rep": 90, "coins": 170, "xp": 400, "reward": {"potion_red": 3},
+		"ask": "The skyway is clear, and both patrols walked it together. Five Rootbark for two roster boards — one for each opinion, hung side by side, so the watch stays honest either way the village chooses."},
+	"sedge_spare_net": {"giver": "sedge", "name": "A Net for Napping Guests", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_seed"], "rep": 90, "coins": 160, "xp": 380, "reward": {"tonic": 2},
+		"ask": "The seedbeds drank deep, thank you. Five Gale Feathers to line the spare net — Chorlings nap there at noon, and a guest should wake to softness, not knots."},
+	"luma_quarter_turn": {"giver": "luma", "name": "Turned Toward Morning", "kind": "bring", "target": "mist", "count": 5, "after": ["cg_nursery"], "rep": 80, "coins": 175, "xp": 410, "reward": {"potion_blue": 3},
+		"ask": "The Dewdrift Seeds are safe in their trays. Five Mist Drops for the morning turning — a quarter-circle each dawn, so nothing here learns to lean only one way."},
+	"finch_storm_labels": {"giver": "finch", "name": "Labeled by Weather", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_silks"], "rep": 80, "coins": 180, "xp": 430, "reward": {"stew": 2},
+		"ask": "The silk spools came home, whatever they once tethered. Five Gale Feathers for new labels — I mark them by the weather they survived, not the year, and the wind keeps its own counsel."},
 	# M24: first-game local finale. Only offered after the original Chimecross Chorus.
 	# Regional M16-M20 evidence remains optional; combat + material repair are finite.
 	"m24_watch": {"giver": "lantern-keeper", "name": "The Last Lantern Watch", "kind": "kill", "target": "discord", "count": 3, "coins": 210, "xp": 450, "reward": {"potion_red": 2},
