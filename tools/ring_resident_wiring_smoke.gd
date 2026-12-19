@@ -10,6 +10,11 @@ extends SceneTree
 ## chain-gated on their own first errand, pairings crossed
 ## between the two circuits (no first-round pairing repeats),
 ## state only in flags.chests ring_ask2_/ring_met2_/ring_done2_.
+## Third asks (wave 17): 20 more errands, one per resident,
+## chain-gated on their own second errand, pairings skipping
+## one pocket and crossing circuits (no first- or second-round
+## pairing repeats), state only in flags.chests
+## ring_ask3_/ring_met3_/ring_done3_.
 ## Run: godot --headless --path . --script res://tools/ring_resident_wiring_smoke.gd
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
@@ -61,6 +66,8 @@ func _initialize() -> void:
 	check(Depth.QUESTS.size() == 20, "20 errands, got %d" % Depth.QUESTS.size())
 	check(Depth.SECOND_QUESTS.size() == 20,
 		"20 second errands, got %d" % Depth.SECOND_QUESTS.size())
+	check(Depth.THIRD_QUESTS.size() == 20,
+		"20 third errands, got %d" % Depth.THIRD_QUESTS.size())
 	var ring_src := FileAccess.get_file_as_string(
 		"res://scripts/lebellia_ring_community.gd")
 	check(ring_src.contains("ring_resident_depth.gd"),
@@ -177,6 +184,56 @@ func _initialize() -> void:
 			"second circuit of 10 closes at %s (steps %d)" % [start, steps])
 	check(second_visited.size() == 20, "second circuits cover all 20 residents")
 
+	# Third asks: one per giver/target, chain-gated on the
+	# giver's own second errand, fresh pairing (never the first
+	# or second errand's target, never self), substantive cozy
+	# dialogue, and the skip-one crossed pairings still close
+	# in two circuits of 10.
+	var third_givers := {}
+	var third_targets := {}
+	for quest_id in Depth.THIRD_QUESTS:
+		var quest: Dictionary = Depth.THIRD_QUESTS[quest_id]
+		check(RESIDENTS.has(quest.giver), "third giver is ring resident: " + quest_id)
+		check(RESIDENTS.has(quest.target), "third target is ring resident: " + quest_id)
+		check(quest.giver != quest.target, "third no self errand: " + quest_id)
+		check(not third_givers.has(quest.giver), "one third per giver: " + quest_id)
+		check(not third_targets.has(quest.target), "one third per target: " + quest_id)
+		third_givers[quest.giver] = quest_id
+		third_targets[quest.target] = quest_id
+		check(second_givers.has(quest.giver)
+			and str(quest.after) == str(second_givers[quest.giver]),
+			"third chain-gated on own second errand: " + quest_id)
+		check(str(quest.target) != str(Depth.QUESTS[givers[quest.giver]].target),
+			"third pairing fresh, no first-round repeat: " + quest_id)
+		check(str(quest.target)
+			!= str(Depth.SECOND_QUESTS[second_givers[quest.giver]].target),
+			"third pairing fresh, no second-round repeat: " + quest_id)
+		check(Items.ITEMS.has(quest.material), "third material exists: " + quest_id)
+		for field in ["name", "ask", "remind", "target_line", "done"]:
+			check(str(quest[field]).length() >= 20,
+				"third dialogue %s substantive: %s" % [field, quest_id])
+		for word in ["Listener", "XII", "Bell maker", "crack",
+				"wall builder", "energy source", "Chorling origin",
+				"caged", "owned", "captured"]:
+			var blob := str(quest.ask) + str(quest.target_line) + str(quest.done)
+			check(not blob.contains(word),
+				"third errand no mystery answer (%s): %s" % [word, quest_id])
+	check(third_givers.size() == 20 and third_targets.size() == 20,
+		"third asks: every resident gives and receives once")
+	var third_visited := {}
+	for start in third_givers:
+		if third_visited.has(start):
+			continue
+		var node: String = start
+		var steps := 0
+		while not third_visited.has(node) and steps <= 20:
+			third_visited[node] = true
+			node = str(Depth.THIRD_QUESTS[third_givers[node]].target)
+			steps += 1
+		check(node == start and steps == 10,
+			"third circuit of 10 closes at %s (steps %d)" % [start, steps])
+	check(third_visited.size() == 20, "third circuits cover all 20 residents")
+
 	# Playthrough: first talk testimony only (after-gate), second
 	# talk offers, target talk meets, return completes exactly once.
 	var flags := fresh_flags()
@@ -193,6 +250,10 @@ func _initialize() -> void:
 		expected_coins += int(Depth.SECOND_QUESTS[quest_id].coins)
 		check(Depth.second_state(flags, quest_id) == "locked",
 			"second locked before testimony/first errand: " + quest_id)
+	for quest_id in Depth.THIRD_QUESTS:
+		expected_coins += int(Depth.THIRD_QUESTS[quest_id].coins)
+		check(Depth.third_state(flags, quest_id) == "locked",
+			"third locked before testimony/second errand: " + quest_id)
 	# After-gate spot check: a first talk records testimony only.
 	var gate := fresh_flags()
 	var gate_first: Dictionary = Depth.converse(gate, "crown_north:0")
@@ -202,10 +263,14 @@ func _initialize() -> void:
 		"errand opens only after testimony")
 	check(Depth.second_state(gate, "orrin_dawn_reading_for_pearl") == "locked",
 		"second locked after testimony, before first errand done")
+	check(Depth.third_state(gate, "orrin_lamp_oil_for_honey") == "locked",
+		"third locked after testimony, before second errand done")
 	Depth.converse(gate, "crown_north:0")
 	check(Depth.state(gate, "orrin_cloudline_for_rill") == "seeking"
 		and Depth.second_state(gate, "orrin_dawn_reading_for_pearl") == "locked",
 		"second locked while first errand seeking")
+	check(Depth.third_state(gate, "orrin_lamp_oil_for_honey") == "locked",
+		"third locked while first errand seeking")
 	# One thing per conversation (a talk delivering a carried word
 	# does not also offer/complete), so drive each errand with a
 	# bounded talk loop until it reaches the next state.
@@ -285,6 +350,30 @@ func _initialize() -> void:
 			guard += 1
 		check(Depth.second_state(flags, quest_id) == "complete",
 			"second complete after return: " + quest_id)
+		check(Depth.third_state(flags, str(third_givers[quest.giver])) != "locked",
+			"third unlocked once second complete: " + quest_id)
+
+	# Third asks playthrough: chain gate now open for all; drive
+	# each to complete with a bounded talk loop (a talk may be
+	# spent delivering a carried word, or a third may already
+	# have advanced — either way it must finish exactly once,
+	# verified by the coin/key totals below).
+	for quest_id in Depth.THIRD_QUESTS:
+		var quest: Dictionary = Depth.THIRD_QUESTS[quest_id]
+		var giver_src: String = source_of[quest.giver]
+		var target_src: String = source_of[quest.target]
+		check(Depth.third_state(flags, quest_id) != "locked",
+			"third chain gate open: " + quest_id)
+		var guard := 0
+		while Depth.third_state(flags, quest_id) != "complete" and guard < 16:
+			match Depth.third_state(flags, quest_id):
+				"seeking":
+					Depth.converse(flags, target_src)
+				_:
+					Depth.converse(flags, giver_src)
+			guard += 1
+		check(Depth.third_state(flags, quest_id) == "complete",
+			"third complete after return: " + quest_id)
 	# No double rewards: talking to every giver again changes
 	# neither coins nor state keys.
 	var coins_before := int(flags.coins)
@@ -301,13 +390,15 @@ func _initialize() -> void:
 	check(flags.testimonies.size() == 20, "20 testimonies recorded")
 	check(int(flags.coins) == expected_coins,
 		"coins granted exactly once: %d == %d" % [int(flags.coins), expected_coins])
-	check(flags.chests.size() == 120,
-		"120 ring_* state keys, got %d" % flags.chests.size())
+	check(flags.chests.size() == 180,
+		"180 ring_* state keys, got %d" % flags.chests.size())
 	for key in flags.chests:
 		check(str(key).begins_with("ring_ask_") or str(key).begins_with("ring_met_")
 			or str(key).begins_with("ring_done_")
 			or str(key).begins_with("ring_ask2_") or str(key).begins_with("ring_met2_")
-			or str(key).begins_with("ring_done2_"),
+			or str(key).begins_with("ring_done2_")
+			or str(key).begins_with("ring_ask3_") or str(key).begins_with("ring_met3_")
+			or str(key).begins_with("ring_done3_"),
 			"state only flags.chests ring_* keys: " + str(key))
 	# Unknown source / old-save shapes are no-ops.
 	var noop: Dictionary = Depth.converse(flags, "crown_north:9")
