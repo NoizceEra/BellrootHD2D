@@ -1,0 +1,259 @@
+{
+  "kit": "weeping_roots_batch5",
+  "generator": "tools/build_weeping_roots_batch5.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "frog_whisper_rain_steps",
+      "tris": 680,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.679,
+        1.33,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.439,
+        0.0,
+        -1.0
+      ],
+      "bytes": 67076,
+      "description": "Frog whisper rain steps: friendly frog on wet mossy stone steps above a lily puddle (chain of whispers), lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "owl_whisper_roost_post",
+      "tris": 684,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.576,
+        2.56,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.187,
+        0.0,
+        -1.0
+      ],
+      "bytes": 67800,
+      "description": "Owl whisper roost post: round owl listening on a root roost bar with blank letter tube (chain of whispers), lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "moss_bell_rain_chain_frame",
+      "tris": 916,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        3.042,
+        2.13,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.521,
+        0.0,
+        -1.0
+      ],
+      "bytes": 85480,
+      "description": "Moss bell rain chain frame: root frame with two moss-wrapped bells and a rain chain of cups over a drip basin (Quiet Chorus clue, walk-through open), lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "chalk_hand_rain_shelter",
+      "tris": 592,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.837,
+        1.997,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.337,
+        0.0,
+        -1.0
+      ],
+      "bytes": 56864,
+      "description": "Chalk hand rain shelter: leaf lean-to over a slate with one chalk handprint and a dry bench (Hollow Hand clue only), lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "ring_of_ears_rain_shrine",
+      "tris": 808,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.497,
+        2.055,
+        2.03
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -1.03
+      ],
+      "bytes": 76572,
+      "description": "Ring of ears rain shrine: brass ring of eight small ears over a warm centre on a mossy shrine stone with rain basin (Court of Listeners seal only), lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "chorling_dew_ring_stand",
+      "tris": 636,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.726,
+        2.18,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.267,
+        0.0,
+        -1.0
+      ],
+      "bytes": 61616,
+      "description": "Chorling dew ring stand: open dew-drop ring stand with warm song-light resting, cushion stones and dew bowl offered (never caged, no door, no bars), lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "chapter_light_rain_lantern_tree",
+      "tris": 736,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.425,
+        2.37,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.212,
+        0.0,
+        -1.0
+      ],
+      "bytes": 71124,
+      "description": "Chapter-light rain lantern tree: mossy root tree with one large lit lantern, two small lit lanterns and rain chain cups (every chapter ends on a light)",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "turtle_rain_shelter_bench",
+      "tris": 676,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.891,
+        1.92,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.489,
+        0.0,
+        -1.0
+      ],
+      "bytes": 67496,
+      "description": "Turtle rain shelter bench: cushioned bench under a turtle-shell canopy with a small turtle neighbour resting beside it (chain of whispers), lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "fox_whisper_fern_nook",
+      "tris": 852,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.898,
+        0.85,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.439,
+        0.0,
+        -1.0
+      ],
+      "bytes": 82888,
+      "description": "Fox whisper fern nook: fox curled up listening in a fern nook with dewberries (chain of whispers), lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "rain_chain_drip_basin",
+      "tris": 796,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.756,
+        2.11,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.489,
+        0.0,
+        -1.0
+      ],
+      "bytes": 75332,
+      "description": "Rain chain drip basin: bent root spout with a chain of rain cups pouring into a rippling stone drip basin, lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "root_tea_rain_cart",
+      "tris": 792,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.726,
+        1.851,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.256,
+        -0.01,
+        -1.0
+      ],
+      "bytes": 75148,
+      "description": "Root tea rain cart: wheeled tea cart under a rain awning with kettle, waiting cups and honey jar, lit lantern",
+      "kit": "weeping_roots_batch5"
+    },
+    {
+      "id": "glowcap_rain_library",
+      "tris": 784,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch5Vertex"
+      ],
+      "size_m": [
+        2.826,
+        1.902,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.307,
+        0.0,
+        -1.0
+      ],
+      "bytes": 74200,
+      "description": "Glowcap rain library: bookcase of blank books under a glowcap roof with reading cushion and open blank book, lit lantern",
+      "kit": "weeping_roots_batch5"
+    }
+  ]
+}
