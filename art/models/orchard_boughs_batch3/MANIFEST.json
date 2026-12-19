@@ -1,0 +1,259 @@
+{
+  "kit": "orchard_boughs_batch3",
+  "generator": "tools/build_orchard_boughs_batch3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "harvest_festival_arch",
+      "tris": 1012,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.981,
+        2.531,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.491,
+        0.0,
+        -0.95
+      ],
+      "bytes": 106320,
+      "description": "Harvest festival arch: fruit-and-blossom garland arc between two orchard-wood posts with bunting, stepping stones, fruit baskets and lit lanterns, walk-under open",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "owl_whisper_perch",
+      "tris": 876,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.296,
+        2.37,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 92340,
+      "description": "Owl whisper perch: open branch perch with two round owls (plum and slate) and a blank message leaf, chain of whispers, lit lantern",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "fox_whisper_trail_post",
+      "tris": 792,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.444,
+        1.913,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.196,
+        0.0,
+        -0.95
+      ],
+      "bytes": 81508,
+      "description": "Fox whisper trail post: friendly sitting fox beside a blank-board trail post with lit lantern and paw-print trail stones, chain of whispers",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "moss_bell_quiet_corner",
+      "tris": 704,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.501,
+        1.7,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.23,
+        0.0,
+        -0.95
+      ],
+      "bytes": 72004,
+      "description": "Moss bell quiet corner: three moss-wrapped bells with moss clappers hanging still in a low frame over cushion sitting stones (Quiet Chorus clue), lit lantern",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "chorling_open_perch_ring",
+      "tris": 634,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.41,
+        1.82,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 66216,
+      "description": "Chorling open perch ring: open ring perch on a post with warm song-light resting, dewberry bowl offered and resting cushion (never caged, no door, no bars), lit lantern",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "chapter_light_lantern_stand",
+      "tris": 888,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.165,
+        2.551,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.083,
+        0.0,
+        -0.9
+      ],
+      "bytes": 93624,
+      "description": "Chapter-light lantern stand: tall stand with one large lit lantern and two small lit lanterns, blossom puffs, bunting swags and fruit baskets (every chapter ends on a light)",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "harvest_picnic_blanket",
+      "tris": 716,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.741,
+        0.704,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.371,
+        0.0,
+        -1.0
+      ],
+      "bytes": 72392,
+      "description": "Harvest picnic blanket: checked blanket with fruit baskets, lattice pie, mugs, honey jar and blank-paged book, lit lantern",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "fruit_garland_drying_rack",
+      "tris": 1024,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.526,
+        1.712,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.216,
+        0.0,
+        -0.95
+      ],
+      "bytes": 100856,
+      "description": "Fruit garland drying rack: A-frame rack with three strings of fruit slices drying in the orchard wind, fruit baskets, lit lantern",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "seed_packet_exchange_stand",
+      "tris": 780,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.552,
+        1.662,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.247,
+        0.0,
+        -0.95
+      ],
+      "bytes": 80472,
+      "description": "Seed packet exchange stand: striped-awning counter with a row of blank seed packets and seedling pots to swap, lit lantern",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "pollinator_flower_steps",
+      "tris": 984,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.696,
+        1.6,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.391,
+        0.0,
+        -1.0
+      ],
+      "bytes": 107532,
+      "description": "Pollinator flower steps: three terraced flower beds with two round visiting bees and a honey pot, lit lantern",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "ribbon_dance_pole",
+      "tris": 836,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.567,
+        2.57,
+        2.063
+      ],
+      "aabb_min_godot": [
+        -1.296,
+        0.0,
+        -1.113
+      ],
+      "bytes": 83080,
+      "description": "Ribbon dance pole: harvest dance pole with blossom crown, six wind-streamed ribbons, dance-circle stepping stones and lit lantern",
+      "kit": "orchard_boughs_batch3"
+    },
+    {
+      "id": "apple_shade_hammock",
+      "tris": 848,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch3Vertex"
+      ],
+      "size_m": [
+        2.876,
+        2.21,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.441,
+        0.0,
+        -0.95
+      ],
+      "bytes": 87028,
+      "description": "Apple shade hammock: striped hammock sagging between two young blossom apple trees with pillow, fruit basket and lit lantern",
+      "kit": "orchard_boughs_batch3"
+    }
+  ]
+}

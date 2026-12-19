@@ -513,6 +513,7 @@ func _chimecross() -> void:
 func _orchard() -> void:
 	var area := Rect2(9, -19.5, 32, 39)
 	_orchard_boughs_batch2()
+	_orchard_boughs_batch3()
 	landmark("windmill", Vector3(36.5, 0, -17.0), 1.15, -0.3, 2.4)
 	grove("gold_tree", 14, area, 0.75, 1.1, 0.7)
 	grove("blossom_tree", 5, area, 0.7, 0.95, 0.7)
@@ -576,6 +577,48 @@ func _orchard_boughs_batch2() -> void:
 			# road stays walkable underneath.
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.45, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
+## Orchard Boughs batch 3 kit (art/models/orchard_boughs_batch3,
+## docs/ORCHARD_BOUGHS_BATCH3.md): lean harvest/festival dressing.
+## Tall pieces north (festival arch, owl perch, moss bells, ribbon
+## pole, chapter-light stand, fox post), cozy pieces south (picnic,
+## seed exchange, Chorling perch ring, drying rack, flower steps,
+## hammock); middle road, cross road, pond, windmill, Barley,
+## waystones, spawns and story/batch2 landmarks kept clear;
+## colliders on landmarks only (festival arch feet only so the
+## walk-under stays open, chapter-light stand + hammock solid);
+## kit landmarks cull 58m/shadow-off in landmark(), no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = arch feet only, walk-through stays open)].
+const ORCHARD_BOUGHS_BATCH3_PLAN := [
+	["harvest_festival_arch", 20.0, -15.0, 1.2, 0.0, -1.0],
+	["owl_whisper_perch", 30.0, -18.5, 1.15, -0.1, 0.0],
+	["moss_bell_quiet_corner", 9.5, -10.0, 1.15, 0.1, 0.0],
+	["ribbon_dance_pole", 40.5, -6.0, 1.15, -0.1, 0.0],
+	["chapter_light_lantern_stand", 33.5, -6.0, 1.2, 0.0, 0.7],
+	["fox_whisper_trail_post", 9.5, -5.5, 1.15, 0.15, 0.0],
+	["harvest_picnic_blanket", 10.0, 8.0, 1.15, -0.1, 0.0],
+	["seed_packet_exchange_stand", 19.0, 5.0, 1.15, 0.1, 0.0],
+	["chorling_open_perch_ring", 20.5, 12.0, 1.15, 0.0, 0.0],
+	["fruit_garland_drying_rack", 27.0, 12.5, 1.15, -0.15, 0.0],
+	["pollinator_flower_steps", 31.0, 14.0, 1.15, 0.1, 0.0],
+	["apple_shade_hammock", 37.0, 14.0, 1.15, -0.1, 0.9],
+]
+
+func _orchard_boughs_batch3() -> void:
+	for row in ORCHARD_BOUGHS_BATCH3_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("orchard_boughs_batch3/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Festival arch: colliders on the two feet only
+			# (feet at x +-1.15 m, scale 1.2, yaw 0); the
+			# walk-under stays open.
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.38, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
 ## Glowing fungal wetland under willows, laced with sap pools and root arches.
