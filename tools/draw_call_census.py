@@ -30,6 +30,10 @@ Opt 2026-12-19 01:45: omni-light distance fade guard + shadow floor
 MultiMesh family; regional_civic_dressing split stays rejected per
 #289): visibility 93 -> 94. Placement 2026-12-19: hinterland
 domiciles (91 meshes/9 sites) range-cull 62/40: visibility 94 -> 95.
+Enemy/NPC sprite shadow profile 2026-12-19 (unit.gd
+apply_shadow_profile: actor billboards cast only within 24 m,
+large/boss scale to the 36 m sun range; enemy + town NPC call
+sites): shadow-off floor locked at measured (see FLOORS).
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -46,7 +50,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
     "visibility_range_end_assignments": 95,
-    "shadow_off_assignments": 116,
+    "shadow_off_assignments": 117,
     "static_batch_merge_calls": 12,
 }
 
@@ -118,6 +122,13 @@ GUARDS = {
     # Ember-cover 2026-12-19: frontier verge-cover patches stream
     # at 58 m + patch spread (civic dressing split rejected, #289).
     "scripts/underroot/frontier_polish.gd": ["batch.visibility_range_end=58.0+spread"],
+    # Enemy/NPC sprite shadow profile (draw ratchet 2026-12-19):
+    # billboard actors are the sole grounding (no blob), so near cast
+    # stays double-sided; beyond 24 m they skip both sun shadow splits.
+    "scripts/unit.gd": ["const SHADOW_RANGE := 24.0",
+                        "static func apply_shadow_profile"],
+    "scripts/enemy.gd": ["apply_shadow_profile(sprite, player_dist_sq, sprite_scale >= 2.0)"],
+    "scripts/town.gd": ["Unit.apply_shadow_profile(actor, actor_dist_sq)"],
     # Settlement attach families (placement 2026-12-18): wrapper-built
     # meshes cull 62 m standard / 40 m Lite; roots never StaticBatch-merge.
     "scripts/town_daily_life.gd": ["n.visibility_range_end=40.0 if lite_mode else 62.0"],

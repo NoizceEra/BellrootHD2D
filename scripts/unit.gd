@@ -49,6 +49,24 @@ func pose_held() -> bool:
 		return false
 	return true
 
+## Enemy/NPC sprite shadow profile (draw ratchet 2026-12-19): billboard
+## actor sprites are the sole grounding (no blob shadows), so near actors
+## keep their double-sided cast; beyond SHADOW_RANGE the silhouette is
+## unreadable yet still redraws into both sun shadow splits (36 m max,
+## scripts/main.gd). Large actors (boss/guardian scale) cast to the full
+## sun range. Callers pass squared distance to the player each tick;
+## assignment only on change, so steady state costs one compare.
+const SHADOW_RANGE := 24.0
+const SHADOW_RANGE_LARGE := 36.0
+
+static func apply_shadow_profile(s: Sprite3D, dist_sq: float, large := false) -> void:
+	var range_m := SHADOW_RANGE_LARGE if large else SHADOW_RANGE
+	if dist_sq <= range_m * range_m:
+		if s.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED:
+			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	elif s.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 static func setup_sprite(s: Sprite3D, texture: Texture2D) -> void:
 	s.texture = texture
 	s.pixel_size = 0.04

@@ -308,13 +308,17 @@ func _physics_process(delta: float) -> void:
 			if respawn <= 0.0:
 				reset()
 		return
+	var player_dist_sq := global_position.distance_squared_to(game.player.global_position)
+	# Shadow profile before the sleep return: sleeping far foes must not
+	# keep casting into the sun splits (see unit.gd SHADOW_RANGE).
+	apply_shadow_profile(sprite, player_dist_sq, sprite_scale >= 2.0)
 	# One new sheet per physics frame, so walking into a camp does not stall on all of them.
-	if art_asleep and _woke_on != Engine.get_physics_frames() and global_position.distance_squared_to(game.player.global_position) < WAKE_RADIUS * WAKE_RADIUS:
+	if art_asleep and _woke_on != Engine.get_physics_frames() and player_dist_sq < WAKE_RADIUS * WAKE_RADIUS:
 		if not _sheets.has(visual_kind):
 			_woke_on = Engine.get_physics_frames()
 		wake_art()
 	# far-off monsters sleep
-	if target == null and global_position.distance_to(game.player.global_position) > 28.0:
+	if target == null and player_dist_sq > 28.0 * 28.0:
 		return
 	tick_statuses(delta)
 	if not alive:
