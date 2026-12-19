@@ -543,6 +543,8 @@ static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 	sign.pixel_size = 0.01
 	sign.position = pos
 	sign.modulate = Color("fbf1d5")
+	sign.visibility_range_end = 58.0
+	sign.visibility_range_end_margin = 6.0
 	world.add_child(sign)
 
 ## A fluffy bank of cloud hugging every island. One MultiMesh, so it costs a single draw.

@@ -222,6 +222,23 @@ static func merge(parent: Node, first := 0) -> void:
 ## named landmarks, ground slabs and far backdrops keep their range.
 static func cull_unmerged(parent: Node, first := 0) -> void:
 	for child in parent.get_children().slice(first):
+		# Label3D signs (draw ratchet 2026-12-19): unnamed sign labels
+		# placers add straight to the world/group (interior house signs
+		# and kin) drew at any distance — 82 far-unculled Label3D
+		# surfaces at the orchard spot. Same findable guards as pieces;
+		# named labels (door plates, building directory) and
+		# no-depth-test beacons keep their authored range.
+		if child is Label3D:
+			var sign := child as Label3D
+			if sign.get_script() == null and sign.get_child_count() == 0 \
+					and str(sign.name).begins_with("@") \
+					and sign.get_groups().is_empty() \
+					and sign.get_meta_list().is_empty() and sign.visible \
+					and sign.visibility_range_end == 0.0 \
+					and not sign.no_depth_test:
+				sign.visibility_range_end = 58.0
+				sign.visibility_range_end_margin = 6.0
+			continue
 		if not child is MeshInstance3D or child.get_script() != null or child.get_child_count() > 0:
 			continue
 		var piece := child as MeshInstance3D
