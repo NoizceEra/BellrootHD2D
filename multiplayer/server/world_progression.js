@@ -146,11 +146,22 @@ function createWorldProgression({send,peers,repository=null}){
   }
   return results;
  }
- async function awardBellActivation(participants,revision){
+ async function awardBellActivation(participants,revision,context){
+  // Ringing requires standing at the bell, but completion can come up to
+  // WINDOW_MS later: without a payout-time proximity check a ringer could
+  // leave (or be carried across the map) and still collect. Require the
+  // server-side completion point and pay only participants still within
+  // PARTY_SHARE_RADIUS of it, positions snapshotted before any DB await.
+  // Fail closed without context, same rule as awardDefeat.
+  if(!context||!Number.isFinite(context.x)||!Number.isFinite(context.z)||!Number.isFinite(context.at))
+   throw Error("invalid_bell_context");
+  const positions=new Map([...peers].map(([ws,peer])=>[ws,{x:peer.x,z:peer.z}]));
   const results=[];
   for(const [ws,peer] of peers){
    const entry=participants.get(peer.id);
    if(!entry||!peer.joined||peers.get(ws)!==peer||peer.mode!=="input_v1")continue;
+   const pos=positions.get(ws);
+   if(!nearDefeat(pos.x,pos.z,context))continue;
    if((entry.accountId||null)!==(peer.accountId||null)||
       (entry.characterId||null)!==(peer.characterId||null))continue;
    if(peer.accountId&&repository){

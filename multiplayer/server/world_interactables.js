@@ -48,7 +48,7 @@ function createWorldInteractables({send,peers,clock=Date.now,onComplete=null}){
   const now=clock();
   if(!expiresAt)expiresAt=now+WINDOW_MS;
   contributors.set(peer.id,{id:peer.id,name:peer.name,accountId:peer.accountId||null,
-   characterId:peer.characterId||null});
+   characterId:peer.characterId||null,at:now});
   revision++;
   const completed=contributors.size>=REQUIRED;
   if(completed){
@@ -58,7 +58,7 @@ function createWorldInteractables({send,peers,clock=Date.now,onComplete=null}){
    const event={type:"world_interaction_event",id:BELL.id,event:"harmony_activated",
     revision,x:BELL.x,z:BELL.z,participants:[...eligible.values()].map(p=>p.name)};
    for(const [otherWs,other]of peers)if(other.joined&&(!other.accountId||other.characterId))send(otherWs,event);
-   if(onComplete)Promise.resolve().then(()=>onComplete(eligible,revision)).catch(()=>{});
+   if(onComplete)Promise.resolve().then(()=>onComplete(eligible,revision,{x:BELL.x,z:BELL.z,at:now})).catch(()=>{});
   }else{
    broadcast();
    send(ws,{type:"world_interaction_event",id:BELL.id,event:"bell_rung",
