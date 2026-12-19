@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 43754,
-  "kit_avg_tris_max": 868,
-  "kit_glb_count_min": 857,
-  "smoke_file_count_min": 558,
-  "total_glb_count_min": 1414
+  "kit_avg_bytes_max": 43422,
+  "kit_avg_tris_max": 862,
+  "kit_glb_count_min": 881,
+  "smoke_file_count_min": 564,
+  "total_glb_count_min": 1438
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -929,6 +929,13 @@
    "improved": "MMORPG friends search/filter friends_filter_v1 #441 (client/session-only, zero packets/schema/save, smoke 24/0, smoke files 552->553 at merge) + ward ninth asks 96->108, Ch I core fifth + keepers fourth/fifth #446 (24 chain-gated errands, journal 561->573, Items quests 138->150, smoke 2383/0, journal 6365/0, chain-integrity 25854/0 errands=582 residents=97); ward eighth #440 and open-sky seventh #442/#444 and opt capital Basis #445 landed meanwhile",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory (layers 363 shipped sheets 1063.5 MiB resident), then systems",
    "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke files 558, smoke floor 557->558, overall ~98%/120% held, MMORPG ~69%, Quests ~95% held"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "general wave 28 coordinator close-out",
+   "improved": "Ward tenth asks 108->120 + open-sky eighth 63->72 + ring seventh 120->140 #450 (41 chain-gated errands, journal 573->614, smoke 3394/0, chain-integrity 27617/0 errands=623 residents=97, flags.chests only) + LFG board search lfg_filter_v1 #448 (client/session-only, zero packets/schema/save, smoke 25/0); weeping_roots_batch6 #449 + orchard_boughs_batch5 #451 landed meanwhile (12 lean props each)",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 564, smoke floor 558->564, overall ~98%/120% held, MMORPG ~69% held, Quests ~95% held"
   }
  ],
  "main_at_seed": "cba07ca",
