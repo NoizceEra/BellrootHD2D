@@ -67,6 +67,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   orchard batch 2 still unplaced).
   Next placement: orchard batch 2 or rootside_refuge (#99),
   alternating interior audit (Inside 83/83).
+  Duplicate Ember rimeshelf placement (timed-out 17:00 run)
+  was NOT landed over #184; patch archived in Ember goal
+  hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
 - PR #44 checked 2026-12-18: distinct civic props, zero path overlap
   with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
 - Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
