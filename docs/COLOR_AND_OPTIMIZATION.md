@@ -623,3 +623,33 @@ Next: combat VFX sheet compression after an alpha-cut edge check
 (fire/holy/lightning families, 82-113 MB raw each), capital/
 cloudgrove citizen sprites, texture census of what else is
 resident at orchard (340 MB after this wave).
+
+## Wave 2026-12-19 06:45 — combat VFX sheets Basis Universal
+
+Ratchet first: holds (797 kit GLBs avg 43.3 KB/881 tris, 0 colour
+failures, 1354 total GLBs, 514 smoke files at wave start). Colour
+audit 68 kits/797 GLBs/0 failures; vertex-colour smoke extended to
+newest kits (weeping_roots_batch5, stormcrown_batch6) 417/0. Weakest:
+draw calls, then texture memory — this wave took the 05:45 queue item,
+combat VFX sheets, after its alpha-cut edge check.
+
+Profile: 91 combat pixelfx sheets (art/vfx minus weather minus 4
+preview contact sheets) imported lossless/lossy, resident 4 B/px
+RGBA8 once cast and cached — 657 MiB across the set, 204 MiB for the
+25 web-shipped sheets alone. Raw VRAM mode=2 would fix resident but
+bloat web download (1 B/px stored vs ~0.25 B/px PNG). Basis Universal
+(compress/mode=4) wins both: resident 1 B/px transcoded DXT5/ETC2
+(657->164 MiB set, 204->51 MiB web-shipped), stored .ctex 42.0->20.5 MB
+total. Alpha-cut check: decompressed vs source PNG on
+flame-pillar/lightning-strike/meteor — lit-pixel MAE 3.0-6.6/255
+(flame-pillar better than its old lossy import at 7.6), alpha>=0.5
+mask differs on <0.07% of pixels, mid-frame composite visually
+identical; combat spawns are additive so residual edge error adds
+light, never a dark fringe. Guards: new
+combat_vfx_texture_budget_smoke 110/0 (every combat sheet mode=4,
+sample resident <=1.01 B/px, full resolution); draw smoke 338/0,
+weather budget 20/0. Smoke floor 517->520 with parallel waves.
+
+Next: capital/cloudgrove citizen sprites (creation-site cull),
+orchard texture census (340 MB resident driver hunt), arrival
+painted sheets (3.5 MB PNGs) Basis check.
