@@ -684,6 +684,13 @@
    "lowest_dimension": "draw calls (orchard 799/roots 1034 vs 400 desktop budget, opt lane), then texture memory, then systems",
    "metrics": "ratchet holds, 749 kit avg 44.0KB/894 tris, 1306 GLBs, colour 0, 500 smoke files combined (floor ->500)",
    "wave": "mp/guild-motd-0515 (general wave 14 slice B)"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "qa/cover-ledger-0515 (Ember cover 05:15, #368+#371)",
+   "improved": "QA: hinterland residents folded into chain-integrity smoke (6943 checks/0, >=122 errands/>=68 residents Ch II-V, tools-only, no bug found). MP guild MOTD guild_motd_v1 (#371, schema 014, apply 012/013/014 in prod).",
+   "lowest_dimension": "draw calls, then texture memory, then systems",
+   "metrics": "773 kit GLBs avg 43.6KB/886 tris, 1330 total GLBs, 500 smoke files, colour 0, placement 100%, ratchet holds"
   }
  ],
  "main_at_seed": "cba07ca",
