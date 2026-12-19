@@ -1219,6 +1219,7 @@ func _attach_social() -> void:
 	social_ui.guild_hall_enabled=guild_hall_enabled
 	social_ui.guild_motd_enabled=guild_motd_enabled
 	social_ui.lfg_enabled=lfg_enabled
+	social_ui.mail_enabled=mail_enabled
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
 		if packet.get("type","") == "_whisper_arm":
@@ -1603,6 +1604,7 @@ func _receive(data: Dictionary) -> void:
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
 			social_enabled = "persistent_social_v1" in data.get("features", [])
 			mail_enabled = "mail_v1" in data.get("features", [])
+			if social_ui != null and is_instance_valid(social_ui):social_ui.mail_enabled=mail_enabled
 			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
 			guild_motd_enabled = "guild_motd_v1" in data.get("features", [])
 			guild_events_enabled = "guild_events_v1" in data.get("features", [])
@@ -2190,6 +2192,8 @@ func _receive(data: Dictionary) -> void:
 			for letter in letters:
 				if letter is Dictionary:
 					mail_ids.append(str(letter.get("id", "")))
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.apply_mail(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if letters.is_empty():
 					chat_ui.show_notice("Your mailbox is empty. Send one with /mail send Name message")
@@ -2205,6 +2209,8 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.add_message(str(data.get("from", "Adventurer")), str(data.get("text", "")), "mail")
 		"mail_deleted":
 			mail_ids.erase(str(data.get("id", "")))
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.apply_mail_deleted(str(data.get("id", "")))
 			if data.has("unread"):
 				_set_mail_unread(int(data.unread))
 			if chat_ui != null and is_instance_valid(chat_ui):
