@@ -1,0 +1,259 @@
+{
+  "kit": "weeping_roots_batch4",
+  "generator": "tools/build_weeping_roots_batch4.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "turtle_tide_letter_nook",
+      "tris": 776,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.72,
+        1.646,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.41,
+        0.0,
+        -1.0
+      ],
+      "bytes": 76580,
+      "description": "Turtle tide-letter nook: friendly moss-backed turtle resting by the roots with a blank tide-letter bottle, root lantern branch, mushroom, fern and puddle (chain of whispers), lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "rat_post_sorting_table",
+      "tris": 744,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.818,
+        1.68,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -1.0
+      ],
+      "bytes": 72296,
+      "description": "Rat post sorting table: root-frame table with blank letters pegged to dry and sorted blank piles, rat courier with post satchel (chain of whispers), lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "salamander_steam_bath",
+      "tris": 696,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.799,
+        1.33,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.341,
+        0.0,
+        -1.0
+      ],
+      "bytes": 70424,
+      "description": "Salamander steam bath: salamander soaking in a warm stone bath with steam curls, folded towel, mushroom and fern (chain of whispers), lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "moss_bell_root_bower",
+      "tris": 880,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        3.102,
+        2.46,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.551,
+        0.0,
+        -1.0
+      ],
+      "bytes": 82524,
+      "description": "Moss bell root bower: bent root arch with three moss-wrapped bells hanging still over cushion sitting stones (Quiet Chorus clue, walk-under open), lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "chalk_hand_root_board",
+      "tris": 672,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.676,
+        2.096,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.439,
+        0.0,
+        -1.0
+      ],
+      "bytes": 64296,
+      "description": "Chalk hand root board: slate board between root posts with two chalk handprints and chalk ledge (Hollow Hand clue only), lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "ring_of_ears_seal_stone",
+      "tris": 788,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.62,
+        2.23,
+        2.02
+      ],
+      "aabb_min_godot": [
+        -1.31,
+        0.0,
+        -1.02
+      ],
+      "bytes": 73812,
+      "description": "Ring of ears seal stone: brass ring of eight small ears over a warm centre on a stone plinth between root posts (Court of Listeners seal only), lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "chorling_berry_ring_perch",
+      "tris": 572,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.746,
+        2.2,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.287,
+        0.0,
+        -1.0
+      ],
+      "bytes": 55604,
+      "description": "Chorling berry ring perch: open ring perch on a root post with warm song-light resting, dewberry bowl offered and resting cushion (never caged, no door, no bars), lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "chapter_light_root_stand",
+      "tris": 772,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.778,
+        2.589,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.389,
+        0.0,
+        -0.95
+      ],
+      "bytes": 74876,
+      "description": "Chapter-light root stand: tall root stand with one large lit lantern and two small lit lanterns, mushrooms and dewberries (every chapter ends on a light)",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "whisper_listening_bench",
+      "tris": 524,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.648,
+        1.76,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.341,
+        0.0,
+        -1.0
+      ],
+      "bytes": 50388,
+      "description": "Whisper listening bench: cushioned bench under a moss root canopy with drip strands, waiting mug and blank-paged book, lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "drip_harp_root_frame",
+      "tris": 872,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.886,
+        2.13,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.367,
+        0.0,
+        -1.0
+      ],
+      "bytes": 83440,
+      "description": "Drip harp root frame: root frame strung with rain-drip bead strings over a rippling drip basin (walk-through open), lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "glowcap_market_stall",
+      "tris": 884,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.909,
+        1.901,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.371,
+        0.0,
+        -1.0
+      ],
+      "bytes": 81932,
+      "description": "Glowcap market stall: violet glowcap-awning stall with glowcap baskets, dewberries and honey jar, lit lantern",
+      "kit": "weeping_roots_batch4"
+    },
+    {
+      "id": "dewberry_root_trellis",
+      "tris": 924,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch4Vertex"
+      ],
+      "size_m": [
+        2.746,
+        1.98,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.459,
+        0.0,
+        -1.0
+      ],
+      "bytes": 87368,
+      "description": "Dewberry root trellis: berry vine winding up a root trellis with harvest bowl and resting cushion, lit lantern",
+      "kit": "weeping_roots_batch4"
+    }
+  ]
+}
