@@ -95,6 +95,12 @@ func _init() -> void:
 		"res://art/capital_environment/plaza_fountain.glb",
 		"res://art/hinterland_environment/district_root_bell.glb",
 		"res://art/hospitality/lantern_pair.glb",
+		# Environment pack 2 (opt/pack-environment-2): storybook/willowmere/
+		# outer/cloudgrove/sky-isles dirs, same -vpf packing.
+		"res://art/storybook_courts/court_marsh.glb",
+		"res://art/willowmere_deep/deep_barrel.glb",
+		"res://art/sky_isles/sky_garden.glb",
+		"res://art/willowmere_quay/quay_hut.glb",
 	]:
 		var scene := load(path) as PackedScene
 		check(scene != null, path + " loads")
@@ -133,5 +139,25 @@ func _init() -> void:
 		for mesh in prop_node.find_children("*", "MeshInstance3D", true, false):
 			check(mesh.visibility_range_end == 58.0, "environment prop visibility_range_end 58")
 			check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "environment prop shadow off")
+	# Draw-call ratchet (opt/pack-environment-2): story-kit placers that
+	# build their own MeshInstance3D must range-cull like scenery/Env.
+	var StoryKit := preload("res://scripts/underroot/story_kit_props.gd")
+	var story_host := Node3D.new()
+	get_root().add_child(story_host)
+	StoryKit.dress_underroot(story_host, "underroot_landing", false)
+	var story_meshes := story_host.find_children("*", "MeshInstance3D", true, false)
+	check(not story_meshes.is_empty(), "story_kit_props places meshes")
+	for mesh in story_meshes:
+		check(mesh.visibility_range_end == 58.0, "story_kit prop visibility_range_end 58")
+		check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "story_kit prop shadow off")
+	var CloudStory := preload("res://scripts/cloudgrove_story_props.gd")
+	var cloud_host := Node3D.new()
+	get_root().add_child(cloud_host)
+	CloudStory.dress(cloud_host, Vector3.ZERO, [], false)
+	var cloud_meshes := cloud_host.find_children("*", "MeshInstance3D", true, false)
+	check(not cloud_meshes.is_empty(), "cloudgrove_story_props places meshes")
+	for mesh in cloud_meshes:
+		check(mesh.visibility_range_end == 58.0, "cloudgrove story prop visibility_range_end 58")
+		check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "cloudgrove story prop shadow off")
 	print("vertex_color_material_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

@@ -211,3 +211,36 @@ willowmere_*, outer/inner_environment, sky_isles, cloudgrove_*,
 cloudfall_gardens, celestial_kingdom, etc.) continue a few per wave;
 skinned cloudgrove_scholars and web-excluded capital_species_3d excluded.
 Draw calls remain weakest (Fogwood 1042 vs 400; re-measure pending).
+
+## Environment pack 2 + story-prop cull (2026-12-18 17:45 MST wave, opt/pack-environment-2)
+
+Ratchet first: holds (521 kit GLBs avg 47.8 KB/969 tris, 0 colour
+failures, 1075 total GLBs, 388 smoke files); weakest dimension remains
+draw calls (Fogwood 1042 vs 400 desktop budget).
+
+Draw calls: the two story-kit placers that build their own
+MeshInstance3D — `scripts/underroot/story_kit_props.gd` (Underroot +
+Great Plains story/brass/silt/waystation/outerwatch props) and
+`scripts/cloudgrove_story_props.gd` — had shadow OFF but no visibility
+range, so every placed story prop drew from anywhere on the map. Both
+now get the same `visibility_range_end = 58` (+6 margin) as
+`scenery.landmark()` and `lebellia_environment.prop()`.
+`vertex_color_material_smoke` now dresses both placers and asserts
+cull + shadow-off on every mesh they place, plus colour/AABB samples
+from the packed dirs below. (MultiMesh placers — cloudgrove wave2,
+willowmere reeds — left alone: a range cull on a spread MultiMesh
+pops the whole batch; they need per-patch streaming instead.)
+
+Bytes: packed the next nine shipped non-kit COLOR_0 dirs
+(storybook_courts, willowmere_deep, outer_environment,
+cloudgrove_citadel, storybook_retreats, sky_isles,
+hospitality_lodgings, willowmere_row, willowmere_quay): 71 GLBs
+packed, 9,705,824 -> 5,429,320 bytes (-44.1%, -4.28 MB incl. 15
+skipped untouched where gltfpack would drop degenerate tris, e.g.
+hospitality_lodgings bed_* 788->628). Tris/bounds/COLOR_0/materials
+asserted identical per file; colour audit 45 kits/521 GLB/0 failures.
+Cumulative env packs 1+2: -8.6 MB. Remaining unpacked shipped dirs
+(~7 MB: frontier_polish, inner_environment, willowmere_sedge/marsh,
+royal_detail, cloudfall_gardens, celestial_kingdom, cloudgrove_*
+small dirs, etc.) continue a few per wave; skinned
+cloudgrove_scholars + web-excluded capital_species_3d stay excluded.
