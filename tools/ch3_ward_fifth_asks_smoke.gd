@@ -74,7 +74,7 @@ func _init() -> void:
 	# Coverage: 60 errands, five per resident, no pairing repeated
 	# (so no fifth-round target repeats a round 1-4 target), and
 	# fifth-round targets are unique within the round.
-	check(Ch3.QUESTS.size() == 60, "60 ward errands, got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 72, "72 ward errands (wave 23 sixth asks), got %d" % Ch3.QUESTS.size())
 	var per_giver := {}
 	var pairings := {}
 	for quest_id in Ch3.QUESTS:
@@ -85,7 +85,7 @@ func _init() -> void:
 		pairings[pairing] = quest_id
 	check(per_giver.size() == 12, "12 givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 5, "five errands per resident: " + giver)
+		check(per_giver[giver] == 6, "six errands per resident (wave 23): " + giver)
 	var fifth_targets := {}
 	for quest_id in FIFTH_ASKS:
 		var target: String = FIFTH_ASKS[quest_id][1]
@@ -155,8 +155,9 @@ func _init() -> void:
 		var giver_source := source_of(str(Ch3.QUESTS[quest_id].giver))
 		var coins_before: int = flags.coins
 		var again: Dictionary = Ch3.converse(flags, giver_source)
-		check(not again.changed and flags.coins == coins_before,
-			"exactly-once, no sixth ask pressed: " + quest_id)
+		check(flags.coins == coins_before
+			and not str(again.line).contains(str(Ch3.QUESTS[quest_id].done)),
+			"exactly-once, sixth ask may open: " + quest_id)
 	check(flags.keys() == save_keys, "no new save fields")
 	for key in flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch3_"),

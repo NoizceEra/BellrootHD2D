@@ -227,7 +227,7 @@ func run_group(depth, third_asks: Dictionary, residents: int,
 		label + " unknown quest state empty")
 
 func _init() -> void:
-	run_group(Ch3, CH3_THIRD_ASKS, 12, 60, "ch3_", "lebellia wards", false)
+	run_group(Ch3, CH3_THIRD_ASKS, 12, 72, "ch3_", "lebellia wards", false)
 	run_group(LumenBrass, LB_THIRD_ASKS, 8, 32, "ch4lb_", "lumen/brass", true)
 	run_group(AnnexVaultAccord, AVA_THIRD_ASKS, 9, 36, "ch4ava_",
 		"accord/annex/vault", true)

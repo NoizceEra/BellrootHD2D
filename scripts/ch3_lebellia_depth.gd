@@ -40,6 +40,12 @@ extends RefCounted
 ## carrying the kindness five wards onward — a pairing none of the
 ## earlier circuits used. Same flags.chests keys; no new voices,
 ## lore.gd untouched.
+##
+## Wave 23 (Ch III sixth asks): every ward resident gives a sixth
+## errand, chain-gated ("after") on completing their own fifth and
+## carrying the kindness six wards onward, across the ring to the
+## opposite ward — a pairing none of the earlier circuits used.
+## Same flags.chests keys; no new voices, lore.gd untouched.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 
@@ -59,9 +65,10 @@ const VOICE_BY_SOURCE := {
 	"commons": "lebellia-bramblette",
 }
 
-## After-gated follow-ups: giver/target are VOICES ids, five
+## After-gated follow-ups: giver/target are VOICES ids, six
 ## errands per ward resident (first ring to the next ward, second
-## asks two wards onward, third three, fourth four, fifth five), each
+## asks two wards onward, third three, fourth four, fifth five,
+## sixth six across the ring), each
 ## carrying a kindness between wards.
 ## Rewards are existing materials plus Chimes, granted exactly once.
 const QUESTS := {
@@ -659,6 +666,129 @@ const QUESTS := {
 		"done": "A short tale is told at the glass bench each week now, ending always in the bench flame's warm light. Chorlings come and go through the story as they please.",
 		"material": "lantern_amber", "count": 2, "coins": 300,
 	},
+	# Sixth asks (wave 23): chain-gated on the giver's own fifth
+	# errand, each carrying a kindness six wards onward, across the
+	# ring to the opposite ward.
+	"ilex_post_petition_shelf": {
+		"giver": "lebellia-ilex", "target": "lebellia-swift",
+		"after": "ilex_conservatory_petition_bench",
+		"name": "A Petition Shelf at the Post",
+		"ask": "Petitioners draft easier among Roselle's ferns now, so carry the kindness across the ring: ask Swift at the Wayfarer Post whether a small shelf beside the counter may hold blank petition paper, for neighbours whose question arrives while they are posting a letter.",
+		"remind": "Swift weighs parcels at the Wayfarer Post in the transit ward. A small shelf of blank petition paper beside the counter, if there is room by the orchid.",
+		"target_line": "Ilex sends petition paper to my counter? Gladly. Letters travel farther than their writers sometimes can, and a question that finds its paper early travels kindly too. The shelf goes beside the little bell.",
+		"done": "The petition shelf rests beside the post counter, blank pages waiting without hurry. Swift keeps the counter lantern lit until the last name, and the last question, is home.",
+		"material": "lantern_amber", "count": 2, "coins": 305,
+	},
+	"sapphira_terrace_margin_book": {
+		"giver": "lebellia-sapphira", "target": "lebellia-myrtle",
+		"after": "sapphira_parcel_margin_notes",
+		"name": "A Margin Book for the Terrace",
+		"ask": "Parcel labels carry one kind sentence now, so pass the light across the ring: ask Myrtle whether the Guest Tea Terrace would keep a wide-margin book by the extra cup, where guests may leave one kind sentence for the next tired traveller.",
+		"remind": "Myrtle keeps the Guest Tea Terrace in the lodge ward. A wide-margin book by the extra cup, for one kind sentence left for the next traveller.",
+		"target_line": "Sapphira offers a margin book for my terrace? Gladly. There is always another cup, and now a kind sentence waiting beside it, written by somebody who was tired here once too.",
+		"done": "The margin book rests beside the extra cup and Roselle's fern, its wide margins already filling in three hands. The terrace lanterns stay warm until every guest has landed.",
+		"material": "wickthread", "count": 2, "coins": 310,
+	},
+	"tern_pavilion_lesson_greeting": {
+		"giver": "lebellia-tern", "target": "lebellia-yarrow",
+		"after": "tern_terrace_mending_bench",
+		"name": "A Greeting Lesson for the Bench",
+		"ask": "The mending bench hour keeps hems and tea in the same warm light, so carry the lesson across the ring: ask Yarrow whether the Charter Pavilion would teach the apprentices one greeting each season, learned properly and at greeting pace.",
+		"remind": "Yarrow learns greetings at the Charter Pavilion in the embassy ward. One greeting a season for the apprentices, if the pavilion would teach it kindly.",
+		"target_line": "Tern's apprentices learning greetings? Gladly. Every kingdom has its own greeting, and an apprentice who greets a neighbour well has learned half of every trade. We start beside the seed bowl.",
+		"done": "The first greeting lesson was held on the pavilion steps, parcel shelf and greeting cup close at hand. The pavilion lanterns answered the terrace light all evening.",
+		"material": "feather", "count": 3, "coins": 315,
+	},
+	"anise_freight_seed_crate": {
+		"giver": "lebellia-anise", "target": "lebellia-cask",
+		"after": "anise_pavilion_seed_greeting",
+		"name": "A Seed Crate for the Freight Yard",
+		"ask": "Envoys leave the pavilion with pocketfuls of beginnings now, so one more kindness across the ring: ask Cask whether the freight yard would keep a small seed crate by the gate, so drivers bound for new gardens may take a twist of easy seeds with their tea.",
+		"remind": "Cask counts crates in the exchange ward. A small seed crate by the freight gate, beside the tea flask, if the yard would welcome it.",
+		"target_line": "Anise sends seeds for my drivers? Gladly. A tap on the crate, your name said plainly, a warm cup, and now a garden to carry home. Count the crates twice, greet the hands once, warmly.",
+		"done": "The seed crate rests by the freight gate under Flint's steady lantern glass, twists of round seeds ready for new gardens. The ledger-room lamp burned warm until the last cart was home.",
+		"material": "mist", "count": 3, "coins": 320,
+	},
+	"flint_chart_glass_cover": {
+		"giver": "lebellia-flint", "target": "lebellia-rime",
+		"after": "flint_freight_lantern_glass",
+		"name": "Glass for the Scout Charts",
+		"ask": "The freight gate lantern burns steady now, so carry the next glass across the ring: ask Rime whether a clear pane over the Frontier Chart Desk would keep the scout charts flat and readable, honest empty spots and all, through the damp evenings.",
+		"remind": "Rime keeps the Frontier Chart Desk in the watch ward. A clear pane over the charts, made slowly with a steady flame, if it would serve the empty spots kindly.",
+		"target_line": "Flint offers glass for my charts? Gladly, and the Chorlings will walk across it when they please, as is their right. An empty spot under clear glass is still a question, only a drier one.",
+		"done": "The pane rests over the charts beside Roselle's fern and the kettle corner, blanks edged in pale blue pencil. Rime re-checked the scale by lantern light, so every road home is drawn true.",
+		"material": "lantern_amber", "count": 2, "coins": 325,
+	},
+	"roselle_story_circle_orchid": {
+		"giver": "lebellia-roselle", "target": "lebellia-bramblette",
+		"after": "roselle_chart_desk_fern",
+		"name": "An Orchid for the Story Circle",
+		"ask": "Rime's chart desk keeps company with its fern now, so pass the green across the ring: ask Bramblette whether a small orchid may sit beside the Public Story Circle, for tellers who need a breath before the hard part of the tale.",
+		"remind": "Bramblette hosts the story circle in the commons ward. A small orchid beside the circle, for a breath before the hard part, if there is room among the crates.",
+		"target_line": "Roselle's orchid for the circle? Perfect. Tell a tale from home and the city becomes a little larger, and a flower that asks nothing helps the hard parts be told gently.",
+		"done": "The orchid sits beside the story circle, near Rime's chart and Swift's waybills, and no story told under it was corrected, only thanked. The circle lanterns stayed lit until the last teller was done.",
+		"material": "mist", "count": 3, "coins": 330,
+	},
+	"swift_dispatch_parcel_shelf": {
+		"giver": "lebellia-swift", "target": "lebellia-ilex",
+		"after": "swift_story_circle_waybills",
+		"name": "A Parcel Shelf at Dispatch",
+		"ask": "The waybills rest at the story circle and road weather is read aloud there now, so carry this across the ring: ask Ilex whether a small parcel shelf beside the dispatch table would serve petitioners who arrive with their hands full and their question ready.",
+		"remind": "Ilex gives petitions a place on the council table in the crown ward. A small parcel shelf beside the table, for petitioners arriving with full hands, if the corner allows.",
+		"target_line": "Swift suggests a shelf for my petitioners? Gladly. A petition is a neighbour asking to be heard, and nobody should have to juggle a parcel while they ask. The shelf goes by Cask's crate.",
+		"done": "The parcel shelf stands beside the dispatch table, under Flint's reading pane and beside Myrtle's tea flask. The dispatch lantern stayed lit for whoever was still deciding.",
+		"material": "kite_silk", "count": 2, "coins": 335,
+	},
+	"myrtle_archive_tea_book": {
+		"giver": "lebellia-myrtle", "target": "lebellia-sapphira",
+		"after": "myrtle_dispatch_tea_flask",
+		"name": "Tea for the Illuminators",
+		"ask": "Waiting petitioners rest warmer beside the dispatch table now, so carry the kettle across the ring: ask Sapphira whether a flask of lodge tea may wait at the Illuminators' Desk, for the evenings when a margin needs one more small gold lamp.",
+		"remind": "Sapphira illuminates margins in the archive ward. A flask of lodge tea at her desk, for late margin work, if the archive would welcome it.",
+		"target_line": "Myrtle sends tea for the illuminators? Gladly. I never paint over a disagreement, only around it, and a warm cup makes the around-it part steadier. The flask goes beside Cask's paper.",
+		"done": "The tea flask waits at the Illuminators' Desk, and the evening margins glow gold in good company. The archive lamp burned warm for the next neighbour finding their place.",
+		"material": "stew", "count": 1, "coins": 340,
+	},
+	"yarrow_bench_greeting_cards": {
+		"giver": "lebellia-yarrow", "target": "lebellia-tern",
+		"after": "yarrow_greeting_margin_cards",
+		"name": "Greeting Cards for the Lesson Bench",
+		"ask": "Every greeting in the pavilion book has its gold lamp now, so carry the welcome across the ring: ask Tern whether the Apprentice Assembly would like greeting cards for the lesson bench, so new apprentices are welcomed by name before their first small thing.",
+		"remind": "Tern keeps the apprentice bench in the guild ward. Greeting cards for new apprentices, welcomed by name, if the assembly would use them.",
+		"target_line": "Yarrow sends greetings for my bench? Gladly. One small thing before supper, and being welcomed by name is no small thing. The cards go beside Rime's chart, where the seedlings can see them.",
+		"done": "The greeting cards wait at the lesson bench under the mended pane, and the newest apprentice was welcomed by name. The assembly lamp burned warm for the last apprentice home.",
+		"material": "wickthread", "count": 2, "coins": 345,
+	},
+	"cask_seed_stall_crate_lid": {
+		"giver": "lebellia-cask", "target": "lebellia-anise",
+		"after": "cask_lesson_bench_crates",
+		"name": "A Crate Lid for the Seed Stall",
+		"ask": "The lesson bench crates keep seedlings and tools tidy now, so my yard can spare one more kindness across the ring: ask Anise whether a smooth crate lid would serve as a sorting board at the seed stall, beside the petition box and the road-notes board.",
+		"remind": "Anise keeps the Spice and Seed Stall in the market ward. A smooth crate lid for a sorting board, if her baskets would use a steady surface.",
+		"target_line": "Cask sends a sorting board? Gladly. Sort seeds by what they need to grow, and a steady board makes the sorting kinder. It goes beside the round seeds, under the steady lamp.",
+		"done": "The crate lid serves as a sorting board at the seed stall, packets and labels alike kept tidy. The stall lamp glows warm over the trays until the market ward sleeps.",
+		"material": "kite_silk", "count": 2, "coins": 350,
+	},
+	"rime_glass_bench_road_chart": {
+		"giver": "lebellia-rime", "target": "lebellia-flint",
+		"after": "rime_seed_stall_road_notes",
+		"name": "A Road Chart for the Glass Bench",
+		"ask": "Gardeners read kind roads beside Anise's seed baskets now, so carry the next chart across the ring: ask Flint whether the Brass and Glass Bench would like a small road chart, so late menders can see which roads home the couriers found kind.",
+		"remind": "Flint mends glass in the artisan ward. A small road chart for the bench, honest blanks and all, if late menders would use it.",
+		"target_line": "Rime sends a chart for my bench? Gladly. A mended pane makes the warmest window, and a kind road home drawn beside it makes the warmth travel. Sapphira's painted lamp can light the way.",
+		"done": "The road chart hangs at the glass bench beside the painted lamp, blanks and all, and no late mender's honest question was hurried. The bench flame burned steady and warm.",
+		"material": "feather", "count": 3, "coins": 355,
+	},
+	"bramblette_conservatory_tale": {
+		"giver": "lebellia-bramblette", "target": "lebellia-roselle",
+		"after": "bramblette_bench_tale_lamp",
+		"name": "A Tale Among the Orchids",
+		"ask": "Flint's bench has its weekly tale now, so close the ring kindly across the wards: ask Roselle whether one short tale may be told among the Orchid Conservatory ferns each week, for visitors who arrived carrying something heavy and could use a story set down gently.",
+		"remind": "Roselle keeps the Orchid Conservatory in the garden ward. One short tale a week among the ferns, if the orchids would welcome a story with their hush.",
+		"target_line": "Bramblette offers tales for my conservatory? Gladly. A garden for every branch, and a tale for every visitor who needs one. The Chorlings may listen, or nap; both are honoured here.",
+		"done": "A short tale is told among the ferns each week now, ending always in the conservatory's soft warm gold light. Chorlings come and go through the story as they please.",
+		"material": "lantern_amber", "count": 2, "coins": 360,
+	},
 }
 
 static func voice_for(source_id: String) -> String:
@@ -694,7 +824,7 @@ static func state(flags: Dictionary, quest_id: String) -> String:
 	# has been recorded by an earlier conversation.
 	if not QUESTS[quest_id].giver in flags.get("testimonies", []):
 		return "locked"
-	# Chain-gate (second/third/fourth/fifth asks): the giver's own previous
+	# Chain-gate (second/third/fourth/fifth/sixth asks): the giver's own previous
 	# errand must be complete before their next ask opens.
 	var after := str(QUESTS[quest_id].get("after", ""))
 	if after != "" and not done_key(after) in chests:
