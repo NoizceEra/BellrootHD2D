@@ -1,0 +1,271 @@
+{
+  "kit": "rimeshelf_batch4",
+  "generator": "tools/build_rimeshelf_batch4.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "fox_snow_den_nook",
+      "tris": 652,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.321,
+        1.27,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.21,
+        0.0,
+        -0.9
+      ],
+      "bytes": 32232,
+      "description": "Fox snow den nook: friendly sitting fox (chain of whispers) beside a snow den mound with open mouth, lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 65432
+    },
+    {
+      "id": "moss_bell_snow_shelf",
+      "tris": 824,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.292,
+        1.747,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.151,
+        0.0,
+        -0.9
+      ],
+      "bytes": 37464,
+      "description": "Moss bell snow shelf: stepped ice shelf holding four moss-capped bells (Quiet Chorus hint only), lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 75708
+    },
+    {
+      "id": "chalk_hand_snow_wall",
+      "tris": 652,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.451,
+        1.23,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.211,
+        0.0,
+        -0.9
+      ],
+      "bytes": 30672,
+      "description": "Chalk hand snow wall: low stone wall with three white chalk handprints (Hollow Hand hint only), chalk sticks, lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 61916
+    },
+    {
+      "id": "ring_of_ears_snow_post",
+      "tris": 770,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.242,
+        1.897,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.131,
+        0.0,
+        -0.9
+      ],
+      "bytes": 39780,
+      "description": "Ring-of-ears snow post: brass ring of eight small ear shapes over a blank teal post box (Court of Listeners hint only, nothing written), lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 81196
+    },
+    {
+      "id": "chorling_ice_ring_perch",
+      "tris": 694,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.292,
+        2.078,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.151,
+        0.0,
+        -0.9
+      ],
+      "bytes": 33204,
+      "description": "Chorling ice ring perch: open ice ring on a post with two warm song-lights resting on an open perch bar (never caged, no door, no bars), frost bell, lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 67276
+    },
+    {
+      "id": "snow_chapter_lantern",
+      "tris": 688,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.301,
+        1.65,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.131,
+        0.0,
+        -0.9
+      ],
+      "bytes": 33288,
+      "description": "Snow chapter lantern: one big warm lantern cradled in ice blocks with small candles in the snow (every chapter ends on a light)",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 67236
+    },
+    {
+      "id": "owl_snow_postbox",
+      "tris": 566,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.331,
+        2.03,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.141,
+        0.0,
+        -0.9
+      ],
+      "bytes": 27996,
+      "description": "Owl snow postbox: round owl on a branch over a plum post box with a blank sealed letter (chain of whispers, nothing written), lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 56816
+    },
+    {
+      "id": "ice_shelf_stair_steps",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.275,
+        2.261,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.192,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 21228,
+      "description": "Ice shelf stair steps: four snow-topped ice steps with rope rail and a lit lantern at the top",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 42420
+    },
+    {
+      "id": "snow_soup_tripod",
+      "tris": 638,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.283,
+        1.322,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.142,
+        0.0,
+        -0.9
+      ],
+      "bytes": 32028,
+      "description": "Snow soup tripod: copper soup pot steaming over a small stone-ring fire with firewood basket, lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 65256
+    },
+    {
+      "id": "pinecone_wreath_stand",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.233,
+        1.99,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.122,
+        0.0,
+        -0.9
+      ],
+      "bytes": 38664,
+      "description": "Pinecone wreath stand: pine wreath with pinecones and berries on a stand, brass bell at centre, bunting, lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 78204
+    },
+    {
+      "id": "frozen_bubble_twigs",
+      "tris": 720,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.253,
+        1.47,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.142,
+        0.0,
+        -0.9
+      ],
+      "bytes": 36720,
+      "description": "Frozen bubble twigs: frozen bubble orbs caught on bare twigs over an ice block, bubble jar, lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 74904
+    },
+    {
+      "id": "hot_spring_steam_rocks",
+      "tris": 736,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch4Vertex"
+      ],
+      "size_m": [
+        2.331,
+        1.31,
+        1.86
+      ],
+      "aabb_min_godot": [
+        -1.141,
+        0.0,
+        -0.96
+      ],
+      "bytes": 37056,
+      "description": "Hot spring steam rocks: warm teal spring pool ringed with snow-capped rocks, steam puffs, towel bench, lit lantern",
+      "kit": "rimeshelf_batch4",
+      "bytes_before_pack": 75360
+    }
+  ]
+}
