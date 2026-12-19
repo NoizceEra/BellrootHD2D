@@ -81,5 +81,14 @@ func _run() -> void:
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Bob now leads the party")), "promote sent notice")
 	world._receive({"type": "error", "code": "party_promote_unavailable"})
 	_check(world.chat_ui.lines.any(func(l): return l.contains("hand over leadership")), "promote error notice")
+	# Chat duplicate suppression + cooldown surface as friendly notices,
+	# never raw error codes (server half: chat_dedupe.test.js).
+	world._receive({"type": "error", "code": "chat_duplicate"})
+	_check(world.chat_ui.lines.any(func(l): return l.contains("You just said that")), "duplicate chat notice")
+	world._receive({"type": "error", "code": "chat_cooldown"})
+	_check(world.chat_ui.lines.any(func(l): return l.contains("chat is cooling down")), "chat cooldown notice")
+	world._receive({"type": "error", "code": "party_required"})
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Join a party before using party chat")), "party_required notice")
+	_check(not world.chat_ui.lines.any(func(l): return l.contains("chat_duplicate") or l.contains("chat_cooldown")), "no raw chat codes shown")
 	print("PARTY_INVITE_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

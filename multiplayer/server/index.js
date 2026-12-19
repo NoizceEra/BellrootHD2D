@@ -11,6 +11,7 @@ const { createOidcVerifier } = require("./oidc_verify");
 const { makePostgresRepository, parseDatabaseUrl } = require("./world_repository");
 const { issueResume, verifyResume, DEFAULT_TTL_SECONDS: RESUME_TTL_S } = require("./session_resume");
 const { createMetrics } = require("./ops_metrics");
+const { isDuplicateChat, rememberChat } = require("./chat_dedupe");
 
 const TICK_MS = 100;
 // A dropped connection keeps its seat this long so the same client can resume it.
@@ -407,9 +408,15 @@ function handleMessage(ws, raw, rooms, worldHistory, access) {
       return safeSend(ws, { type: "error", code: "invalid_chat" });
     const text = sanitizeChat(msg.text);
     if (!text) return safeSend(ws, { type: "error", code: "invalid_chat" });
+    // Identical repeat in the same channel inside the dedupe window is
+    // suppressed before the cooldown check so the sender gets the clearer
+    // notice; it updates neither timestamp (see chat_dedupe.js).
+    if (isDuplicateChat(client.recentChats, msg.channel, text, now))
+      return safeSend(ws, { type: "error", code: "chat_duplicate" });
     if (now - client.lastChatAt < CHAT_COOLDOWN_MS)
       return safeSend(ws, { type: "error", code: "chat_rate_limit" });
     client.lastChatAt = now;
+    rememberChat(client.recentChats ||= [], msg.channel, text, now);
     const chat = playerChat(player, msg.channel, text, now);
     if (msg.channel === "world") {
       remember(worldHistory, chat);
@@ -623,7 +630,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     target.handleUpgrade(request, socket, head, ws => target.emit("connection", ws, request));
   });
   wss.on("connection", ws => {
-    ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0, lastChatAt: -Infinity };
+    ws.bellroot = { player: null, room: null, rateWindow: Date.now(), rateCount: 0, lastChatAt: -Infinity, recentChats: [] };
     ws.isAlive = true;
     ws.on("pong", () => { ws.isAlive = true; });
     const joinDeadline = setTimeout(() => { if (!ws.bellroot.player) ws.close(1008, "Join timeout"); }, 10000);
