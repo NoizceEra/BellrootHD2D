@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/thistlebeard_bison.png-898b741da6a75ad0587c30
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

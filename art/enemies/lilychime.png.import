@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/lilychime.png-2e4ffcbf014b998abc4d611b911d6da
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

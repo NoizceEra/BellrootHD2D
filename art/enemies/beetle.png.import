@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/beetle.png-4d1cb2bc78a959b598bb3e2eda56cbee.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

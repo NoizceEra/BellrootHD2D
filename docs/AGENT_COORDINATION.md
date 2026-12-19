@@ -1199,3 +1199,14 @@ fresh import + repair. Ratchet holds: 797 kit avg 43.3KB/881,
 Next cover: vertex smoke fresh-import repair, material-fingerprint
 grouping across prop types, MP two-browser after [deploy];
 apply schema 012/013/014 in prod.
+
+## Opt enemy sheets Basis 2026-12-19 (opt/wave-0745)
+Colour+optimization lane. 63 enemy sprite sheets Basis Universal
+(compress/mode=4): resident 375.5->93.9 MiB set-wide (warden
+16.9->4.2 MiB), stored ctex 6.91 MB vs 10.63 MB PNG. Alpha-edge:
+lit MAE 1.0-3.9/255, mask diff 0.000% (boss/gharial/imp), imp frame
+identical. Colour audit 68 kits/797/0, vertex smoke 417/0 (fresh
+cache — 07:15 stale-cache 28 failures gone), enemy budget 77/0,
+combat 110/0, weather 20/0, draw 338/0. Smoke floor 527->528 after rebase over #412.
+Next opt: heroes/citizen Basis after portrait check, wardrobe +
+species layers, arrival painted sheets.

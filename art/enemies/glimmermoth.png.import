@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/glimmermoth.png-a1a3d8e87df9215d79f0a349bcddd
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

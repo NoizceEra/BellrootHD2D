@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/thundercomb_roc.png-e7cad84745ba5e6ea54b3f0d4
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

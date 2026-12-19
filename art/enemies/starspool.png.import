@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/starspool.png-1a610e8cc6617edadc8524b0abc139b
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

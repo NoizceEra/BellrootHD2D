@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/scorpion.png-1cc933d1e374a3448034c39d987f2318
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

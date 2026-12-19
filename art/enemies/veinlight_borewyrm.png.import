@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/veinlight_borewyrm.png-1cb9edd937eb3e44310427
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

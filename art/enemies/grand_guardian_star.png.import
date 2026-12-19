@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/grand_guardian_star.png-bb132604d27924049fb8e
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
