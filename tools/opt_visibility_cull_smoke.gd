@@ -78,5 +78,43 @@ func _init() -> void:
 	centres.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
 	check(centres[0].is_equal_approx(Vector3(-12, 0.5, -6)), "outer west centroid")
 	check(centres[1].is_equal_approx(Vector3(12, 0.5, 6)), "outer east centroid")
+	# Settlement attach families: every wrapper-built mesh range-culled
+	# 62 m standard / 40 m Lite (+6 margin), shadow off. Hospitality GLBs
+	# inside town_commons already cull at 58 m. Attach roots are named
+	# script nodes StaticBatch never merges, so the range cannot block
+	# batching (contrast underroot/props.gd P.mesh, deliberately uncullled).
+	var families := {
+		"town_daily_life": preload("res://scripts/town_daily_life.gd").attach(Node3D.new(), "chimecross", false),
+		"regional_festivals": preload("res://scripts/regional_festivals.gd").attach(Node3D.new(), "chimecross", false),
+		"settlement_quiet_corner": preload("res://scripts/settlement_quiet_corner.gd").attach(Node3D.new(), "chimecross", false),
+		"town_commons": preload("res://scripts/town_commons.gd").attach(Node3D.new(), "chimecross", false),
+		"town_domestic_courts": preload("res://scripts/town_domestic_courts.gd").attach(Node3D.new(), "chimecross", false),
+		"hamlet_gardens": preload("res://scripts/hamlet_gardens.gd").attach(Node3D.new(), "chimecross", Vector3.ZERO, false),
+		"lebellia_ward_life": preload("res://scripts/lebellia_ward_life.gd").attach(Node3D.new(), false),
+	}
+	var family_meshes := 0
+	for fam in families:
+		var node: Node3D = families[fam]
+		check(node != null, fam + " attached")
+		if node == null:
+			continue
+		root.add_child(node.get_parent() if node.get_parent() else node)
+		var meshes := node.find_children("*", "MeshInstance3D", true, false)
+		family_meshes += meshes.size()
+		check(meshes.size() >= (3 if fam == "settlement_quiet_corner" else 2 if fam == "town_domestic_courts" else 10),
+			"%s meshes built: %d" % [fam, meshes.size()])
+		for m in meshes:
+			check(m.visibility_range_end == 62.0 or m.visibility_range_end == 58.0,
+				"%s mesh cull %s = %s" % [fam, m.name, m.visibility_range_end])
+			check(m.visibility_range_end_margin == 6.0, fam + " mesh margin " + str(m.name))
+			check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				fam + " mesh shadow off " + str(m.name))
+	var lite_daily: Node3D = preload("res://scripts/town_daily_life.gd").attach(Node3D.new(), "chimecross", true)
+	check(lite_daily != null, "lite town_daily_life attached")
+	if lite_daily != null:
+		for m in lite_daily.find_children("*", "MeshInstance3D", true, false):
+			check(m.visibility_range_end == 40.0 or m.visibility_range_end == 58.0,
+			"lite daily mesh cull " + str(m.name))
+	print("settlement family meshes culled: %d" % family_meshes)
 	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)

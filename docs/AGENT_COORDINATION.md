@@ -129,6 +129,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next placement: vfx (effect proxies, docs/VFX_KIT.md —
   anchor/animate, not frozen scenery),
   alternating interior audit (Inside 83/83).
+  Placement/perf 2026-12-18 21:22: settlement attach families
+  (town_daily_life/hamlet_gardens/regional_festivals/
+  settlement_quiet_corner/town_commons/town_domestic_courts/
+  lebellia_ward_life) wrapper meshes range-culled 62m/40m Lite
+  (+6 margin); 295 meshes in smoke census, census floor 65->80.
+  Interior thin-room audit same wave: no generic-only rooms
+  (83/83 defensible); thinnest = 1 bespoke GLB: smithy,
+  dewdrift, cloudbell, throne, driftglass, moonweave_reading,
+  silverwind_herbarium, bramble/sky/fen rootways. Next interior
+  slice: Cloudgrove six (dewdrift/cloudbell/throne/driftglass/
+  moonweave_reading/silverwind_herbarium) +2 area props each —
+  no unplaced GLBs exist, so new cloudgrove_interiors_b3 kit or
+  second-instance regional GLBs; rootways after.
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
