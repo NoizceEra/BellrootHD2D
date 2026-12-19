@@ -708,3 +708,9 @@ instance-wide 100-invite cap. Expired invites prune before rejection checks,
 so busy/duplicate rejections no longer consume the 3s invite cooldown.
 Server-only, no protocol/client change. Next multiplayer: salvage sink /
 silent recipe-learning toast (M33 follow-ups); two-browser after Vercel quota.
+
+## Multiplayer M33 salvage sink 2026-12-18 (ember/multiplayer-m33-salvage-20261218) CLAIM
+Claimed: server-authoritative salvage of crafted gear for a partial
+material return (M33 follow-up from #272/#279 queue). Files: multiplayer/
+server economy + m33 tests, Field Satchel client UI if needed. No other
+lane touch economy/salvage until merged.
