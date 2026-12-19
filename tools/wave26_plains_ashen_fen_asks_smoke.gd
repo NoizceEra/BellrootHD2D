@@ -106,8 +106,8 @@ func _initialize() -> void:
 		check(round_size == 21, "%s round size 21, got %d"
 			% [suffix, round_size])
 	# Ashen/fen third + fourth asks in Items.QUESTS.
-	check(Items.QUESTS.size() == 150,
-		"Items quests 150, got %d" % Items.QUESTS.size())
+	check(Items.QUESTS.size() == 158,
+		"Items quests 158, got %d" % Items.QUESTS.size())
 	var chain := {
 		"ashen_spoon_rest_row": ["ashen_hook_row", "ashen"],
 		"ashen_warm_tray_row": ["ashen_spoon_rest_row", "ashen"],
