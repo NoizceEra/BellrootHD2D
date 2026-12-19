@@ -843,7 +843,7 @@ stored properties must match, emissive verbatim). Same-build
 --shot on ad75: roots 1385->1290 draws, orchard 1233->1085,
 prims roots 590224 / orchard 453310 / fogwood 152272. Next QA:
 combined re-measure with #294/#297, then emissive-leaf tree
-collapse or kit-landmark cell join.
+collapse or kit-landmark cell join. (Rebased over #318 sign/plate creation-site cull: this sweep catches the remaining unculled classes + streamed regions.)
 ## Retro 2026-12-19 00:46 MST (self-recursion lane, main through #296)
 Window since 22:46 retro (#273): 24 merges (#274-#296 + lebellia
 civic b3), duplicates 0, closed-unmerged 0, ledger-only PRs 0
@@ -938,3 +938,19 @@ notices. Tests: node party files 18/0 (world_parties 8 incl. 3 new,
 chat/integration/reward-proximity; integration adds real-WS decline+kick),
 party_invite_smoke 22/0, check-only clean on touched .gd.
 Next multiplayer: chat duplicate suppression; two-browser after Vercel quota.
+
+## QA far Label3D range-cull 2026-12-19 (qa/label3d-range-cull-0215)
+Ember-cover slice (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer). Census first (dressed world): 566 Label3D, 333 with
+no visibility_range_end, 82/86/82 ancestor-visible drawn >82 m at
+orchard/roots/fogwood spots — all far-drawn labels were unculled
+(nameplates, signs, gather labels, "?" markers; none fixed_size,
+largest text height 0.49 m, nothing intended map-wide). New
+scripts/label_cull.gd sweep ranges unculled labels in place by world
+text height (landmark class >=0.34 m -> 58+6, else 40+4; authored
+ranges untouched; keep_far_label meta exempts), called from main
+after game setup and from region_stream on streamed-region builds.
+After: 0 unculled, far>82 m drawn 0/0/0. Smoke
+tools/label3d_range_cull_smoke.gd 17/0, pseries_stream_smoke PASS,
+check-only clean on touched .gd. Next QA: @group sphere/torus 23,
+kit-landmark cell join. (Rebased over #318 sign/plate creation-site cull: this sweep catches the remaining unculled classes + streamed regions.)

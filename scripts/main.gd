@@ -20,6 +20,7 @@ const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
 const StaticBatch := preload("res://scripts/static_batch.gd")
+const LabelCull := preload("res://scripts/label_cull.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Arrival := preload("res://scripts/town_arrival.gd")
 const VisualGrade := preload("res://scripts/visual_grade.gd")
@@ -153,6 +154,10 @@ func _ready() -> void:
 	add_child(game)
 	game.setup(self, player)
 	load("res://scripts/settlement_ecosystem.gd").build(self,"chimecross")
+	# QA 2026-12-19: range-cull far Label3D (nameplates/signs with no
+	# authored visibility_range_end drew map-wide; 82-86/spot >82 m).
+	# After game setup so town/game-phase labels are included; cull-only.
+	LabelCull.sweep(self)
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
 	arrival = Arrival.new()
 	add_child(arrival)
