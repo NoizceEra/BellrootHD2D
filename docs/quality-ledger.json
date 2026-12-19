@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44360,
   "kit_avg_tris_max": 881,
   "kit_glb_count_min": 797,
-  "smoke_file_count_min": 513,
+  "smoke_file_count_min": 514,
   "total_glb_count_min": 1354
  },
  "budgets": {
@@ -740,7 +740,15 @@
    "lowest_dimension": "draw calls (orchard/roots shot vs 400 desktop budget, opt lane), then texture memory, then systems",
    "metrics": "797 kit GLBs avg 43.3KB/881 tris, 1354 total GLBs, colour 0, smoke files 511->513",
    "wave": "dev/journal-waymarks-w18 (wave 18 slice A)"
+  }  ,
+  {
+   "date": "2026-12-19",
+   "improved": "Story 06:30: Ch III ward fourth asks (#386 smoke 1400/0) + Ch I core fourth asks (#387 smoke 319/0 selftest 613 PASS/0); smoke floor 513->514. Systems depth locked by 2 new smokes.",
+   "lowest_dimension": "draw calls (opt lane), then systems ~80%/120%, placement 100%",
+   "metrics": "797 kit GLBs avg 43.3KB/881 tris, 1354 total GLBs, colour 0, 514 smoke files, placement 100%",
+   "wave": "story/0630-fourth-asks"
   }
+
  ],
  "main_at_seed": "cba07ca",
  "manual": {
