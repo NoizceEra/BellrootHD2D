@@ -1412,7 +1412,7 @@ func _receive(data: Dictionary) -> void:
 				var member_names: Array[String] = []
 				for member in data.get("members", []):
 					if member is Dictionary:
-						member_names.append(str(member.get("name", "Adventurer")))
+						member_names.append(str(member.get("name", "Adventurer")) + ("" if bool(member.get("online", true)) else " (away)"))
 				chat_ui.show_notice("Party: " + ", ".join(member_names))
 		"party_left":
 			party_member_count = 0

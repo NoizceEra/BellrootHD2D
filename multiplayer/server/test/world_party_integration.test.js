@@ -42,3 +42,40 @@ test("real WebSocket players form party with consenting invitee, and leave updat
   if(old===undefined)delete process.env.BELLROOT_PUBLIC_WORLD_ENABLED;else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=old;
  }
 });
+test("abnormal drop holds party seat; guest reconnect restores it, clean close does not",async()=>{
+ const old=process.env.BELLROOT_PUBLIC_WORLD_ENABLED;process.env.BELLROOT_PUBLIC_WORLD_ENABLED="true";
+ let app,a,b,a2,b2;
+ try{
+  app=createApp({host:"127.0.0.1",port:0,signingKey:"party-grace-test-signing-key-0123456789"});
+  const base="ws://127.0.0.1:"+(await app.start()).port+"/world";
+  a=await connect(base);b=await connect(base);const wa=listen(a),wb=listen(b);
+  a.send(JSON.stringify({type:"join",name:"GraceA",class_id:"bow"}));
+  b.send(JSON.stringify({type:"join",name:"GraceB",class_id:"sage"}));
+  const aa=await wa(m=>m.type==="welcome"),bb=await wb(m=>m.type==="welcome");
+  assert.equal(typeof aa.guest_session,"string");
+  a.send(JSON.stringify({type:"party_invite",target_id:bb.id}));
+  const invite=await wb(m=>m.type==="party_invite");
+  b.send(JSON.stringify({type:"party_accept",invite_id:invite.invite_id}));
+  await wa(m=>m.type==="party_state"&&m.members.length===2);
+  // Network drop: survivor sees the seat held as away, not removed.
+  a.terminate();
+  const away=await wb(m=>m.type==="party_state"&&m.members.some(p=>p.id===aa.id&&p.online===false));
+  assert.equal(away.members.length,2);
+  // Party chat during the outage is not backlogged to the returner.
+  b.send(JSON.stringify({type:"chat",channel:"party",text:"while you were gone"}));
+  await new Promise(r=>setTimeout(r,100));
+  a2=await connect(base);const wa2=listen(a2);
+  a2.send(JSON.stringify({type:"join",session:aa.guest_session,name:"Impostor",class_id:"hammer"}));
+  const restored=await wa2(m=>m.type==="party_state"&&m.members.length===2&&m.members.every(p=>p.online));
+  assert(restored.members.some(p=>p.id===aa.id)&&restored.members.some(p=>p.id===bb.id));
+  await new Promise(r=>setTimeout(r,150));
+  // Clean close: no seat held, roster shrinks immediately.
+  a2.close(1000);
+  const shrunk=await wb(m=>m.type==="party_state"&&m.members.length===1);
+  assert.equal(shrunk.members[0].id,bb.id);
+ }finally{
+  for(const ws of [a,b,a2,b2])if(ws)ws.terminate();
+  if(app)await app.close();
+  if(old===undefined)delete process.env.BELLROOT_PUBLIC_WORLD_ENABLED;else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=old;
+ }
+});
