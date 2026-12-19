@@ -41,7 +41,9 @@ func source_of(module, voice_id: String) -> String:
 func seventh_ids(module) -> Array:
 	var ids: Array = []
 	for quest_id in module.QUESTS:
-		if quest_id.ends_with("_seventh"):
+		if quest_id.ends_with("_seventh") and not (
+				str(module.QUESTS[quest_id].giver).begins_with("plains-")
+				or str(module.QUESTS[quest_id].giver).begins_with("windgrass-")):
 			ids.append(quest_id)
 	return ids
 
@@ -184,19 +186,20 @@ func check_module(label: String, module, prefix: String,
 				"%s %s chest key: %s" % [label, prefix, str(key)])
 
 func _initialize() -> void:
-	check_module("rootside", Rootside, "ch45_", 134, 8)
+	check_module("rootside", Rootside, "ch45_", 147, 8)
 	check_module("lumen-brass", LumenBrass, "ch4lb_", 56, 8)
 	check_module("accord-annex-vault", Accord, "ch4ava_", 63, 9)
 	# Audit guard: the thirteen Ch V plains neighbours sharing
-	# ch4_ch5_depth stay at six asks in this round.
+	# ch4_ch5_depth have since gained their own seventh round
+	# (tools/ch5_plains_seventh_asks_smoke.gd).
 	var plains := ["plains-briar", "plains-mapkeeper", "plains-envoy",
 		"plains-rowan", "plains-owl-liaison",
 		"plains-automaton-watch", "plains-sable", "windgrass-courier",
 		"windgrass-reed", "windgrass-quill", "windgrass-signal",
 		"windgrass-waystation", "windgrass-owl-watch"]
 	for giver in plains:
-		check(asks_of(Rootside, giver).size() == 6,
-			"ch5 plains giver stays at six: " + giver)
+		check(asks_of(Rootside, giver).size() == 7,
+			"ch5 plains giver now at seven: " + giver)
 	# Seventh opens on a later talk, not the sixth-completing one.
 	var first_id := "fen_onward_bram_seventh"
 	var sixth_id := str(Rootside.QUESTS[first_id].after)

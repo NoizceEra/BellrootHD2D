@@ -90,9 +90,17 @@ extends RefCounted
 ## residents give a seventh errand each, chain-gated on their
 ## own sixth, carrying the kindness home to a Rootside neighbour
 ## no earlier round used for that giver (a single homecoming
-## cycle visiting every refuge door once). The thirteen Ch V
-## plains neighbours in this module stay at six asks; their
-## seventh is not part of this round. Still flags.chests only.
+## cycle visiting every refuge door once). Still flags.chests only.
+##
+## Seventh asks (2026-12-19, Ch V plains): the thirteen Great
+## Plains / Windgrass neighbours give a seventh errand each,
+## chain-gated on their own sixth, carrying the kindness home
+## across the windy grass to a plains door no earlier round used
+## for that giver. The pairings form two homecoming cycles (ten
+## doors, then three) visiting every plains target exactly once,
+## never self-targeting and never repeating a giver->target
+## pairing from rounds one to six. Still flags.chests only;
+## Chorlings free, fixed plains wind, no mystery answered.
 
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
@@ -1461,6 +1469,136 @@ const QUESTS := {
 		"target_line": "Bram flattened my balancing step? Then the order stays graceful. Tell Bram the highest lantern burns steadier for it, and so do I.",
 		"done": "The flat step holds firm under the highest lantern, and the whole lighting order glows in sequence, warm and unhurried, every evening.",
 		"material": "mist", "count": 3, "coins": 225,
+	},
+	"briar_onward_waystation_seventh": {
+		"giver": "plains-briar", "target": "windgrass-waystation",
+		"after": "briar_onward_jun_sixth",
+		"name": "A Hearth Word for the Waystation, Seventh Ask",
+		"ask": "Jun has the covered bowl, so bring one kindness home across the grass: tell the Waystation Automaton the frontier hearth keeps a bench for its register-keepers too, and a bowl that asks no report in return. The wind can wait outside.",
+		"remind": "The Waystation Automaton keeps the register where the windgrass road bends. A bench and a bowl, no report owed, whenever you pass.",
+		"target_line": "Briar keeps a bench for register-keepers? Then the register notes a kindness received, last line left blank for supper. Tell Briar the waystation lamp will answer the hearth lamp.",
+		"done": "The Automaton rested at the hearth bench before opening the register, and the wind worried the door without getting in. Both lamps burned warm, hearth and waystation, all evening.",
+		"material": "stew", "count": 2, "coins": 238,
+	},
+	"mapkeeper_onward_watch_seventh": {
+		"giver": "plains-mapkeeper", "target": "plains-automaton-watch",
+		"after": "mapkeeper_onward_orrin_sixth",
+		"name": "A Chart Corner for the Watch, Seventh Ask",
+		"ask": "Orrin has the small chart, so carry one home to the watch: ask the Automaton whether the chart's blank corner may hold the evening lantern order, pale pencil only, so surveyed road and waking lights share one honest page.",
+		"remind": "The Outer Watch Automaton keeps the lantern order on the eastern road. A blank chart corner in pale pencil, whenever you pass.",
+		"target_line": "The Mapkeeper offers the blank corner? Gladly — lantern order in pale pencil, blanks kept honest, nothing inked that was not walked. Tell them the watch lamp will keep the page warm.",
+		"done": "The lantern order rests in the chart's corner in pale pencil, beside roads drawn only as far as feet have gone. The watch lamp glowed warm over the honest blank.",
+		"material": "feather", "count": 3, "coins": 239,
+	},
+	"courier_onward_reed_seventh": {
+		"giver": "windgrass-courier", "target": "windgrass-reed",
+		"after": "courier_onward_nell_sixth",
+		"name": "A Ribbon for the Shelter Mat, Seventh Ask",
+		"ask": "Nell has the basket ribbon, so run one home along the grass: tell Reed a spare satchel ribbon waits for the shelter door, bright against the wind, so a courier arriving half-asleep can spot the mat, the kettle and the welcome at a glance.",
+		"remind": "Reed keeps the courier shelter where the wind rises first. A bright ribbon for the shelter door, whenever your road bends that way.",
+		"target_line": "Aster sends a ribbon for my door? Then tired couriers will find the mat before the wind finds them. Tell Aster the kettle stays just shy of singing and the shelter lamp is lit.",
+		"done": "The ribbon flutters at the shelter door, bright in the steady wind, and the first courier in found boots, mat and kettle without a wrong step. The shelter lamp burned warm behind it.",
+		"material": "wickthread", "count": 3, "coins": 240,
+	},
+	"reed_onward_envoy_seventh": {
+		"giver": "windgrass-reed", "target": "plains-envoy",
+		"after": "reed_onward_bram_sixth",
+		"name": "Shelter Thanks for the Carts, Seventh Ask",
+		"ask": "Bram's flat stone is at my door, so pass the thanks home: tell the Quartermaster the shelter sends word that cart nights end drier now, and a wrapped snack rides back with the next load for whoever counts the crates in the wind.",
+		"remind": "The Quartermaster counts the frontier carts and their crates. Shelter thanks and a snack for the counter, whenever you pass.",
+		"target_line": "Reed thanks the carts? Then the snack goes to the coldest hands on the load, counted twice so nobody is missed. Tell Reed the cart lamp will nod to the shelter lamp.",
+		"done": "The snack reached the coldest hands on the night load, and every crate was counted dry. Cart lamp and shelter lamp nodded at each other across the warm dark.",
+		"material": "stew", "count": 2, "coins": 241,
+	},
+	"envoy_onward_courier_seventh": {
+		"giver": "plains-envoy", "target": "windgrass-courier",
+		"after": "envoy_onward_briar_sixth",
+		"name": "A Dry Satchel Lining, Seventh Ask",
+		"ask": "Briar's bench has its crate, so one kindness for the fastest feet: tell Aster a dry satchel lining rides on top of the next cart, cut to the ribbons' measure, so letters cross the windy grass as dry as they left.",
+		"remind": "Aster the courier runs the western road with ribbons on the satchel. A dry lining on the next cart, whenever you pass.",
+		"target_line": "The Quartermaster sends a dry lining? Then every address stays legible through the windgrass. Tell them the courier-station lantern waits warm at the end of the run, lining and all.",
+		"done": "The lining fits the satchel like it was measured by the road itself, and the letters arrived dry. Aster ran home by warm lantern light, ribbons fluttering.",
+		"material": "wickthread", "count": 3, "coins": 242,
+	},
+	"rowan_onward_signal_seventh": {
+		"giver": "plains-rowan", "target": "windgrass-signal",
+		"after": "rowan_onward_mapkeeper_sixth",
+		"name": "Walked Miles for the Tower, Seventh Ask",
+		"ask": "The chart has only the walked stretch, so carry the same honesty uphill: tell the Signal Reader the eastern road was walked to the third lantern and no farther, so the tower log can leave the rest blank without guessing in the wind.",
+		"remind": "The Signal Reader keeps the tower hours above the windgrass. Walked miles to the third lantern, the rest left blank, whenever you pass.",
+		"target_line": "Rowan reports only what was walked? Then the tower log leaves its blank with pride, counted twice. Tell Rowan the tower light will point the road home.",
+		"done": "The tower log holds three lanterns of honest miles and a blank that asks nothing. Rowan walked home under the steady tower light, warm the whole way.",
+		"material": "feather", "count": 3, "coins": 243,
+	},
+	"liaison_onward_briar_seventh": {
+		"giver": "plains-owl-liaison", "target": "plains-briar",
+		"after": "liaison_onward_courier_sixth",
+		"name": "Both Logs by the Hearth, Seventh Ask",
+		"ask": "Aster has heard both logs, so bring them home to the hearth: ask Briar whether the empty bench may hold a reading of both watches' logs on cart nights, agreeing or merely nodding, so supper and signal keep each other company.",
+		"remind": "Briar keeps the frontier hearth and one bench empty. Both logs read by the bench on cart nights, whenever you pass.",
+		"target_line": "The Liaison would read both logs by my hearth? Gladly — the bench is empty for exactly such company. Tell them nobody here apologises for arriving tired, or for remembering differently.",
+		"done": "Both logs were read by the hearth bench, neither tidied into the other, while the wind pressed softly at the door. The hearth lamp burned warm over every honest mile.",
+		"material": "lantern_amber", "count": 3, "coins": 244,
+	},
+	"watch_onward_quill_seventh": {
+		"giver": "plains-automaton-watch", "target": "windgrass-quill",
+		"after": "watch_onward_reed_sixth",
+		"name": "A Watch Note for the Office, Seventh Ask",
+		"ask": "The shelter is a surveyed stop, so one note home to the office: tell Quill the watch log's last line stays blank on purpose, and the office copy may say so plainly, so no reader mistakes a quiet evening for a missing one.",
+		"remind": "Quill keeps the report office and its fair copies. A blank last line, noted plainly, whenever you pass.",
+		"target_line": "The Automaton notes its own blank? Then the office copy will carry the blank with respect, wide margin and all. Tell it the office light stays lit for the watch.",
+		"done": "The office copy notes the blank last line in a fair hand, and the quiet evening reads as quiet, not missing. The office lamp glowed warm for the watch all night.",
+		"material": "feather", "count": 3, "coins": 245,
+	},
+	"sable_onward_rowan_seventh": {
+		"giver": "plains-sable", "target": "plains-rowan",
+		"after": "sable_onward_owlwatch_sixth",
+		"name": "A Trimmed Wick for the Scout, Seventh Ask",
+		"ask": "The tower has the lantern order, so pass one home along the road: tell Rowan the nearest lantern's wick is trimmed long this week, so the scout's return through the wind finds the first light early and the rest waking in order.",
+		"remind": "Rowan scouts the eastern road from the Outer Watch. A long-trimmed wick on the nearest lantern, whenever you pass.",
+		"target_line": "Sable trimmed the first wick long for my return? Then the road home starts glowing before I reach it. Tell Sable the scout's lamp will answer, light for light.",
+		"done": "The nearest lantern woke early and bright, and Rowan followed the waking order home through the grass. Every light on the road burned warm in turn.",
+		"material": "lantern_amber", "count": 3, "coins": 246,
+	},
+	"quill_onward_owlwatch_seventh": {
+		"giver": "windgrass-quill", "target": "windgrass-owl-watch",
+		"after": "quill_onward_fen_sixth",
+		"name": "A Fair Copy for the Tower, Seventh Ask",
+		"ask": "Fen has the rest-hall copy, so carry one home uphill: tell the Owl Signal Keeper a fair copy of the western report waits for the tower shelf, both readings kept, so the comparison at dusk starts from the same honest page.",
+		"remind": "The Owl Signal Keeper compares the western report with the tower signal. A fair copy for the tower shelf, whenever you pass.",
+		"target_line": "Quill sends the tower its own fair copy? Then dusk comparison starts even, and neither account is tidied. Tell Quill this tower's lantern answers the office light.",
+		"done": "The fair copy shelves in the tower beside the signal log, margins wide. At dusk the comparison began from one honest page, under warm tower light.",
+		"material": "wickthread", "count": 3, "coins": 247,
+	},
+	"signal_onward_liaison_seventh": {
+		"giver": "windgrass-signal", "target": "plains-owl-liaison",
+		"after": "signal_onward_tiller_sixth",
+		"name": "Steady Hours for Both Logs, Seventh Ask",
+		"ask": "Tiller has the steady hours, so bring them home to the logs: tell the Owl Liaison the tower light burns steady a little longer on reading nights too, counted twice, so both logs can be read aloud without hurrying the last page.",
+		"remind": "The Owl Liaison keeps two signal logs on one table and reads them aloud every evening. Steady tower hours on reading nights, whenever you pass.",
+		"target_line": "The Signal Reader lengthens the light for our reading? Then both logs get their full hour, agreeing or nodding. Tell them the liaison lamp thanks the tower every evening.",
+		"done": "Both logs were read to the last page under the steady tower light, unhurried. Liaison lamp and tower light kept warm company across the windy grass.",
+		"material": "mist", "count": 3, "coins": 248,
+	},
+	"waystation_onward_mapkeeper_seventh": {
+		"giver": "windgrass-waystation", "target": "plains-mapkeeper",
+		"after": "waystation_onward_vale_sixth",
+		"name": "A Register Mark for the Chart, Seventh Ask",
+		"ask": "Vale has the register pages, so carry one mark home: ask the Owl Mapkeeper whether the waystation bench may be marked on the chart as a surveyed stop, pale pencil until walked, so tired travellers in rising wind know the promise has a roof.",
+		"remind": "The Owl Mapkeeper marks only surveyed roads. A pale-pencil mark for the waystation bench, whenever you pass.",
+		"target_line": "The Waystation asks its bench onto the chart? Yes — pale pencil until walked, then ink, blanks honest either way. Tell it the archive lamp will keep the mark warm.",
+		"done": "The waystation bench is marked in pale pencil, a promise with a roof at the road's bend. The archive lamp glowed warm over the chart, and the waystation lamp answered.",
+		"material": "feather", "count": 3, "coins": 249,
+	},
+	"owlwatch_onward_sable_seventh": {
+		"giver": "windgrass-owl-watch", "target": "plains-sable",
+		"after": "owlwatch_onward_pip_sixth",
+		"name": "Tower Thanks for the Lantern Road, Seventh Ask",
+		"ask": "Pip has the tower notes, so bring the thanks home: tell Sable the tower compared its pages with the lantern road all week and found them kindly in step, nearest first, so the eastern lights may wake exactly as they please.",
+		"remind": "Sable keeps the eastern lanterns and their waking order. Tower thanks, nearest first, whenever you pass.",
+		"target_line": "The tower thanks my lantern road? Then each wick gets trimmed like it is the only one, same as always. Tell the Signal Keeper the last light points us both home.",
+		"done": "Tower and lantern road woke in step that evening, nearest first, neither hurried. Sable's last light pointed home, warm across the windgrass.",
+		"material": "lantern_amber", "count": 3, "coins": 250,
 	},
 }
 
