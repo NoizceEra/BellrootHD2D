@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 43907,
   "kit_avg_tris_max": 871,
   "kit_glb_count_min": 845,
-  "smoke_file_count_min": 543,
+  "smoke_file_count_min": 545,
   "total_glb_count_min": 1402
  },
  "budgets": {
@@ -866,6 +866,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
    "metrics": "845 kit GLBs, 0 colour failures, avg 42.9KB/871 tris, 1402 total GLBs, 543 smoke files (floor 541->543), placement 100%",
    "wave": "foundry 08:00 underroot-batch-2 recovery"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "General wave 25: plains nine third/fourth asks + sixth asks ring/hinterland/Ch IV (#430, 72 chain-gated errands, journal 446->518, smoke 1361/0, chain-integrity 23473/0) + guild roster search/filter (#429, client-only session filter, smoke 19/0, check-only clean post-rebase). No save-format/mystery/schema change.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
+   "metrics": "845 kit GLBs, 0 colour failures, avg 42.9KB/871 tris, 1402 total GLBs, 545 smoke files (floor 543->545), placement 100%",
+   "wave": "general wave 25 (#430/#429)"
   }
  ],
  "main_at_seed": "cba07ca",
