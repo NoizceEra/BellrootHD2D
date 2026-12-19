@@ -10,6 +10,12 @@
 // the invite budget; an offline member receives no chat and no rewards (both
 // route through live peers only) and cannot anchor a shared payout. Explicit
 // party_leave and clean/abuse closes never create a seat.
+//
+// Kick/decline: only the effective leader (the acting leader while the
+// original's seat is held away, same rule as invites) may kick, including
+// an away member — kicking a held seat drops it, so a later reconnect does
+// not restore. Declining deletes the invite at once, freeing the inviter's
+// anti-spam slot immediately instead of at TTL expiry.
 const {randomUUID}=require("node:crypto");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 function createWorldParties({peers,send,near,clock=Date.now}){
@@ -105,6 +111,43 @@ function createWorldParties({peers,send,near,clock=Date.now}){
    sender.p.partyId=party.id;parties.set(party.id,party);}
   party.members.add(p.id);p.partyId=party.id;purgeInvitesFor(p.id);broadcastParty(party);
  }
+ function decline(ws,p,msg){
+  tick();
+  if(typeof msg.invite_id!=="string")return send(ws,{type:"error",code:"invalid_party_invite"});
+  const inv=invites.get(msg.invite_id);
+  // Stale/foreign decline is harmless: same refusal as a stale accept, and
+  // it never deletes or reveals another peer's pending invite.
+  if(!inv||inv.target!==p.id){send(ws,{type:"error",code:"invalid_party_invite"});return}
+  invites.delete(msg.invite_id);
+  if(inv.expires<clock()){send(ws,{type:"error",code:"invalid_party_invite"});return}
+  const sender=peerById(inv.source);
+  if(sender)send(sender.ws,{type:"party_invite_declined",by:p.id,name:p.name});
+ }
+ function kick(ws,p,msg){
+  tick();normalize(p);
+  const party=p.partyId?parties.get(p.partyId):null;
+  // One refusal code for every failure (not leader, target not a member,
+  // self-kick, malformed id) so probing reveals nothing about the roster.
+  if(typeof msg.target_id!=="string"||!party||!party.members.has(p.id)||
+     effectiveLeader(party)!==p.id||msg.target_id===p.id||!party.members.has(msg.target_id)){
+   send(ws,{type:"error",code:"party_kick_unavailable"});return;
+  }
+  const targetId=msg.target_id;
+  const seat=party.offline.get(targetId);
+  const entry=peerById(targetId);
+  const targetName=seat?seat.name:(entry?entry.p.name:"Adventurer");
+  // Pending invites touching the kicked peer die with the membership, so a
+  // later accept cannot resurrect them into a party via a stale invite.
+  purgeInvitesFor(targetId);
+  if(entry&&entry.p.partyId===party.id){
+   entry.p.partyId=null;
+   send(entry.ws,{type:"party_kicked",by:p.id,name:p.name});
+  }
+  // removeMember drops any held seat and broadcasts the new roster (and
+  // promotes a new leader when the away original leader is kicked).
+  removeMember(party,targetId);
+  send(ws,{type:"party_kick_sent",target:targetId,name:targetName});
+ }
  function leave(ws,p){
   if(!p.partyId)return;
   if(!parties.has(p.partyId)){p.partyId=null;if(ws)send(ws,{type:"party_left"});return}
@@ -145,10 +188,12 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return held;
  }
  function handle(ws,p,msg,blockedAccounts=new Set()){
-  if(!["party_invite","party_accept","party_leave"].includes(msg.type))return false;
+  if(!["party_invite","party_accept","party_decline","party_kick","party_leave"].includes(msg.type))return false;
   if(!p.joined)return true;
   if(msg.type==="party_invite")invite(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_accept")accept(ws,p,msg,blockedAccounts);
+  else if(msg.type==="party_decline")decline(ws,p,msg);
+  else if(msg.type==="party_kick")kick(ws,p,msg);
   else leave(ws,p);
   return true;
  }

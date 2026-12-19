@@ -420,7 +420,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(peer.homePhase||["home_enter","guild_hall_enter","home_input","home_leave"].includes(msg.type)){await handleHome(ws,peer,msg,now);return}
    peer.worldRequests=(peer.worldRequests||0)+1;worldRequest=true;
    if(peer.accountId&&repository&&!peer.characterId&&
-      ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","party_invite","party_accept","appearance","save_get","save_put"].includes(msg.type)){
+      ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","party_invite","party_accept","party_decline","party_kick","appearance","save_get","save_put"].includes(msg.type)){
     emit(ws,{type:"error",code:"character_selection_required"});return;
    }
    if(msg.type==="lebellia_get"){
@@ -453,7 +453,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(peer.accountId&&repository&&!loadoutFor(peer).ready){emit(ws,{type:"error",code:"loadout_not_ready"});return;}
     if(peer.inst.dungeons.handle(ws,peer,msg))return;
    }
-   if(peer.inst.dungeons.locked(peer)&&["encounter_strike","encounter_skill","encounter_support","world_interact","party_invite","party_accept","party_leave"].includes(msg.type)){emit(ws,{type:"error",code:"dungeon_active"});return;}
+   if(peer.inst.dungeons.locked(peer)&&["encounter_strike","encounter_skill","encounter_support","world_interact","party_invite","party_accept","party_kick","party_leave"].includes(msg.type)){emit(ws,{type:"error",code:"dungeon_active"});return;}
    if(msg.type==="chorling_form"){
     if(!peer.chorlingForms||!Chorlings.ready(peer)||peer.pendingCharacter||peer.inst.dungeons.locked(peer)||peer.economyBusy||peer.companionWrite){emit(ws,{type:"error",code:"chorling_unavailable"});return}
     if(Object.keys(msg).some(k=>!["type","companion","awakened"].includes(k))||typeof msg.awakened!=="boolean"||typeof msg.companion!=="string"){emit(ws,{type:"error",code:"chorling_form_invalid"});return}
@@ -527,8 +527,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type)&&peer.accountId&&repository&&!loadoutFor(peer).ready){emit(ws,{type:"error",code:"loadout_not_ready"});return;}
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type) && peer.inst.encounter.handle(ws,peer,msg))return;
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
-   if(["party_invite","party_accept","party_leave"].includes(msg.type)){
-    try{if(peer.inst.parties.handle(ws,peer,msg,msg.type==="party_leave"?new Set():await socialBlocks(peer)))return}
+   if(["party_invite","party_accept","party_decline","party_kick","party_leave"].includes(msg.type)){
+    try{if(peer.inst.parties.handle(ws,peer,msg,["party_invite","party_accept"].includes(msg.type)?await socialBlocks(peer):new Set()))return}
     catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return}
    }
    if(msg.type==="save_get" || msg.type==="save_put"){
