@@ -1,0 +1,259 @@
+{
+  "kit": "lebellia_civic_interiors_b4",
+  "generator": "tools/build_lebellia_civic_interiors_b4.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "hearth_guestbook_stand",
+      "tris": 284,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        1.959,
+        1.371,
+        1.434
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.5
+      ],
+      "bytes": 15132,
+      "description": "Guestbook lectern with blank pages, quill and ink (lebellia_hearth)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "hearth_road_home_board",
+      "tris": 512,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.32
+      ],
+      "bytes": 29348,
+      "description": "Road-home wish board of blank cards over small road bells (lebellia_hearth)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "hearth_teacup_shelf",
+      "tris": 756,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        2.16,
+        1.982,
+        1.289
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.014,
+        -0.395
+      ],
+      "bytes": 33484,
+      "description": "Shelf of teacups and saucers under a teapot and honey jar (lebellia_hearth)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "hearth_pack_rack",
+      "tris": 382,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.223
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 20392,
+      "description": "Traveler pack rack with hung packs and road boots (lebellia_hearth)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "guild_empty_place_table",
+      "tris": 400,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.132,
+        1.71
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 18896,
+      "description": "Charter table keeping one empty place, chair pulled out waiting (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "guild_invitation_board",
+      "tris": 396,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.32
+      ],
+      "bytes": 20004,
+      "description": "Invitation board of blank cards with open gold rings, invitation not oath (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "guild_expedition_shelf",
+      "tris": 598,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        2.16,
+        1.982,
+        1.289
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.014,
+        -0.395
+      ],
+      "bytes": 29424,
+      "description": "Expedition shelf of blank chart rolls, brass route markers, compass ring (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "guild_dispatch_cabinet",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        2.16,
+        2.031,
+        1.349
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.013,
+        -0.435
+      ],
+      "bytes": 25212,
+      "description": "Dispatch cabinet of blank folio slots with gold pulls (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "archive_disputed_ledger_shelf",
+      "tris": 396,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.309
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.395
+      ],
+      "bytes": 20260,
+      "description": "Disputed ledgers facing off in two claims, blank spine labels (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "archive_reading_lamp_desk",
+      "tris": 350,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.796,
+        1.71
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 17760,
+      "description": "Reading desk with both blank accounts, lamp and magnifier (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "archive_scroll_cradle",
+      "tris": 784,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        1.66,
+        1.932,
+        1.237
+      ],
+      "aabb_min_godot": [
+        -0.83,
+        -0.014,
+        -0.35
+      ],
+      "bytes": 36536,
+      "description": "Cradle of blank scrolls tied with archive bands (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b4"
+    },
+    {
+      "id": "archive_quiet_bell_stand",
+      "tris": 280,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB4Vertex"
+      ],
+      "size_m": [
+        1.66,
+        1.982,
+        1.199
+      ],
+      "aabb_min_godot": [
+        -0.83,
+        -0.014,
+        -0.32
+      ],
+      "bytes": 14792,
+      "description": "Muffled quiet bell over a cushion pad, blank quiet cards (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b4"
+    }
+  ]
+}
