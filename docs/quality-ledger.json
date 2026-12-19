@@ -1,7 +1,7 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 44246,
+  "kit_avg_bytes_max": 44226,
   "kit_avg_tris_max": 878,
   "kit_glb_count_min": 809,
   "smoke_file_count_min": 528,
@@ -810,6 +810,13 @@
    "lowest_dimension": "draw calls (opt lane), then systems",
    "metrics": "809 kit GLBs, 0 colour failures, 35.80 MB kits avg 43.2KB/878 tris, 1366 total GLBs, 524 smoke files, ratchet holds",
    "wave": "foundry/willowmere-batch-4"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Rimeshelf batch 5: 12 lean props (avg 715.7 tris, packed 863632->423544B -51.0%) built+placed in Rimeshelf gaps (58m cull, landmarks-only colliders, Chorling arch open/uncaged); lean kit pulls tracked averages down (kit_avg_bytes 44360->44226, kit_avg_tris 881->879); placement 100% held; assets smoke 98/0, placement smoke 951/0, scenery check-only clean.",
+   "lowest_dimension": "draw calls (opt lane), then texture memory, then systems/MP",
+   "metrics": "809 kit GLBs avg 44226B/879 tris, 0 colour failures, 1366 total GLBs, smoke files 519 (floor 517->519), placement 100%",
+   "wave": "foundry/rimeshelf-batch-5"
   }
  ],
  "main_at_seed": "cba07ca",
