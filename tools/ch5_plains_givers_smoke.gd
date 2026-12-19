@@ -15,7 +15,7 @@ extends SceneTree
 ## flags.chests string keys only; no save-format change, no new
 ## voices, existing materials/Chimes exactly once. Cozy, ends
 ## on light, Chorlings free, no mystery answered. Journal
-## waymarks gather both rounds (337 -> 355 errands, incl. wave-22 ward fifth, plains fourth and open-sky fifth asks).
+## waymarks gather both rounds (337 -> 367 errands, incl. wave-22/23 ward fifth/sixth, plains fourth and open-sky fifth asks).
 ## Run: godot --headless --path . --script res://tools/ch5_plains_givers_smoke.gd
 const Items = preload("res://scripts/items.gd")
 const Plains = preload("res://scripts/ch4_ch5_depth.gd")
@@ -173,7 +173,7 @@ func _initialize() -> void:
 
 	# Journal waymarks gather both new rounds.
 	var totals: Dictionary = Waymarks.summary(fresh())
-	check(totals.total == 355, "journal total 355, got %d" % totals.total)
+	check(totals.total == 367, "journal total 367, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries(fresh()):
 		seen[row.family + "/" + row.id] = true
