@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 82,
+    "visibility_range_end_assignments": 83,
     "shadow_off_assignments": 106,
     "static_batch_merge_calls": 12,
 }
@@ -59,6 +59,9 @@ GUARDS = {
     "scripts/lebellia_landmarks.gd": ["batch.visibility_range_end=75.0"],
     # Small-life clusters (opt 2026-12-18 21:45): local 12 m AABB batches.
     "scripts/lebellia_small_life.gd": ["node.visibility_range_end=58.0"],
+    # Settlement fauna (placement 2026-12-18): critter parts cull
+    # 48 m standard / 32 m Lite; root never StaticBatch-merges.
+    "scripts/settlement_fauna.gd": ["m.visibility_range_end=32.0 if lite else 48.0"],
     "scripts/lebellia_outer_recipes.gd": ["batch.visibility_range_end=73.0"],
     # Settlement attach families (placement 2026-12-18): wrapper-built
     # meshes cull 62 m standard / 40 m Lite; roots never StaticBatch-merge.

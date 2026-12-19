@@ -91,6 +91,14 @@ func populate(lite:bool)->void:
 					var antenna:=P.box(a,Vector3(side*.07,.18,.23),Vector3(.025,.12,.025),accent)
 					antenna.rotation.z=side*.3
 					antenna.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Critters are <0.4 m and only animate within 25 m of the viewer
+	# (_process gate), so range-cull every part well past legibility:
+	# 48 m standard / 32 m Lite (+6 margin), shadow already off.
+	# Named script root is never StaticBatch-merged, so the range
+	# cannot block batching (settlement attach precedent, #252).
+	for m in find_children("*","MeshInstance3D",true,false):
+		m.visibility_range_end=32.0 if lite else 48.0
+		m.visibility_range_end_margin=6.0
 
 static func position_at(id:String,index:int,seconds:float,reduced:bool)->Vector3:
 	var origin:Vector3=ORIGINS[id][index]
