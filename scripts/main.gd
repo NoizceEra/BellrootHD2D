@@ -593,7 +593,7 @@ func _tower() -> void:
 	for z in [0.5, 1.2, 1.9]:
 		_piece(shut, Vector3(42, 0.7, z), Vector3(0.18, 1.4, 0.18), mats.wood)
 	_gate("tower", Vector3(42, 0.7, 1.2), Vector3(0.9, 1.4, 2.0), open, shut)
-	_prop(preload("res://art/models/bell_tower.glb"), Vector3(55, 0, -7))
+	_prop(preload("res://art/models/bell_tower.glb"), Vector3(55, 0, -7), 1.0, 0.0, true)
 	_collider(Vector3(55, 1, -7), Vector3(3.8, 2, 3.0))
 	_light(Vector3(55, 2.4, -4.8), Color("ff8a30"), 2.6, 8.0, false)
 	for at in [Vector3(46, 0, -9), Vector3(46, 0, 8), Vector3(62, 0, -9), Vector3(62, 0, 8)]:
@@ -688,8 +688,23 @@ func _lamp(pos: Vector3, shadows := true) -> void:
 	lamps.append(_light(pos + Vector3(0, 2.3, 0.25), Color("ffb45e"), 2.2, 6.0, shadows))
 
 ## Models built by tools/build_art.py and build_bellroot.py in Blender.
-func _prop(scene: PackedScene, pos: Vector3, scale_by := 1.0, yaw := 0.0) -> Node3D:
-	var n: Node3D = scene.instantiate()
+## Static props join into one mesh per material (fruit_tree 75 nodes -> 7
+## surfaces) and range-cull at 58 m like kit landmarks; far=true keeps a
+## skyline piece (bell tower) drawing at any distance. Scenes the join
+## refuses instantiate exactly as before.
+func _prop(scene: PackedScene, pos: Vector3, scale_by := 1.0, yaw := 0.0, far := false) -> Node3D:
+	var merged := StaticBatch.merged_prop_mesh(scene)
+	var n: Node3D
+	if merged != null:
+		n = Node3D.new()
+		var mi := MeshInstance3D.new()
+		mi.mesh = merged
+		if not far:
+			mi.visibility_range_end = 58.0
+			mi.visibility_range_end_margin = 6.0
+		n.add_child(mi)
+	else:
+		n = scene.instantiate()
 	n.position = pos
 	n.scale = Vector3.ONE * scale_by
 	n.rotation.y = yaw

@@ -1,0 +1,99 @@
+extends SceneTree
+## QA draw-call spot census: boot the real world, stand at a --shot spot,
+## and break the visible GeometryInstance3D population down by family,
+## distance band, shadow mode and visibility-range cull. Runtime draw
+## calls (main.gd --shot print) say HOW MANY; this says WHO, so a cull /
+## batching slice targets the dominant family instead of guessing.
+## Usage: godot --headless --path . -s tools/draw_spot_census.gd -- --orchard
+const Main := preload("res://main.tscn")
+const SPOTS := {
+	"--orchard": Vector3(20, 0, 1.5), "--roots": Vector3(20, 0, 34.5),
+	"--fogwood": Vector3(30, 0, -34), "--village": Vector3(0.6, 0, 2.2),
+}
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _family(node: Node, world: Node) -> String:
+	var n := node.get_parent()
+	while n != null and n != world:
+		if n.get_script() != null:
+			return str(n.get_script().resource_path).get_file()
+		if not str(n.name).begins_with("@"):
+			return str(n.name)
+		n = n.get_parent()
+	return "(world root)"
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var spot := Vector3(20, 0, 1.5)
+	var label := "--orchard"
+	for flag in SPOTS:
+		if flag in args:
+			spot = SPOTS[flag]
+			label = flag
+	var qa := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
+	var world: Node = Main.instantiate()
+	root.add_child(world)
+	await process_frame
+	var game: Node = world.game
+	if not qa.is_empty():
+		game.save_path = qa.path_join("draw_census.json")
+	game.new_game("bellstaff")
+	game.started = true
+	game.hud.close_menus()
+	world.player.global_position = spot
+	game.update_world()
+	for i in 30:
+		await process_frame
+	world.world_stream.update(spot, true)
+	for i in 10:
+		await process_frame
+	var cam: Camera3D = world.get_viewport().get_camera_3d()
+	if cam != null:
+		# Headless has no live follow-cam; park it at the authored offset.
+		cam.global_position = spot + Vector3(0, 9.5, 17.0)
+		cam.look_at(spot + Vector3(0, 1.0, 0))
+	var by_family := {}
+	var by_band := {}
+	var total := 0
+	var surfaces := 0
+	var in_frustum := 0
+	var frustum_surfaces := 0
+	var stack: Array = [world]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		for child in node.get_children():
+			stack.append(child)
+		if not node is GeometryInstance3D or not (node as Node3D).visible:
+			continue
+		var gi := node as GeometryInstance3D
+		if not gi.is_visible_in_tree():
+			continue
+		var surf := 1
+		if gi is MeshInstance3D and (gi as MeshInstance3D).mesh != null:
+			surf = (gi as MeshInstance3D).mesh.get_surface_count()
+		total += 1
+		surfaces += surf
+		var dist := Vector2(gi.global_position.x - spot.x, gi.global_position.z - spot.z).length()
+		var band := "<30m" if dist < 30.0 else ("30-58m" if dist < 58.0 else ("58-82m" if dist < 82.0 else ">82m"))
+		var culled := gi.visibility_range_end > 0.0 and dist > gi.visibility_range_end + gi.visibility_range_end_margin
+		var key := band + (" culled" if culled else " drawn")
+		by_band[key] = int(by_band.get(key, 0)) + surf
+		if cam != null and cam.is_position_in_frustum(gi.global_position) and not culled:
+			in_frustum += 1
+			frustum_surfaces += surf
+			var fam := _family(gi, world) + " [" + gi.get_class() + "]"
+			by_family[fam] = int(by_family.get(fam, 0)) + surf
+	print("DRAW CENSUS ", label, " spot=", spot)
+	print("geometry instances visible-in-tree=", total, " surfaces=", surfaces)
+	print("in-frustum unculled instances=", in_frustum, " surfaces=", frustum_surfaces)
+	var bands := by_band.keys()
+	bands.sort()
+	for b in bands:
+		print("  band ", b, " surfaces=", by_band[b])
+	var fams := by_family.keys()
+	fams.sort_custom(func(a: String, b: String) -> bool: return int(by_family[a]) > int(by_family[b]))
+	for f in fams.slice(0, 25):
+		print("  family ", f, " frustum_surfaces=", by_family[f])
+	quit(0)
