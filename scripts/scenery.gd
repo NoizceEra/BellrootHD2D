@@ -476,6 +476,7 @@ func _roots() -> void:
 	for p in [[-15, 31, 2.6], [4, 44, 3.2], [31, 45, 2.4], [44, 28, 3.0], [68, 33, 2.6], [-2, 29, 1.8]]:
 		pond(Vector3(p[0], 0, p[1]), p[2])
 	_weeping_roots_batch2()
+	_weeping_roots_batch3()
 	grove("willow", 22, area, 0.75, 1.15, 0.8)
 	grove("shroom_violet", 16, area, 0.7, 1.5, 0.7)
 	grove("shroom_teal", 14, area, 0.7, 1.4, 0.7)
@@ -548,6 +549,41 @@ func _weeping_roots_batch2() -> void:
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.45, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
+
+## Weeping Roots batch 3 kit (art/models/weeping_roots_batch3,
+## docs/WEEPING_ROOTS_BATCH3_KIT.md): root-hollow set dressing in
+## the clearings batch 2/story left: tea nook + rat post burrow +
+## signpost on the north side (z 27-32.5, north of the z~36-38
+## road), salamander stones + dew basin + whisper hollow low in
+## the south clearings, lantern row / cushion bench / glowcaps /
+## plank gate / Chorling perch swing on the far south row z 47.5
+## (far enough south to never hide the road). Cross road (x~22),
+## ponds, waystone, gateways, rainwick NPCs, Chorling spots,
+## murmurs, sluice/cache/tablet and story/batch2 props kept clear
+## (>=3.4 m). Placed before the groves so trees/shrooms avoid the
+## props. Colliders on landmarks only (tea nook, shrine, bench,
+## Chorling swing solid; plank gate feet only, walk-through open).
+## Kit landmarks cull at 58 m, shared vertex-colour material,
+## shadow off, no new lights: 12 draw calls only near the region.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const WEEPING_ROOTS_BATCH3_PLAN := [
+	["root_arch_tea_nook", 42.0, 32.5, 1.15, 0.1, 0.9],
+	["salamander_basking_stones", 58.0, 41.0, 1.15, -0.1, 0.0],
+	["rat_post_burrow_mouth", 30.0, 32.5, 1.15, 0.05, 0.0],
+	["hollow_root_lantern_row", 0.0, 47.5, 1.15, 0.0, 0.0],
+	["moss_bell_root_shrine", 48.0, 27.0, 1.15, -0.1, 0.7],
+	["dew_pool_basin", -9.0, 42.5, 1.15, 0.15, 0.0],
+	["root_cushion_bench", 18.0, 47.5, 1.15, -0.1, 0.9],
+	["chorling_root_perch_swing", 56.0, 47.5, 1.15, 0.1, 0.9],
+	["whisper_reed_hollow", -20.5, 40.5, 1.1, 0.1, 0.0],
+	["bark_signpost_blank", 61.0, 32.5, 1.15, -0.15, 0.0],
+	["glowcap_root_cluster", 8.5, 47.5, 1.15, 0.1, 0.0],
+	["root_bridge_plank_gate", 47.0, 47.5, 1.15, 0.0, -1.0],
+]
+
+func _weeping_roots_batch3() -> void:
+	_place_plan("weeping_roots_batch3", WEEPING_ROOTS_BATCH3_PLAN)
 
 ## Fogwood batch 3 kit (art/models/fogwood_batch3, docs/FOGWOOD_BATCH3_KIT.md):
 ## cozy fog/pond/frog dressing complementing wave1/wave2. Tall pieces
