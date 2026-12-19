@@ -151,3 +151,116 @@ test("grace expiry promotes leader; clean leave and no-grace create no seat",()=
  assert.equal(parties.partyCount(),0);
  assert.equal(parties.heldSeatFor("b"),null);
 });
+
+test("party kick is leader-only, notifies the kicked peer and updates roster",()=>{
+ let now=800000;const events=[],peers=new Map();
+ const mk=id=>{const p={id,name:id.toUpperCase(),joined:true,x:0,z:0},ws={};peers.set(ws,p);return{ws,p}};
+ const a=mk("a"),b=mk("b"),c=mk("c"),d=mk("d");
+ const parties=createWorldParties({peers,send:(ws,msg)=>events.push({ws,msg}),near:()=>true,clock:()=>now});
+ const inviteTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite").at(-1).msg;
+ const lastState=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_state").at(-1).msg;
+ const lastCode=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="error").at(-1)?.msg.code;
+ const join=(from,to)=>{now+=3000;parties.handle(from.ws,from.p,{type:"party_invite",target_id:to.p.id});
+  parties.handle(to.ws,to.p,{type:"party_accept",invite_id:inviteTo(to.ws).invite_id})};
+ join(a,b);join(a,c);
+ // Non-leader, self-kick and non-member target all refuse identically.
+ parties.handle(b.ws,b.p,{type:"party_kick",target_id:"c"});
+ assert.equal(lastCode(b.ws),"party_kick_unavailable");
+ parties.handle(a.ws,a.p,{type:"party_kick",target_id:"a"});
+ assert.equal(lastCode(a.ws),"party_kick_unavailable");
+ parties.handle(a.ws,a.p,{type:"party_kick",target_id:"d"});
+ assert.equal(lastCode(a.ws),"party_kick_unavailable");
+ parties.handle(d.ws,d.p,{type:"party_kick",target_id:"b"});
+ assert.equal(lastCode(d.ws),"party_kick_unavailable");
+ assert.deepEqual(lastState(a.ws).members.map(m=>m.id),["a","b","c"]);
+ // Leader kick: kicked peer is told, detached, and the roster updates.
+ parties.handle(a.ws,a.p,{type:"party_kick",target_id:"b"});
+ const kicked=events.find(ev=>ev.ws===b.ws&&ev.msg.type==="party_kicked");
+ assert.ok(kicked);assert.equal(kicked.msg.by,"a");assert.equal(kicked.msg.name,"A");
+ assert.equal(b.p.partyId,null);
+ assert.deepEqual(lastState(a.ws).members.map(m=>m.id),["a","c"]);
+ assert.deepEqual(lastState(c.ws).members.map(m=>m.id),["a","c"]);
+ assert.equal(events.filter(ev=>ev.ws===a.ws&&ev.msg.type==="party_kick_sent").at(-1).msg.name,"B");
+ // A kicked peer can be re-invited and rejoin normally.
+ join(a,b);assert.equal(b.p.partyId,a.p.partyId);
+ assert.deepEqual(lastState(a.ws).members.map(m=>m.id),["a","c","b"]);
+});
+test("acting leader kicks; kicking an away seat drops it for good",()=>{
+ let now=1000000;const events=[],peers=new Map();
+ const mk=id=>{const p={id,name:id.toUpperCase(),joined:true,x:0,z:0},ws={};peers.set(ws,p);return{ws,p}};
+ const a=mk("a"),b=mk("b"),c=mk("c"),d=mk("d");
+ const parties=createWorldParties({peers,send:(ws,msg)=>events.push({ws,msg}),near:()=>true,clock:()=>now});
+ const inviteTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite").at(-1).msg;
+ const lastState=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_state").at(-1).msg;
+ const join=(from,to)=>{now+=3000;parties.handle(from.ws,from.p,{type:"party_invite",target_id:to.p.id});
+  parties.handle(to.ws,to.p,{type:"party_accept",invite_id:inviteTo(to.ws).invite_id})};
+ join(a,b);join(a,c);
+ // Leader away: acting leader b may kick online member c.
+ peers.delete(a.ws);parties.onDisconnect(a.ws,a.p);
+ now+=3000;parties.handle(b.ws,b.p,{type:"party_invite",target_id:"d"});
+ const staleInvite=inviteTo(d.ws).invite_id;
+ parties.handle(b.ws,b.p,{type:"party_kick",target_id:"c"});
+ assert.equal(c.p.partyId,null);
+ assert.ok(events.some(ev=>ev.ws===c.ws&&ev.msg.type==="party_kicked"&&ev.msg.by==="b"));
+ assert.deepEqual(lastState(b.ws).members.map(m=>[m.id,m.online]),[["a",false],["b",true]]);
+ // Original leader returns and kicks b: b's pending invite to d dies too,
+ // so d cannot accept into a resurrected party with the kicked sender.
+ const a2={id:"a",name:"A",joined:true,x:0,z:0},a2ws={};peers.set(a2ws,a2);
+ assert.ok(parties.restore(a2ws,a2));
+ parties.handle(a2ws,a2,{type:"party_kick",target_id:"b"});
+ parties.handle(d.ws,d.p,{type:"party_accept",invite_id:staleInvite});
+ assert.equal(events.filter(ev=>ev.ws===d.ws&&ev.msg.type==="error").at(-1).msg.code,"invalid_party_invite");
+ assert.equal(d.p.partyId,undefined);
+ // Away-member kick: c rejoins, drops, and the leader kicks the held seat;
+ // reconnecting afterwards restores nothing.
+ join({ws:a2ws,p:a2},c);
+ peers.delete(c.ws);parties.onDisconnect(c.ws,c.p);
+ assert.ok(parties.heldSeatFor("c"));
+ parties.handle(a2ws,a2,{type:"party_kick",target_id:"c"});
+ assert.equal(parties.heldSeatFor("c"),null);
+ assert.deepEqual(lastState(a2ws).members.map(m=>m.id),["a"]);
+ const c2={id:"c",name:"C",joined:true,x:0,z:0},c2ws={};peers.set(c2ws,c2);
+ assert.equal(parties.restore(c2ws,c2),null);
+ assert.equal(c2.partyId,undefined);
+});
+test("invite decline frees the anti-spam slot and notifies the inviter",()=>{
+ let now=1200000;const events=[],peers=new Map();
+ const mk=id=>{const p={id,name:id.toUpperCase(),joined:true,x:0,z:0},ws={};peers.set(ws,p);return{ws,p}};
+ const a=mk("a"),b=mk("b"),c=mk("c"),d=mk("d"),e=mk("e");
+ const parties=createWorldParties({peers,send:(ws,msg)=>events.push({ws,msg}),near:()=>true,clock:()=>now});
+ const invitesTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite");
+ const declinedTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite_declined");
+ const lastCode=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="error").at(-1)?.msg.code;
+ // Solo inviter fills all 3 pending slots; a 4th invite is busy.
+ for(const t of [b,c,d]){now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:t.p.id})}
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"e"});
+ assert.equal(lastCode(a.ws),"party_invites_busy");
+ // Decline notifies the inviter and frees both the slot and the dedupe:
+ // the same target can be re-invited at once (after the 3s cooldown).
+ parties.handle(b.ws,b.p,{type:"party_decline",invite_id:invitesTo(b.ws)[0].msg.invite_id});
+ assert.equal(declinedTo(a.ws).length,1);
+ assert.equal(declinedTo(a.ws)[0].msg.by,"b");assert.equal(declinedTo(a.ws)[0].msg.name,"B");
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"b"});
+ assert.equal(invitesTo(b.ws).length,2);
+ // Declining again frees a slot for a different target immediately,
+ // without waiting out the 30s TTL.
+ parties.handle(b.ws,b.p,{type:"party_decline",invite_id:invitesTo(b.ws)[1].msg.invite_id});
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"e"});
+ assert.equal(invitesTo(e.ws).length,1);
+ // Stale re-decline and foreign decline are harmless refusals: no extra
+ // notice, and the real invitee's invite still accepts.
+ parties.handle(b.ws,b.p,{type:"party_decline",invite_id:invitesTo(b.ws)[1].msg.invite_id});
+ assert.equal(lastCode(b.ws),"invalid_party_invite");
+ assert.equal(declinedTo(a.ws).length,2);
+ parties.handle(d.ws,d.p,{type:"party_decline",invite_id:invitesTo(c.ws)[0].msg.invite_id});
+ assert.equal(lastCode(d.ws),"invalid_party_invite");
+ parties.handle(c.ws,c.p,{type:"party_accept",invite_id:invitesTo(c.ws)[0].msg.invite_id});
+ assert.equal(c.p.partyId,a.p.partyId);
+ // Expired invite decline: refused, inviter not notified.
+ const s=mk("s"),t=mk("t");
+ parties.handle(s.ws,s.p,{type:"party_invite",target_id:"t"});
+ now+=31000;
+ parties.handle(t.ws,t.p,{type:"party_decline",invite_id:invitesTo(t.ws)[0].msg.invite_id});
+ assert.equal(lastCode(t.ws),"invalid_party_invite");
+ assert.equal(declinedTo(s.ws).length,0);
+});

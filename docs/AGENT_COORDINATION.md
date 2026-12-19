@@ -919,3 +919,22 @@ never switched to homes before the housing checks. UI is intended
 and asserts semantic rows (Fern incoming + Accept signal, Root Guild /
 Moss member rows, Place A housing) — stronger than the old count check,
 no assertion dropped. Known-red count back to 0 for this smoke.
+
+## Multiplayer party kick + invite decline 2026-12-19 (mp/party-kick-decline-0215)
+Ember-cover slice (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer). Server-authoritative, additive protocol, no save change:
+only the effective leader may party_kick (acting leader while the original
+is away, same rule as invites; one party_kick_unavailable refusal for
+non-leader/self/non-member so probing reveals nothing). Kicked peer gets
+party_kicked + detachment, roster rebroadcasts, leader gets party_kick_sent;
+kicking an away member drops the held seat (no restore on reconnect), and
+pending invites touching the kicked peer are purged. party_decline deletes
+the invite at once — anti-spam slot + dedupe freed immediately, inviter gets
+party_invite_declined; stale/foreign/expired declines refuse like stale
+accepts and never touch another peer's invite. Kick is dungeon-locked like
+leave; decline is not (no composition change). Client: /decline, /kick Name
+(resolves the stored party_state roster, away members included), friendly
+notices. Tests: node party files 18/0 (world_parties 8 incl. 3 new,
+chat/integration/reward-proximity; integration adds real-WS decline+kick),
+party_invite_smoke 22/0, check-only clean on touched .gd.
+Next multiplayer: chat duplicate suppression; two-browser after Vercel quota.
