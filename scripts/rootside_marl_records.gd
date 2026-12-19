@@ -6,8 +6,11 @@ extends RefCounted
 ## to survive when roads don't. They disagree, fondly, and both are
 ## partly right; the player witnesses and carries a page each way
 ## rather than picking a winner. Ends with Marl's ask-to-walk
-## promise (Orra #81 / Rook #95 pattern): the party slot is backlog
-## #46, so no party mechanics here. Gated on the lift descent (#33);
+## promise (Orra #81 / Rook #95 pattern): the mechanical
+## recruitment it promised now lives in data.gd COMPANIONS
+## (backlog #50 — Marl waits east of the hearth once PROMISED is
+## set, one party-of-two slot, swaps with Orra/Rook/Rowan).
+## Gated on the lift descent (#33);
 ## works whether or not Rook was met in Chapter III, so nothing
 ## soft-locks. No reward, ends on a light, no mystery answered —
 ## who lights the lamps stays unasked-and-unanswered. State only in

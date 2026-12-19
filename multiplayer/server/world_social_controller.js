@@ -1,7 +1,7 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
 const {sanitizeMessage}=require("./world_social");
-function createSocialController({repository,everyone,send,clock=Date.now}){
+function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
@@ -31,7 +31,7 @@ function createSocialController({repository,everyone,send,clock=Date.now}){
     if(clock()-(p.lastChatAt||0)<1800)throw Error("chat_cooldown");
     const recipients=await social.guildRecipients(p.accountId);if(everyone.get(ws)!==p)return true;p.lastChatAt=clock();
     for(const id of recipients){
-     const entry=online(id);if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id))send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:clock()});
+     const entry=online(id);if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(p.accountId&&(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId))))send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:clock()});
     }return true;
    }
    const {action}=msg;
@@ -64,6 +64,7 @@ function createSocialController({repository,everyone,send,clock=Date.now}){
     return true;
    }
    await social.mutate(p.accountId,action,msg);
+   if(onMutate)onMutate(p,action);
    await snapshot(ws,p);
    send(ws,{type:"social_notice",notice:"Social records updated."});
   }catch(e){error(ws,/^(social_|guild_|invalid_chat$|chat_cooldown$)/.test(e.message)?e.message:"social_storage_unavailable")}

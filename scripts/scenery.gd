@@ -375,9 +375,10 @@ func _forest_rim() -> void:
 
 ## Home: blossom, flower beds, lantern strings and a mill pond.
 func _chimecross() -> void:
-	# Wren epilogue first: its spots are remembered so the groves
-	# below scatter around the placed props instead of through them.
+	# Wren epilogue + homecoming first: their spots are remembered
+	# so the groves below scatter around the placed props.
 	_chimecross_wren_epilogue()
+	_four_bells_homecoming()
 	var area := Rect2(-23, -24, 29, 48)
 	grove("blossom_tree", 16, Rect2(-23, -24, 28, 12), 0.8, 1.15, 0.7)
 	grove("blossom_tree", 9, Rect2(-23, 5, 13, 19), 0.7, 1.0, 0.7)
@@ -719,6 +720,60 @@ func _chimecross_picture_book() -> void:
 	for row in PICTURE_BOOK_PLAN:
 		landmark("picture_book/" + row[0], Vector3(row[1], 0, row[2]),
 			row[3], row[4], row[5])
+
+## Four Bells Homecoming kit (art/models/four_bells_homecoming,
+## docs/FOUR_BELLS_HOMECOMING_KIT.md): Chapter V finale dressing for
+## Chimecross (no dedicated homecoming region; Elder Wren's homecoming
+## return is the village square). The walled village is full (market
+## green, houses, NPC routes), so the celebration green sits just
+## outside the Roots Gate on the south-west grass west of the mill
+## pond: chorus risers on the north row facing south over the four
+## bell stands centrepiece, welcome stepping stones on the arrival
+## grass from the south gate (the wren_epilogue garden nook #212
+## holds the grass south of the green). Garland arch straddles
+## the west cobble arrival path inside the Westbank Gate (feet
+## colliders only, walk-through open), bell-polishing bench on the
+## west side, blank banner poles framing the square's north side
+## (feet only), memory ribbon tree + root-heart planter as quiet
+## corners in the north garden, open Chorling chorus perch outside
+## the north wall. Market/picture-book props, pond, sluice, gates,
+## houses, NPC routes, spawn/waystone/Wren, garden wall, Flourpuff
+## pocket and story props kept clear. Colliders on landmarks only
+## (arch/banner feet, bell stands, risers). Kit landmarks cull at
+## 58 m, shared vertex-colour material, shadow off, no new lights:
+## 12 draw calls only near the village (C04.7/C04.8).
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const FOUR_BELLS_HOMECOMING_PLAN := [
+	["chorus_risers_ribbons", -20.3, 16.5, 1.2, 0.0, 1.6],
+	["four_bell_stands_blank", -20.6, 19.9, 1.25, 0.0, 1.4],
+	["welcome_stepping_stones", -15.2, 15.9, 1.15, 0.1, 0.0],
+	["feast_long_table", -11.3, -22.9, 1.15, 0.0, 0.0],
+	["dawn_lantern_ring", 2.8, -10.8, 1.15, 0.0, 0.0],
+	["lantern_choir_perch", -18.9, 4.8, 1.15, 0.1, 0.0],
+	["homecoming_garland_arch", -17.5, 1.2, 1.2, 0.0, -1.0],
+	["bell_polishing_bench", -16.2, -4.2, 1.15, 0.1, 0.0],
+	["blank_banner_poles", -1.2, -13.8, 1.2, 0.0, -1.0],
+	["memory_ribbon_tree", -19.0, -22.6, 1.2, 0.0, 0.0],
+	["root_heart_planter", -6.0, -22.8, 1.15, 0.0, 0.0],
+	["chorling_chorus_perch", -1.5, -17.9, 1.15, -0.1, 0.0],
+]
+
+func _four_bells_homecoming() -> void:
+	for row in FOUR_BELLS_HOMECOMING_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("four_bells_homecoming/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Arch / banner poles: colliders on the feet only;
+			# the walk-through / square stays open.
+			var feet: float = 1.45 if row[0] == \
+					"homecoming_garland_arch" else 1.7
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * feet, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
 
 
 ## Wren Epilogue kit (art/models/wren_epilogue, docs/WREN_EPILOGUE_KIT.md):

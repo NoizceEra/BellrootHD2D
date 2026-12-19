@@ -4,10 +4,9 @@
 for the Chapter V finale / homecoming: the four bells rung plain and
 blank, a chorus gathered, a feast laid, and lanterns lit at dawn.
 Built by the Bellroot Asset Foundry (Ember assets lane, owner blanket
-authority 2026-12-18). Ships UNPLACED: placement in
-`scripts/scenery.gd` is the foundry coordinator's serialized step (no
-scenery edits in this change, per C04.8 — no new decoration raising
-village draw calls until placed deliberately). Not owner art approval.
+authority 2026-12-18). PLACED 2026-12-18 (Ember assets lane) in
+Chimecross via `scripts/scenery.gd` FOUR_BELLS_HOMECOMING_PLAN (see
+Placement below). Not owner art approval.
 
 ## Lore / use served
 - `four_bell_stands_blank`: four plain small homecoming bells on
@@ -68,14 +67,30 @@ one material each, so 12 draw calls if all placed once — placement is
 the coordinator's call under C04.7/C04.8; unplaced = 0 added draw calls).
 
 `art/models/four_bells_homecoming/MANIFEST.json` is authoritative.
-Placement guidance for the coordinator (Chapter V homecoming):
-garland arch + stepping stones on the arrival path; four bell stands
-as the centrepiece with chorus risers facing them; banner poles and
-lantern ring framing the green; feast table and polishing bench to
-the sides; memory ribbon tree and root-heart planter as quiet corners;
-both Chorling perches near the chorus but out of the walkway. Keep
-roads and the camera line clear, colliders on landmarks only (arch
-posts, bell stands, risers, banner poles), scale 1.1-1.3.
+## Placement (2026-12-18, Ember assets lane)
+No dedicated homecoming region exists (Elder Wren's homecoming return
+is the Chimecross square) and the walled village is full (market
+green, houses, NPC routes), so the celebration green sits just
+outside the Roots Gate on the south-west grass west of the mill pond:
+chorus risers north row facing south over the four bell stands
+centrepiece, welcome stepping stones on the arrival grass (the
+wren_epilogue garden nook holds the grass south of the green).
+Garland arch straddles the west cobble arrival path inside the
+Westbank Gate (feet colliders only), open lantern choir perch west
+of the square near the arch, bell-polishing bench west side, feast
+table in the north garden, blank banner poles + dawn lantern ring
+framing the square's north side (banner feet only), memory ribbon
+tree + root-heart planter quiet corners in the north garden, open
+Chorling chorus perch outside the north wall. Market/picture-book
+props, pond, sluice, gates, houses, NPC routes, spawn/waystone/Wren,
+garden wall and Flourpuff pocket kept clear; colliders on landmarks
+only (arch/banner feet, bell stands, risers), scale 1.15-1.25.
+Kit landmarks cull at 58 m, shared vertex-colour material, shadow
+off, no new lights: 12 draw calls only near the village
+(C04.7/C04.8). Kit audit 497/545 -> 509/545 (93%); remaining
+unplaced open_sky_bridge/vfx/fogwood_batch3. Inside 83/83.
+Placement smoke 837/0 (`tools/four_bells_homecoming_placement_smoke.gd`),
+shot `tools/four_bells_homecoming_shot.gd`.
 
 ## Verification
 `tools/four_bells_homecoming_assets_smoke.gd` loads every GLB in the

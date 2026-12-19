@@ -43,10 +43,8 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: wardrobe, vfx,
-  four_bells_homecoming (#116),
-  open_sky_bridge (#129, 12 props unplaced),
-  wren_epilogue (#140, 12 props unplaced).
+- Placement queue: vfx, fogwood_batch3,
+  open_sky_bridge (#129, 12 props unplaced).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
@@ -90,17 +88,24 @@ early; merge on green (selftest 0 failures); delete merged branches.
   bellkeeper_cottage Chorling cloak perch + glove tree, brewery
   apron rail + mitten basket, mill belt table + shawl frame;
   room-streamed, smoke 292/0).
+  four_bells_homecoming placed (12 props in Chimecross: SW
+  celebration green outside Roots Gate west of mill pond with
+  chorus risers/bell stands centrepiece/stepping stones, garland
+  arch over west arrival path, lantern choir perch + polishing
+  bench west, feast table north garden, banner poles + lantern
+  ring north square, memory tree + root-heart north garden quiet
+  corners, Chorling chorus perch outside north wall; clear of
+  wren_epilogue nook #212; smoke 837/0).
   fogwood_batch3 placed (12 props in Fogwood: north tall
   row dew gate/reading nook/spore cluster/moss bell arch/
   mist frame/open Chorling perch, south low row puddle
   basin/signpost/tea table/frog choir/reeds/buoy post;
   roads/pond/wave1/wave2 clear, feet-only arch colliders,
-  no new lights).
-  Kit audit 2026-12-18: 509/545 props placed (93%, after
-  fogwood_batch3; 497/545 before). Remaining unplaced kits
-  (12 each): four_bells_homecoming, open_sky_bridge, vfx.
-  Next placement: four_bells_homecoming (claimed in-flight
-  2026-12-18 evening) or open_sky_bridge,
+  no new lights; smoke 573/0).
+  Kit audit 2026-12-18: 521/545 props placed (96%, after
+  fogwood_batch3 + four_bells_homecoming #222).
+  Remaining unplaced kits (12 each): open_sky_bridge, vfx.
+  Next placement: open_sky_bridge,
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
@@ -273,13 +278,35 @@ early; merge on green (selftest 0 failures); delete merged branches.
   bellroot.fun release 2026.12.13-rc.1 world_endpoint="") — reconnect is
   the QA lane's ember/qa-c02-web-flip-20261218 claim; server side is ready
   for it. Two-browser acceptance still open until that flip lands+deploys.
-- Next: recipient-side persistent block in world_social (blockedAccounts is
-  currently applied sender-side for world/nearby/party) + account-keyed
-  durable mute; then same proximity/recency gate for living-world mob and
-  Colossus boss-bridge payouts; recipe discovery + crafting transactions
-  (M33 plan); exploration/mystery rewards. Full-world multiplayer,
-  production accounts/DB and two-browser acceptance remain open — local
-  tests are not production readiness.
+- Load slice 2026-12-18 (ember/multiplayer-transport-dedupe-20261218):
+  movement dedupe (idle 2.5s resync now free), congestion-retain batch,
+  movement/critical byte counters -> ops_metrics, negotiated
+  permessage-deflate threshold 256 level 1 both sockets (~-58% on a
+  29-entry batch; verify negotiation in two-browser test). Measured
+  worst case 30 clients all-visible all-moving 10Hz: ~140KB/s aggregate
+  pre-deflate (~4.7KB/s/client); idle ~0 after first delivery. Free
+  Render stays until consistent players: paid/scale triggers = sustained
+  >20 concurrent, slow_disconnects>0 regularly, or movement_bytes
+  >1MB/s sustained. QA c02 flip still owns client auto-connect;
+  two-browser acceptance after it lands+deploys. Live /health 19:26 MST
+  still commit 6c26b0f2 (deploy behind main). Then recipient-side block.
+- Moderation slice 2026-12-18 (ember/multiplayer-recipient-block-20261218):
+  chat block is now directional recipient-side for world/nearby/party/guild
+  + history (blocker stops receiving the blocked account; blocker is not
+  silenced for others, blocked party is not signalled; party invite/trade
+  stay mutual). Per-peer blockedAccounts/mutedAccounts cached at
+  join/character-select, refreshed on block/unblock, so delivery has no
+  per-message DB query and no sender-lookup fail-open. Account-keyed
+  durable mute via schema 012_social_mutes (NOT applied to production;
+  server probes and degrades to session mute until it is, with the usual
+  backup/restricted-role checks). Cache staleness bound: a block created
+  from another session while the blocker is online here applies at next
+  join/refresh.
+- Next: same proximity/recency gate for living-world mob and Colossus
+  boss-bridge payouts; recipe discovery + crafting transactions (M33
+  plan); exploration/mystery rewards. Full-world multiplayer, production
+  accounts/DB and two-browser acceptance remain open — local tests are not
+  production readiness.
 
 ## Retro 2026-12-18 (self-recursion lane, main through #204)
 Snapshot: 149 PRs merged since 2026-12-18 00:00 MST (all agents);
@@ -314,3 +341,19 @@ now a checklist, not advice. Before building any slice:
 Godot gates: warm .godot cache, isolated HOME, flock
 /tmp/bellroot-godot.lock, re-run once before calling a timing
 FAIL real; never `git stash -u` in a lane worktree (sidecars).
+
+## C02 flip 2026-12-18 (QA lane, owner directive "FLIP IT")
+Chapters IV-V campaign is ON for web via
+scripts/underroot/campaign_policy.gd (campaign_enabled/routes/plains/
+art/deep_combat predicates: web=true, native=exact legacy QA flags).
+Charter accept + Underroot routes + Plains/Windgrass/exterior + deep
+foes + persistence/navigator/plains-watch all live solo on web; shared
+presence still blocks campaign travel while connected, and save/load
+retention is keyed to policy+eligibility so connecting cannot strip
+progress. Old web saves hold no campaign keys (clean charter start);
+expedition snapshot only written once charter accepted (save_store
+contract). Dripglass stays regional-exclusive-preview QA-optional.
+art/underroot already shipped; no export preset change. Deploy =
+[deploy] in squash subject (Vercel bellroot-hd2d -> www.bellroot.fun);
+rollback = promote previous deployment (2026.12.13-rc.1 @ 1dd743ad)
+or revert + [deploy].

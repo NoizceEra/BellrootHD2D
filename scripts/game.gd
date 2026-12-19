@@ -492,9 +492,17 @@ func select_chorling(id: String) -> bool:
 func living_service_allowed(npc:String)->bool:
 	return started and player.alive and not in_combat() and not dungeon.inside() and not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())) and player.global_position.distance_to(town.npc_position(npc))<=3.0
 
-## Native isolated preview only; never grant travel or shared progression.
+## Campaign session gate (C02 flip 2026-12-18): on web the Ch IV-V campaign
+## is live for solo play; native keeps the isolated QA preview exactly.
+## Never grant travel or progression while shared presence is active.
 func underroot_charter_preview()->bool:
-	if OS.has_feature("web") or not "--qa-underroot-charter" in OS.get_cmdline_user_args():return false
+	if OS.has_feature("web"):
+		# Live campaign: shared presence may be auto-connected on the
+		# surface; entering IV/V regions suspends it via the existing
+		# solo-region/map-change close in world_presence, and progress
+		# retention never depends on connection state.
+		return not (is_instance_valid(shared_presence) and shared_presence.qa_expedition)
+	if not "--qa-underroot-charter" in OS.get_cmdline_user_args():return false
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):return false
 	# Exact isolated save filename; never write this experimental state into a normal save.
@@ -611,7 +619,8 @@ const ACT=preload("res://scripts/underroot/next_act.gd")
 const ROADS=preload("res://scripts/underroot/roads.gd")
 var navigator:=preload("res://scripts/underroot/navigator.gd").new()
 func navigator_enabled()->bool:
-	return "--qa-underroot-navigator" in OS.get_cmdline_user_args() and underroot_route_allowed() and ROADS.ready(flags.get("underroot_act",{}),flags.get("underroot_unaa",{}))
+	if not OS.has_feature("web") and not "--qa-underroot-navigator" in OS.get_cmdline_user_args():return false
+	return underroot_route_allowed() and ROADS.ready(flags.get("underroot_act",{}),flags.get("underroot_unaa",{}))
 func navigator_zone()->String:
 	if not started or not is_instance_valid(player) or not player.alive or dungeon.inside() or Interiors.at(player.global_position)!="":return ""
 	var id:String=world.region_stream.destination(player.global_position)
@@ -677,7 +686,7 @@ func vault_choice_allowed()->bool:
 func vault_advance(step:String)->bool:
 	var site:=vault_site()
 	if site=="" or (step!=site and not (site=="custodian" and step in ACT.CHOICES)):return false
-	if "--qa-underroot-deep-combat" in OS.get_cmdline_user_args() and step in ["listen","relay","custodian"]:
+	if preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled() and step in ["listen","relay","custodian"]:
 		var required:=ACT.encounter(vault_stage())
 		if required!="" and not deep_progress.defeated.has(required):return false
 	var proposed:=ACT.propose(flags.get("underroot_act",{}),step,flags.get("underroot_unaa",{}))
@@ -713,7 +722,7 @@ func vault_interact()->void:
 			"custodian":hud.windows.open("unaa_preserve")
 	else:
 		var encounter:=ACT.encounter(vault_stage())
-		if "--qa-underroot-deep-combat" in OS.get_cmdline_user_args() and encounter!="" and not deep_progress.defeated.has(encounter):
+		if preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled() and encounter!="" and not deep_progress.defeated.has(encounter):
 			hud.toast("Resolve the chamber encounter first")
 		else:hud.toast(ACT.objective(vault_stage()))
 # Exterior chapter: private native preview; not part of shared Vault protocol.
@@ -1148,7 +1157,24 @@ func underroot_workbench_allowed()->bool:
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 	var id:="underroot_accord"
 	return underroot_route_allowed() and started and player.alive and not in_combat() and routes.at(player.global_position)==id and catalog.site_at(id,player.global_position-routes.CENTERS[id])=="forge" and deep_progress.done.has("lantern_craft")
+## Save/load retention for Ch IV-V progress keys (C02 flip): keyed to the
+## campaign policy + story eligibility in the flags themselves, never to
+## the solo-session gate -- connecting to the shared world (or loading
+## while connected) must not erase campaign progress. Native flagless
+## still strips exactly as before; old web saves hold none of these keys
+## and simply start the charter fresh (no migration).
+func campaign_progress_retained(f:Dictionary)->Dictionary:
+	var on:bool=preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	var plains_on:bool=on and plains.eligible(f)
+	return {"campaign":on,
+		"roads":on and ROADS.ready(f.get("underroot_act",{}),f.get("underroot_unaa",{})),
+		"plains":plains_on,
+		"windgrass":on and load("res://scripts/underroot/windgrass_story.gd").eligible(f),
+		"exterior":on and load("res://scripts/underroot/exterior_story.gd").eligible("briarwood_commons",f),
+		"services":plains_on and plains.first_contact(f)}
 func underroot_persistence_enabled()->bool:
+	if OS.has_feature("web"):return preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()
 	return "--qa-underroot-persistence" in OS.get_cmdline_user_args() and underroot_route_allowed()
 func underroot_checkpoint()->bool:
 	if not underroot_persistence_enabled() or not underroot_workbench_allowed():return false
@@ -1178,7 +1204,7 @@ func dripglass_enabled()->bool:
 	return not OS.has_feature("web") and "--regional-exclusive-preview" in args and "--qa-underroot-deep-combat" in args and underroot_route_allowed() and (ResourceLoader.exists(DRIPGLASS_ART,"Texture2D") or "--qa-dripglass-allow-placeholder" in args)
 func spawn_deep_foes(id:String,group:Node3D)->void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return
-	if not underroot_route_allowed() or not "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():return
+	if not underroot_route_allowed() or not preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled():return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4),"sporeling":Vector3(-14,0,-3),"root_crawler":Vector3(14,0,-4),"lantern_moth":Vector3(2,0,8)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
 	if id==DRIPGLASS_REGION and dripglass_enabled():
@@ -1649,6 +1675,7 @@ const PlainsWatch=preload("res://scripts/underroot/plains_watch.gd")
 var plains_watch_actors:Dictionary={}
 
 func plains_watch_enabled()->bool:
+	if OS.has_feature("web"):return plains_allowed() and not "--regional-exclusive-preview" in OS.get_cmdline_user_args()
 	if not exterior_resume_profile() or not plains_allowed() or "--regional-exclusive-preview" in OS.get_cmdline_user_args():return false
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or save_path.get_base_dir().simplify_path().replace("\\","/")!=scratch.simplify_path().replace("\\","/"):return false
@@ -2921,23 +2948,29 @@ func save_game() -> bool:
 	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
 	var save_flags:Dictionary=flags.duplicate(false)
 	var exterior_camp=load("res://scripts/underroot/exterior_services.gd")
-	var camp:String=exterior_camp.region(player.global_position) if player.alive and exterior_resume_profile() and not dungeon.inside() else ""
+	var camp:String=exterior_camp.region(player.global_position) if player.alive and (exterior_resume_profile() or preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()) and not dungeon.inside() else ""
 	save_flags.erase(exterior_camp.CAMP_KEY)
 	if exterior_camp.camp_valid(camp,flags):save_flags[exterior_camp.CAMP_KEY]=camp
 	save_flags.gear_seen=album
 	save_flags.erase("underroot_expedition")
-	if not navigator_enabled():save_flags.erase("underroot_roads")
-	if not plains_allowed():
+	var kept:=campaign_progress_retained(save_flags)
+	if not kept.roads:save_flags.erase("underroot_roads")
+	if not kept.plains:
 		save_flags.erase("underroot_plains")
 		save_flags.erase(PlainsWatch.KEY)
 		save_flags.erase(Roadwork.KEY)
-	if not windgrass_allowed():save_flags.erase("underroot_windgrass")
-	if not exterior_allowed("briarwood_commons"):save_flags.erase("exterior_expansion")
-	if not exterior_services_allowed():save_flags.erase("exterior_services")
-	if underroot_persistence_enabled():
-		if not deep_progress.consistent():return false
-		save_flags.underroot_expedition=deep_progress.snapshot()
-	if not underroot_charter_preview():
+	if not kept.windgrass:save_flags.erase("underroot_windgrass")
+	if not kept.exterior:save_flags.erase("exterior_expansion")
+	if not kept.services:save_flags.erase("exterior_services")
+	# Snapshot only once the charter exists: save_store rejects an
+	# expedition journal without underroot_charter (pre-charter web saves
+	# must stay loadable).
+	if underroot_persistence_enabled() and preload("res://scripts/underroot/charter.gd").state(save_flags)=="accepted":
+		if deep_progress.consistent():save_flags.underroot_expedition=deep_progress.snapshot()
+		elif not OS.has_feature("web"):return false
+		# Web: an inconsistent expedition journal omits only itself; it
+		# must never block saving the rest of the player's progress.
+	if not kept.campaign:
 		save_flags.erase("underroot_unaa")
 		save_flags.erase("underroot_act")
 	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": save_flags,
@@ -2988,15 +3021,17 @@ func load_game() -> bool:
 		var restored=deep_progress.replay(flags.underroot_expedition)
 		if restored!=null:deep_progress=restored
 	flags.erase("underroot_expedition")
-	if not navigator_enabled():flags.erase("underroot_roads")
-	if not plains_allowed():
+	var kept:=campaign_progress_retained(flags)
+	if kept.campaign:world.region_stream.registry.enable_underroot_preview()
+	if not kept.roads:flags.erase("underroot_roads")
+	if not kept.plains:
 		flags.erase("underroot_plains")
 		flags.erase(PlainsWatch.KEY)
 		flags.erase(Roadwork.KEY)
-	if not windgrass_allowed():flags.erase("underroot_windgrass")
-	if not exterior_allowed("briarwood_commons"):flags.erase("exterior_expansion")
-	if not exterior_services_allowed():flags.erase("exterior_services")
-	if not underroot_charter_preview():
+	if not kept.windgrass:flags.erase("underroot_windgrass")
+	if not kept.exterior:flags.erase("exterior_expansion")
+	if not kept.services:flags.erase("exterior_services")
+	if not kept.campaign:
 		flags.erase("underroot_unaa")
 		flags.erase("underroot_act")
 	flags.murmurs = flags.murmurs.map(func(i): return int(i))      # JSON gives floats
@@ -3047,7 +3082,7 @@ func load_game() -> bool:
 	var services=load("res://scripts/underroot/exterior_services.gd")
 	var camp:Variant=flags.get(services.CAMP_KEY)
 	flags.erase(services.CAMP_KEY)
-	if exterior_resume_profile() and services.camp_valid(camp,flags) and world.region_stream.registry.enable_underroot_preview():
+	if (exterior_resume_profile() or preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()) and services.camp_valid(camp,flags) and world.region_stream.registry.enable_underroot_preview():
 		world.region_stream.ensure(camp)
 		if world.region_stream.live.has(camp):saved_position=services.camp_point(camp)
 	if preload("res://scripts/underroot/routes.gd").at(saved_position)!="":saved_position=Lebellia.RETURN

@@ -4,8 +4,10 @@ extends RefCounted
 ## on the sender-less letters finally gets a name, the Court of Listeners,
 ## and nothing more: who chairs it and what it listens for stay unanswered;
 ## (2) the young owl wayfinder's ask at the archive roost — she offers to
-## walk the roads with you, and the promise is recorded (the party-slot /
-## companion-swap system is backlog #46, so no roster change happens here).
+## walk the roads with you, and the promise is recorded (the mechanical
+## recruitment it promised now lives in data.gd COMPANIONS, backlog #51 —
+## Vega the Starwright waits east of the roost once WAYFINDER is set, one
+## party-of-two slot, swaps with Orra/Rook/Rowan/Marl).
 ## Neither beat gates any road; either order works. No mystery is answered,
 ## nobody is a villain, both beats end on a light. State lives only in
 ## flags.chests string keys; no reward is granted.

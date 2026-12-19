@@ -541,11 +541,13 @@ func _scenery() -> void:
 	var important: Array = [Game.HOME, Game.BOSS_AT, Game.WORKBENCH, Vector3(2.8, 0, -1.4)]
 	for s in Game.SPAWNS:
 		important.append(Vector3(s[1], 0, s[2]))
+	for w in Game.WAKING_TREE:
+		important.append(w[1])
 	for it in Game.ITEMS:
 		important.append(it.pos)
 	important.append_array(Game.WAYSTONES.values())
 	for zone in Zones.LIST:
-		for i in zone.foes.size():
+		for i in Zones.SPOTS.size():  # game spawns every SPOT, not just foes
 			important.append(Zones.spawn_at(zone, i))
 	for d in Zones.DUNGEONS.values():
 		for off in [Vector3.ZERO, Vector3(0, 0, 2.0), Vector3(0, 0, 4.5), Vector3(-2.5, 0, 2.5), Vector3(2.5, 0, 2.5)]:

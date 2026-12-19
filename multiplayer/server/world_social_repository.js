@@ -1,7 +1,7 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
-const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100;
+const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100;
 const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
 const FESTIVALS=Object.freeze([
  {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
@@ -239,9 +239,44 @@ function createSocialRepository(pool,tx){
    await activity(c,m.guild_id,actor,"role",("guild_promote"===action?"Promoted ":"Demoted ")+await handleFor(c,other)+".");
   });
  }
+ // Bidirectional: party invites, trade and meet checks stay mutual.
  async function blockedAccounts(actor){
   const list=await rows(pool,"SELECT blocker,blocked FROM social_blocks WHERE blocker=$1 OR blocked=$1",[actor]);
   return new Set(list.map(r=>r.blocker===actor?r.blocked:r.blocker));
+ }
+ // Directional: accounts this actor blocked. Chat delivery is recipient-side,
+ // so only the blocker's own list filters what the blocker receives.
+ async function blockedBy(actor){
+  const list=await rows(pool,"SELECT blocked FROM social_blocks WHERE blocker=$1",[actor]);
+  return new Set(list.map(r=>r.blocked));
+ }
+ // Durable mutes live in schema 012, which may not be applied yet: probe like
+ // housingReady and degrade to session-only mute instead of failing social.
+ let mutesEnabled=false,mutesCheckedAt=0;
+ async function mutesReady(){
+  if(mutesEnabled)return true;
+  if(Date.now()-mutesCheckedAt<15000)return false;
+  mutesCheckedAt=Date.now();
+  try{await pool.query("SELECT 1 FROM social_mutes LIMIT 0");mutesEnabled=true;return true}catch{return false}
+ }
+ async function mutedAccounts(actor){
+  if(!await mutesReady())return new Set();
+  const list=await rows(pool,"SELECT muted FROM social_mutes WHERE muter=$1",[actor]);
+  return new Set(list.map(r=>r.muted));
+ }
+ // Returns true when the mute state is durable, false when schema 012 is not
+ // applied yet (caller keeps the session mute either way).
+ async function setMute(actor,other,muted){
+  if(!actor||!other||actor===other)return false;
+  if(!await mutesReady())return false;
+  if(muted===false){
+   await pool.query("DELETE FROM social_mutes WHERE muter=$1 AND muted=$2",[actor,other]);
+   return true;
+  }
+  if(await count(pool,"SELECT count(*) AS total FROM social_mutes WHERE muter=$1",[actor])>=MAX_MUTES&&
+     !await one(pool,"SELECT muted FROM social_mutes WHERE muter=$1 AND muted=$2",[actor,other]))fail("social_mute_limit");
+  await pool.query("INSERT INTO social_mutes(muter,muted) VALUES($1,$2) ON CONFLICT DO NOTHING",[actor,other]);
+  return true;
  }
  async function canMeet(actor,handle){
   const other=await target(pool,handle,actor),f=await link(pool,actor,other);
@@ -253,8 +288,10 @@ function createSocialRepository(pool,tx){
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
   const m=await member(c,actor);if(!m)fail("guild_required");
   const roster=await rows(c,"SELECT account_id FROM social_guild_members WHERE guild_id=$1",[m.guild_id]);
-  const allowed=await Promise.all(roster.map(async r=>({id:r.account_id,ok:r.account_id===actor||!await blocked(c,actor,r.account_id)})));
-  return allowed.filter(x=>x.ok).map(x=>x.id);
+  // Directional like world chat: members who blocked the sender do not
+  // receive; the sender's own blocks do not silence them for the guild.
+  const blockers=new Set((await rows(c,"SELECT blocker FROM social_blocks WHERE blocked=$1",[actor])).map(r=>r.blocker));
+  return roster.map(r=>r.account_id).filter(id=>id===actor||!blockers.has(id));
  });}
  async function recordGuildReward(c,account,mutationId,points){
   if(!enabled||points<=0)return;
@@ -266,6 +303,6 @@ function createSocialRepository(pool,tx){
   for(const [goal,name] of [[25,"Lantern Watch"],[100,"Reedgate Restoration"],[250,"Bellkeeper Order"]])if(old<goal&&old+points>=goal)await activity(c,m.guild_id,account,"restoration","Completed "+name+".");
   await activity(c,m.guild_id,account,"renown","Earned "+points+" guild renown.");
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess};
 }
 module.exports={createSocialRepository,festivalWindow};

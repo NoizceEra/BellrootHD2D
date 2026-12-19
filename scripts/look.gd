@@ -252,7 +252,7 @@ static func compose(id: String, dir: int, col: int) -> Image:
 
 ## Explicit non-persistent candidate wardrobe. No public look-ID or ownership changes.
 static func compose_regional(id:String,dir:int,col:int,choices:Dictionary)->Image:
-	if OS.has_feature("web") or not "--qa-underroot-routes" in OS.get_cmdline_user_args():
+	if not preload("res://scripts/underroot/campaign_policy.gd").art_enabled():
 		return compose(id,dir,col)
 	var sections:=id.trim_prefix("look:").split("|",true,1)
 	var parts:=sections[0].split(".")

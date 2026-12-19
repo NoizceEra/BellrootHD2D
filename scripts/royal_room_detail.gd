@@ -11,6 +11,7 @@ static func build(w:Node3D,id:String,c:Vector3)->void:
 	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	mat.roughness=1.0
 	rug.material_override=mat;rug.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rug.visibility_range_end=58.0;rug.visibility_range_end_margin=6.0
 	rug.position=c+Vector3(0,.045,.2);w.add_child(rug)
 	for x in [-1.8,1.8]:
 		var crest:=Model.prop(w,"wardcrest_"+str(CRESTS[kind]),c+Vector3(x,1.03,-4.37),1.0,0.0,"royal_detail")
