@@ -995,6 +995,7 @@ func _storm() -> void:
 	flora("fern", 110, area, 0.7, 1.1)
 	_stormcrown_story(area)
 	_stormcrown_batch2()
+	_stormcrown_batch3()
 
 ## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
 ## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
@@ -1045,6 +1046,35 @@ const STORMCROWN_BATCH2_PLAN := [
 func _stormcrown_batch2() -> void:
 	for row in STORMCROWN_BATCH2_PLAN:
 		landmark("stormcrown_batch2/" + row[0], Vector3(row[1], 0, row[2]),
+			row[3], row[4], row[5])
+
+## Storm Crown batch 3 kit (art/models/stormcrown_batch3,
+## docs/STORMCROWN_BATCH3.md): lean storm-keeper everyday dressing.
+## Weather-watching row north (jar shelf/barometer/anemometer/
+## puddle basin, z~-29 clear of long road z~-36 and observatory),
+## kite spool + boot trough by Cog's approach, tea cart/flag gate/
+## ribbon fence festive east, cloud wool + hailstone market pair,
+## open Chorling rain perch south-east. Colliders landmarks only;
+## kit landmarks cull 58m/shadow-off in landmark(), no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none)].
+const STORMCROWN_BATCH3_PLAN := [
+	["storm_jar_shelf", 88.0, -29.0, 1.2, 0.0, 0.9],
+	["barometer_kiosk", 92.0, -29.0, 1.2, -0.1, 0.9],
+	["anemometer_cup_post", 96.0, -30.0, 1.2, 0.1, 0.7],
+	["puddle_mirror_basin", 103.0, -30.0, 1.15, 0.0, 0.0],
+	["kite_spool_bench", 90.0, -3.0, 1.15, -0.15, 0.0],
+	["boot_wash_trough", 88.0, 2.0, 1.15, 0.1, 0.0],
+	["thunder_tea_cart", 99.0, 7.0, 1.2, -0.1, 0.9],
+	["storm_flag_gate", 106.0, -2.0, 1.2, 0.0, 0.7],
+	["wind_ribbon_fence", 106.0, 12.0, 1.15, 0.1, 0.0],
+	["cloud_wool_cart", 97.0, 15.0, 1.15, 0.15, 0.0],
+	["hailstone_sorting_table", 100.0, 22.0, 1.15, -0.1, 0.0],
+	["chorling_rain_perch", 101.0, 27.0, 1.2, -0.2, 0.0],
+]
+
+func _stormcrown_batch3() -> void:
+	for row in STORMCROWN_BATCH3_PLAN:
+		landmark("stormcrown_batch3/" + row[0], Vector3(row[1], 0, row[2]),
 			row[3], row[4], row[5])
 
 ## Parched gardens around the tower, waiting for rain.
