@@ -1234,3 +1234,17 @@ selftest 0. Ratchet holds: 821 kit avg 43.1KB/876, 1378 GLBs,
 537 smokes (floor 536->537), colour 0, placement 100%.
 Next cover: draw-call split-remainder only if census shifts,
 MP two-browser after [deploy]; apply schemas 012/013/014/015 prod.
+
+## Ember-cover MP+QA 2026-12-19 (09:15 wave, #435 + #436)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#435 guild roster sort (online/name/role, client-only, session-only,
+composes with #429 filter; smoke 30/0, filter 19/0, selftest 613/0).
+#436 hostile-save fix: shape-valid corrupt builds/unknown gear ids/
+volume=999 previously threw SCRIPT ERRORs and re-save persisted the
+corruption; now sanitized at player.build()/ensure_gear()/sfx clamp,
+progress preserved, no save-format change (smoke 56/0, save smokes
+37/0+PASS). Ratchet holds: 845 kit avg 42.9KB/871, 1402 GLBs,
+549 smokes (floor 547->549), colour 0, placement 100%.
+Next cover: unknown-id bag/party/waystone deref probe, draw-call
+split-remainder only if census shifts, MP two-browser after [deploy];
+apply schemas 012/013/014/015 prod.
