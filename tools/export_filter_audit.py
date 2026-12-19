@@ -71,12 +71,14 @@ behaviour hid two things (measured 2026-12-18):
     resources. Hushbell's 2 plus enemy (deep + regional sheets),
     arsenal icons and deep_regions art now load via ResourceLoader
     (standard detail shares the imported texture, no duplicate copy;
-    Lite resizes a get_image() copy); the remaining 2
-    (online_visual pre-import dev fallback, journey ogg stream)
-    are frozen in RAW_LOAD_ALLOWLIST below, a
-    shrink-only census: a new raw load anywhere in scripts/
-    fails, and fixing one without lowering its allowance fails
-    too, so the count can only ratchet down toward the C02 gate.
+    Lite resizes a get_image() copy); the last 2 (online_visual
+    pre-import dev fallback removed -- pinned imports make a null
+    load a genuinely missing sheet; journey ogg stream duplicated
+    before looping so the shared cached resource is not mutated)
+    took the census to 0. RAW_LOAD_ALLOWLIST below stays as a
+    shrink-only census guard: any new raw load anywhere in
+    scripts/ fails, so the count cannot climb back above the
+    C02 gate.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -117,10 +119,7 @@ ESSENTIAL_VFX = (
 # module docstring): repo-relative path -> exact count still allowed.
 # Fixing a site must lower/remove its entry in the same change; adding
 # a raw load anywhere fails. tools/ smokes are dev-only, not censused.
-RAW_LOAD_ALLOWLIST = {
-    "scripts/online_visual.gd": 1,
-    "scripts/underroot/journey.gd": 1,
-}
+RAW_LOAD_ALLOWLIST = {}
 
 
 # Dirs whose .import sidecars are pinned in git (see module docstring).

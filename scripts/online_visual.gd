@@ -79,12 +79,10 @@ func configure(name: String, kind: String, is_enemy := false, appearance := "") 
 		id=ChorlingArt.variant_for(id,appearance)
 	var source: String = "res://art/%s/%s.png" % ["enemies" if enemy else "heroes", id]
 	sheet_key=source
+	# ResourceLoader only: a raw filesystem fallback breaks in exported
+	# builds (C02) and shipped hero/enemy PNG imports are pinned, so a
+	# null here is a genuinely missing sheet, warned about below.
 	sheet = load(source) as Texture2D
-	if sheet == null:
-		# Headless tests can run before Godot has imported the source PNGs.
-		var raw: Image = Image.load_from_file(ProjectSettings.globalize_path(source))
-		if raw != null:
-			sheet = ImageTexture.create_from_image(raw)
 	if sheet == null:
 		push_warning("Network preview art missing: " + source)
 		return
