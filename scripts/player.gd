@@ -46,12 +46,58 @@ func set_class(id: String) -> void:
 
 ## The saved build for the current class.
 func build() -> Dictionary:
-	if not builds.has(class_id):
+	if not builds.get(class_id) is Dictionary:
 		builds[class_id] = Skills.blank()
 		builds[class_id].attrs = Skills.KITS[class_id].attrs.duplicate()
+	_sanitize_build(builds[class_id], class_id)
 	if not builds[class_id].get("loadout", []) is Array or builds[class_id].get("loadout", []).size() != Skills.SLOT_COUNT:
 		Skills.normalize_slots(builds[class_id])
 	return builds[class_id]
+
+## Save-store validation only proves builds values are dictionaries; a
+## corrupt or partial build (missing talents/ranks, wrong inner types,
+## non-skill loadout entries) otherwise loads "successfully" while every
+## stat/hotbar read errors and the corruption re-saves forever. Backfill
+## the known fields with safe defaults, preserving unknown future keys
+## and every well-formed value exactly. Fast path: well-formed builds
+## (the only kind this client writes) are untouched.
+static func _sanitize_build(b: Dictionary, class_id: String) -> void:
+	for field in ["ranks", "talents", "attrs"]:
+		var raw: Variant = b.get(field)
+		if not raw is Dictionary or (field == "attrs" and raw.is_empty()):
+			# Absent/empty attrs means a partial build (build() always seeds
+			# the kit base before a build can be saved): seed it exactly as
+			# build() does for a class with no saved build at all.
+			b[field] = Skills.KITS[class_id].attrs.duplicate() \
+				if field == "attrs" and Skills.KITS.has(class_id) else {}
+			continue
+		for id in raw.keys():
+			var value: Variant = raw[id]
+			if not id is String or not (value is int or value is float) \
+					or not is_finite(float(value)) or float(value) < 0.0 \
+					or floor(float(value)) != float(value):
+				raw.erase(id)
+			elif value is float:
+				raw[id] = int(value)
+	var mods: Variant = b.get("mods")
+	if not mods is Dictionary:
+		b["mods"] = {}
+	else:
+		for id in mods.keys():
+			if not id is String or not mods[id] is String:
+				mods.erase(id)
+	var learned: Variant = b.get("learned")
+	if not learned is Array:
+		b["learned"] = []
+	elif learned.any(func(id): return not id is String):
+		b["learned"] = learned.filter(func(id): return id is String)
+	var loadout: Variant = b.get("loadout")
+	if loadout is Array:
+		for slot in loadout.size():
+			var id: Variant = loadout[slot]
+			if not id is String or (id != "" and Skills.index(id) < 0):
+				# Fall back to the kit's starting slot, never a dead hotbar.
+				loadout[slot] = str(slot) if slot < 4 else ""
 
 func ability(slot: int) -> Dictionary:
 	if slot < 0 or slot >= Skills.SLOT_COUNT:
