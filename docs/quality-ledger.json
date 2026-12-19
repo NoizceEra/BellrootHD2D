@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 49052,
-  "kit_avg_tris_max": 972,
-  "kit_glb_count_min": 509,
-  "smoke_file_count_min": 384,
-  "total_glb_count_min": 1063
+  "kit_avg_bytes_max": 48946,
+  "kit_avg_tris_max": 969,
+  "kit_glb_count_min": 521,
+  "smoke_file_count_min": 386,
+  "total_glb_count_min": 1075
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -84,6 +84,13 @@
    "improved": "Environment pack 1: 87 shipped non-kit COLOR_0 GLBs (6 largest env/architecture dirs) 8502900 -> 4186608 bytes (-50.8%, -4.32MB); tris/bounds/COLOR_0/materials asserted; 36 skipped untouched (gltfpack degenerate-tri drop); packer now idempotent + skip-on-assert + material assert; colour smoke extended to packed env props; colour audit 44 kits/509 GLB/0 failures",
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, re-measure pending), then systems ~63%/120%, then placement coverage",
    "metrics": "509 kit GLBs, 0 colour failures, 1063 total GLBs, smoke files 384"
+  },
+  {
+   "date": "2026-12-18",
+   "wave": "foundry 17:00 rimeshelf placement + orchard batch2",
+   "improved": "Placement coverage (ratchet weakest foundry-actionable): rimeshelf_batch2 12 props placed around story kit (#184, placement smoke 524/0, selftest 0). Orchard Boughs batch2 12 props packed at build -51.2% avg 847 tris/44.4KB (#183) so kit averages improve with new content. Meanwhile #178 lumenwater placement, #179 picture-book Ch III, #181 env pack -50.8%, #182 GLB .import pin.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget, re-measure pending after cull/packs), then systems ~65%/120%, then placement coverage",
+   "metrics": "521 kit GLBs avg 47.8KB/969 tris, 0 colour failures, 1075 total GLBs, 386 smoke files, ratchet holds"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -96,7 +103,7 @@
   "fogwood_draw_calls_max": 1042,
   "fogwood_prims_max": 194322,
   "interior_coverage_pct_min": 89,
-  "placement_coverage_pct_min": 73,
+  "placement_coverage_pct_min": 79,
   "png_count_max": 2652,
   "scenes_pct_min": 79
  },
