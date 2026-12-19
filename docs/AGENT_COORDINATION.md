@@ -312,6 +312,18 @@ early; merge on green (selftest 0 failures); delete merged branches.
   tools/draw_spot_census.gd breaks a spot down by family/band.
   Next QA: Fogwood profile breakdown (1035) via draw_spot_census
   / systems % basis audit.
+  Fogwood profile done (QA 2026-12-18): census family attribution
+  fixed (mesh-path families, AABB frustum, authored viewport,
+  teleport streaming snap). Fogwood runtime 514 draws/179556 prims
+  (ledger max 1035 -> 514; #277 join had halved it). Far-unculled
+  breakdown found region_vistas scenic models = last raw multi-node
+  GLB placer (36 models, arch 72 nodes x2, unculled/shadow-on);
+  now joined + 58m+6 cull + shadow off, smoke 249/0, census floors
+  92/112. Roots 1444/745k prims, orchard 1278/707k unchanged.
+  Systems % audit: no denominator (seed 60); honest Perf index
+  mean min(120,120*400/draws) over frozen spots ~= 39/120.
+  Next QA: roots/orchard prims (flora MultiMesh tri count) /
+  pre-foundry scatter surface collapse in mesh_of (willow 5->2).
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

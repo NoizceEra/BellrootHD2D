@@ -341,6 +341,13 @@
    "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 1035 vs 400 budget), then systems ~72%/120%, then placement 100%",
    "metrics": "629 kit GLBs avg 46.2KB/936 tris, 0 colour failures, 1183 total GLBs, 436 smoke files, placement 629/629 (100%), ratchet holds",
    "wave": "dev/witness-quests-2 story 23:32"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Fogwood profile (QA): draw_spot_census family attribution fixed (mesh-path families, AABB frustum, authored viewport, teleport streaming snap; was 38 in-frustum / all '(world root)'). Fogwood runtime re-measured 514 draws / 179556 prims (ledger max 1035 -> 514, prims 187068 -> 179556; #277 join had already halved it). Census far-unculled breakdown exposed region_vistas scenic models as the last raw multi-node GLB placer: 36 models (arch 72 nodes x2) unculled + shadow-on from every spot; now joined 1 surface/material, 58m+6 cull, shadow off (draw_call_cull_smoke 249/0, census floors visibility 90 -> 92 / shadow-off 106 -> 112). Roots 1444 / orchard 1278 draws unchanged (vista zones frustum-culled there; win is CPU/shadow + in-zone). Systems % audit: dashboard_systems 60 is a seed with no denominator; honest Perf index = mean min(120, 120*400/draws) over frozen spots = ~39/120 today, do not quote systems % as measured perf.",
+   "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 514 vs 400 budget; roots/orchard prims 745k/707k vs 350k), then systems ~72%/120% est. (no denominator), placement 100%",
+   "metrics": "fogwood 514 draws/179556 prims, roots 1444/744908, orchard 1278/706606 (same-build --shot trio), census floors 92/112, smoke 249/0",
+   "wave": "qa/fogwood-draw-20261218"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -350,8 +357,8 @@
   "dashboard_story_pct_min": 79,
   "dashboard_systems_pct_min": 60,
   "dialogue_pct_min": 82,
-  "fogwood_draw_calls_max": 1035,
-  "fogwood_prims_max": 187068,
+  "fogwood_draw_calls_max": 514,
+  "fogwood_prims_max": 179556,
   "interior_coverage_pct_min": 100,
   "orchard_draw_calls_max": 1278,
   "placement_coverage_pct_min": 100,

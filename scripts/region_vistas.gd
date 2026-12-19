@@ -2,6 +2,7 @@ extends RefCounted
 ## Purely visual, nonblocking regional landmarks. Does not alter weather, NPC
 ## positions, dungeons, interactions, progression or saved world state.
 const Zones := preload("res://scripts/zones.gd")
+const StaticBatch := preload("res://scripts/static_batch.gd")
 
 const ACCENTS := {
     "Reedmarsh": [Color("90b76b"), Color("b4d5a0"), Color("d7c77d")],
@@ -148,6 +149,36 @@ static func build(host: Node3D, lite: bool) -> void:
         # The established model is the region's readable landmark. No
         # extra blocking rock cluster is placed on the player's sightline.
 
+## One scenic model, draw-call ratchet style (QA Fogwood profile
+## 2026-12-18): these 36 models were raw multi-node GLB instances
+## (arch alone 72 nodes x2 zones = 144 surfaces) with no range cull
+## and shadows on, resident from every spot on the map. Join each
+## into one surface per material like main._prop, cull at the
+## streamed-scenery radius, and skip the shadow pass — silhouettes
+## at 0.33-0.85 scale lose nothing. Scenes the join refuses keep
+## their authored nodes but still get the cull + shadow-off.
+static func _scenic_model(asset_id: String, node_name: String) -> Node3D:
+    var scene := load("res://art/models/%s.glb" % asset_id) as PackedScene
+    if scene == null:
+        return null
+    var merged := StaticBatch.merged_prop_mesh(scene)
+    if merged != null:
+        var mi := MeshInstance3D.new()
+        mi.name = node_name
+        mi.mesh = merged
+        mi.visibility_range_end = 58.0
+        mi.visibility_range_end_margin = 6.0
+        mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        return mi
+    var model := scene.instantiate() as Node3D
+    model.name = node_name
+    for node in model.find_children("*", "GeometryInstance3D", true, false):
+        var gi := node as GeometryInstance3D
+        gi.visibility_range_end = 58.0
+        gi.visibility_range_end_margin = 6.0
+        gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    return model
+
 ## Scenic clusters use existing Bellroot meshes and avoid quest landmarks.
 ## Keeping them far from roads prevents collisions or NPC occlusion.
 static func _details(holder: Node3D, zone: Dictionary, lite: bool) -> void:
@@ -163,11 +194,9 @@ static func _details(holder: Node3D, zone: Dictionary, lite: bool) -> void:
     var anchor := Vector3(float(zone.at.x), 0.0, float(zone.at.y))
     for i in range(1 if lite else 3):
         var asset_id: String = str(ids[i % ids.size()])
-        var scene: PackedScene = load("res://art/models/%s.glb" % asset_id)
-        if scene == null:
+        var model := _scenic_model(asset_id, "ScenicDetail_%d" % i)
+        if model == null:
             continue
-        var model: Node3D = scene.instantiate()
-        model.name = "ScenicDetail_%d" % i
         var x := 11.0 + float(i) * 18.0
         var z := 10.0 if i % 2 == 0 else 15.0
         model.position = anchor + Vector3(x, 0, z)
@@ -192,11 +221,9 @@ static func _architecture(holder: Node3D, zone: Dictionary, lite: bool) -> void:
     var anchor := Vector3(float(zone.at.x), 0.0, float(zone.at.y))
     for i in range(1 if lite else 2):
         var asset := str(ids[i])
-        var scene := load("res://art/models/%s.glb" % asset) as PackedScene
-        if scene == null:
+        var detail := _scenic_model(asset, "CulturalSilhouette_%d" % i)
+        if detail == null:
             continue
-        var detail := scene.instantiate() as Node3D
-        detail.name = "CulturalSilhouette_%d" % i
         # North-edge scenic display; away from road_z and mapped dungeon doors.
         detail.position = anchor + Vector3(9.0 + i * 42.0, 0.0, 3.5)
         detail.scale = Vector3.ONE * (0.33 if lite else 0.44)
@@ -215,13 +242,12 @@ static func _landmark(holder: Node3D, name: String, center: Vector3, colors: Arr
         "The Silent Root": ["root_arch", 0.7]
     }
     var choice: Array = model_ids.get(name, model_ids["Reedmarsh"])
-    var scene: PackedScene = load("res://art/models/%s.glb" % str(choice[0]))
-    var model: Node3D = scene.instantiate()
-    model.name = "IdentityLandmark"
-    model.position = center + Vector3(4.0, 0.0, -1.5)
-    model.scale = Vector3.ONE * float(choice[1]) * (0.86 if lite else 1.0)
-    model.rotation.y = 0.44
-    holder.add_child(model)
+    var model := _scenic_model(str(choice[0]), "IdentityLandmark")
+    if model != null:
+        model.position = center + Vector3(4.0, 0.0, -1.5)
+        model.scale = Vector3.ONE * float(choice[1]) * (0.86 if lite else 1.0)
+        model.rotation.y = 0.44
+        holder.add_child(model)
 
     # A subtle colored wayfinding stone instead of a bright floating prompt.
     var pebble := CylinderMesh.new()

@@ -5,17 +5,42 @@ extends SceneTree
 ## calls (main.gd --shot print) say HOW MANY; this says WHO, so a cull /
 ## batching slice targets the dominant family instead of guessing.
 ## Usage: godot --headless --path . -s tools/draw_spot_census.gd -- --orchard
+## Family = mesh resource path (kit dir for art/models/<kit>/..., file stem
+## otherwise): scenery adds MeshInstances straight to the world root, so
+## ancestry names attribute everything to "(world root)" and say nothing.
+## Frustum test uses the world AABB, not the node origin: MultiMesh patches
+## and merged props have origins far from their geometry. The headless
+## window is resized to the authored 1280x720 framing first, otherwise the
+## camera aspect collapses and almost nothing tests in-frustum.
 const Main := preload("res://main.tscn")
 const SPOTS := {
 	"--orchard": Vector3(20, 0, 1.5), "--roots": Vector3(20, 0, 34.5),
 	"--fogwood": Vector3(30, 0, -34), "--village": Vector3(0.6, 0, 2.2),
+	"--rime": Vector3(-6, 0, -35), "--storm": Vector3(88, 0, 2),
 }
 
 func _initialize() -> void:
 	call_deferred("_run")
 
-func _family(node: Node, world: Node) -> String:
-	var n := node.get_parent()
+func _family(gi: GeometryInstance3D, world: Node) -> String:
+	var mesh: Mesh = null
+	if gi is MeshInstance3D:
+		mesh = (gi as MeshInstance3D).mesh
+	elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null:
+		mesh = (gi as MultiMeshInstance3D).multimesh.mesh
+	if mesh != null and not mesh.resource_path.is_empty():
+		# Imported GLB sub-resources: res://art/models/<kit>/<prop>.glb::...
+		var path := mesh.resource_path.get_slice("::", 0)
+		var kit := path.get_slice("/models/", 1).get_slice("/", 0) if "/models/" in path else ""
+		if not kit.is_empty() and not kit.ends_with(".glb"):
+			return "kit:" + kit
+		return path.get_file().get_basename()
+	if gi is Sprite3D and (gi as Sprite3D).texture != null \
+			and not (gi as Sprite3D).texture.resource_path.is_empty():
+		return "sprite:" + (gi as Sprite3D).texture.resource_path.get_file().get_basename()
+	if not str(gi.name).begins_with("@") and not str(gi.name).is_empty():
+		return "node:" + str(gi.name).rstrip("0123456789_")
+	var n := gi.get_parent()
 	while n != null and n != world:
 		if n.get_script() != null:
 			return str(n.get_script().resource_path).get_file()
@@ -23,6 +48,17 @@ func _family(node: Node, world: Node) -> String:
 			return str(n.name)
 		n = n.get_parent()
 	return "(world root)"
+
+## Camera3D has no is_aabb_in_frustum; test the world AABB's bounding
+## sphere against the frustum planes (normals point inward, so a centre
+## further than the radius along any normal is fully outside).
+func _aabb_in_frustum(frustum: Array[Plane], aabb: AABB) -> bool:
+	var centre := aabb.get_center()
+	var radius := aabb.size.length() * 0.5
+	for plane in frustum:
+		if plane.distance_to(centre) > radius:
+			return false
+	return true
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -32,6 +68,7 @@ func _run() -> void:
 		if flag in args:
 			spot = SPOTS[flag]
 			label = flag
+	root.size = Vector2i(1280, 720)
 	var qa := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	var world: Node = Main.instantiate()
 	root.add_child(world)
@@ -46,20 +83,27 @@ func _run() -> void:
 	game.update_world()
 	for i in 30:
 		await process_frame
-	world.world_stream.update(spot, true)
+	# Snap streaming like a teleport does in play (region/room/world),
+	# otherwise region-streamed props never spawn and the census
+	# undercounts resident geometry vs the --shot runtime draws.
+	world._follow(1.0)
 	for i in 10:
 		await process_frame
 	var cam: Camera3D = world.get_viewport().get_camera_3d()
 	if cam != null:
-		# Headless has no live follow-cam; park it at the authored offset.
+		# Headless has no live follow-cam; park it at the authored offset
+		# (main.gd CAM_OFFSET, fov 30) looking at the spot.
 		cam.global_position = spot + Vector3(0, 9.5, 17.0)
-		cam.look_at(spot + Vector3(0, 1.0, 0))
+		cam.look_at(spot + Vector3(0, 0.8, 0))
+	var frustum: Array[Plane] = cam.get_frustum() if cam != null else []
 	var by_family := {}
+	var by_family_far := {}
 	var by_band := {}
 	var total := 0
 	var surfaces := 0
 	var in_frustum := 0
 	var frustum_surfaces := 0
+	var shadow_casters := 0
 	var stack: Array = [world]
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
@@ -73,6 +117,9 @@ func _run() -> void:
 		var surf := 1
 		if gi is MeshInstance3D and (gi as MeshInstance3D).mesh != null:
 			surf = (gi as MeshInstance3D).mesh.get_surface_count()
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null \
+				and (gi as MultiMeshInstance3D).multimesh.mesh != null:
+			surf = (gi as MultiMeshInstance3D).multimesh.mesh.get_surface_count()
 		total += 1
 		surfaces += surf
 		var dist := Vector2(gi.global_position.x - spot.x, gi.global_position.z - spot.z).length()
@@ -80,14 +127,24 @@ func _run() -> void:
 		var culled := gi.visibility_range_end > 0.0 and dist > gi.visibility_range_end + gi.visibility_range_end_margin
 		var key := band + (" culled" if culled else " drawn")
 		by_band[key] = int(by_band.get(key, 0)) + surf
-		if cam != null and cam.is_position_in_frustum(gi.global_position) and not culled:
+		if culled:
+			continue
+		if dist > 82.0:
+			# Unculled far geometry: GPU frustum-culls most of it, but it
+			# still costs CPU culling + shadow-pass tests every frame.
+			var far_fam := _family(gi, world) + " [" + gi.get_class() + "]"
+			by_family_far[far_fam] = int(by_family_far.get(far_fam, 0)) + surf
+		if cam != null and _aabb_in_frustum(frustum, gi.global_transform * gi.get_aabb()):
 			in_frustum += 1
 			frustum_surfaces += surf
+			if gi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				shadow_casters += surf
 			var fam := _family(gi, world) + " [" + gi.get_class() + "]"
 			by_family[fam] = int(by_family.get(fam, 0)) + surf
 	print("DRAW CENSUS ", label, " spot=", spot)
 	print("geometry instances visible-in-tree=", total, " surfaces=", surfaces)
-	print("in-frustum unculled instances=", in_frustum, " surfaces=", frustum_surfaces)
+	print("in-frustum unculled instances=", in_frustum, " surfaces=", frustum_surfaces,
+		" shadow_caster_surfaces=", shadow_casters)
 	var bands := by_band.keys()
 	bands.sort()
 	for b in bands:
@@ -96,4 +153,8 @@ func _run() -> void:
 	fams.sort_custom(func(a: String, b: String) -> bool: return int(by_family[a]) > int(by_family[b]))
 	for f in fams.slice(0, 25):
 		print("  family ", f, " frustum_surfaces=", by_family[f])
+	var far := by_family_far.keys()
+	far.sort_custom(func(a: String, b: String) -> bool: return int(by_family_far[a]) > int(by_family_far[b]))
+	for f in far.slice(0, 15):
+		print("  far-unculled ", f, " surfaces=", by_family_far[f])
 	quit(0)

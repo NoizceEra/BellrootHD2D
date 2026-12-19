@@ -8,6 +8,7 @@ extends SceneTree
 ## landmarks, kit props and environment props all cull at 58 m.
 ## Companion source census: tools/draw_call_census.py.
 const StaticBatch := preload("res://scripts/static_batch.gd")
+const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Willowmere := preload("res://scripts/willowmere.gd")
 const Fen := preload("res://scripts/willowmere_fen.gd")
 const Swamp := preload("res://scripts/willowmere_swamp.gd")
@@ -215,8 +216,8 @@ func _init() -> void:
 		for entry in dir.get_directories():
 			stack.append(dir_path + "/" + entry)
 	vis_sites -= 1  # static_batch.gd guard comparison, not an assignment
-	check(vis_sites >= 86, "census floor: visibility assignments >= 86, got %d" % vis_sites)
-	check(shadow_sites >= 106, "census floor: shadow-off sites >= 106, got %d" % shadow_sites)
+	check(vis_sites >= 92, "census floor: visibility assignments >= 92, got %d" % vis_sites)
+	check(shadow_sites >= 112, "census floor: shadow-off sites >= 112, got %d" % shadow_sites)
 	# Merged prop GLBs (QA orchard/roots slice): fruit_tree's 75 mesh
 	# nodes join into one surface per material (7), geometry preserved
 	# (vertex total + AABB match the authored instance), and the joined
@@ -252,6 +253,40 @@ func _init() -> void:
 			"joined AABB inside authored %s vs %s" % [joined.get_aabb(), authored_aabb])
 		check(StaticBatch.merged_prop_mesh(fruit) == joined, "joined mesh cached/shared")
 		authored_root.free()
+
+	# Region vista scenic models (QA Fogwood profile): 6 zones x
+	# (3 details + 2 silhouettes + 1 landmark) were raw multi-node
+	# GLB instances, unculled and shadow-casting from every spot
+	# (arch 72 nodes x2). Each must now be one joined MeshInstance,
+	# range-culled 58+6, shadow off, <= 9 surfaces (stall, the most
+	# materials of the set).
+	var vista_host := Node3D.new()
+	get_root().add_child(vista_host)
+	RegionVistas.build(vista_host, false)
+	var scenic: Array = []
+	for node in vista_host.find_children("*", "MeshInstance3D", true, false):
+		var nm := str(node.name)
+		if nm.begins_with("ScenicDetail") or nm.begins_with("CulturalSilhouette") \
+				or nm == "IdentityLandmark":
+			scenic.append(node)
+	check(scenic.size() == 36, "vista scenic models 36, got %d" % scenic.size())
+	var scenic_surfaces := 0
+	for node in scenic:
+		var mi := node as MeshInstance3D
+		check(mi.get_child_count() == 0,
+			"%s is a single joined mesh, no GLB node tree" % mi.name)
+		check(mi.visibility_range_end == 58.0,
+			"%s culls at 58, got %s" % [mi.name, mi.visibility_range_end])
+		check(mi.visibility_range_end_margin == 6.0, "%s fade margin 6" % mi.name)
+		check(mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"%s shadow off" % mi.name)
+		check(mi.mesh != null and mi.mesh.get_surface_count() <= 9,
+			"%s joined surfaces <= 9, got %d" % [mi.name,
+				mi.mesh.get_surface_count() if mi.mesh else -1])
+		if mi.mesh != null:
+			scenic_surfaces += mi.mesh.get_surface_count()
+	check(scenic_surfaces <= 180,
+		"vista scenic surfaces total <= 180 (was ~700 raw nodes), got %d" % scenic_surfaces)
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
