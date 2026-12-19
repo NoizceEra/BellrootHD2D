@@ -49,6 +49,21 @@ behaviour hid two things (measured 2026-12-18):
     from meshes/generate_lods=true, meshes/create_shadow_meshes=
     true, animation/import=true. Excluded GLBs (123:
     art/capital_species_3d, art/living_world/models) need none.
+  * 3 shipped fonts (of 5; Briarhand-Bold/Regular + _base_regular,
+    the display/body/readable faces) had no tracked .import sidecar
+    either -- only the two subset Bellroot faces were pinned, so
+    hinting/subpixel/MSDF re-imported on exporter-machine defaults.
+    All 5 shipped TTFs are now pinned at the uniform generated
+    params; this audit fails if any shipped TTF lacks a sidecar or
+    drifts from antialiasing=1, hinting=3, subpixel_positioning=4,
+    compress=true, multichannel_signed_distance_field=false.
+    art/fonts/_base_bold.ttf is build_briarhand.py source only (no
+    script references it), now excluded from the preset instead of
+    shipping 113,916 dead bytes, and art/fonts/OFL.txt is
+    include-filtered so the licence ships with the derived fonts.
+    That closes the last importable shipped asset class (PNG,
+    audio, GLB, TTF all pinned); OGV/JSON have no importer and
+    need classification allowlists, not pinning.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -324,6 +339,37 @@ def audit(root: Path = ROOT) -> dict:
                     "meshes/create_shadow_meshes=true + "
                     "animation/import=true")
 
+    # --- every shipped font: .import sidecar + pinned params ---
+    shipped_fonts = shipped_font_missing = 0
+    if art_root.exists():
+        for path in sorted(art_root.rglob("*.ttf")):
+            relative = path.relative_to(root).as_posix()
+            if _excluded(relative, exclude):
+                continue
+            shipped_fonts += 1
+            sidecar = path.with_name(path.name + ".import")
+            if not sidecar.exists():
+                shipped_font_missing += 1
+                problems.append(
+                    f"{relative} ships but has no tracked .import "
+                    "sidecar; import it in Godot and commit the "
+                    ".import so fresh clones and web exports use the "
+                    "pinned settings")
+                continue
+            params = sidecar.read_text(encoding="utf-8",
+                                       errors="ignore")
+            if ("antialiasing=1" not in params
+                    or "hinting=3" not in params
+                    or "subpixel_positioning=4" not in params
+                    or "compress=true" not in params
+                    or "multichannel_signed_distance_field=false"
+                    not in params):
+                problems.append(
+                    f"{relative}.import drifted from shipped-font "
+                    "antialiasing=1 + hinting=3 + "
+                    "subpixel_positioning=4 + compress=true + "
+                    "multichannel_signed_distance_field=false")
+
     return {
         "problems": problems,
         "pinned_imports": {
@@ -342,6 +388,10 @@ def audit(root: Path = ROOT) -> dict:
         "shipped_glb_imports": {
             "files": shipped_glbs,
             "missing": shipped_glb_missing,
+        },
+        "shipped_font_imports": {
+            "files": shipped_fonts,
+            "missing": shipped_font_missing,
         },
         "vfx": {
             "files": len(vfx_files),
@@ -391,6 +441,9 @@ def main() -> int:
     shipped_glb = result["shipped_glb_imports"]
     print(f"shipped GLB imports: {shipped_glb['files']} shipped "
           f"GLBs, {shipped_glb['missing']} missing .import")
+    shipped_font = result["shipped_font_imports"]
+    print(f"shipped font imports: {shipped_font['files']} shipped "
+          f"TTFs, {shipped_font['missing']} missing .import")
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")
