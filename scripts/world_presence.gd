@@ -1225,6 +1225,11 @@ func _receive(data: Dictionary) -> void:
 				elif source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
 					label=source.replace("_"," ").capitalize()
 				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
+				# Server-authored material hint on gather-site discoveries:
+				# ties exploration to crafting (signature materials teach recipes).
+				var hint := str(data.get("hint", ""))
+				if source.begins_with("exploration:") and hint != "":
+					chat_ui.show_notice(hint)
 		"world_interactable_state":
 			if data.get("id", "") == "chimecross_harmony_bell":
 				bell_state = data.duplicate()

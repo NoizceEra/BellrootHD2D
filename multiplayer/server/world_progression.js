@@ -266,7 +266,8 @@ function createWorldProgression({send,peers,repository=null}){
   seen.add(key);
   const earned={xp:landmark.xp,coins:0};
   const packet=scope=>({type:"progression_reward",scope,
-   source:"exploration:"+landmark.id,name:landmark.name,earned});
+   source:"exploration:"+landmark.id,name:landmark.name,earned,
+   ...(landmark.hint?{hint:landmark.hint,material:landmark.material}:{})});
   if(p.accountId&&repository){
    if(!p.characterId){seen.delete(key);return false}
    const selected=p.characterId,epoch=p.selectionEpoch||0;

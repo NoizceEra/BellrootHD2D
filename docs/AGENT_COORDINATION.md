@@ -790,3 +790,16 @@ check-only clean, ratchet holds (smoke files 441). Pre-existing:
 m32_social_ui_smoke fails "friend and guild rows" on clean main too.
 Next multiplayer: silent-toast follow-ups done (#291); two-browser
 after Vercel quota.
+## Multiplayer landmark material hints 2026-12-19 (ember/multiplayer-landmark-hints-20261219)
+Gather-site discovery landmarks (6/17) now carry the material that actually
+spawns at their coordinates (content/world.json sites) plus a server-authored
+hint in the progression_reward packet; client shows it as a second chat notice
+under "Discovered ...". Signature hints are truthful: Driftglass Perch teaches
+tier 2, Eastern Sluice Fog Amber teaches tier 4 (catalog SIGNATURES); basic
+Root Fibre/Iron Bloom sites point at first crafted gear. Tests pin hint
+material to catalog + site coordinates, tier text, exactly-once packet, plain
+landmarks omit hint fields. No schema/protocol break (additive fields).
+Server 331/0/2skip, selftest 609/0. Next multiplayer: party reconnect grace
+(audit 2026-12-19: disconnect = immediate leave, slot+leadership lost on a
+5s drop; hold 60-90s keyed by stable id, offline = no rewards), then party
+kick + invite decline, chat duplicate suppression; two-browser after quota.

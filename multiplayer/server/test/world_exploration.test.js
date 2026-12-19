@@ -89,3 +89,50 @@ test("verified save failure un-marks for retry and never pays as guest",async()=
  peer.explorationRetryAt=0; // simulate backoff elapsed
  assert.equal(await prog.awardExploration(ws,peer,landmark),true);
 });
+
+test("material hints name a real catalog material that spawns at that site",()=>{
+ const {items}=require("../world_economy_catalog");
+ const world=require("../content/world.json");
+ const sites={};
+ for(const [map,region] of Object.entries(world.regions))
+  for(const [id,,x,z,material] of region.sites||[])sites[map+":"+x+","+z]=material;
+ let hinted=0;
+ for(const [map,list] of Object.entries(LANDMARKS))for(const l of list){
+  if(!l.hint){assert.equal(l.material,undefined,l.id);continue}
+  hinted++;
+  assert(items[l.material]&&items[l.material].kind==="material",l.id+" material");
+  assert(l.hint.includes(items[l.material].name),l.id+" hint names material");
+  // Truthful: a gather site at the landmark's own coordinates yields it.
+  assert.equal(sites[map+":"+l.x+","+l.z],l.material,l.id+" site material");
+ }
+ assert.equal(hinted,6);
+});
+
+test("signature-material hints state the tier they teach",()=>{
+ // Mirrors world_economy_catalog SIGNATURES: driftglass T2, fog_amber T4.
+ const byId={};
+ for(const list of Object.values(LANDMARKS))for(const l of list)byId[l.id]=l;
+ assert.match(byId.cloudgrove_sky_glass.hint,/tier 2 recipes/);
+ assert.match(byId.fen_east_sluice.hint,/tier 4 recipes/);
+ for(const l of Object.values(byId))
+  if(l.material&&!["driftglass","fog_amber"].includes(l.material))
+   assert(!/teaches tier/.test(l.hint),l.id+" must not claim recipe teaching");
+});
+
+test("discovery packet carries the hint exactly once; plain landmarks omit it",async()=>{
+ const ws={},out=[];
+ const peer={id:"g",joined:true,mode:"input_v1",x:33,z:-175};
+ const prog=createWorldProgression({send:(w,m)=>out.push(m),peers:new Map([[ws,peer]])});
+ const [glass]=discoveriesAt("cloudgrove",33,-175);
+ assert.equal(await prog.awardExploration(ws,peer,glass),true);
+ const reward=out.find(m=>m.type==="progression_reward");
+ assert.equal(reward.material,"driftglass");
+ assert.match(reward.hint,/Driftglass/);
+ assert.equal(await prog.awardExploration(ws,peer,glass),false);
+ assert.equal(out.filter(m=>m.type==="progression_reward").length,1);
+ const [rise]=discoveriesAt("chimecross",28,28);
+ out.length=0;
+ assert.equal(await prog.awardExploration(ws,peer,rise),true);
+ const plain=out.find(m=>m.type==="progression_reward");
+ assert(!("hint" in plain)&&!("material" in plain));
+});
