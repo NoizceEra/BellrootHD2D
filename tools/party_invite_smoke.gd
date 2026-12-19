@@ -69,5 +69,17 @@ func _run() -> void:
 	_check(world.chat_ui.lines.any(func(l): return l.contains("removed from the party by Me")), "kicked notice shown")
 	world._receive({"type": "error", "code": "party_kick_unavailable"})
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Only the party leader")), "kick error notice")
+	# Leadership handover: roster marks the leader, /promote resolves from
+	# the roster, promote ack + refusal surface as friendly notices.
+	world._receive({"type": "party_state", "id": "p1", "leader": "me", "members": [{"id": "me", "name": "Me", "online": true}, {"id": "b", "name": "Bob", "online": true}]})
+	_check(world.party_leader_id == "me", "leader id stored")
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Me (leader)")), "leader marked in roster notice")
+	var lines_before: int = world.chat_ui.lines.size()
+	world._submit_chat("party", "/promote Bob")
+	_check(world.chat_ui.lines.size() == lines_before, "promote resolves roster member")
+	world._receive({"type": "party_promote_sent", "target": "b", "name": "Bob"})
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Bob now leads the party")), "promote sent notice")
+	world._receive({"type": "error", "code": "party_promote_unavailable"})
+	_check(world.chat_ui.lines.any(func(l): return l.contains("hand over leadership")), "promote error notice")
 	print("PARTY_INVITE_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
