@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 47326,
   "kit_avg_tris_max": 936,
   "kit_glb_count_min": 629,
-  "smoke_file_count_min": 435,
+  "smoke_file_count_min": 436,
   "total_glb_count_min": 1183
  },
  "budgets": {
@@ -334,6 +334,13 @@
    "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 1035 vs 400 budget), then systems ~72%/120%, then placement 100%",
    "metrics": "629 kit GLBs avg 46.2KB/936 tris, 0 colour failures, 1183 total GLBs, 435 smoke files, placement 629/629 (100%), ratchet holds",
    "wave": "ember/assets lodge-b2 23:01"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Systems depth: witness first quests ashen_scrap_hooks/fen_pencil_margins/kell_two_readings (items.gd only, existing targets/rewards, no save/mystery; smoke witness_quest_chain2 171/0, #267 regression 243/0). Deferred #275/#276 ledger fold-in (retro #273, no ledger-only PR): maxima already tightened past the deferred values by #279/#280 (47326B/936 tris vs deferred 47701B/944), so this PR locks the smoke floor instead.",
+   "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 1035 vs 400 budget), then systems ~72%/120%, then placement 100%",
+   "metrics": "629 kit GLBs avg 46.2KB/936 tris, 0 colour failures, 1183 total GLBs, 436 smoke files, placement 629/629 (100%), ratchet holds",
+   "wave": "dev/witness-quests-2 story 23:32"
   }
  ],
  "main_at_seed": "cba07ca",
