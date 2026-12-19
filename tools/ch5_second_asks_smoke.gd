@@ -125,10 +125,16 @@ func _init() -> void:
 			"coins once: " + quest_id)
 		check(Items.count(flags, str(quest.material)) >= int(quest.count),
 			"material paid: " + quest_id)
+		# Wave 13: the next talk offers the chain-gated third ask
+		# instead of re-paying the second (assertion updated by
+		# design; third-ask flow is covered by its own smoke).
+		var third_id := Depth.third_quest_of_giver(str(quest.giver))
 		var again: Dictionary = Depth.converse(flags, giver_source)
-		check(not again.changed
-			and str(again.line).contains(str(quest.done)),
-			"no double-complete, done line kept: " + quest_id)
+		check(again.changed
+			and Depth.third_state(flags, third_id) == "seeking"
+			and str(again.line).contains(
+				str(Depth.THIRD_QUESTS[third_id].name)),
+			"third ask offered, second not re-paid: " + quest_id)
 		check(flags.coins == coins_before + int(quest.coins),
 			"coins still once (rollback-safe): " + quest_id)
 		check(flags.keys().size() == 4, "no new save fields: " + quest_id)

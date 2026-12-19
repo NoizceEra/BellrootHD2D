@@ -143,6 +143,19 @@ func _init() -> void:
 		Depth.converse(flags, giver_source)
 		check(Depth.second_state(flags, second_id) == "complete",
 			"second ask completes: " + quest_id)
+		# Wave 13: the next talk offers the chain-gated third ask
+		# instead of re-paying the second; complete it in passing
+		# so later first-ring iterations stay undisturbed
+		# (settled assertion updated by design).
+		var third_id := Depth.third_quest_of_giver(str(quest.giver))
+		var third_offer: Dictionary = Depth.converse(flags, giver_source)
+		check(third_offer.changed
+			and Depth.third_state(flags, third_id) == "seeking",
+			"third ask offered, second not re-paid: " + quest_id)
+		Depth.converse(flags, source_of(str(Depth.THIRD_QUESTS[third_id].target)))
+		Depth.converse(flags, giver_source)
+		check(Depth.third_state(flags, third_id) == "complete",
+			"third ask completes: " + quest_id)
 		var settled: Dictionary = Depth.converse(flags, giver_source)
 		check(not settled.changed, "no double reward: " + quest_id)
 	# State lives only in flags.chests string keys; no new fields.
