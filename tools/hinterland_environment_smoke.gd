@@ -36,7 +36,18 @@ func run()->void:
 		if g==null or stations==null or merchant==null:continue
 		for i in 3:
 			var kind:String="district_"+H.DISTRICTS[id][i]
-			audit(g.get_child(i).get_node_or_null("Environment_"+kind),kind)
+			if id=="willowmere":
+				# Moonreed/Shellsong/Tideglass carry bespoke marsh centrepieces
+				# (willowmere_marsh_art) instead of the shared heritage prop;
+				# hinterland_scenery skips heritage.add for these districts.
+				check(g.get_child(i).get_node_or_null("Environment_"+kind)==null,"heritage skipped "+kind)
+				var piece:String=["moon_basin","shell_cairn","mirror_pool"][i]
+				var found:=false
+				for n in world.find_children("*","Node3D",true,false):
+					if n.get_meta("marsh_asset","")==piece:found=true
+				check(found,"bespoke centrepiece "+piece)
+			else:
+				audit(g.get_child(i).get_node_or_null("Environment_"+kind),kind)
 			kind="station_"+W.CAMPS[id][i][6]
 			audit(stations.get_child(i).get_node_or_null("Environment_"+kind),kind)
 			check(stations.actors[i].texture!=null,"inhabited station")
@@ -52,7 +63,7 @@ func run()->void:
 			world.region_stream._discard(stream)
 			await process_frame
 			check(not is_instance_valid(g) and not is_instance_valid(stations) and not is_instance_valid(merchant),"stream cleanup "+id)
-	print("HERITAGE_PASS 21 props; ",checks," checks; ",failures," failures")
+	print("HERITAGE_PASS 18 heritage + 3 bespoke props; ",checks," checks; ",failures," failures")
 	world.queue_free()
 	await process_frame
 	quit(0 if failures==0 else 1)
