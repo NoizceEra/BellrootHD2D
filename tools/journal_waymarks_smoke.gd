@@ -1,5 +1,5 @@
 extends SceneTree
-## Journal waymarks (wave 18): the 518 resident kindness errands
+## Journal waymarks (wave 18): the 540 resident kindness errands
 ## across seven neighbour modules become journal-visible. Ledger
 ## is read-only over existing flags.chests/testimonies, states are
 ## each module's own verdicts, malformed saves are safe, and a
@@ -24,14 +24,14 @@ func _initialize() -> void:
 			{"chests": "ring_done_x", "testimonies": 42},
 			{"chests": [42, null, {}], "testimonies": [null]}]:
 		var totals: Dictionary = Waymarks.summary(flags)
-		check(totals.total == 518, "total errands 518, got %d" % totals.total)
+		check(totals.total == 540, "total errands 540, got %d" % totals.total)
 		check(totals.complete == 0 and totals.seeking == 0 and totals.ready == 0,
 			"empty save: nothing in hand")
 		check(Waymarks.active(flags).is_empty(), "empty save: no active errands")
 		check(totals.headline.length() > 20, "empty save: headline present")
 	# Per-family totals match the modules' dictionary sizes.
 	var expected := {
-		"hinterland": 54, "lebellia": 84, "rootside": 104,
+		"hinterland": 54, "lebellia": 84, "rootside": 126,
 		"lumen_brass": 48, "accord_annex_vault": 54,
 		"open_sky": 54, "ring": 120,
 	}

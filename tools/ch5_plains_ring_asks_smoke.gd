@@ -69,12 +69,12 @@ func _initialize() -> void:
 			if not per_giver.has(quest.giver):
 				per_giver[quest.giver] = []
 			per_giver[quest.giver].append(quest_id)
-	check(Plains.QUESTS.size() == 104,
-		"66 ch45 errands, got %d" % Plains.QUESTS.size())
+	check(Plains.QUESTS.size() == 126,
+		"126 ch45 errands, got %d" % Plains.QUESTS.size())
 	for giver in plains_givers:
 		var ids: Array = per_giver.get(giver, [])
-		check(ids.size() == 5, giver + " gives five asks, got %d" % ids.size())
-		if ids.size() != 5:
+		check(ids.size() == 6, giver + " gives six asks, got %d" % ids.size())
+		if ids.size() != 6:
 			continue
 		# Chain: second gated on own first, third on own second;
 		# targets distinct across the three rounds.
@@ -207,7 +207,7 @@ func _initialize() -> void:
 
 	# Journal waymarks gather both new rounds.
 	var totals: Dictionary = Waymarks.summary(fresh())
-	check(totals.total == 518, "journal total 518, got %d" % totals.total)
+	check(totals.total == 540, "journal total 540, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries(fresh()):
 		seen[row.family + "/" + row.id] = true

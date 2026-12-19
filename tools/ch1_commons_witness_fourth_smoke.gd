@@ -2,8 +2,7 @@ extends SceneTree
 ## Ch I commons + witness fourth asks: twenty after-gated fourth
 ## quests (10 Chimecross commons + 10 Inner Roads witnesses), each
 ## after that giver's third ask, bringing them level with the
-## Chimecross core's four. Ashen/fen remain at two asks (third
-## still owed). Existing givers/materials/rewards only; no new
+## Chimecross core's four. Ashen/fen reached four in wave 26. Existing givers/materials/rewards only; no new
 ## quest fields (no save-format change); Chorlings choose freely;
 ## mysteries stay open; each ask ends on light/home/warm. Gating
 ## mirrors town.gd; bring transaction simulated on scratch flags
@@ -17,7 +16,7 @@ const LIGHT_WORDS := ["light", "home", "warm", "hearth", "lamp", "lantern", "glo
 const BANNED := ["bell maker", "who made the bell", "cracked the bell",
 	"energy source", "the listener is", "wall builder", "built the wall",
 	"chorlings came from", "caged", "cage them", "own a chorling"]
-const BASE_COUNT := 114
+const BASE_COUNT := 118
 var checks := 0
 var failures := 0
 

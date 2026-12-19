@@ -59,7 +59,7 @@ func check_quest(quest: Dictionary, label: String) -> void:
 
 func _initialize() -> void:
 	# --- Plains fourth asks: 4 givers x 4 asks, one QUESTS table ---
-	check(Plains.QUESTS.size() == 104,
+	check(Plains.QUESTS.size() == 126,
 		"66 ch45 errands, got %d" % Plains.QUESTS.size())
 	var plains_givers := ["plains-briar", "plains-mapkeeper",
 		"windgrass-courier", "windgrass-reed"]
@@ -78,8 +78,8 @@ func _initialize() -> void:
 	var fourth_targets := {}
 	for giver in plains_givers:
 		var ids: Array = per_giver.get(giver, [])
-		check(ids.size() == 5, giver + " gives five asks, got %d" % ids.size())
-		if ids.size() != 5:
+		check(ids.size() == 6, giver + " gives six asks, got %d" % ids.size())
+		if ids.size() != 6:
 			continue
 		for round_idx in range(1, 5):
 			check(str(Plains.QUESTS[ids[round_idx]].get("after", ""))

@@ -15,7 +15,7 @@ extends SceneTree
 ## flags.chests string keys only; no save-format change, no new
 ## voices, existing materials/Chimes exactly once. Cozy, ends
 ## on light, Chorlings free, no mystery answered. Journal
-## waymarks gather both rounds (337 -> 518 errands, incl. wave-22/23 ward fifth/sixth, plains fourth and open-sky fifth asks).
+## waymarks gather both rounds (337 -> 540 errands, incl. wave-22/23 ward fifth/sixth, plains fourth and open-sky fifth asks).
 ## Run: godot --headless --path . --script res://tools/ch5_plains_givers_smoke.gd
 const Items = preload("res://scripts/items.gd")
 const Plains = preload("res://scripts/ch4_ch5_depth.gd")
@@ -72,8 +72,8 @@ func check_quest(quest: Dictionary, label: String) -> void:
 			label + " answers no mystery: " + word)
 
 func _initialize() -> void:
-	check(Plains.QUESTS.size() == 104,
-		"104 ch45 errands, got %d" % Plains.QUESTS.size())
+	check(Plains.QUESTS.size() == 126,
+		"126 ch45 errands, got %d" % Plains.QUESTS.size())
 	# No pairing repeats anywhere in the module; tally plains
 	# giving/receiving across all rounds.
 	var pairings := {}
@@ -106,8 +106,8 @@ func _initialize() -> void:
 	var round_targets := [{}, {}]
 	for giver in INCOMING:
 		var ids: Array = per_giver.get(giver, [])
-		check(ids.size() == 4, giver + " gives four asks (wave 25 third/fourth), got %d" % ids.size())
-		if ids.size() != 4:
+		check(ids.size() == 6, giver + " gives six asks (wave 26 fifth/sixth), got %d" % ids.size())
+		if ids.size() != 6:
 			continue
 		var first: Dictionary = Plains.QUESTS[ids[0]]
 		var second: Dictionary = Plains.QUESTS[ids[1]]
@@ -173,7 +173,7 @@ func _initialize() -> void:
 
 	# Journal waymarks gather both new rounds.
 	var totals: Dictionary = Waymarks.summary(fresh())
-	check(totals.total == 518, "journal total 518, got %d" % totals.total)
+	check(totals.total == 540, "journal total 540, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries(fresh()):
 		seen[row.family + "/" + row.id] = true

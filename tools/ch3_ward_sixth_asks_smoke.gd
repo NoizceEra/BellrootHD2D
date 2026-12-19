@@ -9,7 +9,7 @@ extends SceneTree
 ## (ch3_ask_/ch3_met_/ch3_done_); no save-format change, no new
 ## voices (lore.gd untouched), existing materials/Chimes exactly
 ## once. Cozy, ends on light, Chorlings never caged or owned, no
-## mystery answered. Journal waymarks gather all 518 errands.
+## mystery answered. Journal waymarks gather all 540 errands.
 ## Run: godot --headless --path . --script res://tools/ch3_ward_sixth_asks_smoke.gd
 const Items = preload("res://scripts/items.gd")
 const Waymarks = preload("res://scripts/journal_waymarks.gd")
@@ -154,9 +154,9 @@ func _init() -> void:
 					"one thing per conversation: " + quest_id)
 		check(Ch3.state(flags, quest_id) == "offer",
 			"sixth ask opens after fifth completes: " + quest_id)
-	# Journal waymarks surface the sixth asks (518 total).
+	# Journal waymarks surface the sixth asks (540 total).
 	var totals: Dictionary = Waymarks.summary(flags)
-	check(totals.total == 518, "journal total 518, got %d" % totals.total)
+	check(totals.total == 540, "journal total 540, got %d" % totals.total)
 	var sixth_rows := 0
 	for row in Waymarks.entries(flags):
 		if SIXTH_ASKS.has(str(row.id)):

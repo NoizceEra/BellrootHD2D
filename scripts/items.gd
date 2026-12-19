@@ -888,6 +888,20 @@ const QUESTS := {
 		"ask": "Spare panes stand upright on their shelf, doubled post and all, each in its place. Five Ember Pith to warm the workshop while I pad their cradles — flawed glass or honest glass, the evening light comes through warm for whoever stops to look."},
 	"kell_listening_kettle": {"giver": "kell", "name": "A Kettle by the Listening Door", "kind": "bring", "target": "spark", "count": 5, "after": ["kell_door_lantern"], "coins": 450, "xp": 740, "reward": {"tonic": 3},
 		"ask": "The door lantern brought visitors in to hear both readings out, bench and all. Five Drumsparks to keep a kettle warm beside that bench — tremor or stillness, nobody leaves a listening post in the dark, and the path home stays warm and lit."},
+	# Ch I ashen/fen third + fourth asks (wave 26): the two
+	# witness givers left at two asks since the commons/witness
+	# fourth round now reach four, level with kell and the other
+	# witnesses. Each opens only after that giver's previous ask;
+	# existing materials/rewards only, no new quest fields, no
+	# old question settled, every ask ends on light/home/warm.
+	"ashen_spoon_rest_row": {"giver": "ashen", "name": "Spoon Rests for the Neighbours", "kind": "bring", "target": "mist", "count": 5, "after": ["ashen_hook_row"], "coins": 320, "xp": 580, "reward": {"stew": 3},
+		"ask": "The lantern hooks hold somebody's evening in every house on the row now, so the scrap can rest a while. Five Mist Drops to rinse the sorting trays clean before the spoon rests go out — whatever hands held this iron first, it can brighten a supper table now, warm by the forge light."},
+	"fen_margin_lantern": {"giver": "fen", "name": "A Lantern for the Margins", "kind": "bring", "target": "pith", "count": 5, "after": ["fen_kettle_chart"], "coins": 380, "xp": 640, "reward": {"potion_blue": 3},
+		"ask": "The lines that held are inked gentle and the rest stays pencil, room for every cloud. Five Ember Pith for a small lantern over the chart table margins — if the sky corrects me after dark, I would rather see the correction kindly, with the kettle on and the lamp lit for home."},
+	"ashen_warm_tray_row": {"giver": "ashen", "name": "Warm Trays by the Forge Door", "kind": "bring", "target": "pith", "count": 5, "after": ["ashen_spoon_rest_row"], "coins": 350, "xp": 650, "reward": {"tonic": 3},
+		"ask": "The spoon rests went out to every supper table on the row, and nobody asked the iron where it had been. Five Ember Pith to warm a tray by the forge door for travellers' cold hands — old iron keeps its counsel, and whoever stops here leaves warmer than they arrived, by lamplight."},
+	"fen_cloud_margin_book": {"giver": "fen", "name": "A Book of Clouds That Corrected Me", "kind": "bring", "target": "spark", "count": 5, "after": ["fen_margin_lantern"], "coins": 410, "xp": 710, "reward": {"potion_blue": 3},
+		"ask": "The margin lantern showed me three corrections in one evening, each one kind. Five Drumsparks to bind a small book of clouds that corrected me, pencil first and ink only where it held — a chart that admits its weather is a warmer companion, and the kettle by the table stays on until home."},
 }
 
 ## The board offers these in turn, forever.
