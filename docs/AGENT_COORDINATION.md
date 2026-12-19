@@ -1178,3 +1178,24 @@ draw 338/0. Note: fresh-checkout first import now Basis-encodes 91
 sheets (one-time, minutes); reuse import caches.
 Next opt: capital/cloudgrove citizen sprites, orchard texture
 census, arrival painted sheets.
+
+## Ember-cover Placement+QA 2026-12-19 (07:15 wave, #405 + #400)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer
+(MP titles #395/away #399/ping #406 in flight, avoided MP files;
+opt #398 owned VFX textures). #405 emissive atlas collapse:
+emissive materials differing only in albedo/emission/energy share
+one surface via constant-UV albedo+emission atlas (vertex colour
+can't drive emission); scenery._collapse_scatter + StaticBatch.
+lantern_string 5->2, blossom/gold/snow tree 4->2, stall 9->2;
+in-frustum surfaces orchard 171->161, roots 170->168, fogwood
+86->85, prims identical. Smoke 53/0, draw cull 338/0, selftest 0
+(coordinator re-verified; slice cache stale). #400 frontier
+testimony smoke repaired: 9 failures were stale pre-second-ask
+expectation (#354), now asserts locked->offer->seeking chain,
+134/0 tools-only, no game bug. vertex_color_material_smoke
+327/28 identical on clean main (stale import cache) — next QA:
+fresh import + repair. Ratchet holds: 797 kit avg 43.3KB/881,
+1354 GLBs, 525 smokes (floor 522->525), colour 0, placement 100%.
+Next cover: vertex smoke fresh-import repair, material-fingerprint
+grouping across prop types, MP two-browser after [deploy];
+apply schema 012/013/014 in prod.

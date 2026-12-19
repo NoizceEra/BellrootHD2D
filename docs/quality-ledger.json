@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44360,
   "kit_avg_tris_max": 881,
   "kit_glb_count_min": 797,
-  "smoke_file_count_min": 522,
+  "smoke_file_count_min": 525,
   "total_glb_count_min": 1354
  },
  "budgets": {
@@ -775,15 +775,22 @@
    "lowest_dimension": "draw calls (opt lane; orchard 761-799 / roots 1034 vs 400 budget), then MMORPG/shared ~58%/120%",
    "metrics": "797 kit GLBs avg 43.3KB/881 tris, 1354 total GLBs, colour 0 failures, placement 100%, smoke files 519 (floor 517->519), ratchet holds on merged main 07c12af9",
    "wave": "general wave 20 coordinator ledger"
-  }
-,
+  },
   {
    "date": "2026-12-19",
    "improved": "Combat VFX texture memory (05:45 next queue, alpha-cut check done): 91 pixelfx combat sheets Basis Universal (compress/mode=4), resident 657->164 MiB set-wide (web-shipped 25: 204->51 MiB), stored ctex 42.0->20.5 MB so web download shrinks too. Decompressed vs source: lit MAE 3.0-6.6/255, alpha-cut mask diff <0.07%; flame-pillar frame visually identical. Colour audit 68 kits/797 GLBs/0, vertex smoke 417/0 incl. weeping_roots_batch5/stormcrown_batch6.",
    "lowest_dimension": "draw calls (orchard ~780-799 / roots ~1034 vs 400 budget), then texture memory (orchard texMB 340 after 05:45; combat sheets no longer a driver)",
    "metrics": "797 kit GLBs, 0 colour failures, avg 43.3KB/881 tris, 1354 total GLBs, 520 smoke files",
    "wave": "opt/wave-0645"
-  } ],
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Ember-cover 07:15: emissive atlas collapse (#405) lantern_string 5->2 surfaces, blossom/gold/snow tree 4->2, stall 9 mats->2; in-frustum surfaces orchard 171->161 (shadow casters 80->70), roots 170->168, fogwood 86->85, prims identical; emissive_atlas_collapse_smoke 53/0, selftest 0 re-verified by coordinator. Frontier testimony smoke repaired (#400) 107/9 stale -> 134/0, tools-only, no bug. vertex_color_material_smoke 327/28 identical on clean main (stale import cache/new kits) \u2014 pre-existing, not this wave.",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then texture memory",
+   "metrics": "797 kit GLBs, 0 colour failures, avg 43.3KB/881 tris, 1354 total GLBs, 525 smoke files (floor 522->525)",
+   "wave": "ember-cover 07:15 placement+qa (#405/#400)"
+  }
+ ],
  "main_at_seed": "cba07ca",
  "manual": {
   "dashboard_assets_pct_min": 91,
