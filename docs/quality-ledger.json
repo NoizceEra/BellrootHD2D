@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45853,
   "kit_avg_tris_max": 908,
   "kit_glb_count_min": 689,
-  "smoke_file_count_min": 452,
+  "smoke_file_count_min": 453,
   "total_glb_count_min": 1246
  },
  "budgets": {
@@ -25,7 +25,7 @@
   {
    "date": "2026-12-18",
    "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
-   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) — shadow-pass skip landed, re-measure next wave",
    "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs",
    "wave": "opt/batch-pack-3"
   },
@@ -246,7 +246,7 @@
   },
   {
    "date": "2026-12-18",
-   "improved": "Retro audit #205-#237: duplicates 0 since claim checklist (was 4); push-economy rule (Vercel preview quota #231), SCRIPT-ERROR gate rule (#234), append-only count asserts, merged!=live board rule, denominator-dip rule; snapshot refreshed to #240 and made retro-owned. No automated limit tightened: all metrics sit exactly at limits (smoke 415, kit avg 49223B/972 tris) \u2014 next lean kit pulls averages down.",
+   "improved": "Retro audit #205-#237: duplicates 0 since claim checklist (was 4); push-economy rule (Vercel preview quota #231), SCRIPT-ERROR gate rule (#234), append-only count asserts, merged!=live board rule, denominator-dip rule; snapshot refreshed to #240 and made retro-owned. No automated limit tightened: all metrics sit exactly at limits (smoke 415, kit avg 49223B/972 tris) — next lean kit pulls averages down.",
    "lowest_dimension": "draw calls (Fogwood 1042 seed value, runtime re-measure still owed after #227 census), then systems ~70%/120% est. (no denominator yet), then placement 533/557 (96%)",
    "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 415 smoke files, placement 533/557 (96%), interiors 83/83, Multi ~62% est. merged-not-live",
    "wave": "ember/retro-20261218-2046"
@@ -453,6 +453,13 @@
    "lowest_dimension": "draw calls (roots/orchard vs 400 budget), then systems ~72%/120% est., placement 100%",
    "metrics": "689 kit GLBs avg 44.8KB/908 tris, 0 colour failures, 1246 total GLBs, 452 smoke files, ratchet holds",
    "wave": "foundry 01:00 finisher dev/enemy-sprite-shadow-profile"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Story: frontier testimony wiring — the 12 oral histories from #296 are hearable in play (9 hinterland residents after their request completes, 3 Great Plains frontier neighbours on talk), recorded into existing flags.testimonies/journal; no save-format change. New smoke frontier_testimony_wiring 107/0; smoke floor ->453 (actual).",
+   "lowest_dimension": "draw calls (roots/orchard), then systems est. (no denominator), then placement 100%",
+   "metrics": "453 smoke files, frontier testimonies hearable 12/12",
+   "wave": "ember/story-frontier-testimony-wiring-20261219"
   }
  ],
  "main_at_seed": "cba07ca",

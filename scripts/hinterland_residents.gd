@@ -111,6 +111,22 @@ const RESIDENTS := {
 }
 const Items=preload("res://scripts/items.gd")
 const Props=preload("res://scripts/underroot/props.gd")
+const Lore=preload("res://scripts/lore.gd")
+## Oral-history voice ids (#296) keyed by resident room id. Heard once
+## the resident's request is complete; recorded in flags.testimonies
+## like every other testimony, so the journal needs no new format.
+const VOICES := {
+ "bramble_cabin": "hinterland-alder",
+ "clover_pavilion": "hinterland-pippa",
+ "oldroot_shrine": "hinterland-sedge",
+ "aether_windhouse": "hinterland-cirrus",
+ "starweft_lens": "hinterland-vesper",
+ "nimbus_camp": "hinterland-lark",
+ "moonreed_hut": "hinterland-nerin",
+ "shellsong_vault": "hinterland-tallow",
+ "tideglass_lodge": "hinterland-mallow",
+}
+static func voice_id(id:String)->String:return VOICES.get(id,"")
 static func spot(centre:Vector3)->Vector3:
 	return centre+Vector3(-3.55,0,2.65)
 static func accepted(id:String)->String:return "hinterland_request_"+id
@@ -137,6 +153,12 @@ static func converse(game:Node,id:String)->bool:
 		game._deny("Local requests are available in solo play.")
 		return true
 	if current=="complete":
+		var voice:String=voice_id(id)
+		if voice!="" and not voice in game.flags.get("testimonies",[]):
+			var account:Array=Lore.voice(voice)
+			if account.size()==2 and game.record_testimony(voice):
+				game.say(r.name+" - "+str(account[0])+": "+str(account[1]))
+				return true
 		game.say(r.name+": "+r.done)
 		return true
 	if current=="seeking":

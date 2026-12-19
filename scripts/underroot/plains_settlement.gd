@@ -7,6 +7,7 @@ const P=preload("res://scripts/underroot/props.gd")
 const L=preload("res://scripts/underroot/landing.gd")
 const H=preload("res://scripts/underroot/hushbell.gd")
 const Hero=preload("res://scripts/hero.gd")
+const Lore=preload("res://scripts/lore.gd")
 const ROOMS={
 	"great_plains_frontier":{"rest":Vector3(-19,0,-10),"archive":Vector3(12,0,-10)},
 	"great_plains_windgrass":{"rest":Vector3(-16,0,-12),"archive":Vector3(18,0,-12)}}
@@ -33,7 +34,11 @@ static func nearby(flags:Dictionary,pos:Vector3)->Dictionary:
 			return {"kind":kind,"name":"Rest at the hearth" if kind=="rest" else "Read the route archive"}
 	for key in PEOPLE[id]:
 		var person:Dictionary=PEOPLE[id][key]
-		if pos.distance_to(center(id)+person.at)<=1.35:return {"kind":"person","name":person.name,"speech":person.speech}
+		if pos.distance_to(center(id)+person.at)<=1.35:
+			## Frontier neighbours carry an oral history (#296); the
+			## caller records it in flags.testimonies on first talk.
+			var voice:String="plains-"+key
+			return {"kind":"person","name":person.name,"speech":person.speech,"voice":voice if Lore.VOICES.has(voice) else ""}
 	return {}
 static func archive(flags:Dictionary)->String:
 	var done:=Chapter.records(flags)
