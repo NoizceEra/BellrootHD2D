@@ -74,6 +74,14 @@ var mail_search:LineEdit
 var mail_unread_only:CheckBox
 var mail_query:=""
 var mail_unread:=false
+# In-panel Read/Delete (mail_read_delete_v1): Read/Delete buttons emit
+# the EXISTING server ops (mail_read marks read server-side and returns
+# mail_letter; mail_delete returns mail_deleted) — no new protocol,
+# schema, or save state. The opened letter and the pending delete
+# confirmation are session-only panel state; delete is destructive and
+# server-backed, so it needs an explicit in-panel confirm press first.
+var mail_open_letter:Dictionary={} # last mail_letter packet, guarded
+var mail_confirm_delete_id:=""
 # Hostile/malformed packet hardening (client-only): the social, LFG and
 # mail packets are server-shaped, but a corrupt or version-skewed payload
 # must never abort the panel render halfway — the unblock/unignore safety
@@ -495,12 +503,40 @@ static func seeker_matches(entry:Dictionary, query:String)->bool:
 func apply_mail(data:Dictionary)->void:
 	mail_state=data.duplicate(true)
 	mail_state["letters"]=_dict_rows(mail_state.get("letters"))
+	# Drop session state naming a letter the mailbox no longer lists
+	# (deleted elsewhere, expired) so no stale body/confirm survives.
+	var ids:Array=mail_state["letters"].map(func(l): return str(l.get("id","")) if l is Dictionary else "")
+	if not str(mail_open_letter.get("id","")).is_empty() and not str(mail_open_letter.get("id","")) in ids:
+		mail_open_letter.clear()
+	if not mail_confirm_delete_id.is_empty() and not mail_confirm_delete_id in ids:
+		mail_confirm_delete_id=""
 	if section=="mail":apply_state(state)
 
 func apply_mail_deleted(id:String)->void:
 	var letters:Array=_rows(mail_state.get("letters"))
 	mail_state["letters"]=letters.filter(func(l): return not (l is Dictionary and str(l.get("id",""))==id))
+	if str(mail_open_letter.get("id",""))==id:mail_open_letter.clear()
+	if mail_confirm_delete_id==id:mail_confirm_delete_id=""
 	if section=="mail":apply_state(state)
+
+# Full letter body from the existing mail_read op (world_presence
+# forwards mail_letter here as well as to chat). Fields are guarded:
+# a malformed packet renders as an empty/unknown letter, never aborts.
+# The cached row is marked read locally to match the server mark-read.
+func apply_mail_letter(data:Dictionary)->void:
+	mail_open_letter={"id":str(data.get("id","")),"from":str(data.get("from","Adventurer")),"text":str(data.get("text",""))}
+	var letters:Array=_rows(mail_state.get("letters"))
+	for letter in letters:
+		if letter is Dictionary and str(letter.get("id",""))==mail_open_letter["id"] and not mail_open_letter["id"].is_empty():
+			letter["read"]=true
+	if section=="mail":apply_state(state)
+
+# Packet builders for the existing ops; a row without a usable id
+# (malformed/version-skewed) yields {} and gets no buttons at all.
+static func mail_op_packet(op:String, letter:Dictionary)->Dictionary:
+	var id:=str(letter.get("id",""))
+	if id.is_empty() or not op in ["mail_read","mail_delete"]:return {}
+	return {"type":op,"id":id}
 
 static func letter_line(letter:Dictionary, number:int)->String:
 	var line:="%d. %s%s" % [number, "• " if not _flag(letter.get("read",false)) else "", str(letter.get("from","Adventurer"))]
@@ -734,7 +770,11 @@ func apply_state(data: Dictionary) -> void:
 				_label("Your mailbox is empty. Send one with /mail send Name message in chat.")
 			else:
 				var unread_count:=letters.filter(func(l): return l is Dictionary and not _flag(l.get("read",false))).size()
-				_label("Letters (%d, %d unread) — /mail read N, /mail delete N in chat:" % [letters.size(), unread_count])
+				_label("Letters (%d, %d unread):" % [letters.size(), unread_count])
+				if not mail_open_letter.is_empty():
+					_label("From %s:" % str(mail_open_letter.get("from","Adventurer")))
+					_label(str(mail_open_letter.get("text","")) if not str(mail_open_letter.get("text","")).is_empty() else "(empty letter)")
+					_button(body,"Close letter",func(): mail_open_letter.clear(); apply_state(state))
 				var shown_count:=0
 				for i in letters.size():
 					if letters[i] is Dictionary and letter_matches(letters[i], mail_query, mail_unread):
@@ -746,6 +786,21 @@ func apply_state(data: Dictionary) -> void:
 				for i in letters.size():
 					if letters[i] is Dictionary and letter_matches(letters[i], mail_query, mail_unread):
 						_label(letter_line(letters[i], i+1))
+						var letter:Dictionary=letters[i]
+						var read_packet:=mail_op_packet("mail_read",letter)
+						if read_packet.is_empty():continue
+						var letter_id:=str(letter.get("id",""))
+						if mail_confirm_delete_id==letter_id:
+							_label("Delete this letter from %s? This cannot be undone." % str(letter.get("from","Adventurer")))
+							var confirm_row:=_row()
+							_button(confirm_row,"Confirm delete",func():
+								mail_confirm_delete_id=""
+								requested.emit(mail_op_packet("mail_delete",letter)))
+							_button(confirm_row,"Keep letter",func(): mail_confirm_delete_id=""; apply_state(state))
+						else:
+							var actions:=_row()
+							_button(actions,"Read",func(): requested.emit(mail_op_packet("mail_read",letter)))
+							_button(actions,"Delete",func(): mail_confirm_delete_id=letter_id; apply_state(state))
 	if section=="homes":
 		var housing:Dictionary=_dict(state.get("housing"))
 		if housing.get("available",false):

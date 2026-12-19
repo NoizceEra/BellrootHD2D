@@ -2235,6 +2235,8 @@ func _receive(data: Dictionary) -> void:
 		"mail_letter":
 			if data.has("unread"):
 				_set_mail_unread(int(data.unread))
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.apply_mail_letter(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.add_message(str(data.get("from", "Adventurer")), str(data.get("text", "")), "mail")
 		"mail_deleted":
