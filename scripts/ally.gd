@@ -2,8 +2,8 @@ extends "res://scripts/hero.gd"
 ## A recruitable companion. Follows the player and fights with its own class.
 
 ## Calling -> which ability is the ally's occasional special.
-const SPECIAL := {"bellstaff": 2, "bow": 1, "blades": 1, "hammer": 3, "windhook": 1, "orra": 2}
-const MELEE := ["blades", "hammer", "windhook"]
+const SPECIAL := {"bellstaff": 2, "bow": 1, "blades": 1, "hammer": 3, "windhook": 1, "orra": 2, "rook": 1}
+const MELEE := ["blades", "hammer", "windhook", "rook"]
 const Skills = preload("res://scripts/skills.gd")
 
 var recruited := false
