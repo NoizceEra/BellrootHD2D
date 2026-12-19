@@ -1262,3 +1262,23 @@ Ratchet holds: 857 kit avg 42.7KB/868, 1414 GLBs, smoke floor
 552->553, colour 0, placement 100%.
 Next opt: art/layers Basis in batches (363 shipped, 1063.5 MiB),
 species/underroot wardrobe layers, orchard census, arrivals.
+
+## Ember-cover Placement+MP 2026-12-19 (10:15 wave, #458 + #460)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#458 split-remainder ArrayMesh join: census shifted (kits 821->881
+since 08:15) so deferred cascade landed; eligible surfaces
+217->211, orchard in-frustum 161->160, shadow casters 399->396,
+roots flat, prims identical, remainder is fresh resource (authored
+mesh unmutated). Smokes join 48/0, landmark 16/0, draw 338/0.
+#460 guild_events_filter_v1: /events <word> + mine, client-only,
+zero packets/schema/save, numbers/ids unchanged, smoke 26/0
+(mail filter candidate discarded — #454 landed it mid-slice).
+[deploy] b2309fe9 release lane landed academy+late-story meanwhile.
+Selftest 1 pre-existing failure on clean main: 'finished fourth
+ask is not offered again' (town-quest, neither slice) — QA next.
+Ratchet: 893 kit avg 42.1KB/857, 1450 GLBs, colour 0, placement
+100%, smoke floor 567->570.
+Next cover: selftest fourth-ask repair, named ArrayMesh families
+(ScenicDetail 43/CulturalSilhouette 29), unculled shadow MultiMesh,
+streamed-region join census, MP two-browser post-[deploy];
+apply schemas 012/013/014/015 prod.
