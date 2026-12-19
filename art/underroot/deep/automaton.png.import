@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/automaton.png-1d8d2ccae637731592795b78ccc377e
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/inknewt.png-a20ef371c830f45ef2e9caf5c2988791.
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

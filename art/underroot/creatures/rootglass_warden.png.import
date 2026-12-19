@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/rootglass_warden.png-b2af2f9c61d066e227c7e50b
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

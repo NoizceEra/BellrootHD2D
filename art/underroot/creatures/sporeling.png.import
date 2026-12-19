@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/sporeling.png-6af5770654c786a92d5c38a6d29915a
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

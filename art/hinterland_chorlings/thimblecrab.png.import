@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/thimblecrab.png-c64965dafe05b6e2007601a802a59
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
