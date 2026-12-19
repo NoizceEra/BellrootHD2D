@@ -614,6 +614,9 @@ func _fogwood_wave1(area: Rect2) -> void:
 ## Snow shelf: silver-blue trees, crystal spires and frozen pools.
 func _rimeshelf() -> void:
 	var area := Rect2(-23, -49.5, 29, 23.5)
+	# Batch 2 first: its spots are remembered so the groves below
+	# scatter around the placed props instead of through them.
+	_rimeshelf_batch2()
 	grove("snow_tree", 20, area, 0.7, 1.15, 0.7)
 	grove("ice_spire", 18, area, 0.6, 1.5, 1.0)
 	flora("ice_spire", 90, area, 0.12, 0.3)
@@ -645,6 +648,55 @@ func _rimeshelf_story(area: Rect2) -> void:
 	grove("rimeshelf_story/snow_cairn", 6, area, 1.0, 1.2, 0.6)
 	grove("rimeshelf_story/ice_sound_shard", 5, area, 1.0, 1.2, 0.7)
 	flora("rimeshelf_story/snowdrift_mound", 10, area, 1.0, 1.3)
+
+## Rimeshelf batch 2 kit (art/models/rimeshelf_batch2,
+## docs/RIMESHELF_BATCH2_KIT.md): cozy snow dressing around the
+## story kit, clear of the north road (z~-36, bending south to
+## ~-33.3 near x=0), the Frozen Peal shrine (-12, -45), glacier
+## waystone/rimewarden (-2, -45.5/-46), Hoarwen (-11.8, -37.8),
+## the Listening Stone (-13, -42), the Rimeshelf waystone
+## (-9, -34), Cindersong's spot (-12, -29), spawns and the camera
+## line (tall pieces north of the road or well south of it).
+## Echo stone + chime frame west on the shrine approach, icicle
+## arch straddling that approach (feet collided, walk-under stays
+## open), lantern post + fishing hole (on the frozen disc at
+## (-5, -41)) north-centre, snow pines on the east edge, rime
+## crystals + open Chorling perch on the west trail, and the
+## lived-in south row (sled bench, snowshoe rack, wool line,
+## kettle hearth) where the shelf meets Chimecross. Colliders on
+## landmarks only (kit doc); the perch stays open and uncaged.
+## Kit landmarks cull at 58 m and skip the shadow pass inside
+## landmark(): 12 draw calls only near Rimeshelf, no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = arch feet only, walk-through stays open)].
+const RIMESHELF_BATCH2_PLAN := [
+	["ice_chime_frame", -20.5, -44.5, 1.15, 0.1, 0.0],
+	["frozen_peal_echo_stone", -16.5, -44.5, 1.2, 0.15, 0.9],
+	["icicle_arch_small", -8.0, -44.0, 1.2, 0.0, -1.0],
+	["ice_fishing_hole", -5.0, -41.0, 1.15, 0.1, 0.0],
+	["snow_lantern_post", -1.0, -40.0, 1.2, -0.1, 0.0],
+	["pine_snow_cluster", 6.0, -41.0, 1.2, 0.1, 0.9],
+	["rime_crystal_cluster", -21.5, -37.5, 1.2, 0.2, 0.0],
+	["chorling_snow_perch", -20.5, -34.0, 1.15, 0.0, 0.0],
+	["sled_bench", -18.0, -28.5, 1.15, -0.15, 0.0],
+	["snowshoe_rack", -15.0, -26.5, 1.15, 0.1, 0.0],
+	["wool_blanket_line", -4.0, -26.5, 1.15, -0.1, 0.0],
+	["frost_kettle_hearth", 4.5, -26.8, 1.15, 0.1, 0.0],
+]
+
+func _rimeshelf_batch2() -> void:
+	for row in RIMESHELF_BATCH2_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("rimeshelf_batch2/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Icicle arch: colliders on the two feet only
+			# (half-width 1.82 m at scale 1.2, yaw 0).
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.45, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
 
 ## Observatories, lightning rods and rocks the storm holds aloft.
 func _storm() -> void:
