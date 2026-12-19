@@ -43,8 +43,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: vfx, fogwood_batch3
-  (open_sky_bridge #129 placed at Great Plains bridgehead).
+- Placement queue: vfx, fogwood_batch3 (claimed, placement lane).
+  (open_sky_bridge #129 placed at Great Plains bridgehead;
+  willowmere_batch2 #230 placed in Reedmarsh south marsh).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
@@ -103,11 +104,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   + planter barricade + bell-defence chime frame south-east
   muster green; bridge-defence prompt/road/east gate clear;
   smoke 467/0).
-  Kit audit 2026-12-18: 521/545 props placed (96%, after
-  open_sky_bridge; fogwood_batch3 kit #215 unplaced, claimed
-  by placement lane ember/placement-fogwood3-20261218).
+  willowmere_batch2 placed (12 props in Reedmarsh south marsh:
+  turtle/frog-choir/dock on west pond shores, moss bell buoy on
+  middle pond, heron perch east pond, open Chorling swing east
+  bank, bench/weaver/peat-tea west-bank group, lantern row east
+  of cross road, dew gate west threshold + owl arch east
+  threshold feet-only; roads/waystone/door/spawns clear;
+  smoke 597/0).
+  Kit audit 2026-12-18: 533/557 props placed (96%, after
+  willowmere_batch2 #230; fogwood_batch3 kit #215 unplaced,
+  claimed by placement lane ember/placement-fogwood3-20261218).
   Remaining unplaced kits (12 each): vfx, fogwood_batch3.
-  Next placement: vfx or fogwood_batch3,
+  Next placement: fogwood_batch3 (claimed) or vfx (effect
+  proxies, docs/VFX_KIT.md — anchor/animate, not frozen scenery),
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal

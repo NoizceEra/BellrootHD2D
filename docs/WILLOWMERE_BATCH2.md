@@ -9,9 +9,9 @@ pads, turtle basking stones, owl roost arch, moss bell buoy, reed
 weaver frame, marsh lantern row, willow root bench, dew net gate,
 open heron fishing perch, peat tea table and open Chorling reed
 swing. Built by the Bellroot Asset Foundry (autonomous asset cycle,
-owner-approved 2026-12-17). **Ships unplaced** — placement is
-serialized through the coordinator (`scripts/scenery.gd` untouched
-this wave); placement guidance below. Not owner art approval.
+owner-approved 2026-12-17). **Placed 2026-12-18** (Ember placement lane) in Reedmarsh via
+`scripts/scenery.gd` `WILLOWMERE_BATCH2_PLAN`; see Placement
+below. Not owner art approval.
 
 ## Lore / use served
 - Chain of whispers: `frog_choir_lily_pads` (six frogs around a
@@ -39,7 +39,25 @@ No open mystery is answered visually: no Bell maker/crack, no
 energy source, no XII, no Listener, no wall builder, no Chorling
 origins. Letters, sheet music and the tally board are blank.
 
-## Placement guidance (coordinator)
+## Placement (2026-12-18, Ember placement lane)
+South marsh (the willowmere_story set holds the north strip):
+turtle basking stones / frog choir lily pads / reed ferry dock
+post on the west pond (125,-14) shores, moss bell buoy floating
+on the middle pond (146,-17), heron fishing perch on the east
+pond (162,-15) west shore, open Chorling reed swing on the east
+bank, willow root bench + reed weaver frame + peat tea table as
+the west-bank neighbourly group, marsh lantern row east of the
+cross road, dew net gate (swung open, feet colliders only) at
+the west threshold, owl roost arch (feet only) at the east
+threshold. Roads, waystone, Sunken Hollow door, all creature
+spawns, story set and camera line clear (2.5D); landmark
+colliders only, 58 m cull, shadow off, no new lights.
+Smoke: `tools/willowmere_batch2_placement_smoke.gd` 597/0;
+shot: `tools/willowmere_batch2_shot.gd`. Kit audit
+521/557 -> 533/557 (96%); remaining unplaced vfx +
+fogwood_batch3 (claimed). Inside stays 83/83.
+
+## Placement guidance (coordinator, as built)
 - Scale 1.1–1.3, pivot base centre, -Y faces camera; keep roads and
   the camera line clear; colliders on landmarks only
   (`owl_roost_arch`, `dew_net_gate`, `chorling_reed_swing`,
