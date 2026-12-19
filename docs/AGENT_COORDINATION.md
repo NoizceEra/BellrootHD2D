@@ -308,11 +308,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next interior batch: lebellia civic b3 (observatory + posthouse),
   alternating exterior/interior audit (Inside 83/83, placement 100%
   after #243; new kit placed in-slice keeps it 100%).
-  CLAIMED (Ember assets 21:45, branch ember/foundry-cloudgrove-b3-20261218):
-  cloudgrove_interiors_b3, 12 props, 2 each in dewdrift/cloudbell/
-  throne/driftglass/moonweave_reading/silverwind_herbarium
-  (thinnest-room audit #252). Next after: rootways bramble/sky/fen
-  + smithy.
+  cloudgrove_interiors_b3 built AND placed in-room (Ember assets
+  21:45): 12 lean props (avg 27.2KB/586 tris), 2 area-specific
+  props each in dewdrift/cloudbell/throne/driftglass/
+  moonweave_reading/silverwind_herbarium (thinnest-room audit
+  #252); docs/CLOUDGROVE_INTERIORS_B3_KIT.md. Placement 581/581
+  (100%), Inside 83/83. Next interior slice: rootways
+  bramble/sky/fen + smithy, then lebellia civic b3.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit

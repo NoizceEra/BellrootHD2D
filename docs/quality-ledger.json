@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 48929,
-  "kit_avg_tris_max": 966,
-  "kit_glb_count_min": 569,
-  "smoke_file_count_min": 422,
-  "total_glb_count_min": 1123
+  "kit_avg_bytes_max": 48479,
+  "kit_avg_tris_max": 959,
+  "kit_glb_count_min": 581,
+  "smoke_file_count_min": 424,
+  "total_glb_count_min": 1135
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -285,6 +285,13 @@
    "lowest_dimension": "draw calls (orchard 2338 / fogwood 1035 vs 400 budget), then systems ~71%/120%, then placement 100%",
    "metrics": "569 kit GLBs avg 47.8KB/966 tris, 0 colour failures, 1123 total GLBs, 422 smoke files, placement 100%, ratchet holds",
    "wave": "opt/draw-measure-2145"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Cloudgrove interiors b3: 12 lean props (avg 27.2KB/586 tris) built+placed, 2 area-specific props each in the six thinnest Cloudgrove rooms (dewdrift/cloudbell/throne/driftglass/moonweave_reading/silverwind_herbarium, audit #252); placement smoke 304/0; interiors 83/83 (100%), placement 581/581 (100%).",
+   "lowest_dimension": "draw calls (orchard 2338 / fogwood 1035 vs 400 budget), then systems ~71%/120%, then placement 100%",
+   "metrics": "581 kit GLBs avg 47.3KB/959 tris, 0 colour failures, 1135 total GLBs, 424 smoke files, placement 581/581 (100%), ratchet holds",
+   "wave": "ember/assets cloudgrove-b3 21:45"
   }
  ],
  "main_at_seed": "cba07ca",
