@@ -50,6 +50,15 @@ var friend_search:LineEdit
 var friend_online_only:CheckBox
 var friend_query:=""
 var friend_online:=false
+# LFG board search (client-only, session-only, lfg_filter_v1): narrows
+# the already-received seeker rows by name, calling, region or note.
+# Nothing is sent, stored, or disclosed; seekers the server withheld
+# (presence opt-out) are simply absent and stay absent — a search can
+# never surface or label them. Your own listing always stays visible
+# so a search never makes you think it lapsed.
+var lfg_filter_row:HBoxContainer
+var lfg_search:LineEdit
+var lfg_query:=""
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	show_section("homes",false)
@@ -208,6 +217,30 @@ func _ready() -> void:
 		apply_state(state))
 	friend_filter_row.add_child(friend_clear)
 	friend_filter_row.hide()
+	lfg_filter_row = HBoxContainer.new()
+	layout.add_child(lfg_filter_row)
+	lfg_search = LineEdit.new()
+	lfg_search.placeholder_text = "Search seekers…"
+	lfg_search.max_length = 40
+	lfg_search.custom_minimum_size.y=44
+	lfg_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lfg_search.add_theme_stylebox_override("normal",input_style)
+	lfg_search.add_theme_color_override("font_color",Color("302b25"))
+	lfg_search.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	lfg_search.add_theme_color_override("caret_color",Color("302b25"))
+	lfg_search.text_changed.connect(func(value:String):
+		lfg_query=value.strip_edges().to_lower()
+		apply_state(state))
+	lfg_filter_row.add_child(lfg_search)
+	var lfg_clear := Button.new()
+	lfg_clear.text = "Clear"
+	lfg_clear.custom_minimum_size.y=44
+	lfg_clear.pressed.connect(func():
+		lfg_query=""
+		lfg_search.text=""
+		apply_state(state))
+	lfg_filter_row.add_child(lfg_clear)
+	lfg_filter_row.hide()
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(300, 145)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -365,6 +398,19 @@ static func friend_matches(row:Dictionary, query:String, online_only:bool)->bool
 	elif status=="outgoing":words+=" request sent"
 	return str(row.get("handle","")).to_lower().contains(q) or str(row.get("region","")).to_lower().contains(q) or words.contains(q)
 
+# One seeker row against the board search. Matches the words the panel
+# renders (spaced calling/region) as well as the raw ids, so searching
+# "root warden" or "harmony bell" finds the row. Presence is never
+# consulted: listed seekers are already server-visible, and withheld
+# (opted-out) players are not in the packet to match at all.
+static func seeker_matches(entry:Dictionary, query:String)->bool:
+	var q:=query.strip_edges().to_lower()
+	if q.is_empty():
+		return true
+	var calling:=str(entry.get("class_id","")).to_lower()
+	var region:=str(entry.get("region","")).to_lower()
+	return str(entry.get("name","")).to_lower().contains(q) or calling.contains(q) or calling.replace("_"," ").contains(q) or region.contains(q) or region.replace("_"," ").contains(q) or str(entry.get("note","")).to_lower().contains(q)
+
 static func roster_next_sort(mode:String)->String:
 	var index:=ROSTER_SORTS.find(mode)
 	return ROSTER_SORTS[(index+1)%ROSTER_SORTS.size()] if index>=0 else "online"
@@ -446,6 +492,8 @@ func apply_state(data: Dictionary) -> void:
 		roster_filter_row.visible=section=="guild" and state.get("guild") is Dictionary
 	if friend_filter_row!=null:
 		friend_filter_row.visible=section=="friends" and not (state.get("friends",[]) as Array).is_empty()
+	if lfg_filter_row!=null:
+		lfg_filter_row.visible=section=="group" and lfg_enabled and not (lfg_state.get("players",[]) as Array).is_empty()
 	for key in section_buttons:
 		section_buttons[key].disabled=key==section
 	for child in body.get_children():
@@ -529,7 +577,12 @@ func apply_state(data: Dictionary) -> void:
 					_label("Nobody is looking for a group right now — list yourself above.")
 				else:
 					_label("Seekers (%d):" % int(lfg_state.get("total",seekers.size())))
-					for seeker in seekers:
+					var shown_seekers:Array=seekers.filter(func(s): return s is Dictionary and (bool(s.get("self",false)) or seeker_matches(s,lfg_query)))
+					if not lfg_query.is_empty():
+						_label("Showing %d of %d seekers" % [shown_seekers.size(), seekers.size()])
+						if shown_seekers.is_empty():
+							_label("No seekers match — clear the search to see everyone.")
+					for seeker in shown_seekers:
 						if not seeker is Dictionary:continue
 						_label(seeker_line(seeker))
 						if not bool(seeker.get("self",false)):
