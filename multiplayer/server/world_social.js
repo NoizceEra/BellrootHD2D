@@ -20,14 +20,28 @@ const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
 // cached from social_preferences) and mute/block in either direction
 // hide a player silently; the requester always sees themselves.
 const WHO_CAP=50, WHO_COOLDOWN_MS=2000, WHO_FILTER=/^[a-zA-Z0-9 _-]{1,20}$/;
+// Looking-for-group board (lfg_v1): server-wide, in-memory only (a restart
+// or disconnect clears every listing; nothing is persisted). One listing
+// per peer, bounded note, 30-minute expiry, auto-cleared on party join /
+// disconnect / character switch (presence hooks) and lazily pruned here
+// when the seeker is gone, in a party, home, or expired. Listing shares
+// the chat cooldown + dedupe; browsing has its own 2s cooldown like /who.
+// Rows carry name/calling/region/level/note only — never coordinates,
+// account ids, or emails — and honour show_presence opt-out plus
+// mute/block in either direction silently, exactly like /who.
+const LFG_CAP=50, LFG_BOARD_MAX=200, LFG_NOTE_MAX=80;
+const LFG_TTL_MS=30*60*1000, LFG_LIST_COOLDOWN_MS=2000;
 function sanitizeMessage(input){
  if(typeof input!=="string"||input.length>500)return null;
  const content=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
  return content;
 }
-function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null}){
  const world=everyone||peers; // server-wide view for /who + whisper reach
+ // Shared across instances when presence injects one board, so the LFG
+ // list is server-wide like /who instead of fragmenting per instance.
+ const lfg=lfgBoard||new Map(); // peer id -> {note,expiresAt}
  const history=[],reports=[];
  function findPeer(id){return [...peers.values()].find(p=>p.joined&&p.id===id)||null}
  function idExists(id){return !!findPeer(id)}
@@ -56,6 +70,79 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    }
    rows.sort((a,b)=>(b.self-a.self)||String(a.region).localeCompare(String(b.region))||a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
    send(ws,{type:"who",total:rows.length,truncated:rows.length>WHO_CAP,players:rows.slice(0,WHO_CAP)});
+   return true;
+  }
+  if(msg.type==="lfg"){
+   const now=clock();
+   // Resolve a listing to its live seeker, pruning anything stale: expired,
+   // disconnected, already in a party (joining auto-clears), home, or not
+   // receivable. Returns the peer or null.
+   const liveSeeker=(id,entry)=>{
+    if(entry.expiresAt<=now){lfg.delete(id);return null}
+    let seeker=null;
+    for(const other of world.values())if(other.joined&&other.id===id){seeker=other;break}
+    if(!seeker||seeker.partyId||seeker.homePhase||seeker.underrootExclusive||!canReceive(seeker)){
+     lfg.delete(id);return null;
+    }
+    return seeker;
+   };
+   if(msg.action==="clear"){
+    const had=lfg.delete(peer.id);
+    send(ws,{type:"lfg_ack",listed:false,was_listed:had});
+    return true;
+   }
+   if(msg.action==="set"){
+    // Note is optional (empty = generic looking-for-party); when present it
+    // goes through the chat sanitizer (control/bidi stripped, links
+    // refused) and a tighter length bound. Clients render it as plain
+    // text (bbcode off), so a note can never inject markup.
+    let note="";
+    if(msg.note!==undefined&&msg.note!==""){
+     note=typeof msg.note==="string"?sanitizeMessage(msg.note):null;
+     if(!note||note.length>LFG_NOTE_MAX){send(ws,{type:"error",code:"invalid_lfg"});return true}
+    }
+    if(peer.partyId){lfg.delete(peer.id);send(ws,{type:"error",code:"lfg_in_party"});return true}
+    if(!lfg.has(peer.id)&&lfg.size>=LFG_BOARD_MAX){send(ws,{type:"error",code:"lfg_busy"});return true}
+    // Shared chat cooldown + dedupe: re-listing is a social broadcast, so
+    // it neither bypasses nor resets chat pacing. Refusals spend neither.
+    if(isDuplicateChat(peer.recentChats,"lfg",note||"(looking)",now)){send(ws,{type:"error",code:"chat_duplicate"});return true}
+    if(now-(peer.lastChatAt||0)<COOLDOWN_MS){send(ws,{type:"error",code:"chat_cooldown"});return true}
+    peer.lastChatAt=now;
+    rememberChat(peer.recentChats||=[], "lfg",note||"(looking)",now);
+    const expiresAt=now+LFG_TTL_MS;
+    lfg.set(peer.id,{note,expiresAt});
+    send(ws,{type:"lfg_ack",listed:true,note,expires_at:expiresAt,
+     minutes_left:Math.round(LFG_TTL_MS/60000),hidden:peer.showPresence===false});
+    return true;
+   }
+   if(msg.action==="list"){
+    const filter=msg.filter===undefined?"":msg.filter;
+    if(typeof filter!=="string"||(filter&&!WHO_FILTER.test(filter))){send(ws,{type:"error",code:"invalid_lfg"});return true}
+    if(now-(peer.lastLfgListAt||0)<LFG_LIST_COOLDOWN_MS){send(ws,{type:"error",code:"lfg_cooldown"});return true}
+    peer.lastLfgListAt=now;
+    const needle=filter.trim().toLowerCase(),rows=[];
+    for(const [id,entry]of [...lfg]){
+     const seeker=liveSeeker(id,entry);
+     if(!seeker)continue;
+     const self=seeker===peer;
+     if(!self&&(seeker.showPresence===false||filtered(seeker,peer)||filtered(peer,seeker)))continue;
+     const region=typeof seeker.inst?.map==="string"?seeker.inst.map:null;
+     if(needle&&!seeker.name.toLowerCase().includes(needle)&&!(region||"").toLowerCase().includes(needle)
+        &&!entry.note.toLowerCase().includes(needle))continue;
+     const level=Number.isInteger(seeker.trialProgress?.level)
+      ?Math.min(999,Math.max(1,seeker.trialProgress.level)):null;
+     rows.push({id:seeker.id,name:seeker.name,
+      class_id:typeof seeker.classId==="string"?seeker.classId:null,
+      region,level,note:entry.note,self,
+      minutes_left:Math.max(1,Math.ceil((entry.expiresAt-now)/60000))});
+    }
+    rows.sort((a,b)=>(b.self-a.self)||a.minutes_left-b.minutes_left
+     ||a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    send(ws,{type:"lfg",total:rows.length,truncated:rows.length>LFG_CAP,
+     players:rows.slice(0,LFG_CAP),self_listed:lfg.has(peer.id)});
+    return true;
+   }
+   send(ws,{type:"error",code:"invalid_lfg"});
    return true;
   }
   if(msg.type==="chat_mute"){
@@ -160,4 +247,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  }
  return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
 }
-module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP};
+module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS};

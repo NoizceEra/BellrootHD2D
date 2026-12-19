@@ -1020,3 +1020,21 @@ vertex smoke 357/0 incl. batch4 kits, draw smoke 332/0. Orchard shot
 816 draws (+2 vs ledger max from batch4 placements since 02:45;
 maxima unraised, noted in docs/COLOR_AND_OPTIMIZATION.md).
 Next opt: resident actor sprite range profile, texture memory.
+
+## MP LFG board 2026-12-19 (mp/lfg-w11, general wave 11 slice B)
+Ember-cover MMORPG slice. Audit: no LFG existed (only "Next MP" notes).
+New lfg_v1 (capability-gated, guests included like who_v1): /lfg <note>
+lists you for 30 min (note optional, <=80 chars, chat sanitizer, no
+links, plain-text render), /lfg or /lfg list [filter] browses seekers
+server-wide (one shared in-memory board across instances; cap 50 +
+total/truncated, 2s list pace), /lfg off clears. Rows name/calling/
+region/level/note/minutes-left only — never coordinates/account ids.
+Listing shares the chat cooldown + dedupe; show_presence opt-out and
+mute/block either direction hide silently (opted-out seeker warned on
+their own ack only). Auto-clear on party join/disconnect/character
+switch + lazy prune (expiry/party/home/gone). In-memory only: restart
+clears the board, no schema/save change. /invite + /w resolve listed
+seekers (server still enforces nearby for invites). Friendly errors,
+no raw codes. Node world_lfg 6/6 + social set 56/56; lfg_smoke +
+who/mail/whisper/emote/friends_ignore/m32 regressions (see PR).
+Next MP: two-browser after [deploy]; apply schema 012/013 in prod.
