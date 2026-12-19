@@ -75,14 +75,14 @@ func play_errand(flags: Dictionary, quest_id: String) -> String:
 func _init() -> void:
 	# Coverage: 24 errands, exactly two per resident, second asks are
 	# new pairings (target differs from the first ring's target).
-	check(Depth.QUESTS.size() == 24, "24 ward errands, got %d" % Depth.QUESTS.size())
+	check(Depth.QUESTS.size() == 36, "36 ward errands (wave 13 third asks), got %d" % Depth.QUESTS.size())
 	var per_giver := {}
 	for quest_id in Depth.QUESTS:
 		var giver: String = Depth.QUESTS[quest_id].giver
 		per_giver[giver] = int(per_giver.get(giver, 0)) + 1
 	check(per_giver.size() == 12, "12 ward givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 2, "two errands per resident: " + giver)
+		check(per_giver[giver] == 3, "three errands per resident: " + giver)
 	for quest_id in SECOND_ASKS:
 		check(Depth.QUESTS.has(quest_id), "second ask exists: " + quest_id)
 		if not Depth.QUESTS.has(quest_id):
@@ -137,7 +137,10 @@ func _init() -> void:
 		var giver_source := source_of(str(Depth.QUESTS[quest_id].giver))
 		var coins_before: int = flags.coins
 		var again: Dictionary = Depth.converse(flags, giver_source)
-		check(not again.changed and flags.coins == coins_before,
+		# Wave 13: talking again now offers the third ask; it must
+		# not re-pay the second ask's reward.
+		check(flags.coins == coins_before
+			and not str(again.line).contains(str(Depth.QUESTS[quest_id].done)),
 			"no double reward after second ask: " + quest_id)
 	# Save shape untouched: same top-level keys, errand state only in
 	# ch3_ chest keys, prior testimony preserved.

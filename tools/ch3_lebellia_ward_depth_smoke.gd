@@ -46,12 +46,12 @@ func _init() -> void:
 	# asks, covered end to end by ch3_ward_second_asks_smoke),
 	# targets are other ward residents, rewards are real items,
 	# dialogue ends on light, no mystery.
-	check(Depth.QUESTS.size() == 24, "24 ward errands")
+	check(Depth.QUESTS.size() == 36, "36 ward errands (wave 13 third asks)")
 	var givers := {}
 	for quest_id in Depth.QUESTS:
 		var quest: Dictionary = Depth.QUESTS[quest_id]
 		givers[quest.giver] = int(givers.get(quest.giver, 0)) + 1
-		check(givers[quest.giver] <= 2, "at most two errands per giver: " + quest_id)
+		check(givers[quest.giver] <= 3, "at most three errands per giver (wave 13): " + quest_id)
 		check(source_of(str(quest.giver)) != "", "giver is ward resident: " + quest_id)
 		check(source_of(str(quest.target)) != "", "target is ward resident: " + quest_id)
 		check(quest.giver != quest.target, "giver != target: " + quest_id)
