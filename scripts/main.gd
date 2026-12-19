@@ -322,13 +322,16 @@ func _environment() -> void:
 	sun.light_color = Color("ffc7a6")
 	sun.light_energy = 0.8
 	sun.shadow_enabled = not Lite.on()
-	sun.directional_shadow_max_distance = 50.0
 	# Draw-call ratchet (2026-12-19): the engine default is 4 PSSM splits,
-	# so every shadow caster within 50 m redraws into up to four shadow
+	# so every shadow caster in range redraws into up to four shadow
 	# maps — the roots profile (221 in-frustum surfaces vs 1437 runtime
-	# draws) is mostly shadow-split redraws. Two splits over a 50 m
-	# shadow range at fov 30 keeps near shadows crisp and halves that
-	# redraw; web stays orthogonal (one pass instead of two).
+	# draws) is mostly shadow-split redraws. Two splits halves that
+	# redraw; web stays orthogonal (one pass instead of two). Range
+	# 50 -> 36 m (opt 00:45): the fixed camera (CAM_OFFSET, fov 30, no
+	# zoom) never shows ground past ~30 m, so casters at 36-50 m only
+	# fed the splits. Orchard --shot draws 1106 -> 1000, prims
+	# 417k -> 397k, screenshot visually identical (sharper near map).
+	sun.directional_shadow_max_distance = 36.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if OS.has_feature("web"):  # one shadow pass instead of two
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL

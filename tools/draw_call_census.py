@@ -68,7 +68,16 @@ GUARDS = {
     # Sun shadow splits (draw ratchet 2026-12-19): explicit 2-split PSSM,
     # not the engine-default 4 — casters redraw per split.
     "scripts/main.gd": ["mi.visibility_range_end = 58.0",
-                        "SHADOW_PARALLEL_2_SPLITS"],
+                        "SHADOW_PARALLEL_2_SPLITS",
+                        # Shadow range 36 m (opt 2026-12-19): fixed camera
+                        # shows no ground past ~30 m.
+                        "directional_shadow_max_distance = 36.0"],
+    # Enemy actors (opt 2026-12-19): desktop sprite/plate range-cull
+    # like chorlings; was Lite-only, ~278 far-unculled surfaces.
+    "scripts/enemy.gd": [
+        "sprite.visibility_range_end = 40.0 if Lite.on() else 58.0",
+        "plate.visibility_range_end = 30.0 if Lite.on() else 40.0",
+    ],
     # Region vista scenic models (QA Fogwood profile): joined GLBs
     # cull + skip shadows instead of 36 raw multi-node instances.
     "scripts/region_vistas.gd": [

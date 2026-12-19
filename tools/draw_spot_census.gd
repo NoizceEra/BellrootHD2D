@@ -101,6 +101,7 @@ func _run() -> void:
 	var by_family_prims := {}
 	var frustum_prims := 0
 	var by_family_far := {}
+	var by_family_shadow := {}
 	var by_band := {}
 	var total := 0
 	var surfaces := 0
@@ -149,6 +150,16 @@ func _run() -> void:
 		by_band[key] = int(by_band.get(key, 0)) + surf
 		if culled:
 			continue
+		# Shadow-pass redraws (opt 2026-12-19): the sun's 50 m shadow range
+		# redraws every caster inside it into each PSSM split, so runtime
+		# draws far exceed in-frustum surfaces. Attribute casters within
+		# 50 m by family (mesh class when unattributed) to target them.
+		if dist < 50.0 and gi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			var sh_fam := _family(gi, world)
+			if sh_fam == "(world root)" and gi_mesh != null:
+				sh_fam += ":" + gi_mesh.get_class()
+			sh_fam += " [" + gi.get_class() + "]"
+			by_family_shadow[sh_fam] = int(by_family_shadow.get(sh_fam, 0)) + surf
 		if dist > 82.0:
 			# Unculled far geometry: GPU frustum-culls most of it, but it
 			# still costs CPU culling + shadow-pass tests every frame.
@@ -179,6 +190,14 @@ func _run() -> void:
 	prim_fams.sort_custom(func(a: String, b: String) -> bool: return int(by_family_prims[a]) > int(by_family_prims[b]))
 	for f in prim_fams.slice(0, 15):
 		print("  prim family ", f, " prims_est=", by_family_prims[f])
+	var sh := by_family_shadow.keys()
+	sh.sort_custom(func(a: String, b: String) -> bool: return int(by_family_shadow[a]) > int(by_family_shadow[b]))
+	var sh_total := 0
+	for f in sh:
+		sh_total += int(by_family_shadow[f])
+	print("shadow casters <50m surfaces=", sh_total)
+	for f in sh.slice(0, 15):
+		print("  shadow family ", f, " surfaces=", by_family_shadow[f])
 	var far := by_family_far.keys()
 	far.sort_custom(func(a: String, b: String) -> bool: return int(by_family_far[a]) > int(by_family_far[b]))
 	for f in far.slice(0, 15):

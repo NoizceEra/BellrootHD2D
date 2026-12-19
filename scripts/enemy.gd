@@ -169,9 +169,14 @@ func init(id: String, at: Vector3, lvl := 1, art: String="") -> void:
 	var feet_padding: float = e.get("feet_padding", (22.0 if kind == "cloudray" else 16.5) if e.get("wild", false) else 9.0)
 	sprite.offset = Vector2(0, cell * (0.5 - feet_padding / 96.0))
 	plate.position.y = 1.9 * e.size
-	if Lite.on():       # phones skip drawing the far crowd
-		sprite.visibility_range_end = 40.0
-		plate.visibility_range_end = 30.0
+	# Draw-call ratchet (opt 2026-12-19): desktop had no range cull at
+	# all, so all ~140 spawned foes' sprites+plates stayed in the CPU
+	# cull/shadow tests map-wide (census far-unculled 139+139 at roots)
+	# while chorlings already cull at 40/25. 58 m is past anything the
+	# fixed camera shows; Lite keeps its tighter phone ranges. Sprite
+	# shadow stays (unit.gd double-sided grounding shadow).
+	sprite.visibility_range_end = 40.0 if Lite.on() else 58.0
+	plate.visibility_range_end = 30.0 if Lite.on() else 40.0
 
 ## Reuse actual enemy body, movement and class damage. Candidate IDs never enter global Data.
 func init_deep(id:String,at:Vector3)->void:

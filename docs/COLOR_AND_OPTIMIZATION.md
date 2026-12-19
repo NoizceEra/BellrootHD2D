@@ -440,3 +440,36 @@ queue: willowmere_fen flora (culled #275), frontier cover strips.
 Next: orchard/roots profile with the fixed census (top shadow
 families there: world-root meshes, enemy Sprite3D casters ~204
 surfaces), texture memory 282-461 MB by spot remains load driver.
+
+## Wave 2026-12-19 00:45 — shadow range 36 m + enemy desktop cull
+
+Ratchet first: holds (665 kit GLBs avg 45.3 KB/918 tris, 0 colour
+failures, 1219 total GLBs, 445 smoke files). Colour audit 57 kits /
+665 GLBs / 0 failures; vertex-colour smoke 300/0 — colour verified
+across all current kits, no pipeline change needed. Weakest dimension
+remains draw calls (roots 1344 / orchard 1150 ledger maxima vs 400).
+
+Profile: `tools/draw_spot_census.gd` now attributes shadow casters
+within 50 m by family — orchard 762 surfaces (StaticBatch ArrayMesh
+261, unmerged BoxMesh 75, enemy Sprite3D 45), roots 567. Runtime
+draws are mostly PSSM split redraws, so the lever is shadow range,
+not more placement culls. StaticBatch CELL 8->16 m was tested and
+rejected (orchard draws 1106->1111, prims +4k: material diversity,
+not cell count, dominates).
+
+Shipped: sun `directional_shadow_max_distance` 50->36 m (fixed
+camera CAM_OFFSET fov 30, no zoom, shows no ground past ~30 m;
+casters at 36-50 m only fed the splits) and enemy sprite/plate
+desktop range cull 58/40 m (was Lite-only; census far-unculled
+139+139 at roots, now 0; Lite 40/30 and the double-sided grounding
+shadow kept). Same-build `--shot` (Compatibility, xvfb): orchard
+draws 1106->1000, prims 417,206->397,210; roots draws 1305->1162,
+prims 542,070->522,494; texMB unchanged (409/282). Screenshots
+visually identical, colour saturated; near shadow map sharper.
+Ledger maxima ratcheted: orchard 1150->1000 / 456,262->397,210,
+roots 1344->1162 / 594,688->522,494. Guards: draw_call_cull_smoke
+262/0 (+3), census named guards for main/enemy.
+
+Next: unmerged BoxMesh shadow family (75 orchard / 48 roots — named
+or oversize pieces StaticBatch refuses), texture memory 282-461 MB
+still the load driver.
