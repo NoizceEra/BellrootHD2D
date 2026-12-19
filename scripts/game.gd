@@ -19,6 +19,7 @@ const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
 const ChorlingGuide := preload("res://scripts/chorling_guide.gd")
 const ChorlingAbilities := preload("res://scripts/chorling_abilities.gd")
 const DrizzletPrologue := preload("res://scripts/drizzlet_prologue.gd")
+const CompanionSwap := preload("res://scripts/companion_swap.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
 const Murmur := preload("res://scripts/murmur.gd")
 const Town := preload("res://scripts/town.gd")
@@ -2676,24 +2677,49 @@ func _ally_interact() -> bool:
 			if ally_target() != null:
 				_deny("Not mid-fight. Companions swap in a safe place.")
 				return true
+			var current: Node = current_companion()
+			var swapping: bool = not a.recruited and current != null and CompanionSwap.is_swap(current.class_id, a.class_id)
+			var dismissing: bool = a.recruited and player.global_position.distance_to(a.home) <= 6.0 and not wren_near
+			if a.recruited and not dismissing:
+				continue
+			# Transactional (backlog #46): snapshot everyone the swap
+			# touches so a failed save rolls the whole arrangement
+			# back -- nobody half-moves, nobody is lost.
+			var first_swap: bool = swapping and not CompanionSwap.explained(flags)
+			var before: Array = []
+			for who in ([a, current] if swapping else [a]):
+				before.append([who, who.recruited, who.global_position, who.hp])
+			var chests_before: Array = flags.chests.duplicate()
+			if swapping:
+				current.recruited = false
+				current.global_position = current.home
+				if first_swap:
+					flags.chests.append(CompanionSwap.KEY)
 			if not a.recruited:
-				var current: Node = current_companion()
-				if current != null:
-					current.recruited = false
-					current.global_position = current.home
-					say("%s waits at home, kettle on." % current.title)
 				a.recruited = true
 				a.hp = a.max_hp
-				say("%s walks with you now. Party of two, plus management." % a.title)
-			elif a.recruited and player.global_position.distance_to(a.home) <= 6.0 and not wren_near:
+			else:
 				a.recruited = false
 				a.global_position = a.home
-				say("%s waits here." % a.title)
-			else:
-				continue
 			_reslot()
+			if not save_game():
+				for row in before:
+					row[0].recruited = row[1]
+					row[0].global_position = row[2]
+					row[0].hp = row[3]
+				flags.chests = chests_before
+				_reslot()
+				_deny("That could not be saved -- nobody has moved.")
+				return true
 			sfx.play("quest")
-			save_game()
+			if swapping:
+				hud.banner(CompanionSwap.banner_title(a.title), CompanionSwap.banner_sub(current.title))
+				hud.show_dialog(current.title, CompanionSwap.farewell_line(current.title, a.title, first_swap))
+			elif dismissing:
+				hud.banner("%s waits here" % a.title, "By the home lantern -- ask anytime and they will walk again")
+				hud.show_dialog(a.title, CompanionSwap.waiting_line(a.title))
+			else:
+				say("%s walks with you now. Party of two, plus management." % a.title)
 			return true
 	return false
 
