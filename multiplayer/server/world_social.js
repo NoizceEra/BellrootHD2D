@@ -40,6 +40,26 @@ const LFG_TTL_MS=30*60*1000, LFG_LIST_COOLDOWN_MS=2000;
 // offline, home, or unknown), so probing reveals nothing. 2s cooldown
 // like /who; refusals never spend it.
 const INSPECT_RANGE=28, INSPECT_COOLDOWN_MS=2000;
+// Player titles (titles_v1): small cozy set, server-authored labels only
+// (clients send an id, never text, so nothing can be injected). Earned
+// from signals already server-side: level (trialProgress), an equipped
+// companion, or being in a party when chosen. Session-only like the LFG
+// board: nothing persisted, disconnect/character switch clears it, no
+// economy or rewards attached. Shown on nameplates (summary/title_event)
+// and in /who, /inspect and LFG rows; those surfaces already honour
+// show_presence opt-out and mute/block, and the change broadcast skips
+// anyone who muted/blocked the wearer.
+const TITLES=[
+ {id:"sprout",label:"Sprout",requirement:"everyone starts as a sprout",earned:()=>true},
+ {id:"root_wanderer",label:"Root Wanderer",requirement:"reach level 5",earned:p=>levelOf(p)>=5},
+ {id:"bell_friend",label:"Bell Friend",requirement:"reach level 10",earned:p=>levelOf(p)>=10},
+ {id:"rootkeeper",label:"Rootkeeper",requirement:"reach level 20",earned:p=>levelOf(p)>=20},
+ {id:"chorling_friend",label:"Chorling Friend",requirement:"travel with a chorling companion",earned:p=>INSPECT_COMPANIONS.has(p.companion)},
+ {id:"good_company",label:"Good Company",requirement:"choose it while in a party",earned:p=>!!p.partyId},
+];
+const TITLE_COOLDOWN_MS=2000;
+function levelOf(p){return Number.isInteger(p.trialProgress?.level)?Math.min(999,Math.max(1,p.trialProgress.level)):0}
+function titleLabel(p){const t=TITLES.find(t=>t.id===p.titleId);return t?t.label:""}
 const INSPECT_COMPANIONS=new Set(["drizzlet","puffernote","mossbell","hushcap","cindersong","knockroot","thundersnoot","glimmermoth","lilychime"]);
 function sanitizeMessage(input){
  if(typeof input!=="string"||input.length>500)return null;
@@ -76,7 +96,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
     if(!self&&(other.showPresence===false||filtered(other,peer)||filtered(peer,other)))continue;
     const region=typeof other.inst?.map==="string"?other.inst.map:null;
     if(needle&&!other.name.toLowerCase().includes(needle)&&!(region||"").toLowerCase().includes(needle))continue;
-    rows.push({id:other.id,name:other.name,class_id:typeof other.classId==="string"?other.classId:null,region,in_party:!!other.partyId,self});
+    rows.push({id:other.id,name:other.name,title:titleLabel(other),class_id:typeof other.classId==="string"?other.classId:null,region,in_party:!!other.partyId,self});
    }
    rows.sort((a,b)=>(b.self-a.self)||String(a.region).localeCompare(String(b.region))||a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
    send(ws,{type:"who",total:rows.length,truncated:rows.length>WHO_CAP,players:rows.slice(0,WHO_CAP)});
@@ -141,7 +161,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
         &&!entry.note.toLowerCase().includes(needle))continue;
      const level=Number.isInteger(seeker.trialProgress?.level)
       ?Math.min(999,Math.max(1,seeker.trialProgress.level)):null;
-     rows.push({id:seeker.id,name:seeker.name,
+     rows.push({id:seeker.id,name:seeker.name,title:titleLabel(seeker),
       class_id:typeof seeker.classId==="string"?seeker.classId:null,
       region,level,note:entry.note,self,
       minutes_left:Math.max(1,Math.ceil((entry.expiresAt-now)/60000))});
@@ -175,12 +195,42 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    const level=Number.isInteger(target.trialProgress?.level)
     ?Math.min(999,Math.max(1,target.trialProgress.level)):null;
    const listing=lfg.get(target.id);
-   send(ws,{type:"inspect",name:target.name,
+   send(ws,{type:"inspect",name:target.name,title:titleLabel(target),
     class_id:typeof target.classId==="string"?target.classId:null,
     level,region:typeof target.inst?.map==="string"?target.inst.map:null,
     companion:INSPECT_COMPANIONS.has(target.companion)?target.companion:"",
     in_party:!!target.partyId,same_party:sameParty,
     looking_for_group:!!(listing&&listing.expiresAt>now),self});
+   return true;
+  }
+  if(msg.type==="title"){
+   const now=clock();
+   const view=()=>({type:"title",selected:peer.titleId||null,title:titleLabel(peer),
+    titles:TITLES.map(t=>({id:t.id,label:t.label,requirement:t.requirement,earned:t.earned(peer)}))});
+   if(msg.action==="list"){
+    if(now-(peer.lastTitleAt||0)<TITLE_COOLDOWN_MS){send(ws,{type:"error",code:"title_cooldown"});return true}
+    peer.lastTitleAt=now;send(ws,view());return true;
+   }
+   if(msg.action==="clear"||msg.action==="set"){
+    let next=null;
+    if(msg.action==="set"){
+     const t=typeof msg.title==="string"?TITLES.find(t=>t.id===msg.title):undefined;
+     if(!t){send(ws,{type:"error",code:"invalid_title"});return true}
+     if(!t.earned(peer)){send(ws,{type:"error",code:"title_not_earned"});return true}
+     next=t.id;
+    }
+    if(now-(peer.lastTitleAt||0)<TITLE_COOLDOWN_MS){send(ws,{type:"error",code:"title_cooldown"});return true}
+    peer.lastTitleAt=now;peer.titleId=next;send(ws,view());
+    // Nearby nameplates update now; muted/blocked viewers are skipped
+    // silently, exactly like chat/emotes. Name + title only.
+    const event={type:"title_event",id:peer.id,name:peer.name,title:titleLabel(peer)};
+    for(const [otherWs,other]of peers){
+     if(other===peer||!canReceive(other)||filtered(other,peer))continue;
+     send(otherWs,event);
+    }
+    return true;
+   }
+   send(ws,{type:"error",code:"invalid_title"});
    return true;
   }
   if(msg.type==="chat_mute"){
@@ -285,4 +335,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  }
  return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
 }
-module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS};
+module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel};

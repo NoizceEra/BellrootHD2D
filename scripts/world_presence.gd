@@ -147,6 +147,8 @@ var who_names: Dictionary = {} # id -> name from last /who, for /w resolution on
 var lfg_enabled := false # lfg_v1: /lfg looking-for-group board (guests too, in-memory server-side)
 var lfg_names: Dictionary = {} # id -> name from last /lfg list, for /invite + /w resolution
 var inspect_enabled := false # inspect_v1: /inspect Name profile card (nearby or party, silent)
+var titles_enabled := false # titles_v1: /title list/choose/clear, server-authored labels only
+var peer_titles: Dictionary = {} # id -> title label, for nameplates
 var markers_enabled := false # party_markers_v1: leader /mark Name bell|leaf|star|moon|acorn|feather
 var party_markers: Dictionary = {} # member id -> marker id, from party_markers (names only)
 const PARTY_MARKER_IDS := ["bell", "leaf", "star", "moon", "acorn", "feather"]
@@ -989,6 +991,20 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		_send({"type":"chat_report","target_id":target_id,"reason":parts[2]})
 		return
+	if message == "/title" or message.begins_with("/title ") or message == "/titles":
+		if not titles_enabled:
+			chat_ui.show_notice("Player titles need a newer shared-world server — try again after it updates")
+			return
+		var title_rest := message.trim_prefix("/titles" if message == "/titles" else "/title").strip_edges().to_lower()
+		if title_rest.is_empty() or title_rest == "list":
+			_send({"type":"title","action":"list"})
+		elif title_rest in ["clear", "off", "none"]:
+			_send({"type":"title","action":"clear"})
+		else:
+			# Accept the label as typed ("bell friend") or the id; the
+			# server only ever honours its own allowlisted ids.
+			_send({"type":"title","action":"set","title":title_rest.replace(" ", "_").replace("-", "_")})
+		return
 	if message == "/who" or message.begins_with("/who "):
 		if not who_enabled:
 			chat_ui.show_notice("The online list needs a newer shared-world server — try again after it updates")
@@ -1166,7 +1182,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /mark Name bell (leader), /marks, /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /mark Name bell (leader), /marks, /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1237,6 +1253,8 @@ func _clear() -> void:
 	lfg_enabled = false
 	lfg_names.clear()
 	inspect_enabled = false
+	titles_enabled = false
+	peer_titles.clear()
 	markers_enabled = false
 	party_markers.clear()
 	loot_enabled = false
@@ -1505,6 +1523,7 @@ func _receive(data: Dictionary) -> void:
 			ready_check_enabled = "ready_check_v1" in data.get("features", [])
 			duel_enabled = "duel_v1" in data.get("features", [])
 			inspect_enabled = "inspect_v1" in data.get("features", [])
+			titles_enabled = "titles_v1" in data.get("features", [])
 			markers_enabled = "party_markers_v1" in data.get("features", [])
 			loot_enabled = "loot_rules_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
@@ -2091,6 +2110,9 @@ func _receive(data: Dictionary) -> void:
 				for entry in players:
 					if entry is Dictionary:
 						var line := "● " + str(entry.get("name", "Adventurer"))
+						var who_title := str(entry.get("title", ""))
+						if not who_title.is_empty():
+							line += ", " + who_title
 						var calling := str(entry.get("class_id", "")).replace("_", " ").capitalize()
 						var region := str(entry.get("region", "")).replace("_", " ").capitalize()
 						if not calling.is_empty():
@@ -2111,6 +2133,9 @@ func _receive(data: Dictionary) -> void:
 		"inspect":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var card := "● " + str(data.get("name", "Adventurer"))
+				var card_title := str(data.get("title", ""))
+				if not card_title.is_empty():
+					card += ", " + card_title
 				var card_calling := str(data.get("class_id", "")).replace("_", " ").capitalize()
 				if not card_calling.is_empty():
 					card += " — " + card_calling
@@ -2133,6 +2158,28 @@ func _receive(data: Dictionary) -> void:
 				if bool(data.get("looking_for_group", false)):
 					card_bits.append("looking for a group — /invite or /w them")
 				chat_ui.show_notice("  " + (" · ".join(card_bits) if not card_bits.is_empty() else "wandering the roots"))
+		"title":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var worn := str(data.get("title", ""))
+				chat_ui.show_notice("Your title: " + (worn if not worn.is_empty() else "none — /title sprout to wear one"))
+				for entry in data.get("titles", []):
+					if entry is Dictionary:
+						var mark := "● " if bool(entry.get("earned", false)) else "○ "
+						var row := mark + str(entry.get("label", "")) + " — " + str(entry.get("requirement", ""))
+						if str(entry.get("id", "")) == str(data.get("selected", "")):
+							row += " (wearing)"
+						chat_ui.show_notice(row)
+				chat_ui.show_notice("Wear one with /title bell friend, or /title clear")
+		"title_event":
+			var title_id := str(data.get("id", ""))
+			var title_text := str(data.get("title", ""))
+			if title_text.is_empty():
+				peer_titles.erase(title_id)
+			else:
+				peer_titles[title_id] = title_text
+			var titled_actor = peers.get(title_id)
+			if titled_actor != null and is_instance_valid(titled_actor) and titled_actor.has_method("set_title"):
+				titled_actor.set_title(title_text)
 		"lfg":
 			lfg_names.clear()
 			var seekers: Array = data.get("players", [])
@@ -2144,6 +2191,9 @@ func _receive(data: Dictionary) -> void:
 					for entry in seekers:
 						if entry is Dictionary:
 							var line := "● " + str(entry.get("name", "Adventurer"))
+							var lfg_title := str(entry.get("title", ""))
+							if not lfg_title.is_empty():
+								line += ", " + lfg_title
 							var calling := str(entry.get("class_id", "")).replace("_", " ").capitalize()
 							var region := str(entry.get("region", "")).replace("_", " ").capitalize()
 							if not calling.is_empty():
@@ -2266,8 +2316,8 @@ func _receive(data: Dictionary) -> void:
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
-				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy"]):
-					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while"}.get(code, "That message could not be sent")
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown"]):
+					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment"}.get(code, "That message could not be sent")
 					chat_ui.show_notice(friendly)
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
@@ -2336,6 +2386,13 @@ func _presence(player_data: Dictionary) -> void:
 		peers[id] = actor
 		if actor.has_method("set_party_marker"):
 			actor.set_party_marker(str(party_markers.get(id, "")))
+		var plate_title := str(player_data.get("title", ""))
+		if plate_title.is_empty():
+			peer_titles.erase(id)
+		else:
+			peer_titles[id] = plate_title
+		if actor.has_method("set_title"):
+			actor.set_title(plate_title)
 	peers[id].apply_snapshot(player_data)
 	_refresh_social_status()
 
