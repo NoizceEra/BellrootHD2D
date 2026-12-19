@@ -3845,6 +3845,12 @@ func _story_marker(position: Vector3, color: Color, symbol: String) -> Node3D:
 		glyph.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		glyph.shaded = false
 		glyph.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		# Opt 2026-12-19: named glyph is exempt from cull_unmerged, so it
+		# drew (and cast a quad shadow) map-wide — 7 far surfaces/spot.
+		# Same 58+6 range as the pedestal/lamp/label beside it.
+		glyph.visibility_range_end = 58.0
+		glyph.visibility_range_end_margin = 6.0
+		glyph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(glyph)
 		sign.visible = false
 	return node

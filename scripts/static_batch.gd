@@ -256,6 +256,28 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 				sign.visibility_range_end = 58.0
 				sign.visibility_range_end_margin = 6.0
 			continue
+		# Sprite3D markers (opt 2026-12-19 03:45 census): unnamed
+		# marker/murmur-class sprites were the largest remaining
+		# far-unculled family (marker_lore 6 + marker_quest 1 at every
+		# spot, murmur 2-5) — cull_unmerged only knew primitives and
+		# labels. Same findable guards; named actor sprites (residents,
+		# chorlings), no-depth-test beacons and oversized backdrops keep
+		# their authored range. Creation sites whose parent is scripted
+		# or whose sprite is named (game._story_marker glyph, murmur)
+		# set the same range themselves.
+		if child is Sprite3D:
+			var sprite := child as Sprite3D
+			if sprite.get_script() == null and sprite.get_child_count() == 0 \
+					and str(sprite.name).begins_with("@") \
+					and sprite.get_groups().is_empty() \
+					and sprite.get_meta_list().is_empty() and sprite.visible \
+					and sprite.visibility_range_end == 0.0 \
+					and not sprite.no_depth_test and sprite.texture != null:
+				var drawn := Vector2(sprite.texture.get_size()) * sprite.pixel_size
+				if drawn.length() < MAX_SIZE:
+					sprite.visibility_range_end = 58.0
+					sprite.visibility_range_end_margin = 6.0
+			continue
 		if not child is MeshInstance3D or child.get_script() != null or child.get_child_count() > 0:
 			continue
 		var piece := child as MeshInstance3D

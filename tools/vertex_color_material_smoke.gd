@@ -53,6 +53,11 @@ const KITS := [
 	"rimeshelf_batch3/aurora_lookout_stand",
 	"weeping_roots_batch3/bark_signpost_blank",
 	"stormcrown_batch4/rainbow_prism_arch",
+	# Newest kits (opt 2026-12-19 03:45 colour verification).
+	"rimeshelf_batch4/owl_snow_postbox",
+	"rimeshelf_batch4/snow_chapter_lantern",
+	"weeping_roots_batch4/chapter_light_root_stand",
+	"weeping_roots_batch4/chalk_hand_root_board",
 ]
 var checks := 0
 var failures := 0
