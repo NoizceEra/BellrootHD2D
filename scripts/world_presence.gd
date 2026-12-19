@@ -160,6 +160,9 @@ var loot_enabled := false # loot_rules_v1: leader /loot free|round|needgreed, /l
 var party_loot_rule := "free_for_all" # last party_loot_rule rule id (agreement only; server rewards unchanged)
 var party_loot_turn_name := "" # round-robin next-pick holder name, "" when not applicable
 var ping_enabled := false # party_ping_v1: /ping here|help|look|ready|wait|go, preset signals only
+var banner_enabled := false # party_banner_v1: leader /banner <goal>, /banner shows, /banner clear
+var party_banner := "" # last party_banner text (session-only goal line, "" = none)
+var party_banner_by := "" # banner setter name, "" when no banner
 const PARTY_PING_KINDS := ["here", "help", "look", "ready", "wait", "go"]
 const PARTY_PING_LABELS := {"here": "over here", "help": "help, please", "look": "look at this", "ready": "ready when you are", "wait": "wait a moment", "go": "let's go"}
 var mail_ids: Array = [] # letter ids from the last /mail list, for /mail read|delete N
@@ -944,6 +947,20 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		_send({"type": "party_ping", "kind": ping_kind})
 		return
+	if message == "/banner" or message.begins_with("/banner "):
+		if not banner_enabled:
+			chat_ui.show_notice("Party banners need a newer shared-world server — try again after it updates")
+			return
+		var banner_rest := message.trim_prefix("/banner").strip_edges()
+		if banner_rest.is_empty() or banner_rest.to_lower() in ["show", "list"]:
+			_send({"type": "party_banner", "action": "list"})
+		elif banner_rest.to_lower() in ["help", "?"]:
+			chat_ui.show_notice("Party banner is the leader's pinned goal for the group: /banner shows it, leader sets /banner Rootside errands, slow pace (80 characters, no links), /banner clear takes it down. Joiners see it with the roster.")
+		elif banner_rest.to_lower() in ["clear", "off", "none"]:
+			_send({"type": "party_banner", "action": "clear"})
+		else:
+			_send({"type": "party_banner", "action": "set", "text": banner_rest})
+		return
 	if message.begins_with("/loot ") or message == "/roll" or message.begins_with("/roll "):
 		if not loot_enabled:
 			chat_ui.show_notice("Party loot rules need a newer shared-world server — try again after it updates")
@@ -1241,7 +1258,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1321,6 +1338,9 @@ func _clear() -> void:
 	markers_enabled = false
 	party_markers.clear()
 	ping_enabled = false
+	banner_enabled = false
+	party_banner = ""
+	party_banner_by = ""
 	loot_enabled = false
 	party_loot_rule = "free_for_all"
 	party_loot_turn_name = ""
@@ -1592,6 +1612,7 @@ func _receive(data: Dictionary) -> void:
 			away_enabled = "away_status_v1" in data.get("features", [])
 			markers_enabled = "party_markers_v1" in data.get("features", [])
 			ping_enabled = "party_ping_v1" in data.get("features", [])
+			banner_enabled = "party_banner_v1" in data.get("features", [])
 			loot_enabled = "loot_rules_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
 			friend_notes_enabled = "friend_notes_v1" in data.get("features", [])
@@ -1963,13 +1984,18 @@ func _receive(data: Dictionary) -> void:
 				for member in data.get("members", []):
 					if member is Dictionary:
 						member_names.append(str(member.get("name", "Adventurer")) + (" (leader)" if str(member.get("id", "")) == party_leader_id else "") + ("" if bool(member.get("online", true)) else " (away)"))
-				chat_ui.show_notice("Party: " + ", ".join(member_names))
+				var party_line := "Party: " + ", ".join(member_names)
+				if not party_banner.is_empty():
+					party_line += " — Banner: " + party_banner
+				chat_ui.show_notice(party_line)
 		"party_left":
 			party_member_count = 0
 			party_members = []
 			party_leader_id = ""
 			pending_ready_check = ""
 			_apply_party_markers([])
+			party_banner = ""
+			party_banner_by = ""
 			party_loot_rule = "free_for_all"
 			party_loot_turn_name = ""
 			_refresh_social_status()
@@ -1981,6 +2007,8 @@ func _receive(data: Dictionary) -> void:
 			party_leader_id = ""
 			pending_ready_check = ""
 			_apply_party_markers([])
+			party_banner = ""
+			party_banner_by = ""
 			party_loot_rule = "free_for_all"
 			party_loot_turn_name = ""
 			_refresh_social_status()
@@ -2007,6 +2035,17 @@ func _receive(data: Dictionary) -> void:
 						if row is Dictionary:
 							marker_parts.append("[%s] %s" % [str(row.get("marker", "")), str(row.get("name", "Adventurer"))])
 					chat_ui.show_notice("Party markers: " + ", ".join(marker_parts))
+		"party_banner":
+			party_banner = str(data.get("text", "")).left(80)
+			party_banner_by = str(data.get("by_name", ""))
+			if bool(data.get("announce", false)) and chat_ui != null and is_instance_valid(chat_ui):
+				if party_banner.is_empty():
+					chat_ui.show_notice("Party banner: none — the leader pins a goal with /banner <goal>")
+				else:
+					var banner_line := "Party banner: " + party_banner
+					if not party_banner_by.is_empty():
+						banner_line += " (pinned by " + party_banner_by + ")"
+					chat_ui.show_notice(banner_line)
 		"party_loot_rule":
 			party_loot_rule = str(data.get("rule", "free_for_all"))
 			var loot_turn: Dictionary = data.get("turn", {}) if data.get("turn") is Dictionary else {}
@@ -2456,8 +2495,8 @@ func _receive(data: Dictionary) -> void:
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
 							social_ui.notice(friendly)
-				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown", "inspect_unavailable", "inspect_cooldown", "party_marker_unavailable", "party_marker_cooldown", "party_loot_unavailable", "party_loot_cooldown", "party_roll_cooldown", "party_ping_unavailable", "party_ping_cooldown"]:
-					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them", "inspect_unavailable": "That profile is not available right now — inspect someone nearby or in your party", "inspect_cooldown": "Give profiles a breath — try /inspect again in a moment", "party_marker_unavailable": "Only the party leader can tag online party members — try /mark Name bell, or /marks", "party_marker_cooldown": "Give markers a breath — try again in a moment", "party_loot_unavailable": "Only the party leader can set loot rules — /loot rules shows the current rule, /loot help explains, /loot next passes a round-robin pick", "party_loot_cooldown": "Give loot rules a breath — try again in a moment", "party_roll_cooldown": "Give rolls a breath — try again in a moment", "party_ping_unavailable": "Pings ring your party — join one with someone online, then /ping here (or help, look, ready, wait, go)", "party_ping_cooldown": "Give pings a breath — try again in a moment"}[code])
+				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown", "inspect_unavailable", "inspect_cooldown", "party_marker_unavailable", "party_marker_cooldown", "party_loot_unavailable", "party_loot_cooldown", "party_roll_cooldown", "party_ping_unavailable", "party_ping_cooldown", "party_banner_unavailable", "party_banner_cooldown"]:
+					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them", "inspect_unavailable": "That profile is not available right now — inspect someone nearby or in your party", "inspect_cooldown": "Give profiles a breath — try /inspect again in a moment", "party_marker_unavailable": "Only the party leader can tag online party members — try /mark Name bell, or /marks", "party_marker_cooldown": "Give markers a breath — try again in a moment", "party_loot_unavailable": "Only the party leader can set loot rules — /loot rules shows the current rule, /loot help explains, /loot next passes a round-robin pick", "party_loot_cooldown": "Give loot rules a breath — try again in a moment", "party_roll_cooldown": "Give rolls a breath — try again in a moment", "party_ping_unavailable": "Pings ring your party — join one with someone online, then /ping here (or help, look, ready, wait, go)", "party_ping_cooldown": "Give pings a breath — try again in a moment", "party_banner_unavailable": "Only the party leader can pin the banner — /banner shows the current goal, /banner help explains", "party_banner_cooldown": "Give the banner a breath — try again in a moment"}[code])
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):
 					if social_ui == null or not is_instance_valid(social_ui) or not social_ui.panel.visible:
 						chat_ui.show_notice(_social_error_text(code))
