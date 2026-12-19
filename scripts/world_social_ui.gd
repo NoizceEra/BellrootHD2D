@@ -74,8 +74,33 @@ var mail_search:LineEdit
 var mail_unread_only:CheckBox
 var mail_query:=""
 var mail_unread:=false
+# Hostile/malformed packet hardening (client-only): the social, LFG and
+# mail packets are server-shaped, but a corrupt or version-skewed payload
+# must never abort the panel render halfway — the unblock/unignore safety
+# controls live below the friend rows. Typed Array/Dictionary assignment
+# and int()/bool() coercion throw SCRIPT ERRORs on wrong-typed values, so
+# packet fields are normalized once at the apply_* boundary and scalar
+# reads go through _flag/_num. Well-formed packets render identically;
+# nothing is sent, stored, or disclosed differently.
+static func _rows(value:Variant)->Array:
+	return value if value is Array else []
+static func _dict_rows(value:Variant)->Array:
+	return _rows(value).filter(func(row): return row is Dictionary)
+static func _dict(value:Variant)->Dictionary:
+	return value if value is Dictionary else {}
+static func _flag(value:Variant,fallback:bool=false)->bool:
+	if value is bool:return value
+	if value is int or value is float:return value!=0
+	return fallback
+static func _num(value:Variant,fallback:int=0)->int:
+	if value is int:return value
+	if value is float:return int(value) if is_finite(value) else fallback
+	if value is bool:return 1 if value else 0
+	if value is String and value.is_valid_int():return value.to_int()
+	return fallback
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
+	viewed_home["layout"]=_dict(viewed_home.get("layout"))
 	show_section("homes",false)
 
 
@@ -362,12 +387,12 @@ static func last_seen_text(last_seen_ms: int, now_ms: int) -> String:
 	if ago < 60000:
 		return "last seen just now"
 	if ago < 3600000:
-		return "last seen %dm ago" % int(ago / 60000)
+		return "last seen %dm ago" % _num(ago / 60000)
 	if ago < 86400000:
-		return "last seen %dh ago" % int(ago / 3600000)
+		return "last seen %dh ago" % _num(ago / 3600000)
 	if ago < 2592000000:
-		return "last seen %dd ago" % int(ago / 86400000)
-	return "last seen " + Time.get_date_string_from_unix_time(int(last_seen_ms / 1000))
+		return "last seen %dd ago" % _num(ago / 86400000)
+	return "last seen " + Time.get_date_string_from_unix_time(_num(last_seen_ms / 1000))
 
 func _row() -> HBoxContainer:
 	var r := HBoxContainer.new()
@@ -397,17 +422,18 @@ func _refresh()->void:
 # the panel never invents seekers, it only renders what the board sent.
 func apply_lfg(data:Dictionary)->void:
 	lfg_state=data.duplicate(true)
+	lfg_state["players"]=_dict_rows(lfg_state.get("players"))
 	if section=="group":apply_state(state)
 
 func apply_lfg_ack(data:Dictionary)->void:
-	if bool(data.get("listed",false)):
+	if _flag(data.get("listed",false)):
 		lfg_state["self_listed"]=true
-		notice("You are listed as looking for a group for %d minutes." % int(data.get("minutes_left",30)))
-		if bool(data.get("hidden",false)):
+		notice("You are listed as looking for a group for %d minutes." % _num(data.get("minutes_left",30)))
+		if _flag(data.get("hidden",false)):
 			notice("Listed, but your presence is hidden — others will not see it until you share presence again.")
 	else:
 		lfg_state["self_listed"]=false
-		notice("Your looking-for-group listing is cleared." if bool(data.get("was_listed",false)) else "You were not listed as looking for a group.")
+		notice("Your looking-for-group listing is cleared." if _flag(data.get("was_listed",false)) else "You were not listed as looking for a group.")
 	if section=="group":apply_state(state)
 
 static func seeker_line(entry:Dictionary)->String:
@@ -415,19 +441,19 @@ static func seeker_line(entry:Dictionary)->String:
 	var calling:=str(entry.get("class_id","")).replace("_"," ").capitalize()
 	var region:=str(entry.get("region","")).replace("_"," ").capitalize()
 	if not calling.is_empty():line+=" — "+calling
-	if entry.get("level")!=null:line+=" Lv"+str(int(entry.level))
+	if entry.get("level")!=null:line+=" Lv"+str(_num(entry.get("level")))
 	if not region.is_empty():line+=" · "+region
 	var note:=str(entry.get("note",""))
 	line+=" — "+(note if not note.is_empty() else "looking for a party")
-	line+=" (%d min left)" % int(entry.get("minutes_left",0))
-	if bool(entry.get("self",false)):line+=" (you)"
+	line+=" (%d min left)" % _num(entry.get("minutes_left",0))
+	if _flag(entry.get("self",false)):line+=" (you)"
 	return line
 
 # One roster row against the filter. Online-only matches only rows the
 # server explicitly marked online; rows with no presence data (opt-out
 # or older server) never match it and are never shown as offline.
 static func roster_matches(member:Dictionary, query:String, online_only:bool)->bool:
-	if online_only and not (member.has("online") and bool(member.get("online",false))):
+	if online_only and not (member.has("online") and _flag(member.get("online",false))):
 		return false
 	var q:=query.strip_edges().to_lower()
 	if q.is_empty():
@@ -438,7 +464,7 @@ static func roster_matches(member:Dictionary, query:String, online_only:bool)->b
 # words the panel renders ("wants to be friends", "request sent") as
 # well as the raw status, so searching "request" finds both directions.
 static func friend_matches(row:Dictionary, query:String, online_only:bool)->bool:
-	if online_only and not (row.has("online") and bool(row.get("online",false))):
+	if online_only and not (row.has("online") and _flag(row.get("online",false))):
 		return false
 	var q:=query.strip_edges().to_lower()
 	if q.is_empty():
@@ -468,20 +494,21 @@ static func seeker_matches(entry:Dictionary, query:String)->bool:
 # letter that is already gone.
 func apply_mail(data:Dictionary)->void:
 	mail_state=data.duplicate(true)
+	mail_state["letters"]=_dict_rows(mail_state.get("letters"))
 	if section=="mail":apply_state(state)
 
 func apply_mail_deleted(id:String)->void:
-	var letters:Array=mail_state.get("letters",[])
+	var letters:Array=_rows(mail_state.get("letters"))
 	mail_state["letters"]=letters.filter(func(l): return not (l is Dictionary and str(l.get("id",""))==id))
 	if section=="mail":apply_state(state)
 
 static func letter_line(letter:Dictionary, number:int)->String:
-	var line:="%d. %s%s" % [number, "• " if not bool(letter.get("read",false)) else "", str(letter.get("from","Adventurer"))]
+	var line:="%d. %s%s" % [number, "• " if not _flag(letter.get("read",false)) else "", str(letter.get("from","Adventurer"))]
 	var subject:=str(letter.get("subject",""))
 	if not subject.is_empty():line+=" — "+subject
 	var preview:=str(letter.get("preview",""))
 	if not preview.is_empty():line+=": "+preview
-	if not bool(letter.get("read",false)):line+=" (unread)"
+	if not _flag(letter.get("read",false)):line+=" (unread)"
 	return line
 
 # One letter against the mailbox filter. Unread-only matches only rows
@@ -489,7 +516,7 @@ static func letter_line(letter:Dictionary, number:int)->String:
 # says nothing about whether its sender is online, and withheld
 # letters are not in the packet to match at all.
 static func letter_matches(letter:Dictionary, query:String, unread_only:bool)->bool:
-	if unread_only and bool(letter.get("read",false)):
+	if unread_only and _flag(letter.get("read",false)):
 		return false
 	var q:=query.strip_edges().to_lower()
 	if q.is_empty():
@@ -544,10 +571,10 @@ static func roster_sorted(members:Array, mode:String)->Array:
 			var right_name:=str(right.get("handle","")).to_lower()
 			if left_name!=right_name:return left_name<right_name
 		else:
-			var left_presence:=0 if left.has("online") and bool(left.get("online",false)) else (2 if left.has("online") else 1)
-			var right_presence:=0 if right.has("online") and bool(right.get("online",false)) else (2 if right.has("online") else 1)
+			var left_presence:=0 if left.has("online") and _flag(left.get("online",false)) else (2 if left.has("online") else 1)
+			var right_presence:=0 if right.has("online") and _flag(right.get("online",false)) else (2 if right.has("online") else 1)
 			if left_presence!=right_presence:return left_presence<right_presence
-		return int(a.index)<int(b.index))
+		return _num(a.index)<_num(b.index))
 	return decorated.map(func(entry:Dictionary):return entry.member)
 
 func notice(value: String) -> void:
@@ -561,6 +588,20 @@ func meet_invite(data: Dictionary) -> void:
 
 func apply_state(data: Dictionary) -> void:
 	state = data.duplicate(true)
+	state["friends"]=_dict_rows(state.get("friends"))
+	state["mutes"]=_rows(state.get("mutes"))
+	state["blocks"]=_rows(state.get("blocks"))
+	state["invites"]=_dict_rows(state.get("invites"))
+	if state.get("guild") is Dictionary:
+		var guild_state:Dictionary=state.guild
+		guild_state["members"]=_dict_rows(guild_state.get("members"))
+		guild_state["activity"]=_dict_rows(guild_state.get("activity"))
+		guild_state["restoration"]=_dict_rows(guild_state.get("restoration"))
+		guild_state["festival"]=_dict(guild_state.get("festival"))
+	if state.get("housing") is Dictionary:
+		var housing_state:Dictionary=state.housing
+		housing_state["layout"]=_dict(housing_state.get("layout"))
+		housing_state["items"]=_dict_rows(housing_state.get("items"))
 	var previous_scroll:=scroll.scroll_vertical
 	if section=="group":
 		entry.max_length=80
@@ -576,11 +617,11 @@ func apply_state(data: Dictionary) -> void:
 	if roster_filter_row!=null:
 		roster_filter_row.visible=section=="guild" and state.get("guild") is Dictionary
 	if friend_filter_row!=null:
-		friend_filter_row.visible=section=="friends" and not (state.get("friends",[]) as Array).is_empty()
+		friend_filter_row.visible=section=="friends" and not _rows(state.get("friends")).is_empty()
 	if lfg_filter_row!=null:
-		lfg_filter_row.visible=section=="group" and lfg_enabled and not (lfg_state.get("players",[]) as Array).is_empty()
+		lfg_filter_row.visible=section=="group" and lfg_enabled and not _rows(lfg_state.get("players")).is_empty()
 	if mail_filter_row!=null:
-		mail_filter_row.visible=section=="mail" and mail_enabled and not (mail_state.get("letters",[]) as Array).is_empty()
+		mail_filter_row.visible=section=="mail" and mail_enabled and not _rows(mail_state.get("letters")).is_empty()
 	for key in section_buttons:
 		section_buttons[key].disabled=key==section
 	for child in body.get_children():
@@ -591,10 +632,10 @@ func apply_state(data: Dictionary) -> void:
 		_button(body, "Accept rendezvous", func(): _act("meet_accept",{"invite_id":pending_meet}); pending_meet=""; apply_state(state))
 		_button(body, "Dismiss", func(): pending_meet=""; apply_state(state))
 	if section=="friends":
-		var friend_rows: Array = state.get("friends",[])
-		var online_count := friend_rows.filter(func(f): return f is Dictionary and str(f.get("status",""))=="friend" and bool(f.get("online",false))).size()
+		var friend_rows: Array = _rows(state.get("friends"))
+		var online_count := friend_rows.filter(func(f): return f is Dictionary and str(f.get("status",""))=="friend" and _flag(f.get("online",false))).size()
 		_label("FRIENDS (%d online)" % online_count)
-		var visible_to_friends := bool(state.get("show_presence",true))
+		var visible_to_friends := _flag(state.get("show_presence",true))
 		_button(body, "Presence: "+("Visible" if visible_to_friends else "Hidden"), func(): _act("privacy",{"enabled":not visible_to_friends}))
 		if friend_rows.is_empty():
 			_label("No friends yet — enter a character handle above and choose Add friend.")
@@ -607,10 +648,10 @@ func apply_state(data: Dictionary) -> void:
 			var handle := str(f.get("handle",""))
 			var kind := str(f.get("status",""))
 			if kind == "friend" and f.has("online"):
-				var is_online := bool(f.get("online",false))
+				var is_online := _flag(f.get("online",false))
 				var seen := ""
 				if not is_online and f.get("last_seen") != null:
-					seen = " / " + last_seen_text(int(f.last_seen), int(Time.get_unix_time_from_system() * 1000.0))
+					seen = " / " + last_seen_text(_num(f.get("last_seen")), _num(Time.get_unix_time_from_system() * 1000.0))
 				_presence_row(handle+" / "+(str(f.get("region")) if is_online else "offline"+seen), is_online)
 			elif kind == "incoming":
 				_label(handle+" / wants to be friends")
@@ -631,14 +672,14 @@ func apply_state(data: Dictionary) -> void:
 			_label("Private friend notes: /note Name your note — only you see it, they are never told. /note Name clear removes it.")
 		if ignore_enabled:
 			_label("IGNORED")
-			var ignored: Array = state.get("mutes",[])
+			var ignored: Array = _rows(state.get("mutes"))
 			if ignored.is_empty():
 				_label("Nobody ignored. Ignoring hides their chat, whispers, letters and presence from you; they are not told.")
 			for handle_value in ignored:
 				var handle := str(handle_value)
 				_button(body,"Unignore "+handle,func(): _act("unmute",{"handle":handle}))
 		_label("BLOCKED")
-		var blocked_rows: Array = state.get("blocks",[])
+		var blocked_rows: Array = _rows(state.get("blocks"))
 		if blocked_rows.is_empty():
 			_label("Nobody blocked.")
 		for handle_value in blocked_rows:
@@ -649,7 +690,7 @@ func apply_state(data: Dictionary) -> void:
 		if not lfg_enabled:
 			_label("Looking for group needs a newer shared-world server — try again after it updates.")
 		else:
-			var self_listed:=bool(lfg_state.get("self_listed",false))
+			var self_listed:=_flag(lfg_state.get("self_listed",false))
 			_label("You are listed — joining a party or clearing below ends it." if self_listed else "List yourself for 30 minutes; joining a party clears it.")
 			var actions:=_row()
 			_button(actions,"Update listing" if self_listed else "List me",func(): requested.emit({"type":"lfg","action":"set","note":entry.text.strip_edges()}))
@@ -659,12 +700,12 @@ func apply_state(data: Dictionary) -> void:
 			if lfg_state.is_empty():
 				_label("Loading the group board…")
 			else:
-				var seekers:Array=lfg_state.get("players",[])
+				var seekers:Array=_rows(lfg_state.get("players"))
 				if seekers.is_empty():
 					_label("Nobody is looking for a group right now — list yourself above.")
 				else:
-					_label("Seekers (%d):" % int(lfg_state.get("total",seekers.size())))
-					var shown_seekers:Array=seekers.filter(func(s): return s is Dictionary and (bool(s.get("self",false)) or seeker_matches(s,lfg_query)))
+					_label("Seekers (%d):" % _num(lfg_state.get("total",seekers.size())))
+					var shown_seekers:Array=seekers.filter(func(s): return s is Dictionary and (_flag(s.get("self",false)) or seeker_matches(s,lfg_query)))
 					if not lfg_query.is_empty():
 						_label("Showing %d of %d seekers" % [shown_seekers.size(), seekers.size()])
 						if shown_seekers.is_empty():
@@ -672,13 +713,13 @@ func apply_state(data: Dictionary) -> void:
 					for seeker in shown_seekers:
 						if not seeker is Dictionary:continue
 						_label(seeker_line(seeker))
-						if not bool(seeker.get("self",false)):
+						if not _flag(seeker.get("self",false)):
 							var seeker_id:=str(seeker.get("id",""))
 							var seeker_name:=str(seeker.get("name",""))
 							var r:=_row()
 							_button(r,"Invite",func(): requested.emit({"type":"party_invite","target_id":seeker_id}))
 							_button(r,"Whisper",func(): requested.emit({"type":"_whisper_arm","handle":seeker_name}))
-					if bool(lfg_state.get("truncated",false)):
+					if _flag(lfg_state.get("truncated",false)):
 						_label("…and more — filter with /lfg list name-region-or-note in chat.")
 					_label("Invite works when you are nearby; whisper works anywhere.")
 	if section=="mail":
@@ -688,11 +729,11 @@ func apply_state(data: Dictionary) -> void:
 		elif mail_state.is_empty():
 			_label("Loading your mailbox…")
 		else:
-			var letters:Array=mail_state.get("letters",[])
+			var letters:Array=_rows(mail_state.get("letters"))
 			if letters.is_empty():
 				_label("Your mailbox is empty. Send one with /mail send Name message in chat.")
 			else:
-				var unread_count:=letters.filter(func(l): return l is Dictionary and not bool(l.get("read",false))).size()
+				var unread_count:=letters.filter(func(l): return l is Dictionary and not _flag(l.get("read",false))).size()
 				_label("Letters (%d, %d unread) — /mail read N, /mail delete N in chat:" % [letters.size(), unread_count])
 				var shown_count:=0
 				for i in letters.size():
@@ -706,7 +747,7 @@ func apply_state(data: Dictionary) -> void:
 					if letters[i] is Dictionary and letter_matches(letters[i], mail_query, mail_unread):
 						_label(letter_line(letters[i], i+1))
 	if section=="homes":
-		var housing:Dictionary=state.get("housing",{})
+		var housing:Dictionary=_dict(state.get("housing"))
 		if housing.get("available",false):
 			_label("BELLKEEPER HOMES")
 			if not housing.get("owned",false):
@@ -714,7 +755,7 @@ func apply_state(data: Dictionary) -> void:
 				if housing.get("eligible",false):
 					_button(body,"Claim cottage",func():_act("home_claim"))
 			else:
-				var rev:int=int(housing.get("revision",0))
+				var rev:int=_num(housing.get("revision",0))
 				var privacy:String=str(housing.get("privacy","private"))
 				_label("Visitor access: "+privacy.capitalize())
 				if housing_enabled:
@@ -722,10 +763,10 @@ func apply_state(data: Dictionary) -> void:
 				var permissions:=_row()
 				for key in ["private","friends","guild"]:
 					_button(permissions,key.capitalize(),func():_act("home_privacy",{"revision":rev,"privacy":key}))
-				var layout:Dictionary=housing.get("layout",{})
+				var layout:Dictionary=_dict(housing.get("layout"))
 				for item in housing.get("items",[]):
-					var id:String=str(item.id)
-					_label(id.capitalize()+" / "+("%d / %d"%[int(item.progress),int(item.goal)]))
+					var id:String=str(item.get("id",""))
+					_label(id.capitalize()+" / "+("%d / %d"%[_num(item.get("progress")),_num(item.get("goal"))]))
 					if item.get("earned",false):
 						var actions:=_row()
 						_button(actions,"Place A",func():_act("home_decor",{"revision":rev,"item":id,"slot":0}))
@@ -738,8 +779,8 @@ func apply_state(data: Dictionary) -> void:
 				_button(body,"Visit entered handle's cottage",func():requested.emit({"type":"home_enter","handle":entry.text.strip_edges()}))
 			if not viewed_home.is_empty():
 				_label(str(viewed_home.get("handle","Friend"))+"'s cottage / read-only showcase")
-				for id in viewed_home.get("layout",{}):
-					_label(str(id).capitalize()+" / position "+("A" if int(viewed_home.layout[id])==0 else "B"))
+				for id in _dict(viewed_home.get("layout")):
+					_label(str(id).capitalize()+" / position "+("A" if _num(_dict(viewed_home.get("layout")).get(id))==0 else "B"))
 				_button(body,"Close showcase",func():viewed_home={};apply_state(state))
 		if not housing.get("available",false):_label("Shared housing is not available on this account or server.")
 	if section=="guild":
@@ -750,7 +791,7 @@ func apply_state(data: Dictionary) -> void:
 			if guild_hall_enabled:
 				_label("Guild Hall: visit the Windwrights Guild doorway in Cloudgrove.")
 				_button(body,"Enter your guild hall",func():requested.emit({"type":"guild_hall_enter"}))
-			_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,int(guild.get("renown",0))])
+			_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,_num(guild.get("renown",0))])
 			if guild_motd_enabled:
 				var motd_text := str(guild.get("motd",""))
 				if motd_text.is_empty():
@@ -768,28 +809,28 @@ func apply_state(data: Dictionary) -> void:
 					_button(motd_row,"Set message of the day",func(): _act("guild_motd",{"text":motd_entry.text.strip_edges()}))
 					if not motd_text.is_empty():
 						_button(motd_row,"Clear",func(): _act("guild_motd",{"text":""}))
-			_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
+			_label("Guild milestone %d / %d of next %d renown" % [_num(guild.get("milestone",0)),_num(guild.get("renown",0)) % 100,_num(guild.get("goal",100))])
 			for goal in guild.get("restoration",[]):
-				_label(str(goal.name)+" / "+("Restored" if goal.get("complete",false) else "%d renown"%int(goal.goal)))
-			var festival: Dictionary = guild.get("festival",{})
+				_label(str(goal.get("name",""))+" / "+("Restored" if goal.get("complete",false) else "%d renown"%_num(goal.get("goal"))))
+			var festival: Dictionary = _dict(guild.get("festival"))
 			if not festival.is_empty():
 				_label("WEEKLY GUILD FESTIVAL / "+str(festival.get("name","")))
 				_label(str(festival.get("theme","")))
-				var progress:=int(festival.get("progress",0))
-				var target:=maxi(1,int(festival.get("goal",1)))
+				var progress:=_num(festival.get("progress",0))
+				var target:=maxi(1,_num(festival.get("goal",1)))
 				var meter:=ProgressBar.new()
 				meter.max_value=target
 				meter.value=mini(progress,target)
 				meter.show_percentage=false
 				body.add_child(meter)
 				_label("%d / %d guild contributions%s" % [progress,target," / Complete!" if festival.get("complete",false) else ""])
-				var days:=maxi(0,ceili((float(festival.get("end_ms",0))/1000.0-Time.get_unix_time_from_system())/86400.0))
+				var days:=maxi(0,ceili((float(_num(festival.get("end_ms",0)))/1000.0-Time.get_unix_time_from_system())/86400.0))
 				_label("Resets Monday UTC / %d day(s) remaining" % days)
 			if role != "member":
 				_button(body,"Invite entered handle",func(): _act("guild_invite",{"handle":entry.text.strip_edges()}))
-			var members: Array = guild.get("members",[])
+			var members: Array = _rows(guild.get("members"))
 			if members.any(func(m): return m is Dictionary and m.has("online")):
-				_label("● %d of %d online" % [members.filter(func(m): return m is Dictionary and bool(m.get("online",false))).size(), members.size()])
+				_label("● %d of %d online" % [members.filter(func(m): return m is Dictionary and _flag(m.get("online",false))).size(), members.size()])
 			var shown: Array = roster_sorted(members.filter(func(m): return m is Dictionary and roster_matches(m, roster_query, roster_online)), roster_sort)
 			if not roster_query.is_empty() or roster_online:
 				_label("Showing %d of %d members" % [shown.size(), members.size()])
@@ -799,10 +840,10 @@ func apply_state(data: Dictionary) -> void:
 				var handle := str(member.get("handle",""))
 				var member_role := str(member.get("role",""))
 				if member is Dictionary and member.has("online"):
-					var is_online := bool(member.get("online",false))
+					var is_online := _flag(member.get("online",false))
 					var seen := ""
 					if not is_online and member.get("last_seen") != null:
-						seen = " / " + last_seen_text(int(member.last_seen), int(Time.get_unix_time_from_system() * 1000.0))
+						seen = " / " + last_seen_text(_num(member.get("last_seen")), _num(Time.get_unix_time_from_system() * 1000.0))
 					_presence_row(handle+" / "+member_role+(" / online" if is_online else seen), is_online)
 				else:
 					_label(handle+" / "+member_role)

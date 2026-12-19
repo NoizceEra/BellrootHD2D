@@ -2013,7 +2013,7 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Party invitation sent")
 		"party_state":
-			party_members = data.get("members", [])
+			party_members = data.get("members", []) if data.get("members") is Array else []
 			party_leader_id = str(data.get("leader", ""))
 			party_member_count = party_members.size()
 			_refresh_social_status()
@@ -2062,7 +2062,7 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("%s declined your party invitation" % str(data.get("name", "Adventurer")))
 		"party_markers":
-			var marker_rows: Array = data.get("markers", [])
+			var marker_rows: Array = data.get("markers", []) if data.get("markers") is Array else []
 			_apply_party_markers(marker_rows)
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if marker_rows.is_empty():
@@ -2151,7 +2151,7 @@ func _receive(data: Dictionary) -> void:
 				if bool(data.get("all_ready", false)):
 					chat_ui.show_notice("Ready check: everyone is ready (%d/%d) — go!" % [int(data.get("ready_count", 0)), int(data.get("total", 0))])
 				else:
-					var not_ready: Array = data.get("not_ready", [])
+					var not_ready: Array = data.get("not_ready", []) if data.get("not_ready") is Array else []
 					chat_ui.show_notice("Ready check: %d/%d ready%s — not ready: %s" % [int(data.get("ready_count", 0)), int(data.get("total", 0)), " (timed out)" if bool(data.get("expired", false)) else "", ", ".join(not_ready.map(func(n): return str(n)))])
 		"duel_challenge":
 			pending_duel_challenge = str(data.get("challenge_id", ""))
