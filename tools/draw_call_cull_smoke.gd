@@ -260,15 +260,29 @@ func _init() -> void:
 	check(vis_sites >= 93, "census floor: visibility assignments >= 93, got %d" % vis_sites)
 	check(shadow_sites >= 112, "census floor: shadow-off sites >= 112, got %d" % shadow_sites)
 	# Merged prop GLBs (QA orchard/roots slice): fruit_tree's 75 mesh
-	# nodes join into one surface per material (7), geometry preserved
+	# nodes join into one surface per material (7), then QA 2026-12-19
+	# collapses albedo-only differences into vertex colour (<=3),
+	# geometry preserved
 	# (vertex total + AABB match the authored instance), and the joined
 	# mesh is cached/shared across placements.
 	var fruit: PackedScene = preload("res://art/models/fruit_tree.glb")
 	var joined := StaticBatch.merged_prop_mesh(fruit)
 	check(joined != null, "fruit_tree merges")
 	if joined != null:
-		check(joined.get_surface_count() == 7,
-			"fruit_tree 75 nodes -> 7 surfaces, got %d" % joined.get_surface_count())
+		check(joined.get_surface_count() >= 1 and joined.get_surface_count() <= 3,
+			"fruit_tree 75 nodes -> <=3 collapsed surfaces, got %d" % joined.get_surface_count())
+		var baked_colours := {}
+		for s in joined.get_surface_count():
+			var cols: Variant = joined.surface_get_arrays(s)[Mesh.ARRAY_COLOR]
+			if cols != null:
+				for c in cols:
+					baked_colours[c] = true
+			var sm := joined.surface_get_material(s) as BaseMaterial3D
+			if sm != null and sm.vertex_color_use_as_albedo:
+				check(sm.albedo_color == Color.WHITE,
+					"collapsed surface %d albedo white (colour per-vertex)" % s)
+		check(baked_colours.size() >= 3,
+			"fruit_tree collapsed surface bakes >=3 albedos, got %d" % baked_colours.size())
 		var authored_root: Node = fruit.instantiate()
 		var authored_verts := 0
 		var authored_aabb := AABB()

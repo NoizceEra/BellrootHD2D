@@ -816,3 +816,14 @@ Server 331/0/2skip, selftest 609/0. Next multiplayer: party reconnect grace
 (audit 2026-12-19: disconnect = immediate leave, slot+leadership lost on a
 5s drop; hold 60-90s keyed by stable id, offline = no rewards), then party
 kick + invite decline, chat duplicate suppression; two-browser after quota.
+
+## QA lean scatter + prop collapse 2026-12-19 (ember/qa-roots-orchard-profile-20261219)
+Tiny shroom flora/drift now renders shroom_*_small (228 tris, hero
+984 kept for groves), lilypad 600->140 tris. StaticBatch merged
+props collapse non-emissive albedo-only materials into one
+vertex-colour surface (fruit_tree 7-><=3; fingerprint of all other
+stored properties must match, emissive verbatim). Same-build
+--shot on ad75: roots 1385->1290 draws, orchard 1233->1085,
+prims roots 590224 / orchard 453310 / fogwood 152272. Next QA:
+combined re-measure with #294/#297, then emissive-leaf tree
+collapse or kit-landmark cell join.
