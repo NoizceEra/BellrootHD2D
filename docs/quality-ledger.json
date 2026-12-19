@@ -908,6 +908,13 @@
    "improved": "Native pixel-frame UI (pattern study of DLAte-1201/free-pixel-ui-godot-rpgmaker, no source art/theme/font redistributed into public repo): hotbar slot states + gold hover/focus ring + key caps, inventory selected state, dialogue nameplate plaque, square button focus ring; pixel_ui_smoke 15/0, ren03 hotbar PASS, in-game screenshot verified",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
    "metrics": "colour 0, placement 100%, smoke floor 552->556, overall ~98%/120%"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "story 09:30 ward eighth + open-sky seventh",
+   "improved": "Systems dimension: Ch III ward eighth asks #440 (84->96 errands, smoke 2070/0) + Ch V open-sky seventh asks #442 (54->63, smoke 366/0), journal registration 552->561 (journal smoke 6233/0), chain-integrity seventh accessor + floors ch3 96/ch5 63 (25326/0, 570 errands/97 residents)",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
+   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 556, overall ~98%/120% held"
   }
  ],
  "main_at_seed": "cba07ca",
