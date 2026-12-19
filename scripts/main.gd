@@ -128,6 +128,10 @@ func _ready() -> void:
 	# references stay valid) so small unnamed primitives range-cull
 	# at 58 m like merged cells instead of drawing at any distance.
 	StaticBatch.cull_unmerged(self, static_from)
+	# Placement 2026-12-19: kit landmarks (221 one-surface pieces, two
+	# shared vertex-colour materials) join into 16 m cells here, after
+	# scenery built them; same 58+6 range + shadow-off per cell.
+	StaticBatch.join_kit_landmarks(self, static_from)
 	world_stream.update(player.position,true)
 	startup_stages["initial_patches"]=Time.get_ticks_usec()-startup_at
 	_particles()

@@ -1,0 +1,123 @@
+extends SceneTree
+## Kit-landmark cell join smoke (placement 2026-12-19): scenery kit
+## landmarks were 221 unnamed one-surface ArrayMesh pieces sharing two
+## vertex-colour materials, each its own in-frustum draw (17/20/12
+## surfaces at orchard/roots/fogwood). StaticBatch.join_kit_landmarks
+## joins them per 16 m cell + material, keeping 58+6 range and
+## shadow-off. Guards: named/meta/shadow-casting/primitive pieces and
+## singleton cells stay exactly as authored; vertex colours survive.
+const StaticBatch := preload("res://scripts/static_batch.gd")
+
+var checks := 0
+var failures := 0
+
+
+func check(cond: bool, label: String) -> void:
+	checks += 1
+	if not cond:
+		failures += 1
+		push_error("FAIL: " + label)
+
+
+func _landmark(parent: Node3D, at: Vector3, mat: Material,
+		colour: Color) -> MeshInstance3D:
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX] = PackedVector3Array(
+		[Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	data[Mesh.ARRAY_NORMAL] = PackedVector3Array(
+		[Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	data[Mesh.ARRAY_COLOR] = PackedColorArray([colour, colour, colour])
+	data[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	mesh.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = at
+	mi.visibility_range_end = 58.0
+	mi.visibility_range_end_margin = 6.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+func _init() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	var other := StandardMaterial3D.new()
+	other.vertex_color_use_as_albedo = true
+
+	# Three same-material pieces in one 16 m cell join into one cell;
+	# a fourth with another material in the same cell stays singleton.
+	var host := Node3D.new()
+	get_root().add_child(host)
+	_landmark(host, Vector3(1, 0, 1), mat, Color.RED)
+	_landmark(host, Vector3(2, 0, 2), mat, Color.GREEN)
+	_landmark(host, Vector3(3, 0, 3), mat, Color.BLUE)
+	var lone := _landmark(host, Vector3(4, 0, 4), other, Color.WHITE)
+	var joined := StaticBatch.join_kit_landmarks(host)
+	check(joined == 3, "three pieces join, got %d" % joined)
+	var cells: Array = []
+	for child in host.get_children():
+		if child.has_meta("kit_landmark_cell"):
+			cells.append(child)
+	check(cells.size() == 1, "one joined cell, got %d" % cells.size())
+	check(lone.get_parent() == host, "singleton-material piece stays")
+	if cells.size() == 1:
+		var cell := cells[0] as MeshInstance3D
+		check(int(cell.get_meta("kit_landmark_cell")) == 3, "cell holds 3 pieces")
+		check(cell.visibility_range_end == 58.0
+			and cell.visibility_range_end_margin == 6.0, "cell keeps 58+6 range")
+		check(cell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"cell keeps shadow-off")
+		check(cell.mesh.get_surface_count() == 1, "cell is one surface")
+		var arrays := cell.mesh.surface_get_arrays(0)
+		check((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 9,
+			"cell bakes all 9 vertices")
+		var colours := arrays[Mesh.ARRAY_COLOR] as PackedColorArray
+		check(colours.size() == 9 and colours.has(Color.RED)
+			and colours.has(Color.GREEN) and colours.has(Color.BLUE),
+			"vertex colours survive the join")
+		check(cell.mesh.surface_get_material(0) == mat, "cell keeps material")
+
+	# Guards: named, meta, shadow-casting and primitive pieces in the
+	# same cell never join, even beside a joinable pair.
+	var host2 := Node3D.new()
+	get_root().add_child(host2)
+	_landmark(host2, Vector3(1, 0, 1), mat, Color.RED)
+	_landmark(host2, Vector3(2, 0, 2), mat, Color.RED)
+	var named := _landmark(host2, Vector3(3, 0, 3), mat, Color.RED)
+	named.name = "NamedLandmark"
+	var meta := _landmark(host2, Vector3(4, 0, 4), mat, Color.RED)
+	meta.set_meta("keep", true)
+	var caster := _landmark(host2, Vector3(5, 0, 5), mat, Color.RED)
+	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var prim := MeshInstance3D.new()
+	prim.mesh = BoxMesh.new()
+	prim.position = Vector3(6, 0, 6)
+	prim.visibility_range_end = 58.0
+	prim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	host2.add_child(prim)
+	var joined2 := StaticBatch.join_kit_landmarks(host2)
+	check(joined2 == 2, "only the plain pair joins, got %d" % joined2)
+	check(named.get_parent() == host2 and meta.get_parent() == host2
+		and caster.get_parent() == host2 and prim.get_parent() == host2,
+		"guarded pieces stay as authored")
+
+	# Different cells never join across the boundary.
+	var host3 := Node3D.new()
+	get_root().add_child(host3)
+	_landmark(host3, Vector3(1, 0, 1), mat, Color.RED)
+	_landmark(host3, Vector3(40, 0, 1), mat, Color.RED)
+	check(StaticBatch.join_kit_landmarks(host3) == 0,
+		"cross-cell singletons do not join")
+	check(host3.get_child_count() == 2, "cross-cell pieces stay")
+
+	# Call site stays wired after scenery builds.
+	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	check(main_src.contains("StaticBatch.join_kit_landmarks(self, static_from)"),
+		"main joins kit landmarks after scenery")
+
+	print("kit_landmark_join_smoke: %d checks, %d failures" % [checks, failures])
+	quit(1 if failures > 0 else 0)

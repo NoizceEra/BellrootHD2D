@@ -303,6 +303,168 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 		piece.visibility_range_end = 58.0
 		piece.visibility_range_end_margin = 6.0
 
+## Join kit landmarks into 16 m cells (placement 2026-12-19 census:
+## scenery.landmark() kit pieces are 221 unnamed direct-world-child
+## MeshInstance3D, one ArrayMesh surface each, sharing just two
+## vertex-colour materials, already range-culled 58 m + shadow-off —
+## so they never draw far, but each still costs its own in-frustum
+## draw: 17/20/12 surfaces at the orchard/roots/fogwood spots).
+## Pieces matching that exact signature join per 16 m cell + surface
+## material, transforms and vertex colours baked; the cell keeps the
+## same 58+6 range and shadow-off, so nothing changes inside the
+## range and far behaviour is identical. Named/meta/grouped/scripted
+## pieces, primitives, material overrides and shadow casters are
+## never touched, singleton cells stay as authored, and a piece with
+## any unjoinable surface stays whole. Returns pieces joined.
+const LANDMARK_CELL := 16.0
+
+static func join_kit_landmarks(parent: Node, first := 0) -> int:
+	var groups := {}
+	var pieces: Array[MeshInstance3D] = []
+	for child in parent.get_children().slice(first):
+		if not child is MeshInstance3D or child.get_script() != null \
+				or child.get_child_count() > 0:
+			continue
+		var piece := child as MeshInstance3D
+		if not str(piece.name).begins_with("@") or not piece.get_groups().is_empty() \
+				or not piece.get_meta_list().is_empty() or not piece.visible \
+				or piece.material_override != null \
+				or not is_equal_approx(piece.visibility_range_end, 58.0) \
+				or piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var mesh := piece.mesh as ArrayMesh
+		if mesh == null or mesh.get_surface_count() == 0:
+			continue
+		var joinable := true
+		for s in mesh.get_surface_count():
+			var arrays := mesh.surface_get_arrays(s)
+			var colours: Variant = arrays[Mesh.ARRAY_COLOR]
+			var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
+			if mesh.surface_get_material(s) == null \
+					or colours == null or colours.is_empty() \
+					or normals == null or normals.is_empty():
+				joinable = false
+				break
+		if not joinable:
+			continue
+		pieces.append(piece)
+		var cell := Vector2i(floori(piece.position.x / LANDMARK_CELL),
+			floori(piece.position.z / LANDMARK_CELL))
+		for s in mesh.get_surface_count():
+			var key := [cell, mesh.surface_get_material(s).get_instance_id()]
+			if not groups.has(key):
+				groups[key] = {"cell": cell, "material": mesh.surface_get_material(s),
+					"entries": [], "pieces": {}}
+			groups[key].entries.append([piece, s])
+			groups[key].pieces[piece.get_instance_id()] = piece
+	# A piece leaves only if every surface lands in a multi-piece group.
+	var joined := {}
+	for key in groups:
+		if groups[key].pieces.size() < 2:
+			for piece: MeshInstance3D in groups[key].pieces.values():
+				joined[piece.get_instance_id()] = false
+	for piece in pieces:
+		if not joined.has(piece.get_instance_id()):
+			joined[piece.get_instance_id()] = true
+	# Fixpoint: a group left with <2 joined pieces cannot form a cell,
+	# so its remaining piece must stay whole too (multi-surface pieces
+	# can cascade). Without this a piece could be removed unbaked.
+	var changed := true
+	while changed:
+		changed = false
+		for key in groups:
+			var alive := 0
+			for piece: MeshInstance3D in groups[key].pieces.values():
+				if joined[piece.get_instance_id()]:
+					alive += 1
+			if alive == 1:
+				for piece: MeshInstance3D in groups[key].pieces.values():
+					if joined[piece.get_instance_id()]:
+						joined[piece.get_instance_id()] = false
+						changed = true
+	var count := 0
+	for key in groups:
+		var group: Dictionary = groups[key]
+		if group.pieces.size() < 2:
+			continue
+		var cell: Vector2i = group.cell
+		var centre := Vector3((cell.x + 0.5) * LANDMARK_CELL, 0.0,
+			(cell.y + 0.5) * LANDMARK_CELL)
+		var vertices := PackedVector3Array()
+		var normals := PackedVector3Array()
+		var tangents := PackedFloat32Array()
+		var uvs := PackedVector2Array()
+		var colours := PackedColorArray()
+		var indices := PackedInt32Array()
+		var members := 0
+		for entry: Array in group.entries:
+			var piece := entry[0] as MeshInstance3D
+			if not joined[piece.get_instance_id()]:
+				continue
+			members += 1
+			var arrays := (piece.mesh as ArrayMesh).surface_get_arrays(entry[1])
+			var place := piece.transform
+			place.origin -= centre
+			var base := vertices.size()
+			vertices.append_array(place * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+			var normal_xform := place.basis.inverse().transposed()
+			var src_normals := arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array
+			for n in src_normals:
+				normals.append((normal_xform * n).normalized())
+			var src_tangents: Variant = arrays[Mesh.ARRAY_TANGENT]
+			var vert_count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			if src_tangents != null and src_tangents.size() >= vert_count * 4:
+				var flip := place.basis.determinant() < 0.0
+				for i in vert_count:
+					var t := (place.basis * Vector3(src_tangents[i * 4],
+						src_tangents[i * 4 + 1], src_tangents[i * 4 + 2])).normalized()
+					tangents.append_array(PackedFloat32Array([t.x, t.y, t.z,
+						-src_tangents[i * 4 + 3] if flip else src_tangents[i * 4 + 3]]))
+			else:
+				for i in vert_count:
+					tangents.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+			var src_uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
+			if src_uvs != null and src_uvs.size() == vert_count:
+				uvs.append_array(src_uvs)
+			else:
+				for i in vert_count:
+					uvs.append(Vector2.ZERO)
+			colours.append_array(arrays[Mesh.ARRAY_COLOR] as PackedColorArray)
+			var src_indices: Variant = arrays[Mesh.ARRAY_INDEX]
+			if src_indices != null and not src_indices.is_empty():
+				for index in src_indices:
+					indices.append(base + index)
+			else:
+				for i in vert_count:
+					indices.append(base + i)
+		if members < 2 or vertices.is_empty():
+			continue
+		var data := []
+		data.resize(Mesh.ARRAY_MAX)
+		data[Mesh.ARRAY_VERTEX] = vertices
+		data[Mesh.ARRAY_NORMAL] = normals
+		data[Mesh.ARRAY_TANGENT] = tangents
+		data[Mesh.ARRAY_TEX_UV] = uvs
+		data[Mesh.ARRAY_COLOR] = colours
+		data[Mesh.ARRAY_INDEX] = indices
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+		mesh.surface_set_material(0, group.material)
+		var cell_node := MeshInstance3D.new()
+		cell_node.mesh = mesh
+		cell_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cell_node.visibility_range_end = 58.0
+		cell_node.visibility_range_end_margin = 6.0
+		cell_node.position = centre
+		cell_node.set_meta("kit_landmark_cell", members)
+		parent.add_child(cell_node)
+	for piece in pieces:
+		if joined[piece.get_instance_id()]:
+			count += 1
+			parent.remove_child(piece)
+			piece.queue_free()
+	return count
+
 static func _is_static(node: Node) -> bool:
 	if not node is MeshInstance3D or node.get_script() != null or node.get_child_count() > 0:
 		return false
