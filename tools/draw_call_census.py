@@ -19,7 +19,11 @@ Floors raised 2026-12-18 22:00 foundry wave (StaticBatch singleton
 buckets culled in place: visibility 81 -> 82); opt 22:45 MultiMesh
 patch streaming (cloudgrove props bands + lebellia flower/ground-cover
 patches: visibility 82 -> 85); QA orchard/roots wave (joined prop GLBs
-culled in _prop: visibility 86 -> 90).
+culled in _prop: visibility 86 -> 90). QA Fogwood-profile wave
+(region_vistas scenic models joined + culled + shadow-off, the last
+raw multi-node GLB placer: visibility 90 -> 92, shadow-off
+106 -> 112; shadow floor had lagged actuals since the settlement
+fauna / vfx waves, now locked at measured).
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -35,8 +39,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 90,
-    "shadow_off_assignments": 106,
+    "visibility_range_end_assignments": 92,
+    "shadow_off_assignments": 112,
     "static_batch_merge_calls": 12,
 }
 
@@ -58,6 +62,12 @@ GUARDS = {
     ],
     # _prop placements of joined GLBs range-cull like kit landmarks.
     "scripts/main.gd": ["mi.visibility_range_end = 58.0"],
+    # Region vista scenic models (QA Fogwood profile): joined GLBs
+    # cull + skip shadows instead of 36 raw multi-node instances.
+    "scripts/region_vistas.gd": [
+        "static func _scenic_model",
+        "mi.visibility_range_end = 58.0",
+    ],
     "scripts/scenery.gd": ["mi.visibility_range_end = 58.0"],
     "scripts/lebellia_environment.gd": ["visibility_range_end=58.0"],
     "scripts/underroot/story_kit_props.gd": ["visibility_range_end"],
