@@ -156,7 +156,7 @@ func _init() -> void:
 			"sixth ask opens after fifth completes: " + quest_id)
 	# Journal waymarks surface the sixth asks (540 total).
 	var totals: Dictionary = Waymarks.summary(flags)
-	check(totals.total == 614, "journal total 614, got %d" % totals.total)
+	check(totals.total == 664, "journal total 664, got %d" % totals.total)
 	var sixth_rows := 0
 	for row in Waymarks.entries(flags):
 		if SIXTH_ASKS.has(str(row.id)):

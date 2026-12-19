@@ -24,16 +24,16 @@ func _initialize() -> void:
 			{"chests": "ring_done_x", "testimonies": 42},
 			{"chests": [42, null, {}], "testimonies": [null]}]:
 		var totals: Dictionary = Waymarks.summary(flags)
-		check(totals.total == 646, "total errands 646, got %d" % totals.total)
+		check(totals.total == 664, "total errands 664, got %d" % totals.total)
 		check(totals.complete == 0 and totals.seeking == 0 and totals.ready == 0,
 			"empty save: nothing in hand")
 		check(Waymarks.active(flags).is_empty(), "empty save: no active errands")
 		check(totals.headline.length() > 20, "empty save: headline present")
 	# Per-family totals match the modules' dictionary sizes.
 	var expected := {
-		"hinterland": 54, "lebellia": 132, "rootside": 126,
+		"hinterland": 63, "lebellia": 132, "rootside": 126,
 		"lumen_brass": 48, "accord_annex_vault": 54,
-		"open_sky": 72, "ring": 160,
+		"open_sky": 81, "ring": 160,
 	}
 	var families: Array = Waymarks.family_rows({})
 	check(families.size() == expected.size(), "seven families")

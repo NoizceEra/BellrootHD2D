@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_academy_interiors_b4",
+  "generator": "tools/build_cloudgrove_academy_interiors_b4.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "academy_first_flight_slate",
+      "tris": 336,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.32
+      ],
+      "bytes": 18812,
+      "description": "Lecture slate of three blank first-flight accounts over a blank next-generation panel (cloudgrove_academy)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "academy_scholar_perch_stand",
+      "tris": 396,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        1.959,
+        1.908,
+        1.24
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.5
+      ],
+      "bytes": 20868,
+      "description": "Tiered scholar perch stand with blank lesson cards, quill and ink (cloudgrove_academy)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "academy_wind_chart_rack",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.001,
+        1.282
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.395
+      ],
+      "bytes": 26296,
+      "description": "Rack of blank wind-chart rolls under a hung diamond kite (cloudgrove_academy)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "academy_correspondence_cabinet",
+      "tris": 468,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        2.16,
+        2.031,
+        1.354
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.013,
+        -0.435
+      ],
+      "bytes": 27100,
+      "description": "Faculty correspondence pigeonholes with blank envelopes and wax seals (cloudgrove_academy)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "lab_lens_grinding_bench",
+      "tris": 488,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        1.953,
+        1.494,
+        1.71
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 22272,
+      "description": "Lens grinding bench with ringed lens, grinding wheel and lens blanks (cloudgrove_laboratory)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "lab_prism_lens_shelf",
+      "tris": 428,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        2.16,
+        1.982,
+        1.282
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.014,
+        -0.395
+      ],
+      "bytes": 20720,
+      "description": "Shelf of unmarked lens blanks and prisms (cloudgrove_laboratory)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "lab_kite_calibration_frame",
+      "tris": 336,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.227
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.32
+      ],
+      "bytes": 16856,
+      "description": "Blank test-kite sail on a calibration frame with kite-silk spools (cloudgrove_laboratory)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "lab_star_lens_cradle",
+      "tris": 394,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        1.66,
+        1.982,
+        1.249
+      ],
+      "aabb_min_godot": [
+        -0.83,
+        -0.014,
+        -0.37
+      ],
+      "bytes": 20396,
+      "description": "Great star lens cradled over blank star cards (cloudgrove_laboratory)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "script_windscript_drying_rack",
+      "tris": 488,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.32
+      ],
+      "bytes": 26580,
+      "description": "Drying rack of blank windscript sheets on hanging rails (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "script_feather_quill_cabinet",
+      "tris": 560,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        2.16,
+        2.074,
+        1.342
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.013,
+        -0.435
+      ],
+      "bytes": 32972,
+      "description": "Quill cabinet of blank folio slots under a feather rail (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "script_blank_folio_press",
+      "tris": 432,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.722,
+        1.71
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 20216,
+      "description": "Folio press over stacked blank folios beside a blank scroll roll (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    },
+    {
+      "id": "script_perch_copyist_desk",
+      "tris": 344,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveAcademyB4Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.747,
+        1.588
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.5
+      ],
+      "bytes": 18028,
+      "description": "Copyist desk with open blank folio, lamp, ink and owl perch stool (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_academy_interiors_b4"
+    }
+  ]
+}
