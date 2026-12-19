@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48946,
   "kit_avg_tris_max": 969,
   "kit_glb_count_min": 521,
-  "smoke_file_count_min": 388,
+  "smoke_file_count_min": 389,
   "total_glb_count_min": 1075
  },
  "budgets": {
@@ -112,6 +112,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, re-measure pending), then systems, then placement coverage 82%",
    "metrics": "521 kit GLBs avg 47.8KB/969 tris, 0 colour failures, 1075 total GLBs, 388+ smoke files, ratchet holds",
    "wave": "opt/pack-environment-2"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage: orchard_boughs_batch2 12 props placed in Orchard Boughs (blossom arch straddling cross road, north festival/work row, east market, south cozy), kit audit 425/521 -> 437/521 (82% -> 84%); placement smoke 981/0 locks roads/keep-clear; smoke floor 388 -> 389. 58m visibility cull, shadow off, no new lights.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~65%/120%, then placement coverage 84%",
+   "metrics": "521 kit GLBs avg 47.8KB/969 tris, 0 colour failures, 1075 total GLBs, 389 smoke files, placement 437/521 (84%), interiors 83/83 (100%)",
+   "wave": "ember placement orchard_boughs_batch2"
   }
  ],
  "main_at_seed": "cba07ca",
