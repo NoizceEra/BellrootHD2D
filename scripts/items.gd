@@ -620,6 +620,13 @@ const QUESTS := {
 		"ask": "Five Sparks will preserve the survey tools and both charts. The bright object can remain unidentified."},
 	"quiet_ledger": {"giver": "nima", "name": "Keep the Quiet Ledger", "kind": "bring", "target": "mist", "count": 5, "coins": 380, "xp": 560, "reward": {"tonic": 2},
 		"ask": "Five Mist Drops will preserve both measurements without naming a cause. Some questions should survive us."},
+	# Inner Roads witness follow-ups: each opens only after that giver's first ask.
+	"ilex_press": {"giver": "ilex", "name": "Soften the Press Leaves", "kind": "bring", "target": "mist", "count": 5, "after": ["seed_notes"], "coins": 210, "xp": 360, "reward": {"stew": 1},
+		"ask": "The notes are safe under Rootbark, thank you. Five Mist Drops now, to soften the press leaves — evidence keeps best when nobody has to force it flat."},
+	"neri_second_shelf": {"giver": "neri", "name": "A Second Shelf", "kind": "bring", "target": "bark", "count": 5, "after": ["shore_charts"], "coins": 240, "xp": 440, "reward": {"potion_blue": 3},
+		"ask": "Both charts are legible, side by side, as they should be. Five Rootbark for a second shelf — there is always another sketch, and it deserves its own place, not a verdict."},
+	"cinder_cooling": {"giver": "cinder", "name": "Fill the Cooling Troughs", "kind": "bring", "target": "mist", "count": 5, "after": ["kiln_safety"], "coins": 310, "xp": 520, "reward": {"stew": 2},
+		"ask": "The kiln is banked and breathing easy. Five Mist Drops for the cooling troughs — slow cooling, strong pots, and no legends required."},
 	# M24: first-game local finale. Only offered after the original Chimecross Chorus.
 	# Regional M16-M20 evidence remains optional; combat + material repair are finite.
 	"m24_watch": {"giver": "lantern-keeper", "name": "The Last Lantern Watch", "kind": "kill", "target": "discord", "count": 3, "coins": 210, "xp": 450, "reward": {"potion_red": 2},
