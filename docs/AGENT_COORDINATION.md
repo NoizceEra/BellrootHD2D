@@ -31,9 +31,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Kit audit after batch 2 + picture_book placed (#163) +
   plains_outerwatch placed (#169) + storm_crown batch 2 placed
   (Ember assets, 12 props east of the Storm Crown cross road):
-  425/521 props placed (82%, incl. lumenwater_silt,
-  rimeshelf batch 2 and underroot_brass placed; orchard
-  batch 2 unplaced).
+  437/521 props placed (84%, incl. lumenwater_silt,
+  rimeshelf batch 2, underroot_brass and orchard batch 2
+  placed).
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
@@ -62,10 +62,14 @@ early; merge on green (selftest 0 failures); delete merged branches.
   archive cradle/panel/valve, annex shelf arch, vault lantern
   row + promise plinth, refuge table + machine bench, landing
   muffled-bell post, accord planter + open perch, lumenwater
-  glow basin; max 3/region streamed, smoke 303/0). Kit audit
-  2026-12-18: 425/521 props placed (82%, after underroot_brass;
-  orchard batch 2 still unplaced).
-  Next placement: orchard batch 2 or rootside_refuge (#99),
+  glow basin; max 3/region streamed, smoke 303/0),
+  orchard_boughs_batch2 placed (12 props in Orchard Boughs:
+  blossom arch straddling cross road north end, north
+  festival/work row, east market weigh/sorting, south cozy
+  pie/wheelbarrow/cider/swing/fox stump; smoke 981/0).
+  Kit audit 2026-12-18: 437/521 props placed (84%, after
+  orchard batch 2).
+  Next placement: rootside_refuge (#99) or wardrobe,
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
