@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42631,
   "kit_avg_tris_max": 847,
   "kit_glb_count_min": 941,
-  "smoke_file_count_min": 585,
+  "smoke_file_count_min": 586,
   "total_glb_count_min": 1498
  },
  "budgets": {
@@ -1020,6 +1020,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget; opt/placement lane #476 range-cull landed meanwhile), then texture memory, then systems",
    "metrics": "941 kit GLBs avg 41.6KB/847 tris, 1498 total GLBs, colour 0, placement 100%, 585 smoke files",
    "wave": "story 12:30 ring-tenth + plains-seventh registration"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Opt 12:45: shipped creature sheets Basis Universal — 23 sheets (underroot creatures 10, hinterland chorlings 9, deep foes 4) resident ~109.7->~27.4 MiB, ctex 0.98MB vs 1.25MB PNG, lit MAE 0.51-5.03/255 alpha mask 0.000%; new creature_sheet budget smoke 42/0, vertex extended willowmere_b6+weeping_b7 506/0, draw 410/0. Field/renaissance/heritage wardrobe audited and NOT converted: web-excluded, optional packs ship raw PNG loaded via load_png_from_buffer, import mode would not change web resident.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt/placement lanes), then texture memory (arrivals painted, species review sheets), then systems",
+   "metrics": "941 kit GLBs avg 41.6KB/847 tris, 1498 total GLBs, colour 0, placement 100%, smoke files 586 (floor 583->586), overall ~98%/120% held",
+   "wave": "opt/wave-1245 colour+optimization"
   }
  ],
  "main_at_seed": "cba07ca",

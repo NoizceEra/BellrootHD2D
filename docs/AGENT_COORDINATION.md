@@ -1370,3 +1370,17 @@ Next cover: presence chat-handler typed-assignment class (mail
 letters, guild-events board, /who, LFG seekers), bag/waystone
 unknown-id deref (QA), streamed-region join census, MP
 two-browser post-[deploy]; apply schemas 012/013/014/015 prod.
+
+## Opt creature sheets Basis 2026-12-19 (opt/wave-1245)
+Colour+optimization lane. 23 shipped creature sheets Basis Universal
+(compress/mode=4): underroot creatures 10 + hinterland chorlings 9 +
+deep foes 4; resident ~109.7->~27.4 MiB set-wide, ctex 0.98 MB vs
+1.25 MB PNG. Colour check lit MAE 0.51-5.03/255, alpha mask diff
+0.000%. Field/renaissance/heritage wardrobe audited, NOT converted:
+web-excluded, optional packs ship raw PNG (load_png_from_buffer), so
+import mode cannot change web resident — queue item closed as
+no-op for web. New creature_sheet budget smoke 42/0, vertex extended
+willowmere_b6+weeping_b7 506/0, draw 410/0, colour audit 941/0.
+Ratchet holds: 941 kit avg 41.6KB/847, 1498 GLBs, smoke floor
+583->586, colour 0, placement 100%.
+Next opt: arrivals painted Basis quality check, orchard/roots census.

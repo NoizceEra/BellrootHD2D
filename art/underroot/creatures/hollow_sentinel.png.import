@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/hollow_sentinel.png-9c26a54fe302c236e81e10336
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

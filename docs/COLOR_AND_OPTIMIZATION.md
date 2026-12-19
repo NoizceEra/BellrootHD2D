@@ -800,3 +800,37 @@ largest remaining lossless pool; 394 PNGs lack committed .import,
 check shipped/optional-pack split first), renaissance (61 colour,
 ~179 MiB) + heritage (49 colour, ~143 MiB) wardrobe, orchard census,
 arrival painted sheets.
+
+## Wave 2026-12-19 12:45 — shipped creature sheets Basis Universal
+
+Ratchet first: holds (941 kit GLBs avg 41.6 KB/847 tris, 0 colour
+failures, 1498 total GLBs, 585 smoke files at wave start). Weakest:
+draw calls, then texture memory — this wave took texture memory, but
+re-aimed the queued field_wardrobe slice after audit: field/
+renaissance/heritage wardrobe are excluded from web export and the
+optional packs ship raw PNGs that look.gd loads via
+load_png_from_buffer (then decompresses to RGBA8 cache), so import
+mode there would not change web resident memory. 394 of 770 field
+PNGs also lack committed .import files. Not converted; converting
+them would be a desktop-only cosmetic.
+
+Profile: shipped creature sprite sheets still lossless — underroot
+creatures (10 sheets, rootglass warden 2880x1536, rest 1440x768),
+hinterland chorlings (9 at 1440x768), deep foe sheets (4 at
+1440x768): ~109.7 MiB resident set-wide. These load as direct
+Texture2D atlases (enemy.gd regional/deep frames,
+hinterland_chorling_habitats), no depth sheets, no decompress cache.
+Shipped: Basis Universal (compress/mode=4) on all 23 imports.
+Resident ~109.7 -> ~27.4 MiB; stored ctex 0.98 MB vs 1.25 MB PNG.
+Colour check (decompressed vs source): lantern_moth lit MAE
+3.21/255, rootglass_warden 0.66, wickbun 5.03, skeleton 0.51;
+alpha>=0.5 mask diff 0.000% on all four. Guards: new
+creature_sheet_texture_budget_smoke 42/0 (census mode=4, sample
+resident <=1.01 B/px, full resolution, atlas construction, campaign
+gate); vertex-colour smoke extended to willowmere_batch6 +
+weeping_roots_batch7, 506/0; draw 410/0, species_underroot 124/0,
+check-only clean. Smoke floor 583 -> 586.
+
+Next: arrivals painted sheets (2, mode=1 lossy, ~12 MiB resident —
+Basis quality check on painted gradients first), orchard/roots
+draw-call census, species review sheets excluded-or-Basis decision.

@@ -91,6 +91,11 @@ const KITS := [
 	"stormcrown_batch8/answering_lantern_beacon",
 	"rimeshelf_batch6/chalk_hand_ice_window",
 	"rimeshelf_batch6/snowmelt_bridgelet",
+	# Newest kits (opt 2026-12-19 12:45 colour verification).
+	"willowmere_batch6/chorling_reed_perch_arch",
+	"willowmere_batch6/dew_collector_funnel",
+	"weeping_roots_batch7/chorling_rain_bough_perch",
+	"weeping_roots_batch7/rain_mirror_stone_circle",
 ]
 var checks := 0
 var failures := 0
