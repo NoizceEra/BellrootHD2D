@@ -76,7 +76,7 @@ func _init() -> void:
 	# Coverage: 96 errands, eight per resident (seventh asks story 08:30), no pairing repeated
 	# (so no sixth-round target repeats a round 1-5 target), and
 	# sixth-round targets are unique within the round.
-	check(Ch3.QUESTS.size() == 120, "120 ward errands, got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 132, "132 ward errands, got %d" % Ch3.QUESTS.size())
 	var per_giver := {}
 	var pairings := {}
 	for quest_id in Ch3.QUESTS:
@@ -87,7 +87,7 @@ func _init() -> void:
 		pairings[pairing] = quest_id
 	check(per_giver.size() == 12, "12 givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 10, "ten errands per resident (tenth asks wave 28): " + giver)
+		check(per_giver[giver] == 11, "eleven errands per resident (eleventh asks wave 29): " + giver)
 	var sixth_targets := {}
 	for quest_id in SIXTH_ASKS:
 		var target: String = SIXTH_ASKS[quest_id][1]
@@ -156,7 +156,7 @@ func _init() -> void:
 			"sixth ask opens after fifth completes: " + quest_id)
 	# Journal waymarks surface the sixth asks (540 total).
 	var totals: Dictionary = Waymarks.summary(flags)
-	check(totals.total == 614, "journal total 614, got %d" % totals.total)
+	check(totals.total == 644, "journal total 644, got %d" % totals.total)
 	var sixth_rows := 0
 	for row in Waymarks.entries(flags):
 		if SIXTH_ASKS.has(str(row.id)):

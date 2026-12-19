@@ -170,7 +170,7 @@ func play(m, quest: Dictionary, quest_id: String,
 		label + " exactly-once, no next ask pressed: " + quest_id)
 
 func _init() -> void:
-	check(Ch3.QUESTS.size() == 120, "120 ward errands, got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 132, "132 ward errands, got %d" % Ch3.QUESTS.size())
 	check(OpenSky.QUESTS.size() + OpenSky.SECOND_QUESTS.size()
 		+ OpenSky.THIRD_QUESTS.size() + OpenSky.FOURTH_QUESTS.size()
 		+ OpenSky.FIFTH_QUESTS.size() + OpenSky.SIXTH_QUESTS.size()
@@ -204,6 +204,11 @@ func _init() -> void:
 			cursor = str(Ch3.QUESTS[cursor].get("after", ""))
 			depth += 1
 		check(depth == 9, "nine-deep chain before tenth: " + quest_id)
+	# Wave 29 eleventh asks seeded done so tenth playthrough
+	# talks are not cross-talked by eleventh offers/met lines.
+	for quest_id in Ch3.QUESTS:
+		if WARD_TENTH.has(str(Ch3.QUESTS[quest_id].get("after", ""))):
+			ward_flags.chests.append(Ch3.done_key(quest_id))
 	for quest_id in WARD_TENTH:
 		play(Ch3, Ch3.QUESTS[quest_id], quest_id, Ch3.state,
 			ward_flags, "ward tenth")
@@ -234,6 +239,10 @@ func _init() -> void:
 			OpenSky.sixth_quest_of_giver(giver)))
 		os_flags.chests.append(OpenSky.seventh_done_key(
 			OpenSky.seventh_quest_of_giver(giver)))
+	# Wave 29 ninth asks seeded done, same isolation as ward.
+	for quest_id in OPEN_SKY_EIGHTH:
+		os_flags.chests.append(OpenSky.ninth_done_key(
+			OpenSky.ninth_quest_of_giver(OPEN_SKY_EIGHTH[quest_id][0])))
 	for quest_id in OPEN_SKY_EIGHTH:
 		play(OpenSky, OpenSky.EIGHTH_QUESTS[quest_id], quest_id,
 			OpenSky.eighth_state, os_flags, "open-sky eighth")
@@ -286,14 +295,14 @@ func _init() -> void:
 	# Journal gathers the whole road: 614 errands, new rounds
 	# listed under their families (120 / 72 / 140).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 614, "journal total 614, got %d" % totals.total)
+	check(totals.total == 644, "journal total 644, got %d" % totals.total)
 	var seen := {}
 	var family_rows := {}
 	for row in Waymarks.entries({}):
 		seen[row.family + "/" + row.id] = true
 		family_rows[row.family] = int(family_rows.get(row.family, 0)) + 1
-	check(family_rows.get("lebellia", 0) == 120, "lebellia journal rows 120")
-	check(family_rows.get("open_sky", 0) == 72, "open_sky journal rows 72")
+	check(family_rows.get("lebellia", 0) == 132, "lebellia journal rows 132")
+	check(family_rows.get("open_sky", 0) == 81, "open_sky journal rows 81")
 	check(family_rows.get("ring", 0) == 140, "ring journal rows 140")
 	for quest_id in WARD_TENTH:
 		check(seen.has("lebellia/" + quest_id),
