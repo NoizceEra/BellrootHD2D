@@ -6,6 +6,10 @@ extends SceneTree
 ## unwired (#324); eight are new this wave. Errand state only in
 ## flags.chests ring_* string keys; testimonies use the existing
 ## flags.testimonies. No save-format change, no mystery answered.
+## Second asks (wave 16): 20 more errands, one per resident,
+## chain-gated on their own first errand, pairings crossed
+## between the two circuits (no first-round pairing repeats),
+## state only in flags.chests ring_ask2_/ring_met2_/ring_done2_.
 ## Run: godot --headless --path . --script res://tools/ring_resident_wiring_smoke.gd
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
@@ -55,6 +59,8 @@ func _initialize() -> void:
 	check(Depth.VOICE_BY_SOURCE.size() == 20,
 		"20 sources, got %d" % Depth.VOICE_BY_SOURCE.size())
 	check(Depth.QUESTS.size() == 20, "20 errands, got %d" % Depth.QUESTS.size())
+	check(Depth.SECOND_QUESTS.size() == 20,
+		"20 second errands, got %d" % Depth.SECOND_QUESTS.size())
 	var ring_src := FileAccess.get_file_as_string(
 		"res://scripts/lebellia_ring_community.gd")
 	check(ring_src.contains("ring_resident_depth.gd"),
@@ -125,6 +131,51 @@ func _initialize() -> void:
 		check(node == start and steps == 10,
 			"circuit of 10 closes at %s (steps %d)" % [start, steps])
 	check(visited.size() == 20, "circuits cover all 20 residents")
+	# Second asks: one per giver/target, chain-gated on the
+	# giver's own first errand, fresh pairing (never the first
+	# errand's target, never self), substantive cozy dialogue,
+	# and the crossed pairings still close in two circuits of 10.
+	var second_givers := {}
+	var second_targets := {}
+	for quest_id in Depth.SECOND_QUESTS:
+		var quest: Dictionary = Depth.SECOND_QUESTS[quest_id]
+		check(RESIDENTS.has(quest.giver), "second giver is ring resident: " + quest_id)
+		check(RESIDENTS.has(quest.target), "second target is ring resident: " + quest_id)
+		check(quest.giver != quest.target, "second no self errand: " + quest_id)
+		check(not second_givers.has(quest.giver), "one second per giver: " + quest_id)
+		check(not second_targets.has(quest.target), "one second per target: " + quest_id)
+		second_givers[quest.giver] = quest_id
+		second_targets[quest.target] = quest_id
+		check(givers.has(quest.giver)
+			and str(quest.after) == str(givers[quest.giver]),
+			"second chain-gated on own first errand: " + quest_id)
+		check(str(quest.target) != str(Depth.QUESTS[givers[quest.giver]].target),
+			"second pairing fresh, no first-round repeat: " + quest_id)
+		check(Items.ITEMS.has(quest.material), "second material exists: " + quest_id)
+		for field in ["name", "ask", "remind", "target_line", "done"]:
+			check(str(quest[field]).length() >= 20,
+				"second dialogue %s substantive: %s" % [field, quest_id])
+		for word in ["Listener", "XII", "Bell maker", "crack",
+				"wall builder", "energy source", "Chorling origin",
+				"caged", "owned", "captured"]:
+			var blob := str(quest.ask) + str(quest.target_line) + str(quest.done)
+			check(not blob.contains(word),
+				"second errand no mystery answer (%s): %s" % [word, quest_id])
+	check(second_givers.size() == 20 and second_targets.size() == 20,
+		"second asks: every resident gives and receives once")
+	var second_visited := {}
+	for start in second_givers:
+		if second_visited.has(start):
+			continue
+		var node: String = start
+		var steps := 0
+		while not second_visited.has(node) and steps <= 20:
+			second_visited[node] = true
+			node = str(Depth.SECOND_QUESTS[second_givers[node]].target)
+			steps += 1
+		check(node == start and steps == 10,
+			"second circuit of 10 closes at %s (steps %d)" % [start, steps])
+	check(second_visited.size() == 20, "second circuits cover all 20 residents")
 
 	# Playthrough: first talk testimony only (after-gate), second
 	# talk offers, target talk meets, return completes exactly once.
@@ -138,6 +189,10 @@ func _initialize() -> void:
 		expected_coins += int(quest.coins)
 		check(Depth.state(flags, quest_id) == "locked",
 			"locked before testimony: " + quest_id)
+	for quest_id in Depth.SECOND_QUESTS:
+		expected_coins += int(Depth.SECOND_QUESTS[quest_id].coins)
+		check(Depth.second_state(flags, quest_id) == "locked",
+			"second locked before testimony/first errand: " + quest_id)
 	# After-gate spot check: a first talk records testimony only.
 	var gate := fresh_flags()
 	var gate_first: Dictionary = Depth.converse(gate, "crown_north:0")
@@ -145,6 +200,12 @@ func _initialize() -> void:
 		"first talk: testimony only, no errand pressed")
 	check(Depth.state(gate, "orrin_cloudline_for_rill") == "offer",
 		"errand opens only after testimony")
+	check(Depth.second_state(gate, "orrin_dawn_reading_for_pearl") == "locked",
+		"second locked after testimony, before first errand done")
+	Depth.converse(gate, "crown_north:0")
+	check(Depth.state(gate, "orrin_cloudline_for_rill") == "seeking"
+		and Depth.second_state(gate, "orrin_dawn_reading_for_pearl") == "locked",
+		"second locked while first errand seeking")
 	# One thing per conversation (a talk delivering a carried word
 	# does not also offer/complete), so drive each errand with a
 	# bounded talk loop until it reaches the next state.
@@ -199,9 +260,39 @@ func _initialize() -> void:
 			guard += 1
 		check(Depth.state(flags, quest_id) == "complete",
 			"complete after return: " + quest_id)
-		var again: Dictionary = Depth.converse(flags, giver_src)
 		check(Depth.state(flags, quest_id) == "complete",
 			"stays complete, no double reward: " + quest_id)
+		check(Depth.second_state(flags, str(second_givers[quest.giver])) != "locked",
+			"second unlocked once first complete: " + quest_id)
+	# Second asks playthrough: chain gate now open for all; drive
+	# each to complete with a bounded talk loop (a talk may be
+	# spent delivering a carried word, or a second may already
+	# have advanced during the first circuit — either way it must
+	# finish exactly once, verified by the coin/key totals below).
+	for quest_id in Depth.SECOND_QUESTS:
+		var quest: Dictionary = Depth.SECOND_QUESTS[quest_id]
+		var giver_src: String = source_of[quest.giver]
+		var target_src: String = source_of[quest.target]
+		check(Depth.second_state(flags, quest_id) != "locked",
+			"second chain gate open: " + quest_id)
+		var guard := 0
+		while Depth.second_state(flags, quest_id) != "complete" and guard < 16:
+			match Depth.second_state(flags, quest_id):
+				"seeking":
+					Depth.converse(flags, target_src)
+				_:
+					Depth.converse(flags, giver_src)
+			guard += 1
+		check(Depth.second_state(flags, quest_id) == "complete",
+			"second complete after return: " + quest_id)
+	# No double rewards: talking to every giver again changes
+	# neither coins nor state keys.
+	var coins_before := int(flags.coins)
+	var keys_before: int = flags.chests.size()
+	for voice_id in RESIDENTS:
+		Depth.converse(flags, source_of[voice_id])
+	check(int(flags.coins) == coins_before and flags.chests.size() == keys_before,
+		"all asks done: repeat talks grant nothing twice")
 	# Sweep up any testimonies not yet heard (targets heard theirs
 	# when met; every resident is a target once, so all 20 heard).
 	for voice_id in RESIDENTS:
@@ -210,11 +301,13 @@ func _initialize() -> void:
 	check(flags.testimonies.size() == 20, "20 testimonies recorded")
 	check(int(flags.coins) == expected_coins,
 		"coins granted exactly once: %d == %d" % [int(flags.coins), expected_coins])
-	check(flags.chests.size() == 60,
-		"60 ring_* state keys, got %d" % flags.chests.size())
+	check(flags.chests.size() == 120,
+		"120 ring_* state keys, got %d" % flags.chests.size())
 	for key in flags.chests:
 		check(str(key).begins_with("ring_ask_") or str(key).begins_with("ring_met_")
-			or str(key).begins_with("ring_done_"),
+			or str(key).begins_with("ring_done_")
+			or str(key).begins_with("ring_ask2_") or str(key).begins_with("ring_met2_")
+			or str(key).begins_with("ring_done2_"),
 			"state only flags.chests ring_* keys: " + str(key))
 	# Unknown source / old-save shapes are no-ops.
 	var noop: Dictionary = Depth.converse(flags, "crown_north:9")
