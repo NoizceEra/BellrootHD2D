@@ -41,11 +41,15 @@ class ExportFilterAudit(unittest.TestCase):
         audit_mod.RAW_LOAD_ALLOWLIST = {}
         self._dead_excluded = audit_mod.DEAD_EXCLUDED
         audit_mod.DEAD_EXCLUDED = ()
+        self._required_includes = audit_mod.REQUIRED_INCLUDES
+        audit_mod.REQUIRED_INCLUDES = ("art/vfx/*.json",)
+        _write(self.root, "art/vfx/fire/fireball/fireball.json")
 
     def tearDown(self):
         audit_mod.ESSENTIAL_VFX = self._essential
         audit_mod.RAW_LOAD_ALLOWLIST = self._raw_allowlist
         audit_mod.DEAD_EXCLUDED = self._dead_excluded
+        audit_mod.REQUIRED_INCLUDES = self._required_includes
         self.tmp.cleanup()
 
     def test_classified_tree_passes(self):
@@ -309,6 +313,55 @@ class ExportFilterAudit(unittest.TestCase):
         audit_mod.DEAD_EXCLUDED = (("art/ambience/dead.ogg", "home"),)
         result = audit_mod.audit(self.root)
         self.assertTrue(any("the art is live" in p
+                            for p in result["problems"]))
+
+    def _hero(self, stem):
+        _write(self.root, f"art/heroes/{stem}.png")
+        _write(self.root, f"art/heroes/{stem}.png.import",
+               b"compress/mode=0\nmipmaps/generate=false\n")
+
+    def test_unreferenced_hero_shipping_fails(self):
+        self._hero("beetle_brindle_base")
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["heroes"]["dead_shipped"],
+                         ["art/heroes/beetle_brindle_base.png"])
+        self.assertTrue(any("dead payload; wire or DEAD_EXCLUDED" in p
+                            for p in result["problems"]))
+
+    def test_hero_named_in_content_json_passes(self):
+        self._hero("fox_rowan_base")
+        _write(self.root, "content/regions/town.json",
+               b'{"sheet": "fox_rowan_base"}\n')
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["heroes"]["shipped"], 1)
+
+    def test_excluded_hero_needs_no_reference(self):
+        self._hero("owl_archivist_festival")
+        cfg = (self.root / "export_presets.cfg").read_text()
+        cfg = cfg.replace('art/ambience/dead.ogg"',
+                          'art/ambience/dead.ogg, '
+                          'art/heroes/owl_archivist_festival.png"')
+        (self.root / "export_presets.cfg").write_text(cfg)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["heroes"]["shipped"], 0)
+
+    def test_required_include_dropped_fails(self):
+        audit_mod.REQUIRED_INCLUDES = ("content/regions/*.json",)
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("web silently loses" in p
+                            for p in result["problems"]))
+
+    def test_required_include_matching_nothing_fails(self):
+        cfg = (self.root / "export_presets.cfg").read_text()
+        cfg = cfg.replace('include_filter="art/vfx/*.json"',
+                          'include_filter="art/vfx/*.json, '
+                          'content/regions/*.json"')
+        (self.root / "export_presets.cfg").write_text(cfg)
+        audit_mod.REQUIRED_INCLUDES = ("content/regions/*.json",)
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("matches no file" in p
                             for p in result["problems"]))
 
 

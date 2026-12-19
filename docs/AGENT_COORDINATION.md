@@ -225,8 +225,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   tool; opt lane census #227 covers it). hinterland_environment_smoke
   repaired (152/0): Willowmere districts assert bespoke marsh
   centrepieces (moon_basin/shell_cairn/mirror_pool) + heritage skipped,
-  not shared district props. Next QA: dead hero variants 1.05 MiB
-  DEAD_EXCLUDED / census guard extension.
+  not shared district props. Dead hero variants excluded (QA
+  2026-12-18): 10 unwired beetle_brindle/mouse_tuck/
+  salamander_marl base+wearable sheets, 1.05 MiB, DEAD_EXCLUDED
+  (exact patterns, never species wildcards -- plain sheets live;
+  _base sheets still read by dev render tooling, keep in repo) +
+  owl_archivist_festival guarded. Census guards extended:
+  shipped art/heroes sheet named in no script/content JSON fails;
+  REQUIRED_INCLUDES fails if content/vfx JSON or OFL.txt include
+  drops/matches nothing (web-only silent break). Next QA:
+  raw-buffer load census (look.gd/pixelfx.gd optional-pack
+  load_png_from_buffer sites) / non-importable class allowlist
+  (OGV/JSON/.res) / Fogwood draw-call re-measure (ledger seed
+  1042 vs 400, never re-measured).
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
