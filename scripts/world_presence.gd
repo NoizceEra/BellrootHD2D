@@ -129,6 +129,8 @@ var pending_party_invite_expires_at := 0.0
 var party_member_count := 0
 var party_members: Array = [] # last party_state roster (id/name/online); /kick + /promote resolve away members from here
 var party_leader_id := ""
+var ready_check_enabled := false # ready_check_v1: leader /readycheck, members /ready or /notready
+var pending_ready_check := "" # active check id we were asked about; "" = none
 var last_whisper_from_id := "" # /r replies to the last incoming whisper sender
 var last_whisper_from_name := ""
 var mail_enabled := false # mail_v1: offline letters via /mail (server store, bounded)
@@ -769,6 +771,16 @@ func _submit_chat(channel: String, message: String) -> void:
 	if message == "/leave":
 		_send({"type":"party_leave"})
 		return
+	if message in ["/readycheck", "/ready", "/notready"]:
+		if not ready_check_enabled:
+			chat_ui.show_notice("Ready checks need a newer shared-world server — try again after it updates")
+		elif message == "/readycheck":
+			_send({"type":"party_ready_check","action":"start"})
+		elif pending_ready_check.is_empty():
+			chat_ui.show_notice("No ready check is running — the party leader starts one with /readycheck")
+		else:
+			_send({"type":"party_ready_check","action":"respond","ready":message == "/ready"})
+		return
 	if message.begins_with("/mute ") or message.begins_with("/unmute "):
 		var unmute := message.begins_with("/unmute ")
 		var prefix := "/unmute " if unmute else "/mute "
@@ -967,7 +979,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1010,6 +1022,8 @@ func _clear() -> void:
 	party_member_count = 0
 	party_members = []
 	party_leader_id = ""
+	ready_check_enabled = false
+	pending_ready_check = ""
 	encounter_state.clear()
 	living_enabled=false
 	if living_view!=null and is_instance_valid(living_view):
@@ -1285,6 +1299,7 @@ func _receive(data: Dictionary) -> void:
 			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
 			who_enabled = "who_v1" in data.get("features", [])
 			lfg_enabled = "lfg_v1" in data.get("features", [])
+			ready_check_enabled = "ready_check_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
@@ -1654,6 +1669,7 @@ func _receive(data: Dictionary) -> void:
 			party_member_count = 0
 			party_members = []
 			party_leader_id = ""
+			pending_ready_check = ""
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You left the party")
@@ -1661,6 +1677,7 @@ func _receive(data: Dictionary) -> void:
 			party_member_count = 0
 			party_members = []
 			party_leader_id = ""
+			pending_ready_check = ""
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You were removed from the party by %s" % str(data.get("name", "the party leader")))
@@ -1673,6 +1690,37 @@ func _receive(data: Dictionary) -> void:
 		"party_invite_declined":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("%s declined your party invitation" % str(data.get("name", "Adventurer")))
+		"party_ready_check":
+			pending_ready_check = str(data.get("check_id", ""))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var ready_names: Array[String] = []
+				var waiting_names: Array[String] = []
+				var not_ready_names: Array[String] = []
+				for member in data.get("members", []):
+					if member is Dictionary:
+						var member_name := str(member.get("name", "Adventurer"))
+						if member.get("ready") == true:
+							ready_names.append(member_name)
+						elif member.get("ready") == false:
+							not_ready_names.append(member_name)
+						else:
+							waiting_names.append(member_name)
+				var parts: Array[String] = []
+				if not ready_names.is_empty():
+					parts.append("ready: " + ", ".join(ready_names))
+				if not not_ready_names.is_empty():
+					parts.append("not ready: " + ", ".join(not_ready_names))
+				if not waiting_names.is_empty():
+					parts.append("waiting on: " + ", ".join(waiting_names))
+				chat_ui.show_notice("Ready check from %s — %s. Answer /ready or /notready." % [str(data.get("name", "the party leader")), "; ".join(parts)])
+		"party_ready_result":
+			pending_ready_check = ""
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if bool(data.get("all_ready", false)):
+					chat_ui.show_notice("Ready check: everyone is ready (%d/%d) — go!" % [int(data.get("ready_count", 0)), int(data.get("total", 0))])
+				else:
+					var not_ready: Array = data.get("not_ready", [])
+					chat_ui.show_notice("Ready check: %d/%d ready%s — not ready: %s" % [int(data.get("ready_count", 0)), int(data.get("total", 0)), " (timed out)" if bool(data.get("expired", false)) else "", ", ".join(not_ready.map(func(n): return str(n)))])
 		"chat_mute_ack":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Mute preference updated")
@@ -1887,8 +1935,8 @@ func _receive(data: Dictionary) -> void:
 					_warn("Shared reward could not be saved. No reward was granted.")
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy"]):
 					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while"}.get(code, "Message not sent: " + code))
-				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable"]:
-					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member"}[code])
+				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown"]:
+					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check"}[code])
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):
 					if social_ui == null or not is_instance_valid(social_ui) or not social_ui.panel.visible:
 						chat_ui.show_notice(_social_error_text(code))

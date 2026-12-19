@@ -11,6 +11,14 @@
 // route through live peers only) and cannot anchor a shared payout. Explicit
 // party_leave and clean/abuse closes never create a seat.
 //
+// Ready check (ready_check_v1): the effective leader asks every online
+// member "ready?"; in-memory on the party, 30s to answer, starter counts
+// ready, away seats and members who muted/blocked the starter are left
+// out silently (never signalled, never named not-ready). One active check
+// per party, 10s start cooldown per leader, answers may flip until the
+// check finishes (all answered, expiry via tick, or the roster shrinks).
+// Payloads carry names + ready flags only — no coordinates/account ids.
+//
 // Kick/decline: only the effective leader (the acting leader while the
 // original's seat is held away, same rule as invites) may kick, including
 // an away member — kicking a held seat drops it, so a later reconnect does
@@ -18,6 +26,7 @@
 // anti-spam slot immediately instead of at TTL expiry.
 const {randomUUID}=require("node:crypto");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
+const READY_TTL_MS=30000, READY_COOLDOWN_MS=10000;
 function createWorldParties({peers,send,near,clock=Date.now}){
  const parties=new Map(),invites=new Map();
  function peerById(id){for(const [ws,p]of peers)if(p.joined&&p.id===id)return {ws,p};return null}
@@ -46,20 +55,93 @@ function createWorldParties({peers,send,near,clock=Date.now}){
  // the peer no longer belongs to must not wedge the peer out of
  // inviting/accepting forever, nor share rewards with a party they left.
  function normalize(p){if(p.partyId&&!parties.get(p.partyId)?.members.has(p.id))p.partyId=null}
+ function filtered(other,sender){
+  if(other.muted?.has(sender.id))return true;
+  return !!sender.accountId&&(!!other.blockedAccounts?.has(sender.accountId)||!!other.mutedAccounts?.has(sender.accountId));
+ }
+ function readyRows(party,check){return [...check.required].map(id=>{
+  const live=peerById(id)?.p;
+  return live?{id,name:live.name,ready:check.responses.has(id)?check.responses.get(id):null}:null;
+ }).filter(Boolean)}
+ function broadcastReady(party){
+  const check=party.readyCheck;if(!check)return;
+  const payload={type:"party_ready_check",check_id:check.id,from:check.from,
+   name:check.fromName,expires_at:check.expiresAt,members:readyRows(party,check)};
+  for(const id of check.required){const entry=peerById(id);if(entry)send(entry.ws,payload)}
+ }
+ function finishReady(party,expired){
+  const check=party.readyCheck;if(!check)return;
+  party.readyCheck=null;
+  const rows=readyRows(party,check);
+  const notReady=rows.filter(r=>r.ready!==true).map(r=>r.name);
+  const payload={type:"party_ready_result",check_id:check.id,
+   all_ready:notReady.length===0&&rows.length>0,
+   ready_count:rows.filter(r=>r.ready===true).length,total:rows.length,
+   not_ready:notReady,expired:!!expired};
+  for(const id of check.required){const entry=peerById(id);if(entry)send(entry.ws,payload)}
+ }
+ function maybeFinishReady(party){
+  const check=party.readyCheck;if(!check)return;
+  if(check.required.size===0){party.readyCheck=null;return}
+  if([...check.required].every(id=>check.responses.has(id)))finishReady(party,false);
+  else broadcastReady(party);
+ }
+ function startReady(ws,p){
+  tick();normalize(p);
+  const party=p.partyId?parties.get(p.partyId):null;
+  // One refusal for not-in-party / not-leader / nobody to ask, like kick:
+  // probing reveals nothing, and a member who muted/blocked the leader is
+  // simply not asked (their absence is never explained to anyone).
+  const required=new Set();
+  if(party&&party.members.has(p.id)&&effectiveLeader(party)===p.id){
+   required.add(p.id);
+   for(const id of party.members){
+    if(id===p.id||party.offline.has(id))continue;
+    const entry=peerById(id);
+    if(entry&&!filtered(entry.p,p))required.add(id);
+   }
+  }
+  if(required.size<2){send(ws,{type:"error",code:"ready_check_unavailable"});return}
+  if(party.readyCheck){send(ws,{type:"error",code:"ready_check_active"});return}
+  if(clock()-(p.lastReadyCheckAt||0)<READY_COOLDOWN_MS){
+   send(ws,{type:"error",code:"ready_check_cooldown"});return}
+  p.lastReadyCheckAt=clock();
+  party.readyCheck={id:randomUUID(),from:p.id,fromName:p.name,required,
+   responses:new Map([[p.id,true]]),expiresAt:clock()+READY_TTL_MS};
+  broadcastReady(party);
+ }
+ function respondReady(ws,p,msg){
+  tick();normalize(p);
+  const party=p.partyId?parties.get(p.partyId):null;
+  const check=party?.readyCheck;
+  if(typeof msg.ready!=="boolean"||!check||!check.required.has(p.id)){
+   send(ws,{type:"error",code:"ready_check_unavailable"});return}
+  if(check.responses.get(p.id)===msg.ready){ // repeat answer: echo state to self only
+   send(ws,{type:"party_ready_check",check_id:check.id,from:check.from,
+    name:check.fromName,expires_at:check.expiresAt,members:readyRows(party,check)});
+   return;
+  }
+  check.responses.set(p.id,msg.ready);
+  maybeFinishReady(party);
+ }
  function removeMember(party,id){
   party.members.delete(id);party.offline.delete(id);
   if(party.members.size===0){parties.delete(party.id);return}
   if(party.leader===id)party.leader=party.members.values().next().value;
   broadcastParty(party);
+  if(party.readyCheck){party.readyCheck.required.delete(id);
+   party.readyCheck.responses.delete(id);maybeFinishReady(party)}
  }
  // Expired grace seats leave exactly like an explicit leave. Called from the
  // presence ticker and lazily before seat lookups, so a stale seat never
  // restores and never blocks the cap past its window.
  function tick(){
   const now=clock();
-  for(const party of [...parties.values()])
+  for(const party of [...parties.values()]){
    for(const [id,seat]of [...party.offline])
     if(seat.expiresAt<=now&&parties.has(party.id))removeMember(party,id);
+   if(party.readyCheck&&party.readyCheck.expiresAt<=now)finishReady(party,true);
+  }
  }
  function invite(ws,p,msg,blockedAccounts){
   tick();normalize(p);
@@ -185,6 +267,8 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   party.offline.set(p.id,{name:p.name,characterId:p.characterId||null,expiresAt:clock()+PARTY_GRACE_MS});
   p.partyId=null;
   broadcastParty(party);
+  if(party.readyCheck){party.readyCheck.required.delete(p.id);
+   party.readyCheck.responses.delete(p.id);maybeFinishReady(party)}
  }
  // Seat lookup for placement: presence prefers the instance holding the
  // returner's seat so restore lands where the party actually is.
@@ -209,13 +293,18 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return held;
  }
  function handle(ws,p,msg,blockedAccounts=new Set()){
-  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave"].includes(msg.type))return false;
+  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check"].includes(msg.type))return false;
   if(!p.joined)return true;
   if(msg.type==="party_invite")invite(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_accept")accept(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_decline")decline(ws,p,msg);
   else if(msg.type==="party_kick")kick(ws,p,msg);
   else if(msg.type==="party_promote")promote(ws,p,msg);
+  else if(msg.type==="party_ready_check"){
+   if(msg.action==="start")startReady(ws,p);
+   else if(msg.action==="respond")respondReady(ws,p,msg);
+   else send(ws,{type:"error",code:"ready_check_unavailable"});
+  }
   else leave(ws,p);
   return true;
  }
@@ -223,4 +312,4 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
  return {handle,onDisconnect,leave,restore,heldSeatFor,tick,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS};
+module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS};

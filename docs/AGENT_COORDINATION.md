@@ -1038,3 +1038,22 @@ seekers (server still enforces nearby for invites). Friendly errors,
 no raw codes. Node world_lfg 6/6 + social set 56/56; lfg_smoke +
 who/mail/whisper/emote/friends_ignore/m32 regressions (see PR).
 Next MP: two-browser after [deploy]; apply schema 012/013 in prod.
+
+## MP party ready check 2026-12-19 (mp/readycheck-w12, general wave 12 slice B)
+Ember-cover MMORPG slice. Audit: no ready check / MOTD / duel / markers
+existed. New ready_check_v1 (capability-gated, guests included like
+parties_v1): effective leader /readycheck asks online members, /ready or
+/notready answers (flippable until finish), starter auto-ready, 30 s
+expiry via parties tick, one active check per party, 10 s leader start
+cooldown, repeat answer echoes self only. Away grace seats and members
+who muted/blocked the leader are excluded silently (never prompted,
+never named not-ready); leave/kick/disconnect mid-check shrink the
+required set and can finish it; acting leader may start while the
+leader seat is away; allowed during dungeon lock (pre-boss use).
+Payloads names + ready flags only — never coordinates/account ids.
+In-memory on the party: no schema/save change, restart clears.
+Friendly errors, no raw codes. Node world_ready_check 7/7; full suite
+390 pass, 1 fail = pre-existing cloudgrove collision stale (verified
+identical on clean f4eb3a22); ready_check_smoke 16/0.
+Next MP: LFG panel UI, guild MOTD, duel request; two-browser after
+[deploy]; apply schema 012/013 in prod.
