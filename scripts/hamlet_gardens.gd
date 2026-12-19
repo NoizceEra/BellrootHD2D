@@ -32,9 +32,13 @@ static func attach(parent:Node3D,id:String,offset:Vector3,lite:bool)->Node3D:
 	return n
 func box(p:Node3D,at:Vector3,size:Vector3,m:int)->MeshInstance3D:
 	var n:=P.box(p,at,size,mats[m]);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 func cyl(p:Node3D,at:Vector3,a:float,b:float,h:float,m:int)->MeshInstance3D:
 	var n:=P.cylinder(p,at,a,b,h,mats[m],7);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 func plot(p:Node3D,at:Vector3,style:String)->void:
 	box(p,at+Vector3(0,.13,0),Vector3(.94,.26,.65),0)
