@@ -567,6 +567,106 @@ const FIFTH_QUESTS := {
 	},
 }
 
+## Sixth asks (wave 24): one more errand per neighbour,
+## chain-gated on completing their own fifth errand. Five rounds
+## exhausted every frontier<->Windgrass pairing, so the sixth
+## round passes kindness onward home-side, to a same-side
+## neighbour no earlier round used -- every pairing still new.
+## State lives only in flags.chests string keys
+## (ch5os_ask6_/ch5os_met6_/ch5os_done6_).
+const SIXTH_QUESTS := {
+	"poppy_onward_hollis_sixth": {
+		"giver": "plains-poppy", "target": "plains-hollis",
+		"after": "poppy_flask_for_saddler",
+		"name": "Camp Soup for Hollis, Passed Onward",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Hollis at the owl lookout: a covered bowl of camp soup, still warm is theirs, with thanks and no hurry attached.",
+		"remind": "Hollis keeps the owl lookout. A covered bowl of camp soup, still warm for them, whenever your road passes kindly.",
+		"target_line": "Poppy's gift, carried onward? Gladly. Tell Poppy the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "The gift rests at the owl lookout in warm lamplight, received like it was always expected. Poppy left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 190,
+	},
+	"hollis_onward_marlowe_sixth": {
+		"giver": "plains-hollis", "target": "plains-marlowe",
+		"after": "hollis_reading_for_tower",
+		"name": "Weather Slate for Marlowe, Passed Onward",
+		"ask": "One more kindness, to a door I have not sent you to before: ask Marlowe at the lantern-road milestone whether a fresh weather slate, chalked fair would serve, from my hands to theirs by way of yours.",
+		"remind": "Marlowe at the lantern-road milestone. Ask whether a fresh weather slate, chalked fair would serve, whenever you pass.",
+		"target_line": "From Hollis, by your carrying? Then yes, gladly. Tell Hollis thanks travels back the same road it came.",
+		"done": "It serves, and then some: the lantern-road milestone looks kinder for it in the evening light, and Hollis chalked the kindness done without keeping score.",
+		"material": "feather", "count": 3, "coins": 191,
+	},
+	"marlowe_onward_willa_sixth": {
+		"giver": "plains-marlowe", "target": "plains-willa",
+		"after": "marlowe_rubbing_for_station",
+		"name": "Kind-Miles Rubbing for Willa, Passed Onward",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Willa, who keeps the Open Sky bridgehead, that a chalk rubbing of the kind miles waits for them whenever the road is kind.",
+		"remind": "Willa keeps the Open Sky bridgehead. Word that a chalk rubbing of the kind miles waits, no hurry on it.",
+		"target_line": "Marlowe thought of us? Then the day improves. Tell Marlowe the thanks here are warm and the bench is dry.",
+		"done": "Word delivered and gift received at the Open Sky bridgehead, both readings of the day kept side by side. Marlowe put the warm kettle on for whoever arrives next.",
+		"material": "mist", "count": 2, "coins": 192,
+	},
+	"willa_onward_poppy_sixth": {
+		"giver": "plains-willa", "target": "plains-poppy",
+		"after": "willa_awning_for_board",
+		"name": "Standard Cloth for Poppy, Passed Onward",
+		"ask": "Pass this onward for me: a mended strip of standard cloth, for Poppy at the fox camp kettle. A kindness received is only finished when it is moving again.",
+		"remind": "Poppy at the fox camp kettle. A mended strip of standard cloth, passed onward whenever your road bends there.",
+		"target_line": "Passed onward from Willa? That is the best kind. Tell Willa it landed soft and the lamp here answers theirs.",
+		"done": "The kindness landed soft at the fox camp kettle and is already being talked of as something to pass on. Willa smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 193,
+	},
+	"otto_onward_nessa_sixth": {
+		"giver": "windgrass-otto", "target": "windgrass-nessa",
+		"after": "otto_strap_for_camp_gate",
+		"name": "Checked Strap for Nessa, Passed Onward",
+		"ask": "A new pairing, then, and a glad one: carry a checked-twice strap, oiled soft to Nessa at the signal tower ropes, and tell them it comes with the whole road's thanks behind it.",
+		"remind": "Nessa keeps the signal tower ropes. A checked-twice strap, oiled soft for them, with the road's thanks.",
+		"target_line": "For us, from Otto? Gladly, and tell Otto the thanks go back with interest paid in lamplight.",
+		"done": "Received with interest at the signal tower ropes: thanks, lamplight, and a promise to pass the next kindness on. Otto counts that a fair trade.",
+		"material": "bark", "count": 2, "coins": 194,
+	},
+	"nessa_onward_ivo_sixth": {
+		"giver": "windgrass-nessa", "target": "windgrass-ivo",
+		"after": "nessa_rope_for_lookout",
+		"name": "Tower Rope for Ivo, Passed Onward",
+		"ask": "Do not let the kindness cool at my threshold. Ask Ivo at the waystation note board to accept a sound length of tower rope, knots minded, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Ivo at the waystation note board. Neighbour to neighbour: a sound length of tower rope, knots minded, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Nessa? Accepted with both hands. Tell Nessa our door answers theirs, always.",
+		"done": "Accepted with both hands at the waystation note board, door answering door down the road. Nessa left the threshold lamp lit for the next arrival.",
+		"material": "stew", "count": 1, "coins": 195,
+	},
+	"ivo_onward_mabel_sixth": {
+		"giver": "windgrass-ivo", "target": "windgrass-mabel",
+		"after": "ivo_thanks_for_bridgehead",
+		"name": "Traveller's Note for Mabel, Passed Onward",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Mabel at the Eastern Waystation kettle: a traveller's thank-you note from the board is theirs, with thanks and no hurry attached.",
+		"remind": "Mabel keeps the Eastern Waystation kettle. A traveller's thank-you note from the board for them, whenever your road passes kindly.",
+		"target_line": "Ivo's gift, carried onward? Gladly. Tell Ivo the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "The gift rests at the Eastern Waystation kettle in warm lamplight, received like it was always expected. Ivo left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 196,
+	},
+	"mabel_onward_sorrel_sixth": {
+		"giver": "windgrass-mabel", "target": "windgrass-sorrel",
+		"after": "mabel_cushion_for_milestone",
+		"name": "Waystation Tea for Sorrel, Passed Onward",
+		"ask": "One more kindness, to a door I have not sent you to before: ask Sorrel at the horizon streamer poles whether a flask of waystation tea would serve, from my hands to theirs by way of yours.",
+		"remind": "Sorrel at the horizon streamer poles. Ask whether a flask of waystation tea would serve, whenever you pass.",
+		"target_line": "From Mabel, by your carrying? Then yes, gladly. Tell Mabel thanks travels back the same road it came.",
+		"done": "It serves, and then some: the horizon streamer poles looks kinder for it in the evening light, and Mabel chalked the kindness done without keeping score.",
+		"material": "feather", "count": 3, "coins": 197,
+	},
+	"sorrel_onward_otto_sixth": {
+		"giver": "windgrass-sorrel", "target": "windgrass-otto",
+		"after": "sorrel_ribbon_for_lookout",
+		"name": "Horizon Ribbon for Otto, Passed Onward",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Otto, who keeps the courier station saddle bench, that a horizon ribbon, untangled and bright waits for them whenever the road is kind.",
+		"remind": "Otto keeps the courier station saddle bench. Word that a horizon ribbon, untangled and bright waits, no hurry on it.",
+		"target_line": "Sorrel thought of us? Then the day improves. Tell Sorrel the thanks here are warm and the bench is dry.",
+		"done": "Word delivered and gift received at the courier station saddle bench, both readings of the day kept side by side. Sorrel put the warm kettle on for whoever arrives next.",
+		"material": "mist", "count": 2, "coins": 198,
+	},
+}
+
 static func voice_for(source_id: String) -> String:
 	return str(VOICE_BY_SOURCE.get(source_id, ""))
 
@@ -721,6 +821,37 @@ static func fifth_state(flags: Dictionary, quest_id: String) -> String:
 		return "locked"
 	return "offer"
 
+static func sixth_ask_key(quest_id: String) -> String:
+	return "ch5os_ask6_" + quest_id
+
+static func sixth_met_key(quest_id: String) -> String:
+	return "ch5os_met6_" + quest_id
+
+static func sixth_done_key(quest_id: String) -> String:
+	return "ch5os_done6_" + quest_id
+
+static func sixth_quest_of_giver(voice_id: String) -> String:
+	for quest_id in SIXTH_QUESTS:
+		if SIXTH_QUESTS[quest_id].giver == voice_id:
+			return quest_id
+	return ""
+
+## Chain-gated: locked until the giver's fifth errand is
+## complete and their testimony has been heard.
+static func sixth_state(flags: Dictionary, quest_id: String) -> String:
+	if not SIXTH_QUESTS.has(quest_id):
+		return ""
+	var chests: Array = flags.get("chests", [])
+	if sixth_done_key(quest_id) in chests:
+		return "complete"
+	if sixth_ask_key(quest_id) in chests:
+		return "ready" if sixth_met_key(quest_id) in chests else "seeking"
+	if not SIXTH_QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	if fifth_state(flags, str(SIXTH_QUESTS[quest_id].after)) != "complete":
+		return "locked"
+	return "offer"
+
 ## Nearest resident of a region within talking distance, or "".
 static func nearby(region_id: String, local: Vector3) -> String:
 	if not local.is_finite() or absf(local.y) > 1.6:
@@ -819,6 +950,14 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 			result.changed = true
 			met_any = true
 			lines.append(str(FIFTH_QUESTS[quest_id].target_line))
+	for quest_id in SIXTH_QUESTS:
+		if SIXTH_QUESTS[quest_id].target != voice_id:
+			continue
+		if sixth_state(flags, quest_id) == "seeking":
+			flags.chests.append(sixth_met_key(quest_id))
+			result.changed = true
+			met_any = true
+			lines.append(str(SIXTH_QUESTS[quest_id].target_line))
 	if not voice_id in flags.testimonies:
 		flags.testimonies.append(voice_id)
 		result.changed = true
@@ -930,6 +1069,7 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 									var fifth_id := fifth_quest_of_giver(voice_id)
 									if fifth_id != "":
 										var fifth: Dictionary = FIFTH_QUESTS[fifth_id]
+										var fifth_was_complete := fifth_state(flags, fifth_id) == "complete"
 										match fifth_state(flags, fifth_id):
 											"offer":
 												flags.chests.append(fifth_ask_key(fifth_id))
@@ -946,7 +1086,33 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 													int(fifth.count), str(Items.ITEMS[fifth.material].name),
 													int(fifth.coins)])
 											"complete":
-												lines.append(str(fifth.done))
+												# Sixth ask opens on a later talk, not the
+												# fifth-completing one.
+												if fifth_was_complete:
+													var sixth_id := sixth_quest_of_giver(voice_id)
+													if sixth_id != "":
+														var sixth: Dictionary = SIXTH_QUESTS[sixth_id]
+														match sixth_state(flags, sixth_id):
+															"offer":
+																flags.chests.append(sixth_ask_key(sixth_id))
+																result.changed = true
+																lines.append("%s — %s" % [str(sixth.name), str(sixth.ask)])
+															"seeking":
+																lines.append(str(sixth.remind))
+															"ready":
+																flags.chests.append(sixth_done_key(sixth_id))
+																Items.add(flags, str(sixth.material), int(sixth.count))
+																flags.coins = int(flags.get("coins", 0)) + int(sixth.coins)
+																result.changed = true
+																lines.append("%s (+%d %s, +%d Chimes)" % [str(sixth.done),
+																	int(sixth.count), str(Items.ITEMS[sixth.material].name),
+																	int(sixth.coins)])
+															"complete":
+																lines.append(str(sixth.done))
+															_:
+																pass
+												else:
+													lines.append(str(fifth.done))
 											_:
 												pass
 	result.line = " ".join(lines)
