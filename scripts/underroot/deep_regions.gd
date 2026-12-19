@@ -168,4 +168,6 @@ static func build(id:String,lite:bool)->Node3D:
 		P.box(n,Vector3(-7,1.35,10.7),Vector3(3.0,2.7,.6),rock)
 		P.box(n,Vector3(-7,1.45,10.35),Vector3(2.0,1.8,.12),brass)
 		label(n,Vector3(-7,3.1,10.7),future)
+	if id in ["underroot_lumenwater","underroot_archive"]:
+		preload("res://scripts/ch4_lumen_brass_depth.gd").decorate(n,id)
 	return n
