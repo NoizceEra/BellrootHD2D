@@ -96,6 +96,18 @@ behaviour hid two things (measured 2026-12-18):
     include_filter was likewise unguarded: REQUIRED_INCLUDES fails
     if a load-bearing pattern (content/vfx JSON, font licence)
     drops or matches nothing -- a web-only silent break.
+  * 2 raw-buffer image loads remained outside that census
+    (load_png_from_buffer(FileAccess.get_file_as_bytes(...)) in
+    look.gd/pixelfx.gd, audit 2026-12-18). Both are correct and
+    web-safe only because of where they read: optional cosmetic
+    packs mounted at runtime under res://bellroot_optional/
+    (raw PNGs in a downloaded .pck have no imported resource to
+    ResourceLoader), plus look.gd's regional wardrobe sheets on
+    native only (the branch is gated `not OS.has_feature("web")`;
+    web takes ResourceLoader). RAW_BUFFER_ALLOWLIST censuses the
+    pair shrink-only and the guard checks below fail if an
+    optional prefix leaves bellroot_optional/ or the native-only
+    gate drops -- either change silently breaks web wardrobe/VFX.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -137,6 +149,39 @@ ESSENTIAL_VFX = (
 # Fixing a site must lower/remove its entry in the same change; adding
 # a raw load anywhere fails. tools/ smokes are dev-only, not censused.
 RAW_LOAD_ALLOWLIST = {}
+
+
+# Shrink-only census of raw-buffer asset loads in scripts/:
+# load_*_from_buffer( + FileAccess.get_file_as_bytes( tokens per
+# file (each live site is one of each, so allowance 2 = 1 site).
+# The two allowed sites read runtime-mounted optional packs under
+# res://bellroot_optional/ (look.gd wardrobe, pixelfx.gd ambient
+# VFX) where no imported resource exists; look.gd also raw-reads
+# regional wardrobe sheets native-only behind
+# `not OS.has_feature("web")`. Any other raw-buffer load reads a
+# path that does not exist as a raw file in an export -- use
+# ResourceLoader. Fixing a site must lower its entry same-change.
+RAW_BUFFER_ALLOWLIST = {
+    "scripts/look.gd": 2,
+    "scripts/pixelfx.gd": 2,
+}
+
+# Invariants that make the allowlisted sites web-safe: file ->
+# substrings that must stay present while the file raw-buffer
+# loads. Optional prefixes must stay under the runtime-mounted
+# bellroot_optional/ root (pack_catalog.gd destinations), and
+# look.gd's shipped-art raw branch must stay native-only.
+RAW_BUFFER_GUARDS = {
+    "scripts/look.gd": (
+        'FIELD_OPTIONAL := "res://bellroot_optional/field/"',
+        'REN_OPTIONAL := "res://bellroot_optional/wardrobe/"',
+        'HER_OPTIONAL := "res://bellroot_optional/heritage/"',
+        'not OS.has_feature("web")',
+    ),
+    "scripts/pixelfx.gd": (
+        '"res://bellroot_optional/ambient/"',
+    ),
+}
 
 
 # Dead payload excluded from the Web preset (audit 2026-12-18): each
@@ -556,6 +601,49 @@ def audit(root: Path = ROOT) -> dict:
                 f"but only {found} raw load(s) remain; lower/remove "
                 "the entry so the census ratchets down")
 
+    # --- raw-buffer census: optional-pack loads only, shrink-only ---
+    raw_buffers = {}
+    if scripts_root.exists():
+        for path in sorted(scripts_root.rglob("*.gd")):
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            count = len(re.findall(
+                r"\bload_(?:png|jpg|jpeg|webp|bmp|tga|svg)"
+                r"_from_buffer\s*\(|\bget_file_as_bytes\s*\(",
+                text))
+            if count:
+                raw_buffers[path.relative_to(root).as_posix()] = count
+    for relative in sorted(set(raw_buffers)
+                           | set(RAW_BUFFER_ALLOWLIST)):
+        found = raw_buffers.get(relative, 0)
+        allowed = RAW_BUFFER_ALLOWLIST.get(relative, 0)
+        if found > allowed:
+            problems.append(
+                f"{relative} has {found} raw-buffer load token(s) "
+                f"(load_*_from_buffer/get_file_as_bytes), allowance "
+                f"{allowed}; raw bytes only exist for runtime-"
+                "mounted optional packs under "
+                "res://bellroot_optional/ -- shipped art must load "
+                "via ResourceLoader (C02 web gate)")
+        elif found < allowed:
+            problems.append(
+                f"RAW_BUFFER_ALLOWLIST {relative} allowance "
+                f"{allowed} but only {found} raw-buffer token(s) "
+                "remain; lower/remove the entry so the census "
+                "ratchets down")
+    for relative, guards in RAW_BUFFER_GUARDS.items():
+        if relative not in raw_buffers:
+            continue
+        text = (root / relative).read_text(encoding="utf-8",
+                                           errors="ignore")
+        for guard in guards:
+            if guard not in text:
+                problems.append(
+                    f"{relative} raw-buffer loads but guard "
+                    f"{guard!r} is gone; optional prefixes must "
+                    "stay under res://bellroot_optional/ and "
+                    "shipped-art raw reads native-only, or web "
+                    "wardrobe/VFX silently load nothing")
+
     # --- dead payload: exclusions present, art still unreferenced ---
     dead_bytes = 0
     for pattern, token in DEAD_EXCLUDED:
@@ -583,6 +671,12 @@ def audit(root: Path = ROOT) -> dict:
             "calls": sum(raw_loads.values()),
             "allowance": sum(RAW_LOAD_ALLOWLIST.values()),
             "by_file": raw_loads,
+        },
+        "raw_buffers": {
+            "files": len(raw_buffers),
+            "calls": sum(raw_buffers.values()),
+            "allowance": sum(RAW_BUFFER_ALLOWLIST.values()),
+            "by_file": raw_buffers,
         },
         "pinned_imports": {
             "dirs": list(PINNED_IMPORT_DIRS),
@@ -665,6 +759,11 @@ def main() -> int:
     print(f"raw loads: {raw['calls']} load_from_file( call(s) in "
           f"{raw['files']} scripts/ files, allowance "
           f"{raw['allowance']} (shrink-only, C02)")
+    buf = result["raw_buffers"]
+    print(f"raw buffers: {buf['calls']} load_*_from_buffer/"
+          f"get_file_as_bytes token(s) in {buf['files']} scripts/ "
+          f"files, allowance {buf['allowance']} "
+          "(optional packs only, shrink-only)")
     dead = result["dead_excluded"]
     print(f"dead payload: {dead['entries']} exclusions, "
           f"{dead['mib']} MiB source kept out of the bundle")
