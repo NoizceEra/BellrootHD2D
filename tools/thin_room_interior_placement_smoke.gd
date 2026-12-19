@@ -1,7 +1,8 @@
 extends SceneTree
 ## Thin-room interior enrichment: batch 1 smithy + bramble/sky/fen
 ## rootways, batch 2 lebellia_observatory/posthouse + perch/
-## kitefen/zephyr, each gain +2 second-instance area props (18, no
+## kitefen/zephyr, batch 3 store/brewery/mill, each gain +2
+## second-instance area props (24, no
 ## new kit). Footprints (manifest size, yaw, scale) inside the
 ## 12x9 room and clear of entry corridor, entry/rest/inspect/
 ## chest/gather spots, root exits, and smithy forge/anvil/table.
@@ -30,14 +31,14 @@ func check(ok: bool, label: String) -> void:
 
 func _initialize() -> void:
 	var sizes := {}
-	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post"]:
+	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_market", "orchard_boughs_batch2", "witness_regions"]:
 		var f := FileAccess.open("res://art/models/%s/MANIFEST.json" % kit, FileAccess.READ)
 		check(f != null, kit + " manifest readable")
 		if f == null:
 			continue
 		for p in JSON.parse_string(f.get_as_text()).get("props", []):
 			sizes[kit + "/" + p.id] = Vector2(p.size_m[0], p.size_m[2])
-	check(Props.PLAN.size() == 9, "plan covers 9 thin rooms (%d)" % Props.PLAN.size())
+	check(Props.PLAN.size() == 12, "plan covers 12 thin rooms (%d)" % Props.PLAN.size())
 	var total := 0
 	for room in Props.PLAN:
 		check(Rooms.LIST.has(room), room + " is a real room")
@@ -46,7 +47,7 @@ func _initialize() -> void:
 			total += 1
 			_check_row(room, row, sizes)
 		_check_build(room)
-	check(total == 18, "18 second-instance props (%d)" % total)
+	check(total == 24, "24 second-instance props (%d)" % total)
 	print("thin room interior placement smoke: %d checks, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -101,6 +102,22 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 				Vector2(-3.7, -2.8), Vector2(-2.2, -2.8)]:
 			check(not _contains(at, half, fixed),
 				"%s in zephyr clear of fixed %s" % [key, str(fixed)])
+	if room == "store":
+		for fixed in [Vector2(1.6, -1.4), Vector2(-1.9, -3.85),
+				Vector2(-5.1, 0.6), Vector2(5.1, -0.7), Vector2(4.9, 1.8)]:
+			check(not _contains(at, half, fixed),
+				"%s in store clear of fixed %s" % [key, str(fixed)])
+	if room == "brewery":
+		for fixed in [Vector2(-3.8, -3.0), Vector2(-1.9, -3.0),
+				Vector2(1.8, -3.95), Vector2(-5.1, 0.4), Vector2(-5.1, 2.9),
+				Vector2(5.1, -1.6), Vector2(5.1, 0.2), Vector2(5.1, 2.0)]:
+			check(not _contains(at, half, fixed),
+				"%s in brewery clear of fixed %s" % [key, str(fixed)])
+	if room == "mill":
+		for fixed in [Vector2(-3.4, -2.2), Vector2(4.4, -0.2),
+				Vector2(-5.1, 0.9), Vector2(5.1, 2.9), Vector2(4.2, -3.1)]:
+			check(not _contains(at, half, fixed),
+				"%s in mill clear of fixed %s" % [key, str(fixed)])
 	check(row[6] != Vector3.ZERO, key + " has a collider")
 
 func _check_build(room: String) -> void:

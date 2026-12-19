@@ -1,5 +1,5 @@
 extends SceneTree
-## QA shot: thin-room enrichment batches 1+2 (9 rooms) with
+## QA shot: thin-room enrichment batches 1-3 (12 rooms) with
 ## enrichment props (plus each room's existing bespoke prop).
 ## Run: godot --path . --script res://tools/thin_rooms_shot.gd -- <out.png>
 const Props := preload("res://scripts/thin_room_interior_props.gd")
@@ -14,6 +14,9 @@ const EXISTING := {
 	"perch": ["cloudgrove_interiors", "perch_inn_counter", 5.2, -0.6, -PI / 2.0, 1.0],
 	"kitefen": ["cloudgrove_interiors", "kitefen_kite_workbench", -5.0, 0.8, PI / 2.0, 1.0],
 	"zephyr": ["cloudgrove_interiors", "zephyr_lens_telescope", 4.4, 2.3, -0.4, 1.0],
+	"store": ["chimecross_interiors", "inn_counter_shelves", -1.9, -3.85, 0.0, 1.0],
+	"brewery": ["chimecross_interiors", "hanging_herb_rack", 1.8, -3.95, 0.0, 1.0],
+	"mill": ["chimecross_interiors", "inn_bed_quilt", 4.4, -0.2, -PI / 2.0, 1.0],
 }
 
 func _place(world: Node3D, c: Vector3, kit: String, kind: String,
@@ -81,8 +84,8 @@ func _initialize() -> void:
 		for row in Props.PLAN[id]:
 			_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 42, 34)
-	cam.look_at_from_position(cam.position, Vector3(0, 0, -2), Vector3.UP)
+	cam.position = Vector3(0, 56, 50)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 4), Vector3.UP)
 	cam.fov = 42
 	world.add_child(cam)
 	cam.current = true

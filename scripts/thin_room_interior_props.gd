@@ -68,6 +68,18 @@ const PLAN := {
 		["cloudgrove_interiors_b3", "skyhall_sky_chart_easel", -5.15, -0.6, PI / 2.0, 0.9, Vector3(1.2, 1, 1.6)],
 		["hinterland_interiors_b2", "starweft_lens_cradle", 5.15, -0.6, -PI / 2.0, 0.9, Vector3(1.1, 1, 1.6)],
 	],
+	"store": [
+		["chimecross_market", "dewberry_jam_stand", -5.0, 3.2, PI / 2.0, 0.7, Vector3(1.4, 1, 2.0)],
+		["chimecross_market", "harvest_cart_wheelbarrow", 5.0, 3.3, -PI / 2.0, 0.65, Vector3(1.5, 1, 2.0)],
+	],
+	"brewery": [
+		["chimecross_market", "rain_barrel_gutter_spout", 4.9, -3.6, 0.0, 0.7, Vector3(1.9, 1, 1.5)],
+		["orchard_boughs_batch2", "cider_barrel_stand", -5.0, -1.9, PI / 2.0, 0.7, Vector3(1.5, 1, 1.9)],
+	],
+	"mill": [
+		["witness_regions", "amber_grain_sheaf_cluster", -4.9, 3.2, PI / 2.0, 0.8, Vector3(1.5, 1, 1.8)],
+		["lebellia_post", "mail_sack_cluster", 2.9, -3.6, 0.0, 0.6, Vector3(1.6, 1, 1.6)],
+	],
 }
 
 static func build(world: Node, id: String, c: Vector3) -> void:

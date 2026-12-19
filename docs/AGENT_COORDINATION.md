@@ -456,6 +456,20 @@ early; merge on green (selftest 0 failures); delete merged branches.
   flanking entry; docs/LEBELLIA_CIVIC_INTERIORS_B3_KIT.md.
   Placement 653/653 (100%), Inside 83/83, smoke 352/0, selftest
   609/0. Next interior slice: chimecross b2 audit.
+  Placement/perf 2026-12-19 00:22: thin-room batch 3 =
+  chimecross b2 audit done. Census: 186 PLAN instances / 53 of
+  83 rooms; civic 2s carry 6-9 total GLBs (record/furniture/
+  crests), so store/brewery/mill (3 PLAN, 3 total, no
+  hospitality layer) were thinnest in absolute terms. Each +2
+  second-instance area props via thin_room_interior_props.gd,
+  no new kit/bytes: store dewberry jam stand + harvest cart,
+  brewery rain barrel + cider barrel stand, mill amber grain
+  sheaves + flour sacks (room-streamed, +2 draws/room, no new
+  lights). Inside stays 83/83, placement 653/653 (100%),
+  smoke 613/0, selftest 609/0. Next interior slice: tier-3
+  rooms at 3 PLAN (amber_seedbank, reedwatch_house, netmender,
+  cloudbell/dewdrift/driftglass/moonweave/silverwind/throne)
+  or bark caverns (9 rooms, 0 GLBs, procedural only).
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
