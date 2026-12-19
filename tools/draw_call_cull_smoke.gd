@@ -8,6 +8,9 @@ extends SceneTree
 ## landmarks, kit props and environment props all cull at 58 m.
 ## Companion source census: tools/draw_call_census.py.
 const StaticBatch := preload("res://scripts/static_batch.gd")
+const Willowmere := preload("res://scripts/willowmere.gd")
+const Fen := preload("res://scripts/willowmere_fen.gd")
+const Swamp := preload("res://scripts/willowmere_swamp.gd")
 
 var checks := 0
 var failures := 0
@@ -135,6 +138,85 @@ func _init() -> void:
 	StaticBatch.merge(host6)
 	check(named.visibility_range_end == 0.0, "named piece left unculled")
 	check(backdrop.visibility_range_end == 0.0, "oversize backdrop left unculled")
+
+	# Willowmere MultiMesh ambience batches (foundry 23:00): garden
+	# reeds/flowers, fen flora and swamp mist used world-space instance
+	# transforms on nodes at the world origin with no range cull, so
+	# they drew at any distance (and Lite's 52 m sweep, measuring from
+	# the origin, hid the garden/mist in-region). They are now
+	# recentred on their patch with 58 m + spread culls, margin 6,
+	# shadow off; instance world positions are unchanged.
+	var garden_host := Node3D.new()
+	get_root().add_child(garden_host)
+	Willowmere._garden_instances(garden_host)
+	var garden := garden_host.find_children("*", "MultiMeshInstance3D", true, false)
+	check(garden.size() == 2, "garden reed/flower batches, got %d" % garden.size())
+	for node in garden:
+		var batch := node as MultiMeshInstance3D
+		check(batch.position == Willowmere.CENTRE, "garden batch recentred on CENTRE")
+		check(batch.visibility_range_end == 73.0,
+			"garden batch culls at 73 (58+15 spread), got %s" % batch.visibility_range_end)
+		check(batch.visibility_range_end_margin == 6.0, "garden batch fade margin 6")
+		check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"garden batch shadow off")
+		check(batch.multimesh.instance_count > 0, "garden batch nonempty")
+
+	var fen_host := Node3D.new()
+	get_root().add_child(fen_host)
+	Fen._flora(fen_host)
+	var flora := fen_host.find_children("*", "MultiMeshInstance3D", true, false)
+	check(flora.size() == 3, "fen stem/bloom/pad batches, got %d" % flora.size())
+	for node in flora:
+		var batch := node as MultiMeshInstance3D
+		check(batch.position.distance_to(Fen.CENTRE) < 6.0,
+			"fen batch recentred near CENTRE, got %s" % batch.position)
+		check(batch.visibility_range_end >= 70.0 and batch.visibility_range_end <= 90.0,
+			"fen batch culls at 58+spread, got %s" % batch.visibility_range_end)
+		check(batch.visibility_range_end_margin == 6.0, "fen batch fade margin 6")
+		check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"fen batch shadow off")
+		check(batch.multimesh.instance_count > 0, "fen batch nonempty")
+
+	var mist_host := Node3D.new()
+	get_root().add_child(mist_host)
+	Swamp.mist(mist_host, Vector3(-100, 0, -140), Vector2(25, 21), 16)
+	var mist := mist_host.find_children("*", "MultiMeshInstance3D", true, false)
+	check(mist.size() == 1, "one mist batch, got %d" % mist.size())
+	if mist.size() == 1:
+		var batch := mist[0] as MultiMeshInstance3D
+		check(batch.position == Vector3(-100, 0, -140), "mist batch recentred on patch")
+		check(batch.visibility_range_end == 91.0,
+			"mist culls at 91 (58+ceil(25,21 spread)), got %s" % batch.visibility_range_end)
+		check(batch.visibility_range_end_margin == 6.0, "mist fade margin 6")
+		check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"mist shadow off")
+		check(batch.multimesh.instance_count == 16, "mist card count preserved")
+
+	# Census floor guard (tools/draw_call_census.py floors, asserted
+	# here because that file is owned by another wave): visibility
+	# assignments across scripts/ must stay >= 86 (83 + this wave's 3)
+	# and shadow-off sites >= 106. Substring count minus margin lines
+	# minus the one static_batch guard comparison equals assignments.
+	var vis_sites := 0
+	var shadow_sites := 0
+	var stack: Array[String] = ["res://scripts"]
+	while not stack.is_empty():
+		var dir_path: String = stack.pop_back()
+		var dir := DirAccess.open(dir_path)
+		if dir == null:
+			continue
+		for entry in dir.get_files():
+			if not entry.ends_with(".gd"):
+				continue
+			var text := FileAccess.get_file_as_string(dir_path + "/" + entry)
+			vis_sites += text.count("visibility_range_end")
+			vis_sites -= text.count("visibility_range_end_margin")
+			shadow_sites += text.count("SHADOW_CASTING_SETTING_OFF")
+		for entry in dir.get_directories():
+			stack.append(dir_path + "/" + entry)
+	vis_sites -= 1  # static_batch.gd guard comparison, not an assignment
+	check(vis_sites >= 86, "census floor: visibility assignments >= 86, got %d" % vis_sites)
+	check(shadow_sites >= 106, "census floor: shadow-off sites >= 106, got %d" % shadow_sites)
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
