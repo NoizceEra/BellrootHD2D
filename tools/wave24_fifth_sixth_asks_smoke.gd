@@ -145,7 +145,7 @@ func _initialize() -> void:
 			"ring fifth offers after fourth: " + quest_id)
 	# Journal gathers the whole road: 540 errands (wave 26).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 540, "journal total 540, got %d" % totals.total)
+	check(totals.total == 552, "journal total 552, got %d" % totals.total)
 	print("wave24_fifth_sixth_asks_smoke: %d checks, %d failures"
 		% [checks, failures])
 	quit(1 if failures > 0 else 0)

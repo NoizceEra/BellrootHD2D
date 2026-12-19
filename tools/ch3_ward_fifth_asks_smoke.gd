@@ -74,7 +74,7 @@ func _init() -> void:
 	# Coverage: 60 errands, five per resident, no pairing repeated
 	# (so no fifth-round target repeats a round 1-4 target), and
 	# fifth-round targets are unique within the round.
-	check(Ch3.QUESTS.size() == 84, "84 ward errands (seventh asks 2026-12-19), got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 96, "96 ward errands (eighth asks 2026-12-19), got %d" % Ch3.QUESTS.size())
 	var per_giver := {}
 	var pairings := {}
 	for quest_id in Ch3.QUESTS:
@@ -85,7 +85,7 @@ func _init() -> void:
 		pairings[pairing] = quest_id
 	check(per_giver.size() == 12, "12 givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 7, "seven errands per resident (seventh asks): " + giver)
+		check(per_giver[giver] == 8, "eight errands per resident (eighth asks): " + giver)
 	var fifth_targets := {}
 	for quest_id in FIFTH_ASKS:
 		var target: String = FIFTH_ASKS[quest_id][1]

@@ -223,7 +223,7 @@ func _initialize() -> void:
 		game.free()
 	# Journal waymarks surface all 43 fourth asks (540 total with wave 23 sixth asks).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 540, "journal total 540, got %d" % totals.total)
+	check(totals.total == 552, "journal total 552, got %d" % totals.total)
 	var fourth_rows := 0
 	for row in Waymarks.entries({}):
 		if row.state == "locked":
