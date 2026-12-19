@@ -47,6 +47,8 @@ class ExportFilterAudit(unittest.TestCase):
         audit_mod.DEAD_EXCLUDED = ()
         self._required_includes = audit_mod.REQUIRED_INCLUDES
         audit_mod.REQUIRED_INCLUDES = ("art/vfx/*.json",)
+        self._nonimportable = audit_mod.NONIMPORTABLE_ALLOWLIST
+        audit_mod.NONIMPORTABLE_ALLOWLIST = {}
         _write(self.root, "art/vfx/fire/fireball/fireball.json")
 
     def tearDown(self):
@@ -56,6 +58,7 @@ class ExportFilterAudit(unittest.TestCase):
         audit_mod.RAW_BUFFER_GUARDS = self._raw_buffer_guards
         audit_mod.DEAD_EXCLUDED = self._dead_excluded
         audit_mod.REQUIRED_INCLUDES = self._required_includes
+        audit_mod.NONIMPORTABLE_ALLOWLIST = self._nonimportable
         self.tmp.cleanup()
 
     def test_classified_tree_passes(self):
@@ -390,6 +393,11 @@ class ExportFilterAudit(unittest.TestCase):
         self._hero("fox_rowan_base")
         _write(self.root, "content/regions/town.json",
                b'{"sheet": "fox_rowan_base"}\n')
+        cfg = (self.root / "export_presets.cfg").read_text()
+        cfg = cfg.replace('include_filter="art/vfx/*.json"',
+                          'include_filter="art/vfx/*.json, '
+                          'content/regions/*.json"')
+        (self.root / "export_presets.cfg").write_text(cfg)
         result = audit_mod.audit(self.root)
         self.assertEqual(result["problems"], [])
         self.assertEqual(result["heroes"]["shipped"], 1)
@@ -409,6 +417,58 @@ class ExportFilterAudit(unittest.TestCase):
         audit_mod.REQUIRED_INCLUDES = ("content/regions/*.json",)
         result = audit_mod.audit(self.root)
         self.assertTrue(any("web silently loses" in p
+                            for p in result["problems"]))
+
+    def test_allowlisted_ogv_and_res_pass(self):
+        _write(self.root, "scripts/film.gd",
+               b'const FILM := "res://art/arrivals/intro.ogv"\n'
+               b'const BAKED := "res://art/baked/%s.res"\n')
+        _write(self.root, "art/arrivals/intro.ogv")
+        _write(self.root, "art/baked/map.res")
+        audit_mod.NONIMPORTABLE_ALLOWLIST = {
+            "art/arrivals/intro.ogv": "live film",
+            "art/baked/map.res": "baked map"}
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["nonimportable"]["files"], 3)
+
+    def test_new_ogv_defaulting_in_fails(self):
+        _write(self.root, "art/arrivals/second.ogv")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("unclassified file" in p
+                            for p in result["problems"]))
+
+    def test_stale_nonimportable_entry_fails(self):
+        audit_mod.NONIMPORTABLE_ALLOWLIST = {
+            "art/baked/gone.res": "baked map"}
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("drop the stale entry" in p
+                            for p in result["problems"]))
+
+    def test_unincluded_manifest_json_shipping_fails(self):
+        _write(self.root, "art/models/kit/MANIFEST.json", b"{}\n")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("matches no include_filter" in p
+                            for p in result["problems"]))
+
+    def test_excluded_manifest_json_passes_and_counts(self):
+        _write(self.root, "art/models/kit/MANIFEST.json", b"{}\n")
+        cfg = (self.root / "export_presets.cfg").read_text()
+        cfg = cfg.replace('art/ambience/dead.ogg"',
+                          'art/ambience/dead.ogg, '
+                          'art/*MANIFEST.json"')
+        (self.root / "export_presets.cfg").write_text(cfg)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(
+            result["nonimportable"]["dead_json_excluded"], 1)
+
+    def test_res_without_baked_loader_fails(self):
+        _write(self.root, "art/baked/map.res")
+        audit_mod.NONIMPORTABLE_ALLOWLIST = {
+            "art/baked/map.res": "baked map"}
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("loader pattern is gone" in p
                             for p in result["problems"]))
 
     def test_required_include_matching_nothing_fails(self):

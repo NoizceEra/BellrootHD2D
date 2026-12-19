@@ -108,6 +108,20 @@ behaviour hid two things (measured 2026-12-18):
     pair shrink-only and the guard checks below fail if an
     optional prefix leaves bellroot_optional/ or the native-only
     gate drops -- either change silently breaks web wardrobe/VFX.
+  * Non-importable classes had no guard at all (audit 2026-12-18):
+    1 live OGV arrival film (2.76 MiB), 5 baked .res biome maps
+    (0.32 MiB), and 138 JSONs -- of which only 35 are include-
+    filtered live data (vfx/content); the other 103 (96 kit/art
+    manifests + ambience/civic compose reports + hero manifests,
+    0.48 MiB) are provenance written by tools/, read by no script,
+    yet shipped anyway because .json is a Godot resource and
+    all_resources defaults it in. Dead JSON is now excluded by
+    pattern (art/*manifest.json, art/*MANIFEST.json,
+    art/ambience/*.json, art/civic_audio/*.json -- new kits'
+    manifests stay out automatically); NONIMPORTABLE_ALLOWLIST
+    censuses the OGV/.res/source-only remainder exact-path, and
+    any shipped JSON/TXT not matched by include_filter, or any
+    other unclassified extension under art//content/, fails.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -231,6 +245,12 @@ DEAD_EXCLUDED = (
     # exclusion cannot drop silently (stem in no script).
     ("art/heroes/owl_archivist_festival.png",
      "owl_archivist_festival"),
+    # Dead content JSON swept in by content/regions/*.json include
+    # (audit 2026-12-18): stems in no script; minimap.gd's dynamic
+    # content/regions/<pair>.json loads only the willowmere pair.
+    ("content/regions/lebellia_armory.json", "lebellia_armory"),
+    ("content/regions/lebellia_citizen_variants.json",
+     "lebellia_citizen_variants"),
 )
 
 
@@ -247,6 +267,35 @@ REQUIRED_INCLUDES = (
     "content/narrative/*.json",
     "art/fonts/OFL.txt",
 )
+
+
+# Non-importable files under art//content/ allowed to exist
+# unexcluded (see module docstring): exact path -> why. The OGV is
+# the Lebellia arrival film (name must stay referenced from
+# scripts/); the .res files are biome.gd's baked maps (loaded via
+# the BAKED %s pattern, guard-checked below); fonts README/build
+# script are source-only non-resources all_resources never ships.
+# Shipped .json/.txt need no entry: they must match include_filter
+# (live data) or be excluded (dead provenance). Anything else --
+# a second film, a stray .res, a new extension -- fails until
+# classified here or excluded in the preset. Stale entries fail.
+NONIMPORTABLE_ALLOWLIST = {
+    "art/arrivals/lebellia_arrival.ogv": "arrival film, live",
+    "art/baked/flecks.res": "baked biome map",
+    "art/baked/map.res": "baked biome map",
+    "art/baked/mask.res": "baked biome map",
+    "art/baked/tone_a.res": "baked biome map",
+    "art/baked/tone_b.res": "baked biome map",
+    "art/fonts/README.md": "source-only, never ships",
+    "art/fonts/build_briarhand.py": "source-only, never ships",
+}
+
+# Extensions with their own pinned-.import census above (plus the
+# sidecars themselves); everything else under art//content/ is
+# non-importable and must classify via NONIMPORTABLE_ALLOWLIST or
+# include_filter.
+IMPORTABLE_EXTS = {".png", ".wav", ".ogg", ".glb", ".ttf",
+                   ".import", ".uid"}
 
 
 # Dirs whose .import sidecars are pinned in git (see module docstring).
@@ -644,6 +693,66 @@ def audit(root: Path = ROOT) -> dict:
                     "shipped-art raw reads native-only, or web "
                     "wardrobe/VFX silently load nothing")
 
+    # --- non-importable classes: classified or excluded, no default-in ---
+    nonimportable = {}
+    dead_json = dead_json_bytes = 0
+    for base_name in ("art", "content"):
+        base = root / base_name
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file():
+                continue
+            suffix = path.suffix.lower()
+            if suffix in IMPORTABLE_EXTS:
+                continue
+            relative = path.relative_to(root).as_posix()
+            if _excluded(relative, exclude):
+                # Provenance JSON kept out by the manifest/report
+                # patterns (excluded vfx JSON is counted elsewhere).
+                if suffix == ".json" and (
+                        "manifest" in path.name.lower()
+                        or relative.startswith(
+                            ("art/ambience/", "art/civic_audio/"))):
+                    dead_json += 1
+                    dead_json_bytes += path.stat().st_size
+                continue
+            nonimportable[relative] = path.stat().st_size
+            if suffix in (".json", ".txt"):
+                if not _excluded(relative, include):
+                    problems.append(
+                        f"{relative} ships but matches no "
+                        "include_filter pattern; .json is a Godot "
+                        "resource, so all_resources defaults it in "
+                        "even though nothing loads it -- wire it + "
+                        "include-filter it, or exclude it as dead "
+                        "provenance")
+            elif relative not in NONIMPORTABLE_ALLOWLIST:
+                problems.append(
+                    f"{relative} is an unclassified file under "
+                    "art//content/ (non-importable, or an importable "
+                    "extension with no pinned census yet); classify "
+                    "it in NONIMPORTABLE_ALLOWLIST (with why it "
+                    "ships), add its census, or exclude it")
+    for relative in sorted(NONIMPORTABLE_ALLOWLIST):
+        if relative not in nonimportable:
+            problems.append(
+                f"NONIMPORTABLE_ALLOWLIST {relative} is gone or "
+                "now excluded; drop the stale entry so the census "
+                "ratchets")
+        elif relative.endswith(".ogv") and (
+                Path(relative).name not in scripts):
+            problems.append(
+                f"{relative} allowlisted as live film but its "
+                "name is referenced from no script; exclude it "
+                "or drop the entry")
+    if any(r.endswith(".res") for r in nonimportable) and (
+            '"res://art/baked/%s.res"' not in scripts):
+        problems.append(
+            "allowlisted .res baked maps ship but biome.gd's "
+            'BAKED "res://art/baked/%s.res" loader pattern is '
+            "gone; the maps load nothing on web")
+
     # --- dead payload: exclusions present, art still unreferenced ---
     dead_bytes = 0
     for pattern, token in DEAD_EXCLUDED:
@@ -721,6 +830,13 @@ def audit(root: Path = ROOT) -> dict:
             "shipped": hero_shipped,
             "dead_shipped": hero_dead_shipped,
         },
+        "nonimportable": {
+            "files": len(nonimportable),
+            "mib": round(sum(nonimportable.values()) / 1048576, 2),
+            "allowlisted": len(NONIMPORTABLE_ALLOWLIST),
+            "dead_json_excluded": dead_json,
+            "dead_json_mib": round(dead_json_bytes / 1048576, 2),
+        },
     }
 
 
@@ -773,6 +889,12 @@ def main() -> int:
     heroes = result["heroes"]
     print(f"heroes: {heroes['shipped']}/{heroes['files']} sheets "
           f"shipped, {len(heroes['dead_shipped'])} dead-but-shipped")
+    nonimp = result["nonimportable"]
+    print(f"non-importable: {nonimp['files']} classified files "
+          f"{nonimp['mib']} MiB (OGV/.res/source-only + included "
+          f"JSON/TXT), {nonimp['dead_json_excluded']} dead JSON "
+          f"excluded ({nonimp['dead_json_mib']} MiB provenance "
+          "kept out)")
     for problem in result["problems"]:
         print(f"FAIL: {problem}")
     if args.json:

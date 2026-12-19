@@ -267,10 +267,20 @@ early; merge on green (selftest 0 failures); delete merged branches.
   shrink-only census (4 tokens/2 files) + guard invariants in
   export_filter_audit fail any new raw-buffer load, optional
   prefix leaving bellroot_optional/, or native-only gate drop.
-  Next QA: non-importable class allowlist (OGV 1x2.90MB live
-  lebellia_arrival + .res 5x339KB baked, both unguarded;
-  content JSON pattern-only) / Fogwood draw-call re-measure
-  (ledger seed 1042 vs 400, never re-measured).
+  Non-importable classes guarded (QA 2026-12-18): OGV arrival
+  film + 5 baked .res + fonts source-only exact-path allowlist
+  (stale/unreferenced entries fail; .res BAKED loader pattern
+  guard-checked); shipped JSON/TXT must match include_filter.
+  103 dead provenance JSONs (96 manifests + ambience/civic
+  reports + hero manifests, 0.48 MiB) excluded by pattern --
+  new kits' MANIFEST.json stays out automatically, do not
+  re-include; 2 dead content JSONs (lebellia_armory,
+  lebellia_citizen_variants) DEAD_EXCLUDED; discord-bot/* +
+  vercel.json excluded (root JSON defaulted in too). Audit
+  48/48 tests. Every shipped class now classified.
+  Next QA: orchard/roots draw-call slice (2338/1983 vs 400
+  budget, #255; only Fogwood in ledger) / systems % basis
+  audit (~71% has no denominator).
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
