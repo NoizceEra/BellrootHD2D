@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45080,
   "kit_avg_tris_max": 894,
   "kit_glb_count_min": 749,
-  "smoke_file_count_min": 494,
+  "smoke_file_count_min": 495,
   "total_glb_count_min": 1306
  },
  "budgets": {
@@ -656,6 +656,13 @@
    "lowest_dimension": "draw calls (orchard 799/roots 1034 vs 400 desktop budget), then texture memory 282-409MB, then systems",
    "metrics": "ratchet holds, 749 kit avg 44.0KB/894 tris, 1306 GLBs, colour 0, 490 smoke files",
    "wave": "opt/wave-0445 (colour+optimization)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Rootside Refuge second + third asks (wave 14 slice A): 16 chain-gated errands so all 8 refuge residents give three asks like Lebellia/Lumenwater/Brass/Accord (module errands 12->28, refuge 8->24), each after-gated on the giver's own previous ask with a new pairing per round; quest_of_giver now returns first unfinished ask and met-talks no longer press the target's own next ask (PR #365 pattern). New ch4_refuge_second_third_asks_smoke 1313/0; chain-integrity floor ch45 12->28, total 88->104.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems ~79%/120%",
+   "metrics": "749 kit GLBs avg 44.0KB/894 tris, 1306 total GLBs, 495 smoke files, colour 0, placement 100%, overall ~97%/120%",
+   "wave": "dev/rootside-refuge-asks-w14"
   }
  ],
  "main_at_seed": "cba07ca",

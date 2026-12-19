@@ -39,7 +39,7 @@ const MODULES := [
 	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 24, 12],
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 16, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 18, 9],
-	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 12, 21],
+	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 28, 21],
 	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 18, 9],
 ]
 var checks := 0
@@ -195,7 +195,7 @@ func structural() -> void:
 				seen[cur] = true
 				cur = str(all_quests(m)[cur].get("after", ""))
 			check(acyclic, "after chain acyclic: " + at)
-	check(total_quests >= 88, "errands across chapters >= 88, got %d" % total_quests)
+	check(total_quests >= 104, "errands across chapters >= 104, got %d" % total_quests)
 	check(total_residents >= 59,
 		"wired residents across chapters >= 59, got %d" % total_residents)
 	# Items.QUESTS chain references resolve and cannot cycle, so
