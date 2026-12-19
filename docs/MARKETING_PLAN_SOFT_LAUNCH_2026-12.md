@@ -4,6 +4,23 @@
 **Positioning:** A playable browser-based storybook fantasy RPG beneath the World Tree, where players explore places like Chimecross, follow their calling, and watch a new world grow.
 **Accuracy guardrail:** Main adventure is playable solo. Private co-op is an invited *experimental training room* with no persistent multiplayer progression. Do not advertise a public persistent MMO or promise release dates.
 
+## Unified announcement workflow (updated December 16, 2026)
+
+**Message:** Bellroot is a solo-developed, storybook fantasy action RPG beneath the World Tree. Invite players to try the free, early solo browser build in Chimecross, then ask what made them want to stay. Describe the shared-world MMO as in development, not as a public feature. Say when footage is from a development build; disclose AI assistance where required or relevant.
+
+1. **Write one release brief:** announcement ID, headline, one player-facing change, proof from the exact public build (or explicit preview label), publish window in Mountain time, media, alt text/captions, play link and community CTA. Confirm route, devices, release channel and dates before making claims.
+2. **Publish the source of truth:** use the [website’s Updates & community page](https://www.bellroot.fun/release-notes.html) for canonical links and current availability. Use the same facts everywhere. Adapt length, hook and format rather than duplicating captions.
+3. **Prepare media for every promo:** original graphic, verified gameplay, or approved trailer. Make a new visual if nothing fits. Check mobile readability and accessible captions/alt text; verify video audio and playback. Distinguish concept art and development footage from what players can play.
+4. **Stagger distribution:** start with Discord and website/devlog; adapt for X and Facebook, then native vertical TikTok and YouTube Shorts; follow with itch.io and Substack when there is enough substance. Reuse the same announcement ID, not the same text. Rumble/Kick are for confirmed live playtests and clips, not substitute announcement feeds.
+5. **Earn community placements:** aim for a vetted pool of 20–50 groups over time. Keep the internal group tracker separate from the site. Check current rules, identity, media and AI policy; respect designated showcase threads and admin approval. Never repeat a pending/duplicate post. Space neighboring placements across the week. Buffer Page publishing and group notification publishing are different; never count a reminder or moderator-pending submission as live.
+6. **Capture results:** record venue, accepted account, scheduled time, public permalink, moderation status and follow-up. Compare play starts, Discord joins and useful feedback at 48 hours and seven days. Views are reach, not players; do not claim unmeasured attribution.
+
+### Official destinations
+- [Play Bellroot](https://www.bellroot.fun/) and [itch.io playtest/devlogs](https://bellrootgame.itch.io/bellroot)
+- [Discord](https://discord.gg/jEDqu2Yfqa) for announcements and feedback
+- [X](https://x.com/Bellroot_Fun), [TikTok](https://www.tiktok.com/@bellroot_fun), [YouTube Shorts example](https://www.youtube.com/shorts/hJgIkH5GE8Y), [Facebook trailer](https://www.facebook.com/reel/1191947613620785)
+- [Substack field notes](https://bellroot.substack.com/p/bellroot-weekend-field-notes)
+
 ## Funnel
 1. **Discover** through short clips and visual world-building on TikTok/X.
 2. **Get curious** through a single clear hook: a location, creature, skill, mystery, or authentic gameplay moment.
@@ -50,5 +67,5 @@ Review each Sunday. Double down on top two hooks by *actual* CTR to play, not ju
 ## Website conversion improvements
 - Above fold: free playable browser alpha badge; primary Play and secondary Join Discord; a clear distinction between solo adventure and private co-op prototype.
 - Add world discovery section with Cloudgrove and Chimecross art; visible X link; accurate titles, description, canonical URL, social preview image, Twitter card, robots and sitemap.
-- Don't add a Substack subscription link until verified; do not invent a handle or newsletter URL.
+- Use the verified Bellroot Substack field-notes link above; recheck its destination before changing it.
 - Do not install analytics trackers or newsletter forms before their exact destinations and privacy behaviors are configured.

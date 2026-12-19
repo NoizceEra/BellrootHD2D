@@ -5,6 +5,10 @@
 
 > Lebellia arrival: actual transitions into the capital play a clean, skippable attractions film. Continuing an existing city save does not replay it.
 
+## Community and release communications
+
+The [Bellroot soft-launch and announcement playbook](MARKETING_PLAN_SOFT_LAUNCH_2026-12.md) governs community outreach: one factual release brief, original or approved media for every promo, a public Updates & community page, and staggered platform-specific posts. Measure play starts, Discord joins and return visits separately from views. Marketing does not supersede release acceptance or make preview/shared-world features publicly available.
+
 ## 1. Vision and product architecture
 **Every world has a song. Every age has an echo.** Bellroot is a cozy, mysterious HD-2.5D fantasy action RPG: small heroes in a vast lived-in universe, exploring, fighting, crafting, helping communities and recovering history. The Great Tree concerns the architecture of existence; the Great Bell concerns chronology and succession. Local civic bells are not the Great Bell. Regional weather is fixed, not player-switchable. Keep mysteries of the maker, Fracture, Unrung, XII and Beyond unresolved unless the owner approves an answer.
 
