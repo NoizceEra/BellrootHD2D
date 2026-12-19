@@ -123,9 +123,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   C02 gate analysis 2026-12-18: Ch IV-V hard-gated native-QA-only
   (routes.gd/great_plains_story.gd web ban + isolated save root);
   8 raw load_from_file(globalize_path) sites break in any export;
-  art/underroot ships dead under all_resources. Next QA slice:
-  Hushbell raw-load -> ResourceLoader + raw-load census ratchet
-  in export_filter_audit (no gate flips without owner call).
+  art/underroot ships dead under all_resources. Hushbell raw
+  loads -> ResourceLoader (tex() was a live web bug: Plains rooms
+  rendered flat tint; echo sprite shared one texture now) +
+  shrink-only raw-load census in export_filter_audit (6 calls /
+  5 files left: enemy x2, online_visual, arsenal, deep_regions,
+  journey; no gate flips without owner call). Next QA slice:
+  enemy/arsenal/deep_regions raw-load -> ResourceLoader.
   Next QA: texture compression for essential payload, C02 web
   IV-V gate analysis.
 - Every wave reports to owner with pictures + % board. Target 120%.
