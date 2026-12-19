@@ -379,3 +379,13 @@ teleports to server spawn, which would yank continuing/reconnecting players;
 server-authoritative movement needs spawn=validated client position first
 (next slice candidate). Presence + Nearby chat work in legacy; rewards remain
 server-gated (#204).
+Deploy status 2026-12-18 ~20:45 MST: #229 [deploy] merged (8a111737) but
+Vercel free quota exhausted — API create-deployment returns 402
+api-deployments-free-per-day (>100/day; every branch-push preview counts
+even when ignoreCommand cancels it). Production bellroot.fun still serves
+the ~10h-old build (also pre-#217). No spend authorized. When quota resets
+(~24h), ship main: POST /v13/deployments gitSource main@HEAD target
+production, or land a fresh [deploy] commit; then two-browser acceptance
+(auto-connect guest, presence, Nearby chat). Reduce preview churn: lanes
+pushing many branches burn the daily quota. Live server verified meanwhile:
+remote_party_chat_check PASS (nearby+party+world chat, chimecross#1).
