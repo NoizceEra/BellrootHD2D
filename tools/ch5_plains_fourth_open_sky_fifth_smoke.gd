@@ -59,8 +59,8 @@ func check_quest(quest: Dictionary, label: String) -> void:
 
 func _initialize() -> void:
 	# --- Plains fourth asks: 4 givers x 4 asks, one QUESTS table ---
-	check(Plains.QUESTS.size() == 48,
-		"48 ch45 errands, got %d" % Plains.QUESTS.size())
+	check(Plains.QUESTS.size() == 66,
+		"66 ch45 errands, got %d" % Plains.QUESTS.size())
 	var plains_givers := ["plains-briar", "plains-mapkeeper",
 		"windgrass-courier", "windgrass-reed"]
 	var per_giver := {}

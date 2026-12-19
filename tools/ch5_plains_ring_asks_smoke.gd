@@ -69,8 +69,8 @@ func _initialize() -> void:
 			if not per_giver.has(quest.giver):
 				per_giver[quest.giver] = []
 			per_giver[quest.giver].append(quest_id)
-	check(Plains.QUESTS.size() == 48,
-		"48 ch45 errands, got %d" % Plains.QUESTS.size())
+	check(Plains.QUESTS.size() == 66,
+		"66 ch45 errands, got %d" % Plains.QUESTS.size())
 	for giver in plains_givers:
 		var ids: Array = per_giver.get(giver, [])
 		check(ids.size() == 4, giver + " gives four asks, got %d" % ids.size())
@@ -205,9 +205,7 @@ func _initialize() -> void:
 
 	# Journal waymarks gather both new rounds.
 	var totals: Dictionary = Waymarks.summary(fresh())
-	# Wave 22 plains fourth asks gather automatically (312 -> 316);
-	# open-sky fifth asks await coordinator journal wiring.
-	check(totals.total == 316, "journal total 316, got %d" % totals.total)
+	check(totals.total == 355, "journal total 355, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries(fresh()):
 		seen[row.family + "/" + row.id] = true
