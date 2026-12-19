@@ -6,10 +6,22 @@ bunk beds, soup hearth, tool wall, long table, the Preserve/Share
 choice table, warm lamp sconces, root cellar shelves, mended cloak
 rack, lumen water barrel, salamander rest mat, blank notice pegboard
 and an open Chorling warm perch. Built by the Bellroot Asset Foundry
-(autonomous asset cycle, owner-approved 2026-12-17). Ships UNPLACED:
-placement in `scripts/scenery.gd` is the foundry coordinator's
-serialized step (no scenery edits in this change). Not owner art
-approval.
+(autonomous asset cycle, owner-approved 2026-12-17). Placed 2026-12-18 in the Rootside Refuge region
+(`underroot_refuge`, streamed Chapter IV region — not one of the
+83 enterable interiors rooms, Inside audit stays 83/83) via
+`scripts/underroot/story_kit_props.gd` UNDERROOT_PLANS: bunk +
+warm-lamp sconce row on the north backdrop, Marl's tool wall +
+mended cloak rack down the west wall, root cellar shelves +
+lumen water barrel down the east wall, and the south commons
+row (long table, soup hearth, salamander rest mat,
+Preserve/Share choice table, blank notice pegboard, open
+Chorling warm perch). Roads, ports, service points, NPC spots
+and existing story/brass/hollow props kept clear; colliders on
+the south landmark pieces only; shared vertex-colour material,
+shadow off, no new lights, 58 m visibility cull (12 draw calls
+only while the Refuge streams, C04.7/C04.8). Placement smoke:
+`tools/rootside_refuge_placement_smoke.gd` (570/0); QA shot:
+`tools/rootside_refuge_shot.gd`. Not owner art approval.
 
 Interior/lived-in variants, distinct from the existing
 `underroot_story` and `underroot_brass` props (no duplicates of the
