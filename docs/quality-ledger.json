@@ -5,7 +5,7 @@
   "kit_avg_tris_max": 910,
   "kit_glb_count_min": 677,
   "smoke_file_count_min": 447,
-  "total_glb_count_min": 1231
+  "total_glb_count_min": 1234
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -410,6 +410,13 @@
    "lowest_dimension": "draw calls (roots/orchard/fogwood vs 400 budget), then systems ~72%/120% est., then placement 100%",
    "metrics": "677 kit GLBs avg 45.9KB/910 tris, 0 colour failures, 1231 total GLBs, 447 smoke files, placement 677/677 (100%), ratchet holds",
    "wave": "ember/assets lebellia-civic-b4 00:45"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Lean tiny scatter + prop albedo collapse (QA): shroom_*_small 228 tris (hero 984) for flora/drift at 0.15-0.38 scale, lilypad 600->140; StaticBatch.merged_prop_mesh collapses non-emissive albedo-only materials into one vertex-colour surface (fruit_tree 7-><=3, emissive verbatim). Same-build --shot on ad75 base: roots draws 1385->1290 prims 594688->590224, orchard draws 1233->1085 prims 456262->453310, fogwood prims 153784->152272 census surfaces 108->99. Smokes draw_call_cull 246/0 + vertex_color 312/0, selftest 609/0, export_filter_audit PASS.",
+   "lowest_dimension": "draw calls (roots/orchard/fogwood vs 400 budget; combined re-measure with #294/#297 owed), then systems ~72%/120% est., placement 100%",
+   "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures, 1222 total GLBs, 446 smoke files, ratchet holds",
+   "wave": "ember/qa-roots-orchard-profile-20261219"
   }
 
  ],

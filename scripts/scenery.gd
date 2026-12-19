@@ -591,8 +591,8 @@ func _roots() -> void:
 	grove("shroom_violet", 16, area, 0.7, 1.5, 0.7)
 	grove("shroom_teal", 14, area, 0.7, 1.4, 0.7)
 	grove("shroom_amber", 8, area, 0.8, 1.2, 0.6)
-	flora("shroom_teal", 90, area, 0.18, 0.38)
-	flora("shroom_violet", 90, area, 0.18, 0.38)
+	flora("shroom_teal_small", 90, area, 0.18, 0.38)
+	flora("shroom_violet_small", 90, area, 0.18, 0.38)
 	flora("fern", 420, area, 0.9, 1.8)
 	flora("flowers_blue", 150, area)
 	for at in [Vector3(-12, 0, 33), Vector3(17, 0, 40), Vector3(35, 0, 32), Vector3(58, 0, 40), Vector3(71, 0, 29)]:
@@ -751,7 +751,7 @@ func _fogwood() -> void:
 	grove("mossy_rock", 12, area, 0.7, 1.3, 1.0)
 	flora("fern", 170, area, 0.8, 1.4)
 	flora("flowers_blue", 160, area)
-	flora("shroom_violet", 80, area, 0.15, 0.3)
+	flora("shroom_violet_small", 80, area, 0.15, 0.3)
 	pond(Vector3(48, 0, -45), 2.8)
 	# Batch 3 after the groves: remembering its spots earlier shifts
 	# the shared scatter RNG and drops a tree on a creature at (132,-8).
@@ -1474,6 +1474,9 @@ func _stand(id: String, count: int, area: Rect2, land: String, lo: float, hi: fl
 	_instances(id, spots, true)
 
 func _drift(id: String, count: int, area: Rect2, land: String, lo: float, hi: float) -> void:
+	# Tiny far-zone shrooms render the lean variant (QA 2026-12-19);
+	# id stays authored so scatter noise/belonging are unchanged.
+	var mesh_id := id + "_small" if id in ["shroom_violet", "shroom_amber"] else id
 	var spots: Array[Transform3D] = []
 	var tries := 0
 	while spots.size() < count and tries < count * 20:
@@ -1486,7 +1489,7 @@ func _drift(id: String, count: int, area: Rect2, land: String, lo: float, hi: fl
 		if rng.randf() > _belongs(at, land) * (1.0 if thick else 0.08):
 			continue
 		spots.append(_xform(at, rng.randf_range(lo, hi)))
-	_instances(id, spots.slice(0,int(spots.size()*0.35)) if Lite.on() else spots, false)
+	_instances(mesh_id, spots.slice(0,int(spots.size()*0.35)) if Lite.on() else spots, false)
 
 ## Low heritage clusters augment the existing far-zone flora. Deterministic,
 ## separately seeded and streamed; no added collision, lights or enemy changes.

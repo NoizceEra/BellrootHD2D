@@ -9,7 +9,11 @@ static var _properties: Array[StringName] = []
 static var _prop_meshes: Dictionary = {}
 
 ## Join a static multi-node prop GLB into one ArrayMesh, one surface per
-## material (QA 2026-12-18 orchard/roots draw slice: fruit_tree is 75
+## material — and since QA 2026-12-19, non-emissive materials that differ
+## only in albedo collapse into one vertex-colour surface (fruit_tree
+## 7 -> 2 surfaces: collapsed bark/leaf/fruit + emissive verbatim), the
+## same trick scenery._collapse_scatter uses for MultiMesh patches.
+## (QA 2026-12-18 orchard/roots draw slice: fruit_tree is 75
 ## MeshInstance3D nodes / 7 materials, arch 72/4, bell_tower 97/8 — each
 ## node a main-pass draw plus a shadow draw, unculled, and StaticBatch
 ## merge() cannot touch GLB instances). Cached per scene so repeated
@@ -60,21 +64,40 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 			var verts := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 			if verts.is_empty():
 				continue
-			if not groups.has(material):
-				groups[material] = {
+			# Collapse key: materials identical except albedo_color and
+			# safe to bake (opaque, untextured, non-emissive, no COLOR_0
+			# of their own) share one vertex-colour surface. Anything
+			# else keeps its own material group exactly as before.
+			var surf_colours: Variant = arrays[Mesh.ARRAY_COLOR]
+			var collapsible: bool = not material.emission_enabled \
+					and material.albedo_texture == null and material.next_pass == null \
+					and material.billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED \
+					and material.albedo_color.a >= 1.0 \
+					and (surf_colours == null or surf_colours.is_empty())
+			var group_key: Variant = _collapse_key(material) if collapsible else material
+			if not groups.has(group_key):
+				groups[group_key] = {
 					"vertex": PackedVector3Array(), "normal": PackedVector3Array(),
 					"tangent": PackedFloat32Array(), "uv": PackedVector2Array(),
-					"index": PackedInt32Array(),
+					"index": PackedInt32Array(), "color": PackedColorArray(),
+					"material": material, "collapsed": collapsible,
+					"has_color": collapsible or (surf_colours != null and not surf_colours.is_empty()),
 				}
-				order.append(material)
+				order.append(group_key)
 			# Packed arrays are value types: accumulate in locals pulled
 			# from the group, then store them back once per surface.
-			var g: Dictionary = groups[material]
+			var g: Dictionary = groups[group_key]
 			var out_vertex: PackedVector3Array = g.vertex
 			var out_normal: PackedVector3Array = g.normal
 			var out_tangent: PackedFloat32Array = g.tangent
 			var out_uv: PackedVector2Array = g.uv
 			var out_index: PackedInt32Array = g.index
+			var out_color: PackedColorArray = g.color
+			if collapsible:
+				for i in verts.size():
+					out_color.append(material.albedo_color)
+			elif surf_colours != null and not surf_colours.is_empty():
+				out_color.append_array(surf_colours)
 			var base := out_vertex.size()
 			var normal_xform := xform.basis.inverse().transposed()
 			var flip := xform.basis.determinant() < 0.0
@@ -101,16 +124,19 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 			else:
 				for index in indices:
 					out_index.append(base + index)
-			groups[material] = {
-				"vertex": out_vertex, "normal": out_normal,
-				"tangent": out_tangent, "uv": out_uv, "index": out_index,
-			}
+			g["vertex"] = out_vertex
+			g["normal"] = out_normal
+			g["tangent"] = out_tangent
+			g["uv"] = out_uv
+			g["index"] = out_index
+			g["color"] = out_color
+			groups[group_key] = g
 	root.free()
 	if not ok or order.is_empty():
 		return null
 	var mesh := ArrayMesh.new()
-	for material in order:
-		var g: Dictionary = groups[material]
+	for group_key in order:
+		var g: Dictionary = groups[group_key]
 		var data := []
 		data.resize(Mesh.ARRAY_MAX)
 		data[Mesh.ARRAY_VERTEX] = g.vertex
@@ -118,10 +144,36 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 		data[Mesh.ARRAY_TANGENT] = g.tangent
 		data[Mesh.ARRAY_TEX_UV] = g.uv
 		data[Mesh.ARRAY_INDEX] = g.index
+		if g.has_color and (g.color as PackedColorArray).size() == (g.vertex as PackedVector3Array).size():
+			data[Mesh.ARRAY_COLOR] = g.color
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, material)
+		var surface_material: Material = g.material
+		if g.collapsed:
+			# Duplicate, never mutate the imported material: albedo now
+			# lives per-vertex, everything else authored-identical.
+			var baked := (g.material as BaseMaterial3D).duplicate() as BaseMaterial3D
+			baked.albedo_color = Color.WHITE
+			baked.vertex_color_use_as_albedo = true
+			surface_material = baked
+		mesh.surface_set_material(mesh.get_surface_count() - 1, surface_material)
 	_prop_meshes[key] = mesh
 	return mesh
+
+## Fingerprint of every stored material property except albedo_color:
+## two materials with the same key render identically once albedo is
+## baked per-vertex, so they may share a surface.
+static func _collapse_key(material: BaseMaterial3D) -> String:
+	if _properties.is_empty():
+		for p in material.get_property_list():
+			if p.usage & PROPERTY_USAGE_STORAGE and not str(p.name).begins_with("resource_"):
+				_properties.append(StringName(p.name))
+	var values := PackedStringArray()
+	for name in _properties:
+		if name == &"albedo_color":
+			continue
+		var value: Variant = material.get(name)
+		values.append(str(value.get_instance_id()) if value is Object else var_to_str(value))
+	return "collapsed:" + "|".join(values)
 
 static func merge(parent: Node, first := 0) -> void:
 	var buckets := {}
