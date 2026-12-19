@@ -60,6 +60,22 @@ func _run() -> void:
 			locked_craft=true
 	if not _check(undiscovered and locked_craft,"undiscovered recipe locked with hint"):
 		return
+	world._receive({"type":"economy_state","coins":50,"capacity":60,"merchant":true,"inventory":{"w_hammer1":2},"equipment":{"weapon":"w_hammer1","armour":""},"catalog":[{"id":"w_hammer1","name":"Silverpeal Hammer","kind":"weapon","tier":1,"sell":12,"salvage":{"root_fibre":1},"salvage_available_here":true},{"id":"root_fibre","name":"Root Fibre","kind":"material","sell":1,"salvage":{},"salvage_available_here":false}],"recipes":[],"stock":[]})
+	ui.tabs.select(0)
+	ui._render()
+	var salvage_btn: Button = null
+	var stack: Array = [ui.body]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is Button and node.text.begins_with("Salvage"):
+			salvage_btn=node
+		for child in node.get_children():
+			stack.append(child)
+	if not _check(salvage_btn!=null and not salvage_btn.disabled and salvage_btn.text.contains("Root Fibre x1"),"salvage preview at workshop"):
+		return
+	salvage_btn.pressed.emit()
+	if not _check(sent[0].get("action")=="salvage" and sent[0].get("item_id")=="w_hammer1" and int(sent[0].get("quantity",0))==1 and sent[0].get("request_id","").length()==36,"salvage packet"):
+		return
 	world._receive({"type":"trade_state","id":"qa","phase":"offer","revision":2,"partner":"Fern","offer":{"coins":0,"items":{}},"other_offer":{"coins":5,"items":{}}})
 	if not _check(ui.tabs.selected==3 and ui.trade.revision==2,"private trade panel"):
 		return

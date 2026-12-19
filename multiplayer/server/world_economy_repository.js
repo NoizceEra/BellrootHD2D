@@ -9,7 +9,7 @@ const fail=code=>{throw Error(code)};
 const qty=n=>Number.isSafeInteger(n)&&n>=1&&n<=99;
 const safeCoins=n=>Number.isSafeInteger(n)&&n>=0&&n<=MAX_COINS;
 function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
- const {items,recipes,compatible,defaults,active,discoverable,known,CAP,STACK}=catalog;
+ const {items,recipes,compatible,defaults,active,discoverable,known,salvageYield,CAP,STACK}=catalog;
  const discoveryEnabled=process.env.BELLROOT_DISCOVERY_HISTORY_ENABLED==="1";
  const rows=async(c,q,a=[])=> (await c.query(q,a)).rows;
  const one=async(c,q,a=[])=> (await rows(c,q,a))[0]||null;
@@ -123,12 +123,12 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   return tx(async c=>{const out=[];for(const item of [...regional.PROFILES[profile].materials].sort()){const info=await stockInfo(c,items[item]);out.push(regional.quote(profile,item,info.remaining,info.restock.getTime(),info.now,0))}return out});
  }
  async function mutate(identity,action,data,mutation){
-  if(!["buy","sell","craft","equip","unequip","eat","regional_buy"].includes(action))fail("economy_invalid_action");
+  if(!["buy","sell","craft","salvage","equip","unequip","eat","regional_buy"].includes(action))fail("economy_invalid_action");
   const signature=JSON.stringify([action,data.item_id||null,data.quantity??null,data.slot||null,...(action==="regional_buy"?[data.profile,data.quote]:[])]);
   return tx(async c=>{
    const row=await lock(c,identity),id=row.character_id,old=await receipt(c,id,mutation,"economy",signature);if(old)return old;
    const gear=await init(c,row),before=await inventory(c,id),bag={...before};let coins=row.coins;
-   const i=items[data.item_id];let purchase=null,gearSlot=null,training=null,crafted=null;
+   const i=items[data.item_id];let purchase=null,gearSlot=null,training=null,crafted=null,salvaged=null;
    if(action==="regional_buy"){
     const profile=Object.hasOwn(regional.PROFILES,data.profile)?regional.PROFILES[data.profile]:null;
     if(!profile||!profile.materials.includes(data.item_id)||!qty(data.quantity)||data.quantity>10||typeof data.quote!=="string"||data.quote.length!==64)fail("economy_regional_quote_stale");
@@ -167,6 +167,22 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
     for(const [mat,n]of Object.entries(r.materials))delta(bag,mat,-n*amount);
     delta(bag,r.output,amount);coins-=r.coins*amount;crafted={item_id:r.output,quantity:amount};
     training=r.profession==="cooking"?{discipline:"cooking",tier:r.experience*amount}:{discipline:items[r.output].kind==="weapon"?"smithing":"tailoring",tier:items[r.output].tier*amount};
+   }else if(action==="salvage"){
+    // Server-authoritative salvage: yield comes only from the catalog
+    // recipe (client-sent yields/prices ignored). No calling or
+    // recipe-known requirement — dismantling traded other-calling gear
+    // is the point. Quantity 1-10 fail-closed, yield is per unit times
+    // quantity (never floor(total/2), which would mint materials by
+    // batching). The equipped copy is never consumed.
+    const amount=data.quantity??1;
+    if(!Number.isSafeInteger(amount)||amount<1||amount>10)fail("economy_invalid_quantity");
+    const back=salvageYield(data.item_id);
+    if(!Object.keys(back).length)fail("economy_invalid_item");
+    if((bag[data.item_id]||0)<amount)fail("economy_missing_item");
+    if(Object.values(gear).includes(data.item_id)&&(bag[data.item_id]||0)-1<amount)fail("economy_item_equipped");
+    delta(bag,data.item_id,-amount);
+    const returned={};for(const [mat,n]of Object.entries(back)){delta(bag,mat,n*amount);returned[mat]=n*amount}
+    salvaged={item_id:data.item_id,quantity:amount,returned};
    }else{
     const amount=data.quantity;if(!qty(amount)||!i||!(i[action]>0))fail("economy_invalid_item");
     if(action==="buy"){
@@ -181,7 +197,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
    if(discoveryEnabled)await recordAcquisitions(c,id,before,bag);
    const knownRecipes=await learnDerived(c,id,[before,bag]);
    if(training)await train(c,id,training.discipline,training.tier);
-   const result={signature,action,coins,inventory:bag,equipment:gear,provision_bonus:await provisionBonus(c,id),known_recipes:knownRecipes,...(crafted?{crafted}:{}),...(training?{professions:await professions(c,id)}:{})};
+   const result={signature,action,coins,inventory:bag,equipment:gear,provision_bonus:await provisionBonus(c,id),known_recipes:knownRecipes,...(crafted?{crafted}:{}),...(salvaged?{salvaged}:{}),...(training?{professions:await professions(c,id)}:{})};
    await writeReceipt(c,id,mutation,"economy",result,coins);return result;
   });
  }

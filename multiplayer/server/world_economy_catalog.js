@@ -15,6 +15,14 @@ function createCatalog(compiled){
  const signature=r=>(SIGNATURES[items[r.output]?.tier]||[]).find(m=>Object.hasOwn(r.materials||{},m))||null;
  const discoverable=r=>r.profession!=="cooking"&&(items[r.output]?.tier||0)>=2;
  const known=(r,learned,bag)=>!discoverable(r)||learned.has(r.id)||(bag[r.output]||0)>0||!!(signature(r)&&(bag[signature(r)]||0)>0);
- return {items,recipes,compatible,defaults,active,signature,discoverable,known,CAP:60,STACK:999,MAX_COINS:1000000000};
+ // Salvage sink (owner mandate 2026-12-18: crafting better gear needs a
+ // material sink for spare drops). Per unit, floor(n/2) of each recipe
+ // material, zeros dropped; never coins, never training XP. Componentwise
+ // strictly below craft cost at every tier, so craft->salvage->recraft
+ // always loses coins and materials (no farm). Only gear with a gear
+ // recipe (tiers 1-4) salvages; materials, provisions and tier-0 starter
+ // gear return {} and are rejected by the repository.
+ const salvageYield=id=>{const r=Object.hasOwn(recipes,id)?recipes[id]:null;if(!r||r.profession==="cooking"||!active(items[id]))return {};const out={};for(const [mat,n]of Object.entries(r.materials||{})){const back=Math.floor(n/2);if(back>0)out[mat]=back}return out};
+ return {items,recipes,compatible,defaults,active,signature,discoverable,known,salvageYield,CAP:60,STACK:999,MAX_COINS:1000000000};
 }
 module.exports={...createCatalog(content),createCatalog};

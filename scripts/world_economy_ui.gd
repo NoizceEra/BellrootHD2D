@@ -285,6 +285,13 @@ func _render() -> void:
 					_button(r,"Eat (+%d gather)" % int(item.provision_bonus),func(): _action("eat",{"item_id":id}),nourishment>0)
 				if int(item.get("sell",0))>0:
 					_button(r,"Sell %d Bells" % int(item.sell),func(): _action("sell",{"item_id":id,"quantity":1}),not merchant or (id in gear.values() and count<2))
+				var salvage: Dictionary = item.get("salvage",{})
+				if not salvage.is_empty():
+					var yields: Array[String] = []
+					for mat in salvage:
+						yields.append("%s x%d" % [_name(str(mat)),int(salvage[mat])])
+					var spare := count - (1 if id in gear.values() else 0)
+					_button(r,"Salvage -> "+", ".join(yields),func(): _action("salvage",{"item_id":id,"quantity":1}),not bool(item.get("salvage_available_here",false)) or spare<1)
 		1:
 			var quotes:Array=state.get("regional_quotes",[])
 			if not quotes.is_empty():
