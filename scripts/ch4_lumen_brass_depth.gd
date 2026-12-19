@@ -38,6 +38,11 @@ extends RefCounted
 ## cross-region rotation, so the fifth round passes kindness
 ## onward home-side, to a same-shore neighbour no earlier round
 ## used. Still flags.chests keys only; no new voices.
+## Wave 25 (sixth asks): every resident gives a sixth errand,
+## chain-gated on their own fifth, to a pairing no earlier
+## round used for that giver. Still flags.chests keys only;
+## no mystery answered.
+
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Props = preload("res://scripts/underroot/props.gd")
@@ -466,6 +471,86 @@ const QUESTS := {
 		"target_line": "From Hollis, by your carrying? Then yes, gladly. Tell Hollis thanks travels back the same road it came.",
 		"done": "It serves, and then some: the plate archive shelves looks kinder for it in the evening light, and Hollis chalked the kindness done without keeping score.",
 		"material": "feather", "count": 3, "coins": 179,
+	},
+	"sella_onward_mab_sixth": {
+		"giver": "lumenwater-sella", "target": "lumenwater-mab",
+		"after": "sella_onward_corin_fifth",
+		"name": "Spring Cup for Mab, Sixth Ask",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Mab, who keeps the reed beds, that a cup from the spring, carried level waits for them whenever the road is kind.",
+		"remind": "Mab keeps the reed beds. Word that a cup from the spring, carried level waits, no hurry on it.",
+		"target_line": "Passed onward from Sella? That is the best kind. Tell Sella it landed soft and the lamp here answers theirs.",
+		"done": "Word delivered and gift received at the reed beds, both readings of the day kept side by side. Sella put the warm kettle on for whoever arrives next, by lamplight.",
+		"material": "mist", "count": 2, "coins": 196,
+	},
+	"odette_onward_willa_sixth": {
+		"giver": "brass-odette", "target": "brass-willa",
+		"after": "odette_onward_ansel_fifth",
+		"name": "Index Card for Willa, Sixth Ask",
+		"ask": "Pass this onward for me: an index card, squared and unbent, for Willa at the archive index desk. A kindness received is only finished when it is moving again.",
+		"remind": "Willa at the archive index desk. An index card, squared and unbent, passed onward whenever your road bends there.",
+		"target_line": "For us, from Odette? Gladly, and tell Odette the thanks go back with interest paid in lamplight.",
+		"done": "The kindness landed soft at the archive index desk and is already being talked of as something to pass on. Odette smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 197,
+	},
+	"corin_onward_tobin_sixth": {
+		"giver": "lumenwater-corin", "target": "lumenwater-tobin",
+		"after": "corin_onward_mab_fifth",
+		"name": "Reed Tie for Tobin, Sixth Ask",
+		"ask": "Do not let the kindness cool at my threshold. Ask Tobin at the waterwheel to accept a reed tie, high-water strong, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Tobin at the waterwheel. Neighbour to neighbour: a reed tie, high-water strong, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Corin? Accepted with both hands. Tell Corin our door answers theirs, always, and a lantern hangs beside it.",
+		"done": "Accepted with both hands at the waterwheel, door answering door down the road. Corin left the threshold lamp lit for the next arrival.",
+		"material": "bark", "count": 2, "coins": 198,
+	},
+	"ansel_onward_hollis_sixth": {
+		"giver": "brass-ansel", "target": "brass-hollis",
+		"after": "ansel_onward_willa_fifth",
+		"name": "Brass Bench for Hollis, Sixth Ask",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Hollis at the plate stacks: a polishing cloth for the brass benches is theirs, with thanks and no hurry attached.",
+		"remind": "Hollis keeps the plate stacks. A polishing cloth for the brass benches for them, whenever your road passes kindly.",
+		"target_line": "Ansel's gift, carried onward? Gladly. Tell Ansel the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "Received with interest at the plate stacks: thanks, lamplight, and a promise to pass the next kindness on. Ansel counts that a fair trade.",
+		"material": "stew", "count": 1, "coins": 199,
+	},
+	"mab_onward_sella_sixth": {
+		"giver": "lumenwater-mab", "target": "lumenwater-sella",
+		"after": "mab_onward_tobin_fifth",
+		"name": "Silt Shelf for Sella, Sixth Ask",
+		"ask": "One more kindness, then, and a glad one: carry a silt-shelf label in a careful hand to Sella at the Lumenwater spring, and tell them it comes with thanks and no hurry attached.",
+		"remind": "Sella at the Lumenwater spring. A silt-shelf label in a careful hand for them, whenever your road passes kindly.",
+		"target_line": "From Mab, by your carrying? Then yes, gladly. Tell Mab thanks travels back the same road it came, and the lamp here is lit for the walk home.",
+		"done": "It rests at the Lumenwater spring in warm lamplight, received like it was always expected. Mab left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 200,
+	},
+	"willa_onward_odette_sixth": {
+		"giver": "brass-willa", "target": "brass-odette",
+		"after": "willa_onward_hollis_fifth",
+		"name": "Plate Stack for Odette, Sixth Ask",
+		"ask": "One more door I have not sent you to: ask Odette at the plate archive shelves whether a ribbon for the plate stacks would serve, from my hands to theirs by way of yours.",
+		"remind": "Odette at the plate archive shelves. Ask whether a ribbon for the plate stacks would serve, whenever you pass.",
+		"target_line": "Willa thought of us? Then the day improves. Tell Willa the thanks here are warm, the bench is dry, and the kettle is on.",
+		"done": "It serves, and then some: the plate archive shelves looks kinder for it in the evening light, and Willa chalked the kindness done without keeping score, under a steady lamp.",
+		"material": "feather", "count": 3, "coins": 201,
+	},
+	"tobin_onward_corin_sixth": {
+		"giver": "lumenwater-tobin", "target": "lumenwater-corin",
+		"after": "tobin_onward_sella_fifth",
+		"name": "Waterwheel for Corin, Sixth Ask",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Corin, who keeps the silt shelves, that a spare pin for the waterwheel waits for them whenever the road is kind.",
+		"remind": "Corin keeps the silt shelves. Word that a spare pin for the waterwheel waits, no hurry on it.",
+		"target_line": "Passed onward from Tobin? That is the best kind. Tell Tobin it landed soft and the lamp here answers theirs.",
+		"done": "Word delivered and gift received at the silt shelves, both readings of the day kept side by side. Tobin put the warm kettle on for whoever arrives next, by lamplight.",
+		"material": "mist", "count": 2, "coins": 202,
+	},
+	"hollis_onward_ansel_sixth": {
+		"giver": "brass-hollis", "target": "brass-ansel",
+		"after": "hollis_onward_odette_fifth",
+		"name": "Index Desk for Ansel, Sixth Ask",
+		"ask": "Pass this onward for me: a pencil worn to a kind point, for Ansel at the brass mending bench. A kindness received is only finished when it is moving again.",
+		"remind": "Ansel at the brass mending bench. A pencil worn to a kind point, passed onward whenever your road bends there.",
+		"target_line": "For us, from Hollis? Gladly, and tell Hollis the thanks go back with interest paid in lamplight.",
+		"done": "The kindness landed soft at the brass mending bench and is already being talked of as something to pass on. Hollis smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 203,
 	},
 }
 

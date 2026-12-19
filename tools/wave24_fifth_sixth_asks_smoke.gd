@@ -4,7 +4,7 @@ extends SceneTree
 ## reached a fourth ask -- hinterland (9), Crownland ring (20),
 ## Lumenwater/Brass (8), Accord/Annex/Vault (9) and the twelve
 ## Rootside/plains fourth-round givers -- 67 new chain-gated
-## errands, journal 367 -> 434 (446 with ward seventh). Every new pairing is one the
+## errands, journal 367 -> 434 (518 after wave 25). Every new pairing is one the
 ## giver never used in an earlier round (open-sky and
 ## Lumenwater/Brass pass kindness home-side, their cross-region
 ## rotations being exhausted), targets are visited once per
@@ -73,9 +73,9 @@ func _initialize() -> void:
 		Ring.FIFTH_QUESTS, 20)
 	# Single-dictionary families: split off the wave-24 entries
 	# (ids ending _fifth) from the earlier rounds.
-	for family in [["lumen-brass fifth", LumenBrass.QUESTS, 8, 40],
-			["accord fifth", Accord.QUESTS, 9, 45],
-			["rootside-plains fifth", Rootside.QUESTS, 12, 78]]:
+	for family in [["lumen-brass fifth", LumenBrass.QUESTS, 8, 48],
+			["accord fifth", Accord.QUESTS, 9, 54],
+			["rootside-plains fifth", Rootside.QUESTS, 12, 104]]:
 		var earlier := {}
 		var fresh := {}
 		for quest_id in family[1]:
@@ -143,9 +143,9 @@ func _initialize() -> void:
 		flags.chests.append(Ring.fourth_done_key(str(quest.after)))
 		check(Ring.fifth_state(flags, quest_id) == "offer",
 			"ring fifth offers after fourth: " + quest_id)
-	# Journal gathers the whole road: 446 errands.
+	# Journal gathers the whole road: 518 errands.
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 446, "journal total 446, got %d" % totals.total)
+	check(totals.total == 518, "journal total 518, got %d" % totals.total)
 	print("wave24_fifth_sixth_asks_smoke: %d checks, %d failures"
 		% [checks, failures])
 	quit(1 if failures > 0 else 0)
