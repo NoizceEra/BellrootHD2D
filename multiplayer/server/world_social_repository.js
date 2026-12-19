@@ -2,6 +2,7 @@
 const {randomUUID}=require("node:crypto");
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
 const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100,MOTD_MAX=160,NOTE_MAX=120,NOTE_MEMORY_MAX=10000;
+const EVENT_TITLE_MAX=60,EVENT_WHEN_MAX=40,EVENT_NOTE_MAX=120,EVENT_BOARD_MAX=12,EVENT_PER_MEMBER=3,EVENT_TTL_MS=7*86400000,EVENT_GUILDS_MAX=2000;
 const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
 const FESTIVALS=Object.freeze([
  {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
@@ -216,10 +217,10 @@ function createSocialRepository(pool,tx){
    if(action==="guild_leave"){
     if(m.role==="owner"){
      if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[m.guild_id])>1)fail("guild_transfer_required");
-     motdMemory.delete(m.guild_id);
+     motdMemory.delete(m.guild_id);guildEventMemory.delete(m.guild_id);
      await c.query("DELETE FROM social_guilds WHERE guild_id=$1",[m.guild_id]);return;
     }
-    await activity(c,m.guild_id,actor,"left","Left the guild.");await c.query("DELETE FROM social_guild_members WHERE account_id=$1",[actor]);return;
+    await activity(c,m.guild_id,actor,"left","Left the guild.");await c.query("DELETE FROM social_guild_members WHERE account_id=$1",[actor]);dropMemberEvents(m.guild_id,actor);return;
    }
    if(action==="guild_motd"){
     // Message of the day: owner/officer set or clear (empty text), every
@@ -234,7 +235,7 @@ function createSocialRepository(pool,tx){
      await c.query("UPDATE social_guilds SET motd=$2,motd_by=$3,motd_set_by=$4,motd_at=$5 WHERE guild_id=$1",
       [m.guild_id,text,by,text?actor:null,at?new Date(at):null]);
     }else if(text)motdMemory.set(m.guild_id,{text,by,set_by:actor,at});
-    else motdMemory.delete(m.guild_id);
+    else motdMemory.delete(m.guild_id);guildEventMemory.delete(m.guild_id);
     await activity(c,m.guild_id,actor,"motd",text?"Updated the message of the day.":"Cleared the message of the day.");
     return {motd:text,motd_by:by,motd_at:at};
    }
@@ -253,7 +254,7 @@ function createSocialRepository(pool,tx){
    if(action==="guild_kick"){
     if(m.role==="officer"&&their.role!=="member")fail("guild_permission_denied");
     await c.query("DELETE FROM social_guild_members WHERE account_id=$1",[other]);
-    await c.query("DELETE FROM social_guild_invites WHERE inviter=$1 AND guild_id=$2",[other,m.guild_id]);await activity(c,m.guild_id,actor,"removed","Removed "+await handleFor(c,other)+".");return;
+    await c.query("DELETE FROM social_guild_invites WHERE inviter=$1 AND guild_id=$2",[other,m.guild_id]);dropMemberEvents(m.guild_id,other);await activity(c,m.guild_id,actor,"removed","Removed "+await handleFor(c,other)+".");return;
    }
    if(m.role!=="owner")fail("guild_permission_denied");
    if(action==="guild_transfer"){
@@ -416,6 +417,104 @@ function createSocialRepository(pool,tx){
   const g=await one(pool,"SELECT name FROM social_guilds WHERE guild_id=$1",[m.guild_id]);
   return {name:g?.name||"",text:motd.text,by:motd.by,at:motd.at};
  }
+
+ // Guild event board (guild_events_v1): in-memory only like the LFG
+ // board (a restart clears every posting; no schema, no prod apply).
+ // Any member may post (capped per member + per guild), the poster or
+ // an officer/owner may cancel, any member may RSVP (toggle). Postings
+ // expire after 7 days and are pruned lazily on every board touch;
+ // leaving/kicked members lose their postings and RSVPs. Text follows
+ // the MOTD rules (sanitized, no links, bounded). Rows carry handles
+ // only -- never account ids, coordinates, or emails. A poster (or
+ // RSVP) who muted/blocked the reader, was muted/blocked by the
+ // reader, or hid their presence (show_presence opt-out) is silently
+ // hidden from that reader, exactly like /who and the MOTD; the
+ // poster always sees their own posting.
+ const guildEventMemory=new Map(); // guild_id -> {nextId,events:[...]}
+ function cleanEventText(input,max,allowEmpty){
+  if(typeof input!=="string"||input.length>500)return null;
+  const text=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
+  if((!allowEmpty&&!text)||text.length>max||/https?:\/\/|www\./i.test(text))return null;
+  return text;
+ }
+ function pruneEvents(guildId,now){
+  const board=guildEventMemory.get(guildId);if(!board)return null;
+  board.events=board.events.filter(e=>e.expires_at>now);
+  if(!board.events.length){guildEventMemory.delete(guildId);return null}
+  return board;
+ }
+ function dropMemberEvents(guildId,account){
+  const board=guildEventMemory.get(guildId);if(!board)return;
+  board.events=board.events.filter(e=>e.poster!==account);
+  for(const e of board.events)e.rsvps.delete(account);
+  if(!board.events.length)guildEventMemory.delete(guildId);
+ }
+ async function hiddenFrom(reader,other){
+  if(reader===other)return false;
+  if(await mailFiltered(reader,other)||await mailFiltered(other,reader))return true;
+  const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[other]);
+  return pref?.show_presence===false;
+ }
+ async function guildEventView(account,m,now){
+  const board=pruneEvents(m.guild_id,now);
+  const g=await one(pool,"SELECT name FROM social_guilds WHERE guild_id=$1",[m.guild_id]);
+  const events=[];
+  for(const e of board?board.events:[]){
+   if(await hiddenFrom(account,e.poster))continue;
+   const rsvps=[];
+   for(const id of e.rsvps)if(!await hiddenFrom(account,id))rsvps.push(await handleFor(pool,id));
+   rsvps.sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+   events.push({id:e.id,title:e.title,when:e.when,note:e.note,by:e.by,
+    mine:e.poster===account,can_cancel:e.poster===account||m.role!=="member",
+    rsvps,rsvp_count:rsvps.length,rsvped:e.rsvps.has(account),
+    expires_at:e.expires_at,days_left:Math.max(1,Math.ceil((e.expires_at-now)/86400000))});
+  }
+  return {name:g?.name||"",role:m.role,events};
+ }
+ // action: list | post {title,when,note} | cancel {id} | rsvp {id}.
+ // Returns the reader's board view; post also returns `posted` (handle
+ // + title only) so the controller can tell online guildmates.
+ async function guildEvents(account,action,data={},now=Date.now()){
+  const m=await member(pool,account);if(!m)fail("guild_required");
+  let posted=null;
+  if(action==="post"){
+   const title=cleanEventText(data.title,EVENT_TITLE_MAX,false);
+   const when=cleanEventText(data.when,EVENT_WHEN_MAX,false);
+   const note=data.note===undefined||data.note===""?"":cleanEventText(data.note,EVENT_NOTE_MAX,true);
+   if(title===null||when===null||note===null)fail("guild_event_invalid");
+   let board=pruneEvents(m.guild_id,now);
+   if(!board){
+    if(guildEventMemory.size>=EVENT_GUILDS_MAX)fail("guild_event_limit");
+    board={nextId:1,events:[]};guildEventMemory.set(m.guild_id,board);
+   }
+   if(board.events.length>=EVENT_BOARD_MAX||
+      board.events.filter(e=>e.poster===account).length>=EVENT_PER_MEMBER)
+    fail("guild_event_limit");
+   const by=await handleFor(pool,account);
+   const event={id:board.nextId++,title,when,note,by,poster:account,
+    rsvps:new Set(),expires_at:now+EVENT_TTL_MS};
+   board.events.push(event);
+   const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
+   posted={id:event.id,title,when,by,hidden:pref?.show_presence===false};
+  }else if(action==="cancel"||action==="rsvp"){
+   const board=pruneEvents(m.guild_id,now);
+   const event=board&&Number.isInteger(data.id)?board.events.find(e=>e.id===data.id):null;
+   // A posting hidden from this reader reads as simply not there.
+   if(!event||await hiddenFrom(account,event.poster))fail("guild_event_unavailable");
+   if(action==="cancel"){
+    if(event.poster!==account&&m.role==="member")fail("guild_permission_denied");
+    board.events=board.events.filter(e=>e!==event);
+    if(!board.events.length)guildEventMemory.delete(m.guild_id);
+   }else if(event.rsvps.has(account))event.rsvps.delete(account);
+   else{
+    if(event.rsvps.size>=MAX_GUILD)fail("guild_event_limit");
+    event.rsvps.add(account);
+   }
+  }else if(action!=="list")fail("guild_event_invalid");
+  const view=await guildEventView(account,m,now);
+  if(posted)view.posted=posted;
+  return view;
+ }
  // Private per-friend notes (friend_notes_v1, schema 015), same
  // probe-and-degrade pattern as mutes/MOTD: until the table exists
  // notes live in this bounded map (owner\0friend -> note, a restart
@@ -521,6 +620,6 @@ function createSocialRepository(pool,tx){
   if(!gone)return null;
   return count(pool,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[account]);
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd,notesReady,setFriendNote,friendNotes};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd,guildEvents,notesReady,setFriendNote,friendNotes};
 }
 module.exports={createSocialRepository,festivalWindow};
