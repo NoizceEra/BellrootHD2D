@@ -366,6 +366,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   backup/restricted-role checks). Cache staleness bound: a block created
   from another session while the blocker is online here applies at next
   join/refresh.
+- Claim 2026-12-18 21:34 MST (ember/multiplayer-bell-dungeon-recency-
+  20261218): bell payout proximity-at-completion + dungeon payout
+  contribution recency (anti-AFK), following #240/#246 audit follow-ups.
 - Next: same proximity/recency gate for living-world mob and Colossus
   boss-bridge payouts; recipe discovery + crafting transactions (M33
   plan); exploration/mystery rewards. Full-world multiplayer, production
