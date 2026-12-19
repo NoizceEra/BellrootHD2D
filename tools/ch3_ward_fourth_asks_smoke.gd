@@ -71,7 +71,7 @@ func play_errand(flags: Dictionary, quest_id: String) -> String:
 
 func _init() -> void:
 	# Coverage: 48 errands, four per resident, no pairing repeated.
-	check(Ch3.QUESTS.size() == 120, "120 ward errands (tenth asks wave 28), got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 132, "132 ward errands (eleventh asks), got %d" % Ch3.QUESTS.size())
 	var per_giver := {}
 	var pairings := {}
 	for quest_id in Ch3.QUESTS:
@@ -82,7 +82,7 @@ func _init() -> void:
 		pairings[pairing] = quest_id
 	check(per_giver.size() == 12, "12 givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 10, "ten errands per resident (tenth asks wave 28): " + giver)
+		check(per_giver[giver] == 11, "eleven errands per resident (eleventh asks): " + giver)
 	for quest_id in FOURTH_ASKS:
 		check(Ch3.QUESTS.has(quest_id), "fourth ask exists: " + quest_id)
 		if not Ch3.QUESTS.has(quest_id):

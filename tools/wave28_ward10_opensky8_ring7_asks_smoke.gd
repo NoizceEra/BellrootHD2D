@@ -170,7 +170,7 @@ func play(m, quest: Dictionary, quest_id: String,
 		label + " exactly-once, no next ask pressed: " + quest_id)
 
 func _init() -> void:
-	check(Ch3.QUESTS.size() == 120, "120 ward errands, got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 132, "132 ward errands, got %d" % Ch3.QUESTS.size())
 	check(OpenSky.QUESTS.size() + OpenSky.SECOND_QUESTS.size()
 		+ OpenSky.THIRD_QUESTS.size() + OpenSky.FOURTH_QUESTS.size()
 		+ OpenSky.FIFTH_QUESTS.size() + OpenSky.SIXTH_QUESTS.size()
