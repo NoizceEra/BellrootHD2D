@@ -206,6 +206,35 @@ class ExportFilterAudit(unittest.TestCase):
         self.assertEqual(result["problems"], [])
         self.assertEqual(result["shipped_glb_imports"]["files"], 0)
 
+    def test_shipped_font_missing_sidecar_fails(self):
+        _write(self.root, "art/fonts/Display.ttf")
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["shipped_font_imports"]["missing"], 1)
+        self.assertTrue(any("Display.ttf ships but has no tracked "
+                            ".import" in p
+                            for p in result["problems"]))
+
+    def test_shipped_font_param_drift_fails(self):
+        _write(self.root, "art/fonts/Display.ttf")
+        _write(self.root, "art/fonts/Display.ttf.import",
+               b"antialiasing=1\nhinting=1\n"
+               b"subpixel_positioning=4\ncompress=true\n"
+               b"multichannel_signed_distance_field=false\n")
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("drifted from shipped-font" in p
+                            for p in result["problems"]))
+
+    def test_excluded_font_needs_no_sidecar(self):
+        _write(self.root, "art/fonts/_base_bold.ttf")
+        cfg = (self.root / "export_presets.cfg").read_text()
+        cfg = cfg.replace('art/ambience/dead.ogg"',
+                          'art/ambience/dead.ogg, '
+                          'art/fonts/_base_bold.ttf"')
+        (self.root / "export_presets.cfg").write_text(cfg)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["shipped_font_imports"]["files"], 0)
+
     def test_excluded_png_needs_no_sidecar(self):
         _write(self.root, "art/vfx/fire/brazier/extra.png")
         cfg = (self.root / "export_presets.cfg").read_text()

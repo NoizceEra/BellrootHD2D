@@ -107,6 +107,22 @@ early; merge on green (selftest 0 failures); delete merged branches.
   drifting from generate_lods/create_shadow_meshes/animation
   import (928/928, 21/21 tests). Every shipped asset class (PNG,
   audio, GLB) now has a tracked .import.
+  All shipped fonts now pinned: last 3 sidecars (Briarhand-Bold/
+  Regular + _base_regular; 5/5 shipped TTFs uniform antialiasing/
+  hinting/subpixel/compress, no MSDF, UIDs unique);
+  export_filter_audit fails any shipped TTF missing a sidecar or
+  drifting (24/24 tests). Source-only _base_bold.ttf excluded
+  from web preset (-113,916 dead bytes; build_briarhand.py reads
+  it from disk); art/fonts/OFL.txt include-filtered so the licence
+  ships. Audit also caught orchard_boughs_batch2 merged without
+  GLB sidecars: 12 Godot-generated sidecars pinned (952/952).
+  Every importable shipped class (PNG/audio/GLB/TTF) now pinned.
+  C02 gate analysis 2026-12-18: Ch IV-V hard-gated native-QA-only
+  (routes.gd/great_plains_story.gd web ban + isolated save root);
+  8 raw load_from_file(globalize_path) sites break in any export;
+  art/underroot ships dead under all_resources. Next QA slice:
+  Hushbell raw-load -> ResourceLoader + raw-load census ratchet
+  in export_filter_audit (no gate flips without owner call).
   Next QA: texture compression for essential payload, C02 web
   IV-V gate analysis.
 - Every wave reports to owner with pictures + % board. Target 120%.
