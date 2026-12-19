@@ -75,14 +75,14 @@ func play_errand(flags: Dictionary, quest_id: String) -> String:
 func _init() -> void:
 	# Coverage: 24 errands, exactly two per resident, second asks are
 	# new pairings (target differs from the first ring's target).
-	check(Depth.QUESTS.size() == 72, "72 ward errands (wave 23 sixth asks), got %d" % Depth.QUESTS.size())
+	check(Depth.QUESTS.size() == 84, "84 ward errands (seventh asks 2026-12-19), got %d" % Depth.QUESTS.size())
 	var per_giver := {}
 	for quest_id in Depth.QUESTS:
 		var giver: String = Depth.QUESTS[quest_id].giver
 		per_giver[giver] = int(per_giver.get(giver, 0)) + 1
 	check(per_giver.size() == 12, "12 ward givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 6, "six errands per resident (wave 23): " + giver)
+		check(per_giver[giver] == 7, "seven errands per resident (seventh asks): " + giver)
 	for quest_id in SECOND_ASKS:
 		check(Depth.QUESTS.has(quest_id), "second ask exists: " + quest_id)
 		if not Depth.QUESTS.has(quest_id):
