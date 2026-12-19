@@ -125,6 +125,28 @@ const COMPANIONS := {
 			{"name": "Hush the Hearth", "kind": "nova", "dmg": 6, "cost": 16, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "A short calm, banked like coals."},
 			{"name": "Warm Spring", "kind": "heal", "amount": 24, "cost": 20, "cd": 8.0, "tip": "Soup, steam, and a kept page. Mends the most wounded friend."},
 		]},
+	# Vega the Starwright (backlog #51): fifth and last species
+	# companion, the young owl wayfinder of Cloudgrove, joins the
+	# one party-of-two slot after her ask-to-walk at the archive
+	# roost (cloudgrove_owl_wayfinder_ask, #22 — the beat that left
+	# mechanical recruitment for later). Bible kit mapped to
+	# existing kinds: Mark's vulnerability is a break bolt,
+	# Starlight's reveal is a party shield (no reveal kind yet;
+	# never a key, per bible guardrail 6), Wayfind is a dash;
+	# numbers PROPOSED ~60% like the others, pending C03.7.
+	# Name PROPOSED: the bible leaves the owl "to be named from
+	# the existing roster" and the roost beat never names her.
+	# Sheet is the baked owl wayfinder atlas in art/heroes. Home
+	# is 4 m east of the roost site so the story again-prompt
+	# (radius 1.1) never shadows recruiting.
+	"vega": {"name": "Vega", "title": "Starwright", "role": "Mark and reveal", "hp": 110, "resource": "Wonder", "element": "holy", "robe": Color("4a5a8a"), "sheet": "owl_wayfinder", "home": Vector3(11, 0, -179.4), "gate": "cloudgrove_owl_wayfinder_ask",
+		"blurb": "Young wayfinder of Cloudgrove, chart tube and all. Knows every skyway knot; learning the ground roads true.",
+		"abilities": [
+			{"name": "Mark", "kind": "bolt", "dmg": 8, "cost": 4, "cd": 1.0, "range": 8.0, "status": "break", "dur": 3.0, "tip": "A chalk star, exactly where it matters."},
+			{"name": "Starlight", "kind": "party_shield", "amount": 22, "cost": 20, "cd": 14.0, "tip": "Light enough to see what is near. Never a key."},
+			{"name": "Wayfind", "kind": "dash", "distance": 5.0, "cost": 12, "cd": 6.0, "tip": "Which clouds lie about the wind, known."},
+			{"name": "Chart of Small Hours", "kind": "nova", "dmg": 10, "cost": 18, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "Every road-name, read aloud at once."},
+		]},
 }
 
 ## A companion id resolves in COMPANIONS, a calling in CLASSES.
