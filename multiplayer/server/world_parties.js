@@ -41,6 +41,17 @@
 // sent that setter's rolls; nobody is told why. Payloads carry names,
 // rule ids and roll numbers only — no coordinates/account ids.
 //
+// Party ping (party_ping_v1): any online member rings a cozy preset signal
+// (here/help/look/ready/wait/go — allowlisted kinds, never free text) to the
+// rest of the party: a chat notice plus a brief nameplate flash client-side.
+// Session-only, nothing stored on the party beyond the sender's last-ping
+// stamp; no schema/save change. 3s cooldown per sender; repeating the same
+// kind inside 5s echoes to the sender only (dedupe). A member who
+// muted/blocked the sender is skipped silently, and a sender who turned
+// show_presence off is never broadcast (self echo only) — nobody is told
+// why. Away seats receive nothing. Payloads carry name + kind only — no
+// coordinates, peer/account ids, or emails.
+//
 // Kick/decline: only the effective leader (the acting leader while the
 // original's seat is held away, same rule as invites) may kick, including
 // an away member — kicking a held seat drops it, so a later reconnect does
@@ -50,6 +61,7 @@ const {randomUUID}=require("node:crypto");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 const READY_TTL_MS=30000, READY_COOLDOWN_MS=10000;
 const MARKERS=["bell","leaf","star","moon","acorn","feather"], MARKER_COOLDOWN_MS=1000;
+const PING_KINDS=["here","help","look","ready","wait","go"], PING_COOLDOWN_MS=3000, PING_DEDUPE_MS=5000;
 const LOOT_RULES=["free_for_all","round_robin","need_greed"], LOOT_COOLDOWN_MS=2000, LOOT_NEXT_COOLDOWN_MS=1000, ROLL_COOLDOWN_MS=3000;
 function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  const parties=new Map(),invites=new Map();
@@ -149,6 +161,26 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
    return;
   }
   return unavailable();
+ }
+ function handlePing(ws,p,msg){
+  tick();normalize(p);
+  const party=p.partyId?parties.get(p.partyId):null;
+  const unavailable=()=>send(ws,{type:"error",code:"party_ping_unavailable"});
+  if(!party||!party.members.has(p.id)||!PING_KINDS.includes(msg.kind))return unavailable();
+  const others=onlineIds(party).filter(id=>id!==p.id);
+  if(others.length===0)return unavailable();
+  const echo=()=>send(ws,{type:"party_ping",name:p.name,kind:msg.kind});
+  // Dedupe: the same kind again inside the window echoes to self only —
+  // no re-broadcast, no cooldown error, and the window does not extend.
+  if(p.lastPingKind===msg.kind&&clock()-(p.lastPingAt||0)<PING_DEDUPE_MS){echo();return}
+  if(clock()-(p.lastPingAt||0)<PING_COOLDOWN_MS)
+   return send(ws,{type:"error",code:"party_ping_cooldown"});
+  p.lastPingAt=clock();p.lastPingKind=msg.kind;
+  echo();
+  // Presence opt-out: an opted-out sender is never broadcast, silently.
+  if(p.showPresence===false)return;
+  for(const id of others){const entry=peerById(id);
+   if(entry&&!filtered(entry.p,p))send(entry.ws,{type:"party_ping",name:p.name,kind:msg.kind});}
  }
  function handleMarker(ws,p,msg){
   tick();normalize(p);
@@ -433,7 +465,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   return held;
  }
  function handle(ws,p,msg,blockedAccounts=new Set()){
-  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot"].includes(msg.type))return false;
+  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping"].includes(msg.type))return false;
   if(!p.joined)return true;
   if(msg.type==="party_invite")invite(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_accept")accept(ws,p,msg,blockedAccounts);
@@ -447,6 +479,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   }
   else if(msg.type==="party_marker")handleMarker(ws,p,msg);
   else if(msg.type==="party_loot")handleLoot(ws,p,msg);
+  else if(msg.type==="party_ping")handlePing(ws,p,msg);
   else leave(ws,p);
   return true;
  }
@@ -454,4 +487,4 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
  return {handle,onDisconnect,leave,restore,heldSeatFor,tick,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS};
+module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS,PING_KINDS,PING_COOLDOWN_MS,PING_DEDUPE_MS};
