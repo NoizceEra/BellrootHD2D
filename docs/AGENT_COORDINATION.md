@@ -267,6 +267,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   bellroot.fun release 2026.12.13-rc.1 world_endpoint="") — reconnect is
   the QA lane's ember/qa-c02-web-flip-20261218 claim; server side is ready
   for it. Two-browser acceptance still open until that flip lands+deploys.
+- In flight 2026-12-18 19:21 MST (ember/multiplayer-transport-dedupe-
+  20261218): movement dedupe + congestion-retain + byte counters in
+  world_transport (load optimization ahead of auto-connect/two-browser;
+  QA c02 flip still owns client reconnect). Then recipient-side block.
 - Next: recipient-side persistent block in world_social (blockedAccounts is
   currently applied sender-side for world/nearby/party) + account-keyed
   durable mute; then same proximity/recency gate for living-world mob and
