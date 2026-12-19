@@ -79,7 +79,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
-   onDefeat:(contributors,revision,source)=>inst.progression.awardDefeat(contributors,revision,source)});
+   onDefeat:(contributors,revision,source,defeat)=>inst.progression.awardDefeat(contributors,revision,source,defeat)});
   inst.parties=createWorldParties({send:emit,peers,near});
   inst.dungeons=createDungeons({send:emit,peers,region:map,chorlingCooldowns,onClear:(id,entries)=>map==="willowmere_fen"?inst.progression.awardFenVault(id,entries):inst.progression.awardDungeon(id,entries),onEnter:p=>{inst.encounter.onCharacterSwitch(p);inst.interactables.onCharacterSwitch(p);inst.living.remove(p)}});
   inst.interactables=createWorldInteractables({send:emit,peers,

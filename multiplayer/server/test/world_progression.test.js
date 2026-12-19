@@ -15,7 +15,7 @@ test("defeat credits contributors with session-only XP, coins and leaf without t
  progress.onJoin(a,p1);
  assert.equal(earned.at(-1).msg.scope,"session_only");
  const encounter=createWorldEncounter({send,peers,clock:()=>now,
-  onDefeat:(contributors,revision)=>progress.awardDefeat(contributors,revision)});
+  onDefeat:(contributors,revision,source,defeat)=>progress.awardDefeat(contributors,revision,source,defeat)});
  const strike=(ws,p)=>{now+=1200;encounter.handle(ws,p,{type:"encounter_strike",target_id:"grove_sentinel"})};
  strike(a,p1);strike(b,p2);
  for(let i=0;i<10&&encounter.state().hp>0;i++)strike(a,p1);
@@ -47,17 +47,17 @@ test("verified progression uses server-minted replay-safe receipt and rejects st
  const prog=createWorldProgression({send:(who,msg)=>out.push(msg),peers:new Map([[ws,peer]]),repository:repo});
  await prog.onCharacterSelected(ws,peer);
  assert.equal(out.at(-1).scope,"verified_character");
- const result=await prog.awardDefeat(new Map([[peer.id,{damage:17,accountId:"owner",characterId:"character"}]]),13);
+ const result=await prog.awardDefeat(new Map([[peer.id,{damage:17,lastHit:10000,accountId:"owner",characterId:"character"}]]),13,"grove_sentinel",{x:5,z:4,at:10000});
  assert.equal(result.length,1);assert.equal(calls,1);
  assert(out.some(m=>m.type==="progression_reward"&&m.scope==="verified_character"));
  assert.equal(rewardId("instance",3,"char"),rewardId("instance",3,"char"));
  assert.notEqual(rewardId("instance",3,"char"),rewardId("instance",4,"char"));
 });
 test("failed durable transaction never turns into guest rewards",async()=>{
- const ws={},out=[],peer={id:"a",joined:true,mode:"input_v1",accountId:"owner",characterId:"char"};
+ const ws={},out=[],peer={id:"a",joined:true,mode:"input_v1",accountId:"owner",characterId:"char",x:5,z:4};
  const repo={applyEarnedReward:async()=>{throw Error("database down")}};
  const prog=createWorldProgression({repository:repo,send:(who,msg)=>out.push(msg),peers:new Map([[ws,peer]])});
- const result=await prog.awardDefeat(new Map([[peer.id,{damage:30,accountId:"owner",characterId:"char"}]]),1);
+ const result=await prog.awardDefeat(new Map([[peer.id,{damage:30,lastHit:10000,accountId:"owner",characterId:"char"}]]),1,"grove_sentinel",{x:5,z:4,at:10000});
  assert.deepEqual(result,[]);
  assert(out.some(m=>m.type==="error"&&m.code==="progression_save_unavailable"));
  assert(!out.some(m=>m.type==="progression_reward"));

@@ -72,7 +72,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
  function addSupport(peer,amount){
   const previous=contributors.get(peer.id);
   const same=previous&&previous.characterId===(peer.characterId||null)&&previous.accountId===(peer.accountId||null);
-  contributors.set(peer.id,{damage:same?previous.damage:0,support:(same?previous.support||0:0)+amount,lastHit:same?previous.lastHit:0,characterId:peer.characterId||null,accountId:peer.accountId||null});
+  contributors.set(peer.id,{damage:same?previous.damage:0,support:(same?previous.support||0:0)+amount,lastHit:same?previous.lastHit:0,lastSupport:clock(),characterId:peer.characterId||null,accountId:peer.accountId||null});
  }
  function supportAction(ws,peer,msg){
   const ability=msg.action==="revive"?REVIVE:SUPPORT[peer.classId];
@@ -215,7 +215,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   const sameCharacter=previous&&previous.characterId===(peer.characterId||null)&&
    previous.accountId===(peer.accountId||null);
   contributors.set(peer.id,{damage:(sameCharacter?previous.damage:0)+damage,support:sameCharacter?previous.support||0:0,
-   lastHit:now,characterId:peer.characterId||null,accountId:peer.accountId||null});
+   lastHit:now,lastSupport:sameCharacter?previous.lastSupport||0:0,characterId:peer.characterId||null,accountId:peer.accountId||null});
   hp=Math.max(0,hp-damage);
   revision++;
   if(hp===0){downUntil=now+RESPAWN_MS;pulse=null;nextPulseAt=0;}
@@ -229,7 +229,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   if(companion)send(ws,{type:"chorling_assist",companion:peer.companion,name:companion.name,effect:companion.effect,cooldown_ms:companion.cooldown});
   if(hp===0&&onDefeat){
    const eligible=new Map(contributors),defeatRevision=revision;
-   Promise.resolve().then(()=>onDefeat(eligible,defeatRevision,id)).catch(()=>{});
+   Promise.resolve().then(()=>onDefeat(eligible,defeatRevision,id,{x:pos.x,z:pos.z,at:now})).catch(()=>{});
   }
   return true;
  }

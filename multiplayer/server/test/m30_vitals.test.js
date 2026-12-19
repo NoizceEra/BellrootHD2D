@@ -30,7 +30,7 @@ function fixture(){
  const p=mk("a","hammer"),q=mk("b","bellstaff"),w=mk("c","bow");
  const peers=new Map([[a,p],[b,q],[c,w]]);
  const progress=createWorldProgression({peers,send:(ws,msg)=>out.push({ws,msg})});
- const enc=createWorldEncounter({peers,send:(ws,msg)=>out.push({ws,msg}),clock:()=>now,onDefeat:(cs,rev)=>progress.awardDefeat(cs,rev)});
+ const enc=createWorldEncounter({peers,send:(ws,msg)=>out.push({ws,msg}),clock:()=>now,onDefeat:(cs,rev,source,defeat)=>progress.awardDefeat(cs,rev,source,defeat)});
  const hit=(ws,peer)=>enc.handle(ws,peer,{type:"encounter_strike",target_id:"grove_sentinel"});
  const support=(ws,peer,action)=>enc.handle(ws,peer,{type:"encounter_support",action});
  const tick=ms=>{now+=ms;enc.update()};

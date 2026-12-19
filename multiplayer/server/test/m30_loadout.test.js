@@ -46,10 +46,10 @@ test("server-owned loadout modifies actual encounter damage and pulse drain",()=
  assert.equal(pulseDrainWithLoadout(p,35),28);
 });
 test("earned session leaf unlocks gear; duplicate callbacks cannot advance it",async()=>{
- const p={id:"guest",classId:"bow",joined:true,mode:"input_v1"},a={},out=[];
+ const p={id:"guest",classId:"bow",joined:true,mode:"input_v1",x:5,z:4},a={},out=[];
  const progression=createWorldProgression({peers:new Map([[a,p]]),send:(_,m)=>out.push(m)});
- const c=new Map([[p.id,{damage:1}]]);
- await progression.awardDefeat(c,1);await progression.awardDefeat(c,1);
+ const c=new Map([[p.id,{damage:1,lastHit:10000}]]);
+ await progression.awardDefeat(c,1,"grove_sentinel",{x:5,z:4,at:10000});await progression.awardDefeat(c,1,"grove_sentinel",{x:5,z:4,at:10000});
  assert.equal(out.at(-1).loadout.weapon.id,"w_bow1");
  assert.equal(out.at(-1).loadout.leaves,1);
  assert.equal(loadoutFor(p).scope,"session_only");
