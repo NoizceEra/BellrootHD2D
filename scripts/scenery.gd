@@ -37,6 +37,7 @@ func build(w: Node3D, important: Array) -> void:
 	_willowmere_batch3()  # gaps batch2/story left; groves avoid it too
 	_willowmere_batch4()  # ferry-day gaps batch3 left; groves avoid it too
 	_willowmere_batch5()  # whisper-chain gaps batch4 left; groves avoid it too
+	_willowmere_batch6()  # tide-letter gaps batch5 left; groves avoid it too
 	_vfx_placement()  # remembered before far scatter
 	_far_reaches()
 	_willowmere_story()
@@ -2098,6 +2099,41 @@ func _willowmere_batch5() -> void:
 		var at := Vector3(row[1], 0, row[2])
 		var block: float = row[5]
 		landmark("willowmere_batch5/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 0.95, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
+## Willowmere batch 6 kit (art/models/willowmere_batch6,
+## docs/WILLOWMERE_BATCH6.md): tide-letter / kettle-landing /
+## reedmarsh dressing in gaps story/batch2-5 left, replace/merge,
+## no stacking. Roads, waystone, Sunken Hollow door, spawns, prior
+## kits, pond water and camera line kept clear (placement smoke).
+## Colliders on landmarks only; boardwalk + Chorling perch arch
+## feet only, walk-through open, never caged. 58 m cull, shared
+## vertex-colour material, shadow off, no new lights.
+const WILLOWMERE_BATCH6_PLAN := [
+	["tide_gauge_float_post", 166.5, -15.5, 1.15, 0.1, 0.9],
+	["tide_letter_drying_rack", 153.5, -2.0, 1.15, -0.1, 0.9],
+	["reed_harvest_rick", 126.0, -2.0, 1.15, 0.1, 0.9],
+	["ferry_kettle_tripod", 150.0, -15.5, 1.15, -0.1, 0.9],
+	["lily_lantern_float_trio", 161.5, -9.5, 1.15, 0.1, 0.0],
+	["stilt_boardwalk_segment", 144.5, -20.5, 1.15, 0.0, -1.0],
+	["dew_collector_funnel", 116.0, -13.5, 1.15, -0.1, 0.0],
+	["three_voice_choir_stones", 133.0, -48.5, 1.15, 0.1, 0.9],
+	["turtle_basking_log_ramp", 161.5, -20.5, 1.15, -0.1, 0.0],
+	["frog_chorus_stepping_stones", 125.5, -24.5, 1.15, 0.1, 0.0],
+	["ferry_rope_coil_bollard", 139.0, -10.0, 1.15, -0.1, 0.9],
+	["chorling_reed_perch_arch", 158.0, -48.5, 1.15, 0.1, -1.0],
+]
+
+func _willowmere_batch6() -> void:
+	for row in WILLOWMERE_BATCH6_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("willowmere_batch6/" + row[0], at, row[3], row[4],
 			block if block > 0.0 else 0.0)
 		_remember(at)
 		if block < 0.0:
