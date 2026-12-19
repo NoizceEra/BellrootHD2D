@@ -79,6 +79,9 @@ func build()->void:
 		actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		actor.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Opt 2026-12-19: named resident sprite drew map-wide (census
+		# far-unculled Gardener 1-3/spot); 58+6 like placement cull.
+		actor.visibility_range_end=58.0;actor.visibility_range_end_margin=6.0
 		var f:Array[AtlasTexture]=[]
 		for j in 4:
 			var a:=AtlasTexture.new();a.atlas=texture;a.region=Rect2(j*80,0,80,80);f.append(a)

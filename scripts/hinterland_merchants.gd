@@ -95,6 +95,9 @@ func build()->void:
 	actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	actor.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Opt 2026-12-19: named resident sprite, same class as Gardener/
+	# LocalResident census far-unculled; 58+6 like placement cull.
+	actor.visibility_range_end=58.0;actor.visibility_range_end_margin=6.0
 	for j in 4:frames.append(H.sheet_frame(ROUTES[region][1],0,j))
 	actor.texture=frames[0];add_child(actor)
 	label=Label3D.new();label.name="TradeSign"

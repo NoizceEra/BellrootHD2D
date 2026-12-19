@@ -72,6 +72,9 @@ func citizen(p:Node3D,id:String)->void:
 	a.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	a.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	a.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Opt 2026-12-19: named resident sprite drew map-wide (census
+	# far-unculled LocalResident 1-3/spot); 58+6 like placement cull.
+	a.visibility_range_end=58.0;a.visibility_range_end_margin=6.0
 	var frames:Array[Texture2D]=[]
 	for i in 4:frames.append(H.sheet_frame(id,0,i))
 	a.texture=frames[0]

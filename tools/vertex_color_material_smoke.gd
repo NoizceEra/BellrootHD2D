@@ -58,6 +58,11 @@ const KITS := [
 	"rimeshelf_batch4/snow_chapter_lantern",
 	"weeping_roots_batch4/chapter_light_root_stand",
 	"weeping_roots_batch4/chalk_hand_root_board",
+	# Newest kits (opt 2026-12-19 04:45 colour verification).
+	"willowmere_batch3/dusk_ferry_lantern_mast",
+	"willowmere_batch3/marsh_berry_pie_stand",
+	"stormcrown_batch5/storm_chapter_lantern",
+	"stormcrown_batch5/wind_harp_frame",
 ]
 var checks := 0
 var failures := 0
