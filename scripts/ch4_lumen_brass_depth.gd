@@ -43,6 +43,13 @@ extends RefCounted
 ## round used for that giver. Still flags.chests keys only;
 ## no mystery answered.
 
+## Seventh asks (2026-12-19): every Lumenwater/Brass Archive
+## resident gives a seventh errand, chain-gated on their own
+## sixth. Six rounds left each giver exactly one neighbour
+## never sent to, so the seventh pairing is forced by the
+## audit: the last door on each shore. Still flags.chests
+## keys only; no mystery answered.
+
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Props = preload("res://scripts/underroot/props.gd")
@@ -551,6 +558,86 @@ const QUESTS := {
 		"target_line": "For us, from Hollis? Gladly, and tell Hollis the thanks go back with interest paid in lamplight.",
 		"done": "The kindness landed soft at the brass mending bench and is already being talked of as something to pass on. Hollis smiled and left the light on.",
 		"material": "lantern_amber", "count": 3, "coins": 203,
+	},
+	"sella_onward_tobin_seventh": {
+		"giver": "lumenwater-sella", "target": "lumenwater-tobin",
+		"after": "sella_onward_mab_sixth",
+		"name": "Spring Water for Tobin, Seventh Ask",
+		"ask": "The last door on my shore I have not sent you to: tell Tobin the spring runs clear enough this week to rinse the waterwheel bearings, no grit, no ledger. The wheel turns at the water's pace; let it turn clean.",
+		"remind": "Tobin tends the waterwheel at Lumenwater. Clear spring water for the bearings, whenever you pass the wheel.",
+		"target_line": "Sella's clear water for my bearings? Gladly — the wheel will hum instead of grind. Tell Sella the wheelhouse lamp thanks the spring.",
+		"done": "The bearings rinsed clean and the wheel turns smooth in the evening light, water over stone, lamp over both, neither hurried.",
+		"material": "mist", "count": 3, "coins": 216,
+	},
+	"odette_onward_hollis_seventh": {
+		"giver": "brass-odette", "target": "brass-hollis",
+		"after": "odette_onward_willa_sixth",
+		"name": "A Question Shelf for Hollis, Seventh Ask",
+		"ask": "One neighbour across my own stacks remains: ask Hollis whether a low shelf near the ladders could hold the plates whose questions are still being asked, so nobody climbs for a maybe. Answers keep their shelf; maybes deserve one too.",
+		"remind": "Hollis keeps the Archive stacks and minds the ladders. A low shelf for plates still asking, whenever you pass.",
+		"target_line": "Odette wants a maybe-shelf by the ladders? Sensible and kind. Tell Odette no warm plate will ever rest there, and the stack lamp approves.",
+		"done": "The low shelf holds the still-asking plates at ladder height, questions catching the warm lamplight, and nobody climbs for a maybe anymore.",
+		"material": "lantern_amber", "count": 3, "coins": 217,
+	},
+	"corin_onward_sella_seventh": {
+		"giver": "lumenwater-corin", "target": "lumenwater-sella",
+		"after": "corin_onward_tobin_sixth",
+		"name": "A Silt Reading for Sella, Seventh Ask",
+		"ask": "The last shore neighbour on my list: tell Sella the silt below the spring shelf read fine and even this week, both jars agreeing for once. What that means, the jars decline to say; that it is good news, they allow.",
+		"remind": "Sella tends the spring at Lumenwater. A fine, even silt reading below the shelf, whenever you pass.",
+		"target_line": "Corin's jars agree, and below my shelf? Then drinkers and silt are both content. Tell Corin the spring lamp will shine on the jars tonight.",
+		"done": "The reading is pinned by the spring shelf where thirsty travellers can see it, jars and spring in warm agreement under the lamp.",
+		"material": "bark", "count": 3, "coins": 218,
+	},
+	"ansel_onward_odette_seventh": {
+		"giver": "brass-ansel", "target": "brass-odette",
+		"after": "ansel_onward_hollis_sixth",
+		"name": "A Mended Hinge for Odette, Seventh Ask",
+		"ask": "One door in my own Archive remains: tell Odette the plate-room door hinge is mended and oiled, so it opens without announcing itself. Old, not broken; quiet, now, besides.",
+		"remind": "Odette shelves the Archive plates by the question they ask. A mended, quiet hinge for the plate-room door, whenever you pass.",
+		"target_line": "Ansel mended my hinge? Then questions can be visited in peace. Tell Ansel the archive lamp thanks the bench, as always.",
+		"done": "The plate-room door swings silent on its mended hinge, lamplight spilling soft across the shelves, and every question rests undisturbed.",
+		"material": "stew", "count": 2, "coins": 219,
+	},
+	"mab_onward_corin_seventh": {
+		"giver": "lumenwater-mab", "target": "lumenwater-corin",
+		"after": "mab_onward_sella_sixth",
+		"name": "A Reed Shade for Corin, Seventh Ask",
+		"ask": "The last neighbour on my shore: ask Corin whether a woven reed shade over the silt shelves would keep the jar labels from fading, cut high and bound kind. Doubts should stay legible.",
+		"remind": "Corin jars the Lumenwater silt by depth. A reed shade for the shelves, whenever your road bends there.",
+		"target_line": "Mab's shade for my labels? Gladly — readings and doubts both keep their ink. Tell Mab the shelf lamp will glow under the reeds.",
+		"done": "The reed shade rests over the silt shelves, labels legible in the softened light, and the lamp beneath it burns warm for late readers.",
+		"material": "wickthread", "count": 3, "coins": 220,
+	},
+	"willa_onward_ansel_seventh": {
+		"giver": "brass-willa", "target": "brass-ansel",
+		"after": "willa_onward_odette_sixth",
+		"name": "An Index Card for Ansel, Seventh Ask",
+		"ask": "One bench in my own Archive remains: tell Ansel the index now carries a card for the mending bench itself, so whoever seeks a repair finds the way without wandering. Where things were last seen includes kindnesses.",
+		"remind": "Ansel mends brass at the Archive bench. An index card for the bench itself, whenever you pass.",
+		"target_line": "Willa indexed my bench? Then the worn things will find me faster. Tell Willa the bench lamp is lit for every seeker the card sends.",
+		"done": "The bench card sits in the index where seekers look first, and the bench lamp glows steady for whoever follows it there.",
+		"material": "feather", "count": 3, "coins": 221,
+	},
+	"tobin_onward_mab_seventh": {
+		"giver": "lumenwater-tobin", "target": "lumenwater-mab",
+		"after": "tobin_onward_corin_sixth",
+		"name": "A Slow Turn for Mab, Seventh Ask",
+		"ask": "The last neighbour on my shore: tell Mab the wheel will turn slow and even while the reed bundles dry on the rack nearby, no splashing, no hurry. The water sets the pace; this week it is a kind one.",
+		"remind": "Mab binds reeds at Lumenwater, cut high. A slow, splash-free wheel while the bundles dry, whenever you pass the beds.",
+		"target_line": "Tobin slows the wheel for my drying bundles? Then the reeds dry even and unspotted. Tell Tobin the reed-bed lamp answers the wheelhouse.",
+		"done": "The bundles dried even beside the slow wheel, catching the last warm light over the water, and not one reed was splashed.",
+		"material": "mist", "count": 3, "coins": 222,
+	},
+	"hollis_onward_willa_seventh": {
+		"giver": "brass-hollis", "target": "brass-willa",
+		"after": "hollis_onward_ansel_sixth",
+		"name": "A Dust-Free Shelf for Willa, Seventh Ask",
+		"ask": "One desk in my own stacks remains: tell Willa the shelf above the index desk is dusted and kept clear, so nothing drifts down onto the cards. Dust the stacks, mind the ladders, shelter the index.",
+		"remind": "Willa keeps the Archive index desk. A dusted, clear shelf above it, whenever your road bends there.",
+		"target_line": "Hollis cleared the shelf above my desk? Then the cards rest clean. Tell Hollis the desk lamp approves, and so does the index.",
+		"done": "The shelf above the index desk stays clear and dust-free, cards neat below in the warm lamplight, and nothing wanders down uninvited.",
+		"material": "lantern_amber", "count": 3, "coins": 223,
 	},
 }
 

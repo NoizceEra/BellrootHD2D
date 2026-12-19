@@ -44,6 +44,12 @@ extends RefCounted
 ## round used for that giver. Still flags.chests keys only;
 ## no mystery answered.
 
+## Seventh asks (2026-12-19): every Accord/Annex/Vault
+## resident gives a seventh errand, chain-gated on their own
+## sixth, to a pairing no earlier round used for that giver,
+## each target visited once. Still flags.chests keys only;
+## no mystery answered.
+
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Props = preload("res://scripts/underroot/props.gd")
@@ -615,6 +621,96 @@ const QUESTS := {
 		"target_line": "Neighbour to neighbour, from Amos? Accepted with both hands. Tell Amos our door answers theirs, always, and a lantern hangs beside it.",
 		"done": "Accepted with both hands at the Vault lanterns, door answering door down the road. Amos left the threshold lamp lit for the next arrival.",
 		"material": "bark", "count": 2, "coins": 208,
+	},
+	"petra_onward_juno_seventh": {
+		"giver": "accord-petra", "target": "accord-juno",
+		"after": "petra_onward_silas_sixth",
+		"name": "A Planter for Juno, Seventh Ask",
+		"ask": "Pass one along the Accord: tell Juno a planter of green things waits for the trade-stair bench, silt, ash and patience in that order, so arrivals rest beside something growing.",
+		"remind": "Juno greets everyone at the Accord trade stair. A planter for the stair bench, whenever you pass.",
+		"target_line": "Petra's planter for my bench? Then arrivals rest green-side. Tell Petra the stair lamp will keep the leaves warm company.",
+		"done": "The planter sits by the trade-stair bench, leaves catching the warm lamplight, and tired arrivals rest a little longer beside it.",
+		"material": "mist", "count": 3, "coins": 220,
+	},
+	"noor_onward_cleo_seventh": {
+		"giver": "annex-noor", "target": "annex-cleo",
+		"after": "noor_onward_emrys_sixth",
+		"name": "Shelf Marks for Cleo, Seventh Ask",
+		"ask": "One Annex neighbour remains on my rounds: ask Cleo whether shelf-end marks in the margin hand would serve the annotated rows, so a tired reader finds the place again. The shelves keep their counsel; the marks just help.",
+		"remind": "Cleo annotates the Annex margins. Shelf-end marks in the margin hand, whenever you pass.",
+		"target_line": "Noor wants my hand on the shelf marks? Gladly — a handrail at the row's end. Tell Noor the margin lamp approves.",
+		"done": "The annotated rows wear their small marks now, catching the lamplight, and tired readers find their place warm and unhurried.",
+		"material": "lantern_amber", "count": 3, "coins": 221,
+	},
+	"basil_onward_amos_seventh": {
+		"giver": "vault-basil", "target": "vault-amos",
+		"after": "basil_onward_rhea_sixth",
+		"name": "Trimmed Wicks for Amos, Seventh Ask",
+		"ask": "One lamp-keeper to another: tell Amos the court lamp wicks are trimmed even this week, so they burn low and steady, neither flaring nor sulking. The Vault is dark enough without our help.",
+		"remind": "Amos keeps the Vault court lamps. Even-trimmed wicks for the court, whenever your road bends there.",
+		"target_line": "Basil trimmed my wicks even? Then the court burns steady all week. Tell Basil the court lamps answer his lanterns, light for light.",
+		"done": "The court lamps burn low and even in the warm dark, every passer-by seeing their own feet, just as Amos likes it.",
+		"material": "bark", "count": 3, "coins": 222,
+	},
+	"silas_onward_petra_seventh": {
+		"giver": "accord-silas", "target": "accord-petra",
+		"after": "silas_onward_juno_sixth",
+		"name": "A Planting Ledger for Petra, Seventh Ask",
+		"ask": "Pass one back along the Accord: tell Petra I copied the planting ledger page for page, smudges and all, so the planters keep their history even if a page wanders. A copy should look like its parent.",
+		"remind": "Petra keeps the Accord planters. A faithful copy of the planting ledger, whenever you pass.",
+		"target_line": "Silas copied my planting ledger, smudges included? Then nothing green is forgotten. Tell Silas the planter lamp thanks the copies desk.",
+		"done": "The copied ledger rests by the planters under the warm lamp, every smudge preserved, and the green things keep their history.",
+		"material": "stew", "count": 2, "coins": 223,
+	},
+	"emrys_onward_noor_seventh": {
+		"giver": "annex-emrys", "target": "annex-noor",
+		"after": "emrys_onward_cleo_sixth",
+		"name": "A Polished Lens for Noor, Seventh Ask",
+		"ask": "One shelf neighbour remains on my rounds: tell Noor a small lens, cleaned and cloth-wrapped, waits for the shelf ends, for reading the faintest marks. What it is for, it need not say; helping is enough.",
+		"remind": "Noor tends the Annex shelf ends. A cleaned lens for the faintest marks, whenever you pass.",
+		"target_line": "Emrys polished a lens for my shelf ends? Then no mark is too faint to find. Tell Emrys the shelf lamp will shine through it kindly.",
+		"done": "The lens rests cloth-wrapped at the shelf end, catching the lamplight, and the faintest marks read clear for tired eyes.",
+		"material": "wickthread", "count": 3, "coins": 224,
+	},
+	"rhea_onward_basil_seventh": {
+		"giver": "vault-rhea", "target": "vault-basil",
+		"after": "rhea_onward_amos_sixth",
+		"name": "A Swept Path for Basil, Seventh Ask",
+		"ask": "Carry one within the Vault: tell Basil the path to the lantern stores is swept from the lamps inward, dust gone by the lit road, so oil and wicks travel clean. Stone remembers feet; I tidy the memory.",
+		"remind": "Basil tends the Vault lanterns. A swept path to the lantern stores, whenever your road bends there.",
+		"target_line": "Rhea swept my stores path? Then the oil travels clean. Tell Rhea the lanterns will burn brighter for the tidy road.",
+		"done": "The stores path lies clean in the lamplight, wicks and oil carried through without a speck, and the Vault glows the steadier for it.",
+		"material": "feather", "count": 3, "coins": 225,
+	},
+	"juno_onward_silas_seventh": {
+		"giver": "accord-juno", "target": "accord-silas",
+		"after": "juno_onward_petra_sixth",
+		"name": "A Bench Note for Silas, Seventh Ask",
+		"ask": "Pass one along the Accord: tell Silas the stair bench now keeps a note of who arrived asking for the copies desk, so nobody waits ungreeted. A greeting and a bench fix most things; a note fixes the rest.",
+		"remind": "Silas copies both ledgers at the Accord. A bench note of arrivals seeking the copies desk, whenever you pass.",
+		"target_line": "Juno notes my visitors at the stair? Then nobody waits ungreeted. Tell Juno the copies desk lamp is lit for every name on the note.",
+		"done": "The bench note fills with names in the warm stair light, and every arrival finds the copies desk expected and welcoming.",
+		"material": "mist", "count": 3, "coins": 226,
+	},
+	"cleo_onward_rhea_seventh": {
+		"giver": "annex-cleo", "target": "vault-rhea",
+		"after": "cleo_onward_noor_sixth",
+		"name": "A Margin Handrail for Rhea, Seventh Ask",
+		"ask": "Carry one to the Vault: tell Rhea I annotated the gallery sweeping order in the margin, smaller, only what the page already says. Future sweepers deserve a handrail, not a new road.",
+		"remind": "Rhea sweeps the Vault gallery from the lamps inward. A margin handrail on the sweeping order, whenever you pass.",
+		"target_line": "Cleo annotated my sweeping order? Then the next sweeper inherits the tidy road. Tell Cleo the gallery lamp glows warmer for it.",
+		"done": "The margin note sits small and kind beside the sweeping order, readable in the warm lamplight, guiding brooms not yet arrived.",
+		"material": "lantern_amber", "count": 3, "coins": 227,
+	},
+	"amos_onward_emrys_seventh": {
+		"giver": "vault-amos", "target": "annex-emrys",
+		"after": "amos_onward_basil_sixth",
+		"name": "A Court Lamp for Emrys, Seventh Ask",
+		"ask": "Carry one to the Annex: tell Emrys a small court lamp, burning low and steady, waits for the lens shelf, so evening polishing is never asked to work in the dim. Whoever passes deserves to see the cloth.",
+		"remind": "Emrys keeps the Annex lens, cleaned every evening. A low, steady court lamp for the lens shelf, whenever your road bends there.",
+		"target_line": "Amos sent a court lamp for my shelf? Then the lens gets its good light. Tell Amos every polishing will remember it.",
+		"done": "The court lamp burns low and steady over the lens shelf, the clean lens bright in the warm glow, cloth folded beside it.",
+		"material": "bark", "count": 3, "coins": 228,
 	},
 }
 
