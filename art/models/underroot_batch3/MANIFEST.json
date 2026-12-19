@@ -1,0 +1,259 @@
+{
+  "kit": "underroot_batch3",
+  "generator": "tools/build_underroot_batch3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "lumen_cellar_lantern_steps",
+      "tris": 556,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.458,
+        1.6,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.218,
+        0.0,
+        -0.95
+      ],
+      "bytes": 56244,
+      "description": "Lumen cellar lantern steps: stone steps to a root cellar mouth under a hung lit lantern, lumen glow stones on the edges, lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "brass_pipe_chime_rack",
+      "tris": 660,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.584,
+        1.82,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 65660,
+      "description": "Brass pipe chime rack: five graduated brass/copper pipes hung over a cushioned root bench, lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "moss_bell_cellar_niche",
+      "tris": 482,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.336,
+        2.0,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.211,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 48232,
+      "description": "Moss bell cellar niche: moss-wrapped quiet bell in a stone cellar niche over drip pots (Quiet Chorus hint, no reveal), lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "ring_of_ears_cellar_arch",
+      "tris": 604,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.934,
+        2.0,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.441,
+        0.0,
+        -0.95
+      ],
+      "bytes": 61004,
+      "description": "Ring of ears cellar arch: walk-under root arch carrying a brass ring of eight small ear shapes over stepping stones (Court of Listeners clue, no reveal), lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "chalk_hand_cellar_ladder",
+      "tris": 444,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.401,
+        1.8,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 42652,
+      "description": "Chalk hand cellar ladder: ladder against a cellar wall with one chalk hand print and chalk bucket (Hollow Hand clue, no reveal), lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "lumen_bottle_cellar_crates",
+      "tris": 604,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.624,
+        1.48,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.291,
+        0.0,
+        -0.95
+      ],
+      "bytes": 56268,
+      "description": "Lumen bottle cellar crates: stacked crates of glowing teal and amber lumen bottles, lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "root_cellar_preserve_bins",
+      "tris": 668,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.608,
+        1.65,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.341,
+        0.0,
+        -0.95
+      ],
+      "bytes": 67124,
+      "description": "Root cellar preserve bins: three open bins of root vegetables and fruit under a shelf of preserve jars, lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "brass_lumen_cistern",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.604,
+        1.64,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.291,
+        0.0,
+        -0.95
+      ],
+      "bytes": 51624,
+      "description": "Brass lumen cistern: copper cistern with brass bands, red valve wheel, tap and bucket of lumen water, lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "chapter_light_brass_lantern_stand",
+      "tris": 704,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.316,
+        2.601,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        0.0,
+        -0.95
+      ],
+      "bytes": 69292,
+      "description": "Chapter light brass lantern stand: tall brass stand cradling one big lit lantern between two smaller lanterns (chapter ends on a light), lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "root_cellar_tool_peg_rack",
+      "tris": 442,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.624,
+        1.72,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.291,
+        0.0,
+        -0.95
+      ],
+      "bytes": 43324,
+      "description": "Root cellar tool peg rack: peg board with spade, trowel, coiled rope and shears over a low crate, lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "salamander_warm_cellar_kettle",
+      "tris": 668,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.677,
+        1.244,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.407,
+        0.0,
+        -0.95
+      ],
+      "bytes": 71444,
+      "description": "Salamander warm cellar kettle: russet salamander warming beside a copper kettle on ember stones, whisper chain warm link, lit lantern",
+      "kit": "underroot_batch3"
+    },
+    {
+      "id": "chorling_cellar_swing_perch",
+      "tris": 460,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch3Vertex"
+      ],
+      "size_m": [
+        2.516,
+        2.1,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.291,
+        0.0,
+        -0.95
+      ],
+      "bytes": 45636,
+      "description": "Chorling cellar swing perch: open A-frame swing perch with cushion and warm song-light (never caged, no door, no bars), lit lantern",
+      "kit": "underroot_batch3"
+    }
+  ]
+}

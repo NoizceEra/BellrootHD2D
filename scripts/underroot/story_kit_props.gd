@@ -37,6 +37,15 @@ const UNDERROOT_PLANS := {
 		# material, shadow off, 58 m cull, no new lights.
 		["underroot_batch2", "frog_lumen_pond_stones", -15.0, -7.5, 0.1, 1.15, 0.0],
 		["underroot_batch2", "rat_post_root_nook", 15.0, 7.5, -0.1, 1.15, 0.0],
+		# Underroot batch 3 kit (art/models/underroot_batch3,
+		# docs/UNDERROOT_BATCH3.md): lean lumen/brass root-cellar
+		# dressing, <=2 per region in remaining gaps; roads, ports,
+		# authored sites and prior-kit props kept clear (placement
+		# smoke asserts >=3.2 m in-region). Colliders landmarks
+		# only (arch + Chorling swing feet only, never caged);
+		# shared vertex-colour material, shadow off, 58 m cull.
+		["underroot_batch3", "lumen_cellar_lantern_steps", -15.0, 7.5, 0.1, 1.15, 0.9],
+		["underroot_batch3", "brass_pipe_chime_rack", 8.0, -8.0, -0.1, 1.15, 0.0],
 	],
 	"underroot_refuge": [
 		# South rest stop, clear of the glowcap row (z 8.7) and service paths.
@@ -89,6 +98,7 @@ const UNDERROOT_PLANS := {
 		["rootside_refuge", "refuge_notice_pegboard_blank", 11.5, 11.2, 0.0, 1.15, 0.8],
 		["rootside_refuge", "chorling_warm_perch_hearth", 16.8, 10.8, 0.0, 1.15, 0.0],
 		["underroot_batch2", "chapter_light_root_cairn", -10.0, -9.5, 0.0, 1.2, 0.8],
+		["underroot_batch3", "chorling_cellar_swing_perch", 11.0, 7.0, 0.1, 1.15, -1.0],
 	],
 	"underroot_hushbell": [
 		# Between the north houses (x 4.6 and 13.9, z -7.2); chalk clue south
@@ -103,6 +113,8 @@ const UNDERROOT_PLANS := {
 		["hollow_hand", "chalk_hand_lamp_unlit", 17.7, -6.5, -0.1, 1.2, 0.0],
 		["hollow_hand", "blank_off_notice_board", -17.3, 6.5, 0.1, 1.15, 0.0],
 		["underroot_batch2", "moss_bell_root_chime", -8.0, -8.5, 0.1, 1.15, 0.0],
+		["underroot_batch3", "moss_bell_cellar_niche", -8.0, 8.5, 0.1, 1.15, 0.0],
+		["underroot_batch3", "ring_of_ears_cellar_arch", 0.0, -8.5, 0.0, 1.15, -1.0],
 	],
 	"underroot_accord": [
 		# Silt table south-west of the authored accord table (0,5.8), clear of
@@ -121,6 +133,8 @@ const UNDERROOT_PLANS := {
 		["hollow_hand", "chalk_bucket_tools", 17.6, 7.0, -0.15, 1.1, 0.0],
 		["underroot_batch2", "turtle_silt_rest_stones", -4.5, -8.5, -0.1, 1.15, 0.0],
 		["underroot_batch2", "chalk_hand_root_gate", 5.0, 8.5, 0.0, 1.15, -1.0],
+		["underroot_batch3", "chalk_hand_cellar_ladder", -11.0, -8.5, -0.1, 1.15, 0.0],
+		["underroot_batch3", "lumen_bottle_cellar_crates", 11.0, -8.5, 0.1, 1.15, 0.9],
 	],
 	"underroot_lumenwater": [
 		# North-west of the spring (0,-4); pools flank the south crossing.
@@ -158,6 +172,7 @@ const UNDERROOT_PLANS := {
 		# spot (14,-4) and east port (16,0).
 		["underroot_brass", "lumenwater_glow_basin", 16.5, -6.5, 0.0, 1.2, 0.9],
 		["underroot_batch2", "glowcap_tea_cart", -16.0, 4.5, 0.1, 1.15, 0.0],
+		["underroot_batch3", "salamander_warm_cellar_kettle", 17.0, 4.5, -0.1, 1.15, 0.0],
 	],
 	"underroot_archive": [
 		# Shelf west of the machine gallery pillars (x -12..12, z -7); root lift
@@ -180,6 +195,7 @@ const UNDERROOT_PLANS := {
 		["hollow_hand", "hand_hollow_wall_panel", -17.2, 5.5, 0.1, 1.15, 0.95],
 		["underroot_batch2", "salamander_warm_pipe_perch", -16.0, -10.3, 0.0, 1.15, 0.0],
 		["underroot_batch2", "owl_root_letter_stand", 4.5, 8.5, -0.1, 1.15, 0.0],
+		["underroot_batch3", "root_cellar_tool_peg_rack", -2.0, 8.5, 0.1, 1.15, 0.9],
 	],
 	"underroot_annex": [
 		# West of the index shelves, clear of the western exit port (-16,0).
@@ -191,6 +207,8 @@ const UNDERROOT_PLANS := {
 		# clear of the south shelf row (z 9.2) and east port.
 		["hollow_hand", "coiled_cable_spool", 17.5, 5.5, 0.15, 1.15, 0.9],
 		["underroot_batch2", "ear_ring_listening_bench", 5.0, 7.5, 0.0, 1.15, 0.8],
+		["underroot_batch3", "brass_lumen_cistern", -5.0, -8.5, 0.1, 1.15, 0.9],
+		["underroot_batch3", "root_cellar_preserve_bins", 16.0, -8.5, -0.1, 1.15, 0.9],
 	],
 	"underroot_vault": [
 		# Lantern arch in the north chamber between the partition walls
@@ -210,6 +228,7 @@ const UNDERROOT_PLANS := {
 		["hollow_hand", "chorling_open_perch_chalk", -17.0, -9.5, 0.1, 1.15, 0.0],
 		["underroot_batch2", "chorling_root_arch_perch", -16.0, 8.5, 0.1, 1.15, -1.0],
 		["underroot_batch2", "fox_root_trail_marker", 16.0, -8.5, -0.1, 1.15, 0.0],
+		["underroot_batch3", "chapter_light_brass_lantern_stand", -8.0, -8.5, 0.0, 1.15, 0.9],
 	],
 }
 
