@@ -1049,6 +1049,7 @@ func _rimeshelf() -> void:
 	# scatter around the placed props instead of through them.
 	_rimeshelf_batch2()
 	_rimeshelf_batch3()
+	_rimeshelf_batch4()
 	grove("snow_tree", 20, area, 0.7, 1.15, 0.7)
 	grove("ice_spire", 18, area, 0.6, 1.5, 1.0)
 	flora("ice_spire", 90, area, 0.12, 0.3)
@@ -1177,6 +1178,40 @@ func _rimeshelf_batch3() -> void:
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.32, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
+
+## Rimeshelf batch 4 kit (art/models/rimeshelf_batch4,
+## docs/RIMESHELF_BATCH4_KIT.md): lean cozy snow dressing in the
+## gaps between story/batch-2/batch-3 props, clear of the north
+## road (z~-36 bending south), Frozen Peal shrine, glacier
+## waystone/rimewarden, Hoarwen, Listening Stone, Rimeshelf
+## waystone, Cindersong, spawns, frozen discs and the camera
+## line (tall pieces north of the road or west of x=-9, low
+## pieces in the south row). Cabal hints only (moss bells, chalk
+## hands, ring of ears); Chorling ice ring open and uncaged.
+## Colliders on landmarks only; kit landmarks cull at 58 m and
+## skip the shadow pass inside landmark(): 12 draw calls only
+## near Rimeshelf, no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none)].
+const RIMESHELF_BATCH4_PLAN := [
+	["moss_bell_snow_shelf", -18.0, -47.5, 1.15, 0.1, 0.9],
+	["pinecone_wreath_stand", -7.5, -47.0, 1.15, -0.1, 0.0],
+	["chorling_ice_ring_perch", -16.0, -40.5, 1.15, 0.0, 0.0],
+	["chalk_hand_snow_wall", -11.0, -40.5, 1.15, 0.1, 0.9],
+	["ring_of_ears_snow_post", -2.5, -42.5, 1.15, -0.1, 0.0],
+	["snow_chapter_lantern", 2.0, -42.5, 1.2, 0.0, 0.8],
+	["ice_shelf_stair_steps", 6.0, -45.5, 1.15, 0.1, 0.9],
+	["fox_snow_den_nook", -17.5, -35.0, 1.15, 0.1, 0.0],
+	["owl_snow_postbox", -11.0, -35.5, 1.15, -0.1, 0.0],
+	["frozen_bubble_twigs", -9.5, -31.0, 1.1, 0.1, 0.0],
+	["snow_soup_tripod", -12.0, -26.5, 1.15, -0.1, 0.0],
+	["hot_spring_steam_rocks", -7.5, -26.5, 1.15, 0.1, 0.0],
+]
+
+func _rimeshelf_batch4() -> void:
+	for row in RIMESHELF_BATCH4_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		landmark("rimeshelf_batch4/" + row[0], at, row[3], row[4], row[5])
+		_remember(at)
 
 ## Observatories, lightning rods and rocks the storm holds aloft.
 func _storm() -> void:
