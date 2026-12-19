@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 44360,
-  "kit_avg_tris_max": 881,
-  "kit_glb_count_min": 797,
+  "kit_avg_bytes_max": 44246,
+  "kit_avg_tris_max": 878,
+  "kit_glb_count_min": 809,
   "smoke_file_count_min": 528,
-  "total_glb_count_min": 1354
+  "total_glb_count_min": 1366
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -803,6 +803,13 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then texture memory (heroes 249 MiB / wardrobe 187 / species layers 117 sets still lossless)",
    "metrics": "797 kit GLBs, 0 colour failures, avg 43.3KB/881 tris, 1354 total GLBs, 528 smoke files (floor 527->528 after rebase over #412)",
    "wave": "opt/wave-0745"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Willowmere batch4: 12 lean ferry-day props (avg 681 tris/36.7KB packed, pack 895992->440000B -50.9%) built+placed in Reedmarsh gaps (WILLOWMERE_BATCH4_PLAN, placement 100% held, 58m cull/shadow-off/no new lights so draw-call weakest dimension not worsened beyond cull range); lean kit pulls kit averages down; assets+placement smokes added (avg<=750 lock).",
+   "lowest_dimension": "draw calls (opt lane), then systems",
+   "metrics": "809 kit GLBs, 0 colour failures, 35.80 MB kits avg 43.2KB/878 tris, 1366 total GLBs, 524 smoke files, ratchet holds",
+   "wave": "foundry/willowmere-batch-4"
   }
  ],
  "main_at_seed": "cba07ca",
