@@ -668,4 +668,8 @@ static func build(w:Node,lite:bool)->void:
 		node.mesh=mesh
 		node.position=CENTER+Vector3((key.x+.5)*CELL,0,(key.y+.5)*CELL)
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Draw-call ratchet: 30 m cells cull past 80 m (cell half-diagonal ~21 m,
+		# so nearest decor still shows to ~59 m; far districts stop drawing).
+		node.visibility_range_end=80.0
+		node.visibility_range_end_margin=10.0
 		w.add_child(node)
