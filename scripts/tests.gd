@@ -670,6 +670,8 @@ func run() -> void:
 	p.global_position = game.chorlings.drizzlet.global_position + Vector3(0.8, 0, 0)
 	game.interact()
 	check(game.flags.companion == "drizzlet" and game.flags.dew == 0, "dewberry befriends Drizzlet")
+	check("drizzlet_prologue_joined" in game.flags.chests and game.hud.dialog_panel.visible, "prologue join scene plays once")
+	game.hud.dialog_panel.visible = false
 	var cache: Dictionary = game.ITEMS.filter(func(it): return it.id == "cache")[0]
 	p.global_position = Vector3(0, 0, 10)
 	check(not game.item_available(cache), "hidden spring stays hidden from afar")

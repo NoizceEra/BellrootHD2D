@@ -18,6 +18,7 @@ const Chorling := preload("res://scripts/chorling.gd")
 const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
 const ChorlingGuide := preload("res://scripts/chorling_guide.gd")
 const ChorlingAbilities := preload("res://scripts/chorling_abilities.gd")
+const DrizzletPrologue := preload("res://scripts/drizzlet_prologue.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
 const Murmur := preload("res://scripts/murmur.gd")
 const Town := preload("res://scripts/town.gd")
@@ -433,9 +434,15 @@ func befriend() -> bool:
 	if id == "" or flags.dew < 1:
 		return false
 	var previous:Dictionary=flags.duplicate(true)
+	# Prologue join beat (backlog #2): Drizzlet's first Dewberry is a
+	# join scene, recorded in the same transaction so a failed save
+	# rolls back the Dewberry, the companion and the scene key together.
+	var prologue_join: bool = DrizzletPrologue.first_join(flags, id)
 	flags.dew -= 1
 	flags.chorlings.append(id)
 	flags.companion = id
+	if prologue_join:
+		flags.chests.append(DrizzletPrologue.KEY)
 	chorlings[id].act_cd=2.0
 	player.refresh_stats()
 	if not save_game():
@@ -443,7 +450,11 @@ func befriend() -> bool:
 		player.refresh_stats()
 		return _deny("Friendship could not be saved")
 	sfx.play("level")
-	hud.banner("%s joins you" % Data.CHORLINGS[id].name, Data.CHORLINGS[id].tip)
+	if prologue_join:
+		hud.banner(DrizzletPrologue.JOIN_BANNER, DrizzletPrologue.JOIN_BANNER_SUB)
+		hud.show_dialog(DrizzletPrologue.JOIN_TITLE, DrizzletPrologue.JOIN_LINE)
+	else:
+		hud.banner("%s joins you" % Data.CHORLINGS[id].name, Data.CHORLINGS[id].tip)
 	return true
 
 func select_chorling(id: String) -> bool:
@@ -2599,7 +2610,10 @@ func nearby_prompt() -> String:
 	if _wren_priority():return "[E]  Talk to Elder Wren"
 	var wild := wild_chorling()
 	if wild != "":
-		return "[E]  Offer a Dewberry" if flags.dew > 0 else "The %s sniffs for a Dewberry" % Data.CHORLINGS[wild].name
+		if flags.dew <= 0:
+			return "The %s sniffs for a Dewberry" % Data.CHORLINGS[wild].name
+		# Name the starting companion's first offer; others stay generic.
+		return "[E]  Offer a Dewberry to Drizzlet" if DrizzletPrologue.first_join(flags, wild) else "[E]  Offer a Dewberry"
 	if WorldMoments.near_marsh_record(player.global_position, flags):
 		return "[E]  Examine the Reedmark Tally"
 	if WorldMoments.near_marsh_reply(player.global_position, flags):
@@ -2824,7 +2838,7 @@ func _talk_wren() -> void:
 	elif flags.sluices.size() < 2:
 		text = "Rain is no use with the sluices choked. One lies south in the Weeping Roots, one far east on the Storm Crown."
 	else:
-		text = "The Warden holds the tower. Your Rain Bell will open the gate. If you can, bring a dewberry to the Drizzlet in the Weeping Roots first."
+		text = DrizzletPrologue.wren_tower_line(flags)
 	hud.show_dialog("Elder Wren", text)
 
 func _reslot() -> void:
