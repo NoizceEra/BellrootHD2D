@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 43907,
   "kit_avg_tris_max": 871,
   "kit_glb_count_min": 845,
-  "smoke_file_count_min": 545,
+  "smoke_file_count_min": 547,
   "total_glb_count_min": 1402
  },
  "budgets": {
@@ -873,6 +873,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
    "metrics": "845 kit GLBs, 0 colour failures, avg 42.9KB/871 tris, 1402 total GLBs, 545 smoke files (floor 543->545), placement 100%",
    "wave": "general wave 25 (#430/#429)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Opt 08:45: hero sprite sheets Basis Universal (85 sheets, resident 249.0->62.3 MiB, stored ctex 8.16MB < 9.75MB PNG; portrait close-up MAE 4.11-5.24/255, alpha mask diff <=0.001%); vertex-colour smoke extended to willowmere_batch4/rimeshelf_batch5 (417->437/0); new hero_texture_budget_smoke 99/0.",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then texture memory (wardrobe/species/capital_pixel sets)",
+   "metrics": "845 kit GLBs, 0 colour failures, avg 42.9KB/871 tris, 1402 total GLBs, 547 smoke files (floor 545->547)",
+   "wave": "opt/wave-0845"
   }
  ],
  "main_at_seed": "cba07ca",
