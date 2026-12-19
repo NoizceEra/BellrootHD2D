@@ -10,6 +10,7 @@ var meet_label := ""
 var viewed_home:Dictionary={}
 var housing_enabled:=false
 var guild_hall_enabled:=false
+var guild_motd_enabled:=false # guild_motd_v1: message of the day in the guild tab
 var own_handle:=""
 var section:="friends"
 var scroll:ScrollContainer
@@ -387,6 +388,23 @@ func apply_state(data: Dictionary) -> void:
 				_label("Guild Hall: visit the Windwrights Guild doorway in Cloudgrove.")
 				_button(body,"Enter your guild hall",func():requested.emit({"type":"guild_hall_enter"}))
 			_label("%s / %s / Renown %d" % [str(guild.get("name","")),role,int(guild.get("renown",0))])
+			if guild_motd_enabled:
+				var motd_text := str(guild.get("motd",""))
+				if motd_text.is_empty():
+					_label("Message of the day: none set yet.")
+				else:
+					var motd_by := str(guild.get("motd_by",""))
+					_label("Message of the day: " + motd_text + ((" — " + motd_by) if not motd_by.is_empty() else ""))
+				if role != "member":
+					var motd_entry := LineEdit.new()
+					motd_entry.placeholder_text = "New message of the day (160 characters)"
+					motd_entry.max_length = 160
+					motd_entry.text = motd_text
+					body.add_child(motd_entry)
+					var motd_row := _row()
+					_button(motd_row,"Set message of the day",func(): _act("guild_motd",{"text":motd_entry.text.strip_edges()}))
+					if not motd_text.is_empty():
+						_button(motd_row,"Clear",func(): _act("guild_motd",{"text":""}))
 			_label("Guild milestone %d / %d of next %d renown" % [int(guild.get("milestone",0)),int(guild.get("renown",0)) % 100,int(guild.get("goal",100))])
 			for goal in guild.get("restoration",[]):
 				_label(str(goal.name)+" / "+("Restored" if goal.get("complete",false) else "%d renown"%int(goal.goal)))

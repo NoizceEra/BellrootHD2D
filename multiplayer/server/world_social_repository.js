@@ -1,7 +1,7 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
-const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100;
+const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100,MOTD_MAX=160;
 const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
 const FESTIVALS=Object.freeze([
  {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
@@ -152,7 +152,8 @@ function createSocialRepository(pool,tx){
   if(guildMembership){
    const g=await one(pool,"SELECT guild_id,name,renown FROM social_guilds WHERE guild_id=$1",[guildMembership.guild_id]);
    const roster=await rows(pool,"SELECT account_id,role FROM social_guild_members WHERE guild_id=$1",[g.guild_id]);
-   guild={...g,festival:await guildFestival(g.guild_id),activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
+   const motd=await motdFor(pool,g.guild_id);
+   guild={...g,motd:motd.text,motd_by:motd.by,motd_at:motd.at,motd_durable:motd.durable,festival:await guildFestival(g.guild_id),activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
   }
   const invites=await rows(pool,"SELECT i.guild_id,g.name FROM social_guild_invites i JOIN social_guilds g ON g.guild_id=i.guild_id WHERE i.account_id=$1 AND i.expires_at>now()",[account]);
   // Ignore list (account mutes) as public handles only; empty until schema
@@ -213,9 +214,27 @@ function createSocialRepository(pool,tx){
    if(action==="guild_leave"){
     if(m.role==="owner"){
      if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[m.guild_id])>1)fail("guild_transfer_required");
+     motdMemory.delete(m.guild_id);
      await c.query("DELETE FROM social_guilds WHERE guild_id=$1",[m.guild_id]);return;
     }
     await activity(c,m.guild_id,actor,"left","Left the guild.");await c.query("DELETE FROM social_guild_members WHERE account_id=$1",[actor]);return;
+   }
+   if(action==="guild_motd"){
+    // Message of the day: owner/officer set or clear (empty text), every
+    // member reads it in state()/guildMotd(). Same text rules as chat:
+    // sanitized, no links, bounded. Returns the stored MOTD so the
+    // controller can broadcast exactly what was saved.
+    if(m.role==="member")fail("guild_permission_denied");
+    const text=cleanMotd(data.text);
+    if(text===null)fail("guild_motd_invalid");
+    const by=text?await handleFor(c,actor):"",at=text?Date.now():null;
+    if(await motdReady()){
+     await c.query("UPDATE social_guilds SET motd=$2,motd_by=$3,motd_set_by=$4,motd_at=$5 WHERE guild_id=$1",
+      [m.guild_id,text,by,text?actor:null,at?new Date(at):null]);
+    }else if(text)motdMemory.set(m.guild_id,{text,by,set_by:actor,at});
+    else motdMemory.delete(m.guild_id);
+    await activity(c,m.guild_id,actor,"motd",text?"Updated the message of the day.":"Cleared the message of the day.");
+    return {motd:text,motd_by:by,motd_at:at};
    }
    if(!["guild_invite","guild_kick","guild_promote","guild_demote","guild_transfer"].includes(action))fail("social_invalid_action");
    if(m.role==="member")fail("guild_permission_denied");
@@ -356,6 +375,45 @@ function createSocialRepository(pool,tx){
   }));
   return {name:g.name,members};
  }
+ // Guild message of the day (guild_motd_v1, schema 014), same
+ // probe-and-degrade pattern as mutes/mail: until the motd column
+ // exists the MOTD lives in this bounded map (one entry per guild, a
+ // restart clears it). set_by is server-only, for mute/block filtering
+ // on delivery; clients only ever see text + the setter's handle.
+ const motdMemory=new Map();
+ let motdEnabled=false,motdCheckedAt=0;
+ async function motdReady(){
+  if(motdEnabled)return true;
+  if(Date.now()-motdCheckedAt<15000)return false;
+  motdCheckedAt=Date.now();
+  try{await pool.query("SELECT motd FROM social_guilds LIMIT 0");motdEnabled=true;return true}catch{return false}
+ }
+ function cleanMotd(input){
+  if(typeof input!=="string"||input.length>500)return null;
+  const text=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
+  if(text.length>MOTD_MAX||/https?:\/\/|www\./i.test(text))return null;
+  return text;
+ }
+ async function motdFor(c,guildId){
+  if(await motdReady()){
+   const row=await one(c,"SELECT motd,motd_by,motd_set_by,motd_at FROM social_guilds WHERE guild_id=$1",[guildId]);
+   if(row)return {text:row.motd||"",by:row.motd_by||"",set_by:row.motd_set_by||null,
+    at:row.motd_at?(row.motd_at instanceof Date?row.motd_at.getTime():Date.parse(row.motd_at)):null,durable:true};
+  }
+  const held=motdMemory.get(guildId);
+  return held?{text:held.text,by:held.by,set_by:held.set_by,at:held.at,durable:false}
+   :{text:"",by:"",set_by:null,at:null,durable:false};
+ }
+ // Login / /motd read: null when guildless, no MOTD set, or the reader
+ // muted/blocked the setter (silently hidden, exactly like chat).
+ async function guildMotd(account){
+  const m=await member(pool,account);if(!m)return null;
+  const motd=await motdFor(pool,m.guild_id);
+  if(!motd.text)return null;
+  if(motd.set_by&&motd.set_by!==account&&await mailFiltered(account,motd.set_by))return null;
+  const g=await one(pool,"SELECT name FROM social_guilds WHERE guild_id=$1",[m.guild_id]);
+  return {name:g?.name||"",text:motd.text,by:motd.by,at:motd.at};
+ }
  // Durable offline mail (schema 013), same probe-and-degrade pattern as
  // mutes: until the table exists mailReady() is false and world_mail.js
  // keeps its bounded in-memory store. Bounds/expiry stay owned by
@@ -403,6 +461,6 @@ function createSocialRepository(pool,tx){
   if(!gone)return null;
   return count(pool,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[account]);
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd};
 }
 module.exports={createSocialRepository,festivalWindow};

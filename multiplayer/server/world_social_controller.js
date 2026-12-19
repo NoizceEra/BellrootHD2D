@@ -34,13 +34,24 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  }
  function error(ws,code){send(ws,{type:"error",code})}
  async function handle(ws,p,msg){
-  if(!["social_get","social_action","social_guild_chat","mail_send","mail_list","mail_read","mail_delete","guild_presence"].includes(msg.type))return false;
+  if(!["social_get","social_action","social_guild_chat","mail_send","mail_list","mail_read","mail_delete","guild_presence","guild_motd"].includes(msg.type))return false;
   if(!social||!usable(p)){error(ws,"social_account_required");return true}
   if(p.socialBusy||clock()-(p.lastSocial||0)<600){error(ws,"social_cooldown");return true}
   p.socialBusy=true;p.lastSocial=clock();
   try{
    if(msg.type==="social_get"){await snapshot(ws,p);return true}
    if(msg.type.startsWith("mail_")||msg.type==="guild_presence"){await mailPresence.handle(ws,p,msg);return true}
+   if(msg.type==="guild_motd"){
+    // /motd read: the guild's message of the day, or a friendly empty
+    // notice. guildMotd() already hides it when the reader muted or
+    // blocked whoever set it, so that case reads as "none set".
+    if(typeof social.guildMotd!=="function")throw Error("guild_motd_unavailable");
+    const motd=await social.guildMotd(p.accountId);
+    if(everyone.get(ws)!==p)return true;
+    if(motd)send(ws,{type:"guild_motd_event",name:motd.name,text:motd.text,by:motd.by,at:motd.at});
+    else send(ws,{type:"social_notice",notice:"Your guild has no message of the day yet. Officers can set one with /motd your message."});
+    return true;
+   }
    if(msg.type==="social_guild_chat"){
     const content=sanitizeMessage(msg.text);
     if(!content)throw Error("invalid_chat");
@@ -104,10 +115,22 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
      :"No longer ignoring "+result.handle+"."});
     return true;
    }
-   await social.mutate(p.accountId,action,msg);
+   const result=await social.mutate(p.accountId,action,msg);
    if(onMutate)onMutate(p,action);
    await snapshot(ws,p);
-   send(ws,{type:"social_notice",notice:"Social records updated."});
+   if(action==="guild_motd"&&result){
+    send(ws,{type:"social_notice",notice:result.motd?"Guild message of the day updated.":"Guild message of the day cleared."});
+    // Tell online guildmates now (login shows it to the rest). Same
+    // recipient-side mute/block filter as guild chat; names + text
+    // only, never account ids or coordinates.
+    const recipients=await social.guildRecipients(p.accountId).catch(()=>[]);
+    for(const id of recipients){
+     if(id===p.accountId)continue;
+     const entry=online(id);
+     if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))
+      send(entry[0],{type:"guild_motd_event",text:result.motd,by:result.motd_by,at:result.motd_at});
+    }
+   }else send(ws,{type:"social_notice",notice:"Social records updated."});
   }catch(e){error(ws,/^(social_|guild_|mail_|invalid_chat$|invalid_mail$|chat_cooldown$|chat_duplicate$)/.test(e.message)?e.message:"social_storage_unavailable")}
   finally{p.socialBusy=false}
   return true;
@@ -122,7 +145,15 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  }
  // Login/logout hooks for mail delivery + guild presence broadcast;
  // fire-and-forget from world_presence, never block join/close on them.
- const presenceJoin=(ws,p)=>{if(p.socialEnabled)void mailPresence.onJoin(ws,p).catch(()=>{})};
+ const presenceJoin=(ws,p)=>{
+  if(!p.socialEnabled)return;
+  void mailPresence.onJoin(ws,p).catch(()=>{});
+  // Classic MOTD on login, fire-and-forget like mail/presence. Silent
+  // when guildless, unset, or the setter is muted/blocked by this peer.
+  if(typeof social?.guildMotd==="function")void social.guildMotd(p.accountId).then(motd=>{
+   if(motd&&everyone.get(ws)===p)send(ws,{type:"guild_motd_event",name:motd.name,text:motd.text,by:motd.by,at:motd.at,login:true});
+  }).catch(()=>{});
+ };
  const presenceLeave=p=>{void mailPresence.onLeave(p).catch(()=>{})};
  return {handle,snapshot,redeem,presenceJoin,presenceLeave};
 }
