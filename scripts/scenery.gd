@@ -33,6 +33,7 @@ func build(w: Node3D, important: Array) -> void:
 	_storm()
 	_tower_yard()
 	_willowmere_batch2()  # before organic scatter: groves avoid it
+	_willowmere_batch3()  # gaps batch2/story left; groves avoid it too
 	_vfx_placement()  # remembered before far scatter
 	_far_reaches()
 	_willowmere_story()
@@ -1516,6 +1517,53 @@ func _willowmere_batch2() -> void:
 			# walk-through stays open (gate is swung open).
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.7, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
+## Willowmere batch 3 kit (art/models/willowmere_batch3,
+## docs/WILLOWMERE_BATCH3.md): Reedmarsh dusk dressing placed in
+## the gaps the story set (north strip) and batch 2 (pond shores)
+## left, replace/merge with no stacking: frog rain barrels and
+## owl letter perch on the west south strip, chalk hand board and
+## turtle shell shelter at the west thresholds, moss bell chimes
+## and tea trolley mid-marsh, sorting table / mirror stones /
+## Chorling open ring along the south strip, berry pie stand and
+## ear ring post on the east bank, dusk ferry lantern mast on the
+## west pond south shore. Roads (z~-33..-36, cross x~134-140),
+## waystone (135,-37.8), Sunken Hollow door (150,-41), every
+## Reedmarsh creature spawn, story/batch2 props, pond water and
+## camera line kept clear. Colliders on landmarks only; Chorling
+## open ring feet only, walk-through open, never caged. Kit
+## landmarks cull at 58 m, shared vertex-colour material, shadow
+## off, no new lights: 12 draw calls only near Reedmarsh.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const WILLOWMERE_BATCH3_PLAN := [
+	["turtle_tide_letter_sorting_table", 144.0, -7.5, 1.15, -0.1, 0.9],
+	["frog_rain_barrel_choir", 117.0, -5.5, 1.15, 0.1, 0.0],
+	["chalk_hand_waystone_board", 112.5, -30.8, 1.15, 0.15, 0.9],
+	["ear_ring_listening_post", 167.0, -29.5, 1.15, -0.1, 0.9],
+	["moss_bell_chime_stand", 133.0, -29.0, 1.15, 0.0, 0.9],
+	["chorling_dusk_open_ring", 161.0, -5.0, 1.15, 0.1, -1.0],
+	["three_reflections_mirror_stones", 149.0, -10.5, 1.2, 0.0, 0.0],
+	["dusk_ferry_lantern_mast", 124.5, -20.5, 1.15, -0.1, 0.0],
+	["owl_letter_perch_stand", 112.0, -10.5, 1.15, 0.1, 0.9],
+	["willow_lily_tea_trolley", 138.5, -20.0, 1.15, -0.15, 0.9],
+	["marsh_berry_pie_stand", 167.0, -20.0, 1.15, 0.1, 0.9],
+	["turtle_shell_rain_shelter", 112.5, -39.5, 1.15, 0.2, 0.9],
+]
+
+func _willowmere_batch3() -> void:
+	for row in WILLOWMERE_BATCH3_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("willowmere_batch3/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Open ring: colliders on the feet only; the
+			# walk-through stays open (never caged).
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 0.95, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
 ## VFX kit (art/models/vfx, docs/VFX_KIT.md) anchors, placed #243 and

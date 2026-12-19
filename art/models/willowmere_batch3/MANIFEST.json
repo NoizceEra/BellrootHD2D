@@ -1,0 +1,271 @@
+{
+  "kit": "willowmere_batch3",
+  "generator": "tools/build_willowmere_batch3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "turtle_tide_letter_sorting_table",
+      "tris": 604,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.247,
+        1.912,
+        2.23
+      ],
+      "aabb_min_godot": [
+        -1.576,
+        0.0,
+        -1.1
+      ],
+      "bytes": 31104,
+      "description": "Turtle tide-letter sorting table: pigeonhole table with blank tide-letters, tide bottles, satchel, turtle sorter and a lit lantern",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 62972
+    },
+    {
+      "id": "frog_rain_barrel_choir",
+      "tris": 756,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.113,
+        2.41,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.526,
+        0.0,
+        -1.1
+      ],
+      "bytes": 39576,
+      "description": "Frog rain barrel choir: three rain barrels under a willow gutter, frogs singing on the rims, a drip falling and a lit lantern",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 80408
+    },
+    {
+      "id": "chalk_hand_waystone_board",
+      "tris": 528,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.258,
+        2.219,
+        2.037
+      ],
+      "aabb_min_godot": [
+        -1.587,
+        0.0,
+        -1.05
+      ],
+      "bytes": 26088,
+      "description": "Chalk hand waystone board: dark board bearing a cream chalk hand (Hollow Hand mark), chalk bucket and a lit lantern",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 52468
+    },
+    {
+      "id": "ear_ring_listening_post",
+      "tris": 658,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.191,
+        2.732,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.52,
+        0.0,
+        -1.1
+      ],
+      "bytes": 36468,
+      "description": "Ear ring listening post: brass ring of ears (Court of Listeners seal motif) over a listening bench, letter box and a lit lantern",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 74452
+    },
+    {
+      "id": "moss_bell_chime_stand",
+      "tris": 816,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.219,
+        2.42,
+        2.208
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 44976,
+      "description": "Moss bell chime stand: A-frame with three small Quiet Chorus moss bells, frog and turtle listeners and a lit lantern",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 92120
+    },
+    {
+      "id": "chorling_dusk_open_ring",
+      "tris": 712,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.233,
+        2.6,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.617,
+        0.0,
+        -1.1
+      ],
+      "bytes": 37512,
+      "description": "Chorling dusk open ring: open reed ring with light dots over a cushion nest (open, never caged), berry and water dishes and twin lit lanterns",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 76100
+    },
+    {
+      "id": "three_reflections_mirror_stones",
+      "tris": 728,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.377,
+        1.282,
+        2.321
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.24
+      ],
+      "bytes": 39648,
+      "description": "Three Reflections mirror stones: three mirror pools reflecting the light around a centre stone with a small Quiet Chorus moss bell, frog and turtle",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 81224
+    },
+    {
+      "id": "dusk_ferry_lantern_mast",
+      "tris": 592,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.444,
+        2.55,
+        2.208
+      ],
+      "aabb_min_godot": [
+        -1.819,
+        0.0,
+        -1.1
+      ],
+      "bytes": 32112,
+      "description": "Dusk ferry lantern mast: dock and little ferry boat with a turtle ferryman, tall mast with a big lit lantern ending the day on a light",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 65080
+    },
+    {
+      "id": "owl_letter_perch_stand",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.148,
+        3.117,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.477,
+        0.0,
+        -1.1
+      ],
+      "bytes": 28656,
+      "description": "Owl letter perch stand: owl messenger with a blank letter on a willow branch over a letter box and a lit lantern",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 58228
+    },
+    {
+      "id": "willow_lily_tea_trolley",
+      "tris": 760,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.251,
+        2.081,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.526,
+        0.0,
+        -1.1
+      ],
+      "bytes": 39240,
+      "description": "Willow lily tea trolley: wheeled tea cart with lily canopy, steaming kettle, three cups, hanging lit lantern and a frog customer",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 80260
+    },
+    {
+      "id": "marsh_berry_pie_stand",
+      "tris": 772,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.269,
+        2.258,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 40032,
+      "description": "Marsh berry pie stand: striped awning over three berry pies, berry crate, blank sign, frog baker and a lit lantern",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 81384
+    },
+    {
+      "id": "turtle_shell_rain_shelter",
+      "tris": 556,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch3Vertex"
+      ],
+      "size_m": [
+        3.345,
+        1.801,
+        2.508
+      ],
+      "aabb_min_godot": [
+        -1.62,
+        -0.0,
+        -1.188
+      ],
+      "bytes": 30228,
+      "description": "Turtle shell rain shelter: open-front mossy shell shelter with cushions at its mouth, rain gutter and barrel, frog guest and a lit lantern",
+      "kit": "willowmere_batch3",
+      "bytes_before_purify": 61372
+    }
+  ]
+}
