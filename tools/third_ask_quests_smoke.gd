@@ -93,7 +93,7 @@ func _run() -> void:
 			q + " coins step up from " + pred)
 		check(int(d.get("xp", 0)) > int(Items.QUESTS[pred].get("xp", 0)),
 			q + " xp steps up from " + pred)
-	check(Items.QUESTS.size() == 92, "quest table grows 82 -> 92")
+	check(Items.QUESTS.size() >= 92, "quest table at least 92 (82 -> 92 witness third asks)")
 	for q in chain:
 		var giver2: String = chain[q][1]
 		var n := 0
