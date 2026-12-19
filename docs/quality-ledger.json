@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 45792,
-  "kit_avg_tris_max": 907,
-  "kit_glb_count_min": 701,
-  "smoke_file_count_min": 469,
-  "total_glb_count_min": 1258
+  "kit_avg_bytes_max": 45418,
+  "kit_avg_tris_max": 901,
+  "kit_glb_count_min": 725,
+  "smoke_file_count_min": 473,
+  "total_glb_count_min": 1282
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -565,6 +565,13 @@
    "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared, then systems",
    "metrics": "ratchet holds, 701 kit avg 44.7KB/907 tris, 1258 GLBs, colour 0, placement 100%",
    "wave": "qa/group-primitive-cull-0315 + qa/save-continue-depth-0315 (Ember cover)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry 03:00: weeping_roots_batch4 (#341, 12 props avg 759 tris, packed -51.1%) + rimeshelf_batch4 (#337, 12 props avg 685 tris, packed -50.7%), both placed, placement 100% held; lean kits pulled kit avg 44.7KB/907 -> 44.4KB/901 tris. Draw-call weakest addressed in parallel by opt #332 (joined gatherables/town props).",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 desktop budget; #332 landed, re-measure owed), then systems ~77%/120%, then placement 100%",
+   "metrics": "725 kit GLBs, 0 colour failures, avg 44.4KB/901 tris, 1282 total GLBs, 473 smoke files",
+   "wave": "foundry 03:00 weeping-roots-batch-4 + rimeshelf-batch-4"
   }
  ],
  "main_at_seed": "cba07ca",
