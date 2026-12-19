@@ -1,0 +1,259 @@
+{
+  "kit": "fogwood_batch3",
+  "generator": "tools/build_fogwood_batch3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "moss_bell_arch",
+      "tris": 964,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.082,
+        2.58,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.524,
+        0.0,
+        -1.05
+      ],
+      "bytes": 49940,
+      "description": "Moss bell arch: mossy root arch hung with three small moss-capped bells (Quiet Chorus hint only, no cabal member or seal), mist ribbons, stepping stones, mushrooms, puddle and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "frog_choir_stones",
+      "tris": 1040,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.086,
+        1.31,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.567,
+        0.0,
+        -1.1
+      ],
+      "bytes": 62400,
+      "description": "Frog choir stones: three chain-of-whispers frogs on mossy stones in a still pond with lily pads and buds, reeds, mushroom and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "fog_lantern_buoy_post",
+      "tris": 752,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        2.983,
+        2.216,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.497,
+        0.0,
+        -1.05
+      ],
+      "bytes": 41108,
+      "description": "Fog lantern buoy post: mossy post with hanging lit lantern over pond water, red-and-cream buoy ring with a frog lookout, mist ribbons, reeds and mushroom",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "hollow_log_reading_nook",
+      "tris": 632,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.104,
+        2.16,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.53,
+        0.0,
+        -1.1
+      ],
+      "bytes": 31628,
+      "description": "Hollow log reading nook: moss-roofed hollow log opening with cushion seat, open book and book stack, roots, mushrooms, puddle and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "spore_glow_cluster",
+      "tris": 956,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.057,
+        1.395,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.499,
+        0.0,
+        -1.05
+      ],
+      "bytes": 54932,
+      "description": "Spore glow cluster: glowing teal spore mushrooms around a mossy rock with drifting spores, a frog, mist ribbons, puddle and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "mist_curtain_frame",
+      "tris": 936,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.162,
+        2.4,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.564,
+        0.0,
+        -1.05
+      ],
+      "bytes": 51212,
+      "description": "Mist curtain frame: mossy timber frame hung with parted pale mist ribbons and dew drops, small moss bell, a frog, mushrooms, puddles and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "dew_web_gate",
+      "tris": 856,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.092,
+        2.179,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.533,
+        0.0,
+        -1.05
+      ],
+      "bytes": 44132,
+      "description": "Dew web gate: open wooden gate leaves under a dew-beaded web catching warm light, mossy posts, mushrooms, puddle, ferns and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "toadstool_tea_table",
+      "tris": 896,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.019,
+        1.48,
+        2.143
+      ],
+      "aabb_min_godot": [
+        -1.519,
+        0.0,
+        -1.093
+      ],
+      "bytes": 48212,
+      "description": "Toadstool tea table: red toadstool table with teapot and cups, toadstool stools with a frog guest, mushrooms, puddle and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "whisper_reed_cluster",
+      "tris": 1020,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.028,
+        2.11,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.508,
+        0.0,
+        -1.1
+      ],
+      "bytes": 58800,
+      "description": "Whisper reed cluster: tall reeds with coloured tips over pond water, two frogs on lily pads, rising whisper motes, mist ribbons, mushroom and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "old_signpost_moss",
+      "tris": 708,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        2.949,
+        2.475,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.51,
+        0.0,
+        -1.05
+      ],
+      "bytes": 36884,
+      "description": "Old signpost moss: mossy signpost with three blank arrow boards under a toadstool cap, small moss bell, stepping stones, mushrooms, puddle and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "puddle_mirror_basin",
+      "tris": 776,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        3.023,
+        1.36,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.524,
+        0.0,
+        -1.05
+      ],
+      "bytes": 42572,
+      "description": "Puddle mirror basin: stone basin of still mirror water with reflected light glints and moss between stones, frog on the rim, reeds, mushroom, puddle and lit lantern",
+      "kit": "fogwood_batch3"
+    },
+    {
+      "id": "chorling_fog_perch",
+      "tris": 994,
+      "meshes": 1,
+      "materials": [
+        "FogwoodBatch3Vertex"
+      ],
+      "size_m": [
+        2.997,
+        2.5,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.498,
+        0.0,
+        -1.1
+      ],
+      "bytes": 53712,
+      "description": "Chorling fog perch: open willow arch with open perch bar and nest bowl with warm song-light for Chorlings (never caged, no door, no bars), mist ribbons, frog, mushroom, puddle and lit lantern",
+      "kit": "fogwood_batch3"
+    }
+  ]
+}
