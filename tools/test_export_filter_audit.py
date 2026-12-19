@@ -39,6 +39,10 @@ class ExportFilterAudit(unittest.TestCase):
         audit_mod.ESSENTIAL_VFX = ("fire/fireball",)
         self._raw_allowlist = audit_mod.RAW_LOAD_ALLOWLIST
         audit_mod.RAW_LOAD_ALLOWLIST = {}
+        self._raw_buffer_allowlist = audit_mod.RAW_BUFFER_ALLOWLIST
+        audit_mod.RAW_BUFFER_ALLOWLIST = {}
+        self._raw_buffer_guards = audit_mod.RAW_BUFFER_GUARDS
+        audit_mod.RAW_BUFFER_GUARDS = {}
         self._dead_excluded = audit_mod.DEAD_EXCLUDED
         audit_mod.DEAD_EXCLUDED = ()
         self._required_includes = audit_mod.REQUIRED_INCLUDES
@@ -48,6 +52,8 @@ class ExportFilterAudit(unittest.TestCase):
     def tearDown(self):
         audit_mod.ESSENTIAL_VFX = self._essential
         audit_mod.RAW_LOAD_ALLOWLIST = self._raw_allowlist
+        audit_mod.RAW_BUFFER_ALLOWLIST = self._raw_buffer_allowlist
+        audit_mod.RAW_BUFFER_GUARDS = self._raw_buffer_guards
         audit_mod.DEAD_EXCLUDED = self._dead_excluded
         audit_mod.REQUIRED_INCLUDES = self._required_includes
         self.tmp.cleanup()
@@ -286,6 +292,58 @@ class ExportFilterAudit(unittest.TestCase):
         result = audit_mod.audit(self.root)
         self.assertEqual(result["problems"], [])
         self.assertEqual(result["raw_loads"]["calls"], 0)
+
+    _BUFFER_SITE = (
+        'var img = Image.new()\n'
+        'img.load_png_from_buffer('
+        'FileAccess.get_file_as_bytes(path))\n')
+
+    def test_raw_buffer_at_allowance_passes(self):
+        audit_mod.RAW_BUFFER_ALLOWLIST = {"scripts/look.gd": 2}
+        audit_mod.RAW_BUFFER_GUARDS = {
+            "scripts/look.gd": (
+                'FIELD_OPTIONAL := "res://bellroot_optional/field/"',
+                'not OS.has_feature("web")')}
+        _write(self.root, "scripts/look.gd", (
+            'const FIELD_OPTIONAL := '
+            '"res://bellroot_optional/field/"\n'
+            'var native = not OS.has_feature("web")\n'
+            + self._BUFFER_SITE).encode())
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["raw_buffers"]["calls"], 2)
+        self.assertEqual(result["raw_buffers"]["allowance"], 2)
+
+    def test_new_raw_buffer_load_fails(self):
+        _write(self.root, "scripts/new.gd",
+               self._BUFFER_SITE.encode())
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("scripts/new.gd has 2 raw-buffer"
+                            in p for p in result["problems"]))
+
+    def test_lone_get_file_as_bytes_fails(self):
+        _write(self.root, "scripts/new.gd",
+               b'var b = FileAccess.get_file_as_bytes(path)\n')
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("scripts/new.gd has 1 raw-buffer"
+                            in p for p in result["problems"]))
+
+    def test_stale_raw_buffer_allowance_fails(self):
+        audit_mod.RAW_BUFFER_ALLOWLIST = {"scripts/gone.gd": 2}
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("RAW_BUFFER_ALLOWLIST" in p
+                            and "ratchets down" in p
+                            for p in result["problems"]))
+
+    def test_raw_buffer_guard_dropped_fails(self):
+        audit_mod.RAW_BUFFER_ALLOWLIST = {"scripts/look.gd": 2}
+        audit_mod.RAW_BUFFER_GUARDS = {
+            "scripts/look.gd": ('not OS.has_feature("web")',)}
+        _write(self.root, "scripts/look.gd",
+               self._BUFFER_SITE.encode())
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("guard" in p and "is gone" in p
+                            for p in result["problems"]))
 
     def test_excluded_png_needs_no_sidecar(self):
         _write(self.root, "art/vfx/fire/brazier/extra.png")

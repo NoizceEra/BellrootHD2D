@@ -246,11 +246,21 @@ early; merge on green (selftest 0 failures); delete merged branches.
   owl_archivist_festival guarded. Census guards extended:
   shipped art/heroes sheet named in no script/content JSON fails;
   REQUIRED_INCLUDES fails if content/vfx JSON or OFL.txt include
-  drops/matches nothing (web-only silent break). Next QA:
-  raw-buffer load census (look.gd/pixelfx.gd optional-pack
-  load_png_from_buffer sites) / non-importable class allowlist
-  (OGV/JSON/.res) / Fogwood draw-call re-measure (ledger seed
-  1042 vs 400, never re-measured).
+  drops/matches nothing (web-only silent break). Raw-buffer
+  census closed (QA 2026-12-18): only 2 load_png_from_buffer
+  sites in scripts/ (look.gd wardrobe, pixelfx.gd ambient VFX),
+  both reading runtime-mounted optional packs under
+  res://bellroot_optional/ (raw PNGs in downloaded .pck, no
+  imported resource; look.gd regional sheets native-only behind
+  not OS.has_feature("web"), ResourceLoader on web) -- web-safe
+  by design, graceful absence unmounted. RAW_BUFFER_ALLOWLIST
+  shrink-only census (4 tokens/2 files) + guard invariants in
+  export_filter_audit fail any new raw-buffer load, optional
+  prefix leaving bellroot_optional/, or native-only gate drop.
+  Next QA: non-importable class allowlist (OGV 1x2.90MB live
+  lebellia_arrival + .res 5x339KB baked, both unguarded;
+  content JSON pattern-only) / Fogwood draw-call re-measure
+  (ledger seed 1042 vs 400, never re-measured).
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
