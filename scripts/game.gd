@@ -2462,6 +2462,8 @@ func quest_info() -> Array:
 		return ["Homecoming", "Return to Elder Wren", villager.position]
 	if not f.talked:
 		return ["The Stopped Wheel", "Talk to Elder Wren", villager.position]
+	var parcel_objective:Array=preload("res://scripts/prologue_parcel.gd").objective(f)
+	if not parcel_objective.is_empty():return parcel_objective
 	if f.kills < 4:
 		return ["Into the Boughs", "Calm restless creatures  %d/4" % f.kills, Vector3(15, 0, 0)]
 	if not f.rain_bell:
@@ -2567,6 +2569,8 @@ func nearby_prompt() -> String:
 	if festival_prompt!="":return festival_prompt
 	var garden_prompt:String=preload("res://scripts/hamlet_gardens.gd").prompt(self)
 	if garden_prompt!="":return garden_prompt
+	var parcel_prompt:String=preload("res://scripts/prologue_parcel.gd").prompt(self)
+	if parcel_prompt!="":return parcel_prompt
 	var pebble_prompt:String=preload("res://scripts/pebble_return.gd").prompt(self)
 	if pebble_prompt!="":return pebble_prompt
 	var fogwood_prompt:String=preload("res://scripts/fogwood_clues.gd").prompt(self)
@@ -2806,6 +2810,7 @@ func interact() -> void:
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
+	if preload("res://scripts/prologue_parcel.gd").interact(self):return
 	if preload("res://scripts/pebble_return.gd").interact(self):return
 	if preload("res://scripts/fogwood_clues.gd").interact(self):return
 	if preload("res://scripts/guardian_shrines.gd").interact(self):return
