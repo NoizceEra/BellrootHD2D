@@ -4,9 +4,10 @@
 representing spell/bell effects, for placement and animation reference
 (scale/rotate/fade/loop in engine; no baked animation). Built by the
 Bellroot Asset Foundry (autonomous asset cycle, owner-approved
-2026-12-17). Placement in `scripts/scenery.gd` is pending the foundry
-coordinator (this kit ships unplaced; no scenery edits in this change).
-Not owner art approval.
+2026-12-17). Placed as ambient anchors in `scripts/scenery.gd`
+(`VFX_PLAN`, #243) and animated by `scripts/vfx_anchor_motion.gd`
+(slow Y spin / lantern sway / base pulse, reduced-motion and
+64 m range gated). Not owner art approval.
 
 ## Lore / use served
 - Bell effects: `bell_chime_rings` (chime), `rain_bell_splash`,

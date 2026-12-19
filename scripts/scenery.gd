@@ -1169,12 +1169,16 @@ func _willowmere_batch2() -> void:
 				world._collider(at + Vector3(side * 1.7, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
-## VFX kit (art/models/vfx, docs/VFX_KIT.md) placement, foundry 21:00 wave.
-## Last unplaced kit: placement 545/557 -> 557/557 (fogwood_batch3 placed
-## by Ember #242). Effect proxies are non-physical ambient anchors at
-## thematic shrine/region spots, no colliders, via landmark(): 58 m
-## visibility cull + shadow off + shared vertex-colour material, no new
-## lights (draw-call ratchet: 12 draws only within 58 m of each prop).
+## VFX kit (art/models/vfx, docs/VFX_KIT.md) anchors, placed #243 and
+## animated by scripts/vfx_anchor_motion.gd (slow Y spin for the
+## spirals/rings, lantern sway, base-anchored pulse; reduced-motion
+## and 64 m range gated, transform-only). Effect proxies are
+## non-physical ambient anchors at thematic shrine/region spots, no
+## colliders, via landmark(): 58 m visibility cull + shadow off +
+## shared vertex-colour material, no new lights (draw-call ratchet:
+## 12 draws only within 58 m of each prop). Ember swirl sits SE of
+## the Emberdeep forge heart (was exactly on it); lantern halo in
+## the Chimecross north garden (was on the river line x~8).
 ## Rows: [kind, x, z, scale, yaw, block (0 = none)].
 const VFX_PLAN := [
 	["bell_chime_rings", -13.0, 14.0, 1.2, 0.0, 0.0],
@@ -1182,13 +1186,13 @@ const VFX_PLAN := [
 	["frost_peal_burst", -8.0, -47.0, 1.2, 0.0, 0.0],
 	["thunder_toll_arc", 92.0, -38.0, 1.2, -0.1, 0.0],
 	["moss_spore_puff", 11.0, -43.5, 1.15, 0.2, 0.0],
-	["ember_spark_swirl", 186.0, 14.0, 1.15, 0.0, 0.0],
+	["ember_spark_swirl", 189.0, 10.5, 1.15, 0.0, 0.0],
 	["dew_mist_curl", 131.0, -11.0, 1.15, -0.15, 0.0],
 	["leaf_gust_spiral", 30.0, 16.0, 1.15, 0.1, 0.0],
 	["starfall_glimmer", 252.0, -24.0, 1.2, 0.0, 0.0],
 	["root_growth_burst", 16.0, 42.0, 1.15, -0.2, 0.0],
 	["tide_foam_ring", 190.0, -22.0, 1.15, 0.15, 0.0],
-	["lantern_glow_halo", 8.0, -12.0, 1.15, 0.0, 0.0],
+	["lantern_glow_halo", 4.0, -13.0, 1.15, 0.0, 0.0],
 ]
 
 func _place_plan(kit: String, plan: Array) -> void:
@@ -1204,7 +1208,15 @@ func _place_plan(kit: String, plan: Array) -> void:
 					Vector3(0.6, 1, 0.9))
 
 func _vfx_placement() -> void:
-	_place_plan("vfx", VFX_PLAN)
+	const Motion := preload("res://scripts/vfx_anchor_motion.gd")
+	for i in VFX_PLAN.size():
+		var row: Array = VFX_PLAN[i]
+		var at := Vector3(row[1], 0, row[2])
+		var anchor := landmark("vfx/" + row[0], at, row[3], row[4], 0.0)
+		anchor.name = "VFX_" + row[0]
+		anchor.set_meta("vfx_anchor", row[0])
+		Motion.attach(anchor, world, row[0], i, Lite.on())
+		_remember(at)
 
 
 ## Each far zone is dressed from its own list of trees, plants and lights.

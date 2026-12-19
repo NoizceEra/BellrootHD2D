@@ -50,7 +50,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: vfx only (fogwood_batch3 placed).
+- Placement queue: empty (vfx placed #243, animated 22:53 wave).
   (open_sky_bridge #129 placed at Great Plains bridgehead;
   willowmere_batch2 #230 placed in Reedmarsh south marsh).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
@@ -125,10 +125,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   roads/pond/wave1/wave2 clear, feet-only arch colliders,
   no new lights; smoke 573/0).
   Kit audit 2026-12-18: 545/557 props placed (98%, after
-  willowmere_batch2 #238 + fogwood_batch3).
-  Remaining unplaced kits (12 each): vfx.
-  Next placement: vfx (effect proxies, docs/VFX_KIT.md —
-  anchor/animate, not frozen scenery),
+  willowmere_batch2 #238 + fogwood_batch3); vfx placed #243
+  (557/557 then; ledger now 593 kit GLBs, placement 100%).
+  Next placement: vfx anchor/animate (not frozen scenery),
   alternating interior audit (Inside 83/83).
   Placement/perf 2026-12-18 21:22: settlement attach families
   (town_daily_life/hamlet_gardens/regional_festivals/
@@ -158,6 +157,22 @@ early; merge on green (selftest 0 failures); delete merged branches.
   15-21 meshes/region std, census floor 82->83. Next: vfx kit
   anchor/animate (only unplaced kit, 12/12) alternating interior
   audit; Cloudgrove six landed b3 (#257), thinnest re-audit due.
+  CLAIM 2026-12-18 22:53 placement: vfx anchor motion (12 placed
+  #243, static) — slow Y spin + base pulse driver, reduced-motion
+  + range gated; scenery.gd VFX rows + new driver + smoke.
+  Placement/perf 2026-12-18 22:53: all 12 vfx anchors animated via
+  scripts/vfx_anchor_motion.gd (spin 0.10-0.35 rad/s, lantern sway,
+  +-3.5% base pulse; reduced-motion reset, frozen past 64m, Lite
+  tick 0.125s; transform-only, no new draws/lights). Anchor fixes:
+  ember swirl off forge heart -> (189,10.5), lantern halo off
+  river -> (4,-13). Interior thin-room re-audit same wave (PLAN
+  GLB census, 140 instances/51 rooms): no 1-GLB rooms remain;
+  thinnest = 2 GLBs x27 (lodges 6, Lebellia civic b2 6, Willowmere
+  6, hinterland 6, Cloudgrove perch/kitefen/zephyr); observatory +
+  posthouse 0 PLAN GLBs (record/furniture only). Next interior
+  slice: observatory/posthouse/perch/kitefen/zephyr +2 second
+  instances each via thin_room_interior_props.gd; then lodges
+  batch. Inside stays 83/83.
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
