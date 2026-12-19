@@ -9,6 +9,7 @@ const {board:caravanBoard}=require("./world_lw_caravan");
 const {festivalAt}=require("./world_lw_festival");
 const {createFestivalTrail}=require("./world_lw_festival_activity");
 const {createBossBridge}=require("./world_lw_boss_bridge");
+const {defeatEligible,nearDefeat}=require("./world_progression");
 function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns,festivalEnabled=false,festivalRepository=null,bossClaimRepository=null,bossEnabled=false,caravanBoardingEnabled=false}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
  const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
@@ -45,11 +46,23 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   const enemyPeers=new Map();
   const enc=createWorldEncounter({peers:enemyPeers,clock,tacticCooldowns,chorlingCooldowns,config:{id,name,art,map,home:safe(x,z),hp,...BEHAVIOURS[id]},
    send:(ws,m)=>send(ws,{...m,type:"living_"+m.type,enemy_id:id}),
-   onDefeat:async(cs,rev)=>{
+   onDefeat:async(cs,rev,enemyId,defeat)=>{
     const bucket=Math.floor(clock()/GATHER_MS),payouts=[],reward=BEHAVIOURS[id].reward||{xp:12,coins:2,item:"root_fibre"};
+    // Proximity + recency gate (owner mandate 2026-12-18, same rule as
+    // awardDefeat): snapshot positions synchronously; only recent nearby
+    // contributors collect, and their nearby party members (max 4) share.
+    // One hit then AFK in the leash, or leaving before the kill, pays nothing.
+    const snap=new Map([...enemyPeers].map(([ws,p])=>[ws,{x:p.x,z:p.z,partyId:p.partyId||null}]));
+    const anchors=new Set(),eligible=new Set();
     for(const [ws,p]of enemyPeers){
-     const c=cs.get(p.id);
+     const c=cs.get(p.id),s=snap.get(ws);
      if(!c||c.characterId!==(p.characterId||null)||c.accountId!==(p.accountId||null)||!active(p))continue;
+     if(!defeatEligible(c,s.x,s.z,defeat))continue;
+     eligible.add(ws);if(s.partyId)anchors.add(s.partyId);
+    }
+    for(const [ws,p]of enemyPeers){
+     const s=snap.get(ws);
+     if(!eligible.has(ws)&&!(s.partyId&&anchors.has(s.partyId)&&active(p)&&nearDefeat(s.x,s.z,defeat)))continue;
      payouts.push(onReward(ws,p,{source:id,key:"mob:"+map+":"+id+":"+bucket,xp:reward.xp,coins:reward.coins,item:reward.item,quest:reward.quest}));
     }
     await Promise.allSettled(payouts);
