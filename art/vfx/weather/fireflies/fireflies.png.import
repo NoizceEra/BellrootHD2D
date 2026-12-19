@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://h5ym22gncaew"
-path="res://.godot/imported/fireflies.png-b365702beec7a1a506038e77f6f2e7cd.ctex"
+path.s3tc="res://.godot/imported/fireflies.png-b365702beec7a1a506038e77f6f2e7cd.s3tc.ctex"
+path.etc2="res://.godot/imported/fireflies.png-b365702beec7a1a506038e77f6f2e7cd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/vfx/weather/fireflies/fireflies.png"
-dest_files=["res://.godot/imported/fireflies.png-b365702beec7a1a506038e77f6f2e7cd.ctex"]
+dest_files=["res://.godot/imported/fireflies.png-b365702beec7a1a506038e77f6f2e7cd.s3tc.ctex", "res://.godot/imported/fireflies.png-b365702beec7a1a506038e77f6f2e7cd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

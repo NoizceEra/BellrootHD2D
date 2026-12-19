@@ -1127,3 +1127,17 @@ colour 0, placement 100%.
 Next cover: other-ArrayMesh in-frustum family, chain cover for
 wayside/frontier voices, duel request, MP two-browser after
 [deploy]; apply schema 012/013/014 in prod.
+
+## Opt weather-sheet VRAM compression 2026-12-19 (opt/wave-0545)
+Colour+optimization lane. Four ambient weather sheets
+(god-rays/fireflies/falling-leaves/fog, 4160-4800x4320) were
+lossless-imported at 68.6-79.1 MiB resident each for a 320x180
+additive overlay; now compress/mode=2 (DXT5/ETC2, 17.1-19.8 MiB,
+same resolution). Orchard --shot texMB 408.8->340.2, draws/prims
+identical, screenshot unchanged; roots (rain) unchanged. Web
+unaffected (export-excluded, optional packs). Colour audit
+66 kits/773/0, vertex smoke 397/0 incl. orchard_boughs_batch4 +
+great_plains_batch2, draw smoke 338/0, weather_texture_budget
+20/0. Smoke floor 503->504.
+Next opt: combat VFX sheets after alpha-cut edge check,
+capital/cloudgrove citizen sprites, orchard texture census.
