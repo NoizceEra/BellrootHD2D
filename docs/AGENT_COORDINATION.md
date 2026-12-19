@@ -145,6 +145,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   CLAIM 2026-12-18 21:52 placement: smithy + bramble/sky/fen
   rootways +2 second-instance area props each (thin-room file);
   Cloudgrove six claimed by assets cloudgrove_b3, untouched.
+  Placement/perf 2026-12-18 21:52: smithy (bell mould rack +
+  polishing bench) and bramble/sky/fen rootways (endpoint-trade
+  pairs) enriched +2 each via scripts/thin_room_interior_props.gd;
+  Inside stays 83/83, thinnest remaining = Cloudgrove six (assets
+  b3 in flight). Next perf slice: settlement_fauna range cull
+  (15-21 meshes/region, named root, merge-safe; hinterland_
+  merchants wrappers are dead code, nothing to cull there).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
