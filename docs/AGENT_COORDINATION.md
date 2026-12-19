@@ -394,6 +394,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   lebellia_observatory + lebellia_posthouse (0 PLAN GLBs) and
   perch/kitefen/zephyr (2 each) +2 second-instance area props
   each via scripts/thin_room_interior_props.gd; no new kit.
+  Placement/perf 2026-12-18 23:22: thin-room batch 2 done —
+  observatory star chart desk + lens telescope, posthouse
+  sorting table + parcel scale counter, perch owl perch
+  cluster + open Chorling perch, kitefen sail pattern frame +
+  wind vane bench, zephyr sky chart easel + lens cradle
+  (10 second-instance props, room-streamed, +2 draws/room,
+  no new bytes/lights). Inside stays 83/83, placement
+  629/629. Next interior slice: chimecross b2 audit or
+  hinterland 2-GLB rooms; civic b3 no longer needed for
+  observatory/posthouse. Next perf: range-cull next family
+  after settlement/fauna (Fogwood = QA claim).
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit

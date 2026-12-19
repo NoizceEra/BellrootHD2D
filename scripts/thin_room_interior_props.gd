@@ -1,7 +1,17 @@
 extends RefCounted
-## Thin-room interior enrichment (placement 2026-12-18): the four
-## thinnest non-Cloudgrove rooms from the interior audit (1 bespoke
-## GLB each) get +2 second-instance area props apiece, no new kit,
+## Thin-room interior enrichment (placement 2026-12-18): batch 1
+## gave the four thinnest non-Cloudgrove rooms (1 bespoke GLB each)
+## +2 second-instance area props apiece, no new kit; batch 2 does
+## the same for the next audit tier — lebellia_observatory and
+## lebellia_posthouse (record/furniture only, no PLAN GLBs) and
+## perch/kitefen/zephyr (2 bespoke GLBs each). Vesper's observatory
+## gains a star chart desk + lens telescope, Lint's posthouse its
+## own sorting table + parcel scale counter, the Perch Inn an owl
+## perch cluster + open Chorling perch, Kitefen a sail pattern
+## frame + wind vane bench, Zephyr a sky chart easel + lens cradle.
+## Civic props hug SW/E walls like civic b2 (host disc clear);
+## Cloudgrove props take free corners/walls (beds, counter, bunk,
+## workbench, silk rack, sails, lens plinth, gather spots clear).
 ## no new bytes. Tansy's smithy reads as a bellsmith's workshop
 ## (bell mould rack east, polishing bench west, forge/kettle/
 ## anvil untouched); each rootway is dressed by its two endpoint
@@ -37,6 +47,26 @@ const PLAN := {
 	"fen_rootway": [
 		["hinterland_interiors", "moonreed_tide_thread_rack", -5.1, -1.3, PI / 2.0, 0.9, Vector3(1.3, 1, 2.1)],
 		["hinterland_interiors", "tideglass_guestbook_stand", 5.1, 0.9, -PI / 2.0, 0.9, Vector3(1.5, 1, 2.0)],
+	],
+	"lebellia_observatory": [
+		["hinterland_interiors_b2", "starweft_star_chart_desk", -5.1, 3.15, PI / 2.0, 0.9, Vector3(1.3, 1, 1.7)],
+		["cloudgrove_interiors", "zephyr_lens_telescope", 5.0, 1.7, -PI / 2.0, 0.85, Vector3(1.4, 1, 2.0)],
+	],
+	"lebellia_posthouse": [
+		["lebellia_post", "post_sorting_table", -5.0, 3.2, PI / 2.0, 0.75, Vector3(1.9, 1, 1.9)],
+		["lebellia_post", "parcel_scale_counter", 5.0, 1.7, -PI / 2.0, 0.75, Vector3(1.9, 1, 1.9)],
+	],
+	"perch": [
+		["cloudgrove_story", "owl_perch_cluster", 4.9, -3.6, 0.0, 0.8, Vector3(2.1, 1, 1.6)],
+		["cloudgrove_interiors_b2", "sky_chorling_perch_open", 5.0, 3.15, -PI / 2.0, 0.9, Vector3(1.5, 1, 2.0)],
+	],
+	"kitefen": [
+		["hinterland_interiors_b2", "aether_sail_pattern_frame", -5.1, 3.15, PI / 2.0, 0.9, Vector3(1.1, 1, 1.7)],
+		["hinterland_interiors_b2", "aether_wind_vane_bench", 5.1, 3.15, -PI / 2.0, 0.9, Vector3(1.3, 1, 1.7)],
+	],
+	"zephyr": [
+		["cloudgrove_interiors_b3", "skyhall_sky_chart_easel", -5.15, -0.6, PI / 2.0, 0.9, Vector3(1.2, 1, 1.6)],
+		["hinterland_interiors_b2", "starweft_lens_cradle", 5.15, -0.6, -PI / 2.0, 0.9, Vector3(1.1, 1, 1.6)],
 	],
 }
 
