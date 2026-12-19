@@ -3,9 +3,11 @@
 12 low-poly GLB props in `art/models/underroot_brass/` for Chapter IV
 (Underroot: Brass Archive, Lantern Vault, Hushbell, Rootside Refuge,
 Lumenwater, chalk-hand switch). Built by the Bellroot Asset Foundry
-(autonomous asset cycle, owner-approved 2026-12-17). Ships UNPLACED:
-placement in `scripts/scenery.gd` is the foundry coordinator's
-serialized step (no scenery edits in this change). Not owner art approval.
+(autonomous asset cycle, owner-approved 2026-12-17). PLACED 2026-12-18 (Ember placement lane) via
+`scripts/underroot/story_kit_props.gd` UNDERROOT_PLANS across the
+seven Chapter IV regions (archive/annex/vault/refuge/landing/
+accord/lumenwater), smoke `tools/underroot_brass_placement_smoke.gd`
+303/0. Not owner art approval.
 
 ## Lore / use served
 - Brass Archive: `brass_archive_core_cradle` (plain unmarked brass core

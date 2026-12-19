@@ -19,10 +19,22 @@ const UNDERROOT_PLANS := {
 	"underroot_landing": [
 		["underroot_story", "chorling_warm_note_perch", -8.0, -7.8, 0.15, 1.15, 0.0],
 		["underroot_story", "cream_gold_flower_planter", -8.0, 7.8, -0.2, 1.1, 0.0],
+		# Underroot Brass kit (art/models/underroot_brass,
+		# docs/UNDERROOT_BRASS_KIT.md) spread across its Chapter IV
+		# regions below; muffled-bell post at the Landing east
+		# junction (quiet junction per kit doc; Hushbell already
+		# carries the story kit's same-named post). East port
+		# (16,0) and roads clear.
+		["underroot_brass", "hushbell_lantern_post", 16.8, -4.8, 0.0, 1.2, 0.0],
 	],
 	"underroot_refuge": [
 		# South rest stop, clear of the glowcap row (z 8.7) and service paths.
 		["underroot_story", "refuge_warm_lamp_set", 7.5, 6.6, -0.15, 1.2, 0.0],
+		# Brass kit: warm-lamp table in the south rest stop west
+		# (glowcap row z 8.7 clear), salamander machine bench east
+		# of the archive service (10,-5), clear of the east port.
+		["underroot_brass", "refuge_warm_lamp_table", -8.2, 6.8, 0.1, 1.15, 0.0],
+		["underroot_brass", "salamander_machine_bench", 15.0, -6.5, -0.1, 1.15, 0.0],
 	],
 	"underroot_hushbell": [
 		# Between the north houses (x 4.6 and 13.9, z -7.2); chalk clue south
@@ -35,6 +47,11 @@ const UNDERROOT_PLANS := {
 		# Marl (-8,-3) / Rook (8,-3); salamander bench north-east of the houses.
 		["underroot_story", "silt_accord_table", -6.5, 7.5, 0.2, 1.2, 0.0],
 		["underroot_story", "salamander_workbench", 16.0, -4.5, -0.15, 1.15, 0.8],
+		# Brass kit warm accents: cream-gold planter SW clear of
+		# the silt table (-6.5,7.5) and trade port (-7,9), open
+		# Chorling perch SE (arch feet collided, walk-through).
+		["underroot_brass", "cream_gold_flower_planter", -14.5, 5.5, 0.15, 1.1, 0.0],
+		["underroot_brass", "chorling_perch_brass_arch", 13.0, 7.5, 0.0, 1.15, -1.0],
 	],
 	"underroot_lumenwater": [
 		# North-west of the spring (0,-4); pools flank the south crossing.
@@ -67,6 +84,10 @@ const UNDERROOT_PLANS := {
 		["lumenwater_silt", "root_pipe_valve", -11.0, 10.4, 0.0, 1.15, 0.8],
 		["lumenwater_silt", "lumen_pool_rim", 9.0, 10.4, 0.0, 1.2, 1.0],
 		["lumenwater_silt", "underroot_waterwheel_small", 14.5, 10.3, 0.0, 1.15, 1.0],
+		# Brass kit glow basin at Lumenwater's east edge, clear of
+		# the jar rack (15.5,-9.3), root span (12,-2.5), enemy
+		# spot (14,-4) and east port (16,0).
+		["underroot_brass", "lumenwater_glow_basin", 16.5, -6.5, 0.0, 1.2, 0.9],
 	],
 	"underroot_archive": [
 		# Shelf west of the machine gallery pillars (x -12..12, z -7); root lift
@@ -74,10 +95,20 @@ const UNDERROOT_PLANS := {
 		# against the south wall so it stays off the road/camera line.
 		["underroot_story", "brass_archive_shelf", -16.0, -6.0, 0.1, 1.2, 0.9],
 		["underroot_story", "root_lift_platform", -12.5, 8.5, 0.0, 1.2, 1.0],
+		# Brass kit: core cradle NE of the machine gallery
+		# (pillars x -12..12, z -7; gear (0,-6.5)), chalk-hand
+		# switch panel south of the gallery row west, root pipe
+		# valve wheel SE clear of salvage (8,5) and east port.
+		["underroot_brass", "brass_archive_core_cradle", 15.5, -5.5, 0.1, 1.2, 0.0],
+		["underroot_brass", "chalk_hand_switch_panel", -9.0, -4.6, 0.0, 1.15, 0.6],
+		["underroot_brass", "root_pipe_valve_wheel", 14.5, 6.0, -0.1, 1.15, 0.0],
 	],
 	"underroot_annex": [
 		# West of the index shelves, clear of the western exit port (-16,0).
 		["underroot_story", "brass_archive_shelf", -16.5, -4.5, -0.1, 1.15, 0.9],
+		# Brass kit shelf arch in the SW index chamber, clear of
+		# the west port (-16,0) and south shelf row (z 9.2).
+		["underroot_brass", "brass_archive_shelf_arch", -16.0, 6.5, 0.0, 1.2, 0.9],
 	],
 	"underroot_vault": [
 		# Lantern arch in the north chamber between the partition walls
@@ -86,6 +117,11 @@ const UNDERROOT_PLANS := {
 		["underroot_story", "lantern_vault_cluster", 0.0, -8.5, 0.0, 1.25, -1.0],
 		["underroot_story", "refuge_warm_lamp_set", 3.0, 8.5, 0.2, 1.15, 0.0],
 		["underroot_story", "chorling_warm_note_perch", 16.0, 8.0, -0.15, 1.15, 0.0],
+		# Brass kit: lantern row SW chamber (arch feet collided,
+		# walk-through; spawn (-12,5) clear), promise plinth NE
+		# clear of custodian spawn (12,-4) and the north cluster.
+		["underroot_brass", "lantern_vault_lantern_row", -12.0, 8.5, 0.0, 1.2, -1.0],
+		["underroot_brass", "lantern_vault_promise_plinth", 12.0, -8.5, 0.0, 1.15, 0.0],
 	],
 }
 
