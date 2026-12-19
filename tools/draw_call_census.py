@@ -15,6 +15,8 @@ once. Floors raised 2026-12-18 20:45 opt wave (VineLeaves cells +
 outer-recipe halves gained range culls: visibility 63 -> 65; settlement
 attach families 65 -> 80, placement wave 2026-12-18 21:22); raise them when a wave
 extends coverage, never lower them without a ledger regression note.
+Floors raised 2026-12-18 22:00 foundry wave (StaticBatch singleton
+buckets culled in place: visibility 81 -> 82).
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -30,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 81,
+    "visibility_range_end_assignments": 82,
     "shadow_off_assignments": 106,
     "static_batch_merge_calls": 12,
 }
@@ -43,6 +45,10 @@ GUARDS = {
     "scripts/static_batch.gd": [
         "merged.visibility_range_end = 58.0",
         "merged.visibility_range_end_margin = 6.0",
+        # Singleton buckets culled in place (foundry 22:00): a lone
+        # static piece must not draw at any distance.
+        "piece.visibility_range_end = 58.0",
+        "piece.visibility_range_end_margin = 6.0",
     ],
     "scripts/scenery.gd": ["mi.visibility_range_end = 58.0"],
     "scripts/lebellia_environment.gd": ["visibility_range_end=58.0"],
