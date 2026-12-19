@@ -44,6 +44,39 @@ const UNDERROOT_PLANS := {
 		["hollow_hand", "hob_wickerby_workbench", -15.5, -9.3, 0.1, 1.15, 0.0],
 		["hollow_hand", "lamp_tender_stool_lantern", -5.0, -7.5, -0.1, 1.15, 0.0],
 		["hollow_hand", "salamander_warming_stone", 15.8, 7.0, 0.15, 1.15, 0.0],
+		# Rootside Refuge kit (art/models/rootside_refuge,
+		# docs/ROOTSIDE_REFUGE_KIT.md): Marl's furnished refuge
+		# commons in its namesake region (40x26, road z +-2.1,
+		# services x -10/0/10 z -5, glowcap rows z 8.7/9.5).
+		# Bunk + warm-lamp sconce row on the north backdrop
+		# (behind/between the service blocks, Hob's bench and
+		# the lamp-tender's stool clear), Marl's tool wall +
+		# mended cloak rack down the west wall (yaw pi/2,
+		# stonemender -16,-5 and warden -12,4.8 clear), root
+		# cellar shelves + lumen water barrel down the east
+		# wall (yaw -pi/2, machine bench and warming stone
+		# clear), and the lived-in south commons row against
+		# the south wall: long table, soup hearth, salamander
+		# rest mat (walk-over, south port (0,10) clear),
+		# Preserve/Share choice table, blank notice pegboard
+		# and the open Chorling warm perch. Roads, ports,
+		# service points, NPC spots and existing story/brass/
+		# hollow props kept clear; colliders on the south
+		# landmark pieces only; shared vertex-colour material,
+		# shadow off, no new lights (12 draw calls only while
+		# the Refuge is streamed, C04.7/C04.8).
+		["rootside_refuge", "refuge_bunk_bed", 15.5, -10.9, 0.0, 1.15, 0.0],
+		["rootside_refuge", "warm_lamp_sconce_row", 5.0, -10.9, 0.0, 1.15, 0.0],
+		["rootside_refuge", "marl_tool_wall", -17.8, -7.0, 1.5708, 1.15, 0.0],
+		["rootside_refuge", "mended_cloak_rack", -17.8, 5.5, 1.5708, 1.15, 0.0],
+		["rootside_refuge", "root_cellar_shelves", 17.8, -4.3, -1.5708, 1.15, 0.0],
+		["rootside_refuge", "refuge_water_barrel_lumen", 17.8, 4.2, -1.5708, 1.15, 0.0],
+		["rootside_refuge", "refuge_long_table", -12.0, 11.0, 0.0, 1.15, 0.9],
+		["rootside_refuge", "refuge_soup_hearth", -6.0, 11.2, 0.0, 1.15, 0.9],
+		["rootside_refuge", "salamander_rest_mat", -2.2, 11.45, 0.0, 1.15, 0.0],
+		["rootside_refuge", "preserve_share_choice_table", 5.5, 11.2, 0.0, 1.15, 0.9],
+		["rootside_refuge", "refuge_notice_pegboard_blank", 11.5, 11.2, 0.0, 1.15, 0.8],
+		["rootside_refuge", "chorling_warm_perch_hearth", 16.8, 10.8, 0.0, 1.15, 0.0],
 	],
 	"underroot_hushbell": [
 		# Between the north houses (x 4.6 and 13.9, z -7.2); chalk clue south

@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48828,
   "kit_avg_tris_max": 966,
   "kit_glb_count_min": 533,
-  "smoke_file_count_min": 392,
+  "smoke_file_count_min": 393,
   "total_glb_count_min": 1087
  },
  "budgets": {
@@ -139,6 +139,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget, re-measure after culls/packs), then systems ~67%/120%, then placement ~82%",
    "metrics": "533 kit GLBs, 0 colour failures, 26.03 MB kits avg 47.7KB/966 tris, 1087 total GLBs, 392 smoke files",
    "wave": "foundry 18:00 weeping-roots-batch-2 + placement (Ember #195/#196)"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage: rootside_refuge 12 props placed in Rootside Refuge (north backdrop bunk/sconces, west tool wall/cloak rack, east cellar shelves/lumen barrel, south commons row), kit audit 449/533 -> 461/533 (84% -> 86% after weeping_roots_batch2 kit #197); manual floor placement holds 86. Region-streamed, shared vertex-colour material, shadow off, 58m cull, no new lights, landmark colliders only, Chorling perch open. Refuge is a streamed region, interiors stay 83/83.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~67%/120%, then placement coverage 86%",
+   "metrics": "533 kit GLBs avg 47.7KB/966 tris, 0 colour failures, 1087 total GLBs, 393 smoke files, placement 461/533 (86%), interiors 83/83 (100%)",
+   "wave": "ember/placement-rootside-refuge-20261218"
   }
  ],
  "main_at_seed": "cba07ca",

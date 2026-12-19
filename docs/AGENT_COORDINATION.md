@@ -38,8 +38,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
 - Placement queue: wardrobe, vfx,
-  rootside_refuge (#99),
-  hollow_hand (#109), four_bells_homecoming (#116),
+  four_bells_homecoming (#116),
   open_sky_bridge (#129, 12 props unplaced),
   wren_epilogue (#140, 12 props unplaced).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
@@ -67,9 +66,16 @@ early; merge on green (selftest 0 failures); delete merged branches.
   blossom arch straddling cross road north end, north
   festival/work row, east market weigh/sorting, south cozy
   pie/wheelbarrow/cider/swing/fox stump; smoke 981/0).
-  Kit audit 2026-12-18: 437/521 props placed (84%, after
-  orchard batch 2).
-  Next placement: rootside_refuge (#99) or wardrobe,
+  hollow_hand placed (12 props across 6 Chapter IV regions,
+  #196), rootside_refuge placed (12 props in Rootside Refuge:
+  north backdrop bunk/sconces, west tool wall/cloak rack, east
+  cellar shelves/lumen barrel, south commons long table/soup
+  hearth/rest mat/Preserve-Share table/notice pegboard/Chorling
+  perch; smoke 570/0; Refuge is a streamed region, Inside stays
+  83/83).
+  Kit audit 2026-12-18: 461/533 props placed (86%, after
+  rootside_refuge; weeping_roots_batch2 kit #197 unplaced).
+  Next placement: four_bells_homecoming (#116) or wardrobe,
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
