@@ -52,6 +52,16 @@
 // why. Away seats receive nothing. Payloads carry name + kind only — no
 // coordinates, peer/account ids, or emails.
 //
+// Party banner (party_banner_v1): the effective leader pins a short goal
+// line ("Rootside errands, slow pace") the whole party can re-read with
+// /banner; it rides every roster sync so a joiner sees what the group is
+// up to. Session-only in-memory on the party, no schema/save change, and
+// it grants nothing. Same text rules as guild MOTD (sanitized, no links,
+// <=80 chars). A member who muted/blocked the setter sees an empty banner
+// silently, and a setter who turned show_presence off is never shown to
+// others (self view only) — nobody is told why. Payloads carry text +
+// setter name only — no coordinates, peer/account ids, or emails.
+//
 // Kick/decline: only the effective leader (the acting leader while the
 // original's seat is held away, same rule as invites) may kick, including
 // an away member — kicking a held seat drops it, so a later reconnect does
@@ -62,6 +72,7 @@ const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 const READY_TTL_MS=30000, READY_COOLDOWN_MS=10000;
 const MARKERS=["bell","leaf","star","moon","acorn","feather"], MARKER_COOLDOWN_MS=1000;
 const PING_KINDS=["here","help","look","ready","wait","go"], PING_COOLDOWN_MS=3000, PING_DEDUPE_MS=5000;
+const BANNER_MAX=80, BANNER_COOLDOWN_MS=2000;
 const LOOT_RULES=["free_for_all","round_robin","need_greed"], LOOT_COOLDOWN_MS=2000, LOOT_NEXT_COOLDOWN_MS=1000, ROLL_COOLDOWN_MS=3000;
 function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  const parties=new Map(),invites=new Map();
@@ -82,7 +93,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   for(const id of party.members)if(!party.offline.has(id))return id;
   return party.leader;
  }
- function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry){send(entry.ws,{type:"party_state",id:party.id,leader:effectiveLeader(party),members:members(party)});sendMarkers(entry.ws,entry.p,party);sendLoot(entry.ws,entry.p,party,false)}}}
+ function broadcastParty(party){for(const id of party.members){const entry=peerById(id);if(entry){sendBanner(entry.ws,entry.p,party,false);send(entry.ws,{type:"party_state",id:party.id,leader:effectiveLeader(party),members:members(party)});sendMarkers(entry.ws,entry.p,party);sendLoot(entry.ws,entry.p,party,false)}}}
  function markerRows(party,viewer){const rows=[];
   for(const [id,m] of party.markers||[]){const live=peerById(id)?.p;if(!live||party.offline.has(id))continue;
    const setter=peerById(m.by)?.p;
@@ -181,6 +192,45 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   if(p.showPresence===false)return;
   for(const id of others){const entry=peerById(id);
    if(entry&&!filtered(entry.p,p))send(entry.ws,{type:"party_ping",name:p.name,kind:msg.kind});}
+ }
+ function bannerOf(party){return party.banner??={text:"",by:null,byName:"",byAccountId:null,byPresence:true}}
+ function cleanBanner(input){
+  if(typeof input!=="string"||input.length>500)return null;
+  const text=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
+  if(text.length>BANNER_MAX||/https?:\/\/|www\./i.test(text))return null;
+  return text;
+ }
+ function bannerView(party,viewer){
+  const banner=bannerOf(party);
+  if(!banner.text)return {text:"",by_name:""};
+  if(viewer.id!==banner.by){
+   const setter=peerById(banner.by)?.p;
+   const presenceOff=setter?setter.showPresence===false:banner.byPresence===false;
+   if(presenceOff||filtered(viewer,{id:banner.by,accountId:banner.byAccountId}))
+    return {text:"",by_name:""};
+  }
+  return {text:banner.text,by_name:banner.byName};
+ }
+ function sendBanner(ws,viewer,party,announce){send(ws,{type:"party_banner",...bannerView(party,viewer),announce:!!announce})}
+ function broadcastBanner(party){for(const id of party.members){const entry=peerById(id);if(entry)sendBanner(entry.ws,entry.p,party,true)}}
+ function handleBanner(ws,p,msg){
+  tick();normalize(p);
+  const party=p.partyId?parties.get(p.partyId):null;
+  const unavailable=()=>send(ws,{type:"error",code:"party_banner_unavailable"});
+  if(!party||!party.members.has(p.id))return unavailable();
+  const banner=bannerOf(party);
+  if(msg.action==="list"){sendBanner(ws,p,party,true);return}
+  if(msg.action!=="set"&&msg.action!=="clear")return unavailable();
+  if(effectiveLeader(party)!==p.id)return unavailable();
+  const text=msg.action==="clear"?"":cleanBanner(msg.text);
+  if(text===null)return unavailable();
+  if(banner.text===text){sendBanner(ws,p,party,true);return}
+  if(clock()-(p.lastPartyBannerAt||0)<BANNER_COOLDOWN_MS)
+   return send(ws,{type:"error",code:"party_banner_cooldown"});
+  p.lastPartyBannerAt=clock();
+  banner.text=text;banner.by=text?p.id:null;banner.byName=text?p.name:"";
+  banner.byAccountId=text?(p.accountId||null):null;banner.byPresence=p.showPresence!==false;
+  broadcastBanner(party);
  }
  function handleMarker(ws,p,msg){
   tick();normalize(p);
@@ -465,7 +515,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   return held;
  }
  function handle(ws,p,msg,blockedAccounts=new Set()){
-  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping"].includes(msg.type))return false;
+  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping","party_banner"].includes(msg.type))return false;
   if(!p.joined)return true;
   if(msg.type==="party_invite")invite(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_accept")accept(ws,p,msg,blockedAccounts);
@@ -480,6 +530,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   else if(msg.type==="party_marker")handleMarker(ws,p,msg);
   else if(msg.type==="party_loot")handleLoot(ws,p,msg);
   else if(msg.type==="party_ping")handlePing(ws,p,msg);
+  else if(msg.type==="party_banner")handleBanner(ws,p,msg);
   else leave(ws,p);
   return true;
  }
@@ -487,4 +538,4 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
  return {handle,onDisconnect,leave,restore,heldSeatFor,tick,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS,PING_KINDS,PING_COOLDOWN_MS,PING_DEDUPE_MS};
+module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS,PING_KINDS,PING_COOLDOWN_MS,PING_DEDUPE_MS,BANNER_MAX,BANNER_COOLDOWN_MS};
