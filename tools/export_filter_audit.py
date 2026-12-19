@@ -88,6 +88,14 @@ behaviour hid two things (measured 2026-12-18):
     (art live again). Not excluded: art/underroot (4.07 MiB,
     Ch IV-V campaign, live on web since the C02 owner flip 2026-12-18) and
     5 unplaced model kits (3.42 MiB, placement queue).
+  * 10 unwired hero variant sheets (1.05 MiB: beetle_brindle /
+    mouse_tuck / salamander_marl base+wearable variants, stems in
+    no script/content, loaders take ids verbatim) shipped the same
+    way; now DEAD_EXCLUDED, and a heroes census fails any shipped
+    art/heroes sheet named in neither scripts/ nor content/ JSON.
+    include_filter was likewise unguarded: REQUIRED_INCLUDES fails
+    if a load-bearing pattern (content/vfx JSON, font licence)
+    drops or matches nothing -- a web-only silent break.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -151,6 +159,48 @@ DEAD_EXCLUDED = (
     ("art/heroes/turtle_orra_festival.png", "turtle_orra_festival"),
     ("art/heroes/turtle_hesh_rain.png", "turtle_hesh_rain"),
     ("art/heroes/turtle_hesh_festival.png", "turtle_hesh_festival"),
+    # Unwired wearable/base variants (audit 2026-12-18): the plain
+    # beetle_brindle / mouse_tuck / salamander_marl sheets are live,
+    # these 10 variant stems appear in no script or content file and
+    # no loader constructs them (hero.gd loads the id verbatim).
+    # 1.05 MiB. Wiring a variant means removing its entry here and
+    # its preset exclusion in the same change.
+    ("art/heroes/beetle_brindle_base.png", "beetle_brindle_base"),
+    ("art/heroes/beetle_brindle_garden_straw_trowel.png",
+     "beetle_brindle_garden_straw_trowel"),
+    ("art/heroes/beetle_brindle_herald_petals_buckler.png",
+     "beetle_brindle_herald_petals_buckler"),
+    ("art/heroes/beetle_brindle_knight_helm_spear.png",
+     "beetle_brindle_knight_helm_spear"),
+    ("art/heroes/mouse_tuck_baker_toque_needle.png",
+     "mouse_tuck_baker_toque_needle"),
+    ("art/heroes/mouse_tuck_base.png", "mouse_tuck_base"),
+    ("art/heroes/mouse_tuck_squire_acorn_mallet.png",
+     "mouse_tuck_squire_acorn_mallet"),
+    ("art/heroes/mouse_tuck_tinker_goggles_wrench.png",
+     "mouse_tuck_tinker_goggles_wrench"),
+    ("art/heroes/salamander_marl_base.png", "salamander_marl_base"),
+    ("art/heroes/salamander_marl_star_tiara_trident.png",
+     "salamander_marl_star_tiara_trident"),
+    # Already excluded before this audit; guarded now so the
+    # exclusion cannot drop silently (stem in no script).
+    ("art/heroes/owl_archivist_festival.png",
+     "owl_archivist_festival"),
+)
+
+
+# Include patterns the Web build silently depends on: all_resources
+# does not ship non-resource files, so dropping one of these breaks
+# web only (native selftest still passes, files exist in the repo).
+# content JSONs are read via FileAccess (lebellia.gd,
+# narrative_copy.gd), vfx JSONs by pixelfx.gd, OFL.txt is the font
+# licence. Audit fails if a pattern leaves include_filter or stops
+# matching any file (renamed tree shipping nothing).
+REQUIRED_INCLUDES = (
+    "art/vfx/*.json",
+    "content/regions/*.json",
+    "content/narrative/*.json",
+    "art/fonts/OFL.txt",
 )
 
 
@@ -173,6 +223,19 @@ def _excluded(relative: str, patterns: list) -> bool:
     return any(fnmatch.fnmatch(relative, pat) for pat in patterns)
 
 
+def _include_matches(root: Path, pattern: str) -> bool:
+    # Godot export filters match with String.match semantics: *
+    # crosses directories (art/vfx/*.json covers the nested effect
+    # JSONs), so fnmatch the relative path, not Path.glob.
+    prefix = pattern.split("*")[0]
+    base = root / prefix.rsplit("/", 1)[0] if "/" in prefix else root
+    if not base.exists():
+        return False
+    return any(p.is_file() and fnmatch.fnmatch(
+        p.relative_to(root).as_posix(), pattern)
+        for p in base.rglob("*"))
+
+
 def _scripts_text(root: Path) -> str:
     parts = []
     for path in sorted((root / "scripts").rglob("*.gd")):
@@ -181,9 +244,21 @@ def _scripts_text(root: Path) -> str:
 
 
 def audit(root: Path = ROOT) -> dict:
-    _, exclude = _filters(root)
+    include, exclude = _filters(root)
     scripts = _scripts_text(root)
     problems = []
+
+    # --- include_filter: load-bearing non-resource files ship ---
+    for pattern in REQUIRED_INCLUDES:
+        if pattern not in include:
+            problems.append(
+                f"REQUIRED_INCLUDES {pattern} is not in the preset "
+                "include_filter; web silently loses those files "
+                "(native still passes)")
+        elif not _include_matches(root, pattern):
+            problems.append(
+                f"REQUIRED_INCLUDES {pattern} matches no file; "
+                "the tree moved and web ships nothing for it")
 
     # --- art/vfx: every sheet is excluded or explicitly essential ---
     vfx_files = sorted(p for p in (root / "art" / "vfx").rglob("*")
@@ -228,6 +303,36 @@ def audit(root: Path = ROOT) -> dict:
             "ambience OGGs shipped but unreferenced from scripts/: "
             + ", ".join(dead_shipped))
 
+    # --- art/heroes: shipped sheets must be named by a loader ---
+    # hero.gd and friends load "res://art/heroes/<id>.png" with the id
+    # verbatim from scripts/ or content/ JSON; nothing constructs a
+    # variant stem, so a shipped sheet whose stem appears in neither
+    # is dead payload defaulting in under all_resources (the 10
+    # unwired beetle/mouse/salamander variants, 1.05 MiB, audit
+    # 2026-12-18). Exclude it (DEAD_EXCLUDED) or wire it.
+    content_text = ""
+    content_root = root / "content"
+    if content_root.exists():
+        content_text = "\n".join(
+            p.read_text(encoding="utf-8", errors="ignore")
+            for p in sorted(content_root.rglob("*.json")))
+    hero_files = hero_shipped = 0
+    hero_dead_shipped = []
+    heroes_root = root / "art" / "heroes"
+    if heroes_root.exists():
+        for path in sorted(heroes_root.glob("*.png")):
+            hero_files += 1
+            relative = path.relative_to(root).as_posix()
+            if _excluded(relative, exclude):
+                continue
+            hero_shipped += 1
+            if path.stem not in scripts and path.stem not in content_text:
+                hero_dead_shipped.append(relative)
+    if hero_dead_shipped:
+        problems.append(
+            "hero sheets shipped but named in no script/content "
+            "(dead payload; wire or DEAD_EXCLUDED): "
+            + ", ".join(hero_dead_shipped))
 
     # --- art/layers: byte-identical sheets ship once via LAYER_ALIASES ---
     look_path = root / "scripts" / "look.gd"
@@ -517,6 +622,11 @@ def audit(root: Path = ROOT) -> dict:
             "excluded_mib": round(ambience_excluded_bytes / 1048576, 2),
             "dead_shipped": dead_shipped,
         },
+        "heroes": {
+            "files": hero_files,
+            "shipped": hero_shipped,
+            "dead_shipped": hero_dead_shipped,
+        },
     }
 
 
@@ -561,6 +671,9 @@ def main() -> int:
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")
+    heroes = result["heroes"]
+    print(f"heroes: {heroes['shipped']}/{heroes['files']} sheets "
+          f"shipped, {len(heroes['dead_shipped'])} dead-but-shipped")
     for problem in result["problems"]:
         print(f"FAIL: {problem}")
     if args.json:
