@@ -18,6 +18,21 @@ const BELL_REWARD=Object.freeze({xp:12,coins:3});
 // who actually fought within CONTRIBUTION_WINDOW_MS — no AFK leeching
 // across the map, no one-hit-and-leave payouts.
 const PARTY_SHARE_RADIUS=22,CONTRIBUTION_WINDOW_MS=30000;
+// Shared defeat-payout gate for living-mob and Colossus rewards (same rule
+// as awardDefeat): contributor must be within PARTY_SHARE_RADIUS of the
+// server-side defeat point and have fought within CONTRIBUTION_WINDOW_MS.
+// Fail closed when defeat context is missing — never pay on trust.
+function defeatEligible(c,x,z,defeat){
+ if(!c||!defeat||!Number.isFinite(defeat.x)||!Number.isFinite(defeat.z)||!Number.isFinite(defeat.at))return false;
+ if(!((c.damage||0)>0||(c.support||0)>0))return false;
+ const last=Math.max(c.lastHit||0,c.lastSupport||0);
+ if(!(last>0&&defeat.at-last<=CONTRIBUTION_WINDOW_MS))return false;
+ return Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x-defeat.x,z-defeat.z)<=PARTY_SHARE_RADIUS;
+}
+function nearDefeat(x,z,defeat){
+ return !!defeat&&Number.isFinite(x)&&Number.isFinite(z)&&Number.isFinite(defeat.x)&&Number.isFinite(defeat.z)&&
+  Math.hypot(x-defeat.x,z-defeat.z)<=PARTY_SHARE_RADIUS;
+}
 function rewardId(instanceId,revision,characterId){
  const hex=createHash("sha256").update("bellroot-world-reward-v1:").update(instanceId)
   .update(":").update(String(revision)).update(":").update(characterId).digest("hex");
@@ -229,4 +244,4 @@ function createWorldProgression({send,peers,repository=null}){
  }
  return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,stateOf};
 }
-module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS};
+module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS,defeatEligible,nearDefeat};
