@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48268,
   "kit_avg_tris_max": 954,
   "kit_glb_count_min": 593,
-  "smoke_file_count_min": 428,
+  "smoke_file_count_min": 430,
   "total_glb_count_min": 1147
  },
  "budgets": {
@@ -299,6 +299,13 @@
    "lowest_dimension": "draw calls (orchard 2338/fogwood 1035 vs 400 budget; singleton cull landed, runtime re-measure owed), then systems ~71%/120%, placement 100%",
    "metrics": "593 kit GLBs avg 47.1KB/954 tris, 0 colour failures, 1147 total GLBs, 428 smoke files, placement 100%",
    "wave": "foundry 22:00 weeping-roots-batch-3 + drawcall-central-2200"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Story 22:30 systems depth: witness first quests orra/hesh/bram/venn + Hoarwen follow-up after hush (#267, smoke 240/0); sky-keeper oral histories via Ember #265 (460/0), duplicate #266 closed. VOICES 60->72, quests +5.",
+   "lowest_dimension": "draw calls (orchard 2338/fogwood 1035 vs 400), then systems ~72%/120%, placement 100%",
+   "metrics": "593 kit GLBs avg 47.1KB/954 tris, 0 colour failures, 1147 total GLBs, 430 smoke files",
+   "wave": "story 22:30 witness quests"
   }
  ],
  "main_at_seed": "cba07ca",
