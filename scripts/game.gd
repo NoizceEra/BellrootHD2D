@@ -1383,6 +1383,26 @@ func underroot_interact()->bool:
 						note+=" | Survey lead: "+str(clue.name)+". "+str(clue.description)
 					hud.show_dialog(field.RECORDS[record].name,note)
 					return true
+		if id in ["underroot_lumenwater","underroot_archive"]:
+			var depth=preload("res://scripts/ch4_lumen_brass_depth.gd")
+			var resident_id:=depth.nearby(id,player.global_position-routes.CENTERS[id])
+			if resident_id!="":
+				var resident:Dictionary=depth.RESIDENTS[resident_id]
+				var line:String=resident.name+" — "+resident.role+": "+resident.speech
+				if not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())):
+					var before:Dictionary=flags.duplicate(true)
+					var result:Dictionary=depth.converse(flags,resident_id)
+					if result.changed:
+						if not save_game():
+							flags=before
+							hud.toast("The conversation could not be saved.")
+						else:
+							if result.testimony:
+								sfx.play("quest")
+								hud.toast("An oral history was recorded in your journal")
+							if str(result.line)!="":line+=" "+str(result.line)
+				hud.show_dialog(resident.name,line)
+				return true
 		var site:=catalog.site_at(id,player.global_position-routes.CENTERS[id])
 		if site!="":
 			if site=="machine" and unaa_interact_machine():return true
