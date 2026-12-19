@@ -853,7 +853,11 @@ func windgrass_interact()->bool:
 			hud.windows.open("campaign_epilogue")
 			return true
 	var chapter=preload("res://scripts/underroot/plains_chapter.gd")
-	hud.show_dialog(chapter.speaker(id),w.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags))
+	var wind_line:String=w.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags)
+	if id in chapter.records(flags):
+		var wind_depth:=ch45_talk_line(id)
+		if wind_depth!="":wind_line+=" "+wind_depth
+	hud.show_dialog(chapter.speaker(id),wind_line)
 	return true
 
 func exterior_services_allowed()->bool:
@@ -1012,14 +1016,10 @@ func plains_civic_interact()->bool:
 		"archive":
 			hud.show_dialog("Route Archive",preload("res://scripts/underroot/plains_settlement.gd").archive(flags))
 		_:
-			var speech:String=action.speech
-			var voice:String=action.get("voice","")
-			if voice!="":
-				var account:Array=Lore.voice(voice)
-				if account.size()==2:
-					speech+="\n\n"+str(account[0])+": "+str(account[1])
-					record_testimony(voice)
-			hud.show_dialog(action.name,speech)
+			var civic_line:String=action.speech
+			var civic_depth:=ch45_talk_line(str(action.get("key","")))
+			if civic_depth!="":civic_line+=" "+civic_depth
+			hud.show_dialog(action.name,civic_line)
 	return true
 
 func plains_interact()->bool:
@@ -1055,7 +1055,11 @@ func plains_interact()->bool:
 		if id=="fox_scout" and plains.first_contact(flags):
 			hud.toast("Final chapter — The Great Plains")
 	var chapter=preload("res://scripts/underroot/plains_chapter.gd")
-	hud.show_dialog(chapter.speaker(id),plains.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags))
+	var plains_line:String=plains.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags)
+	if id in chapter.records(flags):
+		var plains_depth:=ch45_talk_line(id)
+		if plains_depth!="":plains_line+=" "+plains_depth
+	hud.show_dialog(chapter.speaker(id),plains_line)
 	return true
 
 func plains_sync_exit()->void:
@@ -1344,9 +1348,13 @@ func underroot_interact()->bool:
 		var life=preload("res://scripts/underroot/refuge_life.gd")
 		var resident:=life.nearby(player.global_position-routes.CENTERS[id],refuge_shift,refuge_shift_timer)
 		if resident=="provisions":
+			var provision_line:=ch45_talk_line(resident)
+			if provision_line!="":hud.toast(provision_line)
 			hud.windows.open("underroot_provisions")
 		elif resident!="":
 			var line:String=life.PEOPLE[resident].speech
+			var depth_line:=ch45_talk_line(resident)
+			if depth_line!="":line+=" "+depth_line
 			for care in deep_progress.CARE:
 				if deep_progress.CARE[care].resident==resident and underroot_steward_allowed(care):
 					line+=" | Optional stewardship available in Journal > Expeditions."
@@ -3589,6 +3597,29 @@ func record_testimony(id: String) -> bool:
 	hud.toast("An oral history was recorded in your journal")
 	save_game()
 	return true
+
+## Chapter IV/V module neighbours (refuge / Outer Watch / Windgrass)
+## converse through ch4_ch5_depth: first talk records their oral
+## history, later talks carry after-gated follow-up errands. Solo only;
+## shared sessions keep presentation-only speech. Returns extra
+## dialogue to append to the neighbour's own line.
+func ch45_talk_line(source_id: String) -> String:
+	if is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active()):
+		return ""
+	var depth = preload("res://scripts/ch4_ch5_depth.gd")
+	if depth.voice_for(source_id) == "":
+		return ""
+	var before: Dictionary = flags.duplicate(true)
+	var result: Dictionary = depth.converse(flags, source_id)
+	if result.changed:
+		if not save_game():
+			flags = before
+			hud.toast("The conversation could not be saved.")
+			return ""
+		if result.testimony:
+			sfx.play("quest")
+			hud.toast("An oral history was recorded in your journal")
+	return str(result.line)
 
 func add_resonance(zone: String, amount: int) -> void:
 	if amount <= 0 or not Lore.NOTES.has(zone):

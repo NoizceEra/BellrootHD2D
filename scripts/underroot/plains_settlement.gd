@@ -35,10 +35,10 @@ static func nearby(flags:Dictionary,pos:Vector3)->Dictionary:
 	for key in PEOPLE[id]:
 		var person:Dictionary=PEOPLE[id][key]
 		if pos.distance_to(center(id)+person.at)<=1.35:
-			## Frontier neighbours carry an oral history (#296); the
-			## caller records it in flags.testimonies on first talk.
+			## Settlement neighbours carry an oral history; the caller
+			## records it in flags.testimonies on first talk (ch45).
 			var voice:String="plains-"+key
-			return {"kind":"person","name":person.name,"speech":person.speech,"voice":voice if Lore.VOICES.has(voice) else ""}
+			return {"kind":"person","key":key,"name":person.name,"speech":person.speech,"voice":voice if Lore.VOICES.has(voice) else ""}
 	return {}
 static func archive(flags:Dictionary)->String:
 	var done:=Chapter.records(flags)
