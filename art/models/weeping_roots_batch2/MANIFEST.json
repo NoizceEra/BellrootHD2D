@@ -1,0 +1,259 @@
+{
+  "kit": "weeping_roots_batch2",
+  "generator": "tools/build_weeping_roots_batch2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "root_hollow_reading_nook",
+      "tris": 776,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.039,
+        2.46,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.516,
+        0.0,
+        -1.05
+      ],
+      "bytes": 39460,
+      "description": "Root hollow reading nook: moss-capped hollow root arch over a cushion seat with upright books and an open book, mushrooms, puddle and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "drip_curtain_arch",
+      "tris": 984,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.081,
+        2.54,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.538,
+        0.0,
+        -1.05
+      ],
+      "bytes": 48384,
+      "description": "Drip curtain arch: mossy root arch hung with rain drip strands and beads at the sides, puddles beneath, mushroom, fern and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "puddle_mirror_stones",
+      "tris": 840,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.096,
+        0.806,
+        2.158
+      ],
+      "aabb_min_godot": [
+        -1.543,
+        0.0,
+        -1.05
+      ],
+      "bytes": 42244,
+      "description": "Puddle mirror stones: three still puddles ringed with flat polished stones and amber light glints, mushrooms, ferns and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "moss_lantern_row",
+      "tris": 928,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.296,
+        1.348,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.638,
+        0.0,
+        -1.0
+      ],
+      "bytes": 48752,
+      "description": "Moss lantern row: low mossy stone wall with three lit lanterns in a row, mushrooms at its foot, stepping stones and puddles",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "leaf_canopy_bench",
+      "tris": 632,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.037,
+        2.272,
+        2.147
+      ],
+      "aabb_min_godot": [
+        -1.538,
+        0.0,
+        -1.05
+      ],
+      "bytes": 31636,
+      "description": "Leaf canopy bench: moss-cushioned bench sheltered by two giant leaves dripping rain at their tips, mushroom, puddle and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "root_bridge_mini_span",
+      "tris": 760,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.248,
+        1.164,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.624,
+        -0.0,
+        -1.05
+      ],
+      "bytes": 38896,
+      "description": "Root bridge mini span: arched plank deck with root handrails over a rain stream strip, root abutments, mushrooms, fern and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "spore_lamp_cluster",
+      "tris": 904,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        2.9,
+        1.515,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.362,
+        0.0,
+        -1.05
+      ],
+      "bytes": 50548,
+      "description": "Spore lamp cluster: glowing spore mushrooms around a mossy stump table with mug and open book, drifting spores, puddle and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "bark_message_board",
+      "tris": 744,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        2.895,
+        2.452,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.449,
+        0.0,
+        -1.05
+      ],
+      "bytes": 38308,
+      "description": "Bark message board: blank bark board with blank pinned notes under a dripping leaf awning, shelf with ink pot, quill and paper stack, mushroom, puddle and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "rain_gauge_totem",
+      "tris": 820,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        2.764,
+        2.46,
+        2.008
+      ],
+      "aabb_min_godot": [
+        -1.286,
+        0.0,
+        -1.0
+      ],
+      "bytes": 41152,
+      "description": "Rain gauge totem: mushroom-capped carved post with brass funnel, glass rain gauge with measure ticks, coloured tally pegs, crate of rain jars, mushroom, puddle and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "fern_planter_row",
+      "tris": 1124,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.238,
+        1.15,
+        2.054
+      ],
+      "aabb_min_godot": [
+        -1.619,
+        -0.024,
+        -1.0
+      ],
+      "bytes": 58112,
+      "description": "Fern planter row: three hollow log planters with ferns and moss spilling out, mushrooms, stepping stones, puddle and lit lanterns",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "root_cellar_hatch",
+      "tris": 780,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.109,
+        1.271,
+        2.197
+      ],
+      "aabb_min_godot": [
+        -1.558,
+        -0.0,
+        -1.147
+      ],
+      "bytes": 39016,
+      "description": "Root cellar hatch: root-framed wooden hatch door in a mossy mound with brass ring handle, stone steps, preserve jars, mushrooms, puddle and lit lantern",
+      "kit": "weeping_roots_batch2"
+    },
+    {
+      "id": "chorling_rain_swing",
+      "tris": 950,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch2Vertex"
+      ],
+      "size_m": [
+        3.016,
+        2.567,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.514,
+        0.0,
+        -1.1
+      ],
+      "bytes": 47944,
+      "description": "Chorling rain swing: open wet root arch with open swing perch under a dripping leaf umbrella and nest bowl with warm song-light for Chorlings (never caged, no door, no bars), mushrooms, puddle and lit lantern",
+      "kit": "weeping_roots_batch2"
+    }
+  ]
+}
