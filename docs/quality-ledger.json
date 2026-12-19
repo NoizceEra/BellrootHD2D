@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44226,
   "kit_avg_tris_max": 876,
   "kit_glb_count_min": 821,
-  "smoke_file_count_min": 532,
+  "smoke_file_count_min": 534,
   "total_glb_count_min": 1378
  },
  "budgets": {
@@ -824,6 +824,13 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then systems/MMORPG depth",
    "metrics": "821 kit GLBs, 0 colour failures, avg 43.1KB/876 tris, 1378 total GLBs, 532 smoke files (floor 528->532)",
    "wave": "foundry 07:00 recovery (#402/#404)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "General wave 23: Ch III Lebellia ward sixth asks (#415, 12 chain-gated errands 60->72, smoke 1762/0, selftest 613/0) + MMORPG guild event board guild_events_v1 (#416, post/list/rsvp/cancel, in-memory, node 4/4 smoke 16/0); journal errands 355->367.",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then systems/MMORPG depth",
+   "metrics": "821 kit GLBs, 0 colour failures, avg 43.1KB/876 tris, 1378 total GLBs, 534 smoke files (floor 532->534)",
+   "wave": "general wave 23 (#415/#416)"
   }
  ],
  "main_at_seed": "cba07ca",
