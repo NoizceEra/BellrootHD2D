@@ -23,7 +23,8 @@ culled in _prop: visibility 86 -> 90). QA Fogwood-profile wave
 (region_vistas scenic models joined + culled + shadow-off, the last
 raw multi-node GLB placer: visibility 90 -> 92, shadow-off
 106 -> 112; shadow floor had lagged actuals since the settlement
-fauna / vfx waves, now locked at measured).
+fauna / vfx waves, now locked at measured). Placement/perf 23:52
+cloudgrove rim/rail band-split: visibility 92 -> 93.
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -39,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 92,
+    "visibility_range_end_assignments": 93,
     "shadow_off_assignments": 112,
     "static_batch_merge_calls": 12,
 }
@@ -83,6 +84,14 @@ GUARDS = {
     # MultiMesh patch streaming (opt 2026-12-18 22:45): region-wide batches
     # split into recentred patches, culled at 58 m + patch spread.
     "scripts/cloudgrove_props_wave2.gd": ["node.visibility_range_end = 58.0 + spread"],
+    # Cloudgrove rim/rails (placement/perf 2026-12-18 23:52): the last
+    # map-wide MultiMeshes band-split + range-culled (rim 90 m skyline
+    # backdrop, rails 58 m) via cloudgrove._banded.
+    "scripts/cloudgrove.gd": [
+        "node.visibility_range_end = base_range + spread",
+        '_banded(world, ball, spots, 90.0, "CloudgroveRim")',
+        "_banded(world, mesh, transforms, 58.0, label)",
+    ],
     "scripts/lebellia_dressing.gd": [
         "node.visibility_range_end=58.0+spread",
         "inst.visibility_range_end=58.0+spread",

@@ -545,7 +545,54 @@ static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 	sign.modulate = Color("fbf1d5")
 	world.add_child(sign)
 
-## A fluffy bank of cloud hugging every island. One MultiMesh, so it costs a single draw.
+## Band-split a map-wide MultiMesh (placement/perf 2026-12-18): one
+## batch spanning every island (~340 m) has an always-in-frustum AABB,
+## so every instance draws map-wide — the disease #270 cured for the
+## props kit. Split into 60 m x-bands recentred on their centroid
+## (instance world transforms unchanged) and range-cull at
+## base_range + band spread, so the nearest instance in a band stays
+## visible to base_range while far bands stop drawing.
+static func _banded(world: Node, mesh: Mesh, transforms: Array, base_range: float, label: String) -> void:
+	var bands := {}
+	for t: Transform3D in transforms:
+		var band := int(floor(t.origin.x / 60.0))
+		if not bands.has(band):
+			bands[band] = []
+		bands[band].append(t)
+	for band in bands:
+		var list: Array = bands[band]
+		var centroid := Vector3.ZERO
+		for t: Transform3D in list:
+			centroid += t.origin
+		centroid /= list.size()
+		var spread := 0.0
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for t: Transform3D in list:
+			spread = maxf(spread, centroid.distance_to(t.origin))
+			var pad := Vector3(t.basis.x.length(), t.basis.y.length(), t.basis.z.length())
+			lo = lo.min(t.origin - centroid - pad)
+			hi = hi.max(t.origin - centroid + pad)
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = mesh
+		many.instance_count = list.size()
+		for i in list.size():
+			var t: Transform3D = list[i]
+			many.set_instance_transform(i, Transform3D(t.basis, t.origin - centroid))
+		var node := MultiMeshInstance3D.new()
+		node.name = "%s_%d" % [label, band]
+		node.position = centroid
+		node.multimesh = many
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.visibility_range_end = base_range + spread
+		node.visibility_range_end_margin = 6.0
+		node.custom_aabb = AABB(lo, hi - lo)
+		world.add_child(node)
+
+## A fluffy bank of cloud hugging every island. Banded MultiMeshes
+## (see _banded); the rim is the picture-book skyline backdrop, so it
+## culls conservatively at 90 m + spread instead of the standard 58.
 static func _rim(world: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 909
@@ -580,16 +627,7 @@ static func _rim(world: Node) -> void:
 	soft.emission_energy_multiplier = 0.35
 	soft.roughness = 1.0
 	ball.material = soft
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = ball
-	many.instance_count = spots.size()
-	for i in spots.size():
-		many.set_instance_transform(i, spots[i])
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = many
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	world.add_child(node)
+	_banded(world, ball, spots, 90.0, "CloudgroveRim")
 
 ## Both endings are built hidden; apply() shows the chosen one.
 static func _story(world: Node, gold: Material, white: Material) -> void:
@@ -658,8 +696,8 @@ static func _rails(world: Node, gold: Material) -> void:
 				first = cell
 			last = cell
 		_edge_span(world, directions[line.x], line.y, first, last)
-	_rail_mesh(world, posts, Vector3(0.14, 0.7, 0.14), world.mats.wood, 0.0)
-	_rail_mesh(world, posts, Vector3(0.18, 0.1, 0.18), gold, 0.4)
+	_rail_mesh(world, posts, Vector3(0.14, 0.7, 0.14), world.mats.wood, 0.0, "CloudgroveRailPosts")
+	_rail_mesh(world, posts, Vector3(0.18, 0.1, 0.18), gold, 0.4, "CloudgroveRailCaps")
 
 static func _edge_span(world: Node, dir: Vector2, inside: int, first: int, last: int) -> void:
 	var normal := float(inside) + 0.5 + (dir.x if dir.x != 0.0 else dir.y) * 0.9
@@ -670,20 +708,16 @@ static func _edge_span(world: Node, dir: Vector2, inside: int, first: int, last:
 	else:
 		world._collider(Vector3(along, 1, normal), Vector3(length, 2, 0.8))
 
-static func _rail_mesh(world: Node, posts: Array[Vector3], size: Vector3, mat: Material, lift: float) -> void:
+static func _rail_mesh(world: Node, posts: Array[Vector3], size: Vector3, mat: Material, lift: float, label: String) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = mat
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = mesh
-	batch.instance_count = posts.size()
-	for i in posts.size():
-		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, posts[i] + Vector3.UP * lift))
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = batch
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	world.add_child(node)
+	# 0.14 m posts are illegible past the standard 58 m cull; banded
+	# like the rim (see _banded) instead of one map-wide batch.
+	var transforms: Array = []
+	for p in posts:
+		transforms.append(Transform3D(Basis.IDENTITY, p + Vector3.UP * lift))
+	_banded(world, mesh, transforms, 58.0, label)
 
 ## Landmark hints and sparse dressing leave the bridge approach and central run open.
 static func _frontier(world: Node, gold: Material) -> void:

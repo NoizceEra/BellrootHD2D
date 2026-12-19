@@ -12,6 +12,7 @@ const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Willowmere := preload("res://scripts/willowmere.gd")
 const Fen := preload("res://scripts/willowmere_fen.gd")
 const Swamp := preload("res://scripts/willowmere_swamp.gd")
+const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 
 var checks := 0
 var failures := 0
@@ -287,6 +288,38 @@ func _init() -> void:
 			scenic_surfaces += mi.mesh.get_surface_count()
 	check(scenic_surfaces <= 180,
 		"vista scenic surfaces total <= 180 (was ~700 raw nodes), got %d" % scenic_surfaces)
+
+	# Cloudgrove rim/rails (placement/perf 2026-12-18 23:52): map-wide
+	# MultiMeshes band-split into 60 m x-bands recentred on centroid,
+	# range-culled base+spread. World instance origins must be exact.
+	var band_host := Node3D.new()
+	get_root().add_child(band_host)
+	var band_box := BoxMesh.new()
+	band_box.size = Vector3(0.14, 0.7, 0.14)
+	var band_xforms: Array = []
+	for x in [-100.0, -95.0, -10.0, 0.0, 55.0, 130.0, 200.0, 205.0]:
+		band_xforms.append(Transform3D(Basis.IDENTITY, Vector3(x, 0.35, -170.0)))
+	Cloudgrove._banded(band_host, band_box, band_xforms, 58.0, "TestBand")
+	var band_nodes := band_host.find_children("*", "MultiMeshInstance3D", true, false)
+	check(band_nodes.size() == 5, "band split 5 bands, got %d" % band_nodes.size())
+	var seen_origins: Array = []
+	for node in band_nodes:
+		var mmi := node as MultiMeshInstance3D
+		check(mmi.position != Vector3.ZERO, "%s recentred off origin" % mmi.name)
+		check(mmi.visibility_range_end >= 58.0,
+			"%s culls at >=58, got %s" % [mmi.name, mmi.visibility_range_end])
+		check(mmi.visibility_range_end_margin == 6.0, "%s fade margin 6" % mmi.name)
+		check(mmi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"%s shadow off" % mmi.name)
+		check(mmi.custom_aabb.size.x > 0.0, "%s custom AABB set" % mmi.name)
+		for i in mmi.multimesh.instance_count:
+			seen_origins.append(mmi.position + mmi.multimesh.get_instance_transform(i).origin)
+	seen_origins.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
+	check(seen_origins.size() == band_xforms.size(),
+		"band instances preserved %d == %d" % [seen_origins.size(), band_xforms.size()])
+	for i in mini(seen_origins.size(), band_xforms.size()):
+		check(seen_origins[i].distance_to(band_xforms[i].origin) < 0.001,
+			"band instance %d world origin exact %s" % [i, seen_origins[i]])
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

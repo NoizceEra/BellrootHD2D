@@ -417,6 +417,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   hinterland 2-GLB rooms; civic b3 no longer needed for
   observatory/posthouse. Next perf: range-cull next family
   after settlement/fauna (Fogwood = QA claim).
+  CLAIM 2026-12-18 23:52 placement/perf: cloudgrove rim + rail
+  MultiMesh band-split/range-cull (scripts/cloudgrove.gd _banded;
+  rim 90 m skyline, rails 58 m) + census guard + cull smoke.
+  Interior audit same wave: thinnest unclaimed tier = 8 Lebellia
+  civic rooms at 2 PLAN props (foundry thinnest incl. royal props);
+  next interior slice = lebellia civic b3 / thin-room batch 3,
+  then chimecross four at 3. Inside 83/83, placement 629/629.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
