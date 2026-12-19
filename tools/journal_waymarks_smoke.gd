@@ -24,16 +24,16 @@ func _initialize() -> void:
 			{"chests": "ring_done_x", "testimonies": 42},
 			{"chests": [42, null, {}], "testimonies": [null]}]:
 		var totals: Dictionary = Waymarks.summary(flags)
-		check(totals.total == 573, "total errands 573, got %d" % totals.total)
+		check(totals.total == 614, "total errands 614, got %d" % totals.total)
 		check(totals.complete == 0 and totals.seeking == 0 and totals.ready == 0,
 			"empty save: nothing in hand")
 		check(Waymarks.active(flags).is_empty(), "empty save: no active errands")
 		check(totals.headline.length() > 20, "empty save: headline present")
 	# Per-family totals match the modules' dictionary sizes.
 	var expected := {
-		"hinterland": 54, "lebellia": 108, "rootside": 126,
+		"hinterland": 54, "lebellia": 120, "rootside": 126,
 		"lumen_brass": 48, "accord_annex_vault": 54,
-		"open_sky": 63, "ring": 120,
+		"open_sky": 72, "ring": 140,
 	}
 	var families: Array = Waymarks.family_rows({})
 	check(families.size() == expected.size(), "seven families")
@@ -133,7 +133,9 @@ func _initialize() -> void:
 		done_flags.chests.append(Ring.fifth_done_key(quest_id))
 	for quest_id in Ring.SIXTH_QUESTS:
 		done_flags.chests.append(Ring.sixth_done_key(quest_id))
-	check(Waymarks.summary(done_flags).complete == 120, "ring fully carried home")
+	for quest_id in Ring.SEVENTH_QUESTS:
+		done_flags.chests.append(Ring.seventh_done_key(quest_id))
+	check(Waymarks.summary(done_flags).complete == 140, "ring fully carried home")
 	# No mystery-answering or caging language in ledger copy.
 	var banned := ["Listener is", "XII means", "built the wall", "cage", "caged"]
 	for row in Waymarks.entries(mixed):
