@@ -158,6 +158,14 @@ func _ready() -> void:
 	# authored visibility_range_end drew map-wide; 82-86/spot >82 m).
 	# After game setup so town/game-phase labels are included; cull-only.
 	LabelCull.sweep(self)
+	# QA 2026-12-19: game.setup builds its markers after the
+	# cull_unmerged above (sky-secret sphere+torus, story-marker
+	# pedestal+lamp under plain holders; their labels already cull
+	# at 58/40 m) — census showed 30 far-unculled @group primitive
+	# surfaces >82 m at every spot. Re-run the cull-only sweep now
+	# that game-phase pieces exist; already-ranged/named/meta pieces
+	# are untouched, and LabelCull ran first so label ranges stand.
+	StaticBatch.cull_unmerged(self, static_from)
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
 	arrival = Arrival.new()
 	add_child(arrival)
