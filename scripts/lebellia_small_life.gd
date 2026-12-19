@@ -82,6 +82,10 @@ func _cluster(kind:int,at:Vector3,count:int,index:int)->void:
 	node.multimesh=mm
 	node.material_override=mat
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Local cluster (12 m AABB at `at`): range-cull like kit landmarks so
+	# far bird/butterfly/firefly batches stop drawing (opt 2026-12-18).
+	node.visibility_range_end=58.0
+	node.visibility_range_end_margin=6.0
 	node.custom_aabb=AABB(Vector3(-6,-.5,-6),Vector3(12,7,12))
 	add_child(node)
 	var rng:=RandomNumberGenerator.new()

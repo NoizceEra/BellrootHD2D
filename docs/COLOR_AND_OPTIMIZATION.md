@@ -329,3 +329,32 @@ halves, cull/margin/shadow + world-position preservation);
 `tools/draw_call_census.py` visibility floor 63 -> 65 with named
 guards for both files. Colour audit: 48 kits/557 GLB/0 failures.
 Next: per-region `--shot` draw re-measure, MultiMesh patch streaming.
+
+## Wave 2026-12-18 21:45 — runtime draw re-measure + small-life cull
+
+Per-region `--shot` re-measure (Compatibility/opengl3, 1280x720, xvfb,
+main dd69218; fps=1 software rendering, draw/prim counts valid):
+
+| spot | draws | prims | texMB |
+|---|---|---|---|
+| village (Chimecross) | 350 | 648,426 | 432 |
+| rime | 529 | 164,003 | 314 |
+| storm | 694 | 222,910 | 331 |
+| fogwood | 1,035 | 187,068 | 461 |
+| roots | 1,983 | 706,884 | 282 |
+| orchard | 2,338 | 679,270 | 409 |
+
+Fogwood improved vs seed: draws 1042 -> 1035, prims 194,322 -> 187,068
+(ledger maxima ratcheted down). New worst spots are central: orchard/roots
+sit within the 58 m cull radius of several dense regions at once, and
+prims are dominated by MultiMesh flora/terrain instances, not kit props.
+Next draw work should target central-map batching/cell size and flora
+instance counts, not more kit culls. Texture memory 282-461 MB by spot
+remains the load driver.
+
+Improvement shipped: Lebellia small-life clusters (birds/butterflies/
+fireflies, local 12 m AABB MultiMesh batches) now range-cull 58 m + 6
+margin, shadow already off. Census visibility floor 80 -> 81 with named
+guard; opt_visibility_cull_smoke extended (1062 checks, 0 failures).
+Colour audit: 49 kits / 569 GLBs / 0 failures; vertex-colour smoke
+248/0. Orchard screenshot colour-verified (props/foliage saturated).

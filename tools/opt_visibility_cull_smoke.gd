@@ -116,5 +116,18 @@ func _init() -> void:
 			check(m.visibility_range_end == 40.0 or m.visibility_range_end == 58.0,
 			"lite daily mesh cull " + str(m.name))
 	print("settlement family meshes culled: %d" % family_meshes)
+	# Lebellia small-life clusters: local MultiMesh batches range-culled.
+	var life_parent := Node3D.new()
+	root.add_child(life_parent)
+	var life: Node3D = preload("res://scripts/lebellia_small_life.gd").city(life_parent, Vector3(420, 0, 0), false)
+	check(life != null, "small life built")
+	var clusters := 0
+	if life != null:
+		for m in life.find_children("*", "MultiMeshInstance3D", true, false):
+			clusters += 1
+			check(m.visibility_range_end == 58.0, "small-life cluster cull " + str(m.name))
+			check(m.visibility_range_end_margin == 6.0, "small-life cluster margin " + str(m.name))
+			check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "small-life shadow off " + str(m.name))
+	check(clusters >= 3, "small-life clusters built: %d" % clusters)
 	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)
