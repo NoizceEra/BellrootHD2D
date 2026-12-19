@@ -70,6 +70,7 @@ var max_hp := 100
 var alive := true
 var label_name := "Bellkeeper"
 var party_marker := "" # party_markers_v1 tag, e.g. "bell" -> plate "[bell] Name"
+var title_label := "" # titles_v1 server-authored label -> plate "Name · Title"
 
 func configure(name: String, kind: String, is_enemy := false, appearance := "") -> void:
 	label_name = name
@@ -197,6 +198,12 @@ func apply_snapshot(data: Dictionary) -> void:
 	if old_hp!=hp or old_max!=max_hp or old_alive!=alive:
 		_render_health()
 
+func set_title(title: String) -> void:
+	if title == title_label:
+		return
+	title_label = title
+	_render_health()
+
 func set_party_marker(marker: String) -> void:
 	if marker == party_marker:
 		return
@@ -205,6 +212,8 @@ func set_party_marker(marker: String) -> void:
 
 func _render_health() -> void:
 	var shown_name := ("[%s] %s" % [party_marker, label_name]) if not party_marker.is_empty() else label_name
+	if not title_label.is_empty():
+		shown_name += " · " + title_label
 	plate.text = shown_name if presence_only else "%s  %d/%d%s" % [shown_name, hp, max_hp, "" if alive else "  KO"]
 	plate.modulate = Color("f5d2b5") if enemy else (Color("ff9999") if not alive else Color("d1f6e7"))
 	sprite.modulate = Color(0.55, 0.55, 0.6, 0.7) if not alive else Color.WHITE
