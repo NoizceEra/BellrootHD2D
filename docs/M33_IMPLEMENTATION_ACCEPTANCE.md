@@ -40,3 +40,17 @@ Field Satchel renders undiscovered recipes locked with that hint. Legacy
 characters holding signature materials or tier>=2 gear learn derived
 recipes on their next economy snapshot/mutation — no backfill, no
 production migration, economy readiness gates unchanged.
+
+## Addendum 2026-12-18 — batch crafting (Ember multiplayer lane)
+Crafting accepts a bounded `quantity` (1–10, omitted = 1). Previously the
+server silently ignored `quantity` while still including it in the receipt
+signature, so a client asking for 99 crafted exactly 1 under a distinct
+signature. Quantity is now validated fail-closed
+(`economy_invalid_quantity` for 0, >10, non-integer or non-number) inside
+the economy transaction after receipt replay; material and coin costs and
+profession training scale exactly as N sequential crafts and commit
+atomically under one receipt, with `crafted:{item_id,quantity}` in the
+result. A batch that cannot be fully paid consumes nothing. Cooking
+mastery, calling compatibility and recipe-discovery gates are unchanged.
+The Field Satchel offers a 1–10 batch selector with quantity-scaled costs
+and availability. No schema migration; production economy gates unchanged.
