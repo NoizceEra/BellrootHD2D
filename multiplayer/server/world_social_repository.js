@@ -303,6 +303,34 @@ function createSocialRepository(pool,tx){
   for(const [goal,name] of [[25,"Lantern Watch"],[100,"Reedgate Restoration"],[250,"Bellkeeper Order"]])if(old<goal&&old+points>=goal)await activity(c,m.guild_id,account,"restoration","Completed "+name+".");
   await activity(c,m.guild_id,account,"renown","Earned "+points+" guild renown.");
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess};
+ // Offline mail directory (world_mail.js): read-only lookups over existing
+ // tables, no schema change. A known player is an existing character handle;
+ // self-mail resolves to null. mailFiltered is directional like chat: only
+ // the recipient's own block/mute of the sender silences delivery.
+ async function mailTarget(handle,actor){
+  if(typeof handle!=="string"||!HANDLE.test(handle))return null;
+  const row=await one(pool,"SELECT account_id,handle FROM player_characters WHERE lower(handle)=lower($1)",[handle]);
+  if(!row||row.account_id===actor)return null;
+  return row;
+ }
+ async function mailFiltered(recipient,sender){
+  if(await one(pool,"SELECT blocker FROM social_blocks WHERE blocker=$1 AND blocked=$2",[recipient,sender]))return true;
+  if(await mutesReady()&&await one(pool,"SELECT muter FROM social_mutes WHERE muter=$1 AND muted=$2",[recipient,sender]))return true;
+  return false;
+ }
+ // Guild presence roster (world_mail.js): membership + presence opt-out.
+ // Account ids stay server-side; the controller strips them before sending.
+ async function guildRoster(account){
+  const m=await member(pool,account);if(!m)return null;
+  const g=await one(pool,"SELECT name FROM social_guilds WHERE guild_id=$1",[m.guild_id]);
+  if(!g)return null;
+  const roster=await rows(pool,"SELECT account_id,role FROM social_guild_members WHERE guild_id=$1",[m.guild_id]);
+  const members=await Promise.all(roster.map(async r=>{
+   const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[r.account_id]);
+   return {account_id:r.account_id,handle:await handleFor(pool,r.account_id),role:r.role,show_presence:pref?.show_presence!==false};
+  }));
+  return {name:g.name,members};
+ }
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster};
 }
 module.exports={createSocialRepository,festivalWindow};
