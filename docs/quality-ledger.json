@@ -845,6 +845,13 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then systems/MMORPG depth",
    "metrics": "833 kit GLBs, 0 colour failures, avg 43.0KB/873 tris, 1390 total GLBs, 534 smoke files",
    "wave": "foundry/willowmere-batch-5"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Ember-cover 08:15: material-fingerprint join grouping across prop types (#424, StaticBatch join key instance-id -> full material fingerprint, 35 material objects -> 27 fingerprints, roots shadow casters 277->276, in-frustum surfaces flat orchard 157/roots 161/fogwood 88 prims identical, cast_shadow now in shadow-on key) + guild event reminder guild_event_remind_v1 (#418, /event remind N poster/officer pings online RSVPs, 30-min cooldown, mute/block/hidden respected, no schema). Smokes: join 36/0+16/0, draw 338/0, vertex 417/0, emissive 53/0, remind 9/0, node guild-events 6/6, selftest 0.",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget; join saturated, split-remainder cascade only 6 surfaces), then systems/MMORPG depth",
+   "metrics": "821 kit GLBs, 0 colour failures, avg 43.1KB/876 tris, 1378 total GLBs, 537 smoke files (floor 536->537), placement 100%",
+   "wave": "ember-cover 08:15 (#424/#418)"
   }
  ],
  "main_at_seed": "cba07ca",
