@@ -441,7 +441,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   "Discovered <name>". Audit: no durable-XP exploit; direct-join map
   choice remains ungated (pre-existing). Server 324/0/2skip, selftest
   609/0. Landmark ids are permanent — renaming re-awards.
-- Next: M33 crafting follow-ups; two-
+- Batch crafting 2026-12-18 (ember/multiplayer-m33-crafting-followup-
+  20261218): craft quantity 1-10 validated fail-closed
+  (economy_invalid_quantity; previously quantity was silently ignored
+  while entering the receipt signature). Materials, coins and profession
+  training scale exactly as N sequential crafts, atomically in one
+  transaction/receipt; result carries crafted:{item_id,quantity}.
+  Discovery/mastery/calling gates unchanged and checked before costs.
+  Field Satchel batch SpinBox with quantity-scaled costs/availability.
+  No schema migration. Audit-ranked next M33 gaps: salvage sink,
+  other-calling commissions, silent recipe learning (no toast).
+- Next: M33 salvage sink or other-calling commissions; two-
   browser acceptance after Vercel quota/deploy. Full-world multiplayer,
   production accounts/DB and two-browser acceptance remain open —
   local tests are not production readiness; merged is not live.

@@ -34,10 +34,23 @@ func _run() -> void:
 	ui._render()
 	var craft: Button = null
 	for child in ui.body.get_children():
-		if child is Button and child.text=="Craft" and not child.disabled:
+		if child is Button and child.text=="Craft x1" and not child.disabled:
 			craft=child
 	if not _check(craft!=null and not craft.disabled,"crafting"):
 		return
+	craft.pressed.emit()
+	if not _check(sent[0].get("action")=="craft" and int(sent[0].get("quantity",0))==1,"batch craft packet quantity"):
+		return
+	ui.craft_quantity=2
+	ui._render()
+	var batch_blocked := false
+	for child in ui.body.get_children():
+		if child is Button and child.text=="Craft x2" and child.disabled:
+			batch_blocked=true
+	if not _check(batch_blocked,"batch availability scales with quantity"):
+		return
+	ui.craft_quantity=1
+	ui._render()
 	var undiscovered := false
 	var locked_craft := false
 	for child in ui.body.get_children():

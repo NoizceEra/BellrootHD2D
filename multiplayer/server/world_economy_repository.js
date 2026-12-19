@@ -128,7 +128,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
   return tx(async c=>{
    const row=await lock(c,identity),id=row.character_id,old=await receipt(c,id,mutation,"economy",signature);if(old)return old;
    const gear=await init(c,row),before=await inventory(c,id),bag={...before};let coins=row.coins;
-   const i=items[data.item_id];let purchase=null,gearSlot=null,training=null;
+   const i=items[data.item_id];let purchase=null,gearSlot=null,training=null,crafted=null;
    if(action==="regional_buy"){
     const profile=Object.hasOwn(regional.PROFILES,data.profile)?regional.PROFILES[data.profile]:null;
     if(!profile||!profile.materials.includes(data.item_id)||!qty(data.quantity)||data.quantity>10||typeof data.quote!=="string"||data.quote.length!==64)fail("economy_regional_quote_stale");
@@ -151,13 +151,22 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
     gear[data.slot]="";gearSlot=data.slot;
    }else if(action==="craft"){
     const r=recipes[data.item_id];if(!r)fail("economy_invalid_recipe");
+    // Bounded batch crafting (owner mandate 2026-12-18: crafting better gear
+    // without ten sequential clicks). Quantity was previously ignored while
+    // still entering the receipt signature; now it is validated fail-closed
+    // (1-10, regional_buy precedent) and every cost scales exactly as N
+    // sequential crafts would, atomically in this one transaction/receipt.
+    const amount=data.quantity??1;
+    if(!Number.isSafeInteger(amount)||amount<1||amount>10)fail("economy_invalid_quantity");
     if(r.profession==="cooking"){
      if((await professions(c,id)).cooking.xp<r.mastery)fail("economy_profession_locked");
     }else if(!compatible(row.calling,r.output,items[r.output].kind))fail("economy_incompatible_item");
     if(discoverable(r)&&!known(r,await learnedRecipes(c,id),bag))fail("economy_recipe_unknown");
-    if(coins<r.coins)fail("economy_insufficient_coins");
-    for(const [id,n]of Object.entries(r.materials))delta(bag,id,-n);
-    delta(bag,r.output,1);coins-=r.coins;training=r.profession==="cooking"?{discipline:"cooking",tier:r.experience}:{discipline:items[r.output].kind==="weapon"?"smithing":"tailoring",tier:items[r.output].tier};
+    if(coins<r.coins*amount)fail("economy_insufficient_coins");
+    for(const [mat,n]of Object.entries(r.materials))if((bag[mat]||0)<n*amount)fail("economy_missing_item");
+    for(const [mat,n]of Object.entries(r.materials))delta(bag,mat,-n*amount);
+    delta(bag,r.output,amount);coins-=r.coins*amount;crafted={item_id:r.output,quantity:amount};
+    training=r.profession==="cooking"?{discipline:"cooking",tier:r.experience*amount}:{discipline:items[r.output].kind==="weapon"?"smithing":"tailoring",tier:items[r.output].tier*amount};
    }else{
     const amount=data.quantity;if(!qty(amount)||!i||!(i[action]>0))fail("economy_invalid_item");
     if(action==="buy"){
@@ -172,7 +181,7 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
    if(discoveryEnabled)await recordAcquisitions(c,id,before,bag);
    const knownRecipes=await learnDerived(c,id,[before,bag]);
    if(training)await train(c,id,training.discipline,training.tier);
-   const result={signature,action,coins,inventory:bag,equipment:gear,provision_bonus:await provisionBonus(c,id),known_recipes:knownRecipes,...(training?{professions:await professions(c,id)}:{})};
+   const result={signature,action,coins,inventory:bag,equipment:gear,provision_bonus:await provisionBonus(c,id),known_recipes:knownRecipes,...(crafted?{crafted}:{}),...(training?{professions:await professions(c,id)}:{})};
    await writeReceipt(c,id,mutation,"economy",result,coins);return result;
   });
  }

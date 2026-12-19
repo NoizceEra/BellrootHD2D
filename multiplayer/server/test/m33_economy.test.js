@@ -327,3 +327,30 @@ test("tier>=2 recipes are discovered by signature material or owned piece and pe
   assert.equal(knownRecipe.known,true);assert.equal(knownRecipe.materials.driftglass,1);
  }finally{await r.close()}
 });
+test("batch crafting scales costs and training atomically, validates quantity fail-closed",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  const before=await e.snapshot(a.Moss);
+  for(const quantity of [0,11,1.5,"5",-1])await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer1",quantity}),/economy_invalid_quantity/);
+  assert.deepEqual(await e.snapshot(a.Moss),before);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer4",quantity:2}),/economy_recipe_unknown/);
+  await act(e,a.Moss,"buy",{item_id:"iron_bloom",quantity:2});
+  const id=randomUUID(),batch=await act(e,a.Moss,"craft",{item_id:"w_hammer2",quantity:2},id);
+  assert.deepEqual(batch.crafted,{item_id:"w_hammer2",quantity:2});
+  assert((await act(e,a.Moss,"craft",{item_id:"w_hammer2",quantity:2},id)).duplicate);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer2",quantity:1},id),/economy_receipt_conflict/);
+  const s=await e.snapshot(a.Moss);
+  assert.equal(s.inventory.w_hammer2,3);assert.equal(s.inventory.sentinel_leaf,1);assert.equal(s.inventory.driftglass,2);
+  assert.equal(s.inventory.iron_bloom,undefined);assert.equal(s.coins,1000-18-24);assert.equal(s.professions.smithing.xp,4);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer2",quantity:2}),/economy_missing_item/);
+  assert.deepEqual(await e.snapshot(a.Moss),s);
+  await act(e,a.Fern,"buy",{item_id:"root_fibre",quantity:10});
+  const cooked=await act(e,a.Fern,"craft",{item_id:"rootleaf_broth",quantity:5});
+  assert.deepEqual(cooked.crafted,{item_id:"rootleaf_broth",quantity:5});
+  const f=await e.snapshot(a.Fern);
+  assert.equal(f.inventory.rootleaf_broth,5);assert.equal(f.inventory.sentinel_leaf,undefined);assert.equal(f.inventory.root_fibre,5);
+  assert.equal(f.coins,1000-40-5);assert.equal(f.professions.cooking.xp,5);
+  await assert.rejects(act(e,a.Fern,"craft",{item_id:"rootleaf_broth",quantity:5}),/economy_missing_item/);
+  assert.deepEqual(await e.snapshot(a.Fern),f);
+ }finally{await r.close()}
+});
