@@ -160,6 +160,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, re-measure pending), then systems ~67%/120%, then placement coverage 89%",
    "metrics": "533 kit GLBs avg 47.7KB/966 tris, 0 colour failures, 1087 total GLBs, 395 smoke files, placement 473/533 (89%), interiors 83/83 (100%)",
    "wave": "opt/pack-environment-3"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Retro audit (main through #204): smoke floor tightened 394 -> 395 (Rook #202 / multiplayer proximity rewards #204 smokes now locked); claim-before-build checklist + current snapshot added to docs/AGENT_COORDINATION.md after 4 duplicate incidents today (stormcrown #173, rimeshelf #184/#191, orchard/hollow discard #195/#196, weeping-roots duplicate) and a stale coordination header (said main through #150 at #204). Manual systems floor 60 still lags repeated ~67% history estimates - basis reconciliation is next retro item, not silently raised.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane re-measure), then systems ~67%/120%, then placement coverage 89%, multiplayer ~35%/120% est. (proximity EXP/loot #204 done; full-world/production/two-browser open)",
+   "metrics": "533 kit GLBs avg 48828B/966 tris, 0 colour failures, 1087 total GLBs, 395 smoke files, placement 473/533 (89%), interiors 83/83 (100%), raw loads 0, 149 PRs merged 2026-12-18 MST",
+   "wave": "ember/retro-20261218"
   }
 
  ],
