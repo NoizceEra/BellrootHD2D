@@ -9,9 +9,12 @@ small local crossing bell, low garden wall with open mended gate,
 dewberry bowl table, companion-swap bench, open Chorling carry-home
 perch, dawn horizon marker and Wren's garden bench. Built by the
 Bellroot Asset Foundry (autonomous asset cycle, owner-approved
-2026-12-17). Ships UNPLACED: placement in `scripts/scenery.gd` is
-the foundry coordinator's serialized step (no scenery edits in this
-change). Not owner art approval.
+2026-12-17). Placed in `scripts/scenery.gd` (`WREN_EPILOGUE_PLAN` /
+`_chimecross_wren_epilogue`) as an epilogue garden nook in a
+west/south crescent around the Chimecross story circle; the second
+lantern post is placed glowing, the Chorling perch feet-only (open,
+never caged). Placement smoke:
+`tools/wren_epilogue_placement_smoke.gd`. Not owner art approval.
 
 ## Lore / use served
 - The epilogue beat: `second_lantern_post` is the hero piece — tall
