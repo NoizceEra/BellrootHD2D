@@ -1318,6 +1318,7 @@ func _storm() -> void:
 	_stormcrown_batch3()
 	_stormcrown_batch4()
 	_stormcrown_batch5()
+	_stormcrown_batch6()
 
 ## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
 ## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
@@ -1473,6 +1474,40 @@ func _stormcrown_batch5() -> void:
 	for row in STORMCROWN_BATCH5_PLAN:
 		var at := Vector3(row[1], 0, row[2])
 		landmark("stormcrown_batch5/" + row[0], at, row[3], row[4], row[5])
+		_remember(at)
+
+## Storm Crown batch 6 kit (art/models/stormcrown_batch6,
+## docs/STORMCROWN_BATCH6.md): lean thunderstorm + whisper-chain/
+## cabal-motif dressing in new forms. Lightning rod post, bell
+## rope pulley and Thunder Toll bowl far north (z~-40..-41, clear
+## of shrine/observatory/rod cluster and long road); fox signpost
+## north-west, chalk cairn west, moss-bell wind frame east;
+## rat tunnel door west-mid, Cog tool cart by Cog's approach,
+## ring-of-ears notice ring east, turtle pond stones south-mid;
+## Chorling open song ring far south-west, dawn lantern gateposts
+## far south-east (z~46.5, clear of batch4/5 rows). Colliders
+## landmarks only; Chorling ring open and uncaged; kit landmarks
+## cull 58m/shadow-off in landmark(), no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none)].
+const STORMCROWN_BATCH6_PLAN := [
+	["lightning_rod_garden_post", 94.0, -41.0, 1.15, 0.0, 0.7],
+	["storm_bell_rope_pulley", 99.0, -41.0, 1.15, -0.1, 0.9],
+	["thunder_toll_bowl_stand", 108.0, -40.0, 1.15, 0.0, 0.8],
+	["fox_whisper_signpost", 84.8, -39.0, 1.15, 0.1, 0.0],
+	["chalk_hand_storm_cairn", 85.6, -20.5, 1.15, 0.0, 0.0],
+	["moss_bell_wind_frame", 107.0, -20.0, 1.15, -0.1, 0.9],
+	["rat_whisper_tunnel_door", 86.0, -1.5, 1.15, 0.1, 0.0],
+	["cog_tool_cart", 86.0, 12.5, 1.15, -0.1, 0.9],
+	["ring_of_ears_notice_ring", 108.0, 3.0, 1.15, 0.0, 0.0],
+	["turtle_whisper_pond_stones", 93.0, 25.5, 1.15, 0.1, 0.0],
+	["chorling_open_song_ring", 85.0, 46.5, 1.15, 0.0, 0.0],
+	["dawn_lantern_gateposts", 107.0, 46.5, 1.2, 0.0, 0.0],
+]
+
+func _stormcrown_batch6() -> void:
+	for row in STORMCROWN_BATCH6_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		landmark("stormcrown_batch6/" + row[0], at, row[3], row[4], row[5])
 		_remember(at)
 
 ## Parched gardens around the tower, waiting for rain.
