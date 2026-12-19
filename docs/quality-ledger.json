@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 44920,
-  "kit_avg_tris_max": 891,
-  "kit_glb_count_min": 761,
-  "smoke_file_count_min": 497,
-  "total_glb_count_min": 1318
+  "kit_avg_bytes_max": 44674,
+  "kit_avg_tris_max": 886,
+  "kit_glb_count_min": 773,
+  "smoke_file_count_min": 499,
+  "total_glb_count_min": 1330
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -670,6 +670,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 desktop budget), then texture memory, then systems",
    "metrics": "761 kit GLBs avg 43.9KB/891 tris (ledger max 45080B/894 -> 44920B/891), 1318 total GLBs, 497 smoke files, colour 0, placement 100% maintained",
    "wave": "foundry/great-plains-batch-2 (foundry 05:00 slice B)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry 05:00 coordinator recovery: great_plains_batch2 (#370) + orchard_boughs_batch4 (#369) merged after execution-risk halt; both lean kits (avg 708/568 tris, packed -51.2%/-50.6%) placed 58m-culled shadow-off, pulling kit averages down.",
+   "lowest_dimension": "draw calls (orchard ~799/roots ~1034 vs 400 desktop budget, opt lane), then texture memory, then systems",
+   "metrics": "773 kit GLBs avg 43.6KB/886 tris, 1330 total GLBs, 499 smoke files, colour failures 0, placement 100%",
+   "wave": "foundry 05:00 orchard-b4 + great-plains-b2 (chat rerun merge)"
   }
  ],
  "main_at_seed": "cba07ca",

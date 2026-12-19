@@ -515,6 +515,7 @@ func _orchard() -> void:
 	var area := Rect2(9, -19.5, 32, 39)
 	_orchard_boughs_batch2()
 	_orchard_boughs_batch3()
+	_orchard_boughs_batch4()
 	landmark("windmill", Vector3(36.5, 0, -17.0), 1.15, -0.3, 2.4)
 	grove("gold_tree", 14, area, 0.75, 1.1, 0.7)
 	grove("blossom_tree", 5, area, 0.7, 0.95, 0.7)
@@ -620,6 +621,49 @@ func _orchard_boughs_batch3() -> void:
 			# walk-under stays open.
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.38, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
+## Orchard Boughs batch 4 kit (art/models/orchard_boughs_batch4,
+## docs/ORCHARD_BOUGHS_BATCH4.md): lean whisper-chain/cabal dressing
+## in the remaining orchard gaps (orchard is saturated; spots keep
+## >3 m from story/batch2/batch3 landmarks, NPCs, pond, windmill
+## and waystones). Tall pieces north (moss-bell arch, chalk
+## gatepost, ring-of-ears post, lantern tree, Chorling ring, tea
+## stall), low whisper stones mid/south (frog, salamander, turtle,
+## rat post, sundial, rain barrel); middle road, cross road, pond,
+## windmill and spawns kept clear; colliders on landmarks only
+## (moss-bell arch feet only so the walk-under stays open, lantern
+## tree + tea stall solid); kit landmarks cull 58m/shadow-off in
+## landmark(), no new lights. Rows: [kind, x, z, scale, yaw,
+## collider block (0 = none, -1 = arch feet only)].
+const ORCHARD_BOUGHS_BATCH4_PLAN := [
+	["quiet_chorus_moss_bell_arch", 26.5, -14.75, 1.15, 0.0, -1.0],
+	["hollow_hand_chalk_gatepost", 40.5, -15.5, 1.15, -0.1, 0.0],
+	["listeners_ring_ear_post", 15.5, -18.5, 1.15, 0.1, 0.0],
+	["chapter_light_lantern_tree", 36.75, -13.5, 1.2, 0.0, 0.7],
+	["chorling_blossom_ring_perch", 15.0, -11.0, 1.15, 0.1, 0.0],
+	["blossom_tea_stall", 40.5, -9.5, 1.15, -0.1, 0.9],
+	["frog_whisper_pond_stone", 10.25, -2.5, 1.15, 0.15, 0.0],
+	["salamander_whisper_warm_stone", 29.25, -4.75, 1.15, -0.1, 0.0],
+	["turtle_whisper_sun_stone", 16.75, 9.0, 1.15, 0.1, 0.0],
+	["rat_whisper_message_post", 31.75, 9.0, 1.15, -0.1, 0.0],
+	["blossom_sundial", 25.75, 18.5, 1.15, 0.0, 0.0],
+	["orchard_rain_barrel", 35.75, 18.5, 1.15, -0.1, 0.0],
+]
+
+func _orchard_boughs_batch4() -> void:
+	for row in ORCHARD_BOUGHS_BATCH4_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("orchard_boughs_batch4/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Moss-bell arch: colliders on the two feet only
+			# (feet at x +-0.85 m, scale 1.15, yaw 0); the
+			# walk-under stays open.
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 0.98, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
 ## Glowing fungal wetland under willows, laced with sap pools and root arches.
