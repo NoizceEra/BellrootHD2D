@@ -92,6 +92,9 @@ static func entries(flags: Dictionary) -> Array:
 	for id in Hinterland.EIGHTH:
 		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.EIGHTH[id]),
 			Hinterland.eighth_state(view, id)))
+	for id in Hinterland.NINTH:
+		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.NINTH[id]),
+			Hinterland.ninth_state(view, id)))
 	# Single-dictionary families (chain-gated inside QUESTS).
 	_append_family(rows, view, "lebellia", "Lebellia ward neighbours",
 		Lebellia.QUESTS, Lebellia.state)
@@ -142,6 +145,8 @@ static func entries(flags: Dictionary) -> Array:
 		Ring.NINTH_QUESTS, Ring.ninth_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.TENTH_QUESTS, Ring.tenth_state)
+	_append_family(rows, view, "ring", "Crownland ring neighbours",
+		Ring.ELEVENTH_QUESTS, Ring.eleventh_state)
 	return rows
 
 ## First-round hinterland asks send you to a place to read its
