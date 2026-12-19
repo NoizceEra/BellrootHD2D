@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44360,
   "kit_avg_tris_max": 881,
   "kit_glb_count_min": 797,
-  "smoke_file_count_min": 525,
+  "smoke_file_count_min": 527,
   "total_glb_count_min": 1354
  },
  "budgets": {
@@ -789,7 +789,14 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then texture memory",
    "metrics": "797 kit GLBs, 0 colour failures, avg 43.3KB/881 tris, 1354 total GLBs, 525 smoke files (floor 522->525)",
    "wave": "ember-cover 07:15 placement+qa (#405/#400)"
-  }
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "General wave 22: party_ping_v1 (#406) preset party signals, session-only, node social 98/98 + smoke 15/0; plains target-only voices become givers (#410) 18 chain-gated errands, journal 337->355, chain-integrity 16368/0, smoke 583/0; parallel lanes #407 ward fifth + #408 plains fourth/open-sky fifth also landed.",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then MMORPG depth/two-browser check",
+   "metrics": "797 kit GLBs, 0 colour failures, avg 43.3KB/881 tris, 1354 total GLBs, 527 smoke files (floor 525->527)",
+   "wave": "general wave 22 (#406/#410)"
+ }
  ],
  "main_at_seed": "cba07ca",
  "manual": {
