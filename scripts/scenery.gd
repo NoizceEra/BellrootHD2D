@@ -1005,6 +1005,7 @@ func _rimeshelf() -> void:
 	# Batch 2 first: its spots are remembered so the groves below
 	# scatter around the placed props instead of through them.
 	_rimeshelf_batch2()
+	_rimeshelf_batch3()
 	grove("snow_tree", 20, area, 0.7, 1.15, 0.7)
 	grove("ice_spire", 18, area, 0.6, 1.5, 1.0)
 	flora("ice_spire", 90, area, 0.12, 0.3)
@@ -1084,6 +1085,54 @@ func _rimeshelf_batch2() -> void:
 			# (half-width 1.82 m at scale 1.2, yaw 0).
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.45, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
+## Rimeshelf batch 3 kit (art/models/rimeshelf_batch3,
+## docs/RIMESHELF_BATCH3_KIT.md): lean cozy snow-day dressing
+## placed at build, clear of the north road (z~-36 bending south
+## to ~-33.3 near x=0), the Frozen Peal shrine (-12, -45),
+## glacier waystone/rimewarden, Hoarwen, the Listening Stone,
+## the Rimeshelf waystone, Cindersong's spot, spawns, frozen
+## discs, batch-2/story props and the camera line (tall pieces
+## north of the road, far south of it, or west of x=-9 where the
+## road does not run). Aurora lookout NW, frost-bell arch +
+## icicle ladder + sand barrels + whisper shelf along the north
+## edge, owl roost west, seed feeder + snow figures on the west
+## trail, Chorling swing open on the west edge, skate bench +
+## cocoa sled + mitten tree in the lived-in south row.
+## Colliders on landmarks only (kit doc); arch feet only
+## (walk-under open), swing open and uncaged. Kit landmarks
+## cull at 58 m and skip the shadow pass inside landmark():
+## 12 draw calls only near Rimeshelf, no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = arch feet only, walk-through stays open)].
+const RIMESHELF_BATCH3_PLAN := [
+	["owl_whisper_roost", -22.2, -41.8, 1.15, 0.1, 0.8],
+	["chorling_snow_swing", -22.0, -31.0, 1.15, 0.0, 0.0],
+	["aurora_lookout_stand", -20.6, -47.6, 1.2, 0.1, 0.9],
+	["frost_bell_garland_arch", -15.0, -47.8, 1.15, 0.0, -1.0],
+	["seed_bell_feeder_post", -14.6, -35.4, 1.15, -0.1, 0.0],
+	["snow_figure_pair", -12.0, -33.0, 1.15, 0.1, 0.0],
+	["icicle_harvest_ladder", -5.0, -47.8, 1.15, 0.1, 0.0],
+	["whisper_jar_shelf", -4.8, -44.2, 1.2, -0.1, 0.9],
+	["ice_skate_bench", -2.8, -29.6, 1.15, 0.1, 0.0],
+	["cocoa_sled_cart", -0.2, -26.8, 1.15, -0.1, 0.9],
+	["path_sand_barrel_set", 1.0, -47.6, 1.15, 0.1, 0.0],
+	["mitten_drying_tree", 6.0, -29.6, 1.15, -0.1, 0.0],
+]
+
+func _rimeshelf_batch3() -> void:
+	for row in RIMESHELF_BATCH3_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("rimeshelf_batch3/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Frost-bell arch: colliders on the two feet only
+			# (posts at x +-1.15 m, scale 1.15, yaw 0).
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.32, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
 ## Observatories, lightning rods and rocks the storm holds aloft.

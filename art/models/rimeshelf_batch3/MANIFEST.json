@@ -1,0 +1,271 @@
+{
+  "kit": "rimeshelf_batch3",
+  "generator": "tools/build_rimeshelf_batch3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "snow_figure_pair",
+      "tris": 1002,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.451,
+        2.02,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.24,
+        0.0,
+        -0.95
+      ],
+      "bytes": 49332,
+      "description": "Snow-figure pair: tall snow figure in slate hat and cushion scarf with carrot nose and stick arms beside a small teal-scarfed figure, snowballs ready, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 100748
+    },
+    {
+      "id": "mitten_drying_tree",
+      "tris": 820,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.262,
+        1.891,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.151,
+        0.0,
+        -0.9
+      ],
+      "bytes": 39360,
+      "description": "Mitten drying tree: bare branch tree with eight coloured mittens with cream cuffs hung to dry on its branches, snow caps, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 81312
+    },
+    {
+      "id": "frost_bell_garland_arch",
+      "tris": 1302,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.941,
+        2.185,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.471,
+        0.0,
+        -0.95
+      ],
+      "bytes": 59416,
+      "description": "Frost-bell garland arch: two darkwood posts with pine garland wraps and a crossbeam hung with five frost and brass bells, bunting, stepping stones, lit lanterns both sides (walk-under stays open)",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 120820
+    },
+    {
+      "id": "whisper_jar_shelf",
+      "tris": 934,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.312,
+        2.217,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.171,
+        0.0,
+        -0.9
+      ],
+      "bytes": 44124,
+      "description": "Whisper jar shelf: three-shelf darkwood stand under a snow-capped slate cap holding eight sealed keepsake jars of plain coloured glass (sounds stay in ice; no claim about contents), small frost bell, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 89476
+    },
+    {
+      "id": "owl_whisper_roost",
+      "tris": 860,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.351,
+        2.33,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.21,
+        0.0,
+        -0.95
+      ],
+      "bytes": 42720,
+      "description": "Owl whisper roost: open branch roost with two round owls (plum and slate) facing the camera with a pine wreath between them, ready to pass a whisper along the chain, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 87360
+    },
+    {
+      "id": "cocoa_sled_cart",
+      "tris": 766,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.484,
+        1.435,
+        2.022
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -1.0
+      ],
+      "bytes": 35304,
+      "description": "Cocoa sled cart: sled with curled runners carrying a copper cocoa urn, two steaming mugs, marshmallow jar and bunting, lit lantern at the front",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 71812
+    },
+    {
+      "id": "ice_skate_bench",
+      "tris": 520,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.491,
+        1.12,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 25080,
+      "description": "Ice-skate bench: snow-dusted bench with backrest and three pairs of coloured skates lined up, basket of spare socks, little ice patch, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 50812
+    },
+    {
+      "id": "path_sand_barrel_set",
+      "tris": 696,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.463,
+        1.198,
+        1.93
+      ],
+      "aabb_min_godot": [
+        -1.211,
+        0.0,
+        -0.95
+      ],
+      "bytes": 33456,
+      "description": "Path-sand barrel set: two wooden barrels heaped with sand, brass scoop, leaning snow shovel and sanded stepping stones, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 67900
+    },
+    {
+      "id": "aurora_lookout_stand",
+      "tris": 598,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.492,
+        2.234,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.251,
+        0.0,
+        -0.95
+      ],
+      "bytes": 27468,
+      "description": "Aurora lookout stand: raised wooden deck with rail, brass telescope aimed at the sky, blank star-chart board with dot stars only (nothing written) and aurora ribbons above, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 55516
+    },
+    {
+      "id": "icicle_harvest_ladder",
+      "tris": 604,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.501,
+        2.098,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.251,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 27512,
+      "description": "Icicle harvest ladder: ladder leaning to a snow-capped ice ledge hung with icicles, bucket of harvested icicles below, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 55608
+    },
+    {
+      "id": "seed_bell_feeder_post",
+      "tris": 762,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.292,
+        2.091,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.151,
+        0.0,
+        -0.9
+      ],
+      "bytes": 36252,
+      "description": "Seed-bell feeder post: crossbar post hung with three seed bells on perch dowels, two small round birds feeding, seed basket, lit lantern",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 73668
+    },
+    {
+      "id": "chorling_snow_swing",
+      "tris": 614,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch3Vertex"
+      ],
+      "size_m": [
+        2.512,
+        2.091,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 29004,
+      "description": "Chorling snow swing: open branch frame with a rope swing seat and warm song-light resting on it (never caged, no door, no bars), frost bell on the frame, lit lantern below",
+      "kit": "rimeshelf_batch3",
+      "bytes_before_pack": 58604
+    }
+  ]
+}

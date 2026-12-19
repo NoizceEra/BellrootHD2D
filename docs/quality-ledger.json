@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 46519,
-  "kit_avg_tris_max": 920,
-  "kit_glb_count_min": 653,
-  "smoke_file_count_min": 442,
-  "total_glb_count_min": 1207
+  "kit_avg_bytes_max": 46354,
+  "kit_avg_tris_max": 918,
+  "kit_glb_count_min": 665,
+  "smoke_file_count_min": 445,
+  "total_glb_count_min": 1219
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -383,6 +383,13 @@
    "lowest_dimension": "draw calls (roots 1385/orchard 1233/fogwood 468 vs 400 budget), then systems ~72%/120% est., then placement 100%",
    "metrics": "653 kit GLBs avg 45.4KB/920 tris, 0 colour failures, 1207 total GLBs, 442 smoke files, ratchet holds",
    "wave": "dev/witness-followup-quests"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Rimeshelf batch 3 lean kit (12 props, avg 790 tris, packed 913636->449028B -50.9%) placed at build (RIMESHELF_BATCH3_PLAN, placement smoke 663/0, assets smoke 98/0), placement held 100%; rebased onto main incl lebellia civic b3.",
+   "lowest_dimension": "draw calls (roots 1385/orchard 1233/fogwood 468 vs 400), then systems ~72%, placement 100%",
+   "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures, 1219 total GLBs, 445 smoke files, ratchet holds",
+   "wave": "foundry/rimeshelf-batch-3"
   }
  ],
  "main_at_seed": "cba07ca",
