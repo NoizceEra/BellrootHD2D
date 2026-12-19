@@ -71,7 +71,7 @@ func play_errand(flags: Dictionary, quest_id: String) -> String:
 
 func _init() -> void:
 	# Coverage: 48 errands, four per resident, no pairing repeated.
-	check(Ch3.QUESTS.size() == 48, "48 ward errands, got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 60, "60 ward errands (wave 22 fifth asks), got %d" % Ch3.QUESTS.size())
 	var per_giver := {}
 	var pairings := {}
 	for quest_id in Ch3.QUESTS:
@@ -82,7 +82,7 @@ func _init() -> void:
 		pairings[pairing] = quest_id
 	check(per_giver.size() == 12, "12 givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 4, "four errands per resident: " + giver)
+		check(per_giver[giver] == 5, "five errands per resident (wave 22): " + giver)
 	for quest_id in FOURTH_ASKS:
 		check(Ch3.QUESTS.has(quest_id), "fourth ask exists: " + quest_id)
 		if not Ch3.QUESTS.has(quest_id):
@@ -143,9 +143,12 @@ func _init() -> void:
 		play_errand(flags, quest_id)
 		var giver_source := source_of(str(Ch3.QUESTS[quest_id].giver))
 		var coins_before: int = flags.coins
+		# Wave 22: a further talk may accept the giver's fifth ask;
+		# what must never happen is a second reward for this errand.
 		var again: Dictionary = Ch3.converse(flags, giver_source)
-		check(not again.changed and flags.coins == coins_before,
-			"exactly-once, no fifth ask pressed: " + quest_id)
+		check(flags.coins == coins_before
+			and not str(again.line).contains(str(Ch3.QUESTS[quest_id].done)),
+			"exactly-once, fifth ask may open: " + quest_id)
 	check(flags.keys() == save_keys, "no new save fields")
 	for key in flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch3_"),
