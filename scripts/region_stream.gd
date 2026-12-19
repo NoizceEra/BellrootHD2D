@@ -8,6 +8,7 @@ const Zones:=preload("res://scripts/zones.gd")
 const Rooms:=preload("res://scripts/interiors.gd")
 const Lite:=preload("res://scripts/lite.gd")
 const StaticBatch:=preload("res://scripts/static_batch.gd")
+const LabelCull:=preload("res://scripts/label_cull.gd")
 const Registry:=preload("res://scripts/region_registry.gd")
 var registry:=Registry.new()
 var world:Node3D
@@ -91,6 +92,7 @@ func prepare_capital()->bool:
 		for n in world.get_children().slice(first):n.reparent(group,true)
 	steps.clear()
 	_apply_lite(group)
+	LabelCull.sweep(group)
 	group.visible=true
 	live["lebellia"]={"root":group,"lamps":world.lamps.slice(lamp_start)}
 	loads+=1
@@ -127,6 +129,7 @@ func _cloud_step()->void:
 		_finish_cloud()
 func _finish_cloud()->void:
 	_apply_lite(prep_root)
+	LabelCull.sweep(prep_root)
 	prep_root.visible=true
 	live["cloudgrove"]={"root":prep_root,"lamps":prep_lamps.duplicate()}
 	prep_root=null
@@ -273,6 +276,7 @@ func ensure(id:String)->void:
 			world.game.spawn_deep_foes(id,group)
 		StaticBatch.merge(group)
 		_apply_lite(group)
+		LabelCull.sweep(group)
 		live[id]={"root":group,"lamps":world.lamps.slice(first_lamp)}
 		loads+=1
 	peak_build_usec=maxi(peak_build_usec,Time.get_ticks_usec()-start)
