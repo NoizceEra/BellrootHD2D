@@ -39,9 +39,59 @@ static func _text_list(data: Variant) -> bool:
 			return false
 	return true
 
+## Optional integrity checksum: write() stamps "_checksum" (SHA-256 of the
+## canonical form below) into the serialized copy only. Saves without it
+## (legacy) load exactly as before; a present-but-mismatched checksum makes
+## the payload invalid, so read() falls back to the backup and backup
+## rotation never promotes a tampered primary over a known-good backup.
+## Canonical form: sorted dictionary keys, whole numbers normalized to
+## integer form (13 and 13.0 agree), other floats at 6 decimals, so the
+## checksum survives JSON int/float round-trips.
+static func _canonical(value: Variant) -> String:
+	match typeof(value):
+		TYPE_NIL:
+			return "null"
+		TYPE_BOOL:
+			return "true" if value else "false"
+		TYPE_INT:
+			return str(value)
+		TYPE_FLOAT:
+			var number := float(value)
+			if not is_finite(number):
+				return "null"
+			if floor(number) == number and absf(number) <= 9007199254740991.0:
+				return str(int(number))
+			return "%.6f" % number
+		TYPE_STRING:
+			return JSON.stringify(value)
+		TYPE_ARRAY:
+			var parts: Array[String] = []
+			for entry in value:
+				parts.append(_canonical(entry))
+			return "[" + ",".join(parts) + "]"
+		TYPE_DICTIONARY:
+			var keys: Array[String] = []
+			for key in value:
+				keys.append(str(key))
+			keys.sort()
+			var parts: Array[String] = []
+			for key in keys:
+				parts.append(JSON.stringify(key) + ":" + _canonical(value.get(key)))
+			return "{" + ",".join(parts) + "}"
+		_:
+			return JSON.stringify(str(value))
+
+static func _checksum(data: Dictionary) -> String:
+	var payload := data.duplicate()
+	payload.erase("_checksum")
+	return _canonical(payload).sha256_text()
+
 static func valid(data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
+	if data.has("_checksum"):
+		if not data["_checksum"] is String or str(data["_checksum"]) != _checksum(data):
+			return false
 	for key in ["class", "flags", "level", "xp", "pos"]:
 		if not data.has(key):
 			return false
@@ -310,6 +360,7 @@ static func read(path: String) -> Dictionary:
 			continue
 		var parsed: Variant = _parse(candidate)
 		if valid(parsed):
+			parsed.erase("_checksum")
 			return parsed
 	return {}
 
@@ -337,9 +388,21 @@ static func _write_web_checkpoint(path:String, contents:String)->bool:
 	return true
 
 static func write(path: String, data: Dictionary) -> bool:
-	if not valid(data):
+	# Never mutate the caller's dictionary, and never trust a checksum it
+	# happens to carry: stamp a fresh one into the serialized copy only.
+	# The checksum is computed over the re-parsed serialized payload so it
+	# matches exactly what read() will parse back, whatever float formatting
+	# JSON.stringify chose.
+	var payload := data.duplicate()
+	payload.erase("_checksum")
+	if not valid(payload):
 		return false
-	var json: String = JSON.stringify(data)
+	var reparsed: Variant = JSON.parse_string(JSON.stringify(payload))
+	if not reparsed is Dictionary:
+		return false
+	var stamped := payload.duplicate()
+	stamped["_checksum"] = _checksum(reparsed)
+	var json: String = JSON.stringify(stamped)
 	if OS.has_feature("web"):
 		return _write_web_checkpoint(path,json)
 	var tmp: String = path + ".tmp"

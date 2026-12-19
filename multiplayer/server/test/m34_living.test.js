@@ -45,6 +45,50 @@ test("gather, two distinct sites and accounts, scheduled reset, route range",asy
  await send(2,q,"living_travel",{region:"chimecross"});assert.equal(out.at(-1).m.code,"living_route_unavailable");
  Object.assign(p,mapConfig("reedmarsh").spawn);await send(1,p,"living_travel",{region:"chimecross"});assert.equal(out.at(-1).m.region,"chimecross");
 });
+test("regional event shares reward with nearby party members only, exactly once, with retry",async()=>{
+ let now=10000;
+ const a1={...mk("a1",0,0),partyId:"party-a"},b1={...mk("b1",0,0),partyId:"party-b"};
+ const nearMate={...mk("near",0,0),partyId:"party-a"},farMate={...mk("far",0,0),partyId:"party-a"};
+ const bystander=mk("bystander",0,0),otherParty={...mk("other",0,0),partyId:"party-c"};
+ const inactive={...mk("inactive",0,0),partyId:"party-a",joined:false};
+ const peers=new Map([[1,a1],[2,b1],[3,nearMate],[4,farMate],[5,bystander],[6,otherParty],[7,inactive]]);
+ const out=[],paid=[],attempts=new Map();
+ const living=createLivingWorld({map:"reedmarsh",peers,clock:()=>now,send:(ws,m)=>out.push({ws,m}),
+  onReward:async(ws,p,reward)=>{
+   attempts.set(p.id,(attempts.get(p.id)||0)+1);
+   if(p.id==="near"&&attempts.get(p.id)===1)throw Error("transient");
+   paid.push({id:p.id,reward});
+  }});
+ const [siteA,siteB]=living.sites;
+ Object.assign(a1,{x:siteA.x,z:siteA.z});Object.assign(b1,{x:siteB.x,z:siteB.z});
+ Object.assign(nearMate,{x:siteA.x+22,z:siteA.z}); // exactly at the share radius
+ Object.assign(farMate,{x:siteA.x+23,z:siteA.z});
+ Object.assign(bystander,{x:siteA.x+2,z:siteA.z});Object.assign(otherParty,{x:siteA.x+2,z:siteA.z});
+ Object.assign(inactive,{x:siteA.x+2,z:siteA.z});
+ const send=async(ws,p,type,extra={})=>{now+=600;return living.handle(ws,p,{type,...extra})};
+ await send(1,a1,"living_attune",{site_id:siteA.id});
+ assert.equal(paid.length,0);
+ await send(2,b1,"living_attune",{site_id:siteB.id});
+ // Both attuners paid once; near party mate attempted (and failed) once;
+ // far mate, bystander, other party and inactive mate never attempted.
+ assert.deepEqual(paid.map(x=>x.id).sort(),["a1","b1"]);
+ assert.equal(attempts.get("near"),1);
+ for(const id of ["far","bystander","other","inactive"])assert(!attempts.has(id),id+" must not be paid");
+ assert(paid.every(x=>x.reward.key==="event:reedmarsh:0"));
+ assert(out.some(e=>e.ws===3&&e.m.code==="living_reward_retry"));
+ // Failed shared payout retries through the existing failed map on attune.
+ Object.assign(nearMate,{x:siteA.x,z:siteA.z});
+ await send(3,nearMate,"living_attune",{site_id:siteA.id});
+ assert.equal(attempts.get("near"),2);
+ assert.deepEqual(paid.map(x=>x.id).sort(),["a1","b1","near"]);
+ assert(paid.every(x=>x.reward.key==="event:reedmarsh:0"));
+ // No double-pay: attuner and shared mate attuning again after completion
+ // (and after the retry drained) pays nothing more.
+ await send(1,a1,"living_attune",{site_id:siteA.id});
+ await send(3,nearMate,"living_attune",{site_id:siteA.id});
+ assert.equal(paid.length,3);
+ assert.equal(attempts.get("a1"),1);assert.equal(attempts.get("near"),2);
+});
 test("living rewards use durable per-character replay receipts and regional quest ledger",async()=>{
  const db=newDb();db.public.registerFunction({name:"hashtextextended",args:[DataType.text,DataType.integer],returns:DataType.integer,implementation:()=>1});
  db.public.registerFunction({name:"pg_advisory_xact_lock",args:[DataType.integer],returns:DataType.integer,implementation:()=>1});
