@@ -131,9 +131,20 @@ func _init() -> void:
 		check(done.changed and Depth.state(flags, quest_id) == "complete",
 			"complete on return: " + quest_id)
 		check(flags.coins == coins_before + int(quest.coins), "coins once: " + quest_id)
+		# Wave 12: the next talk offers the chain-gated second ask
+		# instead of re-paying the first; complete it in passing so
+		# later first-ring iterations stay undisturbed.
+		var second_id := Depth.second_quest_of_giver(str(quest.giver))
 		var again: Dictionary = Depth.converse(flags, giver_source)
-		check(not again.changed, "no double reward: " + quest_id)
+		check(again.changed and Depth.second_state(flags, second_id) == "seeking",
+			"second ask offered, first not re-paid: " + quest_id)
 		check(flags.coins == coins_before + int(quest.coins), "coins still once: " + quest_id)
+		Depth.converse(flags, source_of(str(Depth.SECOND_QUESTS[second_id].target)))
+		Depth.converse(flags, giver_source)
+		check(Depth.second_state(flags, second_id) == "complete",
+			"second ask completes: " + quest_id)
+		var settled: Dictionary = Depth.converse(flags, giver_source)
+		check(not settled.changed, "no double reward: " + quest_id)
 	# State lives only in flags.chests string keys; no new fields.
 	check(flags.keys().size() == 4, "no new save fields")
 	for key in flags.chests:
