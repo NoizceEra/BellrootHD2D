@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 43142,
   "kit_avg_tris_max": 857,
   "kit_glb_count_min": 893,
-  "smoke_file_count_min": 571,
+  "smoke_file_count_min": 573,
   "total_glb_count_min": 1450
  },
  "budgets": {
@@ -971,6 +971,13 @@
    "improved": "Classic wardrobe colour sheets Basis Universal: 220 art/layers colour sheets mode=4, resident ~645->~161 MiB, ctex 10.13MB vs 11.02MB PNG; 219 depth sheets kept lossless (nearest-depth compositing); layers smoke 453/0 guards split; vertex smoke extended orchard5+weeping6 471/0; colour audit 75 kits/881/0",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
    "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 571, overall ~98%/120% held"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "ember-cover 11:15 qa+placement",
+   "improved": "#468 named scenic ArrayMesh join: ScenicDetail/CulturalSilhouette/IdentityLandmark under Vista_ holders were invisible to join_kit_landmarks; opt-in named_scenic flag + 10m proximity clusters, vista surfaces 85->68 (-17), prims identical 26132, authored meshes unmutated, shadow-off/58+6 cull preserved; smokes draw 410/0, join 57/0, landmark 16/0, emissive 53/0, vertex 451/0. #465 QA fourth-ask: stale test expectation (wave27 fifth ask bramble_spare_glove_lantern; already fixed on main by [deploy] b2309fe9, clean-main selftest 613/0) locked chain-end in tests.gd (615/0) + wave27 smoke stale lebellia rows 120->132 (2430/0). Opt wardrobe Basis #463, story ring ninth #466 + Ch IV seventh #467, [deploy] 16edb0b4 landed meanwhile.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 573, smoke floor 571->573, overall ~98%/120% held, MMORPG ~70% held"
   }
  ],
  "main_at_seed": "cba07ca",

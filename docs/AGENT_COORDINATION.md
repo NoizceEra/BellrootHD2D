@@ -1312,3 +1312,24 @@ Ratchet holds: 881 kit avg 42.4KB/862, 1438 GLBs, colour 0,
 placement 100%.
 Next opt: species layers + underroot wardrobe Basis (colour/depth
 split check), orchard census, arrivals.
+
+## Ember-cover QA+Placement 2026-12-19 (11:15 wave, #465 + #468)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#468 named scenic ArrayMesh join: ScenicDetail/CulturalSilhouette/
+IdentityLandmark (36 pieces/85 surfaces) under Vista_ holders were
+invisible to join_kit_landmarks; opt-in named_scenic + 10m proximity
+clusters -> 68 surfaces (-17), prims identical 26132, authored
+unmutated, shadow-off/58+6 preserved. Smokes draw 410/0, join 57/0,
+landmark 16/0, emissive 53/0, vertex 451/0, selftest 0. Remaining 68
+mostly unique emissive hues/roughness variants — further collapse
+needs emissive-atlas across pieces or roughness normalization
+(visual change, not attempted).
+#465 QA fourth-ask: stale test expectation, not a game bug — wave27
+fifth ask bramble_spare_glove_lantern (#446) vs old quest_of=="" check;
+already fixed on main by [deploy] b2309fe9 (clean-main selftest 613/0;
+10:15 failure was pre-b230 tree). PR locks chain end (615/0) + fixes
+wave27 smoke stale lebellia rows 120->132 (2430/0).
+Ratchet: 893 kit avg 42.1KB/857, 1450 GLBs, colour 0, placement 100%,
+smoke floor 571->573.
+Next cover: unculled shadow MultiMesh, streamed-region join census,
+MP two-browser post-[deploy]; apply schemas 012/013/014/015 prod.
