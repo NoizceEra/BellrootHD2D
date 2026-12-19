@@ -1,0 +1,259 @@
+{
+  "kit": "lebellia_civic_interiors_b2",
+  "generator": "tools/build_lebellia_civic_interiors_b2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "court_petition_lectern",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.975,
+        1.382
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.54
+      ],
+      "bytes": 19220,
+      "description": "Sloped petition lectern with blank sheet, rolled scrolls and pigeonholes (lebellia_court)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "court_seal_press",
+      "tris": 464,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.832,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 23108,
+      "description": "Council seal press with blank die over a blank charter and wax pool (lebellia_court)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "exchange_saffron_scales",
+      "tris": 516,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.351,
+        2.06,
+        1.41
+      ],
+      "aabb_min_godot": [
+        -1.175,
+        0.0,
+        -0.5
+      ],
+      "bytes": 26056,
+      "description": "Brass balance scales: saffron heap against counterweights, spice jars (lebellia_exchangehall)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "exchange_weight_stand",
+      "tris": 1194,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.377
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.39
+      ],
+      "bytes": 55076,
+      "description": "Tiered stand of graduated blank brass weights over a saffron crate (lebellia_exchangehall)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "foundry_bell_mould_rack",
+      "tris": 932,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.21,
+        2.033,
+        1.303
+      ],
+      "aabb_min_godot": [
+        -1.13,
+        -0.013,
+        -0.431
+      ],
+      "bytes": 44508,
+      "description": "Bell mould rack with blank castings and finished glass bells (lebellia_foundry)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "foundry_polishing_bench",
+      "tris": 542,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.349,
+        1.907,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.025,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 26632,
+      "description": "Polishing wheel bench with polished glass bells and grit jar (lebellia_foundry)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "conservatory_seed_tray_tower",
+      "tris": 1084,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.115,
+        2.141,
+        1.312
+      ],
+      "aabb_min_godot": [
+        -1.19,
+        -0.001,
+        -0.41
+      ],
+      "bytes": 64512,
+      "description": "Four-tier seed tray tower with sprouts and blank seed packets (lebellia_conservatory)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "conservatory_watering_stand",
+      "tris": 668,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.098,
+        1.532,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.148,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 31716,
+      "description": "Watering bell cans and potted seedlings on a palewood stand (lebellia_conservatory)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "embassy_banner_loom",
+      "tris": 524,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.21,
+        2.081,
+        1.457
+      ],
+      "aabb_min_godot": [
+        -1.105,
+        -0.013,
+        -0.42
+      ],
+      "bytes": 27052,
+      "description": "Banner loom with four half-woven blank banners and yarn basket (lebellia_embassyhall)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "embassy_phrase_tile_desk",
+      "tris": 524,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.0,
+        1.893,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 25492,
+      "description": "Interpreter desk with blank phrase tiles, no glyphs (lebellia_embassyhall)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "freight_seal_stamp_table",
+      "tris": 600,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.359,
+        1.417,
+        1.64
+      ],
+      "aabb_min_godot": [
+        -1.035,
+        -0.002,
+        -0.53
+      ],
+      "bytes": 30476,
+      "description": "Cargo seal stamp table with blank stamps, manifest and parcels (lebellia_freighthall)",
+      "kit": "lebellia_civic_interiors_b2"
+    },
+    {
+      "id": "freight_caravan_tag_board",
+      "tris": 942,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB2Vertex"
+      ],
+      "size_m": [
+        2.185,
+        2.09,
+        1.382
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        0.0,
+        -0.395
+      ],
+      "bytes": 49352,
+      "description": "Caravan tag board with rows of blank tags, rope barrel and crate (lebellia_freighthall)",
+      "kit": "lebellia_civic_interiors_b2"
+    }
+  ]
+}
