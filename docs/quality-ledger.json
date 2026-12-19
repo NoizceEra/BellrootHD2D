@@ -936,6 +936,13 @@
    "improved": "Ward tenth asks 108->120 + open-sky eighth 63->72 + ring seventh 120->140 #450 (41 chain-gated errands, journal 573->614, smoke 3394/0, chain-integrity 27617/0 errands=623 residents=97, flags.chests only) + LFG board search lfg_filter_v1 #448 (client/session-only, zero packets/schema/save, smoke 25/0); weeping_roots_batch6 #449 + orchard_boughs_batch5 #451 landed meanwhile (12 lean props each)",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
    "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 564, smoke floor 558->564, overall ~98%/120% held, MMORPG ~69% held, Quests ~95% held"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry 10:00 wave: weeping_roots_batch6 #449 (12 props avg 691 tris, packed -51.5%, assets 98/0 placement 1288/0) + orchard_boughs_batch5 #451 (12 props avg 594 tris, packed -51.0%, assets 98/0 placement 1409/0), both placed 58m cull, placement 100% held; lean kits pulled kit avg down. Wave 28 #450 landed meanwhile.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "881 kit GLBs avg 42.4KB/862 tris (was 857 avg 42.7KB/868), 1438 total GLBs, colour 0, placement 100%, smoke files 564, overall ~98%/120% held",
+   "wave": "foundry/weeping6+orchard5 10:00"
   }
  ],
  "main_at_seed": "cba07ca",
