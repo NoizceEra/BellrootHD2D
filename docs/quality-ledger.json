@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45080,
   "kit_avg_tris_max": 894,
   "kit_glb_count_min": 749,
-  "smoke_file_count_min": 490,
+  "smoke_file_count_min": 491,
   "total_glb_count_min": 1306
  },
  "budgets": {
@@ -621,6 +621,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400), then Prologue/Ch I depth",
    "metrics": "749 kit GLBs, 1306 total GLBs, colour 0, 490 smoke files",
    "wave": "dev/ch1-depth-w12 (general wave 12 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "MP ready check (ready_check_v1): leader /readycheck, members /ready|/notready, 30s in-memory party check in world_parties (starter auto-ready, one active, 10s leader cooldown, expiry via tick, away seats + mute/block-of-leader excluded silently, leave/kick/disconnect shrink required set). Node world_ready_check 7/7, full suite 390 pass/1 pre-existing cloudgrove fail (identical on clean f4eb3a22), ready_check_smoke 16/0.",
+   "lowest_dimension": "draw calls, then texture memory, then systems",
+   "metrics": "ratchet holds on rebased main, colour 0, smoke files 491",
+   "wave": "mp/readycheck-w12 (general wave 12 slice B)"
   }
  ],
  "main_at_seed": "cba07ca",
