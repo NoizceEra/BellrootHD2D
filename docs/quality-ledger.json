@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44360,
   "kit_avg_tris_max": 881,
   "kit_glb_count_min": 797,
-  "smoke_file_count_min": 511,
+  "smoke_file_count_min": 513,
   "total_glb_count_min": 1354
  },
  "budgets": {
@@ -733,6 +733,13 @@
    "lowest_dimension": "draw calls (opt lane), then MMORPG/shared ~50%/120%",
    "metrics": "ratchet holds post-rebase over #381/#382, smoke files 511 (floor ->511)",
    "wave": "mp/party-markers-w17"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Journal waymarks (wave 18 slice A): the 241 resident kindness errands across seven neighbour modules (hinterland 27, Lebellia wards 48, Rootside 28, Lumenwater/Brass 24, Accord/Annex/Vault 27, open-sky 27, ring 60) were invisible in the journal, which showed Items.QUESTS only. New read-only scripts/journal_waymarks.gd gathers each module's own state() verdicts into journal rows (ready-first objective list with the giver's remind words, waiting-to-ask doors, per-family tallies, carried-home count); windows.gd Story tab renders it. No new flags, no save-format change, locked errands unspoiled. Smoke 2581/0 incl. converse() play-through seeking->ready->complete; journal/save/ring regressions 0 failures; check-only clean x2.",
+   "lowest_dimension": "draw calls (orchard/roots shot vs 400 desktop budget, opt lane), then texture memory, then systems",
+   "metrics": "797 kit GLBs avg 43.3KB/881 tris, 1354 total GLBs, colour 0, smoke files 511->513",
+   "wave": "dev/journal-waymarks-w18 (wave 18 slice A)"
   }
  ],
  "main_at_seed": "cba07ca",
