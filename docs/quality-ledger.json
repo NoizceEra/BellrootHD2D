@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45792,
   "kit_avg_tris_max": 907,
   "kit_glb_count_min": 701,
-  "smoke_file_count_min": 457,
+  "smoke_file_count_min": 460,
   "total_glb_count_min": 1258
  },
  "budgets": {
@@ -481,6 +481,13 @@
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then Ch IV ~58%/Prologue ~68% story, then systems",
    "metrics": "ratchet holds on rebased main, 457 smoke files",
    "wave": "dev/prologue-garden-wall-beat"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Systems depth: 10 witness third-ask quests (quest table 82->92) after-gated on each giver's second ask, locked by tools/third_ask_quests_smoke.gd (523 checks/0 failures); smoke floor 457->460 after rebase onto #323/#324. Weakest dimension remains draw calls (opt lane) - this wave's ratchet contribution is systems + regression smoke.",
+   "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then Ch IV story, then systems",
+   "metrics": "ratchet holds on rebased origin/main 2622b79, 701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 460 smoke files",
+   "wave": "dev/third-ask-quests (story 02:30 slice A)"
   }
  ],
  "main_at_seed": "cba07ca",
