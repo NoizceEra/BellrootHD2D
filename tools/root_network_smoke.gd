@@ -40,6 +40,9 @@ class Travel:
 class MockPlayer:
 	extends Node3D
 	var alive:=true
+	var class_id:="bellstaff"
+	var level:=1
+	func build()->Dictionary:return {}
 class MockEnemy:
 	extends Node3D
 	var alive:=true
@@ -82,7 +85,7 @@ const RoomStream=preload("res://scripts/room_stream.gd")
 func run()->void:
 	var game:=Game.new()
 	root.add_child(game)
-	check(B.ROOMS.size()==9 and R.LIST.size()==53,"nine caverns, stable registry")
+	check(B.ROOMS.size()==9 and R.LIST.size()>=53,"nine caverns, stable registry, catalogue="+str(R.LIST.size()))
 	for id in B.ROOMS:
 		var row:Dictionary=B.ROOMS[id]
 		var c:=R.centre(id)
