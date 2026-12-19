@@ -13,7 +13,7 @@ const {SKY_WARDEN}=require("./world_enemy_ai");
 const {createDungeons}=require("./world_dungeons");
 const {createLivingWorld}=require("./world_living");
 const {createCapitalCivic}=require("./world_capital_civic");
-const {createTransport}=require("./world_transport");
+const {createTransport,PER_MESSAGE_DEFLATE}=require("./world_transport");
 const {createHomeRooms}=require("./world_home_rooms");
 const {createSocialController}=require("./world_social_controller");
 const {createEconomyController}=require("./world_economy_controller");
@@ -58,7 +58,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  let homeRefresh=null,lastHomeRefresh=0;
  const instances=new Map(); // key "map#n" -> instance
  const canResume=typeof signingKey==="string"&&signingKey.length>=32;
- const wss=new WebSocketServer({noServer:true,maxPayload:MAX_SAVE_PAYLOAD,perMessageDeflate:false,verifyClient(info,done){
+ const wss=new WebSocketServer({noServer:true,maxPayload:MAX_SAVE_PAYLOAD,perMessageDeflate:PER_MESSAGE_DEFLATE,verifyClient(info,done){
   if(!enabled)return done(false,503,"Shared world unavailable");
   if(everyone.size>=maxTotal)return done(false,503,"Shared world capacity");
   if(allowedOrigins.size&&(!info.origin||!allowedOrigins.has(info.origin)))return done(false,403,"Origin not allowed");
