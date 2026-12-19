@@ -1,0 +1,271 @@
+{
+  "kit": "stormcrown_batch8",
+  "generator": "tools/build_stormcrown_batch8.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "answering_lantern_beacon",
+      "tris": 768,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.348,
+        2.577,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 36412,
+      "description": "Answering lantern beacon: tall post with five lit lanterns answering each other up its height and bunting, dawn after the storm",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 76612
+    },
+    {
+      "id": "frog_lantern_raft",
+      "tris": 570,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.433,
+        1.213,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 29224,
+      "description": "Frog lantern raft: round frog riding a plank raft on a dawn puddle with a lit lantern, whisper chain first voice",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 60008
+    },
+    {
+      "id": "turtle_answering_lantern_cart",
+      "tris": 758,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.782,
+        1.213,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.477,
+        0.0,
+        -0.95
+      ],
+      "bytes": 37072,
+      "description": "Turtle answering lantern cart: turtle pulling a small cart of two lit lanterns at dawn, whisper chain steady link",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 79908
+    },
+    {
+      "id": "rat_morning_bakery_cart",
+      "tris": 644,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.353,
+        1.855,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.184,
+        0.0,
+        -0.95
+      ],
+      "bytes": 33028,
+      "description": "Rat morning bakery cart: little rat baker in an apron beside a bun cart with striped awning, whisper chain carrier, lit lantern",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 67856
+    },
+    {
+      "id": "fox_sunrise_scarf_line",
+      "tris": 660,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.601,
+        1.72,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 32760,
+      "description": "Fox sunrise scarf line: round fox under a line of colourful scarves drying at sunrise, whisper chain runner, lit lantern",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 66896
+    },
+    {
+      "id": "owl_dawn_letter_desk",
+      "tris": 606,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.483,
+        1.7,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.211,
+        0.0,
+        -0.95
+      ],
+      "bytes": 30760,
+      "description": "Owl dawn letter desk: round owl sorting blank letters at a sloped desk, whisper chain night watch, lit lantern",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 63488
+    },
+    {
+      "id": "salamander_warm_brick_kiln",
+      "tris": 728,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.718,
+        1.69,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 36172,
+      "description": "Salamander warm brick kiln: orange salamander warming beside a little brick kiln with a glowing mouth, whisper chain warm link, lit lantern",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 76196
+    },
+    {
+      "id": "moss_bell_answering_chime_stand",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.496,
+        1.82,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        0.0,
+        -0.95
+      ],
+      "bytes": 40108,
+      "description": "Moss bell answering chime stand: five moss-wrapped quiet bells at answering heights on an A-frame (Quiet Chorus), lit lantern",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 84824
+    },
+    {
+      "id": "chalk_hand_waystone_pair",
+      "tris": 612,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.489,
+        1.5,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.184,
+        0.0,
+        -0.95
+      ],
+      "bytes": 29108,
+      "description": "Chalk hand waystone pair: two waystones each bearing one chalk hand over stepping stones (Hollow Hand mark), lit lantern",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 59028
+    },
+    {
+      "id": "ring_of_ears_listening_bench",
+      "tris": 674,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.513,
+        1.981,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 31168,
+      "description": "Ring-of-ears listening bench: cushioned bench whose back is a standing seal ring of eight small ears (Court of Listeners mark only), lit lantern",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 64572
+    },
+    {
+      "id": "chorling_answering_lantern_perch",
+      "tris": 796,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.373,
+        2.02,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 37660,
+      "description": "Chorling answering lantern perch: open arc of three lit lanterns over a cushioned stump perch with warm song-light resting open (never caged, no door, no bars)",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 78908
+    },
+    {
+      "id": "sunrise_sundial_lantern",
+      "tris": 722,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch8Vertex"
+      ],
+      "size_m": [
+        2.252,
+        1.244,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 36976,
+      "description": "Sunrise sundial lantern: round stone sundial with brass ring, hour stones and copper gnomon at first light, lit lantern",
+      "kit": "stormcrown_batch8",
+      "bytes_before_pack": 75544
+    }
+  ]
+}
