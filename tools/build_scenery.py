@@ -85,15 +85,19 @@ def fern():
     export_joined("fern")
 
 def flowers(name, rgb):
+    # QA 2026-12-18 prim diet: 7 heads x (5 petal + eye + leaf ico-balls
+    # @20 tris) made this a 1064-tri mesh scattered by the hundred
+    # (orchard flowers_gold alone authored 260 x 1064). One 5-sided petal
+    # disc + eye cone + tapered leaf per head keeps the picture-book read
+    # at authored scale (~0.2 m heads) for roughly 40% of the tris.
+    # Same head positions/heights, surfaces, materials and AABB class.
     stem, petal, eye = mat("stem", (82, 134, 62)), mat("petal", rgb, 0.7, 0.5), mat("eye", (255, 220, 90), 0.5, 1.2)
     for _ in range(7):
         x, y, h = rnd(-0.3, 0.3), rnd(-0.25, 0.25), rnd(0.14, 0.34)
         limb((x, y, 0), (x, y, h), 0.016, 0.012, stem, 4)
-        for i in range(5):
-            a = i * math.tau / 5
-            ball((x + math.cos(a) * 0.055, y + math.sin(a) * 0.055, h), (0.045, 0.045, 0.022), petal, 1)
-        ball((x, y, h + 0.012), (0.03, 0.03, 0.025), eye, 1)
-        ball((x + 0.05, y, h * 0.45), (0.07, 0.03, 0.015), stem, 1)
+        cone((x, y, h), 0.09, 0.035, 0.04, petal, 5, (0, 0, rnd(0, math.tau)), 0)
+        cone((x, y, h + 0.028), 0.032, 0.016, 0.032, eye, 5, (0, 0, rnd(0, math.tau)), 0)
+        limb((x, y, h * 0.45), (x + 0.12, y, h * 0.55), 0.026, 0.0, stem, 4)
     export_joined(name)
 
 def lilypad():

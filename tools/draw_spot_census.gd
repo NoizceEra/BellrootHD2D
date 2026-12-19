@@ -98,6 +98,8 @@ func _run() -> void:
 		cam.look_at(spot + Vector3(0, 0.8, 0))
 	var frustum: Array[Plane] = cam.get_frustum() if cam != null else []
 	var by_family := {}
+	var by_family_prims := {}
+	var frustum_prims := 0
 	var by_family_far := {}
 	var by_band := {}
 	var total := 0
@@ -116,11 +118,28 @@ func _run() -> void:
 		if not gi.is_visible_in_tree():
 			continue
 		var surf := 1
+		# Prim estimate (QA 2026-12-18): base-LOD index tris x instance
+		# count. A 260-instance flower patch and a 1-instance patch both
+		# read as "3 surfaces"; prims say who actually costs. Estimate
+		# only — LOD selection and shadow passes are not modelled.
+		var prims := 0
+		var gi_mesh: Mesh = null
+		var instances := 1
 		if gi is MeshInstance3D and (gi as MeshInstance3D).mesh != null:
-			surf = (gi as MeshInstance3D).mesh.get_surface_count()
+			gi_mesh = (gi as MeshInstance3D).mesh
 		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null \
 				and (gi as MultiMeshInstance3D).multimesh.mesh != null:
-			surf = (gi as MultiMeshInstance3D).multimesh.mesh.get_surface_count()
+			gi_mesh = (gi as MultiMeshInstance3D).multimesh.mesh
+			instances = (gi as MultiMeshInstance3D).multimesh.instance_count
+		if gi_mesh != null:
+			surf = gi_mesh.get_surface_count()
+			for s in surf:
+				var arrays := gi_mesh.surface_get_arrays(s)
+				var index_array: Variant = arrays[Mesh.ARRAY_INDEX]
+				var index_count: int = index_array.size() if index_array != null else 0
+				var vert_array: Variant = arrays[Mesh.ARRAY_VERTEX]
+				var vert_count: int = vert_array.size() if vert_array != null else 0
+				prims += (index_count / 3 if index_count > 0 else vert_count / 3) * instances
 		total += 1
 		surfaces += surf
 		var dist := Vector2(gi.global_position.x - spot.x, gi.global_position.z - spot.z).length()
@@ -142,10 +161,12 @@ func _run() -> void:
 				shadow_casters += surf
 			var fam := _family(gi, world) + " [" + gi.get_class() + "]"
 			by_family[fam] = int(by_family.get(fam, 0)) + surf
+			by_family_prims[fam] = int(by_family_prims.get(fam, 0)) + prims
+			frustum_prims += prims
 	print("DRAW CENSUS ", label, " spot=", spot)
 	print("geometry instances visible-in-tree=", total, " surfaces=", surfaces)
 	print("in-frustum unculled instances=", in_frustum, " surfaces=", frustum_surfaces,
-		" shadow_caster_surfaces=", shadow_casters)
+		" shadow_caster_surfaces=", shadow_casters, " frustum_prims_est=", frustum_prims)
 	var bands := by_band.keys()
 	bands.sort()
 	for b in bands:
@@ -153,7 +174,11 @@ func _run() -> void:
 	var fams := by_family.keys()
 	fams.sort_custom(func(a: String, b: String) -> bool: return int(by_family[a]) > int(by_family[b]))
 	for f in fams.slice(0, 25):
-		print("  family ", f, " frustum_surfaces=", by_family[f])
+		print("  family ", f, " frustum_surfaces=", by_family[f], " prims_est=", by_family_prims.get(f, 0))
+	var prim_fams := by_family_prims.keys()
+	prim_fams.sort_custom(func(a: String, b: String) -> bool: return int(by_family_prims[a]) > int(by_family_prims[b]))
+	for f in prim_fams.slice(0, 15):
+		print("  prim family ", f, " prims_est=", by_family_prims[f])
 	var far := by_family_far.keys()
 	far.sort_custom(func(a: String, b: String) -> bool: return int(by_family_far[a]) > int(by_family_far[b]))
 	for f in far.slice(0, 15):

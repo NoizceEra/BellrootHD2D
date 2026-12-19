@@ -159,12 +159,117 @@ static func vertex_material(fade: bool) -> StandardMaterial3D:
 		_vertex_material = m
 	return m
 
+## Pre-foundry scatter GLBs (willow, fern, great_trunk...) carry colour only
+## in per-surface material albedo — no COLOR_0 — so a willow patch drew
+## 5 surfaces (+5 shadow) per MultiMesh patch. Collapse the non-emissive
+## surfaces into one vertex-colour surface, baking each material's albedo
+## per-vertex (QA 2026-12-18 scatter slice: willow 5->2, fern/mossy_rock
+## 2->1, great_trunk/windmill 4/5->2). Emissive surfaces stay verbatim:
+## StandardMaterial3D cannot drive emission from vertex colour, so merging
+## them would lose the glow hue/strength. Anything unexpected (COLOR_0
+## kits, textures, transparency, tangents/bones/custom arrays, multi-node
+## scenes) returns null and the authored mesh is used exactly as before.
+static func _collapse_scatter(found: Array) -> ArrayMesh:
+	if found.size() != 1:
+		return null
+	var src := (found[0] as MeshInstance3D).mesh
+	if src == null or src.get_surface_count() < 2:
+		return null
+	var buckets := {}
+	var bucket_of := {}
+	for s in src.get_surface_count():
+		var arrays := src.surface_get_arrays(s)
+		if arrays[Mesh.ARRAY_COLOR] != null \
+				or arrays[Mesh.ARRAY_BONES] != null or arrays[Mesh.ARRAY_CUSTOM0] != null \
+				or (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty() \
+				or (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() != (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+			return null
+		var material := src.surface_get_material(s) as BaseMaterial3D
+		if material == null or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
+				or material.albedo_texture != null or material.next_pass != null \
+				or material.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED:
+			return null
+		if material.emission_enabled or material.albedo_color.a < 1.0:
+			continue
+		var key := [material.roughness, material.metallic, material.cull_mode,
+			material.shading_mode, material.diffuse_mode, material.specular_mode]
+		if not buckets.has(key):
+			buckets[key] = []
+		buckets[key].append(s)
+		bucket_of[s] = key
+	var merged_keys := {}
+	for key in buckets:
+		if buckets[key].size() > 1:
+			merged_keys[key] = true
+	if merged_keys.is_empty():
+		return null
+	var out := ArrayMesh.new()
+	var emitted := {}
+	for s in src.get_surface_count():
+		var key: Variant = bucket_of.get(s)
+		if key != null and merged_keys.has(key):
+			if emitted.has(key):
+				continue
+			emitted[key] = true
+			var verts := PackedVector3Array()
+			var normals := PackedVector3Array()
+			var tangents := PackedFloat32Array()
+			var uvs := PackedVector2Array()
+			var colours := PackedColorArray()
+			var indices := PackedInt32Array()
+			for member in buckets[key]:
+				var arrays := src.surface_get_arrays(member)
+				var member_verts := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+				var base := verts.size()
+				verts.append_array(member_verts)
+				normals.append_array(arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+				# Godot import generates tangents even without textures.
+				var member_tangents := arrays[Mesh.ARRAY_TANGENT] as PackedFloat32Array
+				if member_tangents.size() == member_verts.size() * 4:
+					tangents.append_array(member_tangents)
+				else:
+					for i in member_verts.size():
+						tangents.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+				var member_uvs := arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array
+				for i in member_verts.size():
+					uvs.append(member_uvs[i] if i < member_uvs.size() else Vector2.ZERO)
+				var albedo := (src.surface_get_material(member) as BaseMaterial3D).albedo_color
+				for i in member_verts.size():
+					colours.append(albedo)
+				var member_indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
+				if member_indices.is_empty():
+					for i in member_verts.size():
+						indices.append(base + i)
+				else:
+					for index in member_indices:
+						indices.append(base + index)
+			var data := []
+			data.resize(Mesh.ARRAY_MAX)
+			data[Mesh.ARRAY_VERTEX] = verts
+			data[Mesh.ARRAY_NORMAL] = normals
+			data[Mesh.ARRAY_TANGENT] = tangents
+			data[Mesh.ARRAY_TEX_UV] = uvs
+			data[Mesh.ARRAY_COLOR] = colours
+			data[Mesh.ARRAY_INDEX] = indices
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+			# Per-id duplicate (never the shared vertex_material): preserves
+			# authored roughness, and see_through() may mutate its fade.
+			var material := (src.surface_get_material(buckets[key][0]) as BaseMaterial3D).duplicate() as BaseMaterial3D
+			material.albedo_color = Color.WHITE
+			material.vertex_color_use_as_albedo = true
+			out.surface_set_material(out.get_surface_count() - 1, material)
+		else:
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(s))
+			out.surface_set_material(out.get_surface_count() - 1, src.surface_get_material(s))
+	return out
+
 func mesh_of(id: String) -> Mesh:
 	if not meshes.has(id):
 		var path:="res://art/inner_environment/%s.glb"%id if id.begins_with("field_") else "res://art/models/%s.glb"%id
 		var n: Node = (load(path) as PackedScene).instantiate()
 		var found: Array = n.find_children("*", "MeshInstance3D", true, false)
-		meshes[id] = (found[0] as MeshInstance3D).mesh
+		var collapsed: ArrayMesh = null if id.begins_with("field_") or id.contains("/") else _collapse_scatter(found)
+		meshes[id] = collapsed if collapsed != null else (found[0] as MeshInstance3D).mesh
 		n.free()
 		if id.begins_with("field_"):
 			var material:=ShaderMaterial.new()
@@ -176,7 +281,12 @@ func mesh_of(id: String) -> Mesh:
 			# PackedColorArray errors and aborts mesh_of, returning null to
 			# grove()/landmark() callers.
 			var colours: Variant = (meshes[id] as Mesh).surface_get_arrays(s)[Mesh.ARRAY_COLOR]
-			if colours != null and not colours.is_empty() and (meshes[id] as Mesh).surface_get_material(s) is BaseMaterial3D:
+			var surface_material := (meshes[id] as Mesh).surface_get_material(s) as BaseMaterial3D
+			# Collapsed scatter surfaces already carry a per-id vertex-colour
+			# material with authored roughness; only kit surfaces (vertex
+			# colour present but material ignoring it) get the shared one.
+			if colours != null and not colours.is_empty() and surface_material != null \
+					and not surface_material.vertex_color_use_as_albedo:
 				(meshes[id] as Mesh).surface_set_material(s, vertex_material(tall))
 		if tall:
 			see_through(meshes[id])
