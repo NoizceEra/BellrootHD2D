@@ -11,9 +11,12 @@ static func resident(at:Vector3)->String:
 	return ""
 static func tex(name:String,tint:Color,scale:Vector3)->StandardMaterial3D:
 	var m:=P.material(tint)
-	var im:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/hushbell/"+name+".png"))
-	if im!=null:
-		m.albedo_texture=ImageTexture.create_from_image(im)
+	# ResourceLoader, not a raw Image file load via globalize_path: raw
+	# filesystem loads break in exported builds (C02 web gate); the imported
+	# texture ships in the bundle and resolves the same on native and web.
+	var texture:=ResourceLoader.load("res://art/underroot/hushbell/"+name+".png") as Texture2D
+	if texture!=null:
+		m.albedo_texture=texture
 		m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		m.uv1_scale=scale
 	return m
@@ -150,12 +153,12 @@ static func build(lite:bool)->Node3D:
 	P.cylinder(n,Vector3(0,1.62,6),.8,.83,.15,brass,12)
 	P.cylinder(n,Vector3(0,1.43,6),.15,.12,.36,cold,8)
 	label(n,Vector3(0,3.65,6),"Remembrance Bell")
-	var sprite_image:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/hushbell/echo.png"))
+	var sprite_texture:=ResourceLoader.load("res://art/underroot/hushbell/echo.png") as Texture2D
 	for id in KEEPERS:
 		var data:Dictionary=KEEPERS[id]
 		var sprite:=Sprite3D.new()
 		sprite.name="HushbellResident_"+id
-		sprite.texture=ImageTexture.create_from_image(sprite_image)
+		sprite.texture=sprite_texture
 		sprite.pixel_size=.028 if id=="echo" else .030
 		sprite.modulate=Color("#e3c69f") if id=="keeper" else Color("#c4abd9") if id=="weaver" else Color("#b9ede2")
 		sprite.position=data.at+Vector3.UP*.95

@@ -37,9 +37,12 @@ class ExportFilterAudit(unittest.TestCase):
         _write(self.root, "art/ambience/dead.ogg")
         self._essential = audit_mod.ESSENTIAL_VFX
         audit_mod.ESSENTIAL_VFX = ("fire/fireball",)
+        self._raw_allowlist = audit_mod.RAW_LOAD_ALLOWLIST
+        audit_mod.RAW_LOAD_ALLOWLIST = {}
 
     def tearDown(self):
         audit_mod.ESSENTIAL_VFX = self._essential
+        audit_mod.RAW_LOAD_ALLOWLIST = self._raw_allowlist
         self.tmp.cleanup()
 
     def test_classified_tree_passes(self):
@@ -234,6 +237,48 @@ class ExportFilterAudit(unittest.TestCase):
         result = audit_mod.audit(self.root)
         self.assertEqual(result["problems"], [])
         self.assertEqual(result["shipped_font_imports"]["files"], 0)
+
+    def test_raw_load_at_allowance_passes(self):
+        audit_mod.RAW_LOAD_ALLOWLIST = {"scripts/enemy.gd": 2}
+        _write(self.root, "scripts/enemy.gd", (
+            'var a = Image.load_from_file(ProjectSettings'
+            '.globalize_path("res://art/x.png"))\n'
+            'var b = Image.load_from_file("res://art/y.png")\n'
+        ).encode())
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["raw_loads"]["calls"], 2)
+        self.assertEqual(result["raw_loads"]["allowance"], 2)
+
+    def test_new_raw_load_fails(self):
+        _write(self.root, "scripts/underroot/new.gd",
+               b'var a = Image.load_from_file("res://art/x.png")\n')
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("scripts/underroot/new.gd has 1 raw"
+                            in p for p in result["problems"]))
+
+    def test_raw_load_over_allowance_fails(self):
+        audit_mod.RAW_LOAD_ALLOWLIST = {"scripts/enemy.gd": 1}
+        _write(self.root, "scripts/enemy.gd", (
+            'var a = Image.load_from_file("res://art/x.png")\n'
+            'var b = Image.load_from_file("res://art/y.png")\n'
+        ).encode())
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("allowance 1" in p
+                            for p in result["problems"]))
+
+    def test_stale_raw_load_allowance_fails(self):
+        audit_mod.RAW_LOAD_ALLOWLIST = {"scripts/gone.gd": 1}
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("ratchets down" in p
+                            for p in result["problems"]))
+
+    def test_reload_from_file_does_not_count(self):
+        _write(self.root, "scripts/editor.gd",
+               b'func f(): script.reload_from_file()\n')
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["raw_loads"]["calls"], 0)
 
     def test_excluded_png_needs_no_sidecar(self):
         _write(self.root, "art/vfx/fire/brazier/extra.png")

@@ -64,6 +64,15 @@ behaviour hid two things (measured 2026-12-18):
     That closes the last importable shipped asset class (PNG,
     audio, GLB, TTF all pinned); OGV/JSON have no importer and
     need classification allowlists, not pinning.
+  * 8 raw load_from_file(globalize_path("res://art/underroot/..."))
+    sites in scripts/ (C02 web-gate analysis 2026-12-18): raw
+    filesystem loads work in the editor/native dev tree but break
+    in any export, where res:// assets exist only as imported
+    resources. Hushbell's 2 now load via ResourceLoader; the
+    remaining 6 are frozen in RAW_LOAD_ALLOWLIST below, a
+    shrink-only census: a new raw load anywhere in scripts/
+    fails, and fixing one without lowering its allowance fails
+    too, so the count can only ratchet down toward the C02 gate.
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -98,6 +107,19 @@ ESSENTIAL_VFX = (
     "nature/earth-spike", "nature/leaf-storm", "nature/quake",
     "nature/tornado",
 )
+
+
+# Shrink-only census of raw load_from_file( calls in scripts/ (see
+# module docstring): repo-relative path -> exact count still allowed.
+# Fixing a site must lower/remove its entry in the same change; adding
+# a raw load anywhere fails. tools/ smokes are dev-only, not censused.
+RAW_LOAD_ALLOWLIST = {
+    "scripts/enemy.gd": 2,
+    "scripts/online_visual.gd": 1,
+    "scripts/underroot/arsenal.gd": 1,
+    "scripts/underroot/deep_regions.gd": 1,
+    "scripts/underroot/journey.gd": 1,
+}
 
 
 # Dirs whose .import sidecars are pinned in git (see module docstring).
@@ -370,8 +392,41 @@ def audit(root: Path = ROOT) -> dict:
                     "subpixel_positioning=4 + compress=true + "
                     "multichannel_signed_distance_field=false")
 
+    # --- raw-load census: load_from_file( in scripts/ only shrinks ---
+    # Word boundary so reload_from_file( does not count; comments or
+    # strings containing the token count too (conservative on purpose).
+    raw_loads = {}
+    scripts_root = root / "scripts"
+    if scripts_root.exists():
+        for path in sorted(scripts_root.rglob("*.gd")):
+            count = len(re.findall(
+                r"\bload_from_file\s*\(",
+                path.read_text(encoding="utf-8", errors="ignore")))
+            if count:
+                raw_loads[path.relative_to(root).as_posix()] = count
+    for relative in sorted(set(raw_loads) | set(RAW_LOAD_ALLOWLIST)):
+        found = raw_loads.get(relative, 0)
+        allowed = RAW_LOAD_ALLOWLIST.get(relative, 0)
+        if found > allowed:
+            problems.append(
+                f"{relative} has {found} raw load_from_file( call(s), "
+                f"allowance {allowed}; raw filesystem loads break in "
+                "exported builds -- load the imported resource via "
+                "ResourceLoader instead (C02 web gate)")
+        elif found < allowed:
+            problems.append(
+                f"RAW_LOAD_ALLOWLIST {relative} allowance {allowed} "
+                f"but only {found} raw load(s) remain; lower/remove "
+                "the entry so the census ratchets down")
+
     return {
         "problems": problems,
+        "raw_loads": {
+            "files": len(raw_loads),
+            "calls": sum(raw_loads.values()),
+            "allowance": sum(RAW_LOAD_ALLOWLIST.values()),
+            "by_file": raw_loads,
+        },
         "pinned_imports": {
             "dirs": list(PINNED_IMPORT_DIRS),
             "files": pinned_files,
@@ -444,6 +499,10 @@ def main() -> int:
     shipped_font = result["shipped_font_imports"]
     print(f"shipped font imports: {shipped_font['files']} shipped "
           f"TTFs, {shipped_font['missing']} missing .import")
+    raw = result["raw_loads"]
+    print(f"raw loads: {raw['calls']} load_from_file( call(s) in "
+          f"{raw['files']} scripts/ files, allowance "
+          f"{raw['allowance']} (shrink-only, C02)")
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")
