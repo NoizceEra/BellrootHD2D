@@ -1,6 +1,7 @@
 extends SceneTree
-## Cross-chapter chain integrity (QA, Ember cover): the five
-## resident-depth errand modules -- Ch III Lebellia wards, Ch IV
+## Cross-chapter chain integrity (QA, Ember cover): the Ch II
+## hinterland residents plus the five resident-depth errand
+## modules -- Ch III Lebellia wards, Ch IV
 ## Lumenwater/Brass, Ch IV Accord/Annex/Vault, Ch IV/V refuge +
 ## plains (ch4_ch5_depth) and Ch V Open Sky neighbours -- each
 ## have a per-module smoke that plays that module alone on fresh
@@ -30,10 +31,37 @@ extends SceneTree
 ##   first errand forever, so a second ask added there would
 ##   be silently unreachable -- this playthrough is the guard.
 ##
+## Hinterland pattern differs and is checked as it is, not forced
+## into the Ch III-V shape: first errands offer before testimony
+## and complete by reading a record place (remember()), testimony
+## is heard after the first errand, and the second ask (#354) is
+## gated on that first errand plus testimony, keyed ch2hr_ by
+## giver room. Its converse() takes the game node, so the shared
+## save is driven through a mock game wrapping the same flags
+## dict. The second-ask ring is a visiting permutation, not a
+## gating cycle: each second ask gates only on its own giver.
+##
 ## Tools-only; no save-format change, no mystery answered.
 ## Run: godot --headless --path . --script res://tools/ch345_chain_integrity_smoke.gd
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
+const Hinterland = preload("res://scripts/hinterland_residents.gd")
+const HinterlandSites = preload("res://scripts/hinterland_sites.gd")
+
+# Mock game for hinterland converse(game, room): wraps the very
+# flags dict the Ch III-V modules play on, so one shared save is
+# exercised across all chapters. Solo (no shared presence).
+class HinterlandGame:
+	extends Node
+	var shared_presence: Node
+	var flags: Dictionary
+	var spoken := ""
+	func save_game() -> bool: return true
+	func _deny(message: String) -> bool: spoken = message; return false
+	func say(message: String) -> void: spoken = message
+	func record_testimony(id: String) -> bool:
+		if id in flags.testimonies: return false
+		flags.testimonies.append(id); return true
 # [label, module, quest floor at 2026-12-19, resident floor]
 const MODULES := [
 	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 24, 12],
@@ -83,8 +111,18 @@ func keys_of(m, quest_id: String) -> Array:
 			m.second_done_key(quest_id)]
 	return [m.ask_key(quest_id), m.met_key(quest_id), m.done_key(quest_id)]
 
+func hinterland_state(flags: Dictionary, quest_id: String) -> String:
+	var room := quest_id.split(":")[1]
+	if quest_id.begins_with("first:"):
+		return Hinterland.state(flags, room)
+	return Hinterland.second_state(flags, room)
+
 func snapshot(flags: Dictionary) -> Dictionary:
 	var states := {}
+	for room in Hinterland.RESIDENTS:
+		states["ch2-hinterland:first:" + room] = Hinterland.state(flags, room)
+		states["ch2-hinterland:second:" + room] = \
+			Hinterland.second_state(flags, room)
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			states[entry[0] + ":" + quest_id] = state_of(entry[1], flags, quest_id)
@@ -96,11 +134,8 @@ func snapshot(flags: Dictionary) -> Dictionary:
 # played errand completing. Anything else is cross-talk: a talk
 # pressing a second errand on the player, or state leaking
 # between chapters sharing one save.
-func talk(flags: Dictionary, m, source: String, played_key: String,
-		from_state: String, to_state: String) -> Dictionary:
-	var before := snapshot(flags)
-	var result: Dictionary = m.converse(flags, source)
-	var after := snapshot(flags)
+func assert_transition(before: Dictionary, after: Dictionary,
+		played_key: String, from_state: String, to_state: String) -> void:
 	check(before.get(played_key, "") == from_state
 		and after.get(played_key, "") == to_state,
 		"transition %s %s->%s, got %s->%s" % [played_key, from_state,
@@ -112,7 +147,30 @@ func talk(flags: Dictionary, m, source: String, played_key: String,
 			and to_state == "complete"
 		check(unlock, "no cross-talk on %s talk: %s %s->%s" % [
 			played_key, key, before[key], after[key]])
+
+func talk(flags: Dictionary, m, source: String, played_key: String,
+		from_state: String, to_state: String) -> Dictionary:
+	var before := snapshot(flags)
+	var result: Dictionary = m.converse(flags, source)
+	assert_transition(before, snapshot(flags), played_key, from_state, to_state)
 	return result
+
+# One hinterland conversation (or record read) on the shared save,
+# held to the same exactly-one-transition rule. The testimony talk
+# is played as second: locked->offer; a first completion unlocks
+# nothing else, since its second ask still needs testimony.
+func talk_hinterland(game: HinterlandGame, room: String, played_key: String,
+		from_state: String, to_state: String) -> void:
+	var before := snapshot(game.flags)
+	check(Hinterland.converse(game, room), "hinterland converse handles " + room)
+	assert_transition(before, snapshot(game.flags), played_key,
+		from_state, to_state)
+
+func read_record(game: HinterlandGame, target: String, played_key: String) -> void:
+	var before := snapshot(game.flags)
+	check(Hinterland.remember(game, target), "record read lands: " + target)
+	assert_transition(before, snapshot(game.flags), played_key,
+		"seeking", "ready")
 
 func structural() -> void:
 	var quest_owner := {}
@@ -195,9 +253,95 @@ func structural() -> void:
 				seen[cur] = true
 				cur = str(all_quests(m)[cur].get("after", ""))
 			check(acyclic, "after chain acyclic: " + at)
-	check(total_quests >= 104, "errands across chapters >= 104, got %d" % total_quests)
-	check(total_residents >= 59,
-		"wired residents across chapters >= 59, got %d" % total_residents)
+	# Ch II hinterland: same disjointness ledger, adapted shape.
+	check(Hinterland.RESIDENTS.size() >= 9, "hinterland resident floor 9")
+	check(Hinterland.SECOND.size() == Hinterland.RESIDENTS.size(),
+		"every hinterland resident has exactly one second ask")
+	check(Hinterland.VOICES.size() == Hinterland.RESIDENTS.size(),
+		"every hinterland resident has exactly one voice")
+	for prefix in ["hinterland_", "ch2hr_"]:
+		check(not prefixes.has(prefix),
+			"chest-key prefix disjoint: ch2-hinterland " + prefix)
+		prefixes[prefix] = "ch2-hinterland"
+	var record_targets := {}
+	var second_targets := {}
+	for room in Hinterland.RESIDENTS:
+		var first: Dictionary = Hinterland.RESIDENTS[room]
+		var at: String = "ch2-hinterland:" + room
+		total_quests += 2
+		total_residents += 1
+		for quest_id in [room, "hinterland_first_" + room,
+				"hinterland_second_" + room]:
+			check(not quest_owner.has(quest_id),
+				"quest id unique across chapters: " + quest_id)
+			check(not Items.QUESTS.has(quest_id),
+				"quest id disjoint from Items.QUESTS: " + quest_id)
+			quest_owner[quest_id] = "ch2-hinterland"
+		var voice: String = Hinterland.voice_id(room)
+		check(Lore.VOICES.has(voice), "wired voice real: " + at + " " + voice)
+		check(not voice_owner.has(voice),
+			"voice wired by one module only: " + voice)
+		voice_owner[voice] = "ch2-hinterland"
+		for key in [Hinterland.accepted(room), Hinterland.resolved(room),
+				Hinterland.record(str(first.target)),
+				Hinterland.second_ask(room), Hinterland.second_met(room),
+				Hinterland.second_done(room)]:
+			check(not key_owner.has(key), "chest key disjoint: " + key)
+			key_owner[key] = "ch2-hinterland"
+		check(first.target != room, "first target != giver: " + at)
+		check(HinterlandSites.SITES.has(first.target)
+			or HinterlandSites.PASSAGES.has(first.target),
+			"first record place real: %s -> %s" % [at, first.target])
+		check(not record_targets.has(first.target),
+			"record place read by one resident: " + str(first.target))
+		record_targets[first.target] = room
+		for field in ["name", "role", "art", "title", "ask", "done"]:
+			check(not str(first.get(field, "")).is_empty(),
+				"field present (%s): %s" % [field, at])
+		check(Items.ITEMS.has(first.material)
+			and not first.material in Items.STORY_ITEMS
+			and int(first.count) > 0 and int(first.coins) > 0,
+			"reward real, bag-only, positive: " + at + ":first")
+		check(Hinterland.SECOND.has(room), "second ask exists: " + at)
+		if not Hinterland.SECOND.has(room):
+			continue
+		var second: Dictionary = Hinterland.SECOND[room]
+		check(Hinterland.RESIDENTS.has(second.target),
+			"second target is a resident: " + at)
+		check(second.target != room, "second giver != target: " + at)
+		check(second.target != first.target,
+			"second pairing does not repeat first: " + at)
+		check(not second_targets.has(second.target),
+			"second ring visits target once: " + str(second.target))
+		second_targets[second.target] = room
+		for field in ["title", "ask", "remind", "target_line", "done"]:
+			check(not str(second.get(field, "")).is_empty(),
+				"field present (%s): %s" % [field, at])
+		check(Items.ITEMS.has(second.material)
+			and not second.material in Items.STORY_ITEMS
+			and int(second.count) > 0 and int(second.coins) > 0,
+			"reward real, bag-only, positive: " + at + ":second")
+		var fresh := {"chests": [], "testimonies": []}
+		check(Hinterland.state(fresh, room) == "offer",
+			"first offers before testimony: " + at)
+		check(Hinterland.second_state(fresh, room) == "locked",
+			"second locked on fresh save: " + at)
+		var first_done := {"chests": [Hinterland.resolved(room)],
+			"testimonies": []}
+		check(Hinterland.second_state(first_done, room) == "locked",
+			"second locked until testimony heard: " + at)
+		first_done.testimonies.append(voice)
+		check(Hinterland.second_state(first_done, room) == "offer",
+			"second offers after first + testimony: " + at)
+	check(second_targets.size() == Hinterland.RESIDENTS.size(),
+		"second ring covers every resident")
+	check(Hinterland.state({"chests": []}, "no_such_room") == ""
+		and Hinterland.second_state({"chests": []}, "no_such_room") == "",
+		"unknown hinterland room fails closed")
+	check(total_quests >= 122,
+		"errands across chapters >= 122, got %d" % total_quests)
+	check(total_residents >= 68,
+		"wired residents across chapters >= 68, got %d" % total_residents)
 	# Items.QUESTS chain references resolve and cannot cycle, so
 	# the board-quest graph the depth errands share ids-space
 	# with is itself sound.
@@ -221,8 +365,19 @@ func playthrough(reverse: bool) -> void:
 	var flags := {"chests": [], "testimonies": ["bramble"],
 		"bag": {}, "coins": 40}
 	var save_keys := flags.keys()
-	# Before any testimony, every errand in every chapter is
-	# locked: the after-gate fails closed on a fresh/old save.
+	var game := HinterlandGame.new()
+	game.flags = flags
+	check(is_same(game.flags, flags),
+		order_label + " hinterland mock wraps the shared save")
+	# Before any testimony, every Ch III-V errand is locked: the
+	# after-gate fails closed on a fresh/old save. Hinterland
+	# first errands offer instead (testimony follows them), while
+	# their second asks stay locked.
+	for room in Hinterland.RESIDENTS:
+		check(Hinterland.state(flags, room) == "offer",
+			"%s hinterland first offers: %s" % [order_label, room])
+		check(Hinterland.second_state(flags, room) == "locked",
+			"%s hinterland second locked: %s" % [order_label, room])
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			check(state_of(entry[1], flags, quest_id) == "locked",
@@ -246,6 +401,9 @@ func playthrough(reverse: bool) -> void:
 	# With testimonies in, ungated errands offer and chain-gated
 	# errands stay locked until their prerequisite completes.
 	var refs: Array = []
+	for room in Hinterland.RESIDENTS:
+		refs.append(["ch2-hinterland", Hinterland, "first:" + room])
+		refs.append(["ch2-hinterland", Hinterland, "second:" + room])
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			refs.append([entry[0], entry[1], quest_id])
@@ -268,6 +426,41 @@ func playthrough(reverse: bool) -> void:
 		for ref in refs:
 			var m = ref[1]
 			var quest_id: String = ref[2]
+			if ref[0] == "ch2-hinterland":
+				if hinterland_state(flags, quest_id) != "offer":
+					continue
+				var room: String = quest_id.split(":")[1]
+				var hkey: String = ref[0] + ":" + quest_id
+				var hquest: Dictionary = Hinterland.RESIDENTS[room] \
+					if quest_id.begins_with("first:") \
+					else Hinterland.SECOND[room]
+				talk_hinterland(game, room, hkey, "offer", "seeking")
+				if quest_id.begins_with("first:"):
+					read_record(game, str(hquest.target), hkey)
+				else:
+					talk_hinterland(game, str(hquest.target), hkey,
+						"seeking", "ready")
+				var hcoins: int = flags.coins
+				var hbag: int = int(flags.bag.get(hquest.material, 0))
+				talk_hinterland(game, room, hkey, "ready", "complete")
+				check(flags.coins == hcoins + int(hquest.coins),
+					"%s coins paid once: %s" % [order_label, hkey])
+				check(int(flags.bag.get(hquest.material, 0))
+					== hbag + int(hquest.count),
+					"%s material paid once: %s" % [order_label, hkey])
+				expected_coins += int(hquest.coins)
+				expected_bag[hquest.material] = int(
+					expected_bag.get(hquest.material, 0)) + int(hquest.count)
+				if quest_id.begins_with("first:"):
+					# Testimony talk unlocks exactly the second ask.
+					talk_hinterland(game, room,
+						"ch2-hinterland:second:" + room, "locked", "offer")
+					check(Hinterland.voice_id(room) in flags.testimonies,
+						"%s hinterland testimony heard: %s" % [
+							order_label, room])
+				remaining -= 1
+				progressed = true
+				continue
 			if state_of(m, flags, quest_id) != "offer":
 				continue
 			var quest: Dictionary = all_quests(m)[quest_id]
@@ -296,8 +489,17 @@ func playthrough(reverse: bool) -> void:
 		"%s all errands completable on one save, %d stuck" % [
 			order_label, remaining])
 	for ref in refs:
-		check(state_of(ref[1], flags, ref[2]) == "complete",
+		var end_state: String = hinterland_state(flags, ref[2]) \
+			if ref[0] == "ch2-hinterland" else state_of(ref[1], flags, ref[2])
+		check(end_state == "complete",
 			"%s complete at end: %s:%s" % [order_label, ref[0], ref[2]])
+	check(flags.testimonies.size()
+		== resident_total + Hinterland.RESIDENTS.size() + 1,
+		"%s testimonies = all residents + prior, got %d" % [
+			order_label, flags.testimonies.size()])
+	for room in Hinterland.RESIDENTS:
+		check(flags.testimonies.count(Hinterland.voice_id(room)) == 1,
+			"%s hinterland testimony exactly once: %s" % [order_label, room])
 	# Save shape: same top-level keys, errand state only in the
 	# modules' chest keys, each exactly once, prior testimony kept.
 	check(flags.keys() == save_keys, order_label + " no new save fields")
@@ -321,11 +523,81 @@ func playthrough(reverse: bool) -> void:
 			check(not talk_result.changed and not talk_result.testimony,
 				"%s post-complete talk is a no-op: %s %s" % [
 					order_label, entry[0], source])
+	for room in Hinterland.RESIDENTS:
+		var before := snapshot(flags)
+		var chests_before: int = flags.chests.size()
+		check(Hinterland.converse(game, room),
+			"%s hinterland post-complete talk handled: %s" % [
+				order_label, room])
+		check(snapshot(flags) == before and flags.chests.size() == chests_before,
+			"%s hinterland post-complete talk is a no-op: %s" % [
+				order_label, room])
 	check(flags.coins == expected_coins and flags.bag == expected_bag,
 		order_label + " no double reward after completion")
+	game.free()
+
+# Ordering edges the atomic playthrough cannot reach: a record
+# read before its errand is accepted, and a seeking second ask
+# landing on a resident whose own testimony is still unheard
+# (the kindness lands first; the next talk hears the testimony --
+# deferred, never lost or double-counted).
+func hinterland_interleave() -> void:
+	var flags := {"chests": [], "testimonies": ["bramble"],
+		"bag": {}, "coins": 0}
+	var game := HinterlandGame.new()
+	game.flags = flags
+	check(Hinterland.remember(game, "oldroot_shrine"),
+		"interleave record read before accept")
+	check(Hinterland.state(flags, "clover_pavilion") == "offer",
+		"interleave pre-read errand still offers")
+	Hinterland.converse(game, "clover_pavilion")
+	check(Hinterland.state(flags, "clover_pavilion") == "ready",
+		"interleave pre-read errand ready on accept")
+	Hinterland.converse(game, "clover_pavilion")
+	check(Hinterland.state(flags, "clover_pavilion") == "complete",
+		"interleave pre-read errand completes")
+	# Alder (bramble) first + testimony + second ask seeking
+	# Cirrus (aether), whose first errand completes unheard.
+	Hinterland.converse(game, "bramble_cabin")
+	Hinterland.remember(game, "bramble_rootway")
+	Hinterland.converse(game, "bramble_cabin")
+	Hinterland.converse(game, "aether_windhouse")
+	Hinterland.remember(game, "sky_rootway")
+	Hinterland.converse(game, "aether_windhouse")
+	check(Hinterland.state(flags, "aether_windhouse") == "complete"
+		and not Hinterland.voice_id("aether_windhouse") in flags.testimonies,
+		"interleave target first complete, testimony unheard")
+	Hinterland.converse(game, "bramble_cabin") # testimony
+	Hinterland.converse(game, "bramble_cabin") # accept second ask
+	check(Hinterland.second_state(flags, "bramble_cabin") == "seeking",
+		"interleave second ask seeking its target")
+	Hinterland.converse(game, "aether_windhouse")
+	check(Hinterland.second_state(flags, "bramble_cabin") == "ready",
+		"interleave seeking kindness lands before testimony")
+	check(not Hinterland.voice_id("aether_windhouse") in flags.testimonies,
+		"interleave testimony deferred, not consumed")
+	Hinterland.converse(game, "aether_windhouse")
+	check(flags.testimonies.count(
+		Hinterland.voice_id("aether_windhouse")) == 1,
+		"interleave testimony heard on next talk, once")
+	check(Hinterland.second_state(flags, "aether_windhouse") == "offer",
+		"interleave target second ask then offers")
+	Hinterland.converse(game, "bramble_cabin")
+	check(Hinterland.second_state(flags, "bramble_cabin") == "complete",
+		"interleave second ask completes")
+	check(flags.coins == 20 + 24 + 60 + 44,
+		"interleave coins exact, got %d" % flags.coins)
+	check(int(flags.bag.get("wickthread", 0)) == 4,
+		"interleave materials exact")
+	var chests_before: int = flags.chests.size()
+	check(not Hinterland.converse(game, "no_such_room")
+		and flags.chests.size() == chests_before,
+		"interleave unknown room converse is a no-op")
+	game.free()
 
 func _init() -> void:
 	structural()
+	hinterland_interleave()
 	playthrough(false)
 	playthrough(true)
 	print("CH345_CHAIN_INTEGRITY_SMOKE checks=%d failures=%d" % [checks, failures])
