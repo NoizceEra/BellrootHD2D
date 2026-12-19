@@ -190,8 +190,19 @@ func _init() -> void:
 		Ring.converse(snapshot, giver_source)
 		check(int(snapshot.coins) == coins_before + int(quest.coins),
 			"ninth rollback replay grants once: " + quest_id)
+		# The next giver talk opens the tenth ask instead (changed,
+		# but no coins); close it by key so later ninth iterations
+		# stay isolated. Neither talk may re-grant the ninth reward.
+		var tenth_id := Ring.tenth_quest_of_giver(str(quest.giver))
 		var again: Dictionary = Ring.converse(flags, giver_source)
-		check(not again.changed
+		check(again.changed
+			and Ring.tenth_state(flags, tenth_id) == "seeking"
+			and flags.coins == coins_before + int(quest.coins),
+			"ninth exactly-once, tenth opens instead: " + quest_id)
+		flags.chests.append(Ring.tenth_met_key(tenth_id))
+		flags.chests.append(Ring.tenth_done_key(tenth_id))
+		var again2: Dictionary = Ring.converse(flags, giver_source)
+		check(not again2.changed
 			and flags.coins == coins_before + int(quest.coins),
 			"ninth exactly-once, no repeat reward: " + quest_id)
 	check(flags.keys() == flag_keys, "ring ninth: no new save fields")
