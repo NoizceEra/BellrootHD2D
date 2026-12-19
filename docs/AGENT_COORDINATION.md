@@ -1210,3 +1210,27 @@ cache — 07:15 stale-cache 28 failures gone), enemy budget 77/0,
 combat 110/0, weather 20/0, draw 338/0. Smoke floor 527->528 after rebase over #412.
 Next opt: heroes/citizen Basis after portrait check, wardrobe +
 species layers, arrival painted sheets.
+
+## Ember-cover Placement+MP 2026-12-19 (08:15 wave, #424 + #418)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#424 material-fingerprint join: StaticBatch.join_kit_landmarks
+grouped cross-prop surfaces by material instance id; now full
+material fingerprint (textures/next_pass by identity, cast_shadow
+in shadow-on key — DOUBLE_SIDED correctness fix). 517 joinable
+pieces, 35 material objects -> 27 fingerprints, joined cells
+110 flat, in-frustum surfaces flat (orchard 157/roots 161/
+fogwood 88, prims identical), roots shadow casters 277->276.
+No in-frustum win yet (identical cross-type pieces don't co-locate
+in 16m/10m cells); join saturated — 104 unjoined true singletons,
+split-remainder cascade worth only 6 surfaces globally.
+Smokes join 36/0+16/0, draw 338/0, vertex 417/0, emissive 53/0,
+selftest 0 (one load-flake 9-failure run, clean reruns 0).
+#418 guild event reminder guild_event_remind_v1: /event remind N,
+poster/officer pings online RSVPs, 30-min per-event cooldown,
+mute/block/hidden skipped, account ids stripped, no schema
+(in-memory like board), no save change. Rebased over party banner
+#419 (union feature flags + command help). Node 6/6, smoke 9/0,
+selftest 0. Ratchet holds: 821 kit avg 43.1KB/876, 1378 GLBs,
+537 smokes (floor 536->537), colour 0, placement 100%.
+Next cover: draw-call split-remainder only if census shifts,
+MP two-browser after [deploy]; apply schemas 012/013/014/015 prod.
