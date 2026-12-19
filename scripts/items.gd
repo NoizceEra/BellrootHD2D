@@ -644,6 +644,14 @@ const QUESTS := {
 		"ask": "The Dewdrift Seeds are safe in their trays. Five Mist Drops for the morning turning — a quarter-circle each dawn, so nothing here learns to lean only one way."},
 	"finch_storm_labels": {"giver": "finch", "name": "Labeled by Weather", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_silks"], "rep": 80, "coins": 180, "xp": 430, "reward": {"stew": 2},
 		"ask": "The silk spools came home, whatever they once tethered. Five Gale Feathers for new labels — I mark them by the weather they survived, not the year, and the wind keeps its own counsel."},
+	"mira_route_copies": {"giver": "mira", "name": "Copies for Every Quay", "kind": "bring", "target": "driftglass", "count": 3, "after": ["cg_routes"], "rep": 90, "coins": 230, "xp": 480, "reward": {"potion_blue": 3},
+		"ask": "The forgotten routes read clear again, thank you. Three Driftglass shards to copy them for every quay — a route only one owl remembers is just a rumour with good posture."},
+	"bellin_both_versions": {"giver": "bellin", "name": "Both Versions, Written Down", "kind": "bring", "target": "mist", "count": 5, "after": ["cg_bellhouse"], "rep": 90, "coins": 240, "xp": 510, "reward": {"tonic": 3},
+		"ask": "The Bellhouse still sings twice, and now I listen twice. Five Mist Drops to damp the ink while I write both versions down — neither crossed out, neither crowned. Let the next keeper hear what I heard."},
+	"aster_gap_left_blank": {"giver": "aster", "name": "The Gap, Left Blank", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_stargap"], "rep": 100, "coins": 260, "xp": 540, "reward": {"potion_blue": 3},
+		"ask": "The sky-lens is clear, and the missing year is still missing. Five Gale Feathers to bind the chart with the gap left honestly blank — I would rather frame a question than forge an answer."},
+	"aurel_anchor_tended": {"giver": "aurel", "name": "Tending What Holds Us", "kind": "bring", "target": "bark", "count": 5, "after": ["cg_anchor"], "rep": 120, "coins": 380, "xp": 760, "reward": {"shard": 3},
+		"ask": "The anchor rests, and Cloudgrove has not finished deciding what it is. Five Rootbark to shore its housing meanwhile — tied or free, whatever holds a home deserves tending while we choose."},
 	# M24: first-game local finale. Only offered after the original Chimecross Chorus.
 	# Regional M16-M20 evidence remains optional; combat + material repair are finite.
 	"m24_watch": {"giver": "lantern-keeper", "name": "The Last Lantern Watch", "kind": "kill", "target": "discord", "count": 3, "coins": 210, "xp": 450, "reward": {"potion_red": 2},
