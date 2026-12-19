@@ -390,6 +390,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   docs/LODGE_INTERIORS_B2_KIT.md. Placement 629/629 (100%),
   Inside 83/83. Next interior slice: lebellia civic b3
   (observatory + posthouse) or chimecross b2 audit.
+  CLAIM 2026-12-18 23:22 placement: thin-room batch 2 —
+  lebellia_observatory + lebellia_posthouse (0 PLAN GLBs) and
+  perch/kitefen/zephyr (2 each) +2 second-instance area props
+  each via scripts/thin_room_interior_props.gd; no new kit.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
