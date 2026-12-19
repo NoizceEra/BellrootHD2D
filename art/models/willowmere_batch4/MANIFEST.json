@@ -1,0 +1,271 @@
+{
+  "kit": "willowmere_batch4",
+  "generator": "tools/build_willowmere_batch4.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "frog_croak_metronome_post",
+      "tris": 520,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.188,
+        1.794,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.517,
+        0.0,
+        -1.1
+      ],
+      "bytes": 29280,
+      "description": "Frog croak metronome post: wooden metronome with swinging brass arm keeping the choir beat, drum barrel, frogs and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 59548
+    },
+    {
+      "id": "turtle_ferry_ticket_booth",
+      "tris": 464,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.269,
+        2.188,
+        2.25
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 25344,
+      "description": "Turtle ferry ticket booth: reed-roof booth with blank tickets, fare bucket, turtle ticket seller and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 51292
+    },
+    {
+      "id": "owl_night_letter_locker",
+      "tris": 668,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.238,
+        2.464,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.567,
+        0.0,
+        -1.1
+      ],
+      "bytes": 37008,
+      "description": "Owl night letter locker: six locker doors and a letter slot under a roof, owl messenger on a perch with a blank letter and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 75656
+    },
+    {
+      "id": "moss_bell_rain_chain",
+      "tris": 1000,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.109,
+        2.376,
+        2.163
+      ],
+      "aabb_min_godot": [
+        -1.526,
+        0.0,
+        -1.1
+      ],
+      "bytes": 53280,
+      "description": "Moss bell rain chain: mossy drip roof with three rain chains falling to small Quiet Chorus moss bells over splash basins, frog and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 108712
+    },
+    {
+      "id": "chalk_hand_ferry_sign",
+      "tris": 480,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.188,
+        2.15,
+        2.037
+      ],
+      "aabb_min_godot": [
+        -1.517,
+        0.0,
+        -1.05
+      ],
+      "bytes": 23636,
+      "description": "Chalk hand ferry sign: slate ferry board bearing a cream chalk hand (Hollow Hand mark) and blank arrow, chalk bucket and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 47420
+    },
+    {
+      "id": "ear_ring_echo_bench",
+      "tris": 704,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.342,
+        2.485,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.617,
+        0.0,
+        -1.1
+      ],
+      "bytes": 36744,
+      "description": "Ear ring echo bench: brass ring of ears (Court of Listeners seal motif) over an echo bench with echo jars, frog listener and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 74636
+    },
+    {
+      "id": "chorling_lantern_ferry_float",
+      "tris": 602,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.403,
+        2.162,
+        2.231
+      ],
+      "aabb_min_godot": [
+        -1.702,
+        0.0,
+        -1.15
+      ],
+      "bytes": 32532,
+      "description": "Chorling lantern ferry float: open float deck with cushion nest under an open lantern arch (open, never caged), berry and water dishes and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 66208
+    },
+    {
+      "id": "willow_shade_reading_nook",
+      "tris": 472,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.269,
+        2.87,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 23828,
+      "description": "Willow shade reading nook: willow canopy and hanging strands over a reading bench with blank open book, tea crate and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 48080
+    },
+    {
+      "id": "reed_umbrella_tea_table",
+      "tris": 660,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.265,
+        2.81,
+        2.334
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.3
+      ],
+      "bytes": 32400,
+      "description": "Reed umbrella tea table: round tea table under a reed umbrella, kettle, three cups, stools, frog guest and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 65404
+    },
+    {
+      "id": "lily_ferry_flag_rack",
+      "tris": 716,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.177,
+        2.15,
+        2.213
+      ],
+      "aabb_min_godot": [
+        -1.56,
+        0.0,
+        -1.1
+      ],
+      "bytes": 37656,
+      "description": "Lily ferry flag rack: rack of four blank ferry flags and spare flag rolls, rope coil, turtle ferryman and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 76380
+    },
+    {
+      "id": "marsh_moth_lantern_garden",
+      "tris": 1092,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.377,
+        1.99,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 63916,
+      "description": "Marsh moth lantern garden: four lit lanterns among moss mounds with moths circling the light and a frog",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 131888
+    },
+    {
+      "id": "turtle_sun_dial_garden",
+      "tris": 796,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch4Vertex"
+      ],
+      "size_m": [
+        3.265,
+        1.687,
+        2.23
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 44376,
+      "description": "Turtle sun dial garden: stone sun dial with brass gnomon and hour markers, turtle and frog gardeners, stepping stones and a lit lantern",
+      "kit": "willowmere_batch4",
+      "bytes_before_purify": 90768
+    }
+  ]
+}

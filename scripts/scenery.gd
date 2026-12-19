@@ -35,6 +35,7 @@ func build(w: Node3D, important: Array) -> void:
 	_tower_yard()
 	_willowmere_batch2()  # before organic scatter: groves avoid it
 	_willowmere_batch3()  # gaps batch2/story left; groves avoid it too
+	_willowmere_batch4()  # ferry-day gaps batch3 left; groves avoid it too
 	_vfx_placement()  # remembered before far scatter
 	_far_reaches()
 	_willowmere_story()
@@ -1789,6 +1790,52 @@ func _willowmere_batch3() -> void:
 			# walk-through stays open (never caged).
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 0.95, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
+## Willowmere batch 4 kit (art/models/willowmere_batch4,
+## docs/WILLOWMERE_BATCH4.md): Reedmarsh ferry-day dressing in
+## the gaps story/batch2/batch3 left, replace/merge, no stacking:
+## chalk hand ferry sign + moss bell rain chain on the west bank,
+## metronome + moth lantern garden on the south strip, sun dial
+## west-mid, ticket booth + flag rack mid-east, reading nook +
+## Chorling lantern float on the east bank, owl letter locker +
+## tea table + ear ring echo bench on the north strip clear of
+## the long road. Roads (z~-33..-36, cross x~134-140), waystone
+## (135,-37.8), Sunken Hollow door (150,-41), every Reedmarsh
+## creature spawn, story/batch2/batch3 props, pond water and
+## camera line kept clear. Colliders on landmarks only; Chorling
+## lantern float feet only, walk-through open, never caged. Kit
+## landmarks cull at 58 m, shared vertex-colour material, shadow
+## off, no new lights: 12 draw calls only near Reedmarsh.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const WILLOWMERE_BATCH4_PLAN := [
+	["frog_croak_metronome_post", 130.0, -4.0, 1.15, 0.1, 0.0],
+	["turtle_ferry_ticket_booth", 148.0, -24.0, 1.15, -0.1, 0.9],
+	["owl_night_letter_locker", 138.0, -47.0, 1.15, 0.0, 0.9],
+	["moss_bell_rain_chain", 113.0, -22.0, 1.15, -0.1, 0.0],
+	["chalk_hand_ferry_sign", 112.0, -16.5, 1.15, 0.15, 0.9],
+	["ear_ring_echo_bench", 163.0, -46.5, 1.15, -0.1, 0.9],
+	["chorling_lantern_ferry_float", 166.0, -11.0, 1.15, 0.1, -1.0],
+	["willow_shade_reading_nook", 155.0, -14.0, 1.15, -0.15, 0.9],
+	["reed_umbrella_tea_table", 117.0, -48.0, 1.15, 0.1, 0.9],
+	["lily_ferry_flag_rack", 160.0, -37.5, 1.15, 0.0, 0.9],
+	["marsh_moth_lantern_garden", 121.0, -2.0, 1.15, -0.1, 0.0],
+	["turtle_sun_dial_garden", 124.0, -29.0, 1.15, 0.1, 0.0],
+]
+
+func _willowmere_batch4() -> void:
+	for row in WILLOWMERE_BATCH4_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("willowmere_batch4/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Open float arch: colliders on the feet only; the
+			# walk-through stays open (never caged).
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 0.85, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
 ## VFX kit (art/models/vfx, docs/VFX_KIT.md) anchors, placed #243 and
