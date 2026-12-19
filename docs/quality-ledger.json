@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45853,
   "kit_avg_tris_max": 908,
   "kit_glb_count_min": 689,
-  "smoke_file_count_min": 451,
+  "smoke_file_count_min": 452,
   "total_glb_count_min": 1246
  },
  "budgets": {
@@ -446,6 +446,13 @@
    "lowest_dimension": "draw calls (roots/orchard vs 400 budget), then systems ~72%/120% est., placement 100%",
    "metrics": "689 kit GLBs avg 44.8KB/908 tris, 0 colour failures, 1246 total GLBs, 451 smoke files, ratchet holds",
    "wave": "opt/wave-0145"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Enemy/NPC Sprite3D shadow profile (#312, foundry 01:00 finisher): cast within 24m (large to 36m sun range), OFF beyond; draw_call_cull_smoke 282/0, census shadow-off 117/117 visibility 96/95, check-only clean x4. Storm Crown batch4 (#308) already merged this wave.",
+   "lowest_dimension": "draw calls (roots/orchard vs 400 budget), then systems ~72%/120% est., placement 100%",
+   "metrics": "689 kit GLBs avg 44.8KB/908 tris, 0 colour failures, 1246 total GLBs, 452 smoke files, ratchet holds",
+   "wave": "foundry 01:00 finisher dev/enemy-sprite-shadow-profile"
   }
  ],
  "main_at_seed": "cba07ca",
