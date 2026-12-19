@@ -1282,3 +1282,20 @@ Next cover: selftest fourth-ask repair, named ArrayMesh families
 (ScenicDetail 43/CulturalSilhouette 29), unculled shadow MultiMesh,
 streamed-region join census, MP two-browser post-[deploy];
 apply schemas 012/013/014/015 prod.
+
+## Story wave 29 finisher 2026-12-19 (#457, landed via [deploy] b2309fe9)
+Ward eleventh (12, final offset, ward 120->132) + open-sky ninth
+(9, 72->81) + hinterland seventh (9, 54->63): 30 chain-gated
+errands, flags.chests only, no save change, no mystery answered.
+Main moved during finisher rebase: ward eleventh landed as #456
+(its ids win; #457 duplicate ward dialogue not double-registered,
+pairings identical), ring eighth #455, registration #459
+(journal 646), then release lane merged #457 in [deploy] b2309fe9
+and #461 ratcheted the ledger. Finisher union resolution verified
+identical on main. Counts: journal waymarks 664, chain-integrity
+29814/0 (673 errands/97 residents), wave29 smoke 2532/0, journal
+7366/0, check-only clean. Ratchet holds: 893 kit avg 42.1KB/857,
+1450 GLBs, colour 0, placement 100%, smoke floor 570, overall
+~98%/120% held. Caveat: chain smoke needs >600s under parallel
+load (261s clean on main); selftest fourth-ask failure from #461
+still QA queue.

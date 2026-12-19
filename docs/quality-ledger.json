@@ -957,6 +957,13 @@
    "improved": "#458 split-remainder ArrayMesh join (census shifted, kits 821->881 since 08:15): eligible-but-unjoined surfaces 217->211, orchard in-frustum 161->160, shadow casters <50m 399->396, roots flat, prims/materials identical, authored mesh never mutated; smokes join 48/0, landmark 16/0, draw cull 338/0. #460 guild_events_filter_v1 /events <word> client/session-only, zero packets/schema/save, smoke 26/0 (events 16/0, remind 9/0, mail filter 34/0). [deploy] b2309fe9 landed by release lane meanwhile (academy+late-story). Selftest 1 pre-existing failure 'finished fourth ask is not offered again' on clean main, unrelated to either slice - QA queue.",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
    "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 570, smoke floor 567->570, overall ~98%/120% held, MMORPG ~70%"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "story wave29 ward11+opensky9+hinterland7 finisher",
+   "improved": "Wave 29 #457 landed via [deploy] merge b2309fe9 (release lane) after ward eleventh #456 + ring eighth #455 + registration #459 moved main: ward eleventh kept as #456 ids (final offset, ward 120->132, every resident reached every other ward exactly once; duplicate #457 ward dialogue not double-registered), open-sky ninth 72->81, hinterland seventh 54->63, journal waymarks 646->664, chain-integrity 29814/0 (673 errands/97 residents), wave29 smoke 2532/0, journal smoke 7366/0, check-only clean, flags.chests only, no save-format change, no mystery answered. Finisher rebase verified identical union resolution on main; chain smoke timed out once at 600s under parallel load and was killed once by VM restart, clean 261s rerun on main.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 570, smoke floor 570 (ratcheted in #461), journal 664, chain 673/97, overall ~98%/120% held"
   }
  ],
  "main_at_seed": "cba07ca",
