@@ -21,3 +21,37 @@ test("parties require nearby consensual invitation, cap membership and clean up"
  parties.onDisconnect(a,alice);assert.equal(parties.partyCount(),1);
  parties.onDisconnect(b,bob);assert.equal(parties.partyCount(),0);
 });
+test("party invites dedupe per target and cap at open party slots",()=>{
+ let now=100000;const events=[],peers=new Map();
+ const mk=id=>{const p={id,name:id.toUpperCase(),joined:true,x:0,z:0},ws={};peers.set(ws,p);return{ws,p}};
+ const a=mk("a"),b=mk("b"),c=mk("c"),d=mk("d"),e=mk("e");
+ const parties=createWorldParties({peers,send:(ws,msg)=>events.push({ws,msg}),near:()=>true,clock:()=>now});
+ const invitesTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite");
+ const lastCode=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="error").at(-1)?.msg.code;
+ // Re-inviting the same target while one is pending mints nothing new,
+ // does not re-notify the target, and the original invite still accepts.
+ parties.handle(a.ws,a.p,{type:"party_invite",target_id:"b"});
+ const original=invitesTo(b.ws)[0].msg;
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"b"});
+ assert.equal(lastCode(a.ws),"party_invite_cooldown");
+ assert.equal(invitesTo(b.ws).length,1);
+ parties.handle(b.ws,b.p,{type:"party_accept",invite_id:original.invite_id});
+ assert.equal(a.p.partyId,b.p.partyId);
+ // Party of 2 has 2 open slots: two pending invites pass, a third is busy
+ // and does not consume the invite cooldown.
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"c"});
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"d"});
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"e"});
+ assert.equal(lastCode(a.ws),"party_invites_busy");
+ assert.equal(invitesTo(e.ws).length,0);
+ // After the pending invites expire, inviting works again immediately
+ // (the busy rejection above left lastPartyInvite untouched).
+ now+=30001;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"e"});
+ assert.equal(invitesTo(e.ws).length,1);
+ // Solo inviter: at most 3 pending (MAX_MEMBERS-1), 4th distinct is busy.
+ const solo=mk("s"),t1=mk("t1"),t2=mk("t2"),t3=mk("t3"),t4=mk("t4");
+ for(const t of [t1,t2,t3]){now+=3000;parties.handle(solo.ws,solo.p,{type:"party_invite",target_id:t.p.id})}
+ now+=3000;parties.handle(solo.ws,solo.p,{type:"party_invite",target_id:"t4"});
+ assert.equal(lastCode(solo.ws),"party_invites_busy");
+ assert.equal(invitesTo(t4.ws).length,0);
+});

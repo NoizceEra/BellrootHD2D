@@ -660,3 +660,13 @@ Lessons -> rules (all lanes):
    revert .import churn before commit.
 Next improvement: Fogwood draw-call profile breakdown + systems %
 denominator audit (carried twice; assign to QA lane explicitly).
+
+## Multiplayer party-invite anti-spam 2026-12-18 (ember/multiplayer-party-invite-antispam-20261218)
+Pending party invites deduped per source+target (re-invite while one is
+pending -> party_invite_cooldown, no re-notify, original stays acceptable)
+and capped per source at its party's open slots (solo 3, party-of-3 leader
+1; excess -> party_invites_busy), so a few inviters cannot fill the
+instance-wide 100-invite cap. Expired invites prune before rejection checks,
+so busy/duplicate rejections no longer consume the 3s invite cooldown.
+Server-only, no protocol/client change. Next multiplayer: salvage sink /
+silent recipe-learning toast (M33 follow-ups); two-browser after Vercel quota.
