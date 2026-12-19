@@ -124,4 +124,5 @@ static func build(lite:bool)->Node3D:
 	load("res://scripts/underroot/plains_watch.gd").build(n,"great_plains_frontier")
 	load("res://scripts/underroot/plains_roadwork.gd").build(n,"great_plains_frontier")
 	load("res://scripts/underroot/story_kit_props.gd").dress_plains(n,"great_plains",lite)
+	preload("res://scripts/ch5_open_sky_neighbours.gd").decorate(n,"great_plains_frontier")
 	return n
