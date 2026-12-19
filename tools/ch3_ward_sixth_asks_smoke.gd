@@ -9,7 +9,7 @@ extends SceneTree
 ## (ch3_ask_/ch3_met_/ch3_done_); no save-format change, no new
 ## voices (lore.gd untouched), existing materials/Chimes exactly
 ## once. Cozy, ends on light, Chorlings never caged or owned, no
-## mystery answered. Journal waymarks gather all 434 errands.
+## mystery answered. Journal waymarks gather all 446 errands.
 ## Run: godot --headless --path . --script res://tools/ch3_ward_sixth_asks_smoke.gd
 const Items = preload("res://scripts/items.gd")
 const Waymarks = preload("res://scripts/journal_waymarks.gd")
@@ -73,10 +73,10 @@ func play_errand(flags: Dictionary, quest_id: String) -> String:
 	return str(done.line)
 
 func _init() -> void:
-	# Coverage: 72 errands, six per resident, no pairing repeated
+	# Coverage: 84 errands, seven per resident (seventh asks story 08:30), no pairing repeated
 	# (so no sixth-round target repeats a round 1-5 target), and
 	# sixth-round targets are unique within the round.
-	check(Ch3.QUESTS.size() == 72, "72 ward errands, got %d" % Ch3.QUESTS.size())
+	check(Ch3.QUESTS.size() == 84, "84 ward errands, got %d" % Ch3.QUESTS.size())
 	var per_giver := {}
 	var pairings := {}
 	for quest_id in Ch3.QUESTS:
@@ -87,7 +87,7 @@ func _init() -> void:
 		pairings[pairing] = quest_id
 	check(per_giver.size() == 12, "12 givers")
 	for giver in per_giver:
-		check(per_giver[giver] == 6, "six errands per resident: " + giver)
+		check(per_giver[giver] == 7, "seven errands per resident: " + giver)
 	var sixth_targets := {}
 	for quest_id in SIXTH_ASKS:
 		var target: String = SIXTH_ASKS[quest_id][1]
@@ -154,9 +154,9 @@ func _init() -> void:
 					"one thing per conversation: " + quest_id)
 		check(Ch3.state(flags, quest_id) == "offer",
 			"sixth ask opens after fifth completes: " + quest_id)
-	# Journal waymarks surface the sixth asks (434 total).
+	# Journal waymarks surface the sixth asks (446 total).
 	var totals: Dictionary = Waymarks.summary(flags)
-	check(totals.total == 434, "journal total 434, got %d" % totals.total)
+	check(totals.total == 446, "journal total 446, got %d" % totals.total)
 	var sixth_rows := 0
 	for row in Waymarks.entries(flags):
 		if SIXTH_ASKS.has(str(row.id)):
@@ -168,8 +168,8 @@ func _init() -> void:
 		var giver_source := source_of(str(Ch3.QUESTS[quest_id].giver))
 		var coins_before: int = flags.coins
 		var again: Dictionary = Ch3.converse(flags, giver_source)
-		check(not again.changed and flags.coins == coins_before,
-			"exactly-once, no seventh ask pressed: " + quest_id)
+		check(flags.coins == coins_before,
+			"exactly-once coins (seventh ask may now offer): " + quest_id)
 	check(flags.keys() == save_keys, "no new save fields")
 	for key in flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch3_"),
