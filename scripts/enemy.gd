@@ -92,9 +92,15 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 	if id in ["deep_skeleton","deep_husk","deep_automaton","deep_custodian"] and not OS.has_feature("web") and "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():
 		var key:=id+("/lite" if Lite.on() else "/standard")
 		if not _deep_sheets.has(key):
-			var im:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/deep/"+id.trim_prefix("deep_")+".png"))
-			if Lite.on():im.resize(720,384,Image.INTERPOLATE_NEAREST)
-			_deep_sheets[key]=ImageTexture.create_from_image(im)
+			# ResourceLoader, not a raw filesystem load: raw loads break
+			# in exported builds (C02); imported texture ships bundled.
+			var sheet_tex:=ResourceLoader.load("res://art/underroot/deep/"+id.trim_prefix("deep_")+".png") as Texture2D
+			if sheet_tex==null:return frame_of("imp",dir,col)
+			if Lite.on():
+				var im:=sheet_tex.get_image()
+				im.resize(720,384,Image.INTERPOLATE_NEAREST)
+				_deep_sheets[key]=ImageTexture.create_from_image(im)
+			else:_deep_sheets[key]=sheet_tex
 		var tex:Texture2D=_deep_sheets[key]
 		var sz:=int(tex.get_height()/8)
 		var f:=AtlasTexture.new()
@@ -119,12 +125,15 @@ static func regional_frame(id:String,dir:int,col:int,low_detail:bool=false)->Atl
 	if OS.has_feature("web") or not "--qa-underroot-routes" in OS.get_cmdline_user_args() or id not in REGIONAL_ART or dir<0 or dir>=8 or col<0 or col>=15:return null
 	var key:=id+("/lite" if low_detail else "/standard")
 	if not _regional_sheets.has(key):
-		var image:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/creatures/"+id+".png"))
+		var sheet_tex:=ResourceLoader.load("res://art/underroot/creatures/"+id+".png") as Texture2D
 		var cell:=192 if id=="rootglass_warden" else 96
-		if image==null or image.get_size()!=Vector2i(cell*15,cell*8):return null
-		if low_detail:image.resize(cell*15/2,cell*8/2,Image.INTERPOLATE_NEAREST)
+		if sheet_tex==null or sheet_tex.get_size()!=Vector2(cell*15,cell*8):return null
 		if _regional_sheets.size()>=10:_regional_sheets.erase(_regional_sheets.keys().front())
-		_regional_sheets[key]=ImageTexture.create_from_image(image)
+		if low_detail:
+			var image:=sheet_tex.get_image()
+			image.resize(cell*15/2,cell*8/2,Image.INTERPOLATE_NEAREST)
+			_regional_sheets[key]=ImageTexture.create_from_image(image)
+		else:_regional_sheets[key]=sheet_tex
 	var sheet:Texture2D=_regional_sheets[key]
 	var size:=int(sheet.get_height()/8)
 	var frame:=AtlasTexture.new()

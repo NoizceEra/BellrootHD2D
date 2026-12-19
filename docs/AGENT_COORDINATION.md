@@ -130,11 +130,15 @@ early; merge on green (selftest 0 failures); delete merged branches.
   art/underroot ships dead under all_resources. Hushbell raw
   loads -> ResourceLoader (tex() was a live web bug: Plains rooms
   rendered flat tint; echo sprite shared one texture now) +
-  shrink-only raw-load census in export_filter_audit (6 calls /
-  5 files left: enemy x2, online_visual, arsenal, deep_regions,
-  journey; no gate flips without owner call). Next QA slice:
-  enemy/arsenal/deep_regions raw-load -> ResourceLoader.
-  Next QA: texture compression for essential payload, C02 web
+  shrink-only raw-load census in export_filter_audit. Census
+  6 -> 2 (2026-12-18 QA): enemy deep+regional sheets, arsenal
+  icons, deep_regions art -> ResourceLoader (standard shares the
+  imported texture, Lite resizes a get_image() copy; missing deep
+  sheet falls back to imp); raw_load_resource_smoke 35/0 standard
+  + Lite. Left: online_visual pre-import dev fallback, journey
+  ogg stream; no gate flips without owner call. Next QA: finish
+  census 2 -> 0 (journey ogg duplicate+loop, online_visual
+  fallback), texture compression for essential payload, C02 web
   IV-V gate analysis.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
