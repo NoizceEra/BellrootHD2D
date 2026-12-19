@@ -627,6 +627,15 @@ const QUESTS := {
 		"ask": "Both charts are legible, side by side, as they should be. Five Rootbark for a second shelf — there is always another sketch, and it deserves its own place, not a verdict."},
 	"cinder_cooling": {"giver": "cinder", "name": "Fill the Cooling Troughs", "kind": "bring", "target": "mist", "count": 5, "after": ["kiln_safety"], "coins": 310, "xp": 520, "reward": {"stew": 2},
 		"ask": "The kiln is banked and breathing easy. Five Mist Drops for the cooling troughs — slow cooling, strong pots, and no legends required."},
+	"lyra_margin": {"giver": "lyra", "name": "Leave a Margin", "kind": "bring", "target": "feather", "count": 5, "after": ["sky_chart"], "coins": 360, "xp": 560, "reward": {"potion_blue": 3},
+		"ask": "Both charts survived, crooked light and all. Five Gale Feathers to bind a blank margin beside them — tomorrow's watcher deserves room to disagree with me."},
+	"nima_second_cup": {"giver": "nima", "name": "The Second Cup", "kind": "bring", "target": "bark", "count": 5, "after": ["quiet_ledger"], "coins": 380, "xp": 580, "reward": {"tonic": 2},
+		"ask": "Both measurements are kept, and neither was forced to explain the other. Five Rootbark to mend the listening-post bench — visitors should sit comfortably while the quiet decides nothing."},
+	# Cloudgrove follow-ups: each opens only after that giver's first ask.
+	"pip_quiet_hour": {"giver": "pip", "name": "An Hour for the Chimes", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_chimes"], "rep": 90, "coins": 170, "xp": 400, "reward": {"potion_blue": 3},
+		"ask": "The chimes can hear themselves again, bless you. Five Gale Feathers to pad their frames, so the next song starts soft and nobody has to shout over the wind."},
+	"tamsin_spare_net": {"giver": "tamsin", "name": "A Net Held in Reserve", "kind": "bring", "target": "bark", "count": 5, "after": ["cg_nets"], "rep": 90, "coins": 160, "xp": 380, "reward": {"stew": 2},
+		"ask": "The nets hold, and Netters' Rest eats. Five Rootbark for the reserve-net frames — a village that feeds a capital should never be one tear from hunger."},
 	# M24: first-game local finale. Only offered after the original Chimecross Chorus.
 	# Regional M16-M20 evidence remains optional; combat + material repair are finite.
 	"m24_watch": {"giver": "lantern-keeper", "name": "The Last Lantern Watch", "kind": "kill", "target": "discord", "count": 3, "coins": 210, "xp": 450, "reward": {"potion_red": 2},
