@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/dagger-flurry.png-38b59edbe2c77847d4415f5b3a9
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

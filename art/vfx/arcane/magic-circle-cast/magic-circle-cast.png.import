@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/magic-circle-cast.png-38b936116a78a0955d56508
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

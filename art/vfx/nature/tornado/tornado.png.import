@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/tornado.png-1ed128b856a639b82568cc41591a67d2.
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.75
 compress/uastc_level=0

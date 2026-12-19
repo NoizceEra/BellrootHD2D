@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/double-slash.png-0dc294e513519b6c19d6785d69c0
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

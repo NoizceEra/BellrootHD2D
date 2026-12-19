@@ -1166,3 +1166,15 @@ local smokes/selftest/check-only are the gate used.
 Next cover: frontier_testimony_wiring_smoke repair, material-
 fingerprint grouping across prop types, lantern_string emissive
 collapse, MP two-browser after [deploy]; apply schema 012/013/014.
+
+## Opt combat VFX Basis 2026-12-19 (opt/wave-0645)
+Colour+optimization lane. 91 combat pixelfx sheets Basis Universal
+(compress/mode=4): resident 657->164 MiB set-wide (web-shipped 25:
+204->51 MiB), stored ctex 42.0->20.5 MB. Alpha-cut check passed
+(lit MAE 3.0-6.6/255, mask diff <0.07%, frame identical). Colour
+audit 68 kits/797/0, vertex smoke 417/0 incl.
+weeping_roots_batch5/stormcrown_batch6, combat_vfx budget 110/0,
+draw 338/0. Note: fresh-checkout first import now Basis-encodes 91
+sheets (one-time, minutes); reuse import caches.
+Next opt: capital/cloudgrove citizen sprites, orchard texture
+census, arrival painted sheets.

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/thunderclap.png-25277dc3f9bf585c3266a107b1da5
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.75
 compress/uastc_level=0

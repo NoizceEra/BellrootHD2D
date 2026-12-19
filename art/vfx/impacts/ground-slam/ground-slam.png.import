@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/ground-slam.png-96a77379dcb6c3e1766860e86da89
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

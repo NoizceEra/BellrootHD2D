@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/crit-hit.png-3687ab71870da874e67238cb3dd0bf78
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
