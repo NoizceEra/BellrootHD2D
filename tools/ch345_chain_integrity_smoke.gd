@@ -116,9 +116,9 @@ const MODULES := [
 	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 48, 12],
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 32, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 36, 9],
-	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 36, 21],
+	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 44, 21],
 	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 36, 9],
-	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 60, 20],
+	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 80, 20],
 ]
 var checks := 0
 var failures := 0

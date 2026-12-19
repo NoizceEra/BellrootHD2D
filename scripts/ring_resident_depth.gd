@@ -22,6 +22,10 @@ extends RefCounted
 ## chain-gated errand per resident on ring_ask3_/ring_met3_/
 ## ring_done3_ keys, pairings skipping one pocket and crossing
 ## circuits again, no first- or second-round pairing repeated.
+## Fourth asks (wave 21, FOURTH_QUESTS below) add one more
+## chain-gated errand per resident on ring_ask4_/ring_met4_/
+## ring_done4_ keys, pairings two pockets onward around the
+## ring, no earlier-round pairing repeated.
 ## Solo play only; the ring-community wrapper refuses
 ## shared sessions. Cozy errands, Chorlings come and go as they
 ## please, sender-less things stay sender-less, and nothing here
@@ -669,6 +673,210 @@ const THIRD_QUESTS := {
 	},
 }
 
+## Fourth asks (wave 21): chain-gated on the giver's third ask.
+const FOURTH_QUESTS := {
+	"orrin_frost_note_for_barley": {
+		"giver": "ring-orrin", "target": "ring-barley",
+		"after": "orrin_lamp_oil_for_honey",
+		"name": "A Frost Note for the Seed Trays",
+		"ask": "Honey's lamp oil is delivered, so pass the watch onward: tell Barley the first frost reading is chalked for the seed trays, both readings kept, so the strongest seeds sleep in before the cold argues.",
+		"remind": "Barley stewards the seed store southeast. A frost note for the trays, whenever you walk the ring.",
+		"target_line": "Orrin's frost note? The trays will be covered before the cold makes its case. Tell Orrin the seed-store lamp glows thanks over every packet.",
+		"done": "The trays sleep under covers in the warm store light, frost noted and nobody hurried.",
+		"material": "mist", "count": 3, "coins": 170,
+	},
+	"lark_cart_ramp_for_honey": {
+		"giver": "ring-lark", "target": "ring-honey",
+		"after": "lark_doorway_stones_for_barley",
+		"name": "A Smooth Ramp for the Fruit Cart",
+		"ask": "Barley's doorway stones are set, so carry the mending to the cart road: tell Honey the soft stretch by the Hearth Quarter gate is reset stone by stone, so the fruit cart crosses without bruising what the road already shared.",
+		"remind": "Honey counts the orchard fruit twice, tree and door. A reset ramp for the cart at the gate.",
+		"target_line": "Lark mended my cart stretch? Then 'shared on the road' stays a choice, not a spill. Tell Lark the cart lantern swings warm in thanks.",
+		"done": "The cart crossed smooth at dusk, every basket counted twice and home whole.",
+		"material": "wickthread", "count": 3, "coins": 165,
+	},
+	"rill_ford_marks_for_slate": {
+		"giver": "ring-rill", "target": "ring-slate",
+		"after": "rill_cool_cloths_for_mica",
+		"name": "Water Marks for the Field Notes",
+		"ask": "Mica's cool cloths are delivered, so pass the water on: tell Slate the cascade gate marks are copied in pencil for the field notes, what one pair of boots and one kettle-ear actually heard, charter untouched.",
+		"remind": "Slate keeps field notes south, pencil for observations. Cascade gate marks for the notes.",
+		"target_line": "Rill's water marks in pencil? Gladly — the notes keep what was seen, the charter keeps the official road. Tell Rill our lantern glows thanks.",
+		"done": "The marks sit in the margin under Slate's lantern, pencil beside ink, water beside road.",
+		"material": "mist", "count": 3, "coins": 170,
+	},
+	"pearl_step_basket_for_mica": {
+		"giver": "ring-pearl", "target": "ring-mica",
+		"after": "pearl_stake_basket_for_slate",
+		"name": "A Basket for the Mended Steps",
+		"ask": "Slate's stake basket stands ready, so weave one more kindness: tell Mica a wide shallow basket waits for the pale offcut stones by the mended steps, so the next mender finds the repair readable and the path clear.",
+		"remind": "Mica mends the ring stone around the roots. A basket for the pale offcuts by the steps.",
+		"target_line": "Pearl's basket for my offcuts? Then the seam stays readable and nobody trips on the evidence. Tell Pearl the lantern by the last seam burns warm in thanks.",
+		"done": "The offcuts rest in the basket beside the steps, pale stones in evening light, path clear for home.",
+		"material": "wickthread", "count": 3, "coins": 170,
+	},
+	"barley_quiet_seeds_for_clover": {
+		"giver": "ring-barley", "target": "ring-clover",
+		"after": "barley_herb_labels_for_sorrel",
+		"name": "Seeds for the Unmanaged Corner",
+		"ask": "Sorrel's herb labels are tied, so pass a packet to the grove: tell Clover a pinch of strong seed is set aside for the moss bank's edge — only if the grove wants it, and the unvisited corner stays unvisited either way.",
+		"remind": "Clover keeps the quiet grove southwest. A seed packet for the bank's edge, only if wanted.",
+		"target_line": "Barley's seeds, offered without managing? That is the grove's favourite kind of gift. Tell Barley the grove lamp stays low and grateful tonight.",
+		"done": "The packet rests by the grove lamp, unopened until the season suggests, and the moss bank keeps its own counsel.",
+		"material": "mist", "count": 3, "coins": 175,
+	},
+	"honey_cart_herbs_for_sorrel": {
+		"giver": "ring-honey", "target": "ring-sorrel",
+		"after": "honey_windfall_jam_for_clover",
+		"name": "Road Herbs for the Drying Racks",
+		"ask": "Clover's grove hands are thanked, so carry the road's share on: tell Sorrel the cart gathered wind-dried herbs along the orchard route, tied by the bed they fell from as best a courier can, for the slow racks.",
+		"remind": "Sorrel dries the grove herbs at the grove's pace. Road-gathered bundles for the racks.",
+		"target_line": "Honey tied them by bed, from a moving cart? Patience, dried slowly, and now delivered kindly. Tell Honey the low lamp by the racks burns warm in thanks.",
+		"done": "The bundles hang in the warm herb smell, drying at the grove's pace, supper and lamplight both unhurried.",
+		"material": "stew", "count": 1, "coins": 170,
+	},
+	"slate_wheel_ruts_for_copper": {
+		"giver": "ring-slate", "target": "ring-copper",
+		"after": "slate_dry_ford_for_juniper",
+		"name": "Rut Marks for the Wheel Yard",
+		"ask": "Juniper's dry ford is noted, so carry the survey to the yard: tell Copper the deepest wheel ruts on the west stretch are marked in pencil, so the next wagon's sound wheels are not tested by surprise.",
+		"remind": "Copper mends wheels in the west pocket. Pencil marks for the deepest ruts on the west stretch.",
+		"target_line": "Slate marked the ruts before they marked my wheels? Every driver deserves that warning. Tell Slate the yard lantern burns warm in thanks.",
+		"done": "The ruts are flagged pale by lantern light, and the evening carts rolled home unshaken.",
+		"material": "lantern_amber", "count": 2, "coins": 175,
+	},
+	"mica_board_step_for_juniper": {
+		"giver": "ring-mica", "target": "ring-juniper",
+		"after": "mica_kettle_stone_for_copper",
+		"name": "A True Step for the Notice Board",
+		"ask": "Copper's kettle stone sits true, so mend one step more: tell Juniper the notice-board step is reset a shade paler than the old, readable by the next mender, so travellers looking for home do not wobble reading it.",
+		"remind": "Juniper sorts caravan notices by destination. A reset step for the notice board.",
+		"target_line": "Mica reset my board step? Then the last name home gets read standing steady. Tell Mica the board lantern stays lit in thanks.",
+		"done": "The pale step holds firm under the board lantern, notices sorted and every traveller steady.",
+		"material": "mist", "count": 3, "coins": 175,
+	},
+	"clover_moss_page_for_fable": {
+		"giver": "ring-clover", "target": "ring-fable",
+		"after": "clover_fern_cuttings_for_inkwell",
+		"name": "A Moss Page for the Manuscripts",
+		"ask": "Inkwell's fern cuttings are potted, so pass the grove to the shelves: ask Fable whether a copied page on leaving one corner unmanaged may shelve with the ring manuscripts, copy and original disagreeing in comfort.",
+		"remind": "Fable keeps the manuscripts northwest. A copied page on the unmanaged corner for the shelves.",
+		"target_line": "Clover's moss page? Gladly — copied before it fades, and neither version gets to call the other a liar. Tell Clover the reading lamp is lit early in thanks.",
+		"done": "The page shelves in warm light, one corner of it left honestly blank, like the grove itself.",
+		"material": "feather", "count": 3, "coins": 180,
+	},
+	"sorrel_fiber_herbs_for_inkwell": {
+		"giver": "ring-sorrel", "target": "ring-inkwell",
+		"after": "sorrel_reading_sachets_for_fable",
+		"name": "Herb Fiber for the Paper Batch",
+		"ask": "Fable's readers breathe easy, so pass the calm to the vats: tell Inkwell a bundle of soft herb fiber waits for the next paper batch, for sheets that must hold a kind sentence without showing off.",
+		"remind": "Inkwell makes paper from fiber, water and patience. Herb fiber for the next batch.",
+		"target_line": "Sorrel's fiber for my batch? One sheet stays uncut, labelled only with the weather. Tell Sorrel the batch book will enter the kindness by lamplight.",
+		"done": "The first sheet dried in evening light, herb-soft, holding its sentence kindly all the way home.",
+		"material": "wickthread", "count": 3, "coins": 175,
+	},
+	"copper_arch_brace_for_ash": {
+		"giver": "ring-copper", "target": "ring-ash",
+		"after": "copper_lamp_hook_for_tansy",
+		"name": "A Brace for the Rest Arch",
+		"ask": "Tansy's lamp hook is fitted, so carry the ironwork to the vines: tell Ash a spare curved brace waits for the rootwalk arch, to be persuaded into place with soft ties, never pulled, so the shade holds for noon travellers.",
+		"remind": "Ash guides the vines on the rootwalk. A curved brace for the arch, fitted gently.",
+		"target_line": "Copper's brace, offered the persuading way? The arch will accept it like shade accepts noon. Tell Copper the rootwalk lamp glows thanks.",
+		"done": "The brace sits easy under the guided vines, ribbons stirring above the bench in warm light.",
+		"material": "lantern_amber", "count": 2, "coins": 180,
+	},
+	"juniper_bench_notices_for_tansy": {
+		"giver": "ring-juniper", "target": "ring-tansy",
+		"after": "juniper_rest_map_for_ash",
+		"name": "Bench Notices for the Rest Stop",
+		"ask": "Ash's rest map hangs at the arch, so sort one bundle more: tell Tansy the notices for travellers bound past the rootwalk are sorted by destination for the rest-stop bench, sender-less ones unedited on their own small board.",
+		"remind": "Tansy keeps the rootwalk rest stop. Sorted bench notices, sender-less ones kept unedited.",
+		"target_line": "Juniper sorted my bench notices by destination? Nobody here is asked where they are going until they volunteer it — now the board respects that too. Tell Juniper the rest-stop lamp is lit in thanks.",
+		"done": "The notices wait by the swept bench under the lamp, and the next tired walker found the seat before the dark.",
+		"material": "feather", "count": 3, "coins": 175,
+	},
+	"fable_dye_page_for_spindle": {
+		"giver": "ring-fable", "target": "ring-spindle",
+		"after": "fable_pattern_ribbons_for_bobbin",
+		"name": "A Copied Page for the Dye Vats",
+		"ask": "Bobbin's pattern ribbons are copied, so pass a page to the terrace: tell Spindle a copied page of old shade notes waits for the vats, colours unnamed after places, so every shade stays allowed to travel.",
+		"remind": "Spindle dyes thread on the silkterrace. A copied page of shade notes for the vats.",
+		"target_line": "Fable copied the shade notes? Every spool a different shade, and now the page travels too. Tell Fable the terrace lamp stays lit in thanks.",
+		"done": "The page dries by the terrace lamp, colours waking in order, none of them named for anywhere but home.",
+		"material": "kite_silk", "count": 2, "coins": 180,
+	},
+	"inkwell_pattern_paper_for_bobbin": {
+		"giver": "ring-inkwell", "target": "ring-bobbin",
+		"after": "inkwell_shade_sheets_for_spindle",
+		"name": "Pattern Paper for the First Cloth",
+		"ask": "Spindle's shade sheets are labelled, so pass the paper to the loom: tell Bobbin a small stack of weather-labelled sheets waits for sketching the next cloth, crooked hem and all, because the learning shows where it should.",
+		"remind": "Bobbin is the loom apprentice on the silkterrace. Pattern paper for the next cloth.",
+		"target_line": "Inkwell's paper for my sketches? The hem stays crooked and the learning stays visible. Tell Inkwell the cloth hangs where evening light can prove it true.",
+		"done": "The first sketch rests by the loom in warm light, hem drawn honestly crooked, supper waiting at home.",
+		"material": "wickthread", "count": 3, "coins": 180,
+	},
+	"ash_shade_bench_for_crabapple": {
+		"giver": "ring-ash", "target": "ring-crabapple",
+		"after": "ash_shade_vine_for_pollen",
+		"name": "Shade for the Sorting Table",
+		"ask": "Pollen's shade vine is guided, so carry the green on: tell Crabapple a young vine in a pot waits for the sorting table's sunny end, to be persuaded along a soft tie so the neighbour basket waits in shade.",
+		"remind": "Crabapple sorts fruit in the orchard pocket. A potted vine for shade at the sorting table.",
+		"target_line": "Ash sends shade for my table? Then who gets fed first is decided kindly, and now coolly too. Tell Ash the orchard lantern burns warm in thanks.",
+		"done": "The vine shades the neighbour basket by evening, brightest ribbon and all, under the orchard lantern.",
+		"material": "kite_silk", "count": 2, "coins": 185,
+	},
+	"tansy_bench_water_for_pollen": {
+		"giver": "ring-tansy", "target": "ring-pollen",
+		"after": "tansy_guest_thanks_for_crabapple",
+		"name": "Bench Water for the Blossom Rows",
+		"ask": "Crabapple's guest thanks are pinned, so pass the rest on: tell Pollen a covered cup and a bench-side water jar wait at the rest stop for blossom tenders walking smallest-first, no questions before sitting.",
+		"remind": "Pollen tends the orchard blossoms, smallest first. Water and a cup waiting at the rest stop.",
+		"target_line": "Tansy keeps water for my rows? The little blooms cannot shout, and now neither must I. Tell Tansy the orchard lamp stays warm in thanks.",
+		"done": "The jar stands by the swept bench in lamplight, cup clean, ready for the next quiet promise of a blossom.",
+		"material": "lantern_amber", "count": 2, "coins": 180,
+	},
+	"spindle_weather_ribbons_for_orrin": {
+		"giver": "ring-spindle", "target": "ring-orrin",
+		"after": "spindle_marker_thread_for_lark",
+		"name": "Weather Ribbons for the Post",
+		"ask": "Lark's marker thread is dyed, so carry colour north: tell Orrin a set of dyed ribbons waits for the weather post, one shade per reading, so both readings show even when they disagree.",
+		"remind": "Orrin watches the cloud line in the north pocket. Dyed ribbons for the weather post readings.",
+		"target_line": "Spindle's ribbons for my readings? A forecast is a kindness with a margin, and now the margin has colours. Tell Spindle our lamp burns warm until the last watch is home.",
+		"done": "The ribbons stir at the post in evening light, two readings, two shades, neither wished away.",
+		"material": "kite_silk", "count": 2, "coins": 185,
+	},
+	"bobbin_trail_cloth_for_lark": {
+		"giver": "ring-bobbin", "target": "ring-lark",
+		"after": "bobbin_chart_cloth_for_orrin",
+		"name": "Trail Cloth for the Stone Barrow",
+		"ask": "Orrin's chart cloth covers the readings, so weave one kindness back to the trail: tell Lark a sturdy offcut cloth waits for lining the stone barrow, crooked hem included, so reset stones ride without chipping.",
+		"remind": "Lark mends the ring trail stones. A barrow cloth so the stones ride unchipped.",
+		"target_line": "Bobbin's cloth for my barrow? A well-kept trail is a promise, and now the stones travel kept too. Tell Bobbin the trailhead lantern is lit in thanks.",
+		"done": "The cloth lines the barrow under the trailhead lamp, stones nested quiet for tomorrow's promise.",
+		"material": "kite_silk", "count": 2, "coins": 180,
+	},
+	"crabapple_fountain_cider_for_rill": {
+		"giver": "ring-crabapple", "target": "ring-rill",
+		"after": "crabapple_keeper_cider_for_pearl",
+		"name": "Keeper Cider for the Fountain Gate",
+		"ask": "Pearl's weaving evenings are fed, so close this side kindly: carry a jug of keeper cider to Rill at the fountain gate, for the first cup after the cascade gates are cleared leaf by leaf.",
+		"remind": "Rill keeps the quiet waters in the northeast pocket. Keeper cider for after the gate clearing.",
+		"target_line": "Crabapple's cider at my gate? The water starts sweet and the morning starts thanked. Tell Crabapple the fountain lamp burns warm in return.",
+		"done": "The jug stands by the fountain gate in morning light, and the first cup is taken slowly, watching the cascade wake.",
+		"material": "stew", "count": 1, "coins": 185,
+	},
+	"pollen_blossom_reeds_for_pearl": {
+		"giver": "ring-pollen", "target": "ring-pearl",
+		"after": "pollen_blossom_jar_for_rill",
+		"name": "Blossom Reeds for the Basketmaker",
+		"ask": "Rill's morning cup is sweet, so close the ring kindly: tell Pearl a bundle of orchard-edge reeds waits by the trays, cut where the rows needed clearing, so the mending feeds the weaving one more time.",
+		"remind": "Pearl weaves baskets in the northeast pocket. Orchard-edge reeds from the clearing.",
+		"target_line": "Pollen's reeds from the clearing? Woven tight, they'll hold water for one honest walk. Tell Pollen the last basket dries in evening light, grateful.",
+		"done": "The reeds join Pearl's stack under the warm lamp, smallest blossoms remembered in every weave.",
+		"material": "wickthread", "count": 3, "coins": 185,
+	},
+}
+
 static func voice_for(source_id: String) -> String:
 	return str(VOICE_BY_SOURCE.get(source_id, ""))
 
@@ -765,6 +973,37 @@ static func third_state(flags: Dictionary, quest_id: String) -> String:
 		return "locked"
 	return "offer"
 
+static func fourth_ask_key(quest_id: String) -> String:
+	return "ring_ask4_" + quest_id
+
+static func fourth_met_key(quest_id: String) -> String:
+	return "ring_met4_" + quest_id
+
+static func fourth_done_key(quest_id: String) -> String:
+	return "ring_done4_" + quest_id
+
+static func fourth_quest_of_giver(voice_id: String) -> String:
+	for quest_id in FOURTH_QUESTS:
+		if FOURTH_QUESTS[quest_id].giver == voice_id:
+			return quest_id
+	return ""
+
+## Chain-gated: locked until the giver's third errand is
+## complete and their testimony has been heard.
+static func fourth_state(flags: Dictionary, quest_id: String) -> String:
+	if not FOURTH_QUESTS.has(quest_id):
+		return ""
+	var chests: Array = flags.get("chests", [])
+	if fourth_done_key(quest_id) in chests:
+		return "complete"
+	if fourth_ask_key(quest_id) in chests:
+		return "ready" if fourth_met_key(quest_id) in chests else "seeking"
+	if not FOURTH_QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	if third_state(flags, str(FOURTH_QUESTS[quest_id].after)) != "complete":
+		return "locked"
+	return "offer"
+
 ## One conversation with a ring resident. Mutates flags in place
 ## (testimonies / chests / bag / coins only) and returns
 ## {line, changed, testimony}: line is extra dialogue to append
@@ -806,6 +1045,14 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 			result.changed = true
 			met_any = true
 			lines.append(str(THIRD_QUESTS[quest_id].target_line))
+	for quest_id in FOURTH_QUESTS:
+		if FOURTH_QUESTS[quest_id].target != voice_id:
+			continue
+		if fourth_state(flags, quest_id) == "seeking":
+			flags.chests.append(fourth_met_key(quest_id))
+			result.changed = true
+			met_any = true
+			lines.append(str(FOURTH_QUESTS[quest_id].target_line))
 	# First talk: record the oral history, exactly once. The
 	# errand waits for a later conversation (after-gate).
 	if not voice_id in flags.testimonies:
@@ -846,11 +1093,33 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 	# completes the first errand (quest_id is "" only once the
 	# first is already complete when the conversation starts).
 	# Third ask likewise opens only on a talk after the second
-	# was already complete when the conversation started.
+	# was already complete when the conversation started, and
+	# the fourth only after the third was already complete.
 	if quest_id == "":
 		var second_id := second_quest_of_giver(voice_id)
-		if second_id != "" and second_state(flags, second_id) == "complete":
-			var third_id := third_quest_of_giver(voice_id)
+		var third_id := third_quest_of_giver(voice_id)
+		if third_id != "" and third_state(flags, third_id) == "complete":
+			var fourth_id := fourth_quest_of_giver(voice_id)
+			if fourth_id != "":
+				var fourth: Dictionary = FOURTH_QUESTS[fourth_id]
+				match fourth_state(flags, fourth_id):
+					"offer":
+						flags.chests.append(fourth_ask_key(fourth_id))
+						result.changed = true
+						lines.append("%s — %s" % [str(fourth.name), str(fourth.ask)])
+					"seeking":
+						lines.append(str(fourth.remind))
+					"ready":
+						flags.chests.append(fourth_done_key(fourth_id))
+						Items.add(flags, str(fourth.material), int(fourth.count))
+						flags.coins = int(flags.get("coins", 0)) + int(fourth.coins)
+						result.changed = true
+						lines.append("%s (+%d %s, +%d Chimes)" % [str(fourth.done),
+							int(fourth.count), str(Items.ITEMS[fourth.material].name),
+							int(fourth.coins)])
+					_:
+						pass
+		elif second_id != "" and second_state(flags, second_id) == "complete":
 			if third_id != "":
 				var third: Dictionary = THIRD_QUESTS[third_id]
 				match third_state(flags, third_id):

@@ -1,5 +1,5 @@
 extends SceneTree
-## Journal waymarks (wave 18): the 284 resident kindness errands
+## Journal waymarks (wave 18): the 312 resident kindness errands
 ## across seven neighbour modules become journal-visible. Ledger
 ## is read-only over existing flags.chests/testimonies, states are
 ## each module's own verdicts, malformed saves are safe, and a
@@ -24,16 +24,16 @@ func _initialize() -> void:
 			{"chests": "ring_done_x", "testimonies": 42},
 			{"chests": [42, null, {}], "testimonies": [null]}]:
 		var totals: Dictionary = Waymarks.summary(flags)
-		check(totals.total == 284, "total errands 284, got %d" % totals.total)
+		check(totals.total == 312, "total errands 312, got %d" % totals.total)
 		check(totals.complete == 0 and totals.seeking == 0 and totals.ready == 0,
 			"empty save: nothing in hand")
 		check(Waymarks.active(flags).is_empty(), "empty save: no active errands")
 		check(totals.headline.length() > 20, "empty save: headline present")
 	# Per-family totals match the modules' dictionary sizes.
 	var expected := {
-		"hinterland": 36, "lebellia": 48, "rootside": 36,
+		"hinterland": 36, "lebellia": 48, "rootside": 44,
 		"lumen_brass": 32, "accord_annex_vault": 36,
-		"open_sky": 36, "ring": 60,
+		"open_sky": 36, "ring": 80,
 	}
 	var families: Array = Waymarks.family_rows({})
 	check(families.size() == expected.size(), "seven families")
@@ -127,7 +127,9 @@ func _initialize() -> void:
 		done_flags.chests.append(Ring.second_done_key(quest_id))
 	for quest_id in Ring.THIRD_QUESTS:
 		done_flags.chests.append(Ring.third_done_key(quest_id))
-	check(Waymarks.summary(done_flags).complete == 60, "ring fully carried home")
+	for quest_id in Ring.FOURTH_QUESTS:
+		done_flags.chests.append(Ring.fourth_done_key(quest_id))
+	check(Waymarks.summary(done_flags).complete == 80, "ring fully carried home")
 	# No mystery-answering or caging language in ledger copy.
 	var banned := ["Listener is", "XII means", "built the wall", "cage", "caged"]
 	for row in Waymarks.entries(mixed):
