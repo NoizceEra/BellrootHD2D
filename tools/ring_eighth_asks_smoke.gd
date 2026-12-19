@@ -153,12 +153,29 @@ func _init() -> void:
 		var target_source := source_of(str(quest.target))
 		check(Ring.eighth_state(flags, quest_id) == "offer",
 			"eighth offer once seventh complete: " + quest_id)
+		# Ninth asks now exist: a giver talk may first deliver a
+		# carried ninth word addressed to this giver (one thing
+		# per conversation). Such talks grant no coins; keep
+		# talking until the eighth itself is accepted.
+		var coins_at_offer: int = flags.coins
 		var accept: Dictionary = Ring.converse(flags, giver_source)
+		var accept_guard := 0
+		while Ring.eighth_state(flags, quest_id) == "offer" and accept_guard < 8:
+			check(accept.changed and int(flags.coins) == coins_at_offer,
+				"ninth delivery before eighth accept grants nothing: " + quest_id)
+			accept = Ring.converse(flags, giver_source)
+			accept_guard += 1
 		check(accept.changed and str(accept.line).contains(str(quest.name)),
 			"eighth accept names errand: " + quest_id)
 		check(Ring.eighth_state(flags, quest_id) == "seeking",
 			"eighth seeking: " + quest_id)
 		var remind: Dictionary = Ring.converse(flags, giver_source)
+		var remind_guard := 0
+		while not str(remind.line).contains(str(quest.remind)) and remind_guard < 8:
+			check(remind.changed and int(flags.coins) == coins_at_offer,
+				"ninth delivery before eighth remind grants nothing: " + quest_id)
+			remind = Ring.converse(flags, giver_source)
+			remind_guard += 1
 		check(not remind.changed
 			and str(remind.line).contains(str(quest.remind)),
 			"eighth remind without state change: " + quest_id)
@@ -173,6 +190,12 @@ func _init() -> void:
 		var snapshot: Dictionary = flags.duplicate(true)
 		var coins_before: int = flags.coins
 		var done: Dictionary = Ring.converse(flags, giver_source)
+		var done_guard := 0
+		while Ring.eighth_state(flags, quest_id) != "complete" and done_guard < 8:
+			check(done.changed and int(flags.coins) == coins_before,
+				"ninth delivery before eighth return grants nothing: " + quest_id)
+			done = Ring.converse(flags, giver_source)
+			done_guard += 1
 		check(done.changed
 			and Ring.eighth_state(flags, quest_id) == "complete",
 			"eighth complete on return: " + quest_id)
@@ -181,11 +204,37 @@ func _init() -> void:
 		check(Ring.eighth_state(snapshot, quest_id) == "ready"
 			and int(snapshot.coins) == coins_before,
 			"eighth rollback snapshot unrewarded: " + quest_id)
-		Ring.converse(snapshot, giver_source)
+		var replay_guard := 0
+		while Ring.eighth_state(snapshot, quest_id) != "complete" and replay_guard < 8:
+			Ring.converse(snapshot, giver_source)
+			replay_guard += 1
 		check(int(snapshot.coins) == coins_before + int(quest.coins),
 			"eighth rollback replay grants once: " + quest_id)
+		# The next giver talk opens the ninth ask (changed, but
+		# no coins); the talk after is its remind, unchanged.
+		# Neither may re-grant the eighth reward.
+		var ninth_id := Ring.ninth_quest_of_giver(str(quest.giver))
 		var again: Dictionary = Ring.converse(flags, giver_source)
-		check(not again.changed
+		var again_guard := 0
+		while Ring.ninth_state(flags, ninth_id) == "offer" and again_guard < 8:
+			check(again.changed
+				and flags.coins == coins_before + int(quest.coins),
+				"ninth delivery after eighth grants nothing: " + quest_id)
+			again = Ring.converse(flags, giver_source)
+			again_guard += 1
+		check(again.changed and Ring.ninth_state(flags, ninth_id) == "seeking"
+			and str(again.line).contains(str(Ring.NINTH_QUESTS[ninth_id].name))
+			and flags.coins == coins_before + int(quest.coins),
+			"eighth exactly-once, ninth opens instead: " + quest_id)
+		var again2: Dictionary = Ring.converse(flags, giver_source)
+		var again2_guard := 0
+		while not str(again2.line).contains(str(Ring.NINTH_QUESTS[ninth_id].remind)) and again2_guard < 8:
+			check(again2.changed
+				and flags.coins == coins_before + int(quest.coins),
+				"ninth delivery after eighth grants nothing: " + quest_id)
+			again2 = Ring.converse(flags, giver_source)
+			again2_guard += 1
+		check(not again2.changed
 			and flags.coins == coins_before + int(quest.coins),
 			"eighth exactly-once, no repeat reward: " + quest_id)
 	check(flags.keys() == flag_keys, "ring eighth: no new save fields")
