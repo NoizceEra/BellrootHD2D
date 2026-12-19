@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/melee_hook2.png-1f751d051e790c6863a87878c3fac
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

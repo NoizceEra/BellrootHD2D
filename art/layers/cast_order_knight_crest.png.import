@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_order_knight_crest.png-9cb1be640d2083368
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

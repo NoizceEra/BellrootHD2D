@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_plate2.png-46f5e6e1e69d5a352aa5bfee370ed
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

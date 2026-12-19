@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/heavy_hammer2.png-7af164535d07b1c7390f338ac2a
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

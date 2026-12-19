@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/heavy_sky_rider.png-673e778e9eacc4ce3890c1f90
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

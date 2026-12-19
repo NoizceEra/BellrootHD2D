@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/shoot_cape.png-1f64a7b7a45334806303dd92dbd124
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_cape.png-b59435415802228cb4fa78bf7ca54ee
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_leather1.png-8a0478d08462ba7de0060e65522
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

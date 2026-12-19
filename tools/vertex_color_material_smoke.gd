@@ -81,6 +81,11 @@ const KITS := [
 	# Newest kit (opt 2026-12-19 09:45 colour verification).
 	"stormcrown_batch7/dawn_chapter_lantern_arch",
 	"stormcrown_batch7/moss_bell_dawn_shrine_steps",
+	# Newest kits (opt 2026-12-19 10:45 colour verification).
+	"orchard_boughs_batch5/chalk_hand_windbreak_fence",
+	"orchard_boughs_batch5/chapter_light_wind_lantern_pole",
+	"weeping_roots_batch6/chalk_hand_root_cairn",
+	"weeping_roots_batch6/chapter_light_drip_arch",
 ]
 var checks := 0
 var failures := 0

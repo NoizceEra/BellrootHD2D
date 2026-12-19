@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/heavy_plate0.png-15e9577a6db6c8fd42d5d464b9a1
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

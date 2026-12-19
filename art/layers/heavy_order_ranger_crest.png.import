@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/heavy_order_ranger_crest.png-a74ddda14efa80e7
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

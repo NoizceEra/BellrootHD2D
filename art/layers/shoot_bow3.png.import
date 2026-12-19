@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/shoot_bow3.png-8de0b93b71522a6fb00edc8d59ea4d
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
