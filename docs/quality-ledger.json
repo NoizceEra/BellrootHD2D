@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 48479,
-  "kit_avg_tris_max": 959,
-  "kit_glb_count_min": 581,
-  "smoke_file_count_min": 424,
-  "total_glb_count_min": 1135
+  "kit_avg_bytes_max": 48268,
+  "kit_avg_tris_max": 954,
+  "kit_glb_count_min": 593,
+  "smoke_file_count_min": 428,
+  "total_glb_count_min": 1147
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -292,6 +292,13 @@
    "lowest_dimension": "draw calls (orchard 2338 / fogwood 1035 vs 400 budget), then systems ~71%/120%, then placement 100%",
    "metrics": "581 kit GLBs avg 47.3KB/959 tris, 0 colour failures, 1135 total GLBs, 424 smoke files, placement 581/581 (100%), ratchet holds",
    "wave": "ember/assets cloudgrove-b3 21:45"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Ratchet draw calls: StaticBatch singleton buckets range-culled 58m+6 (#262, census visibility floor 81->82, draw smoke 20/0, opt smoke 1062/0). Lean Weeping Roots batch3 12 props avg 749 tris placed at build (#263, packed -51.4%, placement 100% held, smokes 98/0+834/0) pulled kit avg tris 966->954.",
+   "lowest_dimension": "draw calls (orchard 2338/fogwood 1035 vs 400 budget; singleton cull landed, runtime re-measure owed), then systems ~71%/120%, placement 100%",
+   "metrics": "593 kit GLBs avg 47.1KB/954 tris, 0 colour failures, 1147 total GLBs, 428 smoke files, placement 100%",
+   "wave": "foundry 22:00 weeping-roots-batch-3 + drawcall-central-2200"
   }
  ],
  "main_at_seed": "cba07ca",
