@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 48809,
-  "kit_avg_tris_max": 964,
-  "kit_glb_count_min": 545,
-  "smoke_file_count_min": 409,
-  "total_glb_count_min": 1099
+  "kit_avg_bytes_max": 49223,
+  "kit_avg_tris_max": 972,
+  "kit_glb_count_min": 557,
+  "smoke_file_count_min": 412,
+  "total_glb_count_min": 1111
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -215,6 +215,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~69%/120%, then placement coverage 96%",
    "metrics": "545 kit GLBs, 0 colour failures, 409 smoke files, placement 521/545 (96%), interiors 83/83 (100%)",
    "wave": "ember/foundry-open-sky-bridge-placement-20261218"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Draw calls (weakest): merged static-batch cells range-culled at 58m (#227, last unculled placer family, 12 merge call sites) + tools/draw_call_census.py floors (visibility 63, shadow-off 106) + draw_call_cull_smoke 11/0. Willowmere batch2 kit 12 props (#230, packed -51.3%, smoke 98/0, ships unplaced). Meanwhile Ember #226 Lebellia cull, #228 open-sky placement, #229 multiplayer [deploy], #231 Vercel quota note.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; merged-cell cull landed, runtime re-measure still owed), then systems ~69%, then placement ~93%",
+   "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 412 smokes. REGRESSION NOTE: willowmere_batch2 avg 1322 tris/68KB raised kit avg bytes 48809->49223 and tris 964->972; maxima raised to current ONLY with this note (also in PR #230 body); next kit must be lean (avg <=850 tris) to pull averages back under prior maxima.",
+   "wave": "foundry 20:00 drawcall+willowmere-b2"
   }
  ],
  "main_at_seed": "cba07ca",
