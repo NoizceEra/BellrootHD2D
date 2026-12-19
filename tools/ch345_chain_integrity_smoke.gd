@@ -113,11 +113,11 @@ class WaysideGame:
 # below the real count would let a whole tier drop silently
 # while another module's growth masked it in the total.
 const MODULES := [
-	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 48, 12],
+	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 60, 12],
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 32, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 36, 9],
-	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 44, 21],
-	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 36, 9],
+	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 48, 21],
+	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 45, 9],
 	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 80, 20],
 ]
 var checks := 0
@@ -160,6 +160,13 @@ func fourth_quests(m) -> Dictionary:
 	var v = m.get("FOURTH_QUESTS")
 	return v if v is Dictionary else {}
 
+# Fifth asks (story wave 2026-12-19 07:30): Ch V open-sky keep
+# them in FIFTH_QUESTS with fifth_state()/ask5 keys, gated on
+# the fourth; Ch III ward fifth asks ride QUESTS-with-after.
+func fifth_quests(m) -> Dictionary:
+	var v = m.get("FIFTH_QUESTS")
+	return v if v is Dictionary else {}
+
 func all_quests(m) -> Dictionary:
 	var merged: Dictionary = m.QUESTS.duplicate()
 	for quest_id in second_quests(m):
@@ -168,9 +175,13 @@ func all_quests(m) -> Dictionary:
 		merged[quest_id] = third_quests(m)[quest_id]
 	for quest_id in fourth_quests(m):
 		merged[quest_id] = fourth_quests(m)[quest_id]
+	for quest_id in fifth_quests(m):
+		merged[quest_id] = fifth_quests(m)[quest_id]
 	return merged
 
 func state_of(m, flags: Dictionary, quest_id: String) -> String:
+	if fifth_quests(m).has(quest_id):
+		return m.fifth_state(flags, quest_id)
 	if fourth_quests(m).has(quest_id):
 		return m.fourth_state(flags, quest_id)
 	if third_quests(m).has(quest_id):
@@ -180,6 +191,9 @@ func state_of(m, flags: Dictionary, quest_id: String) -> String:
 	return m.state(flags, quest_id)
 
 func keys_of(m, quest_id: String) -> Array:
+	if fifth_quests(m).has(quest_id):
+		return [m.fifth_ask_key(quest_id), m.fifth_met_key(quest_id),
+			m.fifth_done_key(quest_id)]
 	if fourth_quests(m).has(quest_id):
 		return [m.fourth_ask_key(quest_id), m.fourth_met_key(quest_id),
 			m.fourth_done_key(quest_id)]
@@ -299,8 +313,8 @@ func structural() -> void:
 			"%s quest floor %d, got %d" % [label, entry[2], all_quests(m).size()])
 		check(all_quests(m).size() == m.QUESTS.size()
 			+ second_quests(m).size() + third_quests(m).size()
-			+ fourth_quests(m).size(),
-			label + " first/second/third/fourth quest ids disjoint")
+			+ fourth_quests(m).size() + fifth_quests(m).size(),
+			label + " first/second/third/fourth/fifth quest ids disjoint")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
 				m.VOICE_BY_SOURCE.size()])
@@ -617,8 +631,8 @@ func structural() -> void:
 				"frontier/ring/hinterland voice wired in cover: " + voice)
 	covered_errands = total_quests
 	covered_residents = total_residents
-	check(total_quests >= 293,
-		"errands across chapters >= 293, got %d" % total_quests)
+	check(total_quests >= 337,
+		"errands across chapters >= 337, got %d" % total_quests)
 	check(total_residents >= 97,
 		"wired residents across chapters >= 97, got %d" % total_residents)
 	# Items.QUESTS chain references resolve and cannot cycle, so
