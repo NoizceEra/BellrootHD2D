@@ -354,3 +354,71 @@ test("batch crafting scales costs and training atomically, validates quantity fa
   assert.deepEqual(await e.snapshot(a.Fern),f);
  }finally{await r.close()}
 });
+test("salvage returns half recipe materials per unit, never coins or training, equipped copy protected",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  // Moss (hammer) starts equipped w_hammer2 with one copy: salvage of the
+  // equipped-only copy is refused, snapshot unchanged.
+  const start=await e.snapshot(a.Moss);
+  assert.equal(start.equipment.weapon,"w_hammer2");assert.equal(start.inventory.w_hammer2,1);
+  await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:1}),/economy_item_equipped/);
+  assert.deepEqual(await e.snapshot(a.Moss),start);
+  // Craft a spare T2 (12c + sentinel 2 + driftglass 1 + iron_bloom 1),
+  // then salvage it: floor(n/2) per unit = sentinel_leaf 1 only.
+  await act(e,a.Moss,"buy",{item_id:"iron_bloom",quantity:1});
+  await act(e,a.Moss,"craft",{item_id:"w_hammer2"});
+  const before=await e.snapshot(a.Moss);
+  assert.equal(before.inventory.w_hammer2,2);
+  const id=randomUUID(),done=await act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:1},id);
+  assert.deepEqual(done.salvaged,{item_id:"w_hammer2",quantity:1,returned:{sentinel_leaf:1}});
+  assert((await act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:1},id)).duplicate);
+  await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:2},id),/economy_receipt_conflict/);
+  await assert.rejects(act(e,a.Fern,"salvage",{item_id:"w_hammer2",quantity:1},id),/economy_receipt_conflict/);
+  const s=await e.snapshot(a.Moss);
+  assert.equal(s.inventory.w_hammer2,1);assert.equal(s.equipment.weapon,"w_hammer2");
+  assert.equal(s.inventory.sentinel_leaf,before.inventory.sentinel_leaf+1);
+  assert.equal(s.coins,before.coins);assert.equal(s.professions.smithing.xp,before.professions.smithing.xp);
+  // Batch rounding pin: 2x T1 returns root_fibre 2 and NO sentinel_leaf
+  // (per-unit floor, never floor(total/2)).
+  await act(e,a.Moss,"buy",{item_id:"w_hammer1",quantity:2});
+  const preBatch=await e.snapshot(a.Moss);
+  const batch=await act(e,a.Moss,"salvage",{item_id:"w_hammer1",quantity:2});
+  assert.deepEqual(batch.salvaged.returned,{root_fibre:2});
+  const afterBatch=await e.snapshot(a.Moss);
+  assert.equal(afterBatch.inventory.w_hammer1,undefined);
+  assert.equal(afterBatch.inventory.root_fibre,(preBatch.inventory.root_fibre||0)+2);
+  assert.equal(afterBatch.inventory.sentinel_leaf,preBatch.inventory.sentinel_leaf);
+  // Quantity fail-closed; invalid targets rejected with snapshot intact.
+  for(const quantity of [0,11,1.5,"5",-1])await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity}),/economy_invalid_quantity/);
+  for(const item_id of ["root_fibre","rootleaf_broth","w_hammer0","__proto__","nope"])await assert.rejects(act(e,a.Moss,"salvage",{item_id,quantity:1}),/economy_invalid_item/);
+  await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer4",quantity:1}),/economy_missing_item/);
+  assert.deepEqual(await e.snapshot(a.Moss),afterBatch);
+  // Other-calling gear salvages fine (no calling/recipe-known gate):
+  // Moss buys a bow T1 and dismantles it.
+  await act(e,a.Moss,"buy",{item_id:"w_bow1",quantity:1});
+  const bow=await act(e,a.Moss,"salvage",{item_id:"w_bow1",quantity:1});
+  assert.deepEqual(bow.salvaged.returned,{root_fibre:1});
+ }finally{await r.close()}
+});
+test("salvage is workshop-gated in the controller and annotated in economy_state",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  await act(e,a.Moss,"buy",{item_id:"w_hammer1",quantity:1});
+  let now=10000;const out=[],everyone=new Map(),inst={map:"chimecross",dungeons:{locked:()=>false},progression:{onCharacterSelected:async()=>{}}};
+  everyone.set("Moss",{...a.Moss,id:"Moss",name:"Moss",joined:true,economyEnabled:true,progressionCharacterId:a.Moss.characterId,inst,x:100,z:100});
+  const ctl=createEconomyController({repository:r,everyone,clock:()=>now,send:(ws,msg)=>out.push({ws,msg})});
+  const send=async msg=>{now+=500;return ctl.handle("Moss",everyone.get("Moss"),msg)};
+  await send({type:"economy_action",action:"salvage",item_id:"w_hammer1",quantity:1,request_id:randomUUID()});
+  assert.equal(out.at(-1).msg.code,"economy_merchant_out_of_range");
+  assert.equal((await e.snapshot(a.Moss)).inventory.w_hammer1,1);
+  everyone.get("Moss").x=.6;everyone.get("Moss").z=1.8;
+  await send({type:"economy_get"});
+  const state=out.filter(x=>x.msg.type==="economy_state").at(-1).msg;
+  const hammer1=state.catalog.find(i=>i.id==="w_hammer1"),fibre=state.catalog.find(i=>i.id==="root_fibre");
+  assert.deepEqual(hammer1.salvage,{root_fibre:1});assert.equal(hammer1.salvage_available_here,true);
+  assert.deepEqual(fibre.salvage,{});assert.equal(fibre.salvage_available_here,false);
+  await send({type:"economy_action",action:"salvage",item_id:"w_hammer1",quantity:1,request_id:randomUUID()});
+  assert.equal(out.at(-1).msg.type,"economy_notice");
+  assert.equal((await e.snapshot(a.Moss)).inventory.w_hammer1,undefined);
+ }finally{await r.close()}
+});

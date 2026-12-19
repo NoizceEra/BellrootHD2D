@@ -54,3 +54,27 @@ result. A batch that cannot be fully paid consumes nothing. Cooking
 mastery, calling compatibility and recipe-discovery gates are unchanged.
 The Field Satchel offers a 1–10 batch selector with quantity-scaled costs
 and availability. No schema migration; production economy gates unchanged.
+
+## Addendum 2026-12-18 — salvage sink (Ember multiplayer lane)
+`economy_action` `salvage` dismantles spare crafted gear (tiers 1–4 with a
+gear recipe) at a workshop (same location rules as craft) for a partial
+material return: per unit, `floor(n/2)` of each recipe material, zeros
+dropped — T1 root_fibre×1; T2 sentinel_leaf×1; T3 driftglass×1 +
+iron_bloom×1; T4 signature×1 + iron_bloom×1. Never coins, never training
+XP; yield is componentwise below craft cost at every tier, so
+craft→salvage→recraft always loses coins and materials (no farm; yield
+sell-value is also below the gear sell price, so salvage is a material
+sink, not a coin path). Quantity 1–10 fail-closed
+(`economy_invalid_quantity`), yield computed per unit × quantity (batching
+cannot mint materials by rounding). No calling-compatibility or
+recipe-known requirement — dismantling traded other-calling gear is the
+main use case; returned signature materials teach recipes via the existing
+hold-to-learn persistence (reverse-engineering, pinned by test). The
+equipped copy is never consumed (`economy_item_equipped`); materials,
+provisions, tier-0 starter gear and unknown ids fail
+`economy_invalid_item`. Yield is computed only from the server catalog;
+`economy_state` annotates each catalog entry with `salvage` and
+`salvage_available_here` so the Field Satchel previews the return without
+a client-side formula. Idempotent under the existing economy receipt;
+`salvaged:{item_id,quantity,returned}` rides the result/receipt. No schema
+migration, no new protocol type, production economy gates unchanged.
