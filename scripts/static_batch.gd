@@ -443,6 +443,25 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 ## emissive-atlas surfaces with different atlases stay separate),
 ## and shadow-on groups also key cast_shadow (ON vs DOUBLE_SIDED
 ## previously baked into whichever mode seeded the group).
+##
+## Split-remainder join (placement 2026-12-19 10:15): a piece used to
+## leave only if EVERY surface landed in a multi-piece group, and the
+## fixpoint cascade then un-joined its partners too — one singleton
+## surface (a unique emissive hue, a lone body material) blocked the
+## whole prop. Census shifted since 08:15 (kits 821 -> 881 by the
+## 10:00 foundry wave): 123 eligible-but-unjoined pieces / 217
+## surfaces remained in the main scene. Now each multi-piece group bakes
+## regardless; a partially joined piece stays in place with a fresh
+## remainder ArrayMesh holding only its unjoined surfaces verbatim
+## (arrays, materials, names), same transform/shadow/range. The
+## authored mesh resource is never mutated — merged_prop_mesh meshes
+## are cached and shared across placements, so the remainder is always
+## a new resource assigned to that one piece. Prims and materials are
+## identical; only the surface count drops (measured: eligible
+## surfaces 217 -> 211, orchard in-frustum 161 -> 160, orchard shadow
+## casters <50 m 399 -> 396, roots in-frustum 164 flat; frustum prims
+## est +0.4% from cell AABBs, the usual join tradeoff). Returns pieces
+## fully joined (removed), as before.
 const LANDMARK_CELL := 16.0
 const ARRAYMESH_CLUSTER_RADIUS := 10.0  # shadow-on proximity cluster
 
@@ -572,31 +591,18 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 					group.entries.append(entry)
 			groups[[key, cluster_index]] = group
 			cluster_index += 1
-	# A piece leaves only if every surface lands in a multi-piece group.
-	var joined := {}
+	# Split-remainder: every multi-piece group bakes; per piece, record
+	# which surface indices were baked so the rest can stay behind as a
+	# remainder mesh instead of blocking (and cascading) the join.
+	var baked := {}  # instance id -> {surface index: true}
 	for key in groups:
 		if groups[key].pieces.size() < 2:
-			for piece: MeshInstance3D in groups[key].pieces.values():
-				joined[piece.get_instance_id()] = false
-	for piece in pieces:
-		if not joined.has(piece.get_instance_id()):
-			joined[piece.get_instance_id()] = true
-	# Fixpoint: a group left with <2 joined pieces cannot form a cell,
-	# so its remaining piece must stay whole too (multi-surface pieces
-	# can cascade). Without this a piece could be removed unbaked.
-	var changed := true
-	while changed:
-		changed = false
-		for key in groups:
-			var alive := 0
-			for piece: MeshInstance3D in groups[key].pieces.values():
-				if joined[piece.get_instance_id()]:
-					alive += 1
-			if alive == 1:
-				for piece: MeshInstance3D in groups[key].pieces.values():
-					if joined[piece.get_instance_id()]:
-						joined[piece.get_instance_id()] = false
-						changed = true
+			continue
+		for entry: Array in groups[key].entries:
+			var pid: int = (entry[0] as MeshInstance3D).get_instance_id()
+			if not baked.has(pid):
+				baked[pid] = {}
+			baked[pid][entry[1]] = true
 	var count := 0
 	for key in groups:
 		var group: Dictionary = groups[key]
@@ -619,8 +625,6 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 		var members := 0
 		for entry: Array in group.entries:
 			var piece := entry[0] as MeshInstance3D
-			if not joined[piece.get_instance_id()]:
-				continue
 			members += 1
 			var arrays := (piece.mesh as ArrayMesh).surface_get_arrays(entry[1])
 			var place: Transform3D = entry[2]
@@ -688,10 +692,30 @@ static func join_kit_landmarks(parent: Node, first := 0) -> int:
 		cell_node.set_meta("arraymesh_cell", members)
 		parent.add_child(cell_node)
 	for piece in pieces:
-		if joined[piece.get_instance_id()]:
+		var pid := piece.get_instance_id()
+		if not baked.has(pid):
+			continue
+		var src := piece.mesh as ArrayMesh
+		if baked[pid].size() >= src.get_surface_count():
 			count += 1
 			piece.get_parent().remove_child(piece)
 			piece.queue_free()
+		else:
+			# Remainder: unjoined surfaces verbatim in a NEW ArrayMesh
+			# (src may be the shared merged_prop_mesh cache entry —
+			# never mutate it). Transform, shadow mode and range live
+			# on the piece and are untouched.
+			var remainder := ArrayMesh.new()
+			for surf in src.get_surface_count():
+				if baked[pid].has(surf):
+					continue
+				remainder.add_surface_from_arrays(
+					src.surface_get_primitive_type(surf),
+					src.surface_get_arrays(surf))
+				var at := remainder.get_surface_count() - 1
+				remainder.surface_set_material(at, src.surface_get_material(surf))
+				remainder.surface_set_name(at, src.surface_get_name(surf))
+			piece.mesh = remainder
 	return count
 
 static func _is_static(node: Node) -> bool:
