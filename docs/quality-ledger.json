@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44030,
   "kit_avg_tris_max": 873,
   "kit_glb_count_min": 833,
-  "smoke_file_count_min": 539,
+  "smoke_file_count_min": 541,
   "total_glb_count_min": 1390
  },
  "budgets": {
@@ -852,6 +852,13 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget; join saturated, split-remainder cascade only 6 surfaces), then systems/MMORPG depth",
    "metrics": "821 kit GLBs, 0 colour failures, avg 43.1KB/876 tris, 1378 total GLBs, 537 smoke files (floor 536->537), placement 100%",
    "wave": "ember-cover 08:15 (#424/#418)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Story 08:30: Ch I commons+witness fourth asks (#421, 20 chain-gated quests 114->134, smoke 1158/0, selftest 613/0; ashen/fen third asks still owed) + Ch III ward seventh asks (#425, errands 72->84, journal 434->446, smoke 1914/0, chain-integrity 20319/0, journal 4968/0). No save-format/mystery change.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
+   "metrics": "833 kit GLBs, 0 colour failures, avg 43.0KB/873 tris, 1390 total GLBs, 541 smoke files (floor 539->541), placement 100%",
+   "wave": "story 08:30 (#421/#425)"
   }
  ],
  "main_at_seed": "cba07ca",
