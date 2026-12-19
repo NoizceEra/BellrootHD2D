@@ -695,6 +695,19 @@ const QUESTS := {
 		"ask": "A lens has deceived me before, so my charts start in pencil. Five Gale Feathers to bind spare leaves with room left for a cloud — if the sky corrects me, I would rather erase kindly than ink a certainty, and there is a kettle by the chart table under the lamplight."},
 	"kell_two_readings": {"giver": "kell", "name": "Two Readings, One Page", "kind": "bring", "target": "spark", "count": 5, "coins": 360, "xp": 540, "reward": {"tonic": 2},
 		"ask": "One instrument marked a tremor, the other marked stillness, and I write both on the same page. Five Drumsparks to keep both instruments honest through the next listening — neither reading gets the last word, and I will carry the page back down by lantern light."},
+	# Chimecross commons first asks: marigold/miller/nettle/flint/sorrel
+	# gained oral histories (#249) but had no quests. Care comes first;
+	# no old question is settled by a neighbourly errand.
+	"marigold_porch_lantern": {"giver": "marigold", "name": "Until the Last Guest", "kind": "bring", "target": "pith", "count": 5, "coins": 80, "xp": 190, "reward": {"stew": 2},
+		"ask": "Beds are free for Bellkeepers, and the quilts are aired whether anyone slept in them or not. Five Ember Pith for the porch lantern, so it can stay lit until the last guest is home and nobody climbs my steps in the dark."},
+	"miller_quiet_stones": {"giver": "miller", "name": "Notes for the Quiet Stones", "kind": "bring", "target": "bark", "count": 5, "coins": 90, "xp": 210, "reward": {"potion_red": 2},
+		"ask": "No wind, no water, no flour — yet neighbours still leave grain sacks with hopeful notes pinned on. Five Rootbark to mend the sack shelves while the wheel waits, oiled and patient, and I will read every note aloud before I hang the lantern for the walk home."},
+	"nettle_green_one": {"giver": "nettle", "name": "A Meadow with Opinions", "kind": "bring", "target": "mist", "count": 5, "coins": 85, "xp": 200, "reward": {"potion_blue": 2},
+		"ask": "Old Puddle says never taste the green one. I tasted the green one — once. Five Mist Drops to rinse the cooling ladles clean, so the next batch argues less, and the brewhouse door stays open to the warm evening air."},
+	"flint_almost_tin": {"giver": "flint", "name": "The Tin Labeled Almost", "kind": "bring", "target": "spark", "count": 5, "coins": 95, "xp": 220, "reward": {"tonic": 1},
+		"ask": "Tansy lets me use the big forge when the outside one is busy, and I sweep the floor twice a day — once for her, once for luck. Five Drumsparks to bank the coals kindly tonight, so the smithy starts the morning warm."},
+	"sorrel_second_ledger": {"giver": "sorrel", "name": "Remembering Is Free", "kind": "bring", "target": "feather", "count": 5, "coins": 100, "xp": 230, "reward": {"stew": 1, "tonic": 1},
+		"ask": "Bramble takes the sunshine, I take the stockroom — same prices for everyone. Five Gale Feathers for quills, because my second ledger is the one that matters: who needs lamp oil before winter, whose boots are wearing thin, and the shop window stays warm and bright for late shoppers."},
 }
 
 ## The board offers these in turn, forever.
