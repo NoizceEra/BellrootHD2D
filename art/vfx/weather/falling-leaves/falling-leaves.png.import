@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwr4g3hrbc0vm"
-path="res://.godot/imported/falling-leaves.png-7d3bc70a894630d8472a6bb5e509b0ab.ctex"
+path.s3tc="res://.godot/imported/falling-leaves.png-7d3bc70a894630d8472a6bb5e509b0ab.s3tc.ctex"
+path.etc2="res://.godot/imported/falling-leaves.png-7d3bc70a894630d8472a6bb5e509b0ab.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/vfx/weather/falling-leaves/falling-leaves.png"
-dest_files=["res://.godot/imported/falling-leaves.png-7d3bc70a894630d8472a6bb5e509b0ab.ctex"]
+dest_files=["res://.godot/imported/falling-leaves.png-7d3bc70a894630d8472a6bb5e509b0ab.s3tc.ctex", "res://.godot/imported/falling-leaves.png-7d3bc70a894630d8472a6bb5e509b0ab.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

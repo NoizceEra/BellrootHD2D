@@ -63,6 +63,11 @@ const KITS := [
 	"willowmere_batch3/marsh_berry_pie_stand",
 	"stormcrown_batch5/storm_chapter_lantern",
 	"stormcrown_batch5/wind_harp_frame",
+	# Newest kits (opt 2026-12-19 05:45 colour verification).
+	"orchard_boughs_batch4/blossom_tea_stall",
+	"orchard_boughs_batch4/chapter_light_lantern_tree",
+	"great_plains_batch2/rat_courier_cart",
+	"great_plains_batch2/waystation_bread_oven",
 ]
 var checks := 0
 var failures := 0

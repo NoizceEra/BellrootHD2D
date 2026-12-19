@@ -592,3 +592,34 @@ Next: texture memory 282-409 MB still the load driver; named citizen
 sprites in capital/cloudgrove families (same creation-site pattern,
 verify interior/sky semantics first); >14 m slabs are ground/backdrop
 by design.
+
+## Wave 2026-12-19 05:45 — ambient weather sheets VRAM-compressed
+
+Ratchet first: holds (773 kit GLBs avg 43.6 KB/886 tris, 0 colour
+failures, 1330 total GLBs, 503 smoke files). Colour audit 66 kits/
+773 GLBs/0 failures; vertex-colour smoke extended to newest kits
+(orchard_boughs_batch4, great_plains_batch2) 397/0. Weakest: draw
+calls, then texture memory — this wave took texture memory.
+
+Profile: the four camera-mounted ambient sheets (clear god-rays,
+drought fireflies, fog, wind falling-leaves) are 4160-4800x4320
+for 320x180 frames, imported lossless, so each sat resident at
+68.6-79.1 MiB RGBA8 behind an additive alpha-0.32 overlay. Shipped:
+compress/mode=2 (VRAM DXT5/ETC2, 1 B/px, same resolution) on those
+four .import files only. Resident now 17.1-19.8 MiB per sheet
+(-51 to -59 MiB whenever one is up). `--shot` (Compatibility, xvfb)
+orchard (Wind): texMB 408.8->340.2, draws 780 and prims 436,094
+identical before/after, screenshot visually unchanged, leaves and
+colour intact; roots (Rain, particles, no sheet) texMB 282.3
+unchanged as expected. Trade: desktop .ctex grows vs lossless PNG
+(god-rays ~10.8->17.1 MiB in PCK); web is unaffected — full and
+-web sheets are export-excluded and web loads the optional
+half-size packs. Combat VFX sheets deliberately left lossless:
+alpha-cut discard edges are unverified under DXT5 alpha. Guard:
+new weather_texture_budget_smoke 20/0 (mode, vram flag, <=1.01
+B/px resident, full resolution kept); draw smoke 338/0.
+
+Next: combat VFX sheet compression after an alpha-cut edge check
+(fire/holy/lightning families, 82-113 MB raw each), capital/
+cloudgrove citizen sprites, texture census of what else is
+resident at orchard (340 MB after this wave).
