@@ -1348,3 +1348,25 @@ Ratchet holds: 893 kit avg 42.1KB/857, 1450 GLBs, smoke floor
 Next opt: field_wardrobe Basis (188 colour, ~551 MiB; check
 394 no-.import PNG shipped/optional split), renaissance+heritage
 wardrobe, orchard census, arrivals.
+
+## Ember-cover Placement+MP 2026-12-19 (12:15 wave, #476 + #475)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#476 unculled MultiMesh: 7->0 of 19 creation sites unculled
+(shadow-casting unculled 1->0). Chimecross walls (7 batches/288
+instances, shadows kept) recentred on bounds + 78m cull; civic
+dressing 27 batches, cloudgrove life 19 clusters + rim/rails,
+VillageTufts 2600 — all 58m+spread convention, world transforms
+identical. Pipeline lock in opt_visibility_cull_smoke (1686/0)
+scans every MultiMesh site for visibility_range_end; draw 410/0,
+selftest 0.
+#475 MP payload hardening: wrong-typed social/LFG/mail/party
+packet fields threw 11 SCRIPT ERRORs, aborting panel render and
+hiding unblock/unignore safety controls; normalized at apply
+boundaries, client-only, zero packets/schema/save. Smoke 26/0 +
+8 regression smokes; coordinator selftest 0 on warm cache.
+Ratchet holds: 941 kit avg 41.6KB/847, 1498 GLBs, colour 0,
+placement 100%, smoke floor 582->583.
+Next cover: presence chat-handler typed-assignment class (mail
+letters, guild-events board, /who, LFG seekers), bag/waystone
+unknown-id deref (QA), streamed-region join census, MP
+two-browser post-[deploy]; apply schemas 012/013/014/015 prod.
