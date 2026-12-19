@@ -59,6 +59,21 @@ var friend_online:=false
 var lfg_filter_row:HBoxContainer
 var lfg_search:LineEdit
 var lfg_query:=""
+var mail_enabled:=false # mail_v1: Mail tab over the /mail mailbox
+var mail_state:Dictionary={} # last mail_list packet; empty until first load
+# Mailbox search/filter (client-only, session-only, mail_filter_v1):
+# narrows the already-received letters by sender, subject (when the
+# server sends one) or preview, optionally unread-only. Filtering
+# sends nothing, stores nothing, and discloses nothing; letters the
+# server withheld (ignored/blocked senders, presence opt-out) are
+# absent from the packet and a search cannot surface them. Rows keep
+# their mailbox number so /mail read N still names the same letter
+# while a filter is active.
+var mail_filter_row:HBoxContainer
+var mail_search:LineEdit
+var mail_unread_only:CheckBox
+var mail_query:=""
+var mail_unread:=false
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	show_section("homes",false)
@@ -127,7 +142,7 @@ func _ready() -> void:
 	layout.add_child(entry)
 	var tabs:=HBoxContainer.new()
 	layout.add_child(tabs)
-	for id in ["friends","guild","group","homes"]:
+	for id in ["friends","guild","group","mail","homes"]:
 		var key:String=id
 		var b:=_button(tabs,key.capitalize(),func():show_section(key,false))
 		section_buttons[key]=b
@@ -241,6 +256,40 @@ func _ready() -> void:
 		apply_state(state))
 	lfg_filter_row.add_child(lfg_clear)
 	lfg_filter_row.hide()
+	mail_filter_row = HBoxContainer.new()
+	layout.add_child(mail_filter_row)
+	mail_search = LineEdit.new()
+	mail_search.placeholder_text = "Search letters…"
+	mail_search.max_length = 40
+	mail_search.custom_minimum_size.y=44
+	mail_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mail_search.add_theme_stylebox_override("normal",input_style)
+	mail_search.add_theme_color_override("font_color",Color("302b25"))
+	mail_search.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	mail_search.add_theme_color_override("caret_color",Color("302b25"))
+	mail_search.text_changed.connect(func(value:String):
+		mail_query=value.strip_edges().to_lower()
+		apply_state(state))
+	mail_filter_row.add_child(mail_search)
+	mail_unread_only = CheckBox.new()
+	mail_unread_only.text = "Unread"
+	mail_unread_only.custom_minimum_size.y=44
+	mail_unread_only.tooltip_text = "Show only letters you have not read yet"
+	mail_unread_only.toggled.connect(func(on:bool):
+		mail_unread=on
+		apply_state(state))
+	mail_filter_row.add_child(mail_unread_only)
+	var mail_clear := Button.new()
+	mail_clear.text = "Clear"
+	mail_clear.custom_minimum_size.y=44
+	mail_clear.pressed.connect(func():
+		mail_query=""
+		mail_unread=false
+		mail_search.text=""
+		mail_unread_only.set_pressed_no_signal(false)
+		apply_state(state))
+	mail_filter_row.add_child(mail_clear)
+	mail_filter_row.hide()
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(300, 145)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -329,7 +378,7 @@ func show_panel() -> void:
 	show_section(section)
 
 func show_section(value:String,refresh:bool=true)->void:
-	section=value if value in ["friends","guild","group","homes"] else "friends"
+	section=value if value in ["friends","guild","group","mail","homes"] else "friends"
 	pending_action.clear()
 	panel.show()
 	scroll.scroll_vertical=0
@@ -339,6 +388,8 @@ func show_section(value:String,refresh:bool=true)->void:
 func _refresh()->void:
 	if section=="group":
 		if lfg_enabled:requested.emit({"type":"lfg","action":"list"})
+	elif section=="mail":
+		if mail_enabled:requested.emit({"type":"mail_list"})
 	else:
 		requested.emit({"type":"social_get"})
 
@@ -410,6 +461,40 @@ static func seeker_matches(entry:Dictionary, query:String)->bool:
 	var calling:=str(entry.get("class_id","")).to_lower()
 	var region:=str(entry.get("region","")).to_lower()
 	return str(entry.get("name","")).to_lower().contains(q) or calling.contains(q) or calling.replace("_"," ").contains(q) or region.contains(q) or region.replace("_"," ").contains(q) or str(entry.get("note","")).to_lower().contains(q)
+
+# Server mail_list packets land here (world_presence forwards them);
+# the panel never invents letters, it only renders what the mailbox
+# sent. A delete ack drops the cached row so the tab never shows a
+# letter that is already gone.
+func apply_mail(data:Dictionary)->void:
+	mail_state=data.duplicate(true)
+	if section=="mail":apply_state(state)
+
+func apply_mail_deleted(id:String)->void:
+	var letters:Array=mail_state.get("letters",[])
+	mail_state["letters"]=letters.filter(func(l): return not (l is Dictionary and str(l.get("id",""))==id))
+	if section=="mail":apply_state(state)
+
+static func letter_line(letter:Dictionary, number:int)->String:
+	var line:="%d. %s%s" % [number, "• " if not bool(letter.get("read",false)) else "", str(letter.get("from","Adventurer"))]
+	var subject:=str(letter.get("subject",""))
+	if not subject.is_empty():line+=" — "+subject
+	var preview:=str(letter.get("preview",""))
+	if not preview.is_empty():line+=": "+preview
+	if not bool(letter.get("read",false)):line+=" (unread)"
+	return line
+
+# One letter against the mailbox filter. Unread-only matches only rows
+# the server did not mark read. Presence is never consulted: a letter
+# says nothing about whether its sender is online, and withheld
+# letters are not in the packet to match at all.
+static func letter_matches(letter:Dictionary, query:String, unread_only:bool)->bool:
+	if unread_only and bool(letter.get("read",false)):
+		return false
+	var q:=query.strip_edges().to_lower()
+	if q.is_empty():
+		return true
+	return str(letter.get("from","")).to_lower().contains(q) or str(letter.get("subject","")).to_lower().contains(q) or str(letter.get("preview","")).to_lower().contains(q)
 
 static func roster_next_sort(mode:String)->String:
 	var index:=ROSTER_SORTS.find(mode)
@@ -494,6 +579,8 @@ func apply_state(data: Dictionary) -> void:
 		friend_filter_row.visible=section=="friends" and not (state.get("friends",[]) as Array).is_empty()
 	if lfg_filter_row!=null:
 		lfg_filter_row.visible=section=="group" and lfg_enabled and not (lfg_state.get("players",[]) as Array).is_empty()
+	if mail_filter_row!=null:
+		mail_filter_row.visible=section=="mail" and mail_enabled and not (mail_state.get("letters",[]) as Array).is_empty()
 	for key in section_buttons:
 		section_buttons[key].disabled=key==section
 	for child in body.get_children():
@@ -594,6 +681,30 @@ func apply_state(data: Dictionary) -> void:
 					if bool(lfg_state.get("truncated",false)):
 						_label("…and more — filter with /lfg list name-region-or-note in chat.")
 					_label("Invite works when you are nearby; whisper works anywhere.")
+	if section=="mail":
+		_label("MAILBOX")
+		if not mail_enabled:
+			_label("Mail needs a verified account and enabled social storage.")
+		elif mail_state.is_empty():
+			_label("Loading your mailbox…")
+		else:
+			var letters:Array=mail_state.get("letters",[])
+			if letters.is_empty():
+				_label("Your mailbox is empty. Send one with /mail send Name message in chat.")
+			else:
+				var unread_count:=letters.filter(func(l): return l is Dictionary and not bool(l.get("read",false))).size()
+				_label("Letters (%d, %d unread) — /mail read N, /mail delete N in chat:" % [letters.size(), unread_count])
+				var shown_count:=0
+				for i in letters.size():
+					if letters[i] is Dictionary and letter_matches(letters[i], mail_query, mail_unread):
+						shown_count+=1
+				if not mail_query.is_empty() or mail_unread:
+					_label("Showing %d of %d letters" % [shown_count, letters.size()])
+					if shown_count==0:
+						_label("No letters match — clear the search to see your whole mailbox.")
+				for i in letters.size():
+					if letters[i] is Dictionary and letter_matches(letters[i], mail_query, mail_unread):
+						_label(letter_line(letters[i], i+1))
 	if section=="homes":
 		var housing:Dictionary=state.get("housing",{})
 		if housing.get("available",false):
