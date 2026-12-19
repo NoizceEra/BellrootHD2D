@@ -80,6 +80,9 @@ GUARDS = {
         # unnamed small primitives under plain holders were the top
         # far-unculled family at orchard/roots.
         "stack.append_array(child.get_children())",
+        # Split-remainder join (placement 2026-12-19 10:15): a singleton
+        # sibling surface must not block/cascade the multi-piece join.
+        "var remainder := ArrayMesh.new()",
     ],
     # _prop placements of joined GLBs range-cull like kit landmarks.
     # Sun shadow splits (draw ratchet 2026-12-19): explicit 2-split PSSM,

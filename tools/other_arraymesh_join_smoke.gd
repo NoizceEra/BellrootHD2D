@@ -10,7 +10,9 @@ extends SceneTree
 ## colourless surfaces whose material ignores vertex colour.
 ## Guards locked here: meta holders (waterwheel) and meta pieces
 ## (float_rock) never join, transparent materials stay, shadow modes
-## never mix in one cell, singletons/cascades stay whole.
+## never mix in one cell, singletons stay whole. Split-remainder
+## (10:15): a singleton sibling surface no longer blocks/cascades the
+## join — multi-piece surfaces bake, the rest stays as a remainder.
 const StaticBatch := preload("res://scripts/static_batch.gd")
 
 var checks := 0
@@ -176,9 +178,10 @@ func _init() -> void:
 			check(colours.has(Color.RED) and colours.has(Color.GREEN),
 				"cross-type vertex colours survive")
 
-	# Fingerprint separation: a body differing only in roughness (and
-	# a glow differing only in emission energy) must not merge — the
-	# cascade then keeps both props whole.
+	# Fingerprint separation + split-remainder (10:15): a body differing
+	# only in roughness must not merge, but the identical glow surfaces
+	# still join (4 surfaces -> 1 glow cell + 2 one-surface remainders);
+	# neither prop is fully removed, so the return count stays 0.
 	var host5 := Node3D.new()
 	get_root().add_child(host5)
 	var body_rough := body.duplicate() as StandardMaterial3D
@@ -186,8 +189,12 @@ func _init() -> void:
 	_prop(host5, Vector3(1, 0, 1), body, glow, Color.RED)
 	var rough_prop := _prop(host5, Vector3(2, 0, 2), body_rough, glow_b, Color.RED)
 	check(StaticBatch.join_kit_landmarks(host5) == 0,
-		"roughness-differing bodies never merge")
-	check(rough_prop.get_parent() != null, "roughness twin stays whole")
+		"roughness-differing bodies never fully join")
+	check(rough_prop.get_parent() != null
+		and rough_prop.mesh.get_surface_count() == 1
+		and rough_prop.mesh.surface_get_material(0) == body_rough,
+		"roughness twin keeps only its body as remainder")
+	check(_cells(host5).size() == 1, "identical glows still join into one cell")
 	var host5b := Node3D.new()
 	get_root().add_child(host5b)
 	var glow_hot := glow.duplicate() as StandardMaterial3D
@@ -195,8 +202,12 @@ func _init() -> void:
 	_prop(host5b, Vector3(1, 0, 1), body, glow, Color.RED)
 	var hot_prop := _prop(host5b, Vector3(2, 0, 2), body_b, glow_hot, Color.RED)
 	check(StaticBatch.join_kit_landmarks(host5b) == 0,
-		"emission-energy-differing glows never merge")
-	check(hot_prop.get_parent() != null, "emission twin stays whole")
+		"emission-energy-differing glows never fully join")
+	check(hot_prop.get_parent() != null
+		and hot_prop.mesh.get_surface_count() == 1
+		and hot_prop.mesh.surface_get_material(0) == glow_hot,
+		"emission twin keeps only its glow as remainder")
+	check(_cells(host5b).size() == 1, "identical bodies still join into one cell")
 
 	# cast_shadow separation inside shadow-on: a DOUBLE_SIDED twin
 	# beside an ON pair stays whole instead of baking into ON.
@@ -211,6 +222,56 @@ func _init() -> void:
 	check(doubles.get_parent() != null
 		and doubles.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
 		"double-sided twin stays whole")
+
+
+	# Split-remainder (placement 2026-12-19 10:15): two props sharing a
+	# body material but each carrying a unique glow. Before, the
+	# singleton glows blocked the whole join (cascade); now bodies bake
+	# into one cell and each prop stays with a one-surface remainder:
+	# 6 surfaces -> 4, prims identical, remainder verbatim,
+	# shadow/range preserved, and a SHARED authored mesh (the
+	# merged_prop_mesh cache case) is never mutated.
+	var host7 := Node3D.new()
+	get_root().add_child(host7)
+	var glow_c := glow.duplicate() as StandardMaterial3D
+	glow_c.emission_energy_multiplier = 3.0
+	var shared := _prop(host7, Vector3(1, 0, 1), body, glow, Color.RED)
+	var shared_mesh := shared.mesh
+	var glow_d := glow.duplicate() as StandardMaterial3D
+	glow_d.emission_energy_multiplier = 4.0
+	var twin := _prop(host7, Vector3(2, 0, 2), body_b, glow_d, Color.BLUE)
+	var odd := _prop(host7, Vector3(3, 0, 3), body_b, glow_c, Color.GREEN)
+	check(StaticBatch.join_kit_landmarks(host7) == 0,
+		"split-remainder removes no piece outright")
+	var cells7 := _cells(host7)
+	check(cells7.size() == 1, "shared bodies bake into one cell, got %d" % cells7.size())
+	if cells7.size() == 1:
+		var cell_arrays := (cells7[0] as MeshInstance3D).mesh.surface_get_arrays(0)
+		check((cell_arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() == 9,
+			"body cell bakes 3 tris (prims identical)")
+		check((cells7[0] as MeshInstance3D).cast_shadow
+			== GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			and (cells7[0] as MeshInstance3D).visibility_range_end == 58.0,
+			"body cell keeps shadow + 58 m range")
+	check(shared.mesh != shared_mesh and shared.mesh.get_surface_count() == 1
+		and shared.mesh.surface_get_material(0) == glow,
+		"remainder holds only the unjoined glow")
+	check(twin.mesh.get_surface_count() == 1
+		and twin.mesh.surface_get_material(0) == glow_d,
+		"twin keeps only its unique glow")
+	check(shared_mesh.get_surface_count() == 2,
+		"shared authored mesh is never mutated")
+	check(odd.mesh.get_surface_count() == 1
+		and odd.mesh.surface_get_material(0) == glow_c,
+		"unique-glow prop keeps only its glow")
+	check(shared.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		and shared.visibility_range_end == 58.0
+		and shared.visibility_range_end_margin == 6.0,
+		"remainder piece keeps shadow + 58+6 range")
+	var total_surfaces := cells7.size()
+	for piece in [shared, twin, odd]:
+		total_surfaces += piece.mesh.get_surface_count()
+	check(total_surfaces == 4, "6 authored surfaces -> 4 after split join, got %d" % total_surfaces)
 
 	print("other_arraymesh_join_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
