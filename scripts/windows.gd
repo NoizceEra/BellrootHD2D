@@ -1698,8 +1698,8 @@ func _lebellia()->void:
 			if preload("res://scripts/underroot/charter.gd").state(game.flags)=="accepted":
 				_text(body,("Charter accepted. Enter via Northwatch; return through the Landing west gate." if game.underroot_route_allowed() else "Charter accepted. Await the survey route opening."),14,Color("bfe8c0"),340.0)
 				if game.underroot_route_allowed():
-					_text(body,"Optional field advice: follow the lit lanterns and named gates; no torch or light consumable is required. Rest and resupply at Rootside Refuge. Return through the west gate at the Landing. This native survey is solo; no party required. Enter now or close to read later.",18 if hud.access_readable else 14,Color("d7c6ab"),340.0)
-					_button(body,"Enter Underroot survey preview",func():game.underroot_route("underroot_landing"),280.0,true)
+					_text(body,"Optional field advice: follow the lit lanterns and named gates; no torch or light consumable is required. Rest and resupply at Rootside Refuge. Return through the west gate at the Landing. This survey is solo; no party required. Enter now or close to read later.",18 if hud.access_readable else 14,Color("d7c6ab"),340.0)
+					_button(body,"Enter the Underroot",func():game.underroot_route("underroot_landing"),280.0,true)
 			else:
 				_button(body,"Accept survey charter",func():game.accept_underroot_charter(),240.0,game.underroot_charter_available())
 	if id=="guide":

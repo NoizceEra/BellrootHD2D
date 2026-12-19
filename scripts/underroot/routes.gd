@@ -15,7 +15,7 @@ const LINKS:={"underroot_landing":{"west":"lebellia","east":"underroot_refuge"},
 const RETURN:=Vector3(3,0,8.5)
 const TRADE_GATE:=Vector3(401,0,18)
 static func enabled()->bool:
-	return not OS.has_feature("web") and "--qa-underroot-charter" in OS.get_cmdline_user_args() and "--qa-underroot-routes" in OS.get_cmdline_user_args()
+	return preload("res://scripts/underroot/campaign_policy.gd").routes_enabled()
 static func at(pos:Vector3)->String:
 	if not pos.is_finite():return ""
 	for id in IDS:

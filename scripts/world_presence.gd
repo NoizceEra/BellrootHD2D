@@ -962,7 +962,7 @@ func _process(delta: float) -> void:
 				var p: Vector3=game.player.global_position
 				motion.sent(input_sequence,Time.get_ticks_msec(),Vector2(p.x,p.z),direction)
 				_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
-		elif not server_input_mode:
+		elif not server_input_mode and _map_id()==joined_map:
 			send_elapsed+=delta
 			if send_elapsed>=0.2:
 				send_elapsed=0.0

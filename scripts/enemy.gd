@@ -89,7 +89,7 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 		var candidate:=regional_frame(id.trim_prefix("deep_"),dir,col,Lite.on())
 		if candidate!=null:return candidate
 		return frame_of("imp",dir,col)
-	if id in ["deep_skeleton","deep_husk","deep_automaton","deep_custodian"] and not OS.has_feature("web") and "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():
+	if id in ["deep_skeleton","deep_husk","deep_automaton","deep_custodian"] and preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled():
 		var key:=id+("/lite" if Lite.on() else "/standard")
 		if not _deep_sheets.has(key):
 			# ResourceLoader, not a raw filesystem load: raw loads break
@@ -122,7 +122,7 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 const REGIONAL_ART:=["sporeling","root_crawler","lantern_moth","stream_skitter","hollow_sentinel","mossback_guardian","rootglass_warden","brasswing_scarab","galeveil_ray","fen_lantern_crab"]
 static var _regional_sheets:Dictionary={}
 static func regional_frame(id:String,dir:int,col:int,low_detail:bool=false)->AtlasTexture:
-	if OS.has_feature("web") or not "--qa-underroot-routes" in OS.get_cmdline_user_args() or id not in REGIONAL_ART or dir<0 or dir>=8 or col<0 or col>=15:return null
+	if not preload("res://scripts/underroot/campaign_policy.gd").art_enabled() or id not in REGIONAL_ART or dir<0 or dir>=8 or col<0 or col>=15:return null
 	var key:=id+("/lite" if low_detail else "/standard")
 	if not _regional_sheets.has(key):
 		var sheet_tex:=ResourceLoader.load("res://art/underroot/creatures/"+id+".png") as Texture2D

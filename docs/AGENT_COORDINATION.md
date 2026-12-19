@@ -308,3 +308,19 @@ now a checklist, not advice. Before building any slice:
 Godot gates: warm .godot cache, isolated HOME, flock
 /tmp/bellroot-godot.lock, re-run once before calling a timing
 FAIL real; never `git stash -u` in a lane worktree (sidecars).
+
+## C02 flip 2026-12-18 (QA lane, owner directive "FLIP IT")
+Chapters IV-V campaign is ON for web via
+scripts/underroot/campaign_policy.gd (campaign_enabled/routes/plains/
+art/deep_combat predicates: web=true, native=exact legacy QA flags).
+Charter accept + Underroot routes + Plains/Windgrass/exterior + deep
+foes + persistence/navigator/plains-watch all live solo on web; shared
+presence still blocks campaign travel while connected, and save/load
+retention is keyed to policy+eligibility so connecting cannot strip
+progress. Old web saves hold no campaign keys (clean charter start);
+expedition snapshot only written once charter accepted (save_store
+contract). Dripglass stays regional-exclusive-preview QA-optional.
+art/underroot already shipped; no export preset change. Deploy =
+[deploy] in squash subject (Vercel bellroot-hd2d -> www.bellroot.fun);
+rollback = promote previous deployment (2026.12.13-rc.1 @ 1dd743ad)
+or revert + [deploy].
