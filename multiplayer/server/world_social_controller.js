@@ -14,8 +14,15 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
   // Account UUIDs stay on the server; the UI uses public character handles.
   const friends=state.friends.map(f=>{
    const entry=f.status==="friend"&&f.share_presence?online(f.account_id):null;
-   return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null};
+   // Last-seen only for accepted friends who share presence and are
+   // offline; opt-out friends look simply offline, like guild roster.
+   const last_seen=!entry&&f.status==="friend"&&f.share_presence?mailPresence.lastSeenAt(f.account_id):null;
+   return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null,last_seen};
   });
+  // Ignore list: durable handles union this session's ignores (schema 012
+  // may be unapplied, and /mute records here too). Handles only, bounded.
+  const mutes=[...new Set([...(state.mutes||[]),...(p.ignoreHandles?[...p.ignoreHandles.values()]:[])])]
+   .sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).slice(0,100);
   const housing=typeof social.homeState==="function"?await social.homeState(account,character):{available:false};
   let guild=state.guild;
   if(guild&&typeof social.guildRoster==="function"){
@@ -23,7 +30,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    if(roster)guild={...guild,members:mailPresence.rosterView(roster,account).members};
   }
   if(everyone.get(ws)!==p||p.accountId!==account||p.characterId!==character||(p.selectionEpoch||0)!==epoch)return;
-  send(ws,{type:"social_state",...state,friends,housing,guild});
+  send(ws,{type:"social_state",...state,friends,mutes,housing,guild});
  }
  function error(ws,code){send(ws,{type:"error",code})}
  async function handle(ws,p,msg){
@@ -71,6 +78,30 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     if(travel.size>=200)throw Error("social_busy");
     const ticket=randomUUID();travel.set(ticket,{source:r.source,target:p.accountId,expires:clock()+120000});
     send(src[0],{type:"social_rendezvous",handle:p.name,region:p.inst.map,instance:p.inst.key,ticket});
+    return true;
+   }
+   if(action==="mute"||action==="unmute"){
+    // Ignore = the existing account mute, by name, online or offline.
+    // Silent for the ignored player exactly like chat_mute; the peer's
+    // recipient-side filter updates now, durable row when schema allows.
+    if(typeof social.setMuteByHandle!=="function")throw Error("social_mute_unavailable");
+    if(!p.ignoreHandles)p.ignoreHandles=new Map();
+    if(action==="mute"&&p.ignoreHandles.size>=100)throw Error("social_mute_limit");
+    const result=await social.setMuteByHandle(p.accountId,msg.handle,action==="mute");
+    if(!p.mutedAccounts)p.mutedAccounts=new Set();
+    if(!p.muted)p.muted=new Set();
+    const entry=online(result.account_id);
+    if(action==="mute"){
+     p.mutedAccounts.add(result.account_id);p.ignoreHandles.set(result.account_id,result.handle);
+     if(entry)p.muted.add(entry[1].id);
+    }else{
+     p.mutedAccounts.delete(result.account_id);p.ignoreHandles.delete(result.account_id);
+     if(entry)p.muted.delete(entry[1].id);
+    }
+    await snapshot(ws,p);
+    send(ws,{type:"social_notice",notice:action==="mute"
+     ?"Ignoring "+result.handle+" — their chat, whispers, letters and presence are hidden from you."
+     :"No longer ignoring "+result.handle+"."});
     return true;
    }
    await social.mutate(p.accountId,action,msg);

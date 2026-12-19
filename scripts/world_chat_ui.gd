@@ -155,5 +155,13 @@ func add_message(name: String, message: String, channel: String) -> void:
 		lines.pop_front()
 	log.text = "\n".join(lines)
 
+# Open the panel with a command ready to finish, e.g. "/w Fern " armed
+# from the friends list. Caret lands after the text.
+func prefill(value: String) -> void:
+	show_panel()
+	entry.text = value
+	entry.caret_column = value.length()
+	entry.grab_focus()
+
 func show_notice(message: String) -> void:
 	add_message("Grove", message, "system")
