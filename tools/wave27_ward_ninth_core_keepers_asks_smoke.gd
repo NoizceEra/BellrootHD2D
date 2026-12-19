@@ -244,8 +244,8 @@ func _init() -> void:
 				count += 1
 		check(count == 5, giver + " gives five asks, got %d" % count)
 
-	# Journal gathers the whole road: 573 errands, ninth asks
-	# listed under the lebellia family (108).
+	# Journal gathers the whole road: 664 errands, ninth asks
+	# listed under the lebellia family (132 after ward eleventh).
 	var totals: Dictionary = Waymarks.summary({})
 	check(totals.total == 664, "journal total 664, got %d" % totals.total)
 	var seen := {}
@@ -254,7 +254,7 @@ func _init() -> void:
 		seen[row.family + "/" + row.id] = true
 		if row.family == "lebellia":
 			lebellia_rows += 1
-	check(lebellia_rows == 120, "lebellia journal rows 120, got %d" % lebellia_rows)
+	check(lebellia_rows == 132, "lebellia journal rows 132, got %d" % lebellia_rows)
 	for quest_id in NINTH_ASKS:
 		check(seen.has("lebellia/" + quest_id),
 			"journal lists ninth ask: " + quest_id)
