@@ -1,9 +1,10 @@
 extends SceneTree
 ## Cross-chapter chain integrity (QA, Ember cover): the Ch II
-## hinterland residents plus the five resident-depth errand
-## modules -- Ch III Lebellia wards, Ch IV
-## Lumenwater/Brass, Ch IV Accord/Annex/Vault, Ch IV/V refuge +
-## plains (ch4_ch5_depth) and Ch V Open Sky neighbours -- each
+## hinterland residents, the wayside voices, and the six
+## resident-depth errand modules -- Ch III Lebellia wards, the
+## Crownland ring residents, Ch IV Lumenwater/Brass, Ch IV
+## Accord/Annex/Vault, Ch IV/V refuge + plains frontier
+## (ch4_ch5_depth) and Ch V Open Sky neighbours -- each
 ## have a per-module smoke that plays that module alone on fresh
 ## flags. Nobody checked the modules against each other, or on
 ## one shared save, which is how a real campaign meets them:
@@ -31,6 +32,23 @@ extends SceneTree
 ##   first errand forever, so a second ask added there would
 ##   be silently unreachable -- this playthrough is the guard.
 ##
+## Wayside pattern differs again and is checked as it is: nine
+## camp residents in three destination rings, no testimony and
+## no locked state -- every errand offers at once, completion
+## needs a visit_<destination> key that ANY talk with that
+## person writes (so a pre-visit makes an errand ready the
+## moment it is accepted, accepting an errand can ready its
+## ring predecessor, and a delivery talk also accepts the
+## destination resident's own errand), plus limited-stock
+## supply stalls
+## keyed wayside_buy_*. Its interact() takes the game node and
+## reads the player position, so the shared save is driven
+## through a mock game standing at each resident's spot.
+## Frontier cover is locked by family: every plains-*, ring-*
+## and hinterland-* voice in Lore.VOICES must be wired by a
+## module this smoke plays, so a new frontier/ring voice
+## cannot land unwired or double-wired unnoticed.
+##
 ## Hinterland pattern differs and is checked as it is, not forced
 ## into the Ch III-V shape: first errands offer before testimony
 ## and complete by reading a record place (remember()), testimony
@@ -47,6 +65,8 @@ const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 const Hinterland = preload("res://scripts/hinterland_residents.gd")
 const HinterlandSites = preload("res://scripts/hinterland_sites.gd")
+const Wayside = preload("res://scripts/wayside_voices.gd")
+const WaysideData = preload("res://scripts/hinterland_data.gd")
 
 # Mock game for hinterland converse(game, room): wraps the very
 # flags dict the Ch III-V modules play on, so one shared save is
@@ -62,16 +82,40 @@ class HinterlandGame:
 	func record_testimony(id: String) -> bool:
 		if id in flags.testimonies: return false
 		flags.testimonies.append(id); return true
+# Duck-typed: wayside reads only global_position/alive, and a
+# real Node3D has no global transform during SceneTree _init.
+class WaysidePlayer:
+	extends RefCounted
+	var alive := true
+	var global_position := Vector3.ZERO
+
+# Mock game for wayside interact(game): same shared flags dict,
+# solo, out of combat, player teleported to each resident's spot.
+class WaysideGame:
+	extends Node
+	var shared_presence: Node
+	var flags: Dictionary
+	var player := WaysidePlayer.new()
+	var spoken := ""
+	var save_ok := true
+	func in_combat() -> bool: return false
+	func save_game() -> bool: return save_ok
+	func _deny(message: String) -> bool: spoken = message; return false
+	func say(message: String) -> void: spoken = message
+
 # [label, module, quest floor at 2026-12-19, resident floor]
 const MODULES := [
 	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 24, 12],
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 16, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 18, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 28, 21],
-	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 18, 9],
+	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 27, 9],
+	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 40, 20],
 ]
 var checks := 0
 var failures := 0
+var covered_errands := 0
+var covered_residents := 0
 
 func check(ok: bool, label: String) -> void:
 	checks += 1
@@ -94,18 +138,31 @@ func second_quests(m) -> Dictionary:
 	var v = m.get("SECOND_QUESTS")
 	return v if v is Dictionary else {}
 
+# Ch V neighbours likewise keep third asks in THIRD_QUESTS with
+# third_state()/ask3 keys, gated on the second ask completing.
+func third_quests(m) -> Dictionary:
+	var v = m.get("THIRD_QUESTS")
+	return v if v is Dictionary else {}
+
 func all_quests(m) -> Dictionary:
 	var merged: Dictionary = m.QUESTS.duplicate()
 	for quest_id in second_quests(m):
 		merged[quest_id] = second_quests(m)[quest_id]
+	for quest_id in third_quests(m):
+		merged[quest_id] = third_quests(m)[quest_id]
 	return merged
 
 func state_of(m, flags: Dictionary, quest_id: String) -> String:
+	if third_quests(m).has(quest_id):
+		return m.third_state(flags, quest_id)
 	if second_quests(m).has(quest_id):
 		return m.second_state(flags, quest_id)
 	return m.state(flags, quest_id)
 
 func keys_of(m, quest_id: String) -> Array:
+	if third_quests(m).has(quest_id):
+		return [m.third_ask_key(quest_id), m.third_met_key(quest_id),
+			m.third_done_key(quest_id)]
 	if second_quests(m).has(quest_id):
 		return [m.second_ask_key(quest_id), m.second_met_key(quest_id),
 			m.second_done_key(quest_id)]
@@ -130,6 +187,8 @@ func snapshot(flags: Dictionary) -> Dictionary:
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			states[entry[0] + ":" + quest_id] = state_of(entry[1], flags, quest_id)
+	for person in Wayside.PEOPLE:
+		states["wayside:" + person] = Wayside.state(flags, person)
 	return states
 
 # One conversation that should advance exactly played quest
@@ -139,7 +198,8 @@ func snapshot(flags: Dictionary) -> Dictionary:
 # pressing a second errand on the player, or state leaking
 # between chapters sharing one save.
 func assert_transition(before: Dictionary, after: Dictionary,
-		played_key: String, from_state: String, to_state: String) -> void:
+		played_key: String, from_state: String, to_state: String,
+		met_person: String = "") -> void:
 	check(before.get(played_key, "") == from_state
 		and after.get(played_key, "") == to_state,
 		"transition %s %s->%s, got %s->%s" % [played_key, from_state,
@@ -149,7 +209,19 @@ func assert_transition(before: Dictionary, after: Dictionary,
 			continue
 		var unlock: bool = before[key] == "locked" and after[key] == "offer" \
 			and to_state == "complete"
-		check(unlock, "no cross-talk on %s talk: %s %s->%s" % [
+		# Wayside visit keys: talking to a person readies the one
+		# ring errand destined for them, if it was seeking, and
+		# accepts that resident's own errand if it was on offer
+		# (ready at once when its destination was already visited).
+		var met: bool = met_person != "" and key.begins_with("wayside:") \
+			and str(Wayside.PEOPLE[key.trim_prefix("wayside:")][1]) == met_person \
+			and before[key] == "seeking" and after[key] == "ready"
+		var accepted: bool = met_person != "" \
+			and key == "wayside:" + met_person \
+			and before[key] == "offer" \
+			and after[key] in ["seeking", "ready"]
+		check(unlock or met or accepted,
+			"no cross-talk on %s talk: %s %s->%s" % [
 			played_key, key, before[key], after[key]])
 
 func talk(flags: Dictionary, m, source: String, played_key: String,
@@ -176,6 +248,16 @@ func read_record(game: HinterlandGame, target: String, played_key: String) -> vo
 	assert_transition(before, snapshot(game.flags), played_key,
 		"seeking", "ready")
 
+func talk_wayside(game: WaysideGame, person: String, played_key: String,
+		from_state: String, to_state: String) -> void:
+	game.player.global_position = Wayside.spot(person)
+	var before := snapshot(game.flags)
+	check(Wayside.action(game) == ["talk", person],
+		"wayside spot resolves to talk: " + person)
+	check(Wayside.interact(game), "wayside interact handles " + person)
+	assert_transition(before, snapshot(game.flags), played_key,
+		from_state, to_state, person)
+
 func structural() -> void:
 	var quest_owner := {}
 	var voice_owner := {}
@@ -188,8 +270,9 @@ func structural() -> void:
 		var m = entry[1]
 		check(all_quests(m).size() >= entry[2],
 			"%s quest floor %d, got %d" % [label, entry[2], all_quests(m).size()])
-		check(all_quests(m).size() == m.QUESTS.size() + second_quests(m).size(),
-			label + " first/second quest ids disjoint")
+		check(all_quests(m).size() == m.QUESTS.size()
+			+ second_quests(m).size() + third_quests(m).size(),
+			label + " first/second/third quest ids disjoint")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
 				m.VOICE_BY_SOURCE.size()])
@@ -376,10 +459,103 @@ func structural() -> void:
 		and Hinterland.second_state({"chests": []}, "no_such_room") == ""
 		and Hinterland.third_state({"chests": []}, "no_such_room") == "",
 		"unknown hinterland room fails closed")
-	check(total_quests >= 122,
-		"errands across chapters >= 122, got %d" % total_quests)
-	check(total_residents >= 68,
-		"wired residents across chapters >= 68, got %d" % total_residents)
+	# Wayside voices: same disjointness ledger, adapted shape.
+	# No voices/testimony and no gating: destination rings are
+	# a visiting permutation (each person is exactly one
+	# errand's destination), not a chain prerequisite.
+	check(Wayside.PEOPLE.size() >= 9, "wayside resident floor 9")
+	check(Wayside.REPLIES.size() == Wayside.PEOPLE.size(),
+		"every wayside resident has exactly one reply")
+	check(not prefixes.has("wayside_"),
+		"chest-key prefix disjoint: wayside wayside_")
+	prefixes["wayside_"] = "wayside"
+	var wayside_names := {}
+	var wayside_dests := {}
+	for person in Wayside.PEOPLE:
+		var row: Array = Wayside.PEOPLE[person]
+		var at: String = "wayside:" + person
+		total_quests += 1
+		total_residents += 1
+		check(not quest_owner.has(person),
+			"quest id unique across chapters: " + at)
+		check(not Items.QUESTS.has(person),
+			"quest id disjoint from Items.QUESTS: " + at)
+		quest_owner[person] = "wayside"
+		check(not wayside_names.has(row[0]),
+			"wayside name unique: " + str(row[0]))
+		wayside_names[row[0]] = person
+		check(Wayside.PEOPLE.has(row[1]) and row[1] != person,
+			"wayside destination is another resident: " + at)
+		check(not wayside_dests.has(row[1]),
+			"wayside ring visits destination once: " + str(row[1]))
+		wayside_dests[row[1]] = person
+		check(Wayside.REPLIES.has(person)
+			and not str(Wayside.REPLIES[person]).is_empty(),
+			"wayside reply present: " + at)
+		for field in [0, 2, 3]:
+			check(not str(row[field]).is_empty(),
+				"wayside field present (%d): %s" % [field, at])
+		check(Items.ITEMS.has(row[4])
+			and not row[4] in Items.STORY_ITEMS
+			and int(row[5]) > 0 and int(row[6]) > 0,
+			"reward real, bag-only, positive: " + at)
+		for key in [Wayside.key("ask", person), Wayside.key("done", person),
+				Wayside.key("visit", person)]:
+			check(not key_owner.has(key), "chest key disjoint: " + key)
+			key_owner[key] = "wayside"
+		var spot: Vector3 = Wayside.spot(person)
+		check(is_finite(spot.x) and WaysideData.local_only(spot),
+			"wayside spot real and local-only reachable: " + at)
+		# State machine as implemented: offer at once (no locked
+		# state, no testimony), ready only via the destination
+		# visit key, complete via the done key.
+		check(Wayside.state({"chests": []}, person) == "offer",
+			"wayside offers on a fresh save: " + at)
+		check(Wayside.state({"chests": [Wayside.key("ask", person)]},
+			person) == "seeking", "wayside seeking after accept: " + at)
+		check(Wayside.state({"chests": [Wayside.key("ask", person),
+			Wayside.key("visit", str(row[1]))]}, person) == "ready",
+			"wayside ready after destination visit: " + at)
+		check(Wayside.state({"chests": [Wayside.key("done", person)]},
+			person) == "complete", "wayside complete via done key: " + at)
+		# Destination ring closes back on the giver.
+		var cur: String = person
+		var ring_seen := {}
+		while not ring_seen.has(cur):
+			ring_seen[cur] = true
+			cur = str(Wayside.PEOPLE[cur][1])
+		check(cur == person and ring_seen.size() >= 2,
+			"wayside destination ring closes: " + at)
+	check(wayside_dests.size() == Wayside.PEOPLE.size(),
+		"wayside rings cover every resident")
+	check(Wayside.STOCK.size() >= 3, "wayside stock stall floor 3")
+	for person in Wayside.STOCK:
+		var at: String = "wayside-stock:" + person
+		check(Wayside.PEOPLE.has(person), "stock keeper is a resident: " + at)
+		var ware: String = Wayside.STOCK[person][0]
+		check(Items.ITEMS.has(ware) and not ware in Items.STORY_ITEMS,
+			"stock ware real, bag-only: " + at)
+		check(Wayside.price(person)
+			== maxi(int(Wayside.STOCK[person][1]),
+				int(Items.ITEMS[ware].value))
+			and Wayside.price(person) > 0,
+			"stock price is listed-or-value, positive: " + at)
+		for i in Wayside.LIMIT:
+			var key: String = Wayside.key("buy", person + "_" + str(i))
+			check(not key_owner.has(key), "chest key disjoint: " + key)
+			key_owner[key] = "wayside"
+	# Frontier/ring voice families fully wired in covered modules.
+	for voice in Lore.VOICES:
+		if voice.begins_with("plains-") or voice.begins_with("ring-") \
+				or voice.begins_with("hinterland-"):
+			check(voice_owner.has(voice),
+				"frontier/ring/hinterland voice wired in cover: " + voice)
+	covered_errands = total_quests
+	covered_residents = total_residents
+	check(total_quests >= 250,
+		"errands across chapters >= 250, got %d" % total_quests)
+	check(total_residents >= 97,
+		"wired residents across chapters >= 97, got %d" % total_residents)
 	# Items.QUESTS chain references resolve and cannot cycle, so
 	# the board-quest graph the depth errands share ids-space
 	# with is itself sound.
@@ -407,6 +583,10 @@ func playthrough(reverse: bool) -> void:
 	game.flags = flags
 	check(is_same(game.flags, flags),
 		order_label + " hinterland mock wraps the shared save")
+	var wayside_game := WaysideGame.new()
+	wayside_game.flags = flags
+	check(is_same(wayside_game.flags, flags),
+		order_label + " wayside mock wraps the shared save")
 	# Before any testimony, every Ch III-V errand is locked: the
 	# after-gate fails closed on a fresh/old save. Hinterland
 	# first errands offer instead (testimony follows them), while
@@ -423,6 +603,11 @@ func playthrough(reverse: bool) -> void:
 			check(state_of(entry[1], flags, quest_id) == "locked",
 				"%s locked before testimony: %s:%s" % [
 					order_label, entry[0], quest_id])
+	# Wayside errands have no testimony gate: they offer at once
+	# and record no testimony of their own.
+	for person in Wayside.PEOPLE:
+		check(Wayside.state(flags, person) == "offer",
+			"%s wayside offers before testimony: %s" % [order_label, person])
 	# First talks record each resident's testimony exactly once
 	# and accept no errand as a side effect.
 	for entry in MODULES:
@@ -445,6 +630,8 @@ func playthrough(reverse: bool) -> void:
 		refs.append(["ch2-hinterland", Hinterland, "first:" + room])
 		refs.append(["ch2-hinterland", Hinterland, "second:" + room])
 		refs.append(["ch2-hinterland", Hinterland, "third:" + room])
+	for person in Wayside.PEOPLE:
+		refs.append(["wayside", Wayside, person])
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			refs.append([entry[0], entry[1], quest_id])
@@ -504,6 +691,40 @@ func playthrough(reverse: bool) -> void:
 				remaining -= 1
 				progressed = true
 				continue
+			if ref[0] == "wayside":
+				# A delivery talk may already have accepted this
+				# errand, so play from whatever state it is in.
+				var wstate: String = Wayside.state(flags, quest_id)
+				if wstate == "complete":
+					continue
+				var wrow: Array = Wayside.PEOPLE[quest_id]
+				var wkey: String = "wayside:" + quest_id
+				if wstate == "offer":
+					# A destination visited earlier (its own accept
+					# or completion talk) readies it on accept.
+					var pre_visited: bool = Wayside.key("visit",
+						str(wrow[1])) in flags.chests
+					talk_wayside(wayside_game, quest_id, wkey, "offer",
+						"ready" if pre_visited else "seeking")
+					wstate = Wayside.state(flags, quest_id)
+				if wstate == "seeking":
+					talk_wayside(wayside_game, str(wrow[1]), wkey,
+						"seeking", "ready")
+				var wcoins: int = flags.coins
+				var wbag: int = int(flags.bag.get(wrow[4], 0))
+				talk_wayside(wayside_game, quest_id, wkey,
+					"ready", "complete")
+				check(flags.coins == wcoins + int(wrow[6]),
+					"%s coins paid once: %s" % [order_label, wkey])
+				check(int(flags.bag.get(wrow[4], 0))
+					== wbag + int(wrow[5]),
+					"%s material paid once: %s" % [order_label, wkey])
+				expected_coins += int(wrow[6])
+				expected_bag[wrow[4]] = int(
+					expected_bag.get(wrow[4], 0)) + int(wrow[5])
+				remaining -= 1
+				progressed = true
+				continue
 			if state_of(m, flags, quest_id) != "offer":
 				continue
 			var quest: Dictionary = all_quests(m)[quest_id]
@@ -533,7 +754,8 @@ func playthrough(reverse: bool) -> void:
 			order_label, remaining])
 	for ref in refs:
 		var end_state: String = hinterland_state(flags, ref[2]) \
-			if ref[0] == "ch2-hinterland" else state_of(ref[1], flags, ref[2])
+			if ref[0] == "ch2-hinterland" else Wayside.state(flags, ref[2]) \
+			if ref[0] == "wayside" else state_of(ref[1], flags, ref[2])
 		check(end_state == "complete",
 			"%s complete at end: %s:%s" % [order_label, ref[0], ref[2]])
 	check(flags.testimonies.size()
@@ -546,6 +768,8 @@ func playthrough(reverse: bool) -> void:
 	# Save shape: same top-level keys, errand state only in the
 	# modules' chest keys, each exactly once, prior testimony kept.
 	check(flags.keys() == save_keys, order_label + " no new save fields")
+	# Wayside writes ask+done per errand plus one shared visit
+	# key per resident: still exactly 3 keys per errand overall.
 	check(flags.chests.size() == refs.size() * 3,
 		"%s chest keys = 3 per errand, got %d" % [
 			order_label, flags.chests.size()])
@@ -575,9 +799,20 @@ func playthrough(reverse: bool) -> void:
 		check(snapshot(flags) == before and flags.chests.size() == chests_before,
 			"%s hinterland post-complete talk is a no-op: %s" % [
 				order_label, room])
+	for person in Wayside.PEOPLE:
+		var before := snapshot(flags)
+		var chests_before: int = flags.chests.size()
+		wayside_game.player.global_position = Wayside.spot(person)
+		check(Wayside.interact(wayside_game),
+			"%s wayside post-complete talk handled: %s" % [
+				order_label, person])
+		check(snapshot(flags) == before and flags.chests.size() == chests_before,
+			"%s wayside post-complete talk is a no-op: %s" % [
+				order_label, person])
 	check(flags.coins == expected_coins and flags.bag == expected_bag,
 		order_label + " no double reward after completion")
 	game.free()
+	wayside_game.free()
 
 # Ordering edges the atomic playthrough cannot reach: a record
 # read before its errand is accepted, and a seeking second ask
@@ -638,10 +873,108 @@ func hinterland_interleave() -> void:
 		"interleave unknown room converse is a no-op")
 	game.free()
 
+# Wayside ordering edges the atomic playthrough cannot reach:
+# a destination visited before its errand is accepted (ready on
+# accept), an accept talk readying the ring predecessor that
+# was seeking that resident, the limited-stock stall (exact
+# price, hard limit, refusal when broke), and save-failure
+# rollback leaving the shared flags untouched.
+func wayside_interleave() -> void:
+	var flags := {"chests": [], "testimonies": ["bramble"],
+		"bag": {}, "coins": 1000}
+	var game := WaysideGame.new()
+	game.flags = flags
+	# Visit Clover first (accepting Clover's own errand), then
+	# Burr's errand to Clover is ready the moment it is accepted.
+	talk_wayside(game, "clover_packing", "wayside:clover_packing",
+		"offer", "seeking")
+	talk_wayside(game, "bramble_watch", "wayside:bramble_watch",
+		"offer", "ready")
+	talk_wayside(game, "bramble_watch", "wayside:bramble_watch",
+		"ready", "complete")
+	check(flags.coins == 1024 and int(flags.bag.get("wickthread", 0)) == 2,
+		"wayside interleave pre-visit reward exact")
+	check(flags.testimonies == ["bramble"],
+		"wayside interleave records no testimony")
+	# Pip's errand to Burr likewise readies on accept (Burr was
+	# visited above); completing it visits Pip, readying Clover.
+	talk_wayside(game, "oldroot_rest", "wayside:oldroot_rest",
+		"offer", "ready")
+	talk_wayside(game, "oldroot_rest", "wayside:oldroot_rest",
+		"ready", "complete")
+	check(Wayside.state(flags, "clover_packing") == "ready",
+		"wayside interleave ring predecessor readied by visit")
+	talk_wayside(game, "clover_packing", "wayside:clover_packing",
+		"ready", "complete")
+	check(flags.coins == 1024 + 28 + 24
+		and int(flags.bag.get("mist", 0)) == 2
+		and int(flags.bag.get("bark", 0)) == 2,
+		"wayside interleave ring rewards exact")
+	# Accepting Astra's errand writes visit_starweft_log, which
+	# readies Kestrel's seeking errand to Astra in the same talk.
+	talk_wayside(game, "aether_rig", "wayside:aether_rig",
+		"offer", "seeking")
+	var before := snapshot(flags)
+	game.player.global_position = Wayside.spot("starweft_log")
+	check(Wayside.interact(game), "wayside interleave accept handled")
+	var after := snapshot(flags)
+	check(after["wayside:starweft_log"] == "seeking"
+		and before["wayside:aether_rig"] == "seeking"
+		and after["wayside:aether_rig"] == "ready",
+		"wayside interleave accept readies seeking predecessor")
+	# Limited stock: exact price each time, hard limit, then
+	# the basket refuses without touching coins or bag.
+	var price: int = Wayside.price("clover_packing")
+	for i in Wayside.LIMIT:
+		game.player.global_position = Wayside.stall("clover_packing")
+		check(Wayside.action(game) == ["buy", "clover_packing"],
+			"wayside stall resolves to buy %d" % i)
+		var coins_before: int = flags.coins
+		check(Wayside.interact(game), "wayside buy handled %d" % i)
+		check(flags.coins == coins_before - price
+			and Wayside.stock_used(flags, "clover_packing") == i + 1,
+			"wayside buy exact %d" % i)
+	check(int(flags.bag.get("bark", 0)) == 2 + Wayside.LIMIT,
+		"wayside stock delivered exactly")
+	game.player.global_position = Wayside.stall("clover_packing")
+	check(Wayside.prompt(game).contains("sold out"),
+		"wayside stall prompt sold out at limit")
+	var settled: Dictionary = flags.duplicate(true)
+	check(Wayside.interact(game) and flags == settled,
+		"wayside buy past limit is a no-op")
+	# Broke: refusal writes no buy key and spends nothing.
+	flags.coins = 0
+	game.player.global_position = Wayside.stall("tideglass_rest")
+	settled = flags.duplicate(true)
+	check(Wayside.interact(game) and flags == settled,
+		"wayside buy without chimes is a no-op")
+	flags.coins = 1000
+	# Save failure rolls the whole talk back.
+	game.save_ok = false
+	game.player.global_position = Wayside.spot("moonreed_dry")
+	settled = flags.duplicate(true)
+	# Rollback swaps game.flags for the pre-talk copy; the
+	# mutated dict is discarded, so compare and rebind.
+	check(Wayside.interact(game) and game.flags == settled,
+		"wayside save failure rolls back")
+	flags = game.flags
+	game.save_ok = true
+	talk_wayside(game, "moonreed_dry", "wayside:moonreed_dry",
+		"offer", "seeking")
+	# Nowhere near a camp: no action, no interaction.
+	game.player.global_position = Vector3(500, 0, 500)
+	settled = flags.duplicate(true)
+	check(Wayside.action(game).is_empty()
+		and not Wayside.interact(game) and flags == settled,
+		"wayside far from camp is a no-op")
+	game.free()
+
 func _init() -> void:
 	structural()
 	hinterland_interleave()
+	wayside_interleave()
 	playthrough(false)
 	playthrough(true)
-	print("CH345_CHAIN_INTEGRITY_SMOKE checks=%d failures=%d" % [checks, failures])
+	print("CH345_CHAIN_INTEGRITY_SMOKE checks=%d failures=%d errands=%d residents=%d"
+		% [checks, failures, covered_errands, covered_residents])
 	quit(1 if failures > 0 else 0)
