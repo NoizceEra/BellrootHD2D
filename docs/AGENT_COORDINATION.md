@@ -10,6 +10,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
 - Placement/Perf :22/:52 — ember/placement-* — kit placement, baking, weight
 - Story :00/:30 — ember/story-* — sequential backlog scenes
 - QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
+- Multiplayer/MMORPG — ember/multiplayer-* — shared world, parties max 4,
+  proximity EXP/loot + chat, recipes/crafting, AOI/stability (owner
+  mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (2026-12-18)
 - Main through #150 (lodge_interiors) + this PR (interiors finale).
@@ -223,3 +226,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   regression note in PR + ledger history, or it does not merge.
 - Weakest at seed: draw calls (Fogwood 1042 vs 400 budget), systems
   ~60%/120%, placement coverage 66%.
+
+## Multiplayer lane queue (2026-12-18)
+- Done: party proximity EXP/loot sharing on encounter defeat — reward only
+  within 22u of the server-side defeat point (Nearby-chat radius), anchored
+  by a contributor active within 30s; nearby party members (max 4) share,
+  far/stale/AFK contributors and far party members get nothing. Defeat
+  context is required by awardDefeat so proximity cannot be bypassed.
+- Next: recipient-side persistent block in world_social (blockedAccounts is
+  currently applied sender-side for world/nearby/party) + account-keyed
+  durable mute; then same proximity/recency gate for living-world mob and
+  Colossus boss-bridge payouts; recipe discovery + crafting transactions
+  (M33 plan); exploration/mystery rewards. Full-world multiplayer,
+  production accounts/DB and two-browser acceptance remain open — local
+  tests are not production readiness.

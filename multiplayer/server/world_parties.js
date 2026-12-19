@@ -1,6 +1,7 @@
 "use strict";
-// Ephemeral invitation-only groups. Authored for shared-world social play;
-// party membership does not grant loot, quests, trading or teleport access.
+// Ephemeral invitation-only groups (max 4). Authored for shared-world social
+// play; membership alone grants nothing — rewards additionally require
+// server-validated proximity + recent contribution (world_progression.js).
 const {randomUUID}=require("node:crypto");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000;
 function createWorldParties({peers,send,near,clock=Date.now}){
@@ -58,6 +59,8 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   else leave(ws,p);
   return true;
  }
- return {handle,onDisconnect,partyCount:()=>parties.size};
+ function memberPeers(peer){const party=peer?.partyId?parties.get(peer.partyId):null;
+  return party?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
+ return {handle,onDisconnect,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties};
+module.exports={createWorldParties,MAX_MEMBERS};

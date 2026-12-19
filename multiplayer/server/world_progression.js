@@ -11,6 +11,13 @@ const {wardrobeState}=require("./world_appearance");
 const REWARD=Object.freeze({xp:30,coins:6,item:REWARD_ITEM,quantity:1,quest:REWARD_QUEST});
 const SKY_REWARD=Object.freeze({xp:48,coins:10,item:"driftglass",quantity:1,quest:"sky_warden_vigil"});
 const BELL_REWARD=Object.freeze({xp:12,coins:3});
+// Party EXP/loot sharing (owner mandate 2026-12-18): parties max 4
+// (world_parties MAX_MEMBERS); shared rewards only for members the server
+// places within PARTY_SHARE_RADIUS of the defeat point at the reward
+// moment (aligned with Nearby chat's 22 units), anchored by a contributor
+// who actually fought within CONTRIBUTION_WINDOW_MS — no AFK leeching
+// across the map, no one-hit-and-leave payouts.
+const PARTY_SHARE_RADIUS=22,CONTRIBUTION_WINDOW_MS=30000;
 function rewardId(instanceId,revision,characterId){
  const hex=createHash("sha256").update("bellroot-world-reward-v1:").update(instanceId)
   .update(":").update(String(revision)).update(":").update(characterId).digest("hex");
@@ -50,15 +57,42 @@ function createWorldProgression({send,peers,repository=null}){
   if(peer.companionAuthority)peer.companion=Chorlings.owned(peer,snapshot.companionSelection)?snapshot.companionSelection:"";
   send(ws,stateOf(peer,true));
  }
- async function awardDefeat(contributors,revision,source="grove_sentinel"){
+ async function awardDefeat(contributors,revision,source="grove_sentinel",defeat){
   if(!["grove_sentinel","sky_warden"].includes(source))throw Error("invalid_reward_source");
+  // Defeat context is required: without the server-side defeat point/time
+  // proximity cannot be validated, and silently paying everyone is exactly
+  // the leech this gate exists to prevent.
+  if(!defeat||!Number.isFinite(defeat.x)||!Number.isFinite(defeat.z)||!Number.isFinite(defeat.at))
+   throw Error("invalid_defeat_context");
   const reward=source==="sky_warden"?SKY_REWARD:REWARD;
+  // Snapshot positions/party synchronously, before any DB await, so moving
+  // during payout cannot change eligibility either way.
+  const snapshot=new Map([...peers].map(([ws,peer])=>[ws,
+   {x:peer.x,z:peer.z,partyId:peer.partyId||null}]));
+  const nearDefeat=snap=>Number.isFinite(snap.x)&&Number.isFinite(snap.z)&&
+   Math.hypot(snap.x-defeat.x,snap.z-defeat.z)<=PARTY_SHARE_RADIUS;
+  const recentContributor=(peer)=>{
+   const c=contributors.get(peer.id);
+   if(!c||!((c.damage||0)>0||(c.support||0)>0))return false;
+   if((c.accountId||null)!==(peer.accountId||null)||
+      (c.characterId||null)!==(peer.characterId||null))return false;
+   const last=Math.max(c.lastHit||0,c.lastSupport||0);
+   return last>0&&defeat.at-last<=CONTRIBUTION_WINDOW_MS;
+  };
+  // Parties (max 4, enforced at invite/accept) anchored by a recent,
+  // nearby contributor share the reward with their nearby members.
+  const sharingParties=new Set();
+  for(const [ws,peer] of peers){
+   const snap=snapshot.get(ws);
+   if(peer.joined&&peer.mode==="input_v1"&&snap.partyId&&nearDefeat(snap)&&recentContributor(peer))
+    sharingParties.add(snap.partyId);
+  }
   const results=[];
   for(const [ws,peer] of peers){
-   const contribution=contributors.get(peer.id);
-   if(!peer.joined||peer.mode!=="input_v1"||!contribution||!((contribution.damage||0)>0||(contribution.support||0)>0))continue;
-   if((contribution.accountId||null)!==(peer.accountId||null)||
-      (contribution.characterId||null)!==(peer.characterId||null))continue;
+   const snap=snapshot.get(ws);
+   if(!peer.joined||peer.mode!=="input_v1"||!nearDefeat(snap))continue;
+   const shared=snap.partyId&&sharingParties.has(snap.partyId);
+   if(!recentContributor(peer)&&!shared)continue;
    if(peer.accountId&&repository){
     if(!peer.characterId)continue;
     try{
@@ -76,7 +110,7 @@ function createWorldProgression({send,peers,repository=null}){
      send(ws,{type:"progression_reward",scope:"verified_character",source,
       earned:{xp:reward.xp,coins:reward.coins,[reward.item]:1},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
      send(ws,stateOf(peer,true));
-     results.push({id:peer.id,scope:"verified_character"});
+     results.push({id:peer.id,scope:"verified_character",shared:!!shared});
     }catch{
      send(ws,{type:"error",code:"progression_save_unavailable"});
     }
@@ -92,7 +126,7 @@ function createWorldProgression({send,peers,repository=null}){
     send(ws,{type:"progression_reward",scope:"session_only",source,
      earned:{xp:reward.xp,coins:reward.coins,[reward.item]:1},revision});
     send(ws,stateOf(peer));
-    results.push({id:peer.id,scope:"session_only"});
+    results.push({id:peer.id,scope:"session_only",shared:!!shared});
    }
   }
   return results;
@@ -195,4 +229,4 @@ function createWorldProgression({send,peers,repository=null}){
  }
  return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,stateOf};
 }
-module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD};
+module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS};
