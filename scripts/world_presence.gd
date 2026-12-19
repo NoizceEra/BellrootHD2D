@@ -148,6 +148,9 @@ var inspect_enabled := false # inspect_v1: /inspect Name profile card (nearby or
 var markers_enabled := false # party_markers_v1: leader /mark Name bell|leaf|star|moon|acorn|feather
 var party_markers: Dictionary = {} # member id -> marker id, from party_markers (names only)
 const PARTY_MARKER_IDS := ["bell", "leaf", "star", "moon", "acorn", "feather"]
+var loot_enabled := false # loot_rules_v1: leader /loot free|round|needgreed, /loot next, /roll need|greed|pass
+var party_loot_rule := "free_for_all" # last party_loot_rule rule id (agreement only; server rewards unchanged)
+var party_loot_turn_name := "" # round-robin next-pick holder name, "" when not applicable
 var mail_ids: Array = [] # letter ids from the last /mail list, for /mail read|delete N
 var mail_unread := 0 # unread letters, drives the chat mail badge
 var server_input_mode := false
@@ -893,6 +896,33 @@ func _submit_chat(channel: String, message: String) -> void:
 		else:
 			_send({"type":"party_marker","action":"set","target_id":mark_target,"marker":mark_id})
 		return
+	if message.begins_with("/loot ") or message == "/roll" or message.begins_with("/roll "):
+		if not loot_enabled:
+			chat_ui.show_notice("Party loot rules need a newer shared-world server — try again after it updates")
+			return
+		if message == "/roll" or message.begins_with("/roll "):
+			var roll_rest := message.trim_prefix("/roll").strip_edges().to_lower()
+			if roll_rest in ["need", "greed", "pass"]:
+				_send({"type":"party_loot","action":"roll","choice":roll_rest})
+			else:
+				chat_ui.show_notice("When loot is need/greed: /roll need, /roll greed, or /roll pass — the server rolls 1-100 for the party to see")
+			return
+		var loot_rest := message.trim_prefix("/loot").strip_edges().to_lower()
+		if loot_rest in ["list", "rules", "show"]:
+			_send({"type":"party_loot","action":"list"})
+		elif loot_rest == "help":
+			chat_ui.show_notice("Party loot is your sharing agreement (server rewards still go to everyone nearby): leader sets /loot free, /loot round (take turns — /loot next passes the pick), or /loot needgreed (then /roll need|greed|pass). /loot rules shows the current rule.")
+		elif loot_rest == "next":
+			_send({"type":"party_loot","action":"next"})
+		elif loot_rest in ["free", "ffa", "freeforall", "free-for-all"]:
+			_send({"type":"party_loot","action":"set","rule":"free_for_all"})
+		elif loot_rest in ["round", "roundrobin", "round-robin", "turns"]:
+			_send({"type":"party_loot","action":"set","rule":"round_robin"})
+		elif loot_rest in ["needgreed", "need-greed", "need"]:
+			_send({"type":"party_loot","action":"set","rule":"need_greed"})
+		else:
+			chat_ui.show_notice("Use /loot rules, /loot free, /loot round, /loot needgreed, /loot next, or /loot help")
+		return
 	if message == "/inspect" or message.begins_with("/inspect ") or message == "/profile" or message.begins_with("/profile "):
 		if not inspect_enabled:
 			chat_ui.show_notice("Player profiles need a newer shared-world server — try again after it updates")
@@ -1114,7 +1144,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /mark Name bell (leader), /marks, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /mark Name bell (leader), /marks, /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1185,6 +1215,9 @@ func _clear() -> void:
 	inspect_enabled = false
 	markers_enabled = false
 	party_markers.clear()
+	loot_enabled = false
+	party_loot_rule = "free_for_all"
+	party_loot_turn_name = ""
 	mail_ids = []
 	_set_mail_unread(0)
 	if social_ui != null and is_instance_valid(social_ui):
@@ -1449,6 +1482,7 @@ func _receive(data: Dictionary) -> void:
 			duel_enabled = "duel_v1" in data.get("features", [])
 			inspect_enabled = "inspect_v1" in data.get("features", [])
 			markers_enabled = "party_markers_v1" in data.get("features", [])
+			loot_enabled = "loot_rules_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
@@ -1820,6 +1854,8 @@ func _receive(data: Dictionary) -> void:
 			party_leader_id = ""
 			pending_ready_check = ""
 			_apply_party_markers([])
+			party_loot_rule = "free_for_all"
+			party_loot_turn_name = ""
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You left the party")
@@ -1829,6 +1865,8 @@ func _receive(data: Dictionary) -> void:
 			party_leader_id = ""
 			pending_ready_check = ""
 			_apply_party_markers([])
+			party_loot_rule = "free_for_all"
+			party_loot_turn_name = ""
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You were removed from the party by %s" % str(data.get("name", "the party leader")))
@@ -1853,6 +1891,25 @@ func _receive(data: Dictionary) -> void:
 						if row is Dictionary:
 							marker_parts.append("[%s] %s" % [str(row.get("marker", "")), str(row.get("name", "Adventurer"))])
 					chat_ui.show_notice("Party markers: " + ", ".join(marker_parts))
+		"party_loot_rule":
+			party_loot_rule = str(data.get("rule", "free_for_all"))
+			var loot_turn: Dictionary = data.get("turn", {}) if data.get("turn") is Dictionary else {}
+			party_loot_turn_name = str(loot_turn.get("name", ""))
+			if bool(data.get("announce", false)) and chat_ui != null and is_instance_valid(chat_ui):
+				var loot_label: String = {"free_for_all": "free-for-all (first to a drop keeps it)", "round_robin": "round-robin (take turns picking)", "need_greed": "need/greed (roll with /roll need, /roll greed, or /roll pass)"}.get(party_loot_rule, party_loot_rule)
+				var loot_line := "Party loot: " + loot_label
+				if party_loot_rule == "round_robin" and not party_loot_turn_name.is_empty():
+					loot_line += " — next pick: " + party_loot_turn_name
+				var loot_by := str(data.get("by_name", ""))
+				if not loot_by.is_empty():
+					loot_line += " (set by " + loot_by + ")"
+				chat_ui.show_notice(loot_line)
+		"party_loot_roll":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if str(data.get("choice", "")) == "pass":
+					chat_ui.show_notice("%s passes on loot" % str(data.get("name", "Adventurer")))
+				else:
+					chat_ui.show_notice("%s rolls %s: %d" % [str(data.get("name", "Adventurer")), str(data.get("choice", "")).capitalize(), int(data.get("roll", 0))])
 		"party_ready_check":
 			pending_ready_check = str(data.get("check_id", ""))
 			if chat_ui != null and is_instance_valid(chat_ui):
@@ -2185,8 +2242,8 @@ func _receive(data: Dictionary) -> void:
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
 							social_ui.notice(friendly)
-				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown", "inspect_unavailable", "inspect_cooldown", "party_marker_unavailable", "party_marker_cooldown"]:
-					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them", "inspect_unavailable": "That profile is not available right now — inspect someone nearby or in your party", "inspect_cooldown": "Give profiles a breath — try /inspect again in a moment", "party_marker_unavailable": "Only the party leader can tag online party members — try /mark Name bell, or /marks", "party_marker_cooldown": "Give markers a breath — try again in a moment"}[code])
+				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown", "inspect_unavailable", "inspect_cooldown", "party_marker_unavailable", "party_marker_cooldown", "party_loot_unavailable", "party_loot_cooldown", "party_roll_cooldown"]:
+					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them", "inspect_unavailable": "That profile is not available right now — inspect someone nearby or in your party", "inspect_cooldown": "Give profiles a breath — try /inspect again in a moment", "party_marker_unavailable": "Only the party leader can tag online party members — try /mark Name bell, or /marks", "party_marker_cooldown": "Give markers a breath — try again in a moment", "party_loot_unavailable": "Only the party leader can set loot rules — /loot rules shows the current rule, /loot help explains, /loot next passes a round-robin pick", "party_loot_cooldown": "Give loot rules a breath — try again in a moment", "party_roll_cooldown": "Give rolls a breath — try again in a moment"}[code])
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):
 					if social_ui == null or not is_instance_valid(social_ui) or not social_ui.panel.visible:
 						chat_ui.show_notice(_social_error_text(code))
