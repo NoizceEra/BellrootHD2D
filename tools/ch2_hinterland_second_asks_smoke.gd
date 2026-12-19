@@ -114,11 +114,14 @@ func run() -> void:
 		var paid_coins: int = game.flags.coins
 		Residents.converse(game, id)
 		check(game.flags.coins == paid_coins, "no repeat payout " + id)
-		check(game.spoken.contains(s.done), "done line after complete " + id)
+		# Wave 15: once the second ask completes, the next talk
+		# offers the resident's third ask instead of repeating done.
+		check(Residents.third_state(game.flags, id) == "seeking", "third accepted after second " + id)
+		check(game.spoken.contains(Residents.THIRD[id].title), "third title spoken " + id)
 		# Only ch2hr_ keys were added for the second ask.
 		for key in game.flags.chests:
 			if str(key).begins_with("ch2hr_"):
-				check(str(key) in [Residents.second_ask(id), Residents.second_met(id), Residents.second_done(id)], "only own ch2hr keys " + id)
+				check(str(key) in [Residents.second_ask(id), Residents.second_met(id), Residents.second_done(id), Residents.third_ask(id)], "only own ch2hr keys " + id)
 
 	# Full ring: complete every first errand, then walk all nine
 	# second asks in ring order in one save.
