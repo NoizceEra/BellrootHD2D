@@ -142,6 +142,8 @@ var last_whisper_from_name := ""
 var mail_enabled := false # mail_v1: offline letters via /mail (server store, bounded)
 var guild_presence_enabled := false # guild_presence_v1: roster online/last-seen + login notices
 var guild_motd_enabled := false # guild_motd_v1: guild message of the day (/motd, login notice, guild tab)
+var guild_events_enabled := false # guild_events_v1: guild event board (/events, /event post|cancel|rsvp)
+var guild_event_ids: Array = [] # board ids from last /events list, for /event cancel|rsvp N
 var who_enabled := false # who_v1: /who server-wide online list (guests too)
 var who_names: Dictionary = {} # id -> name from last /who, for /w resolution only
 var lfg_enabled := false # lfg_v1: /lfg looking-for-group board (guests too, in-memory server-side)
@@ -716,6 +718,29 @@ func _submit_chat(channel: String, message: String) -> void:
 		else:
 			_send({"type":"social_action","action":"guild_motd","text":motd_text})
 		return
+	if message == "/events" or message.begins_with("/events ") or message == "/event" or message.begins_with("/event "):
+		if not guild_events_enabled:
+			if is_instance_valid(chat_ui): chat_ui.show_notice("The guild event board needs a verified account and a newer shared-world server.")
+			return
+		var rest := message.trim_prefix("/events").trim_prefix("/event").strip_edges()
+		if rest.is_empty() or rest == "list":
+			_send({"type":"guild_events","action":"list"})
+		elif rest.begins_with("post "):
+			var parts := rest.trim_prefix("post ").split("|")
+			if parts.size() < 2 or parts.size() > 3:
+				chat_ui.show_notice("Post with /event post Title | when | optional note — e.g. /event post Lantern run | Saturday dusk | bring tea")
+			else:
+				_send({"type":"guild_events","action":"post","title":parts[0].strip_edges(),"when":parts[1].strip_edges(),"note":parts[2].strip_edges() if parts.size() == 3 else ""})
+		elif rest.begins_with("cancel ") or rest.begins_with("rsvp "):
+			var verb := "cancel" if rest.begins_with("cancel ") else "rsvp"
+			var index := int(rest.trim_prefix(verb + " ").strip_edges()) - 1
+			if index < 0 or index >= guild_event_ids.size():
+				chat_ui.show_notice("No event #%d in your last /events list — run /events first" % (index + 1))
+			else:
+				_send({"type":"guild_events","action":verb,"id":int(guild_event_ids[index])})
+		else:
+			chat_ui.show_notice("Guild events: /events, /event post Title | when | note, /event rsvp N, /event cancel N")
+		return
 	var mail_command := _parse_mail_command(message)
 	if not mail_command.is_empty():
 		if not mail_enabled:
@@ -1216,7 +1241,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1282,6 +1307,8 @@ func _clear() -> void:
 	mail_enabled = false
 	guild_presence_enabled = false
 	guild_motd_enabled = false
+	guild_events_enabled = false
+	guild_event_ids = []
 	who_enabled = false
 	who_names.clear()
 	lfg_enabled = false
@@ -1553,6 +1580,7 @@ func _receive(data: Dictionary) -> void:
 			mail_enabled = "mail_v1" in data.get("features", [])
 			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
 			guild_motd_enabled = "guild_motd_v1" in data.get("features", [])
+			guild_events_enabled = "guild_events_v1" in data.get("features", [])
 			if social_ui != null and is_instance_valid(social_ui): social_ui.guild_motd_enabled=guild_motd_enabled
 			who_enabled = "who_v1" in data.get("features", [])
 			lfg_enabled = "lfg_v1" in data.get("features", [])
@@ -1580,7 +1608,7 @@ func _receive(data: Dictionary) -> void:
 			if economy_enabled and chat_ui != null:
 				chat_ui.show_notice("Economy: /inventory, /market, /craft, /trade")
 			if social_enabled and chat_ui != null:
-				chat_ui.show_notice("Social: /friends, /guild, /g message" + (", /mail, /guild roster" if mail_enabled else "") + (", /motd" if guild_motd_enabled else ""))
+				chat_ui.show_notice("Social: /friends, /guild, /g message" + (", /mail, /guild roster" if mail_enabled else "") + (", /motd" if guild_motd_enabled else "") + (", /events" if guild_events_enabled else ""))
 				if data.get("rendezvous_unavailable",false):
 					chat_ui.show_notice("Rendezvous expired or friend's instance is full.")
 			appearance_enabled = "world_appearance_v1" in data.get("features", [])
@@ -2160,6 +2188,29 @@ func _receive(data: Dictionary) -> void:
 					chat_ui.show_notice("Guild message of the day: " + motd_text + ((" — " + motd_by) if not motd_by.is_empty() else ""))
 			if social_panel_open() and social_ui.section == "guild":
 				_send({"type":"social_get"})
+		"guild_events":
+			guild_event_ids = []
+			var board: Array = data.get("events", [])
+			for ev0 in board:
+				if ev0 is Dictionary: guild_event_ids.append(int(ev0.get("id", 0)))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if board.is_empty():
+					chat_ui.show_notice("No guild events posted — add one with /event post Title | when | note")
+				else:
+					chat_ui.show_notice("Guild events (%s):" % str(data.get("name", "your guild")))
+					for i in board.size():
+						var ev: Dictionary = board[i]
+						var line := "%d. %s — %s (by %s)" % [i + 1, str(ev.get("title", "")), str(ev.get("when", "")), str(ev.get("by", ""))]
+						if not str(ev.get("note", "")).is_empty(): line += " · " + str(ev.get("note", ""))
+						var going: Array = ev.get("rsvps", [])
+						line += " · going: " + (", ".join(going) if not going.is_empty() else "nobody yet")
+						if bool(ev.get("rsvped", false)): line += " (you are signed up)"
+						line += " · /event rsvp %d" % (i + 1)
+						if bool(ev.get("can_cancel", false)): line += ", /event cancel %d" % (i + 1)
+						chat_ui.show_notice(line)
+		"guild_event_notice":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("New guild event: %s — %s (by %s). /events to see the board." % [str(data.get("title", "")), str(data.get("when", "")), str(data.get("by", ""))])
 		"who":
 			who_names.clear()
 			var players: Array = data.get("players", [])
@@ -2442,6 +2493,9 @@ static func _social_error_text(code: String) -> String:
 		"guild_transfer_required": "Transfer guild leadership before leaving.",
 		"guild_motd_invalid": "That message of the day could not be set (keep it under 160 characters, no links).",
 		"guild_motd_unavailable": "Guild message of the day is not available on this server yet.",
+		"guild_event_invalid": "That event could not be posted (title under 60, when under 40, note under 120 characters, no links).",
+		"guild_event_limit": "The guild event board is full for now — cancel an event or wait for one to expire.",
+		"guild_event_unavailable": "That guild event is no longer on the board — run /events for the current list.",
 	}.get(code, "That could not be completed — try again shortly.")
 
 # party_markers_v1: store id->marker and tag remote nameplates "[bell] Name".

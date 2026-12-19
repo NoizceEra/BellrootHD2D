@@ -38,7 +38,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  }
  function error(ws,code){send(ws,{type:"error",code})}
  async function handle(ws,p,msg){
-  if(!["social_get","social_action","social_guild_chat","mail_send","mail_list","mail_read","mail_delete","guild_presence","guild_motd"].includes(msg.type))return false;
+  if(!["social_get","social_action","social_guild_chat","mail_send","mail_list","mail_read","mail_delete","guild_presence","guild_motd","guild_events"].includes(msg.type))return false;
   if(!social||!usable(p)){error(ws,"social_account_required");return true}
   if(p.socialBusy||clock()-(p.lastSocial||0)<600){error(ws,"social_cooldown");return true}
   p.socialBusy=true;p.lastSocial=clock();
@@ -54,6 +54,41 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     if(everyone.get(ws)!==p)return true;
     if(motd)send(ws,{type:"guild_motd_event",name:motd.name,text:motd.text,by:motd.by,at:motd.at});
     else send(ws,{type:"social_notice",notice:"Your guild has no message of the day yet. Officers can set one with /motd your message."});
+    return true;
+   }
+   if(msg.type==="guild_events"){
+    // Guild event board (guild_events_v1): list/post/cancel/rsvp over
+    // the in-memory board. The view is already filtered for this
+    // reader (mute/block/presence) and carries handles only.
+    if(typeof social.guildEvents!=="function")throw Error("guild_event_unavailable");
+    const action=["list","post","cancel","rsvp"].includes(msg.action)?msg.action:null;
+    if(!action)throw Error("guild_event_invalid");
+    const view=await social.guildEvents(p.accountId,action,msg,clock());
+    if(everyone.get(ws)!==p)return true;
+    const posted=view.posted;delete view.posted;
+    send(ws,{type:"guild_events",action,...view});
+    if(action==="post"&&posted){
+     send(ws,{type:"social_notice",notice:posted.hidden
+      ?"Event posted — but your presence is hidden, so guildmates will not see it until you show presence again."
+      :"Event posted to the guild board — /events lists it, guildmates can /event rsvp it."});
+     // Tell online guildmates now, same recipient-side mute/block
+     // filter as guild chat/MOTD; a hidden-presence poster is never
+     // announced. Title/when/handle only.
+     if(!posted.hidden){
+      const recipients=await social.guildRecipients(p.accountId).catch(()=>[]);
+      for(const id of recipients){
+       if(id===p.accountId)continue;
+       const entry=online(id);
+       if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))
+        send(entry[0],{type:"guild_event_notice",title:posted.title,when:posted.when,by:posted.by});
+      }
+     }
+    }
+    if(action==="cancel")send(ws,{type:"social_notice",notice:"Event removed from the guild board."});
+    if(action==="rsvp"){
+     const mine=view.events.find(e=>e.id===msg.id);
+     send(ws,{type:"social_notice",notice:mine?.rsvped?"You are signed up — see /events.":"RSVP withdrawn."});
+    }
     return true;
    }
    if(msg.type==="social_guild_chat"){
