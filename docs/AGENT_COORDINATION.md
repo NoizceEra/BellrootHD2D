@@ -482,6 +482,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   rooms b3 (chimecross) untouched. Next perf: frontier
   region-root small meshes (Plains/Windgrass) or hushbell
   Label3D cull; next interior: chimecross b2 audit.
+  Placement/perf 2026-12-19 01:05: domicile cull done —
+  smoke 846/0, selftest 609/0, SCRIPT ERROR 0, census 95/95,
+  shot tools/hinterland_domiciles_shot.gd. Inside 83/83,
+  placement 677/677 held (no new GLBs, no new draws/lights).
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
