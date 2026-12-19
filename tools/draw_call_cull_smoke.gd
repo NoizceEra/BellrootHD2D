@@ -95,5 +95,46 @@ func _init() -> void:
 	check(is_instance_valid(authored) and authored.visibility_range_end == 40.0,
 		"authored-culled piece untouched by merge")
 
+	# Singleton buckets (foundry 22:00): a piece alone in its
+	# material/shadow/cell bucket is culled in place at the merged-cell
+	# range instead of drawing at any distance. Position and shadow
+	# mode are preserved; only the range is added.
+	var host5 := Node3D.new()
+	get_root().add_child(host5)
+	var lone := _piece(host5, Vector3(201, 0.5, -33), mat, true)
+	var lone_shadow := _piece(host5, Vector3(-201, 0.5, 33), mat, false)
+	StaticBatch.merge(host5)
+	check(is_instance_valid(lone) and lone.get_parent() == host5,
+		"singleton piece kept in place")
+	check(lone.visibility_range_end == 58.0,
+		"singleton visibility_range_end 58, got %s" % lone.visibility_range_end)
+	check(lone.visibility_range_end_margin == 6.0,
+		"singleton fade margin 6, got %s" % lone.visibility_range_end_margin)
+	check(lone.position == Vector3(201, 0.5, -33), "singleton position unchanged")
+	check(lone.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"singleton keeps shadow-off")
+	check(lone_shadow.visibility_range_end == 58.0,
+		"shadow singleton visibility_range_end 58")
+	check(lone_shadow.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"singleton keeps shadow-casting (no visual change up close)")
+
+	# Authored/findable and backdrop pieces stay untouched: a named
+	# piece and an oversize (>= MAX_SIZE) piece are not _is_static, so
+	# the singleton cull must not reach them.
+	var host6 := Node3D.new()
+	get_root().add_child(host6)
+	var named := _piece(host6, Vector3(301, 0, 301), mat, true)
+	named.name = "AuthoredLandmark"
+	var big_box := BoxMesh.new()
+	big_box.size = Vector3(20, 4, 20)
+	var backdrop := MeshInstance3D.new()
+	backdrop.mesh = big_box
+	backdrop.material_override = mat
+	backdrop.position = Vector3(-301, 0, -301)
+	host6.add_child(backdrop)
+	StaticBatch.merge(host6)
+	check(named.visibility_range_end == 0.0, "named piece left unculled")
+	check(backdrop.visibility_range_end == 0.0, "oversize backdrop left unculled")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

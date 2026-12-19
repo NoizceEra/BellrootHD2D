@@ -25,6 +25,22 @@ static func merge(parent: Node, first := 0) -> void:
 	for pieces: Array in buckets.values():
 		if pieces.size() > 1:
 			_join(parent, pieces)
+		else:
+			# Draw-call ratchet (foundry 22:00): a singleton bucket (one
+			# piece alone in its material/shadow/8 m cell) used to stay
+			# unculled forever, drawing at any distance on the mainland
+			# (incl. dense Orchard/Roots), in Lebellia/Cloudgrove and in
+			# streamed regions/rooms — while merged cells cull at 58 m.
+			# _is_static already guarantees the piece is an unnamed,
+			# opaque primitive under MAX_SIZE, so it is never a far
+			# backdrop; give it the merged-cell range in place. Position,
+			# shadow mode and visuals inside the range are unchanged.
+			# Merge calls are one-shot per build step (later calls slice
+			# from an offset past these children), so the range cannot
+			# block a later intended merge.
+			var piece := pieces[0] as MeshInstance3D
+			piece.visibility_range_end = 58.0
+			piece.visibility_range_end_margin = 6.0
 
 static func _is_static(node: Node) -> bool:
 	if not node is MeshInstance3D or node.get_script() != null or node.get_child_count() > 0:
