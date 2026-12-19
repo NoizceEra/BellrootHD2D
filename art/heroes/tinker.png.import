@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/tinker.png-55aa62d3b9bb884a5969b2d081895876.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

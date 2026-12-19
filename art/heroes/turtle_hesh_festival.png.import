@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/turtle_hesh_festival.png-dd5f7073b7860a3e6593
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

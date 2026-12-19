@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/npc_lebellia_skip.png-5528b3cd4b49618a803e729
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

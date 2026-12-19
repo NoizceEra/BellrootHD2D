@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/blades.png-f96f8670b45464ddcff9ecdb320a9891.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

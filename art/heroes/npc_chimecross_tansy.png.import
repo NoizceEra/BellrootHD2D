@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/npc_chimecross_tansy.png-0cb49208cf834fd0729e
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

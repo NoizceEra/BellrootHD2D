@@ -683,3 +683,31 @@ Basis-encodes 63 more sheets (one-time); reuse import caches.
 Next: heroes/citizen sheets Basis after portrait close-up check
 (249 MiB set, player-facing), wardrobe+species layers (304.7 MiB
 combined), arrival painted sheets, orchard texture census.
+
+## Wave 2026-12-19 08:45 — hero sprite sheets Basis Universal
+
+Ratchet first: holds (821 kit GLBs avg 43.1 KB/876 tris, 0 colour
+failures, 1378 total GLBs, 535 smoke files at wave start). Colour
+audit 70 kits/821 GLBs/0 failures; vertex-colour smoke extended to
+newest merged kits (willowmere_batch4, rimeshelf_batch5) 417->437/0.
+Weakest: draw calls, then texture memory — this wave took texture
+memory, the 07:45 queue item gated on a portrait close-up check.
+
+Profile: 85 hero sheets (art/heroes, all 1200x640) imported lossless,
+resident 249.0 MiB set-wide (2.93 MiB per sheet). Shipped: Basis
+Universal (compress/mode=4) on all 85 imports. Resident 249.0 ->
+62.3 MiB set-wide (1 B/px transcoded DXT5/ETC2); stored .ctex
+8.16 MB vs 9.75 MB source PNG, so web download shrinks too.
+Portrait close-up check (decompressed vs source): archer lit MAE
+5.24/255, fox_rowan 4.11, beetle_brindle 4.18; alpha>=0.5 mask
+differs on <=0.001% of pixels; archer frame side-by-side at 2x
+visually identical, colour intact (fix_alpha_border already on).
+Guards: new hero_texture_budget_smoke 99/0 (every sheet mode=4,
+sample resident <=1.01 B/px, full 1200x640 resolution); enemy 77/0,
+combat 110/0, weather 20/0, draw 338/0.
+
+Next: wardrobe+species layers Basis (underroot wardrobe 187.5 MiB +
+species layers 117.2 MiB; field/renaissance/heritage wardrobes are
+optional-pack sets, check pack path first), capital_pixel citizen
+sheets (250.0 MiB), orchard texture census, willowmere_batch5
+vertex-colour smoke extension.

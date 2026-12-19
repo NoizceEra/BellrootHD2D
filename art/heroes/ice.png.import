@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/ice.png-48f4cad3daf1c0ef193b1b8b4b8a39d1.ctex
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/npc_underroot_vale.png-f70f6c91463053534b29e5
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

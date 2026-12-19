@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/turtle_bracken.png-15bd6dcd19f73065b15c633d85
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
