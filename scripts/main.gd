@@ -122,6 +122,11 @@ func _ready() -> void:
 	_scenery()
 	startup_stages["scenery_registration"]=Time.get_ticks_usec()-startup_at
 	_actors()
+	# QA 2026-12-19: Interiors/scenery/actor-phase pieces arrive after
+	# the StaticBatch.merge above; cull-only (nothing removed, held
+	# references stay valid) so small unnamed primitives range-cull
+	# at 58 m like merged cells instead of drawing at any distance.
+	StaticBatch.cull_unmerged(self, static_from)
 	world_stream.update(player.position,true)
 	startup_stages["initial_patches"]=Time.get_ticks_usec()-startup_at
 	_particles()

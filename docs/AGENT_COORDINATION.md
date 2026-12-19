@@ -894,3 +894,16 @@ create no seat. Offline member gets no chat (no backlog) and no rewards
 (live-peer routing + proximity/recency gates unchanged). Server 335/0/2skip.
 Next multiplayer: party kick + invite decline, chat duplicate suppression;
 two-browser after Vercel quota.
+
+## QA cull-unmerged 2026-12-19 (ember/qa-cull-unmerged-20261219)
+Combined re-measure (#294/#297/#301 in): census far-unculled split by
+mesh class/size/parent showed 224 unnamed small primitives @world
+(shader/transparent/non-uniform or post-merge Interiors phase) drawing
+at any distance. StaticBatch.cull_unmerged ranges them 58+6 in place
+(nothing removed, held refs valid; named/meta/oversized untouched),
+called from merge() and in main after _actors. Census >82m drawn:
+orchard 374->150, roots 426->202, fogwood 387->163; in-frustum
+surfaces unchanged (194/185/99). Emissive-collapse audit: 0 groups
+(emission is scalar x albedo in all 1234 GLBs) — no-op, dropped.
+Next QA: far Label3D 82-85/spot, @group sphere/torus 23, kit-landmark
+cell join.

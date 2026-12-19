@@ -163,7 +163,26 @@ func _run() -> void:
 		if dist > 82.0:
 			# Unculled far geometry: GPU frustum-culls most of it, but it
 			# still costs CPU culling + shadow-pass tests every frame.
+			# Split by mesh class + world-AABB diagonal (QA 2026-12-19):
+			# "(world root) MeshInstance3D" alone cannot tell a ground
+			# plane (must stay) from a 1 m prop piece (should cull).
 			var far_fam := _family(gi, world) + " [" + gi.get_class() + "]"
+			if gi_mesh != null:
+				var diag := (gi.global_transform * gi.get_aabb()).size.length()
+				var bucket := "<2m" if diag < 2.0 else ("2-14m" if diag < 14.0 else ">14m")
+				far_fam += ":" + gi_mesh.get_class() + " " + bucket
+				# Why StaticBatch left it: direct world child vs unnamed
+				# group child, and the findable flags _is_static rejects.
+				var parent := gi.get_parent()
+				far_fam += " @world" if parent == world else " @group"
+				if not str(gi.name).begins_with("@"):
+					far_fam += " named"
+				if not gi.get_meta_list().is_empty():
+					far_fam += " meta"
+				if not gi.get_groups().is_empty():
+					far_fam += " grouped"
+				if gi.get_child_count() > 0:
+					far_fam += " kids"
 			by_family_far[far_fam] = int(by_family_far.get(far_fam, 0)) + surf
 		if cam != null and _aabb_in_frustum(frustum, gi.global_transform * gi.get_aabb()):
 			in_frustum += 1

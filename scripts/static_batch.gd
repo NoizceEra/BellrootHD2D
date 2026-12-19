@@ -209,6 +209,35 @@ static func merge(parent: Node, first := 0) -> void:
 			var piece := pieces[0] as MeshInstance3D
 			piece.visibility_range_end = 58.0
 			piece.visibility_range_end_margin = 6.0
+	cull_unmerged(parent, first)
+
+## Cull-only pass for pieces merge() must not touch (QA 2026-12-19
+## census: 224 unnamed small primitives sat far-unculled at the orchard
+## spot — shader/transparent/normal-mapped materials, non-uniform
+## scale, or pieces built after the merge call, e.g. Interiors).
+## Range-culling is material- and scale-agnostic and removes nothing,
+## so held references stay valid and a moved piece still culls by its
+## live distance. Same findable guards as _is_static (unnamed, no
+## script/groups/meta/children) plus PrimitiveMesh under MAX_SIZE, so
+## named landmarks, ground slabs and far backdrops keep their range.
+static func cull_unmerged(parent: Node, first := 0) -> void:
+	for child in parent.get_children().slice(first):
+		if not child is MeshInstance3D or child.get_script() != null or child.get_child_count() > 0:
+			continue
+		var piece := child as MeshInstance3D
+		if not str(piece.name).begins_with("@") or not piece.get_groups().is_empty() \
+				or not piece.get_meta_list().is_empty():
+			continue
+		if not piece.visible or piece.visibility_range_end > 0.0:
+			continue
+		var mesh := piece.mesh as PrimitiveMesh
+		if mesh == null:
+			continue
+		var diag := (mesh.get_aabb().size * piece.scale.abs()).length()
+		if diag >= MAX_SIZE:
+			continue
+		piece.visibility_range_end = 58.0
+		piece.visibility_range_end_margin = 6.0
 
 static func _is_static(node: Node) -> bool:
 	if not node is MeshInstance3D or node.get_script() != null or node.get_child_count() > 0:
