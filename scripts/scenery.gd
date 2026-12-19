@@ -1631,6 +1631,7 @@ func _storm() -> void:
 	_stormcrown_batch6()
 	_stormcrown_batch7()
 	_stormcrown_batch8()
+	_stormcrown_batch9()
 
 ## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
 ## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
@@ -1895,6 +1896,39 @@ func _stormcrown_batch8() -> void:
 	for row in STORMCROWN_BATCH8_PLAN:
 		var at := Vector3(row[1], 0, row[2])
 		landmark("stormcrown_batch8/" + row[0], at, row[3], row[4], row[5])
+		_remember(at)
+
+## Storm Crown batch 9 kit (art/models/stormcrown_batch9,
+## docs/STORMCROWN_BATCH9.md): lean thunder-toll reply dressing.
+## Mirror post + rainbow archlet + moss-bell ladder far north
+## (z=-50), owl scroll rack + ring-of-ears wreath north-mid,
+## frog dew stand, turtle tea stone, fox map table mid-north,
+## token tray centre, salamander brazier + chalk easel mid-south,
+## Chorling blanket nest south. Region saturated: spacing vs
+## batch2-8 rows >=2.4m (rimeshelf b6 precedent), authored
+## keep-clear radii unchanged, roads clear (placement smoke).
+## Colliders landmarks only; Chorling nest open and uncaged;
+## kit landmarks cull 58m/shadow-off in landmark(), no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none)].
+const STORMCROWN_BATCH9_PLAN := [
+	["lantern_reply_mirror_post", 89.0, -50.0, 1.15, 0.0, 0.9],
+	["dawn_rainbow_ribbon_archlet", 96.5, -50.0, 1.15, 0.0, 0.0],
+	["moss_bell_reply_chime_ladder", 106.5, -50.0, 1.15, 0.0, 0.9],
+	["owl_reply_scroll_rack", 98.5, -29.0, 1.15, 0.1, 0.0],
+	["ring_of_ears_answer_token_wreath_post", 105.5, -29.0, 1.15, -0.1, 0.9],
+	["frog_dawn_dew_cup_stand", 90.0, -27.0, 1.15, 0.1, 0.0],
+	["turtle_sunrise_tea_stone", 96.0, -23.5, 1.15, 0.0, 0.0],
+	["fox_dawn_map_table", 102.0, -21.5, 1.15, -0.1, 0.0],
+	["thunder_toll_token_tray_table", 96.0, -7.5, 1.15, 0.0, 0.0],
+	["salamander_ember_keeper_brazier", 98.0, 9.5, 1.15, 0.1, 0.0],
+	["chalk_hand_dawn_notice_easel", 96.0, 17.5, 1.15, -0.1, 0.0],
+	["chorling_dawn_blanket_nest", 94.0, 28.0, 1.15, 0.0, 0.0],
+]
+
+func _stormcrown_batch9() -> void:
+	for row in STORMCROWN_BATCH9_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		landmark("stormcrown_batch9/" + row[0], at, row[3], row[4], row[5])
 		_remember(at)
 
 ## Parched gardens around the tower, waiting for rain.

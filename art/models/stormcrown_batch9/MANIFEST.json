@@ -1,0 +1,259 @@
+{
+  "kit": "stormcrown_batch9",
+  "generator": "tools/build_stormcrown_batch9.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "lantern_reply_mirror_post",
+      "tris": 678,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.331,
+        2.238,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 66396,
+      "description": "Lantern reply mirror post: brass-ringed dawn mirror on a tall post with three lit lanterns answering below",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "thunder_toll_token_tray_table",
+      "tris": 476,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.504,
+        0.98,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.211,
+        0.0,
+        -0.95
+      ],
+      "bytes": 46000,
+      "description": "Thunder toll token tray table: brass tray of plain toll tokens and a blank ledger block, lit lanterns",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "dawn_rainbow_ribbon_archlet",
+      "tris": 852,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.541,
+        2.236,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 81520,
+      "description": "Dawn rainbow ribbon archlet: five ribbon bands arcing between two posts with bunting and lit lanterns",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "chorling_dawn_blanket_nest",
+      "tris": 560,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.373,
+        1.298,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 55480,
+      "description": "Chorling dawn blanket nest: folded blankets on a broad open stump with warm song-light resting open (never caged, no door, no bars, no roof), lit lanterns",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "owl_reply_scroll_rack",
+      "tris": 920,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.426,
+        1.7,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.211,
+        0.0,
+        -0.95
+      ],
+      "bytes": 88872,
+      "description": "Owl reply scroll rack: round owl keeper beside a rack of blank tied reply scrolls, whisper chain night watch, lit lantern",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "frog_dawn_dew_cup_stand",
+      "tris": 654,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.513,
+        1.405,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 68360,
+      "description": "Frog dawn dew cup stand: round frog by a post of ceramic dew cups over a dawn puddle, whisper chain first voice, lit lantern",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "turtle_sunrise_tea_stone",
+      "tris": 622,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.44,
+        0.948,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 62800,
+      "description": "Turtle sunrise tea stone: turtle come to a flat stone set with teapot and cups at sunrise, whisper chain steady link, lit lantern",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "fox_dawn_map_table",
+      "tris": 544,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.703,
+        1.16,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 57036,
+      "description": "Fox dawn map table: round fox at a sloped table with a blank map and plain route pins, whisper chain runner, lit lantern",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "salamander_ember_keeper_brazier",
+      "tris": 700,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.636,
+        1.15,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 73224,
+      "description": "Salamander ember keeper brazier: orange salamander tending a copper ember brazier with little flames, whisper chain warm link, lit lantern",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "moss_bell_reply_chime_ladder",
+      "tris": 1036,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.373,
+        2.052,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 104632,
+      "description": "Moss bell reply chime ladder: ladder of eight moss-wrapped quiet bells in reply pairs (Quiet Chorus), lit lantern",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "chalk_hand_dawn_notice_easel",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.398,
+        1.784,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 42768,
+      "description": "Chalk hand dawn notice easel: slate notice easel bearing one chalk hand with a chalk box beside it (Hollow Hand mark), lit lantern",
+      "kit": "stormcrown_batch9"
+    },
+    {
+      "id": "ring_of_ears_answer_token_wreath_post",
+      "tris": 754,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch9Vertex"
+      ],
+      "size_m": [
+        2.348,
+        2.162,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 71276,
+      "description": "Ring-of-ears answer token wreath post: standing seal wreath of eight small ears with hanging answer tokens (Court of Listeners mark only), lit lantern",
+      "kit": "stormcrown_batch9"
+    }
+  ]
+}
