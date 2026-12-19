@@ -150,7 +150,26 @@ static func prompt(game:Node)->String:
 static func interact(game:Node)->bool:
 	var i:=nearby(game)
 	if i>=0:
-		game.say(WARDS[i][3]+": "+WARDS[i][6])
+		var line:String=WARDS[i][3]+": "+WARDS[i][6]
+		# Chapter III depth: first talk records the resident's oral
+		# history, later talks carry after-gated ward errands
+		# (ch3_lebellia_depth). Solo only; shared sessions keep
+		# presentation-only speech, mirroring game.ch45_talk_line.
+		var shared:Variant=game.get("shared_presence")
+		if not (is_instance_valid(shared) and (shared.connected or shared.connecting or shared.home_active())):
+			var depth=preload("res://scripts/ch3_lebellia_depth.gd")
+			var before:Dictionary=game.flags.duplicate(true)
+			var result:Dictionary=depth.converse(game.flags,str(WARDS[i][0]))
+			if result.changed:
+				if not game.save_game():
+					game.flags=before
+					game.hud.toast("The conversation could not be saved.")
+				else:
+					if result.testimony:
+						game.sfx.play("quest")
+						game.hud.toast("An oral history was recorded in your journal")
+					if str(result.line)!="":line+="\n\n"+str(result.line)
+		game.say(line)
 		return true
 	i=notice_nearby(game)
 	if i<0:return false
