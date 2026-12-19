@@ -3462,6 +3462,11 @@ func _heritage_marker(id: String) -> Node3D:
 	stone.roughness = 1.0
 	plinth.material_override = stone
 	plinth.position.y = 0.18
+	# Opt 2026-12-19: heritage marker pieces drew map-wide (meta holder
+	# is exempt from cull_unmerged; census far-unculled prism+cylinder
+	# 2-4/spot). 58+6 like placement cull; caption already LabelCull'd.
+	plinth.visibility_range_end = 58.0
+	plinth.visibility_range_end_margin = 6.0
 	root.add_child(plinth)
 	var sigil := MeshInstance3D.new()
 	var shape := PrismMesh.new()
@@ -3474,6 +3479,8 @@ func _heritage_marker(id: String) -> Node3D:
 	gem.emission_energy_multiplier = 0.3
 	sigil.material_override = gem
 	sigil.position.y = 0.85
+	sigil.visibility_range_end = 58.0
+	sigil.visibility_range_end_margin = 6.0
 	root.add_child(sigil)
 	var glow := OmniLight3D.new()
 	glow.light_color = data.color
@@ -3525,6 +3532,8 @@ func _heritage_marker(id: String) -> Node3D:
 		finish.albedo_color = data.color if phase != 0 else Color("6b9951")
 		finish.roughness = 0.75
 		ornament.material_override = finish
+		ornament.visibility_range_end = 58.0
+		ornament.visibility_range_end_margin = 6.0
 		group.add_child(ornament)
 		group.visible = false
 		additions.append(group)

@@ -649,6 +649,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems ~79%/120%",
    "metrics": "749 kit GLBs avg 44.0KB/894 tris, 1306 total GLBs, 494 smoke files, colour 0, placement 100%, overall ~97%/120%",
    "wave": "dev/ch3-ch4-third-asks-w13"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Opt 04:45 resident actor + heritage marker cull: creation-site 58+6 for Gardener/LocalResident/Merchant sprites and heritage plinth/sigil/ornaments (named/meta-holder pieces cull_unmerged exempts). Far-unculled >82m drawn orchard 11->7, roots 19->12, fogwood 14->6 (remaining >14m ground/backdrop slabs +1 chorling); 58-82m drawn 66->59/114->104/174->169. Colour audit 64 kits/749 GLBs/0 failures, vertex smoke 377/0 incl. willowmere_batch3+stormcrown_batch5, draw smoke 338/0. Orchard --shot 799 draws/429,736 prims texMB 409, roots 1034/543,762 texMB 282; draw maxima ratcheted 814->799 and 1045->1034. Regression note: shot prims exceed 02:45 maxima from kit placements merged since (batch4/willowmere_batch3/stormcrown_batch5), not this slice (census in-frustum prims identical before/after); prim maxima left unraised.",
+   "lowest_dimension": "draw calls (orchard 799/roots 1034 vs 400 desktop budget), then texture memory 282-409MB, then systems",
+   "metrics": "ratchet holds, 749 kit avg 44.0KB/894 tris, 1306 GLBs, colour 0, 490 smoke files",
+   "wave": "opt/wave-0445 (colour+optimization)"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -661,11 +668,11 @@
   "fogwood_draw_calls_max": 468,
   "fogwood_prims_max": 153784,
   "interior_coverage_pct_min": 100,
-  "orchard_draw_calls_max": 814,
+  "orchard_draw_calls_max": 799,
   "orchard_prims_max": 396466,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
-  "roots_draw_calls_max": 1045,
+  "roots_draw_calls_max": 1034,
   "roots_prims_max": 508412,
   "scenes_pct_min": 79
  },

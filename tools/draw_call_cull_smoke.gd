@@ -627,5 +627,22 @@ func _init() -> void:
 	check(vistas_src.contains("base.visibility_range_end = 58.0"),
 		"WayfinderStone ranges at creation")
 
+	# Resident actor + heritage marker cull (opt 2026-12-19 04:45):
+	# census far-unculled was Gardener 1-3 + LocalResident 1-3 +
+	# heritage prism/cylinder 2-4 per spot; named/meta-holder pieces
+	# are exempt from cull_unmerged, so creation sites range 58+6.
+	for resident_src in ["hamlet_gardens", "hinterland_waystations",
+			"hinterland_merchants"]:
+		var src := FileAccess.get_file_as_string(
+			"res://scripts/" + resident_src + ".gd")
+		check(src.contains("visibility_range_end=58.0"),
+			resident_src + " resident sprite ranges at creation")
+	check(glyph_src.contains("plinth.visibility_range_end = 58.0"),
+		"heritage plinth ranges at creation")
+	check(glyph_src.contains("sigil.visibility_range_end = 58.0"),
+		"heritage sigil ranges at creation")
+	check(glyph_src.contains("ornament.visibility_range_end = 58.0"),
+		"heritage ornaments range at creation")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

@@ -1075,3 +1075,16 @@ no bug found, tools-only. Ratchet holds: 749 kit avg 44.0KB/894,
 Next cover: other-ArrayMesh in-frustum family (37 inst/62 surfaces
 orchard), fold hinterland residents into chain-integrity smoke,
 resident actor sprite range (opt), MP two-browser after [deploy].
+
+## Opt resident/heritage cull 2026-12-19 (opt/wave-0445)
+Colour+optimization lane. Census far-unculled >82 m: Gardener 1-3 +
+LocalResident 1-3 + heritage-marker prism/cylinder 2-4 per spot
+(named/meta-holder pieces cull_unmerged exempts). Creation-site 58+6
+for Gardener/LocalResident/Merchant sprites + heritage
+plinth/sigil/ornaments. >82 m drawn orchard 11->7, roots 19->12,
+fogwood 14->6 (remaining: >14 m ground/backdrop slabs +1 chorling).
+Colour audit 64 kits/749 GLBs/0, vertex smoke 377/0 incl.
+willowmere_batch3/stormcrown_batch5, draw smoke 338/0. Orchard shot
+799 draws (ledger max 814->799), roots 1034 (1045->1034); prims above
+02:45 maxima from placements merged since, noted, maxima unraised.
+Next opt: texture memory, capital/cloudgrove citizen sprites.

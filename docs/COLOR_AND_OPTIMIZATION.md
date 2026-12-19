@@ -559,3 +559,36 @@ Guards: draw_call_cull_smoke 332/0 (+10 sprite/marker checks).
 Next: resident actor sprites (Gardener/LocalResident/Merchant 1-3 far
 each, named — needs actor-range profile), >14 m slabs (ground/backdrop,
 verify each), texture memory 282-409 MB still the load driver.
+
+## Wave 2026-12-19 04:45 — resident actor + heritage marker cull
+
+Ratchet first: holds (749 kit GLBs avg 44.0 KB/894 tris after rebase
+over #359-#361, 0 colour failures, 1306 total GLBs, 490 smoke files).
+Colour audit 64 kits/749 GLBs/0 failures; vertex-colour smoke extended
+to newest kits (willowmere_batch3, stormcrown_batch5) 377/0; orchard
+`--shot` saturated, stall/gatherables coloured in game. Weakest: draw
+calls.
+
+Profile: far-unculled >82 m was Gardener 1/2/3 + LocalResident 1/1/3
+(orchard/roots/fogwood) + heritage-marker prism/cylinder 2/4/2 under a
+meta holder — named/meta pieces cull_unmerged deliberately exempts, so
+creation sites set the range (murmur/WayfinderStone pattern). Shipped:
+58+6 at creation for Gardener (hamlet_gardens), LocalResident
+(hinterland_waystations), Merchant (hinterland_merchants, same class),
+and heritage plinth/sigil/ornaments (game.gd; caption already
+LabelCull'd). After: >82 m drawn orchard 11->7, roots 19->12, fogwood
+14->6 — remaining far surfaces are only >14 m ground/backdrop slabs
+(+1 chorling companion at roots); 58-82 m drawn 66->59/114->104/
+174->169. `--shot` (Compatibility, xvfb): orchard draws 799 prims
+429,736 texMB 409, roots draws 1034 prims 543,762 texMB 282. Ledger
+draw maxima ratcheted orchard 814->799, roots 1045->1034. Regression
+note: shot prims exceed 02:45 maxima (396,466/508,412) from kit
+placements merged since (batch4/willowmere_batch3/stormcrown_batch5),
+not this slice (census in-frustum prims identical before/after);
+prim maxima left unraised. Guards: draw_call_cull_smoke 338/0 (+6
+creation-site checks).
+
+Next: texture memory 282-409 MB still the load driver; named citizen
+sprites in capital/cloudgrove families (same creation-site pattern,
+verify interior/sky semantics first); >14 m slabs are ground/backdrop
+by design.
