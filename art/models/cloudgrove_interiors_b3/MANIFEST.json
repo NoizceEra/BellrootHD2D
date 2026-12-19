@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors_b3",
+  "generator": "tools/build_cloudgrove_interiors_b3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "dewdrift_dew_funnel_rack",
+      "tris": 588,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.16,
+        2.031,
+        1.342
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.013,
+        -0.44
+      ],
+      "bytes": 26496,
+      "description": "Suspended glass dew-collector funnels dripping into catch jars (dewdrift)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "dewdrift_mist_pump_bench",
+      "tris": 602,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.007,
+        1.782,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 27636,
+      "description": "Brass mist pump bench with nozzle pipe and dew jars (dewdrift)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "cloudbell_tuning_fork_rack",
+      "tris": 876,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.134,
+        1.342
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.44
+      ],
+      "bytes": 42232,
+      "description": "Graduated tuning fork rack under reference hand bells (cloudbell)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "cloudbell_rope_winch",
+      "tris": 600,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.176,
+        2.155,
+        1.519
+      ],
+      "aabb_min_godot": [
+        -0.997,
+        -0.015,
+        -0.625
+      ],
+      "bytes": 26524,
+      "description": "Bell-rope coil winch with crank and signal bell (cloudbell)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "skyhall_council_perch_arc",
+      "tris": 632,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.362,
+        2.075,
+        1.337
+      ],
+      "aabb_min_godot": [
+        -1.17,
+        0.0,
+        -0.59
+      ],
+      "bytes": 31748,
+      "description": "Arc of five council perches with feather standards (throne)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "skyhall_sky_chart_easel",
+      "tris": 442,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        1.789,
+        2.073,
+        1.362
+      ],
+      "aabb_min_godot": [
+        -0.895,
+        -0.015,
+        -0.398
+      ],
+      "bytes": 22560,
+      "description": "Blank sky-chart easel with star beads, lens ring and kite pennant (throne)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "driftglass_shard_cabinet",
+      "tris": 582,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.12,
+        2.07,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -1.06,
+        0.0,
+        -0.4
+      ],
+      "bytes": 25488,
+      "description": "Pigeonhole cabinet of blank route-shards (driftglass)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "driftglass_ledger_sorting_desk",
+      "tris": 488,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.054,
+        1.324,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.054,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 21848,
+      "description": "Shipping ledger sorting desk with shard tray and blue ink (driftglass)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "moonweave_blue_ink_desk",
+      "tris": 624,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.154,
+        1.384,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.154,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 27508,
+      "description": "Blue-ink writing desk with blank crossing sheet and ledgers (moonweave_reading)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "moonweave_crossing_ledger_stand",
+      "tris": 300,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        1.6,
+        1.905,
+        1.434
+      ],
+      "aabb_min_godot": [
+        -0.8,
+        0.0,
+        -0.6
+      ],
+      "bytes": 14752,
+      "description": "Crossing ledger stand, open blank pages under a moon bell (moonweave_reading)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "silverwind_herb_press_table",
+      "tris": 532,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        2.034,
+        1.762,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.034,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 24700,
+      "description": "Herb press table with pressed sheets and seed jars (silverwind_herbarium)",
+      "kit": "cloudgrove_interiors_b3"
+    },
+    {
+      "id": "silverwind_seed_journal_desk",
+      "tris": 770,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB3Vertex"
+      ],
+      "size_m": [
+        1.95,
+        2.016,
+        1.643
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.533
+      ],
+      "bytes": 34368,
+      "description": "Seed journal desk under suspended root baskets (silverwind_herbarium)",
+      "kit": "cloudgrove_interiors_b3"
+    }
+  ]
+}
