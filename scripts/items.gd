@@ -724,6 +724,19 @@ const QUESTS := {
 		"ask": "The spare leaves are bound with room for every cloud that corrects me. Five Mist Drops to mix a gentle ink for the lines that held — the rest stays pencil, the kettle stays on, and the chart table glows under its lamp."},
 	"kell_bench_by_the_door": {"giver": "kell", "name": "A Bench by the Listening Door", "kind": "bring", "target": "feather", "count": 5, "after": ["kell_two_readings"], "coins": 390, "xp": 610, "reward": {"tonic": 3},
 		"ask": "Both readings sit on the same page, and the instruments hum along without quarrelling. Five Gale Feathers to cushion a bench by the listening door — visitors can sit a while, hear tremor or stillness, and head home by lantern light."},
+	# Chimecross commons first asks, second five: hopper/ledger/reed/
+	# copper/fern complete the #249 oral-history commons. Care first;
+	# Chorlings choose, roads stay walked, nothing old is settled here.
+	"hopper_ribbon_waystone": {"giver": "hopper", "name": "The Walk Back Is Free", "kind": "bring", "target": "feather", "count": 5, "coins": 90, "xp": 210, "reward": {"tonic": 1},
+		"ask": "I charge for the hop out and never for the walk back, because a road you have walked once is yours to keep. Five Gale Feathers to tie fresh ribbons at the waystones I have stood beside, and the last one keeps its small lamp burning so nobody arrives home in the dark."},
+	"ledger_ribbon_latch": {"giver": "ledger", "name": "Exactly As You Left It", "kind": "bring", "target": "bark", "count": 5, "coins": 95, "xp": 220, "reward": {"stew": 1},
+		"ask": "Your pack is for the road, Bellkeeper, and your chest stays exactly as you left it, down to the ribbon on the latch. Five Rootbark to mend the chest shelves before spring, because coming home should feel like being expected, and I keep a lamp in the window for whoever promised to return."},
+	"reed_quiet_sitting": {"giver": "reed-tamer", "name": "Trust, Offered Not Taken", "kind": "bring", "target": "mist", "count": 5, "coins": 85, "xp": 200, "reward": {"potion_blue": 2},
+		"ask": "A Chorling will not follow a whistle it does not know, and the choosing always belongs to the Chorling. Five Mist Drops to keep the dewberry bowls fresh by the quiet sitting place, where patience helps most of all and the ones who wander off are wished well under the evening stars and warm lantern light."},
+	"copper_both_things": {"giver": "market-runner", "name": "Twice Across the Square", "kind": "bring", "target": "spark", "count": 5, "coins": 80, "xp": 190, "reward": {"potion_red": 2},
+		"ask": "Bramble sends me across the square twice for every note he writes, and I have memorised which neighbours need the message read aloud and which need it folded small. Five Drumsparks to keep the market braziers kind through the last run of the day, which ends at home, where supper is warm."},
+	"fern_roots_stay": {"giver": "street-gardener", "name": "Mend the Wall, Keep the Roots", "kind": "bring", "target": "pith", "count": 5, "coins": 90, "xp": 210, "reward": {"stew": 2},
+		"ask": "Some roots push through the wall stones, and I mend the wall and let the roots stay, because they were here first and pay their rent in shade. Five Ember Pith to warm the lane lamps while I tuck herb seedlings into the mortar gaps, and by evening the whole lane smells green and warm in the lantern light."},
 }
 
 ## The board offers these in turn, forever.

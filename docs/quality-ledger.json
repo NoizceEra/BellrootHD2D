@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45948,
   "kit_avg_tris_max": 910,
   "kit_glb_count_min": 677,
-  "smoke_file_count_min": 447,
+  "smoke_file_count_min": 448,
   "total_glb_count_min": 1234
  },
  "budgets": {
@@ -403,7 +403,8 @@
    "wave": "opt/wave-0045",
    "improved": "Draw calls (weakest): sun shadow range 50->36m (fixed camera shows no ground past ~30m; casters 36-50m only fed PSSM splits) + enemy sprite/plate desktop range cull 58/40 (was Lite-only, 139+139 far-unculled at roots; Lite 40/30 kept, sprite grounding shadow kept). Census tool now attributes shadow casters <50m by family (orchard 762 surfaces, StaticBatch ArrayMesh 261 top). StaticBatch CELL 16m tested and rejected (draws 1106->1111). Guards: draw_call_cull_smoke +3 checks (262/0), census named guards main/enemy.",
    "lowest_dimension": "draw calls (roots 1162/orchard 1000/fogwood 468 vs 400 budget), then systems ~72%/120%, placement 100%",
-   "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures (57 kits), 1219 total GLBs, 445 smoke files; --shot orchard draws 1106->1000 prims 417206->397210, roots 1305->1162 prims 542070->522494, texMB unchanged 409/282"  },
+   "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures (57 kits), 1219 total GLBs, 445 smoke files; --shot orchard draws 1106->1000 prims 417206->397210, roots 1305->1162 prims 542070->522494, texMB unchanged 409/282"
+  },
   {
    "date": "2026-12-19",
    "improved": "Lebellia civic interiors b4: 12 lean props (avg 23.4KB/464 tris) built+placed, 4 keeper/inspect-text props each in lebellia_hearth/lebellia_guildhall/lebellia_archive (zero bespoke GLBs before); placement 677/677 (100%), Inside 83/83, smoke lebellia_civic_b4 458/0, selftest 609/0, 0 SCRIPT ERRORs.",
@@ -417,8 +418,14 @@
    "lowest_dimension": "draw calls (roots/orchard/fogwood vs 400 budget; combined re-measure with #294/#297 owed), then systems ~72%/120% est., placement 100%",
    "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures, 1222 total GLBs, 446 smoke files, ratchet holds",
    "wave": "ember/qa-roots-orchard-profile-20261219"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Systems depth: Chimecross commons first quests, second five hopper_ribbon_waystone/ledger_ribbon_latch/reed_quiet_sitting/copper_both_things/fern_roots_stay (items.gd only, existing targets/rewards, no save/mystery; smoke chimecross_commons_quest2 262/0, selftest 609/0). All ten #249 oral-history commons now quested; sky academy/chronicler/Skyguard first quests remain.",
+   "lowest_dimension": "draw calls (roots 1290/orchard 1085/fogwood 468 vs 400 budget), then systems ~72%/120% est., then placement 100%",
+   "metrics": "677 kit GLBs, 1234 total GLBs, 448 smoke files, placement 100%, ratchet holds",
+   "wave": "ember/story chimecross-commons-quests-2 00:30"
   }
-
  ],
  "main_at_seed": "cba07ca",
  "manual": {
