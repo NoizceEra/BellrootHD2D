@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45792,
   "kit_avg_tris_max": 907,
   "kit_glb_count_min": 701,
-  "smoke_file_count_min": 464,
+  "smoke_file_count_min": 465,
   "total_glb_count_min": 1258
  },
  "budgets": {
@@ -523,6 +523,13 @@
    "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then systems, placement 100%",
    "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, ratchet holds",
    "wave": "opt/wave-0245"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "MMORPG/social: proximity emotes (/wave /bow /cheer /clap /laugh /dance /sit /thank, optional nearby target) \u2014 server allowlist with server-authored verbs, 22u delivery, mute/block silent filter, shared chat cooldown+dedupe, never in history, emotes_v1 feature. Node emote 5/5, emote smoke 10/0, whisper 18/0, party_invite 31/0, m32_social_ui PASS, check-only clean. No protocol/save break (additive msg/event types).",
+   "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared ~27%/120%, placement 100%",
+   "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 465 smoke files, ratchet holds",
+   "wave": "mp/social-proximity-wave5"
   }
  ],
  "main_at_seed": "cba07ca",

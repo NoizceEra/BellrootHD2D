@@ -14,6 +14,8 @@ const ProgressUI := preload("res://scripts/world_progression_ui.gd")
 const BellUI := preload("res://scripts/world_bell_ui.gd")
 const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
+## Proximity emotes (server allowlist in world_social.js EMOTES; keep in sync).
+const EMOTE_COMMANDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
 ## Baked production world endpoint (free Render service bellroot-coop-alpha).
 ## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
 ## --world-url=off (or env "off") disables shared presence entirely.
@@ -721,6 +723,22 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		_send({"type":"chat_report","target_id":target_id,"reason":parts[2]})
 		return
+	if message == "/emotes":
+		chat_ui.show_notice("Emotes (nearby players see them): /wave, /bow, /cheer, /clap, /laugh, /dance, /sit, /thank — add a name to aim one, e.g. /wave Fern")
+		return
+	var emote_parts: Array = message.trim_prefix("/").split(" ", false) if message.begins_with("/") else []
+	var emote_word: String = str(emote_parts[0]).to_lower() if not emote_parts.is_empty() else ""
+	if emote_word in EMOTE_COMMANDS:
+		var rest := message.substr(emote_word.length() + 1).strip_edges()
+		if rest.is_empty():
+			_send({"type":"emote","emote":emote_word})
+		else:
+			var target_id := _peer_id_for_name(rest)
+			if target_id.is_empty() or target_id == peer_id:
+				chat_ui.show_notice("Emote not sent — that nearby player was not found (or the name is ambiguous)")
+				return
+			_send({"type":"emote","emote":emote_word,"target_id":target_id})
+		return
 	_send({"type":"chat","channel":channel,"text":message})
 
 func _refresh_social_status() -> void:
@@ -833,7 +851,7 @@ func _attach_chat() -> void:
 	add_child(chat_ui)
 	chat_ui.submitted.connect(_submit_chat)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /w Name message, /r message, /invite Name, /accept, /leave, /mute Name, /report Name spam")
+	chat_ui.show_notice("Commands: /w Name message, /r message, /invite Name, /accept, /leave, /mute Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1547,6 +1565,13 @@ func _receive(data: Dictionary) -> void:
 				peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
 				if chat_ui != null and is_instance_valid(chat_ui):
 					chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), str(data.get("channel", "world")))
+		"emote":
+			peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var line := str(data.get("text", ""))
+				if not str(data.get("target_name", "")).is_empty():
+					line += " at " + str(data.get("target_name", ""))
+				chat_ui.add_message(str(data.get("name", "Adventurer")), line, "emote")
 		"player_join":
 			if data.get("player") is Dictionary:
 				_presence(data.player)
@@ -1606,8 +1631,8 @@ func _receive(data: Dictionary) -> void:
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
-				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable"]):
-					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now"}.get(code, "Message not sent: " + code))
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable"]):
+					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote"}.get(code, "Message not sent: " + code))
 				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable"]:
 					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member"}[code])
 				else:
