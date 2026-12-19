@@ -323,6 +323,13 @@ func _environment() -> void:
 	sun.light_energy = 0.8
 	sun.shadow_enabled = not Lite.on()
 	sun.directional_shadow_max_distance = 50.0
+	# Draw-call ratchet (2026-12-19): the engine default is 4 PSSM splits,
+	# so every shadow caster within 50 m redraws into up to four shadow
+	# maps — the roots profile (221 in-frustum surfaces vs 1437 runtime
+	# draws) is mostly shadow-split redraws. Two splits over a 50 m
+	# shadow range at fov 30 keeps near shadows crisp and halves that
+	# redraw; web stays orthogonal (one pass instead of two).
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if OS.has_feature("web"):  # one shadow pass instead of two
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)

@@ -8,6 +8,7 @@ extends SceneTree
 ## landmarks, kit props and environment props all cull at 58 m.
 ## Companion source census: tools/draw_call_census.py.
 const StaticBatch := preload("res://scripts/static_batch.gd")
+const WorldStream := preload("res://scripts/world_stream.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Willowmere := preload("res://scripts/willowmere.gd")
 const Fen := preload("res://scripts/willowmere_fen.gd")
@@ -193,6 +194,46 @@ func _init() -> void:
 			"mist shadow off")
 		check(batch.multimesh.instance_count == 16, "mist card count preserved")
 
+	# World-stream patches (draw ratchet 2026-12-19): flora/grove
+	# MultiMesh patches load at 58 m centre distance, unload at 82 m,
+	# and desktop had no range cull — loaded patches drew (groves into
+	# every shadow split) until 82 m. They now cull at 58 m + spread,
+	# margin 6, instance world positions and shadow mode unchanged.
+	var stream_host := Node3D.new()
+	get_root().add_child(stream_host)
+	var stream = WorldStream.new()
+	stream.setup(stream_host)
+	var patch_mesh := BoxMesh.new()
+	var patch_factory := func() -> Mesh: return patch_mesh
+	stream.register_patch(Vector3.ZERO, [
+		Transform3D(Basis.IDENTITY, Vector3(10, 0, 0)),
+		Transform3D(Basis.IDENTITY, Vector3(-6, 0, 8)),
+	], patch_factory, true)
+	stream.register_patch(Vector3(24, 0, 0), [
+		Transform3D(Basis.IDENTITY, Vector3(24, 0, 3)),
+	], patch_factory, false)
+	stream.update(Vector3.ZERO, true)
+	var patches := stream_host.find_children("*", "MultiMeshInstance3D", true, false)
+	check(patches.size() == 2, "stream patches built, got %d" % patches.size())
+	for node in patches:
+		var patch := node as MultiMeshInstance3D
+		if patch.position == Vector3.ZERO:
+			check(patch.visibility_range_end == 68.0,
+				"grove patch culls at 68 (58+10 spread), got %s" % patch.visibility_range_end)
+			check(patch.visibility_range_end_margin == 6.0, "grove patch fade margin 6")
+			check(patch.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				"grove patch keeps shadow-casting (no visual change up close)")
+			check(patch.multimesh.instance_count == 2, "grove patch instance count preserved")
+			# Instance world positions unchanged by construction (_make
+			# recentres transforms on the patch centre; untouched here).
+			# No buffer readback assert: headless dummy RS returns identity.
+		else:
+			check(patch.visibility_range_end == 61.0,
+				"flora patch culls at 61 (58+3 spread), got %s" % patch.visibility_range_end)
+			check(patch.visibility_range_end_margin == 6.0, "flora patch fade margin 6")
+			check(patch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				"flora patch keeps shadow-off")
+
 	# Census floor guard (tools/draw_call_census.py floors, asserted
 	# here because that file is owned by another wave): visibility
 	# assignments across scripts/ must stay >= 86 (83 + this wave's 3)
@@ -216,7 +257,7 @@ func _init() -> void:
 		for entry in dir.get_directories():
 			stack.append(dir_path + "/" + entry)
 	vis_sites -= 1  # static_batch.gd guard comparison, not an assignment
-	check(vis_sites >= 92, "census floor: visibility assignments >= 92, got %d" % vis_sites)
+	check(vis_sites >= 93, "census floor: visibility assignments >= 93, got %d" % vis_sites)
 	check(shadow_sites >= 112, "census floor: shadow-off sites >= 112, got %d" % shadow_sites)
 	# Merged prop GLBs (QA orchard/roots slice): fruit_tree's 75 mesh
 	# nodes join into one surface per material (7), geometry preserved
@@ -287,6 +328,15 @@ func _init() -> void:
 			scenic_surfaces += mi.mesh.get_surface_count()
 	check(scenic_surfaces <= 180,
 		"vista scenic surfaces total <= 180 (was ~700 raw nodes), got %d" % scenic_surfaces)
+
+	# Sun shadow splits (draw ratchet 2026-12-19): main.gd must pin
+	# 2-split PSSM explicitly; the engine default (4 splits) redraws
+	# every caster within 50 m into up to four shadow maps and was
+	# most of the roots spot's 1437 runtime draws.
+	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	check(main_src.contains("directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS"),
+		"sun pinned to 2-split PSSM shadow")
+	check(main_src.contains("SHADOW_ORTHOGONAL"), "web sun stays orthogonal")
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

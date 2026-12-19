@@ -67,8 +67,22 @@ func _make(index: int) -> void:
 	node.position=r.center
 	if not r.shadows:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Draw-call ratchet (2026-12-19): patches load at 58 m centre distance
+	# but only unload at 82 m (hysteresis), and desktop had no range cull
+	# at all — so a loaded patch kept drawing (groves also into every
+	# shadow split) until 82 m, flowers/shroom patches at 73-78 m costing
+	# 50k+ prims each in the roots/orchard profile. Cull at 58 m + patch
+	# spread like cloudgrove/lebellia patches: the nearest instance in
+	# the patch stays visible to the standard 58 m, far patches stop.
+	# Instance world positions unchanged. Lite keeps its tighter 52 m.
+	var spread:=0.0
+	for t in r.transforms:
+		spread=maxf(spread,Vector2(t.origin.x-r.center.x,t.origin.z-r.center.z).length())
 	if Lite.on() and node.get_aabb().size.length()<40.0:
 		node.visibility_range_end=52.0
+	else:
+		node.visibility_range_end=58.0+spread
+		node.visibility_range_end_margin=6.0
 	parent.add_child(node)
 	live[index]=node
 	loads+=1

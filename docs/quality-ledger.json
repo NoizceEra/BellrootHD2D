@@ -390,6 +390,13 @@
    "lowest_dimension": "draw calls (roots 1385/orchard 1233/fogwood 468 vs 400), then systems ~72%, placement 100%",
    "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures, 1219 total GLBs, 445 smoke files, ratchet holds",
    "wave": "foundry/rimeshelf-batch-3"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Draw-call ratchet: sun pinned SHADOW_PARALLEL_2_SPLITS (was engine-default 4 PSSM) + world-stream flora/grove patches range-culled 58+spread margin 6 (Lite 52m kept, positions unchanged). Same-build --shot roots 1437->1344 draws, orchard 1270->1150 (pre-scatter-collapse base; combined re-measure owed). draw_call_cull_smoke 259/0, census floor 92->93, selftest 609/0.",
+   "lowest_dimension": "draw calls (roots 1344/orchard 1150/fogwood 468 vs 400), then systems ~72%, placement 100%",
+   "metrics": "roots 1344 draws, orchard 1150 draws (same-build --shot), prims maxima kept from scatter-collapse (roots 594688/orchard 456262), ratchet holds",
+   "wave": "dev/drawcall-roots-0000"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -402,11 +409,11 @@
   "fogwood_draw_calls_max": 468,
   "fogwood_prims_max": 153784,
   "interior_coverage_pct_min": 100,
-  "orchard_draw_calls_max": 1233,
+  "orchard_draw_calls_max": 1150,
   "orchard_prims_max": 456262,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
-  "roots_draw_calls_max": 1385,
+  "roots_draw_calls_max": 1344,
   "roots_prims_max": 594688,
   "scenes_pct_min": 79
  },

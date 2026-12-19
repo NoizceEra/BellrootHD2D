@@ -23,7 +23,8 @@ culled in _prop: visibility 86 -> 90). QA Fogwood-profile wave
 (region_vistas scenic models joined + culled + shadow-off, the last
 raw multi-node GLB placer: visibility 90 -> 92, shadow-off
 106 -> 112; shadow floor had lagged actuals since the settlement
-fauna / vfx waves, now locked at measured).
+fauna / vfx waves, now locked at measured). Draw ratchet 2026-12-19
+(world_stream patches cull 58+spread on desktop: visibility 92 -> 93).
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -39,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 92,
+    "visibility_range_end_assignments": 93,
     "shadow_off_assignments": 112,
     "static_batch_merge_calls": 12,
 }
@@ -61,7 +62,10 @@ GUARDS = {
         "static func merged_prop_mesh",
     ],
     # _prop placements of joined GLBs range-cull like kit landmarks.
-    "scripts/main.gd": ["mi.visibility_range_end = 58.0"],
+    # Sun shadow splits (draw ratchet 2026-12-19): explicit 2-split PSSM,
+    # not the engine-default 4 — casters redraw per split.
+    "scripts/main.gd": ["mi.visibility_range_end = 58.0",
+                        "SHADOW_PARALLEL_2_SPLITS"],
     # Region vista scenic models (QA Fogwood profile): joined GLBs
     # cull + skip shadows instead of 36 raw multi-node instances.
     "scripts/region_vistas.gd": [
@@ -72,7 +76,11 @@ GUARDS = {
     "scripts/lebellia_environment.gd": ["visibility_range_end=58.0"],
     "scripts/underroot/story_kit_props.gd": ["visibility_range_end"],
     "scripts/cloudgrove_story_props.gd": ["visibility_range_end"],
-    "scripts/world_stream.gd": ["UNLOAD_RADIUS := 82.0", "LOAD_RADIUS := 58.0"],
+    # World-stream flora/grove patches (draw ratchet 2026-12-19): loaded
+    # patches cull at 58 m + spread instead of drawing until the 82 m
+    # unload radius on desktop.
+    "scripts/world_stream.gd": ["UNLOAD_RADIUS := 82.0", "LOAD_RADIUS := 58.0",
+                                "node.visibility_range_end=58.0+spread"],
     "scripts/region_stream.gd": ["visibility_range_end=52.0"],
     "scripts/lebellia_landmarks.gd": ["batch.visibility_range_end=75.0"],
     # Small-life clusters (opt 2026-12-18 21:45): local 12 m AABB batches.
