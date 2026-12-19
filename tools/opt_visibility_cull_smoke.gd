@@ -178,5 +178,85 @@ func _init() -> void:
 	check(flower_instances > 0 and flower_instances % 2 == 0, "flower stems+petals preserved: %d" % flower_instances)
 	check(cover_patches == 4, "ground-cover patches: %d" % cover_patches)
 	check(cover_instances >= 100, "ground-cover instances preserved: %d" % cover_instances)
+	# Unculled MultiMesh ratchet (placement 2026-12-19): Chimecross wall
+	# batches cast shadows and had NO range cull (drew + shadowed from
+	# anywhere); civic batches, cloudgrove life clusters likewise drew
+	# from anywhere. All now recentred + 58 m/spread culled.
+	var stub_src := GDScript.new()
+	stub_src.source_code = "extends Node3D\nvar mats := {}\nfunc _collider(at: Vector3, size: Vector3) -> StaticBody3D:\n\tvar b := StaticBody3D.new()\n\tb.position = at\n\tadd_child(b)\n\treturn b\n"
+	check(stub_src.reload() == OK, "wall world stub compiles")
+	var wall_world: Node3D = stub_src.new()
+	for key in ["stone", "cobble", "leaf", "wood", "window", "roof_blue"]:
+		wall_world.mats[key] = StandardMaterial3D.new()
+	root.add_child(wall_world)
+	preload("res://scripts/chimecross_walls.gd").build(wall_world)
+	var wall_batches := 0
+	var wall_instances := 0
+	for m in wall_world.find_children("Wall_*", "MultiMeshInstance3D", true, false):
+		wall_batches += 1
+		wall_instances += m.multimesh.instance_count
+		check(m.visibility_range_end >= 58.0, "wall batch culled " + str(m.name))
+		check(m.visibility_range_end_margin == 6.0, "wall batch margin " + str(m.name))
+		check(m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "wall batch still casts " + str(m.name))
+		check(m.position.is_equal_approx(Vector3(-8.3, 0, -1.2)), "wall batch recentred " + str(m.name))
+	check(wall_batches >= 5, "wall batches built: %d" % wall_batches)
+	check(wall_instances >= 100, "wall instances preserved: %d" % wall_instances)
+	var civic_batches := 0
+	for region in ["lebellia", "willowmere", "cloudgrove", "underroot"]:
+		var host := Node3D.new()
+		root.add_child(host)
+		var civic: Node3D = preload("res://scripts/regional_civic_dressing.gd").decorate(host, region, false)
+		check(civic != null, "civic built " + region)
+		if civic == null:
+			continue
+		for m in civic.find_children("Batch_*", "MultiMeshInstance3D", true, false):
+			civic_batches += 1
+			check(m.visibility_range_end >= 58.0, "civic batch culled %s %s" % [region, m.name])
+			check(m.visibility_range_end_margin == 6.0, "civic batch margin %s %s" % [region, m.name])
+			check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "civic shadow off %s %s" % [region, m.name])
+	check(civic_batches >= 20, "civic batches built: %d" % civic_batches)
+	var cg_host := Node3D.new()
+	root.add_child(cg_host)
+	var cg_life: Node3D = preload("res://scripts/cloudgrove_life_wave2.gd").attach(cg_host, Vector3(30, 0, -170), false)
+	check(cg_life != null, "cloudgrove life built")
+	var cg_clusters := 0
+	if cg_life != null:
+		for m in cg_life.find_children("Life_*", "MultiMeshInstance3D", true, false):
+			cg_clusters += 1
+			check(m.visibility_range_end >= 58.0, "cloudgrove life culled " + str(m.name))
+			check(m.visibility_range_end_margin == 6.0, "cloudgrove life margin " + str(m.name))
+			check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "cloudgrove life shadow off " + str(m.name))
+	check(cg_clusters >= 10, "cloudgrove life clusters built: %d" % cg_clusters)
+	# Pipeline lock: EVERY MultiMeshInstance3D creation site in scripts/
+	# must set visibility_range_end within the following 20 lines, so a
+	# new unculled (shadow or not) batch cannot silently regress this.
+	var sites := 0
+	var stack: Array[String] = ["res://scripts"]
+	while not stack.is_empty():
+		var dir_path: String = stack.pop_back()
+		var dir := DirAccess.open(dir_path)
+		if dir == null:
+			continue
+		dir.list_dir_begin()
+		var entry := dir.get_next()
+		while entry != "":
+			if dir.current_is_dir():
+				if not entry.begins_with("."):
+					stack.append(dir_path + "/" + entry)
+			elif entry.ends_with(".gd"):
+				var lines := FileAccess.get_file_as_string(dir_path + "/" + entry).split("\n")
+				for i in lines.size():
+					if "MultiMeshInstance3D.new" in lines[i]:
+						sites += 1
+						var culled := false
+						for j in range(i, mini(lines.size(), i + 21)):
+							if "visibility_range_end" in lines[j]:
+								culled = true
+								break
+						check(culled, "multimesh site culled %s:%d" % [entry, i + 1])
+			entry = dir.get_next()
+		dir.list_dir_end()
+	check(sites >= 19, "multimesh sites audited: %d" % sites)
+	print("unculled-multimesh lock: wall %d batches/%d inst, civic %d, cg-life %d, sites %d" % [wall_batches, wall_instances, civic_batches, cg_clusters, sites])
 	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)

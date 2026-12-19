@@ -112,6 +112,14 @@ static func _flush(world: Node, batches: Dictionary) -> void:
 	var cube := BoxMesh.new()
 	cube.size = Vector3.ONE
 	# One MultiMesh per material, so the detail does not create hundreds of draw calls.
+	# Draw-call ratchet (placement 2026-12-19): these batches cast shadows
+	# (stone wall, kept) but sat at the origin with no range cull, so every
+	# material batch drew + entered every shadow split from anywhere in the
+	# world. Recentring on the wall bounds and culling at 58 m + spread
+	# (the lebellia/cloudgrove patch convention) keeps the nearest wall
+	# visible to the standard 58 m; instance world transforms unchanged.
+	var centre := Vector3(BOUNDS.get_center().x, 0.0, BOUNDS.get_center().y)
+	var spread := BOUNDS.size.length() * 0.5
 	for key: String in batches:
 		var transforms: Array = batches[key]
 		var multimesh := MultiMesh.new()
@@ -119,9 +127,16 @@ static func _flush(world: Node, batches: Dictionary) -> void:
 		multimesh.mesh = cube
 		multimesh.instance_count = transforms.size()
 		for i in transforms.size():
-			multimesh.set_instance_transform(i, transforms[i])
+			var t: Transform3D = transforms[i]
+			t.origin -= centre
+			multimesh.set_instance_transform(i, t)
 		var mesh := MultiMeshInstance3D.new()
 		mesh.name = "Wall_%s" % key
+		mesh.position = centre
 		mesh.multimesh = multimesh
 		mesh.material_override = metal if key == "metal" else world.mats[key]
+		mesh.visibility_range_end = 58.0 + ceilf(spread)
+		mesh.visibility_range_end_margin = 6.0
+		mesh.custom_aabb = AABB(Vector3(-BOUNDS.size.x * 0.5, -1.0, -BOUNDS.size.y * 0.5),
+			Vector3(BOUNDS.size.x, 4.0, BOUNDS.size.y))
 		root.add_child(mesh)
