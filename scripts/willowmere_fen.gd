@@ -318,6 +318,22 @@ static func refresh_markers(game:Node)->void:
 			marker.visible=id in sluices(game.flags)
 
 static func _batch(world:Node,mesh:Mesh,positions:Array,colors:Array,scales:Array)->void:
+	if positions.is_empty():return
+	# Draw-call ratchet: recentre the batch on its centroid (instance
+	# world positions unchanged) so it range-culls at 58 m + batch
+	# spread, like lebellia_landmarks VineLeaves cells, instead of
+	# drawing from any distance with its origin at the world origin.
+	var centre:=Vector3.ZERO
+	for p in positions:centre+=p
+	centre/=positions.size()
+	var spread:=0.0
+	var lo:=Vector3.INF
+	var hi:=-Vector3.INF
+	for p in positions:
+		var local:Vector3=p-centre
+		spread=maxf(spread,local.length())
+		lo=lo.min(local)
+		hi=hi.max(local)
 	var mm:=MultiMesh.new()
 	mm.transform_format=MultiMesh.TRANSFORM_3D
 	mm.use_colors=true
@@ -325,15 +341,20 @@ static func _batch(world:Node,mesh:Mesh,positions:Array,colors:Array,scales:Arra
 	mm.instance_count=positions.size()
 	for i in positions.size():
 		var basis:=Basis.IDENTITY.scaled(scales[i]).rotated(Vector3.UP,float(i)*2.39996)
-		mm.set_instance_transform(i,Transform3D(basis,positions[i]))
+		mm.set_instance_transform(i,Transform3D(basis,positions[i]-centre))
 		mm.set_instance_color(i,colors[i])
 	var node:=MultiMeshInstance3D.new()
+	node.name="FenFloraBatch"
+	node.position=centre
 	node.multimesh=mm
 	var mat:=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	mat.roughness=1.0
 	node.material_override=mat
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end=58.0+ceilf(spread)
+	node.visibility_range_end_margin=6.0
+	node.custom_aabb=AABB(lo-Vector3.ONE,(hi-lo)+Vector3.ONE*2.0)
 	world.add_child(node)
 
 static func _flora(world:Node)->void:

@@ -222,7 +222,7 @@ static func _garden_instances(world: Node) -> void:
 		var z:float=rng.randf_range(-13.0,14.0)
 		if absf(z-2.0)<1.8 or absf(z+9.0)<1.8:
 			z+=3.4
-		var at:=CENTRE+Vector3(x,0,z)
+		var at:=Vector3(x,0,z)
 		for j in 3:
 			var lean:=Basis(Vector3.FORWARD,(j-1)*.25).rotated(Vector3.UP,rng.randf_range(0,TAU))
 			reeds.set_instance_transform(i*3+j,Transform3D(lean,at+Vector3((j-1)*.10,.15,0)))
@@ -231,12 +231,22 @@ static func _garden_instances(world: Node) -> void:
 		flowers.set_instance_color(i,[Color("e6b4b7"),Color("f0d48a"),Color("b7b6e8")][i%3])
 	for batch in [reeds,flowers]:
 		var node:=MultiMeshInstance3D.new()
+		node.name="WillowmereGardenReeds" if batch==reeds else "WillowmereGardenFlowers"
 		node.multimesh=batch
 		var material:=StandardMaterial3D.new()
 		material.vertex_color_use_as_albedo=true
 		material.roughness=1.0
 		node.material_override=material
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Draw-call ratchet: instances are local to CENTRE and the node
+		# sits there, so the batch range-culls (58 m + ~15 m batch
+		# half-diagonal, like lebellia_outer_recipes) instead of drawing
+		# from any distance -- and Lite's 52 m sweep no longer measures
+		# from the world origin and hides the garden in-region.
+		node.position=CENTRE
+		node.visibility_range_end=73.0
+		node.visibility_range_end_margin=6.0
+		node.custom_aabb=AABB(Vector3(-4.5,-0.5,-14.5),Vector3(9,1.5,29))
 		world.add_child(node)
 
 static func build(world: Node) -> void:
