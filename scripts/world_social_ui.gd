@@ -25,6 +25,15 @@ var ignore_enabled:=false
 var friend_notes_enabled:=false # friend_notes_v1: private note under each friend row
 var lfg_enabled:=false # lfg_v1: Group tab over the /lfg board
 var lfg_state:Dictionary={} # last lfg list packet; empty until first load
+# Guild roster search/filter (client-only, session-only): narrows the
+# already-received member rows by handle/role, optionally online-only.
+# Nothing is sent, stored, or disclosed; presence the server withheld
+# (show_presence opt-out / older server) stays withheld.
+var roster_filter_row:HBoxContainer
+var roster_search:LineEdit
+var roster_online_only:CheckBox
+var roster_query:=""
+var roster_online:=false
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	show_section("homes",false)
@@ -103,6 +112,40 @@ func _ready() -> void:
 	create_guild_button = _button(tools, "Create guild", func(): _act("guild_create", {"name":entry.text.strip_edges()}))
 	block_button = _button(tools, "Block", func(): _act("block", {"handle":entry.text.strip_edges()}))
 	ignore_button = _button(tools, "Ignore", func(): _act("mute", {"handle":entry.text.strip_edges()}))
+	roster_filter_row = HBoxContainer.new()
+	layout.add_child(roster_filter_row)
+	roster_search = LineEdit.new()
+	roster_search.placeholder_text = "Search guild members…"
+	roster_search.max_length = 24
+	roster_search.custom_minimum_size.y=44
+	roster_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	roster_search.add_theme_stylebox_override("normal",input_style)
+	roster_search.add_theme_color_override("font_color",Color("302b25"))
+	roster_search.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	roster_search.add_theme_color_override("caret_color",Color("302b25"))
+	roster_search.text_changed.connect(func(value:String):
+		roster_query=value.strip_edges().to_lower()
+		apply_state(state))
+	roster_filter_row.add_child(roster_search)
+	roster_online_only = CheckBox.new()
+	roster_online_only.text = "Online"
+	roster_online_only.custom_minimum_size.y=44
+	roster_online_only.tooltip_text = "Show only members the server reports online"
+	roster_online_only.toggled.connect(func(on:bool):
+		roster_online=on
+		apply_state(state))
+	roster_filter_row.add_child(roster_online_only)
+	var roster_clear := Button.new()
+	roster_clear.text = "Clear"
+	roster_clear.custom_minimum_size.y=44
+	roster_clear.pressed.connect(func():
+		roster_query=""
+		roster_online=false
+		roster_search.text=""
+		roster_online_only.set_pressed_no_signal(false)
+		apply_state(state))
+	roster_filter_row.add_child(roster_clear)
+	roster_filter_row.hide()
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(300, 145)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -234,6 +277,17 @@ static func seeker_line(entry:Dictionary)->String:
 	if bool(entry.get("self",false)):line+=" (you)"
 	return line
 
+# One roster row against the filter. Online-only matches only rows the
+# server explicitly marked online; rows with no presence data (opt-out
+# or older server) never match it and are never shown as offline.
+static func roster_matches(member:Dictionary, query:String, online_only:bool)->bool:
+	if online_only and not (member.has("online") and bool(member.get("online",false))):
+		return false
+	var q:=query.strip_edges().to_lower()
+	if q.is_empty():
+		return true
+	return str(member.get("handle","")).to_lower().contains(q) or str(member.get("role","")).to_lower().contains(q)
+
 func notice(value: String) -> void:
 	status.text = value
 
@@ -257,6 +311,8 @@ func apply_state(data: Dictionary) -> void:
 	block_button.visible=section=="friends"
 	ignore_button.visible=section=="friends" and ignore_enabled
 	create_guild_button.visible=section=="guild" and not state.get("guild") is Dictionary
+	if roster_filter_row!=null:
+		roster_filter_row.visible=section=="guild" and state.get("guild") is Dictionary
 	for key in section_buttons:
 		section_buttons[key].disabled=key==section
 	for child in body.get_children():
@@ -432,7 +488,12 @@ func apply_state(data: Dictionary) -> void:
 			var members: Array = guild.get("members",[])
 			if members.any(func(m): return m is Dictionary and m.has("online")):
 				_label("● %d of %d online" % [members.filter(func(m): return m is Dictionary and bool(m.get("online",false))).size(), members.size()])
-			for member in members:
+			var shown: Array = members.filter(func(m): return m is Dictionary and roster_matches(m, roster_query, roster_online))
+			if not roster_query.is_empty() or roster_online:
+				_label("Showing %d of %d members" % [shown.size(), members.size()])
+				if shown.is_empty():
+					_label("No guild members match — clear the search to see everyone.")
+			for member in shown:
 				var handle := str(member.get("handle",""))
 				var member_role := str(member.get("role",""))
 				if member is Dictionary and member.has("online"):
