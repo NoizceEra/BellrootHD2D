@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 43907,
   "kit_avg_tris_max": 871,
   "kit_glb_count_min": 845,
-  "smoke_file_count_min": 547,
+  "smoke_file_count_min": 549,
   "total_glb_count_min": 1402
  },
  "budgets": {
@@ -880,6 +880,13 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then texture memory (wardrobe/species/capital_pixel sets)",
    "metrics": "845 kit GLBs, 0 colour failures, avg 42.9KB/871 tris, 1402 total GLBs, 547 smoke files (floor 545->547)",
    "wave": "opt/wave-0845"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Ember-cover 09:15: MP guild roster sort online/name/role client-only (#435, smoke 30/0, selftest 613/0); QA hostile-save sanitization (#436): shape-valid corrupt builds/unknown gear/volume=999 no longer throw or persist corruption on re-save, smoke 56/0. Smoke floor 547->549.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
+   "metrics": "845 kit GLBs avg 42.9KB/871 tris, 1402 total GLBs, colour 0, 549 smokes, placement 100%",
+   "wave": "ember-cover 09:15 (#435/#436)"
   }
  ],
  "main_at_seed": "cba07ca",
