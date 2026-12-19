@@ -1273,6 +1273,7 @@ func _storm() -> void:
 	_stormcrown_batch2()
 	_stormcrown_batch3()
 	_stormcrown_batch4()
+	_stormcrown_batch5()
 
 ## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
 ## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
@@ -1396,6 +1397,39 @@ func _stormcrown_batch4() -> void:
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.38, 0.5, 0),
 					Vector3(0.7, 1, 0.9))
+
+## Storm Crown batch 5 kit (art/models/stormcrown_batch5,
+## docs/STORMCROWN_BATCH5.md): lean whisper-chain + cabal-motif
+## dressing. Chapter lantern + wind harp + fox den far north
+## (z~-41..-47, clear of shrine/rod cluster/bell post and long
+## road z~-36); moss-bell shelf/chalk-hand wall/ring-of-ears
+## post mid-north/east clear of batch2-4 rows; turtle shelter +
+## rat post box mid, Chorling ring + soup tripod south-east,
+## puddle boat dock + pinwheel garden far south (z~47, clear of
+## batch4 row z~41-43 and storm rod (92,44)). Colliders
+## landmarks only; Chorling ring open and uncaged; kit
+## landmarks cull 58m/shadow-off in landmark(), no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none)].
+const STORMCROWN_BATCH5_PLAN := [
+	["storm_chapter_lantern", 90.0, -47.0, 1.2, 0.0, 0.8],
+	["wind_harp_frame", 101.0, -46.0, 1.15, -0.1, 0.0],
+	["fox_whisper_den_nook", 88.0, -41.5, 1.15, 0.1, 0.0],
+	["chalk_hand_storm_wall", 93.0, -24.0, 1.15, 0.0, 0.9],
+	["moss_bell_storm_shelf", 86.0, -15.5, 1.15, 0.1, 0.9],
+	["ring_of_ears_storm_post", 107.0, -8.0, 1.15, -0.1, 0.0],
+	["rat_post_storm_box", 101.0, 12.5, 1.15, -0.1, 0.0],
+	["turtle_rain_shelter", 86.0, 17.0, 1.15, 0.1, 0.0],
+	["chorling_storm_ring_perch", 85.0, 27.0, 1.15, 0.0, 0.0],
+	["thunder_soup_tripod", 107.0, 27.5, 1.15, 0.1, 0.0],
+	["puddle_boat_dock", 92.0, 47.5, 1.15, 0.0, 0.0],
+	["pinwheel_storm_garden", 101.0, 47.0, 1.15, 0.1, 0.0],
+]
+
+func _stormcrown_batch5() -> void:
+	for row in STORMCROWN_BATCH5_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		landmark("stormcrown_batch5/" + row[0], at, row[3], row[4], row[5])
+		_remember(at)
 
 ## Parched gardens around the tower, waiting for rain.
 func _tower_yard() -> void:

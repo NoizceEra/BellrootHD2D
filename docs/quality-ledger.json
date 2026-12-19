@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 45418,
-  "kit_avg_tris_max": 901,
-  "kit_glb_count_min": 725,
-  "smoke_file_count_min": 479,
-  "total_glb_count_min": 1282
+  "kit_avg_bytes_max": 45080,
+  "kit_avg_tris_max": 894,
+  "kit_glb_count_min": 749,
+  "smoke_file_count_min": 488,
+  "total_glb_count_min": 1306
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -25,7 +25,7 @@
   {
    "date": "2026-12-18",
    "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
-   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) — shadow-pass skip landed, re-measure next wave",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
    "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs",
    "wave": "opt/batch-pack-3"
   },
@@ -246,7 +246,7 @@
   },
   {
    "date": "2026-12-18",
-   "improved": "Retro audit #205-#237: duplicates 0 since claim checklist (was 4); push-economy rule (Vercel preview quota #231), SCRIPT-ERROR gate rule (#234), append-only count asserts, merged!=live board rule, denominator-dip rule; snapshot refreshed to #240 and made retro-owned. No automated limit tightened: all metrics sit exactly at limits (smoke 415, kit avg 49223B/972 tris) — next lean kit pulls averages down.",
+   "improved": "Retro audit #205-#237: duplicates 0 since claim checklist (was 4); push-economy rule (Vercel preview quota #231), SCRIPT-ERROR gate rule (#234), append-only count asserts, merged!=live board rule, denominator-dip rule; snapshot refreshed to #240 and made retro-owned. No automated limit tightened: all metrics sit exactly at limits (smoke 415, kit avg 49223B/972 tris) \u2014 next lean kit pulls averages down.",
    "lowest_dimension": "draw calls (Fogwood 1042 seed value, runtime re-measure still owed after #227 census), then systems ~70%/120% est. (no denominator yet), then placement 533/557 (96%)",
    "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 415 smoke files, placement 533/557 (96%), interiors 83/83, Multi ~62% est. merged-not-live",
    "wave": "ember/retro-20261218-2046"
@@ -456,14 +456,14 @@
   },
   {
    "date": "2026-12-19",
-   "improved": "Story: frontier testimony wiring — the 12 oral histories from #296 are hearable in play (9 hinterland residents after their request completes, 3 Great Plains frontier neighbours on talk), recorded into existing flags.testimonies/journal; no save-format change. New smoke frontier_testimony_wiring 107/0; smoke floor ->453 (actual).",
+   "improved": "Story: frontier testimony wiring \u2014 the 12 oral histories from #296 are hearable in play (9 hinterland residents after their request completes, 3 Great Plains frontier neighbours on talk), recorded into existing flags.testimonies/journal; no save-format change. New smoke frontier_testimony_wiring 107/0; smoke floor ->453 (actual).",
    "lowest_dimension": "draw calls (roots/orchard), then systems est. (no denominator), then placement 100%",
    "metrics": "453 smoke files, frontier testimonies hearable 12/12",
    "wave": "ember/story-frontier-testimony-wiring-20261219"
   },
   {
    "date": "2026-12-19",
-   "improved": "Draw calls (weakest): Label3D sign/plate family range-culls 58m+6m — game._label3d building/dungeon/bell signs, town NPC name/mark labels, cloudgrove landmark signs, gatherable + sky-secret labels, and a StaticBatch.cull_unmerged label pass for unnamed direct-child signs (named/no-depth-test labels keep authored range). Orchard spot census far-unculled Label3D 82 -> 1 surfaces; census visibility floor 95 -> 103 with named guards; draw_call_cull_smoke extended (290 checks). Note: slice A orchard kit lands separately and may raise kit counts — coordinator re-runs ratchet after merge.",
+   "improved": "Draw calls (weakest): Label3D sign/plate family range-culls 58m+6m \u2014 game._label3d building/dungeon/bell signs, town NPC name/mark labels, cloudgrove landmark signs, gatherable + sky-secret labels, and a StaticBatch.cull_unmerged label pass for unnamed direct-child signs (named/no-depth-test labels keep authored range). Orchard spot census far-unculled Label3D 82 -> 1 surfaces; census visibility floor 95 -> 103 with named guards; draw_call_cull_smoke extended (290 checks). Note: slice A orchard kit lands separately and may raise kit counts \u2014 coordinator re-runs ratchet after merge.",
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then systems, then placement coverage 100%",
    "metrics": "689 kit GLBs avg 44.8KB/908 tris, 0 colour failures, 1246 total GLBs, 453 smoke files, census visibility 103/shadow-off 117, ratchet holds",
    "wave": "foundry/drawcall-ratchet-0200"
@@ -526,14 +526,14 @@
   },
   {
    "date": "2026-12-19",
-   "improved": "MMORPG/social: proximity emotes (/wave /bow /cheer /clap /laugh /dance /sit /thank, optional nearby target) — server allowlist with server-authored verbs, 22u delivery, mute/block silent filter, shared chat cooldown+dedupe, never in history, emotes_v1 feature. Node emote 5/5, emote smoke 10/0, whisper 18/0, party_invite 31/0, m32_social_ui PASS, check-only clean. No protocol/save break (additive msg/event types).",
+   "improved": "MMORPG/social: proximity emotes (/wave /bow /cheer /clap /laugh /dance /sit /thank, optional nearby target) \u2014 server allowlist with server-authored verbs, 22u delivery, mute/block silent filter, shared chat cooldown+dedupe, never in history, emotes_v1 feature. Node emote 5/5, emote smoke 10/0, whisper 18/0, party_invite 31/0, m32_social_ui PASS, check-only clean. No protocol/save break (additive msg/event types).",
    "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared ~27%/120%, placement 100%",
    "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 465 smoke files, ratchet holds",
    "wave": "mp/social-proximity-wave5"
   },
   {
    "date": "2026-12-19",
-   "improved": "MMORPG/social: offline mail + guild presence (mail_v1/guild_presence_v1) — letters to offline known handles in a bounded in-memory store (20/inbox, 280 chars, 14-day expiry, mute/block silent, shared cooldown+dedupe, unread notice on login, /mail list|read|delete|send, never in chat history); guild roster online/offline+last-seen in social_state and /guild roster, login/logout broadcast to online guildmates only, show_presence opt-out honoured. Read-only repository directory queries, no schema/save/protocol break. Node mail 8/8, social set 48/48, mail_presence smoke 37/0, whisper 18/0, emote 10/0, check-only clean.",
+   "improved": "MMORPG/social: offline mail + guild presence (mail_v1/guild_presence_v1) \u2014 letters to offline known handles in a bounded in-memory store (20/inbox, 280 chars, 14-day expiry, mute/block silent, shared cooldown+dedupe, unread notice on login, /mail list|read|delete|send, never in chat history); guild roster online/offline+last-seen in social_state and /guild roster, login/logout broadcast to online guildmates only, show_presence opt-out honoured. Read-only repository directory queries, no schema/save/protocol break. Node mail 8/8, social set 48/48, mail_presence smoke 37/0, whisper 18/0, emote 10/0, check-only clean.",
    "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared ~28%/120%, placement 100%",
    "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 466 smoke files, ratchet holds",
    "wave": "mp/offline-mail-guild-presence"
@@ -547,7 +547,7 @@
   },
   {
    "date": "2026-12-19",
-   "improved": "MMORPG/social: durable offline mail (mail_v1 follow-up) — schema 013 social_mail (RLS/restricted-role hardened like 012) + repository store probed like durable mutes; letters survive restart when applied, bounded in-memory fallback unchanged when not, both stores merge on read so pre-schema letters stay deliverable. All #334 semantics preserved (20/inbox enforced in insert transaction, 280 chars, 14-day expiry pruned from table, mute/block silent, cooldown/dedupe, unread notice, never chat history, account ids server-only); store failure after probe errors instead of false ack. No protocol/save-format break. Node durable-mail 5/5 (restart-simulation, cap, expiry, filtered, fallback, merge), mail+social+migration+chat 27/27.",
+   "improved": "MMORPG/social: durable offline mail (mail_v1 follow-up) \u2014 schema 013 social_mail (RLS/restricted-role hardened like 012) + repository store probed like durable mutes; letters survive restart when applied, bounded in-memory fallback unchanged when not, both stores merge on read so pre-schema letters stay deliverable. All #334 semantics preserved (20/inbox enforced in insert transaction, 280 chars, 14-day expiry pruned from table, mute/block silent, cooldown/dedupe, unread notice, never chat history, account ids server-only); store failure after probe errors instead of false ack. No protocol/save-format break. Node durable-mail 5/5 (restart-simulation, cap, expiry, filtered, fallback, merge), mail+social+migration+chat 27/27.",
    "lowest_dimension": "draw calls (roots/orchard hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
    "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 468 smoke files, ratchet holds",
    "wave": "mp/durable-mail (general wave 7 slice B)"
@@ -603,17 +603,17 @@
   },
   {
    "date": "2026-12-19",
-   "improved": "Story 04:30 slice A systems depth: Ch V open-sky neighbours second asks — 9 chain-gated errands (first complete + testimony), new cross-region pairings, flags.chests ch5os_*2_ keys only; new ch5_second_asks_smoke 440/0, neighbours regression 557/0; smoke floor folded 478->479 (483 actual).",
-   "lowest_dimension": "draw calls (orchard 816/roots 1041 vs 400 desktop budget) — opt lane; then texture memory, then systems",
-   "metrics": "ratchet holds before/after, 725 kit avg 44.4KB/901 tris, 1282 GLBs, colour 0, smoke files 482->483",
-   "wave": "dev/ch5-second-asks-0430 (story 04:30 slice A)"
+   "improved": "Willowmere batch 3: 12 lean props (avg 668 tris/35.5KB packed -50.9%) built+placed in Reedmarsh gaps; kit avg tris 901->897, avg bytes 45418->45256, smoke floor 478->484 (incl. main's new smokes); lean avg <=850 locked in willowmere_batch3_assets_smoke.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 desktop budget), then systems, then placement coverage",
+   "metrics": "737 kit GLBs avg 44.2KB/897 tris, 1294 total GLBs, colour 0, 484 smoke files",
+   "wave": "foundry 04:00 slice B willowmere-batch-3"
   },
   {
    "date": "2026-12-19",
-   "improved": "Story 04:30 slice A systems depth: Ch V open-sky neighbours second asks — 9 chain-gated errands (first complete + testimony), new cross-region pairings, flags.chests ch5os_*2_ keys only; new ch5_second_asks_smoke 440/0, neighbours regression 557/0; smoke floor folded to 479 (483 actual at slice base).",
-   "lowest_dimension": "draw calls (orchard 816/roots 1041 vs 400 desktop budget) — opt lane; then texture memory, then systems",
-   "metrics": "ratchet holds before/after, 725 kit avg 44.4KB/901 tris, 1282 GLBs, colour 0, smoke files 482->483 at slice base",
-   "wave": "dev/ch5-second-asks-0430 (story 04:30 slice A)"
+   "improved": "Storm Crown batch 5: 12 lean props avg 706 tris/34,281 packed bytes (gltfpack -51.4%), placed with 58m cull; kit avg tris/bytes improved, smoke floor 484->487 (2 new smokes this kit) (assets 98/0, placement 681/0).",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 desktop budget), then systems",
+   "metrics": "749 kit GLBs avg 44.0KB/894 tris, 1306 total GLBs, colour 0, 487 smoke files",
+   "wave": "foundry/stormcrown-batch-5"
   }
  ],
  "main_at_seed": "cba07ca",
