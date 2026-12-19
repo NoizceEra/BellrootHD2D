@@ -406,3 +406,16 @@ production, or land a fresh [deploy] commit; then two-browser acceptance
 (auto-connect guest, presence, Nearby chat). Reduce preview churn: lanes
 pushing many branches burn the daily quota. Live server verified meanwhile:
 remote_party_chat_check PASS (nearby+party+world chat, chimecross#1).
+
+## Multiplayer living/Colossus payout gate 2026-12-18 (ember/multiplayer-colossus-proximity-20261218)
+Living-mob and Mossbound Colossus defeat payouts now use the #204 rule via
+shared defeatEligible/nearDefeat in world_progression.js: contributor within
+22u of the server defeat point AND fought within 30s, positions snapshotted
+synchronously, fail-closed without defeat context. Living mobs also share
+with nearby party members (max 4) anchored by a recent nearby contributor.
+Colossus gate applies at earn/claim-record time only; durable-claim
+reconcile stays location-independent (earned obligation). Audit notes:
+gather/regional/festival already proximity-gated; bell (12xp, 45s bound) and
+non-spatial dungeon recency remain follow-ups (no timestamps/coords at
+payout). Server 316/0/2skip. Next multiplayer: M33 crafting transactions;
+bell/dungeon recency; two-browser acceptance after Vercel quota resets.
