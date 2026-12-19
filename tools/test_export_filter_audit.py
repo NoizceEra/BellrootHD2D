@@ -39,10 +39,13 @@ class ExportFilterAudit(unittest.TestCase):
         audit_mod.ESSENTIAL_VFX = ("fire/fireball",)
         self._raw_allowlist = audit_mod.RAW_LOAD_ALLOWLIST
         audit_mod.RAW_LOAD_ALLOWLIST = {}
+        self._dead_excluded = audit_mod.DEAD_EXCLUDED
+        audit_mod.DEAD_EXCLUDED = ()
 
     def tearDown(self):
         audit_mod.ESSENTIAL_VFX = self._essential
         audit_mod.RAW_LOAD_ALLOWLIST = self._raw_allowlist
+        audit_mod.DEAD_EXCLUDED = self._dead_excluded
         self.tmp.cleanup()
 
     def test_classified_tree_passes(self):
@@ -289,6 +292,24 @@ class ExportFilterAudit(unittest.TestCase):
         (self.root / "export_presets.cfg").write_text(cfg)
         result = audit_mod.audit(self.root)
         self.assertEqual(result["problems"], [])
+
+    def test_dead_excluded_passes_and_reports_bytes(self):
+        audit_mod.DEAD_EXCLUDED = (("art/ambience/dead.ogg", "dead"),)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["dead_excluded"]["entries"], 1)
+
+    def test_dead_excluded_missing_pattern_fails(self):
+        audit_mod.DEAD_EXCLUDED = (("art/enemies/yeti.png", "yeti"),)
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("dead payload ships again" in p
+                            for p in result["problems"]))
+
+    def test_dead_excluded_live_token_fails(self):
+        audit_mod.DEAD_EXCLUDED = (("art/ambience/dead.ogg", "home"),)
+        result = audit_mod.audit(self.root)
+        self.assertTrue(any("the art is live" in p
+                            for p in result["problems"]))
 
 
 if __name__ == "__main__":
