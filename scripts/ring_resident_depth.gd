@@ -877,6 +877,213 @@ const FOURTH_QUESTS := {
 	},
 }
 
+## Fifth asks (wave 24): one more chain-gated errand per
+## resident on ring_ask5_/ring_met5_/ring_done5_ keys,
+## pairings to a neighbour no earlier round used for that
+## giver, kindness passed onward around the ring.
+const FIFTH_QUESTS := {
+	"orrin_onward_lark_fifth": {
+		"giver": "ring-orrin", "target": "ring-lark",
+		"after": "orrin_frost_note_for_barley",
+		"name": "Cloud-Line Reading for Lark, Passed Onward",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Lark at the ring trails: a morning cloud-line reading is theirs, with thanks and no hurry attached.",
+		"remind": "Lark keeps the ring trails. A morning cloud-line reading for them, whenever your road passes kindly.",
+		"target_line": "Orrin's gift, carried onward? Gladly. Tell Orrin the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "The gift rests at the ring trails in warm lamplight, received like it was always expected. Orrin left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 178,
+	},
+	"lark_onward_slate_fifth": {
+		"giver": "ring-lark", "target": "ring-slate",
+		"after": "lark_cart_ramp_for_honey",
+		"name": "Trail Stones for Slate, Passed Onward",
+		"ask": "One more kindness, to a door I have not sent you to before: ask Slate at the south field notes whether a handful of flat trail stones, sorted smooth would serve, from my hands to theirs by way of yours.",
+		"remind": "Slate at the south field notes. Ask whether a handful of flat trail stones, sorted smooth would serve, whenever you pass.",
+		"target_line": "From Lark, by your carrying? Then yes, gladly. Tell Lark thanks travels back the same road it came.",
+		"done": "It serves, and then some: the south field notes looks kinder for it in the evening light, and Lark chalked the kindness done without keeping score.",
+		"material": "feather", "count": 3, "coins": 179,
+	},
+	"rill_onward_pearl_fifth": {
+		"giver": "ring-rill", "target": "ring-pearl",
+		"after": "rill_ford_marks_for_slate",
+		"name": "First Water for Pearl, Passed Onward",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Pearl, who keeps the reed baskets by the cascade, that a cup of first fountain water waits for them whenever the road is kind.",
+		"remind": "Pearl keeps the reed baskets by the cascade. Word that a cup of first fountain water waits, no hurry on it.",
+		"target_line": "Rill thought of us? Then the day improves. Tell Rill the thanks here are warm and the bench is dry.",
+		"done": "Word delivered and gift received at the reed baskets by the cascade, both readings of the day kept side by side. Rill put the warm kettle on for whoever arrives next.",
+		"material": "mist", "count": 2, "coins": 180,
+	},
+	"pearl_onward_clover_fifth": {
+		"giver": "ring-pearl", "target": "ring-clover",
+		"after": "pearl_step_basket_for_mica",
+		"name": "Reed Basket for Clover, Passed Onward",
+		"ask": "Pass this onward for me: a small reed basket, woven tight, for Clover at the quiet moss grove. A kindness received is only finished when it is moving again.",
+		"remind": "Clover at the quiet moss grove. A small reed basket, woven tight, passed onward whenever your road bends there.",
+		"target_line": "Passed onward from Pearl? That is the best kind. Tell Pearl it landed soft and the lamp here answers theirs.",
+		"done": "The kindness landed soft at the quiet moss grove and is already being talked of as something to pass on. Pearl smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 181,
+	},
+	"barley_onward_honey_fifth": {
+		"giver": "ring-barley", "target": "ring-honey",
+		"after": "barley_quiet_seeds_for_clover",
+		"name": "Seed Packet for Honey, Passed Onward",
+		"ask": "A new pairing, then, and a glad one: carry a packet of the strongest seeds to Honey at the orchard fruit cart, and tell them it comes with the whole road's thanks behind it.",
+		"remind": "Honey keeps the orchard fruit cart. A packet of the strongest seeds for them, with the road's thanks.",
+		"target_line": "For us, from Barley? Gladly, and tell Barley the thanks go back with interest paid in lamplight.",
+		"done": "Received with interest at the orchard fruit cart: thanks, lamplight, and a promise to pass the next kindness on. Barley counts that a fair trade.",
+		"material": "bark", "count": 2, "coins": 182,
+	},
+	"honey_onward_copper_fifth": {
+		"giver": "ring-honey", "target": "ring-copper",
+		"after": "honey_cart_herbs_for_sorrel",
+		"name": "Orchard Fruit for Copper, Passed Onward",
+		"ask": "Do not let the kindness cool at my threshold. Ask Copper at the west wheel yard to accept a basket of orchard fruit, counted twice, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Copper at the west wheel yard. Neighbour to neighbour: a basket of orchard fruit, counted twice, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Honey? Accepted with both hands. Tell Honey our door answers theirs, always.",
+		"done": "Accepted with both hands at the west wheel yard, door answering door down the road. Honey left the threshold lamp lit for the next arrival.",
+		"material": "stew", "count": 1, "coins": 183,
+	},
+	"slate_onward_mica_fifth": {
+		"giver": "ring-slate", "target": "ring-mica",
+		"after": "slate_wheel_ruts_for_copper",
+		"name": "Margin Note for Mica, Passed Onward",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Mica at the old ring stonework: a pencil margin note from the survey is theirs, with thanks and no hurry attached.",
+		"remind": "Mica keeps the old ring stonework. A pencil margin note from the survey for them, whenever your road passes kindly.",
+		"target_line": "Slate's gift, carried onward? Gladly. Tell Slate the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "The gift rests at the old ring stonework in warm lamplight, received like it was always expected. Slate left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 184,
+	},
+	"mica_onward_fable_fifth": {
+		"giver": "ring-mica", "target": "ring-fable",
+		"after": "mica_board_step_for_juniper",
+		"name": "Stone Brush for Fable, Passed Onward",
+		"ask": "One more kindness, to a door I have not sent you to before: ask Fable at the manuscript shelves whether a soft brush for mending stone gently would serve, from my hands to theirs by way of yours.",
+		"remind": "Fable at the manuscript shelves. Ask whether a soft brush for mending stone gently would serve, whenever you pass.",
+		"target_line": "From Mica, by your carrying? Then yes, gladly. Tell Mica thanks travels back the same road it came.",
+		"done": "It serves, and then some: the manuscript shelves looks kinder for it in the evening light, and Mica chalked the kindness done without keeping score.",
+		"material": "feather", "count": 3, "coins": 185,
+	},
+	"clover_onward_sorrel_fifth": {
+		"giver": "ring-clover", "target": "ring-sorrel",
+		"after": "clover_moss_page_for_fable",
+		"name": "Moss Pad for Sorrel, Passed Onward",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Sorrel, who keeps the quiet grove herbs, that a pad of grove-edge moss waits for them whenever the road is kind.",
+		"remind": "Sorrel keeps the quiet grove herbs. Word that a pad of grove-edge moss waits, no hurry on it.",
+		"target_line": "Clover thought of us? Then the day improves. Tell Clover the thanks here are warm and the bench is dry.",
+		"done": "Word delivered and gift received at the quiet grove herbs, both readings of the day kept side by side. Clover put the warm kettle on for whoever arrives next.",
+		"material": "mist", "count": 2, "coins": 186,
+	},
+	"sorrel_onward_ash_fifth": {
+		"giver": "ring-sorrel", "target": "ring-ash",
+		"after": "sorrel_fiber_herbs_for_inkwell",
+		"name": "Grove Herbs for Ash, Passed Onward",
+		"ask": "Pass this onward for me: a bundle of patient grove herbs, for Ash at the rootwalk vines. A kindness received is only finished when it is moving again.",
+		"remind": "Ash at the rootwalk vines. A bundle of patient grove herbs, passed onward whenever your road bends there.",
+		"target_line": "Passed onward from Sorrel? That is the best kind. Tell Sorrel it landed soft and the lamp here answers theirs.",
+		"done": "The kindness landed soft at the rootwalk vines and is already being talked of as something to pass on. Sorrel smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 187,
+	},
+	"copper_onward_juniper_fifth": {
+		"giver": "ring-copper", "target": "ring-juniper",
+		"after": "copper_arch_brace_for_ash",
+		"name": "Brass Caps for Juniper, Passed Onward",
+		"ask": "A new pairing, then, and a glad one: carry a set of brass corner caps to Juniper at the caravan notices, and tell them it comes with the whole road's thanks behind it.",
+		"remind": "Juniper keeps the caravan notices. A set of brass corner caps for them, with the road's thanks.",
+		"target_line": "For us, from Copper? Gladly, and tell Copper the thanks go back with interest paid in lamplight.",
+		"done": "Received with interest at the caravan notices: thanks, lamplight, and a promise to pass the next kindness on. Copper counts that a fair trade.",
+		"material": "bark", "count": 2, "coins": 188,
+	},
+	"juniper_onward_spindle_fifth": {
+		"giver": "ring-juniper", "target": "ring-spindle",
+		"after": "juniper_bench_notices_for_tansy",
+		"name": "Caravan Notices for Spindle, Passed Onward",
+		"ask": "Do not let the kindness cool at my threshold. Ask Spindle at the silk-terrace dye spools to accept a sorted bundle of caravan notices, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Spindle at the silk-terrace dye spools. Neighbour to neighbour: a sorted bundle of caravan notices, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Juniper? Accepted with both hands. Tell Juniper our door answers theirs, always.",
+		"done": "Accepted with both hands at the silk-terrace dye spools, door answering door down the road. Juniper left the threshold lamp lit for the next arrival.",
+		"material": "stew", "count": 1, "coins": 189,
+	},
+	"fable_onward_inkwell_fifth": {
+		"giver": "ring-fable", "target": "ring-inkwell",
+		"after": "fable_dye_page_for_spindle",
+		"name": "Copied Page for Inkwell, Passed Onward",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Inkwell at the paper-making vats: a copied page, squared and unbent is theirs, with thanks and no hurry attached.",
+		"remind": "Inkwell keeps the paper-making vats. A copied page, squared and unbent for them, whenever your road passes kindly.",
+		"target_line": "Fable's gift, carried onward? Gladly. Tell Fable the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "The gift rests at the paper-making vats in warm lamplight, received like it was always expected. Fable left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 190,
+	},
+	"inkwell_onward_crabapple_fifth": {
+		"giver": "ring-inkwell", "target": "ring-crabapple",
+		"after": "inkwell_pattern_paper_for_bobbin",
+		"name": "Fibre Paper for Crabapple, Passed Onward",
+		"ask": "One more kindness, to a door I have not sent you to before: ask Crabapple at the orchard sorting table whether a sheet of good fibre paper would serve, from my hands to theirs by way of yours.",
+		"remind": "Crabapple at the orchard sorting table. Ask whether a sheet of good fibre paper would serve, whenever you pass.",
+		"target_line": "From Inkwell, by your carrying? Then yes, gladly. Tell Inkwell thanks travels back the same road it came.",
+		"done": "It serves, and then some: the orchard sorting table looks kinder for it in the evening light, and Inkwell chalked the kindness done without keeping score.",
+		"material": "feather", "count": 3, "coins": 191,
+	},
+	"ash_onward_tansy_fifth": {
+		"giver": "ring-ash", "target": "ring-tansy",
+		"after": "ash_shade_bench_for_crabapple",
+		"name": "Vine Cutting for Tansy, Passed Onward",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Tansy, who keeps the rootwalk rest stop, that a young vine cutting, guided clear of the road waits for them whenever the road is kind.",
+		"remind": "Tansy keeps the rootwalk rest stop. Word that a young vine cutting, guided clear of the road waits, no hurry on it.",
+		"target_line": "Ash thought of us? Then the day improves. Tell Ash the thanks here are warm and the bench is dry.",
+		"done": "Word delivered and gift received at the rootwalk rest stop, both readings of the day kept side by side. Ash put the warm kettle on for whoever arrives next.",
+		"material": "mist", "count": 2, "coins": 192,
+	},
+	"tansy_onward_orrin_fifth": {
+		"giver": "ring-tansy", "target": "ring-orrin",
+		"after": "tansy_bench_water_for_pollen",
+		"name": "Bench Cushion for Orrin, Passed Onward",
+		"ask": "Pass this onward for me: a bench cushion for tired travellers, for Orrin at the north weather watch. A kindness received is only finished when it is moving again.",
+		"remind": "Orrin at the north weather watch. A bench cushion for tired travellers, passed onward whenever your road bends there.",
+		"target_line": "Passed onward from Tansy? That is the best kind. Tell Tansy it landed soft and the lamp here answers theirs.",
+		"done": "The kindness landed soft at the north weather watch and is already being talked of as something to pass on. Tansy smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 193,
+	},
+	"spindle_onward_bobbin_fifth": {
+		"giver": "ring-spindle", "target": "ring-bobbin",
+		"after": "spindle_weather_ribbons_for_orrin",
+		"name": "Dyed Thread for Bobbin, Passed Onward",
+		"ask": "A new pairing, then, and a glad one: carry a spool of newly dyed thread to Bobbin at the silk-terrace loom, and tell them it comes with the whole road's thanks behind it.",
+		"remind": "Bobbin keeps the silk-terrace loom. A spool of newly dyed thread for them, with the road's thanks.",
+		"target_line": "For us, from Spindle? Gladly, and tell Spindle the thanks go back with interest paid in lamplight.",
+		"done": "Received with interest at the silk-terrace loom: thanks, lamplight, and a promise to pass the next kindness on. Spindle counts that a fair trade.",
+		"material": "bark", "count": 2, "coins": 194,
+	},
+	"bobbin_onward_rill_fifth": {
+		"giver": "ring-bobbin", "target": "ring-rill",
+		"after": "bobbin_trail_cloth_for_lark",
+		"name": "Finished Cloth for Rill, Passed Onward",
+		"ask": "Do not let the kindness cool at my threshold. Ask Rill at the quiet fountain waters to accept a strip of first finished cloth, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Rill at the quiet fountain waters. Neighbour to neighbour: a strip of first finished cloth, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Bobbin? Accepted with both hands. Tell Bobbin our door answers theirs, always.",
+		"done": "Accepted with both hands at the quiet fountain waters, door answering door down the road. Bobbin left the threshold lamp lit for the next arrival.",
+		"material": "stew", "count": 1, "coins": 195,
+	},
+	"crabapple_onward_pollen_fifth": {
+		"giver": "ring-crabapple", "target": "ring-pollen",
+		"after": "crabapple_fountain_cider_for_rill",
+		"name": "Crabapples for Pollen, Passed Onward",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Pollen at the orchard blossoms: a bag of kitchen crabapples is theirs, with thanks and no hurry attached.",
+		"remind": "Pollen keeps the orchard blossoms. A bag of kitchen crabapples for them, whenever your road passes kindly.",
+		"target_line": "Crabapple's gift, carried onward? Gladly. Tell Crabapple the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "The gift rests at the orchard blossoms in warm lamplight, received like it was always expected. Crabapple left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 196,
+	},
+	"pollen_onward_barley_fifth": {
+		"giver": "ring-pollen", "target": "ring-barley",
+		"after": "pollen_blossom_reeds_for_pearl",
+		"name": "Blossom Sprig for Barley, Passed Onward",
+		"ask": "One more kindness, to a door I have not sent you to before: ask Barley at the seed store trays whether a sprig of blossom, handled gently would serve, from my hands to theirs by way of yours.",
+		"remind": "Barley at the seed store trays. Ask whether a sprig of blossom, handled gently would serve, whenever you pass.",
+		"target_line": "From Pollen, by your carrying? Then yes, gladly. Tell Pollen thanks travels back the same road it came.",
+		"done": "It serves, and then some: the seed store trays looks kinder for it in the evening light, and Pollen chalked the kindness done without keeping score.",
+		"material": "feather", "count": 3, "coins": 197,
+	},
+}
+
 static func voice_for(source_id: String) -> String:
 	return str(VOICE_BY_SOURCE.get(source_id, ""))
 
@@ -1004,6 +1211,37 @@ static func fourth_state(flags: Dictionary, quest_id: String) -> String:
 		return "locked"
 	return "offer"
 
+static func fifth_ask_key(quest_id: String) -> String:
+	return "ring_ask5_" + quest_id
+
+static func fifth_met_key(quest_id: String) -> String:
+	return "ring_met5_" + quest_id
+
+static func fifth_done_key(quest_id: String) -> String:
+	return "ring_done5_" + quest_id
+
+static func fifth_quest_of_giver(voice_id: String) -> String:
+	for quest_id in FIFTH_QUESTS:
+		if FIFTH_QUESTS[quest_id].giver == voice_id:
+			return quest_id
+	return ""
+
+## Chain-gated: locked until the giver's fourth errand is
+## complete and their testimony has been heard.
+static func fifth_state(flags: Dictionary, quest_id: String) -> String:
+	if not FIFTH_QUESTS.has(quest_id):
+		return ""
+	var chests: Array = flags.get("chests", [])
+	if fifth_done_key(quest_id) in chests:
+		return "complete"
+	if fifth_ask_key(quest_id) in chests:
+		return "ready" if fifth_met_key(quest_id) in chests else "seeking"
+	if not FIFTH_QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	if fourth_state(flags, str(FIFTH_QUESTS[quest_id].after)) != "complete":
+		return "locked"
+	return "offer"
+
 ## One conversation with a ring resident. Mutates flags in place
 ## (testimonies / chests / bag / coins only) and returns
 ## {line, changed, testimony}: line is extra dialogue to append
@@ -1053,6 +1291,14 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 			result.changed = true
 			met_any = true
 			lines.append(str(FOURTH_QUESTS[quest_id].target_line))
+	for quest_id in FIFTH_QUESTS:
+		if FIFTH_QUESTS[quest_id].target != voice_id:
+			continue
+		if fifth_state(flags, quest_id) == "seeking":
+			flags.chests.append(fifth_met_key(quest_id))
+			result.changed = true
+			met_any = true
+			lines.append(str(FIFTH_QUESTS[quest_id].target_line))
 	# First talk: record the oral history, exactly once. The
 	# errand waits for a later conversation (after-gate).
 	if not voice_id in flags.testimonies:
@@ -1098,8 +1344,33 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 	if quest_id == "":
 		var second_id := second_quest_of_giver(voice_id)
 		var third_id := third_quest_of_giver(voice_id)
-		if third_id != "" and third_state(flags, third_id) == "complete":
-			var fourth_id := fourth_quest_of_giver(voice_id)
+		var fourth_id := fourth_quest_of_giver(voice_id)
+		if fourth_id != "" and fourth_state(flags, fourth_id) == "complete":
+			# Fifth ask opens only on a talk after the fourth was
+			# already complete when the conversation started.
+			var fifth_id := fifth_quest_of_giver(voice_id)
+			if fifth_id != "":
+				var fifth: Dictionary = FIFTH_QUESTS[fifth_id]
+				match fifth_state(flags, fifth_id):
+					"offer":
+						flags.chests.append(fifth_ask_key(fifth_id))
+						result.changed = true
+						lines.append("%s — %s" % [str(fifth.name), str(fifth.ask)])
+					"seeking":
+						lines.append(str(fifth.remind))
+					"ready":
+						flags.chests.append(fifth_done_key(fifth_id))
+						Items.add(flags, str(fifth.material), int(fifth.count))
+						flags.coins = int(flags.get("coins", 0)) + int(fifth.coins)
+						result.changed = true
+						lines.append("%s (+%d %s, +%d Chimes)" % [str(fifth.done),
+							int(fifth.count), str(Items.ITEMS[fifth.material].name),
+							int(fifth.coins)])
+					"complete":
+						lines.append(str(fifth.done))
+					_:
+						pass
+		elif third_id != "" and third_state(flags, third_id) == "complete":
 			if fourth_id != "":
 				var fourth: Dictionary = FOURTH_QUESTS[fourth_id]
 				match fourth_state(flags, fourth_id):

@@ -178,6 +178,17 @@ func _init() -> void:
 		Depth.converse(flags, giver_source)
 		check(Depth.fifth_state(flags, fifth_id) == "complete",
 			"fifth ask completes: " + quest_id)
+		# Wave 24: the next talk offers the sixth ask; complete it
+		# in passing, then a repeat talk grants nothing twice.
+		var sixth_id := Depth.sixth_quest_of_giver(str(quest.giver))
+		var sixth_offer: Dictionary = Depth.converse(flags, giver_source)
+		check(sixth_offer.changed
+			and Depth.sixth_state(flags, sixth_id) == "seeking",
+			"sixth ask offered, fifth not re-paid: " + quest_id)
+		Depth.converse(flags, source_of(str(Depth.SIXTH_QUESTS[sixth_id].target)))
+		Depth.converse(flags, giver_source)
+		check(Depth.sixth_state(flags, sixth_id) == "complete",
+			"sixth ask completes: " + quest_id)
 		var settled: Dictionary = Depth.converse(flags, giver_source)
 		check(not settled.changed, "no double reward: " + quest_id)
 	# State lives only in flags.chests string keys; no new fields.

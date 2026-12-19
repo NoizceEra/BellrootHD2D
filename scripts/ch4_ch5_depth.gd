@@ -60,6 +60,13 @@ extends RefCounted
 ## Each second ask is chain-gated on the giver's own first.
 ## Pairings are unique within each round, no giver revisits a
 ## target, and every plains resident now both gives and receives.
+##
+## Wave 24 (Ch IV/V fifth asks): the twelve neighbours who had
+## reached a fourth ask (eight Rootside residents plus Briar,
+## the Mapkeeper, Aster and Reed) give a fifth, chain-gated on
+## their own fourth, pairings never repeating an earlier one
+## for that giver. The nine plains neighbours at two asks are
+## not fifth-eligible yet. Still flags.chests keys only.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 
@@ -747,6 +754,126 @@ const QUESTS := {
 		"target_line": "Reed invites a survey of the kettle? That is honest cartography. I will come, drink, and ink exactly one warm stop, no more. Tell Reed the archive lamp will keep the copy warm.",
 		"done": "The Mapkeeper came, left boots by the mat, and inked one small warm stop where the shelter stands. Reed kept the kettle just shy of singing and the shelter lamp lit for the road home.",
 		"material": "lantern_amber", "count": 3, "coins": 145,
+	},
+	"fen_onward_briar_fifth": {
+		"giver": "underroot-fen", "target": "plains-briar",
+		"after": "fen_lamp_for_the_round",
+		"name": "Folded Blanket for Briar, Passed Onward",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Briar at the frontier hearth bench: a folded blanket for the hearth cot is theirs, with thanks and no hurry attached.",
+		"remind": "Briar keeps the frontier hearth bench. A folded blanket for the hearth cot for them, whenever your road passes kindly.",
+		"target_line": "Fen's gift, carried onward? Gladly. Tell Fen the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "The gift rests at the frontier hearth bench in warm lamplight, received like it was always expected. Fen left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 176,
+	},
+	"tiller_onward_mapkeeper_fifth": {
+		"giver": "underroot-tiller", "target": "plains-mapkeeper",
+		"after": "tiller_stone_shelf_snack",
+		"name": "Dried Berries for the Mapkeeper, Passed Onward",
+		"ask": "One more kindness, to a door I have not sent you to before: ask the Mapkeeper at the frontier chart table whether a twist of dried berries, counted twice would serve, from my hands to theirs by way of yours.",
+		"remind": "the Mapkeeper at the frontier chart table. Ask whether a twist of dried berries, counted twice would serve, whenever you pass.",
+		"target_line": "From Tiller, by your carrying? Then yes, gladly. Tell Tiller thanks travels back the same road it came.",
+		"done": "It serves, and then some: the frontier chart table looks kinder for it in the evening light, and Tiller chalked the kindness done without keeping score.",
+		"material": "feather", "count": 3, "coins": 177,
+	},
+	"vale_onward_courier_fifth": {
+		"giver": "underroot-vale", "target": "windgrass-courier",
+		"after": "vale_seedlings_for_the_beds",
+		"name": "Wide-Margin Copy for Aster, Passed Onward",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Aster, who keeps the courier satchel route, that a wide-margin copy, both readings kept waits for them whenever the road is kind.",
+		"remind": "Aster keeps the courier satchel route. Word that a wide-margin copy, both readings kept waits, no hurry on it.",
+		"target_line": "Vale thought of us? Then the day improves. Tell Vale the thanks here are warm and the bench is dry.",
+		"done": "Word delivered and gift received at the courier satchel route, both readings of the day kept side by side. Vale put the warm kettle on for whoever arrives next.",
+		"material": "mist", "count": 2, "coins": 178,
+	},
+	"pip_onward_reed_fifth": {
+		"giver": "underroot-pip", "target": "windgrass-reed",
+		"after": "pip_stores_for_the_watch",
+		"name": "Lantern Word for Reed, Passed Onward",
+		"ask": "Pass this onward for me: word of the last lantern, straight and bright, for Reed at the courier shelter kettle. A kindness received is only finished when it is moving again.",
+		"remind": "Reed at the courier shelter kettle. Word of the last lantern, straight and bright, passed onward whenever your road bends there.",
+		"target_line": "Passed onward from Pip? That is the best kind. Tell Pip it landed soft and the lamp here answers theirs.",
+		"done": "The kindness landed soft at the courier shelter kettle and is already being talked of as something to pass on. Pip smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 179,
+	},
+	"jun_onward_fen_fifth": {
+		"giver": "underroot-jun", "target": "underroot-fen",
+		"after": "jun_rim_for_the_blankets",
+		"name": "Pale Pebbles for Fen, Passed Onward",
+		"ask": "A new pairing, then, and a glad one: carry a handful of pale pebbles for the bed edges to Fen at the rest hall hearth cot, and tell them it comes with the whole road's thanks behind it.",
+		"remind": "Fen keeps the rest hall hearth cot. A handful of pale pebbles for the bed edges for them, with the road's thanks.",
+		"target_line": "For us, from Jun? Gladly, and tell Jun the thanks go back with interest paid in lamplight.",
+		"done": "Received with interest at the rest hall hearth cot: thanks, lamplight, and a promise to pass the next kindness on. Jun counts that a fair trade.",
+		"material": "bark", "count": 2, "coins": 180,
+	},
+	"nell_onward_orrin_fifth": {
+		"giver": "underroot-nell", "target": "underroot-orrin",
+		"after": "nell_shelf_page_for_vale",
+		"name": "Woven Basket for Orrin, Passed Onward",
+		"ask": "Do not let the kindness cool at my threshold. Ask Orrin at the refuge lantern round to accept a wide woven basket, rim high, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Orrin at the refuge lantern round. Neighbour to neighbour: a wide woven basket, rim high, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Nell? Accepted with both hands. Tell Nell our door answers theirs, always.",
+		"done": "Accepted with both hands at the refuge lantern round, door answering door down the road. Nell left the threshold lamp lit for the next arrival.",
+		"material": "stew", "count": 1, "coins": 181,
+	},
+	"orrin_onward_tiller_fifth": {
+		"giver": "underroot-orrin", "target": "underroot-tiller",
+		"after": "orrin_snack_for_the_watch",
+		"name": "Lantern Light for Tiller, Passed Onward",
+		"ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Tiller at the provision shelves: a lantern lit in the same kind order is theirs, with thanks and no hurry attached.",
+		"remind": "Tiller keeps the provision shelves. A lantern lit in the same kind order for them, whenever your road passes kindly.",
+		"target_line": "Orrin's gift, carried onward? Gladly. Tell Orrin the lamp here glows thanks, and the kettle is already thinking about it.",
+		"done": "The gift rests at the provision shelves in warm lamplight, received like it was always expected. Orrin left a lamp burning for the road home.",
+		"material": "wickthread", "count": 2, "coins": 182,
+	},
+	"bram_onward_vale_fifth": {
+		"giver": "underroot-bram", "target": "underroot-vale",
+		"after": "bram_cot_stone_for_fen",
+		"name": "Seam Stones for Vale, Passed Onward",
+		"ask": "One more kindness, to a door I have not sent you to before: ask Vale at the survey archive whether a barrow of seam stones, edged kind would serve, from my hands to theirs by way of yours.",
+		"remind": "Vale at the survey archive. Ask whether a barrow of seam stones, edged kind would serve, whenever you pass.",
+		"target_line": "From Bram, by your carrying? Then yes, gladly. Tell Bram thanks travels back the same road it came.",
+		"done": "It serves, and then some: the survey archive looks kinder for it in the evening light, and Bram chalked the kindness done without keeping score.",
+		"material": "feather", "count": 3, "coins": 183,
+	},
+	"briar_onward_pip_fifth": {
+		"giver": "plains-briar", "target": "underroot-pip",
+		"after": "briar_parcel_for_aster",
+		"name": "Hearth Bowl for Pip, Passed Onward",
+		"ask": "The chain of small kindnesses should not stop at my door. Tell Pip, who keeps the warden's lantern round, that a warm bowl set for the next traveller waits for them whenever the road is kind.",
+		"remind": "Pip keeps the warden's lantern round. Word that a warm bowl set for the next traveller waits, no hurry on it.",
+		"target_line": "Briar thought of us? Then the day improves. Tell Briar the thanks here are warm and the bench is dry.",
+		"done": "Word delivered and gift received at the warden's lantern round, both readings of the day kept side by side. Briar put the warm kettle on for whoever arrives next.",
+		"material": "mist", "count": 2, "coins": 184,
+	},
+	"mapkeeper_onward_nell_fifth": {
+		"giver": "plains-mapkeeper", "target": "underroot-nell",
+		"after": "mapkeeper_chart_for_quill",
+		"name": "Surveyed Road for Nell, Passed Onward",
+		"ask": "Pass this onward for me: a surveyed road line, blank spaces honest, for Nell at the weaver's baskets. A kindness received is only finished when it is moving again.",
+		"remind": "Nell at the weaver's baskets. A surveyed road line, blank spaces honest, passed onward whenever your road bends there.",
+		"target_line": "Passed onward from the Mapkeeper? That is the best kind. Tell the Mapkeeper it landed soft and the lamp here answers theirs.",
+		"done": "The kindness landed soft at the weaver's baskets and is already being talked of as something to pass on. the Mapkeeper smiled and left the light on.",
+		"material": "lantern_amber", "count": 3, "coins": 185,
+	},
+	"courier_onward_bram_fifth": {
+		"giver": "windgrass-courier", "target": "underroot-bram",
+		"after": "aster_ribbon_for_signal",
+		"name": "Carried Report for Bram, Passed Onward",
+		"ask": "A new pairing, then, and a glad one: carry a report carried like supplies, read aloud once to Bram at the refuge paving seams, and tell them it comes with the whole road's thanks behind it.",
+		"remind": "Bram keeps the refuge paving seams. A report carried like supplies, read aloud once for them, with the road's thanks.",
+		"target_line": "For us, from Aster? Gladly, and tell Aster the thanks go back with interest paid in lamplight.",
+		"done": "Received with interest at the refuge paving seams: thanks, lamplight, and a promise to pass the next kindness on. Aster counts that a fair trade.",
+		"material": "bark", "count": 2, "coins": 186,
+	},
+	"reed_onward_jun_fifth": {
+		"giver": "windgrass-reed", "target": "underroot-jun",
+		"after": "reed_warm_stop_for_mapkeeper",
+		"name": "Shelter Kettle for Jun, Passed Onward",
+		"ask": "Do not let the kindness cool at my threshold. Ask Jun at the glowcap beds to accept a kettle kept just shy of singing, neighbour to neighbour, the way these roads were meant to work.",
+		"remind": "Jun at the glowcap beds. Neighbour to neighbour: a kettle kept just shy of singing, whenever you pass.",
+		"target_line": "Neighbour to neighbour, from Reed? Accepted with both hands. Tell Reed our door answers theirs, always.",
+		"done": "Accepted with both hands at the glowcap beds, door answering door down the road. Reed left the threshold lamp lit for the next arrival.",
+		"material": "stew", "count": 1, "coins": 187,
 	},
 }
 

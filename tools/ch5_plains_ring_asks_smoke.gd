@@ -69,12 +69,12 @@ func _initialize() -> void:
 			if not per_giver.has(quest.giver):
 				per_giver[quest.giver] = []
 			per_giver[quest.giver].append(quest_id)
-	check(Plains.QUESTS.size() == 66,
+	check(Plains.QUESTS.size() == 78,
 		"66 ch45 errands, got %d" % Plains.QUESTS.size())
 	for giver in plains_givers:
 		var ids: Array = per_giver.get(giver, [])
-		check(ids.size() == 4, giver + " gives four asks, got %d" % ids.size())
-		if ids.size() != 4:
+		check(ids.size() == 5, giver + " gives five asks, got %d" % ids.size())
+		if ids.size() != 5:
 			continue
 		# Chain: second gated on own first, third on own second;
 		# targets distinct across the three rounds.
@@ -197,15 +197,17 @@ func _initialize() -> void:
 		for key in flags.chests:
 			check(str(key).begins_with("ring_"),
 				"ring state only ring_ keys: " + str(key))
-		var keys_before: int = flags.chests.size()
+		# Wave 24: repeat talk opens the fifth ask instead of
+		# re-paying the fourth; coins must not move.
 		Ring.converse(flags, giver_src)
+		var fifth_id := Ring.fifth_quest_of_giver(str(quest.giver))
 		check(int(flags.coins) == int(quest.coins)
-			and flags.chests.size() == keys_before,
-			"ring fourth repeat talk grants nothing: " + quest_id)
+			and Ring.fifth_state(flags, fifth_id) == "seeking",
+			"ring fourth no double reward, fifth opens: " + quest_id)
 
 	# Journal waymarks gather both new rounds.
 	var totals: Dictionary = Waymarks.summary(fresh())
-	check(totals.total == 367, "journal total 367, got %d" % totals.total)
+	check(totals.total == 434, "journal total 434, got %d" % totals.total)
 	var seen := {}
 	for row in Waymarks.entries(fresh()):
 		seen[row.family + "/" + row.id] = true

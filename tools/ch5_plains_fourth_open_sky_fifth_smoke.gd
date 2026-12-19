@@ -59,7 +59,7 @@ func check_quest(quest: Dictionary, label: String) -> void:
 
 func _initialize() -> void:
 	# --- Plains fourth asks: 4 givers x 4 asks, one QUESTS table ---
-	check(Plains.QUESTS.size() == 66,
+	check(Plains.QUESTS.size() == 78,
 		"66 ch45 errands, got %d" % Plains.QUESTS.size())
 	var plains_givers := ["plains-briar", "plains-mapkeeper",
 		"windgrass-courier", "windgrass-reed"]
@@ -78,10 +78,10 @@ func _initialize() -> void:
 	var fourth_targets := {}
 	for giver in plains_givers:
 		var ids: Array = per_giver.get(giver, [])
-		check(ids.size() == 4, giver + " gives four asks, got %d" % ids.size())
-		if ids.size() != 4:
+		check(ids.size() == 5, giver + " gives five asks, got %d" % ids.size())
+		if ids.size() != 5:
 			continue
-		for round_idx in range(1, 4):
+		for round_idx in range(1, 5):
 			check(str(Plains.QUESTS[ids[round_idx]].get("after", ""))
 				== ids[round_idx - 1],
 				giver + " ask %d gated on own previous" % (round_idx + 1))
@@ -254,10 +254,14 @@ func _initialize() -> void:
 			"fifth re-complete after rollback pays once: " + quest_id)
 		check(int(flags.bag.get(quest.material, 0)) >= int(quest.count),
 			"fifth material granted: " + quest_id)
+		# Wave 24: repeat talk opens the sixth ask instead of
+		# re-paying the fifth; coins must not move.
 		var settled: Dictionary = OpenSky.converse(flags, giver_src)
-		check(not settled.changed
+		var sixth_id := OpenSky.sixth_quest_of_giver(str(quest.giver))
+		check(settled.changed
+			and OpenSky.sixth_state(flags, sixth_id) == "seeking"
 			and int(flags.coins) == coins_before + int(quest.coins),
-			"fifth no double reward: " + quest_id)
+			"fifth no double reward, sixth opens: " + quest_id)
 		check(flags.keys().size() == 4,
 			"fifth no new save fields: " + quest_id)
 		for key in flags.chests:
