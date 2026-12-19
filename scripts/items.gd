@@ -675,6 +675,18 @@ const QUESTS := {
 		"ask": "The road lights are holding, thanks to you. Five Ember Pith to warm the fog-lamp housings before the next damp night — keep to the lanterns, and their light will see you home."},
 	"cog_storm_jars": {"giver": "cog", "name": "Jars for the Next Storm", "kind": "bring", "target": "spark", "count": 5, "after": ["salvage"], "coins": 300, "xp": 520, "reward": {"tonic": 2},
 		"ask": "Quiet at last, and my ears thank you. Five Drumsparks, carefully jarred, to light the tinker bench through the next storm — free power is best shared warm."},
+	# Witness first asks: orra/hesh/bram/venn kept oral histories but had no
+	# quests; frost follow-up opens only after "hush". Claims stay unsettled.
+	"orra_ferry_rope": {"giver": "orra", "name": "A Rope for the Crossing", "kind": "bring", "target": "bark", "count": 5, "coins": 170, "xp": 290, "reward": {"stew": 2},
+		"ask": "The ferry rope is fraying where the reeds lean in. Five Rootbark to splice it sound again — folks argue about what the old crossing meant, but nobody argues about arriving dry, and there is always a lantern lit on the far bank."},
+	"hesh_tally_boards": {"giver": "hesh", "name": "Boards for Both Tallies", "kind": "bring", "target": "bark", "count": 5, "coins": 190, "xp": 320, "reward": {"tonic": 1},
+		"ask": "My survey tallies disagree with the old ones, and both deserve keeping. Five Rootbark for two tally boards, hung side by side — measure today's water, respect yesterday's, and come home by lamplight either way."},
+	"bram_resin_cradle": {"giver": "bram", "name": "A Cradle, Not a Claim", "kind": "bring", "target": "mist", "count": 5, "coins": 200, "xp": 340, "reward": {"potion_red": 2},
+		"ask": "That resin likeness needs a soft cradle while we look closer. Five Mist Drops to keep it from cracking in the dry field air — whatever it turns out to be, it can rest warm and unhurried while we decide nothing at all."},
+	"venn_spare_panes": {"giver": "venn", "name": "Panes for the Question", "kind": "bring", "target": "mist", "count": 5, "coins": 220, "xp": 400, "reward": {"potion_blue": 2},
+		"ask": "Five Mist Drops to wash the spare panes clear. The doubled post may be flawed glass or may not — either way, a clean pane lets the evening light through honest, and my workshop stays warm for whoever comes to look."},
+	"frost_snow_lantern": {"giver": "frost", "name": "A Lantern in the Snow", "kind": "bring", "target": "pith", "count": 5, "after": ["hush"], "coins": 130, "xp": 460, "reward": {"tonic": 2},
+		"ask": "The mountain is quieter now, and the snow still keeps its own counsel. Five Ember Pith for my door lantern — travellers who hear what I hear, or hear nothing at all, should still find a warm light waiting."},
 }
 
 ## The board offers these in turn, forever.
