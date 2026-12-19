@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44360,
   "kit_avg_tris_max": 881,
   "kit_glb_count_min": 797,
-  "smoke_file_count_min": 516,
+  "smoke_file_count_min": 517,
   "total_glb_count_min": 1354
  },
  "budgets": {
@@ -761,6 +761,13 @@
    "improved": "Draw calls (weakest): other-ArrayMesh family joined into material+shadow clusters (shadow-on 10m proximity, shadow-off keeps 16m grid; keep_unjoined guards on rotating waterwheel/bobbing float_rock). Census in-frustum surfaces orchard 177->170, roots 167 flat, fogwood 87->86; family surfaces 53->37/36->28/27->23; orchard --shot draws 773->761, roots 989; prims +1.9% orchard tradeoff noted. QA: chain-integrity smoke extended to wayside voices (9/9, stalls+ring permutation as-is), Crownland ring (20/40), Ch V third asks; frontier plains-* locked by family. Errands 160->250, residents 68->97 after rebase over ring/ChIII asks; 11443 checks/0. Fixed smoke red on main (18 failures, smoke lagging Ch V third asks, not a game bug).",
    "lowest_dimension": "draw calls (orchard 761/roots 989 shot vs 400 desktop budget), then texture memory, then systems/MP",
    "metrics": "ratchet holds, 797 kit avg 43.3KB/881 tris, 1354 total GLBs, colour 0, smoke files 516 (floor 515->516), placement 100%, chain 250 errands/97 residents 11443/0, other_arraymesh_join 22/0, draw smoke 338/0, selftest 0"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "MMORPG friend notes (friend_notes_v1, wave 19): private per-friend note only the owner sees (/note Name text|clear, note row + hint in friends panel), accepted friends only, sanitized/no-links/120-char cap, hidden while ignored, deleted on remove/block, friend never notified; schema 015 with bounded in-memory fallback until prod apply (012/013/014/015 owed), no save-format/economy change, handles+note only. Node friend-notes 3/3, social regressions 28/28, friend_notes smoke 21/0, friends_ignore 31/0 + m32 pass, check-only clean.",
+   "lowest_dimension": "draw calls (opt lane), then MMORPG/shared ~54%/120%",
+   "metrics": "ratchet holds post-rebase over #392, smoke files 517 (floor 516->517)",
+   "wave": "mp/friend-notes-w19"
   }
  ],
  "main_at_seed": "cba07ca",

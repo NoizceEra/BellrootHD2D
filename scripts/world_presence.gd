@@ -75,6 +75,8 @@ var lebellia_calendar:Dictionary={}
 var social_ui: CanvasLayer
 var social_enabled := false
 var ignore_enabled := false # friends_ignore_v1: ignore list in the friends panel
+var friend_notes_enabled := false # friend_notes_v1: private per-friend note (/note Name text), owner-only
+var friend_notes: Dictionary = {} # handle -> own note, from last social_state, for /note Name readback
 var housing_enabled:=false
 var guild_hall_enabled:=false
 var housing_pending:=false
@@ -957,6 +959,25 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		_send({"type":"social_action","action":"unmute" if unignore else "mute","handle":ignore_name})
 		return
+	if message == "/note" or message.begins_with("/note "):
+		if not friend_notes_enabled:
+			chat_ui.show_notice("Friend notes need a verified account on a newer shared-world server")
+			return
+		var note_rest := message.trim_prefix("/note").strip_edges()
+		var note_name := note_rest.get_slice(" ", 0)
+		var note_text := note_rest.trim_prefix(note_name).strip_edges()
+		if note_name.is_empty():
+			chat_ui.show_notice("Use /note Name your private note (only you see it), /note Name to read it, /note Name clear to remove it")
+		elif note_text.is_empty():
+			var held := str(friend_notes.get(note_name, ""))
+			chat_ui.show_notice("Note for %s: %s" % [note_name, held] if not held.is_empty() else "No note for %s yet — /note %s your private note (only you see it)" % [note_name, note_name])
+		elif note_text.to_lower() == "clear":
+			_send({"type":"social_action","action":"friend_note","handle":note_name,"text":""})
+		elif note_text.length() > 120:
+			chat_ui.show_notice("Friend notes keep to 120 characters — shorten it a little")
+		else:
+			_send({"type":"social_action","action":"friend_note","handle":note_name,"text":note_text})
+		return
 	if message.begins_with("/report "):
 		var parts := message.split(" ", false)
 		if parts.size() != 3 or not (parts[2] in ["spam","harassment","abuse","other"]):
@@ -1098,6 +1119,7 @@ func _attach_social() -> void:
 	add_child(social_ui)
 	social_ui.housing_enabled=housing_enabled
 	social_ui.ignore_enabled=ignore_enabled
+	social_ui.friend_notes_enabled=friend_notes_enabled
 	social_ui.guild_hall_enabled=guild_hall_enabled
 	social_ui.guild_motd_enabled=guild_motd_enabled
 	social_ui.lfg_enabled=lfg_enabled
@@ -1144,7 +1166,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /mark Name bell (leader), /marks, /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /mark Name bell (leader), /marks, /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1205,6 +1227,8 @@ func _clear() -> void:
 	economy_ui = null
 	social_enabled = false
 	ignore_enabled = false
+	friend_notes_enabled = false
+	friend_notes.clear()
 	mail_enabled = false
 	guild_presence_enabled = false
 	guild_motd_enabled = false
@@ -1484,6 +1508,8 @@ func _receive(data: Dictionary) -> void:
 			markers_enabled = "party_markers_v1" in data.get("features", [])
 			loot_enabled = "loot_rules_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
+			friend_notes_enabled = "friend_notes_v1" in data.get("features", [])
+			if social_ui != null and is_instance_valid(social_ui): social_ui.friend_notes_enabled=friend_notes_enabled
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
@@ -1754,6 +1780,10 @@ func _receive(data: Dictionary) -> void:
 				economy_ui.close_trade(str(data.get("notice","Trade closed.")))
 		"social_state":
 			_attach_social()
+			friend_notes.clear()
+			for f in data.get("friends", []):
+				if f is Dictionary and not str(f.get("note", "")).is_empty():
+					friend_notes[str(f.get("handle", ""))] = str(f.get("note", ""))
 			social_ui.viewed_home={}
 			social_ui.apply_state(data)
 		"social_home_view":
@@ -2262,6 +2292,9 @@ static func _social_error_text(code: String) -> String:
 		"social_block_limit": "Your blocked list is full.",
 		"social_mute_limit": "Your ignore list is full.",
 		"social_mute_unavailable": "Ignoring is not available on this server yet.",
+		"social_note_invalid": "That friend note could not be saved (keep it under 120 characters, no links).",
+		"social_note_unavailable": "Notes are for accepted friends — add them first, then /note Name your note.",
+		"social_note_limit": "Friend notes are full right now — try again later.",
 		"social_invalid_action": "That social action is not available.",
 		"social_busy": "The grove is busy — try again in a moment.",
 		"social_storage_unavailable": "Social records are unavailable right now — try again shortly.",

@@ -1,7 +1,7 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
-const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100,MOTD_MAX=160;
+const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100,MOTD_MAX=160,NOTE_MAX=120,NOTE_MEMORY_MAX=10000;
 const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
 const FESTIVALS=Object.freeze([
  {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
@@ -146,7 +146,8 @@ function createSocialRepository(pool,tx){
  async function state(account){
   const prefs=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
   const fs=await rows(pool,"SELECT * FROM social_friends WHERE a=$1 OR b=$1",[account]);
-  const friends=await Promise.all(fs.map(async f=>{const id=f.a===account?f.b:f.a;const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[id]);return {account_id:id,handle:await handleFor(pool,id),status:f.accepted?"friend":f.requester===account?"outgoing":"incoming",share_presence:pref?.show_presence!==false}}));
+  const notes=await friendNotes(account);
+  const friends=await Promise.all(fs.map(async f=>{const id=f.a===account?f.b:f.a;const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[id]);return {account_id:id,handle:await handleFor(pool,id),status:f.accepted?"friend":f.requester===account?"outgoing":"incoming",share_presence:pref?.show_presence!==false,note:f.accepted?(notes.get(id)||""):""}}));
   const blocks=await rows(pool,"SELECT blocked FROM social_blocks WHERE blocker=$1",[account]);
   const guildMembership=await member(pool,account);let guild=null;
   if(guildMembership){
@@ -177,10 +178,11 @@ function createSocialRepository(pool,tx){
      if(await count(c,"SELECT count(*) AS total FROM social_blocks WHERE blocker=$1",[actor])>=MAX_BLOCKS)fail("social_block_limit");
      await c.query("INSERT INTO social_blocks(blocker,blocked) VALUES($1,$2) ON CONFLICT DO NOTHING",[actor,other]);
      await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);
+     await deleteNotes(c,actor,other);
      await c.query("DELETE FROM social_guild_invites WHERE (inviter=$1 AND account_id=$2) OR (inviter=$2 AND account_id=$1)",[actor,other]);return;
     }
     if(action==="unblock"){await c.query("DELETE FROM social_blocks WHERE blocker=$1 AND blocked=$2",[actor,other]);return}
-    if(action==="friend_remove"){await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);return}
+    if(action==="friend_remove"){await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);await deleteNotes(c,actor,other);return}
     if(await blocked(c,actor,other))fail("social_target_unavailable");
     const f=await link(c,actor,other);
     if(action==="friend_accept"){
@@ -414,6 +416,64 @@ function createSocialRepository(pool,tx){
   const g=await one(pool,"SELECT name FROM social_guilds WHERE guild_id=$1",[m.guild_id]);
   return {name:g?.name||"",text:motd.text,by:motd.by,at:motd.at};
  }
+ // Private per-friend notes (friend_notes_v1, schema 015), same
+ // probe-and-degrade pattern as mutes/MOTD: until the table exists
+ // notes live in this bounded map (owner\0friend -> note, a restart
+ // clears them). A note is only ever returned to its owner, in their
+ // own social_state; the friend is never notified. Accepted friends
+ // only; removing the friendship or blocking deletes both directions.
+ const noteMemory=new Map();
+ let notesEnabled=false,notesCheckedAt=0;
+ async function notesReady(){
+  if(notesEnabled)return true;
+  if(Date.now()-notesCheckedAt<15000)return false;
+  notesCheckedAt=Date.now();
+  try{await pool.query("SELECT 1 FROM social_friend_notes LIMIT 0");notesEnabled=true;return true}catch{return false}
+ }
+ function cleanNote(input){
+  if(typeof input!=="string"||input.length>500)return null;
+  const text=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
+  if(text.length>NOTE_MAX||/https?:\/\/|www\./i.test(text))return null;
+  return text;
+ }
+ const noteKey=(owner,friend)=>owner+"\u0000"+friend;
+ async function friendNotes(account){
+  if(await notesReady()){
+   const list=await rows(pool,"SELECT friend,note FROM social_friend_notes WHERE owner=$1 LIMIT $2",[account,MAX_FRIENDS]);
+   return new Map(list.map(r=>[r.friend,r.note]));
+  }
+  const held=new Map();
+  for(const [key,note] of noteMemory){
+   const [owner,friend]=key.split("\u0000");
+   if(owner===account)held.set(friend,note);
+  }
+  return held;
+ }
+ async function deleteNotes(c,a,b){
+  noteMemory.delete(noteKey(a,b));noteMemory.delete(noteKey(b,a));
+  if(await notesReady())
+   await c.query("DELETE FROM social_friend_notes WHERE (owner=$1 AND friend=$2) OR (owner=$2 AND friend=$1)",[a,b]);
+ }
+ // Set or clear (empty text) the owner's note on an accepted friend.
+ // Blocked pairs have no friend link, so they fail like non-friends;
+ // unknown/self/malformed handles fail like every social target. No
+ // account id reaches the wire (the controller strips it).
+ async function setFriendNote(actor,handle,input){
+  const other=await target(pool,handle,actor);
+  const text=cleanNote(input);
+  if(text===null)fail("social_note_invalid");
+  const f=await link(pool,actor,other);
+  if(!f?.accepted||await blocked(pool,actor,other))fail("social_note_unavailable");
+  const persisted=await notesReady();
+  if(persisted){
+   if(text)await pool.query("INSERT INTO social_friend_notes(owner,friend,note) VALUES($1,$2,$3) ON CONFLICT(owner,friend) DO UPDATE SET note=EXCLUDED.note,updated_at=now()",[actor,other,text]);
+   else await pool.query("DELETE FROM social_friend_notes WHERE owner=$1 AND friend=$2",[actor,other]);
+  }else if(text){
+   if(noteMemory.size>=NOTE_MEMORY_MAX&&!noteMemory.has(noteKey(actor,other)))fail("social_note_limit");
+   noteMemory.set(noteKey(actor,other),text);
+  }else noteMemory.delete(noteKey(actor,other));
+  return {account_id:other,handle:await handleFor(pool,other),note:text,persisted};
+ }
  // Durable offline mail (schema 013), same probe-and-degrade pattern as
  // mutes: until the table exists mailReady() is false and world_mail.js
  // keeps its bounded in-memory store. Bounds/expiry stay owned by
@@ -461,6 +521,6 @@ function createSocialRepository(pool,tx){
   if(!gone)return null;
   return count(pool,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[account]);
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd,notesReady,setFriendNote,friendNotes};
 }
 module.exports={createSocialRepository,festivalWindow};

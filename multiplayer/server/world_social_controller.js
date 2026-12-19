@@ -11,18 +11,22 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  async function snapshot(ws,p){
   const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch||0;
   const state=await social.state(account);
+  // Ignore list: durable handles union this session's ignores (schema 012
+  // may be unapplied, and /mute records here too). Handles only, bounded.
+  const mutes=[...new Set([...(state.mutes||[]),...(p.ignoreHandles?[...p.ignoreHandles.values()]:[])])]
+   .sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).slice(0,100);
+  const ignored=new Set(mutes.map(h=>h.toLowerCase()));
   // Account UUIDs stay on the server; the UI uses public character handles.
   const friends=state.friends.map(f=>{
    const entry=f.status==="friend"&&f.share_presence?online(f.account_id):null;
    // Last-seen only for accepted friends who share presence and are
    // offline; opt-out friends look simply offline, like guild roster.
    const last_seen=!entry&&f.status==="friend"&&f.share_presence?mailPresence.lastSeenAt(f.account_id):null;
-   return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null,last_seen};
+   // Private friend note (friend_notes_v1): only ever sent to its owner,
+   // and hidden while that friend is ignored, like their presence.
+   const note=f.status==="friend"&&!ignored.has(f.handle.toLowerCase())?(f.note||""):"";
+   return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null,last_seen,note};
   });
-  // Ignore list: durable handles union this session's ignores (schema 012
-  // may be unapplied, and /mute records here too). Handles only, bounded.
-  const mutes=[...new Set([...(state.mutes||[]),...(p.ignoreHandles?[...p.ignoreHandles.values()]:[])])]
-   .sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).slice(0,100);
   const housing=typeof social.homeState==="function"?await social.homeState(account,character):{available:false};
   let guild=state.guild;
   if(guild&&typeof social.guildRoster==="function"){
@@ -113,6 +117,17 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     send(ws,{type:"social_notice",notice:action==="mute"
      ?"Ignoring "+result.handle+" — their chat, whispers, letters and presence are hidden from you."
      :"No longer ignoring "+result.handle+"."});
+    return true;
+   }
+   if(action==="friend_note"){
+    // Private per-friend note: saved for the owner only, the friend is
+    // never told. Empty text clears it. Snapshot carries it back.
+    if(typeof social.setFriendNote!=="function")throw Error("social_note_unavailable");
+    const result=await social.setFriendNote(p.accountId,msg.handle,msg.text);
+    await snapshot(ws,p);
+    send(ws,{type:"social_notice",notice:result.note
+     ?"Note for "+result.handle+" saved — only you can see it."
+     :"Note for "+result.handle+" cleared."});
     return true;
    }
    const result=await social.mutate(p.accountId,action,msg);
