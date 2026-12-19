@@ -1,0 +1,271 @@
+{
+  "kit": "rimeshelf_batch6",
+  "generator": "tools/build_rimeshelf_batch6.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "frog_frozen_pond_choir",
+      "tris": 672,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.797,
+        1.16,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.866,
+        0.0,
+        -0.8
+      ],
+      "bytes": 34276,
+      "description": "Frog frozen pond choir: round frog (chain of whispers, first voice) singing on a frozen pond disc with song notes and reeds, lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 69784
+    },
+    {
+      "id": "turtle_lantern_sled",
+      "tris": 700,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        2.014,
+        0.748,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -1.028,
+        0.0,
+        -0.8
+      ],
+      "bytes": 34084,
+      "description": "Turtle lantern sled: scarfed turtle (chain of whispers) hauling a tiny sled with a lit lantern and bell through the snow",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 69240
+    },
+    {
+      "id": "frozen_sound_arc_sculpture",
+      "tris": 622,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.873,
+        1.652,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.942,
+        0.0,
+        -0.8
+      ],
+      "bytes": 29176,
+      "description": "Frozen sound arc sculpture: concentric ice arcs holding a small brass bell and held light (sounds stay in ice, Frozen Peal), lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 58840
+    },
+    {
+      "id": "icicle_organ_pipe_frame",
+      "tris": 590,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.864,
+        1.66,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.933,
+        0.0,
+        -0.8
+      ],
+      "bytes": 26944,
+      "description": "Icicle organ pipe frame: five graduated icicle pipes with brass collars in a snow-capped frame over a wind chest, bell, lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 54156
+    },
+    {
+      "id": "thaw_drip_bell_basin",
+      "tris": 932,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.817,
+        1.415,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.866,
+        0.0,
+        -0.8
+      ],
+      "bytes": 45196,
+      "description": "Thaw drip bell basin: three bells dripping meltwater into a stone basin with thaw sprouts at the rim, lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 91580
+    },
+    {
+      "id": "moss_bell_thaw_cradle",
+      "tris": 722,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.884,
+        0.923,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.933,
+        0.0,
+        -0.8
+      ],
+      "bytes": 33616,
+      "description": "Moss bell thaw cradle: three moss-capped bells resting in a wooden cradle with sprouts (Quiet Chorus hint only), lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 68056
+    },
+    {
+      "id": "chalk_hand_ice_window",
+      "tris": 464,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.817,
+        1.72,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.866,
+        0.0,
+        -0.8
+      ],
+      "bytes": 22704,
+      "description": "Chalk hand ice window: frozen window pane with two chalk-white handprints pressed in the frost (Hollow Hand hint only), lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 45736
+    },
+    {
+      "id": "ear_ring_thaw_wreath",
+      "tris": 962,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.864,
+        1.632,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.933,
+        0.0,
+        -0.8
+      ],
+      "bytes": 49816,
+      "description": "Ear ring thaw wreath: pine wreath ringed with eight small ear shapes and thaw blossoms around a centre bell (Court of Listeners hint only), lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 102760
+    },
+    {
+      "id": "chorling_thaw_bough_perch",
+      "tris": 644,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.895,
+        1.73,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.944,
+        0.0,
+        -0.8
+      ],
+      "bytes": 32428,
+      "description": "Chorling thaw bough perch: open leaning bough with blossom tufts and two warm song-lights resting on top (never caged, no door, no bars), lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 65836
+    },
+    {
+      "id": "lantern_meltpond_raft",
+      "tris": 558,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.767,
+        1.082,
+        1.62
+      ],
+      "aabb_min_godot": [
+        -0.901,
+        0.0,
+        -0.82
+      ],
+      "bytes": 26392,
+      "description": "Lantern meltpond raft: plank raft carrying lit lanterns and a bell on a melt pond among reeds (every chapter ends on a light)",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 53168
+    },
+    {
+      "id": "snowmelt_bridgelet",
+      "tris": 564,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.941,
+        0.896,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.971,
+        0.0,
+        -0.8
+      ],
+      "bytes": 27148,
+      "description": "Snowmelt bridgelet: tiny arched plank bridge with rope rails over a snowmelt stream, lit lantern at each end",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 55044
+    },
+    {
+      "id": "whisper_trail_signpost",
+      "tris": 692,
+      "meshes": 1,
+      "materials": [
+        "RimeshelfBatch6Vertex"
+      ],
+      "size_m": [
+        1.884,
+        1.565,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.933,
+        0.0,
+        -0.8
+      ],
+      "bytes": 34276,
+      "description": "Whisper trail signpost: blank arrow signs (nothing written) with a bell, scarf ring and pawprints in the snow, lit lantern",
+      "kit": "rimeshelf_batch6",
+      "bytes_before_pack": 69548
+    }
+  ]
+}
