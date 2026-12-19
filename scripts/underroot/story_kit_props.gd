@@ -35,12 +35,28 @@ const UNDERROOT_PLANS := {
 		# of the archive service (10,-5), clear of the east port.
 		["underroot_brass", "refuge_warm_lamp_table", -8.2, 6.8, 0.1, 1.15, 0.0],
 		["underroot_brass", "salamander_machine_bench", 15.0, -6.5, -0.1, 1.15, 0.0],
+		# Hollow Hand kit (art/models/hollow_hand,
+		# docs/HOLLOW_HAND_KIT.md): Hob's workbench NW of the rest
+		# hall (stonemender -16,-5 clear), lamp-tender's stool in
+		# the gap between rest hall and provisions, salamander
+		# warming stone SE of the south rest stop (glowcap row
+		# z 8.7 and gardener clear). No colliders (kit doc).
+		["hollow_hand", "hob_wickerby_workbench", -15.5, -9.3, 0.1, 1.15, 0.0],
+		["hollow_hand", "lamp_tender_stool_lantern", -5.0, -7.5, -0.1, 1.15, 0.0],
+		["hollow_hand", "salamander_warming_stone", 15.8, 7.0, 0.15, 1.15, 0.0],
 	],
 	"underroot_hushbell": [
 		# Between the north houses (x 4.6 and 13.9, z -7.2); chalk clue south
 		# where a player lingers, clear of the moss verges' walking line.
 		["underroot_story", "hushbell_lantern_post", 9.0, -4.2, 0.0, 1.2, 0.55],
 		["underroot_story", "chalk_hand_switch", 12.0, 6.0, -0.25, 1.15, 0.6],
+		# Hollow Hand kit: chalk switch post west of the first
+		# house and unlit chalk lamp east of the last (the dark
+		# ends of the lamp row), blank OFF notice board SW clear
+		# of the memorial grove (z 7.4, x>=-15). No colliders.
+		["hollow_hand", "chalk_hand_switch_post", -17.6, -6.0, 0.1, 1.2, 0.0],
+		["hollow_hand", "chalk_hand_lamp_unlit", 17.7, -6.5, -0.1, 1.2, 0.0],
+		["hollow_hand", "blank_off_notice_board", -17.3, 6.5, 0.1, 1.15, 0.0],
 	],
 	"underroot_accord": [
 		# Silt table south-west of the authored accord table (0,5.8), clear of
@@ -52,6 +68,11 @@ const UNDERROOT_PLANS := {
 		# Chorling perch SE (arch feet collided, walk-through).
 		["underroot_brass", "cream_gold_flower_planter", -14.5, 5.5, 0.15, 1.1, 0.0],
 		["underroot_brass", "chorling_perch_brass_arch", 13.0, 7.5, 0.0, 1.15, -1.0],
+		# Hollow Hand kit: OFF lever row NW of the west house,
+		# chalk bucket + tools SE clear of the brass perch.
+		# Collider on the lever row only (kit doc).
+		["hollow_hand", "switch_lever_row", -17.0, -7.5, 0.1, 1.15, 0.9],
+		["hollow_hand", "chalk_bucket_tools", 17.6, 7.0, -0.15, 1.1, 0.0],
 	],
 	"underroot_lumenwater": [
 		# North-west of the spring (0,-4); pools flank the south crossing.
@@ -102,6 +123,12 @@ const UNDERROOT_PLANS := {
 		["underroot_brass", "brass_archive_core_cradle", 15.5, -5.5, 0.1, 1.2, 0.0],
 		["underroot_brass", "chalk_hand_switch_panel", -9.0, -4.6, 0.0, 1.15, 0.6],
 		["underroot_brass", "root_pipe_valve_wheel", 14.5, 6.0, -0.1, 1.15, 0.0],
+		# Hollow Hand kit: dark switch machine NE clear of the
+		# brass cradle (15.5,-5.5) and gallery pillars, hand
+		# hollow panel SW clear of the west port and root lift.
+		# Colliders on both landmarks (kit doc).
+		["hollow_hand", "dark_switch_machine", 17.3, -9.8, -0.1, 1.15, 0.95],
+		["hollow_hand", "hand_hollow_wall_panel", -17.2, 5.5, 0.1, 1.15, 0.95],
 	],
 	"underroot_annex": [
 		# West of the index shelves, clear of the western exit port (-16,0).
@@ -109,6 +136,9 @@ const UNDERROOT_PLANS := {
 		# Brass kit shelf arch in the SW index chamber, clear of
 		# the west port (-16,0) and south shelf row (z 9.2).
 		["underroot_brass", "brass_archive_shelf_arch", -16.0, 6.5, 0.0, 1.2, 0.9],
+		# Hollow Hand kit: coiled cable spool (unplugged) SE,
+		# clear of the south shelf row (z 9.2) and east port.
+		["hollow_hand", "coiled_cable_spool", 17.5, 5.5, 0.15, 1.15, 0.9],
 	],
 	"underroot_vault": [
 		# Lantern arch in the north chamber between the partition walls
@@ -122,6 +152,10 @@ const UNDERROOT_PLANS := {
 		# clear of custodian spawn (12,-4) and the north cluster.
 		["underroot_brass", "lantern_vault_lantern_row", -12.0, 8.5, 0.0, 1.2, -1.0],
 		["underroot_brass", "lantern_vault_promise_plinth", 12.0, -8.5, 0.0, 1.15, 0.0],
+		# Hollow Hand kit: open chalk-dusted Chorling perch NW,
+		# clear of the rest shelter (-15,-6) and listen site;
+		# warm lamp lit, never caged, no collider.
+		["hollow_hand", "chorling_open_perch_chalk", -17.0, -9.5, 0.1, 1.15, 0.0],
 	],
 }
 

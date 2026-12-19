@@ -7,9 +7,11 @@ workbench, unlit lamps, a hand-shaped hollow, a lever row, chalking
 tools, a cable spool, a salamander warming stone, a lamp-tender's
 rest, a blank OFF notice board and an open Chorling perch dusted with
 chalk. Built by the Bellroot Asset Foundry (autonomous asset cycle,
-owner-approved 2026-12-17). Ships UNPLACED: placement in
-`scripts/scenery.gd` is the foundry coordinator's serialized step (no
-scenery edits in this change). Not owner art approval.
+owner-approved 2026-12-17). Placed 2026-12-18 (Ember assets lane) via
+`scripts/underroot/story_kit_props.gd` UNDERROOT_PLANS across six
+Chapter IV regions; placement smoke
+`tools/hollow_hand_placement_smoke.gd` (360/0). Not owner art
+approval.
 
 ## Lore / use served
 - The Hollow Hand's mark: a white chalk hand print (palm, four
@@ -46,14 +48,18 @@ No open mystery is answered visually: no energy-source explanation,
 no Bell maker/crack, no XII, no Listener, no wall builder, no
 Chorling origins. Boards and notebooks are blank.
 
-## Placement guidance (coordinator)
-- Scale 1.1–1.3, pivot base centre, -Y faces camera; keep roads and
-  the camera line clear; colliders on landmarks only
-  (`dark_switch_machine`, `hand_hollow_wall_panel`, `switch_lever_row`,
-  `coiled_cable_spool`).
-- Cluster switch props along a darkened lane/room edge with the
-  workbench + lamp-tender rest nearby; warming stone and Chorling
-  perch as the cozy lit counterpoints. Replace/merge decor, no stacking.
+## Placement (2026-12-18)
+- Scale 1.1–1.2, pivot base centre, -Y faces camera; roads, ports,
+  houses, sites and NPC spots kept clear (smoke-asserted); colliders
+  on landmarks only (`dark_switch_machine`, `hand_hollow_wall_panel`,
+  `switch_lever_row`, `coiled_cable_spool`); shared vertex-colour
+  material, shadow off, no new lights, max 3 props streamed/region.
+- Refuge: Hob's workbench NW of the rest hall, lamp-tender's stool
+  between rest hall and provisions, warming stone SE rest stop.
+  Hushbell: chalk switch post + unlit lamp at the dark ends of the
+  house row, blank OFF board SW. Accord: OFF lever row NW, chalk
+  bucket SE. Archive: dark switch machine NE, hand hollow panel SW.
+  Annex: coiled cable spool SE. Vault: open chalk Chorling perch NW.
 
 ## Props
 | id | tris | size m (x,y,z) | bytes |
