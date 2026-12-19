@@ -303,3 +303,28 @@ lossless PNGs (68.1 MB source) are mostly pixel-art sprites/layers
 where lossy would blur edges — left lossless deliberately. Duplicate
 shipped PNGs waste only 0.96 MB (16 groups, mostly wardrobe variants).
 Next: per-region draw-call re-measure, MultiMesh patch streaming.
+
+## MultiMesh cell cull (2026-12-18 20:45 MST wave, opt/multimesh-cell-cull-2045)
+
+Ratchet first: holds (557 kit GLBs avg 48.1 KB/972 tris, 0 colour
+failures, 1111 total GLBs, 415 smoke files); weakest dimension remains
+draw calls (Fogwood 1042 vs 400 desktop budget; runtime re-measure
+still owed — this wave extends cull coverage instead).
+
+Pure-win culls only (already-batched families, zero extra draws):
+`lebellia_landmarks` VineLeaves were grouped into 24 m cells but the
+batch node sat at the region origin, so no range cull was possible.
+Each cell batch is now recentred on its cell (instance world positions
+unchanged, smoke-asserted) and culls at 75 m +6 margin (cell
+half-diagonal ~17 m keeps the nearest leaf visible to ~58 m).
+`lebellia_outer_recipes.many()` east/west halves likewise recentre on
+their centroid and cull at 73 m +6. Splitting single region-wide
+MultiMeshes (flower carpet, ground cover, regional civic) was rejected
+this wave: more batches = more in-frame draws near the camera; they
+need per-patch streaming, not naive splitting.
+
+Guards: `opt_visibility_cull_smoke` extended (vine cells + outer
+halves, cull/margin/shadow + world-position preservation);
+`tools/draw_call_census.py` visibility floor 63 -> 65 with named
+guards for both files. Colour audit: 48 kits/557 GLB/0 failures.
+Next: per-region `--shot` draw re-measure, MultiMesh patch streaming.

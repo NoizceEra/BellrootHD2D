@@ -243,15 +243,26 @@ static func greenery(w:Node,layout:Dictionary,lite:bool)->void:
 	var leaf_mesh:=BoxMesh.new();leaf_mesh.size=Vector3(.32,.18,.075)
 	var count:=0
 	for key in leaf_groups:
+		# 24 m cells already group the leaves; recentre each batch on its
+		# cell so a visibility range can cull far cells (draw-call ratchet).
+		# Instance world positions are unchanged (origin offset only).
+		var centre:=Vector3(key.x*24.0+12.0,0,key.y*24.0+12.0)
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.mesh=leaf_mesh
 		mm.instance_count=leaf_groups[key].size()
-		for j in mm.instance_count:mm.set_instance_transform(j,leaf_groups[key][j])
+		for j in mm.instance_count:
+			var xf:Transform3D=leaf_groups[key][j]
+			xf.origin-=centre
+			mm.set_instance_transform(j,xf)
 		var batch:=MultiMeshInstance3D.new()
 		batch.name="VineLeaves_%s_%s"%[key.x,key.y]
+		batch.position=centre
 		batch.multimesh=mm;batch.material_override=leaf
 		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Cell half-diagonal ~17 m: nearest leaf stays visible to ~58 m.
+		batch.visibility_range_end=75.0
+		batch.visibility_range_end_margin=6.0
 		root.add_child(batch);count+=mm.instance_count
 	root.set_meta("vine_count",vine_count)
 	root.set_meta("leaf_instances",count)

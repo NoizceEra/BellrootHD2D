@@ -11,8 +11,8 @@ floor drops or a named guard disappears.
 
 It is a coverage census, not a runtime profiler: counts are assignment
 sites in source, so one placer helper covering thousands of props counts
-once. Floors are set at the 2026-12-18 20:00 foundry wave values (after
-merged static-batch cells gained the 58 m cull); raise them when a wave
+once. Floors raised 2026-12-18 20:45 opt wave (VineLeaves cells +
+outer-recipe halves gained range culls: visibility 63 -> 65); raise them when a wave
 extends coverage, never lower them without a ledger regression note.
 
 Usage:
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 63,
+    "visibility_range_end_assignments": 65,
     "shadow_off_assignments": 106,
     "static_batch_merge_calls": 12,
 }
@@ -49,6 +49,8 @@ GUARDS = {
     "scripts/cloudgrove_story_props.gd": ["visibility_range_end"],
     "scripts/world_stream.gd": ["UNLOAD_RADIUS := 82.0", "LOAD_RADIUS := 58.0"],
     "scripts/region_stream.gd": ["visibility_range_end=52.0"],
+    "scripts/lebellia_landmarks.gd": ["batch.visibility_range_end=75.0"],
+    "scripts/lebellia_outer_recipes.gd": ["batch.visibility_range_end=73.0"],
 }
 
 PATTERNS = {
