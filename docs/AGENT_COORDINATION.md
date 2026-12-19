@@ -278,7 +278,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   sunleaf_satellites placed. Inside audit: 83/83 (100%).
   Thin-room enrichment: hinterland batch 1 (6 rooms) + batch 2
   Cloudgrove trio (3 rooms, 4 props each) placed; queue complete.
-  Next placement: exterior queue, alternating interior audit.
+  lebellia_civic_interiors_b2 built AND placed in-room (Ember assets
+  21:15): 12 lean props (avg 35.3KB/697 tris), 2 keeper-trade props
+  each in lebellia_court/exchangehall/foundry/conservatory/
+  embassyhall/freighthall; docs/LEBELLIA_CIVIC_INTERIORS_B2_KIT.md.
+  Next interior batch: lebellia civic b3 (observatory + posthouse),
+  alternating exterior/interior audit (Inside 83/83, placement 100%
+  after #243; new kit placed in-slice keeps it 100%).
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit

@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 49223,
-  "kit_avg_tris_max": 972,
-  "kit_glb_count_min": 557,
-  "smoke_file_count_min": 417,
-  "total_glb_count_min": 1111
+  "kit_avg_bytes_max": 48929,
+  "kit_avg_tris_max": 966,
+  "kit_glb_count_min": 569,
+  "smoke_file_count_min": 419,
+  "total_glb_count_min": 1123
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -25,7 +25,7 @@
   {
    "date": "2026-12-18",
    "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
-   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) — shadow-pass skip landed, re-measure next wave",
    "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs",
    "wave": "opt/batch-pack-3"
   },
@@ -247,7 +247,7 @@
   {
    "date": "2026-12-18",
    "wave": "ember/retro-20261218-2046",
-   "improved": "Retro audit #205-#237: duplicates 0 since claim checklist (was 4); push-economy rule (Vercel preview quota #231), SCRIPT-ERROR gate rule (#234), append-only count asserts, merged!=live board rule, denominator-dip rule; snapshot refreshed to #240 and made retro-owned. No automated limit tightened: all metrics sit exactly at limits (smoke 415, kit avg 49223B/972 tris) \u2014 next lean kit pulls averages down.",
+   "improved": "Retro audit #205-#237: duplicates 0 since claim checklist (was 4); push-economy rule (Vercel preview quota #231), SCRIPT-ERROR gate rule (#234), append-only count asserts, merged!=live board rule, denominator-dip rule; snapshot refreshed to #240 and made retro-owned. No automated limit tightened: all metrics sit exactly at limits (smoke 415, kit avg 49223B/972 tris) — next lean kit pulls averages down.",
    "lowest_dimension": "draw calls (Fogwood 1042 seed value, runtime re-measure still owed after #227 census), then systems ~70%/120% est. (no denominator yet), then placement 533/557 (96%)",
    "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 415 smoke files, placement 533/557 (96%), interiors 83/83, Multi ~62% est. merged-not-live"
   },
@@ -264,6 +264,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; runtime re-measure owed), then systems ~70%/120%, then placement 100%",
    "metrics": "557 kit GLBs avg 48.1KB/972 tris, 0 colour failures, 1111 total GLBs, placement 557/557 (100%), ratchet holds",
    "wave": "foundry/fogwood-vfx-placement-2100"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Lebellia civic interiors b2: 12 lean props (avg 35.3KB/697 tris) built+placed, 2 keeper-trade props each in court/exchangehall/foundry/conservatory/embassyhall/freighthall; placement stays 100% (569/569 kit props), interiors 83/83; kit avg bytes/tris maxima ratcheted down.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget, opt lane), then systems ~70%/120%",
+   "metrics": "569 kit GLBs, 0 colour failures, avg 48.9KB/966 tris, 1123 total GLBs, 419 smoke files, placement 100%, interiors 83/83 (100%)",
+   "wave": "ember/foundry-lebellia-civic-b2-2115-20261218"
   }
  ],
  "main_at_seed": "cba07ca",
