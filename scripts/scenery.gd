@@ -1468,6 +1468,7 @@ func _storm() -> void:
 	_stormcrown_batch4()
 	_stormcrown_batch5()
 	_stormcrown_batch6()
+	_stormcrown_batch7()
 
 ## Storm Crown story kit (art/models/stormcrown_story, docs/STORMCROWN_STORY_KIT.md):
 ## Thunder Toll shrine and tall rods/dish north of the roads, clear of the cross road
@@ -1658,6 +1659,49 @@ func _stormcrown_batch6() -> void:
 		var at := Vector3(row[1], 0, row[2])
 		landmark("stormcrown_batch6/" + row[0], at, row[3], row[4], row[5])
 		_remember(at)
+
+## Storm Crown batch 7 kit (art/models/stormcrown_batch7,
+## docs/STORMCROWN_BATCH7.md): lean dawn-after-storm dressing.
+## Frog chorus log far south-west of the shrine row, owl roost
+## ladder far north-east; salamander slab west, fox letter cache
+## + rat post bench mid-north, turtle herb spiral west-mid;
+## moss-bell shrine steps east, chalk milestone east-mid,
+## ring-of-ears dawn well mid, Chorling dawn sun ring east,
+## dawn chapter lantern arch west-south, storm bell cradle far
+## south-east. All clear of batch2-6 rows, roads and authored
+## points (placement smoke). Colliders landmarks only; arch
+## feet only (walk-under open); Chorling ring open and uncaged;
+## kit landmarks cull 58m/shadow-off in landmark(), no new lights.
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = arch feet only, walk-through stays open)].
+const STORMCROWN_BATCH7_PLAN := [
+	["frog_dawn_chorus_log", 86.0, -47.5, 1.15, 0.1, 0.0],
+	["owl_dawn_roost_ladder", 104.0, -43.0, 1.15, -0.1, 0.0],
+	["salamander_sunbasking_slab", 84.9, -27.5, 1.15, 0.1, 0.0],
+	["fox_dawn_letter_cache", 99.5, -22.5, 1.15, -0.1, 0.0],
+	["rat_dawn_post_sack_bench", 108.0, -26.0, 1.15, 0.0, 0.0],
+	["turtle_dawn_herb_spiral", 84.9, -12.0, 1.15, 0.1, 0.0],
+	["moss_bell_dawn_shrine_steps", 103.5, -4.5, 1.15, -0.1, 0.9],
+	["chalk_hand_dawn_milestone", 102.5, 9.0, 1.15, 0.0, 0.0],
+	["ring_of_ears_dawn_well", 89.5, 15.5, 1.15, 0.1, 0.9],
+	["chorling_dawn_sun_ring", 108.0, 20.5, 1.15, -0.1, 0.0],
+	["dawn_chapter_lantern_arch", 85.3, 23.5, 1.15, 0.0, -1.0],
+	["storm_dawn_bell_cradle", 104.0, 44.5, 1.15, 0.1, 0.9],
+]
+
+func _stormcrown_batch7() -> void:
+	for row in STORMCROWN_BATCH7_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("stormcrown_batch7/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Lantern arch: colliders on the two feet only
+			# (feet at x +-1.05 m, scale 1.15, yaw 0).
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.21, 0.5, 0),
+					Vector3(0.7, 1, 0.9))
 
 ## Parched gardens around the tower, waiting for rain.
 func _tower_yard() -> void:
