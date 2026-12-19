@@ -529,3 +529,33 @@ Next: marker group pieces + marker/murmur sprites (~45-55 far
 surfaces/spot, shadow-off candidates), grouped small primitives
 under named holders (Sphere/Torus/Cylinder 30/spot), texture
 memory 282-409 MB still the load driver.
+
+## Wave 2026-12-19 03:45 — marker/murmur sprite + WayfinderStone cull
+
+Ratchet first: holds (725 kit GLBs avg 44.4 KB/901 tris, 0 colour
+failures, 1282 total GLBs, 474 smoke files). Colour audit 62 kits/
+725 GLBs/0 failures; vertex-colour smoke extended to newest kits
+(rimeshelf_batch4, weeping_roots_batch4) 357/0; orchard `--shot`
+saturated, stall/gatherables coloured in game. Weakest: draw calls.
+
+Profile: far-unculled >82 m was marker_lore sprites 6 + WayfinderStone
+6 + murmur sprites 2-5 + marker_quest 1 at orchard/roots/fogwood;
+murmur sprites also cast billboard-quad shadows (14/11/9 shadow
+surfaces <50 m) despite being unshaded. Shipped: `cull_unmerged`
+gained a Sprite3D branch (unnamed small sprites range 58+6; named/
+no-depth-test/oversized keep authored range), and the named/scripted
+creation sites set it themselves — game `_story_marker` glyph (+shadow
+off), murmur sprite (+shadow off), region_vistas WayfinderStone.
+After: >82 m drawn orchard 26->11, roots 37->19, fogwood 32->14;
+shadow casters <50 m 504->487 / 341->328 / 344->334; marker, murmur
+and Wayfinder families gone from far-unculled. `--shot` (Compatibility,
+xvfb): orchard draws 816 prims 398,844 texMB 409, roots draws 1041
+prims 514,920 texMB 282. Regression note: orchard shot is +2 draws /
++2,378 prims vs the 02:45 ledger maxima (814/396,466) from batch4 kit
+placements merged since that measurement, not from this slice (census
+above is same-build before/after); ledger maxima left unraised.
+Guards: draw_call_cull_smoke 332/0 (+10 sprite/marker checks).
+
+Next: resident actor sprites (Gardener/LocalResident/Merchant 1-3 far
+each, named — needs actor-range profile), >14 m slabs (ground/backdrop,
+verify each), texture memory 282-409 MB still the load driver.

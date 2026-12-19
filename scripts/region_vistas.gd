@@ -261,4 +261,8 @@ static func _landmark(holder: Node3D, name: String, center: Vector3, colors: Arr
     base.material_override = _stone_material((colors[0] as Color).darkened(0.22))
     base.position = center + Vector3(4.0, 0.10, -1.5)
     base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    # Opt 2026-12-19: named stone is exempt from cull_unmerged and drew
+    # at any distance (6 far surfaces at every census spot).
+    base.visibility_range_end = 58.0
+    base.visibility_range_end_margin = 6.0
     holder.add_child(base)

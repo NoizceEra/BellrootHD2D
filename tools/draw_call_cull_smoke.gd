@@ -581,5 +581,51 @@ func _init() -> void:
 	check(label_at >= 0 and recull_at > label_at,
 		"main re-runs cull_unmerged after game setup/LabelCull")
 
+	# Sprite3D marker cull (opt 2026-12-19 03:45): census far-unculled
+	# was marker_lore 6 + WayfinderStone 6 + murmur 2-5 + marker_quest 1
+	# at orchard/roots/fogwood. cull_unmerged now ranges unnamed small
+	# sprites; named/no-depth-test/oversized keep authored range, and
+	# the named/scripted-parent creation sites set 58+6 themselves.
+	var sprite_host := Node3D.new()
+	get_root().add_child(sprite_host)
+	var marker_tex := ImageTexture.create_from_image(Image.create(32, 32, false, Image.FORMAT_RGBA8))
+	var far_sprite := Sprite3D.new()
+	far_sprite.texture = marker_tex
+	far_sprite.pixel_size = 0.025
+	far_sprite.position = Vector3(300, 1, 0)
+	sprite_host.add_child(far_sprite)
+	var named_sprite := Sprite3D.new()
+	named_sprite.name = "InkedMarker"
+	named_sprite.texture = marker_tex
+	sprite_host.add_child(named_sprite)
+	var beacon_sprite := Sprite3D.new()
+	beacon_sprite.texture = marker_tex
+	beacon_sprite.no_depth_test = true
+	sprite_host.add_child(beacon_sprite)
+	var backdrop_sprite := Sprite3D.new()
+	backdrop_sprite.texture = marker_tex
+	backdrop_sprite.pixel_size = 1.0
+	sprite_host.add_child(backdrop_sprite)
+	StaticBatch.cull_unmerged(sprite_host)
+	check(far_sprite.visibility_range_end == 58.0 and far_sprite.visibility_range_end_margin == 6.0,
+		"unnamed marker sprite culls 58+6, got %s" % far_sprite.visibility_range_end)
+	check(far_sprite.get_parent() == sprite_host, "sprite cull removes nothing")
+	check(named_sprite.visibility_range_end == 0.0, "named sprite keeps authored range")
+	check(beacon_sprite.visibility_range_end == 0.0, "no-depth-test sprite keeps authored range")
+	check(backdrop_sprite.visibility_range_end == 0.0, "oversized sprite keeps authored range")
+	var glyph_src := FileAccess.get_file_as_string("res://scripts/game.gd")
+	check(glyph_src.contains("glyph.visibility_range_end = 58.0"),
+		"story-marker glyph ranges at creation")
+	check(glyph_src.contains("glyph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF"),
+		"story-marker glyph casts no quad shadow")
+	var murmur_src := FileAccess.get_file_as_string("res://scripts/murmur.gd")
+	check(murmur_src.contains("sprite.visibility_range_end = 58.0"),
+		"murmur sprite ranges at creation")
+	check(murmur_src.contains("sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF"),
+		"murmur sprite casts no quad shadow")
+	var vistas_src := FileAccess.get_file_as_string("res://scripts/region_vistas.gd")
+	check(vistas_src.contains("base.visibility_range_end = 58.0"),
+		"WayfinderStone ranges at creation")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

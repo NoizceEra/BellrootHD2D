@@ -1009,3 +1009,14 @@ friends_ignore_smoke 31/0, m32/mail_presence 56/0/who 17/0/whisper
 18/0/emote 10/0, check-only clean, ratchet holds (smokes 478->479).
 Next MP: LFG, two-browser after deploy; apply schema 012 in prod to
 make ignores durable.
+## Opt marker/murmur sprite cull 2026-12-19 (opt/wave-0345)
+Colour+optimization lane. Census far-unculled marker_lore 6 +
+WayfinderStone 6 + murmur 2-5 + marker_quest 1 per spot, murmur
+quad-shadows 9-14 <50 m. cull_unmerged Sprite3D branch (unnamed small
+sprites 58+6) + creation-site ranges/shadow-off for story-marker
+glyph, murmur, WayfinderStone. >82 m drawn 26->11/37->19/32->14,
+shadow casters <50 m -17/-13/-10. Colour audit 62 kits/725 GLBs/0,
+vertex smoke 357/0 incl. batch4 kits, draw smoke 332/0. Orchard shot
+816 draws (+2 vs ledger max from batch4 placements since 02:45;
+maxima unraised, noted in docs/COLOR_AND_OPTIMIZATION.md).
+Next opt: resident actor sprite range profile, texture memory.
