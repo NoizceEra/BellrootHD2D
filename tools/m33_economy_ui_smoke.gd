@@ -76,6 +76,9 @@ func _run() -> void:
 	salvage_btn.pressed.emit()
 	if not _check(sent[0].get("action")=="salvage" and sent[0].get("item_id")=="w_hammer1" and int(sent[0].get("quantity",0))==1 and sent[0].get("request_id","").length()==36,"salvage packet"):
 		return
+	world._receive({"type":"economy_state","coins":50,"capacity":60,"merchant":true,"inventory":{"w_hammer1":2,"driftglass":1},"equipment":{"weapon":"w_hammer1","armour":""},"catalog":[{"id":"w_hammer1","name":"Silverpeal Hammer","kind":"weapon","tier":1}],"recipes":[{"id":"w_hammer2","known":true,"coins":14,"materials":{"driftglass":1}}],"stock":[],"learned_recipes":[{"id":"w_hammer2","name":"Chorus Hammer"}]})
+	if not _check(ui.heading.text.contains("50 BELLS"),"recipe-learned state applies"):
+		return
 	world._receive({"type":"trade_state","id":"qa","phase":"offer","revision":2,"partner":"Fern","offer":{"coins":0,"items":{}},"other_offer":{"coins":5,"items":{}}})
 	if not _check(ui.tabs.selected==3 and ui.trade.revision==2,"private trade panel"):
 		return

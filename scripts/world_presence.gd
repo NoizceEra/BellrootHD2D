@@ -1283,6 +1283,16 @@ func _receive(data: Dictionary) -> void:
 		"economy_state":
 			_attach_economy()
 			economy_ui.apply_state(data)
+			var learned: Array = data.get("learned_recipes", [])
+			if not learned.is_empty():
+				var names: Array[String] = []
+				for entry in learned:
+					if entry is Dictionary:
+						names.append(str(entry.get("name", entry.get("id", "recipe"))))
+				if not names.is_empty():
+					_warn("Recipe learned: " + ", ".join(names))
+					if chat_ui != null and is_instance_valid(chat_ui):
+						chat_ui.show_notice("Recipe learned: " + ", ".join(names) + " — see Crafting in your Field Satchel.")
 		"economy_notice":
 			if economy_ui != null and is_instance_valid(economy_ui):
 				economy_ui.notice(str(data.get("notice","")))
