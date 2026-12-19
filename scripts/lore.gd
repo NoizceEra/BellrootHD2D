@@ -36,6 +36,21 @@ const VOICES := {
 	"cog": ["Thunder between branches", "Cog claims a flash revealed buildings on a distant bough. He is building an instrument to distinguish lightning from impossible sights."],
 	"pip": ["A different song", "Pip says Cloudgrove remembers the branch's separation as a choice. Some travelers from below call it a calamity. Neither account convinces everyone."],
 	"aurel": ["The regent's question", "Aurel says belonging to the Great Tree should not require every branch to follow the same tune. Some of Cloudgrove's own people disagree."],
+	## Chapter II Inner Roads witnesses: the twelve trail-keepers of Reedmarsh,
+	## Amber Fields, Glasswater Shore, Emberdeep, Starfall Heights and the
+	## Silent Root. Testimony only; none of them settles an old question.
+	"orra": ["The ferry that waits", "Orra says a ferry should wait for the slowest passenger, even when the reeds are already bowing toward home. Chorlings ride the bow when they please and hop off mid-crossing just as freely, and she poles on either way, lantern lit for whoever is still coming."],
+	"hesh": ["Measuring today's water", "Hesh chalks a fresh line on the bridge post every morning, below all the proud old tallies. The highest mark on the post is not a flood line at all but a row of tiny Chorling footprints, and he refuses to chalk over them, hanging his lantern beside them instead."],
+	"ilex": ["Seeds sorted by remembered season", "Ilex sorts her seed trays by the season each seed seems to remember, which is not always the season it fell. One tray is labeled only 'later, perhaps,' and she waters it with the same care as the certain ones, in the first light of the morning."],
+	"bram": ["A likeness is not a root", "Bram says resin keeps a likeness the way a puddle keeps the sky: faithfully, and without holding it. He leaves split branches hollow-side up, because Chorlings like to nap in them at noon, and a salvaged thing can still be a resting place in the warm light."],
+	"neri": ["Two sketches, one shore", "Neri keeps both shore sketches pinned where the morning light reaches them first. Visitors ask which one is true, and she pours tea and says the shore was kind enough to be seen twice."],
+	"venn": ["The glazier's spare pane", "Venn leaves one pane in every winter window unglazed, though customers call it unfinished. Chorlings come and go through it all season, and he says a house that lets small guests pass is warmer than one sealed tight."],
+	"cinder": ["Banking the kiln kindly", "Cinder banks the kiln coals low each night rather than letting them die, so the next mender starts from warmth instead of ash. Travelers leave their kettles by the kiln wall, and somehow the water is always just about to sing."],
+	"ashen": ["Reading scrap without naming it", "Ashen turns bent nails into lantern hooks and split tool handles into spoon rests, without claiming to know whose hands bent them. What the scrap was matters less to him than whose evening it can brighten now."],
+	"lyra": ["Charting a bent light", "Lyra draws the path of every odd light exactly as crooked as she saw it, and leaves a wide margin beside each chart. The margin, she says, is where tomorrow's watcher gets to write, under the same generous stars."],
+	"fen": ["Room for a cloud", "Fen inks his star charts in pencil first, because a lens, a cloud, or his own tired eyes may have had the last word. He keeps a kettle by the chart table for whoever comes up the ridge to argue, kindly, under the lamplight."],
+	"nima": ["Listening without demanding", "Nima sets out two cups at the listening post, one for herself and one for the quiet. Chorlings sometimes settle along the rootline beside her, saying nothing at all, and she calls that good company on the walk home."],
+	"kell": ["Two instruments, one honest page", "Kell writes both instrument readings on the same page, the tremor and the stillness, in the same careful hand. A page that admits two things, he says, is the only kind worth carrying back down by lantern light."],
 }
 
 static func voice(id: String) -> Array:
