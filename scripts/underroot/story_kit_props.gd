@@ -237,6 +237,41 @@ const PLAINS_PLANS := {
 		["plains_outerwatch", "ancient_bridge_segment_arch", 33.0, -14.0, 0.0, 1.2, 1.4],
 		["plains_outerwatch", "ancient_bridge_rail_pylon", 28.5, -13.5, 0.0, 1.15, 0.9],
 		["plains_outerwatch", "horizon_other_tree_silhouette", 40.0, -12.0, 0.1, 1.3, 0.0],
+		# Open Sky Bridge kit (art/models/open_sky_bridge,
+		# docs/OPEN_SKY_BRIDGE_KIT.md): Chapter V finale bridge
+		# defence dressing at the east bridgehead (prompt 38,-16
+		# kept clear). Wide deck segment east along the north
+		# skyline with answering-lantern pylon at its west gate,
+		# rail lantern post on its south-west edge and the dawn
+		# beacon at the far east end; horizon other-trees +
+		# floating islet as north-edge background dressing. The
+		# three ally standards (Quiet Chorus / Hollow Hand /
+		# Court of Listeners) group on the south-east muster
+		# green with the open Chorling perch behind them, planter
+		# barricade west and bell-defence chime frame east as
+		# the cozy defence line. Road, east gate (39,0),
+		# milestone, Sable, lantern keeper, fox trail worker,
+		# market stalls, hills and existing bridgehead props
+		# kept clear; deck walk-over (no centre collider),
+		# colliders on landmarks only (pylon, standards,
+		# planter, chime frame, beacon); shared vertex-colour
+		# shader material, shadow off, 58 m cull, no new lights
+		# (12 draw calls only while Great Plains is streamed,
+		# C04.7/C04.8). Yaw ~0 keeps banner emblems, lanterns
+		# and beacon pennants reading from the authored camera
+		# (2.5D diorama silhouettes).
+		["open_sky_bridge", "ancient_bridge_deck_wide", 38.0, -22.5, 0.0, 1.2, 0.0],
+		["open_sky_bridge", "bridge_pylon_answering_lantern", 30.5, -20.5, 0.1, 1.2, 0.9],
+		["open_sky_bridge", "bridge_rail_lantern_post", 31.5, -17.0, -0.1, 1.15, 0.0],
+		["open_sky_bridge", "ally_standard_quiet_chorus", 25.0, 10.5, 0.05, 1.15, 0.7],
+		["open_sky_bridge", "ally_standard_hollow_hand", 29.0, 11.5, 0.0, 1.15, 0.7],
+		["open_sky_bridge", "ally_standard_court_listeners", 33.0, 10.5, -0.05, 1.15, 0.7],
+		["open_sky_bridge", "planter_barricade", 23.5, 16.0, 0.1, 1.2, 1.1],
+		["open_sky_bridge", "bell_defence_chime_frame", 40.0, 14.5, -0.1, 1.2, 1.1],
+		["open_sky_bridge", "horizon_other_tree_cluster", 14.0, -24.5, 0.1, 1.3, 0.0],
+		["open_sky_bridge", "floating_realm_islet", 25.0, -25.0, -0.15, 1.25, 0.0],
+		["open_sky_bridge", "dawn_light_beacon", 42.0, -19.0, 0.0, 1.2, 1.0],
+		["open_sky_bridge", "chorling_open_perch_lights", 30.0, 18.5, 0.15, 1.15, 0.0],
 	],
 	"windgrass": [
 		["great_plains_story", "waystation_lantern_shrine", 21.0, 11.0, 0.1, 1.2, 0.8],

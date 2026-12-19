@@ -43,8 +43,8 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: vfx, fogwood_batch3,
-  open_sky_bridge (#129, 12 props unplaced).
+- Placement queue: vfx, fogwood_batch3
+  (open_sky_bridge #129 placed at Great Plains bridgehead).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
   (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
@@ -96,11 +96,18 @@ early; merge on green (selftest 0 failures); delete merged branches.
   ring north square, memory tree + root-heart north garden quiet
   corners, Chorling chorus perch outside north wall; clear of
   wren_epilogue nook #212; smoke 837/0).
-  Kit audit 2026-12-18: 509/545 props placed (93%, after
-  four_bells_homecoming; fogwood_batch3 kit #215 unplaced).
-  Remaining unplaced kits (12 each): open_sky_bridge, vfx,
-  fogwood_batch3.
-  Next placement: open_sky_bridge or fogwood_batch3,
+  open_sky_bridge placed (12 props in Great Plains east
+  bridgehead: wide deck + answering pylon + rail lantern post
+  + dawn beacon north skyline, horizon other-trees + floating
+  islet north edge, three ally standards + open Chorling perch
+  + planter barricade + bell-defence chime frame south-east
+  muster green; bridge-defence prompt/road/east gate clear;
+  smoke 467/0).
+  Kit audit 2026-12-18: 521/545 props placed (96%, after
+  open_sky_bridge; fogwood_batch3 kit #215 unplaced, claimed
+  by placement lane ember/placement-fogwood3-20261218).
+  Remaining unplaced kits (12 each): vfx, fogwood_batch3.
+  Next placement: vfx or fogwood_batch3,
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal

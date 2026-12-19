@@ -5,9 +5,8 @@ finale: the long ancient-tech bridge defence in waves, other trees and
 floating realms visible, the three cabals joining as allies, Chorlings
 as small lights, and the chapter ending on a light. Built by the
 Bellroot Asset Foundry (autonomous asset cycle, owner-approved
-2026-12-17). Ships UNPLACED: placement in `scripts/scenery.gd` is the
-foundry coordinator's serialized step (no scenery edits in this
-change). Not owner art approval.
+2026-12-17). Placed 2026-12-18 at the Great Plains east
+bridgehead (see Placement below). Not owner art approval.
 
 ## Lore / use served
 - The bridge: `ancient_bridge_deck_wide` (wide finale deck segment —
@@ -41,7 +40,7 @@ unexplained with blank inlay only — no maker marks, no text, nothing
 about the Bell's maker/crack, the energy source, XII, the Listener,
 the wall builder, or Chorling origins.
 
-## Placement guidance (unplaced)
+## Placement guidance
 - Suggested span: `ancient_bridge_deck_wide` segments tiled along
   local X as the finale deck, `bridge_rail_lantern_post` along both
   edges, `bridge_pylon_answering_lantern` at wave gates, the three
@@ -56,6 +55,32 @@ the wall builder, or Chorling origins.
 - Fronts face -Y (game camera): banner emblems (bell, chalk hand,
   ring of ears), lanterns, planter blooms and the beacon pennants read
   from the camera side.
+
+## Placement (2026-12-18, Ember assets lane)
+Placed in Great Plains (`scripts/underroot/story_kit_props.gd`
+PLAINS_PLANS["great_plains"], local coords) at the east
+bridgehead the Chapter V bridge defence already narrates
+(prompt at 38,-16, kept clear): wide deck segment (38,-22.5)
+along the north skyline with answering-lantern pylon
+(30.5,-20.5) at its west gate, rail lantern post (31.5,-17)
+on its south-west edge and dawn beacon (42,-19) at the far
+east end; horizon other-trees (14,-24.5) and floating islet
+(25,-25) as north-edge background dressing; the three ally
+standards grouped on the south-east muster green
+(25/29/33, ~10.5) with the open Chorling perch (30,18.5)
+behind them, planter barricade (23.5,16) west and
+bell-defence chime frame (40,14.5) east as the defence line.
+Road, east gate, milestone, Sable, lantern keeper, market
+stalls, hills and the outerwatch bridgehead props kept clear.
+Deck walk-over (no centre collider); colliders on landmarks
+only (pylon, standards, planter, chime frame, beacon);
+shared vertex-colour shader material, shadow off, 58 m cull,
+no new lights — 12 draw calls only while Great Plains is
+streamed (C04.7/C04.8). Smoke:
+`tools/open_sky_bridge_placement_smoke.gd` (467/0); shot:
+`tools/open_sky_bridge_shot.gd`. Kit audit 509/545 ->
+521/545 (96%); remaining unplaced vfx, fogwood_batch3.
+Inside stays 83/83.
 
 ## Props
 | id | tris | size m (x,y,z) | bytes |
