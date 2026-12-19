@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Small optional shared-world chat overlay. No local persistence, no rich text.
 signal submitted(channel: String, message: String)
+signal mail_requested
 
 var root: Control
 var panel: PanelContainer
@@ -8,6 +9,8 @@ var log: RichTextLabel
 var entry: LineEdit
 var channels: OptionButton
 var toggle_button: Button
+var mail_badge: Button
+var mail_unread := 0
 var connection_status: Label
 var nearby_players := 0
 var party_size := 0
@@ -33,6 +36,26 @@ func _ready() -> void:
 	toggle_button.offset_bottom = 28.0
 	toggle_button.pressed.connect(_toggle)
 	root.add_child(toggle_button)
+
+	# Unread-mail badge: persistent next to Chat, hidden at zero. Clicking
+	# opens the panel and asks the world layer for the mailbox list.
+	mail_badge = Button.new()
+	mail_badge.text = "✉ 0"
+	mail_badge.tooltip_text = "Unread letters — open your mailbox"
+	mail_badge.add_theme_font_size_override("font_size", 11)
+	mail_badge.anchor_left = 0.5
+	mail_badge.anchor_right = 0.5
+	mail_badge.anchor_top = 0.0
+	mail_badge.anchor_bottom = 0.0
+	mail_badge.offset_left = 52.0
+	mail_badge.offset_top = 4.0
+	mail_badge.offset_right = 112.0
+	mail_badge.offset_bottom = 28.0
+	mail_badge.visible = false
+	mail_badge.pressed.connect(func():
+		show_panel()
+		mail_requested.emit())
+	root.add_child(mail_badge)
 
 	panel = PanelContainer.new()
 	panel.anchor_left = 0.5
@@ -88,6 +111,12 @@ func _ready() -> void:
 	send_button.text = "Send"
 	send_button.pressed.connect(func(): _send(entry.text))
 	tools.add_child(send_button)
+
+func set_mail_unread(count: int) -> void:
+	mail_unread = maxi(0, count)
+	if mail_badge != null:
+		mail_badge.text = "✉ %d" % mail_unread
+		mail_badge.visible = mail_unread > 0
 
 func show_panel()->void:
 	if not panel.visible:_toggle()

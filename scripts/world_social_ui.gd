@@ -143,6 +143,38 @@ func _label(value: String) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(l)
 
+# Presence dot row: ● green online / ○ grey offline, with friendly
+# last-seen where the server sent one. Members without presence data
+# (older server) render plain, never as falsely offline.
+func _presence_row(text: String, online: bool, known: bool = true) -> void:
+	if not known:
+		_label(text)
+		return
+	var r := _row()
+	var dot := Label.new()
+	dot.text = "●" if online else "○"
+	dot.add_theme_font_size_override("font_size", 15)
+	dot.add_theme_color_override("font_color", Color("4c7a3f") if online else Color("9a8a70"))
+	r.add_child(dot)
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 15)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(l)
+
+static func last_seen_text(last_seen_ms: int, now_ms: int) -> String:
+	var ago := maxi(0, now_ms - last_seen_ms)
+	if ago < 60000:
+		return "last seen just now"
+	if ago < 3600000:
+		return "last seen %dm ago" % int(ago / 60000)
+	if ago < 86400000:
+		return "last seen %dh ago" % int(ago / 3600000)
+	if ago < 2592000000:
+		return "last seen %dd ago" % int(ago / 86400000)
+	return "last seen " + Time.get_date_string_from_unix_time(int(last_seen_ms / 1000))
+
 func _row() -> HBoxContainer:
 	var r := HBoxContainer.new()
 	body.add_child(r)
@@ -190,7 +222,10 @@ func apply_state(data: Dictionary) -> void:
 		for f in state.get("friends",[]):
 			var handle := str(f.get("handle",""))
 			var kind := str(f.get("status",""))
-			_label(handle+" / "+(str(f.get("region")) if f.get("online",false) else kind))
+			if kind == "friend" and f.has("online"):
+				_presence_row(handle+" / "+(str(f.get("region")) if f.get("online",false) else "offline"), bool(f.get("online",false)))
+			else:
+				_label(handle+" / "+(str(f.get("region")) if f.get("online",false) else kind))
 			var r := _row()
 			if kind == "incoming":
 				_button(r,"Accept",func(): _act("friend_accept",{"handle":handle}))
@@ -265,10 +300,20 @@ func apply_state(data: Dictionary) -> void:
 				_label("Resets Monday UTC / %d day(s) remaining" % days)
 			if role != "member":
 				_button(body,"Invite entered handle",func(): _act("guild_invite",{"handle":entry.text.strip_edges()}))
-			for member in guild.get("members",[]):
+			var members: Array = guild.get("members",[])
+			if members.any(func(m): return m is Dictionary and m.has("online")):
+				_label("● %d of %d online" % [members.filter(func(m): return m is Dictionary and bool(m.get("online",false))).size(), members.size()])
+			for member in members:
 				var handle := str(member.get("handle",""))
 				var member_role := str(member.get("role",""))
-				_label(handle+" / "+member_role)
+				if member is Dictionary and member.has("online"):
+					var is_online := bool(member.get("online",false))
+					var seen := ""
+					if not is_online and member.get("last_seen") != null:
+						seen = " / " + last_seen_text(int(member.last_seen), int(Time.get_unix_time_from_system() * 1000.0))
+					_presence_row(handle+" / "+member_role+(" / online" if is_online else seen), is_online)
+				else:
+					_label(handle+" / "+member_role)
 				if role == "owner" and member_role != "owner":
 					var r := _row()
 					_button(r,"Transfer",func(): _act("guild_transfer",{"handle":handle}))
