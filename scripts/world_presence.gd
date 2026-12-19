@@ -131,6 +131,10 @@ var party_members: Array = [] # last party_state roster (id/name/online); /kick 
 var party_leader_id := ""
 var ready_check_enabled := false # ready_check_v1: leader /readycheck, members /ready or /notready
 var pending_ready_check := "" # active check id we were asked about; "" = none
+var duel_enabled := false # duel_v1: cozy opt-in tap-sparring (/duel Name, first to 3 gentle taps)
+var pending_duel_challenge := "" # incoming challenge id awaiting /duel accept|decline
+var pending_duel_expires_at := 0.0
+var duel_opponent_name := "" # set while a duel is running, for /duel tap notices
 var last_whisper_from_id := "" # /r replies to the last incoming whisper sender
 var last_whisper_from_name := ""
 var mail_enabled := false # mail_v1: offline letters via /mail (server store, bounded)
@@ -794,6 +798,39 @@ func _submit_chat(channel: String, message: String) -> void:
 		else:
 			_send({"type":"party_ready_check","action":"respond","ready":message == "/ready"})
 		return
+	if message == "/duel" or message.begins_with("/duel "):
+		var duel_rest := message.trim_prefix("/duel").strip_edges()
+		if not duel_enabled:
+			chat_ui.show_notice("Friendly duels need a newer shared-world server — try again after it updates")
+		elif duel_rest.is_empty() or duel_rest == "help":
+			chat_ui.show_notice("Friendly tap-sparring (no harm, no loot — first to 3 gentle taps): /duel Name to challenge a nearby player, /duel accept or /duel decline, /duel tap up close, /duel leave to stop")
+		elif duel_rest == "accept" or duel_rest == "decline":
+			if pending_duel_challenge.is_empty():
+				chat_ui.show_notice("No duel challenge is waiting — challenge a nearby player with /duel Name")
+			elif pending_duel_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_duel_expires_at:
+				pending_duel_challenge = ""
+				pending_duel_expires_at = 0.0
+				chat_ui.show_notice("That duel challenge has expired")
+			else:
+				_send({"type":"duel","action":duel_rest,"challenge_id":pending_duel_challenge})
+				pending_duel_challenge = ""
+				pending_duel_expires_at = 0.0
+				if duel_rest == "decline":
+					chat_ui.show_notice("Duel challenge declined — no hard feelings")
+		elif duel_rest == "tap":
+			if duel_opponent_name.is_empty():
+				chat_ui.show_notice("No duel is running — challenge a nearby player with /duel Name")
+			else:
+				_send({"type":"duel","action":"tap"})
+		elif duel_rest == "leave":
+			_send({"type":"duel","action":"leave"})
+		else:
+			var duel_target_id := _peer_id_for_name(duel_rest)
+			if duel_target_id.is_empty() or duel_target_id == peer_id:
+				chat_ui.show_notice("Nearby player not found or name ambiguous — duels need someone close by")
+			else:
+				_send({"type":"duel","action":"challenge","target_id":duel_target_id})
+		return
 	if message.begins_with("/mute ") or message.begins_with("/unmute "):
 		var unmute := message.begins_with("/unmute ")
 		var prefix := "/unmute " if unmute else "/mute "
@@ -1001,7 +1038,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1046,6 +1083,10 @@ func _clear() -> void:
 	party_leader_id = ""
 	ready_check_enabled = false
 	pending_ready_check = ""
+	duel_enabled = false
+	pending_duel_challenge = ""
+	pending_duel_expires_at = 0.0
+	duel_opponent_name = ""
 	encounter_state.clear()
 	living_enabled=false
 	if living_view!=null and is_instance_valid(living_view):
@@ -1326,6 +1367,7 @@ func _receive(data: Dictionary) -> void:
 			lfg_enabled = "lfg_v1" in data.get("features", [])
 			if social_ui != null and is_instance_valid(social_ui):social_ui.lfg_enabled=lfg_enabled
 			ready_check_enabled = "ready_check_v1" in data.get("features", [])
+			duel_enabled = "duel_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
@@ -1747,6 +1789,52 @@ func _receive(data: Dictionary) -> void:
 				else:
 					var not_ready: Array = data.get("not_ready", [])
 					chat_ui.show_notice("Ready check: %d/%d ready%s — not ready: %s" % [int(data.get("ready_count", 0)), int(data.get("total", 0)), " (timed out)" if bool(data.get("expired", false)) else "", ", ".join(not_ready.map(func(n): return str(n)))])
+		"duel_challenge":
+			pending_duel_challenge = str(data.get("challenge_id", ""))
+			pending_duel_expires_at = float(data.get("expires_at", 0.0))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s challenges you to a friendly tap-spar (first to %d gentle taps, no harm done). Type /duel accept or /duel decline." % [str(data.get("name", "Adventurer")), int(data.get("target_taps", 3))])
+		"duel_challenge_sent":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Duel challenge sent to %s — they can accept or decline freely" % str(data.get("name", "Adventurer")))
+		"duel_declined":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s declined the duel — no hard feelings" % str(data.get("name", "Adventurer")))
+		"duel_decline_sent":
+			pass # the /duel decline command already noticed locally
+		"duel_left":
+			pending_duel_challenge = ""
+			pending_duel_expires_at = 0.0
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Duel challenge withdrawn")
+		"duel_started":
+			pending_duel_challenge = ""
+			pending_duel_expires_at = 0.0
+			duel_opponent_name = str(data.get("opponent", "Adventurer"))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Tap-spar with %s begins — first to %d gentle taps. Stay close and /duel tap!" % [duel_opponent_name, int(data.get("target_taps", 3))])
+		"duel_tap":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s lands a gentle tap — you %d, %s %d (first to %d)" % [str(data.get("name", "Adventurer")), int(data.get("your_taps", 0)), str(data.get("opponent", "Adventurer")), int(data.get("opponent_taps", 0)), int(data.get("target_taps", 3))])
+		"duel_ended":
+			var duel_opponent := duel_opponent_name
+			duel_opponent_name = ""
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var duel_winner_value: Variant = data.get("winner", null)
+				var duel_winner := "" if duel_winner_value == null else str(duel_winner_value)
+				var duel_reason := str(data.get("reason", ""))
+				if not duel_winner.is_empty():
+					var winner_taps := int(data.get("opponent_taps", 0)) if duel_winner == duel_opponent else int(data.get("your_taps", 0))
+					var loser_taps := int(data.get("your_taps", 0)) if duel_winner == duel_opponent else int(data.get("opponent_taps", 0))
+					chat_ui.show_notice("Tap-spar over — %s wins %d–%d. Well played, both!" % [duel_winner, winner_taps, loser_taps])
+				elif duel_reason == "time":
+					chat_ui.show_notice("Tap-spar over — time! A friendly draw at %d–%d" % [int(data.get("your_taps", 0)), int(data.get("opponent_taps", 0))])
+				elif duel_reason == "distance":
+					chat_ui.show_notice("Tap-spar over — you wandered too far apart")
+				elif duel_reason == "unavailable":
+					chat_ui.show_notice("That duel could not start")
+				else:
+					chat_ui.show_notice("Tap-spar over — %s stepped away" % str(data.get("opponent", "Adventurer")))
 		"chat_mute_ack":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Mute preference updated")
@@ -1977,8 +2065,8 @@ func _receive(data: Dictionary) -> void:
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
 							social_ui.notice(friendly)
-				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown"]:
-					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check"}[code])
+				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown"]:
+					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them"}[code])
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):
 					if social_ui == null or not is_instance_valid(social_ui) or not social_ui.panel.visible:
 						chat_ui.show_notice(_social_error_text(code))
