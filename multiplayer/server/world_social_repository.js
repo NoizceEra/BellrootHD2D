@@ -2,7 +2,7 @@
 const {randomUUID}=require("node:crypto");
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
 const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100,MOTD_MAX=160,NOTE_MAX=120,NOTE_MEMORY_MAX=10000;
-const EVENT_TITLE_MAX=60,EVENT_WHEN_MAX=40,EVENT_NOTE_MAX=120,EVENT_BOARD_MAX=12,EVENT_PER_MEMBER=3,EVENT_TTL_MS=7*86400000,EVENT_GUILDS_MAX=2000;
+const EVENT_TITLE_MAX=60,EVENT_WHEN_MAX=40,EVENT_NOTE_MAX=120,EVENT_BOARD_MAX=12,EVENT_PER_MEMBER=3,EVENT_TTL_MS=7*86400000,EVENT_GUILDS_MAX=2000,EVENT_REMIND_COOLDOWN_MS=30*60000;
 const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
 const FESTIVALS=Object.freeze([
  {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
@@ -423,7 +423,11 @@ function createSocialRepository(pool,tx){
  // Any member may post (capped per member + per guild), the poster or
  // an officer/owner may cancel, any member may RSVP (toggle). Postings
  // expire after 7 days and are pruned lazily on every board touch;
- // leaving/kicked members lose their postings and RSVPs. Text follows
+ // leaving/kicked members lose their postings and RSVPs. The poster
+ // or an officer/owner may remind signed-up members (guild_event_
+ // remind_v1, /event remind N): at most once per event per 30 min,
+ // recipients are the RSVP set minus the sender and anyone hidden
+ // from / hiding the sender. Text follows
  // the MOTD rules (sanitized, no links, bounded). Rows carry handles
  // only -- never account ids, coordinates, or emails. A poster (or
  // RSVP) who muted/blocked the reader, was muted/blocked by the
@@ -465,18 +469,19 @@ function createSocialRepository(pool,tx){
    for(const id of e.rsvps)if(!await hiddenFrom(account,id))rsvps.push(await handleFor(pool,id));
    rsvps.sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
    events.push({id:e.id,title:e.title,when:e.when,note:e.note,by:e.by,
-    mine:e.poster===account,can_cancel:e.poster===account||m.role!=="member",
+    mine:e.poster===account,can_cancel:e.poster===account||m.role!=="member",can_remind:e.poster===account||m.role!=="member",
     rsvps,rsvp_count:rsvps.length,rsvped:e.rsvps.has(account),
     expires_at:e.expires_at,days_left:Math.max(1,Math.ceil((e.expires_at-now)/86400000))});
   }
   return {name:g?.name||"",role:m.role,events};
  }
- // action: list | post {title,when,note} | cancel {id} | rsvp {id}.
- // Returns the reader's board view; post also returns `posted` (handle
- // + title only) so the controller can tell online guildmates.
+ // action: list | post {title,when,note} | cancel {id} | rsvp {id} |
+ // remind {id}. Returns the reader's board view; post also returns
+ // `posted` and remind returns `remind` (account ids stay server-side,
+ // the controller strips them) so it can tell online guildmates.
  async function guildEvents(account,action,data={},now=Date.now()){
   const m=await member(pool,account);if(!m)fail("guild_required");
-  let posted=null;
+  let posted=null,remind=null;
   if(action==="post"){
    const title=cleanEventText(data.title,EVENT_TITLE_MAX,false);
    const when=cleanEventText(data.when,EVENT_WHEN_MAX,false);
@@ -496,7 +501,7 @@ function createSocialRepository(pool,tx){
    board.events.push(event);
    const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
    posted={id:event.id,title,when,by,hidden:pref?.show_presence===false};
-  }else if(action==="cancel"||action==="rsvp"){
+  }else if(action==="cancel"||action==="rsvp"||action==="remind"){
    const board=pruneEvents(m.guild_id,now);
    const event=board&&Number.isInteger(data.id)?board.events.find(e=>e.id===data.id):null;
    // A posting hidden from this reader reads as simply not there.
@@ -505,6 +510,18 @@ function createSocialRepository(pool,tx){
     if(event.poster!==account&&m.role==="member")fail("guild_permission_denied");
     board.events=board.events.filter(e=>e!==event);
     if(!board.events.length)guildEventMemory.delete(m.guild_id);
+   }else if(action==="remind"){
+    if(event.poster!==account&&m.role==="member")fail("guild_permission_denied");
+    const targets=[...event.rsvps].filter(id=>id!==account);
+    if(!targets.length)fail("guild_event_no_rsvps");
+    if(event.last_remind_at&&now-event.last_remind_at<EVENT_REMIND_COOLDOWN_MS)
+     fail("guild_event_remind_cooldown");
+    const recipients=[];
+    for(const id of targets)if(!await hiddenFrom(id,account))recipients.push(id);
+    if(!recipients.length)fail("guild_event_no_rsvps");
+    event.last_remind_at=now;
+    remind={id:event.id,title:event.title,when:event.when,
+     by:await handleFor(pool,account),recipients};
    }else if(event.rsvps.has(account))event.rsvps.delete(account);
    else{
     if(event.rsvps.size>=MAX_GUILD)fail("guild_event_limit");
@@ -513,6 +530,7 @@ function createSocialRepository(pool,tx){
   }else if(action!=="list")fail("guild_event_invalid");
   const view=await guildEventView(account,m,now);
   if(posted)view.posted=posted;
+  if(remind)view.remind=remind;
   return view;
  }
  // Private per-friend notes (friend_notes_v1, schema 015), same

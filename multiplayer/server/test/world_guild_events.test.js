@@ -7,6 +7,9 @@ const {createSocialController}=require("../world_social_controller");
 // no schema/prod apply), any member posts (capped), poster or
 // officer/owner cancels, members RSVP (toggle), 7-day expiry, and
 // mute/block/show_presence hide postings + RSVP names silently.
+// Reminder (guild_event_remind_v1): poster/officer pings online
+// signed-up guildmates, 30-min per-event cooldown, no-RSVP and
+// plain-member refusals, hidden/muted recipients skipped silently.
 async function setup(){
  const {newDb,DataType}=require("pg-mem");
  const {createWorldRepository}=require("../world_repository");
@@ -159,5 +162,63 @@ test("expiry after 7 days and restart clears the board",async()=>{
  const reed2=run.join("Reed");
  view=await run.events(reed2,"list");
  assert.equal(view.events.length,0,"in-memory board clears on restart, no schema");
+ await run.repository.close();
+});
+
+test("remind: poster pings online RSVPs, cooldown, guards",async()=>{
+ const s=await setup();const run=s.first;
+ const moss=run.join("Moss"),fern=run.join("Fern"),reed=run.join("Reed");
+ const posted=await run.events(reed,"post",{title:"Lantern run",when:"Saturday dusk"});
+ const id=posted.events[0].id;
+ assert.equal(posted.events[0].can_remind,true,"poster may remind");
+ let view=await run.events(fern,"list");
+ assert.equal(view.events[0].can_remind,true,"officer may remind");
+ view=await run.events(moss,"list");
+ // Nobody signed up yet.
+ await run.events(reed,"remind",{id});
+ assert.equal(run.errors(reed.ws).at(-1),"guild_event_no_rsvps");
+ await run.events(fern,"rsvp",{id});
+ await run.events(moss,"rsvp",{id});
+ // Plain member who is not the poster cannot remind (use a second event).
+ const other=await run.events(fern,"post",{title:"Fern walk",when:"dawn"});
+ const oid=other.events.find(e=>e.title==="Fern walk").id;
+ await run.events(reed,"rsvp",{id:oid});
+ await run.events(reed,"remind",{id:oid});
+ assert.equal(run.errors(reed.ws).at(-1),"guild_permission_denied");
+ // Poster reminds: both online RSVPs told, sender not, no account ids.
+ view=await run.events(reed,"remind",{id});
+ assert(!JSON.stringify(view).includes(s.accounts.Fern),"recipient ids never sent");
+ for(const who of [fern,moss]){
+  const got=run.of(who.ws,"guild_event_reminder");
+  assert.equal(got.length,1,"signed-up guildmate reminded");
+  assert.equal(got[0].title,"Lantern run");assert.equal(got[0].by,"Reed");
+ }
+ assert.equal(run.of(reed.ws,"guild_event_reminder").length,0,"sender not reminded");
+ assert(run.of(reed.ws,"social_notice").some(n=>/Reminder sent to 2/.test(n.notice)));
+ // Cooldown: immediate second remind refused, allowed after 30 min.
+ await run.events(reed,"remind",{id});
+ assert.equal(run.errors(reed.ws).at(-1),"guild_event_remind_cooldown");
+ s.advance(30*60000);
+ await run.events(fern,"remind",{id}); // officer may remind too
+ assert.equal(run.of(moss.ws,"guild_event_reminder").length,2,"officer remind after cooldown");
+ assert.equal(run.of(fern.ws,"guild_event_reminder").length,1,"sender excluded again");
+ // Unknown / hidden event reads as unavailable.
+ await run.events(reed,"remind",{id:999});
+ assert.equal(run.errors(reed.ws).at(-1),"guild_event_unavailable");
+ await run.repository.close();
+});
+
+test("remind: muted/hidden recipients skipped, offline counted honestly",async()=>{
+ const s=await setup();const run=s.first;
+ const fern=run.join("Fern"),reed=run.join("Reed");
+ const posted=await run.events(reed,"post",{title:"Quiet tea",when:"dusk"});
+ const id=posted.events[0].id;
+ await run.events(fern,"rsvp",{id});
+ // Fern durably mutes Reed: reminder silently skips her, and with no
+ // reachable recipient the poster gets the no-RSVP refusal, no ping.
+ await run.repository.social.setMute(s.accounts.Fern,s.accounts.Reed,true);
+ await run.events(reed,"remind",{id});
+ assert.equal(run.errors(reed.ws).at(-1),"guild_event_no_rsvps");
+ assert.equal(run.of(fern.ws,"guild_event_reminder").length,0,"muted sender never pings");
  await run.repository.close();
 });
