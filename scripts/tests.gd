@@ -872,7 +872,10 @@ func run() -> void:
 	Items.add(f, "pith", 5)
 	var coins_before: int = f.coins
 	check(town.marker("bramble") == "?" and town.finish("stall") and f.coins == coins_before + 80 and Items.count(f, "pith") == 0 and Items.count(f, "stew") == 2, "hand-in pays and takes items")
-	check(town.quest_of("bramble") == "", "a finished quest is not offered again")
+	check(town.quest_of("bramble") == "bramble_second_shelf", "a finished quest is not offered again, its follow-up is")
+	check(town.accept("bramble_second_shelf"), "road-keeper follow-up can be accepted")
+	Items.add(f, "bark", 5)
+	check(town.finish("bramble_second_shelf") and town.quest_of("bramble") == "", "finished follow-up is not offered again")
 	town.accept("pests")
 	var imp: Node = game.enemies.filter(func(e): return e.kind == "imp")[0]
 	coins_before = f.coins
