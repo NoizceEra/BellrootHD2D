@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45418,
   "kit_avg_tris_max": 901,
   "kit_glb_count_min": 725,
-  "smoke_file_count_min": 475,
+  "smoke_file_count_min": 476,
   "total_glb_count_min": 1282
  },
  "budgets": {
@@ -579,6 +579,13 @@
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
    "metrics": "ratchet holds, 475 smoke files (rebased), quests 92->102",
    "wave": "dev/commons-third-asks (story wave 2026-12-19 03:30 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Chapter III Lebellia ward second asks (Ch III ~72%): all 12 ward residents now give a second errand, chain-gated on completing their own first and carrying a kindness two wards onward (new pairings, not a repeat circuit), flags.chests ch3_ keys only, no new voices (lore.gd untouched), solo wiring unchanged. Locked by tools/ch3_ward_second_asks_smoke.gd (1088/0) + ward-depth regression 657/0 + selftest failures: 0; smoke floor 475->476.",
+   "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
+   "metrics": "ratchet holds, 477 smoke files, 725 kit avg 44.4KB/901 tris, 1282 GLBs, colour 0, placement 100%",
+   "wave": "dev/ch34-second-asks-w9 (general wave 9 slice A)"
   }
  ],
  "main_at_seed": "cba07ca",

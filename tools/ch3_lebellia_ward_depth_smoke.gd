@@ -42,14 +42,16 @@ func _init() -> void:
 		check(str(Lore.voice(voice_id)[1]).contains(str(row[3]).split(" ")[0]),
 			"voice names resident: " + voice_id)
 	check(Lore.VOICES.size() >= 147, "VOICES 141 -> 147+")
-	# One errand per resident, targets are other ward residents,
-	# rewards are real items, dialogue ends on light, no mystery.
-	check(Depth.QUESTS.size() == 12, "12 ward errands")
+	# Two errands per resident (wave 4 first ring + wave 9 second
+	# asks, covered end to end by ch3_ward_second_asks_smoke),
+	# targets are other ward residents, rewards are real items,
+	# dialogue ends on light, no mystery.
+	check(Depth.QUESTS.size() == 24, "24 ward errands")
 	var givers := {}
 	for quest_id in Depth.QUESTS:
 		var quest: Dictionary = Depth.QUESTS[quest_id]
-		check(not givers.has(quest.giver), "one errand per giver: " + quest_id)
-		givers[quest.giver] = true
+		givers[quest.giver] = int(givers.get(quest.giver, 0)) + 1
+		check(givers[quest.giver] <= 2, "at most two errands per giver: " + quest_id)
 		check(source_of(str(quest.giver)) != "", "giver is ward resident: " + quest_id)
 		check(source_of(str(quest.target)) != "", "target is ward resident: " + quest_id)
 		check(quest.giver != quest.target, "giver != target: " + quest_id)
@@ -61,10 +63,11 @@ func _init() -> void:
 			check(not blob.contains(banned), "no banned content " + banned + ": " + quest_id)
 		check(blob.contains("lamp") or blob.contains("lantern") or blob.contains("light")
 			or blob.contains("glow") or blob.contains("warm"), "ends on light: " + quest_id)
-	check(givers.size() == 12, "all 12 residents give an errand")
+	check(givers.size() == 12, "all 12 residents give errands")
 
 	# Full playthrough: listen to all twelve first (errands locked
-	# until listened), then carry every errand ward to ward.
+	# until listened), then carry every first-ring errand ward to
+	# ward (second asks play through in their own smoke).
 	var flags := fresh_flags()
 	for quest_id in Depth.QUESTS:
 		check(Depth.state(flags, quest_id) == "locked", "locked before listening: " + quest_id)
@@ -75,6 +78,8 @@ func _init() -> void:
 	check(flags.testimonies.size() == 13, "12 testimonies + seed")
 	# Re-talking before accepting an errand offers it exactly once.
 	for quest_id in Depth.QUESTS:
+		if str(Depth.QUESTS[quest_id].get("after", "")) != "":
+			continue
 		var quest: Dictionary = Depth.QUESTS[quest_id]
 		var giver_source := source_of(str(quest.giver))
 		var target_source := source_of(str(quest.target))
@@ -95,8 +100,11 @@ func _init() -> void:
 		check(done.changed and Depth.state(flags, quest_id) == "complete",
 			"complete on return: " + quest_id)
 		check(flags.coins == coins_before + int(quest.coins), "coins once: " + quest_id)
+		# The next talk may offer the giver's second ask (wave 9);
+		# what must never happen is a second reward for this errand.
 		var again: Dictionary = Depth.converse(flags, giver_source)
-		check(not again.changed, "no double reward: " + quest_id)
+		check(not str(again.line).contains(str(quest.done)),
+			"no double reward: " + quest_id)
 		check(flags.coins == coins_before + int(quest.coins), "coins still once: " + quest_id)
 	# State lives only in flags.chests string keys; no new fields.
 	check(flags.keys().size() == 4, "no new save fields")
