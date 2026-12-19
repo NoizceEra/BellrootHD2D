@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 43422,
-  "kit_avg_tris_max": 862,
-  "kit_glb_count_min": 881,
-  "smoke_file_count_min": 567,
-  "total_glb_count_min": 1438
+  "kit_avg_bytes_max": 43142,
+  "kit_avg_tris_max": 857,
+  "kit_glb_count_min": 893,
+  "smoke_file_count_min": 570,
+  "total_glb_count_min": 1450
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -950,6 +950,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
    "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 567, overall ~98%/120% held",
    "wave": "story 10:30 ward11+ring8 registration"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "ember-cover 10:15 placement+mp",
+   "improved": "#458 split-remainder ArrayMesh join (census shifted, kits 821->881 since 08:15): eligible-but-unjoined surfaces 217->211, orchard in-frustum 161->160, shadow casters <50m 399->396, roots flat, prims/materials identical, authored mesh never mutated; smokes join 48/0, landmark 16/0, draw cull 338/0. #460 guild_events_filter_v1 /events <word> client/session-only, zero packets/schema/save, smoke 26/0 (events 16/0, remind 9/0, mail filter 34/0). [deploy] b2309fe9 landed by release lane meanwhile (academy+late-story). Selftest 1 pre-existing failure 'finished fourth ask is not offered again' on clean main, unrelated to either slice - QA queue.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 570, smoke floor 567->570, overall ~98%/120% held, MMORPG ~70%"
   }
  ],
  "main_at_seed": "cba07ca",
