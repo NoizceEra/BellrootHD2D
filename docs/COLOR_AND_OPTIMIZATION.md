@@ -408,3 +408,35 @@ tracks orchard/roots maxima beside Fogwood; census visibility
 floor 86 -> 87; draw_call_cull_smoke 32/0 (vertex total + AABB +
 cache asserted). Still >400 budget: next is Fogwood profile
 breakdown, then flora patch record coalescing / actor culls.
+
+## Wave 2026-12-18 23:45 — Fogwood verified, civic split rejected
+
+Ratchet first: holds (629 kit GLBs avg 46.2 KB/936 tris, 0 colour
+failures, 1183 total GLBs). Colour audit 54 kits/629 GLBs/0
+failures; vertex-colour smoke 248/0 — colour verified across all
+current kits, no pipeline change needed.
+
+Runtime `--shot` re-measure (Compatibility, 1280x720, xvfb):
+fogwood draws 509 / prims 175,400 / texMB 461 (was 1035 at 21:45 —
+merged prop GLBs + culls landed since), orchard 1270 / 699,912,
+roots 1437 / 739,136. Weakest dimension remains draw calls, now
+orchard/roots prims+draws rather than Fogwood. Ember QA #284 landed
+the same Fogwood profile + region_vistas merged/culled slice
+mid-wave (fogwood max ratcheted 1035 -> 514 there); this lane's
+duplicate was dropped on rebase, keeping only the census
+--reedmarsh/--amber spots (vista zones x110-290 had no census spot;
+Reedmarsh census after #284: 2293 instances / 2669 surfaces vs
+2562 / 2907 before) and this log.
+
+Queue closed by analysis: `regional_civic_dressing` patch split was
+prototyped (40 m cells, recentred, 58 m + spread cull, totals and
+centroids smoke-locked) and rejected — batches are already only
+5-8 draws per region; splitting raised near-centre batch count to
+20-60 for trivial prim savings, a draw-call regression in the
+weakest dimension. It stays single-batch; do not re-queue without a
+draw-count argument. Remaining region-wide batches from the 22:45
+queue: willowmere_fen flora (culled #275), frontier cover strips.
+
+Next: orchard/roots profile with the fixed census (top shadow
+families there: world-root meshes, enemy Sprite3D casters ~204
+surfaces), texture memory 282-461 MB by spot remains load driver.

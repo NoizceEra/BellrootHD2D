@@ -17,6 +17,7 @@ const SPOTS := {
 	"--orchard": Vector3(20, 0, 1.5), "--roots": Vector3(20, 0, 34.5),
 	"--fogwood": Vector3(30, 0, -34), "--village": Vector3(0.6, 0, 2.2),
 	"--rime": Vector3(-6, 0, -35), "--storm": Vector3(88, 0, 2),
+	"--reedmarsh": Vector3(140, 0, -25), "--amber": Vector3(140, 0, 25),
 }
 
 func _initialize() -> void:
