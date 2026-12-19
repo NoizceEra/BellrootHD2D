@@ -49,7 +49,10 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const reservations=new Map();
  const positionWrites=new Map();
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
- const socialController=createSocialController({repository,everyone,send:emit});
+ const socialController=createSocialController({repository,everyone,send:emit,onMutate:(p,action)=>{
+  // A mid-session block/unblock must filter chat without a reconnect.
+  if(action==="block"||action==="unblock")void refreshSocialFilters(p).catch(()=>{});
+ }});
  const economyController=createEconomyController({repository,everyone,send:emit});
  const settlementController=createSettlementController({repository,everyone,send:emit});
  const marketplaceController=createMarketplaceController({repository,everyone,send:emit,enabled:marketplaceEnabled});
@@ -65,8 +68,19 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   done(true);
  }});
  function emit(ws,msg){transport.send(ws,msg)}
+ // Mutual set for party invites (rare action, fresh query is fine there).
  async function socialBlocks(p){
   return p.accountId&&repository?.social&&await repository.social.ready()?repository.social.blockedAccounts(p.accountId):new Set();
+ }
+ // Recipient-side chat filters cached on the peer: directional blocks plus
+ // durable account mutes, loaded at join/character-select and refreshed
+ // after block/unblock so delivery needs no per-message DB query and never
+ // depends on the sender's lookup succeeding.
+ async function refreshSocialFilters(p){
+  p.blockedAccounts=new Set();p.mutedAccounts=new Set();
+  if(!p.accountId||!repository?.social||!await repository.social.ready())return;
+  if(typeof repository.social.blockedBy==="function")p.blockedAccounts=await repository.social.blockedBy(p.accountId);
+  if(typeof repository.social.mutedAccounts==="function")p.mutedAccounts=await repository.social.mutedAccounts(p.accountId);
  }
  function activeWorld(p){return p.joined&&!p.underrootExclusive&&!(p.accountId&&repository&&!p.characterId)}
  function summary(p,viewer=p){return {id:p.id,name:p.name,class_id:p.classId,x:p.x,z:p.z,look:appearanceFor(p.look,viewer.fieldWardrobe),...(viewer.companionVisual?{companion:companionLook(p.companion)}:{})}}
@@ -369,7 +383,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     // Only nearby players are announced, and never their private session.
     syncAOI(ws,peer);
     if(activeWorld(peer)){
-     try{inst.social.onJoin(ws,peer,await socialBlocks(peer))}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
+     try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
      if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
     }
     inst.progression.onJoin(ws,peer);if(activeWorld(peer)){inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);}
@@ -481,7 +495,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     return;
    }
    if(["chat","chat_mute","chat_report"].includes(msg.type)){
-    try{if(peer.inst.social.handle(ws,peer,msg,msg.type==="chat"?await socialBlocks(peer):new Set()))return}
+    // Resolve the mute target's account before the session handler runs so
+    // the mute can also persist account-keyed (schema 012; best-effort
+    // until applied, session mute applies either way).
+    const muteTarget=msg.type==="chat_mute"?[...peer.inst.peers.values()].find(q=>q.joined&&q.id===msg.target_id):null;
+    try{if(peer.inst.social.handle(ws,peer,msg)){
+     if(muteTarget?.accountId&&peer.accountId&&peer.muted?.has(msg.target_id)===(msg.muted!==false)&&typeof repository?.social?.setMute==="function")
+      void repository.social.setMute(peer.accountId,muteTarget.accountId,msg.muted!==false).catch(()=>{});
+     return}}
     catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return}
    }
    if(["reedmarsh","willowmere_fen","lebellia"].includes(peer.inst.map)&&["encounter_strike","encounter_skill","encounter_support"].includes(msg.type)){emit(ws,{type:"error",code:"event_not_in_region"});return;}
@@ -565,7 +586,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer);
        inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);
-       try{inst.social.onJoin(ws,peer,await socialBlocks(peer))}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
+       try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
        if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
        peer.settlementRevision=-1;
        moveNotice(ws,peer);
