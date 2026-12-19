@@ -285,13 +285,23 @@ early; merge on green (selftest 0 failures); delete merged branches.
   >1MB/s sustained. QA c02 flip still owns client auto-connect;
   two-browser acceptance after it lands+deploys. Live /health 19:26 MST
   still commit 6c26b0f2 (deploy behind main). Then recipient-side block.
-- Next: recipient-side persistent block in world_social (blockedAccounts is
-  currently applied sender-side for world/nearby/party) + account-keyed
-  durable mute; then same proximity/recency gate for living-world mob and
-  Colossus boss-bridge payouts; recipe discovery + crafting transactions
-  (M33 plan); exploration/mystery rewards. Full-world multiplayer,
-  production accounts/DB and two-browser acceptance remain open — local
-  tests are not production readiness.
+- Moderation slice 2026-12-18 (ember/multiplayer-recipient-block-20261218):
+  chat block is now directional recipient-side for world/nearby/party/guild
+  + history (blocker stops receiving the blocked account; blocker is not
+  silenced for others, blocked party is not signalled; party invite/trade
+  stay mutual). Per-peer blockedAccounts/mutedAccounts cached at
+  join/character-select, refreshed on block/unblock, so delivery has no
+  per-message DB query and no sender-lookup fail-open. Account-keyed
+  durable mute via schema 012_social_mutes (NOT applied to production;
+  server probes and degrades to session mute until it is, with the usual
+  backup/restricted-role checks). Cache staleness bound: a block created
+  from another session while the blocker is online here applies at next
+  join/refresh.
+- Next: same proximity/recency gate for living-world mob and Colossus
+  boss-bridge payouts; recipe discovery + crafting transactions (M33
+  plan); exploration/mystery rewards. Full-world multiplayer, production
+  accounts/DB and two-browser acceptance remain open — local tests are not
+  production readiness.
 
 ## Retro 2026-12-18 (self-recursion lane, main through #204)
 Snapshot: 149 PRs merged since 2026-12-18 00:00 MST (all agents);

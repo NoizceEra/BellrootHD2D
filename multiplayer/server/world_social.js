@@ -1,6 +1,12 @@
 "use strict";
-// Ephemeral world/nearby chat, self-mute and limited in-memory reports.
-// No durable moderation evidence or moderation dashboard yet.
+// World/nearby/party chat with recipient-side moderation: each peer carries
+// directional blockedAccounts/mutedAccounts sets (accounts THIS peer blocked
+// or muted, loaded from durable social records at join and refreshed after
+// block/unblock/mute actions). A one-way block stops the blocker receiving
+// the blocked account; it never silences the blocker for anyone else and
+// does not signal the blocked party. Session peer-id mute remains as the
+// guest fallback. Reports are still limited in-memory only; no durable
+// moderation evidence or moderation dashboard yet.
 const CHANNELS=new Set(["world","nearby","party"]);
 const REASONS=new Set(["spam","harassment","abuse","other"]);
 const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
@@ -12,17 +18,29 @@ function sanitizeMessage(input){
 }
 function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined}){
  const history=[],reports=[];
- function idExists(id){return [...peers.values()].some(p=>p.joined&&p.id===id)}
- function handle(ws,peer,msg,blockedAccounts=new Set()){
+ function findPeer(id){return [...peers.values()].find(p=>p.joined&&p.id===id)||null}
+ function idExists(id){return !!findPeer(id)}
+ // Recipient-side filter: true when `other` must not receive from `sender`.
+ function filtered(other,sender){
+  if(other.muted?.has(sender.id))return true;
+  return !!sender.accountId&&(!!other.blockedAccounts?.has(sender.accountId)||!!other.mutedAccounts?.has(sender.accountId));
+ }
+ function handle(ws,peer,msg){
   if(!peer.joined)return false;
   if(msg.type==="chat_mute"){
-   if(typeof msg.target_id!=="string"||msg.target_id===peer.id||!idExists(msg.target_id)){
+   const target=typeof msg.target_id==="string"&&msg.target_id!==peer.id?findPeer(msg.target_id):null;
+   if(!target){
     send(ws,{type:"error",code:"invalid_target"});return true;
    }
    if(!peer.muted)peer.muted=new Set();
-   if(msg.muted===false)peer.muted.delete(msg.target_id);
-   else if(peer.muted.size<100)peer.muted.add(msg.target_id);
-   else {send(ws,{type:"error",code:"mute_limit"});return true}
+   if(!peer.mutedAccounts)peer.mutedAccounts=new Set();
+   if(msg.muted===false){
+    peer.muted.delete(msg.target_id);
+    if(target.accountId)peer.mutedAccounts.delete(target.accountId);
+   }else if(peer.muted.size<100&&peer.mutedAccounts.size<100){
+    peer.muted.add(msg.target_id);
+    if(target.accountId)peer.mutedAccounts.add(target.accountId);
+   }else {send(ws,{type:"error",code:"mute_limit"});return true}
    send(ws,{type:"chat_mute_ack",id:msg.target_id,muted:peer.muted.has(msg.target_id)});
    return true;
   }
@@ -48,15 +66,15 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   const event={type:"chat",channel,id:peer.id,name:peer.name,text:content,at:now};
   if(channel==="world"){history.push({event,accountId:peer.accountId||null});if(history.length>HISTORY)history.shift()}
   for(const [otherWs,other]of peers){
-   if(!canReceive(other) || other.muted?.has(peer.id)||blockedAccounts.has(other.accountId))continue;
+   if(!canReceive(other) || filtered(other,peer))continue;
    if(channel==="nearby"&&!near(peer,other,22))continue;
    if(channel==="party"&&other.partyId!==peer.partyId)continue;
    send(otherWs,event);
   }
   return true;
  }
- function onJoin(ws,peer,blockedAccounts=new Set()){
-  send(ws,{type:"chat_history",messages:history.filter(m=>!peer.muted?.has(m.event.id)&&!blockedAccounts.has(m.accountId)).slice(-15).map(m=>m.event)});
+ function onJoin(ws,peer){
+  send(ws,{type:"chat_history",messages:history.filter(m=>!peer.muted?.has(m.event.id)&&!(m.accountId&&(peer.blockedAccounts?.has(m.accountId)||peer.mutedAccounts?.has(m.accountId)))).slice(-15).map(m=>m.event)});
  }
  return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
 }
