@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44360,
   "kit_avg_tris_max": 881,
   "kit_glb_count_min": 797,
-  "smoke_file_count_min": 527,
+  "smoke_file_count_min": 528,
   "total_glb_count_min": 1354
  },
  "budgets": {
@@ -796,7 +796,14 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then MMORPG depth/two-browser check",
    "metrics": "797 kit GLBs, 0 colour failures, avg 43.3KB/881 tris, 1354 total GLBs, 527 smoke files (floor 525->527)",
    "wave": "general wave 22 (#406/#410)"
- }
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Enemy sprite sheets Basis Universal (63 sheets art/enemies compress/mode=4): resident 375.5->93.9 MiB set-wide (warden 16.9->4.2, 1920x1024 sheets 7.5->1.9), stored ctex 6.91 MB vs 10.63 MB PNG so web download shrinks too. Alpha-edge check boss/willowsnap_gharial/imp: lit MAE 1.0-3.9/255, alpha>=0.5 mask diff 0.000%, imp frame visually identical. New enemy_texture_budget_smoke 77/0; colour audit 68 kits/797/0, vertex 417/0 (fresh import cache), draw 338/0.",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then texture memory (heroes 249 MiB / wardrobe 187 / species layers 117 sets still lossless)",
+   "metrics": "797 kit GLBs, 0 colour failures, avg 43.3KB/881 tris, 1354 total GLBs, 528 smoke files (floor 527->528 after rebase over #412)",
+   "wave": "opt/wave-0745"
+  }
  ],
  "main_at_seed": "cba07ca",
  "manual": {

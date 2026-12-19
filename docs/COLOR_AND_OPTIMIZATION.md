@@ -653,3 +653,33 @@ weather budget 20/0. Smoke floor 517->520 with parallel waves.
 Next: capital/cloudgrove citizen sprites (creation-site cull),
 orchard texture census (340 MB resident driver hunt), arrival
 painted sheets (3.5 MB PNGs) Basis check.
+
+## Wave 2026-12-19 07:45 — enemy sprite sheets Basis Universal
+
+Ratchet first: holds (797 kit GLBs avg 43.3 KB/881 tris, 0 colour
+failures, 1354 total GLBs, 526 smoke files at wave start). Colour
+audit 68 kits/797 GLBs/0 failures; vertex-colour smoke 417/0 on a
+fresh import cache (the 07:15 QA 327/28 was stale cache, now clean).
+Weakest: draw calls, then texture memory — this wave took texture
+memory, the orchard-census follow-up.
+
+Profile (full PNG census, 2652 sheets): after weather (05:45) and
+combat VFX (06:45), the largest lossless sets are character sprites —
+enemies 375.5 MiB resident set-wide (63 sheets: 4 wardens 2880x1536
+at 16.9 MiB each, 18 at 1920x1024/7.5 MiB, 41 at 1440x768/4.2 MiB),
+heroes 249, underroot wardrobe 187.5, species layers 117.2. Shipped:
+Basis Universal (compress/mode=4) on all 63 art/enemies imports.
+Resident 375.5 -> 93.9 MiB set-wide (1 B/px transcoded DXT5/ETC2);
+stored .ctex 6.91 MB vs 10.63 MB source PNG, so web download shrinks
+too. Alpha-edge check (decompressed vs source): boss lit MAE
+1.03/255, willowsnap_gharial 3.76, imp 3.90; alpha>=0.5 mask differs
+on 0.000% of pixels on all three; imp frame side-by-side visually
+identical, colour intact (fix_alpha_border already on). Guards: new
+enemy_texture_budget_smoke 77/0 (every sheet mode=4, sample resident
+<=1.01 B/px, full resolution); combat 110/0, weather 20/0, draw
+338/0. Smoke floor 527 -> 528 (after rebase over #412). Note: fresh-checkout first import now
+Basis-encodes 63 more sheets (one-time); reuse import caches.
+
+Next: heroes/citizen sheets Basis after portrait close-up check
+(249 MiB set, player-facing), wardrobe+species layers (304.7 MiB
+combined), arrival painted sheets, orchard texture census.

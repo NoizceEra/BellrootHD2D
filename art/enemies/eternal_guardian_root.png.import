@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/eternal_guardian_root.png-b74d214480f901b57ca
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

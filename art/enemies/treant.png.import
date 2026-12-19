@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/treant.png-99d3e81a7ec350f24b0b611967f7bc83.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

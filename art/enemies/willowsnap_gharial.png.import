@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/willowsnap_gharial.png-de1b48090a818a1c3ec91c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

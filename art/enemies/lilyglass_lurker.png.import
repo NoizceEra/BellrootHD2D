@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/lilyglass_lurker.png-8eee7db8297a490503acf89b
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

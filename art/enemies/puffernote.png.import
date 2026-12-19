@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/puffernote.png-f68c03cd7ca784b73e2711ec78e882
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
