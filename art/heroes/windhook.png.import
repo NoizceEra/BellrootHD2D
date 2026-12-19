@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/windhook.png-2e2297dc5d3304809083989af15859af
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

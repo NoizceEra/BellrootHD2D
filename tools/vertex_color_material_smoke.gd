@@ -73,6 +73,11 @@ const KITS := [
 	"weeping_roots_batch5/chapter_light_rain_lantern_tree",
 	"stormcrown_batch6/chalk_hand_storm_cairn",
 	"stormcrown_batch6/dawn_lantern_gateposts",
+	# Newest kits (opt 2026-12-19 08:45 colour verification).
+	"willowmere_batch4/chalk_hand_ferry_sign",
+	"willowmere_batch4/marsh_moth_lantern_garden",
+	"rimeshelf_batch5/chalk_hand_snowman_pair",
+	"rimeshelf_batch5/ice_mirror_aurora_panel",
 ]
 var checks := 0
 var failures := 0

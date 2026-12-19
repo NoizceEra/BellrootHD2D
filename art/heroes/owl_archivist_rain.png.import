@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/owl_archivist_rain.png-2d2a66af1b78b0c4a24ec0
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

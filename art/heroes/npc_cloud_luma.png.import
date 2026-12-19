@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/npc_cloud_luma.png-80a5d0ca1034db6f5dd3132dcd
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

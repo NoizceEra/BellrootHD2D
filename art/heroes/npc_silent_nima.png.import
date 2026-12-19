@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/npc_silent_nima.png-44fc6536ec3b3393d78b5482e
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
