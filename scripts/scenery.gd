@@ -469,6 +469,7 @@ func _roots() -> void:
 	gateway(Vector3(22, 0, 44.0), 1.0)
 	for p in [[-15, 31, 2.6], [4, 44, 3.2], [31, 45, 2.4], [44, 28, 3.0], [68, 33, 2.6], [-2, 29, 1.8]]:
 		pond(Vector3(p[0], 0, p[1]), p[2])
+	_weeping_roots_batch2()
 	grove("willow", 22, area, 0.75, 1.15, 0.8)
 	grove("shroom_violet", 16, area, 0.7, 1.5, 0.7)
 	grove("shroom_teal", 14, area, 0.7, 1.4, 0.7)
@@ -498,6 +499,49 @@ func _weeping_roots_story() -> void:
 	landmark("weeping_roots_story/root_bench_moss", Vector3(10, 0, 42), 1.15, 0.15, 0.9)
 	landmark("weeping_roots_story/sap_pool_rim", Vector3(27, 0, 42), 1.15, 0.0, 0.9)
 	landmark("weeping_roots_story/rain_barrel_set", Vector3(52, 0, 42), 1.15, -0.2, 1.0)
+
+## Weeping Roots batch 2 kit (art/models/weeping_roots_batch2,
+## docs/WEEPING_ROOTS_BATCH2_KIT.md): cozy rain-village dressing around
+## the story kit. Tall pieces north of the z~36 road, low/cozy pieces
+## south of it far enough to never hide it from the authored camera;
+## cross road (x~22), ponds, waystone, gateways, rainwick NPCs,
+## Chorling spots, murmurs, sluice/cache/tablet and story-kit props
+## kept clear. Placed before the groves so trees/shrooms avoid the
+## props. Colliders on landmarks only (cellar hatch, Chorling swing
+## solid; drip arch + root bridge feet only, walk-through open).
+## Kit landmarks cull at 58 m, shared vertex-colour material, shadow
+## off, no new lights: 12 draw calls only near the region (C04.7/C04.8).
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const WEEPING_ROOTS_BATCH2_PLAN := [
+	["root_hollow_reading_nook", -19.0, 28.5, 1.2, 0.1, 0.0],
+	["moss_lantern_row", -11.0, 28.0, 1.15, -0.1, 0.0],
+	["bark_message_board", 2.0, 28.0, 1.15, 0.05, 0.0],
+	["drip_curtain_arch", 8.5, 28.5, 1.2, 0.0, -1.0],
+	["rain_gauge_totem", 33.0, 28.5, 1.15, -0.1, 0.0],
+	["root_cellar_hatch", 55.0, 28.0, 1.15, 0.1, 1.0],
+	["puddle_mirror_stones", -13.0, 45.0, 1.15, 0.2, 0.0],
+	["leaf_canopy_bench", -6.0, 45.5, 1.15, -0.1, 0.0],
+	["spore_lamp_cluster", 14.0, 45.0, 1.15, 0.15, 0.0],
+	["root_bridge_mini_span", 28.0, 46.0, 1.15, 0.0, -1.0],
+	["fern_planter_row", 34.5, 47.5, 1.15, -0.15, 0.0],
+	["chorling_rain_swing", 63.0, 44.5, 1.15, -0.1, 0.9],
+]
+
+func _weeping_roots_batch2() -> void:
+	for row in WEEPING_ROOTS_BATCH2_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("weeping_roots_batch2/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Arch/bridge: colliders on the two feet only
+			# (half-width ~1.85 m at scale 1.15-1.2, yaw 0);
+			# the walk-through stays open.
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.45, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
 
 ## A hush of pale willows, spirit lanterns and violet mushrooms.
 func _fogwood() -> void:

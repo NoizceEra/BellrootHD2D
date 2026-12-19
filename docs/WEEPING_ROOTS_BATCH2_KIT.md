@@ -12,9 +12,19 @@ canopy bench, a root bridge mini span, a spore lamp cluster, a blank
 bark message board, a rain gauge totem, a fern planter row, a root
 cellar hatch and an open Chorling rain swing. Built by the Bellroot
 Asset Foundry (autonomous asset cycle, owner-approved 2026-12-17).
-Ships UNPLACED: placement in `scripts/scenery.gd` is a later
-serialized slice (no scenery edits in this change).
-Not owner art approval.
+Placed 2026-12-18 (Ember placement lane): all 12 props in
+Weeping Roots via `WEEPING_ROOTS_BATCH2_PLAN` in
+`scripts/scenery.gd` — tall north row (reading nook, moss lantern
+row, bark message board, drip curtain arch, rain gauge totem,
+root cellar hatch), cozy south row (puddle mirror stones, leaf
+canopy bench, spore lamp cluster, root bridge mini span, fern
+planter row, open Chorling rain swing). Roads/camera/ponds/NPCs/
+Chorling spots/murmurs/story-kit props clear; colliders on
+landmarks only (hatch + swing solid, arch + bridge feet only);
+shared vertex-colour material, shadow off, 58 m cull, no new
+lights (C04.7/C04.8). Placement smoke
+`tools/weeping_roots_batch2_placement_smoke.gd` 688/0, selftest
+605/0. Kit audit 461/533 -> 473/533 (89%). Not owner art approval.
 
 ## Lore / use served
 - Weeping Roots as somewhere villagers live well in the rain —
@@ -68,7 +78,7 @@ Total 1077952 → 524452 bytes (-51.3%) after prune + pack.
   GLB from the manifest and checks mesh/material counts, tris, AABB
   and base pivot.
 
-## Placement guidance (later serialized slice)
+## Placement guidance (followed by the placement slice)
 - Scale 1.1–1.3, roads and camera line clear, colliders on
   landmarks only (`drip_curtain_arch`, `root_bridge_mini_span`,
   `chorling_rain_swing`, `root_cellar_hatch`).

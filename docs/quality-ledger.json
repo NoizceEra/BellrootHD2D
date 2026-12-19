@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48828,
   "kit_avg_tris_max": 966,
   "kit_glb_count_min": 533,
-  "smoke_file_count_min": 393,
+  "smoke_file_count_min": 394,
   "total_glb_count_min": 1087
  },
  "budgets": {
@@ -146,6 +146,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~67%/120%, then placement coverage 86%",
    "metrics": "533 kit GLBs avg 47.7KB/966 tris, 0 colour failures, 1087 total GLBs, 393 smoke files, placement 461/533 (86%), interiors 83/83 (100%)",
    "wave": "ember/placement-rootside-refuge-20261218"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage: weeping_roots_batch2 12 props placed in Weeping Roots (north tall row reading nook/moss lanterns/message board/drip arch/rain gauge/cellar hatch, south cozy puddle stones/leaf bench/spore lamps/root bridge/fern planters/Chorling rain swing), kit audit 461/533 -> 473/533 (86% -> 89%); remaining unplaced kits four_bells_homecoming/open_sky_bridge/vfx/wardrobe/wren_epilogue. Shared vertex-colour material, shadow off, 58m cull, no new lights, landmark colliders only (arch/bridge feet), Chorling swing open, roads/camera clear (2.5D). Interiors stay 83/83.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~67%/120%, then placement coverage 89%",
+   "metrics": "533 kit GLBs avg 47.7KB/966 tris, 0 colour failures, 1087 total GLBs, 394 smoke files, placement 473/533 (89%), interiors 83/83 (100%)",
+   "wave": "ember/placement-weeping-roots-b2-20261218"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -158,7 +165,7 @@
   "fogwood_draw_calls_max": 1042,
   "fogwood_prims_max": 194322,
   "interior_coverage_pct_min": 100,
-  "placement_coverage_pct_min": 86,
+  "placement_coverage_pct_min": 89,
   "png_count_max": 2652,
   "scenes_pct_min": 79
  },
