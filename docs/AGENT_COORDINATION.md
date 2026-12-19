@@ -43,7 +43,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: vfx, fogwood_batch3
+- Placement queue: vfx, fogwood_batch3 (claimed, placement lane),
+  willowmere_batch2 (#230, claimed 2026-12-18 placement lane
+  ember/placement-willowmere-b2-20261218, Reedmarsh south marsh).
   (open_sky_bridge #129 placed at Great Plains bridgehead).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
   lebellia_archive (#114), northwatch (#117), chimecross_interiors
