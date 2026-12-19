@@ -61,11 +61,12 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     // the in-memory board. The view is already filtered for this
     // reader (mute/block/presence) and carries handles only.
     if(typeof social.guildEvents!=="function")throw Error("guild_event_unavailable");
-    const action=["list","post","cancel","rsvp"].includes(msg.action)?msg.action:null;
+    const action=["list","post","cancel","rsvp","remind"].includes(msg.action)?msg.action:null;
     if(!action)throw Error("guild_event_invalid");
     const view=await social.guildEvents(p.accountId,action,msg,clock());
     if(everyone.get(ws)!==p)return true;
     const posted=view.posted;delete view.posted;
+    const remind=view.remind;delete view.remind;
     send(ws,{type:"guild_events",action,...view});
     if(action==="post"&&posted){
      send(ws,{type:"social_notice",notice:posted.hidden
@@ -85,6 +86,22 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
      }
     }
     if(action==="cancel")send(ws,{type:"social_notice",notice:"Event removed from the guild board."});
+    if(action==="remind"&&remind){
+     // Reminder (guild_event_remind_v1): online signed-up guildmates
+     // only, same recipient-side mute/block filter as the post
+     // announcement; the repository already dropped anyone hidden
+     // from / hiding the sender. Title/when/handle only.
+     let told=0;
+     for(const id of remind.recipients){
+      const entry=online(id);
+      if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId))){
+       send(entry[0],{type:"guild_event_reminder",title:remind.title,when:remind.when,by:remind.by});told++;
+      }
+     }
+     send(ws,{type:"social_notice",notice:told
+      ?"Reminder sent to "+told+" signed-up guildmate"+(told===1?"":"s")+" online."
+      :"Nobody signed up is online right now — the board still shows it under /events."});
+    }
     if(action==="rsvp"){
      const mine=view.events.find(e=>e.id===msg.id);
      send(ws,{type:"social_notice",notice:mine?.rsvped?"You are signed up — see /events.":"RSVP withdrawn."});
