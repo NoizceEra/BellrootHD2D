@@ -115,6 +115,8 @@ func hinterland_state(flags: Dictionary, quest_id: String) -> String:
 	var room := quest_id.split(":")[1]
 	if quest_id.begins_with("first:"):
 		return Hinterland.state(flags, room)
+	if quest_id.begins_with("third:"):
+		return Hinterland.third_state(flags, room)
 	return Hinterland.second_state(flags, room)
 
 func snapshot(flags: Dictionary) -> Dictionary:
@@ -123,6 +125,8 @@ func snapshot(flags: Dictionary) -> Dictionary:
 		states["ch2-hinterland:first:" + room] = Hinterland.state(flags, room)
 		states["ch2-hinterland:second:" + room] = \
 			Hinterland.second_state(flags, room)
+		states["ch2-hinterland:third:" + room] = \
+			Hinterland.third_state(flags, room)
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			states[entry[0] + ":" + quest_id] = state_of(entry[1], flags, quest_id)
@@ -257,6 +261,8 @@ func structural() -> void:
 	check(Hinterland.RESIDENTS.size() >= 9, "hinterland resident floor 9")
 	check(Hinterland.SECOND.size() == Hinterland.RESIDENTS.size(),
 		"every hinterland resident has exactly one second ask")
+	check(Hinterland.THIRD.size() == Hinterland.RESIDENTS.size(),
+		"every hinterland resident has exactly one third ask")
 	check(Hinterland.VOICES.size() == Hinterland.RESIDENTS.size(),
 		"every hinterland resident has exactly one voice")
 	for prefix in ["hinterland_", "ch2hr_"]:
@@ -265,13 +271,15 @@ func structural() -> void:
 		prefixes[prefix] = "ch2-hinterland"
 	var record_targets := {}
 	var second_targets := {}
+	var third_targets := {}
 	for room in Hinterland.RESIDENTS:
 		var first: Dictionary = Hinterland.RESIDENTS[room]
 		var at: String = "ch2-hinterland:" + room
-		total_quests += 2
+		total_quests += 3
 		total_residents += 1
 		for quest_id in [room, "hinterland_first_" + room,
-				"hinterland_second_" + room]:
+				"hinterland_second_" + room,
+				"hinterland_third_" + room]:
 			check(not quest_owner.has(quest_id),
 				"quest id unique across chapters: " + quest_id)
 			check(not Items.QUESTS.has(quest_id),
@@ -285,7 +293,8 @@ func structural() -> void:
 		for key in [Hinterland.accepted(room), Hinterland.resolved(room),
 				Hinterland.record(str(first.target)),
 				Hinterland.second_ask(room), Hinterland.second_met(room),
-				Hinterland.second_done(room)]:
+				Hinterland.second_done(room), Hinterland.third_ask(room),
+				Hinterland.third_met(room), Hinterland.third_done(room)]:
 			check(not key_owner.has(key), "chest key disjoint: " + key)
 			key_owner[key] = "ch2-hinterland"
 		check(first.target != room, "first target != giver: " + at)
@@ -333,10 +342,39 @@ func structural() -> void:
 		first_done.testimonies.append(voice)
 		check(Hinterland.second_state(first_done, room) == "offer",
 			"second offers after first + testimony: " + at)
+		check(Hinterland.third_state(first_done, room) == "locked",
+			"third locked until second complete: " + at)
+		check(Hinterland.THIRD.has(room), "third ask exists: " + at)
+		if Hinterland.THIRD.has(room):
+			var third: Dictionary = Hinterland.THIRD[room]
+			check(Hinterland.RESIDENTS.has(third.target),
+				"third target is a resident: " + at)
+			check(third.target != room, "third giver != target: " + at)
+			check(third.target != first.target,
+				"third pairing does not repeat first: " + at)
+			check(third.target != second.target,
+				"third pairing does not repeat second: " + at)
+			check(not third_targets.has(third.target),
+				"third ring visits target once: " + str(third.target))
+			third_targets[third.target] = room
+			for field in ["title", "ask", "remind", "target_line", "done"]:
+				check(not str(third.get(field, "")).is_empty(),
+					"field present (%s): %s" % [field, at])
+			check(Items.ITEMS.has(third.material)
+				and not third.material in Items.STORY_ITEMS
+				and int(third.count) > 0 and int(third.coins) > 0,
+				"reward real, bag-only, positive: " + at + ":third")
+			var second_done := {"chests": [Hinterland.resolved(room),
+				Hinterland.second_done(room)], "testimonies": [voice]}
+			check(Hinterland.third_state(second_done, room) == "offer",
+				"third offers after second complete: " + at)
 	check(second_targets.size() == Hinterland.RESIDENTS.size(),
 		"second ring covers every resident")
+	check(third_targets.size() == Hinterland.RESIDENTS.size(),
+		"third ring covers every resident")
 	check(Hinterland.state({"chests": []}, "no_such_room") == ""
-		and Hinterland.second_state({"chests": []}, "no_such_room") == "",
+		and Hinterland.second_state({"chests": []}, "no_such_room") == ""
+		and Hinterland.third_state({"chests": []}, "no_such_room") == "",
 		"unknown hinterland room fails closed")
 	check(total_quests >= 122,
 		"errands across chapters >= 122, got %d" % total_quests)
@@ -378,6 +416,8 @@ func playthrough(reverse: bool) -> void:
 			"%s hinterland first offers: %s" % [order_label, room])
 		check(Hinterland.second_state(flags, room) == "locked",
 			"%s hinterland second locked: %s" % [order_label, room])
+		check(Hinterland.third_state(flags, room) == "locked",
+			"%s hinterland third locked: %s" % [order_label, room])
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			check(state_of(entry[1], flags, quest_id) == "locked",
@@ -404,6 +444,7 @@ func playthrough(reverse: bool) -> void:
 	for room in Hinterland.RESIDENTS:
 		refs.append(["ch2-hinterland", Hinterland, "first:" + room])
 		refs.append(["ch2-hinterland", Hinterland, "second:" + room])
+		refs.append(["ch2-hinterland", Hinterland, "third:" + room])
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			refs.append([entry[0], entry[1], quest_id])
@@ -433,6 +474,8 @@ func playthrough(reverse: bool) -> void:
 				var hkey: String = ref[0] + ":" + quest_id
 				var hquest: Dictionary = Hinterland.RESIDENTS[room] \
 					if quest_id.begins_with("first:") \
+					else Hinterland.THIRD[room] \
+					if quest_id.begins_with("third:") \
 					else Hinterland.SECOND[room]
 				talk_hinterland(game, room, hkey, "offer", "seeking")
 				if quest_id.begins_with("first:"):
