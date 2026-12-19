@@ -397,6 +397,13 @@
    "lowest_dimension": "draw calls (roots 1344/orchard 1150/fogwood 468 vs 400), then systems ~72%, placement 100%",
    "metrics": "roots 1344 draws, orchard 1150 draws (same-build --shot), prims maxima kept from scatter-collapse (roots 594688/orchard 456262), ratchet holds",
    "wave": "dev/drawcall-roots-0000"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "opt/wave-0045",
+   "improved": "Draw calls (weakest): sun shadow range 50->36m (fixed camera shows no ground past ~30m; casters 36-50m only fed PSSM splits) + enemy sprite/plate desktop range cull 58/40 (was Lite-only, 139+139 far-unculled at roots; Lite 40/30 kept, sprite grounding shadow kept). Census tool now attributes shadow casters <50m by family (orchard 762 surfaces, StaticBatch ArrayMesh 261 top). StaticBatch CELL 16m tested and rejected (draws 1106->1111). Guards: draw_call_cull_smoke +3 checks (262/0), census named guards main/enemy.",
+   "lowest_dimension": "draw calls (roots 1162/orchard 1000/fogwood 468 vs 400 budget), then systems ~72%/120%, placement 100%",
+   "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures (57 kits), 1219 total GLBs, 445 smoke files; --shot orchard draws 1106->1000 prims 417206->397210, roots 1305->1162 prims 542070->522494, texMB unchanged 409/282"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -409,12 +416,12 @@
   "fogwood_draw_calls_max": 468,
   "fogwood_prims_max": 153784,
   "interior_coverage_pct_min": 100,
-  "orchard_draw_calls_max": 1150,
-  "orchard_prims_max": 456262,
+  "orchard_draw_calls_max": 1000,
+  "orchard_prims_max": 397210,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
-  "roots_draw_calls_max": 1344,
-  "roots_prims_max": 594688,
+  "roots_draw_calls_max": 1162,
+  "roots_prims_max": 522494,
   "scenes_pct_min": 79
  },
  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",

@@ -337,6 +337,18 @@ func _init() -> void:
 	check(main_src.contains("directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS"),
 		"sun pinned to 2-split PSSM shadow")
 	check(main_src.contains("SHADOW_ORTHOGONAL"), "web sun stays orthogonal")
+	# Shadow range (opt 2026-12-19): 36 m covers everything the fixed
+	# camera shows; 50 m fed both splits with invisible casters
+	# (orchard draws 1106 -> 1000).
+	check(main_src.contains("directional_shadow_max_distance = 36.0"),
+		"sun shadow range pinned to 36 m")
+	# Enemy range cull (opt 2026-12-19): desktop sprite/plate must cull
+	# like chorlings do; Lite keeps 40/30.
+	var enemy_src := FileAccess.get_file_as_string("res://scripts/enemy.gd")
+	check(enemy_src.contains("sprite.visibility_range_end = 40.0 if Lite.on() else 58.0"),
+		"enemy sprite culls 58 desktop / 40 Lite")
+	check(enemy_src.contains("plate.visibility_range_end = 30.0 if Lite.on() else 40.0"),
+		"enemy plate culls 40 desktop / 30 Lite")
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
