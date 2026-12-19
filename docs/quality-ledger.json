@@ -2,10 +2,10 @@
  "automated": {
   "colour_failures_max": 0,
   "kit_avg_bytes_max": 44226,
-  "kit_avg_tris_max": 878,
-  "kit_glb_count_min": 809,
-  "smoke_file_count_min": 528,
-  "total_glb_count_min": 1366
+  "kit_avg_tris_max": 876,
+  "kit_glb_count_min": 821,
+  "smoke_file_count_min": 532,
+  "total_glb_count_min": 1378
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -817,6 +817,13 @@
    "lowest_dimension": "draw calls (opt lane), then texture memory, then systems/MP",
    "metrics": "809 kit GLBs avg 44226B/879 tris, 0 colour failures, 1366 total GLBs, smoke files 519 (floor 517->519), placement 100%",
    "wave": "foundry/rimeshelf-batch-5"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry 07:00 recovery merge: Willowmere batch4 (#402, assets 99/0 placement 897/0 re-verified post-rebase) + Rimeshelf batch5 (#404, assets 98/0 placement 951/0 re-verified post-rebase) merged after execution-risk halt; 24 lean placed props, placement 100% held, kit averages pulled down.",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then systems/MMORPG depth",
+   "metrics": "821 kit GLBs, 0 colour failures, avg 43.1KB/876 tris, 1378 total GLBs, 532 smoke files (floor 528->532)",
+   "wave": "foundry 07:00 recovery (#402/#404)"
   }
  ],
  "main_at_seed": "cba07ca",
