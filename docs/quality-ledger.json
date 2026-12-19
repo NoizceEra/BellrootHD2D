@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 42892,
-  "kit_avg_tris_max": 852,
-  "kit_glb_count_min": 917,
-  "smoke_file_count_min": 578,
-  "total_glb_count_min": 1474
+  "kit_avg_bytes_max": 42631,
+  "kit_avg_tris_max": 847,
+  "kit_glb_count_min": 941,
+  "smoke_file_count_min": 582,
+  "total_glb_count_min": 1498
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -988,10 +988,10 @@
   },
   {
    "date": "2026-12-19",
-   "wave": "opt/wave-1145 colour+optimization",
    "improved": "Species + underroot wardrobe colour sheets Basis Universal: 40 art/species/layers + 32 art/underroot/wardrobe colour sheets mode=4, resident ~211->~53 MiB, ctex 3.28MB vs 3.43MB PNG; 32 underroot depth sheets kept lossless (nearest-depth compositing), species alpha-over has no depth sheets; new species_underroot smoke 124/0 guards split + compose; vertex 486/0, layers 453/0, draw 410/0; colour audit 78 kits/917/0",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
-   "metrics": "917 kit GLBs avg 42.9KB/852 tris, 1474 total GLBs, colour 0, placement 100%, smoke files 578, overall ~98%/120% held"
+   "metrics": "917 kit GLBs avg 42.9KB/852 tris, 1474 total GLBs, colour 0, placement 100%, smoke files 578, overall ~98%/120% held",
+   "wave": "opt/wave-1145 colour+optimization"
   },
   {
    "date": "2026-12-19",
@@ -999,6 +999,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
    "metrics": "917 kit GLBs avg 41.9KB/852 tris, 1474 total GLBs, colour 0, placement 100%, smoke files 578, journal 709, chain 718/97, overall ~98%/120% held",
    "wave": "story 11:30 ring9+ch4seventh registration"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry 12:00 wave: Willowmere batch6 tide-letter kit #474 (12 props avg 647 tris packed 839244->412840B -50.8%, assets 99/0 placement 1185/0) + Weeping Roots batch7 rain-soaked rootside kit #477 (12 props avg 646 tris packed 759876->370996B -51.2%, assets 98/0 placement 1432/0), both placed 58m cull, check-only clean, selftest not run (asset-only, stated). Willowmere batch5 collision caught at dispatch (already merged #420) and re-dispatched as batch6.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "941 kit GLBs avg 42631B/847 tris, 1498 total GLBs, colour 0, placement 100%, smoke files 582, overall ~98%/120% held",
+   "wave": "foundry 12:00 willowmere-b6+weeping-b7"
   }
  ],
  "main_at_seed": "cba07ca",
