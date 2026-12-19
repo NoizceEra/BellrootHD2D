@@ -7,6 +7,7 @@
 // does not signal the blocked party. Session peer-id mute remains as the
 // guest fallback. Reports are still limited in-memory only; no durable
 // moderation evidence or moderation dashboard yet.
+const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const CHANNELS=new Set(["world","nearby","party"]);
 const REASONS=new Set(["spam","harassment","abuse","other"]);
 const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
@@ -61,8 +62,13 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   if(!CHANNELS.has(channel)||!content){send(ws,{type:"error",code:"invalid_chat"});return true}
   if(channel==="party" && !peer.partyId){send(ws,{type:"error",code:"party_required"});return true}
   const now=clock();
+  // Identical repeat in the same channel inside the dedupe window is
+  // suppressed before the cooldown check so the sender gets the clearer
+  // notice; it updates neither timestamp (see chat_dedupe.js).
+  if(isDuplicateChat(peer.recentChats,channel,content,now)){send(ws,{type:"error",code:"chat_duplicate"});return true}
   if(now-(peer.lastChatAt||0)<COOLDOWN_MS){send(ws,{type:"error",code:"chat_cooldown"});return true}
   peer.lastChatAt=now;
+  rememberChat(peer.recentChats||=[],channel,content,now);
   const event={type:"chat",channel,id:peer.id,name:peer.name,text:content,at:now};
   if(channel==="world"){history.push({event,accountId:peer.accountId||null});if(history.length>HISTORY)history.shift()}
   for(const [otherWs,other]of peers){

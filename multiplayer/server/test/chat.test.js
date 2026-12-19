@@ -111,3 +111,33 @@ test("noticeboard shared contributions are proximity-gated and one per player", 
   assert.match(system.text, /noticeboard/i);
   assert.equal((await boxes[0].wait(m => m.type === "snapshot" && m.noticeboard.complete)).noticeboard.progress, 3);
 });
+
+test("identical chat repeat is suppressed per sender and channel, rephrase unaffected", async t => {
+  const app = createApp({ port: 0, host: "127.0.0.1" });
+  const addr = await app.start();
+  t.after(() => app.close());
+  const url = "ws://127.0.0.1:" + addr.port + "/ws";
+  const a = await connect(url), b = await connect(url);
+  t.after(() => { a.close(); b.close(); });
+  const ia = inbox(a), ib = inbox(b);
+  await join(a, ia, "chimecross", "Maple");
+  await join(b, ib, "chimecross", "Fern");
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  send(a, { type: "chat", channel: "room", text: "Bridge party forming!" });
+  await ib.wait(m => m.type === "chat" && m.text === "Bridge party forming!");
+  await wait(1050); // past the 1s cooldown, inside the dedupe window
+  send(a, { type: "chat", channel: "room", text: "bridge party forming" });
+  await ia.wait(m => m.type === "error" && m.code === "chat_duplicate");
+  await wait(150);
+  assert.equal(ib.log.filter(m => m.type === "chat" && /bridge party/i.test(m.text)).length, 1,
+    "duplicate never broadcast");
+  // Suppression ate no cooldown: a rephrase sends immediately.
+  send(a, { type: "chat", channel: "room", text: "Two spots left" });
+  await ib.wait(m => m.type === "chat" && m.text === "Two spots left");
+  // Another sender may say the same line; the same sender may use another channel.
+  send(b, { type: "chat", channel: "room", text: "Bridge party forming!" });
+  await ia.wait(m => m.type === "chat" && m.sender === "Fern");
+  await wait(1050);
+  send(a, { type: "chat", channel: "world", text: "Bridge party forming!" });
+  await ib.wait(m => m.type === "chat" && m.channel === "world" && m.sender === "Maple");
+});
