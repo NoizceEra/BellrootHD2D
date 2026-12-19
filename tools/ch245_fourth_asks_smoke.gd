@@ -216,9 +216,9 @@ func _initialize() -> void:
 		check(game.flags.keys().size() == 4,
 			"hinterland no new save fields: " + room)
 		game.free()
-	# Journal waymarks surface all 43 fourth asks (284 total).
+	# Journal waymarks surface all 43 fourth asks (312 total with wave 21).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 284, "journal total 284, got %d" % totals.total)
+	check(totals.total == 312, "journal total 312, got %d" % totals.total)
 	var fourth_rows := 0
 	for row in Waymarks.entries({}):
 		if row.state == "locked":
