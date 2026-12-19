@@ -552,8 +552,8 @@ func structural() -> void:
 				"frontier/ring/hinterland voice wired in cover: " + voice)
 	covered_errands = total_quests
 	covered_residents = total_residents
-	check(total_quests >= 218,
-		"errands across chapters >= 218, got %d" % total_quests)
+	check(total_quests >= 250,
+		"errands across chapters >= 250, got %d" % total_quests)
 	check(total_residents >= 97,
 		"wired residents across chapters >= 97, got %d" % total_residents)
 	# Items.QUESTS chain references resolve and cannot cycle, so
