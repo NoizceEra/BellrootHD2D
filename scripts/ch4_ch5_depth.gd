@@ -43,6 +43,11 @@ extends RefCounted
 ## chain-gated ("after") on their own previous errand, pairings
 ## unique within each round and never repeating an earlier one,
 ## kindness carried onward around the frontier doors.
+##
+## Wave 22 (Ch V plains fourth asks): each of the four plains
+## neighbours gives a fourth errand too, chain-gated ("after")
+## on their own third, pairings unique within the round and
+## never repeating an earlier one for that giver.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 
@@ -514,6 +519,46 @@ const QUESTS := {
 		"target_line": "Reed offers a dry shelf by the kettle? Two accounts of the same wind both deserve to stay dry. Tell Reed the office lamp burns until the last name is home — shelter included.",
 		"done": "The first wind-caught bundle dried safely by the kettle, pages unharmed. Reed kept the shelter lamp lit, and the reports went home readable in the morning.",
 		"material": "wickthread", "count": 3, "coins": 135,
+	},
+	"briar_parcel_for_aster": {
+		"giver": "plains-briar", "target": "windgrass-courier",
+		"after": "briar_lantern_for_rowan",
+		"name": "A Parcel for the Courier's Run",
+		"ask": "Rowan ate before reporting, so the hearth owes the road another kindness: tell Aster a wrapped parcel waits by the empty bench, supper for the western run, tied with the good string and no questions knotted in.",
+		"remind": "Aster runs the western reports out of Windgrass. A wrapped supper parcel by Briar's bench, whenever your road bends that way.",
+		"target_line": "Briar's parcel for my run? Then the satchel carries supper beside the reports, and the ribbons will flutter fed. Tell Briar the courier-station lantern waits warm at the end of the run.",
+		"done": "Aster ran west with the parcel riding light on top of the reports and ate it under a roadside lantern. Briar set the empty bench by the hearth again, lamp lit for whoever the wind brings next.",
+		"material": "stew", "count": 2, "coins": 150,
+	},
+	"mapkeeper_chart_for_quill": {
+		"giver": "plains-mapkeeper", "target": "windgrass-quill",
+		"after": "mapkeeper_cart_margin",
+		"name": "A Pale Chart for the Report Shelf",
+		"ask": "Three cart stops are inked and the rest stay pale, so carry one copy east: ask Quill whether a pale-pencil chart may shelve beside the western reports, blanks honest, so a courier planning a run can see what is known and what is merely hoped.",
+		"remind": "Quill shelves the western reports beside the owl observations. A pale chart for the shelf, blanks kept honest.",
+		"target_line": "The Mapkeeper's chart for my shelf? Gladly. Two accounts of the same road both deserve a dry shelf, and the blank half is the truest part. Tell them the office lamp burns until the last name is home.",
+		"done": "The chart shelves spine to spine with the reports, inked only as far as the road is known. Quill left the office lamp lit over it, and the next courier planned the run warm and unhurried.",
+		"material": "feather", "count": 3, "coins": 150,
+	},
+	"aster_ribbon_for_signal": {
+		"giver": "windgrass-courier", "target": "windgrass-signal",
+		"after": "aster_signal_copy",
+		"name": "A Ribbon for the Tower Light",
+		"ask": "The signal keeper has the report's last page, so carry one ribbon uphill: tell the Owl Signal Reader a spare satchel ribbon waits for the tower rail, bright enough that a courier in rising wind can pick the light out from the grass.",
+		"remind": "The Owl Signal Reader keeps the tower light over Windgrass. A bright ribbon for the tower rail, whenever your road climbs that way.",
+		"target_line": "Aster's ribbon for my rail? Gladly. We record changes and do not guess at them, but a ribbon that helps couriers home needs no guessing. Tell Aster the watch light burns steady for the run.",
+		"done": "The ribbon stirs on the tower rail beside the steady light, bright against the dusk grass. Aster's satchel ribbons fluttered all the way home, and the shelter door was easy to find.",
+		"material": "wickthread", "count": 3, "coins": 145,
+	},
+	"reed_warm_stop_for_mapkeeper": {
+		"giver": "windgrass-reed", "target": "plains-mapkeeper",
+		"after": "reed_reports_shelf",
+		"name": "A Warm Stop, Surveyed Honestly",
+		"ask": "Quill's bundles dry by my kettle now, so return one kindness west: ask the Owl Mapkeeper whether the courier shelter may be inked as a warm stop on the surveyed road — but only once they have come and seen the kettle themselves. Ink what is walked, pencil the rest.",
+		"remind": "The Owl Mapkeeper marks only surveyed roads. An invitation to survey the shelter kettle in person, boots by the mat.",
+		"target_line": "Reed invites a survey of the kettle? That is honest cartography. I will come, drink, and ink exactly one warm stop, no more. Tell Reed the archive lamp will keep the copy warm.",
+		"done": "The Mapkeeper came, left boots by the mat, and inked one small warm stop where the shelter stands. Reed kept the kettle just shy of singing and the shelter lamp lit for the road home.",
+		"material": "lantern_amber", "count": 3, "coins": 145,
 	},
 }
 
