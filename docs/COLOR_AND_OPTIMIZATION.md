@@ -498,3 +498,34 @@ the saving, not main-pass draws.
 Next: unmerged BoxMesh shadow family (StaticBatch albedo-collapse
 bucketing once emissive lane lands), texture memory 282-461 MB,
 --shot re-measure incl. light fade.
+
+## Wave 2026-12-19 02:45 — raw GLB gatherables/town props joined + nested cull
+
+Ratchet first: holds (701 kit GLBs avg 44.7 KB/907 tris, 0 colour
+failures, 1258 total GLBs, 462 smoke files). Colour audit 60 kits/
+701 GLBs/0 failures; vertex-colour smoke extended to newest kits
+(orchard_boughs_batch3, rimeshelf_batch3, weeping_roots_batch3,
+stormcrown_batch4) 337/0; orchard `--shot` screenshot saturated,
+stall/gatherables coloured in game. Weakest: draw calls.
+
+Profile: spot census orchard 2767 surfaces / roots 2732, shadow
+casters 606/460. Largest fixable family was raw multi-node GLB
+instances bypassing `merged_prop_mesh`: game `_item_node`
+gatherables (117 surfaces, sluice 23) and town NPC props (95,
+stall 30 x2), all unculled. Shipped: gatherables join per material
+(albedo-collapsed) + 58+6 cull under the same holder (visible
+toggling untouched, raw fallback kept); town props place via
+`world._prop`. `cull_unmerged` also descends plain unnamed holders
+(named/scripted/grouped/meta holders exempt; holder-scale-aware
+size guard). After: census surfaces orchard 2602 / roots 2567
+(-165 each), shadow casters 501/343, far-drawn roots 95->67;
+`--shot` (Compatibility, xvfb) orchard draws 814 prims 396,466
+texMB 409, roots draws 1045 prims 508,412 texMB 282. Ledger
+maxima ratcheted orchard 1000->814, roots 1162->1045. Guards:
+draw smoke 317/0 (all 10 models merge <=9 surfaces, nested-holder
+cases), census named guard for the holder walk.
+
+Next: marker group pieces + marker/murmur sprites (~45-55 far
+surfaces/spot, shadow-off candidates), grouped small primitives
+under named holders (Sphere/Torus/Cylinder 30/spot), texture
+memory 282-409 MB still the load driver.
