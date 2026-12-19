@@ -115,17 +115,87 @@ func _initialize() -> void:
 	for word in banned:
 		check(not corpus.contains(word), "no banned wording: " + word)
 
+	# Map marker: every Chorling x stage leaves a drawable mark at
+	# a real spot, distinct per stage, coloured, expiring.
+	var stage_spots := {}
+	for id in Data.CHORLINGS:
+		for stage in range(1, 6):
+			var marker := Abilities.marker_for(id, stage, 1000.0)
+			check(not marker.is_empty(), "%s stage %d marker present" % [id, stage])
+			check(marker.at is Vector3 and (marker.at as Vector3).is_finite(),
+				"%s stage %d marker spot finite" % [id, stage])
+			check(str(marker.label).length() > 3, "%s stage %d marker labelled" % [id, stage])
+			check(marker.mark == Abilities.ABILITIES[id]["map_focus"],
+				"%s stage %d marker uses its map_focus" % [id, stage])
+			check(str(marker.color).length() == 6, "%s stage %d marker coloured" % [id, stage])
+			check(marker.expires == 1000.0 + Abilities.MARKER_TTL,
+				"%s stage %d marker expiry = now+TTL" % [id, stage])
+			check(Abilities.marker_active(marker, 1000.0),
+				"%s stage %d marker active now" % [id, stage])
+			check(not Abilities.marker_active(marker, 1000.0 + Abilities.MARKER_TTL),
+				"%s stage %d marker expired at TTL" % [id, stage])
+			if id == "drizzlet":
+				check(not stage_spots.has(marker.at), "stage %d spot distinct" % stage)
+				stage_spots[marker.at] = true
+	check(Abilities.marker_for("nope", 1, 0.0).is_empty(), "unknown Chorling no marker")
+	check(Abilities.marker_for("drizzlet", 0, 0.0).at == Abilities.marker_for("drizzlet", 1, 0.0).at,
+		"marker stage clamps low")
+	check(Abilities.marker_for("drizzlet", 99, 0.0).at == Abilities.marker_for("drizzlet", 5, 0.0).at,
+		"marker stage clamps high")
+	check(not Abilities.marker_active({}, 0.0), "empty marker inactive")
+	check(not Abilities.marker_active({"at": "here", "expires": 99.0, "label": "x"}, 0.0),
+		"junk marker spot inactive")
+	check(not Abilities.marker_active({"at": Vector3.ZERO, "expires": "soon", "label": "x"}, 0.0),
+		"junk marker expiry inactive")
+	# use() carries the marker; blocked/unknown asks leave none, so
+	# a stale mark is never refreshed without a fresh ask.
+	check(first.marker == Abilities.marker_for("drizzlet", 2, 100.0),
+		"use returns stage marker")
+	check(blocked.marker.is_empty(), "cooldown-blocked use leaves no marker")
+	check(unknown.marker.is_empty(), "unknown use leaves no marker")
+	# Compass readout: eight winds, distance, right-here, junk-safe.
+	var probe := {"mark": "wet pawprint", "label": "Chimecross home lanes",
+		"at": Vector3(0, 0, -30)}
+	check(Abilities.compass_word(Vector3(0, 0, -10)) == "north", "compass north")
+	check(Abilities.compass_word(Vector3(10, 0, -10)) == "north-east", "compass north-east")
+	check(Abilities.compass_word(Vector3(10, 0, 0)) == "east", "compass east")
+	check(Abilities.compass_word(Vector3(10, 0, 10)) == "south-east", "compass south-east")
+	check(Abilities.compass_word(Vector3(0, 0, 10)) == "south", "compass south")
+	check(Abilities.compass_word(Vector3(-10, 0, 10)) == "south-west", "compass south-west")
+	check(Abilities.compass_word(Vector3(-10, 0, 0)) == "west", "compass west")
+	check(Abilities.compass_word(Vector3(-10, 0, -10)) == "north-west", "compass north-west")
+	check(Abilities.compass_word(Vector3(1, 0, 1)) == "right here", "compass right here")
+	var line := Abilities.compass_line(probe, Vector3.ZERO)
+	check(line.contains("north") and line.contains("30 paces")
+		and line.contains("Chimecross home lanes"), "compass line direction+distance+label")
+	check(Abilities.compass_line(probe, Vector3(0, 0, -29)).contains("right here"),
+		"compass line right here when close")
+	check(Abilities.compass_line({}, Vector3.ZERO) == "", "compass line junk-safe")
+	# Marker is session-only too: nothing marker-shaped in flags.
+	check(JSON.stringify(flags) == flags_snapshot, "flags untouched by marker (no save change)")
+
 	# Game hook present, session-only, existing swap/command kept.
 	var game_src := FileAccess.get_file_as_string("res://scripts/game.gd")
 	check(game_src.contains('preload("res://scripts/chorling_abilities.gd")'), "game preloads abilities")
 	check(game_src.contains("func use_chorling_ability()"), "ability hook present")
 	check(game_src.contains("var chorling_ability_state := {}"), "session-only state var")
 	check(game_src.contains("KEY_Y"), "ability key bound")
+	check(game_src.contains("var chorling_map_marker := {}"), "session-only marker var")
+	check(game_src.contains("chorling_map_marker = result.marker"), "marker stored on ask")
+	check(game_src.contains("compass_line(result.marker"), "banner compass readout wired")
 	check(game_src.contains("func swap_chorling()"), "swap kept")
 	check(game_src.contains("func command_chorling("), "command kept")
 	# The abilities module itself never touches flags/save keys.
 	var src := FileAccess.get_file_as_string("res://scripts/chorling_abilities.gd")
 	check(not src.contains("flags[") and not src.contains("flags."),
 		"abilities module never writes flags")
+	# Map UI actually draws it on every chart flavour.
+	var minimap_src := FileAccess.get_file_as_string("res://scripts/minimap.gd")
+	check(minimap_src.contains("func _draw_chorling_marker()"), "minimap marker draw fn")
+	check(minimap_src.count("_draw_chorling_marker()") >= 7,
+		"marker drawn on all chart branches + default")
+	check(minimap_src.contains('game.get("chorling_map_marker")'),
+		"minimap reads session marker duck-typed")
+	check(minimap_src.contains("underroot_point"), "underroot schematic marker spot")
 	print("CHORLING_ABILITIES checks=%d failures=%d" % [checks, failures])
 	quit(0 if failures == 0 else 1)
