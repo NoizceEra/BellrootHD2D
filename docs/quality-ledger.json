@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 43142,
-  "kit_avg_tris_max": 857,
-  "kit_glb_count_min": 893,
-  "smoke_file_count_min": 573,
-  "total_glb_count_min": 1450
+  "kit_avg_bytes_max": 42892,
+  "kit_avg_tris_max": 852,
+  "kit_glb_count_min": 917,
+  "smoke_file_count_min": 577,
+  "total_glb_count_min": 1474
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -897,45 +897,45 @@
   },
   {
    "date": "2026-12-19",
-   "wave": "general wave 26 coordinator ledger",
    "improved": "Smoke floor 551->552 after #432 chat_filter_v1 (21/0) and #438 plains fifth/sixth + ashen/fen asks (630/0, chain 24423/0); journal 518->540, Items quests 134->138",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
-   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 552, overall ~98%/120%"
+   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 552, overall ~98%/120%",
+   "wave": "general wave 26 coordinator ledger"
   },
   {
    "date": "2026-12-19",
-   "wave": "dev/pixel-ui-native",
    "improved": "Native pixel-frame UI (pattern study of DLAte-1201/free-pixel-ui-godot-rpgmaker, no source art/theme/font redistributed into public repo): hotbar slot states + gold hover/focus ring + key caps, inventory selected state, dialogue nameplate plaque, square button focus ring; pixel_ui_smoke 15/0, ren03 hotbar PASS, in-game screenshot verified",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
-   "metrics": "colour 0, placement 100%, smoke floor 552->556, overall ~98%/120%"
+   "metrics": "colour 0, placement 100%, smoke floor 552->556, overall ~98%/120%",
+   "wave": "dev/pixel-ui-native"
   },
   {
    "date": "2026-12-19",
-   "wave": "story 09:30 ward eighth + open-sky seventh",
    "improved": "Systems dimension: Ch III ward eighth asks #440 (84->96 errands, smoke 2070/0) + Ch V open-sky seventh asks #442 (54->63, smoke 366/0), journal registration 552->561 (journal smoke 6233/0), chain-integrity seventh accessor + floors ch3 96/ch5 63 (25326/0, 570 errands/97 residents)",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
-   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 556, overall ~98%/120% held"
+   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 556, overall ~98%/120% held",
+   "wave": "story 09:30 ward eighth + open-sky seventh"
   },
   {
    "date": "2026-12-19",
-   "wave": "opt/wave-0945",
    "improved": "Capital citizen sheets Basis Universal: 128 art/capital_pixel imports mode=0->4, resident 250.0->62.5 MiB set-wide, stored ctex 8.36 MB vs 16.36 MB PNG; lit MAE 3.61-4.73/255, alpha mask diff 0.000%; new capital_pixel_texture_budget_smoke 139/0, vertex-colour smoke extended to stormcrown_batch7 451/0, colour audit 73 kits/857/0",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget), then texture memory (layers 363 shipped sheets 1063.5 MiB resident)",
-   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 557 (556 on main + capital budget smoke), overall ~98%/120%"
+   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 557 (556 on main + capital budget smoke), overall ~98%/120%",
+   "wave": "opt/wave-0945"
   },
   {
    "date": "2026-12-19",
-   "wave": "general wave 27 coordinator close-out",
    "improved": "MMORPG friends search/filter friends_filter_v1 #441 (client/session-only, zero packets/schema/save, smoke 24/0, smoke files 552->553 at merge) + ward ninth asks 96->108, Ch I core fifth + keepers fourth/fifth #446 (24 chain-gated errands, journal 561->573, Items quests 138->150, smoke 2383/0, journal 6365/0, chain-integrity 25854/0 errands=582 residents=97); ward eighth #440 and open-sky seventh #442/#444 and opt capital Basis #445 landed meanwhile",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory (layers 363 shipped sheets 1063.5 MiB resident), then systems",
-   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke files 558, smoke floor 557->558, overall ~98%/120% held, MMORPG ~69%, Quests ~95% held"
+   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke files 558, smoke floor 557->558, overall ~98%/120% held, MMORPG ~69%, Quests ~95% held",
+   "wave": "general wave 27 coordinator close-out"
   },
   {
    "date": "2026-12-19",
-   "wave": "general wave 28 coordinator close-out",
    "improved": "Ward tenth asks 108->120 + open-sky eighth 63->72 + ring seventh 120->140 #450 (41 chain-gated errands, journal 573->614, smoke 3394/0, chain-integrity 27617/0 errands=623 residents=97, flags.chests only) + LFG board search lfg_filter_v1 #448 (client/session-only, zero packets/schema/save, smoke 25/0); weeping_roots_batch6 #449 + orchard_boughs_batch5 #451 landed meanwhile (12 lean props each)",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
-   "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 564, smoke floor 558->564, overall ~98%/120% held, MMORPG ~69% held, Quests ~95% held"
+   "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 564, smoke floor 558->564, overall ~98%/120% held, MMORPG ~69% held, Quests ~95% held",
+   "wave": "general wave 28 coordinator close-out"
   },
   {
    "date": "2026-12-19",
@@ -953,31 +953,38 @@
   },
   {
    "date": "2026-12-19",
-   "wave": "ember-cover 10:15 placement+mp",
    "improved": "#458 split-remainder ArrayMesh join (census shifted, kits 821->881 since 08:15): eligible-but-unjoined surfaces 217->211, orchard in-frustum 161->160, shadow casters <50m 399->396, roots flat, prims/materials identical, authored mesh never mutated; smokes join 48/0, landmark 16/0, draw cull 338/0. #460 guild_events_filter_v1 /events <word> client/session-only, zero packets/schema/save, smoke 26/0 (events 16/0, remind 9/0, mail filter 34/0). [deploy] b2309fe9 landed by release lane meanwhile (academy+late-story). Selftest 1 pre-existing failure 'finished fourth ask is not offered again' on clean main, unrelated to either slice - QA queue.",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
-   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 570, smoke floor 567->570, overall ~98%/120% held, MMORPG ~70%"
+   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 570, smoke floor 567->570, overall ~98%/120% held, MMORPG ~70%",
+   "wave": "ember-cover 10:15 placement+mp"
   },
   {
    "date": "2026-12-19",
-   "wave": "story wave29 ward11+opensky9+hinterland7 finisher",
    "improved": "Wave 29 #457 landed via [deploy] merge b2309fe9 (release lane) after ward eleventh #456 + ring eighth #455 + registration #459 moved main: ward eleventh kept as #456 ids (final offset, ward 120->132, every resident reached every other ward exactly once; duplicate #457 ward dialogue not double-registered), open-sky ninth 72->81, hinterland seventh 54->63, journal waymarks 646->664, chain-integrity 29814/0 (673 errands/97 residents), wave29 smoke 2532/0, journal smoke 7366/0, check-only clean, flags.chests only, no save-format change, no mystery answered. Finisher rebase verified identical union resolution on main; chain smoke timed out once at 600s under parallel load and was killed once by VM restart, clean 261s rerun on main.",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
-   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 570, smoke floor 570 (ratcheted in #461), journal 664, chain 673/97, overall ~98%/120% held"
+   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 570, smoke floor 570 (ratcheted in #461), journal 664, chain 673/97, overall ~98%/120% held",
+   "wave": "story wave29 ward11+opensky9+hinterland7 finisher"
   },
   {
    "date": "2026-12-19",
-   "wave": "opt/wave-1045 colour+optimization",
    "improved": "Classic wardrobe colour sheets Basis Universal: 220 art/layers colour sheets mode=4, resident ~645->~161 MiB, ctex 10.13MB vs 11.02MB PNG; 219 depth sheets kept lossless (nearest-depth compositing); layers smoke 453/0 guards split; vertex smoke extended orchard5+weeping6 471/0; colour audit 75 kits/881/0",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
-   "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 571, overall ~98%/120% held"
+   "metrics": "881 kit GLBs avg 42.4KB/862 tris, 1438 total GLBs, colour 0, placement 100%, smoke files 571, overall ~98%/120% held",
+   "wave": "opt/wave-1045 colour+optimization"
   },
   {
    "date": "2026-12-19",
-   "wave": "ember-cover 11:15 qa+placement",
    "improved": "#468 named scenic ArrayMesh join: ScenicDetail/CulturalSilhouette/IdentityLandmark under Vista_ holders were invisible to join_kit_landmarks; opt-in named_scenic flag + 10m proximity clusters, vista surfaces 85->68 (-17), prims identical 26132, authored meshes unmutated, shadow-off/58+6 cull preserved; smokes draw 410/0, join 57/0, landmark 16/0, emissive 53/0, vertex 451/0. #465 QA fourth-ask: stale test expectation (wave27 fifth ask bramble_spare_glove_lantern; already fixed on main by [deploy] b2309fe9, clean-main selftest 613/0) locked chain-end in tests.gd (615/0) + wave27 smoke stale lebellia rows 120->132 (2430/0). Opt wardrobe Basis #463, story ring ninth #466 + Ch IV seventh #467, [deploy] 16edb0b4 landed meanwhile.",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
-   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 573, smoke floor 571->573, overall ~98%/120% held, MMORPG ~70% held"
+   "metrics": "893 kit GLBs avg 42.1KB/857 tris, 1450 total GLBs, colour 0, placement 100%, smoke files 573, smoke floor 571->573, overall ~98%/120% held, MMORPG ~70% held",
+   "wave": "ember-cover 11:15 qa+placement"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry 11:00: Storm Crown batch8 (#469, 12 props avg 699 tris packed -51.9%, placement 1341/0) + Rimeshelf batch6 (#464, 12 props avg 677 tris packed -50.7%, placement 1096/0), both placed 58m cull; weakest regions lifted, kit averages tightened.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "917 kit GLBs avg 42892B/852 tris, 1474 total GLBs, colour 0, placement 100%, smoke files 577",
+   "wave": "foundry 11:00 stormcrown-b8 + rimeshelf-b6"
   }
  ],
  "main_at_seed": "cba07ca",
