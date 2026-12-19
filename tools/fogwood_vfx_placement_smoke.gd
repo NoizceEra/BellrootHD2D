@@ -15,7 +15,7 @@ func check(ok: bool, label: String) -> void:
 	checks += 1
 	if not ok:
 		failures += 1
-		push_error("FOGWOOD_VFX_PLACEMENT_FAIL " + label)
+		push_error("VFX_PLACEMENT_FAIL " + label)
 		print("FAIL ", label)
 
 func _initialize() -> void:
@@ -23,11 +23,10 @@ func _initialize() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/scenery.gd")
 	check(src.contains("visibility_range_end = 58.0"),
 		"landmark 58m visibility cull present")
-	check(src.contains("_fogwood_batch3()") and src.contains("_vfx_placement()"),
-		"both placement passes wired in build()")
+	check(src.contains("_vfx_placement()"), "vfx placement wired in build()")
 	_check_kit("fogwood_batch3", Scenery.FOGWOOD_BATCH3_PLAN,
-		["hollow_log_reading_nook", "old_signpost_moss", "chorling_fog_perch"],
-		["moss_bell_arch", "mist_curtain_frame", "dew_web_gate"])
+		["hollow_log_reading_nook"],
+		["moss_bell_arch", "mist_curtain_frame", "dew_web_gate", "chorling_fog_perch"])
 	_check_kit("vfx", Scenery.VFX_PLAN, [], [])
 	print("fogwood+vfx placement smoke: %d checks, failures: %d"
 		% [checks, failures])

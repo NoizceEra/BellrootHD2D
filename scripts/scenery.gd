@@ -33,8 +33,7 @@ func build(w: Node3D, important: Array) -> void:
 	_storm()
 	_tower_yard()
 	_willowmere_batch2()  # before organic scatter: groves avoid it
-	_fogwood_batch3()  # remembered before far scatter
-	_vfx_placement()
+	_vfx_placement()  # remembered before far scatter
 	_far_reaches()
 	_willowmere_story()
 	_lantern_chorling_placement()
@@ -550,6 +549,51 @@ func _weeping_roots_batch2() -> void:
 				world._collider(at + Vector3(side * 1.45, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
+## Fogwood batch 3 kit (art/models/fogwood_batch3, docs/FOGWOOD_BATCH3_KIT.md):
+## cozy fog/pond/frog dressing complementing wave1/wave2. Tall pieces
+## (dew gate, reading nook, spore cluster, moss bell arch, mist frame,
+## open Chorling perch) on the north row z~-46..-47.5, north of the
+## z~-36 road so they never hide it from the authored camera; low
+## pieces (puddle basin, signpost, tea table, frog choir, reeds,
+## buoy post) on the south row z~-24..-28, south of the road and
+## clear of the cross road (x~22-24), pond (48,-45), spirit lanterns
+## and wave1/wave2/habitat/icon props (>=3.8 m). Colliders per
+## kit guidance: arch/frame/gate/perch feet only (walk-through open,
+## perch never caged), reading nook solid, rest walk-through.
+## Kit landmarks cull at 58 m, shared vertex-colour material, shadow
+## off, no new lights: 12 draw calls only near Fogwood (C04.7/C04.8).
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const FOGWOOD_BATCH3_PLAN := [
+	["dew_web_gate", 11.5, -46.0, 1.2, 0.1, -1.0],
+	["hollow_log_reading_nook", 24.5, -47.5, 1.15, -0.1, 1.2],
+	["spore_glow_cluster", 31.0, -47.5, 1.15, 0.15, 0.0],
+	["moss_bell_arch", 40.0, -47.5, 1.2, 0.0, -1.0],
+	["mist_curtain_frame", 52.5, -47.5, 1.2, -0.05, -1.0],
+	["chorling_fog_perch", 71.0, -46.5, 1.15, -0.15, -1.0],
+	["puddle_mirror_basin", 20.5, -26.5, 1.15, 0.2, 0.0],
+	["old_signpost_moss", 28.0, -24.0, 1.15, -0.1, 0.0],
+	["toadstool_tea_table", 33.0, -27.0, 1.15, 0.1, 0.0],
+	["frog_choir_stones", 43.0, -27.5, 1.2, -0.1, 0.0],
+	["whisper_reed_cluster", 51.0, -27.8, 1.15, 0.15, 0.0],
+	["fog_lantern_buoy_post", 65.0, -27.5, 1.15, -0.2, 0.0],
+]
+
+func _fogwood_batch3() -> void:
+	for row in FOGWOOD_BATCH3_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("fogwood_batch3/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Arch/frame/gate/perch: colliders on the two feet only
+			# (half-width ~1.85 m at scale 1.15-1.2, yaw ~0);
+			# the walk-through stays open.
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.45, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
 ## A hush of pale willows, spirit lanterns and violet mushrooms.
 func _fogwood() -> void:
 	var area := Rect2(9, -49.5, 66, 29)
@@ -563,6 +607,9 @@ func _fogwood() -> void:
 	flora("flowers_blue", 160, area)
 	flora("shroom_violet", 80, area, 0.15, 0.3)
 	pond(Vector3(48, 0, -45), 2.8)
+	# Batch 3 after the groves: remembering its spots earlier shifts
+	# the shared scatter RNG and drops a tree on a creature at (132,-8).
+	_fogwood_batch3()
 	_fogwood_wave1(area)
 	_fogwood_wave2(area)
 
@@ -1086,36 +1133,19 @@ func _willowmere_batch2() -> void:
 				world._collider(at + Vector3(side * 1.7, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
-## Fogwood batch 3 kit (art/models/fogwood_batch3, docs/FOGWOOD_BATCH3_KIT.md)
-## + VFX kit (art/models/vfx, docs/VFX_KIT.md) placement, foundry 21:00 wave.
-## Last unplaced kits: placement 533/557 -> 557/557. Tall Fogwood pieces sit
-## north of the trail (z~-36) or well south of it; pond pieces on banks, never
-## open water; arches/gates feet-only colliders, walk-through open; Chorling
-## perch open, never caged. VFX proxies are non-physical ambient anchors at
-## thematic shrine/region spots, no colliders. All via landmark(): 58 m
+## VFX kit (art/models/vfx, docs/VFX_KIT.md) placement, foundry 21:00 wave.
+## Last unplaced kit: placement 545/557 -> 557/557 (fogwood_batch3 placed
+## by Ember #242). Effect proxies are non-physical ambient anchors at
+## thematic shrine/region spots, no colliders, via landmark(): 58 m
 ## visibility cull + shadow off + shared vertex-colour material, no new
-## lights (draw-call ratchet: 24 draws only within 58 m of each prop).
-## Rows: [kind, x, z, scale, yaw, block (0 none, -1 feet only)].
-const FOGWOOD_BATCH3_PLAN := [
-	["moss_bell_arch", 22.0, -40.0, 1.2, 0.0, -1.0],
-	["frog_choir_stones", 52.0, -42.0, 1.15, -0.1, 0.0],
-	["fog_lantern_buoy_post", 43.0, -41.5, 1.15, 0.1, 0.0],
-	["hollow_log_reading_nook", 11.0, -41.0, 1.15, 0.2, 1.1],
-	["spore_glow_cluster", 70.0, -44.0, 1.15, -0.15, 0.0],
-	["mist_curtain_frame", 58.0, -39.0, 1.2, 0.0, -1.0],
-	["dew_web_gate", 30.0, -47.0, 1.15, 0.1, -1.0],
-	["toadstool_tea_table", 18.0, -26.0, 1.15, -0.2, 0.0],
-	["whisper_reed_cluster", 44.0, -48.5, 1.15, 0.15, 0.0],
-	["old_signpost_moss", 26.0, -23.0, 1.15, -0.1, 0.6],
-	["puddle_mirror_basin", 64.0, -26.0, 1.15, 0.2, 0.0],
-	["chorling_fog_perch", 41.0, -45.5, 1.15, 0.0, 0.9],
-]
+## lights (draw-call ratchet: 12 draws only within 58 m of each prop).
+## Rows: [kind, x, z, scale, yaw, block (0 = none)].
 const VFX_PLAN := [
 	["bell_chime_rings", -13.0, 14.0, 1.2, 0.0, 0.0],
-	["rain_bell_splash", 53.0, -47.0, 1.15, 0.1, 0.0],
+	["rain_bell_splash", 60.0, -43.0, 1.15, 0.1, 0.0],
 	["frost_peal_burst", -8.0, -47.0, 1.2, 0.0, 0.0],
 	["thunder_toll_arc", 92.0, -38.0, 1.2, -0.1, 0.0],
-	["moss_spore_puff", 14.0, -46.0, 1.15, 0.2, 0.0],
+	["moss_spore_puff", 11.0, -43.5, 1.15, 0.2, 0.0],
 	["ember_spark_swirl", 186.0, 14.0, 1.15, 0.0, 0.0],
 	["dew_mist_curl", 131.0, -11.0, 1.15, -0.15, 0.0],
 	["leaf_gust_spiral", 30.0, 16.0, 1.15, 0.1, 0.0],
@@ -1136,9 +1166,6 @@ func _place_plan(kit: String, plan: Array) -> void:
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 1.6, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
-
-func _fogwood_batch3() -> void:
-	_place_plan("fogwood_batch3", FOGWOOD_BATCH3_PLAN)
 
 func _vfx_placement() -> void:
 	_place_plan("vfx", VFX_PLAN)

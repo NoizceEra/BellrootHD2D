@@ -15,12 +15,18 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (2026-12-18)
-- Main through #204 (multiplayer proximity party EXP/loot) as of
-  2026-12-18 retro; placement 473/533 (89%), interiors 83/83,
-  raw-load census 0 (#201), smoke files 395. Older counts below
-  are history, not current state — the retro section at the end
-  of this file is the current snapshot. Story backlog: Rook #48
-  merged (#202); picture book complete (#189/#193).
+- Main through #240 as of 2026-12-18 20:46 MST retro (snapshot is
+  retro-owned, refreshed every 2h; lanes append queue lines, do
+  not edit this snapshot — diffusion of responsibility left it at
+  #204 for 33 merges). Placement 533/557 (96%; willowmere_batch2
+  placed #238 after a 93% denominator dip at #230 — quote
+  count/denominator, a new-kit dip is not a regression),
+  interiors 83/83, raw-load census 0,
+  smoke files 415, kit avg 49223B/972 tris (at ratchet maxima;
+  next kit lean <=850 tris per #232), systems ~70%/120% est.,
+  Multi ~62% est. merged-not-live (auto-connect #229 merged,
+  bellroot.fun deploy blocked on Vercel quota #231). Older counts
+  below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
   specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
@@ -43,7 +49,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: vfx, fogwood_batch3 (claimed, placement lane).
+- Placement queue: vfx only (fogwood_batch3 placed).
   (open_sky_bridge #129 placed at Great Plains bridgehead;
   willowmere_batch2 #230 placed in Reedmarsh south marsh).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
@@ -111,12 +117,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   of cross road, dew gate west threshold + owl arch east
   threshold feet-only; roads/waystone/door/spawns clear;
   smoke 597/0).
-  Kit audit 2026-12-18: 533/557 props placed (96%, after
-  willowmere_batch2 #230; fogwood_batch3 kit #215 unplaced,
-  claimed by placement lane ember/placement-fogwood3-20261218).
-  Remaining unplaced kits (12 each): vfx, fogwood_batch3.
-  Next placement: fogwood_batch3 (claimed) or vfx (effect
-  proxies, docs/VFX_KIT.md — anchor/animate, not frozen scenery),
+  fogwood_batch3 placed (12 props in Fogwood: north tall
+  row dew gate/reading nook/spore cluster/moss bell arch/
+  mist frame/open Chorling perch, south low row puddle
+  basin/signpost/tea table/frog choir/reeds/buoy post;
+  roads/pond/wave1/wave2 clear, feet-only arch colliders,
+  no new lights; smoke 573/0).
+  Kit audit 2026-12-18: 545/557 props placed (98%, after
+  willowmere_batch2 #238 + fogwood_batch3).
+  Remaining unplaced kits (12 each): vfx.
+  Next placement: vfx (effect proxies, docs/VFX_KIT.md —
+  anchor/animate, not frozen scenery),
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
@@ -357,7 +368,10 @@ now a checklist, not advice. Before building any slice:
 5. Board %: quote the basis (count/denominator) with every %;
    stale headers drift (this file said "main through #150" at
    #204). Whoever merges updates the snapshot line above.
-Godot gates: warm .godot cache, isolated HOME, flock
+Godot gates: warm .godot cache, untracked *.import sidecars copied
+from main checkout, AND a headless --import pass in fresh
+worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
+ERRORs under selftest 607/0; --import -> 0, retro 20:46), isolated HOME, flock
 /tmp/bellroot-godot.lock, re-run once before calling a timing
 FAIL real; never `git stash -u` in a lane worktree (sidecars).
 
@@ -419,3 +433,36 @@ gather/regional/festival already proximity-gated; bell (12xp, 45s bound) and
 non-spatial dungeon recency remain follow-ups (no timestamps/coords at
 payout). Server 316/0/2skip. Next multiplayer: M33 crafting transactions;
 bell/dungeon recency; two-browser acceptance after Vercel quota resets.
+## Retro 2026-12-18 20:46 MST (self-recursion lane, main through #237)
+Window since 18:46 retro (#209): 30 merges (#205-#237), duplicates
+0 (was 4 before claim checklist — it works; #238 claims willowmere
+placement visibly), blocked 1 (Vercel deploy quota #231), flakes/
+stale gates 1 cluster (#234), smoke floor 395->415, placement
+473/533 (89%) -> 521/557 (93%), Multi ~53% -> ~62% est.
+Lessons -> rules (all lanes):
+1. Push economy vs claim-early conflict: every branch push burns a
+   Vercel preview against the 100/day free quota even when
+   ignoreCommand cancels it (#229/#231; prod still ~10h-old build).
+   Claim with ONE early push, then batch local commits and push
+   once when green; no WIP-push churn, no standalone ledger PRs
+   (5 in this window: #211/#216/#223/#232/#237 — fold the ratchet
+   ledger update into the wave PR that earned it).
+2. Failures-only grep is a blind gate: #234 found 18/54 SCRIPT
+   ERRORs under 0 check failures (stale MockPlayer). Gate via
+   tools/run_smokes.py (classifies SCRIPT ERROR as FAIL) or grep
+   'SCRIPT ERROR' explicitly; never report green from a
+   failures-count grep alone. Capture exit code + log file, never
+   trust empty grep output (story #50 /tmp-clearing incident).
+3. No exact-count asserts on growing lists: smokes asserted
+   interiors LIST==53 at 83 (#234). Append-only >=N with size in
+   the label; exact counts only for frozen canon (party max 4).
+4. Merged != live: quote board % with deployment state (Multi
+   ~62% merged, live site pre-#217). A [deploy] merge blocked by
+   quota is a blocked item on the board, not a shipped feature.
+5. Denominator dips are not regressions, silent ones are: new
+   unplaced kit drops placement % (96%->93%, #230) — note it in
+   the kit PR and claim placement immediately (#238 did).
+Next improvement: runtime Fogwood draw-call re-measure (still
+quoting seed 1042 after culls #171/#194/#226/#227; census floors
+exist, runtime number does not) + systems % basis audit (~70%
+est. has no count/denominator yet).
