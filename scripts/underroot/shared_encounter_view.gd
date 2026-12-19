@@ -4,6 +4,7 @@ const R=preload("res://scripts/underroot/routes.gd")
 const P=preload("res://scripts/underroot/attack_patterns.gd")
 const C=preload("res://scripts/underroot/deep_catalog.gd")
 const E=preload("res://scripts/enemy.gd")
+const Policy=preload("res://scripts/underroot/campaign_policy.gd")
 const ROSTER={"underroot_lumenwater":["bonewatch","root_husk","sporeling","root_crawler","lantern_moth"],"underroot_archive":["brass_revenant"]}
 var actors:Dictionary={}
 var warnings:Dictionary={}
@@ -97,7 +98,7 @@ func apply(data:Dictionary,region:String,instance:String)->bool:
 		seen[id]=true
 		if not actors.has(id):
 			var sprite:=Sprite3D.new()
-			sprite.texture=E.frame_of("deep_"+str(C.FOES[id].art) if "--qa-underroot-deep-combat" in OS.get_cmdline_user_args() else "imp",0,0)
+			sprite.texture=E.frame_of("deep_"+str(C.FOES[id].art) if Policy.deep_combat_enabled() else "imp",0,0)
 			sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 			sprite.pixel_size=.022
 			sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST

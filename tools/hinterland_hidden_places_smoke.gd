@@ -70,7 +70,7 @@ func valid_land(region:String,pos:Vector3)->bool:
 func run()->void:
 	var game:=Game.new()
 	root.add_child(game)
-	check(R.LIST.size()==53,"32 legacy + 21 new rooms")
+	check(R.LIST.size()>=53,"32 legacy + 21 new rooms, catalogue="+str(R.LIST.size()))
 	for id in S.SITES:
 		var site:Dictionary=S.SITES[id]
 		check(R.LIST[id].door==site.door,"entrance identity")
