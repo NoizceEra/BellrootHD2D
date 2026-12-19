@@ -1,6 +1,6 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
-const {items,recipes,compatible}=require("./world_economy_catalog");
+const {items,recipes,compatible,signature}=require("./world_economy_catalog");
 const {bonusFor}=require("./world_provisions");
 const {ANCHOR}=require("./world_settlement_repository");
 const GATE={x:.6,z:1.8},FEN_WORKSHOP={x:-100,z:-121},TTL=90000;
@@ -37,7 +37,7 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
   const profile=p.settlementEnabled===true?(garden?"garden":atChimecross(p)?"chimecross":null):null;
   const regional_quotes=profile&&typeof economy.regionalQuotes==="function"?await economy.regionalQuotes(profile):[];
   if(everyone.get(ws)!==p||!same(p,id)||(p.selectionEpoch||0)!==epoch)return;
-  send(ws,{type:"economy_state",...state,...(profile?{regional_quotes}:{}),catalog:Object.values(items).map(i=>i.provision?{...i,provision_bonus:bonusFor(i.id)}:i),recipes:Object.values(recipes).filter(r=>r.profession==="cooking"||compatible(state.calling,r.output,items[r.output].kind)).map(r=>({...r,available_here:canCraft(p,r,garden),...(r.profession==="cooking"?{mastery_met:state.professions.cooking.xp>=r.mastery}:{})})),stock,merchant:atMerchant(p),merchant_location:atCity(p,"market")?"Lebellia Bellmarket":atChimecross(p)?"Chimecross Trading Post":"",crafting_location:atCity(p,"artisan")?"Lebellia Artisan Row":atChimecross(p)?"Chimecross Trading Post":garden?"Resting Garden Kitchen":atFenWorkshop(p)?"Fen Masterwork Counter":"",fen_master:fenMaster(p)});
+  send(ws,{type:"economy_state",...state,...(profile?{regional_quotes}:{}),catalog:Object.values(items).map(i=>i.provision?{...i,provision_bonus:bonusFor(i.id)}:i),recipes:Object.values(recipes).filter(r=>r.profession==="cooking"||compatible(state.calling,r.output,items[r.output].kind)).map(r=>!state.known_recipes||state.known_recipes.includes(r.id)?{...r,known:true,available_here:canCraft(p,r,garden),...(r.profession==="cooking"?{mastery_met:state.professions.cooking.xp>=r.mastery}:{})}:{id:r.id,name:r.name,output:r.output,known:false,hint:signature(r),available_here:false}),stock,merchant:atMerchant(p),merchant_location:atCity(p,"market")?"Lebellia Bellmarket":atChimecross(p)?"Chimecross Trading Post":"",crafting_location:atCity(p,"artisan")?"Lebellia Artisan Row":atChimecross(p)?"Chimecross Trading Post":garden?"Resting Garden Kitchen":atFenWorkshop(p)?"Fen Masterwork Counter":"",fen_master:fenMaster(p)});
  }
  async function refresh(ws,p,id){if(everyone.get(ws)===p&&same(p,id)){await p.inst.progression.onCharacterSelected(ws,p);await snapshot(ws,p)}}
  async function handle(ws,p,msg){

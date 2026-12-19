@@ -16,7 +16,7 @@ func _run() -> void:
 	ui.show_panel()
 	var sent := [{}]
 	ui.requested.connect(func(packet: Dictionary): sent[0]=packet)
-	world._receive({"type":"economy_state","coins":50,"capacity":60,"merchant":true,"inventory":{"w_hammer0":1,"root_fibre":2},"equipment":{"weapon":"w_hammer0","armour":""},"catalog":[{"id":"w_hammer0","name":"Apprentice Hammer","kind":"weapon","tier":0},{"id":"root_fibre","name":"Root Fibre","kind":"material","buy":4,"sell":1},{"id":"w_hammer1","name":"Silverpeal Hammer","kind":"weapon","tier":1}],"recipes":[{"id":"w_hammer1","coins":6,"materials":{"root_fibre":2}}],"stock":[{"id":"root_fibre","remaining":100}]})
+	world._receive({"type":"economy_state","coins":50,"capacity":60,"merchant":true,"inventory":{"w_hammer0":1,"root_fibre":2},"equipment":{"weapon":"w_hammer0","armour":""},"catalog":[{"id":"w_hammer0","name":"Apprentice Hammer","kind":"weapon","tier":0},{"id":"root_fibre","name":"Root Fibre","kind":"material","buy":4,"sell":1},{"id":"w_hammer1","name":"Silverpeal Hammer","kind":"weapon","tier":1},{"id":"w_hammer2","name":"Chorus Hammer","kind":"weapon","tier":2},{"id":"driftglass","name":"Driftglass","kind":"material","sell":5}],"recipes":[{"id":"w_hammer1","coins":6,"materials":{"root_fibre":2},"known":true},{"id":"w_hammer2","known":false,"hint":"driftglass","available_here":false}],"stock":[{"id":"root_fibre","remaining":100}]})
 	if not _check(ui.panel.visible and ui.heading.text.contains("50 BELLS"),"inventory panel"):
 		return
 	ui.tabs.select(1)
@@ -34,9 +34,18 @@ func _run() -> void:
 	ui._render()
 	var craft: Button = null
 	for child in ui.body.get_children():
-		if child is Button and child.text=="Craft":
+		if child is Button and child.text=="Craft" and not child.disabled:
 			craft=child
 	if not _check(craft!=null and not craft.disabled,"crafting"):
+		return
+	var undiscovered := false
+	var locked_craft := false
+	for child in ui.body.get_children():
+		if child is Label and child.text.contains("Undiscovered recipe") and child.text.contains("Driftglass"):
+			undiscovered=true
+		if child is Button and child.text=="Craft" and child.disabled:
+			locked_craft=true
+	if not _check(undiscovered and locked_craft,"undiscovered recipe locked with hint"):
 		return
 	world._receive({"type":"trade_state","id":"qa","phase":"offer","revision":2,"partner":"Fern","offer":{"coins":0,"items":{}},"other_offer":{"coins":5,"items":{}}})
 	if not _check(ui.tabs.selected==3 and ui.trade.revision==2,"private trade panel"):

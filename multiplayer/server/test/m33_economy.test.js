@@ -288,3 +288,42 @@ test("field provisions are consumed once, persist per character and boost only t
   await assert.rejects(act(e,a.Moss,"eat",meal),/economy_missing_item/);
  }finally{await r.close()}
 });
+
+test("tier>=2 recipes are discovered by signature material or owned piece and persist per character",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  const accountId=await r.ensureAccount("https://qa.test","Pip");
+  const character=await r.createCharacter(accountId,"Pip","hammer");
+  const pip={accountId,characterId:character.character_id};
+  await r.applyEarnedReward({...pip,mutationId:randomUUID(),coins:500,items:{sentinel_leaf:2,iron_bloom:2}});
+  const before=await e.snapshot(pip);
+  assert(before.known_recipes.includes("w_hammer1"));assert(!before.known_recipes.includes("w_hammer2"));assert(!before.known_recipes.includes("w_hammer4"));
+  const nonce=randomUUID();
+  await assert.rejects(act(e,pip,"craft",{item_id:"w_hammer2",known:true,discovered:true},nonce),/economy_recipe_unknown/);
+  assert.deepEqual(await e.snapshot(pip),before);
+  await act(e,pip,"buy",{item_id:"root_fibre",quantity:2});
+  await act(e,pip,"craft",{item_id:"w_hammer1"});
+  await r.applyEarnedReward({...pip,mutationId:randomUUID(),items:{sentinel_leaf:2,driftglass:1}});
+  assert((await e.snapshot(pip)).known_recipes.includes("w_hammer2"));
+  const crafted=await act(e,pip,"craft",{item_id:"w_hammer2"},nonce);
+  assert.equal(crafted.inventory.w_hammer2,1);assert.equal(crafted.inventory.driftglass,undefined);
+  await act(e,pip,"sell",{item_id:"w_hammer2",quantity:1});
+  const after=await e.snapshot(pip);
+  assert(after.known_recipes.includes("w_hammer2"));assert.equal(after.inventory.w_hammer2,undefined);
+  await act(e,a.Moss,"buy",{item_id:"iron_bloom",quantity:2});
+  await act(e,a.Moss,"craft",{item_id:"w_hammer3"});
+  await e.settle(a.Moss,pip,{coins:0,items:{w_hammer3:1}},{coins:1,items:{}},randomUUID());
+  const traded=await e.snapshot(pip);
+  assert(traded.known_recipes.includes("w_hammer3"));assert.equal(traded.inventory.vault_shard,undefined);
+  assert(!traded.known_recipes.includes("w_hammer4"));
+  const progress=await r.progressionForAccount(pip.accountId,pip.characterId);
+  assert(!Object.keys(progress.quests).some(k=>k.startsWith("_server_recipe_")));
+  const out=[],inst={map:"chimecross",dungeons:{locked:()=>false},progression:{onCharacterSelected:async()=>{}}};
+  const p={...pip,id:"Pip",name:"Pip",joined:true,economyEnabled:true,mode:"input_v1",progressionCharacterId:pip.characterId,progressionEpoch:0,inst,x:.6,z:1.8};
+  const ctl=createEconomyController({repository:r,everyone:new Map([["Pip",p]]),send:(_,m)=>out.push(m)});
+  await ctl.handle("Pip",p,{type:"economy_get"});
+  const state=out.at(-1),unknown=state.recipes.find(x=>x.id==="w_hammer4"),knownRecipe=state.recipes.find(x=>x.id==="w_hammer2");
+  assert.equal(unknown.known,false);assert.equal(unknown.hint,"fog_amber");assert.equal(unknown.materials,undefined);assert.equal(unknown.available_here,false);
+  assert.equal(knownRecipe.known,true);assert.equal(knownRecipe.materials.driftglass,1);
+ }finally{await r.close()}
+});

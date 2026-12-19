@@ -22,3 +22,21 @@ December 8, 2026. Bounded initial economy release candidate.
 - Production backup/restore evidence, M32 and M33 additive migration, matching frontend/backend rollout, authenticated production economy/trade smoke and physical-device/accessibility testing. Vercel previously reported daily deployment cap; production remains unmodified until recovery evidence and release readiness.
 - Initial bounded catalog; no complete offline inventory synchronization, auction house, persistent trade escrow, dynamic NPC economy, cross-instance trades, or advanced crafting professions. Quest/material earned overflow preserved rather than silently deleted. RLS security was checked locally, production policies still need verification.
 - M34 development plan may proceed while these production gates remain explicit. Do not represent all M33 certification as complete.
+
+## Addendum 2026-12-18 — recipe discovery (Ember multiplayer lane)
+Tier>=2 gear recipes are no longer known by default. A recipe is learned
+server-side by holding its tier signature material (tier 2 Driftglass,
+tier 3 Vault Shard, tier 4 the regional Peal Petal / Star Silk / Fog Amber)
+or by owning the finished piece; learning persists per character in the
+`character_quests` ledger (`_server_recipe_<id>`, same pattern as
+profession XP — no schema migration) and survives selling the last
+signature material or piece. Tier 1 gear and cooking (mastery-gated) are
+unchanged. Crafting an undiscovered recipe fails closed with
+`economy_recipe_unknown` inside the economy transaction (after the receipt
+replay check, so committed crafts still replay and a rejected attempt does
+not burn its request ID). `economy_state` annotates `known` and redacts
+unknown recipes' costs, sending only a signature-material `hint`; the
+Field Satchel renders undiscovered recipes locked with that hint. Legacy
+characters holding signature materials or tier>=2 gear learn derived
+recipes on their next economy snapshot/mutation — no backfill, no
+production migration, economy readiness gates unchanged.
