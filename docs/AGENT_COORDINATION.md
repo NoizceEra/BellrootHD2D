@@ -954,3 +954,17 @@ After: 0 unculled, far>82 m drawn 0/0/0. Smoke
 tools/label3d_range_cull_smoke.gd 17/0, pseries_stream_smoke PASS,
 check-only clean on touched .gd. Next QA: @group sphere/torus 23,
 kit-landmark cell join. (Rebased over #318 sign/plate creation-site cull: this sweep catches the remaining unculled classes + streamed regions.)
+
+## QA @group primitive cull + save/Continue depth 2026-12-19 (Ember cover 03:15)
+Ember-cover wave (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer; MP offline-mail/guild + story annex were in flight, so
+this wave rotated QA/Perf + QA/Systems). Slice A #338: census found 30
+far-unculled @group primitive surfaces >82 m at orchard/roots/fogwood
+(Sphere 15/Torus 8/Cylinder 7) — game.setup markers built after main's
+cull_unmerged sweep. Re-running the cull-only sweep after game setup +
+LabelCull takes the family to 0/spot (>82 m drawn 56->26/67->37/62->31,
+in-frustum unchanged; draw_call_cull_smoke 322/0, selftest 0). Slice B
+#335: save/Continue recovery depth smoke 37/0, tools-only, no save
+change. Ratchet holds, smoke floor 467->468.
+Next QA: marker_lore sprites 6, WayfinderStone named 6, >14 m slabs,
+kit-landmark cell join; MP two-browser after Vercel quota.

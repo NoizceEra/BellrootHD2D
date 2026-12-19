@@ -558,6 +558,13 @@
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
    "metrics": "ratchet holds, 469 smoke files, 701 kit avg 44.7KB/907 tris, 1258 GLBs, colour 0",
    "wave": "dev/ch5-open-sky-neighbours (general wave 7 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Ember-cover QA wave: @group sphere/torus/cylinder far family 30/spot -> 0 (game-phase marker primitives now range-culled; >82m drawn orchard 56->26, roots 67->37, fogwood 62->31, in-frustum unchanged; draw_call_cull_smoke 322/0, selftest 0) + save/Continue recovery depth smoke 37/0 (truncated-primary Continue, future-flag preservation, minimal older save, total-loss refusal).",
+   "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared, then systems",
+   "metrics": "ratchet holds, 701 kit avg 44.7KB/907 tris, 1258 GLBs, colour 0, placement 100%",
+   "wave": "qa/group-primitive-cull-0315 + qa/save-continue-depth-0315 (Ember cover)"
   }
  ],
  "main_at_seed": "cba07ca",
