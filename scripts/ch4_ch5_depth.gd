@@ -17,6 +17,14 @@ extends RefCounted
 ## Solo play only; the game.gd wrapper refuses shared sessions.
 ## Cozy errands between neighbours, Chorlings come and go as they
 ## please, and nothing here settles an old mystery.
+##
+## Wave 3 (Ch IV depth): the four refuge neighbours who were only
+## errand targets (Tiller, Nell, Orrin, Bram) now have asks of their
+## own, so all eight Rootside Refuge residents give one errand. Each
+## second ask is chain-gated ("after") on completing the errand that
+## first brought the player to them, on top of the testimony gate:
+## kindness received becomes kindness passed on, still flags.chests
+## keys only.
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 
@@ -93,6 +101,46 @@ const QUESTS := {
 		"done": "The beds are edged in pale pebbles and the smaller caps stand untouched for the next traveller. Jun left a soft lamp by the beds, so late pickers find their way home.",
 		"material": "mist", "count": 3, "coins": 90,
 	},
+	"tiller_berry_twist": {
+		"giver": "underroot-tiller", "target": "underroot-jun",
+		"after": "fen_second_cot",
+		"name": "Berries for the Late Pickers",
+		"ask": "Fen's hearth cot has its oil, thanks to your carrying. Now one of mine: take word to Jun that the provision shelves have a twist of dried berries set by for the glowcap beds, for whoever picks late and forgets supper. Counted twice, once for the refuge and once for the road.",
+		"remind": "Jun tends the glowcap beds by the damp roots. A twist of dried berries for the late pickers, whenever your road bends that way.",
+		"target_line": "Tiller set berries by for my pickers? Then the smaller caps and the late hands both get looked after. Tell Tiller the beds send their thanks, and mind the Chorlings glowing faintly among the tall caps.",
+		"done": "Jun shared the berries out cap by cap, and no late picker went home hungry. The soft lamp by the beds burned warm until the last basket was in.",
+		"material": "stew", "count": 1, "coins": 100,
+	},
+	"nell_blanket_basket": {
+		"giver": "underroot-nell", "target": "underroot-fen",
+		"after": "vale_wide_margin",
+		"name": "A Basket for the Folded Blankets",
+		"ask": "Vale copied my marks both ways, so now I owe the refuge a kindness in return: tell Fen I have woven a wide basket for the rest hall's folded blankets, rim high enough that nothing spills when the Chorlings choose the warmest hollow. Ask where Fen wants it set.",
+		"remind": "Fen keeps the rest hall and its hearth cot. Ask where the blanket basket should sit, so the beds are made before they are needed.",
+		"target_line": "Nell wove us a blanket basket? Set it by the hearth cot, where tired arrivals can reach a folded blanket without choosing anything at all. Tell Nell the rest-hall lamp will thank her every evening.",
+		"done": "The basket sits by the hearth cot, blankets folded neat and one warm hollow already claimed by a sleeping Chorling, free to leave whenever it wakes. The lamp stays lit for the next arrival.",
+		"material": "wickthread", "count": 2, "coins": 100,
+	},
+	"orrin_both_observations": {
+		"giver": "underroot-orrin", "target": "underroot-vale",
+		"after": "pip_last_lantern",
+		"name": "Both Observations, Shelved",
+		"ask": "Pip's last lantern stands straight, so my book has a page worth keeping: ask Vale whether the archive will shelve a copy of the lamplighter's page, the rising water and Pip's doubt in the same careful hand. Both observations, neither tidied away.",
+		"remind": "Vale shelves the survey archive by disagreement. Ask about copying the lamplighter's page, both observations kept side by side.",
+		"target_line": "Orrin's page, water and doubt together? Gladly. It will stand spine to spine with the route maps, margin wide for the next reader. Tell Orrin the archive lamp is lit early for whoever comes looking.",
+		"done": "The page is copied and shelved, rising water and honest doubt in one hand. Every lantern on the round burned steady tonight, and the water sounded exactly as loud as it pleased.",
+		"material": "lantern_amber", "count": 2, "coins": 105,
+	},
+	"bram_pebbles_to_gate": {
+		"giver": "underroot-bram", "target": "underroot-pip",
+		"after": "jun_smaller_caps",
+		"name": "Pale Pebbles to the Next Gate",
+		"ask": "Jun's beds are edged, so my barrow has pale pebbles to spare: ask Pip which stretch of the dusk round is darkest between lanterns, and I will edge that seam pale so nobody trips on the quiet. A mender's job is a safe path, not a tidy story.",
+		"remind": "Pip walks the refuge paths at dusk, lantern to lantern. Ask which stretch between lamps is darkest, so the seam there can be edged pale.",
+		"target_line": "Bram wants the darkest stretch? Past the damp roots, where the stream sounds nearest. Tell Bram I will walk it twice tonight, and the last lantern will point everyone home.",
+		"done": "The dark stretch is edged in pale pebbles that catch the lantern light, and Pip's round feels shorter for it. Follow the lanterns home; the path is safe, and the stream keeps its own counsel.",
+		"material": "mist", "count": 3, "coins": 105,
+	},
 	"briar_empty_bench": {
 		"giver": "plains-briar", "target": "plains-envoy",
 		"name": "Supplies for the Empty Bench",
@@ -160,6 +208,11 @@ static func state(flags: Dictionary, quest_id: String) -> String:
 	# After-gate: the errand opens only once the giver's oral history
 	# has been recorded by an earlier conversation.
 	if not QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	# Chain-gate (second asks): the errand that first brought the
+	# player to this neighbour must be complete first.
+	var after := str(QUESTS[quest_id].get("after", ""))
+	if after != "" and not done_key(after) in chests:
 		return "locked"
 	return "offer"
 

@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45792,
   "kit_avg_tris_max": 907,
   "kit_glb_count_min": 701,
-  "smoke_file_count_min": 460,
+  "smoke_file_count_min": 461,
   "total_glb_count_min": 1258
  },
  "budgets": {
@@ -488,6 +488,13 @@
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then Ch IV story, then systems",
    "metrics": "ratchet holds on rebased origin/main 2622b79, 701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 460 smoke files",
    "wave": "dev/third-ask-quests (story 02:30 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Ch IV depth (weakest story chapter ~58%): Rootside Refuge second asks x4 (Tiller/Nell/Orrin/Bram) chain-gated on the errand that first brought the player to them, so all 8 refuge residents give an errand (ch45 errands 8->12); flags.chests only, no save-format change. Locked by tools/ch4_refuge_second_asks_smoke.gd (364 checks/0 failures, full 8-errand refuge playthrough) + ch4_ch5_depth smoke 1074/0; smoke floor 460->461 (=actual).",
+   "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then Ch IV story (improved this wave), then systems",
+   "metrics": "ratchet holds on origin/main 148a5491, 461 smoke files",
+   "wave": "dev/ch4-underroot-depth-w3 (general wave 3 slice A)"
   }
  ],
  "main_at_seed": "cba07ca",

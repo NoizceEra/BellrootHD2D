@@ -96,7 +96,7 @@ func _initialize() -> void:
 	check(game_src.count("ch45_talk_line(") >= 5, "talk sites wired: %d" % game_src.count("ch45_talk_line("))
 	check(game_src.contains("shared_presence.connected"), "shared sessions refused")
 	# Quest data sanity.
-	check(Depth.QUESTS.size() == 8, "8 follow-up errands, got %d" % Depth.QUESTS.size())
+	check(Depth.QUESTS.size() == 12, "12 follow-up errands, got %d" % Depth.QUESTS.size())
 	var givers := {}
 	for quest_id in Depth.QUESTS:
 		var quest: Dictionary = Depth.QUESTS[quest_id]
@@ -135,6 +135,12 @@ func _initialize() -> void:
 		check(first.testimony and first.changed, "first talk records testimony: " + quest_id)
 		check(flags.testimonies.count(quest.giver) == 1, "testimony once: " + quest_id)
 		check(not Depth.ask_key(quest_id) in flags.chests, "errand waits a talk: " + quest_id)
+		# Chain-gated second asks stay locked after testimony until the
+		# errand that first brought the player to the giver completes.
+		var after := str(quest.get("after", ""))
+		if after != "":
+			check(Depth.state(flags, quest_id) == "locked", "chain-gated before prerequisite: " + quest_id)
+			flags.chests.append(Depth.done_key(after))
 		check(Depth.state(flags, quest_id) == "offer", "offer after testimony: " + quest_id)
 		var second: Dictionary = Depth.converse(flags, giver_source)
 		check(not second.testimony and second.changed, "second talk accepts: " + quest_id)
