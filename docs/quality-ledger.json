@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45948,
   "kit_avg_tris_max": 910,
   "kit_glb_count_min": 677,
-  "smoke_file_count_min": 448,
+  "smoke_file_count_min": 449,
   "total_glb_count_min": 1234
  },
  "budgets": {
@@ -400,10 +400,10 @@
   },
   {
    "date": "2026-12-19",
-   "wave": "opt/wave-0045",
    "improved": "Draw calls (weakest): sun shadow range 50->36m (fixed camera shows no ground past ~30m; casters 36-50m only fed PSSM splits) + enemy sprite/plate desktop range cull 58/40 (was Lite-only, 139+139 far-unculled at roots; Lite 40/30 kept, sprite grounding shadow kept). Census tool now attributes shadow casters <50m by family (orchard 762 surfaces, StaticBatch ArrayMesh 261 top). StaticBatch CELL 16m tested and rejected (draws 1106->1111). Guards: draw_call_cull_smoke +3 checks (262/0), census named guards main/enemy.",
    "lowest_dimension": "draw calls (roots 1162/orchard 1000/fogwood 468 vs 400 budget), then systems ~72%/120%, placement 100%",
-   "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures (57 kits), 1219 total GLBs, 445 smoke files; --shot orchard draws 1106->1000 prims 417206->397210, roots 1305->1162 prims 542070->522494, texMB unchanged 409/282"
+   "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures (57 kits), 1219 total GLBs, 445 smoke files; --shot orchard draws 1106->1000 prims 417206->397210, roots 1305->1162 prims 542070->522494, texMB unchanged 409/282",
+   "wave": "opt/wave-0045"
   },
   {
    "date": "2026-12-19",
@@ -432,6 +432,13 @@
    "lowest_dimension": "draw calls (roots 1344/orchard 1150/fogwood 509 verified vs 400 budget), then systems ~72%/120% est. (no denominator), then placement 100%",
    "metrics": "665 kit GLBs avg 45.3KB/918 tris, 0 colour failures, 1219 total GLBs, 446 smoke files, placement 665/665, duplicates 0, ledger-only PRs 0, direct-to-main 1",
    "wave": "ember/retro-20261219-0046"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Systems (ratchet 2nd-weakest): Chimecross commons follow-up quests x10 after-gated (quests 72->82), smoke 485/0; smoke floor 448->449",
+   "lowest_dimension": "draw calls (roots ~1290/orchard ~1085 vs 400), then systems ~73%/120%, placement 100%",
+   "metrics": "677 kit GLBs avg 44.9KB/910 tris, 0 colour, 1234 GLBs, 449 smokes",
+   "wave": "story 01:30 dev/chimecross-commons-followups"
   }
  ],
  "main_at_seed": "cba07ca",
