@@ -1,0 +1,94 @@
+extends SceneTree
+## Witness follow-up depth: seven after-gated follow-ups for the witness
+## NPCs who got first quests in #267/#282 (orra/hesh/bram/venn/ashen/fen/
+## kell). Reuse existing givers, material targets and rewards only; gate
+## on predecessor via "after"; no new quest fields (no save-format
+## change). Witness claims stay unsettled; asks end on light/home/warm.
+## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . --script res://tools/witness_followup_quest_smoke.gd
+const Items = preload("res://scripts/items.gd")
+const KNOWN_KEYS := ["giver", "name", "kind", "target", "count", "after",
+	"coins", "xp", "reward", "ask", "rep", "region", "sky"]
+const MATERIALS := ["bark", "mist", "pith", "feather", "spark"]
+const LIGHT_WORDS := ["light", "home", "warm", "hearth", "lamp", "lantern", "glow"]
+const BANNED := ["bell maker", "who made the bell", "cracked the bell",
+	"energy source", "the listener is", "wall builder", "built the wall",
+	"chorlings came from", "caged", "cage them", "own a chorling"]
+var checks := 0
+var failures := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("WITNESS_FOLLOWUP_QUEST_FAIL " + label)
+		print("FAIL ", label)
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	# quest id -> [predecessor quest, expected giver, voice hook in ask]
+	var chain := {
+		"orra_far_bank_lantern": ["orra_ferry_rope", "orra", "far-bank lantern"],
+		"hesh_rain_gauge": ["hesh_tally_boards", "hesh", "tally boards"],
+		"bram_field_shade": ["bram_resin_cradle", "bram", "resin likeness"],
+		"venn_evening_panes": ["venn_spare_panes", "venn", "doubled post"],
+		"ashen_hook_row": ["ashen_scrap_hooks", "ashen", "lantern hooks"],
+		"fen_kettle_chart": ["fen_pencil_margins", "fen", "pencil"],
+		"kell_bench_by_the_door": ["kell_two_readings", "kell", "same page"],
+	}
+	# No duplicate quest ids anywhere in the table.
+	var seen := {}
+	for q in Items.QUESTS:
+		check(not seen.has(q), "unique quest id " + str(q))
+		seen[q] = true
+	var order: Array = Items.QUESTS.keys()
+	for q in chain:
+		var pred: String = chain[q][0]
+		var giver: String = chain[q][1]
+		var hook: String = chain[q][2]
+		check(Items.QUESTS.has(q), q + " exists")
+		check(Items.QUESTS.has(pred), pred + " predecessor exists")
+		if not Items.QUESTS.has(q) or not Items.QUESTS.has(pred):
+			continue
+		var d: Dictionary = Items.QUESTS[q]
+		check(str(d.get("name", "")) != "", q + " named")
+		var ask := str(d.get("ask", "")).strip_edges()
+		check(ask.length() >= 80, q + " ask substantive")
+		check(hook in ask.to_lower(), q + " ask carries giver voice hook: " + hook)
+		var sentences := ask.split(". ")
+		var last := str(sentences[sentences.size() - 1]).to_lower()
+		var ends_on_light := false
+		for w in LIGHT_WORDS:
+			if w in last:
+				ends_on_light = true
+		check(ends_on_light, q + " ask ends on light/home/warm")
+		for b in BANNED:
+			check(not (b in ask.to_lower()), q + " ask free of banned phrase: " + b)
+		for k in d:
+			check(k in KNOWN_KEYS, q + " key " + str(k) + " is a known quest field")
+		check(Items.NPCS.has(d.get("giver", "")), q + " giver in NPCS")
+		check(d.get("giver", "") == giver, q + " giver is " + giver)
+		check(Items.QUESTS[pred].get("giver", "") == giver,
+			q + " predecessor " + pred + " shares giver")
+		var after: Array = d.get("after", [])
+		check(after == [pred], q + " gated after " + pred)
+		for p in after:
+			check(Items.QUESTS.has(p), q + " after-target " + str(p) + " real")
+			check(order.find(p) < order.find(q),
+				q + " ordered after " + str(p))
+		check(d.get("kind", "") == "bring", q + " kind is bring")
+		check(int(d.get("count", 0)) == 5, q + " count is 5")
+		check(d.get("target", "") in MATERIALS, q + " target is existing material")
+		check(Items.ITEMS.has(d.get("target", "")), q + " bring target in ITEMS")
+		var reward: Dictionary = d.get("reward", {})
+		check(not reward.is_empty(), q + " reward non-empty")
+		for item in reward:
+			check(Items.ITEMS.has(item), q + " reward " + str(item) + " in ITEMS")
+			check(int(reward[item]) > 0, q + " reward " + str(item) + " positive")
+		check(int(d.get("coins", 0)) > int(Items.QUESTS[pred].get("coins", 0)),
+			q + " coins step up from " + pred)
+		check(int(d.get("xp", 0)) > int(Items.QUESTS[pred].get("xp", 0)),
+			q + " xp steps up from " + pred)
+	print("witness followup quest smoke: %d checks, failures: %d" % [checks, failures])
+	quit(0 if failures == 0 else 1)

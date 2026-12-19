@@ -708,6 +708,22 @@ const QUESTS := {
 		"ask": "Tansy lets me use the big forge when the outside one is busy, and I sweep the floor twice a day — once for her, once for luck. Five Drumsparks to bank the coals kindly tonight, so the smithy starts the morning warm."},
 	"sorrel_second_ledger": {"giver": "sorrel", "name": "Remembering Is Free", "kind": "bring", "target": "feather", "count": 5, "coins": 100, "xp": 230, "reward": {"stew": 1, "tonic": 1},
 		"ask": "Bramble takes the sunshine, I take the stockroom — same prices for everyone. Five Gale Feathers for quills, because my second ledger is the one that matters: who needs lamp oil before winter, whose boots are wearing thin, and the shop window stays warm and bright for late shoppers."},
+	# Witness follow-ups: each opens only after that giver's first ask
+	# (#267/#282). Claims stay unsettled; care comes first, light last.
+	"orra_far_bank_lantern": {"giver": "orra", "name": "A Lantern for the Far Bank", "kind": "bring", "target": "mist", "count": 5, "after": ["orra_ferry_rope"], "coins": 200, "xp": 360, "reward": {"tonic": 2},
+		"ask": "The spliced rope holds, and folks cross dry again, thank you. Five Mist Drops to clean the far-bank lantern glass — whatever the old crossing meant, the next traveller should see a warm light waiting on the other side."},
+	"hesh_rain_gauge": {"giver": "hesh", "name": "A Gauge for Both Seasons", "kind": "bring", "target": "feather", "count": 5, "after": ["hesh_tally_boards"], "coins": 220, "xp": 390, "reward": {"potion_blue": 2},
+		"ask": "Both tally boards hang side by side now, and neither has fallen off in a huff. Five Gale Feathers to float the rain gauge true — measure today, respect yesterday, and come home by lamplight either way."},
+	"bram_field_shade": {"giver": "bram", "name": "Shade for the Sorting Table", "kind": "bring", "target": "bark", "count": 5, "after": ["bram_resin_cradle"], "coins": 230, "xp": 410, "reward": {"stew": 2},
+		"ask": "The resin likeness rests easy in its cradle, still telling us nothing it does not choose to. Five Rootbark for a shade over the sorting table — salvaged things and salvagers alike do better out of the glare, with a warm meal at day's end."},
+	"venn_evening_panes": {"giver": "venn", "name": "Panes for the Evening", "kind": "bring", "target": "pith", "count": 5, "after": ["venn_spare_panes"], "coins": 250, "xp": 470, "reward": {"potion_red": 2},
+		"ask": "The spare panes are washed clear, doubled post and all, and I have made my peace with looking twice. Five Ember Pith to warm the workshop stove — flawed glass or honest glass, the evening light comes through warm for whoever stops to look."},
+	"ashen_hook_row": {"giver": "ashen", "name": "A Row of Lantern Hooks", "kind": "bring", "target": "spark", "count": 5, "after": ["ashen_scrap_hooks"], "coins": 290, "xp": 510, "reward": {"tonic": 2},
+		"ask": "The sorting trays are full and the first lantern hooks are already holding somebody's evening. Five Drumsparks to light the bench for the next row — old iron keeps its counsel, and mine stays kept, warm by the forge light."},
+	"fen_kettle_chart": {"giver": "fen", "name": "Ink Only What Held", "kind": "bring", "target": "mist", "count": 5, "after": ["fen_pencil_margins"], "coins": 350, "xp": 570, "reward": {"potion_blue": 3},
+		"ask": "The spare leaves are bound with room for every cloud that corrects me. Five Mist Drops to mix a gentle ink for the lines that held — the rest stays pencil, the kettle stays on, and the chart table glows under its lamp."},
+	"kell_bench_by_the_door": {"giver": "kell", "name": "A Bench by the Listening Door", "kind": "bring", "target": "feather", "count": 5, "after": ["kell_two_readings"], "coins": 390, "xp": 610, "reward": {"tonic": 3},
+		"ask": "Both readings sit on the same page, and the instruments hum along without quarrelling. Five Gale Feathers to cushion a bench by the listening door — visitors can sit a while, hear tremor or stillness, and head home by lantern light."},
 }
 
 ## The board offers these in turn, forever.

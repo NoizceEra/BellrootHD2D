@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 46519,
   "kit_avg_tris_max": 920,
   "kit_glb_count_min": 653,
-  "smoke_file_count_min": 441,
+  "smoke_file_count_min": 442,
   "total_glb_count_min": 1207
  },
  "budgets": {
@@ -376,6 +376,13 @@
    "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 514 vs 400 budget), then systems ~72%/120% est., then placement 100%",
    "metrics": "653 kit GLBs avg 45.4KB/920 tris, 0 colour failures, 1207 total GLBs, 441 smoke files, placement 653/653 (100%), ratchet holds",
    "wave": "ember/assets lebellia-civic-b3 00:04"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Systems depth: witness follow-up quests orra_far_bank_lantern/hesh_rain_gauge/bram_field_shade/venn_evening_panes/ashen_hook_row/fen_kettle_chart/kell_bench_by_the_door, each after-gated on that witness's #267/#282 first quest (items.gd only, existing targets/rewards, no save/mystery; smoke witness_followup_quest 361/0).",
+   "lowest_dimension": "draw calls (roots 1385/orchard 1233/fogwood 468 vs 400 budget), then systems ~72%/120% est., then placement 100%",
+   "metrics": "653 kit GLBs avg 45.4KB/920 tris, 0 colour failures, 1207 total GLBs, 442 smoke files, ratchet holds",
+   "wave": "dev/witness-followup-quests"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -398,5 +405,5 @@
  },
  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",
  "schema": 1,
- "updated": "2026-12-18"
+ "updated": "2026-12-19"
 }
