@@ -17,7 +17,7 @@ const LIGHT_WORDS := ["light", "home", "warm", "hearth", "lamp", "lantern", "glo
 const BANNED := ["bell maker", "who made the bell", "cracked the bell",
 	"energy source", "the listener is", "wall builder", "built the wall",
 	"chorlings came from", "caged", "cage them", "own a chorling"]
-const BASE_COUNT := 102
+const BASE_COUNT := 106
 var checks := 0
 var failures := 0
 
@@ -101,12 +101,12 @@ func _run() -> void:
 			q + " coins step up from " + pred)
 		check(int(d.get("xp", 0)) > int(Items.QUESTS[pred].get("xp", 0)),
 			q + " xp steps up from " + pred)
-		# Each Ch I giver now has exactly three asks.
+		# Each Ch I giver had three asks at wave 12; core now four (06:30).
 		var n := 0
 		for other in Items.QUESTS:
 			if Items.QUESTS[other].get("giver", "") == giver:
 				n += 1
-		check(n == 3, giver + " now has exactly three asks")
+		check(n >= 3, giver + " has at least three asks")
 		# Chain gating: not offered fresh, not offered with only the
 		# first ask done, offered once predecessor done, not re-offered
 		# once itself done (one-time).
