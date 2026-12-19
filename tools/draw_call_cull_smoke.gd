@@ -538,5 +538,48 @@ func _init() -> void:
 	check(town_prop_src.contains("game.world._prop(load("),
 		"town NPC props place via world._prop (joined + culled)")
 
+	# Game-phase marker cull (QA 2026-12-19, Ember-cover): game.setup
+	# builds sky-secret (sphere+torus) and story (cylinder+sphere)
+	# markers under plain holders AFTER main's first cull_unmerged, so
+	# 30 @group primitive surfaces drew >82 m at orchard/roots/fogwood
+	# while their labels already culled at 58/40 m. Main re-runs the
+	# cull-only sweep after game setup + LabelCull; replica marker
+	# pieces range 58+6 in place, the authored label range stands.
+	var marker_host := Node3D.new()
+	get_root().add_child(marker_host)
+	var marker := Node3D.new()
+	marker.position = Vector3(300, 0, 0)
+	marker_host.add_child(marker)
+	var bulb := MeshInstance3D.new()
+	var bulb_mesh := SphereMesh.new()
+	bulb_mesh.radius = 0.32
+	bulb_mesh.height = 0.64
+	bulb.mesh = bulb_mesh
+	marker.add_child(bulb)
+	var rim := MeshInstance3D.new()
+	var rim_mesh := TorusMesh.new()
+	rim_mesh.inner_radius = 0.4
+	rim_mesh.outer_radius = 0.54
+	rim.mesh = rim_mesh
+	marker.add_child(rim)
+	var marker_label := Label3D.new()
+	marker_label.text = "?"
+	marker_label.visibility_range_end = 58.0
+	marker_label.visibility_range_end_margin = 6.0
+	marker.add_child(marker_label)
+	StaticBatch.cull_unmerged(marker_host)
+	check(bulb.visibility_range_end == 58.0 and bulb.visibility_range_end_margin == 6.0,
+		"game-phase marker sphere culls 58+6, got %s" % bulb.visibility_range_end)
+	check(rim.visibility_range_end == 58.0 and rim.visibility_range_end_margin == 6.0,
+		"game-phase marker torus culls 58+6, got %s" % rim.visibility_range_end)
+	check(bulb.get_parent() == marker and rim.get_parent() == marker,
+		"marker cull removes nothing (held refs valid)")
+	check(marker_label.visibility_range_end == 58.0,
+		"authored marker label range untouched")
+	var label_at := main_src.find("LabelCull.sweep(self)")
+	var recull_at := main_src.rfind("StaticBatch.cull_unmerged(self, static_from)")
+	check(label_at >= 0 and recull_at > label_at,
+		"main re-runs cull_unmerged after game setup/LabelCull")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
