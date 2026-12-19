@@ -29,6 +29,7 @@ const VillagerMorning := preload("res://scripts/villager_morning.gd")
 const Professions := preload("res://scripts/professions.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 const JournalWaymarks := preload("res://scripts/journal_waymarks.gd")
+const PixelUI := preload("res://scripts/pixel_ui.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -514,8 +515,11 @@ func _slot(parent: Node, id: String, amount: int, action: Callable) -> Button:
 	b.custom_minimum_size = Vector2(px, px)
 	b.focus_mode = Control.FOCUS_ALL
 	var color: Color = Items.RARITY[Items.ITEMS[id].rarity] if id != "" else Color("5a4a78")
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(state, hud._frame("slot_hover" if state == "hover" else "slot", 4))
+	b.add_theme_stylebox_override("normal", PixelUI.slot("ready"))
+	b.add_theme_stylebox_override("hover", PixelUI.slot("hover"))
+	b.add_theme_stylebox_override("pressed", PixelUI.slot("pressed"))
+	b.add_theme_stylebox_override("disabled", PixelUI.slot("disabled"))
+	b.add_theme_stylebox_override("focus", PixelUI.focus())
 	parent.add_child(b)
 	if id == "":
 		return b
@@ -599,7 +603,7 @@ func _cell(parent: Node, id: String, amount: int, ghost := "") -> void:
 				bag_section = "detail"
 				scroll_box.scroll_vertical = 0)
 	if id != "" and selected == id:
-		b.add_theme_stylebox_override("normal", hud._frame("slot_hover", 4))
+		b.add_theme_stylebox_override("normal", PixelUI.slot("selected"))
 	if id == "" and ghost != "":
 		var l: Label = hud._label(b, ghost, 13, Color("d4cbec"))
 		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

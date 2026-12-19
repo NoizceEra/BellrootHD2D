@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 43754,
   "kit_avg_tris_max": 868,
   "kit_glb_count_min": 857,
-  "smoke_file_count_min": 552,
+  "smoke_file_count_min": 556,
   "total_glb_count_min": 1414
  },
  "budgets": {
@@ -901,6 +901,13 @@
    "improved": "Smoke floor 551->552 after #432 chat_filter_v1 (21/0) and #438 plains fifth/sixth + ashen/fen asks (630/0, chain 24423/0); journal 518->540, Items quests 134->138",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
    "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 552, overall ~98%/120%"
+  }  ,
+  {
+   "date": "2026-12-19",
+   "wave": "dev/pixel-ui-native",
+   "improved": "Native pixel-frame UI (pattern study of DLAte-1201/free-pixel-ui-godot-rpgmaker, no source art/theme/font redistributed into public repo): hotbar slot states + gold hover/focus ring + key caps, inventory selected state, dialogue nameplate plaque, square button focus ring; pixel_ui_smoke 15/0, ren03 hotbar PASS, in-game screenshot verified",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
+   "metrics": "colour 0, placement 100%, smoke floor 552->556, overall ~98%/120%"
   }
  ],
  "main_at_seed": "cba07ca",

@@ -9,6 +9,7 @@ const Items := preload("res://scripts/items.gd")
 const Windows := preload("res://scripts/windows.gd")
 const Touch := preload("res://scripts/touch.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
+const PixelUI := preload("res://scripts/pixel_ui.gd")
 ## id, label, key
 const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]]
 const MENU_GROUPS := [["Character", "hero", ["hero", "skills", "wardrobe"]], ["Satchel", "bag", ["bag"]], ["Journal", "journal", ["journal"]], ["World", "map", ["map"]], ["Social", "companions", ["companions", "friends", "guild", "chat"]]]
@@ -472,13 +473,7 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 	b.add_theme_stylebox_override("hover", _frame("button_hover", 8))
 	b.add_theme_stylebox_override("pressed", _frame("button_pressed", 8))
 	b.add_theme_stylebox_override("disabled", _frame("button_off", 8))
-	var focus := StyleBoxFlat.new()
-	focus.bg_color = Color(0, 0, 0, 0)
-	focus.border_color = Color("f4ce78")
-	focus.set_border_width_all(3)
-	focus.set_corner_radius_all(9)
-	focus.set_expand_margin_all(3)
-	b.add_theme_stylebox_override("focus", focus)
+	b.add_theme_stylebox_override("focus", PixelUI.focus())
 	b.set_meta("ui_button", true)
 	_button_skin(b)
 	b.pressed.connect(func():
@@ -667,7 +662,19 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	var p := Panel.new()
 	p.custom_minimum_size = Vector2(px, px)
 	p.size_flags_vertical = Control.SIZE_SHRINK_END
-	p.add_theme_stylebox_override("panel", _frame("slot", 0))
+	p.focus_mode = Control.FOCUS_ALL
+	p.add_theme_stylebox_override("panel", PixelUI.slot("ready"))
+	var ring := Panel.new()
+	ring.name = "PixelRing"
+	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.add_theme_stylebox_override("panel", PixelUI.ring())
+	ring.visible = false
+	p.add_child(ring)
+	p.mouse_entered.connect(func(): ring.visible = true)
+	p.mouse_exited.connect(func(): ring.visible = p.has_focus())
+	p.focus_entered.connect(func(): ring.visible = true)
+	p.focus_exited.connect(func(): ring.visible = false)
 	var ic := _face(px - 18, px - 18)
 	ic.position = Vector2(9, 8)
 	ic.size = Vector2(px - 18, px - 18)
@@ -677,8 +684,13 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	shade.position = Vector2(4, 4)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(shade)
-	var cap := _heading(p, key, 14, Color("ffe08a"))
-	cap.position = Vector2(7, 2)
+	var chip := PanelContainer.new()
+	chip.name = "KeyCap"
+	chip.add_theme_stylebox_override("panel", PixelUI.keycap())
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.position = Vector2(4, 3)
+	p.add_child(chip)
+	var cap := _heading(chip, key, 14, Color("ffe08a"))
 	var number := _label(p, "", 13, Color("cfe0ff"))
 	number.position = Vector2(px - 28, px - 22)
 	var cool := _label(p, "", 22)
@@ -689,7 +701,7 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	cool.add_theme_color_override("font_shadow_color", Color("251d20"))
 	cool.add_theme_constant_override("shadow_offset_x", 1)
 	cool.add_theme_constant_override("shadow_offset_y", 2)
-	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px, "cap": cap, "key": key}
+	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px, "cap": cap, "key": key, "ring": ring}
 
 func _build_bottom() -> void:
 	dock = _panel(12, "bloom_belt")
@@ -776,7 +788,12 @@ func _build_overlays() -> void:
 	dv.add_child(speaker)
 	dialog_portrait=_face(64,64)
 	speaker.add_child(dialog_portrait)
-	dialog_name = _ink(_heading(speaker, "", 21), Color("7a2a14"))
+	var plate := PanelContainer.new()
+	plate.name = "SpeakerNameplate"
+	plate.add_theme_stylebox_override("panel", PixelUI.nameplate())
+	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	speaker.add_child(plate)
+	dialog_name = _ink(_heading(plate, "", 21), Color("7a2a14"))
 	dialog_name.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	dialog_scroll=ScrollContainer.new()
 	dialog_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -1622,7 +1639,7 @@ func refresh(delta: float) -> void:
 		var state: String = "ready" if p.mana >= a.cost else "poor"
 		if s.style != state:
 			s.style = state
-			s.panel.add_theme_stylebox_override("panel", _frame("slot" if state == "ready" else "slot_off", 0))
+			s.panel.add_theme_stylebox_override("panel", PixelUI.slot(state))
 	for i in 3:
 		var ids: Array = [["potion_red", "stew"], ["potion_blue", "stew"], ["tonic"]][i]
 		var have := 0
