@@ -107,9 +107,9 @@ The repository Blueprint is manual-only source configuration. Reviewing or valid
 - [ ] Pin/review the intended Git branch and region.
 - [ ] Select and approve the compute plan and expected monthly/bandwidth cost; do not rely on an omitted plan.
 - [ ] Keep exactly one instance for this in-memory prototype.
-- [ ] Confirm production clients use `wss://`; never ship the localhost `ws://` default as an Internet endpoint.
-- [ ] Decide whether a public `onrender.com` subdomain is acceptable and document access restrictions.
-- [ ] Add ping/pong liveness, idle cleanup, graceful deploy drain, and client reconnect with exponential backoff/jitter before any external trial.
+- [x] Confirm production clients use `wss://`; never ship the localhost `ws://` default as an Internet endpoint. (2026-12-18: web client bakes `wss://bellroot-coop-alpha.onrender.com/world` as DEFAULT_WORLD_URL in scripts/world_presence.gd; native stays opt-in, `--world-url=off` opts out.)
+- [x] Decide whether a public `onrender.com` subdomain is acceptable and document access restrictions. (Owner 2026-12-18: always-on multiplayer on bellroot.fun via the free Render service for now; optional api.bellroot.fun CNAME later, paid/scale only after consistent players. Free tier sleeps — cold start on first connect, client reconnects with capped backoff.)
+- [ ] Add ping/pong liveness, idle cleanup, graceful deploy drain, and client reconnect with exponential backoff/jitter before any external trial. (Client reconnect: persistent exponential backoff capped 60s landed 2026-12-18; ping/pong + drain still open.)
 - [ ] Verify SIGTERM behavior and demonstrate that deploy/restart data loss is acceptable for the trial.
 - [ ] Establish safe structured logs, metrics, alerts, connection/room/message counters, and an incident/rollback owner.
 - [ ] Run load/soak and packet-loss/latency tests against the approved plan without production data.

@@ -1,6 +1,9 @@
 extends Node3D
-## Opt-in shared *overworld presence* layer, distinct from existing training-room
+## Shared *overworld presence* layer, distinct from existing training-room
 ## combat. Players share location and avatar appearance, not quests, loot or saves.
+## Always-on on web (owner mandate 2026-12-18): bellroot.fun auto-connects as
+## guest to DEFAULT_WORLD_URL on character select/continue, no link to click.
+## Native stays opt-in (arg/env only) so QA isolation guards keep working.
 const Visual := preload("res://scripts/online_visual.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const ChatUI := preload("res://scripts/world_chat_ui.gd")
@@ -11,6 +14,18 @@ const ProgressUI := preload("res://scripts/world_progression_ui.gd")
 const BellUI := preload("res://scripts/world_bell_ui.gd")
 const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
+## Baked production world endpoint (free Render service bellroot-coop-alpha).
+## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
+## --world-url=off (or env "off") disables shared presence entirely.
+const DEFAULT_WORLD_URL := "wss://bellroot-coop-alpha.onrender.com/world"
+
+static func resolve_endpoint(arg_url: String, env_url: String, web: bool) -> String:
+	var chosen := arg_url if not arg_url.is_empty() else env_url
+	if chosen == "off":
+		return ""
+	if not chosen.is_empty():
+		return chosen
+	return DEFAULT_WORLD_URL if web else ""
 var game: Node
 var socket := WebSocketPeer.new()
 var endpoint := ""
@@ -165,7 +180,9 @@ var ui_refresh_elapsed := 0.1
 var link_refresh_elapsed := 1.0
 var reconnect_attempts := 0
 var retry_remaining := -1.0
-const MAX_RECONNECT_ATTEMPTS := 3
+## Always-on: reconnect forever with capped backoff (free-tier cold starts
+## and deploys drop sockets; local play continues meanwhile).
+const RECONNECT_MAX_DELAY := 60.0
 ## Guest-account session (token supplied by the web page). Without a token, or after any
 ## account failure, the client keeps the original anonymous presence behaviour.
 var auth_declined := false
@@ -389,7 +406,7 @@ func toggle_fen()->void:
 	if game.in_combat():
 		game._deny("Leave combat before changing expedition")
 		return
-	if not fen_requested and _arg("world-url").is_empty() and OS.get_environment("BELLROOT_WORLD_URL").is_empty():
+	if not fen_requested and resolve_endpoint(_arg("world-url"), OS.get_environment("BELLROOT_WORLD_URL"), OS.has_feature("web")).is_empty():
 		game._deny("Shared world is not configured")
 		return
 	fen_requested=not fen_requested
@@ -434,13 +451,9 @@ func _map_id() -> String:
 	return ""
 
 func _retry_later() -> void:
-	if reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
-		_set_link("offline", "Local progress is safe; reopen to retry")
-		_warn("World connection offline. Your local progress is safe; retry by reopening the game.")
-		return
-	retry_remaining = 2.0 * pow(2.0, reconnect_attempts)
+	retry_remaining = minf(RECONNECT_MAX_DELAY, 2.0 * pow(2.0, reconnect_attempts))
 	reconnect_attempts += 1
-	_set_link("reconnecting", "Retry %d of %d" % [reconnect_attempts, MAX_RECONNECT_ATTEMPTS])
+	_set_link("reconnecting", "Retry %d · local play continues" % reconnect_attempts)
 const SESSION_FILE := "user://bellroot_world_guest.json"
 
 func _restore_guest() -> void:
@@ -485,9 +498,7 @@ func _arg(name: String) -> String:
 func activate() -> void:
 	if connected or connecting or game == null or game.player == null:
 		return
-	endpoint = _arg("world-url")
-	if endpoint.is_empty():
-		endpoint = OS.get_environment("BELLROOT_WORLD_URL")
+	endpoint = resolve_endpoint(_arg("world-url"), OS.get_environment("BELLROOT_WORLD_URL"), OS.has_feature("web"))
 	if endpoint.is_empty():
 		return
 	if _map_id().is_empty() or _map_id()==unsupported_region:
@@ -514,8 +525,9 @@ func activate() -> void:
 	socket.inbound_buffer_size=1024*1024
 	socket.outbound_buffer_size=1024*1024
 	if socket.connect_to_url(endpoint) != OK:
-		_set_link("offline", "Could not connect to the world")
-		_warn("Could not reach shared-world service")
+		_retry_later()
+		if reconnect_attempts <= 3:
+			_warn("Could not reach shared-world service; retrying")
 		return
 	connecting = true
 	joined = false
@@ -866,14 +878,16 @@ func _process(delta: float) -> void:
 	if state == WebSocketPeer.STATE_CLOSED:
 		_clear()
 		_retry_later()
-		_warn("Reconnecting to the shared world; local progress continues")
+		if reconnect_attempts <= 3:
+			_warn("Reconnecting to the shared world; local progress continues")
 		return
 	if connecting:
 		elapsed += delta
 		if elapsed > HOSTED_TIMEOUT:
 			_clear()
 			_retry_later()
-			_warn("Shared-world connection timed out")
+			if reconnect_attempts <= 3:
+				_warn("Shared-world connection timed out; retrying")
 			return
 		if state == WebSocketPeer.STATE_OPEN and not joined:
 			joined = true

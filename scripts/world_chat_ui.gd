@@ -72,6 +72,9 @@ func _ready() -> void:
 	channels.add_item("World", 0)
 	channels.add_item("Nearby", 1)
 	channels.add_item("Party", 2)
+	# Proximity chat is the default voice (owner mandate 2026-12-18):
+	# talk to who is around you in Chimecross/Cloudgrove first.
+	channels.select(1)
 	tools.add_child(channels)
 
 	entry = LineEdit.new()
