@@ -331,6 +331,53 @@ function createSocialRepository(pool,tx){
   }));
   return {name:g.name,members};
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster};
+ // Durable offline mail (schema 013), same probe-and-degrade pattern as
+ // mutes: until the table exists mailReady() is false and world_mail.js
+ // keeps its bounded in-memory store. Bounds/expiry stay owned by
+ // world_mail.js and arrive as arguments (cutoffMs/limit), so the two
+ // stores can never drift apart. Letters returned here carry no account
+ // ids; recipient/sender never leave this layer.
+ let mailEnabled=false,mailCheckedAt=0;
+ async function mailReady(){
+  if(mailEnabled)return true;
+  if(Date.now()-mailCheckedAt<15000)return false;
+  mailCheckedAt=Date.now();
+  try{await pool.query("SELECT 1 FROM social_mail LIMIT 0");mailEnabled=true;return true}catch{return false}
+ }
+ const mailRow=r=>({id:r.mail_id,from_handle:r.from_handle,text:r.body,
+  at:r.created_at instanceof Date?r.created_at.getTime():Date.parse(r.created_at),
+  read:r.is_read===true});
+ async function mailPrune(c,account,cutoffMs){
+  await c.query("DELETE FROM social_mail WHERE recipient=$1 AND created_at<=$2",[account,new Date(cutoffMs)]);
+ }
+ async function mailInbox(account,cutoffMs){
+  await mailPrune(pool,account,cutoffMs);
+  return (await rows(pool,"SELECT mail_id,from_handle,body,is_read,created_at FROM social_mail WHERE recipient=$1 ORDER BY created_at ASC,mail_id ASC",[account])).map(mailRow);
+ }
+ // Returns false when the (pruned) inbox is already at the limit; the
+ // advisory lock serializes mail writes so the cap holds under races.
+ async function mailInsert(letter,cutoffMs,limit){
+  return tx(async c=>{
+   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+   await mailPrune(c,letter.recipient,cutoffMs);
+   if(await count(c,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[letter.recipient])>=limit)return false;
+   await c.query("INSERT INTO social_mail(mail_id,recipient,sender,from_handle,body,created_at) VALUES($1,$2,$3,$4,$5,$6)",
+    [letter.id,letter.recipient,letter.sender,letter.from_handle,letter.text,new Date(letter.at)]);
+   return true;
+  });
+ }
+ async function mailMarkRead(account,id,cutoffMs){
+  await mailPrune(pool,account,cutoffMs);
+  const row=await one(pool,"UPDATE social_mail SET is_read=true WHERE recipient=$1 AND mail_id=$2 RETURNING mail_id,from_handle,body,is_read,created_at",[account,id]);
+  return row?mailRow(row):null;
+ }
+ // Returns the remaining letter count, or null when no such letter.
+ async function mailDelete(account,id,cutoffMs){
+  await mailPrune(pool,account,cutoffMs);
+  const gone=await one(pool,"DELETE FROM social_mail WHERE recipient=$1 AND mail_id=$2 RETURNING mail_id",[account,id]);
+  if(!gone)return null;
+  return count(pool,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[account]);
+ }
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete};
 }
 module.exports={createSocialRepository,festivalWindow};
