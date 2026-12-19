@@ -142,6 +142,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   moonweave_reading/silverwind_herbarium) +2 area props each —
   no unplaced GLBs exist, so new cloudgrove_interiors_b3 kit or
   second-instance regional GLBs; rootways after.
+  CLAIM 2026-12-18 21:52 placement: smithy + bramble/sky/fen
+  rootways +2 second-instance area props each (thin-room file);
+  Cloudgrove six claimed by assets cloudgrove_b3, untouched.
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
