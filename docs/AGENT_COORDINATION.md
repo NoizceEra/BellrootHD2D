@@ -152,6 +152,11 @@ early; merge on green (selftest 0 failures); delete merged branches.
   b3 in flight). Next perf slice: settlement_fauna range cull
   (15-21 meshes/region, named root, merge-safe; hinterland_
   merchants wrappers are dead code, nothing to cull there).
+  Placement/perf 2026-12-18 22:22: settlement_fauna critter parts
+  range-culled 48m/32m Lite (+6; <0.4m, animate only within 25m),
+  15-21 meshes/region std, census floor 82->83. Next: vfx kit
+  anchor/animate (only unplaced kit, 12/12) alternating interior
+  audit; Cloudgrove six landed b3 (#257), thinnest re-audit due.
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).

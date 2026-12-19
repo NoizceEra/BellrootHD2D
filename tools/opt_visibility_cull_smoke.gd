@@ -129,5 +129,27 @@ func _init() -> void:
 			check(m.visibility_range_end_margin == 6.0, "small-life cluster margin " + str(m.name))
 			check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "small-life shadow off " + str(m.name))
 	check(clusters >= 3, "small-life clusters built: %d" % clusters)
+	# Settlement fauna: every critter part range-culled 48 m standard /
+	# 32 m Lite (+6 margin), shadow off, all four regions.
+	var fauna_meshes := 0
+	for id in ["lebellia", "willowmere", "cloudgrove", "underroot"]:
+		for lite in [false, true]:
+			var host := Node3D.new()
+			root.add_child(host)
+			var fauna: Node3D = preload("res://scripts/settlement_fauna.gd").attach(host, id, lite)
+			check(fauna != null, "fauna attached " + id)
+			if fauna == null:
+				continue
+			var parts := fauna.find_children("*", "MeshInstance3D", true, false)
+			fauna_meshes += parts.size()
+			check(parts.size() >= (10 if lite else 15),
+				"fauna %s lite=%s parts built: %d" % [id, lite, parts.size()])
+			for m in parts:
+				check(m.visibility_range_end == (32.0 if lite else 48.0),
+					"fauna %s mesh cull %s = %s" % [id, m.name, m.visibility_range_end])
+				check(m.visibility_range_end_margin == 6.0, "fauna mesh margin " + id)
+				check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+					"fauna mesh shadow off " + id)
+	print("settlement fauna meshes culled: %d" % fauna_meshes)
 	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)
