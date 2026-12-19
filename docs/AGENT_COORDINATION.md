@@ -49,7 +49,7 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next assets slice: exterior
   placement queue kit or next Foundry kit; keep alternating
   interior audit for generic/repeated rooms.
-- Placement queue: vfx, fogwood_batch3 (claimed, placement lane).
+- Placement queue: vfx only (fogwood_batch3 placed).
   (open_sky_bridge #129 placed at Great Plains bridgehead;
   willowmere_batch2 #230 placed in Reedmarsh south marsh).
   Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
@@ -117,12 +117,17 @@ early; merge on green (selftest 0 failures); delete merged branches.
   of cross road, dew gate west threshold + owl arch east
   threshold feet-only; roads/waystone/door/spawns clear;
   smoke 597/0).
-  Kit audit 2026-12-18: 533/557 props placed (96%, after
-  willowmere_batch2 #230; fogwood_batch3 kit #215 unplaced,
-  claimed by placement lane ember/placement-fogwood3-20261218).
-  Remaining unplaced kits (12 each): vfx, fogwood_batch3.
-  Next placement: fogwood_batch3 (claimed) or vfx (effect
-  proxies, docs/VFX_KIT.md — anchor/animate, not frozen scenery),
+  fogwood_batch3 placed (12 props in Fogwood: north tall
+  row dew gate/reading nook/spore cluster/moss bell arch/
+  mist frame/open Chorling perch, south low row puddle
+  basin/signpost/tea table/frog choir/reeds/buoy post;
+  roads/pond/wave1/wave2 clear, feet-only arch colliders,
+  no new lights; smoke 573/0).
+  Kit audit 2026-12-18: 545/557 props placed (98%, after
+  willowmere_batch2 #238 + fogwood_batch3).
+  Remaining unplaced kits (12 each): vfx.
+  Next placement: vfx (effect proxies, docs/VFX_KIT.md —
+  anchor/animate, not frozen scenery),
   alternating interior audit (Inside 83/83).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal

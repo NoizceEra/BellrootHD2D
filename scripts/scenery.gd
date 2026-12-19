@@ -548,6 +548,51 @@ func _weeping_roots_batch2() -> void:
 				world._collider(at + Vector3(side * 1.45, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
+## Fogwood batch 3 kit (art/models/fogwood_batch3, docs/FOGWOOD_BATCH3_KIT.md):
+## cozy fog/pond/frog dressing complementing wave1/wave2. Tall pieces
+## (dew gate, reading nook, spore cluster, moss bell arch, mist frame,
+## open Chorling perch) on the north row z~-46..-47.5, north of the
+## z~-36 road so they never hide it from the authored camera; low
+## pieces (puddle basin, signpost, tea table, frog choir, reeds,
+## buoy post) on the south row z~-24..-28, south of the road and
+## clear of the cross road (x~22-24), pond (48,-45), spirit lanterns
+## and wave1/wave2/habitat/icon props (>=3.8 m). Colliders per
+## kit guidance: arch/frame/gate/perch feet only (walk-through open,
+## perch never caged), reading nook solid, rest walk-through.
+## Kit landmarks cull at 58 m, shared vertex-colour material, shadow
+## off, no new lights: 12 draw calls only near Fogwood (C04.7/C04.8).
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const FOGWOOD_BATCH3_PLAN := [
+	["dew_web_gate", 11.5, -46.0, 1.2, 0.1, -1.0],
+	["hollow_log_reading_nook", 24.5, -47.5, 1.15, -0.1, 1.2],
+	["spore_glow_cluster", 31.0, -47.5, 1.15, 0.15, 0.0],
+	["moss_bell_arch", 40.0, -47.5, 1.2, 0.0, -1.0],
+	["mist_curtain_frame", 52.5, -47.5, 1.2, -0.05, -1.0],
+	["chorling_fog_perch", 71.0, -46.5, 1.15, -0.15, -1.0],
+	["puddle_mirror_basin", 20.5, -26.5, 1.15, 0.2, 0.0],
+	["old_signpost_moss", 28.0, -24.0, 1.15, -0.1, 0.0],
+	["toadstool_tea_table", 33.0, -27.0, 1.15, 0.1, 0.0],
+	["frog_choir_stones", 43.0, -27.5, 1.2, -0.1, 0.0],
+	["whisper_reed_cluster", 51.0, -27.8, 1.15, 0.15, 0.0],
+	["fog_lantern_buoy_post", 65.0, -27.5, 1.15, -0.2, 0.0],
+]
+
+func _fogwood_batch3() -> void:
+	for row in FOGWOOD_BATCH3_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("fogwood_batch3/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Arch/frame/gate/perch: colliders on the two feet only
+			# (half-width ~1.85 m at scale 1.15-1.2, yaw ~0);
+			# the walk-through stays open.
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.45, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
 ## A hush of pale willows, spirit lanterns and violet mushrooms.
 func _fogwood() -> void:
 	var area := Rect2(9, -49.5, 66, 29)
@@ -561,6 +606,9 @@ func _fogwood() -> void:
 	flora("flowers_blue", 160, area)
 	flora("shroom_violet", 80, area, 0.15, 0.3)
 	pond(Vector3(48, 0, -45), 2.8)
+	# Batch 3 after the groves: remembering its spots earlier shifts
+	# the shared scatter RNG and drops a tree on a creature at (132,-8).
+	_fogwood_batch3()
 	_fogwood_wave1(area)
 	_fogwood_wave2(area)
 
