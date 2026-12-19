@@ -1,0 +1,271 @@
+{
+  "kit": "willowmere_batch5",
+  "generator": "tools/build_willowmere_batch5.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "rat_reed_letter_sorter",
+      "tris": 552,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.238,
+        1.794,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.567,
+        0.0,
+        -1.1
+      ],
+      "bytes": 30192,
+      "description": "Rat reed letter sorter: pigeonhole sorter with blank letters under a reed roof, two rat sorters and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 61584
+    },
+    {
+      "id": "salamander_ember_tea_stove",
+      "tris": 556,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.234,
+        1.737,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.563,
+        0.0,
+        -1.1
+      ],
+      "bytes": 31296,
+      "description": "Salamander ember tea stove: stone stove with glowing ember mouth, kettle on a stand, salamander and frog and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 63728
+    },
+    {
+      "id": "fox_scarf_marsh_stand",
+      "tris": 600,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.269,
+        1.9,
+        2.474
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 30240,
+      "description": "Fox scarf marsh stand: rack of four woven scarves, fox customer, yarn basket and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 61080
+    },
+    {
+      "id": "moss_bell_fog_chime_gate",
+      "tris": 942,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.239,
+        2.5,
+        2.433
+      ],
+      "aabb_min_godot": [
+        -1.576,
+        0.0,
+        -1.32
+      ],
+      "bytes": 52324,
+      "description": "Moss bell fog chime gate: bark gate ring hung with five small Quiet Chorus moss bells, frog, turtle and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 107124
+    },
+    {
+      "id": "chalk_hand_mudprint_path",
+      "tris": 676,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.338,
+        1.737,
+        2.231
+      ],
+      "aabb_min_godot": [
+        -1.613,
+        0.0,
+        -1.15
+      ],
+      "bytes": 34056,
+      "description": "Chalk hand mudprint path: four stepping stones each bearing a cream chalk hand print (Hollow Hand mark), slate board, chalk bucket and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 68932
+    },
+    {
+      "id": "ear_ring_whisper_well",
+      "tris": 616,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.338,
+        2.116,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.613,
+        0.0,
+        -1.1
+      ],
+      "bytes": 32976,
+      "description": "Ear ring whisper well: stone well under a reed roof with a brass ring of ears (Court of Listeners motif), bucket, frog and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 66984
+    },
+    {
+      "id": "chorling_moon_raft_nook",
+      "tris": 538,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.295,
+        2.38,
+        2.271
+      ],
+      "aabb_min_godot": [
+        -1.67,
+        0.0,
+        -1.15
+      ],
+      "bytes": 28188,
+      "description": "Chorling moon raft nook: open raft with cushion nest under an open moon lantern arch (open, never caged), dishes and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 57188
+    },
+    {
+      "id": "heron_lookout_perch",
+      "tris": 512,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.073,
+        3.15,
+        2.213
+      ],
+      "aabb_min_godot": [
+        -1.513,
+        0.0,
+        -1.1
+      ],
+      "bytes": 28392,
+      "description": "Heron lookout perch: heron on a tall bark perch over the marsh, fish basket, frog and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 57640
+    },
+    {
+      "id": "snail_post_box_garden",
+      "tris": 552,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.265,
+        1.737,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 31512,
+      "description": "Snail post box garden: snail-shell post box with blank letter, garden snail, moss mounds and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 64224
+    },
+    {
+      "id": "firefly_jar_library",
+      "tris": 1328,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.338,
+        1.925,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.613,
+        0.0,
+        -1.1
+      ],
+      "bytes": 68212,
+      "description": "Firefly jar library: shelves of twelve glowing firefly jars under a moss roof, owl, frog and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 139628
+    },
+    {
+      "id": "willow_root_footbridge",
+      "tris": 656,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.69,
+        1.787,
+        2.458
+      ],
+      "aabb_min_godot": [
+        -1.854,
+        0.0,
+        -1.15
+      ],
+      "bytes": 35736,
+      "description": "Willow root footbridge: arched plank bridge with root rails over marsh water, turtle, frog and a lit lantern",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 73032
+    },
+    {
+      "id": "chapter_lantern_causeway",
+      "tris": 1044,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch5Vertex"
+      ],
+      "size_m": [
+        3.478,
+        2.159,
+        2.231
+      ],
+      "aabb_min_godot": [
+        -1.699,
+        0.0,
+        -1.15
+      ],
+      "bytes": 54744,
+      "description": "Chapter lantern causeway: stepping-stone causeway between four lit lanterns and a central brass-ring lantern, frog and turtle",
+      "kit": "willowmere_batch5",
+      "bytes_before_purify": 111800
+    }
+  ]
+}
