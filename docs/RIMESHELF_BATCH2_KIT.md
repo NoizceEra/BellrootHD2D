@@ -10,8 +10,8 @@ chimes, a sled bench, a snowshoe rack, an icicle arch, a kettle
 hearth, snow pines, an ice-fishing hole, a wool blanket line, rime
 crystals and an open Chorling perch. Built by the Bellroot Asset
 Foundry (autonomous asset cycle, owner-approved 2026-12-17).
-Ships UNPLACED: placement in `scripts/scenery.gd` is a later
-serialized slice (no scenery edits in this change).
+Placed in `scripts/scenery.gd` (`RIMESHELF_BATCH2_PLAN` /
+`_rimeshelf_batch2()`, foundry placement slice 2026-12-18).
 Not owner art approval.
 
 ## Lore / use served
@@ -64,15 +64,41 @@ inside the quality-ratchet budgets (kit avg tris max 974).
   from the manifest and checks mesh/material counts, tris, AABB
   and base pivot.
 
-## Placement guidance (later serialized slice)
-- Scale 1.1–1.3, roads and camera line clear, colliders on
-  landmarks only (`icicle_arch_small`, `frozen_peal_echo_stone`,
-  `pine_snow_cluster`).
-- `snow_lantern_post` / `ice_chime_frame`: trail edges and village
-  entries. `sled_bench`, `snowshoe_rack`, `wool_blanket_line`,
-  `frost_kettle_hearth`: near Rimeshelf homes/rest spots.
-  `ice_fishing_hole`: on frozen water only, flat. `icicle_arch_small`:
-  straddling a path (walk-under). `chorling_snow_perch`: open
-  ground near story beats, never enclosed. `rime_crystal_cluster`
-  and `pine_snow_cluster`: region-edge dressing, repeatable.
-  `frozen_peal_echo_stone`: near the Frozen Peal shrine approach.
+## Placement (landed 2026-12-18)
+All 12 props placed once via `RIMESHELF_BATCH2_PLAN` in
+`scripts/scenery.gd`, scale 1.15–1.2, roads and camera line
+clear, colliders on landmarks only (`frozen_peal_echo_stone`
+and `pine_snow_cluster` solid, `icicle_arch_small` feet only so
+the walk-under stays open, everything else walk-through).
+Verified by `tools/rimeshelf_batch2_placement_smoke.gd`
+(footprints clear of the north road, shrine, waystones, Hoarwen,
+Listening Stone, Cindersong's spot, spawns and each other).
+
+| id | at (x, z) | scale | collider |
+|---|---|---|---|
+| `ice_chime_frame` | (-20.5, -44.5) | 1.15 | — |
+| `frozen_peal_echo_stone` | (-16.5, -44.5) | 1.2 | 0.9 |
+| `icicle_arch_small` | (-8, -44) | 1.2 | feet |
+| `ice_fishing_hole` | (-5, -41) | 1.15 | — |
+| `snow_lantern_post` | (-1, -40) | 1.2 | — |
+| `pine_snow_cluster` | (6, -41) | 1.2 | 0.9 |
+| `rime_crystal_cluster` | (-21.5, -37.5) | 1.2 | — |
+| `chorling_snow_perch` | (-20.5, -34) | 1.15 | — |
+| `sled_bench` | (-18, -28.5) | 1.15 | — |
+| `snowshoe_rack` | (-15, -26.5) | 1.15 | — |
+| `wool_blanket_line` | (-4, -26.5) | 1.15 | — |
+| `frost_kettle_hearth` | (4.5, -26.8) | 1.15 | — |
+
+- North row along the shrine approach: chime frame and echo
+  stone west, icicle arch straddling the approach, fishing hole
+  flat on the frozen disc at (-5, -41), lantern post trail-side,
+  snow pines on the east edge.
+- West trail: rime crystals and the Chorling perch on open
+  ground, never enclosed, no collider.
+- South row where the shelf meets Chimecross: sled bench,
+  snowshoe rack, wool blanket line and kettle hearth as the
+  lived-in rest spots, tall pieces well south of the road so
+  they never hide it from the camera.
+- Placement runs before the region groves and remembers its
+  spots, so scattered snow trees/spires avoid the props.
+  Kit landmarks cull at 58 m via `landmark()`; no new lights.
