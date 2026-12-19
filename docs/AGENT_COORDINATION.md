@@ -907,3 +907,15 @@ surfaces unchanged (194/185/99). Emissive-collapse audit: 0 groups
 (emission is scalar x albedo in all 1234 GLBs) — no-op, dropped.
 Next QA: far Label3D 82-85/spot, @group sphere/torus 23, kit-landmark
 cell join.
+
+
+## Multiplayer m32 social known-red fixed 2026-12-19 (mp/m32-social-fix-0115)
+Ember-cover slice (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer). Root cause: smoke predated the tabbed social panel
+(friends/guild/homes sections) and asserted >4 body rows on the friends
+tab alone (exactly 4: header, presence, friend label, action row), and
+never switched to homes before the housing checks. UI is intended
+(section buttons + /friends /guild commands); smoke now walks each tab
+and asserts semantic rows (Fern incoming + Accept signal, Root Guild /
+Moss member rows, Place A housing) — stronger than the old count check,
+no assertion dropped. Known-red count back to 0 for this smoke.
