@@ -105,6 +105,9 @@ var flags := {}
 var chorlings := {}
 ## Session-only hear/show-map cooldowns (backlog #45); never saved.
 var chorling_ability_state := {}
+## Session-only map marker left by the last show-map ask; drawn by
+## minimap.gd, expires on its own, never saved.
+var chorling_map_marker := {}
 var town: Node
 var guardians := {}
 var item_nodes := {}
@@ -1439,9 +1442,12 @@ func use_chorling_ability() -> bool:
 	chorling_ability_state = result.state
 	if not result.ok:
 		return _deny(str(result.hear))
+	chorling_map_marker = result.marker
 	sfx.play("ui")
 	hud.banner("%s listens" % Data.CHORLINGS[id].name,
-		"%s\n%s" % [result.hear, result.map])
+		"%s\n%s\n%s" % [result.hear, result.map,
+			ChorlingAbilities.compass_line(result.marker,
+				player.global_position)])
 	if not hud.bigmap.visible:
 		hud.toggle_map()
 	return true
