@@ -125,6 +125,10 @@ func _cluster(index:int,row:Array,count:int)->void:
 	node.multimesh=mm
 	node.material_override=mat
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Draw-call ratchet (placement 2026-12-19): local cluster, range-cull
+	# like lebellia_small_life so far moth/finch/jelly batches stop drawing.
+	node.visibility_range_end=58.0+ceilf(Vector2(float(row[4]),float(row[6])).length())
+	node.visibility_range_end_margin=6.0
 	var box_centre:=Vector3(float(row[1]),float(row[2]),float(row[3]))
 	node.position=box_centre
 	node.custom_aabb=AABB(-Vector3(float(row[4]),float(row[5]),float(row[6]))-Vector3(1,1,1),(Vector3(float(row[4]),float(row[5]),float(row[6]))+Vector3.ONE)*2.0)

@@ -654,21 +654,38 @@ func _tufts() -> void:
 		mm.mesh = set_[0]
 		mm.instance_count = Lite.particles(set_[2],600)
 		var placed := 0
+		var spots: Array[Transform3D] = []
 		# Place only the instances that exist: Lite used to rejection-sample
 		# all 2600 positions and discard 2000, paying full startup cost.
 		while placed < mm.instance_count:
 			var at := Vector3(rng.randf_range(-23.0, 6.0), 0.1, rng.randf_range(-21.5, 21.5))
 			if (absf(at.x) < 4.7 and at.z > -3.2 and at.z < 4.2) or absf(at.x - Biome.river_x(at.z)) < 1.2 or (absf(at.x) < 1.1 and at.z > 3) or absf(at.z - 1.2) < 1.0 :
 				continue
-			var t:=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), at)
-			mm.set_instance_transform(placed,t)
+			spots.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), at))
 			placed += 1
+		# Draw-call ratchet (placement 2026-12-19): 2600 tufts sat at the
+		# origin with no range cull and drew from anywhere. Recentring on
+		# the patch centroid + 58 m/spread cull (patch convention) keeps
+		# every tuft's world transform identical (rng order untouched).
+		var centre := Vector3.ZERO
+		for t in spots:
+			centre += t.origin
+		centre /= maxf(1.0, float(spots.size()))
+		var spread := 0.0
+		for i in spots.size():
+			spread = maxf(spread, Vector2(spots[i].origin.x - centre.x, spots[i].origin.z - centre.z).length())
+			var t := spots[i]
+			t.origin -= centre
+			mm.set_instance_transform(i, t)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "VillageTufts"
+		mmi.position = centre
 		mmi.set_meta("placed_instances", placed)  # headless RS keeps no multimesh buffer to read back
 		mmi.multimesh = mm
 		mmi.material_override = set_[1]
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 58.0 + ceilf(spread)
+		mmi.visibility_range_end_margin = 6.0
 		add_child(mmi)
 
 func _house(pos: Vector3, w: float, d: float, h: float, wall: Material, roof: Material) -> void:
