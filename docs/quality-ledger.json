@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 43907,
-  "kit_avg_tris_max": 871,
-  "kit_glb_count_min": 845,
-  "smoke_file_count_min": 549,
-  "total_glb_count_min": 1402
+  "kit_avg_bytes_max": 43754,
+  "kit_avg_tris_max": 868,
+  "kit_glb_count_min": 857,
+  "smoke_file_count_min": 551,
+  "total_glb_count_min": 1414
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -887,6 +887,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
    "metrics": "845 kit GLBs avg 42.9KB/871 tris, 1402 total GLBs, colour 0, 549 smokes, placement 100%",
    "wave": "ember-cover 09:15 (#435/#436)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry stormcrown_batch7: 12 lean dawn-after-storm props built+placed (whisper chain frog/owl/salamander/fox/rat/turtle, Quiet Chorus moss-bell shrine steps, Hollow Hand chalk milestone, Court ring-of-ears dawn well, open Chorling dawn sun ring, dawn chapter lantern arch, storm bell cradle); packed 818060->396400 bytes (-51.5%), kit avg 675 tris/33.0KB pulls kit averages down (43.0KB/873 -> 42.8KB/871); assets smoke 98/0, placement smoke 969/0 (arch feet colliders, KEEP_CLEAR extended with batch6), scenery check-only clean, selftest 0. Draw calls: 12 kit landmarks cull 58m/shadow-off, no new lights.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
+   "metrics": "857 kit GLBs, 0 colour failures, 1414 total GLBs, 551 smoke files (floor 549->551, rebased over #428/#431/#433/#437)",
+   "wave": "foundry/stormcrown-batch-7"
   }
  ],
  "main_at_seed": "cba07ca",
