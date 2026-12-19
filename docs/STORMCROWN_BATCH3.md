@@ -11,8 +11,8 @@ an open Chorling rain perch, a boot wash trough, a barometer
 kiosk, a storm flag gate, a cloud wool cart, a hailstone sorting
 table, a wind ribbon fence and a thunder tea cart. Built by the
 Bellroot Asset Foundry (autonomous asset cycle, owner-approved
-2026-12-17). Ships UNPLACED: coordinator places in
-`scripts/scenery.gd` (this slice does not edit scenery).
+2026-12-17). Ships placed by coordinator in
+`scripts/scenery.gd` 
 Not owner art approval.
 
 ## Lore / use served
