@@ -39,6 +39,17 @@ var roster_sort_button:Button
 var roster_query:=""
 var roster_online:=false
 var roster_sort:="online"
+# Friends search/filter (client-only, session-only, friends_filter_v1):
+# narrows the already-received friend/request rows by handle, region or
+# status, optionally online-only. Nothing is sent, stored, or disclosed;
+# rows with no presence data are excluded by online-only, never shown
+# as offline. Ignored/blocked lists below stay unfiltered so a search
+# can never hide a safety control.
+var friend_filter_row:HBoxContainer
+var friend_search:LineEdit
+var friend_online_only:CheckBox
+var friend_query:=""
+var friend_online:=false
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	show_section("homes",false)
@@ -163,6 +174,40 @@ func _ready() -> void:
 		apply_state(state))
 	roster_filter_row.add_child(roster_clear)
 	roster_filter_row.hide()
+	friend_filter_row = HBoxContainer.new()
+	layout.add_child(friend_filter_row)
+	friend_search = LineEdit.new()
+	friend_search.placeholder_text = "Search friends…"
+	friend_search.max_length = 24
+	friend_search.custom_minimum_size.y=44
+	friend_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	friend_search.add_theme_stylebox_override("normal",input_style)
+	friend_search.add_theme_color_override("font_color",Color("302b25"))
+	friend_search.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	friend_search.add_theme_color_override("caret_color",Color("302b25"))
+	friend_search.text_changed.connect(func(value:String):
+		friend_query=value.strip_edges().to_lower()
+		apply_state(state))
+	friend_filter_row.add_child(friend_search)
+	friend_online_only = CheckBox.new()
+	friend_online_only.text = "Online"
+	friend_online_only.custom_minimum_size.y=44
+	friend_online_only.tooltip_text = "Show only friends the server reports online"
+	friend_online_only.toggled.connect(func(on:bool):
+		friend_online=on
+		apply_state(state))
+	friend_filter_row.add_child(friend_online_only)
+	var friend_clear := Button.new()
+	friend_clear.text = "Clear"
+	friend_clear.custom_minimum_size.y=44
+	friend_clear.pressed.connect(func():
+		friend_query=""
+		friend_online=false
+		friend_search.text=""
+		friend_online_only.set_pressed_no_signal(false)
+		apply_state(state))
+	friend_filter_row.add_child(friend_clear)
+	friend_filter_row.hide()
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(300, 145)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -305,6 +350,21 @@ static func roster_matches(member:Dictionary, query:String, online_only:bool)->b
 		return true
 	return str(member.get("handle","")).to_lower().contains(q) or str(member.get("role","")).to_lower().contains(q)
 
+# One friend/request row against the filter. Status words match the
+# words the panel renders ("wants to be friends", "request sent") as
+# well as the raw status, so searching "request" finds both directions.
+static func friend_matches(row:Dictionary, query:String, online_only:bool)->bool:
+	if online_only and not (row.has("online") and bool(row.get("online",false))):
+		return false
+	var q:=query.strip_edges().to_lower()
+	if q.is_empty():
+		return true
+	var status:=str(row.get("status","")).to_lower()
+	var words:=status
+	if status=="incoming":words+=" wants to be friends request"
+	elif status=="outgoing":words+=" request sent"
+	return str(row.get("handle","")).to_lower().contains(q) or str(row.get("region","")).to_lower().contains(q) or words.contains(q)
+
 static func roster_next_sort(mode:String)->String:
 	var index:=ROSTER_SORTS.find(mode)
 	return ROSTER_SORTS[(index+1)%ROSTER_SORTS.size()] if index>=0 else "online"
@@ -384,6 +444,8 @@ func apply_state(data: Dictionary) -> void:
 	create_guild_button.visible=section=="guild" and not state.get("guild") is Dictionary
 	if roster_filter_row!=null:
 		roster_filter_row.visible=section=="guild" and state.get("guild") is Dictionary
+	if friend_filter_row!=null:
+		friend_filter_row.visible=section=="friends" and not (state.get("friends",[]) as Array).is_empty()
 	for key in section_buttons:
 		section_buttons[key].disabled=key==section
 	for child in body.get_children():
@@ -401,7 +463,12 @@ func apply_state(data: Dictionary) -> void:
 		_button(body, "Presence: "+("Visible" if visible_to_friends else "Hidden"), func(): _act("privacy",{"enabled":not visible_to_friends}))
 		if friend_rows.is_empty():
 			_label("No friends yet — enter a character handle above and choose Add friend.")
-		for f in friend_rows:
+		var shown_friends: Array = friend_rows.filter(func(f): return f is Dictionary and friend_matches(f, friend_query, friend_online))
+		if not friend_query.is_empty() or friend_online:
+			_label("Showing %d of %d people" % [shown_friends.size(), friend_rows.size()])
+			if shown_friends.is_empty():
+				_label("No friends match — clear the search to see everyone.")
+		for f in shown_friends:
 			var handle := str(f.get("handle",""))
 			var kind := str(f.get("status",""))
 			if kind == "friend" and f.has("online"):
