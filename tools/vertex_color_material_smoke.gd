@@ -86,6 +86,11 @@ const KITS := [
 	"orchard_boughs_batch5/chapter_light_wind_lantern_pole",
 	"weeping_roots_batch6/chalk_hand_root_cairn",
 	"weeping_roots_batch6/chapter_light_drip_arch",
+	# Newest kits (opt 2026-12-19 11:45 colour verification, merged
+	# mid-wave as #469/#464).
+	"stormcrown_batch8/answering_lantern_beacon",
+	"rimeshelf_batch6/chalk_hand_ice_window",
+	"rimeshelf_batch6/snowmelt_bridgelet",
 ]
 var checks := 0
 var failures := 0

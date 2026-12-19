@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/salamander_marl_outfit_star.png-62ff80d8b8e0a
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

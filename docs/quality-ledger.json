@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42892,
   "kit_avg_tris_max": 852,
   "kit_glb_count_min": 917,
-  "smoke_file_count_min": 577,
+  "smoke_file_count_min": 578,
   "total_glb_count_min": 1474
  },
  "budgets": {
@@ -985,6 +985,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
    "metrics": "917 kit GLBs avg 42892B/852 tris, 1474 total GLBs, colour 0, placement 100%, smoke files 577",
    "wave": "foundry 11:00 stormcrown-b8 + rimeshelf-b6"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "opt/wave-1145 colour+optimization",
+   "improved": "Species + underroot wardrobe colour sheets Basis Universal: 40 art/species/layers + 32 art/underroot/wardrobe colour sheets mode=4, resident ~211->~53 MiB, ctex 3.28MB vs 3.43MB PNG; 32 underroot depth sheets kept lossless (nearest-depth compositing), species alpha-over has no depth sheets; new species_underroot smoke 124/0 guards split + compose; vertex 486/0, layers 453/0, draw 410/0; colour audit 78 kits/917/0",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems",
+   "metrics": "917 kit GLBs avg 42.9KB/852 tris, 1474 total GLBs, colour 0, placement 100%, smoke files 578, overall ~98%/120% held"
   }
  ],
  "main_at_seed": "cba07ca",

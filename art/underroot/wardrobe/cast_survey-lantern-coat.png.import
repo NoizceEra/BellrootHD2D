@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_survey-lantern-coat.png-fc17e120b165de8a
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

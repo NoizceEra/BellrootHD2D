@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/salamander_marl_tool_flute.png-c9ff50cbe036a0
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
