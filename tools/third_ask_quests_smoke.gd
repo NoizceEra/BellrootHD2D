@@ -100,6 +100,6 @@ func _run() -> void:
 		for other in Items.QUESTS:
 			if Items.QUESTS[other].get("giver", "") == giver2:
 				n += 1
-		check(n == 3, giver2 + " now has exactly three asks")
+		check(n == 4, giver2 + " now has exactly four asks (fourth asks 08:30)")
 	print("third ask quests smoke: %d checks, failures: %d" % [checks, failures])
 	quit(0 if failures == 0 else 1)

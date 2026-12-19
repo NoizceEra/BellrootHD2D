@@ -17,7 +17,7 @@ const LIGHT_WORDS := ["light", "home", "warm", "hearth", "lamp", "lantern", "glo
 const BANNED := ["bell maker", "who made the bell", "cracked the bell",
 	"energy source", "the listener is", "wall builder", "built the wall",
 	"chorlings came from", "caged", "cage them", "own a chorling"]
-const BASE_COUNT := 104
+const BASE_COUNT := 124
 var checks := 0
 var failures := 0
 
@@ -108,7 +108,7 @@ func _run() -> void:
 		for other in Items.QUESTS:
 			if Items.QUESTS[other].get("giver", "") == giver:
 				n += 1
-		check(n == 3, giver + " now has exactly three asks")
+		check(n == 4, giver + " now has exactly four asks (fourth asks 08:30)")
 		# Chain gating: not offered fresh, not offered with only the
 		# first ask done, offered once predecessor done, not re-offered
 		# once itself done (one-time).
