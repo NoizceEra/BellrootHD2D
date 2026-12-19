@@ -1088,3 +1088,25 @@ willowmere_batch3/stormcrown_batch5, draw smoke 338/0. Orchard shot
 799 draws (ledger max 814->799), roots 1034 (1045->1034); prims above
 02:45 maxima from placements merged since, noted, maxima unraised.
 Next opt: texture memory, capital/cloudgrove citizen sprites.
+
+## MP guild MOTD 2026-12-19 (mp/guild-motd-0515, general wave 14 slice B)
+Ember-cover MMORPG slice. Audit: guild MOTD and duel both absent
+(only "Next MP" notes); MOTD chosen over duel (fits Ember guild
+architecture, no PvP/combat-balance risk). New guild_motd_v1
+(capability-gated on verified social storage like mail/guild
+presence): owner/officer set or clear via /motd <text>, /motd clear
+(/guild motd alias) or guild-tab controls; <=160 chars, chat
+sanitizer rules, no links. Every member reads it in social_state +
+guild tab, /motd shows it, login notice shows it, online guildmates
+are broadcast on change. Mute/block of the setter hides it silently
+(broadcast + login); payloads text + setter handle only, never
+account ids/coordinates. Schema 014 adds motd/motd_by/motd_set_by/
+motd_at to social_guilds (RLS/grant already from 006); until applied
+in prod, probe-and-degrade bounded in-memory map (restart clears),
+same as 012/013 — apply 012/013/014 in prod. Friendly errors, no raw
+codes. Node world_guild_motd 4/4 + social regressions 29/29;
+guild_motd_smoke 14/0, mail_presence 56/0, lfg_panel 24/0,
+friends_ignore 31/0, m32 PASS, check-only clean x3. Ratchet holds,
+smoke floor 495->496 combined with Rootside #367.
+Next MP: duel request, two-browser after [deploy]; apply schema
+012/013/014 in prod.
