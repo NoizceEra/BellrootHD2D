@@ -387,3 +387,24 @@ GLBs/0 failures; vertex-colour smoke 248/0. No GLB/byte changes.
 Next: runtime `--shot` draw re-measure (orchard/roots/fogwood +
 cloudgrove/lebellia spots) to quantify; remaining region-wide batches:
 regional_civic_dressing, willowmere_fen flora, frontier cover strips.
+
+## Wave 2026-12-18 22:37 QA — merged prop GLBs (orchard/roots)
+
+Profile first (tools/draw_spot_census.gd, new): the central-map draw
+dominator was not kit props or flora patches but `_prop()` GLBs —
+fruit_tree 75 MeshInstance3D nodes / 7 materials, arch 72/4,
+dead_tree 41/3, bell_tower 97/8 — every node a main + shadow draw,
+no visibility cull, invisible to StaticBatch (PrimitiveMesh only).
+`StaticBatch.merged_prop_mesh()` now joins opaque, script-free prop
+GLBs into one ArrayMesh surface per material (relative transforms
+baked, cached/shared across placements, refuses anything scripted/
+transparent/skinned), and `_prop()` range-culls the joined mesh at
+58 m + 6 margin (bell tower exempt as skyline, `far=true`).
+Runtime `--shot` re-measure (Compatibility, 1280x720, xvfb):
+orchard draws 2,340 -> 1,278 (-45%), roots 1,444 (1,983 at #255;
+batch-3/fauna/opt changes since), prims ~707k/745k (flora-bound).
+Orchard before/after screenshots visually identical. Ledger now
+tracks orchard/roots maxima beside Fogwood; census visibility
+floor 86 -> 87; draw_call_cull_smoke 32/0 (vertex total + AABB +
+cache asserted). Still >400 budget: next is Fogwood profile
+breakdown, then flora patch record coalescing / actor culls.

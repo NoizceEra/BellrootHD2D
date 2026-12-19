@@ -18,7 +18,8 @@ extends coverage, never lower them without a ledger regression note.
 Floors raised 2026-12-18 22:00 foundry wave (StaticBatch singleton
 buckets culled in place: visibility 81 -> 82); opt 22:45 MultiMesh
 patch streaming (cloudgrove props bands + lebellia flower/ground-cover
-patches: visibility 82 -> 85).
+patches: visibility 82 -> 85); QA orchard/roots wave (joined prop GLBs
+culled in _prop: visibility 86 -> 90).
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -34,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 86,
+    "visibility_range_end_assignments": 90,
     "shadow_off_assignments": 106,
     "static_batch_merge_calls": 12,
 }
@@ -51,7 +52,12 @@ GUARDS = {
         # static piece must not draw at any distance.
         "piece.visibility_range_end = 58.0",
         "piece.visibility_range_end_margin = 6.0",
+        # Merged prop GLBs (QA orchard/roots): multi-node GLBs join to
+        # one surface per material instead of a draw per node.
+        "static func merged_prop_mesh",
     ],
+    # _prop placements of joined GLBs range-cull like kit landmarks.
+    "scripts/main.gd": ["mi.visibility_range_end = 58.0"],
     "scripts/scenery.gd": ["mi.visibility_range_end = 58.0"],
     "scripts/lebellia_environment.gd": ["visibility_range_end=58.0"],
     "scripts/underroot/story_kit_props.gd": ["visibility_range_end"],

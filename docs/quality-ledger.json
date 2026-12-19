@@ -320,6 +320,13 @@
    "lowest_dimension": "draw calls (orchard 2338/fogwood 1035 vs 400; patch streaming landed, runtime re-measure owed), then systems ~72%/120%, placement 100%",
    "metrics": "605 kit GLBs avg 46.8KB/947 tris, 0 colour failures, 1159 total GLBs, 431 smoke files, ratchet holds",
    "wave": "opt/color-opt-2245 patch streaming"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Draw calls: merged multi-node prop GLBs by material (fruit_tree 75 nodes->7 surfaces, arch 72->4, bell_tower 97->8; cached/shared, opaque-only join) + 58m cull in _prop. Runtime --shot orchard draws 2340->1278 (-45%), roots 1444 (1983 at #255); orchard/roots maxima now in ledger beside Fogwood. Census visibility floor 86->87; draw_call_cull_smoke 32/0.",
+   "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 1035 vs 400 budget), then systems ~72%/120%, placement 100%",
+   "metrics": "605 kit GLBs avg 46.8KB/947 tris, 0 colour failures, 1159 total GLBs, 431 smoke files, ratchet holds",
+   "wave": "qa/orchard-roots-draw-2237"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -332,8 +339,10 @@
   "fogwood_draw_calls_max": 1035,
   "fogwood_prims_max": 187068,
   "interior_coverage_pct_min": 100,
+  "orchard_draw_calls_max": 1278,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
+  "roots_draw_calls_max": 1444,
   "scenes_pct_min": 79
  },
  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",

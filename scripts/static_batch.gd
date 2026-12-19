@@ -6,6 +6,122 @@ extends RefCounted
 const CELL := 8.0
 const MAX_SIZE := 14.0
 static var _properties: Array[StringName] = []
+static var _prop_meshes: Dictionary = {}
+
+## Join a static multi-node prop GLB into one ArrayMesh, one surface per
+## material (QA 2026-12-18 orchard/roots draw slice: fruit_tree is 75
+## MeshInstance3D nodes / 7 materials, arch 72/4, bell_tower 97/8 — each
+## node a main-pass draw plus a shadow draw, unculled, and StaticBatch
+## merge() cannot touch GLB instances). Cached per scene so repeated
+## placements share the mesh. Returns null (caller instantiates the GLB
+## as before) if the scene holds anything but plain opaque mesh nodes:
+## scripts, lights, skeletons, overrides or transparent materials keep
+## their authored structure. Relative transforms are baked; the caller
+## still positions/scales/rotates the returned mesh's parent as before.
+static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
+	var key := scene.resource_path
+	if key.is_empty():
+		return null
+	if _prop_meshes.has(key):
+		return _prop_meshes[key]
+	var root := scene.instantiate() as Node3D
+	if root == null:
+		return null
+	var groups := {}
+	var order: Array = []
+	var stack: Array = []
+	for child in root.get_children():
+		stack.append([child, Transform3D.IDENTITY])
+	var ok := true
+	while ok and not stack.is_empty():
+		var entry: Array = stack.pop_back()
+		var node: Node = entry[0]
+		var parent_xform: Transform3D = entry[1]
+		if not node is Node3D or node.get_script() != null:
+			ok = false
+			break
+		var xform := parent_xform * (node as Node3D).transform
+		for child in node.get_children():
+			stack.append([child, xform])
+		if not node is MeshInstance3D:
+			if node.get_child_count() == 0:
+				ok = false
+			continue
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or mi.material_override != null or mi.skin != null:
+			ok = false
+			break
+		for s in mi.mesh.get_surface_count():
+			var material := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if material == null or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				ok = false
+				break
+			var arrays := mi.mesh.surface_get_arrays(s)
+			var verts := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+			if verts.is_empty():
+				continue
+			if not groups.has(material):
+				groups[material] = {
+					"vertex": PackedVector3Array(), "normal": PackedVector3Array(),
+					"tangent": PackedFloat32Array(), "uv": PackedVector2Array(),
+					"index": PackedInt32Array(),
+				}
+				order.append(material)
+			# Packed arrays are value types: accumulate in locals pulled
+			# from the group, then store them back once per surface.
+			var g: Dictionary = groups[material]
+			var out_vertex: PackedVector3Array = g.vertex
+			var out_normal: PackedVector3Array = g.normal
+			var out_tangent: PackedFloat32Array = g.tangent
+			var out_uv: PackedVector2Array = g.uv
+			var out_index: PackedInt32Array = g.index
+			var base := out_vertex.size()
+			var normal_xform := xform.basis.inverse().transposed()
+			var flip := xform.basis.determinant() < 0.0
+			for v in verts:
+				out_vertex.append(xform * v)
+			var normals := arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array
+			for i in verts.size():
+				var n := normal_xform * normals[i] if i < normals.size() else Vector3.UP
+				out_normal.append(n.normalized())
+			var tangents := arrays[Mesh.ARRAY_TANGENT] as PackedFloat32Array
+			for i in verts.size():
+				if tangents.size() >= (i + 1) * 4:
+					var t := (xform.basis * Vector3(tangents[i * 4], tangents[i * 4 + 1], tangents[i * 4 + 2])).normalized()
+					out_tangent.append_array(PackedFloat32Array([t.x, t.y, t.z, -tangents[i * 4 + 3] if flip else tangents[i * 4 + 3]]))
+				else:
+					out_tangent.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+			var uvs := arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array
+			for i in verts.size():
+				out_uv.append(uvs[i] if i < uvs.size() else Vector2.ZERO)
+			var indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
+			if indices.is_empty():
+				for i in verts.size():
+					out_index.append(base + i)
+			else:
+				for index in indices:
+					out_index.append(base + index)
+			groups[material] = {
+				"vertex": out_vertex, "normal": out_normal,
+				"tangent": out_tangent, "uv": out_uv, "index": out_index,
+			}
+	root.free()
+	if not ok or order.is_empty():
+		return null
+	var mesh := ArrayMesh.new()
+	for material in order:
+		var g: Dictionary = groups[material]
+		var data := []
+		data.resize(Mesh.ARRAY_MAX)
+		data[Mesh.ARRAY_VERTEX] = g.vertex
+		data[Mesh.ARRAY_NORMAL] = g.normal
+		data[Mesh.ARRAY_TANGENT] = g.tangent
+		data[Mesh.ARRAY_TEX_UV] = g.uv
+		data[Mesh.ARRAY_INDEX] = g.index
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, material)
+	_prop_meshes[key] = mesh
+	return mesh
 
 static func merge(parent: Node, first := 0) -> void:
 	var buckets := {}

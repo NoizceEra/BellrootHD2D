@@ -217,6 +217,41 @@ func _init() -> void:
 	vis_sites -= 1  # static_batch.gd guard comparison, not an assignment
 	check(vis_sites >= 86, "census floor: visibility assignments >= 86, got %d" % vis_sites)
 	check(shadow_sites >= 106, "census floor: shadow-off sites >= 106, got %d" % shadow_sites)
+	# Merged prop GLBs (QA orchard/roots slice): fruit_tree's 75 mesh
+	# nodes join into one surface per material (7), geometry preserved
+	# (vertex total + AABB match the authored instance), and the joined
+	# mesh is cached/shared across placements.
+	var fruit: PackedScene = preload("res://art/models/fruit_tree.glb")
+	var joined := StaticBatch.merged_prop_mesh(fruit)
+	check(joined != null, "fruit_tree merges")
+	if joined != null:
+		check(joined.get_surface_count() == 7,
+			"fruit_tree 75 nodes -> 7 surfaces, got %d" % joined.get_surface_count())
+		var authored_root: Node = fruit.instantiate()
+		var authored_verts := 0
+		var authored_aabb := AABB()
+		var first := true
+		for mi in authored_root.find_children("*", "MeshInstance3D", true, false):
+			var piece := mi as MeshInstance3D
+			for s in piece.mesh.get_surface_count():
+				authored_verts += (piece.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			# Authored nodes sit at identity under the GLB root here.
+			var box := piece.transform * piece.mesh.get_aabb()
+			authored_aabb = box if first else authored_aabb.merge(box)
+			first = false
+		var joined_verts := 0
+		for s in joined.get_surface_count():
+			joined_verts += (joined.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			check(joined.surface_get_material(s) != null, "joined surface %d keeps material" % s)
+		check(joined_verts == authored_verts,
+			"joined vertex total preserved %d == %d" % [joined_verts, authored_verts])
+		# Joined AABB is exact-vertex; authored merges rotated mesh
+		# AABBs (conservative), so joined must sit inside it, near-equal.
+		check(authored_aabb.encloses(joined.get_aabb())
+			and joined.get_aabb().size.distance_to(authored_aabb.size) < 0.25,
+			"joined AABB inside authored %s vs %s" % [joined.get_aabb(), authored_aabb])
+		check(StaticBatch.merged_prop_mesh(fruit) == joined, "joined mesh cached/shared")
+		authored_root.free()
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

@@ -302,6 +302,16 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next QA: orchard/roots draw-call slice (2338/1983 vs 400
   budget, #255; only Fogwood in ledger) / systems % basis
   audit (~71% has no denominator).
+  Orchard/roots draw slice done (QA 2026-12-18): _prop GLBs were
+  multi-node unculled (fruit_tree 75 nodes/7 mats, arch 72/4,
+  bell_tower 97/8); StaticBatch.merged_prop_mesh joins opaque prop
+  GLBs to one surface/material (cached/shared, refuses scripted/
+  transparent scenes), _prop range-culls 58m+6 (bell tower far
+  exempt). Runtime --shot: orchard draws 2340 -> 1278 (-45%),
+  roots 1444 (was 1983 at #255); still >400 budget. New
+  tools/draw_spot_census.gd breaks a spot down by family/band.
+  Next QA: Fogwood profile breakdown (1035) via draw_spot_census
+  / systems % basis audit.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
