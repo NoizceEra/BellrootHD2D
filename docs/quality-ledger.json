@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 44226,
-  "kit_avg_tris_max": 876,
-  "kit_glb_count_min": 821,
-  "smoke_file_count_min": 536,
-  "total_glb_count_min": 1378
+  "kit_avg_bytes_max": 44030,
+  "kit_avg_tris_max": 873,
+  "kit_glb_count_min": 833,
+  "smoke_file_count_min": 539,
+  "total_glb_count_min": 1390
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -838,6 +838,13 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then systems/MMORPG depth",
    "metrics": "821 kit GLBs, 0 colour failures, avg 43.1KB/876 tris, 1378 total GLBs, 536 smoke files (floor 534->536)",
    "wave": "general wave 24 (#419/#422)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry 08:00 slice B: Willowmere batch5, 12 lean placed props avg 714 tris packed -50.9%; kit averages pulled down, placement 100% held, assets 99/0 placement 1041/0.",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then systems/MMORPG depth",
+   "metrics": "833 kit GLBs, 0 colour failures, avg 43.0KB/873 tris, 1390 total GLBs, 534 smoke files",
+   "wave": "foundry/willowmere-batch-5"
   }
  ],
  "main_at_seed": "cba07ca",

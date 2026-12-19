@@ -36,6 +36,7 @@ func build(w: Node3D, important: Array) -> void:
 	_willowmere_batch2()  # before organic scatter: groves avoid it
 	_willowmere_batch3()  # gaps batch2/story left; groves avoid it too
 	_willowmere_batch4()  # ferry-day gaps batch3 left; groves avoid it too
+	_willowmere_batch5()  # whisper-chain gaps batch4 left; groves avoid it too
 	_vfx_placement()  # remembered before far scatter
 	_far_reaches()
 	_willowmere_story()
@@ -1871,6 +1872,41 @@ func _willowmere_batch4() -> void:
 			# walk-through stays open (never caged).
 			for side in [-1.0, 1.0]:
 				world._collider(at + Vector3(side * 0.85, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
+
+## Willowmere batch 5 kit (art/models/willowmere_batch5,
+## docs/WILLOWMERE_BATCH5.md): Reedmarsh whisper-chain dressing
+## in gaps story/batch2/batch3/batch4 left, replace/merge, no
+## stacking. Roads, waystone, Sunken Hollow door, spawns, prior
+## kits, pond water and camera line kept clear (placement smoke).
+## Colliders on landmarks only; Chorling moon raft + moss bell
+## gate feet only, walk-through open, never caged. 58 m cull,
+## shared vertex-colour material, shadow off, no new lights.
+const WILLOWMERE_BATCH5_PLAN := [
+	["rat_reed_letter_sorter", 143.5, -3.0, 1.15, 0.1, 0.9],
+	["salamander_ember_tea_stove", 149.0, -3.0, 1.15, -0.1, 0.9],
+	["fox_scarf_marsh_stand", 163.0, -25.0, 1.15, 0.1, 0.9],
+	["moss_bell_fog_chime_gate", 130.0, -23.0, 1.15, 0.0, -1.0],
+	["chalk_hand_mudprint_path", 127.0, -17.0, 1.15, 0.15, 0.0],
+	["ear_ring_whisper_well", 157.0, -19.0, 1.15, -0.1, 0.9],
+	["chorling_moon_raft_nook", 167.0, -3.0, 1.15, 0.1, -1.0],
+	["heron_lookout_perch", 113.0, -3.0, 1.15, 0.0, 0.0],
+	["snail_post_box_garden", 143.0, -29.0, 1.15, -0.1, 0.9],
+	["firefly_jar_library", 145.0, -47.5, 1.15, 0.1, 0.9],
+	["willow_root_footbridge", 123.0, -47.5, 1.15, 0.0, 0.0],
+	["chapter_lantern_causeway", 155.0, -39.0, 1.15, -0.1, 0.0],
+]
+
+func _willowmere_batch5() -> void:
+	for row in WILLOWMERE_BATCH5_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("willowmere_batch5/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 0.95, 0.5, 0),
 					Vector3(0.6, 1, 0.9))
 
 ## VFX kit (art/models/vfx, docs/VFX_KIT.md) anchors, placed #243 and
