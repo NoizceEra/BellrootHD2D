@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 44030,
-  "kit_avg_tris_max": 873,
-  "kit_glb_count_min": 833,
-  "smoke_file_count_min": 541,
-  "total_glb_count_min": 1390
+  "kit_avg_bytes_max": 43907,
+  "kit_avg_tris_max": 871,
+  "kit_glb_count_min": 845,
+  "smoke_file_count_min": 543,
+  "total_glb_count_min": 1402
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -859,6 +859,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
    "metrics": "833 kit GLBs, 0 colour failures, avg 43.0KB/873 tris, 1390 total GLBs, 541 smoke files (floor 539->541), placement 100%",
    "wave": "story 08:30 (#421/#425)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Foundry 08:00 recovery: underroot batch 2 whisper-chain kit 12 lean props (avg 724 tris/34.5KB, packed at build) placed across Underroot regions; assets smoke 98/0, placement 426/0, story_kit_props check-only clean. Averages improve with new content; no regression.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems/MMORPG depth",
+   "metrics": "845 kit GLBs, 0 colour failures, avg 42.9KB/871 tris, 1402 total GLBs, 543 smoke files (floor 541->543), placement 100%",
+   "wave": "foundry 08:00 underroot-batch-2 recovery"
   }
  ],
  "main_at_seed": "cba07ca",

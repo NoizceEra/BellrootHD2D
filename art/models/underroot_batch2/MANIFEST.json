@@ -1,0 +1,271 @@
+{
+  "kit": "underroot_batch2",
+  "generator": "tools/build_underroot_batch2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "frog_lumen_pond_stones",
+      "tris": 714,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.255,
+        0.744,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.115,
+        0.0,
+        -0.9
+      ],
+      "bytes": 36088,
+      "description": "Frog lumen pond stones: round frog (chain of whispers) on a flat stone beside a small glowing Lumenwater pool with mossy rocks, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 73468
+    },
+    {
+      "id": "turtle_silt_rest_stones",
+      "tris": 650,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.249,
+        0.92,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.108,
+        0.0,
+        -0.9
+      ],
+      "bytes": 31980,
+      "description": "Turtle silt rest stones: turtle (chain of whispers) resting on warm mossy silt stones with a blank sealed tide-letter tube, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 64992
+    },
+    {
+      "id": "owl_root_letter_stand",
+      "tris": 618,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.274,
+        1.955,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.141,
+        0.0,
+        -0.9
+      ],
+      "bytes": 30588,
+      "description": "Owl root letter stand: round owl (chain of whispers) on a root branch over a little stand with a blank sealed letter and quill, nothing written, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 62504
+    },
+    {
+      "id": "rat_post_root_nook",
+      "tris": 804,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.299,
+        1.148,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.128,
+        0.0,
+        -0.9
+      ],
+      "bytes": 40704,
+      "description": "Rat post root nook: friendly round rat (chain of whispers) at a root-mound post nook with mail sacks, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 82976
+    },
+    {
+      "id": "salamander_warm_pipe_perch",
+      "tris": 738,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.249,
+        1.08,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.108,
+        0.0,
+        -0.9
+      ],
+      "bytes": 35868,
+      "description": "Salamander warm pipe perch: spotted salamander (chain of whispers) basking on a warm brass-banded copper pipe, what it carries never shown, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 73004
+    },
+    {
+      "id": "fox_root_trail_marker",
+      "tris": 738,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.304,
+        1.56,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.171,
+        0.0,
+        -0.9
+      ],
+      "bytes": 35508,
+      "description": "Fox root trail marker: sitting russet fox (chain of whispers) beside a ribbon trail-marker post with a bell, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 72464
+    },
+    {
+      "id": "moss_bell_root_chime",
+      "tris": 762,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.249,
+        1.882,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.108,
+        0.0,
+        -0.9
+      ],
+      "bytes": 34932,
+      "description": "Moss bell root chime: root A-frame hung with three moss-capped bells (Quiet Chorus hint only), mossy foot stones, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 70584
+    },
+    {
+      "id": "chalk_hand_root_gate",
+      "tris": 774,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.292,
+        1.69,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.122,
+        0.0,
+        -0.9
+      ],
+      "bytes": 36444,
+      "description": "Chalk hand root gate: open walk-under root gate with chalk-white hand prints and chalk buckets (Hollow Hand hint only, no door), lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 73912
+    },
+    {
+      "id": "ear_ring_listening_bench",
+      "tris": 936,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.292,
+        1.694,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.122,
+        0.0,
+        -0.9
+      ],
+      "bytes": 47496,
+      "description": "Ear ring listening bench: cushioned bench under a brass ring of eight small ear shapes with a centre bell (Court of Listeners hint only), lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 99180
+    },
+    {
+      "id": "chorling_root_arch_perch",
+      "tris": 724,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.249,
+        1.965,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.108,
+        0.0,
+        -0.9
+      ],
+      "bytes": 34584,
+      "description": "Chorling root arch perch: open walk-under root arch with two warm song-lights resting on an open perch bar on top (never caged, no door, no bars), bunting, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 70100
+    },
+    {
+      "id": "chapter_light_root_cairn",
+      "tris": 594,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.217,
+        2.28,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.095,
+        0.0,
+        -0.9
+      ],
+      "bytes": 29364,
+      "description": "Chapter light root cairn: stacked root-and-stone cairn carrying one big warm chapter lantern with small candles on root stubs (every chapter ends on a light)",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 59724
+    },
+    {
+      "id": "glowcap_tea_cart",
+      "tris": 636,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBatch2Vertex"
+      ],
+      "size_m": [
+        2.187,
+        1.536,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.047,
+        -0.025,
+        -0.9
+      ],
+      "bytes": 30828,
+      "description": "Glowcap tea cart: cozy wheeled tea cart with copper teapot and cups under a striped canopy and glowcap mushrooms, lit lantern",
+      "kit": "underroot_batch2",
+      "bytes_before_pack": 62444
+    }
+  ]
+}
