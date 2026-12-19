@@ -25,6 +25,9 @@ raw multi-node GLB placer: visibility 90 -> 92, shadow-off
 106 -> 112; shadow floor had lagged actuals since the settlement
 fauna / vfx waves, now locked at measured). Draw ratchet 2026-12-19
 (world_stream patches cull 58+spread on desktop: visibility 92 -> 93).
+Ember-cover 2026-12-19: frontier cover patches (last queued unculled
+MultiMesh family; regional_civic_dressing split stays rejected per
+#289): visibility 93 -> 94.
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -40,7 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 93,
+    "visibility_range_end_assignments": 94,
     "shadow_off_assignments": 112,
     "static_batch_merge_calls": 12,
 }
@@ -96,6 +99,9 @@ GUARDS = {
         "inst.visibility_range_end=58.0+spread",
     ],
     "scripts/lebellia_outer_recipes.gd": ["batch.visibility_range_end=73.0"],
+    # Ember-cover 2026-12-19: frontier verge-cover patches stream
+    # at 58 m + patch spread (civic dressing split rejected, #289).
+    "scripts/underroot/frontier_polish.gd": ["batch.visibility_range_end=58.0+spread"],
     # Settlement attach families (placement 2026-12-18): wrapper-built
     # meshes cull 62 m standard / 40 m Lite; roots never StaticBatch-merge.
     "scripts/town_daily_life.gd": ["n.visibility_range_end=40.0 if lite_mode else 62.0"],
