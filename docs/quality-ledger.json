@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 47326,
-  "kit_avg_tris_max": 936,
-  "kit_glb_count_min": 629,
-  "smoke_file_count_min": 436,
-  "total_glb_count_min": 1183
+  "kit_avg_bytes_max": 46928,
+  "kit_avg_tris_max": 928,
+  "kit_glb_count_min": 641,
+  "smoke_file_count_min": 438,
+  "total_glb_count_min": 1195
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -348,6 +348,13 @@
    "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 514 vs 400 budget; roots/orchard prims 745k/707k vs 350k), then systems ~72%/120% est. (no denominator), placement 100%",
    "metrics": "fogwood 514 draws/179556 prims, roots 1444/744908, orchard 1278/706606 (same-build --shot trio), census floors 92/112, smoke 249/0",
    "wave": "qa/fogwood-draw-20261218"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Hinterland interiors b3: 12 lean props (avg 26.1KB/500 tris) built+placed, 2 resident/chorling-trade props each in six batch-1 hinterland rooms (bramble_cabin/clover_pavilion/oldroot_shrine/moonreed_hut/shellsong_vault/tideglass_lodge, thinnest set at 2 bespoke each after lodge b2 #280); placement 641/641 (100%), Inside 83/83, smoke hinterland_b3 340/0, selftest 609/0, 0 SCRIPT ERRORs.",
+   "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 514 vs 400 budget), then systems ~72%/120% est., then placement 100%",
+   "metrics": "641 kit GLBs avg 45.8KB/928 tris, 0 colour failures, 1195 total GLBs, 438 smoke files, placement 641/641 (100%), ratchet holds",
+   "wave": "ember/assets hinterland-b3 23:25"
   }
  ],
  "main_at_seed": "cba07ca",

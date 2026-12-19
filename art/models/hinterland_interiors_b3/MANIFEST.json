@@ -1,0 +1,259 @@
+{
+  "kit": "hinterland_interiors_b3",
+  "generator": "tools/build_hinterland_interiors_b3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "bramble_trail_marker_rack",
+      "tris": 482,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.375
+      ],
+      "bytes": 26192,
+      "description": "Blank trail marker rack with seed pods (bramble_cabin)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "bramble_wickbun_bark_perch",
+      "tris": 426,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.05,
+        1.898,
+        1.558
+      ],
+      "aabb_min_godot": [
+        -1.025,
+        -0.016,
+        -0.639
+      ],
+      "bytes": 22752,
+      "description": "Open wickbun bark perch with berry sprigs (bramble_cabin)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "clover_missing_season_wreath",
+      "tris": 564,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.072,
+        2.034,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.042,
+        -0.013,
+        -0.375
+      ],
+      "bytes": 29896,
+      "description": "Season wreath with one gap left empty (clover_pavilion)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "clover_seedling_mist_bench",
+      "tris": 584,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.412,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 31488,
+      "description": "Seedling tray bench with misting can (clover_pavilion)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "oldroot_waystone_perch_shelf",
+      "tris": 574,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.287
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.4
+      ],
+      "bytes": 30248,
+      "description": "Blank traveller waystone shelf with pebblebeak perch (oldroot_shrine)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "oldroot_root_candle_stand",
+      "tris": 568,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        1.8,
+        2.004,
+        1.379
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        -0.014,
+        -0.46
+      ],
+      "bytes": 28104,
+      "description": "Root candle stand with offering bowls (oldroot_shrine)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "moonreed_highwater_mark_post",
+      "tris": 538,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.06,
+        2.094,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.014,
+        -0.375
+      ],
+      "bytes": 26620,
+      "description": "High-water mark post with dyed reed skeins (moonreed_hut)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "moonreed_woven_mat_rack",
+      "tris": 612,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.375
+      ],
+      "bytes": 29252,
+      "description": "Rolled woven mat rack with tide stripes (moonreed_hut)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "shellsong_undated_drawing_easel",
+      "tris": 378,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        1.829,
+        1.916,
+        1.219
+      ],
+      "aabb_min_godot": [
+        -0.997,
+        -0.013,
+        -0.34
+      ],
+      "bytes": 18792,
+      "description": "Undated guest drawing easel, shell nest sketch (shellsong_vault)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "shellsong_thimblecrab_shell_perch",
+      "tris": 482,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.05,
+        1.876,
+        1.753
+      ],
+      "aabb_min_godot": [
+        -1.025,
+        -0.016,
+        -0.834
+      ],
+      "bytes": 26824,
+      "description": "Open thimblecrab great-shell perch (shellsong_vault)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "tideglass_journey_ribbon_rack",
+      "tris": 502,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.375
+      ],
+      "bytes": 26084,
+      "description": "Journey ribbon rack, journeys not years (tideglass_lodge)",
+      "kit": "hinterland_interiors_b3"
+    },
+    {
+      "id": "tideglass_guest_hammock_frame",
+      "tris": 300,
+      "meshes": 1,
+      "materials": [
+        "HinterlandB3Vertex"
+      ],
+      "size_m": [
+        2.1,
+        1.698,
+        1.349
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        -0.018,
+        -0.4
+      ],
+      "bytes": 16840,
+      "description": "Stilt-retreat guest hammock frame (tideglass_lodge)",
+      "kit": "hinterland_interiors_b3"
+    }
+  ]
+}
