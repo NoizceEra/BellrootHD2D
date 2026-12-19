@@ -86,6 +86,14 @@ extends RefCounted
 ## the Owl Signal Keeper, and the eight Rootside residents),
 ## so each combined round visits every target once and no
 ## pairing repeats for its giver. Still flags.chests only.
+## Seventh asks (2026-12-19, Ch IV): the eight Rootside Refuge
+## residents give a seventh errand each, chain-gated on their
+## own sixth, carrying the kindness home to a Rootside neighbour
+## no earlier round used for that giver (a single homecoming
+## cycle visiting every refuge door once). The thirteen Ch V
+## plains neighbours in this module stay at six asks; their
+## seventh is not part of this round. Still flags.chests only.
+
 const Lore = preload("res://scripts/lore.gd")
 const Items = preload("res://scripts/items.gd")
 
@@ -1373,6 +1381,86 @@ const QUESTS := {
 		"target_line": "Reed wants a doorstep stone? Take the flat one from beside the older-looking seam — dry feet, nobody trips, and the question stays edged. Tell Reed the shelter lamp will keep it warm company.",
 		"done": "The flat stone sits at the shelter door and every courier stepped in dry that week. Reed kept the shelter lamp lit, and the kettle was still warm at the last arrival.",
 		"material": "mist", "count": 3, "coins": 236,
+	},
+	"fen_onward_bram_seventh": {
+		"giver": "underroot-fen", "target": "underroot-bram",
+		"after": "fen_onward_envoy_sixth",
+		"name": "A Level Threshold for Bram, Seventh Ask",
+		"ask": "The kindness has walked far roads, so bring one home: ask Bram whether the rest-hall threshold could be dressed level, so tired feet and full trays cross it without a wobble. Beds are made; the doorway should be as kind.",
+		"remind": "Bram mends the refuge paving seam by seam. A level threshold for the rest hall, whenever you pass the stonework.",
+		"target_line": "Fen wants the threshold level? Gladly — nobody should trip on the last step home. Tell Fen the stone is already chosen, and it will catch the hall lamp kindly.",
+		"done": "The threshold sits level and true, and the first traveller crossed it half-asleep without a stumble, into the warm lamplight of the rest hall.",
+		"material": "lantern_amber", "count": 3, "coins": 218,
+	},
+	"tiller_onward_fen_seventh": {
+		"giver": "underroot-tiller", "target": "underroot-fen",
+		"after": "tiller_onward_sable_sixth",
+		"name": "Breakfast Jars for Fen, Seventh Ask",
+		"ask": "Pass one home for me: tell Fen a row of breakfast jars waits on the provision shelves, labelled by appetite rather than hour, so whoever wakes first in the rest hall eats without waking the rest.",
+		"remind": "Fen keeps the rest hall and its hearth cot. Breakfast jars labelled by appetite, whenever your road bends that way.",
+		"target_line": "Tiller labelled them by appetite? Then the early risers eat in peace and the late ones still find theirs. Tell Tiller the hearth lamp thanks the shelves.",
+		"done": "The jars line the rest-hall shelf by appetite, lids catching the morning lamplight, and nobody has had to whisper over breakfast since.",
+		"material": "stew", "count": 2, "coins": 219,
+	},
+	"vale_onward_tiller_seventh": {
+		"giver": "underroot-vale", "target": "underroot-tiller",
+		"after": "vale_onward_rowan_sixth",
+		"name": "Shelf Cards for Tiller, Seventh Ask",
+		"ask": "One more door at home: ask Tiller whether archive shelf cards would serve the provision rows, so what is counted and what is merely hoped for stop sharing a label. Wide margins, as ever.",
+		"remind": "Tiller keeps the provision shelves across the refuge. Shelf cards with wide margins, whenever you pass.",
+		"target_line": "Vale's cards for my rows? Gladly — counted and hoped-for deserve separate lines. Tell Vale the stores lamp will read them every evening.",
+		"done": "The provision rows wear their new cards, counts and hopes in separate columns, glowing softly under the stores lamp at closing time.",
+		"material": "wickthread", "count": 3, "coins": 220,
+	},
+	"pip_onward_vale_seventh": {
+		"giver": "underroot-pip", "target": "underroot-vale",
+		"after": "pip_onward_liaison_sixth",
+		"name": "A Dusk Round Note for Vale, Seventh Ask",
+		"ask": "Carry one home along my round: tell Vale the warden's dusk note now leaves a blank line for the archive, so anything the shelves noticed by day can be written before the lamps are trimmed.",
+		"remind": "Vale keeps the refuge archive. A blank line on the dusk round note, whenever your road bends there.",
+		"target_line": "Pip left the archive a blank line? Then the shelves get their say before dark. Tell Pip the archive lamp will keep the pencil warm.",
+		"done": "The dusk note carries the archive's small observations now, written in the blank line by lamplight, and the round ends a little wiser.",
+		"material": "feather", "count": 3, "coins": 221,
+	},
+	"jun_onward_pip_seventh": {
+		"giver": "underroot-jun", "target": "underroot-pip",
+		"after": "jun_onward_watch_sixth",
+		"name": "Cap Beds by the Round for Pip, Seventh Ask",
+		"ask": "Pass one home from the garden: tell Pip the cap beds along the warden's round are marked with pale stones, so the dusk round can admire them without stepping in. Grown slow, labelled kind.",
+		"remind": "Pip walks the warden's round at dusk. Pale stones marking the cap beds, whenever you pass.",
+		"target_line": "Jun marked the beds for my round? Then dusk gets a garden tour built in. Tell Jun the round lantern will slow down there, respectfully.",
+		"done": "The pale stones ring the cap beds along the round, catching the lantern glow each dusk, and not one cap has been stepped on since.",
+		"material": "bark", "count": 3, "coins": 222,
+	},
+	"nell_onward_jun_seventh": {
+		"giver": "underroot-nell", "target": "underroot-jun",
+		"after": "nell_onward_quill_sixth",
+		"name": "A Blanket for the Garden Bench, Seventh Ask",
+		"ask": "One kindness home: ask Jun whether a woven blanket would serve the garden bench, for whoever sits with the cap beds a while. Chorlings may borrow the warm corner; they always leave it tidy.",
+		"remind": "Jun tends the refuge garden beds. A woven blanket for the garden bench, whenever you pass.",
+		"target_line": "Nell's blanket for my bench? Gladly — sitters stay longer, and the beds like company. Tell Nell the garden lamp approves of every thread.",
+		"done": "The blanket folds over the garden bench in the evening light, warm from the lamp nearby, and the Chorlings take turns in the corner, free as ever.",
+		"material": "wickthread", "count": 3, "coins": 223,
+	},
+	"orrin_onward_nell_seventh": {
+		"giver": "underroot-orrin", "target": "underroot-nell",
+		"after": "orrin_onward_signal_sixth",
+		"name": "A Lit Corner for Nell, Seventh Ask",
+		"ask": "Bring one home down the lighting order: tell Nell the weaver's corner gets its lamp first this week, before the hall, so fine threads are never asked to work in the dim. Order matters; so does kindness.",
+		"remind": "Nell weaves at the refuge edge. Her corner lamp lit first this week, whenever your road bends there.",
+		"target_line": "Orrin lights my corner first? Then the fine work gets the good hour. Tell Orrin every finished blanket will remember the order kindly.",
+		"done": "The weaver's corner glows first each evening now, threads bright in the warm light, and the rest of the refuge lights up after, content.",
+		"material": "lantern_amber", "count": 3, "coins": 224,
+	},
+	"bram_onward_orrin_seventh": {
+		"giver": "underroot-bram", "target": "underroot-orrin",
+		"after": "bram_onward_waystation_sixth",
+		"name": "A Steady Step for Orrin, Seventh Ask",
+		"ask": "One home along the seams: tell Orrin the step below the highest lantern is dressed flat at last, so the lighting order never asks for a balancing act. Stone should hold still so light can move.",
+		"remind": "Orrin lights the refuge lanterns in the same order every evening. A flat step below the highest lantern, whenever you pass.",
+		"target_line": "Bram flattened my balancing step? Then the order stays graceful. Tell Bram the highest lantern burns steadier for it, and so do I.",
+		"done": "The flat step holds firm under the highest lantern, and the whole lighting order glows in sequence, warm and unhurried, every evening.",
+		"material": "mist", "count": 3, "coins": 225,
 	},
 }
 
