@@ -126,6 +126,8 @@ var pending_party_invite_expires_at := 0.0
 var party_member_count := 0
 var party_members: Array = [] # last party_state roster (id/name/online); /kick + /promote resolve away members from here
 var party_leader_id := ""
+var last_whisper_from_id := "" # /r replies to the last incoming whisper sender
+var last_whisper_from_name := ""
 var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
@@ -545,6 +547,37 @@ func _peer_id_for_name(name: String) -> String:
 			found = str(id)
 	return found
 
+# Split "/w <Name> <message>" by longest known-name prefix, so names with
+# spaces work. Candidates: nearby/chat-seen peers plus online party roster
+# (whispers reach party members at any distance). Returns [id, text] or []
+# when no unique online player matches or the message is empty.
+func _resolve_whisper(rest: String) -> Array:
+	var candidates: Dictionary = {}
+	for id in peer_names.keys():
+		if str(id) != peer_id:
+			candidates[str(id)] = str(peer_names[id])
+	for member in party_members:
+		if member is Dictionary and bool(member.get("online", false)) and str(member.get("id", "")) != peer_id:
+			candidates[str(member.get("id", ""))] = str(member.get("name", ""))
+	var best_id := ""
+	var best_name := ""
+	var ambiguous := false
+	for id in candidates.keys():
+		var pname: String = candidates[id]
+		if pname.is_empty() or rest.length() <= pname.length():
+			continue
+		if rest.substr(0, pname.length()).to_lower() == pname.to_lower() and rest[pname.length()] == " ":
+			if pname.length() > best_name.length():
+				best_id = id
+				best_name = pname
+				ambiguous = false
+			elif pname.length() == best_name.length() and id != best_id:
+				ambiguous = true
+	if best_id.is_empty() or ambiguous:
+		return []
+	var text := rest.substr(best_name.length()).strip_edges()
+	return [best_id, text] if not text.is_empty() else []
+
 func _submit_chat(channel: String, message: String) -> void:
 	if message == "/field":
 		if living_enabled:
@@ -598,6 +631,21 @@ func _submit_chat(channel: String, message: String) -> void:
 			progression_ui.toggle_ledger()
 		else:
 			chat_ui.show_notice("Shared inventory is not loaded yet.")
+		return
+	if message.begins_with("/w ") or message.begins_with("/whisper "):
+		var rest := message.trim_prefix("/whisper " if message.begins_with("/whisper ") else "/w ").strip_edges()
+		var resolved := _resolve_whisper(rest)
+		if resolved.is_empty():
+			chat_ui.show_notice("Whisper not sent — use /w Name message, with a player who is online in the shared world")
+			return
+		_send({"type":"chat","channel":"whisper","target_id":resolved[0],"text":resolved[1]})
+		return
+	if message.begins_with("/r "):
+		var reply := message.trim_prefix("/r ").strip_edges()
+		if last_whisper_from_id.is_empty() or reply.is_empty():
+			chat_ui.show_notice("No whisper to reply to yet — use /w Name message")
+			return
+		_send({"type":"chat","channel":"whisper","target_id":last_whisper_from_id,"text":reply})
 		return
 	if message.begins_with("/invite "):
 		var target_id := _peer_id_for_name(message.trim_prefix("/invite ").strip_edges())
@@ -785,7 +833,7 @@ func _attach_chat() -> void:
 	add_child(chat_ui)
 	chat_ui.submitted.connect(_submit_chat)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /invite Name, /accept, /leave, /mute Name, /report Name spam")
+	chat_ui.show_notice("Commands: /w Name message, /r message, /invite Name, /accept, /leave, /mute Name, /report Name spam")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1484,9 +1532,21 @@ func _receive(data: Dictionary) -> void:
 					if chat is Dictionary:
 						chat_ui.add_message(str(chat.get("name", "")), str(chat.get("text", "")), str(chat.get("channel", "world")))
 		"chat":
-			peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
-			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), str(data.get("channel", "world")))
+			if str(data.get("channel", "")) == "whisper":
+				if str(data.get("id", "")) == peer_id:
+					# Own echo: label with the recipient so the thread reads clearly.
+					if chat_ui != null and is_instance_valid(chat_ui):
+						chat_ui.add_message("→ " + str(data.get("target_name", "Adventurer")), str(data.get("text", "")), "whisper")
+				else:
+					peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
+					last_whisper_from_id = str(data.get("id", ""))
+					last_whisper_from_name = str(data.get("name", ""))
+					if chat_ui != null and is_instance_valid(chat_ui):
+						chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), "whisper")
+			else:
+				peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
+				if chat_ui != null and is_instance_valid(chat_ui):
+					chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), str(data.get("channel", "world")))
 		"player_join":
 			if data.get("player") is Dictionary:
 				_presence(data.player)
@@ -1546,8 +1606,8 @@ func _receive(data: Dictionary) -> void:
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
-				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required"]):
-					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat"}.get(code, "Message not sent: " + code))
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable"]):
+					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now"}.get(code, "Message not sent: " + code))
 				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable"]:
 					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member"}[code])
 				else:

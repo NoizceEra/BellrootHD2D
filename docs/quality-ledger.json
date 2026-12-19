@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45792,
   "kit_avg_tris_max": 907,
   "kit_glb_count_min": 701,
-  "smoke_file_count_min": 462,
+  "smoke_file_count_min": 463,
   "total_glb_count_min": 1258
  },
  "budgets": {
@@ -502,6 +502,13 @@
    "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then Ch IV story ~62%, then systems",
    "metrics": "ratchet holds: 701 kit avg 44.7KB/907 tris, 0 colour, 1258 GLBs, 462 smoke files",
    "wave": "dev/ch3-lebellia-depth-w4 (general wave 4 slice A)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "MMORPG whisper channel (weakest tracked area ~26%): private 1:1 /w + /r in shared world, target-only delivery, mute/block silently respected (never signalled), offline/self refused without spending cooldown, shared chat cooldown + per-recipient dedupe, never in chat history. Locked by multiplayer/server/test/world_whisper.test.js (4 tests) + tools/whisper_chat_smoke.gd (18/0); smoke floor 462->463 (=actual after rebase over #329).",
+   "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared (improved this wave), then systems",
+   "metrics": "ratchet holds on origin/main 3222b47c, 463 smoke files, 701 kit avg 44.7KB/907 tris, 1258 GLBs, colour 0",
+   "wave": "mp/whisper-channel (general wave 4 slice B)"
   }
  ],
  "main_at_seed": "cba07ca",

@@ -1,5 +1,5 @@
 "use strict";
-// World/nearby/party chat with recipient-side moderation: each peer carries
+// World/nearby/party/whisper chat with recipient-side moderation: each peer carries
 // directional blockedAccounts/mutedAccounts sets (accounts THIS peer blocked
 // or muted, loaded from durable social records at join and refreshed after
 // block/unblock/mute actions). A one-way block stops the blocker receiving
@@ -8,7 +8,7 @@
 // guest fallback. Reports are still limited in-memory only; no durable
 // moderation evidence or moderation dashboard yet.
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
-const CHANNELS=new Set(["world","nearby","party"]);
+const CHANNELS=new Set(["world","nearby","party","whisper"]);
 const REASONS=new Set(["spam","harassment","abuse","other"]);
 const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
 function sanitizeMessage(input){
@@ -61,15 +61,36 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   const content=sanitizeMessage(msg.text),channel=msg.channel;
   if(!CHANNELS.has(channel)||!content){send(ws,{type:"error",code:"invalid_chat"});return true}
   if(channel==="party" && !peer.partyId){send(ws,{type:"error",code:"party_required"});return true}
+  // Whisper is a private 1:1 line to an online peer (msg.target_id). An
+  // offline/unknown/self target is refused before the cooldown is spent,
+  // exactly like party_required. A target who muted/blocked the sender is
+  // NOT signalled (see header): the sender still gets their own echo below
+  // and the recipient simply never receives it.
+  let whisperTarget=null,whisperWs=null;
+  if(channel==="whisper"){
+   if(typeof msg.target_id!=="string"||msg.target_id===peer.id){send(ws,{type:"error",code:"whisper_unavailable"});return true}
+   for(const [otherWs,other]of peers)if(other.joined&&other.id===msg.target_id){whisperWs=otherWs;whisperTarget=other;break}
+   if(!whisperTarget||!canReceive(whisperTarget)){send(ws,{type:"error",code:"whisper_unavailable"});return true}
+  }
   const now=clock();
   // Identical repeat in the same channel inside the dedupe window is
   // suppressed before the cooldown check so the sender gets the clearer
-  // notice; it updates neither timestamp (see chat_dedupe.js).
-  if(isDuplicateChat(peer.recentChats,channel,content,now)){send(ws,{type:"error",code:"chat_duplicate"});return true}
+  // notice; it updates neither timestamp (see chat_dedupe.js). Whispers
+  // dedupe per recipient, so the same line to two people stays legal.
+  const dedupeChannel=channel==="whisper"?"whisper:"+msg.target_id:channel;
+  if(isDuplicateChat(peer.recentChats,dedupeChannel,content,now)){send(ws,{type:"error",code:"chat_duplicate"});return true}
   if(now-(peer.lastChatAt||0)<COOLDOWN_MS){send(ws,{type:"error",code:"chat_cooldown"});return true}
   peer.lastChatAt=now;
-  rememberChat(peer.recentChats||=[],channel,content,now);
+  rememberChat(peer.recentChats||=[],dedupeChannel,content,now);
   const event={type:"chat",channel,id:peer.id,name:peer.name,text:content,at:now};
+  if(channel==="whisper"){
+   // Never enters world history; only sender echo + recipient (unless the
+   // recipient muted/blocked the sender, which stays silent both ways).
+   event.target_id=whisperTarget.id;event.target_name=whisperTarget.name;
+   send(ws,event);
+   if(!filtered(whisperTarget,peer))send(whisperWs,event);
+   return true;
+  }
   if(channel==="world"){history.push({event,accountId:peer.accountId||null});if(history.length>HISTORY)history.shift()}
   for(const [otherWs,other]of peers){
    if(!canReceive(other) || filtered(other,peer))continue;
