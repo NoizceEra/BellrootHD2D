@@ -55,3 +55,42 @@ test("party invites dedupe per target and cap at open party slots",()=>{
  assert.equal(lastCode(solo.ws),"party_invites_busy");
  assert.equal(invitesTo(t4.ws).length,0);
 });
+test("dead invites are purged on disconnect/accept and stale partyId recovers",()=>{
+ let now=200000;const events=[],peers=new Map();
+ const mk=id=>{const p={id,name:id.toUpperCase(),joined:true,x:0,z:0},ws={};peers.set(ws,p);return{ws,p}};
+ const a=mk("a"),b=mk("b"),c=mk("c"),d=mk("d");
+ const parties=createWorldParties({peers,send:(ws,msg)=>events.push({ws,msg}),near:()=>true,clock:()=>now});
+ const invitesTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite");
+ // Target disconnects (or switches character) with a pending invite: the
+ // invite dies with them, so after rejoin the inviter is not dedupe-blocked.
+ parties.handle(a.ws,a.p,{type:"party_invite",target_id:"b"});
+ assert.equal(invitesTo(b.ws).length,1);
+ parties.onDisconnect(b.ws,b.p);
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"b"});
+ assert.equal(invitesTo(b.ws).length,2);
+ // A competing invite to the same target is purged when they accept one:
+ // after they leave, the other inviter can invite again immediately
+ // instead of waiting out the dead invite's TTL.
+ parties.handle(c.ws,c.p,{type:"party_invite",target_id:"b"});
+ parties.handle(b.ws,b.p,{type:"party_accept",invite_id:invitesTo(b.ws)[1].msg.invite_id});
+ assert.equal(a.p.partyId,b.p.partyId);
+ parties.handle(b.ws,b.p,{type:"party_leave"});
+ now+=3000;parties.handle(c.ws,c.p,{type:"party_invite",target_id:"b"});
+ assert.equal(invitesTo(b.ws).length,4);
+ // Source disconnect frees its open-slot invite budget at once.
+ const solo=mk("s"),t1=mk("t1"),t2=mk("t2"),t3=mk("t3");
+ for(const t of [t1,t2,t3]){now+=3000;parties.handle(solo.ws,solo.p,{type:"party_invite",target_id:t.p.id})}
+ parties.onDisconnect(solo.ws,solo.p);
+ now+=3000;parties.handle(solo.ws,solo.p,{type:"party_invite",target_id:"d"});
+ assert.equal(invitesTo(d.ws).length,1);
+ // Stale partyId (no live party) does not wedge invite/leave/accept.
+ d.p.partyId="gone";
+ parties.handle(d.ws,d.p,{type:"party_leave"});
+ assert.equal(d.p.partyId,null);
+ assert(events.some(e=>e.ws===d.ws&&e.msg.type==="party_left"));
+ d.p.partyId="gone";
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"d"});
+ const inv=invitesTo(d.ws).at(-1).msg;
+ parties.handle(d.ws,d.p,{type:"party_accept",invite_id:inv.invite_id});
+ assert.equal(a.p.partyId,d.p.partyId);
+});

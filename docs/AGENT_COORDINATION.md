@@ -775,3 +775,18 @@ would need progression-path hook; not this slice). No schema migration.
 Next multiplayer: other-calling commissions (needs design spec first —
 who supplies materials/coins, who receives output, recipe-known gate,
 escrow) / landmark material hints; two-browser after Vercel quota.
+
+## Multiplayer party-invite lifecycle 2026-12-19 (mp/party-chat-hardening)
+Ember-cover slice. Dead party invites no longer hold anti-spam slots:
+pending invites touching a peer are purged on disconnect/character-switch
+and when that peer accepts another invite (competing invites die at once,
+not at TTL); a stale partyId naming no live party self-heals on
+invite/accept/leave instead of wedging the peer. Client stores the
+server invite expires_at, refuses a lapsed /accept locally with a clear
+notice, and party error codes (full/cooldown/busy/invalid/unavailable)
+surface as friendly chat notices. No protocol or save change. Node
+party+proximity 9/0 (25/0 with chat+m32 social), party_invite_smoke 9/0,
+check-only clean, ratchet holds (smoke files 441). Pre-existing:
+m32_social_ui_smoke fails "friend and guild rows" on clean main too.
+Next multiplayer: silent-toast follow-ups done (#291); two-browser
+after Vercel quota.

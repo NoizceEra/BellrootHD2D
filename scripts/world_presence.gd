@@ -122,6 +122,7 @@ var bell_state: Dictionary = {}
 var encounter_state: Dictionary = {}
 var peer_names: Dictionary = {}
 var pending_party_invite := ""
+var pending_party_invite_expires_at := 0.0
 var party_member_count := 0
 var server_input_mode := false
 var input_sequence := 0
@@ -607,8 +608,16 @@ func _submit_chat(channel: String, message: String) -> void:
 		if pending_party_invite.is_empty():
 			chat_ui.show_notice("No pending party invitation")
 			return
+		# Server invites live 30s; don't spend a round-trip (and a confusing
+		# generic error) accepting one that has already lapsed.
+		if pending_party_invite_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_party_invite_expires_at:
+			pending_party_invite = ""
+			pending_party_invite_expires_at = 0.0
+			chat_ui.show_notice("That party invitation has expired")
+			return
 		_send({"type":"party_accept","invite_id":pending_party_invite})
 		pending_party_invite = ""
+		pending_party_invite_expires_at = 0.0
 		return
 	if message == "/leave":
 		_send({"type":"party_leave"})
@@ -779,6 +788,7 @@ func _clear() -> void:
 	peers.clear()
 	peer_names.clear()
 	pending_party_invite = ""
+	pending_party_invite_expires_at = 0.0
 	party_member_count = 0
 	encounter_state.clear()
 	living_enabled=false
@@ -1384,6 +1394,7 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.add_message(str(encounter_state.get("name", "Grove Sentinel")), "%s struck for %d damage%s" % [str(data.get("source_name", "Adventurer")), int(data.get("damage", 0)), " — defeated!" if bool(data.get("defeated", false)) else ""], "event")
 		"party_invite":
 			pending_party_invite = str(data.get("invite_id", ""))
+			pending_party_invite_expires_at = float(data.get("expires_at", 0.0))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("%s invited you to a party. Type /accept." % str(data.get("name", "Adventurer")))
 		"party_invite_sent":
@@ -1479,6 +1490,8 @@ func _receive(data: Dictionary) -> void:
 					_warn("Shared reward could not be saved. No reward was granted.")
 				elif chat_ui != null and is_instance_valid(chat_ui) and code.begins_with("chat_"):
 					chat_ui.show_notice("Message not sent: " + code)
+				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite"]:
+					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid"}[code])
 				else:
 					_warn("Shared world: " + code)
 
