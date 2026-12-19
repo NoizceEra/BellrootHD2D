@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45792,
   "kit_avg_tris_max": 907,
   "kit_glb_count_min": 701,
-  "smoke_file_count_min": 466,
+  "smoke_file_count_min": 467,
   "total_glb_count_min": 1258
  },
  "budgets": {
@@ -537,6 +537,13 @@
    "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared ~28%/120%, placement 100%",
    "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 466 smoke files, ratchet holds",
    "wave": "mp/offline-mail-guild-presence"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Chapter IV Accord/Annex/Vault residents (Ch IV ~66%): 9 new neighbours placed in the last three deep areas that had props/shelves/chambers but nobody simply living there, converse->testimony (VOICES 155->164), 9 after-gated errands crossing Accord<->Annex<->Vault, flags.chests ch4ava_ keys only. Locked by tools/ch4_annex_vault_accord_depth_smoke.gd (416/0); smoke floor 466->467.",
+   "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
+   "metrics": "ratchet holds, 467 smoke files, 701 kit avg 44.7KB/907 tris, 1258 GLBs, colour 0",
+   "wave": "dev/ch4-annex-vault-accord-depth (general wave 6 slice A)"
   }
  ],
  "main_at_seed": "cba07ca",
