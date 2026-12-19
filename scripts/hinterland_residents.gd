@@ -126,7 +126,114 @@ const VOICES := {
  "shellsong_vault": "hinterland-tallow",
  "tideglass_lodge": "hinterland-mallow",
 }
+## Second asks (wave 11, Chapter II Inner Roads depth): each
+## hinterland resident — the Willowmere marsh trio, the Cloudgrove
+## sky trio and the woodland trio — now carries one more kindness
+## onward once their first request is complete AND their oral
+## history has been heard. The ring crosses woodland -> sky ->
+## marsh so no pairing repeats a first errand and every resident
+## is visited exactly once. State lives only in flags.chests
+## string keys (ch2hr_ask_/ch2hr_met_/ch2hr_done_ + giver room):
+## no new save fields, no schema change, old saves load untouched.
+## Cozy errands only; Chorlings come and go as they please and
+## nothing here settles an old mystery.
+const SECOND := {
+ "bramble_cabin": {
+  "target": "aether_windhouse",
+  "title": "A Tally Line for the Windhouse",
+  "ask": "You heard my tally's promise, so carry one line onward: tell Cirrus at the Aether Windhouse that this spring's first line reads 'the road home stayed open', and ask whether the returning wind agrees.",
+  "remind": "Cirrus keeps the Aether Windhouse above Cloudgrove. One tally line for the returning wind, whenever your road climbs.",
+  "target_line": "Alder's line reached the windhouse? Then write beside it: the wind came back by the other arrow, and both routes stayed open. Tell him the lantern over my door thanks his lamp.",
+  "done": "Two lines now share the tally, neither crossed out, and the cabin lamp burns warm for the next traveler down the rootway.",
+  "material": "wickthread", "count": 2, "coins": 44
+ },
+ "aether_windhouse": {
+  "target": "moonreed_hut",
+  "title": "A Sail Patch for the Reed Door",
+  "ask": "Both arrows kept their routes, so pass the kindness down: ask Nerin at the Moonreed Hut whether a spare sail patch, light as breath, would serve as a curtain for the reed door on bright mornings.",
+  "remind": "Nerin weaves reeds at the Moonreed Hut in the Willowmere marsh. A sail patch for the door curtain, whenever you descend.",
+  "target_line": "Cirrus sends sailcloth to the marsh? Gladly. Two histories in the door, and now a little sky in it too. Tell Cirrus the hut lantern will glow through it kindly.",
+  "done": "The sail patch hangs in Nerin's reed door, catching marsh light like a small patient sail, and the kettle is on for whoever crosses next.",
+  "material": "kite_silk", "count": 2, "coins": 80
+ },
+ "moonreed_hut": {
+  "target": "clover_pavilion",
+  "title": "A Reed Tie for the Empty Tray",
+  "ask": "Both dates are woven in, so one more kindness: ask Pippa at the Clover Pavilion whether a moonreed tie would mark the empty tray kindly, so the missing season knows its place is kept.",
+  "remind": "Pippa tends the seed trays at the Clover Pavilion. A moonreed tie for the empty tray, whenever your road turns homeward.",
+  "target_line": "Nerin's tie for the empty tray? Gladly. Watered soil, a kept place, and neighbours' seeds for company. Tell Nerin the pavilion glows green thanks.",
+  "done": "The reed tie marks the empty tray in the warm dusk light, its place kept without hurry, and Pippa waters the soil anyway.",
+  "material": "wickthread", "count": 3, "coins": 74
+ },
+ "clover_pavilion": {
+  "target": "starweft_lens",
+  "title": "Seeds for the Blank Page",
+  "ask": "The empty season is ours to make, so carry this upward: ask Vesper at the Starweft Lens whether a pinch of pavilion seeds may rest beside the blank last page, for the observer who gardens after watching.",
+  "remind": "Vesper watches the sky from the Starweft Lens. Pavilion seeds beside the blank page, whenever you climb to the lens tower.",
+  "target_line": "Pippa's seeds by my blank page? Gladly. A sky beneath a sky, and now a garden beneath the ledger. Tell her the tower lamp will keep them warm.",
+  "done": "The seeds rest beside the blank page in lamplight, unplanted and unhurried, waiting for whichever observer comes next.",
+  "material": "sky_dew", "count": 2, "coins": 48
+ },
+ "starweft_lens": {
+  "target": "shellsong_vault",
+  "title": "A Star Note for the Shell Archive",
+  "ask": "The blank page stays blank, so pass a filled one onward: ask Tallow at the Shellsong Vault whether one dated star note may shelve beside the undated guest drawing, each keeping the other company.",
+  "remind": "Tallow keeps the Shellsong Vault in the marsh. A dated star note beside the undated drawing, whenever you descend to Willowmere.",
+  "target_line": "Vesper's star note in my archive? Gladly. Dated and undated side by side, in the same careful hand. Tell Vesper the archive lamp thanks the tower.",
+  "done": "The star note shelves beside the guest drawing under warm lamplight, and the shells keep their echoes to themselves, mostly.",
+  "material": "driftglass", "count": 1, "coins": 84
+ },
+ "shellsong_vault": {
+  "target": "oldroot_shrine",
+  "title": "A Shell for the Shrine Shelf",
+  "ask": "The undated journey belongs, so carry its echo inland: ask Sedge at the Oldroot Shrine whether one smooth archive shell may rest on the shrine shelf, beside both calendars, saying nothing either way.",
+  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. One smooth shell for the shelf, whenever your road turns inland.",
+  "target_line": "Tallow's shell for my shelf? Gladly. Both accounts, both banks, and now the marsh's quiet between them. Tell Tallow the shrine lamp approves.",
+  "done": "The shell rests between the two calendars in the shrine's warm light, and Chorlings perch nearby through the quiet hour, free to leave whenever.",
+  "material": "lantern_amber", "count": 2, "coins": 80
+ },
+ "oldroot_shrine": {
+  "target": "nimbus_camp",
+  "title": "A Root Mark for the Travelling Map",
+  "ask": "Both accounts keep their place, so one more kindness skyward: ask Lark at Nimbus Camp whether a small root mark may join the travelling map where the shrine path bends, charted only as far as we can see.",
+  "remind": "Lark charts the sky roads from Nimbus Camp. A root mark for the map's bending path, whenever you climb.",
+  "target_line": "Sedge's root mark on my map? Gladly. Right side up or not, the shrine bend is drawn in warm company now. Tell Sedge the campfire thanks the shrine lamp.",
+  "done": "The root mark joins Lark's map by campfire light, no claim about where the tree ends, and the road home stays drawn kindly.",
+  "material": "mist", "count": 3, "coins": 50
+ },
+ "nimbus_camp": {
+  "target": "tideglass_lodge",
+  "title": "A Journey Line for the Guestbook",
+  "ask": "The map keeps what it can see, so carry one journey down: ask Mallow at the Tideglass Lodge whether the guestbook would take a sky crossing written as a journey, not a year, with the kettle mentioned kindly.",
+  "remind": "Mallow hosts the Tideglass Lodge in the marsh. A sky journey for the guestbook, written as a crossing, whenever you descend.",
+  "target_line": "Lark's crossing in my guestbook? Gladly. Journeys instead of years, and the kettle gets its line. Tell Lark the porch lantern stays lit for the next landing.",
+  "done": "The sky crossing joins the guestbook among the marsh journeys, warm ink and all, and Mallow puts the kettle on for whoever arrives next.",
+  "material": "sky_dew", "count": 2, "coins": 88
+ },
+ "tideglass_lodge": {
+  "target": "bramble_cabin",
+  "title": "A Guestbook Page for the Tally Box",
+  "ask": "Rest here whenever the marsh brings you back — and carry this home: ask Alder at Bramble Cabin whether one guestbook page of crossings may rest in the tally box, a promise for the next traveler, never a debt.",
+  "remind": "Alder keeps Bramble Cabin and his grandfather's seed tally. A page of crossings for the tally box, whenever your road turns homeward.",
+  "target_line": "Mallow's crossings in my tally box? Gladly. Journeys beside seeds, and Chorlings will hide jokes among both. Tell Mallow the cabin lamp thanks the porch lantern.",
+  "done": "The guestbook page rests in the tally box under warm lamplight, crossings and seeds together, and the road home stays easy to find.",
+  "material": "mist", "count": 3, "coins": 76
+ }
+}
 static func voice_id(id:String)->String:return VOICES.get(id,"")
+static func second_ask(id:String)->String:return "ch2hr_ask_"+id
+static func second_met(id:String)->String:return "ch2hr_met_"+id
+static func second_done(id:String)->String:return "ch2hr_done_"+id
+## Chain-gated: locked until the giver's first request is complete
+## and their oral history has been heard.
+static func second_state(flags:Dictionary,id:String)->String:
+	if not SECOND.has(id):return ""
+	if second_done(id) in flags.chests:return "complete"
+	if second_ask(id) in flags.chests:
+		return "ready" if second_met(id) in flags.chests else "seeking"
+	if state(flags,id)!="complete":return "locked"
+	if not voice_id(id) in flags.get("testimonies",[]):return "locked"
+	return "offer"
 static func spot(centre:Vector3)->Vector3:
 	return centre+Vector3(-3.55,0,2.65)
 static func accepted(id:String)->String:return "hinterland_request_"+id
@@ -152,6 +259,17 @@ static func converse(game:Node,id:String)->bool:
 	if is_instance_valid(presence) and (presence.connected or presence.connecting or presence.home_active()):
 		game._deny("Local requests are available in solo play.")
 		return true
+	# A second ask carried to this resident lands first, whatever
+	# stage their own requests are at; the next talk resumes those.
+	for giver in SECOND:
+		if SECOND[giver].target==id and second_state(game.flags,giver)=="seeking":
+			game.flags.chests.append(second_met(giver))
+			if not game.save_game():
+				game.flags.chests.erase(second_met(giver))
+				game._deny("The kindness could not be saved.")
+				return true
+			game.say(r.name+": "+SECOND[giver].target_line)
+			return true
 	if current=="complete":
 		var voice:String=voice_id(id)
 		if voice!="" and not voice in game.flags.get("testimonies",[]):
@@ -159,7 +277,31 @@ static func converse(game:Node,id:String)->bool:
 			if account.size()==2 and game.record_testimony(voice):
 				game.say(r.name+" - "+str(account[0])+": "+str(account[1]))
 				return true
-		game.say(r.name+": "+r.done)
+		var second:Dictionary=SECOND.get(id,{})
+		match second_state(game.flags,id):
+			"offer":
+				game.flags.chests.append(second_ask(id))
+				if not game.save_game():
+					game.flags.chests.erase(second_ask(id))
+					game._deny("The request could not be saved.")
+					return true
+				game.say(r.name+" - "+second.title+": "+second.ask)
+			"seeking":
+				game.say(r.name+": "+second.remind)
+			"ready":
+				var previous2:Dictionary=game.flags.duplicate(true)
+				game.flags.chests.append(second_done(id))
+				Items.add(game.flags,second.material,second.count)
+				game.flags.coins=int(game.flags.get("coins",0))+int(second.coins)
+				if not game.save_game():
+					game.flags=previous2
+					game._deny("The reward could not be saved.")
+					return true
+				game.say(r.name+": "+second.done+" (+"+str(second.count)+" "+Items.ITEMS[second.material].name+", +"+str(second.coins)+" Chimes)")
+			"complete":
+				game.say(r.name+": "+second.done)
+			_:
+				game.say(r.name+": "+r.done)
 		return true
 	if current=="seeking":
 		game.say(r.name+": "+r.ask)
