@@ -158,8 +158,21 @@ early; merge on green (selftest 0 failures); delete merged branches.
   RAW_LOAD_ALLOWLIST empty, any new raw load fails the audit;
   raw_load_resource_smoke 39/0, underroot_journey 391/0. No raw
   filesystem asset loads remain in scripts/; no gate flips without
-  owner call. Next QA: texture compression for essential payload,
-  C02 web IV-V gate analysis.
+  owner call.
+  Dead payload excluded (2026-12-18 QA): cloudgrove_scholars GLBs
+  (2.49 MiB, no loader), scorpion/treant/yeti sheets (0.40, no kind
+  ids), turtle festival/rain sheets (0.23, missed owl twins) =
+  3.12 MiB out of the web bundle; DEAD_EXCLUDED in
+  export_filter_audit fails if an exclusion drops or a token
+  reappears in scripts/ (32/32 tests). Shipped now 1411 PNG /
+  956 GLB. NOT excluded: art/underroot 4.07 MiB (web-gated Ch IV-V;
+  C02 flip is owner call, needs it shipped) and 5 unplaced kits
+  3.42 MiB (placement queue; exclusion risks silent vanish).
+  C02 gate analysis 2026-12-18: Ch IV-V triple-locked native-QA
+  (routes/plains web bans + charter preview + save-strip); smallest
+  safe next slice = single campaign_enabled() policy predicate,
+  zero behavior change, flip stays one owner line.
+  Next QA: campaign_enabled() predicate / texture compression.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)

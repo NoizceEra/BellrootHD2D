@@ -79,6 +79,15 @@ behaviour hid two things (measured 2026-12-18):
     shrink-only census guard: any new raw load anywhere in
     scripts/ fails, so the count cannot climb back above the
     C02 gate.
+  * 3.12 MiB of dead payload with no loader at all (audit
+    2026-12-18): art/cloudgrove_scholars GLBs (folder literal in
+    no script/content), scorpion/treant/yeti enemy sheets (no
+    kind ids), turtle festival/rain hero sheets (missed twins of
+    the excluded owl ones). Now excluded; DEAD_EXCLUDED below
+    fails if an exclusion drops or a token reappears in scripts/
+    (art live again). Not excluded: art/underroot (4.07 MiB,
+    web-gated Ch IV-V -- a C02 owner flip needs it shipped) and
+    5 unplaced model kits (3.42 MiB, placement queue).
 
 This is a source-side estimate only (pre-import-conversion bytes); the
 shipped payload gate remains tools/m25_package_audit.py.
@@ -120,6 +129,29 @@ ESSENTIAL_VFX = (
 # Fixing a site must lower/remove its entry in the same change; adding
 # a raw load anywhere fails. tools/ smokes are dev-only, not censused.
 RAW_LOAD_ALLOWLIST = {}
+
+
+# Dead payload excluded from the Web preset (audit 2026-12-18): each
+# entry is (exclude pattern, token that must stay absent from scripts/).
+# cloudgrove_scholars GLBs have no loader anywhere (folder literal
+# exists in no script/content); scorpion/treant/yeti enemy sheets have
+# no enemy kind ids; the turtle festival/rain sheets are the missed
+# twins of the already-excluded owl festival/rain sheets. Together
+# 3.12 MiB of source that shipped under all_resources. If a token
+# appears in scripts/, the art is live again: remove the exclusion and
+# this entry together, or web loads nothing. Deliberately NOT here:
+# art/underroot (web-gated Ch IV-V, C02 owner flip would need it back)
+# and the 5 unplaced model kits (placement lane; excluding risks
+# props silently vanishing when placed).
+DEAD_EXCLUDED = (
+    ("art/cloudgrove_scholars/*", "cloudgrove_scholars"),
+    ("art/enemies/scorpion.png", "scorpion"),
+    ("art/enemies/treant.png", "treant"),
+    ("art/enemies/yeti.png", "yeti"),
+    ("art/heroes/turtle_orra_festival.png", "turtle_orra_festival"),
+    ("art/heroes/turtle_hesh_rain.png", "turtle_hesh_rain"),
+    ("art/heroes/turtle_hesh_festival.png", "turtle_hesh_festival"),
+)
 
 
 # Dirs whose .import sidecars are pinned in git (see module docstring).
@@ -419,8 +451,28 @@ def audit(root: Path = ROOT) -> dict:
                 f"but only {found} raw load(s) remain; lower/remove "
                 "the entry so the census ratchets down")
 
+    # --- dead payload: exclusions present, art still unreferenced ---
+    dead_bytes = 0
+    for pattern, token in DEAD_EXCLUDED:
+        if pattern not in exclude:
+            problems.append(
+                f"DEAD_EXCLUDED {pattern} is not in the preset "
+                "exclude_filter; dead payload ships again")
+        if token in scripts:
+            problems.append(
+                f"DEAD_EXCLUDED {pattern}: token {token!r} now appears "
+                "in scripts/; the art is live -- remove the exclusion "
+                "and this entry together")
+        for path in sorted(root.glob(pattern)):
+            if path.is_file() and not path.name.endswith(".import"):
+                dead_bytes += path.stat().st_size
+
     return {
         "problems": problems,
+        "dead_excluded": {
+            "entries": len(DEAD_EXCLUDED),
+            "mib": round(dead_bytes / 1048576, 2),
+        },
         "raw_loads": {
             "files": len(raw_loads),
             "calls": sum(raw_loads.values()),
@@ -503,6 +555,9 @@ def main() -> int:
     print(f"raw loads: {raw['calls']} load_from_file( call(s) in "
           f"{raw['files']} scripts/ files, allowance "
           f"{raw['allowance']} (shrink-only, C02)")
+    dead = result["dead_excluded"]
+    print(f"dead payload: {dead['entries']} exclusions, "
+          f"{dead['mib']} MiB source kept out of the bundle")
     print(f"ambience: {amb['shipped_mib']} MiB shipped, "
           f"{amb['excluded_mib']} MiB excluded, "
           f"{len(amb['dead_shipped'])} dead-but-shipped")
