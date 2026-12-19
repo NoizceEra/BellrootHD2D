@@ -26,6 +26,17 @@ const UNDERROOT_PLANS := {
 		# carries the story kit's same-named post). East port
 		# (16,0) and roads clear.
 		["underroot_brass", "hushbell_lantern_post", 16.8, -4.8, 0.0, 1.2, 0.0],
+		# Underroot batch 2 kit (art/models/underroot_batch2,
+		# docs/UNDERROOT_BATCH2_KIT.md): lean whisper-chain/cabal-hint
+		# dressing spread <=2 per region in the remaining gaps;
+		# roads, ports, authored sites/spawns and prior-kit props
+		# kept clear (placement smoke asserts >=3.2 m from every
+		# other placed row in-region). Colliders on landmarks only
+		# (ear bench, chapter cairn; chalk gate + Chorling arch feet
+		# only, walk-through open, never caged); shared vertex-colour
+		# material, shadow off, 58 m cull, no new lights.
+		["underroot_batch2", "frog_lumen_pond_stones", -15.0, -7.5, 0.1, 1.15, 0.0],
+		["underroot_batch2", "rat_post_root_nook", 15.0, 7.5, -0.1, 1.15, 0.0],
 	],
 	"underroot_refuge": [
 		# South rest stop, clear of the glowcap row (z 8.7) and service paths.
@@ -77,6 +88,7 @@ const UNDERROOT_PLANS := {
 		["rootside_refuge", "preserve_share_choice_table", 5.5, 11.2, 0.0, 1.15, 0.9],
 		["rootside_refuge", "refuge_notice_pegboard_blank", 11.5, 11.2, 0.0, 1.15, 0.8],
 		["rootside_refuge", "chorling_warm_perch_hearth", 16.8, 10.8, 0.0, 1.15, 0.0],
+		["underroot_batch2", "chapter_light_root_cairn", -10.0, -9.5, 0.0, 1.2, 0.8],
 	],
 	"underroot_hushbell": [
 		# Between the north houses (x 4.6 and 13.9, z -7.2); chalk clue south
@@ -90,6 +102,7 @@ const UNDERROOT_PLANS := {
 		["hollow_hand", "chalk_hand_switch_post", -17.6, -6.0, 0.1, 1.2, 0.0],
 		["hollow_hand", "chalk_hand_lamp_unlit", 17.7, -6.5, -0.1, 1.2, 0.0],
 		["hollow_hand", "blank_off_notice_board", -17.3, 6.5, 0.1, 1.15, 0.0],
+		["underroot_batch2", "moss_bell_root_chime", -8.0, -8.5, 0.1, 1.15, 0.0],
 	],
 	"underroot_accord": [
 		# Silt table south-west of the authored accord table (0,5.8), clear of
@@ -106,6 +119,8 @@ const UNDERROOT_PLANS := {
 		# Collider on the lever row only (kit doc).
 		["hollow_hand", "switch_lever_row", -17.0, -7.5, 0.1, 1.15, 0.9],
 		["hollow_hand", "chalk_bucket_tools", 17.6, 7.0, -0.15, 1.1, 0.0],
+		["underroot_batch2", "turtle_silt_rest_stones", -4.5, -8.5, -0.1, 1.15, 0.0],
+		["underroot_batch2", "chalk_hand_root_gate", 5.0, 8.5, 0.0, 1.15, -1.0],
 	],
 	"underroot_lumenwater": [
 		# North-west of the spring (0,-4); pools flank the south crossing.
@@ -142,6 +157,7 @@ const UNDERROOT_PLANS := {
 		# the jar rack (15.5,-9.3), root span (12,-2.5), enemy
 		# spot (14,-4) and east port (16,0).
 		["underroot_brass", "lumenwater_glow_basin", 16.5, -6.5, 0.0, 1.2, 0.9],
+		["underroot_batch2", "glowcap_tea_cart", -16.0, 4.5, 0.1, 1.15, 0.0],
 	],
 	"underroot_archive": [
 		# Shelf west of the machine gallery pillars (x -12..12, z -7); root lift
@@ -162,6 +178,8 @@ const UNDERROOT_PLANS := {
 		# Colliders on both landmarks (kit doc).
 		["hollow_hand", "dark_switch_machine", 17.3, -9.8, -0.1, 1.15, 0.95],
 		["hollow_hand", "hand_hollow_wall_panel", -17.2, 5.5, 0.1, 1.15, 0.95],
+		["underroot_batch2", "salamander_warm_pipe_perch", -16.0, -10.3, 0.0, 1.15, 0.0],
+		["underroot_batch2", "owl_root_letter_stand", 4.5, 8.5, -0.1, 1.15, 0.0],
 	],
 	"underroot_annex": [
 		# West of the index shelves, clear of the western exit port (-16,0).
@@ -172,6 +190,7 @@ const UNDERROOT_PLANS := {
 		# Hollow Hand kit: coiled cable spool (unplugged) SE,
 		# clear of the south shelf row (z 9.2) and east port.
 		["hollow_hand", "coiled_cable_spool", 17.5, 5.5, 0.15, 1.15, 0.9],
+		["underroot_batch2", "ear_ring_listening_bench", 5.0, 7.5, 0.0, 1.15, 0.8],
 	],
 	"underroot_vault": [
 		# Lantern arch in the north chamber between the partition walls
@@ -189,6 +208,8 @@ const UNDERROOT_PLANS := {
 		# clear of the rest shelter (-15,-6) and listen site;
 		# warm lamp lit, never caged, no collider.
 		["hollow_hand", "chorling_open_perch_chalk", -17.0, -9.5, 0.1, 1.15, 0.0],
+		["underroot_batch2", "chorling_root_arch_perch", -16.0, 8.5, 0.1, 1.15, -1.0],
+		["underroot_batch2", "fox_root_trail_marker", 16.0, -8.5, -0.1, 1.15, 0.0],
 	],
 }
 
