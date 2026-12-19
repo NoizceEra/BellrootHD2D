@@ -21,6 +21,8 @@ var create_guild_button:Button
 var block_button:Button
 var ignore_button:Button
 var ignore_enabled:=false
+var lfg_enabled:=false # lfg_v1: Group tab over the /lfg board
+var lfg_state:Dictionary={} # last lfg list packet; empty until first load
 func show_home(data:Dictionary)->void:
 	viewed_home=data.duplicate(true)
 	show_section("homes",false)
@@ -89,7 +91,7 @@ func _ready() -> void:
 	layout.add_child(entry)
 	var tabs:=HBoxContainer.new()
 	layout.add_child(tabs)
-	for id in ["friends","guild","homes"]:
+	for id in ["friends","guild","group","homes"]:
 		var key:String=id
 		var b:=_button(tabs,key.capitalize(),func():show_section(key,false))
 		section_buttons[key]=b
@@ -109,7 +111,7 @@ func _ready() -> void:
 	scroll.add_child(body)
 	var footer := HBoxContainer.new()
 	layout.add_child(footer)
-	_button(footer, "Refresh", func(): requested.emit({"type":"social_get"}))
+	_button(footer, "Refresh", func(): _refresh())
 	_button(footer, "Close", func(): panel.hide())
 	panel.hide()
 	panel.visibility_changed.connect(func():
@@ -187,12 +189,48 @@ func show_panel() -> void:
 	show_section(section)
 
 func show_section(value:String,refresh:bool=true)->void:
-	section=value if value in ["friends","guild","homes"] else "friends"
+	section=value if value in ["friends","guild","group","homes"] else "friends"
 	pending_action.clear()
 	panel.show()
 	scroll.scroll_vertical=0
 	apply_state(state)
-	if refresh:requested.emit({"type":"social_get"})
+	if refresh:_refresh()
+
+func _refresh()->void:
+	if section=="group":
+		if lfg_enabled:requested.emit({"type":"lfg","action":"list"})
+	else:
+		requested.emit({"type":"social_get"})
+
+# Server lfg list/ack packets land here (world_presence forwards them);
+# the panel never invents seekers, it only renders what the board sent.
+func apply_lfg(data:Dictionary)->void:
+	lfg_state=data.duplicate(true)
+	if section=="group":apply_state(state)
+
+func apply_lfg_ack(data:Dictionary)->void:
+	if bool(data.get("listed",false)):
+		lfg_state["self_listed"]=true
+		notice("You are listed as looking for a group for %d minutes." % int(data.get("minutes_left",30)))
+		if bool(data.get("hidden",false)):
+			notice("Listed, but your presence is hidden — others will not see it until you share presence again.")
+	else:
+		lfg_state["self_listed"]=false
+		notice("Your looking-for-group listing is cleared." if bool(data.get("was_listed",false)) else "You were not listed as looking for a group.")
+	if section=="group":apply_state(state)
+
+static func seeker_line(entry:Dictionary)->String:
+	var line:="● "+str(entry.get("name","Adventurer"))
+	var calling:=str(entry.get("class_id","")).replace("_"," ").capitalize()
+	var region:=str(entry.get("region","")).replace("_"," ").capitalize()
+	if not calling.is_empty():line+=" — "+calling
+	if entry.get("level")!=null:line+=" Lv"+str(int(entry.level))
+	if not region.is_empty():line+=" · "+region
+	var note:=str(entry.get("note",""))
+	line+=" — "+(note if not note.is_empty() else "looking for a party")
+	line+=" (%d min left)" % int(entry.get("minutes_left",0))
+	if bool(entry.get("self",false)):line+=" (you)"
+	return line
 
 func notice(value: String) -> void:
 	status.text = value
@@ -206,6 +244,13 @@ func meet_invite(data: Dictionary) -> void:
 func apply_state(data: Dictionary) -> void:
 	state = data.duplicate(true)
 	var previous_scroll:=scroll.scroll_vertical
+	if section=="group":
+		entry.max_length=80
+		entry.placeholder_text="What do you want to run? (optional note)"
+	else:
+		if entry.text.length()>24:entry.text=""
+		entry.max_length=24
+		entry.placeholder_text="Character handle or guild name"
 	add_friend_button.visible=section=="friends"
 	block_button.visible=section=="friends"
 	ignore_button.visible=section=="friends" and ignore_enabled
@@ -264,6 +309,38 @@ func apply_state(data: Dictionary) -> void:
 		for handle_value in blocked_rows:
 			var handle := str(handle_value)
 			_button(body,"Unblock "+handle,func(): _act("unblock",{"handle":handle}))
+	if section=="group":
+		_label("LOOKING FOR GROUP")
+		if not lfg_enabled:
+			_label("Looking for group needs a newer shared-world server — try again after it updates.")
+		else:
+			var self_listed:=bool(lfg_state.get("self_listed",false))
+			_label("You are listed — joining a party or clearing below ends it." if self_listed else "List yourself for 30 minutes; joining a party clears it.")
+			var actions:=_row()
+			_button(actions,"Update listing" if self_listed else "List me",func(): requested.emit({"type":"lfg","action":"set","note":entry.text.strip_edges()}))
+			if self_listed:
+				_button(actions,"Clear listing",func(): requested.emit({"type":"lfg","action":"clear"}))
+			_button(body,"Refresh board",func(): _refresh())
+			if lfg_state.is_empty():
+				_label("Loading the group board…")
+			else:
+				var seekers:Array=lfg_state.get("players",[])
+				if seekers.is_empty():
+					_label("Nobody is looking for a group right now — list yourself above.")
+				else:
+					_label("Seekers (%d):" % int(lfg_state.get("total",seekers.size())))
+					for seeker in seekers:
+						if not seeker is Dictionary:continue
+						_label(seeker_line(seeker))
+						if not bool(seeker.get("self",false)):
+							var seeker_id:=str(seeker.get("id",""))
+							var seeker_name:=str(seeker.get("name",""))
+							var r:=_row()
+							_button(r,"Invite",func(): requested.emit({"type":"party_invite","target_id":seeker_id}))
+							_button(r,"Whisper",func(): requested.emit({"type":"_whisper_arm","handle":seeker_name}))
+					if bool(lfg_state.get("truncated",false)):
+						_label("…and more — filter with /lfg list name-region-or-note in chat.")
+					_label("Invite works when you are nearby; whisper works anywhere.")
 	if section=="homes":
 		var housing:Dictionary=state.get("housing",{})
 		if housing.get("available",false):

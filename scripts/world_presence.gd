@@ -827,6 +827,10 @@ func _submit_chat(channel: String, message: String) -> void:
 			chat_ui.show_notice("Looking for group needs a newer shared-world server — try again after it updates")
 			return
 		var rest := message.trim_prefix("/lfglist" if message.begins_with("/lfglist") else "/lfg").strip_edges()
+		if rest == "panel":
+			if not open_social_section("group"):
+				chat_ui.show_notice("The group board opens once you are in the shared world")
+			return
 		if message.begins_with("/lfglist") or rest.is_empty() or rest == "list" or rest.begins_with("list "):
 			var filter := rest.trim_prefix("list").strip_edges()
 			if filter.length() > 20:
@@ -919,7 +923,10 @@ func social_panel_open()->bool:
 	return is_instance_valid(social_ui) and is_instance_valid(social_ui.panel) and social_ui.panel.visible
 
 func open_social_section(section:String="friends")->bool:
-	if not social_available() or home_active() or housing_pending:
+	# The Group (lfg_v1) tab works for guests too, like /lfg itself;
+	# friends/guild/homes still need verified-account social storage.
+	var group_ok:=section=="group" and connected and joined and lfg_enabled and not awaiting_character and not regional_suspended
+	if (not social_available() and not group_ok) or home_active() or housing_pending:
 		return false
 	_attach_social()
 	social_ui.show_section(section)
@@ -936,6 +943,7 @@ func _attach_social() -> void:
 	social_ui.housing_enabled=housing_enabled
 	social_ui.ignore_enabled=ignore_enabled
 	social_ui.guild_hall_enabled=guild_hall_enabled
+	social_ui.lfg_enabled=lfg_enabled
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
 		if packet.get("type","") == "_whisper_arm":
@@ -979,7 +987,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1299,6 +1307,7 @@ func _receive(data: Dictionary) -> void:
 			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
 			who_enabled = "who_v1" in data.get("features", [])
 			lfg_enabled = "lfg_v1" in data.get("features", [])
+			if social_ui != null and is_instance_valid(social_ui):social_ui.lfg_enabled=lfg_enabled
 			ready_check_enabled = "ready_check_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
@@ -1835,7 +1844,9 @@ func _receive(data: Dictionary) -> void:
 			for entry in seekers:
 				if entry is Dictionary and str(entry.get("id", "")) != peer_id:
 					lfg_names[str(entry.get("id", ""))] = str(entry.get("name", ""))
+			if social_ui != null and is_instance_valid(social_ui):social_ui.apply_lfg(data)
 		"lfg_ack":
+			if social_ui != null and is_instance_valid(social_ui):social_ui.apply_lfg_ack(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if bool(data.get("listed", false)):
 					var note := str(data.get("note", ""))
@@ -1934,7 +1945,11 @@ func _receive(data: Dictionary) -> void:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy"]):
-					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while"}.get(code, "Message not sent: " + code))
+					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while"}.get(code, "That message could not be sent")
+					chat_ui.show_notice(friendly)
+					if code.begins_with("lfg") or code == "invalid_lfg":
+						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
+							social_ui.notice(friendly)
 				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown"]:
 					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check"}[code])
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):

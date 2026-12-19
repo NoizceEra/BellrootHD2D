@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 45080,
   "kit_avg_tris_max": 894,
   "kit_glb_count_min": 749,
-  "smoke_file_count_min": 492,
+  "smoke_file_count_min": 493,
   "total_glb_count_min": 1306
  },
  "budgets": {
@@ -635,6 +635,13 @@
    "lowest_dimension": "draw calls (orchard 816/roots 1041 vs 400 desktop budget), then texture memory, then systems",
    "metrics": "ratchet holds, 749 kit avg 44.0KB/894 tris, 1306 GLBs, 492 smokes, colour 0, placement 100%",
    "wave": "qa/cover-ledger-0415 (Ember cover placement+QA)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "MP LFG panel: Group tab in social panel over lfg_v1 (browse seekers, list/update/clear self with note, invite/whisper buttons, guest access, /lfg panel + HUD Group entry, friendly panel errors). lfg_panel_smoke 24/0, lfg_smoke 28/0, m32 social UI pass, friends_ignore 31/0, node social regressions 38/38.",
+   "lowest_dimension": "draw calls, then texture memory, then systems",
+   "metrics": "ratchet holds, colour 0, smoke files 493 (floor 492->493)",
+   "wave": "mp/lfg-panel-w13 (general wave 13 slice B)"
   }
  ],
  "main_at_seed": "cba07ca",

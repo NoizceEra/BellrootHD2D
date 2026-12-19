@@ -1282,9 +1282,9 @@ func nav_bar(parent: Node, current: String) -> void:
 		var social:=HBoxContainer.new()
 		social.add_theme_constant_override("separation",5)
 		parent.add_child(social)
-		for id in ["friends","guild","chat"]:
+		for id in ["friends","guild","group","chat"]:
 			var target:String=id
-			_nav_button(social,id.capitalize(),func():open_menu(target),false,88.0)
+			_nav_button(social,id.capitalize(),func():open_menu(target),false,80.0)
 
 func close_menu_pages() -> void:
 	if skill_panel.visible:
@@ -1295,7 +1295,7 @@ func close_menu_pages() -> void:
 func open_menu(id: String) -> void:
 	if not game.started or pause_menu.visible:
 		return
-	if id in ["friends","guild","chat"]:
+	if id in ["friends","guild","group","chat"]:
 		var presence:Node=game.shared_presence
 		if not is_instance_valid(presence) or not presence.connected or not presence.joined:
 			toast("Join the shared world to use social features.")
@@ -1308,7 +1308,11 @@ func open_menu(id: String) -> void:
 			presence.close_social_panel()
 			presence.chat_ui.show_panel()
 			return
-		if not presence.social_available():
+		if id=="group":
+			if not presence.lfg_enabled:
+				toast("Looking for group needs a newer shared-world server.")
+				return
+		elif not presence.social_available():
 			toast("Friends and guilds require enabled verified-account storage.")
 			return
 		close_menu_pages()
