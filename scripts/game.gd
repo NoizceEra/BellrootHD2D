@@ -1009,7 +1009,15 @@ func plains_civic_interact()->bool:
 			hud.toast("Rested at the road hearth")
 		"archive":
 			hud.show_dialog("Route Archive",preload("res://scripts/underroot/plains_settlement.gd").archive(flags))
-		_:hud.show_dialog(action.name,action.speech)
+		_:
+			var speech:String=action.speech
+			var voice:String=action.get("voice","")
+			if voice!="":
+				var account:Array=Lore.voice(voice)
+				if account.size()==2:
+					speech+="\n\n"+str(account[0])+": "+str(account[1])
+					record_testimony(voice)
+			hud.show_dialog(action.name,speech)
 	return true
 
 func plains_interact()->bool:

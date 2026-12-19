@@ -37,14 +37,19 @@ class AudioMock:
 class Travel:
 	var game:Node
 	func _move(pos:Vector3)->void:game.player.position=pos
+class PlayerMock:
+	extends Node3D
+	var class_id:=""
+	var build_data:Dictionary={}
+	func build()->Dictionary:return build_data
 class Game:
 	extends Node
-	var player:=Node3D.new()
+	var player:=PlayerMock.new()
 	var world:=World.new()
 	var shared_presence:Node
 	var dungeon:=Travel.new()
 	var sfx:=AudioMock.new()
-	var flags:Dictionary={"chests":[],"bag":{}}
+	var flags:Dictionary={"chests":[],"bag":{},"testimonies":[]}
 	var save_ok:=true
 	var fight:=false
 	var spoken:=""
@@ -54,6 +59,9 @@ class Game:
 	func save_game()->bool:return save_ok
 	func _deny(message:String)->bool:spoken=message;return false
 	func say(message:String)->void:spoken=message
+	func record_testimony(id:String)->bool:
+		if id in flags.testimonies:return false
+		flags.testimonies.append(id);return true
 	func frogs()->Array:return []
 var passed:=0
 var failed:=0
@@ -69,7 +77,7 @@ func run()->void:
 	check(Residents.RESIDENTS.size()==9,"nine residents")
 	for id in Residents.RESIDENTS:
 		var r:Dictionary=Residents.RESIDENTS[id]
-		game.flags={"chests":[],"bag":{},"coins":0}
+		game.flags={"chests":[],"bag":{},"coins":0,"testimonies":[]}
 		check(R.LIST.has(r.target) and R.INSCRIPTIONS.has(r.target),"actual target")
 		check(I.ITEMS.has(r.material),"real reward item")
 		var pos:=Residents.spot(R.centre(id))
@@ -105,7 +113,7 @@ func run()->void:
 		sprite.tick(1000,true)
 		check(sprite.texture==sprite.frames[0],"reduced motion")
 		room.free()
-		game.flags={"chests":[Residents.record(r.target)],"bag":{},"coins":0}
+		game.flags={"chests":[Residents.record(r.target)],"bag":{},"coins":0,"testimonies":[]}
 		check(R.interact(game) and Residents.state(game.flags,id)=="ready","prior curiosity respected")
 		check(R.interact(game) and Residents.state(game.flags,id)=="complete","previously read record rewarded")
 	game.queue_free()
