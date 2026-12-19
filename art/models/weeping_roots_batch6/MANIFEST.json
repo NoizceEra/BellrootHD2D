@@ -1,0 +1,259 @@
+{
+  "kit": "weeping_roots_batch6",
+  "generator": "tools/build_weeping_roots_batch6.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "frog_puddle_chorus_log",
+      "tris": 678,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.41,
+        1.07,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 71404,
+      "description": "Frog puddle chorus log: round frog on a mossy fallen log by a puddle in the rain, whisper chain first voice, lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "owl_root_roost_ladder",
+      "tris": 650,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.454,
+        2.66,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        0.0,
+        -0.95
+      ],
+      "bytes": 68068,
+      "description": "Owl root roost ladder: round owl on a root roost bar over a ladder and crate of blank notes, whisper chain night watch, lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "salamander_warm_root_slab",
+      "tris": 760,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.534,
+        0.83,
+        2.05
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -1.1
+      ],
+      "bytes": 80088,
+      "description": "Salamander warm root slab: orange salamander stretched on a flat warm stone slab under old root arcs, whisper chain warm link, lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "fox_fern_letter_hollow",
+      "tris": 592,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.491,
+        1.253,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 60492,
+      "description": "Fox fern letter hollow: round fox with a blank letter at a fern-shaded hollow stump, whisper chain runner, lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "rat_rain_post_bench",
+      "tris": 658,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.44,
+        1.08,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 67320,
+      "description": "Rat rain post bench: little rat resting on a bench beside a post sack of blank letters and a rain-chain drip basin, whisper chain carrier, lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "turtle_moss_herb_spiral",
+      "tris": 754,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.563,
+        1.019,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 77848,
+      "description": "Turtle moss herb spiral: turtle ambling past a spiral of mossy herb stones, whisper chain steady link, lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "moss_bell_rain_steps",
+      "tris": 826,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.564,
+        1.95,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 81440,
+      "description": "Moss bell rain steps: three moss-wrapped quiet bells over stone steps with rain chains between (Quiet Chorus), lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "chalk_hand_root_cairn",
+      "tris": 520,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.353,
+        1.78,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        0.0,
+        -0.95
+      ],
+      "bytes": 50656,
+      "description": "Chalk hand root cairn: upright root-wrapped cairn stone bearing one chalk hand (Hollow Hand mark), moss cap, lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "ring_of_ears_drip_well",
+      "tris": 766,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.534,
+        1.8,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 70964,
+      "description": "Ring-of-ears drip well: round well with a standing seal ring of eight small ears and a rain chain dripping into its blank centre (Court of Listeners mark only), lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "chorling_rain_song_ring",
+      "tris": 632,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.336,
+        2.322,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.145,
+        0.0,
+        -0.95
+      ],
+      "bytes": 62904,
+      "description": "Chorling rain song ring: open teal rain ring on a broad stump with cushion and warm song-light resting in it (never caged, no door, no bars), lit lantern",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "chapter_light_drip_arch",
+      "tris": 772,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        3.402,
+        1.925,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.701,
+        0.0,
+        -0.95
+      ],
+      "bytes": 74172,
+      "description": "Chapter-light drip arch: walk-under wooden arch with a big lit lantern hanging centre, rain chains at the feet and stepping stones through (chapter ends on a light)",
+      "kit": "weeping_roots_batch6"
+    },
+    {
+      "id": "morel_spore_tea_stand",
+      "tris": 684,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch6Vertex"
+      ],
+      "size_m": [
+        2.483,
+        2.095,
+        2.28
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -1.33
+      ],
+      "bytes": 68008,
+      "description": "Morel spore tea stand: tea counter under a big morel cap canopy with teapot, cups, herb sack and a rain chain dripping into a basin, lit lantern",
+      "kit": "weeping_roots_batch6"
+    }
+  ]
+}
