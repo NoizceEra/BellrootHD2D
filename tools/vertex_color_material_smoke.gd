@@ -101,6 +101,11 @@ func _init() -> void:
 		"res://art/willowmere_deep/deep_barrel.glb",
 		"res://art/sky_isles/sky_garden.glb",
 		"res://art/willowmere_quay/quay_hut.glb",
+		# Environment pack 3 (opt/pack-environment-3): remaining shipped
+		# COLOR_0 dirs, same -vpf packing.
+		"res://art/frontier_polish/cottage_forest.glb",
+		"res://art/inner_environment/field_amber.glb",
+		"res://art/willowmere_marsh/marsh_mirror_pool.glb",
 	]:
 		var scene := load(path) as PackedScene
 		check(scene != null, path + " loads")
