@@ -214,7 +214,7 @@ test("cooking creates tradeable provisions, enforces mastery, consumes inputs an
  const {r,e,a}=await fixture();
  try{
   await r.applyEarnedReward({...a.Moss,mutationId:randomUUID(),items:{root_fibre:10,peal_petal:10,fog_amber:3}});
-  const initial=await e.snapshot(a.Moss);
+  await e.snapshot(a.Moss);const initial=await e.snapshot(a.Moss);
   await assert.rejects(act(e,a.Moss,"craft",{item_id:"pealpetal_tea",mastery:100}),/economy_profession_locked/);
   assert.deepEqual(await e.snapshot(a.Moss),initial);
   const nonce=randomUUID();
@@ -304,7 +304,10 @@ test("tier>=2 recipes are discovered by signature material or owned piece and pe
   await act(e,pip,"buy",{item_id:"root_fibre",quantity:2});
   await act(e,pip,"craft",{item_id:"w_hammer1"});
   await r.applyEarnedReward({...pip,mutationId:randomUUID(),items:{sentinel_leaf:2,driftglass:1}});
-  assert((await e.snapshot(pip)).known_recipes.includes("w_hammer2"));
+  const learnedSnap=await e.snapshot(pip);
+  assert(learnedSnap.known_recipes.includes("w_hammer2"));
+  assert(learnedSnap.learned_recipes.includes("w_hammer2"));
+  assert.deepEqual((await e.snapshot(pip)).learned_recipes,[]);
   const crafted=await act(e,pip,"craft",{item_id:"w_hammer2"},nonce);
   assert.equal(crafted.inventory.w_hammer2,1);assert.equal(crafted.inventory.driftglass,undefined);
   await act(e,pip,"sell",{item_id:"w_hammer2",quantity:1});
@@ -312,7 +315,9 @@ test("tier>=2 recipes are discovered by signature material or owned piece and pe
   assert(after.known_recipes.includes("w_hammer2"));assert.equal(after.inventory.w_hammer2,undefined);
   await act(e,a.Moss,"buy",{item_id:"iron_bloom",quantity:2});
   await act(e,a.Moss,"craft",{item_id:"w_hammer3"});
-  await e.settle(a.Moss,pip,{coins:0,items:{w_hammer3:1}},{coins:1,items:{}},randomUUID());
+  const settled=await e.settle(a.Moss,pip,{coins:0,items:{w_hammer3:1}},{coins:1,items:{}},randomUUID());
+  assert(settled.learned_recipes[pip.characterId].includes("w_hammer3"));
+  assert(!settled.learned_recipes[a.Moss.characterId].includes("w_hammer3"));
   const traded=await e.snapshot(pip);
   assert(traded.known_recipes.includes("w_hammer3"));assert.equal(traded.inventory.vault_shard,undefined);
   assert(!traded.known_recipes.includes("w_hammer4"));
@@ -325,12 +330,29 @@ test("tier>=2 recipes are discovered by signature material or owned piece and pe
   const state=out.at(-1),unknown=state.recipes.find(x=>x.id==="w_hammer4"),knownRecipe=state.recipes.find(x=>x.id==="w_hammer2");
   assert.equal(unknown.known,false);assert.equal(unknown.hint,"fog_amber");assert.equal(unknown.materials,undefined);assert.equal(unknown.available_here,false);
   assert.equal(knownRecipe.known,true);assert.equal(knownRecipe.materials.driftglass,1);
+  assert.deepEqual(state.learned_recipes,[]);
+  const wrenAccount=await r.ensureAccount("https://qa.test","Juniper");
+  const wrenCharacter=await r.createCharacter(wrenAccount,"Juniper","hammer");
+  const wren={accountId:wrenAccount,characterId:wrenCharacter.character_id};
+  await r.applyEarnedReward({...wren,mutationId:randomUUID(),items:{driftglass:1}});
+  const wrenPeer={...wren,id:"Juniper",name:"Juniper",joined:true,economyEnabled:true,mode:"input_v1",progressionCharacterId:wren.characterId,progressionEpoch:0,inst,x:.6,z:1.8};
+  let wrenClock=100000;const wrenCtl=createEconomyController({repository:r,everyone:new Map([["Juniper",wrenPeer]]),send:(_,m)=>out.push(m),clock:()=>wrenClock});
+  await wrenCtl.handle("Juniper",wrenPeer,{type:"economy_get"});
+  assert.deepEqual(out.at(-1).learned_recipes.map(x=>x.id).sort(),["a_heavy2","w_hammer2"]);
+  wrenClock+=1000;await wrenCtl.handle("Juniper",wrenPeer,{type:"economy_get"});
+  assert.deepEqual(out.at(-1).learned_recipes,[]);
+  await r.applyEarnedReward({...pip,mutationId:randomUUID(),items:{fog_amber:1,root_fibre:1}});
+  const sellNonce=randomUUID(),sold=await act(e,pip,"sell",{item_id:"root_fibre",quantity:1},sellNonce);
+  assert(sold.learned_recipes.includes("w_hammer4"));
+  const replay=await act(e,pip,"sell",{item_id:"root_fibre",quantity:1},sellNonce);
+  assert(replay.duplicate&&replay.learned_recipes.includes("w_hammer4"));
+  assert.deepEqual((await e.snapshot(pip)).learned_recipes,[]);
  }finally{await r.close()}
 });
 test("batch crafting scales costs and training atomically, validates quantity fail-closed",async()=>{
  const {r,e,a}=await fixture();
  try{
-  const before=await e.snapshot(a.Moss);
+  await e.snapshot(a.Moss);const before=await e.snapshot(a.Moss);
   for(const quantity of [0,11,1.5,"5",-1])await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer1",quantity}),/economy_invalid_quantity/);
   assert.deepEqual(await e.snapshot(a.Moss),before);
   await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer4",quantity:2}),/economy_recipe_unknown/);
@@ -359,7 +381,7 @@ test("salvage returns half recipe materials per unit, never coins or training, e
  try{
   // Moss (hammer) starts equipped w_hammer2 with one copy: salvage of the
   // equipped-only copy is refused, snapshot unchanged.
-  const start=await e.snapshot(a.Moss);
+  await e.snapshot(a.Moss);const start=await e.snapshot(a.Moss);
   assert.equal(start.equipment.weapon,"w_hammer2");assert.equal(start.inventory.w_hammer2,1);
   await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:1}),/economy_item_equipped/);
   assert.deepEqual(await e.snapshot(a.Moss),start);

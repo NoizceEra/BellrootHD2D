@@ -31,15 +31,18 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
  function broadcast(t){for(const x of t.members){const other=t.members.find(y=>y!==x);send(x.ws,{type:"trade_state",id:t.id,phase:t.phase,revision:t.revision,expires_ms:Math.max(0,t.expires-clock()),partner:other.p.name,can_accept:t.phase==="invite"&&t.members[1]===x,offer:x.offer,other_offer:other.offer,confirmed:x.confirmed,other_confirmed:other.confirmed})}}
  function update(){for(const t of trades.values())if(t.phase!=="settling"&&(t.expires<=clock()||!current(t)))close(t,"Trade expired or participant unavailable. No items reserved.")}
  function disconnect(p){const t=member(p);if(t&&t.phase!=="settling")close(t,"Trade cancelled.")}
- async function snapshot(ws,p){
+ async function snapshot(ws,p,extraLearned=[]){
   const id=identity(p),epoch=p.selectionEpoch||0;
   const state=await economy.snapshot(id),stock=await economy.market(),garden=await atGarden(p);
+  // One signature material teaches every calling's tier server-side; the
+  // toast names only recipes this calling can actually see and craft.
+  const learnedRecipes=[...new Set([...(state.learned_recipes||[]),...extraLearned])].filter(rid=>Object.hasOwn(recipes,rid)&&compatible(state.calling,recipes[rid].output,items[recipes[rid].output].kind)).map(rid=>({id:rid,name:recipes[rid].name}));
   const profile=p.settlementEnabled===true?(garden?"garden":atChimecross(p)?"chimecross":null):null;
   const regional_quotes=profile&&typeof economy.regionalQuotes==="function"?await economy.regionalQuotes(profile):[];
   if(everyone.get(ws)!==p||!same(p,id)||(p.selectionEpoch||0)!==epoch)return;
-  send(ws,{type:"economy_state",...state,...(profile?{regional_quotes}:{}),catalog:Object.values(items).map(i=>i.provision?{...i,provision_bonus:bonusFor(i.id)}:{...i,salvage:salvageYield(i.id),salvage_available_here:!!(recipes[i.id]&&recipes[i.id].profession!=="cooking"&&canCraft(p,recipes[i.id],garden))}),recipes:Object.values(recipes).filter(r=>r.profession==="cooking"||compatible(state.calling,r.output,items[r.output].kind)).map(r=>!state.known_recipes||state.known_recipes.includes(r.id)?{...r,known:true,available_here:canCraft(p,r,garden),...(r.profession==="cooking"?{mastery_met:state.professions.cooking.xp>=r.mastery}:{})}:{id:r.id,name:r.name,output:r.output,known:false,hint:signature(r),available_here:false}),stock,merchant:atMerchant(p),merchant_location:atCity(p,"market")?"Lebellia Bellmarket":atChimecross(p)?"Chimecross Trading Post":"",crafting_location:atCity(p,"artisan")?"Lebellia Artisan Row":atChimecross(p)?"Chimecross Trading Post":garden?"Resting Garden Kitchen":atFenWorkshop(p)?"Fen Masterwork Counter":"",fen_master:fenMaster(p)});
+  send(ws,{type:"economy_state",...state,learned_recipes:learnedRecipes,...(profile?{regional_quotes}:{}),catalog:Object.values(items).map(i=>i.provision?{...i,provision_bonus:bonusFor(i.id)}:{...i,salvage:salvageYield(i.id),salvage_available_here:!!(recipes[i.id]&&recipes[i.id].profession!=="cooking"&&canCraft(p,recipes[i.id],garden))}),recipes:Object.values(recipes).filter(r=>r.profession==="cooking"||compatible(state.calling,r.output,items[r.output].kind)).map(r=>!state.known_recipes||state.known_recipes.includes(r.id)?{...r,known:true,available_here:canCraft(p,r,garden),...(r.profession==="cooking"?{mastery_met:state.professions.cooking.xp>=r.mastery}:{})}:{id:r.id,name:r.name,output:r.output,known:false,hint:signature(r),available_here:false}),stock,merchant:atMerchant(p),merchant_location:atCity(p,"market")?"Lebellia Bellmarket":atChimecross(p)?"Chimecross Trading Post":"",crafting_location:atCity(p,"artisan")?"Lebellia Artisan Row":atChimecross(p)?"Chimecross Trading Post":garden?"Resting Garden Kitchen":atFenWorkshop(p)?"Fen Masterwork Counter":"",fen_master:fenMaster(p)});
  }
- async function refresh(ws,p,id){if(everyone.get(ws)===p&&same(p,id)){await p.inst.progression.onCharacterSelected(ws,p);await snapshot(ws,p)}}
+ async function refresh(ws,p,id,learned=[]){if(everyone.get(ws)===p&&same(p,id)){await p.inst.progression.onCharacterSelected(ws,p);await snapshot(ws,p,learned)}}
  async function handle(ws,p,msg){
   if(!["economy_get","economy_action","trade_open","trade_accept","trade_offer","trade_confirm","trade_cancel"].includes(msg.type))return false;
   if(!economy||!usable(p)){error(ws,"economy_account_required");return true}
@@ -68,8 +71,8 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
      const recipe=typeof msg.item_id==="string"&&Object.hasOwn(recipes,msg.item_id)?recipes[msg.item_id]:null;
      if(recipe&&recipe.profession!=="cooking"&&!canCraft(p,recipe))throw Error(atFenWorkshop(p)?"economy_fen_masterwork_locked":"economy_merchant_out_of_range");
     }
-    const id=identity(p);await economy.mutate(id,msg.action,msg,msg.request_id);
-    await refresh(ws,p,id);send(ws,{type:"economy_notice",notice:"Transaction recorded."});return true;
+    const id=identity(p),result=await economy.mutate(id,msg.action,msg,msg.request_id)||{};
+    await refresh(ws,p,id,result.duplicate?[]:result.learned_recipes||[]);send(ws,{type:"economy_notice",notice:"Transaction recorded."});return true;
    }
    let t=member(p);
    if(msg.type==="trade_open"){
@@ -98,10 +101,10 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
    if(!t.members.every(y=>y.confirmed)){broadcast(t);return true}
    t.phase="settling";broadcast(t);
    const [a,b]=t.members;
-   try{await economy.settle(a.identity,b.identity,a.offer,b.offer,t.id)}
+   let settled;try{settled=await economy.settle(a.identity,b.identity,a.offer,b.offer,t.id)}
    catch(e){close(t,"Trade rejected: "+(String(e.message).startsWith("economy_")?e.message:"storage unavailable"));return true}
    close(t,"Trade completed atomically.");
-   await Promise.allSettled(t.members.map(y=>refresh(y.ws,y.p,y.identity)));return true;
+   await Promise.allSettled(t.members.map(y=>refresh(y.ws,y.p,y.identity,settled.duplicate?[]:settled.learned_recipes?.[y.identity.characterId]||[])));return true;
   }catch(e){error(ws,String(e.message).startsWith("economy_")?e.message:"economy_storage_unavailable")}
   finally{p.economyBusy=false}
   return true;

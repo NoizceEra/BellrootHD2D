@@ -733,3 +733,19 @@ salvage_available_here, Field Satchel Salvage button. Receipt-idempotent,
 no schema migration. Server 328/0/2skip, selftest 609/0, m33 UI smoke
 PASS. Next multiplayer: silent recipe-learning toast / other-calling
 commissions; two-browser after Vercel quota.
+
+## Multiplayer recipe-learned toast 2026-12-19 (ember/multiplayer-recipe-learned-toast-20261219)
+Recipe discovery (#246) was silent: learnDerived persisted learning but
+discarded which recipes were new. Now it returns the newly-inserted ids
+(RETURNING-proven, exactly-once; at-most-once if that packet is lost),
+threaded through snapshot, mutate result (receipt replay suppressed via
+duplicate flag) and trade settle (per-character map, partner's learning
+never leaked). Controller filters to calling-compatible recipes with
+names (one Driftglass teaches all 8 tier-2 server-side, 2 displayable)
+into economy_state.learned_recipes; client HUD toast + chat notice
+"Recipe learned: ... — see Crafting in your Field Satchel." Learning
+still deferred to next economy snapshot/mutation/trade (loot-moment toast
+would need progression-path hook; not this slice). No schema migration.
+Next multiplayer: other-calling commissions (needs design spec first —
+who supplies materials/coins, who receives output, recipe-known gate,
+escrow) / landmark material hints; two-browser after Vercel quota.
