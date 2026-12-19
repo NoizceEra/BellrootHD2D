@@ -56,7 +56,7 @@ func _run() -> void:
 	check(total_written == 24, "all 24 pages written")
 
 	# No mystery terms anywhere in written narration or framing text.
-	var all_text := Book.BLANK_LINE
+	var all_text := Book.BLANK_LINE + " " + Book.COMPLETE_LINE
 	for page in Book.PAGES:
 		all_text += " " + Book.narration(page)
 	for term in ["XII", "Listener", "wall builder", "energy source",
@@ -357,6 +357,41 @@ func _run() -> void:
 	g.hud.dialog_panel.hide()
 	check(g.flags.chests.size() == chest_count_v,
 		"ch5 reread commits nothing")
+
+	# Completion beat: 23/24 read is not complete; reading the last
+	# page in game appends the coda, prompt reports completion, and
+	# rereading keeps the coda without committing anything new.
+	g.flags.chests.erase(Book.read_key("ch5_last_page"))
+	for page in Book.PAGES:
+		if str(page.id) != "ch5_last_page" \
+				and not Book.read_key(str(page.id)) in g.flags.chests:
+			g.flags.chests.append(Book.read_key(str(page.id)))
+	g.flags.chests.append("chimecross_wren_letter_seen")
+	check(Book.read_count(g.flags) == 23, "read_count 23 of 24")
+	check(not Book.all_read(g.flags), "not all read at 23")
+	check(str(Book.next_unread(g.flags).id) == "ch5_last_page",
+		"last page is next unread")
+	check(g.nearby_prompt().contains("23/24 read"),
+		"prompt shows reading progress")
+	g.interact()
+	check(Book.read_count(g.flags) == 24, "read_count 24 of 24")
+	check(Book.all_read(g.flags), "all read after last page")
+	check(g.hud.dialog_label.text.contains(Book.COMPLETE_LINE),
+		"completion coda shown on final page")
+	g.hud.dialog_panel.hide()
+	check(g.nearby_prompt().contains("every page read"),
+		"prompt reports completion")
+	var done_count: int = g.flags.chests.size()
+	g.interact()
+	check(g.hud.dialog_label.text.contains(Book.COMPLETE_LINE),
+		"reread keeps completion coda")
+	g.hud.dialog_panel.hide()
+	check(g.flags.chests.size() == done_count,
+		"completion reread commits nothing")
+	check(Book.read_count({"chests": "broken"}) == 0,
+		"malformed chests count zero")
+	check(not Book.all_read({"chests": []}),
+		"fresh flags not all read")
 
 	# Existing-save safety: no new top-level flags; legacy-shaped
 	# save (no picture keys) loads and the book still works.
