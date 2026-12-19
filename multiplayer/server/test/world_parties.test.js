@@ -264,3 +264,48 @@ test("invite decline frees the anti-spam slot and notifies the inviter",()=>{
  assert.equal(lastCode(t.ws),"invalid_party_invite");
  assert.equal(declinedTo(s.ws).length,0);
 });
+
+test("sitting leader promotes online member; acting leader and away target refused",()=>{
+ let now=1200000;const events=[],peers=new Map();
+ const mk=id=>{const p={id,name:id.toUpperCase(),joined:true,x:0,z:0},ws={};peers.set(ws,p);return{ws,p}};
+ const a=mk("a"),b=mk("b"),c=mk("c"),d=mk("d");
+ const parties=createWorldParties({peers,send:(ws,msg)=>events.push({ws,msg}),near:()=>true,clock:()=>now});
+ const inviteTo=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_invite").at(-1).msg;
+ const lastState=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="party_state").at(-1).msg;
+ const lastCode=ws=>events.filter(ev=>ev.ws===ws&&ev.msg.type==="error").at(-1)?.msg.code;
+ const join=(from,to)=>{now+=3000;parties.handle(from.ws,from.p,{type:"party_invite",target_id:to.p.id});
+  parties.handle(to.ws,to.p,{type:"party_accept",invite_id:inviteTo(to.ws).invite_id})};
+ join(a,b);join(a,c);
+ // Non-leader, self-promote and non-member targets share one refusal.
+ parties.handle(b.ws,b.p,{type:"party_promote",target_id:"b"});
+ assert.equal(lastCode(b.ws),"party_promote_unavailable");
+ parties.handle(a.ws,a.p,{type:"party_promote",target_id:"a"});
+ assert.equal(lastCode(a.ws),"party_promote_unavailable");
+ parties.handle(a.ws,a.p,{type:"party_promote",target_id:"d"});
+ assert.equal(lastCode(a.ws),"party_promote_unavailable");
+ // Outgoing leader's pending invite dies with the handover, not at TTL:
+ // after promotion the new leader can invite the same target at once.
+ now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"d"});
+ const stale=inviteTo(d.ws).invite_id;
+ parties.handle(a.ws,a.p,{type:"party_promote",target_id:"b"});
+ assert.equal(lastState(c.ws).leader,"b");
+ assert.ok(events.some(ev=>ev.ws===a.ws&&ev.msg.type==="party_promote_sent"&&ev.msg.name==="B"));
+ parties.handle(d.ws,d.p,{type:"party_accept",invite_id:stale});
+ assert.equal(lastCode(d.ws),"invalid_party_invite");
+ join(b,d);
+ // Away members cannot be promoted, and an acting leader cannot promote
+ // anyone (no stealing the seat while the leader's grace seat is held).
+ peers.delete(c.ws);parties.onDisconnect(c.ws,c.p);
+ parties.handle(b.ws,b.p,{type:"party_promote",target_id:"c"});
+ assert.equal(lastCode(b.ws),"party_promote_unavailable");
+ peers.delete(b.ws);parties.onDisconnect(b.ws,b.p);
+ assert.equal(lastState(a.ws).leader,"a");
+ parties.handle(a.ws,a.p,{type:"party_promote",target_id:"a"});
+ assert.equal(lastCode(a.ws),"party_promote_unavailable");
+ // Returning leader resumes leadership and can hand it over again.
+ const b2={id:"b",name:"B",joined:true,x:0,z:0},b2ws={};peers.set(b2ws,b2);
+ assert.ok(parties.restore(b2ws,b2));
+ assert.equal(lastState(a.ws).leader,"b");
+ parties.handle(b2ws,b2,{type:"party_promote",target_id:"a"});
+ assert.equal(lastState(d.ws).leader,"a");
+});

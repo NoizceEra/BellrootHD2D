@@ -124,7 +124,8 @@ var peer_names: Dictionary = {}
 var pending_party_invite := ""
 var pending_party_invite_expires_at := 0.0
 var party_member_count := 0
-var party_members: Array = [] # last party_state roster (id/name/online); /kick resolves away members from here
+var party_members: Array = [] # last party_state roster (id/name/online); /kick + /promote resolve away members from here
+var party_leader_id := ""
 var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
@@ -634,19 +635,20 @@ func _submit_chat(channel: String, message: String) -> void:
 		pending_party_invite_expires_at = 0.0
 		chat_ui.show_notice("Party invitation declined")
 		return
-	if message.begins_with("/kick "):
-		var kick_name := message.trim_prefix("/kick ").strip_edges()
-		var kick_id := ""
+	if message.begins_with("/kick ") or message.begins_with("/promote "):
+		var promote := message.begins_with("/promote ")
+		var member_name := message.trim_prefix("/promote " if promote else "/kick ").strip_edges()
+		var member_id := ""
 		var ambiguous := false
 		for member in party_members:
-			if member is Dictionary and str(member.get("name", "")).to_lower() == kick_name.to_lower():
-				if not kick_id.is_empty():
+			if member is Dictionary and str(member.get("name", "")).to_lower() == member_name.to_lower():
+				if not member_id.is_empty():
 					ambiguous = true
-				kick_id = str(member.get("id", ""))
-		if kick_id.is_empty() or ambiguous:
+				member_id = str(member.get("id", ""))
+		if member_id.is_empty() or ambiguous:
 			chat_ui.show_notice("Party member not found or name ambiguous")
 			return
-		_send({"type":"party_kick","target_id":kick_id})
+		_send({"type":"party_promote" if promote else "party_kick","target_id":member_id})
 		return
 	if message == "/leave":
 		_send({"type":"party_leave"})
@@ -820,6 +822,7 @@ func _clear() -> void:
 	pending_party_invite_expires_at = 0.0
 	party_member_count = 0
 	party_members = []
+	party_leader_id = ""
 	encounter_state.clear()
 	living_enabled=false
 	if living_view!=null and is_instance_valid(living_view):
@@ -1437,29 +1440,35 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.show_notice("Party invitation sent")
 		"party_state":
 			party_members = data.get("members", [])
+			party_leader_id = str(data.get("leader", ""))
 			party_member_count = party_members.size()
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var member_names: Array[String] = []
 				for member in data.get("members", []):
 					if member is Dictionary:
-						member_names.append(str(member.get("name", "Adventurer")) + ("" if bool(member.get("online", true)) else " (away)"))
+						member_names.append(str(member.get("name", "Adventurer")) + (" (leader)" if str(member.get("id", "")) == party_leader_id else "") + ("" if bool(member.get("online", true)) else " (away)"))
 				chat_ui.show_notice("Party: " + ", ".join(member_names))
 		"party_left":
 			party_member_count = 0
 			party_members = []
+			party_leader_id = ""
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You left the party")
 		"party_kicked":
 			party_member_count = 0
 			party_members = []
+			party_leader_id = ""
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You were removed from the party by %s" % str(data.get("name", "the party leader")))
 		"party_kick_sent":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Removed %s from the party" % str(data.get("name", "Adventurer")))
+		"party_promote_sent":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s now leads the party" % str(data.get("name", "Adventurer")))
 		"party_invite_declined":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("%s declined your party invitation" % str(data.get("name", "Adventurer")))
@@ -1539,8 +1548,8 @@ func _receive(data: Dictionary) -> void:
 					_warn("Shared reward could not be saved. No reward was granted.")
 				elif chat_ui != null and is_instance_valid(chat_ui) and code.begins_with("chat_"):
 					chat_ui.show_notice("Message not sent: " + code)
-				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable"]:
-					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member"}[code])
+				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable"]:
+					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member"}[code])
 				else:
 					_warn("Shared world: " + code)
 

@@ -148,6 +148,27 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   removeMember(party,targetId);
   send(ws,{type:"party_kick_sent",target:targetId,name:targetName});
  }
+ function promote(ws,p,msg){
+  tick();normalize(p);
+  const party=p.partyId?parties.get(p.partyId):null;
+  // One refusal code for every failure, like kick. Only the sitting leader
+  // may hand over leadership: an acting leader covering an away seat cannot
+  // promote (least of all themselves), and the target must be an online
+  // member who can actually lead invites.
+  if(typeof msg.target_id!=="string"||!party||party.leader!==p.id||party.offline.has(p.id)||
+     msg.target_id===p.id||!party.members.has(msg.target_id)||party.offline.has(msg.target_id)){
+   send(ws,{type:"error",code:"party_promote_unavailable"});return;
+  }
+  const target=peerById(msg.target_id);
+  if(!target){send(ws,{type:"error",code:"party_promote_unavailable"});return}
+  // The outgoing leader's pending invites can no longer be accepted (accept
+  // requires the sender to lead), so they die here instead of holding
+  // anti-spam slots until their TTL.
+  for(const [inviteId,pending]of invites)if(pending.source===p.id)invites.delete(inviteId);
+  party.leader=msg.target_id;
+  broadcastParty(party);
+  send(ws,{type:"party_promote_sent",target:msg.target_id,name:target.p.name});
+ }
  function leave(ws,p){
   if(!p.partyId)return;
   if(!parties.has(p.partyId)){p.partyId=null;if(ws)send(ws,{type:"party_left"});return}
@@ -188,12 +209,13 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   return held;
  }
  function handle(ws,p,msg,blockedAccounts=new Set()){
-  if(!["party_invite","party_accept","party_decline","party_kick","party_leave"].includes(msg.type))return false;
+  if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave"].includes(msg.type))return false;
   if(!p.joined)return true;
   if(msg.type==="party_invite")invite(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_accept")accept(ws,p,msg,blockedAccounts);
   else if(msg.type==="party_decline")decline(ws,p,msg);
   else if(msg.type==="party_kick")kick(ws,p,msg);
+  else if(msg.type==="party_promote")promote(ws,p,msg);
   else leave(ws,p);
   return true;
  }
