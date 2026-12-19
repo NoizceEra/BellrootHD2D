@@ -302,6 +302,9 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Next QA: orchard/roots draw-call slice (2338/1983 vs 400
   budget, #255; only Fogwood in ledger) / systems % basis
   audit (~71% has no denominator).
+  CLAIM 2026-12-18 22:37 QA: orchard/roots draw-call slice
+  (ember/qa-orchard-roots-draw-20261218); fauna cull is
+  placement's, untouched.
 - Every wave reports to owner with pictures + % board. Target 120%.
 
 ## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
