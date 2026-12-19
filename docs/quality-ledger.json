@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42631,
   "kit_avg_tris_max": 847,
   "kit_glb_count_min": 941,
-  "smoke_file_count_min": 583,
+  "smoke_file_count_min": 585,
   "total_glb_count_min": 1498
  },
  "budgets": {
@@ -1013,6 +1013,13 @@
    "improved": "Placement: every unculled MultiMesh batch range-culled (7->0 of 19 sites; Chimecross walls 288 shadow-casting instances recentred+78m cull, civic 27 batches, cloudgrove life/rim/rails, VillageTufts 2600) with pipeline smoke lock scanning all creation sites (cull smoke 1686/0, draw 410/0, selftest 0). MP: social/LFG/mail/party payload hardening — wrong-typed packet fields threw 11 SCRIPT ERRORs and aborted panel render hiding unblock/unignore controls; normalized at apply boundaries, client-only zero packets/schema/save (new smoke 26/0, 8 regression smokes green, coordinator selftest 0).",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems/MP",
    "metrics": "941 kit GLBs avg 41.6KB/847 tris, 1498 total GLBs, colour 0, placement 100%, smoke files 583 (floor 582->583), overall ~98%/120% held"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Story 12:30: ring tenth asks 180->200 (crossed +7 shift, 200/200 unique pairs) + Ch V plains seventh asks (13, module 134->147); journal 709->742, chain-integrity 33168/0 (751 errands/97 residents), journal smoke 8224/0. Smoke floor 583->585 locks both new smokes.",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget; opt/placement lane #476 range-cull landed meanwhile), then texture memory, then systems",
+   "metrics": "941 kit GLBs avg 41.6KB/847 tris, 1498 total GLBs, colour 0, placement 100%, 585 smoke files",
+   "wave": "story 12:30 ring-tenth + plains-seventh registration"
   }
  ],
  "main_at_seed": "cba07ca",

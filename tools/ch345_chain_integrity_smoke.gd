@@ -116,9 +116,9 @@ const MODULES := [
 	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 132, 12],
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 56, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 63, 9],
-	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 134, 21],
+	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 147, 21],
 	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 81, 9],
-	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 180, 20],
+	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 200, 20],
 ]
 var checks := 0
 var failures := 0
@@ -196,6 +196,13 @@ func ninth_quests(m) -> Dictionary:
 	var v = m.get("NINTH_QUESTS")
 	return v if v is Dictionary else {}
 
+# Tenth asks (story 12:30 ring): TENTH_QUESTS with
+# tenth_state()/ask10 keys, gated on the ninth ask completing.
+# Ch V plains seventh asks ride QUESTS-with-after, no accessor.
+func tenth_quests(m) -> Dictionary:
+	var v = m.get("TENTH_QUESTS")
+	return v if v is Dictionary else {}
+
 func all_quests(m) -> Dictionary:
 	var merged: Dictionary = m.QUESTS.duplicate()
 	for quest_id in second_quests(m):
@@ -214,9 +221,13 @@ func all_quests(m) -> Dictionary:
 		merged[quest_id] = eighth_quests(m)[quest_id]
 	for quest_id in ninth_quests(m):
 		merged[quest_id] = ninth_quests(m)[quest_id]
+	for quest_id in tenth_quests(m):
+		merged[quest_id] = tenth_quests(m)[quest_id]
 	return merged
 
 func state_of(m, flags: Dictionary, quest_id: String) -> String:
+	if tenth_quests(m).has(quest_id):
+		return m.tenth_state(flags, quest_id)
 	if ninth_quests(m).has(quest_id):
 		return m.ninth_state(flags, quest_id)
 	if eighth_quests(m).has(quest_id):
@@ -236,6 +247,9 @@ func state_of(m, flags: Dictionary, quest_id: String) -> String:
 	return m.state(flags, quest_id)
 
 func keys_of(m, quest_id: String) -> Array:
+	if tenth_quests(m).has(quest_id):
+		return [m.tenth_ask_key(quest_id), m.tenth_met_key(quest_id),
+			m.tenth_done_key(quest_id)]
 	if ninth_quests(m).has(quest_id):
 		return [m.ninth_ask_key(quest_id), m.ninth_met_key(quest_id),
 			m.ninth_done_key(quest_id)]
@@ -384,7 +398,8 @@ func structural() -> void:
 			+ second_quests(m).size() + third_quests(m).size()
 			+ fourth_quests(m).size() + fifth_quests(m).size()
 			+ sixth_quests(m).size() + seventh_quests(m).size()
-			+ eighth_quests(m).size() + ninth_quests(m).size(),
+			+ eighth_quests(m).size() + ninth_quests(m).size()
+			+ tenth_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
