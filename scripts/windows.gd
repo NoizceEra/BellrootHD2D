@@ -28,6 +28,7 @@ const M24 := preload("res://scripts/m24_finale.gd")
 const VillagerMorning := preload("res://scripts/villager_morning.gd")
 const Professions := preload("res://scripts/professions.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
+const JournalWaymarks := preload("res://scripts/journal_waymarks.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -202,6 +203,7 @@ func _window_stamp()->String:
 	if mode in ["underroot_provisions","underroot_workbench"] and game.shared_presence.qa_expedition:base+="|%s|%s|%s" % [game.shared_presence.qa_supplies,game.shared_presence.qa_pending,game.shared_presence.qa_economy]
 	if mode=="journal" and game.underroot_route_allowed():base+="|"+str(game.deep_progress.journal.size())+"|"+str(game.vault_stage())
 	if mode=="plains_roadwork" or mode=="journal":base+="|"+str(game.flags.get("plains_roadwork",{}))+"|"+str(game.flags.get("plains_watch",{}))
+	if mode=="journal":base+="|%d|%d" % [game.flags.get("chests",[]).size(),game.flags.get("testimonies",[]).size()]
 	if mode=="unaa_archive":base+="|%s|%s|%s" % [str(game.flags.get("underroot_unaa",{})),str(game.flags.get("underroot_roads",{})),game.navigator.mode]
 	return base
 
@@ -1440,6 +1442,30 @@ func _journal() -> void:
 		_text(copy,game.town.objective(q),15,Color("f4ead4"),minf(480.0,hud.root.get_viewport_rect().size.x-120.0))
 	if matching==0 and not active.is_empty():
 		_text(body,"No quests match this filter.",15)
+	# Kindness errands: the resident ask chains, gathered read-only
+	# from flags.chests by journal_waymarks.gd (wave 18). Accepted
+	# errands finally have an objective line in the journal.
+	hud.divider(body)
+	hud._heading(body, "Kindness Errands on the Road", 18, Color("ffd84a"))
+	var waymarks: Dictionary = JournalWaymarks.summary(game.flags)
+	_text(body, "%s\nCarried home %d/%d · in hand %d · ready to report %d" % [waymarks.headline, waymarks.complete, waymarks.total, waymarks.seeking, waymarks.ready], 14, Color("bfe8c0"), 520.0)
+	var errands: Array = JournalWaymarks.active(game.flags)
+	for i in mini(errands.size(), 12):
+		var errand: Dictionary = errands[i]
+		var card2:PanelContainer=hud._panel(8,"parchment")
+		body.add_child(card2)
+		var copy2:=_col(card2,0.0,4)
+		hud._heading(copy2,errand.name,17)
+		_text(copy2,("Ready to report back • "+errand.giver+" · "+errand.label) if errand.state=="ready" else ("Carrying a kindness • "+errand.giver+" → "+errand.target+" · "+errand.label),14,Color("8ae89a") if errand.state=="ready" else Color("ffd84a"))
+		_text(copy2,errand.next_step,15,Color("f4ead4"),minf(480.0,hud.root.get_viewport_rect().size.x-120.0))
+	if errands.size()>12:
+		_text(body,"…and %d more kindness(es) in your pocket." % (errands.size()-12),14,Color("c8c0e0"))
+	var waiting: Array = JournalWaymarks.offers(game.flags)
+	if not waiting.is_empty():
+		var doors := PackedStringArray()
+		for i in mini(waiting.size(), 6):
+			doors.append("%s (%s)" % [waiting[i].giver, waiting[i].label])
+		_text(body,"Waiting to ask: %s%s" % [", ".join(doors), " …and %d more door(s)." % (waiting.size()-6) if waiting.size()>6 else ""],13,Color("c8c0e0"),520.0)
 	hud.divider(body)
 	var done: int = game.flags.quests.values().filter(func(v): return v.get("done", false)).size()
 	_text(body, "Quests finished %d/%d      Bounties %d\nChorlings %d/%d      Murmurs %d/%d      Bells %d/%d" % [done, Items.QUESTS.size(), game.flags.bounty,
