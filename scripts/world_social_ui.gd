@@ -22,6 +22,7 @@ var create_guild_button:Button
 var block_button:Button
 var ignore_button:Button
 var ignore_enabled:=false
+var friend_notes_enabled:=false # friend_notes_v1: private note under each friend row
 var lfg_enabled:=false # lfg_v1: Group tab over the /lfg board
 var lfg_state:Dictionary={} # last lfg list packet; empty until first load
 func show_home(data:Dictionary)->void:
@@ -288,6 +289,8 @@ func apply_state(data: Dictionary) -> void:
 				_label(handle+" / request sent")
 			else:
 				_label(handle+" / "+(str(f.get("region")) if f.get("online",false) else kind))
+			if kind == "friend" and friend_notes_enabled and not str(f.get("note","")).is_empty():
+				_label("    Note (only you see it): " + str(f.get("note","")))
 			var r := _row()
 			if kind == "incoming":
 				_button(r,"Accept",func(): _act("friend_accept",{"handle":handle}))
@@ -295,6 +298,8 @@ func apply_state(data: Dictionary) -> void:
 				_button(r,"Whisper",func(): requested.emit({"type":"_whisper_arm","handle":handle}))
 				_button(r,"Meet",func(): _act("friend_meet",{"handle":handle}))
 			_button(r,"Remove",func(): _act("friend_remove",{"handle":handle}))
+		if friend_notes_enabled and not friend_rows.is_empty():
+			_label("Private friend notes: /note Name your note — only you see it, they are never told. /note Name clear removes it.")
 		if ignore_enabled:
 			_label("IGNORED")
 			var ignored: Array = state.get("mutes",[])
