@@ -679,6 +679,14 @@ func _light(pos: Vector3, color: Color, energy: float, reach: float, shadows: bo
 	l.light_color = color
 	l.light_energy = energy * light_scale
 	l.omni_range = reach
+	# Draw-call ratchet (opt 2026-12-19 01:45): desktop/web kept every
+	# omni light live at any distance (only Lite hid far lamps), so far
+	# lamps still cost light-list/shadow work each frame. Fade 42->58 m,
+	# the standard placement cull range; omni reach is <=~7 m and the
+	# fixed camera shows no ground past ~30 m, so nothing visible dims.
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 42.0
+	l.distance_fade_length = 16.0
 	# Browsers redraw every lit object once more for each shadow-casting lamp: six lamps
 	# were nearly half the village frame. Lamp shadows are native-only.
 	l.shadow_enabled = shadows and not Lite.on() and not OS.has_feature("web")
@@ -692,6 +700,9 @@ func _light(pos: Vector3, color: Color, energy: float, reach: float, shadows: bo
 ## `cull` is what Lite hides; pass a holder when other code toggles the light itself.
 func tune_light(l: OmniLight3D, cull: Node3D = null) -> void:
 	l.light_energy *= light_scale
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 42.0
+	l.distance_fade_length = 16.0
 	if Lite.on():
 		(cull if cull != null else l).add_to_group("lite_light")
 

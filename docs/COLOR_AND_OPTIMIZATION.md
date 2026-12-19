@@ -473,3 +473,28 @@ roots 1344->1162 / 594,688->522,494. Guards: draw_call_cull_smoke
 Next: unmerged BoxMesh shadow family (75 orchard / 48 roots — named
 or oversize pieces StaticBatch refuses), texture memory 282-461 MB
 still the load driver.
+
+## Wave 2026-12-19 01:45 — omni-light distance fade
+
+Ratchet first: holds (689 kit GLBs avg 44.8 KB/908 tris after rebase to
+#308, 0 colour failures, 1246 total GLBs, 451 smoke files). Colour audit
+58 kits/677 GLBs/0 failures at wave start; new stormcrown_b4 kit packed
+at build. Weakest dimension remains draw calls (roots/orchard vs 400).
+
+Profile: `tools/draw_spot_census.gd` now counts omni lights — **194
+visible at every spot, 87 (orchard) / 121 (roots) / 108 (fogwood)
+beyond 58 m**, 6 shadow-enabled. Desktop/web kept all of them live at
+any distance; only Lite hid far lamps. Shipped: `_light()` and
+`tune_light()` set Light3D distance fade 42 m begin / 16 m length
+(fully out at the 58 m placement-cull range; omni reach <=~7 m, fixed
+camera shows no ground past ~30 m, so nothing visible dims). Census
+after: distance_fade=194/194 at all three spots. Guards: named census
+guards for the fade in main.gd, shadow-off floor tightened 112->116
+(= measured). StaticBatch/scenery left untouched (emissive-collapse
+lane in flight there). Runtime --shot draw delta not re-measured this
+wave (lock contention); light-list/shadow work for 87-121 far lamps is
+the saving, not main-pass draws.
+
+Next: unmerged BoxMesh shadow family (StaticBatch albedo-collapse
+bucketing once emissive lane lands), texture memory 282-461 MB,
+--shot re-measure incl. light fade.

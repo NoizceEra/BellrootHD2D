@@ -108,11 +108,23 @@ func _run() -> void:
 	var in_frustum := 0
 	var frustum_surfaces := 0
 	var shadow_casters := 0
+	var lights := 0
+	var lights_far := 0
+	var lights_shadow := 0
+	var lights_faded := 0
 	var stack: Array = [world]
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
 		for child in node.get_children():
 			stack.append(child)
+		if node is OmniLight3D and (node as Node3D).visible and (node as Node3D).is_visible_in_tree():
+			lights += 1
+			if (node as OmniLight3D).shadow_enabled:
+				lights_shadow += 1
+			if (node as OmniLight3D).distance_fade_enabled:
+				lights_faded += 1
+			if Vector2((node as Node3D).global_position.x - spot.x, (node as Node3D).global_position.z - spot.z).length() > 58.0:
+				lights_far += 1
 		if not node is GeometryInstance3D or not (node as Node3D).visible:
 			continue
 		var gi := node as GeometryInstance3D
@@ -214,6 +226,7 @@ func _run() -> void:
 	var sh_total := 0
 	for f in sh:
 		sh_total += int(by_family_shadow[f])
+	print("omni lights visible=", lights, " far>58m=", lights_far, " shadow_enabled=", lights_shadow, " distance_fade=", lights_faded)
 	print("shadow casters <50m surfaces=", sh_total)
 	for f in sh.slice(0, 15):
 		print("  shadow family ", f, " surfaces=", by_family_shadow[f])
