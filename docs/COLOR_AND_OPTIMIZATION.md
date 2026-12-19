@@ -244,3 +244,35 @@ Cumulative env packs 1+2: -8.6 MB. Remaining unpacked shipped dirs
 royal_detail, cloudfall_gardens, celestial_kingdom, cloudgrove_*
 small dirs, etc.) continue a few per wave; skinned
 cloudgrove_scholars + web-excluded capital_species_3d stay excluded.
+
+## Environment pack 3 (2026-12-18 18:45 MST wave, opt/pack-environment-3)
+
+Ratchet first: holds (533 kit GLBs avg 47.7 KB/966 tris, 0 colour
+failures, 1087 total GLBs, 395 smoke files); weakest dimension remains
+draw calls (Fogwood 1042 vs 400 desktop budget; re-measure pending).
+
+Visibility-cull audit: all single-prop placers now range-cull at 58 m
+(scenery.landmark, lebellia_environment.prop, story_kit_props,
+cloudgrove_story_props — smoke-asserted). Remaining uncullled batches
+are region-streamed MultiMesh (lebellia vine leaves/flower carpet/
+ground cover, regional_civic_dressing) whose instances spread across
+a region; an origin-distance range cull would pop whole batches, so
+they stay uncullled until per-patch streaming.
+
+Bytes: packed all remaining shipped non-kit COLOR_0 dirs in one pass
+(35 dirs: royal_interiors, hospitality(+architecture/lodgings),
+frontier_polish, inner_environment, willowmere_sedge/marsh/swamp/dew,
+royal_detail, cloudfall_gardens, celestial_kingdom, cloudgrove_*
+small dirs, eternal_scholars, civic_work/instruments, grandmaster,
+caravan_stock, astral_proving, heartroot_canopy, outer/capital/
+hinterland_environment, storybook_retreats, etc.): 161 GLBs packed,
+31,163,512 -> 20,570,360 bytes (-34.0%, -10.1 MB); 55 files skipped
+untouched where gltfpack would drop degenerate tris, 119 already
+packed. Tris/bounds/COLOR_0/materials asserted identical per file;
+colour audit 46 kits/533 GLB/0 failures; colour smoke extended with
+frontier_polish/inner_environment/willowmere_marsh samples.
+Cumulative env packs 1+2+3: -18.7 MB. Remaining unpacked shipped
+COLOR_0 is only the degenerate-skip set plus excluded
+cloudgrove_scholars (animated) and capital_species_3d (web-excluded).
+Next: per-region draw-call re-measure, MultiMesh patch streaming,
+texture payload audit.

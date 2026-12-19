@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 48828,
   "kit_avg_tris_max": 966,
   "kit_glb_count_min": 533,
-  "smoke_file_count_min": 394,
+  "smoke_file_count_min": 395,
   "total_glb_count_min": 1087
  },
  "budgets": {
@@ -153,7 +153,15 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane), then systems ~67%/120%, then placement coverage 89%",
    "metrics": "533 kit GLBs avg 47.7KB/966 tris, 0 colour failures, 1087 total GLBs, 394 smoke files, placement 473/533 (89%), interiors 83/83 (100%)",
    "wave": "ember/placement-weeping-roots-b2-20261218"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Environment pack 3: all remaining shipped non-kit COLOR_0 dirs (35) packed, 161 GLBs 31163512 -> 20570360 bytes (-34.0%, -10.1 MB; 55 degenerate-skip, 119 already packed); cumulative env packs -18.7 MB. Visibility-cull audit: all single-prop placers 58m-culled (smoke-asserted); region-streamed MultiMesh batches intentionally uncullled. Colour smoke extended to frontier_polish/inner_environment/willowmere_marsh samples (248/0).",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, re-measure pending), then systems ~67%/120%, then placement coverage 89%",
+   "metrics": "533 kit GLBs avg 47.7KB/966 tris, 0 colour failures, 1087 total GLBs, 395 smoke files, placement 473/533 (89%), interiors 83/83 (100%)",
+   "wave": "opt/pack-environment-3"
   }
+
  ],
  "main_at_seed": "cba07ca",
  "manual": {
