@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 49223,
   "kit_avg_tris_max": 972,
   "kit_glb_count_min": 557,
-  "smoke_file_count_min": 415,
+  "smoke_file_count_min": 416,
   "total_glb_count_min": 1111
  },
  "budgets": {
@@ -236,6 +236,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget, opt lane; runtime re-measure owed), then systems ~69%, then placement 96%",
    "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 413 smoke files, placement 533/557 (96%), interiors 83/83 (100%), placement smoke 597/0, selftest 605/0",
    "wave": "ember/placement-willowmere-b2-20261218"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Draw calls (weakest): VineLeaves 24m cell batches recentred + culled 75m+6 and lebellia_outer_recipes east/west MultiMesh halves recentred + culled 73m+6 (instance world positions unchanged, offset-only); opt_visibility_cull_smoke 135/0, draw_call_census visibility floor 63->65 with named guards. Colour audit 48 kits/557 GLB/0 failures, vertex colour smoke 248/0.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; cull coverage extended, runtime --shot re-measure still owed), then systems ~70%/120%, then placement ~94%",
+   "metrics": "557 kit GLBs avg 48.1KB/972 tris, 0 colour failures, 1111 total GLBs, 415 smoke files, census visibility 65/shadow-off 106/merge 12, ratchet holds",
+   "wave": "opt/multimesh-cell-cull-2045"
   }
  ],
  "main_at_seed": "cba07ca",

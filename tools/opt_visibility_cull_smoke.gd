@@ -6,6 +6,8 @@ extends SceneTree
 const District := preload("res://scripts/lebellia_district_identity.gd")
 const Hospitality := preload("res://scripts/hospitality_detail.gd")
 const Royal := preload("res://scripts/royal_room_detail.gd")
+const Landmarks := preload("res://scripts/lebellia_landmarks.gd")
+const Outer := preload("res://scripts/lebellia_outer_recipes.gd")
 var checks := 0
 var failures := 0
 func check(ok: bool, label: String) -> void:
@@ -34,5 +36,47 @@ func _init() -> void:
 			rugs += 1
 			check(n.visibility_range_end == 58.0, "rug cull " + str(n.name))
 	check(rugs == 2, "both rugs built: %d" % rugs)
-	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d)" % [checks, failures, cells])
+	# VineLeaves: 24 m cell batches recentred + culled (offset-only change).
+	var w3 := Node3D.new()
+	root.add_child(w3)
+	var buildings: Array = []
+	for bx in [-60.0, -20.0, 20.0, 60.0]:
+		for bz in [-50.0, 0.0, 50.0]:
+			buildings.append({"x": bx, "z": bz, "w": 8.0, "d": 8.0, "h": 6.0})
+	Landmarks.greenery(w3, {"buildings": buildings}, false)
+	var vine_cells := 0
+	var vine_leaves := 0
+	for n in w3.find_children("VineLeaves_*", "MultiMeshInstance3D", true, false):
+		vine_cells += 1
+		check(n.visibility_range_end == 75.0, "vine cell cull " + str(n.name))
+		check(n.visibility_range_end_margin == 6.0, "vine cell margin " + str(n.name))
+		check(n.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "vine shadow off")
+		# Headless dummy renderer zeroes MultiMesh readback, so assert the
+		# batch sits on its 24 m cell centre (instances are offset by it).
+		check(is_equal_approx(fmod(absf(n.position.x) - 12.0, 24.0), 0.0)
+			and is_equal_approx(fmod(absf(n.position.z) - 12.0, 24.0), 0.0),
+			"vine batch on cell centre " + str(n.name))
+		vine_leaves += n.multimesh.instance_count
+	check(vine_cells >= 8, "vine cells built: %d" % vine_cells)
+	check(vine_leaves > 0, "vine leaves placed: %d" % vine_leaves)
+	# Outer recipes: east/west halves recentred on centroid + culled.
+	var w4 := Node3D.new()
+	root.add_child(w4)
+	var places: Array[Transform3D] = []
+	for px in [-18.0, -6.0, 6.0, 18.0]:
+		places.append(Transform3D(Basis.IDENTITY, Vector3(px, 0.5, px * 0.5)))
+	Outer.many(w4, BoxMesh.new(), StandardMaterial3D.new(), places)
+	check(w4.get_child_count() == 2, "outer halves built: %d" % w4.get_child_count())
+	var total := 0
+	var centres: Array[Vector3] = []
+	for n in w4.get_children():
+		check(n.visibility_range_end == 73.0, "outer half cull")
+		check(n.visibility_range_end_margin == 6.0, "outer half margin")
+		total += n.multimesh.instance_count
+		centres.append(n.position)
+	check(total == places.size(), "outer instance count preserved")
+	centres.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
+	check(centres[0].is_equal_approx(Vector3(-12, 0.5, -6)), "outer west centroid")
+	check(centres[1].is_equal_approx(Vector3(12, 0.5, 6)), "outer east centroid")
+	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)
