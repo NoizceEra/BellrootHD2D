@@ -687,6 +687,14 @@ const QUESTS := {
 		"ask": "Five Mist Drops to wash the spare panes clear. The doubled post may be flawed glass or may not — either way, a clean pane lets the evening light through honest, and my workshop stays warm for whoever comes to look."},
 	"frost_snow_lantern": {"giver": "frost", "name": "A Lantern in the Snow", "kind": "bring", "target": "pith", "count": 5, "after": ["hush"], "coins": 130, "xp": 460, "reward": {"tonic": 2},
 		"ask": "The mountain is quieter now, and the snow still keeps its own counsel. Five Ember Pith for my door lantern — travellers who hear what I hear, or hear nothing at all, should still find a warm light waiting."},
+	# Witness first asks, second row: ashen/fen/kell kept oral histories
+	# but had no quests. Claims stay unsettled; care comes first.
+	"ashen_scrap_hooks": {"giver": "ashen", "name": "Hooks from Old Iron", "kind": "bring", "target": "bark", "count": 5, "coins": 260, "xp": 440, "reward": {"stew": 2},
+		"ask": "Old iron keeps its counsel, and I mean to keep mine. Five Rootbark for sorting trays, so bent nails can become lantern hooks and split handles spoon rests — whatever hands held them first, they can brighten somebody's evening now, warm by the forge light."},
+	"fen_pencil_margins": {"giver": "fen", "name": "Room for a Cloud", "kind": "bring", "target": "feather", "count": 5, "coins": 320, "xp": 500, "reward": {"potion_blue": 2},
+		"ask": "A lens has deceived me before, so my charts start in pencil. Five Gale Feathers to bind spare leaves with room left for a cloud — if the sky corrects me, I would rather erase kindly than ink a certainty, and there is a kettle by the chart table under the lamplight."},
+	"kell_two_readings": {"giver": "kell", "name": "Two Readings, One Page", "kind": "bring", "target": "spark", "count": 5, "coins": 360, "xp": 540, "reward": {"tonic": 2},
+		"ask": "One instrument marked a tremor, the other marked stillness, and I write both on the same page. Five Drumsparks to keep both instruments honest through the next listening — neither reading gets the last word, and I will carry the page back down by lantern light."},
 }
 
 ## The board offers these in turn, forever.
