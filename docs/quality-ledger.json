@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 48828,
-  "kit_avg_tris_max": 966,
-  "kit_glb_count_min": 533,
-  "smoke_file_count_min": 400,
-  "total_glb_count_min": 1087
+  "kit_avg_bytes_max": 48809,
+  "kit_avg_tris_max": 964,
+  "kit_glb_count_min": 545,
+  "smoke_file_count_min": 401,
+  "total_glb_count_min": 1099
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -180,6 +180,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane re-measure), then systems ~67%/120%, then placement coverage 93%",
    "metrics": "533 kit GLBs avg 47.7KB/966 tris, 0 colour failures, 1087 total GLBs, 400 smoke files, placement 497/533 (93%), interiors 83/83 (100%)",
    "wave": "ember/placement-wardrobe-20261218"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Foundry 19:00: wren_epilogue placement #212 (12 props, placement smoke 478/0, selftest 605/0) + fogwood_batch3 kit #215 (12 props avg 878 tris, packed -51.5%, smoke 98/0). Placement coverage up (wren 12 + Ember wardrobe #214 12); kit avg tris 966->964.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 desktop budget, opt lane re-measure), then systems ~67%/120%, then placement 497/545 (91%)",
+   "metrics": "545 kit GLBs avg 47.7KB/964 tris, 0 colour failures, 1099 total GLBs, 401 smoke files, placement 497/545 (91%; fogwood_batch3 12 unplaced dilutes 93% pre-kit)",
+   "wave": "foundry/19:00 wren placement + fogwood_batch3"
   }
  ],
  "main_at_seed": "cba07ca",
