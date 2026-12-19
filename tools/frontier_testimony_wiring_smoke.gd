@@ -92,8 +92,12 @@ func _initialize() -> void:
 	check(civic >= 0, "plains civic interact exists")
 	if civic >= 0:
 		var body := game_src.substr(civic, 700)
-		check(body.contains('action.get("voice","")'), "civic talk reads voice")
-		check(body.contains("record_testimony(voice)"), "civic talk records testimony")
-		check(body.contains("Lore.voice(voice)"), "civic talk speaks the account")
+		# Unified with Ch IV/V depth: civic talk routes through
+		# ch45_talk_line, whose converse records the testimony and
+		# speaks the oral history on first talk.
+		check(body.contains("ch45_talk_line"), "civic talk records testimony via ch45")
+		var depth_src := FileAccess.get_file_as_string("res://scripts/ch4_ch5_depth.gd")
+		check(depth_src.contains("flags.testimonies.append(voice_id)"), "ch45 records testimony")
+		check(depth_src.contains("Lore.voice(voice_id)[1]"), "ch45 speaks the account")
 	print("frontier testimony wiring smoke: %d checks, failures: %d" % [checks, failures])
 	quit(0 if failures == 0 else 1)
