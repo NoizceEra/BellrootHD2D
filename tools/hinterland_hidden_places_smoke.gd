@@ -135,6 +135,11 @@ func run()->void:
 			for building in buildings.get_children():
 				check(building.find_children("*","StaticBody3D",true,false).size()==1,"single solid footprint")
 				check(building.get_child_count()<=25,"geometry budget")
+				var meshes:=building.find_children("*","MeshInstance3D",true,false)
+				check(meshes.size()>=5,"domicile meshes present "+building.name+"="+str(meshes.size()))
+				for m in meshes:
+					check(m.visibility_range_end==(40.0 if lite else 62.0),"domicile range culled "+building.name)
+					check(m.visibility_range_end_margin==6.0,"domicile cull margin "+building.name)
 			var habitats=H.build(world,region,lite)
 			check(habitats.creatures.size()==3,"three wildlife species")
 			for t in [0.0,15.0,3600.0,14400.0]:

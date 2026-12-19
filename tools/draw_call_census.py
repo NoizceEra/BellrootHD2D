@@ -27,7 +27,8 @@ fauna / vfx waves, now locked at measured). Draw ratchet 2026-12-19
 (world_stream patches cull 58+spread on desktop: visibility 92 -> 93).
 Ember-cover 2026-12-19: frontier cover patches (last queued unculled
 MultiMesh family; regional_civic_dressing split stays rejected per
-#289): visibility 93 -> 94.
+#289): visibility 93 -> 94. Placement 2026-12-19: hinterland
+domiciles (91 meshes/9 sites) range-cull 62/40: visibility 94 -> 95.
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -43,7 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 94,
+    "visibility_range_end_assignments": 95,
     "shadow_off_assignments": 112,
     "static_batch_merge_calls": 12,
 }
@@ -120,6 +121,9 @@ GUARDS = {
     "scripts/town_commons.gd": ["n.visibility_range_end=40.0 if lite_mode else 62.0"],
     "scripts/town_domestic_courts.gd": ["n.visibility_range_end=40.0 if lite_mode else 62.0"],
     "scripts/lebellia_ward_life.gd": ["n.visibility_range_end=40.0 if lite_mode else 62.0"],
+    # Hinterland domiciles (placement 2026-12-19): 9 resident buildings,
+    # 91 meshes, cull 62 m standard / 40 m Lite like settlement attach.
+    "scripts/hinterland_architecture.gd": ["m.visibility_range_end=40.0 if lite else 62.0"],
 }
 
 PATTERNS = {
