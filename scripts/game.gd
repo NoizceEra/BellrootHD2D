@@ -320,6 +320,8 @@ func _item_node(it: Dictionary) -> Node3D:
 	label.font_size = 30
 	label.outline_size = 10
 	label.pixel_size = 0.006
+	label.visibility_range_end = 58.0
+	label.visibility_range_end_margin = 6.0
 	label.position.y = look[1].y + (1.15 if it.type == "sluice" else 0.8)
 	n.add_child(label)
 	return n
@@ -1552,6 +1554,12 @@ func _label3d(at: Vector3, text: String, c: Color) -> void:
 	l.outline_size = 10
 	l.pixel_size = 0.006
 	l.position = at
+	# Draw ratchet 2026-12-19: building/dungeon/bell signs drew at any
+	# distance (73 far-unculled Label3D at the orchard spot, the largest
+	# remaining far family). Same 58 m + 6 m fade as scenery landmarks;
+	# 36 pt at pixel_size 0.006 is unreadable well before that.
+	l.visibility_range_end = 58.0
+	l.visibility_range_end_margin = 6.0
 	world.add_child(l)
 
 static func zone_at(p: Vector3) -> String:
@@ -3625,6 +3633,8 @@ func _sky_secret_marker(id: String) -> Node3D:
 	label.outline_size = 12
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = Color("fff0c5")
+	label.visibility_range_end = 58.0
+	label.visibility_range_end_margin = 6.0
 	node.add_child(label)
 	return node
 

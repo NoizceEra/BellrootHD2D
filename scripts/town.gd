@@ -155,6 +155,11 @@ func _label(at: Vector3, text: String, color: Color, size: int) -> Label3D:
 	l.outline_size = 12
 	l.pixel_size = 0.0055
 	l.position = at
+	# Draw ratchet 2026-12-19: NPC name/mark labels drew map-wide.
+	# 58 m + 6 m fade like signs (enemy plates cull at 40 m; quest
+	# marks stay readable a little farther).
+	l.visibility_range_end = 58.0
+	l.visibility_range_end_margin = 6.0
 	game.world.add_child(l)
 	return l
 

@@ -30,6 +30,11 @@ Opt 2026-12-19 01:45: omni-light distance fade guard + shadow floor
 MultiMesh family; regional_civic_dressing split stays rejected per
 #289): visibility 93 -> 94. Placement 2026-12-19: hinterland
 domiciles (91 meshes/9 sites) range-cull 62/40: visibility 94 -> 95.
+Foundry 2026-12-19 02:00: Label3D sign/plate family (82 far-unculled
+surfaces at orchard, largest remaining far family) range-culls 58+6 via
+game._label3d, town._label, cloudgrove._landmark_label and
+StaticBatch.cull_unmerged label pass: visibility floor 95 -> 103
+(measured 103 after incl. 2 guard comparisons; floor lagged actual 96).
 Enemy/NPC sprite shadow profile 2026-12-19 (unit.gd
 apply_shadow_profile: actor billboards cast only within 24 m,
 large/boss scale to the 36 m sun range; enemy + town NPC call
@@ -49,7 +54,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 95,
+    "visibility_range_end_assignments": 103,
     "shadow_off_assignments": 117,
     "static_batch_merge_calls": 12,
 }
@@ -69,6 +74,8 @@ GUARDS = {
         # Merged prop GLBs (QA orchard/roots): multi-node GLBs join to
         # one surface per material instead of a draw per node.
         "static func merged_prop_mesh",
+        # Label3D sign pass in cull_unmerged (foundry 2026-12-19).
+        "sign.visibility_range_end = 58.0",
     ],
     # _prop placements of joined GLBs range-cull like kit landmarks.
     # Sun shadow splits (draw ratchet 2026-12-19): explicit 2-split PSSM,
@@ -141,6 +148,11 @@ GUARDS = {
     # Hinterland domiciles (placement 2026-12-19): 9 resident buildings,
     # 91 meshes, cull 62 m standard / 40 m Lite like settlement attach.
     "scripts/hinterland_architecture.gd": ["m.visibility_range_end=40.0 if lite else 62.0"],
+    # Label3D signs/plates (foundry 2026-12-19 02:00): helpers that
+    # spawn map-wide sign/name labels must range-cull them.
+    "scripts/game.gd": ["l.visibility_range_end = 58.0"],
+    "scripts/town.gd": ["l.visibility_range_end = 58.0"],
+    "scripts/cloudgrove.gd": ["sign.visibility_range_end = 58.0"],
 }
 
 PATTERNS = {

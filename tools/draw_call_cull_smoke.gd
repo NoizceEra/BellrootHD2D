@@ -257,8 +257,8 @@ func _init() -> void:
 			shadow_sites += text.count("SHADOW_CASTING_SETTING_OFF")
 		for entry in dir.get_directories():
 			stack.append(dir_path + "/" + entry)
-	vis_sites -= 1  # static_batch.gd guard comparison, not an assignment
-	check(vis_sites >= 95, "census floor: visibility assignments >= 95, got %d" % vis_sites)
+	vis_sites -= 2  # static_batch.gd guard comparisons, not assignments
+	check(vis_sites >= 101, "census floor: visibility assignments >= 101, got %d" % vis_sites)
 	check(shadow_sites >= 118, "census floor: shadow-off sites >= 118, got %d" % shadow_sites)
 	# Merged prop GLBs (QA orchard/roots slice): fruit_tree's 75 mesh
 	# nodes join into one surface per material (7), then QA 2026-12-19
@@ -439,6 +439,47 @@ func _init() -> void:
 	var town_src := FileAccess.get_file_as_string("res://scripts/town.gd")
 	check(town_src.contains("Unit.apply_shadow_profile(actor, actor_dist_sq)"),
 		"town NPC tick applies shadow profile")
+
+	# Label3D sign/plate cull (foundry 2026-12-19 02:00): 82 far-unculled
+	# Label3D surfaces at the orchard spot were the largest remaining far
+	# family (73 world-parent building/dungeon signs from game._label3d,
+	# 9 nested markers). Helpers now range-cull 58+6, and cull_unmerged
+	# ranges unnamed direct-child signs while named/no-depth-test labels
+	# keep authored range.
+	var label_host := Node3D.new()
+	get_root().add_child(label_host)
+	var sign := Label3D.new()
+	sign.text = "Far Sign"
+	sign.position = Vector3(300, 2, 0)
+	label_host.add_child(sign)
+	var named_sign := Label3D.new()
+	named_sign.name = "Door_plate"
+	named_sign.text = "Named"
+	label_host.add_child(named_sign)
+	var beacon := Label3D.new()
+	beacon.text = "Beacon"
+	beacon.no_depth_test = true
+	label_host.add_child(beacon)
+	var ranged_sign := Label3D.new()
+	ranged_sign.text = "Near"
+	ranged_sign.visibility_range_end = 7.5
+	label_host.add_child(ranged_sign)
+	StaticBatch.cull_unmerged(label_host)
+	check(sign.visibility_range_end == 58.0 and sign.visibility_range_end_margin == 6.0,
+		"unnamed sign label culls 58+6, got %s" % sign.visibility_range_end)
+	check(sign.get_parent() == label_host, "label cull removes nothing")
+	check(named_sign.visibility_range_end == 0.0, "named label keeps authored range")
+	check(beacon.visibility_range_end == 0.0, "no-depth-test beacon keeps authored range")
+	check(ranged_sign.visibility_range_end == 7.5, "already-ranged label untouched")
+	var game_src := FileAccess.get_file_as_string("res://scripts/game.gd")
+	check(game_src.contains("l.visibility_range_end = 58.0"),
+		"game._label3d signs cull at 58")
+	var town_label_src := FileAccess.get_file_as_string("res://scripts/town.gd")
+	check(town_label_src.contains("l.visibility_range_end = 58.0"),
+		"town NPC name/mark labels cull at 58")
+	var cloud_src := FileAccess.get_file_as_string("res://scripts/cloudgrove.gd")
+	check(cloud_src.contains("sign.visibility_range_end = 58.0"),
+		"cloudgrove landmark signs cull at 58")
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
