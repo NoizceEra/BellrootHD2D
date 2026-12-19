@@ -103,14 +103,22 @@ class WaysideGame:
 	func _deny(message: String) -> bool: spoken = message; return false
 	func say(message: String) -> void: spoken = message
 
-# [label, module, quest floor at 2026-12-19, resident floor]
+# [label, module, quest floor, resident floor] -- floors are the
+# exact counts on main at wave 19 (2026-12-19), tightened from the
+# original seeding values after later ask tiers landed (Ch III
+# fourth asks #386: 24->48, Ch IV third asks #365: 16->24 and
+# 18->27, ring third asks #383: 40->60; Ch V third asks are the
+# 27 already locked by #385, which fixed the 18 failures this
+# smoke reported when that tier was still uncovered). A floor
+# below the real count would let a whole tier drop silently
+# while another module's growth masked it in the total.
 const MODULES := [
-	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 24, 12],
-	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 16, 8],
-	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 18, 9],
+	["ch3-wards", preload("res://scripts/ch3_lebellia_depth.gd"), 48, 12],
+	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 24, 8],
+	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 27, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 28, 21],
 	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 27, 9],
-	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 40, 20],
+	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 60, 20],
 ]
 var checks := 0
 var failures := 0
