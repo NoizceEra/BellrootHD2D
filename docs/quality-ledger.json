@@ -229,6 +229,13 @@
    "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget; cull family landed #227, runtime re-measure owed), then systems ~70%/120%, then placement ~94%",
    "metrics": "557 kit GLBs avg 48.1KB/972 tris, 0 colour failures, 1111 total GLBs, 415 smoke files (floor raised 412->415)",
    "wave": "story 20:30 dev/ch2-quest-chain-2 + dev/npc-depth-cloudgrove"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Placement coverage: willowmere_batch2 12 props placed in Reedmarsh south marsh (pond-shore water cluster, west-bank bench/weaver/peat-tea group, lantern row, dew gate + owl arch thresholds feet-only; roads/waystone/door/spawns/camera clear, 2.5D), kit audit 521/557 -> 533/557 (96%); remaining unplaced vfx (effect proxies) + fogwood_batch3 (claimed). Shared vertex-colour material, shadow off, 58m cull, no new lights, landmark colliders only. Interiors stay 83/83.",
+   "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget, opt lane; runtime re-measure owed), then systems ~69%, then placement 96%",
+   "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 413 smoke files, placement 533/557 (96%), interiors 83/83 (100%), placement smoke 597/0, selftest 605/0",
+   "wave": "ember/placement-willowmere-b2-20261218"
   }
  ],
  "main_at_seed": "cba07ca",

@@ -32,6 +32,7 @@ func build(w: Node3D, important: Array) -> void:
 	_rimeshelf()
 	_storm()
 	_tower_yard()
+	_willowmere_batch2()  # before organic scatter: groves avoid it
 	_far_reaches()
 	_willowmere_story()
 	_lantern_chorling_placement()
@@ -1028,6 +1029,60 @@ func _willowmere_story() -> void:
 	landmark("willowmere_story/waterline_marker", Vector3(150, 0, -29), 1.15, 0.4, 0.7)
 	landmark("willowmere_story/chorling_lily_perch", Vector3(157, 0, -27), 1.1, 0.0, 0.8)
 	flora("willowmere_story/tide_letter_bottle", 14, Rect2(116, -48, 48, 7), 0.9, 1.25)
+
+## Willowmere batch 2 kit (art/models/willowmere_batch2,
+## docs/WILLOWMERE_BATCH2.md): Reedmarsh chain-of-whispers dressing
+## for the south marsh the story set never reached (that set holds
+## the north strip z -39..-46). Water-edge cluster on the west pond
+## (125,-14): turtle basking stones west shore, frog choir lily
+## pads south shore, reed ferry dock post east shore. Moss bell
+## buoy floats on the middle pond (146,-17), heron fishing perch
+## on the east pond (162,-15) west shore, open Chorling reed swing
+## on the east bank between the ponds. Neighbourly west-bank group:
+## willow root bench + reed weaver frame + peat tea table. Marsh
+## lantern row east of the cross road (cross_x bends to ~134.6 at
+## z -24, row at 141.5). Pass-through markers: dew net gate swung
+## open at the west threshold north of the road, owl roost arch at
+## the east threshold toward Glasswater. Roads (z~-33..-36, cross
+## x~134-140), waystone (135,-37.8), Sunken Hollow door (150,-41),
+## every Reedmarsh creature spawn, ponds' open water (buoy only),
+## story-set props and camera line kept clear: tall pieces sit
+## north of the road or well south of it (z >= -26.5) so none hide
+## it (2.5D). Colliders on landmarks only per kit doc (weaver,
+## bench, perch, swing solid; arch/gate feet only, walk-through
+## open). Kit landmarks cull at 58 m, shared vertex-colour
+## material, shadow off, no new lights: 12 draw calls only near
+## Reedmarsh (C04.7/C04.8).
+## Rows: [kind, x, z, scale, yaw, collider block (0 = none,
+## -1 = feet only, walk-through stays open)].
+const WILLOWMERE_BATCH2_PLAN := [
+	["turtle_basking_stones", 120.5, -12.5, 1.15, -0.1, 0.0],
+	["frog_choir_lily_pads", 127.5, -9.0, 1.2, 0.0, 0.0],
+	["reed_ferry_dock_post", 130.0, -16.5, 1.15, 0.1, 0.0],
+	["moss_bell_buoy", 145.0, -16.0, 1.15, 0.15, 0.0],
+	["heron_fishing_perch", 158.0, -12.5, 1.15, -0.15, 0.8],
+	["chorling_reed_swing", 152.0, -20.0, 1.15, 0.1, 0.9],
+	["willow_root_bench", 115.0, -18.5, 1.15, -0.1, 0.9],
+	["reed_weaver_frame", 115.0, -25.0, 1.15, 0.1, 0.9],
+	["peat_tea_table", 121.0, -26.5, 1.15, 0.0, 0.0],
+	["marsh_lantern_row", 141.5, -24.0, 1.2, 0.0, 0.0],
+	["dew_net_gate", 113.5, -45.0, 1.15, 0.2, -1.0],
+	["owl_roost_arch", 166.0, -43.0, 1.2, 0.0, -1.0],
+]
+
+func _willowmere_batch2() -> void:
+	for row in WILLOWMERE_BATCH2_PLAN:
+		var at := Vector3(row[1], 0, row[2])
+		var block: float = row[5]
+		landmark("willowmere_batch2/" + row[0], at, row[3], row[4],
+			block if block > 0.0 else 0.0)
+		_remember(at)
+		if block < 0.0:
+			# Arch / gate: colliders on the feet only; the
+			# walk-through stays open (gate is swung open).
+			for side in [-1.0, 1.0]:
+				world._collider(at + Vector3(side * 1.7, 0.5, 0),
+					Vector3(0.6, 1, 0.9))
 
 ## Each far zone is dressed from its own list of trees, plants and lights.
 func _far_reaches() -> void:
