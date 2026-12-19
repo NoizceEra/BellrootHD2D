@@ -53,19 +53,34 @@ func _initialize() -> void:
 			"account names resident: " + id)
 	check(Residents.voice_id("no_such_room") == "", "unknown resident has no voice")
 
-	# Behaviour: complete request -> testimony heard once, then done line.
+	# Behaviour: complete request -> testimony heard once. The talk
+	# after that no longer repeats the resident's done line: since
+	# the second asks landed (#354), hearing the oral history is
+	# the gate that unlocks the resident's second ask, so that
+	# talk offers it (title + ask, ask flag recorded, state
+	# seeking) and the testimony is not repeated.
 	for id in Residents.RESIDENTS:
 		var game := MockGame.new()
 		game.flags.chests.append(Residents.resolved(id))
+		check(Residents.second_state(game.flags, id) == "locked",
+			"second ask locked before testimony: " + id)
 		check(Residents.converse(game, id), "converse complete: " + id)
 		var voice: String = Residents.voice_id(id)
 		check(game.flags.testimonies == [voice], "testimony recorded: " + id)
 		check(game.said.size() == 1 and str(game.said[0]).contains(str(Lore.voice(voice)[0])),
 			"testimony spoken: " + id)
+		check(Residents.second_state(game.flags, id) == "offer",
+			"testimony unlocks second ask: " + id)
 		check(Residents.converse(game, id), "converse again: " + id)
 		check(game.flags.testimonies == [voice], "no duplicate testimony: " + id)
-		check(str(game.said[1]).contains(Residents.RESIDENTS[id].done),
-			"done line after testimony: " + id)
+		var second: Dictionary = Residents.SECOND[id]
+		check(game.said.size() == 2
+			and str(game.said[1]).contains(second.title)
+			and str(game.said[1]).contains(second.ask),
+			"second ask offered after testimony: " + id)
+		check(Residents.second_ask(id) in game.flags.chests
+			and Residents.second_state(game.flags, id) == "seeking",
+			"second ask recorded seeking: " + id)
 		game.free()
 
 	# Behaviour: offer/seeking states never record a testimony early.
