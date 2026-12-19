@@ -135,6 +135,8 @@ var mail_enabled := false # mail_v1: offline letters via /mail (server store, bo
 var guild_presence_enabled := false # guild_presence_v1: roster online/last-seen + login notices
 var who_enabled := false # who_v1: /who server-wide online list (guests too)
 var who_names: Dictionary = {} # id -> name from last /who, for /w resolution only
+var lfg_enabled := false # lfg_v1: /lfg looking-for-group board (guests too, in-memory server-side)
+var lfg_names: Dictionary = {} # id -> name from last /lfg list, for /invite + /w resolution
 var mail_ids: Array = [] # letter ids from the last /mail list, for /mail read|delete N
 var mail_unread := 0 # unread letters, drives the chat mail badge
 var server_input_mode := false
@@ -549,11 +551,12 @@ func activate() -> void:
 
 func _peer_id_for_name(name: String) -> String:
 	var found := ""
-	for id in peer_names.keys():
-		if str(peer_names[id]).to_lower() == name.to_lower():
-			if not found.is_empty():
-				return ""
-			found = str(id)
+	for source in [peer_names, lfg_names]:
+		for id in source.keys():
+			if str(source[id]).to_lower() == name.to_lower() and str(id) != found:
+				if not found.is_empty():
+					return ""
+				found = str(id)
 	return found
 
 # Split "/w <Name> <message>" by longest known-name prefix, so names with
@@ -571,6 +574,9 @@ func _resolve_whisper(rest: String) -> Array:
 	for id in who_names.keys():
 		if str(id) != peer_id and not candidates.has(str(id)):
 			candidates[str(id)] = str(who_names[id])
+	for id in lfg_names.keys():
+		if str(id) != peer_id and not candidates.has(str(id)):
+			candidates[str(id)] = str(lfg_names[id])
 	var best_id := ""
 	var best_name := ""
 	var ambiguous := false
@@ -804,6 +810,24 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		_send({"type":"who"} if filter.is_empty() else {"type":"who","filter":filter})
 		return
+	if message == "/lfg" or message.begins_with("/lfg ") or message == "/lfglist" or message.begins_with("/lfglist "):
+		if not lfg_enabled:
+			chat_ui.show_notice("Looking for group needs a newer shared-world server — try again after it updates")
+			return
+		var rest := message.trim_prefix("/lfglist" if message.begins_with("/lfglist") else "/lfg").strip_edges()
+		if message.begins_with("/lfglist") or rest.is_empty() or rest == "list" or rest.begins_with("list "):
+			var filter := rest.trim_prefix("list").strip_edges()
+			if filter.length() > 20:
+				chat_ui.show_notice("Use /lfg list, or /lfg list name-region-or-note to filter seekers")
+				return
+			_send({"type":"lfg","action":"list"} if filter.is_empty() else {"type":"lfg","action":"list","filter":filter})
+		elif rest in ["off", "clear"]:
+			_send({"type":"lfg","action":"clear"})
+		elif rest.length() > 80:
+			chat_ui.show_notice("Keep your looking-for-group note under 80 characters — e.g. /lfg Harmony Bell run")
+		else:
+			_send({"type":"lfg","action":"set","note":rest})
+		return
 	if message == "/emotes":
 		chat_ui.show_notice("Emotes (nearby players see them): /wave, /bow, /cheer, /clap, /laugh, /dance, /sit, /thank — add a name to aim one, e.g. /wave Fern")
 		return
@@ -943,7 +967,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /w Name message, /r message, /mail, /invite Name, /accept, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /leave, /mute Name, /ignore Name, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -1002,6 +1026,8 @@ func _clear() -> void:
 	guild_presence_enabled = false
 	who_enabled = false
 	who_names.clear()
+	lfg_enabled = false
+	lfg_names.clear()
 	mail_ids = []
 	_set_mail_unread(0)
 	if social_ui != null and is_instance_valid(social_ui):
@@ -1258,6 +1284,7 @@ func _receive(data: Dictionary) -> void:
 			mail_enabled = "mail_v1" in data.get("features", [])
 			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
 			who_enabled = "who_v1" in data.get("features", [])
+			lfg_enabled = "lfg_v1" in data.get("features", [])
 			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
@@ -1727,6 +1754,50 @@ func _receive(data: Dictionary) -> void:
 			for entry in players:
 				if entry is Dictionary and str(entry.get("id", "")) != peer_id:
 					who_names[str(entry.get("id", ""))] = str(entry.get("name", ""))
+		"lfg":
+			lfg_names.clear()
+			var seekers: Array = data.get("players", [])
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if seekers.is_empty():
+					chat_ui.show_notice("Nobody is looking for a group right now — list yourself with /lfg what-you-want-to-run")
+				else:
+					chat_ui.show_notice("Looking for a group (%d):" % int(data.get("total", seekers.size())))
+					for entry in seekers:
+						if entry is Dictionary:
+							var line := "● " + str(entry.get("name", "Adventurer"))
+							var calling := str(entry.get("class_id", "")).replace("_", " ").capitalize()
+							var region := str(entry.get("region", "")).replace("_", " ").capitalize()
+							if not calling.is_empty():
+								line += " — " + calling
+							if entry.get("level") != null:
+								line += " Lv" + str(int(entry.level))
+							if not region.is_empty():
+								line += " · " + region
+							var note := str(entry.get("note", ""))
+							line += " — " + (note if not note.is_empty() else "looking for a party")
+							line += " (%d min left)" % int(entry.get("minutes_left", 0))
+							if bool(entry.get("self", false)):
+								line += " (you)"
+							chat_ui.show_notice(line)
+					if bool(data.get("truncated", false)):
+						chat_ui.show_notice("…and more — filter with /lfg list name-region-or-note")
+					chat_ui.show_notice("Whisper a seeker with /w Name message, or /invite Name when you are nearby")
+					if not bool(data.get("self_listed", false)):
+						chat_ui.show_notice("List yourself with /lfg what-you-want-to-run (30 minutes, /lfg off to clear)")
+			for entry in seekers:
+				if entry is Dictionary and str(entry.get("id", "")) != peer_id:
+					lfg_names[str(entry.get("id", ""))] = str(entry.get("name", ""))
+		"lfg_ack":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if bool(data.get("listed", false)):
+					var note := str(data.get("note", ""))
+					chat_ui.show_notice("You are listed as looking for a group%s for %d minutes — /lfg off clears it, joining a party clears it too" % [(" — " + note) if not note.is_empty() else "", int(data.get("minutes_left", 30))])
+					if bool(data.get("hidden", false)):
+						chat_ui.show_notice("Note: your presence is set to hidden, so other players will not see your listing until you share presence again")
+				elif bool(data.get("was_listed", false)):
+					chat_ui.show_notice("Your looking-for-group listing is cleared")
+				else:
+					chat_ui.show_notice("You were not listed as looking for a group")
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				for chat in data.get("messages", []):
@@ -1814,8 +1885,8 @@ func _receive(data: Dictionary) -> void:
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
-				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who"]):
-					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list"}.get(code, "Message not sent: " + code))
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy"]):
+					chat_ui.show_notice({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while"}.get(code, "Message not sent: " + code))
 				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable"]:
 					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member"}[code])
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):
