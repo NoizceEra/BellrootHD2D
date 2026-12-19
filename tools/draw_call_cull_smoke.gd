@@ -13,6 +13,7 @@ const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Willowmere := preload("res://scripts/willowmere.gd")
 const Fen := preload("res://scripts/willowmere_fen.gd")
 const Swamp := preload("res://scripts/willowmere_swamp.gd")
+const Unit := preload("res://scripts/unit.gd")
 
 var checks := 0
 var failures := 0
@@ -257,8 +258,8 @@ func _init() -> void:
 		for entry in dir.get_directories():
 			stack.append(dir_path + "/" + entry)
 	vis_sites -= 1  # static_batch.gd guard comparison, not an assignment
-	check(vis_sites >= 93, "census floor: visibility assignments >= 93, got %d" % vis_sites)
-	check(shadow_sites >= 112, "census floor: shadow-off sites >= 112, got %d" % shadow_sites)
+	check(vis_sites >= 95, "census floor: visibility assignments >= 95, got %d" % vis_sites)
+	check(shadow_sites >= 118, "census floor: shadow-off sites >= 118, got %d" % shadow_sites)
 	# Merged prop GLBs (QA orchard/roots slice): fruit_tree's 75 mesh
 	# nodes join into one surface per material (7), then QA 2026-12-19
 	# collapses albedo-only differences into vertex colour (<=3),
@@ -397,6 +398,47 @@ func _init() -> void:
 	check(ranged.visibility_range_end == 120.0, "already-ranged piece untouched")
 	check(main_src.contains("StaticBatch.cull_unmerged(self, static_from)"),
 		"main culls post-merge build phases")
+	# Enemy/NPC sprite shadow profile (draw ratchet 2026-12-19): actor
+	# billboards had no shadow range at all -- every enemy (sleeping
+	# ones included, sleep starts at 28 m) and town NPC within the
+	# 36 m sun range redrew into both PSSM splits. No blob shadow
+	# exists, so near actors keep the double-sided cast (sole
+	# grounding); beyond 24 m they skip the shadow pass, and large
+	# (boss/guardian scale >= 2) actors cast to the full 36 m sun range.
+	check(Unit.SHADOW_RANGE == 24.0, "actor shadow range pinned 24 m")
+	check(Unit.SHADOW_RANGE_LARGE == 36.0, "large actor shadow range = sun max 36 m")
+	var actor := Sprite3D.new()
+	Unit.setup_sprite(actor, null)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
+		"setup_sprite still defaults double-sided (hero/ally grounding)")
+	Unit.apply_shadow_profile(actor, 10.0 * 10.0)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
+		"near actor (10 m) keeps casting")
+	Unit.apply_shadow_profile(actor, 24.0 * 24.0)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
+		"actor at exactly 24 m keeps casting")
+	Unit.apply_shadow_profile(actor, 30.0 * 30.0)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"far actor (30 m, sleeping-enemy band) skips shadow pass")
+	Unit.apply_shadow_profile(actor, 35.0 * 35.0)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"far actor (35 m) still off")
+	Unit.apply_shadow_profile(actor, 35.0 * 35.0, true)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
+		"large actor (35 m) keeps casting to sun range")
+	Unit.apply_shadow_profile(actor, 40.0 * 40.0, true)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"large actor beyond sun range (40 m) off")
+	Unit.apply_shadow_profile(actor, 5.0 * 5.0)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
+		"actor re-entering range casts again (no sticky off)")
+	actor.free()
+	var enemy_profile_src := FileAccess.get_file_as_string("res://scripts/enemy.gd")
+	check(enemy_profile_src.contains("apply_shadow_profile(sprite, player_dist_sq, sprite_scale >= 2.0)"),
+		"enemy tick applies shadow profile (before sleep return)")
+	var town_src := FileAccess.get_file_as_string("res://scripts/town.gd")
+	check(town_src.contains("Unit.apply_shadow_profile(actor, actor_dist_sq)"),
+		"town NPC tick applies shadow profile")
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

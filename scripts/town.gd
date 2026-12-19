@@ -180,7 +180,9 @@ func _process(delta: float) -> void:
 	for id in sprites:
 		var available: bool = WorldMoments.marsh_npc_available(game.flags, id)
 		var actor: Sprite3D = sprites[id]
-		var close: bool=actor.global_position.distance_squared_to(player_at)<1600.0
+		var actor_dist_sq: float=actor.global_position.distance_squared_to(player_at)
+		Unit.apply_shadow_profile(actor, actor_dist_sq)
+		var close: bool=actor_dist_sq<1600.0
 		var show_actor: bool=available and close
 		actor.visible=show_actor
 		names[id].visible=show_actor
