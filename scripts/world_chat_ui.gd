@@ -1,5 +1,10 @@
 extends CanvasLayer
 ## Small optional shared-world chat overlay. No local persistence, no rich text.
+## chat_filter_v1: session-only channel tabs (All/World/Nearby/Party/Guild/
+## Whisper) over already-received lines. Filtering sends nothing, stores
+## nothing, and system notices always stay visible so help/errors never
+## vanish behind a tab. Mute/block/presence are enforced server-side before
+## a line ever reaches this overlay; the filter only narrows what is shown.
 signal submitted(channel: String, message: String)
 signal mail_requested
 
@@ -15,6 +20,16 @@ var connection_status: Label
 var nearby_players := 0
 var party_size := 0
 var lines: Array[String] = []
+var entries: Array[Dictionary] = []
+var filter_tabs: OptionButton
+var filter_count: Label
+var chat_filter := "all"
+const FILTER_CHANNELS := ["all", "world", "nearby", "party", "guild", "whisper"]
+
+static func channel_visible(channel: String, filter: String) -> bool:
+	if filter == "all" or channel == "system":
+		return true
+	return channel == filter
 
 func _ready() -> void:
 	layer = 20
@@ -89,6 +104,18 @@ func _ready() -> void:
 	log.custom_minimum_size = Vector2(280, 120)
 	v.add_child(log)
 
+	var filter_row := HBoxContainer.new()
+	v.add_child(filter_row)
+	filter_tabs = OptionButton.new()
+	filter_tabs.tooltip_text = "Show only one chat channel (this session only)"
+	for label in ["All", "World", "Nearby", "Party", "Guild", "Whisper"]:
+		filter_tabs.add_item(label)
+	filter_tabs.item_selected.connect(_on_filter_selected)
+	filter_row.add_child(filter_tabs)
+	filter_count = Label.new()
+	filter_count.add_theme_font_size_override("font_size", 11)
+	filter_row.add_child(filter_count)
+
 	var tools := HBoxContainer.new()
 	v.add_child(tools)
 	channels = OptionButton.new()
@@ -148,12 +175,31 @@ func _send(value: String) -> void:
 	entry.text = ""
 	entry.grab_focus()
 
+func _on_filter_selected(index: int) -> void:
+	set_chat_filter(FILTER_CHANNELS[clampi(index, 0, FILTER_CHANNELS.size() - 1)])
+
+func set_chat_filter(filter: String) -> void:
+	chat_filter = filter if filter in FILTER_CHANNELS else "all"
+	if filter_tabs != null:
+		filter_tabs.select(FILTER_CHANNELS.find(chat_filter))
+	_render_lines()
+
+func _render_lines() -> void:
+	lines.clear()
+	for entry in entries:
+		if channel_visible(str(entry.get("channel", "")), chat_filter):
+			lines.append(str(entry.get("line", "")))
+	if log != null:
+		log.text = "\n".join(lines) if not lines.is_empty() else ("Nothing here yet — try the All tab." if chat_filter != "all" else "")
+	if filter_count != null:
+		filter_count.text = "Showing %d of %d" % [lines.size(), entries.size()] if chat_filter != "all" else ""
+
 func add_message(name: String, message: String, channel: String) -> void:
 	var line := "[%s] %s: %s" % [channel, name, message]
-	lines.append(line)
-	if lines.size() > 60:
-		lines.pop_front()
-	log.text = "\n".join(lines)
+	entries.append({"channel": channel, "line": line})
+	if entries.size() > 60:
+		entries.pop_front()
+	_render_lines()
 
 # Open the panel with a command ready to finish, e.g. "/w Fern " armed
 # from the friends list. Caret lands after the text.
