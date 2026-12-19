@@ -486,6 +486,19 @@ early; merge on green (selftest 0 failures); delete merged branches.
   smoke 846/0, selftest 609/0, SCRIPT ERROR 0, census 95/95,
   shot tools/hinterland_domiciles_shot.gd. Inside 83/83,
   placement 677/677 held (no new GLBs, no new draws/lights).
+  CLAIM 2026-12-19 01:06 assets: cloudgrove_academy_
+  interiors_b4 for cloudgrove_academy/cloudgrove_laboratory/
+  cloudgrove_scriptorium; 12 new owl academy props (4 per
+  room: first-flight slate/perch/wind-chart/correspondence,
+  lens bench/prism shelf/kite calibration/star lens cradle,
+  windscript drying rack/quill cabinet/folio press/perch
+  copyist desk) built + placed in-room same slice.
+  cloudgrove_academy_interiors_b4 built AND placed in-room
+  (Ember assets 01:06): 12 lean props (avg 22.6KB/433 tris);
+  docs/CLOUDGROVE_ACADEMY_INTERIORS_B4_KIT.md. Placement
+  689/689 (100%), Inside 83/83, smoke 382/0, selftest
+  609/0. Next interior slice: chimecross b2 audit
+  (smithy/tailor thinnest) or bark-cavern enrichment.
 
 ## Vercel deploy throttle (owner-approved 2026-12-18)
 - Hourly merges exhausted the free-tier Vercel build rate limit
