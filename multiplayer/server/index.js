@@ -601,7 +601,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     res.end("Not found");
   });
   const wss = new WebSocketServer({
-    noServer: true, maxPayload: 2048, perMessageDeflate: false,
+    noServer: true, maxPayload: 2048, perMessageDeflate: require("./world_transport").PER_MESSAGE_DEFLATE,
     verifyClient(info, done) {
       if (access.draining) return done(false, 503, "Restarting");
       if (wss.clients.size >= 32 || (allowedOrigins.size > 0 && info.origin && !allowedOrigins.has(info.origin))) {
