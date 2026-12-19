@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 47897,
-  "kit_avg_tris_max": 947,
-  "kit_glb_count_min": 605,
-  "smoke_file_count_min": 431,
-  "total_glb_count_min": 1159
+  "kit_avg_bytes_max": 47326,
+  "kit_avg_tris_max": 936,
+  "kit_glb_count_min": 629,
+  "smoke_file_count_min": 435,
+  "total_glb_count_min": 1183
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -327,6 +327,13 @@
    "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 1035 vs 400 budget), then systems ~72%/120%, placement 100%",
    "metrics": "605 kit GLBs avg 46.8KB/947 tris, 0 colour failures, 1159 total GLBs, 431 smoke files, ratchet holds",
    "wave": "qa/orchard-roots-draw-2237"
+  },
+  {
+   "date": "2026-12-18",
+   "improved": "Lodge interiors b2: 12 lean props (avg 28.0KB/559 tris) built+placed, 2 keeper/guest props each in six lodges (lodge_marsh/amber/glass/ember/star/root, thinnest set at 2 bespoke each after willowmere b2 #271); placement 629/629 (100% incl. stormcrown b3 #278), Inside 83/83, smoke lodge_b2 316/0, selftest 609/0, 0 SCRIPT ERRORs.",
+   "lowest_dimension": "draw calls (roots 1444/orchard 1278/fogwood 1035 vs 400 budget), then systems ~72%/120%, then placement 100%",
+   "metrics": "629 kit GLBs avg 46.2KB/936 tris, 0 colour failures, 1183 total GLBs, 435 smoke files, placement 629/629 (100%), ratchet holds",
+   "wave": "ember/assets lodge-b2 23:01"
   }
  ],
  "main_at_seed": "cba07ca",
