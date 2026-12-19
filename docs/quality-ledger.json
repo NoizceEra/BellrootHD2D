@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 44226,
   "kit_avg_tris_max": 876,
   "kit_glb_count_min": 821,
-  "smoke_file_count_min": 534,
+  "smoke_file_count_min": 536,
   "total_glb_count_min": 1378
  },
  "budgets": {
@@ -757,10 +757,10 @@
   },
   {
    "date": "2026-12-19",
-   "wave": "placement/other-arraymesh-0615 + qa/chain-wayside-frontier-0615 (Ember cover 06:15, #389/#385)",
    "improved": "Draw calls (weakest): other-ArrayMesh family joined into material+shadow clusters (shadow-on 10m proximity, shadow-off keeps 16m grid; keep_unjoined guards on rotating waterwheel/bobbing float_rock). Census in-frustum surfaces orchard 177->170, roots 167 flat, fogwood 87->86; family surfaces 53->37/36->28/27->23; orchard --shot draws 773->761, roots 989; prims +1.9% orchard tradeoff noted. QA: chain-integrity smoke extended to wayside voices (9/9, stalls+ring permutation as-is), Crownland ring (20/40), Ch V third asks; frontier plains-* locked by family. Errands 160->250, residents 68->97 after rebase over ring/ChIII asks; 11443 checks/0. Fixed smoke red on main (18 failures, smoke lagging Ch V third asks, not a game bug).",
    "lowest_dimension": "draw calls (orchard 761/roots 989 shot vs 400 desktop budget), then texture memory, then systems/MP",
-   "metrics": "ratchet holds, 797 kit avg 43.3KB/881 tris, 1354 total GLBs, colour 0, smoke files 516 (floor 515->516), placement 100%, chain 250 errands/97 residents 11443/0, other_arraymesh_join 22/0, draw smoke 338/0, selftest 0"
+   "metrics": "ratchet holds, 797 kit avg 43.3KB/881 tris, 1354 total GLBs, colour 0, smoke files 516 (floor 515->516), placement 100%, chain 250 errands/97 residents 11443/0, other_arraymesh_join 22/0, draw smoke 338/0, selftest 0",
+   "wave": "placement/other-arraymesh-0615 + qa/chain-wayside-frontier-0615 (Ember cover 06:15, #389/#385)"
   },
   {
    "date": "2026-12-19",
@@ -831,6 +831,13 @@
    "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then systems/MMORPG depth",
    "metrics": "821 kit GLBs, 0 colour failures, avg 43.1KB/876 tris, 1378 total GLBs, 534 smoke files (floor 532->534)",
    "wave": "general wave 23 (#415/#416)"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "General wave 24: open-sky sixth + fifth asks remaining groups (#422, 67 chain-gated errands, journal 367->434, smoke 807/0 chain 19803/0) + MMORPG party banner party_banner_v1 (#419, leader /banner goal pin session-only, node 5/5 smoke 15/0).",
+   "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then systems/MMORPG depth",
+   "metrics": "821 kit GLBs, 0 colour failures, avg 43.1KB/876 tris, 1378 total GLBs, 536 smoke files (floor 534->536)",
+   "wave": "general wave 24 (#419/#422)"
   }
  ],
  "main_at_seed": "cba07ca",
