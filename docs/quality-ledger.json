@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 43754,
   "kit_avg_tris_max": 868,
   "kit_glb_count_min": 857,
-  "smoke_file_count_min": 556,
+  "smoke_file_count_min": 557,
   "total_glb_count_min": 1414
  },
  "budgets": {
@@ -901,7 +901,7 @@
    "improved": "Smoke floor 551->552 after #432 chat_filter_v1 (21/0) and #438 plains fifth/sixth + ashen/fen asks (630/0, chain 24423/0); journal 518->540, Items quests 134->138",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
    "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 552, overall ~98%/120%"
-  }  ,
+  },
   {
    "date": "2026-12-19",
    "wave": "dev/pixel-ui-native",
@@ -915,6 +915,13 @@
    "improved": "Systems dimension: Ch III ward eighth asks #440 (84->96 errands, smoke 2070/0) + Ch V open-sky seventh asks #442 (54->63, smoke 366/0), journal registration 552->561 (journal smoke 6233/0), chain-integrity seventh accessor + floors ch3 96/ch5 63 (25326/0, 570 errands/97 residents)",
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then systems",
    "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 556, overall ~98%/120% held"
+  },
+  {
+   "date": "2026-12-19",
+   "wave": "opt/wave-0945",
+   "improved": "Capital citizen sheets Basis Universal: 128 art/capital_pixel imports mode=0->4, resident 250.0->62.5 MiB set-wide, stored ctex 8.36 MB vs 16.36 MB PNG; lit MAE 3.61-4.73/255, alpha mask diff 0.000%; new capital_pixel_texture_budget_smoke 139/0, vertex-colour smoke extended to stormcrown_batch7 451/0, colour audit 73 kits/857/0",
+   "lowest_dimension": "draw calls (orchard/roots vs 400 budget), then texture memory (layers 363 shipped sheets 1063.5 MiB resident)",
+   "metrics": "857 kit GLBs avg 42.7KB/868 tris, 1414 total GLBs, colour 0, placement 100%, smoke floor 557 (556 on main + capital budget smoke), overall ~98%/120%"
   }
  ],
  "main_at_seed": "cba07ca",

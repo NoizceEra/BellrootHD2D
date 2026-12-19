@@ -1248,3 +1248,17 @@ progress preserved, no save-format change (smoke 56/0, save smokes
 Next cover: unknown-id bag/party/waystone deref probe, draw-call
 split-remainder only if census shifts, MP two-browser after [deploy];
 apply schemas 012/013/014/015 prod.
+
+## Opt capital citizen Basis 2026-12-19 (opt/wave-0945)
+Colour+optimization lane. 128 capital_pixel citizen sheets Basis
+Universal (compress/mode=4): resident 250.0->62.5 MiB set-wide,
+stored ctex 8.36 MB vs 16.36 MB PNG. Colour check: lit MAE
+3.61-4.73/255, alpha mask diff 0.000% (anise/chorus_harpist/
+crown_north), side-by-side identical. Colour audit 73 kits/857/0,
+vertex smoke extended to stormcrown_batch7 451/0, new capital
+budget 139/0, hero 99/0, enemy 77/0, draw 338/0, selftest 0
+(blit_rect errors pre-existing hero Basis tests.gd:459).
+Ratchet holds: 857 kit avg 42.7KB/868, 1414 GLBs, smoke floor
+552->553, colour 0, placement 100%.
+Next opt: art/layers Basis in batches (363 shipped, 1063.5 MiB),
+species/underroot wardrobe layers, orchard census, arrivals.
