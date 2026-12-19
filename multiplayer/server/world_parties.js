@@ -17,10 +17,22 @@ function createWorldParties({peers,send,near,clock=Date.now}){
   }
   const party=p.partyId?parties.get(p.partyId):null;
   if(party&&party.members.size>=MAX_MEMBERS){send(ws,{type:"error",code:"party_full"});return}
+  // Anti-spam: prune first so rejections below never consume the cooldown.
+  // One pending invite per source+target (the original stays acceptable),
+  // and a source may hold at most its party's open slots in pending invites,
+  // so a few inviters cannot fill the instance-wide cap for everyone.
+  for(const [id,pending] of invites)if(pending.expires<clock())invites.delete(id);
+  let pendingFromSource=0;
+  for(const pending of invites.values()){
+   if(pending.source!==p.id)continue;
+   if(pending.target===target.p.id){send(ws,{type:"error",code:"party_invite_cooldown"});return}
+   pendingFromSource++;
+  }
+  if(pendingFromSource>=MAX_MEMBERS-(party?party.members.size:1)||invites.size>=100){
+   send(ws,{type:"error",code:"party_invites_busy"});return;
+  }
   if(clock()-(p.lastPartyInvite||0)<3000){send(ws,{type:"error",code:"party_invite_cooldown"});return}
   p.lastPartyInvite=clock();
-  for(const [id,pending] of invites)if(pending.expires<clock())invites.delete(id);
-  if(invites.size>=100){send(ws,{type:"error",code:"party_invites_busy"});return}
   const inviteId=randomUUID();invites.set(inviteId,{source:p.id,target:target.p.id,expires:clock()+INVITE_TTL_MS});
   send(target.ws,{type:"party_invite",invite_id:inviteId,from:p.id,name:p.name,expires_at:clock()+INVITE_TTL_MS});
   send(ws,{type:"party_invite_sent",target:target.p.id});
