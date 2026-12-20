@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42324,
   "kit_avg_tris_max": 841,
   "kit_glb_count_min": 965,
-  "smoke_file_count_min": 604,
+  "smoke_file_count_min": 606,
   "total_glb_count_min": 1522
  },
  "budgets": {
@@ -1097,6 +1097,13 @@
    "lowest_dimension": "draw calls (orchard ~627/roots ~808 runtime vs 400 budget after wave 40 unify), then texture memory, then systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 606, in-frustum surfaces orchard 117 roots 128, shadow casters <50m orchard 250 roots 167, runtime draws orchard 627 roots 808",
    "wave": "wave 40 slice B (unified body+glow surface)"
+  },
+  {
+   "date": "2026-12-20",
+   "improved": "Wave 40 closeout: #514 open-sky eighteenth 153->162 + core/keepers eighth Items 166->174 (17 chain-gated errands, journal 1012->1021, chain 45310/0, selftest 0) and #516 unified body+glow surface (runtime draws orchard 687->627, roots 864->808). Smoke floor 604->606; manual draw ceilings tightened orchard 799->650, roots 1034->850. Ratchet holds 965 kit avg 41.3KB/841, 1522 total, colour 0, placement 100%. No [deploy].",
+   "lowest_dimension": "draw calls (orchard ~627/roots ~808 vs 400 budget), then texture memory/systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total, colour 0, placement 100%, smoke files 606, journal 1021",
+   "wave": "wave 40 closeout (ledger)"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -1109,11 +1116,11 @@
   "fogwood_draw_calls_max": 468,
   "fogwood_prims_max": 153784,
   "interior_coverage_pct_min": 100,
-  "orchard_draw_calls_max": 799,
+  "orchard_draw_calls_max": 650,
   "orchard_prims_max": 396466,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
-  "roots_draw_calls_max": 1034,
+  "roots_draw_calls_max": 850,
   "roots_prims_max": 508412,
   "scenes_pct_min": 79
  },
