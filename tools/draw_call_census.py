@@ -39,6 +39,10 @@ Enemy/NPC sprite shadow profile 2026-12-19 (unit.gd
 apply_shadow_profile: actor billboards cast only within 24 m,
 large/boss scale to the 36 m sun range; enemy + town NPC call
 sites): shadow-off floor locked at measured (see FLOORS).
+Opt wave 33: join_kit_landmarks also bakes late-phase PrimitiveMesh
+pieces on merge()'s 8 m grid (resident surfaces 2270 -> 2130 at
+orchard, runtime draws flat); named guard added, floors unchanged
+(coverage counts assignment sites, not joined pieces).
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -83,6 +87,10 @@ GUARDS = {
         # Split-remainder join (placement 2026-12-19 10:15): a singleton
         # sibling surface must not block/cascade the multi-piece join.
         "var remainder := ArrayMesh.new()",
+        # Primitive join (opt wave 33): interiors/scenery-phase
+        # PrimitiveMesh pieces arrive after main's one merge and only
+        # got ranged, never joined (727 resident at orchard).
+        "var prim_mesh := piece.mesh as PrimitiveMesh",
     ],
     # _prop placements of joined GLBs range-cull like kit landmarks.
     # Sun shadow splits (draw ratchet 2026-12-19): explicit 2-split PSSM,

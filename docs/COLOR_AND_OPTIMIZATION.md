@@ -834,3 +834,43 @@ check-only clean. Smoke floor 583 -> 586.
 Next: arrivals painted sheets (2, mode=1 lossy, ~12 MiB resident —
 Basis quality check on painted gradients first), orchard/roots
 draw-call census, species review sheets excluded-or-Basis decision.
+
+## Wave 33 (2026-12-19 evening) — late-phase primitives joined
+
+Ratchet first: holds (965 kit GLBs avg 41.3 KB/841 tris, 0 colour
+failures, 1522 total GLBs, 596 smoke files). Weakest: draw calls
+(orchard/roots vs 400 budget). Profile: spot census orchard resident
+2270 surfaces / shadow casters <50 m 395, roots 2230/267, fogwood
+2229/252; far-unculled already only >14 m slabs. A refusal-reason
+probe found 727 resident PrimitiveMesh pieces (~106 shadow casters
+<50 m at orchard) whose only merge refusal was arriving late:
+interiors/scenery/actor phases build after main's one
+StaticBatch.merge, so cull_unmerged ranged them 58+6 but nothing
+ever joined them.
+
+Shipped: `join_kit_landmarks` also accepts PrimitiveMesh pieces
+(material_override opaque/non-billboard, no surface override,
+normal-mapped only with tangents; same unnamed/no-meta/no-group/
+58 m/size guards and meta opt-out as the ArrayMesh path), baking
+`get_mesh_arrays()` as the single surface. Grouping is merge()'s
+8 m grid for both shadow modes — the 16 m cell / 10 m cluster
+schemes measured orchard runtime draws 784 -> 788 (cell AABBs
+pulled into frustum/shadow splits) and were rejected for prims.
+
+Measured same-build: resident surfaces 2270 -> 2130 (-140) at every
+spot; shadow casters <50 m orchard 395 -> 370, roots 267 -> 253;
+in-frustum surfaces/prims identical (157/232216 orchard,
+161/262258 roots); runtime `--shot` (Compatibility, xvfb) draws
+flat orchard 784 -> 784 (prims +12), roots 1108 -> 1108 (prims
+identical), staticMB 241.2 -> 236.9. Honest caveat: the win is
+resident/shadow-caster/static-memory, not runtime draws at the two
+measured spots — joined pieces sat mostly outside those frustums.
+Orchard screenshot colour-saturated, scene intact (pixel diff vs
+before is animated actors/particles). Guards: draw_call_cull_smoke
+410 -> 427/0 (join whole, vertex preservation, material/range kept,
+named/meta/transparent/unculled/no-override refused), census named
+guard for the primitive path, check-only clean.
+
+Next: runtime draws still ~784/1108 vs 400 — remaining in-frustum
+families are MultiMesh flora prims and ArrayMesh shadow casters
+(164 orchard); texture memory still the load driver.

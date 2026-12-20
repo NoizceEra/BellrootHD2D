@@ -662,5 +662,100 @@ func _init() -> void:
 	check(glyph_src.contains("ornament.visibility_range_end = 58.0"),
 		"heritage ornaments range at creation")
 
+	# Primitive join (opt wave 33): interiors/scenery-phase primitives
+	# arrive after main's one merge, so cull_unmerged ranged them but
+	# nothing joined them (727 resident, ~106 shadow casters <50 m at
+	# orchard). join_kit_landmarks now bakes PrimitiveMesh pieces with
+	# a material_override under the same guards as ArrayMesh pieces.
+	var prim_host := Node3D.new()
+	get_root().add_child(prim_host)
+	var prim_mat := StandardMaterial3D.new()
+	prim_mat.albedo_color = Color(0.7, 0.3, 0.2)
+	var prim_pieces: Array = []
+	for at in [Vector3(1, 0.5, 1), Vector3(2, 0.5, 1), Vector3(3, 0.5, 2)]:
+		var box := BoxMesh.new()
+		box.size = Vector3.ONE
+		var piece := MeshInstance3D.new()
+		piece.mesh = box
+		piece.material_override = prim_mat
+		piece.position = at
+		piece.visibility_range_end = 58.0
+		piece.visibility_range_end_margin = 6.0
+		prim_host.add_child(piece)
+		prim_pieces.append(piece)
+	# Nested under a plain unnamed holder, shadow-off, same material.
+	var prim_holder := Node3D.new()
+	prim_holder.position = Vector3(20, 0, 20)
+	prim_host.add_child(prim_holder)
+	for at in [Vector3(0, 0.5, 0), Vector3(1, 0.5, 0)]:
+		var cyl := CylinderMesh.new()
+		var piece := MeshInstance3D.new()
+		piece.mesh = cyl
+		piece.material_override = prim_mat
+		piece.position = at
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.visibility_range_end = 58.0
+		piece.visibility_range_end_margin = 6.0
+		prim_holder.add_child(piece)
+		prim_pieces.append(piece)
+	# Refusals: named, meta opt-out, transparent, unculled, no override.
+	var named_prim := MeshInstance3D.new()
+	named_prim.name = "HeldLamp"
+	named_prim.mesh = BoxMesh.new()
+	named_prim.material_override = prim_mat
+	named_prim.position = Vector3(1.5, 0.5, 1.5)
+	named_prim.visibility_range_end = 58.0
+	prim_host.add_child(named_prim)
+	var meta_prim := MeshInstance3D.new()
+	meta_prim.mesh = BoxMesh.new()
+	meta_prim.material_override = prim_mat
+	meta_prim.position = Vector3(1.5, 0.5, 2.5)
+	meta_prim.visibility_range_end = 58.0
+	meta_prim.set_meta("no_join", true)
+	prim_host.add_child(meta_prim)
+	var ghost_mat := StandardMaterial3D.new()
+	ghost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost_mat.albedo_color = Color(1, 1, 1, 0.5)
+	var ghost_prim := MeshInstance3D.new()
+	ghost_prim.mesh = BoxMesh.new()
+	ghost_prim.material_override = ghost_mat
+	ghost_prim.position = Vector3(2.5, 0.5, 1.5)
+	ghost_prim.visibility_range_end = 58.0
+	prim_host.add_child(ghost_prim)
+	var far_prim := MeshInstance3D.new()
+	far_prim.mesh = BoxMesh.new()
+	far_prim.material_override = prim_mat
+	far_prim.position = Vector3(2.5, 0.5, 2.5)
+	prim_host.add_child(far_prim)
+	var bare_prim := MeshInstance3D.new()
+	bare_prim.mesh = BoxMesh.new()
+	bare_prim.position = Vector3(0.5, 0.5, 1.5)
+	bare_prim.visibility_range_end = 58.0
+	prim_host.add_child(bare_prim)
+	var prim_joined := StaticBatch.join_kit_landmarks(prim_host)
+	check(prim_joined == 5, "primitive pieces join whole, got %d" % prim_joined)
+	for piece in prim_pieces:
+		check(not is_instance_valid(piece) or piece.get_parent() == null,
+			"joined primitive removed from tree")
+	var prim_cells := prim_host.find_children("*", "MeshInstance3D", true, false)
+	var baked_cells := 0
+	var baked_verts := 0
+	for cell in prim_cells:
+		if cell.has_meta("arraymesh_cell"):
+			baked_cells += 1
+			check(cell.visibility_range_end == 58.0
+				and cell.visibility_range_end_margin == 6.0,
+				"primitive cell keeps 58+6 range")
+			check((cell.mesh as ArrayMesh).surface_get_material(0) == prim_mat,
+				"primitive cell keeps material_override as surface material")
+			baked_verts += (cell.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
+	check(baked_cells == 2, "shadow-on cluster + shadow-off cell, got %d" % baked_cells)
+	var expect_verts := 3 * (BoxMesh.new().get_mesh_arrays()[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() \
+		+ 2 * (CylinderMesh.new().get_mesh_arrays()[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	check(baked_verts == expect_verts,
+		"primitive bake preserves vertices %d == %d" % [baked_verts, expect_verts])
+	for kept in [named_prim, meta_prim, ghost_prim, far_prim, bare_prim]:
+		check(kept.get_parent() == prim_host, "refused primitive stays in place")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
