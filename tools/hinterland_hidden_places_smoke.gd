@@ -136,7 +136,7 @@ func run()->void:
 				check(building.find_children("*","StaticBody3D",true,false).size()==1,"single solid footprint")
 				check(building.get_child_count()<=25,"geometry budget")
 				var meshes:=building.find_children("*","MeshInstance3D",true,false)
-				check(meshes.size()>=5,"domicile meshes present "+building.name+"="+str(meshes.size()))
+				check(meshes.size()>=4,"domicile meshes present (opt wave 36: prims joined per material) "+building.name+"="+str(meshes.size()))
 				for m in meshes:
 					check(m.visibility_range_end==(40.0 if lite else 62.0),"domicile range culled "+building.name)
 					check(m.visibility_range_end_margin==6.0,"domicile cull margin "+building.name)

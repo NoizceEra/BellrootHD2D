@@ -1,6 +1,7 @@
 extends Node3D
 ## Twelve civic pockets, one per capital ward; no new network, collision or economy authority.
 const P=preload("res://scripts/underroot/props.gd")
+const StaticBatch=preload("res://scripts/static_batch.gd")
 const H=preload("res://scripts/hero.gd")
 const CivicPose=preload("res://scripts/civic_performance.gd")
 const CENTER:=Vector3(420,0,0)
@@ -59,6 +60,7 @@ func display(p:Node3D,kind:String)->void:
 	for x in [-1.10,1.10]:cyl(p,Vector3(x,.72,-.78),.035,.065,1.44,0)
 	box(p,Vector3(0,1.45,-.78),Vector3(2.28,.08,.11),3)
 	var f:=box(p,Vector3(0,1.18,-.78),Vector3(.55,.46,.045),2)
+	f.set_meta("mover",true) # tick rotates flags; join opt-out
 	flags.append(f)
 	# Authored three-dimensional work display stays within the original reserved pocket.
 	preload("res://scripts/lebellia_environment.gd").prop(p,"ward_"+kind,Vector3(0,0,-.36),.95)
@@ -103,6 +105,10 @@ func build()->void:
 		box(p,Vector3(-.66,.45,.56),Vector3(.08,.90,.08),0)
 		box(p,Vector3(-.66,.90,.56),Vector3(.58,.40,.08),3)
 		box(p,Vector3(-.66,.90,.61),Vector3(.48,.30,.015),1)
+		# Draw-call ratchet (opt wave 36): 11 static range-62 prims in 4
+		# materials per ward join to 4 cells; flag mover (meta), GLB
+		# display, citizen sprite and label stay untouched.
+		StaticBatch.join_kit_landmarks(p,0,true,40.0 if lite_mode else 62.0,6.0)
 func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		if not reduced and is_instance_valid(viewer) and actors[i].global_position.distance_squared_to(viewer.global_position)>225:continue

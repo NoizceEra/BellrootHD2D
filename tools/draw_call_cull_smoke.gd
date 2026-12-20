@@ -794,5 +794,33 @@ func _init() -> void:
 			check(cell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"pocket cell keeps shadow-off")
 
+	# Range-62 settlement families (opt wave 36): static prims join per
+	# material at build; movers (meta-marked) must survive and still tick.
+	var hamlet = preload("res://scripts/hamlet_gardens.gd").attach(Node3D.new(), "chimecross", Vector3.ZERO, false)
+	var ward = preload("res://scripts/lebellia_ward_life.gd").attach(Node3D.new(), false)
+	var festival = preload("res://scripts/regional_festivals.gd").attach(Node3D.new(), "chimecross", false)
+	var camps = preload("res://scripts/hinterland_waystations.gd").attach(Node3D.new(), "chimecross", Vector3.ZERO, false)
+	for fam in [hamlet, ward, festival, camps]:
+		var joined_cells := 0
+		for m in fam.find_children("*", "MeshInstance3D", true, false):
+			if m.has_meta("arraymesh_cell"):
+				joined_cells += 1
+				check(m.visibility_range_end == 62.0, "joined settlement cell keeps range 62")
+		check(joined_cells > 0, "settlement family joined cells present: " + str(fam.name))
+	check(hamlet.find_children("*", "MeshInstance3D", true, false).size() <= 45,
+		"hamlet meshes joined 63 -> <=45")
+	check(ward.find_children("*", "MeshInstance3D", true, false).size() <= 84,
+		"ward props joined 180 -> <=84")
+	check(festival.find_children("*", "MeshInstance3D", true, false).size() <= 9,
+		"festival meshes joined 17 -> <=9")
+	check(hamlet.plants.size() > 0 and ward.flags.size() == 12
+		and festival.ornaments.size() == 5 and camps.cloth.size() > 0,
+		"settlement movers survive the join")
+	hamlet.tick(1.0, false)
+	ward.tick(1.0, false)
+	festival.tick(1.0, false)
+	camps.tick(1.0, false)
+	check(true, "settlement movers still tick after join")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

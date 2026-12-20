@@ -961,3 +961,40 @@ check-only clean, ratchet holds.
 Next: range-62 settlement attach families via the range-preserving
 opt-in (audit movers first), ArrayMesh shadow casters; texture
 memory still the load driver.
+
+## Wave 36 (2026-12-19 night) — range-62 settlement families joined
+
+Ratchet first: holds (965 kit GLBs avg 41.3 KB/841 tris, 1522 total
+GLBs, colour 0 failures, 599 smoke files). Weakest: draw calls
+(orchard ~752 / roots ~1049 runtime vs 400 budget, wave 35). Mover
+audit of the range-62 (Lite 40, margin 6) settlement attach
+families: town_daily_life / town_commons / town_domestic_courts /
+settlement_quiet_corner are GLB-replaced (0-2 static prims, no
+same-material pairs — no gain, left alone); the prim-rich families
+are hamlet_gardens (9 static prims/garden), lebellia_ward_life
+(11/ward), regional_festivals (~13 stage prims), hinterland
+waystations (shelter prims, margin 0) and hinterland domiciles
+(~10 prims/building, shadow-on). Movers in each (plant holders,
+ward flags, festival ornaments/vanes, waystation cloth) rotate in
+tick and were previously unmarked.
+
+Shipped: movers meta-marked (join opt-out), then each holder joins
+in place via the wave-34 range-preserving opt-in at its exact
+62/40 range (margin 6, waystations 0): hamlet meshes 63 -> 45 per
+region, ward props 180 -> 84, festival meshes 17-22 -> 9-11,
+domiciles join per material with shadow mode preserved. GLB props
+(meta holders), sprites and labels untouched; no save change.
+
+Measured: census resident surfaces village 1927 -> 1866, orchard
+1977 -> 1914, roots 1941 -> 1880; in-frustum village 247 -> 244
+(festival family 10 -> 7), orchard 143 -> 141, roots 146 -> 146;
+frustum prims identical at orchard/roots (232216/262258). Guards:
+draw_call_cull 432 -> 504/0 (joined cells keep range 62, family
+mesh ceilings, movers survive + tick), opt_visibility 1320/0,
+hamlet 596/0, hidden places 666/0; capital wards 18 failures and
+festival culture 4 failures are identical on clean main
+(pre-existing, verified by stash baseline). Check-only clean,
+ratchet holds.
+
+Next: ArrayMesh shadow casters; texture memory still the load
+driver.
