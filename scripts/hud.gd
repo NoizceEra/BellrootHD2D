@@ -1314,7 +1314,8 @@ func nav_bar(parent: Node, current: String) -> void:
 		var label:String=entry[2] if available<610.0 else entry[1]
 		var button:=_nav_button(grid,label,func():_classic_menu_tab(id),current==id,width)
 		button.set_meta("classic_destination",id)
-		button.tooltip_text=entry[1]
+		var shortcut:String={"bag":" (I)","skills":" (K)","journal":" (J)","map":" (M)","wardrobe":" (V)","companions":" (P)","options":" (O)","close":" (Esc)"}.get(id,"")
+		button.tooltip_text=entry[1]+shortcut
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		if touch.active:

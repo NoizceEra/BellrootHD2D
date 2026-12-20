@@ -45,6 +45,7 @@ var sort := "Type"
 var bag_query := ""
 var bag_section := "satchel"
 var bag_page := 0
+var bag_search_focus := false
 var settings_section := "Display"
 var journal_filter := "all"
 var journal_region := ""
@@ -523,6 +524,7 @@ func _slot(parent: Node, id: String, amount: int, action: Callable) -> Button:
 	parent.add_child(b)
 	if id == "":
 		return b
+	b.tooltip_text = "%s x%d\n%s" % [Items.ITEMS[id].name, maxi(amount,1), Items.describe(id)]
 	var pic: TextureRect = hud.picture(Items.ITEMS[id].icon, px-10.0)
 	pic.position = Vector2(5, 4)
 	b.add_child(pic)
@@ -581,7 +583,7 @@ func bag_items() -> Array:
 	var ids: Array = Items.ITEMS.keys().filter(func(id): return Items.count(game.flags, id) > 0 and (filter == "All" or Items.category(id) == filter))
 	var query := bag_query.strip_edges().to_lower()
 	if not query.is_empty():
-		ids = ids.filter(func(id): return str(Items.ITEMS[id].name).to_lower().contains(query))
+		ids = ids.filter(func(id): return query in ("%s %s %s %s" % [Items.ITEMS[id].name, Items.category(id), Items.ITEMS[id].kind, Items.ITEMS[id].get("slot","")]).to_lower())
 	if sort == "Name":
 		ids.sort_custom(func(a,b): return str(Items.ITEMS[a].name).naturalnocasecmp_to(str(Items.ITEMS[b].name)) < 0)
 	elif sort == "Quantity":
@@ -674,6 +676,16 @@ func _bag() -> void:
 		bag_page=0
 		redraw.call_deferred()
 	search.text_submitted.connect(func(_value):apply_search.call())
+	search.focus_entered.connect(func(): bag_search_focus = true)
+	search.focus_exited.connect(func(): bag_search_focus = false)
+	search.text_changed.connect(func(value):
+		if value.strip_edges() == bag_query: return
+		bag_query = value.strip_edges()
+		bag_page = 0
+		redraw.call_deferred())
+	if bag_search_focus:
+		search.grab_focus.call_deferred()
+		search.set_caret_column.call_deferred(search.text.length())
 	hud._nav_button(search_row,"Find",apply_search,false,62.0)
 	hud._nav_button(search_row,"Clear",func():
 		bag_query=""
@@ -681,10 +693,14 @@ func _bag() -> void:
 		redraw.call_deferred(),false,62.0)
 	var tabs := _row(mid, 3)
 	for f in FILTERS:
-		_button(tabs, f, func():
-			filter = f
+		var shown_filter: String = f
+		var count: int = Items.ITEMS.keys().filter(func(id): return Items.count(game.flags, id) > 0 and (shown_filter == "All" or Items.category(id) == shown_filter)).size()
+		var tab := _button(tabs, "%s %d" % [f, count], func():
+			filter = shown_filter
 			bag_page=0
-			selected = "", 66.0, f != filter).add_theme_font_size_override("font_size", 13)
+			selected = "", 72.0, f != filter)
+		tab.add_theme_font_size_override("font_size", 12)
+		tab.tooltip_text = "Show %s" % f.to_lower()
 	var scroll := ScrollContainer.new()
 	var mobile_cols:int=6 if get_viewport_rect().size.x>=600.0 else 4
 	scroll.custom_minimum_size = Vector2(mobile_cols*76 if mobile else (265 if compact else 350),76*2 if mobile else (4*62 if compact else 5*62))
@@ -703,13 +719,21 @@ func _bag() -> void:
 	for i in page_size:
 		var id: String = visible_ids[i] if i < visible_ids.size() else ""
 		_cell(grid,id,Items.count(game.flags,id) if id!="" else 0)
+	if ids.is_empty():
+		_text(mid, "Nothing in the satchel matches." if not bag_query.is_empty() or filter != "All" else "Your satchel is empty. Gather supplies on the road.", 14, Color("c8c0e0"), 320.0)
+		if not bag_query.is_empty() or filter != "All":
+			_button(mid, "Clear search & filters", func():
+				bag_query=""
+				filter="All"
+				bag_page=0
+				selected="", 220.0)
 	var paging:=_row(mid,5)
-	_button(paging,"<",func():bag_page-=1,44.0,bag_page>0)
+	_button(paging,"<",func():bag_page-=1,44.0,bag_page>0).tooltip_text="Previous page"
 	_text(paging,"%d items · %d/%d"%[ids.size(),bag_page+1,pages],14)
-	_button(paging,">",func():bag_page+=1,44.0,bag_page<pages-1)
+	_button(paging,">",func():bag_page+=1,44.0,bag_page<pages-1).tooltip_text="Next page"
 	_button(mid, "Sort: %s" % sort, func():
 		sort = SORTS[(SORTS.find(sort) + 1) % SORTS.size()]
-		bag_page=0, 160.0)
+		bag_page=0, 160.0).tooltip_text="Tap to change sort order"
 
 	var detail_col := _col(cols, 260.0, 4)
 	detail_col.visible = not mobile or bag_section=="detail"
