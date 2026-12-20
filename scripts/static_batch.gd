@@ -493,11 +493,24 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 ## as its single surface. Grouping, range, shadow and meta opt-out
 ## are identical to the ArrayMesh path; a primitive is single-surface
 ## so it joins whole or not at all (no remainder).
+##
+## Range-preserving opt-in (opt wave 34 census): the world scenic
+## pockets (world_scenic_pockets, 11 named holders x ~10 unnamed
+## shadow-off cylinders in two materials, range 48 / Lite 28, no
+## margin) were the largest named in-frustum family at both the
+## orchard and roots spots (10 surfaces each) — refused only by the
+## hard-coded 58+6 range guard and their named holder. A caller may
+## now pass its own range_end/range_margin: only pieces already
+## ranged exactly so join, and the baked cell keeps that exact
+## range, so far behaviour is unchanged (never widened to 58+6).
+## range_margin < 0 (the default) keeps the historic behaviour:
+## any margin joins and the cell fades at 58+6.
 const LANDMARK_CELL := 16.0
 const ARRAYMESH_CLUSTER_RADIUS := 10.0  # shadow-on proximity cluster
 
 static func join_kit_landmarks(parent: Node, first := 0,
-		named_scenic := false) -> int:
+		named_scenic := false, range_end := 58.0,
+		range_margin := -1.0) -> int:
 	var groups := {}
 	var shadow_groups := {}
 	var prints := {}
@@ -530,7 +543,9 @@ static func join_kit_landmarks(parent: Node, first := 0,
 				or not piece.get_groups().is_empty() \
 				or not piece.get_meta_list().is_empty() or not piece.visible \
 				or piece.layers != 1 \
-				or not is_equal_approx(piece.visibility_range_end, 58.0):
+				or not is_equal_approx(piece.visibility_range_end, range_end) \
+				or (range_margin >= 0.0 and not is_equal_approx(
+					piece.visibility_range_end_margin, range_margin)):
 			continue
 		var array_mesh := piece.mesh as ArrayMesh
 		var prim_mesh := piece.mesh as PrimitiveMesh
@@ -595,13 +610,17 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		for s in surf_materials.size():
 			var material := surf_materials[s] as BaseMaterial3D
 			var print_key := _join_material_key(material, prints)
-			if prim_mesh != null:
+			if prim_mesh != null and range_margin < 0.0:
 				# Primitives are dense small pieces, not sparse props:
 				# merge()'s 8 m grid (both shadow modes) keeps baked
 				# AABBs tight. The 16 m cell / 10 m cluster schemes
 				# measured orchard runtime draws 784 -> 788 (cell AABBs
 				# pulled into frustum/shadow splits) despite -175
 				# resident surfaces; the grid is the proven prim scheme.
+				# Range opt-in callers (wave 34 pockets) join a small
+				# holder in local coords instead, where the grid would
+				# split one 1.3 m pocket across cell borders at the
+				# origin — those fall through to proximity clusters.
 				var cell := Vector2i(floori(place.origin.x / CELL),
 					floori(place.origin.z / CELL))
 				var key := ["prim", cell, print_key, piece.cast_shadow]
@@ -613,7 +632,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 				groups[key].entries.append([piece, s, place, surf_arrays[s]])
 				groups[key].pieces[piece.get_instance_id()] = piece
 			elif piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
-					and not named_scenic:
+					and not named_scenic and range_margin < 0.0:
 				var cell := Vector2i(floori(place.origin.x / LANDMARK_CELL),
 					floori(place.origin.z / LANDMARK_CELL))
 				var key := [cell, print_key]
@@ -769,8 +788,9 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		var cell_node := MeshInstance3D.new()
 		cell_node.mesh = mesh
 		cell_node.cast_shadow = group.cast_shadow
-		cell_node.visibility_range_end = 58.0
-		cell_node.visibility_range_end_margin = 6.0
+		cell_node.visibility_range_end = range_end
+		cell_node.visibility_range_end_margin = range_margin \
+				if range_margin >= 0.0 else 6.0
 		cell_node.position = centre
 		cell_node.set_meta("kit_landmark_cell", members)
 		cell_node.set_meta("arraymesh_cell", members)

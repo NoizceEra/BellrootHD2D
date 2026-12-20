@@ -43,6 +43,10 @@ Opt wave 33: join_kit_landmarks also bakes late-phase PrimitiveMesh
 pieces on merge()'s 8 m grid (resident surfaces 2270 -> 2130 at
 orchard, runtime draws flat); named guard added, floors unchanged
 (coverage counts assignment sites, not joined pieces).
+Opt wave 34: range-preserving join opt-in for the world scenic
+pockets (11 holders x ~10 surfaces at range 48/28, largest named
+in-frustum family at orchard/roots, 10 surfaces each -> 2); named
+guards added, floors unchanged.
 
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
@@ -91,6 +95,14 @@ GUARDS = {
         # PrimitiveMesh pieces arrive after main's one merge and only
         # got ranged, never joined (727 resident at orchard).
         "var prim_mesh := piece.mesh as PrimitiveMesh",
+        # Range-preserving opt-in (opt wave 34): a caller-ranged
+        # family (scenic pockets, 48/28+0) joins without its range
+        # being widened to the default 58+6.
+        "cell_node.visibility_range_end = range_end",
+    ],
+    # Scenic pockets join per material in place (opt wave 34).
+    "scripts/world_scenic_pockets.gd": [
+        "StaticBatch.join_kit_landmarks(n,0,true,28.0 if lite else 48.0,0.0)",
     ],
     # _prop placements of joined GLBs range-cull like kit landmarks.
     # Sun shadow splits (draw ratchet 2026-12-19): explicit 2-split PSSM,
