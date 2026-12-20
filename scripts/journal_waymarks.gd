@@ -137,6 +137,8 @@ static func entries(flags: Dictionary) -> Array:
 		OpenSky.FIFTEENTH_QUESTS, OpenSky.fifteenth_state)
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.SIXTEENTH_QUESTS, OpenSky.sixteenth_state)
+	_append_family(rows, view, "open_sky", "Open-sky neighbours",
+		OpenSky.SEVENTEENTH_QUESTS, OpenSky.seventeenth_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.QUESTS, Ring.state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
@@ -173,6 +175,8 @@ static func entries(flags: Dictionary) -> Array:
 		Ring.SEVENTEENTH_QUESTS, Ring.seventeenth_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.EIGHTEENTH_QUESTS, Ring.eighteenth_state)
+	_append_family(rows, view, "ring", "Crownland ring neighbours",
+		Ring.NINETEENTH_QUESTS, Ring.nineteenth_state)
 	return rows
 
 ## First-round hinterland asks send you to a place to read its

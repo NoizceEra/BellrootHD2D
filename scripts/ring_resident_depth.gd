@@ -64,7 +64,11 @@ extends RefCounted
 ## Eighteenth asks (wave 38, EIGHTEENTH_QUESTS below) walk
 ## homeward a second time on ring_ask18_ keys to a
 ## still-unvisited door, audited clean against all
-## seventeen earlier rounds.
+## seventeen earlier rounds. Nineteenth asks (wave 39,
+## NINETEENTH_QUESTS below) go to each giver's final
+## unused door on ring_ask19_ keys, completing all 380
+## unique pairings, audited clean against all eighteen
+## earlier rounds.
 ## Solo play only; the ring-community wrapper refuses
 ## shared sessions. Cozy errands, Chorlings come and go as they
 ## please, sender-less things stay sender-less, and nothing here
@@ -3872,6 +3876,216 @@ const EIGHTEENTH_QUESTS := {
 	},
 }
 
+## Nineteenth asks (wave 39): one more chain-gated errand
+## per resident on ring_ask19_/ring_met19_/ring_done19_
+## keys, each to the giver's final unused door -- the one
+## resident their kindness had not yet reached. Audited
+## new against rounds 1-18, completing all 380 unique
+## giver->target pairings (20 residents, every ordered
+## pair once), targets once, no two-cycles.
+const NINETEENTH_QUESTS := {
+	"orrin_onward_pollen_nineteenth": {
+		"giver": "ring-orrin", "target": "ring-pollen",
+		"after": "orrin_onward_mica_eighteenth",
+		"name": "Lamplight weather note, wind arrows pencilled soft for Pollen, Nineteenth Ask",
+		"ask": "Every door on the ring but one has had my kindness by now, so this last one is yours to carry: take a lamplight weather note, wind arrows pencilled soft to Pollen at the orchard blossoms, with thanks and no hurry attached to it at all.",
+		"remind": "Pollen at the orchard blossoms. Lamplight weather note, wind arrows pencilled soft, the last unvisited door on my ring, whenever your road passes kindly that way home.",
+		"target_line": "From Orrin, to the last door they had not knocked on? Then yes, gladly. Tell Orrin the thanks travel back the same road, and the lamp here is lit for the walk home.",
+		"done": "It rests at the orchard blossoms in warm lamplight, and now every door on the ring has been knocked on kindly. Orrin left a lamp burning for the road home.",
+		"material": "feather", "count": 3, "coins": 468,
+	},
+	"rill_onward_sorrel_nineteenth": {
+		"giver": "ring-rill", "target": "ring-sorrel",
+		"after": "rill_onward_clover_eighteenth",
+		"name": "Bottle of fountain water, corked at dusk for Sorrel, Nineteenth Ask",
+		"ask": "The ring is nearly whole, neighbour to neighbour. Ask Sorrel at the quiet grove herbs to accept a bottle of fountain water, corked at dusk, the last door my kindness had not reached, whenever the road is kind and the light is good.",
+		"remind": "Sorrel at the quiet grove herbs. Bottle of fountain water, corked at dusk for them, the final door on the ring, no hurry on it at all, whenever the ring road is kind.",
+		"target_line": "For us, from Rill? Accepted with both hands. Tell Rill our door answers theirs, always, and a lantern hangs beside it for late walkers.",
+		"done": "Accepted with both hands at the quiet grove herbs, the last door on the ring answered at last. Rill left the threshold lamp lit for the next arrival.",
+		"material": "mist", "count": 2, "coins": 469,
+	},
+	"barley_onward_juniper_nineteenth": {
+		"giver": "ring-barley", "target": "ring-juniper",
+		"after": "barley_onward_copper_eighteenth",
+		"name": "Seed oats in a stitched pouch, labelled by row for Juniper, Nineteenth Ask",
+		"ask": "Kindness has walked to every door but this one, so homeward once more: take seed oats in a stitched pouch, labelled by row to Juniper at the route clerk notices, and tell them the thanks travel with it, warm as lamplight.",
+		"remind": "Juniper at the route clerk notices, and seed oats in a stitched pouch, labelled by row waiting to travel to the one door still unvisited. The way round is still a neighbourly way to arrive.",
+		"target_line": "The last door, and still neighbourly -- gladly. Tell Barley the kettle is on whenever their road comes this way, and the threshold lamp stays warm.",
+		"done": "It sits by the route clerk notices in the evening glow, thanked twice over, the ring of doors complete. Barley kept a warm light in the window for whoever walks home late.",
+		"material": "lantern_amber", "count": 3, "coins": 470,
+	},
+	"slate_onward_inkwell_nineteenth": {
+		"giver": "ring-slate", "target": "ring-inkwell",
+		"after": "slate_onward_fable_eighteenth",
+		"name": "Field-note card, margins ruled kind for Inkwell, Nineteenth Ask",
+		"ask": "Homeward around the ring, the way the lanterns are lit at dusk, to the one door still unvisited: carry a field-note card, margins ruled kind to Inkwell at the paper-making vats, no hurry on it at all, and come home by the lit road.",
+		"remind": "Inkwell at the paper-making vats. Pass a field-note card, margins ruled kind homeward to the final door whenever you pass their pocket; thanks travel with it, warm as lamplight.",
+		"target_line": "From Slate? Then the ring knows every door well. Tell Slate thanks, and that our window light answers theirs across the pocket.",
+		"done": "Delivered at the paper-making vats as the lanterns came on, the last unvisited door now lit like all the rest. Slate left the gate lamp warm for travellers.",
+		"material": "bark", "count": 2, "coins": 471,
+	},
+	"clover_onward_tansy_nineteenth": {
+		"giver": "ring-clover", "target": "ring-tansy",
+		"after": "clover_onward_slate_eighteenth",
+		"name": "Clover honey drop in waxed paper, still sweet for Tansy, Nineteenth Ask",
+		"ask": "Every door on the ring but one has had my kindness by now, so this last one is yours to carry: take a clover honey drop in waxed paper, still sweet to Tansy at the rootwalk rest stop, with thanks and no hurry attached to it at all.",
+		"remind": "Tansy at the rootwalk rest stop. Clover honey drop in waxed paper, still sweet, the last unvisited door on my ring, whenever your road passes kindly that way home.",
+		"target_line": "From Clover, to the last door they had not knocked on? Then yes, gladly. Tell Clover the thanks travel back the same road, and the lamp here is lit for the walk home.",
+		"done": "It rests at the rootwalk rest stop in warm lamplight, and now every door on the ring has been knocked on kindly. Clover left a lamp burning for the road home.",
+		"material": "stew", "count": 1, "coins": 472,
+	},
+	"copper_onward_bobbin_nineteenth": {
+		"giver": "ring-copper", "target": "ring-bobbin",
+		"after": "copper_onward_spindle_eighteenth",
+		"name": "Polished copper token, edges smoothed for Bobbin, Nineteenth Ask",
+		"ask": "The ring is nearly whole, neighbour to neighbour. Ask Bobbin at the silk-terrace loom to accept a polished copper token, edges smoothed, the last door my kindness had not reached, whenever the road is kind and the light is good.",
+		"remind": "Bobbin at the silk-terrace loom. Polished copper token, edges smoothed for them, the final door on the ring, no hurry on it at all, whenever the ring road is kind.",
+		"target_line": "For us, from Copper? Accepted with both hands. Tell Copper our door answers theirs, always, and a lantern hangs beside it for late walkers.",
+		"done": "Accepted with both hands at the silk-terrace loom, the last door on the ring answered at last. Copper left the threshold lamp lit for the next arrival.",
+		"material": "wickthread", "count": 2, "coins": 473,
+	},
+	"fable_onward_crabapple_nineteenth": {
+		"giver": "ring-fable", "target": "ring-crabapple",
+		"after": "fable_onward_pollen_eighteenth",
+		"name": "Short tale copied fair, last page left for thanks for Crabapple, Nineteenth Ask",
+		"ask": "Kindness has walked to every door but this one, so homeward once more: take a short tale copied fair, last page left for thanks to Crabapple at the orchard fruit sorting, and tell them the thanks travel with it, warm as lamplight.",
+		"remind": "Crabapple at the orchard fruit sorting, and a short tale copied fair, last page left for thanks waiting to travel to the one door still unvisited. The way round is still a neighbourly way to arrive.",
+		"target_line": "The last door, and still neighbourly -- gladly. Tell Fable the kettle is on whenever their road comes this way, and the threshold lamp stays warm.",
+		"done": "It sits by the orchard fruit sorting in the evening glow, thanked twice over, the ring of doors complete. Fable kept a warm light in the window for whoever walks home late.",
+		"material": "feather", "count": 3, "coins": 474,
+	},
+	"ash_onward_orrin_nineteenth": {
+		"giver": "ring-ash", "target": "ring-orrin",
+		"after": "ash_onward_lark_eighteenth",
+		"name": "Ash-wood spoon, sanded smooth for Orrin, Nineteenth Ask",
+		"ask": "Homeward around the ring, the way the lanterns are lit at dusk, to the one door still unvisited: carry an ash-wood spoon, sanded smooth to Orrin at the north weather watch, no hurry on it at all, and come home by the lit road.",
+		"remind": "Orrin at the north weather watch. Pass an ash-wood spoon, sanded smooth homeward to the final door whenever you pass their pocket; thanks travel with it, warm as lamplight.",
+		"target_line": "From Ash? Then the ring knows every door well. Tell Ash thanks, and that our window light answers theirs across the pocket.",
+		"done": "Delivered at the north weather watch as the lanterns came on, the last unvisited door now lit like all the rest. Ash left the gate lamp warm for travellers.",
+		"material": "mist", "count": 2, "coins": 475,
+	},
+	"spindle_onward_ash_nineteenth": {
+		"giver": "ring-spindle", "target": "ring-ash",
+		"after": "spindle_onward_rill_eighteenth",
+		"name": "Skein of dyed thread, colour named sunset for Ash, Nineteenth Ask",
+		"ask": "Every door on the ring but one has had my kindness by now, so this last one is yours to carry: take a skein of dyed thread, colour named sunset to Ash at the rootwalk vines, with thanks and no hurry attached to it at all.",
+		"remind": "Ash at the rootwalk vines. Skein of dyed thread, colour named sunset, the last unvisited door on my ring, whenever your road passes kindly that way home.",
+		"target_line": "From Spindle, to the last door they had not knocked on? Then yes, gladly. Tell Spindle the thanks travel back the same road, and the lamp here is lit for the walk home.",
+		"done": "It rests at the rootwalk vines in warm lamplight, and now every door on the ring has been knocked on kindly. Spindle left a lamp burning for the road home.",
+		"material": "lantern_amber", "count": 3, "coins": 476,
+	},
+	"crabapple_onward_barley_nineteenth": {
+		"giver": "ring-crabapple", "target": "ring-barley",
+		"after": "crabapple_onward_honey_eighteenth",
+		"name": "Dried crabapple rings in a paper twist for Barley, Nineteenth Ask",
+		"ask": "The ring is nearly whole, neighbour to neighbour. Ask Barley at the seed store trays to accept dried crabapple rings in a paper twist, the last door my kindness had not reached, whenever the road is kind and the light is good.",
+		"remind": "Barley at the seed store trays. Dried crabapple rings in a paper twist for them, the final door on the ring, no hurry on it at all, whenever the ring road is kind.",
+		"target_line": "For us, from Crabapple? Accepted with both hands. Tell Crabapple our door answers theirs, always, and a lantern hangs beside it for late walkers.",
+		"done": "Accepted with both hands at the seed store trays, the last door on the ring answered at last. Crabapple left the threshold lamp lit for the next arrival.",
+		"material": "bark", "count": 2, "coins": 477,
+	},
+	"lark_onward_mica_nineteenth": {
+		"giver": "ring-lark", "target": "ring-mica",
+		"after": "lark_onward_orrin_eighteenth",
+		"name": "Trail-mending twine, waxed and wound neat for Mica, Nineteenth Ask",
+		"ask": "Kindness has walked to every door but this one, so homeward once more: take trail-mending twine, waxed and wound neat to Mica at the stone conservator bench, and tell them the thanks travel with it, warm as lamplight.",
+		"remind": "Mica at the stone conservator bench, and trail-mending twine, waxed and wound neat waiting to travel to the one door still unvisited. The way round is still a neighbourly way to arrive.",
+		"target_line": "The last door, and still neighbourly -- gladly. Tell Lark the kettle is on whenever their road comes this way, and the threshold lamp stays warm.",
+		"done": "It sits by the stone conservator bench in the evening glow, thanked twice over, the ring of doors complete. Lark kept a warm light in the window for whoever walks home late.",
+		"material": "stew", "count": 1, "coins": 478,
+	},
+	"pearl_onward_rill_nineteenth": {
+		"giver": "ring-pearl", "target": "ring-rill",
+		"after": "pearl_onward_sorrel_eighteenth",
+		"name": "Reed basket token, weave kept even for Rill, Nineteenth Ask",
+		"ask": "Homeward around the ring, the way the lanterns are lit at dusk, to the one door still unvisited: carry a reed basket token, weave kept even to Rill at the quiet fountain waters, no hurry on it at all, and come home by the lit road.",
+		"remind": "Rill at the quiet fountain waters. Pass a reed basket token, weave kept even homeward to the final door whenever you pass their pocket; thanks travel with it, warm as lamplight.",
+		"target_line": "From Pearl? Then the ring knows every door well. Tell Pearl thanks, and that our window light answers theirs across the pocket.",
+		"done": "Delivered at the quiet fountain waters as the lanterns came on, the last unvisited door now lit like all the rest. Pearl left the gate lamp warm for travellers.",
+		"material": "wickthread", "count": 2, "coins": 479,
+	},
+	"honey_onward_pearl_nineteenth": {
+		"giver": "ring-honey", "target": "ring-pearl",
+		"after": "honey_onward_barley_eighteenth",
+		"name": "Jar of honey, comb left golden for Pearl, Nineteenth Ask",
+		"ask": "Every door on the ring but one has had my kindness by now, so this last one is yours to carry: take a jar of honey, comb left golden to Pearl at the reed basketmaking, with thanks and no hurry attached to it at all.",
+		"remind": "Pearl at the reed basketmaking. Jar of honey, comb left golden, the last unvisited door on my ring, whenever your road passes kindly that way home.",
+		"target_line": "From Honey, to the last door they had not knocked on? Then yes, gladly. Tell Honey the thanks travel back the same road, and the lamp here is lit for the walk home.",
+		"done": "It rests at the reed basketmaking in warm lamplight, and now every door on the ring has been knocked on kindly. Honey left a lamp burning for the road home.",
+		"material": "feather", "count": 3, "coins": 480,
+	},
+	"mica_onward_slate_nineteenth": {
+		"giver": "ring-mica", "target": "ring-slate",
+		"after": "mica_onward_inkwell_eighteenth",
+		"name": "Mica window pane, edges taped safe for Slate, Nineteenth Ask",
+		"ask": "The ring is nearly whole, neighbour to neighbour. Ask Slate at the south field notes to accept a mica window pane, edges taped safe, the last door my kindness had not reached, whenever the road is kind and the light is good.",
+		"remind": "Slate at the south field notes. Mica window pane, edges taped safe for them, the final door on the ring, no hurry on it at all, whenever the ring road is kind.",
+		"target_line": "For us, from Mica? Accepted with both hands. Tell Mica our door answers theirs, always, and a lantern hangs beside it for late walkers.",
+		"done": "Accepted with both hands at the south field notes, the last door on the ring answered at last. Mica left the threshold lamp lit for the next arrival.",
+		"material": "mist", "count": 2, "coins": 481,
+	},
+	"sorrel_onward_clover_nineteenth": {
+		"giver": "ring-sorrel", "target": "ring-clover",
+		"after": "sorrel_onward_tansy_eighteenth",
+		"name": "Sorrel salt in a folded leaf packet for Clover, Nineteenth Ask",
+		"ask": "Kindness has walked to every door but this one, so homeward once more: take sorrel salt in a folded leaf packet to Clover at the quiet moss grove, and tell them the thanks travel with it, warm as lamplight.",
+		"remind": "Clover at the quiet moss grove, and sorrel salt in a folded leaf packet waiting to travel to the one door still unvisited. The way round is still a neighbourly way to arrive.",
+		"target_line": "The last door, and still neighbourly -- gladly. Tell Sorrel the kettle is on whenever their road comes this way, and the threshold lamp stays warm.",
+		"done": "It sits by the quiet moss grove in the evening glow, thanked twice over, the ring of doors complete. Sorrel kept a warm light in the window for whoever walks home late.",
+		"material": "lantern_amber", "count": 3, "coins": 482,
+	},
+	"juniper_onward_copper_nineteenth": {
+		"giver": "ring-juniper", "target": "ring-copper",
+		"after": "juniper_onward_bobbin_eighteenth",
+		"name": "Juniper berries strung on linen thread for Copper, Nineteenth Ask",
+		"ask": "Homeward around the ring, the way the lanterns are lit at dusk, to the one door still unvisited: carry juniper berries strung on linen thread to Copper at the wheelwright yard, no hurry on it at all, and come home by the lit road.",
+		"remind": "Copper at the wheelwright yard. Pass juniper berries strung on linen thread homeward to the final door whenever you pass their pocket; thanks travel with it, warm as lamplight.",
+		"target_line": "From Juniper? Then the ring knows every door well. Tell Juniper thanks, and that our window light answers theirs across the pocket.",
+		"done": "Delivered at the wheelwright yard as the lanterns came on, the last unvisited door now lit like all the rest. Juniper left the gate lamp warm for travellers.",
+		"material": "bark", "count": 2, "coins": 483,
+	},
+	"inkwell_onward_fable_nineteenth": {
+		"giver": "ring-inkwell", "target": "ring-fable",
+		"after": "inkwell_onward_juniper_eighteenth",
+		"name": "Bottle of walnut ink, cork sealed with wax for Fable, Nineteenth Ask",
+		"ask": "Every door on the ring but one has had my kindness by now, so this last one is yours to carry: take a bottle of walnut ink, cork sealed with wax to Fable at the manuscript shelves, with thanks and no hurry attached to it at all.",
+		"remind": "Fable at the manuscript shelves. Bottle of walnut ink, cork sealed with wax, the last unvisited door on my ring, whenever your road passes kindly that way home.",
+		"target_line": "From Inkwell, to the last door they had not knocked on? Then yes, gladly. Tell Inkwell the thanks travel back the same road, and the lamp here is lit for the walk home.",
+		"done": "It rests at the manuscript shelves in warm lamplight, and now every door on the ring has been knocked on kindly. Inkwell left a lamp burning for the road home.",
+		"material": "stew", "count": 1, "coins": 484,
+	},
+	"tansy_onward_lark_nineteenth": {
+		"giver": "ring-tansy", "target": "ring-lark",
+		"after": "tansy_onward_ash_eighteenth",
+		"name": "Dried tansy bundle for the rest-stop shelf for Lark, Nineteenth Ask",
+		"ask": "The ring is nearly whole, neighbour to neighbour. Ask Lark at the trail mending path to accept a dried tansy bundle for the rest-stop shelf, the last door my kindness had not reached, whenever the road is kind and the light is good.",
+		"remind": "Lark at the trail mending path. Dried tansy bundle for the rest-stop shelf for them, the final door on the ring, no hurry on it at all, whenever the ring road is kind.",
+		"target_line": "For us, from Tansy? Accepted with both hands. Tell Tansy our door answers theirs, always, and a lantern hangs beside it for late walkers.",
+		"done": "Accepted with both hands at the trail mending path, the last door on the ring answered at last. Tansy left the threshold lamp lit for the next arrival.",
+		"material": "wickthread", "count": 2, "coins": 485,
+	},
+	"bobbin_onward_spindle_nineteenth": {
+		"giver": "ring-bobbin", "target": "ring-spindle",
+		"after": "bobbin_onward_pearl_eighteenth",
+		"name": "Bobbin of silk thread, wound without a snag for Spindle, Nineteenth Ask",
+		"ask": "Kindness has walked to every door but this one, so homeward once more: take a bobbin of silk thread, wound without a snag to Spindle at the thread-dyeing terrace, and tell them the thanks travel with it, warm as lamplight.",
+		"remind": "Spindle at the thread-dyeing terrace, and a bobbin of silk thread, wound without a snag waiting to travel to the one door still unvisited. The way round is still a neighbourly way to arrive.",
+		"target_line": "The last door, and still neighbourly -- gladly. Tell Bobbin the kettle is on whenever their road comes this way, and the threshold lamp stays warm.",
+		"done": "It sits by the thread-dyeing terrace in the evening glow, thanked twice over, the ring of doors complete. Bobbin kept a warm light in the window for whoever walks home late.",
+		"material": "feather", "count": 3, "coins": 486,
+	},
+	"pollen_onward_honey_nineteenth": {
+		"giver": "ring-pollen", "target": "ring-honey",
+		"after": "pollen_onward_crabapple_eighteenth",
+		"name": "Pressed orchard blossom, petals kept whole for Honey, Nineteenth Ask",
+		"ask": "Homeward around the ring, the way the lanterns are lit at dusk, to the one door still unvisited: carry a pressed orchard blossom, petals kept whole to Honey at the orchard courier route, no hurry on it at all, and come home by the lit road.",
+		"remind": "Honey at the orchard courier route. Pass a pressed orchard blossom, petals kept whole homeward to the final door whenever you pass their pocket; thanks travel with it, warm as lamplight.",
+		"target_line": "From Pollen? Then the ring knows every door well. Tell Pollen thanks, and that our window light answers theirs across the pocket.",
+		"done": "Delivered at the orchard courier route as the lanterns came on, the last unvisited door now lit like all the rest. Pollen left the gate lamp warm for travellers.",
+		"material": "mist", "count": 2, "coins": 487,
+	},
+}
+
 static func voice_for(source_id: String) -> String:
 	return str(VOICE_BY_SOURCE.get(source_id, ""))
 
@@ -4434,6 +4648,37 @@ static func eighteenth_state(flags: Dictionary, quest_id: String) -> String:
 		return "locked"
 	return "offer"
 
+static func nineteenth_ask_key(quest_id: String) -> String:
+	return "ring_ask19_" + quest_id
+
+static func nineteenth_met_key(quest_id: String) -> String:
+	return "ring_met19_" + quest_id
+
+static func nineteenth_done_key(quest_id: String) -> String:
+	return "ring_done19_" + quest_id
+
+static func nineteenth_quest_of_giver(voice_id: String) -> String:
+	for quest_id in NINETEENTH_QUESTS:
+		if NINETEENTH_QUESTS[quest_id].giver == voice_id:
+			return quest_id
+	return ""
+
+## Chain-gated: locked until the giver's eighteenth errand is
+## complete and their testimony has been heard.
+static func nineteenth_state(flags: Dictionary, quest_id: String) -> String:
+	if not NINETEENTH_QUESTS.has(quest_id):
+		return ""
+	var chests: Array = flags.get("chests", [])
+	if nineteenth_done_key(quest_id) in chests:
+		return "complete"
+	if nineteenth_ask_key(quest_id) in chests:
+		return "ready" if nineteenth_met_key(quest_id) in chests else "seeking"
+	if not NINETEENTH_QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	if eighteenth_state(flags, str(NINETEENTH_QUESTS[quest_id].after)) != "complete":
+		return "locked"
+	return "offer"
+
 ## One conversation with a ring resident. Mutates flags in place
 ## (testimonies / chests / bag / coins only) and returns
 ## {line, changed, testimony}: line is extra dialogue to append
@@ -4595,6 +4840,14 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 			result.changed = true
 			met_any = true
 			lines.append(str(EIGHTEENTH_QUESTS[quest_id].target_line))
+	for quest_id in NINETEENTH_QUESTS:
+		if NINETEENTH_QUESTS[quest_id].target != voice_id:
+			continue
+		if nineteenth_state(flags, quest_id) == "seeking":
+			flags.chests.append(nineteenth_met_key(quest_id))
+			result.changed = true
+			met_any = true
+			lines.append(str(NINETEENTH_QUESTS[quest_id].target_line))
 	# First talk: record the oral history, exactly once. The
 	# errand waits for a later conversation (after-gate).
 	if not voice_id in flags.testimonies:
@@ -4654,7 +4907,33 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 		var fifteenth_id := fifteenth_quest_of_giver(voice_id)
 		var sixteenth_id := sixteenth_quest_of_giver(voice_id)
 		var seventeenth_id := seventeenth_quest_of_giver(voice_id)
-		if seventeenth_id != "" and seventeenth_state(flags, seventeenth_id) == "complete":
+		var eighteenth_gate_id := eighteenth_quest_of_giver(voice_id)
+		if eighteenth_gate_id != "" and eighteenth_state(flags, eighteenth_gate_id) == "complete":
+			# Nineteenth ask opens only on a talk after the eighteenth
+			# was already complete when the conversation started.
+			var nineteenth_id := nineteenth_quest_of_giver(voice_id)
+			if nineteenth_id != "":
+				var nineteenth: Dictionary = NINETEENTH_QUESTS[nineteenth_id]
+				match nineteenth_state(flags, nineteenth_id):
+					"offer":
+						flags.chests.append(nineteenth_ask_key(nineteenth_id))
+						result.changed = true
+						lines.append("%s — %s" % [str(nineteenth.name), str(nineteenth.ask)])
+					"seeking":
+						lines.append(str(nineteenth.remind))
+					"ready":
+						flags.chests.append(nineteenth_done_key(nineteenth_id))
+						Items.add(flags, str(nineteenth.material), int(nineteenth.count))
+						flags.coins = int(flags.get("coins", 0)) + int(nineteenth.coins)
+						result.changed = true
+						lines.append("%s (+%d %s, +%d Chimes)" % [str(nineteenth.done),
+							int(nineteenth.count), str(Items.ITEMS[nineteenth.material].name),
+							int(nineteenth.coins)])
+					"complete":
+						lines.append(str(nineteenth.done))
+					_:
+						pass
+		elif seventeenth_id != "" and seventeenth_state(flags, seventeenth_id) == "complete":
 			# Eighteenth ask opens only on a talk after the seventeenth
 			# was already complete when the conversation started.
 			var eighteenth_id := eighteenth_quest_of_giver(voice_id)

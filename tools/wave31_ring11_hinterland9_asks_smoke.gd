@@ -99,7 +99,8 @@ func _init() -> void:
 		Ring.FIFTEENTH_QUESTS,
 		Ring.SIXTEENTH_QUESTS,
 		Ring.SEVENTEENTH_QUESTS,
-		Ring.EIGHTEENTH_QUESTS]
+		Ring.EIGHTEENTH_QUESTS,
+		Ring.NINETEENTH_QUESTS]
 	var total := 0
 	var pairings := {}
 	for round_quests in rounds:
@@ -108,8 +109,8 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			pairings[pairing] = int(pairings.get(pairing, 0)) + 1
-	check(total == 360, "360 ring errands (340 -> 360 with eighteenth), got %d" % total)
-	check(pairings.size() == 360, "360 unique ring pairings")
+	check(total == 380, "380 ring errands (360 -> 380 with nineteenth), got %d" % total)
+	check(pairings.size() == 380, "380 unique ring pairings")
 	var givers := {}
 	var targets := {}
 	for quest_id in RING_ELEVENTH:
