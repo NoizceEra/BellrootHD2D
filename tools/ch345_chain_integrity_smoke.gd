@@ -59,6 +59,24 @@ extends SceneTree
 ## dict. The second-ask ring is a visiting permutation, not a
 ## gating cycle: each second ask gates only on its own giver.
 ##
+## Speed (wave 38 QA): a full snapshot recomputes every errand
+## state, and tier state() recurses down the whole ask chain
+## scanning flags.chests each level, so before+after snapshots
+## per talk grew quadratically with ask tiers (~16m45s at wave
+## 37). snapshot() is now incremental: a dependency index maps
+## each chest key / testimony to the errands whose state can
+## read it (own ask/met/done keys, the transitive after-chain,
+## giver testimony; hinterland room keys; wayside ask/done/
+## destination-visit), and only errands depending on keys
+## appended since the last snapshot are recomputed -- through
+## the same real state functions, so before/after dicts, check
+## counts and failure labels are identical. Every 128th
+## snapshot also recomputes in full and fails the smoke if the
+## incremental result diverged, so an unmodelled dependency in
+## a future module cannot silently weaken cross-talk cover.
+## Merged quest tables, tier dispatch and voice->source maps
+## are cached for the same reason; they are read-only here.
+##
 ## Tools-only; no save-format change, no mystery answered.
 ## Run: godot --headless --path . --script res://tools/ch345_chain_integrity_smoke.gd
 const Lore = preload("res://scripts/lore.gd")
@@ -124,6 +142,21 @@ var checks := 0
 var failures := 0
 var covered_errands := 0
 var covered_residents := 0
+# Speed caches (wave 38): read-only tables built once, plus the
+# incremental snapshot state. See the header note.
+var _quests_cache := {}
+var _tier_cache := {}
+var _source_cache := {}
+var _snap_refs := {}
+var _chest_dependents := {}
+var _testimony_dependents := {}
+var _snap_flags = null
+var _snap_chests_ref = null
+var _snap_testimonies_ref = null
+var _snap_states := {}
+var _snap_chests := -1
+var _snap_testimonies := -1
+var _snap_calls := 0
 
 func check(ok: bool, label: String) -> void:
 	checks += 1
@@ -133,10 +166,12 @@ func check(ok: bool, label: String) -> void:
 		print("FAIL ", label)
 
 func source_of(m, voice_id: String) -> String:
-	for source in m.VOICE_BY_SOURCE:
-		if m.VOICE_BY_SOURCE[source] == voice_id:
-			return source
-	return ""
+	if not _source_cache.has(m):
+		var by_voice := {}
+		for source in m.VOICE_BY_SOURCE:
+			by_voice[m.VOICE_BY_SOURCE[source]] = source
+		_source_cache[m] = by_voice
+	return _source_cache[m].get(voice_id, "")
 
 # Ch V neighbours keep second asks in a separate SECOND_QUESTS
 # table with second_state()/ask2 keys (#357), unlike the single
@@ -253,127 +288,48 @@ func seventeenth_quests(m) -> Dictionary:
 	var v = m.get("SEVENTEENTH_QUESTS")
 	return v if v is Dictionary else {}
 
+# Ask tiers in registration order: [state/key prefix, table].
+# A new tier registers here plus its accessor above, exactly as
+# it did in all_quests/state_of/keys_of before the speedup.
+func _tier_tables(m) -> Array:
+	return [["", m.QUESTS],
+		["second_", second_quests(m)], ["third_", third_quests(m)],
+		["fourth_", fourth_quests(m)], ["fifth_", fifth_quests(m)],
+		["sixth_", sixth_quests(m)], ["seventh_", seventh_quests(m)],
+		["eighth_", eighth_quests(m)], ["ninth_", ninth_quests(m)],
+		["tenth_", tenth_quests(m)], ["eleventh_", eleventh_quests(m)],
+		["twelfth_", twelfth_quests(m)],
+		["thirteenth_", thirteenth_quests(m)],
+		["fourteenth_", fourteenth_quests(m)],
+		["fifteenth_", fifteenth_quests(m)],
+		["sixteenth_", sixteenth_quests(m)],
+		["seventeenth_", seventeenth_quests(m)]]
+
 func all_quests(m) -> Dictionary:
-	var merged: Dictionary = m.QUESTS.duplicate()
-	for quest_id in second_quests(m):
-		merged[quest_id] = second_quests(m)[quest_id]
-	for quest_id in third_quests(m):
-		merged[quest_id] = third_quests(m)[quest_id]
-	for quest_id in fourth_quests(m):
-		merged[quest_id] = fourth_quests(m)[quest_id]
-	for quest_id in fifth_quests(m):
-		merged[quest_id] = fifth_quests(m)[quest_id]
-	for quest_id in sixth_quests(m):
-		merged[quest_id] = sixth_quests(m)[quest_id]
-	for quest_id in seventh_quests(m):
-		merged[quest_id] = seventh_quests(m)[quest_id]
-	for quest_id in eighth_quests(m):
-		merged[quest_id] = eighth_quests(m)[quest_id]
-	for quest_id in ninth_quests(m):
-		merged[quest_id] = ninth_quests(m)[quest_id]
-	for quest_id in tenth_quests(m):
-		merged[quest_id] = tenth_quests(m)[quest_id]
-	for quest_id in eleventh_quests(m):
-		merged[quest_id] = eleventh_quests(m)[quest_id]
-	for quest_id in twelfth_quests(m):
-		merged[quest_id] = twelfth_quests(m)[quest_id]
-	for quest_id in thirteenth_quests(m):
-		merged[quest_id] = thirteenth_quests(m)[quest_id]
-	for quest_id in fourteenth_quests(m):
-		merged[quest_id] = fourteenth_quests(m)[quest_id]
-	for quest_id in fifteenth_quests(m):
-		merged[quest_id] = fifteenth_quests(m)[quest_id]
-	for quest_id in sixteenth_quests(m):
-		merged[quest_id] = sixteenth_quests(m)[quest_id]
-	for quest_id in seventeenth_quests(m):
-		merged[quest_id] = seventeenth_quests(m)[quest_id]
-	return merged
+	if not _quests_cache.has(m):
+		var merged: Dictionary = {}
+		var tiers := {}
+		for tier in _tier_tables(m):
+			for quest_id in tier[1]:
+				merged[quest_id] = tier[1][quest_id]
+				tiers[quest_id] = tier[0]
+		_quests_cache[m] = merged
+		_tier_cache[m] = tiers
+	return _quests_cache[m]
+
+func _tier_prefix(m, quest_id: String) -> String:
+	all_quests(m)
+	return _tier_cache[m].get(quest_id, "")
 
 func state_of(m, flags: Dictionary, quest_id: String) -> String:
-	if seventeenth_quests(m).has(quest_id):
-		return m.seventeenth_state(flags, quest_id)
-	if sixteenth_quests(m).has(quest_id):
-		return m.sixteenth_state(flags, quest_id)
-	if fifteenth_quests(m).has(quest_id):
-		return m.fifteenth_state(flags, quest_id)
-	if fourteenth_quests(m).has(quest_id):
-		return m.fourteenth_state(flags, quest_id)
-	if thirteenth_quests(m).has(quest_id):
-		return m.thirteenth_state(flags, quest_id)
-	if twelfth_quests(m).has(quest_id):
-		return m.twelfth_state(flags, quest_id)
-	if eleventh_quests(m).has(quest_id):
-		return m.eleventh_state(flags, quest_id)
-	if tenth_quests(m).has(quest_id):
-		return m.tenth_state(flags, quest_id)
-	if ninth_quests(m).has(quest_id):
-		return m.ninth_state(flags, quest_id)
-	if eighth_quests(m).has(quest_id):
-		return m.eighth_state(flags, quest_id)
-	if seventh_quests(m).has(quest_id):
-		return m.seventh_state(flags, quest_id)
-	if sixth_quests(m).has(quest_id):
-		return m.sixth_state(flags, quest_id)
-	if fifth_quests(m).has(quest_id):
-		return m.fifth_state(flags, quest_id)
-	if fourth_quests(m).has(quest_id):
-		return m.fourth_state(flags, quest_id)
-	if third_quests(m).has(quest_id):
-		return m.third_state(flags, quest_id)
-	if second_quests(m).has(quest_id):
-		return m.second_state(flags, quest_id)
-	return m.state(flags, quest_id)
+	return Callable(m, _tier_prefix(m, quest_id) + "state").call(
+		flags, quest_id)
 
 func keys_of(m, quest_id: String) -> Array:
-	if seventeenth_quests(m).has(quest_id):
-		return [m.seventeenth_ask_key(quest_id), m.seventeenth_met_key(quest_id),
-			m.seventeenth_done_key(quest_id)]
-	if sixteenth_quests(m).has(quest_id):
-		return [m.sixteenth_ask_key(quest_id), m.sixteenth_met_key(quest_id),
-			m.sixteenth_done_key(quest_id)]
-	if fifteenth_quests(m).has(quest_id):
-		return [m.fifteenth_ask_key(quest_id), m.fifteenth_met_key(quest_id),
-			m.fifteenth_done_key(quest_id)]
-	if fourteenth_quests(m).has(quest_id):
-		return [m.fourteenth_ask_key(quest_id), m.fourteenth_met_key(quest_id),
-			m.fourteenth_done_key(quest_id)]
-	if thirteenth_quests(m).has(quest_id):
-		return [m.thirteenth_ask_key(quest_id), m.thirteenth_met_key(quest_id),
-			m.thirteenth_done_key(quest_id)]
-	if twelfth_quests(m).has(quest_id):
-		return [m.twelfth_ask_key(quest_id), m.twelfth_met_key(quest_id),
-			m.twelfth_done_key(quest_id)]
-	if eleventh_quests(m).has(quest_id):
-		return [m.eleventh_ask_key(quest_id), m.eleventh_met_key(quest_id),
-			m.eleventh_done_key(quest_id)]
-	if tenth_quests(m).has(quest_id):
-		return [m.tenth_ask_key(quest_id), m.tenth_met_key(quest_id),
-			m.tenth_done_key(quest_id)]
-	if ninth_quests(m).has(quest_id):
-		return [m.ninth_ask_key(quest_id), m.ninth_met_key(quest_id),
-			m.ninth_done_key(quest_id)]
-	if eighth_quests(m).has(quest_id):
-		return [m.eighth_ask_key(quest_id), m.eighth_met_key(quest_id),
-			m.eighth_done_key(quest_id)]
-	if seventh_quests(m).has(quest_id):
-		return [m.seventh_ask_key(quest_id), m.seventh_met_key(quest_id),
-			m.seventh_done_key(quest_id)]
-	if sixth_quests(m).has(quest_id):
-		return [m.sixth_ask_key(quest_id), m.sixth_met_key(quest_id),
-			m.sixth_done_key(quest_id)]
-	if fifth_quests(m).has(quest_id):
-		return [m.fifth_ask_key(quest_id), m.fifth_met_key(quest_id),
-			m.fifth_done_key(quest_id)]
-	if fourth_quests(m).has(quest_id):
-		return [m.fourth_ask_key(quest_id), m.fourth_met_key(quest_id),
-			m.fourth_done_key(quest_id)]
-	if third_quests(m).has(quest_id):
-		return [m.third_ask_key(quest_id), m.third_met_key(quest_id),
-			m.third_done_key(quest_id)]
-	if second_quests(m).has(quest_id):
-		return [m.second_ask_key(quest_id), m.second_met_key(quest_id),
-			m.second_done_key(quest_id)]
-	return [m.ask_key(quest_id), m.met_key(quest_id), m.done_key(quest_id)]
+	var prefix := _tier_prefix(m, quest_id)
+	return [Callable(m, prefix + "ask_key").call(quest_id),
+		Callable(m, prefix + "met_key").call(quest_id),
+		Callable(m, prefix + "done_key").call(quest_id)]
 
 func hinterland_state(flags: Dictionary, quest_id: String) -> String:
 	var room := quest_id.split(":")[1]
@@ -395,32 +351,127 @@ func hinterland_state(flags: Dictionary, quest_id: String) -> String:
 		return Hinterland.third_state(flags, room)
 	return Hinterland.second_state(flags, room)
 
-func snapshot(flags: Dictionary) -> Dictionary:
-	var states := {}
+func _add_dependent(index: Dictionary, key: String,
+		snap_key: String) -> void:
+	if not index.has(key):
+		index[key] = []
+	if snap_key not in index[key]:
+		index[key].append(snap_key)
+
+# Snapshot keys in the original snapshot order, each mapped to
+# [label, module, quest_id] for recompute, plus the dependency
+# index described in the header. Dependencies over-approximate
+# state()'s reads (whole after-chain, all hinterland tiers of a
+# room): extra recomputes are harmless, missing ones are caught
+# by the periodic full-snapshot verify in snapshot().
+func _build_snapshot_index() -> void:
+	if not _snap_refs.is_empty():
+		return
 	for room in Hinterland.RESIDENTS:
-		states["ch2-hinterland:first:" + room] = Hinterland.state(flags, room)
-		states["ch2-hinterland:second:" + room] = \
-			Hinterland.second_state(flags, room)
-		states["ch2-hinterland:third:" + room] = \
-			Hinterland.third_state(flags, room)
-		states["ch2-hinterland:fourth:" + room] = \
-			Hinterland.fourth_state(flags, room)
-		states["ch2-hinterland:fifth:" + room] = \
-			Hinterland.fifth_state(flags, room)
-		states["ch2-hinterland:sixth:" + room] = \
-			Hinterland.sixth_state(flags, room)
-		states["ch2-hinterland:seventh:" + room] = \
-			Hinterland.seventh_state(flags, room)
-		states["ch2-hinterland:eighth:" + room] = \
-			Hinterland.eighth_state(flags, room)
-		states["ch2-hinterland:ninth:" + room] = \
-			Hinterland.ninth_state(flags, room)
+		var room_keys := [Hinterland.accepted(room),
+			Hinterland.resolved(room),
+			Hinterland.record(str(Hinterland.RESIDENTS[room].target)),
+			Hinterland.second_ask(room), Hinterland.second_met(room),
+			Hinterland.second_done(room), Hinterland.third_ask(room),
+			Hinterland.third_met(room), Hinterland.third_done(room),
+			Hinterland.fourth_ask(room), Hinterland.fourth_met(room),
+			Hinterland.fourth_done(room), Hinterland.fifth_ask(room),
+			Hinterland.fifth_met(room), Hinterland.fifth_done(room),
+			Hinterland.sixth_ask(room), Hinterland.sixth_met(room),
+			Hinterland.sixth_done(room), Hinterland.seventh_ask(room),
+			Hinterland.seventh_met(room), Hinterland.seventh_done(room),
+			Hinterland.eighth_ask(room), Hinterland.eighth_met(room),
+			Hinterland.eighth_done(room), Hinterland.ninth_ask(room),
+			Hinterland.ninth_met(room), Hinterland.ninth_done(room)]
+		for tier in ["first", "second", "third", "fourth", "fifth",
+				"sixth", "seventh", "eighth", "ninth"]:
+			var snap_key: String = "ch2-hinterland:" + tier + ":" + room
+			_snap_refs[snap_key] = ["ch2-hinterland", Hinterland,
+				tier + ":" + room]
+			for key in room_keys:
+				_add_dependent(_chest_dependents, key, snap_key)
+			_add_dependent(_testimony_dependents,
+				Hinterland.voice_id(room), snap_key)
 	for entry in MODULES:
-		for quest_id in all_quests(entry[1]):
-			states[entry[0] + ":" + quest_id] = state_of(entry[1], flags, quest_id)
+		var quests: Dictionary = all_quests(entry[1])
+		for quest_id in quests:
+			var snap_key: String = entry[0] + ":" + quest_id
+			_snap_refs[snap_key] = [entry[0], entry[1], quest_id]
+			var seen := {}
+			var cur: String = quest_id
+			while cur != "" and quests.has(cur) and not seen.has(cur):
+				seen[cur] = true
+				for key in keys_of(entry[1], cur):
+					_add_dependent(_chest_dependents, key, snap_key)
+				_add_dependent(_testimony_dependents,
+					str(quests[cur].giver), snap_key)
+				cur = str(quests[cur].get("after", ""))
 	for person in Wayside.PEOPLE:
-		states["wayside:" + person] = Wayside.state(flags, person)
+		var snap_key: String = "wayside:" + person
+		_snap_refs[snap_key] = ["wayside", Wayside, person]
+		for key in [Wayside.key("ask", person),
+				Wayside.key("done", person),
+				Wayside.key("visit", str(Wayside.PEOPLE[person][1]))]:
+			_add_dependent(_chest_dependents, key, snap_key)
+
+func _state_of_snap_key(flags: Dictionary, snap_key: String) -> String:
+	var ref: Array = _snap_refs[snap_key]
+	if ref[0] == "ch2-hinterland":
+		return hinterland_state(flags, ref[2])
+	if ref[0] == "wayside":
+		return Wayside.state(flags, ref[2])
+	return state_of(ref[1], flags, ref[2])
+
+func _full_snapshot(flags: Dictionary) -> Dictionary:
+	_build_snapshot_index()
+	var states := {}
+	for snap_key in _snap_refs:
+		states[snap_key] = _state_of_snap_key(flags, snap_key)
 	return states
+
+# Current errand states on flags, updating the incremental
+# cache from chest/testimony keys appended since the last call.
+# Returns the cache itself: callers must not mutate it, and must
+# duplicate() anything kept across a talk (snapshot() does).
+# A different flags dict, swapped chests/testimonies arrays, or
+# shrinking either array forces a full recompute, so save
+# rollback and fresh playthroughs stay exact.
+func _current_states(flags: Dictionary) -> Dictionary:
+	_build_snapshot_index()
+	var chests: Array = flags.get("chests", [])
+	var testimonies: Array = flags.get("testimonies", [])
+	if not is_same(flags, _snap_flags) \
+			or not is_same(chests, _snap_chests_ref) \
+			or not is_same(testimonies, _snap_testimonies_ref) \
+			or chests.size() < _snap_chests \
+			or testimonies.size() < _snap_testimonies:
+		_snap_states = _full_snapshot(flags)
+	else:
+		var affected := {}
+		for i in range(_snap_chests, chests.size()):
+			for snap_key in _chest_dependents.get(str(chests[i]), []):
+				affected[snap_key] = true
+		for i in range(_snap_testimonies, testimonies.size()):
+			for snap_key in _testimony_dependents.get(
+					str(testimonies[i]), []):
+				affected[snap_key] = true
+		for snap_key in affected:
+			_snap_states[snap_key] = _state_of_snap_key(flags, snap_key)
+	_snap_flags = flags
+	_snap_chests_ref = chests
+	_snap_testimonies_ref = testimonies
+	_snap_chests = chests.size()
+	_snap_testimonies = testimonies.size()
+	return _snap_states
+
+func snapshot(flags: Dictionary) -> Dictionary:
+	var states := _current_states(flags)
+	_snap_calls += 1
+	if _snap_calls % 128 == 0 and _full_snapshot(flags) != states:
+		failures += 1
+		push_error("CH345_CHAIN_FAIL incremental snapshot diverged")
+		print("FAIL incremental snapshot diverged from full snapshot")
+	return states.duplicate()
 
 # One conversation that should advance exactly played quest
 # from_state -> to_state. The only other permitted transitions
@@ -459,7 +510,7 @@ func talk(flags: Dictionary, m, source: String, played_key: String,
 		from_state: String, to_state: String) -> Dictionary:
 	var before := snapshot(flags)
 	var result: Dictionary = m.converse(flags, source)
-	assert_transition(before, snapshot(flags), played_key, from_state, to_state)
+	assert_transition(before, _current_states(flags), played_key, from_state, to_state)
 	return result
 
 # One hinterland conversation (or record read) on the shared save,
@@ -470,13 +521,13 @@ func talk_hinterland(game: HinterlandGame, room: String, played_key: String,
 		from_state: String, to_state: String) -> void:
 	var before := snapshot(game.flags)
 	check(Hinterland.converse(game, room), "hinterland converse handles " + room)
-	assert_transition(before, snapshot(game.flags), played_key,
+	assert_transition(before, _current_states(game.flags), played_key,
 		from_state, to_state)
 
 func read_record(game: HinterlandGame, target: String, played_key: String) -> void:
 	var before := snapshot(game.flags)
 	check(Hinterland.remember(game, target), "record read lands: " + target)
-	assert_transition(before, snapshot(game.flags), played_key,
+	assert_transition(before, _current_states(game.flags), played_key,
 		"seeking", "ready")
 
 func talk_wayside(game: WaysideGame, person: String, played_key: String,
@@ -486,7 +537,7 @@ func talk_wayside(game: WaysideGame, person: String, played_key: String,
 	check(Wayside.action(game) == ["talk", person],
 		"wayside spot resolves to talk: " + person)
 	check(Wayside.interact(game), "wayside interact handles " + person)
-	assert_transition(before, snapshot(game.flags), played_key,
+	assert_transition(before, _current_states(game.flags), played_key,
 		from_state, to_state, person)
 
 func structural() -> void:
@@ -1093,24 +1144,25 @@ func playthrough(reverse: bool) -> void:
 	# after-gate fails closed on a fresh/old save. Hinterland
 	# first errands offer instead (testimony follows them), while
 	# their second asks stay locked.
+	var states := _current_states(flags)
 	for room in Hinterland.RESIDENTS:
-		check(Hinterland.state(flags, room) == "offer",
+		check(states["ch2-hinterland:first:" + room] == "offer",
 			"%s hinterland first offers: %s" % [order_label, room])
-		check(Hinterland.second_state(flags, room) == "locked",
+		check(states["ch2-hinterland:second:" + room] == "locked",
 			"%s hinterland second locked: %s" % [order_label, room])
-		check(Hinterland.third_state(flags, room) == "locked",
+		check(states["ch2-hinterland:third:" + room] == "locked",
 			"%s hinterland third locked: %s" % [order_label, room])
-		check(Hinterland.fourth_state(flags, room) == "locked",
+		check(states["ch2-hinterland:fourth:" + room] == "locked",
 			"%s hinterland fourth locked: %s" % [order_label, room])
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
-			check(state_of(entry[1], flags, quest_id) == "locked",
+			check(states[entry[0] + ":" + quest_id] == "locked",
 				"%s locked before testimony: %s:%s" % [
 					order_label, entry[0], quest_id])
 	# Wayside errands have no testimony gate: they offer at once
 	# and record no testimony of their own.
 	for person in Wayside.PEOPLE:
-		check(Wayside.state(flags, person) == "offer",
+		check(states["wayside:" + person] == "offer",
 			"%s wayside offers before testimony: %s" % [order_label, person])
 	# First talks record each resident's testimony exactly once
 	# and accept no errand as a side effect.
@@ -1142,11 +1194,12 @@ func playthrough(reverse: bool) -> void:
 		refs.append(["ch2-hinterland", Hinterland, "ninth:" + room])
 	for person in Wayside.PEOPLE:
 		refs.append(["wayside", Wayside, person])
+	states = _current_states(flags)
 	for entry in MODULES:
 		for quest_id in all_quests(entry[1]):
 			refs.append([entry[0], entry[1], quest_id])
 			var gated := str(all_quests(entry[1])[quest_id].get("after", "")) != ""
-			check(state_of(entry[1], flags, quest_id)
+			check(states[entry[0] + ":" + quest_id]
 				== ("locked" if gated else "offer"),
 				"%s initial gate: %s:%s" % [order_label, entry[0], quest_id])
 	if reverse:
@@ -1164,8 +1217,9 @@ func playthrough(reverse: bool) -> void:
 		for ref in refs:
 			var m = ref[1]
 			var quest_id: String = ref[2]
+			states = _current_states(flags)
 			if ref[0] == "ch2-hinterland":
-				if hinterland_state(flags, quest_id) != "offer":
+				if states[ref[0] + ":" + quest_id] != "offer":
 					continue
 				var room: String = quest_id.split(":")[1]
 				var hkey: String = ref[0] + ":" + quest_id
@@ -1216,7 +1270,7 @@ func playthrough(reverse: bool) -> void:
 			if ref[0] == "wayside":
 				# A delivery talk may already have accepted this
 				# errand, so play from whatever state it is in.
-				var wstate: String = Wayside.state(flags, quest_id)
+				var wstate: String = states["wayside:" + quest_id]
 				if wstate == "complete":
 					continue
 				var wrow: Array = Wayside.PEOPLE[quest_id]
@@ -1228,7 +1282,7 @@ func playthrough(reverse: bool) -> void:
 						str(wrow[1])) in flags.chests
 					talk_wayside(wayside_game, quest_id, wkey, "offer",
 						"ready" if pre_visited else "seeking")
-					wstate = Wayside.state(flags, quest_id)
+					wstate = _current_states(flags)["wayside:" + quest_id]
 				if wstate == "seeking":
 					talk_wayside(wayside_game, str(wrow[1]), wkey,
 						"seeking", "ready")
@@ -1247,7 +1301,7 @@ func playthrough(reverse: bool) -> void:
 				remaining -= 1
 				progressed = true
 				continue
-			if state_of(m, flags, quest_id) != "offer":
+			if states[ref[0] + ":" + quest_id] != "offer":
 				continue
 			var quest: Dictionary = all_quests(m)[quest_id]
 			var key: String = ref[0] + ":" + quest_id
@@ -1274,10 +1328,9 @@ func playthrough(reverse: bool) -> void:
 	check(remaining == 0,
 		"%s all errands completable on one save, %d stuck" % [
 			order_label, remaining])
+	states = _current_states(flags)
 	for ref in refs:
-		var end_state: String = hinterland_state(flags, ref[2]) \
-			if ref[0] == "ch2-hinterland" else Wayside.state(flags, ref[2]) \
-			if ref[0] == "wayside" else state_of(ref[1], flags, ref[2])
+		var end_state: String = states[ref[0] + ":" + ref[2]]
 		check(end_state == "complete",
 			"%s complete at end: %s:%s" % [order_label, ref[0], ref[2]])
 	check(flags.testimonies.size()
