@@ -1036,3 +1036,53 @@ idempotent), opt_visibility 1320/0, draw census shadow floor
 Next: remaining shadow casters are tall joined cells / MultiMesh
 tree patches / actor sprites (all load-bearing); texture memory is
 the load driver, then systems.
+
+## Wave 39 slice B (2026-12-20) — painted plates Basis Universal
+
+Ratchet first: holds (965 kit GLBs avg 41.3 KB/841 tris, 0 colour
+failures, 1522 total GLBs, 602 smoke files). Weakest: draw calls
+(~687 orchard / ~958 roots runtime vs 400 budget, wave 37), then
+texture memory — this slice took texture memory, the queued
+arrivals painted-sheet item gated on a gradient quality check.
+
+Full census of shipped (non-export-excluded) textures: every
+sprite/layer colour set is already Basis; the largest remaining
+lossless pool is the *_d depth sheets (layers ~466 MiB + underroot
+~95 MiB set-wide), which stay lossless on purpose (look.gd
+nearest-depth compositing, ~1-grey-level ramps — Basis error could
+flip layer ordering). Field/renaissance/heritage wardrobe remain
+web-excluded optional-pack raw PNGs (import mode cannot change web
+resident). The largest safe convertible set was the painted
+plates: arrival crests chimecross 1536x1024 + cloudgrove
+1518x1036 (mode=1 lossy RGBA, 12.0 MiB resident), title 1280x720
+(mode=1, RGB 2.64 MiB, hud.gd preload at boot), Lebellia town
+atlas 1280x1190 (mode=0, RGB 4.36 MiB, windows.gd guide) — 19.0 MiB
+resident set-wide, all direct TextureRect plates, no depth data,
+no decompress-and-cache. Shipped: Basis Universal (compress/mode=4)
+on all 4 imports. Resident 19.0 -> 5.34 MiB set-wide (1 B/px
+transcoded DXT5/ETC2 incl. block padding on the two
+non-multiple-of-4 plates).
+
+Gradient/alpha check (decompressed vs source PNG): Basis lit MAE
+chimecross 2.76/255, cloudgrove 3.34, title 0.96 — all BETTER than
+the previous lossy import (3.97 / 4.16 / 2.71); town atlas 0.21
+(was lossless 0). Alpha>=0.5 mask diff <=0.040% (crests), 0.000%
+(title/town). Honest caveat: stored .ctex grows 1.63 -> 3.27 MiB
+total — the old lossy WebP-style encoding was download-leaner on
+painted gradients; this trades ~1.6 MiB one-time download for
+13.7 MiB resident GPU memory (title plate is boot-resident, crests
+lazy-load one at a time). Storybook/icons/UI sheets (~7 MiB across
+~500 tiny sheets) stay lossless: pixel-crisp UI, Basis stored size
+would not reliably shrink.
+
+Guards: new painted_plate_texture_budget_smoke 25/0 (every plate
+mode=4, full resolution, resident <=1.01 B/px, set <=5.6 MiB,
+decompressed colour variance); arrival_lazy_load 19/0,
+cloudgrove_arrival 0 failures, creature_sheet budget 42/0,
+check-only clean. Smoke floor 602 -> 603. Note: fresh-checkout
+first import now Basis-encodes 4 more plates (one-time); reuse
+import caches.
+
+Next: texture memory — no large safe shipped pool remains outside
+depth sheets (deliberate) and tiny UI sheets; draw calls / systems
+are the remaining dimensions.
