@@ -83,8 +83,9 @@ func _init() -> void:
 		+ OpenSky.SIXTEENTH_QUESTS.size()
 		+ OpenSky.SEVENTEENTH_QUESTS.size()
 		+ OpenSky.EIGHTEENTH_QUESTS.size()
-		+ OpenSky.NINETEENTH_QUESTS.size() == 171,
-		"171 open-sky errands (162 -> 171)")
+		+ OpenSky.NINETEENTH_QUESTS.size()
+		+ OpenSky.TWENTIETH_QUESTS.size() == 180,
+		"180 open-sky errands (171 -> 180)")
 	var os_rounds := [OpenSky.QUESTS, OpenSky.SECOND_QUESTS,
 		OpenSky.THIRD_QUESTS, OpenSky.FOURTH_QUESTS, OpenSky.FIFTH_QUESTS,
 		OpenSky.SIXTH_QUESTS, OpenSky.SEVENTH_QUESTS, OpenSky.EIGHTH_QUESTS,
@@ -211,14 +212,15 @@ func _init() -> void:
 		check(OpenSky.nineteenth_state(os_flags, quest_id) == "complete"
 			and os_flags.coins == coins_before + int(quest.coins),
 			"open-sky nineteenth exactly-once: " + quest_id)
-	# Again-talk once the nineteenth is complete: done line only.
+	# Again-talk once the nineteenth is complete opens the
+	# twentieth (wave 42), no reward twice.
 	var os_coins_done: int = os_flags.coins
 	var os_again: Dictionary = OpenSky.converse(os_flags,
 		os_source_of("plains-poppy"))
-	check(not os_again.changed and os_flags.coins == os_coins_done
+	check(os_again.changed and os_flags.coins == os_coins_done
 		and str(os_again.line).contains(
-			str(OpenSky.NINETEENTH_QUESTS["poppy_supper_for_lookout_nineteenth"].done)),
-		"open-sky nineteenth again-talk repeats done line only")
+			str(OpenSky.TWENTIETH_QUESTS["poppy_supper_for_milestone_twentieth"].name)),
+		"open-sky again-talk opens twentieth, no reward twice")
 	check(os_flags.keys() == os_keys, "open-sky nineteenth: no new save fields")
 	for key in os_flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch5os_"),
@@ -269,13 +271,13 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1030,
-		"journal total 1030 (1021 -> 1030), got %d" % totals.total)
+	check(totals.total == 1048,
+		"journal total 1048 (1030 -> 1048), got %d" % totals.total)
 	var os_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "open_sky":
 			os_rows += 1
-	check(os_rows == 171, "journal open-sky rows 171, got %d" % os_rows)
+	check(os_rows == 180, "journal open-sky rows 180, got %d" % os_rows)
 
 	check(OpenSky.nineteenth_state({}, "no_such_quest") == "",
 		"open-sky nineteenth unknown quest empty")
