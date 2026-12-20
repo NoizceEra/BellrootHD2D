@@ -135,8 +135,8 @@ const MODULES := [
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 56, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 63, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 147, 21],
-	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 135, 9],
-	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 340, 20],
+	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 144, 9],
+	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 360, 20],
 ]
 var checks := 0
 var failures := 0
@@ -288,6 +288,14 @@ func seventeenth_quests(m) -> Dictionary:
 	var v = m.get("SEVENTEENTH_QUESTS")
 	return v if v is Dictionary else {}
 
+# Eighteenth asks (wave 38 ring): EIGHTEENTH_QUESTS with
+# eighteenth_state()/ask18 keys, gated on the seventeenth
+# completing. (Wave 38 open-sky sixteenth rides
+# sixteenth_quests.)
+func eighteenth_quests(m) -> Dictionary:
+	var v = m.get("EIGHTEENTH_QUESTS")
+	return v if v is Dictionary else {}
+
 # Ask tiers in registration order: [state/key prefix, table].
 # A new tier registers here plus its accessor above, exactly as
 # it did in all_quests/state_of/keys_of before the speedup.
@@ -303,7 +311,8 @@ func _tier_tables(m) -> Array:
 		["fourteenth_", fourteenth_quests(m)],
 		["fifteenth_", fifteenth_quests(m)],
 		["sixteenth_", sixteenth_quests(m)],
-		["seventeenth_", seventeenth_quests(m)]]
+		["seventeenth_", seventeenth_quests(m)],
+		["eighteenth_", eighteenth_quests(m)]]
 
 func all_quests(m) -> Dictionary:
 	if not _quests_cache.has(m):
@@ -560,7 +569,8 @@ func structural() -> void:
 			+ tenth_quests(m).size() + eleventh_quests(m).size()
 			+ twelfth_quests(m).size() + thirteenth_quests(m).size()
 			+ fourteenth_quests(m).size() + fifteenth_quests(m).size()
-			+ sixteenth_quests(m).size() + seventeenth_quests(m).size(),
+			+ sixteenth_quests(m).size() + seventeenth_quests(m).size()
+			+ eighteenth_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
