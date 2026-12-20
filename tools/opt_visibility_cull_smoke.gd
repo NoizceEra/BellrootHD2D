@@ -101,7 +101,7 @@ func _init() -> void:
 		root.add_child(node.get_parent() if node.get_parent() else node)
 		var meshes := node.find_children("*", "MeshInstance3D", true, false)
 		family_meshes += meshes.size()
-		check(meshes.size() >= (3 if fam == "settlement_quiet_corner" else 2 if fam == "town_domestic_courts" else 10),
+		check(meshes.size() >= (3 if fam == "settlement_quiet_corner" else 2 if fam == "town_domestic_courts" else 9 if fam == "regional_festivals" else 10), # opt wave 36: festival stage prims joined 17 -> 9
 			"%s meshes built: %d" % [fam, meshes.size()])
 		for m in meshes:
 			check(m.visibility_range_end == 62.0 or m.visibility_range_end == 58.0,
