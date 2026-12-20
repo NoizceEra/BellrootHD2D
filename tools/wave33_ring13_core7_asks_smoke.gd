@@ -87,7 +87,8 @@ func _init() -> void:
 		Ring.TENTH_QUESTS, Ring.ELEVENTH_QUESTS, Ring.TWELFTH_QUESTS,
 		Ring.THIRTEENTH_QUESTS, Ring.FOURTEENTH_QUESTS,
 		Ring.FIFTEENTH_QUESTS,
-		Ring.SIXTEENTH_QUESTS]
+		Ring.SIXTEENTH_QUESTS,
+		Ring.SEVENTEENTH_QUESTS]
 	var total := 0
 	var pairings := {}
 	for round_quests in rounds:
@@ -96,8 +97,8 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			pairings[pairing] = int(pairings.get(pairing, 0)) + 1
-	check(total == 320, "320 ring errands (300 -> 320 with sixteenth), got %d" % total)
-	check(pairings.size() == 320, "320 unique ring pairings")
+	check(total == 340, "340 ring errands (320 -> 340 with seventeenth), got %d" % total)
+	check(pairings.size() == 340, "340 unique ring pairings")
 	var givers := {}
 	var targets := {}
 	for quest_id in RING_THIRTEENTH:
@@ -251,13 +252,13 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 925,
-		"journal total 925 (896 -> 925), got %d" % totals.total)
+	check(totals.total == 954,
+		"journal total 954 (925 -> 954), got %d" % totals.total)
 	var ring_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "ring":
 			ring_rows += 1
-	check(ring_rows == 320, "journal ring rows 320, got %d" % ring_rows)
+	check(ring_rows == 340, "journal ring rows 340, got %d" % ring_rows)
 
 	check(Ring.thirteenth_state({}, "no_such_quest") == "",
 		"ring thirteenth unknown quest empty")
