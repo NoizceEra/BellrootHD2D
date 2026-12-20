@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42324,
   "kit_avg_tris_max": 841,
   "kit_glb_count_min": 965,
-  "smoke_file_count_min": 601,
+  "smoke_file_count_min": 604,
   "total_glb_count_min": 1522
  },
  "budgets": {
@@ -1083,6 +1083,13 @@
    "lowest_dimension": "draw calls (orchard ~687/roots ~958 vs 400 budget after wave 37 shadow sweep), then texture memory, then systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 601 (floor 600->601), journal 954, chain checks 42421/0 in 43.6s, overall ~98%/120% held",
    "wave": "wave 38 QA (chain-integrity speedup)"
+  },
+  {
+   "date": "2026-12-20",
+   "improved": "Wave 39: slice A ring nineteenth asks complete 380/380 unique pairings (360->380) + open-sky seventeenth (144->153), 29 chain-gated errands, journal 983->1012, chain-integrity 44915/0, wave39 smoke 2485/0 (#509). Slice B painted plates Basis Universal (chimecross/cloudgrove arrivals, title, lebellia_town): resident texture 19.0->5.34 MiB, budget smoke 25/0 guard <=5.6 MiB; caveat stored ctex 1.63->3.27 MiB download trade (#510). Smoke floor 601->604 (wave38 story + wave39 x2 files).",
+   "lowest_dimension": "draw calls (orchard ~687/roots ~958 vs 400 budget), then texture memory (depth sheets lossless by design), then systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 604 (floor 601->604), journal 1012, ring 380/380 pairings complete, overall ~98%/120% held",
+   "wave": "wave 39 (ring19/opensky17 + painted-plate Basis + ledger)"
   }
  ],
  "main_at_seed": "cba07ca",
