@@ -8,6 +8,7 @@ const E=preload("res://scripts/settlement_ecosystem.gd")
 const R=preload("res://scripts/interiors.gd")
 const F=preload("res://scripts/capital_festival.gd")
 const Lite=preload("res://scripts/lite.gd")
+const Depth=preload("res://scripts/ch3_lebellia_depth.gd")
 var passed:=0
 var failed:=0
 func check(ok:bool,msg:String)->void:
@@ -69,7 +70,15 @@ func run()->void:
 		check(game.nearby_prompt().contains(row[3]),"game prompt "+row[0])
 		var old:Dictionary=game.flags.duplicate(true)
 		game.interact()
-		check(game.flags==old,"no economic or progression mutation")
+		# Ch III depth (#329): first talk records exactly this ward's oral
+		# history in flags.testimonies; economy/chests must not move.
+		# .get() form: converse() itself guards has("testimonies"), so the
+		# smoke must not dot-access a possibly-absent key.
+		var voice:String=Depth.voice_for(row[0])
+		var now_t:Array=game.flags.get("testimonies",[])
+		var old_t:Array=old.get("testimonies",[])
+		check(voice!="" and now_t.size()==old_t.size()+1 and now_t.has(voice) and not old_t.has(voice),"first talk records ward testimony "+row[0])
+		check(game.flags.get("coins")==old.get("coins") and game.flags.get("chests")==old.get("chests"),"no economic mutation "+row[0])
 		game.hud.dialog_panel.visible=false
 		game.player.global_position=W.notice_spot(i)
 		check(W.nearby(game)==-1 and W.notice_nearby(game)==i,"Distinct notice range "+row[0])
