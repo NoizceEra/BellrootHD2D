@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cloudgrove_painted.png-9b4f019c510dcd92212544
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
