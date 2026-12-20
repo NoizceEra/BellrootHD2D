@@ -101,8 +101,8 @@ func dialogue_checks(quest: Dictionary, label: String, quest_id: String) -> void
 
 func _init() -> void:
 	# Ch I core + keepers sixth asks in Items.QUESTS.
-	check(Items.QUESTS.size() == 158,
-		"Items quests 158, got %d" % Items.QUESTS.size())
+	check(Items.QUESTS.size() == 166,
+		"Items quests 166, got %d" % Items.QUESTS.size())
 	for quest_id in CORE_SIXTH:
 		check(Items.QUESTS.has(quest_id), quest_id + " exists")
 		if not Items.QUESTS.has(quest_id):
@@ -138,7 +138,7 @@ func _init() -> void:
 		for quest_id in Items.QUESTS:
 			if str(Items.QUESTS[quest_id].giver) == giver:
 				count += 1
-		check(count == 6, giver + " gives six asks, got %d" % count)
+		check(count == 7, giver + " gives seven asks, got %d" % count)
 
 	# Hinterland eighth structural: exact targets, once each,
 	# pairing new across rounds two to seven.

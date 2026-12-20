@@ -118,7 +118,7 @@ const MODULES := [
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 63, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 147, 21],
 	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 99, 9],
-	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 240, 20],
+	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 260, 20],
 ]
 var checks := 0
 var failures := 0
@@ -216,6 +216,12 @@ func twelfth_quests(m) -> Dictionary:
 	var v = m.get("TWELFTH_QUESTS")
 	return v if v is Dictionary else {}
 
+# Thirteenth asks (wave 33 ring): THIRTEENTH_QUESTS with
+# thirteenth_state()/ask13 keys, gated on the twelfth completing.
+func thirteenth_quests(m) -> Dictionary:
+	var v = m.get("THIRTEENTH_QUESTS")
+	return v if v is Dictionary else {}
+
 func all_quests(m) -> Dictionary:
 	var merged: Dictionary = m.QUESTS.duplicate()
 	for quest_id in second_quests(m):
@@ -240,9 +246,13 @@ func all_quests(m) -> Dictionary:
 		merged[quest_id] = eleventh_quests(m)[quest_id]
 	for quest_id in twelfth_quests(m):
 		merged[quest_id] = twelfth_quests(m)[quest_id]
+	for quest_id in thirteenth_quests(m):
+		merged[quest_id] = thirteenth_quests(m)[quest_id]
 	return merged
 
 func state_of(m, flags: Dictionary, quest_id: String) -> String:
+	if thirteenth_quests(m).has(quest_id):
+		return m.thirteenth_state(flags, quest_id)
 	if twelfth_quests(m).has(quest_id):
 		return m.twelfth_state(flags, quest_id)
 	if eleventh_quests(m).has(quest_id):
@@ -268,6 +278,9 @@ func state_of(m, flags: Dictionary, quest_id: String) -> String:
 	return m.state(flags, quest_id)
 
 func keys_of(m, quest_id: String) -> Array:
+	if thirteenth_quests(m).has(quest_id):
+		return [m.thirteenth_ask_key(quest_id), m.thirteenth_met_key(quest_id),
+			m.thirteenth_done_key(quest_id)]
 	if twelfth_quests(m).has(quest_id):
 		return [m.twelfth_ask_key(quest_id), m.twelfth_met_key(quest_id),
 			m.twelfth_done_key(quest_id)]
@@ -435,7 +448,7 @@ func structural() -> void:
 			+ sixth_quests(m).size() + seventh_quests(m).size()
 			+ eighth_quests(m).size() + ninth_quests(m).size()
 			+ tenth_quests(m).size() + eleventh_quests(m).size()
-			+ twelfth_quests(m).size(),
+			+ twelfth_quests(m).size() + thirteenth_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],

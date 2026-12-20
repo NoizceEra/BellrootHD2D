@@ -151,6 +151,8 @@ static func entries(flags: Dictionary) -> Array:
 		Ring.ELEVENTH_QUESTS, Ring.eleventh_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.TWELFTH_QUESTS, Ring.twelfth_state)
+	_append_family(rows, view, "ring", "Crownland ring neighbours",
+		Ring.THIRTEENTH_QUESTS, Ring.thirteenth_state)
 	return rows
 
 ## First-round hinterland asks send you to a place to read its
