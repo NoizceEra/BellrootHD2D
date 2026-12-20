@@ -119,6 +119,8 @@ var select_panel: Control
 var replace_save_panel: Control
 var replace_save_back: Button
 var pending_calling := ""
+var name_entry: LineEdit
+var name_hint: Label
 var pause_menu: Control
 var vignette: ColorRect
 var continue_button: Button
@@ -974,6 +976,21 @@ func _build_select() -> void:
 	select_panel = sv.get_meta("screen")
 	_heading(sv, "Choose your calling", 36, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var subtitle := _label(sv, "A starting kit: weapon, armour and skills can all be changed later", 16, CREAM)
+	var name_row := HBoxContainer.new()
+	name_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	name_row.add_theme_constant_override("separation", 8)
+	sv.add_child(name_row)
+	var name_label := _label(name_row, "Your frog's name:", 16, CREAM)
+	name_entry = LineEdit.new()
+	name_entry.placeholder_text = "e.g. Pond"
+	name_entry.max_length = 16
+	name_entry.custom_minimum_size.x = 220.0
+	name_row.add_child(name_entry)
+	_button(name_row, "Surprise me", func() -> void:
+		name_entry.text = preload("res://scripts/player_name.gd").SUGGESTIONS.pick_random()
+		name_hint.text = "", 130.0)
+	name_hint = _label(sv, "", 14, Color("ffb3a0"))
+	name_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1051,8 +1068,15 @@ func _build_replace_save() -> void:
 func select_calling(id: String) -> void:
 	if not Data.CLASSES.has(id) or not select_panel.visible:
 		return
+	var problem: String = preload("res://scripts/player_name.gd").problem(name_entry.text)
+	if problem != "":
+		name_hint.text = problem
+		name_entry.grab_focus()
+		return
+	name_hint.text = ""
 	if not game.has_save():
-		game.new_game(id)
+		game.new_game(id, name_entry.text)
+		game.save_game()
 		return
 	pending_calling = id
 	select_panel.visible = false
@@ -1067,7 +1091,8 @@ func resolve_new_journey(start_new: bool) -> void:
 	pending_calling = ""
 	replace_save_panel.visible = false
 	if start_new:
-		game.new_game(choice)
+		game.new_game(choice, name_entry.text)
+		game.save_game()
 	else:
 		show_select()
 
@@ -1560,7 +1585,7 @@ func refresh(delta: float) -> void:
 	dimmer.visible = windows.visible or skill_panel.visible or bigmap.visible or help_panel.visible
 	right_box.pivot_offset = Vector2(right_box.size.x, 0)
 	var c: Dictionary = Data.CLASSES[p.class_id]
-	me_name.text = c.name
+	me_name.text = game.hero_name()
 	level_label.text = str(p.level)
 	coin_label.text = str(game.flags.coins)
 	_label_ink(me_name, Data.COLORS[p.element])

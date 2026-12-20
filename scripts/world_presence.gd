@@ -572,6 +572,9 @@ func activate() -> void:
 	motion.reset()
 	identity = _arg("world-name")
 	if not identity.is_valid_identifier() or identity.length() > 20 or identity.length() < 2:
+		# Player-chosen name first; generated handle only as fallback.
+		identity = preload("res://scripts/player_name.gd").handle(game.flags.get("player_name", "")) if game != null else ""
+	if identity == "Bellkeeper":
 		identity = "Bellkeeper_%03d" % randi_range(100, 999)
 	socket = WebSocketPeer.new()
 	socket.inbound_buffer_size=1024*1024
