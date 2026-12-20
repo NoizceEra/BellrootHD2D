@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42324,
   "kit_avg_tris_max": 841,
   "kit_glb_count_min": 965,
-  "smoke_file_count_min": 600,
+  "smoke_file_count_min": 601,
   "total_glb_count_min": 1522
  },
  "budgets": {
@@ -1076,6 +1076,13 @@
    "lowest_dimension": "draw calls (orchard/roots vs 400 budget; ArrayMesh shadow casters next), then texture memory, then systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 600 (floor 598->600), journal 925, overall ~98%/120% held",
    "wave": "wave 36 ledger"
+  },
+  {
+   "date": "2026-12-20",
+   "improved": "Wave 38 QA slice B: chain-integrity smoke speedup -- incremental snapshot via chest-key/testimony dependency index (only errands depending on appended keys recomputed, through the same real state functions; every 128th snapshot full-verified, divergence fails the smoke), cached merged quest tables/tier dispatch/voice-source maps, playthrough scan reads cached states. Same assertions: checks 42421 failures 0 errands 954 residents 97 before and after; wall 22m29s -> 43.6s measured back-to-back under parallel-lane contention (wave 37 idle reference ~16m45s), ~31x. Fault injection caught both ways: wayside cross-talk visit key (1 failure, exit 1) and a deliberately dropped dependency-index entry (26 failures, exit 1). Smoke floor 600->601 (wave 37 file).",
+   "lowest_dimension": "draw calls (orchard ~687/roots ~958 vs 400 budget after wave 37 shadow sweep), then texture memory, then systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 601 (floor 600->601), journal 954, chain checks 42421/0 in 43.6s, overall ~98%/120% held",
+   "wave": "wave 38 QA (chain-integrity speedup)"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -1098,5 +1105,5 @@
  },
  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",
  "schema": 1,
- "updated": "2026-12-19"
+ "updated": "2026-12-20"
 }
