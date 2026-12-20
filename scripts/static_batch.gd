@@ -480,6 +480,19 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 ## the grid; range/shadow/material semantics identical. Measured:
 ## 85 -> 68 surfaces, prims identical. The default call (main world
 ## sweep) still never touches a named piece.
+##
+## Primitive extension (opt wave 33 census): interiors/scenery/actor
+## phases build AFTER the one StaticBatch.merge in main, so their
+## unnamed PrimitiveMesh pieces only ever got cull_unmerged's 58+6
+## range and never joined — 727 resident primitives, ~106 shadow
+## casters <50 m at orchard, every one refused by merge solely for
+## arriving late (already_culled was the only refusal reason left).
+## The same join now accepts a PrimitiveMesh piece whose material is
+## its material_override (opaque, non-billboard, no surface override;
+## normal-mapped only with baked tangents), baking get_mesh_arrays()
+## as its single surface. Grouping, range, shadow and meta opt-out
+## are identical to the ArrayMesh path; a primitive is single-surface
+## so it joins whole or not at all (no remainder).
 const LANDMARK_CELL := 16.0
 const ARRAYMESH_CLUSTER_RADIUS := 10.0  # shadow-on proximity cluster
 
@@ -516,40 +529,90 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		if (not named_scenic and not str(piece.name).begins_with("@")) \
 				or not piece.get_groups().is_empty() \
 				or not piece.get_meta_list().is_empty() or not piece.visible \
-				or piece.material_override != null or piece.layers != 1 \
+				or piece.layers != 1 \
 				or not is_equal_approx(piece.visibility_range_end, 58.0):
 			continue
-		var mesh := piece.mesh as ArrayMesh
-		if mesh == null or mesh.get_surface_count() == 0:
+		var array_mesh := piece.mesh as ArrayMesh
+		var prim_mesh := piece.mesh as PrimitiveMesh
+		if array_mesh == null and prim_mesh == null:
+			continue
+		# ArrayMesh pieces carry material per surface (an override
+		# would be lost in the bake); primitive pieces carry it as
+		# the override, which becomes the baked surface material.
+		if array_mesh != null and (piece.material_override != null \
+				or array_mesh.get_surface_count() == 0):
+			continue
+		if prim_mesh != null and not piece.material_override is BaseMaterial3D:
 			continue
 		var place := holder_xform * piece.transform
-		if (mesh.get_aabb().size * place.basis.get_scale().abs()).length() >= MAX_SIZE:
+		if (piece.mesh.get_aabb().size * place.basis.get_scale().abs()).length() >= MAX_SIZE:
 			continue
+		var surf_materials: Array = []
+		var surf_arrays: Array = []
 		var joinable := true
-		for s in mesh.get_surface_count():
-			var material := mesh.surface_get_material(s) as BaseMaterial3D
-			var arrays := mesh.surface_get_arrays(s)
-			var colours: Variant = arrays[Mesh.ARRAY_COLOR]
-			var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
+		if prim_mesh != null:
+			var material := piece.material_override as BaseMaterial3D
+			var arrays := prim_mesh.get_mesh_arrays()
 			var verts: Variant = arrays[Mesh.ARRAY_VERTEX]
-			if material == null or piece.get_surface_override_material(s) != null \
-					or mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES \
+			var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
+			var tangents: Variant = arrays[Mesh.ARRAY_TANGENT]
+			if piece.get_surface_override_material(0) != null \
 					or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
 					or material.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED \
 					or (material.uv1_triplanar and not material.uv1_world_triplanar) \
 					or verts == null or verts.is_empty() \
 					or normals == null or normals.is_empty() \
-					or (material.vertex_color_use_as_albedo \
-						and (colours == null or colours.is_empty())):
+					or (material is StandardMaterial3D \
+						and (material as StandardMaterial3D).normal_enabled \
+						and (tangents == null or tangents.is_empty())):
 				joinable = false
-				break
+			else:
+				surf_materials.append(material)
+				surf_arrays.append(arrays)
+		else:
+			for s in array_mesh.get_surface_count():
+				var material := array_mesh.surface_get_material(s) as BaseMaterial3D
+				var arrays := array_mesh.surface_get_arrays(s)
+				var colours: Variant = arrays[Mesh.ARRAY_COLOR]
+				var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
+				var verts: Variant = arrays[Mesh.ARRAY_VERTEX]
+				if material == null or piece.get_surface_override_material(s) != null \
+						or array_mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES \
+						or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
+						or material.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED \
+						or (material.uv1_triplanar and not material.uv1_world_triplanar) \
+						or verts == null or verts.is_empty() \
+						or normals == null or normals.is_empty() \
+						or (material.vertex_color_use_as_albedo \
+							and (colours == null or colours.is_empty())):
+					joinable = false
+					break
+				surf_materials.append(material)
+				surf_arrays.append(arrays)
 		if not joinable:
 			continue
 		pieces.append(piece)
-		for s in mesh.get_surface_count():
-			var material := mesh.surface_get_material(s) as BaseMaterial3D
+		for s in surf_materials.size():
+			var material := surf_materials[s] as BaseMaterial3D
 			var print_key := _join_material_key(material, prints)
-			if piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
+			if prim_mesh != null:
+				# Primitives are dense small pieces, not sparse props:
+				# merge()'s 8 m grid (both shadow modes) keeps baked
+				# AABBs tight. The 16 m cell / 10 m cluster schemes
+				# measured orchard runtime draws 784 -> 788 (cell AABBs
+				# pulled into frustum/shadow splits) despite -175
+				# resident surfaces; the grid is the proven prim scheme.
+				var cell := Vector2i(floori(place.origin.x / CELL),
+					floori(place.origin.z / CELL))
+				var key := ["prim", cell, print_key, piece.cast_shadow]
+				if not groups.has(key):
+					groups[key] = {"cell": cell, "cell_size": CELL,
+						"material": material,
+						"cast_shadow": piece.cast_shadow,
+						"entries": [], "pieces": {}}
+				groups[key].entries.append([piece, s, place, surf_arrays[s]])
+				groups[key].pieces[piece.get_instance_id()] = piece
+			elif piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
 					and not named_scenic:
 				var cell := Vector2i(floori(place.origin.x / LANDMARK_CELL),
 					floori(place.origin.z / LANDMARK_CELL))
@@ -559,7 +622,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 						"material": material,
 						"cast_shadow": piece.cast_shadow,
 						"entries": [], "pieces": {}}
-				groups[key].entries.append([piece, s, place])
+				groups[key].entries.append([piece, s, place, surf_arrays[s]])
 				groups[key].pieces[piece.get_instance_id()] = piece
 			else:
 				var key := print_key + "|shadow:" + str(piece.cast_shadow)
@@ -567,7 +630,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 					shadow_groups[key] = {"material": material,
 						"cast_shadow": piece.cast_shadow,
 						"entries": [], "pieces": {}, "places": {}}
-				shadow_groups[key].entries.append([piece, s, place])
+				shadow_groups[key].entries.append([piece, s, place, surf_arrays[s]])
 				shadow_groups[key].pieces[piece.get_instance_id()] = piece
 				shadow_groups[key].places[piece.get_instance_id()] = place.origin
 	# Shadow-on pieces cluster by proximity, not grid cell: a 16 m
@@ -647,7 +710,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		for entry: Array in group.entries:
 			var piece := entry[0] as MeshInstance3D
 			members += 1
-			var arrays := (piece.mesh as ArrayMesh).surface_get_arrays(entry[1])
+			var arrays: Array = entry[3]
 			var place: Transform3D = entry[2]
 			place.origin -= centre
 			var base := vertices.size()
@@ -717,7 +780,8 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		if not baked.has(pid):
 			continue
 		var src := piece.mesh as ArrayMesh
-		if baked[pid].size() >= src.get_surface_count():
+		# Primitive pieces are single-surface: baked means whole.
+		if src == null or baked[pid].size() >= src.get_surface_count():
 			count += 1
 			piece.get_parent().remove_child(piece)
 			piece.queue_free()
