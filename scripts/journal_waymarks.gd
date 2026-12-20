@@ -1,6 +1,7 @@
 extends RefCounted
 ## Journal waymarks (wave 18): the resident kindness errands --
-## 760 chain-gated asks across seven neighbour modules -- lived
+## chain-gated asks across seven neighbour modules (count asserted
+## by tools/journal_waymarks_smoke.gd; 1021 at wave 40) -- lived
 ## only in flags.chests string keys. The journal's Story tab
 ## showed Items.QUESTS alone, so an accepted errand had no
 ## objective line, no reminder, and no count anywhere a player
@@ -62,7 +63,7 @@ static func _row(family: String, label: String, quest_id: String,
 static func entries(flags: Dictionary) -> Array:
 	var view := _view(flags)
 	var rows: Array = []
-	# Inner Roads hinterland: keyed by resident, three rounds.
+	# Inner Roads hinterland: keyed by resident, nine rounds.
 	for id in Hinterland.RESIDENTS:
 		var resident: Dictionary = Hinterland.RESIDENTS[id]
 		var first := {
