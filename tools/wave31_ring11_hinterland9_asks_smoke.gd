@@ -293,10 +293,15 @@ func _init() -> void:
 			"hinterland ninth complete on return: " + room)
 		check(hl_flags.coins == coins_before + int(quest.coins),
 			"hinterland ninth coins once: " + room)
-		check(Hinterland.converse(game, room)
-			and hl_flags.coins == coins_before + int(quest.coins)
-			and game.spoken.contains(str(quest.done)),
-			"hinterland ninth exactly-once, done line: " + room)
+		# No extra talk here: it would offer the tenth ask
+		# (wave 42 second visits) and shadow the next giver.
+		check(Hinterland.ninth_state(hl_flags, room) == "complete"
+			and hl_flags.coins == coins_before + int(quest.coins),
+			"hinterland ninth exactly-once: " + room)
+	# Again-talk once every ninth is complete opens the tenth.
+	check(Hinterland.converse(game, "bramble_cabin")
+		and game.spoken.contains(str(Hinterland.TENTH["bramble_cabin"].title)),
+		"hinterland again-talk opens tenth, no reward twice")
 	check(hl_flags.keys() == hl_keys, "hinterland ninth: no new save fields")
 	for key in hl_flags.chests:
 		check(typeof(key) == TYPE_STRING,
