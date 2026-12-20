@@ -44,6 +44,7 @@ const WorldPresence := preload("res://scripts/world_presence.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
+const PlayerName := preload("res://scripts/player_name.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -290,7 +291,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	update_world()
 
 static func fresh_flags() -> Dictionary:
-	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
+	return {"player_name": "", "talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
 		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "bank": {}, "bank_chimes": 0, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
 		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
 		"inspected_sites": [], "restored_sites": [], "community_tiers": {},
@@ -1956,6 +1957,16 @@ func _trim_party() -> void:
 		elif a.recruited:
 			kept = true
 
+## Player-chosen frog name, saved in flags; old saves fall back.
+func hero_name() -> String:
+	return PlayerName.display(flags.get("player_name", ""))
+
+func set_player_name(raw: String) -> String:
+	var problem := PlayerName.problem(raw)
+	if problem == "":
+		flags.player_name = PlayerName.clean(raw)
+	return problem
+
 func choose_class(id: String) -> void:
 	player.set_class(id)
 	player.shield = 0.0
@@ -1965,13 +1976,13 @@ func choose_class(id: String) -> void:
 	started = true
 	hud.close_menus()
 	hud.rebuild_hotbar()
-	say("You are %s, the %s." % [player.title, Data.CLASSES[id].title])
+	say("You are %s, the %s." % [hero_name(), Data.CLASSES[id].title])
 	# Connect presence to the actual game world after character selection.
 	# The optional isolated training-room prototype remains developer-only (F8).
 	if shared_presence != null:
 		shared_presence.activate()
 
-func new_game(id: String) -> void:
+func new_game(id: String, chosen_name: String = "") -> void:
 	plains_watch_clear()
 	navigator.reset()
 	refuge_shift=0
@@ -1981,6 +1992,8 @@ func new_game(id: String) -> void:
 	player.level = 1
 	player.xp = 0
 	flags = fresh_flags()
+	if chosen_name != "":
+		set_player_name(chosen_name)
 	waystones = ["Chimecross"]
 	player.builds = {}
 	player.charged = false
@@ -3258,7 +3271,7 @@ func load_game() -> bool:
 	# companion place belongs to the five species friends.
 	if party_count() == 0 and d.party.any(func(id): return id in Data.CLASSES):
 		say("Your fellow keeper keeps the home lantern in Chimecross now. When a friend of another shore asks to walk with you, the place beside you is theirs.")
-	hud.banner("Welcome back", "%s, level %d" % [player.title, player.level])
+	hud.banner("Welcome back", "%s, level %d" % [hero_name(), player.level])
 	if is_instance_valid(world.arrival):
 		world.arrival.begin_play(false, arrival_enabled())
 	return true
