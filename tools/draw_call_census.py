@@ -114,6 +114,11 @@ GUARDS = {
         # texel stays dark.
         "static func unify_body_glow",
         "material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY",
+        # Absorb-into-cell (opt wave 41): shadow-off singleton vc
+        # pieces bake into same-fingerprint joined cells under tight
+        # union-AABB caps (orchard draws 627 -> 624, prims +0.10%).
+        "const ABSORB_MAX_UNION_DIAG := 22.0",
+        "const ABSORB_MAX_GROWTH := 6.0",
     ],
     # Scenic pockets join per material in place (opt wave 34).
     "scripts/world_scenic_pockets.gd": [

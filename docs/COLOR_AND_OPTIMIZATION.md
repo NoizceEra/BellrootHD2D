@@ -1146,3 +1146,62 @@ Next: remaining in-frustum is joined vc cells + actor sprites/
 labels + MultiMesh patches now 1 surface each; shadow casters are
 tall joined cells / grove patches / actor sprites. Texture memory
 and systems are the other dimensions.
+
+## Wave 41 (2026-12-20) — absorb singleton vc pieces into joined cells
+
+Ratchet first: holds (965 kit GLBs avg 41.3 KB/841 tris, 1522 total
+GLBs, colour 0 failures, 606 smoke files). Weakest: draw calls
+(orchard 627 / roots 807 runtime vs 400 budget, wave 40).
+Census: joined vertex-colour cells are the largest in-frustum
+family (26 shadow-off + 6 unified shadow-on surfaces at orchard,
+one dominant plain-vc fingerprint split only by distance-fade),
+and 108 eligible single-surface vc pieces stayed unjoined after
+`join_kit_landmarks` (singleton 16 m cells / 10 m shadow clusters
+/ fingerprint singletons), each its own draw.
+
+Shipped: absorb-into-cell in `join_kit_landmarks` — a shadow-off
+fully-unjoined single-surface piece bakes into a
+same-fingerprint/range cell baked in the same call when the union
+AABB diagonal stays <= 22 m and grows the cell diagonal by
+<= 6 m (best-growth-first; union recomputed against the growing
+cell AABB). The cell count does not grow, so the piece's draw
+disappears; geometry, normals, tangents, UVs and vertex colours
+bake verbatim through the same entry baker the join uses (now
+factored into `_append_join_entry`; packed-array copy-on-write
+refs dropped before appending or boot bake goes quadratic).
+
+Measured same-build runtime `--shot` (Compatibility, xvfb):
+orchard draws 627 -> 624, prims 592130 -> 592694 (+0.10%); roots
+draws 807 -> 806, prims 648810 -> 649342 (+0.08%); village
+281/616704 and fogwood 298/176264 flat. Census resident surfaces
+orchard 1729 -> 1714, roots 1700 -> 1685; shadow casters <50 m
+flat (250/167). Screenshot saturation unchanged (mean channel
+spread orchard 83.9 -> 84.0, roots 62.1 -> 62.0).
+
+Rejected with numbers, same wave: shadow-on absorb (orchard
+prims +3624, draws flat — caster AABB expansion pulls cells into
+both PSSM splits); tighter caps union <= 20/growth <= 2 and
+<= 22/<= 4 (absorbed pieces sat outside the spot frustums, draws
+flat); looser <= 24/<= 8 (one more orchard draw, prims +1.0%);
+singleton pair-joining at union <= 18/14/12 (orchard runtime
+draws 627 -> 631/633/628 despite 50 fewer resident surfaces —
+pair AABBs enter frustum/shadow splits the singletons missed);
+cell pair-merge and radius cell-join in multi-spot sim (prims
++1.7% to +6.2% of the vc subset, repeating the killed cell-join
+regression). MultiMesh patch baking across types at a patch
+centre was not attempted: baked instance vertices would cost
+~6 MB per patch centre resident.
+
+Guards: kit_landmark_join 16 -> 25/0 (absorb bakes, meta counts,
+colour survives; shadow-on and far singletons refused),
+other_arraymesh 57/0, vertex_color_material 509/0,
+emissive_atlas_collapse 173/0, draw_call_cull 444/0,
+opt_visibility 1320/0, scenic pockets 266/0, orchard placement
+1409/0, draw census named guards for the absorb caps, colour
+audit 82 kits/965 GLBs/0 failures, ratchet holds, check-only
+clean. No save change, no [deploy].
+
+Next: remaining in-frustum is joined vc cells + MultiMesh patches
+(1 surface each, ~16 per patch centre across flora types) +
+actor sprites/labels; shadow casters are tall joined cells /
+grove patches / actor sprites.
