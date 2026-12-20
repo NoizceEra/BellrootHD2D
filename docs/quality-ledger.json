@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42324,
   "kit_avg_tris_max": 841,
   "kit_glb_count_min": 965,
-  "smoke_file_count_min": 622,
+  "smoke_file_count_min": 624,
   "total_glb_count_min": 1575
  },
  "budgets": {
@@ -1118,6 +1118,13 @@
    "improved": "Actor billboard family: SpriteCull sweep ranges un-authored Sprite3D/AnimatedSprite3D 58+6 (40+4 Lite) from main + region_stream like LabelCull \u2014 ~27 resident un-ranged sprites (8 wild Chorlings desktop, ambient Citizen/Worker/festival/domestic actors) -> 0 (transient pixelfx only); chorlings on 24 m enemy shadow profile (casters 24-50m 5/3/5 -> 0 per orchard/roots/village spot, shadow casters <50m orchard 250->245 roots 167->164); empty enemy plates/town quest marks hidden (in-frustum surfaces orchard 117->107 roots 126->121, prims identical, in-frustum actor counts unchanged). Runtime --shot draws FLAT orchard 624 roots 805 village 281 (empty Label3D submits no draw; far chorling casters outside shadow frustum at spots) \u2014 win is far/map-wide actor draws + CPU culling, ceilings not tightened. Guards sprite_range_cull 14/0, label3d_range_cull 17/0, draw_call_cull 444/0, chorling_abilities 742/0, selftest 0, census floors locked at measured post-#43 (visibility 103->131, shadow-off 129->132). Known-red pre-existing: town_daily_life 2 clearance failures on clean main. No [deploy].",
    "lowest_dimension": "draw calls (orchard 624/roots 805 runtime vs 400 budget; world-root sprite shadow 24-50m + MultiMesh patches/tall shadow cells next), then texture memory/systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 623 (post-#43/#528 rebase), in-frustum surfaces orchard 107 roots 121, shadow casters <50m orchard 245 roots 164, runtime draws orchard 624 roots 805 village 281"
+  },
+  {
+   "date": "2026-12-20",
+   "wave": "wave 43 slice A (open-sky twenty-first + core/keepers tenth asks)",
+   "improved": "Open-sky twenty-first asks 180->189 (home-side next offset +3 plains/+4 windgrass, none repeats twentieth door, targets once) + core/keepers tenth Items quests 182->190, 17 chain-gated errands, journal 1048->1057, chain 46894/0, journal smoke 11689/0, wave43 smoke 914/0, regressions wave27/30/33-42 0, check-only clean. flags.chests string keys / existing quest fields only, no save-format change, no mystery answered. Smoke floor recomputed 622->624 via quality_ratchet.py --update. No [deploy].",
+   "lowest_dimension": "draw calls (orchard 624/roots 805 runtime vs 400 budget; world-root sprite shadow 24-50m + MultiMesh patches/tall shadow cells next), then texture memory/systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 624, journal 1057"
   }
  ],
  "main_at_seed": "cba07ca",

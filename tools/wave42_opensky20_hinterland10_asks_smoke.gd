@@ -92,7 +92,8 @@ func _init() -> void:
 		OpenSky.THIRTEENTH_QUESTS, OpenSky.FOURTEENTH_QUESTS,
 		OpenSky.FIFTEENTH_QUESTS, OpenSky.SIXTEENTH_QUESTS,
 		OpenSky.SEVENTEENTH_QUESTS, OpenSky.EIGHTEENTH_QUESTS,
-		OpenSky.NINETEENTH_QUESTS, OpenSky.TWENTIETH_QUESTS]
+		OpenSky.NINETEENTH_QUESTS, OpenSky.TWENTIETH_QUESTS,
+		OpenSky.TWENTY_FIRST_QUESTS]
 	var os_total := 0
 	var os_pairings := {}
 	for round_quests in os_rounds:
@@ -101,7 +102,7 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			os_pairings[pairing] = int(os_pairings.get(pairing, 0)) + 1
-	check(os_total == 180, "180 open-sky errands (171 -> 180), got %d" % os_total)
+	check(os_total == 189, "189 open-sky errands (180 -> 189), got %d" % os_total)
 	# Every possible door was visited long ago (72 pairings);
 	# twentieth is a home-side revisit round.
 	check(os_pairings.size() == 72,
@@ -213,14 +214,15 @@ func _init() -> void:
 		check(OpenSky.twentieth_state(os_flags, quest_id) == "complete"
 			and os_flags.coins == coins_before + int(quest.coins),
 			"open-sky twentieth exactly-once: " + quest_id)
-	# Again-talk once the twentieth is complete: done line only.
+	# Again-talk once the twentieth is complete opens the
+	# twenty-first (wave 43), no reward twice.
 	var os_coins_done: int = os_flags.coins
 	var os_again: Dictionary = OpenSky.converse(os_flags,
 		os_source_of("plains-poppy"))
-	check(not os_again.changed and os_flags.coins == os_coins_done
+	check(os_again.changed and os_flags.coins == os_coins_done
 		and str(os_again.line).contains(
-			str(OpenSky.TWENTIETH_QUESTS["poppy_supper_for_milestone_twentieth"].done)),
-		"open-sky twentieth again-talk repeats done line only")
+			str(OpenSky.TWENTY_FIRST_QUESTS["poppy_supper_for_bridgehead_twenty_first"].name)),
+		"open-sky again-talk opens twenty-first, no reward twice")
 	check(os_flags.keys() == os_keys, "open-sky twentieth: no new save fields")
 	for key in os_flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch5os_"),
@@ -312,8 +314,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1048,
-		"journal total 1048 (1030 -> 1048), got %d" % totals.total)
+	check(totals.total == 1057,
+		"journal total 1057 (1048 -> 1057), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	for row in Waymarks.entries({}):
@@ -321,7 +323,7 @@ func _init() -> void:
 			os_rows += 1
 		if row.family == "hinterland":
 			hl_rows += 1
-	check(os_rows == 180, "journal open-sky rows 180, got %d" % os_rows)
+	check(os_rows == 189, "journal open-sky rows 189, got %d" % os_rows)
 	check(hl_rows == 90, "journal hinterland rows 90, got %d" % hl_rows)
 
 	check(OpenSky.twentieth_state({}, "no_such_quest") == "",

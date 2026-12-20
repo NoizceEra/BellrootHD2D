@@ -1,7 +1,7 @@
 extends RefCounted
 ## Journal waymarks (wave 18): the resident kindness errands --
 ## chain-gated asks across seven neighbour modules (count asserted
-## by tools/journal_waymarks_smoke.gd; 1048 at wave 42) -- lived
+## by tools/journal_waymarks_smoke.gd; 1057 at wave 43) -- lived
 ## only in flags.chests string keys. The journal's Story tab
 ## showed Items.QUESTS alone, so an accepted errand had no
 ## objective line, no reminder, and no count anywhere a player
@@ -151,6 +151,8 @@ static func entries(flags: Dictionary) -> Array:
 		OpenSky.NINETEENTH_QUESTS, OpenSky.nineteenth_state)
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.TWENTIETH_QUESTS, OpenSky.twentieth_state)
+	_append_family(rows, view, "open_sky", "Open-sky neighbours",
+		OpenSky.TWENTY_FIRST_QUESTS, OpenSky.twenty_first_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.QUESTS, Ring.state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
