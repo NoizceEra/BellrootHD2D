@@ -1086,3 +1086,63 @@ import caches.
 Next: texture memory — no large safe shipped pool remains outside
 depth sheets (deliberate) and tiny UI sheets; draw calls / systems
 are the remaining dimensions.
+
+## Wave 40 (2026-12-20) — unified body+glow surface (2 -> 1)
+
+Ratchet first: holds (965 kit GLBs avg 41.3 KB/841 tris, 1522 total
+GLBs, colour 0 failures, 606 smoke files). Weakest: draw calls
+(orchard ~687 / roots ~958 runtime vs 400 budget, wave 37).
+Census: in-frustum surfaces orchard 141 / roots 146, shadow casters
+<50 m 319/212, resident surfaces 1914/1880. Largest remaining
+family was two-surface body+glow meshes left by the earlier
+collapses — 52 shadow-off + 20 shadow-on MultiMesh patches and ~60
+MeshInstances resident (flower/shroom patches, grove trees,
+lantern strings, merged props), each surface a main draw and the
+shadow-on ones a draw per PSSM split.
+
+Shipped: `StaticBatch.unify_body_glow` — the emissive atlas gains a
+leading body texel (albedo white, emission black, body roughness),
+body albedo rides vertex colour (collapsed bodies already carry it;
+plain bodies fill it per-vertex), glow vertices get white vertex
+colour and UVs shifted one texel. Applied in `scenery.mesh_of`
+(grove/flora patches + landmarks; kit/field ids untouched) and
+`merged_prop_mesh`. Refuses unless materials are
+fingerprint-identical except albedo/emission/roughness/vertex-
+colour/filter, both opaque non-billboard non-triplanar with no
+other UV-sampled texture and no UV2/custom/bone arrays. Unified
+materials are content-cached so identical glow pairs still join
+across prop types; `see_through` now duplicates before mutating
+fade so it cannot leak through the shared material. Geometry,
+normals, tangents, winding verbatim; authored albedo/emission/
+roughness preserved to 8-bit texel quantisation.
+
+Emission operator fix (found by screenshot): atlas materials used
+the authored Add operator, which sums white x peak ON TOP of the
+texel — glow texels blew to white (pink petals rendered white) and
+a body texel would have inherited it (white stems in the first
+after-shot). Atlas + unified materials now use Multiply, so texel
+x white x peak is the authored emission exactly and the body texel
+stays dark; mean channel spread orchard 81.7 -> 84.0, roots
+61.2 -> 62.0 (more saturated, stems green, caps coloured).
+
+Measured same-build census: resident surfaces orchard 1914 -> 1729,
+roots 1880 -> 1700, village 1866 -> 1697, fogwood 1877 -> 1695;
+in-frustum orchard 141 -> 117, roots 146 -> 128, village
+244 -> 216, fogwood 84 -> 70; shadow casters <50 m orchard
+319 -> 250, roots 212 -> 167, village 280 -> 219, fogwood
+223 -> 167; frustum prims ~identical (232216 -> 232064 orchard,
+262258 -> 262572 roots, joined-cell AABB edges). Runtime `--shot`
+(Compatibility, xvfb): orchard draws 687 -> 627, roots 864 -> 808
+(same-build before; animated actors vary prims). Guards:
+emissive_atlas_collapse 163 -> 173/0 (1-surface flora/trees/
+lantern/stall, body texel dark, operator multiply, synthetic
+refusals), vertex_color_material 509/0, draw_call_cull 444/0
+(fewer scenic nodes to check; vista surfaces ceiling 70 -> 48),
+opt_visibility 1320/0, scenic pockets 266/0, other-arraymesh
+57/0, kit-landmark join 16/0, census named guards, colour audit
+82 kits/965 GLBs/0 failures, ratchet holds. No save change.
+
+Next: remaining in-frustum is joined vc cells + actor sprites/
+labels + MultiMesh patches now 1 surface each; shadow casters are
+tall joined cells / grove patches / actor sprites. Texture memory
+and systems are the other dimensions.

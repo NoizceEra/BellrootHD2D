@@ -180,10 +180,11 @@ func _init() -> void:
 	# colour in material albedo only; mesh_of() merges non-emissive
 	# surfaces into one vertex-colour surface (willow 5->2, fern 2->1)
 	# and collapses emissive surfaces differing only in albedo/emission
-	# into one atlas surface (blossom 4->2, placement 2026-12-19).
+	# into one atlas surface (blossom 4->2, placement 2026-12-19);
+	# wave 40 unifies the body+glow pair into ONE surface.
 	# Geometry must be preserved exactly (verts, indices, AABB).
-	for row in [["willow", 2], ["fern", 1], ["mossy_rock", 1], ["great_trunk", 2],
-			["windmill", 2], ["blossom_tree", 2], ["flowers_gold", 2], ["shroom_teal", 2]]:
+	for row in [["willow", 1], ["fern", 1], ["mossy_rock", 1], ["great_trunk", 1],
+			["windmill", 1], ["blossom_tree", 1], ["flowers_gold", 1], ["shroom_teal", 1]]:
 		var id: String = row[0]
 		var mesh: Mesh = scenery.mesh_of(id)
 		check(mesh != null, id + " scatter mesh loads")
@@ -211,7 +212,7 @@ func _init() -> void:
 		raw.free()
 	# Willow merged surface: vertex colour varied (bark+3 leaf albedos),
 	# material uses it as albedo, glow surface keeps emission, and the
-	# tall see-through fade covers both surfaces.
+	# tall see-through fade covers the unified surface.
 	var willow: Mesh = scenery.mesh_of("willow")
 	var willow_colours: Variant = willow.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 	var distinct := {}
@@ -222,9 +223,14 @@ func _init() -> void:
 	var willow_mat := willow.surface_get_material(0) as BaseMaterial3D
 	check(willow_mat != null and willow_mat.vertex_color_use_as_albedo,
 		"willow merged material uses vertex colour")
-	check(absf(willow_mat.roughness - 0.85) < 0.001, "willow merged roughness preserved 0.85")
-	var glow_mat := willow.surface_get_material(1) as BaseMaterial3D
-	check(glow_mat != null and glow_mat.emission_enabled, "willow glow emission intact")
+	# Unified: body roughness 0.85 is atlas texel 0 (scalar is the
+	# 1.0 multiplier), glow emission lives on the same surface.
+	check(willow_mat.roughness_texture != null
+		and absf(willow_mat.roughness_texture.get_image().get_pixel(0, 0).r - 0.85) < 0.01,
+		"willow body roughness texel preserved 0.85")
+	check(willow_mat.emission_enabled
+		and willow_mat.emission_texture.get_image().get_pixel(0, 0).r < 0.01,
+		"willow glow emission intact, body texel dark")
 	for s in willow.get_surface_count():
 		var m := willow.surface_get_material(s) as BaseMaterial3D
 		check(m != null and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER,

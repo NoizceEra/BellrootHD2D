@@ -108,6 +108,12 @@ GUARDS = {
         # <= 0.35 m pieces skip both PSSM splits.
         "static func shadow_off_ground_hugging",
         "const GROUND_SHADOW_TOP := 0.35",
+        # Unified body+glow surface (opt wave 40): two-surface
+        # body/emissive meshes become one surface (body texel +
+        # per-vertex body albedo); emission Multiply so the body
+        # texel stays dark.
+        "static func unify_body_glow",
+        "material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY",
     ],
     # Scenic pockets join per material in place (opt wave 34).
     "scripts/world_scenic_pockets.gd": [
@@ -141,7 +147,10 @@ GUARDS = {
         "static func _scenic_model",
         "mi.visibility_range_end = 58.0",
     ],
-    "scripts/scenery.gd": ["mi.visibility_range_end = 58.0"],
+    "scripts/scenery.gd": ["mi.visibility_range_end = 58.0",
+                           # Wave 40 unify in mesh_of (grove/flora
+                           # MultiMesh patches + landmarks).
+                           "StaticBatch.unify_body_glow(meshes[id])"],
     "scripts/lebellia_environment.gd": ["visibility_range_end=58.0"],
     "scripts/underroot/story_kit_props.gd": ["visibility_range_end"],
     "scripts/cloudgrove_story_props.gd": ["visibility_range_end"],
