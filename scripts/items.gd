@@ -517,7 +517,7 @@ const NPCS := {
 		"line": "Beds by the window sway a little. Guests either love it or sleep on the floor."},
 	"tamsin": {"name": "Reeve Tamsin", "title": "Village Reeve", "after_line": {"tie": "Bark under the rope, soil in the carts. The village eats well.", "free": "We chose to float. The Regent owes us better nets, and knows it."}, "sheet": "look:reeve.reevecap.folk7", "at": Vector3(421.0, 0, 169.4),
 		"line": "Netters' Rest feeds the capital. Nobody up there asks us whether we want to be tied down again."},
-	"sedge": {"name": "Sedge", "title": "Netmender", "sheet": "look:netmender.strawhat.folk8", "at": Vector3(451.0, 0, 169.4),
+	"sedge": {"name": "Tassel", "title": "Netmender", "sheet": "look:netmender.strawhat.folk8", "at": Vector3(451.0, 0, 169.4),
 		"line": "I net seeds out of the clouds. Lean years lately. The wind brings less every season."},
 	"luma": {"name": "Luma", "title": "Cloud Gardener", "sheet": "npc_cloud_luma", "at": Vector3(-23, 0, -171),
 		"line": "The nursery remembers the soil below even when the seeds choose to rise. Visit my conservatory; some trays hide their own little sky."},

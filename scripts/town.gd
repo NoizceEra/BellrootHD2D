@@ -58,6 +58,8 @@ const WALKS := {
 		"points": [Vector3(103.0, 0, -169.0), Vector3(105.0, 0, -172.0)]},
 }
 
+const NAME_REACH := 9.0       ## metres; name tags fade out over the last 3
+const MARK_REACH := 16.0
 var game: Node
 var sprites := {}
 var names := {}
@@ -91,7 +93,7 @@ func setup(g: Node) -> void:
 			game.world.add_child(s)
 			sprites[id] = s
 		var high := 2.35 if n.sheet != "" else 2.6
-		names[id] = _label(n.at + Vector3(0, high - 0.25, 0), "%s\n<%s>" % [n.name, n.title], Color("c8ffd0"), 42)
+		names[id] = _label(n.at + Vector3(0, high - 0.25, 0), "%s\n<%s>" % [n.name, n.title], Color("c8ffd0"), 32)
 		marks[id] = _label(n.at + Vector3(0, high + 0.35, 0), "", Color("ffd84a"), 90)
 		var available: bool = WorldMoments.marsh_npc_available(game.flags, id)
 		if sprites.has(id):
@@ -191,8 +193,11 @@ func _process(delta: float) -> void:
 		var close: bool=actor_dist_sq<1600.0
 		var show_actor: bool=available and close
 		actor.visible=show_actor
-		names[id].visible=show_actor
-		marks[id].visible=show_actor
+		# Name tags only appear when you are close, and fade in, so the village stays readable.
+		var reach := sqrt(actor.global_position.distance_squared_to(player_at))
+		names[id].visible = show_actor and reach < NAME_REACH
+		names[id].modulate.a = clampf((NAME_REACH - reach) / 3.0, 0.0, 1.0)
+		marks[id].visible = show_actor and reach < MARK_REACH
 		if not available:
 			continue
 		if not close:

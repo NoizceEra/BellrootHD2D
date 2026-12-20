@@ -32,6 +32,27 @@ static func merchant_near(game:Node)->bool:
 	var group:Node3D=game.world.region_stream.live.willowmere.root
 	var vendor:=group.get_node_or_null("reedtraveller") as Node3D
 	return is_instance_valid(vendor) and vendor.global_position.distance_to(game.player.global_position)<1.8
+const TALK:={
+	"moss_kettle":["Moss - Kettle-keeper","Sit, sit. The kettle is not ready, and neither are you. Nobody here minds the waiting. It is half the tea.","The kettle is singing. Drink slowly; the fen will still be here when the cup is empty."],
+	"pebble_hatchling":["Pebble - Hatchling","The owls bring us letters every tide. Who do the frogs get letters from?","I asked Moss how old the fen is. She said it is older than her and she is very old."],
+	"turtle_bracken":["Bracken - Market Memory","We tell the owls everything. Do they tell you anything?","I remember every trade in this market. I have never been asked about the trades I did not make."],
+	"turtle_talla":["Cowrie - Shellwright","A shell is patient. It builds one ring at a time and never apologises for how long that takes.","Mind the small shells on the bench; the hatchling collects them."]
+}
+static func talker_near(game:Node)->String:
+	if not reedgate_holds(game.player.global_position) or not game.world.region_stream.live.has("willowmere"):
+		return ""
+	var group:Node3D=game.world.region_stream.live.willowmere.root
+	for id in TALK:
+		var n:=group.get_node_or_null(id) as Node3D
+		if is_instance_valid(n) and n.global_position.distance_to(game.player.global_position)<1.8:
+			return id
+	return ""
+static func talk(game:Node,id:String)->void:
+	var key:="willow_talk_"+id
+	var second:bool=key in game.flags.chests
+	if not second:
+		game.flags.chests.append(key)
+	game.hud.show_dialog(TALK[id][0],TALK[id][2] if second else TALK[id][1])
 static func refresh_festival(game:Node)->void:
 	if not game.world.region_stream.live.has("willowmere"):
 		return
@@ -76,6 +97,8 @@ static func prompt(game: Node) -> String:
 			return "[E]  Lantern Vigil"
 		if merchant_near(game):
 			return "[E]  Browse travelling merchant"
+		if talker_near(game)!="":
+			return "[E]  Talk"
 		for id in SITES:
 			if p.distance_to(CENTRE+SITES[id].at)<1.8:
 				return "[E]  Read "+SITES[id].name
@@ -119,6 +142,10 @@ static func interact(game: Node) -> bool:
 	if merchant_near(game):
 		game.hud.windows.open("willow_shop")
 		return true
+	var talker:=talker_near(game)
+	if talker!="":
+		talk(game,talker)
+		return true
 	for id in SITES:
 		if p.distance_to(CENTRE+SITES[id].at)<1.8:
 			if not id in game.flags.inspected_sites:
@@ -154,7 +181,10 @@ static func _resident(world: Node, id: String, pos: Vector3, name: String, node_
 	label.text=name
 	label.font=preload("res://art/fonts/Briarhand-Bold.ttf")
 	label.font_size=32
-	label.pixel_size=.008
+	label.pixel_size=.0055
+	label.outline_size=8
+	label.visibility_range_end=9.0
+	label.visibility_range_end_margin=3.0
 	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	label.position=Vector3(0,2.1,0)
 	sprite.add_child(label)
@@ -275,8 +305,12 @@ static func build(world: Node) -> void:
 	_garden_instances(world)
 	preload("res://scripts/willowmere_swamp.gd").decorate(world as Node3D,"reedgate",Lite.on())
 	preload("res://scripts/regional_civic_dressing.gd").decorate(world as Node3D,"willowmere",Lite.on())
+	preload("res://scripts/willowmere_storybook.gd").decorate(world,Lite.on())
+	preload("res://scripts/willowmere_props.gd").decorate(world,Lite.on())
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-13.2,0,3.2),"Bracken - Market Memory","",[CENTRE+Vector3(-13.2,0,3.2),CENTRE+Vector3(-11.7,0,3.2)])
-	_resident(world,"turtle_talla",CENTRE+Vector3(.9,0,-12.9),"Talla - Shellwright","",[CENTRE+Vector3(.9,0,-12.9),CENTRE+Vector3(2.4,0,-12.9)])
+	_resident(world,"turtle_talla",CENTRE+Vector3(.9,0,-12.9),"Cowrie - Shellwright","",[CENTRE+Vector3(.9,0,-12.9),CENTRE+Vector3(2.4,0,-12.9)])
+	_resident(world,"turtle_bracken",CENTRE+Vector3(-3.2,0,12.6),"Moss - Kettle-keeper","moss_kettle",[CENTRE+Vector3(-3.2,0,12.6),CENTRE+Vector3(-3.2,0,13.4)])
+	_resident(world,"turtle_talla",CENTRE+Vector3(-9.6,0,6.4),"Pebble - Hatchling","pebble_hatchling",[CENTRE+Vector3(-9.6,0,6.4),CENTRE+Vector3(-7.0,0,6.4),CENTRE+Vector3(-7.0,0,8.6),CENTRE+Vector3(-9.6,0,8.6)])
 	_resident(world,"owl_archivist",CENTRE+Vector3(13.2,0,3.2),"Archivist - Conservatory Record","",[CENTRE+Vector3(13.2,0,3.2),CENTRE+Vector3(11.7,0,3.2)])
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-5,0,9.5),"Reedtraveller - provisions","reedtraveller",[CENTRE+Vector3(-5,0,9.5),CENTRE+Vector3(-2,0,9.5),CENTRE+Vector3(-2,0,12.0),CENTRE+Vector3(-5,0,12.0)])
 	_vigil(world,mats)

@@ -74,6 +74,7 @@ var light_scale := 1.0
 const D_DOOR := Vector3(5.2, 0, 4.2)
 const CAM_OFFSET := Vector3(0, 9.5, 17.0)
 
+var warmup: Node = null
 func _ready() -> void:
 	var campaign=preload("res://scripts/underroot/campaign_profile.gd")
 	var campaign_args:=OS.get_cmdline_user_args()
@@ -107,6 +108,7 @@ func _ready() -> void:
 	preload("res://scripts/cloudgrove.gd")._landmark_label(self,Vector3(-8,1.8,1.2),"Willowmere ferry")
 	startup_stages["village"]=Time.get_ticks_usec()-startup_at
 	preload("res://scripts/chimecross_walls.gd").build(self)
+	preload("res://scripts/chapter_one.gd").build(self)
 	_regions()
 	startup_stages["regions"]=Time.get_ticks_usec()-startup_at
 	RegionVistas.build(self, Lite.on())
@@ -181,6 +183,11 @@ func _ready() -> void:
 	arrival = Arrival.new()
 	add_child(arrival)
 	arrival.setup(self, game)
+	var Warm=preload("res://scripts/warmup.gd")
+	if Warm.wanted(OS.get_cmdline_user_args()):
+		warmup = Warm.new()
+		add_child(warmup)
+		warmup.start(self)
 	player.set_physics_process(true)
 	if "--preview-level50" in args and not playtest_root.is_empty() and not game.has_save():
 		game.new_game("bellstaff")

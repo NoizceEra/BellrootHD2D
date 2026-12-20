@@ -198,6 +198,125 @@ Owner clarification: the Great Plains is the FINAL main-story chapter of the Wor
 ## 2026-12-12 — World Tree Saga first, Great Plains depth
 Owner directs successive chapter-finishing waves of comparable depth to Underroot, before new Outer Realms work. Preserve all existing expansion prototypes. Prioritize original story, fox culture, Great Plains gameplay, finale, whole-saga balance and stabilization; use C01–C06 only. No new Outer Realms content or premature production acceptance.
 
+## 2026-12-16 — Story and production direction (owner)
+- Sedge, Elder Wren's lost road partner, stays as the thread through the saga. Individual scenes are still drafts.
+- Several forces are at work: nature, cosmic, individual, and organisations or species. There are factions and villains inside the World Tree, and others outside it that its people do not know about. Named factions and villains are not yet approved.
+- Underroot and the Great Plains should open to web players as the next major goal. This is not a release authorisation.
+- Too much stacked decoration is a concern. Turn built-up model assemblies into lightweight single assets that look the same, instead of adding more on top.
+- Tone: light, cozy, storybook and fun; warm and enjoyable throughout.
+
+## 2026-12-16 — The heart of the story (owner)
+Recorded in story bible section 1b: frogs sheltered in a beautiful enclosure; the chain of whispers from frogs to turtles to owls and rats to salamanders to foxes; the energy that feeds the World Tree as an unresolved mystery; robots from a long-gone civilisation; multi-species cabals and factions within species; one companion per species with its own class, joining after its story, carefully balanced; the prologue and five chapters must be polished before expanding beyond the Great Plains.
+
+## 2026-12-16 — Party size, Chorlings and the owls (owner)
+- Limit the party to two (recorded as the hero plus one companion). Not yet changed in the game.
+- Chorlings are to have a much more prominent role in the story.
+- Cloudgrove is where the owls reside. They communicate with the turtles, know of the World Tree and the Great Plains, and know the foxes.
+
+## 2026-12-16 — Cabals chosen (owner)
+Keep the Quiet Chorus, the Hollow Hand and the Court of Listeners. Magpie Company and Plumb Line are set aside. Leader names and details are drafts.
+
+## 2026-12-16 Sedge name clash
+- Owner: rename the Cloudgrove netmender. Display name is now Tassel (items.gd; id sedge and quest cg_seed unchanged). Wren partner stays Sedge. Oldroot wayside keeper also renamed to Burdock.
+
+## 2026-12-16 Willowmere design wave
+- Region design drafted in docs/story/WILLOWMERE_DESIGN.md (all PROPOSED). Questions for owner in its section 7.
+
+## 2026-12-16 Willowmere questionnaire round 1
+- Rename Willowmere Talla -> Cowrie (done). Keep Cantor Lull. Approve Moss (kettle-keeper) and Pebble (hatchling): placed as residents in willowmere.gd. Tide-letter system skipped for now.
+- Round 2: walk or ferry in; kettle optional; turtles very long-lived; Orra defensive reed-wall kit. Moss/Pebble/Bracken/Cowrie now speak (willowmere.gd TALK table).
+- Round 3: Quiet Chorus scene (no choice), Lilychime memory hazy, ending = bottle at Pell pier; bake Lilygate Row cottages as the pilot. Built: willowmere_story.gd. Orra join and bake still to do.
+- Round 4: party cap = one companion + the walking Chorling (Chorling not in the slot). Frogs to be replaced by species companions as built. Data.PARTY_SIZE=1; old saves load with extras waiting; Wren line says "a companion".
+- Round 5: Orra kit and numbers drafted in COMPANIONS.md (ward = new kind, separate Data.COMPANIONS table, do not add to CLASSES). Frogs retire once all five species companions exist. Orra build = checklist C03.9.
+- Round 6 (Chapter 0): Wren recognises the seal; prologue = skippable storybook pages (built, prologue_book.gd); calling chosen at end of prologue; Drizzlet joins on the dewberry (copy built; walking-from-start not yet).
+- Round 7: Drizzlet walks with the new hero from the start (new_game sets companion). Chapter I opens with free exploring; Wren calls once after 60 s unless already talked to. Prologue pages to be rebuilt in papercraft (storybook pop-up look, game assets in paper).
+
+## 2026-12-16 Prologue art and voice
+- Owner: the prologue must read as a real story-time book and open with "Once upon a time...". Page 1 is now titled "Once upon a time" and narrated in storybook voice ("One morning...", "Just then...", "And so our story begins").
+- Owner: pages use papercraft pop-up scenes with paper versions of the game's characters (frogs, Wren, Bracken, a Chorling) in cozy Chimecross settings. Six renders in art/prologue/page_1..6.jpg, made with the papercraft skill (three.js, rendered with capture.py); the scene source lives at D:\ai-studio\bellroot-work\prologue-papercraft\templates\popup-3d\scene.js (?page=1..6). The book shows the picture full-bleed with a parchment text panel.
+
+## 2026-12-16 Chapter I questionnaire (round 8)
+- Hedge gap (I-06): a look-through peek spot. A visible gap in the hedge with a viewpoint showing a glimpse beyond. No leaving yet; nobody explains it.
+- Tansy's crooked Rain Bell (I-04): its own slightly crooked ring, reused in the rain-return scene and later in Chimecross. Not a game-wide motif.
+- Wren's drawer choice (I-10): saved as a flag; Wren and Sedge's later scenes each add one line that remembers it. Nothing branches.
+- Drizzlet Chapter I beats: owner skipped the question (no beats chosen). Not built; ask again later.
+- Status: all four are decisions only. None is built yet.
+
+## 2026-12-17 Chapter I built; picture book system
+- Owner: build the Chapter I items and carry players between chapters with a 3D papercraft picture book (pop-up animation, narration, key scenes).
+- Built: `storybook.gd` (reusable book: stop-motion pop-up rise from a 30-frame flipbook sheet, springing parchment panel, typewriter narration, tap-to-finish, optional end choices, always skippable), `story_pages.gd` (six Chapter I interludes, each shown once, remembered as `story_<id>` in flags.chests): the stopped wheel (first Wren talk), a crooked bell (Rain Bell crafted), the rain returns (Warden defeated), a gap in the hedge, Wren's drawer (with the three-way answer), and a light across the water.
+- Built: `chapter_one.gd`: the look-through hedge gap (north wall, appears once the rain has returned; "[E] Look through the gap"), Wren's drawer choice saved as `wren_drawer_walk|sorry|sit` with one remembering line from Wren, the crooked Rain Bell sound (`rain_bell`, played when crafted and when the rain returns).
+- Page art: 12 papercraft renders (6 prologue, 6 Chapter I) from D:\ai-studio\bellroot-work\prologue-papercraft (scene.js, ?page=1..12). Theora video was tried and dropped (ffmpeg's encoder wrote broken streams); flipbook sheets are used instead.
+- Not done: Sedge's later scene does not exist yet, so only Wren echoes the drawer answer. Narration is on-screen text only; spoken narration is not built (needs an owner decision on a voice).
+
+## 2026-12-17 Narration, ambience and polish pass (owner: "use ElevenLabs for a soft smooth voice"; polish = labels, first-visit freeze, full Chapter I playthrough, phone test; populated, decorated places; ambience for everything)
+- Voice: ElevenLabs `eleven_v4`, voice "Mira" (gentle British storyteller), 14 takes (6 prologue pages, 8 Chapter I pages), about $0.35 in total. Stored as mono ogg in `art/narration/` (1.8 MB); mp3 originals kept outside the repo in `D:\ai-studio\bellroot-work\narration-src`. The book plays each page's voice as the panel rises and paces the typewriter to it. Story text was sent to ElevenLabs on the owner's explicit instruction; no personal data was included.
+- Ambience: five generated looping beds (garden, forge, rain, hush, dusk) under the picture book, quiet (-17 dB), assigned per page. Region ambience for the game world already existed (30+ beds).
+- Label clutter: villager name tags only show within 9 m and fade over the last 3 m (quest markers within 16 m); name font 42 to 32; Chimecross gate badge and all Cloudgrove/Lebellia/Willowmere landmark labels shrunk and range-limited; Chorling plates 25 m to 11 m.
+- Not done / needs a device: C04.3 first-visit shader freeze (cannot be reproduced without Windows Chromium on the owner's hardware; the fix is an in-engine warm-up with honest progress), C04.5 phone pass (needs a real Android and iPhone).
+
+## 2026-12-17 Shader warm-up screen and Willowmere polish (owner: build the warm-up blind; tour, decorate and populate the areas that lead to the next chapter)
+- Warm-up (`scripts/warmup.gd`, started from `main.gd`): a storybook loading card with an honest progress bar. It shows one representative of every distinct mesh+material, sprite, label and particle (498 in Chimecross) in front of the camera, a few per frame, shrinking to one when a frame is slow, capped at 45 s. Skipped in headless/QA unless `--force-warmup`; `--no-warmup` disables it. Built BLIND: on this machine it takes 4.3 s; whether it removes the 90 s first-visit freeze on Windows Chromium (C04.3) is UNVERIFIED and needs a first-visit timing on the owner's hardware.
+- Willowmere (Chapter II-A): lighter, warmer fog look (still thicker than Fogwood, so the fog test and mechanic hold); `willowmere_storybook.gd` adds pastel wildflower drifts, toadstools and paper-lantern posts along the inner edges (4 MultiMeshes, no colliders, no lights); resident name tags smaller and range-limited.
+- Not toured: Cloudgrove (Chapter II-B) and the routes between.
+
+## 2026-12-17 Blender-built Willowmere props (owner: use Blender to generate the assets and populate the maps)
+- Blender MCP was not connected, so the props were built headless: `python tools/run_blender.py tools/build_willowmere_props.py -- <repo> <repo>/art/willowmere_props` (Blender 5.2.1). Eight baked single-mesh props, 264-1324 triangles, 290 KB total: reed clump, toadstools, glowing mushroom lamp, skiff, net rack, barrels, flower tub, shell chime. `scripts/willowmere_props.gd` places 38 (32 in Lite) in the inner edge bands, with small colliders only on the solid pieces; `tools/willowmere_props_smoke.gd` checks loading and bounds.
+- Willowmere only so far. Cloudgrove (Chapter II-B) and the routes between are not yet populated.
+
+## 2026-12-17 Cloudgrove props, local ambience, brighter Willowmere, landings (follow-up to the Blender pass)
+- Cloudgrove (Chapter II-B): `tools/build_cloudgrove_props.py` builds nine sky-garden props (puff bush, planter, windmill, wind spinner, bunting, kite stand, cloud lantern, picnic, seed pods; 148-472 tris, 300 KB). `scripts/cloudgrove_props.gd` places 54 (47 in Lite) on the landing, market, wind garden, palace court and Netters' Rest, scaled 1.3x, as a final Cloudgrove build step. Windmills and planters have small colliders.
+- Local ambience: `scripts/prop_sound.gd` attaches quiet positional loops (chimes, crickets, windmill creak; `art/ambience/props_*_loop.ogg`, 215 KB, numpy-made) to chime/lamp/windmill props, max 8 voices a zone, skipped in headless/QA. NEVER HEARD by the author: levels (-17 to -20 dB) are a guess; needs an ear.
+- Willowmere fog look made warmer and brighter (ambient 1.28, sun 1.0); density stays 0.047 so it is still thicker than Fogwood and the swamp smoke test holds. Willowmere arrival landing dressed (8 more props, 46 total).
+- The Chimecross ferry "quay" is just a label in the dense village centre (no water), so it was left alone.
+
+## 2026-12-17 Cloudgrove majesty pass: islands in the branches (owner: populate the other islands, make it organic and majestic)
+- Kept the walkable rectangles (collision, quests and streaming depend on them) and made the SILHOUETTE organic instead: `cloudgrove_canopy.gd` adds, all visual-only and batched into 16 MultiMeshes (874 instances; 606 in Lite): grass-and-rock edge lobes breaking every straight edge, vines over the lips, crystal clusters on corners, canopy foliage peeking over rims, 30 giant bark limbs plus foliage masses in the empty band under the islands (y -13..-6.5, above the cloud sea at -16), floating islets with small trees, paper sky-lanterns, and soft additive god rays on nine grand islands (skipped in Lite).
+- Blender kits: `tools/build_cloudgrove_canopy.py` (7 props) and `tools/build_cloudgrove_yards.py` (9 props: topiary, armillary, scroll stand, obelisk, sundial, star arch, royal banner, brazier, mooring post). Yards: scholar district (8 islands) cycles armillary/sundial/obelisk sets; Royal Aerie gets banners, braziers and star arches; Harbor mooring posts and braziers; Hanging Gardens topiary and arches; corners get puff bushes/seed pods. Slots skip bridge rects.
+- Not changed: island footprints. A genuinely re-shaped, non-rectangular walkable map would need collision, bridge and region-streaming changes; propose separately if wanted.
+- Looks only checked from the game camera at ground level; not seen from below or at far zoom. Lantern and god-ray strength are taste calls.
+
+## 2026-12-17 Cloudgrove reshape: real floating-island silhouettes (owner: "yes I want a real reshape")
+- New `cloudgrove_shape.gd` turns the authored rectangles into organic land WITHOUT moving anything placed on them: rounded corners (radius 4-7 cells, capped at 40% of the island) and shallow edge bays are cut away; extra land grows outward from open sides (noise + round bumps, always >=3.4 cells from every other island, kept only if connected). Result: 721 cells cut, 3474 added.
+- That cell set drives everything: `walkable()` (carved cells are not land; added cells are), `rects()` (now greedy rectangles of the real land, 811 of them, plus bridges), rail colliders, minimap and tests all see the same shape. One smooth ground mesh per island (grass top, earth skirt) replaces the boxes; the cloud rim, canopy lobes, vines, crystals and islets now follow each island's outline.
+- Removed: the box-shaped Citadel cliff foundations and old cone rocks under islands (they would poke out past rounded corners). Replaced by "roots": stalactite cones batched in one MultiMesh, taller toward each island's middle.
+- Ornamental gold rail posts are skipped on soft (carved/added) edges; the invisible edge colliders remain.
+- Not done: moving islands apart. Island centres, bridges and building positions are unchanged, so from far away the district still reads as a connected, lumpy grid with cloud gaps. Spreading clusters out is a layout change (quests, NPC positions, camera tours) to propose separately.
+- Verified: selftest 0 failures, shape/canopy/props smokes green, far-zoom and game-camera tours viewed. Not verified: performance on web (outline loops are built once at load, walkable() now does a dictionary lookup per call), phone view.
+
+## 2026-12-17 Cloudgrove: solid baked buildings, wider gaps (owner: spread clusters apart; buildings should look like models, bake and reimport lighter)
+- Buildings: `tools/build_cloudgrove_buildings.py` builds every house footprint (17) and tower height (3) used by `cloudgrove.gd` as ONE vertex-coloured mesh at its exact size: plinth, corner pilasters, cornice, framed windows on all four sides, arched door with steps and lanterns, hipped roof with eaves and shingle courses; grand halls get a columned portico and pediment; small homes a chimney and flower box; towers a corbelled gallery, merlons, conical roof and pennant. Snapshots rendered in Blender and checked, then baked to `art/cloudgrove_buildings/` (20 models, 26,450 triangles total, max 2,256, 2.5 MB). `_house`/`_tower` load them and keep the old procedural fallback; the loose door/window boxes that were stacked on the old scaled prop are gone.
+- Not rebuilt: Royal Aerie, the Silkwind/Lapis-Hearth-style homes and the festival stage use their own separate art kits and still look flatter.
+- Spreading: islands were NOT physically moved. Cloudgrove coordinates are hardcoded in ~15 modules plus game/interiors/items/zones, so relocating clusters would mean editing hundreds of values and re-verifying every quest, NPC and tour. Instead `cloudgrove_shape.gd` now cuts bays up to 4 cells deep wherever no scenery stands, using `data/cloudgrove_occupied.json` (dumped by `tools/cloudgrove_occupied_dump.gd`; re-run it after moving scenery). 420 cells cut. Gaps widen only modestly because lamp posts and edge props line most island rims.
+- Real spreading is available as its own job: move perimeter props inward (or retire them), then widen the bays; or do the full coordinate relocation with a mapping table and test pass.
+
+## 2026-12-17 Cloudgrove: rim props move inward, cuts widened (owner: "Move the rim props inward and widen the cuts")
+- The occupied-cell map (`data/cloudgrove_occupied.json`) now protects only FIXED structures (footprint > 2.6 or taller than 3.4); small low props are "movable". Every authored NPC and dungeon door also protects a 2-cell ring so people keep their footing.
+- Cuts are deeper: corner rounding 4.5-8 cells (<= 44% of the island), bays up to 5.2 cells where nothing fixed stands; 777 cells cut (was 420). Bridge mouths keep land (3.4-cell apron).
+- New final build step `cloudgrove_shape.relocate()` slides every small prop that ends up on a cut cell inward to the nearest land (lamp posts, bushes, trees, planters). Their invisible colliders are not moved (they sit over empty air, harmless).
+- Still not moved: island centres and buildings (coordinates are hardcoded in ~15 modules plus game/interiors/items/zones). Moved props can bunch along the new rim; looks fine from the game camera.
+- Verified: selftest 0 failures, shape/canopy/props/buildings smokes green, far-zoom and game-camera tours viewed.
+
+## 2026-12-17 Cloudgrove batching and web measurement (owner: "Do 1 and 2, then measure on hardware")
+- Item 1 (rebuild flat buildings): checked the Royal Aerie, residential homes and festival stage in game-camera tours; they are already single baked Blender meshes (own art kits) and read as solid buildings. Nothing to rebuild.
+- Item 2 (bake clutter): new final build step `cloudgrove_batch.gd` folds loose static primitive meshes (untagged, unscripted, no children, non-shader) into one mesh per material per 40 m chunk: 900 -> 549 meshes, 210 -> 55 materials, academy draw calls 311 -> 120. The 5,494 rim puffs (120 tris each, 659k tris) were the real cost after the reshape: now 3,461 at 80 tris (277k); frame primitives 900k -> 514k.
+- Web measurement (Intel UHD 630, Chromium): the picture-book jpgs were importing LOSSLESS (4-5 MB each); set them to lossy WebP 0.78, so index.pck is 92 MB instead of 148 MB (live main is 78 MB, +14 MB is the new art). Their .import files are now committed.
+- The story branch was 3 commits behind main and lacked 6f570df (one sun shadow pass on web): its web build ran the title scene at about 2x the frame time of main. Merged origin/main into the branch; in the same harness the title scene is now equal to main (133 ms vs 133 ms headless; startup 173 s vs 179 s headless, which is far slower than a real window).
+- Not measured: Cloudgrove itself in the browser (no teleport hook; needs a crafted save), phone, sound levels.
+
+## 2026-12-17 Story questionnaire rounds 9-16 (owner), Chapter I's end to the finale
+All are decisions only; none is built yet. Details land in story/BEATS_II_V.md ("Owner decisions, rounds 9-16").
+- Round 9. Inciting event: a turtle hatchling is lost in Chimecross (Pebble is the natural fit). Returning it is the first kindness across the wall. The Quiet Chorus hides the owls' secrets (Cantor Lull's choir is a way to move news unheard). Orra is Pebble's grandparent. The owls' confession: they believed they were protecting the frogs AND some were ordered to keep silent by the Court of Listeners.
+- Round 10. The Hollow Hand wants the old machines for itself (a salamander and rat network that would control the Tree's energy). The Court of Listeners is cross-species: foxes in the Plains already work with the owls and trade what they hear. Chorling moments: one big marquee moment per chapter plus small hums between. Rook is both a young apprentice archivist and a thief going straight.
+- Round 11. The Lebellia hearing is a cosmetic echo only (Talla's last scene, a few lines, one epilogue card). UNAA-XII is gentle, precise and endlessly curious. Sedge ends alive: his lantern lit at the waystation, gone further east, Wren lights a second lantern. Marl is a warm refuge-keeper who keeps your hands warm AND a cheerful Makers-school engineer.
+- Round 12. Finale is a big sky-bridge chase and defence (see round 15 for what it is). Rowan is a scout, Sedge's apprentice and a friendly Court-linked fox, and guards the hero on their adventures instead of bringing them home. The ending is a hopeful horizon: the Chorlings carry the road-home promise back as lights while far lights glow beyond; nothing explained. Companions swap freely at any inn or lantern.
+- Round 13. Chorlings are NOT just Drizzlet: the hero changes Chorlings as the game goes on, each with its own personality but the same purpose. Each cabal has one friendly rival met 2-3 times who becomes an ally at the end. Wren sends gifts and advice between chapters. Six narrated picture-book pages per chapter for II-V (about 30 pages).
+- Round 14. A Chorling's consistent purpose is all three: it hears a thing and shows it on the map, has a small cooldown field ability, and comments as a guide. Each chapter's Chorling joins in its chapter; earlier ones can be swapped in at any lantern. The hero is mostly silent; choices and a few key lines show who they are. Wren's letters appear in the mailbox of any inn.
+- Round 15. The Silence stays as the spine (one closed road per chapter), some closures are cabal-made and some are not, and the overall cause is never explained. The Unison is folded into Steward Talla's petition only. Finale: you come out of Underroot into the open Great Plains and want to explore; the player crosses a long bridge while defending it in waves with Chorlings and companions, and the bridge is what lets you see lands beyond the Plains: other trees and other floating realms. The title stays "Bellroot: A Bellkeeper's Tale".
+- Round 16. The sky-bridge is ancient technology that wakes up (origin unanswered). Endgame: free roam with the bridge open, other realms visible, Outer Mastery continues. Witness regions: optional with one Chorling moment and one memory each, never gating, and some may be folded into the main chapters. The Cloudgrove owl companion is a young wayfinder who wants to see the world below (name not yet chosen).
+- Tension to reconcile when writing: the finale chase and defence needs the cabal rivals to be allies by then (round 13), and the Court is both the owl council and linked to the foxes, so Rowan's loyalties must stay honest and friendly. The Silence note combines "yes, cabal-made, mysterious" without a single answer.
+- Still open: the owl wayfinder's name; Chapter II-B stakes scene (the stuck skyway crews); Drizzlet's farewell or whether it stays on; the exact marquee Chorling moment per chapter and which Chorling leads each chapter; hero first-person letter shape; what the cosmetic echoes are.
+
 ## 2026-12-20 — Story bible section 11 owner answers (all 10)
 Logline: a frog joining other species to maintain balance inside the
 World Tree — and beyond. Opposition: multiple factions keeping people
@@ -212,3 +331,9 @@ branches, roots, kingdoms). Travelling treehouse: build someday.
 Unmerged lore branches merge into canon. 52 Lebellia lines to be
 integrated without overlap. Title Bellroot final; ages Sprout /
 Snowcap / Rainpool / Bellring; just "the Great Tree".
+
+## 2026-12-20 Reconciling two owner-authorized story tracks (merge of the story branch with main)
+The owner confirmed that both tracks are theirs: the Muse agents' contributions on main, and the questionnaire rounds 9-16 on the story branch. Where they differ, both are kept until the owner picks:
+- **Sedge's ending.** Main (section 11 answers): Wren and Sedge reunite in the finale. Rounds 9-16 (round 11): Sedge is alive, his lantern is lit at the waystation and he has gone further east; the hero does not meet him, Wren lights a second lantern. One-line fix once chosen: BEATS_II_V.md section V and the Epilogue.
+- **The Bell.** Main's section 11 answer describes the Bell (technological and biological). The story bible's earlier standing rule left the Bell's nature open. Treated as the newer owner decision unless the owner says otherwise.
+- Party and companion code on main (frogs retire on load, party size 1) replaced the branch's version of the same change.

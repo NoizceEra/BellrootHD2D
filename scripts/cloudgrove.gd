@@ -106,15 +106,18 @@ static func landing() -> Vector3:
 	return CENTRE + Vector3(0, 0, 15)
 
 static func rects() -> Array:
-	return (ISLES + WILDS + BRIDGES).map(func(r): return Rect2(r.position + Vector2(CENTRE.x, CENTRE.z), r.size))
+	return (BRIDGES + load("res://scripts/cloudgrove_shape.gd").land_rects()).map(func(r): return Rect2(r.position + Vector2(CENTRE.x, CENTRE.z), r.size))
 
 static func walkable(x: float, z: float) -> bool:
 	var local := Vector2(x - CENTRE.x, z - CENTRE.z)
+	var shape = load("res://scripts/cloudgrove_shape.gd")
+	if shape.is_carved(local):
+		return false
 	for islands in [ISLES, WILDS, BRIDGES]:
 		for area: Rect2 in islands:
 			if area.has_point(local):
 				return true
-	return false
+	return shape.has_extra(local)
 
 static func build(world: Node) -> void:
 	for step in build_steps(world):
@@ -137,15 +140,19 @@ static func build_steps(world: Node) -> Array[Callable]:
 		for index in ISLES.size():
 			var r:Rect2=ISLES[index]
 			var mid: Vector2 = r.get_center()
-			world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), grass)
-			if Citadel.foundation(world as Node3D,CENTRE,r,index)==null:
-				var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
-				rock.scale = Vector3(r.size.x*.9, 1.0, r.size.y*.9)
+			var land = load("res://scripts/cloudgrove_shape.gd").ground(world, index, CENTRE, grass, m.stone)
+			if land == null:
+				world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), grass)
+
+		load("res://scripts/cloudgrove_shape.gd").roots(world, CENTRE, m.stone)
 		var wild: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("6c8aa8"), "", 34))
 		var verge: Material = world._mat(preload("res://scripts/pixel.gd").noise_tex(Color("7386b4"), "", 43))
-		for r in WILDS:
+		for wi in WILDS.size():
+			var r: Rect2 = WILDS[wi]
 			var mid: Vector2 = r.get_center()
-			world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), verge if r == FRONTIER else wild)
+			var wmat: Material = verge if r == FRONTIER else wild
+			if load("res://scripts/cloudgrove_shape.gd").ground(world, ISLES.size() + wi, CENTRE, wmat, m.stone) == null:
+				world._box(at.call(mid.x, -0.5, mid.y), Vector3(r.size.x, 1.0, r.size.y), wmat)
 			var rock: MeshInstance3D = world._cyl(at.call(mid.x, -4.0, mid.y), 0.72, 0.1, 6.0, m.stone, 9)
 			rock.scale = Vector3(r.size.x * 0.9, 1.0, r.size.y * 0.9)
 		for p in [Vector2(-36, -23), Vector2(-17, -33), Vector2(-28, -41), Vector2(37, -22), Vector2(17, -33), Vector2(24, -41), Vector2(-17, -23), Vector2(37, -40)]:
@@ -405,6 +412,16 @@ static func build_steps(world: Node) -> Array[Callable]:
 		preload("res://scripts/cloudgrove_residential_art.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
 		_landmark_label(world,homes.BASE+Vector3(0,3.2,3.7),"Silkwind Row")
 	)
+	steps.append(func():
+		preload("res://scripts/cloudgrove_props.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
+		load("res://scripts/cloudgrove_canopy.gd").decorate(world as Node3D,preload("res://scripts/lite.gd").on())
+	)
+	steps.append(func():
+		load("res://scripts/cloudgrove_shape.gd").relocate(world, CENTRE)
+	)
+	steps.append(func():
+		load("res://scripts/cloudgrove_batch.gd").batch(world as Node3D, CENTRE)
+	)
 	return steps
 
 ## Two open-air civic places, deliberately outside the contested royal court.
@@ -539,8 +556,11 @@ static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 	sign.font = preload("res://art/fonts/Briarhand-Bold.ttf")
 	sign.text = words
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sign.font_size = 36
-	sign.pixel_size = 0.01
+	sign.font_size = 30
+	sign.pixel_size = 0.0058
+	sign.outline_size = 10
+	sign.visibility_range_end = 14.0
+	sign.visibility_range_end_margin = 3.0
 	sign.position = pos
 	sign.modulate = Color("fbf1d5")
 	sign.visibility_range_end = 58.0
@@ -551,30 +571,28 @@ static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 static func _rim(world: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 909
-	var step := 2 if preload("res://scripts/lite.gd").on() else 1
+	var step := 2.6 if preload("res://scripts/lite.gd").on() else 1.6
 	var spots: Array = []
-	for local in ISLES + WILDS:
-		var r := Rect2(local.position + Vector2(CENTRE.x, CENTRE.z), local.size)
-		var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-		for side in 4:
-			var from: Vector2 = corners[side]
-			var along: Vector2 = corners[(side + 1) % 4] - from
-			var out := Vector2(along.y, -along.x).normalized()
-			for i in range(0, int(along.length()) + 1, step):
-				for layer in 2:
-					var size := rng.randf_range(0.7, 1.15) * (1.0 if layer == 0 else 1.4) * (1.2 if step == 2 else 1.0)
-					var p: Vector2 = from + along.normalized() * (i + rng.randf_range(-0.3, 0.3)) + out * (size * 0.75 + layer * 0.9)
-					if preload("res://scripts/cloudfall_gardens.gd").rim_gap(p,CENTRE,step==2):
-						continue
-					# never over ground someone can stand on
-					if walkable(p.x, p.y) or walkable(p.x - out.x * size, p.y - out.y * size) and not r.grow(0.1).has_point(p - out * size):
-						continue
-					spots.append(Transform3D(Basis().scaled(Vector3(size, size * 0.55, size)), Vector3(p.x, -0.8 - layer * 0.6 + rng.randf_range(-0.15, 0.15), p.y)))
+	var shape = load("res://scripts/cloudgrove_shape.gd")
+	var count := ISLES.size() + WILDS.size()
+	for index in count:
+		for smp in shape.samples(index, step, rng):
+			var p0: Vector2 = smp[0] + Vector2(CENTRE.x, CENTRE.z)
+			var out: Vector2 = smp[1]
+			for layer in 2:
+				var size := rng.randf_range(0.7, 1.15) * (1.0 if layer == 0 else 1.4) * (1.25 if step > 2.0 else 1.1)
+				var p: Vector2 = p0 + out * (size * 0.75 + layer * 0.9)
+				if preload("res://scripts/cloudfall_gardens.gd").rim_gap(p,CENTRE,step>2.0):
+					continue
+				# never over ground someone can stand on
+				if walkable(p.x, p.y):
+					continue
+				spots.append(Transform3D(Basis().scaled(Vector3(size, size * 0.55, size)), Vector3(p.x, -0.8 - layer * 0.6 + rng.randf_range(-0.15, 0.15), p.y)))
 	var ball := SphereMesh.new()
 	ball.radius = 1.0
 	ball.height = 2.0
-	ball.radial_segments = 10
-	ball.rings = 5
+	ball.radial_segments = 8
+	ball.rings = 4
 	var soft := StandardMaterial3D.new()
 	soft.albedo_color = Color("f4f6ff")
 	soft.emission_enabled = true
@@ -662,7 +680,7 @@ static func _rails(world: Node, gold: Material) -> void:
 				if not runs.has(line):
 					runs[line] = []
 				runs[line].append(iz if dir.x != 0.0 else ix)
-				if (ix + iz) % 2 == 0:
+				if (ix + iz) % 2 == 0 and not load("res://scripts/cloudgrove_shape.gd").shaped(c - Vector2(CENTRE.x, CENTRE.z)):
 					var at: Vector2 = c + dir * 0.45
 					posts.append(Vector3(at.x, 0.35, at.y))
 	for line: Vector2i in runs:
@@ -747,9 +765,16 @@ static func _frontier(world: Node, gold: Material) -> void:
 	sign.modulate = Color("c4d7ff")
 	world.add_child(sign)
 
+## Solid baked buildings (tools/build_cloudgrove_buildings.py): one mesh per footprint, door/windows/roof all in the model.
+static func _f1(v: float) -> String:
+	return ("%.1f" % v).replace(".", "p")
+
 static func _house(world: Node, pos: Vector3, w: float, d: float, h: float, wall: Material, roof: Material, gold: Material) -> void:
-	var authored:=Celestial.prop(world as Node3D,"house",pos,Vector3(w,h,d))
+	var id := "bld_house_%s_%s_%s_%s" % [_f1(w), _f1(d), _f1(h), "p" if wall == world.mats.plaster else "c"]
 	world._collider(pos + Vector3(0, 1, 0), Vector3(w, 2, d))
+	if preload("res://scripts/lebellia_environment.gd").prop(world as Node3D, id, pos, 1.0, 0.0, "cloudgrove_buildings") != null:
+		return
+	var authored:=Celestial.prop(world as Node3D,"house",pos,Vector3(w,h,d))
 	if authored==null:
 		world._box(pos + Vector3(0, h / 2.0, 0), Vector3(w, h, d), wall)
 		var prism := PrismMesh.new()
@@ -761,12 +786,14 @@ static func _house(world: Node, pos: Vector3, w: float, d: float, h: float, wall
 		world._box(pos + Vector3(side * w * 0.3, 1.3, d / 2.0 + 0.04), Vector3(0.6, 0.7, 0.08), world.mats.window)
 
 static func _tower(world: Node, pos: Vector3, h: float, wall: Material, roof: Material, gold: Material) -> void:
+	world._collider(pos + Vector3(0, 1, 0), Vector3(1.9, 2, 1.9))
+	if preload("res://scripts/lebellia_environment.gd").prop(world as Node3D, "bld_tower_" + _f1(h), pos, 1.0, 0.0, "cloudgrove_buildings") != null:
+		return
 	world._cyl(pos + Vector3(0, h / 2.0, 0), 0.9, 1.05, h, wall, 10)
 	if Celestial.prop(world as Node3D,"tower",pos+Vector3(0,h,0))==null:
 		world._cyl(pos + Vector3(0, h + 0.9, 0), 0.0, 1.35, 1.8, roof, 10)
 		world._cyl(pos + Vector3(0, h + 2.0, 0), 0.12, 0.12, 0.35, gold, 6)
 	world._box(pos + Vector3(0, h * 0.7, 0.96), Vector3(0.35, 0.6, 0.1), world.mats.window)
-	world._collider(pos + Vector3(0, 1, 0), Vector3(1.9, 2, 1.9))
 
 static func _tree(world: Node, pos: Vector3, c: Color) -> void:
 	world._cyl(pos + Vector3(0, 0.8, 0), 0.14, 0.22, 1.6, world.mats.wood, 6)

@@ -82,11 +82,11 @@ static func _gate(world: Node, batches: Dictionary, center: Vector3, tangent: Ve
 	badge.position = center + Vector3.UP * 2.98
 	badge.text = title
 	badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	badge.font_size = 30
-	badge.outline_size = 10
-	badge.pixel_size = 0.0054
+	badge.font_size = 24
+	badge.outline_size = 8
+	badge.pixel_size = 0.0050
 	badge.modulate = Color("f4d19a")
-	badge.visibility_range_end = 20.0
+	badge.visibility_range_end = 11.0
 	badge.visibility_range_end_margin = 3.0
 	world.add_child(badge)
 
