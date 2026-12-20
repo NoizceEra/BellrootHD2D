@@ -92,7 +92,8 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 			var emissive_uv := Vector2.ZERO
 			if not emissive_key.is_empty():
 				var pair := [material.albedo_color,
-					material.emission * material.emission_energy_multiplier]
+					material.emission * material.emission_energy_multiplier,
+					material.roughness]
 				var pair_key := var_to_str(pair)
 				var known: Dictionary = groups[group_key]
 				if not known.pair_index.has(pair_key):
@@ -214,8 +215,14 @@ static func _collapse_key(material: BaseMaterial3D) -> String:
 ## to the texel centre, so sampling is exact up to 8-bit texel
 ## quantisation) and whose emission energy is the largest authored
 ## emission channel, factored out of the emission texels. Diffuse,
-## emission hue/strength, roughness, culling and shadow behaviour are
-## unchanged. Anything textured, transparent, billboarded, triplanar,
+## emission hue/strength, culling and shadow behaviour are unchanged.
+## Roughness may differ per member (wave 35: flower petal 0.7 vs eye
+## 0.5, shroom cap 0.5 vs spot 0.4 kept every flora MultiMesh patch
+## at 3 surfaces): it rides the same constant-UV atlas as a linear
+## roughness_texture (red channel, scalar roughness 1.0 multiplier),
+## so the pair collapses to one surface with authored roughness
+## preserved to 8-bit texel quantisation. Anything textured,
+## transparent, billboarded, triplanar,
 ## UV-transformed or vertex-colour-driven returns "" and stays
 ## verbatim, as does a lone emissive material (no win, no atlas).
 static func emissive_atlas_key(material: BaseMaterial3D) -> String:
@@ -227,7 +234,8 @@ static func emissive_atlas_key(material: BaseMaterial3D) -> String:
 			or material.emission_on_uv2 or material.uv1_triplanar \
 			or material.uv1_scale != Vector3.ONE or material.uv1_offset != Vector3.ZERO \
 			or material.albedo_color.a < 1.0 \
-			or material.albedo_texture != null or material.emission_texture != null:
+			or material.albedo_texture != null or material.emission_texture != null \
+			or material.roughness_texture != null:
 		return ""
 	if _properties.is_empty():
 		for prop in material.get_property_list():
@@ -236,7 +244,8 @@ static func emissive_atlas_key(material: BaseMaterial3D) -> String:
 	var values := PackedStringArray()
 	for name in _properties:
 		if name in [&"albedo_color", &"emission", &"emission_energy_multiplier",
-				&"albedo_texture", &"emission_texture", &"texture_filter"]:
+				&"albedo_texture", &"emission_texture", &"texture_filter",
+				&"roughness", &"roughness_texture", &"roughness_texture_channel"]:
 			continue
 		var value: Variant = material.get(name)
 		if value is Texture2D:
@@ -246,8 +255,13 @@ static func emissive_atlas_key(material: BaseMaterial3D) -> String:
 
 
 ## Build the shared atlas material for one emissive group. pairs are
-## [albedo, emission * energy] per distinct authored material, in
+## [albedo, emission * energy, roughness] per distinct authored
+## material, in
 ## texel order; the caller pins each vertex UV to (i + 0.5) / n, 0.5.
+static func pair_roughness(pair: Array, template: BaseMaterial3D) -> float:
+	return float(pair[2]) if pair.size() > 2 else template.roughness
+
+
 static func emissive_atlas_material(template: BaseMaterial3D, pairs: Array) -> BaseMaterial3D:
 	var peak := 0.0
 	for pair in pairs:
@@ -257,12 +271,20 @@ static func emissive_atlas_material(template: BaseMaterial3D, pairs: Array) -> B
 		peak = 1.0
 	var albedo_img := Image.create(pairs.size(), 1, false, Image.FORMAT_RGBA8)
 	var emission_img := Image.create(pairs.size(), 1, false, Image.FORMAT_RGBA8)
+	var roughness_img := Image.create(pairs.size(), 1, false, Image.FORMAT_RGBA8)
+	var roughness_varies := false
 	for i in pairs.size():
 		var albedo: Color = pairs[i][0]
 		var glow: Color = pairs[i][1]
 		albedo_img.set_pixel(i, 0, Color(albedo.r, albedo.g, albedo.b).linear_to_srgb())
 		emission_img.set_pixel(i, 0,
 			Color(glow.r / peak, glow.g / peak, glow.b / peak).linear_to_srgb())
+		# Roughness texels are linear data (no sRGB encode): the
+		# shader multiplies scalar roughness by the red channel.
+		var rough: float = pair_roughness(pairs[i], template)
+		if absf(rough - pair_roughness(pairs[0], template)) > 0.001:
+			roughness_varies = true
+		roughness_img.set_pixel(i, 0, Color(rough, rough, rough))
 	var baked := template.duplicate() as BaseMaterial3D
 	baked.albedo_color = Color.WHITE
 	baked.albedo_texture = ImageTexture.create_from_image(albedo_img)
@@ -270,6 +292,15 @@ static func emissive_atlas_material(template: BaseMaterial3D, pairs: Array) -> B
 	baked.emission_energy_multiplier = peak
 	baked.emission_texture = ImageTexture.create_from_image(emission_img)
 	baked.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	if roughness_varies:
+		baked.roughness = 1.0
+		baked.roughness_texture = ImageTexture.create_from_image(roughness_img)
+		baked.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	else:
+		# Uniform authored roughness stays scalar (no extra texture
+		# bind for lantern/tree atlases that never split on it).
+		baked.roughness = pair_roughness(pairs[0], template)
+		baked.roughness_texture = null
 	return baked
 
 

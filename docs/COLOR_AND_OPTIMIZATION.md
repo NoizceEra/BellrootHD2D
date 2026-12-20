@@ -917,3 +917,47 @@ Next: flower/shroom emissive roughness-atlas (3 -> 2 surfaces per
 MultiMesh patch), range-62 settlement attach families via the same
 range-preserving opt-in (audit movers first), ArrayMesh shadow
 casters; texture memory still the load driver.
+
+## Wave 35 (2026-12-19 evening) — flower/shroom roughness atlas
+
+Ratchet first: holds (965 kit GLBs avg 41.3 KB/841 tris, 1522 total
+GLBs, colour 0 failures, 598 smoke files). Weakest: draw calls
+(orchard 783 / roots 1097 runtime vs 400 budget, wave 34). Audit:
+the queued flora slice was exact — every flower mesh (pink/gold/
+blue) is stem + petal (emissive, roughness 0.7) + eye (emissive,
+0.5) and every shroom (violet/teal/amber + _small) is stem + cap
+(0.5) + spot (0.4); the emissive-atlas key included roughness, so
+the pair never collapsed and each MultiMesh patch / merged prop
+drew 3 surfaces (18 in-frustum at orchard, 21 at roots, wave 34).
+
+Shipped: roughness joins albedo/emission in the constant-UV atlas.
+`emissive_atlas_key` excludes roughness (a pre-existing
+roughness_texture still refuses), pairs carry authored roughness,
+and `emissive_atlas_material` bakes a linear (non-sRGB) red-channel
+`roughness_texture` on the same texels with scalar roughness 1.0
+as multiplier — authored roughness preserved to 8-bit texel
+quantisation. Uniform-roughness atlases (lanterns, trees) stay
+scalar with no extra texture bind. Both callers feed roughness:
+scenery `_collapse_scatter` (MultiMesh flora) and StaticBatch
+`merged_prop_mesh` (_prop flowers/shrooms). Vertex colour path
+untouched (atlas surfaces still carry no COLOR_0).
+
+Measured vs wave-34 main (same census spots): flower/shroom meshes
+3 -> 2 surfaces (all 9 ids); in-frustum surfaces orchard 149 -> 143,
+roots 153 -> 146; resident surfaces orchard 2050 -> 1977, roots
+2010 -> 1941; frustum prims identical (232216/262258). Runtime
+`--shot` (Compatibility, xvfb): orchard draws 783 -> 752, roots
+1097 -> 1049 (animated actors vary run to run; census delta is the
+exact figure), staticMB ~235.8/235.5. Screenshots colour-saturated
+(mean channel spread 81/61), scene intact. Guards:
+emissive_atlas_collapse_smoke 53 -> 163/0 (all 9 flora ids 2
+surfaces, geometry/AABB preserved, roughness texels ~= authored,
+uniform atlas scalar, roughness-textured refused),
+vertex_color_material_smoke 510/0 (stale 3-surface asserts -> 2),
+draw_call_cull 432/0, scenic pockets 266/0, census named guard for
+the roughness atlas, colour audit 82 kits/965 GLBs/0 failures,
+check-only clean, ratchet holds.
+
+Next: range-62 settlement attach families via the range-preserving
+opt-in (audit movers first), ArrayMesh shadow casters; texture
+memory still the load driver.

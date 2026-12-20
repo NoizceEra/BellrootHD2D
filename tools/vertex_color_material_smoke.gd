@@ -183,7 +183,7 @@ func _init() -> void:
 	# into one atlas surface (blossom 4->2, placement 2026-12-19).
 	# Geometry must be preserved exactly (verts, indices, AABB).
 	for row in [["willow", 2], ["fern", 1], ["mossy_rock", 1], ["great_trunk", 2],
-			["windmill", 2], ["blossom_tree", 2], ["flowers_gold", 3], ["shroom_teal", 3]]:
+			["windmill", 2], ["blossom_tree", 2], ["flowers_gold", 2], ["shroom_teal", 2]]:
 		var id: String = row[0]
 		var mesh: Mesh = scenery.mesh_of(id)
 		check(mesh != null, id + " scatter mesh loads")

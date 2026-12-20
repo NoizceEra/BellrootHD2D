@@ -99,6 +99,10 @@ GUARDS = {
         # family (scenic pockets, 48/28+0) joins without its range
         # being widened to the default 58+6.
         "cell_node.visibility_range_end = range_end",
+        # Roughness atlas (opt wave 35): flower petal/eye and shroom
+        # cap/spot emissive pairs differing only in roughness share
+        # one surface, roughness riding the constant-UV atlas.
+        "baked.roughness_texture = ImageTexture.create_from_image(roughness_img)",
     ],
     # Scenic pockets join per material in place (opt wave 34).
     "scripts/world_scenic_pockets.gd": [
