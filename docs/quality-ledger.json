@@ -1090,6 +1090,13 @@
    "lowest_dimension": "draw calls (orchard ~687/roots ~958 vs 400 budget), then texture memory (depth sheets lossless by design), then systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 604 (floor 601->604), journal 1012, ring 380/380 pairings complete, overall ~98%/120% held",
    "wave": "wave 39 (ring19/opensky17 + painted-plate Basis + ledger)"
+  },
+  {
+   "date": "2026-12-20",
+   "improved": "Wave 40 slice B draw calls: unified body+glow surface (StaticBatch.unify_body_glow) — two-surface body/emissive meshes from earlier collapses (flora/grove MultiMesh patches, lantern strings, merged props) become one surface via a leading body atlas texel (albedo white/emission black/body roughness) + per-vertex body albedo; fingerprint-guarded refusals, content-cached materials, see_through duplicates before fade. Emission operator Add->Multiply on atlas/unified materials (Add summed white x peak over texels, blowing glow white; body texel would inherit it) — authored emission now exact, channel spread orchard 81.7->84.0 roots 61.2->62.0. Census resident surfaces orchard 1914->1729 roots 1880->1700 village 1866->1697 fogwood 1877->1695; in-frustum 141->117 / 146->128 / 244->216 / 84->70; shadow casters <50m 319->250 / 212->167 / 280->219 / 223->167; frustum prims ~identical. Runtime --shot draws orchard 687->627, roots 864->808 same-build. Guards emissive_atlas 173/0, vertex_color 509/0, draw_call_cull 444/0, opt_visibility 1320/0, colour audit 0, ratchet holds. No save change, no smoke floor bump (coordinator ledger).",
+   "lowest_dimension": "draw calls (orchard ~627/roots ~808 runtime vs 400 budget after wave 40 unify), then texture memory, then systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 606, in-frustum surfaces orchard 117 roots 128, shadow casters <50m orchard 250 roots 167, runtime draws orchard 627 roots 808",
+   "wave": "wave 40 slice B (unified body+glow surface)"
   }
  ],
  "main_at_seed": "cba07ca",

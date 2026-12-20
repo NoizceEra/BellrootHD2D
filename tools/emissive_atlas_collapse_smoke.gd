@@ -14,6 +14,14 @@ extends SceneTree
 ## mismatched emissive pairs (flower petal 0.7/eye 0.5, shroom cap
 ## 0.5/spot 0.4) collapse via a linear roughness atlas on the same
 ## constant UVs, 3 -> 2 surfaces per flora MultiMesh patch.
+## Wave 40: the remaining body+glow pair unifies into ONE surface
+## (StaticBatch.unify_body_glow: leading body texel albedo-white /
+## emission-black, body albedo per-vertex, glow UVs shifted one
+## texel, emission operator Multiply so texels are the authored
+## emission — Add summed white x peak over them and blew glow to
+## white). Scatter/landmark and merged-prop meshes below are
+## therefore 1 surface; geometry/AABB/texel guards carry over with
+## texel indices shifted by one.
 const Scenery := preload("res://scripts/scenery.gd")
 const StaticBatch := preload("res://scripts/static_batch.gd")
 
@@ -50,13 +58,30 @@ func _totals(mesh: Mesh) -> Array:
 	return [verts, indices]
 
 
+func _pair_mesh(body_m: Material, glow_m: Material) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for m in [body_m, glow_m]:
+		var data := []
+		data.resize(Mesh.ARRAY_MAX)
+		data[Mesh.ARRAY_VERTEX] = PackedVector3Array(
+			[Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+		data[Mesh.ARRAY_NORMAL] = PackedVector3Array(
+			[Vector3.BACK, Vector3.BACK, Vector3.BACK])
+		data[Mesh.ARRAY_TEX_UV] = PackedVector2Array(
+			[Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN])
+		data[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+		out.surface_set_material(out.get_surface_count() - 1, m)
+	return out
+
+
 func _initialize() -> void:
 	var scenery = Scenery.new()
 
-	# Scatter/landmark path: lantern_string 5 -> 2 (wood + atlas),
-	# blossom/gold trees 4 -> 2 (vertex-colour body + atlas).
-	for row in [["lantern_string", 2], ["blossom_tree", 2], ["gold_tree", 2],
-			["snow_tree", 2]]:
+	# Scatter/landmark path: lantern_string 5 -> 1 unified (wood body
+	# texel + 4 lantern texels), blossom/gold/snow trees 4 -> 1.
+	for row in [["lantern_string", 1], ["blossom_tree", 1], ["gold_tree", 1],
+			["snow_tree", 1]]:
 		var id: String = row[0]
 		var mesh: Mesh = scenery.mesh_of(id)
 		check(mesh != null, id + " mesh loads")
@@ -83,14 +108,21 @@ func _initialize() -> void:
 		check(m.albedo_texture != null, "lantern atlas albedo texture")
 		check(m.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST,
 			"lantern atlas nearest filter")
-		check(absf(m.roughness - 0.5) < 0.001, "lantern atlas roughness 0.5 kept")
-		check(m.roughness_texture == null,
-			"uniform-roughness atlas stays scalar, no roughness texture")
+		check(m.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY,
+			"lantern atlas emission operator multiply (texel is the glow)")
+		check(m.vertex_color_use_as_albedo, "lantern body albedo per-vertex")
+		# Body roughness rides the atlas beside the uniform glow 0.5.
+		if m.roughness_texture != null:
+			var r_img := m.roughness_texture.get_image()
+			check(absf(r_img.get_pixel(1, 0).r - 0.5) < 0.01,
+				"lantern glow roughness texel 0.5 kept")
 		check(m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER,
 			"lantern atlas keeps see-through fade")
 		var albedo_img := m.albedo_texture.get_image()
 		var emission_img := m.emission_texture.get_image()
-		check(albedo_img.get_width() == 4, "lantern atlas 4 texels")
+		check(albedo_img.get_width() == 5, "lantern atlas body + 4 glow texels")
+		check(emission_img.get_pixel(0, 0).r < 0.01, "body texel emission black")
+		check(albedo_img.get_pixel(0, 0).r > 0.99, "body texel albedo white")
 		var authored: Array = []
 		for s in raw_lantern.get_surface_count():
 			var rm := raw_lantern.surface_get_material(s) as BaseMaterial3D
@@ -99,10 +131,10 @@ func _initialize() -> void:
 		check(authored.size() == 4, "authored lantern 4 emissive materials")
 		for i in mini(4, authored.size()):
 			var rm: BaseMaterial3D = authored[i]
-			var texel_albedo := albedo_img.get_pixel(i, 0).srgb_to_linear()
+			var texel_albedo := albedo_img.get_pixel(i + 1, 0).srgb_to_linear()
 			check(_close(texel_albedo, rm.albedo_color),
 				"texel %d albedo %s ~= %s" % [i, texel_albedo, rm.albedo_color])
-			var texel_glow := emission_img.get_pixel(i, 0).srgb_to_linear() \
+			var texel_glow := emission_img.get_pixel(i + 1, 0).srgb_to_linear() \
 				* m.emission_energy_multiplier
 			var want := rm.emission * rm.emission_energy_multiplier
 			check(_close(texel_glow, want, 0.05),
@@ -112,28 +144,32 @@ func _initialize() -> void:
 		var texels := {}
 		for uv in uvs:
 			texels[uv] = true
-		check(texels.size() == 4, "lantern UVs pinned to 4 texels, got %d" % texels.size())
+		check(texels.size() == 5, "lantern UVs pinned to body + 4 texels, got %d" % texels.size())
 		var colours: Variant = lantern.surface_get_arrays(atlas_surf)[Mesh.ARRAY_COLOR]
-		check(colours == null or colours.is_empty(),
-			"atlas surface carries no COLOR_0 (mesh_of material swap guard)")
+		check(colours != null and not colours.is_empty(),
+			"unified surface carries COLOR_0 body albedo")
 
-	# Verbatim guard: lone emissive (spirit_lantern) stays authored.
+	# Lone emissive (spirit_lantern): body + verbatim glow unify to
+	# one surface with a single synthesised glow texel.
 	var spirit: Mesh = scenery.mesh_of("spirit_lantern")
-	check(spirit.get_surface_count() == 2, "spirit_lantern stays 2 surfaces")
-	for s in spirit.get_surface_count():
-		var m := spirit.surface_get_material(s) as BaseMaterial3D
-		check(m == null or m.emission_texture == null,
-			"spirit_lantern surface %d not atlas-ified" % s)
-	# Wave 35 roughness atlas: every flower/shroom scatter mesh
-	# collapses petal+eye / cap+spot into one emissive surface
-	# (3 -> 2), geometry and authored roughness preserved per texel.
+	check(spirit.get_surface_count() == 1, "spirit_lantern unifies to 1 surface")
+	var spirit_m := spirit.surface_get_material(0) as BaseMaterial3D
+	check(spirit_m != null and spirit_m.emission_texture != null
+		and spirit_m.emission_texture.get_image().get_width() == 2,
+		"spirit_lantern atlas is body + 1 glow texel")
+	check(spirit_m != null
+		and spirit_m.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY,
+		"spirit_lantern emission operator multiply")
+	# Wave 35 roughness atlas + wave 40 unify: every flower/shroom
+	# scatter mesh is ONE surface (body texel + petal/eye or cap/spot
+	# texels), geometry and authored roughness preserved per texel.
 	for id in ["flowers_pink", "flowers_gold", "flowers_blue",
 			"shroom_violet", "shroom_teal", "shroom_amber",
 			"shroom_violet_small", "shroom_teal_small",
 			"shroom_amber_small"]:
 		var flora: Mesh = scenery.mesh_of(id)
-		check(flora.get_surface_count() == 2,
-			"%s surfaces %d == 2" % [id, flora.get_surface_count()])
+		check(flora.get_surface_count() == 1,
+			"%s surfaces %d == 1" % [id, flora.get_surface_count()])
 		var raw_flora := _raw_mesh(id)
 		check(_totals(flora) == _totals(raw_flora),
 			id + " verts/indices preserved")
@@ -158,7 +194,7 @@ func _initialize() -> void:
 		if glow_m.roughness_texture == null:
 			continue
 		var rough_img := glow_m.roughness_texture.get_image()
-		check(rough_img.get_width() == 2, id + " roughness atlas 2 texels")
+		check(rough_img.get_width() == 3, id + " roughness atlas body + 2 texels")
 		var authored_rough: Array = []
 		for s in raw_flora.get_surface_count():
 			var rm := raw_flora.surface_get_material(s) as BaseMaterial3D
@@ -166,15 +202,15 @@ func _initialize() -> void:
 				authored_rough.append(rm.roughness)
 		check(authored_rough.size() == 2, id + " authored 2 emissive")
 		for i in mini(2, authored_rough.size()):
-			var texel := rough_img.get_pixel(i, 0).r * glow_m.roughness
+			var texel := rough_img.get_pixel(i + 1, 0).r * glow_m.roughness
 			check(absf(texel - authored_rough[i]) < 0.01,
 				"%s texel %d roughness %.3f ~= %.3f"
 				% [id, i, texel, authored_rough[i]])
 
 	# Merged-prop path (_prop / vistas / Lebellia): lantern_string and
 	# stall collapse there too, cached and geometry-preserving.
-	for row in [["lantern_string", 2], ["stall", 2],
-			["flowers_pink", 2], ["shroom_teal", 2]]:
+	for row in [["lantern_string", 1], ["stall", 1],
+			["flowers_pink", 1], ["shroom_teal", 1]]:
 		var id: String = row[0]
 		var scene: PackedScene = load("res://art/models/%s.glb" % id)
 		var merged := StaticBatch.merged_prop_mesh(scene)
@@ -226,6 +262,45 @@ func _initialize() -> void:
 	var f := b.duplicate() as StandardMaterial3D
 	f.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	check(StaticBatch.emissive_atlas_key(f).is_empty(), "transparent emissive refused")
+
+	# Unify guards, synthetic: fingerprint mismatch / textured body /
+	# three surfaces refuse; compatible pair unifies with body dark.
+	var body_m := StandardMaterial3D.new()
+	body_m.albedo_color = Color(0.2, 0.6, 0.3)
+	body_m.roughness = 0.9
+	var glow_m2 := StandardMaterial3D.new()
+	glow_m2.albedo_color = Color.PINK
+	glow_m2.emission_enabled = true
+	glow_m2.emission = Color.PINK
+	glow_m2.emission_energy_multiplier = 2.0
+	glow_m2.roughness = 0.5
+	var pair_mesh := _pair_mesh(body_m, glow_m2)
+	var unified := StaticBatch.unify_body_glow(pair_mesh)
+	check(unified != null and unified.get_surface_count() == 1,
+		"synthetic body+glow unifies")
+	if unified != null:
+		var um := unified.surface_get_material(0) as BaseMaterial3D
+		check(um.emission_texture.get_image().get_pixel(0, 0).r < 0.01,
+			"synthetic body texel emission black")
+		check(um.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY,
+			"synthetic unified operator multiply")
+		var ucols: Variant = unified.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		check(ucols != null and _close(ucols[0], body_m.albedo_color),
+			"synthetic body albedo per-vertex")
+	var cull_m := glow_m2.duplicate() as StandardMaterial3D
+	cull_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	check(StaticBatch.unify_body_glow(_pair_mesh(body_m, cull_m)) == null,
+		"cull-mismatched pair refused")
+	var tex_m := body_m.duplicate() as StandardMaterial3D
+	tex_m.albedo_texture = ImageTexture.create_from_image(
+		Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	check(StaticBatch.unify_body_glow(_pair_mesh(tex_m, glow_m2)) == null,
+		"textured body refused")
+	var trio := _pair_mesh(body_m, glow_m2)
+	trio.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,
+		trio.surface_get_arrays(0))
+	check(StaticBatch.unify_body_glow(trio) == null,
+		"three surfaces refused")
 
 	print("emissive_atlas_collapse_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

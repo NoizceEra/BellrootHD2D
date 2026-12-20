@@ -184,6 +184,10 @@ static func merged_prop_mesh(scene: PackedScene) -> ArrayMesh:
 			baked.vertex_color_use_as_albedo = true
 			surface_material = baked
 		mesh.surface_set_material(mesh.get_surface_count() - 1, surface_material)
+	# Wave 40: body+glow pair -> one unified surface when safe.
+	var unified := unify_body_glow(mesh)
+	if unified != null:
+		mesh = unified
 	_prop_meshes[key] = mesh
 	return mesh
 
@@ -289,6 +293,11 @@ static func emissive_atlas_material(template: BaseMaterial3D, pairs: Array) -> B
 	baked.albedo_color = Color.WHITE
 	baked.albedo_texture = ImageTexture.create_from_image(albedo_img)
 	baked.emission = Color.WHITE
+	# Multiply, not the authored Add (wave 40): Add sums the white
+	# emission colour x peak ON TOP of the texel, blowing every glow
+	# texel to white (pink petals rendered white); Multiply makes
+	# texel x white x peak the authored emission exactly.
+	baked.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	baked.emission_energy_multiplier = peak
 	baked.emission_texture = ImageTexture.create_from_image(emission_img)
 	baked.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -302,6 +311,242 @@ static func emissive_atlas_material(template: BaseMaterial3D, pairs: Array) -> B
 		baked.roughness = pair_roughness(pairs[0], template)
 		baked.roughness_texture = null
 	return baked
+
+
+## Unified body+glow surface (opt wave 40 census): after the collapses
+## above, the largest remaining in-frustum family was two-surface
+## meshes — a non-emissive body (vertex-colour collapsed or plain
+## albedo) plus one emissive surface (atlas or lone verbatim) — 52
+## shadow-off + 20 shadow-on MultiMesh patches and ~60 MeshInstances
+## resident at the orchard spot, each surface a main draw and the
+## shadow-on ones a draw per PSSM split. The pair unifies into ONE
+## surface: the emissive atlas gains a leading body texel (albedo
+## white, emission black, body roughness), body albedo rides vertex
+## colour (already there for collapsed bodies; plain bodies fill it
+## per-vertex), glow vertices get white vertex colour and their UVs
+## shift one texel. Geometry, normals, tangents and winding are
+## verbatim; authored albedo/emission/roughness are preserved to the
+## same 8-bit texel quantisation the emissive atlas already accepts.
+## Refuses (returns null, caller keeps the two surfaces) unless the
+## materials are fingerprint-identical except albedo/emission/
+## roughness/vertex-colour/texture-filter, both opaque non-billboard
+## non-triplanar with no other UV-sampled texture (UVs are pinned to
+## texels), and neither surface carries UV2/custom/bone arrays.
+## Unified materials are cached by content so identical glow pairs
+## share one material object and still join across prop types in
+## join_kit_landmarks; see_through duplicates before mutating fade.
+static var _unified_materials: Dictionary = {}
+
+static func unify_body_glow(mesh: ArrayMesh) -> ArrayMesh:
+	if mesh == null or mesh.get_surface_count() != 2:
+		return null
+	var body := -1
+	var glow := -1
+	for s in 2:
+		var m := mesh.surface_get_material(s) as BaseMaterial3D
+		if m == null or mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+			return null
+		if m.emission_enabled:
+			if glow >= 0:
+				return null
+			glow = s
+		else:
+			if body >= 0:
+				return null
+			body = s
+	if body < 0 or glow < 0:
+		return null
+	var body_mat := mesh.surface_get_material(body) as BaseMaterial3D
+	var glow_mat := mesh.surface_get_material(glow) as BaseMaterial3D
+	for m in [body_mat, glow_mat]:
+		if m.next_pass != null \
+				or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
+				or m.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED \
+				or m.uv1_triplanar or m.emission_on_uv2 \
+				or m.albedo_color.a < 1.0:
+			return null
+	if body_mat.albedo_texture != null or body_mat.emission_texture != null \
+			or body_mat.roughness_texture != null or glow_mat.vertex_color_use_as_albedo:
+		return null
+	# Fingerprint-identical except the channels the atlas/vertex
+	# colour now carry; any other texture would sample pinned UVs.
+	if _properties.is_empty():
+		for prop in body_mat.get_property_list():
+			if prop.usage & PROPERTY_USAGE_STORAGE \
+					and not str(prop.name).begins_with("resource_"):
+				_properties.append(StringName(prop.name))
+	var excluded := [&"albedo_color", &"albedo_texture", &"emission",
+		&"emission_enabled", &"emission_energy_multiplier",
+		&"emission_operator",
+		&"emission_texture", &"roughness", &"roughness_texture",
+		&"roughness_texture_channel", &"vertex_color_use_as_albedo",
+		&"texture_filter"]
+	var print_parts := PackedStringArray()
+	for name in _properties:
+		var bv: Variant = body_mat.get(name)
+		var gv: Variant = glow_mat.get(name)
+		if bv is Texture2D or gv is Texture2D:
+			if name not in [&"albedo_texture", &"emission_texture",
+					&"roughness_texture"]:
+				return null
+			continue
+		if name in excluded:
+			continue
+		var bs := str(bv.get_instance_id()) if bv is Object else var_to_str(bv)
+		var gs := str(gv.get_instance_id()) if gv is Object else var_to_str(gv)
+		if bs != gs:
+			return null
+		print_parts.append(bs)
+	# Glow texels: copy the atlas verbatim, or synthesise one texel
+	# from the lone verbatim emissive material.
+	var glow_albedo: Array[Color] = []
+	var glow_emission: Array[Color] = []
+	var glow_rough: Array[float] = []
+	var peak := glow_mat.emission_energy_multiplier
+	if glow_mat.emission_texture != null:
+		if glow_mat.albedo_texture == null:
+			return null
+		var a_img := glow_mat.albedo_texture.get_image()
+		var e_img := glow_mat.emission_texture.get_image()
+		if a_img == null or e_img == null or a_img.get_height() != 1 \
+				or e_img.get_width() != a_img.get_width() \
+				or a_img.get_width() < 1:
+			return null
+		var r_img: Image = null
+		if glow_mat.roughness_texture != null:
+			r_img = glow_mat.roughness_texture.get_image()
+			if r_img == null or r_img.get_width() != a_img.get_width():
+				return null
+		for i in a_img.get_width():
+			glow_albedo.append(a_img.get_pixel(i, 0))
+			glow_emission.append(e_img.get_pixel(i, 0))
+			glow_rough.append(r_img.get_pixel(i, 0).r * glow_mat.roughness
+				if r_img != null else glow_mat.roughness)
+	else:
+		if glow_mat.albedo_texture != null or glow_mat.roughness_texture != null:
+			return null
+		var glow_colour: Color = glow_mat.emission * peak
+		peak = maxf(glow_colour.r, maxf(glow_colour.g, glow_colour.b))
+		if peak <= 0.0:
+			peak = 1.0
+		glow_albedo.append(Color(glow_mat.albedo_color.r,
+			glow_mat.albedo_color.g, glow_mat.albedo_color.b).linear_to_srgb())
+		glow_emission.append(Color(glow_colour.r / peak,
+			glow_colour.g / peak, glow_colour.b / peak).linear_to_srgb())
+		glow_rough.append(glow_mat.roughness)
+	# Vertex data: body first (UV texel 0), then glow (texels 1..n).
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tangents := PackedFloat32Array()
+	var uvs := PackedVector2Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	var texels := glow_albedo.size() + 1
+	for s in [body, glow]:
+		var arrays := mesh.surface_get_arrays(s)
+		for extra in [Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_CUSTOM0,
+				Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3,
+				Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+			var arr: Variant = arrays[extra]
+			if arr != null and not arr.is_empty():
+				return null
+		var verts := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		var norms := arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array
+		if verts.is_empty() or norms.size() != verts.size():
+			return null
+		var base := vertices.size()
+		vertices.append_array(verts)
+		normals.append_array(norms)
+		var src_tangents: Variant = arrays[Mesh.ARRAY_TANGENT]
+		if src_tangents != null and src_tangents.size() >= verts.size() * 4:
+			tangents.append_array(src_tangents)
+		else:
+			for i in verts.size():
+				tangents.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+		var src_colours: Variant = arrays[Mesh.ARRAY_COLOR]
+		var src_uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
+		for i in verts.size():
+			if s == body:
+				uvs.append(Vector2(0.5 / texels, 0.5))
+				if body_mat.vertex_color_use_as_albedo:
+					if src_colours == null or src_colours.size() != verts.size():
+						return null
+					colours.append(src_colours[i] * body_mat.albedo_color)
+				else:
+					colours.append(body_mat.albedo_color)
+			else:
+				var slot := 0
+				if glow_albedo.size() > 1:
+					if src_uvs == null or src_uvs.size() != verts.size():
+						return null
+					slot = clampi(int(src_uvs[i].x * glow_albedo.size()),
+						0, glow_albedo.size() - 1)
+				uvs.append(Vector2((slot + 1.5) / texels, 0.5))
+				colours.append(Color.WHITE)
+		var src_indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
+		if src_indices.is_empty():
+			for i in verts.size():
+				indices.append(base + i)
+		else:
+			for index in src_indices:
+				indices.append(base + index)
+	# Unified material, cached by content (fingerprint + texels).
+	var key_parts := PackedStringArray(print_parts)
+	key_parts.append(var_to_str([body_mat.roughness, peak, glow_albedo,
+		glow_emission, glow_rough]))
+	var cache_key := "|".join(key_parts)
+	var material: BaseMaterial3D = _unified_materials.get(cache_key)
+	if material == null:
+		var albedo_img := Image.create(texels, 1, false, Image.FORMAT_RGBA8)
+		var emission_img := Image.create(texels, 1, false, Image.FORMAT_RGBA8)
+		albedo_img.set_pixel(0, 0, Color.WHITE)
+		emission_img.set_pixel(0, 0, Color(0, 0, 0, 1))
+		for i in glow_albedo.size():
+			albedo_img.set_pixel(i + 1, 0, glow_albedo[i])
+			emission_img.set_pixel(i + 1, 0, glow_emission[i])
+		material = glow_mat.duplicate() as BaseMaterial3D
+		material.albedo_color = Color.WHITE
+		material.albedo_texture = ImageTexture.create_from_image(albedo_img)
+		material.vertex_color_use_as_albedo = true
+		material.emission_enabled = true
+		material.emission = Color.WHITE
+		# Multiply: the body texel is emission-black and must stay
+		# dark; Add would sum white x peak over the whole surface.
+		material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		material.emission_energy_multiplier = peak
+		material.emission_texture = ImageTexture.create_from_image(emission_img)
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		var rough_varies := false
+		for r in glow_rough:
+			if absf(r - body_mat.roughness) > 0.001:
+				rough_varies = true
+		if rough_varies:
+			var rough_img := Image.create(texels, 1, false, Image.FORMAT_RGBA8)
+			rough_img.set_pixel(0, 0, Color(body_mat.roughness,
+				body_mat.roughness, body_mat.roughness))
+			for i in glow_rough.size():
+				rough_img.set_pixel(i + 1, 0,
+					Color(glow_rough[i], glow_rough[i], glow_rough[i]))
+			material.roughness = 1.0
+			material.roughness_texture = ImageTexture.create_from_image(rough_img)
+			material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		else:
+			material.roughness = body_mat.roughness
+			material.roughness_texture = null
+		_unified_materials[cache_key] = material
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX] = vertices
+	data[Mesh.ARRAY_NORMAL] = normals
+	data[Mesh.ARRAY_TANGENT] = tangents
+	data[Mesh.ARRAY_TEX_UV] = uvs
+	data[Mesh.ARRAY_COLOR] = colours
+	data[Mesh.ARRAY_INDEX] = indices
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	out.surface_set_material(0, material)
+	out.surface_set_name(0, mesh.surface_get_name(body))
+	return out
 
 
 static func merge(parent: Node, first := 0) -> void:

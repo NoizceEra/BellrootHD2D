@@ -356,9 +356,12 @@ func _init() -> void:
 				var verts: Variant = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
 				scenic_prims += (idx.size() if idx != null and not idx.is_empty()
 					else verts.size()) / 3
-	check(scenic_cells >= 12, "vista scenic cluster cells baked, got %d" % scenic_cells)
-	check(scenic_surfaces <= 70,
-		"vista scenic surfaces total <= 70 (85 before named join), got %d" % scenic_surfaces)
+	# Wave 40: scenic models unify body+glow to one surface each, so
+	# co-cluster joins mostly have nothing left to bake (cells 12->1)
+	# and the surface total is the locked figure instead.
+	check(scenic_cells >= 1, "vista scenic cluster cells baked, got %d" % scenic_cells)
+	check(scenic_surfaces <= 48,
+		"vista scenic surfaces total <= 48 (85 before named join, 70 before unify), got %d" % scenic_surfaces)
 	check(scenic_prims == 26132,
 		"vista scenic prims preserved 26132, got %d" % scenic_prims)
 

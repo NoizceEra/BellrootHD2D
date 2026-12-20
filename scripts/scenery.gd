@@ -347,6 +347,14 @@ func mesh_of(id: String) -> Mesh:
 		var found: Array = n.find_children("*", "MeshInstance3D", true, false)
 		var collapsed: ArrayMesh = null if id.begins_with("field_") or id.contains("/") else _collapse_scatter(found)
 		meshes[id] = collapsed if collapsed != null else (found[0] as MeshInstance3D).mesh
+		# Wave 40: body+glow pair -> one unified surface when safe
+		# (grove/flora MultiMesh patches and landmarks alike). Kit and
+		# field ids keep their authored/colour-shader path untouched.
+		if not id.begins_with("field_") and not id.contains("/") \
+				and meshes[id] is ArrayMesh:
+			var unified := StaticBatch.unify_body_glow(meshes[id])
+			if unified != null:
+				meshes[id] = unified
 		n.free()
 		if id.begins_with("field_"):
 			var material:=ShaderMaterial.new()
@@ -374,9 +382,14 @@ static func see_through(mesh: Mesh) -> void:
 	for i in mesh.get_surface_count():
 		var m := mesh.surface_get_material(i) as BaseMaterial3D
 		if m != null:
-			m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-			m.distance_fade_min_distance = 14.0
-			m.distance_fade_max_distance = 18.0
+			# Duplicate first (wave 40): unified body+glow materials are
+			# content-cached and shared across prop types, so mutating
+			# in place would leak the fade to short props sharing it.
+			var faded := m.duplicate() as BaseMaterial3D
+			faded.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+			faded.distance_fade_min_distance = 14.0
+			faded.distance_fade_max_distance = 18.0
+			mesh.surface_set_material(i, faded)
 
 ## Roads, the river and the village square stay walkable.
 func walkway(at: Vector3, margin := 0.0) -> bool:
