@@ -254,8 +254,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1030,
-		"journal total 1030 (1021 -> 1030), got %d" % totals.total)
+	check(totals.total == 1039,
+		"journal total 1039 (1030 -> 1039), got %d" % totals.total)
 	var ring_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "ring":
