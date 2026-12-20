@@ -248,7 +248,8 @@ static func _collapse_scatter(found: Array) -> ArrayMesh:
 				var member: int = members[slot]
 				var member_mat := src.surface_get_material(member) as BaseMaterial3D
 				pairs.append([member_mat.albedo_color,
-					member_mat.emission * member_mat.emission_energy_multiplier])
+					member_mat.emission * member_mat.emission_energy_multiplier,
+					member_mat.roughness])
 				var arrays := src.surface_get_arrays(member)
 				var member_verts := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 				var base := verts.size()

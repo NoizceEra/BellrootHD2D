@@ -1055,6 +1055,13 @@
    "lowest_dimension": "draw calls (orchard ~783/roots ~1097 vs 400 budget; flower roughness-atlas + range-62 settlement families next), then texture memory, then systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 598 (floor 597->598), journal 867, overall ~98%/120% held",
    "wave": "wave 34 ledger"
+  },
+  {
+   "date": "2026-12-19",
+   "improved": "Wave 35 opt slice: flower/shroom emissive roughness atlas — petal 0.7/eye 0.5 and cap 0.5/spot 0.4 pairs collapse via linear red-channel roughness_texture on the constant-UV atlas, all 9 flora meshes 3->2 surfaces, in-frustum orchard 149->143 roots 153->146, resident 2050->1977/2010->1941, frustum prims identical, runtime draws 783->752/1097->1049 (animated variance), emissive smoke 53->163/0, vertex 510/0, draw 432/0, colour 0.",
+   "lowest_dimension": "draw calls (orchard ~752/roots ~1049 vs 400 budget; range-62 settlement families + ArrayMesh shadow casters next), then texture memory, then systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 598, journal 867, overall ~98%/120% held",
+   "wave": "wave 35 opt (flower roughness atlas)"
   }
  ],
  "main_at_seed": "cba07ca",

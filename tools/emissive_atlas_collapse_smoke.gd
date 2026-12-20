@@ -8,9 +8,12 @@ extends SceneTree
 ## emissive_atlas_key), in both scenery._collapse_scatter (mesh_of)
 ## and StaticBatch.merged_prop_mesh (_prop/vistas/Lebellia).
 ## Guards locked here: geometry preserved exactly, atlas texels
-## reproduce authored albedo and emission*energy, lone emissive and
-## roughness-mismatched emissive surfaces stay verbatim, textured
-## emissive never collapses, see-through fade still covers lanterns.
+## reproduce authored albedo and emission*energy, lone emissive
+## surfaces stay verbatim, textured emissive never collapses,
+## see-through fade still covers lanterns. Wave 35: roughness-
+## mismatched emissive pairs (flower petal 0.7/eye 0.5, shroom cap
+## 0.5/spot 0.4) collapse via a linear roughness atlas on the same
+## constant UVs, 3 -> 2 surfaces per flora MultiMesh patch.
 const Scenery := preload("res://scripts/scenery.gd")
 const StaticBatch := preload("res://scripts/static_batch.gd")
 
@@ -81,6 +84,8 @@ func _initialize() -> void:
 		check(m.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST,
 			"lantern atlas nearest filter")
 		check(absf(m.roughness - 0.5) < 0.001, "lantern atlas roughness 0.5 kept")
+		check(m.roughness_texture == null,
+			"uniform-roughness atlas stays scalar, no roughness texture")
 		check(m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER,
 			"lantern atlas keeps see-through fade")
 		var albedo_img := m.albedo_texture.get_image()
@@ -112,21 +117,64 @@ func _initialize() -> void:
 		check(colours == null or colours.is_empty(),
 			"atlas surface carries no COLOR_0 (mesh_of material swap guard)")
 
-	# Verbatim guards: lone emissive (spirit_lantern) and
-	# roughness-mismatched emissive pair (flowers_gold) stay authored.
+	# Verbatim guard: lone emissive (spirit_lantern) stays authored.
 	var spirit: Mesh = scenery.mesh_of("spirit_lantern")
 	check(spirit.get_surface_count() == 2, "spirit_lantern stays 2 surfaces")
 	for s in spirit.get_surface_count():
 		var m := spirit.surface_get_material(s) as BaseMaterial3D
 		check(m == null or m.emission_texture == null,
 			"spirit_lantern surface %d not atlas-ified" % s)
-	var flowers: Mesh = scenery.mesh_of("flowers_gold")
-	check(flowers.get_surface_count() == 3,
-		"flowers_gold stays 3 surfaces, got %d" % flowers.get_surface_count())
+	# Wave 35 roughness atlas: every flower/shroom scatter mesh
+	# collapses petal+eye / cap+spot into one emissive surface
+	# (3 -> 2), geometry and authored roughness preserved per texel.
+	for id in ["flowers_pink", "flowers_gold", "flowers_blue",
+			"shroom_violet", "shroom_teal", "shroom_amber",
+			"shroom_violet_small", "shroom_teal_small",
+			"shroom_amber_small"]:
+		var flora: Mesh = scenery.mesh_of(id)
+		check(flora.get_surface_count() == 2,
+			"%s surfaces %d == 2" % [id, flora.get_surface_count()])
+		var raw_flora := _raw_mesh(id)
+		check(_totals(flora) == _totals(raw_flora),
+			id + " verts/indices preserved")
+		check(flora.get_aabb().is_equal_approx(raw_flora.get_aabb()),
+			id + " AABB preserved")
+		var glow_m: BaseMaterial3D = null
+		for s in flora.get_surface_count():
+			var fm := flora.surface_get_material(s) as BaseMaterial3D
+			if fm != null and fm.emission_enabled:
+				glow_m = fm
+		check(glow_m != null and glow_m.emission_texture != null,
+			id + " one emissive atlas surface")
+		if glow_m == null:
+			continue
+		check(glow_m.roughness_texture != null,
+			id + " roughness atlas texture present")
+		check(absf(glow_m.roughness - 1.0) < 0.001,
+			id + " scalar roughness is 1.0 multiplier")
+		check(glow_m.roughness_texture_channel
+			== BaseMaterial3D.TEXTURE_CHANNEL_RED,
+			id + " roughness reads red channel")
+		if glow_m.roughness_texture == null:
+			continue
+		var rough_img := glow_m.roughness_texture.get_image()
+		check(rough_img.get_width() == 2, id + " roughness atlas 2 texels")
+		var authored_rough: Array = []
+		for s in raw_flora.get_surface_count():
+			var rm := raw_flora.surface_get_material(s) as BaseMaterial3D
+			if rm != null and rm.emission_enabled:
+				authored_rough.append(rm.roughness)
+		check(authored_rough.size() == 2, id + " authored 2 emissive")
+		for i in mini(2, authored_rough.size()):
+			var texel := rough_img.get_pixel(i, 0).r * glow_m.roughness
+			check(absf(texel - authored_rough[i]) < 0.01,
+				"%s texel %d roughness %.3f ~= %.3f"
+				% [id, i, texel, authored_rough[i]])
 
 	# Merged-prop path (_prop / vistas / Lebellia): lantern_string and
 	# stall collapse there too, cached and geometry-preserving.
-	for row in [["lantern_string", 2], ["stall", 2]]:
+	for row in [["lantern_string", 2], ["stall", 2],
+			["flowers_pink", 2], ["shroom_teal", 2]]:
 		var id: String = row[0]
 		var scene: PackedScene = load("res://art/models/%s.glb" % id)
 		var merged := StaticBatch.merged_prop_mesh(scene)
@@ -144,8 +192,8 @@ func _initialize() -> void:
 				check(m.emission_texture != null, id + " glow surface is atlas")
 		check(glow_surfaces == 1, id + " one emissive surface, got %d" % glow_surfaces)
 
-	# Key guards, synthetic: colour-only differences share a key;
-	# roughness, texture and non-emissive never do.
+	# Key guards, synthetic: colour-only and roughness-only
+	# differences share a key; texture and non-emissive never do.
 	var a := StandardMaterial3D.new()
 	a.emission_enabled = true
 	a.albedo_color = Color.RED
@@ -161,8 +209,13 @@ func _initialize() -> void:
 		"colour-only emissive pair shares key")
 	var c := b.duplicate() as StandardMaterial3D
 	c.roughness = 0.9
-	check(StaticBatch.emissive_atlas_key(a) != StaticBatch.emissive_atlas_key(c),
-		"roughness mismatch splits key")
+	check(StaticBatch.emissive_atlas_key(a) == StaticBatch.emissive_atlas_key(c),
+		"roughness-only mismatch shares key (roughness atlas)")
+	var g := b.duplicate() as StandardMaterial3D
+	g.roughness_texture = ImageTexture.create_from_image(
+		Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	check(StaticBatch.emissive_atlas_key(g).is_empty(),
+		"roughness-textured emissive refused")
 	var d := b.duplicate() as StandardMaterial3D
 	d.albedo_texture = ImageTexture.create_from_image(
 		Image.create(1, 1, false, Image.FORMAT_RGBA8))
