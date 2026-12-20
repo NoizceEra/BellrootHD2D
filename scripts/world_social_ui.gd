@@ -39,6 +39,11 @@ var roster_sort_button:Button
 var roster_query:=""
 var roster_online:=false
 var roster_sort:="online"
+# Guild roster copy/export (client-only, guild_roster_copy_v1): a
+# user-pressed button copies the currently shown (filtered + sorted)
+# member rows as plain text to the local clipboard. Nothing is sent
+# or stored; only rows the server already sent can be copied, and
+# unknown presence is omitted rather than exported as offline.
 # Friends search/filter (client-only, session-only, friends_filter_v1):
 # narrows the already-received friend/request rows by handle, region or
 # status, optionally online-only. Nothing is sent, stored, or disclosed;
@@ -613,6 +618,42 @@ static func roster_sorted(members:Array, mode:String)->Array:
 		return _num(a.index)<_num(b.index))
 	return decorated.map(func(entry:Dictionary):return entry.member)
 
+# Plain-text roster for the clipboard. Fields are flattened to one
+# line each so a malformed packet cannot inject extra roster rows;
+# presence is exported only when the server explicitly sent it, and
+# last-seen timestamps are never exported.
+static func _export_clean(value:Variant)->String:
+	return str(value).replace("\r"," ").replace("\n"," ").replace("\t"," ").strip_edges()
+
+static func roster_export_text(guild_name:String, members:Variant, total:int)->String:
+	var name:=_export_clean(guild_name)
+	if name.is_empty():name="Guild"
+	var shown:Array=_dict_rows(members)
+	var count:=" (%d of %d members)" % [shown.size(), total] if shown.size()!=total else " (%d members)" % shown.size()
+	var lines:Array=[name+" roster"+count]
+	if shown.is_empty():
+		lines.append("(no members match)" if total>0 else "(no members)")
+	for member in shown:
+		var handle:=_export_clean(member.get("handle",""))
+		if handle.is_empty():handle="Adventurer"
+		var line:="- "+handle
+		var member_role:=_export_clean(member.get("role",""))
+		if not member_role.is_empty():line+=" / "+member_role
+		if member.has("online"):line+=" / "+("online" if _flag(member.get("online",false)) else "offline")
+		lines.append(line)
+	return "\n".join(lines)
+
+# Copy the shown roster; returns the text either way so callers (and
+# smokes) can verify it even where the platform has no clipboard.
+func copy_roster(guild_name:String, members:Variant, total:int)->String:
+	var text:=roster_export_text(guild_name,members,total)
+	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+		DisplayServer.clipboard_set(text)
+		notice("Roster copied — %d member(s) on your clipboard." % _dict_rows(members).size())
+	else:
+		notice("Clipboard is not available here, so the roster could not be copied.")
+	return text
+
 func notice(value: String) -> void:
 	status.text = value
 
@@ -891,6 +932,11 @@ func apply_state(data: Dictionary) -> void:
 				_label("Showing %d of %d members" % [shown.size(), members.size()])
 				if shown.is_empty():
 					_label("No guild members match — clear the search to see everyone.")
+			if not shown.is_empty():
+				var guild_name:=str(guild.get("name",""))
+				var shown_copy:Array=shown.duplicate()
+				var member_total:=members.size()
+				_button(body,"Copy shown roster (%d)" % shown.size() if shown.size()!=members.size() else "Copy roster",func(): copy_roster(guild_name,shown_copy,member_total))
 			for member in shown:
 				var handle := str(member.get("handle",""))
 				var member_role := str(member.get("role",""))
