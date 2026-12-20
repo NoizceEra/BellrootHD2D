@@ -75,12 +75,12 @@ func _init() -> void:
 	# covered end to end by ch4_second_asks_smoke), targets are
 	# residents in another area, rewards are real items, dialogue
 	# ends on light, no mystery.
-	check(Depth.QUESTS.size() == 63, "63 errands (seventh asks)")
+	check(Depth.QUESTS.size() == 72, "72 errands (eighth/final asks, pairing-exhausted)")
 	var givers := {}
 	for quest_id in Depth.QUESTS:
 		var quest: Dictionary = Depth.QUESTS[quest_id]
 		givers[quest.giver] = int(givers.get(quest.giver, 0)) + 1
-		check(givers[quest.giver] <= 7, "at most seven errands per giver: " + quest_id)
+		check(givers[quest.giver] <= 8, "at most eight errands per giver: " + quest_id)
 		check(source_of(str(quest.giver)) != "", "giver is resident: " + quest_id)
 		check(source_of(str(quest.target)) != "", "target is resident: " + quest_id)
 		check(quest.giver != quest.target, "giver != target: " + quest_id)
@@ -89,7 +89,7 @@ func _init() -> void:
 		# forced cross pairings (cleo -> rhea, amos -> emrys)
 		# that keep every target visited once with pairings
 		# still new for the giver.
-		var home_side: bool = quest_id.ends_with("_sixth") or (quest_id.ends_with("_seventh") and quest_id not in ["cleo_onward_rhea_seventh", "amos_onward_emrys_seventh"])
+		var home_side: bool = quest_id.ends_with("_sixth") or (quest_id.ends_with("_seventh") and quest_id not in ["cleo_onward_rhea_seventh", "amos_onward_emrys_seventh"]) or quest_id in ["cleo_onward_emrys_eighth", "amos_onward_rhea_eighth"]
 		check((Depth.RESIDENTS[source_of(str(quest.giver))].region != Depth.RESIDENTS[source_of(str(quest.target))].region) == not home_side, "errand area rule: " + quest_id)
 		check(Items.ITEMS.has(quest.material), "material exists: " + quest_id)
 		for field in ["name", "ask", "remind", "target_line", "done"]:
