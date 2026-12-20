@@ -319,6 +319,10 @@ func _physics_process(delta: float) -> void:
 		wake_art()
 	# far-off monsters sleep
 	if target == null and player_dist_sq > 28.0 * 28.0:
+		# Wave 42: no stale/empty plate draw while asleep (a damaged
+		# foe kept its bars text drawn out to the 40 m plate range).
+		if game.target != self:
+			plate.visible = false
 		return
 	tick_statuses(delta)
 	if not alive:
@@ -349,6 +353,9 @@ func _physics_process(delta: float) -> void:
 	var selected: bool = game.target == self
 	var near: bool = global_position.distance_to(game.player.global_position) < 9.0
 	plate.text = "%s  Lv%d" % [title, level] if selected else ("|".repeat(ceili(hp / max_hp * 12.0)) if near and hp < max_hp else "")
+	# Wave 42: empty plates (9/4 in-frustum at orchard/roots) submit
+	# a draw for no glyphs; hide until there is text to show.
+	plate.visible = not plate.text.is_empty()
 	plate.modulate = Color("ffd84a") if selected else (Color("e07aff") if is_discord() else Color("ff6a5a"))
 	taunt = maxf(0.0, taunt - delta)
 	if get_meta("deep_foe","")=="dripglass_choir":
