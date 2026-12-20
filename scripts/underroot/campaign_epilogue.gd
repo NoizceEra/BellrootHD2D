@@ -25,7 +25,7 @@ static func pages(flags:Dictionary)->Dictionary:
 	var closing:="The western and eastern lanterns agree. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. Other lands and uncharted horizons may hold echoes we have yet to understand."
 	if SECOND_LANTERN in chests:
 		closing="The western and eastern lanterns agree. And far behind you, at the mended crossing in Chimecross, Wren has lit a second lantern beside the first — one for the road home, one for the road out — so whoever is still out there, being listened for kindly and from far away, has a light to walk toward. And one morning, out of the east, Sedge walks back down that lit road — older, slower, grinning like a sentence that refused to end — and Wren meets him at the crossing with two cups and no questions she has not already forgiven. Old friends again, they do what old friends who kept the lights do: they teach the young ones where the road bends, hand them the spare lanterns, and stand watch together so the next generation can walk further, braver, and never unwatched. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. Other lands and uncharted horizons may hold echoes we have yet to understand."
-	# PROPOSED (W19 gap 1, owner/story-lane approval of exact text):
+	# Owner-approved 2026-12-20 (W19 gap 1, landed #513):
 	# acknowledge the companion who walked all five chapters. Read-only
 	# existing flags; absent-companion saves read exactly as before.
 	var companion:Variant=flags.get("companion","")
