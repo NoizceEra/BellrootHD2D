@@ -30,8 +30,9 @@ func _initialize() -> void:
 		check(src.length() > 0, "source readable: " + path)
 		check(src.contains(beats[path]), "beat present: " + path)
 		check(src.to_lower().contains("chorling"), "chorling named: " + path)
+		var dialogue := _without_comments(src).to_lower()
 		for word in banned:
-			check(not src.to_lower().contains(word),
+			check(not dialogue.contains(word),
 				"no banned wording %s in %s" % [word, path])
 	# Existing beat keys unchanged (no save-format change).
 	check(FileAccess.get_file_as_string(
@@ -48,3 +49,13 @@ func _initialize() -> void:
 		'"plains_waystation_lantern_seen"'), "waystation key unchanged")
 	print("CHORLING_MOMENTS checks=%d failures=%d" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+## Canon guardrail notes in comments legitimately name the banned ideas
+## ("no Chorling is caged or owned", "nobody is a villain"); the ban is
+## on player-facing dialogue, so comment-only lines are excluded.
+func _without_comments(src: String) -> String:
+	var kept: Array[String] = []
+	for line in src.split("\n"):
+		if not line.strip_edges().begins_with("#"):
+			kept.append(line)
+	return "\n".join(kept)
