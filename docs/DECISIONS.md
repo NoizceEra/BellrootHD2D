@@ -197,3 +197,18 @@ Owner clarification: the Great Plains is the FINAL main-story chapter of the Wor
 
 ## 2026-12-12 — World Tree Saga first, Great Plains depth
 Owner directs successive chapter-finishing waves of comparable depth to Underroot, before new Outer Realms work. Preserve all existing expansion prototypes. Prioritize original story, fox culture, Great Plains gameplay, finale, whole-saga balance and stabilization; use C01–C06 only. No new Outer Realms content or premature production acceptance.
+
+## 2026-12-20 — Story bible section 11 owner answers (all 10)
+Logline: a frog joining other species to maintain balance inside the
+World Tree — and beyond. Opposition: multiple factions keeping people
+and species separate and unaware of each other to control everything.
+The Bell: technological and biological, a highly advanced form of life
+that rewrites/stabilizes realities using frequencies; studied by owls
+and turtles; linked to robots and realms outside the Great Plains;
+lore covers a fair amount, mystery kept. Wren & Sedge finale: two old
+friends reuniting to empower and protect the next generation. Old
+three-way ending kept as variant. Last Branch kept (undiscovered
+branches, roots, kingdoms). Travelling treehouse: build someday.
+Unmerged lore branches merge into canon. 52 Lebellia lines to be
+integrated without overlap. Title Bellroot final; ages Sprout /
+Snowcap / Rainpool / Bellring; just "the Great Tree".

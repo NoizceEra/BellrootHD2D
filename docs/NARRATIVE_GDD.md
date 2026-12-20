@@ -34,10 +34,10 @@ The following realm categories are a flexible map for writers, not a fixed count
 
 Four successive ages provide a working historical framework. They are temporal eras, not necessarily four geographic layers. Their remnants may survive simultaneously in different realms after the Fracture.
 
-- First Age — The Awakening: the Tree emerges; primordial life and an uncertain ordering of time.
-- Second Age — The First Song: the Bell appears, chronology stabilizes, and early civilizations flourish.
-- Third Age — The Sundering: a forgotten catastrophe transforms the world; survivors establish new civilizations.
-- Fourth Age — The Age of Bellkeepers: the present era; the Bell's true purpose has faded into legend. Its fracture threatens the separation of ages.
+- First Age — Sprout Age: the Tree emerges; primordial life and an uncertain ordering of time.
+- Second Age — Snowcap Age: the Bell appears, chronology stabilizes, and early civilizations flourish.
+- Third Age — Rainpool Age: a forgotten catastrophe transforms the world; survivors establish new civilizations.
+- Fourth Age — Bellring Age (present): the present era; the Bell's true purpose has faded into legend. Its fracture threatens the separation of ages.
 
 **Inspiration and boundaries:** Yggdrasil and Hopi traditions of successive worlds inspire the broad concepts of interconnected existence and transitions between ages. Bellroot is original fiction, not a retelling or authoritative representation of Norse or Hopi beliefs. Avoid borrowing sacred names, ceremonies or restricted cultural knowledge; consult appropriate cultural experts before any direct adaptation.
 
