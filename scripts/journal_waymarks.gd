@@ -139,6 +139,8 @@ static func entries(flags: Dictionary) -> Array:
 		OpenSky.SIXTEENTH_QUESTS, OpenSky.sixteenth_state)
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.SEVENTEENTH_QUESTS, OpenSky.seventeenth_state)
+	_append_family(rows, view, "open_sky", "Open-sky neighbours",
+		OpenSky.EIGHTEENTH_QUESTS, OpenSky.eighteenth_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.QUESTS, Ring.state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",

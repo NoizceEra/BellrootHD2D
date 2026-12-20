@@ -225,8 +225,9 @@ func _init() -> void:
 		+ OpenSky.FOURTEENTH_QUESTS.size()
 		+ OpenSky.FIFTEENTH_QUESTS.size()
 		+ OpenSky.SIXTEENTH_QUESTS.size()
-		+ OpenSky.SEVENTEENTH_QUESTS.size() == 153,
-		"153 open-sky errands (144 -> 153)")
+		+ OpenSky.SEVENTEENTH_QUESTS.size()
+		+ OpenSky.EIGHTEENTH_QUESTS.size() == 162,
+		"162 open-sky errands (153 -> 162)")
 	var os_rounds := [OpenSky.QUESTS, OpenSky.SECOND_QUESTS,
 		OpenSky.THIRD_QUESTS, OpenSky.FOURTH_QUESTS, OpenSky.FIFTH_QUESTS,
 		OpenSky.SIXTH_QUESTS, OpenSky.SEVENTH_QUESTS, OpenSky.EIGHTH_QUESTS,
@@ -235,7 +236,8 @@ func _init() -> void:
 		OpenSky.FOURTEENTH_QUESTS,
 		OpenSky.FIFTEENTH_QUESTS,
 		OpenSky.SIXTEENTH_QUESTS,
-		OpenSky.SEVENTEENTH_QUESTS]
+		OpenSky.SEVENTEENTH_QUESTS,
+		OpenSky.EIGHTEENTH_QUESTS]
 	var os_pairings := {}
 	for round_quests in os_rounds:
 		for quest_id in round_quests:
@@ -343,22 +345,23 @@ func _init() -> void:
 		check(OpenSky.seventeenth_state(os_flags, quest_id) == "complete"
 			and os_flags.coins == coins_before + int(quest.coins),
 			"open-sky seventeenth exactly-once: " + quest_id)
-	# Again-talk once the seventeenth is complete: done line only.
+	# Again-talk once the seventeenth is complete: the
+	# eighteenth ask opens (wave 40), no seventeenth reward twice.
 	var os_coins_done: int = os_flags.coins
 	var os_again: Dictionary = OpenSky.converse(os_flags,
 		os_source_of("plains-poppy"))
-	check(not os_again.changed and os_flags.coins == os_coins_done
+	check(os_again.changed and os_flags.coins == os_coins_done
 		and str(os_again.line).contains(
-			str(OpenSky.SEVENTEENTH_QUESTS["poppy_supper_for_milestone_seventeenth"].done)),
-		"open-sky seventeenth again-talk repeats done line only")
+			str(OpenSky.EIGHTEENTH_QUESTS["poppy_supper_for_bridgehead_eighteenth"].name)),
+		"open-sky again-talk opens eighteenth, no reward twice")
 	check(os_flags.keys() == os_keys, "open-sky seventeenth: no new save fields")
 	for key in os_flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch5os_"),
 			"open-sky seventeenth chests-only state: " + str(key))
 
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1012,
-		"journal total 1012 (983 -> 1012), got %d" % totals.total)
+	check(totals.total == 1021,
+		"journal total 1021 (1012 -> 1021), got %d" % totals.total)
 	var ring_rows := 0
 	var os_rows := 0
 	for row in Waymarks.entries({}):
@@ -367,7 +370,7 @@ func _init() -> void:
 		if row.family == "open_sky":
 			os_rows += 1
 	check(ring_rows == 380, "journal ring rows 380, got %d" % ring_rows)
-	check(os_rows == 153, "journal open-sky rows 153, got %d" % os_rows)
+	check(os_rows == 162, "journal open-sky rows 162, got %d" % os_rows)
 
 	check(Ring.nineteenth_state({}, "no_such_quest") == "",
 		"ring nineteenth unknown quest empty")
