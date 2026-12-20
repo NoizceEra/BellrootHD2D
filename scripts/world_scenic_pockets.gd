@@ -2,6 +2,7 @@ extends RefCounted
 ## Original low-profile scenic landmarks. No new colliders, loot or safe zones.
 const B=preload("res://scripts/biome.gd")
 const P=preload("res://scripts/underroot/props.gd")
+const StaticBatch=preload("res://scripts/static_batch.gd")
 const SCENES:={
  "Rimeshelf":["Frostglass Cairn","b4d5ed","e0f1f8",0],
  "Weeping Roots":["Rainroot Hollow","527e6b","92e8ce",1],
@@ -63,6 +64,15 @@ static func dress(parent:Node3D,at:Vector3,name:String,profile:Array,lite:bool)-
 		if node is GeometryInstance3D:
 			node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.visibility_range_end=28.0 if lite else 48.0
+	# Draw-call ratchet (opt wave 34 census): each pocket was ~10
+	# unnamed shadow-off cylinders in two materials — the largest
+	# named in-frustum family at the orchard and roots spots (10
+	# surfaces each), refused by the world join sweep only for the
+	# named holder and the 48/28 range. Join in place per material
+	# (10 -> 2 surfaces per pocket, prims/colours identical); the
+	# range-preserving opt-in keeps 48/28 with no fade margin, so
+	# nothing draws farther than before. Holder name/position stay.
+	StaticBatch.join_kit_landmarks(n,0,true,28.0 if lite else 48.0,0.0)
 	return n
 static func surface(parent:Node3D,important:Array,lite:bool)->int:
 	var count:=0

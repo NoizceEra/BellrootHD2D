@@ -874,3 +874,46 @@ guard for the primitive path, check-only clean.
 Next: runtime draws still ~784/1108 vs 400 — remaining in-frustum
 families are MultiMesh flora prims and ArrayMesh shadow casters
 (164 orchard); texture memory still the load driver.
+
+## Wave 34 (2026-12-19 evening) — scenic pockets joined, range preserved
+
+Ratchet first: holds (965 kit GLBs avg 41.3 KB/841 tris, 0 colour
+failures, 1522 total GLBs, 597 smoke files). Weakest: draw calls
+(orchard 784 / roots 1108 runtime vs 400 budget). Census: in-frustum
+surfaces orchard 157 / roots 161, shadow casters <50 m 370/253.
+Largest named in-frustum family at both spots was the world scenic
+pockets (Veilstone Glade / Honeybough Rest, 10 surfaces each):
+11 named holders x ~10 unnamed shadow-off cylinders in two
+materials at range 48 (Lite 28, no margin), refused by the join
+sweep only for the named holder and the hard-coded 58+6 guard.
+Next families: joined cells 38/33 in-frustum, actor sprites+labels
+~20, flower MultiMesh patches 18/21 surfaces (3/patch: stem +
+petal/eye emissive pair split by roughness 0.7 vs 0.5 — a
+roughness-atlas collapse is the next flora slice), shadow casters
+<36 m 240 orchard / 106 roots (ArrayMesh props + prim cells).
+
+Shipped: `join_kit_landmarks` gains a range-preserving opt-in
+(`range_end`/`range_margin`; default keeps historic 58+6 exactly):
+only pieces already ranged exactly so join, the baked cell keeps
+that exact range, and opt-in prims proximity-cluster instead of
+the 8 m grid (which split a 1.3 m pocket across origin cell
+borders). `world_scenic_pockets.dress` joins each pocket in place
+per material. Measured same-build: pocket surfaces 102 -> 22
+resident, 10 -> 2 in-frustum at both spots; resident surfaces
+orchard 2130 -> 2050, roots 2090 -> 2010; in-frustum 157 -> 149
+orchard, 161 -> 153 roots; frustum prims identical
+(232216/262258), shadow casters identical. Runtime `--shot`
+(Compatibility, xvfb): orchard draws 784 -> 783, roots
+1108 -> 1097 (prims identical at roots; orchard +72 animated),
+staticMB ~237.4 -> ~235.1/234.8. Roots screenshot colour-saturated,
+scene intact (pixel diff is animated actors/particles/rain).
+Guards: draw_call_cull_smoke 427 -> 432/0 (48+0 join, exact range
+kept, 58+6 piece refused), world_scenic_pockets_smoke 266/0
+(every pocket exactly base+accent surfaces at 48/28+0, shadow
+off), kit/other-arraymesh/emissive/visibility smokes 0 failures,
+census named guards, check-only clean, ratchet holds.
+
+Next: flower/shroom emissive roughness-atlas (3 -> 2 surfaces per
+MultiMesh patch), range-62 settlement attach families via the same
+range-preserving opt-in (audit movers first), ArrayMesh shadow
+casters; texture memory still the load driver.

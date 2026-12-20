@@ -757,5 +757,42 @@ func _init() -> void:
 	for kept in [named_prim, meta_prim, ghost_prim, far_prim, bare_prim]:
 		check(kept.get_parent() == prim_host, "refused primitive stays in place")
 
+	# Range-preserving opt-in (opt wave 34): scenic-pocket pieces range
+	# 48 with no margin under a named holder. The opt-in joins only
+	# pieces ranged exactly so and the cell keeps 48+0 — never widened
+	# to the default 58+6; a 58+6 piece in the same host is refused.
+	var pocket_host := Node3D.new()
+	pocket_host.name = "Scenic_Test_Pocket"
+	get_root().add_child(pocket_host)
+	for at in [Vector3(0, 0.2, 0), Vector3(0.7, 0.2, 0), Vector3(-0.7, 0.2, 0)]:
+		var cyl := CylinderMesh.new()
+		var piece := MeshInstance3D.new()
+		piece.mesh = cyl
+		piece.material_override = prim_mat
+		piece.position = at
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.visibility_range_end = 48.0
+		pocket_host.add_child(piece)
+	var wrong_range := MeshInstance3D.new()
+	wrong_range.mesh = BoxMesh.new()
+	wrong_range.material_override = prim_mat
+	wrong_range.position = Vector3(0, 0.5, 0.7)
+	wrong_range.visibility_range_end = 58.0
+	wrong_range.visibility_range_end_margin = 6.0
+	pocket_host.add_child(wrong_range)
+	var pocket_joined := StaticBatch.join_kit_landmarks(pocket_host, 0, true, 48.0, 0.0)
+	check(pocket_joined == 3, "range-48 pieces join whole, got %d" % pocket_joined)
+	check(wrong_range.get_parent() == pocket_host,
+		"58+6 piece refused by the 48+0 opt-in")
+	var pocket_cells := pocket_host.find_children("*", "MeshInstance3D", true, false)
+	check(pocket_cells.size() == 2, "pocket joins to one cell + refused piece, got %d" % pocket_cells.size())
+	for cell in pocket_cells:
+		if cell.has_meta("arraymesh_cell"):
+			check(cell.visibility_range_end == 48.0
+				and cell.visibility_range_end_margin == 0.0,
+				"pocket cell keeps exact 48+0 range")
+			check(cell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				"pocket cell keeps shadow-off")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
