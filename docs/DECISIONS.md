@@ -337,3 +337,6 @@ The owner confirmed that both tracks are theirs: the Muse agents' contributions 
 - **Sedge's ending.** Main (section 11 answers): Wren and Sedge reunite in the finale. Rounds 9-16 (round 11): Sedge is alive, his lantern is lit at the waystation and he has gone further east; the hero does not meet him, Wren lights a second lantern. One-line fix once chosen: BEATS_II_V.md section V and the Epilogue.
 - **The Bell.** Main's section 11 answer describes the Bell (technological and biological). The story bible's earlier standing rule left the Bell's nature open. Treated as the newer owner decision unless the owner says otherwise.
 - Party and companion code on main (frogs retire on load, party size 1) replaced the branch's version of the same change.
+
+## 2026-12-20 Sedge ending settled (owner)
+Wren and Sedge reunite, as in the section 11 answers. This replaces round 11's "alive, lantern lit, gone further east, no meeting". The lit lantern at the Great Plains waystation stays as the hero's first sign of him; the reunion itself is the finale beat. Wren's second lantern in the epilogue can stay. The Bell wording in the section 11 answers is still unreviewed against the older rule that the Bell's nature stays open.
