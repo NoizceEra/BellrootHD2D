@@ -95,7 +95,8 @@ func _init() -> void:
 		Ring.THIRTEENTH_QUESTS, Ring.FOURTEENTH_QUESTS,
 		Ring.FIFTEENTH_QUESTS,
 		Ring.SIXTEENTH_QUESTS,
-		Ring.SEVENTEENTH_QUESTS]
+		Ring.SEVENTEENTH_QUESTS,
+		Ring.EIGHTEENTH_QUESTS]
 	var total := 0
 	var pairings := {}
 	for round_quests in rounds:
@@ -104,8 +105,8 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			pairings[pairing] = int(pairings.get(pairing, 0)) + 1
-	check(total == 340, "340 ring errands (320 -> 340), got %d" % total)
-	check(pairings.size() == 340, "340 unique ring pairings")
+	check(total == 360, "360 ring errands (340 -> 360), got %d" % total)
+	check(pairings.size() == 360, "360 unique ring pairings")
 	var givers := {}
 	var targets := {}
 	for quest_id in RING_FOURTEENTH:
@@ -223,15 +224,17 @@ func _init() -> void:
 		+ OpenSky.TWELFTH_QUESTS.size()
 		+ OpenSky.THIRTEENTH_QUESTS.size()
 		+ OpenSky.FOURTEENTH_QUESTS.size()
-		+ OpenSky.FIFTEENTH_QUESTS.size() == 135,
-		"135 open-sky errands (126 -> 135)")
+		+ OpenSky.FIFTEENTH_QUESTS.size()
+		+ OpenSky.SIXTEENTH_QUESTS.size() == 144,
+		"144 open-sky errands (135 -> 144)")
 	var os_rounds := [OpenSky.QUESTS, OpenSky.SECOND_QUESTS,
 		OpenSky.THIRD_QUESTS, OpenSky.FOURTH_QUESTS, OpenSky.FIFTH_QUESTS,
 		OpenSky.SIXTH_QUESTS, OpenSky.SEVENTH_QUESTS, OpenSky.EIGHTH_QUESTS,
 		OpenSky.NINTH_QUESTS, OpenSky.TENTH_QUESTS, OpenSky.ELEVENTH_QUESTS,
 		OpenSky.TWELFTH_QUESTS, OpenSky.THIRTEENTH_QUESTS,
 		OpenSky.FOURTEENTH_QUESTS,
-		OpenSky.FIFTEENTH_QUESTS]
+		OpenSky.FIFTEENTH_QUESTS,
+		OpenSky.SIXTEENTH_QUESTS]
 	var os_pairings := {}
 	for round_quests in os_rounds:
 		for quest_id in round_quests:
@@ -257,7 +260,7 @@ func _init() -> void:
 		# Plains count is 4 since wave 37: the fifteenth round
 		# revisits the twelfth plains doors.
 		check(os_pairings[str(quest.giver) + "->" + str(quest.target)]
-			== (4 if str(quest.giver).begins_with("plains-") else 2),
+			== (4 if str(quest.giver).begins_with("plains-") else 3),
 			"open-sky twelfth repeat visit: " + quest_id)
 		check(str(OpenSky.ELEVENTH_QUESTS[expect[2]].target) != str(quest.target),
 			"open-sky twelfth not eleventh door again: " + quest_id)
@@ -337,8 +340,8 @@ func _init() -> void:
 			"open-sky twelfth chests-only state: " + str(key))
 
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 954,
-		"journal total 954 (925 -> 954), got %d" % totals.total)
+	check(totals.total == 983,
+		"journal total 983 (954 -> 983), got %d" % totals.total)
 	var ring_rows := 0
 	var os_rows := 0
 	for row in Waymarks.entries({}):
@@ -346,8 +349,8 @@ func _init() -> void:
 			ring_rows += 1
 		if row.family == "open_sky":
 			os_rows += 1
-	check(ring_rows == 340, "journal ring rows 340, got %d" % ring_rows)
-	check(os_rows == 135, "journal open-sky rows 135, got %d" % os_rows)
+	check(ring_rows == 360, "journal ring rows 360, got %d" % ring_rows)
+	check(os_rows == 144, "journal open-sky rows 144, got %d" % os_rows)
 
 	check(Ring.fourteenth_state({}, "no_such_quest") == "",
 		"ring fourteenth unknown quest empty")
